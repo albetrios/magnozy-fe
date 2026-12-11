@@ -4,10 +4,6 @@ import { AUTH_KEYS } from '@/shared/auth/auth-shell.constants.ts';
 
 const v = AUTH_KEYS.validation;
 
-/** Email/password login — retained for MFA handoff tests and legacy API surface. */
-
-export type LoginInput = { email: string; password: string };
-
 export const mfaVerifySchema = z
   .object({
     code: z.string().trim().min(1, v.codeRequired),

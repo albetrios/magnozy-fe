@@ -11,7 +11,6 @@ import {
   type EmailVerificationCodeInput,
   type EmailVerificationCodeSendResponse,
   emailVerificationCodeSendResponseSchema,
-  type LoginInput,
   type MfaVerifyInput,
 } from './auth-contracts.ts';
 
@@ -104,7 +103,7 @@ function extractAccessToken(json: unknown, fallback: string): AuthTokenResponse 
 }
 
 /**
- * Thrown by {@link authApi.login} when the account has MFA enabled: the caller
+ * Thrown by {@link authApi.emailLogin} when the account has MFA enabled: the caller
  * must collect a second factor and call {@link authApi.mfaVerify} with the
  * carried `mfaSessionToken` (it is NOT an access token).
  */
@@ -129,19 +128,6 @@ function parseMfaRequired(json: unknown): MfaRequiredError | null {
 }
 
 export const authApi = {
-  login: async (data: LoginInput, captchaToken?: string): Promise<AuthTokenResponse> => {
-    const response = await authFetch(`${authBase()}${API_ENDPOINTS.AUTH.LOGIN}`, {
-      method: 'POST',
-      body: JSON.stringify(data),
-      captchaToken,
-    });
-    const json = (await response.json()) as unknown;
-    if (!response.ok) throwOnNotOk(response, json, `Login failed (${response.status})`);
-    const mfa = parseMfaRequired(json);
-    if (mfa) throw mfa;
-    return extractAccessToken(json, `Authentication failed (${response.status})`);
-  },
-
   mfaVerify: async (
     data: MfaVerifyInput,
     mfaSessionToken: string,

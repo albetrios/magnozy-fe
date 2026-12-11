@@ -16,7 +16,6 @@ export const API_ENDPOINTS = {
   AUTH: {
     REFRESH: '/auth/refresh',
     LOGOUT: '/auth/logout',
-    LOGIN: '/auth/login',
     /** Current user profile lives in the users domain, not auth. */
     ME: '/users/me',
     /** Stamp onboarding as finished (idempotent) so post-login routing lands in the workspace. */

@@ -97,30 +97,6 @@ describe('authApi after a sign-out the boot is still finishing', () => {
   });
 });
 
-describe('authApi.login MFA handoff', () => {
-  afterEach(() => {
-    vi.unstubAllGlobals();
-  });
-
-  it('throws MfaRequiredError carrying the session token when MFA is required', async () => {
-    vi.stubGlobal(
-      'fetch',
-      vi.fn(
-        async () =>
-          new Response(
-            JSON.stringify({
-              data: { mfa_required: true, mfa_session_token: 'mfa_sess_pw' },
-            }),
-            { status: 200 },
-          ),
-      ),
-    );
-    await expect(
-      authApi.login({ email: 'a@b.test', password: 'whatever12' }),
-    ).rejects.toBeInstanceOf(MfaRequiredError);
-  });
-});
-
 describe('authApi.emailLogin MFA handoff', () => {
   afterEach(() => {
     vi.unstubAllGlobals();
