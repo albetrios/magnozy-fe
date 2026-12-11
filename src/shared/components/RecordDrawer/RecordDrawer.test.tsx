@@ -89,7 +89,7 @@ describe('RecordDrawer — shell', () => {
         startOpen
         tag="#273"
         badges={[
-          { id: 'type', label: 'Aesthetic', tone: 'lav' },
+          { id: 'type', label: 'Aesthetic', tone: 'lavender' },
           { id: 'age', label: '28 yrs' },
         ]}
       >
@@ -102,8 +102,8 @@ describe('RecordDrawer — shell', () => {
     expect(screen.getByTestId('pt-tag')).toHaveTextContent('#273');
     const badges = screen.getByTestId('pt-badges');
     expect(within(badges).getByText('Aesthetic')).toHaveClass(
-      'bg-tone-lav',
-      'text-tone-lav-foreground',
+      'bg-tone-lavender',
+      'text-tone-lavender-foreground',
     );
     expect(within(badges).getByText('28 yrs')).toHaveClass('bg-muted');
     expect(within(screen.getByTestId('pt-body')).getByText('fields')).toBeInTheDocument();

@@ -52,8 +52,15 @@ describe('E2E invitation token: echo first, outbox as the fallback', () => {
   it('returns the token meepzo-be echoes on the add-member answer', async () => {
     const response = respond({
       data: {
-        id: 'mem_a1b2c3d4e5f6g7h8i9j0k',
-        invitation: { id: 'inv_a1b2c3d4e5f6g7h8i9j0k', debug_invitation_token: 'tok-1' },
+        results: [
+          {
+            email: 'invitee@example.com',
+            result: 'invited',
+            membership_id: 'mem_a1b2c3d4e5f6g7h8i9j0k',
+            debug_invitation_token: 'tok-1',
+          },
+        ],
+        invited_count: 1,
       },
     });
 
@@ -61,13 +68,17 @@ describe('E2E invitation token: echo first, outbox as the fallback', () => {
   });
 
   it.each([
-    ['a backend that does not echo', { data: { invitation: { id: 'inv_x' } } }],
-    ['a membership with no invitation', { data: { invitation: null } }],
-    ['an empty echo', { data: { invitation: { debug_invitation_token: '' } } }],
     [
-      'an echo of the wrong type',
-      { data: { invitation: { debug_invitation_token: 7 } } },
+      'a backend that does not echo',
+      { data: { results: [{ result: 'invited', membership_id: 'mem_x' }] } },
     ],
+    [
+      'an address that was not invited',
+      { data: { results: [{ result: 'already_member' }] } },
+    ],
+    ['an answer with no lines', { data: { results: [] } }],
+    ['an empty echo', { data: { results: [{ debug_invitation_token: '' }] } }],
+    ['an echo of the wrong type', { data: { results: [{ debug_invitation_token: 7 }] } }],
     ['a null body', null],
   ])('returns null for %s — the caller then polls the outbox', async (_label, body) => {
     expect(await echoedInvitationToken(respond(body))).toBeNull();

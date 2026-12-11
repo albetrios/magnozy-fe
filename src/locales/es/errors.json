@@ -69,6 +69,8 @@
       "membershipAlreadyExists": "Esta persona ya está en el espacio de trabajo.",
       "organizationSlugExists": "Esa URL del espacio ya está en uso. Elige otra.",
       "disposableEmail": "Usa una dirección de correo permanente: no se aceptan las desechables.",
+      "alreadyInvited": "Esta persona ya tiene una invitación pendiente. Reenvíala desde la lista de miembros.",
+      "invalidInviteEmail": "Introduce una dirección de correo válida y permanente.",
       "organizationReadOnly": "Solo lectura: el plan de este espacio de trabajo no está activo. Elige un plan para hacer cambios."
     }
   },

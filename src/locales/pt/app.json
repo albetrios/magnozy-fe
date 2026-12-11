@@ -1,7 +1,7 @@
 {
   "tones": {
     "butter": "Manteiga",
-    "lav": "Lavanda",
+    "lavender": "Lavanda",
     "sky": "Céu",
     "sage": "Sálvia",
     "blush": "Rosado",
@@ -55,7 +55,7 @@
     },
     "colours": {
       "butter": "Manteiga",
-      "lav": "Lavanda",
+      "lavender": "Lavanda",
       "sky": "Azul-céu",
       "sage": "Sálvia",
       "blush": "Rosa-claro",

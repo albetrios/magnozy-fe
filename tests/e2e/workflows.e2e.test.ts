@@ -74,7 +74,9 @@ test.describe('Auth workflow (API)', () => {
     ).toBe(401);
   });
 
-  test('bad verification code returns 401 without minting a session', async () => {
+  // `BAD000` is not six digits, so meepzo-be refuses it as a malformed body (400) before any
+  // code is compared; a well-formed wrong code would be 401 `code_wrong`.
+  test('bad verification code returns 400 without minting a session', async () => {
     const email = uniqueE2eEmail('bad-code');
     await api.post(AUTH_EMAIL_CODE_SEND_PATH, {
       data: { email },
@@ -84,7 +86,7 @@ test.describe('Auth workflow (API)', () => {
       data: { email, code: 'BAD000' },
       headers: e2eAuthHeaders(),
     });
-    expect(login.status()).toBe(401);
+    expect(login.status()).toBe(400);
     expect((await login.json()).error).toBeTruthy();
   });
 });
@@ -112,7 +114,10 @@ test.describe('Tenancy workflow (API)', () => {
     const { flags } = await probeLiveDeployment(api, accessToken);
     const res = await api.post(`${API}/tenancy/organization/memberships`, {
       headers: bearerHeaders(accessToken, true),
-      data: { email: uniqueE2eEmail('invite'), role_ids: ['rol_zzzzzzzzzzzzzzzzzzzzz'] },
+      data: {
+        emails: [uniqueE2eEmail('invite')],
+        role_ids: ['rol_zzzzzzzzzzzzzzzzzzzzz'],
+      },
     });
     expect(res.status()).toBe(flags.personalOrganizations ? 422 : 403);
   });

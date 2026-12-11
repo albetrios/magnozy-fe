@@ -74,7 +74,7 @@ const WIRE_MEMBER = {
   invitation: null,
   staff_number: 12,
   phone: '+919876543210',
-  tone: 'lav',
+  tone: 'lavender',
   role_ids: [ROL, ROL_EXTRA],
   working_days: ['mon', 'tue'],
   work_starts_at: '09:30',
@@ -116,7 +116,7 @@ describe('organization-api memberships', () => {
       invitation: null,
       staffNumber: 12,
       phone: '+919876543210',
-      tone: 'lav',
+      tone: 'lavender',
       workingDays: ['mon', 'tue'],
       workStartsAt: '09:30',
       workEndsAt: '18:00',
@@ -229,27 +229,43 @@ describe('organization-api memberships', () => {
     expect(postMock).toHaveBeenCalledWith('/api/v1/tenancy/organization/leave', {});
   });
 
-  it('inviteMember POSTs email, role_ids and the organization details', async () => {
-    postMock.mockResolvedValue({ data: INVITED_WIRE });
-    const member = await inviteMember({
-      invite: {
-        email: 'new@acme.test',
-        roleIds: [ROL, ROL_EXTRA],
-        commissionPercent: 5,
+  it('inviteMember POSTs the address as emails[] with its one role, and reads its line', async () => {
+    postMock.mockResolvedValue({
+      data: {
+        results: [{ email: 'new@acme.test', result: 'invited', membership_id: MEM }],
+        invited_count: 1,
       },
+    });
+    const sent = await inviteMember({
+      invite: { email: 'new@acme.test', roleIds: [ROL], expiresInDays: 14 },
       idempotencyKey: 'key-3',
     });
     expect(postMock).toHaveBeenCalledWith(
       MEMBERSHIPS,
-      {
-        email: 'new@acme.test',
-        role_ids: [ROL, ROL_EXTRA],
-        commission_percent: 5,
-      },
+      { emails: ['new@acme.test'], role_ids: [ROL], expires_in_days: 14 },
       { idempotencyKey: 'key-3' },
     );
-    expect(member).toMatchObject({ status: 'invited', name: 'new@acme.test' });
+    expect(sent).toEqual({ email: 'new@acme.test', membershipId: MEM });
   });
+
+  it.each([
+    ['already_member', 'api.reasons.membershipAlreadyExists'],
+    ['already_invited', 'api.reasons.alreadyInvited'],
+    ['invalid_email', 'api.reasons.invalidInviteEmail'],
+  ])(
+    'inviteMember throws the errors key of an address answered %s',
+    async (result, key) => {
+      postMock.mockResolvedValue({
+        data: {
+          results: [{ email: 'new@acme.test', result, membership_id: null }],
+          invited_count: 0,
+        },
+      });
+      await expect(
+        inviteMember({ invite: { email: 'new@acme.test', roleIds: [ROL] } }),
+      ).rejects.toThrow(key);
+    },
+  );
 });
 
 describe('organization-api invitations', () => {

@@ -13,7 +13,7 @@ describe('SERVED_TONES', () => {
 describe('toneForLabel', () => {
   it('keeps the hash stable for known labels', () => {
     expect(toneForLabel('Today')).toBe('mint');
-    expect(toneForLabel('Coming up')).toBe('lav');
+    expect(toneForLabel('Coming up')).toBe('lavender');
     expect(toneForLabel('View')).toBe('mint');
     expect(toneForLabel('Branches')).toBe('blush');
     expect(toneForLabel('Consultation')).toBe('butter');
@@ -28,7 +28,7 @@ describe('toneForLabel', () => {
       ['a', 'bb', 'ccc', 'Dr. Mavani', 'Riya Sharma', 'हिन्दी', '患者'].map(toneForLabel),
     );
     for (const tone of tones) {
-      expect(['sky', 'sage', 'lav', 'butter', 'blush', 'mint']).toContain(tone);
+      expect(['sky', 'sage', 'lavender', 'butter', 'blush', 'mint']).toContain(tone);
     }
   });
 });

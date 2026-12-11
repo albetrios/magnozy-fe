@@ -15,7 +15,7 @@ const GENDERS: readonly DrawerChipOption<Gender>[] = [
   { value: 'other', label: 'Other', tone: 'stone' },
 ];
 const TYPES: readonly DrawerChipOption<Type>[] = [
-  { value: 'basic', label: 'Basic', tone: 'lav' },
+  { value: 'basic', label: 'Basic', tone: 'lavender' },
   { value: 'standard', label: 'Standard', tone: 'sky' },
   { value: 'premium', label: 'Premium', tone: 'blush' },
 ];

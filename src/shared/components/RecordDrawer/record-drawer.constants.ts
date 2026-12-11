@@ -64,7 +64,7 @@ export const RECORD_DRAWER_KEYS = {
   /** Each tone's colour name — what a swatch announces (`DrawerSwatches`) and its peek shows. */
   colours: {
     butter: 'recordDrawer.colours.butter',
-    lav: 'recordDrawer.colours.lav',
+    lavender: 'recordDrawer.colours.lavender',
     sky: 'recordDrawer.colours.sky',
     sage: 'recordDrawer.colours.sage',
     blush: 'recordDrawer.colours.blush',

@@ -409,7 +409,7 @@ describe('DrawerSteps', () => {
         steps={steps}
         value="contact"
         onValueChange={() => {}}
-        tone="lav"
+        tone="lavender"
         collapsible={false}
         testId="nl"
       />,

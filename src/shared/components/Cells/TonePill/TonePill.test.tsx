@@ -82,7 +82,7 @@ describe('TonePill', () => {
 
   it('has no accessibility violations', async () => {
     const { container } = render(
-      <TonePill tone="lav" dot>
+      <TonePill tone="lavender" dot>
         Contacted
       </TonePill>,
     );
@@ -93,7 +93,7 @@ describe('TonePill', () => {
     // On a right-to-left page a Latin tag keeps its brackets and full stop in place.
     const { container } = render(
       <div dir="rtl">
-        <TonePill tone="lav" dot>
+        <TonePill tone="lavender" dot>
           Hair-fall (PRP)
         </TonePill>
       </div>,

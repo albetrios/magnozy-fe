@@ -215,7 +215,7 @@ describe('buildMetaLine', () => {
   it('caps the phone meta line at four, after skipping the empty ones (Contacts)', () => {
     // planPhoneFold order: Type, Status, Follow-up, Updated (folds to nothing), ID.
     const items = [
-      item('type', 'Type', 'Aesthetic', { dotClassName: 'bg-tone-lav-dot' }),
+      item('type', 'Type', 'Aesthetic', { dotClassName: 'bg-tone-lavender-dot' }),
       item('status', 'Status', 'Regular'),
       item('followUp', 'Follow-up', 'Sep 24 · 14:50'),
       item('updated', 'Updated', ''),

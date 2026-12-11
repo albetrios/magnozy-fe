@@ -197,7 +197,7 @@ describe('EmptyState', () => {
       );
       expect(tile).toHaveClass('size-8', 'bg-tone-plum-dot', 'text-background');
       expect(tile).toContainElement(screen.getByTestId('compact-icon'));
-      expect(accent).toHaveClass('bg-tone-lav-dot');
+      expect(accent).toHaveClass('bg-tone-lavender-dot');
       // A paragraph, not a heading: it sits inside a card that has its own.
       expect(screen.queryByRole('heading')).toBeNull();
       expect(screen.getByText('Nothing needs you right now.').tagName).toBe('P');
@@ -232,7 +232,12 @@ describe('EmptyState', () => {
 
     it('has no accessibility violations', async () => {
       const { container } = render(
-        <EmptyState variant="compact" tone="lav" icon={<Users />} title="No passkeys" />,
+        <EmptyState
+          variant="compact"
+          tone="lavender"
+          icon={<Users />}
+          title="No passkeys"
+        />,
       );
       expect(await axe(container)).toHaveNoViolations();
     });
@@ -244,7 +249,7 @@ describe('EmptyState', () => {
       const user = userEvent.setup();
       render(
         <EmptyState
-          tone="lav"
+          tone="lavender"
           icon={<Users data-testid="room-icon" />}
           title="No contacts yet"
           description="Contacts land here."

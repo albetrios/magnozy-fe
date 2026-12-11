@@ -30,7 +30,7 @@ const settingsEntry = {
   icon: UserPlus,
   labelNs: 'layout',
   labelKey: 'app.settings',
-  tone: 'lav',
+  tone: 'lavender',
   descriptionKey: 'app.settings',
 } as SectionBarEntry;
 

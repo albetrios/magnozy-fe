@@ -69,6 +69,8 @@
       "membershipAlreadyExists": "この人はすでにワークスペースに参加しています。",
       "organizationSlugExists": "このワークスペース URL はすでに使われています。別の URL を選んでください。",
       "disposableEmail": "恒久的なメールアドレスを使ってください。使い捨てのアドレスは使用できません。",
+      "alreadyInvited": "この人にはすでに保留中の招待があります。メンバー一覧から再送してください。",
+      "invalidInviteEmail": "有効で恒久的なメールアドレスを入力してください。",
       "organizationReadOnly": "閲覧のみ — このワークスペースのプランは有効ではありません。変更するにはプランを選んでください。"
     }
   },

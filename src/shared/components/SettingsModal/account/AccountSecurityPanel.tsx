@@ -432,7 +432,7 @@ function PasskeysCard() {
     passkeys.length === 0 ? (
       <EmptyState
         variant="compact"
-        tone="lav"
+        tone="lavender"
         icon={<Fingerprint />}
         title={t(SETTINGS_KEYS.security.passkeys.empty)}
         testId="passkeys-empty"

@@ -238,7 +238,7 @@ test.describe('meepzo-be — guards for a session outside any organization', () 
     const token = await sessionToken();
     const res = await api.post(`${API}/tenancy/organization/memberships`, {
       headers: bearerHeaders(token, true),
-      data: { email: uniqueE2eEmail(), role_ids: ['rol_zzzzzzzzzzzzzzzzzzzzz'] },
+      data: { emails: [uniqueE2eEmail()], role_ids: ['rol_zzzzzzzzzzzzzzzzzzzzz'] },
     });
     expect(res.status()).toBe(refused);
   });

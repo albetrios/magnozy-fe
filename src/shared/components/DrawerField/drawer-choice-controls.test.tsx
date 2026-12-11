@@ -16,7 +16,7 @@ describe('DrawerSwatches (H:1600)', () => {
       return (
         <DrawerSwatches
           label="Colour"
-          tones={['lav', 'sage']}
+          tones={['lavender', 'sage']}
           value={tone}
           onChange={setTone}
           testId="colour"

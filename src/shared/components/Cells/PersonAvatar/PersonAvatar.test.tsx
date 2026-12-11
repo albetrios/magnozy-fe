@@ -98,7 +98,7 @@ describe('PersonAvatar', () => {
 
   it('paints an offline dot in border-strong', () => {
     const { container } = render(
-      <PersonAvatar initials="NK" tone="lav" presence="offline" />,
+      <PersonAvatar initials="NK" tone="lavender" presence="offline" />,
     );
     expect(container.querySelector('[data-presence="offline"]')).toHaveClass(
       'bg-border-strong',

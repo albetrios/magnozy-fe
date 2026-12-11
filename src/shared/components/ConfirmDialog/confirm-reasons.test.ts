@@ -52,12 +52,12 @@ describe('confirm reasons', () => {
     }
   });
 
-  it('tones the chips blush · butter · lav, then stone', () => {
+  it('tones the chips blush · butter · lavender, then stone', () => {
     const tone = (index: number) => /bg-tone-(\w+)/.exec(reasonChipTone(index))?.[1];
     expect([0, 1, 2, 3, 4, 9].map(tone)).toEqual([
       'blush',
       'butter',
-      'lav',
+      'lavender',
       'stone',
       'stone',
       'stone',

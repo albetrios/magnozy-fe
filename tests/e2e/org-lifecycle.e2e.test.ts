@@ -12,7 +12,12 @@ import {
   uniqueE2eEmail,
   verifyDatabaseConnection,
 } from '@/tests/utils/e2e-session.ts';
-import { bearerHeaders, grantInvitableSeats } from '@/tests/utils/e2e-tenancy.ts';
+import {
+  bearerHeaders,
+  grantInvitableSeats,
+  invitedMembershipId,
+  onlyPendingInvitationId,
+} from '@/tests/utils/e2e-tenancy.ts';
 import { echoedInvitationToken } from '@/tests/utils/e2e-verification-code.ts';
 
 const HOST = 'http://localhost:3000';
@@ -132,18 +137,16 @@ test.describe('Organization lifecycle — rename, role change, removal', () => {
       const members = page.getByTestId('members-list');
       await expect(members.getByText(inviteeEmail)).toBeVisible({ timeout: 15_000 });
 
-      // Accept via API as the invitee. The add-member answer carries the invitation id, and
-      // the raw token where meepzo-be echoes it; elsewhere the token is read from the email.
-      const invitedBody = (await invited.json()) as {
-        data: { id: string; invitation: { id: string } };
-      };
-      const membershipId = invitedBody.data.id;
-      const invitationId = invitedBody.data.invitation.id;
+      // Accept via API as the invitee. The invite answers one line per address: its membership
+      // id, and the raw token where meepzo-be echoes it (elsewhere it is read from the email).
+      // The invitation id is the invitee's one pending invitation.
+      const membershipId = await invitedMembershipId(invited);
       const invitationToken =
         (await echoedInvitationToken(invited)) ??
         (await pollInvitationTokenFromMailOutbox(inviteeEmail));
       inviteeApi = await playwright.request.newContext({ baseURL: HOST });
       const invitee = await createSessionViaEmailCode(inviteeApi, inviteeEmail);
+      const invitationId = await onlyPendingInvitationId(inviteeApi, invitee.accessToken);
       const accept = await inviteeApi.post(
         `${API}/tenancy/membership-invitations/${invitationId}/accept`,
         {

@@ -287,7 +287,7 @@ describe('ConfirmDialog — reason variant', () => {
     );
   });
 
-  it('takes caller-supplied reasons, toned blush · butter · lav, then stone', () => {
+  it('takes caller-supplied reasons, toned blush · butter · lavender, then stone', () => {
     renderReason({
       reason: {
         options: [
@@ -303,7 +303,7 @@ describe('ConfirmDialog — reason variant', () => {
     const tones = screen
       .getAllByRole('radio')
       .map((radio) => /bg-tone-(\w+)/.exec(radio.className)?.[1]);
-    expect(tones).toEqual(['blush', 'butter', 'lav', 'stone', 'stone']);
+    expect(tones).toEqual(['blush', 'butter', 'lavender', 'stone', 'stone']);
   });
 
   it('Void brings its own reasons, action and effect', () => {

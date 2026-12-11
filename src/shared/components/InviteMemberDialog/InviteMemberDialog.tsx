@@ -5,10 +5,7 @@ import { useTranslation } from 'react-i18next';
 import { z } from 'zod';
 
 import { translateFormMessage } from '@/lib/i18n/translate-form-message.ts';
-import {
-  isInvitableRole,
-  type MemberInvite,
-} from '@/shared/api/organization-contracts.ts';
+import { isInvitableRole } from '@/shared/api/organization-contracts.ts';
 import { DrawerField, DrawerInput } from '@/shared/components/DrawerField/index.ts';
 import { Picker } from '@/shared/components/Picker/index.ts';
 import { RecordDrawer } from '@/shared/components/RecordDrawer/index.ts';
@@ -43,11 +40,6 @@ export interface InviteMemberDialogProps {
   onOpenChange?: (open: boolean) => void;
   /** The role picked when it opens — "Invite your editor" picks Editor. */
   defaultRoleId?: string;
-  /**
-   * What every invitation sent from here also carries — for example a setup step's default working
-   * days and hours.
-   */
-  memberDefaults?: Pick<MemberInvite, 'workingDays' | 'workStartsAt' | 'workEndsAt'>;
   /** After an invitation is sent. */
   onInvited?: () => void;
 }
@@ -64,7 +56,6 @@ export function InviteMemberDialog({
   open: controlledOpen,
   onOpenChange,
   defaultRoleId = '',
-  memberDefaults,
   onInvited,
 }: InviteMemberDialogProps = {}) {
   const { t } = useTranslation(SETTINGS_NS);
@@ -100,7 +91,6 @@ export function InviteMemberDialog({
     await invite.mutateAsync({
       email: data.email,
       roleIds: [data.roleId],
-      ...memberDefaults,
     });
     resetFormInPlace(form, { email: '', roleId: defaultRoleId });
     setOpen(false);

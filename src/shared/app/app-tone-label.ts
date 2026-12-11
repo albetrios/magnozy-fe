@@ -7,7 +7,7 @@ import type { Tone } from '@/shared/api/app/app-schema.ts';
  */
 export const SERVED_TONES: readonly Tone[] = [
   'butter',
-  'lav',
+  'lavender',
   'sky',
   'sage',
   'blush',
@@ -20,12 +20,19 @@ export const SERVED_TONES: readonly Tone[] = [
 ];
 
 /** The six tones an untoned label hashes onto, in a fixed order. */
-const HASHED_TONES: readonly Tone[] = ['sky', 'sage', 'lav', 'butter', 'blush', 'mint'];
+const HASHED_TONES: readonly Tone[] = [
+  'sky',
+  'sage',
+  'lavender',
+  'butter',
+  'blush',
+  'mint',
+];
 
 /**
  * The tone of a label without one of its own: a string hash
  * (`x * 31 + code`, unsigned 32-bit) of the trimmed, lower-cased label, onto
- * sky · sage · lav · butter · blush · mint. Stable, so a label keeps
+ * sky · sage · lavender · butter · blush · mint. Stable, so a label keeps
  * its colour everywhere it appears.
  */
 export function toneForLabel(label: string): Tone {

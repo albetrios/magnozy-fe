@@ -7,6 +7,7 @@ import { wireSchema } from '@/core/http/wire-schema.ts';
 import type { OrganizationPermission } from '@/core/rbac/policies.ts';
 import { organizationPermissionSchema } from '@/core/types/permissions.ts';
 import { isoDateString } from '@/core/types/wire.ts';
+import { ERRORS_KEYS } from '@/lib/i18n/errors.constants.ts';
 import { parseListTolerant } from '@/lib/parse-list-tolerant.ts';
 import type { DeleteReason, Tone } from '@/shared/api/app/app-schema.ts';
 import { WEEK } from '@/shared/api/app/app-week.ts';
@@ -272,13 +273,42 @@ export async function leaveOrganization(): Promise<void> {
   await apiClient.post<unknown>(`${ORG_API}/leave`, {});
 }
 
+type ApiInviteAnswer = NonNullable<ApiData<'/tenancy/organization/memberships', 'post'>>;
+
+const inviteAnswerWire = wireSchema<ApiInviteAnswer>()(
+  z.object({
+    results: z.array(
+      z.object({
+        email: z.string(),
+        result: z.enum(['invited', 'already_member', 'already_invited', 'invalid_email']),
+        membership_id: z.string().nullable(),
+      }),
+    ),
+    invited_count: z.number(),
+  }),
+);
+
+/** What an address that was not invited says, in the `errors` namespace (a 200 line, not an HTTP error). */
+const INVITE_REFUSAL_KEY = {
+  already_member: ERRORS_KEYS.api.reasons.membershipAlreadyExists,
+  already_invited: ERRORS_KEYS.api.reasons.alreadyInvited,
+  invalid_email: ERRORS_KEYS.api.reasons.invalidInviteEmail,
+} as const;
+
+/** The one address an invite sent, as meepzo-be answered it. */
+export interface SentInvite {
+  email: string;
+  membershipId: string;
+}
+
 /**
  * Invite a member by email (`POST /tenancy/organization/memberships`, `membership:create`,
- * team organizations only): meepzo-be creates an **invited** membership with the roles and any
- * organization details given, and emails the invitee a link. The row joins the members list as
- * `invited` — its name is the email until they set one. meepzo-be refuses a role carrying a code
- * the inviter lacks (403), a full plan (`409 seat_limit_reached`), an existing member
- * (`409 membership_already_exists`) and a disposable address (`400 disposable_email`).
+ * team organizations only). meepzo-be takes a list — `emails` (1–20) with one role in `role_ids` —
+ * and answers one line per address (`results[]`: `invited`, `already_member`, `already_invited`
+ * or `invalid_email`) with `200`; the staff profile fields are not taken on invite (they stay on
+ * `PATCH`). The app invites one address at a time, so a line that is not `invited` is thrown as an
+ * `Error` whose message is an `errors` key, which `mapApiError` translates. meepzo-be still refuses
+ * a role carrying a code the inviter lacks (403) and a full plan (`409 seat_limit_reached`).
  */
 export async function inviteMember({
   invite,
@@ -286,22 +316,25 @@ export async function inviteMember({
 }: {
   invite: MemberInvite;
   idempotencyKey?: string;
-}): Promise<Member> {
+}): Promise<SentInvite> {
   const response = await api.post('/tenancy/organization/memberships', {
     body: {
-      email: invite.email,
+      emails: [invite.email],
       role_ids: invite.roleIds,
       expires_in_days: invite.expiresInDays,
-      phone: invite.phone,
-      tone: invite.tone,
-      working_days: invite.workingDays,
-      work_starts_at: invite.workStartsAt,
-      work_ends_at: invite.workEndsAt,
-      commission_percent: invite.commissionPercent,
     },
     idempotencyKey,
   });
-  return toMember(membershipWire.parse(response.data));
+  const [line] = inviteAnswerWire.parse(response.data).results;
+  if (!line) throw new Error(ERRORS_KEYS.api.reasons.invalidInviteEmail);
+  if (line.result !== 'invited' || line.membership_id === null) {
+    throw new Error(
+      line.result === 'invited'
+        ? ERRORS_KEYS.api.reasons.invalidInviteEmail
+        : INVITE_REFUSAL_KEY[line.result],
+    );
+  }
+  return { email: line.email, membershipId: line.membership_id };
 }
 
 // ── Invitations (the organization's side) ──

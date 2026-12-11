@@ -1,7 +1,7 @@
 {
   "tones": {
     "butter": "Burro",
-    "lav": "Lavanda",
+    "lavender": "Lavanda",
     "sky": "Cielo",
     "sage": "Salvia",
     "blush": "Cipria",
@@ -55,7 +55,7 @@
     },
     "colours": {
       "butter": "Burro",
-      "lav": "Lavanda",
+      "lavender": "Lavanda",
       "sky": "Azzurro",
       "sage": "Salvia",
       "blush": "Cipria",

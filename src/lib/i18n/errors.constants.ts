@@ -94,6 +94,8 @@ export const ERRORS_KEYS = {
       membershipAlreadyExists: 'api.reasons.membershipAlreadyExists',
       organizationSlugExists: 'api.reasons.organizationSlugExists',
       disposableEmail: 'api.reasons.disposableEmail',
+      alreadyInvited: 'api.reasons.alreadyInvited',
+      invalidInviteEmail: 'api.reasons.invalidInviteEmail',
       organizationReadOnly: 'api.reasons.organizationReadOnly',
     },
   },
