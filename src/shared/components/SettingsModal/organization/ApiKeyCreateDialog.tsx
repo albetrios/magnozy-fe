@@ -11,6 +11,7 @@ import {
   SETTINGS_KEYS,
   SETTINGS_NS,
 } from '@/shared/components/SettingsModal/settings.constants.ts';
+import { useStepUpGuard } from '@/shared/components/StepUpDialog/index.ts';
 import { Button } from '@/shared/components/ui/button.tsx';
 import { Checkbox } from '@/shared/components/ui/checkbox.tsx';
 import { Label } from '@/shared/components/ui/label.tsx';
@@ -146,6 +147,10 @@ export function ApiKeyCreateDialog() {
   const { t } = useTranslation(SETTINGS_NS);
   const integrations = SETTINGS_KEYS.panels.integrations;
   const create = useCreateApiKey();
+  // meepzo-be wants a recent strong re-sign-in on this session before it creates a key (a passkey,
+  // the 2FA code, or the email code without settled 2FA) and answers 403 without one: the guard
+  // opens the step-up dialog and runs the create again once it is confirmed.
+  const { guard, isGuarding, stepUpDialog } = useStepUpGuard();
   // Same catalog the role builder uses: what meepzo-be knows, narrowed to what this caller may
   // actually delegate. An API key cannot carry a scope its creator does not hold.
   const assignable = useAssignablePermissions();
@@ -188,14 +193,14 @@ export function ApiKeyCreateDialog() {
       return;
     }
     setError(null);
-    create.mutate(
-      { name: trimmed, scopes, expiresInDays: daysFor(expiry) },
-      {
-        onSuccess: (key) => setCreated(key),
-        // The dialog stays open on failure, so the reason belongs IN it —
-        // beside the form the server rejected, not only in a toast that fades.
-        onError: (cause) => setError(mapApiError(cause)),
-      },
+    void guard(
+      () =>
+        create
+          .mutateAsync({ name: trimmed, scopes, expiresInDays: daysFor(expiry) })
+          .then((key) => setCreated(key)),
+      // The dialog stays open on failure, so the reason belongs IN it —
+      // beside the form the server rejected, not only in a toast that fades.
+      { onError: (cause) => setError(mapApiError(cause)) },
     );
   }
 
@@ -236,7 +241,7 @@ export function ApiKeyCreateDialog() {
         saveLabel={t(integrations.createApiKey)}
         savingLabel={t(integrations.creating)}
         onSave={submit}
-        saveState={create.isPending ? 'saving' : 'idle'}
+        saveState={create.isPending || isGuarding ? 'saving' : 'idle'}
         saveTestId="apikey-create"
         dismissTestId="apikey-cancel"
         hideFooter={created !== null}
@@ -328,6 +333,7 @@ export function ApiKeyCreateDialog() {
           </>
         )}
       </RecordDrawer>
+      {stepUpDialog}
     </>
   );
 }

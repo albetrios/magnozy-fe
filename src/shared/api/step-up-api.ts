@@ -62,14 +62,26 @@ export async function stepUpWithTotp(code: string): Promise<void> {
   await apiClient.post<unknown>(`${AUTH_API}/me/mfa/verify`, { code }, CREDENTIAL_CHECK);
 }
 
+/** meepzo-be's `reason` on the "recent step-up required" 403 (the strong-step-up 403 has none). */
+const RECENT_STEP_UP_REQUIRED_REASON = 'recent_step_up_required';
+
 /**
- * Whether an error is meepzo-be's "Recent step-up authentication is required"
- * 403 — the signal to open the StepUpDialog and retry the original action.
+ * The `detail` of meepzo-be's two step-up 403s, in each locale it serves (en, es):
+ * `errors:recentStepUpRequired` ("Recent step-up authentication is required…") and
+ * `errors:strongStepUpRequired` ("This action needs a recent confirmation…" — API key creation,
+ * revokes), which carries no `reason`, so its wording is the only signal.
+ */
+const STEP_UP_REQUIRED_DETAIL = /step-?up|recent confirmation|confirmación reciente/i;
+
+/**
+ * Whether an error is one of meepzo-be's "recent step-up required" 403s — the
+ * signal to open the StepUpDialog and retry the original action.
  */
 export function isStepUpRequiredError(error: unknown): boolean {
   if (!(error instanceof HttpError) || error.status !== 403) return false;
-  const detail =
-    (error.data as { error?: { detail?: string } } | undefined)?.error?.detail ??
-    error.message;
-  return /step-?up/i.test(detail);
+  const body = (
+    error.data as { error?: { detail?: string; reason?: string } } | undefined
+  )?.error;
+  if (body?.reason === RECENT_STEP_UP_REQUIRED_REASON) return true;
+  return STEP_UP_REQUIRED_DETAIL.test(body?.detail ?? error.message);
 }

@@ -1,13 +1,16 @@
 import { expect, type Page, type PlaywrightWorkerArgs, test } from '@playwright/test';
 
+import { AUTH_EMAIL_CODE_SEND_PATH } from '@/tests/utils/auth-api-paths.ts';
 import { establishSessionInPage, navigateInApp } from '@/tests/utils/e2e-auth.ts';
 import { uniqueE2eEmail } from '@/tests/utils/e2e-faker.ts';
 import { byTestId, gotoApp, openSettingsHash } from '@/tests/utils/e2e-hybrid.ts';
 import {
   createSessionViaEmailCode,
+  pollVerificationCodeFromMailOutbox,
   verifyDatabaseConnection,
 } from '@/tests/utils/e2e-session.ts';
 import { createTeamOrganization } from '@/tests/utils/e2e-tenancy.ts';
+import { echoedVerificationCode } from '@/tests/utils/e2e-verification-code.ts';
 
 /**
  * Organization settings UI — the team-org admin surfaces (general, members,
@@ -177,7 +180,24 @@ test.describe('Organization settings', () => {
     });
     await byTestId(page, 'apikey-name').fill('Production server');
     await byTestId(page, 'apikey-scope-organization:read').click();
+    // meepzo-be creates a key only after a recent strong re-sign-in on this session (403
+    // "needs a recent confirmation" otherwise). The app answers that 403 with the step-up
+    // dialog, which emails a fresh code to this passwordless, no-2FA owner; meepzo-be echoes
+    // it on the send in TEST_MODE (else it is the newest code in the outbox). Once verified,
+    // the dialog runs the create again.
+    const stepUpCodeSent = page.waitForResponse(
+      (response) =>
+        response.request().method() === 'POST' &&
+        response.url().includes(AUTH_EMAIL_CODE_SEND_PATH),
+      { timeout: 15000 },
+    );
     await byTestId(page, 'apikey-create').click();
+    await expect(page.getByTestId('step-up-dialog')).toBeVisible({ timeout: 15000 });
+    const stepUpCode =
+      (await echoedVerificationCode(await stepUpCodeSent)) ??
+      (await pollVerificationCodeFromMailOutbox(ctx!.ownerEmail));
+    await byTestId(page, 'step-up-code').fill(stepUpCode);
+    await byTestId(page, 'step-up-submit').click();
 
     // The secret is shown exactly once, and Done is held until acknowledged —
     // meepzo-be stores only a hash, so a stray dismissal costs a rotation.
