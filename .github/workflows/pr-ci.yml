@@ -1,0 +1,766 @@
+name: PR CI
+
+# Fast merge gate (~3–5 min target). Mirrors meepzo-be pr-ci.yml shape: path-filtered
+# parallel lanes, a reusable Vitest workflow, security scans, and a single
+# aggregate `quality-gate` required check (branch protection: .github/rulesets/).
+# Playwright E2E needs a live meepzo-be: no PR lane — e2e-backend.yml runs it on main and nightly.
+#
+# Frontend-specific lanes replace meepzo-be's domain/OpenAPI/Postgres/RLS/Docker gates.
+# Post-merge deploy/release/SBOM: post-merge-ci.yml (Netlify, not Railway).
+
+on:
+  pull_request:
+    branches: [main]
+
+concurrency:
+  group: pr-ci-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+env:
+  FORCE_JAVASCRIPT_ACTIONS_TO_NODE24: ${{ vars.FORCE_JAVASCRIPT_ACTIONS_TO_NODE24 || 'true' }}
+
+jobs:
+  changes:
+    name: Detect changes
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+      pull-requests: read
+    outputs:
+      src-code: ${{ steps.filter.outputs.src-code }}
+      sonar-surface: ${{ steps.filter.outputs.sonar-surface }}
+      e2e: ${{ steps.filter.outputs.e2e }}
+      ci-config: ${{ steps.filter.outputs.ci-config }}
+      agent-os: ${{ steps.filter.outputs.agent-os }}
+      deps: ${{ steps.filter.outputs.deps }}
+      iac: ${{ steps.filter.outputs.iac }}
+      iterations: ${{ steps.filter.outputs.iterations }}
+      root-config: ${{ steps.every.outputs.root-config }}
+      # Docs only = every changed file is Markdown or under docs/. A file no filter lists (a root
+      # config such as knip.jsonc) next to a README used to count as docs-only and skip Knip and
+      # Build.
+      docs-only-md: ${{ steps.filter.outputs.docs-only-md == 'true' && steps.every.outputs.non-docs == 'false' && steps.filter.outputs.src-code == 'false' && steps.filter.outputs.e2e == 'false' && steps.filter.outputs.ci-config == 'false' && steps.filter.outputs.agent-os == 'false' }}
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 1
+
+      - name: Path filter
+        uses: dorny/paths-filter@ceb8a2b8f2d89434be7ff52d3de7ec3738c5cc9d # v4.0.3
+        id: filter
+        with:
+          filters: |
+            src-code:
+              - 'src/**'
+              - 'plugins/**'
+              - 'public/**'
+              - 'tests/**'
+              - 'tooling/**'
+              - 'index.html'
+              - 'package.json'
+              - 'pnpm-lock.yaml'
+              - 'pnpm-workspace.yaml'
+              - 'vite.config.ts'
+              - 'vitest.config.ts'
+              - 'tsconfig*.json'
+              - 'biome.json'
+              - 'eslint.config.mjs'
+              - '.prettierrc'
+              - '.env.example'
+            sonar-surface:
+              - 'src/**'
+              - 'sonar-project.properties'
+              - 'docker-compose.sonar.yml'
+              - 'tooling/sonar/**'
+            e2e:
+              - 'src/**'
+              - 'tests/e2e/**'
+              - 'tests/utils/**'
+              - 'playwright.config.ts'
+              - 'index.html'
+              - 'vite.config.ts'
+              - 'package.json'
+              - 'pnpm-lock.yaml'
+              - 'pnpm-workspace.yaml'
+            ci-config:
+              - '.github/**'
+            agent-os:
+              - 'agent-os/**'
+              - '.claude/**'
+              - '.cursor/**'
+              - '.codex/**'
+            deps:
+              - 'package.json'
+              - 'pnpm-lock.yaml'
+              - 'pnpm-workspace.yaml'
+              - 'tooling/ci/bulk-audit.mjs'
+            iac:
+              - '.github/**'
+              - 'netlify.toml'
+              - 'docker-compose*.yml'
+              - 'catalog-info.yaml'
+              - '**/Dockerfile'
+              - '**/*.tf'
+            iterations:
+              - 'iterations/**'
+              - 'tooling/iterations/**'
+            docs-only-md:
+              - '**/*.md'
+              - 'docs/**'
+
+      - name: Path filter (every pattern must match)
+        uses: dorny/paths-filter@ceb8a2b8f2d89434be7ff52d3de7ec3738c5cc9d # v4.0.3
+        id: every
+        with:
+          predicate-quantifier: 'every'
+          filters: |
+            non-docs:
+              - '**'
+              - '!**/*.md'
+              - '!docs/**'
+            root-config:
+              - '*'
+              - '!*.md'
+
+  agent-os-gate:
+    name: agent-os wiring
+    needs: [changes]
+    if: needs.changes.outputs.agent-os == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 1
+      - uses: ./.github/actions/setup-node-pnpm
+      - name: Agent-os integrity (Tier 1)
+        run: pnpm agent-os:check
+      - name: Agent-os trigger routing (Tier 2)
+        run: pnpm agent-os:triggers:strict
+      - name: Platform wiring drift gate
+        run: pnpm agent-os:generate:check
+
+  biome:
+    name: Biome
+    needs: [changes]
+    if: needs.changes.outputs.docs-only-md != 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 1
+      - uses: ./.github/actions/setup-node-pnpm
+      - run: pnpm biome:check
+
+  lint:
+    name: ESLint
+    needs: [changes]
+    if: needs.changes.outputs.docs-only-md != 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 1
+      - uses: ./.github/actions/setup-node-pnpm
+      # ESLint's cache (content strategy: a checkout's mtimes change, its contents do not), saved on
+      # main by scheduled-unit-nightly.yml — a PR-scoped cache dies with the PR (cleanup-cache.yml).
+      - name: Restore the main ESLint cache
+        uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v5
+        with:
+          path: node_modules/.cache/eslint
+          key: eslint-${{ runner.os }}-${{ hashFiles('pnpm-lock.yaml', 'eslint.config.mjs') }}-${{ github.run_id }}
+          restore-keys: |
+            eslint-${{ runner.os }}-${{ hashFiles('pnpm-lock.yaml', 'eslint.config.mjs') }}-
+      - run: pnpm lint
+
+  knip:
+    name: Knip (dead code)
+    needs: [changes]
+    if: needs.changes.outputs.docs-only-md != 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 1
+      - uses: ./.github/actions/setup-node-pnpm
+      - run: pnpm knip
+
+  format:
+    name: Prettier
+    needs: [changes]
+    if: needs.changes.outputs.docs-only-md != 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 1
+      - uses: ./.github/actions/setup-node-pnpm
+      - run: pnpm format:check
+
+  typecheck:
+    name: TypeScript
+    needs: [changes]
+    if: needs.changes.outputs.docs-only-md != 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 1
+      - uses: ./.github/actions/setup-node-pnpm
+      # type-check is incremental (tsconfig.app.json's tsBuildInfoFile; tsc compares file contents,
+      # not mtimes), with the build info saved on main by scheduled-unit-nightly.yml.
+      - name: Restore the main type-check build info
+        uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v5
+        with:
+          path: node_modules/.tmp/tsconfig.app.tsbuildinfo
+          key: tsc-${{ runner.os }}-${{ hashFiles('pnpm-lock.yaml', 'tsconfig*.json') }}-${{ github.run_id }}
+          restore-keys: |
+            tsc-${{ runner.os }}-${{ hashFiles('pnpm-lock.yaml', 'tsconfig*.json') }}-
+      - run: pnpm type-check
+
+  static-sync:
+    name: Static sync
+    needs: [changes]
+    if: needs.changes.outputs.docs-only-md != 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 1
+
+      - uses: ./.github/actions/setup-node-pnpm
+
+      - name: Route-island structure
+        run: ./tooling/validate/route-islands.sh
+
+      - name: .env.example required vars
+        run: ./tooling/validate/env-example.sh
+
+      - name: Vite env read allowlist
+        run: pnpm validate:vite-env
+
+      - name: No hardcoded trunk name in app code
+        run: pnpm validate:no-static-branch-name
+
+      - name: Public assets
+        run: ./tooling/validate/public-assets.sh
+
+      - name: Design tokens (no raw palette in app code)
+        run: ./tooling/validate/design-tokens.sh
+
+      - name: Theme axis compliance
+        run: ./tooling/validate/theme-axis.sh
+
+      - uses: ./.github/actions/setup-node-pnpm
+
+      - name: Test ID contracts
+        run: pnpm validate:testids
+
+      - name: i18n key contracts
+        run: pnpm validate:i18n
+
+      - name: i18n locale parity
+        run: pnpm validate:i18n-parity
+
+      - name: Logical CSS direction contract
+        run: pnpm validate:logical
+
+      - name: No bare Intl / toLocaleString in app code
+        run: pnpm validate:no-bare-intl
+
+      - name: Theme catalog docs
+        run: pnpm validate:theme-catalog
+
+      - name: Product identity (single source of truth + no hardcoded brand)
+        run: pnpm validate:identity
+
+      - name: TSDoc coverage budget
+        run: node tooling/tsdoc-coverage/check-coverage.mjs
+
+      - name: Project structure tree generates (the file is not committed)
+        run: pnpm tool:project-structure-tree:check
+
+      - name: Agent-os platform wiring
+        run: pnpm agent-os:generate:check
+
+      # The unit shards run every Vitest project, the tooling one included, and they run on any
+      # src-code (tooling/** among it) or ci-config change; this step covers the changes they skip,
+      # such as agent-os/** alone, so the tooling tests run once either way.
+      - name: Tooling script tests
+        if: needs.changes.outputs.src-code != 'true' && needs.changes.outputs.ci-config != 'true'
+        run: pnpm test:github-scripts
+
+  unit-tests:
+    needs: [changes]
+    if: |
+      needs.changes.outputs.docs-only-md != 'true' &&
+      (needs.changes.outputs.src-code == 'true' || needs.changes.outputs.ci-config == 'true')
+    uses: ./.github/workflows/reusable-vitest-unit-only.yml
+
+  unit:
+    needs: [changes, unit-tests]
+    if: always()
+    uses: ./.github/workflows/reusable-unit-gate.yml
+    with:
+      unit-tests-result: ${{ needs.unit-tests.result }}
+
+  security-tests:
+    name: Security tests
+    needs: [changes]
+    if: |
+      needs.changes.outputs.docs-only-md != 'true' &&
+      (needs.changes.outputs.src-code == 'true' || needs.changes.outputs.ci-config == 'true')
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 1
+      - uses: ./.github/actions/setup-node-pnpm
+      - name: Run security Vitest project
+        run: pnpm test:security
+
+  build-verify:
+    name: Build verify
+    needs: [changes]
+    if: |
+      needs.changes.outputs.docs-only-md != 'true' &&
+      (
+        needs.changes.outputs.src-code == 'true' ||
+        needs.changes.outputs.ci-config == 'true' ||
+        needs.changes.outputs.root-config == 'true'
+      )
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 1
+      - uses: ./.github/actions/setup-node-pnpm
+      - run: pnpm build
+      - name: Preload graph tripwire
+        run: pnpm build:check
+      - name: Bundle size budget
+        run: pnpm size
+      - name: Generate SBOM
+        run: pnpm sbom:generate
+      - name: Upload SBOM artifact
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+        with:
+          name: sbom
+          path: sbom.cyclonedx.json
+          retention-days: 30
+
+  security-audit:
+    name: Security audit
+    needs: [changes]
+    # Deps-only: the audit is a pure function of the dependency tree, so a
+    # src-only PR would reproduce main's result. Advisory drift on unchanged
+    # deps is covered by scheduled-deps-audit.yml (weekly).
+    if: needs.changes.outputs.deps == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 1
+      - uses: ./.github/actions/setup-node-pnpm
+      # The PRODUCTION tree is the blocking gate: those packages ship to users.
+      # Ordered first so it is always evaluated — when the full-tree sweep below
+      # ran first and failed, this step was SKIPPED, so the audit that actually
+      # matters was never reported at all.
+      - name: Production dependency audit
+        run: pnpm deps:audit:prod
+      # The full tree (incl. devDependencies) is reported but non-blocking here.
+      # An advisory with a published fix is fixed (an `overrides` entry in
+      # pnpm-workspace.yaml, or a bump). One with NO fixed version is accepted in
+      # `auditConfig.ignoreGhsas` there — one entry per GHSA, with its Package:,
+      # Path:, No fix: and Remove when: comment — the same rule as meepzo-be.
+      # `bulk-audit.mjs` reads that list (the one `pnpm audit` honours): it still
+      # reports each accepted advisory, and fails once a fix is published for it,
+      # so an acceptance cannot outlive its reason.
+      #
+      # Live examples: braces <=3.0.3 (stack-exhaustion DoS on nested patterns) and
+      # node-forge <=1.4.0 (lax PKCS#1 v1.5 signature verification) — in both cases
+      # the locked version IS the newest published one, so there is nothing to
+      # upgrade or pin to. node-forge reaches the tree only through netlify-cli, and
+      # braces through netlify-cli, shadcn and markdownlint-cli2 (all via
+      # micromatch). netlify-cli cannot simply be removed: `pnpm exec netlify
+      # deploy` in reusable-netlify-deploy.yml is the production deploy path, and
+      # moving it to `pnpm dlx` would unpin a deploy-critical tool to silence a
+      # dev-only finding, which is the worse trade.
+      #
+      # The accepted-risk table (path + rationale per advisory) lives in
+      # docs/reference/dependency-upgrades.md and lists the same GHSA ids
+      # (tests/ci/audit-accepted-advisories.policy.test.ts keeps them equal).
+      #
+      # Still advisory on a PR: a dev-only advisory published this week, or an
+      # acceptance whose fix just shipped, says nothing about the PR in hand and
+      # should not wedge it. Coverage is not lost: failures stay visible in this
+      # log, and scheduled-deps-audit.yml re-runs the full tree weekly as a
+      # blocking job.
+      - name: Dependency audit (all deps, advisory)
+        continue-on-error: true
+        run: pnpm deps:audit
+
+  security-secrets:
+    name: Security secrets
+    needs: [changes]
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+
+      # One pin for CI and cloud sessions: tooling/setup/agent/tool-versions.sh.
+      - name: Load pinned tool versions
+        run: grep -E '^[A-Z][A-Z0-9_]*=' tooling/setup/agent/tool-versions.sh >> "$GITHUB_ENV"
+
+      - name: Cache gitleaks binary
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v5
+        with:
+          path: /usr/local/bin/gitleaks
+          key: gitleaks-${{ env.GITLEAKS_VERSION }}-${{ runner.os }}
+
+      # The cloud installer: the pinned release, SHA-256-verified; a no-op on a cache hit.
+      - name: Install gitleaks
+        run: |
+          set -euo pipefail
+          sudo --preserve-env=GITLEAKS_VERSION,GITLEAKS_SHA256_LINUX_X64,GITLEAKS_SHA256_LINUX_ARM64 \
+            bash tooling/setup/agent/install-gitleaks.sh
+          gitleaks version
+
+      # The scan below is only as good as its rules: a config without `[extend] useDefault = true`
+      # loads none and passes everything. Plant a freshly generated key outside the checkout
+      # and fail unless this repository's config finds it.
+      - name: Gitleaks canary (the config finds a planted key)
+        run: |
+          set -euo pipefail
+          canary="$(mktemp -d)"
+          # The same key in three places: the source tree and a workflow file must be found, an
+          # installed package skipped (H-5: an unanchored `\.git` entry once skipped .github/).
+          mkdir -p "$canary/.github/workflows" "$canary/node_modules/planted"
+          line="$(printf 'export const STRIPE_SECRET_KEY = "sk_live_%s";' "$(head -c 64 /dev/urandom | base64 | tr -dc 'A-Za-z0-9' | head -c 32)")"
+          for file in canary.ts .github/workflows/canary.yml node_modules/planted/canary.js; do
+            printf '%s\n' "$line" > "$canary/$file"
+          done
+          gitleaks detect --no-git --source "$canary" --config .gitleaks.toml --redact --no-banner \
+            --exit-code 0 --report-format json --report-path "$canary-report.json"
+          found="$(jq -r --arg root "$canary/" '[.[].File | ltrimstr($root)] | sort | join(",")' "$canary-report.json")"
+          if [ "$found" != ".github/workflows/canary.yml,canary.ts" ]; then
+            echo "::error title=Secret scan misses or over-skips::gitleaks with .gitleaks.toml found [$found], expected the planted key in canary.ts and .github/workflows/canary.yml only"
+            exit 1
+          fi
+
+      - name: Gitleaks (secret detection)
+        run: gitleaks detect --redact --verbose --no-banner --config .gitleaks.toml
+
+  security-sast:
+    name: Security SAST
+    needs: [changes]
+    if: needs.changes.outputs.docs-only-md != 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    # Semgrep from its own image, pinned by digest: the tag is SEMGREP_VERSION in
+    # tooling/setup/agent/tool-versions.sh (tests/ci/agent-tool-versions.policy.test.ts holds them equal).
+    container:
+      image: semgrep/semgrep:1.179.0@sha256:93963d9295a366f59e4850127b1550400ee7b388f04fe144e4a1f6325d96e01b
+    env:
+      # The update check reaches the network on every call; the image is the pinned version.
+      SEMGREP_ENABLE_VERSION_CHECK: '0'
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          # The baseline scan below needs the PR's base commit.
+          fetch-depth: 0
+      # Fails on the findings this PR introduces: `--baseline-commit` reports only what is new since
+      # the base (the findings already on main are known), `--error` turns them into a red job.
+      - name: Semgrep SAST
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+        run: semgrep scan --config p/default --metrics off --error --baseline-commit "$BASE_SHA"
+
+  security-iac:
+    # Trivy config scan — Netlify, Sonar Docker compose, Backstage catalog, GitHub
+    # Actions workflows. Complements Semgrep/pnpm audit (no IaC coverage).
+    name: Security IaC (Trivy config)
+    needs: [changes]
+    # IaC-only: Trivy config scans .github, Netlify, compose, and catalog files —
+    # nothing under src/. A src-only PR reproduces main's result.
+    if: needs.changes.outputs.iac == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+      security-events: write
+      # upload-sarif reads its own workflow run; on a private repository that needs this grant
+      # ("Resource not accessible by integration" without it). codeql.yml grants the same.
+      actions: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 1
+
+      - name: Scan IaC for misconfigurations (table — blocking)
+        uses: aquasecurity/trivy-action@ed142fd0673e97e23eac54620cfb913e5ce36c25 # v0.36.0
+        with:
+          scan-type: config
+          scan-ref: .
+          format: table
+          severity: CRITICAL,HIGH
+          exit-code: 1
+          version: v0.69.2
+
+      - name: Scan IaC for misconfigurations (SARIF — non-blocking, for Security tab)
+        if: always()
+        uses: aquasecurity/trivy-action@ed142fd0673e97e23eac54620cfb913e5ce36c25 # v0.36.0
+        with:
+          scan-type: config
+          scan-ref: .
+          format: sarif
+          output: trivy-config.sarif
+          severity: CRITICAL,HIGH
+          exit-code: 0
+          version: v0.69.2
+
+      - name: Upload IaC Trivy SARIF
+        if: always() && hashFiles('trivy-config.sarif') != ''
+        uses: github/codeql-action/upload-sarif@6f2ac81f5cd81fe351a197ba0b00d91d03cd2aee # v3
+        with:
+          sarif_file: trivy-config.sarif
+          category: trivy-config
+
+  dependency-review:
+    name: Dependency review
+    needs: [changes]
+    # Deps-only: the action diffs the PR's dependency manifest; with no manifest
+    # change there is nothing to review.
+    if: needs.changes.outputs.deps == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+      pull-requests: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 1
+      - name: Dependency Review
+        uses: actions/dependency-review-action@a1d282b36b6f3519aa1f3fc636f609c47dddb294 # v4
+        with:
+          fail-on-severity: high
+          deny-licenses: GPL-3.0, AGPL-3.0
+
+  actionlint:
+    name: Actionlint
+    needs: [changes]
+    # CI-config-only: actionlint validates .github workflow YAML — a src-only PR
+    # touches none of it.
+    if: needs.changes.outputs.ci-config == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 1
+      - name: Run actionlint
+        uses: rhysd/actionlint@914e7df21a07ef503a81201c76d2b11c789d3fca # v1.7.12
+
+  # Workflow injection scan (meepzo-be's lane): template injection (a `${{ }}` expanded into a
+  # script), dangerous triggers, GITHUB_ENV writes, broad permissions, and unpinned actions in the
+  # workflows AND the composite actions (tests/ci/github-actions-hardening covers the workflows
+  # only). High findings fail the job; a meant one carries `# zizmor: ignore[<audit>]` with its
+  # reason on the flagged line.
+  workflow-security:
+    name: Workflow security (zizmor)
+    needs: [changes]
+    if: needs.changes.outputs.ci-config == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 1
+          persist-credentials: false
+
+      - uses: actions/setup-python@5fda3b95a4ea91299a34e894583c3862153e4b97 # v7.0.0
+        with:
+          python-version: '3.11'
+
+      # CI-only, so the pin lives here (1.30.1, released 2026-09-09, as meepzo-be); bump it by hand.
+      - name: Install zizmor
+        run: pip install "zizmor==1.30.1"
+
+      - name: Scan workflows and actions
+        run: zizmor --offline --min-severity high --format github .github/
+
+  iteration-freeze:
+    name: Iteration freeze
+    # Merge-time half of the iteration lifecycle (meepzo-be's lane): every iteration this PR changes
+    # merges frozen, and a merged frozen iteration takes no edit but a hash-keeping --compact
+    # (tooling/iterations/iteration-freeze.mjs). Skipped — a pass — when no iteration changed; an
+    # iteration-only PR counts as docs-only, and this lane runs anyway.
+    needs: [changes]
+    if: needs.changes.outputs.iterations == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: ./.github/actions/setup-node-pnpm
+      - name: Every changed iteration merges frozen
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+        run: pnpm iteration:freeze-check --base "$BASE_SHA"
+
+  sonarqube:
+    name: SonarQube
+    needs: [changes]
+    # The SonarQube Community Build and rules the pre-push gate uses: the same
+    # docker-compose.sonar.yml server and the same `pnpm sonar:scan` (tooling/sonar/sonar-gate.mjs),
+    # which fails on any open issue or hotspot on the deployed-app surface. Free on a private
+    # repository, unlike SonarQube Cloud (~214k lines here vs its 50k free). Only when the analyzed
+    # surface changes: a scan takes ~4 min with the server start. The Elasticsearch index sits on
+    # tmpfs (docker-compose.sonar.yml), so no runner sysctl or disk headroom is needed.
+    if: needs.changes.outputs.sonar-surface == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 1
+      - uses: ./.github/actions/setup-node-pnpm
+      - name: SonarQube gate (start the server, scan, fail on any issue)
+        run: pnpm sonar:scan
+
+  early-failure-alert:
+    name: Early failure alert
+    # Advisory, NOT in the Quality gate: starts with the run, watches its lanes, and the moment one
+    # fails posts a red `Early failure alert` commit status on the PR head (the lane's name and a
+    # link). Every lane still runs to the end, and `Quality gate` still decides the merge
+    # (tooling/ci/early-failure-alert.mjs, the same script as meepzo-be). Posts nothing when every
+    # lane passes; `Quality gate` clears a red alert an earlier attempt left once every lane passes.
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    permissions:
+      actions: read
+      contents: read
+      statuses: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 1
+          sparse-checkout: tooling/ci
+      - name: Watch the lanes; post a status on the first failure
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+        run: node tooling/ci/early-failure-alert.mjs
+
+  quality-gate:
+    name: Quality gate
+    needs:
+      [
+        changes,
+        agent-os-gate,
+        biome,
+        lint,
+        knip,
+        format,
+        typecheck,
+        static-sync,
+        unit,
+        security-tests,
+        build-verify,
+        security-audit,
+        security-secrets,
+        security-sast,
+        security-iac,
+        dependency-review,
+        actionlint,
+        workflow-security,
+        iteration-freeze,
+        sonarqube,
+      ]
+    if: always()
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: read
+      statuses: write
+    steps:
+      - name: Evaluate lane results
+        env:
+          RESULTS: |
+            changes=${{ needs.changes.result }}
+            agent-os-gate=${{ needs.agent-os-gate.result }}
+            biome=${{ needs.biome.result }}
+            lint=${{ needs.lint.result }}
+            knip=${{ needs.knip.result }}
+            format=${{ needs.format.result }}
+            typecheck=${{ needs.typecheck.result }}
+            static-sync=${{ needs.static-sync.result }}
+            unit=${{ needs.unit.result }}
+            security-tests=${{ needs.security-tests.result }}
+            build-verify=${{ needs.build-verify.result }}
+            security-audit=${{ needs.security-audit.result }}
+            security-secrets=${{ needs.security-secrets.result }}
+            security-sast=${{ needs.security-sast.result }}
+            security-iac=${{ needs.security-iac.result }}
+            dependency-review=${{ needs.dependency-review.result }}
+            actionlint=${{ needs.actionlint.result }}
+            workflow-security=${{ needs.workflow-security.result }}
+            iteration-freeze=${{ needs.iteration-freeze.result }}
+            sonarqube=${{ needs.sonarqube.result }}
+        run: |
+          FAILED=0
+          {
+            echo "## Quality gate"
+            echo ""
+            echo "| Lane | Result |"
+            echo "| --- | --- |"
+          } >> "$GITHUB_STEP_SUMMARY"
+          while IFS='=' read -r lane result; do
+            [ -n "$lane" ] || continue
+            case "$lane:$result" in
+              changes:success) icon="✅" ;;
+              changes:*) icon="❌"; FAILED=1 ;;
+              *:success|*:skipped) icon="✅" ;;
+              *) icon="❌"; FAILED=1 ;;
+            esac
+            echo "| $lane | $icon $result |" >> "$GITHUB_STEP_SUMMARY"
+            echo "$lane: $result"
+          done <<EOF
+          $RESULTS
+          EOF
+          if [ "$FAILED" -ne 0 ]; then
+            echo "Quality gate: at least one lane failed or was cancelled."
+            exit 1
+          fi
+          echo "Quality gate: all lanes passed (or were legitimately skipped)."
+      # Every lane passed. A red `Early failure alert` left on the head commit by an earlier
+      # attempt (re-running failed jobs never re-runs the watcher) is now stale: turn it green.
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 1
+          sparse-checkout: tooling/ci
+      - name: Clear a stale early failure alert
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+        run: node tooling/ci/early-failure-alert.mjs --clear

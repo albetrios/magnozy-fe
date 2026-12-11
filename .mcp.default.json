@@ -1,0 +1,12 @@
+{
+  "mcpServers": {
+    "fe-codegraph": {
+      "command": "pnpm",
+      "args": ["exec", "codegraph", "serve", "--mcp"]
+    },
+    "fe-headroom": {
+      "command": "uvx",
+      "args": ["--from", "headroom-ai[mcp]==0.40.0", "headroom", "mcp", "serve"]
+    }
+  }
+}

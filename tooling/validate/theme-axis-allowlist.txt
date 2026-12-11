@@ -1,0 +1,29 @@
+# Documented theme-axis exceptions (substring match against each violation line).
+# Appearance picker *selection* rings (not focus — category D in playbook).
+AppearancePanel.tsx
+# Intentional flat semantic surfaces.
+FormError.tsx
+App.tsx
+# The icon barrel IS the one module allowed to import lucide-react — every other
+# file goes through it (that is the rule this check enforces).
+src/shared/icons/index.ts
+# ── Check 6 (`rounded-full` with no slot in reach) ──────────────────────────
+# Each entry is a class FRAGMENT, not a file: it exempts one line from one
+# check, where a file name would exempt the whole file from every check.
+#
+# Class constants — the gate reads lines, not data flow. `pillClassName` lands on
+# a <Button> (data-slot="button"); `stepCircleClass()` lands on a span tagged
+# data-slot="pill". Both are squared under Sharp; only the string lives elsewhere.
+gap-1.5 rounded-full px-3 text-xs font-medium
+justify-center rounded-full text-xs transition-all
+# Section-bar class constants: `tabPillClassName` lands on the tab-bar icon pill
+# (a span tagged data-slot="pill"); `radioPillClassName` lands on the Account
+# menu's radio items, whose Radix primitive owns its own data-slot.
+'flex h-7 w-11.5 items-center justify-center rounded-full transition-colors duration-160'
+h-7 gap-1.5 rounded-full border border-border px-2.5 text-xs font-medium focus:bg-muted
+# A calendar block's status pill sits white on the block's tint (H:2063): the
+# class lands on TonePill, whose span carries data-slot="pill" itself.
+bg-card ps-1.5 pe-1.75
+# The Payment received still mark (`feat-payment-celebration`): the fallback twin of the Lottie
+# animation's disc, which is drawn round in every shape — the two stay alike, as status dots do.
+flex size-16 items-center justify-center rounded-full

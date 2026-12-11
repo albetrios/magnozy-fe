@@ -1,0 +1,267 @@
+{
+  "language": {
+    "openAria": "언어 및 지역 설정",
+    "heading": "언어",
+    "description": "UI 문구는 선택한 언어를 따릅니다. 날짜·숫자·통화는 아래 각 카드에서 설정합니다.",
+    "en": "English",
+    "es": "Español",
+    "zh": "中文",
+    "fr": "Français",
+    "de": "Deutsch",
+    "ja": "日本語",
+    "pt": "Português",
+    "ar": "العربية",
+    "hi": "हिन्दी",
+    "ko": "한국어",
+    "it": "Italiano",
+    "directionDescription": "이 기기에서 왼쪽→오른쪽 또는 오른쪽→왼쪽 레이아웃을 강제합니다."
+  },
+  "formatLocale": {
+    "heading": "지역 형식",
+    "description": "Intl 날짜·숫자·통화 출력 — UI 언어와 독립적입니다."
+  },
+  "dateTime": {
+    "heading": "날짜 및 시간",
+    "description": "이 기기에 저장됩니다 — 변경 사항이 앱의 모든 날짜에 즉시 적용됩니다."
+  },
+  "timeZone": {
+    "heading": "시간대",
+    "preview": "시간대: {{value}}",
+    "device": "기기 시간대"
+  },
+  "dateFormat": {
+    "heading": "날짜 및 시간 형식",
+    "auto": "언어 기본값(숫자)",
+    "short": "짧게",
+    "medium": "보통",
+    "long": "길게",
+    "full": "전체",
+    "iso": "ISO 스타일(YYYY-MM-DD)",
+    "date": "날짜만",
+    "time": "시간만",
+    "datetime": "날짜 + 시간",
+    "previewDate": "날짜 및 시간: {{value}}",
+    "previewNumber": "숫자: {{value}}",
+    "previewRelative": "상대: {{value}}",
+    "previewTime": "시간만: {{value}}"
+  },
+  "hourCycle": {
+    "heading": "시계 형식",
+    "auto": "언어 기본값",
+    "h12": "12시간제(오전/오후)",
+    "h23": "24시간제"
+  },
+  "numberStyle": {
+    "heading": "숫자 형식",
+    "auto": "언어 기본값",
+    "standard": "그룹화",
+    "compact": "축약(1.2M)",
+    "engineering": "공학",
+    "scientific": "과학",
+    "description": "숫자 및 통화 출력 — UI 언어와 무관."
+  },
+  "currencyDisplay": {
+    "heading": "통화 표시",
+    "auto": "언어 기본값",
+    "symbol": "기호",
+    "narrowSymbol": "좁은 기호",
+    "code": "ISO 코드",
+    "name": "통화 이름"
+  },
+  "currencyCode": {
+    "heading": "미리보기 통화"
+  },
+  "direction": {
+    "ltr": "왼쪽에서 오른쪽",
+    "rtl": "오른쪽에서 왼쪽",
+    "heading": "텍스트 방향",
+    "auto": "언어 따르기"
+  },
+  "firstDay": {
+    "saturday": "토요일",
+    "sunday": "일요일",
+    "monday": "월요일"
+  },
+  "measurement": {
+    "metric": "미터법",
+    "imperial": "야드파운드법"
+  },
+  "localePreview": {
+    "heading": "실시간 미리보기",
+    "currency": "통화: {{value}}",
+    "direction": "텍스트 방향: {{value}}",
+    "firstDay": "주 시작: {{value}}",
+    "measurement": "단위: {{value}}"
+  },
+  "versionUpdate": {
+    "title": "업데이트 사용 가능",
+    "description": "앱의 새 버전이 준비되었습니다.",
+    "refresh": "지금 새로 고침",
+    "required": {
+      "title": "업데이트 필요",
+      "countdown": "{{time}} 후 새로 고침",
+      "saveFirst": "작업을 저장한 뒤 업데이트하세요",
+      "announcement": "{{productName}}에 중요한 업데이트가 있어 {{time}} 후 새로 고침됩니다. 지금 작업을 저장하세요.",
+      "updateNow": "지금 업데이트"
+    }
+  },
+  "emptyState": {
+    "fallbackTitle": "아직 아무것도 없습니다",
+    "filteredTitle": "일치하는 항목 없음",
+    "filteredHint": "이 필터와 일치하는 항목이 없습니다. 전체를 다시 보려면 필터를 지우세요.",
+    "clearFilters": "필터 지우기"
+  },
+  "a11y": {
+    "close": "닫기",
+    "loading": "로딩 중",
+    "loadingNamed": "{{name}} 불러오는 중…",
+    "loadingPage": "페이지 로딩 중",
+    "toggleTheme": "테마 전환",
+    "rowsPerPage": "페이지당 행 수",
+    "goFirstPage": "첫 페이지로",
+    "goPreviousPage": "이전 페이지로",
+    "goNextPage": "다음 페이지로",
+    "goLastPage": "마지막 페이지로",
+    "selectAll": "모두 선택",
+    "copyAccountId": "계정 ID 복사",
+    "onboardingProgress": "온보딩 진행률",
+    "mode": "모드"
+  },
+  "appearance": {
+    "themeTitle": "테마",
+    "themeLocked": "테마는 조직 구성에서 관리되며 여기서는 변경할 수 없습니다.",
+    "modeTitle": "모드",
+    "modeDescription": "이 기기에 저장됩니다."
+  },
+  "table": {
+    "searchPlaceholder": "검색...",
+    "empty": "결과가 없습니다.",
+    "sortBy": "{{column}} 기준 정렬",
+    "actions": "작업",
+    "moreActions": "더 보기",
+    "columns": {
+      "trigger": "열 표시 또는 숨기기",
+      "title": "열 · {{total}}개 중 {{shown}}개 표시",
+      "showAll": "모든 열 표시",
+      "recommendedHides": "추천 설정은 {{count}}개를 숨깁니다",
+      "tapForRecommended": "추천 설정으로 돌아가려면 다시 탭하세요",
+      "allShown": "{{count}}개 열 모두 표시",
+      "hiddenCount": "{{count}}개 숨김",
+      "search": "열 검색",
+      "shown": "{{total}}개 중 {{shown}}개 표시",
+      "viewGroup": "보기",
+      "columnsGroup": "열"
+    },
+    "fold": {
+      "showAll_other": "{{count}}개 열이 행 안에 · 모두 표시",
+      "showAllHint": "모든 열을 나란히 표시(가로 스크롤)",
+      "fitToWidth": "너비에 맞추기",
+      "fitToWidthHint": "넘치는 열을 각 행에 접어 넣기"
+    },
+    "selection": {
+      "selectRow": "{{name}} 선택",
+      "selected": "{{count}}개 선택됨",
+      "selectAllCount": "{{count}}개 모두 선택",
+      "clear": "선택 해제",
+      "clearHint": "선택 해제 · Esc",
+      "escape": "Esc",
+      "bulkActions": "일괄 작업"
+    },
+    "length": {
+      "allLoaded": "{{records}}을(를) 모두 불러왔습니다",
+      "loadingMore": "{{records}} 더 불러오는 중"
+    },
+    "savedViews": {
+      "label": "저장된 보기",
+      "apply": "보기 적용",
+      "remove": "보기 삭제",
+      "removed": "보기를 삭제했습니다",
+      "defaultName": "내 보기"
+    }
+  },
+  "consent": {
+    "title": "쿠키 설정",
+    "privacyChoices": "개인정보 선택"
+  },
+  "confirm": {
+    "accept": "확인",
+    "cancel": "취소",
+    "fallbackDescription": "이 작업을 확인해 주세요."
+  },
+  "picker": {
+    "placeholder": "선택…",
+    "search": "{{label}} 검색",
+    "searchDefault": "검색",
+    "escKey": "Esc",
+    "options": "옵션",
+    "recent": "최근",
+    "all": "전체",
+    "create": "“{{query}}” 만들기",
+    "createNamed": "{{label}} “{{query}}”",
+    "createFull": "새 {{label}}",
+    "createFullQuery": "{{label}} · “{{query}}”",
+    "fullDetails": "전체 정보",
+    "empty": "아직 선택할 항목이 없습니다",
+    "noResults": "“{{query}}”에 대한 결과가 없습니다",
+    "noResultsHint": "철자를 확인하거나 더 짧게 입력해 보세요",
+    "noResultsRemoteHint": "이름, 전화번호 또는 ID로 검색해 보세요",
+    "loadingMore": "더 불러오는 중",
+    "clear": "지우기",
+    "triggerLabel": "{{label}} · {{value}}",
+    "date": {
+      "label": "날짜",
+      "placeholder": "날짜 선택",
+      "search": "날짜 입력 · 9/12, 2w, 금",
+      "today": "오늘",
+      "tomorrow": "내일",
+      "yesterday": "어제",
+      "comingUp": "예정",
+      "relative": "{{relative}} · {{date}}"
+    },
+    "time": {
+      "label": "시간",
+      "placeholder": "시간 선택"
+    }
+  },
+  "unsavedChanges": {
+    "title": "변경 사항을 버리시겠습니까?",
+    "description": "변경 사항이 저장되지 않았으며 사라집니다.",
+    "discard": "버리기",
+    "keepEditing": "편집 계속"
+  },
+  "uploadTray": {
+    "label": "업로드",
+    "uploading": "{{total}}개 중 {{left}}개 업로드 중…",
+    "complete": "모든 업로드 완료",
+    "failed_other": "업로드 {{count}}개 실패",
+    "skipped_other": "{{limit}} 초과 파일 {{count}}개 건너뜀",
+    "show": "업로드 표시",
+    "hide": "업로드 숨기기",
+    "uploadFailed": "업로드하지 못함",
+    "attachFailed": "첨부하지 못함",
+    "retry": "{{name}} 다시 시도",
+    "remove": "{{name}} 제거",
+    "stoppedBySwitch": "업로드가 중지되었습니다 · 워크스페이스를 전환했습니다",
+    "size": {
+      "kilobytes": "{{value}} KB",
+      "megabytes": "{{value}} MB"
+    }
+  },
+  "splash": {
+    "label": "{{productName}} 로딩 중",
+    "greeting": {
+      "morning": "좋은 아침입니다, {{name}}님",
+      "afternoon": "안녕하세요, {{name}}님",
+      "evening": "좋은 저녁입니다, {{name}}님"
+    },
+    "ticker": {
+      "opening": "{{weekday}} 일정을 여는 중",
+      "syncing": "워크스페이스 동기화 중",
+      "ready": "준비 완료"
+    },
+    "offline": {
+      "message": "{{productName}}에 연결할 수 없습니다 · 인터넷 연결을 확인하세요",
+      "retry": "다시 시도"
+    }
+  }
+}

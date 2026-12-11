@@ -1,0 +1,36 @@
+apiVersion: backstage.io/v1alpha1
+kind: Component
+metadata:
+  name: meepzo-fe
+  title: Meepzo Frontend
+  description: One workspace for your team — members, roles, billing and notifications in one app (React + TypeScript + Vite)
+  annotations:
+    github.com/project-slug: albetrios/meepzo-fe
+    backstage.io/techdocs-ref: dir:.
+    backstage.io/source-location: url:https://github.com/albetrios/meepzo-fe
+    sentry.io/project-slug: meepzo-fe
+    lighthouse.com/website-url: https://app.example.com
+  tags:
+    - react
+    - typescript
+    - vite
+    - tailwindcss
+    - enterprise
+  links:
+    - url: https://app.example.com
+      title: Production
+      icon: web
+    - url: https://staging.app.example.com
+      title: Staging
+      icon: web
+    - url: https://github.com/albetrios/meepzo-fe/actions
+      title: CI/CD
+      icon: github
+spec:
+  type: website
+  lifecycle: production
+  owner: team-frontend
+  system: meepzo-platform
+  dependsOn:
+    - component:meepzo-be
+  providesApis: []

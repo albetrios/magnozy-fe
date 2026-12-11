@@ -1,0 +1,263 @@
+{
+  "tones": {
+    "butter": "バター",
+    "lav": "ラベンダー",
+    "sky": "スカイ",
+    "sage": "セージ",
+    "blush": "ブラッシュ",
+    "mint": "ミント",
+    "peach": "ピーチ",
+    "plum": "プラム",
+    "lime": "ライム",
+    "slate": "スレート",
+    "stone": "ストーン"
+  },
+  "recordDrawer": {
+    "cancel": "キャンセル",
+    "back": "戻る",
+    "close": "閉じる",
+    "save": "保存",
+    "saving": "保存中…",
+    "retrySave": "保存を再試行",
+    "saveAndAdd": "保存して続けて追加",
+    "delete": "削除",
+    "notSaved": "未保存 · 変更は保持されています",
+    "saveFailed": "保存できませんでした · 接続が切れました。入力した内容はすべて残っています。",
+    "readOnly": "閲覧のみ · あなたのロールでは変更できません",
+    "quickFill": "クイック入力",
+    "step": {
+      "next": "次へ: {{step}} →",
+      "edit": "編集",
+      "open": "開く",
+      "missing": "未入力: {{fields, list(type: unit)}}",
+      "notFilled": "未入力",
+      "position": "ステップ {{number}}/{{total}}",
+      "state": {
+        "open": "入力中",
+        "done": "完了",
+        "missing": "要確認",
+        "later": "未着手",
+        "locked": "ロック中"
+      }
+    },
+    "peek": {
+      "more_other": "ほか {{count}} 件",
+      "notFilled": "未入力: {{fields, list(type: unit)}}",
+      "notFilledCount_other": "未入力 {{count}} 件"
+    },
+    "stepper": {
+      "decrease": "減らす",
+      "increase": "増やす"
+    },
+    "colours": {
+      "butter": "バター",
+      "lav": "ラベンダー",
+      "sky": "スカイ",
+      "sage": "セージ",
+      "blush": "ブラッシュ",
+      "mint": "ミント",
+      "peach": "ピーチ",
+      "plum": "プラム",
+      "lime": "ライム",
+      "slate": "スレート",
+      "stone": "ストーン"
+    },
+    "currency": "₹"
+  },
+  "reasonConfirm": {
+    "keep": "残す",
+    "reason": "理由",
+    "note": "メモ",
+    "notePlaceholder": "メモを追加（任意）",
+    "noteRequired": "チームに理由を伝えてください（必須）",
+    "hintPickReason": "続けるには理由を選んでください",
+    "hintAddNote": "「その他」には短いメモを追加してください",
+    "kinds": {
+      "delete": {
+        "action": "削除",
+        "effect": "一覧と選択肢から消えます。直後に表示される通知から元に戻せます。"
+      },
+      "cancel": {
+        "action": "注文をキャンセル",
+        "effect": "注文はここで止まります。在庫と仕入先への支払いは変わりません。"
+      },
+      "void": {
+        "action": "販売を取り消す",
+        "effect": "販売は取り消され、請求書もキャンセルされます。在庫は戻ります。"
+      }
+    },
+    "reasons": {
+      "mistake": "誤って作成",
+      "duplicate": "重複",
+      "notNeeded": "不要になった",
+      "other": "その他",
+      "orderedByMistake": "誤って発注",
+      "supplierCantDeliver": "仕入先が納品できない",
+      "priceChanged": "価格が変わった",
+      "billedByMistake": "誤って請求",
+      "wrongItems": "商品の誤り",
+      "customerChangedMind": "お客様の気が変わった"
+    }
+  },
+  "roomToolbar": {
+    "more": "その他",
+    "moreSections": "その他のセクション",
+    "searchTitle": "検索 · / キー",
+    "moreCreate": "その他の作成操作"
+  },
+  "commandMenu": {
+    "results": "結果",
+    "groups": {
+      "goTo": "移動"
+    },
+    "screen": "画面",
+    "move": "移動",
+    "open": "開く"
+  },
+  "clock": {
+    "todayTime": "今日 {{time}}",
+    "dayTime": "{{day}} {{time}}"
+  },
+  "bugReport": {
+    "trigger": "不具合を報告",
+    "panel": {
+      "title": "不具合を報告",
+      "subtitle": "何が起きましたか？入力するか、マイクをタップして話してください。",
+      "label": "不具合の内容",
+      "placeholder": "何が起きて、本来どうなるはずでしたか？",
+      "signedAs": "{{name}} として、このページとアプリのバージョンを添えて送信します。",
+      "close": "閉じる"
+    },
+    "send": {
+      "idle": "送信",
+      "sending": "送信中…",
+      "sent": "ありがとうございます。チームに届きました。",
+      "error": "報告を送信できませんでした。入力内容は残っています。もう一度お試しください。"
+    }
+  },
+  "billingPlans": {
+    "upgradeTo": "{{name}} にアップグレード",
+    "plan": {
+      "perMonth": "/ 月",
+      "billedYearlyTotal": "年払い · 年額 {{price}}",
+      "monthlyOnly": "月払いのみ — 年払いはありません",
+      "freeForever": "ずっと無料",
+      "save": "{{percent}}% お得",
+      "saveUpTo": "最大 {{percent}}% お得",
+      "includes": "含まれるもの:",
+      "everythingInPlus": "{{name}} のすべてに加えて:",
+      "everythingIn": "{{name}} のすべて",
+      "audienceSolo": "個人の施術者向け",
+      "audienceTeam": "最大 {{seats}} 人のチーム向け",
+      "audienceAny": "あらゆる規模のチーム向け",
+      "seatsOne": "1 席",
+      "seatsUpTo": "最大 {{seats}} 席",
+      "seatsUnlimited": "席数無制限",
+      "nextStepUp": "次のステップ",
+      "freeFrom": "{{date}} から無料"
+    },
+    "compare": {
+      "caption": "すべてのプランを並べて比較",
+      "current": "現在",
+      "included": "含まれる",
+      "notIncluded": "含まれない",
+      "notOffered": "提供なし",
+      "unlimited": "無制限",
+      "groups": {
+        "pricing": "料金",
+        "team": "チーム",
+        "features": "機能"
+      },
+      "rows": {
+        "monthly": "月額料金",
+        "monthlyHint": "毎月請求されます。",
+        "yearly": "年額料金",
+        "yearlyHint": "年に一度請求されます。",
+        "seats": "含まれる席数",
+        "seatsHint": "このワークスペースにサインインできる人数。"
+      }
+    },
+    "features": {
+      "auditLog": "監査ログ",
+      "auditLogHint": "誰が・何を・いつ変更したかを確認できます。",
+      "sso": "シングルサインオン (SSO)",
+      "ssoHint": "チームは会社の ID プロバイダーでサインインします。",
+      "prioritySupport": "優先サポート",
+      "prioritySupportHint": "お問い合わせに優先して対応します。"
+    },
+    "picker": {
+      "title": "プラン",
+      "sub": "すべてのプランを並べて表示。チームの準備ができたら変更しましょう。",
+      "compareTitle": "プランの機能を比較",
+      "compareSub": "各プランに含まれるものを行ごとに。"
+    },
+    "yourPlan": {
+      "adjust": "プランを調整",
+      "upgrade": "プランをアップグレード",
+      "view": "プランを見る",
+      "seatsUsed": "{{total}} 席中 {{used}} 席を使用中",
+      "seatsUsedUnlimited": "{{used}} 席を使用中 · 上限なし",
+      "noPlanLine": "プランを選んで始めましょう。"
+    },
+    "notice": {
+      "renews": "プランは {{date}} に更新されます。",
+      "ends": "サブスクリプションは {{date}} にキャンセルされます。",
+      "resubscribe": "再登録",
+      "trialEnds": "トライアルは {{date}} に終了します。",
+      "pastDue": "前回のお支払いが完了していません。{{name}} を続けるには支払い方法を更新してください。",
+      "incomplete": "最初のお支払いがまだ完了していません。"
+    },
+    "confirm": {
+      "keep": "{{name}} のままにする",
+      "notNow": "今はしない",
+      "now": "現在",
+      "next": "変更後",
+      "price": "料金",
+      "seats": "席",
+      "billedYearly": "年払い",
+      "gains": "追加されるもの",
+      "losses": "なくなるもの",
+      "nothingLost": "ほかに変更はありません。",
+      "when": "反映時期",
+      "whenNow": "すぐに反映されます。請求サイクルは変わりません。",
+      "whenProrated": "すぐに反映されます。この期間の残りの差額は次回の請求書で日割り計算されます。",
+      "whenFirst": "すぐに反映されます。",
+      "whenFirstPayment": "すぐに反映されます。次に支払い方法を確認します。",
+      "whenFree": "{{name}} プランは {{date}} まで続きます。その後、ワークスペースは Free になります。",
+      "seatWarning": "保留中の招待を含めて {{used}} 席が使用中で、{{name}} の席数は {{seats}} です。最近参加したメンバーのうち最大 {{excess}} 人（オーナーは対象外）が、席が空くまで停止されます。"
+    }
+  },
+  "voice": {
+    "start": "音声で入力",
+    "stop": "音声入力を停止",
+    "listening": "聞き取り中…",
+    "hearing": "聞こえています…",
+    "denied": "マイクがブロックされています。音声入力するにはブラウザで許可してください。",
+    "noSpeech": "聞き取れませんでした。マイクをタップしてもう一度お試しください。",
+    "unavailable": "現在、音声入力は利用できません。入力は引き続き可能です。",
+    "say": {
+      "period": "句点",
+      "comma": "読点",
+      "question": "疑問符|クエスチョンマーク",
+      "exclamation": "感嘆符|エクスクラメーションマーク",
+      "colon": "コロン",
+      "newLine": "改行",
+      "newParagraph": "新しい段落",
+      "scratch": "今のを消して|今のを削除"
+    },
+    "marks": {
+      "period": "。",
+      "comma": "、",
+      "question": "？",
+      "exclamation": "！",
+      "colon": "："
+    },
+    "sayHint": "「句点」「読点」「改行」「今のを消して」と言えます"
+  },
+  "sections": {
+    "dashboard": {
+      "label": "ダッシュボード",
+      "description": "まだ何もありません。組織の概要はここに表示されます。"
+    }
+  }
+}

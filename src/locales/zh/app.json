@@ -1,0 +1,263 @@
+{
+  "tones": {
+    "butter": "黄油色",
+    "lav": "薰衣草紫",
+    "sky": "天蓝",
+    "sage": "鼠尾草绿",
+    "blush": "腮红粉",
+    "mint": "薄荷绿",
+    "peach": "桃色",
+    "plum": "梅紫",
+    "lime": "青柠绿",
+    "slate": "石板灰",
+    "stone": "石色"
+  },
+  "recordDrawer": {
+    "cancel": "取消",
+    "back": "返回",
+    "close": "关闭",
+    "save": "保存",
+    "saving": "正在保存…",
+    "retrySave": "重试保存",
+    "saveAndAdd": "保存并继续添加",
+    "delete": "删除",
+    "notSaved": "未保存 · 您的更改已保留",
+    "saveFailed": "无法保存 · 连接已断开。您输入的内容都还在。",
+    "readOnly": "仅查看 · 您的角色无法更改此内容",
+    "quickFill": "快速填写",
+    "step": {
+      "next": "下一步：{{step}} →",
+      "edit": "编辑",
+      "open": "打开",
+      "missing": "缺少：{{fields, list(type: unit)}}",
+      "notFilled": "尚未填写",
+      "position": "第 {{number}} 步，共 {{total}} 步",
+      "state": {
+        "open": "进行中",
+        "done": "已完成",
+        "missing": "需要处理",
+        "later": "未开始",
+        "locked": "已锁定"
+      }
+    },
+    "peek": {
+      "more_other": "另有 {{count}} 项",
+      "notFilled": "未填写：{{fields, list(type: unit)}}",
+      "notFilledCount_other": "{{count}} 项未填写"
+    },
+    "stepper": {
+      "decrease": "减少",
+      "increase": "增加"
+    },
+    "colours": {
+      "butter": "奶油黄",
+      "lav": "薰衣草紫",
+      "sky": "天空蓝",
+      "sage": "鼠尾草绿",
+      "blush": "腮红粉",
+      "mint": "薄荷绿",
+      "peach": "桃粉",
+      "plum": "梅子紫",
+      "lime": "青柠绿",
+      "slate": "石板灰",
+      "stone": "石灰色"
+    },
+    "currency": "₹"
+  },
+  "reasonConfirm": {
+    "keep": "保留",
+    "reason": "原因",
+    "note": "备注",
+    "notePlaceholder": "添加备注（可选）",
+    "noteRequired": "告诉团队原因（必填）",
+    "hintPickReason": "选择一个原因以继续",
+    "hintAddNote": "为“其他”添加简短备注",
+    "kinds": {
+      "delete": {
+        "action": "删除",
+        "effect": "它会从列表和选择器中消失。之后可立即通过提示撤销。"
+      },
+      "cancel": {
+        "action": "取消订单",
+        "effect": "订单到此为止。库存和应付供应商款项不变。"
+      },
+      "void": {
+        "action": "作废销售",
+        "effect": "销售将作废，发票随之取消。库存退回。"
+      }
+    },
+    "reasons": {
+      "mistake": "误建",
+      "duplicate": "重复",
+      "notNeeded": "不再需要",
+      "other": "其他",
+      "orderedByMistake": "误下单",
+      "supplierCantDeliver": "供应商无法交货",
+      "priceChanged": "价格变动",
+      "billedByMistake": "误开账单",
+      "wrongItems": "商品错误",
+      "customerChangedMind": "顾客改变主意"
+    }
+  },
+  "roomToolbar": {
+    "more": "更多",
+    "moreSections": "更多版块",
+    "searchTitle": "搜索 · 按 /",
+    "moreCreate": "更多新建操作"
+  },
+  "commandMenu": {
+    "results": "结果",
+    "groups": {
+      "goTo": "跳转到"
+    },
+    "screen": "页面",
+    "move": "移动",
+    "open": "打开"
+  },
+  "clock": {
+    "todayTime": "今天 {{time}}",
+    "dayTime": "{{day}} {{time}}"
+  },
+  "bugReport": {
+    "trigger": "报告问题",
+    "panel": {
+      "title": "报告问题",
+      "subtitle": "出了什么问题？直接输入，或点击麦克风说出来。",
+      "label": "描述问题",
+      "placeholder": "发生了什么？你原本期望怎样？",
+      "signedAs": "将以 {{name}} 的身份发送，并附上当前页面和应用版本。",
+      "close": "关闭"
+    },
+    "send": {
+      "idle": "发送",
+      "sending": "正在发送…",
+      "sent": "谢谢，团队已收到。",
+      "error": "无法发送报告。你写的内容还在，请重试。"
+    }
+  },
+  "billingPlans": {
+    "upgradeTo": "升级到 {{name}}",
+    "plan": {
+      "perMonth": "/ 月",
+      "billedYearlyTotal": "按年计费 · 每年 {{price}}",
+      "monthlyOnly": "仅按月计费 — 无年付选项",
+      "freeForever": "永久免费",
+      "save": "节省 {{percent}}%",
+      "saveUpTo": "最多节省 {{percent}}%",
+      "includes": "包含：",
+      "everythingInPlus": "{{name}} 的全部功能，另加：",
+      "everythingIn": "{{name}} 的全部功能",
+      "audienceSolo": "适合单人执业",
+      "audienceTeam": "适合最多 {{seats}} 人的团队",
+      "audienceAny": "适合任意规模的团队",
+      "seatsOne": "1 个席位",
+      "seatsUpTo": "最多 {{seats}} 个席位",
+      "seatsUnlimited": "不限席位",
+      "nextStepUp": "下一档",
+      "freeFrom": "{{date}} 起免费"
+    },
+    "compare": {
+      "caption": "所有套餐并排比较",
+      "current": "当前",
+      "included": "包含",
+      "notIncluded": "不包含",
+      "notOffered": "不提供",
+      "unlimited": "不限",
+      "groups": {
+        "pricing": "价格",
+        "team": "团队",
+        "features": "功能"
+      },
+      "rows": {
+        "monthly": "月付价格",
+        "monthlyHint": "每月计费。",
+        "yearly": "年付价格",
+        "yearlyHint": "每年计费一次。",
+        "seats": "包含席位",
+        "seatsHint": "可以登录此工作区的人数。"
+      }
+    },
+    "features": {
+      "auditLog": "审计日志",
+      "auditLogHint": "查看谁在何时改了什么。",
+      "sso": "单点登录 (SSO)",
+      "ssoHint": "团队通过公司的身份提供商登录。",
+      "prioritySupport": "优先支持",
+      "prioritySupportHint": "您的请求会被优先处理。"
+    },
+    "picker": {
+      "title": "套餐",
+      "sub": "所有套餐并排对比。团队准备好时再切换。",
+      "compareTitle": "比较各套餐功能",
+      "compareSub": "逐行列出每个套餐包含的内容。"
+    },
+    "yourPlan": {
+      "adjust": "调整方案",
+      "upgrade": "升级方案",
+      "view": "查看方案",
+      "seatsUsed": "已使用 {{used}}/{{total}} 个席位",
+      "seatsUsedUnlimited": "已使用 {{used}} 个席位 · 不限",
+      "noPlanLine": "选择一个方案即可开始。"
+    },
+    "notice": {
+      "renews": "你的方案将于 {{date}} 续订。",
+      "ends": "你的订阅将于 {{date}} 取消。",
+      "resubscribe": "重新订阅",
+      "trialEnds": "你的试用将于 {{date}} 结束。",
+      "pastDue": "你上一次付款未成功。请更新付款方式以保留 {{name}}。",
+      "incomplete": "你的首次付款尚未完成。"
+    },
+    "confirm": {
+      "keep": "保留 {{name}}",
+      "notNow": "暂不",
+      "now": "当前",
+      "next": "变更后",
+      "price": "价格",
+      "seats": "席位",
+      "billedYearly": "按年计费",
+      "gains": "你将获得",
+      "losses": "你将失去",
+      "nothingLost": "其他内容不变。",
+      "when": "生效时间",
+      "whenNow": "立即生效。计费周期保持不变。",
+      "whenProrated": "立即生效。本计费周期剩余部分的差额将按比例计入下一张账单。",
+      "whenFirst": "立即生效。",
+      "whenFirstPayment": "立即生效——下一步确认付款方式。",
+      "whenFree": "{{name}} 套餐保留至 {{date}}，之后工作区将使用 Free。",
+      "seatWarning": "已占用 {{used}} 个席位（含待接受的邀请），{{name}} 包含 {{seats}} 个席位。最近加入的成员中最多 {{excess}} 名（不含所有者）将被暂停，直到有空余席位。"
+    }
+  },
+  "voice": {
+    "start": "用语音输入",
+    "stop": "停止语音输入",
+    "listening": "正在聆听…",
+    "hearing": "正在听你说…",
+    "denied": "麦克风已被阻止。请在浏览器中允许后再使用语音输入。",
+    "noSpeech": "没有听清，请点击麦克风再试一次。",
+    "unavailable": "语音输入暂时不可用，你仍可以打字。",
+    "say": {
+      "period": "句号",
+      "comma": "逗号",
+      "question": "问号",
+      "exclamation": "感叹号",
+      "colon": "冒号",
+      "newLine": "换行",
+      "newParagraph": "新段落|另起一段",
+      "scratch": "删掉刚才那句|撤销刚才那句"
+    },
+    "marks": {
+      "period": "。",
+      "comma": "，",
+      "question": "？",
+      "exclamation": "！",
+      "colon": "："
+    },
+    "sayHint": "可以说“句号”“逗号”“换行”或“删掉刚才那句”"
+  },
+  "sections": {
+    "dashboard": {
+      "label": "仪表板",
+      "description": "这里还没有内容。你的组织概览将显示在这里。"
+    }
+  }
+}

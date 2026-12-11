@@ -1,0 +1,13 @@
+{
+  "$comment": "pnpm test:select fixtures: for each entry, the selection for `changed` must include every file in `mustSelect`. A failed test the selection would have skipped (pnpm test:selector-misses, after a PR's merged unit shards) becomes an entry here.",
+  "fixtures": [
+    {
+      "name": "miss: the organization picker tests, for a shared button change",
+      "changed": ["src/shared/components/ui/button.tsx"],
+      "mustSelect": [
+        "src/pages/organization/OrganizationPickerPage.test.tsx",
+        "src/pages/organization/components/InvitationList/InvitationList.test.tsx"
+      ]
+    }
+  ]
+}

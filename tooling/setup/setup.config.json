@@ -1,0 +1,134 @@
+{
+  "project": {
+    "name": "meepzo-fe",
+    "displayName": "Meepzo Frontend",
+    "organization": "albetrios",
+    "productName": "Meepzo",
+    "productDescription": "One workspace for your team — members, roles, billing and notifications in one app.",
+    "themeColor": "#18181b",
+    "backgroundColor": "#ffffff",
+    "codeowner": "@nikunjmavani",
+    "securityContact": "nikunj.mavani@albetrios.com",
+    "backendName": "meepzo-be",
+    "namespace": "meepzo",
+    "previousNames": [
+      "core-fe",
+      "core-be",
+      "clinovia-fe",
+      "clinovia-be",
+      "Clinovia",
+      "clinovia",
+      "clinozy-fe",
+      "clinozy-be",
+      "Clinozy",
+      "clinozy"
+    ]
+  },
+  "git": {
+    "protectedBranches": ["main"],
+    "defaultBranch": "main"
+  },
+  "environments": [
+    {
+      "name": "development",
+      "label": "Development",
+      "viteMode": "development",
+      "protected": true,
+      "isDefault": true,
+      "cookieBanner": {
+        "captureConsentEvents": true,
+        "posthogEventName": "analytics_consent_decision"
+      },
+      "deploySecretsRequired": [
+        "VITE_API_BASE_URL",
+        "NETLIFY_AUTH_TOKEN",
+        "NETLIFY_SITE_ID"
+      ],
+      "deploySecrets": [
+        "VITE_API_BASE_URL",
+        "VITE_POSTHOG_KEY",
+        "VITE_POSTHOG_HOST",
+        "VITE_PRIVACY_POLICY_URL",
+        "VITE_TURNSTILE_SITE_KEY",
+        "VITE_STRIPE_PUBLISHABLE_KEY",
+        "VITE_SENTRY_DSN",
+        "SENTRY_AUTH_TOKEN",
+        "SENTRY_ORG",
+        "SENTRY_PROJECT",
+        "NETLIFY_AUTH_TOKEN",
+        "NETLIFY_SITE_ID",
+        "RELEASE_PLEASE_TOKEN"
+      ],
+      "deployVariables": [
+        "VITE_CAPTCHA_DISABLED",
+        "VITE_DEBUG_LOGGING",
+        "VITE_DEVTOOLS",
+        "VITE_E2E_HOOKS",
+        "VITE_VERSION_CHECK",
+        "VITE_PERSONAL_ORGANIZATIONS",
+        "VITE_TEAM_ORGANIZATIONS",
+        "VITE_DISABLED_MODULES",
+        "VITE_SENTRY_TRACES_SAMPLE_RATE",
+        "VITE_SENTRY_REPLAYS_SESSION_SAMPLE_RATE",
+        "VITE_SENTRY_PROFILES_SAMPLE_RATE",
+        "VITE_SENTRY_REPLAYS_ON_ERROR_SAMPLE_RATE",
+        "STORED_FILES_ORIGIN",
+        "CSP_REPORT_URI"
+      ]
+    },
+    {
+      "name": "production",
+      "label": "Production",
+      "viteMode": "production",
+      "protected": true,
+      "cookieBanner": {
+        "captureConsentEvents": true,
+        "posthogEventName": "analytics_consent_decision"
+      },
+      "deploySecretsRequired": [
+        "VITE_API_BASE_URL",
+        "NETLIFY_AUTH_TOKEN",
+        "NETLIFY_SITE_ID"
+      ],
+      "deploySecrets": [
+        "VITE_API_BASE_URL",
+        "VITE_POSTHOG_KEY",
+        "VITE_POSTHOG_HOST",
+        "VITE_PRIVACY_POLICY_URL",
+        "VITE_TURNSTILE_SITE_KEY",
+        "VITE_STRIPE_PUBLISHABLE_KEY",
+        "VITE_SENTRY_DSN",
+        "SENTRY_AUTH_TOKEN",
+        "SENTRY_ORG",
+        "SENTRY_PROJECT",
+        "NETLIFY_AUTH_TOKEN",
+        "NETLIFY_SITE_ID"
+      ],
+      "deployVariables": [
+        "VITE_CAPTCHA_DISABLED",
+        "VITE_DEBUG_LOGGING",
+        "VITE_DEVTOOLS",
+        "VITE_E2E_HOOKS",
+        "VITE_VERSION_CHECK",
+        "VITE_PERSONAL_ORGANIZATIONS",
+        "VITE_TEAM_ORGANIZATIONS",
+        "VITE_DISABLED_MODULES",
+        "VITE_SENTRY_TRACES_SAMPLE_RATE",
+        "VITE_SENTRY_REPLAYS_SESSION_SAMPLE_RATE",
+        "VITE_SENTRY_PROFILES_SAMPLE_RATE",
+        "VITE_SENTRY_REPLAYS_ON_ERROR_SAMPLE_RATE",
+        "STORED_FILES_ORIGIN",
+        "CSP_REPORT_URI"
+      ]
+    }
+  ],
+  "providers": {
+    "netlify": {
+      "enabled": true
+    },
+    "github": {
+      "enabled": true,
+      "repository": "albetrios/meepzo-fe"
+    }
+  }
+}

@@ -1,0 +1,70 @@
+{
+  "manifest": {
+    "title": "ऑनबोर्डिंग"
+  },
+  "steps": {
+    "welcome": {
+      "title": "स्वागत है",
+      "description": "कुछ तेज़ चरणों में अपना खाता सेट करें।"
+    },
+    "profile": {
+      "title": "आपके बारे में",
+      "description": "अपने बारे में थोड़ा बताएँ।"
+    },
+    "workspace": {
+      "title": "आपका वर्कस्पेस",
+      "description": "जिस संगठन को बनाना चाहते हैं उसका नाम दें।"
+    },
+    "done": {
+      "title": "सब तैयार है",
+      "description": "समीक्षा करें और वर्कस्पेस पर जाएँ।"
+    }
+  },
+  "welcome": {
+    "body": "हम आपकी प्रोफ़ाइल सेट करने और पहला संगठन बनाने में मदद करेंगे। इसमें बस एक मिनट लगता है।",
+    "bodyPersonal": "हम आपकी प्रोफ़ाइल सेट करने और वर्कस्पेस व्यक्तिगत बनाने में मदद करेंगे। इसमें बस एक मिनट लगता है।"
+  },
+  "profile": {
+    "firstNameLabel": "पहला नाम",
+    "firstNamePlaceholder": "Ada",
+    "lastNameLabel": "अंतिम नाम",
+    "lastNamePlaceholder": "Lovelace"
+  },
+  "workspace": {
+    "organizationNameLabel": "संगठन का नाम",
+    "organizationNamePlaceholder": "Acme Inc.",
+    "slugLabel": "वर्कस्पेस URL (वैकल्पिक)",
+    "slugPlaceholder": "acme",
+    "urlPreview": "आपका वर्कस्पेस <1>{{productDomain}}/{{slug}}</1> पर रहेगा",
+    "slugFallback": "your-workspace",
+    "slugInvalid": "केवल छोटे अक्षर, अंक और हाइफ़न का उपयोग करें।"
+  },
+  "done": {
+    "nameLabel": "नाम",
+    "organizationLabel": "संगठन",
+    "emptyValue": "—"
+  },
+  "actions": {
+    "back": "वापस",
+    "continue": "जारी रखें",
+    "enterWorkspace": "वर्कस्पेस में प्रवेश करें",
+    "settingUp": "सेटअप हो रहा है…"
+  },
+  "defaults": {
+    "organizationName": "मेरा संगठन"
+  },
+  "toast": {
+    "finishSuccess": "स्वागत है! आपका वर्कस्पेस तैयार है।",
+    "finishError": "सेटअप पूरा करते समय कुछ गलत हो गया। कृपया फिर कोशिश करें।",
+    "profileSaveFailed": "हम आपका नाम सहेज नहीं सके। आपका वर्कस्पेस तैयार है — इसे सेटिंग्स में जोड़ें।"
+  },
+  "session": {
+    "loadError": "हम आपके खाते का सेटअप लोड नहीं कर सके. अपना कनेक्शन जाँचें और फिर से कोशिश करें."
+  },
+  "guard": {
+    "title": "ऑनबोर्डिंग छोड़ें?",
+    "description": "आपकी प्रगति स्थानीय रूप से सहेजी गई है, लेकिन अभी छोड़ने से सेटअप बाधित हो सकता है।",
+    "discard": "छोड़ें",
+    "stay": "रुकें"
+  }
+}

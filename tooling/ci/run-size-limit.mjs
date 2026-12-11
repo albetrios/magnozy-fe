@@ -1,0 +1,104 @@
+#!/usr/bin/env node
+/**
+ * Measure first-paint JS/CSS from dist/index.html (entry + modulepreloads only).
+ * Avoids summing every lazy `index-*.js` chunk that Vite emits alongside the entry.
+ */
+import { execFileSync } from 'node:child_process';
+import { readFileSync, writeFileSync } from 'node:fs';
+import { fileURLToPath } from 'node:url';
+import path from 'node:path';
+
+import { firstPaintAssets } from './first-paint.mjs';
+import { parseCommandLine } from './script.mjs';
+
+const { values: commandLine } = parseCommandLine(process.argv.slice(2), {
+  options: { json: { type: 'boolean' } },
+});
+
+const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
+const html = readFileSync(path.join(root, 'dist/index.html'), 'utf8');
+
+const css = html.match(
+  /<link rel="stylesheet" crossorigin href="(\/assets\/index-[^"]+\.css)">/,
+)?.[1];
+
+const jsPaths = firstPaintAssets(root).map((file) => `dist/${file}`);
+const cssPaths = css ? [`dist${css}`.replace(/^\//, '')] : [];
+
+if (jsPaths.length === 0) {
+  console.error('run-size-limit: could not parse entry JS from dist/index.html');
+  process.exit(1);
+}
+
+// Budgets are a RATCHET (same philosophy as coverage thresholds): pinned just
+// above the measured first-paint size (JS ~238 kB gz, CSS ~35 kB gz) so any
+// regression trips CI immediately — lower as the bundle shrinks, never raise
+// to absorb growth.
+//
+// No `running` key: it is an option contributed by @size-limit/time, which this
+// repo does not install (it never measured runtime here — `running` was only
+// ever set to false). Re-adding it without that plugin fails the run outright
+// with "Config option running needs @size-limit/time plugin".
+const config = [
+  {
+    name: 'Initial JS (entry + vendor)',
+    path: jsPaths,
+    /*
+     * The budget is a declared exemption from the ratchet rule above, set by the owner's
+     * decision to leave room for upcoming work (about 10 kB over the last measure); lower it
+     * again, per the rule, once that work has landed. Raising it again needs an itemised
+     * attribution of the growth, built the same way side by side (no env file, no ambient
+     * VITE_ variables) and read through the build's hidden source maps.
+     *
+     * What keeps the first paint small, and what to check before raising the limit:
+     * - `routeTree.tsx` IS the entry chunk: route registrations, manifests and URL readers land
+     *   in it, so keep them dependency-free (no zod) and load dialog manifests and page
+     *   builders by path (`pnpm build:check` trips on either).
+     * - The root-mounted surfaces (Appearance, the consent card, the critical-update notice,
+     *   the bug report widget) export only a lazy shell; importing a large constants table
+     *   for a few keys drags it onto the first paint.
+     * - `en/*.json` is imported statically and the shell draws before any lazy namespace
+     *   loads, so English copy the shell shows costs first-paint bytes.
+     * - Every registry icon ships in the first-paint icons chunk; the auth runtime (typed
+     *   API layer, refresh service, token reader) is first paint by definition.
+     * - `vite.config.ts`'s `codeSplitting` collects the static entry graph in one `boot`
+     *   group beside `vendor`, `zod` and `query`.
+     * - A dependency bump that moves the entry by a few hundred bytes is library code, not
+     *   app code: attribute it before touching the limit.
+     */
+    limit: '250 kB',
+    gzip: true,
+  },
+  ...(cssPaths.length
+    ? [
+        {
+          name: 'Initial CSS',
+          path: cssPaths,
+          /*
+           * The budget is a declared exemption from the ratchet rule above: the default look
+           * is first paint by definition, and Tailwind emits a source file's classes whether
+           * or not anything mounts it, so the cost lands with the files, not with their first
+           * screen. Lower it again as soon as anything here can leave the first paint.
+           *
+           * What keeps it small:
+           * - `src/index.css` scopes Tailwind's scan to `src/` (`source('../src')`, tests
+           *   excluded); `build:check` trips if it ever widens, because class-shaped strings
+           *   in docs, agent-os skills, tooling fixtures and E2E specs would be emitted.
+           * - Primitives no screen composes are removed (knip's pass), not left to ship.
+           * - One-off styles live in the lazy stylesheet of their own feature.
+           * - `pnpm perf:routes`' `cssKb` keeps its own pin; it only ever comes down.
+           */
+          limit: '36.2 kB',
+          gzip: true,
+        },
+      ]
+    : []),
+];
+
+const configPath = path.join(root, '.size-limit.generated.json');
+writeFileSync(configPath, `${JSON.stringify(config, null, 2)}\n`);
+
+const args = ['size-limit', '--config', configPath];
+if (commandLine.json === true) args.push('--json');
+
+execFileSync('pnpm', args, { cwd: root, stdio: 'inherit' });

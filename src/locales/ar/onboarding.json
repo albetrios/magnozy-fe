@@ -1,0 +1,70 @@
+{
+  "manifest": {
+    "title": "الإعداد الأولي"
+  },
+  "steps": {
+    "welcome": {
+      "title": "مرحبًا بك",
+      "description": "لنُعد حسابك في خطوات سريعة."
+    },
+    "profile": {
+      "title": "عنك",
+      "description": "أخبرنا قليلًا عن نفسك."
+    },
+    "workspace": {
+      "title": "مساحة عملك",
+      "description": "سمِّ المؤسسة التي تريد إنشاءها."
+    },
+    "done": {
+      "title": "أنت جاهز",
+      "description": "راجع وانتقل إلى مساحة عملك."
+    }
+  },
+  "welcome": {
+    "body": "سنساعدك على إعداد ملفك الشخصي وإنشاء مؤسستك الأولى. يستغرق دقيقة فقط.",
+    "bodyPersonal": "سنساعدك على إعداد ملفك الشخصي وتخصيص مساحة عملك. يستغرق دقيقة فقط."
+  },
+  "profile": {
+    "firstNameLabel": "الاسم الأول",
+    "firstNamePlaceholder": "Ada",
+    "lastNameLabel": "اسم العائلة",
+    "lastNamePlaceholder": "Lovelace"
+  },
+  "workspace": {
+    "organizationNameLabel": "اسم المؤسسة",
+    "organizationNamePlaceholder": "Acme Inc.",
+    "slugLabel": "رابط مساحة العمل (اختياري)",
+    "slugPlaceholder": "acme",
+    "urlPreview": "ستكون مساحة عملك على <1>{{productDomain}}/{{slug}}</1>",
+    "slugFallback": "your-workspace",
+    "slugInvalid": "استخدم الأحرف الصغيرة والأرقام والشرطات فقط."
+  },
+  "done": {
+    "nameLabel": "الاسم",
+    "organizationLabel": "المؤسسة",
+    "emptyValue": "—"
+  },
+  "actions": {
+    "back": "رجوع",
+    "continue": "متابعة",
+    "enterWorkspace": "الدخول إلى مساحة العمل",
+    "settingUp": "جارٍ الإعداد…"
+  },
+  "defaults": {
+    "organizationName": "مؤسستي"
+  },
+  "toast": {
+    "finishSuccess": "مرحبًا! مساحة عملك جاهزة.",
+    "finishError": "حدث خطأ أثناء إنهاء الإعداد. يُرجى المحاولة مرة أخرى.",
+    "profileSaveFailed": "تعذّر حفظ اسمك. مساحة العمل جاهزة — أضِف اسمك من الإعدادات."
+  },
+  "session": {
+    "loadError": "تعذّر تحميل إعدادات حسابك. تحقق من اتصالك وحاول مرة أخرى."
+  },
+  "guard": {
+    "title": "مغادرة الإعداد الأولي؟",
+    "description": "تقدمك محفوظ محليًا، لكن المغادرة الآن قد تقاطع الإعداد.",
+    "discard": "مغادرة",
+    "stay": "البقاء"
+  }
+}

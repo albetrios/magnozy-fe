@@ -1,0 +1,70 @@
+{
+  "manifest": {
+    "title": "Incorporación"
+  },
+  "steps": {
+    "welcome": {
+      "title": "Bienvenido a bordo",
+      "description": "Configuremos tu cuenta en unos pocos pasos."
+    },
+    "profile": {
+      "title": "Sobre ti",
+      "description": "Cuéntanos un poco sobre ti."
+    },
+    "workspace": {
+      "title": "Tu espacio de trabajo",
+      "description": "Pon nombre a la organización que quieres crear."
+    },
+    "done": {
+      "title": "Todo listo",
+      "description": "Revisa y entra en tu espacio de trabajo."
+    }
+  },
+  "welcome": {
+    "body": "Te ayudaremos a configurar tu perfil y crear tu primera organización. Solo lleva un minuto.",
+    "bodyPersonal": "Te ayudaremos a configurar tu perfil y personalizar tu espacio de trabajo. Solo lleva un minuto."
+  },
+  "profile": {
+    "firstNameLabel": "Nombre",
+    "firstNamePlaceholder": "Ada",
+    "lastNameLabel": "Apellido",
+    "lastNamePlaceholder": "Lovelace"
+  },
+  "workspace": {
+    "organizationNameLabel": "Nombre de la organización",
+    "organizationNamePlaceholder": "Acme S.L.",
+    "slugLabel": "URL del espacio (opcional)",
+    "slugPlaceholder": "acme",
+    "urlPreview": "Tu espacio estará en <1>{{productDomain}}/{{slug}}</1>",
+    "slugFallback": "tu-espacio",
+    "slugInvalid": "Usa solo letras minúsculas, números y guiones."
+  },
+  "done": {
+    "nameLabel": "Nombre",
+    "organizationLabel": "Organización",
+    "emptyValue": "—"
+  },
+  "actions": {
+    "back": "Atrás",
+    "continue": "Continuar",
+    "enterWorkspace": "Entrar a tu espacio",
+    "settingUp": "Configurando…"
+  },
+  "defaults": {
+    "organizationName": "Mi organización"
+  },
+  "toast": {
+    "finishSuccess": "¡Bienvenido! Tu espacio está listo.",
+    "finishError": "Algo salió mal al finalizar la configuración. Inténtalo de nuevo.",
+    "profileSaveFailed": "No pudimos guardar tu nombre. Tu espacio de trabajo está listo: añádelo en Configuración."
+  },
+  "session": {
+    "loadError": "No pudimos cargar la configuración de tu cuenta. Comprueba tu conexión e inténtalo de nuevo."
+  },
+  "guard": {
+    "title": "¿Salir de la incorporación?",
+    "description": "Tu progreso se guarda localmente, pero salir ahora puede interrumpir la configuración.",
+    "discard": "Salir",
+    "stay": "Quedarme"
+  }
+}

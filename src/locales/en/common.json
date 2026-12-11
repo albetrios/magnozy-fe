@@ -1,0 +1,270 @@
+{
+  "a11y": {
+    "close": "Close",
+    "loading": "Loading",
+    "loadingNamed": "Loading {{name}}…",
+    "loadingPage": "Loading page",
+    "toggleTheme": "Toggle theme",
+    "rowsPerPage": "Rows per page",
+    "goFirstPage": "Go to first page",
+    "goPreviousPage": "Go to previous page",
+    "goNextPage": "Go to next page",
+    "goLastPage": "Go to last page",
+    "selectAll": "Select all",
+    "copyAccountId": "Copy account ID",
+    "onboardingProgress": "Onboarding progress",
+    "mode": "Mode"
+  },
+  "language": {
+    "openAria": "Language & regional settings",
+    "heading": "Language",
+    "description": "UI copy follows the language you pick. Dates, numbers, and currency have their own cards below.",
+    "directionDescription": "Force left-to-right or right-to-left layout on this device.",
+    "en": "English",
+    "es": "Español",
+    "zh": "中文",
+    "fr": "Français",
+    "de": "Deutsch",
+    "ja": "日本語",
+    "pt": "Português",
+    "ar": "العربية",
+    "hi": "हिन्दी",
+    "ko": "한국어",
+    "it": "Italiano"
+  },
+  "formatLocale": {
+    "heading": "Regional format locale",
+    "description": "Intl date, number, and currency output — independent of UI language."
+  },
+  "dateTime": {
+    "heading": "Date & time",
+    "description": "Saved on this device — changes apply live to every date in the app."
+  },
+  "timeZone": {
+    "heading": "Timezone",
+    "device": "Device timezone",
+    "preview": "Timezone: {{value}}"
+  },
+  "dateFormat": {
+    "heading": "Date & time format",
+    "auto": "Locale default (numeric)",
+    "short": "Short",
+    "medium": "Medium",
+    "long": "Long",
+    "full": "Full",
+    "iso": "ISO-style (YYYY-MM-DD)",
+    "date": "Date only",
+    "time": "Time only",
+    "datetime": "Date + time",
+    "previewDate": "Date & time: {{value}}",
+    "previewNumber": "Number: {{value}}",
+    "previewRelative": "Relative: {{value}}",
+    "previewTime": "Time only: {{value}}"
+  },
+  "hourCycle": {
+    "heading": "Clock format",
+    "auto": "Locale default",
+    "h12": "12-hour (AM/PM)",
+    "h23": "24-hour"
+  },
+  "numberStyle": {
+    "heading": "Number format",
+    "description": "Number and currency output — independent of UI language.",
+    "auto": "Locale default",
+    "standard": "Grouped",
+    "compact": "Compact (1.2M)",
+    "engineering": "Engineering",
+    "scientific": "Scientific"
+  },
+  "currencyDisplay": {
+    "heading": "Currency display",
+    "auto": "Locale default",
+    "symbol": "Symbol",
+    "narrowSymbol": "Narrow symbol",
+    "code": "ISO code",
+    "name": "Currency name"
+  },
+  "currencyCode": {
+    "heading": "Preview currency"
+  },
+  "direction": {
+    "heading": "Text direction",
+    "auto": "Follow language",
+    "ltr": "Left-to-right",
+    "rtl": "Right-to-left"
+  },
+  "firstDay": {
+    "saturday": "Saturday",
+    "sunday": "Sunday",
+    "monday": "Monday"
+  },
+  "measurement": {
+    "metric": "Metric",
+    "imperial": "Imperial"
+  },
+  "localePreview": {
+    "heading": "Live preview",
+    "currency": "Currency: {{value}}",
+    "direction": "Text direction: {{value}}",
+    "firstDay": "Week starts: {{value}}",
+    "measurement": "Units: {{value}}"
+  },
+  "versionUpdate": {
+    "title": "Update available",
+    "description": "A new version of the app is ready.",
+    "refresh": "Refresh now",
+    "required": {
+      "title": "Update required",
+      "countdown": "Reloading in {{time}}",
+      "saveFirst": "Save your work, then update",
+      "announcement": "{{productName}} needs an important update and reloads in {{time}}. Save your work now.",
+      "updateNow": "Update now"
+    }
+  },
+  "emptyState": {
+    "fallbackTitle": "Nothing here yet",
+    "filteredTitle": "No matches",
+    "filteredHint": "Nothing matches these filters. Clear them to see everything again.",
+    "clearFilters": "Clear filters"
+  },
+  "appearance": {
+    "themeTitle": "Theme",
+    "themeLocked": "The theme is managed by your organization's configuration and can't be changed here.",
+    "modeTitle": "Mode",
+    "modeDescription": "Saved on this device."
+  },
+  "table": {
+    "searchPlaceholder": "Search...",
+    "empty": "No results.",
+    "sortBy": "Sort by {{column}}",
+    "actions": "Actions",
+    "moreActions": "More actions",
+    "columns": {
+      "trigger": "Show or hide columns",
+      "title": "Columns · {{shown}} of {{total}} shown",
+      "showAll": "Show all columns",
+      "recommendedHides": "Recommended set hides {{count}}",
+      "tapForRecommended": "Tap again for the recommended set",
+      "allShown": "All {{count}} columns shown",
+      "hiddenCount": "{{count}} hidden",
+      "search": "Search columns",
+      "shown": "{{shown}} of {{total}} shown",
+      "viewGroup": "View",
+      "columnsGroup": "Columns"
+    },
+    "fold": {
+      "showAll_one": "{{count}} column in rows · Show all",
+      "showAll_other": "{{count}} columns in rows · Show all",
+      "showAllHint": "Show every column side by side (scrolls sideways)",
+      "fitToWidth": "Fit to width",
+      "fitToWidthHint": "Fold extra columns into each row"
+    },
+    "selection": {
+      "selectRow": "Select {{name}}",
+      "selected": "{{count}} selected",
+      "selectAllCount": "Select all {{count}}",
+      "clear": "Clear selection",
+      "clearHint": "Clear selection · Esc",
+      "escape": "Esc",
+      "bulkActions": "Bulk actions"
+    },
+    "length": {
+      "allLoaded": "All {{records}} loaded",
+      "loadingMore": "Loading more {{records}}"
+    },
+    "savedViews": {
+      "label": "Saved views",
+      "apply": "Apply view",
+      "remove": "Remove view",
+      "removed": "View removed",
+      "defaultName": "My view"
+    }
+  },
+  "consent": {
+    "title": "Cookie settings",
+    "privacyChoices": "Privacy choices"
+  },
+  "confirm": {
+    "accept": "Confirm",
+    "cancel": "Cancel",
+    "fallbackDescription": "Please confirm this action."
+  },
+  "picker": {
+    "placeholder": "Select…",
+    "search": "Search {{label}}",
+    "searchDefault": "Search",
+    "escKey": "esc",
+    "options": "Options",
+    "recent": "Recent",
+    "all": "All",
+    "create": "Create “{{query}}”",
+    "createNamed": "{{label}} “{{query}}”",
+    "createFull": "New {{label}}",
+    "createFullQuery": "{{label}} · “{{query}}”",
+    "fullDetails": "full details",
+    "empty": "Nothing to pick yet",
+    "noResults": "No results for “{{query}}”",
+    "noResultsHint": "Check the spelling or try fewer letters",
+    "noResultsRemoteHint": "Try a name, phone number or ID",
+    "loadingMore": "Loading more",
+    "clear": "Clear",
+    "triggerLabel": "{{label}} · {{value}}",
+    "date": {
+      "label": "Date",
+      "placeholder": "Pick a date",
+      "search": "Type a date · 12 sep, 2w, fri",
+      "today": "Today",
+      "tomorrow": "Tomorrow",
+      "yesterday": "Yesterday",
+      "comingUp": "Coming up",
+      "relative": "{{relative}} · {{date}}"
+    },
+    "time": {
+      "label": "Time",
+      "placeholder": "Pick a time"
+    }
+  },
+  "unsavedChanges": {
+    "title": "Discard changes?",
+    "description": "Your changes haven’t been saved and will be lost.",
+    "discard": "Discard",
+    "keepEditing": "Keep editing"
+  },
+  "uploadTray": {
+    "label": "Uploads",
+    "uploading": "Uploading {{left}} of {{total}}…",
+    "complete": "All uploads complete",
+    "failed_one": "{{count}} upload failed",
+    "failed_other": "{{count}} uploads failed",
+    "skipped_one": "{{count}} file over {{limit}} skipped",
+    "skipped_other": "{{count}} files over {{limit}} skipped",
+    "show": "Show uploads",
+    "hide": "Hide uploads",
+    "uploadFailed": "Couldn’t upload",
+    "attachFailed": "Couldn’t attach",
+    "retry": "Retry {{name}}",
+    "remove": "Remove {{name}}",
+    "stoppedBySwitch": "Uploads stopped · you switched workspace",
+    "size": {
+      "kilobytes": "{{value}} KB",
+      "megabytes": "{{value}} MB"
+    }
+  },
+  "splash": {
+    "label": "Loading {{productName}}",
+    "greeting": {
+      "morning": "Good morning, {{name}}",
+      "afternoon": "Good afternoon, {{name}}",
+      "evening": "Good evening, {{name}}"
+    },
+    "ticker": {
+      "opening": "Opening {{weekday}}’s schedule",
+      "syncing": "Syncing your workspace",
+      "ready": "All set"
+    },
+    "offline": {
+      "message": "Can’t reach {{productName}} · check the internet connection",
+      "retry": "Retry"
+    }
+  }
+}

@@ -1,0 +1,148 @@
+{
+  "a11y": {
+    "skipToMain": "Aller au contenu principal"
+  },
+  "app": {
+    "search": "Rechercher",
+    "searchShortcutMac": "⌘K",
+    "searchShortcutWindows": "Ctrl+K",
+    "userFallback": "Utilisateur",
+    "settings": "Paramètres",
+    "logOut": "Se déconnecter",
+    "workspaceSwitch": {
+      "preparing": "Préparation de votre espace de travail",
+      "loadingAccess": "Chargement des membres et des autorisations",
+      "almostReady": "Presque prêt"
+    },
+    "orgSwitcher": {
+      "selectPlaceholder": "Sélectionner une organisation",
+      "triggerLabel": "Changer d'organisation — actuelle : {{name}}",
+      "personal": "Personnel",
+      "yourOrganizations": "Vos organisations",
+      "organizations": "Organisations",
+      "addOrganization": "Ajouter une organisation",
+      "invited": "Invitations",
+      "invitedRow": "Invité · {{roles}}",
+      "invitationCount": "Invitations : {{count}}",
+      "defaultBadge": "Par défaut"
+    },
+    "signInWorkspace": {
+      "menuLabel": "S'ouvre à la connexion",
+      "lastUsed": "Dernière utilisée",
+      "automatic": "Le dernier espace de travail utilisé",
+      "automaticHint": "Change quand vous passez d’un espace de travail à l’autre",
+      "savedWorkspace": "La connexion ouvrira {{name}}",
+      "savedAutomatic": "La connexion ouvrira le dernier espace de travail utilisé"
+    },
+    "notifications": {
+      "title": "Notifications",
+      "ariaWithUnread": "Notifications, {{count}} non lues",
+      "ariaDefault": "Notifications",
+      "newBadge": "{{count}} nouvelles",
+      "markAllRead": "Tout marquer comme lu",
+      "loadError": "Impossible de charger les notifications. Veuillez réessayer.",
+      "retry": "Réessayer",
+      "emptyTitle": "Aucune notification",
+      "emptyDescription": "Les mises à jour de votre compte et de votre organisation apparaîtront ici.",
+      "markRead": "Marquer comme lu",
+      "settingsLink": "Paramètres de notification"
+    },
+    "commandPalette": {
+      "ariaLabel": "Menu de commandes",
+      "placeholder": "Rechercher ou aller à…",
+      "empty": "Aucun résultat trouvé.",
+      "groups": {
+        "theme": "Thème",
+        "account": "Compte",
+        "organizations": "Organisations",
+        "shortcuts": "Raccourcis"
+      },
+      "userSettings": "Paramètres utilisateur",
+      "organizationSettings": "Paramètres de l'organisation",
+      "lightMode": "Mode clair",
+      "darkMode": "Mode sombre",
+      "systemTheme": "Thème système",
+      "settings": "Paramètres",
+      "logOut": "Se déconnecter",
+      "openShortcuts": "Raccourcis clavier",
+      "switchOrganization": "Passer à {{name}}",
+      "currentOrganization": "{{name}} (actuelle)"
+    },
+    "shortcuts": {
+      "title": "Raccourcis clavier",
+      "description": "Référence rapide pour la navigation et les actions.",
+      "commandPalette": "Ouvrir la palette de commandes",
+      "showShortcuts": "Afficher les raccourcis clavier",
+      "showShortcutsAlt": "Afficher les raccourcis clavier (alternatif)",
+      "allSections": "Ouvrir ou fermer Toutes les sections",
+      "jumpToSection": "Aller à une section",
+      "listSearch": "Rechercher dans la liste",
+      "listRows": "Ligne suivante ou précédente (dans les listes)",
+      "closeDialog": "Fermer la boîte de dialogue",
+      "saveForm": "Enregistrer le formulaire ouvert",
+      "dictate": "Dicter dans le champ en cours"
+    },
+    "planAccess": {
+      "grace": "L’abonnement de votre espace de travail n’est pas actif. Les données passeront en lecture seule le {{date}}.",
+      "readOnly": "Lecture seule — l’abonnement de votre espace de travail n’est pas actif, les données ne peuvent donc pas être modifiées. Choisissez un abonnement pour les débloquer.",
+      "choosePlan": "Choisir un forfait"
+    },
+    "emailVerify": {
+      "message": "Vérifiez votre e-mail pour sécuriser votre compte.",
+      "resend": "Renvoyer l'e-mail",
+      "sending": "Envoi…",
+      "sent": "Envoyé",
+      "notifySuccess": "E-mail de vérification envoyé — consultez votre boîte de réception.",
+      "notifyError": "Impossible de renvoyer l'e-mail."
+    },
+    "sessionTimeout": {
+      "title": "Session bientôt expirée",
+      "description": "Votre session expirera dans {{countdown}} en raison de l'inactivité. Cliquez sur « Rester connecté » pour continuer.",
+      "signOut": "Se déconnecter",
+      "staySignedIn": "Rester connecté",
+      "signingOut": "Déconnexion…",
+      "signingOutDescription": "Fermeture sécurisée de votre session. Vous allez être redirigé vers la page de connexion."
+    },
+    "orgCreate": {
+      "namePlaceholder": "Acme Inc.",
+      "slugPlaceholder": "acme",
+      "title": "Créer une organisation",
+      "nameLabel": "Nom de l’organisation",
+      "slugLabel": "URL de l’espace (facultatif)",
+      "submit": "Créer une organisation",
+      "submitting": "Création…",
+      "cancel": "Annuler"
+    },
+    "theme": {
+      "light": "Clair",
+      "dark": "Sombre",
+      "system": "Système"
+    },
+    "sectionBar": {
+      "nav": "Sections",
+      "allSections": "Toutes les sections",
+      "allSectionsTitle": "Toutes les sections (G)",
+      "more": "Plus",
+      "morePinned": "Autres sections épinglées",
+      "tabTitle": "{{section}} · {{description}}",
+      "searchLabel": "Rechercher ou aller à (Commande K)",
+      "searchTitleMac": "Rechercher ou aller à… (⌘K)",
+      "searchTitleWindows": "Rechercher ou aller à… (Ctrl K)",
+      "searchPlaceholder": "Rechercher ou aller à…",
+      "pin": "Épingler à la barre",
+      "unpin": "Désépingler de la barre",
+      "pinAria": "Épingler à la barre · {{section}}",
+      "unpinAria": "Désépingler de la barre · {{section}}",
+      "pinFooter": "Épinglez pour la garder dans la barre",
+      "keysHint": "G · 1–9",
+      "account": "Compte",
+      "avatarLabel": "{{name}} · {{status}}",
+      "switchWorkspace": "Changer d'espace de travail",
+      "security": "Sécurité",
+      "billing": "Facturation",
+      "devices": "Appareils",
+      "appearance": "Apparence",
+      "appearanceLanguage": "Apparence et langue"
+    }
+  }
+}

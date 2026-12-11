@@ -1,0 +1,70 @@
+{
+  "manifest": {
+    "title": "Onboarding"
+  },
+  "steps": {
+    "welcome": {
+      "title": "Welcome aboard",
+      "description": "Let's set up your account in a few quick steps."
+    },
+    "profile": {
+      "title": "About you",
+      "description": "Tell us a little about yourself."
+    },
+    "workspace": {
+      "title": "Your workspace",
+      "description": "Name the organization you want to create."
+    },
+    "done": {
+      "title": "You're all set",
+      "description": "Review and jump into your workspace."
+    }
+  },
+  "welcome": {
+    "body": "We'll help you set up your profile and create your first organization. It only takes a minute.",
+    "bodyPersonal": "We'll help you set up your profile and personalize your workspace. It only takes a minute."
+  },
+  "profile": {
+    "firstNameLabel": "First name",
+    "firstNamePlaceholder": "Ada",
+    "lastNameLabel": "Last name",
+    "lastNamePlaceholder": "Lovelace"
+  },
+  "workspace": {
+    "organizationNameLabel": "Organization name",
+    "organizationNamePlaceholder": "Acme Inc.",
+    "slugLabel": "Workspace URL (optional)",
+    "slugPlaceholder": "acme",
+    "urlPreview": "Your workspace will live at <1>{{productDomain}}/{{slug}}</1>",
+    "slugFallback": "your-workspace",
+    "slugInvalid": "Use lowercase letters, numbers and hyphens only."
+  },
+  "done": {
+    "nameLabel": "Name",
+    "organizationLabel": "Organization",
+    "emptyValue": "—"
+  },
+  "actions": {
+    "back": "Back",
+    "continue": "Continue",
+    "enterWorkspace": "Enter workspace",
+    "settingUp": "Setting up…"
+  },
+  "defaults": {
+    "organizationName": "My organization"
+  },
+  "toast": {
+    "finishSuccess": "Welcome! Your workspace is ready.",
+    "finishError": "Something went wrong finishing setup. Please try again.",
+    "profileSaveFailed": "We couldn't save your name. Your workspace is ready — add it in Settings."
+  },
+  "session": {
+    "loadError": "We couldn't load your account setup. Check your connection and try again."
+  },
+  "guard": {
+    "title": "Leave onboarding?",
+    "description": "Your progress is saved locally, but leaving now may interrupt setup.",
+    "discard": "Leave",
+    "stay": "Stay"
+  }
+}

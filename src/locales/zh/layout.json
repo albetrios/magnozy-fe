@@ -1,0 +1,148 @@
+{
+  "a11y": {
+    "skipToMain": "跳至主要内容"
+  },
+  "app": {
+    "search": "搜索",
+    "searchShortcutMac": "⌘K",
+    "searchShortcutWindows": "Ctrl+K",
+    "userFallback": "用户",
+    "settings": "设置",
+    "logOut": "退出登录",
+    "workspaceSwitch": {
+      "preparing": "正在准备您的工作区",
+      "loadingAccess": "正在加载成员和权限",
+      "almostReady": "即将完成"
+    },
+    "orgSwitcher": {
+      "selectPlaceholder": "选择组织",
+      "triggerLabel": "切换组织 — 当前：{{name}}",
+      "personal": "个人",
+      "yourOrganizations": "您的组织",
+      "organizations": "组织",
+      "addOrganization": "添加组织",
+      "invited": "邀请",
+      "invitedRow": "已邀请 · {{roles}}",
+      "invitationCount": "邀请：{{count}}",
+      "defaultBadge": "默认"
+    },
+    "signInWorkspace": {
+      "menuLabel": "登录时打开",
+      "lastUsed": "上次使用",
+      "automatic": "我上次使用的工作区",
+      "automaticHint": "随你在工作区之间切换而变化",
+      "savedWorkspace": "登录时将打开{{name}}",
+      "savedAutomatic": "登录时将打开你上次使用的工作区"
+    },
+    "notifications": {
+      "title": "通知",
+      "ariaWithUnread": "通知，{{count}} 条未读",
+      "ariaDefault": "通知",
+      "newBadge": "{{count}} 条新消息",
+      "markAllRead": "全部标为已读",
+      "loadError": "无法加载通知。请重试。",
+      "retry": "重试",
+      "emptyTitle": "暂无通知",
+      "emptyDescription": "账户与组织的更新将显示在这里。",
+      "markRead": "标为已读",
+      "settingsLink": "通知设置"
+    },
+    "commandPalette": {
+      "ariaLabel": "命令菜单",
+      "placeholder": "搜索或跳转…",
+      "empty": "未找到结果。",
+      "groups": {
+        "theme": "主题",
+        "account": "账户",
+        "organizations": "组织",
+        "shortcuts": "快捷键"
+      },
+      "userSettings": "用户设置",
+      "organizationSettings": "组织设置",
+      "lightMode": "浅色模式",
+      "darkMode": "深色模式",
+      "systemTheme": "跟随系统",
+      "settings": "设置",
+      "logOut": "退出登录",
+      "openShortcuts": "键盘快捷键",
+      "switchOrganization": "切换到 {{name}}",
+      "currentOrganization": "{{name}}（当前）"
+    },
+    "planAccess": {
+      "grace": "你的工作区方案未激活。记录将于 {{date}} 变为只读。",
+      "readOnly": "只读——你的工作区方案未激活，因此无法更改记录。请选择方案以解锁。",
+      "choosePlan": "选择方案"
+    },
+    "emailVerify": {
+      "message": "验证邮箱以保护您的账户。",
+      "resend": "重新发送邮件",
+      "sending": "发送中…",
+      "sent": "已发送",
+      "notifySuccess": "验证邮件已发送 — 请查收收件箱。",
+      "notifyError": "无法重新发送邮件。"
+    },
+    "sessionTimeout": {
+      "title": "会话即将过期",
+      "description": "由于不活动，您的会话将在 {{countdown}} 后过期。点击「保持登录」以继续。",
+      "signOut": "退出登录",
+      "staySignedIn": "保持登录",
+      "signingOut": "正在退出登录…",
+      "signingOutDescription": "正在安全地结束您的会话，随后将转到登录页面。"
+    },
+    "shortcuts": {
+      "title": "键盘快捷键",
+      "description": "导航与操作的快速参考。",
+      "commandPalette": "打开命令面板",
+      "showShortcuts": "显示键盘快捷键",
+      "showShortcutsAlt": "显示快捷键（备用）",
+      "allSections": "打开或关闭所有版块",
+      "jumpToSection": "跳转到版块",
+      "listSearch": "搜索列表",
+      "listRows": "下一行或上一行（列表中）",
+      "closeDialog": "关闭对话框",
+      "saveForm": "保存当前打开的表单",
+      "dictate": "在当前输入框中语音输入"
+    },
+    "orgCreate": {
+      "namePlaceholder": "Acme Inc.",
+      "slugPlaceholder": "acme",
+      "title": "新建组织",
+      "nameLabel": "组织名称",
+      "slugLabel": "工作区 URL（可选）",
+      "submit": "新建组织",
+      "submitting": "正在创建…",
+      "cancel": "取消"
+    },
+    "theme": {
+      "light": "浅色",
+      "dark": "深色",
+      "system": "跟随系统"
+    },
+    "sectionBar": {
+      "nav": "版块",
+      "allSections": "所有版块",
+      "allSectionsTitle": "所有版块 (G)",
+      "more": "更多",
+      "morePinned": "更多已固定版块",
+      "tabTitle": "{{section}} · {{description}}",
+      "searchLabel": "搜索或跳转 (Command K)",
+      "searchTitleMac": "搜索或跳转… (⌘K)",
+      "searchTitleWindows": "搜索或跳转… (Ctrl K)",
+      "searchPlaceholder": "搜索或跳转…",
+      "pin": "固定到栏",
+      "unpin": "从栏取消固定",
+      "pinAria": "固定到栏 · {{section}}",
+      "unpinAria": "从栏取消固定 · {{section}}",
+      "pinFooter": "固定后保留在栏中",
+      "keysHint": "G · 1–9",
+      "account": "账户",
+      "avatarLabel": "{{name}} · {{status}}",
+      "switchWorkspace": "切换工作区",
+      "security": "安全",
+      "billing": "账单",
+      "devices": "设备",
+      "appearance": "外观",
+      "appearanceLanguage": "外观与语言"
+    }
+  }
+}

@@ -1,0 +1,193 @@
+{
+  "global": {
+    "title": "Algo salió mal por nuestra parte",
+    "message": "Actualiza la página para volver a intentarlo. Si sigue pasando, cuéntanos qué estabas haciendo y lo revisaremos.",
+    "reload": "Recargar página"
+  },
+  "route": {
+    "notFound": "Puede que el enlace esté desactualizado o que la página se haya movido. Todo lo demás sigue donde lo dejaste.",
+    "generic": "Algo salió mal.",
+    "pageTitle": "Esta página tuvo un error",
+    "pageMessage": "Algo salió mal al renderizar esta página.",
+    "tryAgain": "Reintentar",
+    "goHome": "Ir al inicio",
+    "refresh": "Actualizar página",
+    "forbidden": "Tu acceso en este espacio de trabajo no lo incluye. Si lo necesitas, pide a un administrador del espacio de trabajo que actualice tu rol.",
+    "forbiddenTitle": "Esta página no está disponible para tu rol",
+    "signOut": "Cerrar sesión",
+    "signingOut": "Cerrando sesión…",
+    "pageNotFound": "Página no encontrada",
+    "recordNotFound": "{{record}} no encontrado · puede que se haya eliminado"
+  },
+  "widget": {
+    "unavailable": "{{title}} no disponible",
+    "message": "Algo salió mal al cargar esta sección. Inténtalo de nuevo.",
+    "retry": "Reintentar",
+    "unavailableShort": "No disponible",
+    "controlRetry": "{{title}} no disponible. Selecciona para reintentar.",
+    "pageContent": "Contenido de la página",
+    "navigation": "Navegación",
+    "emailBanner": "Verificación de correo",
+    "organizationSwitcher": "Selector de organización",
+    "commandPalette": "Paleta de comandos",
+    "settings": "Configuración",
+    "appearance": "Apariencia",
+    "sessionTimeout": "Temporizador de sesión",
+    "securityCheck": "Verificación de seguridad",
+    "payment": "Pago",
+    "cancellation": "Cancelación"
+  },
+  "toast": {
+    "dismiss": "Descartar notificación",
+    "undo": "Deshacer",
+    "undone": "Acción cancelada",
+    "processing": "Procesando…"
+  },
+  "api": {
+    "fallback": "Algo salió mal. Inténtalo de nuevo.",
+    "unexpected": "Ocurrió un error inesperado",
+    "http400": "La solicitud no es válida. Revisa los datos e inténtalo de nuevo.",
+    "http401": "Tu sesión expiró. Inicia sesión de nuevo.",
+    "http403": "No tienes permiso para realizar esta acción.",
+    "http404": "No se encontró el recurso solicitado.",
+    "http409": "Hubo un conflicto. Es posible que otra persona haya modificado el recurso.",
+    "http422": "Los datos enviados no son válidos. Revísalos e inténtalo de nuevo.",
+    "http429": "Demasiadas solicitudes. Espera un momento e inténtalo de nuevo.",
+    "http500": "Ocurrió un error interno. Inténtalo más tarde.",
+    "http502": "El servidor no está disponible temporalmente. Inténtalo más tarde.",
+    "http503": "El servicio no está disponible temporalmente. Inténtalo más tarde.",
+    "reload": "Recargar",
+    "recordChanged": "Otra persona guardó esto mientras tanto. Vuelve a cargar para ver sus cambios y luego haz los tuyos de nuevo.",
+    "reasons": {
+      "missingPermission": "No tienes permiso para hacer esto. Pídeselo al propietario del espacio de trabajo o a un administrador.",
+      "ownerMembershipFixed": "No se pueden cambiar los roles ni el estado del propietario del espacio de trabajo. Primero transfiere la propiedad.",
+      "ownerCannotLeave": "El propietario del espacio de trabajo no puede salir. Primero transfiere la propiedad.",
+      "ownerRoleFixed": "No se puede cambiar el acceso del rol que tiene el propietario del espacio de trabajo.",
+      "systemRoleFixed": "Un rol predefinido no se puede renombrar ni eliminar.",
+      "roleLocked": "El acceso de este rol es fijo y no se puede cambiar.",
+      "seatLimitReached": "Tu plan no tiene plazas libres. Añade una plaza en Configuración › Facturación y vuelve a invitar.",
+      "membershipAlreadyExists": "Esta persona ya está en el espacio de trabajo.",
+      "organizationSlugExists": "Esa URL del espacio ya está en uso. Elige otra.",
+      "disposableEmail": "Usa una dirección de correo permanente: no se aceptan las desechables.",
+      "organizationReadOnly": "Solo lectura: el plan de este espacio de trabajo no está activo. Elige un plan para hacer cambios."
+    }
+  },
+  "frontend": {
+    "query": {
+      "loadFailed": "No se pudieron cargar los datos.",
+      "retry": "Reintentar"
+    },
+    "organization": {
+      "roleRequired": "Se requiere un rol para cambiar el rol de un miembro.",
+      "updateFailed": "No se pudo actualizar la organización",
+      "logoInvalidType": "Elige un archivo de imagen.",
+      "logoTooLarge": "El logo debe pesar menos de 5 MB.",
+      "logoReadFailed": "No se pudo leer ese archivo.",
+      "formCheck": "Revisa el formulario",
+      "updateSuccess": "Organización actualizada",
+      "createSuccess": "Se creó {{name}}",
+      "createdSwitchFailed": "Se creó {{name}}, pero no pudimos abrirla. Selecciónala en el selector de organizaciones.",
+      "logoUpdated": "Logotipo actualizado.",
+      "logoRemoved": "Logotipo eliminado."
+    },
+    "account": {
+      "copyFailed": "No se pudo copiar al portapapeles",
+      "copySuccess": "ID de cuenta copiado",
+      "accountDeletionPending": "Cuenta eliminada. Cerrando sesión…",
+      "avatarInvalidType": "Elige un archivo de imagen.",
+      "avatarTooLarge": "El avatar debe pesar menos de 2 MB.",
+      "avatarUpdated": "Avatar actualizado.",
+      "avatarRemoved": "Avatar eliminado."
+    },
+    "upload": {
+      "storageUnreachable": "No se pudo enviar el archivo al almacenamiento. Revisa tu conexión e inténtalo de nuevo; si sigue fallando, contacta con soporte.",
+      "storageRejected": "El almacenamiento rechazó el archivo. Vuelve a subirlo.",
+      "notConfirmed": "No se pudo verificar el archivo tras subirlo. Vuelve a subirlo.",
+      "invalidFileName": "Cambia el nombre del archivo e inténtalo de nuevo: no puede contener barras, «..» ni caracteres de control."
+    },
+    "workspaceSwitched": {
+      "notSaved": "Este cambio no se guardó porque cambiaste de espacio de trabajo."
+    },
+    "hooks": {
+      "passkeys": {
+        "addFailed": "No se pudo añadir la llave de acceso",
+        "removeFailed": "No se pudo eliminar la llave de acceso",
+        "addSuccess": "Llave de acceso añadida",
+        "removeSuccess": "Llave de acceso eliminada"
+      },
+      "mfa": {
+        "disableFailed": "No se pudo desactivar la autenticación en dos pasos",
+        "enableSuccess": "Autenticación en dos pasos activada",
+        "disableSuccess": "Autenticación en dos pasos desactivada"
+      },
+      "members": {
+        "updateRoleFailed": "No se pudo actualizar el rol",
+        "removeFailed": "No se pudo eliminar al miembro",
+        "updateFailed": "No se pudo actualizar al miembro",
+        "updateRoleSuccess": "Rol del miembro actualizado",
+        "removeSuccess": "Miembro eliminado",
+        "suspendSuccess": "Miembro suspendido",
+        "reactivateSuccess": "Miembro reactivado",
+        "updateSuccess": "Miembro guardado"
+      },
+      "roles": {
+        "createFailed": "No se pudo crear el rol",
+        "updateFailed": "No se pudo actualizar el rol",
+        "deleteFailed": "No se pudo eliminar el rol",
+        "createSuccess": "Rol \"{{name}}\" creado",
+        "updateSuccess": "Rol \"{{name}}\" actualizado",
+        "deleteSuccess": "Rol eliminado"
+      },
+      "apiKeys": {
+        "createFailed": "No se pudo crear la clave API",
+        "renameFailed": "No se pudo renombrar la clave API",
+        "revokeFailed": "No se pudo revocar la clave API",
+        "createSuccess": "Clave API creada",
+        "renameSuccess": "Clave API renombrada",
+        "revokeSuccess": "Clave API revocada"
+      },
+      "sessions": {
+        "signOutFailed": "No se pudo cerrar esa sesión",
+        "signOutSuccess": "Sesión cerrada"
+      },
+      "notifications": {
+        "updateFailed": "No se pudo actualizar la notificación",
+        "updateManyFailed": "No se pudieron actualizar las notificaciones",
+        "savePreferencesFailed": "No se pudieron guardar las preferencias",
+        "savePreferencesSuccess": "Preferencias de notificación guardadas"
+      },
+      "webhooks": {
+        "createFailed": "No se pudo crear el webhook",
+        "deleteFailed": "No se pudo eliminar el webhook",
+        "createSuccess": "Webhook creado",
+        "deleteSuccess": "Webhook eliminado",
+        "updateSuccess": "Webhook actualizado"
+      },
+      "subscription": {
+        "changePlanFailed": "No se pudo cambiar el plan",
+        "changePlanSuccess": "Cambiado al plan {{plan}}",
+        "paymentSetupFailed": "Se cambió el plan, pero no se pudo iniciar el paso de pago. Vuelve a abrir Facturación para completarlo.",
+        "cancelSuccess": "La suscripción terminará al final del periodo",
+        "resumeSuccess": "Suscripción reanudada"
+      },
+      "invitations": {
+        "sendFailed": "No se pudo enviar la invitación",
+        "sendSuccess": "Invitación enviada a {{email}}",
+        "resendSuccess": "Invitación reenviada a {{email}}",
+        "cancelSuccess": "Invitación cancelada"
+      }
+    },
+    "profileUpdated": "Perfil actualizado"
+  },
+  "suspended": {
+    "title": "Organización suspendida",
+    "message": "Esta organización está suspendida. Contacta con una persona administradora para revisar la facturación o cambia a otra organización.",
+    "switchOrganization": "Cambiar de organización"
+  },
+  "public": {
+    "status": "Error {{status}}",
+    "missingTitle": "No encontramos esa página",
+    "goBack": "Volver",
+    "brokenLabel": "Algo falló"
+  }
+}

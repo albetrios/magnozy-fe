@@ -1,0 +1,265 @@
+{
+  "tones": {
+    "butter": "Butter",
+    "lav": "Lavender",
+    "sky": "Sky",
+    "sage": "Sage",
+    "blush": "Blush",
+    "mint": "Mint",
+    "peach": "Peach",
+    "plum": "Plum",
+    "lime": "Lime",
+    "slate": "Slate",
+    "stone": "Stone"
+  },
+  "recordDrawer": {
+    "cancel": "Cancel",
+    "back": "Back",
+    "close": "Close",
+    "save": "Save",
+    "saving": "Saving…",
+    "retrySave": "Retry save",
+    "saveAndAdd": "Save & add another",
+    "delete": "Delete",
+    "notSaved": "Not saved · your changes are kept",
+    "saveFailed": "Couldn’t save · connection dropped. Everything you entered is still here.",
+    "readOnly": "View only · your role can’t change this",
+    "quickFill": "Quick fill",
+    "step": {
+      "next": "Next: {{step}} →",
+      "edit": "Edit",
+      "open": "Open",
+      "missing": "Missing: {{fields, list(type: unit)}}",
+      "notFilled": "Not filled yet",
+      "position": "Step {{number}} of {{total}}",
+      "state": {
+        "open": "In progress",
+        "done": "Complete",
+        "missing": "Needs attention",
+        "later": "Not started",
+        "locked": "Locked"
+      }
+    },
+    "peek": {
+      "more_one": "+{{count}} more",
+      "more_other": "+{{count}} more",
+      "notFilled": "Not filled: {{fields, list(type: unit)}}",
+      "notFilledCount_one": "{{count}} not filled",
+      "notFilledCount_other": "{{count}} not filled"
+    },
+    "stepper": {
+      "decrease": "Decrease",
+      "increase": "Increase"
+    },
+    "colours": {
+      "butter": "Butter",
+      "lav": "Lavender",
+      "sky": "Sky",
+      "sage": "Sage",
+      "blush": "Blush",
+      "mint": "Mint",
+      "peach": "Peach",
+      "plum": "Plum",
+      "lime": "Lime",
+      "slate": "Slate",
+      "stone": "Stone"
+    },
+    "currency": "₹"
+  },
+  "reasonConfirm": {
+    "keep": "Keep it",
+    "reason": "Reason",
+    "note": "Note",
+    "notePlaceholder": "Add a note (optional)",
+    "noteRequired": "Tell the team why (required)",
+    "hintPickReason": "Pick a reason to continue",
+    "hintAddNote": "Add a short note for “Other”",
+    "kinds": {
+      "delete": {
+        "action": "Delete",
+        "effect": "It disappears from lists and pickers. You can undo from the toast right after."
+      },
+      "cancel": {
+        "action": "Cancel order",
+        "effect": "The order stops here. Stock and supplier dues are not changed."
+      },
+      "void": {
+        "action": "Void sale",
+        "effect": "The sale is voided and its invoice is cancelled. Stock goes back."
+      }
+    },
+    "reasons": {
+      "mistake": "Created by mistake",
+      "duplicate": "Duplicate",
+      "notNeeded": "No longer needed",
+      "other": "Other",
+      "orderedByMistake": "Ordered by mistake",
+      "supplierCantDeliver": "Supplier can’t deliver",
+      "priceChanged": "Price changed",
+      "billedByMistake": "Billed by mistake",
+      "wrongItems": "Wrong items",
+      "customerChangedMind": "Customer changed mind"
+    }
+  },
+  "roomToolbar": {
+    "more": "More",
+    "moreSections": "More sections",
+    "searchTitle": "Search · press /",
+    "moreCreate": "More create actions"
+  },
+  "commandMenu": {
+    "results": "Results",
+    "groups": {
+      "goTo": "Go to"
+    },
+    "screen": "Screen",
+    "move": "move",
+    "open": "open"
+  },
+  "clock": {
+    "todayTime": "Today {{time}}",
+    "dayTime": "{{day}} {{time}}"
+  },
+  "bugReport": {
+    "trigger": "Report a bug",
+    "panel": {
+      "title": "Report a bug",
+      "subtitle": "What went wrong? Type it — or tap the mic and say it.",
+      "label": "Describe the bug",
+      "placeholder": "What happened, and what did you expect instead?",
+      "signedAs": "Sent as {{name}}, with this page and the app version.",
+      "close": "Close"
+    },
+    "send": {
+      "idle": "Send",
+      "sending": "Sending…",
+      "sent": "Thanks — the team has it.",
+      "error": "Couldn't send your report. Your words are still here — try again."
+    }
+  },
+  "billingPlans": {
+    "upgradeTo": "Upgrade to {{name}}",
+    "plan": {
+      "perMonth": "/ month",
+      "billedYearlyTotal": "Billed yearly · {{price}} a year",
+      "monthlyOnly": "Billed monthly — no yearly option",
+      "freeForever": "Free for ever",
+      "save": "Save {{percent}}%",
+      "saveUpTo": "Save up to {{percent}}%",
+      "includes": "Includes:",
+      "everythingInPlus": "Everything in {{name}}, plus:",
+      "everythingIn": "Everything in {{name}}",
+      "audienceSolo": "For one practitioner",
+      "audienceTeam": "For teams of up to {{seats}}",
+      "audienceAny": "For teams of any size",
+      "seatsOne": "1 seat",
+      "seatsUpTo": "Up to {{seats}} seats",
+      "seatsUnlimited": "Unlimited seats",
+      "nextStepUp": "Next step up",
+      "freeFrom": "Free from {{date}}"
+    },
+    "compare": {
+      "caption": "Every plan, side by side",
+      "current": "Current",
+      "included": "Included",
+      "notIncluded": "Not included",
+      "notOffered": "Not offered",
+      "unlimited": "Unlimited",
+      "groups": {
+        "pricing": "Pricing",
+        "team": "Team",
+        "features": "Features"
+      },
+      "rows": {
+        "monthly": "Monthly price",
+        "monthlyHint": "Billed every month.",
+        "yearly": "Yearly price",
+        "yearlyHint": "Billed once a year.",
+        "seats": "Seats included",
+        "seatsHint": "People who can sign in to this workspace."
+      }
+    },
+    "features": {
+      "auditLog": "Audit log",
+      "auditLogHint": "See who changed what, and when.",
+      "sso": "Single sign-on (SSO)",
+      "ssoHint": "Your team signs in with your company's identity provider.",
+      "prioritySupport": "Priority support",
+      "prioritySupportHint": "Your requests are answered first."
+    },
+    "picker": {
+      "title": "Plans",
+      "sub": "Every plan side by side. Change when your team is ready.",
+      "compareTitle": "Compare features across plans",
+      "compareSub": "What each plan includes, row by row."
+    },
+    "yourPlan": {
+      "adjust": "Adjust plan",
+      "upgrade": "Upgrade plan",
+      "view": "View plans",
+      "seatsUsed": "{{used}} of {{total}} seats used",
+      "seatsUsedUnlimited": "{{used}} seats used · no limit",
+      "noPlanLine": "Choose a plan to get started."
+    },
+    "notice": {
+      "renews": "Your plan renews on {{date}}.",
+      "ends": "Your subscription will be canceled on {{date}}.",
+      "resubscribe": "Resubscribe",
+      "trialEnds": "Your trial ends on {{date}}.",
+      "pastDue": "Your last payment didn't go through. Update your payment method to keep {{name}}.",
+      "incomplete": "Your first payment hasn't gone through yet."
+    },
+    "confirm": {
+      "keep": "Keep {{name}}",
+      "notNow": "Not now",
+      "now": "Now",
+      "next": "New",
+      "price": "Price",
+      "seats": "Seats",
+      "billedYearly": "billed yearly",
+      "gains": "What you get",
+      "losses": "What you lose",
+      "nothingLost": "Nothing else changes.",
+      "when": "When",
+      "whenNow": "Right away. Your billing cycle stays the same.",
+      "whenProrated": "Right away. The difference for the rest of this billing period is prorated on your next invoice.",
+      "whenFirst": "Right away.",
+      "whenFirstPayment": "Right away — you confirm your payment method next.",
+      "whenFree": "Your {{name}} plan stays until {{date}}. After that the workspace is on Free.",
+      "seatWarning": "{{used}} seats are taken, pending invitations included, and {{name}} includes {{seats}}. Up to {{excess}} of the most recently joined members, never owners, will be suspended until seats free up."
+    }
+  },
+  "voice": {
+    "start": "Dictate with your voice",
+    "stop": "Stop dictating",
+    "listening": "Listening…",
+    "hearing": "Hearing you…",
+    "denied": "The microphone is blocked. Allow it in your browser to dictate.",
+    "noSpeech": "Didn't catch that — tap the mic and try again.",
+    "unavailable": "Voice input isn't available right now. You can still type.",
+    "say": {
+      "period": "full stop|period",
+      "comma": "comma",
+      "question": "question mark",
+      "exclamation": "exclamation mark|exclamation point",
+      "colon": "colon",
+      "newLine": "new line|next line",
+      "newParagraph": "new paragraph",
+      "scratch": "scratch that|delete that"
+    },
+    "marks": {
+      "period": ".",
+      "comma": ",",
+      "question": "?",
+      "exclamation": "!",
+      "colon": ":"
+    },
+    "sayHint": "Say “full stop”, “comma”, “new line” or “scratch that”"
+  },
+  "sections": {
+    "dashboard": {
+      "label": "Dashboard",
+      "description": "Nothing here yet. Your organization's overview will appear here."
+    }
+  }
+}

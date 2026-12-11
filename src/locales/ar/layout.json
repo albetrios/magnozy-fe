@@ -1,0 +1,148 @@
+{
+  "a11y": {
+    "skipToMain": "تخطَّ إلى المحتوى الرئيسي"
+  },
+  "app": {
+    "search": "بحث",
+    "searchShortcutMac": "⌘K",
+    "searchShortcutWindows": "Ctrl+K",
+    "userFallback": "مستخدم",
+    "settings": "الإعدادات",
+    "logOut": "تسجيل الخروج",
+    "workspaceSwitch": {
+      "preparing": "جارٍ تحضير مساحة العمل الخاصة بك",
+      "loadingAccess": "جارٍ تحميل الأعضاء والأذونات",
+      "almostReady": "على وشك الانتهاء"
+    },
+    "orgSwitcher": {
+      "selectPlaceholder": "اختر المؤسسة",
+      "triggerLabel": "تبديل المؤسسة — الحالية: {{name}}",
+      "personal": "شخصي",
+      "yourOrganizations": "مؤسساتك",
+      "organizations": "المؤسسات",
+      "addOrganization": "إضافة مؤسسة",
+      "invited": "دعوات",
+      "invitedRow": "مدعو · {{roles}}",
+      "invitationCount": "الدعوات: {{count}}",
+      "defaultBadge": "افتراضية"
+    },
+    "signInWorkspace": {
+      "menuLabel": "تُفتح عند تسجيل الدخول",
+      "lastUsed": "آخر استخدام",
+      "automatic": "آخر مساحة عمل استخدمتها",
+      "automaticHint": "يتغيّر كلما تنقّلت بين مساحات العمل",
+      "savedWorkspace": "سيفتح تسجيل الدخول {{name}}",
+      "savedAutomatic": "سيفتح تسجيل الدخول آخر مساحة عمل استخدمتها"
+    },
+    "notifications": {
+      "title": "الإشعارات",
+      "ariaWithUnread": "الإشعارات، {{count}} غير مقروءة",
+      "ariaDefault": "الإشعارات",
+      "newBadge": "{{count}} جديدة",
+      "markAllRead": "تعليم الكل كمقروء",
+      "loadError": "تعذّر تحميل الإشعارات. يُرجى المحاولة مرة أخرى.",
+      "retry": "إعادة المحاولة",
+      "emptyTitle": "لا إشعارات",
+      "emptyDescription": "ستظهر هنا التحديثات حول حسابك ومؤسستك.",
+      "markRead": "تعليم كمقروء",
+      "settingsLink": "إعدادات الإشعارات"
+    },
+    "commandPalette": {
+      "ariaLabel": "قائمة الأوامر",
+      "placeholder": "ابحث أو انتقل إلى…",
+      "empty": "لم يتم العثور على نتائج.",
+      "groups": {
+        "theme": "المظهر",
+        "account": "الحساب",
+        "organizations": "المؤسسات",
+        "shortcuts": "الاختصارات"
+      },
+      "userSettings": "إعدادات المستخدم",
+      "organizationSettings": "إعدادات المؤسسة",
+      "lightMode": "الوضع الفاتح",
+      "darkMode": "الوضع الداكن",
+      "systemTheme": "مظهر النظام",
+      "settings": "الإعدادات",
+      "logOut": "تسجيل الخروج",
+      "openShortcuts": "اختصارات لوحة المفاتيح",
+      "switchOrganization": "التبديل إلى {{name}}",
+      "currentOrganization": "{{name}} (الحالية)"
+    },
+    "shortcuts": {
+      "title": "اختصارات لوحة المفاتيح",
+      "description": "مرجع سريع للتنقل والإجراءات.",
+      "commandPalette": "فتح لوحة الأوامر",
+      "showShortcuts": "إظهار اختصارات لوحة المفاتيح",
+      "showShortcutsAlt": "إظهار اختصارات لوحة المفاتيح (بديل)",
+      "allSections": "فتح كل الأقسام أو إغلاقها",
+      "jumpToSection": "الانتقال إلى قسم",
+      "listSearch": "البحث في القائمة",
+      "listRows": "الصف التالي أو السابق (في القوائم)",
+      "closeDialog": "إغلاق الحوار",
+      "saveForm": "حفظ النموذج المفتوح",
+      "dictate": "أملِ في الحقل الذي أنت فيه"
+    },
+    "planAccess": {
+      "grace": "خطة مساحة عملك غير مفعّلة. ستصبح السجلات للقراءة فقط في {{date}}.",
+      "readOnly": "للقراءة فقط — خطة مساحة عملك غير مفعّلة، لذا لا يمكن تغيير السجلات. اختر خطة لفتحها.",
+      "choosePlan": "اختر خطة"
+    },
+    "emailVerify": {
+      "message": "تحقق من بريدك الإلكتروني لتأمين حسابك.",
+      "resend": "إعادة إرسال البريد",
+      "sending": "جارٍ الإرسال…",
+      "sent": "تم الإرسال",
+      "notifySuccess": "تم إرسال بريد التحقق — تحقق من صندوق الوارد.",
+      "notifyError": "تعذّر إعادة إرسال البريد."
+    },
+    "sessionTimeout": {
+      "title": "الجلسة على وشك الانتهاء",
+      "description": "ستنتهي جلستك خلال {{countdown}} بسبب عدم النشاط. انقر على \"البقاء مسجّل الدخول\" للمتابعة.",
+      "signOut": "تسجيل الخروج",
+      "staySignedIn": "البقاء مسجّل الدخول",
+      "signingOut": "جارٍ تسجيل الخروج…",
+      "signingOutDescription": "يجري إنهاء جلستك بأمان. ستنتقل إلى صفحة تسجيل الدخول."
+    },
+    "orgCreate": {
+      "namePlaceholder": "Acme Inc.",
+      "slugPlaceholder": "acme",
+      "title": "إنشاء مؤسسة",
+      "nameLabel": "اسم المؤسسة",
+      "slugLabel": "رابط مساحة العمل (اختياري)",
+      "submit": "إنشاء مؤسسة",
+      "submitting": "جارٍ الإنشاء…",
+      "cancel": "إلغاء"
+    },
+    "theme": {
+      "light": "فاتح",
+      "dark": "داكن",
+      "system": "النظام"
+    },
+    "sectionBar": {
+      "nav": "الأقسام",
+      "allSections": "كل الأقسام",
+      "allSectionsTitle": "كل الأقسام (G)",
+      "more": "المزيد",
+      "morePinned": "مزيد من الأقسام المثبتة",
+      "tabTitle": "{{section}} · {{description}}",
+      "searchLabel": "ابحث أو انتقل إلى (Command K)",
+      "searchTitleMac": "ابحث أو انتقل إلى… (⌘K)",
+      "searchTitleWindows": "ابحث أو انتقل إلى… (Ctrl K)",
+      "searchPlaceholder": "ابحث أو انتقل إلى…",
+      "pin": "تثبيت في الشريط",
+      "unpin": "إزالة التثبيت من الشريط",
+      "pinAria": "تثبيت في الشريط · {{section}}",
+      "unpinAria": "إزالة التثبيت من الشريط · {{section}}",
+      "pinFooter": "ثبّت للإبقاء في الشريط",
+      "keysHint": "G · 1–9",
+      "account": "الحساب",
+      "avatarLabel": "{{name}} · {{status}}",
+      "switchWorkspace": "تبديل مساحة العمل",
+      "security": "الأمان",
+      "billing": "الفوترة",
+      "devices": "الأجهزة",
+      "appearance": "المظهر",
+      "appearanceLanguage": "المظهر واللغة"
+    }
+  }
+}

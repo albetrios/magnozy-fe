@@ -1,0 +1,36 @@
+{
+  "mcpServers": {
+    "fe-codegraph": {
+      "command": "pnpm",
+      "args": ["exec", "codegraph", "serve", "--mcp"]
+    },
+    "fe-headroom": {
+      "command": "uvx",
+      "args": ["--from", "headroom-ai[mcp]==0.40.0", "headroom", "mcp", "serve"]
+    },
+    "fe-context7": {
+      "command": "pnpm",
+      "args": ["exec", "context7-mcp", "--api-key", "${CONTEXT7_API_KEY}"]
+    },
+    "shadcn": {
+      "command": "pnpm",
+      "args": ["exec", "shadcn", "mcp"]
+    },
+    "tailwindcss": {
+      "command": "pnpm",
+      "args": ["exec", "tailwindcss-server"]
+    },
+    "meepzo-be-api": {
+      "url": "http://localhost:3000/api/v1/mcp"
+    },
+    "fe-semgrep": {
+      "command": "uvx",
+      "args": ["--from", "semgrep==1.179.0", "semgrep", "mcp"]
+    },
+    "chrome-devtools": {
+      "command": "node",
+      "args": ["tooling/dev/chrome-devtools-mcp.mjs"]
+    },
+    "fe-sonarqube": { "command": "node", "args": ["tooling/dev/sonarqube-mcp.mjs"] }
+  }
+}

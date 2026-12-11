@@ -1,0 +1,148 @@
+{
+  "a11y": {
+    "skipToMain": "Zum Hauptinhalt springen"
+  },
+  "app": {
+    "search": "Suchen",
+    "searchShortcutMac": "⌘K",
+    "searchShortcutWindows": "Ctrl+K",
+    "userFallback": "Benutzer",
+    "settings": "Einstellungen",
+    "logOut": "Abmelden",
+    "workspaceSwitch": {
+      "preparing": "Arbeitsbereich wird vorbereitet",
+      "loadingAccess": "Mitglieder und Berechtigungen werden geladen",
+      "almostReady": "Fast fertig"
+    },
+    "orgSwitcher": {
+      "selectPlaceholder": "Organisation auswählen",
+      "triggerLabel": "Organisation wechseln — aktuell: {{name}}",
+      "personal": "Persönlich",
+      "yourOrganizations": "Ihre Organisationen",
+      "organizations": "Organisationen",
+      "addOrganization": "Organisation hinzufügen",
+      "invited": "Eingeladen",
+      "invitedRow": "Eingeladen · {{roles}}",
+      "invitationCount": "Einladungen: {{count}}",
+      "defaultBadge": "Standard"
+    },
+    "signInWorkspace": {
+      "menuLabel": "Öffnet bei der Anmeldung",
+      "lastUsed": "Zuletzt genutzt",
+      "automatic": "Der zuletzt genutzte Arbeitsbereich",
+      "automaticHint": "Ändert sich, wenn Sie zwischen Arbeitsbereichen wechseln",
+      "savedWorkspace": "Bei der Anmeldung öffnet sich {{name}}",
+      "savedAutomatic": "Bei der Anmeldung öffnet sich der zuletzt genutzte Arbeitsbereich"
+    },
+    "notifications": {
+      "title": "Benachrichtigungen",
+      "ariaWithUnread": "Benachrichtigungen, {{count}} ungelesen",
+      "ariaDefault": "Benachrichtigungen",
+      "newBadge": "{{count}} neu",
+      "markAllRead": "Alle als gelesen markieren",
+      "loadError": "Benachrichtigungen konnten nicht geladen werden. Bitte erneut versuchen.",
+      "retry": "Erneut versuchen",
+      "emptyTitle": "Keine Benachrichtigungen",
+      "emptyDescription": "Hier sehen Sie Updates zu Ihrem Konto und Ihrer Organisation.",
+      "markRead": "Als gelesen markieren",
+      "settingsLink": "Benachrichtigungseinstellungen"
+    },
+    "commandPalette": {
+      "ariaLabel": "Befehlsmenü",
+      "placeholder": "Suchen oder springen zu…",
+      "empty": "Keine Ergebnisse gefunden.",
+      "groups": {
+        "theme": "Design",
+        "account": "Konto",
+        "organizations": "Organisationen",
+        "shortcuts": "Tastenkürzel"
+      },
+      "userSettings": "Benutzereinstellungen",
+      "organizationSettings": "Organisationseinstellungen",
+      "lightMode": "Heller Modus",
+      "darkMode": "Dunkler Modus",
+      "systemTheme": "Systemdesign",
+      "settings": "Einstellungen",
+      "logOut": "Abmelden",
+      "openShortcuts": "Tastenkürzel",
+      "switchOrganization": "Zu {{name}} wechseln",
+      "currentOrganization": "{{name}} (aktuell)"
+    },
+    "shortcuts": {
+      "title": "Tastenkürzel",
+      "description": "Schnellreferenz für Navigation und Aktionen.",
+      "commandPalette": "Befehlspalette öffnen",
+      "showShortcuts": "Tastenkürzel anzeigen",
+      "showShortcutsAlt": "Tastenkürzel anzeigen (Alternative)",
+      "allSections": "Alle Bereiche öffnen oder schließen",
+      "jumpToSection": "Zu einem Bereich springen",
+      "listSearch": "Liste durchsuchen",
+      "listRows": "Nächste oder vorherige Zeile (in Listen)",
+      "closeDialog": "Dialog schließen",
+      "saveForm": "Geöffnetes Formular speichern",
+      "dictate": "Ins aktuelle Feld diktieren"
+    },
+    "planAccess": {
+      "grace": "Der Tarif Ihres Arbeitsbereichs ist nicht aktiv. Ab {{date}} sind Einträge schreibgeschützt.",
+      "readOnly": "Schreibgeschützt — der Tarif Ihres Arbeitsbereichs ist nicht aktiv, daher lassen sich Einträge nicht ändern. Wählen Sie einen Tarif zum Freischalten.",
+      "choosePlan": "Tarif wählen"
+    },
+    "emailVerify": {
+      "message": "Bestätigen Sie Ihre E-Mail, um Ihr Konto zu sichern.",
+      "resend": "E-Mail erneut senden",
+      "sending": "Wird gesendet…",
+      "sent": "Gesendet",
+      "notifySuccess": "Bestätigungs-E-Mail gesendet — prüfen Sie Ihren Posteingang.",
+      "notifyError": "E-Mail konnte nicht erneut gesendet werden."
+    },
+    "sessionTimeout": {
+      "title": "Sitzung läuft ab",
+      "description": "Ihre Sitzung läuft in {{countdown}} wegen Inaktivität ab. Klicken Sie auf „Angemeldet bleiben“, um fortzufahren.",
+      "signOut": "Abmelden",
+      "staySignedIn": "Angemeldet bleiben",
+      "signingOut": "Abmeldung läuft…",
+      "signingOutDescription": "Ihre Sitzung wird sicher beendet. Sie werden zur Anmeldeseite weitergeleitet."
+    },
+    "orgCreate": {
+      "namePlaceholder": "Acme Inc.",
+      "slugPlaceholder": "acme",
+      "title": "Organisation erstellen",
+      "nameLabel": "Name der Organisation",
+      "slugLabel": "Workspace-URL (optional)",
+      "submit": "Organisation erstellen",
+      "submitting": "Wird erstellt…",
+      "cancel": "Abbrechen"
+    },
+    "theme": {
+      "light": "Hell",
+      "dark": "Dunkel",
+      "system": "System"
+    },
+    "sectionBar": {
+      "nav": "Bereiche",
+      "allSections": "Alle Bereiche",
+      "allSectionsTitle": "Alle Bereiche (G)",
+      "more": "Mehr",
+      "morePinned": "Weitere angeheftete Bereiche",
+      "tabTitle": "{{section}} · {{description}}",
+      "searchLabel": "Suchen oder springen zu (Befehl K)",
+      "searchTitleMac": "Suchen oder springen zu… (⌘K)",
+      "searchTitleWindows": "Suchen oder springen zu… (Strg K)",
+      "searchPlaceholder": "Suchen oder springen zu…",
+      "pin": "An Leiste anheften",
+      "unpin": "Von Leiste lösen",
+      "pinAria": "An Leiste anheften · {{section}}",
+      "unpinAria": "Von Leiste lösen · {{section}}",
+      "pinFooter": "Anheften, um es in der Leiste zu behalten",
+      "keysHint": "G · 1–9",
+      "account": "Konto",
+      "avatarLabel": "{{name}} · {{status}}",
+      "switchWorkspace": "Arbeitsbereich wechseln",
+      "security": "Sicherheit",
+      "billing": "Abrechnung",
+      "devices": "Geräte",
+      "appearance": "Darstellung",
+      "appearanceLanguage": "Darstellung & Sprache"
+    }
+  }
+}

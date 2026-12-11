@@ -1,0 +1,14 @@
+/** Registered i18next namespaces — one per route island or shared domain. */
+export const I18N_NAMESPACES = {
+  common: 'common',
+  layout: 'layout',
+  settings: 'settings',
+  errors: 'errors',
+  consent: 'consent',
+  onboarding: 'onboarding',
+  auth: 'auth',
+  dashboard: 'dashboard',
+  app: 'app',
+} as const;
+
+export type I18nNamespace = (typeof I18N_NAMESPACES)[keyof typeof I18N_NAMESPACES];

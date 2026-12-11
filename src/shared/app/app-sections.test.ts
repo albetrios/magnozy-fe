@@ -1,0 +1,28 @@
+import { describe, expect, it } from 'vitest';
+
+import { APP_SECTION_ORDER, appSectionForPath, isAppSection } from './app-sections.ts';
+
+describe('app sections', () => {
+  it('lists the Dashboard first', () => {
+    expect(APP_SECTION_ORDER[0]).toBe('dashboard');
+  });
+
+  it('recognises a section and rejects anything else', () => {
+    expect(isAppSection('dashboard')).toBe(true);
+    expect(isAppSection('constructor')).toBe(false);
+    expect(isAppSection('contacts')).toBe(false);
+  });
+});
+
+describe('appSectionForPath', () => {
+  it('reads the section from the first segment under the organization', () => {
+    expect(appSectionForPath('/organization/acme/dashboard')).toBe('dashboard');
+    expect(appSectionForPath('/organization/acme/dashboard?x=1')).toBe('dashboard');
+  });
+
+  it('is null outside a section', () => {
+    expect(appSectionForPath('/organization/acme')).toBeNull();
+    expect(appSectionForPath('/organization/acme/constructor')).toBeNull();
+    expect(appSectionForPath('/login')).toBeNull();
+  });
+});

@@ -1,0 +1,148 @@
+{
+  "a11y": {
+    "skipToMain": "Ir para o conteúdo principal"
+  },
+  "app": {
+    "search": "Pesquisar",
+    "searchShortcutMac": "⌘K",
+    "searchShortcutWindows": "Ctrl+K",
+    "userFallback": "Usuário",
+    "settings": "Configurações",
+    "logOut": "Sair",
+    "workspaceSwitch": {
+      "preparing": "Preparando seu espaço de trabalho",
+      "loadingAccess": "Carregando membros e permissões",
+      "almostReady": "Quase pronto"
+    },
+    "orgSwitcher": {
+      "selectPlaceholder": "Selecionar organização",
+      "triggerLabel": "Trocar organização — atual: {{name}}",
+      "personal": "Pessoal",
+      "yourOrganizations": "Suas organizações",
+      "organizations": "Organizações",
+      "addOrganization": "Adicionar organização",
+      "invited": "Convites",
+      "invitedRow": "Convidado · {{roles}}",
+      "invitationCount": "Convites: {{count}}",
+      "defaultBadge": "Padrão"
+    },
+    "signInWorkspace": {
+      "menuLabel": "Abre ao entrar",
+      "lastUsed": "Última usada",
+      "automatic": "O último espaço de trabalho que usei",
+      "automaticHint": "Muda conforme você alterna entre espaços de trabalho",
+      "savedWorkspace": "Ao entrar, {{name}} será aberta",
+      "savedAutomatic": "Ao entrar, abrirá o último espaço de trabalho que você usou"
+    },
+    "notifications": {
+      "title": "Notificações",
+      "ariaWithUnread": "Notificações, {{count}} não lidas",
+      "ariaDefault": "Notificações",
+      "newBadge": "{{count}} novas",
+      "markAllRead": "Marcar todas como lidas",
+      "loadError": "Não foi possível carregar as notificações. Tente novamente.",
+      "retry": "Tentar novamente",
+      "emptyTitle": "Nenhuma notificação",
+      "emptyDescription": "Você verá atualizações da sua conta e organização aqui.",
+      "markRead": "Marcar como lida",
+      "settingsLink": "Configurações de notificação"
+    },
+    "commandPalette": {
+      "ariaLabel": "Menu de comandos",
+      "placeholder": "Pesquisar ou ir para…",
+      "empty": "Nenhum resultado encontrado.",
+      "groups": {
+        "theme": "Tema",
+        "account": "Conta",
+        "organizations": "Organizações",
+        "shortcuts": "Atalhos"
+      },
+      "userSettings": "Configurações do usuário",
+      "organizationSettings": "Configurações da organização",
+      "lightMode": "Modo claro",
+      "darkMode": "Modo escuro",
+      "systemTheme": "Tema do sistema",
+      "settings": "Configurações",
+      "logOut": "Sair",
+      "openShortcuts": "Atalhos de teclado",
+      "switchOrganization": "Mudar para {{name}}",
+      "currentOrganization": "{{name}} (atual)"
+    },
+    "shortcuts": {
+      "title": "Atalhos de teclado",
+      "description": "Referência rápida para navegação e ações.",
+      "commandPalette": "Abrir paleta de comandos",
+      "showShortcuts": "Mostrar atalhos de teclado",
+      "showShortcutsAlt": "Mostrar atalhos de teclado (alternativo)",
+      "allSections": "Abrir ou fechar Todas as seções",
+      "jumpToSection": "Ir para uma seção",
+      "listSearch": "Pesquisar na lista",
+      "listRows": "Linha seguinte ou anterior (em listas)",
+      "closeDialog": "Fechar diálogo",
+      "saveForm": "Salvar o formulário aberto",
+      "dictate": "Ditar no campo em que você está"
+    },
+    "planAccess": {
+      "grace": "O plano do seu espaço de trabalho não está ativo. Os registros ficarão somente leitura em {{date}}.",
+      "readOnly": "Somente leitura — o plano do seu espaço de trabalho não está ativo, então os registros não podem ser alterados. Escolha um plano para desbloquear.",
+      "choosePlan": "Escolher um plano"
+    },
+    "emailVerify": {
+      "message": "Verifique seu e-mail para proteger sua conta.",
+      "resend": "Reenviar e-mail",
+      "sending": "Enviando…",
+      "sent": "Enviado",
+      "notifySuccess": "E-mail de verificação enviado — confira sua caixa de entrada.",
+      "notifyError": "Não foi possível reenviar o e-mail."
+    },
+    "sessionTimeout": {
+      "title": "Sessão expirando",
+      "description": "Sua sessão expirará em {{countdown}} por inatividade. Clique em \"Continuar conectado\" para continuar.",
+      "signOut": "Sair",
+      "staySignedIn": "Continuar conectado",
+      "signingOut": "Saindo…",
+      "signingOutDescription": "Encerrando sua sessão com segurança. Você será levado à página de login."
+    },
+    "orgCreate": {
+      "namePlaceholder": "Acme Inc.",
+      "slugPlaceholder": "acme",
+      "title": "Criar organização",
+      "nameLabel": "Nome da organização",
+      "slugLabel": "URL do espaço (opcional)",
+      "submit": "Criar organização",
+      "submitting": "Criando…",
+      "cancel": "Cancelar"
+    },
+    "theme": {
+      "light": "Claro",
+      "dark": "Escuro",
+      "system": "Sistema"
+    },
+    "sectionBar": {
+      "nav": "Seções",
+      "allSections": "Todas as seções",
+      "allSectionsTitle": "Todas as seções (G)",
+      "more": "Mais",
+      "morePinned": "Mais seções fixadas",
+      "tabTitle": "{{section}} · {{description}}",
+      "searchLabel": "Pesquisar ou ir para (Comando K)",
+      "searchTitleMac": "Pesquisar ou ir para… (⌘K)",
+      "searchTitleWindows": "Pesquisar ou ir para… (Ctrl K)",
+      "searchPlaceholder": "Pesquisar ou ir para…",
+      "pin": "Fixar na barra",
+      "unpin": "Desafixar da barra",
+      "pinAria": "Fixar na barra · {{section}}",
+      "unpinAria": "Desafixar da barra · {{section}}",
+      "pinFooter": "Fixe para manter na barra",
+      "keysHint": "G · 1–9",
+      "account": "Conta",
+      "avatarLabel": "{{name}} · {{status}}",
+      "switchWorkspace": "Trocar de espaço de trabalho",
+      "security": "Segurança",
+      "billing": "Cobrança",
+      "devices": "Dispositivos",
+      "appearance": "Aparência",
+      "appearanceLanguage": "Aparência e idioma"
+    }
+  }
+}

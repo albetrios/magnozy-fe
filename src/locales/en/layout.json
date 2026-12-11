@@ -1,0 +1,148 @@
+{
+  "a11y": {
+    "skipToMain": "Skip to main content"
+  },
+  "app": {
+    "search": "Search",
+    "searchShortcutMac": "⌘K",
+    "searchShortcutWindows": "Ctrl+K",
+    "userFallback": "User",
+    "settings": "Settings",
+    "logOut": "Log out",
+    "workspaceSwitch": {
+      "preparing": "Preparing your workspace",
+      "loadingAccess": "Loading members and permissions",
+      "almostReady": "Almost ready"
+    },
+    "orgSwitcher": {
+      "selectPlaceholder": "Select organization",
+      "triggerLabel": "Switch organization — current: {{name}}",
+      "personal": "Personal",
+      "yourOrganizations": "Your organizations",
+      "organizations": "Organizations",
+      "addOrganization": "Add organization",
+      "invited": "Invited",
+      "invitedRow": "Invited · {{roles}}",
+      "invitationCount": "Invitations: {{count}}",
+      "defaultBadge": "Default"
+    },
+    "signInWorkspace": {
+      "menuLabel": "Opens at sign-in",
+      "lastUsed": "Last used",
+      "automatic": "The workspace I used last",
+      "automaticHint": "Changes as you move between workspaces",
+      "savedWorkspace": "Sign-in will open {{name}}",
+      "savedAutomatic": "Sign-in will open the workspace you used last"
+    },
+    "notifications": {
+      "title": "Notifications",
+      "ariaWithUnread": "Notifications, {{count}} unread",
+      "ariaDefault": "Notifications",
+      "newBadge": "{{count}} new",
+      "markAllRead": "Mark all read",
+      "loadError": "Couldn't load notifications. Please try again.",
+      "retry": "Try again",
+      "emptyTitle": "No notifications",
+      "emptyDescription": "You'll see updates about your account and organization here.",
+      "markRead": "Mark as read",
+      "settingsLink": "Notification settings"
+    },
+    "commandPalette": {
+      "ariaLabel": "Command menu",
+      "placeholder": "Search or jump to…",
+      "empty": "No results found.",
+      "groups": {
+        "theme": "Theme",
+        "account": "Account",
+        "organizations": "Organizations",
+        "shortcuts": "Shortcuts"
+      },
+      "userSettings": "User settings",
+      "organizationSettings": "Organization settings",
+      "lightMode": "Light mode",
+      "darkMode": "Dark mode",
+      "systemTheme": "System theme",
+      "settings": "Settings",
+      "logOut": "Log out",
+      "openShortcuts": "Keyboard shortcuts",
+      "switchOrganization": "Switch to {{name}}",
+      "currentOrganization": "{{name}} (current)"
+    },
+    "shortcuts": {
+      "title": "Keyboard shortcuts",
+      "description": "Quick reference for navigation and actions.",
+      "commandPalette": "Open command palette",
+      "showShortcuts": "Show keyboard shortcuts",
+      "showShortcutsAlt": "Show keyboard shortcuts (alternate)",
+      "allSections": "Open or close All sections",
+      "jumpToSection": "Jump to a section",
+      "listSearch": "Search the list",
+      "listRows": "Next or previous row (in lists)",
+      "closeDialog": "Close dialog",
+      "saveForm": "Save the open form",
+      "dictate": "Speak into the field you're in"
+    },
+    "planAccess": {
+      "grace": "Your workspace's plan isn't active. Records turn read-only on {{date}}.",
+      "readOnly": "Read-only — your workspace's plan isn't active, so records can't be changed. Choose a plan to unlock.",
+      "choosePlan": "Choose a plan"
+    },
+    "emailVerify": {
+      "message": "Verify your email to secure your account.",
+      "resend": "Resend email",
+      "sending": "Sending…",
+      "sent": "Sent",
+      "notifySuccess": "Verification email sent — check your inbox.",
+      "notifyError": "Could not resend the email."
+    },
+    "sessionTimeout": {
+      "title": "Session expiring",
+      "description": "Your session will expire in {{countdown}} due to inactivity. Click \"Stay signed in\" to continue.",
+      "signOut": "Sign out",
+      "staySignedIn": "Stay signed in",
+      "signingOut": "Signing out…",
+      "signingOutDescription": "Ending your session securely. You will be taken to the sign-in page."
+    },
+    "orgCreate": {
+      "namePlaceholder": "Acme Inc.",
+      "slugPlaceholder": "acme",
+      "title": "Create organization",
+      "nameLabel": "Organization name",
+      "slugLabel": "Workspace URL (optional)",
+      "submit": "Create organization",
+      "submitting": "Creating…",
+      "cancel": "Cancel"
+    },
+    "theme": {
+      "light": "Light",
+      "dark": "Dark",
+      "system": "System"
+    },
+    "sectionBar": {
+      "nav": "Sections",
+      "allSections": "All sections",
+      "allSectionsTitle": "All sections (G)",
+      "more": "More",
+      "morePinned": "More pinned sections",
+      "tabTitle": "{{section}} · {{description}}",
+      "searchLabel": "Search or jump to (Command K)",
+      "searchTitleMac": "Search or jump to… (⌘K)",
+      "searchTitleWindows": "Search or jump to… (Ctrl K)",
+      "searchPlaceholder": "Search or jump to…",
+      "pin": "Pin to bar",
+      "unpin": "Unpin from bar",
+      "pinAria": "Pin to bar · {{section}}",
+      "unpinAria": "Unpin from bar · {{section}}",
+      "pinFooter": "Pin to keep in the bar",
+      "keysHint": "G · 1–9",
+      "account": "Account",
+      "avatarLabel": "{{name}} · {{status}}",
+      "switchWorkspace": "Switch workspace",
+      "security": "Security",
+      "billing": "Billing",
+      "devices": "Devices",
+      "appearance": "Appearance",
+      "appearanceLanguage": "Appearance & language"
+    }
+  }
+}

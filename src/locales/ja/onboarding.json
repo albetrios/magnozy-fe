@@ -1,0 +1,70 @@
+{
+  "manifest": {
+    "title": "オンボーディング"
+  },
+  "steps": {
+    "welcome": {
+      "title": "ようこそ",
+      "description": "数ステップでアカウントを設定しましょう。"
+    },
+    "profile": {
+      "title": "あなたについて",
+      "description": "少し自己紹介してください。"
+    },
+    "workspace": {
+      "title": "ワークスペース",
+      "description": "作成する組織の名前を入力してください。"
+    },
+    "done": {
+      "title": "準備完了",
+      "description": "確認してワークスペースへ進みましょう。"
+    }
+  },
+  "welcome": {
+    "body": "プロフィールの設定と最初の組織の作成をお手伝いします。1分ほどで完了します。",
+    "bodyPersonal": "プロフィールの設定とワークスペースのパーソナライズをお手伝いします。1分ほどで完了します。"
+  },
+  "profile": {
+    "firstNameLabel": "名",
+    "firstNamePlaceholder": "Ada",
+    "lastNameLabel": "姓",
+    "lastNamePlaceholder": "Lovelace"
+  },
+  "workspace": {
+    "organizationNameLabel": "組織名",
+    "organizationNamePlaceholder": "Acme Inc.",
+    "slugLabel": "ワークスペース URL（任意）",
+    "slugPlaceholder": "acme",
+    "urlPreview": "ワークスペースは <1>{{productDomain}}/{{slug}}</1> で利用できます",
+    "slugFallback": "your-workspace",
+    "slugInvalid": "小文字、数字、ハイフンのみ使用できます。"
+  },
+  "done": {
+    "nameLabel": "名前",
+    "organizationLabel": "組織",
+    "emptyValue": "—"
+  },
+  "actions": {
+    "back": "戻る",
+    "continue": "続行",
+    "enterWorkspace": "ワークスペースへ入る",
+    "settingUp": "設定中…"
+  },
+  "defaults": {
+    "organizationName": "マイ組織"
+  },
+  "toast": {
+    "finishSuccess": "ようこそ！ワークスペースの準備ができました。",
+    "finishError": "セットアップの完了中に問題が発生しました。もう一度お試しください。",
+    "profileSaveFailed": "お名前を保存できませんでした。ワークスペースは準備完了です。設定から追加してください。"
+  },
+  "session": {
+    "loadError": "アカウントのセットアップを読み込めませんでした。接続を確認して、もう一度お試しください。"
+  },
+  "guard": {
+    "title": "オンボーディングを終了しますか？",
+    "description": "進捗はローカルに保存されていますが、今終了するとセットアップが中断される可能性があります。",
+    "discard": "終了",
+    "stay": "残る"
+  }
+}

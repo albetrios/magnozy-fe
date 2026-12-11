@@ -1,0 +1,273 @@
+{
+  "language": {
+    "openAria": "Langue et paramètres régionaux",
+    "heading": "Langue",
+    "description": "Les libellés de l’interface suivent la langue choisie. Dates, nombres et devise ont leurs propres cartes ci-dessous.",
+    "en": "English",
+    "es": "Español",
+    "zh": "中文",
+    "fr": "Français",
+    "de": "Deutsch",
+    "ja": "日本語",
+    "pt": "Português",
+    "ar": "العربية",
+    "hi": "हिन्दी",
+    "ko": "한국어",
+    "it": "Italiano",
+    "directionDescription": "Force la mise en page de gauche à droite ou de droite à gauche sur cet appareil."
+  },
+  "formatLocale": {
+    "heading": "Région de formatage",
+    "description": "Format Intl des dates, nombres et devises — indépendant de la langue de l’interface."
+  },
+  "dateTime": {
+    "heading": "Date et heure",
+    "description": "Enregistré sur cet appareil — les modifications s’appliquent immédiatement à toutes les dates."
+  },
+  "timeZone": {
+    "heading": "Fuseau horaire",
+    "preview": "Fuseau horaire : {{value}}",
+    "device": "Fuseau horaire de l’appareil"
+  },
+  "dateFormat": {
+    "heading": "Format de date et d’heure",
+    "auto": "Par défaut de la langue (numérique)",
+    "short": "Court",
+    "medium": "Moyen",
+    "long": "Longue",
+    "full": "Complet",
+    "iso": "Style ISO (AAAA-MM-JJ)",
+    "date": "Date uniquement",
+    "time": "Heure uniquement",
+    "datetime": "Date + heure",
+    "previewDate": "Date et heure : {{value}}",
+    "previewNumber": "Nombre : {{value}}",
+    "previewRelative": "Relatif : {{value}}",
+    "previewTime": "Heure uniquement : {{value}}"
+  },
+  "hourCycle": {
+    "heading": "Format d’horloge",
+    "auto": "Par défaut de la langue",
+    "h12": "12 heures (AM/PM)",
+    "h23": "24 heures"
+  },
+  "numberStyle": {
+    "heading": "Format des nombres",
+    "auto": "Par défaut de la langue",
+    "standard": "Groupé",
+    "compact": "Compact (1,2 M)",
+    "engineering": "Ingénierie",
+    "scientific": "Scientifique",
+    "description": "Affichage des nombres et de la devise — indépendant de la langue de l’interface."
+  },
+  "currencyDisplay": {
+    "heading": "Affichage de la devise",
+    "auto": "Par défaut de la langue",
+    "symbol": "Symbole",
+    "narrowSymbol": "Symbole étroit",
+    "code": "Code ISO",
+    "name": "Nom de la devise"
+  },
+  "currencyCode": {
+    "heading": "Devise d’aperçu"
+  },
+  "direction": {
+    "ltr": "De gauche à droite",
+    "rtl": "De droite à gauche",
+    "heading": "Sens du texte",
+    "auto": "Suivre la langue"
+  },
+  "firstDay": {
+    "saturday": "Samedi",
+    "sunday": "Dimanche",
+    "monday": "Lundi"
+  },
+  "measurement": {
+    "metric": "Métrique",
+    "imperial": "Impérial"
+  },
+  "localePreview": {
+    "heading": "Aperçu en direct",
+    "currency": "Devise : {{value}}",
+    "direction": "Sens du texte : {{value}}",
+    "firstDay": "La semaine commence : {{value}}",
+    "measurement": "Unités : {{value}}"
+  },
+  "versionUpdate": {
+    "title": "Mise à jour disponible",
+    "description": "Une nouvelle version de l’application est prête.",
+    "refresh": "Actualiser maintenant",
+    "required": {
+      "title": "Mise à jour requise",
+      "countdown": "Rechargement dans {{time}}",
+      "saveFirst": "Enregistrez votre travail, puis mettez à jour",
+      "announcement": "{{productName}} doit installer une mise à jour importante et se rechargera dans {{time}}. Enregistrez votre travail maintenant.",
+      "updateNow": "Mettre à jour"
+    }
+  },
+  "emptyState": {
+    "fallbackTitle": "Rien ici pour l’instant",
+    "filteredTitle": "Aucun résultat",
+    "filteredHint": "Rien ne correspond à ces filtres. Effacez-les pour tout revoir.",
+    "clearFilters": "Effacer les filtres"
+  },
+  "a11y": {
+    "close": "Fermer",
+    "loading": "Chargement",
+    "loadingNamed": "Chargement de {{name}}…",
+    "loadingPage": "Chargement de la page",
+    "toggleTheme": "Changer de thème",
+    "rowsPerPage": "Lignes par page",
+    "goFirstPage": "Première page",
+    "goPreviousPage": "Page précédente",
+    "goNextPage": "Page suivante",
+    "goLastPage": "Dernière page",
+    "selectAll": "Tout sélectionner",
+    "copyAccountId": "Copier l’ID du compte",
+    "onboardingProgress": "Progression de l’intégration",
+    "mode": "Mode"
+  },
+  "appearance": {
+    "themeTitle": "Thème",
+    "themeLocked": "Le thème est géré par la configuration de votre organisation et ne peut pas être modifié ici.",
+    "modeTitle": "Mode",
+    "modeDescription": "Enregistré sur cet appareil."
+  },
+  "table": {
+    "searchPlaceholder": "Rechercher...",
+    "empty": "Aucun résultat.",
+    "sortBy": "Trier par {{column}}",
+    "actions": "Actions",
+    "moreActions": "Plus d’actions",
+    "columns": {
+      "trigger": "Afficher ou masquer des colonnes",
+      "title": "Colonnes · {{shown}} sur {{total}} affichées",
+      "showAll": "Afficher toutes les colonnes",
+      "recommendedHides": "La sélection recommandée en masque {{count}}",
+      "tapForRecommended": "Touchez à nouveau pour la sélection recommandée",
+      "allShown": "Les {{count}} colonnes affichées",
+      "hiddenCount": "{{count}} masquées",
+      "search": "Rechercher des colonnes",
+      "shown": "{{shown}} sur {{total}} affichées",
+      "viewGroup": "Vue",
+      "columnsGroup": "Colonnes"
+    },
+    "fold": {
+      "showAll_one": "{{count}} colonne dans les lignes · Tout afficher",
+      "showAll_many": "{{count}} colonnes dans les lignes · Tout afficher",
+      "showAll_other": "{{count}} colonnes dans les lignes · Tout afficher",
+      "showAllHint": "Afficher toutes les colonnes côte à côte (défilement horizontal)",
+      "fitToWidth": "Ajuster à la largeur",
+      "fitToWidthHint": "Replier les colonnes en trop dans chaque ligne"
+    },
+    "selection": {
+      "selectRow": "Sélectionner {{name}}",
+      "selected": "{{count}} sélectionnés",
+      "selectAllCount": "Tout sélectionner ({{count}})",
+      "clear": "Effacer la sélection",
+      "clearHint": "Effacer la sélection · Échap",
+      "escape": "Échap",
+      "bulkActions": "Actions groupées"
+    },
+    "length": {
+      "allLoaded": "Tous les {{records}} sont chargés",
+      "loadingMore": "Chargement d’autres {{records}}"
+    },
+    "savedViews": {
+      "label": "Vues enregistrées",
+      "apply": "Appliquer la vue",
+      "remove": "Supprimer la vue",
+      "removed": "Vue supprimée",
+      "defaultName": "Ma vue"
+    }
+  },
+  "consent": {
+    "title": "Paramètres des cookies",
+    "privacyChoices": "Choix de confidentialité"
+  },
+  "confirm": {
+    "accept": "Confirmer",
+    "cancel": "Annuler",
+    "fallbackDescription": "Veuillez confirmer cette action."
+  },
+  "picker": {
+    "placeholder": "Sélectionner…",
+    "search": "Rechercher {{label}}",
+    "searchDefault": "Rechercher",
+    "escKey": "Échap",
+    "options": "Options",
+    "recent": "Récents",
+    "all": "Tous",
+    "create": "Créer « {{query}} »",
+    "createNamed": "{{label}} « {{query}} »",
+    "createFull": "Nouveau : {{label}}",
+    "createFullQuery": "{{label}} · « {{query}} »",
+    "fullDetails": "tous les détails",
+    "empty": "Rien à choisir pour l’instant",
+    "noResults": "Aucun résultat pour « {{query}} »",
+    "noResultsHint": "Vérifiez l’orthographe ou essayez avec moins de lettres",
+    "noResultsRemoteHint": "Essayez un nom, un numéro de téléphone ou un identifiant",
+    "loadingMore": "Chargement de la suite",
+    "clear": "Effacer",
+    "triggerLabel": "{{label}} · {{value}}",
+    "date": {
+      "label": "Date",
+      "placeholder": "Choisir une date",
+      "search": "Saisissez une date · 12 sept, 2w, ven",
+      "today": "Aujourd’hui",
+      "tomorrow": "Demain",
+      "yesterday": "Hier",
+      "comingUp": "À venir",
+      "relative": "{{relative}} · {{date}}"
+    },
+    "time": {
+      "label": "Heure",
+      "placeholder": "Choisir une heure"
+    }
+  },
+  "unsavedChanges": {
+    "title": "Abandonner les modifications ?",
+    "description": "Vos modifications n’ont pas été enregistrées et seront perdues.",
+    "discard": "Abandonner",
+    "keepEditing": "Continuer l’édition"
+  },
+  "uploadTray": {
+    "label": "Importations",
+    "uploading": "Importation de {{left}} sur {{total}}…",
+    "complete": "Toutes les importations sont terminées",
+    "failed_one": "{{count}} importation a échoué",
+    "failed_many": "{{count}} importations ont échoué",
+    "failed_other": "{{count}} importations ont échoué",
+    "skipped_one": "{{count}} fichier de plus de {{limit}} ignoré",
+    "skipped_many": "{{count}} fichiers de plus de {{limit}} ignorés",
+    "skipped_other": "{{count}} fichiers de plus de {{limit}} ignorés",
+    "show": "Afficher les importations",
+    "hide": "Masquer les importations",
+    "uploadFailed": "Échec de l’importation",
+    "attachFailed": "Échec de l’ajout",
+    "retry": "Réessayer {{name}}",
+    "remove": "Retirer {{name}}",
+    "stoppedBySwitch": "Envois interrompus · vous avez changé d’espace de travail",
+    "size": {
+      "kilobytes": "{{value}} Ko",
+      "megabytes": "{{value}} Mo"
+    }
+  },
+  "splash": {
+    "label": "Chargement de {{productName}}",
+    "greeting": {
+      "morning": "Bonjour, {{name}}",
+      "afternoon": "Bon après-midi, {{name}}",
+      "evening": "Bonsoir, {{name}}"
+    },
+    "ticker": {
+      "opening": "Ouverture du planning de {{weekday}}",
+      "syncing": "Synchronisation de votre espace de travail",
+      "ready": "Tout est prêt"
+    },
+    "offline": {
+      "message": "Impossible de joindre {{productName}} · vérifiez la connexion internet",
+      "retry": "Réessayer"
+    }
+  }
+}

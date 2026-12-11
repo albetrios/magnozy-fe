@@ -1,0 +1,273 @@
+{
+  "tones": {
+    "butter": "زبدي",
+    "lav": "خزامى",
+    "sky": "سماوي",
+    "sage": "مريمية",
+    "blush": "وردي",
+    "mint": "نعناعي",
+    "peach": "خوخي",
+    "plum": "برقوقي",
+    "lime": "ليموني",
+    "slate": "أردوازي",
+    "stone": "حجري"
+  },
+  "recordDrawer": {
+    "cancel": "إلغاء",
+    "back": "رجوع",
+    "close": "إغلاق",
+    "save": "حفظ",
+    "saving": "جارٍ الحفظ…",
+    "retrySave": "إعادة محاولة الحفظ",
+    "saveAndAdd": "حفظ وإضافة آخر",
+    "delete": "حذف",
+    "notSaved": "لم يُحفظ · تغييراتك ما زالت هنا",
+    "saveFailed": "تعذّر الحفظ · انقطع الاتصال. كل ما أدخلته ما زال هنا.",
+    "readOnly": "للعرض فقط · لا يمكن لدورك تغيير هذا",
+    "quickFill": "تعبئة سريعة",
+    "step": {
+      "next": "التالي: {{step}} ←",
+      "edit": "تعديل",
+      "open": "فتح",
+      "missing": "ناقص: {{fields, list(type: unit)}}",
+      "notFilled": "لم يُملأ بعد",
+      "position": "الخطوة {{number}} من {{total}}",
+      "state": {
+        "open": "قيد التعبئة",
+        "done": "مكتملة",
+        "missing": "تحتاج إلى انتباه",
+        "later": "لم تبدأ",
+        "locked": "مقفلة"
+      }
+    },
+    "peek": {
+      "more_zero": "+{{count}} أخرى",
+      "more_one": "+{{count}} أخرى",
+      "more_two": "+{{count}} أخرى",
+      "more_few": "+{{count}} أخرى",
+      "more_many": "+{{count}} أخرى",
+      "more_other": "+{{count}} أخرى",
+      "notFilled": "غير مُعبأ: {{fields, list(type: unit)}}",
+      "notFilledCount_zero": "{{count}} غير مُعبأ",
+      "notFilledCount_one": "{{count}} غير مُعبأ",
+      "notFilledCount_two": "{{count}} غير مُعبأ",
+      "notFilledCount_few": "{{count}} غير مُعبأ",
+      "notFilledCount_many": "{{count}} غير مُعبأ",
+      "notFilledCount_other": "{{count}} غير مُعبأ"
+    },
+    "stepper": {
+      "decrease": "إنقاص",
+      "increase": "زيادة"
+    },
+    "colours": {
+      "butter": "زبدي",
+      "lav": "لافندر",
+      "sky": "سماوي",
+      "sage": "أخضر مريمي",
+      "blush": "وردي فاتح",
+      "mint": "نعناعي",
+      "peach": "خوخي",
+      "plum": "برقوقي",
+      "lime": "ليموني",
+      "slate": "رمادي أردوازي",
+      "stone": "حجري"
+    },
+    "currency": "₹"
+  },
+  "reasonConfirm": {
+    "keep": "الإبقاء عليه",
+    "reason": "السبب",
+    "note": "ملاحظة",
+    "notePlaceholder": "أضف ملاحظة (اختياري)",
+    "noteRequired": "أخبر الفريق بالسبب (مطلوب)",
+    "hintPickReason": "اختر سببًا للمتابعة",
+    "hintAddNote": "أضف ملاحظة قصيرة لـ «أخرى»",
+    "kinds": {
+      "delete": {
+        "action": "حذف",
+        "effect": "يختفي من القوائم وأدوات الاختيار. يمكنك التراجع من الإشعار بعد ذلك مباشرة."
+      },
+      "cancel": {
+        "action": "إلغاء الطلب",
+        "effect": "يتوقف الطلب هنا. لا يتغير المخزون ولا مستحقات المورّد."
+      },
+      "void": {
+        "action": "إبطال البيع",
+        "effect": "يُبطَل البيع وتُلغى فاتورته. تعود البضاعة إلى المخزون."
+      }
+    },
+    "reasons": {
+      "mistake": "أُنشئ بالخطأ",
+      "duplicate": "مكرر",
+      "notNeeded": "لم يعد مطلوبًا",
+      "other": "أخرى",
+      "orderedByMistake": "طُلب بالخطأ",
+      "supplierCantDeliver": "المورّد لا يستطيع التسليم",
+      "priceChanged": "تغيّر السعر",
+      "billedByMistake": "فُوتر بالخطأ",
+      "wrongItems": "أصناف خاطئة",
+      "customerChangedMind": "غيّر العميل رأيه"
+    }
+  },
+  "roomToolbar": {
+    "more": "المزيد",
+    "moreSections": "مزيد من الأقسام",
+    "searchTitle": "بحث · اضغط /",
+    "moreCreate": "إجراءات إنشاء أخرى"
+  },
+  "commandMenu": {
+    "results": "النتائج",
+    "groups": {
+      "goTo": "انتقل إلى"
+    },
+    "screen": "شاشة",
+    "move": "تنقّل",
+    "open": "فتح"
+  },
+  "clock": {
+    "todayTime": "اليوم {{time}}",
+    "dayTime": "{{day}} {{time}}"
+  },
+  "bugReport": {
+    "trigger": "الإبلاغ عن خطأ",
+    "panel": {
+      "title": "الإبلاغ عن خطأ",
+      "subtitle": "ما الذي حدث؟ اكتبه، أو اضغط على الميكروفون وقُله.",
+      "label": "صِف الخطأ",
+      "placeholder": "ماذا حدث، وماذا كنت تتوقع؟",
+      "signedAs": "يُرسَل باسم {{name}}، مع هذه الصفحة وإصدار التطبيق.",
+      "close": "إغلاق"
+    },
+    "send": {
+      "idle": "إرسال",
+      "sending": "جارٍ الإرسال…",
+      "sent": "شكرًا — وصل البلاغ إلى الفريق.",
+      "error": "تعذّر إرسال البلاغ. نصك ما زال هنا — حاول مرة أخرى."
+    }
+  },
+  "billingPlans": {
+    "upgradeTo": "الترقية إلى {{name}}",
+    "plan": {
+      "perMonth": "/ شهريًا",
+      "billedYearlyTotal": "فوترة سنوية · {{price}} سنويًا",
+      "monthlyOnly": "فوترة شهرية — لا يتوفر خيار سنوي",
+      "freeForever": "مجاني دائمًا",
+      "save": "وفّر {{percent}}٪",
+      "saveUpTo": "وفّر حتى {{percent}}٪",
+      "includes": "يتضمن:",
+      "everythingInPlus": "كل ما في {{name}}، بالإضافة إلى:",
+      "everythingIn": "كل ما في {{name}}",
+      "audienceSolo": "لممارس واحد",
+      "audienceTeam": "للفرق حتى {{seats}}",
+      "audienceAny": "للفرق من أي حجم",
+      "seatsOne": "مقعد واحد",
+      "seatsUpTo": "حتى {{seats}} مقعدًا",
+      "seatsUnlimited": "مقاعد غير محدودة",
+      "nextStepUp": "المستوى التالي",
+      "freeFrom": "مجاني من {{date}}"
+    },
+    "compare": {
+      "caption": "كل الخطط جنبًا إلى جنب",
+      "current": "الحالية",
+      "included": "مشمول",
+      "notIncluded": "غير مشمول",
+      "notOffered": "غير متاح",
+      "unlimited": "غير محدود",
+      "groups": {
+        "pricing": "الأسعار",
+        "team": "الفريق",
+        "features": "الميزات"
+      },
+      "rows": {
+        "monthly": "السعر الشهري",
+        "monthlyHint": "يُفوتر كل شهر.",
+        "yearly": "السعر السنوي",
+        "yearlyHint": "يُفوتر مرة واحدة في السنة.",
+        "seats": "المقاعد المشمولة",
+        "seatsHint": "الأشخاص الذين يمكنهم تسجيل الدخول إلى مساحة العمل هذه."
+      }
+    },
+    "features": {
+      "auditLog": "سجل التدقيق",
+      "auditLogHint": "اعرف من غيّر ماذا، ومتى.",
+      "sso": "تسجيل الدخول الموحّد (SSO)",
+      "ssoHint": "يسجّل فريقك الدخول عبر مزوّد الهوية في شركتك.",
+      "prioritySupport": "دعم ذو أولوية",
+      "prioritySupportHint": "يُرد على طلباتك أولًا."
+    },
+    "picker": {
+      "title": "الخطط",
+      "sub": "كل الخطط جنبًا إلى جنب. بدّل عندما يكون فريقك جاهزًا.",
+      "compareTitle": "قارن ميزات الخطط",
+      "compareSub": "ما تتضمنه كل خطة، صفًا صفًا."
+    },
+    "yourPlan": {
+      "adjust": "تعديل الخطة",
+      "upgrade": "ترقية الخطة",
+      "view": "عرض الخطط",
+      "seatsUsed": "{{used}} من {{total}} مقاعد مستخدمة",
+      "seatsUsedUnlimited": "{{used}} مقاعد مستخدمة · بلا حد",
+      "noPlanLine": "اختر خطة للبدء."
+    },
+    "notice": {
+      "renews": "تتجدد خطتك في {{date}}.",
+      "ends": "سيُلغى اشتراكك في {{date}}.",
+      "resubscribe": "إعادة الاشتراك",
+      "trialEnds": "تنتهي فترتك التجريبية في {{date}}.",
+      "pastDue": "لم تتم دفعتك الأخيرة. حدّث وسيلة الدفع للاحتفاظ بخطة {{name}}.",
+      "incomplete": "لم تتم دفعتك الأولى بعد."
+    },
+    "confirm": {
+      "keep": "الإبقاء على {{name}}",
+      "notNow": "ليس الآن",
+      "now": "الحالية",
+      "next": "الجديدة",
+      "price": "السعر",
+      "seats": "المقاعد",
+      "billedYearly": "فوترة سنوية",
+      "gains": "ما تحصل عليه",
+      "losses": "ما تفقده",
+      "nothingLost": "لا يتغير شيء آخر.",
+      "when": "متى",
+      "whenNow": "فورًا. تبقى دورة الفوترة كما هي.",
+      "whenProrated": "فورًا. يُحتسب الفرق عن باقي هذه الفترة بالتناسب في فاتورتك القادمة.",
+      "whenFirst": "فورًا.",
+      "whenFirstPayment": "فورًا — تؤكد طريقة الدفع في الخطوة التالية.",
+      "whenFree": "تبقى خطة {{name}} حتى {{date}}. بعد ذلك تنتقل مساحة العمل إلى Free.",
+      "seatWarning": "المقاعد المشغولة {{used}}، بما فيها الدعوات المعلّقة، وتتضمن {{name}} {{seats}} مقاعد. سيُعلَّق ما يصل إلى {{excess}} من آخر الأعضاء انضمامًا، وليس المالكين أبدًا، حتى تتوفر مقاعد."
+    }
+  },
+  "voice": {
+    "start": "أملِ بصوتك",
+    "stop": "إيقاف الإملاء",
+    "listening": "جارٍ الاستماع…",
+    "hearing": "أسمعك…",
+    "denied": "الميكروفون محظور. اسمح به في المتصفح لتتمكن من الإملاء.",
+    "noSpeech": "لم أفهم — اضغط على الميكروفون وحاول مرة أخرى.",
+    "unavailable": "الإدخال الصوتي غير متاح الآن. يمكنك الكتابة.",
+    "say": {
+      "period": "نقطة",
+      "comma": "فاصلة",
+      "question": "علامة استفهام",
+      "exclamation": "علامة تعجب",
+      "colon": "نقطتان",
+      "newLine": "سطر جديد",
+      "newParagraph": "فقرة جديدة",
+      "scratch": "امسح ذلك|احذف ذلك"
+    },
+    "marks": {
+      "period": ".",
+      "comma": "،",
+      "question": "؟",
+      "exclamation": "!",
+      "colon": ":"
+    },
+    "sayHint": "قل «نقطة» أو «فاصلة» أو «سطر جديد» أو «امسح ذلك»"
+  },
+  "sections": {
+    "dashboard": {
+      "label": "لوحة التحكم",
+      "description": "لا يوجد شيء هنا بعد. ستظهر نظرة عامة على مؤسستك هنا."
+    }
+  }
+}

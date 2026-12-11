@@ -1,0 +1,193 @@
+{
+  "global": {
+    "title": "我们这边出了点问题",
+    "message": "请刷新页面重试。如果问题持续出现，请告诉我们你当时在做什么，我们会进行排查。",
+    "reload": "重新加载"
+  },
+  "route": {
+    "notFound": "链接可能已过期，或页面已被移动。其他内容都还在原处。",
+    "generic": "出了点问题。",
+    "pageTitle": "此页面发生错误",
+    "pageMessage": "渲染此页面时出错。",
+    "tryAgain": "重试",
+    "goHome": "返回首页",
+    "refresh": "刷新页面",
+    "forbidden": "你在此工作区的权限不包括此项。如有需要，请让工作区管理员更新你的角色。",
+    "forbiddenTitle": "你的角色无法访问此页面",
+    "signOut": "退出登录",
+    "signingOut": "正在退出…",
+    "pageNotFound": "找不到页面",
+    "recordNotFound": "找不到{{record}} · 可能已被删除"
+  },
+  "widget": {
+    "unavailable": "{{title}} 不可用",
+    "message": "加载此区域时出错。请重试。",
+    "retry": "重试",
+    "unavailableShort": "不可用",
+    "controlRetry": "{{title}}不可用。选择以重试。",
+    "pageContent": "页面内容",
+    "navigation": "导航",
+    "emailBanner": "邮箱验证",
+    "organizationSwitcher": "组织切换",
+    "commandPalette": "命令面板",
+    "settings": "设置",
+    "appearance": "外观",
+    "sessionTimeout": "会话计时器",
+    "securityCheck": "安全检查",
+    "payment": "付款",
+    "cancellation": "取消订阅"
+  },
+  "toast": {
+    "dismiss": "关闭通知",
+    "undo": "撤销",
+    "undone": "已取消操作",
+    "processing": "处理中…"
+  },
+  "api": {
+    "fallback": "出了点问题。请重试。",
+    "unexpected": "发生意外错误",
+    "http400": "请求无效。请检查输入后重试。",
+    "http401": "会话已过期。请重新登录。",
+    "http403": "您没有执行此操作的权限。",
+    "http404": "未找到请求的资源。",
+    "http409": "发生冲突。资源可能已被他人修改。",
+    "http422": "提交的数据无效。请检查后重试。",
+    "http429": "请求过于频繁。请稍后再试。",
+    "http500": "发生内部错误。请稍后重试。",
+    "http502": "服务器暂时不可用。请稍后重试。",
+    "http503": "服务暂时不可用。请稍后重试。",
+    "reload": "重新加载",
+    "recordChanged": "其他人在此期间保存了此内容。请重新加载查看其更改，然后重新进行你的更改。",
+    "reasons": {
+      "missingPermission": "你没有执行此操作的权限。请联系工作区所有者或管理员。",
+      "ownerMembershipFixed": "无法更改工作区所有者的角色和状态。请先转移所有权。",
+      "ownerCannotLeave": "工作区所有者无法退出。请先转移所有权。",
+      "ownerRoleFixed": "无法更改工作区所有者所担任角色的权限。",
+      "systemRoleFixed": "预设角色无法重命名或删除。",
+      "roleLocked": "此角色的访问权限是固定的，无法更改。",
+      "seatLimitReached": "你的方案没有空余席位。请在 设置 › 账单 中添加席位，然后重新邀请。",
+      "membershipAlreadyExists": "此人已在工作区中。",
+      "organizationSlugExists": "该工作空间 URL 已被占用，请选择其他 URL。",
+      "disposableEmail": "请使用长期有效的邮箱地址——不接受一次性邮箱。",
+      "organizationReadOnly": "只读——此工作区的方案未激活。请选择方案以进行更改。"
+    }
+  },
+  "frontend": {
+    "query": {
+      "loadFailed": "无法加载数据。",
+      "retry": "重试"
+    },
+    "organization": {
+      "roleRequired": "更改成员角色需要选择角色。",
+      "updateFailed": "无法更新组织",
+      "logoInvalidType": "请选择图片文件。",
+      "logoTooLarge": "Logo 必须小于 5 MB。",
+      "logoReadFailed": "无法读取该文件。",
+      "formCheck": "请检查表单",
+      "updateSuccess": "组织已更新",
+      "createSuccess": "已创建 {{name}}",
+      "createdSwitchFailed": "已创建 {{name}}，但无法打开。请在组织切换器中选择它。",
+      "logoUpdated": "已更新标志。",
+      "logoRemoved": "已移除标志。"
+    },
+    "account": {
+      "copyFailed": "无法复制到剪贴板",
+      "copySuccess": "账户 ID 已复制",
+      "accountDeletionPending": "账户已删除，正在登出…",
+      "avatarInvalidType": "请选择图片文件。",
+      "avatarTooLarge": "头像必须小于 2 MB。",
+      "avatarUpdated": "头像已更新。",
+      "avatarRemoved": "头像已移除。"
+    },
+    "upload": {
+      "storageUnreachable": "无法将文件发送到存储。请检查网络连接后重试；如果仍然失败，请联系支持团队。",
+      "storageRejected": "存储拒绝了该文件。请重新上传。",
+      "notConfirmed": "上传后无法验证该文件。请重新上传。",
+      "invalidFileName": "请重命名文件后重试：文件名不能包含斜杠、“..”或控制字符。"
+    },
+    "workspaceSwitched": {
+      "notSaved": "由于你切换了工作区，此更改未保存。"
+    },
+    "hooks": {
+      "passkeys": {
+        "addFailed": "无法添加通行密钥",
+        "removeFailed": "无法移除通行密钥",
+        "addSuccess": "通行密钥已添加",
+        "removeSuccess": "通行密钥已移除"
+      },
+      "mfa": {
+        "disableFailed": "无法关闭双因素认证",
+        "enableSuccess": "双因素认证已启用",
+        "disableSuccess": "双因素认证已关闭"
+      },
+      "members": {
+        "updateRoleFailed": "无法更新角色",
+        "removeFailed": "无法移除成员",
+        "updateFailed": "无法更新成员",
+        "updateRoleSuccess": "成员角色已更新",
+        "removeSuccess": "成员已移除",
+        "suspendSuccess": "成员已暂停",
+        "reactivateSuccess": "成员已重新激活",
+        "updateSuccess": "成员已保存"
+      },
+      "roles": {
+        "createFailed": "无法创建角色",
+        "updateFailed": "无法更新角色",
+        "deleteFailed": "无法删除角色",
+        "createSuccess": "角色 \"{{name}}\" 已创建",
+        "updateSuccess": "角色 \"{{name}}\" 已更新",
+        "deleteSuccess": "角色已删除"
+      },
+      "apiKeys": {
+        "createFailed": "无法创建 API 密钥",
+        "renameFailed": "无法重命名 API 密钥",
+        "revokeFailed": "无法撤销 API 密钥",
+        "createSuccess": "API 密钥已创建",
+        "renameSuccess": "API 密钥已重命名",
+        "revokeSuccess": "API 密钥已撤销"
+      },
+      "sessions": {
+        "signOutFailed": "无法退出该会话",
+        "signOutSuccess": "已退出该会话"
+      },
+      "notifications": {
+        "updateFailed": "无法更新通知",
+        "updateManyFailed": "无法更新通知",
+        "savePreferencesFailed": "无法保存偏好设置",
+        "savePreferencesSuccess": "通知偏好已保存"
+      },
+      "webhooks": {
+        "createFailed": "无法创建 Webhook",
+        "deleteFailed": "无法删除 Webhook",
+        "createSuccess": "Webhook 已创建",
+        "deleteSuccess": "Webhook 已删除",
+        "updateSuccess": "Webhook 已更新"
+      },
+      "subscription": {
+        "changePlanFailed": "无法更改套餐",
+        "changePlanSuccess": "已切换到 {{plan}} 套餐",
+        "paymentSetupFailed": "套餐已更改，但无法开始付款步骤。请重新打开账单页面完成。",
+        "cancelSuccess": "订阅将在本计费周期结束时终止",
+        "resumeSuccess": "订阅已恢复"
+      },
+      "invitations": {
+        "sendFailed": "无法发送邀请",
+        "sendSuccess": "邀请已发送至 {{email}}",
+        "resendSuccess": "邀请已重新发送至 {{email}}",
+        "cancelSuccess": "邀请已取消"
+      }
+    },
+    "profileUpdated": "个人资料已更新"
+  },
+  "suspended": {
+    "title": "组织已暂停",
+    "message": "该组织当前已暂停。请联系组织管理员核对账单，或切换到其他组织。",
+    "switchOrganization": "切换组织"
+  },
+  "public": {
+    "status": "错误 {{status}}",
+    "missingTitle": "找不到该页面",
+    "goBack": "返回",
+    "brokenLabel": "出错了"
+  }
+}

@@ -1,0 +1,1682 @@
+/* `source('../src')` — generate utilities from the APP, not from the repository.
+   Left to its automatic detection Tailwind reads every tracked file, so any
+   class-shaped string in `docs/`, the agent-os skills, a `tooling/` gate fixture
+   or an E2E spec was emitted into the production stylesheet: `p-[24px]` and
+   `rounded-[3px]` shipped to users because a validator's TEST spells them out as
+   things not to write. `index.html` needs no entry — the boot splash is styled
+   by its own inline CSS. */
+@import 'tailwindcss' source('../src');
+/* …and tests are not the app either: a class that appears only in an assertion
+   (`not.toHaveClass('sm:px-8')`) is not something a user can ever see. jsdom
+   never loads this CSS, so nothing under test needs it. */
+@source not './**/*.test.ts';
+@source not './**/*.test.tsx';
+/* Enter/exit utilities (animate-in / animate-out / fade / zoom / slide)
+   used by the shadcn overlays: dialog, dropdown, popover, tooltip, select. */
+@import 'tw-animate-css';
+
+/* `dark:` follows the APP's theme, not the operating system's. Dark mode is the
+   `.dark` class `useThemeStore` (and `theme-init.js`, pre-paint) puts on <html>;
+   left to Tailwind's default, `dark:` was `prefers-color-scheme`, so a light app
+   on a dark OS drew the shadcn primitives' dark tints (and a dark app on a
+   light OS lost them). */
+@custom-variant dark (&:where(.dark, .dark *));
+
+/* ── Fonts: Inter + JetBrains Mono, self-hosted ──
+   The CSP is `font-src 'self'`, so a font CDN can't load: the faces ship from
+   @fontsource as same-origin hashed assets (`assetsInlineLimit: 0` keeps them
+   out of `data:` URIs; the service worker precaches `*.woff2`). Only the weights
+   the product draws (Inter 400–700, Mono 400–500) and only the Latin subsets:
+   `latin` covers the Latin UI locales, `latin-ext` carries ₹ (U+20B9) — Mono
+   sets ids, keys and kbd hints, so it ships `latin` alone. Arabic,
+   Devanagari and CJK text falls back to the system stack in `--font-sans`.
+   Unicode ranges are fontsource's own — the per-subset CSS files ship without
+   them, so the faces are declared here instead of imported. */
+@font-face {
+  font-family: 'Inter';
+  font-style: normal;
+  font-display: swap;
+  font-weight: 400;
+  src: url('@fontsource/inter/files/inter-latin-ext-400-normal.woff2') format('woff2');
+  unicode-range:
+    U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308,
+    U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0,
+    U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+@font-face {
+  font-family: 'Inter';
+  font-style: normal;
+  font-display: swap;
+  font-weight: 400;
+  src: url('@fontsource/inter/files/inter-latin-400-normal.woff2') format('woff2');
+  unicode-range:
+    U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308,
+    U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+@font-face {
+  font-family: 'Inter';
+  font-style: normal;
+  font-display: swap;
+  font-weight: 500;
+  src: url('@fontsource/inter/files/inter-latin-ext-500-normal.woff2') format('woff2');
+  unicode-range:
+    U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308,
+    U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0,
+    U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+@font-face {
+  font-family: 'Inter';
+  font-style: normal;
+  font-display: swap;
+  font-weight: 500;
+  src: url('@fontsource/inter/files/inter-latin-500-normal.woff2') format('woff2');
+  unicode-range:
+    U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308,
+    U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+@font-face {
+  font-family: 'Inter';
+  font-style: normal;
+  font-display: swap;
+  font-weight: 600;
+  src: url('@fontsource/inter/files/inter-latin-ext-600-normal.woff2') format('woff2');
+  unicode-range:
+    U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308,
+    U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0,
+    U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+@font-face {
+  font-family: 'Inter';
+  font-style: normal;
+  font-display: swap;
+  font-weight: 600;
+  src: url('@fontsource/inter/files/inter-latin-600-normal.woff2') format('woff2');
+  unicode-range:
+    U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308,
+    U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+@font-face {
+  font-family: 'Inter';
+  font-style: normal;
+  font-display: swap;
+  font-weight: 700;
+  src: url('@fontsource/inter/files/inter-latin-ext-700-normal.woff2') format('woff2');
+  unicode-range:
+    U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308,
+    U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0,
+    U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+@font-face {
+  font-family: 'Inter';
+  font-style: normal;
+  font-display: swap;
+  font-weight: 700;
+  src: url('@fontsource/inter/files/inter-latin-700-normal.woff2') format('woff2');
+  unicode-range:
+    U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308,
+    U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+@font-face {
+  font-family: 'JetBrains Mono';
+  font-style: normal;
+  font-display: swap;
+  font-weight: 400;
+  src: url('@fontsource/jetbrains-mono/files/jetbrains-mono-latin-400-normal.woff2')
+    format('woff2');
+  unicode-range:
+    U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308,
+    U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+@font-face {
+  font-family: 'JetBrains Mono';
+  font-style: normal;
+  font-display: swap;
+  font-weight: 500;
+  src: url('@fontsource/jetbrains-mono/files/jetbrains-mono-latin-500-normal.woff2')
+    format('woff2');
+  unicode-range:
+    U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308,
+    U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+
+/* ── Design tokens via @theme directive ── */
+@theme {
+  /* Colors — light mode defaults (neutral / black & white) */
+  --color-primary: oklch(0.205 0 0);
+  --color-primary-foreground: oklch(0.985 0 0);
+  --color-secondary: oklch(0.97 0 0);
+  --color-secondary-foreground: oklch(0.205 0 0);
+  --color-destructive: oklch(0.577 0.245 27.325);
+  --color-destructive-foreground: oklch(0.985 0 0);
+  /* Status colors — semantic, themeable (never use raw palette classes;
+     enforced by scripts/validate/design-tokens.sh) */
+  --color-success: oklch(0.596 0.145 163.225);
+  --color-success-foreground: oklch(0.985 0 0);
+  --color-warning: oklch(0.666 0.179 58.318);
+  --color-warning-foreground: oklch(0.145 0 0);
+  --color-info: oklch(0.588 0.158 241.966);
+  --color-info-foreground: oklch(0.985 0 0);
+  /* Brand surface — the always-dark marketing panel (AuthLayout). Constant
+     across light/dark; themes may restyle it without touching components. */
+  --color-brand: oklch(0.145 0 0);
+  --color-brand-foreground: oklch(0.985 0 0);
+  /* Scrim behind overlays/drawers — used with opacity (bg-overlay/50). */
+  --color-overlay: oklch(0 0 0);
+  --color-muted: oklch(0.97 0 0);
+  --color-muted-foreground: oklch(0.556 0 0);
+  --color-accent: oklch(0.97 0 0);
+  --color-accent-foreground: oklch(0.205 0 0);
+  --color-background: oklch(1 0 0);
+  --color-foreground: oklch(0.145 0 0);
+  --color-card: oklch(1 0 0);
+  --color-card-foreground: oklch(0.145 0 0);
+  --color-popover: oklch(1 0 0);
+  --color-popover-foreground: oklch(0.145 0 0);
+  --color-border: oklch(0.922 0 0);
+  --color-input: oklch(0.922 0 0);
+  --color-ring: oklch(0.708 0 0);
+  --color-sidebar: oklch(0.985 0 0);
+  --color-sidebar-foreground: oklch(0.145 0 0);
+  --color-sidebar-primary: oklch(0.205 0 0);
+  --color-sidebar-primary-foreground: oklch(0.985 0 0);
+  --color-sidebar-accent: oklch(0.97 0 0);
+  --color-sidebar-accent-foreground: oklch(0.205 0 0);
+  --color-sidebar-border: oklch(0.922 0 0);
+  --color-sidebar-ring: oklch(0.708 0 0);
+
+  /* Chart colors — monochrome grayscale */
+  --color-chart-1: oklch(0.205 0 0);
+  --color-chart-2: oklch(0.439 0 0);
+  --color-chart-3: oklch(0.556 0 0);
+  --color-chart-4: oklch(0.708 0 0);
+  --color-chart-5: oklch(0.835 0 0);
+
+  /* Neutral steps between the shadcn ones — the app screens draw with a
+     13-step ramp. Stock (achromatic) defaults here and in `.dark`; the
+     meepzo-zinc-pastel preset sets its zinc values. */
+  --color-canvas: oklch(0.985 0 0);
+  --color-muted-strong: oklch(0.945 0 0);
+  --color-border-strong: oklch(0.87 0 0);
+  --color-disabled: oklch(0.708 0 0);
+  --color-muted-foreground-strong: oklch(0.439 0 0);
+  --color-foreground-soft: oklch(0.371 0 0);
+  /* Hue-specific tokens — the same under every preset (light here, dark in
+     `.dark`). Values from the design's colour map (KICKOFF Appendix E). */
+  --color-brand-mark: oklch(0.72 0.14 150);
+  --color-brand-mark-strong: oklch(0.6 0.14 150);
+  --color-destructive-tint: oklch(0.97 0.02 25);
+  --color-destructive-border: oklch(0.85 0.08 25);
+  --color-highlight: oklch(0.94 0.08 95);
+  --color-assist: oklch(0.5 0.14 295);
+  --color-success-strong: oklch(0.45 0.12 150);
+  --color-channel-whatsapp: oklch(0.52 0.13 150);
+  --color-channel-whatsapp-tint: oklch(0.95 0.035 150);
+  --color-channel-call: oklch(0.5 0.12 235);
+  --color-channel-call-tint: oklch(0.96 0.02 235);
+  --color-channel-call-foreground: oklch(0.4 0.08 235);
+  --color-channel-note: oklch(0.52 0.11 70);
+  --color-channel-instagram: oklch(0.58 0.218 359.7);
+  --color-channel-instagram-tint: oklch(0.95 0.03 350);
+  --color-channel-instagram-foreground: oklch(0.48 0.13 350);
+  --color-now-indicator: oklch(0.62 0.18 25);
+  --color-presence-online: oklch(0.65 0.14 150);
+
+  /* Section tones — one per nav section. bg + ink (`-foreground`) + line
+     (`-border`) + dot; text sits in ink on bg, selected = ink fill. Dots are the
+     same in both modes. */
+  --color-tone-butter: oklch(0.935 0.06 85);
+  --color-tone-butter-foreground: oklch(0.38 0.085 65);
+  --color-tone-butter-border: oklch(0.85 0.08 80);
+  --color-tone-butter-dot: oklch(0.74 0.11 75);
+  --color-tone-butter-tint: oklch(0.97 0.03 85);
+  --color-tone-lav: oklch(0.925 0.045 295);
+  --color-tone-lav-foreground: oklch(0.37 0.09 295);
+  --color-tone-lav-border: oklch(0.83 0.06 295);
+  --color-tone-lav-dot: oklch(0.68 0.1 295);
+  --color-tone-lav-tint: oklch(0.975 0.012 295);
+  --color-tone-sky: oklch(0.925 0.04 235);
+  --color-tone-sky-foreground: oklch(0.37 0.08 235);
+  --color-tone-sky-border: oklch(0.83 0.055 235);
+  --color-tone-sky-dot: oklch(0.68 0.09 235);
+  --color-tone-sage: oklch(0.925 0.045 150);
+  --color-tone-sage-foreground: oklch(0.37 0.08 150);
+  --color-tone-sage-border: oklch(0.83 0.06 150);
+  --color-tone-sage-dot: oklch(0.66 0.1 150);
+  --color-tone-sage-tint: oklch(0.97 0.02 150);
+  --color-tone-blush: oklch(0.925 0.04 20);
+  --color-tone-blush-foreground: oklch(0.38 0.1 20);
+  --color-tone-blush-border: oklch(0.83 0.06 20);
+  --color-tone-blush-dot: oklch(0.68 0.1 20);
+  --color-tone-mint: oklch(0.93 0.04 190);
+  --color-tone-mint-foreground: oklch(0.37 0.07 195);
+  --color-tone-mint-border: oklch(0.83 0.055 190);
+  --color-tone-mint-dot: oklch(0.68 0.08 190);
+  --color-tone-peach: oklch(0.93 0.045 55);
+  --color-tone-peach-foreground: oklch(0.4 0.1 50);
+  --color-tone-peach-border: oklch(0.84 0.07 55);
+  --color-tone-peach-dot: oklch(0.72 0.12 55);
+  --color-tone-plum: oklch(0.925 0.04 330);
+  --color-tone-plum-foreground: oklch(0.38 0.1 330);
+  --color-tone-plum-border: oklch(0.83 0.06 330);
+  --color-tone-plum-dot: oklch(0.68 0.1 330);
+  --color-tone-lime: oklch(0.935 0.055 120);
+  --color-tone-lime-foreground: oklch(0.38 0.08 125);
+  --color-tone-lime-border: oklch(0.85 0.07 120);
+  --color-tone-lime-dot: oklch(0.72 0.11 120);
+  --color-tone-slate: oklch(0.925 0.02 255);
+  --color-tone-slate-foreground: oklch(0.37 0.04 255);
+  --color-tone-slate-border: oklch(0.83 0.03 255);
+  --color-tone-slate-dot: oklch(0.66 0.05 255);
+
+  /* A picked badge's edge (`TONE_CLASSES.selected`, `.ring`): a mid shade of the
+     badge's own colour — its ink mixed into its dot, `--tone-edge-ink` of ink
+     (45% light, 15% dark) — never the near-black (or, dark, near-white) ink
+     itself. Every edge holds 3:1 against the card and its chip, both modes.
+     Declared once here (not inline): each utility then reads one short var().
+     Every scope that re-declares a tone's ink or dot (`.dark`, a base, a
+     preset) sits on <html>, where these resolve. */
+  --color-tone-butter-edge: color-mix(
+    in oklab,
+    var(--color-tone-butter-foreground) var(--tone-edge-ink),
+    var(--color-tone-butter-dot)
+  );
+  --color-tone-lav-edge: color-mix(
+    in oklab,
+    var(--color-tone-lav-foreground) var(--tone-edge-ink),
+    var(--color-tone-lav-dot)
+  );
+  --color-tone-sky-edge: color-mix(
+    in oklab,
+    var(--color-tone-sky-foreground) var(--tone-edge-ink),
+    var(--color-tone-sky-dot)
+  );
+  --color-tone-sage-edge: color-mix(
+    in oklab,
+    var(--color-tone-sage-foreground) var(--tone-edge-ink),
+    var(--color-tone-sage-dot)
+  );
+  --color-tone-blush-edge: color-mix(
+    in oklab,
+    var(--color-tone-blush-foreground) var(--tone-edge-ink),
+    var(--color-tone-blush-dot)
+  );
+  --color-tone-mint-edge: color-mix(
+    in oklab,
+    var(--color-tone-mint-foreground) var(--tone-edge-ink),
+    var(--color-tone-mint-dot)
+  );
+  --color-tone-peach-edge: color-mix(
+    in oklab,
+    var(--color-tone-peach-foreground) var(--tone-edge-ink),
+    var(--color-tone-peach-dot)
+  );
+  --color-tone-plum-edge: color-mix(
+    in oklab,
+    var(--color-tone-plum-foreground) var(--tone-edge-ink),
+    var(--color-tone-plum-dot)
+  );
+  --color-tone-lime-edge: color-mix(
+    in oklab,
+    var(--color-tone-lime-foreground) var(--tone-edge-ink),
+    var(--color-tone-lime-dot)
+  );
+  --color-tone-slate-edge: color-mix(
+    in oklab,
+    var(--color-tone-slate-foreground) var(--tone-edge-ink),
+    var(--color-tone-slate-dot)
+  );
+  /* Stone has no dot of its own: its neutral ink meets the strong border. */
+  --color-tone-stone-edge: color-mix(
+    in oklab,
+    var(--color-foreground-soft) 55%,
+    var(--color-border-strong)
+  );
+
+  /* Breakpoints past Tailwind's `2xl` (96rem) — the big-monitor tier. `2xl`
+     stops at a 1536px laptop; a 1920px desktop and a 2560px+ monitor are
+     different canvases again, and without a name for them every layout simply
+     stopped growing and floated in the middle of the glass. Use `3xl:` / `4xl:`
+     to let shells, containers and the auth hero keep scaling. */
+  --breakpoint-3xl: 120rem;
+  --breakpoint-4xl: 160rem;
+
+  /* Radii. `sm`/`md`/`lg`/`xl` are the ones the old Corner radius axis set
+     inline. Every OTHER step DERIVES from `--radius-lg`, so `rounded-xs`,
+     `rounded-2xl`… follow the axis too: left at Tailwind's fixed defaults they
+     kept a 16px corner under radius "None", which is how the dashboard hero
+     stayed round in an otherwise square app. With the default `lg` of 0.5rem
+     these resolve to exactly Tailwind's stock values — nothing moves until the
+     axis does. (A bare `rounded` and `rounded-[…]` are NOT token-backed; the
+     theme-axis gate rejects them in app code.) */
+  --radius-xs: calc(var(--radius-lg) * 0.25);
+  --radius-sm: 0.25rem;
+  --radius-md: 0.375rem;
+  --radius-lg: 0.5rem;
+  --radius-xl: 0.75rem;
+  --radius-2xl: calc(var(--radius-lg) * 2);
+  --radius-3xl: calc(var(--radius-lg) * 3);
+  --radius-4xl: calc(var(--radius-lg) * 4);
+
+  /* Font families */
+  --font-sans: 'Inter', ui-sans-serif, system-ui, -apple-system, sans-serif;
+  --font-heading: 'Inter', ui-sans-serif, system-ui, -apple-system, sans-serif;
+  --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, monospace;
+
+  /* Easing (change-motion-consistency D7): Tailwind's own names resolve to
+     Emil Kowalski's strong curves (`:root` below), so every `ease-out` /
+     `ease-in-out` utility and every transition without its own curve follows
+     them. The built-in curves are too weak to read as intent. */
+  --ease-out: var(--ease-out-strong);
+  --ease-in-out: var(--ease-in-out-strong);
+  --default-transition-timing-function: var(--ease-out-strong);
+
+  /* Animations */
+  --animate-accordion-down: accordion-down 0.2s var(--ease-out-strong);
+  --animate-accordion-up: accordion-up 0.2s var(--ease-out-strong);
+  /* Subtle, professional content reveal used for page/route transitions. */
+  --animate-fade-in: fade-in 0.2s var(--ease-out-strong) both;
+  --animate-fade-in-up: route-rise 0.28s var(--ease-out-strong) both;
+  --animate-caret-blink: caret-blink 1.25s ease-out infinite;
+  --animate-otp-shake: otp-shake 0.42s ease-in-out;
+  /* App motion (the design's keyframes, named without digits). Declared
+     inside @theme so a keyframe ships only once a component uses it. */
+  --animate-dropdown-in: dropdown-in 160ms var(--ease-out-strong) both;
+  --animate-dropdown-up: dropdown-up 160ms var(--ease-out-strong) both;
+  --animate-drawer-in: drawer-in 340ms var(--ease-sheet) both;
+  --animate-backdrop-in: backdrop-in 340ms var(--ease-sheet) both;
+  --animate-pop-in: pop-in 200ms var(--ease-out-strong) 200ms both;
+  --animate-bulk-in: bulk-in 220ms var(--ease-sheet) both;
+  --animate-reveal: reveal 240ms var(--ease-out-strong) both;
+  --animate-fade: fade-in 150ms var(--ease-out-strong) both;
+  --animate-sheet-up: sheet-up 260ms var(--ease-sheet) both;
+
+  @keyframes dropdown-in {
+    from {
+      opacity: 0;
+      transform: translateY(-4px) scale(0.985);
+    }
+    to {
+      opacity: 1;
+      transform: none;
+    }
+  }
+  @keyframes dropdown-up {
+    from {
+      opacity: 0;
+      transform: translateY(4px) scale(0.985);
+    }
+    to {
+      opacity: 1;
+      transform: none;
+    }
+  }
+  /* `--drawer-enter-from` flips to -100% under RTL, where the drawer anchors
+     to the left (inline end). */
+  @keyframes drawer-in {
+    from {
+      transform: translate3d(var(--drawer-enter-from, 100%), 0, 0);
+    }
+    to {
+      transform: translate3d(0, 0, 0);
+    }
+  }
+  @keyframes backdrop-in {
+    from {
+      background-color: transparent;
+    }
+  }
+  @keyframes pop-in {
+    from {
+      opacity: 0;
+      transform: scale(0.9);
+    }
+    to {
+      opacity: 1;
+      transform: none;
+    }
+  }
+  @keyframes bulk-in {
+    from {
+      transform: translateY(100%);
+    }
+    to {
+      transform: none;
+    }
+  }
+  @keyframes reveal {
+    from {
+      opacity: 0;
+      transform: translateY(-4px);
+    }
+    to {
+      opacity: 1;
+      transform: none;
+    }
+  }
+  @keyframes sheet-up {
+    from {
+      opacity: 0;
+      transform: translateY(28px);
+    }
+    to {
+      opacity: 1;
+      transform: none;
+    }
+  }
+}
+
+/* Tokens that point at other tokens. `inline` writes the reference into each
+   utility, so a scope that re-declares the target (the light-pinned panels)
+   is followed too. */
+@theme inline {
+  /* Stone — the fallback section tone (no room of its own). */
+  --color-tone-stone: var(--color-muted);
+  --color-tone-stone-foreground: var(--color-foreground-soft);
+  --color-tone-stone-border: var(--color-border);
+  --color-tone-stone-dot: var(--color-border-strong);
+
+  /* The app type scale — the design's half-pixel steps, named (no digits)
+     and DERIVED from the stock steps so the Type scale axis still moves them;
+     at the default ratio they resolve to exactly 10.5 · 11 · 11.5 · 12.5 · 13 ·
+     13.5 · 15 · 23 · 26 · 32px. */
+  --text-tiny: calc(var(--text-xs) * 0.875);
+  --text-tiny--line-height: 1.1;
+  --text-micro: calc(var(--text-xs) * 11 / 12);
+  --text-micro--line-height: 1.3;
+  --text-caption: calc(var(--text-xs) * 23 / 24);
+  --text-caption--line-height: 1.3;
+  --text-detail: calc(var(--text-xs) * 25 / 24);
+  --text-detail--line-height: 1.4;
+  --text-body: calc(var(--text-sm) * 13 / 14);
+  --text-body--line-height: 1.45;
+  --text-field: calc(var(--text-sm) * 27 / 28);
+  --text-field--line-height: 1.45;
+  --text-title: calc(var(--text-base) * 15 / 16);
+  --text-title--line-height: 1.3;
+  --text-greeting: calc(var(--text-2xl) * 23 / 24);
+  --text-greeting--line-height: 1.1;
+  --text-greeting--letter-spacing: -0.02em;
+  --text-stat: calc(var(--text-2xl) * 13 / 12);
+  --text-stat--line-height: 1.1;
+  --text-stat--letter-spacing: -0.02em;
+  --text-display: calc(var(--text-3xl) * 16 / 15);
+  --text-display--line-height: 1.1;
+  --text-display--letter-spacing: -0.02em;
+}
+
+/* The ink share of a picked badge's edge (`--color-tone-<tone>-edge`): 45% in
+   light; `.dark` lowers it so the edge stays the tone's own colour. */
+:root {
+  --tone-edge-ink: 45%;
+}
+
+/* ── Dark mode overrides via .dark class ── */
+.dark {
+  --tone-edge-ink: 15%;
+  --color-background: oklch(0.145 0 0);
+  --color-foreground: oklch(0.985 0 0);
+  --color-card: oklch(0.205 0 0);
+  --color-card-foreground: oklch(0.985 0 0);
+  --color-popover: oklch(0.205 0 0);
+  --color-popover-foreground: oklch(0.985 0 0);
+  --color-primary: oklch(0.922 0 0);
+  --color-primary-foreground: oklch(0.205 0 0);
+  --color-secondary: oklch(0.269 0 0);
+  --color-secondary-foreground: oklch(0.985 0 0);
+  --color-muted: oklch(0.269 0 0);
+  --color-muted-foreground: oklch(0.708 0 0);
+  --color-accent: oklch(0.269 0 0);
+  --color-accent-foreground: oklch(0.985 0 0);
+  --color-destructive: oklch(0.704 0.191 22.216);
+  /* Dark ink on the lighter dark-mode red (white on it is ~3.5:1). The button
+     variant paints the token itself — no `dark:` alpha wash. */
+  --color-destructive-foreground: oklch(0.205 0 0);
+  --color-success: oklch(0.765 0.177 163.223);
+  --color-success-foreground: oklch(0.205 0 0);
+  --color-warning: oklch(0.828 0.189 84.429);
+  --color-warning-foreground: oklch(0.205 0 0);
+  --color-info: oklch(0.746 0.16 232.661);
+  --color-info-foreground: oklch(0.205 0 0);
+  --color-brand: oklch(0.145 0 0);
+  --color-brand-foreground: oklch(0.985 0 0);
+  --color-overlay: oklch(0 0 0);
+  --color-border: oklch(0.269 0 0);
+  --color-input: oklch(0.269 0 0);
+  --color-ring: oklch(0.556 0 0);
+  --color-sidebar: oklch(0.205 0 0);
+  --color-sidebar-foreground: oklch(0.985 0 0);
+  --color-sidebar-primary: oklch(0.922 0 0);
+  --color-sidebar-primary-foreground: oklch(0.205 0 0);
+  --color-sidebar-accent: oklch(0.269 0 0);
+  --color-sidebar-accent-foreground: oklch(0.985 0 0);
+  --color-sidebar-border: oklch(0.269 0 0);
+  --color-sidebar-ring: oklch(0.556 0 0);
+
+  /* Chart colors - dark (monochrome grayscale) */
+  --color-chart-1: oklch(0.985 0 0);
+  --color-chart-2: oklch(0.8 0 0);
+  --color-chart-3: oklch(0.65 0 0);
+  --color-chart-4: oklch(0.5 0 0);
+  --color-chart-5: oklch(0.35 0 0);
+
+  --color-canvas: oklch(0.175 0 0);
+  --color-muted-strong: oklch(0.3 0 0);
+  --color-border-strong: oklch(0.371 0 0);
+  --color-disabled: oklch(0.5 0 0);
+  --color-muted-foreground-strong: oklch(0.8 0 0);
+  --color-foreground-soft: oklch(0.87 0 0);
+  --color-destructive-tint: oklch(0.22 0.014 25);
+  --color-destructive-border: oklch(0.4 0.064 25);
+  --color-highlight: oklch(0.25 0.056 95);
+  --color-assist: oklch(0.64 0.14 295);
+  --color-success-strong: oklch(0.82 0.09 150);
+  --color-channel-whatsapp: oklch(0.66 0.13 150);
+  --color-channel-whatsapp-tint: oklch(0.24 0.025 150);
+  --color-channel-call: oklch(0.64 0.12 235);
+  --color-channel-call-tint: oklch(0.23 0.014 235);
+  --color-channel-call-foreground: oklch(0.845 0.06 235);
+  --color-channel-note: oklch(0.66 0.11 70);
+  --color-channel-instagram: oklch(0.66 0.18 359.7);
+  --color-channel-instagram-tint: oklch(0.24 0.021 350);
+  --color-channel-instagram-foreground: oklch(0.68 0.13 350);
+
+  --color-tone-butter: oklch(0.255 0.042 85);
+  --color-tone-butter-foreground: oklch(0.855 0.064 65);
+  --color-tone-butter-border: oklch(0.4 0.064 80);
+  --color-tone-butter-tint: oklch(0.22 0.021 85);
+  --color-tone-lav: oklch(0.265 0.032 295);
+  --color-tone-lav-foreground: oklch(0.86 0.068 295);
+  --color-tone-lav-border: oklch(0.4 0.048 295);
+  --color-tone-lav-tint: oklch(0.215 0.008 295);
+  --color-tone-sky: oklch(0.265 0.028 235);
+  --color-tone-sky-foreground: oklch(0.86 0.06 235);
+  --color-tone-sky-border: oklch(0.4 0.044 235);
+  --color-tone-sage: oklch(0.265 0.032 150);
+  --color-tone-sage-foreground: oklch(0.86 0.06 150);
+  --color-tone-sage-border: oklch(0.4 0.048 150);
+  --color-tone-sage-tint: oklch(0.22 0.014 150);
+  --color-tone-blush: oklch(0.265 0.028 20);
+  --color-tone-blush-foreground: oklch(0.855 0.075 20);
+  --color-tone-blush-border: oklch(0.4 0.048 20);
+  --color-tone-mint: oklch(0.26 0.028 190);
+  --color-tone-mint-foreground: oklch(0.86 0.053 195);
+  --color-tone-mint-border: oklch(0.4 0.044 190);
+  --color-tone-peach: oklch(0.26 0.032 55);
+  --color-tone-peach-foreground: oklch(0.845 0.075 50);
+  --color-tone-peach-border: oklch(0.4 0.056 55);
+  --color-tone-plum: oklch(0.265 0.028 330);
+  --color-tone-plum-foreground: oklch(0.855 0.075 330);
+  --color-tone-plum-border: oklch(0.4 0.048 330);
+  --color-tone-lime: oklch(0.255 0.038 120);
+  --color-tone-lime-foreground: oklch(0.855 0.06 125);
+  --color-tone-lime-border: oklch(0.4 0.056 120);
+  --color-tone-slate: oklch(0.265 0.014 255);
+  --color-tone-slate-foreground: oklch(0.86 0.03 255);
+  --color-tone-slate-border: oklch(0.4 0.024 255);
+}
+
+/* ── The app's one look: Meepzo Zinc Pastel (`meepzo-zinc-pastel`) ──
+   `public/theme-init.js` and `applyTheme()` put it on <html>. It sets every
+   surface token. Light here (also what prints), dark below.
+   Values: the design's preset (`preset.md`, prototype H:11 / H:12) —
+   KICKOFF §3.1. */
+[data-theme='meepzo-zinc-pastel'] {
+  --color-background: oklch(1 0 0);
+  --color-foreground: oklch(0.141 0.004 285.8);
+  --color-card: oklch(1 0 0);
+  --color-card-foreground: oklch(0.141 0.004 285.8);
+  --color-popover: oklch(1 0 0);
+  --color-popover-foreground: oklch(0.141 0.004 285.8);
+  --color-canvas: oklch(0.985 0 0);
+  --color-primary: oklch(0.21 0.006 285.9);
+  --color-primary-foreground: oklch(0.985 0 0);
+  --color-secondary: oklch(0.967 0.001 286.4);
+  --color-secondary-foreground: oklch(0.21 0.006 285.9);
+  --color-muted: oklch(0.967 0.001 286.4);
+  --color-muted-foreground: oklch(0.552 0.014 285.9);
+  --color-muted-strong: oklch(0.953 0.003 286.3);
+  --color-muted-foreground-strong: oklch(0.442 0.015 285.8);
+  --color-foreground-soft: oklch(0.37 0.012 285.8);
+  --color-accent: oklch(0.967 0.001 286.4);
+  --color-accent-foreground: oklch(0.141 0.004 285.8);
+  --color-border: oklch(0.92 0.004 286.3);
+  --color-border-strong: oklch(0.871 0.005 286.3);
+  --color-input: oklch(0.92 0.004 286.3);
+  --color-disabled: oklch(0.712 0.013 286.1);
+  --color-ring: oklch(0.21 0.006 285.9);
+  --color-destructive: oklch(0.53 0.2 25);
+  --color-destructive-foreground: oklch(1 0 0);
+  --color-success: oklch(0.52 0.12 150);
+  --color-success-foreground: oklch(1 0 0);
+  /* Warning and info are the design's PAIRS — a pale fill with an ink — so a
+     single-colour use reads `-foreground` (or a tone dot), never the fill. */
+  --color-warning: oklch(0.935 0.06 85);
+  --color-warning-foreground: oklch(0.38 0.085 65);
+  --color-info: oklch(0.925 0.04 235);
+  --color-info-foreground: oklch(0.37 0.08 235);
+  /* The text-bearing brand colour is the ink (the logo green is non-text). */
+  --color-brand: oklch(0.21 0.006 285.9);
+  --color-brand-foreground: oklch(0.985 0 0);
+  --color-overlay: oklch(0.141 0.004 285.8);
+  --color-chart-1: oklch(0.52 0.12 150);
+  --color-chart-2: oklch(0.68 0.09 235);
+  --color-chart-3: oklch(0.74 0.11 75);
+  --color-chart-4: oklch(0.68 0.1 295);
+  --color-chart-5: oklch(0.68 0.1 20);
+  --color-sidebar: oklch(0.985 0 0);
+  --color-sidebar-foreground: oklch(0.141 0.004 285.8);
+  --color-sidebar-primary: oklch(0.21 0.006 285.9);
+  --color-sidebar-primary-foreground: oklch(0.985 0 0);
+  --color-sidebar-accent: oklch(0.967 0.001 286.4);
+  --color-sidebar-accent-foreground: oklch(0.141 0.004 285.8);
+  --color-sidebar-border: oklch(0.92 0.004 286.3);
+  --color-sidebar-ring: oklch(0.21 0.006 285.9);
+  /* Elevation (axis `soft`, separation `border`): the design's shadows, the
+     same in both modes, applied to the [data-slot] surfaces below. */
+  --elevation-card: 0 1px 2px oklch(0 0 0 / 0.04), 0 4px 16px -8px oklch(0 0 0 / 0.06);
+  --elevation-panel:
+    0 16px 40px -12px oklch(0 0 0 / 0.22), 0 4px 12px -4px oklch(0 0 0 / 0.08);
+  --elevation-menu:
+    0 10px 15px -3px oklch(0 0 0 / 0.1), 0 4px 6px -4px oklch(0 0 0 / 0.08);
+  --elevation-dialog: 0 24px 64px oklch(0 0 0 / 0.22), 0 4px 12px oklch(0 0 0 / 0.08);
+  --elevation-drawer: -16px 0 40px oklch(0 0 0 / 0.16);
+  --elevation-control: 0 1px 2px oklch(0 0 0 / 0.05);
+  --elevation-close: 0 4px 14px oklch(0 0 0 / 0.18);
+  --elevation-tray: 0 12px 32px oklch(0 0 0 / 0.14);
+  --elevation-fab: 0 10px 28px -8px oklch(0 0 0 / 0.45);
+}
+[dir='rtl'][data-theme='meepzo-zinc-pastel'] {
+  --elevation-drawer: 16px 0 40px oklch(0 0 0 / 0.16);
+}
+/* Dark is screen-only, as in the design: printing always uses the light
+   tokens. Brand, overlay and charts 2–5 do not change. */
+@media screen {
+  .dark[data-theme='meepzo-zinc-pastel'] {
+    color-scheme: dark;
+    --color-background: oklch(0.193 0.006 285.8);
+    --color-foreground: oklch(0.985 0 0);
+    --color-card: oklch(0.193 0.006 285.8);
+    --color-card-foreground: oklch(0.985 0 0);
+    --color-popover: oklch(0.193 0.006 285.8);
+    --color-popover-foreground: oklch(0.985 0 0);
+    --color-canvas: oklch(0.165 0.004 285.9);
+    --color-primary: oklch(0.967 0.001 286.4);
+    --color-primary-foreground: oklch(0.165 0.004 285.9);
+    --color-secondary: oklch(0.237 0.008 285.8);
+    --color-secondary-foreground: oklch(0.967 0.001 286.4);
+    --color-muted: oklch(0.237 0.008 285.8);
+    --color-muted-foreground: oklch(0.699 0.013 286.1);
+    --color-muted-strong: oklch(0.258 0.007 285.9);
+    --color-muted-foreground-strong: oklch(0.772 0.011 286.1);
+    --color-foreground-soft: oklch(0.859 0.008 286.2);
+    --color-accent: oklch(0.237 0.008 285.8);
+    --color-accent-foreground: oklch(0.985 0 0);
+    --color-border: oklch(0.295 0.009 285.8);
+    --color-border-strong: oklch(0.351 0.01 285.9);
+    --color-input: oklch(0.295 0.009 285.8);
+    --color-disabled: oklch(0.474 0.013 285.9);
+    --color-ring: oklch(0.967 0.001 286.4);
+    --color-destructive: oklch(0.67 0.2 25);
+    --color-destructive-foreground: oklch(0.193 0.006 285.8);
+    --color-success: oklch(0.66 0.12 150);
+    --color-success-foreground: oklch(0.193 0.006 285.8);
+    --color-warning: oklch(0.255 0.042 85);
+    --color-warning-foreground: oklch(0.855 0.064 65);
+    --color-info: oklch(0.265 0.028 235);
+    --color-info-foreground: oklch(0.86 0.06 235);
+    --color-chart-1: oklch(0.66 0.12 150);
+    --color-sidebar: oklch(0.165 0.004 285.9);
+    --color-sidebar-foreground: oklch(0.985 0 0);
+    --color-sidebar-primary: oklch(0.967 0.001 286.4);
+    --color-sidebar-primary-foreground: oklch(0.165 0.004 285.9);
+    --color-sidebar-accent: oklch(0.237 0.008 285.8);
+    --color-sidebar-accent-foreground: oklch(0.985 0 0);
+    --color-sidebar-border: oklch(0.295 0.009 285.8);
+    --color-sidebar-ring: oklch(0.967 0.001 286.4);
+  }
+  /* Light-pinned panels (the bulk-actions bar, the photo viewer, photo
+     captions): in dark mode they keep the light ramp, with primary one step
+     softer (#27272a) — the design's H:14 rule. */
+  .dark[data-theme='meepzo-zinc-pastel'] [data-surface='light-pinned'] {
+    color-scheme: light;
+    --color-background: oklch(1 0 0);
+    --color-foreground: oklch(0.141 0.004 285.8);
+    --color-card: oklch(1 0 0);
+    --color-card-foreground: oklch(0.141 0.004 285.8);
+    --color-popover: oklch(1 0 0);
+    --color-popover-foreground: oklch(0.141 0.004 285.8);
+    --color-canvas: oklch(0.985 0 0);
+    --color-primary: oklch(0.274 0.005 286);
+    --color-primary-foreground: oklch(0.985 0 0);
+    --color-secondary: oklch(0.967 0.001 286.4);
+    --color-secondary-foreground: oklch(0.274 0.005 286);
+    --color-muted: oklch(0.967 0.001 286.4);
+    --color-muted-foreground: oklch(0.552 0.014 285.9);
+    --color-muted-strong: oklch(0.953 0.003 286.3);
+    --color-muted-foreground-strong: oklch(0.442 0.015 285.8);
+    --color-foreground-soft: oklch(0.37 0.012 285.8);
+    --color-accent: oklch(0.967 0.001 286.4);
+    --color-accent-foreground: oklch(0.141 0.004 285.8);
+    --color-border: oklch(0.92 0.004 286.3);
+    --color-border-strong: oklch(0.871 0.005 286.3);
+    --color-input: oklch(0.92 0.004 286.3);
+    --color-disabled: oklch(0.712 0.013 286.1);
+    --color-ring: oklch(0.274 0.005 286);
+  }
+}
+/* Surfaces — the design's shadows on the platform slots. */
+[data-theme='meepzo-zinc-pastel'] [data-slot='card'] {
+  box-shadow: var(--elevation-card);
+}
+[data-theme='meepzo-zinc-pastel']
+  :is(
+    [data-slot='popover-content'],
+    [data-slot='select-content'],
+    [data-slot='hover-card-content']
+  ) {
+  box-shadow: var(--elevation-panel);
+}
+[data-theme='meepzo-zinc-pastel']
+  :is([data-slot='dropdown-menu-content'], [data-slot='dropdown-menu-sub-content']) {
+  box-shadow: var(--elevation-menu);
+}
+[data-theme='meepzo-zinc-pastel']
+  :is([data-slot='dialog-content'], [data-slot='alert-dialog-content']) {
+  box-shadow: var(--elevation-dialog);
+}
+/* Every confirm opens as a panel at the inline end (from `md`, `ConfirmPanel`):
+   a drawer's shadow, not a centred dialog's. */
+[data-theme='meepzo-zinc-pastel']
+  [data-slot='alert-dialog-content'][data-layout='panel'] {
+  box-shadow: var(--elevation-drawer);
+}
+[data-theme='meepzo-zinc-pastel'] [data-slot='floating-edge'] {
+  box-shadow: var(--elevation-close);
+}
+/* Drawers (H:882) lift off the page from `md` up; below it the record drawer
+   is the full screen and casts nothing (H:26), so the rule stops there. */
+@media (min-width: 48rem) {
+  [data-theme='meepzo-zinc-pastel'] [data-slot='sheet-content'] {
+    box-shadow: var(--elevation-drawer);
+  }
+}
+/* Keyboard focus: the design's fill (muted-strong, primary text) — kept — plus
+   the platform ring each control already draws, because the fill alone is
+   1.15:1 against the page (WCAG 1.4.11). Controls whose own fill IS their
+   state (switch, checkbox) keep it. `:where()`, not `:is()`: the element list
+   adds no weight, and `:is()` lists are reserved for single-slot axis lists. */
+[data-theme='meepzo-zinc-pastel']
+  :where(button, a, [role='tab'], [role='option'], [tabindex]:not([tabindex='-1'])):not(
+    [role='switch'],
+    [role='checkbox'],
+    [data-slot='switch'],
+    [data-slot='checkbox']
+  ):focus-visible {
+  background-color: var(--color-muted-strong);
+  color: var(--color-primary);
+}
+[data-theme='meepzo-zinc-pastel'] body {
+  font-feature-settings: 'cv11', 'ss01';
+  letter-spacing: -0.005em;
+}
+[data-theme='meepzo-zinc-pastel'] ::selection {
+  background-color: var(--color-border);
+}
+/* Scrollbars: a pill thumb one step stronger than the app default. */
+[data-theme='meepzo-zinc-pastel'] * {
+  scrollbar-color: var(--color-border-strong) transparent;
+}
+[data-theme='meepzo-zinc-pastel'] *:hover {
+  scrollbar-color: var(--color-muted-foreground) transparent;
+}
+[data-theme='meepzo-zinc-pastel'] *::-webkit-scrollbar-thumb {
+  background-color: var(--color-border-strong);
+}
+[data-theme='meepzo-zinc-pastel'] *::-webkit-scrollbar-thumb:hover {
+  background-color: var(--color-disabled);
+}
+
+/* ── Page metrics by tier ──
+   Layout values, not colours, so they hold under every preset: compact by
+   default (tablet, and any desktop narrower than 1440 or shorter than 800),
+   comfortable at ≥ 1440 × 800, the phone column below `md`. Read them as
+   `p-(--room-toolbar-pad)` and the like. They are not the Density axis
+   (`--spacing`), which keeps scaling the rest of the app. */
+/* The three motion curves — Emil Kowalski's, chosen by the kind of motion
+   (change-motion-consistency; `docs/reference/design.md` §5). The strong
+   ease-out: what enters, leaves or answers a press. The strong ease-in-out:
+   what travels on screen from one resting place to another — every selection
+   that glides, the switch's thumb, the sign-in dial's thread. The sheet curve:
+   drawers, sheets, the bulk bar. A colour change alone keeps `ease`. Plain
+   properties, not @theme, so the co-located stylesheets always find them;
+   scripts read their twin, `src/lib/animations/motion-curves.ts`. */
+:root {
+  --ease-out-strong: cubic-bezier(0.23, 1, 0.32, 1);
+  --ease-in-out-strong: cubic-bezier(0.77, 0, 0.175, 1);
+  --ease-sheet: cubic-bezier(0.32, 0.72, 0, 1);
+}
+
+:root {
+  --room-header-pad-x: 0.75rem;
+  --room-header-height: 3.75rem;
+  --room-toolbar-pad: 0.75rem;
+  --room-card-margin: 0 0.75rem 0.75rem;
+  --table-pad-x: 1rem;
+  --table-pad-start: 0.8125rem;
+  --table-row-pad-y: 0.625rem;
+  --drawer-header-pad: 0.75rem 1.25rem;
+  --drawer-header-height: 4.75rem;
+  --drawer-pad-x: 1.25rem;
+  --drawer-body-pad: 1rem 1.25rem 1.25rem;
+  --drawer-footer-pad: 0.75rem 1.25rem;
+  --form-gap: 0.75rem 0.625rem;
+  --step-pad: 0.75rem 0.875rem;
+  --drawer-enter-from: 100%;
+}
+[dir='rtl'] {
+  --drawer-enter-from: -100%;
+}
+@media (min-width: 90rem) and (min-height: 50rem) {
+  :root {
+    --room-header-pad-x: 1.25rem;
+    --room-toolbar-pad: 1rem 1.25rem;
+    --room-card-margin: 0 1.25rem 1.25rem;
+    --table-pad-x: 1.25rem;
+    --table-pad-start: 1.0625rem;
+    --drawer-header-pad: 0.875rem 1.5rem;
+    --drawer-pad-x: 1.5rem;
+    --drawer-body-pad: 1.25rem 1.5rem 1.75rem;
+    --drawer-footer-pad: 0.75rem 1.5rem;
+    --form-gap: 1rem 0.75rem;
+    --step-pad: 0.875rem 1rem;
+  }
+}
+@media (max-width: 47.9375rem) {
+  :root {
+    --room-header-height: 3.25rem;
+    --room-toolbar-pad: 0.5rem 0.75rem;
+    --room-card-margin: 0;
+    --table-pad-x: 0.875rem;
+    --table-pad-start: 0.6875rem;
+    --table-row-pad-y: 0.75rem;
+    --drawer-header-pad: 0.625rem 1rem;
+    --drawer-header-height: 3.75rem;
+    --drawer-pad-x: 1rem;
+    --drawer-body-pad: 0.875rem 1rem 1.25rem;
+    --drawer-footer-pad: 0.625rem 0.75rem calc(0.625rem + env(safe-area-inset-bottom));
+  }
+}
+
+/* ── Menu style (data-menu) — translucent dropdowns/popovers/selects ── */
+[data-menu='translucent'] [data-slot='dropdown-menu-content'],
+[data-menu='translucent'] [data-slot='popover-content'],
+[data-menu='translucent'] [data-slot='select-content'],
+[data-menu='translucent'] [data-slot='tooltip-content'] {
+  background-color: color-mix(in oklch, var(--color-popover) 78%, transparent);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+}
+[data-menu='glass'] [data-slot='dropdown-menu-content'],
+[data-menu='glass'] [data-slot='popover-content'],
+[data-menu='glass'] [data-slot='select-content'],
+[data-menu='glass'] [data-slot='tooltip-content'] {
+  background-color: color-mix(in oklch, var(--color-popover) 62%, transparent);
+  backdrop-filter: blur(16px) saturate(1.35);
+  -webkit-backdrop-filter: blur(16px) saturate(1.35);
+  border-color: color-mix(in oklch, var(--color-border) 55%, transparent);
+}
+
+/* ── Floating surface default lift ──
+   A non-modal surface pinned over the page (the consent card) has no scrim to
+   separate it, so it carries a soft shadow even before any generated look has
+   set `data-elevation`. Declared ABOVE the elevation block on purpose: those
+   rules have the same specificity, so the theme axis still wins whenever it is
+   set — `flat` removes this, `lifted`/`floating` deepen it. */
+[data-slot='surface'][data-floating] {
+  box-shadow:
+    0 1px 2px oklch(0 0 0 / 0.06),
+    0 12px 32px -12px oklch(0 0 0 / 0.22);
+}
+/* `:where()` keeps this at the same specificity as the axis rules below. */
+:where(.dark) [data-slot='surface'][data-floating] {
+  box-shadow:
+    0 1px 2px oklch(0 0 0 / 0.4),
+    0 16px 36px -12px oklch(0 0 0 / 0.7);
+}
+
+/* ── Surface elevation (data-elevation) — flat (border-only) … lifted (deep shadow).
+   Targets shadcn `[data-slot]` surfaces. App code must not add shadow-* on these slots.
+   Lists use `:is()` for the same reason the Shape block does (one prefix per
+   list; every argument a single attribute selector, so specificity is unchanged). ── */
+[data-elevation='flat']
+  :is(
+    [data-slot='card'],
+    [data-slot='surface'],
+    [data-slot='popover-content'],
+    [data-slot='dropdown-menu-content'],
+    [data-slot='dialog-content'],
+    [data-slot='alert-dialog-content'],
+    [data-slot='select-content'],
+    [data-slot='floating-edge']
+  ) {
+  box-shadow: none !important;
+}
+[data-elevation='soft'] [data-slot='card'] {
+  box-shadow: 0 1px 2px oklch(0 0 0 / 0.06);
+}
+.dark[data-elevation='soft'] [data-slot='card'] {
+  box-shadow: 0 1px 3px oklch(0 0 0 / 0.35);
+}
+[data-elevation='soft']
+  :is(
+    [data-slot='surface'],
+    [data-slot='popover-content'],
+    [data-slot='dropdown-menu-content'],
+    [data-slot='dialog-content'],
+    [data-slot='alert-dialog-content'],
+    [data-slot='select-content']
+  ) {
+  box-shadow: 0 4px 14px -6px oklch(0 0 0 / 0.12);
+}
+[data-elevation='soft'] [data-slot='floating-edge'] {
+  box-shadow: 0 4px 14px -6px oklch(0 0 0 / 0.2);
+}
+[data-elevation='lifted'] [data-slot='card'] {
+  box-shadow: 0 10px 24px -12px oklch(0 0 0 / 0.28);
+}
+[data-elevation='lifted']
+  :is(
+    [data-slot='surface'],
+    [data-slot='popover-content'],
+    [data-slot='dropdown-menu-content'],
+    [data-slot='dialog-content'],
+    [data-slot='alert-dialog-content'],
+    [data-slot='select-content']
+  ) {
+  box-shadow: 0 20px 44px -16px oklch(0 0 0 / 0.42);
+}
+[data-elevation='lifted'] [data-slot='floating-edge'] {
+  box-shadow: 0 12px 28px -8px oklch(0 0 0 / 0.35);
+}
+.dark[data-elevation='lifted'] [data-slot='card'] {
+  box-shadow: 0 12px 28px -10px oklch(0 0 0 / 0.6);
+}
+[data-elevation='floating'] [data-slot='card'] {
+  box-shadow: 0 16px 40px -14px oklch(0 0 0 / 0.35);
+}
+[data-elevation='floating']
+  :is(
+    [data-slot='surface'],
+    [data-slot='popover-content'],
+    [data-slot='dropdown-menu-content'],
+    [data-slot='dialog-content'],
+    [data-slot='alert-dialog-content'],
+    [data-slot='select-content'],
+    [data-slot='floating-edge']
+  ) {
+  box-shadow: 0 28px 56px -18px oklch(0 0 0 / 0.48);
+}
+.dark[data-elevation='floating'] [data-slot='card'] {
+  box-shadow: 0 18px 44px -12px oklch(0 0 0 / 0.72);
+}
+
+/* ── Surface contrast (data-contrast) — soft (gentler) / crisp (sharper),
+   composed with .dark so it reads in both modes. Overrides neutral tokens only;
+   the generated accent (inline vars) is untouched. ── */
+[data-contrast='soft'] {
+  --color-border: oklch(0.93 0 0);
+  --color-muted-foreground: oklch(0.6 0 0);
+}
+.dark[data-contrast='soft'] {
+  --color-background: oklch(0.205 0 0);
+  --color-card: oklch(0.245 0 0);
+  --color-popover: oklch(0.245 0 0);
+  --color-border: oklch(0.32 0 0);
+  --color-muted-foreground: oklch(0.72 0 0);
+}
+[data-contrast='crisp'] {
+  --color-background: oklch(1 0 0);
+  --color-foreground: oklch(0 0 0);
+  --color-border: oklch(0.8 0 0);
+  --color-input: oklch(0.8 0 0);
+}
+.dark[data-contrast='crisp'] {
+  --color-background: oklch(0 0 0);
+  --color-foreground: oklch(1 0 0);
+  --color-card: oklch(0.16 0 0);
+  --color-popover: oklch(0.16 0 0);
+  --color-border: oklch(0.42 0 0);
+  --color-input: oklch(0.42 0 0);
+}
+/* dim + amoled are dark-only surface tones (no-op in light → render as normal). */
+.dark[data-contrast='dim'] {
+  --color-background: oklch(0.22 0.012 264);
+  --color-card: oklch(0.26 0.012 264);
+  --color-popover: oklch(0.26 0.012 264);
+  --color-border: oklch(0.32 0.012 264);
+  --color-muted: oklch(0.3 0.012 264);
+  --color-sidebar: oklch(0.24 0.012 264);
+}
+.dark[data-contrast='amoled'] {
+  --color-background: oklch(0 0 0);
+  --color-card: oklch(0.13 0 0);
+  --color-popover: oklch(0.13 0 0);
+  --color-border: oklch(0.28 0 0);
+  --color-sidebar: oklch(0 0 0);
+}
+
+/* ── Surface separation — border (default) / shadow (card shadow, no border). ── */
+[data-separation='shadow'] [data-slot='card'] {
+  border-color: transparent;
+  box-shadow:
+    0 1px 2px oklch(0 0 0 / 0.06),
+    0 4px 12px -4px oklch(0 0 0 / 0.14);
+}
+.dark[data-separation='shadow'] [data-slot='card'] {
+  box-shadow:
+    0 1px 2px oklch(0 0 0 / 0.4),
+    0 6px 16px -4px oklch(0 0 0 / 0.55);
+}
+[data-separation='hairline'] [data-slot='card'],
+[data-separation='hairline'] [data-slot='surface'] {
+  border-width: 0.5px;
+  box-shadow: none !important;
+}
+
+/* ── Shape language (data-shape) — pill (round buttons/inputs) / sharp (square
+   cards/inputs); uniform uses the global radius.
+
+   `:is()` on purpose: one prefix per list instead of one per slot. It takes the
+   specificity of its most specific argument — every argument here is a single
+   attribute selector, so each rule weighs exactly what the long-hand
+   `[data-shape='x'] [data-slot='y']` did. The initial-CSS budget is what asked
+   for it (`pnpm size`). ── */
+[data-shape='pill']
+  :is(
+    [data-slot='button'],
+    [data-slot='input'],
+    [data-slot='select-trigger'],
+    [data-slot='textarea']
+  ),
+[data-shape='mixed']
+  :is(
+    [data-slot='button'],
+    [data-slot='input'],
+    [data-slot='select-trigger'],
+    [data-slot='textarea'],
+    [data-slot='nav-item'],
+    [data-slot='menu-item']
+  ) {
+  border-radius: 9999px;
+}
+[data-shape='sharp'] :is(
+  [data-slot='card'],
+  [data-slot='surface'],
+  [data-slot='dialog-content'],
+  [data-slot='alert-dialog-content'],
+  [data-slot='popover-content'],
+  [data-slot='dropdown-menu-content'],
+  [data-slot='tooltip-content'],
+  [data-slot='skeleton'],
+  [data-slot='icon-chip'],
+  [data-slot='nav-item'],
+  [data-slot='menu-item'],
+  [data-slot='input'],
+  [data-slot='textarea'],
+  [data-slot='button'],
+  [data-slot='select-trigger'],
+  [data-slot='select-content'],
+  [data-slot='select-item'],
+  [data-slot='dropdown-menu-sub-content'],
+  [data-slot='dropdown-menu-item'],
+  [data-slot='dropdown-menu-checkbox-item'],
+  [data-slot='dropdown-menu-radio-item'],
+  [data-slot='dropdown-menu-sub-trigger'],
+  /* Round BY DESIGN — `rounded-full` in every other shape — but under Sharp
+     nothing is round. Primitives first, then `pill`: the opt-in slot for
+     app-level chips, count badges, icon discs and tracks. Status dots (≤ 10px)
+     and blurred glows are indicators, not surfaces, and deliberately do not
+     opt in. A vendored primitive that RE-SLOTS its own <Button>s needs its
+     slot here too — `button` above no longer matches them (theme-shape.e2e
+     measures it; the class string says `rounded-full`, the slot says nothing). */
+  [data-slot='avatar'],
+  [data-slot='avatar-fallback'],
+  [data-slot='checkbox'],
+  [data-slot='switch'],
+  [data-slot='switch-thumb'],
+  [data-slot='progress'],
+  [data-slot='progress-indicator'],
+  [data-slot='input-otp-slot'],
+  [data-slot='floating-edge'],
+  [data-slot='kbd'],
+  [data-slot='pill']
+),
+/* The active-route markers are pseudo-elements (`before:rounded-full` on the
+   sidebar, `after:rounded-full` on the top nav) — they cannot carry a slot of
+   their own and a pseudo-element cannot go inside `:is()`, so they are squared
+   through the nav item that draws them. */
+[data-shape='sharp'] [data-slot='nav-item']::before,
+[data-shape='sharp'] [data-slot='nav-item']::after {
+  border-radius: 0;
+}
+
+/* Icon tiles — token-backed radius (independent of Tailwind scale steps). */
+[data-slot='icon-chip'] {
+  border-radius: var(--radius-lg);
+}
+
+[data-slot='nav-item'],
+[data-slot='menu-item'] {
+  border-radius: var(--radius-md);
+}
+
+/* ── Focus-ring personality (data-focus) — glow / offset / underline / inset;
+   ring is stock shadcn. Non-ring modes reset Tailwind ring utilities. ── */
+[data-focus='glow'] [data-slot]:focus-visible,
+[data-focus='underline'] [data-slot]:focus-visible,
+[data-focus='offset'] [data-slot]:focus-visible,
+[data-focus='inset'] [data-slot]:focus-visible {
+  --tw-ring-shadow: 0 0 #0000 !important;
+  --tw-ring-offset-shadow: 0 0 #0000 !important;
+  --tw-ring-width: 0px !important;
+}
+[data-focus='glow'] [data-slot]:focus-visible {
+  outline: none;
+  box-shadow: 0 0 0 4px color-mix(in oklch, var(--color-ring) 40%, transparent) !important;
+}
+[data-focus='offset'] [data-slot]:focus-visible {
+  outline: none;
+  box-shadow:
+    0 0 0 2px var(--color-background),
+    0 0 0 4px var(--color-ring) !important;
+}
+[data-focus='underline'] [data-slot]:focus-visible {
+  outline: none;
+  box-shadow: inset 0 -2px 0 0 var(--color-ring) !important;
+}
+[data-focus='inset'] [data-slot]:focus-visible {
+  outline: none;
+  box-shadow: inset 0 0 0 2px var(--color-ring) !important;
+}
+
+/* ── Keyframes ── */
+@keyframes accordion-down {
+  from {
+    height: 0;
+  }
+  to {
+    height: var(--radix-accordion-content-height);
+  }
+}
+
+@keyframes accordion-up {
+  from {
+    height: var(--radix-accordion-content-height);
+  }
+  to {
+    height: 0;
+  }
+}
+
+@keyframes fade-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes route-rise {
+  from {
+    transform: translateY(6px);
+  }
+  to {
+    transform: translateY(0);
+  }
+}
+
+@keyframes fade-in-up {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes caret-blink {
+  0%,
+  70%,
+  100% {
+    opacity: 1;
+  }
+  20%,
+  50% {
+    opacity: 0;
+  }
+}
+
+@keyframes otp-shake {
+  0%,
+  100% {
+    transform: translateX(0);
+  }
+  20%,
+  60% {
+    transform: translateX(-4px);
+  }
+  40%,
+  80% {
+    transform: translateX(4px);
+  }
+}
+
+/* Indeterminate top progress bar for in-app navigations (RouteProgressBar). */
+@keyframes route-progress {
+  from {
+    transform: translateX(-100%);
+  }
+  to {
+    transform: translateX(350%);
+  }
+}
+
+/* The one loader (ui/spinner.tsx, and the wordmark's "o" in BrandLoader): a
+   whole-glyph turn — its ring and dot are round about the centre, so only the
+   arc is seen to move. One tempo everywhere. */
+[data-slot='spinner'] {
+  animation: loader-turn 900ms linear infinite;
+}
+@keyframes loader-turn {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+/* ── Utility classes (avoid inline styles) ── */
+.chart-tooltip {
+  background: var(--color-card);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  padding: 8px 12px;
+  font-size: 12px;
+  color: var(--color-card-foreground);
+}
+
+/* The in-place skeleton, one look for every room (KICKOFF §3.5 Skeletons,
+   §6.0 "Table refresh"; the prototype's `[data-fetch]` rules, H:269): a
+   subtree whose content belongs to the previous params while the next load
+   lands carries `data-refreshing` — DataTable's rowgroup, a calendar's blocks,
+   Today's floor and queue, a task list's groups. Its clicks are off; in each
+   of its items (its children — a table's group headers stay, like its column
+   header) every leaf text run, screen-reader text aside, becomes a flat
+   `muted-strong` bar 0.72em tall, `rounded-md`, its width cycling 64 / 48 /
+   60% down the items; an icon nothing; an avatar a plain disc without its
+   badge. Kept short: it ships in the first-paint CSS. */
+[data-refreshing] {
+  pointer-events: none;
+}
+[data-refreshing] > * {
+  --refresh-bar: 64%;
+}
+[data-refreshing] > :nth-child(3n + 2) {
+  --refresh-bar: 48%;
+}
+[data-refreshing] > :nth-child(3n) {
+  --refresh-bar: 60%;
+}
+[data-refreshing]
+  > :not([data-slot='data-table-group'])
+  :where(span, a, button, p, time):not(:has(:not(.sr-only))):not(:empty):not(
+    .sr-only,
+    [data-slot='avatar-fallback']
+  ),
+[data-refreshing] > :where(span, a, button, p, time):not(:has(*)):not(:empty) {
+  display: inline-block;
+  width: var(--refresh-bar);
+  min-width: 18px;
+  max-width: calc(100% - 4px);
+  height: 0.72em;
+  margin-block: 0.28em;
+  padding: 0;
+  overflow: hidden;
+  border: 0;
+  border-radius: var(--radius-md);
+  background-color: var(--color-muted-strong);
+  color: transparent;
+  line-height: 0.72em;
+  white-space: nowrap;
+  text-decoration-color: transparent;
+  vertical-align: middle;
+}
+[data-refreshing] > :not([data-slot='data-table-group']) svg {
+  opacity: 0;
+}
+[data-refreshing] [data-slot='avatar-fallback'] {
+  background-color: var(--color-muted-strong);
+  color: transparent;
+}
+[data-refreshing] [data-slot='person-avatar'] [data-slot='pill'] {
+  visibility: hidden;
+}
+
+/* shadcn menu/select items ship a `cursor-default` utility (utilities layer),
+   which defeats the pointer affordance declared in @layer base below. Restore a
+   pointer cursor on interactive menu/select items — this block is UNLAYERED, so
+   it wins over the Tailwind utility regardless of source order. Disabled items
+   keep the default arrow. */
+[data-slot='dropdown-menu-item']:not([data-disabled]),
+[data-slot='dropdown-menu-checkbox-item']:not([data-disabled]),
+[data-slot='dropdown-menu-radio-item']:not([data-disabled]),
+[data-slot='dropdown-menu-sub-trigger']:not([data-disabled]),
+[data-slot='select-item']:not([data-disabled]),
+[data-slot='context-menu-item']:not([data-disabled]),
+[data-slot='command-item']:not([data-disabled]) {
+  cursor: pointer;
+}
+
+/* ── Base layer resets ── */
+@layer base {
+  /* Themed scrollbars app-wide — token-driven; replaces native OS chrome in Firefox + WebKit. */
+  * {
+    @apply border-border;
+    scrollbar-width: thin;
+    scrollbar-color: var(--color-border) transparent;
+  }
+  *::-webkit-scrollbar {
+    width: 10px;
+    height: 10px;
+  }
+  *::-webkit-scrollbar-track {
+    background: transparent;
+  }
+  *::-webkit-scrollbar-thumb {
+    background-color: var(--color-border);
+    border: 3px solid transparent;
+    border-radius: 9999px;
+    background-clip: padding-box;
+  }
+  *::-webkit-scrollbar-thumb:hover {
+    background-color: var(--color-muted-foreground);
+  }
+  body {
+    @apply bg-background text-foreground antialiased;
+    font-family: var(--font-sans);
+  }
+  h1,
+  h2,
+  h3,
+  h4,
+  h5,
+  h6 {
+    font-family: var(--font-heading, var(--font-sans));
+  }
+  /* Keyboard hints read left to right in every locale: under dir="rtl" the
+     bidi algorithm would set "⌘K" as "K⌘" (the ⌘ is neutral). */
+  kbd {
+    direction: ltr;
+    unicode-bidi: isolate;
+  }
+  /* Icon weight — the Lucide stroke. The launch's look draws the thin 1.5
+     (the Appearance picker that varied it is retired; `--icon-stroke` stays
+     the one knob). */
+  svg.lucide {
+    stroke-width: var(--icon-stroke, 1.5);
+    color: var(--icon-app-color, currentColor);
+  }
+
+  [data-icon-color='foreground'] svg.lucide {
+    --icon-app-color: var(--color-foreground);
+  }
+  [data-icon-color='muted'] svg.lucide {
+    --icon-app-color: var(--color-muted-foreground);
+  }
+  [data-icon-color='primary'] svg.lucide {
+    --icon-app-color: var(--color-primary);
+  }
+  [data-icon-color='accent'] svg.lucide {
+    --icon-app-color: var(--color-primary);
+  }
+  [data-icon-color='destructive'] svg.lucide {
+    --icon-app-color: var(--color-destructive);
+  }
+
+  /* ── Pointer cursor on interactive elements ──
+     Tailwind v4 Preflight no longer forces `cursor: pointer` on <button>, so
+     buttons + headless Radix primitives (which set ARIA roles, not cursors)
+     would otherwise show the default arrow. Restore pointer affordance for the
+     whole app in one place; disabled controls keep the default cursor. */
+  button:not(:disabled),
+  [role='button']:not([aria-disabled='true']):not([data-disabled]),
+  [role='tab']:not([data-disabled]),
+  [role='menuitem']:not([data-disabled]),
+  [role='menuitemcheckbox']:not([data-disabled]),
+  [role='menuitemradio']:not([data-disabled]),
+  [role='option']:not([data-disabled]),
+  [role='switch']:not(:disabled):not([data-disabled]),
+  [role='radio']:not([data-disabled]),
+  [role='checkbox']:not(:disabled):not([data-disabled]),
+  summary {
+    cursor: pointer;
+  }
+}
+
+/* ── Floating corner surfaces (consent card, Report a bug trigger) ──
+   A shell that renders the mobile tab bar publishes its height here, so nothing
+   pinned to the bottom edge sits on top of primary navigation. `:has()` keeps it
+   declarative: no shell has to know which floating surfaces exist, and a screen
+   without a tab bar (login, onboarding) reserves nothing. The tab bar is
+   `md:hidden`, so the reservation ends at the same breakpoint. */
+:root:has([data-slot='mobile-nav']) {
+  /* The floating capsule (change-floating-tab-bar): 62px tall, lifted 12px off
+     the bottom — or, over a home indicator, the safe-area inset less 12px, the
+     way the iPhone tab bar sits over it. The bar reads both. */
+  --tab-bar-height: 3.875rem;
+  --tab-bar-gap: max(0.75rem, calc(env(safe-area-inset-bottom, 0px) - 0.75rem));
+  /* The capsule's top edge less the inset: each consumer adds
+     env(safe-area-inset-bottom) itself. */
+  --floating-bottom-offset: calc(
+    var(--tab-bar-gap) + var(--tab-bar-height) - env(safe-area-inset-bottom, 0px)
+  );
+}
+@media (min-width: 48rem) {
+  :root:has([data-slot='mobile-nav']) {
+    --floating-bottom-offset: 0rem;
+  }
+}
+/* The bar itself. Its material is drawn here rather than in utilities: one
+   rule is a fraction of the first-paint CSS the utility set costs (`pnpm
+   size`), and it mixes no colour (each `color-mix()` ships twice). Tokens
+   only, so every preset and dark mode follow. The nav's `::before` is the
+   scroll-edge fade (the nav takes no taps); the capsule is glass — a blurred
+   backdrop under its `::before` at 72%, which carries a top sheen — with an
+   inset hairline that takes none of the slots' 54px. In dark the card is the
+   page colour, so the glass lifts to the muted surface. */
+[data-slot='mobile-nav'] {
+  height: calc(var(--tab-bar-gap) + var(--tab-bar-height) + 1.5rem);
+}
+[data-slot='mobile-nav']::before,
+[data-slot='mobile-nav'] > [data-slot='floating-edge']::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  opacity: 0.9;
+  background: linear-gradient(transparent, var(--color-background));
+}
+[data-slot='mobile-nav'] > [data-slot='floating-edge'] {
+  --glass: var(--color-card);
+  --glass-sheen: var(--color-card);
+  bottom: var(--tab-bar-gap);
+  height: var(--tab-bar-height);
+  outline: 1px solid var(--color-border);
+  outline-offset: -1px;
+  -webkit-backdrop-filter: blur(24px) saturate(1.5);
+  backdrop-filter: blur(24px) saturate(1.5);
+}
+[data-slot='mobile-nav'] > [data-slot='floating-edge']::before {
+  opacity: 0.72;
+  background: linear-gradient(var(--glass-sheen), var(--glass) 33%);
+}
+.dark [data-slot='mobile-nav'] > [data-slot='floating-edge'] {
+  --glass: var(--color-muted);
+  --glass-sheen: var(--color-muted-strong);
+  outline-color: var(--color-border-strong);
+}
+/* The selection lens: a fifth of the bar per slot (`data-lens`), mirrored for
+   right-to-left, travelling like every glide — 240ms on the strong ease-in-out.
+   Reduced motion cuts the transition (below), so it lands at once. */
+[data-lens] {
+  inset-block: 0.25rem;
+  inset-inline-start: 0.25rem;
+  width: calc(20% - 0.1rem);
+  translate: calc(var(--lens, 0) * 100%);
+  /* translate, the tone's crossfade and the fade-out alike. */
+  transition: 240ms var(--ease-in-out-strong);
+}
+[dir='rtl'] [data-lens] {
+  translate: calc(var(--lens, 0) * -100%);
+}
+[data-lens='1'] {
+  --lens: 1;
+}
+[data-lens='2'] {
+  --lens: 2;
+}
+[data-lens='3'] {
+  --lens: 3;
+}
+[data-lens='4'] {
+  --lens: 4;
+}
+/* A pressed slot's icon and label dip to 95% and spring back — the press
+   every pressable has, a step deeper for a small icon target. */
+[data-slot='tab-content'] {
+  transition: scale 160ms var(--ease-out-strong);
+}
+@media (prefers-reduced-motion: no-preference) {
+  [data-slot='mobile-nav'] :active > [data-slot='tab-content'] {
+    scale: 0.95;
+  }
+}
+/* The phone bottom stack (app screens), bottom to top: tab bar →
+   notice pill (centre, +14px) → floating "New" (inline end, +16px) → upload
+   tray (inline end) → toasts (centre, top layer). A layer that is showing
+   publishes its height, and the one above adds it to its own bottom, so a
+   status pill never covers the "New" button and the tray never sits on
+   either. Two notices (an unverified email over another) publish both
+   heights. Phone only: from `md` the primary is back in the toolbar. */
+@media (max-width: 47.9375rem) {
+  :root:has([data-slot='notice-pill']) {
+    --floating-notice-height: 3.25rem;
+  }
+  :root:has([data-slot='notice-pill'] ~ [data-slot='notice-pill']) {
+    --floating-notice-height: 6.5rem;
+  }
+  :root:has([data-slot='fab']) {
+    --floating-fab-height: 3.75rem;
+  }
+}
+
+/* Below `sm` the consent card spans the width and can cover a page's last
+   control. It publishes its measured height (ConsentBanner) and whatever scrolls
+   reserves that much at its end, so the control can be scrolled clear. The
+   document scrolls on the auth/public layouts; the app shell scrolls `<main>`. */
+@media (max-width: 39.9375rem) {
+  body {
+    padding-bottom: var(--consent-card-height, 0px);
+  }
+  [data-slot='app-main'] {
+    padding-bottom: calc(
+      var(--floating-bottom-offset, 0rem) + env(safe-area-inset-bottom, 0px) + 0.75rem +
+        var(--consent-card-height, 0px)
+    );
+  }
+}
+
+/* The "Report a bug" trigger (shared/components/BugReport — our own since iteration
+   feat-bug-report-2026-10-13-dgnx, in place of Sentry's feedback widget). It owns the bottom-END
+   corner, 16px in, and lifts clear of the tab bar too. */
+[data-slot='feedback-trigger'] {
+  bottom: calc(
+    1rem + var(--floating-bottom-offset, 0rem) + env(safe-area-inset-bottom, 0px)
+  );
+  inset-inline-end: 1rem;
+}
+/* Below `sm` the consent card spans the full width, so the two would share a
+   corner and the trigger lands on top of "Accept". The consent decision is a
+   one-off, seconds-long state: the trigger simply waits for it. */
+@media (max-width: 39.9375rem) {
+  :root:has([data-slot='surface'][data-floating]) [data-slot='feedback-trigger'] {
+    display: none;
+  }
+}
+/* A floating "New" owns the same corner on a phone (a primary action beats a
+   feedback button), so the trigger steps aside while one is mounted. */
+@media (max-width: 47.9375rem) {
+  :root:has([data-slot='fab']) [data-slot='feedback-trigger'] {
+    display: none;
+  }
+}
+/* At every width the trigger also steps aside for:
+   - the upload tray, which takes the same corner while files are moving
+     (KICKOFF §3.5) — a seconds-long state, so the trigger waits for it, as it
+     does for the consent card, instead of sitting on the tray's last row;
+   - a MODAL surface, which owns the screen while it is open — the trigger sat
+     lit up over Settings, over a confirm, over the invite form. A side drawer
+     is as modal as a centred dialog, so the sheets and the phone sheets count
+     too. Keyed on the OVERLAY rather than the content: that is what marks a
+     surface as modal, so a popover or a menu (no scrim, page stays live) keeps
+     the trigger, which is right — nothing is being interrupted there. */
+:root:has(
+    [data-slot='upload-tray'],
+    [data-slot='dialog-overlay'],
+    [data-slot='alert-dialog-overlay'],
+    [data-slot='sheet-overlay'],
+    [data-slot='drawer-overlay']
+  )
+  [data-slot='feedback-trigger'] {
+  display: none;
+}
+
+/* The upload tray is drawn above the page at z 95 (as designed), in the same
+   bottom-end corner where every drawer and dialog puts its footer — so a
+   pending or failed upload sat over "Save" and took its clicks, expanded or
+   collapsed (QA PAT-01). While a MODAL surface is open the modal owns the
+   screen: the tray steps beneath the modal layer (overlays and panels are
+   z 50), dimmed by the scrim with its rows intact. Uploads carry on, the
+   tray's live status still announces, and Retry / Remove are back the moment
+   the modal closes. Keyed on the overlay, like the trigger above, so a popover
+   or a menu leaves the tray on top. Unlayered, so it outranks the `z-[95]`
+   utility. */
+:root:has(
+    [data-slot='dialog-overlay'],
+    [data-slot='alert-dialog-overlay'],
+    [data-slot='sheet-overlay'],
+    [data-slot='drawer-overlay']
+  )
+  [data-slot='upload-tray'] {
+  z-index: 40;
+}
+
+/* ── Accessibility: honour reduced-motion globally ──
+   Users who set "reduce motion" get a near-instant, motion-free experience
+   (page fades, overlay transitions and hover lifts are neutralised). */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+  /* A loader is the one motion that keeps moving, slower: one standing still
+     reads as a hang. */
+  [data-slot='spinner'] {
+    animation-duration: 2.4s !important;
+    animation-iteration-count: infinite !important;
+  }
+}

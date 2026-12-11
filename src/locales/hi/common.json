@@ -1,0 +1,270 @@
+{
+  "language": {
+    "openAria": "भाषा और क्षेत्रीय सेटिंग",
+    "heading": "भाषा",
+    "description": "UI पाठ आपके चुने हुए भाषा का अनुसरण करता है। तिथि, संख्या और मुद्रा के कार्ड नीचे हैं।",
+    "en": "English",
+    "es": "Español",
+    "zh": "中文",
+    "fr": "Français",
+    "de": "Deutsch",
+    "ja": "日本語",
+    "pt": "Português",
+    "ar": "العربية",
+    "hi": "हिन्दी",
+    "ko": "한국어",
+    "it": "Italiano",
+    "directionDescription": "इस डिवाइस पर बाएँ-से-दाएँ या दाएँ-से-बाएँ लेआउट बाध्य करें।"
+  },
+  "formatLocale": {
+    "heading": "क्षेत्रीय प्रारूप",
+    "description": "Intl तिथि, संख्या और मुद्रा आउटपुट — UI भाषा से स्वतंत्र।"
+  },
+  "dateTime": {
+    "heading": "तिथि और समय",
+    "description": "इस डिवाइस पर सहेजा जाता है — बदलाव ऐप की सभी तिथियों पर तुरंत लागू होते हैं।"
+  },
+  "timeZone": {
+    "heading": "समय क्षेत्र",
+    "preview": "समय क्षेत्र: {{value}}",
+    "device": "डिवाइस समय क्षेत्र"
+  },
+  "dateFormat": {
+    "heading": "तिथि और समय प्रारूप",
+    "auto": "लोकेल डिफ़ॉल्ट (संख्यात्मक)",
+    "short": "छोटा",
+    "medium": "मध्यम",
+    "long": "लंबा",
+    "full": "पूर्ण",
+    "iso": "ISO शैली (YYYY-MM-DD)",
+    "date": "केवल तिथि",
+    "time": "केवल समय",
+    "datetime": "तिथि + समय",
+    "previewDate": "तिथि और समय: {{value}}",
+    "previewNumber": "संख्या: {{value}}",
+    "previewRelative": "सापेक्ष: {{value}}",
+    "previewTime": "केवल समय: {{value}}"
+  },
+  "hourCycle": {
+    "heading": "घड़ी प्रारूप",
+    "auto": "लोकेल डिफ़ॉल्ट",
+    "h12": "12-घंटे (AM/PM)",
+    "h23": "24-घंटे"
+  },
+  "numberStyle": {
+    "heading": "संख्या प्रारूप",
+    "auto": "लोकेल डिफ़ॉल्ट",
+    "standard": "समूहित",
+    "compact": "संक्षिप्त (1.2M)",
+    "engineering": "इंजीनियरिंग",
+    "scientific": "वैज्ञानिक",
+    "description": "संख्या और मुद्रा आउटपुट — UI भाषा से स्वतंत्र।"
+  },
+  "currencyDisplay": {
+    "heading": "मुद्रा प्रदर्शन",
+    "auto": "लोकेल डिफ़ॉल्ट",
+    "symbol": "प्रतीक",
+    "narrowSymbol": "संकीर्ण प्रतीक",
+    "code": "ISO कोड",
+    "name": "मुद्रा नाम"
+  },
+  "currencyCode": {
+    "heading": "पूर्वावलोकन मुद्रा"
+  },
+  "direction": {
+    "ltr": "बाएँ से दाएँ",
+    "rtl": "दाएँ से बाएँ",
+    "heading": "पाठ दिशा",
+    "auto": "भाषा का पालन करें"
+  },
+  "firstDay": {
+    "saturday": "शनिवार",
+    "sunday": "रविवार",
+    "monday": "सोमवार"
+  },
+  "measurement": {
+    "metric": "मीट्रिक",
+    "imperial": "इंपीरियल"
+  },
+  "localePreview": {
+    "heading": "लाइव पूर्वावलोकन",
+    "currency": "मुद्रा: {{value}}",
+    "direction": "पाठ दिशा: {{value}}",
+    "firstDay": "सप्ताह की शुरुआत: {{value}}",
+    "measurement": "इकाइयाँ: {{value}}"
+  },
+  "versionUpdate": {
+    "title": "अपडेट उपलब्ध है",
+    "description": "ऐप का नया संस्करण तैयार है।",
+    "refresh": "अभी रीफ़्रेश करें",
+    "required": {
+      "title": "अपडेट ज़रूरी है",
+      "countdown": "{{time}} में फिर से लोड होगा",
+      "saveFirst": "अपना काम सेव करें, फिर अपडेट करें",
+      "announcement": "{{productName}} को एक ज़रूरी अपडेट चाहिए और यह {{time}} में फिर से लोड होगा। अभी अपना काम सेव करें।",
+      "updateNow": "अभी अपडेट करें"
+    }
+  },
+  "emptyState": {
+    "fallbackTitle": "यहाँ अभी कुछ नहीं है",
+    "filteredTitle": "कोई मेल नहीं",
+    "filteredHint": "इन फ़िल्टर से कुछ भी मेल नहीं खाता। सब कुछ फिर से देखने के लिए इन्हें हटाएँ।",
+    "clearFilters": "फ़िल्टर हटाएँ"
+  },
+  "a11y": {
+    "close": "बंद करें",
+    "loading": "लोड हो रहा है",
+    "loadingNamed": "{{name}} लोड हो रहा है…",
+    "loadingPage": "पेज लोड हो रहा है",
+    "toggleTheme": "थीम बदलें",
+    "rowsPerPage": "प्रति पृष्ठ पंक्तियाँ",
+    "goFirstPage": "पहला पृष्ठ",
+    "goPreviousPage": "पिछला पृष्ठ",
+    "goNextPage": "अगला पृष्ठ",
+    "goLastPage": "अंतिम पृष्ठ",
+    "selectAll": "सभी चुनें",
+    "copyAccountId": "खाता ID कॉपी करें",
+    "onboardingProgress": "ऑनबोर्डिंग प्रगति",
+    "mode": "मोड"
+  },
+  "appearance": {
+    "themeTitle": "थीम",
+    "themeLocked": "थीम आपके संगठन के कॉन्फ़िगरेशन द्वारा प्रबंधित है और इसे यहाँ बदला नहीं जा सकता।",
+    "modeTitle": "मोड",
+    "modeDescription": "इस डिवाइस पर सहेजा गया।"
+  },
+  "table": {
+    "searchPlaceholder": "खोजें...",
+    "empty": "कोई परिणाम नहीं।",
+    "sortBy": "{{column}} के अनुसार क्रमित करें",
+    "actions": "कार्रवाइयाँ",
+    "moreActions": "और कार्रवाइयाँ",
+    "columns": {
+      "trigger": "कॉलम दिखाएँ या छिपाएँ",
+      "title": "कॉलम · {{total}} में से {{shown}} दिख रहे हैं",
+      "showAll": "सभी कॉलम दिखाएँ",
+      "recommendedHides": "सुझाया गया सेट {{count}} छिपाता है",
+      "tapForRecommended": "सुझाए गए सेट के लिए फिर से टैप करें",
+      "allShown": "सभी {{count}} कॉलम दिख रहे हैं",
+      "hiddenCount": "{{count}} छिपे हुए",
+      "search": "कॉलम खोजें",
+      "shown": "{{total}} में से {{shown}} दिख रहे हैं",
+      "viewGroup": "दृश्य",
+      "columnsGroup": "कॉलम"
+    },
+    "fold": {
+      "showAll_one": "{{count}} कॉलम पंक्तियों में · सभी दिखाएँ",
+      "showAll_other": "{{count}} कॉलम पंक्तियों में · सभी दिखाएँ",
+      "showAllHint": "हर कॉलम को साथ-साथ दिखाएँ (बगल में स्क्रॉल होता है)",
+      "fitToWidth": "चौड़ाई में फ़िट करें",
+      "fitToWidthHint": "अतिरिक्त कॉलम को हर पंक्ति में समेटें"
+    },
+    "selection": {
+      "selectRow": "{{name}} चुनें",
+      "selected": "{{count}} चुने गए",
+      "selectAllCount": "सभी {{count}} चुनें",
+      "clear": "चयन हटाएँ",
+      "clearHint": "चयन हटाएँ · Esc",
+      "escape": "Esc",
+      "bulkActions": "सामूहिक कार्रवाइयाँ"
+    },
+    "length": {
+      "allLoaded": "सभी {{records}} लोड हो गए",
+      "loadingMore": "और {{records}} लोड हो रहे हैं"
+    },
+    "savedViews": {
+      "label": "सहेजे गए व्यू",
+      "apply": "व्यू लागू करें",
+      "remove": "व्यू हटाएँ",
+      "removed": "व्यू हटाया गया",
+      "defaultName": "मेरा व्यू"
+    }
+  },
+  "consent": {
+    "title": "कुकी सेटिंग्स",
+    "privacyChoices": "गोपनीयता विकल्प"
+  },
+  "confirm": {
+    "accept": "पुष्टि करें",
+    "cancel": "रद्द करें",
+    "fallbackDescription": "कृपया इस कार्रवाई की पुष्टि करें।"
+  },
+  "picker": {
+    "placeholder": "चुनें…",
+    "search": "{{label}} खोजें",
+    "searchDefault": "खोजें",
+    "escKey": "Esc",
+    "options": "विकल्प",
+    "recent": "हाल के",
+    "all": "सभी",
+    "create": "“{{query}}” बनाएँ",
+    "createNamed": "{{label}} “{{query}}”",
+    "createFull": "नया {{label}}",
+    "createFullQuery": "{{label}} · “{{query}}”",
+    "fullDetails": "पूरा विवरण",
+    "empty": "अभी चुनने के लिए कुछ नहीं है",
+    "noResults": "“{{query}}” के लिए कोई नतीजा नहीं",
+    "noResultsHint": "वर्तनी जाँचें या कम अक्षर आज़माएँ",
+    "noResultsRemoteHint": "नाम, फ़ोन नंबर या ID आज़माएँ",
+    "loadingMore": "और लोड हो रहे हैं",
+    "clear": "साफ़ करें",
+    "triggerLabel": "{{label}} · {{value}}",
+    "date": {
+      "label": "तारीख",
+      "placeholder": "तारीख चुनें",
+      "search": "तारीख लिखें · 12 sep, 2w, fri",
+      "today": "आज",
+      "tomorrow": "आने वाला कल",
+      "yesterday": "बीता कल",
+      "comingUp": "आने वाले",
+      "relative": "{{relative}} · {{date}}"
+    },
+    "time": {
+      "label": "समय",
+      "placeholder": "समय चुनें"
+    }
+  },
+  "unsavedChanges": {
+    "title": "परिवर्तन छोड़ें?",
+    "description": "आपके परिवर्तन सहेजे नहीं गए हैं और खो जाएँगे।",
+    "discard": "छोड़ें",
+    "keepEditing": "संपादन जारी रखें"
+  },
+  "uploadTray": {
+    "label": "अपलोड",
+    "uploading": "{{total}} में से {{left}} अपलोड हो रहे हैं…",
+    "complete": "सभी अपलोड पूरे हुए",
+    "failed_one": "{{count}} अपलोड विफल रहा",
+    "failed_other": "{{count}} अपलोड विफल रहे",
+    "skipped_one": "{{limit}} से बड़ी {{count}} फ़ाइल छोड़ी गई",
+    "skipped_other": "{{limit}} से बड़ी {{count}} फ़ाइलें छोड़ी गईं",
+    "show": "अपलोड दिखाएँ",
+    "hide": "अपलोड छिपाएँ",
+    "uploadFailed": "अपलोड नहीं हो सका",
+    "attachFailed": "संलग्न नहीं हो सका",
+    "retry": "{{name}} फिर से आज़माएँ",
+    "remove": "{{name}} हटाएँ",
+    "stoppedBySwitch": "अपलोड रुक गए · आपने वर्कस्पेस बदल दिया",
+    "size": {
+      "kilobytes": "{{value}} KB",
+      "megabytes": "{{value}} MB"
+    }
+  },
+  "splash": {
+    "label": "{{productName}} लोड हो रहा है",
+    "greeting": {
+      "morning": "सुप्रभात, {{name}}",
+      "afternoon": "शुभ दोपहर, {{name}}",
+      "evening": "शुभ संध्या, {{name}}"
+    },
+    "ticker": {
+      "opening": "{{weekday}} का शेड्यूल खोला जा रहा है",
+      "syncing": "आपका वर्कस्पेस सिंक हो रहा है",
+      "ready": "सब तैयार है"
+    },
+    "offline": {
+      "message": "{{productName}} से कनेक्ट नहीं हो पा रहा · इंटरनेट कनेक्शन जाँचें",
+      "retry": "फिर कोशिश करें"
+    }
+  }
+}

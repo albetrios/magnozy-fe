@@ -1,0 +1,70 @@
+{
+  "manifest": {
+    "title": "Onboarding"
+  },
+  "steps": {
+    "welcome": {
+      "title": "Willkommen an Bord",
+      "description": "Richten wir Ihr Konto in wenigen Schritten ein."
+    },
+    "profile": {
+      "title": "Über Sie",
+      "description": "Erzählen Sie uns ein wenig über sich."
+    },
+    "workspace": {
+      "title": "Ihr Arbeitsbereich",
+      "description": "Benennen Sie die Organisation, die Sie erstellen möchten."
+    },
+    "done": {
+      "title": "Alles bereit",
+      "description": "Prüfen und zum Arbeitsbereich wechseln."
+    }
+  },
+  "welcome": {
+    "body": "Wir helfen Ihnen, Ihr Profil einzurichten und Ihre erste Organisation zu erstellen. Es dauert nur eine Minute.",
+    "bodyPersonal": "Wir helfen Ihnen, Ihr Profil einzurichten und Ihren Arbeitsbereich zu personalisieren. Es dauert nur eine Minute."
+  },
+  "profile": {
+    "firstNameLabel": "Vorname",
+    "firstNamePlaceholder": "Ada",
+    "lastNameLabel": "Nachname",
+    "lastNamePlaceholder": "Lovelace"
+  },
+  "workspace": {
+    "organizationNameLabel": "Organisationsname",
+    "organizationNamePlaceholder": "Acme Inc.",
+    "slugLabel": "Arbeitsbereichs-URL (optional)",
+    "slugPlaceholder": "acme",
+    "urlPreview": "Ihr Arbeitsbereich ist erreichbar unter <1>{{productDomain}}/{{slug}}</1>",
+    "slugFallback": "ihr-arbeitsbereich",
+    "slugInvalid": "Nur Kleinbuchstaben, Zahlen und Bindestriche verwenden."
+  },
+  "done": {
+    "nameLabel": "Name",
+    "organizationLabel": "Organisation",
+    "emptyValue": "—"
+  },
+  "actions": {
+    "back": "Zurück",
+    "continue": "Weiter",
+    "enterWorkspace": "Zum Arbeitsbereich",
+    "settingUp": "Wird eingerichtet…"
+  },
+  "defaults": {
+    "organizationName": "Meine Organisation"
+  },
+  "toast": {
+    "finishSuccess": "Willkommen! Ihr Arbeitsbereich ist bereit.",
+    "finishError": "Beim Abschließen der Einrichtung ist etwas schiefgelaufen. Bitte erneut versuchen.",
+    "profileSaveFailed": "Ihr Name konnte nicht gespeichert werden. Ihr Workspace ist bereit – ergänzen Sie ihn in den Einstellungen."
+  },
+  "session": {
+    "loadError": "Deine Kontoeinrichtung konnte nicht geladen werden. Prüfe deine Verbindung und versuche es erneut."
+  },
+  "guard": {
+    "title": "Onboarding verlassen?",
+    "description": "Ihr Fortschritt wird lokal gespeichert, aber jetzt zu verlassen kann die Einrichtung unterbrechen.",
+    "discard": "Verlassen",
+    "stay": "Bleiben"
+  }
+}

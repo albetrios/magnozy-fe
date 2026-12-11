@@ -1,0 +1,148 @@
+{
+  "a11y": {
+    "skipToMain": "メインコンテンツへスキップ"
+  },
+  "app": {
+    "search": "検索",
+    "searchShortcutMac": "⌘K",
+    "searchShortcutWindows": "Ctrl+K",
+    "userFallback": "ユーザー",
+    "settings": "設定",
+    "logOut": "ログアウト",
+    "workspaceSwitch": {
+      "preparing": "ワークスペースを準備しています",
+      "loadingAccess": "メンバーと権限を読み込んでいます",
+      "almostReady": "まもなく完了します"
+    },
+    "orgSwitcher": {
+      "selectPlaceholder": "組織を選択",
+      "triggerLabel": "組織を切り替え — 現在: {{name}}",
+      "personal": "個人",
+      "yourOrganizations": "あなたの組織",
+      "organizations": "組織",
+      "addOrganization": "組織を追加",
+      "invited": "招待",
+      "invitedRow": "招待中 · {{roles}}",
+      "invitationCount": "招待: {{count}}",
+      "defaultBadge": "既定"
+    },
+    "signInWorkspace": {
+      "menuLabel": "サインイン時に開く",
+      "lastUsed": "前回使用",
+      "automatic": "最後に使ったワークスペース",
+      "automaticHint": "ワークスペースを移動すると変わります",
+      "savedWorkspace": "サインイン時に{{name}}を開きます",
+      "savedAutomatic": "サインイン時に最後に使ったワークスペースが開きます"
+    },
+    "notifications": {
+      "title": "通知",
+      "ariaWithUnread": "通知、未読 {{count}} 件",
+      "ariaDefault": "通知",
+      "newBadge": "新着 {{count}} 件",
+      "markAllRead": "すべて既読にする",
+      "loadError": "通知を読み込めませんでした。もう一度お試しください。",
+      "retry": "再試行",
+      "emptyTitle": "通知はありません",
+      "emptyDescription": "アカウントと組織に関する更新がここに表示されます。",
+      "markRead": "既読にする",
+      "settingsLink": "通知設定"
+    },
+    "commandPalette": {
+      "ariaLabel": "コマンドメニュー",
+      "placeholder": "検索または移動…",
+      "empty": "結果が見つかりません。",
+      "groups": {
+        "theme": "テーマ",
+        "account": "アカウント",
+        "organizations": "組織",
+        "shortcuts": "ショートカット"
+      },
+      "userSettings": "ユーザー設定",
+      "organizationSettings": "組織設定",
+      "lightMode": "ライトモード",
+      "darkMode": "ダークモード",
+      "systemTheme": "システムテーマ",
+      "settings": "設定",
+      "logOut": "ログアウト",
+      "openShortcuts": "キーボードショートカット",
+      "switchOrganization": "{{name}} に切り替え",
+      "currentOrganization": "{{name}}（現在）"
+    },
+    "shortcuts": {
+      "title": "キーボードショートカット",
+      "description": "ナビゲーションと操作のクイックリファレンス。",
+      "commandPalette": "コマンドパレットを開く",
+      "showShortcuts": "キーボードショートカットを表示",
+      "showShortcutsAlt": "キーボードショートカットを表示（代替）",
+      "allSections": "すべてのセクションを開く・閉じる",
+      "jumpToSection": "セクションへ移動",
+      "listSearch": "リストを検索",
+      "listRows": "次または前の行（リスト内）",
+      "closeDialog": "ダイアログを閉じる",
+      "saveForm": "開いているフォームを保存",
+      "dictate": "入力中の欄に音声で入力"
+    },
+    "planAccess": {
+      "grace": "ワークスペースのプランが有効ではありません。{{date}} にレコードは閲覧のみになります。",
+      "readOnly": "閲覧のみ — ワークスペースのプランが有効ではないため、レコードを変更できません。ロックを解除するにはプランを選んでください。",
+      "choosePlan": "プランを選択"
+    },
+    "emailVerify": {
+      "message": "アカウントを保護するため、メールを確認してください。",
+      "resend": "メールを再送信",
+      "sending": "送信中…",
+      "sent": "送信済み",
+      "notifySuccess": "確認メールを送信しました — 受信トレイを確認してください。",
+      "notifyError": "メールを再送信できませんでした。"
+    },
+    "sessionTimeout": {
+      "title": "セッションの期限切れが近づいています",
+      "description": "非アクティブのため、セッションは {{countdown}} 後に期限切れになります。「サインインを維持」をクリックして続行してください。",
+      "signOut": "サインアウト",
+      "staySignedIn": "サインインを維持",
+      "signingOut": "サインアウトしています…",
+      "signingOutDescription": "セッションを安全に終了しています。サインインページに移動します。"
+    },
+    "orgCreate": {
+      "namePlaceholder": "Acme Inc.",
+      "slugPlaceholder": "acme",
+      "title": "組織を作成",
+      "nameLabel": "組織名",
+      "slugLabel": "ワークスペース URL（任意）",
+      "submit": "組織を作成",
+      "submitting": "作成中…",
+      "cancel": "キャンセル"
+    },
+    "theme": {
+      "light": "ライト",
+      "dark": "ダーク",
+      "system": "システム"
+    },
+    "sectionBar": {
+      "nav": "セクション",
+      "allSections": "すべてのセクション",
+      "allSectionsTitle": "すべてのセクション (G)",
+      "more": "その他",
+      "morePinned": "その他の固定セクション",
+      "tabTitle": "{{section}} · {{description}}",
+      "searchLabel": "検索または移動 (Command K)",
+      "searchTitleMac": "検索または移動… (⌘K)",
+      "searchTitleWindows": "検索または移動… (Ctrl K)",
+      "searchPlaceholder": "検索または移動…",
+      "pin": "バーに固定",
+      "unpin": "バーから固定解除",
+      "pinAria": "バーに固定 · {{section}}",
+      "unpinAria": "バーから固定解除 · {{section}}",
+      "pinFooter": "固定するとバーに残ります",
+      "keysHint": "G · 1–9",
+      "account": "アカウント",
+      "avatarLabel": "{{name}} · {{status}}",
+      "switchWorkspace": "ワークスペースを切り替え",
+      "security": "セキュリティ",
+      "billing": "請求",
+      "devices": "デバイス",
+      "appearance": "外観",
+      "appearanceLanguage": "外観と言語"
+    }
+  }
+}

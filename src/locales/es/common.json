@@ -1,0 +1,273 @@
+{
+  "language": {
+    "openAria": "Idioma y configuración regional",
+    "heading": "Idioma",
+    "description": "El texto de la IU sigue el idioma que elijas. Fechas, números y moneda tienen sus propias tarjetas debajo.",
+    "en": "English",
+    "es": "Español",
+    "zh": "中文",
+    "fr": "Français",
+    "de": "Deutsch",
+    "ja": "日本語",
+    "pt": "Português",
+    "ar": "العربية",
+    "hi": "हिन्दी",
+    "ko": "한국어",
+    "it": "Italiano",
+    "directionDescription": "Fuerza el diseño de izquierda a derecha o de derecha a izquierda en este dispositivo."
+  },
+  "formatLocale": {
+    "heading": "Región de formato",
+    "description": "Formato Intl de fechas, números y moneda, independiente del idioma de la interfaz."
+  },
+  "dateTime": {
+    "heading": "Fecha y hora",
+    "description": "Se guarda en este dispositivo — los cambios se aplican al instante en todas las fechas."
+  },
+  "timeZone": {
+    "heading": "Zona horaria",
+    "preview": "Zona horaria: {{value}}",
+    "device": "Zona horaria del dispositivo"
+  },
+  "dateFormat": {
+    "heading": "Formato de fecha y hora",
+    "auto": "Predeterminado del idioma (numérico)",
+    "short": "Corto",
+    "medium": "Medio",
+    "long": "Largo",
+    "full": "Completo",
+    "iso": "Estilo ISO (AAAA-MM-DD)",
+    "date": "Solo fecha",
+    "time": "Solo hora",
+    "datetime": "Fecha + hora",
+    "previewDate": "Fecha y hora: {{value}}",
+    "previewNumber": "Número: {{value}}",
+    "previewRelative": "Relativo: {{value}}",
+    "previewTime": "Solo hora: {{value}}"
+  },
+  "hourCycle": {
+    "heading": "Formato de reloj",
+    "auto": "Predeterminado del idioma",
+    "h12": "12 horas (AM/PM)",
+    "h23": "24 horas"
+  },
+  "numberStyle": {
+    "heading": "Formato numérico",
+    "auto": "Predeterminado del idioma",
+    "standard": "Agrupado",
+    "compact": "Compacto (1,2 M)",
+    "engineering": "Ingeniería",
+    "scientific": "Científico",
+    "description": "Salida de números y moneda — independiente del idioma de la IU."
+  },
+  "currencyDisplay": {
+    "heading": "Visualización de moneda",
+    "auto": "Predeterminado del idioma",
+    "symbol": "Símbolo",
+    "narrowSymbol": "Símbolo estrecho",
+    "code": "Código ISO",
+    "name": "Nombre de la moneda"
+  },
+  "currencyCode": {
+    "heading": "Moneda de vista previa"
+  },
+  "direction": {
+    "ltr": "De izquierda a derecha",
+    "rtl": "De derecha a izquierda",
+    "heading": "Dirección del texto",
+    "auto": "Seguir el idioma"
+  },
+  "firstDay": {
+    "saturday": "Sábado",
+    "sunday": "Domingo",
+    "monday": "Lunes"
+  },
+  "measurement": {
+    "metric": "Métrico",
+    "imperial": "Imperial (EE. UU.)"
+  },
+  "localePreview": {
+    "heading": "Vista previa en vivo",
+    "currency": "Moneda: {{value}}",
+    "direction": "Dirección del texto: {{value}}",
+    "firstDay": "La semana empieza: {{value}}",
+    "measurement": "Unidades: {{value}}"
+  },
+  "versionUpdate": {
+    "title": "Actualización disponible",
+    "description": "Ya está lista una nueva versión de la aplicación.",
+    "refresh": "Actualizar ahora",
+    "required": {
+      "title": "Actualización obligatoria",
+      "countdown": "Se recargará en {{time}}",
+      "saveFirst": "Guarda tu trabajo y actualiza",
+      "announcement": "{{productName}} necesita una actualización importante y se recargará en {{time}}. Guarda tu trabajo ahora.",
+      "updateNow": "Actualizar ahora"
+    }
+  },
+  "emptyState": {
+    "fallbackTitle": "Aún no hay nada aquí",
+    "filteredTitle": "Sin coincidencias",
+    "filteredHint": "Nada coincide con estos filtros. Bórralos para volver a verlo todo.",
+    "clearFilters": "Borrar filtros"
+  },
+  "a11y": {
+    "close": "Cerrar",
+    "loading": "Cargando",
+    "loadingNamed": "Cargando {{name}}…",
+    "loadingPage": "Cargando página",
+    "toggleTheme": "Cambiar tema",
+    "rowsPerPage": "Filas por página",
+    "goFirstPage": "Ir a la primera página",
+    "goPreviousPage": "Ir a la página anterior",
+    "goNextPage": "Ir a la página siguiente",
+    "goLastPage": "Ir a la última página",
+    "selectAll": "Seleccionar todo",
+    "copyAccountId": "Copiar ID de cuenta",
+    "onboardingProgress": "Progreso de incorporación",
+    "mode": "Modo"
+  },
+  "appearance": {
+    "themeTitle": "Tema",
+    "themeLocked": "El tema lo gestiona la configuración de tu organización y no se puede cambiar aquí.",
+    "modeTitle": "Modo",
+    "modeDescription": "Guardado en este dispositivo."
+  },
+  "table": {
+    "searchPlaceholder": "Buscar...",
+    "empty": "Sin resultados.",
+    "sortBy": "Ordenar por {{column}}",
+    "actions": "Acciones",
+    "moreActions": "Más acciones",
+    "columns": {
+      "trigger": "Mostrar u ocultar columnas",
+      "title": "Columnas · {{shown}} de {{total}} visibles",
+      "showAll": "Mostrar todas las columnas",
+      "recommendedHides": "El conjunto recomendado oculta {{count}}",
+      "tapForRecommended": "Toca de nuevo para el conjunto recomendado",
+      "allShown": "Las {{count}} columnas visibles",
+      "hiddenCount": "{{count}} ocultas",
+      "search": "Buscar columnas",
+      "shown": "{{shown}} de {{total}} visibles",
+      "viewGroup": "Vista",
+      "columnsGroup": "Columnas"
+    },
+    "fold": {
+      "showAll_one": "{{count}} columna en filas · Mostrar todo",
+      "showAll_many": "{{count}} columnas en filas · Mostrar todo",
+      "showAll_other": "{{count}} columnas en filas · Mostrar todo",
+      "showAllHint": "Mostrar todas las columnas lado a lado (desplaza en horizontal)",
+      "fitToWidth": "Ajustar al ancho",
+      "fitToWidthHint": "Plegar las columnas extra en cada fila"
+    },
+    "selection": {
+      "selectRow": "Seleccionar {{name}}",
+      "selected": "{{count}} seleccionados",
+      "selectAllCount": "Seleccionar los {{count}}",
+      "clear": "Borrar selección",
+      "clearHint": "Borrar selección · Esc",
+      "escape": "Esc",
+      "bulkActions": "Acciones en bloque"
+    },
+    "length": {
+      "allLoaded": "Todos los {{records}} cargados",
+      "loadingMore": "Cargando más {{records}}"
+    },
+    "savedViews": {
+      "label": "Vistas guardadas",
+      "apply": "Aplicar vista",
+      "remove": "Quitar vista",
+      "removed": "Vista quitada",
+      "defaultName": "Mi vista"
+    }
+  },
+  "consent": {
+    "title": "Configuración de cookies",
+    "privacyChoices": "Opciones de privacidad"
+  },
+  "confirm": {
+    "accept": "Confirmar",
+    "cancel": "Cancelar",
+    "fallbackDescription": "Confirma esta acción."
+  },
+  "picker": {
+    "placeholder": "Seleccionar…",
+    "search": "Buscar {{label}}",
+    "searchDefault": "Buscar",
+    "escKey": "Esc",
+    "options": "Opciones",
+    "recent": "Recientes",
+    "all": "Todos",
+    "create": "Crear «{{query}}»",
+    "createNamed": "{{label}} «{{query}}»",
+    "createFull": "Nuevo: {{label}}",
+    "createFullQuery": "{{label}} · «{{query}}»",
+    "fullDetails": "todos los detalles",
+    "empty": "Aún no hay nada para elegir",
+    "noResults": "No hay resultados para «{{query}}»",
+    "noResultsHint": "Revisa la ortografía o prueba con menos letras",
+    "noResultsRemoteHint": "Prueba con un nombre, un número de teléfono o un ID",
+    "loadingMore": "Cargando más",
+    "clear": "Borrar",
+    "triggerLabel": "{{label}} · {{value}}",
+    "date": {
+      "label": "Fecha",
+      "placeholder": "Elige una fecha",
+      "search": "Escribe una fecha · 12 sep, 2w, vie",
+      "today": "Hoy",
+      "tomorrow": "Mañana",
+      "yesterday": "Ayer",
+      "comingUp": "Próximamente",
+      "relative": "{{relative}} · {{date}}"
+    },
+    "time": {
+      "label": "Hora",
+      "placeholder": "Elige una hora"
+    }
+  },
+  "unsavedChanges": {
+    "title": "¿Descartar los cambios?",
+    "description": "Tus cambios no se han guardado y se perderán.",
+    "discard": "Descartar",
+    "keepEditing": "Seguir editando"
+  },
+  "uploadTray": {
+    "label": "Subidas",
+    "uploading": "Subiendo {{left}} de {{total}}…",
+    "complete": "Todas las subidas completadas",
+    "failed_one": "{{count}} subida fallida",
+    "failed_many": "{{count}} subidas fallidas",
+    "failed_other": "{{count}} subidas fallidas",
+    "skipped_one": "{{count}} archivo de más de {{limit}} omitido",
+    "skipped_many": "{{count}} archivos de más de {{limit}} omitidos",
+    "skipped_other": "{{count}} archivos de más de {{limit}} omitidos",
+    "show": "Mostrar subidas",
+    "hide": "Ocultar subidas",
+    "uploadFailed": "No se pudo subir",
+    "attachFailed": "No se pudo adjuntar",
+    "retry": "Reintentar {{name}}",
+    "remove": "Quitar {{name}}",
+    "stoppedBySwitch": "Subidas detenidas · cambiaste de espacio de trabajo",
+    "size": {
+      "kilobytes": "{{value}} KB",
+      "megabytes": "{{value}} MB"
+    }
+  },
+  "splash": {
+    "label": "Cargando {{productName}}",
+    "greeting": {
+      "morning": "Buenos días, {{name}}",
+      "afternoon": "Buenas tardes, {{name}}",
+      "evening": "Buenas noches, {{name}}"
+    },
+    "ticker": {
+      "opening": "Abriendo la agenda del {{weekday}}",
+      "syncing": "Sincronizando tu espacio de trabajo",
+      "ready": "Todo listo"
+    },
+    "offline": {
+      "message": "No se puede conectar con {{productName}} · revisa la conexión a internet",
+      "retry": "Reintentar"
+    }
+  }
+}

@@ -1,0 +1,179 @@
+import { ERRORS_KEYS, ERRORS_NS } from '@/lib/i18n/errors.constants.ts';
+import i18n from '@/lib/i18n/i18n.ts';
+import { isLikelyI18nKey } from '@/lib/i18n/translate-form-message.ts';
+import { AUTH_KEYS, AUTH_NS } from '@/shared/auth/auth-shell.constants.ts';
+
+import { AppError } from './AppError.ts';
+import { FRONTEND_ERROR_CODES } from './frontend-error-codes.ts';
+import { isHttpError } from './HttpError.ts';
+
+function tErrors(key: string): string {
+  return i18n.t(key, { ns: ERRORS_NS });
+}
+
+function tAuth(key: string): string {
+  return i18n.t(key, { ns: AUTH_NS });
+}
+
+const BE_ERROR_DETAIL_TO_AUTH_KEY: Record<string, string> = {
+  'errors:invalidOrExpiredVerificationCode':
+    AUTH_KEYS.login.errors.invalidVerificationCode,
+};
+
+const CODE_TO_AUTH_KEY: Record<string, string> = {
+  [FRONTEND_ERROR_CODES.AUTH_INVALID_CREDENTIALS]:
+    AUTH_KEYS.login.errors.invalidCredentials,
+  invalid_credentials: AUTH_KEYS.login.errors.invalidCredentials,
+  [FRONTEND_ERROR_CODES.AUTH_MFA_UNSUPPORTED]: AUTH_KEYS.apiErrors.mfaUnsupported,
+  [FRONTEND_ERROR_CODES.AUTH_OAUTH_NO_REDIRECT]: AUTH_KEYS.apiErrors.oauthNoRedirect,
+  [FRONTEND_ERROR_CODES.AUTH_PASSKEY_ALREADY_REGISTERED]:
+    AUTH_KEYS.apiErrors.passkeyAlreadyRegistered,
+  [FRONTEND_ERROR_CODES.AUTH_PASSKEY_CANCELLED]: AUTH_KEYS.apiErrors.passkeyCancelled,
+  [FRONTEND_ERROR_CODES.AUTH_PASSKEY_UNAVAILABLE]: AUTH_KEYS.auth.errors.passkeyBackend,
+  [FRONTEND_ERROR_CODES.INVITE_INVALID_OR_EXPIRED]:
+    AUTH_KEYS.acceptInvite.errors.invalidOrExpired,
+  [FRONTEND_ERROR_CODES.MEMBER_ROLE_REQUIRED]:
+    ERRORS_KEYS.frontend.organization.roleRequired,
+  // The upload flow's own failures (`uploads-api.ts`) — before these, a refused or blocked
+  // storage write toasted its bare code, or the raw English "Network request failed".
+  [FRONTEND_ERROR_CODES.UPLOAD_STORAGE_UNREACHABLE]:
+    ERRORS_KEYS.frontend.upload.storageUnreachable,
+  [FRONTEND_ERROR_CODES.UPLOAD_STORAGE_REJECTED]:
+    ERRORS_KEYS.frontend.upload.storageRejected,
+  [FRONTEND_ERROR_CODES.UPLOAD_NOT_CONFIRMED]: ERRORS_KEYS.frontend.upload.notConfirmed,
+  [FRONTEND_ERROR_CODES.UPLOAD_INVALID_FILE_NAME]:
+    ERRORS_KEYS.frontend.upload.invalidFileName,
+  // A write an organization switch overtook (`core/http/fetch-client.ts`, `uploads-api.ts`): it was
+  // refused under the token the switch retired, never sent again under the next organization's — said
+  // as such, not as the 401's "Your session has expired".
+  [FRONTEND_ERROR_CODES.WORKSPACE_SWITCHED]:
+    ERRORS_KEYS.frontend.workspaceSwitched.notSaved,
+};
+
+/**
+ * meepzo-be's `error.reason` on the `403` that refuses an organization write while the organization's plan
+ * is not active (`plan_access.state` `read_only`).
+ */
+export const ORGANIZATION_READ_ONLY_REASON = 'organization_read_only';
+
+/**
+ * meepzo-be `error.reason` codes said in our own words (the `errors` namespace) instead of the
+ * server's English `detail`.
+ */
+const REASON_TO_ERRORS_KEY: Record<string, string> = {
+  record_changed: ERRORS_KEYS.api.recordChanged,
+  missing_permission: ERRORS_KEYS.api.reasons.missingPermission,
+  owner_membership_fixed: ERRORS_KEYS.api.reasons.ownerMembershipFixed,
+  owner_cannot_leave: ERRORS_KEYS.api.reasons.ownerCannotLeave,
+  owner_role_fixed: ERRORS_KEYS.api.reasons.ownerRoleFixed,
+  system_role_fixed: ERRORS_KEYS.api.reasons.systemRoleFixed,
+  role_locked: ERRORS_KEYS.api.reasons.roleLocked,
+  seat_limit_reached: ERRORS_KEYS.api.reasons.seatLimitReached,
+  membership_already_exists: ERRORS_KEYS.api.reasons.membershipAlreadyExists,
+  organization_slug_exists: ERRORS_KEYS.api.reasons.organizationSlugExists,
+  disposable_email: ERRORS_KEYS.api.reasons.disposableEmail,
+  // An organization write refused because the organization's plan is not active (403). Any other 403 keeps
+  // the server's detail or the generic permission message.
+  [ORGANIZATION_READ_ONLY_REASON]: ERRORS_KEYS.api.reasons.organizationReadOnly,
+};
+
+function translateKey(key: string): string {
+  if (key.startsWith('frontend.')) {
+    return tErrors(key);
+  }
+  return tAuth(key);
+}
+
+function resolveByCode(code: string): string | undefined {
+  const authKey = CODE_TO_AUTH_KEY[code];
+  return authKey ? translateKey(authKey) : undefined;
+}
+
+function resolveOAuthNoRedirect(message: string): string | undefined {
+  const match = /^Could not start (.+) sign-in \(no redirect URL\)\.$/.exec(message);
+  if (!match?.[1]) return undefined;
+  return i18n.t(AUTH_KEYS.apiErrors.oauthNoRedirect, {
+    ns: AUTH_NS,
+    provider: match[1],
+  });
+}
+
+function resolveI18nKeyMessage(message: string): string | undefined {
+  if (!isLikelyI18nKey(message)) return undefined;
+  if (i18n.exists(message, { ns: AUTH_NS })) {
+    return tAuth(message);
+  }
+  if (i18n.exists(message, { ns: ERRORS_NS })) {
+    return tErrors(message);
+  }
+  return undefined;
+}
+
+function resolveBeErrorDetail(message: string): string | undefined {
+  const authKey = BE_ERROR_DETAIL_TO_AUTH_KEY[message];
+  return authKey ? translateKey(authKey) : undefined;
+}
+
+function resolveErrorMessage(message: string): string | undefined {
+  return (
+    resolveBeErrorDetail(message) ??
+    resolveOAuthNoRedirect(message) ??
+    resolveI18nKeyMessage(message)
+  );
+}
+
+function resolveHttpReason(error: unknown): string | undefined {
+  if (!isHttpError(error)) return undefined;
+  const body = error.data as
+    { error?: { reason?: string; detail?: string } } | null | undefined;
+  const reason = body?.error?.reason;
+  if (typeof reason === 'string') {
+    const errorsKey = REASON_TO_ERRORS_KEY[reason];
+    if (errorsKey) return tErrors(errorsKey);
+    const fromReason = resolveByCode(reason);
+    if (fromReason) return fromReason;
+  }
+  const detail = body?.error?.detail;
+  return typeof detail === 'string' ? resolveBeErrorDetail(detail) : undefined;
+}
+
+/**
+ * Map a known frontend / auth error code or recognized error message to a localized
+ * string. Returns `undefined` when the error should fall through to HTTP handling.
+ */
+export function resolveKnownFrontendError(error: unknown): string | undefined {
+  if (error instanceof AppError) {
+    const fromCode = resolveByCode(error.code);
+    if (fromCode) return fromCode;
+    if (error.message) {
+      return resolveErrorMessage(error.message);
+    }
+  }
+
+  if (isHttpError(error)) {
+    const fromReason = resolveHttpReason(error);
+    if (fromReason) return fromReason;
+    return undefined;
+  }
+
+  if (error instanceof Error) {
+    return resolveErrorMessage(error.message);
+  }
+
+  return undefined;
+}
+
+/** User-facing message for inline forms and toasts — prefers locale over raw English. */
+export function mapFrontendError(
+  error: unknown,
+  fallbackKey = ERRORS_KEYS.api.fallback,
+): string {
+  const known = resolveKnownFrontendError(error);
+  if (known) return known;
+
+  if (error instanceof Error && error.message) {
+    return error.message;
+  }
+
+  return tErrors(fallbackKey);
+}

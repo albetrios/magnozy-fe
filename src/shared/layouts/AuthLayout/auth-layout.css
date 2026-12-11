@@ -1,0 +1,63 @@
+/* The sign-in screen's layout (AuthLayout). Loaded with the lazy auth layout
+   chunk, never on the first paint (the initial-CSS budget): these rules are
+   this one screen's, so they ride its chunk — the same split as
+   `bug-report.css`. Spacing is `--spacing` steps, so the Density axis still
+   reaches it.
+
+   One column — the header, the form, the footer. The boot frame in index.html
+   draws this outline before the app loads (`app-boot-frame-login`); the two
+   move together. */
+
+.auth-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: auto 1fr auto;
+  grid-template-areas:
+    'header'
+    'main'
+    'footer';
+}
+
+.auth-layout-header {
+  grid-area: header;
+}
+.auth-layout-main {
+  grid-area: main;
+  display: grid;
+  align-items: start;
+  padding: calc(var(--spacing) * 9) calc(var(--spacing) * 5) calc(var(--spacing) * 10);
+}
+.auth-layout-block {
+  width: 100%;
+  max-width: 24rem;
+  margin-inline: auto;
+}
+.auth-layout-footer {
+  grid-area: footer;
+  justify-content: center;
+}
+.auth-layout-copyright {
+  display: none;
+}
+
+@media (min-width: 68.75rem) {
+  .auth-layout-header {
+    padding-inline: calc(var(--spacing) * 10) calc(var(--spacing) * 8);
+  }
+  .auth-layout-main {
+    align-items: center;
+  }
+  .auth-layout-footer {
+    justify-content: space-between;
+    padding-inline: calc(var(--spacing) * 10) calc(var(--spacing) * 8);
+  }
+  .auth-layout-copyright {
+    display: inline;
+  }
+}
+
+@media (min-width: 120rem) {
+  .auth-layout-block {
+    max-width: 26rem;
+  }
+}
