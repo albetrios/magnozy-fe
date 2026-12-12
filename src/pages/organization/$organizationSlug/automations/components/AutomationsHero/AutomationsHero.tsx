@@ -56,7 +56,7 @@ const FLOAT_TILES = [
 export function AutomationsHero({ live, runs, handle }: AutomationsHeroProps) {
   const { t } = useTranslation(AUTOMATIONS_NS);
   const { formatNumber } = useLocaleFormat();
-  const mark = 'inline-block rounded-sm px-[0.16em] text-inherit';
+  const mark = 'inline-block rounded-sm px-2 text-inherit';
   return (
     <header className="relative mb-2 ps-4 pt-6 md:pt-10 md:pb-1">
       <div className="md:max-w-[min(56.25rem,calc(100%-20.625rem))]">

@@ -69,7 +69,7 @@ function Mark({ tone, tilt, children }: { tone: Tone; tilt: string; children: st
   return (
     <mark
       className={cn(
-        'inline-block rounded-sm px-[0.16em] text-inherit',
+        'inline-block rounded-sm px-2 text-inherit',
         TONE_CLASSES[tone].bg,
         tilt,
       )}

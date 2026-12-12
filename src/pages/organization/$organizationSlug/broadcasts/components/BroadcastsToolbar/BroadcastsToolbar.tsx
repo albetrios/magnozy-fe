@@ -127,6 +127,7 @@ export function BroadcastsToolbar({
           placeholder={t(BROADCASTS_KEYS.search)}
           aria-label={t(BROADCASTS_KEYS.search)}
           data-testid={BROADCASTS_TEST_IDS.search}
+          data-slot="input"
           className="bg-card border-border min-h-11 rounded-md ps-9 pe-9"
         />
         {draft ? (
