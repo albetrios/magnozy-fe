@@ -5,11 +5,8 @@ import {
   navigateInApp,
   registerNewUserAndGoToDashboard,
 } from '@/tests/utils/e2e-auth.ts';
-import {
-  gotoApp,
-  openAccountMenu,
-  openNotificationCenter,
-} from '@/tests/utils/e2e-hybrid.ts';
+import { gotoApp, openNotificationCenter } from '@/tests/utils/e2e-hybrid.ts';
+import { expectMailTo, seedUnreadNotification } from '@/tests/utils/e2e-notifications.ts';
 import {
   createSessionViaEmailCode,
   uniqueE2eEmail,
@@ -20,13 +17,14 @@ import { bearerHeaders, createTeamInvitation } from '@/tests/utils/e2e-tenancy.t
 const API = '/api/v1';
 
 /**
- * A real notification, made the way meepzo-be makes one: an organization's owner invites
- * someone, they decline, and the owner is told. Inviting needs a free seat, which
- * `createTeamInvitation` grants the new organization first (its Free plan holds only the owner's).
- * The empty inbox needs nothing, so it runs on a fresh account below.
+ * A declined invitation, made the way meepzo-be makes one: an organization's owner invites
+ * someone (`createTeamInvitation` grants the seat first) and they decline. meepzo-be offers every
+ * notification kind by email only (IN_APP off, `NOTIFICATION_KINDS`), so the owner is told by
+ * email and the bell stays at zero. The inbox itself is then driven by an unread item written
+ * the way meepzo-be's notification seed writes one (`seedUnreadNotification`).
  */
-test.describe('Notifications (from a declined invitation)', () => {
-  test('the owner sees the decline in the notification center, counted', async ({
+test.describe('Notifications (a declined invitation)', () => {
+  test('the owner is mailed the decline; an unread item is counted on the bell and listed', async ({
     page,
     playwright,
   }) => {
@@ -49,29 +47,47 @@ test.describe('Notifications (from a declined invitation)', () => {
         { headers: bearerHeaders(invitee.accessToken, true) },
       );
       expect(declined.status()).toBe(200);
+      await expectMailTo(owner.email, 'Invitation declined');
 
       // The owner is signed in already (above): the page takes that session. A second email-code
-      // sign-in within a minute would get no new code (meepzo-be's per-address resend
-      // cooldown) and, where send-code echoes none, read back the code already used.
+      // sign-in within a minute would get no new code (meepzo-be's per-address resend cooldown).
       await gotoApp(page, '/login');
       await establishSessionInPage(page, teamToken);
-      // Into the organization by its address: where personal workspaces are on, a fresh sign-in
-      // starts outside it, on the picker.
       await navigateInApp(page, `/organization/${orgSlug}`);
-      await expect(page.getByTestId('dashboard-page')).toBeVisible({ timeout: 20_000 });
-      // One unread item: the Account menu's Notifications row carries its count.
-      await openAccountMenu(page);
-      await expect(page.getByTestId('account-menu-notifications')).toHaveText(/1/, {
-        timeout: 15_000,
+      await expect(page.getByTestId('automations-page')).toBeVisible({ timeout: 20_000 });
+      // Email only: nothing unread on the bell.
+      await expect(page.getByTestId('notification-bell')).toBeVisible();
+      await expect(page.getByTestId('notification-badge')).toHaveCount(0);
+
+      // One unread item: the bell before You carries its count (D2), and says so. meepzo-be
+      // caches the unread count (Redis, per user) and a row written in SQL does not clear it:
+      // mark-all-read (nothing to mark) clears it first, as any real write would.
+      const cleared = await api.post(`${API}/notify/notifications/mark-all-read`, {
+        headers: bearerHeaders(teamToken, true),
       });
-      await page.keyboard.press('Escape');
-      await expect(page.getByTestId('account-menu')).toHaveCount(0);
+      expect(cleared.ok(), `mark-all-read ${cleared.status()}`).toBe(true);
+      await seedUnreadNotification(owner.email, orgSlug, {
+        title: `${inviteeEmail} declined your invitation`,
+        message: 'They will not join the workspace.',
+      });
+      // The page holds the API session in memory only (no refresh cookie), so it is handed in
+      // again rather than reloaded: a reload would land on /login.
+      await gotoApp(page, '/login');
+      await establishSessionInPage(page, teamToken);
+      await navigateInApp(page, `/organization/${orgSlug}`);
+      await expect(page.getByTestId('automations-page')).toBeVisible({ timeout: 20_000 });
+      await expect(page.getByTestId('notification-badge')).toHaveText('1', {
+        timeout: 20_000,
+      });
+      await expect(
+        page.getByRole('button', { name: 'Notifications, 1 unread' }),
+      ).toBeVisible();
 
       await openNotificationCenter(page);
       const list = page.getByTestId('notifications-list');
       await expect(list).toBeVisible({ timeout: 15_000 });
-      await expect(list.getByRole('button')).toHaveCount(1);
-      await expect(list.getByRole('button').first()).toContainText(/declined/i);
+      await expect(list.getByRole('listitem')).toHaveCount(1);
+      await expect(list).toContainText(`${inviteeEmail} declined your invitation`);
     } finally {
       await api.dispose();
     }
@@ -90,12 +106,11 @@ test.describe('Notification center (empty inbox)', () => {
   test('a fresh account shows the empty-inbox state with mark-all hidden', async ({
     page,
   }) => {
-    // No unread items → no count on the Account menu's Notifications row.
-    await openAccountMenu(page);
-    await expect(page.getByTestId('account-menu-notifications')).toHaveText(
-      /^notifications$/i,
-    );
-    await page.getByTestId('account-menu-notifications').click();
+    // No unread items → no count on the bell, and its name says none.
+    await expect(page.getByTestId('notification-bell')).toBeVisible();
+    await expect(page.getByTestId('notification-badge')).toHaveCount(0);
+    await expect(page.getByRole('button', { name: /^notifications$/i })).toBeVisible();
+    await openNotificationCenter(page);
     const popover = page.getByTestId('notification-popover');
     await expect(popover).toBeVisible();
     await expect(popover.getByTestId('empty-state')).toBeVisible();
