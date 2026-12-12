@@ -9,7 +9,6 @@ import type { UseSignInWorkspaceResult } from '@/shared/hooks/useSignInWorkspace
 import { useOrganizationStore } from '@/shared/store/useOrganizationStore/index.ts';
 import type * as MyInvitationsModule from '@/shared/tenancy/my-invitations.ts';
 import type { MyInvitation } from '@/shared/tenancy/my-invitations.ts';
-import { myOrganizationsQueryKey } from '@/shared/tenancy/my-organization-summaries.ts';
 import { renderWithProviders } from '@/tests/utils/renderWithProviders.tsx';
 
 import { WorkspacesPage } from './WorkspacesPage.tsx';
@@ -124,39 +123,42 @@ describe('WorkspacesPage', () => {
     fetchPagesMock.mockResolvedValue([]);
     renderWithProviders(<WorkspacesPage />);
 
-    // The list's one-liner (EmptyState `inline`) where the rows would be.
     const empty = await screen.findByTestId('organization-picker-empty');
-    expect(empty).toHaveAttribute('data-variant', 'inline');
-    expect(empty.tagName).toBe('P');
+    expect(empty).toHaveTextContent('No workspaces yet');
+    expect(empty).toHaveTextContent('Create one to get started.');
   });
 
-  it('sits in the 360px card on the signed-out canvas, under the page heading', async () => {
+  it('sits in the card on the status frame, under "Choose a workspace"', async () => {
     fetchPagesMock.mockResolvedValue([wireRow(ACME_ID)]);
     renderWithProviders(<WorkspacesPage />);
 
     const page = await screen.findByTestId('organization-page');
-    expect(page).toHaveClass('bg-canvas');
-    expect(screen.getByTestId('brand-logo')).toBeInTheDocument();
+    expect(page).toHaveAttribute('data-slot', 'status-layout');
     expect(
-      screen.getByRole('heading', { level: 1, name: 'Select organization' }),
+      screen.getByRole('heading', { level: 1, name: 'Choose a workspace' }),
     ).toBeInTheDocument();
-    expect(page.querySelector('[data-slot="card"]')).toHaveClass('max-w-90');
+    expect(page.querySelector('[data-slot="card"]')).toHaveClass('max-w-110');
   });
 
-  it('draws each organization as an All sections row — tone tile, name, slug, chevron', async () => {
-    fetchPagesMock.mockResolvedValue([wireRow(ACME_ID)]);
+  it('draws each workspace as a row — initials tile, name, live automations, role', async () => {
+    fetchPagesMock.mockResolvedValue([
+      wireRow(ACME_ID, {
+        logo_color: 'sage',
+        role: { id: 'rol_1', name: 'Owner' },
+        live_automations_count: 5,
+      }),
+    ]);
     const { container } = renderWithProviders(<WorkspacesPage />);
 
     const row = await screen.findByTestId('organization-picker-option-acme');
-    // The link opens the workspace; the row around it carries the shape.
-    expect(row.parentElement).toHaveClass('rounded-lg', 'hover:bg-muted');
-    expect(row).toHaveTextContent('Acme Inc.acme');
-    expect(row.querySelector('.size-7.rounded-md')).not.toBeNull();
+    expect(row).toHaveTextContent('AI');
+    expect(row).toHaveTextContent('Acme Inc.');
+    expect(row).toHaveTextContent('5 live automations');
+    expect(row).toHaveTextContent('Owner');
     expect(await axe(container)).toHaveNoViolations();
   });
 
-  it('marks the active organization as the current row (All sections current)', async () => {
-    // `isActive` is derived on read from the organization store.
+  it('marks the active workspace as the current row', async () => {
     useOrganizationStore.setState({ organizationId: ACME_ID });
     try {
       fetchPagesMock.mockResolvedValue([wireRow(ACME_ID)]);
@@ -164,40 +166,41 @@ describe('WorkspacesPage', () => {
 
       const row = await screen.findByTestId('organization-picker-option-acme');
       expect(row).toHaveAttribute('aria-current', 'true');
-      expect(row.parentElement).toHaveClass('bg-canvas', 'border-border-strong');
     } finally {
       useOrganizationStore.setState({ organizationId: null });
     }
   });
 
-  /*
-   * The guard chain that decided the user belongs here already resolved their
-   * organization list, so a warm arrival should render rows on the FIRST paint
-   * rather than two skeletons. The picker now reads that same cache entry.
-   */
-  it('renders rows immediately from the warm organization-list cache', async () => {
-    queryClient.setQueryData(myOrganizationsQueryKey, [
-      {
-        id: ACME_ID,
-        name: 'Acme Inc.',
-        slug: 'acme',
-        type: 'TEAM',
-        status: 'ACTIVE',
-        logoUrl: null,
-        createdAt: '2026-01-01T00:00:00.000Z',
-        updatedAt: '2026-01-01T00:00:00.000Z',
-        isActive: true,
-      },
+  it('filters the rows as you type, and says when nothing matches', async () => {
+    fetchPagesMock.mockResolvedValue([
+      wireRow(ACME_ID),
+      wireRow(PERSONAL_ID, { name: 'Studio Collective', slug: 'studio' }),
     ]);
-    // Never resolves: anything on screen came from the cache, not a fetch.
-    fetchPagesMock.mockImplementation(() => new Promise(() => {}));
+    renderWithProviders(<WorkspacesPage />);
 
-    // The app's own client, which the guard chain filled — as in the app.
-    renderWithProviders(<WorkspacesPage />, { queryClient });
+    const search = await screen.findByTestId('organization-picker-search');
+    expect(search).toHaveFocus();
+    await userEvent.type(search, 'stud');
+    expect(screen.getAllByTestId(/^organization-picker-option-/)).toHaveLength(1);
+    await userEvent.type(search, 'zzz');
+    expect(screen.getByTestId('organization-picker-no-match')).toHaveTextContent(
+      'No workspaces match',
+    );
+  });
 
-    expect(
-      await screen.findByTestId('organization-picker-option-acme'),
-    ).toBeInTheDocument();
+  it('moves between rows with the arrow keys', async () => {
+    fetchPagesMock.mockResolvedValue([
+      wireRow(ACME_ID),
+      wireRow(PERSONAL_ID, { name: 'Studio Collective', slug: 'studio' }),
+    ]);
+    renderWithProviders(<WorkspacesPage />);
+
+    const first = await screen.findByTestId('organization-picker-option-acme');
+    first.focus();
+    await userEvent.keyboard('{ArrowDown}');
+    expect(screen.getByTestId('organization-picker-option-studio')).toHaveFocus();
+    await userEvent.keyboard('{ArrowDown}');
+    expect(first).toHaveFocus();
   });
 
   describe('the workspace that opens at sign-in', () => {
@@ -224,9 +227,6 @@ describe('WorkspacesPage', () => {
       expect(screen.getByTestId('organization-picker-default-hint')).toHaveTextContent(
         'Star a workspace to open it every time you sign in.',
       );
-      expect(
-        screen.queryByTestId(/^organization-picker-default-badge-/),
-      ).not.toBeInTheDocument();
       expect(await axe(container)).toHaveNoViolations();
 
       await userEvent.click(star);
@@ -240,10 +240,6 @@ describe('WorkspacesPage', () => {
       const star = await screen.findByTestId('organization-picker-default-demo');
       expect(star).toHaveAttribute('aria-pressed', 'true');
       expect(star).toHaveAccessibleName(`Stop opening ${LONG_NAME} at sign-in`);
-      // "Default" is part of the link, so it is read with the workspace's name.
-      expect(screen.getByTestId('organization-picker-option-demo')).toHaveTextContent(
-        `${LONG_NAME}demoDefault`,
-      );
       expect(screen.getByTestId('organization-picker-default-acme')).toHaveAttribute(
         'aria-pressed',
         'false',
@@ -253,13 +249,12 @@ describe('WorkspacesPage', () => {
       expect(choose).toHaveBeenCalledWith(null);
     });
 
-    it('lets a long name wrap instead of cutting it', async () => {
+    it('keeps a long name on one line, cut with an ellipsis', async () => {
       choosable(null);
       renderWithProviders(<WorkspacesPage />);
 
       const name = await screen.findByText(LONG_NAME);
-      expect(name).toHaveClass('break-words');
-      expect(name).not.toHaveClass('truncate');
+      expect(name).toHaveClass('truncate');
     });
 
     it('offers no star when there is nothing to choose between', async () => {
@@ -293,12 +288,12 @@ describe('WorkspacesPage', () => {
       // Not "you're not part of any organization yet" — they are invited into one.
       expect(screen.queryByTestId('organization-picker-empty')).not.toBeInTheDocument();
       expect(screen.getByTestId('organization-picker-create')).toHaveTextContent(
-        'Create my own organization instead',
+        'Create my own workspace instead',
       );
       expect(await axe(container)).toHaveNoViolations();
     });
 
-    it('keeps "Select organization" for a member of one, the invitations above the list', async () => {
+    it('keeps "Choose a workspace" for a member of one, the invitations above the list', async () => {
       invitationsRef.value = [INVITATION];
       fetchPagesMock.mockResolvedValue([wireRow(ACME_ID)]);
       renderWithProviders(<WorkspacesPage />);
@@ -307,11 +302,11 @@ describe('WorkspacesPage', () => {
         await screen.findByTestId('organization-picker-option-acme'),
       ).toBeInTheDocument();
       expect(
-        screen.getByRole('heading', { level: 1, name: 'Select organization' }),
+        screen.getByRole('heading', { level: 1, name: 'Choose a workspace' }),
       ).toBeInTheDocument();
       expect(screen.getByTestId('organization-picker-invitations')).toBeInTheDocument();
       expect(screen.getByTestId('organization-picker-create')).toHaveTextContent(
-        'Create organization',
+        'Create workspace',
       );
     });
 

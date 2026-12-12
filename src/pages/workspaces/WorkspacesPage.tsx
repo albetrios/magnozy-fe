@@ -1,317 +1,240 @@
-import { Link } from '@tanstack/react-router';
-import { useState } from 'react';
+import { type KeyboardEvent, useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
-import { organizationHome } from '@/lib/routes/index.ts';
-import { cn } from '@/lib/utils.ts';
-import { toneForLabel } from '@/shared/app/app-tone-label.ts';
-import { TONE_CLASSES } from '@/shared/app/app-tones.ts';
 import { AUTH_KEYS, AUTH_NS } from '@/shared/auth/auth-shell.constants.ts';
-import { TonePill } from '@/shared/components/Cells/TonePill/index.ts';
 import { CreateOrganizationDialog } from '@/shared/components/CreateOrganizationDialog/index.ts';
 import { EmptyState } from '@/shared/components/EmptyState/index.ts';
-import {
-  PublicCard,
-  PublicCardHeader,
-  PublicFrame,
-} from '@/shared/components/PublicFrame/index.ts';
 import { SkeletonBar } from '@/shared/components/SkeletonRows/index.ts';
+import { StatusLayout } from '@/shared/components/StatusLayout/index.ts';
 import { ThemeModeToggle } from '@/shared/components/ThemeModeToggle/index.ts';
 import { Button } from '@/shared/components/ui/button.tsx';
+import { Input } from '@/shared/components/ui/input.tsx';
 import { SectionErrorBoundary } from '@/shared/components/WidgetErrorBoundary/index.ts';
 import { useSignInWorkspace } from '@/shared/hooks/useSignInWorkspace/index.ts';
-import { Building, ChevronRight, Plus, Star } from '@/shared/icons/index.ts';
-import { LAYOUT_KEYS, LAYOUT_NS } from '@/shared/layouts/layout.constants.ts';
+import { Plus, Search } from '@/shared/icons/index.ts';
+import { useOrganizationStore } from '@/shared/store/useOrganizationStore/index.ts';
 import { useMyInvitations } from '@/shared/tenancy/my-invitations.ts';
-import {
-  type MyOrganizationSummary,
-  useMyOrganizationSummaries,
-} from '@/shared/tenancy/my-organization-summaries.ts';
 
 import { InvitationList } from './components/InvitationList/index.ts';
+import { type DefaultChoice, WorkspaceRow } from './components/WorkspaceRow/index.ts';
+import { useWorkspaceCards } from './hooks/useWorkspaceCards/index.ts';
+import { filterWorkspaces, WORKSPACE_SEARCH_MAX_LENGTH } from './workspaces-filter.ts';
 
-/** The picker's say in which workspace opens at sign-in. */
-interface DefaultChoice {
-  /** The pinned workspace, or `null` for the workspace used last. */
-  readonly pinnedId: string | null;
-  /** Pin a workspace, or `null` to go back to the workspace used last. */
-  readonly choose: (organizationId: string | null) => void;
+/** ArrowUp / ArrowDown move between the rows' links (workspaces.md, Keyboard). */
+function moveBetweenRows(event: KeyboardEvent<HTMLAnchorElement>) {
+  if (event.key !== 'ArrowDown' && event.key !== 'ArrowUp') return;
+  const list = event.currentTarget.closest('ul');
+  if (!list) return;
+  const links = Array.from(list.querySelectorAll<HTMLElement>('[data-workspace-row]'));
+  const at = links.indexOf(event.currentTarget);
+  if (at === -1) return;
+  event.preventDefault();
+  const next = event.key === 'ArrowDown' ? at + 1 : at - 1;
+  links[(next + links.length) % links.length]?.focus();
 }
 
 /**
- * One organization as an All sections row (`shell.md:43`; H:532): the 28px
- * tile in the name's hashed tone with the 16px icon, the name 13px/600 over
- * the slug 11.5px, a chevron at the end. The active organization is the
- * current row — `canvas` with the `border-strong` edge — and hover is `muted`.
- *
- * With two or more workspaces a star sits before the chevron: it makes the workspace the one that
- * opens at sign-in, or — on the default workspace, which also reads "Default" — goes back to the
- * workspace used last. The link's `after:` layer makes the whole row open the workspace; only the
- * star sits above it. A long name wraps rather than being cut.
+ * The rows, the search over them and their empty / error states. Split out so
+ * the boundary wraps a real unit: a throw in a row takes the list, not the
+ * page, and "Create workspace" underneath stays reachable — this screen is
+ * where the resolver sends someone with nowhere else to land.
  */
-function OrganizationRow({
-  organization,
-  defaultChoice,
-}: {
-  organization: MyOrganizationSummary & { slug: string };
-  defaultChoice: DefaultChoice | null;
-}) {
+function WorkspaceList({ invited }: Readonly<{ invited: boolean }>) {
   const { t } = useTranslation(AUTH_NS);
-  const { t: tLayout } = useTranslation(LAYOUT_NS);
-  const isDefault = defaultChoice?.pinnedId === organization.id;
-  // The picker's own copy lives in `auth`, which this page loads — not in `layout`, whose
-  // English strings ship in the first-paint chunk.
-  const starLabel = t(
-    isDefault
-      ? AUTH_KEYS.organizationPicker.removeDefault
-      : AUTH_KEYS.organizationPicker.makeDefault,
-    { name: organization.name },
-  );
-  return (
-    <div
-      className={cn(
-        'relative flex min-w-0 items-center gap-1.5 rounded-lg border py-1.5 ps-1.5 pe-2 transition-colors',
-        organization.isActive
-          ? 'bg-canvas border-border-strong'
-          : 'hover:bg-muted border-transparent',
-      )}
-    >
-      <Link
-        {...organizationHome(organization.slug)}
-        aria-current={organization.isActive ? 'true' : undefined}
-        className="flex min-w-0 flex-1 items-center gap-2.5 text-start after:absolute after:inset-0 after:rounded-lg"
-        data-testid={`organization-picker-option-${organization.slug}`}
-      >
-        <span
-          aria-hidden="true"
-          className={cn(
-            'flex size-7 flex-none items-center justify-center rounded-md',
-            TONE_CLASSES[toneForLabel(organization.name)].surface,
-          )}
-        >
-          <Building className="size-4" />
-        </span>
-        <span className="flex min-w-0 flex-1 flex-col">
-          <span dir="auto" className="text-body leading-[1.3] font-semibold break-words">
-            {organization.name}
-          </span>
-          <span
-            dir="ltr"
-            className="text-muted-foreground text-caption truncate [text-align:match-parent] leading-[1.3]"
-          >
-            {organization.slug}
-          </span>
-        </span>
-        {isDefault ? (
-          <TonePill
-            tone="neutral"
-            size="sm"
-            className="shrink-0"
-            data-testid={`organization-picker-default-badge-${organization.slug}`}
-          >
-            {tLayout(LAYOUT_KEYS.app.orgSwitcher.defaultBadge)}
-          </TonePill>
-        ) : null}
-      </Link>
-      {defaultChoice ? (
-        <Button
-          variant="ghost"
-          size="icon-sm"
-          aria-pressed={isDefault}
-          aria-label={starLabel}
-          title={starLabel}
-          onClick={() => defaultChoice.choose(isDefault ? null : organization.id)}
-          className={cn(
-            'relative z-10 shrink-0',
-            isDefault ? 'text-primary' : 'text-muted-foreground',
-          )}
-          data-testid={`organization-picker-default-${organization.slug}`}
-        >
-          <Star
-            className={cn('size-4', isDefault && 'fill-current')}
-            aria-hidden="true"
-          />
-        </Button>
-      ) : null}
-      <ChevronRight
-        className="text-muted-foreground size-4 shrink-0 rtl:rotate-180"
-        aria-hidden="true"
-      />
-    </div>
-  );
-}
-
-/**
- * The organization list. Split out so the boundary below wraps a real unit: a
- * throw in a row (a malformed slug, a missing field) takes the list, not the
- * page — and the `Create organization` action underneath stays reachable, which
- * matters because this screen is where the resolver sends a user who has
- * nowhere else to land.
- */
-function OrganizationList({ invited }: { invited: boolean }) {
-  const { t } = useTranslation(AUTH_NS);
-  /*
-   * The same list, under the same cache key, that the guard chain and the
-   * switcher read. The guard that sent the user here already resolved
-   * it, so the FIRST paint shows the real list instead of flashing two skeletons
-   * for the length of a cached response (PICK-2). The hook raises no toast; this
-   * list renders its own error card with a retry.
-   */
-  const { data, isLoading, isError, refetch } = useMyOrganizationSummaries();
-  // A personal organization has no slug, so it has no row to link to.
-  const organizations = (data ?? []).filter(
-    (org): org is MyOrganizationSummary & { slug: string } => org.slug !== null,
-  );
-
-  // Someone who is only invited has their invitations above, not "you're not part of any yet".
-  const isEmpty = !(isLoading || isError || invited) && organizations.length === 0;
-  // The workspace that opens at sign-in — only with two or more workspaces to choose between.
+  const { data, isLoading, isError, refetch } = useWorkspaceCards();
+  const activeId = useOrganizationStore((state) => state.organizationId);
+  const [query, setQuery] = useState('');
+  const searchRef = useRef<HTMLInputElement>(null);
+  const workspaces = data ?? [];
+  const rows = filterWorkspaces(workspaces, query);
+  // The workspace that opens at sign-in — only with two or more to choose between.
   const { pinnedId, canChoose, choose } = useSignInWorkspace();
   const defaultChoice: DefaultChoice | null = canChoose ? { pinnedId, choose } : null;
+  const hasWorkspaces = workspaces.length > 0;
+
+  // Initial focus: the search, once there is something to search.
+  useEffect(() => {
+    if (hasWorkspaces) searchRef.current?.focus({ preventScroll: true });
+  }, [hasWorkspaces]);
+
+  if (isLoading) {
+    return (
+      <div className="flex flex-col gap-2" data-testid="organization-picker-loading">
+        <SkeletonBar shape="field" className="h-16" />
+        <SkeletonBar shape="field" className="h-16" />
+        <SkeletonBar shape="field" className="h-16" />
+      </div>
+    );
+  }
+
+  if (isError) {
+    return (
+      <div data-testid="organization-picker-error">
+        <EmptyState
+          variant="card"
+          title={t(AUTH_KEYS.organizationPicker.loadError)}
+          action={
+            // No spinner on purpose: retrying puts the query back to pending, so
+            // the skeletons replace this card (PICK-1) and it cannot be spammed.
+            <Button
+              variant="outline"
+              size="sm"
+              onClick={() => void refetch()}
+              data-testid="organization-picker-retry"
+            >
+              {t(AUTH_KEYS.common.tryAgain)}
+            </Button>
+          }
+        />
+      </div>
+    );
+  }
+
+  // Someone who is only invited has their invitations above, not "No workspaces yet".
+  if (!hasWorkspaces) {
+    return invited ? null : (
+      <EmptyState
+        variant="inline"
+        testId="organization-picker-empty"
+        title={t(AUTH_KEYS.organizationPicker.emptyTitle)}
+        description={t(AUTH_KEYS.organizationPicker.emptyBody)}
+        className="py-4"
+      />
+    );
+  }
 
   return (
-    <>
-      {isLoading && (
-        <>
-          <SkeletonBar shape="field" className="h-11" />
-          <SkeletonBar shape="field" className="h-11" />
-        </>
-      )}
-
-      {isError && (
-        // The design's dashed card (EmptyState `card`), with the retry as its action.
-        <div data-testid="organization-picker-error">
-          <EmptyState
-            variant="card"
-            title={t(AUTH_KEYS.organizationPicker.loadError)}
-            action={
-              /*
-                No `disabled`/spinner here on purpose. Retrying resets the query to
-                pending, so this whole card unmounts and the skeletons below take
-                its place — the feedback PICK-1 asked for, and a button that is
-                gone cannot be spammed. A disabled state would never be rendered.
-              */
-              <Button
-                variant="outline"
-                size="sm"
-                onClick={() => void refetch()}
-                data-testid="organization-picker-retry"
-              >
-                {t(AUTH_KEYS.common.tryAgain)}
-              </Button>
-            }
-          />
-        </div>
-      )}
-
-      {isEmpty && (
+    <div className="flex flex-col gap-3">
+      <div className="relative">
+        <Search
+          aria-hidden="true"
+          className="text-muted-foreground pointer-events-none absolute start-3.5 top-1/2 size-3.75 -translate-y-1/2"
+        />
+        <Input
+          ref={searchRef}
+          type="search"
+          value={query}
+          maxLength={WORKSPACE_SEARCH_MAX_LENGTH}
+          onChange={(event) => setQuery(event.target.value)}
+          aria-label={t(AUTH_KEYS.organizationPicker.search)}
+          placeholder={t(AUTH_KEYS.organizationPicker.search)}
+          className="h-11 rounded-md border-[1.5px] ps-9.5"
+          data-testid="organization-picker-search"
+        />
+      </div>
+      {rows.length === 0 ? (
         <EmptyState
           variant="inline"
-          testId="organization-picker-empty"
-          title={t(AUTH_KEYS.organizationPicker.empty)}
-          className="px-1.5 py-2"
+          testId="organization-picker-no-match"
+          title={t(AUTH_KEYS.organizationPicker.noMatchTitle)}
+          description={t(AUTH_KEYS.organizationPicker.noMatchBody)}
+          className="py-4"
         />
+      ) : (
+        <ul
+          className="flex flex-col gap-2"
+          aria-label={t(AUTH_KEYS.organizationPicker.listTitle)}
+        >
+          {rows.map((workspace, index) => (
+            <WorkspaceRow
+              key={workspace.id}
+              workspace={workspace}
+              index={index}
+              isActive={workspace.id === activeId}
+              defaultChoice={defaultChoice}
+              onKeyDown={moveBetweenRows}
+            />
+          ))}
+        </ul>
       )}
-
-      {!(isLoading || isError) &&
-        organizations.map((organization) => (
-          <OrganizationRow
-            key={organization.id}
-            organization={organization}
-            defaultChoice={defaultChoice}
-          />
-        ))}
-
-      {defaultChoice && !(isLoading || isError) ? (
+      {defaultChoice ? (
         <p
-          className="text-muted-foreground text-caption px-1.5 pt-1"
+          className="text-muted-foreground text-caption px-1.5"
           data-testid="organization-picker-default-hint"
         >
           {t(AUTH_KEYS.organizationPicker.defaultHint)}
         </p>
       ) : null}
-    </>
+    </div>
   );
 }
 
 /**
- * Organization picker — choose which organization to enter. Selecting one
- * navigates to its home (the member's role home); the organization guard syncs
- * context from the URL and persists the choice for the `/` resolver. The
- * signed-out canvas and its 360px card: the heading, the pending invitations
- * (Accept or Decline each), the list as All sections rows, then "Create
- * organization". Someone invited into no organization yet reads "You're
- * invited", and the create action becomes "Create my own organization instead".
+ * Choose a workspace (workspaces.md) — the public status frame holding one
+ * card: the title, the pending invitations (Accept or Decline each), the search
+ * and the workspace rows, then "Create workspace". Picking a row opens the
+ * workspace's Automations with "Opened {name}". Someone invited into no
+ * workspace yet reads "You're invited", and Create becomes "Create my own
+ * workspace instead".
  */
 export function WorkspacesPage() {
   const { t } = useTranslation(AUTH_NS);
   const [createOpen, setCreateOpen] = useState(false);
   const invitations = useMyInvitations().data ?? [];
-  const organizations = useMyOrganizationSummaries().data;
+  const workspaces = useWorkspaceCards().data;
   const invited = invitations.length > 0;
-  // Invited and in no organization yet: this screen is their invitations, with
+  // Invited and in no workspace yet: this screen is their invitations, with
   // "create my own" as the way out instead of the main path.
-  const onlyInvited =
-    invited &&
-    organizations !== undefined &&
-    !organizations.some((org) => org.slug !== null);
+  const onlyInvited = invited && workspaces !== undefined && workspaces.length === 0;
 
   return (
-    <PublicFrame
+    <StatusLayout
       testId="organization-page"
-      mainId="organization-main"
       controls={<ThemeModeToggle surface="frame" />}
     >
-      <PublicCard>
-        <PublicCardHeader
-          title={t(
-            onlyInvited
-              ? AUTH_KEYS.organizationPicker.invitedHeading
-              : AUTH_KEYS.organizationPicker.heading,
-          )}
-          description={t(
-            onlyInvited
-              ? AUTH_KEYS.organizationPicker.invitedSubheading
-              : AUTH_KEYS.organizationPicker.subheading,
-          )}
-        />
+      <div
+        data-slot="card"
+        className="bg-card border-border animate-rise flex w-full max-w-110 flex-col gap-5 rounded-4xl border p-7"
+      >
+        <header className="flex flex-col gap-1.5">
+          <h1 className="font-heading text-[26px] leading-[1.06] font-extrabold tracking-[-0.04em] md:text-3xl">
+            {t(
+              onlyInvited
+                ? AUTH_KEYS.organizationPicker.invitedHeading
+                : AUTH_KEYS.organizationPicker.heading,
+            )}
+          </h1>
+          <p className="text-muted-foreground text-sm leading-normal">
+            {t(
+              onlyInvited
+                ? AUTH_KEYS.organizationPicker.invitedSubheading
+                : AUTH_KEYS.organizationPicker.subheading,
+            )}
+          </p>
+        </header>
 
         {invited ? (
-          <div className="-mx-1.5">
-            <SectionErrorBoundary
-              title={t(AUTH_KEYS.organizationPicker.invitationsTitle)}
-              testId="organization-picker-invitations-error"
-            >
-              <InvitationList invitations={invitations} />
-            </SectionErrorBoundary>
-          </div>
+          <SectionErrorBoundary
+            title={t(AUTH_KEYS.organizationPicker.invitationsTitle)}
+            testId="organization-picker-invitations-error"
+          >
+            <InvitationList invitations={invitations} />
+          </SectionErrorBoundary>
         ) : null}
 
-        <div className="-mx-1.5 flex flex-col gap-0.5">
-          <SectionErrorBoundary
-            title={t(AUTH_KEYS.organizationPicker.listTitle)}
-            testId="organization-picker-list-error"
-          >
-            <OrganizationList invited={invited} />
-          </SectionErrorBoundary>
-        </div>
+        <SectionErrorBoundary
+          title={t(AUTH_KEYS.organizationPicker.listTitle)}
+          testId="organization-picker-list-error"
+        >
+          <WorkspaceList invited={invited} />
+        </SectionErrorBoundary>
 
         <Button
           variant="outline"
-          className="w-full"
+          className="min-h-12 w-full rounded-lg border-[1.5px]"
           onClick={() => setCreateOpen(true)}
           data-testid="organization-picker-create"
         >
-          <Plus className="size-4" />
+          <Plus className="size-4.25" aria-hidden="true" />
           {t(
             onlyInvited
               ? AUTH_KEYS.organizationPicker.createOwn
               : AUTH_KEYS.organizationPicker.create,
           )}
         </Button>
-      </PublicCard>
+      </div>
 
       <CreateOrganizationDialog open={createOpen} onOpenChange={setCreateOpen} />
-    </PublicFrame>
+    </StatusLayout>
   );
 }

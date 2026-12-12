@@ -3,7 +3,7 @@ import { describe, expect, it } from 'vitest';
 import { HttpError } from '@/shared/errors/HttpError.ts';
 
 import type { InvitationPreview } from './invite.contracts.ts';
-import { inviteViewOf, workspaceInitials } from './invite-view.ts';
+import { inviteViewOf } from './invite-view.ts';
 
 const preview = (overrides: Partial<InvitationPreview> = {}): InvitationPreview => ({
   state: 'valid',
@@ -66,13 +66,5 @@ describe('inviteViewOf', () => {
     expect(inviteViewOf({ hasToken: true, preview: preview(), error: null })).toBe(
       'valid',
     );
-  });
-});
-
-describe('workspaceInitials', () => {
-  it('takes the first letter of up to two words', () => {
-    expect(workspaceInitials('Studio Collective')).toBe('SC');
-    expect(workspaceInitials('acme')).toBe('A');
-    expect(workspaceInitials('  north  star  labs ')).toBe('NS');
   });
 });

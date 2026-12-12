@@ -38,13 +38,3 @@ export function inviteViewOf({
   if (preview.emailMatches === false) return 'wrong';
   return 'valid';
 }
-
-/** Up to two letters for the workspace tile: "Studio Collective" → "SC". */
-export function workspaceInitials(name: string): string {
-  const letters = name
-    .trim()
-    .split(/\s+/)
-    .slice(0, 2)
-    .map((word) => word.charAt(0));
-  return letters.join('').toUpperCase();
-}

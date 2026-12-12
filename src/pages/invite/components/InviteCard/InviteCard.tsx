@@ -3,6 +3,8 @@ import { type ReactNode, useEffect, useRef } from 'react';
 import { useTranslation } from 'react-i18next';
 
 import { cn } from '@/lib/utils.ts';
+import { personInitials } from '@/shared/components/Cells/PersonAvatar/person-name.ts';
+import { RoleChip } from '@/shared/components/RoleChip/index.ts';
 import { StatusAction } from '@/shared/components/StatusLayout/index.ts';
 import { Spinner } from '@/shared/components/ui/spinner.tsx';
 import type { AppIcon } from '@/shared/icons/index.ts';
@@ -17,8 +19,7 @@ import {
 
 import { ACCEPT_INVITE_TEST_IDS, AUTH_KEYS, AUTH_NS } from '../../invite.constants.ts';
 import type { InvitationPreview } from '../../invite.contracts.ts';
-import { type InviteView, workspaceInitials } from '../../invite-view.ts';
-import { roleChipOf } from './role-chip.ts';
+import type { InviteView } from '../../invite-view.ts';
 
 type ResolvedView = Exclude<InviteView, 'loading' | 'valid'>;
 
@@ -67,7 +68,7 @@ function InviteAvatars({ preview }: Readonly<{ preview: InvitationPreview }>) {
           preview.inviterFirstName && '-ms-3.5',
         )}
       >
-        {workspaceInitials(preview.workspaceName)}
+        {personInitials(preview.workspaceName)}
       </span>
     </div>
   );
@@ -81,24 +82,6 @@ function StateTile({ view }: Readonly<{ view: ResolvedView }>) {
       className={cn('grid size-16.5 -rotate-5 place-items-center rounded-2xl', tone)}
     >
       <Icon className="size-7" />
-    </span>
-  );
-}
-
-function RoleChip({ roleName }: Readonly<{ roleName: string }>) {
-  const { t } = useTranslation(AUTH_NS);
-  const { icon: Icon, tone } = roleChipOf(roleName);
-  return (
-    <span
-      data-slot="pill"
-      data-testid={ACCEPT_INVITE_TEST_IDS.role}
-      className={cn(
-        'mt-3.5 inline-flex items-center gap-1.25 rounded-full px-3 py-1 text-xs font-bold',
-        tone,
-      )}
-    >
-      <Icon aria-hidden="true" className="size-3" />
-      {t(AUTH_KEYS.invite.valid.role, { role: roleName })}
     </span>
   );
 }
@@ -144,7 +127,12 @@ function ValidContent({
             : t(AUTH_KEYS.invite.valid.bodyNoInviter, values)
         }
       />
-      <RoleChip roleName={preview.roleName} />
+      <RoleChip
+        roleName={preview.roleName}
+        label={t(AUTH_KEYS.invite.valid.role, { role: preview.roleName })}
+        className="mt-3.5"
+        testId={ACCEPT_INVITE_TEST_IDS.role}
+      />
       <div className="mt-6 flex w-full flex-col gap-2">
         <StatusAction
           trailingIcon={false}
