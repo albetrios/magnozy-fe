@@ -7,6 +7,7 @@ import {
   SETTINGS_NS,
 } from '@/shared/components/SettingsModal/settings.constants.ts';
 import { Button } from '@/shared/components/ui/button.tsx';
+import { mapFrontendError } from '@/shared/errors/map-frontend-error.ts';
 import { useLocaleFormat } from '@/shared/hooks/useLocaleFormat/index.ts';
 import { Send } from '@/shared/icons/index.ts';
 import { notify } from '@/shared/notify/index.ts';
@@ -66,6 +67,8 @@ export function BillingRetryPayment({ subscriptionId }: { subscriptionId: string
     try {
       await retryPastDuePayment(subscriptionId);
       notify.info(t(B.retrySent));
+    } catch (error) {
+      notify.error(mapFrontendError(error));
     } finally {
       setBusy(false);
     }
