@@ -133,16 +133,16 @@ describe('notify', () => {
     expect(notificationBridge.getSnapshot().pending).toEqual([]);
   });
 
-  it('gives a toast that names no lifetime 5.2s, and a failure 9s', () => {
+  it('gives a toast that names no lifetime 2.2s, and a failure 9s', () => {
     vi.useFakeTimers();
-    expect(TOAST_DURATION_MS).toEqual({ default: 5200, error: 9000 });
+    expect(TOAST_DURATION_MS).toEqual({ default: 2200, error: 9000 });
     notify.success('Saved');
     notify.error('Couldn’t save');
     expect(
       notificationBridge.getSnapshot().pending.map((item) => item.options.duration),
-    ).toEqual([5200, 9000]);
+    ).toEqual([2200, 9000]);
 
-    vi.advanceTimersByTime(5199);
+    vi.advanceTimersByTime(2199);
     expect(notificationBridge.getSnapshot().pending).toHaveLength(2);
     vi.advanceTimersByTime(1);
     expect(notificationBridge.getSnapshot().pending.map((item) => item.message)).toEqual([
@@ -183,11 +183,11 @@ describe('notify', () => {
     expect(runtimeMock.dismiss).not.toHaveBeenCalled();
   });
 
-  it('undo: an "Undo" action that stays for the 10s restore window', async () => {
+  it('undo: an "Undo" action that stays 7s, inside the 10s restore window', async () => {
     vi.useFakeTimers();
     const onUndo = vi.fn();
     const id = notify.undo('Priya Shah removed', { id: 'remove-pt-1', onUndo });
-    expect(UNDO_TOAST_DURATION_MS).toBe(10_000);
+    expect(UNDO_TOAST_DURATION_MS).toBe(7_000);
     const [pending] = notificationBridge.getSnapshot().pending;
     expect(pending).toMatchObject({
       id: 'remove-pt-1',

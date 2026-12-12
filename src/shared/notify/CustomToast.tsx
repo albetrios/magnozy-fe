@@ -46,6 +46,7 @@ export function CustomToast({
   const barAction = isLoading ? undefined : action;
   return (
     <ToastBar
+      alert={type === 'error'}
       title={title}
       description={description}
       action={barAction}

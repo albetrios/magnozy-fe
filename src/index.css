@@ -411,6 +411,19 @@
   --animate-rise: rise 350ms var(--ease-out-strong) both;
   --animate-bob: bob 1100ms ease-in-out infinite alternate;
   --animate-shimmer: shimmer 1400ms linear infinite;
+  --animate-confetti-fall: confetti-fall 2000ms var(--ease-pastel) both;
+  --animate-confetti-still: notice-in 320ms var(--ease-pastel) both;
+
+  @keyframes confetti-fall {
+    from {
+      opacity: 1;
+      transform: translateY(-1rem) rotate(0deg);
+    }
+    to {
+      opacity: 0;
+      transform: translateY(70vh) rotate(540deg);
+    }
+  }
 
   @keyframes menu-pop {
     from {

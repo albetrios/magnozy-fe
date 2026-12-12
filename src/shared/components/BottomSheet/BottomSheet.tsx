@@ -1,0 +1,153 @@
+import type * as React from 'react';
+
+import { cn } from '@/lib/utils.ts';
+import {
+  Drawer,
+  DrawerContent,
+  DrawerDescription,
+  DrawerTitle,
+  DrawerTrigger,
+} from '@/shared/components/ui/drawer.tsx';
+
+/**
+ * The launch's bottom sheet (KICKOFF §3.5, prototype css 746–750, H:1131–1139):
+ * a sheet rising from the bottom edge — radius 28 28 0 0, a grab bar, up to
+ * 88dvh, sliding up over 340ms (`fw-slideup`; instant under reduced motion).
+ * Built on the vaul drawer (`ui/drawer.tsx`), so it drags to dismiss, traps
+ * focus, closes on Esc (topmost layer first) and returns focus to the opener.
+ *
+ * Widths: `wide` 1040 (settings, builder, broadcast editor), `picker` 900
+ * (new automation), `menu` 560 (identity / You / notifications on phones).
+ * `fullScreenOnPhone` takes the whole screen ≤ 640px (connect, D7).
+ *
+ * ```tsx
+ * <BottomSheet open={open} onOpenChange={setOpen}>
+ *   <BottomSheetContent size="picker" aria-describedby={undefined}>
+ *     <BottomSheetHeader>
+ *       <BottomSheetTitle>{t(KEYS.title)}</BottomSheetTitle>
+ *     </BottomSheetHeader>
+ *     <BottomSheetBody>…</BottomSheetBody>
+ *     <BottomSheetFooter>…</BottomSheetFooter>
+ *   </BottomSheetContent>
+ * </BottomSheet>
+ * ```
+ */
+function BottomSheet(props: React.ComponentProps<typeof Drawer>) {
+  return <Drawer direction="bottom" {...props} />;
+}
+
+const BOTTOM_SHEET_WIDTH = {
+  wide: 'max-w-[65rem]',
+  picker: 'max-w-[56.25rem]',
+  menu: 'max-w-[35rem]',
+} as const;
+
+type BottomSheetSize = keyof typeof BOTTOM_SHEET_WIDTH;
+
+function BottomSheetContent({
+  className,
+  size = 'wide',
+  fullScreenOnPhone = false,
+  children,
+  ...props
+}: React.ComponentProps<typeof DrawerContent> & {
+  size?: BottomSheetSize;
+  /** Full screen at ≤ 640px, no radius and no grab bar (connect, D7). */
+  fullScreenOnPhone?: boolean;
+}) {
+  return (
+    <DrawerContent
+      showHandle={false}
+      data-size={size}
+      className={cn(
+        'bg-card text-card-foreground mx-auto w-full overflow-hidden border-0 shadow-(--elevation-sheet)',
+        'data-[vaul-drawer-direction=bottom]:mt-0 data-[vaul-drawer-direction=bottom]:max-h-[88dvh] data-[vaul-drawer-direction=bottom]:rounded-t-3xl data-[vaul-drawer-direction=bottom]:border-t-0',
+        'data-[state=open]:animate-sheet-slide! max-md:data-[state=open]:animate-phone-sheet-slide!',
+        BOTTOM_SHEET_WIDTH[size],
+        fullScreenOnPhone &&
+          'max-sm:data-[vaul-drawer-direction=bottom]:h-dvh max-sm:data-[vaul-drawer-direction=bottom]:max-h-dvh max-sm:data-[vaul-drawer-direction=bottom]:rounded-none',
+        className,
+      )}
+      {...props}
+    >
+      <div
+        aria-hidden="true"
+        data-slot="pill"
+        className={cn(
+          'bg-border-strong mx-auto mt-2.5 mb-1 h-1.25 w-11 shrink-0 rounded-full',
+          fullScreenOnPhone && 'max-sm:hidden',
+        )}
+      />
+      {children}
+    </DrawerContent>
+  );
+}
+
+function BottomSheetHeader({ className, ...props }: React.ComponentProps<'div'>) {
+  return (
+    <div
+      data-slot="bottom-sheet-header"
+      className={cn('flex shrink-0 items-center gap-3 px-5 pt-2 pb-3', className)}
+      {...props}
+    />
+  );
+}
+
+function BottomSheetTitle({
+  className,
+  ...props
+}: React.ComponentProps<typeof DrawerTitle>) {
+  return (
+    <DrawerTitle
+      className={cn(
+        'font-heading min-w-0 flex-1 text-lg font-bold tracking-tight',
+        className,
+      )}
+      {...props}
+    />
+  );
+}
+
+function BottomSheetDescription(props: React.ComponentProps<typeof DrawerDescription>) {
+  return <DrawerDescription {...props} />;
+}
+
+/** The scrolling middle; the header and footer stay put. */
+function BottomSheetBody({ className, ...props }: React.ComponentProps<'div'>) {
+  return (
+    <div
+      data-slot="bottom-sheet-body"
+      className={cn(
+        'min-h-0 flex-1 overflow-y-auto overscroll-contain px-5 pb-5',
+        className,
+      )}
+      {...props}
+    />
+  );
+}
+
+/** The action bar: sticky at the bottom with the safe area under it. */
+function BottomSheetFooter({ className, ...props }: React.ComponentProps<'div'>) {
+  return (
+    <div
+      data-slot="bottom-sheet-footer"
+      className={cn(
+        'border-border flex shrink-0 flex-wrap items-center justify-end gap-2 border-t px-5 pt-3 pb-[calc(0.75rem+env(safe-area-inset-bottom,0rem))]',
+        className,
+      )}
+      {...props}
+    />
+  );
+}
+
+export {
+  BottomSheet,
+  BottomSheetBody,
+  BottomSheetContent,
+  BottomSheetDescription,
+  BottomSheetFooter,
+  BottomSheetHeader,
+  BottomSheetTitle,
+  DrawerTrigger as BottomSheetTrigger,
+};
+export type { BottomSheetSize };

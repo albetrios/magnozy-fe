@@ -23,17 +23,17 @@ export interface NotifyOptions {
 }
 
 /**
- * A toast's lifetime when it names none (KICKOFF §6.0 Timers, T14): 5,200ms,
- * and 9,000ms for a failure — long enough to read and reach its "Retry".
- * Loading toasts stay until they are replaced.
+ * A toast's lifetime when it names none (launch KICKOFF §3.5, the prototype's
+ * `flash`, H:5455): 2,200ms — and 9,000ms for a failure, long enough to read
+ * and reach its "Retry". Loading toasts stay until they are replaced.
  */
-export const TOAST_DURATION_MS = { default: 5_200, error: 9_000 } as const;
+export const TOAST_DURATION_MS = { default: 2_200, error: 9_000 } as const;
 
 /**
- * How long an Undo toast stays: the schema's restore window (`POST
- * …/restore` within 10s — `schema-routes.md:1546`, D32).
+ * How long an Undo toast stays (launch KICKOFF §3.5, the prototype's
+ * `flashUndo`, H:5460): 7,000ms — inside the schema's 10s restore window.
  */
-export const UNDO_TOAST_DURATION_MS = 10_000;
+export const UNDO_TOAST_DURATION_MS = 7_000;
 
 /** {@link notify.undo}'s options: everything but the action and lifetime, which it owns. */
 export interface NotifyUndoOptions extends Omit<NotifyOptions, 'action' | 'duration'> {

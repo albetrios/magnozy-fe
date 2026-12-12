@@ -8,16 +8,16 @@ import { notificationBridge, notify, TOAST_DURATION_MS } from './notify.ts';
 import { ToastBar } from './ToastBar.tsx';
 
 /**
- * The stack's bottom edge: 16px above whatever a phone pins to the bottom —
- * the tab bar, a showing notice pill, a mounted floating "New" (the bottom
- * stack in `index.css`, D30) — plus the safe area. From `md` those variables
- * are zero, so it is 16px from the edge.
+ * The stack's bottom edge (launch KICKOFF §3.5, H:4642, H:1648–1649): 96px —
+ * clear of the phone dock — plus the safe area, and 80px more while a screen
+ * pins a bottom action bar (it publishes `--floating-action-bar-height`:
+ * 176px in all).
  */
 const BOTTOM_OFFSET =
-  'calc(1rem + var(--floating-bottom-offset, 0rem) + var(--floating-notice-height, 0rem) + var(--floating-fab-height, 0rem) + env(safe-area-inset-bottom, 0rem))';
+  'calc(6rem + var(--floating-action-bar-height, 0rem) + env(safe-area-inset-bottom, 0rem))';
 /** The same edge as a whole literal for the immediate host (`AppToaster.test.tsx` pins the two together). */
 const PENDING_BOTTOM =
-  'bottom-[calc(1rem+var(--floating-bottom-offset,0rem)+var(--floating-notice-height,0rem)+var(--floating-fab-height,0rem)+env(safe-area-inset-bottom,0rem))]';
+  'bottom-[calc(6rem+var(--floating-action-bar-height,0rem)+env(safe-area-inset-bottom,0rem))]';
 /** On a phone a toast spans the width less 12px a side — max `calc(100% - 24px)`. */
 const PHONE_INSET = '0.75rem';
 /**
