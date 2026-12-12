@@ -34,7 +34,7 @@ describe('createOrganization', () => {
     expect(result).toEqual({ ...created, status: 'active', logoUrl: null });
   });
 
-  it('derives a slug from the name when none is provided', async () => {
+  it('leaves the slug to meepzo-be when none is asked for', async () => {
     const created = { id: 'org-4', name: 'My New Org', slug: 'my-new-org' };
     vi.mocked(apiClient.post).mockResolvedValue({ data: created });
 
@@ -42,10 +42,7 @@ describe('createOrganization', () => {
 
     expect(apiClient.post).toHaveBeenCalledWith(
       expect.stringContaining('/organizations'),
-      {
-        name: 'My New Org',
-        slug: 'my-new-org',
-      },
+      { name: 'My New Org' },
     );
   });
 
