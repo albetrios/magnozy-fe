@@ -6,7 +6,7 @@ import { AUTH_FORM_TEST_IDS } from '@/shared/forms/AuthForm/auth-form.constants.
 
 /**
  * Visual break between one-click sign-in and email credential entry: two
- * hairlines and "or use your email" between them, in the muted caption.
+ * hairlines and "or with email" between them — DM Mono 10.5px caps, .08em.
  */
 export function AuthMethodDivider() {
   const { t } = useTranslation(AUTH_NS);
@@ -18,7 +18,7 @@ export function AuthMethodDivider() {
       data-testid={AUTH_FORM_TEST_IDS.methodDivider}
     >
       <Separator className="flex-1" />
-      <span className="text-muted-foreground text-caption">
+      <span className="text-muted-foreground font-mono text-[0.65625rem] tracking-[0.08em] uppercase">
         {t(AUTH_KEYS.auth.dividerOr)}
       </span>
       <Separator className="flex-1" />

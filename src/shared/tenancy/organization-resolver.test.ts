@@ -80,12 +80,12 @@ describe('resolveRootRedirect (`/` → active org from me/context)', () => {
       organizations: [{ ...activeOrg('TEAM', 'acme'), isActive: false }],
       deploymentFlags: { personalOrganizations: false, teamOrganizations: true },
     });
-    await expect(resolveRootRedirect()).resolves.toEqual({ to: '/organization' });
+    await expect(resolveRootRedirect()).resolves.toEqual({ to: '/workspaces' });
   });
 
   it('routes a personal active org to the organization picker', async () => {
     vi.mocked(ensureSessionContext).mockResolvedValue(meCtx(activeOrg('PERSONAL', null)));
-    await expect(resolveRootRedirect()).resolves.toEqual({ to: '/organization' });
+    await expect(resolveRootRedirect()).resolves.toEqual({ to: '/workspaces' });
   });
 
   it('routes a team active org to its index, which picks the role home', async () => {
@@ -102,7 +102,7 @@ describe('resolveRootRedirect (`/` → active org from me/context)', () => {
       organizations: [{ ...activeOrg('TEAM', null), isActive: true }],
       deploymentFlags: { personalOrganizations: false, teamOrganizations: true },
     });
-    await expect(resolveRootRedirect()).resolves.toEqual({ to: '/organization' });
+    await expect(resolveRootRedirect()).resolves.toEqual({ to: '/workspaces' });
   });
 });
 
@@ -118,17 +118,17 @@ describe('resolveRootTarget (dual-URL `/` decision — slug variant)', () => {
         organizations: [{ ...activeOrg('TEAM', 'acme'), isActive: false }],
         deploymentFlags: { personalOrganizations: false, teamOrganizations: true },
       }),
-    ).toEqual({ to: '/organization' });
+    ).toEqual({ to: '/workspaces' });
   });
 
   it('routes a personal org to the organization picker — a personal workspace has no organization', () => {
     expect(resolveRootTarget(meCtx(activeOrg('PERSONAL', null)))).toEqual({
-      to: '/organization',
+      to: '/workspaces',
     });
   });
 
   it('routes no active org to the picker when onboarding is done (personal modes too)', () => {
-    expect(resolveRootTarget(meCtx(null))).toEqual({ to: '/organization' });
+    expect(resolveRootTarget(meCtx(null))).toEqual({ to: '/workspaces' });
   });
 
   it('routes a team org to its home', () => {
@@ -144,7 +144,7 @@ describe('resolveRootTarget (dual-URL `/` decision — slug variant)', () => {
         ...meCtx(activeOrg('TEAM', 'acme')),
         deploymentFlags: { personalOrganizations: true, teamOrganizations: false },
       }),
-    ).toEqual({ to: '/organization' });
+    ).toEqual({ to: '/workspaces' });
   });
 
   it('lands on the picker (not a dead-end) when the active team org is unreadable', () => {
@@ -152,7 +152,7 @@ describe('resolveRootTarget (dual-URL `/` decision — slug variant)', () => {
     // into the organization, get bounced to /unauthorized, and loop on "Go Home".
     expect(
       resolveRootTarget({ ...meCtx(activeOrg('TEAM', 'acme')), myPermissions: [] }),
-    ).toEqual({ to: '/organization' });
+    ).toEqual({ to: '/workspaces' });
   });
 
   it('routes a slugless team to organization picker when not onboarding', () => {
@@ -162,7 +162,7 @@ describe('resolveRootTarget (dual-URL `/` decision — slug variant)', () => {
         organizations: [{ ...activeOrg('TEAM', null), isActive: true }],
         deploymentFlags: { personalOrganizations: false, teamOrganizations: true },
       }),
-    ).toEqual({ to: '/organization' });
+    ).toEqual({ to: '/workspaces' });
   });
 });
 
@@ -226,7 +226,7 @@ describe('pending invitations', () => {
 
   it('lands an invited person with no organization on the picker — before onboarding', () => {
     expect(resolveRootTarget(meCtx(null, false), { pendingInvitations: 1 })).toEqual({
-      to: '/organization',
+      to: '/workspaces',
     });
     expect(
       workspaceRedirectForTeamEntry(meCtx(null, false), { pendingInvitations: 1 }),
@@ -236,7 +236,7 @@ describe('pending invitations', () => {
   it('shows a member of an organization the picker while an invitation is pending — to accept it and choose the default', () => {
     expect(
       resolveRootTarget(meCtx(activeOrg('TEAM', 'acme')), { pendingInvitations: 2 }),
-    ).toEqual({ to: '/organization' });
+    ).toEqual({ to: '/workspaces' });
     // Only `/` decides that: entering an organization by its URL is never held up by an invitation.
     expect(
       workspaceRedirectForTeamEntry(meCtx(activeOrg('TEAM', 'acme')), {
@@ -283,7 +283,7 @@ describe('pending invitations', () => {
 
     expect(await countLandingInvitations(meCtx(activeOrg('TEAM', 'acme')))).toBe(1);
     expect(await resolveRootTargetWithInvitations(meCtx(null, false))).toEqual({
-      to: '/organization',
+      to: '/workspaces',
     });
     expect(ensureMyInvitations).toHaveBeenCalledTimes(2);
   });
@@ -300,13 +300,13 @@ describe('pending invitations', () => {
     vi.mocked(ensureMyInvitations).mockResolvedValue([AN_INVITATION]);
     vi.mocked(ensureSessionContext).mockResolvedValue(meCtx(activeOrg('TEAM', 'acme')));
 
-    expect(await resolveRootRedirect()).toEqual({ to: '/organization' });
+    expect(await resolveRootRedirect()).toEqual({ to: '/workspaces' });
   });
 
   it('sends `/` to the picker for an invited person with no organization', async () => {
     vi.mocked(ensureMyInvitations).mockResolvedValue([AN_INVITATION]);
     vi.mocked(ensureSessionContext).mockResolvedValue(meCtx(null, false));
 
-    expect(await resolveRootRedirect()).toEqual({ to: '/organization' });
+    expect(await resolveRootRedirect()).toEqual({ to: '/workspaces' });
   });
 });

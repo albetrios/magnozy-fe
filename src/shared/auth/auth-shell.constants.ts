@@ -9,6 +9,7 @@ export const AUTH_KEYS = {
     mfa: 'manifest.mfa.title',
     callback: 'manifest.callback.title',
     acceptInvite: 'manifest.acceptInvite.title',
+    callbackError: 'manifest.callbackError.title',
   },
   common: {
     email: 'common.email',
@@ -61,6 +62,29 @@ export const AUTH_KEYS = {
       changeEmailAddress: 'auth.email.changeEmailAddress',
       spamHint: 'auth.email.spamHint',
       toast: { codeSent: 'auth.email.toast.codeSent' },
+      label: 'auth.email.label',
+      placeholder: 'auth.email.placeholder',
+      resendWait: 'auth.email.resendWait',
+      resent: 'auth.email.resent',
+      changeEmail: 'auth.email.changeEmail',
+      codeShort: 'auth.email.codeShort',
+      codeWrong: 'auth.email.codeWrong',
+      codeExpired: 'auth.email.codeExpired',
+      codeUsedUp: 'auth.email.codeUsedUp',
+      codeDayLimit: 'auth.email.codeDayLimit',
+    },
+    /** The legal line under the email step and its Terms / Privacy dialog (D50). */
+    legal: {
+      line: 'auth.legal.line',
+      kicker: 'auth.legal.kicker',
+      updated: 'auth.legal.updated',
+      close: 'auth.legal.close',
+      done: 'auth.legal.done',
+      terms: { title: 'auth.legal.terms.title', sections: 'auth.legal.terms.sections' },
+      privacy: {
+        title: 'auth.legal.privacy.title',
+        sections: 'auth.legal.privacy.sections',
+      },
     },
   },
   login: {
@@ -86,21 +110,80 @@ export const AUTH_KEYS = {
     verifying: 'mfa.verifying',
     useRecovery: 'mfa.useRecovery',
     useAuthenticator: 'mfa.useAuthenticator',
+    back: 'mfa.back',
+    trust: 'mfa.trust',
+    welcome: 'mfa.welcome',
+    welcomeTrusted: 'mfa.welcomeTrusted',
     errors: {
       sessionExpired: 'mfa.errors.sessionExpired',
       invalidCode: 'mfa.errors.invalidCode',
+      short: 'mfa.errors.short',
+      recoveryShort: 'mfa.errors.recoveryShort',
+      wrong: 'mfa.errors.wrong',
+      recoveryWrong: 'mfa.errors.recoveryWrong',
+      locked: 'mfa.errors.locked',
+      lockedRetry: 'mfa.errors.lockedRetry',
     },
   },
+  /** `/auth/callback-error` — the provider came back cancelled or with an error. */
+  callbackError: {
+    title: 'callbackError.title',
+    body: 'callbackError.body',
+    back: 'callbackError.back',
+  },
   acceptInvite: {
-    joiningTitle: 'acceptInvite.joiningTitle',
-    problemTitle: 'acceptInvite.problemTitle',
-    accepting: 'acceptInvite.accepting',
-    success: 'acceptInvite.success',
-    switchFailed: 'acceptInvite.switchFailed',
     switchFailedToast: 'acceptInvite.switchFailedToast',
     errors: {
       generic: 'acceptInvite.errors.generic',
       invalidOrExpired: 'acceptInvite.errors.invalidOrExpired',
+    },
+  },
+  invite: {
+    loading: 'invite.loading',
+    valid: {
+      title: 'invite.valid.title',
+      body: 'invite.valid.body',
+      bodyNoInviter: 'invite.valid.bodyNoInviter',
+      role: 'invite.valid.role',
+      accept: 'invite.valid.accept',
+      joining: 'invite.valid.joining',
+      decline: 'invite.valid.decline',
+    },
+    accepted: {
+      title: 'invite.accepted.title',
+      body: 'invite.accepted.body',
+      action: 'invite.accepted.action',
+    },
+    expired: {
+      title: 'invite.expired.title',
+      body: 'invite.expired.body',
+      bodyNoInviter: 'invite.expired.bodyNoInviter',
+      action: 'invite.expired.action',
+    },
+    revoked: {
+      title: 'invite.revoked.title',
+      body: 'invite.revoked.body',
+      action: 'invite.revoked.action',
+    },
+    wrong: {
+      title: 'invite.wrong.title',
+      body: 'invite.wrong.body',
+      action: 'invite.wrong.action',
+    },
+    signedOut: {
+      title: 'invite.signedOut.title',
+      body: 'invite.signedOut.body',
+      action: 'invite.signedOut.action',
+    },
+    failed: {
+      title: 'invite.failed.title',
+      body: 'invite.failed.body',
+      action: 'invite.failed.action',
+    },
+    toast: {
+      joined: 'invite.toast.joined',
+      declined: 'invite.toast.declined',
+      opened: 'invite.toast.opened',
     },
   },
   organizationPicker: {
@@ -108,7 +191,13 @@ export const AUTH_KEYS = {
     subheading: 'organizationPicker.subheading',
     listTitle: 'organizationPicker.listTitle',
     loadError: 'organizationPicker.loadError',
-    empty: 'organizationPicker.empty',
+    search: 'organizationPicker.search',
+    emptyTitle: 'organizationPicker.emptyTitle',
+    emptyBody: 'organizationPicker.emptyBody',
+    noMatchTitle: 'organizationPicker.noMatchTitle',
+    noMatchBody: 'organizationPicker.noMatchBody',
+    liveAutomations: 'organizationPicker.liveAutomations',
+    opened: 'organizationPicker.opened',
     create: 'organizationPicker.create',
     invitedHeading: 'organizationPicker.invitedHeading',
     invitedSubheading: 'organizationPicker.invitedSubheading',
@@ -136,6 +225,63 @@ export const AUTH_KEYS = {
     tokenRequired: 'validation.tokenRequired',
     codeRequired: 'validation.codeRequired',
     mfaTotpFormat: 'validation.mfaTotpFormat',
+    mfaRecoveryFormat: 'validation.mfaRecoveryFormat',
+  },
+  /** The auth shell's brand panel (sign-in story carousel, onboarding companion). */
+  brand: {
+    panelLabel: 'brand.panelLabel',
+    setupLabel: 'brand.setupLabel',
+    logo: 'brand.logo',
+    headline: {
+      before: 'brand.headline.before',
+      comment: 'brand.headline.comment',
+      story: 'brand.headline.story',
+      and: 'brand.headline.and',
+      dm: 'brand.headline.dm',
+      after: 'brand.headline.after',
+    },
+    carouselLabel: 'brand.carouselLabel',
+    slideAria: 'brand.slideAria',
+    dotAria: 'brand.dotAria',
+    pause: 'brand.pause',
+    play: 'brand.play',
+    replyEyebrow: 'brand.replyEyebrow',
+    scenes: {
+      reel: {
+        trigger: 'brand.scenes.reel.trigger',
+        them: 'brand.scenes.reel.them',
+        reply: 'brand.scenes.reel.reply',
+        button: 'brand.scenes.reel.button',
+      },
+      story: {
+        trigger: 'brand.scenes.story.trigger',
+        them: 'brand.scenes.story.them',
+        reply: 'brand.scenes.story.reply',
+        product: 'brand.scenes.story.product',
+        price: 'brand.scenes.story.price',
+        button: 'brand.scenes.story.button',
+      },
+      follower: {
+        trigger: 'brand.scenes.follower.trigger',
+        them: 'brand.scenes.follower.them',
+        reply: 'brand.scenes.follower.reply',
+        button: 'brand.scenes.follower.button',
+        got: 'brand.scenes.follower.got',
+      },
+      live: {
+        trigger: 'brand.scenes.live.trigger',
+        them: 'brand.scenes.live.them',
+        reply: 'brand.scenes.live.reply',
+        button: 'brand.scenes.live.button',
+      },
+    },
+    features: {
+      fast: 'brand.features.fast',
+      collect: 'brand.features.collect',
+      inbox: 'brand.features.inbox',
+      human: 'brand.features.human',
+    },
+    trust: 'brand.trust',
   },
   apiErrors: {
     mfaUnsupported: 'apiErrors.mfaUnsupported',
@@ -146,5 +292,5 @@ export const AUTH_KEYS = {
 } as const;
 
 export const AUTH_EMAIL_VERIFICATION_CODE_LENGTH = 6;
-export const AUTH_MFA_RECOVERY_MAX_LENGTH = 32;
-export const ACCEPT_INVITE_REDIRECT_MS = 900;
+/** The recovery field's length: 12 characters shown in groups of four (two dashes). */
+export const AUTH_MFA_RECOVERY_MAX_LENGTH = 14;

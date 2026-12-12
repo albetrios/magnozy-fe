@@ -1,6 +1,6 @@
 export const AUTH_ROUTES = {
   LOGIN: '/login',
-  MFA: '/mfa',
+  MFA: '/login/two-factor',
   UNAUTHORIZED: '/unauthorized',
 } as const;
 

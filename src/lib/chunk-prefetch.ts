@@ -9,8 +9,8 @@ const AUTH_FUNNEL_PREFIXES = [
   '/login',
   '/onboarding',
   '/callback',
-  '/mfa',
-  '/accept-invite',
+  '/auth',
+  '/invite',
 ] as const;
 
 /** Signed-in app surfaces (not auth funnels) — safe to idle-prefetch heavy chunks. */

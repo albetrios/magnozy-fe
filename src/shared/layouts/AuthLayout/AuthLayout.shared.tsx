@@ -19,8 +19,8 @@ import { ChevronDown } from '@/shared/icons/index.ts';
 import { LAYOUT_NS } from '@/shared/layouts/layout.constants.ts';
 import { useLocaleStore } from '@/shared/store/useLocaleStore/index.ts';
 
-/** The keyframe class on the form slot. Replayed imperatively — see {@link AuthForm}. */
-const AUTH_FORM_ANIMATION_CLASS = 'animate-fade-in-up';
+/** The keyframe class on the form slot (`fw-rise`, 350ms). Replayed imperatively — see {@link AuthForm}. */
+const AUTH_FORM_ANIMATION_CLASS = 'animate-rise';
 
 /**
  * The shared Picker, fetched on its own: `/login` paints its form without
@@ -122,7 +122,7 @@ export function AuthControls({ surface = 'default' }: { surface?: 'default' | 'f
  * twice, and the MFA hand-off latch.
  *
  * `resolvedLocation` only moves when a navigation COMMITS, so the fade plays
- * for real in-shell transitions (`/login` → `/mfa`) and never mid-flight. On
+ * for real in-shell transitions (`/login` → `/login/two-factor`) and never mid-flight. On
  * the very first render there is no resolved location yet, so fall back to the
  * current one.
  */

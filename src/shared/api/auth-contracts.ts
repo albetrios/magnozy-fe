@@ -4,18 +4,42 @@ import { AUTH_KEYS } from '@/shared/auth/auth-shell.constants.ts';
 
 const v = AUTH_KEYS.validation;
 
+/** A recovery code as meepzo-be issues it: 12 base32 characters, no separators. */
+const MFA_RECOVERY_CODE_LENGTH = 12;
+
+/**
+ * The recovery code as the person types it (two-factor.md): uppercased, anything
+ * but A–Z / 0–9 dropped, at most 12 characters, shown in groups of four.
+ */
+export function formatRecoveryCode(raw: string): string {
+  const clean = raw
+    .toUpperCase()
+    .replace(/[^A-Z0-9]/g, '')
+    .slice(0, MFA_RECOVERY_CODE_LENGTH);
+  return clean.match(/.{1,4}/g)?.join('-') ?? '';
+}
+
+/** The recovery code as meepzo-be reads it — the groups' dashes removed. */
+export function recoveryCodeValue(display: string): string {
+  return display.replace(/-/g, '');
+}
+
 export const mfaVerifySchema = z
   .object({
     code: z.string().trim().min(1, v.codeRequired),
     useRecoveryCode: z.boolean().optional(),
+    /** Set the 30-day `trusted_device` cookie on a right code (default on, D-row T1). */
+    trustDevice: z.boolean().optional(),
   })
   .superRefine((val, ctx) => {
-    if (!(val.useRecoveryCode || /^\d{6}$/.test(val.code))) {
-      ctx.addIssue({
-        code: 'custom',
-        path: ['code'],
-        message: v.mfaTotpFormat,
-      });
+    if (val.useRecoveryCode) {
+      if (recoveryCodeValue(val.code).length !== MFA_RECOVERY_CODE_LENGTH) {
+        ctx.addIssue({ code: 'custom', path: ['code'], message: v.mfaRecoveryFormat });
+      }
+      return;
+    }
+    if (!/^\d{6}$/.test(val.code)) {
+      ctx.addIssue({ code: 'custom', path: ['code'], message: v.mfaTotpFormat });
     }
   });
 

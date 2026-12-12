@@ -99,7 +99,7 @@ sequenceDiagram
   FE->>BE: POST .../email/send-code
   Note over BE: Same 201 whether new or existing
   BE-->>FE: 201 message
-  FE->>U: Enter 6-character code
+  FE->>U: Enter 6-digit code
   U->>FE: Submit code
   FE->>BE: POST .../email/login
   alt New user

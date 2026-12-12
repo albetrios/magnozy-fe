@@ -369,7 +369,7 @@ describe('load-namespace', () => {
       expect(instance.hasResourceBundle('es', I18N_NAMESPACES.auth)).toBe(true);
       expect(
         instance.t('organizationPicker.heading', { ns: I18N_NAMESPACES.auth }),
-      ).not.toBe('Select organization');
+      ).not.toBe('Choose a workspace');
     } finally {
       instance.off('languageChanged', onLanguageChanged);
       release();

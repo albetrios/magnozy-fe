@@ -65,7 +65,7 @@ describe('deployment-mode — personal-only', () => {
           },
         }),
       ),
-    ).toEqual({ to: '/organization' });
+    ).toEqual({ to: '/workspaces' });
   });
 
   it('routes a fresh (not-onboarded) user to /onboarding despite the auto-provisioned personal org', () => {

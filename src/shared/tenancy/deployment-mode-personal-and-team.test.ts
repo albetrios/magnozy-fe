@@ -82,7 +82,7 @@ describe('deployment-mode — personal-and-team', () => {
           },
         }),
       ),
-    ).toEqual({ to: '/organization' });
+    ).toEqual({ to: '/workspaces' });
 
     expect(
       resolveRootTarget(

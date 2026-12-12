@@ -1,0 +1,325 @@
+import { screen } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { axe } from 'vitest-axe';
+
+import { queryClient } from '@/core/http/queryClient.ts';
+import { fetchAllPages } from '@/shared/api/fetch-all-pages.ts';
+import type { UseSignInWorkspaceResult } from '@/shared/hooks/useSignInWorkspace/index.ts';
+import { useOrganizationStore } from '@/shared/store/useOrganizationStore/index.ts';
+import type * as MyInvitationsModule from '@/shared/tenancy/my-invitations.ts';
+import type { MyInvitation } from '@/shared/tenancy/my-invitations.ts';
+import { renderWithProviders } from '@/tests/utils/renderWithProviders.tsx';
+
+import { WorkspacesPage } from './WorkspacesPage.tsx';
+
+// Only the paginated fetch is stubbed: the list still goes through the same
+// fetcher, mapper and cache the guard chain and the switcher use. (Stubbing
+// `fetch-client` instead cycles back through the core kernel and leaves the
+// real `apiClient` bound.)
+vi.mock('@/shared/api/fetch-all-pages.ts', () => ({ fetchAllPages: vi.fn() }));
+
+// The pending invitations: none unless a test sets some.
+const invitationsRef = vi.hoisted(() => ({ value: [] as MyInvitation[] }));
+vi.mock('@/shared/tenancy/my-invitations.ts', async (importOriginal) => ({
+  ...(await importOriginal<typeof MyInvitationsModule>()),
+  useMyInvitations: () => ({ data: invitationsRef.value }),
+}));
+
+// The workspace that opens at sign-in: nothing to choose unless a test
+// says so.
+const signInWorkspace = vi.hoisted(() => ({
+  value: {
+    organizations: [],
+    pinnedId: null,
+    canChoose: false,
+    choose: () => undefined,
+  } as UseSignInWorkspaceResult | undefined,
+}));
+vi.mock('@/shared/hooks/useSignInWorkspace/index.ts', () => ({
+  useSignInWorkspace: () => signInWorkspace.value,
+}));
+
+const fetchPagesMock = vi.mocked(fetchAllPages);
+
+const INVITATION: MyInvitation = {
+  id: `inv_${'i'.repeat(21)}`,
+  organization: {
+    id: `org_${'c'.repeat(21)}`,
+    name: 'Skin Studio Adajan',
+    slug: 'skin-studio',
+    logoUrl: null,
+  },
+  roleNames: ['Doctor'],
+  inviterName: 'Nikunj Mavani',
+  expiresAt: '2026-10-17T10:00:00.000Z',
+};
+
+const ACME_ID = `org_${'a'.repeat(21)}`;
+const PERSONAL_ID = `org_${'p'.repeat(21)}`;
+
+function wireRow(id: string, overrides: Record<string, unknown> = {}) {
+  return {
+    id,
+    name: 'Acme Inc.',
+    slug: 'acme',
+    type: 'TEAM',
+    status: 'ACTIVE',
+    logo_url: null,
+    created_at: '2026-01-01T00:00:00.000Z',
+    updated_at: '2026-01-01T00:00:00.000Z',
+    ...overrides,
+  };
+}
+
+describe('WorkspacesPage', () => {
+  beforeEach(() => {
+    fetchPagesMock.mockReset();
+    queryClient.clear();
+    invitationsRef.value = [];
+    signInWorkspace.value = {
+      organizations: [],
+      pinnedId: null,
+      canChoose: false,
+      choose: () => undefined,
+    };
+  });
+
+  it('lists the organizations to pick from', async () => {
+    fetchPagesMock.mockResolvedValue([wireRow(ACME_ID)]);
+    renderWithProviders(<WorkspacesPage />);
+
+    expect(await screen.findByTestId('organization-page')).toBeInTheDocument();
+    expect(
+      await screen.findByTestId('organization-picker-option-acme'),
+    ).toBeInTheDocument();
+  });
+
+  it('leaves out a personal organization, which has no slug to link to', async () => {
+    // The old fetcher turned the null slug into '' and rendered a row linking to
+    // `/organization//dashboard`.
+    fetchPagesMock.mockResolvedValue([
+      wireRow(ACME_ID),
+      wireRow(PERSONAL_ID, { name: 'Personal', slug: null, type: 'PERSONAL' }),
+    ]);
+    renderWithProviders(<WorkspacesPage />);
+
+    expect(
+      await screen.findByTestId('organization-picker-option-acme'),
+    ).toBeInTheDocument();
+    expect(screen.getAllByTestId(/^organization-picker-option-/)).toHaveLength(1);
+  });
+
+  it('shows an error state with a retry when the fetch fails', async () => {
+    fetchPagesMock.mockRejectedValue(new Error('network down'));
+    renderWithProviders(<WorkspacesPage />);
+
+    expect(await screen.findByTestId('organization-picker-error')).toBeInTheDocument();
+    expect(screen.getByTestId('organization-picker-retry')).toBeInTheDocument();
+    expect(screen.queryByTestId('organization-picker-empty')).not.toBeInTheDocument();
+  });
+
+  it('shows an empty state when the user has no organizations', async () => {
+    fetchPagesMock.mockResolvedValue([]);
+    renderWithProviders(<WorkspacesPage />);
+
+    const empty = await screen.findByTestId('organization-picker-empty');
+    expect(empty).toHaveTextContent('No workspaces yet');
+    expect(empty).toHaveTextContent('Create one to get started.');
+  });
+
+  it('sits in the card on the status frame, under "Choose a workspace"', async () => {
+    fetchPagesMock.mockResolvedValue([wireRow(ACME_ID)]);
+    renderWithProviders(<WorkspacesPage />);
+
+    const page = await screen.findByTestId('organization-page');
+    expect(page).toHaveAttribute('data-slot', 'status-layout');
+    expect(
+      screen.getByRole('heading', { level: 1, name: 'Choose a workspace' }),
+    ).toBeInTheDocument();
+    expect(page.querySelector('[data-slot="card"]')).toHaveClass('max-w-110');
+  });
+
+  it('draws each workspace as a row — initials tile, name, live automations, role', async () => {
+    fetchPagesMock.mockResolvedValue([
+      wireRow(ACME_ID, {
+        logo_color: 'sage',
+        role: { id: 'rol_1', name: 'Owner' },
+        live_automations_count: 5,
+      }),
+    ]);
+    const { container } = renderWithProviders(<WorkspacesPage />);
+
+    const row = await screen.findByTestId('organization-picker-option-acme');
+    expect(row).toHaveTextContent('AI');
+    expect(row).toHaveTextContent('Acme Inc.');
+    expect(row).toHaveTextContent('5 live automations');
+    expect(row).toHaveTextContent('Owner');
+    expect(await axe(container)).toHaveNoViolations();
+  });
+
+  it('marks the active workspace as the current row', async () => {
+    useOrganizationStore.setState({ organizationId: ACME_ID });
+    try {
+      fetchPagesMock.mockResolvedValue([wireRow(ACME_ID)]);
+      renderWithProviders(<WorkspacesPage />);
+
+      const row = await screen.findByTestId('organization-picker-option-acme');
+      expect(row).toHaveAttribute('aria-current', 'true');
+    } finally {
+      useOrganizationStore.setState({ organizationId: null });
+    }
+  });
+
+  it('filters the rows as you type, and says when nothing matches', async () => {
+    fetchPagesMock.mockResolvedValue([
+      wireRow(ACME_ID),
+      wireRow(PERSONAL_ID, { name: 'Studio Collective', slug: 'studio' }),
+    ]);
+    renderWithProviders(<WorkspacesPage />);
+
+    const search = await screen.findByTestId('organization-picker-search');
+    expect(search).toHaveFocus();
+    await userEvent.type(search, 'stud');
+    expect(screen.getAllByTestId(/^organization-picker-option-/)).toHaveLength(1);
+    await userEvent.type(search, 'zzz');
+    expect(screen.getByTestId('organization-picker-no-match')).toHaveTextContent(
+      'No workspaces match',
+    );
+  });
+
+  it('moves between rows with the arrow keys', async () => {
+    fetchPagesMock.mockResolvedValue([
+      wireRow(ACME_ID),
+      wireRow(PERSONAL_ID, { name: 'Studio Collective', slug: 'studio' }),
+    ]);
+    renderWithProviders(<WorkspacesPage />);
+
+    const first = await screen.findByTestId('organization-picker-option-acme');
+    first.focus();
+    await userEvent.keyboard('{ArrowDown}');
+    expect(screen.getByTestId('organization-picker-option-studio')).toHaveFocus();
+    await userEvent.keyboard('{ArrowDown}');
+    expect(first).toHaveFocus();
+  });
+
+  describe('the workspace that opens at sign-in', () => {
+    const DEMO_ID = `org_${'d'.repeat(21)}`;
+    const LONG_NAME = 'Breitenberg, Schroeder and Reilly-Nitzsche';
+
+    function choosable(pinnedId: string | null) {
+      const choose = vi.fn();
+      signInWorkspace.value = { organizations: [], pinnedId, canChoose: true, choose };
+      fetchPagesMock.mockResolvedValue([
+        wireRow(ACME_ID),
+        wireRow(DEMO_ID, { name: LONG_NAME, slug: 'demo' }),
+      ]);
+      return choose;
+    }
+
+    it('stars a workspace to open it at sign-in, with a hint under the list', async () => {
+      const choose = choosable(null);
+      const { container } = renderWithProviders(<WorkspacesPage />);
+
+      const star = await screen.findByTestId('organization-picker-default-acme');
+      expect(star).toHaveAttribute('aria-pressed', 'false');
+      expect(star).toHaveAccessibleName('Open Acme Inc. at sign-in');
+      expect(screen.getByTestId('organization-picker-default-hint')).toHaveTextContent(
+        'Star a workspace to open it every time you sign in.',
+      );
+      expect(await axe(container)).toHaveNoViolations();
+
+      await userEvent.click(star);
+      expect(choose).toHaveBeenCalledWith(ACME_ID);
+    });
+
+    it('labels the default workspace and its star goes back to the workspace used last', async () => {
+      const choose = choosable(DEMO_ID);
+      renderWithProviders(<WorkspacesPage />);
+
+      const star = await screen.findByTestId('organization-picker-default-demo');
+      expect(star).toHaveAttribute('aria-pressed', 'true');
+      expect(star).toHaveAccessibleName(`Stop opening ${LONG_NAME} at sign-in`);
+      expect(screen.getByTestId('organization-picker-default-acme')).toHaveAttribute(
+        'aria-pressed',
+        'false',
+      );
+
+      await userEvent.click(star);
+      expect(choose).toHaveBeenCalledWith(null);
+    });
+
+    it('keeps a long name on one line, cut with an ellipsis', async () => {
+      choosable(null);
+      renderWithProviders(<WorkspacesPage />);
+
+      const name = await screen.findByText(LONG_NAME);
+      expect(name).toHaveClass('truncate');
+    });
+
+    it('offers no star when there is nothing to choose between', async () => {
+      fetchPagesMock.mockResolvedValue([wireRow(ACME_ID)]);
+      renderWithProviders(<WorkspacesPage />);
+
+      expect(
+        await screen.findByTestId('organization-picker-option-acme'),
+      ).toBeInTheDocument();
+      expect(
+        screen.queryByTestId('organization-picker-default-acme'),
+      ).not.toBeInTheDocument();
+      expect(
+        screen.queryByTestId('organization-picker-default-hint'),
+      ).not.toBeInTheDocument();
+    });
+  });
+
+  describe('pending invitations', () => {
+    it('reads "You’re invited" for someone in no organization, with their invitation and a way out', async () => {
+      invitationsRef.value = [INVITATION];
+      fetchPagesMock.mockResolvedValue([]);
+      const { container } = renderWithProviders(<WorkspacesPage />);
+
+      expect(
+        await screen.findByRole('heading', { level: 1, name: 'You’re invited' }),
+      ).toBeInTheDocument();
+      const row = screen.getByTestId(`organization-picker-invitation-${INVITATION.id}`);
+      expect(row).toHaveTextContent('Skin Studio Adajan');
+      expect(row).toHaveTextContent('Doctor · Invited by Nikunj Mavani');
+      // Not "you're not part of any organization yet" — they are invited into one.
+      expect(screen.queryByTestId('organization-picker-empty')).not.toBeInTheDocument();
+      expect(screen.getByTestId('organization-picker-create')).toHaveTextContent(
+        'Create my own workspace instead',
+      );
+      expect(await axe(container)).toHaveNoViolations();
+    });
+
+    it('keeps "Choose a workspace" for a member of one, the invitations above the list', async () => {
+      invitationsRef.value = [INVITATION];
+      fetchPagesMock.mockResolvedValue([wireRow(ACME_ID)]);
+      renderWithProviders(<WorkspacesPage />);
+
+      expect(
+        await screen.findByTestId('organization-picker-option-acme'),
+      ).toBeInTheDocument();
+      expect(
+        screen.getByRole('heading', { level: 1, name: 'Choose a workspace' }),
+      ).toBeInTheDocument();
+      expect(screen.getByTestId('organization-picker-invitations')).toBeInTheDocument();
+      expect(screen.getByTestId('organization-picker-create')).toHaveTextContent(
+        'Create workspace',
+      );
+    });
+
+    it('shows no invitations section without invitations', async () => {
+      fetchPagesMock.mockResolvedValue([wireRow(ACME_ID)]);
+      renderWithProviders(<WorkspacesPage />);
+
+      expect(
+        await screen.findByTestId('organization-picker-option-acme'),
+      ).toBeInTheDocument();
+      expect(
+        screen.queryByTestId('organization-picker-invitations'),
+      ).not.toBeInTheDocument();
+    });
+  });
+});

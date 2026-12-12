@@ -252,15 +252,12 @@
   },
   "splash": {
     "label": "Loading {{productName}}",
-    "greeting": {
-      "morning": "Good morning, {{name}}",
-      "afternoon": "Good afternoon, {{name}}",
-      "evening": "Good evening, {{name}}"
-    },
-    "ticker": {
-      "opening": "Opening {{weekday}}’s schedule",
-      "syncing": "Syncing your workspace",
-      "ready": "All set"
+    "title": "Getting your automations ready…",
+    "sub": "This usually takes a second.",
+    "slow": "Still working… this is taking longer than usual.",
+    "timeout": {
+      "message": "This is taking too long. Reload to try again.",
+      "reload": "Reload"
     },
     "offline": {
       "message": "Can’t reach {{productName}} · check the internet connection",

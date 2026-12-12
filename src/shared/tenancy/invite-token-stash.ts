@@ -2,7 +2,7 @@
  * The invitation's single-use token, kept in this tab across the sign-in hop — never in the
  * `/login?redirect=` URL. A redirect URL travels everywhere a URL does (history, the login
  * page's own telemetry, a copied link, an OAuth provider's `state` round trip), so the page sends
- * the visitor to sign in with `/accept-invite/<id>` alone and stashes the token here
+ * the visitor to sign in with `/invite/<id>` alone and stashes the token here
  * (`sessionStorage`: this tab only, and it survives an OAuth redirect that a module variable
  * would not). The page reads it back on return and drops it once it accepts.
  *

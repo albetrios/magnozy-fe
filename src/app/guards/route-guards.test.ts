@@ -404,7 +404,7 @@ describe('deployment mode guards', () => {
       );
     const thrown = thrownBy(() => requireTeamOrganizationsDeployment());
     expect(isRedirect(thrown)).toBe(true);
-    expect(thrown).toMatchObject({ options: { to: '/organization' } });
+    expect(thrown).toMatchObject({ options: { to: '/workspaces' } });
   });
 
   it('passes when both deployment modes are enabled', () => {
@@ -426,7 +426,7 @@ describe('deployment mode guards', () => {
     };
     const thrown = thrownBy(() => requireTeamOrganizationsDeployment());
     expect(isRedirect(thrown)).toBe(true);
-    expect(thrown).toMatchObject({ options: { to: '/organization' } });
+    expect(thrown).toMatchObject({ options: { to: '/workspaces' } });
   });
 });
 
@@ -552,7 +552,7 @@ describe('workspace provision guards', () => {
     } as MeContext);
 
     await expect(requireOnboardingWorkspace()).rejects.toMatchObject({
-      options: { to: '/organization' },
+      options: { to: '/workspaces' },
     });
   });
 
@@ -564,7 +564,7 @@ describe('workspace provision guards', () => {
     } as MeContext);
 
     await expect(requireOnboardingWorkspace()).rejects.toMatchObject({
-      options: { to: '/organization' },
+      options: { to: '/workspaces' },
     });
   });
 

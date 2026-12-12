@@ -28,12 +28,21 @@ export const AUTH_FORM_TEST_IDS = {
   // different surfaces on the same screen, so both sets of hooks are kept.
   captchaSlot: 'auth-captcha-slot',
   skipAutoGoogle: 'auth-skip-auto-google',
+  emailCodeMessage: 'auth-email-code-message',
+  legalLine: 'auth-legal-line',
+  legalDialog: 'auth-legal-dialog',
+  legalDone: 'auth-legal-done',
+  legalLink: (doc: 'terms' | 'privacy') => `auth-legal-${doc}`,
   /** Fallback selector for providers without a dedicated `continue*` id. */
   continueProvider: (provider: string) => `auth-continue-${provider}`,
 } as const;
 
-/** Minimum wait before another email verification code can be sent from the verify step. */
-export const AUTH_EMAIL_VERIFICATION_CODE_RESEND_COOLDOWN_MS = 2 * 60 * 1000;
+/**
+ * The resend wait when `send-code` does not name one. meepzo-be answers
+ * `resend_after_seconds` (60 s today) and that value wins (D39); this is only the
+ * fallback for a response without it, kept equal to the server's.
+ */
+export const AUTH_EMAIL_VERIFICATION_CODE_RESEND_COOLDOWN_MS = 60 * 1000;
 
 /** Preferred OAuth button order on `/login` (unknown providers append after). */
 const AUTH_OAUTH_PROVIDER_ORDER = ['google', 'github', 'apple'] as const;

@@ -6,7 +6,6 @@ import { useTranslation } from 'react-i18next';
 import { z } from 'zod';
 
 import { queryClient } from '@/core/http/queryClient.ts';
-import i18n from '@/lib/i18n/i18n.ts';
 import { translateFormMessage } from '@/lib/i18n/translate-form-message.ts';
 import { warmSignedInShell } from '@/lib/signed-in-shell-warmup.ts';
 import { ANALYTICS_EVENTS } from '@/shared/analytics/analytics.constants.ts';
@@ -27,13 +26,16 @@ import { DrawerInput } from '@/shared/components/DrawerField/drawer-text-control
 import { DrawerField } from '@/shared/components/DrawerField/DrawerField.tsx';
 import { TotpCodeInput } from '@/shared/components/TotpCodeInput/index.ts';
 import { Button } from '@/shared/components/ui/button.tsx';
+import { apiErrorReasonOf } from '@/shared/errors/HttpError.ts';
 import { mapFrontendError } from '@/shared/errors/map-frontend-error.ts';
 import { FormError } from '@/shared/forms/FormError/index.ts';
 import { useCooldownClock } from '@/shared/hooks/useCooldownClock/index.ts';
+import { ArrowLeft, ArrowRight } from '@/shared/icons/index.ts';
 import { notify } from '@/shared/notify/index.ts';
 import { type MeContext, meContextQueryKey } from '@/shared/tenancy/me-context.ts';
 import { resolveRootTargetWithInvitations } from '@/shared/tenancy/organization-resolver.ts';
 
+import { looksLikeEmail } from './auth-email-shape.ts';
 import {
   AUTH_CHALLENGE_KEYS,
   AUTH_EMAIL_VERIFICATION_CODE_RESEND_COOLDOWN_MS,
@@ -44,27 +46,34 @@ import {
   authEmailPanelIsBlocked,
   authMethodIsLoading,
 } from './auth-form-pending.ts';
+import { AuthLegalNotice } from './components/AuthLegalNotice/index.ts';
 import { AuthMethodButton } from './components/AuthMethodButton/index.ts';
+import { AuthWelcomeHeader } from './components/AuthWelcomeHeader/index.ts';
 
-function formatResendCooldown(remainingMs: number): string {
-  const totalSeconds = Math.max(0, Math.ceil(remainingMs / 1000));
-  const minutes = Math.floor(totalSeconds / 60);
-  const seconds = totalSeconds % 60;
-  return `${minutes}:${String(seconds).padStart(2, '0')}`;
+/** The server names the resend wait (D39); the constant only covers a response without it. */
+function resendWaitMs(resendAfterSeconds: number | undefined): number {
+  return resendAfterSeconds === undefined
+    ? AUTH_EMAIL_VERIFICATION_CODE_RESEND_COOLDOWN_MS
+    : resendAfterSeconds * 1000;
+}
+
+function resendSecondsLeft(remainingMs: number): number {
+  return Math.max(0, Math.ceil(remainingMs / 1000));
 }
 
 /** Duration of the wrong-code shake; matches the `animate-otp-shake` keyframes. */
 const CODE_SHAKE_MS = 450;
 
-/** An inline text action in the verify footer's 12.5px lines — underlined ink, no box. */
+/** The resend link (sign-in.md "Links"): primary ink, a 1.5px underline that thickens on hover. */
 const inlineLinkClassName =
-  'text-foreground text-detail h-auto p-0 font-medium underline underline-offset-4 hover:text-foreground/80 disabled:pointer-events-none disabled:opacity-50';
+  'text-primary hover:text-primary/80 h-auto p-0 text-[0.8125rem] font-semibold underline decoration-[1.5px] underline-offset-3 hover:decoration-2 disabled:pointer-events-none disabled:opacity-50';
 
 const emailOnlySchema = z.object({
   email: z
     .string()
-    .min(1, 'validation.emailRequired')
-    .pipe(z.email('validation.invalidEmail')),
+    .trim()
+    .max(254, 'validation.invalidEmail')
+    .refine(looksLikeEmail, 'validation.invalidEmail'),
 });
 
 type EmailOnlyInput = z.infer<typeof emailOnlySchema>;
@@ -183,7 +192,7 @@ function useCodeShake() {
   return { codeShake, startCodeShake };
 }
 
-/** After "Didn't get it?": "Sending…", the resend countdown, or the resend link. */
+/** "Didn't get it? Resend code", the wait before it, or "Sending…" while it re-sends. */
 function ResendHint({
   sending,
   onCooldown,
@@ -199,20 +208,20 @@ function ResendHint({
 }) {
   const { t } = useTranslation(AUTH_NS);
   if (sending) {
-    return <span className="text-foreground">{t(AUTH_KEYS.common.sendingEllipsis)}</span>;
+    return (
+      <p className="text-muted-foreground text-[0.8125rem]">
+        {t(AUTH_KEYS.common.sendingEllipsis)}
+      </p>
+    );
   }
   if (onCooldown) {
     return (
-      <>
-        {t(AUTH_KEYS.auth.tryAgainPrefix)}{' '}
-        <span
-          aria-live="polite"
-          className="text-foreground inline-block w-10 font-medium tabular-nums"
-          data-testid="auth-email-resend-countdown"
-        >
-          {formatResendCooldown(remainingMs)}
-        </span>
-      </>
+      <p
+        className="text-muted-foreground text-[0.8125rem] tabular-nums"
+        data-testid="auth-email-resend-countdown"
+      >
+        {t(AUTH_KEYS.auth.email.resendWait, { count: resendSecondsLeft(remainingMs) })}
+      </p>
     );
   }
   return (
@@ -229,54 +238,89 @@ function ResendHint({
   );
 }
 
-/** The verify step's footer: resend the code, or go back and change the email. */
-function VerifyStepFooter({
-  sending,
-  onCooldown,
-  remainingMs,
-  resendDisabled,
-  onResend,
-  changeDisabled,
-  onChangeEmail,
+/** "Change email" — back to the email step, the typed address kept. */
+function ChangeEmailButton({
+  disabled,
+  onClick,
 }: {
-  sending: boolean;
-  onCooldown: boolean;
-  remainingMs: number;
-  resendDisabled: boolean;
-  onResend: () => void;
-  changeDisabled: boolean;
-  onChangeEmail: () => void;
+  disabled: boolean;
+  onClick: () => void;
 }) {
   const { t } = useTranslation(AUTH_NS);
   return (
-    <footer className="text-detail flex flex-col gap-1.5 border-t pt-4">
-      <p className="text-muted-foreground text-pretty">
-        {t(AUTH_KEYS.auth.email.resendHint)}{' '}
-        <ResendHint
-          sending={sending}
-          onCooldown={onCooldown}
-          remainingMs={remainingMs}
-          disabled={resendDisabled}
-          onResend={onResend}
-        />
+    <Button
+      type="button"
+      variant="ghost"
+      className="text-muted-foreground hover:bg-muted -ms-3 min-h-10 self-start rounded-md px-3 text-[0.84375rem] font-semibold"
+      disabled={disabled}
+      onClick={onClick}
+      data-testid={AUTH_FORM_TEST_IDS.emailChange}
+    >
+      <ArrowLeft aria-hidden="true" className="size-4 rtl:-scale-x-100" />
+      {t(AUTH_KEYS.auth.email.changeEmail)}
+    </Button>
+  );
+}
+
+/** The six code boxes with the line under them. */
+function CodeEntry({
+  value,
+  onChange,
+  onComplete,
+  disabled,
+  shake,
+  error,
+  info,
+}: {
+  value: string;
+  onChange: (value: string) => void;
+  onComplete: (value: string) => void;
+  disabled: boolean;
+  shake: boolean;
+  error: string | null;
+  info: string | null;
+}) {
+  const { t } = useTranslation(AUTH_NS);
+  return (
+    <div className="mt-6">
+      <TotpCodeInput
+        value={value}
+        onChange={onChange}
+        onComplete={onComplete}
+        disabled={disabled}
+        invalid={error !== null}
+        shake={shake}
+        layout="boxes"
+        testId={AUTH_FORM_TEST_IDS.emailCode}
+        aria-label={t(AUTH_KEYS.auth.email.codeAria)}
+      />
+      <CodeMessage error={error} info={info} />
+    </div>
+  );
+}
+
+/** Under the code boxes: the refusal (`role="alert"`, danger) or the resend note (live). */
+function CodeMessage({ error, info }: { error: string | null; info: string | null }) {
+  if (error) {
+    return (
+      <p
+        role="alert"
+        className="text-destructive mt-2.5 text-[0.8125rem] font-medium"
+        data-testid={AUTH_FORM_TEST_IDS.emailCodeMessage}
+      >
+        {error}
       </p>
-      <p className="text-muted-foreground text-pretty">
-        {t(AUTH_KEYS.auth.email.wrongEmailPrompt)}{' '}
-        <Button
-          type="button"
-          variant="link"
-          className={inlineLinkClassName}
-          disabled={changeDisabled}
-          onClick={onChangeEmail}
-          data-testid={AUTH_FORM_TEST_IDS.emailChange}
-        >
-          {t(AUTH_KEYS.auth.email.changeEmailAddress)}
-        </Button>
-      </p>
-      <p className="text-muted-foreground text-pretty">
-        {t(AUTH_KEYS.auth.email.spamHint)}
-      </p>
-    </footer>
+    );
+  }
+  if (!info) return null;
+  return (
+    <p
+      role="status"
+      className="text-success mt-2.5 text-[0.8125rem] font-medium"
+      data-testid={AUTH_FORM_TEST_IDS.emailCodeMessage}
+    >
+      {info}
+    </p>
   );
 }
 
@@ -309,7 +353,7 @@ function EmailStepForm({
       <form onSubmit={onSubmit}>
         <div className="space-y-4">
           <DrawerField
-            label={t(AUTH_KEYS.common.email)}
+            label={t(AUTH_KEYS.auth.email.label)}
             htmlFor="auth-email"
             error={translateFormMessage(emailError?.message)}
             errorTestId={AUTH_FORM_TEST_IDS.emailError}
@@ -317,8 +361,11 @@ function EmailStepForm({
             <DrawerInput
               id="auth-email"
               type="email"
-              placeholder={t(AUTH_KEYS.common.emailPlaceholder)}
+              placeholder={t(AUTH_KEYS.auth.email.placeholder)}
               autoComplete="email"
+              maxLength={254}
+              // sign-in.md: 52px, 1.5px edge, radius 12, 16px type; the edge turns danger on error.
+              className="focus-visible:border-primary aria-invalid:border-destructive h-13 rounded-md border-[1.5px] px-4 text-base transition-[border-color] duration-150"
               aria-invalid={!!emailError}
               disabled={disabled}
               data-testid={AUTH_FORM_TEST_IDS.email}
@@ -343,11 +390,15 @@ function EmailStepForm({
             target={{ method: 'email-send' }}
             pending={pending}
             label={t(AUTH_KEYS.auth.emailContinue)}
+            trailingIcon={
+              <ArrowRight aria-hidden="true" className="size-4.25 rtl:-scale-x-100" />
+            }
             extraDisabled={isSubmitting}
             testId={AUTH_FORM_TEST_IDS.emailSubmit}
           />
         </div>
       </form>
+      <AuthLegalNotice />
     </div>
   );
 }
@@ -374,6 +425,8 @@ export function AuthEmailPanel({
   // async catch can be dropped by sonner (created into history but never made
   // active), so a failed send/verify would otherwise give the user NO feedback.
   const [formError, setFormError] = useState<string | null>(null);
+  // The verify step's live note under the boxes ("A new code is on its way.").
+  const [codeInfo, setCodeInfo] = useState<string | null>(null);
   const [resendCooldownUntil, setResendCooldownUntil] = useState<number | null>(null);
   const resendCooldownNow = useCooldownClock(resendCooldownUntil);
   const { challengeFor, ensureToken } = useCaptchaIntent();
@@ -417,7 +470,9 @@ export function AuthEmailPanel({
     }
     if (pending || sendingRef.current) return;
     sendingRef.current = true;
+    const isResend = step === 'verify';
     setFormError(null);
+    setCodeInfo(null);
     onPendingChange?.({ method: 'email-send' });
     /*
      * Submitting an email is a declaration of intent to sign in, and the user is
@@ -432,7 +487,8 @@ export function AuthEmailPanel({
       // challenge on screen beside the button, rather than by a disabled control
       // the user cannot press and cannot interrogate.
       if (!(await ensureToken(AUTH_CHALLENGE_KEYS.emailSend))) return;
-      const { debug_verification_code } = await authApi.emailVerificationCodeSend(value);
+      const { debug_verification_code, resend_after_seconds } =
+        await authApi.emailVerificationCodeSend(value);
       captureAnalyticsEvent(ANALYTICS_EVENTS.authEmailCodeSent, { step: 'verify' });
       setSubmittedEmail(value);
       // Local/TEST_MODE convenience: meepzo-be echoes the freshly issued code only when
@@ -447,11 +503,10 @@ export function AuthEmailPanel({
       // (LOGIN-6). Both states now land in the same commit.
       onStepChange?.('verify', value);
 
-      const cooldownUntil = Date.now() + AUTH_EMAIL_VERIFICATION_CODE_RESEND_COOLDOWN_MS;
-      setResendCooldownUntil(cooldownUntil);
-      notify.success(
-        i18n.t(AUTH_KEYS.auth.email.toast.codeSent, { ns: AUTH_NS, email: value }),
-      );
+      setResendCooldownUntil(Date.now() + resendWaitMs(resend_after_seconds));
+      // The first send is announced by the step itself ("We sent a 6-digit code to …");
+      // a resend says so under the boxes.
+      if (isResend) setCodeInfo(t(AUTH_KEYS.auth.email.resent));
     } catch (err) {
       surfaceError(err);
     } finally {
@@ -467,15 +522,16 @@ export function AuthEmailPanel({
   const verifyCode = async (verificationCodeOverride?: string) => {
     const email = submittedEmail.trim();
     const value = (verificationCodeOverride ?? verificationCode).trim();
-    if (
-      value.length !== AUTH_EMAIL_VERIFICATION_CODE_LENGTH ||
-      verifyingRef.current ||
-      emailVerifyLoading ||
-      pending
-    )
+    if (verifyingRef.current || emailVerifyLoading || pending) return;
+    // The button is never disabled (sign-in.md): a short code says what is missing.
+    if (value.length !== AUTH_EMAIL_VERIFICATION_CODE_LENGTH) {
+      setCodeInfo(null);
+      setFormError(t(AUTH_KEYS.auth.email.codeShort));
       return;
+    }
     verifyingRef.current = true;
     setFormError(null);
+    setCodeInfo(null);
     onPendingChange?.({ method: 'email-verify' });
 
     // Releases the screen back to the user. Reached ONLY when this attempt failed
@@ -502,8 +558,9 @@ export function AuthEmailPanel({
       if (err instanceof MfaRequiredError) {
         const destination = getRedirectPath(location) ?? '/';
         stashMfaHandoff(err.mfaSessionToken, destination);
-        // Terminal too — this screen is being replaced by /mfa.
-        await navigate({ to: '/mfa', replace: true }).catch((navErr: unknown) => {
+        // Terminal too — this screen is being replaced by two-factor.
+        const toTwoFactor = { to: '/login/two-factor', replace: true } as const;
+        await navigate(toTwoFactor).catch((navErr: unknown) => {
           handBack();
           surfaceError(navErr);
         });
@@ -511,7 +568,10 @@ export function AuthEmailPanel({
       }
       setVerificationCode('');
       startCodeShake();
-      surfaceError(err);
+      // Under the boxes, never a toast: the refusal belongs to the code just typed.
+      setFormError(mapFrontendError(err));
+      // An expired code is dead either way: offer a new one at once (sign-in.md).
+      if (apiErrorReasonOf(err) === 'code_expired') setResendCooldownUntil(null);
       handBack();
       return;
     }
@@ -535,6 +595,7 @@ export function AuthEmailPanel({
     setVerificationCode('');
     setResendCooldownUntil(null);
     setFormError(null);
+    setCodeInfo(null);
   };
 
   const resendCooldownRemainingMs =
@@ -565,38 +626,33 @@ export function AuthEmailPanel({
   }
 
   return (
-    <div
-      className="flex flex-col gap-5"
-      data-testid={AUTH_FORM_TEST_IDS.emailVerifyPanel}
-    >
-      <FormError message={formError} data-testid={AUTH_FORM_TEST_IDS.emailErrorBanner} />
-      <DrawerField label={t(AUTH_KEYS.auth.email.codeLabel)} className="text-start">
-        <TotpCodeInput
-          value={verificationCode}
-          onChange={setVerificationCode}
-          onComplete={(value) => {
-            // Auto-submit takes the same route as the button below. Turnstile tokens
-            // are single-use: `send-code` consumed the previous one and the widget
-            // re-mints asynchronously, so a fast typist finishes the code before the
-            // replacement exists. Dropping the completion silently (the old `return`)
-            // left a filled-in code that simply never submitted; `verifyCode` now
-            // resolves the token itself, showing a challenge only if one is demanded.
-            void verifyCode(value);
-          }}
-          disabled={emailBlocked || emailVerifyLoading}
-          shake={codeShake}
-          charset="alphanumeric"
-          testId={AUTH_FORM_TEST_IDS.emailCode}
-          aria-label={t(AUTH_KEYS.auth.email.codeAria)}
-          className="justify-start"
-        />
-      </DrawerField>
+    <div className="flex flex-col" data-testid={AUTH_FORM_TEST_IDS.emailVerifyPanel}>
+      <ChangeEmailButton
+        disabled={emailBlocked || emailSendLoading || emailVerifyLoading}
+        onClick={changeEmail}
+      />
+      <AuthWelcomeHeader variant="emailVerify" email={submittedEmail} className="mt-3" />
+
+      <CodeEntry
+        value={verificationCode}
+        onChange={(next) => {
+          setVerificationCode(next);
+          if (formError) setFormError(null);
+        }}
+        // Auto-submit takes the same route as the button below. Turnstile tokens are
+        // single-use and re-mint asynchronously; `verifyCode` resolves the token itself.
+        onComplete={(value) => void verifyCode(value)}
+        disabled={emailBlocked || emailVerifyLoading}
+        shake={codeShake}
+        error={formError}
+        info={codeInfo}
+      />
 
       {/* Same position on the verify step: above the gated button. */}
       <CaptchaSlot
         active={challengeFor === AUTH_CHALLENGE_KEYS.emailVerify}
         testId={AUTH_FORM_TEST_IDS.captchaSlot}
-        className="empty:hidden"
+        className="mt-4 empty:hidden"
       />
 
       <AuthMethodButton
@@ -604,22 +660,20 @@ export function AuthEmailPanel({
         target={{ method: 'email-verify' }}
         pending={pending}
         label={t(AUTH_KEYS.auth.email.verifyAndContinue)}
-        extraDisabled={
-          verificationCode.trim().length !== AUTH_EMAIL_VERIFICATION_CODE_LENGTH
-        }
+        className="mt-4.5"
         onClick={() => void verifyCode()}
         testId={AUTH_FORM_TEST_IDS.emailVerify}
       />
 
-      <VerifyStepFooter
-        sending={emailSendLoading}
-        onCooldown={resendOnCooldown}
-        remainingMs={resendCooldownRemainingMs}
-        resendDisabled={emailBlocked || emailSendLoading || resendOnCooldown}
-        onResend={() => void sendCode(submittedEmail)}
-        changeDisabled={emailBlocked || emailSendLoading || emailVerifyLoading}
-        onChangeEmail={changeEmail}
-      />
+      <div className="mt-4 flex justify-center">
+        <ResendHint
+          sending={emailSendLoading}
+          onCooldown={resendOnCooldown}
+          remainingMs={resendCooldownRemainingMs}
+          disabled={emailBlocked || emailSendLoading || resendOnCooldown}
+          onResend={() => void sendCode(submittedEmail)}
+        />
+      </div>
     </div>
   );
 }

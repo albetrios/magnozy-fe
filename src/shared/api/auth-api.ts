@@ -12,6 +12,7 @@ import {
   type EmailVerificationCodeSendResponse,
   emailVerificationCodeSendResponseSchema,
   type MfaVerifyInput,
+  recoveryCodeValue,
 } from './auth-contracts.ts';
 
 const authBase = () => `${platformConfig.apiBaseUrl}${API_BASE_PATH}`;
@@ -133,11 +134,15 @@ export const authApi = {
     mfaSessionToken: string,
   ): Promise<AuthTokenResponse> => {
     const secondFactor = data.useRecoveryCode
-      ? { recovery_code: data.code }
+      ? { recovery_code: recoveryCodeValue(data.code) }
       : { totp_code: data.code };
     const response = await authFetch(`${authBase()}${API_ENDPOINTS.AUTH.MFA_LOGIN}`, {
       method: 'POST',
-      body: JSON.stringify({ mfa_session_token: mfaSessionToken, ...secondFactor }),
+      body: JSON.stringify({
+        mfa_session_token: mfaSessionToken,
+        ...secondFactor,
+        trust_device: data.trustDevice ?? false,
+      }),
     });
     const json = (await response.json()) as unknown;
     if (!response.ok)

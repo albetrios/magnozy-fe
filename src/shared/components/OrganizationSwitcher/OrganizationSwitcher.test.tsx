@@ -243,7 +243,7 @@ describe('OrganizationSwitcher', () => {
     expect(screen.getByText('Invited')).toBeInTheDocument();
 
     await user.click(invited);
-    expect(navigateMock).toHaveBeenCalledWith({ to: '/organization' });
+    expect(navigateMock).toHaveBeenCalledWith({ to: '/workspaces' });
   });
 
   it('opens the create-organization dialog from the menu', async () => {

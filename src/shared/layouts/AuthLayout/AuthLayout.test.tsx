@@ -11,7 +11,7 @@ import { pickerTestIds } from '@/shared/components/Picker/index.ts';
 import { useLocaleStore } from '@/shared/store/useLocaleStore/index.ts';
 import { renderWithProviders } from '@/tests/utils/renderWithProviders.tsx';
 
-import { AuthLayout } from './AuthLayout.tsx';
+import { AuthLayout, OnboardingLayout } from './AuthLayout.tsx';
 
 const platformOverrides = vi.hoisted(() => ({ themeLock: false }));
 // The deployment's theme lock (`VITE_THEME_LOCK`), read per render.
@@ -48,7 +48,7 @@ describe('AuthLayout', () => {
     expect(getByText('Form content')).toBeInTheDocument();
   });
 
-  it('is the sign-in frame: the logo, the controls, the form on the page, the footer', async () => {
+  it('is the split auth shell: the brand panel, the column logo and controls, the form', async () => {
     const { findByTestId, getByTestId } = renderWithProviders(
       <AuthLayout>
         <span>child</span>
@@ -56,35 +56,52 @@ describe('AuthLayout', () => {
     );
 
     const layout = await findByTestId('auth-layout');
-    expect(layout).toHaveClass('auth-layout', 'bg-background', 'min-h-dvh');
-    // The logo where the app header draws it.
-    expect(within(layout).getByRole('img', { name: PRODUCT_NAME })).toHaveAttribute(
-      'data-testid',
-      'brand-logo',
-    );
-    // Theme toggle and language picker at the header's end.
+    expect(layout).toHaveClass('auth-layout');
+    expect(layout).toHaveAttribute('data-variant', 'sign-in');
+    // The brand panel names itself and carries the story carousel.
+    const panel = getByTestId('brand-panel');
+    expect(panel.tagName).toBe('ASIDE');
+    expect(panel).toHaveAccessibleName('What meepzo does');
+    expect(within(panel).getByTestId('brand-carousel')).toBeInTheDocument();
+    expect(within(panel).getAllByTestId('brand-carousel-dot')).toHaveLength(4);
+    // The column's logo (hidden by CSS while the panel draws it).
+    expect(
+      within(layout).getAllByRole('img', { name: PRODUCT_NAME }).length,
+    ).toBeGreaterThan(0);
     const controls = getByTestId('public-frame-controls');
     expect(within(controls).getByTestId('theme-toggle')).toBeInTheDocument();
-    expect(controls.closest('header')).toHaveClass('auth-layout-header');
-    // No card: the form sits on the page, in the column's block.
-    const block = (await findByTestId('auth-form-container')).parentElement;
-    expect(block).toHaveClass('auth-layout-block');
-    expect(block).not.toHaveAttribute('data-slot');
     expect(within(layout).getByRole('main')).toHaveAttribute('id', 'main-content');
-    // "Privacy choices" and the year's line in the footer.
-    const footer = getByTestId('privacy-choices').closest('footer');
-    expect(footer).toHaveClass('auth-layout-footer');
-    expect(footer).toHaveTextContent(`© ${new Date().getFullYear()} ${PRODUCT_NAME}`);
+    expect(getByTestId('privacy-choices').closest('footer')).toHaveClass(
+      'auth-layout-footer',
+    );
   });
 
-  it('is one column at every width', () => {
-    // auth-layout.css rides the lazy chunk.
+  it('is two columns from 900px and one below, in its own stylesheet', () => {
     const css = readFileSync(
       join(process.cwd(), 'src/shared/layouts/AuthLayout/auth-layout.css'),
       'utf8',
     ).replaceAll(/\s+/g, ' ');
-    expect(css).toContain("grid-template-areas: 'header' 'main' 'footer';");
-    expect(css).not.toContain('grid-template-columns: var(');
+    expect(css).toContain(
+      '@media (min-width: 56.25rem) { .auth-brand-panel { display: flex; }',
+    );
+    expect(css).toContain('flex: 0 0 46%;');
+    expect(css).toContain('max-width: 410px;');
+  });
+
+  it('the onboarding variant draws the companion and the step band instead of the carousel', async () => {
+    const { findByTestId, getByTestId, queryByTestId, getByText } = renderWithProviders(
+      <OnboardingLayout panel={<p>companion</p>} band="Step 2 of 4">
+        <span>child</span>
+      </OnboardingLayout>,
+    );
+    expect(await findByTestId('auth-layout')).toHaveAttribute(
+      'data-variant',
+      'onboarding',
+    );
+    expect(getByTestId('brand-panel')).toHaveAccessibleName('Setup progress');
+    expect(getByText('companion')).toBeInTheDocument();
+    expect(queryByTestId('brand-carousel')).not.toBeInTheDocument();
+    expect(getByTestId('auth-layout-band')).toHaveTextContent('Step 2 of 4');
   });
 
   it('on a theme-locked deployment, the header keeps the language picker and drops the theme toggle', async () => {
