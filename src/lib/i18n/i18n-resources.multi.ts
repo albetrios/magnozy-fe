@@ -32,6 +32,9 @@ const NAMESPACE_LOADERS: Record<I18nLocale, NamespaceLoaders> = {
     automations: () => import('@/locales/en/automations.json'),
     automationBuilder: () => import('@/locales/en/automationBuilder.json'),
     connect: () => import('@/locales/en/connect.json'),
+    inbox: () => import('@/locales/en/inbox.json'),
+    audience: () => import('@/locales/en/audience.json'),
+    broadcasts: () => import('@/locales/en/broadcasts.json'),
   },
   es: {
     common: () => import('@/locales/es/common.json'),
@@ -46,6 +49,9 @@ const NAMESPACE_LOADERS: Record<I18nLocale, NamespaceLoaders> = {
     automations: () => import('@/locales/es/automations.json'),
     automationBuilder: () => import('@/locales/es/automationBuilder.json'),
     connect: () => import('@/locales/es/connect.json'),
+    inbox: () => import('@/locales/es/inbox.json'),
+    audience: () => import('@/locales/es/audience.json'),
+    broadcasts: () => import('@/locales/es/broadcasts.json'),
   },
   zh: {
     common: () => import('@/locales/zh/common.json'),
@@ -60,6 +66,9 @@ const NAMESPACE_LOADERS: Record<I18nLocale, NamespaceLoaders> = {
     automations: () => import('@/locales/zh/automations.json'),
     automationBuilder: () => import('@/locales/zh/automationBuilder.json'),
     connect: () => import('@/locales/zh/connect.json'),
+    inbox: () => import('@/locales/zh/inbox.json'),
+    audience: () => import('@/locales/zh/audience.json'),
+    broadcasts: () => import('@/locales/zh/broadcasts.json'),
   },
   fr: {
     common: () => import('@/locales/fr/common.json'),
@@ -74,6 +83,9 @@ const NAMESPACE_LOADERS: Record<I18nLocale, NamespaceLoaders> = {
     automations: () => import('@/locales/fr/automations.json'),
     automationBuilder: () => import('@/locales/fr/automationBuilder.json'),
     connect: () => import('@/locales/fr/connect.json'),
+    inbox: () => import('@/locales/fr/inbox.json'),
+    audience: () => import('@/locales/fr/audience.json'),
+    broadcasts: () => import('@/locales/fr/broadcasts.json'),
   },
   de: {
     common: () => import('@/locales/de/common.json'),
@@ -88,6 +100,9 @@ const NAMESPACE_LOADERS: Record<I18nLocale, NamespaceLoaders> = {
     automations: () => import('@/locales/de/automations.json'),
     automationBuilder: () => import('@/locales/de/automationBuilder.json'),
     connect: () => import('@/locales/de/connect.json'),
+    inbox: () => import('@/locales/de/inbox.json'),
+    audience: () => import('@/locales/de/audience.json'),
+    broadcasts: () => import('@/locales/de/broadcasts.json'),
   },
   ja: {
     common: () => import('@/locales/ja/common.json'),
@@ -102,6 +117,9 @@ const NAMESPACE_LOADERS: Record<I18nLocale, NamespaceLoaders> = {
     automations: () => import('@/locales/ja/automations.json'),
     automationBuilder: () => import('@/locales/ja/automationBuilder.json'),
     connect: () => import('@/locales/ja/connect.json'),
+    inbox: () => import('@/locales/ja/inbox.json'),
+    audience: () => import('@/locales/ja/audience.json'),
+    broadcasts: () => import('@/locales/ja/broadcasts.json'),
   },
   pt: {
     common: () => import('@/locales/pt/common.json'),
@@ -116,6 +134,9 @@ const NAMESPACE_LOADERS: Record<I18nLocale, NamespaceLoaders> = {
     automations: () => import('@/locales/pt/automations.json'),
     automationBuilder: () => import('@/locales/pt/automationBuilder.json'),
     connect: () => import('@/locales/pt/connect.json'),
+    inbox: () => import('@/locales/pt/inbox.json'),
+    audience: () => import('@/locales/pt/audience.json'),
+    broadcasts: () => import('@/locales/pt/broadcasts.json'),
   },
   ar: {
     common: () => import('@/locales/ar/common.json'),
@@ -130,6 +151,9 @@ const NAMESPACE_LOADERS: Record<I18nLocale, NamespaceLoaders> = {
     automations: () => import('@/locales/ar/automations.json'),
     automationBuilder: () => import('@/locales/ar/automationBuilder.json'),
     connect: () => import('@/locales/ar/connect.json'),
+    inbox: () => import('@/locales/ar/inbox.json'),
+    audience: () => import('@/locales/ar/audience.json'),
+    broadcasts: () => import('@/locales/ar/broadcasts.json'),
   },
   hi: {
     common: () => import('@/locales/hi/common.json'),
@@ -144,6 +168,9 @@ const NAMESPACE_LOADERS: Record<I18nLocale, NamespaceLoaders> = {
     automations: () => import('@/locales/hi/automations.json'),
     automationBuilder: () => import('@/locales/hi/automationBuilder.json'),
     connect: () => import('@/locales/hi/connect.json'),
+    inbox: () => import('@/locales/hi/inbox.json'),
+    audience: () => import('@/locales/hi/audience.json'),
+    broadcasts: () => import('@/locales/hi/broadcasts.json'),
   },
   ko: {
     common: () => import('@/locales/ko/common.json'),
@@ -158,6 +185,9 @@ const NAMESPACE_LOADERS: Record<I18nLocale, NamespaceLoaders> = {
     automations: () => import('@/locales/ko/automations.json'),
     automationBuilder: () => import('@/locales/ko/automationBuilder.json'),
     connect: () => import('@/locales/ko/connect.json'),
+    inbox: () => import('@/locales/ko/inbox.json'),
+    audience: () => import('@/locales/ko/audience.json'),
+    broadcasts: () => import('@/locales/ko/broadcasts.json'),
   },
   it: {
     common: () => import('@/locales/it/common.json'),
@@ -172,6 +202,9 @@ const NAMESPACE_LOADERS: Record<I18nLocale, NamespaceLoaders> = {
     automations: () => import('@/locales/it/automations.json'),
     automationBuilder: () => import('@/locales/it/automationBuilder.json'),
     connect: () => import('@/locales/it/connect.json'),
+    inbox: () => import('@/locales/it/inbox.json'),
+    audience: () => import('@/locales/it/audience.json'),
+    broadcasts: () => import('@/locales/it/broadcasts.json'),
   },
 };
 

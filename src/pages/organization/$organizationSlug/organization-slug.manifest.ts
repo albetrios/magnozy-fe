@@ -12,5 +12,13 @@ export const manifest = {
   testId: 'app-layout',
   permission: null,
   kind: 'layout',
-  children: ['automations', 'connect', 'paused', 'forbidden'],
+  children: [
+    'automations',
+    'inbox',
+    'audience',
+    'broadcasts',
+    'connect',
+    'paused',
+    'forbidden',
+  ],
 } as const satisfies PageManifest;

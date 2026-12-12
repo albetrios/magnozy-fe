@@ -50,15 +50,26 @@ import { validateLoginSearch } from '@/pages/login/login.search.ts';
 import { manifest as twoFactorManifest } from '@/pages/login/two-factor/two-factor.manifest.ts';
 import { manifest as onboardingManifest } from '@/pages/onboarding/onboarding.manifest.ts';
 import { validateOnboardingSearch } from '@/pages/onboarding/onboarding.search.ts';
+import { manifest as audienceContactManifest } from '@/pages/organization/$organizationSlug/audience/$contactId/contact-id.manifest.ts';
+import { manifest as audienceManifest } from '@/pages/organization/$organizationSlug/audience/audience.manifest.ts';
+import { validateAudienceSearch } from '@/pages/organization/$organizationSlug/audience/audience.search.ts';
 import { manifest as automationIdManifest } from '@/pages/organization/$organizationSlug/automations/$automationId/automation-id.manifest.ts';
 import { manifest as automationEditManifest } from '@/pages/organization/$organizationSlug/automations/$automationId/edit/edit.manifest.ts';
 import { validateEditSearch } from '@/pages/organization/$organizationSlug/automations/$automationId/edit/edit.search.ts';
 import { manifest as automationsManifest } from '@/pages/organization/$organizationSlug/automations/automations.manifest.ts';
 import { validateAutomationsSearch } from '@/pages/organization/$organizationSlug/automations/automations.search.ts';
 import { manifest as automationCreateManifest } from '@/pages/organization/$organizationSlug/automations/create/create.manifest.ts';
+import { manifest as broadcastManifest } from '@/pages/organization/$organizationSlug/broadcasts/$broadcastId/broadcast-id.manifest.ts';
+import { manifest as broadcastEditManifest } from '@/pages/organization/$organizationSlug/broadcasts/$broadcastId/edit/edit.manifest.ts';
+import { manifest as broadcastsManifest } from '@/pages/organization/$organizationSlug/broadcasts/broadcasts.manifest.ts';
+import { validateBroadcastsSearch } from '@/pages/organization/$organizationSlug/broadcasts/broadcasts.search.ts';
+import { manifest as broadcastCreateManifest } from '@/pages/organization/$organizationSlug/broadcasts/create/create.manifest.ts';
 import { manifest as connectManifest } from '@/pages/organization/$organizationSlug/connect/connect.manifest.ts';
 import { validateConnectSearch } from '@/pages/organization/$organizationSlug/connect/connect.search.ts';
 import { manifest as forbiddenManifest } from '@/pages/organization/$organizationSlug/forbidden/forbidden.manifest.ts';
+import { manifest as inboxConversationManifest } from '@/pages/organization/$organizationSlug/inbox/$conversationId/conversation-id.manifest.ts';
+import { manifest as inboxManifest } from '@/pages/organization/$organizationSlug/inbox/inbox.manifest.ts';
+import { validateInboxSearch } from '@/pages/organization/$organizationSlug/inbox/inbox.search.ts';
 import { manifest as organizationShellManifest } from '@/pages/organization/$organizationSlug/organization-slug.manifest.ts';
 import { manifest as pausedManifest } from '@/pages/organization/$organizationSlug/paused/paused.manifest.ts';
 import { manifest as workspacesManifest } from '@/pages/workspaces/workspaces.manifest.ts';
@@ -184,6 +195,68 @@ const ConnectPage = lazyRouteComponent(
   localizedRoute(
     [I18N_NAMESPACES.connect],
     () => import('@/pages/organization/$organizationSlug/connect/connect.route.tsx'),
+  ),
+  'Component',
+);
+const InboxPage = lazyRouteComponent(
+  localizedRoute(
+    [I18N_NAMESPACES.inbox],
+    () => import('@/pages/organization/$organizationSlug/inbox/inbox.route.tsx'),
+  ),
+  'Component',
+);
+const InboxConversationPage = lazyRouteComponent(
+  localizedRoute(
+    [I18N_NAMESPACES.inbox],
+    () =>
+      import('@/pages/organization/$organizationSlug/inbox/$conversationId/conversation-id.route.tsx'),
+  ),
+  'Component',
+);
+const AudiencePage = lazyRouteComponent(
+  localizedRoute(
+    [I18N_NAMESPACES.audience],
+    () => import('@/pages/organization/$organizationSlug/audience/audience.route.tsx'),
+  ),
+  'Component',
+);
+const AudienceContactPage = lazyRouteComponent(
+  localizedRoute(
+    [I18N_NAMESPACES.audience],
+    () =>
+      import('@/pages/organization/$organizationSlug/audience/$contactId/contact-id.route.tsx'),
+  ),
+  'Component',
+);
+const BroadcastsPage = lazyRouteComponent(
+  localizedRoute(
+    [I18N_NAMESPACES.broadcasts],
+    () =>
+      import('@/pages/organization/$organizationSlug/broadcasts/broadcasts.route.tsx'),
+  ),
+  'Component',
+);
+const BroadcastCreatePage = lazyRouteComponent(
+  localizedRoute(
+    [I18N_NAMESPACES.broadcasts],
+    () =>
+      import('@/pages/organization/$organizationSlug/broadcasts/create/create.route.tsx'),
+  ),
+  'Component',
+);
+const BroadcastPage = lazyRouteComponent(
+  localizedRoute(
+    [I18N_NAMESPACES.broadcasts],
+    () =>
+      import('@/pages/organization/$organizationSlug/broadcasts/$broadcastId/broadcast-id.route.tsx'),
+  ),
+  'Component',
+);
+const BroadcastEditPage = lazyRouteComponent(
+  localizedRoute(
+    [I18N_NAMESPACES.broadcasts],
+    () =>
+      import('@/pages/organization/$organizationSlug/broadcasts/$broadcastId/edit/edit.route.tsx'),
   ),
   'Component',
 );
@@ -735,6 +808,127 @@ const organizationConnectRoute = createRoute({
   errorComponent: RouteErrorBoundary,
 });
 
+// ── Inbox, Audience, Broadcasts (L31–L36) ──
+const organizationInboxRoute = createRoute({
+  getParentRoute: () => organizationShellRoute,
+  path: 'inbox',
+  head: manifestHead(inboxManifest),
+  staticData: { manifest: inboxManifest },
+  beforeLoad: async ({ params, preload, location }) => {
+    if (preload) return;
+    await gatewayFromManifest(inboxManifest)(toGateContext(location, params));
+    requireOrgStatus({ params });
+  },
+  validateSearch: validateInboxSearch,
+  component: InboxPage,
+  errorComponent: RouteErrorBoundary,
+});
+
+const inboxConversationRoute = createRoute({
+  getParentRoute: () => organizationInboxRoute,
+  path: '$conversationId',
+  head: manifestHead(inboxConversationManifest),
+  staticData: { manifest: inboxConversationManifest },
+  beforeLoad: async ({ params, preload, location }) => {
+    if (preload) return;
+    await gatewayFromManifest(inboxConversationManifest)(toGateContext(location, params));
+    requireOrgStatus({ params });
+  },
+  validateSearch: validateInboxSearch,
+  component: InboxConversationPage,
+  errorComponent: RouteErrorBoundary,
+});
+
+const organizationAudienceRoute = createRoute({
+  getParentRoute: () => organizationShellRoute,
+  path: 'audience',
+  head: manifestHead(audienceManifest),
+  staticData: { manifest: audienceManifest },
+  beforeLoad: async ({ params, preload, location }) => {
+    if (preload) return;
+    await gatewayFromManifest(audienceManifest)(toGateContext(location, params));
+    requireOrgStatus({ params });
+  },
+  validateSearch: validateAudienceSearch,
+  component: AudiencePage,
+  errorComponent: RouteErrorBoundary,
+});
+
+const audienceContactRoute = createRoute({
+  getParentRoute: () => organizationAudienceRoute,
+  path: '$contactId',
+  head: manifestHead(audienceContactManifest),
+  staticData: { manifest: audienceContactManifest },
+  beforeLoad: async ({ params, preload, location }) => {
+    if (preload) return;
+    await gatewayFromManifest(audienceContactManifest)(toGateContext(location, params));
+    requireOrgStatus({ params });
+  },
+  validateSearch: validateAudienceSearch,
+  component: AudienceContactPage,
+  errorComponent: RouteErrorBoundary,
+});
+
+const organizationBroadcastsRoute = createRoute({
+  getParentRoute: () => organizationShellRoute,
+  path: 'broadcasts',
+  head: manifestHead(broadcastsManifest),
+  staticData: { manifest: broadcastsManifest },
+  beforeLoad: async ({ params, preload, location }) => {
+    if (preload) return;
+    await gatewayFromManifest(broadcastsManifest)(toGateContext(location, params));
+    requireOrgStatus({ params });
+  },
+  validateSearch: validateBroadcastsSearch,
+  component: BroadcastsPage,
+  errorComponent: RouteErrorBoundary,
+});
+
+const broadcastCreateRoute = createRoute({
+  getParentRoute: () => organizationBroadcastsRoute,
+  path: 'create',
+  head: manifestHead(broadcastCreateManifest),
+  staticData: { manifest: broadcastCreateManifest },
+  beforeLoad: async ({ params, preload, location }) => {
+    if (preload) return;
+    await gatewayFromManifest(broadcastCreateManifest)(toGateContext(location, params));
+    requireOrgStatus({ params });
+  },
+  validateSearch: validateBroadcastsSearch,
+  component: BroadcastCreatePage,
+  errorComponent: RouteErrorBoundary,
+});
+
+const broadcastRoute = createRoute({
+  getParentRoute: () => organizationBroadcastsRoute,
+  path: '$broadcastId',
+  head: manifestHead(broadcastManifest),
+  staticData: { manifest: broadcastManifest },
+  beforeLoad: async ({ params, preload, location }) => {
+    if (preload) return;
+    await gatewayFromManifest(broadcastManifest)(toGateContext(location, params));
+    requireOrgStatus({ params });
+  },
+  validateSearch: validateBroadcastsSearch,
+  component: BroadcastPage,
+  errorComponent: RouteErrorBoundary,
+});
+
+const broadcastEditRoute = createRoute({
+  getParentRoute: () => broadcastRoute,
+  path: 'edit',
+  head: manifestHead(broadcastEditManifest),
+  staticData: { manifest: broadcastEditManifest },
+  beforeLoad: async ({ params, preload, location }) => {
+    if (preload) return;
+    await gatewayFromManifest(broadcastEditManifest)(toGateContext(location, params));
+    requireOrgStatus({ params });
+  },
+  validateSearch: validateBroadcastsSearch,
+  component: BroadcastEditPage,
+  errorComponent: RouteErrorBoundary,
+});
+
 // Settings is no longer a route space: the global SettingsModal (mounted on
 // the root route) is driven by the URL hash — #settings/<scope>/<section> —
 // so it overlays any page without unmounting it. See
@@ -770,6 +964,12 @@ const routeTree = rootRoute.addChildren([
       automationIdRoute.addChildren([automationIdIndexRoute, automationEditRoute]),
     ]),
     organizationConnectRoute,
+    organizationInboxRoute.addChildren([inboxConversationRoute]),
+    organizationAudienceRoute.addChildren([audienceContactRoute]),
+    organizationBroadcastsRoute.addChildren([
+      broadcastCreateRoute,
+      broadcastRoute.addChildren([broadcastEditRoute]),
+    ]),
     legacyOrganizationSuspendedRoute,
     legacyOrganizationDashboardRoute,
     organizationNotFoundRoute,
