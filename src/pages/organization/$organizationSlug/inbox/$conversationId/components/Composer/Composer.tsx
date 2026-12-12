@@ -9,6 +9,7 @@ import { Textarea } from '@/shared/components/ui/textarea.tsx';
 import {
   Tooltip,
   TooltipContent,
+  TooltipProvider,
   TooltipTrigger,
 } from '@/shared/components/ui/tooltip.tsx';
 import { useCan } from '@/shared/hooks/useCan/index.ts';
@@ -55,34 +56,37 @@ function ReplyWindowLine({
   now: Date;
 }) {
   const { t } = useTranslation(INBOX_NS);
+  // The app root mounts no TooltipProvider — each surface brings its own.
   return (
-    <Tooltip>
-      <TooltipTrigger asChild>
-        <button
-          type="button"
-          className={cn(
-            'text-caption mb-2 flex w-fit max-w-full cursor-help items-center gap-1.5 text-start font-semibold',
-            closed ? 'text-muted-foreground' : 'text-success',
-          )}
-        >
-          {closed ? (
-            <Lock className="size-3.5" aria-hidden />
-          ) : (
-            <Clock className="size-3.5" aria-hidden />
-          )}
-          <span>
-            {closed
-              ? t(INBOX_KEYS.composer.windowClosed)
-              : t(INBOX_KEYS.composer.windowOpen, {
-                  time: endsAt ? timeLeft(endsAt, now) : '',
-                })}
-          </span>
-        </button>
-      </TooltipTrigger>
-      <TooltipContent className="max-w-72">
-        {t(INBOX_KEYS.composer.windowTip)}
-      </TooltipContent>
-    </Tooltip>
+    <TooltipProvider>
+      <Tooltip>
+        <TooltipTrigger asChild>
+          <button
+            type="button"
+            className={cn(
+              'text-caption mb-2 flex w-fit max-w-full cursor-help items-center gap-1.5 text-start font-semibold',
+              closed ? 'text-muted-foreground' : 'text-success',
+            )}
+          >
+            {closed ? (
+              <Lock className="size-3.5" aria-hidden />
+            ) : (
+              <Clock className="size-3.5" aria-hidden />
+            )}
+            <span>
+              {closed
+                ? t(INBOX_KEYS.composer.windowClosed)
+                : t(INBOX_KEYS.composer.windowOpen, {
+                    time: endsAt ? timeLeft(endsAt, now) : '',
+                  })}
+            </span>
+          </button>
+        </TooltipTrigger>
+        <TooltipContent className="max-w-72">
+          {t(INBOX_KEYS.composer.windowTip)}
+        </TooltipContent>
+      </Tooltip>
+    </TooltipProvider>
   );
 }
 
