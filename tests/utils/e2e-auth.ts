@@ -1,4 +1,4 @@
-import { expect, type Page, test } from '@playwright/test';
+import { expect, type Page, type Response, test } from '@playwright/test';
 
 import { PRODUCT_NAMESPACE } from '@/lib/product-identity.ts';
 import { withApiRetry } from '@/tests/utils/e2e-api-retry.ts';
@@ -12,7 +12,6 @@ import {
   fillEmailVerificationCode,
   fillTestId,
   gotoApp,
-  openAccountMenu,
 } from '@/tests/utils/e2e-hybrid.ts';
 import {
   createSessionViaEmailCode,
@@ -106,7 +105,9 @@ export async function establishSessionInPage(
  * Creates a session via meepzo-be email send-code + login (proxied through the Vite dev server).
  * Returns the email used. Requires meepzo-be on :3000 and DATABASE_URL for code retrieval.
  */
-export async function authenticateViaEmailCode(page: Page): Promise<{ email: string }> {
+export async function authenticateViaEmailCode(
+  page: Page,
+): Promise<{ email: string; accessToken: string }> {
   // Finish anonymous bootstrap before the login request sets a refresh cookie.
   await gotoApp(page, '/login');
   await expectLoginFormReady(page);
@@ -140,7 +141,7 @@ export async function authenticateViaEmailCode(page: Page): Promise<{ email: str
   const body = (await login.json()) as { data: { access_token: string } };
   await establishSessionInPage(page, body.data.access_token);
 
-  return { email };
+  return { email, accessToken: body.data.access_token };
 }
 
 /**
@@ -158,6 +159,11 @@ const LANDED_URL = /\/workspaces(?:[?#]|$)|\/organization\/[^/?#]+\/[^/?#]+(?:[/
 export interface OnboardingProfile {
   firstName?: string;
   workspaceName?: string;
+  /**
+   * The person joined a workspace by invitation: Your workspace shows that one, with no rename
+   * (it is not theirs to name), and Continue only activates it.
+   */
+  joined?: boolean;
 }
 
 function onboardingWorkspaceName(profile: OnboardingProfile): string {
@@ -176,19 +182,28 @@ function onboardingWorkspaceName(profile: OnboardingProfile): string {
 export async function completeOnboardingWizard(
   page: Page,
   profile: OnboardingProfile = {},
-): Promise<void> {
+): Promise<{ slug: string; name: string }> {
   await expect(page.getByTestId('onboarding-page')).toBeVisible({ timeout: 15000 });
 
   // Step 1 — Connect Instagram: Skip (the card's header action).
   await expect(byTestId(page, 'onboarding-connect-cta')).toBeVisible({ timeout: 15000 });
   await clickTestId(page, 'onboarding-skip');
 
-  // Step 2 — Your workspace: rename it with the pencil, then Continue creates it.
-  const workspaceName = onboardingWorkspaceName(profile);
-  await clickTestId(page, 'onboarding-workspace-rename');
-  await fillTestId(page, 'onboarding-workspace-input', workspaceName);
-  await clickTestId(page, 'onboarding-workspace-save');
-  await expect(page.getByRole('heading', { level: 1 })).toContainText(workspaceName);
+  // Step 2 — Your workspace: rename it with the pencil, then Continue creates it. A joined
+  // workspace is shown as it is: no rename.
+  let workspaceName = onboardingWorkspaceName(profile);
+  if (profile.joined) {
+    await expect(byTestId(page, 'onboarding-continue')).toBeVisible({ timeout: 15000 });
+    await expect(page.getByTestId('onboarding-workspace-rename')).toHaveCount(0);
+    workspaceName = (
+      await page.getByRole('heading', { level: 1 }).locator('mark').innerText()
+    ).trim();
+  } else {
+    await clickTestId(page, 'onboarding-workspace-rename');
+    await fillTestId(page, 'onboarding-workspace-input', workspaceName);
+    await clickTestId(page, 'onboarding-workspace-save');
+    await expect(page.getByRole('heading', { level: 1 })).toContainText(workspaceName);
+  }
   await clickTestId(page, 'onboarding-continue');
 
   // Step 3 — Goal: a radio group; Continue moves on once one is checked.
@@ -199,15 +214,50 @@ export async function completeOnboardingWizard(
   await clickTestId(page, 'onboarding-continue');
 
   // Step 4 — First automation: Skip for now creates nothing and lands. The landing starts
-  // the coach-mark tour over the shell; the test's own clicks come first, so Skip tour
-  // answers it whenever it stands in the way.
-  await page.addLocatorHandler(page.getByTestId('coach-mark'), async () => {
-    await page.getByTestId('coach-mark-skip').click();
-  });
+  // the coach-mark tour over the shell: Skip tour ends it (for good) before the test goes on.
   await clickTestId(page, 'onboarding-skip-final');
   await expect(page).toHaveURL(/\/organization\/[^/?#]+\/automations(?:[?#]|$)/, {
     timeout: 20000,
   });
+  await expect(page.getByTestId('coach-mark')).toBeVisible({ timeout: 15000 });
+  await clickTestId(page, 'coach-mark-skip');
+  await expect(page.getByTestId('coach-mark')).toHaveCount(0);
+  const slug = /^\/organization\/([^/]+)\//.exec(new URL(page.url()).pathname)?.[1] ?? '';
+  return { slug, name: workspaceName };
+}
+
+/**
+ * Presses Continue on the sign-in form and returns the send-code answer. meepzo-be sends one
+ * code a minute per address (429 `code_resend_too_soon`); the form says so ("A code was just
+ * sent…") and stays on the email step. A sign-in that follows another for the same address
+ * (a returning user, a step-up) waits that minute out and presses Continue again, as a person
+ * would.
+ */
+export async function requestSignInCode(page: Page): Promise<Response> {
+  const press = async () => {
+    const sent = page.waitForResponse(
+      (response) =>
+        response.url().includes('/auth/email/send-code') &&
+        response.request().method() === 'POST',
+    );
+    await clickTestId(page, 'auth-email-submit');
+    return sent;
+  };
+  const first = await press();
+  if (first.status() !== 429) return first;
+  const body = (await first.json()) as {
+    error?: { reason?: string; retry_after_seconds?: number };
+  };
+  expect(body.error?.reason, 'a 429 other than the resend cooldown').toBe(
+    'code_resend_too_soon',
+  );
+  await expect(page.getByTestId('auth-email-error-banner')).toContainText(
+    /a code was just sent/i,
+  );
+  await page.waitForTimeout(((body.error?.retry_after_seconds ?? 60) + 1) * 1000);
+  const second = await press();
+  expect(second.status(), 'send-code after the cooldown').toBe(200);
+  return second;
 }
 
 /**
@@ -226,18 +276,13 @@ export async function loginViaEmailCodeUI(
   await fillTestId(page, 'auth-email', email);
   // The form's own send-code answer carries the code where meepzo-be echoes it; the
   // outbox is the fallback (the mail worker scrubs a row's HTML once it is sent).
-  const sent = page.waitForResponse(
-    (response) =>
-      response.url().includes('/auth/email/send-code') &&
-      response.request().method() === 'POST',
-  );
-  await clickTestId(page, 'auth-email-submit');
+  const sent = await requestSignInCode(page);
   await expect(page.getByTestId('auth-email-verify-panel')).toBeVisible({
     timeout: 10000,
   });
 
   const code =
-    (await echoedVerificationCode(await sent)) ??
+    (await echoedVerificationCode(sent)) ??
     (await pollVerificationCodeFromMailOutbox(email));
   await watchForEmailStepReappearing(page);
   await fillEmailVerificationCode(page, code);
@@ -321,28 +366,6 @@ export async function authenticateViaEmailCodeAndLand(
   }
   await expect(page.getByTestId('automations-page')).toBeVisible({ timeout: 15000 });
   return { email };
-}
-
-/**
- * A new user who stays on their personal workspace, standing on the organization
- * picker: a personal workspace has no team pages (D44), so the picker — and Settings
- * over it — is all it reaches. Skips where personal workspaces are off: the
- * onboarding wizard makes a team organization there instead.
- */
-export async function registerNewUserOnPersonalWorkspace(page: Page): Promise<void> {
-  await authenticateViaEmailCode(page);
-  await navigateInApp(page, '/');
-  await expect(page).toHaveURL(new RegExp(`/onboarding|${LANDED_URL.source}`), {
-    timeout: 15000,
-  });
-  if (page.url().includes('/onboarding')) {
-    await completeOnboardingWizard(page);
-  }
-  test.skip(
-    new URL(page.url()).pathname !== '/organization',
-    'personal workspaces are off on this deployment (onboarding made an organization)',
-  );
-  await expect(page.getByTestId('organization-page')).toBeVisible({ timeout: 15000 });
 }
 
 /**
@@ -463,28 +486,27 @@ export async function createTeamOrgAndOpenHome(
 }
 
 /**
- * Opens the organization switcher. The section-bar shell keeps it in the Account
- * menu, as its "Switch workspace" row — shown once the member belongs to two or more
- * workspaces; the preview shells keep it in the header.
+ * Opens the identity menu (top left) — where the launch shell keeps the workspace switch:
+ * the current workspace, its Instagram accounts, then the other workspaces and invitations.
+ * A popover from `md`, the "Where you're working" sheet on a phone; both carry
+ * `identity-menu`.
  */
 export async function openOrganizationSwitcher(page: Page): Promise<void> {
-  if (!(await byTestId(page, 'organization-switcher-trigger').isVisible())) {
-    await openAccountMenu(page);
-  }
-  // Busy (disabled) while me/context loads or a switch is in flight.
-  await expect(byTestId(page, 'organization-switcher-trigger')).toBeEnabled({
-    timeout: 15000,
-  });
-  await clickTestId(page, 'organization-switcher-trigger');
+  await clickTestId(page, 'identity-button');
+  await expect(byTestId(page, 'identity-menu')).toBeVisible({ timeout: 15000 });
 }
 
-/** Selects a workspace in the switcher by slug (`personal` for the personal org). */
+/** Selects a workspace in the identity menu by slug (`personal` for the personal org). */
 export async function selectOrganizationInSwitcher(
   page: Page,
   slug: string,
 ): Promise<void> {
   await openOrganizationSwitcher(page);
-  await clickTestId(page, `organization-switcher-option-${slug}`);
+  // Busy (disabled) while another switch is in flight.
+  await expect(byTestId(page, `identity-workspace-${slug}`)).toBeEnabled({
+    timeout: 15000,
+  });
+  await clickTestId(page, `identity-workspace-${slug}`);
 }
 
 export { createSessionViaEmailCode, expectLoginFormReady, uniqueE2eEmail };

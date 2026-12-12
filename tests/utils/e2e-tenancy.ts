@@ -194,6 +194,7 @@ export async function createTeamInvitation(
   invitationId: string;
   invitationToken: string | null;
   orgSlug: string;
+  orgName: string;
   teamToken: string;
 }> {
   const { org, teamToken } = await createTeamOrganization(api, ownerToken, opts);
@@ -223,12 +224,15 @@ export async function createTeamInvitation(
     }
   ).data?.invitation?.id;
   if (!invitationId) {
-    throw new Error('createTeamInvitation: invitation id missing from the membership');
+    throw new Error(
+      `createTeamInvitation: invitation id missing from the membership (${membership.status()}): ${await membership.text()}`,
+    );
   }
   return {
     invitationId,
     invitationToken: await echoedInvitationToken(res),
     orgSlug: org.slug,
+    orgName: org.name ?? '',
     teamToken,
   };
 }
