@@ -138,7 +138,7 @@ export function StatusMood({
             spec.tone,
           )}
         >
-          <div className="mb-1 font-mono text-[10px] font-medium tracking-[0.08em] uppercase opacity-72">
+          <div className="mb-1 font-mono text-[10px] font-medium tracking-[0.08em] uppercase">
             {t(ERRORS_KEYS.status.askEyebrow)}
           </div>
           <div className="font-heading text-[19px] leading-[1.2] font-semibold">
