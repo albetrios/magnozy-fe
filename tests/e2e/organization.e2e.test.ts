@@ -1,7 +1,7 @@
 import { expect, type Page, test } from '@playwright/test';
 
 import {
-  createTeamOrgAndOpenDashboard,
+  createTeamOrgAndOpenHome,
   openOrganizationSwitcher,
   registerNewUserAndGoToDashboard,
 } from '@/tests/utils/e2e-auth.ts';
@@ -43,7 +43,7 @@ test.describe('Organization picker', () => {
 
   test('the switcher opens an accessible menu and closes on Escape', async ({ page }) => {
     await registerNewUserAndGoToDashboard(page);
-    const { slug } = await createTeamOrgAndOpenDashboard(page);
+    const { slug } = await createTeamOrgAndOpenHome(page);
     await openOrganizationSwitcher(page);
 
     const option = page.getByTestId(`organization-switcher-option-${slug}`);
@@ -94,7 +94,7 @@ test.describe('Organization picker', () => {
 
   test('organization switcher lists team org after create', async ({ page }) => {
     await registerNewUserAndGoToDashboard(page);
-    const { slug } = await createTeamOrgAndOpenDashboard(page);
+    const { slug } = await createTeamOrgAndOpenHome(page);
     await openOrganizationSwitcher(page);
     await expect(page.getByTestId(`organization-switcher-option-${slug}`)).toBeVisible({
       timeout: 10000,

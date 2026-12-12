@@ -1,7 +1,7 @@
 import { expect, test } from '@playwright/test';
 
 import {
-  createTeamOrgAndOpenDashboard,
+  createTeamOrgAndOpenHome,
   registerNewUserAndGoToDashboard,
   registerNewUserOnPersonalWorkspace,
 } from '@/tests/utils/e2e-auth.ts';
@@ -205,7 +205,7 @@ test.describe('Edge cases — billing Stripe return', () => {
     // spec (it was skipping by accident), which is how that shipped. The last
     // assertion is the one that matters: the billing panel is still there.
     await registerNewUserAndGoToDashboard(page);
-    await createTeamOrgAndOpenDashboard(page);
+    await createTeamOrgAndOpenHome(page);
 
     // A Stripe return is a full page LOAD of `…?redirect_status=…#settings/…`,
     // so load it. The router is the source of truth for location

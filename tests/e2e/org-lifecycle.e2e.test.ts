@@ -2,7 +2,7 @@ import type { APIRequestContext } from '@playwright/test';
 import { expect, test } from '@playwright/test';
 
 import {
-  createTeamOrgAndOpenDashboard,
+  createTeamOrgAndOpenHome,
   registerNewUserAndGoToDashboard,
 } from '@/tests/utils/e2e-auth.ts';
 import { byTestId, openAccountMenu, openSettingsHash } from '@/tests/utils/e2e-hybrid.ts';
@@ -40,7 +40,7 @@ test.describe('Organization lifecycle — rename, role change, removal', () => {
   }) => {
     test.setTimeout(150_000);
     await registerNewUserAndGoToDashboard(page);
-    const { slug } = await createTeamOrgAndOpenDashboard(page);
+    const { slug } = await createTeamOrgAndOpenHome(page);
 
     // The switcher is what this test reads the new name from: the Account menu's
     // "Switch workspace" row, which names the active workspace once there are two.
@@ -92,7 +92,7 @@ test.describe('Organization lifecycle — rename, role change, removal', () => {
     // while every page one click away treated it as Active.
     test.setTimeout(150_000);
     await registerNewUserAndGoToDashboard(page);
-    const { slug } = await createTeamOrgAndOpenDashboard(page);
+    const { slug } = await createTeamOrgAndOpenHome(page);
 
     await page.goto(`/organization/${slug}/suspended`);
 
@@ -114,7 +114,7 @@ test.describe('Organization lifecycle — rename, role change, removal', () => {
 
     try {
       await registerNewUserAndGoToDashboard(page);
-      const { slug } = await createTeamOrgAndOpenDashboard(page);
+      const { slug } = await createTeamOrgAndOpenHome(page);
       // A new organization's Free plan holds only the owner's seat: give it room to invite.
       await grantInvitableSeats(slug);
 

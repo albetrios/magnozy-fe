@@ -2,7 +2,7 @@ import { expect, type Page, test } from '@playwright/test';
 
 import { organizationClaimOf } from '@/shared/auth/token.ts';
 import {
-  createTeamOrgAndOpenDashboard,
+  createTeamOrgAndOpenHome,
   openOrganizationSwitcher,
   registerNewUserAndGoToDashboard,
   selectOrganizationInSwitcher,
@@ -36,8 +36,8 @@ test.describe('Organization switching (Account menu › Switch workspace)', () =
 
   test('switch workspace moves between two organizations', async ({ page }) => {
     await registerNewUserAndGoToDashboard(page);
-    const first = await createTeamOrgAndOpenDashboard(page);
-    const second = await createTeamOrgAndOpenDashboard(page);
+    const first = await createTeamOrgAndOpenHome(page);
+    const second = await createTeamOrgAndOpenHome(page);
 
     await selectOrganizationInSwitcher(page, first.slug);
     // Landed: the Dashboard of the organization switched to — and the menu is gone.
@@ -65,8 +65,8 @@ test.describe('Organization switching (Account menu › Switch workspace)', () =
     context,
   }) => {
     await registerNewUserAndGoToDashboard(page);
-    const first = await createTeamOrgAndOpenDashboard(page);
-    const second = await createTeamOrgAndOpenDashboard(page);
+    const first = await createTeamOrgAndOpenHome(page);
+    const second = await createTeamOrgAndOpenHome(page);
     await selectOrganizationInSwitcher(page, first.slug);
     await expect(page).toHaveURL(new RegExp(`/organization/${first.slug}/dashboard`), {
       timeout: 15000,
@@ -116,7 +116,7 @@ test.describe('Organization switching (Account menu › Switch workspace)', () =
 
   test('switcher moves between the personal workspace and a team', async ({ page }) => {
     await registerNewUserAndGoToDashboard(page);
-    const team = await createTeamOrgAndOpenDashboard(page);
+    const team = await createTeamOrgAndOpenHome(page);
 
     await openOrganizationSwitcher(page);
     test.skip(

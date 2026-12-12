@@ -1,7 +1,7 @@
 import { expect, test } from '@playwright/test';
 
 import {
-  createTeamOrgAndOpenDashboard,
+  createTeamOrgAndOpenHome,
   registerNewUserAndGoToDashboard,
 } from '@/tests/utils/e2e-auth.ts';
 import { openSettingsHash } from '@/tests/utils/e2e-hybrid.ts';
@@ -89,7 +89,7 @@ test.describe('Settings modal (hash-driven)', () => {
   });
 
   test('organization nav appears after creating a team org', async ({ page }) => {
-    await createTeamOrgAndOpenDashboard(page);
+    await createTeamOrgAndOpenHome(page);
 
     await openSettingsHash(page, 'account', 'profile');
     await page.getByTestId('settings-nav-organization-general').click();

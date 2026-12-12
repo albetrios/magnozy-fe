@@ -2,7 +2,7 @@ import { expect, test } from '@playwright/test';
 
 import {
   completeOnboardingWizard,
-  createTeamOrgAndOpenDashboard,
+  createTeamOrgAndOpenHome,
   createTeamOrgViaApi,
   establishSessionInPage,
   loginViaEmailCodeUI,
@@ -192,7 +192,7 @@ test.describe('Product journeys', () => {
     await expect(page.getByTestId('settings-modal')).toHaveCount(0);
     await expectAppHeaderReady(page);
 
-    await createTeamOrgAndOpenDashboard(page);
+    await createTeamOrgAndOpenHome(page);
 
     // Regression: deep-linking to an organization section the instant the org
     // exists used to land on Account · Profile. Entering an org clears the store's

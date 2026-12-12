@@ -76,7 +76,7 @@ Requires **meepzo-be** on `:3000` — Vite proxies `/api` in dev.
 | `authenticateViaEmailCodeAndLand(page)`    | API session + `/` resolver hydrate, ending on the Dashboard (needs `DATABASE_URL`)                                                                           |
 | `registerNewUserOnPersonalWorkspace(page)` | A new user left on their personal workspace — the organization picker; skips where personal workspaces are off                                               |
 | `createTeamOrgViaApi(page)`                | Create a team org through the API (cookie refresh → token); skips when team orgs are off                                                                     |
-| `createTeamOrgAndOpenDashboard(page)`      | `createTeamOrgViaApi`, then open that organization's Dashboard in the app                                                                                    |
+| `createTeamOrgAndOpenHome(page)`           | `createTeamOrgViaApi`, then open that organization's Dashboard in the app                                                                                    |
 | `openOrganizationSwitcher(page)`           | Open the switcher — Account menu › "Switch workspace" in the section bar, else the header's                                                                  |
 | `selectOrganizationInSwitcher(page, slug)` | Switch active org through that switcher                                                                                                                      |
 

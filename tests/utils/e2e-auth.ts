@@ -4,11 +4,7 @@ import { PRODUCT_NAMESPACE } from '@/lib/product-identity.ts';
 import { withApiRetry } from '@/tests/utils/e2e-api-retry.ts';
 import { installE2eCaptchaHeadersOnAuthApi } from '@/tests/utils/e2e-captcha.ts';
 import { probeLiveDeployment } from '@/tests/utils/e2e-deployment-mode.ts';
-import {
-  e2eDisplayName,
-  e2eOrganizationName,
-  uniqueE2eEmail,
-} from '@/tests/utils/e2e-faker.ts';
+import { e2eOrganizationName, uniqueE2eEmail } from '@/tests/utils/e2e-faker.ts';
 import {
   byTestId,
   clickTestId,
@@ -148,48 +144,70 @@ export async function authenticateViaEmailCode(page: Page): Promise<{ email: str
 }
 
 /**
- * Where a signed-in session lands: the organization picker, or a page inside an organization.
- * An organization's home (`/organization/<slug>`) is never a landing on its own — it redirects
- * on to the Dashboard.
+ * Where a signed-in session lands: the workspace picker (`/workspaces`), or a page inside an
+ * organization. An organization's home (`/organization/<slug>`) is never a landing on its own — it
+ * redirects on to Automations (D69).
  */
-const LANDED_URL = /\/organization(?:\/[^/?#]+\/[^/?#]+)?(?:[?#]|$)/;
+const LANDED_URL = /\/workspaces(?:[?#]|$)|\/organization\/[^/?#]+\/[^/?#]+(?:[/?#]|$)/;
 
 /**
- * How a sign-up fills the wizard: `firstName` replaces the random full name a
- * test types by default — for a screen whose layout follows the name's length.
+ * How a sign-up names its workspace in the wizard: `workspaceName` as given, else
+ * "{firstName}'s workspace" (the card's own default shape — for a screen whose layout follows
+ * the name's length), else a random organization name.
  */
 export interface OnboardingProfile {
   firstName?: string;
+  workspaceName?: string;
+}
+
+function onboardingWorkspaceName(profile: OnboardingProfile): string {
+  if (profile.workspaceName) return profile.workspaceName;
+  if (profile.firstName) return `${profile.firstName}'s workspace`;
+  // The card caps a workspace name at 40 characters.
+  return e2eOrganizationName().slice(0, 40).trim();
 }
 
 /**
- * Walks the onboarding wizard through to the workspace when the user still needs it.
- * Skips the organization-name step when it is hidden for the deployment mode. A team-only
- * deployment creates the organization in the wizard and lands on its Dashboard; where
- * personal workspaces still exist the wizard creates none, and the user lands on the
- * organization picker (D44).
+ * Walks the onboarding card (L18) through to the workspace: Connect Instagram is skipped (no
+ * Meta account in E2E), Your workspace creates the workspace (renamed first when a name is
+ * given), a goal is picked, and "Skip for now" on the First automation step stamps onboarding
+ * complete and lands on the new workspace's Automations.
  */
 export async function completeOnboardingWizard(
   page: Page,
   profile: OnboardingProfile = {},
 ): Promise<void> {
-  await expect(page.getByTestId('onboarding-page')).toBeVisible({ timeout: 10000 });
+  await expect(page.getByTestId('onboarding-page')).toBeVisible({ timeout: 15000 });
 
-  await clickTestId(page, 'onboarding-next');
+  // Step 1 — Connect Instagram: Skip (the card's header action).
+  await expect(byTestId(page, 'onboarding-connect-cta')).toBeVisible({ timeout: 15000 });
+  await clickTestId(page, 'onboarding-skip');
 
-  // Profile step splits into first/last name (onboarding-first-name /
-  // onboarding-last-name); firstName is what gates the Continue button.
-  await fillTestId(page, 'onboarding-first-name', profile.firstName ?? e2eDisplayName());
-  await clickTestId(page, 'onboarding-next');
+  // Step 2 — Your workspace: rename it with the pencil, then Continue creates it.
+  const workspaceName = onboardingWorkspaceName(profile);
+  await clickTestId(page, 'onboarding-workspace-rename');
+  await fillTestId(page, 'onboarding-workspace-input', workspaceName);
+  await clickTestId(page, 'onboarding-workspace-save');
+  await expect(page.getByRole('heading', { level: 1 })).toContainText(workspaceName);
+  await clickTestId(page, 'onboarding-continue');
 
-  const orgName = page.getByTestId('onboarding-organization-name');
-  if (await orgName.isVisible()) {
-    await orgName.fill(e2eOrganizationName());
-    await clickTestId(page, 'onboarding-next');
-  }
+  // Step 3 — Goal: a radio group; Continue moves on once one is checked.
+  const goal = byTestId(page, 'onboarding-goal-comments');
+  await expect(goal).toBeVisible({ timeout: 15000 });
+  await goal.click();
+  await expect(goal).toHaveAttribute('aria-checked', 'true');
+  await clickTestId(page, 'onboarding-continue');
 
-  await clickTestId(page, 'onboarding-finish');
-  await expect(page).toHaveURL(LANDED_URL, { timeout: 15000 });
+  // Step 4 — First automation: Skip for now creates nothing and lands. The landing starts
+  // the coach-mark tour over the shell; the test's own clicks come first, so Skip tour
+  // answers it whenever it stands in the way.
+  await page.addLocatorHandler(page.getByTestId('coach-mark'), async () => {
+    await page.getByTestId('coach-mark-skip').click();
+  });
+  await clickTestId(page, 'onboarding-skip-final');
+  await expect(page).toHaveURL(/\/organization\/[^/?#]+\/automations(?:[?#]|$)/, {
+    timeout: 20000,
+  });
 }
 
 /**
@@ -267,7 +285,7 @@ async function expectEmailStepNeverReappeared(page: Page): Promise<void> {
 
 /**
  * Email-code sign-in, then onboarding when needed, ending inside an organization on its
- * Dashboard. Uses API send-code/login (refresh cookie) then SPA
+ * Automations home (D69). Uses API send-code/login (refresh cookie) then SPA
  * hydrate — reliable across browsers. For explicit `/login` UI coverage see
  * `loginViaEmailCodeUI` and auth.e2e tests.
  */
@@ -280,10 +298,10 @@ export async function registerNewUserAndGoToDashboard(
 
 /**
  * API email-code session, then client navigation to `/` (refresh cookie hydrates the SPA),
- * ending inside an organization on its Dashboard. A new user walks the onboarding wizard
- * first; it lands them in the organization it created (team-only), or — where personal
- * workspaces still exist — on the organization picker, since they own no team organization
- * yet: one is created for them through the API and opened.
+ * ending inside an organization on its Automations home (D69). A new user walks the onboarding
+ * card first, which creates their workspace and lands them in it; a user who lands on the
+ * workspace picker instead (no team workspace of their own yet) gets one created through the
+ * API and opened.
  */
 export async function authenticateViaEmailCodeAndLand(
   page: Page,
@@ -298,10 +316,10 @@ export async function authenticateViaEmailCodeAndLand(
   if (page.url().includes('/onboarding')) {
     await completeOnboardingWizard(page, profile);
   }
-  if (new URL(page.url()).pathname === '/organization') {
-    await createTeamOrgAndOpenDashboard(page);
+  if (new URL(page.url()).pathname === '/workspaces') {
+    await createTeamOrgAndOpenHome(page);
   }
-  await expect(page.getByTestId('dashboard-page')).toBeVisible({ timeout: 15000 });
+  await expect(page.getByTestId('automations-page')).toBeVisible({ timeout: 15000 });
   return { email };
 }
 
@@ -423,21 +441,24 @@ export async function createTeamOrgViaApi(
 
 /**
  * {@link createTeamOrgViaApi}, then opens the new organization in the app — its home, which
- * lands on the Dashboard. The navigation is client-side, so the in-memory session carries
- * over (a reload would need the refresh cookie). Returns once the Dashboard is up in the new
+ * lands on Automations (D69). The navigation is client-side, so the in-memory session carries
+ * over (a reload would need the refresh cookie). Returns once Automations is up in the new
  * organization: the guard's switch into it has landed, and a menu opened now is not torn
  * down mid-click.
  */
-export async function createTeamOrgAndOpenDashboard(
+export async function createTeamOrgAndOpenHome(
   page: Page,
   opts?: { name?: string; slug?: string },
 ): Promise<{ slug: string; name: string }> {
   const { slug, name } = await createTeamOrgViaApi(page, opts);
   await navigateInApp(page, `/organization/${slug}`);
-  await expect(page).toHaveURL(new RegExp(`/organization/${slug}/dashboard(?:[?#]|$)`), {
-    timeout: 15000,
-  });
-  await expect(page.getByTestId('dashboard-page')).toBeVisible({ timeout: 15000 });
+  await expect(page).toHaveURL(
+    new RegExp(`/organization/${slug}/automations(?:[?#]|$)`),
+    {
+      timeout: 15000,
+    },
+  );
+  await expect(page.getByTestId('automations-page')).toBeVisible({ timeout: 15000 });
   return { slug, name };
 }
 

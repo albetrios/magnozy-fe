@@ -8,10 +8,10 @@ import { installE2eCaptchaHeadersOnAuthApi } from '@/tests/utils/e2e-captcha.ts'
  * assertions. Actions still use `data-testid`; roles/labels guard a11y + i18n wiring.
  */
 export const AUTH_LABELS = {
-  email: /^email$/i,
-  continue: /^continue with email$/i,
-  verifyAndContinue: /verify and continue/i,
-  enterVerificationCode: /enter verification code/i,
+  email: /^email address$/i,
+  continue: /^continue$/i,
+  verifyAndContinue: /verify & continue/i,
+  enterVerificationCode: /^6-digit code$/i,
 } as const;
 
 /**
