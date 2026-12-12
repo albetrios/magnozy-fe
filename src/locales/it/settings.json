@@ -713,6 +713,7 @@
     "appearance": {
       "title": "Aspetto",
       "description": "Salvato su questo dispositivo: le modifiche sono immediate.",
+      "deviceDescription": "Salvato su questo dispositivo: le modifiche sono immediate.",
       "themeTitle": "Theme",
       "themeGroup": "Choose a theme",
       "motionTitle": "Motion",

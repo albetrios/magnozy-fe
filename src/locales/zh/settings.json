@@ -683,6 +683,7 @@
     "appearance": {
       "title": "外观",
       "description": "保存在此设备上，更改即时生效。",
+      "deviceDescription": "保存在此设备上，更改即时生效。",
       "themeTitle": "Theme",
       "themeGroup": "Choose a theme",
       "motionTitle": "Motion",

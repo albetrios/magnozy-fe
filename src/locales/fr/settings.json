@@ -713,6 +713,7 @@
     "appearance": {
       "title": "Apparence",
       "description": "Enregistré sur cet appareil — les changements sont immédiats.",
+      "deviceDescription": "Enregistré sur cet appareil — les changements sont immédiats.",
       "themeTitle": "Theme",
       "themeGroup": "Choose a theme",
       "motionTitle": "Motion",

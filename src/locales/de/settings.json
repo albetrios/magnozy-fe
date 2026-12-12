@@ -698,6 +698,7 @@
     "appearance": {
       "title": "Darstellung",
       "description": "Auf diesem Gerät gespeichert – Änderungen greifen sofort.",
+      "deviceDescription": "Auf diesem Gerät gespeichert – Änderungen greifen sofort.",
       "themeTitle": "Theme",
       "themeGroup": "Choose a theme",
       "motionTitle": "Motion",

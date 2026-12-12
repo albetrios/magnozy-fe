@@ -258,6 +258,12 @@ export const SETTINGS_KEYS = {
     appearance: {
       title: 'panels.appearance.title',
       description: 'panels.appearance.description',
+      /**
+       * The Appearance drawer's sub line. Its presets and axes are kept on the device,
+       * unlike the section's Light/Dark (saved to the account), so it cannot borrow
+       * `description`.
+       */
+      deviceDescription: 'panels.appearance.deviceDescription',
       themeTitle: 'panels.appearance.themeTitle',
       themeGroup: 'panels.appearance.themeGroup',
       motionTitle: 'panels.appearance.motionTitle',

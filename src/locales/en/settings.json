@@ -696,6 +696,7 @@
     "appearance": {
       "title": "Appearance",
       "description": "Saved to your account, so your theme follows you on every device.",
+      "deviceDescription": "Saved on this device — changes apply live.",
       "themeTitle": "Theme",
       "themeGroup": "Choose a theme",
       "motionTitle": "Motion",

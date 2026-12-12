@@ -713,6 +713,7 @@
     "appearance": {
       "title": "Aparência",
       "description": "Salvo neste dispositivo — as mudanças valem na hora.",
+      "deviceDescription": "Salvo neste dispositivo — as mudanças valem na hora.",
       "themeTitle": "Theme",
       "themeGroup": "Choose a theme",
       "motionTitle": "Motion",

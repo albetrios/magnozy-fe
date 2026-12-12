@@ -698,6 +698,7 @@
     "appearance": {
       "title": "दिखावट",
       "description": "इस डिवाइस पर सहेजा गया — बदलाव तुरंत लागू होते हैं।",
+      "deviceDescription": "इस डिवाइस पर सहेजा गया — बदलाव तुरंत लागू होते हैं।",
       "themeTitle": "Theme",
       "themeGroup": "Choose a theme",
       "motionTitle": "Motion",
