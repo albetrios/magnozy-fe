@@ -7,8 +7,8 @@ const SETTINGS_BLOCKED_PATH_PREFIXES = [
   '/onboarding',
   '/login',
   '/callback',
-  '/mfa',
-  '/accept-invite',
+  '/auth',
+  '/invite',
 ] as const;
 
 /** Whether `#settings/…` may mount on this pathname. */

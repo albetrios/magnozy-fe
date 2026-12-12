@@ -301,7 +301,7 @@ function navigateAfterOnboarding(
   if (target.to === '/organization/$organizationSlug') {
     return navigate({ to: target.to, params: target.params, replace: true });
   }
-  if (target.to === '/organization') {
+  if (target.to === '/workspaces') {
     return navigate({ to: target.to, replace: true });
   }
   return navigate({ to: '/', replace: true });

@@ -11,7 +11,7 @@ permissions on change. Spec: `docs/reference/routing-and-tenancy.md`.
 | File                            | Responsibility                                                                  |
 | ------------------------------- | ------------------------------------------------------------------------------- |
 | `organization-slug.route.tsx`   | Route marker — exports `Component` rendering `OrganizationLayout`.              |
-| `organization-slug.manifest.ts` | Manifest — `kind: 'layout'`, children `suspended` and `dashboard`.              |
+| `organization-slug.manifest.ts` | Manifest — `kind: 'layout'`, children `automations`, `paused` and `forbidden`.  |
 | `OrganizationLayout.tsx`        | Thin wrapper mounting the shared AppLayout (the section bar header + `Outlet`). |
 
 ## Guard chain (routeTree `beforeLoad`)
@@ -19,20 +19,24 @@ permissions on change. Spec: `docs/reference/routing-and-tenancy.md`.
 Shell: preload bail-out → `requireAuth` → `requireTeamDeployment` →
 `requireProvisionedWorkspace` → `resolveActiveOrg` (URL → store context sync;
 malformed/unknown/non-member → 404). Leaves then run `gatewayFromManifest(manifest)`
-(session → module → permission) followed by `requireOrgStatus` (suspended → `suspended/`);
-the `suspended` leaf runs the gateway but intentionally skips `requireOrgStatus`, so the
-blocked state renders without a redirect loop. See `app/guards/GUARDS.OVERVIEW.md`.
+(session → module → permission) followed by `requireOrgStatus` (suspended → `paused/`);
+the `paused` leaf runs the gateway but intentionally skips `requireOrgStatus`, so the
+blocked state renders without a redirect loop. The `forbidden` leaf runs the gateway only. See `app/guards/GUARDS.OVERVIEW.md`.
 
 ## Children (direct nesting — no sub-pages bucket)
 
-| Segment     | URL                                         | Island     |
-| ----------- | ------------------------------------------- | ---------- |
-| `dashboard` | `/organization/$organizationSlug/dashboard` | dashboard/ |
-| `suspended` | `/organization/$organizationSlug/suspended` | suspended/ |
+| Segment       | URL                                           | Island       |
+| ------------- | --------------------------------------------- | ------------ |
+| `automations` | `/organization/$organizationSlug/automations` | automations/ |
+| `paused`      | `/organization/$organizationSlug/paused`      | paused/      |
+| `forbidden`   | `/organization/$organizationSlug/forbidden`   | forbidden/   |
+
+Renamed URLs (D10, D69) answer with a redirect and have no island: `suspended` → `paused`,
+`dashboard` → `automations`.
 
 ## Organization home
 
 The org index (`/organization/<slug>`) runs `requireOrgStatus` (a suspended organization goes
-to `suspended/`), then redirects to the Dashboard. An unknown in-org path redirects there too,
-with a "Page not found" toast. The Dashboard is an empty state for now (see
-`dashboard/DASHBOARD.OVERVIEW.md`); Settings is a hash modal over any page, not a route.
+to `paused/`), then redirects to Automations (D69). An unknown in-org path redirects there too,
+with a "Page not found" toast. Automations is a placeholder for now (see
+`automations/AUTOMATIONS.OVERVIEW.md`); Settings is a hash modal over any page, not a route.

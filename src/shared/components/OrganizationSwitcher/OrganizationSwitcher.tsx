@@ -428,7 +428,7 @@ function useOrganizationSwitch({
          * TanStack Router keeps it mounted. There is no effect resetting the
          * latch either — so the trigger stayed disabled with a spinner frozen
          * on the destination row, and the user could not switch again without
-         * reloading the page. A `/suspended` redirect lands inside the same
+         * reloading the page. A `/paused` redirect lands inside the same
          * shell and behaved identically.
          *
          * The double-submit guard this latch exists for is unaffected: it is

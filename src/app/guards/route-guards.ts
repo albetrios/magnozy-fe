@@ -2,7 +2,11 @@ import { notFound, redirect } from '@tanstack/react-router';
 
 import { platformConfig } from '@/core/config/env.ts';
 import { queryClient } from '@/core/http/queryClient.ts';
-import { organizationHome, organizationPicker } from '@/lib/routes/index.ts';
+import {
+  organizationHome,
+  organizationPaused,
+  organizationPicker,
+} from '@/lib/routes/index.ts';
 import { parseOrganizationSlugParam } from '@/lib/routes/params.ts';
 import { getAccessToken, organizationClaimOf } from '@/shared/auth/token.ts';
 import { apiErrorReason } from '@/shared/errors/errorHandler.ts';
@@ -40,7 +44,7 @@ function throwWorkspaceRedirect(target: RootTarget, redirectFrom?: string): neve
       search: redirectFrom ? { redirect: redirectFrom } : undefined,
     });
   }
-  if (target.to === '/organization') throw redirect(organizationPicker());
+  if (target.to === '/workspaces') throw redirect(organizationPicker());
   throw redirect({ to: target.to, params: target.params });
 }
 
@@ -161,10 +165,7 @@ export function requireActiveOrganization(organizationSlug: string): void {
   }
   const status = store.organizationStatus ?? 'active';
   if (status !== 'active') {
-    throw redirect({
-      to: '/organization/$organizationSlug/suspended',
-      params: { organizationSlug },
-    });
+    throw redirect(organizationPaused(organizationSlug));
   }
 }
 

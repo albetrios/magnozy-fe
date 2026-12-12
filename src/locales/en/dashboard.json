@@ -2,5 +2,9 @@
   "title": "Dashboard",
   "empty": {
     "description": "Nothing here yet. Your organization's overview will appear here."
+  },
+  "automations": {
+    "title": "Automations",
+    "empty": "Your automations will show up here."
   }
 }

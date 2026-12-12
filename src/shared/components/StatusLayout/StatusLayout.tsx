@@ -56,12 +56,15 @@ export function StatusLayout({
 export function StatusAction({
   variant = 'primary',
   asChild = false,
+  trailingIcon = true,
   className,
   children,
   ...props
 }: ComponentProps<'button'> & {
   variant?: 'primary' | 'secondary';
   asChild?: boolean;
+  /** The primary's trailing arrow — off when the label leads with its own icon. */
+  trailingIcon?: boolean;
 }) {
   const Comp = asChild ? Slot.Root : 'button';
   return (
@@ -79,7 +82,7 @@ export function StatusAction({
       {...props}
     >
       <Slot.Slottable>{children}</Slot.Slottable>
-      {variant === 'primary' ? (
+      {variant === 'primary' && trailingIcon ? (
         <ArrowRight aria-hidden="true" className="size-4" />
       ) : null}
     </Comp>

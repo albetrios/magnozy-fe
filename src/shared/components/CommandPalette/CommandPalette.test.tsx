@@ -389,7 +389,7 @@ describe('CommandPalette', () => {
       // personal workspace has no organization, so the picker is where it lands.
       await waitFor(() => expect(switchToPersonalMock).toHaveBeenCalledTimes(1));
       await waitFor(() =>
-        expect(navigateMock).toHaveBeenCalledWith({ to: '/organization' }),
+        expect(navigateMock).toHaveBeenCalledWith({ to: '/workspaces' }),
       );
     });
 
@@ -462,7 +462,7 @@ describe('CommandPalette', () => {
 
       expect(switchToPersonalMock).not.toHaveBeenCalled();
       expect(navigateMock).not.toHaveBeenCalledWith(
-        expect.objectContaining({ to: '/organization' }),
+        expect.objectContaining({ to: '/workspaces' }),
       );
     });
 

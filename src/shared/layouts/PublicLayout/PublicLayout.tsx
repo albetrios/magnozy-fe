@@ -6,7 +6,7 @@ import { WorkspaceSwitchOverlay } from '@/shared/components/WorkspaceSwitchOverl
 
 /**
  * Chrome for public, non-app routes — `/callback`, `/unauthorized`,
- * `/onboarding` and `/accept-invite/$id` — the launch's signed-out canvas
+ * `/onboarding` and `/invite/$id` — the launch's signed-out canvas
  *: the same frame as sign-in — the logo where the organization header draws
  * it, the theme toggle at the end — around the routed page, which brings its
  * own card or empty state.

@@ -1,13 +1,13 @@
 /**
  * In-memory hand-off of the short-lived MFA session token across the client-side
- * `/login` → `/mfa` navigation.
+ * `/login` → `/login/two-factor` navigation.
  *
  * The token is held in a **module closure** — never `sessionStorage` /
  * `localStorage` — so a sensitive credential is never written to disk as clear
  * text (CodeQL `js/clear-text-storage-of-sensitive-data`). This mirrors the
  * access-token storage rule in `token.ts` (tokens live in memory only).
  *
- * The `/login` → `/mfa` step is a SPA route change (`navigate({ to: '/mfa' })`),
+ * The `/login` → `/login/two-factor` step is a SPA route change (`navigate({ to: '/login/two-factor' })`),
  * so the value survives it. A full page reload intentionally drops it — the token
  * is single-use and short-lived, and `MfaForm` already handles the empty case by
  * showing "session expired".

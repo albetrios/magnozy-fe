@@ -9,6 +9,7 @@ export const AUTH_KEYS = {
     mfa: 'manifest.mfa.title',
     callback: 'manifest.callback.title',
     acceptInvite: 'manifest.acceptInvite.title',
+    callbackError: 'manifest.callbackError.title',
   },
   common: {
     email: 'common.email',
@@ -90,6 +91,12 @@ export const AUTH_KEYS = {
       sessionExpired: 'mfa.errors.sessionExpired',
       invalidCode: 'mfa.errors.invalidCode',
     },
+  },
+  /** `/auth/callback-error` — the provider came back cancelled or with an error. */
+  callbackError: {
+    title: 'callbackError.title',
+    body: 'callbackError.body',
+    back: 'callbackError.back',
   },
   acceptInvite: {
     joiningTitle: 'acceptInvite.joiningTitle',

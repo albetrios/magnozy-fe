@@ -122,7 +122,7 @@ export function AuthControls({ surface = 'default' }: { surface?: 'default' | 'f
  * twice, and the MFA hand-off latch.
  *
  * `resolvedLocation` only moves when a navigation COMMITS, so the fade plays
- * for real in-shell transitions (`/login` → `/mfa`) and never mid-flight. On
+ * for real in-shell transitions (`/login` → `/login/two-factor`) and never mid-flight. On
  * the very first render there is no resolved location yet, so fall back to the
  * current one.
  */

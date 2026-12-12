@@ -121,7 +121,7 @@ export function CallbackPage() {
             // no longer own the screen — but only navigate if we still do.
             stashMfaHandoff(error.mfaSessionToken, popReturnTo() ?? '/');
             if (!aliveRef.current) return;
-            void navigate({ to: '/mfa', replace: true });
+            void navigate({ to: '/login/two-factor', replace: true });
             return;
           }
           failToLogin(error);

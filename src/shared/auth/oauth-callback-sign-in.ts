@@ -56,7 +56,7 @@ export function readOAuthCallbackParams(
  * @remarks
  * The auth API is imported on demand: at boot it is not in the entry chunk, and the
  * hand-off is the only boot that needs it. Rejects with whatever the exchange
- * throws — `MfaRequiredError` included, which the callback page turns into `/mfa`.
+ * throws — `MfaRequiredError` included, which the callback page turns into `/login/two-factor`.
  */
 export async function completeOAuthSignIn(
   provider: string,

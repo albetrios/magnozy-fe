@@ -502,8 +502,9 @@ export function AuthEmailPanel({
       if (err instanceof MfaRequiredError) {
         const destination = getRedirectPath(location) ?? '/';
         stashMfaHandoff(err.mfaSessionToken, destination);
-        // Terminal too — this screen is being replaced by /mfa.
-        await navigate({ to: '/mfa', replace: true }).catch((navErr: unknown) => {
+        // Terminal too — this screen is being replaced by two-factor.
+        const toTwoFactor = { to: '/login/two-factor', replace: true } as const;
+        await navigate(toTwoFactor).catch((navErr: unknown) => {
           handBack();
           surfaceError(navErr);
         });

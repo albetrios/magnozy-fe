@@ -25,7 +25,12 @@ import { gatewayFromManifest } from '@/core/security/gateway.ts';
 import { ERRORS_KEYS, ERRORS_NS } from '@/lib/i18n/errors.constants.ts';
 import i18n from '@/lib/i18n/i18n.ts';
 import { I18N_NAMESPACES } from '@/lib/i18n/namespaces.ts';
-import { organizationDashboard } from '@/lib/routes/builders.ts';
+import {
+  organizationAutomations,
+  organizationForbidden,
+  organizationPaused,
+  organizationPicker,
+} from '@/lib/routes/builders.ts';
 import {
   APP_DESCRIPTION,
   APP_TITLE,
@@ -34,18 +39,22 @@ import {
 } from '@/lib/routes/page-head.ts';
 import type { PageManifest } from '@/lib/routes/page-manifest.ts';
 import { parseInvitationIdParam, parseOAuthProviderParam } from '@/lib/routes/params.ts';
-import { manifest as acceptInviteManifest } from '@/pages/accept-invite/accept-invite.manifest.ts';
 import { manifest as callbackManifest } from '@/pages/callback/callback.manifest.ts';
 import { validateCallbackSearch } from '@/pages/callback/callback.search.ts';
+import { manifest as callbackErrorManifest } from '@/pages/callback-error/callback-error.manifest.ts';
+import { validateCallbackErrorSearch } from '@/pages/callback-error/callback-error.search.ts';
+import { manifest as inviteManifest } from '@/pages/invite/invite.manifest.ts';
+import { validateInviteSearch } from '@/pages/invite/invite.search.ts';
 import { manifest as loginManifest } from '@/pages/login/login.manifest.ts';
 import { validateLoginSearch } from '@/pages/login/login.search.ts';
-import { manifest as mfaManifest } from '@/pages/mfa/mfa.manifest.ts';
+import { manifest as twoFactorManifest } from '@/pages/login/two-factor/two-factor.manifest.ts';
 import { manifest as onboardingManifest } from '@/pages/onboarding/onboarding.manifest.ts';
 import { validateOnboardingSearch } from '@/pages/onboarding/onboarding.search.ts';
-import { manifest as dashboardManifest } from '@/pages/organization/$organizationSlug/dashboard/dashboard.manifest.ts';
+import { manifest as automationsManifest } from '@/pages/organization/$organizationSlug/automations/automations.manifest.ts';
+import { manifest as forbiddenManifest } from '@/pages/organization/$organizationSlug/forbidden/forbidden.manifest.ts';
 import { manifest as organizationShellManifest } from '@/pages/organization/$organizationSlug/organization-slug.manifest.ts';
-import { manifest as suspendedManifest } from '@/pages/organization/$organizationSlug/suspended/suspended.manifest.ts';
-import { manifest as organizationPickerManifest } from '@/pages/organization/organization.manifest.ts';
+import { manifest as pausedManifest } from '@/pages/organization/$organizationSlug/paused/paused.manifest.ts';
+import { manifest as workspacesManifest } from '@/pages/workspaces/workspaces.manifest.ts';
 import { AppearanceDialogLazy } from '@/shared/components/AppearanceDialog/index.ts';
 import { AppSplashSlotLazy } from '@/shared/components/AppSplashSlot/index.ts';
 import { ConsentBannerLazy } from '@/shared/components/ConsentBanner/index.ts';
@@ -58,6 +67,7 @@ import { SettingsModalLazy } from '@/shared/components/SettingsModal/index.ts';
 import { SectionErrorBoundary } from '@/shared/components/WidgetErrorBoundary/index.ts';
 import { AppToaster } from '@/shared/notify/index.ts';
 import { useAuthStore } from '@/shared/store/useAuthStore/index.ts';
+import { useOrganizationStore } from '@/shared/store/useOrganizationStore/index.ts';
 import { inviteTokenOf, stashInviteToken } from '@/shared/tenancy/invite-token-stash.ts';
 import { resolveRootRedirect } from '@/shared/tenancy/organization-resolver.ts';
 
@@ -81,14 +91,24 @@ const LoginPage = lazyRouteComponent(
   localizedRoute([I18N_NAMESPACES.auth], () => import('@/pages/login/login.route.tsx')),
   'Component',
 );
-const MfaPage = lazyRouteComponent(
-  localizedRoute([I18N_NAMESPACES.auth], () => import('@/pages/mfa/mfa.route.tsx')),
+const TwoFactorPage = lazyRouteComponent(
+  localizedRoute(
+    [I18N_NAMESPACES.auth],
+    () => import('@/pages/login/two-factor/two-factor.route.tsx'),
+  ),
   'Component',
 );
 const CallbackPage = lazyRouteComponent(
   localizedRoute(
     [I18N_NAMESPACES.auth],
     () => import('@/pages/callback/callback.route.tsx'),
+  ),
+  'Component',
+);
+const CallbackErrorPage = lazyRouteComponent(
+  localizedRoute(
+    [I18N_NAMESPACES.auth],
+    () => import('@/pages/callback-error/callback-error.route.tsx'),
   ),
   'Component',
 );
@@ -99,21 +119,14 @@ const OnboardingPage = lazyRouteComponent(
   ),
   'Component',
 );
-const AcceptInvitePage = lazyRouteComponent(
-  localizedRoute(
-    [I18N_NAMESPACES.auth],
-    () => import('@/pages/accept-invite/accept-invite.route.tsx'),
-  ),
+const InvitePage = lazyRouteComponent(
+  localizedRoute([I18N_NAMESPACES.auth], () => import('@/pages/invite/invite.route.tsx')),
   'Component',
 );
-const UnauthorizedPage = lazyRouteComponent(
-  () => import('@/app/routes/UnauthorizedPage.tsx'),
-  'Component',
-);
-const OrganizationPickerPage = lazyRouteComponent(
+const WorkspacesPage = lazyRouteComponent(
   localizedRoute(
     [I18N_NAMESPACES.auth],
-    () => import('@/pages/organization/organization.route.tsx'),
+    () => import('@/pages/workspaces/workspaces.route.tsx'),
   ),
   'Component',
 );
@@ -122,14 +135,20 @@ const OrganizationShell = lazyRouteComponent(
   localizedRoute([I18N_NAMESPACES.app], () => import('./OrganizationShell.tsx')),
   'Component',
 );
-const SuspendedPage = lazyRouteComponent(
-  () => import('@/pages/organization/$organizationSlug/suspended/suspended.route.tsx'),
+const PausedPage = lazyRouteComponent(
+  () => import('@/pages/organization/$organizationSlug/paused/paused.route.tsx'),
   'Component',
 );
-const DashboardPage = lazyRouteComponent(
+const ForbiddenPage = lazyRouteComponent(
+  () => import('@/pages/organization/$organizationSlug/forbidden/forbidden.route.tsx'),
+  'Component',
+);
+// The placeholder borrows the `dashboard` namespace until Automations registers its own.
+const AutomationsPage = lazyRouteComponent(
   localizedRoute(
     [I18N_NAMESPACES.dashboard],
-    () => import('@/pages/organization/$organizationSlug/dashboard/dashboard.route.tsx'),
+    () =>
+      import('@/pages/organization/$organizationSlug/automations/automations.route.tsx'),
   ),
   'Component',
 );
@@ -215,7 +234,7 @@ export async function preloadSignedInShell(): Promise<void> {
    * A FIRST sign-in — the case this warm-up exists for, since a returning user
    * already had the shells warmed at boot — lands on onboarding, not in a
    * organization. It is also the smallest of the three. Starting all three at once
-   * lets the much heavier org shell and its dashboard compete with it for the same
+   * lets the much heavier org shell and its home page compete with it for the same
    * connections, so the one chunk most likely to be needed can arrive last.
    *
    * `allSettled`, not `all`: one destination failing to warm says nothing about
@@ -224,7 +243,7 @@ export async function preloadSignedInShell(): Promise<void> {
    * exist. It also means this never rejects, so callers need no catch.
    */
   await Promise.allSettled([OnboardingPage.preload?.()]);
-  await Promise.allSettled([OrganizationShell.preload?.(), DashboardPage.preload?.()]);
+  await Promise.allSettled([OrganizationShell.preload?.(), AutomationsPage.preload?.()]);
 }
 
 // ── Root ──
@@ -286,7 +305,7 @@ const authShellRoute = createRoute({
   getParentRoute: () => rootRoute,
   id: 'auth-shell',
   // Guest-only gateway (FE-18): a signed-in user never sees any auth page —
-  // one redirect here covers every child (login, register, reset, mfa, …).
+  // one redirect here covers every child (login, two-factor, …).
   beforeLoad: async () => {
     await redirectIfAuthenticated();
   },
@@ -313,11 +332,78 @@ const loginRoute = createRoute({
   errorComponent: RouteErrorBoundary,
 });
 
-const mfaRoute = createRoute({
+const twoFactorRoute = createRoute({
   getParentRoute: () => authShellRoute,
+  path: '/login/two-factor',
+  head: manifestHead(twoFactorManifest),
+  component: TwoFactorPage,
+  errorComponent: RouteErrorBoundary,
+});
+
+// ── Renamed URLs (D10) ──
+// Each old URL answers with a redirect to its new home, so bookmarks, emailed
+// links and the backend's older templates keep working. No UI of their own.
+const legacyMfaRoute = createRoute({
+  getParentRoute: () => rootRoute,
   path: '/mfa',
-  head: manifestHead(mfaManifest),
-  component: MfaPage,
+  beforeLoad: () => {
+    throw redirect({ to: '/login/two-factor', replace: true });
+  },
+  component: () => null,
+});
+
+const legacyAcceptInviteRoute = createRoute({
+  getParentRoute: () => rootRoute,
+  path: '/accept-invite/$invitationId',
+  beforeLoad: ({ params, location }) => {
+    // The emailed link's single-use token rides along: it is the URL's whole point.
+    const token = inviteTokenOf(location.search);
+    throw redirect({
+      to: '/invite/$invitationId',
+      params: { invitationId: params.invitationId },
+      search: token ? { token } : {},
+      replace: true,
+    });
+  },
+  component: () => null,
+});
+
+const legacyOrganizationPickerRoute = createRoute({
+  getParentRoute: () => rootRoute,
+  path: '/organization',
+  beforeLoad: () => {
+    throw redirect({ ...organizationPicker(), replace: true });
+  },
+  component: () => null,
+});
+
+// `/unauthorized` is where the RBAC guards (`core/rbac/guards.ts`, `useRBAC`,
+// `RBACGuard`) still send a denial: it resolves to the active organization's
+// `forbidden/` — the no-access page lives inside the workspace it is about —
+// or to `/` when no organization is active (the resolver then decides).
+const unauthorizedRoute = createRoute({
+  getParentRoute: () => rootRoute,
+  path: '/unauthorized',
+  beforeLoad: ({ preload }) => {
+    if (preload) return;
+    const { organizationSlug } = useOrganizationStore.getState();
+    if (organizationSlug) {
+      throw redirect({ ...organizationForbidden(organizationSlug), replace: true });
+    }
+    throw redirect({ to: '/', replace: true });
+  },
+  component: () => null,
+});
+
+// ── Sign-in failed (/auth/callback-error) ──
+// The provider came back cancelled or with an error. Public, full-bleed: the
+// status frame covers the viewport, so it needs no shell of its own.
+const callbackErrorRoute = createRoute({
+  getParentRoute: () => rootRoute,
+  path: '/auth/callback-error',
+  head: manifestHead(callbackErrorManifest),
+  validateSearch: validateCallbackErrorSearch,
+  component: CallbackErrorPage,
   errorComponent: RouteErrorBoundary,
 });
 
@@ -325,7 +411,7 @@ const mfaRoute = createRoute({
 // /callback/github, …) — the landing page forwards code+state to the backend.
 
 // ── Public shell ──
-// Pathless layout for callback, onboarding, accept-invite, and unauthorized —
+// Pathless layout for callback, onboarding and invite —
 // the signed-out canvas without the sign-in form's card or the app shell.
 const publicShellRoute = createRoute({
   getParentRoute: () => rootRoute,
@@ -364,10 +450,11 @@ const onboardingRoute = createRoute({
   errorComponent: RouteErrorBoundary,
 });
 
-const acceptInviteRoute = createRoute({
+const inviteRoute = createRoute({
   getParentRoute: () => publicShellRoute,
-  path: '/accept-invite/$invitationId',
-  head: manifestHead(acceptInviteManifest),
+  path: '/invite/$invitationId',
+  head: manifestHead(inviteManifest),
+  validateSearch: validateInviteSearch,
   beforeLoad: async ({ params, location }) => {
     if (!parseInvitationIdParam(params.invitationId)) throw notFound();
     // Accepting needs a signed-in session whose email matches the invite, and
@@ -385,21 +472,13 @@ const acceptInviteRoute = createRoute({
       throw toLogin;
     }
   },
-  component: AcceptInvitePage,
-  errorComponent: RouteErrorBoundary,
-});
-
-const unauthorizedRoute = createRoute({
-  getParentRoute: () => publicShellRoute,
-  path: '/unauthorized',
-  head: () => ({ meta: [{ title: composePageTitle('Unauthorized') }] }),
-  component: UnauthorizedPage,
+  component: InvitePage,
   errorComponent: RouteErrorBoundary,
 });
 
 // ── Index resolver ──
 // `/` keeps no UI: onboarding first, then the active organization's home (the
-// member's role home), else the `/organization` picker (routing-and-tenancy.md §2).
+// member's role home), else the `/workspaces` picker (routing-and-tenancy.md §2).
 const indexRoute = createRoute({
   getParentRoute: () => rootRoute,
   path: '/',
@@ -413,17 +492,17 @@ const indexRoute = createRoute({
   component: () => null,
 });
 
-// ── Organization picker (/organization) ──
-const organizationPickerRoute = createRoute({
+// ── Workspace picker (/workspaces) ──
+const workspacesRoute = createRoute({
   getParentRoute: () => rootRoute,
-  path: '/organization',
-  head: manifestHead(organizationPickerManifest),
+  path: '/workspaces',
+  head: manifestHead(workspacesManifest),
   beforeLoad: async ({ location, preload }) => {
     if (preload) return;
     await requireAuth(location.href);
     await requireProvisionedWorkspace({ params: {}, redirectFrom: location.href });
   },
-  component: OrganizationPickerPage,
+  component: WorkspacesPage,
   errorComponent: RouteErrorBoundary,
 });
 
@@ -464,30 +543,68 @@ const organizationShellRoute = createRoute({
 // so an active organization could be told it was suspended just by typing the
 // URL. `requireSuspendedOrgStatus` closes the other half: the two guards
 // partition the status space, so neither can bounce into the other.
-const organizationSuspendedRoute = createRoute({
+const organizationPausedRoute = createRoute({
   getParentRoute: () => organizationShellRoute,
-  path: 'suspended',
-  head: manifestHead(suspendedManifest),
+  path: 'paused',
+  head: manifestHead(pausedManifest),
   beforeLoad: async ({ params, preload, location }) => {
     if (preload) return;
-    await gatewayFromManifest(suspendedManifest)(toGateContext(location, params));
+    await gatewayFromManifest(pausedManifest)(toGateContext(location, params));
     requireSuspendedOrgStatus({ params });
   },
-  component: SuspendedPage,
+  component: PausedPage,
+  errorComponent: RouteErrorBoundary,
+});
+
+// The old `suspended` URL (D10) — its guards run on `paused/` after the hop.
+const legacyOrganizationSuspendedRoute = createRoute({
+  getParentRoute: () => organizationShellRoute,
+  path: 'suspended',
+  beforeLoad: ({ params }) => {
+    throw redirect({ ...organizationPaused(params.organizationSlug), replace: true });
+  },
+  component: () => null,
+});
+
+// The old `dashboard` URL — the org home is Automations now (D69).
+const legacyOrganizationDashboardRoute = createRoute({
+  getParentRoute: () => organizationShellRoute,
+  path: 'dashboard',
+  beforeLoad: ({ params }) => {
+    throw redirect({
+      ...organizationAutomations(params.organizationSlug),
+      replace: true,
+    });
+  },
+  component: () => null,
+});
+
+// The no-access page (D10 — `/unauthorized` resolves here). The gateway only:
+// no permission and no status guard, so the page that explains a denial can
+// never itself be denied, nor bounce a paused workspace.
+const organizationForbiddenRoute = createRoute({
+  getParentRoute: () => organizationShellRoute,
+  path: 'forbidden',
+  head: manifestHead(forbiddenManifest),
+  beforeLoad: async ({ params, preload, location }) => {
+    if (preload) return;
+    await gatewayFromManifest(forbiddenManifest)(toGateContext(location, params));
+  },
+  component: ForbiddenPage,
   errorComponent: RouteErrorBoundary,
 });
 
 // ── Organization home ──
-// The org index and an unknown in-org path land on the Dashboard. The leaf
+// The org index and an unknown in-org path land on Automations (D69). The leaf
 // pattern: gateway (session → module → permission), then the org status guard.
 const organizationIndexRoute = createRoute({
   getParentRoute: () => organizationShellRoute,
   path: '/',
   beforeLoad: ({ params, preload }) => {
     if (preload) return;
-    // A suspended organization goes to its blocked state, never to the dashboard.
+    // A paused organization goes to its blocked state, never to Automations.
     requireOrgStatus({ params });
-    throw redirect(organizationDashboard(params.organizationSlug));
+    throw redirect(organizationAutomations(params.organizationSlug));
   },
   component: () => null,
   errorComponent: RouteErrorBoundary,
@@ -500,23 +617,23 @@ const organizationNotFoundRoute = createRoute({
     if (preload) return;
     const { notify } = await import('@/shared/notify/index.ts');
     notify.info(i18n.t(ERRORS_KEYS.route.pageNotFound, { ns: ERRORS_NS }));
-    throw redirect(organizationDashboard(params.organizationSlug));
+    throw redirect(organizationAutomations(params.organizationSlug));
   },
   component: () => null,
   errorComponent: RouteErrorBoundary,
 });
 
-const organizationDashboardRoute = createRoute({
+const organizationAutomationsRoute = createRoute({
   getParentRoute: () => organizationShellRoute,
-  path: 'dashboard',
-  head: manifestHead(dashboardManifest),
-  staticData: { manifest: dashboardManifest },
+  path: 'automations',
+  head: manifestHead(automationsManifest),
+  staticData: { manifest: automationsManifest },
   beforeLoad: async ({ params, preload, location }) => {
     if (preload) return;
-    await gatewayFromManifest(dashboardManifest)(toGateContext(location, params));
+    await gatewayFromManifest(automationsManifest)(toGateContext(location, params));
     requireOrgStatus({ params });
   },
-  component: DashboardPage,
+  component: AutomationsPage,
   errorComponent: RouteErrorBoundary,
 });
 
@@ -537,18 +654,21 @@ const notFoundRoute = createRoute({
 // ── Tree ──
 const routeTree = rootRoute.addChildren([
   indexRoute,
-  authShellRoute.addChildren([loginRoute, mfaRoute]),
-  publicShellRoute.addChildren([
-    callbackRoute,
-    onboardingRoute,
-    acceptInviteRoute,
-    unauthorizedRoute,
-  ]),
-  organizationPickerRoute,
+  authShellRoute.addChildren([loginRoute, twoFactorRoute]),
+  publicShellRoute.addChildren([callbackRoute, onboardingRoute, inviteRoute]),
+  callbackErrorRoute,
+  legacyMfaRoute,
+  legacyAcceptInviteRoute,
+  legacyOrganizationPickerRoute,
+  unauthorizedRoute,
+  workspacesRoute,
   organizationShellRoute.addChildren([
     organizationIndexRoute,
-    organizationSuspendedRoute,
-    organizationDashboardRoute,
+    organizationPausedRoute,
+    organizationForbiddenRoute,
+    organizationAutomationsRoute,
+    legacyOrganizationSuspendedRoute,
+    legacyOrganizationDashboardRoute,
     organizationNotFoundRoute,
   ]),
   notFoundRoute,

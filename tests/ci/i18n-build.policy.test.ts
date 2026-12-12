@@ -175,7 +175,7 @@ describe('dev server: a locale edit reaches the page without a restart', () => {
     const single = i18nBuild({ modeFlag: 'single', localeFlag: 'en-US' });
     const loaded = [NAMESPACE_ID('app'), RESOURCE_ID];
     for (const file of [
-      resolve('src/pages/organization/$organizationSlug/dashboard/DashboardPage.tsx'),
+      resolve('src/pages/organization/$organizationSlug/automations/AutomationsPage.tsx'),
       resolve('src/locales/de/app.json'),
     ]) {
       const { result, environment } = await hotUpdate(single, file, loaded);

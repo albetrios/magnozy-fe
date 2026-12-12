@@ -1,26 +1,31 @@
 import { describe, expect, it } from 'vitest';
 
 import {
-  organizationDashboard,
+  organizationAutomations,
+  organizationForbidden,
   organizationHome,
+  organizationPaused,
   organizationPicker,
-  organizationSuspended,
 } from './builders.ts';
 import * as barrel from './index.ts';
 
 describe('route builders', () => {
   it('return {to, params} objects consumable by typed Link/navigate', () => {
-    expect(organizationPicker()).toEqual({ to: '/organization' });
+    expect(organizationPicker()).toEqual({ to: '/workspaces' });
     expect(organizationHome('acme')).toEqual({
       to: '/organization/$organizationSlug',
       params: { organizationSlug: 'acme' },
     });
-    expect(organizationDashboard('acme')).toEqual({
-      to: '/organization/$organizationSlug/dashboard',
+    expect(organizationAutomations('acme')).toEqual({
+      to: '/organization/$organizationSlug/automations',
       params: { organizationSlug: 'acme' },
     });
-    expect(organizationSuspended('acme')).toEqual({
-      to: '/organization/$organizationSlug/suspended',
+    expect(organizationPaused('acme')).toEqual({
+      to: '/organization/$organizationSlug/paused',
+      params: { organizationSlug: 'acme' },
+    });
+    expect(organizationForbidden('acme')).toEqual({
+      to: '/organization/$organizationSlug/forbidden',
       params: { organizationSlug: 'acme' },
     });
   });
@@ -29,10 +34,11 @@ describe('route builders', () => {
     // A section's builders are imported by path (`<section>-builders.ts`): through
     // this barrel they would ride every first paint again.
     expect(Object.keys(barrel).sort()).toEqual([
-      'organizationDashboard',
+      'organizationAutomations',
+      'organizationForbidden',
       'organizationHome',
+      'organizationPaused',
       'organizationPicker',
-      'organizationSuspended',
     ]);
   });
 });
