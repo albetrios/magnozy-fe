@@ -264,7 +264,7 @@ A section may say `n/a — <reason>`; it may never be absent.
      never trust ratios stated in a spec; AA-failing brand colours keep their
      true value only on non-text tokens. Fonts self-hosted (CSP `font-src 'self'`).
    - **Shell** — one design per surface: the new shell **replaces** the old one
-     (`AppLayoutSectionBar.tsx`) in the same change, no preview variant kept
+     (`AppLayoutTopBar.tsx`) in the same change, no preview variant kept
      beside it; and the platform-surface relocation table (relocate, never
      delete — org switcher, branch picker, ⌘K, notifications, mode choice,
      profile + sign-out, settings hash-modal entry, keyboard shortcuts,

@@ -187,8 +187,8 @@ The header/nav frame is **shared by every page**, including platform surfaces
 the design source has never seen. Treat it differently from screens.
 
 **One design per surface — a new design replaces the old one.** meepzo-fe has
-exactly one app shell, the section bar
-(`src/shared/layouts/AppLayout/AppLayoutSectionBar.tsx`, mounted by
+exactly one app shell, the top bar
+(`src/shared/layouts/AppLayout/AppLayoutTopBar.tsx`, mounted by
 `AppLayout.tsx`). A ditto shell is built in its place: edit it, or write the new
 shell and delete the old one in the same change, together with everything only
 the old one used (components, i18n keys, tests). Never keep the old design beside
@@ -203,7 +203,7 @@ drop them. Fold each into the design's nearest equivalent slot (usually an
 avatar/user menu). Fill this in **before building**; where the design offers no
 natural slot, present options to the user rather than guessing:
 
-Audited against `AppLayoutSectionBar.tsx`, `AppLayout.shared.tsx` and the
+Audited against `AppLayoutTopBar.tsx`, `AppLayout.shared.tsx` and the
 shell's components (`AccountMenu`, `NoticeStack`, `BranchPicker`, `PinnedTabs`,
 `AllSections`) — this is every surface the shell mounts. Re-run the audit if the
 shell changes:
