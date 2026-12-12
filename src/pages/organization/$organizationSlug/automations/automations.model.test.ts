@@ -1,0 +1,85 @@
+import { describe, expect, it } from 'vitest';
+
+import {
+  emptyReason,
+  filterRows,
+  heroNumbers,
+  statusCounts,
+  tappedPercentOf,
+  toggleActionOf,
+} from './automations.model.ts';
+import type { AutomationRow } from './shared/automation-contracts.ts';
+
+const row = (over: Partial<AutomationRow>): AutomationRow => ({
+  id: 'aut_1',
+  name: 'Send the guide',
+  status: 'live',
+  triggerType: 'comment',
+  answersAnything: false,
+  health: 'healthy',
+  stoppedReason: null,
+  hasWindow: false,
+  runsStarted: 10,
+  tappedPercent: 50,
+  lastTriggeredAt: null,
+  updatedAt: '2026-12-01T00:00:00Z',
+  createdAt: '2026-12-01T00:00:00Z',
+  ...over,
+});
+
+const rows = [
+  row({ id: 'a' }),
+  row({ id: 'b', status: 'draft', health: null, name: 'Price list' }),
+  row({ id: 'c', health: 'stopped' }),
+  row({ id: 'd', status: 'paused', health: null }),
+];
+
+describe('automations model', () => {
+  it('counts each display status, Stopped apart from Live', () => {
+    expect(statusCounts(rows)).toEqual({
+      all: 4,
+      live: 1,
+      paused: 1,
+      draft: 1,
+      stopped: 1,
+    });
+  });
+
+  it('filters by status, health and name', () => {
+    expect(filterRows(rows, { status: 'stopped' }).map((r) => r.id)).toEqual(['c']);
+    expect(filterRows(rows, { health: 'healthy' }).map((r) => r.id)).toEqual(['a']);
+    expect(filterRows(rows, { q: 'PRICE' }).map((r) => r.id)).toEqual(['b']);
+  });
+
+  it('names the empty state', () => {
+    expect(emptyReason(0, 0, {})).toBe('fresh');
+    expect(emptyReason(4, 0, { q: 'x' })).toBe('search');
+    expect(emptyReason(4, 0, { status: 'paused' })).toBe('paused');
+    expect(emptyReason(4, 0, { health: 'degraded' })).toBe('health');
+    expect(emptyReason(4, 2, {})).toBeNull();
+  });
+
+  it('adds up the hero numbers', () => {
+    expect(heroNumbers(rows)).toEqual({ live: 2, runs: 40 });
+  });
+});
+
+describe('row helpers', () => {
+  it('picks the toggle per status', () => {
+    expect(toggleActionOf({ status: 'live' })).toBe('pause');
+    expect(toggleActionOf({ status: 'paused' })).toBe('resume');
+    expect(toggleActionOf({ status: 'draft' })).toBe('goLive');
+  });
+
+  it('shows tapped only for a live row that has run', () => {
+    expect(tappedPercentOf({ status: 'live', runsStarted: 4, tappedPercent: 50.4 })).toBe(
+      50,
+    );
+    expect(
+      tappedPercentOf({ status: 'paused', runsStarted: 4, tappedPercent: 50 }),
+    ).toBeNull();
+    expect(
+      tappedPercentOf({ status: 'live', runsStarted: 0, tappedPercent: 50 }),
+    ).toBeNull();
+  });
+});

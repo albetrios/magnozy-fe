@@ -1,0 +1,78 @@
+import type { Tone } from '@/shared/api/app/app-schema.ts';
+import {
+  ArrowRight,
+  Camera,
+  Compass,
+  Hash,
+  Heart,
+  ImageIcon,
+  type LucideIcon,
+  Mail,
+  Megaphone,
+  MessageCircle,
+  Radio,
+  ScrollText,
+  Sparkles,
+  Tag,
+  Target,
+} from '@/shared/icons/index.ts';
+
+import type { TriggerType } from './automation-contracts.ts';
+
+/**
+ * Where a way to start lives — the picker's places and the list's sticker colours
+ * (new-automation.md › Places; automations.md › Row anatomy).
+ */
+export type TriggerFamily = 'comments' | 'stories' | 'live' | 'ads' | 'dms' | 'tags';
+
+/** The sticker tint of each family, as a design tone (the prototype's hex → tokens). */
+export const FAMILY_TONE: Record<TriggerFamily, Tone> = {
+  comments: 'lavender',
+  stories: 'blush',
+  live: 'butter',
+  ads: 'peach',
+  dms: 'mint',
+  tags: 'sky',
+};
+
+/** One way to start, as every automations screen draws it. */
+export interface TriggerMeta {
+  family: TriggerFamily;
+  icon: LucideIcon;
+  /** The way to start reads keywords (its "Trigger words" section and keyword chips). */
+  hasKeywords: boolean;
+}
+
+/** The 16 ways to start (meepzo-be `AUTOMATION_TRIGGER_TYPES`), with their family and icon. */
+export const TRIGGER_META: Record<TriggerType, TriggerMeta> = {
+  comment: { family: 'comments', icon: ImageIcon, hasKeywords: true },
+  mention: { family: 'comments', icon: Hash, hasKeywords: true },
+  live_comment: { family: 'live', icon: Radio, hasKeywords: true },
+  story_reply: { family: 'stories', icon: Camera, hasKeywords: true },
+  story_mention: { family: 'stories', icon: Heart, hasKeywords: false },
+  story_repost: { family: 'stories', icon: ArrowRight, hasKeywords: false },
+  ad_comment: { family: 'ads', icon: Target, hasKeywords: true },
+  ad_message: { family: 'ads', icon: Megaphone, hasKeywords: false },
+  dm_keyword: { family: 'dms', icon: Mail, hasKeywords: true },
+  first_message: { family: 'dms', icon: MessageCircle, hasKeywords: false },
+  shared_post: { family: 'dms', icon: ArrowRight, hasKeywords: false },
+  starter_question: { family: 'dms', icon: ScrollText, hasKeywords: false },
+  ref_link: { family: 'dms', icon: Compass, hasKeywords: false },
+  default_reply: { family: 'dms', icon: Sparkles, hasKeywords: false },
+  tag_added: { family: 'tags', icon: Tag, hasKeywords: false },
+  tag_removed: { family: 'tags', icon: Tag, hasKeywords: false },
+};
+
+/** Ways to start that answer a comment (public reply, "Say hello first" rule). */
+export const COMMENT_TRIGGERS: readonly TriggerType[] = [
+  'comment',
+  'mention',
+  'live_comment',
+  'ad_comment',
+];
+
+/** The tone and icon of a way to start. */
+export function triggerLook(type: TriggerType): { tone: Tone; icon: LucideIcon } {
+  const meta = TRIGGER_META[type];
+  return { tone: FAMILY_TONE[meta.family], icon: meta.icon };
+}

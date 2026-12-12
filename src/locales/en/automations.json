@@ -1,0 +1,242 @@
+{
+  "title": "Automations",
+  "hero": {
+    "live_one": "{{count}} automation",
+    "live_other": "{{count}} automations",
+    "lineAnswering_one": "is answering for you.",
+    "lineAnswering_other": "are answering for you.",
+    "noneLive": "No automations",
+    "lineNoneLive": "are live yet.",
+    "runs_one": "{{formatted}} run",
+    "runs_other": "{{formatted}} runs",
+    "lineRuns": "so far.",
+    "sub": "Each card shows what someone sends {{handle}} and what meepzo sends back."
+  },
+  "rail": {
+    "statusAria": "{{label}}, {{count}}",
+    "statusMenu": "Filter by status",
+    "status": {
+      "all": "All",
+      "live": "Live",
+      "paused": "Paused",
+      "draft": "Drafts",
+      "stopped": "Stopped"
+    },
+    "showAll": "Show all",
+    "healthAria": "Health filter, {{value}}",
+    "healthTip": "Health: {{value}}",
+    "healthTipAlert": "Health: {{value}} · some need you",
+    "health": {
+      "any": "Any",
+      "healthy": "Healthy",
+      "degraded": "Needs attention",
+      "stopped": "Stopped"
+    },
+    "sortAria": "Sort by, {{value}}",
+    "sortTip": "Sort: {{value}}",
+    "sort": {
+      "newest": "Newest",
+      "name": "Name",
+      "lastTriggered": "Last triggered"
+    },
+    "search": "Search automations",
+    "new": "New automation"
+  },
+  "row": {
+    "openLabel": "Edit automation: {{name}}",
+    "moreAria": "More actions for {{name}}",
+    "moreTip": "More actions",
+    "menuLabel": "Actions for {{name}}",
+    "updated": "Updated {{ago}}",
+    "theySend": "They send",
+    "anything": "Anything",
+    "theirWords": "Their words",
+    "sends": "meepzo sends",
+    "sendsBody": "Your messages",
+    "chipDates": "Only between dates",
+    "chipAnything": "Answers anything",
+    "needsAttention": "Needs attention",
+    "statsAria": "{{runs}} runs, {{tapped}}",
+    "tappedAria": "{{percent}}% tapped",
+    "noTaps": "no taps yet",
+    "runs": "runs",
+    "followers": "followers",
+    "tapped": "tapped",
+    "empty": "—",
+    "stoppedWhy": "Stopped: {{reason}}"
+  },
+  "status": {
+    "live": "Live",
+    "paused": "Paused",
+    "draft": "Draft",
+    "stopped": "Stopped"
+  },
+  "menu": {
+    "goLive": "Go live",
+    "resume": "Resume",
+    "pause": "Pause",
+    "duplicate": "Duplicate",
+    "delete": "Delete"
+  },
+  "confirm": {
+    "goLive": {
+      "title": "Go live with “{{name}}”?",
+      "body": "It starts answering real people straight away.",
+      "action": "Go live"
+    },
+    "resume": {
+      "title": "Resume “{{name}}”?",
+      "body": "It starts answering real people straight away.",
+      "action": "Resume"
+    },
+    "pause": {
+      "title": "Pause “{{name}}”?",
+      "body": "It stops answering new comments and messages straight away. Some people are part-way through it and have follow-up messages on the way.",
+      "keep": "Keep sending follow-ups already on the way",
+      "action": "Pause",
+      "cancel": "Cancel"
+    },
+    "delete": {
+      "title": "Delete {{name}}?",
+      "body": "It stops replying straight away. You can undo this for a few seconds. The people it collected stay in your audience.",
+      "action": "Delete automation",
+      "cancel": "Keep automation"
+    },
+    "notReady": {
+      "title": "“{{name}}” can't go live yet",
+      "body": "{{reason}}. Open it in the editor to finish it, then go live.",
+      "action": "Open in editor",
+      "cancel": "Not now"
+    }
+  },
+  "toast": {
+    "live": "Automation is live",
+    "firstLive": "Your first automation is live 🎉",
+    "resumed": "Automation resumed",
+    "pausedKeep": "Paused. Follow-ups already on the way still go out.",
+    "pausedCancel": "Paused. Follow-ups on the way are cancelled.",
+    "duplicated": "Copy created as a draft",
+    "deleted": "Automation deleted",
+    "restored": "Automation restored",
+    "locked_one": "You just changed this automation. Try again in {{count}} second.",
+    "locked_other": "You just changed this automation. Try again in {{count}} seconds.",
+    "viewer": "Viewers can look at automations and audience, but not change anything.",
+    "problemsHidden": "Hidden. Problems still show on each card and in the editor."
+  },
+  "problems": {
+    "region": "Automation problems",
+    "title_one": "1 automation needs you",
+    "title_other": "{{count}} automations need you",
+    "hide": "Hide problems",
+    "badge": {
+      "stopped": "Stopped",
+      "degraded": "Needs attention",
+      "account": "Account"
+    },
+    "kind": {
+      "delivery_failing": {
+        "text": "Messages failing",
+        "detail": "Instagram turned some replies down. Retrying sends them again.",
+        "fix": "Retry failed"
+      },
+      "delivery_stopped": {
+        "text": "Messages stopped",
+        "detail": "Nobody gets a reply until this is fixed. Open it to see why.",
+        "fix": "Open"
+      },
+      "post_unavailable": {
+        "text": "The post this automation listens to was deleted",
+        "detail": "Nobody gets a reply until you choose another post.",
+        "fix": "Choose another post"
+      },
+      "account_disconnected": {
+        "text": "Instagram account needs reconnecting",
+        "detail": "Instagram signed meepzo out of {{handle}}. Reconnect to keep replying.",
+        "fix": "Reconnect"
+      },
+      "token_expiring": {
+        "text": "Instagram login ends soon",
+        "detail": "Reconnect before it ends to keep replying.",
+        "fix": "Reconnect"
+      },
+      "token_expired": {
+        "text": "Instagram login ended",
+        "detail": "Instagram signed meepzo out. Reconnect to keep replying.",
+        "fix": "Reconnect"
+      },
+      "permission_missing": {
+        "text": "A permission is missing",
+        "detail": "Reconnect and leave every permission switched on.",
+        "fix": "Reconnect"
+      },
+      "insights_refused": {
+        "text": "Follower numbers are off",
+        "detail": "Instagram stopped sharing insights. Reconnect to turn them back on.",
+        "fix": "Reconnect"
+      },
+      "webhooks_silent": {
+        "text": "Instagram stopped sending messages",
+        "detail": "Nothing has arrived for a while. Reconnect to start them again.",
+        "fix": "Reconnect"
+      },
+      "conversation_routing": {
+        "text": "Another app answers some chats",
+        "detail": "Instagram hands some chats to another app, so meepzo can't answer them.",
+        "fix": "Reconnect"
+      }
+    },
+    "account": "This account"
+  },
+  "list": {
+    "loading": "Loading automations",
+    "error": "Couldn't load automations.",
+    "noAccount": {
+      "title": "This workspace is still being set up",
+      "body": "Automations start replying once an admin connects an account.",
+      "cta": "Connect Instagram"
+    }
+  },
+  "empty": {
+    "fresh": {
+      "title": "Nothing is answering yet",
+      "body": "Pick a ready-made automation and it starts replying in about a minute."
+    },
+    "filtered": {
+      "search": "No automations match",
+      "live": "Nothing is live yet",
+      "paused": "Nothing is paused",
+      "draft": "No drafts in progress",
+      "stopped": "Nothing is stopped",
+      "health": "Nothing matches that health filter",
+      "body": "Nothing here right now. Show everything, or try another search.",
+      "showAll": "Show all automations"
+    }
+  },
+  "trigger": {
+    "comment": { "where": "Comments on any post", "caption": "They comment" },
+    "mention": { "where": "@mentions of you", "caption": "They mention you" },
+    "live_comment": { "where": "Comments on your Live", "caption": "They comment" },
+    "story_reply": { "where": "Replies to your story", "caption": "They reply" },
+    "story_mention": {
+      "where": "Mentions in their story",
+      "caption": "They mention you"
+    },
+    "story_repost": { "where": "Reposts of your post", "caption": "They repost" },
+    "ad_comment": { "where": "Comments on your ad", "caption": "They comment" },
+    "ad_message": { "where": "Taps on your ad", "caption": "They tap your ad" },
+    "dm_keyword": { "where": "DMs you", "caption": "They DM you" },
+    "first_message": {
+      "where": "First message from them",
+      "caption": "They write first"
+    },
+    "shared_post": { "where": "Your post sent to you", "caption": "They send your post" },
+    "starter_question": {
+      "where": "Starter questions",
+      "caption": "They tap a question"
+    },
+    "ref_link": { "where": "Your link or QR code", "caption": "They open your link" },
+    "default_reply": { "where": "When nothing else answers", "caption": "Anything else" },
+    "tag_added": { "where": "A tag is added", "caption": "Tag added" },
+    "tag_removed": { "where": "A tag is removed", "caption": "Tag removed" }
+  }
+}

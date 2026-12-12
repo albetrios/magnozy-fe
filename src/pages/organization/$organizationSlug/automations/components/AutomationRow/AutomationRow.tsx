@@ -1,0 +1,320 @@
+import { useTranslation } from 'react-i18next';
+
+import { cn } from '@/lib/utils.ts';
+import { TONE_CLASSES } from '@/shared/app/app-tones.ts';
+import { SwipeRow } from '@/shared/components/SwipeRow/index.ts';
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuSeparator,
+  DropdownMenuTrigger,
+} from '@/shared/components/ui/dropdown-menu.tsx';
+import { useLocaleFormat } from '@/shared/hooks/useLocaleFormat/index.ts';
+import { Copy, MoreHorizontal, Pause, Play, Trash } from '@/shared/icons/index.ts';
+
+import {
+  AUTOMATIONS_KEYS as KEYS,
+  AUTOMATIONS_NS,
+  AUTOMATIONS_TEST_IDS as IDS,
+} from '../../automations.constants.ts';
+import { tappedPercentOf, toggleActionOf } from '../../automations.model.ts';
+import {
+  type AutomationRow as Row,
+  displayStatusOf,
+} from '../../shared/automation-contracts.ts';
+import { StatusPill } from '../../shared/components/StatusPill/index.ts';
+import { triggerLook } from '../../shared/trigger-catalog.ts';
+
+/**
+ * Rise delays, 40ms apart (automations.md › Motion, H:6967) — literal classes so Tailwind
+ * sees each; rows past the last share its delay.
+ */
+const STAGGER = [
+  '[animation-delay:0ms]',
+  '[animation-delay:40ms]',
+  '[animation-delay:80ms]',
+  '[animation-delay:120ms]',
+  '[animation-delay:160ms]',
+  '[animation-delay:200ms]',
+  '[animation-delay:240ms]',
+  '[animation-delay:280ms]',
+  '[animation-delay:320ms]',
+  '[animation-delay:360ms]',
+  '[animation-delay:400ms]',
+  '[animation-delay:440ms]',
+] as const;
+
+export interface AutomationRowProps {
+  row: Row;
+  index: number;
+  /** ≤ 999px on a touch screen: the row swipes to reveal its actions. */
+  swipe: boolean;
+  onOpen: () => void;
+  onToggle: () => void;
+  onDuplicate: () => void;
+  onDelete: () => void;
+}
+
+/**
+ * One automation as a card row (automations.md › Data display): thumb · name + meta ·
+ * summary · stats · status · ⋯. A grid of six columns from 1181px, narrower to 1000px, then
+ * the three-line narrow grid (`thumb name status more` / stats / summary) with the swipe
+ * (168px open, 84px snap, 220ms, long-press 480ms — `SwipeRow`). The whole row opens the
+ * builder through one stretched button; the ⋯ menu sits above it.
+ */
+export function AutomationRow({
+  row,
+  index,
+  swipe,
+  onOpen,
+  onToggle,
+  onDuplicate,
+  onDelete,
+}: AutomationRowProps) {
+  const { t } = useTranslation(AUTOMATIONS_NS);
+  const { formatRelativeTime, formatNumber } = useLocaleFormat();
+  const { tone, icon: TriggerIcon } = triggerLook(row.triggerType);
+  const status = displayStatusOf(row);
+  const toggle = toggleActionOf(row);
+  const ToggleIcon = toggle === 'pause' ? Pause : Play;
+  const toggleLabel = t(KEYS.menu[toggle]);
+  const runs = formatNumber(row.runsStarted, {
+    notation: 'compact',
+    maximumFractionDigits: 1,
+  });
+  const tappedPercent = tappedPercentOf(row);
+  const tapped = tappedPercent === null ? null : `${formatNumber(tappedPercent)}%`;
+  const extras = [
+    row.hasWindow ? t(KEYS.row.chipDates) : null,
+    row.answersAnything ? t(KEYS.row.chipAnything) : null,
+  ].filter((chip) => chip !== null);
+
+  const card = (
+    <div
+      data-testid={IDS.row(row.id)}
+      data-status={status}
+      className={cn(
+        'group/row bg-card text-foreground relative grid min-h-18 items-center gap-x-4.5 rounded-2xl border px-4 py-3 transition-[border-color,box-shadow] duration-150',
+        'grid-cols-[2.75rem_minmax(12.5rem,1fr)_minmax(0,1.25fr)_10rem_6rem_2.5rem] [grid-template-areas:"thumb_name_sum_stats_status_more"]',
+        'max-[1180px]:grid-cols-[2.75rem_minmax(10rem,1fr)_minmax(0,1fr)_8.75rem_6rem_2.5rem] max-[1180px]:gap-x-3.5',
+        'max-[999px]:grid-cols-[2.75rem_minmax(0,1fr)_auto_2.5rem] max-[999px]:gap-x-3 max-[999px]:gap-y-2.5 max-[999px]:p-3 max-[999px]:[grid-template-areas:"thumb_name_status_more""stats_stats_stats_stats""sum_sum_sum_sum"]',
+        'hover:border-foreground has-[:focus-visible]:border-foreground hover:shadow-(--elevation-panel)',
+        'motion-safe:animate-rise motion-safe:[animation-fill-mode:backwards]',
+        STAGGER[Math.min(index, STAGGER.length - 1)],
+      )}
+    >
+      <div className="flex items-center justify-center [grid-area:thumb]">
+        <span
+          aria-hidden
+          className={cn(
+            'flex size-10 -rotate-3 items-center justify-center rounded-lg',
+            TONE_CLASSES[tone].surface,
+          )}
+        >
+          <TriggerIcon className="size-4.5" />
+        </span>
+      </div>
+
+      <div className="min-w-0 [grid-area:name]">
+        <button
+          type="button"
+          onClick={onOpen}
+          aria-label={t(KEYS.row.openLabel, { name: row.name })}
+          className="font-heading focus-visible:after:ring-ring block max-w-full truncate text-start text-[0.9375rem] leading-tight font-bold tracking-tight outline-none after:absolute after:inset-0 after:rounded-2xl focus-visible:after:ring-2 max-[999px]:whitespace-normal"
+        >
+          {row.name}
+        </button>
+        <div className="text-muted-foreground mt-0.5 flex min-w-0 flex-wrap items-center gap-x-2 gap-y-1 text-xs">
+          <span className="truncate">
+            {t(KEYS.trigger.where(row.triggerType))} ·{' '}
+            {t(KEYS.row.updated, { ago: formatRelativeTime(row.updatedAt) })}
+          </span>
+          {row.health === 'degraded' ? (
+            <span
+              data-slot="pill"
+              className="bg-tone-butter text-tone-butter-foreground rounded-full px-2 text-[0.6875rem] font-bold"
+            >
+              {t(KEYS.row.needsAttention)}
+            </span>
+          ) : null}
+        </div>
+        {status === 'stopped' && row.stoppedReason ? (
+          <div className="text-destructive mt-0.5 truncate text-xs font-semibold">
+            {t(KEYS.row.stoppedWhy, { reason: row.stoppedReason })}
+          </div>
+        ) : null}
+      </div>
+
+      <RowSummary row={row} tone={tone} extras={extras} />
+
+      <div
+        role="group"
+        aria-label={t(KEYS.row.statsAria, {
+          runs: row.runsStarted,
+          tapped: tapped
+            ? t(KEYS.row.tappedAria, { percent: tapped })
+            : t(KEYS.row.noTaps),
+        })}
+        className="flex items-center justify-end gap-1 [grid-area:stats] max-[999px]:justify-start"
+      >
+        <Stat value={runs} label={t(KEYS.row.runs)} />
+        <Stat value={t(KEYS.row.empty)} label={t(KEYS.row.followers)} empty />
+        <Stat
+          value={tapped ?? t(KEYS.row.empty)}
+          label={t(KEYS.row.tapped)}
+          empty={!tapped}
+        />
+      </div>
+
+      <StatusPill status={status} className="justify-self-end [grid-area:status]" />
+
+      <div className="relative z-10 [grid-area:more]">
+        <DropdownMenu>
+          <DropdownMenuTrigger asChild>
+            <button
+              type="button"
+              aria-label={t(KEYS.row.moreAria, { name: row.name })}
+              title={t(KEYS.row.moreTip)}
+              data-testid={IDS.rowMenu}
+              data-slot="icon-button"
+              className="text-muted-foreground hover:bg-foreground/8 hover:text-foreground data-[state=open]:text-foreground flex size-10 items-center justify-center rounded-lg outline-none max-[999px]:opacity-100! [@media(hover:hover)]:opacity-0 [@media(hover:hover)]:group-hover/row:opacity-100 [@media(hover:hover)]:group-has-[:focus-visible]/row:opacity-100 [@media(hover:hover)]:data-[state=open]:opacity-100"
+            >
+              <MoreHorizontal className="size-4.5" aria-hidden />
+            </button>
+          </DropdownMenuTrigger>
+          <DropdownMenuContent
+            align="end"
+            aria-label={t(KEYS.row.menuLabel, { name: row.name })}
+            className="w-50 rounded-xl p-1"
+          >
+            <DropdownMenuItem data-testid={IDS.rowToggle} onSelect={onToggle}>
+              <ToggleIcon aria-hidden />
+              {toggleLabel}
+            </DropdownMenuItem>
+            <DropdownMenuItem data-testid={IDS.rowDuplicate} onSelect={onDuplicate}>
+              <Copy aria-hidden />
+              {t(KEYS.menu.duplicate)}
+            </DropdownMenuItem>
+            <DropdownMenuSeparator />
+            <DropdownMenuItem
+              variant="destructive"
+              data-testid={IDS.rowDelete}
+              onSelect={onDelete}
+            >
+              <Trash aria-hidden />
+              {t(KEYS.menu.delete)}
+            </DropdownMenuItem>
+          </DropdownMenuContent>
+        </DropdownMenu>
+      </div>
+    </div>
+  );
+
+  if (!swipe) return card;
+
+  return (
+    <SwipeRow
+      className="rounded-2xl"
+      actions={
+        <>
+          <button
+            type="button"
+            tabIndex={-1}
+            onClick={onToggle}
+            data-testid={IDS.swipeToggle}
+            className={cn(
+              'flex w-21 flex-col items-center justify-center gap-1 text-xs font-bold',
+              toggle === 'pause'
+                ? 'bg-tone-butter text-tone-butter-foreground'
+                : 'bg-success-tint text-success-strong',
+            )}
+          >
+            <ToggleIcon aria-hidden className="size-4.5" />
+            {toggleLabel}
+          </button>
+          <button
+            type="button"
+            tabIndex={-1}
+            onClick={onDelete}
+            data-testid={IDS.swipeDelete}
+            className="bg-destructive-tint text-destructive flex w-21 flex-col items-center justify-center gap-1 rounded-e-2xl text-xs font-bold"
+          >
+            <Trash aria-hidden className="size-4.5" />
+            {t(KEYS.menu.delete)}
+          </button>
+        </>
+      }
+    >
+      {card}
+    </SwipeRow>
+  );
+}
+
+function Stat({
+  value,
+  label,
+  empty = false,
+}: {
+  value: string;
+  label: string;
+  empty?: boolean;
+}) {
+  return (
+    <div
+      data-empty={empty || undefined}
+      className="max-[999px]:not-first:before:text-muted-foreground flex min-w-19 flex-col items-end max-[1180px]:min-w-16 max-[999px]:min-w-0 max-[999px]:flex-row max-[999px]:items-baseline max-[999px]:gap-1 max-[999px]:not-first:before:ms-1 max-[999px]:not-first:before:me-2 max-[999px]:not-first:before:content-['·'] max-[999px]:data-empty:hidden"
+    >
+      <span className="font-mono text-sm font-medium">{value}</span>
+      <span className="text-muted-foreground text-[0.6875rem]">{label}</span>
+    </div>
+  );
+}
+
+/** The row's two bubbles — what they send, what meepzo sends — and its chips. */
+function RowSummary({
+  row,
+  tone,
+  extras,
+}: {
+  row: Row;
+  tone: keyof typeof TONE_CLASSES;
+  extras: string[];
+}) {
+  const { t } = useTranslation(AUTOMATIONS_NS);
+  return (
+    <div className="flex min-w-0 items-center gap-2.5 [grid-area:sum]">
+      <div
+        className={cn(
+          'min-w-0 shrink rounded-2xl rounded-bl-xs px-3 py-2',
+          TONE_CLASSES[tone].surface,
+        )}
+      >
+        <div className="font-mono text-[0.65625rem] tracking-[.08em] uppercase opacity-70">
+          {t(KEYS.trigger.caption(row.triggerType))}
+        </div>
+        <div className="truncate text-[0.84375rem] font-semibold">
+          {row.answersAnything ? t(KEYS.row.anything) : t(KEYS.row.theirWords)}
+        </div>
+      </div>
+      <span
+        aria-hidden
+        data-slot="pill"
+        className="bg-border h-0.5 w-4 shrink-0 rounded-full"
+      />
+      <div className="bg-foreground text-background min-w-0 shrink rounded-2xl rounded-br-xs px-3 py-2">
+        <div className="font-mono text-[0.65625rem] tracking-[.08em] uppercase opacity-70">
+          {t(KEYS.row.sends)}
+        </div>
+        <div className="truncate text-[0.84375rem] font-bold">
+          {t(KEYS.row.sendsBody)}
+        </div>
+      </div>
+      {extras.length > 0 ? (
+        <span className="text-muted-foreground hidden truncate text-xs min-[1181px]:inline">
+          {extras.join(' · ')}
+        </span>
+      ) : null}
+    </div>
+  );
+}
