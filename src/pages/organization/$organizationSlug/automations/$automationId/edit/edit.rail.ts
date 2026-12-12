@@ -1,0 +1,42 @@
+import type { TriggerType } from '../../shared/automation-contracts.ts';
+import { COMMENT_TRIGGERS, TRIGGER_META } from '../../shared/trigger-catalog.ts';
+
+/** The builder's sections after the trigger card, in editor order (H:3801 jump rail). */
+export const BUILDER_STEPS = [
+  'where',
+  'story',
+  'keywords',
+  'questions',
+  'refCode',
+  'publicReply',
+  'hello',
+  'follow',
+  'collect',
+  'messages',
+  'tags',
+] as const;
+export type BuilderStep = (typeof BUILDER_STEPS)[number];
+
+/**
+ * Pure: the steps a trigger shows, in order (D38, from the prototype's `sc-if` conditions and
+ * automation-builder.md › Multi-step flow):
+ * - post comments: where, words, public reply, hello, follow, collect, messages, tags;
+ * - live / ad comments and @mentions: the same without "where";
+ * - story replies: which story, words, then follow…tags (no public reply, no hello);
+ * - DM keyword: words, hello (optional), follow…tags;
+ * - starter questions add their questions, a link / QR code its ref code;
+ * - every other trigger answers anything: follow, collect, messages, tags.
+ */
+export function railSteps(trigger: TriggerType): BuilderStep[] {
+  const isComment = COMMENT_TRIGGERS.includes(trigger);
+  const steps: BuilderStep[] = [];
+  if (trigger === 'comment') steps.push('where');
+  if (trigger === 'story_reply') steps.push('story');
+  if (TRIGGER_META[trigger].hasKeywords) steps.push('keywords');
+  if (trigger === 'starter_question') steps.push('questions');
+  if (trigger === 'ref_link') steps.push('refCode');
+  if (isComment) steps.push('publicReply');
+  if (isComment || trigger === 'dm_keyword') steps.push('hello');
+  steps.push('follow', 'collect', 'messages', 'tags');
+  return steps;
+}
