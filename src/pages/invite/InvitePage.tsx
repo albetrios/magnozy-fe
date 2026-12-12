@@ -74,16 +74,27 @@ export function InvitePage() {
     };
   }, []);
 
-  /** Run one write at a time; a second press while it runs is ignored. */
+  /**
+   * Run one write at a time; a second press while it runs is ignored. A write
+   * that resolves `'left'` has sent the page away: the lock stays held, so a
+   * press before the navigation lands cannot send the spent write again.
+   */
   const runOnce = useCallback(
-    (kind: Exclude<Pending, null>, run: () => Promise<void>) => {
+    (kind: Exclude<Pending, null>, run: () => Promise<'left' | 'stayed'>) => {
       if (pendingRef.current) return;
       pendingRef.current = kind;
       setPending(kind);
-      void run().finally(() => {
-        pendingRef.current = null;
-        if (aliveRef.current) setPending(null);
-      });
+      void run().then(
+        (outcome) => {
+          if (outcome === 'left') return;
+          pendingRef.current = null;
+          if (aliveRef.current) setPending(null);
+        },
+        () => {
+          pendingRef.current = null;
+          if (aliveRef.current) setPending(null);
+        },
+      );
     },
     [],
   );
@@ -111,20 +122,22 @@ export function InvitePage() {
             invitation_id: invitationId,
             organization_id: joined.organizationId,
           });
-          if (!aliveRef.current) return;
+          if (!aliveRef.current) return 'left';
           notify.warning(t(AUTH_KEYS.acceptInvite.switchFailedToast));
           void navigate({ to: '/', replace: true });
-          return;
+          return 'left';
         }
-        if (!aliveRef.current) return;
+        if (!aliveRef.current) return 'left';
         notify.success(t(AUTH_KEYS.invite.toast.joined, { workspace, role }));
         void navigate(
           joined.slug
             ? { ...organizationHome(joined.slug), replace: true }
             : { to: '/', replace: true },
         );
+        return 'left';
       } catch (error) {
         failWrite(error);
+        return 'stayed';
       }
     });
   }, [failWrite, invitationId, navigate, preview.data, runOnce, t, token]);
@@ -135,11 +148,13 @@ export function InvitePage() {
         await declineInvitation(invitationId);
         void invalidateMyInvitations();
         clearStashedInviteToken();
-        if (!aliveRef.current) return;
+        if (!aliveRef.current) return 'left';
         notify.success(t(AUTH_KEYS.invite.toast.declined));
         void navigate({ to: '/login', replace: true });
+        return 'left';
       } catch (error) {
         failWrite(error);
+        return 'stayed';
       }
     });
   }, [failWrite, invitationId, navigate, runOnce, t]);
@@ -164,6 +179,7 @@ export function InvitePage() {
       runOnce('switch', async () => {
         stashInviteToken(invitationId, token);
         await logout();
+        return 'left';
       });
     },
     retry: () => void preview.refetch(),
