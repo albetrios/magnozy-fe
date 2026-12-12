@@ -1,3 +1,5 @@
+import i18n from '@/lib/i18n/i18n.ts';
+import { I18N_NAMESPACES } from '@/lib/i18n/namespaces.ts';
 import type { PageManifest } from '@/lib/routes/page-manifest.ts';
 
 /**
@@ -9,7 +11,7 @@ import type { PageManifest } from '@/lib/routes/page-manifest.ts';
 export const manifest = {
   segment: 'workspaces',
   path: '/workspaces',
-  title: 'Choose organization',
+  title: i18n.t('pageTitles.workspaces', { ns: I18N_NAMESPACES.common }),
   testId: 'organization-page',
   permission: null,
   kind: 'leaf',

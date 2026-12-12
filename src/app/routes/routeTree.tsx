@@ -718,7 +718,15 @@ const organizationIndexRoute = createRoute({
 const organizationNotFoundRoute = createRoute({
   getParentRoute: () => organizationShellRoute,
   path: '$',
-  head: () => ({ meta: [{ title: composePageTitle('Page not found') }] }),
+  head: () => ({
+    meta: [
+      {
+        title: composePageTitle(
+          i18n.t(ERRORS_KEYS.route.pageNotFound, { ns: ERRORS_NS }),
+        ),
+      },
+    ],
+  }),
   component: NotFoundPage,
   errorComponent: RouteErrorBoundary,
 });
@@ -938,7 +946,15 @@ const broadcastEditRoute = createRoute({
 const notFoundRoute = createRoute({
   getParentRoute: () => rootRoute,
   path: '$',
-  head: () => ({ meta: [{ title: composePageTitle('Page not found') }] }),
+  head: () => ({
+    meta: [
+      {
+        title: composePageTitle(
+          i18n.t(ERRORS_KEYS.route.pageNotFound, { ns: ERRORS_NS }),
+        ),
+      },
+    ],
+  }),
   component: NotFoundPage,
   errorComponent: RouteErrorBoundary,
 });

@@ -263,5 +263,23 @@
       "message": "Can’t reach {{productName}} · check the internet connection",
       "retry": "Retry"
     }
+  },
+  "pageTitles": {
+    "workspaces": "Choose a workspace",
+    "paused": "Workspace paused",
+    "workspace": "Workspace",
+    "inbox": "Inbox",
+    "conversation": "Conversation",
+    "forbidden": "You don't have access",
+    "audience": "Audience",
+    "contact": "Contact",
+    "broadcasts": "Broadcasts",
+    "broadcastEdit": "Edit broadcast",
+    "broadcastReport": "Broadcast report",
+    "broadcastCreate": "New broadcast",
+    "automationCreate": "New automation",
+    "automation": "Automation",
+    "automationEdit": "Edit automation",
+    "automations": "Automations"
   }
 }

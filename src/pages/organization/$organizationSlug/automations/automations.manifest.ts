@@ -1,3 +1,5 @@
+import i18n from '@/lib/i18n/i18n.ts';
+import { I18N_NAMESPACES } from '@/lib/i18n/namespaces.ts';
 import type { PageManifest } from '@/lib/routes/page-manifest.ts';
 
 /**
@@ -8,7 +10,7 @@ import type { PageManifest } from '@/lib/routes/page-manifest.ts';
 export const manifest = {
   segment: 'automations',
   path: '/organization/$organizationSlug/automations',
-  title: 'Automations',
+  title: i18n.t('pageTitles.automations', { ns: I18N_NAMESPACES.common }),
   testId: 'automations-page',
   permission: 'automation:read',
   nav: { id: 'automations', section: 'automations' },

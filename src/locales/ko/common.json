@@ -260,5 +260,23 @@
       "message": "{{productName}}에 연결할 수 없습니다 · 인터넷 연결을 확인하세요",
       "retry": "다시 시도"
     }
+  },
+  "pageTitles": {
+    "workspaces": "Choose a workspace",
+    "paused": "Workspace paused",
+    "workspace": "Workspace",
+    "inbox": "Inbox",
+    "conversation": "Conversation",
+    "forbidden": "You don't have access",
+    "audience": "Audience",
+    "contact": "Contact",
+    "broadcasts": "Broadcasts",
+    "broadcastEdit": "Edit broadcast",
+    "broadcastReport": "Broadcast report",
+    "broadcastCreate": "New broadcast",
+    "automationCreate": "New automation",
+    "automation": "Automation",
+    "automationEdit": "Edit automation",
+    "automations": "Automations"
   }
 }

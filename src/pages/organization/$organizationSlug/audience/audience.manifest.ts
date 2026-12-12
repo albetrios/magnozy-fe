@@ -1,3 +1,5 @@
+import i18n from '@/lib/i18n/i18n.ts';
+import { I18N_NAMESPACES } from '@/lib/i18n/namespaces.ts';
 import type { PageManifest } from '@/lib/routes/page-manifest.ts';
 
 /**
@@ -9,7 +11,7 @@ import type { PageManifest } from '@/lib/routes/page-manifest.ts';
 export const manifest = {
   segment: 'audience',
   path: '/organization/$organizationSlug/audience',
-  title: 'Audience',
+  title: i18n.t('pageTitles.audience', { ns: I18N_NAMESPACES.common }),
   testId: 'audience-page',
   permission: 'contact:read',
   nav: { id: 'audience', section: 'audience' },

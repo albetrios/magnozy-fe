@@ -42,8 +42,9 @@ function Scene({ scene, index, on }: { scene: BrandScene; index: number; on: boo
     <div
       className="auth-scene"
       data-on={on}
+      role="group"
       aria-hidden={!on}
-      aria-roledescription="slide"
+      aria-roledescription={t(KEYS.slideRole)}
       aria-label={t(KEYS.slideAria, {
         index: index + 1,
         count: BRAND_SCENES.length,
@@ -133,7 +134,7 @@ export function BrandCarousel({ autoplay = true }: { autoplay?: boolean }) {
       <div
         className="auth-brand-stage"
         role="group"
-        aria-roledescription="carousel"
+        aria-roledescription={t(KEYS.carouselRole)}
         aria-label={t(KEYS.carouselLabel)}
       >
         {BRAND_SCENES.map((scene, index) => (

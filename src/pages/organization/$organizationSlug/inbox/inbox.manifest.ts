@@ -1,3 +1,5 @@
+import i18n from '@/lib/i18n/i18n.ts';
+import { I18N_NAMESPACES } from '@/lib/i18n/namespaces.ts';
 import type { PageManifest } from '@/lib/routes/page-manifest.ts';
 
 /**
@@ -8,7 +10,7 @@ import type { PageManifest } from '@/lib/routes/page-manifest.ts';
 export const manifest = {
   segment: 'inbox',
   path: '/organization/$organizationSlug/inbox',
-  title: 'Inbox',
+  title: i18n.t('pageTitles.inbox', { ns: I18N_NAMESPACES.common }),
   testId: 'inbox-page',
   permission: 'contact:read',
   nav: { id: 'inbox', section: 'inbox' },

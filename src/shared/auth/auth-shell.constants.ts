@@ -245,6 +245,8 @@ export const AUTH_KEYS = {
       after: 'brand.headline.after',
     },
     carouselLabel: 'brand.carouselLabel',
+    carouselRole: 'brand.carouselRole',
+    slideRole: 'brand.slideRole',
     slideAria: 'brand.slideAria',
     dotAria: 'brand.dotAria',
     pause: 'brand.pause',
