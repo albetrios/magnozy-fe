@@ -31,9 +31,13 @@ describe('appearance drawer header keys', () => {
   // chunk. Reading these strings off `SETTINGS_KEYS` dragged that module's whole
   // key table (~17 kB of source) onto the first paint of every load — so they
   // are declared locally. This is the other half of that trade: they must stay
-  // identical to the originals.
+  // identical to the originals. The drawer's sub line is the DEVICE one: its presets
+  // and axes never reach the account, unlike the section's Light/Dark.
   it('match the Settings panel keys they duplicate', () => {
-    expect(APPEARANCE_DIALOG_KEYS).toEqual(SETTINGS_KEYS.panels.appearance);
+    expect(APPEARANCE_DIALOG_KEYS).toEqual({
+      title: SETTINGS_KEYS.panels.appearance.title,
+      description: SETTINGS_KEYS.panels.appearance.deviceDescription,
+    });
     expect(APPEARANCE_DIALOG_NS).toBe(SETTINGS_NS);
   });
 });

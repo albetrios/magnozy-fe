@@ -47,6 +47,11 @@ vi.mock('@/shared/hooks/useApiKeys/index.ts', () => ({
   // own behaviour is covered in ApiKeyCreateDialog.test.tsx; here it only has
   // to exist so the section renders.
   useCreateApiKey: () => ({ mutate: createApiKeyMutate, isPending: false }),
+  useRotateApiKey: () => ({ mutateAsync: vi.fn() }),
+}));
+// The page head names the workspace from me/context; this suite is about the panel.
+vi.mock('@/shared/hooks/useMeContext/index.ts', () => ({
+  useMeContext: () => ({ data: undefined }),
 }));
 vi.mock('@/shared/hooks/useWebhookEvents/index.ts', () => ({
   useWebhookEvents: useWebhookEventsMock,
@@ -122,6 +127,7 @@ function apiKeysResult(overrides: { rows?: (typeof KEY)[] } & Record<string, unk
     rows: overrides.rows ?? [],
     isPending: false,
     isError: false,
+    isSuccess: true,
     isFetching: false,
     hasNextPage: false,
     isFetchingNextPage: false,
@@ -186,7 +192,7 @@ describe('OrganizationIntegrationsPanel — API keys', () => {
   it('shows an empty state when there are no keys', async () => {
     useApiKeysMock.mockReturnValue(apiKeysResult({ rows: [] }));
     await renderPanel();
-    expect(screen.getByTestId('empty-state')).toBeInTheDocument();
+    expect(screen.getByTestId('apikeys-empty')).toBeInTheDocument();
   });
 
   it('lists keys with a revoke control when the user has the permission', async () => {
@@ -207,33 +213,28 @@ describe('OrganizationIntegrationsPanel — API keys', () => {
     const user = userEvent.setup();
     await renderPanel();
     await user.click(screen.getByTestId('apikey-revoke-key_1'));
-    await user.click(screen.getByTestId('confirm-accept'));
+    await user.click(screen.getByTestId('apikey-revoke-confirm-confirm'));
     await waitFor(() => expect(revokeMutateAsync).toHaveBeenCalledWith('key_1'));
   });
 
-  it('forwards the debounced search term to the hook', async () => {
-    useApiKeysMock.mockReturnValue(apiKeysResult({ rows: [] }));
-    const user = userEvent.setup();
-    await renderPanel();
-    await user.type(screen.getByTestId('apikeys-search'), 'ci');
-    await waitFor(() =>
-      expect(useApiKeysMock).toHaveBeenLastCalledWith(
-        expect.objectContaining({ q: 'ci', sort: 'name', order: 'asc' }),
-      ),
+  // L48: the drop lists a workspace's keys oldest first, with no search or sort
+  // (a workspace holds a handful) — the list is read whole, page by page.
+  it('lists keys oldest first, with no search or sort control', async () => {
+    useApiKeysMock.mockReturnValue(
+      apiKeysResult({
+        rows: [
+          { ...KEY, id: 'key_new', name: 'Newer', createdAt: '2026-03-01T00:00:00.000Z' },
+          KEY,
+        ],
+      }),
     );
-  });
-
-  it('forwards the selected sort preset to the hook', async () => {
-    useApiKeysMock.mockReturnValue(apiKeysResult({ rows: [] }));
-    const user = userEvent.setup();
     await renderPanel();
-    await user.click(screen.getByTestId('apikeys-sort'));
-    await user.click(await screen.findByRole('option', { name: 'Oldest first' }));
-    await waitFor(() =>
-      expect(useApiKeysMock).toHaveBeenLastCalledWith(
-        expect.objectContaining({ sort: 'created_at', order: 'asc' }),
-      ),
-    );
+    const rows = screen.getAllByTestId('apikey-row');
+    expect(rows[0]).toHaveTextContent('CI deploy key');
+    expect(rows[1]).toHaveTextContent('Newer');
+    expect(useApiKeysMock).toHaveBeenLastCalledWith();
+    expect(screen.queryByTestId('apikeys-search')).not.toBeInTheDocument();
+    expect(screen.queryByTestId('apikeys-sort')).not.toBeInTheDocument();
   });
 
   it('loads the next page when Load more is clicked', async () => {
@@ -285,10 +286,10 @@ describe('OrganizationIntegrationsPanel — webhooks', () => {
     expect(screen.queryByText('https://x.test/hook')).not.toBeInTheDocument();
   });
 
-  // The header must describe what is on screen. Integrations is an Account section,
-  // so a personal workspace reaches it — and there the webhooks half is hidden, which
-  // made "API keys and webhooks." a promise the panel could not keep.
-  it('says "API keys" alone in a personal workspace, where webhooks are hidden', async () => {
+  // The header must describe what is on screen. API keys is a Workspace section a
+  // personal workspace reaches too (D22), where the webhooks half is hidden — so the
+  // sub line names API keys alone, in every workspace, and never promises webhooks.
+  it('heads the page with API keys alone, in a personal workspace', async () => {
     useAuthStore.setState({
       user: { id: 'u', email: 'a@b.test', role: 'user' },
       isAuthenticated: true,
@@ -301,16 +302,27 @@ describe('OrganizationIntegrationsPanel — webhooks', () => {
     });
     await renderPanel();
     const keys = SETTINGS_KEYS.panels.integrations;
-    expect(screen.getByText(copy(keys.descriptionApiKeysOnly))).toBeInTheDocument();
-    expect(screen.queryByText(copy(keys.description))).not.toBeInTheDocument();
+    expect(
+      screen.getByRole('heading', { level: 1, name: copy(keys.title) }),
+    ).toBeInTheDocument();
+    expect(screen.getByText(copy(keys.description))).toBeInTheDocument();
+    expect(copy(keys.description)).not.toMatch(/webhook/i);
+    expect(screen.queryByTestId('webhook-add')).not.toBeInTheDocument();
   });
 
-  it('mentions webhooks when the webhooks half is actually shown', async () => {
+  it('keeps the same head when the webhooks half is shown below the keys (D16)', async () => {
     setCanManage(true);
     await renderPanel();
     const keys = SETTINGS_KEYS.panels.integrations;
     expect(screen.getByText(copy(keys.description))).toBeInTheDocument();
-    expect(screen.queryByText(copy(keys.descriptionApiKeysOnly))).not.toBeInTheDocument();
+    expect(screen.getByText(copy(keys.webhooksTitle))).toBeInTheDocument();
+    // Webhooks sit below API keys, never above (D16).
+    expect(
+      screen
+        .getByTestId('apikeys-list-section')
+        .compareDocumentPosition(screen.getByTestId('webhooks-list')) &
+        Node.DOCUMENT_POSITION_FOLLOWING,
+    ).toBeTruthy();
   });
 
   it('creates a webhook with a URL + selected event', async () => {

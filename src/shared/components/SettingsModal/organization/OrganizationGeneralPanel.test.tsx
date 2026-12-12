@@ -112,7 +112,11 @@ describe('OrganizationGeneralPanel', () => {
     uploadLogoMock.mockResolvedValue(undefined);
     const user = userEvent.setup();
     renderWithProviders(<OrganizationGeneralPanel />);
-    await screen.findByTestId('org-logo-preview');
+    // No logo yet: the row shows the workspace's initials and offers Upload.
+    const upload = await screen.findByTestId('org-logo-upload');
+    expect(upload).toHaveTextContent(copy(SETTINGS_KEYS.panels.general.uploadLogo));
+    expect(screen.queryByTestId('org-logo-preview')).not.toBeInTheDocument();
+    expect(screen.getByTestId('org-general-logo')).toHaveTextContent('AI');
     const file = new File(['logo-bytes'], 'logo.png', { type: 'image/png' });
     await user.upload(screen.getByTestId('org-logo-input'), file);
     await waitFor(() =>
@@ -127,7 +131,7 @@ describe('OrganizationGeneralPanel', () => {
   it('refuses a content type meepzo-be would reject, without calling the API', async () => {
     const user = userEvent.setup();
     renderWithProviders(<OrganizationGeneralPanel />);
-    await screen.findByTestId('org-logo-preview');
+    await screen.findByTestId('org-logo-upload');
     await user.upload(
       screen.getByTestId('org-logo-input'),
       new File(['<svg/>'], 'logo.svg', { type: 'image/svg+xml' }),
@@ -142,6 +146,14 @@ describe('OrganizationGeneralPanel', () => {
     const user = userEvent.setup();
     renderWithProviders(<OrganizationGeneralPanel />);
     const remove = await screen.findByTestId('org-logo-remove');
+    // With a logo the row shows it and offers Replace.
+    expect(screen.getByTestId('org-logo-preview').querySelector('img')).toHaveAttribute(
+      'src',
+      'data:image/png;base64,AAAA',
+    );
+    expect(screen.getByTestId('org-logo-upload')).toHaveTextContent(
+      copy(SETTINGS_KEYS.panels.general.replaceLogo),
+    );
     await user.click(remove);
     await waitFor(() => expect(removeLogoMock).toHaveBeenCalled());
     expect(updateMock).not.toHaveBeenCalled();
@@ -174,7 +186,8 @@ describe('OrganizationGeneralPanel', () => {
 
     const upload = await screen.findByTestId('org-logo-upload');
     await waitFor(() => expect(upload).toHaveAttribute('aria-busy', 'true'));
-    expect(upload).toHaveTextContent(copy(SETTINGS_KEYS.panels.general.uploading));
+    // The app's one loader before the label, which stays as it is (Button `isLoading`).
+    expect(upload.querySelector('[data-slot="spinner"]')).not.toBeNull();
     expect(upload).toBeDisabled();
 
     await act(async () => {

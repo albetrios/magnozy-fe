@@ -67,6 +67,18 @@ export function SettingsNav({
 }: SettingsNavProps) {
   const { t } = useTranslation(SETTINGS_NS);
   const [query, setQuery] = useState('');
+  /**
+   * The section the current query was typed against. This aside never unmounts, so
+   * a query typed on one section would outlive every later navigation (a deep link,
+   * a picked result) and keep the rail narrowed to a finished search (QA-V3-4). The
+   * search belongs to the visit that typed it: it is dropped the moment the active
+   * section moves on. Adjusting state during render, as React documents for this.
+   */
+  const [queryFor, setQueryFor] = useState(active);
+  if (queryFor.scope !== active.scope || queryFor.section !== active.section) {
+    setQueryFor(active);
+    setQuery('');
+  }
   const matches = useMemo(
     () => filterNav(groups, query, (key) => t(key)),
     [groups, query, t],
@@ -77,6 +89,8 @@ export function SettingsNav({
     () => withActiveSection(matches, groups, active),
     [matches, groups, active],
   );
+  const searching = query.trim().length > 0;
+  const matchCount = matches.reduce((total, group) => total + group.items.length, 0);
 
   return (
     <aside
@@ -130,6 +144,17 @@ export function SettingsNav({
             'max-[56.25rem]:min-h-12 max-[56.25rem]:rounded-lg max-md:text-base',
           )}
         />
+        {/* How many sections the query matched: the open section stays listed
+            regardless, so the count is what says whether it is there as a match. */}
+        {searching ? (
+          <output
+            aria-live="polite"
+            className="text-muted-foreground block px-1 pt-1.5 text-xs"
+            data-testid="settings-search-count"
+          >
+            {t(SETTINGS_KEYS.nav.matches, { count: matchCount })}
+          </output>
+        ) : null}
       </div>
 
       <nav
@@ -137,15 +162,7 @@ export function SettingsNav({
         className="flex flex-col"
         data-testid="settings-nav-list"
       >
-        {matches.length === 0 ? (
-          <p
-            className="text-muted-foreground p-3 text-[0.84375rem]"
-            data-testid="settings-nav-empty"
-            role="status"
-          >
-            {t(SETTINGS_KEYS.frame.searchEmpty)}
-          </p>
-        ) : null}
+        {matches.length === 0 ? <NavSearchEmpty onClear={() => setQuery('')} /> : null}
         {visible.map((group) => (
           <div key={group.scope}>
             <p
@@ -237,6 +254,31 @@ export function SettingsNav({
         ))}
       </nav>
     </aside>
+  );
+}
+
+/** No section matched the query: say so, and offer the way back to the full list. */
+function NavSearchEmpty({ onClear }: { onClear: () => void }) {
+  const { t } = useTranslation(SETTINGS_NS);
+  return (
+    <div
+      className="flex flex-col items-start gap-2 p-3"
+      data-testid="settings-nav-empty"
+      role="status"
+    >
+      <p className="text-muted-foreground text-[0.84375rem]">
+        {t(SETTINGS_KEYS.frame.searchEmpty)}
+      </p>
+      <Button
+        type="button"
+        variant="outline"
+        size="sm"
+        onClick={onClear}
+        data-testid="settings-search-clear"
+      >
+        {t(SETTINGS_KEYS.nav.clearSearch)}
+      </Button>
+    </div>
   );
 }
 

@@ -6,6 +6,7 @@ import enSettings from '@/locales/en/settings.json';
 
 import {
   filterNav,
+  PERSONAL_WORKSPACE_SECTIONS,
   SECTIONS_BY_SCOPE,
   sectionsForOrgType,
   SETTINGS_NAV,
@@ -71,19 +72,28 @@ describe('filterNav', () => {
 });
 
 describe('sectionsForOrgType', () => {
-  it('gives a team the organization management set', () => {
+  it('gives a team every workspace section', () => {
     const team = sectionsForOrgType('TEAM');
-    expect(team).toEqual(['general', 'members', 'roles']);
-    // Billing and Integrations are ACCOUNT sections — neither belongs to an org type.
-    expect(team).not.toContain('billing');
+    expect(team).toEqual([
+      'general',
+      'members',
+      'roles',
+      'billing',
+      'api-keys',
+      'audit-log',
+      'connected-accounts',
+    ]);
+    // Integrations is no longer a section — it survives only as a hash alias of api-keys (D22).
     expect(team).not.toContain('integrations');
   });
 
-  // Nothing is an organization setting in a personal workspace. Integrations used to be
-  // listed here, which put this function at odds with `isSettingsSectionAvailable` — that
-  // refuses organization scope outright for a PERSONAL workspace, so the nav offered an
-  // entry that bounced to a fallback the moment it was clicked.
-  it('exposes no organization sections for a personal org', () => {
-    expect(sectionsForOrgType('PERSONAL')).toEqual([]);
+  // A personal workspace keeps hiding the team-management sections (D61), but keeps
+  // Billing and API keys: both were "You" sections before D22 moved them to the
+  // workspace scope, and a personal workspace has a plan and keys of its own. This is
+  // the same list `isSettingsSectionAvailable` honours, so the nav never offers an
+  // entry that bounces to a fallback the moment it is clicked.
+  it('exposes only billing and api-keys for a personal org', () => {
+    expect(sectionsForOrgType('PERSONAL')).toEqual(['billing', 'api-keys']);
+    expect(sectionsForOrgType('PERSONAL')).toEqual([...PERSONAL_WORKSPACE_SECTIONS]);
   });
 });

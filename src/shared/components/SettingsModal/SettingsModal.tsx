@@ -263,7 +263,7 @@ function SettingsModalBody() {
       setPush('in');
       setPushCount((n) => n + 1);
       setTitleShown(false);
-      panelRef.current?.scrollTo({ top: 0 });
+      panelRef.current?.scrollTo?.({ top: 0 });
       void navigate({
         to: '.',
         hash: settingsHash(next.scope, next.section, next.detail),

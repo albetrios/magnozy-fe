@@ -117,7 +117,6 @@ export function OrganizationRolesPanel() {
                 key={key}
                 type="button"
                 aria-pressed={on}
-                aria-label={t(R.cardAria, { role: t(ROLE_LABEL[key]), count })}
                 onClick={() => setPicked(key)}
                 data-testid={`roles-card-${key}`}
                 className={cn(

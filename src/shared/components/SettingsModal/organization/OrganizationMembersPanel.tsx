@@ -3,7 +3,11 @@ import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
 import { cn } from '@/lib/utils.ts';
-import type { Member, RoleSummary } from '@/shared/api/organization-contracts.ts';
+import {
+  isInvitationExpired,
+  type Member,
+  type RoleSummary,
+} from '@/shared/api/organization-contracts.ts';
 import { PanelSkeleton } from '@/shared/components/PanelSkeleton/index.ts';
 import { RetryError } from '@/shared/components/RetryError/index.ts';
 import {
@@ -684,11 +688,22 @@ function PendingInvites({
   const { formatDate } = useLocaleFormat();
   const resend = useResendInvitation();
   const revoke = useRevokeInvitation();
-  const canManage = useCan({
-    permission: 'membership:create',
+  // Each its own meepzo-be code: resending is `membership:update` (an expired link too —
+  // meepzo-be sends a fresh one), cancelling is `membership:delete`.
+  const canResend = useCan({ permission: 'membership:update' });
+  const canCancel = useCan({
+    permission: 'membership:delete',
     teamOrganizationOnly: true,
   });
   const [cancelling, setCancelling] = useState<Member | null>(null);
+
+  /** An expired link says so — a resend sends a fresh one (meepzo-be T11). */
+  const inviteExpiryText = (invitation: NonNullable<Member['invitation']>) =>
+    isInvitationExpired(invitation)
+      ? t(SETTINGS_KEYS.panels.members.inviteExpired)
+      : t(M.pendingSub, {
+          date: formatDate(invitation.expiresAt, { dateStyle: 'medium' }),
+        });
 
   return (
     <section aria-labelledby="members-pending-head" data-testid="members-pending">
@@ -723,35 +738,43 @@ function PendingInvites({
                   ) : null}
                 </span>
                 {member.invitation ? (
-                  <span className="text-muted-foreground text-[0.8125rem]">
-                    {t(M.pendingSub, {
-                      date: formatDate(member.invitation.expiresAt, {
-                        dateStyle: 'medium',
-                      }),
-                    })}
+                  <span
+                    className={cn(
+                      'text-[0.8125rem]',
+                      isInvitationExpired(member.invitation)
+                        ? 'text-destructive'
+                        : 'text-muted-foreground',
+                    )}
+                    data-testid={`members-invite-expiry-${member.id}`}
+                  >
+                    {inviteExpiryText(member.invitation)}
                   </span>
                 ) : null}
               </span>
-              {canManage ? (
+              {canResend || canCancel ? (
                 <span className="flex gap-2 max-md:w-full max-md:ps-12">
-                  <Button
-                    variant="outline"
-                    className={ACTION_CLASS}
-                    aria-label={t(M.resendAria, { email: member.email })}
-                    onClick={() => resend.mutate(member.id)}
-                    data-testid={`members-resend-${member.id}`}
-                  >
-                    {t(M.resend)}
-                  </Button>
-                  <Button
-                    variant="outline"
-                    className={DANGER_ACTION_CLASS}
-                    aria-label={t(M.cancelInviteAria, { email: member.email })}
-                    onClick={() => setCancelling(member)}
-                    data-testid={`members-cancel-invite-${member.id}`}
-                  >
-                    {t(M.cancelInvite)}
-                  </Button>
+                  {canResend ? (
+                    <Button
+                      variant="outline"
+                      className={ACTION_CLASS}
+                      aria-label={t(M.resendAria, { email: member.email })}
+                      onClick={() => resend.mutate(member.id)}
+                      data-testid={`members-resend-${member.id}`}
+                    >
+                      {t(M.resend)}
+                    </Button>
+                  ) : null}
+                  {canCancel ? (
+                    <Button
+                      variant="outline"
+                      className={DANGER_ACTION_CLASS}
+                      aria-label={t(M.cancelInviteAria, { email: member.email })}
+                      onClick={() => setCancelling(member)}
+                      data-testid={`members-cancel-invite-${member.id}`}
+                    >
+                      {t(M.cancelInvite)}
+                    </Button>
+                  ) : null}
                 </span>
               ) : null}
             </li>
