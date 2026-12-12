@@ -14,6 +14,7 @@ import {
   AUTOMATIONS_TEST_IDS,
 } from './automations.constants.ts';
 import { AutomationsHome } from './components/AutomationsHome/index.ts';
+import { automationHrefs } from './shared/automation-hrefs.ts';
 import { useCurrentChannelAccount } from './shared/hooks/useCurrentChannelAccount/index.ts';
 
 /**
@@ -70,7 +71,7 @@ function AccountGate({ base }: { base: string }) {
             <EmptyStateAction
               icon={null}
               data-testid={AUTOMATIONS_TEST_IDS.connect}
-              onClick={() => void navigate({ href: `${base}/connect` })}
+              onClick={() => void navigate({ href: automationHrefs.connect(base) })}
             >
               {t(KEYS.list.noAccountCta)}
             </EmptyStateAction>

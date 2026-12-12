@@ -1,5 +1,3 @@
-import { I18N_NAMESPACES } from '@/lib/i18n/namespaces.ts';
-
 import type {
   DisplayStatus,
   ProblemKind,
@@ -7,7 +5,7 @@ import type {
 } from './shared/automation-contracts.ts';
 
 /** The automations family's copy: its own namespace, loaded with the list route. */
-export const AUTOMATIONS_NS = I18N_NAMESPACES.automations;
+export { AUTOMATIONS_NS } from './shared/automations-i18n.ts';
 
 /** Key paths in `automations.json`. */
 export const AUTOMATIONS_KEYS = {

@@ -213,30 +213,237 @@
     }
   },
   "trigger": {
-    "comment": { "where": "Comments on any post", "caption": "They comment" },
-    "mention": { "where": "@mentions of you", "caption": "They mention you" },
-    "live_comment": { "where": "Comments on your Live", "caption": "They comment" },
-    "story_reply": { "where": "Replies to your story", "caption": "They reply" },
+    "comment": {
+      "where": "Comments on any post",
+      "caption": "They comment"
+    },
+    "mention": {
+      "where": "@mentions of you",
+      "caption": "They mention you"
+    },
+    "live_comment": {
+      "where": "Comments on your Live",
+      "caption": "They comment"
+    },
+    "story_reply": {
+      "where": "Replies to your story",
+      "caption": "They reply"
+    },
     "story_mention": {
       "where": "Mentions in their story",
       "caption": "They mention you"
     },
-    "story_repost": { "where": "Reposts of your post", "caption": "They repost" },
-    "ad_comment": { "where": "Comments on your ad", "caption": "They comment" },
-    "ad_message": { "where": "Taps on your ad", "caption": "They tap your ad" },
-    "dm_keyword": { "where": "DMs you", "caption": "They DM you" },
+    "story_repost": {
+      "where": "Reposts of your post",
+      "caption": "They repost"
+    },
+    "ad_comment": {
+      "where": "Comments on your ad",
+      "caption": "They comment"
+    },
+    "ad_message": {
+      "where": "Taps on your ad",
+      "caption": "They tap your ad"
+    },
+    "dm_keyword": {
+      "where": "DMs you",
+      "caption": "They DM you"
+    },
     "first_message": {
       "where": "First message from them",
       "caption": "They write first"
     },
-    "shared_post": { "where": "Your post sent to you", "caption": "They send your post" },
+    "shared_post": {
+      "where": "Your post sent to you",
+      "caption": "They send your post"
+    },
     "starter_question": {
       "where": "Starter questions",
       "caption": "They tap a question"
     },
-    "ref_link": { "where": "Your link or QR code", "caption": "They open your link" },
-    "default_reply": { "where": "When nothing else answers", "caption": "Anything else" },
-    "tag_added": { "where": "A tag is added", "caption": "Tag added" },
-    "tag_removed": { "where": "A tag is removed", "caption": "Tag removed" }
+    "ref_link": {
+      "where": "Your link or QR code",
+      "caption": "They open your link"
+    },
+    "default_reply": {
+      "where": "When nothing else answers",
+      "caption": "Anything else"
+    },
+    "tag_added": {
+      "where": "A tag is added",
+      "caption": "Tag added"
+    },
+    "tag_removed": {
+      "where": "A tag is removed",
+      "caption": "Tag removed"
+    }
+  },
+  "create": {
+    "aria": "Choose what starts the automation",
+    "title": "New automation",
+    "lead": "For {{handle}}. Pick where it starts. You can change every step after.",
+    "leadSwitch": "Change the start for {{handle}}. Pick where it starts. You can change every step after.",
+    "noAccount": "this account",
+    "searchPlaceholder": "Search every way to start",
+    "searchAria": "Search triggers",
+    "navAria": "Where it starts",
+    "searchResults": "Search results",
+    "close": "Close",
+    "closeTip": "Close (Esc)",
+    "recipes": "Ready-made automations",
+    "scratch": "Start from scratch",
+    "top": "Most used",
+    "emptyTitle": "Nothing matches",
+    "emptyBody": "Nothing starts an automation with “{{query}}”. Try a shorter word.",
+    "switched": "Start changed. Your messages are kept.",
+    "note": {
+      "collabs": "Collab posts you own work like any post. On posts the other creator owns, only the post's owner can automate its comments (Meta rule).",
+      "live": "Messages go out only during the Live.",
+      "ad": "Any ad works: each comment carries its ad. Reels you boost as ads start from Reel or post on your profile."
+    },
+    "place": {
+      "post": {
+        "tab": "Reel or post",
+        "title": "Reel or post on your profile",
+        "description": "Includes reels you boost as ads"
+      },
+      "collabs": {
+        "tab": "Collabs",
+        "title": "Collabs",
+        "description": "Comments on posts you made with another creator."
+      },
+      "stories": {
+        "tab": "Stories",
+        "title": "Stories",
+        "description": "Replies to your stories, mentions and reposts."
+      },
+      "live": {
+        "tab": "Live",
+        "title": "Live",
+        "description": "Comments while you are live."
+      },
+      "ad": {
+        "tab": "Ad",
+        "title": "Ad (not on your profile)",
+        "description": "Comments on ads that aren't on your profile, and messages from them."
+      },
+      "dms": {
+        "tab": "DMs",
+        "title": "DMs",
+        "description": "Messages people send to your inbox."
+      },
+      "other": {
+        "tab": "Other",
+        "title": "Other",
+        "description": "Tags you add or remove."
+      }
+    },
+    "row": {
+      "recipe-link": {
+        "title": "Send a link when they comment",
+        "path": "Comment → Hello + button → Your link",
+        "short": "They comment your word on a post or reel and the link lands in their DMs."
+      },
+      "recipe-follow": {
+        "title": "Grow followers from comments",
+        "path": "Comment → Follow check → Your link",
+        "short": "They comment, follow you, then get what you promised."
+      },
+      "recipe-email": {
+        "title": "Collect emails from comments",
+        "path": "Comment → Ask for email → Your freebie",
+        "short": "They comment, share their email, then get the freebie."
+      },
+      "comment": {
+        "title": "Post or reel comment",
+        "path": "Post → Their word → Your message",
+        "short": "They comment on a reel, carousel or photo post. Any post, your next one, or one you pick."
+      },
+      "mention": {
+        "title": "@mention",
+        "path": "Caption → Their word → Your message",
+        "short": "They @mention you in a caption or comment. When someone tags your account in a post caption or a comment"
+      },
+      "collab": {
+        "title": "Collab comment",
+        "path": "Collab → Their word → Your message",
+        "short": "They comment on a collab post. Collab posts you own, with the co-author shown"
+      },
+      "recipe-story": {
+        "title": "Reply to story replies",
+        "path": "Story reply → Your message",
+        "short": "They answer your story with your word and get a DM back."
+      },
+      "story_reply": {
+        "title": "Story reply",
+        "path": "Your story → Their word → Your message",
+        "short": "They reply to your story. Any story, or one you pick."
+      },
+      "story_mention": {
+        "title": "Story mention",
+        "path": "Their story → Your message",
+        "short": "They mention you in their story. Thank them when they tag you"
+      },
+      "story_repost": {
+        "title": "Story repost",
+        "path": "Their story → Your message",
+        "short": "They share your post to their story. Thank people who repost you"
+      },
+      "live_comment": {
+        "title": "Live comment",
+        "path": "Live → Their word → Your message",
+        "short": "They comment on your Live. Reply while you are live"
+      },
+      "ad_comment": {
+        "title": "Ad comment",
+        "path": "Sponsored → Their word → Your message",
+        "short": "They comment on your ad. Comments under paid posts"
+      },
+      "ad_message": {
+        "title": "Ad: Send message",
+        "path": "Sponsored → Your message",
+        "short": "They tap Send message on your ad. Click-to-message ads"
+      },
+      "dm_keyword": {
+        "title": "DM keyword",
+        "path": "Inbox → Their word → Your message",
+        "short": "They DM you a word. A word or phrase they send you."
+      },
+      "first_message": {
+        "title": "First message",
+        "path": "First time → Your message",
+        "short": "They write to you for the first time. One welcome, once per person"
+      },
+      "shared_post": {
+        "title": "Your post sent to you",
+        "path": "Inbox → Your message",
+        "short": "They send you one of your posts. When a post is shared to you"
+      },
+      "starter_question": {
+        "title": "Starter question",
+        "path": "New chat → Your message",
+        "short": "They tap a starter question. Questions shown in a new chat"
+      },
+      "ref_link": {
+        "title": "Link or QR code",
+        "path": "Link → Your message",
+        "short": "They open your link or QR code. One link per campaign"
+      },
+      "default_reply": {
+        "title": "No other automation answered",
+        "path": "No match → Your message",
+        "short": "No other automation answered them. A catch-all reply"
+      },
+      "tag_added": {
+        "title": "Tag added",
+        "path": "Audience → Your message",
+        "short": "A tag is added to them. Start from a tag"
+      },
+      "tag_removed": {
+        "title": "Tag removed",
+        "path": "Audience → Your message",
+        "short": "A tag is removed from them. Start when a tag comes off"
+      }
+    }
   }
 }

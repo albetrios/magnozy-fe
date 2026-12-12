@@ -1,0 +1,87 @@
+import { useTranslation } from 'react-i18next';
+
+import { cn } from '@/lib/utils.ts';
+import { TONE_CLASSES } from '@/shared/app/app-tones.ts';
+import { ChevronRight } from '@/shared/icons/index.ts';
+
+import { AUTOMATIONS_NS } from '../../automations-i18n.ts';
+import { PLACE_LOOK, type StartOption } from '../../start-catalog.ts';
+import {
+  ROW_RISE_DELAYS,
+  START_PICKER_KEYS as KEYS,
+  START_PICKER_TEST_IDS as IDS,
+} from './start-picker.constants.ts';
+
+export interface StartRowProps {
+  option: StartOption;
+  index: number;
+  onPick: (option: StartOption) => void;
+}
+
+/**
+ * One way to start (new-automation.md › Data display): sticker in the place colour (tilted
+ * −5° / 4° by row), title (+ "Most used"), the path joined by arrows, a chevron that slides on
+ * hover. The whole row is one button.
+ */
+export function StartRow({ option, index, onPick }: StartRowProps) {
+  const { t } = useTranslation(AUTOMATIONS_NS);
+  const Icon = option.icon;
+  const title = t(KEYS.rowTitle(option.id));
+  const steps = t(KEYS.rowPath(option.id)).split(' → ');
+  return (
+    <button
+      type="button"
+      data-start-row=""
+      data-slot="start-row"
+      data-testid={IDS.row(option.id)}
+      aria-label={`${title}. ${t(KEYS.rowShort(option.id))}`}
+      onClick={() => onPick(option)}
+      className={cn(
+        'group/start bg-card flex min-h-15.5 w-full items-center gap-3.25 rounded-2xl border px-3 py-2 text-start transition-colors duration-150 max-md:min-h-16 max-md:py-2.5',
+        'hover:border-foreground hover:bg-muted focus-visible:border-foreground focus-visible:bg-muted outline-none',
+        'motion-safe:animate-rise motion-safe:[animation-fill-mode:backwards]',
+        ROW_RISE_DELAYS[Math.min(index, ROW_RISE_DELAYS.length - 1)],
+      )}
+    >
+      <span
+        aria-hidden
+        className={cn(
+          'flex size-8 flex-none items-center justify-center rounded-lg',
+          index % 2 === 0 ? '-rotate-5' : 'rotate-4',
+          TONE_CLASSES[PLACE_LOOK[option.place].tone].surface,
+        )}
+      >
+        <Icon className="size-4" />
+      </span>
+      <span className="flex min-w-0 flex-1 flex-col gap-0.75">
+        <span className="flex flex-wrap items-center gap-2 text-[0.9375rem] leading-tight font-bold">
+          {title}
+          {option.top ? (
+            <span
+              data-slot="pill"
+              className="bg-tone-butter text-tone-butter-foreground rounded-full px-2 font-mono text-[0.59375rem] leading-4.5 font-medium tracking-[.06em] uppercase"
+            >
+              {t(KEYS.top)}
+            </span>
+          ) : null}
+        </span>
+        <span className="text-muted-foreground text-[0.78125rem] leading-snug">
+          {steps.map((step, stepIndex) => (
+            <span key={step}>
+              {stepIndex > 0 ? (
+                <span aria-hidden className="text-muted-foreground/60 mx-1.75">
+                  →
+                </span>
+              ) : null}
+              {step}
+            </span>
+          ))}
+        </span>
+      </span>
+      <ChevronRight
+        aria-hidden
+        className="text-muted-foreground/60 group-hover/start:text-foreground size-4 flex-none transition-transform duration-150 group-hover/start:translate-x-0.75 rtl:-scale-x-100 rtl:group-hover/start:-translate-x-0.75"
+      />
+    </button>
+  );
+}

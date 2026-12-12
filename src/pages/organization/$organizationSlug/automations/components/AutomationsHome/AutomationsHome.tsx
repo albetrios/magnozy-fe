@@ -30,6 +30,7 @@ import {
   listHealthProblems,
 } from '../../shared/automation-api.ts';
 import type { ChannelAccount } from '../../shared/automation-contracts.ts';
+import { automationHrefs } from '../../shared/automation-hrefs.ts';
 import { AutomationRow } from '../AutomationRow/index.ts';
 import { AutomationsHero } from '../AutomationsHero/index.ts';
 import { ControlRail } from '../ControlRail/index.ts';
@@ -82,8 +83,8 @@ export function AutomationsHome({ account, base, access }: AutomationsHomeProps)
   const empty = emptyReason(rows.length, shown.length, search);
 
   const go = (href: string) => void navigate({ href });
-  const openRow = (row: { id: string }) => go(`${base}/automations/${row.id}/edit`);
-  const openNew = () => go(`${base}/automations/create`);
+  const openRow = (row: { id: string }) => go(automationHrefs.edit(base, row.id));
+  const openNew = () => go(automationHrefs.create(base));
   const setSearch = (patch: Partial<AutomationsSearch>) =>
     void navigate({
       to: '.',
@@ -98,7 +99,7 @@ export function AutomationsHome({ account, base, access }: AutomationsHomeProps)
     openRow,
   });
   const problemFix = useProblemFix({
-    onReconnect: () => go(`${base}/connect`),
+    onReconnect: () => go(automationHrefs.connect(base)),
     onOpen: (id) => openRow({ id }),
     onRetried: () => void problemsQuery.refetch(),
   });
