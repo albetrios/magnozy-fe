@@ -81,10 +81,10 @@ test.describe('Idle session timeout', () => {
 
     // A human press: the pointer goes down, time passes, the pointer comes up.
     // The dialog has to still be there when it does.
+    // `hover()` waits for the button to stop moving: the dialog slides in, and a box measured
+    // mid-slide put the press beside the button.
     const signOut = byTestId(page, 'session-signout');
-    const box = await signOut.boundingBox();
-    if (!box) throw new Error('Sign out button has no layout box');
-    await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2);
+    await signOut.hover();
     await page.mouse.down();
     await page.clock.runFor(300);
     await expect(dialog).toBeVisible();

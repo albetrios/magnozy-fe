@@ -8,6 +8,7 @@ import type {
   BillingInvoice,
   BillingPaymentMethod,
   BillingPlan,
+  BillingPlanFeatures,
   BillingSubscription,
   BillingSubscriptionStatus,
 } from '@/shared/api/billing-contracts.ts';
@@ -55,6 +56,22 @@ function normalizeSubscriptionStatus(value: string): BillingSubscriptionStatus {
   }
 }
 
+/**
+ * One flat capability map from meepzo-be's plan `features`: a group (`feature_switches`) is merged
+ * in by its own keys, and a top-level flag drops its `has_` prefix (`has_priority_support` →
+ * `priority_support`), the key the plan comparison reads.
+ */
+function toPlanFeatures(
+  features: z.infer<typeof billingPlanWireSchema>['features'],
+): BillingPlanFeatures {
+  const flat: BillingPlanFeatures = {};
+  for (const [key, value] of Object.entries(features)) {
+    if (typeof value === 'object') Object.assign(flat, value);
+    else flat[key.replace(/^has_/, '')] = value;
+  }
+  return flat;
+}
+
 function toBillingPlan(w: z.infer<typeof billingPlanWireSchema>): BillingPlan {
   return {
     id: w.id,
@@ -64,8 +81,8 @@ function toBillingPlan(w: z.infer<typeof billingPlanWireSchema>): BillingPlan {
     priceYearly: w.price_yearly === null ? null : parseMoneyToCents(w.price_yearly),
     currency: w.currency.toLowerCase(),
     isActive: w.is_active,
-    seatLimit: w.limits.seats,
-    features: w.features,
+    seatLimit: w.limits?.seats ?? null,
+    features: toPlanFeatures(w.features),
   };
 }
 

@@ -34,7 +34,8 @@ export type EmailVerificationCodeInput = { email: string; code: string };
  */
 export const emailVerificationCodeSendResponseSchema = z.object({
   message: z.string().optional(),
-  expires_in_minutes: z.number().optional(),
+  expires_in_seconds: z.number().optional(),
+  resend_after_seconds: z.number().optional(),
   debug_verification_code: z.string().optional(),
 });
 

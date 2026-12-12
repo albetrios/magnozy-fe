@@ -18,7 +18,7 @@ describe('E2E sign-in code: echo first, outbox as the fallback', () => {
     const response = respond({
       data: {
         message: 'sent',
-        expires_in_minutes: 10,
+        expires_in_seconds: 600,
         debug_verification_code: '4F7K2Q',
       },
       meta: {},
