@@ -13,6 +13,7 @@ import {
 import { Button } from '@/shared/components/ui/button.tsx';
 import { Input } from '@/shared/components/ui/input.tsx';
 import { Label } from '@/shared/components/ui/label.tsx';
+import { resetFormInPlace } from '@/shared/hooks/useEditingRecord/index.ts';
 
 import {
   AUDIENCE_KEYS,
@@ -29,6 +30,9 @@ import { ChoiceChips } from '../../shared/components/ChoiceChips/index.ts';
 import { propertyOptionsOf } from '../../shared/hooks/useAudience/index.ts';
 
 const KEYS = AUDIENCE_KEYS.property;
+
+/** The form a fresh dialog opens on, and the one a closed dialog goes back to. */
+const EMPTY_PROPERTY: PropertyForm = { label: '', type: 'text', options: '' };
 
 /**
  * Create a custom property (audience.md › Forms 6–8): a name, a type, and for
@@ -49,13 +53,13 @@ export function CreatePropertyDialog({
   const { t } = useTranslation(AUDIENCE_NS);
   const form = useForm<PropertyForm>({
     resolver: zodResolver(propertyFormSchema),
-    defaultValues: { label: '', type: 'text', options: '' },
+    defaultValues: EMPTY_PROPERTY,
   });
   const type = useWatch({ control: form.control, name: 'type' });
   const options = useWatch({ control: form.control, name: 'options' });
   const { errors } = form.formState;
   const close = (next: boolean) => {
-    if (!next) form.reset();
+    if (!next) resetFormInPlace(form, EMPTY_PROPERTY);
     onOpenChange(next);
   };
   const submit = form.handleSubmit(async (values) => {

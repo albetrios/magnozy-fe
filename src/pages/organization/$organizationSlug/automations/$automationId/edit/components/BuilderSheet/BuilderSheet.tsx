@@ -7,6 +7,7 @@ import {
   BottomSheetContent,
   BottomSheetTitle,
 } from '@/shared/components/BottomSheet/index.ts';
+import { resetFormInPlace } from '@/shared/hooks/useEditingRecord/index.ts';
 import { useUnsavedChangesGuard } from '@/shared/hooks/useUnsavedChangesGuard/index.ts';
 
 import { displayStatusOf } from '../../../../shared/automation-contracts.ts';
@@ -66,7 +67,7 @@ export function BuilderSheet(props: BuilderSheetProps) {
     detail,
     channelAccountId: props.channelAccountId,
     onSaved: (saved, created, quiet) => {
-      form.reset(saved.values);
+      resetFormInPlace(form, saved.values);
       if (!quiet) props.onSaved(saved, created);
     },
   });

@@ -12,6 +12,7 @@ import {
   TooltipTrigger,
 } from '@/shared/components/ui/tooltip.tsx';
 import { useCan } from '@/shared/hooks/useCan/index.ts';
+import { resetFormInPlace } from '@/shared/hooks/useEditingRecord/index.ts';
 import { useNow } from '@/shared/hooks/useNow/index.ts';
 import { Clock, Eye, Lock, Send } from '@/shared/icons/index.ts';
 import { notify } from '@/shared/notify/index.ts';
@@ -131,7 +132,7 @@ export function Composer({ conversation }: { conversation: Conversation }) {
         return;
       }
       await send.mutateAsync(text);
-      form.reset({ text: '' });
+      resetFormInPlace(form, { text: '' });
     },
     () => {
       notify.info(t(INBOX_KEYS.toast.empty));
