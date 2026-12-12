@@ -13,11 +13,17 @@ const account: ChannelAccount = {
 };
 const current = vi.hoisted(() => ({ value: null as ChannelAccount | null }));
 
+// `Outlet` stays real: the test router renders the page through its own root
+// `<Outlet/>`, and the page's child-route outlet is empty at the index route.
 vi.mock('@tanstack/react-router', async (importOriginal) => ({
   ...(await importOriginal<object>()),
   useNavigate: () => vi.fn(),
   useSearch: () => ({}),
-  Outlet: () => null,
+}));
+
+// The onboarding landing (L18) rides its own lazy chunk — a marker stands in for it.
+vi.mock('@/shared/components/OnboardingLanding/index.ts', () => ({
+  OnboardingLandingLazy: () => <div data-testid="onboarding-landing-stub" />,
 }));
 
 vi.mock('@/shared/hooks/useChannelAccounts/index.ts', () => ({
@@ -47,6 +53,7 @@ describe('AutomationsPage', () => {
     renderWithProviders(<AutomationsPage />);
     expect(await screen.findByTestId('automations-page')).toBeInTheDocument();
     expect(screen.queryByTestId('automations-list')).not.toBeInTheDocument();
+    expect(screen.getByTestId('onboarding-landing-stub')).toBeInTheDocument();
   });
 
   it('shows the fresh empty state for an account with no automations', async () => {

@@ -40,8 +40,14 @@ describe('AutomationRow', () => {
   it('opens the builder from the row button', async () => {
     const on = handlers();
     renderWithProviders(<AutomationRow row={row} index={0} swipe={false} {...on} />);
-    fireEvent.click(await screen.findByRole('button', { name: /send the guide/i }));
+    // The row also carries "More actions for Send the guide" — name the open button exactly.
+    fireEvent.click(
+      await screen.findByRole('button', { name: /^edit automation: send the guide$/i }),
+    );
     expect(on.onOpen).toHaveBeenCalled();
+    expect(
+      screen.getByRole('button', { name: /^more actions for send the guide$/i }),
+    ).toBeInTheDocument();
   });
 
   it('renders the swipe actions on narrow touch screens', async () => {
