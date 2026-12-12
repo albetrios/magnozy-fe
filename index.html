@@ -61,13 +61,14 @@
          signed in, the splash at rest on the OAuth hand-off (APP_SPLASH_SKIP,
          APP_BOOT_FRAME, APP_SPLASH_STATIC in app-splash.ts) -->
     <script src="/splash-init.js"></script>
-    <!-- Boot splash (KICKOFF §6.1; splash.md). Frames 1–4 — the mark, its halo,
-         the "M", the dot and the wordmark — are CSS keyframes here, so they play
-         before any JS. theme-init.js sets `.dark` and the look first, so every
-         colour is the theme's from the first frame. The
-         React slot (AppSplashSlot) fills `.app-splash-slot` with the greeting
-         block; the HTML carries no copy (Q-S1). src/lib/app-splash.ts decides the
-         exit. `position: fixed` can't introduce a scrollbar. -->
+    <!-- Boot splash (KICKOFF §6.1; app-loading.md, L19). The loader — the butter
+         zap tile bobbing beside the typing bubble — and the wordmark at the
+         top-start are CSS keyframes here, so they play before any JS.
+         theme-init.js sets `.dark` and the look first, so every colour is the
+         theme's from the first frame. The React slot (AppSplashSlot) fills
+         `.app-splash-slot` with the copy; the HTML carries none (Q-S1).
+         src/lib/app-splash.ts decides the exit. `position: fixed` can't
+         introduce a scrollbar. -->
     <style>
       /* Pre-paint fallbacks for the tokens the splash paints from: the app's
          one look (meepzo-aubergine-pastel in src/index.css). `:where()` keeps them
@@ -105,9 +106,9 @@
         flex-direction: column;
         align-items: center;
         justify-content: center;
-        gap: 22px;
+        gap: 0;
         overflow: hidden;
-        background: var(--color-card);
+        background: var(--color-background);
         /* Frame 7: out over 500ms ease, pointer events off at once. Keep in step
            with EXIT_FALLBACK_MS in src/lib/app-splash.ts. */
         transition:
@@ -164,6 +165,11 @@
         animation-duration: 900ms !important;
         animation-iteration-count: infinite !important;
       }
+      .app-splash-static #app-splash .app-splash-bob,
+      .app-splash-static #app-splash .app-splash-typing {
+        animation-duration: 1100ms !important;
+        animation-iteration-count: infinite !important;
+      }
       /* A signed-out cold load (no session hint): no splash at all — the visit
          ends on the login screen, so it opens on it. The frame that screen sits in
          paints first: the canvas, and the logo exactly where the header draws it
@@ -196,6 +202,9 @@
         flex: none;
         width: 28px;
         height: 28px;
+      }
+      .app-boot-frame-tile {
+        fill: var(--color-primary);
       }
       .app-boot-frame-letter {
         stroke: var(--color-primary-foreground);
@@ -231,57 +240,69 @@
           inset-inline-start: 2.5rem;
         }
       }
-      .app-splash-emblem {
-        position: relative;
-        flex: none;
-        display: block;
-        width: 64px;
-        height: 64px;
-      }
-      /* Frame 2: the halo — inset −10px, `rounded-3xl` (28px), brand-mark at 18% —
-         breathes once behind the mark. */
-      .app-splash-halo {
-        position: absolute;
-        inset: -10px;
-        border-radius: calc(var(--radius-lg) * 1.75);
-        background: color-mix(in oklab, var(--color-brand-mark) 18%, transparent);
-        opacity: 0;
-        animation: app-splash-halo 1400ms cubic-bezier(0.2, 0.8, 0.2, 1) 550ms both;
-      }
-      /* Frame 1: the product mark (L-59) — the same drawing as ProductMark and
-         public/app-icon.svg; a brand asset, so its corner is fixed. */
+      /* The loader (app-loading.md): the butter tile with the zap, bobbing, and
+         the ink typing bubble beside it — the row lands on its foot. The row
+         scales in from 2%, never 0 (First Contentful Paint, below). */
       .app-splash-mark {
-        position: relative;
-        display: block;
-        width: 64px;
-        height: 64px;
-        transform-origin: 50% 50%;
+        display: flex;
+        align-items: flex-end;
+        gap: 12px;
+        transform-origin: 50% 100%;
         animation: app-splash-mark 700ms cubic-bezier(0.2, 0.9, 0.25, 1.05) 50ms both;
       }
-      .app-splash-tile {
-        fill: var(--color-primary);
+      .app-splash-bob {
+        display: block;
+        animation: app-splash-bob 1100ms ease-in-out infinite alternate;
       }
-      /* Frame 2: the "M" draws. */
-      .app-splash-letter {
-        stroke: var(--color-primary-foreground);
-        stroke-dasharray: 40;
-        stroke-dashoffset: 40;
-        animation: app-splash-letter 700ms cubic-bezier(0.65, 0, 0.35, 1) 550ms forwards;
+      .app-splash-zap {
+        display: grid;
+        place-items: center;
+        width: 72px;
+        height: 72px;
+        border-radius: 22px;
+        transform: rotate(-6deg);
+        background: var(--color-tone-butter, oklch(0.92 0.13 95));
+        color: var(--color-tone-butter-foreground, oklch(0.2 0.04 295));
       }
-      /* Frame 3: the dot pops in from its own centre. */
-      .app-splash-dot {
-        fill: var(--color-brand-mark);
-        transform-origin: 21px 18.9px;
-        transform: scale(0);
-        animation: app-splash-dot 500ms cubic-bezier(0.34, 1.4, 0.64, 1) 1150ms forwards;
+      .app-splash-zap svg {
+        width: 32px;
+        height: 32px;
+      }
+      .app-splash-bubble {
+        display: flex;
+        gap: 6px;
+        margin-bottom: 8px;
+        padding: 16px 24px;
+        border-radius: 22px 22px 22px 7px;
+        background: var(--color-foreground);
+      }
+      [dir='rtl'] .app-splash-bubble {
+        border-radius: 22px 22px 7px 22px;
+      }
+      .app-splash-typing {
+        display: block;
+        width: 9px;
+        height: 9px;
+        border-radius: 50%;
+        background: var(--color-background);
+        animation: app-splash-dotjump 1100ms ease-in-out infinite;
+      }
+      .app-splash-typing:nth-child(2) {
+        animation-delay: 160ms;
+      }
+      .app-splash-typing:nth-child(3) {
+        animation-delay: 320ms;
       }
       /* Frame 4: the wordmark rises out of a blur. The brand face, not the
          theme's body font, so it never changes face mid-boot. */
       .app-splash-word {
+        position: absolute;
+        top: 20px;
+        inset-inline-start: 24px;
         display: inline-flex;
         align-items: baseline;
         font:
-          600 34px/1 'Bricolage Grotesque',
+          600 19px/1 'Bricolage Grotesque',
           ui-sans-serif,
           system-ui,
           sans-serif;
@@ -326,7 +347,7 @@
         flex-direction: column;
         align-items: center;
         min-height: 57px;
-        margin-top: 2px;
+        margin-top: 26px;
       }
       /* Frame 5: the greeting block rises at 1,900ms. The slot shifts the beat
          (`--app-splash-block-delay`) when the session lands later, so the block
@@ -343,33 +364,8 @@
         flex-direction: column;
         align-items: center;
         gap: 8px;
-      }
-      /* Frame 6: 150ms after the block (2,050ms on the beat) the ticker steps
-         through its three lines while the wordmark's "o" turns. */
-      .app-splash-ticker {
-        display: block;
-        height: 18px;
-        overflow: hidden;
-      }
-      .app-splash-reel {
-        display: flex;
-        flex-direction: column;
-        align-items: center;
-        animation: app-splash-tick 1500ms cubic-bezier(0.65, 0, 0.35, 1)
-          calc(var(--app-splash-block-delay, 1900ms) + 150ms) both;
-      }
-      .app-splash-step {
-        display: flex;
-        align-items: center;
-        gap: 6px;
-        height: 18px;
-        white-space: nowrap;
-      }
-      .app-splash-step-dot {
-        flex: none;
-        width: 6px;
-        height: 6px;
-        border-radius: 50%;
+        max-width: 22rem;
+        padding-inline: 20px;
       }
       .app-splash-notice {
         display: flex;
@@ -394,36 +390,24 @@
           transform: none;
         }
       }
-      @keyframes app-splash-halo {
-        0% {
-          opacity: 0;
-          transform: scale(0.7);
-        }
-        40% {
-          opacity: 1;
-        }
-        100% {
-          opacity: 0;
-          transform: scale(1.25);
-        }
-      }
-      @keyframes app-splash-letter {
+      @keyframes app-splash-bob {
         from {
-          stroke-dashoffset: 40;
+          transform: translateY(5px);
         }
         to {
-          stroke-dashoffset: 0;
+          transform: translateY(-7px);
         }
       }
-      @keyframes app-splash-dot {
-        0% {
-          transform: scale(0);
-        }
-        60% {
-          transform: scale(1.25);
-        }
+      @keyframes app-splash-dotjump {
+        0%,
+        60%,
         100% {
-          transform: scale(1);
+          opacity: 0.45;
+          transform: none;
+        }
+        30% {
+          opacity: 1;
+          transform: translateY(-6px);
         }
       }
       @keyframes app-splash-word {
@@ -453,22 +437,8 @@
           transform: rotate(360deg);
         }
       }
-      @keyframes app-splash-tick {
-        0%,
-        30% {
-          transform: translateY(0);
-        }
-        40%,
-        66% {
-          transform: translateY(-18px);
-        }
-        76%,
-        100% {
-          transform: translateY(-36px);
-        }
-      }
-      /* Reduced motion: every frame lands at once — mark, wordmark, greeting and
-         "All set" — and the exit is a cut. The loader alone keeps moving, slower
+      /* Reduced motion: every frame lands at once — loader row, wordmark and the
+         copy — and the exit is a cut. The loader alone keeps moving, slower
          (index.css's rule for the Spinner): one standing still reads as a hang. */
       @media (prefers-reduced-motion: reduce) {
         #app-splash,
@@ -482,12 +452,13 @@
         }
         /* The block can land when the exit is already due: draw its end state
            outright rather than race even a 1ms animation to the next frame. */
-        .app-splash-block,
-        .app-splash-reel {
+        .app-splash-block {
           animation: none !important;
         }
-        .app-splash-reel {
-          transform: translateY(-36px);
+        /* app-loading.md: under reduced motion the tile and the dots stand still. */
+        .app-splash-bob,
+        .app-splash-typing {
+          animation: none !important;
         }
         #app-splash .app-splash-ring,
         .app-splash-static #app-splash .app-splash-ring {
@@ -507,25 +478,6 @@
          `role="status"` carries the English label until the React slot swaps in
          the translated one; everything drawn inside is decorative. -->
     <div id="app-splash" role="status" aria-label="Loading {{PRODUCT_NAME}}">
-      <span data-testid="app-splash-mark" class="app-splash-emblem" aria-hidden="true">
-        <span class="app-splash-halo"></span>
-        <svg
-          class="app-splash-mark"
-          xmlns="http://www.w3.org/2000/svg"
-          viewBox="0 0 28 28"
-        >
-          <rect width="28" height="28" rx="8" class="app-splash-tile" />
-          <path
-            d="M6.6 19V9.4l5 6 5-6V19"
-            fill="none"
-            stroke-width="2.6"
-            stroke-linecap="round"
-            stroke-linejoin="round"
-            class="app-splash-letter"
-          />
-          <circle cx="21" cy="18.9" r="2.1" class="app-splash-dot" />
-        </svg>
-      </span>
       <span
         data-testid="app-splash-wordmark"
         class="app-splash-word"
@@ -533,6 +485,30 @@
         dir="ltr"
         >{{PRODUCT_WORDMARK}}</span
       >
+      <span data-testid="app-splash-mark" class="app-splash-mark" aria-hidden="true">
+        <span class="app-splash-bob">
+          <span class="app-splash-zap">
+            <svg
+              xmlns="http://www.w3.org/2000/svg"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            >
+              <path
+                d="M4 14a1 1 0 0 1-.78-1.63l9.9-10.2a.5.5 0 0 1 .86.46l-1.92 6.02A1 1 0 0 0 13 10h7a1 1 0 0 1 .78 1.63l-9.9 10.2a.5.5 0 0 1-.86-.46l1.92-6.02A1 1 0 0 0 11 14z"
+              />
+            </svg>
+          </span>
+        </span>
+        <span class="app-splash-bubble">
+          <span class="app-splash-typing"></span>
+          <span class="app-splash-typing"></span>
+          <span class="app-splash-typing"></span>
+        </span>
+      </span>
       <div class="app-splash-slot"></div>
     </div>
     <!-- The signed-out first paint (APP_BOOT_FRAME): the frame the screen sits in,
@@ -544,7 +520,7 @@
           xmlns="http://www.w3.org/2000/svg"
           viewBox="0 0 28 28"
         >
-          <rect width="28" height="28" rx="8" class="app-splash-tile" />
+          <rect width="28" height="28" rx="8" class="app-boot-frame-tile" />
           <path
             d="M6.6 19V9.4l5 6 5-6V19"
             fill="none"

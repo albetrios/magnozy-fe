@@ -14,15 +14,12 @@ export const SPLASH_NS = I18N_NAMESPACES.common;
  */
 export const SPLASH_KEYS = {
   label: 'splash.label',
-  greeting: {
-    morning: 'splash.greeting.morning',
-    afternoon: 'splash.greeting.afternoon',
-    evening: 'splash.greeting.evening',
-  },
-  ticker: {
-    opening: 'splash.ticker.opening',
-    syncing: 'splash.ticker.syncing',
-    ready: 'splash.ticker.ready',
+  title: 'splash.title',
+  sub: 'splash.sub',
+  slow: 'splash.slow',
+  timeout: {
+    message: 'splash.timeout.message',
+    reload: 'splash.timeout.reload',
   },
   offline: {
     message: 'splash.offline.message',
@@ -30,12 +27,20 @@ export const SPLASH_KEYS = {
   },
 } as const;
 
+/**
+ * app-loading.md / D45: the slow line after 8 s, and after 15 s the error
+ * notice with Reload (the boot is taking too long to be worth waiting on).
+ */
+export const SPLASH_SLOW_AT_MS = 8000;
+export const SPLASH_TIMEOUT_AT_MS = 15_000;
+
 /** Stable hooks for the slot's regions (`fe-e2e-testids`). */
 export const SPLASH_TEST_IDS = {
   block: 'app-splash-block',
-  greeting: 'app-splash-greeting',
+  title: 'app-splash-title',
   progress: 'app-splash-progress',
-  ticker: 'app-splash-ticker',
+  slow: 'app-splash-slow',
+  timeout: 'app-splash-timeout',
   offline: 'app-splash-offline',
   retry: 'app-splash-retry',
 } as const;
