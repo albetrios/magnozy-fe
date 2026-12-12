@@ -8,7 +8,7 @@
 // Every colour the splash paints comes from index.html's pre-paint fallbacks
 // and the stylesheet's own blocks.
 var root = document.documentElement;
-root.dataset.theme = 'meepzo-zinc-pastel';
+root.dataset.theme = 'meepzo-aubergine-pastel';
 try {
   var raw = localStorage.getItem('theme-preference');
   var stored = raw ? JSON.parse(raw) : {};

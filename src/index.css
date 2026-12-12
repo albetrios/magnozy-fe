@@ -176,7 +176,7 @@
 
   /* Neutral steps between the shadcn ones — the app screens draw with a
      13-step ramp. Stock (achromatic) defaults here and in `.dark`; the
-     meepzo-zinc-pastel preset sets its zinc values. */
+     meepzo-aubergine-pastel preset sets its aubergine values. */
   --color-canvas: oklch(0.985 0 0);
   --color-muted-strong: oklch(0.945 0 0);
   --color-border-strong: oklch(0.87 0 0);
@@ -202,6 +202,18 @@
   --color-channel-instagram-tint: oklch(0.95 0.03 350);
   --color-channel-instagram-foreground: oklch(0.48 0.13 350);
   --color-now-indicator: oklch(0.62 0.18 25);
+  /* Product accents (launch preset, KICKOFF §3.1): the switch's on fill, the
+     live-soft tint, the nav count pills (live = lilac-grey, unread = pink),
+     the paused status dot (decorative — its label carries the meaning, D21),
+     links and the CTA hard-shadow ink. The preset sets the real values. */
+  --color-switch-on: oklch(0.638 0.147 156.9);
+  --color-success-tint: oklch(0.943 0.04 160.1);
+  --color-count-live: oklch(0.887 0.046 296.6);
+  --color-count-unread: oklch(0.701 0.2 6.6);
+  --color-status-paused: oklch(0.834 0.158 89);
+  --color-link: oklch(0.372 0.154 285);
+  --color-link-hover: oklch(0.496 0.217 283.6);
+  --color-hard: oklch(0.145 0 0);
   --color-presence-online: oklch(0.65 0.14 150);
 
   /* Section tones — one per nav section. bg + ink (`-foreground`) + line
@@ -599,62 +611,94 @@
   --color-tone-slate-border: oklch(0.4 0.024 255);
 }
 
-/* ── The app's one look: Meepzo Zinc Pastel (`meepzo-zinc-pastel`) ──
+/* ── The app's one look: Meepzo Aubergine Pastel (`meepzo-aubergine-pastel`) ──
    `public/theme-init.js` and `applyTheme()` put it on <html>. It sets every
    surface token. Light here (also what prints), dark below.
-   Values: the design's preset (`preset.md`, prototype H:11 / H:12) —
-   KICKOFF §3.1. */
-[data-theme='meepzo-zinc-pastel'] {
-  --color-background: oklch(1 0 0);
-  --color-foreground: oklch(0.141 0.004 285.8);
+   Values: the design's preset (`preset.md`, prototype H:254 / H:255, the
+   consistency standard H:1049–1057), hex → OKLCH computed in code —
+   iterations/launch-2026-12-12-ntwn/plans/reading/A-foundation.md §3.1.
+   Prototype var → token: paper → background, card → card/popover, canvas →
+   canvas, ink → foreground/ring (D27), pri → primary, pri-soft/pri-deep →
+   accent pair, muted → muted-foreground, faint → disabled, line → border,
+   line2 → muted, live → success, danger → destructive. The pastels (lilac,
+   mint, butter, blush, sky) are the section tones with their tag inks. */
+[data-theme='meepzo-aubergine-pastel'] {
+  --color-background: oklch(0.968 0.01 305.4);
+  --color-foreground: oklch(0.227 0.048 295.2);
   --color-card: oklch(1 0 0);
-  --color-card-foreground: oklch(0.141 0.004 285.8);
+  --color-card-foreground: oklch(0.227 0.048 295.2);
   --color-popover: oklch(1 0 0);
-  --color-popover-foreground: oklch(0.141 0.004 285.8);
-  --color-canvas: oklch(0.985 0 0);
-  --color-primary: oklch(0.21 0.006 285.9);
-  --color-primary-foreground: oklch(0.985 0 0);
-  --color-secondary: oklch(0.967 0.001 286.4);
-  --color-secondary-foreground: oklch(0.21 0.006 285.9);
-  --color-muted: oklch(0.967 0.001 286.4);
-  --color-muted-foreground: oklch(0.552 0.014 285.9);
-  --color-muted-strong: oklch(0.953 0.003 286.3);
-  --color-muted-foreground-strong: oklch(0.442 0.015 285.8);
-  --color-foreground-soft: oklch(0.37 0.012 285.8);
-  --color-accent: oklch(0.967 0.001 286.4);
-  --color-accent-foreground: oklch(0.141 0.004 285.8);
-  --color-border: oklch(0.92 0.004 286.3);
-  --color-border-strong: oklch(0.871 0.005 286.3);
-  --color-input: oklch(0.92 0.004 286.3);
-  --color-disabled: oklch(0.712 0.013 286.1);
-  --color-ring: oklch(0.21 0.006 285.9);
-  --color-destructive: oklch(0.53 0.2 25);
+  --color-popover-foreground: oklch(0.227 0.048 295.2);
+  --color-canvas: oklch(0.945 0.018 303.4);
+  --color-primary: oklch(0.279 0.082 291.2);
+  --color-primary-foreground: oklch(1 0 0);
+  --color-secondary: oklch(0.959 0.002 299.1);
+  --color-secondary-foreground: oklch(0.279 0.082 291.2);
+  --color-muted: oklch(0.959 0.002 299.1);
+  --color-muted-foreground: oklch(0.458 0.049 296.7);
+  --color-muted-strong: oklch(0.935 0.012 300);
+  --color-muted-foreground-strong: oklch(0.38 0.05 296.5);
+  --color-foreground-soft: oklch(0.32 0.05 296);
+  --color-accent: oklch(0.927 0.04 296.7);
+  --color-accent-foreground: oklch(0.372 0.154 285);
+  --color-border: oklch(0.911 0.004 299.1);
+  --color-border-strong: oklch(0.86 0.012 299);
+  --color-input: oklch(0.911 0.004 299.1);
+  --color-disabled: oklch(0.57 0.046 297.1);
+  --color-ring: oklch(0.227 0.048 295.2);
+  --color-destructive: oklch(0.53 0.186 19.9);
   --color-destructive-foreground: oklch(1 0 0);
-  --color-success: oklch(0.52 0.12 150);
+  --color-success: oklch(0.512 0.117 157.4);
   --color-success-foreground: oklch(1 0 0);
-  /* Warning and info are the design's PAIRS — a pale fill with an ink — so a
-     single-colour use reads `-foreground` (or a tone dot), never the fill. */
-  --color-warning: oklch(0.935 0.06 85);
-  --color-warning-foreground: oklch(0.38 0.085 65);
-  --color-info: oklch(0.925 0.04 235);
-  --color-info-foreground: oklch(0.37 0.08 235);
-  /* The text-bearing brand colour is the ink (the logo green is non-text). */
-  --color-brand: oklch(0.21 0.006 285.9);
-  --color-brand-foreground: oklch(0.985 0 0);
-  --color-overlay: oklch(0.141 0.004 285.8);
-  --color-chart-1: oklch(0.52 0.12 150);
-  --color-chart-2: oklch(0.68 0.09 235);
-  --color-chart-3: oklch(0.74 0.11 75);
-  --color-chart-4: oklch(0.68 0.1 295);
-  --color-chart-5: oklch(0.68 0.1 20);
-  --color-sidebar: oklch(0.985 0 0);
-  --color-sidebar-foreground: oklch(0.141 0.004 285.8);
-  --color-sidebar-primary: oklch(0.21 0.006 285.9);
-  --color-sidebar-primary-foreground: oklch(0.985 0 0);
-  --color-sidebar-accent: oklch(0.967 0.001 286.4);
-  --color-sidebar-accent-foreground: oklch(0.141 0.004 285.8);
-  --color-sidebar-border: oklch(0.92 0.004 286.3);
-  --color-sidebar-ring: oklch(0.21 0.006 285.9);
+  /* Warning and info are the design's PAIRS — a pastel fill with its tag ink
+     (butter, sky) — so a single-colour use reads `-foreground`, never the fill. */
+  --color-warning: oklch(0.924 0.115 93.9);
+  --color-warning-foreground: oklch(0.399 0.082 84.4);
+  --color-info: oklch(0.879 0.06 257.8);
+  --color-info-foreground: oklch(0.39 0.135 262.9);
+  /* The text-bearing brand colour is `pri` (the aubergine); it is the same in
+     both modes, so the brand panel and boot frame never flip. */
+  --color-brand: oklch(0.279 0.082 291.2);
+  --color-brand-foreground: oklch(1 0 0);
+  --color-brand-mark: oklch(0.834 0.093 295.4);
+  --color-brand-mark-strong: oklch(0.372 0.154 285);
+  /* Scrim: the design's rgba(20,12,40) overlay. */
+  --color-overlay: oklch(0.17 0.05 295);
+  /* Charts: pri-deep, live, then the butter / blush / sky tag inks. */
+  --color-chart-1: oklch(0.372 0.154 285);
+  --color-chart-2: oklch(0.512 0.117 157.4);
+  --color-chart-3: oklch(0.399 0.082 84.4);
+  --color-chart-4: oklch(0.386 0.135 5.9);
+  --color-chart-5: oklch(0.39 0.135 262.9);
+  --color-sidebar: oklch(1 0 0);
+  --color-sidebar-foreground: oklch(0.227 0.048 295.2);
+  --color-sidebar-primary: oklch(0.279 0.082 291.2);
+  --color-sidebar-primary-foreground: oklch(1 0 0);
+  --color-sidebar-accent: oklch(0.927 0.04 296.7);
+  --color-sidebar-accent-foreground: oklch(0.372 0.154 285);
+  --color-sidebar-border: oklch(0.911 0.004 299.1);
+  --color-sidebar-ring: oklch(0.227 0.048 295.2);
+  /* The design's pastels as the section tones (tag fill + tag ink, H:5128–5131):
+     lavender = lilac, mint, butter, blush, sky. */
+  --color-tone-lavender: oklch(0.834 0.093 295.4);
+  --color-tone-lavender-foreground: oklch(0.317 0.136 283.6);
+  --color-tone-mint: oklch(0.894 0.071 159);
+  --color-tone-mint-foreground: oklch(0.363 0.078 158.4);
+  --color-tone-butter: oklch(0.924 0.115 93.9);
+  --color-tone-butter-foreground: oklch(0.399 0.082 84.4);
+  --color-tone-blush: oklch(0.874 0.073 359.3);
+  --color-tone-blush-foreground: oklch(0.386 0.135 5.9);
+  --color-tone-sky: oklch(0.879 0.06 257.8);
+  --color-tone-sky-foreground: oklch(0.39 0.135 262.9);
+  /* Product accents the shell and lists draw (semantic names, no hex in TSX). */
+  --color-switch-on: oklch(0.638 0.147 156.9);
+  --color-success-tint: oklch(0.943 0.04 160.1);
+  --color-count-live: oklch(0.887 0.046 296.6);
+  --color-count-unread: oklch(0.701 0.2 6.6);
+  --color-status-paused: oklch(0.834 0.158 89);
+  --color-link: oklch(0.372 0.154 285);
+  --color-link-hover: oklch(0.496 0.217 283.6);
+  --color-hard: oklch(0.227 0.048 295.2);
   /* Elevation (axis `soft`, separation `border`): the design's shadows, the
      same in both modes, applied to the [data-slot] surfaces below. */
   --elevation-card: 0 1px 2px oklch(0 0 0 / 0.04), 0 4px 16px -8px oklch(0 0 0 / 0.06);
@@ -669,90 +713,111 @@
   --elevation-tray: 0 12px 32px oklch(0 0 0 / 0.14);
   --elevation-fab: 0 10px 28px -8px oklch(0 0 0 / 0.45);
 }
-[dir='rtl'][data-theme='meepzo-zinc-pastel'] {
+[dir='rtl'][data-theme='meepzo-aubergine-pastel'] {
   --elevation-drawer: 16px 0 40px oklch(0 0 0 / 0.16);
 }
 /* Dark is screen-only, as in the design: printing always uses the light
-   tokens. Brand, overlay and charts 2–5 do not change. */
+   tokens. Brand, overlay and the product accents (count pills, paused dot,
+   switch) do not change. */
 @media screen {
-  .dark[data-theme='meepzo-zinc-pastel'] {
+  .dark[data-theme='meepzo-aubergine-pastel'] {
     color-scheme: dark;
-    --color-background: oklch(0.193 0.006 285.8);
-    --color-foreground: oklch(0.985 0 0);
-    --color-card: oklch(0.193 0.006 285.8);
-    --color-card-foreground: oklch(0.985 0 0);
-    --color-popover: oklch(0.193 0.006 285.8);
-    --color-popover-foreground: oklch(0.985 0 0);
-    --color-canvas: oklch(0.165 0.004 285.9);
-    --color-primary: oklch(0.967 0.001 286.4);
-    --color-primary-foreground: oklch(0.165 0.004 285.9);
-    --color-secondary: oklch(0.237 0.008 285.8);
-    --color-secondary-foreground: oklch(0.967 0.001 286.4);
-    --color-muted: oklch(0.237 0.008 285.8);
-    --color-muted-foreground: oklch(0.699 0.013 286.1);
-    --color-muted-strong: oklch(0.258 0.007 285.9);
-    --color-muted-foreground-strong: oklch(0.772 0.011 286.1);
-    --color-foreground-soft: oklch(0.859 0.008 286.2);
-    --color-accent: oklch(0.237 0.008 285.8);
-    --color-accent-foreground: oklch(0.985 0 0);
-    --color-border: oklch(0.295 0.009 285.8);
-    --color-border-strong: oklch(0.351 0.01 285.9);
-    --color-input: oklch(0.295 0.009 285.8);
-    --color-disabled: oklch(0.474 0.013 285.9);
-    --color-ring: oklch(0.967 0.001 286.4);
-    --color-destructive: oklch(0.67 0.2 25);
-    --color-destructive-foreground: oklch(0.193 0.006 285.8);
-    --color-success: oklch(0.66 0.12 150);
-    --color-success-foreground: oklch(0.193 0.006 285.8);
-    --color-warning: oklch(0.255 0.042 85);
-    --color-warning-foreground: oklch(0.855 0.064 65);
-    --color-info: oklch(0.265 0.028 235);
-    --color-info-foreground: oklch(0.86 0.06 235);
-    --color-chart-1: oklch(0.66 0.12 150);
-    --color-sidebar: oklch(0.165 0.004 285.9);
-    --color-sidebar-foreground: oklch(0.985 0 0);
-    --color-sidebar-primary: oklch(0.967 0.001 286.4);
-    --color-sidebar-primary-foreground: oklch(0.165 0.004 285.9);
-    --color-sidebar-accent: oklch(0.237 0.008 285.8);
-    --color-sidebar-accent-foreground: oklch(0.985 0 0);
-    --color-sidebar-border: oklch(0.295 0.009 285.8);
-    --color-sidebar-ring: oklch(0.967 0.001 286.4);
+    --color-background: oklch(0.19 0.028 296.7);
+    --color-foreground: oklch(0.958 0.023 299.4);
+    --color-card: oklch(0.233 0.044 294.7);
+    --color-card-foreground: oklch(0.958 0.023 299.4);
+    --color-popover: oklch(0.233 0.044 294.7);
+    --color-popover-foreground: oklch(0.958 0.023 299.4);
+    --color-canvas: oklch(0.176 0.027 297.7);
+    --color-primary: oklch(0.834 0.093 295.4);
+    --color-primary-foreground: oklch(0.227 0.048 295.2);
+    --color-secondary: oklch(0.288 0.04 295.8);
+    --color-secondary-foreground: oklch(0.958 0.023 299.4);
+    --color-muted: oklch(0.288 0.04 295.8);
+    --color-muted-foreground: oklch(0.774 0.043 299.1);
+    --color-muted-strong: oklch(0.31 0.045 296);
+    --color-muted-foreground-strong: oklch(0.85 0.035 299);
+    --color-foreground-soft: oklch(0.9 0.03 299);
+    --color-accent: oklch(0.344 0.052 295.2);
+    --color-accent-foreground: oklch(0.908 0.051 297.7);
+    --color-border: oklch(0.35 0.035 296.5);
+    --color-border-strong: oklch(0.42 0.04 296.5);
+    --color-input: oklch(0.35 0.035 296.5);
+    --color-disabled: oklch(0.64 0.051 297.1);
+    --color-ring: oklch(0.958 0.023 299.4);
+    --color-destructive: oklch(0.761 0.142 20.9);
+    --color-destructive-foreground: oklch(0.227 0.048 295.2);
+    --color-success: oklch(0.859 0.115 158);
+    --color-success-foreground: oklch(0.227 0.048 295.2);
+    --color-warning: oklch(0.3 0.05 90);
+    --color-warning-foreground: oklch(0.924 0.115 93.9);
+    --color-info: oklch(0.3 0.04 258);
+    --color-info-foreground: oklch(0.879 0.06 257.8);
+    --color-chart-1: oklch(0.834 0.093 295.4);
+    --color-chart-2: oklch(0.859 0.115 158);
+    --color-chart-3: oklch(0.924 0.115 93.9);
+    --color-chart-4: oklch(0.874 0.073 359.3);
+    --color-chart-5: oklch(0.879 0.06 257.8);
+    --color-sidebar: oklch(0.233 0.044 294.7);
+    --color-sidebar-foreground: oklch(0.958 0.023 299.4);
+    --color-sidebar-primary: oklch(0.834 0.093 295.4);
+    --color-sidebar-primary-foreground: oklch(0.227 0.048 295.2);
+    --color-sidebar-accent: oklch(0.344 0.052 295.2);
+    --color-sidebar-accent-foreground: oklch(0.908 0.051 297.7);
+    --color-sidebar-border: oklch(0.35 0.035 296.5);
+    --color-sidebar-ring: oklch(0.958 0.023 299.4);
+    /* Dark tags: the pastel at 84% over black, the tag ink = the pastel's
+       dark-mode partner (H:115). */
+    --color-tone-lavender: oklch(0.72 0.08 295.4);
+    --color-tone-lavender-foreground: oklch(0.2 0.06 285);
+    --color-tone-mint: oklch(0.77 0.062 159);
+    --color-tone-mint-foreground: oklch(0.2 0.045 158);
+    --color-tone-butter: oklch(0.8 0.1 93.9);
+    --color-tone-butter-foreground: oklch(0.22 0.05 84);
+    --color-tone-blush: oklch(0.755 0.063 359.3);
+    --color-tone-blush-foreground: oklch(0.21 0.07 6);
+    --color-tone-sky: oklch(0.76 0.052 257.8);
+    --color-tone-sky-foreground: oklch(0.21 0.07 263);
+    --color-success-tint: oklch(0.3 0.045 158);
+    --color-link: oklch(0.908 0.051 297.7);
+    --color-link-hover: oklch(0.834 0.093 295.4);
+    --color-hard: oklch(0 0 0);
   }
   /* Light-pinned panels (the bulk-actions bar, the photo viewer, photo
-     captions): in dark mode they keep the light ramp, with primary one step
-     softer (#27272a) — the design's H:14 rule. */
-  .dark[data-theme='meepzo-zinc-pastel'] [data-surface='light-pinned'] {
+     captions): in dark mode they keep the light ramp — the light preset's
+     own values. */
+  .dark[data-theme='meepzo-aubergine-pastel'] [data-surface='light-pinned'] {
     color-scheme: light;
     --color-background: oklch(1 0 0);
-    --color-foreground: oklch(0.141 0.004 285.8);
+    --color-foreground: oklch(0.227 0.048 295.2);
     --color-card: oklch(1 0 0);
-    --color-card-foreground: oklch(0.141 0.004 285.8);
+    --color-card-foreground: oklch(0.227 0.048 295.2);
     --color-popover: oklch(1 0 0);
-    --color-popover-foreground: oklch(0.141 0.004 285.8);
-    --color-canvas: oklch(0.985 0 0);
-    --color-primary: oklch(0.274 0.005 286);
-    --color-primary-foreground: oklch(0.985 0 0);
-    --color-secondary: oklch(0.967 0.001 286.4);
-    --color-secondary-foreground: oklch(0.274 0.005 286);
-    --color-muted: oklch(0.967 0.001 286.4);
-    --color-muted-foreground: oklch(0.552 0.014 285.9);
-    --color-muted-strong: oklch(0.953 0.003 286.3);
-    --color-muted-foreground-strong: oklch(0.442 0.015 285.8);
-    --color-foreground-soft: oklch(0.37 0.012 285.8);
-    --color-accent: oklch(0.967 0.001 286.4);
-    --color-accent-foreground: oklch(0.141 0.004 285.8);
-    --color-border: oklch(0.92 0.004 286.3);
-    --color-border-strong: oklch(0.871 0.005 286.3);
-    --color-input: oklch(0.92 0.004 286.3);
-    --color-disabled: oklch(0.712 0.013 286.1);
-    --color-ring: oklch(0.274 0.005 286);
+    --color-popover-foreground: oklch(0.227 0.048 295.2);
+    --color-canvas: oklch(0.945 0.018 303.4);
+    --color-primary: oklch(0.279 0.082 291.2);
+    --color-primary-foreground: oklch(1 0 0);
+    --color-secondary: oklch(0.959 0.002 299.1);
+    --color-secondary-foreground: oklch(0.279 0.082 291.2);
+    --color-muted: oklch(0.959 0.002 299.1);
+    --color-muted-foreground: oklch(0.458 0.049 296.7);
+    --color-muted-strong: oklch(0.935 0.012 300);
+    --color-muted-foreground-strong: oklch(0.38 0.05 296.5);
+    --color-foreground-soft: oklch(0.32 0.05 296);
+    --color-accent: oklch(0.927 0.04 296.7);
+    --color-accent-foreground: oklch(0.372 0.154 285);
+    --color-border: oklch(0.911 0.004 299.1);
+    --color-border-strong: oklch(0.86 0.012 299);
+    --color-input: oklch(0.911 0.004 299.1);
+    --color-disabled: oklch(0.57 0.046 297.1);
+    --color-ring: oklch(0.227 0.048 295.2);
   }
 }
 /* Surfaces — the design's shadows on the platform slots. */
-[data-theme='meepzo-zinc-pastel'] [data-slot='card'] {
+[data-theme='meepzo-aubergine-pastel'] [data-slot='card'] {
   box-shadow: var(--elevation-card);
 }
-[data-theme='meepzo-zinc-pastel']
+[data-theme='meepzo-aubergine-pastel']
   :is(
     [data-slot='popover-content'],
     [data-slot='select-content'],
@@ -760,27 +825,27 @@
   ) {
   box-shadow: var(--elevation-panel);
 }
-[data-theme='meepzo-zinc-pastel']
+[data-theme='meepzo-aubergine-pastel']
   :is([data-slot='dropdown-menu-content'], [data-slot='dropdown-menu-sub-content']) {
   box-shadow: var(--elevation-menu);
 }
-[data-theme='meepzo-zinc-pastel']
+[data-theme='meepzo-aubergine-pastel']
   :is([data-slot='dialog-content'], [data-slot='alert-dialog-content']) {
   box-shadow: var(--elevation-dialog);
 }
 /* Every confirm opens as a panel at the inline end (from `md`, `ConfirmPanel`):
    a drawer's shadow, not a centred dialog's. */
-[data-theme='meepzo-zinc-pastel']
+[data-theme='meepzo-aubergine-pastel']
   [data-slot='alert-dialog-content'][data-layout='panel'] {
   box-shadow: var(--elevation-drawer);
 }
-[data-theme='meepzo-zinc-pastel'] [data-slot='floating-edge'] {
+[data-theme='meepzo-aubergine-pastel'] [data-slot='floating-edge'] {
   box-shadow: var(--elevation-close);
 }
 /* Drawers (H:882) lift off the page from `md` up; below it the record drawer
    is the full screen and casts nothing (H:26), so the rule stops there. */
 @media (min-width: 48rem) {
-  [data-theme='meepzo-zinc-pastel'] [data-slot='sheet-content'] {
+  [data-theme='meepzo-aubergine-pastel'] [data-slot='sheet-content'] {
     box-shadow: var(--elevation-drawer);
   }
 }
@@ -789,7 +854,7 @@
    1.15:1 against the page (WCAG 1.4.11). Controls whose own fill IS their
    state (switch, checkbox) keep it. `:where()`, not `:is()`: the element list
    adds no weight, and `:is()` lists are reserved for single-slot axis lists. */
-[data-theme='meepzo-zinc-pastel']
+[data-theme='meepzo-aubergine-pastel']
   :where(button, a, [role='tab'], [role='option'], [tabindex]:not([tabindex='-1'])):not(
     [role='switch'],
     [role='checkbox'],
@@ -799,23 +864,23 @@
   background-color: var(--color-muted-strong);
   color: var(--color-primary);
 }
-[data-theme='meepzo-zinc-pastel'] body {
+[data-theme='meepzo-aubergine-pastel'] body {
   letter-spacing: -0.005em;
 }
-[data-theme='meepzo-zinc-pastel'] ::selection {
+[data-theme='meepzo-aubergine-pastel'] ::selection {
   background-color: var(--color-border);
 }
 /* Scrollbars: a pill thumb one step stronger than the app default. */
-[data-theme='meepzo-zinc-pastel'] * {
+[data-theme='meepzo-aubergine-pastel'] * {
   scrollbar-color: var(--color-border-strong) transparent;
 }
-[data-theme='meepzo-zinc-pastel'] *:hover {
+[data-theme='meepzo-aubergine-pastel'] *:hover {
   scrollbar-color: var(--color-muted-foreground) transparent;
 }
-[data-theme='meepzo-zinc-pastel'] *::-webkit-scrollbar-thumb {
+[data-theme='meepzo-aubergine-pastel'] *::-webkit-scrollbar-thumb {
   background-color: var(--color-border-strong);
 }
-[data-theme='meepzo-zinc-pastel'] *::-webkit-scrollbar-thumb:hover {
+[data-theme='meepzo-aubergine-pastel'] *::-webkit-scrollbar-thumb:hover {
   background-color: var(--color-disabled);
 }
 

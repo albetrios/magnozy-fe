@@ -9,7 +9,7 @@ hooks in `src/index.css`**. Use this when context is fresh or after a long break
 **one axis at a time**, same method we used for **corner radius + shape**.
 
 > **Status (2026-10, L-65): the Appearance studio is retired.** The app wears one look,
-> `meepzo-zinc-pastel`, in light or dark; nothing varies the axes at runtime any more, and
+> `meepzo-aubergine-pastel`, in light or dark; nothing varies the axes at runtime any more, and
 > each renders at the launch's default (`docs/reference/theming.md` → _The axes, at the
 > launch's defaults_). The procedure still applies — a surface that bypasses a token is
 > wrong under the one look too — but an axis's other values can only be previewed by

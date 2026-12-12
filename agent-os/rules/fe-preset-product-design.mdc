@@ -35,7 +35,7 @@ dense product UI that relies on the axis tokens, read:
 ## The launch's defaults
 
 The Appearance studio and Shuffle are retired (2026-10): the app wears one look,
-`meepzo-zinc-pastel`, and every axis renders at its default — comfortable
+`meepzo-aubergine-pastel`, and every axis renders at its default — comfortable
 density, the default type scale, normal contrast. Do not change a default without
 updating the doc + `validate:theme-catalog`.
 

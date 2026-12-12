@@ -70,31 +70,31 @@
          exit. `position: fixed` can't introduce a scrollbar. -->
     <style>
       /* Pre-paint fallbacks for the tokens the splash paints from: the app's
-         one look (meepzo-zinc-pastel in src/index.css). `:where()` keeps them
+         one look (meepzo-aubergine-pastel in src/index.css). `:where()` keeps them
          at zero specificity — the stylesheet's own `:root`, `.dark` and look
          blocks win as soon as it has loaded. theme-init.js writes no inline
          token, so nothing outranks them. Keep in step with the look's blocks. */
       :where(html) {
-        --color-background: oklch(1 0 0);
+        --color-background: oklch(0.968 0.01 305.4);
         --color-card: oklch(1 0 0);
-        --color-foreground: oklch(0.141 0.004 285.8);
-        --color-primary: oklch(0.21 0.006 285.9);
-        --color-primary-foreground: oklch(0.985 0 0);
-        --color-brand-mark: oklch(0.72 0.14 150);
-        --color-brand-mark-strong: oklch(0.6 0.14 150);
-        --color-canvas: oklch(0.985 0 0);
-        --color-muted: oklch(0.967 0.001 286.4);
+        --color-foreground: oklch(0.227 0.048 295.2);
+        --color-primary: oklch(0.279 0.082 291.2);
+        --color-primary-foreground: oklch(1 0 0);
+        --color-brand-mark: oklch(0.834 0.093 295.4);
+        --color-brand-mark-strong: oklch(0.372 0.154 285);
+        --color-canvas: oklch(0.945 0.018 303.4);
+        --color-muted: oklch(0.959 0.002 299.1);
         --radius-lg: 0.5rem;
         background: var(--color-background);
       }
       :where(html.dark) {
-        --color-background: oklch(0.193 0.006 285.8);
-        --color-card: oklch(0.193 0.006 285.8);
-        --color-foreground: oklch(0.985 0 0);
-        --color-primary: oklch(0.967 0.001 286.4);
-        --color-primary-foreground: oklch(0.165 0.004 285.9);
-        --color-canvas: oklch(0.165 0.004 285.9);
-        --color-muted: oklch(0.237 0.008 285.8);
+        --color-background: oklch(0.19 0.028 296.7);
+        --color-card: oklch(0.233 0.044 294.7);
+        --color-foreground: oklch(0.958 0.023 299.4);
+        --color-primary: oklch(0.834 0.093 295.4);
+        --color-primary-foreground: oklch(0.227 0.048 295.2);
+        --color-canvas: oklch(0.176 0.027 297.7);
+        --color-muted: oklch(0.288 0.04 295.8);
       }
       /* The layer: full bleed on `card`, one column centred on both axes. */
       #app-splash {
