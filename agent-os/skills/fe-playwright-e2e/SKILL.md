@@ -92,7 +92,7 @@ session.
 | `invitations.e2e.test.ts` | Invitations at sign-in: picker, accept, decline, Invited row (D84) |
 | `responsive.e2e.test.ts`           | 320px overflow                                                     |
 | `accessibility.e2e.test.ts`        | Axe WCAG gate: every room + its main drawer, light and dark        |
-| `visual.e2e.test.ts`               | Screenshots (reduced motion): every room, desktop/phone/dark       |
+| `visual.e2e.test.ts`               | Screenshots (reduced motion): launch screens light/dark, phone too |
 
 ## Workflow (new spec)
 

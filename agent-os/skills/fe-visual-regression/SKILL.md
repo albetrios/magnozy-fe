@@ -61,12 +61,17 @@ each cell must earn its maintenance cost:
    after `gotoApp`.
 3. **Axis interactions** only when an audit found a real bug in a combination
    (e.g. `dark + separation:hairline + menu:glass`) — pin the fixed combination.
-4. **The organization shell** is one test per pass — light at desktop, light at the phone's
-   width, dark at desktop — that opens a new organization (`openNewOrganization(page, { name })`,
-   a fixed name) under a fixed clock and shoots the Dashboard
-   (`room-dashboard-<desktop|phone|dark>.png`). Mask what is per run — the avatar. A new
-   section joins `APP_ROOMS` (`tests/utils/e2e-app.ts`) and is shot by all three passes; record its PNGs on each platform you keep baselines for
-   (`pnpm test:visual:update` on macOS writes the `-darwin` set).
+4. **The organization** is one serial suite per color scheme: one new owner opens one new
+   organization (`openNewOrganizationOnAutomations(page, { name })` from
+   `tests/utils/e2e-launch-screens.ts`, a fixed name) under a fixed clock, and the suite walks
+   its screens in that one page — Automations (the home, D69) at desktop 1440 and phone 375,
+   Broadcasts, Audience, the Settings sheet, the workspace picker, the forbidden page
+   (`automations-<desktop|phone>-<scheme>.png`, `<screen>-<scheme>.png`). One sign-up per
+   screen would spend meepzo-be's per-IP auth caps. Mask what is per run — the avatar
+   (`user-menu-trigger`) and any `<time>`. States the local stack cannot reach for real
+   (a paused workspace, a not-yet-onboarded user) are read from rewritten API answers
+   (`readTeamOrganizationsAsPaused`, `readUserAsNeedingOnboarding`); record new PNGs on each
+   platform you keep baselines for (`pnpm test:visual:update` on macOS writes the `-darwin` set).
 
 Do **not** snapshot every axis × every route (matrix explosion), transient states
 (toasts, spinners), or pages whose content is nondeterministic without fixtures.
@@ -75,7 +80,7 @@ Do **not** snapshot every axis × every route (matrix explosion), transient stat
 
 Follow the existing spec: `gotoApp(page, '<path>')` +
 `expectAuthScreenReady`/testid wait from `tests/utils/e2e-hybrid.ts`, authenticated
-routes via `registerNewUserAndGoToDashboard` from `tests/utils/e2e-auth.ts`,
+routes via `openNewOrganizationOnAutomations` from `tests/utils/e2e-launch-screens.ts`,
 `fullPage: true`, kebab-case snapshot names (`<route>-<variant>.png`). Selector
 conventions stay `fe-playwright-e2e` (hybrid selectors); test ids come from
 `fe-e2e-testids`.
