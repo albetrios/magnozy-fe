@@ -14,7 +14,11 @@ import {
   AUDIENCE_TABLE_ID,
 } from '../../audience.constants.ts';
 import type { Contact, ContactProperty } from '../../shared/audience-contracts.ts';
-import { audienceColumns } from './audience-columns.tsx';
+import {
+  audienceColumns,
+  isColumnVisible,
+  propertyColumnId,
+} from './audience-columns.tsx';
 
 /**
  * The audience table (audience.md › Data display) on the shared DataTable:
@@ -79,7 +83,18 @@ export function AudienceTable({
     columns,
     manualPagination: true,
     getRowId: (contact) => contact.id,
-    state: { columnVisibility: { ...visibility, contact: true } },
+    state: {
+      columnVisibility: {
+        ...visibility,
+        ...Object.fromEntries(
+          properties.map((property) => {
+            const id = propertyColumnId(property);
+            return [id, isColumnVisible(id, visibility)];
+          }),
+        ),
+        contact: true,
+      },
+    },
   });
 
   const bulkActions = useMemo(() => {

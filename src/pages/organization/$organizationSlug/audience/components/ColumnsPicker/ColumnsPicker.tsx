@@ -12,6 +12,7 @@ import {
   AUDIENCE_TEST_IDS,
   audienceColumnTestId,
 } from '../../audience.constants.ts';
+import { isColumnVisible } from '../AudienceTable/index.ts';
 
 /** One column the picker lists. */
 export interface PickerColumn {
@@ -78,7 +79,8 @@ export function ColumnsPicker({
       <ul className="flex flex-col">
         {columns.map((column) => {
           const id = `audience-column-${column.id}`;
-          const visible = column.locked === true || visibility[column.id] !== false;
+          const visible =
+            column.locked === true || isColumnVisible(column.id, visibility);
           return (
             <li key={column.id} className="flex min-h-10 items-center gap-3 px-1">
               <Checkbox

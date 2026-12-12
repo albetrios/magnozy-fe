@@ -12,79 +12,101 @@ export interface AutomationsHeroProps {
   handle: string;
 }
 
+/**
+ * The four stickers, placed as the prototype places them in its 340×210 art box (H:1904):
+ * size, spot, tilt, icon size, corner and a bob that starts at a different point for each.
+ */
 const FLOAT_TILES = [
   {
     icon: MessageCircle,
-    tone: 'bg-tone-lavender text-tone-lavender-foreground',
-    place: 'top-2 end-40 rotate-[-8deg]',
+    tone: 'bg-tone-lavender',
+    spot: 'start-[1.125rem] top-[2.125rem]',
+    tile: 'size-28 -rotate-9 rounded-4xl [&_svg]:size-13.5',
+    bob: '',
   },
   {
     icon: Target,
-    tone: 'bg-tone-blush text-tone-blush-foreground',
-    place: 'top-16 end-12 rotate-[6deg]',
-  },
-  {
-    icon: Zap,
-    tone: 'bg-tone-butter text-tone-butter-foreground',
-    place: 'top-28 end-56 rotate-[4deg]',
+    tone: 'bg-tone-blush',
+    spot: 'start-[9.25rem] top-1.5',
+    tile: 'size-21.5 rotate-8 rounded-3xl [&_svg]:size-10.25',
+    bob: '[animation-delay:-1400ms]',
   },
   {
     icon: Send,
-    tone: 'bg-tone-mint text-tone-mint-foreground',
-    place: 'top-36 end-24 rotate-[-5deg]',
+    tone: 'bg-tone-mint',
+    spot: 'start-[12.875rem] top-24',
+    tile: 'size-24.5 -rotate-4 rounded-3xl [&_svg]:size-11',
+    bob: '[animation-delay:-2600ms]',
+  },
+  {
+    icon: Zap,
+    tone: 'bg-tone-butter',
+    spot: 'start-[7.375rem] top-34',
+    tile: 'size-13.5 rotate-12 rounded-lg [&_svg]:size-6',
+    bob: '[animation-delay:-800ms]',
   },
 ] as const;
 
 /**
  * The list's status sentence (automations.md › Hero): "{n} automations are answering for you.
- * {runs} runs so far." with two highlight marks, a sub line, and four decorative tiles that
- * float on the right from `md` up (aria-hidden). The sub line uses the no-insights wording —
- * follower counts are not on the list API.
+ * {runs} runs so far." with two tilted highlight marks, a sub line, and four decorative stickers
+ * that bob in a 340×210 box on the right from `md` up (aria-hidden). The sub line uses the
+ * no-insights wording — follower counts are not on the list API.
  */
 export function AutomationsHero({ live, runs, handle }: AutomationsHeroProps) {
   const { t } = useTranslation(AUTOMATIONS_NS);
   const { formatNumber } = useLocaleFormat();
-  const mark = 'rounded-md px-1.5 box-decoration-clone';
+  const mark = 'inline-block rounded-sm px-2 text-inherit';
   return (
-    <header className="relative mt-4 mb-2 pe-0 md:pe-72">
-      <h1 className="font-heading text-[1.75rem] leading-[1.08] font-extrabold tracking-tight text-balance md:text-[3.5rem]">
-        {live > 0 ? (
-          <>
-            <mark className={cn(mark, 'bg-tone-mint text-tone-mint-foreground')}>
-              {t(KEYS.hero.live, { count: live })}
-            </mark>{' '}
-            {t(KEYS.hero.lineAnswering, { count: live })}
-          </>
-        ) : (
-          <>
-            <mark className={cn(mark, 'bg-tone-mint text-tone-mint-foreground')}>
-              {t(KEYS.hero.noneLive)}
-            </mark>{' '}
-            {t(KEYS.hero.lineNoneLive)}
-          </>
-        )}{' '}
-        <mark className={cn(mark, 'bg-tone-butter text-tone-butter-foreground')}>
-          {t(KEYS.hero.runs, { count: runs, formatted: formatNumber(runs) })}
-        </mark>{' '}
-        {t(KEYS.hero.lineRuns)}
-      </h1>
-      <p className="text-muted-foreground mt-3 max-w-xl text-[0.9375rem]">
-        {t(KEYS.hero.sub, { handle })}
-      </p>
+    <header className="relative mb-2 ps-4 pt-6 md:pt-10 md:pb-1">
+      <div className="md:max-w-[min(56.25rem,calc(100%-20.625rem))]">
+        <h1 className="font-heading text-[1.75rem] leading-[1.08] font-extrabold tracking-[-0.045em] text-balance md:text-[3.5rem] md:leading-[1.04]">
+          {live > 0 ? (
+            <>
+              <mark className={cn(mark, 'bg-tone-mint -rotate-[1.4deg]')}>
+                {t(KEYS.hero.live, { count: live })}
+              </mark>{' '}
+              {t(KEYS.hero.lineAnswering, { count: live })}
+            </>
+          ) : (
+            <>
+              <mark className={cn(mark, 'bg-tone-mint -rotate-[1.4deg]')}>
+                {t(KEYS.hero.noneLive)}
+              </mark>{' '}
+              {t(KEYS.hero.lineNoneLive)}
+            </>
+          )}{' '}
+          <mark className={cn(mark, 'bg-tone-butter rotate-[1.1deg]')}>
+            {t(KEYS.hero.runs, { count: runs, formatted: formatNumber(runs) })}
+          </mark>{' '}
+          {t(KEYS.hero.lineRuns)}
+        </h1>
+        <p className="text-muted-foreground mt-3.5 max-w-[32.5rem] text-[0.96875rem] leading-normal">
+          {t(KEYS.hero.sub, { handle })}
+        </p>
+      </div>
       <div
         aria-hidden
-        className="pointer-events-none absolute inset-y-0 end-0 hidden w-72 md:block"
+        className="pointer-events-none absolute -end-8.5 top-5.5 hidden h-52.5 w-85 md:block"
       >
-        {FLOAT_TILES.map(({ icon: Icon, tone, place }) => (
+        {FLOAT_TILES.map(({ icon: Icon, tone, spot, tile, bob }) => (
           <span
-            key={place}
+            key={spot}
             className={cn(
-              'border-hard motion-safe:animate-rise absolute flex size-14 items-center justify-center rounded-2xl border-[1.5px] shadow-(--elevation-hard)',
-              tone,
-              place,
+              'motion-safe:animate-bob absolute motion-safe:[animation-duration:4600ms]',
+              spot,
+              bob,
             )}
           >
-            <Icon className="size-6" />
+            <span
+              className={cn(
+                'text-foreground flex items-center justify-center',
+                tone,
+                tile,
+              )}
+            >
+              <Icon />
+            </span>
           </span>
         ))}
       </div>

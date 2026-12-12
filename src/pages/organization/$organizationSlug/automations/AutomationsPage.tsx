@@ -30,7 +30,7 @@ export function AutomationsPage() {
   return (
     <div
       data-testid={AUTOMATIONS_TEST_IDS.page}
-      className="mx-auto w-full max-w-7xl px-4 pb-24 md:px-8"
+      className="mx-auto w-full max-w-[86.25rem] px-4 pb-24 md:px-6 md:pb-32"
     >
       <AccountGate base={base} />
       <Outlet />

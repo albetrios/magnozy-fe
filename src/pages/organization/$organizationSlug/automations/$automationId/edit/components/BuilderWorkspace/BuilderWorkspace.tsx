@@ -3,6 +3,7 @@ import { useTranslation } from 'react-i18next';
 
 import { cn } from '@/lib/utils.ts';
 import { MEDIA_QUERIES, useMediaQuery } from '@/shared/hooks/useMediaQuery/index.ts';
+import { Eye, Pencil } from '@/shared/icons/index.ts';
 
 import {
   BUILDER_KEYS as KEYS,
@@ -19,6 +20,10 @@ export interface BuilderWorkspaceProps {
   surface: PreviewSurface;
   onSurface: (surface: PreviewSurface) => void;
   dryRun: DryRun;
+  /** The sheet's header (title, status, actions, step rail) — above the editor column. */
+  header?: ReactNode;
+  /** The sheet's footer (Close, hint, Save, Go live) — under the editor column. */
+  footer?: ReactNode;
   /** The section timeline. */
   children: ReactNode;
 }
@@ -36,6 +41,8 @@ export function BuilderWorkspace({
   surface,
   onSurface,
   dryRun,
+  header,
+  footer,
   children,
 }: BuilderWorkspaceProps) {
   const { t } = useTranslation(BUILDER_NS);
@@ -44,34 +51,59 @@ export function BuilderWorkspace({
   const showEdit = wide || pane === 'edit';
   const showPreview = wide || pane === 'preview';
 
-  return (
-    <div className="flex min-h-0 flex-1 flex-col">
-      {wide ? null : (
-        <div
-          role="tablist"
-          aria-label={t(KEYS.tabs.aria)}
-          className="bg-muted mx-4 mt-2 flex gap-1 rounded-lg p-1"
-        >
-          {(['edit', 'preview'] as const).map((tab) => (
-            <button
-              key={tab}
-              type="button"
-              role="tab"
-              aria-selected={pane === tab}
-              data-slot="segment"
-              data-testid={IDS.tab(tab)}
-              onClick={() => setPane(tab)}
-              className={cn(
-                'flex-1 rounded-md px-2 py-1.5 text-[0.8125rem] font-semibold',
-                pane === tab ? 'bg-background shadow-xs' : 'text-muted-foreground',
-              )}
-            >
-              {t(tab === 'edit' ? KEYS.tabs.edit : KEYS.tabs.preview)}
-            </button>
-          ))}
-        </div>
+  const preview = (
+    <PhonePreview
+      handle={handle}
+      surface={surface}
+      onSurface={onSurface}
+      dryRun={dryRun}
+      className={cn(
+        'bg-muted/40 w-full flex-none p-4',
+        wide && 'border-e pt-8 md:w-84 min-[56.25rem]:w-95 min-[62.5rem]:w-117',
+        !wide && 'min-h-0 flex-1',
       )}
-      <div className="flex min-h-0 flex-1">
+    />
+  );
+
+  return (
+    <div className="flex min-h-0 flex-1">
+      {/* From 768px the preview fills the sheet's left side, full height (automation-builder.md › Preview pane). */}
+      {wide ? preview : null}
+      <div className="flex min-h-0 min-w-0 flex-1 flex-col">
+        {/* Below 768 the Edit / Preview switch tops the sheet (automation-builder.md › Sheet). */}
+        {wide ? null : (
+          <div
+            role="tablist"
+            aria-label={t(KEYS.tabs.aria)}
+            className="bg-muted mx-4 mt-3 flex flex-none gap-1 rounded-lg border p-1"
+          >
+            {(['edit', 'preview'] as const).map((tab) => (
+              <button
+                key={tab}
+                type="button"
+                role="tab"
+                aria-selected={pane === tab}
+                data-slot="segment"
+                data-testid={IDS.tab(tab)}
+                onClick={() => setPane(tab)}
+                className={cn(
+                  'flex h-11 flex-1 items-center justify-center gap-2 rounded-md border border-transparent px-2 text-sm font-bold',
+                  pane === tab
+                    ? 'bg-background border-foreground shadow-xs'
+                    : 'text-muted-foreground',
+                )}
+              >
+                {tab === 'edit' ? (
+                  <Pencil aria-hidden className="size-4" />
+                ) : (
+                  <Eye aria-hidden className="size-4" />
+                )}
+                {t(tab === 'edit' ? KEYS.tabs.edit : KEYS.tabs.preview)}
+              </button>
+            ))}
+          </div>
+        )}
+        {header}
         <div
           ref={bodyRef}
           hidden={!showEdit}
@@ -79,15 +111,8 @@ export function BuilderWorkspace({
         >
           {children}
         </div>
-        {showPreview ? (
-          <PhonePreview
-            handle={handle}
-            surface={surface}
-            onSurface={onSurface}
-            dryRun={dryRun}
-            className="bg-muted/40 w-full flex-none border-s p-4 md:w-84 min-[56.25rem]:w-95 min-[62.5rem]:w-117"
-          />
-        ) : null}
+        {!wide && showPreview ? preview : null}
+        {footer}
       </div>
     </div>
   );

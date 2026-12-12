@@ -108,43 +108,58 @@ export function BuilderSheet(props: BuilderSheetProps) {
           size="wide"
           data-testid={IDS.sheet}
           aria-describedby={undefined}
-          className="h-[min(92dvh,56.25rem)] max-md:h-dvh max-md:max-h-dvh! max-md:rounded-none!"
+          className="h-[min(92dvh,56.25rem)] max-md:h-dvh max-md:max-h-dvh! max-md:rounded-none! md:data-[vaul-drawer-direction=bottom]:max-h-[92dvh]"
         >
           <BottomSheetTitle className="sr-only">{t(KEYS.aria)}</BottomSheetTitle>
           <form
             className="flex min-h-0 flex-1 flex-col"
             onSubmit={form.handleSubmit((submitted) => void save(submitted))}
           >
-            <div className="flex-none px-4 pt-3 md:px-6">
-              <BuilderHeader
-                status={status}
-                readOnly={!canWrite}
-                onClose={requestClose}
-                actions={
-                  canWrite ? (
-                    <HeaderStatusButtons
-                      status={detail?.status ?? 'draft'}
-                      busy={saving}
-                      onGoLive={goLive.request}
-                      onPause={() => void goLive.pause()}
-                    />
-                  ) : null
-                }
-              />
-              {canWrite ? null : <ViewerBanner />}
-              <StepRail
-                steps={steps}
-                current={view.current}
-                flagged={new Set(issues.map((issue) => issue.step))}
-                onJump={view.jump}
-              />
-            </div>
             <BuilderWorkspace
               bodyRef={bodyRef}
               handle={props.handle}
               surface={view.surface}
               onSurface={view.setSurface}
               dryRun={view.dryRun}
+              header={
+                <div className="flex-none px-4 pt-3 md:px-6">
+                  <BuilderHeader
+                    status={status}
+                    readOnly={!canWrite}
+                    onClose={requestClose}
+                    actions={
+                      canWrite ? (
+                        <HeaderStatusButtons
+                          status={detail?.status ?? 'draft'}
+                          busy={saving}
+                          onGoLive={goLive.request}
+                          onPause={() => void goLive.pause()}
+                        />
+                      ) : null
+                    }
+                  />
+                  {canWrite ? null : <ViewerBanner />}
+                  <StepRail
+                    steps={steps}
+                    current={view.current}
+                    flagged={new Set(issues.map((issue) => issue.step))}
+                    onJump={view.jump}
+                  />
+                </div>
+              }
+              footer={
+                <BuilderFooter
+                  status={detail?.status ?? 'draft'}
+                  issue={issueText}
+                  saving={saving}
+                  canWrite={canWrite}
+                  onClose={requestClose}
+                  onSave={() =>
+                    void form.handleSubmit((submitted) => void save(submitted))()
+                  }
+                  onGoLive={goLive.request}
+                />
+              }
             >
               <fieldset disabled={!canWrite} className="contents">
                 <BuilderSections
@@ -155,15 +170,6 @@ export function BuilderSheet(props: BuilderSheetProps) {
                 />
               </fieldset>
             </BuilderWorkspace>
-            <BuilderFooter
-              status={detail?.status ?? 'draft'}
-              issue={issueText}
-              saving={saving}
-              canWrite={canWrite}
-              onClose={requestClose}
-              onSave={() => void form.handleSubmit((submitted) => void save(submitted))()}
-              onGoLive={goLive.request}
-            />
           </form>
         </BottomSheetContent>
       </BottomSheet>

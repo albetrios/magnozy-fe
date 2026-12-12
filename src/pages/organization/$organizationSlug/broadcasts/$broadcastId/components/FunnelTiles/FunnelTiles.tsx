@@ -1,6 +1,7 @@
 import { useTranslation } from 'react-i18next';
 
 import { cn } from '@/lib/utils.ts';
+import type { Tone } from '@/shared/api/app/app-schema.ts';
 import { TONE_CLASSES } from '@/shared/app/app-tones.ts';
 import { useLocaleFormat } from '@/shared/hooks/useLocaleFormat/index.ts';
 
@@ -14,6 +15,15 @@ import type { Broadcast } from '../../../shared/broadcasts-contracts.ts';
 import { tilesOf } from './funnel-tiles.ts';
 
 const KEYS = BROADCASTS_KEYS.report;
+
+/** A tile's fill: its tone at 42% (broadcast-report.md › Funnel tiles), as literals Tailwind can see. */
+const SOFT_FILL: Partial<Record<Tone, string>> = {
+  lavender: 'bg-tone-lavender/42',
+  mint: 'bg-tone-mint/42',
+  butter: 'bg-tone-butter/42',
+  blush: 'bg-tone-blush/42',
+  sky: 'bg-tone-sky/42',
+};
 
 /**
  * The delivery funnel (broadcast-report.md › Funnel tiles): Matched, Sent,
@@ -35,7 +45,8 @@ export function FunnelTiles({ broadcast }: { broadcast: Broadcast }) {
           data-testid={reportTileTestId(tile.key)}
           className={cn(
             'flex flex-col gap-0.5 rounded-2xl px-3.5 py-3',
-            TONE_CLASSES[tile.tone].surface,
+            TONE_CLASSES[tile.tone].ink,
+            SOFT_FILL[tile.tone] ?? TONE_CLASSES[tile.tone].bg,
           )}
         >
           <span className="font-mono text-2xl font-semibold">

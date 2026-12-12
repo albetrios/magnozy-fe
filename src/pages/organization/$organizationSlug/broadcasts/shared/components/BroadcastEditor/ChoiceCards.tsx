@@ -1,6 +1,8 @@
 import { useId } from 'react';
 
 import { cn } from '@/lib/utils.ts';
+import type { Tone } from '@/shared/api/app/app-schema.ts';
+import { TONE_CLASSES } from '@/shared/app/app-tones.ts';
 import { Label } from '@/shared/components/ui/label.tsx';
 import type { AppIcon } from '@/shared/icons/index.ts';
 
@@ -10,13 +12,15 @@ export interface Choice<T extends string> {
   label: string;
   hint: string;
   icon: AppIcon;
+  /** The icon tile's tone (lavender when unset). */
+  tone?: Tone;
   testId: string;
 }
 
 /**
  * A radio group drawn as cards (broadcast-editor.md: the audience and timing
  * choices): native radios, so arrow keys move between them; the picked card
- * takes the ink edge. One column on phones, auto-fill from 230px wider.
+ * takes the ink edge on a lavender tint. Two columns where they fit.
  */
 export function ChoiceCards<T extends string>({
   name,
@@ -36,7 +40,7 @@ export function ChoiceCards<T extends string>({
     <div
       role="radiogroup"
       aria-label={label}
-      className="grid grid-cols-[repeat(auto-fill,minmax(min(100%,14.375rem),1fr))] gap-2.5"
+      className="grid grid-cols-[repeat(auto-fill,minmax(min(100%,12.5rem),1fr))] gap-2.5"
     >
       {choices.map((choice) => {
         const Icon = choice.icon;
@@ -58,12 +62,20 @@ export function ChoiceCards<T extends string>({
               htmlFor={id}
               data-picked={picked}
               className={cn(
-                'border-border bg-card flex min-h-15 w-full cursor-pointer items-start gap-2.5 rounded-2xl border p-3 leading-normal transition-colors duration-150',
+                'border-border bg-card flex min-h-15 w-full cursor-pointer items-center gap-3 rounded-lg border-[1.5px] p-3 leading-normal transition-colors duration-150',
                 'peer-focus-visible:border-foreground',
-                picked && 'border-foreground bg-muted',
+                picked && 'border-foreground bg-tone-lavender/45',
               )}
             >
-              <Icon aria-hidden className="mt-0.5 size-4 flex-none" />
+              <span
+                aria-hidden
+                className={cn(
+                  'text-foreground grid size-9 flex-none place-items-center rounded-md',
+                  TONE_CLASSES[choice.tone ?? 'lavender'].bg,
+                )}
+              >
+                <Icon className="size-4" />
+              </span>
               <span className="flex min-w-0 flex-col">
                 <span className="text-sm font-semibold">{choice.label}</span>
                 {choice.hint ? (

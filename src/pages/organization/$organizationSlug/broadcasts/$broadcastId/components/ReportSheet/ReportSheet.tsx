@@ -180,7 +180,7 @@ export function ReportSheet({
         aria-describedby={undefined}
         aria-label={name ? t(KEYS.aria, { name }) : undefined}
         data-testid={testId}
-        className="flex flex-col md:h-[min(92dvh,56.25rem)]"
+        className="flex flex-col md:h-[min(92dvh,56.25rem)] md:data-[vaul-drawer-direction=bottom]:max-h-[92dvh]"
       >
         <BottomSheetHeader className="items-start md:px-6">
           <div className="flex min-w-0 flex-1 flex-col gap-1.5">
@@ -191,13 +191,13 @@ export function ReportSheet({
           </div>
           <Button
             type="button"
-            variant="ghost"
+            variant="outline"
             size="icon-lg"
             aria-label={t(KEYS.close)}
             title={t(KEYS.closeHint)}
             data-testid={BROADCASTS_TEST_IDS.reportClose}
             onClick={onClose}
-            className="rounded-xl"
+            className="rounded-md"
           >
             <X aria-hidden />
           </Button>
@@ -209,7 +209,7 @@ export function ReportSheet({
                 <SendingBar broadcast={broadcast} />
               ) : null}
               <FunnelTiles broadcast={broadcast} />
-              <div className="mt-2 flex flex-wrap items-center justify-between gap-2">
+              <div className="mt-2 flex flex-wrap items-center gap-3">
                 <h3 className="font-heading text-base font-extrabold">
                   {t(KEYS.recipients)}
                 </h3>

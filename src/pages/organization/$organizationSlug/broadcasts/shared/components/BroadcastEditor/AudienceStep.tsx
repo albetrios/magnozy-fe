@@ -159,6 +159,7 @@ export function AudienceStep({
             label: t(KEYS.segment),
             hint: t(KEYS.segmentHint),
             icon: SlidersHorizontal,
+            tone: 'mint',
             testId: editorChoiceTestId('audience', 'segment'),
           },
           {
@@ -166,6 +167,7 @@ export function AudienceStep({
             label: t(KEYS.tags),
             hint: t(KEYS.tagsHint),
             icon: Tag,
+            tone: 'sky',
             testId: editorChoiceTestId('audience', 'tags'),
           },
         ]}
@@ -218,11 +220,17 @@ export function AudienceStep({
       <p
         aria-live="polite"
         data-testid={BROADCASTS_TEST_IDS.audienceCount}
-        className="bg-muted text-caption rounded-xl px-3 py-2 font-medium"
+        className="bg-tone-lavender/45 rounded-lg px-4 py-3 text-sm font-medium"
       >
         {countLine(t, values, count, handle, formatNumber)}
       </p>
-      <div className="flex items-start gap-3">
+      <div className="border-border flex items-center gap-3 rounded-lg border p-3.5">
+        <div className="flex min-w-0 flex-1 flex-col gap-0.5">
+          <Label htmlFor="broadcast-skip">{t(KEYS.skip)}</Label>
+          <p id="broadcast-skip-hint" className="text-caption text-muted-foreground">
+            {skipLine(t, count, values.skipInAutomation, formatNumber)}
+          </p>
+        </div>
         <Switch
           id="broadcast-skip"
           checked={values.skipInAutomation}
@@ -230,12 +238,6 @@ export function AudienceStep({
           data-testid={BROADCASTS_TEST_IDS.skipInAutomation}
           aria-describedby="broadcast-skip-hint"
         />
-        <div className="flex flex-col gap-0.5">
-          <Label htmlFor="broadcast-skip">{t(KEYS.skip)}</Label>
-          <p id="broadcast-skip-hint" className="text-caption text-muted-foreground">
-            {skipLine(t, count, values.skipInAutomation, formatNumber)}
-          </p>
-        </div>
       </div>
     </EditorStep>
   );

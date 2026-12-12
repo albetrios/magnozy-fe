@@ -22,27 +22,67 @@ import {
 
 const KEYS = BROADCASTS_KEYS.hero;
 
-const STICKERS: readonly { icon: AppIcon; tone: Tone; tilt: string }[] = [
-  { icon: Megaphone, tone: 'butter', tilt: '-rotate-6' },
-  { icon: Users, tone: 'mint', tilt: 'rotate-3 translate-y-3' },
-  { icon: Calendar, tone: 'sky', tilt: '-rotate-3' },
-  { icon: Send, tone: 'blush', tilt: 'rotate-6 translate-y-2' },
+/**
+ * The four stickers, placed as the prototype places them in its 340×210 art box (the same
+ * box as the automations hero): size, spot, tilt, icon size, corner and a bob that starts at
+ * a different point for each.
+ */
+const STICKERS: readonly {
+  icon: AppIcon;
+  tone: Tone;
+  spot: string;
+  tile: string;
+  bob: string;
+}[] = [
+  {
+    icon: Megaphone,
+    tone: 'mint',
+    spot: 'start-[1.125rem] top-[2.125rem]',
+    tile: 'size-28 -rotate-9 rounded-4xl [&_svg]:size-13.5',
+    bob: '',
+  },
+  {
+    icon: Users,
+    tone: 'blush',
+    spot: 'start-[9.25rem] top-1.5',
+    tile: 'size-21.5 rotate-8 rounded-3xl [&_svg]:size-10.25',
+    bob: '[animation-delay:-1400ms]',
+  },
+  {
+    icon: Send,
+    tone: 'lavender',
+    spot: 'start-[12.875rem] top-24',
+    tile: 'size-24.5 -rotate-4 rounded-3xl [&_svg]:size-11',
+    bob: '[animation-delay:-2600ms]',
+  },
+  {
+    icon: Calendar,
+    tone: 'butter',
+    spot: 'start-[7.375rem] top-34',
+    tile: 'size-13.5 rotate-12 rounded-lg [&_svg]:size-6',
+    bob: '[animation-delay:-800ms]',
+  },
 ];
 
-/** One highlighted run of the headline (a marker swipe in a tone). */
-function Mark({ tone, children }: { tone: Tone; children: string }) {
+/** One highlighted run of the headline (a tilted marker swipe in a tone). */
+function Mark({ tone, tilt, children }: { tone: Tone; tilt: string; children: string }) {
   return (
-    <mark className={cn('rounded-lg px-1.5 text-inherit', TONE_CLASSES[tone].bg)}>
+    <mark
+      className={cn(
+        'inline-block rounded-sm px-2 text-inherit',
+        TONE_CLASSES[tone].bg,
+        tilt,
+      )}
+    >
       {children}
     </mark>
   );
 }
 
 /**
- * The broadcasts hero (broadcasts.md › Hero): "{N} broadcasts on the way,
- * {N people} reached so far." in two highlighted runs, the delivery note for
- * the active account, a sticker cluster from 768px — and, for viewers, the
- * read-only banner under it.
+ * The broadcasts hero (broadcasts.md › Hero): "{N broadcasts} on the way, {N people} reached
+ * so far." with the two counts highlighted, the delivery note for the active account, the
+ * bobbing sticker art from 768px — and, for viewers, the read-only banner under it.
  */
 export function BroadcastsHero({
   onTheWay,
@@ -72,31 +112,47 @@ export function BroadcastsHero({
   return (
     <header
       data-testid={BROADCASTS_TEST_IDS.hero}
-      className="flex flex-col gap-4 pt-6 pb-2"
+      className="relative flex flex-col gap-4 pt-6 pb-2 md:pt-10"
     >
-      <div className="flex items-start gap-6">
-        <div className="flex min-w-0 flex-1 flex-col gap-3">
-          <h1 className="font-heading text-3xl leading-tight font-extrabold tracking-tight md:text-5xl lg:text-6xl">
-            <Mark tone="mint">{going}</Mark> <Mark tone="blush">{reachedText}</Mark>
-          </h1>
-          <p className="text-muted-foreground max-w-[54rem] text-base">
-            {handle ? t(KEYS.sub, { handle }) : t(KEYS.subNoHandle)}
-          </p>
-        </div>
-        <div aria-hidden="true" className="hidden flex-none grid-cols-2 gap-2 md:grid">
-          {STICKERS.map(({ icon: Icon, tone, tilt }) => (
+      <div className="flex min-w-0 flex-col gap-3.5 ps-4 md:max-w-[min(56.25rem,calc(100%-20.625rem))]">
+        <h1 className="font-heading text-[1.75rem] leading-[1.08] font-extrabold tracking-[-0.045em] text-balance md:text-[3.5rem] md:leading-[1.04]">
+          <Mark tone="mint" tilt="-rotate-[1.4deg]">
+            {going}
+          </Mark>{' '}
+          {t(KEYS.goingRest, { count: onTheWay })}{' '}
+          <Mark tone="blush" tilt="rotate-[1.1deg]">
+            {reachedText}
+          </Mark>{' '}
+          {t(KEYS.reachedRest)}
+        </h1>
+        <p className="text-muted-foreground text-[0.96875rem] leading-normal">
+          {handle ? t(KEYS.sub, { handle }) : t(KEYS.subNoHandle)}
+        </p>
+      </div>
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute -end-8.5 top-5.5 hidden h-52.5 w-85 md:block"
+      >
+        {STICKERS.map(({ icon: Icon, tone, spot, tile, bob }) => (
+          <span
+            key={tone}
+            className={cn(
+              'motion-safe:animate-bob absolute motion-safe:[animation-duration:4600ms]',
+              spot,
+              bob,
+            )}
+          >
             <span
-              key={tone}
               className={cn(
-                'grid size-14 place-items-center rounded-2xl',
-                TONE_CLASSES[tone].surface,
-                tilt,
+                'text-foreground flex items-center justify-center',
+                TONE_CLASSES[tone].bg,
+                tile,
               )}
             >
-              <Icon className="size-6" />
+              <Icon />
             </span>
-          ))}
-        </div>
+          </span>
+        ))}
       </div>
       {canWrite ? null : (
         <p

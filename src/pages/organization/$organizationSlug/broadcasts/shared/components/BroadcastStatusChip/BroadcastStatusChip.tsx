@@ -11,10 +11,22 @@ import type { BroadcastStatus } from '../../broadcasts-contracts.ts';
  * and Waiting for chats sky, Sending butter, Sent (`done`, D35) mint,
  * Cancelled blush. The list's cards and the report's header share it.
  */
-export function BroadcastStatusChip({ status }: { status: BroadcastStatus }) {
+export function BroadcastStatusChip({
+  status,
+  className,
+}: {
+  status: BroadcastStatus;
+  className?: string;
+}) {
   const { t } = useTranslation(BROADCASTS_NS);
   return (
-    <TonePill tone={STATUS_TONES[status]} size="sm" dot data-status={status}>
+    <TonePill
+      tone={STATUS_TONES[status]}
+      size="sm"
+      dot
+      data-status={status}
+      className={className}
+    >
       {t(BROADCASTS_KEYS.status[status])}
     </TonePill>
   );

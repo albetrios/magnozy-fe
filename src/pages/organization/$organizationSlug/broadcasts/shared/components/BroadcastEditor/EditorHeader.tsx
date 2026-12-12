@@ -40,7 +40,7 @@ export function EditorModeSwitch({
       role="group"
       aria-label={t(KEYS.mode)}
       data-testid={BROADCASTS_TEST_IDS.editorMode}
-      className="grid grid-cols-2 gap-2 px-4 pt-2 md:hidden"
+      className="bg-muted mx-4 mt-3 grid grid-cols-2 gap-1 rounded-lg border p-1 md:hidden"
     >
       {options.map(({ value, label, icon: Icon }) => (
         <Button
@@ -49,7 +49,10 @@ export function EditorModeSwitch({
           variant={mode === value ? 'outline' : 'ghost'}
           aria-pressed={mode === value}
           onClick={() => onChange(value)}
-          className={cn('min-h-11 rounded-xl', mode === value && 'border-foreground')}
+          className={cn(
+            'min-h-11 rounded-md border border-transparent font-bold',
+            mode === value ? 'bg-background border-foreground' : 'text-muted-foreground',
+          )}
         >
           <Icon aria-hidden />
           {label}
@@ -113,12 +116,12 @@ export function EditorHeader({
       </div>
       <Button
         type="button"
-        variant="ghost"
+        variant="outline"
         size="icon-lg"
         aria-label={t(KEYS.close)}
         data-testid={BROADCASTS_TEST_IDS.editorClose}
         onClick={onClose}
-        className="rounded-xl"
+        className="rounded-md"
       >
         <X aria-hidden />
       </Button>

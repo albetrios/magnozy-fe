@@ -121,7 +121,7 @@ export function StartPicker({
           event.preventDefault();
           searchRef.current?.focus();
         }}
-        className="relative h-[min(92dvh,56.25rem)] max-md:h-[88dvh]"
+        className="h-[min(92dvh,56.25rem)] max-md:h-[88dvh] md:data-[vaul-drawer-direction=bottom]:max-h-[92dvh]"
       >
         <button
           type="button"
@@ -130,7 +130,7 @@ export function StartPicker({
           title={t(KEYS.closeTip)}
           data-testid={IDS.close}
           data-slot="icon-button"
-          className="bg-muted hover:bg-accent absolute end-4 top-5 z-10 flex size-10 items-center justify-center rounded-xl max-md:size-11"
+          className="bg-muted hover:bg-accent absolute end-4 top-5 z-10 flex size-10 items-center justify-center rounded-md max-md:size-11"
         >
           <X aria-hidden className="size-4.25" />
         </button>
@@ -158,7 +158,7 @@ export function StartPicker({
               aria-label={t(KEYS.searchAria)}
               data-testid={IDS.search}
               data-slot="input"
-              className="bg-background border-input min-h-10 w-full rounded-xl border-[1.5px] py-2 ps-9 pe-3 text-sm outline-none max-md:min-h-12 max-md:rounded-2xl"
+              className="bg-background border-border min-h-10 w-full rounded-md border-[1.5px] py-2 ps-9 pe-3 text-sm outline-none max-md:min-h-12"
             />
           </div>
         </header>

@@ -81,15 +81,19 @@ export function BroadcastsToolbar({
             variant="outline"
             data-testid={BROADCASTS_TEST_IDS.filter}
             aria-label={`${t(BROADCASTS_KEYS.filter.label)}: ${statusLabel}`}
-            className="min-h-11 rounded-xl"
+            className="bg-card min-h-11 min-w-33 justify-start gap-2 rounded-md ps-3.5 pe-2.5 text-[0.84375rem] font-semibold data-[state=open]:[&_svg]:rotate-180"
           >
+            <span aria-hidden className="bg-tone-lavender size-2 shrink-0 rounded-full" />
             {statusLabel}
             {count === null ? null : (
-              <span className="text-muted-foreground font-mono">
+              <span
+                data-slot="pill"
+                className="bg-tone-lavender text-tone-lavender-foreground rounded-full px-2 font-mono text-[0.71875rem] leading-5 font-semibold"
+              >
                 {formatNumber(count)}
               </span>
             )}
-            <ChevronDown aria-hidden />
+            <ChevronDown aria-hidden className="ms-auto size-3.5 transition-transform" />
           </Button>
         </DropdownMenuTrigger>
         <DropdownMenuContent align="start" className="min-w-48">
@@ -123,7 +127,8 @@ export function BroadcastsToolbar({
           placeholder={t(BROADCASTS_KEYS.search)}
           aria-label={t(BROADCASTS_KEYS.search)}
           data-testid={BROADCASTS_TEST_IDS.search}
-          className="min-h-11 rounded-xl ps-9 pe-9"
+          data-slot="input"
+          className="bg-card border-border min-h-11 rounded-md ps-9 pe-9"
         />
         {draft ? (
           <Button
@@ -148,7 +153,7 @@ export function BroadcastsToolbar({
           data-testid={BROADCASTS_TEST_IDS.create}
           onClick={onCreate}
           data-slot="pill"
-          className="min-h-11 rounded-xl shadow-(--elevation-fab) max-md:fixed max-md:end-4 max-md:bottom-[calc(var(--floating-bottom-offset,0rem)+env(safe-area-inset-bottom,0px)+1rem)] max-md:z-30 max-md:rounded-full"
+          className="bg-tone-butter border-hard text-tone-butter-foreground hover:bg-tone-butter min-h-11 gap-1.75 rounded-md border-[1.5px] px-3 text-sm font-bold shadow-(--elevation-hard) max-md:fixed max-md:end-4 max-md:bottom-[calc(var(--floating-bottom-offset,0rem)+env(safe-area-inset-bottom,0px)+1rem)] max-md:z-30 max-md:rounded-full"
         >
           <Plus aria-hidden />
           {t(BROADCASTS_KEYS.new)}

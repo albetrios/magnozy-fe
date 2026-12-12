@@ -73,6 +73,8 @@ export interface StartOption {
   place: Place;
   kind: 'recipe' | 'scratch';
   icon: Icon;
+  /** A recipe's own sticker colour (the prototype's recipe data); rows without one take the place's. */
+  tone?: Tone;
   seed: StartSeed;
   /** The "Most used" badge. */
   top?: boolean;
@@ -153,6 +155,7 @@ export const START_OPTIONS: readonly StartOption[] = [
     place: 'post',
     kind: 'recipe',
     icon: UserPlus,
+    tone: 'mint',
     seed: recipe('comment', { follow: true }),
   },
   {
@@ -160,6 +163,7 @@ export const START_OPTIONS: readonly StartOption[] = [
     place: 'post',
     kind: 'recipe',
     icon: Mail,
+    tone: 'butter',
     seed: recipe('comment', { email: true }),
   },
   scratch('comment', 'post', 'comment', ImageIcon),

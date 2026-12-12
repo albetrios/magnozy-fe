@@ -1,9 +1,11 @@
 {
   "title": "Broadcasts",
   "hero": {
-    "going_other": "{{formattedCount}} broadcasts on the way,",
-    "goingNone": "No broadcasts on the way,",
-    "reached_other": "{{formattedCount}} people reached so far.",
+    "going_other": "{{formattedCount}} broadcasts",
+    "goingNone": "No broadcasts",
+    "goingRest_other": "on the way,",
+    "reached_other": "{{formattedCount}} people",
+    "reachedRest": "reached so far.",
     "sub": "One message to many contacts on {{handle}}. Instagram only delivers it to people who wrote to you in the last 24 hours, or when they write again.",
     "subNoHandle": "One message to many contacts at once. Instagram only delivers it to people who wrote to you in the last 24 hours, or when they write again."
   },

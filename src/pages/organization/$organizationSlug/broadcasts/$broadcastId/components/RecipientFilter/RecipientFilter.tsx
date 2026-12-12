@@ -55,13 +55,26 @@ export function RecipientFilter({
               size="sm"
               aria-label={`${t(KEYS.filterLabel)}: ${label(value)}`}
               data-testid={BROADCASTS_TEST_IDS.recipientFilter}
-              className="rounded-xl"
+              className="bg-card min-h-11 min-w-28 justify-start gap-2 rounded-md ps-3.5 pe-2.5 text-[0.84375rem] font-semibold data-[state=open]:[&_svg]:rotate-180"
             >
-              {label(value)}
-              <ChevronDown aria-hidden />
+              <span
+                aria-hidden
+                className="bg-tone-lavender size-2 shrink-0 rounded-full"
+              />
+              {t(KEYS.filters[value])}
+              <span
+                data-slot="pill"
+                className="bg-tone-lavender text-tone-lavender-foreground rounded-full px-2 font-mono text-[0.71875rem] leading-5 font-semibold"
+              >
+                {formatNumber(counts[value])}
+              </span>
+              <ChevronDown
+                aria-hidden
+                className="ms-auto size-3.5 transition-transform"
+              />
             </Button>
           </DropdownMenuTrigger>
-          <DropdownMenuContent align="end" className="w-55">
+          <DropdownMenuContent align="start" className="w-55">
             <DropdownMenuLabel>{t(KEYS.filterMenu)}</DropdownMenuLabel>
             <DropdownMenuRadioGroup
               value={value}
@@ -95,7 +108,7 @@ export function RecipientFilter({
       <div
         role="radiogroup"
         aria-label={t(KEYS.filterMenu)}
-        className="-mx-4 flex gap-2 overflow-x-auto px-4 pb-1 md:hidden"
+        className="-mx-4 flex [scrollbar-width:none] gap-2 overflow-x-auto px-4 pb-1 md:hidden"
       >
         {RECIPIENT_FILTERS.map((filter) => (
           <button
@@ -106,11 +119,20 @@ export function RecipientFilter({
             data-slot="pill"
             onClick={() => onChange(filter)}
             className={cn(
-              'border-border min-h-11 flex-none rounded-full border px-4 text-sm font-semibold whitespace-nowrap',
+              'border-border bg-card inline-flex min-h-11 flex-none items-center gap-2 rounded-full border px-4 text-sm font-semibold whitespace-nowrap',
               value === filter && 'bg-foreground text-background border-foreground',
             )}
           >
-            {label(filter)}
+            {t(KEYS.filters[filter])}
+            <span
+              data-slot="pill"
+              className={cn(
+                'bg-muted text-foreground rounded-full px-1.5 font-mono text-[0.71875rem] leading-5',
+                value === filter && 'bg-background/20 text-background',
+              )}
+            >
+              {formatNumber(counts[filter])}
+            </span>
           </button>
         ))}
       </div>

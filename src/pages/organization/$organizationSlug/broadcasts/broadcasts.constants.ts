@@ -12,7 +12,9 @@ export const BROADCASTS_KEYS = {
   hero: {
     going: 'hero.going',
     goingNone: 'hero.goingNone',
+    goingRest: 'hero.goingRest',
     reached: 'hero.reached',
+    reachedRest: 'hero.reachedRest',
     sub: 'hero.sub',
     subNoHandle: 'hero.subNoHandle',
   },

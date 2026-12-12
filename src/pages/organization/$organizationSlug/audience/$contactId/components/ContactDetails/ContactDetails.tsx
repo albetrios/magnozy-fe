@@ -66,7 +66,7 @@ function DetailRow({
       <span
         aria-hidden
         className={cn(
-          'flex size-8.5 flex-none items-center justify-center rounded-lg',
+          'flex size-8.5 flex-none items-center justify-center rounded-sm',
           value ? tileClassName : 'bg-muted text-muted-foreground',
         )}
       >
@@ -76,7 +76,7 @@ function DetailRow({
         <p className="text-muted-foreground text-caption">{label}</p>
         <p
           className={cn(
-            'truncate font-semibold',
+            'truncate text-sm font-semibold',
             !value && 'text-muted-foreground font-normal',
           )}
         >

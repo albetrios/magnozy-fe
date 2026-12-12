@@ -69,6 +69,17 @@ function countLabelOf(t: TFunction, estimated: number | null | undefined, shown:
     : t(AUDIENCE_KEYS.count.about, { count: estimated });
 }
 
+/** Which columns show, by column id. */
+type ColumnVisibility = Record<string, boolean>;
+
+/** A new custom property is appended and switched on (audience.md › Columns). */
+function switchedOn(property: ContactProperty) {
+  return (current: ColumnVisibility) => ({
+    ...current,
+    [propertyColumnId(property)]: true,
+  });
+}
+
 /**
  * Audience (audience.md): everyone on the active Instagram account who talked
  * to an automation. The tools (tag, filter, sort, columns, search, export, ⋯),
@@ -99,8 +110,7 @@ export function AudienceLayout() {
   }, []);
   const [filterOpen, setFilterOpen] = useState(false);
   const [editing, setEditing] = useState<RuleKind | null>(null);
-  const [visibility, setVisibility] =
-    useState<Record<string, boolean>>(defaultVisibility);
+  const [visibility, setVisibility] = useState<ColumnVisibility>(defaultVisibility);
   const [tagsOpen, setTagsOpen] = useState(false);
   const [propertyOpen, setPropertyOpen] = useState(false);
   const [tagging, setTagging] = useState<readonly Contact[] | null>(null);
@@ -268,7 +278,9 @@ export function AudienceLayout() {
           open={propertyOpen}
           onOpenChange={setPropertyOpen}
           busy={createProperty.isPending}
-          onSubmit={(values) => createProperty.mutateAsync(values)}
+          onSubmit={async (values) =>
+            setVisibility(switchedOn(await createProperty.mutateAsync(values)))
+          }
         />
       ) : null}
       <BulkDialogs
