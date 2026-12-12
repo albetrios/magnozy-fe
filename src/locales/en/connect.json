@@ -1,0 +1,132 @@
+{
+  "aria": "Connect Instagram",
+  "close": "Close",
+  "intro": {
+    "kicker": "Connect Instagram",
+    "title": "Add another Instagram account",
+    "lead": "Connect the Instagram accounts you want meepzo to answer for. It takes about a minute.",
+    "boxTitle": "Share accounts from Meta",
+    "boxLine": "You'll go to Meta, tick the accounts you want, and come straight back.",
+    "asks": "Meta will ask you to let meepzo",
+    "permissions": [
+      "See the Instagram accounts in this portfolio",
+      "Read and reply to messages and story replies",
+      "Read and reply to comments on your posts"
+    ],
+    "cta": "Continue to Meta",
+    "going": "Taking you to Instagram…",
+    "differentLogin": "Use a different Facebook or Instagram login",
+    "differentLoginToast": "Meta will ask you to log in first, so you can use a different Facebook or Instagram login",
+    "note": "Nothing is posted or sent until you switch an automation on."
+  },
+  "grant": {
+    "kicker": "Back from Instagram",
+    "title": "Finishing up…",
+    "body": "Checking what Instagram shared",
+    "permission": "Permission received from Instagram",
+    "looking": "Looking for the accounts you shared"
+  },
+  "choose": {
+    "kicker": "Back from Instagram",
+    "title": "Choose accounts",
+    "count": "Instagram shared {{shared}} accounts with meepzo · {{ready}} ready to add",
+    "groupAria": "Instagram accounts shared with meepzo",
+    "help": "Add up to 10 at a time. Add more anytime, no new Meta login.",
+    "selectAll": "Select all",
+    "selectNone": "Select none",
+    "ready": "Ready to add",
+    "here": "Already in this workspace",
+    "elsewhere": "Connected in another workspace. Disconnect it there first.",
+    "over": "You ticked {{count}}. The first 10 are added now. Add the other {{rest}} right after, no new Meta login.",
+    "selected": "{{count}} selected",
+    "none": "None selected",
+    "add_one": "Add {{count}} account",
+    "add_other": "Add {{count}} accounts",
+    "addNone": "Add accounts",
+    "back": "Back",
+    "shareMore": "Share more on Meta"
+  },
+  "connecting": {
+    "kicker": "Connecting…",
+    "titleOne": "Adding {{handle}}",
+    "titleMany": "Adding {{count}} accounts",
+    "row": "Adding"
+  },
+  "done": {
+    "titleOne": "Connected {{handle}}",
+    "titleMany": "{{count}} accounts added",
+    "titleReconnect": "Reconnected",
+    "subOne": "It stays quiet until you switch an automation on, so nothing goes out yet.",
+    "subMany": "They stay quiet until you switch an automation on, so nothing goes out yet.",
+    "subReconnect_one": "{{count}} account is working again.",
+    "subReconnect_other": "{{count}} accounts are working again.",
+    "connected": "Connected",
+    "notAdded": "Not added ({{count}})",
+    "reasonHere": "Already in this workspace",
+    "reasonElsewhere": "Connected in another workspace",
+    "reasonNotShared": "No longer shared on Meta",
+    "build": "Build its first automation",
+    "startWith": "Start with {{handle}}",
+    "another": "Connect another account",
+    "close": "Done"
+  },
+  "error": {
+    "fixTitle": "How to fix it",
+    "retry": "Try again",
+    "retryAnother": "Try another account",
+    "back": "Back to accounts",
+    "note": "Nothing was changed on your Instagram accounts.",
+    "cancel": {
+      "kicker": "Back from Instagram",
+      "title": "You came back without connecting",
+      "body": "You left Instagram before tapping Allow, so nothing was added. Try again?",
+      "fix": ["Tap Try again", "Log in on Instagram", "Tap Allow on the last screen"]
+    },
+    "noacct": {
+      "kicker": "No account found",
+      "title": "No Instagram professional account in that portfolio",
+      "body": "You came back from Instagram, but that portfolio has no Instagram professional account, so there was nothing to connect.",
+      "fix": [
+        "In Instagram, switch the account to a professional account (Creator or Business)",
+        "In Meta Business settings, add that account to the business portfolio",
+        "Come back here and tap Try again"
+      ]
+    },
+    "expired": {
+      "kicker": "Timed out",
+      "title": "That login ran out of time",
+      "body": "Instagram only holds a login open for 10 minutes, so when you came back nothing was connected.",
+      "fix": ["Tap Try again", "Finish the Instagram steps in one go"]
+    },
+    "perm": {
+      "kicker": "Permission missing",
+      "title": "meepzo needs every permission it asks for",
+      "body": "You came back from Meta with a required permission switched off, so nothing was connected.",
+      "fix": ["Tap Try again", "On Meta's screen, leave every required permission switched on", "Tap Allow"]
+    },
+    "msgs": {
+      "kicker": "Permission missing",
+      "title": "meepzo can't reply without message access",
+      "body": "You came back from Instagram with Allow access to messages switched off, so nothing was connected.",
+      "fix": ["Tap Try again", "On Instagram's last screen, leave Allow access to messages switched on", "Tap Allow"]
+    },
+    "oneelse": {
+      "kicker": "Already connected",
+      "title": "{{handle}} is connected in another workspace. Disconnect it there first.",
+      "body": "Meta shared one account, and it already answers in another workspace. An account answers in one workspace at a time.",
+      "fix": ["Open the other workspace and disconnect the account there", "Or tap Try another account and share a different one on Meta"]
+    },
+    "nonew": {
+      "kicker": "Nothing new",
+      "title": "Every account is already connected",
+      "body": "You came back from Instagram, but all the accounts in this portfolio are already in meepzo.",
+      "fix": ["Add the account to your business portfolio in Meta Business settings", "Come back here and tap Try again"]
+    },
+    "failed": {
+      "kicker": "Something went wrong",
+      "title": "Instagram did not finish the connection",
+      "body": "Meta did not answer as expected, so nothing was connected. It is usually fine a minute later.",
+      "fix": ["Tap Try again", "If it keeps happening, wait a few minutes"]
+    }
+  }
+}

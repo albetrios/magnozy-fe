@@ -1,0 +1,84 @@
+import { useNavigate, useSearch } from '@tanstack/react-router';
+import { useTranslation } from 'react-i18next';
+
+import {
+  BottomSheet,
+  BottomSheetContent,
+  BottomSheetTitle,
+} from '@/shared/components/BottomSheet/index.ts';
+import { X } from '@/shared/icons/index.ts';
+import { notify } from '@/shared/notify/index.ts';
+import { useOrganizationStore } from '@/shared/store/useOrganizationStore/index.ts';
+
+import {
+  CONNECT_KEYS as KEYS,
+  CONNECT_NS,
+  CONNECT_TEST_IDS,
+  CONNECT_TEST_IDS as IDS,
+} from './connect.constants.ts';
+import { type ConnectStage, validateConnectSearch } from './connect.search.ts';
+import { ConnectStages } from './ConnectStages.tsx';
+import { useConnectFlow } from './hooks/useConnectFlow/index.ts';
+
+/** Stages the sheet may close in (C-product §2.4 #4) — never while Meta's login finishes. */
+const CLOSABLE: ReadonlySet<ConnectStage> = new Set(['intro', 'choose', 'done', 'error']);
+
+/**
+ * `ORG/connect` (L30, D7): connect Instagram accounts through Meta's login in a 560px bottom
+ * sheet, full screen up to 640px. The stage is in `?stage=`; Meta returns through
+ * `/callback/meta`, which hands `code` + `state` back to the grant stage.
+ */
+export function ConnectPage() {
+  const { t } = useTranslation(CONNECT_NS);
+  const navigate = useNavigate();
+  const search = validateConnectSearch(useSearch({ strict: false }));
+  const slug = useOrganizationStore((state) => state.organizationSlug) ?? '';
+  const flow = useConnectFlow(search);
+  const closable = CLOSABLE.has(flow.stage);
+  const home = `/organization/${slug}/automations`;
+
+  const close = () => void navigate({ href: search.from ?? home });
+  const differentLogin = () => {
+    notify.info(t(KEYS.intro.differentLoginToast));
+    void flow.start();
+  };
+
+  return (
+    <BottomSheet
+      open
+      dismissible={closable}
+      onOpenChange={(open) => (open || !closable ? undefined : close())}
+    >
+      <BottomSheetContent
+        size="menu"
+        fullScreenOnPhone
+        data-testid={CONNECT_TEST_IDS.sheet}
+        aria-describedby={undefined}
+        className="min-h-[min(38.75rem,88dvh)]"
+      >
+        <BottomSheetTitle className="sr-only">{t(KEYS.aria)}</BottomSheetTitle>
+        {closable ? (
+          <button
+            type="button"
+            onClick={close}
+            aria-label={t(KEYS.close)}
+            title={t(KEYS.close)}
+            data-testid={IDS.close}
+            data-slot="icon-button"
+            className="text-muted-foreground hover:bg-muted absolute end-4.5 top-4.5 flex size-10 items-center justify-center rounded-xl border max-sm:size-11"
+          >
+            <X aria-hidden className="size-4.5" />
+          </button>
+        ) : null}
+        <div className="flex flex-1 flex-col justify-center overflow-y-auto px-7 pt-11 pb-[calc(1.75rem+env(safe-area-inset-bottom,0rem))] max-sm:px-4.5">
+          <ConnectStages
+            flow={flow}
+            onDifferentLogin={differentLogin}
+            onOpen={() => void navigate({ href: home })}
+            onClose={close}
+          />
+        </div>
+      </BottomSheetContent>
+    </BottomSheet>
+  );
+}

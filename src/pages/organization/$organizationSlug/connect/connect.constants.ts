@@ -1,0 +1,117 @@
+import { I18N_NAMESPACES } from '@/lib/i18n/namespaces.ts';
+
+/** The connect sheet's copy (`connect.json`, registered by the lead). */
+export const CONNECT_NS = I18N_NAMESPACES.connect;
+
+/** The provider meepzo-be connects Instagram through (`CHANNEL_CONNECTION_PROVIDERS`). */
+export const CONNECT_PROVIDER = 'meta';
+
+/** meepzo-be adds at most this many accounts per pick (`CHANNEL_ACCOUNT_PICK_MAX`). */
+export const PICK_MAX = 10;
+
+/**
+ * Pacing (C-product §2.4 #6): the prototype's 1000 / 600ms OAuth simulations are replaced by
+ * the real round trip; each account row stays at least 450ms, and onboarding moves on 1500ms
+ * after Done.
+ */
+export const CONNECT_TIMING_MS = {
+  perAccount: 450,
+  onboardingAdvance: 1500,
+} as const;
+
+/** Stable selectors (C-product §3.4). */
+export const CONNECT_TEST_IDS = {
+  sheet: 'connect-sheet',
+  close: 'connect-close',
+  start: 'connect-start',
+  differentLogin: 'connect-different-login',
+  account: (providerAccountId: string) => `connect-account-${providerAccountId}`,
+  selectAll: 'connect-select-all',
+  add: 'connect-add',
+  back: 'connect-back',
+  shareMore: 'connect-share-more',
+  doneOpen: 'connect-done-open',
+  doneAnother: 'connect-done-another',
+  doneClose: 'connect-done-close',
+  retry: 'connect-retry',
+  errorBack: 'connect-error-back',
+  stage: (stage: string) => `connect-stage-${stage}`,
+} as const;
+
+/** Copy keys in `connect.json`. */
+export const CONNECT_KEYS = {
+  aria: 'aria',
+  close: 'close',
+  intro: {
+    kicker: 'intro.kicker',
+    title: 'intro.title',
+    lead: 'intro.lead',
+    boxTitle: 'intro.boxTitle',
+    boxLine: 'intro.boxLine',
+    asks: 'intro.asks',
+    permissions: 'intro.permissions',
+    cta: 'intro.cta',
+    going: 'intro.going',
+    differentLogin: 'intro.differentLogin',
+    differentLoginToast: 'intro.differentLoginToast',
+    note: 'intro.note',
+  },
+  grant: {
+    kicker: 'grant.kicker',
+    title: 'grant.title',
+    body: 'grant.body',
+    permission: 'grant.permission',
+    looking: 'grant.looking',
+  },
+  choose: {
+    kicker: 'choose.kicker',
+    title: 'choose.title',
+    count: 'choose.count',
+    groupAria: 'choose.groupAria',
+    help: 'choose.help',
+    selectAll: 'choose.selectAll',
+    selectNone: 'choose.selectNone',
+    ready: 'choose.ready',
+    here: 'choose.here',
+    elsewhere: 'choose.elsewhere',
+    over: 'choose.over',
+    selected: 'choose.selected',
+    none: 'choose.none',
+    add: 'choose.add',
+    addNone: 'choose.addNone',
+    back: 'choose.back',
+    shareMore: 'choose.shareMore',
+  },
+  connecting: {
+    kicker: 'connecting.kicker',
+    titleOne: 'connecting.titleOne',
+    titleMany: 'connecting.titleMany',
+    row: 'connecting.row',
+  },
+  done: {
+    titleOne: 'done.titleOne',
+    titleMany: 'done.titleMany',
+    titleReconnect: 'done.titleReconnect',
+    subOne: 'done.subOne',
+    subMany: 'done.subMany',
+    subReconnect: 'done.subReconnect',
+    connected: 'done.connected',
+    notAdded: 'done.notAdded',
+    reasonHere: 'done.reasonHere',
+    reasonElsewhere: 'done.reasonElsewhere',
+    reasonNotShared: 'done.reasonNotShared',
+    build: 'done.build',
+    startWith: 'done.startWith',
+    another: 'done.another',
+    close: 'done.close',
+  },
+  error: {
+    fixTitle: 'error.fixTitle',
+    retry: 'error.retry',
+    retryAnother: 'error.retryAnother',
+    back: 'error.back',
+    note: 'error.note',
+    part: (kind: string, part: 'kicker' | 'title' | 'body' | 'fix') =>
+      `error.${kind}.${part}`,
+  },
+} as const;
