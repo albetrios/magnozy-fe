@@ -1,0 +1,285 @@
+import { Outlet, useParams, useRouter } from '@tanstack/react-router';
+import type { TFunction } from 'i18next';
+import { useCallback, useMemo, useState } from 'react';
+import { useTranslation } from 'react-i18next';
+
+import { EmptyState } from '@/shared/components/EmptyState/index.ts';
+import { RetryError } from '@/shared/components/RetryError/index.ts';
+import { SkeletonRows } from '@/shared/components/SkeletonRows/index.ts';
+import { Button } from '@/shared/components/ui/button.tsx';
+import { useCan } from '@/shared/hooks/useCan/index.ts';
+import { InstagramGlyph } from '@/shared/icons/index.ts';
+
+import { AUDIENCE_KEYS, AUDIENCE_NS, AUDIENCE_TEST_IDS } from './audience.constants.ts';
+import { audienceSearchString } from './audience.search.ts';
+import { ActiveRules } from './components/ActiveRules/index.ts';
+import { AudienceEmpty } from './components/AudienceEmpty/index.ts';
+import {
+  AudienceTable,
+  BUILT_IN_COLUMNS,
+  defaultVisibility,
+  propertyColumnId,
+} from './components/AudienceTable/index.ts';
+import { AudienceToolbar } from './components/AudienceToolbar/index.ts';
+import { BulkDialogs } from './components/BulkDialogs/index.ts';
+import { ColumnsPicker } from './components/ColumnsPicker/index.ts';
+import { CreatePropertyDialog } from './components/CreatePropertyDialog/index.ts';
+import { FilterPopover } from './components/FilterPopover/index.ts';
+import { ManageTagsDialog } from './components/ManageTagsDialog/index.ts';
+import type { Contact, ContactProperty } from './shared/audience-contracts.ts';
+import {
+  type AudienceRule,
+  contactFilterQuery,
+  contactListQuery,
+  type RuleKind,
+} from './shared/audience-filters.ts';
+import { contactHref } from './shared/audience-links.ts';
+import { tagToneMap } from './shared/audience-tags.ts';
+import {
+  useActiveChannelAccountId,
+  useContactProperties,
+  useContacts,
+  useContactTags,
+  useCreateProperty,
+  useExportContacts,
+} from './shared/hooks/useAudience/index.ts';
+import { AudienceActionsProvider } from './shared/hooks/useAudienceActions/index.ts';
+import { useAudienceSearch } from './shared/hooks/useAudienceSearch/index.ts';
+import { useDeferredDeletion } from './shared/hooks/useDeferredDeletion/index.ts';
+
+/** The Columns picker's rows: the built-ins (Contact locked), then each custom property. */
+function pickerColumnsOf(t: TFunction, properties: readonly ContactProperty[]) {
+  return [
+    ...BUILT_IN_COLUMNS.map((id) => ({
+      id,
+      label: t(AUDIENCE_KEYS.columns[id]),
+      locked: id === 'contact',
+    })),
+    ...properties.map((property) => ({
+      id: propertyColumnId(property),
+      label: property.label,
+    })),
+  ];
+}
+
+/** "About N people" from meepzo-be's estimate, else the rows loaded. */
+function countLabelOf(t: TFunction, estimated: number | null | undefined, shown: number) {
+  return estimated === null || estimated === undefined
+    ? t(AUDIENCE_KEYS.count.people, { count: shown })
+    : t(AUDIENCE_KEYS.count.about, { count: estimated });
+}
+
+/**
+ * Audience (audience.md): everyone on the active Instagram account who talked
+ * to an automation. The tools (tag, filter, sort, columns, search, export, ⋯),
+ * the active filter chips, and the table — with a bulk bar for writers. `q`,
+ * `tag`, `sort` and `page` live in the URL; the filter rules, the column set
+ * and the selection are this page's state. The contact opens as the child
+ * route `$contactId/` (a drawer over the table).
+ */
+export function AudienceLayout() {
+  const { t } = useTranslation(AUDIENCE_NS);
+  const params: Record<string, string | undefined> = useParams({ strict: false });
+  const organizationSlug = params.organizationSlug ?? '';
+  const router = useRouter();
+  const { search, setSearch } = useAudienceSearch();
+  const canWrite = useCan({ permission: 'contact:update' });
+  const canDelete = useCan({ permission: 'contact:delete' });
+  const canExport = useCan({ permission: 'contact:export' });
+  const account = useActiveChannelAccountId();
+  const accountId = account.accountId;
+
+  const [rules, setRulesState] = useState<AudienceRule[]>([]);
+  // The "last N days" rule counts back from when the rules last changed, so
+  // the query (and its cache key) holds still between renders.
+  const [anchor, setAnchor] = useState(() => Date.now());
+  const setRules = useCallback((next: AudienceRule[]) => {
+    setRulesState(next);
+    setAnchor(Date.now());
+  }, []);
+  const [filterOpen, setFilterOpen] = useState(false);
+  const [editing, setEditing] = useState<RuleKind | null>(null);
+  const [visibility, setVisibility] =
+    useState<Record<string, boolean>>(defaultVisibility);
+  const [tagsOpen, setTagsOpen] = useState(false);
+  const [propertyOpen, setPropertyOpen] = useState(false);
+  const [tagging, setTagging] = useState<readonly Contact[] | null>(null);
+  const [deleting, setDeleting] = useState<readonly Contact[] | null>(null);
+
+  const query = useMemo(
+    () => contactListQuery(search, rules, anchor),
+    [search, rules, anchor],
+  );
+  const filterQuery = useMemo(
+    () => contactFilterQuery(search, rules, anchor),
+    [search, rules, anchor],
+  );
+  const list = useContacts(accountId, query, search.page);
+  const tagsQuery = useContactTags(accountId);
+  const propertiesQuery = useContactProperties(accountId);
+  const tags = useMemo(() => tagsQuery.data ?? [], [tagsQuery.data]);
+  const properties = useMemo(() => propertiesQuery.data ?? [], [propertiesQuery.data]);
+  const tagTones = useMemo(() => tagToneMap(tags), [tags]);
+  const exporter = useExportContacts(accountId);
+  const createProperty = useCreateProperty(accountId);
+  const deletion = useDeferredDeletion();
+  const rows = useMemo(
+    () => list.rows.filter((contact) => !deletion.hidden.has(contact.id)),
+    [list.rows, deletion.hidden],
+  );
+  const filtered = rules.length > 0 || search.q !== '' || search.tag !== '';
+
+  const openContact = (contact: Contact) =>
+    void router.navigate({
+      href: contactHref(organizationSlug, contact.id, audienceSearchString(search)),
+    });
+  const clearFilters = () => {
+    setRules([]);
+    setSearch({ q: '', tag: '' });
+  };
+  const pickerColumns = pickerColumnsOf(t, properties);
+  const countLabel = countLabelOf(t, list.firstPage?.estimatedTotal, rows.length);
+  const empty = <AudienceEmpty filtered={filtered} onClear={clearFilters} />;
+
+  const renderBody = () => {
+    if (account.isError) {
+      return <RetryError message={t(AUDIENCE_KEYS.error)} onRetry={account.refetch} />;
+    }
+    if (account.isPending) return <SkeletonRows rows={8} avatar />;
+    if (accountId === null) {
+      return (
+        <EmptyState
+          tone="peach"
+          icon={<InstagramGlyph />}
+          title={t(AUDIENCE_KEYS.empty.noAccountTitle)}
+          description={t(AUDIENCE_KEYS.empty.noAccountBody)}
+        />
+      );
+    }
+    if (list.isError && list.rows.length === 0) {
+      return (
+        <RetryError
+          message={t(AUDIENCE_KEYS.error)}
+          onRetry={list.refetch}
+          isRetrying={list.isFetching}
+        />
+      );
+    }
+    if (list.isPending) return <SkeletonRows rows={8} avatar />;
+    return (
+      <AudienceTable
+        contacts={rows}
+        properties={properties}
+        tagTones={tagTones}
+        visibility={visibility}
+        activeId={params.contactId}
+        canWrite={canWrite}
+        canDelete={canDelete}
+        onOpen={openContact}
+        onBulkTag={setTagging}
+        onBulkExport={(contacts) =>
+          exporter.mutate({ contactIds: contacts.map((contact) => contact.id) })
+        }
+        onBulkDelete={setDeleting}
+        empty={empty}
+        countLabel={countLabel}
+        hasNextPage={list.hasNextPage}
+        isFetchingNextPage={list.isFetchingNextPage}
+        fetchNextPage={list.fetchNextPage}
+        refreshing={list.isRefreshing}
+      />
+    );
+  };
+
+  return (
+    <AudienceActionsProvider deletion={deletion} accountId={accountId}>
+      <div
+        data-testid={AUDIENCE_TEST_IDS.page}
+        className="animate-fade-in mx-auto flex min-h-0 w-full max-w-[86.25rem] flex-1 flex-col px-4 pb-4 md:px-6"
+      >
+        <h1 className="sr-only">{t(AUDIENCE_KEYS.title)}</h1>
+        <AudienceToolbar
+          search={search}
+          onChange={setSearch}
+          tags={tags}
+          canWrite={canWrite}
+          exporting={exporter.isPending}
+          onExport={() => {
+            if (canExport) exporter.mutate({ filter: filterQuery });
+          }}
+          onManageTags={() => setTagsOpen(true)}
+          onCreateProperty={() => setPropertyOpen(true)}
+          filter={
+            <FilterPopover
+              rules={rules}
+              tags={tags}
+              onRulesChange={setRules}
+              open={filterOpen}
+              onOpenChange={setFilterOpen}
+              editing={editing}
+              onEditingChange={setEditing}
+            />
+          }
+          columns={
+            <ColumnsPicker
+              columns={pickerColumns}
+              visibility={visibility}
+              onToggle={(id, visible) =>
+                setVisibility((current) => ({ ...current, [id]: visible }))
+              }
+              onReset={() => setVisibility(defaultVisibility())}
+            />
+          }
+        />
+        <ActiveRules
+          rules={rules}
+          onEdit={(kind) => {
+            setEditing(kind);
+            setFilterOpen(true);
+          }}
+          onRemove={(kind) => setRules(rules.filter((rule) => rule.kind !== kind))}
+          onClear={() => setRules([])}
+        />
+        {search.page ? (
+          <div className="pb-2">
+            <Button
+              type="button"
+              variant="link"
+              size="sm"
+              data-testid={AUDIENCE_TEST_IDS.firstPage}
+              onClick={() => setSearch({ page: '' })}
+            >
+              {t(AUDIENCE_KEYS.count.firstPage)}
+            </Button>
+          </div>
+        ) : null}
+        <div className="flex min-h-0 flex-1 flex-col">{renderBody()}</div>
+      </div>
+      <Outlet />
+      <ManageTagsDialog
+        open={tagsOpen}
+        onOpenChange={setTagsOpen}
+        accountId={accountId}
+        tags={tags}
+        canWrite={canWrite}
+      />
+      {canWrite ? (
+        <CreatePropertyDialog
+          open={propertyOpen}
+          onOpenChange={setPropertyOpen}
+          busy={createProperty.isPending}
+          onSubmit={(values) => createProperty.mutateAsync(values)}
+        />
+      ) : null}
+      <BulkDialogs
+        accountId={accountId}
+        tags={tags}
+        tagging={tagging}
+        onTaggingChange={setTagging}
+        deleting={deleting}
+        onDeletingChange={setDeleting}
+        scheduleDeletion={deletion.schedule}
+      />
+    </AudienceActionsProvider>
+  );
+}

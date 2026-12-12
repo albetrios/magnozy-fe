@@ -1,0 +1,83 @@
+import { useTranslation } from 'react-i18next';
+
+import { Button } from '@/shared/components/ui/button.tsx';
+import { useLocaleFormat } from '@/shared/hooks/useLocaleFormat/index.ts';
+import { X } from '@/shared/icons/index.ts';
+
+import {
+  AUDIENCE_KEYS,
+  AUDIENCE_NS,
+  AUDIENCE_TEST_IDS,
+  audienceRuleTestId,
+} from '../../audience.constants.ts';
+import type { AudienceRule, RuleKind } from '../../shared/audience-filters.ts';
+import { ruleLabel } from '../../shared/audience-rule-label.ts';
+
+/**
+ * The active filters row (audience.md › Active filters): one chip per rule —
+ * click to edit it, × to remove it — and "Clear all". Hidden with no rules.
+ */
+export function ActiveRules({
+  rules,
+  onEdit,
+  onRemove,
+  onClear,
+}: {
+  rules: readonly AudienceRule[];
+  onEdit: (kind: RuleKind) => void;
+  onRemove: (kind: RuleKind) => void;
+  onClear: () => void;
+}) {
+  const { t } = useTranslation(AUDIENCE_NS);
+  const { formatNumber } = useLocaleFormat();
+  if (rules.length === 0) return null;
+  return (
+    <div
+      role="group"
+      aria-label={t(AUDIENCE_KEYS.rules.label)}
+      data-testid={AUDIENCE_TEST_IDS.rules}
+      className="flex flex-wrap items-center gap-1.5 pb-3"
+    >
+      {rules.map((rule) => {
+        const label = ruleLabel(rule, t, formatNumber);
+        return (
+          <span
+            key={rule.kind}
+            data-slot="pill"
+            className="bg-tone-lavender text-tone-lavender-foreground text-body flex min-h-8 items-center rounded-full ps-3 pe-1 font-semibold"
+          >
+            <button
+              type="button"
+              aria-label={`${t(AUDIENCE_KEYS.rules.edit)}: ${label}`}
+              data-testid={`${audienceRuleTestId(rule.kind)}-chip`}
+              onClick={() => onEdit(rule.kind)}
+              className="pe-1"
+            >
+              {label}
+            </button>
+            <Button
+              type="button"
+              variant="ghost"
+              size="icon-xs"
+              aria-label={`${t(AUDIENCE_KEYS.rules.remove)}: ${label}`}
+              onClick={() => onRemove(rule.kind)}
+              data-slot="pill"
+              className="hover:bg-background/40 rounded-full"
+            >
+              <X aria-hidden />
+            </Button>
+          </span>
+        );
+      })}
+      <Button
+        type="button"
+        variant="link"
+        size="sm"
+        data-testid={AUDIENCE_TEST_IDS.clearRules}
+        onClick={onClear}
+      >
+        {t(AUDIENCE_KEYS.rules.clearAll)}
+      </Button>
+    </div>
+  );
+}

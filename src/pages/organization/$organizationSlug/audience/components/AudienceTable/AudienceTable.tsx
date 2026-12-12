@@ -1,0 +1,133 @@
+import { useTable } from '@tanstack/react-table';
+import { type ReactNode, useMemo } from 'react';
+import { useTranslation } from 'react-i18next';
+
+import type { Tone } from '@/shared/api/app/app-schema.ts';
+import { DataTable, dataTableFeatures } from '@/shared/components/DataTable/index.ts';
+import type { DataTableBulkAction } from '@/shared/components/DataTableBulkBar/index.ts';
+import { useLocaleFormat } from '@/shared/hooks/useLocaleFormat/index.ts';
+import { Download, Tag, Trash } from '@/shared/icons/index.ts';
+
+import {
+  AUDIENCE_KEYS,
+  AUDIENCE_NS,
+  AUDIENCE_TABLE_ID,
+} from '../../audience.constants.ts';
+import type { Contact, ContactProperty } from '../../shared/audience-contracts.ts';
+import { audienceColumns } from './audience-columns.tsx';
+
+/**
+ * The audience table (audience.md › Data display) on the shared DataTable:
+ * the column set the picker chose, row click opening the contact, and — for
+ * writers — the selection with its bulk bar (Tag, Export, Delete). The
+ * selection is the table's own state; below 768px rows fold into cards.
+ */
+export function AudienceTable({
+  contacts,
+  properties,
+  tagTones,
+  visibility,
+  activeId,
+  canWrite,
+  canDelete,
+  onOpen,
+  onBulkTag,
+  onBulkExport,
+  onBulkDelete,
+  empty,
+  countLabel,
+  hasNextPage,
+  isFetchingNextPage,
+  fetchNextPage,
+  refreshing,
+}: {
+  contacts: readonly Contact[];
+  properties: readonly ContactProperty[];
+  tagTones: ReadonlyMap<string, Tone>;
+  visibility: Readonly<Record<string, boolean>>;
+  activeId: string | undefined;
+  canWrite: boolean;
+  canDelete: boolean;
+  onOpen: (contact: Contact) => void;
+  onBulkTag: (contacts: readonly Contact[]) => void;
+  onBulkExport: (contacts: readonly Contact[]) => void;
+  onBulkDelete: (contacts: readonly Contact[]) => void;
+  empty: ReactNode;
+  countLabel: string | undefined;
+  hasNextPage: boolean;
+  isFetchingNextPage: boolean;
+  fetchNextPage: () => void;
+  refreshing: boolean;
+}) {
+  const { t } = useTranslation(AUDIENCE_NS);
+  const { formatRelativeTime, formatNumber } = useLocaleFormat();
+  const columns = useMemo(
+    () =>
+      audienceColumns({
+        t,
+        formatRelativeTime: (iso) => formatRelativeTime(iso),
+        formatNumber,
+        tagTones,
+        properties,
+      }),
+    [t, formatRelativeTime, formatNumber, tagTones, properties],
+  );
+  const data = useMemo(() => [...contacts], [contacts]);
+  const table = useTable({
+    features: dataTableFeatures,
+    data,
+    columns,
+    manualPagination: true,
+    getRowId: (contact) => contact.id,
+    state: { columnVisibility: { ...visibility, contact: true } },
+  });
+
+  const bulkActions = useMemo(() => {
+    const actions: DataTableBulkAction<Contact>[] = [];
+    if (canWrite) {
+      actions.push({
+        id: 'tag',
+        label: t(AUDIENCE_KEYS.bulk.tag),
+        icon: Tag,
+        onSelect: onBulkTag,
+      });
+    }
+    actions.push({
+      id: 'export',
+      label: t(AUDIENCE_KEYS.bulk.export),
+      icon: Download,
+      onSelect: onBulkExport,
+    });
+    if (canDelete) {
+      actions.push({
+        id: 'delete',
+        label: t(AUDIENCE_KEYS.bulk.delete),
+        icon: Trash,
+        onSelect: onBulkDelete,
+        destructive: true,
+      });
+    }
+    return actions;
+  }, [canWrite, canDelete, onBulkTag, onBulkExport, onBulkDelete, t]);
+
+  return (
+    <DataTable
+      table={table}
+      tableId={AUDIENCE_TABLE_ID}
+      label={t(AUDIENCE_KEYS.title)}
+      recordsLabel={t(AUDIENCE_KEYS.title)}
+      selectable
+      bulkActions={bulkActions}
+      onRowClick={(row) => onOpen(row.original)}
+      isRowActive={(row) => row.original.id === activeId}
+      empty={empty}
+      countLabel={countLabel}
+      hasNextPage={hasNextPage}
+      isFetchingNextPage={isFetchingNextPage}
+      fetchNextPage={fetchNextPage}
+      refreshing={refreshing}
+      rowHeight={60}
+      className="min-h-0 flex-1 rounded-2xl"
+    />
+  );
+}

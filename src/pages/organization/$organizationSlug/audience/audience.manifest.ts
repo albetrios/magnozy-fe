@@ -1,0 +1,18 @@
+import type { PageManifest } from '@/lib/routes/page-manifest.ts';
+
+/**
+ * Audience — layout island (`/organization/$organizationSlug/audience`). The
+ * contacts of the active Instagram account: a table with filters, columns,
+ * tags and bulk actions; the contact opens as its child drawer
+ * (`$contactId/`). Every role reads it; writing needs `contact:update`.
+ */
+export const manifest = {
+  segment: 'audience',
+  path: '/organization/$organizationSlug/audience',
+  title: 'Audience',
+  testId: 'audience-page',
+  permission: 'contact:read',
+  nav: { id: 'audience', section: 'audience' },
+  kind: 'layout',
+  children: ['$contactId'],
+} as const satisfies PageManifest;
