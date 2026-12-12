@@ -22,7 +22,19 @@ export interface TotpCodeInputProps {
   shake?: boolean;
   /** `numeric` for TOTP/MFA; `alphanumeric` for passwordless email sign-in codes. */
   charset?: 'numeric' | 'alphanumeric';
+  /**
+   * `grouped` — the compact 3 + 3 row (settings, step-up). `boxes` — the sign-in
+   * screens' six separate 60px boxes, full width, gap 8 (sign-in.md, two-factor.md).
+   */
+  layout?: 'grouped' | 'boxes';
 }
+
+/**
+ * One sign-in box: 60px tall, 1.5px edge, the display face at 26px. Filled boxes
+ * take the soft primary; the focused box the deep edge; an invalid row the danger edge.
+ */
+const BOX_SLOT_CLASS =
+  'border-border bg-card font-heading h-15 min-w-0 flex-1 rounded-lg border-[1.5px] text-[26px] font-extrabold shadow-none transition-[border-color,background-color] duration-150 first:rounded-lg first:border-[1.5px] last:rounded-lg data-[active=true]:border-primary data-[active=true]:bg-card data-[active=true]:ring-0 data-[filled=true]:border-primary data-[filled=true]:bg-primary/10 aria-invalid:border-destructive data-[active=true]:aria-invalid:border-destructive';
 
 /**
  * Six-character OTP entry — shadcn Input OTP with 3+3 grouping, paste support,
@@ -40,6 +52,7 @@ export function TotpCodeInput({
   'aria-label': ariaLabel,
   shake,
   charset = 'numeric',
+  layout = 'grouped',
 }: TotpCodeInputProps) {
   const pattern =
     charset === 'alphanumeric' ? REGEXP_ONLY_DIGITS_AND_CHARS : REGEXP_ONLY_DIGITS;
@@ -58,8 +71,36 @@ export function TotpCodeInput({
       pattern={pattern}
       aria-label={ariaLabel}
       data-testid={testId}
-      containerClassName={cn('justify-center', shake && 'animate-otp-shake', className)}
+      containerClassName={cn(
+        'justify-center',
+        layout === 'boxes' && 'w-full',
+        shake && 'animate-otp-shake',
+        className,
+      )}
     >
+      {layout === 'boxes' ? (
+        <InputOTPGroup className="w-full gap-2">
+          {[0, 1, 2, 3, 4, 5].map((index) => (
+            <InputOTPSlot
+              key={index}
+              index={index}
+              aria-invalid={invalid}
+              data-filled={value.length > index}
+              className={BOX_SLOT_CLASS}
+            />
+          ))}
+        </InputOTPGroup>
+      ) : (
+        <GroupedSlots invalid={invalid} />
+      )}
+    </InputOTP>
+  );
+}
+
+/** The compact row: two groups of three around a separator. */
+function GroupedSlots({ invalid }: { invalid: boolean | undefined }) {
+  return (
+    <>
       <InputOTPGroup>
         <InputOTPSlot index={0} aria-invalid={invalid} />
         <InputOTPSlot index={1} aria-invalid={invalid} />
@@ -71,6 +112,6 @@ export function TotpCodeInput({
         <InputOTPSlot index={4} aria-invalid={invalid} />
         <InputOTPSlot index={5} aria-invalid={invalid} />
       </InputOTPGroup>
-    </InputOTP>
+    </>
   );
 }

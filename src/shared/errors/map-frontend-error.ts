@@ -5,7 +5,7 @@ import { AUTH_KEYS, AUTH_NS } from '@/shared/auth/auth-shell.constants.ts';
 
 import { AppError } from './AppError.ts';
 import { FRONTEND_ERROR_CODES } from './frontend-error-codes.ts';
-import { isHttpError } from './HttpError.ts';
+import { apiErrorReasonOf, isHttpError } from './HttpError.ts';
 
 function tErrors(key: string): string {
   return i18n.t(key, { ns: ERRORS_NS });
@@ -21,6 +21,11 @@ const BE_ERROR_DETAIL_TO_AUTH_KEY: Record<string, string> = {
 };
 
 const CODE_TO_AUTH_KEY: Record<string, string> = {
+  // A refused 6-digit email code (sign-in, step-up, email change) — meepzo-be's reasons.
+  code_wrong: AUTH_KEYS.auth.email.codeWrong,
+  code_expired: AUTH_KEYS.auth.email.codeExpired,
+  code_used_up: AUTH_KEYS.auth.email.codeUsedUp,
+  code_day_limit: AUTH_KEYS.auth.email.codeDayLimit,
   [FRONTEND_ERROR_CODES.AUTH_INVALID_CREDENTIALS]:
     AUTH_KEYS.login.errors.invalidCredentials,
   invalid_credentials: AUTH_KEYS.login.errors.invalidCredentials,
@@ -124,10 +129,9 @@ function resolveErrorMessage(message: string): string | undefined {
 
 function resolveHttpReason(error: unknown): string | undefined {
   if (!isHttpError(error)) return undefined;
-  const body = error.data as
-    { error?: { reason?: string; detail?: string } } | null | undefined;
-  const reason = body?.error?.reason;
-  if (typeof reason === 'string') {
+  const body = error.data as { error?: { detail?: string } } | null | undefined;
+  const reason = apiErrorReasonOf(error);
+  if (reason) {
     const errorsKey = REASON_TO_ERRORS_KEY[reason];
     if (errorsKey) return tErrors(errorsKey);
     const fromReason = resolveByCode(reason);

@@ -25,6 +25,16 @@ describe('TotpCodeInput', () => {
     expect(document.querySelectorAll('[data-slot="input-otp-slot"]')).toHaveLength(6);
   });
 
+  it('boxes: six separate boxes, no separator, the filled ones marked', () => {
+    render(<TotpCodeInput value="12" onChange={vi.fn()} layout="boxes" invalid />);
+    const slots = document.querySelectorAll('[data-slot="input-otp-slot"]');
+    expect(slots).toHaveLength(6);
+    expect(document.querySelector('[data-slot="input-otp-separator"]')).toBeNull();
+    expect(slots[1]).toHaveAttribute('data-filled', 'true');
+    expect(slots[2]).toHaveAttribute('data-filled', 'false');
+    expect(slots[0]).toHaveAttribute('aria-invalid', 'true');
+  });
+
   it('calls onComplete when six digits are entered', async () => {
     const onComplete = vi.fn();
     const user = userEvent.setup();

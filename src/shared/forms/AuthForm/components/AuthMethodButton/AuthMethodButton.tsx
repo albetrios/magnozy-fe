@@ -1,5 +1,6 @@
 import type { ComponentProps, ReactNode } from 'react';
 
+import { cn } from '@/lib/utils.ts';
 import { Button } from '@/shared/components/ui/button.tsx';
 import {
   type AuthContinuePending,
@@ -18,6 +19,8 @@ type AuthMethodButtonProps = {
   label: ReactNode;
   /** Leading icon; hidden while the spinner shows so there is never a double icon. */
   icon?: ReactNode;
+  /** Trailing icon (the primary's arrow); hidden while the spinner shows. */
+  trailingIcon?: ReactNode;
   /** Required for E2E + a11y selectors. */
   testId: string;
   onClick?: () => void;
@@ -52,12 +55,13 @@ export function AuthMethodButton({
   pending,
   label,
   icon,
+  trailingIcon,
   testId,
   onClick,
   onPress,
   type = 'button',
   variant = 'outline',
-  className = 'w-full',
+  className,
   extraDisabled = false,
 }: AuthMethodButtonProps) {
   const loading = authMethodIsLoading(pending, target);
@@ -73,7 +77,14 @@ export function AuthMethodButton({
     <Button
       type={type}
       variant={variant}
-      className={className}
+      className={cn(
+        // sign-in.md: every auth button is 52px, radius 16px, 15px type, full width.
+        'h-13 w-full rounded-lg text-[0.9375rem]',
+        variant === 'outline'
+          ? 'bg-card hover:border-foreground hover:bg-muted border-[1.5px] font-semibold'
+          : 'font-bold hover:brightness-115',
+        className,
+      )}
       disabled={disabled}
       isLoading={spinning}
       onClick={onClick}
@@ -82,6 +93,7 @@ export function AuthMethodButton({
     >
       {spinning ? null : icon}
       {label}
+      {spinning ? null : trailingIcon}
     </Button>
   );
 }

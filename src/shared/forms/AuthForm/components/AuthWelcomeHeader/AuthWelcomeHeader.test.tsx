@@ -7,14 +7,16 @@ import { PRODUCT_NAME } from '@/lib/product-identity.ts';
 import { AuthWelcomeHeader } from './AuthWelcomeHeader.tsx';
 
 /** One screen signs in and signs up, and names the product it opens. */
-const HEADING = `Sign in to ${PRODUCT_NAME}`;
+const HEADING = `Welcome to ${PRODUCT_NAME}`;
 
 describe('AuthWelcomeHeader', () => {
   it('renders the sign-in heading and its one line for a newcomer', () => {
     render(<AuthWelcomeHeader />);
     expect(screen.getByRole('heading', { level: 1, name: HEADING })).toBeInTheDocument();
     expect(
-      screen.getByText('New here? The same steps create your account.'),
+      screen.getByText(
+        'Sign in, or create your account in a minute. No password needed.',
+      ),
     ).toBeInTheDocument();
   });
 
@@ -23,11 +25,9 @@ describe('AuthWelcomeHeader', () => {
     expect(
       screen.getByRole('heading', { level: 1, name: 'Check your email' }),
     ).toBeInTheDocument();
-    expect(screen.getByText(/6-character code we sent to/i)).toBeInTheDocument();
+    expect(screen.getByText(/6-digit code to/i)).toBeInTheDocument();
     expect(screen.getByText('user@example.com')).toBeInTheDocument();
-    expect(
-      screen.queryByText(/the same steps create your account/i),
-    ).not.toBeInTheDocument();
+    expect(screen.queryByText(/no password needed/i)).not.toBeInTheDocument();
   });
 
   it('has no accessibility violations', async () => {
@@ -36,10 +36,10 @@ describe('AuthWelcomeHeader', () => {
     expect(results).toHaveNoViolations();
   });
 
-  it('sets the heading at the sign-in screen’s display size, start-aligned', () => {
+  it('sets the heading in the display face, start-aligned', () => {
     render(<AuthWelcomeHeader />);
     const heading = screen.getByRole('heading', { level: 1, name: HEADING });
-    expect(heading).toHaveClass('text-2xl', 'xl:text-3xl', 'font-semibold');
+    expect(heading).toHaveClass('font-heading', 'font-extrabold');
     expect(heading.parentElement).not.toHaveClass('text-center');
   });
 

@@ -227,7 +227,6 @@ export function AuthForm() {
     enabledOAuthProviders(authMethods.oauth),
   ).filter((provider) => provider !== 'github');
   const [emailFlowStep, setEmailFlowStep] = useState<'email' | 'verify'>('email');
-  const [verifyEmail, setVerifyEmail] = useState('');
   const [pending, setPending] = useState<AuthContinuePending | null>(null);
   // Lazy initialiser, deliberately NOT `false`. Whether this screen is going to
   // auto-start Google is knowable at first render, so it must be decided here.
@@ -458,13 +457,9 @@ export function AuthForm() {
     }
   };
 
-  const handleEmailStepChange = useCallback(
-    (step: 'email' | 'verify', email?: string) => {
-      setEmailFlowStep(step);
-      setVerifyEmail(step === 'verify' ? (email ?? '') : '');
-    },
-    [],
-  );
+  const handleEmailStepChange = useCallback((step: 'email' | 'verify') => {
+    setEmailFlowStep(step);
+  }, []);
 
   // Gated on the runtime predicate too: offering the button while the WebAuthn
   // endpoints are unwired meant a fingerprint prompt followed by a failure
@@ -497,14 +492,12 @@ export function AuthForm() {
 
   return (
     <div
-      className="flex flex-col gap-5"
+      className="flex flex-col gap-6"
       data-testid={AUTH_FORM_TEST_IDS.form}
       data-email-verify={isEmailVerify ? '' : undefined}
     >
-      <AuthWelcomeHeader
-        variant={isEmailVerify ? 'emailVerify' : 'welcome'}
-        email={isEmailVerify ? verifyEmail : undefined}
-      />
+      {/* The code step draws its own header (Change email, the mail tile, the address). */}
+      {isEmailVerify ? null : <AuthWelcomeHeader />}
 
       {isEmailVerify ? null : (
         <AuthMethodPicker

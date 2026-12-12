@@ -44,6 +44,18 @@ export function isHttpError(error: unknown): error is HttpError {
 }
 
 /**
+ * The refusal's machine reason — meepzo-be's `error.reason` (`code_wrong`,
+ * `code_expired`, `mfa_locked`, …) — or `undefined` when the error carries none.
+ * The one reader of it: screens branch on the reason, never on English `detail`.
+ */
+export function apiErrorReasonOf(error: unknown): string | undefined {
+  if (!isHttpError(error)) return undefined;
+  const body = error.data as { error?: { reason?: unknown } } | null | undefined;
+  const reason = body?.error?.reason;
+  return typeof reason === 'string' ? reason : undefined;
+}
+
+/**
  * Check if an error is a 401 (e.g. for skipping retry or triggering refresh).
  */
 export function isUnauthorized(error: unknown): boolean {
