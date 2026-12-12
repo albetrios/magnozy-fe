@@ -87,8 +87,14 @@ const config = [
            * - Primitives no screen composes are removed (knip's pass), not left to ship.
            * - One-off styles live in the lazy stylesheet of their own feature.
            * - `pnpm perf:routes`' `cssKb` keeps its own pin; it only ever comes down.
+           *
+           * 37.6 kB since the v4 launch (iterations/launch-2026-12-12-ntwn, decision D154): the
+           * new default look replaced the old one and measured 37.4 kB with no unused source
+           * left (knip clean, no scan leak). The way back under is splitting lazy areas'
+           * only-theirs classes (Settings ~1.75 kB, automations ~1.97 kB) into their chunks —
+           * see the iteration's follow-ups.
            */
-          limit: '36.2 kB',
+          limit: '37.6 kB',
           gzip: true,
         },
       ]

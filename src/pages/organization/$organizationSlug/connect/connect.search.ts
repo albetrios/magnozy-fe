@@ -1,11 +1,10 @@
 import {
-  CONNECT_STAGES,
   type ConnectFlowSearch,
   type ConnectStage,
   validateConnectFlowSearch,
 } from '@/shared/channel-connect/connect-stage.ts';
 
-export { CONNECT_STAGES, type ConnectStage };
+export { type ConnectStage };
 
 /** `ORG/connect` search: the stage, Meta's return (`code` + `state`, or `error`), and where to close to. */
 export interface ConnectSearch extends ConnectFlowSearch {

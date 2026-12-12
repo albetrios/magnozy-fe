@@ -19,11 +19,11 @@ export { TRIGGER_TYPES, type TriggerType } from './trigger-types.ts';
 
 /** An automation's stored status (meepzo-be `AUTOMATION_STATUSES`). */
 export const AUTOMATION_STATUSES = ['draft', 'live', 'paused'] as const;
-export type AutomationStatus = (typeof AUTOMATION_STATUSES)[number];
+type AutomationStatus = (typeof AUTOMATION_STATUSES)[number];
 
 /** A live automation's health (meepzo-be `AUTOMATION_HEALTH_STATUSES`). */
 export const HEALTH_STATUSES = ['healthy', 'degraded', 'stopped'] as const;
-export type HealthStatus = (typeof HEALTH_STATUSES)[number];
+type HealthStatus = (typeof HEALTH_STATUSES)[number];
 
 /** How a pause treats the messages already waiting (`POST …/pause`). */
 export type PauseMode = 'keep' | 'cancel';
@@ -121,7 +121,7 @@ export const healthProblemWire = wireSchema<ApiHealthProblem>()(
 );
 
 /** The problem kinds the list knows how to word and fix (meepzo-be `HEALTH_PROBLEM_KIND_SUBJECTS`). */
-export const KNOWN_PROBLEM_KINDS = [
+const KNOWN_PROBLEM_KINDS = [
   'token_expiring',
   'token_expired',
   'permission_missing',

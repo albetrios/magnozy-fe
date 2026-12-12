@@ -7,7 +7,7 @@ import { z } from 'zod';
  */
 
 /** A conversation's state (`INSTAGRAM_CONVERSATION_STATES`). */
-export const conversationStateSchema = z.enum([
+const conversationStateSchema = z.enum([
   'open',
   'waiting_on_us',
   'waiting_on_contact',
@@ -15,16 +15,13 @@ export const conversationStateSchema = z.enum([
 ]);
 
 /** Who sent a message (`INSTAGRAM_CONVERSATION_SENDER_TYPES`). */
-export const senderTypeSchema = z.enum([
+const senderTypeSchema = z.enum([
   'contact',
   'automation',
   'broadcast',
   'team_member',
   'instagram_app',
 ]);
-
-/** One message author kind. */
-export type SenderType = z.infer<typeof senderTypeSchema>;
 
 /** The conversation object of the list, the get and every write. */
 export const conversationSchema = z.object({
@@ -65,10 +62,7 @@ export const conversationChangesMetaSchema = z.object({
 });
 
 /** A team reply's send status (`INSTAGRAM_CONVERSATION_MESSAGE_SEND_STATUSES`). */
-export const sendStatusSchema = z.enum(['sending', 'sent', 'failed']);
-
-/** A message's send status. */
-export type SendStatus = z.infer<typeof sendStatusSchema>;
+const sendStatusSchema = z.enum(['sending', 'sent', 'failed']);
 
 /** One message of a conversation, either way. */
 export const messageSchema = z.object({

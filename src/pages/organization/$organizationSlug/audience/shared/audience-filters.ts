@@ -7,7 +7,7 @@ import type { AudienceSort } from '../audience.search.ts';
  */
 
 /** Yes / no for a relationship rule. */
-export type YesNo = 'yes' | 'no';
+type YesNo = 'yes' | 'no';
 
 /** One rule the filter popover can hold. */
 export type AudienceRule =
@@ -36,14 +36,14 @@ export const RULE_KINDS = [
 export type RuleKind = (typeof RULE_KINDS)[number];
 
 /** The design's defaults: 1,000 followers, 7 days. */
-export const DEFAULT_FOLLOWERS = 1000;
-export const DEFAULT_DAYS = 7;
+const DEFAULT_FOLLOWERS = 1000;
+const DEFAULT_DAYS = 7;
 
 /** meepzo-be's list cap on tags in one filter (`CONTACT_LIST_TAGS_FILTER_MAX_COUNT`). */
 export const TAGS_FILTER_MAX = 10;
 
 /** meepzo-be's search floor: a `q` under 3 characters is not sent (it answers 400). */
-export const SEARCH_MIN_CHARACTERS = 3;
+const SEARCH_MIN_CHARACTERS = 3;
 
 const DAY_MS = 86_400_000;
 

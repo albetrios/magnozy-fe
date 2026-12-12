@@ -26,7 +26,7 @@ import type { TriggerType } from './automation-contracts.ts';
 export type TriggerFamily = 'comments' | 'stories' | 'live' | 'ads' | 'dms' | 'tags';
 
 /** The sticker tint of each family, as a design tone (the prototype's hex → tokens). */
-export const FAMILY_TONE: Record<TriggerFamily, Tone> = {
+const FAMILY_TONE: Record<TriggerFamily, Tone> = {
   comments: 'lavender',
   stories: 'blush',
   live: 'butter',

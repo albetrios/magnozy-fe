@@ -7,7 +7,6 @@ import {
   AUTOMATION_STATUSES,
   HEALTH_STATUSES,
   TRIGGER_TYPES,
-  type TriggerType,
 } from '../../shared/automation-contracts.ts';
 
 /** meepzo-be limits the builder checks before a write (`automation.constants.ts`). */
@@ -45,8 +44,6 @@ export const MESSAGE_WAITS = [0, 1, 5, 60, 1380] as const;
 export const TARGET_SCOPES = ['any', 'next', 'between', 'specific'] as const;
 export type TargetScope = (typeof TARGET_SCOPES)[number];
 
-export const STORY_SCOPES = ['any', 'specific'] as const;
-
 const linkButton = z.object({ title: z.string(), url: z.string() });
 export type LinkButton = z.infer<typeof linkButton>;
 
@@ -81,6 +78,7 @@ export type TextMessage = Extract<BuilderMessage, { kind: 'text' }>;
  * The builder's form values (react-hook-form). One flat shape for every trigger; the sections
  * a trigger does not show keep their values and are written as they are.
  */
+/** @public The schema its inferred type comes from; kept as the wire contract (eslint forbids a type-only const). */
 export const builderValuesSchema = z.object({
   name: z.string(),
   triggerType: z.enum(TRIGGER_TYPES),
@@ -189,5 +187,3 @@ export interface AutomationDetail {
 export type AutomationWriteBody = NonNullable<
   ApiInit<'/app/automations/{automation_id}', 'patch'>['body']
 >;
-
-export type { TriggerType };

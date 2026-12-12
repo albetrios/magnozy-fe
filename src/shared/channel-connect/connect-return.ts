@@ -8,7 +8,7 @@ import type { ConnectStage } from './connect-stage.ts';
  * or, for a reconnect started in Settings, `#settings/organization/connected-accounts`, or
  * onboarding's inline connect (`/onboarding?stage=grant`, L18).
  */
-export const CONNECT_RETURN_KEY = 'meepzo-channel-connect-return';
+const CONNECT_RETURN_KEY = 'meepzo-channel-connect-return';
 
 export interface ConnectReturn {
   organizationSlug: string;

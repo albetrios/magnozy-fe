@@ -9,7 +9,7 @@ const stringList = (value: unknown): string[] =>
   Array.isArray(value) ? value.filter((item) => typeof item === 'string') : [];
 
 /** The copy a fresh draft is prefilled with, in the reader's language. */
-export function seedCopyOf(t: TFunction): SeedCopy {
+function seedCopyOf(t: TFunction): SeedCopy {
   return {
     helloText: t(KEYS.seed.helloText),
     helloButton: t(KEYS.seed.helloButton),

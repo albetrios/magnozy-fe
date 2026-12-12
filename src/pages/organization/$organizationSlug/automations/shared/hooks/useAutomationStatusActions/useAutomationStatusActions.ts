@@ -37,13 +37,7 @@ export function lockSecondsLeft(
 }
 
 /** Pure: the toast after going live — resumed, the workspace's first live one, or plain live. */
-export function liveToastKey({
-  resume,
-  first,
-}: {
-  resume: boolean;
-  first: boolean;
-}): string {
+function liveToastKey({ resume, first }: { resume: boolean; first: boolean }): string {
   if (resume) return KEYS.toast.resumed;
   return first ? KEYS.toast.firstLive : KEYS.toast.live;
 }

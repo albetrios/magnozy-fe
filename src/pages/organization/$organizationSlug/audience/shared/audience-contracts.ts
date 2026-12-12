@@ -7,7 +7,7 @@ import { z } from 'zod';
  */
 
 /** One custom property value (text, number, yes/no or a date / option string). */
-export const propertyValueSchema = z.union([z.string(), z.number(), z.boolean()]);
+const propertyValueSchema = z.union([z.string(), z.number(), z.boolean()]);
 
 /** A contact as the list (`GET /app/contacts`) answers it. */
 export const contactSchema = z.object({

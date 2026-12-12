@@ -44,7 +44,7 @@ export type UpdateOrganizationInput = z.infer<typeof updateOrganizationSchema>;
 const BASE = API_BASE_PATH;
 
 /** Derive a URL-safe slug from an organization name (lowercase, hyphenated). */
-export function deriveOrganizationSlug(name: string): string {
+function deriveOrganizationSlug(name: string): string {
   return name
     .toLowerCase()
     .split(/[^a-z0-9]+/)

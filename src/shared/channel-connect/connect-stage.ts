@@ -4,7 +4,7 @@ import type { MetaReturn } from './connect-api.ts';
  * The connect flow's stages (D7: they live in the URL as `?stage=`), shared by the connect
  * sheet (`ORG/connect`) and onboarding's inline connect (`/onboarding?stage=`).
  */
-export const CONNECT_STAGES = [
+const CONNECT_STAGES = [
   'intro',
   'grant',
   'choose',

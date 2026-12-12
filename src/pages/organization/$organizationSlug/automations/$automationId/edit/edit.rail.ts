@@ -16,20 +16,18 @@ import type { TriggerType } from '../../shared/automation-contracts.ts';
 import { COMMENT_TRIGGERS, TRIGGER_META } from '../../shared/trigger-catalog.ts';
 
 /** The builder's sections after the trigger card, in editor order (H:3801 jump rail). */
-export const BUILDER_STEPS = [
-  'where',
-  'story',
-  'keywords',
-  'questions',
-  'refCode',
-  'publicReply',
-  'hello',
-  'follow',
-  'collect',
-  'messages',
-  'tags',
-] as const;
-export type BuilderStep = (typeof BUILDER_STEPS)[number];
+export type BuilderStep =
+  | 'where'
+  | 'story'
+  | 'keywords'
+  | 'questions'
+  | 'refCode'
+  | 'publicReply'
+  | 'hello'
+  | 'follow'
+  | 'collect'
+  | 'messages'
+  | 'tags';
 
 /**
  * Pure: the steps a trigger shows, in order (D38, from the prototype's `sc-if` conditions and

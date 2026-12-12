@@ -3,13 +3,7 @@ import { z } from 'zod';
 import { RECIPIENT_FILTERS, type RecipientFilter } from '../broadcasts.search.ts';
 
 /** A recipient's state in meepzo-be (`BROADCAST_RECIPIENT_STATUSES`). */
-export const RECIPIENT_STATUSES = [
-  'waiting',
-  'sent',
-  'skipped',
-  'failed',
-  'unknown',
-] as const;
+const RECIPIENT_STATUSES = ['waiting', 'sent', 'skipped', 'failed', 'unknown'] as const;
 
 /** Why a recipient was skipped or failed (`BROADCAST_RECIPIENT_REASONS`). */
 export const RECIPIENT_REASONS = [
@@ -29,6 +23,7 @@ export const RECIPIENT_REASONS = [
  * (reader C §6, REPLACE_WITH_API): this is the shape the report expects —
  * its recipient row with the contact and what happened after the send.
  */
+/** @public The schema its inferred type comes from; kept as the wire contract (eslint forbids a type-only const). */
 export const recipientSchema = z.object({
   id: z.string(),
   contact_id: z.string(),

@@ -16,8 +16,6 @@ export const COACH_TEST_IDS = {
   skip: 'coach-mark-skip',
 } as const;
 
-export type CoachTipId = (typeof COACH_TIPS)[number]['id'];
-
 /** When the tips start after landing: after the confetti (live) or right away (welcome). */
 export const COACH_DELAY_MS = { live: 1400, welcome: 700 } as const;
 

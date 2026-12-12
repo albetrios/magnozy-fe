@@ -31,7 +31,7 @@ export const BUILT_IN_COLUMNS = [
 export type BuiltInColumn = (typeof BUILT_IN_COLUMNS)[number];
 
 /** Hidden until ticked in Columns (audience.md › Columns). */
-export const HIDDEN_BY_DEFAULT: readonly string[] = [
+const HIDDEN_BY_DEFAULT: readonly string[] = [
   'followers',
   'youFollow',
   'firstSeen',

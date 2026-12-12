@@ -31,7 +31,7 @@ export const LINKS_MAX = 3;
 export const MESSAGE_MAX_CHARACTERS = 1000;
 
 /** The furthest ahead a send may be scheduled (BC10). */
-export const SCHEDULE_MAX_DAYS = 30;
+const SCHEDULE_MAX_DAYS = 30;
 
 /** One text message in the editor. */
 export interface EditorMessage {

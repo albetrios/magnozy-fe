@@ -25,7 +25,7 @@ const APP_API = `${API_BASE_PATH}/app`;
 const PAGE_SIZE = 100;
 
 /** A filter body the bulk, delete and export calls take: the list's own flat filters. */
-export type ContactFilterBody = Record<string, string>;
+type ContactFilterBody = Record<string, string>;
 
 /** Who a bulk call is about: named contacts, or every match of the filters. */
 export type ContactSelection = { contactIds: string[] } | { filter: ContactFilterBody };

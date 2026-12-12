@@ -1,7 +1,7 @@
 import { z } from 'zod';
 
 /** meepzo-be's broadcast statuses (`BROADCAST_STATUSES`, BC9). */
-export const BROADCAST_STATUSES = [
+const BROADCAST_STATUSES = [
   'draft',
   'scheduled',
   'sending',
@@ -14,10 +14,9 @@ export const BROADCAST_STATUSES = [
 export type BroadcastStatus = (typeof BROADCAST_STATUSES)[number];
 
 /** The send modes (`BROADCAST_MODES`, BC10). */
-export const BROADCAST_MODES = ['now', 'scheduled', 'when_chat_opens'] as const;
 
 /** One send mode. */
-export type BroadcastMode = (typeof BROADCAST_MODES)[number];
+export type BroadcastMode = 'now' | 'scheduled' | 'when_chat_opens';
 
 /** The most messages one broadcast holds (BC8). */
 export const BROADCAST_MESSAGES_MAX = 3;
@@ -26,7 +25,7 @@ export const BROADCAST_MESSAGES_MAX = 3;
 export const BROADCAST_NAME_MAX_CHARACTERS = 255;
 
 /** A link button on a text message (`linkButtonSchema`). */
-export const linkButtonSchema = z.object({ title: z.string(), url: z.string() });
+const linkButtonSchema = z.object({ title: z.string(), url: z.string() });
 
 /** One link button. */
 export type LinkButton = z.infer<typeof linkButtonSchema>;
@@ -36,7 +35,7 @@ export type LinkButton = z.infer<typeof linkButtonSchema>;
  * The editor writes `text` messages; any other kind a broadcast already holds
  * is kept as it is (`passthrough`).
  */
-export const broadcastMessageSchema = z
+const broadcastMessageSchema = z
   .object({
     kind: z.string(),
     wait_minutes: z.number().catch(0),
@@ -60,7 +59,7 @@ const conditionSchema = z
   .passthrough();
 
 /** An audience tree `{ op, items }` (BC12). */
-export const conditionTreeSchema = z
+const conditionTreeSchema = z
   .object({ op: z.enum(['and', 'or']), items: z.array(conditionSchema) })
   .passthrough();
 
@@ -68,7 +67,7 @@ export const conditionTreeSchema = z
 export type ConditionTree = z.infer<typeof conditionTreeSchema>;
 
 /** The six numbers of a broadcast (`numbers`). */
-export const broadcastNumbersSchema = z.object({
+const broadcastNumbersSchema = z.object({
   matched: z.number(),
   sent: z.number(),
   skipped: z.number(),
@@ -76,9 +75,6 @@ export const broadcastNumbersSchema = z.object({
   replies: z.number(),
   taps: z.number(),
 });
-
-/** The six numbers. */
-export type BroadcastNumbers = z.infer<typeof broadcastNumbersSchema>;
 
 /** The Broadcast object (`serializeBroadcast`). */
 export const broadcastSchema = z.object({

@@ -22,7 +22,7 @@ import {
 const APP_API = `${API_BASE_PATH}/app`;
 
 /** One list page (broadcasts.md: load more after 20). */
-export const BROADCASTS_PAGE_SIZE = 20;
+const BROADCASTS_PAGE_SIZE = 20;
 
 /** One broadcasts page, with meepzo-be's estimated total on the first page. */
 export interface BroadcastPage extends ListPage<Broadcast> {
