@@ -1,4 +1,4 @@
-import { fireEvent, screen } from '@testing-library/react';
+import { fireEvent, screen, within } from '@testing-library/react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { useOnboardingStore } from '@/shared/store/useOnboardingStore/index.ts';
@@ -8,6 +8,7 @@ import { OnboardingPage } from './OnboardingPage.tsx';
 
 const wizard = {
   meContextQuery: { isPending: false, isError: false },
+  organizationsQuery: { isPending: false, isError: false } as Record<string, unknown>,
   contextReady: true,
   activeReady: true,
   firstName: 'Nora',
@@ -74,5 +75,23 @@ describe('OnboardingPage', () => {
     expect(await screen.findByTestId('onboarding-context-gate')).toBeInTheDocument();
     wizard.contextReady = true;
     wizard.meContextQuery = { isPending: false, isError: false };
+  });
+
+  it('offers a retry when the organization list fails, not a blank card', async () => {
+    const refetch = vi.fn(() => Promise.resolve());
+    wizard.contextReady = false;
+    wizard.organizationsQuery = {
+      isPending: false,
+      isError: true,
+      isFetching: false,
+      fetchStatus: 'idle',
+      refetch,
+    };
+    renderWithProviders(<OnboardingPage />);
+    const gate = await screen.findByTestId('onboarding-context-gate');
+    fireEvent.click(within(gate).getByRole('button'));
+    expect(refetch).toHaveBeenCalled();
+    wizard.contextReady = true;
+    wizard.organizationsQuery = { isPending: false, isError: false };
   });
 });
