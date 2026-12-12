@@ -22,12 +22,15 @@ export function validateBroadcastsSearch(raw: Record<string, unknown>): Broadcas
   return broadcastsSearchSchema.parse(raw);
 }
 
-/** The query string for a search — defaults left out so the URL stays clean. */
-export function broadcastsSearchString(search: BroadcastsSearch): string {
+/**
+ * The query string for a search — defaults left out so the URL stays clean. A
+ * missing or `undefined` field counts as its default, never as the text "undefined".
+ */
+export function broadcastsSearchString(search: Partial<BroadcastsSearch>): string {
   const query = new URLSearchParams();
-  if (search.status !== 'all') query.set('status', search.status);
+  if (search.status && search.status !== 'all') query.set('status', search.status);
   if (search.q) query.set('q', search.q);
-  if (search.recipientFilter !== 'all')
+  if (search.recipientFilter && search.recipientFilter !== 'all')
     query.set('recipientFilter', search.recipientFilter);
   const text = query.toString();
   return text ? `?${text}` : '';

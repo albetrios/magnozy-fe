@@ -21,5 +21,14 @@ describe('broadcasts.search', () => {
     expect(broadcastsSearchString({ status: 'sent', q: 'drop' })).toBe(
       '?status=sent&q=drop',
     );
+    expect(broadcastsSearchString({ status: 'all', q: '', recipientFilter: 'all' })).toBe(
+      '',
+    );
+    expect(
+      broadcastsSearchString({ status: 'all', q: '', recipientFilter: undefined }),
+    ).toBe('');
+    expect(
+      broadcastsSearchString({ status: 'all', q: '', recipientFilter: 'replied' }),
+    ).toBe('?recipientFilter=replied');
   });
 });
