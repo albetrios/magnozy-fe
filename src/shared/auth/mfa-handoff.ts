@@ -11,6 +11,9 @@
  * so the value survives it. A full page reload intentionally drops it — the token
  * is single-use and short-lived, and `MfaForm` already handles the empty case by
  * showing "session expired".
+ *
+ * REPLACE_WITH_API: getChallenge — a read of the pending challenge (methods, expiry) would let a
+ * reload of `/login/two-factor` resume instead of starting over (backend-requests.md R7, D32).
  */
 type MfaHandoff = { mfaSessionToken: string; redirect?: string };
 
