@@ -162,6 +162,7 @@ export const LAYOUT_KEYS = {
       newAutomation: 'app.shell.newAutomation',
       ownersOnly: 'app.shell.ownersOnly',
       connectedAccounts: 'app.shell.connectedAccounts',
+      accountsGroup: 'app.shell.accountsGroup',
       accountConnected: 'app.shell.accountConnected',
       accountNeedsReconnect: 'app.shell.accountNeedsReconnect',
       liveStat: 'app.shell.liveStat',

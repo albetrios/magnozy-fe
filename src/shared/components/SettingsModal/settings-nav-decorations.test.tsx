@@ -7,11 +7,7 @@ import { useThemeStore } from '@/shared/store/useThemeStore/index.ts';
 
 import type * as EntitlementsModule from './hooks/useSettingsEntitlements/index.ts';
 import type { MetaBusiness } from './organization/connected-accounts/connected-accounts-api.ts';
-import {
-  SETTINGS_KEYS,
-  SETTINGS_NS,
-  SETTINGS_SECTION_LABEL_KEYS,
-} from './settings.constants.ts';
+import { SETTINGS_KEYS, SETTINGS_NS } from './settings.constants.ts';
 
 /** The copy as the bundle renders it — never the English literal. */
 const copy = (key: string, values?: Record<string, unknown>) =>
@@ -88,12 +84,7 @@ describe('useSettingsNavDecorations', () => {
     const { result } = renderHook(() => useSettingsNavDecorations());
     const audit = result.current['audit-log'];
     expect(result.current.billing?.value).toBe('Free');
-    expect(audit?.ariaLabel).toBe(
-      copy(SETTINGS_KEYS.nav.planFeatureAria, {
-        label: copy(SETTINGS_SECTION_LABEL_KEYS['audit-log']),
-        plan: copy(SETTINGS_KEYS.nav.planBadge),
-      }),
-    );
+    expect(audit?.hint).toBe(copy(SETTINGS_KEYS.nav.planFeatureHint));
     render(<>{audit?.tail}</>);
     expect(screen.getByTestId('settings-plan-badge')).toBeInTheDocument();
   });
@@ -119,11 +110,7 @@ describe('useSettingsNavDecorations', () => {
     useCachedBusinessesMock.mockReturnValue([business({ status: 'error' })]);
     const { result } = renderHook(() => useSettingsNavDecorations());
     const connected = result.current['connected-accounts'];
-    expect(connected?.ariaLabel).toBe(
-      copy(SETTINGS_KEYS.nav.attentionAria, {
-        label: copy(SETTINGS_SECTION_LABEL_KEYS['connected-accounts']),
-      }),
-    );
+    expect(connected?.hint).toBe(copy(SETTINGS_KEYS.nav.attentionHint));
     render(<>{connected?.tail}</>);
     expect(screen.getByTestId('settings-attention-dot')).toBeInTheDocument();
   });

@@ -6,7 +6,9 @@ import type { AppIcon } from '@/shared/icons/index.ts';
 /**
  * One row of the shell's menus (identity, You): 44px, an 18px icon, the label
  * and an optional trailing note — the prototype's `m.style` rows (H:6674–6687).
- * A disabled row stays focusable-free and says why in `note`.
+ * A disabled row stays focusable-free and says why in `note`. A `menuitem` of a
+ * `ResponsivePopover menu`: the menu moves focus between rows (D78), so a row
+ * is never a Tab stop of its own.
  */
 export function ShellMenuItem({
   icon: Icon,
@@ -31,12 +33,14 @@ export function ShellMenuItem({
   return (
     <button
       type="button"
+      role="menuitem"
+      tabIndex={-1}
       onClick={onSelect}
       disabled={disabled}
       data-testid={testId}
       data-slot="shell-menu-item"
       className={cn(
-        'text-body flex min-h-11 w-full cursor-pointer items-center gap-2.5 rounded-md px-3 text-start font-semibold transition-colors outline-none',
+        'text-body flex min-h-11 w-full cursor-pointer items-center gap-2.5 rounded-md px-3 text-start font-semibold transition-colors',
         'hover:bg-muted focus-visible:bg-muted disabled:cursor-not-allowed disabled:opacity-60',
         tone === 'danger' &&
           'text-destructive hover:bg-destructive-tint focus-visible:bg-destructive-tint',
@@ -62,5 +66,5 @@ export function ShellMenuItem({
 
 /** The 1px rule between a menu's groups. */
 export function ShellMenuDivider() {
-  return <div aria-hidden className="bg-border mx-1 my-1.5 h-px" />;
+  return <div role="separator" className="bg-border mx-1 my-1.5 h-px" />;
 }

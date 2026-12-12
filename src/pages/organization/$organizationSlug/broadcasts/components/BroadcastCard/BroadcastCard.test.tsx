@@ -25,7 +25,7 @@ function renderCard(overrides: Parameters<typeof broadcastFixture>[0], canWrite 
 describe('BroadcastCard', () => {
   it('gives a draft Edit and Delete, and no report', () => {
     const { onAction, onOpenReport } = renderCard({ status: 'draft' });
-    expect(screen.queryByRole('button', { name: /card.open/ })).not.toBeInTheDocument();
+    expect(document.querySelector('[data-slot="broadcast-open"]')).toBeNull();
     fireEvent.click(screen.getByTestId('broadcast-delete-bc_1'));
     expect(onAction).toHaveBeenCalledWith(
       'delete',
@@ -35,13 +35,27 @@ describe('BroadcastCard', () => {
     expect(onOpenReport).not.toHaveBeenCalled();
   });
 
-  it('opens a sent broadcast’s report on click and Enter', () => {
+  it('opens a sent broadcast’s report from the name, the card’s one control', () => {
     const { onOpenReport } = renderCard({ status: 'done' });
     const card = screen.getByTestId('broadcast-card-bc_1')
       .firstElementChild as HTMLElement;
-    fireEvent.click(card);
-    fireEvent.keyDown(card, { key: 'Enter' });
-    expect(onOpenReport).toHaveBeenCalledTimes(2);
+    // No box with a button role wraps the heading and the actions (nested-interactive).
+    expect(card).not.toHaveAttribute('role');
+    const open = card.querySelector<HTMLButtonElement>('[data-slot="broadcast-open"]');
+    expect(open).toHaveAccessibleName(/Spring drop/);
+    if (open) fireEvent.click(open);
+    expect(onOpenReport).toHaveBeenCalledTimes(1);
+  });
+
+  it('keeps an action click from opening the report', () => {
+    const { onOpenReport, onAction } = renderCard({ status: 'done' });
+    const action = screen
+      .getAllByRole('button')
+      .find((button) => button.dataset.slot !== 'broadcast-open');
+    expect(action).toBeDefined();
+    if (action) fireEvent.click(action);
+    expect(onOpenReport).not.toHaveBeenCalled();
+    expect(onAction).toHaveBeenCalledTimes(1);
   });
 
   it('shows live progress while sending', () => {

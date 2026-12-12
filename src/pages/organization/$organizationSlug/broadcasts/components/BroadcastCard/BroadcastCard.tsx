@@ -1,4 +1,4 @@
-import type { KeyboardEvent, ReactNode } from 'react';
+import type { ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 
 import { cn } from '@/lib/utils.ts';
@@ -153,7 +153,7 @@ function CardActions({
   const { t } = useTranslation(BROADCASTS_NS);
   const { name } = broadcast;
   return (
-    <div className="flex gap-1 justify-self-end [grid-area:actions] md:gap-4.5">
+    <div className="relative z-1 flex gap-1 justify-self-end [grid-area:actions] md:gap-4.5">
       {actions.map((action) => {
         const Icon = ACTION_ICONS[action];
         const danger = action === 'delete' || action === 'cancel';
@@ -194,47 +194,50 @@ const CARD_CLASS = cn(
   'md:grid-cols-[auto_20rem_minmax(0,1fr)_auto_auto] md:gap-x-4.5 md:py-3 md:[grid-template-areas:"sticker_body_meta_extra_actions"]',
 );
 
-/** The card's frame: a button that opens the report, or a plain box. */
-function CardFrame({
-  label,
-  onOpen,
-  children,
-}: {
-  /** The button's name; with `onOpen`, the frame is a button. */
-  label: string;
-  onOpen: (() => void) | null;
-  children: ReactNode;
-}) {
-  if (onOpen === null) {
-    return (
-      <div data-slot="broadcast-card" className={CARD_CLASS}>
-        {children}
-      </div>
-    );
-  }
-  const onKeyDown = (event: KeyboardEvent<HTMLElement>) => {
-    if (event.target !== event.currentTarget) return;
-    if (event.key === 'Enter' || event.key === ' ') {
-      event.preventDefault();
-      onOpen();
-    }
-  };
+/**
+ * The card's frame. A card with a report opens it from anywhere: its name is the
+ * one control ({@link CardName}), stretched over the card — a box with the role of a
+ * button could not hold the card's heading and action buttons (nested-interactive).
+ */
+function CardFrame({ openable, children }: { openable: boolean; children: ReactNode }) {
   return (
     <div
-      role="button"
-      tabIndex={0}
-      aria-label={label}
-      onClick={onOpen}
-      onKeyDown={onKeyDown}
       data-slot="broadcast-card"
       className={cn(
         CARD_CLASS,
-        // The focus ring is the theme's (`data-focus` reaches any `data-slot`).
-        'cursor-pointer transition-transform duration-150 hover:-translate-y-0.5',
+        openable &&
+          'relative cursor-pointer transition-transform duration-150 hover:-translate-y-0.5',
       )}
     >
       {children}
     </div>
+  );
+}
+
+/**
+ * The card's name: with a report, the button that opens it (named "Open the report for …"),
+ * its hit area and focus ring stretched over the whole card.
+ */
+function CardName({
+  name,
+  label,
+  onOpen,
+}: {
+  name: string;
+  label: string;
+  onOpen: (() => void) | null;
+}) {
+  if (onOpen === null) return name;
+  return (
+    <button
+      type="button"
+      aria-label={label}
+      onClick={onOpen}
+      data-slot="broadcast-open"
+      className="focus-visible:after:ring-ring max-w-full cursor-pointer truncate text-start outline-none after:absolute after:inset-0 after:rounded-xl focus-visible:after:ring-2"
+    >
+      {name}
+    </button>
   );
 }
 
@@ -267,6 +270,7 @@ export function BroadcastCard({
   const actions = canWrite ? actionsOf(broadcast.status) : [];
   const AudienceIcon = audienceOf(broadcast).kind === 'tags' ? Tag : Users;
   const { name, status } = broadcast;
+  const openReport = hasReport(status) ? () => onOpenReport(broadcast) : null;
 
   return (
     <li
@@ -274,10 +278,7 @@ export function BroadcastCard({
       data-status={status}
       className="animate-fade-in-up list-none"
     >
-      <CardFrame
-        label={t(KEYS.open, { name })}
-        onOpen={hasReport(status) ? () => onOpenReport(broadcast) : null}
-      >
+      <CardFrame openable={openReport !== null}>
         <span
           aria-hidden="true"
           className={cn(
@@ -295,7 +296,7 @@ export function BroadcastCard({
         />
         <div className="flex min-w-0 flex-col gap-1 [grid-area:body]">
           <h2 className="font-heading truncate text-[0.9375rem] font-bold max-md:text-xl max-md:font-extrabold max-md:whitespace-normal">
-            {name}
+            <CardName name={name} label={t(KEYS.open, { name })} onOpen={openReport} />
           </h2>
           <div className="flex flex-wrap items-center gap-2">
             <BroadcastStatusChip status={status} className="max-md:hidden" />

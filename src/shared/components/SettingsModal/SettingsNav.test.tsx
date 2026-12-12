@@ -78,21 +78,21 @@ describe('SettingsNav', () => {
     ).toBeInTheDocument();
   });
 
-  it('draws a decoration’s phone value and tail, and takes its accessible name', () => {
+  it('draws a decoration’s phone value and tail, and adds its hint to the shown name', () => {
     renderNav({
       decorations: {
         appearance: { value: 'Dark' },
         'audit-log': {
           tail: <span data-testid="tail">Studio</span>,
-          ariaLabel: 'Audit log, Studio plan feature',
+          hint: 'plan feature',
         },
       },
     });
     expect(screen.getByTestId('settings-nav-value-appearance')).toHaveTextContent('Dark');
     expect(screen.getByTestId('tail')).toBeInTheDocument();
-    expect(screen.getByRole('button', { name: 'Audit log, Studio plan feature' })).toBe(
-      screen.getByTestId('settings-nav-organization-audit-log'),
-    );
+    expect(
+      screen.getByRole('button', { name: /^Audit log\s*Studio\s*· plan feature$/ }),
+    ).toBe(screen.getByTestId('settings-nav-organization-audit-log'));
   });
 
   it('marks the active section with aria-current="page"', () => {

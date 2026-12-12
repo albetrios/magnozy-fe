@@ -84,12 +84,8 @@ export function ControlRail(props: ControlRailProps) {
             <button
               type="button"
               data-testid={IDS.statusFilter}
-              aria-label={t(KEYS.rail.statusAria, {
-                label: statusLabel,
-                count: counts[status ?? 'all'],
-              })}
               data-slot="filter-trigger"
-              className="hover:bg-accent/60 flex h-full flex-1 items-center gap-2 rounded-md ps-3.5 pe-2.5 text-[0.84375rem] font-semibold whitespace-nowrap outline-none active:scale-97 data-[state=open]:[&_svg]:rotate-180"
+              className="hover:bg-accent/60 flex h-full flex-1 items-center gap-2 rounded-md ps-3.5 pe-2.5 text-[0.84375rem] font-semibold whitespace-nowrap active:scale-97 data-[state=open]:[&_svg]:rotate-180"
             >
               <span
                 aria-hidden
@@ -98,12 +94,17 @@ export function ControlRail(props: ControlRailProps) {
                   status ? 'bg-tone-lavender-foreground' : 'bg-tone-lavender',
                 )}
               />
-              <span>{statusLabel}</span>
+              <span>{statusLabel}</span>{' '}
               <span
                 data-slot="pill"
                 className="bg-tone-lavender text-tone-lavender-foreground rounded-full px-2 font-mono text-[0.71875rem] leading-5 font-semibold"
               >
                 {counts[status ?? 'all']}
+              </span>
+              {/* Named by what it shows, then what it does (WCAG 2.5.3). */}
+              <span className="sr-only">
+                {' · '}
+                {t(KEYS.rail.statusMenu)}
               </span>
               <ChevronDown
                 aria-hidden
@@ -145,7 +146,7 @@ export function ControlRail(props: ControlRailProps) {
             aria-label={t(KEYS.rail.showAll)}
             title={t(KEYS.rail.showAll)}
             onClick={() => props.onStatus(undefined)}
-            className="hover:bg-foreground/8 me-1 flex size-8 items-center justify-center rounded-lg outline-none"
+            className="hover:bg-foreground/8 me-1 flex size-8 items-center justify-center rounded-lg"
           >
             <X aria-hidden className="size-4" />
           </button>

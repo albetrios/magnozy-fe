@@ -1,1 +1,6 @@
-export { useFocusReturn } from './useFocusReturn.ts';
+export {
+  type OverlayAutoFocusHandlers,
+  rememberMenuOpener,
+  useFocusReturn,
+  useOverlayOpenerReturn,
+} from './useFocusReturn.ts';

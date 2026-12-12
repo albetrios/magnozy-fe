@@ -153,6 +153,7 @@
       "newAutomation": "Nova automação",
       "ownersOnly": "Somente proprietários",
       "connectedAccounts": "Connected accounts",
+      "accountsGroup": "Instagram accounts",
       "accountConnected": "Connected",
       "accountNeedsReconnect": "Needs reconnecting",
       "liveStat": "{{count}} live",

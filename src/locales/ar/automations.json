@@ -25,7 +25,6 @@
     "sub": "Each card shows what someone sends {{handle}} and what {{productWordmark}} sends back."
   },
   "rail": {
-    "statusAria": "{{label}}, {{count}}",
     "statusMenu": "Filter by status",
     "status": {
       "all": "All",

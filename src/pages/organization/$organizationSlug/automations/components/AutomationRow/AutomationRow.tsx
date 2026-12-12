@@ -184,7 +184,7 @@ export function AutomationRow({
               title={t(KEYS.row.moreTip)}
               data-testid={IDS.rowMenu}
               data-slot="icon-button"
-              className="text-muted-foreground hover:bg-foreground/8 hover:text-foreground data-[state=open]:text-foreground flex size-10 items-center justify-center rounded-lg outline-none max-[999px]:opacity-100! [@media(hover:hover)]:opacity-0 [@media(hover:hover)]:group-hover/row:opacity-100 [@media(hover:hover)]:group-has-[:focus-visible]/row:opacity-100 [@media(hover:hover)]:data-[state=open]:opacity-100"
+              className="text-muted-foreground hover:bg-foreground/8 hover:text-foreground data-[state=open]:text-foreground flex size-10 items-center justify-center rounded-lg max-[999px]:opacity-100! [@media(hover:hover)]:opacity-0 [@media(hover:hover)]:group-hover/row:opacity-100 [@media(hover:hover)]:group-has-[:focus-visible]/row:opacity-100 [@media(hover:hover)]:data-[state=open]:opacity-100"
             >
               <MoreHorizontal className="size-4.5" aria-hidden />
             </button>
@@ -296,7 +296,7 @@ function RowSummary({
           TONE_CLASSES[tone].surface,
         )}
       >
-        <div className="font-mono text-[0.65625rem] tracking-[.08em] uppercase opacity-70">
+        <div className="font-mono text-[0.65625rem] tracking-[.08em] uppercase">
           {t(KEYS.trigger.caption(row.triggerType))}
         </div>
         <div className="truncate text-[0.84375rem] font-semibold">

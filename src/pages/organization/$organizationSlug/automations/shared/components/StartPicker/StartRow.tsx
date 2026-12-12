@@ -34,7 +34,6 @@ export function StartRow({ option, index, onPick }: StartRowProps) {
       data-start-row=""
       data-slot="start-row"
       data-testid={IDS.row(option.id)}
-      aria-label={`${title}. ${t(KEYS.rowShort(option.id))}`}
       onClick={() => onPick(option)}
       className={cn(
         'group/start bg-card flex min-h-15.5 w-full items-center gap-3.25 rounded-2xl border px-3 py-2 text-start transition-colors duration-150 max-md:min-h-16 max-md:py-2.5',
@@ -77,6 +76,11 @@ export function StartRow({ option, index, onPick }: StartRowProps) {
               {step}
             </span>
           ))}
+          {/* What it does, after what the row shows: the name keeps the shown words (WCAG 2.5.3). */}
+          <span className="sr-only">
+            {' · '}
+            {t(KEYS.rowShort(option.id))}
+          </span>
         </span>
       </span>
       <ChevronRight

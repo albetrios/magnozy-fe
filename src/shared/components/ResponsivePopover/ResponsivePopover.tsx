@@ -1,4 +1,5 @@
-import type { ReactNode } from 'react';
+import { Slot } from 'radix-ui';
+import { type KeyboardEvent, type MouseEvent, type ReactNode, useId } from 'react';
 
 import { cn } from '@/lib/utils.ts';
 import {
@@ -14,7 +15,10 @@ import {
   PopoverContent,
   PopoverTrigger,
 } from '@/shared/components/ui/popover.tsx';
+import { rememberMenuOpener } from '@/shared/hooks/useFocusReturn/index.ts';
 import { MEDIA_QUERIES, useMediaQuery } from '@/shared/hooks/useMediaQuery/index.ts';
+
+import { focusFirstMenuItem, handleMenuKey } from './menu-keyboard.ts';
 
 /**
  * A menu-like panel that is a popover from 768px and a bottom sheet below it
@@ -22,6 +26,11 @@ import { MEDIA_QUERIES, useMediaQuery } from '@/shared/hooks/useMediaQuery/index
  * notification feed). The popover pops in over 160ms with radius 20 and the
  * pop shadow; the sheet slides up over 280ms. Radix (and vaul) own Esc, the
  * outside click and handing focus back to the trigger.
+ *
+ * With `menu`, the panel is a `role="menu"` (D78): its rows are `menuitem`s
+ * (`tabIndex={-1}`), it opens on the first one, ↓ / ↑ / Home / End and a letter
+ * move between them, Tab closes it, and ↓ / ↑ on the button open it. A dialog an
+ * item opens hands focus back to the button when it closes (`data-return-focus-to`).
  *
  * ```tsx
  * <ResponsivePopover
@@ -43,6 +52,7 @@ export function ResponsivePopover({
   align = 'end',
   className,
   testId,
+  menu = false,
   children,
 }: {
   open: boolean;
@@ -57,15 +67,51 @@ export function ResponsivePopover({
   /** Popover width and padding (default 300px wide, 8px padding). */
   className?: string;
   testId?: string;
+  /** A menu of actions (role="menu", roving focus) rather than a panel of content. */
+  menu?: boolean;
   children: ReactNode;
 }) {
   const desktop = useMediaQuery(MEDIA_QUERIES.desktop);
+  const triggerId = useId();
+  const onMenuKeyDown = (event: KeyboardEvent<HTMLElement>) =>
+    handleMenuKey(event, () => onOpenChange(false));
+  const onMenuPick = (event: MouseEvent<HTMLElement>) => {
+    if ((event.target as HTMLElement).closest('[role^="menuitem"]'))
+      rememberMenuOpener(document.getElementById(triggerId));
+  };
+  const onTriggerKeyDown = (event: KeyboardEvent<HTMLElement>) => {
+    if (event.key !== 'ArrowDown' && event.key !== 'ArrowUp') return;
+    event.preventDefault();
+    onOpenChange(true);
+  };
+  const menuTrigger = menu ? (
+    <Slot.Root id={triggerId} aria-haspopup="menu" onKeyDown={onTriggerKeyDown}>
+      {trigger}
+    </Slot.Root>
+  ) : (
+    trigger
+  );
+  const openOnFirstItem = menu
+    ? (event: Event) => {
+        event.preventDefault();
+        focusFirstMenuItem(event.currentTarget as HTMLElement | null);
+      }
+    : undefined;
 
   if (desktop) {
     return (
       <Popover open={open} onOpenChange={onOpenChange}>
-        <PopoverTrigger asChild>{trigger}</PopoverTrigger>
+        <PopoverTrigger asChild>{menuTrigger}</PopoverTrigger>
         <PopoverContent
+          {...(menu
+            ? {
+                role: 'menu',
+                'data-return-focus-to': triggerId,
+                onClickCapture: onMenuPick,
+              }
+            : {})}
+          onKeyDown={menu ? onMenuKeyDown : undefined}
+          onOpenAutoFocus={openOnFirstItem}
           align={align}
           sideOffset={12}
           collisionPadding={14}
@@ -85,8 +131,9 @@ export function ResponsivePopover({
 
   return (
     <BottomSheet open={open} onOpenChange={onOpenChange}>
-      <BottomSheetTrigger asChild>{trigger}</BottomSheetTrigger>
+      <BottomSheetTrigger asChild>{menuTrigger}</BottomSheetTrigger>
       <BottomSheetContent
+        onOpenAutoFocus={openOnFirstItem}
         size="menu"
         aria-describedby={undefined}
         data-testid={testId}
@@ -96,7 +143,20 @@ export function ResponsivePopover({
           <BottomSheetTitle>{sheetTitle ?? label}</BottomSheetTitle>
         </BottomSheetHeader>
         <BottomSheetBody className="pb-[calc(1rem+env(safe-area-inset-bottom,0rem))]">
-          {children}
+          {menu ? (
+            <div
+              role="menu"
+              tabIndex={-1}
+              aria-label={label}
+              data-return-focus-to={triggerId}
+              onKeyDown={onMenuKeyDown}
+              onClickCapture={onMenuPick}
+            >
+              {children}
+            </div>
+          ) : (
+            children
+          )}
         </BottomSheetBody>
       </BottomSheetContent>
     </BottomSheet>

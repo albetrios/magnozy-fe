@@ -42,8 +42,8 @@ export const SETTINGS_KEYS = {
       system: 'nav.values.system',
     },
     planBadge: 'nav.planBadge',
-    planFeatureAria: 'nav.planFeatureAria',
-    attentionAria: 'nav.values.attentionAria',
+    planFeatureHint: 'nav.planFeatureHint',
+    attentionHint: 'nav.values.attentionHint',
     needsAttentionAria: 'nav.needsAttentionAria',
   },
   /** The bottom-sheet frame (D22, D52, D53; H:2482–2510). */

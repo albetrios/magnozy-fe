@@ -53,7 +53,6 @@ export function RecipientFilter({
               type="button"
               variant="outline"
               size="sm"
-              aria-label={`${t(KEYS.filterLabel)}: ${label(value)}`}
               data-testid={BROADCASTS_TEST_IDS.recipientFilter}
               className="bg-card min-h-11 min-w-28 justify-start gap-2 rounded-md ps-3.5 pe-2.5 text-[0.84375rem] font-semibold data-[state=open]:[&_svg]:rotate-180"
             >
@@ -61,12 +60,17 @@ export function RecipientFilter({
                 aria-hidden
                 className="bg-tone-lavender size-2 shrink-0 rounded-full"
               />
-              {t(KEYS.filters[value])}
+              {t(KEYS.filters[value])}{' '}
               <span
                 data-slot="pill"
                 className="bg-tone-lavender text-tone-lavender-foreground rounded-full px-2 font-mono text-[0.71875rem] leading-5 font-semibold"
               >
                 {formatNumber(counts[value])}
+              </span>
+              {/* Named by what it shows, then what it does (WCAG 2.5.3). */}
+              <span className="sr-only">
+                {' · '}
+                {t(KEYS.filterLabel)}
               </span>
               <ChevronDown
                 aria-hidden

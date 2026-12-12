@@ -80,19 +80,26 @@ export function BroadcastsToolbar({
             type="button"
             variant="outline"
             data-testid={BROADCASTS_TEST_IDS.filter}
-            aria-label={`${t(BROADCASTS_KEYS.filter.label)}: ${statusLabel}`}
             className="bg-card min-h-11 min-w-33 justify-start gap-2 rounded-md ps-3.5 pe-2.5 text-[0.84375rem] font-semibold data-[state=open]:[&_svg]:rotate-180"
           >
             <span aria-hidden className="bg-tone-lavender size-2 shrink-0 rounded-full" />
             {statusLabel}
             {count === null ? null : (
-              <span
-                data-slot="pill"
-                className="bg-tone-lavender text-tone-lavender-foreground rounded-full px-2 font-mono text-[0.71875rem] leading-5 font-semibold"
-              >
-                {formatNumber(count)}
-              </span>
+              <>
+                {' '}
+                <span
+                  data-slot="pill"
+                  className="bg-tone-lavender text-tone-lavender-foreground rounded-full px-2 font-mono text-[0.71875rem] leading-5 font-semibold"
+                >
+                  {formatNumber(count)}
+                </span>
+              </>
             )}
+            {/* Named by what it shows, then what it does (WCAG 2.5.3). */}
+            <span className="sr-only">
+              {' · '}
+              {t(BROADCASTS_KEYS.filter.label)}
+            </span>
             <ChevronDown aria-hidden className="ms-auto size-3.5 transition-transform" />
           </Button>
         </DropdownMenuTrigger>

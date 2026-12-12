@@ -54,7 +54,7 @@ export function ConversationRow({
       aria-current={current ? 'true' : undefined}
       onClick={() => onOpen(conversation)}
       className={cn(
-        'flex w-full cursor-pointer items-center gap-3 text-start transition-colors duration-150 outline-none',
+        'flex w-full cursor-pointer items-center gap-3 text-start transition-colors duration-150',
         'md:border-border md:hover:bg-muted md:h-21 md:border-b md:px-4 md:py-3',
         'max-md:bg-card max-md:border-border max-md:active:bg-muted max-md:min-h-22 max-md:rounded-2xl max-md:border max-md:px-4 max-md:py-3.5',
         current && 'bg-tone-lavender/55 md:hover:bg-tone-lavender/55',

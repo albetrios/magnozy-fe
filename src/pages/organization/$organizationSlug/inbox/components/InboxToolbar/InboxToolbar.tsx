@@ -81,7 +81,6 @@ export function InboxToolbar({
             <Button
               type="button"
               variant="outline"
-              aria-label={t(INBOX_KEYS.toolbar.filterAria)}
               data-testid={INBOX_TEST_IDS.filter}
               className="min-h-11 gap-2 rounded-xl"
             >
@@ -92,6 +91,11 @@ export function InboxToolbar({
               {currentCount === undefined ? null : (
                 <span className="text-muted-foreground font-mono">{currentCount}</span>
               )}
+              {/* Named by what it shows, then what it does (WCAG 2.5.3). */}
+              <span className="sr-only">
+                {' · '}
+                {t(INBOX_KEYS.toolbar.filterAria)}
+              </span>
               <ChevronDown className="size-4" aria-hidden />
             </Button>
           </DropdownMenuTrigger>

@@ -153,6 +153,7 @@
       "newAutomation": "新建自动化",
       "ownersOnly": "仅限所有者",
       "connectedAccounts": "Connected accounts",
+      "accountsGroup": "Instagram accounts",
       "accountConnected": "Connected",
       "accountNeedsReconnect": "Needs reconnecting",
       "liveStat": "{{count}} live",
