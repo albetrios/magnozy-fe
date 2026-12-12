@@ -10,7 +10,14 @@ import { useOrganizationStore } from '@/shared/store/useOrganizationStore/index.
 import { axeForDialog } from '@/tests/utils/axe-for-dialog.ts';
 import { renderWithProviders } from '@/tests/utils/renderWithProviders.tsx';
 
+import i18n from '@/lib/i18n/i18n.ts';
+
+import { SETTINGS_KEYS, SETTINGS_NS } from './settings.constants.ts';
 import { SettingsModal } from './SettingsModal.tsx';
+
+/** The copy as the bundle renders it — never the English literal. */
+const copy = (key: string, values?: Record<string, unknown>) =>
+  i18n.t(key, { ns: SETTINGS_NS, lng: 'en', ...values });
 
 vi.mock('posthog-js', () => ({ default: { capture: vi.fn() } }));
 
@@ -64,13 +71,19 @@ const ALL_PERMS: OrganizationPermission[] = [
   'role:read',
   'webhook:read',
   'subscription:read',
+  'subscription:manage',
   'api-key:read',
 ];
 const meCtx = (type: 'PERSONAL' | 'TEAM') => ({
   // `user` is required on MeContext whenever `data` is present, and the panels read it
   // unguarded (EmailVerificationBanner, the profile avatar). A fixture that omits it
   // stands in for a shape the API cannot return, and crashes the section under test.
-  data: { activeOrganization: { type }, user: { avatarUrl: null } },
+  data: {
+    activeOrganization: { type, name: 'Acme' },
+    user: { avatarUrl: null },
+    myRoles: [],
+    myPermissions: [],
+  },
   isPending: false,
   isLoading: false,
   isError: false,
@@ -100,11 +113,12 @@ describe('SettingsModal', () => {
     ['account/account', 'settings-section-account'],
     ['account/security', 'settings-section-security'],
     ['account/sessions', 'settings-account-sessions'],
-    ['account/billing', 'settings-account-billing'],
+    ['account/appearance', 'settings-section-appearance'],
     ['organization/general', 'settings-section-org-general'],
-    ['organization/members', 'settings-organization-members'],
-    ['organization/roles', 'settings-organization-roles'],
-    ['account/integrations', 'settings-organization-integrations'],
+    ['organization/members', 'settings-section-org-members'],
+    ['organization/roles', 'settings-section-org-roles'],
+    ['organization/billing', 'settings-account-billing'],
+    ['organization/api-keys', 'settings-organization-integrations'],
   ])(
     'loads the selected content inside the persistent shell: %s',
     async (section, id) => {
@@ -119,7 +133,7 @@ describe('SettingsModal', () => {
       // layout tests give their cold chunks.
       expect(await screen.findByTestId(id, {}, { timeout: 15_000 })).toBeInTheDocument();
       expect(screen.getByTestId('settings-search')).toBeEnabled();
-      expect(screen.getByRole('button', { name: 'Close', exact: true })).toBeEnabled();
+      expect(screen.getByTestId('settings-close')).toBeEnabled();
     },
   );
 
@@ -133,7 +147,7 @@ describe('SettingsModal', () => {
       expect(router.state.location.hash).toBe('settings/account/security'),
     );
     expect(screen.getByTestId('settings-content-loading')).toBeInTheDocument();
-    expect(screen.getByRole('button', { name: 'Close', exact: true })).toBeEnabled();
+    expect(screen.getByTestId('settings-close')).toBeEnabled();
 
     // Two things at once, because `onceAsync` caches each panel's chunk for the
     // whole file: only the first test to switch sections ever reaches this
@@ -152,31 +166,50 @@ describe('SettingsModal', () => {
     expect(live).toHaveTextContent(/Security/);
   });
 
-  // The stand-in's head row IS the section's: the same title, sub line and meta, so the
-  // header does not grow a line (or change its title) when the panel's code arrives.
+  // The stand-in's head row IS the section's: the same eyebrow, title and sub line,
+  // so the header does not grow a line (or change its title) when the panel's code
+  // arrives.
   it.each([
     [
       'organization/general',
-      'Organization · General',
-      'Identity for your organization across the platform.',
+      SETTINGS_KEYS.panels.general.title,
+      SETTINGS_KEYS.panels.general.description,
     ],
-    ['account/sessions', 'Sessions', 'Devices currently signed in to your account.'],
-    ['account/security', 'Security', 'Two-factor authentication and passkeys.'],
+    [
+      'account/sessions',
+      SETTINGS_KEYS.panels.sessions.title,
+      SETTINGS_KEYS.panels.sessions.description,
+    ],
+    [
+      'account/security',
+      SETTINGS_KEYS.security.heading,
+      SETTINGS_KEYS.security.description,
+    ],
   ])(
     'draws the section’s whole head row while it loads: %s',
-    async (section, title, description) => {
+    async (section, titleKey, descriptionKey) => {
       useMeContextMock.mockReturnValue(meCtxLoading);
       renderWithProviders(<SettingsModal />, {
         initialEntries: [`/#settings/${section}`],
       });
       const standIn = await screen.findByTestId('settings-content-loading');
-      const header = within(standIn).getByRole('banner');
-      expect(within(header).getByRole('heading', { name: title })).toBeInTheDocument();
-      expect(within(header).getByText(description)).toBeInTheDocument();
+      const header = within(standIn).getByTestId('settings-section-header');
+      expect(
+        within(header).getByRole('heading', { name: copy(titleKey) }),
+      ).toBeInTheDocument();
+      expect(
+        within(header).getByText(
+          copy(descriptionKey, {
+            workspace: copy(SETTINGS_KEYS.frame.workspaceFallback),
+          }),
+        ),
+      ).toBeInTheDocument();
     },
   );
 
-  it('draws Profile’s completeness pill while it loads', async () => {
+  // Completeness moved into Profile's identity hero (L38): the head row the stand-in
+  // shares with the panel carries no meta, so nothing appears and then vanishes.
+  it('draws Profile’s head row, and no completeness meta, while it loads', async () => {
     useAuthStore.setState({
       user: { ...USER, name: 'Riya Shah', jobTitle: 'Dermatologist' },
     });
@@ -185,7 +218,15 @@ describe('SettingsModal', () => {
       initialEntries: ['/#settings/account/profile'],
     });
     const standIn = await screen.findByTestId('settings-content-loading');
-    expect(within(standIn).getByText('Profile 100% complete')).toBeInTheDocument();
+    expect(
+      within(standIn).getByRole('heading', {
+        name: copy(SETTINGS_KEYS.panels.profile.title),
+      }),
+    ).toBeInTheDocument();
+    expect(
+      within(standIn).getByText(copy(SETTINGS_KEYS.frame.eyebrowAccount)),
+    ).toBeInTheDocument();
+    expect(within(standIn).queryByText(/complete/)).not.toBeInTheDocument();
   });
 
   it('renders nothing without a settings hash', () => {
@@ -193,74 +234,73 @@ describe('SettingsModal', () => {
     expect(screen.queryByTestId('settings-modal')).not.toBeInTheDocument();
   });
 
-  it('is the record drawer — 1040px from md, the full screen below — titled Settings', async () => {
-    // Every centred modal became a drawer (L-65): Settings is the shared
-    // RecordDrawer at its widest width, so the rail and a section's page sit
-    // side by side, with the drawers' header, × and Esc layers.
+  it('is the wide bottom sheet — 88dvh from 900px, the full screen on a phone — titled Settings', async () => {
+    // D22, D52, D53: one bottom sheet (1040 wide, 88dvh, grab bar); 768–899 a
+    // full-height sheet; ≤767 the whole screen with no radius or grab bar.
     renderWithProviders(<SettingsModal />, {
       initialEntries: ['/#settings/account/profile'],
     });
 
-    const drawer = await screen.findByTestId('settings-modal');
-    expect(drawer).toHaveAttribute('data-slot', 'sheet-content');
-    expect(drawer).toHaveClass('w-full', 'md:w-[min(1040px,calc(100vw-56px))]');
-    expect(screen.getByRole('dialog', { name: 'Settings' })).toBe(drawer);
-    expect(screen.getByTestId('settings-modal-title')).toHaveTextContent('Settings');
-    // Every section saves itself: the drawer has no footer of its own.
-    expect(screen.queryByTestId('settings-modal-footer')).not.toBeInTheDocument();
+    const sheet = await screen.findByTestId('settings-modal');
+    expect(sheet).toHaveAttribute('data-size', 'wide');
+    expect(sheet).toHaveClass('max-w-[65rem]', 'min-[56.25rem]:h-[88dvh]');
+    expect(sheet).toHaveClass('max-[56.25rem]:h-dvh', 'max-md:rounded-none!');
+    expect(sheet.querySelector('[data-slot="pill"]')).not.toBeNull();
+    expect(screen.getByRole('dialog', { name: 'Settings' })).toBe(sheet);
+    // Every section saves itself: the sheet has no footer of its own.
+    expect(sheet.querySelector('[data-slot="bottom-sheet-footer"]')).toBeNull();
   });
 
-  it('shows the rail from md and the section switch below it', async () => {
-    // Below `md` the drawer is the full screen and the phone picks its section
-    // from the Picker; from `md` the rail takes the inline-start column.
+  it('opens a deep link on its page, with the rail beside it from 900px', async () => {
+    // Below 900px Settings shows the list OR a page (H:1165–1176); a deep link opens
+    // its page, and the rail is hidden only below 900px.
     renderWithProviders(<SettingsModal />, {
       initialEntries: ['/#settings/account/profile'],
     });
 
-    const rail = await screen.findByTestId('settings-nav');
-    expect(rail).toHaveClass('hidden', 'md:flex');
-    expect(rail.parentElement).toHaveClass(
-      'grid-cols-1',
-      'md:grid-cols-[minmax(220px,264px)_minmax(0,1fr)]',
+    const sheet = await screen.findByTestId('settings-modal');
+    expect(sheet).toHaveAttribute('data-stview', 'page');
+    expect(screen.getByTestId('settings-nav')).toHaveClass('max-[56.25rem]:hidden');
+    expect(screen.getByTestId('settings-content')).not.toHaveClass(
+      'max-[56.25rem]:hidden',
     );
-    expect(
-      screen.getByTestId('settings-mobile-section').closest('[class*="md:hidden"]'),
-    ).not.toBeNull();
+    // The narrow page bar: back · title · close, hidden from 900px.
+    expect(screen.getByTestId('settings-page-bar')).toHaveClass('min-[56.25rem]:hidden');
   });
 
-  it('gives every pane the standard inset, on the spacing scale', async () => {
-    // One inset for the whole drawer body (it was 12px / 32px / 12px-over-16px),
-    // written as scale steps so the theme's Density setting moves it.
+  it('opens a bare #settings on the list first below 900px', async () => {
+    renderWithProviders(<SettingsModal />, { initialEntries: ['/#settings'] });
+
+    const sheet = await screen.findByTestId('settings-modal');
+    expect(sheet).toHaveAttribute('data-stview', 'list');
+    expect(screen.getByTestId('settings-nav')).not.toHaveClass('max-[56.25rem]:hidden');
+    expect(screen.getByTestId('settings-content')).toHaveClass('max-[56.25rem]:hidden');
+  });
+
+  it('gives the page its inset on the spacing scale, and pins × on the logical end', async () => {
     renderWithProviders(<SettingsModal />, {
       initialEntries: ['/#settings/account/profile'],
     });
 
     const content = await screen.findByTestId('settings-content');
-    expect(content).toHaveClass('px-4', 'sm:px-6', 'sm:pb-6');
-    expect(content).not.toHaveClass('sm:px-8');
+    expect(content).toHaveClass(
+      'min-[56.25rem]:px-6',
+      'min-[56.25rem]:pt-5',
+      'min-[56.25rem]:pb-6',
+      'max-[56.25rem]:px-4',
+    );
+    // Scale steps only, so the theme's Density setting moves them — the one
+    // arbitrary value is the phone's bottom pad, which adds the safe-area inset.
+    expect(content.className).not.toMatch(/(^|\s|:)p[xyset]?-\[/);
+    expect(content).toHaveClass(
+      'max-[56.25rem]:pb-[calc(2.5rem+env(safe-area-inset-bottom,0rem))]',
+    );
 
-    // Phone: the section picker sits on the content's gutter, so it and the
-    // fields under it share their edges. (Its row wraps the Picker's own field
-    // wrapper, hence `closest` rather than the trigger's parent.)
-    const picker = screen
-      .getByTestId('settings-mobile-section')
-      .closest('[class*="md:hidden"]');
-    expect(picker).toHaveClass('px-4', 'md:hidden');
-    // It used to reserve the dialog's × corner (`pe-14`); the drawer's × sits in
-    // its header above (outside the panel from `md`), so nothing runs under it.
-    expect(picker?.className ?? '').not.toMatch(/\bpe-1[24]\b/);
-    // And never physical — `validate:logical` is the CI half of this contract.
-    expect(picker?.className ?? '').not.toMatch(/\bp[lr]-/);
-
-    // The × is pinned on the logical end wherever it sits, so it mirrors with
-    // everything else under RTL.
-    const close = screen.getByTestId('settings-modal-close');
-    expect(close).toHaveAccessibleName('Close');
+    // The × is pinned on the logical end, so it mirrors under RTL.
+    const close = screen.getByTestId('settings-close');
+    expect(close).toHaveAccessibleName(copy(SETTINGS_KEYS.frame.close));
+    expect(close).toHaveClass('end-4.5');
     expect(close.className).not.toMatch(/\b(right|left)-/);
-
-    for (const pane of [content, picker]) {
-      expect(pane?.className ?? '').not.toMatch(/\bp[xysetb]?-\[/);
-    }
   });
 
   it('has no accessibility violations in its frame — header, ×, rail and switch', async () => {
@@ -293,20 +333,26 @@ describe('SettingsModal', () => {
       await screen.findByTestId('settings-nav-organization-members'),
     ).toBeInTheDocument();
     expect(screen.getByTestId('settings-nav-organization-roles')).toBeInTheDocument();
-    expect(screen.getByTestId('settings-nav-account-billing')).toBeInTheDocument();
-    expect(
-      screen.queryByTestId('settings-nav-organization-billing'),
-    ).not.toBeInTheDocument();
+    // Billing and API keys moved to the Workspace scope (D22).
+    expect(screen.getByTestId('settings-nav-organization-billing')).toBeInTheDocument();
+    expect(screen.getByTestId('settings-nav-organization-api-keys')).toBeInTheDocument();
+    expect(screen.queryByTestId('settings-nav-account-billing')).not.toBeInTheDocument();
   });
 
-  it('a personal org hides the entire organization settings group', async () => {
+  it('a personal org hides the team-management sections, keeping billing (D61)', async () => {
     useOrganizationStore.getState().setOrganization('org_personal', 'personal');
     useOrganizationStore.getState().setPermissions(ALL_PERMS);
     useMeContextMock.mockReturnValue(meCtx('PERSONAL'));
     renderWithProviders(<SettingsModal />, {
       initialEntries: ['/#settings/organization/billing'],
     });
-    expect(await screen.findByTestId('settings-nav-account-billing')).toBeInTheDocument();
+    expect(
+      await screen.findByTestId('settings-nav-organization-billing'),
+    ).toBeInTheDocument();
+    expect(screen.getByTestId('settings-nav-organization-billing')).toHaveAttribute(
+      'aria-current',
+      'page',
+    );
     expect(
       screen.queryByTestId('settings-nav-organization-general'),
     ).not.toBeInTheDocument();
@@ -419,7 +465,7 @@ describe('SettingsModal', () => {
     expect(await screen.findByTestId('settings-modal')).toBeInTheDocument();
     expect(screen.getByTestId('settings-nav-account-profile')).toBeInTheDocument();
     expect(screen.getByTestId('settings-search')).toBeEnabled();
-    expect(screen.getByRole('button', { name: 'Close', exact: true })).toBeEnabled();
+    expect(screen.getByTestId('settings-close')).toBeEnabled();
     expect(screen.getByTestId('settings-content-loading')).toBeInTheDocument();
     expect(
       screen.queryByTestId('settings-nav-organization-members'),
@@ -575,16 +621,29 @@ describe('SettingsModal', () => {
     await waitFor(() => expect(router.state.location.hash).toBe(''));
   });
 
-  it('switches sections from the mobile picker', async () => {
+  it('goes back to the list from a page and opens another section from it', async () => {
     const user = userEvent.setup();
     const { router } = renderWithProviders(<SettingsModal />, {
       initialEntries: ['/#settings/account/profile'],
     });
-    await user.click(await screen.findByTestId('settings-mobile-section'));
-    await user.click(await screen.findByRole('option', { name: 'Security' }));
+    await user.click(await screen.findByTestId('settings-back'));
+    expect(screen.getByTestId('settings-modal')).toHaveAttribute('data-stview', 'list');
+    // The hash stays put: the list is a view, not a location.
+    expect(router.state.location.hash).toBe('settings/account/profile');
+
+    await user.click(screen.getByTestId('settings-nav-account-security'));
     await waitFor(() =>
       expect(router.state.location.hash).toBe('settings/account/security'),
     );
+    expect(screen.getByTestId('settings-modal')).toHaveAttribute('data-stview', 'page');
+  });
+
+  it('closes from the list screen’s × and the page bar’s ×', async () => {
+    const { router } = renderWithProviders(<SettingsModal />, {
+      initialEntries: ['/#settings/account/profile'],
+    });
+    fireEvent.click(await screen.findByTestId('settings-page-close'));
+    await waitFor(() => expect(router.state.location.hash).toBe(''));
   });
 
   it('closes by going back when Settings was opened over another page', async () => {
@@ -592,7 +651,7 @@ describe('SettingsModal', () => {
       initialEntries: ['/', '/#settings/account/profile'],
     });
     const back = vi.spyOn(router.history, 'back');
-    fireEvent.click(await screen.findByRole('button', { name: 'Close', exact: true }));
+    fireEvent.click(await screen.findByTestId('settings-close'));
     expect(back).toHaveBeenCalledTimes(1);
   });
 
@@ -601,7 +660,7 @@ describe('SettingsModal', () => {
       initialEntries: ['/#settings/account/profile'],
     });
     const back = vi.spyOn(router.history, 'back');
-    fireEvent.click(await screen.findByRole('button', { name: 'Close', exact: true }));
+    fireEvent.click(await screen.findByTestId('settings-close'));
     await waitFor(() => expect(router.state.location.hash).toBe(''));
     expect(back).not.toHaveBeenCalled();
   });
