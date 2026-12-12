@@ -41,6 +41,10 @@ describe('theme-init.js drift', () => {
     // later mode switch into a half-dark page that only a reload repaired.
     expect(source).not.toMatch(/style\.setProperty\(/);
   });
+  it('applies the Reduce motion switch pre-paint, as useThemeStore does (D62)', () => {
+    expect(source).toContain('reduceMotion === true');
+    expect(source).toContain("root.setAttribute('data-reduce-motion', '')");
+  });
 });
 
 describe('boot splash shape drift (index.html ↔ AppSplashSlot ↔ BrandLoader)', () => {
