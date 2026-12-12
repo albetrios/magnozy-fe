@@ -4,10 +4,10 @@
   "intro": {
     "kicker": "Connect Instagram",
     "title": "Add another Instagram account",
-    "lead": "Connect the Instagram accounts you want meepzo to answer for. It takes about a minute.",
+    "lead": "Connect the Instagram accounts you want {{productWordmark}} to answer for. It takes about a minute.",
     "boxTitle": "Share accounts from Meta",
     "boxLine": "You'll go to Meta, tick the accounts you want, and come straight back.",
-    "asks": "Meta will ask you to let meepzo",
+    "asks": "Meta will ask you to let {{productWordmark}}",
     "permissions": [
       "See the Instagram accounts in this portfolio",
       "Read and reply to messages and story replies",
@@ -29,8 +29,8 @@
   "choose": {
     "kicker": "Back from Instagram",
     "title": "Choose accounts",
-    "count": "Instagram shared {{shared}} accounts with meepzo · {{ready}} ready to add",
-    "groupAria": "Instagram accounts shared with meepzo",
+    "count": "Instagram shared {{shared}} accounts with {{productWordmark}} · {{ready}} ready to add",
+    "groupAria": "Instagram accounts shared with {{productWordmark}}",
     "help": "Add up to 10 at a time. Add more anytime, no new Meta login.",
     "selectAll": "Select all",
     "selectNone": "Select none",
@@ -100,7 +100,7 @@
     },
     "perm": {
       "kicker": "Permission missing",
-      "title": "meepzo needs every permission it asks for",
+      "title": "{{productWordmark}} needs every permission it asks for",
       "body": "You came back from Meta with a required permission switched off, so nothing was connected.",
       "fix": [
         "Tap Try again",
@@ -110,7 +110,7 @@
     },
     "msgs": {
       "kicker": "Permission missing",
-      "title": "meepzo can't reply without message access",
+      "title": "{{productWordmark}} can't reply without message access",
       "body": "You came back from Instagram with Allow access to messages switched off, so nothing was connected.",
       "fix": [
         "Tap Try again",
@@ -130,7 +130,7 @@
     "nonew": {
       "kicker": "Nothing new",
       "title": "Every account is already connected",
-      "body": "You came back from Instagram, but all the accounts in this portfolio are already in meepzo.",
+      "body": "You came back from Instagram, but all the accounts in this portfolio are already in {{productWordmark}}.",
       "fix": [
         "Add the account to your business portfolio in Meta Business settings",
         "Come back here and tap Try again"

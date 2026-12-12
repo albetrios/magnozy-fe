@@ -121,7 +121,7 @@
     "page": {
       "cancel": "Cancel",
       "methodsTitle": "Sign-in methods",
-      "methodsDescription": "meepzo never uses passwords. Sign in with an email code, Google or a passkey.",
+      "methodsDescription": "{{productWordmark}} never uses passwords. Sign in with an email code, Google or a passkey.",
       "emailCode": "Email code",
       "emailCodeSub": "A 6-digit code sent to {{email}}",
       "alwaysOn": "Always on",
@@ -785,7 +785,7 @@
         "retry": "Retry payment",
         "retrying": "Retrying…",
         "retrySent": "We're trying the card again. This can take a minute.",
-        "upgradeBar": "Get more from meepzo",
+        "upgradeBar": "Get more from {{productWordmark}}",
         "comparePlans": "Compare plans"
       }
     },
@@ -840,7 +840,7 @@
     },
     "connectedAccounts": {
       "title": "Connected accounts",
-      "description": "The Instagram accounts meepzo answers for in {{workspace}}, and the ad accounts you allowed.",
+      "description": "The Instagram accounts {{productWordmark}} answers for in {{workspace}}, and the ad accounts you allowed.",
       "page": {
         "igTitle": "Instagram accounts",
         "igDescAdmin": "Each one answers with its own automations.",
@@ -893,7 +893,7 @@
         "adsAllow": "Allow ads access",
         "adsGoing": "Opening Meta…",
         "adsMemberNote": "Ask an Admin to allow ads access.",
-        "adsEmpty": "No ad accounts are shared with meepzo right now.",
+        "adsEmpty": "No ad accounts are shared with {{productWordmark}} right now.",
         "adsLoadFailed": "Couldn't read your ad accounts from Meta.",
         "adActive": "Active",
         "adDisabled": "Disabled",
@@ -916,9 +916,9 @@
         "resume": "Resume",
         "replies": "How this account replies",
         "markSeen": "Mark chats as read",
-        "markSeenSub": "When meepzo answers, the chat shows as read in Instagram.",
+        "markSeenSub": "When {{productWordmark}} answers, the chat shows as read in Instagram.",
         "handOver": "Hand over to the Inbox",
-        "handOverSub": "When someone asks for a person, meepzo stops and the chat lands in the Inbox.",
+        "handOverSub": "When someone asks for a person, {{productWordmark}} stops and the chat lands in the Inbox.",
         "quietHours": "Quiet hours",
         "quietHoursSub": "No opening messages between 10 pm and 8 am. Replies to comments still go out.",
         "saved": "Saved",

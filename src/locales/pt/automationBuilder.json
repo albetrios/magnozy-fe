@@ -134,7 +134,7 @@
   },
   "keywords": {
     "title": "Their words",
-    "help": "Add the words people use. meepzo also catches close spellings and words that mean the same.",
+    "help": "Add the words people use. {{productWordmark}} also catches close spellings and words that mean the same.",
     "placeholder": "Type a word, then press Enter",
     "remove": "Remove keyword {{word}}",
     "anything": "Answer any message",

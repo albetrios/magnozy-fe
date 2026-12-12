@@ -189,7 +189,7 @@
   },
   "status": {
     "askEyebrow": "You asked",
-    "replyEyebrow": "meepzo replies",
+    "replyEyebrow": "{{productWordmark}} replies",
     "backToAutomations": "Back to automations",
     "backToSignIn": "Back to sign in",
     "notFound": {

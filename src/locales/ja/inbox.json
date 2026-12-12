@@ -29,7 +29,7 @@
   "preview": {
     "you": "You: {{text}}",
     "teammate": "{{name}}: {{text}}",
-    "product": "meepzo: {{text}}",
+    "product": "{{productWordmark}}: {{text}}",
     "voice": "Voice message",
     "attachment": "Sent an attachment",
     "nothing": "No messages yet"
