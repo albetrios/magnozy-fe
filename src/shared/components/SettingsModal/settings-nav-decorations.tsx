@@ -8,12 +8,21 @@ import {
   useSettingsEntitlements,
 } from './hooks/useSettingsEntitlements/index.ts';
 import {
+  accountCount,
+  needsAttention,
+} from './organization/connected-accounts/connected-accounts-api.ts';
+import { useCachedBusinesses } from './organization/connected-accounts/useConnectedAccounts.ts';
+import {
   SETTINGS_KEYS,
   SETTINGS_NS,
   SETTINGS_SECTION_LABEL_KEYS,
 } from './settings.constants.ts';
 import type { SettingsSection } from './settings-sections.ts';
-import { type SettingsNavDecoration, SettingsPlanBadge } from './SettingsNav.tsx';
+import {
+  SettingsAttentionDot,
+  type SettingsNavDecoration,
+  SettingsPlanBadge,
+} from './SettingsNav.tsx';
 
 /** The number of fixed roles the Roles page shows (D17). */
 const FIXED_ROLE_COUNT = 4;
@@ -38,7 +47,19 @@ export function useSettingsNavDecorations(): Partial<
   const hasAuditLog = hasPlanSwitch(entitlements.data, 'audit_log');
   const themeLabel = t(SETTINGS_KEYS.nav.values[theme]);
   const auditLabel = t(SETTINGS_SECTION_LABEL_KEYS['audit-log']);
+  const businesses = useCachedBusinesses();
+  const connectedLabel = t(SETTINGS_SECTION_LABEL_KEYS['connected-accounts']);
+  const attention = businesses ? needsAttention(businesses) : false;
   return {
+    'connected-accounts': {
+      value: businesses ? String(accountCount(businesses)) : '',
+      ...(attention
+        ? {
+            tail: <SettingsAttentionDot />,
+            ariaLabel: t(SETTINGS_KEYS.nav.attentionAria, { label: connectedLabel }),
+          }
+        : {}),
+    },
     profile: { value: user?.name ?? '' },
     appearance: { value: themeLabel },
     roles: { value: String(FIXED_ROLE_COUNT) },
