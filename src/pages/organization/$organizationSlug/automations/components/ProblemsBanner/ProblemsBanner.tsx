@@ -64,7 +64,7 @@ export function ProblemsBanner(props: ProblemsBannerProps) {
           data-slot="icon-button"
           aria-label={t(KEYS.problems.hide)}
           title={t(KEYS.problems.hide)}
-          className="hover:bg-foreground/8 flex size-9 items-center justify-center rounded-lg outline-none"
+          className="hover:bg-foreground/8 flex size-9 items-center justify-center rounded-lg"
         >
           <X aria-hidden className="size-4" />
         </button>

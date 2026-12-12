@@ -20,7 +20,6 @@ export const AUTOMATIONS_KEYS = {
     sub: 'hero.sub',
   },
   rail: {
-    statusAria: 'rail.statusAria',
     statusMenu: 'rail.statusMenu',
     status: (value: DisplayStatus | 'all') => `rail.status.${value}`,
     showAll: 'rail.showAll',

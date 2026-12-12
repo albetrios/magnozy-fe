@@ -87,9 +87,11 @@ function ThemeRow() {
           <button
             key={option.value}
             type="button"
+            role="menuitemradio"
+            tabIndex={-1}
             aria-label={option.label}
             title={option.label}
-            aria-pressed={theme === option.value}
+            aria-checked={theme === option.value}
             onClick={() => setTheme(option.value)}
             data-testid={`account-menu-theme-${option.value}`}
             data-slot="pill"
@@ -158,6 +160,7 @@ export function YouMenu() {
       onOpenChange={setOpen}
       label={t(keys.you)}
       testId="account-menu"
+      menu
       trigger={
         <button
           type="button"

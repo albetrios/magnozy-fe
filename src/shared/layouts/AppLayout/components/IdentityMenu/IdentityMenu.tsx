@@ -73,11 +73,13 @@ function WorkspaceRow({
   return (
     <button
       type="button"
+      role="menuitem"
+      tabIndex={-1}
       aria-current={current ? 'true' : undefined}
       disabled={disabled}
       onClick={() => onChoose(org)}
       data-testid={`identity-workspace-${org.slug ?? org.id}`}
-      className="hover:bg-muted focus-visible:bg-muted flex min-h-12 w-full cursor-pointer items-center gap-3 rounded-md px-2 text-start outline-none disabled:cursor-not-allowed disabled:opacity-60"
+      className="hover:bg-muted focus-visible:bg-muted flex min-h-12 w-full cursor-pointer items-center gap-3 rounded-md px-2 text-start disabled:cursor-not-allowed disabled:opacity-60"
     >
       <PersonAvatar initials={personInitials(org.name)} tone="lavender" size="header" />
       <span dir="auto" className="text-body min-w-0 flex-1 truncate font-semibold">
@@ -115,19 +117,24 @@ function AccountRows({
   const { t } = useTranslation(LAYOUT_NS);
   const selectAccount = useChannelAccountStore((state) => state.selectAccount);
   return (
-    <div role="radiogroup" className="flex max-h-73 flex-col overflow-y-auto p-0.5">
+    <div
+      role="group"
+      aria-label={t(keys.accountsGroup)}
+      className="flex max-h-73 flex-col overflow-y-auto p-0.5"
+    >
       {accounts.map((account) => (
         <button
           key={account.id}
           type="button"
-          role="radio"
+          role="menuitemradio"
+          tabIndex={-1}
           aria-checked={account.id === selectedId}
           onClick={() => {
             selectAccount(organizationId, account.id);
             onChosen();
           }}
           data-testid={`identity-account-${account.id}`}
-          className="hover:bg-muted focus-visible:bg-muted flex min-h-12 w-full cursor-pointer items-center gap-3 rounded-md px-2 text-start outline-none"
+          className="hover:bg-muted focus-visible:bg-muted flex min-h-12 w-full cursor-pointer items-center gap-3 rounded-md px-2 text-start"
         >
           <span className="bg-channel-instagram text-primary-foreground flex size-8 flex-none items-center justify-center rounded-md">
             <InstagramGlyph className="size-4" aria-hidden />
@@ -268,6 +275,8 @@ function InvitationRow({
       </span>
       <button
         type="button"
+        role="menuitem"
+        tabIndex={-1}
         onClick={onView}
         data-slot="pill"
         className="bg-primary text-primary-foreground text-caption min-h-8 cursor-pointer rounded-full px-3 font-semibold"
@@ -416,6 +425,7 @@ export function IdentityMenu({
       sheetTitle={t(keys.identitySheet)}
       className="w-85 rounded-xl"
       testId="identity-menu"
+      menu
       trigger={
         <IdentityTrigger
           title={shown.title}

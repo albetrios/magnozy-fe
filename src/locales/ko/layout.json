@@ -153,6 +153,7 @@
       "newAutomation": "새 자동화",
       "ownersOnly": "소유자 전용",
       "connectedAccounts": "Connected accounts",
+      "accountsGroup": "Instagram accounts",
       "accountConnected": "Connected",
       "accountNeedsReconnect": "Needs reconnecting",
       "liveStat": "{{count}} live",

@@ -39,10 +39,10 @@
       "light": "Light",
       "dark": "Dark",
       "system": "System",
-      "attentionAria": "{{label}}, one needs attention"
+      "attentionHint": "one needs attention"
     },
     "planBadge": "Studio",
-    "planFeatureAria": "{{label}}, {{plan}} plan feature",
+    "planFeatureHint": "plan feature",
     "needsAttentionAria": "{{label}}, one needs attention"
   },
   "security": {

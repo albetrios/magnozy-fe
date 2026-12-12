@@ -11,6 +11,10 @@ import {
   BottomSheetTitle,
 } from '@/shared/components/BottomSheet/index.ts';
 import { Sheet, SheetContent, SheetTitle } from '@/shared/components/ui/sheet.tsx';
+import {
+  type OverlayAutoFocusHandlers,
+  useOverlayOpenerReturn,
+} from '@/shared/hooks/useFocusReturn/index.ts';
 import { MEDIA_QUERIES, useMediaQuery } from '@/shared/hooks/useMediaQuery/index.ts';
 
 /** The phone sheet's two heights (prototype: 76dvh, dragged up to the full screen). */
@@ -75,15 +79,22 @@ function ResponsiveDrawerContent({
   className,
   closeLabel,
   children,
+  onOpenAutoFocus,
+  onCloseAutoFocus,
   ...props
-}: Omit<React.ComponentProps<'div'>, 'ref'> & {
-  /** The drawer's × name (desktop); the phone sheet closes by drag or Esc. */
-  closeLabel?: string;
-}) {
+}: Omit<React.ComponentProps<'div'>, 'ref'> &
+  OverlayAutoFocusHandlers & {
+    /** The drawer's × name (desktop); the phone sheet closes by drag or Esc. */
+    closeLabel?: string;
+  }) {
   const frame = use(ResponsiveDrawerFrame);
+  // A drawer opened from the URL has no Radix trigger to hand focus back to (the phone
+  // sheet's BottomSheetContent does the same).
+  const focusReturn = useOverlayOpenerReturn({ onOpenAutoFocus, onCloseAutoFocus });
   if (frame === 'drawer') {
     return (
       <SheetContent
+        {...focusReturn}
         data-frame="drawer"
         showCloseButton={Boolean(closeLabel)}
         className={cn(
@@ -98,6 +109,8 @@ function ResponsiveDrawerContent({
   }
   return (
     <BottomSheetContent
+      onOpenAutoFocus={onOpenAutoFocus}
+      onCloseAutoFocus={onCloseAutoFocus}
       data-frame="sheet"
       size="wide"
       className={cn('h-dvh data-[vaul-drawer-direction=bottom]:max-h-dvh', className)}

@@ -34,8 +34,12 @@ export interface SettingsNavDecoration {
   value?: string;
   /** A trailing mark: the Studio plan badge, the needs-attention dot. */
   tail?: ReactNode;
-  /** The item's accessible name when the tail carries meaning. */
-  ariaLabel?: string;
+  /**
+   * Screen-reader words after the shown label when the tail carries meaning
+   * ("plan feature"). Added to the name, never replacing it: an `aria-label` would
+   * drop the shown badge text from the name (WCAG 2.5.3).
+   */
+  hint?: string;
 }
 
 interface SettingsNavProps {
@@ -205,7 +209,6 @@ export function SettingsNav({
                         onSelect({ scope: item.scope, section: item.section });
                       }}
                       aria-current={isActive ? 'page' : undefined}
-                      aria-label={decoration?.ariaLabel}
                       data-testid={`settings-nav-${item.scope}-${item.section}`}
                       className={cn(
                         'flex w-full items-center text-start font-semibold whitespace-nowrap transition-colors duration-150',
@@ -239,6 +242,12 @@ export function SettingsNav({
                         </span>
                       ) : null}
                       {decoration?.tail ?? null}
+                      {decoration?.hint ? (
+                        <span className="sr-only">
+                          {' · '}
+                          {decoration.hint}
+                        </span>
+                      ) : null}
                       {/* Below 900px every row of the list pushes a page, so each carries the chevron. */}
                       <ChevronRight
                         aria-hidden

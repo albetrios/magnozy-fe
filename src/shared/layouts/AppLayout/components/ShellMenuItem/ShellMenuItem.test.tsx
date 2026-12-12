@@ -28,7 +28,7 @@ describe('ShellMenuItem', () => {
   it('does not call onSelect when disabled', async () => {
     const onSelect = vi.fn();
     render(<ShellMenuItem icon={LogOut} label="Sign out" onSelect={onSelect} disabled />);
-    const row = screen.getByRole('button', { name: 'Sign out' });
+    const row = screen.getByRole('menuitem', { name: 'Sign out' });
     expect(row).toBeDisabled();
     await userEvent.click(row);
     expect(onSelect).not.toHaveBeenCalled();
@@ -36,7 +36,7 @@ describe('ShellMenuItem', () => {
 
   it('uses the danger tone class for destructive rows', () => {
     render(<ShellMenuItem icon={LogOut} label="Sign out" tone="danger" />);
-    expect(screen.getByRole('button', { name: 'Sign out' })).toHaveClass(
+    expect(screen.getByRole('menuitem', { name: 'Sign out' })).toHaveClass(
       'text-destructive',
     );
   });

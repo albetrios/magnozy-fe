@@ -12,11 +12,7 @@ import {
   needsAttention,
 } from './organization/connected-accounts/connected-accounts-api.ts';
 import { useCachedBusinesses } from './organization/connected-accounts/useConnectedAccounts.ts';
-import {
-  SETTINGS_KEYS,
-  SETTINGS_NS,
-  SETTINGS_SECTION_LABEL_KEYS,
-} from './settings.constants.ts';
+import { SETTINGS_KEYS, SETTINGS_NS } from './settings.constants.ts';
 import type { SettingsSection } from './settings-sections.ts';
 import {
   SettingsAttentionDot,
@@ -43,9 +39,7 @@ export function useSettingsNavDecorations(): Partial<
   const entitlements = useSettingsEntitlements();
   const hasAuditLog = hasPlanSwitch(entitlements.data, 'audit_log');
   const themeLabel = t(SETTINGS_KEYS.nav.values[theme]);
-  const auditLabel = t(SETTINGS_SECTION_LABEL_KEYS['audit-log']);
   const businesses = useCachedBusinesses();
-  const connectedLabel = t(SETTINGS_SECTION_LABEL_KEYS['connected-accounts']);
   const attention = businesses ? needsAttention(businesses) : false;
   return {
     'connected-accounts': {
@@ -53,7 +47,7 @@ export function useSettingsNavDecorations(): Partial<
       ...(attention
         ? {
             tail: <SettingsAttentionDot />,
-            ariaLabel: t(SETTINGS_KEYS.nav.attentionAria, { label: connectedLabel }),
+            hint: t(SETTINGS_KEYS.nav.attentionHint),
           }
         : {}),
     },
@@ -65,10 +59,7 @@ export function useSettingsNavDecorations(): Partial<
       ? {}
       : {
           tail: <SettingsPlanBadge label={t(SETTINGS_KEYS.nav.planBadge)} />,
-          ariaLabel: t(SETTINGS_KEYS.nav.planFeatureAria, {
-            label: auditLabel,
-            plan: t(SETTINGS_KEYS.nav.planBadge),
-          }),
+          hint: t(SETTINGS_KEYS.nav.planFeatureHint),
         },
   };
 }

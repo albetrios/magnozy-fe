@@ -8,6 +8,7 @@ import {
   DrawerTitle,
   DrawerTrigger,
 } from '@/shared/components/ui/drawer.tsx';
+import { useOverlayOpenerReturn } from '@/shared/hooks/useFocusReturn/index.ts';
 
 /**
  * The launch's bottom sheet (KICKOFF §3.5, prototype css 746–750, H:1131–1139):
@@ -33,7 +34,13 @@ import {
  * ```
  */
 function BottomSheet(props: React.ComponentProps<typeof Drawer>) {
-  return <Drawer direction="bottom" {...props} />;
+  // vaul keeps focus where it was on open unless `autoFocus` (its default is false): a
+  // keyboard user would be left on the page behind a modal sheet. Radix then focuses
+  // the sheet's first control, or what the sheet's own `onOpenAutoFocus` picks.
+  return (
+    // eslint-disable-next-line jsx-a11y/no-autofocus -- vaul's option (move focus into the open modal sheet), not the DOM autofocus attribute
+    <Drawer direction="bottom" autoFocus {...props} />
+  );
 }
 
 const BOTTOM_SHEET_WIDTH = {
@@ -48,6 +55,8 @@ function BottomSheetContent({
   className,
   size = 'wide',
   fullScreenOnPhone = false,
+  onOpenAutoFocus,
+  onCloseAutoFocus,
   children,
   ...props
 }: React.ComponentProps<typeof DrawerContent> & {
@@ -55,8 +64,11 @@ function BottomSheetContent({
   /** Full screen at ≤ 640px, no radius and no grab bar (connect, D7). */
   fullScreenOnPhone?: boolean;
 }) {
+  // A sheet opened from the URL (`…/create`, `…/$id`) has no Radix trigger to hand focus back to.
+  const focusReturn = useOverlayOpenerReturn({ onOpenAutoFocus, onCloseAutoFocus });
   return (
     <DrawerContent
+      {...focusReturn}
       showHandle={false}
       data-size={size}
       className={cn(

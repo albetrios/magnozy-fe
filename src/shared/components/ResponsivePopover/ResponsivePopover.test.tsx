@@ -1,4 +1,4 @@
-import { render, screen } from '@testing-library/react';
+import { fireEvent, render, screen } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import { ResponsivePopover } from './ResponsivePopover.tsx';
@@ -48,5 +48,66 @@ describe('ResponsivePopover (launch §3.2, D2/D3)', () => {
     expect(panel).toHaveAttribute('data-frame', 'sheet');
     expect(screen.getByRole('dialog', { name: 'You' })).toBeInTheDocument();
     expect(screen.getByText('Rows')).toBeInTheDocument();
+  });
+});
+
+describe('ResponsivePopover menu (D78)', () => {
+  function renderMenu(onOpenChange = vi.fn()) {
+    render(
+      <ResponsivePopover
+        open
+        onOpenChange={onOpenChange}
+        label="You"
+        testId="panel"
+        menu
+        trigger={<button type="button">Open</button>}
+      >
+        <button type="button" role="menuitem" tabIndex={-1}>
+          Profile
+        </button>
+        <button type="button" role="menuitem" tabIndex={-1}>
+          Sign out
+        </button>
+      </ResponsivePopover>,
+    );
+    return onOpenChange;
+  }
+
+  it('is a role="menu" from md, opened from a menu button, on its first item', () => {
+    mockDesktop(true);
+    renderMenu();
+    const menu = screen.getByRole('menu', { name: 'You' });
+    expect(menu).toHaveAttribute('data-testid', 'panel');
+    expect(screen.getByRole('button', { name: 'Open' })).toHaveAttribute(
+      'aria-haspopup',
+      'menu',
+    );
+    expect(screen.getByRole('menuitem', { name: 'Profile' })).toHaveFocus();
+  });
+
+  it('wraps the phone sheet’s rows in a role="menu" named like the sheet', () => {
+    mockDesktop(false);
+    renderMenu();
+    expect(screen.getByRole('menu', { name: 'You' })).toContainElement(
+      screen.getByRole('menuitem', { name: 'Sign out' }),
+    );
+  });
+
+  it('opens from the button with ↓', () => {
+    mockDesktop(true);
+    const onOpenChange = vi.fn();
+    render(
+      <ResponsivePopover
+        open={false}
+        onOpenChange={onOpenChange}
+        label="You"
+        menu
+        trigger={<button type="button">Open</button>}
+      >
+        <span />
+      </ResponsivePopover>,
+    );
+    fireEvent.keyDown(screen.getByRole('button', { name: 'Open' }), { key: 'ArrowDown' });
+    expect(onOpenChange).toHaveBeenCalledWith(true);
   });
 });

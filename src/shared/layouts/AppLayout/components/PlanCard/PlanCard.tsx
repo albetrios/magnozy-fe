@@ -77,6 +77,8 @@ export function PlanCard({ onOpenBilling }: { onOpenBilling: () => void }) {
             size="sm"
             data-slot="pill"
             data-testid="identity-plan-action"
+            role="menuitem"
+            tabIndex={-1}
             className="h-8 flex-none rounded-full px-3"
             onClick={onOpenBilling}
           >

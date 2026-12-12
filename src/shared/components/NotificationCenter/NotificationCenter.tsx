@@ -86,7 +86,7 @@ function NotificationRow({
         type="button"
         data-slot="menu-item"
         onClick={() => onClick(item)}
-        className="hover:bg-muted flex w-full min-w-0 items-start gap-2.5 rounded-lg px-2.5 py-2 text-start transition-colors duration-120 outline-none"
+        className="hover:bg-muted flex w-full min-w-0 items-start gap-2.5 rounded-lg px-2.5 py-2 text-start transition-colors duration-120"
         data-testid={`notification-${item.id}`}
       >
         <span
@@ -313,7 +313,7 @@ export function NotificationCenter({
                 hash: settingsHash('account', 'notifications'),
               });
             }}
-            className="text-muted-foreground-strong hover:text-foreground hover:bg-muted text-caption flex w-full items-center justify-center gap-1.5 rounded-lg py-2 font-medium transition-colors outline-none"
+            className="text-muted-foreground-strong hover:text-foreground hover:bg-muted text-caption flex w-full items-center justify-center gap-1.5 rounded-lg py-2 font-medium transition-colors"
             data-testid="notification-settings-link"
           >
             <Settings className="size-3.5" aria-hidden="true" />
