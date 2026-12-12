@@ -83,8 +83,11 @@ describe('load-namespace', () => {
   it('lazy-loads Chinese onboarding copy', async () => {
     await ensureNamespace('zh', I18N_NAMESPACES.onboarding);
     expect(
-      i18n.t('steps.welcome.title', { ns: I18N_NAMESPACES.onboarding, lng: 'zh' }),
-    ).toBe('欢迎加入');
+      i18n.t('session.loadError', { ns: I18N_NAMESPACES.onboarding, lng: 'zh' }),
+    ).toBe('无法加载你的账户设置。请检查网络连接后重试。');
+    expect(i18n.t('manifest.title', { ns: I18N_NAMESPACES.onboarding, lng: 'zh' })).toBe(
+      '入门引导',
+    );
   });
 
   it('invokes every explicit locale × namespace JSON loader', async () => {

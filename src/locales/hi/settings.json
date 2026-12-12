@@ -89,7 +89,7 @@
       "mfaOn": "दो-कारक प्रमाणीकरण चालू है",
       "mfaOff": "दो-कारक प्रमाणीकरण बंद है",
       "passkeysOn": "{{count}} पासकी पंजीकृत",
-      "passkeysOn_one": "{{count}} passkeys registered",
+      "passkeysOn_one": "{{count}} पासकी पंजीकृत",
       "passkeysOn_other": "{{count}} पासकी पंजीकृत",
       "passkeysOff": "कोई पासकी पंजीकृत नहीं",
       "idleProtection": "निष्क्रिय होने पर स्वतः साइन-आउट सक्रिय है"
@@ -304,7 +304,7 @@
       "loadMore": "और लोड करें",
       "systemBadge": "सिस्टम",
       "memberCount": "{{count}} सदस्य",
-      "memberCount_one": "{{count}} members",
+      "memberCount_one": "{{count}} सदस्य",
       "memberCount_other": "{{count}} सदस्य",
       "actionsAria": "{{name}} के लिए क्रियाएँ",
       "editAction": "भूमिका संपादित करें",
