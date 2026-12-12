@@ -39,7 +39,7 @@ export function ErrorBoundary({ error }: { error?: unknown }) {
   if (missing) {
     return (
       <StatusLayout testId="route-error-boundary">
-        <StatusMood mood="notFound" actions={<StatusHomeAction />} />
+        <StatusMood mood="notFound" actions={<StatusHomeAction testId="error-home" />} />
       </StatusLayout>
     );
   }
@@ -50,7 +50,7 @@ export function ErrorBoundary({ error }: { error?: unknown }) {
         mood="error"
         actions={
           <>
-            <StatusHomeAction variant="secondary" />
+            <StatusHomeAction variant="secondary" testId="error-home" />
             {/* SW-aware reload — a raw location.reload() under an old controlling
                 worker re-serves the exact stale shell/chunks that just crashed. */}
             <StatusAction onClick={reloadOntoLatestBuild} data-testid="error-reload">

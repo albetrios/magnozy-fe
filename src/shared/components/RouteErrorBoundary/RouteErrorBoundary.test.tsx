@@ -2,6 +2,7 @@ import userEvent from '@testing-library/user-event';
 import { describe, expect, it, vi } from 'vitest';
 import { axe } from 'vitest-axe';
 
+import { useAuthStore } from '@/shared/store/useAuthStore/index.ts';
 import { renderWithProviders } from '@/tests/utils/renderWithProviders.tsx';
 
 import { RouteErrorBoundary } from './RouteErrorBoundary.tsx';
@@ -40,11 +41,23 @@ describe('RouteErrorBoundary', () => {
   });
 
   it('offers the way back to automations', async () => {
-    const { findByRole } = renderBoundary(new Error('boom'));
-    expect(await findByRole('link', { name: 'Back to automations' })).toHaveAttribute(
-      'href',
-      '/',
-    );
+    useAuthStore.setState({ isAuthenticated: true });
+    try {
+      const { findByRole } = renderBoundary(new Error('boom'));
+      expect(await findByRole('link', { name: 'Back to automations' })).toHaveAttribute(
+        'href',
+        '/',
+      );
+    } finally {
+      useAuthStore.setState({ isAuthenticated: false });
+    }
+  });
+
+  it('offers the way back to sign in when signed out', async () => {
+    const { findByTestId } = renderBoundary(new Error('boom'));
+    const home = await findByTestId('route-error-home');
+    expect(home).toHaveTextContent('Back to sign in');
+    expect(home).toHaveAttribute('href', '/login');
   });
 
   it('has no a11y violations', async () => {
