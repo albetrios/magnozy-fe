@@ -8,6 +8,7 @@ import { RetryError } from '@/shared/components/RetryError/index.ts';
 import { SkeletonRows } from '@/shared/components/SkeletonRows/index.ts';
 import { Button } from '@/shared/components/ui/button.tsx';
 import { useCan } from '@/shared/hooks/useCan/index.ts';
+import { useChannelAccounts } from '@/shared/hooks/useChannelAccounts/index.ts';
 import { InstagramGlyph } from '@/shared/icons/index.ts';
 
 import { AUDIENCE_KEYS, AUDIENCE_NS, AUDIENCE_TEST_IDS } from './audience.constants.ts';
@@ -36,7 +37,6 @@ import {
 import { contactHref } from './shared/audience-links.ts';
 import { tagToneMap } from './shared/audience-tags.ts';
 import {
-  useActiveChannelAccountId,
   useContactProperties,
   useContacts,
   useContactTags,
@@ -86,8 +86,8 @@ export function AudienceLayout() {
   const canWrite = useCan({ permission: 'contact:update' });
   const canDelete = useCan({ permission: 'contact:delete' });
   const canExport = useCan({ permission: 'contact:export' });
-  const account = useActiveChannelAccountId();
-  const accountId = account.accountId;
+  const account = useChannelAccounts();
+  const accountId = account.current?.id ?? null;
 
   const [rules, setRulesState] = useState<AudienceRule[]>([]);
   // The "last N days" rule counts back from when the rules last changed, so
@@ -145,7 +145,7 @@ export function AudienceLayout() {
     if (account.isError) {
       return <RetryError message={t(AUDIENCE_KEYS.error)} onRetry={account.refetch} />;
     }
-    if (account.isPending) return <SkeletonRows rows={8} avatar />;
+    if (account.isLoading) return <SkeletonRows rows={8} avatar />;
     if (accountId === null) {
       return (
         <EmptyState

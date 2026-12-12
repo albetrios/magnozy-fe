@@ -2,7 +2,9 @@ import { useParams, useRouter } from '@tanstack/react-router';
 import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
+import { atHandle } from '@/shared/api/channel-accounts-contracts.ts';
 import { isNotFound } from '@/shared/errors/HttpError.ts';
+import { useChannelAccounts } from '@/shared/hooks/useChannelAccounts/index.ts';
 import { notify } from '@/shared/notify/index.ts';
 
 import { BROADCASTS_KEYS, BROADCASTS_NS } from '../../broadcasts.constants.ts';
@@ -11,10 +13,7 @@ import { hasReport, isEditable } from '../../shared/broadcast-status.ts';
 import type { Broadcast } from '../../shared/broadcasts-contracts.ts';
 import { broadcastReportHref, broadcastsHref } from '../../shared/broadcasts-links.ts';
 import { BroadcastEditor } from '../../shared/components/BroadcastEditor/index.ts';
-import {
-  useActiveChannelAccount,
-  useBroadcast,
-} from '../../shared/hooks/useBroadcasts/index.ts';
+import { useBroadcast } from '../../shared/hooks/useBroadcasts/index.ts';
 import { useEditorAccess } from '../../shared/hooks/useEditorAccess/index.ts';
 
 /** The editor on a loaded broadcast — its values read once, when it opens. */
@@ -25,7 +24,7 @@ function LoadedEditor({
   broadcast: Broadcast;
   onClose: () => void;
 }) {
-  const account = useActiveChannelAccount();
+  const account = useChannelAccounts();
   const [initial] = useState(() => valuesOf(broadcast));
   return (
     <BroadcastEditor
@@ -33,7 +32,7 @@ function LoadedEditor({
       original={broadcast}
       initial={initial}
       accountId={broadcast.channel_account_id}
-      handle={account.handle ?? ''}
+      handle={atHandle(account.current) ?? ''}
       onClose={onClose}
     />
   );

@@ -3,21 +3,13 @@ import { renderHook, waitFor } from '@testing-library/react';
 import type { ReactNode } from 'react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
-import { useChannelAccountStore } from '@/shared/store/useChannelAccountStore/index.ts';
 import { useOrganizationStore } from '@/shared/store/useOrganizationStore/index.ts';
 
 import { broadcastFixture } from '../../broadcasts.fixtures.ts';
-import {
-  useActiveChannelAccount,
-  useBroadcastList,
-  useBroadcastTotals,
-} from './useBroadcasts.ts';
+import { useBroadcastList, useBroadcastTotals } from './useBroadcasts.ts';
 
-const { listChannelAccounts, listBroadcasts } = vi.hoisted(() => ({
-  listChannelAccounts: vi.fn(),
-  listBroadcasts: vi.fn(),
-}));
-vi.mock('../../broadcasts-api.ts', () => ({ listChannelAccounts, listBroadcasts }));
+const { listBroadcasts } = vi.hoisted(() => ({ listBroadcasts: vi.fn() }));
+vi.mock('../../broadcasts-api.ts', () => ({ listBroadcasts }));
 
 function wrapper({ children }: { children: ReactNode }) {
   const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
@@ -27,20 +19,7 @@ function wrapper({ children }: { children: ReactNode }) {
 describe('useBroadcasts', () => {
   beforeEach(() => {
     useOrganizationStore.setState({ organizationId: 'org_1', organizationSlug: 'acme' });
-    useChannelAccountStore.setState({ accountIdByOrganization: {} });
-    listChannelAccounts.mockReset();
     listBroadcasts.mockReset();
-  });
-
-  it('uses the device’s account with its handle', async () => {
-    listChannelAccounts.mockResolvedValue([
-      { id: 'cha_a', display_name: 'sunny' },
-      { id: 'cha_b', display_name: 'moon' },
-    ]);
-    useChannelAccountStore.setState({ accountIdByOrganization: { org_1: 'cha_b' } });
-    const { result } = renderHook(() => useActiveChannelAccount(), { wrapper });
-    await waitFor(() => expect(result.current.accountId).toBe('cha_b'));
-    expect(result.current.handle).toBe('@moon');
   });
 
   it('lists with the status and name query', async () => {

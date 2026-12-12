@@ -2,7 +2,9 @@ import { Outlet, useChildMatches, useParams, useRouter } from '@tanstack/react-r
 import { useEffect } from 'react';
 import { useTranslation } from 'react-i18next';
 
+import { atHandle } from '@/shared/api/channel-accounts-contracts.ts';
 import { isNotFound } from '@/shared/errors/HttpError.ts';
+import { useChannelAccounts } from '@/shared/hooks/useChannelAccounts/index.ts';
 import { notify } from '@/shared/notify/index.ts';
 
 import { BROADCASTS_KEYS, BROADCASTS_NS } from '../broadcasts.constants.ts';
@@ -10,7 +12,6 @@ import { broadcastsSearchString } from '../broadcasts.search.ts';
 import { hasReport } from '../shared/broadcast-status.ts';
 import { broadcastsHref, inboxConversationHref } from '../shared/broadcasts-links.ts';
 import {
-  useActiveChannelAccount,
   useBroadcast,
   useBroadcastRecipients,
 } from '../shared/hooks/useBroadcasts/index.ts';
@@ -27,7 +28,7 @@ function BroadcastReport() {
   const query = useBroadcast(params.broadcastId ?? '');
   const broadcast = query.data;
   const recipients = useBroadcastRecipients(broadcast);
-  const account = useActiveChannelAccount();
+  const account = useChannelAccounts();
   const listHref = broadcastsHref(
     organizationSlug,
     broadcastsSearchString({ ...search, recipientFilter: 'all' }),
@@ -49,7 +50,7 @@ function BroadcastReport() {
     <ReportSheet
       testId="broadcast-report"
       broadcast={broadcast}
-      handle={account.handle}
+      handle={atHandle(account.current)}
       recipients={recipients.data}
       recipientsError={recipients.isError}
       onRetryRecipients={() => void recipients.refetch()}

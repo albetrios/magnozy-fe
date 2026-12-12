@@ -6,7 +6,6 @@ import { useAppMutation } from '@/shared/hooks/useAppMutation/index.ts';
 import { useAppQuery } from '@/shared/hooks/useAppQuery/index.ts';
 import { useCursorList } from '@/shared/hooks/useCursorList/index.ts';
 import { notify } from '@/shared/notify/index.ts';
-import { useCurrentChannelAccountId } from '@/shared/store/useChannelAccountStore/index.ts';
 import { useOrganizationId } from '@/shared/store/useOrganizationStore/index.ts';
 
 import { BROADCASTS_KEYS, BROADCASTS_NS } from '../../../broadcasts.constants.ts';
@@ -20,42 +19,6 @@ const t = (key: string, options?: Record<string, unknown>) =>
 
 /** How often a list or report with a broadcast on its way reads again. */
 export const BROADCAST_POLL_MS = 5000;
-
-/** The workspace's connected accounts. */
-export function useChannelAccounts() {
-  const organizationId = useOrganizationId();
-  return useAppQuery({
-    queryKey: broadcastsQueryKeys.accounts(organizationId),
-    queryFn: api.listChannelAccounts,
-    enabled: organizationId !== null,
-    notifyOnError: false,
-  });
-}
-
-/**
- * The account the broadcasts are about: this device's pick for the workspace
- * (D26), else the first connected one, with its `@handle`.
- */
-export function useActiveChannelAccount(): {
-  accountId: string | null;
-  handle: string | null;
-  isPending: boolean;
-  isError: boolean;
-  refetch: () => void;
-} {
-  const organizationId = useOrganizationId();
-  const accounts = useChannelAccounts();
-  const picked = useCurrentChannelAccountId(organizationId ?? '');
-  const rows = accounts.data ?? [];
-  const account = rows.find((row) => row.id === picked) ?? rows[0] ?? null;
-  return {
-    accountId: account?.id ?? null,
-    handle: account?.display_name ? `@${account.display_name}` : null,
-    isPending: accounts.isPending,
-    isError: accounts.isError,
-    refetch: () => void accounts.refetch(),
-  };
-}
 
 /** Whether any broadcast in the rows is still going out (the list then polls). */
 function anyOnTheWay(rows: readonly Broadcast[]): boolean {

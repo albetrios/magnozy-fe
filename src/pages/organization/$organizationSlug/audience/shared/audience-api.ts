@@ -5,8 +5,6 @@ import type { ListPage } from '@/shared/api/fetch-list-page.ts';
 
 import {
   bulkActionResultSchema,
-  type ChannelAccount,
-  channelAccountSchema,
   type Contact,
   type ContactDetail,
   contactDetailSchema,
@@ -36,12 +34,6 @@ function selectionBody(selection: ContactSelection) {
   return 'contactIds' in selection
     ? { contact_ids: selection.contactIds }
     : { filter: selection.filter };
-}
-
-/** The workspace's connected accounts — the contacts' scope (`channel_account_id`). */
-export async function listChannelAccounts(): Promise<ChannelAccount[]> {
-  const res = await apiClient.get<unknown>(`${APP_API}/social/channel-accounts`);
-  return channelAccountSchema.array().parse(res.data);
 }
 
 /** One contacts page, with meepzo-be's estimated total on the first page. */

@@ -12,8 +12,6 @@ import {
   type BroadcastMessage,
   type BroadcastMode,
   broadcastSchema,
-  type ChannelAccount,
-  channelAccountSchema,
   type ConditionTree,
   type ContactTag,
   contactTagSchema,
@@ -25,16 +23,6 @@ const APP_API = `${API_BASE_PATH}/app`;
 
 /** One list page (broadcasts.md: load more after 20). */
 export const BROADCASTS_PAGE_SIZE = 20;
-
-/**
- * The workspace's connected accounts — the broadcasts' scope.
- * The audience island reads the same route; promoting one fetch to
- * `src/shared/` is a lead patch (agentC report).
- */
-export async function listChannelAccounts(): Promise<ChannelAccount[]> {
-  const res = await apiClient.get<unknown>(`${APP_API}/social/channel-accounts`);
-  return parseListTolerant(channelAccountSchema, res.data, 'channel-accounts');
-}
 
 /** One broadcasts page, with meepzo-be's estimated total on the first page. */
 export interface BroadcastPage extends ListPage<Broadcast> {

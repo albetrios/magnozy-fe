@@ -25,9 +25,19 @@ vi.mock('../../shared/hooks/useEditorAccess/index.ts', () => ({
     searchString: '',
   }),
 }));
+vi.mock('@/shared/api/channel-accounts-api.ts', () => ({
+  listChannelAccounts: vi.fn(async () => [
+    {
+      id: 'cha_1',
+      handle: 'sunny',
+      status: 'connected',
+      connectionId: 'chc_1',
+      pictureUrl: null,
+    },
+  ]),
+}));
 vi.mock('../../shared/broadcasts-api.ts', () => ({
   getBroadcast,
-  listChannelAccounts: vi.fn(async () => [{ id: 'cha_1', display_name: 'sunny' }]),
   listSegments: vi.fn(async () => []),
   listContactTags: vi.fn(async () => []),
   countAudience: vi.fn(async () => ({

@@ -11,8 +11,8 @@ vi.mock('@tanstack/react-router', async (importOriginal) => ({
   useBlocker: () => ({ status: 'idle', proceed: undefined, reset: undefined }),
 }));
 
-vi.mock('../../shared/hooks/useCurrentChannelAccount/index.ts', () => ({
-  useCurrentChannelAccount: () => ({ current: { id: 'cha_1', handle: 'nora.studio' } }),
+vi.mock('@/shared/hooks/useChannelAccounts/index.ts', () => ({
+  useChannelAccounts: () => ({ current: { id: 'cha_1', handle: 'nora.studio' } }),
 }));
 
 const { EditPage } = await import('./EditPage.tsx');

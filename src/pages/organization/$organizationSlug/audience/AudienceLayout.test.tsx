@@ -9,8 +9,8 @@ import { contactFixture } from './shared/audience.fixtures.ts';
 
 const { listChannelAccounts } = vi.hoisted(() => ({ listChannelAccounts: vi.fn() }));
 
+vi.mock('@/shared/api/channel-accounts-api.ts', () => ({ listChannelAccounts }));
 vi.mock('./shared/audience-api.ts', () => ({
-  listChannelAccounts,
   listContacts: vi.fn(async () => ({
     rows: [contactFixture()],
     next: null,
@@ -27,10 +27,10 @@ describe('AudienceLayout', () => {
     listChannelAccounts.mockResolvedValue([
       {
         id: 'cha_1',
-        channel: 'instagram',
-        display_name: 'Sunny Studio',
-        profile_picture_url: null,
-        connection_status: 'connected',
+        handle: 'Sunny Studio',
+        status: 'connected',
+        connectionId: 'chc_1',
+        pictureUrl: null,
       },
     ]);
   });

@@ -1,10 +1,8 @@
 export {
   propertyKeyOf,
   propertyOptionsOf,
-  useActiveChannelAccountId,
   useBulkDelete,
   useBulkTag,
-  useChannelAccounts,
   useContact,
   useContactProperties,
   useContacts,

@@ -118,18 +118,6 @@ export const contactPropertySchema = z.object({
 /** One custom property. */
 export type ContactProperty = z.infer<typeof contactPropertySchema>;
 
-/** One connected account (`GET /app/social/channel-accounts`). */
-export const channelAccountSchema = z.object({
-  id: z.string(),
-  channel: z.string(),
-  display_name: z.string().nullable(),
-  profile_picture_url: z.string().nullable(),
-  connection_status: z.string(),
-});
-
-/** One connected account. */
-export type ChannelAccount = z.infer<typeof channelAccountSchema>;
-
 /** A CSV export's state (`GET /app/contact-exports/{id}`). */
 export const contactExportSchema = z.object({
   id: z.string(),
