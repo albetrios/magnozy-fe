@@ -181,11 +181,6 @@
     },
     "profileUpdated": "Profile updated"
   },
-  "suspended": {
-    "title": "Organization suspended",
-    "message": "This organization is currently suspended. Contact an organization administrator to review billing, or switch to another organization.",
-    "switchOrganization": "Switch organization"
-  },
   "public": {
     "status": "Error {{status}}",
     "missingTitle": "We can’t find that page",

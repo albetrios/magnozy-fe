@@ -72,11 +72,6 @@ export const ERRORS_KEYS = {
     },
   },
   /** Blocked-organization status screen (guard target, not a crash). */
-  suspended: {
-    title: 'suspended.title',
-    message: 'suspended.message',
-    switchOrganization: 'suspended.switchOrganization',
-  },
   widget: {
     unavailable: 'widget.unavailable',
     message: 'widget.message',
