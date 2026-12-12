@@ -20,6 +20,8 @@ export interface BuilderHeaderProps {
   status: DisplayStatus;
   /** Status buttons (Go live / Pause, L29) before the close button. */
   actions?: ReactNode;
+  /** Viewers read the name but cannot change it (D8). */
+  readOnly?: boolean;
   onClose: () => void;
 }
 
@@ -27,7 +29,12 @@ export interface BuilderHeaderProps {
  * The editor header: the trigger sticker (tilted −5°), the editable name, the status pill,
  * the status actions and the close button.
  */
-export function BuilderHeader({ status, actions, onClose }: BuilderHeaderProps) {
+export function BuilderHeader({
+  status,
+  actions,
+  readOnly = false,
+  onClose,
+}: BuilderHeaderProps) {
   const { t } = useTranslation(BUILDER_NS);
   const { register, control } = useFormContext<BuilderValues>();
   const { tone, icon: Icon } = triggerLook(useWatch({ control, name: 'triggerType' }));
@@ -46,6 +53,7 @@ export function BuilderHeader({ status, actions, onClose }: BuilderHeaderProps) 
         <input
           {...register('name')}
           data-testid={IDS.name}
+          readOnly={readOnly}
           data-slot="input"
           aria-label={t(KEYS.header.nameAria)}
           placeholder={t(KEYS.header.namePlaceholder)}

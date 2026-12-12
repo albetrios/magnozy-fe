@@ -200,7 +200,7 @@ export const BUILDER_TEST_IDS = {
   step: (step: BuilderStep) => `builder-step-${step}`,
   section: (step: BuilderStep | 'trigger') => `builder-section-${step}`,
   tab: (tab: 'edit' | 'preview') => `builder-tab-${tab}`,
-  previewTab: (tab: 'source' | 'inbox' | 'dm') => `builder-preview-tab-${tab}`,
+  previewTab: (tab: 'src' | 'inbox' | 'dm') => `builder-preview-tab-${tab}`,
   dryRun: 'builder-dryrun',
   viewerBanner: 'builder-viewer-banner',
   copyKeep: 'builder-copy-keep',

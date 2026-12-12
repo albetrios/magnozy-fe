@@ -1,4 +1,4 @@
-import { type ReactNode, useRef, useState } from 'react';
+import { useRef, useState } from 'react';
 import { FormProvider, useForm, useWatch } from 'react-hook-form';
 import { useTranslation } from 'react-i18next';
 
@@ -16,11 +16,13 @@ import {
   BUILDER_TEST_IDS as IDS,
 } from '../../edit.constants.ts';
 import type { AutomationDetail, BuilderValues } from '../../edit.contracts.ts';
-import { type BuilderStep, railSteps } from '../../edit.rail.ts';
+import { railSteps } from '../../edit.rail.ts';
 import { goLiveIssues } from '../../edit.validation.ts';
 import { useBuilderSave } from '../../hooks/useBuilderSave/index.ts';
+import { useBuilderView } from '../../hooks/useBuilderView/index.ts';
 import { BuilderFooter } from '../BuilderFooter/index.ts';
 import { BuilderSections } from '../BuilderSections/index.ts';
+import { BuilderWorkspace } from '../BuilderWorkspace/index.ts';
 import { CopyGuardDialog } from '../CopyGuardDialog/index.ts';
 import { StepRail } from '../StepRail/index.ts';
 import { BuilderHeader } from './BuilderHeader.tsx';
@@ -68,6 +70,7 @@ export function BuilderSheet(props: BuilderSheetProps) {
   const guard = useUnsavedChangesGuard({ when: dirty && canWrite });
 
   const steps = railSteps(values.triggerType);
+  const view = useBuilderView(bodyRef, values.triggerType);
   const issues = goLiveIssues(values, openedAt);
   const status = detail
     ? displayStatusOf({ status: detail.status, health: detail.health })
@@ -79,12 +82,6 @@ export function BuilderSheet(props: BuilderSheetProps) {
       return;
     }
     guard.confirmDiscard(props.onClose);
-  };
-
-  const jump = (step: BuilderStep) => {
-    bodyRef.current
-      ?.querySelector(`[data-step="${step}"]`)
-      ?.scrollIntoView?.({ behavior: 'smooth', block: 'start' });
   };
 
   const first = issues[0];
@@ -104,20 +101,35 @@ export function BuilderSheet(props: BuilderSheetProps) {
             className="flex min-h-0 flex-1 flex-col"
             onSubmit={form.handleSubmit((submitted) => void save(submitted))}
           >
-            <fieldset disabled={!canWrite} className="contents">
-              <div className="flex-none px-4 pt-3 md:px-6">
-                <BuilderHeader status={status} onClose={requestClose} />
-                <StepRail
+            <div className="flex-none px-4 pt-3 md:px-6">
+              <BuilderHeader
+                status={status}
+                readOnly={!canWrite}
+                onClose={requestClose}
+              />
+              <StepRail
+                steps={steps}
+                current={view.current}
+                flagged={new Set(issues.map((issue) => issue.step))}
+                onJump={view.jump}
+              />
+            </div>
+            <BuilderWorkspace
+              bodyRef={bodyRef}
+              handle={props.handle}
+              surface={view.surface}
+              onSurface={view.setSurface}
+              dryRun={view.dryRun}
+            >
+              <fieldset disabled={!canWrite} className="contents">
+                <BuilderSections
                   steps={steps}
-                  current={null}
-                  flagged={new Set(issues.map((issue) => issue.step))}
-                  onJump={jump}
+                  handle={props.handle}
+                  now={openedAt}
+                  onHover={view.hoverStep}
                 />
-              </div>
-              <BuilderBody bodyRef={bodyRef}>
-                <BuilderSections steps={steps} handle={props.handle} now={openedAt} />
-              </BuilderBody>
-            </fieldset>
+              </fieldset>
+            </BuilderWorkspace>
             <BuilderFooter
               status={detail?.status ?? 'draft'}
               issue={issueText}
@@ -144,22 +156,5 @@ export function BuilderSheet(props: BuilderSheetProps) {
         }}
       />
     </FormProvider>
-  );
-}
-
-function BuilderBody({
-  bodyRef,
-  children,
-}: {
-  bodyRef: React.RefObject<HTMLDivElement | null>;
-  children: ReactNode;
-}) {
-  return (
-    <div
-      ref={bodyRef}
-      className="min-h-0 flex-1 overflow-x-hidden overflow-y-auto overscroll-contain px-4 pt-6 pb-16 md:px-6 md:pt-8"
-    >
-      {children}
-    </div>
   );
 }

@@ -1,0 +1,94 @@
+import { type ReactNode, type RefObject, useState } from 'react';
+import { useTranslation } from 'react-i18next';
+
+import { cn } from '@/lib/utils.ts';
+import { MEDIA_QUERIES, useMediaQuery } from '@/shared/hooks/useMediaQuery/index.ts';
+
+import {
+  BUILDER_KEYS as KEYS,
+  BUILDER_NS,
+  BUILDER_TEST_IDS as IDS,
+} from '../../edit.constants.ts';
+import type { PreviewSurface } from '../../edit.preview.ts';
+import type { DryRun } from '../../hooks/useDryRun/index.ts';
+import { PhonePreview } from '../PhonePreview/index.ts';
+
+export interface BuilderWorkspaceProps {
+  bodyRef: RefObject<HTMLDivElement | null>;
+  handle: string | null;
+  surface: PreviewSurface;
+  onSurface: (surface: PreviewSurface) => void;
+  dryRun: DryRun;
+  /** The section timeline. */
+  children: ReactNode;
+}
+
+type Pane = 'edit' | 'preview';
+
+/**
+ * The builder's body: the timeline beside the phone preview from 768px (336 / 380 at 900 /
+ * 468 at 1000, C-product §2.3 #3–4); below 768 the two share the space behind Edit / Preview
+ * tabs (#2).
+ */
+export function BuilderWorkspace({
+  bodyRef,
+  handle,
+  surface,
+  onSurface,
+  dryRun,
+  children,
+}: BuilderWorkspaceProps) {
+  const { t } = useTranslation(BUILDER_NS);
+  const wide = useMediaQuery(MEDIA_QUERIES.desktop);
+  const [pane, setPane] = useState<Pane>('edit');
+  const showEdit = wide || pane === 'edit';
+  const showPreview = wide || pane === 'preview';
+
+  return (
+    <div className="flex min-h-0 flex-1 flex-col">
+      {wide ? null : (
+        <div
+          role="tablist"
+          aria-label={t(KEYS.tabs.aria)}
+          className="bg-muted mx-4 mt-2 flex gap-1 rounded-lg p-1"
+        >
+          {(['edit', 'preview'] as const).map((tab) => (
+            <button
+              key={tab}
+              type="button"
+              role="tab"
+              aria-selected={pane === tab}
+              data-slot="segment"
+              data-testid={IDS.tab(tab)}
+              onClick={() => setPane(tab)}
+              className={cn(
+                'flex-1 rounded-md px-2 py-1.5 text-[0.8125rem] font-semibold',
+                pane === tab ? 'bg-background shadow-xs' : 'text-muted-foreground',
+              )}
+            >
+              {t(tab === 'edit' ? KEYS.tabs.edit : KEYS.tabs.preview)}
+            </button>
+          ))}
+        </div>
+      )}
+      <div className="flex min-h-0 flex-1">
+        <div
+          ref={bodyRef}
+          hidden={!showEdit}
+          className="min-h-0 flex-1 overflow-x-hidden overflow-y-auto overscroll-contain px-4 pt-6 pb-16 md:px-6 md:pt-8"
+        >
+          {children}
+        </div>
+        {showPreview ? (
+          <PhonePreview
+            handle={handle}
+            surface={surface}
+            onSurface={onSurface}
+            dryRun={dryRun}
+            className="bg-muted/40 w-full flex-none border-s p-4 md:w-84 min-[56.25rem]:w-95 min-[62.5rem]:w-117"
+          />
+        ) : null}
+      </div>
+    </div>
+  );
+}

@@ -1,0 +1,47 @@
+import { fireEvent, screen } from '@testing-library/react';
+import { describe, expect, it, vi } from 'vitest';
+
+import { renderWithProviders } from '@/tests/utils/renderWithProviders.tsx';
+
+import { testValues } from '../BuilderSections/builder-test-values.ts';
+import { BuilderTestForm } from '../BuilderSections/BuilderTestForm.tsx';
+import { PhonePreview } from './PhonePreview.tsx';
+
+const idle = { stage: null, playing: false, play: vi.fn(), stop: vi.fn() };
+
+describe('PhonePreview', () => {
+  it('shows the comment and the public reply on the post', async () => {
+    renderWithProviders(
+      <BuilderTestForm
+        values={testValues('comment', {
+          keywords: ['guide'],
+          answersAnything: false,
+          publicReplyOn: true,
+        })}
+      >
+        <PhonePreview handle="studio" surface="src" onSurface={vi.fn()} dryRun={idle} />
+      </BuilderTestForm>,
+    );
+    expect(await screen.findByTestId('builder-preview-comment')).toHaveTextContent(
+      'guide',
+    );
+    expect(screen.getByTestId('builder-preview-public-reply')).toBeInTheDocument();
+  });
+
+  it('offers no source tab on DM triggers and plays on demand', async () => {
+    const play = vi.fn();
+    renderWithProviders(
+      <BuilderTestForm values={testValues('dm_keyword')}>
+        <PhonePreview
+          handle="studio"
+          surface="dm"
+          onSurface={vi.fn()}
+          dryRun={{ ...idle, play }}
+        />
+      </BuilderTestForm>,
+    );
+    expect(screen.queryByTestId('builder-preview-tab-src')).not.toBeInTheDocument();
+    fireEvent.click(await screen.findByTestId('builder-dryrun'));
+    expect(play).toHaveBeenCalled();
+  });
+});
