@@ -11,22 +11,19 @@ import { openSettingsHash } from '@/tests/utils/e2e-hybrid.ts';
 import { verifyDatabaseConnection } from '@/tests/utils/e2e-session.ts';
 
 /**
- * Organization switching through the section-bar shell's Account menu — its
- * "Switch workspace" row, shown once the member belongs to two or more workspaces.
- * Team ↔ team is the organization case; personal ↔ team runs only where the deployment
- * still has personal workspaces.
+ * Organization switching through the identity menu (top left), which lists the member's other
+ * workspaces under the current one. Team ↔ team is the organization case; personal ↔ team runs
+ * only where the deployment still has personal workspaces (D28: shown when the BE returns one).
  */
 
-/** Waits for a switcher option to show — the submenu animates in. */
-async function optionShown(page: Page, slug: string): Promise<boolean> {
+/** The personal workspace's row: named "Personal" (it has no slug of its own). */
+function personalRow(page: Page) {
   return page
-    .getByTestId(`organization-switcher-option-${slug}`)
-    .waitFor({ state: 'visible', timeout: 5_000 })
-    .then(() => true)
-    .catch(() => false);
+    .getByTestId('identity-menu')
+    .getByRole('button', { name: /^\S*\s*Personal/ });
 }
 
-test.describe('Organization switching (Account menu › Switch workspace)', () => {
+test.describe('Organization switching (identity menu)', () => {
   test.beforeEach(async () => {
     test.skip(
       !(await verifyDatabaseConnection()),
@@ -40,18 +37,19 @@ test.describe('Organization switching (Account menu › Switch workspace)', () =
     const second = await createTeamOrgAndOpenHome(page);
 
     await selectOrganizationInSwitcher(page, first.slug);
-    // Landed: the Dashboard of the organization switched to — and the menu is gone.
-    await expect(page).toHaveURL(new RegExp(`/organization/${first.slug}/dashboard`), {
+    // Landed: Automations of the organization switched to — and the menu is gone.
+    await expect(page).toHaveURL(new RegExp(`/organization/${first.slug}/automations`), {
       timeout: 15000,
     });
-    await expect(page.getByTestId('dashboard-page')).toBeVisible({ timeout: 15000 });
-    await expect(page.getByTestId('account-menu')).toHaveCount(0);
+    await expect(page.getByTestId('automations-page')).toBeVisible({ timeout: 15000 });
+    await expect(page.getByTestId('identity-menu')).toHaveCount(0);
+    await expect(page.getByTestId('identity-button')).toContainText(first.name);
 
     await selectOrganizationInSwitcher(page, second.slug);
-    await expect(page).toHaveURL(new RegExp(`/organization/${second.slug}/dashboard`), {
+    await expect(page).toHaveURL(new RegExp(`/organization/${second.slug}/automations`), {
       timeout: 15000,
     });
-    await expect(page.getByTestId('dashboard-page')).toBeVisible({ timeout: 15000 });
+    await expect(page.getByTestId('automations-page')).toBeVisible({ timeout: 15000 });
   });
 
   /*
@@ -68,17 +66,19 @@ test.describe('Organization switching (Account menu › Switch workspace)', () =
     const first = await createTeamOrgAndOpenHome(page);
     const second = await createTeamOrgAndOpenHome(page);
     await selectOrganizationInSwitcher(page, first.slug);
-    await expect(page).toHaveURL(new RegExp(`/organization/${first.slug}/dashboard`), {
+    await expect(page).toHaveURL(new RegExp(`/organization/${first.slug}/automations`), {
       timeout: 15000,
     });
-    await expect(page.getByTestId('dashboard-page')).toBeVisible({ timeout: 15000 });
+    await expect(page.getByTestId('automations-page')).toBeVisible({ timeout: 15000 });
 
     // Tab two opens the second organization: its switch moves the session to it.
     const otherTab = await context.newPage();
-    await otherTab.goto(`/organization/${second.slug}/dashboard`);
-    await expect(otherTab.getByTestId('dashboard-page')).toBeVisible({ timeout: 20000 });
+    await otherTab.goto(`/organization/${second.slug}/automations`);
+    await expect(otherTab.getByTestId('automations-page')).toBeVisible({
+      timeout: 20000,
+    });
 
-    // Tab one carries on in the first organization. Its dashboard sends nothing, so a fresh load
+    // Tab one carries on in the first organization. its home sends nothing, so a fresh load
     // is what reads the session: the refresh answers for the second organization (tab two moved
     // it), and tab one switches back to its own first.
     const switchBack = page.waitForRequest(
@@ -91,7 +91,7 @@ test.describe('Organization switching (Account menu › Switch workspace)', () =
     const { organization_id: ownOrganization } = (await switchBack).postDataJSON() as {
       organization_id: string;
     };
-    await expect(page.getByTestId('dashboard-page')).toBeVisible({ timeout: 20000 });
+    await expect(page.getByTestId('automations-page')).toBeVisible({ timeout: 20000 });
 
     // From then on every organization request tab one sends names its own organization.
     const claims: string[] = [];
@@ -105,7 +105,7 @@ test.describe('Organization switching (Account menu › Switch workspace)', () =
       );
     });
     await openSettingsHash(page, 'organization', 'members');
-    await expect(page.getByTestId('settings-organization-members')).toBeVisible({
+    await expect(page.getByTestId('settings-section-org-members')).toBeVisible({
       timeout: 15000,
     });
     await expect.poll(() => claims.length, { timeout: 10000 }).toBeGreaterThan(0);
@@ -119,20 +119,22 @@ test.describe('Organization switching (Account menu › Switch workspace)', () =
     const team = await createTeamOrgAndOpenHome(page);
 
     await openOrganizationSwitcher(page);
+    // Both of this member's team workspaces are listed; a personal one only where it exists.
+    await expect(page.getByTestId(`identity-workspace-${team.slug}`)).toBeVisible();
     test.skip(
-      !(await optionShown(page, 'personal')),
-      'personal workspaces are off on this deployment',
+      (await personalRow(page).count()) === 0,
+      'personal workspaces are off on this deployment (the identity menu lists none)',
     );
-    // A personal workspace has no organization: it lands on the picker, whose
-    // list leads back into one.
-    await page.getByTestId('organization-switcher-option-personal').click();
-    await expect(page).toHaveURL(/\/organization(?:[?#]|$)/, { timeout: 15000 });
+    // A personal workspace has no team pages: it lands on the picker, whose list leads
+    // back into one.
+    await personalRow(page).click();
+    await expect(page).toHaveURL(/\/workspaces(?:[?#]|$)/, { timeout: 15000 });
     await expect(page.getByTestId('organization-page')).toBeVisible({ timeout: 15000 });
 
     await page.getByTestId(`organization-picker-option-${team.slug}`).click();
-    await expect(page).toHaveURL(new RegExp(`/organization/${team.slug}/dashboard`), {
+    await expect(page).toHaveURL(new RegExp(`/organization/${team.slug}/automations`), {
       timeout: 15000,
     });
-    await expect(page.getByTestId('dashboard-page')).toBeVisible({ timeout: 15000 });
+    await expect(page.getByTestId('automations-page')).toBeVisible({ timeout: 15000 });
   });
 });

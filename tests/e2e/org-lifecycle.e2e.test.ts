@@ -5,7 +5,7 @@ import {
   createTeamOrgAndOpenHome,
   registerNewUserAndGoToDashboard,
 } from '@/tests/utils/e2e-auth.ts';
-import { byTestId, openAccountMenu, openSettingsHash } from '@/tests/utils/e2e-hybrid.ts';
+import { byTestId, openSettingsHash } from '@/tests/utils/e2e-hybrid.ts';
 import {
   createSessionViaEmailCode,
   pollInvitationTokenFromMailOutbox,
@@ -35,24 +35,15 @@ test.describe('Organization lifecycle — rename, role change, removal', () => {
     );
   });
 
-  test('renaming the organization updates the switcher without a slug change', async ({
+  test('renaming the organization updates the identity button without a slug change', async ({
     page,
   }) => {
     test.setTimeout(150_000);
     await registerNewUserAndGoToDashboard(page);
     const { slug } = await createTeamOrgAndOpenHome(page);
 
-    // The switcher is what this test reads the new name from: the Account menu's
-    // "Switch workspace" row, which names the active workspace once there are two.
-    await openAccountMenu(page);
-    const switcher = page.getByTestId('organization-switcher-trigger');
-    const switcherShown = await switcher
-      .waitFor({ state: 'visible', timeout: 10_000 })
-      .then(() => true)
-      .catch(() => false);
-    test.skip(!switcherShown, 'one workspace only — the Account menu shows no switcher');
-    await page.keyboard.press('Escape');
-    await expect(page.getByTestId('account-menu')).toHaveCount(0);
+    // The identity button (top left) is what this test reads the name from.
+    await expect(page.getByTestId('identity-button')).not.toContainText('Renamed');
 
     await openSettingsHash(page, 'organization', 'general');
     await expect(page.getByTestId('settings-section-org-general')).toBeVisible({
@@ -68,18 +59,15 @@ test.describe('Organization lifecycle — rename, role change, removal', () => {
     // Leave once the save has landed — an Escape while it is in flight meets the
     // form still dirty and asks "Discard unsaved changes?".
     await expect(
-      page.getByTestId('app-toast').filter({ hasText: 'Organization updated' }),
+      page.getByTestId('app-toast').filter({ hasText: 'Workspace saved' }),
     ).toBeVisible({ timeout: 15_000 });
     await expect(page.getByTestId('org-general-save')).toBeDisabled();
     await page.keyboard.press('Escape');
     await expect(page.getByTestId('settings-modal')).toHaveCount(0);
-    await openAccountMenu(page);
-    await expect(page.getByTestId('organization-switcher-trigger')).toContainText(
-      renamed,
-      {
-        timeout: 15_000,
-      },
-    );
+    await expect(page.getByTestId('identity-button')).toContainText(renamed, {
+      timeout: 15_000,
+    });
+    await expect(page).toHaveURL(new RegExp(`/organization/${slug}/automations`));
   });
 
   test('an active organization cannot be talked into its own suspended page', async ({
@@ -94,13 +82,18 @@ test.describe('Organization lifecycle — rename, role change, removal', () => {
     await registerNewUserAndGoToDashboard(page);
     const { slug } = await createTeamOrgAndOpenHome(page);
 
+    // The old `…/suspended` URL now redirects to `…/paused` (D10): try both.
     await page.goto(`/organization/${slug}/suspended`);
-
-    // Sent back to the organization's home, which lands its owner on the Dashboard.
-    await expect(page).toHaveURL(new RegExp(`/organization/${slug}/dashboard`), {
+    await expect(page).toHaveURL(new RegExp(`/organization/${slug}/automations`), {
       timeout: 15_000,
     });
-    await expect(page.getByTestId('dashboard-page')).toBeVisible({ timeout: 15_000 });
+    await page.goto(`/organization/${slug}/paused`);
+
+    // Sent back to the organization's home, which lands its owner on Automations.
+    await expect(page).toHaveURL(new RegExp(`/organization/${slug}/automations`), {
+      timeout: 15_000,
+    });
+    await expect(page.getByTestId('automations-page')).toBeVisible({ timeout: 15_000 });
     await expect(page.getByTestId('suspended-page')).toHaveCount(0);
   });
 
@@ -118,31 +111,23 @@ test.describe('Organization lifecycle — rename, role change, removal', () => {
       // A new organization's Free plan holds only the owner's seat: give it room to invite.
       await grantInvitableSeats(slug);
 
-      // Invite through Settings › Members — the members surface.
+      // Invite through Settings › Members — the invite card on the members surface.
       await openSettingsHash(page, 'organization', 'members');
-      await byTestId(page, 'invite-member-open').click();
-      await expect(page.getByTestId('invite-member-dialog')).toBeVisible({
-        timeout: 10_000,
-      });
-      await byTestId(page, 'invite-member-email').fill(inviteeEmail);
-      // A new organization has no Member or Viewer role to preselect: pick one, as a person must.
-      await byTestId(page, 'invite-member-role').click();
-      await page
-        .getByTestId('invite-member-role-panel')
-        .locator('[data-testid^="invite-member-role-option-"]')
-        .first()
-        .click();
+      await expect(page.getByTestId('members-invite')).toBeVisible({ timeout: 15_000 });
+      await byTestId(page, 'members-invite-emails').fill(inviteeEmail);
+      await byTestId(page, 'members-invite-role-viewer').click();
       const invite = page.waitForResponse(
         (response) =>
           response.request().method() === 'POST' &&
           response.url().includes('/tenancy/organization/memberships'),
         { timeout: 15_000 },
       );
-      await byTestId(page, 'invite-member-submit').click();
+      await byTestId(page, 'members-invite-send').click();
       const invited = await invite;
       expect(invited.status()).toBe(200);
-      const members = page.getByTestId('members-list');
-      await expect(members.getByText(inviteeEmail)).toBeVisible({ timeout: 15_000 });
+      await expect(page.getByTestId('members-pending')).toContainText(inviteeEmail, {
+        timeout: 15_000,
+      });
 
       // Accept via API as the invitee. The invite answers one line per address: its membership
       // id, and the raw token where meepzo-be echoes it (elsewhere it is read from the email).
@@ -165,24 +150,46 @@ test.describe('Organization lifecycle — rename, role change, removal', () => {
       );
       expect(accept.ok(), `accept failed: ${accept.status()}`).toBe(true);
 
-      // Owner promotes the member to Admin from the row's menu — on the roster read after the
-      // accept (a fresh read, so the write carries the row's current `updated_at`).
+      // Owner promotes the member to Admin with the row's role segment — on the roster read
+      // after the accept (a fresh read, so the write carries the row's current `updated_at`).
       await page.reload();
-      await expect(page.getByTestId('settings-organization-members')).toBeVisible({
+      await expect(page.getByTestId('settings-section-org-members')).toBeVisible({
         timeout: 15_000,
       });
-      const actions = byTestId(page, `member-actions-${membershipId}`);
-      await actions.click();
-      await page.getByRole('menuitemradio', { name: /^Admin$/ }).click();
-      await expect(members.getByText(/admin/i).first()).toBeVisible({ timeout: 15_000 });
+      const row = page.getByTestId('members-row').filter({ hasText: inviteeEmail });
+      await expect(row).toHaveCount(1, { timeout: 15_000 });
+      await expect(byTestId(page, `members-role-${membershipId}-viewer`)).toHaveAttribute(
+        'aria-pressed',
+        'true',
+      );
+      const roleSaved = page.waitForResponse(
+        (response) =>
+          ['PATCH', 'PUT'].includes(response.request().method()) &&
+          response.url().includes(`/memberships/${membershipId}`),
+        { timeout: 15_000 },
+      );
+      await byTestId(page, `members-role-${membershipId}-admin`).click();
+      expect((await roleSaved).ok(), 'the role change was saved').toBe(true);
+      await expect(byTestId(page, `members-role-${membershipId}-admin`)).toHaveAttribute(
+        'aria-pressed',
+        'true',
+      );
+      // Read back from meepzo-be: a fresh load shows Admin.
+      await page.reload();
+      await expect(page.getByTestId('settings-section-org-members')).toBeVisible({
+        timeout: 15_000,
+      });
+      await expect(byTestId(page, `members-role-${membershipId}-admin`)).toHaveAttribute(
+        'aria-pressed',
+        'true',
+        { timeout: 15_000 },
+      );
 
-      // And removes them, through the shared confirm. Wait for the role menu to finish closing
-      // first: a click on the trigger while it is still closing toggles the menu shut again.
-      await expect(page.getByRole('menu')).toHaveCount(0);
-      await actions.click();
-      await byTestId(page, `member-remove-${membershipId}`).click();
-      await page.getByTestId('confirm-accept').click({ timeout: 10_000 });
-      await expect(members.getByText(inviteeEmail)).toHaveCount(0, { timeout: 15_000 });
+      // And removes them, through the shared confirm.
+      await byTestId(page, `members-remove-${membershipId}`).click();
+      await expect(page.getByTestId('members-remove-confirm')).toBeVisible();
+      await page.getByTestId('members-remove-confirm-confirm').click();
+      await expect(row).toHaveCount(0, { timeout: 15_000 });
     } finally {
       await inviteeApi?.dispose();
     }
