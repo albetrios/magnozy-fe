@@ -136,7 +136,7 @@ export const LAYOUT_KEYS = {
     /** The organization shell (launch KICKOFF §3.2): top bar, identity and You menus, dock. */
     shell: {
       nav: 'app.shell.nav',
-      identityLabel: 'app.shell.identityLabel',
+      identityHint: 'app.shell.identityHint',
       identityMenu: 'app.shell.identityMenu',
       identitySheet: 'app.shell.identitySheet',
       workspaces: 'app.shell.workspaces',

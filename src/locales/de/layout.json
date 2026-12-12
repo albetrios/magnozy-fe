@@ -127,7 +127,7 @@
     },
     "shell": {
       "nav": "Hauptmenü",
-      "identityLabel": "{{workspace}} · Workspace oder Konto wechseln",
+      "identityHint": "Workspace oder Konto wechseln",
       "identityMenu": "Workspace und Konto",
       "identitySheet": "Wo du gerade arbeitest",
       "workspaces": "Workspaces",

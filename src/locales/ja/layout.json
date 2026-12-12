@@ -127,7 +127,7 @@
     },
     "shell": {
       "nav": "メイン",
-      "identityLabel": "{{workspace}} · ワークスペースまたはアカウントを切り替え",
+      "identityHint": "ワークスペースまたはアカウントを切り替え",
       "identityMenu": "ワークスペースとアカウント",
       "identitySheet": "作業中の場所",
       "workspaces": "ワークスペース",

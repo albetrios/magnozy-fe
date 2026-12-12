@@ -21,7 +21,8 @@ vi.mock('@/shared/components/OrganizationSwitcher/index.ts', () => ({
 vi.mock('@/shared/layouts/AppLayout/components/PlanCard/index.ts', () => ({
   PlanCard: () => null,
 }));
-vi.mock('@/shared/tenancy/deployment-mode.ts', () => ({
+vi.mock('@/shared/tenancy/deployment-mode.ts', async (importOriginal) => ({
+  ...(await importOriginal<Record<string, unknown>>()),
   shouldShowOrganizationSwitcher: () => true,
 }));
 
@@ -52,6 +53,12 @@ describe('IdentityMenu (launch §3.2)', () => {
       />,
     );
     expect(await screen.findByText('@norabakes · Acme')).toBeInTheDocument();
+    // Named by what it shows, then what it does (WCAG 2.5.3) — no aria-label over it.
+    const trigger = screen.getByTestId('identity-button');
+    expect(trigger).not.toHaveAttribute('aria-label');
+    expect(trigger).toHaveAccessibleName(
+      /^Nora Bakes\s*@norabakes · Acme\s*· switch workspace or account$/,
+    );
   });
 
   it('lists the accounts, marks the current one and picks another for this device', async () => {

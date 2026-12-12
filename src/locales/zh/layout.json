@@ -127,7 +127,7 @@
     },
     "shell": {
       "nav": "主导航",
-      "identityLabel": "{{workspace}} · 切换工作区或账号",
+      "identityHint": "切换工作区或账号",
       "identityMenu": "工作区和账号",
       "identitySheet": "你正在使用的工作区",
       "workspaces": "工作区",

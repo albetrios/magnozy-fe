@@ -127,7 +127,7 @@
     },
     "shell": {
       "nav": "Principal",
-      "identityLabel": "{{workspace}} · changer d’espace ou de compte",
+      "identityHint": "changer d’espace ou de compte",
       "identityMenu": "Espace de travail et compte",
       "identitySheet": "Où vous travaillez",
       "workspaces": "Espaces de travail",

@@ -127,7 +127,7 @@
     },
     "shell": {
       "nav": "الرئيسية",
-      "identityLabel": "{{workspace}} · تبديل مساحة العمل أو الحساب",
+      "identityHint": "تبديل مساحة العمل أو الحساب",
       "identityMenu": "مساحة العمل والحساب",
       "identitySheet": "أين تعمل الآن",
       "workspaces": "مساحات العمل",
