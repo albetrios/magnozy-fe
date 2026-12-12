@@ -7,9 +7,9 @@ import { renderWithProviders } from '@/tests/utils/renderWithProviders.tsx';
 import { AuthLegalNotice } from './AuthLegalNotice.tsx';
 
 describe('AuthLegalNotice', () => {
-  it('says what continuing agrees to, with both documents as buttons', () => {
+  it('says what continuing agrees to, with both documents as buttons', async () => {
     renderWithProviders(<AuthLegalNotice />);
-    const line = screen.getByTestId('auth-legal-line');
+    const line = await screen.findByTestId('auth-legal-line');
     expect(line).toHaveTextContent(
       'By continuing you agree to our Terms and Privacy policy.',
     );
@@ -22,7 +22,7 @@ describe('AuthLegalNotice', () => {
   it('opens the terms in place and closes them with Done', async () => {
     const user = userEvent.setup();
     renderWithProviders(<AuthLegalNotice />);
-    await user.click(screen.getByTestId('auth-legal-terms'));
+    await user.click(await screen.findByTestId('auth-legal-terms'));
     const dialog = await screen.findByRole('dialog', { name: 'Terms of service' });
     expect(within(dialog).getByText('Last updated 1 December 2026')).toBeInTheDocument();
     expect(within(dialog).getByText('Fair use.')).toBeInTheDocument();
@@ -33,7 +33,7 @@ describe('AuthLegalNotice', () => {
   it('opens the privacy policy', async () => {
     const user = userEvent.setup();
     renderWithProviders(<AuthLegalNotice />);
-    await user.click(screen.getByTestId('auth-legal-privacy'));
+    await user.click(await screen.findByTestId('auth-legal-privacy'));
     const dialog = await screen.findByRole('dialog', { name: 'Privacy policy' });
     expect(within(dialog).getByText('What we never see.')).toBeInTheDocument();
   });

@@ -73,7 +73,7 @@ import { AuthEmailPanel } from './AuthEmailPanel.tsx';
 
 /** Every locale's sign-in copy — the code's visible label and its accessible name. */
 const AUTH_BUNDLES = import.meta.glob<{
-  auth: { email: { codeLabel: string; codeAria: string } };
+  auth: { email: { codeAria: string } };
 }>('/src/locales/*/auth.json', { eager: true, import: 'default' });
 
 function createTestRouter(component: () => ReactNode = () => <AuthEmailPanel />) {
@@ -235,15 +235,28 @@ describe('AuthEmailPanel', () => {
     );
   });
 
-  // WCAG 2.5.3: the name a screen reader and voice control use starts with the words on screen.
-  it.each(Object.keys(AUTH_BUNDLES))(
-    '%s: the code’s name starts with its visible label',
-    (path) => {
-      const { codeLabel, codeAria } = AUTH_BUNDLES[path]?.auth.email ?? {};
-      expect(codeAria?.startsWith(codeLabel ?? '\u0000')).toBe(true);
-      expect(codeAria).toContain('6');
-    },
-  );
+  // The L13 code step draws no visible label over the boxes; their name says how long the
+  // code is, in every locale.
+  it.each(Object.keys(AUTH_BUNDLES))('%s: the code’s name says it is 6 long', (path) => {
+    const { codeAria } = AUTH_BUNDLES[path]?.auth.email ?? {};
+    expect(codeAria?.trim()).toBeTruthy();
+    expect(codeAria).toContain('6');
+  });
+
+  // WCAG 2.5.3: the words the screen shows above the boxes carry the boxes' name, so voice
+  // control can say what it sees.
+  it('names the code boxes with words the sent-to line shows', async () => {
+    const user = userEvent.setup();
+    const router = createTestRouter();
+    render(<RouterProvider router={router} />);
+
+    await user.type(await screen.findByTestId('auth-email'), 'user@example.com');
+    await user.click(screen.getByTestId('auth-email-submit'));
+    const panel = await screen.findByTestId('auth-email-verify-panel');
+
+    expect(panel).toHaveTextContent(/We sent a 6-digit code to user@example\.com/);
+    expect(screen.getByRole('textbox', { name: '6-digit code' })).toBeInTheDocument();
+  });
 
   it('verifies the code and establishes a session', async () => {
     const user = userEvent.setup();
@@ -386,8 +399,10 @@ describe('AuthEmailPanel', () => {
     await screen.findByTestId('auth-email-verify-panel');
 
     // No `resend_after_seconds` in the mocked answer: the 60 s fallback (D39).
-    expect(screen.getByTestId('auth-email-resend-countdown')).toHaveTextContent(
-      'Resend available in 60s',
+    await waitFor(() =>
+      expect(screen.getByTestId('auth-email-resend-countdown')).toHaveTextContent(
+        'Resend available in 60s',
+      ),
     );
     expect(screen.getByTestId('auth-email-change')).toHaveTextContent('Change email');
   });

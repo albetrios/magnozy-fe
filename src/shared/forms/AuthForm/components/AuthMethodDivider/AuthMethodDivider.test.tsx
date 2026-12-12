@@ -7,15 +7,22 @@ import { AuthMethodDivider } from './AuthMethodDivider.tsx';
 describe('AuthMethodDivider', () => {
   it('says what comes after the one-click methods', () => {
     render(<AuthMethodDivider />);
-    expect(screen.getByTestId('auth-method-divider')).toBeInTheDocument();
-    expect(screen.getByText('or use your email')).toBeInTheDocument();
+    const divider = screen.getByTestId('auth-method-divider');
+    expect(divider).toHaveAttribute('aria-hidden', 'true');
+    expect(screen.getByText('or with email')).toBeInTheDocument();
+    expect(divider.querySelectorAll('[data-slot="separator"]')).toHaveLength(2);
   });
 
-  it('sets the words in the muted caption, as written (no uppercase eyebrow)', () => {
+  it('sets the words in the DM Mono caps caption between two hairlines (L13)', () => {
     render(<AuthMethodDivider />);
-    const words = screen.getByText('or use your email');
-    expect(words).toHaveClass('text-caption', 'text-muted-foreground');
-    expect(words).not.toHaveClass('uppercase');
+    const words = screen.getByText('or with email');
+    expect(words).toHaveClass(
+      'font-mono',
+      'uppercase',
+      'tracking-[0.08em]',
+      'text-[0.65625rem]',
+      'text-muted-foreground',
+    );
   });
 
   it('has no accessibility violations', async () => {
