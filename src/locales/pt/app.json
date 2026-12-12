@@ -274,10 +274,6 @@
     "broadcasts": {
       "label": "Transmissões",
       "description": "Mensagens enviadas para muitas pessoas de uma vez."
-    },
-    "dashboard": {
-      "label": "Painel",
-      "description": "Ainda não há nada aqui. A visão geral da sua organização aparecerá aqui."
     }
   }
 }

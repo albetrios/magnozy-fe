@@ -8,15 +8,9 @@ import { z } from 'zod';
 /** Machine values of a section in the section bar, in nav order. */
 /**
  * The organization's sections in nav order (launch KICKOFF §3.2): the four
- * nav items, then the Dashboard until the automations row retires it (D69).
+ * nav items. Automations is the home; the Dashboard is retired (D69).
  */
-export const SECTION_VALUES = [
-  'automations',
-  'inbox',
-  'audience',
-  'broadcasts',
-  'dashboard',
-] as const;
+export const SECTION_VALUES = ['automations', 'inbox', 'audience', 'broadcasts'] as const;
 /** Zod enum of `section`. */
 export const sectionSchema = z.enum(SECTION_VALUES);
 /** One `section` value. */

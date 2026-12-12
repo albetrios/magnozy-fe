@@ -270,10 +270,6 @@
     "broadcasts": {
       "label": "群发",
       "description": "一次发送给许多人的消息。"
-    },
-    "dashboard": {
-      "label": "仪表板",
-      "description": "这里还没有内容。你的组织概览将显示在这里。"
     }
   }
 }

@@ -274,10 +274,6 @@
     "broadcasts": {
       "label": "Broadcast",
       "description": "Messaggi inviati a molte persone in una volta."
-    },
-    "dashboard": {
-      "label": "Dashboard",
-      "description": "Non c'è ancora nulla. Qui comparirà la panoramica della tua organizzazione."
     }
   }
 }

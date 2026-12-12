@@ -22,10 +22,6 @@ export const APP_KEYS = {
       label: 'sections.broadcasts.label',
       description: 'sections.broadcasts.description',
     },
-    dashboard: {
-      label: 'sections.dashboard.label',
-      description: 'sections.dashboard.description',
-    },
   },
   clock: {
     /** "Today 11:30 am". */

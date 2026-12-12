@@ -274,10 +274,6 @@
     "broadcasts": {
       "label": "Diffusions",
       "description": "Des messages envoyés à beaucoup de personnes à la fois."
-    },
-    "dashboard": {
-      "label": "Tableau de bord",
-      "description": "Rien pour l'instant. La vue d'ensemble de votre organisation apparaîtra ici."
     }
   }
 }

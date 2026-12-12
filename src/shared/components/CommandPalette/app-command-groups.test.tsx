@@ -1,7 +1,7 @@
 import { renderHook } from '@testing-library/react';
 import { describe, expect, it, vi } from 'vitest';
 
-import { DASHBOARD_ONLY_NAV } from '@/tests/utils/app-nav-fixture.ts';
+import { AUTOMATIONS_ONLY_NAV } from '@/tests/utils/app-nav-fixture.ts';
 
 import { useAppCommandGroups } from './app-command-groups.ts';
 
@@ -10,7 +10,7 @@ function groupsFor(query: string, go = vi.fn()) {
     useAppCommandGroups({
       query,
       organizationSlug: 'acme',
-      navEntries: DASHBOARD_ONLY_NAV.entries,
+      navEntries: AUTOMATIONS_ONLY_NAV.entries,
       go,
     }),
   );

@@ -1,7 +1,6 @@
 import type { Section } from '@/shared/api/app/app-schema.ts';
 import {
   type AppIcon,
-  House,
   Megaphone,
   MessageCircle,
   Users,
@@ -17,5 +16,4 @@ export const APP_SECTION_ICONS: Readonly<Record<Section, AppIcon>> = {
   inbox: MessageCircle,
   audience: Users,
   broadcasts: Megaphone,
-  dashboard: House,
 };

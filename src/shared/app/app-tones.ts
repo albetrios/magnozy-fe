@@ -6,7 +6,6 @@ export const SECTION_TONES: Readonly<Record<Section, Tone>> = {
   inbox: 'blush',
   audience: 'mint',
   broadcasts: 'butter',
-  dashboard: 'sky',
 };
 
 /** The utility classes one tone paints with. */

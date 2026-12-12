@@ -270,10 +270,6 @@
     "broadcasts": {
       "label": "一斉配信",
       "description": "多くの人に一度に送るメッセージ。"
-    },
-    "dashboard": {
-      "label": "ダッシュボード",
-      "description": "まだ何もありません。組織の概要はここに表示されます。"
     }
   }
 }

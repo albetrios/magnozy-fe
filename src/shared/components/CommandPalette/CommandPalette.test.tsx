@@ -43,8 +43,8 @@ vi.mock('@/core/config/env.ts', async (importOriginal) => {
   };
 });
 vi.mock('@/shared/hooks/useAppNav/index.ts', async () => {
-  const { DASHBOARD_ONLY_NAV } = await import('@/tests/utils/app-nav-fixture.ts');
-  return { useAppNav: () => DASHBOARD_ONLY_NAV };
+  const { AUTOMATIONS_ONLY_NAV } = await import('@/tests/utils/app-nav-fixture.ts');
+  return { useAppNav: () => AUTOMATIONS_ONLY_NAV };
 });
 vi.mock('@/shared/auth/service.ts', async (importOriginal) => {
   const actual = await importOriginal<Record<string, unknown>>();

@@ -270,10 +270,6 @@
     "broadcasts": {
       "label": "브로드캐스트",
       "description": "여러 사람에게 한 번에 보내는 메시지."
-    },
-    "dashboard": {
-      "label": "대시보드",
-      "description": "아직 아무것도 없습니다. 조직 개요가 여기에 표시됩니다."
     }
   }
 }
