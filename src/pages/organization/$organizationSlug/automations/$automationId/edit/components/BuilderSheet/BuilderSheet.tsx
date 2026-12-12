@@ -30,6 +30,8 @@ export interface BuilderSheetProps {
   detail: AutomationDetail | null;
   initialValues: BuilderValues;
   channelAccountId: string | null;
+  /** The connected account's handle, shown on the trigger card and in the preview. */
+  handle: string | null;
   /** Opened right after Duplicate: closing it untouched asks "Keep this copy?". */
   isCopy: boolean;
   canWrite: boolean;
@@ -113,7 +115,7 @@ export function BuilderSheet(props: BuilderSheetProps) {
                 />
               </div>
               <BuilderBody bodyRef={bodyRef}>
-                <BuilderSections steps={steps} />
+                <BuilderSections steps={steps} handle={props.handle} now={openedAt} />
               </BuilderBody>
             </fieldset>
             <BuilderFooter

@@ -1,41 +1,13 @@
 import { useTranslation } from 'react-i18next';
 
 import { cn } from '@/lib/utils.ts';
-import {
-  Camera,
-  Compass,
-  Hash,
-  ImageIcon,
-  Mail,
-  MessageCircle,
-  ScrollText,
-  Send,
-  Sparkles,
-  Tag,
-  UserPlus,
-} from '@/shared/icons/index.ts';
 
 import {
   BUILDER_KEYS as KEYS,
   BUILDER_NS,
   BUILDER_TEST_IDS as IDS,
 } from '../../edit.constants.ts';
-import type { BuilderStep } from '../../edit.rail.ts';
-
-const STEP_ICON: Record<BuilderStep, typeof Tag> = {
-  where: ImageIcon,
-  story: Camera,
-  keywords: Hash,
-  questions: ScrollText,
-  refCode: Compass,
-  // Stand-ins until the icon barrel exports `MessageSquareReply` and `Hand` (lead patch).
-  publicReply: MessageCircle,
-  hello: Sparkles,
-  follow: UserPlus,
-  collect: Mail,
-  messages: Send,
-  tags: Tag,
-};
+import { type BuilderStep, STEP_ICON } from '../../edit.rail.ts';
 
 export interface StepRailProps {
   steps: readonly BuilderStep[];

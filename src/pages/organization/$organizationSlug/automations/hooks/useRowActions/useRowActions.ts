@@ -23,7 +23,8 @@ export interface RowActionsAccess {
 export interface RowActionsOptions extends RowActionsAccess {
   /** No automation of the account has ever been live — the go-live toast celebrates. */
   isFirstLive: boolean;
-  openRow: (row: Pick<Row, 'id'>) => void;
+  /** Opens the builder; `copy` marks a fresh duplicate ("Keep this copy?" on an untouched close). */
+  openRow: (row: Pick<Row, 'id'>, options?: { copy?: boolean }) => void;
 }
 
 /** Pure: whether a write is allowed; a viewer's attempt gets the viewer toast instead. */
@@ -57,7 +58,7 @@ export function useRowActions({ isFirstLive, openRow, ...access }: RowActionsOpt
   const duplicate = (row: Row) => {
     if (!allowWrite(access.canCreate, denied)) return;
     void actions.duplicate(row).then((copyId) => {
-      if (copyId) openRow({ id: copyId });
+      if (copyId) openRow({ id: copyId }, { copy: true });
     });
   };
 

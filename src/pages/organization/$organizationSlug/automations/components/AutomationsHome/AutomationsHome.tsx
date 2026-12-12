@@ -83,7 +83,8 @@ export function AutomationsHome({ account, base, access }: AutomationsHomeProps)
   const empty = emptyReason(rows.length, shown.length, search);
 
   const go = (href: string) => void navigate({ href });
-  const openRow = (row: { id: string }) => go(automationHrefs.edit(base, row.id));
+  const openRow = (row: { id: string }, options?: { copy?: boolean }) =>
+    go(automationHrefs.edit(base, row.id, options));
   const openNew = () => go(automationHrefs.create(base));
   const setSearch = (patch: Partial<AutomationsSearch>) =>
     void navigate({

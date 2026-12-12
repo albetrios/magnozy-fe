@@ -1,3 +1,17 @@
+import {
+  Camera,
+  Compass,
+  Hash,
+  ImageIcon,
+  Mail,
+  MessageCircle,
+  ScrollText,
+  Send,
+  Sparkles,
+  Tag,
+  UserPlus,
+} from '@/shared/icons/index.ts';
+
 import type { TriggerType } from '../../shared/automation-contracts.ts';
 import { COMMENT_TRIGGERS, TRIGGER_META } from '../../shared/trigger-catalog.ts';
 
@@ -40,3 +54,19 @@ export function railSteps(trigger: TriggerType): BuilderStep[] {
   steps.push('follow', 'collect', 'messages', 'tags');
   return steps;
 }
+
+/** The icon of each step, on the rail and on its section. */
+export const STEP_ICON: Record<BuilderStep, typeof Tag> = {
+  where: ImageIcon,
+  story: Camera,
+  keywords: Hash,
+  questions: ScrollText,
+  refCode: Compass,
+  // Stand-ins until the icon barrel exports `MessageSquareReply` and `Hand` (lead patch).
+  publicReply: MessageCircle,
+  hello: Sparkles,
+  follow: UserPlus,
+  collect: Mail,
+  messages: Send,
+  tags: Tag,
+};

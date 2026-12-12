@@ -1,18 +1,22 @@
 import { type ReactNode, useId } from 'react';
 
 import { BUILDER_TEST_IDS as IDS } from '../../edit.constants.ts';
-import type { BuilderStep } from '../../edit.rail.ts';
+import { type BuilderStep, STEP_ICON } from '../../edit.rail.ts';
+
+/** Pointer entered a section — the preview follows it (L28). */
+export type SectionHover = (step: BuilderStep | 'trigger') => void;
 
 export interface SectionShellProps {
   step: BuilderStep | 'trigger';
-  icon: ReactNode;
+  /** Defaults to the step's rail icon. */
+  icon?: ReactNode;
   title: string;
   help?: ReactNode;
   /** A switch or button at the title's end. */
   action?: ReactNode;
   children?: ReactNode;
   /** Pointer entered the section — the preview follows it (L28). */
-  onHover?: (step: BuilderStep | 'trigger') => void;
+  onHover?: SectionHover;
 }
 
 /**
@@ -30,6 +34,7 @@ export function SectionShell({
   onHover,
 }: SectionShellProps) {
   const titleId = useId();
+  const StepIcon = step === 'trigger' ? null : STEP_ICON[step];
   return (
     <section
       data-step={step}
@@ -42,7 +47,7 @@ export function SectionShell({
         aria-hidden
         className="bg-tone-butter text-tone-butter-foreground absolute start-0 top-0 flex size-9 items-center justify-center rounded-xl [&_svg]:size-4.5"
       >
-        {icon}
+        {icon ?? (StepIcon ? <StepIcon /> : null)}
       </span>
       <div className="flex min-h-9 items-center gap-3">
         <h3

@@ -18,18 +18,17 @@ import { useOrganizationStore } from '@/shared/store/useOrganizationStore/index.
 import { automationKeys, deleteAutomation } from '../../shared/automation-api.ts';
 import { automationHrefs, NEW_AUTOMATION_ID } from '../../shared/automation-hrefs.ts';
 import { useCurrentChannelAccount } from '../../shared/hooks/useCurrentChannelAccount/index.ts';
-import { startOptionOf } from '../../shared/start-catalog.ts';
 import { BuilderSheet } from './components/BuilderSheet/index.ts';
 import { getAutomation } from './edit.api.ts';
-import {
-  BUILDER_KEYS as KEYS,
-  BUILDER_NS,
-  BUILDER_TEST_IDS,
-} from './edit.constants.ts';
+import { BUILDER_KEYS as KEYS, BUILDER_NS, BUILDER_TEST_IDS } from './edit.constants.ts';
 import type { AutomationDetail } from './edit.contracts.ts';
-import { valuesFromSeed } from './edit.mapping.ts';
 import { validateEditSearch } from './edit.search.ts';
-import { seedCopyOf } from './edit.seed.ts';
+import { seedValuesOf } from './edit.seed.ts';
+
+/** The connected account's id and handle for the sheet (none while it loads). */
+function accountProps(current: { id: string; handle: string } | null | undefined) {
+  return { channelAccountId: current?.id ?? null, handle: current?.handle ?? null };
+}
 
 /**
  * `ORG/automations/$automationId/edit` (L26–L29): the builder over the list. `new` is a fresh
@@ -57,14 +56,7 @@ export function EditPage() {
     enabled: !isNew,
     notifyOnError: false,
   });
-  const seedValues = useMemo(
-    () =>
-      valuesFromSeed(
-        (startOptionOf(search.start) ?? startOptionOf('comment'))!.seed,
-        seedCopyOf(t),
-      ),
-    [search.start, t],
-  );
+  const seedValues = useMemo(() => seedValuesOf(search.start, t), [search.start, t]);
 
   const backToList = () => void navigate({ href: automationHrefs.list(base) });
   const onSaved = (saved: AutomationDetail, created: boolean) => {
@@ -98,7 +90,7 @@ export function EditPage() {
       key={detail?.id ?? NEW_AUTOMATION_ID}
       detail={detail}
       initialValues={detail?.values ?? seedValues}
-      channelAccountId={account.current?.id ?? null}
+      {...accountProps(account.current)}
       isCopy={search.copy === true}
       canWrite={canWrite}
       onClose={backToList}

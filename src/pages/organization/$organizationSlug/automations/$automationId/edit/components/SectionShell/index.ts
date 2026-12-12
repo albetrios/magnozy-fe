@@ -1,1 +1,5 @@
-export { SectionShell, type SectionShellProps } from './SectionShell.tsx';
+export {
+  type SectionHover,
+  SectionShell,
+  type SectionShellProps,
+} from './SectionShell.tsx';

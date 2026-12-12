@@ -5,8 +5,8 @@ export const NEW_AUTOMATION_ID = 'new';
 export const automationHrefs = {
   list: (base: string) => `${base}/automations`,
   create: (base: string) => `${base}/automations/create`,
-  edit: (base: string, automationId: string) =>
-    `${base}/automations/${automationId}/edit`,
+  edit: (base: string, automationId: string, options: { copy?: boolean } = {}) =>
+    `${base}/automations/${automationId}/edit${options.copy ? '?copy=1' : ''}`,
   /** A fresh draft from a picker row — nothing is saved until the first Save (L26). */
   draft: (base: string, startId: string) =>
     `${base}/automations/${NEW_AUTOMATION_ID}/edit?start=${encodeURIComponent(startId)}`,
