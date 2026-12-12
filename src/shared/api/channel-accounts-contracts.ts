@@ -37,7 +37,9 @@ export function toChannelAccount(
 ): ChannelAccount {
   return {
     id: row.id,
-    handle: row.display_name,
+    // meepzo-be stores an Instagram account's display name as `@username`; the screens hold
+    // the bare handle and add the `@` themselves (`atHandle`).
+    handle: row.display_name.replace(/^@/, ''),
     status: row.connection_status,
     connectionId: row.channel_connection_id,
     pictureUrl: row.profile_picture_url,
