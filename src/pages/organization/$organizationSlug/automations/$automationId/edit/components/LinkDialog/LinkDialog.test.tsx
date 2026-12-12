@@ -19,7 +19,10 @@ describe('LinkDialog (D36)', () => {
     });
     fireEvent.click(screen.getByTestId('builder-link-save'));
     expect(onSave).not.toHaveBeenCalled();
-    expect(await screen.findByRole('alert')).toBeInTheDocument();
+    // The app's D36 message, not the browser's own url-field bubble.
+    expect(await screen.findByRole('alert')).toHaveTextContent(
+      'Links must start with https://',
+    );
   });
 
   it('saves a full https address', async () => {

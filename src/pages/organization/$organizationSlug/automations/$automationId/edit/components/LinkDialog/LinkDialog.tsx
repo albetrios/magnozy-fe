@@ -52,8 +52,11 @@ export function LinkDialog({ initial, open, onOpenChange, onSave }: LinkDialogPr
           {initial ? t(KEYS.link.editTitle) : t(KEYS.link.addTitle)}
         </ResponsiveDialogTitle>
         <ResponsiveDialogBody>
+          {/* noValidate: the `type="url"` field would otherwise stop the submit with the
+              browser's own bubble, before the D36 https message can show. */}
           <form
             id={errorId + '-form'}
+            noValidate
             className="flex flex-col gap-3"
             onSubmit={(event) => {
               event.preventDefault();
