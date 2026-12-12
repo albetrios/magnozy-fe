@@ -1,0 +1,300 @@
+import { Link } from '@tanstack/react-router';
+import { type ReactNode, useEffect, useRef } from 'react';
+import { useTranslation } from 'react-i18next';
+
+import { cn } from '@/lib/utils.ts';
+import { StatusAction } from '@/shared/components/StatusLayout/index.ts';
+import { Spinner } from '@/shared/components/ui/spinner.tsx';
+import type { AppIcon } from '@/shared/icons/index.ts';
+import {
+  AlertCircle,
+  ArrowLeftRight,
+  ArrowRight,
+  Check,
+  Clock,
+  X,
+} from '@/shared/icons/index.ts';
+
+import { ACCEPT_INVITE_TEST_IDS, AUTH_KEYS, AUTH_NS } from '../../invite.constants.ts';
+import type { InvitationPreview } from '../../invite.contracts.ts';
+import { type InviteView, workspaceInitials } from '../../invite-view.ts';
+import { roleChipOf } from './role-chip.ts';
+
+type ResolvedView = Exclude<InviteView, 'loading' | 'valid'>;
+
+/** Each non-valid state's tile (workspace-invitation.md, States) — literal classes for Tailwind. */
+const STATE_TILES: Readonly<Record<ResolvedView, { icon: AppIcon; tone: string }>> = {
+  accepted: { icon: Check, tone: 'bg-tone-mint text-tone-mint-foreground' },
+  expired: { icon: Clock, tone: 'bg-tone-butter text-tone-butter-foreground' },
+  revoked: { icon: X, tone: 'bg-tone-blush text-tone-blush-foreground' },
+  wrong: { icon: ArrowLeftRight, tone: 'bg-tone-sky text-tone-sky-foreground' },
+  signedOut: { icon: ArrowRight, tone: 'bg-tone-lavender text-tone-lavender-foreground' },
+  failed: { icon: AlertCircle, tone: 'bg-tone-blush text-tone-blush-foreground' },
+};
+
+export interface InviteCardActions {
+  accept: () => void;
+  decline: () => void;
+  openWorkspace: () => void;
+  signIn: () => void;
+  switchAccount: () => void;
+  retry: () => void;
+}
+
+interface InviteCardProps {
+  view: InviteView;
+  preview: InvitationPreview | undefined;
+  /** Which write is running — the other buttons wait for it. */
+  pending: 'accept' | 'decline' | 'switch' | null;
+  actions: InviteCardActions;
+}
+
+/** The inviter's initial over the workspace tile, both tilted (valid only). */
+function InviteAvatars({ preview }: Readonly<{ preview: InvitationPreview }>) {
+  return (
+    <div aria-hidden="true" className="flex items-center justify-center">
+      {preview.inviterFirstName ? (
+        <span
+          data-slot="pill"
+          className="bg-tone-lavender text-tone-lavender-foreground border-card font-heading z-1 grid size-16 -rotate-5 place-items-center rounded-full border-[3px] text-[26px] font-extrabold"
+        >
+          {preview.inviterFirstName.charAt(0).toUpperCase()}
+        </span>
+      ) : null}
+      <span
+        className={cn(
+          'bg-tone-butter text-tone-butter-foreground font-heading grid size-16.5 rotate-6 place-items-center rounded-2xl text-[22px] font-extrabold',
+          preview.inviterFirstName && '-ms-3.5',
+        )}
+      >
+        {workspaceInitials(preview.workspaceName)}
+      </span>
+    </div>
+  );
+}
+
+function StateTile({ view }: Readonly<{ view: ResolvedView }>) {
+  const { icon: Icon, tone } = STATE_TILES[view];
+  return (
+    <span
+      aria-hidden="true"
+      className={cn('grid size-16.5 -rotate-5 place-items-center rounded-2xl', tone)}
+    >
+      <Icon className="size-7" />
+    </span>
+  );
+}
+
+function RoleChip({ roleName }: Readonly<{ roleName: string }>) {
+  const { t } = useTranslation(AUTH_NS);
+  const { icon: Icon, tone } = roleChipOf(roleName);
+  return (
+    <span
+      data-slot="pill"
+      data-testid={ACCEPT_INVITE_TEST_IDS.role}
+      className={cn(
+        'mt-3.5 inline-flex items-center gap-1.25 rounded-full px-3 py-1 text-xs font-bold',
+        tone,
+      )}
+    >
+      <Icon aria-hidden="true" className="size-3" />
+      {t(AUTH_KEYS.invite.valid.role, { role: roleName })}
+    </span>
+  );
+}
+
+/** The copy of a resolved state, with the invitation's names filled in. */
+function useStateCopy(view: ResolvedView, preview: InvitationPreview | undefined) {
+  const { t } = useTranslation(AUTH_NS);
+  const keys = AUTH_KEYS.invite[view];
+  const values = {
+    workspace: preview?.workspaceName ?? '',
+    inviter: preview?.inviterFirstName ?? '',
+  };
+  let body = t(keys.body, values);
+  if (view === 'expired' && !preview?.inviterFirstName) {
+    body = t(AUTH_KEYS.invite.expired.bodyNoInviter, values);
+  }
+  return { title: t(keys.title), body, action: t(keys.action) };
+}
+
+function ValidContent({
+  preview,
+  pending,
+  actions,
+}: Readonly<{
+  preview: InvitationPreview;
+  pending: InviteCardProps['pending'];
+  actions: InviteCardActions;
+}>) {
+  const { t } = useTranslation(AUTH_NS);
+  const values = {
+    inviter: preview.inviterFirstName ?? '',
+    workspace: preview.workspaceName,
+    role: preview.roleName,
+  };
+  return (
+    <>
+      <InviteAvatars preview={preview} />
+      <CardText
+        title={t(AUTH_KEYS.invite.valid.title)}
+        body={
+          preview.inviterFirstName
+            ? t(AUTH_KEYS.invite.valid.body, values)
+            : t(AUTH_KEYS.invite.valid.bodyNoInviter, values)
+        }
+      />
+      <RoleChip roleName={preview.roleName} />
+      <div className="mt-6 flex w-full flex-col gap-2">
+        <StatusAction
+          trailingIcon={false}
+          className="bg-success text-success-foreground w-full"
+          aria-busy={pending === 'accept'}
+          disabled={pending === 'decline'}
+          onClick={actions.accept}
+          data-testid={ACCEPT_INVITE_TEST_IDS.primary}
+        >
+          {pending === 'accept'
+            ? t(AUTH_KEYS.invite.valid.joining)
+            : t(AUTH_KEYS.invite.valid.accept)}
+        </StatusAction>
+        <StatusAction
+          variant="secondary"
+          className="text-muted-foreground min-h-12 w-full rounded-lg text-[14.5px] font-semibold"
+          disabled={pending !== null}
+          onClick={actions.decline}
+          data-testid={ACCEPT_INVITE_TEST_IDS.decline}
+        >
+          {t(AUTH_KEYS.invite.valid.decline)}
+        </StatusAction>
+      </div>
+    </>
+  );
+}
+
+function CardText({ title, body }: Readonly<{ title: string; body: ReactNode }>) {
+  return (
+    <>
+      <h1
+        data-testid={ACCEPT_INVITE_TEST_IDS.title}
+        className="font-heading mt-5 text-3xl leading-[1.06] font-extrabold tracking-[-0.04em]"
+      >
+        {title}
+      </h1>
+      <p className="text-muted-foreground mt-2.5 max-w-82.5 text-[0.9375rem] leading-[1.55]">
+        {body}
+      </p>
+    </>
+  );
+}
+
+function ResolvedContent({
+  view,
+  preview,
+  pending,
+  actions,
+}: Readonly<{
+  view: ResolvedView;
+  preview: InvitationPreview | undefined;
+  pending: InviteCardProps['pending'];
+  actions: InviteCardActions;
+}>) {
+  const copy = useStateCopy(view, preview);
+  const toSignIn = view === 'expired' || view === 'revoked';
+  const onClick: Record<Exclude<ResolvedView, 'expired' | 'revoked'>, () => void> = {
+    accepted: actions.openWorkspace,
+    wrong: actions.switchAccount,
+    signedOut: actions.signIn,
+    failed: actions.retry,
+  };
+  return (
+    <>
+      <StateTile view={view} />
+      <CardText title={copy.title} body={copy.body} />
+      <div className="mt-6 flex w-full flex-col gap-2">
+        {toSignIn ? (
+          <StatusAction
+            asChild
+            trailingIcon={false}
+            className="w-full"
+            data-testid={ACCEPT_INVITE_TEST_IDS.primary}
+          >
+            <Link to="/login">{copy.action}</Link>
+          </StatusAction>
+        ) : (
+          <StatusAction
+            trailingIcon={false}
+            className="w-full"
+            aria-busy={pending === 'switch'}
+            onClick={onClick[view]}
+            data-testid={ACCEPT_INVITE_TEST_IDS.primary}
+          >
+            {copy.action}
+          </StatusAction>
+        )}
+      </div>
+    </>
+  );
+}
+
+/**
+ * The invitation card (workspace-invitation.md): one card, seven contents —
+ * the loading line, the valid invite with its two answers, and a resolved
+ * state with its one way on. Focus moves to the primary once the invite has
+ * resolved, so Enter answers it.
+ */
+export function InviteCard({
+  view,
+  preview,
+  pending,
+  actions,
+}: Readonly<InviteCardProps>) {
+  const { t } = useTranslation(AUTH_NS);
+  const cardRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    if (view === 'loading') return;
+    cardRef.current
+      ?.querySelector<HTMLElement>(`[data-testid="${ACCEPT_INVITE_TEST_IDS.primary}"]`)
+      ?.focus({ preventScroll: true });
+  }, [view]);
+
+  let content: ReactNode;
+  if (view === 'loading') {
+    content = (
+      <div role="status" className="flex flex-col items-center">
+        <Spinner
+          data-testid={ACCEPT_INVITE_TEST_IDS.loading}
+          className="text-primary size-11.5"
+        />
+        <p className="text-muted-foreground mt-5 text-[0.9375rem]">
+          {t(AUTH_KEYS.invite.loading)}
+        </p>
+      </div>
+    );
+  } else if (view === 'valid' && preview) {
+    content = <ValidContent preview={preview} pending={pending} actions={actions} />;
+  } else {
+    content = (
+      <ResolvedContent
+        view={view === 'valid' ? 'failed' : view}
+        preview={preview}
+        pending={pending}
+        actions={actions}
+      />
+    );
+  }
+
+  return (
+    <div
+      ref={cardRef}
+      data-slot="card"
+      data-view={view}
+      data-testid={ACCEPT_INVITE_TEST_IDS.card}
+      aria-live="polite"
+      className="bg-card border-border animate-rise flex w-full max-w-110 flex-col items-center rounded-4xl border px-7 pt-8 pb-7 text-center"
+    >
+      {content}
+    </div>
+  );
+}

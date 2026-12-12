@@ -1,54 +1,54 @@
-# `pages/invite` — Membership invitation acceptance
+# `pages/invite` — Workspace invitation
 
-Route: `/invite/$invitationId?token=` (D10; the old `/accept-invite/$invitationId` URL redirects here with its token). Reached from an invite email link, and
-**auth-required** (`requireAuth` in the route's `beforeLoad`, INV-4): the recipient is
-usually not signed in yet, so a guest goes to sign-in first with `/invite/<id>` as the
-post-login redirect — never the token: it waits in this tab (`sessionStorage`,
-`shared/tenancy/invite-token-stash.ts`) and the page reads it back on return (E-5). The error
-card below is a signed-in state; a guest never sees it.
+Route: `/invite/$invitationId?token=` (D10; the old `/accept-invite/$invitationId` URL redirects
+here with its token). Reached from an invite email link. **Public** (workspace-invitation.md):
+the route only waits for the auth boot (`awaitAuthBootstrap`) so the preview carries the bearer
+when there is one; a guest sees the card's "Sign in to continue" state instead of a bounce. The
+page renders the full-bleed `StatusLayout` frame (logo + theme toggle) on the root route.
 
 ## Files
 
-| File                 | Responsibility                                                                                                                                                                                                                                                                                                                                                   |
-| -------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `invite.route.tsx`   | Route marker — exports `Component` rendering `InvitePage`.                                                                                                                                                                                                                                                                                                       |
-| `invite.manifest.ts` | Page manifest (`path: '/invite/$invitationId'`, `testId`, `kind: leaf`, no permission).                                                                                                                                                                                                                                                                          |
-| `InvitePage.tsx`     | Calls `acceptInvitationAndOpenWorkspace(invitationId, token)` (`shared/tenancy/accept-invitation.ts` — the accept, then the switch and session refresh), and redirects to the org home (which opens on Automations). Shows loading / partial / error states, retries a failed accept single-flight, and renders the status card inside a `SectionErrorBoundary`. |
+| File                          | Responsibility                                                                                                                                                                                                                      |
+| ----------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `invite.route.tsx`            | Route marker — exports `Component` rendering `InvitePage`.                                                                                                                                                                          |
+| `invite.manifest.ts`          | Page manifest (`path: '/invite/$invitationId'`, `testId`, `kind: leaf`, no permission).                                                                                                                                             |
+| `invite.search.ts`            | `validateSearch` — the optional `token`.                                                                                                                                                                                            |
+| `invite.contracts.ts`         | Wire schema of `POST /tenancy/membership-invitations/:id/preview` (state, organization name, role name, inviter first name, `signed_in`, `email_matches`) and the page's `InvitationPreview`.                                       |
+| `invite.api.ts`               | `fetchInvitationPreview(id, token)` — the token in the body, `skip401`.                                                                                                                                                             |
+| `invite-view.ts`              | `inviteViewOf` — the card's content from the preview (valid · accepted · expired · revoked · wrong account · signed out · failed; a 404 or a missing token reads as revoked); `workspaceInitials`.                                  |
+| `hooks/useInvitationPreview/` | The preview query (no toast, no retry on 404; the token stays out of the cache key).                                                                                                                                                |
+| `components/InviteCard/`      | The one card with seven contents (loading, valid with avatars + role chip + Accept/Decline, and the resolved states with one action each). `components/InviteCard/role-chip.ts` holds the D43 role colours.                         |
+| `InvitePage.tsx`              | Orchestrates: reads the token once (scrubbed from the URL; or the one stashed in this tab), runs Accept / Decline single-flight, signs a wrong account out, sends a guest to sign in with the token stashed, retries a failed read. |
 
 ## Flow
 
-1. Read `invitationId` from the route params and the single-use `?token=` — or, back from
-   signing in, the token stashed for this invitation.
-2. No session yet → stash the token, then `/login` carrying this page (no token) as the redirect.
-3. Accept the invitation (server resolves the org + role). The token is optional since
-   meepzo-be: the signed-in owner of the invited, verified email accepts without it,
-   so a link missing its token still works; a token that is sent must match.
-4. Switch to the organization and refresh the session, then land on its home, which opens on Automations.
-   Someone who has not finished onboarding meets its profile steps on the way — never the
-   create-a-workspace step, because they now belong to a workspace.
-5. If that follow-up fails, the membership still stands: report the error, warn the user
-   (`partial` state + `notify.warning`), and hand off to `/` — the resolver — never to
-   `/login` (INV-1). See `agent-os/rules/fe-resilient-interactions.mdc` section 6.
+1. Read `invitationId` and the single-use `?token=` — or, back from signing in, the token stashed
+   for this invitation (E-5: the token never rides in a redirect URL).
+2. Preview the invitation and show its state. Nothing is written until the person chooses.
+3. **Accept** → `acceptInvitationAndOpenWorkspace` (accept, switch, refresh) → the workspace's
+   home (Automations) with "You joined {workspace} as {role}". A switch that fails after a real
+   join is reported, warned about, and handed to `/` — never `/login` (INV-1).
+4. **Decline** → `declineInvitation` → `/login` with "Invitation declined".
+5. A failed write toasts the mapped error and re-reads the preview, so the card switches to the
+   matching state.
+6. **Accepted** → "Go to workspace" hands off to `/` (the preview has no slug yet — D33 request).
+   **Wrong account** → `logout()` (to `/login`). **Signed out** → `/login?redirect=/invite/<id>`.
 
 ## Gotcha — the `aliveRef` is set on every mount
 
-The accept is a chain of long awaits, and `aliveRef` stops a finished chain from navigating
-or setting state after the user has left (INV-2). Its effect **sets it to `true` as well as
-clearing it**: a ref survives React's Strict Mode remount (dev, and therefore every E2E
-run), so a cleanup that only ever writes `false` left the page permanently "gone" to itself
-— the accept finished and the card sat on "Accepting your invitation…" forever. Production
-has no double mount, which is how it went unnoticed. The regression test uses plain
-`render` inside `<StrictMode>`; `renderWithProviders` mounts through the router after the
-first commit and never double-mounts.
+Writes are long awaits; `aliveRef` stops a finished one from navigating or setting state after
+the user has left (INV-2). Its effect sets it to `true` as well as clearing it: a ref survives
+React's Strict Mode remount, so a cleanup that only writes `false` would strand the page.
 
 ## Test ids
 
-| Test id                    | Surface                                                      |
-| -------------------------- | ------------------------------------------------------------ |
-| `accept-invite-page`       | Page container.                                              |
-| `accept-invite-loading`    | Spinner while the accept is in flight.                       |
-| `accept-invite-success`    | Check icon — shown for both `success` and `partial`.         |
-| `accept-invite-error`      | Error icon on the problem card.                              |
-| `accept-invite-retry`      | Try again — single-flight; a double-click sends one accept.  |
-| `accept-invite-login`      | Go to sign in.                                               |
-| `accept-invite-card-error` | `SectionErrorBoundary` fallback when the status card throws. |
+| Test id                    | Surface                                                |
+| -------------------------- | ------------------------------------------------------ |
+| `accept-invite-page`       | Page frame.                                            |
+| `accept-invite-card`       | The card (`data-view` names its content).              |
+| `accept-invite-loading`    | Spinner while the invitation is read.                  |
+| `accept-invite-title`      | The card's `h1`.                                       |
+| `accept-invite-role`       | Role chip (valid).                                     |
+| `accept-invite-primary`    | The state's primary action (Accept on a valid invite). |
+| `accept-invite-decline`    | Decline (valid).                                       |
+| `accept-invite-card-error` | `SectionErrorBoundary` fallback when the card throws.  |

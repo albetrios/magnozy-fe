@@ -7,10 +7,6 @@ import { manifest as forbiddenManifest } from '@/pages/organization/$organizatio
 import { manifest as pausedManifest } from '@/pages/organization/$organizationSlug/paused/paused.manifest.ts';
 import { navCandidates } from '@/shared/hooks/useAppNav/index.ts';
 import { useOrganizationStore } from '@/shared/store/useOrganizationStore/index.ts';
-import {
-  clearStashedInviteToken,
-  readStashedInviteToken,
-} from '@/shared/tenancy/invite-token-stash.ts';
 
 import {
   BOOT_PENDING_POLICY,
@@ -29,6 +25,7 @@ const gatewayFromManifest = vi.hoisted(() =>
   ),
 );
 const requireAuth = vi.hoisted(() => vi.fn().mockResolvedValue(undefined));
+const awaitAuthBootstrap = vi.hoisted(() => vi.fn().mockResolvedValue(undefined));
 const shellLoads = vi.hoisted(() => ({
   auth: vi.fn(),
   public: vi.fn(),
@@ -71,6 +68,10 @@ vi.mock('@/shared/notify/index.ts', async (importOriginal) => ({
 vi.mock('@/core/security/gateway.ts', () => ({ gatewayFromManifest }));
 vi.mock('@/core/security/gate-context.ts', () => ({
   toGateContext: vi.fn(() => ({ kind: 'gate-context-sentinel' })),
+}));
+vi.mock('@/shared/auth/service.ts', async (importOriginal) => ({
+  ...(await importOriginal<Record<string, unknown>>()),
+  awaitAuthBootstrap,
 }));
 vi.mock('@/core/rbac/guards.ts', () => ({
   requireAuth,
@@ -371,32 +372,13 @@ describe('guard wiring in beforeLoad', () => {
     expect(requireAuth).toHaveBeenCalledTimes(2);
   });
 
-  // Regression (INV-4): the signed-out check used to live in a passive effect
-  // inside the page, so the "Joining…" card painted for a frame and then
-  // vanished — for the COMMON case, since an invite recipient is usually not
-  // signed in yet. Deciding it in beforeLoad costs zero frames, and passing
-  // location.href carries the invite token back through login.
-  it('invite requires auth before it renders, carrying the invite page back', async () => {
-    const location = {
-      href: '/invite/inv_abc?token=tok_123',
-      pathname: '/invite/inv_abc',
-      search: { token: 'tok_123' },
-    };
-    await beforeLoadOf('/public-shell/invite/$invitationId')({
-      location,
-      params: { invitationId: 'inv_abc' },
-      preload: false,
-    });
-    // The page alone — the single-use token never rides in the login redirect (E-5).
-    expect(requireAuth).toHaveBeenCalledWith('/invite/inv_abc');
-    expect(readStashedInviteToken('inv_abc')).toBe('');
-  });
-
-  it('invite keeps a guest’s token in the tab while they sign in (E-5)', async () => {
-    const toLogin = { redirect: '/login' };
-    requireAuth.mockRejectedValueOnce(toLogin);
+  // The invitation page is public (workspace-invitation.md): a guest sees the
+  // card's "Sign in to continue" state, so the route never bounces to /login.
+  // It waits for the boot so the preview carries the bearer when there is one.
+  it('invite waits for the session to settle and lets a guest in', async () => {
+    awaitAuthBootstrap.mockClear();
     const thrown = await thrownBy(() =>
-      beforeLoadOf('/public-shell/invite/$invitationId')({
+      beforeLoadOf('/invite/$invitationId')({
         location: {
           href: '/invite/inv_abc?token=tok_123',
           pathname: '/invite/inv_abc',
@@ -406,10 +388,9 @@ describe('guard wiring in beforeLoad', () => {
         preload: false,
       }),
     );
-    expect(thrown).toBe(toLogin);
-    expect(requireAuth).toHaveBeenCalledWith('/invite/inv_abc');
-    expect(readStashedInviteToken('inv_abc')).toBe('tok_123');
-    clearStashedInviteToken();
+    expect(thrown).toBeUndefined();
+    expect(awaitAuthBootstrap).toHaveBeenCalledTimes(1);
+    expect(requireAuth).not.toHaveBeenCalledWith('/invite/inv_abc');
   });
 });
 

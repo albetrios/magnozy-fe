@@ -132,15 +132,58 @@ export const AUTH_KEYS = {
     back: 'callbackError.back',
   },
   acceptInvite: {
-    joiningTitle: 'acceptInvite.joiningTitle',
-    problemTitle: 'acceptInvite.problemTitle',
-    accepting: 'acceptInvite.accepting',
-    success: 'acceptInvite.success',
-    switchFailed: 'acceptInvite.switchFailed',
     switchFailedToast: 'acceptInvite.switchFailedToast',
     errors: {
       generic: 'acceptInvite.errors.generic',
       invalidOrExpired: 'acceptInvite.errors.invalidOrExpired',
+    },
+  },
+  invite: {
+    loading: 'invite.loading',
+    valid: {
+      title: 'invite.valid.title',
+      body: 'invite.valid.body',
+      bodyNoInviter: 'invite.valid.bodyNoInviter',
+      role: 'invite.valid.role',
+      accept: 'invite.valid.accept',
+      joining: 'invite.valid.joining',
+      decline: 'invite.valid.decline',
+    },
+    accepted: {
+      title: 'invite.accepted.title',
+      body: 'invite.accepted.body',
+      action: 'invite.accepted.action',
+    },
+    expired: {
+      title: 'invite.expired.title',
+      body: 'invite.expired.body',
+      bodyNoInviter: 'invite.expired.bodyNoInviter',
+      action: 'invite.expired.action',
+    },
+    revoked: {
+      title: 'invite.revoked.title',
+      body: 'invite.revoked.body',
+      action: 'invite.revoked.action',
+    },
+    wrong: {
+      title: 'invite.wrong.title',
+      body: 'invite.wrong.body',
+      action: 'invite.wrong.action',
+    },
+    signedOut: {
+      title: 'invite.signedOut.title',
+      body: 'invite.signedOut.body',
+      action: 'invite.signedOut.action',
+    },
+    failed: {
+      title: 'invite.failed.title',
+      body: 'invite.failed.body',
+      action: 'invite.failed.action',
+    },
+    toast: {
+      joined: 'invite.toast.joined',
+      declined: 'invite.toast.declined',
+      opened: 'invite.toast.opened',
     },
   },
   organizationPicker: {
@@ -245,4 +288,3 @@ export const AUTH_KEYS = {
 export const AUTH_EMAIL_VERIFICATION_CODE_LENGTH = 6;
 /** The recovery field's length: 12 characters shown in groups of four (two dashes). */
 export const AUTH_MFA_RECOVERY_MAX_LENGTH = 14;
-export const ACCEPT_INVITE_REDIRECT_MS = 900;

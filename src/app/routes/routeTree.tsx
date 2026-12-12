@@ -55,6 +55,7 @@ import { manifest as forbiddenManifest } from '@/pages/organization/$organizatio
 import { manifest as organizationShellManifest } from '@/pages/organization/$organizationSlug/organization-slug.manifest.ts';
 import { manifest as pausedManifest } from '@/pages/organization/$organizationSlug/paused/paused.manifest.ts';
 import { manifest as workspacesManifest } from '@/pages/workspaces/workspaces.manifest.ts';
+import { awaitAuthBootstrap } from '@/shared/auth/service.ts';
 import { AppearanceDialogLazy } from '@/shared/components/AppearanceDialog/index.ts';
 import { AppSplashSlotLazy } from '@/shared/components/AppSplashSlot/index.ts';
 import { ConsentBannerLazy } from '@/shared/components/ConsentBanner/index.ts';
@@ -68,7 +69,7 @@ import { SectionErrorBoundary } from '@/shared/components/WidgetErrorBoundary/in
 import { AppToaster } from '@/shared/notify/index.ts';
 import { useAuthStore } from '@/shared/store/useAuthStore/index.ts';
 import { useOrganizationStore } from '@/shared/store/useOrganizationStore/index.ts';
-import { inviteTokenOf, stashInviteToken } from '@/shared/tenancy/invite-token-stash.ts';
+import { inviteTokenOf } from '@/shared/tenancy/invite-token-stash.ts';
 import { resolveRootRedirect } from '@/shared/tenancy/organization-resolver.ts';
 
 import { ErrorBoundary } from './ErrorBoundary.tsx';
@@ -451,26 +452,19 @@ const onboardingRoute = createRoute({
 });
 
 const inviteRoute = createRoute({
-  getParentRoute: () => publicShellRoute,
+  getParentRoute: () => rootRoute,
   path: '/invite/$invitationId',
   head: manifestHead(inviteManifest),
   validateSearch: validateInviteSearch,
-  beforeLoad: async ({ params, location }) => {
+  beforeLoad: async ({ params, preload }) => {
     if (!parseInvitationIdParam(params.invitationId)) throw notFound();
-    // Accepting needs a signed-in session whose email matches the invite, and
-    // the recipient usually is NOT signed in yet — that is the common path, not
-    // the edge case. The page used to check this in a passive effect, so the
-    // "Joining…" card painted first and then vanished (INV-4). `requireAuth`
-    // awaits the auth bootstrap before deciding, so a cold load of an emailed
-    // link does not bounce an already-signed-in user. The login redirect names
-    // the page alone: the single-use token waits in this tab, never in a
-    // redirect URL (E-5, `shared/tenancy/invite-token-stash.ts`).
-    try {
-      await requireAuth(location.pathname);
-    } catch (toLogin) {
-      stashInviteToken(params.invitationId, inviteTokenOf(location.search));
-      throw toLogin;
-    }
+    if (preload) return;
+    // Public (workspace-invitation.md): a guest sees "Sign in to continue" on
+    // the card instead of a bounce, so nothing here requires a session. It only
+    // waits for the boot to settle, so the preview goes out with the bearer
+    // when there is one — that is how meepzo-be tells signed-in from signed-out
+    // and the right account from the wrong one.
+    await awaitAuthBootstrap();
   },
   component: InvitePage,
   errorComponent: RouteErrorBoundary,
@@ -655,8 +649,9 @@ const notFoundRoute = createRoute({
 const routeTree = rootRoute.addChildren([
   indexRoute,
   authShellRoute.addChildren([loginRoute, twoFactorRoute]),
-  publicShellRoute.addChildren([callbackRoute, onboardingRoute, inviteRoute]),
+  publicShellRoute.addChildren([callbackRoute, onboardingRoute]),
   callbackErrorRoute,
+  inviteRoute,
   legacyMfaRoute,
   legacyAcceptInviteRoute,
   legacyOrganizationPickerRoute,
