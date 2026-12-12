@@ -32,6 +32,45 @@ export const ERRORS_KEYS = {
     goBack: 'public.goBack',
     brokenLabel: 'public.brokenLabel',
   },
+  /**
+   * The four-mood status layout (launch D4): 404, 403, something went wrong,
+   * workspace paused — the ghost code, the "You asked" bubble, meepzo's reply.
+   */
+  status: {
+    askEyebrow: 'status.askEyebrow',
+    replyEyebrow: 'status.replyEyebrow',
+    backToAutomations: 'status.backToAutomations',
+    backToSignIn: 'status.backToSignIn',
+    notFound: {
+      ghost: 'status.notFound.ghost',
+      ask: 'status.notFound.ask',
+      title: 'status.notFound.title',
+      body: 'status.notFound.body',
+    },
+    noAccess: {
+      ghost: 'status.noAccess.ghost',
+      ask: 'status.noAccess.ask',
+      title: 'status.noAccess.title',
+      body: 'status.noAccess.body',
+    },
+    error: {
+      ghost: 'status.error.ghost',
+      ask: 'status.error.ask',
+      title: 'status.error.title',
+      body: 'status.error.body',
+      reload: 'status.error.reload',
+      tryAgain: 'status.error.tryAgain',
+    },
+    paused: {
+      ghost: 'status.paused.ghost',
+      ask: 'status.paused.ask',
+      title: 'status.paused.title',
+      body: 'status.paused.body',
+      switchWorkspace: 'status.paused.switchWorkspace',
+      contactSupport: 'status.paused.contactSupport',
+      openBilling: 'status.paused.openBilling',
+    },
+  },
   /** Blocked-organization status screen (guard target, not a crash). */
   suspended: {
     title: 'suspended.title',

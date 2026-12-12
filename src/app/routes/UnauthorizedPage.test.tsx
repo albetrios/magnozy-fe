@@ -13,24 +13,17 @@ vi.mock('@/shared/auth/service.ts', () => ({ logout: logoutMock }));
 import { Component as UnauthorizedPage } from './UnauthorizedPage.tsx';
 
 describe('UnauthorizedPage', () => {
-  it('renders the 403 with a Go Home link', async () => {
+  it('is the no-access mood with a way home', async () => {
     renderWithProviders(<UnauthorizedPage />);
     expect(await screen.findByTestId('unauthorized-page')).toBeInTheDocument();
-    expect(screen.getByRole('link', { name: /go home/i })).toBeInTheDocument();
-  });
-
-  it('is the public emblem: "Error 403" and the role it is closed to, as the page heading', async () => {
-    renderWithProviders(<UnauthorizedPage />);
-    const page = await screen.findByTestId('unauthorized-page');
-    const heading = screen.getByRole('heading', { level: 1, name: /403/ });
-    expect(heading).toHaveTextContent('Error 403');
-    expect(heading).toHaveTextContent('This page isn’t open to your role');
+    expect(screen.getByTestId('status-noAccess')).toHaveAttribute(
+      'data-mood',
+      'noAccess',
+    );
     expect(
-      screen.getByText(
-        'Your access in this workspace doesn’t include it. If you need it, ask a workspace admin to update your role.',
-      ),
+      screen.getByRole('heading', { level: 1, name: "You don't have access" }),
     ).toBeInTheDocument();
-    expect(page.querySelector('[data-emblem]')).toHaveAttribute('data-emblem', 'locked');
+    expect(screen.getByTestId('status-primary')).toBeInTheDocument();
   });
 
   it('has no accessibility violations', async () => {

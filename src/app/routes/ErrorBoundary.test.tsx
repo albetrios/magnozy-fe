@@ -2,6 +2,7 @@ import { screen } from '@testing-library/react';
 import { describe, expect, it, vi } from 'vitest';
 import { axe } from 'vitest-axe';
 
+import { reportError } from '@/shared/errors/errorHandler.ts';
 import { renderWithProviders } from '@/tests/utils/renderWithProviders.tsx';
 
 import { ErrorBoundary } from './ErrorBoundary.tsx';
@@ -14,76 +15,39 @@ describe('ErrorBoundary', () => {
   const renderBoundary = (error?: unknown) =>
     renderWithProviders(<ErrorBoundary error={error} />);
 
-  it('renders 404 message for status 404', async () => {
+  it('a thrown 404 is the not-found mood, not reported', async () => {
+    vi.mocked(reportError).mockClear();
     renderBoundary({ status: 404, statusText: 'Not Found' });
-    const boundary = await screen.findByTestId('route-error-boundary');
-    expect(boundary).toBeInTheDocument();
-    expect(screen.getByText('Error 404')).toBeInTheDocument();
-    expect(screen.getByText(/The link may be out of date/i)).toBeInTheDocument();
+    expect(await screen.findByTestId('route-error-boundary')).toHaveClass('fixed');
+    expect(
+      screen.getByRole('heading', { level: 1, name: 'Page not found' }),
+    ).toBeInTheDocument();
+    expect(reportError).not.toHaveBeenCalled();
   });
 
-  it('renders generic error message for non-404 status', async () => {
-    renderBoundary({ status: 500, statusText: 'Server Error' });
-    const boundary = await screen.findByTestId('route-error-boundary');
-    expect(boundary).toBeInTheDocument();
-    expect(screen.getByText('Error 500')).toBeInTheDocument();
-    expect(screen.getByText(/Server Error/)).toBeInTheDocument();
-  });
-
-  it('renders generic message for unknown error', async () => {
+  it('anything else is the error mood with Reload, and is reported', async () => {
+    vi.mocked(reportError).mockClear();
     renderBoundary(new Error('Unexpected'));
-    const boundary = await screen.findByTestId('route-error-boundary');
-    expect(boundary).toBeInTheDocument();
-    expect(screen.getByText('Something went wrong on our side')).toBeInTheDocument();
-    expect(screen.getByText(/Refresh to try again/i)).toBeInTheDocument();
+    await screen.findByTestId('route-error-boundary');
+    expect(
+      screen.getByRole('heading', { level: 1, name: 'Something went wrong' }),
+    ).toBeInTheDocument();
+    expect(screen.getByTestId('error-reload')).toHaveTextContent('Reload');
+    expect(screen.queryByText('Unexpected')).toBeNull();
+    expect(reportError).toHaveBeenCalledTimes(1);
+  });
+
+  it('signed out, the way home is Back to sign in', async () => {
+    renderBoundary(new Error('Unexpected'));
+    expect(await screen.findByRole('link', { name: 'Back to sign in' })).toHaveAttribute(
+      'href',
+      '/login',
+    );
   });
 
   it('has no accessibility violations', async () => {
-    const { container } = renderBoundary({
-      status: 404,
-      statusText: 'Not Found',
-    });
-    const results = await axe(container);
-    expect(results).toHaveNoViolations();
-  });
-
-  it('lays the signed-out canvas: the logo, then the state as the page heading', async () => {
-    renderBoundary(new Error('Unexpected'));
-    const boundary = await screen.findByTestId('route-error-boundary');
-    expect(boundary).toHaveClass('bg-canvas', 'min-h-dvh');
-    expect(screen.getByTestId('brand-logo')).toBeInTheDocument();
-    expect(
-      screen.getByRole('heading', {
-        level: 1,
-        name: /^Something broke\s*Something went wrong on our side$/,
-      }),
-    ).toBeInTheDocument();
-    expect(screen.getByRole('button', { name: 'Refresh page' })).toBeInTheDocument();
-  });
-
-  it('draws a missing page’s emblem and a failure’s, the status in a pill in the heading', async () => {
-    const { unmount } = renderBoundary({ status: 404 });
+    const { container } = renderBoundary({ status: 500 });
     await screen.findByTestId('route-error-boundary');
-    expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent(
-      'Error 404We can’t find that page',
-    );
-    expect(screen.getByText('Error 404')).toHaveAttribute('data-slot', 'pill');
-    expect(screen.getByTestId('fallback-emblem')).toHaveAttribute(
-      'data-emblem',
-      'missing',
-    );
-    unmount();
-
-    renderBoundary({ status: 500 });
-    await screen.findByTestId('route-error-boundary');
-    expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent(
-      'Error 500Something went wrong on our side',
-    );
-    expect(screen.getByTestId('fallback-emblem')).toHaveAttribute(
-      'data-emblem',
-      'broken',
-    );
-    // No status text: the generic line.
-    expect(screen.getByText('Something went wrong.')).toBeInTheDocument();
+    expect(await axe(container)).toHaveNoViolations();
   });
 });
