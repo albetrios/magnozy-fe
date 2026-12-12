@@ -190,7 +190,9 @@ test.describe('meepzo-be — roles, members & permission catalog', () => {
     expect(keys.status()).toBe(200);
   });
 
-  test('[+] create a custom role in a team', async () => {
+  // Custom roles are off in meepzo-be (`TENANCY_CUSTOM_ROLES_ENABLED`): every member holds one of
+  // the preset roles, and a role write answers 403 `custom_roles_off` after the permission check.
+  test('[-] creating a custom role in a team is refused while custom roles are off', async () => {
     const token = await sessionToken();
     const { org, teamToken } = await createTeamAndSwitch(token);
     test.skip(!org, 'team creation unavailable on this deployment');
@@ -199,8 +201,8 @@ test.describe('meepzo-be — roles, members & permission catalog', () => {
       headers: bearerHeaders(teamToken, true),
       data: { name: e2eRoleName(), description: 'created by e2e' },
     });
-    expect(res.status()).toBe(200);
-    expect((await res.json()).data.is_system).toBe(false);
+    expect(res.status()).toBe(403);
+    expect((await res.json()).error.reason).toBe('custom_roles_off');
   });
 
   test('[-] create a role with an empty name → 4xx', async () => {
@@ -243,13 +245,14 @@ test.describe('meepzo-be — guards for a session outside any organization', () 
     expect(res.status()).toBe(refused);
   });
 
-  test('[-] cannot create a role outside an organization → 422 personal · 403 none', async () => {
+  // A role write is refused 403 `custom_roles_off` before the team-only check, in every mode.
+  test('[-] cannot create a role outside an organization → 403', async () => {
     const token = await sessionToken();
     const res = await api.post(`${API}/tenancy/organization/roles`, {
       headers: bearerHeaders(token, true),
       data: { name: 'Should Fail' },
     });
-    expect(res.status()).toBe(refused);
+    expect(res.status()).toBe(403);
   });
 });
 

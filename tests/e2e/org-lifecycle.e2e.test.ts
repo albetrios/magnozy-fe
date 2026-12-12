@@ -125,6 +125,13 @@ test.describe('Organization lifecycle — rename, role change, removal', () => {
         timeout: 10_000,
       });
       await byTestId(page, 'invite-member-email').fill(inviteeEmail);
+      // A new organization has no Member or Viewer role to preselect: pick one, as a person must.
+      await byTestId(page, 'invite-member-role').click();
+      await page
+        .getByTestId('invite-member-role-panel')
+        .locator('[data-testid^="invite-member-role-option-"]')
+        .first()
+        .click();
       const invite = page.waitForResponse(
         (response) =>
           response.request().method() === 'POST' &&
@@ -169,7 +176,9 @@ test.describe('Organization lifecycle — rename, role change, removal', () => {
       await page.getByRole('menuitemradio', { name: /^Admin$/ }).click();
       await expect(members.getByText(/admin/i).first()).toBeVisible({ timeout: 15_000 });
 
-      // And removes them, through the shared confirm.
+      // And removes them, through the shared confirm. Wait for the role menu to finish closing
+      // first: a click on the trigger while it is still closing toggles the menu shut again.
+      await expect(page.getByRole('menu')).toHaveCount(0);
       await actions.click();
       await byTestId(page, `member-remove-${membershipId}`).click();
       await page.getByTestId('confirm-accept').click({ timeout: 10_000 });

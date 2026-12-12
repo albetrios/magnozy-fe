@@ -43,13 +43,22 @@ async function landInTeamOrganization(
     // where the page's consent handler answers it: once the Settings sheet is open the card sits
     // behind the sheet, where it cannot be clicked.
     // (A plain DOM wait, not an assertion: an assertion runs the handler, which would answer the
-    // card before the wait could see it.)
-    await page.waitForFunction(
-      () => document.querySelector('[data-testid="consent-banner"]') !== null,
-      null,
-      { timeout: 15000 },
-    );
-    await expect(page.getByTestId('consent-banner')).toBeHidden({ timeout: 15000 });
+    // card before the wait could see it.) The handler can also answer it during the Dashboard
+    // assertion above, before this wait starts — then the card is already gone, which is the
+    // state this wait is for, so a card that never shows here is not a failure.
+    const cardShown = await page
+      .waitForFunction(
+        () => document.querySelector('[data-testid="consent-banner"]') !== null,
+        null,
+        { timeout: 15000 },
+      )
+      .then(
+        () => true,
+        () => false,
+      );
+    if (cardShown) {
+      await expect(page.getByTestId('consent-banner')).toBeHidden({ timeout: 15000 });
+    }
     return { slug: org.slug, ownerEmail };
   } finally {
     await api.dispose();
@@ -147,7 +156,7 @@ test.describe('Organization settings', () => {
       { timeout: 15000 },
     );
     await byTestId(page, 'invite-member-submit').click();
-    expect((await invite).postDataJSON()).toMatchObject({ email: recipient });
+    expect((await invite).postDataJSON()).toMatchObject({ emails: [recipient] });
   });
 
   /**
