@@ -158,21 +158,21 @@ rules for the look; **`agent-os/rules/fe-preset-product-design.mdc`** for agents
 
 Nothing sets these at runtime any more; each renders at its default.
 
-| Axis         | Implemented as                            | The launch's value                             |
-| ------------ | ----------------------------------------- | ---------------------------------------------- |
-| Look         | `data-theme` (`theme-init.js`, store)     | `meepzo-aubergine-pastel`                      |
-| Mode         | `.dark` class / store `theme`             | the user's: light (default), dark or system    |
-| Radius       | `--radius-*` (`rounded-xs` … `4xl`)       | `--radius-lg` 0.5rem; every other step derives |
-| Shape        | `[data-shape]` blocks                     | uniform (no attribute)                         |
-| Elevation    | `--elevation-*` / `[data-elevation]`      | the look's shadows (no attribute)              |
-| Contrast     | `[data-contrast]` blocks                  | normal (no attribute)                          |
-| Separation   | `[data-separation]` blocks                | border (no attribute)                          |
-| Density      | `--spacing`                               | Tailwind's 0.25rem                             |
-| Motion       | `--default-transition-*`                  | Tailwind's defaults                            |
-| Focus ring   | `[data-focus]` blocks                     | ring (no attribute)                            |
-| Menu surface | `[data-menu]` blocks                      | default (no attribute)                         |
-| Icons        | `svg.lucide` / `--icon-stroke`            | Lucide, stroke 1.5, `currentColor`             |
-| Layout width | `data-layout-width` / `VITE_LAYOUT_WIDTH` | full, unless the deployment forces another     |
+| Axis         | Implemented as                            | The launch's value                                                                          |
+| ------------ | ----------------------------------------- | ------------------------------------------------------------------------------------------- |
+| Look         | `data-theme` (`theme-init.js`, store)     | `meepzo-aubergine-pastel`                                                                   |
+| Mode         | `.dark` class / store `theme`             | the user's: light (default), dark or system                                                 |
+| Radius       | `--radius-*` (`rounded-xs` … `4xl`)       | sm 10 · md 12 · lg 16 · xl 20 · 2xl 24 · 3xl 28 (px); xs, 2xl–4xl derive from `--radius-lg` |
+| Shape        | `[data-shape]` blocks                     | uniform (no attribute)                                                                      |
+| Elevation    | `--elevation-*` / `[data-elevation]`      | the look's shadows (no attribute)                                                           |
+| Contrast     | `[data-contrast]` blocks                  | normal (no attribute)                                                                       |
+| Separation   | `[data-separation]` blocks                | border (no attribute)                                                                       |
+| Density      | `--spacing`                               | Tailwind's 0.25rem                                                                          |
+| Motion       | `--default-transition-*`                  | Tailwind's defaults                                                                         |
+| Focus ring   | `[data-focus]` blocks                     | ring (no attribute)                                                                         |
+| Menu surface | `[data-menu]` blocks                      | default (no attribute)                                                                      |
+| Icons        | `svg.lucide` / `--icon-stroke`            | Lucide, stroke 1.5, `currentColor`                                                          |
+| Layout width | `data-layout-width` / `VITE_LAYOUT_WIDTH` | full, unless the deployment forces another                                                  |
 
 `pnpm validate:theme-catalog` keeps these docs on the one look — and off the retired
 studio (assertions in `src/shared/theme/catalog-doc.ts`).

@@ -84,7 +84,7 @@
         --color-brand-mark-strong: oklch(0.372 0.154 285);
         --color-canvas: oklch(0.945 0.018 303.4);
         --color-muted: oklch(0.959 0.002 299.1);
-        --radius-lg: 0.5rem;
+        --radius-lg: 1rem;
         background: var(--color-background);
       }
       :where(html.dark) {
@@ -238,12 +238,12 @@
         width: 64px;
         height: 64px;
       }
-      /* Frame 2: the halo — inset −10px, `rounded-3xl`, brand-mark at 18% —
+      /* Frame 2: the halo — inset −10px, `rounded-3xl` (28px), brand-mark at 18% —
          breathes once behind the mark. */
       .app-splash-halo {
         position: absolute;
         inset: -10px;
-        border-radius: calc(var(--radius-lg) * 3);
+        border-radius: calc(var(--radius-lg) * 1.75);
         background: color-mix(in oklab, var(--color-brand-mark) 18%, transparent);
         opacity: 0;
         animation: app-splash-halo 1400ms cubic-bezier(0.2, 0.8, 0.2, 1) 550ms both;

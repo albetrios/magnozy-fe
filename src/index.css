@@ -335,22 +335,23 @@
   --breakpoint-3xl: 120rem;
   --breakpoint-4xl: 160rem;
 
-  /* Radii. `sm`/`md`/`lg`/`xl` are the ones the old Corner radius axis set
-     inline. Every OTHER step DERIVES from `--radius-lg`, so `rounded-xs`,
-     `rounded-2xl`… follow the axis too: left at Tailwind's fixed defaults they
-     kept a 16px corner under radius "None", which is how the dashboard hero
-     stayed round in an otherwise square app. With the default `lg` of 0.5rem
-     these resolve to exactly Tailwind's stock values — nothing moves until the
-     axis does. (A bare `rounded` and `rounded-[…]` are NOT token-backed; the
-     theme-axis gate rejects them in app code.) */
-  --radius-xs: calc(var(--radius-lg) * 0.25);
-  --radius-sm: 0.25rem;
-  --radius-md: 0.375rem;
-  --radius-lg: 0.5rem;
-  --radius-xl: 0.75rem;
-  --radius-2xl: calc(var(--radius-lg) * 2);
-  --radius-3xl: calc(var(--radius-lg) * 3);
-  --radius-4xl: calc(var(--radius-lg) * 4);
+  /* Radii — the launch's consistency standard (prototype H:1049–1056, H:1111;
+     KICKOFF §3.1, over preset.md's stale 14/18): control-sm 10 (`sm`),
+     control 12 (`md`), card-nested 16 (`lg`), card and menus 20 (`xl`),
+     dialogs and the dock 24 (`2xl`), sheets 28 (`3xl`). `sm`/`md`/`xl` are
+     fixed steps; every OTHER step DERIVES from `--radius-lg`, so `rounded-xs`,
+     `rounded-2xl`… follow the axis too (the Sharp shape squares what it reaches
+     by slot). Pills stay `rounded-full` + `data-slot="pill"`. (A bare `rounded`
+     and `rounded-[…]` are NOT token-backed; the theme-axis gate rejects them
+     in app code.) */
+  --radius-xs: calc(var(--radius-lg) * 0.375);
+  --radius-sm: 0.625rem;
+  --radius-md: 0.75rem;
+  --radius-lg: 1rem;
+  --radius-xl: 1.25rem;
+  --radius-2xl: calc(var(--radius-lg) * 1.5);
+  --radius-3xl: calc(var(--radius-lg) * 1.75);
+  --radius-4xl: calc(var(--radius-lg) * 2);
 
   /* Font families */
   --font-sans: 'Hanken Grotesk', ui-sans-serif, system-ui, -apple-system, sans-serif;
@@ -385,6 +386,85 @@
   --animate-reveal: reveal 240ms var(--ease-out-strong) both;
   --animate-fade: fade-in 150ms var(--ease-out-strong) both;
   --animate-sheet-up: sheet-up 260ms var(--ease-sheet) both;
+  /* The launch's motion (prototype `fw-*` keyframes; durations in
+     `src/lib/animations/motion-durations.ts`, KICKOFF §3.5). Each has a
+     reduced-motion variant: the global block below cuts it to an instant. */
+  --animate-menu-pop: menu-pop 160ms var(--ease-out-strong) both;
+  --animate-dialog-pop: menu-pop 220ms var(--ease-out-strong) both;
+  --animate-legal-pop: menu-pop 200ms var(--ease-out-strong) both;
+  --animate-sheet-slide: sheet-slide 340ms var(--ease-pastel) both;
+  --animate-phone-sheet-slide: sheet-slide 280ms var(--ease-pastel) both;
+  --animate-drawer-slide: drawer-in 260ms var(--ease-pastel) both;
+  --animate-toast-drop: toast-drop 280ms var(--ease-pastel) both;
+  --animate-notice-in: notice-in 320ms var(--ease-pastel) both;
+  --animate-rise: rise 350ms var(--ease-out-strong) both;
+  --animate-bob: bob 1100ms ease-in-out infinite alternate;
+  --animate-shimmer: shimmer 1400ms linear infinite;
+
+  @keyframes menu-pop {
+    from {
+      opacity: 0;
+      transform: scale(0.94);
+    }
+    to {
+      opacity: 1;
+      transform: none;
+    }
+  }
+  @keyframes sheet-slide {
+    from {
+      transform: translateY(100%);
+    }
+    to {
+      transform: none;
+    }
+  }
+  @keyframes toast-drop {
+    from {
+      opacity: 0;
+      transform: translateY(12px);
+    }
+    to {
+      opacity: 1;
+      transform: none;
+    }
+  }
+  @keyframes notice-in {
+    from {
+      opacity: 0;
+      transform: translateY(16px) scale(0.97);
+    }
+    to {
+      opacity: 1;
+      transform: none;
+    }
+  }
+  @keyframes rise {
+    from {
+      opacity: 0;
+      transform: translateY(14px);
+    }
+    to {
+      opacity: 1;
+      transform: none;
+    }
+  }
+  @keyframes bob {
+    from {
+      transform: translateY(5px);
+    }
+    to {
+      transform: translateY(-7px);
+    }
+  }
+  @keyframes shimmer {
+    from {
+      background-position: 200% 0;
+    }
+    to {
+      background-position: -200% 0;
+    }
+  }
 
   @keyframes dropdown-in {
     from {
@@ -699,22 +779,32 @@
   --color-link: oklch(0.372 0.154 285);
   --color-link-hover: oklch(0.496 0.217 283.6);
   --color-hard: oklch(0.227 0.048 295.2);
-  /* Elevation (axis `soft`, separation `border`): the design's shadows, the
-     same in both modes, applied to the [data-slot] surfaces below. */
-  --elevation-card: 0 1px 2px oklch(0 0 0 / 0.04), 0 4px 16px -8px oklch(0 0 0 / 0.06);
-  --elevation-panel:
-    0 16px 40px -12px oklch(0 0 0 / 0.22), 0 4px 12px -4px oklch(0 0 0 / 0.08);
-  --elevation-menu:
-    0 10px 15px -3px oklch(0 0 0 / 0.1), 0 4px 6px -4px oklch(0 0 0 / 0.08);
-  --elevation-dialog: 0 24px 64px oklch(0 0 0 / 0.22), 0 4px 12px oklch(0 0 0 / 0.08);
-  --elevation-drawer: -16px 0 40px oklch(0 0 0 / 0.16);
-  --elevation-control: 0 1px 2px oklch(0 0 0 / 0.05);
-  --elevation-close: 0 4px 14px oklch(0 0 0 / 0.18);
-  --elevation-tray: 0 12px 32px oklch(0 0 0 / 0.14);
-  --elevation-fab: 0 10px 28px -8px oklch(0 0 0 / 0.45);
+  /* Elevation (launch preset, H:254, H:1054–1057, H:1133, H:2385; KICKOFF §3.1):
+     flat rows and cards (`--elev-row` none — a border carries the edge), the
+     `pop` shadow on menus and popovers, the `dialog` shadow on dialogs and
+     sheets, and the CTA hard offset shadow (`hard` 2/2, `hard-lg` 3/4) in the
+     ink — black in dark. Shadow tints are the design's rgba(30,23,48) and
+     rgba(20,12,40) as OKLCH. */
+  --elevation-card: none;
+  --elevation-panel: 0 10px 30px oklch(0.227 0.048 295.2 / 0.1);
+  --elevation-menu: 0 10px 30px oklch(0.227 0.048 295.2 / 0.1);
+  --elevation-dialog: 0 30px 80px oklch(0.17 0.05 295 / 0.42);
+  --elevation-sheet: 0 -24px 70px oklch(0.17 0.05 295 / 0.34);
+  --elevation-dock: 0 18px 44px oklch(0.17 0.05 295 / 0.38);
+  --elevation-drawer: -16px 0 40px oklch(0.17 0.05 295 / 0.16);
+  --elevation-control: none;
+  --elevation-close: 0 4px 14px oklch(0.17 0.05 295 / 0.18);
+  --elevation-tray: 0 10px 30px oklch(0.227 0.048 295.2 / 0.1);
+  --elevation-fab: 3px 4px 0 var(--color-hard);
+  --elevation-hard: 2px 2px 0 var(--color-hard);
+  --elevation-hard-lg: 3px 4px 0 var(--color-hard);
+  /* Decorative background glows (H:254–255): mint top-end, blush bottom-start.
+     Not tokens a component paints with — the `bg-app-glows` utility reads them. */
+  --glow-mint: oklch(0.894 0.071 159 / 0.55);
+  --glow-blush: oklch(0.874 0.073 359.3 / 0.45);
 }
 [dir='rtl'][data-theme='meepzo-aubergine-pastel'] {
-  --elevation-drawer: 16px 0 40px oklch(0 0 0 / 0.16);
+  --elevation-drawer: 16px 0 40px oklch(0.17 0.05 295 / 0.16);
 }
 /* Dark is screen-only, as in the design: printing always uses the light
    tokens. Brand, overlay and the product accents (count pills, paused dot,
@@ -782,6 +872,12 @@
     --color-link: oklch(0.908 0.051 297.7);
     --color-link-hover: oklch(0.834 0.093 295.4);
     --color-hard: oklch(0 0 0);
+    --elevation-panel: 0 10px 30px oklch(0 0 0 / 0.45);
+    --elevation-menu: 0 10px 30px oklch(0 0 0 / 0.45);
+    --elevation-tray: 0 10px 30px oklch(0 0 0 / 0.45);
+    --elevation-dialog: 0 30px 80px oklch(0 0 0 / 0.6);
+    --glow-mint: oklch(0.894 0.071 159 / 0.1);
+    --glow-blush: oklch(0.874 0.073 359.3 / 0.08);
   }
   /* Light-pinned panels (the bulk-actions bar, the photo viewer, photo
      captions): in dark mode they keep the light ramp — the light preset's
@@ -902,6 +998,9 @@
   --ease-out-strong: cubic-bezier(0.23, 1, 0.32, 1);
   --ease-in-out-strong: cubic-bezier(0.77, 0, 0.175, 1);
   --ease-sheet: cubic-bezier(0.32, 0.72, 0, 1);
+  /* The launch's "pastel" curve — sheets, toasts and notices (H:1133, H:4642,
+     H:8099). */
+  --ease-pastel: cubic-bezier(0.2, 0.8, 0.2, 1);
 }
 
 :root {
@@ -1709,9 +1808,12 @@
   z-index: 40;
 }
 
-/* ── Accessibility: honour reduced-motion globally ──
-   Users who set "reduce motion" get a near-instant, motion-free experience
-   (page fades, overlay transitions and hover lifts are neutralised). */
+/* ── Accessibility: honour reduced motion globally ──
+   Reduced motion is the OS setting OR the in-app "Reduce motion" switch (D62):
+   `useThemeStore` (and `theme-init.js`, pre-paint) puts `data-reduce-motion`
+   on <html> when the switch is on. Either way users get a near-instant,
+   motion-free experience (page fades, overlay transitions, hover lifts). The
+   two selectors must stay in step — `prefersReducedMotion()` reads both. */
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,
@@ -1726,5 +1828,49 @@
   [data-slot='spinner'] {
     animation-duration: 2.4s !important;
     animation-iteration-count: infinite !important;
+  }
+}
+:root[data-reduce-motion] *,
+:root[data-reduce-motion] *::before,
+:root[data-reduce-motion] *::after {
+  animation-duration: 0.01ms !important;
+  animation-iteration-count: 1 !important;
+  transition-duration: 0.01ms !important;
+  scroll-behavior: auto !important;
+}
+:root[data-reduce-motion] [data-slot='spinner'] {
+  animation-duration: 2.4s !important;
+  animation-iteration-count: infinite !important;
+}
+
+/* ── Decorative background glows (launch preset, H:254–255) ──
+   Mint from the top end, blush from the bottom start, over the page colour —
+   a layer, not a token a component paints with. RTL mirrors the corners. */
+@utility bg-app-glows {
+  background:
+    radial-gradient(
+      700px 420px at 96% -8%,
+      var(--glow-mint, transparent),
+      transparent 62%
+    ),
+    radial-gradient(
+      640px 420px at -6% 104%,
+      var(--glow-blush, transparent),
+      transparent 60%
+    ),
+    var(--color-background);
+  &:where([dir='rtl'] *, [dir='rtl']) {
+    background:
+      radial-gradient(
+        700px 420px at 4% -8%,
+        var(--glow-mint, transparent),
+        transparent 62%
+      ),
+      radial-gradient(
+        640px 420px at 106% 104%,
+        var(--glow-blush, transparent),
+        transparent 60%
+      ),
+      var(--color-background);
   }
 }
