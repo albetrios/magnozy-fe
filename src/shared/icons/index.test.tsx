@@ -112,3 +112,46 @@ describe('local brand marks follow the icon axes', () => {
     },
   );
 });
+
+/** The filled brand glyphs (Simple Icons) — coloured by a `text-mark-*` token. */
+const FILLED_MARKS = [
+  { name: 'MetaMark', Mark: icons.MetaMark },
+  { name: 'FacebookMark', Mark: icons.FacebookMark },
+  { name: 'MessengerMark', Mark: icons.MessengerMark },
+  { name: 'InstagramGlyph', Mark: icons.InstagramGlyph },
+];
+
+describe('filled brand marks (launch §3.4)', () => {
+  it.each(FILLED_MARKS)(
+    'draws $name filled with currentColor, decorative',
+    ({ Mark }) => {
+      const { container } = render(<Mark className="text-mark-meta size-4" />);
+      const svg = container.querySelector('svg');
+      expect(svg).toHaveAttribute('fill', 'currentColor');
+      expect(svg).toHaveAttribute('aria-hidden', 'true');
+      expect(svg).toHaveClass('size-4', 'text-mark-meta');
+    },
+  );
+
+  it('draws the Google G in four token colours, no hex', () => {
+    const { container } = render(<icons.GoogleMark />);
+    const fills = [...container.querySelectorAll('path')].map((path) =>
+      path.getAttribute('class'),
+    );
+    expect(fills).toEqual([
+      'fill-mark-google-red',
+      'fill-mark-google-blue',
+      'fill-mark-google-yellow',
+      'fill-mark-google-green',
+    ]);
+    expect(container.innerHTML).not.toMatch(/#[0-9a-f]{6}/i);
+  });
+
+  it.each([...FILLED_MARKS, { name: 'GoogleMark', Mark: icons.GoogleMark }])(
+    'has no axe violations for $name',
+    async ({ Mark }) => {
+      const { container } = render(<Mark />);
+      expect(await axe(container)).toHaveNoViolations();
+    },
+  );
+});

@@ -202,6 +202,16 @@
   --color-channel-instagram-tint: oklch(0.95 0.03 350);
   --color-channel-instagram-foreground: oklch(0.48 0.13 350);
   --color-now-indicator: oklch(0.62 0.18 25);
+  /* Brand marks (third-party trademark colours, the same in every look and
+     mode): `text-mark-*` on the mono marks, `fill-mark-google-*` on the G. */
+  --color-mark-google-red: oklch(0.626 0.206 29.1);
+  --color-mark-google-blue: oklch(0.63 0.18 260);
+  --color-mark-google-yellow: oklch(0.83 0.17 84);
+  --color-mark-google-green: oklch(0.648 0.16 148.5);
+  --color-mark-facebook: oklch(0.564 0.24 261.2);
+  --color-mark-meta: oklch(0.564 0.24 261.2);
+  --color-mark-messenger: oklch(0.59 0.274 302.5);
+  --color-mark-instagram: oklch(0.639 0.256 9.6);
   /* Product accents (launch preset, KICKOFF §3.1): the switch's on fill, the
      live-soft tint, the nav count pills (live = lilac-grey, unread = pink),
      the paused status dot (decorative — its label carries the meaning, D21),
