@@ -30,7 +30,7 @@ describe('BulkDialogs', () => {
         scheduleDeletion={scheduleDeletion}
       />,
     );
-    fireEvent.click(await screen.findByTestId('confirm-dialog-accept'));
+    fireEvent.click(await screen.findByTestId('confirm-accept'));
     expect(scheduleDeletion).toHaveBeenCalledWith(
       expect.objectContaining({ ids: ['ct_1'] }),
     );

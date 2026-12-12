@@ -34,7 +34,7 @@ describe('ContactActions', () => {
     );
     fireEvent.click(await screen.findByTestId('contact-delete'));
     expect(onDelete).not.toHaveBeenCalled();
-    fireEvent.click(await screen.findByTestId('confirm-dialog-accept'));
+    fireEvent.click(await screen.findByTestId('confirm-accept'));
     expect(onDelete).toHaveBeenCalled();
   });
 

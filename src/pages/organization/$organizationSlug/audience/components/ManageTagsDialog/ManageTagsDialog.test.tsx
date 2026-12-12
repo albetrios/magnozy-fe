@@ -1,4 +1,4 @@
-import { fireEvent, screen } from '@testing-library/react';
+import { fireEvent, screen, waitFor } from '@testing-library/react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { useOrganizationStore } from '@/shared/store/useOrganizationStore/index.ts';
@@ -35,7 +35,10 @@ describe('ManageTagsDialog', () => {
     );
     expect(await screen.findByTestId('audience-tag-vip')).toBeInTheDocument();
     fireEvent.click(screen.getByRole('radio', { name: 'Blue' }));
-    expect(updateContactTag).toHaveBeenCalledWith('ctg_1', { color: 'blue' });
+    // The mutation runs its function a tick after the click.
+    await waitFor(() =>
+      expect(updateContactTag).toHaveBeenCalledWith('ctg_1', { color: 'blue' }),
+    );
   });
 
   it('shows a viewer the tags without actions', async () => {
