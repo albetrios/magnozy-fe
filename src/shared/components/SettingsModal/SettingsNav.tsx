@@ -162,26 +162,7 @@ export function SettingsNav({
         className="flex flex-col"
         data-testid="settings-nav-list"
       >
-        {matches.length === 0 ? (
-          <div
-            className="flex flex-col items-start gap-2 p-3"
-            data-testid="settings-nav-empty"
-            role="status"
-          >
-            <p className="text-muted-foreground text-[0.84375rem]">
-              {t(SETTINGS_KEYS.frame.searchEmpty)}
-            </p>
-            <Button
-              type="button"
-              variant="outline"
-              size="sm"
-              onClick={() => setQuery('')}
-              data-testid="settings-search-clear"
-            >
-              {t(SETTINGS_KEYS.nav.clearSearch)}
-            </Button>
-          </div>
-        ) : null}
+        {matches.length === 0 ? <NavSearchEmpty onClear={() => setQuery('')} /> : null}
         {visible.map((group) => (
           <div key={group.scope}>
             <p
@@ -273,6 +254,31 @@ export function SettingsNav({
         ))}
       </nav>
     </aside>
+  );
+}
+
+/** No section matched the query: say so, and offer the way back to the full list. */
+function NavSearchEmpty({ onClear }: { onClear: () => void }) {
+  const { t } = useTranslation(SETTINGS_NS);
+  return (
+    <div
+      className="flex flex-col items-start gap-2 p-3"
+      data-testid="settings-nav-empty"
+      role="status"
+    >
+      <p className="text-muted-foreground text-[0.84375rem]">
+        {t(SETTINGS_KEYS.frame.searchEmpty)}
+      </p>
+      <Button
+        type="button"
+        variant="outline"
+        size="sm"
+        onClick={onClear}
+        data-testid="settings-search-clear"
+      >
+        {t(SETTINGS_KEYS.nav.clearSearch)}
+      </Button>
+    </div>
   );
 }
 

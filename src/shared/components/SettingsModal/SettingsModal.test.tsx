@@ -4,13 +4,12 @@ import type { ReactNode } from 'react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import type { OrganizationPermission } from '@/core/rbac/policies.ts';
+import i18n from '@/lib/i18n/i18n.ts';
 import type { AuthUser } from '@/shared/auth/types.ts';
 import { useAuthStore } from '@/shared/store/useAuthStore/index.ts';
 import { useOrganizationStore } from '@/shared/store/useOrganizationStore/index.ts';
 import { axeForDialog } from '@/tests/utils/axe-for-dialog.ts';
 import { renderWithProviders } from '@/tests/utils/renderWithProviders.tsx';
-
-import i18n from '@/lib/i18n/i18n.ts';
 
 import { SETTINGS_KEYS, SETTINGS_NS } from './settings.constants.ts';
 import { SettingsModal } from './SettingsModal.tsx';

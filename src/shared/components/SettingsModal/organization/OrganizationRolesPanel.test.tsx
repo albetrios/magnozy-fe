@@ -27,8 +27,8 @@ vi.mock('@/shared/hooks/useMeContext/index.ts', () => ({
   }),
 }));
 
-import { roleScore } from './roles/roles-matrix.ts';
 import { OrganizationRolesPanel } from './OrganizationRolesPanel.tsx';
+import { roleScore } from './roles/roles-matrix.ts';
 
 const R = SETTINGS_KEYS.panels.roles.page;
 const P = SETTINGS_KEYS.panels.members.page;
