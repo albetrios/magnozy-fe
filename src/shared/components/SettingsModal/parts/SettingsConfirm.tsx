@@ -1,0 +1,153 @@
+import { type ReactNode, useState } from 'react';
+
+import { cn } from '@/lib/utils.ts';
+import {
+  ResponsiveDialog,
+  ResponsiveDialogBody,
+  ResponsiveDialogContent,
+  ResponsiveDialogDescription,
+  ResponsiveDialogFooter,
+  ResponsiveDialogTitle,
+} from '@/shared/components/ResponsiveDialog/index.ts';
+import { Button } from '@/shared/components/ui/button.tsx';
+import type { AppIcon } from '@/shared/icons/index.ts';
+
+import { settingsTileTone } from './settings-tile-tones.ts';
+
+/** Props of {@link SettingsConfirm}. */
+export interface SettingsConfirmProps {
+  open: boolean;
+  onOpenChange: (open: boolean) => void;
+  title: string;
+  body?: ReactNode;
+  /** The sticker icon above the title (H:2920). */
+  icon?: AppIcon;
+  /** The sticker's pastel, by palette index. */
+  tone?: number;
+  primaryLabel: string;
+  onPrimary: () => void | Promise<void>;
+  /** A solid destructive primary — only in delete confirmations. */
+  danger?: boolean;
+  /** The secondary (Cancel); `null` hides it (recovery codes, H:7584). */
+  secondaryLabel?: string | null;
+  /** A third, alternative action between the two (H:2928). */
+  altLabel?: string;
+  onAlt?: () => void;
+  /** The primary stays off until this is true (typed-name match, H:7900). */
+  primaryEnabled?: boolean;
+  /** Not closable by overlay or Esc (secrets, D64; busy billing, B3). */
+  locked?: boolean;
+  children?: ReactNode;
+  testId: string;
+}
+
+/**
+ * The settings confirm card (H:2917–2934; md:settings-profile.md:47–55): a centred
+ * 450px alertdialog — sticker, 20px Bricolage title, 15px body, any input or code
+ * block, then [secondary][alt][primary] at 44px, each `flex 1 1 140px` — and a bottom
+ * sheet on a phone (H:564–567). The primary shows a spinner while its promise runs
+ * and the card stays open if it rejects.
+ */
+export function SettingsConfirm({
+  open,
+  onOpenChange,
+  title,
+  body,
+  icon: Icon,
+  tone = 0,
+  primaryLabel,
+  onPrimary,
+  danger = false,
+  secondaryLabel,
+  altLabel,
+  onAlt,
+  primaryEnabled = true,
+  locked = false,
+  children,
+  testId,
+}: SettingsConfirmProps) {
+  const [busy, setBusy] = useState(false);
+  const run = async () => {
+    setBusy(true);
+    try {
+      await onPrimary();
+    } catch {
+      // The caller reports its own error; the card stays open for a retry.
+    } finally {
+      setBusy(false);
+    }
+  };
+  return (
+    <ResponsiveDialog
+      open={open}
+      onOpenChange={(next) => {
+        if (!next && (locked || busy)) return;
+        onOpenChange(next);
+      }}
+    >
+      <ResponsiveDialogContent
+        role="alertdialog"
+        data-testid={testId}
+        className="sm:max-w-112.5 sm:rounded-3xl sm:p-7"
+      >
+        {Icon ? (
+          <span
+            aria-hidden="true"
+            className={cn(
+              'mx-5 inline-flex size-12 -rotate-5 items-center justify-center rounded-lg sm:mx-0',
+              settingsTileTone(tone),
+            )}
+          >
+            <Icon className="size-5.5" />
+          </span>
+        ) : null}
+        <ResponsiveDialogTitle className="font-heading mt-4 text-xl leading-[1.15] font-extrabold tracking-[-0.03em]">
+          {title}
+        </ResponsiveDialogTitle>
+        {body ? (
+          <ResponsiveDialogDescription className="text-muted-foreground mt-2.5 text-[0.9375rem] leading-[1.55]">
+            {body}
+          </ResponsiveDialogDescription>
+        ) : null}
+        {children ? (
+          <ResponsiveDialogBody className="mt-3.5">{children}</ResponsiveDialogBody>
+        ) : null}
+        <ResponsiveDialogFooter className="mt-5.5 gap-2.5 border-t-0 [&>*]:min-h-11 [&>*]:flex-[1_1_8.75rem]">
+          {secondaryLabel === null ? null : (
+            <Button
+              type="button"
+              variant="outline"
+              onClick={() => onOpenChange(false)}
+              disabled={busy}
+              data-testid={`${testId}-cancel`}
+            >
+              {secondaryLabel}
+            </Button>
+          )}
+          {altLabel && onAlt ? (
+            <Button
+              type="button"
+              variant="outline"
+              onClick={onAlt}
+              disabled={busy}
+              data-testid={`${testId}-alt`}
+            >
+              {altLabel}
+            </Button>
+          ) : null}
+          <Button
+            type="button"
+            variant={danger ? 'destructive' : 'default'}
+            onClick={() => void run()}
+            disabled={!primaryEnabled || busy}
+            isLoading={busy}
+            data-testid={`${testId}-confirm`}
+            className={cn(!primaryEnabled && 'opacity-45')}
+          >
+            {primaryLabel}
+          </Button>
+        </ResponsiveDialogFooter>
+      </ResponsiveDialogContent>
+    </ResponsiveDialog>
+  );
+}

@@ -267,7 +267,32 @@
       "privacyDescription": "Configuración de cookies de este navegador. Los cambios se aplican al instante.",
       "consentSavedOn": "Guardado el {{date}}",
       "consentUnanswered": "Aún sin responder",
-      "privacyPolicyLink": "Política de privacidad"
+      "privacyPolicyLink": "Política de privacidad",
+      "copy": "Copy",
+      "copied": "Account ID copied",
+      "copyIdAria": "Copy account ID",
+      "changeEmailAction": "Change email",
+      "roleIn": "In {{workspace}}",
+      "signInAutomatic": "The one I used last",
+      "signInChipsLabel": "Open this workspace first",
+      "deleteOwnerSub": "You own {{workspace}}. Transfer ownership or delete the workspace first.",
+      "deleted": "Your account was deleted.",
+      "blockTitle": "Transfer or delete your workspace first",
+      "blockBody": "You own {{workspace}}, a team workspace. Give it a new owner, or delete it, before you delete your account.",
+      "blockTransfer": "Transfer ownership",
+      "blockDelete": "Delete workspace",
+      "changeEmail": {
+        "title": "Change your email",
+        "body": "Enter the new address. We'll send a 6-digit code to it, and your email changes once you enter the code.",
+        "label": "New email",
+        "send": "Send code",
+        "cancel": "Cancel",
+        "codeTitle": "Check your new inbox",
+        "codeBody": "Enter the 6-digit code we sent to {{email}}.",
+        "codeLabel": "6-digit code",
+        "confirm": "Change email",
+        "changed": "Email changed"
+      }
     },
     "general": {
       "namePlaceholder": "Acme Inc.",
