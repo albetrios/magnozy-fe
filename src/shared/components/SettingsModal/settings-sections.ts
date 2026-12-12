@@ -1,14 +1,17 @@
 import type { LucideIcon } from '@/shared/icons/index.ts';
 import {
-  Bell,
   Building,
   CreditCard,
-  MonitorSmartphone,
-  Plug,
+  Crown,
+  Hash,
+  Key,
+  LinkIcon,
+  Mail,
+  Monitor,
+  Palette,
+  ScrollText,
   Shield,
-  ShieldCheck,
   User,
-  UserCog,
   Users,
 } from '@/shared/icons/index.ts';
 import type { OrganizationType } from '@/shared/tenancy/me-context.ts';
@@ -19,47 +22,71 @@ import {
 } from './settings.constants.ts';
 
 /**
- * Settings registry — two scopes, one modal (routing-and-tenancy.md §7).
- * Account sections need a signed-in user; organization sections also need
- * organization context and an org type that has them. Either scope may carry a
- * permission gate (settings-permissions.ts) — `integrations` is an account
- * section that still requires `api-key:read`.
+ * Settings registry — two scopes, one modal (routing-and-tenancy.md §7; launch
+ * D22). "You" (`account`) holds the signed-in person's own settings; "Workspace"
+ * (`organization`) holds the active workspace's. Either scope may carry a
+ * permission gate (settings-permissions.ts).
  */
 export type SettingsScope = 'account' | 'organization';
 
-/** A section of the Account settings scope — reachable in every workspace, personal or team. */
-export type AccountSettingsSection =
-  | 'profile'
-  | 'account'
-  | 'security'
-  | 'notifications'
-  | 'sessions'
+/** A section of the "You" scope — reachable in every workspace, personal or team. */
+export type AccountScopeSection =
+  'profile' | 'account' | 'security' | 'sessions' | 'notifications' | 'appearance';
+
+/**
+ * Section names that only survive as hash aliases: `account/billing` (billing moved to
+ * the workspace scope, D22) and `…/integrations` (now `api-keys`). {@link parseSettingsHash}
+ * maps them to their new homes, so an old link — or a caller not yet moved — still lands.
+ */
+export type LegacySettingsSectionAlias = 'billing' | 'integrations';
+
+/**
+ * What a caller may put after `#settings/account/`: a "You" section, or a legacy alias
+ * the modal rewrites to its new home.
+ */
+export type AccountSettingsSection = AccountScopeSection | LegacySettingsSectionAlias;
+
+/** A section of the "Workspace" scope. */
+export type OrganizationSettingsSection =
+  | 'general'
+  | 'members'
+  | 'roles'
   | 'billing'
-  | 'integrations';
+  | 'api-keys'
+  | 'audit-log'
+  | 'connected-accounts';
 
-/** A section of the Organization settings scope — TEAM workspaces only. */
-export type OrganizationSettingsSection = 'general' | 'members' | 'roles';
+export type SettingsSection = AccountScopeSection | OrganizationSettingsSection;
 
-export type SettingsSection = AccountSettingsSection | OrganizationSettingsSection;
+/** Any section name a settings hash may carry, the aliases included. */
+export type SettingsHashSection = SettingsSection | LegacySettingsSectionAlias;
 
-/** A fully-qualified settings location: scope + section. */
+/** A fully-qualified settings location: scope + section (+ a detail id). */
 export interface SettingsSectionRef {
   scope: SettingsScope;
   section: SettingsSection;
+  /**
+   * The third hash segment — only the connected-account detail page uses it
+   * (`#settings/organization/connected-accounts/<accountId>`, D22).
+   */
+  detail?: string;
 }
 
 export const SECTIONS_BY_SCOPE: Record<SettingsScope, readonly SettingsSection[]> = {
-  account: [
-    'profile',
-    'account',
-    'security',
-    'notifications',
-    'sessions',
+  account: ['profile', 'account', 'security', 'sessions', 'notifications', 'appearance'],
+  organization: [
+    'general',
+    'members',
+    'roles',
     'billing',
-    'integrations',
+    'api-keys',
+    'audit-log',
+    'connected-accounts',
   ],
-  organization: ['general', 'members', 'roles'],
 };
+
+/** The sections whose page has a detail child (a third hash segment). */
+export const SECTIONS_WITH_DETAIL: readonly SettingsSection[] = ['connected-accounts'];
 
 export const DEFAULT_SETTINGS: SettingsSectionRef = {
   scope: 'account',
@@ -67,25 +94,32 @@ export const DEFAULT_SETTINGS: SettingsSectionRef = {
 };
 
 /**
- * Organization sections available per org type. **Team** organizations get the management
- * set; a **personal** workspace gets none, so the whole "Organization" group drops out of
- * the nav there (`visibleSettingsNavGroups` discards empty groups).
- *
- * @remarks
- * Integrations is deliberately absent from both: it is an **account** section now. It was
- * briefly an organization section listed for personal workspaces too, which produced a dead
- * nav entry — `isSettingsSectionAvailable` refuses every organization-scope section while
- * the active workspace is PERSONAL, so the item rendered and then bounced to a fallback
- * when clicked. Filing it under Account keeps API keys reachable from a personal workspace
- * (meepzo-be's api-key routes are organization-scope `both` and every owner holds
- * `api-key:*`) without claiming a personal workspace has organization settings.
+ * Workspace sections available per org type. A **team** workspace gets them all. A
+ * **personal** workspace keeps hiding the team-management sections (D61) but keeps
+ * Billing and API keys: both were "You" sections before the launch moved them to the
+ * workspace scope (D22), and a personal workspace still has a plan and keys of its own
+ * (meepzo-be's subscription and api-key routes are organization-scope `both`).
  *
  * Permission gating (settings-permissions.ts) still applies on top.
  */
 export function sectionsForOrgType(
   type: OrganizationType,
 ): readonly OrganizationSettingsSection[] {
-  return type === 'TEAM' ? ['general', 'members', 'roles'] : [];
+  return type === 'TEAM'
+    ? SECTIONS_BY_SCOPE.organization.filter(isOrganizationSection)
+    : PERSONAL_WORKSPACE_SECTIONS;
+}
+
+/** The workspace sections a personal workspace (or a personal-only deployment) keeps. */
+export const PERSONAL_WORKSPACE_SECTIONS: readonly OrganizationSettingsSection[] = [
+  'billing',
+  'api-keys',
+];
+
+function isOrganizationSection(
+  section: SettingsSection,
+): section is OrganizationSettingsSection {
+  return (SECTIONS_BY_SCOPE.organization as readonly string[]).includes(section);
 }
 
 /** One openable destination in the Settings nav (and in the command palette). */
@@ -104,6 +138,11 @@ export interface SettingsNavGroup {
   items: readonly SettingsNavItem[];
 }
 
+/**
+ * The rail, in the design's order (H:7550–7552): You — Profile, Account, Security,
+ * Sessions, Email notifications, Appearance; Workspace — General, Members, Roles,
+ * Billing & plan, API keys, Audit log, Connected accounts.
+ */
 export const SETTINGS_NAV: readonly SettingsNavGroup[] = [
   {
     scope: 'account',
@@ -114,13 +153,13 @@ export const SETTINGS_NAV: readonly SettingsNavGroup[] = [
         section: 'profile',
         labelKey: SETTINGS_SECTION_LABEL_KEYS.profile,
         icon: User,
-        keywords: ['profile', 'name', 'bio', 'avatar', 'timezone', 'location'],
+        keywords: ['profile', 'name', 'photo', 'avatar', 'title'],
       },
       {
         scope: 'account',
         section: 'account',
-        labelKey: SETTINGS_GROUP_LABEL_KEYS.account,
-        icon: UserCog,
+        labelKey: SETTINGS_SECTION_LABEL_KEYS.account,
+        icon: Hash,
         keywords: [
           'account',
           'id',
@@ -128,13 +167,9 @@ export const SETTINGS_NAV: readonly SettingsNavGroup[] = [
           'role',
           'delete',
           'privacy',
-          'analytics',
-          'cookies',
           'consent',
           'default workspace',
           'sign in',
-          'sign-in',
-          'start',
         ],
       },
       {
@@ -142,43 +177,28 @@ export const SETTINGS_NAV: readonly SettingsNavGroup[] = [
         section: 'security',
         labelKey: SETTINGS_SECTION_LABEL_KEYS.security,
         icon: Shield,
-        keywords: ['security', 'mfa', 'two-factor', 'passkey', 'password'],
-      },
-      {
-        scope: 'account',
-        section: 'notifications',
-        labelKey: SETTINGS_SECTION_LABEL_KEYS.notifications,
-        icon: Bell,
-        keywords: ['notifications', 'email', 'alerts', 'push'],
+        keywords: ['security', 'two-factor', '2fa', 'passkey', 'google', 'trusted'],
       },
       {
         scope: 'account',
         section: 'sessions',
         labelKey: SETTINGS_SECTION_LABEL_KEYS.sessions,
-        icon: MonitorSmartphone,
+        icon: Monitor,
         keywords: ['sessions', 'devices', 'sign out', 'active'],
       },
       {
         scope: 'account',
-        section: 'billing',
-        labelKey: SETTINGS_SECTION_LABEL_KEYS.billing,
-        icon: CreditCard,
-        keywords: [
-          'billing',
-          'plan',
-          'subscription',
-          'invoices',
-          'payment',
-          'usage',
-          'seats',
-        ],
+        section: 'notifications',
+        labelKey: SETTINGS_SECTION_LABEL_KEYS.notifications,
+        icon: Mail,
+        keywords: ['notifications', 'email', 'alerts'],
       },
       {
         scope: 'account',
-        section: 'integrations',
-        labelKey: SETTINGS_SECTION_LABEL_KEYS.integrations,
-        icon: Plug,
-        keywords: ['integrations', 'webhooks', 'api keys', 'connect'],
+        section: 'appearance',
+        labelKey: SETTINGS_SECTION_LABEL_KEYS.appearance,
+        icon: Palette,
+        keywords: ['appearance', 'theme', 'dark', 'light', 'motion', 'language'],
       },
     ],
   },
@@ -191,21 +211,49 @@ export const SETTINGS_NAV: readonly SettingsNavGroup[] = [
         section: 'general',
         labelKey: SETTINGS_SECTION_LABEL_KEYS.general,
         icon: Building,
-        keywords: ['organization', 'name', 'slug', 'general'],
+        keywords: ['workspace', 'name', 'logo', 'transfer', 'general'],
       },
       {
         scope: 'organization',
         section: 'members',
         labelKey: SETTINGS_SECTION_LABEL_KEYS.members,
         icon: Users,
-        keywords: ['members', 'invitations', 'people', 'team'],
+        keywords: ['members', 'invite', 'people', 'team'],
       },
       {
         scope: 'organization',
         section: 'roles',
         labelKey: SETTINGS_SECTION_LABEL_KEYS.roles,
-        icon: ShieldCheck,
-        keywords: ['roles', 'permissions', 'rbac'],
+        icon: Crown,
+        keywords: ['roles', 'permissions'],
+      },
+      {
+        scope: 'organization',
+        section: 'billing',
+        labelKey: SETTINGS_SECTION_LABEL_KEYS.billing,
+        icon: CreditCard,
+        keywords: ['billing', 'plan', 'subscription', 'invoices', 'payment', 'card'],
+      },
+      {
+        scope: 'organization',
+        section: 'api-keys',
+        labelKey: SETTINGS_SECTION_LABEL_KEYS['api-keys'],
+        icon: Key,
+        keywords: ['api keys', 'api', 'webhooks', 'integrations'],
+      },
+      {
+        scope: 'organization',
+        section: 'audit-log',
+        labelKey: SETTINGS_SECTION_LABEL_KEYS['audit-log'],
+        icon: ScrollText,
+        keywords: ['audit', 'log', 'history', 'changes'],
+      },
+      {
+        scope: 'organization',
+        section: 'connected-accounts',
+        labelKey: SETTINGS_SECTION_LABEL_KEYS['connected-accounts'],
+        icon: LinkIcon,
+        keywords: ['connected', 'instagram', 'accounts', 'meta', 'ads'],
       },
     ],
   },

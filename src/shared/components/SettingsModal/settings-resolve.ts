@@ -6,7 +6,7 @@ import type {
   OrganizationSettingsSection,
   SettingsSectionRef,
 } from './settings-sections.ts';
-import { sectionsForOrgType } from './settings-sections.ts';
+import { PERSONAL_WORKSPACE_SECTIONS, sectionsForOrgType } from './settings-sections.ts';
 
 export interface SettingsResolveContext {
   hasOrganizationContext: boolean;
@@ -28,22 +28,13 @@ export function isSettingsSectionAvailable(
 
   if (ref.scope !== 'organization') return true;
 
-  if (!ctx.teamOrganizations) return false;
-
   if (!ctx.hasOrganizationContext) return false;
 
-  if (ctx.orgType === 'PERSONAL') return false;
+  const section = ref.section as OrganizationSettingsSection;
+  if (!ctx.teamOrganizations) return PERSONAL_WORKSPACE_SECTIONS.includes(section);
 
-  if (ctx.orgType === 'TEAM') {
-    return sectionsForOrgType('TEAM').includes(
-      ref.section as OrganizationSettingsSection,
-    );
-  }
+  if (ctx.orgType) return sectionsForOrgType(ctx.orgType).includes(section);
 
-  // Org type still loading — keep the hash until me/context resolves (team
-  // deployments). The caller must not RENDER on this answer: SettingsModal
-  // holds a skeleton until the context is in, so a deep link never opens the
-  // members panel and then swaps it for a fallback section (SET-15).
   return true;
 }
 

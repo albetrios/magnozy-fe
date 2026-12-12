@@ -21,6 +21,7 @@ vi.mock('@/shared/notify/index.ts', () => ({
 
 const PASSKEY = {
   id: 'pk_1',
+  name: null,
   synced: true,
   createdAt: '2026-02-10T10:00:00.000Z',
   lastUsedAt: null,

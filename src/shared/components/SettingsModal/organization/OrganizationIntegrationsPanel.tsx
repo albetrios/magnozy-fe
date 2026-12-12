@@ -1,12 +1,9 @@
 import { useState } from 'react';
-import { Trans, useTranslation } from 'react-i18next';
+import { useTranslation } from 'react-i18next';
 
-import { isListStale, listRefreshClass } from '@/lib/list-refresh.ts';
-import type { ApiKey } from '@/shared/api/organization-contracts.ts';
 import type { Webhook, WebhookTestResult } from '@/shared/api/webhook-contracts.ts';
 import { ConfirmDialog } from '@/shared/components/ConfirmDialog/index.ts';
 import { EmptyState } from '@/shared/components/EmptyState/index.ts';
-import { FormattedDate } from '@/shared/components/FormattedDate/index.ts';
 import { PanelSkeleton } from '@/shared/components/PanelSkeleton/index.ts';
 import { RetryError } from '@/shared/components/RetryError/index.ts';
 import {
@@ -16,6 +13,8 @@ import {
   settingsRowActionClass,
   SettingsRowTile,
 } from '@/shared/components/SettingsCard/index.ts';
+import { ApiKeysSections } from '@/shared/components/SettingsModal/organization/api-keys/ApiKeysSections.tsx';
+import { SettingsPageBody } from '@/shared/components/SettingsModal/parts/index.ts';
 import {
   SETTINGS_KEYS,
   SETTINGS_NS,
@@ -23,9 +22,7 @@ import {
 import { INTEGRATIONS_WEBHOOKS_CHECK } from '@/shared/components/SettingsModal/settings-permissions.ts';
 import { SettingsSectionHeader } from '@/shared/components/SettingsModal/SettingsPanelShell.tsx';
 import { Button } from '@/shared/components/ui/button.tsx';
-import { useApiKeys, useRevokeApiKey } from '@/shared/hooks/useApiKeys/index.ts';
-import { useAccessResolved, useCan } from '@/shared/hooks/useCan/index.ts';
-import { useDebouncedSearch } from '@/shared/hooks/useDebouncedValue/index.ts';
+import { useCan } from '@/shared/hooks/useCan/index.ts';
 import {
   useDeleteWebhook,
   useTestWebhook,
@@ -34,7 +31,6 @@ import {
 import {
   Eye,
   LinkIcon,
-  Lock,
   Plug,
   Plus,
   SlidersHorizontal,
@@ -42,25 +38,8 @@ import {
   Zap,
 } from '@/shared/icons/index.ts';
 
-import { ApiKeyCreateDialog } from './ApiKeyCreateDialog.tsx';
-import {
-  DEFAULT_ORG_LIST_SORT,
-  type OrgListSortPreset,
-  orgListSortToParams,
-} from './org-list-sort.ts';
-import { OrgListControls } from './OrgListControls.tsx';
 import { WebhookDeliveryAttemptsDialog } from './WebhookDeliveryAttemptsDialog.tsx';
 import { WebhookFormDialog } from './WebhookFormDialog.tsx';
-
-/**
- * Write access to API keys. Gated on the permission meepzo-be actually enforces on
- * `POST`/`DELETE /tenancy/organization/api-keys` — `api-key:manage`, not `role:manage`.
- * Deliberately NOT `teamOrganizationOnly`: those routes are organization-scope `both` and a
- * personal owner holds the api-key codes, so a personal workspace can manage its own keys.
- */
-function useCanManageApiKeys(): boolean {
-  return useCan({ permission: 'api-key:manage' });
-}
 
 /**
  * Write access to webhooks — `webhook:manage`, the permission meepzo-be enforces on
@@ -68,183 +47,6 @@ function useCanManageApiKeys(): boolean {
  */
 function useCanManageWebhooks(): boolean {
   return useCan({ permission: 'webhook:manage', teamOrganizationOnly: true });
-}
-
-/**
- * The API-keys card's create action. Split out of `ApiKeysSection` only to keep
- * that function's branch count under the complexity ceiling — the section
- * already carries loading, error, empty, searching and list branches, and the
- * permission check would have been one too many.
- */
-function ApiKeysCreate({ canManage }: { canManage: boolean }) {
-  const { t: tSettings } = useTranslation(SETTINGS_NS);
-  // `useCan` is synchronous and the guard chain fills the permission set a beat after this
-  // panel first renders, so a `false` can mean "not yet". A disabled placeholder of the same
-  // size holds the slot rather than letting the control pop in (SET-23).
-  const accessResolved = useAccessResolved();
-  if (!accessResolved) {
-    return (
-      <Button size="sm" variant="outline" disabled data-testid="apikey-create-pending">
-        <Plus className="size-4" />
-        {tSettings(SETTINGS_KEYS.panels.integrations.createApiKey)}
-      </Button>
-    );
-  }
-  return canManage ? <ApiKeyCreateDialog /> : null;
-}
-
-/** One key: its tile, its name, the masked prefix and when it was added. */
-function ApiKeyRow({
-  apiKey,
-  canManage,
-  onRevoke,
-}: {
-  apiKey: ApiKey;
-  canManage: boolean;
-  onRevoke: (key: ApiKey) => void;
-}) {
-  const { t: tSettings } = useTranslation(SETTINGS_NS);
-  const integrations = SETTINGS_KEYS.panels.integrations;
-  return (
-    <SettingsListRow>
-      <SettingsRowTile icon={Lock} />
-      <div className="min-w-0 flex-1">
-        <p dir="auto" className="text-body truncate font-medium">
-          {apiKey.name}
-        </p>
-        <p className="text-muted-foreground text-caption truncate">
-          <span dir="ltr" className="font-mono">
-            {apiKey.prefix}••••••••
-          </span>
-          {' · '}
-          <Trans
-            ns={SETTINGS_NS}
-            i18nKey={integrations.addedOn}
-            components={{ 1: <FormattedDate value={apiKey.createdAt} /> }}
-          />
-        </p>
-      </div>
-      {canManage ? (
-        <Button
-          variant="outline"
-          size="icon-sm"
-          className={settingsRowActionClass(true)}
-          aria-label={tSettings(integrations.revokeAria, { name: apiKey.name })}
-          onClick={() => onRevoke(apiKey)}
-          data-testid={`apikey-revoke-${apiKey.id}`}
-        >
-          <Trash className="size-3.5" />
-        </Button>
-      ) : null}
-    </SettingsListRow>
-  );
-}
-
-function ApiKeysSection() {
-  const { t: tSettings } = useTranslation(SETTINGS_NS);
-  const integrations = SETTINGS_KEYS.panels.integrations;
-  const [search, setSearch] = useState('');
-  const [sort, setSort] = useState<OrgListSortPreset>(DEFAULT_ORG_LIST_SORT);
-  const { debounced: debouncedSearch, isPending: isSearchPending } =
-    useDebouncedSearch(search);
-  const sortParams = orgListSortToParams(sort);
-  const keys = useApiKeys({
-    q: debouncedSearch || undefined,
-    ...sortParams,
-  });
-  const canManage = useCanManageApiKeys();
-  const revokeKey = useRevokeApiKey();
-  const [toRevoke, setToRevoke] = useState<ApiKey | null>(null);
-  const isSearching = debouncedSearch.length > 0;
-  const isStale = isListStale(keys.isRefreshing, isSearchPending);
-
-  return (
-    <SettingsCard
-      title={tSettings(integrations.apiKeysTitle)}
-      action={<ApiKeysCreate canManage={canManage} />}
-    >
-      <OrgListControls
-        search={search}
-        onSearchChange={setSearch}
-        sort={sort}
-        onSortChange={setSort}
-        searchPlaceholder={tSettings(integrations.searchPlaceholder)}
-        searchTestId="apikeys-search"
-        sortTestId="apikeys-sort"
-      />
-      {keys.isPending ? <PanelSkeleton testId="apikeys-loading" /> : null}
-      {keys.isError ? (
-        // The webhooks list beside this one always offered a retry; the API-key
-        // list answered the same failure with a dead sentence (SET-20).
-        <div data-testid="apikeys-error">
-          <RetryError
-            message={tSettings(integrations.apiKeysLoadFailed)}
-            onRetry={keys.refetch}
-            isRetrying={keys.isFetching}
-          />
-        </div>
-      ) : null}
-      {!(keys.isPending || keys.isError) && keys.rows.length === 0 ? (
-        <EmptyState
-          tone="lavender"
-          className="pt-6 pb-7"
-          icon={<Lock />}
-          title={tSettings(
-            isSearching ? integrations.apiKeysNoResults : integrations.apiKeysEmptyTitle,
-          )}
-          description={tSettings(
-            isSearching
-              ? integrations.apiKeysNoResultsDescription
-              : integrations.apiKeysEmptyDescription,
-          )}
-        />
-      ) : null}
-      {!keys.isError && keys.rows.length > 0 ? (
-        <SettingsList
-          frameClassName={listRefreshClass(isStale)}
-          aria-busy={isStale}
-          data-testid="apikeys-list"
-        >
-          {keys.rows.map((key) => (
-            <ApiKeyRow
-              key={key.id}
-              apiKey={key}
-              canManage={canManage}
-              onRevoke={setToRevoke}
-            />
-          ))}
-        </SettingsList>
-      ) : null}
-      {!keys.isError && keys.hasNextPage ? (
-        <div className="flex justify-center">
-          <Button
-            variant="outline"
-            size="sm"
-            onClick={keys.fetchNextPage}
-            disabled={keys.isFetchingNextPage}
-            data-testid="apikeys-load-more"
-          >
-            {tSettings(integrations.loadMore)}
-          </Button>
-        </div>
-      ) : null}
-      <ConfirmDialog
-        open={toRevoke !== null}
-        onOpenChange={(open) => {
-          if (!open) setToRevoke(null);
-        }}
-        title={tSettings(integrations.revokeTitle, {
-          name: toRevoke?.name ?? tSettings(integrations.apiKeyFallback),
-        })}
-        description={tSettings(integrations.revokeDescription)}
-        confirmLabel={tSettings(integrations.revokeConfirm)}
-        destructive
-        onConfirm={async () => {
-          if (toRevoke) await revokeKey.mutateAsync(toRevoke.id);
-        }}
-      />
-    </SettingsCard>
-  );
 }
 
 /**
@@ -483,16 +285,15 @@ export function OrganizationIntegrationsPanel() {
   // corrected gate renders hidden on first paint and pops in a beat later (SET-23).
   const canReadWebhooks = useCan(INTEGRATIONS_WEBHOOKS_CHECK);
   return (
-    <section
-      className="flex flex-col gap-4"
-      data-testid="settings-organization-integrations"
-    >
+    <section data-testid="settings-organization-integrations">
       {/* Its sub line describes what is on screen — "API keys." where the webhooks half
           stays hidden (a personal workspace reaches this Account section too), by the
           same check as above. */}
-      <SettingsSectionHeader section="integrations" />
-      <ApiKeysSection />
-      {canReadWebhooks ? <WebhooksSection /> : null}
+      <SettingsSectionHeader section="api-keys" />
+      <SettingsPageBody>
+        <ApiKeysSections />
+        {canReadWebhooks ? <WebhooksSection /> : null}
+      </SettingsPageBody>
     </section>
   );
 }

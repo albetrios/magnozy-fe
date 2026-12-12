@@ -746,3 +746,16 @@ export async function revokeApiKey(keyId: string): Promise<{ id: string }> {
   await apiClient.delete<unknown>(`${ORG_API}/api-keys/${keyId}`);
   return { id: keyId };
 }
+
+/**
+ * Rotate an API key (`POST …/api-keys/:id/rotate`, `api-key:manage` + a strong recent
+ * step-up): a new secret, shown once; the old one stops at once; name, scopes and expiry stay.
+ */
+export async function rotateApiKey(keyId: string): Promise<ApiKeyWithSecret> {
+  const res = await apiClient.post<unknown>(
+    `${ORG_API}/api-keys/${encodeURIComponent(keyId)}/rotate`,
+    {},
+  );
+  const wire = z.object({ api_key: apiKeyWire, raw_key: z.string() }).parse(res.data);
+  return { ...toApiKey(wire.api_key), secret: wire.raw_key };
+}

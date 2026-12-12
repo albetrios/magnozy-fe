@@ -1,0 +1,148 @@
+import { beforeEach, describe, expect, it, vi } from 'vitest';
+
+import {
+  accountChip,
+  accountCount,
+  type ConnectedAccount,
+  getAccount,
+  listBusinesses,
+  type MetaBusiness,
+  needsAttention,
+  saveMarkSeen,
+} from './connected-accounts-api.ts';
+
+const getMock = vi.fn();
+const patchMock = vi.fn();
+
+vi.mock('@/core/http/fetch-client.ts', () => ({
+  apiClient: {
+    get: (...args: unknown[]) => getMock(...args),
+    patch: (...args: unknown[]) => patchMock(...args),
+    post: vi.fn(),
+    delete: vi.fn(),
+  },
+}));
+
+function account(overrides: Partial<ConnectedAccount> = {}): ConnectedAccount {
+  return {
+    id: 'cha_1',
+    name: 'nora.prints',
+    pictureUrl: null,
+    connectionStatus: 'connected',
+    isPaused: false,
+    hasSendingStop: false,
+    ...overrides,
+  };
+}
+
+function business(overrides: Partial<MetaBusiness> = {}): MetaBusiness {
+  return {
+    id: 'chc_1',
+    businessId: '123',
+    status: 'connected',
+    hasAdsAccess: false,
+    connectedByUserId: null,
+    connectedAt: '2026-12-02T00:00:00.000Z',
+    lastCheckError: null,
+    accounts: [account()],
+    ...overrides,
+  };
+}
+
+describe('connected-accounts-api', () => {
+  beforeEach(() => {
+    getMock.mockReset();
+    patchMock.mockReset();
+  });
+
+  it('joins each connection account to its summary and drops revoked ones', async () => {
+    getMock.mockImplementation((url: string) =>
+      Promise.resolve(
+        url.endsWith('/channel-connections')
+          ? {
+              data: [
+                {
+                  id: 'chc_1',
+                  client_business_id: '123',
+                  status: 'connected',
+                  has_ads_access: true,
+                  connected_by_user_id: 'usr_1',
+                  connected_at: '2026-12-02T00:00:00.000Z',
+                  last_check_error: null,
+                  channel_accounts: [
+                    { id: 'cha_1', display_name: 'Nora', connection_status: 'connected' },
+                    { id: 'cha_2', display_name: 'Old', connection_status: 'revoked' },
+                  ],
+                },
+              ],
+            }
+          : {
+              data: [
+                {
+                  id: 'cha_1',
+                  display_name: 'Nora',
+                  connection_status: 'connected',
+                  channel_connection_id: 'chc_1',
+                  is_paused: true,
+                  has_sending_stop: true,
+                },
+              ],
+            },
+      ),
+    );
+    const [first] = await listBusinesses();
+    expect(first?.accounts).toHaveLength(1);
+    expect(first?.accounts[0]).toMatchObject({ id: 'cha_1', isPaused: true });
+    expect(first?.hasAdsAccess).toBe(true);
+  });
+
+  it('reads the handle and the mark-seen setting from the account', async () => {
+    getMock.mockResolvedValue({
+      data: {
+        id: 'cha_1',
+        display_name: 'Nora',
+        connection_status: 'connected',
+        channel_connection: { id: 'chc_1', status: 'connected' },
+        is_paused: false,
+        connected_at: '2026-12-02T00:00:00.000Z',
+        instagram: {
+          username: 'nora.prints',
+          followers_count: 880,
+          settings: { is_mark_seen_after_reply_enabled: false },
+        },
+      },
+    });
+    const detail = await getAccount('cha_1');
+    expect(detail.handle).toBe('nora.prints');
+    expect(detail.markSeen).toBe(false);
+  });
+
+  it('saves mark-seen as the settings field', async () => {
+    patchMock.mockResolvedValue({ data: {} });
+    await saveMarkSeen('cha_1', true);
+    expect(patchMock).toHaveBeenCalledWith(
+      expect.stringContaining('/app/social/instagram/accounts/cha_1/settings'),
+      { is_mark_seen_after_reply_enabled: true },
+    );
+  });
+
+  it('ranks the chip: stopped, needs attention, paused, connected', () => {
+    expect(accountChip(account(), 'error')).toBe('stopped');
+    expect(accountChip(account({ connectionStatus: 'error' }), 'connected')).toBe(
+      'needsAttention',
+    );
+    expect(
+      accountChip(account({ isPaused: true, hasSendingStop: true }), 'connected'),
+    ).toBe('paused');
+    expect(accountChip(account({ hasSendingStop: true }), 'connected')).toBe(
+      'needsAttention',
+    );
+    expect(accountChip(account(), 'connected')).toBe('connected');
+  });
+
+  it('flags attention and counts accounts', () => {
+    expect(needsAttention([business()])).toBe(false);
+    expect(needsAttention([business({ status: 'error' })])).toBe(true);
+    expect(accountCount([business(), business({ accounts: [] })])).toBe(1);
+  });
+});

@@ -12,6 +12,8 @@ const WEBAUTHN_API = `${API_BASE_PATH}/auth/me/webauthn`;
 /** One row of `GET /auth/me/webauthn/credentials` (meepzo-be `serializeWebauthnCredential`). */
 const credentialWireSchema = z.object({
   id: z.string(),
+  /** The owner's name for it, or the server's default from the browser text (PK1/PK2). */
+  name: z.string().nullable().optional(),
   device_type: z.string(),
   backed_up: z.boolean(),
   transports: z.array(z.string()),
@@ -51,6 +53,7 @@ const registerOptionsWireSchema = z.object({
 function fromWire(wire: z.infer<typeof credentialWireSchema>): Passkey {
   return passkeySchema.parse({
     id: wire.id,
+    name: wire.name ?? null,
     synced: wire.device_type === 'multiDevice',
     createdAt: wire.created_at,
     lastUsedAt: wire.last_used_at,
@@ -120,8 +123,10 @@ export async function listPasskeys(): Promise<Passkey[]> {
  * serialized as WebAuthn `RegistrationResponseJSON` (camelCase, base64url).
  * Resolves once the server has stored the credential; the caller refetches the
  * list for the row itself (verify answers only `{ verified, credential_id }`).
+ * An optional `name` (1–100 characters after trimming) names the passkey;
+ * without it meepzo-be names it from the browser text.
  */
-export async function registerPasskey(): Promise<void> {
+export async function registerPasskey(name?: string): Promise<void> {
   const optionsRes = await apiClient.post<unknown>(
     `${WEBAUTHN_API}/register/options`,
     {},
@@ -144,6 +149,7 @@ export async function registerPasskey(): Promise<void> {
   const attachment = credential.authenticatorAttachment;
   await apiClient.post<unknown>(`${WEBAUTHN_API}/register/verify`, {
     challenge_token,
+    ...(name?.trim() ? { name: name.trim().slice(0, 100) } : {}),
     response: {
       id: credential.id,
       rawId: bufferToBase64Url(credential.rawId),

@@ -87,6 +87,7 @@ describe('passkeys-api', () => {
     expect(res).toEqual([
       {
         id: 'wac_abcdefghijklmnopqrstu',
+        name: null,
         synced: true,
         createdAt: '2026-06-24T00:00:00.000Z',
         lastUsedAt: null,

@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 
 import {
+  isBareSettingsHash,
   isCanonicalSettingsHash,
   isSettingsHash,
   parseSettingsHash,
@@ -12,6 +13,12 @@ describe('settingsHash', () => {
   it('builds the hash value without a leading #', () => {
     expect(settingsHash('account', 'profile')).toBe('settings/account/profile');
     expect(settingsHash('organization', 'general')).toBe('settings/organization/general');
+  });
+
+  it('adds the detail segment', () => {
+    expect(settingsHash('organization', 'connected-accounts', 'acc_1')).toBe(
+      'settings/organization/connected-accounts/acc_1',
+    );
   });
 });
 
@@ -37,9 +44,12 @@ describe('parseSettingsHash', () => {
   it.each([
     ['settings/account/profile', 'account', 'profile'],
     ['settings/account/sessions', 'account', 'sessions'],
-    ['settings/account/billing', 'account', 'billing'],
+    ['settings/account/appearance', 'account', 'appearance'],
     ['#settings/organization/general', 'organization', 'general'],
-    ['settings/account/integrations', 'account', 'integrations'],
+    ['settings/organization/billing', 'organization', 'billing'],
+    ['settings/organization/api-keys', 'organization', 'api-keys'],
+    ['settings/organization/audit-log', 'organization', 'audit-log'],
+    ['settings/organization/connected-accounts', 'organization', 'connected-accounts'],
   ])('parses %s', (hash, scope, section) => {
     expect(parseSettingsHash(hash)).toEqual({ scope, section });
   });
@@ -50,22 +60,42 @@ describe('parseSettingsHash', () => {
     expect(parseSettingsHash('#settingsx/account/profile')).toBeNull();
   });
 
-  it('remaps legacy organization-scoped hashes to their account section', () => {
-    // Billing lived under organization/ before it moved to the Account scope;
-    // old deep links must keep landing on the moved section.
-    expect(parseSettingsHash('#settings/organization/billing')).toEqual({
-      scope: 'account',
+  it('resolves legacy names to their new homes (D22)', () => {
+    expect(parseSettingsHash('#settings/account/billing')).toEqual({
+      scope: 'organization',
       section: 'billing',
+    });
+    expect(parseSettingsHash('#settings/account/integrations')).toEqual({
+      scope: 'organization',
+      section: 'api-keys',
+    });
+    expect(parseSettingsHash('#settings/organization/integrations')).toEqual({
+      scope: 'organization',
+      section: 'api-keys',
     });
     expect(parseSettingsHash('settings/organization/sessions')).toEqual({
       scope: 'account',
       section: 'sessions',
     });
-    // Integrations made the same move, so a bookmarked organization link must still
-    // open it rather than dropping the user on Profile.
-    expect(parseSettingsHash('#settings/organization/integrations')).toEqual({
+  });
+
+  it('reads the third segment of a section with a detail page', () => {
+    expect(
+      parseSettingsHash('#settings/organization/connected-accounts/acc_123'),
+    ).toEqual({
+      scope: 'organization',
+      section: 'connected-accounts',
+      detail: 'acc_123',
+    });
+  });
+
+  it('drops a third segment that is not an id or on a section without detail', () => {
+    expect(
+      parseSettingsHash('#settings/organization/connected-accounts/%3Cscript%3E'),
+    ).toEqual({ scope: 'organization', section: 'connected-accounts' });
+    expect(parseSettingsHash('#settings/account/profile/extra')).toEqual({
       scope: 'account',
-      section: 'integrations',
+      section: 'profile',
     });
   });
 
@@ -74,6 +104,8 @@ describe('parseSettingsHash', () => {
       scope: 'account',
       section: 'profile',
     });
+    expect(isBareSettingsHash('#settings')).toBe(true);
+    expect(isBareSettingsHash('#settings/account/profile')).toBe(false);
   });
 
   it('falls back to account/profile for invalid scope or section', () => {
@@ -86,11 +118,6 @@ describe('parseSettingsHash', () => {
       section: 'profile',
     });
     expect(parseSettingsHash('settings/account123/profile123123')).toEqual({
-      scope: 'account',
-      section: 'profile',
-    });
-    // Section from the wrong scope is invalid too.
-    expect(parseSettingsHash('settings/account/general')).toEqual({
       scope: 'account',
       section: 'profile',
     });

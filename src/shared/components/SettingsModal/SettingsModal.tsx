@@ -1,19 +1,34 @@
 import { useNavigate, useRouter, useRouterState } from '@tanstack/react-router';
-import { Suspense, useCallback, useEffect, useLayoutEffect, useMemo } from 'react';
+import {
+  Suspense,
+  useCallback,
+  useEffect,
+  useLayoutEffect,
+  useMemo,
+  useRef,
+  useState,
+} from 'react';
 import { useTranslation } from 'react-i18next';
 
 import { ORGANIZATION } from '@/core/config/constants.ts';
 import { onceAsync, useRetryableLazy } from '@/lib/lazy-module.ts';
+import { cn } from '@/lib/utils.ts';
 import { ANALYTICS_EVENTS } from '@/shared/analytics/analytics.constants.ts';
 import { captureAnalyticsEvent } from '@/shared/analytics/capture.ts';
+import {
+  BottomSheet,
+  BottomSheetContent,
+  BottomSheetTitle,
+} from '@/shared/components/BottomSheet/index.ts';
 import { PanelSkeleton } from '@/shared/components/PanelSkeleton/index.ts';
-import { Picker } from '@/shared/components/Picker/index.ts';
-import { RecordDrawer } from '@/shared/components/RecordDrawer/index.ts';
+import { Button } from '@/shared/components/ui/button.tsx';
 import { SectionErrorBoundary } from '@/shared/components/WidgetErrorBoundary/index.ts';
 import { useAccessResolved } from '@/shared/hooks/useCan/index.ts';
 import { useDeploymentFlags } from '@/shared/hooks/useDeploymentFlags/index.ts';
 import { useMeContext } from '@/shared/hooks/useMeContext/index.ts';
 import { useUnsavedChangesGuard } from '@/shared/hooks/useUnsavedChangesGuard/index.ts';
+import { ChevronLeft, X } from '@/shared/icons/index.ts';
+import { notify } from '@/shared/notify/index.ts';
 import { useAuthStore } from '@/shared/store/useAuthStore/index.ts';
 import { useOrganizationStore } from '@/shared/store/useOrganizationStore/index.ts';
 
@@ -24,30 +39,63 @@ import {
 } from './settings.constants.ts';
 import { SettingsDirtyProvider, useSettingsDirty } from './settings-dirty.tsx';
 import {
+  isBareSettingsHash,
   isCanonicalSettingsHash,
   isSettingsHash,
   parseSettingsHash,
   settingsHash,
 } from './settings-hash.ts';
+import { useSettingsSectionHeading, useWorkspaceName } from './settings-heading.ts';
+import { useSettingsNavDecorations } from './settings-nav-decorations.tsx';
 import {
   firstVisibleSettingsSection,
   visibleSettingsNavGroups,
 } from './settings-nav-visibility.ts';
-import { resolveSettingsSection } from './settings-resolve.ts';
 import {
-  SETTINGS_SCOPE_TONES,
-  SettingsSectionContext,
-} from './settings-section-context.ts';
-import type {
-  SettingsScope,
-  SettingsSection,
-  SettingsSectionRef,
-} from './settings-sections.ts';
+  isSettingsSectionAvailable,
+  resolveSettingsSection,
+  type SettingsResolveContext,
+} from './settings-resolve.ts';
+import { SettingsSectionContext } from './settings-section-context.ts';
+import type { SettingsSectionRef } from './settings-sections.ts';
 import { SettingsNav } from './SettingsNav.tsx';
 import { SettingsSectionHeader } from './SettingsPanelShell.tsx';
 
+/** A non-biller asking for Billing (D63). */
+function isBillingDenied(ref: SettingsSectionRef, ctx: SettingsResolveContext): boolean {
+  return ref.section === 'billing' && !isSettingsSectionAvailable(ref, ctx);
+}
+
 /**
- * Global settings drawer — ONE drawer for account + organization settings,
+ * {@link resolveSettingsSection}, except that a non-biller who opens Billing lands on
+ * General (D63, H:7514) rather than the first section.
+ */
+function resolveWithBillingFallback(
+  ref: SettingsSectionRef,
+  ctx: SettingsResolveContext,
+  fallback: SettingsSectionRef,
+): SettingsSectionRef {
+  if (!isBillingDenied(ref, ctx)) return resolveSettingsSection(ref, ctx, fallback);
+  const general: SettingsSectionRef = { scope: 'organization', section: 'general' };
+  return isSettingsSectionAvailable(general, ctx) ? general : fallback;
+}
+
+/** The toast that tells a non-biller why Billing did not open — once per open. */
+function useBillingDeniedToast(denied: boolean) {
+  const { t } = useTranslation(SETTINGS_NS);
+  const workspace = useWorkspaceName();
+  const shown = useRef(false);
+  useEffect(() => {
+    if (!denied || shown.current) return;
+    shown.current = true;
+    notify.info(t(SETTINGS_KEYS.frame.billingDenied, { workspace }));
+  }, [denied, t, workspace]);
+}
+
+/**
+ * Global settings sheet — ONE bottom sheet for "You" + "Workspace" settings (launch
+ * D22, D52, D53: 1040 × 88dvh, 28px top radius, grab bar, 340ms slide-up; 768–899 a
+ * full-height sheet; ≤767 the whole screen, list → page push 320ms / pop 300ms),
  * driven by the URL hash (`#settings/<scope>/<section>`), mounted once on the
  * root route so it overlays any page without unmounting it. Deep links
  * reproduce page + drawer, refresh keeps the section, back/Esc closes.
@@ -62,13 +110,6 @@ export function SettingsModal() {
     </SettingsDirtyProvider>
   );
 }
-
-/**
- * The drawer's width from `md`: the widest record drawer, so the rail
- * (220–264px) and a section's page sit side by side as the Users room's
- * master–detail split does. Below `md` the drawer is the full screen.
- */
-const SETTINGS_DRAWER_WIDTH = 1040;
 
 /**
  * Which settings section to show, and which nav groups exist yet: derived from the URL hash, the
@@ -135,10 +176,11 @@ function useSettingsSection() {
     () => firstVisibleSettingsSection(visibleGroups),
     [visibleGroups],
   );
-  const active =
-    parsed && contextReady
-      ? resolveSettingsSection(parsed, navCtx, fallbackSection)
-      : parsed;
+  let active = parsed;
+  if (parsed && contextReady) {
+    active = resolveWithBillingFallback(parsed, navCtx, fallbackSection);
+  }
+  useBillingDeniedToast(!!parsed && contextReady && isBillingDenied(parsed, navCtx));
   const scope = active?.scope;
   const section = active?.section;
 
@@ -147,7 +189,7 @@ function useSettingsSection() {
     if (isCanonicalSettingsHash(hash, active)) return;
     void navigate({
       to: '.',
-      hash: settingsHash(active.scope, active.section),
+      hash: settingsHash(active.scope, active.section, active.detail),
       search: (prev) => prev,
       replace: true,
     });
@@ -163,56 +205,6 @@ function useSettingsSection() {
   return { active, readyGroups, contextReady };
 }
 
-/**
- * Mobile section switch — the rail is hidden below `md`, where the drawer is
- * the full screen, so a phone picks the section from the shared Picker (its
- * 72% bottom sheet), as the phone list toolbars pick: a 44px trigger, each row
- * the section's icon tile, the two scopes as groups. `px-4` is the content
- * pane's gutter, so the switch and the fields under it share their edges; the
- * drawer's × sits in its header above, so nothing here makes room for it.
- */
-function MobileSectionPicker({
-  groups,
-  active,
-  onSelect,
-}: {
-  groups: ReturnType<typeof visibleSettingsNavGroups>;
-  active: SettingsSectionRef;
-  onSelect: (next: SettingsSectionRef) => void;
-}) {
-  const { t } = useTranslation(SETTINGS_NS);
-  const options = groups.flatMap((group) =>
-    group.items.map((item) => ({
-      key: `${item.scope}/${item.section}`,
-      label: t(item.labelKey),
-      group: t(group.labelKey),
-      groupTone: SETTINGS_SCOPE_TONES[group.scope],
-      tone: SETTINGS_SCOPE_TONES[item.scope],
-      leading: { kind: 'icon' as const, icon: item.icon },
-      keywords: item.keywords,
-    })),
-  );
-  return (
-    <div className="shrink-0 border-b px-4 py-2 md:hidden">
-      <Picker
-        label={t(SETTINGS_KEYS.nav.ariaSections)}
-        value={`${active.scope}/${active.section}`}
-        options={options}
-        plain
-        size="lg"
-        placeholder={t(SETTINGS_SECTION_LABEL_KEYS[active.section])}
-        onChange={(key) => {
-          if (!key) return;
-          const [scope, section] = key.split('/') as [SettingsScope, SettingsSection];
-          onSelect({ scope, section });
-        }}
-        testId="settings-mobile-section"
-        className="w-full"
-      />
-    </div>
-  );
-}
-
 /** The discard prompt's test ids (`settings-discard-*`, as the Settings specs name them). */
 const SETTINGS_DISCARD_TEST_IDS = {
   dialog: 'settings-discard-dialog',
@@ -220,19 +212,36 @@ const SETTINGS_DISCARD_TEST_IDS = {
   accept: 'settings-discard-leave',
 } as const;
 
+/** Below 900px Settings shows the list OR a page (H:1165–1176). */
+type SettingsView = 'list' | 'page';
+/** Which way the last list ↔ page move went: a page pushes in, the list pops back. */
+type SettingsPush = 'in' | 'out' | null;
+
+/** The page title appears in the phone's sticky bar once the big title scrolls away. */
+const TITLE_REVEAL_SCROLL_PX = 60;
+
 function SettingsModalBody() {
   const { t } = useTranslation(SETTINGS_NS);
-  // The shell stays mounted while panels load or change sections.
   const { active, readyGroups, contextReady } = useSettingsSection();
+  const decorations = useSettingsNavDecorations();
   const isDirty = useSettingsDirty()?.isDirty ?? false;
-  // A guarded action (close, a section switch, Back) meets a dirty panel: the
-  // shared "Discard changes?" prompt — with the ids the Settings specs know.
   const { guardDialog, confirmDiscard } = useUnsavedChangesGuard({
     when: isDirty,
     testIds: SETTINGS_DISCARD_TEST_IDS,
   });
   const navigate = useNavigate();
   const router = useRouter();
+  const hash = useRouterState({ select: (s) => s.location.hash });
+  // `#settings` alone opens the list first on narrow screens; a deep link opens its
+  // page (H:6377 vs H:6625). Read once, at open.
+  const [view, setView] = useState<SettingsView>(() =>
+    isBareSettingsHash(hash) ? 'list' : 'page',
+  );
+  const [push, setPush] = useState<SettingsPush>(null);
+  const [pushCount, setPushCount] = useState(0);
+  const [titleShown, setTitleShown] = useState(false);
+  const panelRef = useRef<HTMLDivElement>(null);
+  const heading = useSettingsSectionHeading(active?.section ?? 'profile');
 
   const close = useCallback(() => {
     if (router.history.length > 1) {
@@ -250,50 +259,110 @@ function SettingsModalBody() {
   // modal from anywhere instead of replaying every visited section.
   const goTo = (next: SettingsSectionRef) => {
     confirmDiscard(() => {
+      setView('page');
+      setPush('in');
+      setPushCount((n) => n + 1);
+      setTitleShown(false);
+      panelRef.current?.scrollTo({ top: 0 });
       void navigate({
         to: '.',
-        hash: settingsHash(next.scope, next.section),
+        hash: settingsHash(next.scope, next.section, next.detail),
         search: (prev) => prev,
         replace: true,
       });
     });
   };
 
-  // The record drawer's frame (header, floating ×, full screen on a phone); the
-  // body is Settings' own two panes, and every section saves itself, so there
-  // is no footer. Its dirty guard is the one above — with the ids the Settings
-  // specs know, and covering section switches too — so the drawer is handed
-  // the guarded close rather than a `dirty` flag of its own. A press on a toast
-  // is not an outside press: the toaster sits in the layer's branch.
+  const backToList = () => {
+    confirmDiscard(() => {
+      setView('list');
+      setPush('out');
+      setPushCount((n) => n + 1);
+    });
+  };
+
+  const narrowTitle = active.detail
+    ? t(SETTINGS_KEYS.frame.eyebrowDetail)
+    : heading.title;
+
   return (
     <>
-      <RecordDrawer
+      <BottomSheet
         open
-        onClose={guardedClose}
-        title={t(SETTINGS_KEYS.dialog.title)}
-        width={SETTINGS_DRAWER_WIDTH}
-        flushBody
-        hideFooter
-        testId="settings-modal"
+        handleOnly
+        onOpenChange={(open) => {
+          if (!open) guardedClose();
+        }}
       >
-        {/* The Users room's master–detail split (`users.md:19`; H:1117): the
-            rail on `canvas`, minmax(220px, 264px), and the section's page
-            scrolling on its own beside it. */}
-        <div className="grid min-h-0 flex-1 grid-cols-1 md:grid-cols-[minmax(220px,264px)_minmax(0,1fr)]">
-          <SettingsNav groups={readyGroups} active={active} onSelect={goTo} />
-          <div className="flex min-h-0 flex-col">
-            <MobileSectionPicker groups={readyGroups} active={active} onSelect={goTo} />
+        <BottomSheetContent
+          size="wide"
+          aria-describedby={undefined}
+          data-testid="settings-modal"
+          data-stview={view}
+          overlayClassName="backdrop-blur-xs"
+          className={cn(
+            'bg-background min-[56.25rem]:h-[88dvh]',
+            // 768–899: a full-height sheet that keeps the top radius and grab bar (D53).
+            'max-[56.25rem]:h-dvh max-[56.25rem]:max-h-dvh! max-[56.25rem]:max-w-none!',
+            // ≤767: the whole screen — no radius, shadow or grab bar (H:1519–1520).
+            'max-md:rounded-none! max-md:pt-[env(safe-area-inset-top,0rem)] max-md:shadow-none! max-md:[&>[data-slot=pill]]:hidden',
+            'max-md:data-[state=open]:animate-sheet-slide!',
+          )}
+        >
+          <BottomSheetTitle className="sr-only">
+            {t(SETTINGS_KEYS.dialog.title)}
+          </BottomSheetTitle>
+          <div className="relative flex min-h-0 flex-1">
+            <SettingsNav
+              key={view === 'list' ? `list-${pushCount}` : 'rail'}
+              groups={readyGroups}
+              active={active}
+              onSelect={goTo}
+              onClose={guardedClose}
+              decorations={decorations}
+              className={cn(
+                view === 'page' && 'max-[56.25rem]:hidden',
+                push === 'out' &&
+                  'max-md:animate-in max-md:fade-in-40 max-md:slide-in-from-start-[30%] motion-reduce:animate-none max-md:duration-300 max-md:ease-(--ease-pastel)',
+              )}
+            />
             <div
-              // `sm:px-6` / `sm:pb-6`: the standard pane inset. No top inset:
-              // each section's head row is the pane's header, pinned to its top
-              // while the panel scrolls beneath it (`SectionHeader`).
-              className="min-h-0 flex-1 overflow-y-auto px-4 pb-6 sm:px-6 sm:pb-6"
+              ref={panelRef}
+              key={view === 'page' ? `page-${pushCount}` : 'panel'}
               data-testid="settings-content"
+              onScroll={(event) =>
+                setTitleShown(event.currentTarget.scrollTop > TITLE_REVEAL_SCROLL_PX)
+              }
+              className={cn(
+                'relative min-w-0 flex-1 overflow-y-auto',
+                'min-[56.25rem]:px-6 min-[56.25rem]:pt-5 min-[56.25rem]:pb-6',
+                'max-[56.25rem]:px-4 max-[56.25rem]:pb-[calc(2.5rem+env(safe-area-inset-bottom,0rem))]',
+                view === 'list' && 'max-[56.25rem]:hidden',
+                push === 'in' &&
+                  'max-md:animate-in max-md:slide-in-from-end motion-reduce:animate-none max-md:duration-320 max-md:ease-(--ease-pastel)',
+              )}
             >
+              <Button
+                type="button"
+                variant="outline"
+                size="icon"
+                onClick={guardedClose}
+                aria-label={t(SETTINGS_KEYS.frame.close)}
+                data-testid="settings-close"
+                className="text-muted-foreground absolute end-4.5 top-4.5 z-10 size-10 rounded-md max-[56.25rem]:hidden"
+              >
+                <X className="size-4.5" aria-hidden />
+              </Button>
+              <SettingsPageBar
+                title={narrowTitle}
+                titleShown={titleShown}
+                onBack={backToList}
+                onClose={guardedClose}
+              />
               <SettingsSectionContext value={active}>
                 {contextReady ? (
                   <ActivePanel
-                    key={`${active.scope}/${active.section}`}
+                    key={`${active.scope}/${active.section}/${active.detail ?? ''}`}
                     active={active}
                   />
                 ) : (
@@ -302,11 +371,64 @@ function SettingsModalBody() {
               </SettingsSectionContext>
             </div>
           </div>
-        </div>
-      </RecordDrawer>
+        </BottomSheetContent>
+      </BottomSheet>
 
       {guardDialog}
     </>
+  );
+}
+
+/** The narrow page bar (H:2503, H:1543–1555): back · title · close, sticky. */
+function SettingsPageBar({
+  title,
+  titleShown,
+  onBack,
+  onClose,
+}: {
+  title: string;
+  titleShown: boolean;
+  onBack: () => void;
+  onClose: () => void;
+}) {
+  const { t } = useTranslation(SETTINGS_NS);
+  return (
+    <div
+      className="bg-background border-border sticky top-0 z-10 -mx-4 mb-3 grid min-h-14 grid-cols-[2.75rem_minmax(0,1fr)_2.75rem] items-center gap-2 border-b px-3 py-1.5 min-[56.25rem]:hidden"
+      data-testid="settings-page-bar"
+    >
+      <Button
+        type="button"
+        variant="ghost"
+        size="icon"
+        onClick={onBack}
+        aria-label={t(SETTINGS_KEYS.frame.back)}
+        data-testid="settings-back"
+        className="text-accent-foreground size-11 rounded-lg"
+      >
+        <ChevronLeft className="size-5.5 rtl:rotate-180" aria-hidden />
+      </Button>
+      <span
+        aria-hidden="true"
+        className={cn(
+          'font-heading truncate text-center text-[1.0625rem] leading-tight font-extrabold tracking-[-0.03em] transition-opacity duration-200',
+          titleShown ? 'opacity-100' : 'opacity-0',
+        )}
+      >
+        {title}
+      </span>
+      <Button
+        type="button"
+        variant="ghost"
+        size="icon"
+        onClick={onClose}
+        aria-label={t(SETTINGS_KEYS.frame.close)}
+        data-testid="settings-page-close"
+        className="size-11 rounded-lg"
+      >
+        <X className="size-5.5" aria-hidden />
+      </Button>
+    </div>
   );
 }
 
@@ -324,19 +446,19 @@ const PANEL_LOADERS = {
       default: m.AccountSecurityPanel,
     })),
   ),
-  notifications: onceAsync(() =>
-    import('./account/AccountNotificationsPanel.tsx').then((m) => ({
-      default: m.AccountNotificationsPanel,
-    })),
-  ),
   sessions: onceAsync(() =>
     import('./account/AccountSessionsPanel.tsx').then((m) => ({
       default: m.AccountSessionsPanel,
     })),
   ),
-  billing: onceAsync(() =>
-    import('./account/AccountBillingPanel.tsx').then((m) => ({
-      default: m.AccountBillingPanel,
+  notifications: onceAsync(() =>
+    import('./account/AccountNotificationsPanel.tsx').then((m) => ({
+      default: m.AccountNotificationsPanel,
+    })),
+  ),
+  appearance: onceAsync(() =>
+    import('./account/AccountAppearancePanel.tsx').then((m) => ({
+      default: m.AccountAppearancePanel,
     })),
   ),
   general: onceAsync(() =>
@@ -354,9 +476,24 @@ const PANEL_LOADERS = {
       default: m.OrganizationRolesPanel,
     })),
   ),
-  integrations: onceAsync(() =>
+  billing: onceAsync(() =>
+    import('./account/AccountBillingPanel.tsx').then((m) => ({
+      default: m.AccountBillingPanel,
+    })),
+  ),
+  'api-keys': onceAsync(() =>
     import('./organization/OrganizationIntegrationsPanel.tsx').then((m) => ({
       default: m.OrganizationIntegrationsPanel,
+    })),
+  ),
+  'audit-log': onceAsync(() =>
+    import('./organization/OrganizationAuditLogPanel.tsx').then((m) => ({
+      default: m.OrganizationAuditLogPanel,
+    })),
+  ),
+  'connected-accounts': onceAsync(() =>
+    import('./organization/OrganizationConnectedAccountsPanel.tsx').then((m) => ({
+      default: m.OrganizationConnectedAccountsPanel,
     })),
   ),
 };
@@ -384,11 +521,7 @@ function SettingsContentLoading({ active }: { active: SettingsSectionRef }) {
 function ActivePanel({ active }: { active: SettingsSectionRef }) {
   const { t: tSettings } = useTranslation(SETTINGS_NS);
   const { Component: Panel, retry } = useRetryableLazy(PANEL_LOADERS[active.section]);
-  const sectionLabel = tSettings(
-    SETTINGS_SECTION_LABEL_KEYS[
-      active.section as keyof typeof SETTINGS_SECTION_LABEL_KEYS
-    ],
-  );
+  const sectionLabel = tSettings(SETTINGS_SECTION_LABEL_KEYS[active.section]);
 
   return (
     <SectionErrorBoundary

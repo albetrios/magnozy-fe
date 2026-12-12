@@ -21,6 +21,11 @@ import { isStripeEnabled } from '@/shared/billing/stripe-config.ts';
 import { TonePill } from '@/shared/components/Cells/TonePill/index.ts';
 import { QueryBoundary } from '@/shared/components/QueryBoundary/index.ts';
 import { SettingsCard } from '@/shared/components/SettingsCard/index.ts';
+import {
+  BillingDmsHero,
+  BillingRetryPayment,
+  BillingUpgradeBar,
+} from '@/shared/components/SettingsModal/account/billing/BillingBits.tsx';
 import { BillingCancellationSection } from '@/shared/components/SettingsModal/account/BillingCancellationSection/index.ts';
 import { BillingInvoicesTable } from '@/shared/components/SettingsModal/account/BillingInvoicesTable/index.ts';
 import { BillingPaymentMethods } from '@/shared/components/SettingsModal/account/BillingPaymentMethods/index.ts';
@@ -36,6 +41,7 @@ import {
   isFreePlan,
   sortPlansForComparison,
 } from '@/shared/components/SettingsModal/account/BillingPlanComparison/index.ts';
+import { SettingsPageBody } from '@/shared/components/SettingsModal/parts/index.ts';
 import {
   SETTINGS_KEYS,
   SETTINGS_NS,
@@ -272,9 +278,12 @@ function BillingContent({ sub, plans }: BillingContentProps) {
     setPickerOpen(false);
   }
 
+  const onTopPlan = current !== null && sorted.at(-1)?.id === current.id;
+
   return (
-    <div className="flex flex-col gap-4">
-      {/* As Claude's billing page opens: the plan on one line with one button, then its state. */}
+    <SettingsPageBody>
+      <BillingDmsHero />
+      {/* The plan on one line with one button, then its state. */}
       <BillingCurrentPlan
         plans={plans}
         subscription={sub}
@@ -286,6 +295,11 @@ function BillingContent({ sub, plans }: BillingContentProps) {
         planName={current?.name ?? ''}
         canManage={canManage}
       />
+      {sub?.status === 'past_due' && canManage ? (
+        <div className="flex justify-end">
+          <BillingRetryPayment subscriptionId={sub.id} />
+        </div>
+      ) : null}
 
       {paymentClientSecret ? (
         <SettingsCard
@@ -360,7 +374,10 @@ function BillingContent({ sub, plans }: BillingContentProps) {
         onConfirm={() => void confirmPlanChange()}
         onDismiss={() => setConfirmPlanId(null)}
       />
-    </div>
+      {canManage && !onTopPlan ? (
+        <BillingUpgradeBar onCompare={() => setPickerOpen(true)} />
+      ) : null}
+    </SettingsPageBody>
   );
 }
 
@@ -374,7 +391,7 @@ export function AccountBillingPanel() {
   const plansQuery = useBillingPlans();
 
   return (
-    <section className="flex flex-col gap-4" data-testid="settings-account-billing">
+    <section data-testid="settings-account-billing">
       <SettingsSectionHeader section="billing" />
       {/*
         Plans on the OUTSIDE, subscription within — and the subscription boundary

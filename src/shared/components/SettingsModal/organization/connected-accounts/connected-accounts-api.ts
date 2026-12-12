@@ -1,0 +1,273 @@
+import { z } from 'zod';
+
+import { API_BASE_PATH } from '@/core/config/constants.ts';
+import { apiClient } from '@/core/http/fetch-client.ts';
+
+const SOCIAL_API = `${API_BASE_PATH}/app/social`;
+
+/** One account under a connection (meepzo-be channel-connection.types.ts:11). */
+const connectionAccountWire = z.object({
+  id: z.string(),
+  display_name: z.string(),
+  profile_picture_url: z.string().nullable().optional(),
+  connection_status: z.string(),
+});
+
+/** One row of `GET /app/social/channel-connections` (channel-connection.types.ts:22). */
+const connectionWire = z.object({
+  id: z.string(),
+  client_business_id: z.string(),
+  status: z.string(),
+  has_ads_access: z.boolean(),
+  connected_by_user_id: z.string().nullable().optional(),
+  connected_at: z.string(),
+  last_checked_at: z.string().nullable().optional(),
+  last_check_error: z.string().nullable().optional(),
+  channel_accounts: z.array(connectionAccountWire),
+});
+
+/** One row of `GET /app/social/channel-accounts` (channel-account.types.ts summary). */
+const accountSummaryWire = z.object({
+  id: z.string(),
+  display_name: z.string(),
+  connection_status: z.string(),
+  channel_connection_id: z.string(),
+  is_paused: z.boolean(),
+  has_sending_stop: z.boolean(),
+});
+
+/** `GET /app/social/channel-accounts/:id` (channel-account.types.ts ChannelAccountOutput). */
+const accountWire = z.object({
+  id: z.string(),
+  display_name: z.string(),
+  connection_status: z.string(),
+  channel_connection: z.object({ id: z.string(), status: z.string() }),
+  is_paused: z.boolean(),
+  connected_at: z.string(),
+  instagram: z
+    .object({
+      username: z.string().nullable(),
+      followers_count: z.number(),
+      profile_picture_url: z.string().nullable().optional(),
+      settings: z
+        .object({ is_mark_seen_after_reply_enabled: z.boolean() })
+        .partial()
+        .optional(),
+    })
+    .nullable(),
+});
+
+/** `GET …/ad-accounts` items (channel-connection.types.ts:133). */
+const adAccountWire = z.object({
+  ad_account_id: z.string(),
+  name: z.string().nullable(),
+  account_status: z.number().nullable(),
+});
+
+/** `POST …/reconnect` (channel-connection.types.ts:48). */
+const loginWire = z.object({ login_url: z.string() });
+
+/** The status values both objects use (channel-account.constants.ts:16). */
+export const ERROR_STATUS = 'error';
+/** Meta's `account_status` for an active ad account. */
+const AD_ACTIVE = 1;
+
+export interface ConnectedAccount {
+  id: string;
+  name: string;
+  pictureUrl: string | null;
+  connectionStatus: string;
+  isPaused: boolean;
+  hasSendingStop: boolean;
+}
+
+export interface MetaBusiness {
+  id: string;
+  businessId: string;
+  status: string;
+  hasAdsAccess: boolean;
+  connectedByUserId: string | null;
+  connectedAt: string;
+  lastCheckError: string | null;
+  accounts: ConnectedAccount[];
+}
+
+export interface AccountDetail {
+  id: string;
+  name: string;
+  handle: string;
+  followers: number | null;
+  connectionStatus: string;
+  connectionId: string;
+  connectionStatusOfBusiness: string;
+  isPaused: boolean;
+  connectedAt: string;
+  markSeen: boolean;
+}
+
+export interface AdAccount {
+  id: string;
+  name: string;
+  isActive: boolean;
+}
+
+/**
+ * The workspace's Meta businesses with their accounts — the connections list, each
+ * account joined to its summary row for the pause and the sending stop. Both reads
+ * are the database only (no Meta call) and unpaged.
+ */
+export async function listBusinesses(): Promise<MetaBusiness[]> {
+  const [connections, accounts] = await Promise.all([
+    apiClient.get<unknown>(`${SOCIAL_API}/channel-connections`),
+    apiClient.get<unknown>(`${SOCIAL_API}/channel-accounts`),
+  ]);
+  const summaries = new Map(
+    z
+      .array(accountSummaryWire)
+      .parse(accounts.data)
+      .map((row) => [row.id, row]),
+  );
+  return z
+    .array(connectionWire)
+    .parse(connections.data)
+    .map((row) => ({
+      id: row.id,
+      businessId: row.client_business_id,
+      status: row.status,
+      hasAdsAccess: row.has_ads_access,
+      connectedByUserId: row.connected_by_user_id ?? null,
+      connectedAt: row.connected_at,
+      lastCheckError: row.last_check_error ?? null,
+      accounts: row.channel_accounts
+        .filter((account) => account.connection_status !== 'revoked')
+        .map((account) => {
+          const summary = summaries.get(account.id);
+          return {
+            id: account.id,
+            name: account.display_name,
+            pictureUrl: account.profile_picture_url ?? null,
+            connectionStatus: summary?.connection_status ?? account.connection_status,
+            isPaused: summary?.is_paused ?? false,
+            hasSendingStop: summary?.has_sending_stop ?? false,
+          };
+        }),
+    }));
+}
+
+/** One account with its Instagram part and settings. */
+export async function getAccount(id: string): Promise<AccountDetail> {
+  const res = await apiClient.get<unknown>(
+    `${SOCIAL_API}/channel-accounts/${encodeURIComponent(id)}`,
+  );
+  const row = accountWire.parse(res.data);
+  return {
+    id: row.id,
+    name: row.display_name,
+    handle: row.instagram?.username ?? row.display_name,
+    followers: row.instagram?.followers_count ?? null,
+    connectionStatus: row.connection_status,
+    connectionId: row.channel_connection.id,
+    connectionStatusOfBusiness: row.channel_connection.status,
+    isPaused: row.is_paused,
+    connectedAt: row.connected_at,
+    markSeen: row.instagram?.settings?.is_mark_seen_after_reply_enabled ?? true,
+  };
+}
+
+/** The ad accounts one connection's login reaches (live from Meta; empty without `ads_read`). */
+export async function listAdAccounts(connectionId: string): Promise<AdAccount[]> {
+  const res = await apiClient.get<unknown>(
+    `${SOCIAL_API}/channel-connections/${encodeURIComponent(connectionId)}/ad-accounts`,
+  );
+  return z
+    .array(adAccountWire)
+    .parse(res.data)
+    .map((row) => ({
+      id: row.ad_account_id,
+      name: row.name ?? row.ad_account_id,
+      isActive: row.account_status === AD_ACTIVE,
+    }));
+}
+
+export async function pauseAccount(id: string): Promise<void> {
+  await apiClient.post(
+    `${SOCIAL_API}/channel-accounts/${encodeURIComponent(id)}/pause`,
+    {},
+  );
+}
+
+export async function resumeAccount(id: string): Promise<void> {
+  await apiClient.post(
+    `${SOCIAL_API}/channel-accounts/${encodeURIComponent(id)}/resume`,
+    {},
+  );
+}
+
+export async function disconnectAccount(id: string): Promise<void> {
+  await apiClient.delete(`${SOCIAL_API}/channel-accounts/${encodeURIComponent(id)}`);
+}
+
+export async function disconnectBusiness(connectionId: string): Promise<void> {
+  await apiClient.delete(
+    `${SOCIAL_API}/channel-connections/${encodeURIComponent(connectionId)}`,
+  );
+}
+
+/**
+ * Start a reconnect (also how ads access is asked for — a new login with more
+ * permissions) and go to Meta's login page; the callback page finishes it.
+ */
+export async function startReconnect(connectionId: string): Promise<void> {
+  const res = await apiClient.post<unknown>(
+    `${SOCIAL_API}/channel-connections/${encodeURIComponent(connectionId)}/reconnect`,
+    {},
+  );
+  globalThis.location.assign(loginWire.parse(res.data).login_url);
+}
+
+/** "Mark chats as read" (`PATCH /app/social/instagram/accounts/:id/settings`). */
+export async function saveMarkSeen(id: string, enabled: boolean): Promise<void> {
+  await apiClient.patch(
+    `${SOCIAL_API}/instagram/accounts/${encodeURIComponent(id)}/settings`,
+    { is_mark_seen_after_reply_enabled: enabled },
+  );
+}
+
+/** The chip an account row shows, highest priority first (md: Stopped > … > Connected). */
+export type AccountChip = 'stopped' | 'needsAttention' | 'paused' | 'connected';
+
+export function accountChip(
+  account: ConnectedAccount,
+  businessStatus: string,
+): AccountChip {
+  if (businessStatus === ERROR_STATUS) return 'stopped';
+  if (account.connectionStatus === ERROR_STATUS) return 'needsAttention';
+  if (account.isPaused) return 'paused';
+  if (account.hasSendingStop) return 'needsAttention';
+  return 'connected';
+}
+
+/** The tile tone of each chip (blush, butter, lavender, mint). */
+export const CHIP_TONE: Readonly<Record<AccountChip, number>> = {
+  stopped: 1,
+  needsAttention: 3,
+  paused: 0,
+  connected: 2,
+};
+
+/** Whether anything needs the owner — the nav's red dot. */
+export function needsAttention(businesses: readonly MetaBusiness[]): boolean {
+  return businesses.some(
+    (business) =>
+      business.status === ERROR_STATUS ||
+      business.accounts.some((account) => {
+        const chip = accountChip(account, business.status);
+        return chip === 'stopped' || chip === 'needsAttention';
+      }),
+  );
+}
+
+/** Every account across the businesses. */
+export function accountCount(businesses: readonly MetaBusiness[]): number {
+  return businesses.reduce((sum, business) => sum + business.accounts.length, 0);
+}
