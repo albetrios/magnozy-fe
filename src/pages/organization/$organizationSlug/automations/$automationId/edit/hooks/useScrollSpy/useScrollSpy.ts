@@ -43,7 +43,7 @@ export function useScrollSpy(bodyRef: RefObject<HTMLElement | null>) {
     return () => body.removeEventListener('scroll', onScroll);
   }, [bodyRef]);
 
-  const lockTo = (step: BuilderStep) => {
+  const lockTo = (step: BuilderStep | null) => {
     lockedUntil.current = Date.now() + BUILDER_TIMING_MS.spyLock;
     setCurrent(step);
   };

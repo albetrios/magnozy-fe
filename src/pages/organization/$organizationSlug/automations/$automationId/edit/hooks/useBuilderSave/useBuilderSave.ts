@@ -29,8 +29,11 @@ export interface BuilderSaveOptions {
   /** The saved automation; `null` for a fresh draft not saved yet. */
   detail: AutomationDetail | null;
   channelAccountId: string | null;
-  /** After a save: the form resets to what was saved; a first save moves to the new id. */
-  onSaved: (detail: AutomationDetail, created: boolean) => void;
+  /**
+   * After a save: the form resets to what was saved; a first save moves to the new id — except
+   * a quiet save (before going live), which stays put.
+   */
+  onSaved: (detail: AutomationDetail, created: boolean, quiet: boolean) => void;
 }
 
 /**
@@ -49,7 +52,10 @@ export function useBuilderSave({
   const draftKey = useRef(crypto.randomUUID());
   const [saving, setSaving] = useState(false);
 
-  const save = async (values: BuilderValues): Promise<AutomationDetail | null> => {
+  const save = async (
+    values: BuilderValues,
+    { quiet = false }: { quiet?: boolean } = {},
+  ): Promise<AutomationDetail | null> => {
     if (!values.name.trim()) {
       notify.error(t(KEYS.toast.needName));
       return null;
@@ -63,8 +69,8 @@ export function useBuilderSave({
         : await createAutomation(channelAccountId ?? '', body, draftKey.current);
       queryClient.setQueryData(automationKeys.one(saved.id), saved);
       void queryClient.invalidateQueries({ queryKey: [...automationKeys.all, 'list'] });
-      notify.success(t(savedToastKey(saved.status)));
-      onSaved(saved, detail === null);
+      if (!quiet) notify.success(t(savedToastKey(saved.status)));
+      onSaved(saved, detail === null, quiet);
       return saved;
     } catch (error) {
       if (isRecordChanged(error)) notify.error(t(KEYS.toast.conflict));

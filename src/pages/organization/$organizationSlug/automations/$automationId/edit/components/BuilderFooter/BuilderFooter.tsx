@@ -19,6 +19,8 @@ export interface BuilderFooterProps {
   canWrite: boolean;
   onClose: () => void;
   onSave: () => void;
+  /** Go live from the footer — shown only below 768px (D6; the header has it above). */
+  onGoLive?: () => void;
 }
 
 /**
@@ -32,6 +34,7 @@ export function BuilderFooter({
   canWrite,
   onClose,
   onSave,
+  onGoLive,
 }: BuilderFooterProps) {
   const { t } = useTranslation(BUILDER_NS);
   const saveLabel =
@@ -70,6 +73,17 @@ export function BuilderFooter({
           className="min-h-12 rounded-xl max-md:flex-1"
         >
           {saving ? t(KEYS.footer.saving) : saveLabel}
+        </Button>
+      ) : null}
+      {canWrite && onGoLive && status !== 'live' ? (
+        <Button
+          type="button"
+          disabled={saving}
+          data-testid={IDS.goLiveFooter}
+          onClick={onGoLive}
+          className="bg-success text-success-foreground hover:bg-success/90 min-h-12 basis-full rounded-xl md:hidden"
+        >
+          {t(KEYS.footer.goLive)}
         </Button>
       ) : null}
     </footer>

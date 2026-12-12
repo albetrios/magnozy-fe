@@ -21,8 +21,8 @@ export function useBuilderView(
   );
   const dryRun = useDryRun(trigger);
 
-  const jump = (step: BuilderStep) => {
-    spy.lockTo(step);
+  const jump = (step: BuilderStep | 'trigger') => {
+    spy.lockTo(step === 'trigger' ? null : step);
     setSurface(surfaceOfStep(step, trigger));
     bodyRef.current
       ?.querySelector(`[data-step="${step}"]`)

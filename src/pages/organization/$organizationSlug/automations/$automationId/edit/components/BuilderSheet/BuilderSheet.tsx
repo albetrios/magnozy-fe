@@ -20,11 +20,14 @@ import { railSteps } from '../../edit.rail.ts';
 import { goLiveIssues } from '../../edit.validation.ts';
 import { useBuilderSave } from '../../hooks/useBuilderSave/index.ts';
 import { useBuilderView } from '../../hooks/useBuilderView/index.ts';
+import { useGoLive } from '../../hooks/useGoLive/index.ts';
 import { BuilderFooter } from '../BuilderFooter/index.ts';
 import { BuilderSections } from '../BuilderSections/index.ts';
 import { BuilderWorkspace } from '../BuilderWorkspace/index.ts';
 import { CopyGuardDialog } from '../CopyGuardDialog/index.ts';
+import { GoLiveLayer, HeaderStatusButtons } from '../GoLive/index.ts';
 import { StepRail } from '../StepRail/index.ts';
+import { ViewerBanner } from '../ViewerBanner/index.ts';
 import { BuilderHeader } from './BuilderHeader.tsx';
 
 export interface BuilderSheetProps {
@@ -62,9 +65,9 @@ export function BuilderSheet(props: BuilderSheetProps) {
   const { save, saving } = useBuilderSave({
     detail,
     channelAccountId: props.channelAccountId,
-    onSaved: (saved, created) => {
+    onSaved: (saved, created, quiet) => {
       form.reset(saved.values);
-      props.onSaved(saved, created);
+      if (!quiet) props.onSaved(saved, created);
     },
   });
   const guard = useUnsavedChangesGuard({ when: dirty && canWrite });
@@ -72,6 +75,16 @@ export function BuilderSheet(props: BuilderSheetProps) {
   const steps = railSteps(values.triggerType);
   const view = useBuilderView(bodyRef, values.triggerType);
   const issues = goLiveIssues(values, openedAt);
+  const goLive = useGoLive({
+    detail,
+    name: values.name,
+    issues,
+    needsSave: dirty || detail === null,
+    saveQuietly: () => save(form.getValues(), { quiet: true }),
+    jump: view.jump,
+    onCreated: (saved) => props.onSaved(saved, true),
+    onDone: props.onClose,
+  });
   const status = detail
     ? displayStatusOf({ status: detail.status, health: detail.health })
     : 'draft';
@@ -106,7 +119,18 @@ export function BuilderSheet(props: BuilderSheetProps) {
                 status={status}
                 readOnly={!canWrite}
                 onClose={requestClose}
+                actions={
+                  canWrite ? (
+                    <HeaderStatusButtons
+                      status={detail?.status ?? 'draft'}
+                      busy={saving}
+                      onGoLive={goLive.request}
+                      onPause={() => void goLive.pause()}
+                    />
+                  ) : null
+                }
               />
+              {canWrite ? null : <ViewerBanner />}
               <StepRail
                 steps={steps}
                 current={view.current}
@@ -137,11 +161,20 @@ export function BuilderSheet(props: BuilderSheetProps) {
               canWrite={canWrite}
               onClose={requestClose}
               onSave={() => void form.handleSubmit((submitted) => void save(submitted))()}
+              onGoLive={goLive.request}
             />
           </form>
         </BottomSheetContent>
       </BottomSheet>
       {guard.guardDialog}
+      <GoLiveLayer
+        name={values.name}
+        asking={goLive.asking}
+        onAskingChange={goLive.setAsking}
+        onConfirm={goLive.confirm}
+        celebrating={goLive.celebrating}
+        onCelebrated={goLive.finish}
+      />
       <CopyGuardDialog
         open={copyAsk}
         name={values.name}
