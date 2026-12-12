@@ -507,7 +507,15 @@
     },
     "appearance": {
       "title": "Appearance",
-      "description": "Saved to your account, so your theme follows you on every device."
+      "description": "Saved to your account, so your theme follows you on every device.",
+      "themeTitle": "Theme",
+      "themeGroup": "Choose a theme",
+      "motionTitle": "Motion",
+      "reduceMotion": "Reduce motion",
+      "reduceMotionSub": "Turns off the moving wires, floating stickers and scroll effects. Saved on this device only.",
+      "systemHint": "Follows your device's light or dark setting.",
+      "languageTitle": "Language and region",
+      "saveFailed": "Couldn't save your theme to your account. It still applies here."
     },
     "sessions": {
       "title": "Sessions",

@@ -564,6 +564,7 @@ function MfaScanDialog({
         {enrollment?.otpauthUri ? (
           <div className="flex flex-col items-center gap-2">
             <div
+              data-slot="card"
               className="bg-card flex size-44 items-center justify-center rounded-xl border p-3"
               data-testid="mfa-qr"
             >

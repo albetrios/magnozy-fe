@@ -505,7 +505,15 @@
     },
     "appearance": {
       "title": "外観",
-      "description": "この端末に保存されます。変更はすぐに反映されます。"
+      "description": "この端末に保存されます。変更はすぐに反映されます。",
+      "themeTitle": "Theme",
+      "themeGroup": "Choose a theme",
+      "motionTitle": "Motion",
+      "reduceMotion": "Reduce motion",
+      "reduceMotionSub": "Turns off the moving wires, floating stickers and scroll effects. Saved on this device only.",
+      "systemHint": "Follows your device's light or dark setting.",
+      "languageTitle": "Language and region",
+      "saveFailed": "Couldn't save your theme to your account. It still applies here."
     },
     "sessions": {
       "title": "セッション",

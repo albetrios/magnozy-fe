@@ -511,7 +511,15 @@
     },
     "appearance": {
       "title": "Apariencia",
-      "description": "Se guarda en este dispositivo: los cambios se aplican al instante."
+      "description": "Se guarda en este dispositivo: los cambios se aplican al instante.",
+      "themeTitle": "Theme",
+      "themeGroup": "Choose a theme",
+      "motionTitle": "Motion",
+      "reduceMotion": "Reduce motion",
+      "reduceMotionSub": "Turns off the moving wires, floating stickers and scroll effects. Saved on this device only.",
+      "systemHint": "Follows your device's light or dark setting.",
+      "languageTitle": "Language and region",
+      "saveFailed": "Couldn't save your theme to your account. It still applies here."
     },
     "sessions": {
       "title": "Sesiones",

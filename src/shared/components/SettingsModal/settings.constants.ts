@@ -257,6 +257,14 @@ export const SETTINGS_KEYS = {
     appearance: {
       title: 'panels.appearance.title',
       description: 'panels.appearance.description',
+      themeTitle: 'panels.appearance.themeTitle',
+      themeGroup: 'panels.appearance.themeGroup',
+      motionTitle: 'panels.appearance.motionTitle',
+      reduceMotion: 'panels.appearance.reduceMotion',
+      reduceMotionSub: 'panels.appearance.reduceMotionSub',
+      systemHint: 'panels.appearance.systemHint',
+      languageTitle: 'panels.appearance.languageTitle',
+      saveFailed: 'panels.appearance.saveFailed',
     },
     auditLog: {
       title: 'panels.auditLog.title',
