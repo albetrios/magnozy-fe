@@ -24,12 +24,24 @@ async function fired(options: { source: string; filePath: string }): Promise<str
 const MEMBER = 'src/pages/organization/$organizationSlug/members/$memberId';
 
 describe('a page never imports a sideways page island', () => {
-  it('the login page may not import the mfa island by a relative path', async () => {
+  // The drill's mfa island is login/two-factor now (L12) — a child, which the login page
+  // may import — so the sideways case is the onboarding island, a real sibling.
+  it('the login page may not import the onboarding island by a relative path', async () => {
     expect(
       await fired({
         source:
-          "import { MFA_NS } from '../mfa/mfa.constants.ts';\nexport const ns = MFA_NS;\n",
+          "import { ONBOARDING_NS } from '../onboarding/onboarding.constants.ts';\nexport const ns = ONBOARDING_NS;\n",
         filePath: 'src/pages/login/LoginPage.tsx',
+      }),
+    ).toContain('conventions/no-sibling-island-import');
+  });
+
+  it('the two-factor island may not import the onboarding island either', async () => {
+    expect(
+      await fired({
+        source:
+          "import { ONBOARDING_NS } from '../../onboarding/onboarding.constants.ts';\nexport const ns = ONBOARDING_NS;\n",
+        filePath: 'src/pages/login/two-factor/TwoFactorPage.tsx',
       }),
     ).toContain('conventions/no-sibling-island-import');
   });
