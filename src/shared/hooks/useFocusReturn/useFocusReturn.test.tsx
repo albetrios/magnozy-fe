@@ -1,4 +1,4 @@
-import { render, screen } from '@testing-library/react';
+import { fireEvent, render, screen } from '@testing-library/react';
 import { useEffect, useRef, useState } from 'react';
 import { describe, expect, it } from 'vitest';
 
@@ -36,10 +36,12 @@ describe('useFocusReturn', () => {
     render(<Harness />);
     const opener = screen.getByRole('button', { name: 'Open layer' });
     opener.focus();
-    opener.click();
+    // fireEvent, not .click(): it runs inside act, so the layer mounts and unmounts.
+    fireEvent.click(opener);
     const close = screen.getByRole('button', { name: 'Close layer' });
-    close.focus();
-    close.click();
+    expect(close).toHaveFocus();
+    fireEvent.click(close);
+    expect(screen.queryByRole('button', { name: 'Close layer' })).not.toBeInTheDocument();
     expect(opener).toHaveFocus();
   });
 

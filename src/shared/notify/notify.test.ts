@@ -148,7 +148,10 @@ describe('notify', () => {
     expect(notificationBridge.getSnapshot().pending.map((item) => item.message)).toEqual([
       'Couldn’t save',
     ]);
-    vi.advanceTimersByTime(3800);
+    // The failure stays until its own 9s are up — not a millisecond less.
+    vi.advanceTimersByTime(6799);
+    expect(notificationBridge.getSnapshot().pending).toHaveLength(1);
+    vi.advanceTimersByTime(1);
     expect(notificationBridge.getSnapshot().pending).toEqual([]);
   });
 
