@@ -490,7 +490,7 @@ export function OrganizationIntegrationsPanel() {
       {/* Its sub line describes what is on screen — "API keys." where the webhooks half
           stays hidden (a personal workspace reaches this Account section too), by the
           same check as above. */}
-      <SettingsSectionHeader section="integrations" />
+      <SettingsSectionHeader section="api-keys" />
       <ApiKeysSection />
       {canReadWebhooks ? <WebhooksSection /> : null}
     </section>

@@ -9,6 +9,7 @@ import type {
 } from './settings-sections.ts';
 import {
   DEFAULT_SETTINGS,
+  PERSONAL_WORKSPACE_SECTIONS,
   sectionsForOrgType,
   SETTINGS_NAV,
 } from './settings-sections.ts';
@@ -33,14 +34,13 @@ export function visibleSettingsNavGroups(
   // account groups and adds the organization group once the org type is known,
   // because a rail that deletes half of itself a beat after it paints is worse
   // than a rail that arrives a beat late (SET-15).
-  const allowedForOrgType = (section: OrganizationSettingsSection) =>
-    !ctx.orgType || sectionsForOrgType(ctx.orgType).includes(section);
+  const allowedForOrgType = (section: OrganizationSettingsSection) => {
+    if (!ctx.teamOrganizations) return PERSONAL_WORKSPACE_SECTIONS.includes(section);
+    return !ctx.orgType || sectionsForOrgType(ctx.orgType).includes(section);
+  };
 
   return SETTINGS_NAV.map((group) => {
     if (group.scope === 'organization') {
-      if (!ctx.teamOrganizations) {
-        return { ...group, items: [] };
-      }
       return {
         ...group,
         items: group.items.filter(

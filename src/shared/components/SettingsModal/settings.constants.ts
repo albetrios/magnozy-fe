@@ -25,7 +25,37 @@ export const SETTINGS_KEYS = {
     members: 'nav.members',
     roles: 'nav.roles',
     billing: 'nav.billing',
-    integrations: 'nav.integrations',
+    apiKeys: 'nav.apiKeys',
+    appearance: 'nav.appearance',
+    auditLog: 'nav.auditLog',
+    connectedAccounts: 'nav.connectedAccounts',
+    /** The phone list's group labels (H:7547 GROUP_M). */
+    phoneGroups: {
+      account: 'nav.phoneGroups.account',
+      organization: 'nav.phoneGroups.organization',
+    },
+    /** The value column on the phone list (H:7548). */
+    values: {
+      notificationsOn: 'nav.values.notificationsOn',
+      light: 'nav.values.light',
+      dark: 'nav.values.dark',
+      system: 'nav.values.system',
+    },
+    planBadge: 'nav.planBadge',
+    planFeatureAria: 'nav.planFeatureAria',
+    needsAttentionAria: 'nav.needsAttentionAria',
+  },
+  /** The bottom-sheet frame (D22, D52, D53; H:2482–2510). */
+  frame: {
+    close: 'frame.close',
+    back: 'frame.back',
+    backLabel: 'frame.backLabel',
+    searchEmpty: 'frame.searchEmpty',
+    eyebrowAccount: 'frame.eyebrowAccount',
+    eyebrowOrganization: 'frame.eyebrowOrganization',
+    eyebrowDetail: 'frame.eyebrowDetail',
+    billingDenied: 'frame.billingDenied',
+    workspaceFallback: 'frame.workspaceFallback',
   },
   security: {
     loadFailed: 'security.loadFailed',
@@ -136,6 +166,14 @@ export const SETTINGS_KEYS = {
     appearance: {
       title: 'panels.appearance.title',
       description: 'panels.appearance.description',
+    },
+    auditLog: {
+      title: 'panels.auditLog.title',
+      description: 'panels.auditLog.description',
+    },
+    connectedAccounts: {
+      title: 'panels.connectedAccounts.title',
+      description: 'panels.connectedAccounts.description',
     },
     members: {
       title: 'panels.members.title',
@@ -456,7 +494,10 @@ export const SETTINGS_SECTION_LABEL_KEYS = {
   members: SETTINGS_KEYS.nav.members,
   roles: SETTINGS_KEYS.nav.roles,
   billing: SETTINGS_KEYS.nav.billing,
-  integrations: SETTINGS_KEYS.nav.integrations,
+  'api-keys': SETTINGS_KEYS.nav.apiKeys,
+  appearance: SETTINGS_KEYS.nav.appearance,
+  'audit-log': SETTINGS_KEYS.nav.auditLog,
+  'connected-accounts': SETTINGS_KEYS.nav.connectedAccounts,
 } as const;
 
 /** The two keys of a settings section's head row: its title and its sub line. */
@@ -514,9 +555,21 @@ export const SETTINGS_SECTION_HEADING_KEYS = {
     title: SETTINGS_KEYS.panels.billing.title,
     description: SETTINGS_KEYS.panels.billing.description,
   },
-  integrations: {
+  'api-keys': {
     title: SETTINGS_KEYS.panels.integrations.title,
     description: SETTINGS_KEYS.panels.integrations.description,
+  },
+  appearance: {
+    title: SETTINGS_KEYS.panels.appearance.title,
+    description: SETTINGS_KEYS.panels.appearance.description,
+  },
+  'audit-log': {
+    title: SETTINGS_KEYS.panels.auditLog.title,
+    description: SETTINGS_KEYS.panels.auditLog.description,
+  },
+  'connected-accounts': {
+    title: SETTINGS_KEYS.panels.connectedAccounts.title,
+    description: SETTINGS_KEYS.panels.connectedAccounts.description,
   },
 } as const satisfies Record<
   keyof typeof SETTINGS_SECTION_LABEL_KEYS,

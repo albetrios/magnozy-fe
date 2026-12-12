@@ -26,7 +26,23 @@
     "members": "الأعضاء",
     "roles": "الأدوار",
     "billing": "الفوترة",
-    "integrations": "التكاملات"
+    "phoneGroups": {
+      "account": "Your settings",
+      "organization": "Workspace"
+    },
+    "apiKeys": "API keys",
+    "appearance": "Appearance",
+    "auditLog": "Audit log",
+    "connectedAccounts": "Connected accounts",
+    "values": {
+      "notificationsOn": "{{count}} on",
+      "light": "Light",
+      "dark": "Dark",
+      "system": "System"
+    },
+    "planBadge": "Studio",
+    "planFeatureAria": "{{label}}, {{plan}} plan feature",
+    "needsAttentionAria": "{{label}}, one needs attention"
   },
   "security": {
     "loadFailed": "تعذّر تحميل إعدادات الأمان. يرجى المحاولة مرة أخرى.",
@@ -449,6 +465,25 @@
         "keep": "الإبقاء على الاشتراك",
         "confirm": "تأكيد الإلغاء"
       }
+    },
+    "auditLog": {
+      "title": "Audit log",
+      "description": "Who changed what in {{workspace}}, kept for a year."
+    },
+    "connectedAccounts": {
+      "title": "Connected accounts",
+      "description": "The Instagram accounts meepzo answers for in {{workspace}}, and the ad accounts you allowed."
     }
+  },
+  "frame": {
+    "close": "Close settings",
+    "back": "Back to all settings",
+    "backLabel": "Settings",
+    "searchEmpty": "No settings match that search.",
+    "eyebrowAccount": "Your settings",
+    "eyebrowOrganization": "Workspace settings · {{workspace}}",
+    "eyebrowDetail": "Connected account",
+    "billingDenied": "Only owners and admins can see billing for {{workspace}}.",
+    "workspaceFallback": "this workspace"
   }
 }

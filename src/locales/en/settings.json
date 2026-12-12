@@ -2,7 +2,7 @@
   "nav": {
     "ariaSections": "Settings sections",
     "ariaSettings": "Settings",
-    "searchPlaceholder": "Search",
+    "searchPlaceholder": "Search settings",
     "searchAria": "Search settings",
     "empty": "No matches",
     "emptyHint": "No settings match “{{query}}”. The section you have open is still listed below.",
@@ -10,24 +10,40 @@
     "matches_other": "{{count}} matches",
     "clearSearch": "Clear search",
     "groups": {
-      "account": "Account",
-      "organization": "Organization"
+      "account": "You",
+      "organization": "Workspace"
     },
     "profile": "Profile",
     "account": "Account",
     "security": "Security",
-    "notifications": "Notifications",
+    "notifications": "Email notifications",
     "sessions": "Sessions",
     "general": "General",
     "members": "Members",
     "roles": "Roles",
-    "billing": "Billing",
-    "integrations": "Integrations"
+    "billing": "Billing & plan",
+    "phoneGroups": {
+      "account": "Your settings",
+      "organization": "Workspace"
+    },
+    "apiKeys": "API keys",
+    "appearance": "Appearance",
+    "auditLog": "Audit log",
+    "connectedAccounts": "Connected accounts",
+    "values": {
+      "notificationsOn": "{{count}} on",
+      "light": "Light",
+      "dark": "Dark",
+      "system": "System"
+    },
+    "planBadge": "Studio",
+    "planFeatureAria": "{{label}}, {{plan}} plan feature",
+    "needsAttentionAria": "{{label}}, one needs attention"
   },
   "security": {
     "loadFailed": "Couldn't load your security settings. Please try again.",
     "heading": "Security",
-    "description": "Two-factor authentication and passkeys.",
+    "description": "How you sign in, and the extra checks that protect your account.",
     "mfa": {
       "title": "Two-factor authentication",
       "description": "Require an authenticator code at sign-in.",
@@ -109,7 +125,7 @@
   "panels": {
     "members": {
       "title": "Members",
-      "description": "People in this organization.",
+      "description": "Who can get into this workspace, and what each of them can do.",
       "loadFailed": "Couldn't load members. Please try again.",
       "emptyTitle": "No members yet",
       "emptyDescription": "Invite teammates to collaborate in this organization.",
@@ -145,7 +161,7 @@
     },
     "roles": {
       "title": "Roles",
-      "description": "Permission sets you can assign to members.",
+      "description": "Four roles, from full control to look-only. Pick one to see what it allows.",
       "loadFailed": "Couldn't load roles. Please try again.",
       "emptyTitle": "No roles yet",
       "emptyDescription": "Create a custom role to grant a tailored set of permissions.",
@@ -182,7 +198,7 @@
     },
     "profile": {
       "title": "Profile",
-      "description": "How you appear in the app. Visible to people in your organization.",
+      "description": "How you appear in meepzo. People in your workspace can see this.",
       "nameLabel": "Name",
       "jobTitleLabel": "Job title",
       "emailLabel": "Email",
@@ -210,7 +226,7 @@
       "deleteConfirm": "Delete account",
       "deleteCancel": "Cancel",
       "title": "Account",
-      "description": "Account metadata and irreversible actions.",
+      "description": "Details about your account, and the things that can't be undone.",
       "infoTitle": "Account information",
       "infoDescription": "Details about your account.",
       "signInWorkspaceTitle": "Workspace at sign-in",
@@ -233,8 +249,8 @@
     },
     "general": {
       "namePlaceholder": "Acme Inc.",
-      "title": "Organization · General",
-      "description": "Identity for your organization across the platform.",
+      "title": "General",
+      "description": "How your workspace appears in the switcher and on invites.",
       "loadFailed": "Couldn't load organization details.",
       "basicsTitle": "Basics",
       "basicsDescription": "These appear in the org switcher, invites, and email receipts.",
@@ -254,9 +270,9 @@
     "integrations": {
       "searchPlaceholder": "Search API keys…",
       "webhookUrlPlaceholder": "https://example.com/hooks",
-      "title": "Integrations",
-      "description": "API keys and webhooks.",
-      "descriptionApiKeysOnly": "API keys.",
+      "title": "API keys",
+      "description": "API keys let other tools talk to your workspace.",
+      "descriptionApiKeysOnly": "API keys let other tools talk to your workspace.",
       "apiKeysTitle": "API keys",
       "apiKeysLoadFailed": "Couldn't load API keys. Please try again.",
       "apiKeysEmptyTitle": "No API keys",
@@ -332,7 +348,7 @@
     },
     "notifications": {
       "title": "Notifications",
-      "description": "Choose what you're notified about, and how.",
+      "description": "Choose which updates we email you.",
       "deliveryTitle": "Delivery",
       "deliveryDescription": "Pick a channel for each kind of update.",
       "categories": {
@@ -356,7 +372,7 @@
     },
     "appearance": {
       "title": "Appearance",
-      "description": "Saved on this device — changes apply live."
+      "description": "Saved to your account, so your theme follows you on every device."
     },
     "sessions": {
       "title": "Sessions",
@@ -373,8 +389,8 @@
       "deviceFallback": "Unknown device"
     },
     "billing": {
-      "title": "Billing",
-      "description": "Your plan, payment methods, and invoices.",
+      "title": "Billing & plan",
+      "description": "Your plan, payment methods and invoices.",
       "loadFailed": "Couldn't load billing. Please try again.",
       "plansLoadFailed": "Couldn't load plans. Please try again.",
       "planHeading": "{{name}} plan",
@@ -433,6 +449,25 @@
         "keep": "Keep subscription",
         "confirm": "Confirm cancellation"
       }
+    },
+    "auditLog": {
+      "title": "Audit log",
+      "description": "Who changed what in {{workspace}}, kept for a year."
+    },
+    "connectedAccounts": {
+      "title": "Connected accounts",
+      "description": "The Instagram accounts meepzo answers for in {{workspace}}, and the ad accounts you allowed."
     }
+  },
+  "frame": {
+    "close": "Close settings",
+    "back": "Back to all settings",
+    "backLabel": "Settings",
+    "searchEmpty": "No settings match that search.",
+    "eyebrowAccount": "Your settings",
+    "eyebrowOrganization": "Workspace settings · {{workspace}}",
+    "eyebrowDetail": "Connected account",
+    "billingDenied": "Only owners and admins can see billing for {{workspace}}.",
+    "workspaceFallback": "this workspace"
   }
 }
