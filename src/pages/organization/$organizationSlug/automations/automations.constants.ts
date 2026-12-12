@@ -107,6 +107,7 @@ export const AUTOMATIONS_KEYS = {
     locked: 'toast.locked',
     viewer: 'toast.viewer',
     problemsHidden: 'toast.problemsHidden',
+    planLacksFeature: 'toast.planLacksFeature',
   },
   problems: {
     region: 'problems.region',

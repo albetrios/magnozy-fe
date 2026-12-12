@@ -125,7 +125,8 @@
     "locked_many": "You just changed this automation. Try again in {{count}} seconds.",
     "locked_other": "You just changed this automation. Try again in {{count}} seconds.",
     "viewer": "Viewers can look at automations and audience, but not change anything.",
-    "problemsHidden": "Hidden. Problems still show on each card and in the editor."
+    "problemsHidden": "Hidden. Problems still show on each card and in the editor.",
+    "planLacksFeature": "One of this automation's steps needs a higher plan. Upgrade in Billing, or turn that step off."
   },
   "problems": {
     "region": "Automation problems",

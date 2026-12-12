@@ -91,33 +91,24 @@ function useConfirmFocus(initialFocusRef: RefObject<HTMLElement | null>) {
 
 /** Title and description — the same in the panel and the sheet. */
 function ConfirmHeader({
-  layout,
   title,
   description,
   closable,
   Title,
   Description,
 }: {
-  layout: ConfirmLayout;
   title: string;
   description: ReactElement;
   closable: boolean;
   Title: TextSlot;
   Description: TextSlot;
 }) {
-  // The sheet keeps the × clear of the title — when it draws one.
-  const sheetPadding = closable
+  // Both frames keep the × clear of the title — when they draw one.
+  const padding = closable
     ? 'ps-(--drawer-pad-x) pe-14'
     : 'ps-(--drawer-pad-x) pe-(--drawer-pad-x)';
   return (
-    <div
-      className={cn(
-        'flex flex-col gap-1.5 border-b pt-5 pb-3',
-        layout === 'panel'
-          ? 'min-h-(--drawer-header-height) justify-center px-(--drawer-pad-x)'
-          : sheetPadding,
-      )}
-    >
+    <div className={cn('flex flex-col gap-1.5 border-b pt-5 pb-3', padding)}>
       <Title className="text-base leading-snug font-semibold text-pretty">{title}</Title>
       <Description asChild>{description}</Description>
     </div>
@@ -182,10 +173,9 @@ function ConfirmEndPanel({
           aria-busy={busy || undefined}
           onOpenAutoFocus={onOpenAutoFocus}
           onCloseAutoFocus={onCloseAutoFocus}
-          className="bg-background text-foreground animate-drawer-in fixed inset-y-0 end-0 z-50 flex w-[min(30rem,calc(100vw-3.5rem))] flex-col border-s outline-none"
+          className="bg-background text-foreground animate-dialog-pop fixed inset-0 z-50 m-auto flex h-fit max-h-[calc(100dvh-2rem)] w-[min(28rem,calc(100vw-2rem))] flex-col overflow-y-auto rounded-2xl border shadow-(--elevation-menu) outline-none"
         >
           <ConfirmHeader
-            layout="panel"
             title={title}
             description={description}
             closable={onDismiss !== undefined}
@@ -194,8 +184,8 @@ function ConfirmEndPanel({
           />
           {children}
           <ConfirmFooter layout="panel">{footer('panel')}</ConfirmFooter>
-          {/* Floats outside the panel's inline-start edge; last in the DOM so
-              Tab reaches the body and the footer first. */}
+          {/* The centered alert dialog's × (the launch's confirm shape, D160); last in the
+              DOM so Tab reaches the body and the footer first. */}
           {onDismiss ? (
             <button
               type="button"
@@ -204,7 +194,7 @@ function ConfirmEndPanel({
               aria-label={t(LOCALE_KEYS.closeAria)}
               data-slot="floating-edge"
               data-testid={CONFIRM_TEST_IDS.close}
-              className="bg-background text-foreground-soft hover:bg-muted animate-pop-in absolute end-[calc(100%+0.625rem)] top-3.5 flex size-9 items-center justify-center rounded-lg border"
+              className="text-foreground-soft hover:bg-muted absolute end-3 top-3 flex size-9 items-center justify-center rounded-lg"
             >
               <X className="size-4.5" aria-hidden />
             </button>
@@ -249,7 +239,6 @@ function ConfirmSheet({
         className="data-[vaul-drawer-direction=bottom]:max-h-[85vh] data-[vaul-drawer-direction=bottom]:rounded-t-2xl"
       >
         <ConfirmHeader
-          layout="sheet"
           title={title}
           description={description}
           closable={onDismiss !== undefined}

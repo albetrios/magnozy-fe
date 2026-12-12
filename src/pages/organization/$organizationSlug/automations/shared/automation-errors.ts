@@ -30,7 +30,12 @@ export function recentlyChangedSeconds(error: unknown): number | null {
 export interface ReadinessProblem {
   field: string;
   message: string;
+  /** meepzo-be's sub-code, when it sent one (`plan_lacks_feature` names an internal step key). */
+  code?: string;
 }
+
+/** The sub-code of a step the workspace's plan does not include. */
+export const PLAN_LACKS_FEATURE = 'plan_lacks_feature';
 
 /** The problems of a `409 automation_not_ready` (or a live save's 400), or `null`. */
 export function readinessProblems(error: unknown): ReadinessProblem[] | null {
@@ -38,10 +43,19 @@ export function readinessProblems(error: unknown): ReadinessProblem[] | null {
   if (!Array.isArray(body.errors) || body.errors.length === 0) return null;
   const problems = body.errors.flatMap((item: unknown) => {
     if (!item || typeof item !== 'object') return [];
-    const { field, message } = item as { field?: unknown; message?: unknown };
-    return typeof message === 'string'
-      ? [{ field: typeof field === 'string' ? field : '', message }]
-      : [];
+    const { field, message, code } = item as {
+      field?: unknown;
+      message?: unknown;
+      code?: unknown;
+    };
+    if (typeof message !== 'string') return [];
+    return [
+      {
+        field: typeof field === 'string' ? field : '',
+        message,
+        ...(typeof code === 'string' ? { code } : {}),
+      },
+    ];
   });
   return problems.length > 0 ? problems : null;
 }

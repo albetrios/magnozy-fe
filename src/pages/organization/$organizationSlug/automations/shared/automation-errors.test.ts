@@ -2,7 +2,11 @@ import { describe, expect, it } from 'vitest';
 
 import { HttpError } from '@/shared/errors/HttpError.ts';
 
-import { readinessProblems, recentlyChangedSeconds } from './automation-errors.ts';
+import {
+  PLAN_LACKS_FEATURE,
+  readinessProblems,
+  recentlyChangedSeconds,
+} from './automation-errors.ts';
 
 const refusal = (body: unknown, retry?: number) =>
   new HttpError('refused', 409, '/x', 'POST', body, retry);
@@ -30,5 +34,27 @@ describe('automation errors', () => {
       { field: 'name', message: 'Name your automation first' },
     ]);
     expect(readinessProblems(new Error('x'))).toBeNull();
+  });
+
+  it('keeps the sub-code of a step the plan does not include', () => {
+    const error = refusal({
+      error: {
+        reason: 'automation_not_ready',
+        errors: [
+          {
+            field: 'steps.0',
+            message: '"reply_like_person" needs a higher plan.',
+            code: PLAN_LACKS_FEATURE,
+          },
+        ],
+      },
+    });
+    expect(readinessProblems(error)).toEqual([
+      {
+        field: 'steps.0',
+        message: '"reply_like_person" needs a higher plan.',
+        code: 'plan_lacks_feature',
+      },
+    ]);
   });
 });

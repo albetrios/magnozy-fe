@@ -20,6 +20,7 @@ import {
 } from '../../automation-api.ts';
 import type { PauseMode } from '../../automation-contracts.ts';
 import {
+  PLAN_LACKS_FEATURE,
   type ReadinessProblem,
   readinessProblems,
   recentlyChangedSeconds,
@@ -98,12 +99,18 @@ export function useAutomationStatusActions() {
         toastLocked(seconds);
         return { kind: 'locked' };
       }
-      const problems = readinessProblems(error);
+      const problems = readinessProblems(error)?.map((problem) =>
+        // meepzo-be's plan refusal names the step by its internal key ("reply_like_person"):
+        // say it in the screen's own words instead.
+        problem.code === PLAN_LACKS_FEATURE
+          ? { ...problem, message: t(KEYS.toast.planLacksFeature) }
+          : problem,
+      );
       if (problems) return { kind: 'notReady', problems };
       notifyError(error);
       return { kind: 'failed' };
     },
-    [toastLocked],
+    [t, toastLocked],
   );
 
   const goLive = useCallback(
