@@ -17,10 +17,9 @@ import { silentRefresh } from '@/shared/auth/service.ts';
 import { hasSessionHint } from '@/shared/auth/session-lifetime.ts';
 import { FullPageSpinner } from '@/shared/components/FullPageSpinner/index.ts';
 import { UnauthorizedError } from '@/shared/errors/AppError.ts';
-import { mapFrontendError } from '@/shared/errors/map-frontend-error.ts';
-import { notify } from '@/shared/notify/index.ts';
 
 import { CALLBACK_TEST_IDS } from './callback.constants.ts';
+import { callbackFailureReason, hasProviderAnswer } from './callback-failure-reason.ts';
 
 /**
  * The no-code fallback: restore a session this browser may still hold.
@@ -51,7 +50,8 @@ async function restoreExistingSession(): Promise<void> {
  * cookie on that XHR response. Without `code`+`state` (direct visit, provider
  * denial) it falls back to `silentRefresh()` so an already-signed-in visitor
  * still lands in the app — when this browser has signed in at all (the session
- * hint); otherwise it goes straight back to `/login` without asking the server.
+ * hint); otherwise it goes straight back to `/login` without asking the server. A failed
+ * provider answer lands on `/auth/callback-error`.
  */
 export function CallbackPage() {
   const navigate = useNavigate();
@@ -90,22 +90,28 @@ export function CallbackPage() {
       };
       /**
        * The ONLY exit for a failed sign-in, so it is the one place that has to
-       * say so. This used to be a bare redirect out of an empty catch: the user
-       * watched a spinner, landed back on a plain login form with no toast, no
-       * banner and no hint that Google/GitHub had failed — and retried the same
-       * broken flow. Nothing was recorded either, so the funnel showed only the
-       * two success events and the drop-off was invisible (CB-1).
+       * say so (CB-1: a bare redirect once left the user on a plain login form
+       * with no hint that Google/Apple had failed, and nothing in the funnel).
+       * A provider answer that failed lands on `/auth/callback-error` (L15),
+       * which explains it in full and offers the way back — no toast on top. A
+       * bare visit with nothing to restore is not a failure the visitor caused:
+       * it goes straight to `/login`.
        */
       const failToLogin = (error: unknown) => {
         if (!aliveRef.current) return;
         skipAutoGoogleSignIn();
+        if (!hasProviderAnswer()) {
+          void navigate({ to: '/login', replace: true });
+          return;
+        }
         captureAnalyticsEvent(ANALYTICS_EVENTS.authOauthFailed, {
           provider: provider ?? 'unknown',
         });
-        notify.error(mapFrontendError(error));
-        // A code, not a message: this text would otherwise come from a provider
-        // redirect. /login maps it to its own translated banner copy.
-        void navigate({ to: '/login', search: { error: 'oauth_failed' }, replace: true });
+        void navigate({
+          to: '/auth/callback-error',
+          search: { reason: callbackFailureReason(error) },
+          replace: true,
+        });
       };
 
       if (code && state && provider) {
