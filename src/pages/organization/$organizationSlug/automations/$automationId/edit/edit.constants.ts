@@ -5,7 +5,7 @@ import type { BuilderStep } from './edit.rail.ts';
 /** The builder's copy: its own namespace (`automationBuilder.json`). */
 export const BUILDER_NS = I18N_NAMESPACES.automationBuilder;
 
-/** Pure: `{ key: 'group.key' }` for every key of one copy group. */
+/** Pure: maps every key of one copy group to its dotted path (group, dot, key). */
 function group<G extends string, K extends string>(
   name: G,
   keys: readonly K[],

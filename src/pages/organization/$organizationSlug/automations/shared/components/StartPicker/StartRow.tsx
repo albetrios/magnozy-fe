@@ -4,9 +4,9 @@ import { cn } from '@/lib/utils.ts';
 import { TONE_CLASSES } from '@/shared/app/app-tones.ts';
 import { ChevronRight } from '@/shared/icons/index.ts';
 
-import { AUTOMATIONS_NS } from '../../automations-i18n.ts';
 import { PLACE_LOOK, type StartOption } from '../../start-catalog.ts';
 import {
+  AUTOMATIONS_NS,
   ROW_RISE_DELAYS,
   START_PICKER_KEYS as KEYS,
   START_PICKER_TEST_IDS as IDS,

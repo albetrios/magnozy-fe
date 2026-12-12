@@ -4,9 +4,9 @@ import { useTranslation } from 'react-i18next';
 import { cn } from '@/lib/utils.ts';
 import { TONE_CLASSES } from '@/shared/app/app-tones.ts';
 
-import { AUTOMATIONS_NS } from '../../automations-i18n.ts';
 import { type Place, PLACE_LOOK, PLACES } from '../../start-catalog.ts';
 import {
+  AUTOMATIONS_NS,
   START_PICKER_KEYS as KEYS,
   START_PICKER_TEST_IDS as IDS,
 } from './start-picker.constants.ts';

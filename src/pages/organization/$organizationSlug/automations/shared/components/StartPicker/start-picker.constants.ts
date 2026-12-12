@@ -1,5 +1,8 @@
 import type { Place } from '../../start-catalog.ts';
 
+/** The picker's copy lives in the automations family namespace. */
+export { AUTOMATIONS_NS } from '../../automations-i18n.ts';
+
 /** Key paths of the picker in `automations.json › create`. */
 export const START_PICKER_KEYS = {
   aria: 'create.aria',

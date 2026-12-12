@@ -11,7 +11,6 @@ import {
 } from '@/shared/components/BottomSheet/index.ts';
 import { AlertCircle, Search, X } from '@/shared/icons/index.ts';
 
-import { AUTOMATIONS_NS } from '../../automations-i18n.ts';
 import {
   type Place,
   PLACE_LOOK,
@@ -21,6 +20,7 @@ import {
 } from '../../start-catalog.ts';
 import { PlaceNav } from './PlaceNav.tsx';
 import {
+  AUTOMATIONS_NS,
   START_PICKER_KEYS as KEYS,
   START_PICKER_TEST_IDS as IDS,
 } from './start-picker.constants.ts';
