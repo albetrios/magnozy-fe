@@ -5,7 +5,7 @@ Route: `/onboarding`. Where every freshly authenticated user lands once, gated b
 wires `requireAuth` + `requireOnboardingWorkspace` (`app/guards/route-guards.ts`); that guard
 also claims the persisted progress for the signed-in user (`useOnboardingStore.claimForUser`).
 
-Iteration `launch-2026-12-12-ntwn`, ledger row L18 (intake `onboarding.md`, prototype
+Iteration `launch-2026-12-12-ntwn`, ledger row L18 (intake `iterations/launch-2026-12-12-ntwn/intake-files/onboarding.md`, prototype
 H:3323–3608). One 460px card, beside the onboarding brand panel (`OnboardingLayout`), walks four
 steps: **Connect Instagram → Your workspace → Goal → First automation**.
 
