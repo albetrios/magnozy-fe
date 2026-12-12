@@ -1,0 +1,94 @@
+import { useParams, useRouter } from '@tanstack/react-router';
+import { useEffect, useRef } from 'react';
+import { useTranslation } from 'react-i18next';
+
+import { RetryError } from '@/shared/components/RetryError/index.ts';
+import { Spinner } from '@/shared/components/ui/spinner.tsx';
+import { isNotFound } from '@/shared/errors/HttpError.ts';
+
+import { INBOX_KEYS, INBOX_NS } from '../inbox.constants.ts';
+import { displayHandle } from '../shared/conversation-format.ts';
+import {
+  useConversation,
+  useMarkConversationRead,
+} from '../shared/hooks/useInbox/index.ts';
+import { useInboxSearch } from '../shared/hooks/useInboxSearch/index.ts';
+import { inboxHref } from '../shared/inbox-links.ts';
+import { Composer } from './components/Composer/index.ts';
+import { MessageLog } from './components/MessageLog/index.ts';
+import { ThreadHeader } from './components/ThreadHeader/index.ts';
+import { CONVERSATION_TEST_IDS } from './conversation-id.constants.ts';
+
+/**
+ * One conversation (inbox.md › Thread): header, the message log and the
+ * composer. Opening it marks it read for the team once.
+ */
+export function ConversationPage() {
+  const { t } = useTranslation(INBOX_NS);
+  const params: Record<string, string | undefined> = useParams({ strict: false });
+  const conversationId = params.conversationId ?? '';
+  const organizationSlug = params.organizationSlug ?? '';
+  const router = useRouter();
+  const { search } = useInboxSearch();
+  const conversation = useConversation(conversationId);
+  const markRead = useMarkConversationRead();
+  const markedFor = useRef<string | null>(null);
+
+  const unread = conversation.data?.unread_count ?? 0;
+  useEffect(() => {
+    if (unread === 0 || markedFor.current === conversationId) return;
+    markedFor.current = conversationId;
+    markRead.mutate(conversationId);
+  }, [conversationId, markRead, unread]);
+
+  const backToList = () => {
+    void router.navigate({ href: inboxHref(organizationSlug, search) });
+  };
+
+  if (conversation.isPending) {
+    return (
+      <div
+        className="flex flex-1 items-center justify-center"
+        data-testid={CONVERSATION_TEST_IDS.page}
+      >
+        <Spinner className="size-6" />
+      </div>
+    );
+  }
+  if (conversation.isError) {
+    return (
+      <div
+        className="flex flex-1 flex-col justify-center"
+        data-testid={CONVERSATION_TEST_IDS.page}
+      >
+        <RetryError
+          message={t(
+            isNotFound(conversation.error)
+              ? INBOX_KEYS.thread.notFound
+              : INBOX_KEYS.thread.loadError,
+          )}
+          onRetry={() => void conversation.refetch()}
+          isRetrying={conversation.isFetching}
+        />
+      </div>
+    );
+  }
+
+  const current = conversation.data;
+  const handle = displayHandle(current);
+  return (
+    <section
+      aria-label={t(INBOX_KEYS.thread.threadAria, { handle })}
+      data-testid={CONVERSATION_TEST_IDS.page}
+      className="flex min-h-0 flex-1 flex-col"
+    >
+      <ThreadHeader
+        conversation={current}
+        organizationSlug={organizationSlug}
+        onBack={backToList}
+      />
+      <MessageLog conversationId={current.id} handle={handle} />
+      <Composer conversation={current} />
+    </section>
+  );
+}

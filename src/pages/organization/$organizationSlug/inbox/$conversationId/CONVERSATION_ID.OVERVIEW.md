@@ -1,0 +1,28 @@
+# `pages/organization/$organizationSlug/inbox/$conversationId` — Conversation
+
+Route: `/organization/$organizationSlug/inbox/$conversationId`. The inbox's child
+pane: one conversation, rendered inside the inbox layout's right pane (a
+full-screen layer below 768px, with a back button to the list).
+
+Guarded like every org leaf (`contact:read`). Writing — take, release, reply,
+retry — needs `contact:update`; a Viewer reads the log and sees a note in place
+of the composer.
+
+## Files
+
+| File                          | Responsibility                                                         |
+| ----------------------------- | ---------------------------------------------------------------------- |
+| `conversation-id.route.tsx`   | Route marker — exports `Component` rendering `ConversationPage`.       |
+| `conversation-id.manifest.ts` | Manifest — `kind: 'leaf'`, `contact:read`.                             |
+| `ConversationPage.tsx`        | Loads the conversation, marks it read once, lays out the three parts.  |
+| `components/ThreadHeader/`    | Back, avatar, handle, who holds it, View in Audience, Take / Unassign. |
+| `components/MessageLog/`      | `role="log"`, oldest first, older pages on demand, scrolls to newest.  |
+| `components/MessageBubble/`   | One message: caption, context card, file, text, status + Retry.        |
+| `components/Composer/`        | Reply window line, textarea (max 140px, D37), Send; Enter sends.       |
+
+Data comes from the inbox family's shared folder (its api module and the useInbox hook).
+
+## Test ids
+
+`inbox-thread`, `inbox-back`, `inbox-view-audience`, `inbox-take`, `inbox-release`,
+`inbox-more`, `inbox-log`, `inbox-load-older`, `inbox-composer`, `inbox-send`, `inbox-retry`.
