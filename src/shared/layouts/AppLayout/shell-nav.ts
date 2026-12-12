@@ -7,7 +7,7 @@ import { SECTION_TONES } from '@/shared/app/app-tones.ts';
 import type { AppNavEntry } from '@/shared/hooks/useAppNav/index.ts';
 
 /** How many destinations the top nav and the dock hold (launch KICKOFF §3.2). */
-export const SHELL_NAV_SIZE = 4;
+const SHELL_NAV_SIZE = 4;
 
 /** A nav entry as the shell draws it: with its tone. */
 export interface ShellNavEntry extends AppNavEntry {

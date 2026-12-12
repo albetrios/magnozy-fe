@@ -1,7 +1,7 @@
 /** Downward scroll (px) that compacts the dock, and upward scroll that restores it (H:4824). */
-export const DOCK_COMPACT_DELTA = 8;
+const DOCK_COMPACT_DELTA = 8;
 /** The dock never compacts this close to the top. */
-export const DOCK_COMPACT_MIN_Y = 24;
+const DOCK_COMPACT_MIN_Y = 24;
 
 export interface DockScroll {
   compact: boolean;

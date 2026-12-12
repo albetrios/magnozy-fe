@@ -38,7 +38,10 @@
   // Nothing suppressed — every prior ignore (vendored ui/**, staged
   // organization-contracts, recharts-via-chart) is now genuinely used, reachable
   // or gone, so knip stays clean without them. Keep it that way.
-  "ignore": [],
+  // One exception: _to_delete/ parks files for deletion (user rule: never delete,
+  // move there; removed in the same PR once confirmed). Its tests import paths that
+  // no longer exist, so knip must not read it.
+  "ignore": ["_to_delete/**"],
   // Dependencies knip cannot see (no CSS parsing; shell-script / MCP invocation):
   //  - tailwindcss + tw-animate-css: imported in src/index.css (Tailwind v4 CSS-first)
   //  - @fontsource-variable/bricolage-grotesque, @fontsource-variable/hanken-grotesk,
