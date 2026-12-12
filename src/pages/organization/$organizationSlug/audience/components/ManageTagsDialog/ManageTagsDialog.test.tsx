@@ -1,0 +1,54 @@
+import { fireEvent, screen } from '@testing-library/react';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
+
+import { useOrganizationStore } from '@/shared/store/useOrganizationStore/index.ts';
+import { renderWithProviders } from '@/tests/utils/renderWithProviders.tsx';
+
+import { tagFixture } from '../../shared/audience.fixtures.ts';
+import { ManageTagsDialog } from './ManageTagsDialog.tsx';
+
+const { updateContactTag } = vi.hoisted(() => ({
+  updateContactTag: vi.fn(async () => undefined),
+}));
+
+vi.mock('../../shared/audience-api.ts', () => ({
+  updateContactTag,
+  createContactTag: vi.fn(async (name: string) => ({ tag: name, contact_count: 0 })),
+  mergeContactTags: vi.fn(),
+  deleteContactTag: vi.fn(),
+}));
+
+describe('ManageTagsDialog', () => {
+  beforeEach(() => {
+    useOrganizationStore.setState({ organizationId: 'org_1', organizationSlug: 'acme' });
+  });
+
+  it('lists tags and recolours one', async () => {
+    renderWithProviders(
+      <ManageTagsDialog
+        open
+        onOpenChange={vi.fn()}
+        accountId="cha_1"
+        tags={[tagFixture()]}
+        canWrite
+      />,
+    );
+    expect(await screen.findByTestId('audience-tag-vip')).toBeInTheDocument();
+    fireEvent.click(screen.getByRole('radio', { name: 'Blue' }));
+    expect(updateContactTag).toHaveBeenCalledWith('ctg_1', { color: 'blue' });
+  });
+
+  it('shows a viewer the tags without actions', async () => {
+    renderWithProviders(
+      <ManageTagsDialog
+        open
+        onOpenChange={vi.fn()}
+        accountId="cha_1"
+        tags={[tagFixture()]}
+        canWrite={false}
+      />,
+    );
+    expect(await screen.findByTestId('audience-tag-vip')).toBeInTheDocument();
+    expect(screen.queryByTestId('audience-tag-create')).not.toBeInTheDocument();
+  });
+});

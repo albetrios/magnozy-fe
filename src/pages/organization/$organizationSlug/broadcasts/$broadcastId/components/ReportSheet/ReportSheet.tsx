@@ -1,0 +1,237 @@
+import { useTranslation } from 'react-i18next';
+
+import {
+  BottomSheet,
+  BottomSheetBody,
+  BottomSheetContent,
+  BottomSheetHeader,
+  BottomSheetTitle,
+} from '@/shared/components/BottomSheet/index.ts';
+import { PanelSkeleton } from '@/shared/components/PanelSkeleton/index.ts';
+import { RetryError } from '@/shared/components/RetryError/index.ts';
+import { SkeletonRows } from '@/shared/components/SkeletonRows/index.ts';
+import { Button } from '@/shared/components/ui/button.tsx';
+import { useLocaleFormat } from '@/shared/hooks/useLocaleFormat/index.ts';
+import { X } from '@/shared/icons/index.ts';
+
+import {
+  BROADCASTS_KEYS,
+  BROADCASTS_NS,
+  BROADCASTS_TEST_IDS,
+} from '../../../broadcasts.constants.ts';
+import {
+  filterCounts,
+  matchesFilter,
+  type Recipient,
+  type RecipientFilter as Filter,
+} from '../../../shared/broadcast-recipients.ts';
+import type { Broadcast } from '../../../shared/broadcasts-contracts.ts';
+import { BroadcastStatusChip } from '../../../shared/components/BroadcastStatusChip/index.ts';
+import { FunnelTiles } from '../FunnelTiles/index.ts';
+import { RecipientFilter } from '../RecipientFilter/index.ts';
+import { RecipientList } from '../RecipientList/index.ts';
+
+const KEYS = BROADCASTS_KEYS.report;
+
+/** "Sending… {done} of {total}" over the live bar. */
+function SendingBar({ broadcast }: { broadcast: Broadcast }) {
+  const { t } = useTranslation(BROADCASTS_NS);
+  const { formatNumber } = useLocaleFormat();
+  const { matched, sent, skipped, failed } = broadcast.numbers;
+  const done = sent + skipped + failed;
+  const total = Math.max(matched, done);
+  const percent = total === 0 ? 0 : Math.round((done / total) * 100);
+  const label = t(KEYS.progress, {
+    done: formatNumber(done),
+    total: formatNumber(total),
+  });
+  return (
+    <div
+      data-testid={BROADCASTS_TEST_IDS.reportProgress}
+      className="flex flex-col gap-1.5"
+    >
+      <div className="text-caption flex justify-between font-mono">
+        <span>{label}</span>
+        <span>{formatNumber(percent / 100, { style: 'percent' })}</span>
+      </div>
+      <div
+        role="progressbar"
+        aria-label={label}
+        aria-valuemin={0}
+        aria-valuemax={100}
+        aria-valuenow={percent}
+        data-slot="pill"
+        className="bg-muted h-1.5 overflow-hidden rounded-full"
+      >
+        <div
+          data-slot="pill"
+          className="bg-switch-on h-full rounded-full transition-[width] duration-500 motion-reduce:transition-none"
+          style={{ width: `${percent}%` }}
+        />
+      </div>
+    </div>
+  );
+}
+
+/** Status chip · "Sent 2d ago" / "Started 20m ago" · "From {@handle}". */
+function ReportMeta({
+  broadcast,
+  handle,
+}: {
+  broadcast: Broadcast;
+  handle: string | null;
+}) {
+  const { t } = useTranslation(BROADCASTS_NS);
+  const { formatRelativeTime } = useLocaleFormat();
+  const when =
+    broadcast.status === 'sending'
+      ? t(KEYS.startedAgo, {
+          ago: formatRelativeTime(broadcast.started_at ?? broadcast.updated_at),
+        })
+      : t(KEYS.sentAgo, {
+          ago: formatRelativeTime(
+            broadcast.finished_at ?? broadcast.started_at ?? broadcast.updated_at,
+          ),
+        });
+  return (
+    <p className="text-caption text-muted-foreground flex flex-wrap items-center gap-2">
+      <BroadcastStatusChip status={broadcast.status} />
+      <span>{when}</span>
+      {handle ? <span>· {t(KEYS.from, { handle })}</span> : null}
+    </p>
+  );
+}
+
+/** The recipient list under its filter, or its loading and error states. */
+function RecipientsBody({
+  recipients,
+  error,
+  onRetry,
+  filter,
+  onOpenChat,
+}: {
+  recipients: readonly Recipient[] | undefined;
+  error: boolean;
+  onRetry: () => void;
+  filter: Filter;
+  onOpenChat: (conversationId: string) => void;
+}) {
+  const { t } = useTranslation(BROADCASTS_NS);
+  if (error) return <RetryError message={t(KEYS.recipientsError)} onRetry={onRetry} />;
+  if (recipients === undefined) return <SkeletonRows rows={4} avatar />;
+  return (
+    <RecipientList
+      recipients={recipients.filter((recipient) => matchesFilter(recipient, filter))}
+      emptyLabel={
+        filter === 'all'
+          ? t(KEYS.noRecipients)
+          : t(KEYS.emptyFilter, { filter: t(KEYS.filters[filter]) })
+      }
+      onOpenChat={onOpenChat}
+    />
+  );
+}
+
+/**
+ * The broadcast report (broadcast-report.md): a bottom sheet — 900px wide,
+ * up to 92dvh, sliding up over 340ms; full screen on phones — with the name,
+ * status and timing, the live bar while sending, the six funnel tiles and
+ * the recipients with their filter.
+ */
+export function ReportSheet({
+  testId,
+  broadcast,
+  handle,
+  recipients,
+  recipientsError,
+  onRetryRecipients,
+  filter,
+  onFilterChange,
+  onOpenChat,
+  onClose,
+}: {
+  testId: string;
+  /** `undefined` while it loads. */
+  broadcast: Broadcast | undefined;
+  handle: string | null;
+  /** `undefined` while they load. */
+  recipients: readonly Recipient[] | undefined;
+  recipientsError: boolean;
+  onRetryRecipients: () => void;
+  filter: Filter;
+  onFilterChange: (next: Filter) => void;
+  onOpenChat: (conversationId: string) => void;
+  onClose: () => void;
+}) {
+  const { t } = useTranslation(BROADCASTS_NS);
+  const rows = recipients ?? [];
+  const name = broadcast?.name ?? '';
+
+  return (
+    <BottomSheet
+      open
+      onOpenChange={(open) => {
+        if (!open) onClose();
+      }}
+    >
+      <BottomSheetContent
+        size="picker"
+        fullScreenOnPhone
+        aria-describedby={undefined}
+        aria-label={name ? t(KEYS.aria, { name }) : undefined}
+        data-testid={testId}
+        className="flex flex-col md:h-[min(92dvh,56.25rem)]"
+      >
+        <BottomSheetHeader className="items-start md:px-6">
+          <div className="flex min-w-0 flex-1 flex-col gap-1.5">
+            <BottomSheetTitle className="truncate text-xl font-extrabold">
+              {name || t(BROADCASTS_KEYS.title)}
+            </BottomSheetTitle>
+            {broadcast ? <ReportMeta broadcast={broadcast} handle={handle} /> : null}
+          </div>
+          <Button
+            type="button"
+            variant="ghost"
+            size="icon-lg"
+            aria-label={t(KEYS.close)}
+            title={t(KEYS.closeHint)}
+            data-testid={BROADCASTS_TEST_IDS.reportClose}
+            onClick={onClose}
+            className="rounded-xl"
+          >
+            <X aria-hidden />
+          </Button>
+        </BottomSheetHeader>
+        <BottomSheetBody className="flex flex-col gap-4 md:px-6">
+          {broadcast ? (
+            <>
+              {broadcast.status === 'sending' ? (
+                <SendingBar broadcast={broadcast} />
+              ) : null}
+              <FunnelTiles broadcast={broadcast} />
+              <div className="mt-2 flex flex-wrap items-center justify-between gap-2">
+                <h3 className="font-heading text-base font-extrabold">
+                  {t(KEYS.recipients)}
+                </h3>
+                <RecipientFilter
+                  value={filter}
+                  counts={filterCounts(rows)}
+                  onChange={onFilterChange}
+                />
+              </div>
+              <RecipientsBody
+                recipients={recipients}
+                error={recipientsError}
+                onRetry={onRetryRecipients}
+                filter={filter}
+                onOpenChat={onOpenChat}
+              />
+            </>
+          ) : (
+            <PanelSkeleton />
+          )}
+        </BottomSheetBody>
+      </BottomSheetContent>
+    </BottomSheet>
+  );
+}

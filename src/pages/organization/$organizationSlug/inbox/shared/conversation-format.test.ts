@@ -1,0 +1,90 @@
+import type { TFunction } from 'i18next';
+import { describe, expect, it } from 'vitest';
+
+import { assignmentOf, displayHandle, previewText } from './conversation-format.ts';
+import type { Conversation } from './inbox-contracts.ts';
+
+const t = ((key: string, options?: { text?: string }) =>
+  options?.text ? `${key}:${options.text}` : key) as unknown as TFunction;
+
+function conversation(overrides: Partial<Conversation> = {}): Conversation {
+  return {
+    id: 'igc_1',
+    contact: {
+      id: 'ct_1',
+      username: 'sunny',
+      full_name: 'Sunny',
+      profile_picture_url: null,
+    },
+    channel_account_id: 'ca_1',
+    state: 'open',
+    taken_by: null,
+    taken_by_member_id: null,
+    taken_at: null,
+    snoozed_until: null,
+    unread_count: 0,
+    last_message: {
+      sender_type: 'contact',
+      kind: 'text',
+      preview: 'hi',
+      at: '2026-12-12T10:00:00Z',
+    },
+    window: { is_open: true, ends_at: null },
+    updated_at: '2026-12-12T10:00:00Z',
+    ...overrides,
+  };
+}
+
+describe('conversation format', () => {
+  it('names who holds it from the caller’s side', () => {
+    expect(assignmentOf(conversation(), 'mem_me')).toBe('none');
+    expect(
+      assignmentOf(
+        conversation({ taken_by: 'team_member', taken_by_member_id: 'mem_me' }),
+        'mem_me',
+      ),
+    ).toBe('me');
+    expect(
+      assignmentOf(
+        conversation({ taken_by: 'team_member', taken_by_member_id: 'mem_x' }),
+        'mem_me',
+      ),
+    ).toBe('teammate');
+    expect(assignmentOf(conversation({ taken_by: 'instagram_app' }), 'mem_me')).toBe(
+      'app',
+    );
+  });
+
+  it('prefixes the team’s and the automations’ previews', () => {
+    expect(previewText(conversation(), t)).toBe('hi');
+    expect(
+      previewText(
+        conversation({
+          last_message: {
+            sender_type: 'automation',
+            kind: 'text',
+            preview: 'yo',
+            at: '',
+          },
+        }),
+        t,
+      ),
+    ).toBe('preview.product:yo');
+  });
+
+  it('shows the @handle, else the full name', () => {
+    expect(displayHandle(conversation())).toBe('@sunny');
+    expect(
+      displayHandle(
+        conversation({
+          contact: {
+            id: 'ct_1',
+            username: null,
+            full_name: 'Sun',
+            profile_picture_url: null,
+          },
+        }),
+      ),
+    ).toBe('Sun');
+  });
+});

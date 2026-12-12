@@ -1,0 +1,114 @@
+import { useRef } from 'react';
+
+import i18n from '@/lib/i18n/i18n.ts';
+import { useAppMutation } from '@/shared/hooks/useAppMutation/index.ts';
+import { useAppQuery } from '@/shared/hooks/useAppQuery/index.ts';
+import { useOrganizationId } from '@/shared/store/useOrganizationStore/index.ts';
+
+import { BROADCASTS_KEYS, BROADCASTS_NS } from '../../../broadcasts.constants.ts';
+import { draftOf, type EditorValues, sendPlanOf } from '../../broadcast-editor-model.ts';
+import * as api from '../../broadcasts-api.ts';
+import type { Broadcast } from '../../broadcasts-contracts.ts';
+import { broadcastsQueryKeys } from '../../broadcasts-query-keys.ts';
+
+const t = (key: string, options?: Record<string, unknown>) =>
+  i18n.t(key, { ns: BROADCASTS_NS, ...options });
+
+/** How soon a count still running in meepzo-be's background is asked again. */
+const COUNT_RETRY_MS = 1500;
+
+/**
+ * Who an audience reaches (`POST /segments/audience-count`): `null` while
+ * nothing is picked. A count that runs past 2 seconds answers
+ * `is_counting` — it is asked again, each time with a fresh key.
+ */
+export function useAudienceCount(
+  accountId: string | null,
+  selection: api.AudienceSelection | null,
+) {
+  const organizationId = useOrganizationId();
+  return useAppQuery({
+    queryKey: [
+      ...broadcastsQueryKeys.account(organizationId, accountId),
+      'audience-count',
+      selection,
+    ],
+    queryFn: () =>
+      api.countAudience(
+        accountId ?? '',
+        selection ?? { segment_id: '' },
+        crypto.randomUUID(),
+      ),
+    enabled: organizationId !== null && accountId !== null && selection !== null,
+    notifyOnError: false,
+    refetchInterval: (query) => (query.state.data?.is_counting ? COUNT_RETRY_MS : false),
+  });
+}
+
+/** What the editor asks for: keep a draft, or send it as its timing says. */
+export interface EditorSave {
+  values: EditorValues;
+  intent: 'draft' | 'send';
+}
+
+/**
+ * Save the editor. A new broadcast is created once (a retry after a failed
+ * send updates the draft it already made); a draft is updated; a scheduled
+ * or waiting one — which meepzo-be no longer edits — is cancelled and its
+ * values saved as a fresh draft ("Save draft takes it off the schedule").
+ * Then, to send, the draft goes out now, at its time, or when chats open.
+ */
+export function useSaveBroadcast(accountId: string | null, original: Broadcast | null) {
+  const organizationId = useOrganizationId();
+  const draftId = useRef<string | null>(
+    original?.status === 'draft' ? original.id : null,
+  );
+  const offSchedule = useRef(false);
+  return useAppMutation({
+    mutationFn: async ({ values, intent }: EditorSave, action) => {
+      if (original && original.status !== 'draft' && !offSchedule.current) {
+        await api.cancelBroadcast(original.id, `${action.idempotencyKey}-cancel`);
+        offSchedule.current = true;
+      }
+      const draft = draftOf(values);
+      let saved: Broadcast;
+      if (draftId.current) {
+        saved = await api.updateBroadcast(draftId.current, draft);
+      } else {
+        saved = await api.createBroadcast(accountId ?? '', draft, action.idempotencyKey);
+        draftId.current = saved.id;
+      }
+      if (intent === 'send') {
+        saved = await api.sendBroadcast(
+          saved.id,
+          sendPlanOf(values),
+          `${action.idempotencyKey}-send`,
+        );
+      }
+      return saved;
+    },
+    invalidateKeys: [broadcastsQueryKeys.all(organizationId)],
+    successMessage: (saved, { intent }) => {
+      const name = saved.name;
+      if (intent === 'draft') return t(BROADCASTS_KEYS.editor.toast.saved, { name });
+      if (saved.status === 'sending')
+        return t(BROADCASTS_KEYS.editor.toast.sending, { name });
+      return t(BROADCASTS_KEYS.editor.toast.scheduled, { name });
+    },
+  });
+}
+
+/** Copy a sent or cancelled broadcast into a new draft (fixture: REPLACE_WITH_API). */
+export function useDuplicateBroadcast() {
+  const organizationId = useOrganizationId();
+  return useAppMutation({
+    mutationFn: (broadcast: Broadcast, action) =>
+      api.duplicateBroadcast(
+        broadcast,
+        t(BROADCASTS_KEYS.editor.copyName, { name: broadcast.name }),
+        action.idempotencyKey,
+      ),
+    invalidateKeys: [broadcastsQueryKeys.all(organizationId)],
+    successMessage: (copy) => t(BROADCASTS_KEYS.toast.duplicated, { name: copy.name }),
+  });
+}

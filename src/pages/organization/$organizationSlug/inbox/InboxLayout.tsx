@@ -1,0 +1,85 @@
+import { Outlet, useParams, useRouter } from '@tanstack/react-router';
+import { useCallback } from 'react';
+import { useTranslation } from 'react-i18next';
+
+import { cn } from '@/lib/utils.ts';
+import { EmptyState } from '@/shared/components/EmptyState/index.ts';
+import { Inbox } from '@/shared/icons/index.ts';
+
+import { ConversationList } from './components/ConversationList/index.ts';
+import { InboxToolbar } from './components/InboxToolbar/index.ts';
+import { INBOX_KEYS, INBOX_NS, INBOX_TEST_IDS } from './inbox.constants.ts';
+import { useInboxChangesPolling } from './shared/hooks/useInbox/index.ts';
+import { useInboxSearch } from './shared/hooks/useInboxSearch/index.ts';
+import type { Conversation } from './shared/inbox-contracts.ts';
+import { conversationHref } from './shared/inbox-links.ts';
+
+/**
+ * The team inbox (inbox.md): the tools bar over a two-pane card — the
+ * conversation list (`minmax(0, 360px)`) and the open conversation, which is
+ * the child route `$conversationId/`. Below 768px it is one pane: the list,
+ * then the conversation as a full-screen layer over the shell (dock hidden),
+ * with a back button to the list. Filter and search live in the URL
+ * (`filter`, `q`) and follow the pane, so back lands on the same list.
+ */
+export function InboxLayout() {
+  const { t } = useTranslation(INBOX_NS);
+  useInboxChangesPolling();
+  const params: Record<string, string | undefined> = useParams({ strict: false });
+  const organizationSlug = params.organizationSlug ?? '';
+  const conversationId = params.conversationId;
+  const open = Boolean(conversationId);
+  const router = useRouter();
+  const { search, setSearch } = useInboxSearch();
+
+  const openConversation = useCallback(
+    (conversation: Conversation) => {
+      void router.navigate({
+        href: conversationHref(organizationSlug, conversation.id, search),
+      });
+    },
+    [organizationSlug, router, search],
+  );
+
+  return (
+    <div
+      data-testid={INBOX_TEST_IDS.page}
+      data-open={open || undefined}
+      className="animate-fade-in mx-auto flex min-h-0 w-full max-w-[86.25rem] flex-1 flex-col px-4 md:px-6"
+    >
+      <h1 className="sr-only">{t(INBOX_KEYS.title)}</h1>
+      <InboxToolbar
+        search={search}
+        onChange={setSearch}
+        className={cn(open && 'max-md:hidden')}
+      />
+      <div
+        data-slot="inbox-card"
+        className="md:bg-card md:border-border mb-4 grid min-h-0 flex-1 md:min-h-[28.75rem] md:grid-cols-[minmax(0,22.5rem)_1fr] md:overflow-hidden md:rounded-3xl md:border"
+      >
+        <ConversationList
+          search={search}
+          activeId={conversationId}
+          onOpen={openConversation}
+          onShowAll={() => setSearch({ filter: 'all', q: '' })}
+          className={cn(open && 'max-md:hidden')}
+        />
+        {open ? (
+          <div className="animate-fade-in max-md:bg-background flex min-h-0 flex-col max-md:fixed max-md:inset-0 max-md:z-50 max-md:pt-[env(safe-area-inset-top)]">
+            <Outlet />
+          </div>
+        ) : (
+          <div className="bg-background hidden min-h-0 flex-col justify-center md:flex">
+            <EmptyState
+              tone="blush"
+              icon={<Inbox />}
+              title={t(INBOX_KEYS.empty.pickTitle)}
+              description={t(INBOX_KEYS.empty.pickBody)}
+              testId={INBOX_TEST_IDS.pickEmpty}
+            />
+          </div>
+        )}
+      </div>
+    </div>
+  );
+}

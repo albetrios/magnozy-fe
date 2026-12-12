@@ -1,0 +1,204 @@
+import { useParams, useRouter } from '@tanstack/react-router';
+import { useEffect, useMemo } from 'react';
+import { useTranslation } from 'react-i18next';
+
+import { PanelSkeleton } from '@/shared/components/PanelSkeleton/index.ts';
+import {
+  ResponsiveDrawer,
+  ResponsiveDrawerBody,
+  ResponsiveDrawerContent,
+  ResponsiveDrawerHeader,
+  ResponsiveDrawerTitle,
+} from '@/shared/components/ResponsiveDrawer/index.ts';
+import { RetryError } from '@/shared/components/RetryError/index.ts';
+import { Label } from '@/shared/components/ui/label.tsx';
+import { Switch } from '@/shared/components/ui/switch.tsx';
+import { isNotFound } from '@/shared/errors/HttpError.ts';
+import { useCan } from '@/shared/hooks/useCan/index.ts';
+import { Lock } from '@/shared/icons/index.ts';
+import { notify } from '@/shared/notify/index.ts';
+
+import { AUDIENCE_KEYS, AUDIENCE_NS } from '../audience.constants.ts';
+import { audienceSearchString } from '../audience.search.ts';
+import type { ContactDetail } from '../shared/audience-contracts.ts';
+import { audienceHref, inboxConversationHref } from '../shared/audience-links.ts';
+import { tagToneMap } from '../shared/audience-tags.ts';
+import {
+  useActiveChannelAccountId,
+  useContact,
+  useContactProperties,
+  useContactTags,
+  useUpdateContact,
+} from '../shared/hooks/useAudience/index.ts';
+import { useAudienceActions } from '../shared/hooks/useAudienceActions/index.ts';
+import { useAudienceSearch } from '../shared/hooks/useAudienceSearch/index.ts';
+import { ContactActions } from './components/ContactActions/index.ts';
+import { ContactActivity } from './components/ContactActivity/index.ts';
+import { ContactDetails } from './components/ContactDetails/index.ts';
+import { ContactHeader } from './components/ContactHeader/index.ts';
+import { ContactNote } from './components/ContactNote/index.ts';
+import { ContactProperties } from './components/ContactProperties/index.ts';
+import { ContactTags } from './components/ContactTags/index.ts';
+import { CONTACT_TEST_IDS } from './contact-id.constants.ts';
+
+const KEYS = AUDIENCE_KEYS.contact;
+
+/** `@username`, else the full name. */
+function handleOf(contact: Pick<ContactDetail, 'username' | 'full_name'>): string {
+  if (contact.username) return `@${contact.username}`;
+  return contact.full_name ?? '';
+}
+
+/** The drawer's sections for a loaded contact. */
+function ContactBody({
+  contact,
+  onClose,
+}: {
+  contact: ContactDetail;
+  onClose: () => void;
+}) {
+  const { t } = useTranslation(AUDIENCE_NS);
+  const params: Record<string, string | undefined> = useParams({ strict: false });
+  const router = useRouter();
+  const canWrite = useCan({ permission: 'contact:update' });
+  const canDelete = useCan({ permission: 'contact:delete' });
+  const actions = useAudienceActions();
+  const fallbackAccount = useActiveChannelAccountId().accountId;
+  const accountId = actions?.accountId ?? fallbackAccount;
+  const tagsQuery = useContactTags(accountId);
+  const tagTones = useMemo(() => tagToneMap(tagsQuery.data ?? []), [tagsQuery.data]);
+  const properties = useContactProperties(accountId).data ?? [];
+  const update = useUpdateContact(contact.id, accountId);
+  const handle = handleOf(contact);
+  const conversation = contact.instagram_conversation;
+
+  return (
+    <div className="flex flex-col gap-3.5">
+      {canWrite ? null : (
+        <p className="bg-muted text-muted-foreground text-caption flex items-center gap-2 rounded-xl px-3 py-2">
+          <Lock aria-hidden className="size-3.5 flex-none" />
+          {t(KEYS.viewer)}
+        </p>
+      )}
+      <ContactDetails contact={contact} />
+      <div className="flex items-center justify-between gap-3 px-1">
+        <Label htmlFor="contact-paused" className="text-body font-normal">
+          {t(contact.is_automations_paused ? KEYS.paused.on : KEYS.paused.off)}
+        </Label>
+        <Switch
+          id="contact-paused"
+          checked={contact.is_automations_paused}
+          disabled={!canWrite || update.isPending}
+          title={t(KEYS.paused.label)}
+          data-testid={CONTACT_TEST_IDS.paused}
+          onCheckedChange={(checked) => update.mutate({ is_automations_paused: checked })}
+        />
+      </div>
+      <ContactTags
+        tags={contact.tags}
+        tagTones={tagTones}
+        canWrite={canWrite}
+        busy={update.isPending}
+        onAdd={(tag) => update.mutate({ add_tags: [tag] })}
+        onRemove={(tag) => update.mutate({ remove_tags: [tag] })}
+      />
+      <ContactProperties
+        properties={properties}
+        values={contact.properties}
+        canWrite={canWrite}
+        onSave={(key, value) => update.mutate({ properties: { [key]: value } })}
+      />
+      <ContactActivity contact={contact} />
+      <ContactNote
+        note={contact.note}
+        canWrite={canWrite}
+        saving={update.isPending}
+        onSave={(note) => update.mutate({ note })}
+      />
+      <ContactActions
+        handle={handle}
+        hasChat={conversation !== null}
+        canDelete={canDelete && actions !== null}
+        onOpenChat={() => {
+          if (!conversation) return;
+          void router.navigate({
+            href: inboxConversationHref(params.organizationSlug ?? '', conversation.id),
+          });
+        }}
+        onDelete={() => {
+          actions?.removeContact({ id: contact.id, handle });
+          onClose();
+        }}
+      />
+    </div>
+  );
+}
+
+/**
+ * One contact (contact-detail.md) as a URL-driven drawer over the audience
+ * table: a right drawer from 768px (260ms), a 76dvh sheet that drags to the
+ * full height below. Closing goes back to the table with its search. A
+ * contact that is gone closes the drawer with a toast.
+ */
+export function ContactPage() {
+  const { t } = useTranslation(AUDIENCE_NS);
+  const params: Record<string, string | undefined> = useParams({ strict: false });
+  const contactId = params.contactId ?? '';
+  const router = useRouter();
+  const { search } = useAudienceSearch();
+  const query = useContact(contactId);
+  const contact = query.data;
+  const close = () =>
+    void router.navigate({
+      href: audienceHref(params.organizationSlug ?? '', audienceSearchString(search)),
+    });
+  const missing = query.isError && isNotFound(query.error);
+  useEffect(() => {
+    if (!missing) return;
+    notify.info(t(KEYS.missing));
+    void router.navigate({
+      href: audienceHref(params.organizationSlug ?? '', audienceSearchString(search)),
+      replace: true,
+    });
+  }, [missing, params.organizationSlug, router, search, t]);
+
+  const handle = contact ? handleOf(contact) : '';
+  let body = <PanelSkeleton />;
+  if (contact) body = <ContactBody contact={contact} onClose={close} />;
+  else if (query.isError && !missing) {
+    body = (
+      <RetryError
+        message={t(KEYS.error)}
+        onRetry={() => void query.refetch()}
+        isRetrying={query.isFetching}
+      />
+    );
+  }
+
+  return (
+    <ResponsiveDrawer
+      open
+      onOpenChange={(next) => {
+        if (!next) close();
+      }}
+    >
+      <ResponsiveDrawerContent
+        closeLabel={t(KEYS.close)}
+        aria-label={handle ? t(KEYS.aria, { handle }) : undefined}
+        data-testid={CONTACT_TEST_IDS.page}
+        className="sm:max-w-115"
+      >
+        <ResponsiveDrawerHeader>
+          {contact ? (
+            <ContactHeader contact={contact} handle={handle} />
+          ) : (
+            <ResponsiveDrawerTitle className="sr-only">
+              {t(AUDIENCE_KEYS.title)}
+            </ResponsiveDrawerTitle>
+          )}
+        </ResponsiveDrawerHeader>
+        <ResponsiveDrawerBody className="pb-6">{body}</ResponsiveDrawerBody>
+      </ResponsiveDrawerContent>
+    </ResponsiveDrawer>
+  );
+}
