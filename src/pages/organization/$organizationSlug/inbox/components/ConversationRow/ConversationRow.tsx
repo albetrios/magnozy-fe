@@ -17,7 +17,9 @@ import type { Conversation } from '../../shared/inbox-contracts.ts';
 /**
  * One conversation in the list (inbox.md › Data display): avatar, handle,
  * unread dot, time, preview and who holds it. 84px rows on desktop; 88px
- * cards on phones. The current row is `aria-current` on a lavender wash.
+ * cards on phones. The current row is `aria-current` on a lavender wash. The
+ * row is named by what it shows (handle, unread, time, preview, assignee) — no
+ * `aria-label` over it, so the spoken name matches the visible text (WCAG 2.5.3).
  */
 export function ConversationRow({
   conversation,
@@ -50,7 +52,6 @@ export function ConversationRow({
       data-testid={inboxConversationTestId(conversation.id)}
       data-unread={unread || undefined}
       aria-current={current ? 'true' : undefined}
-      aria-label={t(INBOX_KEYS.list.rowAria, { handle })}
       onClick={() => onOpen(conversation)}
       className={cn(
         'flex w-full cursor-pointer items-center gap-3 text-start transition-colors duration-150 outline-none',

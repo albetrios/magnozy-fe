@@ -23,8 +23,7 @@
     "unassigned": "Unassigned",
     "unread": "Unread",
     "loadMore": "Load more",
-    "loadError": "Couldn't load conversations. Try again",
-    "rowAria": "Open the conversation with {{handle}}"
+    "loadError": "Couldn't load conversations. Try again"
   },
   "preview": {
     "you": "You: {{text}}",

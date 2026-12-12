@@ -32,7 +32,6 @@ export const INBOX_KEYS = {
     unread: 'list.unread',
     loadMore: 'list.loadMore',
     loadError: 'list.loadError',
-    rowAria: 'list.rowAria',
   },
   preview: {
     you: 'preview.you',

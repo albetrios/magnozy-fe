@@ -38,6 +38,10 @@ describe('ConversationRow', () => {
       'aria-current',
       'true',
     );
+    // Named by its visible text (handle first, then preview and assignee) — WCAG 2.5.3.
+    expect(screen.getByRole('button', { current: true })).toHaveAccessibleName(
+      expect.stringMatching(/^@sunny.*hi.*You$/),
+    );
     expect(await axe(container)).toHaveNoViolations();
   });
 });
