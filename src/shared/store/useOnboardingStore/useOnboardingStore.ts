@@ -9,11 +9,13 @@ import { PRODUCT_NAMESPACE } from '@/lib/product-identity.ts';
  */
 export const ONBOARDING_STEPS = ['connect', 'workspace', 'goal', 'first'] as const;
 
+/** One step of the onboarding flow, in order. */
 export type OnboardingStep = (typeof ONBOARDING_STEPS)[number];
 
 /** The four goals the goal step offers (D13: UI goals; meepzo-be gets `goal: null` until it adds them). */
 export const ONBOARDING_GOALS = ['comments', 'email', 'sell', 'support'] as const;
 
+/** A goal the user can pick on the onboarding goal step. */
 export type OnboardingGoal = (typeof ONBOARDING_GOALS)[number];
 
 /** The Instagram account the connect step added (none when it was skipped). */

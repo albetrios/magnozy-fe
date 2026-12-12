@@ -735,6 +735,7 @@ export async function createApiKey(input: {
   return { ...toApiKey(wire.api_key), secret: wire.raw_key };
 }
 
+/** Renames an organization API key and returns the updated key. */
 export async function renameApiKey(input: { id: string; name: string }): Promise<ApiKey> {
   const res = await apiClient.patch<unknown>(`${ORG_API}/api-keys/${input.id}`, {
     name: input.name,
@@ -742,6 +743,7 @@ export async function renameApiKey(input: { id: string; name: string }): Promise
   return toApiKey(apiKeyWire.parse(res.data));
 }
 
+/** Revokes an organization API key so it can no longer authenticate. */
 export async function revokeApiKey(keyId: string): Promise<{ id: string }> {
   await apiClient.delete<unknown>(`${ORG_API}/api-keys/${keyId}`);
   return { id: keyId };

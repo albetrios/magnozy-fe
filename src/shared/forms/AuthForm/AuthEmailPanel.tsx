@@ -410,6 +410,7 @@ type AuthEmailPanelProps = {
   onStepChange?: (step: 'email' | 'verify', email?: string) => void;
 };
 
+/** Email sign-in panel: asks for an email, sends a one-time code and verifies it. */
 export function AuthEmailPanel({
   pending = null,
   onPendingChange,

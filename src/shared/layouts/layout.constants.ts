@@ -1,7 +1,9 @@
 import { I18N_NAMESPACES } from '@/lib/i18n/namespaces.ts';
 
+/** i18next namespace holding the layout chrome copy. */
 export const LAYOUT_NS = I18N_NAMESPACES.layout;
 
+/** Translation keys for the app shell chrome (section bar, switchers, notifications, command palette, session timeout) in the layout namespace. */
 export const LAYOUT_KEYS = {
   a11y: {
     skipToMain: 'a11y.skipToMain',

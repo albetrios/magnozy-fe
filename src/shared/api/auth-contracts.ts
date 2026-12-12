@@ -24,6 +24,7 @@ export function recoveryCodeValue(display: string): string {
   return display.replace(/-/g, '');
 }
 
+/** Validates the two-factor form, checking the code's format against the authenticator or recovery-code mode. */
 export const mfaVerifySchema = z
   .object({
     code: z.string().trim().min(1, v.codeRequired),
@@ -43,8 +44,10 @@ export const mfaVerifySchema = z
     }
   });
 
+/** Values from the two-factor form: the code, whether it is a recovery code, and whether to trust this device. */
 export type MfaVerifyInput = z.infer<typeof mfaVerifySchema>;
 
+/** Email address and the one-time code typed to verify it. */
 export type EmailVerificationCodeInput = { email: string; code: string };
 
 /**

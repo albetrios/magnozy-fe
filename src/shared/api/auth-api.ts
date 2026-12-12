@@ -147,6 +147,7 @@ function isLinkedAuthMethod(json: unknown): boolean {
   );
 }
 
+/** Raw auth endpoints (MFA verify, profile, account deletion, onboarding, OAuth) called by the auth service and auth screens. */
 export const authApi = {
   mfaVerify: async (
     data: MfaVerifyInput,

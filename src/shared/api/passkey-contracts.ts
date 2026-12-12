@@ -22,4 +22,5 @@ export const passkeySchema = z.object({
   lastUsedAt: z.string().nullable(),
 });
 
+/** A registered passkey as the account security settings list it. */
 export type Passkey = z.infer<typeof passkeySchema>;

@@ -29,6 +29,7 @@ export interface DeploymentEnvOverrides {
   teamOrganizations: boolean | null;
 }
 
+/** Typed, resolved platform configuration (API base, Sentry, PostHog, auth methods, Stripe, feature switches) built once from env. */
 export interface PlatformConfig {
   apiBaseUrl: string;
   sentryDsn: string | undefined;
@@ -74,6 +75,7 @@ export interface PlatformConfig {
   environment: string;
 }
 
+/** Env lookup function that returns a variable's raw string value, or undefined when unset. */
 export type ConfigGet = (key: string) => string | undefined;
 
 type ClientEnvSlice = {

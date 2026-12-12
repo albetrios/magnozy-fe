@@ -7,11 +7,13 @@ import type * as RuntimeModule from './notify-runtime.tsx';
 
 type NotificationRuntime = typeof RuntimeModule;
 
+/** Button shown on a toast, with its label and click handler. */
 export interface NotifyAction {
   label: string;
   onClick: () => void;
 }
 
+/** Options for a `notify` call: id for de-duping, description, lifetime and action. */
 export interface NotifyOptions {
   /** Stable id to de-dupe or replace an existing toast. */
   id?: string | number;

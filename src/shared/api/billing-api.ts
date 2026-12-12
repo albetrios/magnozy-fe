@@ -149,6 +149,7 @@ function toBillingPaymentMethod(
   };
 }
 
+/** Fetches the pricing catalog of plans, skipping malformed rows. */
 export async function listBillingPlans(): Promise<BillingPlan[]> {
   const res = await apiClient.get<unknown>(`${BILLING_API}/plans`);
   // Tolerant parse: one malformed plan row must not blank the whole pricing
@@ -191,6 +192,7 @@ export async function getActiveSubscription(): Promise<BillingSubscription | nul
   );
 }
 
+/** Subscribes the organization to a plan on a monthly or yearly cycle. */
 export async function createSubscription(input: {
   planId: string;
   billingCycle: BillingCycle;
@@ -202,6 +204,7 @@ export async function createSubscription(input: {
   return toBillingSubscription(billingSubscriptionWireSchema.parse(res.data));
 }
 
+/** Moves a subscription to another plan and returns its updated state. */
 export async function changeSubscriptionPlan(input: {
   subscriptionId: string;
   planId: string;
@@ -213,6 +216,7 @@ export async function changeSubscriptionPlan(input: {
   return toBillingSubscription(billingSubscriptionWireSchema.parse(res.data));
 }
 
+/** Cancels an organization subscription and returns its updated state. */
 export async function cancelSubscription(
   subscriptionId: string,
 ): Promise<BillingSubscription> {
@@ -222,6 +226,7 @@ export async function cancelSubscription(
   return toBillingSubscription(billingSubscriptionWireSchema.parse(res.data));
 }
 
+/** Undoes a scheduled cancellation and returns the subscription's updated state. */
 export async function resumeSubscription(
   subscriptionId: string,
 ): Promise<BillingSubscription> {
@@ -231,6 +236,7 @@ export async function resumeSubscription(
   return toBillingSubscription(billingSubscriptionWireSchema.parse(res.data));
 }
 
+/** Fetches the Stripe client secret needed to finish paying for a subscription that awaits payment. */
 export async function getSubscriptionPaymentSetup(
   subscriptionId: string,
 ): Promise<{ clientSecret: string | null }> {
@@ -241,6 +247,7 @@ export async function getSubscriptionPaymentSetup(
   return { clientSecret: wire.client_secret };
 }
 
+/** Fetches the organization's full invoice history, following every page of the backend cursor. */
 export async function listBillingInvoices(): Promise<BillingInvoice[]> {
   // Follow the backend cursor (`meta.pagination.next`) so a customer with more
   // than one Stripe page of invoices sees their full history — not just the
@@ -254,6 +261,7 @@ export async function listBillingInvoices(): Promise<BillingInvoice[]> {
   return rows.map(toBillingInvoice);
 }
 
+/** Fetches the organization's saved payment cards, skipping malformed rows. */
 export async function listBillingPaymentMethods(): Promise<BillingPaymentMethod[]> {
   const res = await apiClient.get<unknown>(`${BILLING_API}/payment-methods`);
   return parseListTolerant(
@@ -263,6 +271,7 @@ export async function listBillingPaymentMethods(): Promise<BillingPaymentMethod[
   ).map(toBillingPaymentMethod);
 }
 
+/** Starts adding a card and returns the Stripe SetupIntent client secret to confirm it with. */
 export async function createPaymentMethodSetup(): Promise<{
   clientSecret: string | null;
 }> {

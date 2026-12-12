@@ -17,4 +17,5 @@ export const I18N_NAMESPACES = {
   broadcasts: 'broadcasts',
 } as const;
 
+/** Name of one i18next translation namespace registered in `I18N_NAMESPACES`. */
 export type I18nNamespace = (typeof I18N_NAMESPACES)[keyof typeof I18N_NAMESPACES];

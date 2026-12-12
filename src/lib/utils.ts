@@ -63,6 +63,7 @@ const twMerge = extendTailwindMerge({
   extend: { theme: { text: [...TEXT_STEPS], animate: [...ANIMATIONS] } },
 });
 
+/** Joins conditional class names and resolves conflicting Tailwind utilities, including the app's custom text and animation steps. */
 export function cn(...inputs: ClassValue[]) {
   return twMerge(clsx(inputs));
 }

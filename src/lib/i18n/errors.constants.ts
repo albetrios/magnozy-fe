@@ -1,7 +1,9 @@
 import { I18N_NAMESPACES } from './namespaces.ts';
 
+/** i18next namespace holding the error-screen copy. */
 export const ERRORS_NS = I18N_NAMESPACES.errors;
 
+/** Translation keys for error copy (global, route, status and widget fallbacks, toasts, API and frontend errors) in the errors namespace. */
 export const ERRORS_KEYS = {
   global: {
     title: 'global.title',

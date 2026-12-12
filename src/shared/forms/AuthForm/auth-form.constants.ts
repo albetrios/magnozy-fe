@@ -47,6 +47,7 @@ export const AUTH_EMAIL_VERIFICATION_CODE_RESEND_COOLDOWN_MS = 60 * 1000;
 /** Preferred OAuth button order on `/login` (unknown providers append after). */
 const AUTH_OAUTH_PROVIDER_ORDER = ['google', 'github', 'apple'] as const;
 
+/** Orders OAuth provider ids for the login buttons: Google, GitHub, Apple, then any others. */
 export function sortOAuthProviders(providers: string[]): string[] {
   const rank = new Map<string, number>(
     AUTH_OAUTH_PROVIDER_ORDER.map((id, index) => [id, index]),

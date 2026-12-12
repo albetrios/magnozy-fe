@@ -3,6 +3,7 @@ const DOCK_COMPACT_DELTA = 8;
 /** The dock never compacts this close to the top. */
 const DOCK_COMPACT_MIN_Y = 24;
 
+/** Scroll-tracking state that decides when the dock collapses to its compact form. */
 export interface DockScroll {
   compact: boolean;
   /** Scroll accumulated in the current direction. */

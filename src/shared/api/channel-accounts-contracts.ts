@@ -32,6 +32,7 @@ export interface ChannelAccount {
   pictureUrl: string | null;
 }
 
+/** Maps a channel account row from meepzo-be to the UI shape, stripping the leading `@` from the handle. */
 export function toChannelAccount(
   row: z.output<typeof channelAccountWire>,
 ): ChannelAccount {

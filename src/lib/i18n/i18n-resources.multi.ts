@@ -216,6 +216,7 @@ export async function loadLocaleNamespace(
   return (await NAMESPACE_LOADERS[locale][ns]()).default;
 }
 
+/** Bundled UI locale the locale store recovers to, from resources already in the build, when applying a preference fails. */
 export const I18N_BUILD_UI_LOCALE: I18nLocale = DEFAULT_LOCALE;
 
 type NamespaceResources = Record<I18nNamespace, Record<string, unknown>>;

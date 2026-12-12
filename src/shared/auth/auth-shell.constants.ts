@@ -3,6 +3,7 @@ import { I18N_NAMESPACES } from '@/lib/i18n/namespaces.ts';
 /** i18next namespace for the auth-shell page family (login, MFA, callback, …). */
 export const AUTH_NS = I18N_NAMESPACES.auth;
 
+/** Translation keys for the auth-shell screens in the auth namespace. */
 export const AUTH_KEYS = {
   manifest: {
     login: 'manifest.login.title',
@@ -297,6 +298,7 @@ export const AUTH_KEYS = {
   },
 } as const;
 
+/** Number of digits in the one-time email sign-in code. */
 export const AUTH_EMAIL_VERIFICATION_CODE_LENGTH = 6;
 /** The recovery field's length: 12 characters shown in groups of four (two dashes). */
 export const AUTH_MFA_RECOVERY_MAX_LENGTH = 14;

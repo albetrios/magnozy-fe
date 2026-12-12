@@ -105,6 +105,7 @@ export function isInvitationExpired(
   return Date.parse(invitation.expiresAt) <= now;
 }
 
+/** An organization role as the members and roles settings list it. */
 export type RoleSummary = {
   id: string;
   name: string;
@@ -139,6 +140,7 @@ export function isInvitableRole(role: Pick<RoleSummary, 'name' | 'isSystem'>): b
   return !isOwnerRole(role);
 }
 
+/** An organization API key as the settings screens list it (never including the secret). */
 export type ApiKey = {
   id: string;
   name: string;

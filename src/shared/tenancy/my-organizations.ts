@@ -3,6 +3,7 @@ import { z } from 'zod';
 import { API_BASE_PATH } from '@/core/config/constants.ts';
 import { apiClient } from '@/core/http/fetch-client.ts';
 
+/** Validates an organization in the UI shape, defaulting status and logo. */
 export const organizationSchema = z.object({
   id: z.string(),
   name: z.string(),
@@ -11,8 +12,10 @@ export const organizationSchema = z.object({
   logoUrl: z.string().nullable().optional().default(null),
 });
 
+/** An organization the user belongs to, as the switcher and tenancy runtime use it. */
 export type Organization = z.infer<typeof organizationSchema>;
 
+/** Validates the create-organization form's name and optional slug, with separate length and charset messages. */
 export const createOrganizationSchema = z.object({
   name: z.string().trim().min(1, 'Organization name is required').max(100),
   // Length and charset are separate rules on purpose: one regex covering both
@@ -27,6 +30,7 @@ export const createOrganizationSchema = z.object({
     .optional(),
 });
 
+/** Values accepted when creating an organization: a name and an optional slug. */
 export type CreateOrganizationInput = z.infer<typeof createOrganizationSchema>;
 
 /**
@@ -39,6 +43,7 @@ export type CreateOrganizationInput = z.infer<typeof createOrganizationSchema>;
 export const updateOrganizationSchema = z.object({
   name: z.string().trim().min(1, 'Organization name is required').max(100).optional(),
 });
+/** Values accepted when renaming an organization. */
 export type UpdateOrganizationInput = z.infer<typeof updateOrganizationSchema>;
 
 const BASE = API_BASE_PATH;
@@ -68,6 +73,7 @@ function mapOrganizationWire(raw: unknown): Organization {
   return toOrganization(organizationWireRow.parse(raw));
 }
 
+/** Creates an organization for the signed-in user, letting meepzo-be pick a free slug when none was chosen. */
 export async function createOrganization(
   input: CreateOrganizationInput,
 ): Promise<Organization> {
