@@ -4,11 +4,9 @@ import { useTranslation } from 'react-i18next';
 
 import { platformConfig } from '@/core/config/env.ts';
 import { cn } from '@/lib/utils.ts';
+import { TONE_CLASSES } from '@/shared/app/app-tones.ts';
 import { logout } from '@/shared/auth/service.ts';
-import {
-  PersonAvatar,
-  personInitials,
-} from '@/shared/components/Cells/PersonAvatar/index.ts';
+import { personInitials } from '@/shared/components/Cells/PersonAvatar/index.ts';
 import { ResponsivePopover } from '@/shared/components/ResponsivePopover/index.ts';
 import { settingsHash } from '@/shared/components/SettingsModal/settings-hash-grammar.ts';
 import { isSettingsModuleEnabled } from '@/shared/components/SettingsModal/settings-modules.ts';
@@ -111,6 +109,27 @@ function ThemeRow() {
 }
 
 /**
+ * The You avatar (H:6684–6685): one initial in the display face, 800, on mint —
+ * 32px / 14px on the button, 40px / 16px in the menu's header.
+ */
+function YouAvatar({ initial, size }: { initial: string; size: 'button' | 'header' }) {
+  return (
+    <span
+      aria-hidden
+      data-slot="pill"
+      data-testid="you-avatar"
+      className={cn(
+        'font-heading inline-flex flex-none items-center justify-center rounded-full leading-none font-extrabold',
+        TONE_CLASSES.mint.surface,
+        size === 'button' ? 'size-8 text-sm' : 'size-10 text-base',
+      )}
+    >
+      {initial}
+    </span>
+  );
+}
+
+/**
  * The You button (top right, 44×44, a 32px avatar on mint) and its menu: a
  * popover from `md` (300 wide, H:1856), a bottom sheet on a phone (D3).
  * Header (avatar, name, email) · Profile · Security · Email notifications ·
@@ -123,7 +142,8 @@ export function YouMenu() {
   const user = useAuthStore((state) => state.user);
   const [open, setOpen] = useState(false);
   const name = user?.name ?? user?.email ?? t(LAYOUT_KEYS.app.userFallback);
-  const initials = personInitials(name);
+  // One letter, as the design draws it (H:6684): the first of the initials.
+  const initial = personInitials(name).slice(0, 1);
 
   const run = (action: () => void) => () => {
     setOpen(false);
@@ -145,12 +165,12 @@ export function YouMenu() {
           data-testid="user-menu-trigger"
           className="hover:bg-muted flex size-11 flex-none cursor-pointer items-center justify-center rounded-lg transition-colors"
         >
-          <PersonAvatar initials={initials} tone="mint" size="header" />
+          <YouAvatar initial={initial} size="button" />
         </button>
       }
     >
       <div className="flex items-center gap-3 p-2" data-testid="account-menu-identity">
-        <PersonAvatar initials={initials} tone="mint" size="identity" />
+        <YouAvatar initial={initial} size="header" />
         <span className="flex min-w-0 flex-1 flex-col">
           <span className="text-body truncate font-bold">{name}</span>
           {user?.email ? (

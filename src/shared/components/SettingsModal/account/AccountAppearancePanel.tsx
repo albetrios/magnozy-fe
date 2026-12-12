@@ -14,6 +14,7 @@ import {
   SettingsPageSection,
   SettingsRow,
   SettingsRows,
+  SettingsSwitch,
   SettingsTile,
 } from '@/shared/components/SettingsModal/parts/index.ts';
 import {
@@ -21,7 +22,6 @@ import {
   SETTINGS_NS,
 } from '@/shared/components/SettingsModal/settings.constants.ts';
 import { SettingsSectionHeader } from '@/shared/components/SettingsModal/SettingsPanelShell.tsx';
-import { Switch } from '@/shared/components/ui/switch.tsx';
 import { type AppIcon, Monitor, Moon, Sun, Zap } from '@/shared/icons/index.ts';
 import { notify } from '@/shared/notify/index.ts';
 import { useThemeStore } from '@/shared/store/useThemeStore/index.ts';
@@ -149,7 +149,7 @@ export function AccountAppearancePanel() {
               title={t(K.reduceMotion)}
               sub={t(K.reduceMotionSub)}
               actions={
-                <Switch
+                <SettingsSwitch
                   checked={reduceMotion}
                   onCheckedChange={setReduceMotion}
                   aria-label={t(K.reduceMotion)}

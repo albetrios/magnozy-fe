@@ -1,7 +1,6 @@
 import type { UseQueryResult } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
 
-import { logout } from '@/shared/auth/service.ts';
 import { useConnectFlow } from '@/shared/channel-connect/useConnectFlow/index.ts';
 import { QueryBoundary } from '@/shared/components/QueryBoundary/index.ts';
 import { SectionErrorBoundary } from '@/shared/components/WidgetErrorBoundary/index.ts';
@@ -86,11 +85,11 @@ export function OnboardingPage() {
 
   const store = useOnboardingStore.getState();
   const inlineConnect = step === 'connect' && flow.stage !== 'intro';
-  const onBack = () => {
-    if (step !== 'connect') store.back();
-    else if (inlineConnect) flow.toIntro();
-    else void logout({ reason: 'logout' });
-  };
+  // Back shows from step 2, or mid-connect on step 1 (H:3326 `canBack: st > 0 || inl`);
+  // the first screen has none.
+  let onBack: (() => void) | undefined;
+  if (step !== 'connect') onBack = () => store.back();
+  else if (inlineConnect) onBack = () => flow.toIntro();
   let onSkip: (() => void) | undefined;
   if (step === 'connect' && !inlineConnect) onSkip = () => wizard.afterConnect(null);
   else if (step === 'goal')

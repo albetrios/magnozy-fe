@@ -1,7 +1,9 @@
-import type { ReactNode } from 'react';
+import type { ComponentProps, ReactNode } from 'react';
 
+import { cn } from '@/lib/utils.ts';
 import { Button } from '@/shared/components/ui/button.tsx';
 import { Label } from '@/shared/components/ui/label.tsx';
+import { Switch } from '@/shared/components/ui/switch.tsx';
 
 /**
  * A labelled settings field (H:7525 `field`): a 13.5px/600 label, the control (48px,
@@ -62,7 +64,17 @@ export function SettingsSaveBar({
   onClick?: () => void;
 }) {
   return (
-    <div className="flex flex-wrap items-center gap-3">
+    // Over a hairline, the hint before the button, both at the inline end (H:2789–2790); a phone
+    // stacks them full width.
+    <div className="mt-1 flex flex-wrap items-center justify-end gap-3 border-t pt-4 max-md:gap-2">
+      {hint ? (
+        <p
+          aria-live="polite"
+          className="text-muted-foreground text-[0.8125rem] max-md:basis-full"
+        >
+          {hint}
+        </p>
+      ) : null}
       <Button
         type={type}
         onClick={onClick}
@@ -73,11 +85,22 @@ export function SettingsSaveBar({
       >
         {label}
       </Button>
-      {hint ? (
-        <p aria-live="polite" className="text-muted-foreground text-[0.8125rem]">
-          {hint}
-        </p>
-      ) : null}
     </div>
+  );
+}
+
+/**
+ * A settings switch (settings-notifications.md › Switch): a 36×20 track, `switch-on` green
+ * while on, with the 16px knob travelling 16px — the shadcn switch, sized to the design.
+ */
+export function SettingsSwitch({ className, ...props }: ComponentProps<typeof Switch>) {
+  return (
+    <Switch
+      className={cn(
+        'data-[state=checked]:bg-switch-on h-5 w-9 [&>[data-slot=switch-thumb][data-state=checked]]:translate-x-4 rtl:[&>[data-slot=switch-thumb][data-state=checked]]:-translate-x-4',
+        className,
+      )}
+      {...props}
+    />
   );
 }

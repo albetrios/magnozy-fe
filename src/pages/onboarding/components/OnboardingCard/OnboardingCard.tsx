@@ -53,7 +53,7 @@ export function OnboardingCard({
       >
         <span
           data-value={progress}
-          className="from-tone-lavender-dot to-tone-blush-dot block h-full rounded-e-xs bg-linear-to-r transition-[width] duration-350 ease-out data-[value='2']:w-1/2 data-[value='3']:w-3/4 data-[value='4']:w-full rtl:bg-linear-to-l"
+          className="block h-full rounded-e-xs bg-linear-to-r from-(--auth-panel-lilac) to-(--auth-panel-blush) transition-[width] duration-350 ease-out data-[value='2']:w-1/2 data-[value='3']:w-3/4 data-[value='4']:w-full rtl:bg-linear-to-l"
         />
       </div>
       <div className="flex min-h-14 flex-none items-center gap-2 px-4 py-2">

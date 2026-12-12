@@ -302,6 +302,9 @@ function SettingsModalBody() {
           overlayClassName="backdrop-blur-xs"
           className={cn(
             'bg-background min-[56.25rem]:h-[88dvh]',
+            // The grab bar floats over the frame (9px from the top), as the design's `::before` does — it
+            // takes no row, so the rail and the panel start at the sheet's edge (H:1135).
+            '[&>[data-slot=pill]]:absolute [&>[data-slot=pill]]:inset-x-0 [&>[data-slot=pill]]:top-2.25 [&>[data-slot=pill]]:z-20 [&>[data-slot=pill]]:my-0',
             // 768–899: a full-height sheet that keeps the top radius and grab bar (D53).
             'max-[56.25rem]:h-dvh max-[56.25rem]:max-h-dvh! max-[56.25rem]:max-w-none!',
             // ≤767: the whole screen — no radius, shadow or grab bar (H:1519–1520).
@@ -394,7 +397,9 @@ function SettingsPageBar({
   const { t } = useTranslation(SETTINGS_NS);
   return (
     <div
-      className="bg-background border-border sticky top-0 z-10 -mx-4 mb-3 grid min-h-14 grid-cols-[2.75rem_minmax(0,1fr)_2.75rem] items-center gap-2 border-b px-3 py-1.5 min-[56.25rem]:hidden"
+      // ≤767 a 56px bar over a hairline with the title fading in; 768–899 (D53) a 62px
+      // bar under the grab bar with "‹ Settings" and no title or hairline (H:1543–1555).
+      className="bg-background border-border sticky top-0 z-10 -mx-4 mb-3 grid min-h-14 grid-cols-[2.75rem_minmax(0,1fr)_2.75rem] items-center gap-2 border-b px-3 py-1.5 md:flex md:min-h-15.5 md:justify-between md:border-b-0 md:pt-3.5 min-[56.25rem]:hidden"
       data-testid="settings-page-bar"
     >
       <Button
@@ -404,14 +409,17 @@ function SettingsPageBar({
         onClick={onBack}
         aria-label={t(SETTINGS_KEYS.frame.back)}
         data-testid="settings-back"
-        className="text-accent-foreground size-11 rounded-lg"
+        className="text-accent-foreground size-11 rounded-lg md:h-10 md:w-auto md:gap-1 md:ps-1 md:pe-2.5 md:text-[0.9375rem] md:font-bold"
       >
         <ChevronLeft className="size-5.5 rtl:rotate-180" aria-hidden />
+        <span aria-hidden="true" className="hidden md:inline">
+          {t(SETTINGS_KEYS.dialog.title)}
+        </span>
       </Button>
       <span
         aria-hidden="true"
         className={cn(
-          'font-heading truncate text-center text-[1.0625rem] leading-tight font-extrabold tracking-[-0.03em] transition-opacity duration-200',
+          'font-heading truncate text-center text-[1.0625rem] leading-tight font-extrabold tracking-[-0.03em] transition-opacity duration-200 max-md:block md:hidden',
           titleShown ? 'opacity-100' : 'opacity-0',
         )}
       >
@@ -419,12 +427,12 @@ function SettingsPageBar({
       </span>
       <Button
         type="button"
-        variant="ghost"
+        variant="outline"
         size="icon"
         onClick={onClose}
         aria-label={t(SETTINGS_KEYS.frame.close)}
         data-testid="settings-page-close"
-        className="size-11 rounded-lg"
+        className="bg-card text-muted-foreground size-11 rounded-lg md:size-10"
       >
         <X className="size-5.5" aria-hidden />
       </Button>

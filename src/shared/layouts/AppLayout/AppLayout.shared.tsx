@@ -212,7 +212,15 @@ export function AppMain({ flush = false }: { flush?: boolean } = {}) {
           title={t(ERRORS_KEYS.widget.pageContent)}
           testId="page-content-error"
         >
-          <PageTransition className={flush ? 'flex min-h-0 flex-1 flex-col' : undefined}>
+          {/* The rise keeps no transform once it ends (fill backwards, not both): a held
+              `translateY(0)` makes this wrapper the containing block of every `fixed`
+              child, which collapsed the full-bleed status pages (403, paused) to nothing. */}
+          <PageTransition
+            className={cn(
+              '[animation-fill-mode:backwards]',
+              flush && 'flex min-h-0 flex-1 flex-col',
+            )}
+          >
             <Outlet />
           </PageTransition>
         </SectionErrorBoundary>

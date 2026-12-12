@@ -15,13 +15,13 @@ import {
   SettingsNote,
   SettingsPageBody,
   SettingsPageSection,
+  SettingsSwitch,
 } from '@/shared/components/SettingsModal/parts/index.ts';
 import {
   SETTINGS_KEYS,
   SETTINGS_NS,
 } from '@/shared/components/SettingsModal/settings.constants.ts';
 import { SettingsSectionHeader } from '@/shared/components/SettingsModal/SettingsPanelShell.tsx';
-import { Switch } from '@/shared/components/ui/switch.tsx';
 import { notify } from '@/shared/notify/index.ts';
 
 const K = SETTINGS_KEYS.panels.notifications;
@@ -87,7 +87,7 @@ export function AccountNotificationsPanel() {
                   return (
                     <tr
                       key={row}
-                      className="border-b last:border-b-0"
+                      className="h-15 border-b last:border-b-0"
                       data-testid={`notifications-row-${row}`}
                     >
                       <th scope="row" className="py-3 pe-3 text-start font-normal">
@@ -99,7 +99,7 @@ export function AccountNotificationsPanel() {
                         </span>
                       </th>
                       <td className="w-18 py-3 text-center">
-                        <Switch
+                        <SettingsSwitch
                           checked={state.enabled}
                           disabled={state.locked}
                           aria-label={t(K.switchAria, { kind: label, channel })}

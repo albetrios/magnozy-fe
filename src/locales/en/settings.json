@@ -467,7 +467,7 @@
       "nameLabel": "Workspace name",
       "slugLabel": "Slug",
       "slugHint": "Used in your workspace's links, so it can't be changed. Changing it would break links you've already shared.",
-      "save": "Save",
+      "save": "Save changes",
       "logoTitle": "Logo",
       "logoDescription": "Shown in the workspace switcher and on invites. PNG, JPEG or WebP, up to 5 MB.",
       "logoAlt": "{{name}} logo",

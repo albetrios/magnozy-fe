@@ -239,12 +239,11 @@ export function SettingsNav({
                         </span>
                       ) : null}
                       {decoration?.tail ?? null}
-                      {isActive ? (
-                        <ChevronRight
-                          aria-hidden
-                          className="text-disabled size-4 shrink-0 min-[56.25rem]:hidden rtl:rotate-180"
-                        />
-                      ) : null}
+                      {/* Below 900px every row of the list pushes a page, so each carries the chevron. */}
+                      <ChevronRight
+                        aria-hidden
+                        className="text-disabled size-4 shrink-0 min-[56.25rem]:hidden rtl:rotate-180"
+                      />
                     </button>
                   </li>
                 );

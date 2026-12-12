@@ -37,6 +37,7 @@ import {
   SettingsPageSection,
   SettingsRow,
   SettingsRows,
+  SettingsSwitch,
   SettingsTag,
   SettingsTile,
   settingsTileTone,
@@ -51,7 +52,6 @@ import { useStepUpGuard } from '@/shared/components/StepUpDialog/index.ts';
 import { TotpCodeInput } from '@/shared/components/TotpCodeInput/index.ts';
 import { Button } from '@/shared/components/ui/button.tsx';
 import { Input } from '@/shared/components/ui/input.tsx';
-import { Switch } from '@/shared/components/ui/switch.tsx';
 import { SectionErrorBoundary } from '@/shared/components/WidgetErrorBoundary/index.ts';
 import { mapFrontendError } from '@/shared/errors/map-frontend-error.ts';
 import { useLocaleFormat } from '@/shared/hooks/useLocaleFormat/index.ts';
@@ -300,9 +300,23 @@ function PasskeysSection() {
       title={t(S.passkeys.title)}
       description={t(S.passkeys.description)}
       data-testid="passkeys-section"
+      // "Add a passkey" sits in the section's head, outlined, the name field under it (H:7583).
+      action={
+        <Button
+          variant="outline"
+          className="min-h-10 rounded-md"
+          onClick={add}
+          isLoading={register.isPending}
+          disabled={isGuarding || isSteppingUp}
+          data-testid="add-passkey"
+        >
+          {register.isPending ? null : <Plus data-icon="inline-start" />}
+          {t(S.passkeys.add)}
+        </Button>
+      }
     >
-      <div className="mt-3 flex flex-wrap items-end gap-3">
-        <div className="min-w-0 flex-[1_1_15rem]">
+      <div className="mt-3">
+        <div className="min-w-0">
           <SettingsField
             label={t(P.passkeyNameLabel)}
             htmlFor="passkey-name"
@@ -318,16 +332,6 @@ function PasskeysSection() {
             />
           </SettingsField>
         </div>
-        <Button
-          className="mb-6 min-h-10 rounded-md max-md:w-full"
-          onClick={add}
-          isLoading={register.isPending}
-          disabled={isGuarding || isSteppingUp}
-          data-testid="add-passkey"
-        >
-          {register.isPending ? null : <Plus data-icon="inline-start" />}
-          {t(S.passkeys.add)}
-        </Button>
       </div>
       <QueryState query={passkeys} testId="passkeys">
         {list.length === 0 ? (
@@ -453,7 +457,7 @@ function TwoFactorSection() {
                     {t(P.regenerate)}
                   </Button>
                 ) : null}
-                <Switch
+                <SettingsSwitch
                   checked={on}
                   aria-label={t(S.mfa.title)}
                   disabled={isGuarding || begin.isPending}

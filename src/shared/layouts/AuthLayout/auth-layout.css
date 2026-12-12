@@ -102,6 +102,8 @@
 }
 .auth-brand-body[data-variant='onboarding'] {
   gap: 16px;
+  /* The setup companion hangs from the logo, 56px under it (onboarding.md, Brand panel). */
+  margin-block-start: 56px;
 }
 
 .auth-brand-headline {
@@ -833,6 +835,12 @@
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
+}
+/* From 900px the panel's track tells the step: the band shows below that only (onboarding.md, Top bar). */
+@media (min-width: 56.25rem) {
+  .auth-layout-band {
+    display: none;
+  }
 }
 .auth-layout-body {
   flex: 1;

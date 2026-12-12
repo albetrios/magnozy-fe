@@ -167,7 +167,7 @@ function BasicsSection({
   return (
     <SettingsPageSection title={t(G.basicsTitle)} data-testid="org-general-basics">
       <form
-        className="mt-3.5 grid gap-4 sm:grid-cols-2"
+        className="mt-3.5 grid gap-4"
         onSubmit={(event) => {
           event.preventDefault();
           save();
@@ -197,17 +197,18 @@ function BasicsSection({
           />
         </SettingsField>
         {canManage ? (
-          <div className="sm:col-span-2">
+          <div>
             <SettingsSaveBar
               type="submit"
               label={t(G.save)}
               enabled={dirty && parsed.success}
+              hint={dirty ? t(SETTINGS_KEYS.panels.profile.unsaved) : undefined}
               pending={update.isPending}
               testId="org-general-save"
             />
           </div>
         ) : (
-          <SettingsNote className="sm:col-span-2">{t(G.readOnly)}</SettingsNote>
+          <SettingsNote>{t(G.readOnly)}</SettingsNote>
         )}
       </form>
     </SettingsPageSection>

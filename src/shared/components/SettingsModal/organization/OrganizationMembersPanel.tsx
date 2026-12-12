@@ -383,6 +383,14 @@ function InviteCard({
             className="min-h-10 flex-[1_1_16rem]"
             data-testid="members-invite-emails"
           />
+          {/* Emails, the role and Send share one row, wrapping on narrow widths, as the design draws it. */}
+          <RoleSegment
+            value={role}
+            onPick={setRole}
+            label={t(M.inviteRoleLabel)}
+            big
+            testId="members-invite-role"
+          />
           <Button
             type="submit"
             className="min-h-10 rounded-md max-md:w-full"
@@ -394,13 +402,6 @@ function InviteCard({
             {t(M.send, { count: Math.max(count, 1) })}
           </Button>
         </div>
-        <RoleSegment
-          value={role}
-          onPick={setRole}
-          label={t(M.inviteRoleLabel)}
-          big
-          testId="members-invite-role"
-        />
         <p
           id="members-invite-hint"
           aria-live="polite"
