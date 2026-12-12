@@ -82,6 +82,31 @@ describe('isStepUpRequiredError', () => {
     expect(isStepUpRequiredError(error)).toBe(true);
   });
 
+  it('matches the strong step-up 403, which carries no reason (API key creation)', () => {
+    const english = new HttpError('Forbidden', 403, '/x', 'POST', {
+      error: {
+        code: 'forbidden',
+        detail:
+          'This action needs a recent confirmation: a passkey, your 2FA code, or an email code when two-factor sign-in is off.',
+      },
+    });
+    const spanish = new HttpError('Forbidden', 403, '/x', 'POST', {
+      error: {
+        code: 'forbidden',
+        detail: 'Esta acción necesita una confirmación reciente: una llave de acceso.',
+      },
+    });
+    expect(isStepUpRequiredError(english)).toBe(true);
+    expect(isStepUpRequiredError(spanish)).toBe(true);
+  });
+
+  it('matches a 403 by its recent_step_up_required reason, whatever the wording', () => {
+    const error = new HttpError('Forbidden', 403, '/x', 'POST', {
+      error: { code: 'forbidden', reason: 'recent_step_up_required', detail: '…' },
+    });
+    expect(isStepUpRequiredError(error)).toBe(true);
+  });
+
   it('rejects other 403s, other statuses, and non-HTTP errors', () => {
     expect(
       isStepUpRequiredError(

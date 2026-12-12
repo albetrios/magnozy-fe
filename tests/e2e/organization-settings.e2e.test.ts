@@ -1,13 +1,16 @@
 import { expect, type Page, type PlaywrightWorkerArgs, test } from '@playwright/test';
 
+import { AUTH_EMAIL_CODE_SEND_PATH } from '@/tests/utils/auth-api-paths.ts';
 import { establishSessionInPage, navigateInApp } from '@/tests/utils/e2e-auth.ts';
 import { uniqueE2eEmail } from '@/tests/utils/e2e-faker.ts';
 import { byTestId, gotoApp, openSettingsHash } from '@/tests/utils/e2e-hybrid.ts';
 import {
   createSessionViaEmailCode,
+  pollVerificationCodeFromMailOutbox,
   verifyDatabaseConnection,
 } from '@/tests/utils/e2e-session.ts';
 import { createTeamOrganization } from '@/tests/utils/e2e-tenancy.ts';
+import { echoedVerificationCode } from '@/tests/utils/e2e-verification-code.ts';
 
 /**
  * Organization settings UI — the team-org admin surfaces (general, members,
@@ -40,13 +43,22 @@ async function landInTeamOrganization(
     // where the page's consent handler answers it: once the Settings sheet is open the card sits
     // behind the sheet, where it cannot be clicked.
     // (A plain DOM wait, not an assertion: an assertion runs the handler, which would answer the
-    // card before the wait could see it.)
-    await page.waitForFunction(
-      () => document.querySelector('[data-testid="consent-banner"]') !== null,
-      null,
-      { timeout: 15000 },
-    );
-    await expect(page.getByTestId('consent-banner')).toBeHidden({ timeout: 15000 });
+    // card before the wait could see it.) The handler can also answer it during the Dashboard
+    // assertion above, before this wait starts — then the card is already gone, which is the
+    // state this wait is for, so a card that never shows here is not a failure.
+    const cardShown = await page
+      .waitForFunction(
+        () => document.querySelector('[data-testid="consent-banner"]') !== null,
+        null,
+        { timeout: 15000 },
+      )
+      .then(
+        () => true,
+        () => false,
+      );
+    if (cardShown) {
+      await expect(page.getByTestId('consent-banner')).toBeHidden({ timeout: 15000 });
+    }
     return { slug: org.slug, ownerEmail };
   } finally {
     await api.dispose();
@@ -144,7 +156,7 @@ test.describe('Organization settings', () => {
       { timeout: 15000 },
     );
     await byTestId(page, 'invite-member-submit').click();
-    expect((await invite).postDataJSON()).toMatchObject({ email: recipient });
+    expect((await invite).postDataJSON()).toMatchObject({ emails: [recipient] });
   });
 
   /**
@@ -177,7 +189,24 @@ test.describe('Organization settings', () => {
     });
     await byTestId(page, 'apikey-name').fill('Production server');
     await byTestId(page, 'apikey-scope-organization:read').click();
+    // meepzo-be creates a key only after a recent strong re-sign-in on this session (403
+    // "needs a recent confirmation" otherwise). The app answers that 403 with the step-up
+    // dialog, which emails a fresh code to this passwordless, no-2FA owner; meepzo-be echoes
+    // it on the send in TEST_MODE (else it is the newest code in the outbox). Once verified,
+    // the dialog runs the create again.
+    const stepUpCodeSent = page.waitForResponse(
+      (response) =>
+        response.request().method() === 'POST' &&
+        response.url().includes(AUTH_EMAIL_CODE_SEND_PATH),
+      { timeout: 15000 },
+    );
     await byTestId(page, 'apikey-create').click();
+    await expect(page.getByTestId('step-up-dialog')).toBeVisible({ timeout: 15000 });
+    const stepUpCode =
+      (await echoedVerificationCode(await stepUpCodeSent)) ??
+      (await pollVerificationCodeFromMailOutbox(ctx!.ownerEmail));
+    await byTestId(page, 'step-up-code').fill(stepUpCode);
+    await byTestId(page, 'step-up-submit').click();
 
     // The secret is shown exactly once, and Done is held until acknowledged —
     // meepzo-be stores only a hash, so a stray dismissal costs a rotation.

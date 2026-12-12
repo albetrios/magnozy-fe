@@ -30,8 +30,9 @@ export async function echoedVerificationCode(
 }
 
 /**
- * The invitation accept token meepzo-be echoes on the add-member answer
- * (`POST /tenancy/organization/memberships` → `data.invitation.debug_invitation_token`)
+ * The invitation accept token meepzo-be echoes on the invite answer
+ * (`POST /tenancy/organization/memberships` → `data.results[0].debug_invitation_token` — the
+ * line of the one address the E2E helpers invite)
  * when `MEMBERSHIP_INVITATION_TOKEN_ECHO_ENABLED` is on — local and development only —
  * or `null` on a backend that does not echo.
  *
@@ -43,8 +44,8 @@ export async function echoedInvitationToken(
   response: JsonResponse,
 ): Promise<string | null> {
   const body = (await response.json().catch(() => null)) as {
-    data?: { invitation?: { debug_invitation_token?: unknown } | null };
+    data?: { results?: { debug_invitation_token?: unknown }[] };
   } | null;
-  const token = body?.data?.invitation?.debug_invitation_token;
+  const token = body?.data?.results?.[0]?.debug_invitation_token;
   return typeof token === 'string' && token.length > 0 ? token : null;
 }

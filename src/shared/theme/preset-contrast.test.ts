@@ -124,7 +124,7 @@ const NON_TEXT = 3;
 const MODES: readonly Mode[] = ['light', 'dark'];
 const TONES = [
   'butter',
-  'lav',
+  'lavender',
   'sky',
   'sage',
   'blush',

@@ -186,7 +186,7 @@ function ApiKeysSection() {
       ) : null}
       {!(keys.isPending || keys.isError) && keys.rows.length === 0 ? (
         <EmptyState
-          tone="lav"
+          tone="lavender"
           className="pt-6 pb-7"
           icon={<Lock />}
           title={tSettings(

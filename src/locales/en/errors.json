@@ -69,6 +69,8 @@
       "membershipAlreadyExists": "This person is already in the workspace.",
       "organizationSlugExists": "That workspace URL is already taken. Choose another one.",
       "disposableEmail": "Use a permanent email address — disposable ones aren't accepted.",
+      "alreadyInvited": "This person already has a pending invitation. Resend it from the members list.",
+      "invalidInviteEmail": "Enter a valid, permanent email address.",
       "organizationReadOnly": "Read-only — this workspace's plan isn't active. Choose a plan to make changes."
     }
   },

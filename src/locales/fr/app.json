@@ -1,7 +1,7 @@
 {
   "tones": {
     "butter": "Beurre",
-    "lav": "Lavande",
+    "lavender": "Lavande",
     "sky": "Ciel",
     "sage": "Sauge",
     "blush": "Rose poudré",
@@ -55,7 +55,7 @@
     },
     "colours": {
       "butter": "Beurre",
-      "lav": "Lavande",
+      "lavender": "Lavande",
       "sky": "Bleu ciel",
       "sage": "Sauge",
       "blush": "Rose poudré",

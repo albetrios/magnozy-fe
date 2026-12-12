@@ -92,6 +92,30 @@ describe('billing-api', () => {
     expect(plan?.seatLimit).toBe(25);
   });
 
+  it('flattens grouped switches and has_ flags, and reads no seat limit as none', async () => {
+    // meepzo-be's plan answer: no `limits`, flags at the top and a `feature_switches` group.
+    const withoutLimits: Partial<typeof PLAN_WIRE> = { ...PLAN_WIRE };
+    delete withoutLimits.limits;
+    getMock.mockResolvedValue({
+      data: [
+        {
+          ...withoutLimits,
+          features: {
+            has_priority_support: true,
+            feature_switches: { audit_log: false, broadcasts: true },
+          },
+        },
+      ],
+    });
+    const [plan] = await listBillingPlans();
+    expect(plan?.features).toEqual({
+      priority_support: true,
+      audit_log: false,
+      broadcasts: true,
+    });
+    expect(plan?.seatLimit).toBeNull();
+  });
+
   it('keeps a monthly-only plan, its yearly price null', async () => {
     getMock.mockResolvedValue({
       data: [{ ...PLAN_WIRE, price_yearly: null, billing_cycles: ['monthly'] }],

@@ -3,11 +3,11 @@ import { expect, type Page, test } from '@playwright/test';
 import { organizationClaimOf } from '@/shared/auth/token.ts';
 import {
   createTeamOrgAndOpenDashboard,
-  navigateInApp,
   openOrganizationSwitcher,
   registerNewUserAndGoToDashboard,
   selectOrganizationInSwitcher,
 } from '@/tests/utils/e2e-auth.ts';
+import { openSettingsHash } from '@/tests/utils/e2e-hybrid.ts';
 import { verifyDatabaseConnection } from '@/tests/utils/e2e-session.ts';
 
 /**
@@ -78,32 +78,39 @@ test.describe('Organization switching (Account menu › Switch workspace)', () =
     await otherTab.goto(`/organization/${second.slug}/dashboard`);
     await expect(otherTab.getByTestId('dashboard-page')).toBeVisible({ timeout: 20000 });
 
-    // Tab one carries on in the first organization.
-    const claims: string[] = [];
-    page.on('request', (request) => {
-      const authorization = request.headers().authorization;
-      if (!(authorization && request.url().includes('/api/v1/app/'))) return;
-      claims.push(
-        organizationClaimOf(authorization.replace(/^Bearer\s+/i, '')) ?? 'none',
-      );
-    });
+    // Tab one carries on in the first organization. Its dashboard sends nothing, so a fresh load
+    // is what reads the session: the refresh answers for the second organization (tab two moved
+    // it), and tab one switches back to its own first.
     const switchBack = page.waitForRequest(
       (request) =>
         request.method() === 'POST' &&
         request.url().includes('/auth/switch-to-organization'),
       { timeout: 20000 },
     );
-    await navigateInApp(page, `/organization/${first.slug}/dashboard`);
-
-    // Its refresh answered for the second organization, so it switched back to its own first.
+    await page.reload();
     const { organization_id: ownOrganization } = (await switchBack).postDataJSON() as {
       organization_id: string;
     };
     await expect(page.getByTestId('dashboard-page')).toBeVisible({ timeout: 20000 });
+
+    // From then on every organization request tab one sends names its own organization.
+    const claims: string[] = [];
+    page.on('request', (request) => {
+      const authorization = request.headers().authorization;
+      const url = request.url();
+      if (!(authorization && url.includes('/api/v1/')) || url.includes('/api/v1/auth/'))
+        return;
+      claims.push(
+        organizationClaimOf(authorization.replace(/^Bearer\s+/i, '')) ?? 'none',
+      );
+    });
+    await openSettingsHash(page, 'organization', 'members');
+    await expect(page.getByTestId('settings-organization-members')).toBeVisible({
+      timeout: 15000,
+    });
     await expect.poll(() => claims.length, { timeout: 10000 }).toBeGreaterThan(0);
-    // Every organization request tab one sent names its own organization — never the other tab's.
     expect(claims.filter((claim) => claim !== ownOrganization)).toEqual([]);
-    await expect(page).toHaveURL(new RegExp(`/organization/${first.slug}/dashboard`));
+    await expect(page).toHaveURL(new RegExp(`/organization/${first.slug}/`));
     await otherTab.close();
   });
 

@@ -48,7 +48,7 @@ test.describe('meepzo-be server — auth & tenancy contracts', () => {
     expect(res.status()).toBe(200);
     const body = await res.json();
     expect(body.data.message).toBeTruthy();
-    expect(body.data.expires_in_minutes).toBeGreaterThan(0);
+    expect(body.data.expires_in_seconds).toBeGreaterThan(0);
     expect(body.meta.request_id).toBeTruthy();
   });
 
@@ -86,8 +86,9 @@ test.describe('meepzo-be server — auth & tenancy contracts', () => {
     expect(data.user.personal_organization_id ?? null).toBeNull();
   });
 
-  // The workspace list lives at /users/me/organizations (me/context carries none).
-  test('[+] list my organizations includes the personal org', async () => {
+  // The workspace list lives at /users/me/organizations (me/context carries none). It is the
+  // team chooser: meepzo-be never lists the personal organization there (me/context names it).
+  test('[+] list my organizations leaves the personal org out', async () => {
     test.skip(!personalWorkspaces, 'personal workspaces are off on this deployment');
     const { accessToken } = await createSessionViaEmailCode(api);
     const list = await api.get('/api/v1/users/me/organizations', {
@@ -95,7 +96,7 @@ test.describe('meepzo-be server — auth & tenancy contracts', () => {
     });
     expect(list.status()).toBe(200);
     const { data } = (await list.json()) as { data: Array<{ type: string }> };
-    expect(data.some((org) => org.type === 'PERSONAL')).toBe(true);
+    expect(data.some((org) => org.type === 'PERSONAL')).toBe(false);
   });
 
   test('[+] switch-to-personal re-mints an access token', async () => {
@@ -108,6 +109,8 @@ test.describe('meepzo-be server — auth & tenancy contracts', () => {
     expect((await sw.json()).data.access_token).toBeTruthy();
   });
 
+  // A well-formed (six-digit) wrong code reaches the comparison: 401 `code_wrong`. A malformed one
+  // is refused earlier as a 400 — workflows.e2e.test.ts covers that.
   test('[-] email login with bad code → 401 + error envelope', async () => {
     const email = uniqueE2eEmail();
     await api.post(AUTH_EMAIL_CODE_SEND_PATH, {
@@ -115,7 +118,7 @@ test.describe('meepzo-be server — auth & tenancy contracts', () => {
       headers: e2eAuthHeaders(),
     });
     const res = await api.post(AUTH_EMAIL_CODE_LOGIN_PATH, {
-      data: { email, code: 'ZZZZZZ' },
+      data: { email, code: '000000' },
       headers: e2eAuthHeaders(),
     });
     expect(res.status()).toBe(401);
@@ -208,7 +211,7 @@ test.describe('meepzo-be server — auth & tenancy contracts', () => {
 
   test('[-] email login without a prior send-code → 401', async () => {
     const res = await api.post(AUTH_EMAIL_CODE_LOGIN_PATH, {
-      data: { email: uniqueE2eEmail(), code: 'ABCDEF' },
+      data: { email: uniqueE2eEmail(), code: '123456' },
       headers: e2eAuthHeaders(),
     });
     expect(res.status()).toBe(401);

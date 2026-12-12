@@ -12,7 +12,12 @@ import {
   uniqueE2eEmail,
   verifyDatabaseConnection,
 } from '@/tests/utils/e2e-session.ts';
-import { bearerHeaders, grantInvitableSeats } from '@/tests/utils/e2e-tenancy.ts';
+import {
+  bearerHeaders,
+  grantInvitableSeats,
+  invitedMembershipId,
+  onlyPendingInvitationId,
+} from '@/tests/utils/e2e-tenancy.ts';
 import { echoedInvitationToken } from '@/tests/utils/e2e-verification-code.ts';
 
 const HOST = 'http://localhost:3000';
@@ -120,6 +125,13 @@ test.describe('Organization lifecycle — rename, role change, removal', () => {
         timeout: 10_000,
       });
       await byTestId(page, 'invite-member-email').fill(inviteeEmail);
+      // A new organization has no Member or Viewer role to preselect: pick one, as a person must.
+      await byTestId(page, 'invite-member-role').click();
+      await page
+        .getByTestId('invite-member-role-panel')
+        .locator('[data-testid^="invite-member-role-option-"]')
+        .first()
+        .click();
       const invite = page.waitForResponse(
         (response) =>
           response.request().method() === 'POST' &&
@@ -132,18 +144,16 @@ test.describe('Organization lifecycle — rename, role change, removal', () => {
       const members = page.getByTestId('members-list');
       await expect(members.getByText(inviteeEmail)).toBeVisible({ timeout: 15_000 });
 
-      // Accept via API as the invitee. The add-member answer carries the invitation id, and
-      // the raw token where meepzo-be echoes it; elsewhere the token is read from the email.
-      const invitedBody = (await invited.json()) as {
-        data: { id: string; invitation: { id: string } };
-      };
-      const membershipId = invitedBody.data.id;
-      const invitationId = invitedBody.data.invitation.id;
+      // Accept via API as the invitee. The invite answers one line per address: its membership
+      // id, and the raw token where meepzo-be echoes it (elsewhere it is read from the email).
+      // The invitation id is the invitee's one pending invitation.
+      const membershipId = await invitedMembershipId(invited);
       const invitationToken =
         (await echoedInvitationToken(invited)) ??
         (await pollInvitationTokenFromMailOutbox(inviteeEmail));
       inviteeApi = await playwright.request.newContext({ baseURL: HOST });
       const invitee = await createSessionViaEmailCode(inviteeApi, inviteeEmail);
+      const invitationId = await onlyPendingInvitationId(inviteeApi, invitee.accessToken);
       const accept = await inviteeApi.post(
         `${API}/tenancy/membership-invitations/${invitationId}/accept`,
         {
@@ -166,7 +176,9 @@ test.describe('Organization lifecycle — rename, role change, removal', () => {
       await page.getByRole('menuitemradio', { name: /^Admin$/ }).click();
       await expect(members.getByText(/admin/i).first()).toBeVisible({ timeout: 15_000 });
 
-      // And removes them, through the shared confirm.
+      // And removes them, through the shared confirm. Wait for the role menu to finish closing
+      // first: a click on the trigger while it is still closing toggles the menu shut again.
+      await expect(page.getByRole('menu')).toHaveCount(0);
       await actions.click();
       await byTestId(page, `member-remove-${membershipId}`).click();
       await page.getByTestId('confirm-accept').click({ timeout: 10_000 });

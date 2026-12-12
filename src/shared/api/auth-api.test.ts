@@ -153,7 +153,7 @@ describe('authApi.emailVerificationCodeSend', () => {
             JSON.stringify({
               data: {
                 message: 'sent',
-                expires_in_minutes: 15,
+                expires_in_seconds: 900,
                 debug_verification_code: '135790',
               },
             }),
@@ -171,7 +171,7 @@ describe('authApi.emailVerificationCodeSend', () => {
       vi.fn(
         async () =>
           new Response(
-            JSON.stringify({ data: { message: 'sent', expires_in_minutes: 15 } }),
+            JSON.stringify({ data: { message: 'sent', expires_in_seconds: 900 } }),
             { status: 200 },
           ),
       ),

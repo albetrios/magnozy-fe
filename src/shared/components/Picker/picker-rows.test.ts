@@ -174,7 +174,7 @@ describe('buildPickerRows', () => {
     const result = rows({});
     const botox = result.optionRows.find((row) => row.option.key === 'botox');
     expect(botox?.tone).toBe('blush');
-    expect(result.optionRows[0]?.tone).toMatch(/^(sky|sage|lav|butter|blush|mint)$/);
+    expect(result.optionRows[0]?.tone).toMatch(/^(sky|sage|lavender|butter|blush|mint)$/);
   });
 });
 

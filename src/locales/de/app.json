@@ -1,7 +1,7 @@
 {
   "tones": {
     "butter": "Butter",
-    "lav": "Lavendel",
+    "lavender": "Lavendel",
     "sky": "Himmelblau",
     "sage": "Salbei",
     "blush": "Rosé",
@@ -53,7 +53,7 @@
     },
     "colours": {
       "butter": "Butter",
-      "lav": "Lavendel",
+      "lavender": "Lavendel",
       "sky": "Himmelblau",
       "sage": "Salbei",
       "blush": "Rosé",

@@ -285,7 +285,10 @@ const CONTACT_COLUMNS: ColumnDef<DataTableFeatures, Contact>[] = [
     meta: {
       track: 'minmax(120px,1fr)',
       kind: 'badges',
-      foldValue: (row: Contact) => ({ value: row.type, dotClassName: 'bg-tone-lav-dot' }),
+      foldValue: (row: Contact) => ({
+        value: row.type,
+        dotClassName: 'bg-tone-lavender-dot',
+      }),
     },
   },
   { accessorKey: 'status', header: 'Status', meta: { track: '96px', kind: 'badges' } },

@@ -16,7 +16,7 @@ const PLAN_TIER_LOOKS: readonly PlanTierLook[] = [
   { icon: Sparkles, tone: 'stone' },
   { icon: Users, tone: 'sky' },
   { icon: Rocket, tone: 'sage' },
-  { icon: Building, tone: 'lav' },
+  { icon: Building, tone: 'lavender' },
 ];
 
 /** The look of the plan at `rank` (0 = the cheapest). */

@@ -106,7 +106,7 @@ export const REASON_KINDS: Readonly<Record<ConfirmReasonKind, ReasonKindCopy>> =
 };
 
 /**
- * Chip tones by position — blush · butter · lav, then stone for the rest: the
+ * Chip tones by position — blush · butter · lavender, then stone for the rest: the
  * fill and ink, and the edge colour the chip's hover (1px) and pick (1.5px and
  * the shared halo, `ReasonConfirm`'s CHIP_CLASS) draw in — the design's ink ring
  * became the tone's own hue. Whole
@@ -115,7 +115,7 @@ export const REASON_KINDS: Readonly<Record<ConfirmReasonKind, ReasonKindCopy>> =
 const REASON_CHIP_TONES = [
   'bg-tone-blush text-tone-blush-foreground inset-ring-tone-blush-edge',
   'bg-tone-butter text-tone-butter-foreground inset-ring-tone-butter-edge',
-  'bg-tone-lav text-tone-lav-foreground inset-ring-tone-lav-edge',
+  'bg-tone-lavender text-tone-lavender-foreground inset-ring-tone-lavender-edge',
   'bg-tone-stone text-tone-stone-foreground inset-ring-tone-stone-edge',
 ] as const;
 

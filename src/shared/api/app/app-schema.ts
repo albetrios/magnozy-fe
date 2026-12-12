@@ -15,7 +15,7 @@ export type Section = z.infer<typeof sectionSchema>;
 /** Machine values of the design's `tone` palette. */
 export const TONE_VALUES = [
   'butter',
-  'lav',
+  'lavender',
   'sky',
   'sage',
   'blush',

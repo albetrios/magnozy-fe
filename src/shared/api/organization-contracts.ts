@@ -80,15 +80,13 @@ export type MemberChange = Partial<
   expectedUpdatedAt?: string;
 };
 
-/** A new member: the invite's email and roles, and any organization details known already. */
-export type MemberInvite = Partial<
-  Pick<
-    Member,
-    'phone' | 'tone' | 'workingDays' | 'workStartsAt' | 'workEndsAt' | 'commissionPercent'
-  >
-> & {
+/**
+ * A new member: the invite's email and role. meepzo-be takes no staff profile fields on invite —
+ * they are set with `PATCH` once the person has joined.
+ */
+export type MemberInvite = {
   email: string;
-  /** 1–10 role ids, the main role first. */
+  /** Exactly one role id while custom roles are off (meepzo-be refuses a second with 403). */
   roleIds: string[];
   /** How long the link stays valid — meepzo-be's default when omitted (7 days). */
   expiresInDays?: number;

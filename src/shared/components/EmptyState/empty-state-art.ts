@@ -6,14 +6,14 @@ import type { Tone } from '@/shared/api/app/app-schema.ts';
  */
 export const EMPTY_STATE_ART_ACCENTS: Readonly<Record<Tone, readonly [Tone, Tone]>> = {
   butter: ['peach', 'sky'],
-  lav: ['plum', 'sky'],
-  sky: ['mint', 'lav'],
+  lavender: ['plum', 'sky'],
+  sky: ['mint', 'lavender'],
   sage: ['lime', 'sky'],
-  blush: ['peach', 'lav'],
+  blush: ['peach', 'lavender'],
   mint: ['sky', 'lime'],
   peach: ['butter', 'blush'],
-  plum: ['lav', 'blush'],
+  plum: ['lavender', 'blush'],
   lime: ['sage', 'butter'],
-  slate: ['sky', 'lav'],
+  slate: ['sky', 'lavender'],
   stone: ['sky', 'peach'],
 };

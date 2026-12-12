@@ -64,8 +64,12 @@ test.describe('deployment — personal-and-team', () => {
 
   test('user can create a TEAM organization alongside the personal workspace', async () => {
     const { accessToken } = await createSessionViaEmailCode(api);
+    // The personal workspace is named by me/context; the organizations list is the team chooser,
+    // which meepzo-be never puts the personal organization in.
+    const personal = await fetchMeContextWire(api, accessToken);
+    expect(personal.user.personal_organization_id).toBeTruthy();
     const before = await fetchMyOrganizationsWire(api, accessToken);
-    expect(before.some((o) => o.type === 'PERSONAL')).toBe(true);
+    expect(before.some((o) => o.type === 'PERSONAL')).toBe(false);
 
     const { createStatus, org, teamToken } = await createTeamOrganization(
       api,
@@ -75,8 +79,8 @@ test.describe('deployment — personal-and-team', () => {
     expect(org?.id).toMatch(/^org_/);
 
     const after = await fetchMyOrganizationsWire(api, teamToken);
-    expect(after.some((o) => o.type === 'PERSONAL')).toBe(true);
     expect(after.some((o) => o.type === 'TEAM')).toBe(true);
+    expect(after.some((o) => o.type === 'PERSONAL')).toBe(false);
   });
 
   test('billing is empty on the personal token and readable on the team token', async () => {

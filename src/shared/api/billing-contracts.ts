@@ -71,10 +71,19 @@ export const billingPlanWireSchema = z.object({
   price_yearly: z.string().nullable(),
   currency: z.string(),
   is_active: z.boolean(),
-  features: z.record(z.string(), z.union([z.boolean(), z.number(), z.string()])),
-  limits: z.object({
-    seats: z.number().int().positive().nullable(),
-  }),
+  // A plan's capabilities: top-level flags (`has_priority_support`) and groups of them
+  // (`feature_switches: { audit_log: true, … }`). `toBillingPlan` flattens both into one map.
+  features: z.record(
+    z.string(),
+    z.union([
+      z.boolean(),
+      z.number(),
+      z.string(),
+      z.record(z.string(), z.union([z.boolean(), z.number(), z.string()])),
+    ]),
+  ),
+  // meepzo-be no longer sends a plan's seat limit; a missing one reads as "no limit".
+  limits: z.object({ seats: z.number().int().positive().nullable() }).optional(),
   created_at: isoDateString,
   updated_at: isoDateString,
 });

@@ -1,7 +1,7 @@
 {
   "tones": {
     "butter": "버터",
-    "lav": "라벤더",
+    "lavender": "라벤더",
     "sky": "스카이",
     "sage": "세이지",
     "blush": "블러시",
@@ -51,7 +51,7 @@
     },
     "colours": {
       "butter": "버터",
-      "lav": "라벤더",
+      "lavender": "라벤더",
       "sky": "하늘색",
       "sage": "세이지",
       "blush": "블러시",

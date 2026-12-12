@@ -19,7 +19,7 @@ export const APP_KEYS = {
   /** Each tone's name — a colour swatch's accessible name. */
   tones: {
     butter: 'tones.butter',
-    lav: 'tones.lav',
+    lavender: 'tones.lavender',
     sky: 'tones.sky',
     sage: 'tones.sage',
     blush: 'tones.blush',

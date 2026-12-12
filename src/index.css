@@ -229,11 +229,11 @@
   --color-tone-butter-border: oklch(0.85 0.08 80);
   --color-tone-butter-dot: oklch(0.74 0.11 75);
   --color-tone-butter-tint: oklch(0.97 0.03 85);
-  --color-tone-lav: oklch(0.925 0.045 295);
-  --color-tone-lav-foreground: oklch(0.37 0.09 295);
-  --color-tone-lav-border: oklch(0.83 0.06 295);
-  --color-tone-lav-dot: oklch(0.68 0.1 295);
-  --color-tone-lav-tint: oklch(0.975 0.012 295);
+  --color-tone-lavender: oklch(0.925 0.045 295);
+  --color-tone-lavender-foreground: oklch(0.37 0.09 295);
+  --color-tone-lavender-border: oklch(0.83 0.06 295);
+  --color-tone-lavender-dot: oklch(0.68 0.1 295);
+  --color-tone-lavender-tint: oklch(0.975 0.012 295);
   --color-tone-sky: oklch(0.925 0.04 235);
   --color-tone-sky-foreground: oklch(0.37 0.08 235);
   --color-tone-sky-border: oklch(0.83 0.055 235);
@@ -280,10 +280,10 @@
     var(--color-tone-butter-foreground) var(--tone-edge-ink),
     var(--color-tone-butter-dot)
   );
-  --color-tone-lav-edge: color-mix(
+  --color-tone-lavender-edge: color-mix(
     in oklab,
-    var(--color-tone-lav-foreground) var(--tone-edge-ink),
-    var(--color-tone-lav-dot)
+    var(--color-tone-lavender-foreground) var(--tone-edge-ink),
+    var(--color-tone-lavender-dot)
   );
   --color-tone-sky-edge: color-mix(
     in oklab,
@@ -584,10 +584,10 @@
   --color-tone-butter-foreground: oklch(0.855 0.064 65);
   --color-tone-butter-border: oklch(0.4 0.064 80);
   --color-tone-butter-tint: oklch(0.22 0.021 85);
-  --color-tone-lav: oklch(0.265 0.032 295);
-  --color-tone-lav-foreground: oklch(0.86 0.068 295);
-  --color-tone-lav-border: oklch(0.4 0.048 295);
-  --color-tone-lav-tint: oklch(0.215 0.008 295);
+  --color-tone-lavender: oklch(0.265 0.032 295);
+  --color-tone-lavender-foreground: oklch(0.86 0.068 295);
+  --color-tone-lavender-border: oklch(0.4 0.048 295);
+  --color-tone-lavender-tint: oklch(0.215 0.008 295);
   --color-tone-sky: oklch(0.265 0.028 235);
   --color-tone-sky-foreground: oklch(0.86 0.06 235);
   --color-tone-sky-border: oklch(0.4 0.044 235);

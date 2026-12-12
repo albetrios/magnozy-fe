@@ -38,7 +38,7 @@ function pin(
 
 const PINS = [
   pin('overview', 'Overview', Calendar, 'sky'),
-  pin('members', 'Members', UserPlus, 'lav'),
+  pin('members', 'Members', UserPlus, 'lavender'),
   pin('billing', 'Billing', Wallet, 'peach'),
 ];
 
@@ -86,9 +86,9 @@ describe('PinnedTabs — the lens', () => {
     expect(members).toHaveAttribute('aria-current', 'page');
     const lens = members.parentElement?.firstElementChild;
     expect(lens).toHaveAttribute('data-slot', 'selection-glide');
-    expect(lens).toHaveClass('rounded-lg', 'bg-tone-lav');
+    expect(lens).toHaveClass('rounded-lg', 'bg-tone-lavender');
     // No layout in jsdom: the tab keeps its own tint.
-    expect(members).toHaveClass('bg-tone-lav');
+    expect(members).toHaveClass('bg-tone-lavender');
   });
 
   it('keeps an untinted lens when no pinned section is current', async () => {

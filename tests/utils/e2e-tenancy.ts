@@ -147,6 +147,40 @@ export async function grantInvitableSeats(slug: string): Promise<void> {
 }
 
 /**
+ * The membership id of the one address an invite sent (`data.results[0]`), failing loudly when
+ * meepzo-be did not invite it (`already_member`, `already_invited`, `invalid_email`).
+ */
+export async function invitedMembershipId(
+  response: Pick<APIResponse, 'json'>,
+): Promise<string> {
+  const body = (await response.json()) as {
+    data?: { results?: { result?: string; membership_id?: string | null }[] };
+  };
+  const line = body.data?.results?.[0];
+  if (line?.result !== 'invited' || !line.membership_id) {
+    throw new Error(`invite not sent: ${JSON.stringify(line ?? body)}`);
+  }
+  return line.membership_id;
+}
+
+/**
+ * The id of the one pending invitation of a person who was just invited
+ * (`GET /users/me/membership-invitations`, as the invitee).
+ */
+export async function onlyPendingInvitationId(
+  api: APIRequestContext,
+  inviteeToken: string,
+): Promise<string> {
+  const res = await api.get(`${API}/users/me/membership-invitations`, {
+    headers: bearerHeaders(inviteeToken),
+  });
+  expect(res.status()).toBe(200);
+  const invitations = ((await res.json()) as { data?: { id: string }[] }).data ?? [];
+  expect(invitations).toHaveLength(1);
+  return invitations[0]!.id;
+}
+
+/**
  * Creates a pending member invitation in a new team org, with seats granted first.
  * `invitationToken` is the accept token meepzo-be echoes on the answer, or `null`
  * where it does not echo — then read it from the email (`pollInvitationTokenFromMailOutbox`).
@@ -170,21 +204,26 @@ export async function createTeamInvitation(
   const roleId = await resolveMemberRoleId(api, teamToken);
   const res = await api.post(`${API}/tenancy/organization/memberships`, {
     headers: bearerHeaders(teamToken, true),
-    data: { email: inviteeEmail, role_ids: [roleId] },
+    data: { emails: [inviteeEmail], role_ids: [roleId] },
   });
   if (res.status() !== 200) {
     throw new Error(
       `create membership invite failed: ${res.status()} ${await res.text()}`,
     );
   }
-  const body = (await res.json()) as {
-    data: { invitation?: { id: string } | null };
-  };
-  const invitationId = body.data.invitation?.id;
+  // The invite answers one line per address; the invitation id lives on the membership.
+  const membershipId = await invitedMembershipId(res);
+  const membership = await api.get(
+    `${API}/tenancy/organization/memberships/${membershipId}`,
+    { headers: bearerHeaders(teamToken) },
+  );
+  const invitationId = (
+    (await membership.json()) as {
+      data?: { invitation?: { id: string } | null };
+    }
+  ).data?.invitation?.id;
   if (!invitationId) {
-    throw new Error(
-      'createTeamInvitation: invitation id missing from membership response',
-    );
+    throw new Error('createTeamInvitation: invitation id missing from the membership');
   }
   return {
     invitationId,
