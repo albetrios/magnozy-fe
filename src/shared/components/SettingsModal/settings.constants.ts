@@ -705,6 +705,18 @@ export const SETTINGS_KEYS = {
       cancel: 'panels.sessions.cancel',
     },
     billing: {
+      page: {
+        dmsLabel: 'panels.billing.page.dmsLabel',
+        dmsSub: 'panels.billing.page.dmsSub',
+        dmsSubNoDate: 'panels.billing.page.dmsSubNoDate',
+        unlimited: 'panels.billing.page.unlimited',
+        planTitle: 'panels.billing.page.planTitle',
+        retry: 'panels.billing.page.retry',
+        retrying: 'panels.billing.page.retrying',
+        retrySent: 'panels.billing.page.retrySent',
+        upgradeBar: 'panels.billing.page.upgradeBar',
+        comparePlans: 'panels.billing.page.comparePlans',
+      },
       title: 'panels.billing.title',
       description: 'panels.billing.description',
       loadFailed: 'panels.billing.loadFailed',

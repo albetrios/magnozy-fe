@@ -736,6 +736,18 @@
         "confirmDescription": "您的工作区在 {{date}} 之前保持完整访问权限。之后订阅结束，付费功能可能受限。",
         "keep": "保留订阅",
         "confirm": "确认取消"
+      },
+      "page": {
+        "dmsLabel": "DMs sent this month",
+        "dmsSub": "On {{plan}} · counts again on {{date}}",
+        "dmsSubNoDate": "On {{plan}}",
+        "unlimited": "No monthly cap on any plan",
+        "planTitle": "Plan",
+        "retry": "Retry payment",
+        "retrying": "Retrying…",
+        "retrySent": "We're trying the card again. This can take a minute.",
+        "upgradeBar": "Get more from meepzo",
+        "comparePlans": "Compare plans"
       }
     },
     "auditLog": {

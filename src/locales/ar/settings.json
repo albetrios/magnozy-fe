@@ -814,6 +814,18 @@
         "confirmDescription": "تحتفظ مساحة عملك بالوصول الكامل حتى {{date}}. بعد ذلك ينتهي الاشتراك وقد تُقيَّد الميزات المدفوعة.",
         "keep": "الإبقاء على الاشتراك",
         "confirm": "تأكيد الإلغاء"
+      },
+      "page": {
+        "dmsLabel": "DMs sent this month",
+        "dmsSub": "On {{plan}} · counts again on {{date}}",
+        "dmsSubNoDate": "On {{plan}}",
+        "unlimited": "No monthly cap on any plan",
+        "planTitle": "Plan",
+        "retry": "Retry payment",
+        "retrying": "Retrying…",
+        "retrySent": "We're trying the card again. This can take a minute.",
+        "upgradeBar": "Get more from meepzo",
+        "comparePlans": "Compare plans"
       }
     },
     "auditLog": {

@@ -750,6 +750,18 @@
         "confirmDescription": "Your workspace keeps full access until {{date}}. After that, the subscription ends and paid features may be limited.",
         "keep": "Keep subscription",
         "confirm": "Confirm cancellation"
+      },
+      "page": {
+        "dmsLabel": "DMs sent this month",
+        "dmsSub": "On {{plan}} · counts again on {{date}}",
+        "dmsSubNoDate": "On {{plan}}",
+        "unlimited": "No monthly cap on any plan",
+        "planTitle": "Plan",
+        "retry": "Retry payment",
+        "retrying": "Retrying…",
+        "retrySent": "We're trying the card again. This can take a minute.",
+        "upgradeBar": "More DMs, more accounts, more people",
+        "comparePlans": "Compare plans"
       }
     },
     "auditLog": {

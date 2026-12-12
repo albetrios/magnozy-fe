@@ -750,6 +750,18 @@
         "confirmDescription": "Ihr Workspace behält bis zum {{date}} vollen Zugriff. Danach endet das Abo und kostenpflichtige Funktionen können eingeschränkt werden.",
         "keep": "Abo behalten",
         "confirm": "Kündigung bestätigen"
+      },
+      "page": {
+        "dmsLabel": "DMs sent this month",
+        "dmsSub": "On {{plan}} · counts again on {{date}}",
+        "dmsSubNoDate": "On {{plan}}",
+        "unlimited": "No monthly cap on any plan",
+        "planTitle": "Plan",
+        "retry": "Retry payment",
+        "retrying": "Retrying…",
+        "retrySent": "We're trying the card again. This can take a minute.",
+        "upgradeBar": "Get more from meepzo",
+        "comparePlans": "Compare plans"
       }
     },
     "auditLog": {

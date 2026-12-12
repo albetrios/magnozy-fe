@@ -295,8 +295,8 @@ export function OrganizationRolesPanel() {
               {who.map((member, i) => (
                 <li
                   key={member.id}
-                  className="bg-muted inline-flex items-center gap-2 rounded-full py-1 ps-1 pe-3"
                   data-slot="pill"
+                  className="bg-muted inline-flex items-center gap-2 rounded-full py-1 ps-1 pe-3"
                 >
                   <span
                     aria-hidden="true"

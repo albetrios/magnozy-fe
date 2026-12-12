@@ -766,6 +766,18 @@
         "confirmDescription": "Seu workspace mantém acesso completo até {{date}}. Depois disso, a assinatura termina e os recursos pagos podem ficar limitados.",
         "keep": "Manter assinatura",
         "confirm": "Confirmar cancelamento"
+      },
+      "page": {
+        "dmsLabel": "DMs sent this month",
+        "dmsSub": "On {{plan}} · counts again on {{date}}",
+        "dmsSubNoDate": "On {{plan}}",
+        "unlimited": "No monthly cap on any plan",
+        "planTitle": "Plan",
+        "retry": "Retry payment",
+        "retrying": "Retrying…",
+        "retrySent": "We're trying the card again. This can take a minute.",
+        "upgradeBar": "Get more from meepzo",
+        "comparePlans": "Compare plans"
       }
     },
     "auditLog": {

@@ -750,6 +750,18 @@
         "confirmDescription": "आपके कार्यक्षेत्र की पूरी पहुँच {{date}} तक बनी रहती है। उसके बाद सदस्यता समाप्त हो जाती है और सशुल्क सुविधाएँ सीमित हो सकती हैं।",
         "keep": "सदस्यता रखें",
         "confirm": "रद्दीकरण की पुष्टि करें"
+      },
+      "page": {
+        "dmsLabel": "DMs sent this month",
+        "dmsSub": "On {{plan}} · counts again on {{date}}",
+        "dmsSubNoDate": "On {{plan}}",
+        "unlimited": "No monthly cap on any plan",
+        "planTitle": "Plan",
+        "retry": "Retry payment",
+        "retrying": "Retrying…",
+        "retrySent": "We're trying the card again. This can take a minute.",
+        "upgradeBar": "Get more from meepzo",
+        "comparePlans": "Compare plans"
       }
     },
     "auditLog": {

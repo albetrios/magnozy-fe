@@ -736,6 +736,18 @@
         "confirmDescription": "워크스페이스는 {{date}}까지 전체 액세스를 유지합니다. 이후 구독이 종료되고 유료 기능이 제한될 수 있습니다.",
         "keep": "구독 유지",
         "confirm": "해지 확인"
+      },
+      "page": {
+        "dmsLabel": "DMs sent this month",
+        "dmsSub": "On {{plan}} · counts again on {{date}}",
+        "dmsSubNoDate": "On {{plan}}",
+        "unlimited": "No monthly cap on any plan",
+        "planTitle": "Plan",
+        "retry": "Retry payment",
+        "retrying": "Retrying…",
+        "retrySent": "We're trying the card again. This can take a minute.",
+        "upgradeBar": "Get more from meepzo",
+        "comparePlans": "Compare plans"
       }
     },
     "auditLog": {

@@ -766,6 +766,18 @@
         "confirmDescription": "Tu espacio de trabajo conserva el acceso completo hasta el {{date}}. Después, la suscripción termina y las funciones de pago pueden quedar limitadas.",
         "keep": "Mantener suscripción",
         "confirm": "Confirmar cancelación"
+      },
+      "page": {
+        "dmsLabel": "DMs sent this month",
+        "dmsSub": "On {{plan}} · counts again on {{date}}",
+        "dmsSubNoDate": "On {{plan}}",
+        "unlimited": "No monthly cap on any plan",
+        "planTitle": "Plan",
+        "retry": "Retry payment",
+        "retrying": "Retrying…",
+        "retrySent": "We're trying the card again. This can take a minute.",
+        "upgradeBar": "Get more from meepzo",
+        "comparePlans": "Compare plans"
       }
     },
     "auditLog": {
