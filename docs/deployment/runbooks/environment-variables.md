@@ -193,6 +193,17 @@ every module on.
 
 See module catalog in [`docs/reference/frontend-platform.md`](../../reference/frontend-platform.md).
 
+### Support address (`VITE_SUPPORT_EMAIL`)
+
+Optional, public (it ships in the bundle — never a secret). The status pages (paused workspace, no
+access, the error pages) link to it as `mailto:`. App code reads `platformConfig.supportEmail`
+(`@/core/config/env.ts`), which is `undefined` when the key is unset, blank or not a plain
+`local@domain.tld` address — the page then hides its contact-support link instead of rendering a
+broken one. In a deploy it is a GitHub Environment **variable** (`deployVariables` in
+`tooling/setup/setup.config.json`): put `VITE_SUPPORT_EMAIL=<address>` in `.env.development` /
+`.env.production` and run `pnpm github:sync`; the deploy and preview builds write it into the
+build's env file. A deployed `config.js` may override it as `SUPPORT_EMAIL`.
+
 ### Deployment mode (`VITE_PERSONAL_ORGANIZATIONS`, `VITE_TEAM_ORGANIZATIONS`)
 
 Tri-state (`true` / `false` / unset). meepzo-be serves no deployment flags, so these decide the

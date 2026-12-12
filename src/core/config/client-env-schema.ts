@@ -28,6 +28,7 @@ export const clientEnvSchema = z.object({
   VITE_LAYOUT_WIDTH: z.enum(['contained', 'full', 'reading']).optional(),
   VITE_THEME_LOCK: z.string().optional(),
   VITE_PRIVACY_POLICY_URL: z.string().optional(),
+  VITE_SUPPORT_EMAIL: z.string().optional(),
   VITE_DISABLED_MODULES: z.string().optional(),
   VITE_PERSONAL_ORGANIZATIONS: z.string().optional(),
   VITE_TEAM_ORGANIZATIONS: z.string().optional(),

@@ -54,6 +54,7 @@ variables verbatim. Full key catalog (kind, default, description):
 | `VITE_E2E_HOOKS`                       | `false` (refused on) | `false` (enforced)   |
 | `VITE_VERSION_CHECK`                   | `true`               | `true` (enforced)    |
 | `VITE_SENTRY_*_SAMPLE_RATE` (4 keys)   | optional             | optional             |
+| `VITE_SUPPORT_EMAIL`                   | optional             | optional             |
 | `FORCE_JAVASCRIPT_ACTIONS_TO_NODE24`   | repo-level, optional | repo-level, optional |
 
 "Refused on": both deploy workflows set the hosted-deploy marker `HOSTED_DEPLOYMENT=true` (meepzo-be's

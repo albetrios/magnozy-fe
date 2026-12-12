@@ -62,6 +62,29 @@ export function resolveDisabledModules(flag: string | undefined): ReadonlySet<st
   );
 }
 
+/** Characters that would change what a `mailto:` link does (headers, extra recipients, paths). */
+const MAILTO_UNSAFE_CHARACTERS = ['?', '&', '#', '/', ':', ',', ';', '<', '>', '"', '%'];
+
+/**
+ * The public support address (`VITE_SUPPORT_EMAIL`) for the status pages' `mailto:` link:
+ * trimmed; omitted, blank or not a plain `local@domain.tld` address → `undefined`, so the page
+ * hides the link rather than render a broken or header-injecting `mailto:`. No regex (the
+ * sonarjs super-linear-regex rule). @internal Exported for unit tests.
+ */
+export function resolveSupportEmail(flag: string | undefined): string | undefined {
+  const email = (flag ?? '').trim();
+  if (email === '' || /\s/.test(email)) return undefined;
+  if (MAILTO_UNSAFE_CHARACTERS.some((character) => email.includes(character))) {
+    return undefined;
+  }
+  const at = email.indexOf('@');
+  if (at <= 0 || at !== email.lastIndexOf('@')) return undefined;
+  const domain = email.slice(at + 1);
+  const dot = domain.lastIndexOf('.');
+  if (dot <= 0 || dot === domain.length - 1) return undefined;
+  return email;
+}
+
 /** App content layout width id. @internal Exported for unit tests. */
 export function resolveLayoutWidth(
   flag: string | undefined,

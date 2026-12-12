@@ -23,6 +23,8 @@ interface ImportMetaEnv {
   readonly VITE_I18N_BUILD_UI_LOCALE: string;
   /** Optional: privacy-policy URL linked from the cookie-consent banner. */
   readonly VITE_PRIVACY_POLICY_URL: string;
+  /** Optional: support email address the status pages link to as `mailto:`. */
+  readonly VITE_SUPPORT_EMAIL: string;
   readonly VITE_DISABLED_MODULES: string;
   readonly VITE_AUTH_EMAIL: string;
   readonly VITE_AUTH_OAUTH_GOOGLE: string;

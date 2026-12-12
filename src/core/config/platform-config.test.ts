@@ -85,4 +85,15 @@ describe('platform-config', () => {
       }),
     ).toEqual(['google']);
   });
+
+  it('supportEmail reads VITE_SUPPORT_EMAIL 1:1 and is undefined when unset', () => {
+    const unset = resolvePlatformConfig(() => undefined, { VITE_APP_ENV: 'local' });
+    expect(unset.supportEmail).toBeUndefined();
+
+    const set = resolvePlatformConfig(
+      (key) => (key === 'SUPPORT_EMAIL' ? 'help@meepzo.com' : undefined),
+      { VITE_APP_ENV: 'production' },
+    );
+    expect(set.supportEmail).toBe('help@meepzo.com');
+  });
 });

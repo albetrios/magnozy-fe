@@ -9,6 +9,7 @@ import {
   resolveDisabledModules,
   resolveOAuthProviderFlags,
   resolveSampleRate,
+  resolveSupportEmail,
 } from './env-resolvers.ts';
 
 describe('env-resolvers', () => {
@@ -70,5 +71,20 @@ describe('env-resolvers', () => {
     expect(resolveDeploymentOverride(undefined)).toBeNull();
     expect(resolveDeploymentOverride('true')).toBe(true);
     expect(resolveDeploymentOverride('false')).toBe(false);
+  });
+
+  it('resolveSupportEmail: a plain address passes trimmed; blank or unsafe → undefined', () => {
+    expect(resolveSupportEmail(undefined)).toBeUndefined();
+    expect(resolveSupportEmail('')).toBeUndefined();
+    expect(resolveSupportEmail('   ')).toBeUndefined();
+    expect(resolveSupportEmail(' help@meepzo.com ')).toBe('help@meepzo.com');
+    expect(resolveSupportEmail('help')).toBeUndefined();
+    expect(resolveSupportEmail('@meepzo.com')).toBeUndefined();
+    expect(resolveSupportEmail('help@meepzo')).toBeUndefined();
+    expect(resolveSupportEmail('help@meepzo.')).toBeUndefined();
+    expect(resolveSupportEmail('a@b@meepzo.com')).toBeUndefined();
+    expect(resolveSupportEmail('help@meepzo.com?cc=x@evil.com')).toBeUndefined();
+    expect(resolveSupportEmail('help@meepzo.com,x@evil.com')).toBeUndefined();
+    expect(resolveSupportEmail('help me@meepzo.com')).toBeUndefined();
   });
 });

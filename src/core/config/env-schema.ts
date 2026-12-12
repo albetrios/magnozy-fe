@@ -53,6 +53,8 @@ export const envSchemaBase = z.object({
   VITE_LAYOUT_WIDTH: z.enum(['contained', 'full', 'reading']).optional(),
   VITE_THEME_LOCK: z.string().optional(),
   VITE_PRIVACY_POLICY_URL: z.string().optional(),
+  // Public support address for the status pages' mailto: link — empty hides the link.
+  VITE_SUPPORT_EMAIL: z.string().optional(),
   VITE_DISABLED_MODULES: z.string().optional(),
   VITE_PERSONAL_ORGANIZATIONS: z.string().optional(),
   VITE_TEAM_ORGANIZATIONS: z.string().optional(),
@@ -144,6 +146,8 @@ export const envFieldDescriptions: Readonly<Record<string, string>> = {
     '"true" pins the theme mode: the Account menu hides its Light / Dark / System pills and Appearance shows a note in place of its Mode card.',
   VITE_PRIVACY_POLICY_URL:
     'Privacy-policy URL shown in the consent banner/footer (optional).',
+  VITE_SUPPORT_EMAIL:
+    'Support email address the status pages (paused, no access, errors) link to as mailto: (optional; public, not a secret). Empty hides the contact-support link.',
   CSP_REPORT_URI:
     'CSP violation report collector URI (e.g. a Sentry CSP ingest URL); empty = violations reach each visitor console only. Warned on in both deploy environments.',
   VITE_DISABLED_MODULES:
