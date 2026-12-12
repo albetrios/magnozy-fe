@@ -2,6 +2,7 @@ import { useTranslation } from 'react-i18next';
 
 import { cn } from '@/lib/utils.ts';
 import type { Tone } from '@/shared/api/app/app-schema.ts';
+import { toneForLabel } from '@/shared/app/app-tone-label.ts';
 import {
   PersonAvatar,
   personInitials,
@@ -67,7 +68,7 @@ function RecipientRow({
     <li className="border-border flex items-center gap-3 border-t px-4 py-3 first:border-t-0">
       <PersonAvatar
         initials={personInitials(recipient.full_name ?? recipient.username ?? '')}
-        tone="lavender"
+        tone={toneForLabel(handle)}
         size="card"
         src={recipient.profile_picture_url}
       />
@@ -77,6 +78,7 @@ function RecipientRow({
           <TonePill
             tone={OUTCOME_TONES[outcome]}
             size="sm"
+            dot={outcome !== 'failed'}
             icon={
               outcome === 'failed' ? (
                 <AlertCircle aria-hidden className="size-3" />
@@ -95,7 +97,7 @@ function RecipientRow({
           size="sm"
           aria-label={t(KEYS.openChatWith, { handle })}
           data-testid={recipientChatTestId(recipient.id)}
-          className="rounded-xl"
+          className="rounded-md"
           onClick={() => onOpenChat(recipient.conversation_id ?? '')}
         >
           <MessageCircle aria-hidden />

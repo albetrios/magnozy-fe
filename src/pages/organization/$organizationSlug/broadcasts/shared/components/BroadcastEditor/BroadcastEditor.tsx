@@ -187,7 +187,7 @@ export function BroadcastEditor({
         fullScreenOnPhone
         aria-describedby={undefined}
         data-testid={testId}
-        className="flex flex-col md:h-[min(92dvh,56.25rem)]"
+        className="flex flex-col md:h-[min(92dvh,56.25rem)] md:data-[vaul-drawer-direction=bottom]:max-h-[92dvh]"
       >
         <EditorModeSwitch mode={mode} onChange={setMode} />
         <div className="flex min-h-0 flex-1">
