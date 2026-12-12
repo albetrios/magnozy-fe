@@ -19,7 +19,7 @@ describe('BroadcastConfirms', () => {
       />,
     );
     expect(screen.getByTestId('broadcasts-delete-dialog')).toBeInTheDocument();
-    fireEvent.click(screen.getByTestId('confirm-dialog-accept'));
+    fireEvent.click(screen.getByTestId('confirm-accept'));
     await waitFor(() => expect(onDelete).toHaveBeenCalledWith(draft));
   });
 });

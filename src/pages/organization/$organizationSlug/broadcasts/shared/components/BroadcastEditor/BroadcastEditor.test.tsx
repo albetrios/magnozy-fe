@@ -51,7 +51,12 @@ describe('BroadcastEditor', () => {
     renderEditor();
     fireEvent.click(await screen.findByTestId('broadcast-editor-save-draft'));
     expect(api.createBroadcast).not.toHaveBeenCalled();
-    expect(await screen.findByRole('alert')).toBeInTheDocument();
+    // A failed submit shows every error (broadcast-editor.md › Error display);
+    // the name's is the one that blocks the draft.
+    const alerts = await screen.findAllByRole('alert');
+    expect(alerts.map((alert) => alert.textContent)).toContain(
+      'Give the broadcast a name.',
+    );
   });
 
   it('saves a named draft and closes', async () => {
