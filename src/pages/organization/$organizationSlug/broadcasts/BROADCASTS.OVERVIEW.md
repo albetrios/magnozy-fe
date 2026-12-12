@@ -8,7 +8,8 @@ The active Instagram account's broadcasts, one card each: a tilted status
 sticker, the name, the status chip, the reach, the audience and timing line,
 the live progress while sending and the three numbers once sent. Status and
 search live in the URL (`status`, `q`). Sending and Sent cards open the
-report; the list polls every 5 seconds while one sends.
+report; the list polls every 5 seconds while one sends. Sent and Cancelled
+cards also offer Duplicate (a new draft; the route is REPLACE_WITH_API).
 
 Statuses come from meepzo-be (`draft`, `scheduled`, `sending`,
 `waiting_for_chats`, `done`, `cancelled`): `done` reads "Sent" and

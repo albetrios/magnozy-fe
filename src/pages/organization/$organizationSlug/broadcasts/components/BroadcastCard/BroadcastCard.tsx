@@ -9,6 +9,7 @@ import {
   type AppIcon,
   Calendar,
   Check,
+  Copy,
   Eye,
   Pencil,
   Send,
@@ -55,6 +56,7 @@ const ACTION_ICONS: Readonly<Record<BroadcastAction, AppIcon>> = {
   delete: Trash,
   cancel: X,
   report: Eye,
+  duplicate: Copy,
 };
 
 const ACTION_LABELS = {
@@ -62,6 +64,7 @@ const ACTION_LABELS = {
   delete: KEYS.delete,
   cancel: KEYS.cancel,
   report: KEYS.report,
+  duplicate: KEYS.duplicate,
 } as const;
 
 /** The card's formatters: `12 Dec 2026, 10:00`, `20 Nov`, `2d ago`. */

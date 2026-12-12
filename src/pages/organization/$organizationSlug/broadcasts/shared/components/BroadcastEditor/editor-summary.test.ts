@@ -1,0 +1,40 @@
+import type { TFunction } from 'i18next';
+import { describe, expect, it } from 'vitest';
+
+import { blankValues } from '../../broadcast-editor-model.ts';
+import { notesOf, peopleOf, toLine, whenLine } from './editor-summary.ts';
+
+const t = ((key: string, options?: Record<string, unknown>) =>
+  `${key}${options ? JSON.stringify(options) : ''}`) as unknown as TFunction;
+const format = { number: String, dateTime: (at: Date) => at.toISOString() };
+const count = {
+  matched: 10,
+  can_receive_now: 7,
+  skipped_in_automation: 2,
+  is_counting: false,
+};
+
+describe('editor-summary', () => {
+  it('names who it goes to', () => {
+    const people = peopleOf(t, count, format);
+    expect(people).toBe('editor.summary.people{"count":10,"formattedCount":"10"}');
+    expect(toLine(t, { ...blankValues(), audience: 'tags' }, [], people)).toBe(
+      'editor.summary.toNoTags',
+    );
+    expect(peopleOf(t, undefined, format)).toBe('editor.summary.peopleUnknown');
+  });
+
+  it('says when', () => {
+    expect(whenLine(t, blankValues(), format)).toBe('editor.summary.whenNow');
+    expect(whenLine(t, { ...blankValues(), timing: 'scheduled' }, format)).toBe(
+      'editor.summary.whenPick',
+    );
+  });
+
+  it('notes the window and the automations', () => {
+    const notes = notesOf(t, blankValues(), count, format);
+    expect(notes[0]).toContain('editor.summary.outside');
+    expect(notes[1]).toBe('editor.summary.recent');
+    expect(notes[2]).toContain('editor.summary.inAutomation{');
+  });
+});

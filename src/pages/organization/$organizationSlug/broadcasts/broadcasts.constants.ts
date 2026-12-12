@@ -62,6 +62,7 @@ export const BROADCASTS_KEYS = {
     delete: 'card.delete',
     cancel: 'card.cancel',
     report: 'card.report',
+    duplicate: 'card.duplicate',
   },
   confirm: {
     cancelTitle: 'confirm.cancelTitle',
@@ -79,6 +80,7 @@ export const BROADCASTS_KEYS = {
     deleted: 'toast.deleted',
     active: 'toast.active',
     missing: 'toast.missing',
+    duplicated: 'toast.duplicated',
   },
   empty: {
     title: 'empty.title',
@@ -92,6 +94,148 @@ export const BROADCASTS_KEYS = {
   },
   error: 'error',
   loadMore: 'loadMore',
+  editor: {
+    aria: 'editor.aria',
+    close: 'editor.close',
+    namePlaceholder: 'editor.namePlaceholder',
+    nameLabel: 'editor.nameLabel',
+    copyName: 'editor.copyName',
+    edit: 'editor.edit',
+    preview: 'editor.preview',
+    mode: 'editor.mode',
+    live: 'editor.live',
+    dm: 'editor.dm',
+    activeNow: 'editor.activeNow',
+    today: 'editor.today',
+    bubblePlaceholder: 'editor.bubblePlaceholder',
+    composer: 'editor.composer',
+    audience: {
+      title: 'editor.audience.title',
+      desc: 'editor.audience.desc',
+      whole: 'editor.audience.whole',
+      segment: 'editor.audience.segment',
+      segmentHint: 'editor.audience.segmentHint',
+      tags: 'editor.audience.tags',
+      tagsHint: 'editor.audience.tagsHint',
+      tagsLabel: 'editor.audience.tagsLabel',
+      noTags: 'editor.audience.noTags',
+      segmentsLabel: 'editor.audience.segmentsLabel',
+      noSegments: 'editor.audience.noSegments',
+      count: 'editor.audience.count',
+      counting: 'editor.audience.counting',
+      pickTag: 'editor.audience.pickTag',
+      pickSegment: 'editor.audience.pickSegment',
+      nobody: 'editor.audience.nobody',
+      skip: 'editor.audience.skip',
+      skipNone: 'editor.audience.skipNone',
+      skipSome: 'editor.audience.skipSome',
+      skipLeftOut: 'editor.audience.skipLeftOut',
+    },
+    messages: {
+      title: 'editor.messages.title',
+      badge: 'editor.messages.badge',
+      note: 'editor.messages.note',
+      label: 'editor.messages.label',
+      text: 'editor.messages.text',
+      placeholder: 'editor.messages.placeholder',
+      remove: 'editor.messages.remove',
+      wait: 'editor.messages.wait',
+      waits: {
+        minute: 'editor.messages.waits.minute',
+        fiveMinutes: 'editor.messages.waits.fiveMinutes',
+        hour: 'editor.messages.waits.hour',
+        day: 'editor.messages.waits.day',
+      },
+      addText: 'editor.messages.addText',
+      full: 'editor.messages.full',
+      fullToast: 'editor.messages.fullToast',
+      addLink: 'editor.messages.addLink',
+      linkTitle: 'editor.messages.linkTitle',
+      linkUrl: 'editor.messages.linkUrl',
+      linkUrlPlaceholder: 'editor.messages.linkUrlPlaceholder',
+      removeLink: 'editor.messages.removeLink',
+    },
+    timing: {
+      title: 'editor.timing.title',
+      desc: 'editor.timing.desc',
+      now: 'editor.timing.now',
+      nowHint: 'editor.timing.nowHint',
+      scheduled: 'editor.timing.scheduled',
+      scheduledHint: 'editor.timing.scheduledHint',
+      open: 'editor.timing.open',
+      openHint: 'editor.timing.openHint',
+      date: 'editor.timing.date',
+      time: 'editor.timing.time',
+      days: 'editor.timing.days',
+      day: 'editor.timing.day',
+    },
+    summary: {
+      title: 'editor.summary.title',
+      from: 'editor.summary.from',
+      to: 'editor.summary.to',
+      messages: 'editor.summary.messages',
+      when: 'editor.summary.when',
+      toWhole: 'editor.summary.toWhole',
+      toTags: 'editor.summary.toTags',
+      toNoTags: 'editor.summary.toNoTags',
+      toSegment: 'editor.summary.toSegment',
+      toNoSegment: 'editor.summary.toNoSegment',
+      people: 'editor.summary.people',
+      peopleUnknown: 'editor.summary.peopleUnknown',
+      messageCount: 'editor.summary.messageCount',
+      whenNow: 'editor.summary.whenNow',
+      whenPick: 'editor.summary.whenPick',
+      whenOpen: 'editor.summary.whenOpen',
+      outside: 'editor.summary.outside',
+      allInside: 'editor.summary.allInside',
+      openNote: 'editor.summary.openNote',
+      recent: 'editor.summary.recent',
+      noAutomation: 'editor.summary.noAutomation',
+      inAutomation: 'editor.summary.inAutomation',
+      inAutomationKept: 'editor.summary.inAutomationKept',
+    },
+    footer: {
+      saveDraft: 'editor.footer.saveDraft',
+      sendNow: 'editor.footer.sendNow',
+      schedule: 'editor.footer.schedule',
+      hintScheduled: 'editor.footer.hintScheduled',
+      hintDraft: 'editor.footer.hintDraft',
+      hintDraftUnknown: 'editor.footer.hintDraftUnknown',
+      hintUnnamed: 'editor.footer.hintUnnamed',
+      missing: 'editor.footer.missing',
+      parts: {
+        name: 'editor.footer.parts.name',
+        audience: 'editor.footer.parts.audience',
+        message: 'editor.footer.parts.message',
+        when: 'editor.footer.parts.when',
+      },
+    },
+    errors: {
+      name: 'editor.errors.name',
+      tags: 'editor.errors.tags',
+      segment: 'editor.errors.segment',
+      message: 'editor.errors.message',
+      link: 'editor.errors.link',
+      when: 'editor.errors.when',
+      past: 'editor.errors.past',
+      tooFar: 'editor.errors.tooFar',
+    },
+    confirm: {
+      sendTitle: 'editor.confirm.sendTitle',
+      sendBody: 'editor.confirm.sendBody',
+      sendOutside: 'editor.confirm.sendOutside',
+      scheduleTitle: 'editor.confirm.scheduleTitle',
+      scheduleBody: 'editor.confirm.scheduleBody',
+      scheduleOpenBody: 'editor.confirm.scheduleOpenBody',
+      cancel: 'editor.confirm.cancel',
+    },
+    toast: {
+      saved: 'editor.toast.saved',
+      sending: 'editor.toast.sending',
+      scheduled: 'editor.toast.scheduled',
+    },
+    loadError: 'editor.loadError',
+  },
 } as const;
 
 /** Stable selectors for tests and E2E (reader C §3.8). */
@@ -109,7 +253,41 @@ export const BROADCASTS_TEST_IDS = {
   emptyCreate: 'broadcasts-empty-create',
   cancelDialog: 'broadcasts-cancel-dialog',
   deleteDialog: 'broadcasts-delete-dialog',
+  editorName: 'broadcast-editor-name',
+  editorClose: 'broadcast-editor-close',
+  editorMode: 'broadcast-editor-mode',
+  editorPreview: 'broadcast-editor-preview',
+  audienceCount: 'broadcast-editor-audience-count',
+  skipInAutomation: 'broadcast-editor-skip',
+  addMessage: 'broadcast-editor-add-message',
+  date: 'broadcast-editor-date',
+  time: 'broadcast-editor-time',
+  days: 'broadcast-editor-days',
+  hint: 'broadcast-editor-hint',
+  saveDraft: 'broadcast-editor-save-draft',
+  submit: 'broadcast-editor-submit',
+  sendDialog: 'broadcast-editor-send-dialog',
 } as const;
+
+/** One choice card in the editor (`audience-whole`, `timing-now`, …). */
+export function editorChoiceTestId(group: string, value: string): string {
+  return `broadcast-editor-${group}-${value}`;
+}
+
+/** One tag chip or segment row in the audience step. */
+export function editorAudienceItemTestId(kind: 'tag' | 'segment', value: string): string {
+  return `broadcast-editor-${kind}-${value}`;
+}
+
+/** A message's field (`text`, `remove`, `wait`, `add-link`) by its place. */
+export function editorMessageTestId(part: string, index: number): string {
+  return `broadcast-editor-message-${part}-${String(index)}`;
+}
+
+/** A link button's field (`title`, `url`, `remove`) by message and button place. */
+export function editorLinkTestId(part: string, message: number, link: number): string {
+  return `broadcast-editor-link-${part}-${String(message)}-${String(link)}`;
+}
 
 /** One broadcast's card. */
 export function broadcastCardTestId(broadcastId: string): string {

@@ -58,9 +58,13 @@ export function stickerToneOf(status: BroadcastStatus): Tone {
 }
 
 /** The row actions a writer gets, by status (broadcasts.md › Actions). */
-export type BroadcastAction = 'edit' | 'delete' | 'cancel' | 'report';
+export type BroadcastAction = 'edit' | 'delete' | 'cancel' | 'report' | 'duplicate';
 
-/** The actions on one broadcast for a writer; viewers get none. */
+/**
+ * The actions on one broadcast for a writer; viewers get none. Duplicate (a
+ * sent or cancelled one, into a new draft) is the schema-routes action the
+ * design's list does not draw (KICKOFF L35).
+ */
 export function actionsOf(status: BroadcastStatus): readonly BroadcastAction[] {
   switch (status) {
     case 'draft':
@@ -71,7 +75,9 @@ export function actionsOf(status: BroadcastStatus): readonly BroadcastAction[] {
     case 'sending':
       return ['report', 'cancel'];
     case 'done':
-      return ['report'];
+      return ['report', 'duplicate'];
+    case 'cancelled':
+      return ['duplicate'];
     default:
       return [];
   }

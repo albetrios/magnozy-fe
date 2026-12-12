@@ -19,8 +19,8 @@ describe('broadcast-status', () => {
     expect(actionsOf('draft')).toEqual(['edit', 'delete']);
     expect(actionsOf('waiting_for_chats')).toEqual(['edit', 'cancel']);
     expect(actionsOf('sending')).toEqual(['report', 'cancel']);
-    expect(actionsOf('done')).toEqual(['report']);
-    expect(actionsOf('cancelled')).toEqual([]);
+    expect(actionsOf('done')).toEqual(['report', 'duplicate']);
+    expect(actionsOf('cancelled')).toEqual(['duplicate']);
   });
 
   it('opens reports for sending and done only', () => {

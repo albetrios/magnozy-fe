@@ -1,0 +1,75 @@
+import { useParams, useRouter } from '@tanstack/react-router';
+import { useEffect, useState } from 'react';
+import { useTranslation } from 'react-i18next';
+
+import { isNotFound } from '@/shared/errors/HttpError.ts';
+import { notify } from '@/shared/notify/index.ts';
+
+import { BROADCASTS_KEYS, BROADCASTS_NS } from '../../broadcasts.constants.ts';
+import { valuesOf } from '../../shared/broadcast-editor-model.ts';
+import { hasReport, isEditable } from '../../shared/broadcast-status.ts';
+import type { Broadcast } from '../../shared/broadcasts-contracts.ts';
+import { broadcastReportHref, broadcastsHref } from '../../shared/broadcasts-links.ts';
+import { BroadcastEditor } from '../../shared/components/BroadcastEditor/index.ts';
+import {
+  useActiveChannelAccount,
+  useBroadcast,
+} from '../../shared/hooks/useBroadcasts/index.ts';
+import { useEditorAccess } from '../../shared/hooks/useEditorAccess/index.ts';
+
+/** The editor on a loaded broadcast — its values read once, when it opens. */
+function LoadedEditor({
+  broadcast,
+  onClose,
+}: {
+  broadcast: Broadcast;
+  onClose: () => void;
+}) {
+  const account = useActiveChannelAccount();
+  const [initial] = useState(() => valuesOf(broadcast));
+  return (
+    <BroadcastEditor
+      testId="broadcast-edit"
+      original={broadcast}
+      initial={initial}
+      accountId={broadcast.channel_account_id}
+      handle={account.handle ?? ''}
+      onClose={onClose}
+    />
+  );
+}
+
+/**
+ * Edit a broadcast (broadcast-editor.md, edit): the editor sheet on a draft
+ * or a scheduled one. Viewers are turned back with a toast; a broadcast that
+ * already went out opens its report; a missing one returns to the list with
+ * a toast.
+ */
+export function EditPage() {
+  const { t } = useTranslation(BROADCASTS_NS);
+  const params: Record<string, string | undefined> = useParams({ strict: false });
+  const broadcastId = params.broadcastId ?? '';
+  const router = useRouter();
+  const { canWrite, close, organizationSlug, searchString } = useEditorAccess();
+  const query = useBroadcast(broadcastId);
+  const broadcast = query.data;
+  const missing = query.isError && isNotFound(query.error);
+  const locked = broadcast !== undefined && !isEditable(broadcast.status);
+
+  useEffect(() => {
+    if (!(missing || locked)) return;
+    if (missing) notify.info(t(BROADCASTS_KEYS.toast.missing));
+    const href =
+      broadcast && hasReport(broadcast.status)
+        ? broadcastReportHref(organizationSlug, broadcast.id, searchString)
+        : broadcastsHref(organizationSlug, searchString);
+    void router.navigate({ href, replace: true });
+  }, [broadcast, locked, missing, organizationSlug, router, searchString, t]);
+
+  useEffect(() => {
+    if (query.isError && !missing) notify.error(t(BROADCASTS_KEYS.editor.loadError));
+  }, [query.isError, missing, t]);
+
+  if (!(canWrite && broadcast) || locked) return null;
+  return <LoadedEditor broadcast={broadcast} onClose={close} />;
+}

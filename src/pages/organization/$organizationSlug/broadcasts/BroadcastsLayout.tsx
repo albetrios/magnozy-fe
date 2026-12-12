@@ -27,6 +27,7 @@ import {
   createBroadcastHref,
   editBroadcastHref,
 } from './shared/broadcasts-links.ts';
+import { useDuplicateBroadcast } from './shared/hooks/useBroadcastEditor/index.ts';
 import {
   useActiveChannelAccount,
   useBroadcastList,
@@ -75,6 +76,7 @@ export function BroadcastsLayout() {
   const segments = useSegments(accountId).data ?? [];
   const cancel = useCancelBroadcast();
   const remove = useDeleteBroadcast();
+  const duplicate = useDuplicateBroadcast();
   const [cancelling, setCancelling] = useState<Broadcast | null>(null);
   const [deleting, setDeleting] = useState<Broadcast | null>(null);
 
@@ -87,7 +89,12 @@ export function BroadcastsLayout() {
       go(editBroadcastHref(organizationSlug, broadcast.id, searchString));
     else if (action === 'report') openReport(broadcast);
     else if (action === 'cancel') setCancelling(broadcast);
-    else setDeleting(broadcast);
+    else if (action === 'duplicate') {
+      void duplicate
+        .mutateAsync(broadcast)
+        .then((copy) => go(editBroadcastHref(organizationSlug, copy.id, searchString)))
+        .catch(() => undefined);
+    } else setDeleting(broadcast);
   };
 
   const renderBody = () => {

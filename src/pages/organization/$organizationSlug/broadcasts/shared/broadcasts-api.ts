@@ -7,6 +7,7 @@ import {
   type AudienceCount,
   audienceCountSchema,
   type Broadcast,
+  BROADCAST_NAME_MAX_CHARACTERS,
   type BroadcastMessage,
   type BroadcastMode,
   broadcastSchema,
@@ -176,4 +177,30 @@ export async function countAudience(
     { idempotencyKey },
   );
   return audienceCountSchema.parse(res.data);
+}
+
+/**
+ * Copy a broadcast into a new draft on the same account: its audience,
+ * messages and automation setting, named "Copy of …".
+ *
+ * REPLACE_WITH_API: POST /api/v1/app/broadcasts/{broadcast_id}/duplicate —
+ * in schema-routes only; meepzo-be has no duplicate route yet (reader C §6).
+ * Until it does, the copy is made here with the create route.
+ */
+export async function duplicateBroadcast(
+  broadcast: Broadcast,
+  name: string,
+  idempotencyKey: string,
+): Promise<Broadcast> {
+  return createBroadcast(
+    broadcast.channel_account_id,
+    {
+      name: name.slice(0, BROADCAST_NAME_MAX_CHARACTERS),
+      segment_id: broadcast.segment_id,
+      conditions: broadcast.segment_id ? null : broadcast.conditions,
+      messages: broadcast.messages,
+      skip_in_automation: broadcast.skip_in_automation,
+    },
+    idempotencyKey,
+  );
 }

@@ -14,5 +14,5 @@ export const manifest = {
   permission: 'automation:read',
   nav: { id: 'broadcasts', section: 'broadcasts' },
   kind: 'layout',
-  children: [],
+  children: ['create', '$broadcastId'],
 } as const satisfies PageManifest;
