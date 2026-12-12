@@ -1,7 +1,36 @@
 import { z } from 'zod';
 
-import { RECIPIENT_FILTERS } from './shared/broadcast-recipients.ts';
-import { BROADCAST_FILTERS } from './shared/broadcast-status.ts';
+/*
+ * The filter lists live here, not in `shared/`: routeTree's `validateSearch` puts this
+ * module on the first paint, and a list held by `broadcast-status.ts` or
+ * `broadcast-recipients.ts` brought that whole module into the entry chunk with it.
+ */
+
+/** The list's status filter (broadcasts.md › Forms): All and five groups. */
+export const BROADCAST_FILTERS = [
+  'all',
+  'draft',
+  'scheduled',
+  'sending',
+  'sent',
+  'cancelled',
+] as const;
+
+/** One status filter. */
+export type BroadcastFilter = (typeof BROADCAST_FILTERS)[number];
+
+/** The report's recipient filter (broadcast-report.md › Forms). */
+export const RECIPIENT_FILTERS = [
+  'all',
+  'sent',
+  'replied',
+  'tapped',
+  'skipped',
+  'failed',
+] as const;
+
+/** One recipient filter. */
+export type RecipientFilter = (typeof RECIPIENT_FILTERS)[number];
 
 /**
  * URL search for `/broadcasts` and its sheets (KICKOFF §5: `status` and the

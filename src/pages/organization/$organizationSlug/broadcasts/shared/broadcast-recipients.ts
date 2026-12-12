@@ -1,5 +1,7 @@
 import { z } from 'zod';
 
+import { RECIPIENT_FILTERS, type RecipientFilter } from '../broadcasts.search.ts';
+
 /** A recipient's state in meepzo-be (`BROADCAST_RECIPIENT_STATUSES`). */
 export const RECIPIENT_STATUSES = [
   'waiting',
@@ -43,19 +45,6 @@ export const recipientSchema = z.object({
 
 /** One recipient. */
 export type Recipient = z.infer<typeof recipientSchema>;
-
-/** The report's recipient filter (broadcast-report.md › Forms). */
-export const RECIPIENT_FILTERS = [
-  'all',
-  'sent',
-  'replied',
-  'tapped',
-  'skipped',
-  'failed',
-] as const;
-
-/** One recipient filter. */
-export type RecipientFilter = (typeof RECIPIENT_FILTERS)[number];
 
 /** What a recipient's chip says, in the design's priority order. */
 export type RecipientOutcome =

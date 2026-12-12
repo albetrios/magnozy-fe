@@ -1,3 +1,5 @@
+import type { AudienceSort } from '../audience.search.ts';
+
 /**
  * The audience's filter rules (audience.md "Filter rule") and how each maps to
  * `GET /app/contacts`'s flat filters. Rules live in the page's `useState`;
@@ -112,12 +114,6 @@ export interface AudienceQueryInput {
   tag: string;
   sort: AudienceSort;
 }
-
-/** The list's sort choices (meepzo-be `CONTACT_SORT_FIELDS`). */
-export const AUDIENCE_SORTS = ['recent', 'newest', 'username'] as const;
-
-/** One sort. */
-export type AudienceSort = (typeof AUDIENCE_SORTS)[number];
 
 const SORT_QUERY: Record<AudienceSort, Record<string, string>> = {
   recent: { sort: 'last_message_received_at', order: 'desc' },

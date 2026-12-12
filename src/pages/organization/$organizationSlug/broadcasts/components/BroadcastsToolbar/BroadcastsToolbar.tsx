@@ -20,11 +20,11 @@ import {
   BROADCASTS_NS,
   BROADCASTS_TEST_IDS,
 } from '../../broadcasts.constants.ts';
-import type { BroadcastsSearch } from '../../broadcasts.search.ts';
 import {
   BROADCAST_FILTERS,
   type BroadcastFilter,
-} from '../../shared/broadcast-status.ts';
+  type BroadcastsSearch,
+} from '../../broadcasts.search.ts';
 
 /** How long typing settles before the search lands in the URL. */
 const SEARCH_SETTLE_MS = 250;

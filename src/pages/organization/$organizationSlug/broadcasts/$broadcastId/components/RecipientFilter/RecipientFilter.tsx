@@ -22,7 +22,7 @@ import {
 import {
   RECIPIENT_FILTERS,
   type RecipientFilter as Filter,
-} from '../../../shared/broadcast-recipients.ts';
+} from '../../../broadcasts.search.ts';
 
 const KEYS = BROADCASTS_KEYS.report;
 

@@ -1,23 +1,11 @@
 import type { Tone } from '@/shared/api/app/app-schema.ts';
 
+import type { BroadcastFilter } from '../broadcasts.search.ts';
 import type {
   Broadcast,
   BroadcastStatus,
   ConditionTree,
 } from './broadcasts-contracts.ts';
-
-/** The list's status filter (broadcasts.md › Forms): All and five groups. */
-export const BROADCAST_FILTERS = [
-  'all',
-  'draft',
-  'scheduled',
-  'sending',
-  'sent',
-  'cancelled',
-] as const;
-
-/** One status filter. */
-export type BroadcastFilter = (typeof BROADCAST_FILTERS)[number];
 
 /**
  * The statuses each filter asks meepzo-be for. "Scheduled" also holds the

@@ -1,6 +1,6 @@
 import { listIn, oneOf, queryOf } from '@/lib/routes/search-params.ts';
 
-import { TRIGGER_TYPES, type TriggerType } from './shared/automation-contracts.ts';
+import { TRIGGER_TYPES, type TriggerType } from './shared/trigger-types.ts';
 
 /** The status control's values (`?status=`); absent = All. */
 export const STATUS_FILTERS = ['live', 'paused', 'draft', 'stopped'] as const;
