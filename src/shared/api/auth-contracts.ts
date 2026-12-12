@@ -5,7 +5,7 @@ import { AUTH_KEYS } from '@/shared/auth/auth-shell.constants.ts';
 const v = AUTH_KEYS.validation;
 
 /** A recovery code as meepzo-be issues it: 12 base32 characters, no separators. */
-export const MFA_RECOVERY_CODE_LENGTH = 12;
+const MFA_RECOVERY_CODE_LENGTH = 12;
 
 /**
  * The recovery code as the person types it (two-factor.md): uppercased, anything

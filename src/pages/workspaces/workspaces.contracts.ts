@@ -9,7 +9,7 @@ import { publicId } from '@/core/types/wire.ts';
  * (D44). Lenient where the card can do without: a missing colour reads slate,
  * a missing count zero.
  */
-export const LOGO_COLORS = ['sky', 'lavender', 'sage', 'peach', 'slate'] as const;
+const LOGO_COLORS = ['sky', 'lavender', 'sage', 'peach', 'slate'] as const;
 
 export const workspaceCardWire = z.object({
   id: publicId('org'),

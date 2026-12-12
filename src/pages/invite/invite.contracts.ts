@@ -14,7 +14,7 @@ type ApiInvitationPreview = NonNullable<
   ApiData<'/tenancy/membership-invitations/{membership_invitation_id}/preview', 'post'>
 >;
 
-export const INVITATION_STATES = ['valid', 'accepted', 'expired', 'revoked'] as const;
+const INVITATION_STATES = ['valid', 'accepted', 'expired', 'revoked'] as const;
 
 export const invitationPreviewWire = wireSchema<ApiInvitationPreview>()(
   z.object({
@@ -31,7 +31,7 @@ export const invitationPreviewWire = wireSchema<ApiInvitationPreview>()(
   }),
 );
 
-export type InvitationState = (typeof INVITATION_STATES)[number];
+type InvitationState = (typeof INVITATION_STATES)[number];
 
 /** One invitation, as the page shows it. */
 export interface InvitationPreview {

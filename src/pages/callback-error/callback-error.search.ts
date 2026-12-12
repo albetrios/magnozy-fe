@@ -6,7 +6,7 @@ import { z } from 'zod';
  * has one message); it is kept for support and analytics. An unknown value is
  * dropped, never echoed.
  */
-export const CALLBACK_ERROR_REASONS = [
+const CALLBACK_ERROR_REASONS = [
   'access_denied',
   'invalid_state',
   'server_error',
@@ -14,7 +14,7 @@ export const CALLBACK_ERROR_REASONS = [
 
 const reasonSchema = z.enum(CALLBACK_ERROR_REASONS);
 
-export type CallbackErrorReason = z.infer<typeof reasonSchema>;
+type CallbackErrorReason = z.infer<typeof reasonSchema>;
 
 export interface CallbackErrorSearch {
   reason?: CallbackErrorReason;
