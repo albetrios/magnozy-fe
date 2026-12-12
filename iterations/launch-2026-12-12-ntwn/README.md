@@ -1,0 +1,19 @@
+# launch-2026-12-12-ntwn
+
+| Field | Value |
+| --- | --- |
+| Type | launch |
+| Process | full |
+| Topic | — |
+| Owner | Claude |
+| Opened | 2026-12-12 |
+| Branch | claude/charming-ramanujan-zvzey1 |
+| Baseline | none |
+| Status | planning |
+| Summary | Meepzo v4 launch — Instagram DM automation product: auth, onboarding, shell, automations + builder, inbox, audience, broadcasts, 13 settings screens and system pages (37 screens) |
+| Drop placed | 2026-12-12 |
+| Drop source | /tmp/claude-0/s/075195943859/scratchpad/drop |
+| Intake mode | full |
+| Intake note | 41 received |
+| Schema-routes | 539e04d88aa8 |
+| Intake hash | 3a9da73aadfa |
