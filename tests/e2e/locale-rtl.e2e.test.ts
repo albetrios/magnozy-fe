@@ -43,7 +43,7 @@ test.describe('Locale & RTL preferences', () => {
     await page.keyboard.press('Escape');
 
     await page.reload();
-    await expect(page.getByTestId('dashboard-page')).toBeVisible({ timeout: 30_000 });
+    await expect(page.getByTestId('automations-page')).toBeVisible({ timeout: 30_000 });
     await expect(page.locator('html')).toHaveAttribute('dir', 'rtl');
   });
 
