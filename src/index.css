@@ -210,6 +210,7 @@
   --color-success-tint: oklch(0.943 0.04 160.1);
   --color-count-live: oklch(0.887 0.046 296.6);
   --color-count-unread: oklch(0.701 0.2 6.6);
+  --color-count-foreground: oklch(0.227 0.048 295.2);
   --color-status-paused: oklch(0.834 0.158 89);
   --color-link: oklch(0.372 0.154 285);
   --color-link-hover: oklch(0.496 0.217 283.6);
@@ -723,8 +724,14 @@
   --color-accent-foreground: oklch(0.372 0.154 285);
   --color-border: oklch(0.911 0.004 299.1);
   --color-border-strong: oklch(0.86 0.012 299);
-  --color-input: oklch(0.911 0.004 299.1);
-  --color-disabled: oklch(0.57 0.046 297.1);
+  /* Contrast fixes (D21, recomputed in preset-contrast.test.ts): a control's
+     boundary is `input`, ≥3:1 on card and paper — the design's `line` (1.30)
+     stays the decorative `border`; `disabled` is the exempt disabled-text
+     step, and the design's `faint` is never text on paper (4.12) — such text
+     uses `muted-foreground`. The paused dot is decorative: its label carries
+     the state. */
+  --color-input: oklch(0.64 0.03 297);
+  --color-disabled: oklch(0.72 0.025 297);
   --color-ring: oklch(0.227 0.048 295.2);
   --color-destructive: oklch(0.53 0.186 19.9);
   --color-destructive-foreground: oklch(1 0 0);
@@ -802,6 +809,9 @@
      Not tokens a component paints with — the `bg-app-glows` utility reads them. */
   --glow-mint: oklch(0.894 0.071 159 / 0.55);
   --glow-blush: oklch(0.874 0.073 359.3 / 0.45);
+  --color-channel-instagram: oklch(0.555 0.218 359.7);
+  --color-presence-online: oklch(0.6 0.14 150);
+  --color-count-foreground: oklch(0.227 0.048 295.2);
 }
 [dir='rtl'][data-theme='meepzo-aubergine-pastel'] {
   --elevation-drawer: 16px 0 40px oklch(0.17 0.05 295 / 0.16);
@@ -832,8 +842,8 @@
     --color-accent-foreground: oklch(0.908 0.051 297.7);
     --color-border: oklch(0.35 0.035 296.5);
     --color-border-strong: oklch(0.42 0.04 296.5);
-    --color-input: oklch(0.35 0.035 296.5);
-    --color-disabled: oklch(0.64 0.051 297.1);
+    --color-input: oklch(0.56 0.04 297);
+    --color-disabled: oklch(0.5 0.04 297);
     --color-ring: oklch(0.958 0.023 299.4);
     --color-destructive: oklch(0.761 0.142 20.9);
     --color-destructive-foreground: oklch(0.227 0.048 295.2);
@@ -856,18 +866,19 @@
     --color-sidebar-accent-foreground: oklch(0.908 0.051 297.7);
     --color-sidebar-border: oklch(0.35 0.035 296.5);
     --color-sidebar-ring: oklch(0.958 0.023 299.4);
-    /* Dark tags: the pastel at 84% over black, the tag ink = the pastel's
-       dark-mode partner (H:115). */
-    --color-tone-lavender: oklch(0.72 0.08 295.4);
-    --color-tone-lavender-foreground: oklch(0.2 0.06 285);
-    --color-tone-mint: oklch(0.77 0.062 159);
-    --color-tone-mint-foreground: oklch(0.2 0.045 158);
-    --color-tone-butter: oklch(0.8 0.1 93.9);
-    --color-tone-butter-foreground: oklch(0.22 0.05 84);
-    --color-tone-blush: oklch(0.755 0.063 359.3);
-    --color-tone-blush-foreground: oklch(0.21 0.07 6);
-    --color-tone-sky: oklch(0.76 0.052 257.8);
-    --color-tone-sky-foreground: oklch(0.21 0.07 263);
+    /* Dark tags: a deep fill in the pastel's hue with the pastel as its ink —
+       not the prototype's pastel at 84% over black (H:115), so a selected
+       chip (ink fill, page-colour text) holds AA in dark too (D21). */
+    --color-tone-lavender: oklch(0.3 0.05 295.4);
+    --color-tone-lavender-foreground: oklch(0.834 0.093 295.4);
+    --color-tone-mint: oklch(0.3 0.05 159);
+    --color-tone-mint-foreground: oklch(0.894 0.071 159);
+    --color-tone-butter: oklch(0.3 0.05 93.9);
+    --color-tone-butter-foreground: oklch(0.924 0.115 93.9);
+    --color-tone-blush: oklch(0.3 0.05 359.3);
+    --color-tone-blush-foreground: oklch(0.874 0.073 359.3);
+    --color-tone-sky: oklch(0.3 0.05 257.8);
+    --color-tone-sky-foreground: oklch(0.879 0.06 257.8);
     --color-success-tint: oklch(0.3 0.045 158);
     --color-link: oklch(0.908 0.051 297.7);
     --color-link-hover: oklch(0.834 0.093 295.4);
@@ -878,6 +889,8 @@
     --elevation-dialog: 0 30px 80px oklch(0 0 0 / 0.6);
     --glow-mint: oklch(0.894 0.071 159 / 0.1);
     --glow-blush: oklch(0.874 0.073 359.3 / 0.08);
+    --color-channel-instagram: oklch(0.66 0.18 359.7);
+    --color-presence-online: oklch(0.65 0.14 150);
   }
   /* Light-pinned panels (the bulk-actions bar, the photo viewer, photo
      captions): in dark mode they keep the light ramp — the light preset's
@@ -904,8 +917,8 @@
     --color-accent-foreground: oklch(0.372 0.154 285);
     --color-border: oklch(0.911 0.004 299.1);
     --color-border-strong: oklch(0.86 0.012 299);
-    --color-input: oklch(0.911 0.004 299.1);
-    --color-disabled: oklch(0.57 0.046 297.1);
+    --color-input: oklch(0.64 0.03 297);
+    --color-disabled: oklch(0.72 0.025 297);
     --color-ring: oklch(0.227 0.048 295.2);
   }
 }
