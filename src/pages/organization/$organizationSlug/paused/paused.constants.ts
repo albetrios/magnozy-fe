@@ -1,10 +1,11 @@
+import { platformConfig } from '@/core/config/env.ts';
+
 /**
- * The support address "Contact support" writes to (D46). It comes from the new
- * `VITE_SUPPORT_EMAIL` through `platformConfig` once that variable lands (the
- * lead's env row, L52); until then it is `null` and the action is not drawn —
- * a mailto with no address would open an empty draft.
+ * The support address "Contact support" writes to (D46), from
+ * `VITE_SUPPORT_EMAIL` through `platformConfig` (L52). Unset, it is `null` and
+ * the action is not drawn — a mailto with no address would open an empty draft.
  */
-export const SUPPORT_EMAIL: string | null = null;
+export const SUPPORT_EMAIL: string | null = platformConfig.supportEmail ?? null;
 
 export const PAUSED_TEST_IDS = {
   page: 'suspended-page',
