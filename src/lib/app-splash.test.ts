@@ -816,7 +816,11 @@ describe('app-splash', () => {
 
     /** The `animation` shorthand of one rule in the splash's stylesheet. */
     function animationOf(selector: string): string {
-      const start = html.indexOf(`${selector} {`);
+      // The rule whose whole selector is this one — not a compound one that ends in it
+      // (`.app-splash-static #app-splash .app-splash-typing {` is the reduced-motion pin).
+      const start = html.search(
+        new RegExp(`(?<=\\n\\s*)${selector.replaceAll('.', '\\.')} \\{`),
+      );
       expect(start, `${selector} is styled in index.html`).toBeGreaterThan(-1);
       const body = html.slice(start, html.indexOf('}', start));
       const at = body.indexOf('animation:');
