@@ -81,3 +81,13 @@ export function useRevokeApiKey() {
     }),
   });
 }
+
+/** Rotate an API key — the new secret is returned to the caller exactly once. */
+export function useRotateApiKey() {
+  const orgId = useOrganizationStore((s) => s.organizationId);
+  return useAppMutation({
+    mutationFn: (keyId: string) => orgApi.rotateApiKey(keyId),
+    invalidateKeys: [orgQueryKeys.apiKeys(orgId)],
+    notifyOnError: false,
+  });
+}
