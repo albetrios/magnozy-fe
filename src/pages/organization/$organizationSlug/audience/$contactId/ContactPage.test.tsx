@@ -16,9 +16,11 @@ vi.mock('@tanstack/react-router', async (importOriginal) => {
   };
 });
 
+vi.mock('@/shared/api/channel-accounts-api.ts', () => ({
+  listChannelAccounts: vi.fn(async () => []),
+}));
 vi.mock('../shared/audience-api.ts', () => ({
   getContact: vi.fn(async () => contactDetailFixture()),
-  listChannelAccounts: vi.fn(async () => []),
   listContactTags: vi.fn(async () => []),
   listContactProperties: vi.fn(async () => []),
 }));

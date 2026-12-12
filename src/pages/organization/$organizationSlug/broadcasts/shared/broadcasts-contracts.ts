@@ -116,15 +116,6 @@ export const segmentSchema = z.object({
 /** One segment. */
 export type Segment = z.infer<typeof segmentSchema>;
 
-/** One connected account (`GET /app/social/channel-accounts`). */
-export const channelAccountSchema = z.object({
-  id: z.string(),
-  display_name: z.string().nullable(),
-});
-
-/** One connected account. */
-export type ChannelAccount = z.infer<typeof channelAccountSchema>;
-
 /** One tag with its count (`GET /app/contact-tags`). */
 export const contactTagSchema = z.object({ tag: z.string(), contact_count: z.number() });
 

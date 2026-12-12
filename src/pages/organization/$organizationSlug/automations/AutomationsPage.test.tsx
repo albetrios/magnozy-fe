@@ -1,15 +1,15 @@
 import { screen } from '@testing-library/react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
+import type { ChannelAccount } from '@/shared/api/channel-accounts-contracts.ts';
 import { renderWithProviders } from '@/tests/utils/renderWithProviders.tsx';
-
-import type { ChannelAccount } from './shared/automation-contracts.ts';
 
 const account: ChannelAccount = {
   id: 'cha_1',
   handle: 'nora.studio',
   status: 'connected',
   connectionId: 'chc_1',
+  pictureUrl: null,
 };
 const current = vi.hoisted(() => ({ value: null as ChannelAccount | null }));
 
@@ -20,8 +20,8 @@ vi.mock('@tanstack/react-router', async (importOriginal) => ({
   Outlet: () => null,
 }));
 
-vi.mock('./shared/hooks/useCurrentChannelAccount/index.ts', () => ({
-  useCurrentChannelAccount: () => ({
+vi.mock('@/shared/hooks/useChannelAccounts/index.ts', () => ({
+  useChannelAccounts: () => ({
     accounts: current.value ? [current.value] : [],
     current: current.value,
     isLoading: false,

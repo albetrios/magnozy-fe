@@ -2,6 +2,7 @@ import { useNavigate, useSearch } from '@tanstack/react-router';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
+import type { ChannelAccount } from '@/shared/api/channel-accounts-contracts.ts';
 import { useAppQuery } from '@/shared/hooks/useAppQuery/index.ts';
 import { useMediaQuery } from '@/shared/hooks/useMediaQuery/index.ts';
 import { notify } from '@/shared/notify/index.ts';
@@ -29,7 +30,6 @@ import {
   listAutomations,
   listHealthProblems,
 } from '../../shared/automation-api.ts';
-import type { ChannelAccount } from '../../shared/automation-contracts.ts';
 import { automationHrefs } from '../../shared/automation-hrefs.ts';
 import { AutomationRow } from '../AutomationRow/index.ts';
 import { AutomationsHero } from '../AutomationsHero/index.ts';

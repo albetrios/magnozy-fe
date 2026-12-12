@@ -15,6 +15,7 @@ import { Label } from '@/shared/components/ui/label.tsx';
 import { Switch } from '@/shared/components/ui/switch.tsx';
 import { isNotFound } from '@/shared/errors/HttpError.ts';
 import { useCan } from '@/shared/hooks/useCan/index.ts';
+import { useChannelAccounts } from '@/shared/hooks/useChannelAccounts/index.ts';
 import { Lock } from '@/shared/icons/index.ts';
 import { notify } from '@/shared/notify/index.ts';
 
@@ -24,7 +25,6 @@ import type { ContactDetail } from '../shared/audience-contracts.ts';
 import { audienceHref, inboxConversationHref } from '../shared/audience-links.ts';
 import { tagToneMap } from '../shared/audience-tags.ts';
 import {
-  useActiveChannelAccountId,
   useContact,
   useContactProperties,
   useContactTags,
@@ -63,7 +63,7 @@ function ContactBody({
   const canWrite = useCan({ permission: 'contact:update' });
   const canDelete = useCan({ permission: 'contact:delete' });
   const actions = useAudienceActions();
-  const fallbackAccount = useActiveChannelAccountId().accountId;
+  const fallbackAccount = useChannelAccounts().current?.id ?? null;
   const accountId = actions?.accountId ?? fallbackAccount;
   const tagsQuery = useContactTags(accountId);
   const tagTones = useMemo(() => tagToneMap(tagsQuery.data ?? []), [tagsQuery.data]);

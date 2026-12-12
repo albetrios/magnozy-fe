@@ -72,9 +72,11 @@ describe('PlanAccessNotice', () => {
     const notice = await screen.findByTestId('plan-access-notice');
     expect(notice).toHaveAttribute('data-slot', 'notice-pill');
     expect(notice).toHaveAttribute('data-state', 'grace');
+    expect(notice).toHaveTextContent("Your last payment didn't go through");
     expect(notice).toHaveTextContent(
-      /^Your workspace's plan isn't active\. Records turn read-only on .*2026\./,
+      /Your workspace's plan isn't active\. Records turn read-only on .*2026\./,
     );
+    expect(notice).toHaveClass('bg-night');
     expect(notice).toHaveTextContent('31');
     expect(screen.getByTestId('plan-access-choose-plan')).toHaveTextContent(
       'Choose a plan',
@@ -87,6 +89,7 @@ describe('PlanAccessNotice', () => {
     const { container } = renderWithProviders(<PlanAccessNotice />);
     const notice = await screen.findByTestId('plan-access-notice');
     expect(notice).toHaveAttribute('data-state', 'read_only');
+    expect(notice).toHaveTextContent('Your plan has lapsed');
     expect(notice).toHaveTextContent(
       "Read-only — your workspace's plan isn't active, so records can't be changed. Choose a plan to unlock.",
     );

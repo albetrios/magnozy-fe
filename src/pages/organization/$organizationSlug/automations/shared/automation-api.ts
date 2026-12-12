@@ -4,13 +4,10 @@ import { fetchAllPages } from '@/shared/api/fetch-all-pages.ts';
 import {
   type AutomationRow,
   automationRowWire,
-  type ChannelAccount,
-  channelAccountWire,
   type HealthProblem,
   healthProblemWire,
   type PauseMode,
   toAutomationRow,
-  toChannelAccount,
   toHealthProblem,
 } from './automation-contracts.ts';
 
@@ -29,7 +26,6 @@ export const automationKeys = {
     ['automations', 'list', accountId, sort] as const,
   one: (automationId: string) => ['automations', 'one', automationId] as const,
   problems: (accountId: string) => ['automations', 'problems', accountId] as const,
-  accounts: ['automations', 'channel-accounts'] as const,
 };
 
 /**
@@ -58,18 +54,6 @@ export async function listHealthProblems(accountId: string): Promise<HealthProbl
   });
   const rows = await fetchAllPages(path, healthProblemWire, 'health problems');
   return rows.map(toHealthProblem).filter((row) => row !== null);
-}
-
-/** The workspace's Instagram accounts (`GET /app/social/channel-accounts`). */
-export async function listChannelAccounts(): Promise<ChannelAccount[]> {
-  const res = await api.get('/app/social/channel-accounts', {
-    query: { channel: 'instagram' },
-  });
-  const rows = Array.isArray(res.data) ? res.data : [];
-  return rows.flatMap((row) => {
-    const parsed = channelAccountWire.safeParse(row);
-    return parsed.success ? [toChannelAccount(parsed.data)] : [];
-  });
 }
 
 /** `POST /app/automations/{id}/go-live` — also resumes a paused one. */

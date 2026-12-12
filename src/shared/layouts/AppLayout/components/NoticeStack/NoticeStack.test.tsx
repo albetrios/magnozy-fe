@@ -10,6 +10,18 @@ import { NoticeStack } from './NoticeStack.tsx';
 
 const { meContextMock } = vi.hoisted(() => ({ meContextMock: vi.fn() }));
 vi.mock('@/shared/hooks/useMeContext/index.ts', () => ({ useMeContext: meContextMock }));
+// The setup notice reads the workspace's accounts; one is connected here.
+vi.mock('@/shared/api/channel-accounts-api.ts', () => ({
+  listChannelAccounts: async () => [
+    {
+      id: 'cha_1',
+      handle: 'nora',
+      status: 'connected',
+      connectionId: 'chc_1',
+      pictureUrl: null,
+    },
+  ],
+}));
 vi.mock('@/shared/notify/index.ts', () => ({
   notify: { success: vi.fn(), error: vi.fn(), info: vi.fn() },
 }));

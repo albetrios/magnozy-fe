@@ -84,7 +84,9 @@
     "planAccess": {
       "grace": "ワークスペースのプランが有効ではありません。{{date}} にレコードは閲覧のみになります。",
       "readOnly": "閲覧のみ — ワークスペースのプランが有効ではないため、レコードを変更できません。ロックを解除するにはプランを選んでください。",
-      "choosePlan": "プランを選択"
+      "choosePlan": "プランを選択",
+      "graceTitle": "Your last payment didn't go through",
+      "readOnlyTitle": "Your plan has lapsed"
     },
     "emailVerify": {
       "message": "アカウントを保護するため、メールを確認してください。",
@@ -149,7 +151,24 @@
       "signOut": "サインアウト",
       "search": "検索",
       "newAutomation": "新しい自動化",
-      "ownersOnly": "オーナーのみ"
+      "ownersOnly": "オーナーのみ",
+      "connectedAccounts": "Connected accounts",
+      "accountConnected": "Connected",
+      "accountNeedsReconnect": "Needs reconnecting",
+      "liveStat": "{{count}} live",
+      "runsStat": "· {{runs}} runs",
+      "liveBadge_other": "{{count}} live automations",
+      "unreadBadge_other": "{{count}} unread conversations",
+      "planName": "{{plan}} plan",
+      "planNameLapsed": "{{plan}} plan, lapsed",
+      "planDmsSent_other": "{{amount}} DMs sent this month. No plan has a cap.",
+      "planGrace": "Payment failed. Records turn read-only on {{date}}.",
+      "planReadOnly": "Records are read-only until you choose a plan.",
+      "planUpgrade": "Upgrade",
+      "planManage": "Manage",
+      "planUpdateCard": "Update card",
+      "setupTitle": "This workspace is still being set up",
+      "setupSub": "Automations start replying once an admin connects an account."
     }
   }
 }

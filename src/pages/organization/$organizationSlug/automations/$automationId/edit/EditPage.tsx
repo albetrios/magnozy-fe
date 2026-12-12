@@ -12,12 +12,12 @@ import { SkeletonRows } from '@/shared/components/SkeletonRows/index.ts';
 import { notifyError } from '@/shared/errors/errorHandler.ts';
 import { useAppQuery } from '@/shared/hooks/useAppQuery/index.ts';
 import { useCan } from '@/shared/hooks/useCan/index.ts';
+import { useChannelAccounts } from '@/shared/hooks/useChannelAccounts/index.ts';
 import { notify } from '@/shared/notify/index.ts';
 import { useOrganizationStore } from '@/shared/store/useOrganizationStore/index.ts';
 
 import { automationKeys, deleteAutomation } from '../../shared/automation-api.ts';
 import { automationHrefs, NEW_AUTOMATION_ID } from '../../shared/automation-hrefs.ts';
-import { useCurrentChannelAccount } from '../../shared/hooks/useCurrentChannelAccount/index.ts';
 import { BuilderSheet } from './components/BuilderSheet/index.ts';
 import { getAutomation } from './edit.api.ts';
 import { BUILDER_KEYS as KEYS, BUILDER_NS, BUILDER_TEST_IDS } from './edit.constants.ts';
@@ -44,7 +44,7 @@ export function EditPage() {
   const search = validateEditSearch(useSearch({ strict: false }));
   const slug = useOrganizationStore((state) => state.organizationSlug);
   const base = `/organization/${slug ?? ''}`;
-  const account = useCurrentChannelAccount();
+  const account = useChannelAccounts();
   const isNew = automationId === NEW_AUTOMATION_ID;
   const canWrite = useCan({
     permission: isNew ? 'automation:create' : 'automation:update',

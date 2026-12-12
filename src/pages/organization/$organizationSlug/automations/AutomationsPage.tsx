@@ -6,6 +6,7 @@ import { OnboardingLandingLazy } from '@/shared/components/OnboardingLanding/ind
 import { RetryError } from '@/shared/components/RetryError/index.ts';
 import { SkeletonRows } from '@/shared/components/SkeletonRows/index.ts';
 import { useCan } from '@/shared/hooks/useCan/index.ts';
+import { useChannelAccounts } from '@/shared/hooks/useChannelAccounts/index.ts';
 import { InstagramGlyph } from '@/shared/icons/index.ts';
 import { useOrganizationStore } from '@/shared/store/useOrganizationStore/index.ts';
 
@@ -16,7 +17,6 @@ import {
 } from './automations.constants.ts';
 import { AutomationsHome } from './components/AutomationsHome/index.ts';
 import { automationHrefs } from './shared/automation-hrefs.ts';
-import { useCurrentChannelAccount } from './shared/hooks/useCurrentChannelAccount/index.ts';
 
 /**
  * The app's home (`ORG/automations`, L24, D69). Resolves the current Instagram account, then
@@ -43,7 +43,7 @@ export function AutomationsPage() {
 function AccountGate({ base }: { base: string }) {
   const { t } = useTranslation(AUTOMATIONS_NS);
   const navigate = useNavigate();
-  const account = useCurrentChannelAccount();
+  const account = useChannelAccounts();
   const canCreate = useCan({ permission: 'automation:create' });
   const canWrite = useCan({ permission: 'automation:update' });
   const canDelete = useCan({ permission: 'automation:delete' });

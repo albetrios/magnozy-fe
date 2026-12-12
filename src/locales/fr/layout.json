@@ -84,7 +84,9 @@
     "planAccess": {
       "grace": "L’abonnement de votre espace de travail n’est pas actif. Les données passeront en lecture seule le {{date}}.",
       "readOnly": "Lecture seule — l’abonnement de votre espace de travail n’est pas actif, les données ne peuvent donc pas être modifiées. Choisissez un abonnement pour les débloquer.",
-      "choosePlan": "Choisir un forfait"
+      "choosePlan": "Choisir un forfait",
+      "graceTitle": "Your last payment didn't go through",
+      "readOnlyTitle": "Your plan has lapsed"
     },
     "emailVerify": {
       "message": "Vérifiez votre e-mail pour sécuriser votre compte.",
@@ -149,7 +151,30 @@
       "signOut": "Se déconnecter",
       "search": "Rechercher",
       "newAutomation": "Nouvelle automatisation",
-      "ownersOnly": "Propriétaires uniquement"
+      "ownersOnly": "Propriétaires uniquement",
+      "connectedAccounts": "Connected accounts",
+      "accountConnected": "Connected",
+      "accountNeedsReconnect": "Needs reconnecting",
+      "liveStat": "{{count}} live",
+      "runsStat": "· {{runs}} runs",
+      "liveBadge_one": "{{count}} live automation",
+      "liveBadge_many": "{{count}} live automations",
+      "liveBadge_other": "{{count}} live automations",
+      "unreadBadge_one": "{{count}} unread conversation",
+      "unreadBadge_many": "{{count}} unread conversations",
+      "unreadBadge_other": "{{count}} unread conversations",
+      "planName": "{{plan}} plan",
+      "planNameLapsed": "{{plan}} plan, lapsed",
+      "planDmsSent_one": "{{amount}} DM sent this month. No plan has a cap.",
+      "planDmsSent_many": "{{amount}} DMs sent this month. No plan has a cap.",
+      "planDmsSent_other": "{{amount}} DMs sent this month. No plan has a cap.",
+      "planGrace": "Payment failed. Records turn read-only on {{date}}.",
+      "planReadOnly": "Records are read-only until you choose a plan.",
+      "planUpgrade": "Upgrade",
+      "planManage": "Manage",
+      "planUpdateCard": "Update card",
+      "setupTitle": "This workspace is still being set up",
+      "setupSub": "Automations start replying once an admin connects an account."
     }
   }
 }

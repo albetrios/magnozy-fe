@@ -1,11 +1,11 @@
 import { useNavigate } from '@tanstack/react-router';
 import { useState } from 'react';
 
+import { useChannelAccounts } from '@/shared/hooks/useChannelAccounts/index.ts';
 import { useOrganizationStore } from '@/shared/store/useOrganizationStore/index.ts';
 
 import { automationHrefs } from '../shared/automation-hrefs.ts';
 import { StartPicker } from '../shared/components/StartPicker/index.ts';
-import { useCurrentChannelAccount } from '../shared/hooks/useCurrentChannelAccount/index.ts';
 
 /**
  * `ORG/automations/create` (L25): the start picker over the list. Closing goes back to the
@@ -16,7 +16,7 @@ export function CreatePage() {
   const navigate = useNavigate();
   const slug = useOrganizationStore((state) => state.organizationSlug);
   const base = `/organization/${slug ?? ''}`;
-  const { current } = useCurrentChannelAccount();
+  const { current } = useChannelAccounts();
   const [open, setOpen] = useState(true);
 
   return (

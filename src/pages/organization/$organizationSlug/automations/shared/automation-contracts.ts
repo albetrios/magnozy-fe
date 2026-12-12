@@ -170,38 +170,3 @@ export function toHealthProblem(
     channelConnectionId: row.channel_connection_id,
   };
 }
-
-type ApiChannelAccount = NonNullable<
-  ApiData<'/app/social/channel-accounts', 'get'>
->[number];
-
-/** One connected account of `GET /app/social/channel-accounts`. */
-export const channelAccountWire = wireSchema<ApiChannelAccount>()(
-  z.object({
-    id: z.string(),
-    display_name: z.string(),
-    connection_status: z.enum(['connected', 'error', 'revoked']),
-    channel_connection_id: z.string(),
-    profile_picture_url: z.string().nullable(),
-  }),
-);
-
-/** A connected Instagram account, as the automations family uses it. */
-export interface ChannelAccount {
-  id: string;
-  /** The account's name on Instagram (the handle the screens show). */
-  handle: string;
-  status: 'connected' | 'error' | 'revoked';
-  connectionId: string;
-}
-
-export function toChannelAccount(
-  row: z.output<typeof channelAccountWire>,
-): ChannelAccount {
-  return {
-    id: row.id,
-    handle: row.display_name,
-    status: row.connection_status,
-    connectionId: row.channel_connection_id,
-  };
-}

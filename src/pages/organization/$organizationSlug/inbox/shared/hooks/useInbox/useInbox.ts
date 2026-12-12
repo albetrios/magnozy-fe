@@ -33,18 +33,6 @@ export function useConversations(filter: InboxFilter, q: string) {
   });
 }
 
-/** The filter badge counts. */
-export function useConversationCounts() {
-  const organizationId = useOrganizationId();
-  return useAppQuery({
-    queryKey: inboxQueryKeys.counts(organizationId),
-    queryFn: api.getConversationCounts,
-    enabled: organizationId !== null,
-    // A count that fails leaves the badges blank; the list says what failed.
-    notifyOnError: false,
-  });
-}
-
 /**
  * Polls `GET …/conversations/changes` while the inbox is open (KICKOFF §5) and
  * refreshes what moved: the lists, the counts, and each changed conversation

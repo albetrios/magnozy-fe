@@ -2,11 +2,13 @@ import { Outlet, useParams, useRouter } from '@tanstack/react-router';
 import { useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
+import { atHandle } from '@/shared/api/channel-accounts-contracts.ts';
 import { EmptyState } from '@/shared/components/EmptyState/index.ts';
 import { RetryError } from '@/shared/components/RetryError/index.ts';
 import { SkeletonRows } from '@/shared/components/SkeletonRows/index.ts';
 import { Button } from '@/shared/components/ui/button.tsx';
 import { useCan } from '@/shared/hooks/useCan/index.ts';
+import { useChannelAccounts } from '@/shared/hooks/useChannelAccounts/index.ts';
 import { InstagramGlyph } from '@/shared/icons/index.ts';
 
 import {
@@ -29,7 +31,6 @@ import {
 } from './shared/broadcasts-links.ts';
 import { useDuplicateBroadcast } from './shared/hooks/useBroadcastEditor/index.ts';
 import {
-  useActiveChannelAccount,
   useBroadcastList,
   useBroadcastTotals,
   useCancelBroadcast,
@@ -68,8 +69,8 @@ export function BroadcastsLayout() {
   const router = useRouter();
   const { search, searchString, setSearch } = useBroadcastsSearch();
   const canWrite = useCan({ permission: 'automation:update' });
-  const account = useActiveChannelAccount();
-  const { accountId } = account;
+  const account = useChannelAccounts();
+  const accountId = account.current?.id ?? null;
   const query = useMemo(() => listQueryOf(search), [search]);
   const list = useBroadcastList(accountId, query);
   const totals = useBroadcastTotals(accountId);
@@ -101,7 +102,7 @@ export function BroadcastsLayout() {
     if (account.isError) {
       return <RetryError message={t(BROADCASTS_KEYS.error)} onRetry={account.refetch} />;
     }
-    if (account.isPending) return <SkeletonRows rows={3} />;
+    if (account.isLoading) return <SkeletonRows rows={3} />;
     if (accountId === null) {
       return (
         <EmptyState
@@ -172,7 +173,7 @@ export function BroadcastsLayout() {
         <BroadcastsHero
           onTheWay={totals.onTheWay}
           reached={totals.reached}
-          handle={account.handle}
+          handle={atHandle(account.current)}
           canWrite={canWrite}
         />
         <BroadcastsToolbar

@@ -1,7 +1,6 @@
 export {
   conversationHandle,
   useConversation,
-  useConversationCounts,
   useConversations,
   useInboxChangesPolling,
   useMarkConversationRead,

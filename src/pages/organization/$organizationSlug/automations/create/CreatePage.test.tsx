@@ -10,8 +10,8 @@ vi.mock('@tanstack/react-router', async (importOriginal) => ({
   useNavigate: () => navigate,
 }));
 
-vi.mock('../shared/hooks/useCurrentChannelAccount/index.ts', () => ({
-  useCurrentChannelAccount: () => ({ current: null }),
+vi.mock('@/shared/hooks/useChannelAccounts/index.ts', () => ({
+  useChannelAccounts: () => ({ current: null }),
 }));
 
 const { CreatePage } = await import('./CreatePage.tsx');

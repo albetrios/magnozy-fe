@@ -84,7 +84,9 @@
     "planAccess": {
       "grace": "El plan de tu espacio de trabajo no está activo. Los registros pasarán a solo lectura el {{date}}.",
       "readOnly": "Solo lectura: el plan de tu espacio de trabajo no está activo, así que no se pueden cambiar los registros. Elige un plan para desbloquearlos.",
-      "choosePlan": "Elegir un plan"
+      "choosePlan": "Elegir un plan",
+      "graceTitle": "Your last payment didn't go through",
+      "readOnlyTitle": "Your plan has lapsed"
     },
     "emailVerify": {
       "message": "Verifica tu correo para proteger tu cuenta.",
@@ -149,7 +151,30 @@
       "signOut": "Cerrar sesión",
       "search": "Buscar",
       "newAutomation": "Nueva automatización",
-      "ownersOnly": "Solo propietarios"
+      "ownersOnly": "Solo propietarios",
+      "connectedAccounts": "Connected accounts",
+      "accountConnected": "Connected",
+      "accountNeedsReconnect": "Needs reconnecting",
+      "liveStat": "{{count}} live",
+      "runsStat": "· {{runs}} runs",
+      "liveBadge_one": "{{count}} live automation",
+      "liveBadge_many": "{{count}} live automations",
+      "liveBadge_other": "{{count}} live automations",
+      "unreadBadge_one": "{{count}} unread conversation",
+      "unreadBadge_many": "{{count}} unread conversations",
+      "unreadBadge_other": "{{count}} unread conversations",
+      "planName": "{{plan}} plan",
+      "planNameLapsed": "{{plan}} plan, lapsed",
+      "planDmsSent_one": "{{amount}} DM sent this month. No plan has a cap.",
+      "planDmsSent_many": "{{amount}} DMs sent this month. No plan has a cap.",
+      "planDmsSent_other": "{{amount}} DMs sent this month. No plan has a cap.",
+      "planGrace": "Payment failed. Records turn read-only on {{date}}.",
+      "planReadOnly": "Records are read-only until you choose a plan.",
+      "planUpgrade": "Upgrade",
+      "planManage": "Manage",
+      "planUpdateCard": "Update card",
+      "setupTitle": "This workspace is still being set up",
+      "setupSub": "Automations start replying once an admin connects an account."
     }
   }
 }

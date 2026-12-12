@@ -84,7 +84,9 @@
     "planAccess": {
       "grace": "워크스페이스 요금제가 활성 상태가 아닙니다. {{date}}부터 기록이 읽기 전용이 됩니다.",
       "readOnly": "읽기 전용 — 워크스페이스 요금제가 활성 상태가 아니어서 기록을 변경할 수 없습니다. 잠금을 해제하려면 요금제를 선택하세요.",
-      "choosePlan": "요금제 선택"
+      "choosePlan": "요금제 선택",
+      "graceTitle": "Your last payment didn't go through",
+      "readOnlyTitle": "Your plan has lapsed"
     },
     "emailVerify": {
       "message": "계정을 보호하려면 이메일을 확인하세요.",
@@ -149,7 +151,24 @@
       "signOut": "로그아웃",
       "search": "검색",
       "newAutomation": "새 자동화",
-      "ownersOnly": "소유자 전용"
+      "ownersOnly": "소유자 전용",
+      "connectedAccounts": "Connected accounts",
+      "accountConnected": "Connected",
+      "accountNeedsReconnect": "Needs reconnecting",
+      "liveStat": "{{count}} live",
+      "runsStat": "· {{runs}} runs",
+      "liveBadge_other": "{{count}} live automations",
+      "unreadBadge_other": "{{count}} unread conversations",
+      "planName": "{{plan}} plan",
+      "planNameLapsed": "{{plan}} plan, lapsed",
+      "planDmsSent_other": "{{amount}} DMs sent this month. No plan has a cap.",
+      "planGrace": "Payment failed. Records turn read-only on {{date}}.",
+      "planReadOnly": "Records are read-only until you choose a plan.",
+      "planUpgrade": "Upgrade",
+      "planManage": "Manage",
+      "planUpdateCard": "Update card",
+      "setupTitle": "This workspace is still being set up",
+      "setupSub": "Automations start replying once an admin connects an account."
     }
   }
 }

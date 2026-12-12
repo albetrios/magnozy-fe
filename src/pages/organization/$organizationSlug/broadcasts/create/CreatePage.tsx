@@ -1,8 +1,10 @@
 import { useState } from 'react';
 
+import { atHandle } from '@/shared/api/channel-accounts-contracts.ts';
+import { useChannelAccounts } from '@/shared/hooks/useChannelAccounts/index.ts';
+
 import { blankValues } from '../shared/broadcast-editor-model.ts';
 import { BroadcastEditor } from '../shared/components/BroadcastEditor/index.ts';
-import { useActiveChannelAccount } from '../shared/hooks/useBroadcasts/index.ts';
 import { useEditorAccess } from '../shared/hooks/useEditorAccess/index.ts';
 
 /**
@@ -12,16 +14,16 @@ import { useEditorAccess } from '../shared/hooks/useEditorAccess/index.ts';
  */
 export function CreatePage() {
   const { canWrite, close } = useEditorAccess();
-  const account = useActiveChannelAccount();
+  const account = useChannelAccounts();
   const [initial] = useState(blankValues);
-  if (!canWrite || account.isPending) return null;
+  if (!canWrite || account.isLoading) return null;
   return (
     <BroadcastEditor
       testId="broadcast-create"
       original={null}
       initial={initial}
-      accountId={account.accountId}
-      handle={account.handle ?? ''}
+      accountId={account.current?.id ?? null}
+      handle={atHandle(account.current) ?? ''}
       onClose={close}
     />
   );

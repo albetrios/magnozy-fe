@@ -6,7 +6,8 @@ import { renderWithProviders } from '@/tests/utils/renderWithProviders.tsx';
 
 import { InboxToolbar } from './InboxToolbar.tsx';
 
-vi.mock('../../shared/inbox-api.ts', () => ({
+vi.mock('@/shared/api/conversation-counts-api.ts', async (importOriginal) => ({
+  ...(await importOriginal<object>()),
   getConversationCounts: vi.fn(async () => ({
     unread: 1,
     mine: 2,

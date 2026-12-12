@@ -36,4 +36,23 @@ describe('TopNav (launch §3.2)', () => {
     expect(screen.getByTestId('nav-audience')).not.toHaveAttribute('aria-current');
     expect(screen.getByTestId('nav-audience')).toHaveAccessibleName(/./);
   });
+
+  it('shows the live count on Automations and hides a count of 0', async () => {
+    const nav: ShellNav = { items: [automations, audience], current: null };
+    renderWithProviders(
+      <TopNav
+        nav={nav}
+        organizationSlug="acme"
+        counts={{
+          automations: { count: 4, kind: 'live' },
+          audience: { count: 0, kind: 'unread' },
+        }}
+      />,
+    );
+    expect(await screen.findByTestId('nav-badge-live')).toHaveTextContent('4');
+    expect(screen.getByTestId('nav-automations')).toHaveAccessibleName(
+      /4 live automations/,
+    );
+    expect(screen.queryByTestId('nav-badge-unread')).toBeNull();
+  });
 });

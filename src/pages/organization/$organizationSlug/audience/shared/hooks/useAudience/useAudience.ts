@@ -5,7 +5,6 @@ import { useAppMutation } from '@/shared/hooks/useAppMutation/index.ts';
 import { useAppQuery } from '@/shared/hooks/useAppQuery/index.ts';
 import { useCursorList } from '@/shared/hooks/useCursorList/index.ts';
 import { notify } from '@/shared/notify/index.ts';
-import { useCurrentChannelAccountId } from '@/shared/store/useChannelAccountStore/index.ts';
 import { useOrganizationId } from '@/shared/store/useOrganizationStore/index.ts';
 
 import { AUDIENCE_KEYS, AUDIENCE_NS } from '../../../audience.constants.ts';
@@ -24,42 +23,6 @@ const t = (key: string, options?: Record<string, unknown>) =>
 /** How often an export is asked whether its file is ready, and for how long. */
 const EXPORT_POLL_MS = 1500;
 const EXPORT_POLL_LIMIT = 40;
-
-/** The workspace's connected accounts. */
-export function useChannelAccounts() {
-  const organizationId = useOrganizationId();
-  return useAppQuery({
-    queryKey: audienceQueryKeys.accounts(organizationId),
-    queryFn: api.listChannelAccounts,
-    enabled: organizationId !== null,
-    notifyOnError: false,
-  });
-}
-
-/**
- * The account the audience is about: this device's pick for the workspace
- * (D26, the identity menu), else the first connected one. `null` while the
- * accounts load, or when none is connected.
- */
-export function useActiveChannelAccountId(): {
-  accountId: string | null;
-  isPending: boolean;
-  isError: boolean;
-  refetch: () => void;
-} {
-  const organizationId = useOrganizationId();
-  const accounts = useChannelAccounts();
-  const picked = useCurrentChannelAccountId(organizationId ?? '');
-  const rows = accounts.data ?? [];
-  const accountId =
-    rows.find((account) => account.id === picked)?.id ?? rows[0]?.id ?? null;
-  return {
-    accountId,
-    isPending: accounts.isPending,
-    isError: accounts.isError,
-    refetch: () => void accounts.refetch(),
-  };
-}
 
 /** The contacts of the account, filtered, sorted, from the URL's `page` cursor on. */
 export function useContacts(

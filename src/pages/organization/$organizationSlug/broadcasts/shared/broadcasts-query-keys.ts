@@ -6,8 +6,6 @@
  */
 export const broadcastsQueryKeys = {
   all: (organizationId: string | null) => ['broadcasts', organizationId] as const,
-  accounts: (organizationId: string | null) =>
-    [...broadcastsQueryKeys.all(organizationId), 'channel-accounts'] as const,
   account: (organizationId: string | null, accountId: string | null) =>
     [...broadcastsQueryKeys.all(organizationId), 'account', accountId] as const,
   lists: (organizationId: string | null, accountId: string | null) =>

@@ -12,8 +12,8 @@ const { listChannelAccounts, listBroadcasts } = vi.hoisted(() => ({
   listBroadcasts: vi.fn(),
 }));
 
+vi.mock('@/shared/api/channel-accounts-api.ts', () => ({ listChannelAccounts }));
 vi.mock('./shared/broadcasts-api.ts', () => ({
-  listChannelAccounts,
   listBroadcasts,
   listSegments: vi.fn(async () => []),
 }));
@@ -21,7 +21,15 @@ vi.mock('./shared/broadcasts-api.ts', () => ({
 describe('BroadcastsLayout', () => {
   beforeEach(() => {
     useOrganizationStore.setState({ organizationId: 'org_1', organizationSlug: 'acme' });
-    listChannelAccounts.mockResolvedValue([{ id: 'cha_1', display_name: 'sunny' }]);
+    listChannelAccounts.mockResolvedValue([
+      {
+        id: 'cha_1',
+        handle: 'sunny',
+        status: 'connected',
+        connectionId: 'chc_1',
+        pictureUrl: null,
+      },
+    ]);
     listBroadcasts.mockResolvedValue({
       rows: [broadcastFixture(), broadcastFixture({ id: 'bc_2', status: 'done' })],
       next: null,
