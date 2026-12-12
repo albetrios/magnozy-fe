@@ -1,7 +1,5 @@
-import { fireEvent, screen } from '@testing-library/react';
+import { fireEvent, render, screen } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
-
-import { renderWithProviders } from '@/tests/utils/renderWithProviders.tsx';
 
 import { CoachMarks } from './CoachMarks.tsx';
 
@@ -22,7 +20,7 @@ describe('CoachMarks', () => {
     const identity = target('identity-button');
     target('user-menu-trigger');
     const onEnd = vi.fn();
-    renderWithProviders(<CoachMarks onEnd={onEnd} />);
+    render(<CoachMarks onEnd={onEnd} />);
     expect(await screen.findByText('Tip 1 of 4')).toBeInTheDocument();
     expect(identity).toHaveAttribute('data-coach-target');
     expect(screen.getByTestId('coach-mark-next')).toHaveFocus();
@@ -37,7 +35,7 @@ describe('CoachMarks', () => {
   it('ends on Esc', async () => {
     target('identity-button');
     const onEnd = vi.fn();
-    renderWithProviders(<CoachMarks onEnd={onEnd} />);
+    render(<CoachMarks onEnd={onEnd} />);
     await screen.findByTestId('coach-mark');
     fireEvent.keyDown(document.activeElement ?? document.body, { key: 'Escape' });
     expect(onEnd).toHaveBeenCalled();
@@ -45,7 +43,7 @@ describe('CoachMarks', () => {
 
   it('ends at once when no target is on screen', () => {
     const onEnd = vi.fn();
-    renderWithProviders(<CoachMarks onEnd={onEnd} />);
+    render(<CoachMarks onEnd={onEnd} />);
     expect(onEnd).toHaveBeenCalled();
   });
 });

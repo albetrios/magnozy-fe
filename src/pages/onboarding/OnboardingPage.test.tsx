@@ -25,7 +25,9 @@ const wizard = {
   exit: vi.fn(),
 };
 
-vi.mock('./hooks/useOnboardingWizard/index.ts', () => ({
+// Only the hook is faked; its pure helpers (`asList`, …) stay real for the steps.
+vi.mock('./hooks/useOnboardingWizard/index.ts', async (importOriginal) => ({
+  ...(await importOriginal<Record<string, unknown>>()),
   useOnboardingWizard: () => wizard,
 }));
 
