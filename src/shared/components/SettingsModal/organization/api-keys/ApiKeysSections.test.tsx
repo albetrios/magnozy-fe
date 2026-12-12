@@ -1,0 +1,200 @@
+import { screen, waitFor, within } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { axe } from 'vitest-axe';
+
+import i18n from '@/lib/i18n/i18n.ts';
+import {
+  SETTINGS_KEYS,
+  SETTINGS_NS,
+} from '@/shared/components/SettingsModal/settings.constants.ts';
+import { useAuthStore } from '@/shared/store/useAuthStore/index.ts';
+import { useOrganizationStore } from '@/shared/store/useOrganizationStore/index.ts';
+import { renderWithProviders } from '@/tests/utils/renderWithProviders.tsx';
+
+/** The copy as the bundle renders it — never the English literal. */
+const copy = (key: string, values?: Record<string, unknown>) =>
+  i18n.t(key, { ns: SETTINGS_NS, lng: 'en', ...values });
+
+const K = SETTINGS_KEYS.panels.integrations.page;
+
+const {
+  useApiKeysMock,
+  createMutateAsync,
+  revokeMutateAsync,
+  rotateMutateAsync,
+  copyMock,
+  notifySuccessMock,
+} = vi.hoisted(() => ({
+  useApiKeysMock: vi.fn(),
+  createMutateAsync: vi.fn(),
+  revokeMutateAsync: vi.fn(),
+  rotateMutateAsync: vi.fn(),
+  copyMock: vi.fn(),
+  notifySuccessMock: vi.fn(),
+}));
+
+vi.mock('@/shared/hooks/useApiKeys/index.ts', () => ({
+  useApiKeys: useApiKeysMock,
+  useCreateApiKey: () => ({ mutateAsync: createMutateAsync, isPending: false }),
+  useRevokeApiKey: () => ({ mutateAsync: revokeMutateAsync }),
+  useRotateApiKey: () => ({ mutateAsync: rotateMutateAsync }),
+}));
+vi.mock('@/shared/hooks/useAssignablePermissions/index.ts', () => ({
+  useAssignablePermissions: () => ({
+    rows: [{ code: 'organization:read', name: 'View Organization', category: 'tenancy' }],
+    isPending: false,
+    isError: false,
+  }),
+}));
+vi.mock('@/lib/sensitive-clipboard.ts', () => ({ copySensitiveText: copyMock }));
+vi.mock('@/shared/notify/index.ts', () => ({
+  notify: { success: notifySuccessMock, error: vi.fn(), info: vi.fn() },
+}));
+
+import { ApiKeysSections } from './ApiKeysSections.tsx';
+
+const KEY = {
+  id: 'key_1',
+  name: 'CI deploy key',
+  prefix: 'sk_live_abc',
+  createdAt: '2026-01-15T00:00:00.000Z',
+};
+
+function keysResult(overrides: Record<string, unknown> = {}) {
+  return {
+    rows: [KEY],
+    isPending: false,
+    isError: false,
+    isSuccess: true,
+    isFetching: false,
+    hasNextPage: false,
+    isFetchingNextPage: false,
+    fetchNextPage: vi.fn(),
+    refetch: vi.fn(),
+    ...overrides,
+  };
+}
+
+function setCanManage(value: boolean) {
+  useAuthStore.setState({
+    user: { id: 'u', email: 'a@b.test', role: 'user' },
+    isAuthenticated: true,
+  });
+  useOrganizationStore.setState({
+    organizationType: 'TEAM',
+    permissions: value ? ['api-key:manage'] : [],
+    permissionsResolved: true,
+  });
+}
+
+async function renderSections() {
+  renderWithProviders(<ApiKeysSections />);
+  await screen.findByTestId('apikeys-list-section');
+}
+
+beforeEach(() => {
+  vi.resetAllMocks();
+  useApiKeysMock.mockReturnValue(keysResult());
+  revokeMutateAsync.mockResolvedValue(undefined);
+  copyMock.mockResolvedValue(true);
+  setCanManage(true);
+});
+
+describe('ApiKeysSections', () => {
+  it('shows a skeleton while the keys load', async () => {
+    useApiKeysMock.mockReturnValue(
+      keysResult({ rows: [], isPending: true, isSuccess: false }),
+    );
+    await renderSections();
+    expect(screen.getByTestId('apikeys-loading')).toBeInTheDocument();
+  });
+
+  it('shows the empty state with no keys', async () => {
+    useApiKeysMock.mockReturnValue(keysResult({ rows: [] }));
+    await renderSections();
+    expect(screen.getByTestId('apikeys-empty')).toHaveTextContent(copy(K.empty));
+  });
+
+  it('offers a retry when the list fails', async () => {
+    const refetch = vi.fn();
+    useApiKeysMock.mockReturnValue(
+      keysResult({ rows: [], isError: true, isSuccess: false, refetch }),
+    );
+    await renderSections();
+    await userEvent.click(
+      within(screen.getByTestId('apikeys-error')).getByRole('button'),
+    );
+    expect(refetch).toHaveBeenCalled();
+  });
+
+  it('gives a manager the create form and row actions', async () => {
+    await renderSections();
+    expect(await axe(document.body)).toHaveNoViolations();
+    expect(screen.getByTestId('apikeys-create')).toBeInTheDocument();
+    expect(screen.getByTestId('apikey-row')).toHaveTextContent('CI deploy key');
+    expect(
+      screen.getByRole('button', { name: copy(K.rotateAria, { name: 'CI deploy key' }) }),
+    ).toBeInTheDocument();
+    expect(screen.getByTestId('apikey-revoke-key_1')).toBeInTheDocument();
+  });
+
+  it('is read-only without api-key:manage', async () => {
+    setCanManage(false);
+    await renderSections();
+    expect(screen.queryByTestId('apikeys-create')).not.toBeInTheDocument();
+    expect(screen.queryByTestId('apikey-revoke-key_1')).not.toBeInTheDocument();
+    expect(screen.queryByTestId('apikey-rotate-key_1')).not.toBeInTheDocument();
+    expect(screen.getByText(copy(K.readOnly))).toBeInTheDocument();
+  });
+
+  it('creates a key and shows its secret once, then copies and closes', async () => {
+    createMutateAsync.mockResolvedValue({
+      ...KEY,
+      id: 'key_2',
+      name: 'Zapier',
+      secret: 'sk_live_secret',
+    });
+    const user = userEvent.setup();
+    await renderSections();
+    const create = screen.getByTestId('apikey-create');
+    expect(create).toBeDisabled();
+    await user.type(screen.getByLabelText(copy(K.nameLabel)), '  Zapier ');
+    await user.click(screen.getByTestId('apikey-expiry-month'));
+    expect(screen.getByTestId('apikey-expiry-month')).toHaveAttribute(
+      'aria-pressed',
+      'true',
+    );
+    await user.click(create);
+    expect(createMutateAsync).toHaveBeenCalledWith({
+      name: 'Zapier',
+      scopes: ['organization:read'],
+      expiresInDays: 30,
+    });
+    const secret = await screen.findByTestId('apikey-secret');
+    expect(within(secret).getByTestId('apikey-secret-value')).toHaveTextContent(
+      'sk_live_secret',
+    );
+    expect(screen.queryByTestId('apikey-secret-cancel')).not.toBeInTheDocument();
+    await user.click(screen.getByTestId('apikey-secret-confirm'));
+    expect(copyMock).toHaveBeenCalledWith('sk_live_secret');
+    expect(notifySuccessMock).toHaveBeenCalledWith(copy(K.copied));
+    await waitFor(() =>
+      expect(screen.queryByTestId('apikey-secret')).not.toBeInTheDocument(),
+    );
+  });
+
+  it('revokes a key after the confirm', async () => {
+    const user = userEvent.setup();
+    await renderSections();
+    await user.click(screen.getByTestId('apikey-revoke-key_1'));
+    expect(
+      await screen.findByText(copy(K.revokeTitle, { name: 'CI deploy key' })),
+    ).toBeInTheDocument();
+    await user.click(screen.getByTestId('apikey-revoke-confirm-confirm'));
+    expect(revokeMutateAsync).toHaveBeenCalledWith('key_1');
+    await waitFor(() =>
+      expect(screen.queryByTestId('apikey-revoke-confirm')).not.toBeInTheDocument(),
+    );
+  });
+});
