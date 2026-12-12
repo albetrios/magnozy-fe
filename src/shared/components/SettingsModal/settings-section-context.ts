@@ -1,18 +1,6 @@
 import { createContext } from 'react';
 
-import type { Tone } from '@/shared/api/app/app-schema.ts';
-
-import type { SettingsScope, SettingsSectionRef } from './settings-sections.ts';
-
-/**
- * The tile tone of each settings scope. The organization's settings are the
- * organization's own, in slate (team, roles); the account's
- * are personal and take stone, the design's fallback tone.
- */
-export const SETTINGS_SCOPE_TONES: Readonly<Record<SettingsScope, Tone>> = {
-  account: 'stone',
-  organization: 'slate',
-};
+import type { SettingsSectionRef } from './settings-sections.ts';
 
 /**
  * The section the content pane shows, handed to its header by the modal so

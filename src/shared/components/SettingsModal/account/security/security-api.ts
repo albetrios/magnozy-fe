@@ -22,7 +22,7 @@ export interface SignInMethod {
 }
 
 /** The OAuth `method_type` (meepzo-be auth-method.constants.ts:25). */
-export const OAUTH_METHOD_TYPE = 'OAUTH';
+const OAUTH_METHOD_TYPE = 'OAUTH';
 
 /** The signed-in person's sign-in ways. */
 export async function listSignInMethods(): Promise<SignInMethod[]> {

@@ -4,8 +4,8 @@ import { useAppQuery } from '@/shared/hooks/useAppQuery/index.ts';
 import * as api from './security-api.ts';
 
 /** Shares StepUpDialog's key so a link/unlink refreshes its factor choice too. */
-export const signInMethodsKey = ['auth', 'auth-methods'] as const;
-export const trustedDevicesKey = ['auth', 'trusted-devices'] as const;
+const signInMethodsKey = ['auth', 'auth-methods'] as const;
+const trustedDevicesKey = ['auth', 'trusted-devices'] as const;
 
 export function useSignInMethods() {
   return useAppQuery({

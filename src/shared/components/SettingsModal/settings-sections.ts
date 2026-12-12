@@ -30,7 +30,7 @@ import {
 export type SettingsScope = 'account' | 'organization';
 
 /** A section of the "You" scope — reachable in every workspace, personal or team. */
-export type AccountScopeSection =
+type AccountScopeSection =
   'profile' | 'account' | 'security' | 'sessions' | 'notifications' | 'appearance';
 
 /**
@@ -38,7 +38,7 @@ export type AccountScopeSection =
  * the workspace scope, D22) and `…/integrations` (now `api-keys`). {@link parseSettingsHash}
  * maps them to their new homes, so an old link — or a caller not yet moved — still lands.
  */
-export type LegacySettingsSectionAlias = 'billing' | 'integrations';
+type LegacySettingsSectionAlias = 'billing' | 'integrations';
 
 /**
  * What a caller may put after `#settings/account/`: a "You" section, or a legacy alias

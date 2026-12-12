@@ -27,9 +27,6 @@ import {
 /** The number of fixed roles the Roles page shows (D17). */
 const FIXED_ROLE_COUNT = 4;
 
-/** The plan the Audit log belongs to (H:7550). */
-export const AUDIT_LOG_PLAN_NAME = 'Studio';
-
 /**
  * What each nav item shows after its label (H:7547–7552): the value column on phones
  * (Profile = your name, Appearance = Light/Dark, Roles = 4, Billing = the plan) and the

@@ -4,7 +4,7 @@ import { SETTINGS_KEYS } from '@/shared/components/SettingsModal/settings.consta
 const R = SETTINGS_KEYS.panels.roles.page;
 
 /** One permission line: its label key and the roles that hold it (H:7747 PERMS). */
-export interface RolePermission {
+interface RolePermission {
   label: string;
   roles: readonly RoleKey[];
 }

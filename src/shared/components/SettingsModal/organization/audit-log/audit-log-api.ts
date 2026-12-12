@@ -22,7 +22,7 @@ export interface AuditEntry {
 }
 
 /** A page size of 50, as the md's Load more (md:settings-audit-log.md:35). */
-export const AUDIT_PAGE_SIZE = 50;
+const AUDIT_PAGE_SIZE = 50;
 
 function nameOf(metadata: unknown): string | null {
   if (metadata && typeof metadata === 'object' && 'name' in metadata) {

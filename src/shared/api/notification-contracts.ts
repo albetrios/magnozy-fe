@@ -107,7 +107,7 @@ export const unreadCountWireSchema = z.object({
 
 /** Delivery channels the UI models. "desktop" is web push (meepzo-be `WEB_PUSH`). */
 
-export type NotificationChannel = 'email' | 'inApp' | 'desktop';
+type NotificationChannel = 'email' | 'inApp' | 'desktop';
 
 /** A single category × channel delivery preference (domain shape). */
 
