@@ -1,13 +1,10 @@
 {
   "title": "Automations",
   "hero": {
-    "live_one": "{{count}} automation",
     "live_other": "{{count}} automations",
-    "lineAnswering_one": "is answering for you.",
     "lineAnswering_other": "are answering for you.",
     "noneLive": "No automations",
     "lineNoneLive": "are live yet.",
-    "runs_one": "{{formatted}} run",
     "runs_other": "{{formatted}} runs",
     "lineRuns": "so far.",
     "sub": "Each card shows what someone sends {{handle}} and what meepzo sends back."
@@ -118,14 +115,12 @@
     "duplicated": "Copy created as a draft",
     "deleted": "Automation deleted",
     "restored": "Automation restored",
-    "locked_one": "You just changed this automation. Try again in {{count}} second.",
     "locked_other": "You just changed this automation. Try again in {{count}} seconds.",
     "viewer": "Viewers can look at automations and audience, but not change anything.",
     "problemsHidden": "Hidden. Problems still show on each card and in the editor."
   },
   "problems": {
     "region": "Automation problems",
-    "title_one": "1 automation needs you",
     "title_other": "{{count}} automations need you",
     "hide": "Hide problems",
     "badge": {

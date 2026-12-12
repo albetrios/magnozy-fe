@@ -89,6 +89,7 @@
       "mfaOn": "Zwei-Faktor-Authentifizierung ist aktiv",
       "mfaOff": "Zwei-Faktor-Authentifizierung ist aus",
       "passkeysOn": "{{count}} Passkey registriert",
+      "passkeysOn_one": "{{count}} passkeys registered",
       "passkeysOn_other": "{{count}} Passkeys registriert",
       "passkeysOff": "Keine Passkeys registriert",
       "idleProtection": "Automatische Abmeldung bei Inaktivität ist aktiv"
@@ -303,6 +304,7 @@
       "loadMore": "Mehr laden",
       "systemBadge": "System",
       "memberCount": "{{count}} Mitglied",
+      "memberCount_one": "{{count}} members",
       "memberCount_other": "{{count}} Mitglieder",
       "actionsAria": "Aktionen für {{name}}",
       "editAction": "Rolle bearbeiten",

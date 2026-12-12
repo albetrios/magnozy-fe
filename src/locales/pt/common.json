@@ -1,8 +1,25 @@
 {
+  "a11y": {
+    "close": "Fechar",
+    "loading": "Carregando",
+    "loadingNamed": "A carregar {{name}}…",
+    "loadingPage": "Carregando página",
+    "toggleTheme": "Alternar tema",
+    "rowsPerPage": "Linhas por página",
+    "goFirstPage": "Ir para a primeira página",
+    "goPreviousPage": "Ir para a página anterior",
+    "goNextPage": "Ir para a próxima página",
+    "goLastPage": "Ir para a última página",
+    "selectAll": "Selecionar tudo",
+    "copyAccountId": "Copiar ID da conta",
+    "onboardingProgress": "Progresso da integração",
+    "mode": "Modo"
+  },
   "language": {
     "openAria": "Idioma e configurações regionais",
     "heading": "Idioma",
     "description": "O texto da interface segue o idioma escolhido. Datas, números e moeda têm os próprios cartões abaixo.",
+    "directionDescription": "Força o layout da esquerda para a direita ou da direita para a esquerda neste dispositivo.",
     "en": "English",
     "es": "Español",
     "zh": "中文",
@@ -13,8 +30,7 @@
     "ar": "العربية",
     "hi": "हिन्दी",
     "ko": "한국어",
-    "it": "Italiano",
-    "directionDescription": "Força o layout da esquerda para a direita ou da direita para a esquerda neste dispositivo."
+    "it": "Italiano"
   },
   "formatLocale": {
     "heading": "Região de formato",
@@ -26,8 +42,8 @@
   },
   "timeZone": {
     "heading": "Fuso horário",
-    "preview": "Fuso horário: {{value}}",
-    "device": "Fuso horário do dispositivo"
+    "device": "Fuso horário do dispositivo",
+    "preview": "Fuso horário: {{value}}"
   },
   "dateFormat": {
     "heading": "Formato de data e hora",
@@ -53,12 +69,12 @@
   },
   "numberStyle": {
     "heading": "Formato numérico",
+    "description": "Saída de números e moeda — independente do idioma da interface.",
     "auto": "Padrão do idioma",
     "standard": "Agrupado",
     "compact": "Compacto (1,2 M)",
     "engineering": "Engenharia",
-    "scientific": "Científico",
-    "description": "Saída de números e moeda — independente do idioma da interface."
+    "scientific": "Científico"
   },
   "currencyDisplay": {
     "heading": "Exibição da moeda",
@@ -72,10 +88,10 @@
     "heading": "Moeda de pré-visualização"
   },
   "direction": {
-    "ltr": "Da esquerda para a direita",
-    "rtl": "Da direita para a esquerda",
     "heading": "Direção do texto",
-    "auto": "Seguir o idioma"
+    "auto": "Seguir o idioma",
+    "ltr": "Da esquerda para a direita",
+    "rtl": "Da direita para a esquerda"
   },
   "firstDay": {
     "saturday": "Sábado",
@@ -110,22 +126,6 @@
     "filteredTitle": "Nenhum resultado",
     "filteredHint": "Nada corresponde a estes filtros. Limpe-os para ver tudo novamente.",
     "clearFilters": "Limpar filtros"
-  },
-  "a11y": {
-    "close": "Fechar",
-    "loading": "Carregando",
-    "loadingNamed": "A carregar {{name}}…",
-    "loadingPage": "Carregando página",
-    "toggleTheme": "Alternar tema",
-    "rowsPerPage": "Linhas por página",
-    "goFirstPage": "Ir para a primeira página",
-    "goPreviousPage": "Ir para a página anterior",
-    "goNextPage": "Ir para a próxima página",
-    "goLastPage": "Ir para a última página",
-    "selectAll": "Selecionar tudo",
-    "copyAccountId": "Copiar ID da conta",
-    "onboardingProgress": "Progresso da integração",
-    "mode": "Modo"
   },
   "appearance": {
     "themeTitle": "Tema",
@@ -255,15 +255,12 @@
   },
   "splash": {
     "label": "Carregando {{productName}}",
-    "greeting": {
-      "morning": "Bom dia, {{name}}",
-      "afternoon": "Boa tarde, {{name}}",
-      "evening": "Boa noite, {{name}}"
-    },
-    "ticker": {
-      "opening": "Abrindo a agenda de {{weekday}}",
-      "syncing": "Sincronizando seu espaço de trabalho",
-      "ready": "Tudo pronto"
+    "title": "Getting your automations ready…",
+    "sub": "This usually takes a second.",
+    "slow": "Still working… this is taking longer than usual.",
+    "timeout": {
+      "message": "This is taking too long. Reload to try again.",
+      "reload": "Reload"
     },
     "offline": {
       "message": "Não foi possível acessar {{productName}} · verifique a conexão com a internet",

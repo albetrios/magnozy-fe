@@ -181,15 +181,45 @@
     },
     "profileUpdated": "Profil mis à jour"
   },
-  "suspended": {
-    "title": "Organisation suspendue",
-    "message": "Cette organisation est actuellement suspendue. Contactez un administrateur pour vérifier la facturation, ou basculez vers une autre organisation.",
-    "switchOrganization": "Changer d'organisation"
-  },
   "public": {
     "status": "Erreur {{status}}",
     "missingTitle": "Impossible de trouver cette page",
     "goBack": "Retour",
     "brokenLabel": "Un problème est survenu"
+  },
+  "status": {
+    "askEyebrow": "You asked",
+    "replyEyebrow": "meepzo replies",
+    "backToAutomations": "Back to automations",
+    "backToSignIn": "Back to sign in",
+    "notFound": {
+      "ghost": "404",
+      "ask": "“take me to that page”",
+      "title": "Page not found",
+      "body": "We couldn't find what you're looking for. It may have moved or never existed."
+    },
+    "noAccess": {
+      "ghost": "403",
+      "ask": "“let me in”",
+      "title": "You don't have access",
+      "body": "You're signed in, but this area needs a permission your role doesn't have. Ask a workspace admin for access."
+    },
+    "error": {
+      "ghost": "500",
+      "ask": "“load this page”",
+      "title": "Something went wrong",
+      "body": "That's on us, not you. Reload to try again. If it keeps happening, your automations are still running in the background.",
+      "reload": "Reload",
+      "tryAgain": "Try again"
+    },
+    "paused": {
+      "ghost": "II",
+      "ask": "“open my workspace”",
+      "title": "This workspace is paused",
+      "body": "An admin or a billing issue put it on hold, so its automations are paused. They start again as soon as it's reactivated.",
+      "switchWorkspace": "Switch workspace",
+      "contactSupport": "Contact support",
+      "openBilling": "Open billing"
+    }
   }
 }

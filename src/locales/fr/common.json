@@ -1,8 +1,25 @@
 {
+  "a11y": {
+    "close": "Fermer",
+    "loading": "Chargement",
+    "loadingNamed": "Chargement de {{name}}…",
+    "loadingPage": "Chargement de la page",
+    "toggleTheme": "Changer de thème",
+    "rowsPerPage": "Lignes par page",
+    "goFirstPage": "Première page",
+    "goPreviousPage": "Page précédente",
+    "goNextPage": "Page suivante",
+    "goLastPage": "Dernière page",
+    "selectAll": "Tout sélectionner",
+    "copyAccountId": "Copier l’ID du compte",
+    "onboardingProgress": "Progression de l’intégration",
+    "mode": "Mode"
+  },
   "language": {
     "openAria": "Langue et paramètres régionaux",
     "heading": "Langue",
     "description": "Les libellés de l’interface suivent la langue choisie. Dates, nombres et devise ont leurs propres cartes ci-dessous.",
+    "directionDescription": "Force la mise en page de gauche à droite ou de droite à gauche sur cet appareil.",
     "en": "English",
     "es": "Español",
     "zh": "中文",
@@ -13,8 +30,7 @@
     "ar": "العربية",
     "hi": "हिन्दी",
     "ko": "한국어",
-    "it": "Italiano",
-    "directionDescription": "Force la mise en page de gauche à droite ou de droite à gauche sur cet appareil."
+    "it": "Italiano"
   },
   "formatLocale": {
     "heading": "Région de formatage",
@@ -26,8 +42,8 @@
   },
   "timeZone": {
     "heading": "Fuseau horaire",
-    "preview": "Fuseau horaire : {{value}}",
-    "device": "Fuseau horaire de l’appareil"
+    "device": "Fuseau horaire de l’appareil",
+    "preview": "Fuseau horaire : {{value}}"
   },
   "dateFormat": {
     "heading": "Format de date et d’heure",
@@ -53,12 +69,12 @@
   },
   "numberStyle": {
     "heading": "Format des nombres",
+    "description": "Affichage des nombres et de la devise — indépendant de la langue de l’interface.",
     "auto": "Par défaut de la langue",
     "standard": "Groupé",
     "compact": "Compact (1,2 M)",
     "engineering": "Ingénierie",
-    "scientific": "Scientifique",
-    "description": "Affichage des nombres et de la devise — indépendant de la langue de l’interface."
+    "scientific": "Scientifique"
   },
   "currencyDisplay": {
     "heading": "Affichage de la devise",
@@ -72,10 +88,10 @@
     "heading": "Devise d’aperçu"
   },
   "direction": {
-    "ltr": "De gauche à droite",
-    "rtl": "De droite à gauche",
     "heading": "Sens du texte",
-    "auto": "Suivre la langue"
+    "auto": "Suivre la langue",
+    "ltr": "De gauche à droite",
+    "rtl": "De droite à gauche"
   },
   "firstDay": {
     "saturday": "Samedi",
@@ -110,22 +126,6 @@
     "filteredTitle": "Aucun résultat",
     "filteredHint": "Rien ne correspond à ces filtres. Effacez-les pour tout revoir.",
     "clearFilters": "Effacer les filtres"
-  },
-  "a11y": {
-    "close": "Fermer",
-    "loading": "Chargement",
-    "loadingNamed": "Chargement de {{name}}…",
-    "loadingPage": "Chargement de la page",
-    "toggleTheme": "Changer de thème",
-    "rowsPerPage": "Lignes par page",
-    "goFirstPage": "Première page",
-    "goPreviousPage": "Page précédente",
-    "goNextPage": "Page suivante",
-    "goLastPage": "Dernière page",
-    "selectAll": "Tout sélectionner",
-    "copyAccountId": "Copier l’ID du compte",
-    "onboardingProgress": "Progression de l’intégration",
-    "mode": "Mode"
   },
   "appearance": {
     "themeTitle": "Thème",
@@ -255,15 +255,12 @@
   },
   "splash": {
     "label": "Chargement de {{productName}}",
-    "greeting": {
-      "morning": "Bonjour, {{name}}",
-      "afternoon": "Bon après-midi, {{name}}",
-      "evening": "Bonsoir, {{name}}"
-    },
-    "ticker": {
-      "opening": "Ouverture du planning de {{weekday}}",
-      "syncing": "Synchronisation de votre espace de travail",
-      "ready": "Tout est prêt"
+    "title": "Getting your automations ready…",
+    "sub": "This usually takes a second.",
+    "slow": "Still working… this is taking longer than usual.",
+    "timeout": {
+      "message": "This is taking too long. Reload to try again.",
+      "reload": "Reload"
     },
     "offline": {
       "message": "Impossible de joindre {{productName}} · vérifiez la connexion internet",

@@ -68,6 +68,19 @@
       "switchOrganization": "切换到 {{name}}",
       "currentOrganization": "{{name}}（当前）"
     },
+    "shortcuts": {
+      "title": "键盘快捷键",
+      "description": "导航与操作的快速参考。",
+      "commandPalette": "打开命令面板",
+      "showShortcuts": "显示键盘快捷键",
+      "showShortcutsAlt": "显示快捷键（备用）",
+      "jumpToSection": "跳转到版块",
+      "listSearch": "搜索列表",
+      "listRows": "下一行或上一行（列表中）",
+      "closeDialog": "关闭对话框",
+      "saveForm": "保存当前打开的表单",
+      "dictate": "在当前输入框中语音输入"
+    },
     "planAccess": {
       "grace": "你的工作区方案未激活。记录将于 {{date}} 变为只读。",
       "readOnly": "只读——你的工作区方案未激活，因此无法更改记录。请选择方案以解锁。",
@@ -88,19 +101,6 @@
       "staySignedIn": "保持登录",
       "signingOut": "正在退出登录…",
       "signingOutDescription": "正在安全地结束您的会话，随后将转到登录页面。"
-    },
-    "shortcuts": {
-      "title": "键盘快捷键",
-      "description": "导航与操作的快速参考。",
-      "commandPalette": "打开命令面板",
-      "showShortcuts": "显示键盘快捷键",
-      "showShortcutsAlt": "显示快捷键（备用）",
-      "jumpToSection": "跳转到版块",
-      "listSearch": "搜索列表",
-      "listRows": "下一行或上一行（列表中）",
-      "closeDialog": "关闭对话框",
-      "saveForm": "保存当前打开的表单",
-      "dictate": "在当前输入框中语音输入"
     },
     "orgCreate": {
       "namePlaceholder": "Acme Inc.",

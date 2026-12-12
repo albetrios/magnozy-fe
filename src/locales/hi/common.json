@@ -1,8 +1,25 @@
 {
+  "a11y": {
+    "close": "बंद करें",
+    "loading": "लोड हो रहा है",
+    "loadingNamed": "{{name}} लोड हो रहा है…",
+    "loadingPage": "पेज लोड हो रहा है",
+    "toggleTheme": "थीम बदलें",
+    "rowsPerPage": "प्रति पृष्ठ पंक्तियाँ",
+    "goFirstPage": "पहला पृष्ठ",
+    "goPreviousPage": "पिछला पृष्ठ",
+    "goNextPage": "अगला पृष्ठ",
+    "goLastPage": "अंतिम पृष्ठ",
+    "selectAll": "सभी चुनें",
+    "copyAccountId": "खाता ID कॉपी करें",
+    "onboardingProgress": "ऑनबोर्डिंग प्रगति",
+    "mode": "मोड"
+  },
   "language": {
     "openAria": "भाषा और क्षेत्रीय सेटिंग",
     "heading": "भाषा",
     "description": "UI पाठ आपके चुने हुए भाषा का अनुसरण करता है। तिथि, संख्या और मुद्रा के कार्ड नीचे हैं।",
+    "directionDescription": "इस डिवाइस पर बाएँ-से-दाएँ या दाएँ-से-बाएँ लेआउट बाध्य करें।",
     "en": "English",
     "es": "Español",
     "zh": "中文",
@@ -13,8 +30,7 @@
     "ar": "العربية",
     "hi": "हिन्दी",
     "ko": "한국어",
-    "it": "Italiano",
-    "directionDescription": "इस डिवाइस पर बाएँ-से-दाएँ या दाएँ-से-बाएँ लेआउट बाध्य करें।"
+    "it": "Italiano"
   },
   "formatLocale": {
     "heading": "क्षेत्रीय प्रारूप",
@@ -26,8 +42,8 @@
   },
   "timeZone": {
     "heading": "समय क्षेत्र",
-    "preview": "समय क्षेत्र: {{value}}",
-    "device": "डिवाइस समय क्षेत्र"
+    "device": "डिवाइस समय क्षेत्र",
+    "preview": "समय क्षेत्र: {{value}}"
   },
   "dateFormat": {
     "heading": "तिथि और समय प्रारूप",
@@ -53,12 +69,12 @@
   },
   "numberStyle": {
     "heading": "संख्या प्रारूप",
+    "description": "संख्या और मुद्रा आउटपुट — UI भाषा से स्वतंत्र।",
     "auto": "लोकेल डिफ़ॉल्ट",
     "standard": "समूहित",
     "compact": "संक्षिप्त (1.2M)",
     "engineering": "इंजीनियरिंग",
-    "scientific": "वैज्ञानिक",
-    "description": "संख्या और मुद्रा आउटपुट — UI भाषा से स्वतंत्र।"
+    "scientific": "वैज्ञानिक"
   },
   "currencyDisplay": {
     "heading": "मुद्रा प्रदर्शन",
@@ -72,10 +88,10 @@
     "heading": "पूर्वावलोकन मुद्रा"
   },
   "direction": {
-    "ltr": "बाएँ से दाएँ",
-    "rtl": "दाएँ से बाएँ",
     "heading": "पाठ दिशा",
-    "auto": "भाषा का पालन करें"
+    "auto": "भाषा का पालन करें",
+    "ltr": "बाएँ से दाएँ",
+    "rtl": "दाएँ से बाएँ"
   },
   "firstDay": {
     "saturday": "शनिवार",
@@ -110,22 +126,6 @@
     "filteredTitle": "कोई मेल नहीं",
     "filteredHint": "इन फ़िल्टर से कुछ भी मेल नहीं खाता। सब कुछ फिर से देखने के लिए इन्हें हटाएँ।",
     "clearFilters": "फ़िल्टर हटाएँ"
-  },
-  "a11y": {
-    "close": "बंद करें",
-    "loading": "लोड हो रहा है",
-    "loadingNamed": "{{name}} लोड हो रहा है…",
-    "loadingPage": "पेज लोड हो रहा है",
-    "toggleTheme": "थीम बदलें",
-    "rowsPerPage": "प्रति पृष्ठ पंक्तियाँ",
-    "goFirstPage": "पहला पृष्ठ",
-    "goPreviousPage": "पिछला पृष्ठ",
-    "goNextPage": "अगला पृष्ठ",
-    "goLastPage": "अंतिम पृष्ठ",
-    "selectAll": "सभी चुनें",
-    "copyAccountId": "खाता ID कॉपी करें",
-    "onboardingProgress": "ऑनबोर्डिंग प्रगति",
-    "mode": "मोड"
   },
   "appearance": {
     "themeTitle": "थीम",
@@ -252,15 +252,12 @@
   },
   "splash": {
     "label": "{{productName}} लोड हो रहा है",
-    "greeting": {
-      "morning": "सुप्रभात, {{name}}",
-      "afternoon": "शुभ दोपहर, {{name}}",
-      "evening": "शुभ संध्या, {{name}}"
-    },
-    "ticker": {
-      "opening": "{{weekday}} का शेड्यूल खोला जा रहा है",
-      "syncing": "आपका वर्कस्पेस सिंक हो रहा है",
-      "ready": "सब तैयार है"
+    "title": "Getting your automations ready…",
+    "sub": "This usually takes a second.",
+    "slow": "Still working… this is taking longer than usual.",
+    "timeout": {
+      "message": "This is taking too long. Reload to try again.",
+      "reload": "Reload"
     },
     "offline": {
       "message": "{{productName}} से कनेक्ट नहीं हो पा रहा · इंटरनेट कनेक्शन जाँचें",

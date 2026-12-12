@@ -1,8 +1,25 @@
 {
+  "a11y": {
+    "close": "Schließen",
+    "loading": "Wird geladen",
+    "loadingNamed": "{{name}} wird geladen…",
+    "loadingPage": "Seite wird geladen",
+    "toggleTheme": "Design umschalten",
+    "rowsPerPage": "Zeilen pro Seite",
+    "goFirstPage": "Zur ersten Seite",
+    "goPreviousPage": "Zur vorherigen Seite",
+    "goNextPage": "Zur nächsten Seite",
+    "goLastPage": "Zur letzten Seite",
+    "selectAll": "Alle auswählen",
+    "copyAccountId": "Konto-ID kopieren",
+    "onboardingProgress": "Onboarding-Fortschritt",
+    "mode": "Modus"
+  },
   "language": {
     "openAria": "Sprache und regionale Einstellungen",
     "heading": "Sprache",
     "description": "UI-Texte folgen der gewählten Sprache. Datum, Zahlen und Währung haben eigene Karten darunter.",
+    "directionDescription": "Erzwingt Links-nach-rechts- oder Rechts-nach-links-Layout auf diesem Gerät.",
     "en": "English",
     "es": "Español",
     "zh": "中文",
@@ -13,8 +30,7 @@
     "ar": "العربية",
     "hi": "हिन्दी",
     "ko": "한국어",
-    "it": "Italiano",
-    "directionDescription": "Erzwingt Links-nach-rechts- oder Rechts-nach-links-Layout auf diesem Gerät."
+    "it": "Italiano"
   },
   "formatLocale": {
     "heading": "Regionales Format",
@@ -26,8 +42,8 @@
   },
   "timeZone": {
     "heading": "Zeitzone",
-    "preview": "Zeitzone: {{value}}",
-    "device": "Gerätezeitzone"
+    "device": "Gerätezeitzone",
+    "preview": "Zeitzone: {{value}}"
   },
   "dateFormat": {
     "heading": "Datums- und Zeitformat",
@@ -53,12 +69,12 @@
   },
   "numberStyle": {
     "heading": "Zahlenformat",
+    "description": "Zahlen- und Währungsausgabe — unabhängig von der UI-Sprache.",
     "auto": "Sprachstandard",
     "standard": "Gruppiert",
     "compact": "Kompakt (1,2 Mio.)",
     "engineering": "Technisch",
-    "scientific": "Wissenschaftlich",
-    "description": "Zahlen- und Währungsausgabe — unabhängig von der UI-Sprache."
+    "scientific": "Wissenschaftlich"
   },
   "currencyDisplay": {
     "heading": "Währungsanzeige",
@@ -72,10 +88,10 @@
     "heading": "Vorschau-Währung"
   },
   "direction": {
-    "ltr": "Von links nach rechts",
-    "rtl": "Von rechts nach links",
     "heading": "Textrichtung",
-    "auto": "Sprache folgen"
+    "auto": "Sprache folgen",
+    "ltr": "Von links nach rechts",
+    "rtl": "Von rechts nach links"
   },
   "firstDay": {
     "saturday": "Samstag",
@@ -110,22 +126,6 @@
     "filteredTitle": "Keine Treffer",
     "filteredHint": "Nichts entspricht diesen Filtern. Setze sie zurück, um wieder alles zu sehen.",
     "clearFilters": "Filter zurücksetzen"
-  },
-  "a11y": {
-    "close": "Schließen",
-    "loading": "Wird geladen",
-    "loadingNamed": "{{name}} wird geladen…",
-    "loadingPage": "Seite wird geladen",
-    "toggleTheme": "Design umschalten",
-    "rowsPerPage": "Zeilen pro Seite",
-    "goFirstPage": "Zur ersten Seite",
-    "goPreviousPage": "Zur vorherigen Seite",
-    "goNextPage": "Zur nächsten Seite",
-    "goLastPage": "Zur letzten Seite",
-    "selectAll": "Alle auswählen",
-    "copyAccountId": "Konto-ID kopieren",
-    "onboardingProgress": "Onboarding-Fortschritt",
-    "mode": "Modus"
   },
   "appearance": {
     "themeTitle": "Design",
@@ -252,15 +252,12 @@
   },
   "splash": {
     "label": "{{productName}} wird geladen",
-    "greeting": {
-      "morning": "Guten Morgen, {{name}}",
-      "afternoon": "Guten Tag, {{name}}",
-      "evening": "Guten Abend, {{name}}"
-    },
-    "ticker": {
-      "opening": "Terminplan für {{weekday}} wird geöffnet",
-      "syncing": "Arbeitsbereich wird synchronisiert",
-      "ready": "Alles bereit"
+    "title": "Getting your automations ready…",
+    "sub": "This usually takes a second.",
+    "slow": "Still working… this is taking longer than usual.",
+    "timeout": {
+      "message": "This is taking too long. Reload to try again.",
+      "reload": "Reload"
     },
     "offline": {
       "message": "{{productName}} nicht erreichbar · Internetverbindung prüfen",

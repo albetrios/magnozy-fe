@@ -2,5 +2,9 @@
   "title": "仪表板",
   "empty": {
     "description": "这里还没有内容。你的组织概览将显示在这里。"
+  },
+  "automations": {
+    "title": "Automations",
+    "empty": "Your automations will show up here."
   }
 }
