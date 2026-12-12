@@ -1,0 +1,270 @@
+import type { ReactNode } from 'react';
+import { useTranslation } from 'react-i18next';
+
+import { cn } from '@/lib/utils.ts';
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuRadioGroup,
+  DropdownMenuRadioItem,
+  DropdownMenuTrigger,
+} from '@/shared/components/ui/dropdown-menu.tsx';
+import {
+  ArrowUpDown,
+  ChevronDown,
+  HeartPulse,
+  Plus,
+  Search,
+  X,
+} from '@/shared/icons/index.ts';
+
+import {
+  AUTOMATIONS_KEYS as KEYS,
+  AUTOMATIONS_NS,
+  AUTOMATIONS_TEST_IDS as IDS,
+} from '../../automations.constants.ts';
+import type { StatusCounts } from '../../automations.model.ts';
+import {
+  HEALTH_FILTERS,
+  type HealthFilter,
+  SORT_VALUES,
+  type SortValue,
+  STATUS_FILTERS,
+  type StatusFilter,
+} from '../../automations.search.ts';
+
+export interface ControlRailProps {
+  status: StatusFilter | undefined;
+  health: HealthFilter | undefined;
+  sort: SortValue;
+  query: string;
+  counts: StatusCounts;
+  /** Some automation has an open problem — the health control shows a red dot while on Any. */
+  hasProblems: boolean;
+  /** Owner / Admin / Editor: the rail carries "New automation". */
+  canCreate: boolean;
+  onStatus: (value: StatusFilter | undefined) => void;
+  onHealth: (value: HealthFilter | undefined) => void;
+  onSort: (value: SortValue) => void;
+  onQuery: (value: string) => void;
+  onNew: () => void;
+}
+
+/**
+ * The list's control rail (automations.md › Control rail, H:1950): status dropdown with
+ * counts and a clear ×, the health and sort icon-selects (44×44, a native select inside), the
+ * search, and "New automation" (butter CTA with the hard shadow). Every value lives in the URL.
+ * On phones the search takes the row and the CTA leaves for the dock "+".
+ */
+export function ControlRail(props: ControlRailProps) {
+  const { t } = useTranslation(AUTOMATIONS_NS);
+  const { status, health, sort, query, counts, hasProblems, canCreate } = props;
+  const statusLabel = t(KEYS.rail.status(status ?? 'all'));
+  const healthLabel = t(KEYS.rail.health(health ?? 'any'));
+  const sortLabel = t(KEYS.rail.sort(sort));
+  const healthDot = healthDotOf(health, hasProblems);
+  const statusRows = STATUS_FILTERS.filter(
+    (value) => value !== 'stopped' || counts.stopped > 0 || status === 'stopped',
+  );
+
+  return (
+    <div className="-mx-2 my-2.5 flex flex-wrap items-center gap-3 p-2">
+      <div
+        data-on={status ? '1' : '0'}
+        data-slot="filter"
+        className={cn(
+          'flex h-11 items-center rounded-xl border transition-colors duration-180',
+          status
+            ? 'bg-tone-lavender text-tone-lavender-foreground border-transparent'
+            : 'bg-card',
+        )}
+      >
+        <DropdownMenu>
+          <DropdownMenuTrigger asChild>
+            <button
+              type="button"
+              data-testid={IDS.statusFilter}
+              aria-label={t(KEYS.rail.statusAria, {
+                label: statusLabel,
+                count: counts[status ?? 'all'],
+              })}
+              data-slot="filter-trigger"
+              className="hover:bg-accent/60 flex h-full items-center gap-2 rounded-xl ps-3.5 pe-2.5 text-[0.84375rem] font-semibold whitespace-nowrap outline-none active:scale-97 data-[state=open]:[&_svg]:rotate-180"
+            >
+              <span>{statusLabel}</span>
+              <span
+                data-slot="pill"
+                className="bg-muted text-muted-foreground rounded-full px-1.5 font-mono text-[0.6875rem]"
+              >
+                {counts[status ?? 'all']}
+              </span>
+              <ChevronDown aria-hidden className="size-3.5 transition-transform" />
+            </button>
+          </DropdownMenuTrigger>
+          <DropdownMenuContent
+            align="start"
+            aria-label={t(KEYS.rail.statusMenu)}
+            className="w-50 rounded-xl p-1"
+          >
+            <DropdownMenuRadioGroup
+              value={status ?? 'all'}
+              onValueChange={(value) =>
+                props.onStatus(STATUS_FILTERS.find((filter) => filter === value))
+              }
+            >
+              {(['all', ...statusRows] as const).map((value) => (
+                <DropdownMenuRadioItem
+                  key={value}
+                  value={value}
+                  data-testid={IDS.statusOption(value)}
+                >
+                  <span className="flex-1">{t(KEYS.rail.status(value))}</span>
+                  <span className="text-muted-foreground font-mono text-xs">
+                    {counts[value]}
+                  </span>
+                </DropdownMenuRadioItem>
+              ))}
+            </DropdownMenuRadioGroup>
+          </DropdownMenuContent>
+        </DropdownMenu>
+        {status ? (
+          <button
+            type="button"
+            data-testid={IDS.statusClear}
+            data-slot="icon-button"
+            aria-label={t(KEYS.rail.showAll)}
+            title={t(KEYS.rail.showAll)}
+            onClick={() => props.onStatus(undefined)}
+            className="hover:bg-foreground/8 me-1 flex size-8 items-center justify-center rounded-lg outline-none"
+          >
+            <X aria-hidden className="size-4" />
+          </button>
+        ) : null}
+      </div>
+
+      <IconSelect
+        testId={IDS.healthFilter}
+        icon={<HeartPulse aria-hidden className="size-4.25" />}
+        label={t(KEYS.rail.healthAria, { value: healthLabel })}
+        tip={t(healthDot === 'alert' ? KEYS.rail.healthTipAlert : KEYS.rail.healthTip, {
+          value: healthLabel,
+        })}
+        dot={healthDot}
+        value={health ?? 'any'}
+        options={(['any', ...HEALTH_FILTERS] as const).map((value) => ({
+          value,
+          label: t(KEYS.rail.health(value)),
+        }))}
+        onChange={(value) =>
+          props.onHealth(HEALTH_FILTERS.find((filter) => filter === value))
+        }
+      />
+      <IconSelect
+        testId={IDS.sort}
+        icon={<ArrowUpDown aria-hidden className="size-4.25" />}
+        label={t(KEYS.rail.sortAria, { value: sortLabel })}
+        tip={t(KEYS.rail.sortTip, { value: sortLabel })}
+        dot={sort === 'newest' ? 'off' : 'on'}
+        value={sort}
+        options={SORT_VALUES.map((value) => ({ value, label: t(KEYS.rail.sort(value)) }))}
+        onChange={(value) =>
+          props.onSort(SORT_VALUES.find((item) => item === value) ?? 'newest')
+        }
+      />
+
+      <div className="relative ms-auto min-w-47.5 flex-[0_1_18.75rem] max-md:order-first max-md:ms-0 max-md:flex-[1_1_100%]">
+        <Search
+          aria-hidden
+          className="text-muted-foreground pointer-events-none absolute start-3 top-1/2 size-4 -translate-y-1/2"
+        />
+        <input
+          type="search"
+          value={query}
+          onChange={(event) => props.onQuery(event.target.value)}
+          placeholder={t(KEYS.rail.search)}
+          aria-label={t(KEYS.rail.search)}
+          data-testid={IDS.search}
+          data-slot="input"
+          maxLength={100}
+          className="bg-card border-input focus-visible:border-primary min-h-11 w-full rounded-md border py-2 ps-8 pe-3 text-sm outline-none"
+        />
+      </div>
+
+      {canCreate ? (
+        <button
+          type="button"
+          onClick={props.onNew}
+          data-testid={IDS.new}
+          data-slot="button"
+          className="bg-tone-butter border-hard text-tone-butter-foreground focus-visible:outline-link inline-flex min-h-11 shrink-0 items-center gap-1.75 rounded-lg border-[1.5px] px-3 text-sm font-bold whitespace-nowrap shadow-(--elevation-hard) focus-visible:outline-2 focus-visible:outline-offset-3 max-md:hidden"
+        >
+          <Plus aria-hidden className="size-4.25" />
+          {t(KEYS.rail.new)}
+        </button>
+      ) : null}
+    </div>
+  );
+}
+
+/** Pure: the health control's dot — lilac when set, red when problems wait under Any. */
+function healthDotOf(
+  health: HealthFilter | undefined,
+  hasProblems: boolean,
+): IconSelectDot {
+  if (health) return 'on';
+  return hasProblems ? 'alert' : 'off';
+}
+
+type IconSelectDot = 'on' | 'off' | 'alert';
+
+function IconSelect({
+  testId,
+  icon,
+  label,
+  tip,
+  dot,
+  value,
+  options,
+  onChange,
+}: {
+  testId: string;
+  icon: ReactNode;
+  label: string;
+  tip: string;
+  dot: IconSelectDot;
+  value: string;
+  options: { value: string; label: string }[];
+  onChange: (value: string) => void;
+}) {
+  return (
+    <div
+      title={tip}
+      data-dot={dot}
+      data-slot="icon-select"
+      className={cn(
+        'relative inline-flex size-11 flex-none cursor-pointer items-center justify-center rounded-lg shadow-(--elevation-control) transition-colors duration-180 active:scale-95',
+        'has-[select:focus-visible]:ring-ring/40 has-[select:focus-visible]:ring-3',
+        dot === 'on'
+          ? 'bg-tone-lavender text-tone-lavender-foreground'
+          : 'bg-card text-foreground hover:bg-foreground/8',
+        dot === 'alert' &&
+          'before:bg-destructive before:ring-card before:absolute before:end-2.25 before:top-2.25 before:size-2 before:rounded-full before:ring-2',
+      )}
+    >
+      {icon}
+      <select
+        data-testid={testId}
+        aria-label={label}
+        value={value}
+        onChange={(event) => onChange(event.target.value)}
+        className="absolute inset-0 size-full cursor-pointer opacity-0"
+      >
+        {options.map((option) => (
+          <option key={option.value} value={option.value}>
+            {option.label}
+          </option>
+        ))}
+      </select>
+    </div>
+  );
+}

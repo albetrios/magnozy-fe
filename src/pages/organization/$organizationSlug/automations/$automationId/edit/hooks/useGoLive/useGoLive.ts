@@ -1,0 +1,92 @@
+import { useQueryClient } from '@tanstack/react-query';
+import { useState } from 'react';
+import { useTranslation } from 'react-i18next';
+
+import { notify } from '@/shared/notify/index.ts';
+
+import { automationKeys } from '../../../../shared/automation-api.ts';
+import { useAutomationStatusActions } from '../../../../shared/hooks/useAutomationStatusActions/index.ts';
+import { BUILDER_KEYS as KEYS, BUILDER_NS } from '../../edit.constants.ts';
+import type { AutomationDetail } from '../../edit.contracts.ts';
+import type { BuilderStep } from '../../edit.rail.ts';
+import type { BuilderIssue } from '../../edit.validation.ts';
+import { isFirstLiveOf } from './go-live.model.ts';
+
+export interface GoLiveOptions {
+  detail: AutomationDetail | null;
+  name: string;
+  /** The current go-live problems; the first one is named instead of asking. */
+  issues: readonly BuilderIssue[];
+  /** Saves unsaved edits first, quietly (no toast, no move to the new id yet). */
+  saveQuietly: () => Promise<AutomationDetail | null>;
+  /** Whether there are unsaved edits (or nothing saved yet). */
+  needsSave: boolean;
+  jump: (step: BuilderStep | 'trigger') => void;
+  /** A first save that could not go live still moves to the new id. */
+  onCreated: (detail: AutomationDetail) => void;
+  /** After the confetti: back to the list (D6). */
+  onDone: () => void;
+}
+
+/**
+ * Go live from the builder (D6): the header button (footer ≤767) names the first problem and
+ * jumps to it, else asks to confirm; confirming saves unsaved edits, goes live, plays the
+ * confetti, then returns to the list. Pause sends follow-ups already on the way (`keep`).
+ */
+export function useGoLive(options: GoLiveOptions) {
+  const { t } = useTranslation(BUILDER_NS);
+  const queryClient = useQueryClient();
+  const actions = useAutomationStatusActions();
+  const [asking, setAsking] = useState(false);
+  const [celebrating, setCelebrating] = useState(false);
+
+  const request = () => {
+    const first = options.issues[0];
+    if (first) {
+      notify.error(t(KEYS.issue(first.key), first.params));
+      options.jump(first.step);
+      return;
+    }
+    setAsking(true);
+  };
+
+  const confirm = async () => {
+    const saved = options.needsSave ? await options.saveQuietly() : options.detail;
+    if (!saved) return;
+    const created = options.detail === null;
+    const lists = queryClient
+      .getQueriesData({ queryKey: [...automationKeys.all, 'list'] })
+      .map(([, rows]) => rows);
+    const outcome = await actions.goLive(
+      { id: saved.id, name: options.name },
+      { resume: saved.status === 'paused', first: isFirstLiveOf(lists) },
+    );
+    setAsking(false);
+    if (outcome.kind === 'done') {
+      setCelebrating(true);
+      return;
+    }
+    if (outcome.kind === 'notReady') {
+      notify.error(outcome.problems.map((problem) => problem.message).join('. '));
+    }
+    if (created) options.onCreated(saved);
+  };
+
+  const pause = async () => {
+    if (!options.detail) return;
+    await actions.pause({ id: options.detail.id, name: options.name }, 'keep');
+  };
+
+  return {
+    asking,
+    setAsking,
+    request,
+    confirm,
+    pause,
+    celebrating,
+    finish: () => {
+      setCelebrating(false);
+      options.onDone();
+    },
+  };
+}

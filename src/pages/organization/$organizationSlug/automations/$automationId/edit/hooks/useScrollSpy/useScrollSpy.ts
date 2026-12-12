@@ -1,0 +1,51 @@
+import { type RefObject, useEffect, useRef, useState } from 'react';
+
+import { BUILDER_TIMING_MS } from '../../edit.constants.ts';
+import type { BuilderStep } from '../../edit.rail.ts';
+
+/** Pure: the last section whose top has passed the reading line (a quarter down the body). */
+export function sectionInView(
+  sections: readonly { step: string; top: number }[],
+  bodyTop: number,
+  bodyHeight: number,
+): string | null {
+  const line = bodyTop + bodyHeight / 4;
+  let current: string | null = sections[0]?.step ?? null;
+  for (const section of sections) {
+    if (section.top <= line) current = section.step;
+  }
+  return current;
+}
+
+/**
+ * The rail's scroll-spy: which section is in view. A rail jump names its section at once and
+ * locks the spy for 800ms (H:7151), so the smooth scroll does not light the sections it passes.
+ */
+export function useScrollSpy(bodyRef: RefObject<HTMLElement | null>) {
+  const [current, setCurrent] = useState<BuilderStep | null>(null);
+  const lockedUntil = useRef(0);
+
+  useEffect(() => {
+    const body = bodyRef.current;
+    if (!body) return;
+    const onScroll = () => {
+      if (Date.now() < lockedUntil.current) return;
+      const box = body.getBoundingClientRect();
+      const sections = [...body.querySelectorAll<HTMLElement>('[data-step]')]
+        .filter((element) => element.dataset.step !== 'trigger')
+        .map((element) => ({
+          step: element.dataset.step ?? '',
+          top: element.getBoundingClientRect().top,
+        }));
+      setCurrent(sectionInView(sections, box.top, box.height) as BuilderStep | null);
+    };
+    body.addEventListener('scroll', onScroll, { passive: true });
+    return () => body.removeEventListener('scroll', onScroll);
+  }, [bodyRef]);
+
+  const lockTo = (step: BuilderStep | null) => {
+    lockedUntil.current = Date.now() + BUILDER_TIMING_MS.spyLock;
+    setCurrent(step);
+  };
+  return { current, lockTo };
+}

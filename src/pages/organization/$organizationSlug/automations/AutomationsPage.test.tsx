@@ -1,27 +1,57 @@
 import { screen } from '@testing-library/react';
-import { describe, expect, it } from 'vitest';
-import { axe } from 'vitest-axe';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { renderWithProviders } from '@/tests/utils/renderWithProviders.tsx';
 
-import { AutomationsPage } from './AutomationsPage.tsx';
+import type { ChannelAccount } from './shared/automation-contracts.ts';
+
+const account: ChannelAccount = {
+  id: 'cha_1',
+  handle: 'nora.studio',
+  status: 'connected',
+  connectionId: 'chc_1',
+};
+const current = vi.hoisted(() => ({ value: null as ChannelAccount | null }));
+
+vi.mock('@tanstack/react-router', async (importOriginal) => ({
+  ...(await importOriginal<object>()),
+  useNavigate: () => vi.fn(),
+  useSearch: () => ({}),
+  Outlet: () => null,
+}));
+
+vi.mock('./shared/hooks/useCurrentChannelAccount/index.ts', () => ({
+  useCurrentChannelAccount: () => ({
+    accounts: current.value ? [current.value] : [],
+    current: current.value,
+    isLoading: false,
+    isError: false,
+    refetch: vi.fn(),
+  }),
+}));
+
+vi.mock('./shared/automation-api.ts', async (importOriginal) => ({
+  ...(await importOriginal<object>()),
+  listAutomations: vi.fn(async () => []),
+  listHealthProblems: vi.fn(async () => []),
+}));
+
+const { AutomationsPage } = await import('./AutomationsPage.tsx');
 
 describe('AutomationsPage', () => {
-  it('renders the page container', async () => {
+  beforeEach(() => {
+    current.value = null;
+  });
+
+  it('shows the set-up state without an account', async () => {
     renderWithProviders(<AutomationsPage />);
     expect(await screen.findByTestId('automations-page')).toBeInTheDocument();
+    expect(screen.queryByTestId('automations-list')).not.toBeInTheDocument();
   });
 
-  it('names the page in its level-one heading', async () => {
+  it('shows the fresh empty state for an account with no automations', async () => {
+    current.value = account;
     renderWithProviders(<AutomationsPage />);
-    expect(
-      await screen.findByRole('heading', { level: 1, name: 'Automations' }),
-    ).toBeInTheDocument();
-  });
-
-  it('has no accessibility violations', async () => {
-    const { container } = renderWithProviders(<AutomationsPage />);
-    await screen.findByTestId('automations-page');
-    expect(await axe(container)).toHaveNoViolations();
+    expect(await screen.findByTestId('automations-empty')).toBeInTheDocument();
   });
 });

@@ -54,6 +54,7 @@ import {
   FolderOpen as LuFolderOpen,
   Funnel as LuFunnel,
   GripVertical as LuGripVertical,
+  Hand as LuHand,
   Hash as LuHash,
   Heart as LuHeart,
   HeartPulse as LuHeartPulse,
@@ -74,8 +75,10 @@ import {
   MapPin as LuMapPin,
   Maximize2 as LuMaximize,
   Megaphone as LuMegaphone,
+  Menu as LuMenu,
   MessageCircle as LuMessageCircle,
   MessageSquare as LuMessageSquare,
+  MessageSquareReply as LuMessageSquareReply,
   Mic as LuMic,
   Minimize as LuMinimize,
   Minus as LuMinus,
@@ -204,6 +207,7 @@ export const Funnel: AppIcon = LuFunnel;
 export const Github: AppIcon = LuGithub;
 export const GoogleMark: AppIcon = LuGoogleMark;
 export const GripVertical: AppIcon = LuGripVertical;
+export const Hand: AppIcon = LuHand;
 export const Hash: AppIcon = LuHash;
 export const Heart: AppIcon = LuHeart;
 export const HeartPulse: AppIcon = LuHeartPulse;
@@ -226,8 +230,10 @@ export const Mail: AppIcon = LuMail;
 export const MapPin: AppIcon = LuMapPin;
 export const Maximize: AppIcon = LuMaximize;
 export const Megaphone: AppIcon = LuMegaphone;
+export const Menu: AppIcon = LuMenu;
 export const MessageCircle: AppIcon = LuMessageCircle;
 export const MessageSquare: AppIcon = LuMessageSquare;
+export const MessageSquareReply: AppIcon = LuMessageSquareReply;
 export const MessengerMark: AppIcon = LuMessengerMark;
 export const MetaMark: AppIcon = LuMetaMark;
 export const Mic: AppIcon = LuMic;

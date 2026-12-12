@@ -1,0 +1,115 @@
+import { useState } from 'react';
+import { useFieldArray, useFormContext } from 'react-hook-form';
+import { useTranslation } from 'react-i18next';
+
+import { Button } from '@/shared/components/ui/button.tsx';
+import { Plus } from '@/shared/icons/index.ts';
+
+import { BUILDER_KEYS as KEYS, BUILDER_NS } from '../../edit.constants.ts';
+import {
+  BUILDER_LIMITS,
+  type BuilderValues,
+  type LinkButton,
+} from '../../edit.contracts.ts';
+import { messageId } from '../../edit.mapping.ts';
+import { LinkDialog } from '../LinkDialog/index.ts';
+import { type SectionHover, SectionShell } from '../SectionShell/index.ts';
+import { MessageCard } from './MessageCard.tsx';
+import { nextWait } from './messages.model.ts';
+
+interface LinkTarget {
+  message: number;
+  /** `null` adds a new link. */
+  link: number | null;
+}
+
+/**
+ * "Send your messages": up to 10 messages in order — text with link buttons (https only,
+ * D36), a wait before each, move / remove. Messages the builder cannot edit yet (pictures,
+ * cards…) are kept as they are and shown as a note.
+ */
+export function MessagesSection({ onHover }: { onHover?: SectionHover }) {
+  const { t } = useTranslation(BUILDER_NS);
+  const { control } = useFormContext<BuilderValues>();
+  const { fields, append, remove, move, update } = useFieldArray({
+    control,
+    name: 'messages',
+    keyName: 'key',
+  });
+  const [target, setTarget] = useState<LinkTarget | null>(null);
+
+  const targetMessage = target ? fields[target.message] : undefined;
+  const editing =
+    targetMessage?.kind === 'text' && target?.link !== null && target
+      ? (targetMessage.links[target.link] ?? null)
+      : null;
+
+  const saveLink = (link: LinkButton) => {
+    if (!target || targetMessage?.kind !== 'text') return;
+    const links =
+      target.link === null
+        ? [...targetMessage.links, link]
+        : targetMessage.links.map((item, at) => (at === target.link ? link : item));
+    update(target.message, { ...targetMessage, links });
+    setTarget(null);
+  };
+
+  return (
+    <SectionShell step="messages" title={t(KEYS.messages.title)} onHover={onHover}>
+      {fields.map((field, index) =>
+        field.kind === 'text' ? (
+          <MessageCard
+            key={field.key}
+            index={index}
+            message={field}
+            count={fields.length}
+            onMove={(to) => move(index, to)}
+            onRemove={() => remove(index)}
+            onCycleWait={() =>
+              update(index, { ...field, waitMinutes: nextWait(field.waitMinutes) })
+            }
+            onEditLink={(link) => setTarget({ message: index, link })}
+            onRemoveLink={(link) =>
+              update(index, {
+                ...field,
+                links: field.links.filter((_, at) => at !== link),
+              })
+            }
+          />
+        ) : (
+          <p
+            key={field.key}
+            data-slot="kept-message"
+            className="text-muted-foreground bg-muted/40 rounded-xl border border-dashed p-3 text-[0.8125rem]"
+          >
+            {t(KEYS.messages.kept, { kind: field.label })}
+          </p>
+        ),
+      )}
+      {fields.length < BUILDER_LIMITS.messages ? (
+        <Button
+          type="button"
+          variant="outline"
+          size="sm"
+          className="self-start"
+          data-testid="builder-message-add"
+          onClick={() =>
+            append({ kind: 'text', id: messageId(), text: '', links: [], waitMinutes: 0 })
+          }
+        >
+          <Plus aria-hidden />
+          {t(KEYS.messages.add, { n: fields.length + 1 })}
+        </Button>
+      ) : null}
+      {target ? (
+        <LinkDialog
+          key={`${target.message}-${target.link ?? 'new'}`}
+          open
+          initial={editing}
+          onOpenChange={(open) => (open ? undefined : setTarget(null))}
+          onSave={saveLink}
+        />
+      ) : null}
+    </SectionShell>
+  );
+}

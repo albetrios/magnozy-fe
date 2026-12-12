@@ -1,19 +1,29 @@
-# `pages/organization/$organizationSlug/automations` — Automations (org home)
+# Automations (`/organization/$organizationSlug/automations`)
 
-Route: `/organization/$organizationSlug/automations`. The organization's home (D69): the org
-index (`/organization/<slug>`), the retired `dashboard` URL (which redirects here) and every way
-into a workspace land on it. Leaf guard chain: `gatewayFromManifest(manifest)` then
-`requireOrgStatus` (a paused organization goes to its `paused` leaf).
-
-**Placeholder.** The body is an empty state until the Automations list is built in its own
-ledger row; that build replaces `AutomationsPage.tsx` and registers an `automations` i18n
-namespace (the placeholder borrows `dashboard`'s `automations.*` keys).
+The app's home (D69): the hero sentence, the problems strip, the control rail (status, health,
+sort, search, New automation) and every automation of the current Instagram account as card
+rows. Iteration `launch-2026-12-12-ntwn`, ledger row L24.
 
 ## Files
 
-| File                       | Responsibility                                                                 |
-| -------------------------- | ------------------------------------------------------------------------------ |
-| `automations.route.tsx`    | Route marker — exports `Component` rendering `AutomationsPage`.                |
-| `automations.manifest.ts`  | Manifest — `kind: 'leaf'`, no permission, the section bar's `automations` nav. |
-| `automations.constants.ts` | Namespace, keys and test ids.                                                  |
-| `AutomationsPage.tsx`      | The placeholder page. Owns `data-testid="automations-page"`.                   |
+- `automations.route.tsx` — lazy `Component`.
+- `automations.manifest.ts` — layout island, `automation:read`, nav section `automations`.
+- `AutomationsPage.tsx` — data, URL search, confirms and the `<Outlet/>` for child sheets.
+- `automations.search.ts` — `status`, `health`, `sort`, `q`, `trigger_type` (defaults absent).
+- `automations.model.ts` — pure counts, filters, empty reasons and hero numbers.
+- `automations.constants.ts` — i18n keys, test ids, timings (toggle lock 10s, stagger 40ms).
+- `components/` — `AutomationRow`, `ControlRail`, `ProblemsBanner`, `AutomationsHero`.
+- `shared/` — the family's API, wire contracts, errors, trigger catalog and hooks
+  (`useCurrentChannelAccount`, `useAutomationStatusActions`), used by the child routes too.
+
+## Data
+
+`GET /app/automations?channel_account_id=` (all pages; status, health and search filter on the
+client so the counts stay exact), `GET /app/health/problems?state=open`,
+`GET /app/social/channel-accounts?channel=instagram`. Writes: go-live, pause (keep / cancel),
+delete + Undo (restore, 7s), duplicate, failed-messages retry.
+
+## Access
+
+Every member reads. Create / update / delete follow `automation:*`; a viewer's write attempt
+toasts "Viewers can look at automations…". Connect needs `channel-account:manage`.

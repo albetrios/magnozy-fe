@@ -1,0 +1,193 @@
+import { useRef, useState } from 'react';
+import { FormProvider, useForm, useWatch } from 'react-hook-form';
+import { useTranslation } from 'react-i18next';
+
+import {
+  BottomSheet,
+  BottomSheetContent,
+  BottomSheetTitle,
+} from '@/shared/components/BottomSheet/index.ts';
+import { useUnsavedChangesGuard } from '@/shared/hooks/useUnsavedChangesGuard/index.ts';
+
+import { displayStatusOf } from '../../../../shared/automation-contracts.ts';
+import {
+  BUILDER_KEYS as KEYS,
+  BUILDER_NS,
+  BUILDER_TEST_IDS as IDS,
+} from '../../edit.constants.ts';
+import type { AutomationDetail, BuilderValues } from '../../edit.contracts.ts';
+import { railSteps } from '../../edit.rail.ts';
+import { goLiveIssues } from '../../edit.validation.ts';
+import { useBuilderSave } from '../../hooks/useBuilderSave/index.ts';
+import { useBuilderView } from '../../hooks/useBuilderView/index.ts';
+import { useGoLive } from '../../hooks/useGoLive/index.ts';
+import { BuilderFooter } from '../BuilderFooter/index.ts';
+import { BuilderSections } from '../BuilderSections/index.ts';
+import { BuilderWorkspace } from '../BuilderWorkspace/index.ts';
+import { CopyGuardDialog } from '../CopyGuardDialog/index.ts';
+import { GoLiveLayer, HeaderStatusButtons } from '../GoLive/index.ts';
+import { StepRail } from '../StepRail/index.ts';
+import { ViewerBanner } from '../ViewerBanner/index.ts';
+import { BuilderHeader } from './BuilderHeader.tsx';
+
+export interface BuilderSheetProps {
+  /** The saved automation; `null` for a fresh draft (`…/new/edit?start=`). */
+  detail: AutomationDetail | null;
+  initialValues: BuilderValues;
+  channelAccountId: string | null;
+  /** The connected account's handle, shown on the trigger card and in the preview. */
+  handle: string | null;
+  /** Opened right after Duplicate: closing it untouched asks "Keep this copy?". */
+  isCopy: boolean;
+  canWrite: boolean;
+  onClose: () => void;
+  onSaved: (detail: AutomationDetail, created: boolean) => void;
+  onDiscardCopy: () => void;
+}
+
+/**
+ * The builder (L26): a 1040px bottom sheet over the list — header, the jump rail of the
+ * trigger's steps (D38), the section timeline and the footer. The first Save creates the
+ * draft; unsaved edits ask before any exit (the sheet's own and the router's).
+ */
+export function BuilderSheet(props: BuilderSheetProps) {
+  const { detail, initialValues, canWrite } = props;
+  const { t } = useTranslation(BUILDER_NS);
+  const form = useForm<BuilderValues>({ defaultValues: initialValues });
+  // `useWatch`, not `watch()`: the React Compiler cannot memoize around `watch`.
+  const values = useWatch({ control: form.control }) as BuilderValues;
+  const dirty = form.formState.isDirty;
+  const bodyRef = useRef<HTMLDivElement>(null);
+  const [copyAsk, setCopyAsk] = useState(false);
+  // "Has the window ended" is judged against when the sheet opened; meepzo-be checks again on go-live.
+  const [openedAt] = useState(Date.now);
+
+  const { save, saving } = useBuilderSave({
+    detail,
+    channelAccountId: props.channelAccountId,
+    onSaved: (saved, created, quiet) => {
+      form.reset(saved.values);
+      if (!quiet) props.onSaved(saved, created);
+    },
+  });
+  const guard = useUnsavedChangesGuard({ when: dirty && canWrite });
+
+  const steps = railSteps(values.triggerType);
+  const view = useBuilderView(bodyRef, values.triggerType);
+  const issues = goLiveIssues(values, openedAt);
+  const goLive = useGoLive({
+    detail,
+    name: values.name,
+    issues,
+    needsSave: dirty || detail === null,
+    saveQuietly: () => save(form.getValues(), { quiet: true }),
+    jump: view.jump,
+    onCreated: (saved) => props.onSaved(saved, true),
+    onDone: props.onClose,
+  });
+  const status = detail
+    ? displayStatusOf({ status: detail.status, health: detail.health })
+    : 'draft';
+
+  const requestClose = () => {
+    if (props.isCopy && !dirty && canWrite) {
+      setCopyAsk(true);
+      return;
+    }
+    guard.confirmDiscard(props.onClose);
+  };
+
+  const first = issues[0];
+  const issueText = first ? t(KEYS.issue(first.key), first.params) : null;
+
+  return (
+    <FormProvider {...form}>
+      <BottomSheet open onOpenChange={(open) => (open ? undefined : requestClose())}>
+        <BottomSheetContent
+          size="wide"
+          data-testid={IDS.sheet}
+          aria-describedby={undefined}
+          className="h-[min(92dvh,56.25rem)] max-md:h-dvh max-md:max-h-dvh! max-md:rounded-none!"
+        >
+          <BottomSheetTitle className="sr-only">{t(KEYS.aria)}</BottomSheetTitle>
+          <form
+            className="flex min-h-0 flex-1 flex-col"
+            onSubmit={form.handleSubmit((submitted) => void save(submitted))}
+          >
+            <div className="flex-none px-4 pt-3 md:px-6">
+              <BuilderHeader
+                status={status}
+                readOnly={!canWrite}
+                onClose={requestClose}
+                actions={
+                  canWrite ? (
+                    <HeaderStatusButtons
+                      status={detail?.status ?? 'draft'}
+                      busy={saving}
+                      onGoLive={goLive.request}
+                      onPause={() => void goLive.pause()}
+                    />
+                  ) : null
+                }
+              />
+              {canWrite ? null : <ViewerBanner />}
+              <StepRail
+                steps={steps}
+                current={view.current}
+                flagged={new Set(issues.map((issue) => issue.step))}
+                onJump={view.jump}
+              />
+            </div>
+            <BuilderWorkspace
+              bodyRef={bodyRef}
+              handle={props.handle}
+              surface={view.surface}
+              onSurface={view.setSurface}
+              dryRun={view.dryRun}
+            >
+              <fieldset disabled={!canWrite} className="contents">
+                <BuilderSections
+                  steps={steps}
+                  handle={props.handle}
+                  now={openedAt}
+                  onHover={view.hoverStep}
+                />
+              </fieldset>
+            </BuilderWorkspace>
+            <BuilderFooter
+              status={detail?.status ?? 'draft'}
+              issue={issueText}
+              saving={saving}
+              canWrite={canWrite}
+              onClose={requestClose}
+              onSave={() => void form.handleSubmit((submitted) => void save(submitted))()}
+              onGoLive={goLive.request}
+            />
+          </form>
+        </BottomSheetContent>
+      </BottomSheet>
+      {guard.guardDialog}
+      <GoLiveLayer
+        name={values.name}
+        asking={goLive.asking}
+        onAskingChange={goLive.setAsking}
+        onConfirm={goLive.confirm}
+        celebrating={goLive.celebrating}
+        onCelebrated={goLive.finish}
+      />
+      <CopyGuardDialog
+        open={copyAsk}
+        name={values.name}
+        onCancel={() => setCopyAsk(false)}
+        onKeep={() => {
+          setCopyAsk(false);
+          props.onClose();
+        }}
+        onDiscard={() => {
+          setCopyAsk(false);
+          props.onDiscardCopy();
+        }}
+      />
+    </FormProvider>
+  );
+}

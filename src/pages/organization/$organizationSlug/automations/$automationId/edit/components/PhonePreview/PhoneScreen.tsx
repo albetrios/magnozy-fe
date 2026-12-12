@@ -1,0 +1,75 @@
+import { useTranslation } from 'react-i18next';
+
+import { BUILDER_KEYS as KEYS, BUILDER_NS } from '../../edit.constants.ts';
+import type { BuilderValues } from '../../edit.contracts.ts';
+import type { DryStage, PreviewSurface, SourceKind } from '../../edit.preview.ts';
+import { dmBubbles, openingWords, revealOf } from './preview-bubbles.ts';
+import { DmScreen, InboxScreen, PostScreen, StoryScreen } from './PreviewScreens.tsx';
+
+export interface PhoneScreenProps {
+  screen: PreviewSurface;
+  kind: SourceKind;
+  values: BuilderValues;
+  handle: string | null;
+  /** The dry-run frame, or `null` when not playing (everything shows). */
+  stage: DryStage | null;
+}
+
+interface SourceScreenProps {
+  kind: SourceKind;
+  values: BuilderValues;
+  name: string;
+  words: string | null;
+  showComment: boolean;
+}
+
+/** The source screen: the post with their comment, or the story with their reply. */
+function SourceScreen({ kind, values, name, words, showComment }: SourceScreenProps) {
+  const { t } = useTranslation(BUILDER_NS);
+  if (kind !== 'post') return <StoryScreen handle={name} words={words} />;
+  return (
+    <PostScreen
+      handle={name}
+      postLabel={values.targetMediaId || t(KEYS.preview.anyPost)}
+      comment={showComment ? words : null}
+      reply={values.publicReplyOn ? (values.publicReplies[0] ?? null) : null}
+    />
+  );
+}
+
+/** The phone's current screen, filled from the builder's values. */
+export function PhoneScreen({ screen, kind, values, handle, stage }: PhoneScreenProps) {
+  const { t } = useTranslation(BUILDER_NS);
+  const name = handle ?? t(KEYS.preview.commenter);
+  const reveal = revealOf(stage);
+  const words = openingWords(values) || null;
+
+  if (screen === 'src') {
+    return (
+      <SourceScreen
+        kind={kind}
+        values={values}
+        name={name}
+        words={words}
+        showComment={reveal.comment}
+      />
+    );
+  }
+
+  // DM triggers open with their own words; post and story triggers open with your message.
+  const opening = kind ? null : (words ?? t(KEYS.preview.inbox));
+  if (screen === 'inbox') {
+    return kind ? (
+      <InboxScreen name={name} line={t(KEYS.preview.notification, { handle: name })} />
+    ) : (
+      <InboxScreen name={t(KEYS.preview.commenter)} line={opening ?? ''} />
+    );
+  }
+  return (
+    <DmScreen
+      bubbles={reveal.thread ? dmBubbles(values, opening) : []}
+      typing={reveal.typing}
+      done={reveal.done}
+    />
+  );
+}

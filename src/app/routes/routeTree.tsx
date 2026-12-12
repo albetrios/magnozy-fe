@@ -50,7 +50,14 @@ import { validateLoginSearch } from '@/pages/login/login.search.ts';
 import { manifest as twoFactorManifest } from '@/pages/login/two-factor/two-factor.manifest.ts';
 import { manifest as onboardingManifest } from '@/pages/onboarding/onboarding.manifest.ts';
 import { validateOnboardingSearch } from '@/pages/onboarding/onboarding.search.ts';
+import { manifest as automationIdManifest } from '@/pages/organization/$organizationSlug/automations/$automationId/automation-id.manifest.ts';
+import { manifest as automationEditManifest } from '@/pages/organization/$organizationSlug/automations/$automationId/edit/edit.manifest.ts';
+import { validateEditSearch } from '@/pages/organization/$organizationSlug/automations/$automationId/edit/edit.search.ts';
 import { manifest as automationsManifest } from '@/pages/organization/$organizationSlug/automations/automations.manifest.ts';
+import { validateAutomationsSearch } from '@/pages/organization/$organizationSlug/automations/automations.search.ts';
+import { manifest as automationCreateManifest } from '@/pages/organization/$organizationSlug/automations/create/create.manifest.ts';
+import { manifest as connectManifest } from '@/pages/organization/$organizationSlug/connect/connect.manifest.ts';
+import { validateConnectSearch } from '@/pages/organization/$organizationSlug/connect/connect.search.ts';
 import { manifest as forbiddenManifest } from '@/pages/organization/$organizationSlug/forbidden/forbidden.manifest.ts';
 import { manifest as organizationShellManifest } from '@/pages/organization/$organizationSlug/organization-slug.manifest.ts';
 import { manifest as pausedManifest } from '@/pages/organization/$organizationSlug/paused/paused.manifest.ts';
@@ -144,12 +151,39 @@ const ForbiddenPage = lazyRouteComponent(
   () => import('@/pages/organization/$organizationSlug/forbidden/forbidden.route.tsx'),
   'Component',
 );
-// The placeholder borrows the `dashboard` namespace until Automations registers its own.
 const AutomationsPage = lazyRouteComponent(
   localizedRoute(
-    [I18N_NAMESPACES.dashboard],
+    [I18N_NAMESPACES.automations],
     () =>
       import('@/pages/organization/$organizationSlug/automations/automations.route.tsx'),
+  ),
+  'Component',
+);
+const AutomationCreatePage = lazyRouteComponent(
+  localizedRoute(
+    [I18N_NAMESPACES.automations],
+    () =>
+      import('@/pages/organization/$organizationSlug/automations/create/create.route.tsx'),
+  ),
+  'Component',
+);
+const AutomationIdLayout = lazyRouteComponent(
+  () =>
+    import('@/pages/organization/$organizationSlug/automations/$automationId/automation-id.route.tsx'),
+  'Component',
+);
+const AutomationEditPage = lazyRouteComponent(
+  localizedRoute(
+    [I18N_NAMESPACES.automations, I18N_NAMESPACES.automationBuilder],
+    () =>
+      import('@/pages/organization/$organizationSlug/automations/$automationId/edit/edit.route.tsx'),
+  ),
+  'Component',
+);
+const ConnectPage = lazyRouteComponent(
+  localizedRoute(
+    [I18N_NAMESPACES.connect],
+    () => import('@/pages/organization/$organizationSlug/connect/connect.route.tsx'),
   ),
   'Component',
 );
@@ -626,7 +660,78 @@ const organizationAutomationsRoute = createRoute({
     await gatewayFromManifest(automationsManifest)(toGateContext(location, params));
     requireOrgStatus({ params });
   },
+  validateSearch: validateAutomationsSearch,
   component: AutomationsPage,
+  errorComponent: RouteErrorBoundary,
+});
+
+// The start picker — a sheet over the list (URL-driven dialog).
+const automationCreateRoute = createRoute({
+  getParentRoute: () => organizationAutomationsRoute,
+  path: 'create',
+  head: manifestHead(automationCreateManifest),
+  staticData: { manifest: automationCreateManifest },
+  beforeLoad: async ({ params, preload, location }) => {
+    if (preload) return;
+    await gatewayFromManifest(automationCreateManifest)(toGateContext(location, params));
+  },
+  component: AutomationCreatePage,
+  errorComponent: RouteErrorBoundary,
+});
+
+const automationIdRoute = createRoute({
+  getParentRoute: () => organizationAutomationsRoute,
+  path: '$automationId',
+  staticData: { manifest: automationIdManifest },
+  beforeLoad: async ({ params, preload, location }) => {
+    if (preload) return;
+    await gatewayFromManifest(automationIdManifest)(toGateContext(location, params));
+  },
+  component: AutomationIdLayout,
+  errorComponent: RouteErrorBoundary,
+});
+
+// An automation's own URL opens its builder.
+const automationIdIndexRoute = createRoute({
+  getParentRoute: () => automationIdRoute,
+  path: '/',
+  beforeLoad: ({ params }) => {
+    throw redirect({
+      to: '/organization/$organizationSlug/automations/$automationId/edit',
+      params,
+      replace: true,
+    });
+  },
+});
+
+// The builder — a sheet over the list (URL-driven dialog); id `new` is a fresh draft.
+const automationEditRoute = createRoute({
+  getParentRoute: () => automationIdRoute,
+  path: 'edit',
+  head: manifestHead(automationEditManifest),
+  staticData: { manifest: automationEditManifest },
+  beforeLoad: async ({ params, preload, location }) => {
+    if (preload) return;
+    await gatewayFromManifest(automationEditManifest)(toGateContext(location, params));
+  },
+  validateSearch: validateEditSearch,
+  component: AutomationEditPage,
+  errorComponent: RouteErrorBoundary,
+});
+
+// Connect Instagram — a URL-driven sheet (D7).
+const organizationConnectRoute = createRoute({
+  getParentRoute: () => organizationShellRoute,
+  path: 'connect',
+  head: manifestHead(connectManifest),
+  staticData: { manifest: connectManifest },
+  beforeLoad: async ({ params, preload, location }) => {
+    if (preload) return;
+    await gatewayFromManifest(connectManifest)(toGateContext(location, params));
+    requireOrgStatus({ params });
+  },
+  validateSearch: validateConnectSearch,
+  component: ConnectPage,
   errorComponent: RouteErrorBoundary,
 });
 
@@ -660,7 +765,11 @@ const routeTree = rootRoute.addChildren([
     organizationIndexRoute,
     organizationPausedRoute,
     organizationForbiddenRoute,
-    organizationAutomationsRoute,
+    organizationAutomationsRoute.addChildren([
+      automationCreateRoute,
+      automationIdRoute.addChildren([automationIdIndexRoute, automationEditRoute]),
+    ]),
+    organizationConnectRoute,
     legacyOrganizationSuspendedRoute,
     legacyOrganizationDashboardRoute,
     organizationNotFoundRoute,

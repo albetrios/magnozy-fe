@@ -1,0 +1,51 @@
+import { Fragment, type ReactNode } from 'react';
+
+import type { BuilderStep } from '../../edit.rail.ts';
+import { CollectSection } from '../CollectSection/index.ts';
+import { FollowSection } from '../FollowSection/index.ts';
+import { HelloSection } from '../HelloSection/index.ts';
+import { KeywordsSection } from '../KeywordsSection/index.ts';
+import { MessagesSection } from '../MessagesSection/index.ts';
+import { PublicReplySection } from '../PublicReplySection/index.ts';
+import { QuestionsSection } from '../QuestionsSection/index.ts';
+import { RefCodeSection } from '../RefCodeSection/index.ts';
+import { StorySection } from '../StorySection/index.ts';
+import { TagsSection } from '../TagsSection/index.ts';
+import { TriggerSection } from '../TriggerSection/index.ts';
+import { WhereSection } from '../WhereSection/index.ts';
+
+export interface BuilderSectionsProps {
+  steps: readonly BuilderStep[];
+  handle: string | null;
+  /** When the sheet opened — the date window's "already ended" check. */
+  now: number;
+  onHover?: (step: BuilderStep | 'trigger') => void;
+}
+
+type Hover = BuilderSectionsProps['onHover'];
+
+const SECTION: Record<BuilderStep, (onHover: Hover) => ReactNode> = {
+  where: (onHover) => <WhereSection onHover={onHover} />,
+  story: (onHover) => <StorySection onHover={onHover} />,
+  keywords: (onHover) => <KeywordsSection onHover={onHover} />,
+  questions: (onHover) => <QuestionsSection onHover={onHover} />,
+  refCode: (onHover) => <RefCodeSection onHover={onHover} />,
+  publicReply: (onHover) => <PublicReplySection onHover={onHover} />,
+  hello: (onHover) => <HelloSection onHover={onHover} />,
+  follow: (onHover) => <FollowSection onHover={onHover} />,
+  collect: (onHover) => <CollectSection onHover={onHover} />,
+  messages: (onHover) => <MessagesSection onHover={onHover} />,
+  tags: (onHover) => <TagsSection onHover={onHover} />,
+};
+
+/** The timeline: the trigger card, then one section per rail step (D38). */
+export function BuilderSections({ steps, handle, now, onHover }: BuilderSectionsProps) {
+  return (
+    <div>
+      <TriggerSection handle={handle} now={now} onHover={onHover} />
+      {steps.map((step) => (
+        <Fragment key={step}>{SECTION[step](onHover)}</Fragment>
+      ))}
+    </div>
+  );
+}

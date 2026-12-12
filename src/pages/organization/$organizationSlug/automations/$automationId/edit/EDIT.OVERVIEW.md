@@ -1,0 +1,19 @@
+# Automation builder (`/organization/$organizationSlug/automations/$automationId/edit`)
+
+The builder sheet (iteration `launch-2026-12-12-ntwn`, rows L26–L29): a 1040px bottom sheet
+over the list (full screen below 768px) with the header, the jump rail of the trigger's steps
+(D38), the section timeline, the phone preview and the footer.
+
+## Files
+
+- `edit.route.tsx` / `edit.manifest.ts` — lazy route, leaf, `automation:read` (Viewers read-only, D8).
+- `EditPage.tsx` — loads the automation (or seeds a `new` draft from `?start=`), wires close / saved.
+- `edit.contracts.ts` — the form values (`builderValuesSchema`), the detail wire schema, limits.
+- `edit.mapping.ts` — wire ⇄ form values; `toWriteBody` keeps saved parts the builder does not edit.
+- `edit.validation.ts` — go-live problems (incl. the 4 date-window rules) and the https link rule (D36).
+- `edit.rail.ts` — `railSteps(trigger)`, the per-trigger step list (D38).
+- `edit.api.ts` — get / create (first Save) / update (`expected_updated_at`).
+- `edit.constants.ts` — keys, test ids, timings (hover 130, spy lock 800, dry run 2100/2300/1900).
+- `edit.search.ts` — `start`, `copy`.
+- `edit.seed.ts` — the prefilled copy of a fresh draft.
+- `components/`, `hooks/` — the sheet, its sections and the save hook.

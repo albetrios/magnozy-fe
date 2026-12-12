@@ -1,0 +1,103 @@
+import { useState } from 'react';
+import { useTranslation } from 'react-i18next';
+
+import { notify } from '@/shared/notify/index.ts';
+
+import { AUTOMATIONS_KEYS as KEYS, AUTOMATIONS_NS } from '../../automations.constants.ts';
+import { toggleActionOf } from '../../automations.model.ts';
+import type { AutomationRow as Row } from '../../shared/automation-contracts.ts';
+import type { ReadinessProblem } from '../../shared/automation-errors.ts';
+import { useAutomationStatusActions } from '../../shared/hooks/useAutomationStatusActions/index.ts';
+
+/** The confirm a row action is waiting on. */
+export type PendingAction =
+  | { kind: 'goLive' | 'resume' | 'pause' | 'delete'; row: Row }
+  | { kind: 'notReady'; row: Row; problems: ReadinessProblem[] };
+
+export interface RowActionsAccess {
+  canCreate: boolean;
+  canWrite: boolean;
+  canDelete: boolean;
+}
+
+export interface RowActionsOptions extends RowActionsAccess {
+  /** No automation of the account has ever been live — the go-live toast celebrates. */
+  isFirstLive: boolean;
+  /** Opens the builder; `copy` marks a fresh duplicate ("Keep this copy?" on an untouched close). */
+  openRow: (row: Pick<Row, 'id'>, options?: { copy?: boolean }) => void;
+}
+
+/** Pure: whether a write is allowed; a viewer's attempt gets the viewer toast instead. */
+export function allowWrite(allowed: boolean, onDenied: () => void): boolean {
+  if (!allowed) onDenied();
+  return allowed;
+}
+
+/**
+ * The list's row actions and the confirm each waits on: the toggle (go live / resume / pause
+ * with "keep follow-ups"), delete, duplicate (opens the copy), and "can't go live yet" naming
+ * what meepzo-be says is missing.
+ */
+export function useRowActions({ isFirstLive, openRow, ...access }: RowActionsOptions) {
+  const { t } = useTranslation(AUTOMATIONS_NS);
+  const actions = useAutomationStatusActions();
+  const [pending, setPending] = useState<PendingAction | null>(null);
+  const [keepFollowUps, setKeepFollowUps] = useState(true);
+  const denied = () => notify.info(t(KEYS.toast.viewer));
+
+  const askToggle = (row: Row) => {
+    if (!allowWrite(access.canWrite, denied)) return;
+    setKeepFollowUps(true);
+    setPending({ kind: toggleActionOf(row), row });
+  };
+
+  const askDelete = (row: Row) => {
+    if (allowWrite(access.canDelete, denied)) setPending({ kind: 'delete', row });
+  };
+
+  const duplicate = (row: Row) => {
+    if (!allowWrite(access.canCreate, denied)) return;
+    void actions.duplicate(row).then((copyId) => {
+      if (copyId) openRow({ id: copyId }, { copy: true });
+    });
+  };
+
+  const confirm = async () => {
+    if (!pending) return;
+    const { row } = pending;
+    switch (pending.kind) {
+      case 'delete':
+        await actions.remove(row);
+        return;
+      case 'pause':
+        await actions.pause(row, keepFollowUps ? 'keep' : 'cancel');
+        return;
+      case 'notReady':
+        openRow(row);
+        return;
+      default: {
+        const outcome = await actions.goLive(row, {
+          resume: pending.kind === 'resume',
+          first: isFirstLive,
+        });
+        if (outcome.kind === 'notReady') {
+          // The confirm closes first, then names what is missing.
+          queueMicrotask(() =>
+            setPending({ kind: 'notReady', row, problems: outcome.problems }),
+          );
+        }
+      }
+    }
+  };
+
+  return {
+    pending,
+    keepFollowUps,
+    setKeepFollowUps,
+    close: () => setPending(null),
+    confirm,
+    askToggle,
+    askDelete,
+    duplicate,
+  };
+}

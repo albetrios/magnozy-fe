@@ -29,6 +29,9 @@ const NAMESPACE_LOADERS: Record<I18nLocale, NamespaceLoaders> = {
     onboarding: () => import('@/locales/en/onboarding.json'),
     dashboard: () => import('@/locales/en/dashboard.json'),
     app: () => import('@/locales/en/app.json'),
+    automations: () => import('@/locales/en/automations.json'),
+    automationBuilder: () => import('@/locales/en/automationBuilder.json'),
+    connect: () => import('@/locales/en/connect.json'),
   },
   es: {
     common: () => import('@/locales/es/common.json'),
@@ -40,6 +43,9 @@ const NAMESPACE_LOADERS: Record<I18nLocale, NamespaceLoaders> = {
     onboarding: () => import('@/locales/es/onboarding.json'),
     dashboard: () => import('@/locales/es/dashboard.json'),
     app: () => import('@/locales/es/app.json'),
+    automations: () => import('@/locales/es/automations.json'),
+    automationBuilder: () => import('@/locales/es/automationBuilder.json'),
+    connect: () => import('@/locales/es/connect.json'),
   },
   zh: {
     common: () => import('@/locales/zh/common.json'),
@@ -51,6 +57,9 @@ const NAMESPACE_LOADERS: Record<I18nLocale, NamespaceLoaders> = {
     onboarding: () => import('@/locales/zh/onboarding.json'),
     dashboard: () => import('@/locales/zh/dashboard.json'),
     app: () => import('@/locales/zh/app.json'),
+    automations: () => import('@/locales/zh/automations.json'),
+    automationBuilder: () => import('@/locales/zh/automationBuilder.json'),
+    connect: () => import('@/locales/zh/connect.json'),
   },
   fr: {
     common: () => import('@/locales/fr/common.json'),
@@ -62,6 +71,9 @@ const NAMESPACE_LOADERS: Record<I18nLocale, NamespaceLoaders> = {
     onboarding: () => import('@/locales/fr/onboarding.json'),
     dashboard: () => import('@/locales/fr/dashboard.json'),
     app: () => import('@/locales/fr/app.json'),
+    automations: () => import('@/locales/fr/automations.json'),
+    automationBuilder: () => import('@/locales/fr/automationBuilder.json'),
+    connect: () => import('@/locales/fr/connect.json'),
   },
   de: {
     common: () => import('@/locales/de/common.json'),
@@ -73,6 +85,9 @@ const NAMESPACE_LOADERS: Record<I18nLocale, NamespaceLoaders> = {
     onboarding: () => import('@/locales/de/onboarding.json'),
     dashboard: () => import('@/locales/de/dashboard.json'),
     app: () => import('@/locales/de/app.json'),
+    automations: () => import('@/locales/de/automations.json'),
+    automationBuilder: () => import('@/locales/de/automationBuilder.json'),
+    connect: () => import('@/locales/de/connect.json'),
   },
   ja: {
     common: () => import('@/locales/ja/common.json'),
@@ -84,6 +99,9 @@ const NAMESPACE_LOADERS: Record<I18nLocale, NamespaceLoaders> = {
     onboarding: () => import('@/locales/ja/onboarding.json'),
     dashboard: () => import('@/locales/ja/dashboard.json'),
     app: () => import('@/locales/ja/app.json'),
+    automations: () => import('@/locales/ja/automations.json'),
+    automationBuilder: () => import('@/locales/ja/automationBuilder.json'),
+    connect: () => import('@/locales/ja/connect.json'),
   },
   pt: {
     common: () => import('@/locales/pt/common.json'),
@@ -95,6 +113,9 @@ const NAMESPACE_LOADERS: Record<I18nLocale, NamespaceLoaders> = {
     onboarding: () => import('@/locales/pt/onboarding.json'),
     dashboard: () => import('@/locales/pt/dashboard.json'),
     app: () => import('@/locales/pt/app.json'),
+    automations: () => import('@/locales/pt/automations.json'),
+    automationBuilder: () => import('@/locales/pt/automationBuilder.json'),
+    connect: () => import('@/locales/pt/connect.json'),
   },
   ar: {
     common: () => import('@/locales/ar/common.json'),
@@ -106,6 +127,9 @@ const NAMESPACE_LOADERS: Record<I18nLocale, NamespaceLoaders> = {
     onboarding: () => import('@/locales/ar/onboarding.json'),
     dashboard: () => import('@/locales/ar/dashboard.json'),
     app: () => import('@/locales/ar/app.json'),
+    automations: () => import('@/locales/ar/automations.json'),
+    automationBuilder: () => import('@/locales/ar/automationBuilder.json'),
+    connect: () => import('@/locales/ar/connect.json'),
   },
   hi: {
     common: () => import('@/locales/hi/common.json'),
@@ -117,6 +141,9 @@ const NAMESPACE_LOADERS: Record<I18nLocale, NamespaceLoaders> = {
     onboarding: () => import('@/locales/hi/onboarding.json'),
     dashboard: () => import('@/locales/hi/dashboard.json'),
     app: () => import('@/locales/hi/app.json'),
+    automations: () => import('@/locales/hi/automations.json'),
+    automationBuilder: () => import('@/locales/hi/automationBuilder.json'),
+    connect: () => import('@/locales/hi/connect.json'),
   },
   ko: {
     common: () => import('@/locales/ko/common.json'),
@@ -128,6 +155,9 @@ const NAMESPACE_LOADERS: Record<I18nLocale, NamespaceLoaders> = {
     onboarding: () => import('@/locales/ko/onboarding.json'),
     dashboard: () => import('@/locales/ko/dashboard.json'),
     app: () => import('@/locales/ko/app.json'),
+    automations: () => import('@/locales/ko/automations.json'),
+    automationBuilder: () => import('@/locales/ko/automationBuilder.json'),
+    connect: () => import('@/locales/ko/connect.json'),
   },
   it: {
     common: () => import('@/locales/it/common.json'),
@@ -139,6 +169,9 @@ const NAMESPACE_LOADERS: Record<I18nLocale, NamespaceLoaders> = {
     onboarding: () => import('@/locales/it/onboarding.json'),
     dashboard: () => import('@/locales/it/dashboard.json'),
     app: () => import('@/locales/it/app.json'),
+    automations: () => import('@/locales/it/automations.json'),
+    automationBuilder: () => import('@/locales/it/automationBuilder.json'),
+    connect: () => import('@/locales/it/connect.json'),
   },
 };
 
