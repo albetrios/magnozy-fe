@@ -1,9 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import {
-  deriveOnboardingSteps,
-  shouldCreateOrganizationOnFinish,
-} from '@/pages/onboarding/onboarding-flow.ts';
+import { joinedWorkspaceOf } from '@/pages/onboarding/hooks/useOnboardingWizard/useOnboardingWizard.ts';
 
 import { DEFAULT_DEPLOYMENT_FLAGS, resolveDeploymentMode } from './deployment-mode.ts';
 import type { MeContext } from './me-context.ts';
@@ -105,15 +102,22 @@ describe('deployment-mode — personal-and-team', () => {
     });
   });
 
-  it('skips onboarding workspace create (personal auto-provisioned; teams from switcher)', () => {
-    // The step list is derived from the caller's ORGANIZATIONS, which come from
-    // `GET /users/me/organizations` rather than riding along in me/context.
-    const organizations = [{ id: 'org_p', type: 'PERSONAL' as const, slug: null }];
-    expect(deriveOnboardingSteps(BOTH, organizations)).toEqual([
-      'welcome',
-      'profile',
-      'done',
-    ]);
-    expect(shouldCreateOrganizationOnFinish(BOTH, organizations)).toBe(false);
+  // L18: meepzo-be connects Instagram for the active TEAM only, so onboarding no longer
+  // skips the workspace for a personal-only user: it creates (then activates) a team.
+  it('gives a personal-only user a new team workspace, and an invitee the team they joined', () => {
+    // The caller's ORGANIZATIONS come from `GET /users/me/organizations`, not me/context.
+    const personalOnly = [
+      { id: 'org_p', slug: null, name: 'Personal', type: 'PERSONAL', status: 'ACTIVE' },
+    ] as unknown as Parameters<typeof joinedWorkspaceOf>[0];
+    expect(resolveDeploymentMode(BOTH)).toBe('personal-and-team');
+    // No team to run in: the wizard creates one (ensureWorkspace → createOrganization).
+    expect(joinedWorkspaceOf(personalOnly, null)).toBeNull();
+
+    const invitee = [
+      ...personalOnly,
+      { id: 'org_t', slug: 'acme', name: 'Acme', type: 'TEAM', status: 'ACTIVE' },
+    ] as unknown as Parameters<typeof joinedWorkspaceOf>[0];
+    // The personal workspace never stands in for the team the invitee joined.
+    expect(joinedWorkspaceOf(invitee, null)?.id).toBe('org_t');
   });
 });

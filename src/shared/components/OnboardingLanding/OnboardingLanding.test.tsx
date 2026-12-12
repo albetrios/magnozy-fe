@@ -1,8 +1,7 @@
-import { act } from '@testing-library/react';
+import { act, render } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import { useOnboardingStore } from '@/shared/store/useOnboardingStore/index.ts';
-import { renderWithProviders } from '@/tests/utils/renderWithProviders.tsx';
 
 import { OnboardingLanding } from './OnboardingLanding.tsx';
 
@@ -18,7 +17,7 @@ describe('OnboardingLanding', () => {
   it('spends the landing and starts the coach marks after 1400ms on a live landing', () => {
     vi.useFakeTimers();
     useOnboardingStore.getState().setLanding({ kind: 'live' });
-    const view = renderWithProviders(<OnboardingLanding landing={{ kind: 'live' }} />);
+    const view = render(<OnboardingLanding landing={{ kind: 'live' }} />);
     expect(useOnboardingStore.getState().landing).toBeNull();
     expect(view.queryByTestId('coach-mark')).toBeNull();
     act(() => {
@@ -29,7 +28,7 @@ describe('OnboardingLanding', () => {
 
   it('starts them after 700ms on a welcome landing', () => {
     vi.useFakeTimers();
-    const view = renderWithProviders(<OnboardingLanding landing={{ kind: 'welcome' }} />);
+    const view = render(<OnboardingLanding landing={{ kind: 'welcome' }} />);
     act(() => {
       vi.advanceTimersByTime(699);
     });

@@ -1,9 +1,8 @@
-import { screen } from '@testing-library/react';
+import { render, screen } from '@testing-library/react';
 import { describe, expect, it } from 'vitest';
 import { axe } from 'vitest-axe';
 
 import { PRODUCT_NAME } from '@/lib/product-identity.ts';
-import { renderWithProviders } from '@/tests/utils/renderWithProviders.tsx';
 
 import {
   AuthLogo,
@@ -15,7 +14,7 @@ import {
 
 describe('BrandPanel', () => {
   it('is a named aside holding the logo, its body and the trust line', async () => {
-    renderWithProviders(
+    render(
       <BrandPanel label="What meepzo does">
         <p>Story body</p>
       </BrandPanel>,
@@ -27,7 +26,7 @@ describe('BrandPanel', () => {
   });
 
   it('names the logo once and hides its parts', () => {
-    renderWithProviders(<AuthLogo />);
+    render(<AuthLogo />);
     const logo = screen.getByTestId('auth-logo');
     expect(logo).toHaveAttribute('role', 'img');
     expect(logo).toHaveAttribute('aria-label', PRODUCT_NAME);
@@ -35,7 +34,7 @@ describe('BrandPanel', () => {
   });
 
   it('marks a headline word with its tone and sizes the headline', () => {
-    renderWithProviders(
+    render(
       <BrandHeadline size="small">
         Reply to <BrandMark tone="mint">every</BrandMark> comment
       </BrandHeadline>,
@@ -46,7 +45,7 @@ describe('BrandPanel', () => {
   });
 
   it('renders a card with its heading', () => {
-    renderWithProviders(
+    render(
       <BrandCard heading="Step one">
         <p>Card body</p>
       </BrandCard>,
@@ -56,7 +55,7 @@ describe('BrandPanel', () => {
   });
 
   it('has no accessibility violations', async () => {
-    const { container } = renderWithProviders(
+    const { container } = render(
       <BrandPanel label="What meepzo does">
         <BrandHeadline>Story</BrandHeadline>
       </BrandPanel>,

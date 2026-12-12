@@ -119,6 +119,27 @@ describe('InvitePage', () => {
     );
   });
 
+  it('declines once on a double press, while the page leaves for sign-in', async () => {
+    renderWithProviders(<InvitePage />);
+    await userEvent.dblClick(await screen.findByTestId('accept-invite-decline'));
+
+    await waitFor(() =>
+      expect(navigateMock).toHaveBeenCalledWith({ to: '/login', replace: true }),
+    );
+    expect(declineMock).toHaveBeenCalledTimes(1);
+  });
+
+  it('frees the buttons again when the accept fails, so it can be retried', async () => {
+    acceptMock.mockRejectedValueOnce(new Error('nope'));
+    renderWithProviders(<InvitePage />);
+    const accept = await screen.findByTestId('accept-invite-primary');
+    await userEvent.click(accept);
+    await waitFor(() => expect(notifyErrorMock).toHaveBeenCalledTimes(1));
+
+    await userEvent.click(await screen.findByTestId('accept-invite-primary'));
+    await waitFor(() => expect(acceptMock).toHaveBeenCalledTimes(2));
+  });
+
   // INV-1: a join whose workspace could not be opened is still a join.
   it('hands a joined-but-not-opened workspace to the resolver, never to sign-in', async () => {
     const switchError = new Error('switch failed');

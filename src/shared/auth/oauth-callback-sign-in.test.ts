@@ -109,8 +109,16 @@ describe('startOAuthCallbackSignIn', () => {
 
   it('keeps a failed exchange for the callback page to report', async () => {
     oauthCallbackMock.mockRejectedValue(new Error('spent code'));
+    // The real bootstrap settles the promise it is handed (settleSignInAtBoot never
+    // rejects); the mock does the same, so the only rejection left is the module's own.
+    let handedToBoot: Promise<void> | undefined;
+    bootstrapWithSignInMock.mockImplementation((signIn: Promise<void>) => {
+      handedToBoot = signIn;
+      signIn.catch(() => undefined);
+    });
     const { startOAuthCallbackSignIn, takeOAuthCallbackSignIn } = await freshModule();
     startOAuthCallbackSignIn(at('/callback/google'));
+    await expect(handedToBoot).rejects.toThrow('spent code');
     // Settles before anyone takes it — and is no unhandled rejection meanwhile.
     await new Promise((resolve) => setTimeout(resolve, 0));
 

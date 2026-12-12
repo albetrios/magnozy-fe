@@ -322,13 +322,14 @@ describe('requireActiveOrganization', () => {
     expect(() => requireActiveOrganization('acme')).toThrow();
   });
 
-  it('redirects suspended organizations to the suspended page', () => {
+  // D10 renamed `suspended/` to `paused/` (the old URL only redirects there).
+  it('redirects suspended organizations to the paused page', () => {
     useOrganizationStore.getState().setOrganization('org_acme', 'acme', 'suspended');
     const thrown = thrownBy(() => requireActiveOrganization('acme'));
     expect(isRedirect(thrown)).toBe(true);
     expect(thrown).toMatchObject({
       options: {
-        to: '/organization/$organizationSlug/suspended',
+        to: '/organization/$organizationSlug/paused',
         params: { organizationSlug: 'acme' },
       },
     });

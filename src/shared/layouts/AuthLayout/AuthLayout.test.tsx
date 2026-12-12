@@ -61,7 +61,11 @@ describe('AuthLayout', () => {
     // The brand panel names itself and carries the story carousel.
     const panel = getByTestId('brand-panel');
     expect(panel.tagName).toBe('ASIDE');
-    expect(panel).toHaveAccessibleName('What meepzo does');
+    // auth-layout.css hides the panel below 900px (jsdom has no width), so it is
+    // looked up among hidden nodes; from 900px it is this named landmark.
+    expect(getComputedStyle(panel).display).toBe('none');
+    expect(panel).toBe(within(layout).getByRole('complementary', { hidden: true }));
+    expect(panel).toHaveAttribute('aria-label', 'What meepzo does');
     expect(within(panel).getByTestId('brand-carousel')).toBeInTheDocument();
     expect(within(panel).getAllByTestId('brand-carousel-dot')).toHaveLength(4);
     // The column's logo (hidden by CSS while the panel draws it).
@@ -89,16 +93,19 @@ describe('AuthLayout', () => {
   });
 
   it('the onboarding variant draws the companion and the step band instead of the carousel', async () => {
-    const { findByTestId, getByTestId, queryByTestId, getByText } = renderWithProviders(
-      <OnboardingLayout panel={<p>companion</p>} band="Step 2 of 4">
-        <span>child</span>
-      </OnboardingLayout>,
-    );
+    const { findByTestId, getByTestId, getByRole, queryByTestId, getByText } =
+      renderWithProviders(
+        <OnboardingLayout panel={<p>companion</p>} band="Step 2 of 4">
+          <span>child</span>
+        </OnboardingLayout>,
+      );
     expect(await findByTestId('auth-layout')).toHaveAttribute(
       'data-variant',
       'onboarding',
     );
-    expect(getByTestId('brand-panel')).toHaveAccessibleName('Setup progress');
+    const panel = getByTestId('brand-panel');
+    expect(panel).toBe(getByRole('complementary', { hidden: true }));
+    expect(panel).toHaveAttribute('aria-label', 'Setup progress');
     expect(getByText('companion')).toBeInTheDocument();
     expect(queryByTestId('brand-carousel')).not.toBeInTheDocument();
     expect(getByTestId('auth-layout-band')).toHaveTextContent('Step 2 of 4');

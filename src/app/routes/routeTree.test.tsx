@@ -306,12 +306,62 @@ describe('router configuration', () => {
     }
   });
 
+  // Redirect-only routes (the renamed URLs, D10/D69, and an automation's own URL) draw
+  // nothing: their `beforeLoad` always throws a redirect, so the root boundary covers them.
+  const REDIRECT_ONLY_ROUTES = [
+    '/mfa',
+    '/accept-invite/$invitationId',
+    '/organization',
+    '/unauthorized',
+    '/organization/$organizationSlug/suspended',
+    '/organization/$organizationSlug/dashboard',
+    '/organization/$organizationSlug/automations/$automationId/',
+  ];
+
   it('wires an error component on every routed island (root handles the rest)', () => {
     const routes = Object.values(router.routesById).filter(
-      (route) => route.id !== '__root__' && route.id !== '/',
+      (route) =>
+        route.id !== '__root__' &&
+        route.id !== '/' &&
+        !REDIRECT_ONLY_ROUTES.includes(route.id),
     );
+    expect(routes.length).toBeGreaterThan(0);
     for (const route of routes) {
       expect(route.options.errorComponent, `route ${route.id}`).toBeDefined();
+    }
+  });
+
+  it('keeps redirect-only routes to a redirect and no UI', () => {
+    const byId = router.routesById as Record<
+      string,
+      {
+        options: {
+          component?: () => unknown;
+          beforeLoad?: (ctx: unknown) => unknown;
+        };
+      }
+    >;
+    useOrganizationStore.setState({ organizationSlug: null });
+    for (const id of REDIRECT_ONLY_ROUTES) {
+      const route = byId[id];
+      expect(route, `route ${id}`).toBeDefined();
+      const component = route?.options.component;
+      if (component) expect(component(), `route ${id}`).toBeNull();
+      let thrown: unknown;
+      try {
+        route?.options.beforeLoad?.({
+          params: {
+            organizationSlug: 'acme',
+            invitationId: 'inv_1',
+            automationId: 'a_1',
+          },
+          location: { search: {}, pathname: id, href: id },
+          preload: false,
+        });
+      } catch (error) {
+        thrown = error;
+      }
+      expect(isRedirect(thrown), `route ${id} redirects`).toBe(true);
     }
   });
 });
@@ -449,7 +499,9 @@ describe('every organization lands on its automations', () => {
 
   // D48: a 404 in place — the URL stays, nothing redirects, no toast.
   it('an unknown in-org path renders the 404 where it is', () => {
-    const route = router.routesById[UNKNOWN as keyof typeof router.routesById] as unknown as {
+    const route = router.routesById[
+      UNKNOWN as keyof typeof router.routesById
+    ] as unknown as {
       options: { beforeLoad?: unknown; component?: unknown };
     };
     expect(route.options.beforeLoad).toBeUndefined();
