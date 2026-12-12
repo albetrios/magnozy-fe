@@ -30,7 +30,8 @@ src/shared/
     ├── useUIStore/
     ├── useOnboardingStore/
     ├── useConsentStore/
-    └── useLocaleStore/
+    ├── useLocaleStore/
+    └── useChannelAccountStore/
 ```
 
 ### Promotion ladder
