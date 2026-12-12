@@ -274,7 +274,7 @@ function WorkspaceRows({ run }: { run: (action: () => void) => () => void }) {
         testId="account-menu-billing"
         disabled={!canManageBilling}
         note={canManageBilling ? undefined : t(keys.ownersOnly)}
-        onSelect={run(() => openSettings(settingsHash('account', 'billing')))}
+        onSelect={run(() => openSettings(settingsHash('organization', 'billing')))}
       />
     </>
   );

@@ -14,7 +14,7 @@ import {
 import { bearerHeaders, createTeamOrganization } from '@/tests/utils/e2e-tenancy.ts';
 
 /**
- * Billing & subscription UI flow (`#settings/account/billing`).
+ * Billing & subscription UI flow (`#settings/organization/billing`).
  *
  * The HTTP contract is covered by `billing-api.e2e.test.ts`; this spec drives the
  * actual panel: the Your plan card, the plan picker ("Compare plans") with its

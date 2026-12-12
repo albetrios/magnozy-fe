@@ -41,7 +41,7 @@ describe('PausedPage', () => {
     canBill.value = true;
     renderWithProviders(<PausedPage />);
     const billing = await screen.findByTestId('paused-open-billing');
-    expect(billing.getAttribute('href')).toContain('#settings/account/billing');
+    expect(billing.getAttribute('href')).toContain('#settings/organization/billing');
   });
 
   it('draws no "Contact support" until a support address is configured (D46)', async () => {

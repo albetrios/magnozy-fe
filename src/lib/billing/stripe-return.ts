@@ -44,7 +44,7 @@ export function omitStripeReturnParams<T extends Record<string, unknown>>(search
  *
  * @remarks
  * `hash: true` is the point of this function. Billing lives inside the settings
- * HASH modal (`#settings/account/billing`), and TanStack Router resolves an
+ * HASH modal (`#settings/organization/billing`), and TanStack Router resolves an
  * omitted `hash` to "none" (`buildLocation`: `dest.hash === true ? current :
  * dest.hash ? … : undefined`). Three call sites each spelled these options out by
  * hand without it, so clearing the params also cleared the hash: the modal closed
@@ -66,6 +66,6 @@ export function stripeReturnCleanupNavigation() {
 }
 
 export function stripeBillingReturnUrl(): string {
-  if (typeof window === 'undefined') return '#settings/account/billing';
-  return `${window.location.origin}${window.location.pathname}${window.location.search}#settings/account/billing`;
+  if (typeof window === 'undefined') return '#settings/organization/billing';
+  return `${window.location.origin}${window.location.pathname}${window.location.search}#settings/organization/billing`;
 }

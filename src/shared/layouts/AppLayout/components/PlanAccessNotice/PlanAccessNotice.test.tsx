@@ -99,7 +99,7 @@ describe('PlanAccessNotice', () => {
     givenPlanAccess({ state: 'read_only', graceEndsAt: null });
     const { router } = renderWithProviders(<PlanAccessNotice />);
     await user.click(await screen.findByTestId('plan-access-choose-plan'));
-    expect(router.state.location.hash).toBe('settings/account/billing');
+    expect(router.state.location.hash).toBe('settings/organization/billing');
   });
 
   it.each([

@@ -32,7 +32,7 @@ describe('stripe-return', () => {
   it('cleans up on the same route, in place, and KEEPS the hash', () => {
     // Regression: billing lives in the settings HASH modal. TanStack Router
     // resolves an omitted `hash` to "none", so three hand-written copies of these
-    // options cleared the Stripe params AND `#settings/account/billing` — the
+    // options cleared the Stripe params AND `#settings/organization/billing` — the
     // modal closed under a customer who had just come back from 3DS.
     const navigation = stripeReturnCleanupNavigation();
 

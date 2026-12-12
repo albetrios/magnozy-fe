@@ -200,7 +200,7 @@ test.describe('Edge cases — billing Stripe return', () => {
   }) => {
     // Regression: clearing Stripe's params used `navigate({ to: '.', search,
     // replace })` with no `hash`, and the router resolves an omitted hash to
-    // none — so it also cleared `#settings/account/billing` and the modal closed
+    // none — so it also cleared `#settings/organization/billing` and the modal closed
     // under a customer who had just come back from 3DS. Nothing had ever run this
     // spec (it was skipping by accident), which is how that shipped. The last
     // assertion is the one that matters: the billing panel is still there.
@@ -216,7 +216,7 @@ test.describe('Edge cases — billing Stripe return', () => {
     stripeReturn.searchParams.set('redirect_status', 'succeeded');
     stripeReturn.searchParams.set('payment_intent_client_secret', 'pi_e2e_test_secret');
     stripeReturn.searchParams.set('setup_intent_client_secret', 'seti_e2e_test');
-    stripeReturn.hash = '#settings/account/billing';
+    stripeReturn.hash = '#settings/organization/billing';
     await page.goto(stripeReturn.toString());
 
     await expect(page.getByTestId('settings-modal')).toBeVisible({ timeout: 15000 });

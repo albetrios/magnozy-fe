@@ -659,7 +659,7 @@ describe('AccountBillingPanel', () => {
     window.history.replaceState(
       {},
       '',
-      '/organization/acme/dashboard?payment_intent_client_secret=pi_secret&redirect_status=succeeded#settings/account/billing',
+      '/organization/acme/dashboard?payment_intent_client_secret=pi_secret&redirect_status=succeeded#settings/organization/billing',
     );
     useSubscriptionMock.mockReturnValue({
       data: SUB,
@@ -673,7 +673,7 @@ describe('AccountBillingPanel', () => {
     // Cleared via the router (not raw history.replaceState) so its location
     // stays in sync and a later navigation cannot reintroduce the params.
     // `hash: true`: this panel lives in the settings HASH modal, and without it
-    // the router dropped `#settings/account/billing` — the modal closed under a
+    // the router dropped `#settings/organization/billing` — the modal closed under a
     // customer who had just come back from 3DS. `{ to, replace }` alone is what
     // this test used to assert, which is how that shipped.
     expect(navigateMock).toHaveBeenCalledWith(
@@ -695,7 +695,7 @@ describe('AccountBillingPanel', () => {
     window.history.replaceState(
       {},
       '',
-      '/organization/acme/dashboard?payment_intent_client_secret=pi_secret#settings/account/billing',
+      '/organization/acme/dashboard?payment_intent_client_secret=pi_secret#settings/organization/billing',
     );
     useSubscriptionMock.mockReturnValue({
       data: SUB,

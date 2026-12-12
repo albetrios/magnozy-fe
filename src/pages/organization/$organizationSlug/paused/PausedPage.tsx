@@ -55,7 +55,7 @@ export function PausedPage() {
         {canBill ? (
           <Link
             to="."
-            hash={settingsHash('account', 'billing')}
+            hash={settingsHash('organization', 'billing')}
             className="text-primary text-sm font-bold underline-offset-4 hover:underline"
             data-testid={PAUSED_TEST_IDS.openBilling}
           >

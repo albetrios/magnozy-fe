@@ -90,7 +90,7 @@ describe('BillingPaymentMethods', () => {
     window.history.replaceState(
       {},
       '',
-      '/organization/acme/dashboard?setup_intent_client_secret=si_secret&redirect_status=succeeded#settings/account/billing',
+      '/organization/acme/dashboard?setup_intent_client_secret=si_secret&redirect_status=succeeded#settings/organization/billing',
     );
     renderMethods();
 

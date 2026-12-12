@@ -304,7 +304,7 @@ describe('SettingsModal', () => {
     useOrganizationStore.getState().setPermissions(ALL_PERMS);
     useMeContextMock.mockReturnValue(meCtx('PERSONAL'));
     renderWithProviders(<SettingsModal />, {
-      initialEntries: ['/#settings/account/billing'],
+      initialEntries: ['/#settings/organization/billing'],
     });
     expect(await screen.findByTestId('settings-nav-account-billing')).toBeInTheDocument();
     expect(

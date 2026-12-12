@@ -178,7 +178,7 @@ export function YouMenu() {
         icon={Palette}
         label={t(LAYOUT_KEYS.app.sectionBar.appearanceLanguage)}
         testId="account-menu-appearance"
-        onSelect={run(() => useUIStore.getState().setAppearanceOpen(true))}
+        onSelect={run(() => openSettings('appearance'))}
       />
       <ShellMenuItem
         icon={CircleHelp}
