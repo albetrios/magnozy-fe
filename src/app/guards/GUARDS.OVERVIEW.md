@@ -21,11 +21,11 @@ Platform overview: [`docs/reference/frontend-platform.md`](../../../docs/referen
 `requireFeature(moduleKey)` in `core/security/gates/require-module.ts` is a synchronous
 helper for ad-hoc loaders; routes with a manifest should use step 5 instead.
 
-Every organization page (the Dashboard, `suspended`) runs `gatewayFromManifest(manifest)`
-then `requireOrgStatus` (or its inverse for `suspended`) in `routeTree.tsx`. The org home
-(`…/$organizationSlug`, the index) runs `requireOrgStatus`, then redirects to the Dashboard
-(`…/$organizationSlug/dashboard`); an unknown in-org path lands there too, so nothing can
-loop.
+Every organization page (Automations, `paused`) runs `gatewayFromManifest(manifest)`
+then `requireOrgStatus` (or its inverse for `paused`) in `routeTree.tsx`. The org home
+(`…/$organizationSlug`, the index) runs `requireOrgStatus`, then redirects to Automations
+(`…/$organizationSlug/automations`); an unknown in-org path renders the 404 in place (D48),
+so nothing can loop.
 
 ## Where `/` goes
 

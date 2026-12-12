@@ -447,10 +447,16 @@ describe('every organization lands on its automations', () => {
     expect(requireOrgStatus).not.toHaveBeenCalled();
   });
 
-  it('an unknown in-org path says so and lands on automations', async () => {
-    const thrown = await thrownBy(() => beforeLoadOf(UNKNOWN)(args));
-    expect(notifyInfo).toHaveBeenCalledOnce();
-    expect(thrown).toMatchObject({ options: automations });
+  // D48: a 404 in place — the URL stays, nothing redirects, no toast.
+  it('an unknown in-org path renders the 404 where it is', () => {
+    const route = router.routesById[UNKNOWN as keyof typeof router.routesById] as unknown as {
+      options: { beforeLoad?: unknown; component?: unknown };
+    };
+    expect(route.options.beforeLoad).toBeUndefined();
+    expect(route.options.component).toBe(
+      router.routesById.__root__.options.notFoundComponent,
+    );
+    expect(notifyInfo).not.toHaveBeenCalled();
   });
 });
 

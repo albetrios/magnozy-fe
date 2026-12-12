@@ -37,6 +37,6 @@ Renamed URLs (D10, D69) answer with a redirect and have no island: `suspended` â
 ## Organization home
 
 The org index (`/organization/<slug>`) runs `requireOrgStatus` (a suspended organization goes
-to `paused/`), then redirects to Automations (D69). An unknown in-org path redirects there too,
-with a "Page not found" toast. Automations is a placeholder for now (see
+to `paused/`), then redirects to Automations (D69). An unknown in-org path renders the 404 in place
+(the status layout over the shell; the URL stays â€” D48). Automations is a placeholder for now (see
 `automations/AUTOMATIONS.OVERVIEW.md`); Settings is a hash modal over any page, not a route.

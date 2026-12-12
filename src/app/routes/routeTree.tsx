@@ -604,16 +604,15 @@ const organizationIndexRoute = createRoute({
   errorComponent: RouteErrorBoundary,
 });
 
+// An unknown path inside a workspace is a 404 in place (page-not-found.md, D48):
+// the status layout covers the shell, and the URL the person typed stays put.
+// It used to redirect to the workspace home with a toast, which read as if the
+// link had worked.
 const organizationNotFoundRoute = createRoute({
   getParentRoute: () => organizationShellRoute,
   path: '$',
-  beforeLoad: async ({ params, preload }) => {
-    if (preload) return;
-    const { notify } = await import('@/shared/notify/index.ts');
-    notify.info(i18n.t(ERRORS_KEYS.route.pageNotFound, { ns: ERRORS_NS }));
-    throw redirect(organizationAutomations(params.organizationSlug));
-  },
-  component: () => null,
+  head: () => ({ meta: [{ title: composePageTitle('Page not found') }] }),
+  component: NotFoundPage,
   errorComponent: RouteErrorBoundary,
 });
 
