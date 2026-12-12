@@ -84,7 +84,9 @@
     "planAccess": {
       "grace": "Der Tarif Ihres Arbeitsbereichs ist nicht aktiv. Ab {{date}} sind Einträge schreibgeschützt.",
       "readOnly": "Schreibgeschützt — der Tarif Ihres Arbeitsbereichs ist nicht aktiv, daher lassen sich Einträge nicht ändern. Wählen Sie einen Tarif zum Freischalten.",
-      "choosePlan": "Tarif wählen"
+      "choosePlan": "Tarif wählen",
+      "graceTitle": "Your last payment didn't go through",
+      "readOnlyTitle": "Your plan has lapsed"
     },
     "emailVerify": {
       "message": "Bestätigen Sie Ihre E-Mail, um Ihr Konto zu sichern.",
@@ -149,7 +151,27 @@
       "signOut": "Abmelden",
       "search": "Suchen",
       "newAutomation": "Neue Automatisierung",
-      "ownersOnly": "Nur Inhaber"
+      "ownersOnly": "Nur Inhaber",
+      "connectedAccounts": "Connected accounts",
+      "accountConnected": "Connected",
+      "accountNeedsReconnect": "Needs reconnecting",
+      "liveStat": "{{count}} live",
+      "runsStat": "· {{runs}} runs",
+      "liveBadge_one": "{{count}} live automation",
+      "liveBadge_other": "{{count}} live automations",
+      "unreadBadge_one": "{{count}} unread conversation",
+      "unreadBadge_other": "{{count}} unread conversations",
+      "planName": "{{plan}} plan",
+      "planNameLapsed": "{{plan}} plan, lapsed",
+      "planDmsSent_one": "{{amount}} DM sent this month. No plan has a cap.",
+      "planDmsSent_other": "{{amount}} DMs sent this month. No plan has a cap.",
+      "planGrace": "Payment failed. Records turn read-only on {{date}}.",
+      "planReadOnly": "Records are read-only until you choose a plan.",
+      "planUpgrade": "Upgrade",
+      "planManage": "Manage",
+      "planUpdateCard": "Update card",
+      "setupTitle": "This workspace is still being set up",
+      "setupSub": "Automations start replying once an admin connects an account."
     }
   }
 }

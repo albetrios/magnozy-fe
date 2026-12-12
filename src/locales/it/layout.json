@@ -84,7 +84,9 @@
     "planAccess": {
       "grace": "Il piano del tuo spazio di lavoro non è attivo. I dati diventeranno di sola lettura il {{date}}.",
       "readOnly": "Sola lettura: il piano del tuo spazio di lavoro non è attivo, quindi i dati non si possono modificare. Scegli un piano per sbloccarli.",
-      "choosePlan": "Scegli un piano"
+      "choosePlan": "Scegli un piano",
+      "graceTitle": "Your last payment didn't go through",
+      "readOnlyTitle": "Your plan has lapsed"
     },
     "emailVerify": {
       "message": "Verifica la tua e-mail per proteggere l'account.",
@@ -149,7 +151,30 @@
       "signOut": "Esci",
       "search": "Cerca",
       "newAutomation": "Nuova automazione",
-      "ownersOnly": "Solo proprietari"
+      "ownersOnly": "Solo proprietari",
+      "connectedAccounts": "Connected accounts",
+      "accountConnected": "Connected",
+      "accountNeedsReconnect": "Needs reconnecting",
+      "liveStat": "{{count}} live",
+      "runsStat": "· {{runs}} runs",
+      "liveBadge_one": "{{count}} live automation",
+      "liveBadge_many": "{{count}} live automations",
+      "liveBadge_other": "{{count}} live automations",
+      "unreadBadge_one": "{{count}} unread conversation",
+      "unreadBadge_many": "{{count}} unread conversations",
+      "unreadBadge_other": "{{count}} unread conversations",
+      "planName": "{{plan}} plan",
+      "planNameLapsed": "{{plan}} plan, lapsed",
+      "planDmsSent_one": "{{amount}} DM sent this month. No plan has a cap.",
+      "planDmsSent_many": "{{amount}} DMs sent this month. No plan has a cap.",
+      "planDmsSent_other": "{{amount}} DMs sent this month. No plan has a cap.",
+      "planGrace": "Payment failed. Records turn read-only on {{date}}.",
+      "planReadOnly": "Records are read-only until you choose a plan.",
+      "planUpgrade": "Upgrade",
+      "planManage": "Manage",
+      "planUpdateCard": "Update card",
+      "setupTitle": "This workspace is still being set up",
+      "setupSub": "Automations start replying once an admin connects an account."
     }
   }
 }

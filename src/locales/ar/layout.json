@@ -84,7 +84,9 @@
     "planAccess": {
       "grace": "خطة مساحة عملك غير مفعّلة. ستصبح السجلات للقراءة فقط في {{date}}.",
       "readOnly": "للقراءة فقط — خطة مساحة عملك غير مفعّلة، لذا لا يمكن تغيير السجلات. اختر خطة لفتحها.",
-      "choosePlan": "اختر خطة"
+      "choosePlan": "اختر خطة",
+      "graceTitle": "Your last payment didn't go through",
+      "readOnlyTitle": "Your plan has lapsed"
     },
     "emailVerify": {
       "message": "تحقق من بريدك الإلكتروني لتأمين حسابك.",
@@ -149,7 +151,39 @@
       "signOut": "تسجيل الخروج",
       "search": "بحث",
       "newAutomation": "أتمتة جديدة",
-      "ownersOnly": "للمالكين فقط"
+      "ownersOnly": "للمالكين فقط",
+      "connectedAccounts": "Connected accounts",
+      "accountConnected": "Connected",
+      "accountNeedsReconnect": "Needs reconnecting",
+      "liveStat": "{{count}} live",
+      "runsStat": "· {{runs}} runs",
+      "liveBadge_zero": "{{count}} live automations",
+      "liveBadge_one": "{{count}} live automation",
+      "liveBadge_two": "{{count}} live automations",
+      "liveBadge_few": "{{count}} live automations",
+      "liveBadge_many": "{{count}} live automations",
+      "liveBadge_other": "{{count}} live automations",
+      "unreadBadge_zero": "{{count}} unread conversations",
+      "unreadBadge_one": "{{count}} unread conversation",
+      "unreadBadge_two": "{{count}} unread conversations",
+      "unreadBadge_few": "{{count}} unread conversations",
+      "unreadBadge_many": "{{count}} unread conversations",
+      "unreadBadge_other": "{{count}} unread conversations",
+      "planName": "{{plan}} plan",
+      "planNameLapsed": "{{plan}} plan, lapsed",
+      "planDmsSent_zero": "{{amount}} DMs sent this month. No plan has a cap.",
+      "planDmsSent_one": "{{amount}} DM sent this month. No plan has a cap.",
+      "planDmsSent_two": "{{amount}} DMs sent this month. No plan has a cap.",
+      "planDmsSent_few": "{{amount}} DMs sent this month. No plan has a cap.",
+      "planDmsSent_many": "{{amount}} DMs sent this month. No plan has a cap.",
+      "planDmsSent_other": "{{amount}} DMs sent this month. No plan has a cap.",
+      "planGrace": "Payment failed. Records turn read-only on {{date}}.",
+      "planReadOnly": "Records are read-only until you choose a plan.",
+      "planUpgrade": "Upgrade",
+      "planManage": "Manage",
+      "planUpdateCard": "Update card",
+      "setupTitle": "This workspace is still being set up",
+      "setupSub": "Automations start replying once an admin connects an account."
     }
   }
 }

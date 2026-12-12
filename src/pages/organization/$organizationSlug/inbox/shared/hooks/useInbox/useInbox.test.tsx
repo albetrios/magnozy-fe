@@ -6,17 +6,10 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { useOrganizationStore } from '@/shared/store/useOrganizationStore/index.ts';
 
 import { conversationFixture } from '../../inbox.fixtures.ts';
-import {
-  conversationHandle,
-  useConversationCounts,
-  useConversations,
-} from './useInbox.ts';
+import { conversationHandle, useConversations } from './useInbox.ts';
 
-const { listConversations, getConversationCounts } = vi.hoisted(() => ({
-  listConversations: vi.fn(),
-  getConversationCounts: vi.fn(),
-}));
-vi.mock('../../inbox-api.ts', () => ({ listConversations, getConversationCounts }));
+const { listConversations } = vi.hoisted(() => ({ listConversations: vi.fn() }));
+vi.mock('../../inbox-api.ts', () => ({ listConversations }));
 
 function wrapper({ children }: { children: ReactNode }) {
   const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
@@ -27,7 +20,6 @@ describe('useInbox', () => {
   beforeEach(() => {
     useOrganizationStore.setState({ organizationId: 'org_1', organizationSlug: 'acme' });
     listConversations.mockReset();
-    getConversationCounts.mockReset();
   });
 
   it('names a conversation by username, else full name', () => {
@@ -55,16 +47,5 @@ describe('useInbox', () => {
     const { result } = renderHook(() => useConversations('mine', ''), { wrapper });
     await waitFor(() => expect(result.current.rows).toHaveLength(1));
     expect(listConversations).toHaveBeenCalledWith('mine', '', undefined);
-  });
-
-  it('reads the badge counts', async () => {
-    getConversationCounts.mockResolvedValue({
-      unread: 1,
-      mine: 2,
-      unassigned: 3,
-      waiting_on_us: 0,
-    });
-    const { result } = renderHook(() => useConversationCounts(), { wrapper });
-    await waitFor(() => expect(result.current.data?.mine).toBe(2));
   });
 });

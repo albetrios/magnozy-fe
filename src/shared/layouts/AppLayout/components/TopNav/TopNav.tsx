@@ -2,6 +2,8 @@ import { Link } from '@tanstack/react-router';
 import { useTranslation } from 'react-i18next';
 
 import { cn } from '@/lib/utils.ts';
+import { NavBadge } from '@/shared/layouts/AppLayout/components/NavBadge/index.ts';
+import type { ShellNavCounts } from '@/shared/layouts/AppLayout/shell-counts.ts';
 import type { ShellNav } from '@/shared/layouts/AppLayout/shell-nav.ts';
 import { LAYOUT_KEYS, LAYOUT_NS } from '@/shared/layouts/layout.constants.ts';
 
@@ -10,13 +12,17 @@ import { LAYOUT_KEYS, LAYOUT_NS } from '@/shared/layouts/layout.constants.ts';
  * Current: the soft primary fill, deep ink, 600 and `aria-current="page"`.
  * At 940px and below an item that is not current keeps only its icon (its
  * label stays as screen-reader text, so the name never changes).
+ * Automations carries the live count and Inbox the unread count (shell.md ›
+ * Navigation); a count of 0 or not yet known draws no badge.
  */
 export function TopNav({
   nav,
   organizationSlug,
+  counts = {},
 }: {
   nav: ShellNav;
   organizationSlug: string;
+  counts?: ShellNavCounts;
 }) {
   const { t } = useTranslation(LAYOUT_NS);
   return (
@@ -27,6 +33,7 @@ export function TopNav({
     >
       {nav.items.map((entry) => {
         const current = entry === nav.current;
+        const count = counts[entry.section];
         return (
           <Link
             key={entry.id}
@@ -45,6 +52,7 @@ export function TopNav({
             <span className={cn(!current && 'max-[58.75rem]:sr-only')}>
               {t(entry.labelKey, { ns: entry.labelNs })}
             </span>
+            {count ? <NavBadge value={count} /> : null}
           </Link>
         );
       })}

@@ -12,11 +12,11 @@ import {
   DropdownMenuTrigger,
 } from '@/shared/components/ui/dropdown-menu.tsx';
 import { Input } from '@/shared/components/ui/input.tsx';
+import { useConversationCounts } from '@/shared/hooks/useConversationCounts/index.ts';
 import { ChevronDown, Search, X } from '@/shared/icons/index.ts';
 
 import { INBOX_KEYS, INBOX_NS, INBOX_TEST_IDS } from '../../inbox.constants.ts';
 import { INBOX_FILTERS, type InboxFilter, type InboxSearch } from '../../inbox.search.ts';
-import { useConversationCounts } from '../../shared/hooks/useInbox/index.ts';
 
 /** How long typing settles before the search lands in the URL (and the query). */
 const SEARCH_SETTLE_MS = 250;

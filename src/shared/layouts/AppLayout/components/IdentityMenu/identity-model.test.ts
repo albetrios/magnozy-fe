@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { resolveIdentity } from './identity-model.ts';
+import { resolveIdentity, toIdentityAccount } from './identity-model.ts';
 
 const ACCOUNTS = [
   { id: 'a', name: 'Nora Bakes', handle: 'norabakes' },
@@ -24,5 +24,24 @@ describe('resolveIdentity', () => {
 
   it('falls back to the first account when the wanted one is gone', () => {
     expect(resolveIdentity(ACCOUNTS, 'zzz', 'Acme').account?.id).toBe('a');
+  });
+});
+
+describe('toIdentityAccount', () => {
+  it('names the account by its handle and flags one in error', () => {
+    expect(
+      toIdentityAccount({
+        id: 'cha_1',
+        handle: 'nora.studio',
+        status: 'error',
+        connectionId: 'chc_1',
+        pictureUrl: null,
+      }),
+    ).toEqual({
+      id: 'cha_1',
+      name: 'nora.studio',
+      handle: 'nora.studio',
+      needsReconnect: true,
+    });
   });
 });

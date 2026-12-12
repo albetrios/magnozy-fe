@@ -6,14 +6,17 @@ import { renderWithProviders } from '@/tests/utils/renderWithProviders.tsx';
 
 import { InboxLayout } from './InboxLayout.tsx';
 
-vi.mock('./shared/inbox-api.ts', () => ({
-  listConversations: vi.fn(async () => ({ rows: [], next: null, hasMore: false })),
+vi.mock('@/shared/api/conversation-counts-api.ts', async (importOriginal) => ({
+  ...(await importOriginal<object>()),
   getConversationCounts: vi.fn(async () => ({
     unread: 0,
     mine: 0,
     unassigned: 0,
     waiting_on_us: 0,
   })),
+}));
+vi.mock('./shared/inbox-api.ts', () => ({
+  listConversations: vi.fn(async () => ({ rows: [], next: null, hasMore: false })),
   listConversationChanges: vi.fn(async () => ({
     changedIds: [],
     nextSince: '2026-12-12T00:00:00Z',

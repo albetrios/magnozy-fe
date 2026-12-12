@@ -84,7 +84,9 @@
     "planAccess": {
       "grace": "Your workspace's plan isn't active. Records turn read-only on {{date}}.",
       "readOnly": "Read-only — your workspace's plan isn't active, so records can't be changed. Choose a plan to unlock.",
-      "choosePlan": "Choose a plan"
+      "choosePlan": "Choose a plan",
+      "graceTitle": "Your last payment didn't go through",
+      "readOnlyTitle": "Your plan has lapsed"
     },
     "emailVerify": {
       "message": "Verify your email to secure your account.",
@@ -149,7 +151,27 @@
       "signOut": "Sign out",
       "search": "Search",
       "newAutomation": "New automation",
-      "ownersOnly": "Owners only"
+      "ownersOnly": "Owners only",
+      "connectedAccounts": "Connected accounts",
+      "accountConnected": "Connected",
+      "accountNeedsReconnect": "Needs reconnecting",
+      "liveStat": "{{count}} live",
+      "runsStat": "· {{runs}} runs",
+      "liveBadge_one": "{{count}} live automation",
+      "liveBadge_other": "{{count}} live automations",
+      "unreadBadge_one": "{{count}} unread conversation",
+      "unreadBadge_other": "{{count}} unread conversations",
+      "planName": "{{plan}} plan",
+      "planNameLapsed": "{{plan}} plan, lapsed",
+      "planDmsSent_one": "{{amount}} DM sent this month. No plan has a cap.",
+      "planDmsSent_other": "{{amount}} DMs sent this month. No plan has a cap.",
+      "planGrace": "Payment failed. Records turn read-only on {{date}}.",
+      "planReadOnly": "Records are read-only until you choose a plan.",
+      "planUpgrade": "Upgrade",
+      "planManage": "Manage",
+      "planUpdateCard": "Update card",
+      "setupTitle": "This workspace is still being set up",
+      "setupSub": "Automations start replying once an admin connects an account."
     }
   }
 }

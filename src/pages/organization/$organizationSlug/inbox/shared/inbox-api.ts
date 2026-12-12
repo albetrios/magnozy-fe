@@ -6,8 +6,6 @@ import type { InboxFilter } from '../inbox.search.ts';
 import {
   type Conversation,
   conversationChangesMetaSchema,
-  type ConversationCounts,
-  conversationCountsSchema,
   conversationSchema,
   type Message,
   messageSchema,
@@ -49,12 +47,6 @@ export function listConversations(
     ...(term.length >= SEARCH_MIN_CHARACTERS ? { q: term } : {}),
     ...(after ? { after } : {}),
   });
-}
-
-/** The badge counts. */
-export async function getConversationCounts(): Promise<ConversationCounts> {
-  const res = await apiClient.get<unknown>(`${CONVERSATIONS_API}/counts`);
-  return conversationCountsSchema.parse(res.data);
 }
 
 /** What changed since `since` (an ISO time or the last `next_since`). */

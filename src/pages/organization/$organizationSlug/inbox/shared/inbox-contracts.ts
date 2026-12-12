@@ -58,17 +58,6 @@ export const conversationSchema = z.object({
 /** One conversation of the team inbox. */
 export type Conversation = z.infer<typeof conversationSchema>;
 
-/** The inbox's badge counts (`GET …/conversations/counts`). */
-export const conversationCountsSchema = z.object({
-  unread: z.number(),
-  mine: z.number(),
-  unassigned: z.number(),
-  waiting_on_us: z.number(),
-});
-
-/** The badge counts. */
-export type ConversationCounts = z.infer<typeof conversationCountsSchema>;
-
 /** `GET …/conversations/changes` meta: the next cursor, or a full reload. */
 export const conversationChangesMetaSchema = z.object({
   next_since: z.string(),

@@ -4,6 +4,11 @@ import { useTranslation } from 'react-i18next';
 
 import { cn } from '@/lib/utils.ts';
 import { Plus } from '@/shared/icons/index.ts';
+import {
+  NavBadge,
+  type NavCount,
+} from '@/shared/layouts/AppLayout/components/NavBadge/index.ts';
+import type { ShellNavCounts } from '@/shared/layouts/AppLayout/shell-counts.ts';
 import type { ShellNav, ShellNavEntry } from '@/shared/layouts/AppLayout/shell-nav.ts';
 import { LAYOUT_KEYS, LAYOUT_NS } from '@/shared/layouts/layout.constants.ts';
 
@@ -40,11 +45,13 @@ function DockItem({
   current,
   organizationSlug,
   onTap,
+  count,
 }: {
   entry: ShellNavEntry;
   current: boolean;
   organizationSlug: string;
   onTap: () => void;
+  count: NavCount | undefined;
 }) {
   const { t } = useTranslation(LAYOUT_NS);
   return (
@@ -63,6 +70,7 @@ function DockItem({
       )}
     >
       <entry.icon className="size-5 flex-none" aria-hidden />
+      {count ? <NavBadge value={count} className="absolute end-1 -top-1" /> : null}
       <span
         data-slot="dock-label"
         className="text-tiny max-h-4 overflow-hidden leading-4 font-bold max-[23.375rem]:text-[0.625rem]"
@@ -78,13 +86,16 @@ function DockItem({
  * items, a raised butter "+" (New automation → `ORG/automations/create`),
  * the last two. Labels always shown; it compacts on scroll and resets on a
  * tap. `data-slot="mobile-nav"` publishes its height to the bottom stack.
+ * Automations and Inbox carry their counts, as in the top nav.
  */
 export function Dock({
   nav,
   organizationSlug,
+  counts = {},
 }: {
   nav: ShellNav;
   organizationSlug: string;
+  counts?: ShellNavCounts;
 }) {
   const { t } = useTranslation(LAYOUT_NS);
   const router = useRouter();
@@ -98,6 +109,7 @@ export function Dock({
       current={entry === nav.current}
       organizationSlug={organizationSlug}
       onTap={reset}
+      count={counts[entry.section]}
     />
   );
   return (

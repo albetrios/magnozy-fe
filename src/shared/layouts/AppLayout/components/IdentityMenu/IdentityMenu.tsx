@@ -3,6 +3,7 @@ import type * as React from 'react';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
+import { cn } from '@/lib/utils.ts';
 import {
   PersonAvatar,
   personInitials,
@@ -13,6 +14,7 @@ import { settingsHash } from '@/shared/components/SettingsModal/settings-hash-gr
 import { Spinner } from '@/shared/components/ui/spinner.tsx';
 import { useCan } from '@/shared/hooks/useCan/index.ts';
 import { useDeploymentFlags } from '@/shared/hooks/useDeploymentFlags/index.ts';
+import { useLocaleFormat } from '@/shared/hooks/useLocaleFormat/index.ts';
 import { useMeContext } from '@/shared/hooks/useMeContext/index.ts';
 import {
   Building,
@@ -20,9 +22,11 @@ import {
   ChevronDown,
   CreditCard,
   InstagramGlyph,
+  LinkIcon,
   Plus,
   Users,
 } from '@/shared/icons/index.ts';
+import { PlanCard } from '@/shared/layouts/AppLayout/components/PlanCard/index.ts';
 import {
   ShellMenuDivider,
   ShellMenuItem,
@@ -92,17 +96,23 @@ function WorkspaceRow({
   );
 }
 
-/** The current workspace's Instagram accounts as radio rows (H:1823–1826); the choice is per device (D26). */
+/**
+ * The current workspace's Instagram accounts as radio rows (H:1823–1826): `@handle`, its state
+ * ("Connected" or "Needs reconnecting", with a live or danger dot) and a check on the current
+ * one. Choosing one is this device's pick for the workspace (D26).
+ */
 function AccountRows({
   organizationId,
   accounts,
+  selectedId,
   onChosen,
 }: {
   organizationId: string;
   accounts: readonly IdentityAccount[];
+  selectedId: string | undefined;
   onChosen: () => void;
 }) {
-  const selected = useCurrentChannelAccountId(organizationId) ?? accounts[0]?.id;
+  const { t } = useTranslation(LAYOUT_NS);
   const selectAccount = useChannelAccountStore((state) => state.selectAccount);
   return (
     <div role="radiogroup" className="flex max-h-73 flex-col overflow-y-auto p-0.5">
@@ -111,7 +121,7 @@ function AccountRows({
           key={account.id}
           type="button"
           role="radio"
-          aria-checked={account.id === selected}
+          aria-checked={account.id === selectedId}
           onClick={() => {
             selectAccount(organizationId, account.id);
             onChosen();
@@ -123,14 +133,29 @@ function AccountRows({
             <InstagramGlyph className="size-4" aria-hidden />
           </span>
           <span className="flex min-w-0 flex-1 flex-col">
-            <span className="text-body truncate font-semibold">{account.name}</span>
-            <span className="text-muted-foreground text-caption truncate">
+            <span dir="auto" className="text-body truncate font-semibold">
               @{account.handle}
             </span>
+            <span className="text-muted-foreground text-caption truncate">
+              {t(
+                account.needsReconnect
+                  ? keys.accountNeedsReconnect
+                  : keys.accountConnected,
+              )}
+            </span>
           </span>
-          {account.id === selected ? (
+          <span
+            aria-hidden
+            className={cn(
+              'size-2 flex-none rounded-full',
+              account.needsReconnect ? 'bg-destructive' : 'bg-success',
+            )}
+          />
+          {account.id === selectedId ? (
             <Check className="text-foreground size-4 flex-none" aria-hidden />
-          ) : null}
+          ) : (
+            <span aria-hidden className="size-4 flex-none" />
+          )}
         </button>
       ))}
     </div>
@@ -247,15 +272,32 @@ function InvitationRow({
   );
 }
 
-/** A team workspace's rows: settings, members, billing ("Owners only" without `subscription:manage`). */
-function WorkspaceRows({ run }: { run: (action: () => void) => () => void }) {
+/**
+ * A team workspace's rows: the plan card, then settings, members, billing ("Owners only" without
+ * `subscription:manage`) and Connected accounts (with how many, for `channel-account:read`).
+ */
+function WorkspaceRows({
+  run,
+  accountCount,
+}: {
+  run: (action: () => void) => () => void;
+  accountCount: number;
+}) {
   const { t } = useTranslation(LAYOUT_NS);
+  const { formatNumber } = useLocaleFormat();
   const navigate = useNavigate();
   const canManageBilling = useCan({ permission: 'subscription:manage' });
+  const canSeeAccounts = useCan({
+    permission: 'channel-account:read',
+    teamOrganizationOnly: true,
+  });
   const openSettings = (hash: string) => void navigate({ to: '.', hash });
   return (
     <>
       <ShellMenuDivider />
+      <PlanCard
+        onOpenBilling={run(() => openSettings(settingsHash('organization', 'billing')))}
+      />
       <ShellMenuItem
         icon={Building}
         label={t(keys.workspaceSettings)}
@@ -276,6 +318,17 @@ function WorkspaceRows({ run }: { run: (action: () => void) => () => void }) {
         note={canManageBilling ? undefined : t(keys.ownersOnly)}
         onSelect={run(() => openSettings(settingsHash('organization', 'billing')))}
       />
+      {canSeeAccounts ? (
+        <ShellMenuItem
+          icon={LinkIcon}
+          label={t(keys.connectedAccounts)}
+          testId="identity-connected-accounts"
+          note={accountCount > 0 ? formatNumber(accountCount) : undefined}
+          onSelect={run(() =>
+            openSettings(settingsHash('organization', 'connected-accounts')),
+          )}
+        />
+      ) : null}
     </>
   );
 }
@@ -307,12 +360,22 @@ function useIdentityModel(onSwitched: () => void) {
   };
 }
 
+/** The account the bar shows: the one passed in, else the device's pick, else the first. */
+function useSelectedAccountId(
+  accounts: readonly IdentityAccount[],
+  currentAccountId: string | null | undefined,
+  organizationId: string | undefined,
+): string | undefined {
+  const deviceAccountId = useCurrentChannelAccountId(organizationId ?? '');
+  return currentAccountId ?? deviceAccountId ?? accounts[0]?.id;
+}
+
 /**
  * The identity button (top left) and its menu — where you're working: the
- * workspace (and, once Wave 2 passes them, its Instagram accounts), the other
+ * workspace and its Instagram accounts (a pick is per device, D26), the other
  * workspaces and pending invitations, Create workspace (→ `/onboarding`,
- * D29), then the workspace rows (settings, members, billing — "Owners only"
- * for others). A 340px popover from `md`, the "Where you're working" sheet on
+ * D29), then the plan card and the workspace rows (settings, members,
+ * billing — "Owners only" for others — and connected accounts). A 340px popover from `md`, the "Where you're working" sheet on
  * a phone (H:3074). The switch is {@link useOrganizationSwitch}'s: single
  * flight, the switch overlay, a toasted failure.
  */
@@ -320,7 +383,7 @@ export function IdentityMenu({
   accounts = [],
   currentAccountId,
 }: {
-  /** The workspace's connected Instagram accounts (Wave 2 connects them). */
+  /** The workspace's connected Instagram accounts (`useChannelAccounts`, via the top bar). */
   accounts?: readonly IdentityAccount[];
   /** The account the top bar shows; defaults to the device's choice or the first. */
   currentAccountId?: string | null;
@@ -330,13 +393,9 @@ export function IdentityMenu({
   const [open, setOpen] = useState(false);
   const model = useIdentityModel(() => setOpen(false));
   const { active } = model;
-  const deviceAccountId = useCurrentChannelAccountId(active?.id ?? '');
+  const selectedId = useSelectedAccountId(accounts, currentAccountId, active?.id);
   const workspaceName = active?.name ?? t(LAYOUT_KEYS.app.orgSwitcher.selectPlaceholder);
-  const shown = resolveIdentity(
-    accounts,
-    currentAccountId ?? deviceAccountId,
-    workspaceName,
-  );
+  const shown = resolveIdentity(accounts, selectedId, workspaceName);
   const run = (action: () => void) => () => {
     setOpen(false);
     action();
@@ -378,6 +437,7 @@ export function IdentityMenu({
         <AccountRows
           organizationId={active.id}
           accounts={accounts}
+          selectedId={selectedId}
           onChosen={() => setOpen(false)}
         />
       ) : null}
@@ -406,7 +466,9 @@ export function IdentityMenu({
           onSelect={run(() => void navigate({ to: '/onboarding' }))}
         />
       ) : null}
-      {active?.type === 'TEAM' ? <WorkspaceRows run={run} /> : null}
+      {active?.type === 'TEAM' ? (
+        <WorkspaceRows run={run} accountCount={accounts.length} />
+      ) : null}
     </ResponsivePopover>
   );
 }

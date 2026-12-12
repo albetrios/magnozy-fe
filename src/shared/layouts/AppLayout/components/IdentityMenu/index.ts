@@ -1,2 +1,6 @@
-export { type IdentityAccount, resolveIdentity } from './identity-model.ts';
+export {
+  type IdentityAccount,
+  resolveIdentity,
+  toIdentityAccount,
+} from './identity-model.ts';
 export { IdentityMenu } from './IdentityMenu.tsx';

@@ -18,10 +18,14 @@ vi.mock('@/shared/tenancy/my-invitations.ts', () => ({
 vi.mock('@/shared/components/OrganizationSwitcher/index.ts', () => ({
   useOrganizationSwitch: () => ({ switchingId: null, selectOrg }),
 }));
+vi.mock('@/shared/layouts/AppLayout/components/PlanCard/index.ts', () => ({
+  PlanCard: () => null,
+}));
 vi.mock('@/shared/tenancy/deployment-mode.ts', () => ({
   shouldShowOrganizationSwitcher: () => true,
 }));
 
+import { useChannelAccountStore } from '@/shared/store/useChannelAccountStore/index.ts';
 import { renderWithProviders } from '@/tests/utils/renderWithProviders.tsx';
 
 import { IdentityMenu } from './IdentityMenu.tsx';
@@ -48,5 +52,28 @@ describe('IdentityMenu (launch §3.2)', () => {
       />,
     );
     expect(await screen.findByText('@norabakes · Acme')).toBeInTheDocument();
+  });
+
+  it('lists the accounts, marks the current one and picks another for this device', async () => {
+    const user = userEvent.setup();
+    renderWithProviders(
+      <IdentityMenu
+        accounts={[
+          { id: 'cha_a', name: 'norabakes', handle: 'norabakes' },
+          { id: 'cha_b', name: 'norastudio', handle: 'norastudio', needsReconnect: true },
+        ]}
+        currentAccountId="cha_a"
+      />,
+    );
+    await user.click(await screen.findByTestId('identity-button'));
+    expect(screen.getByTestId('identity-account-cha_a')).toHaveAttribute(
+      'aria-checked',
+      'true',
+    );
+    expect(screen.getByTestId('identity-account-cha_b')).toHaveTextContent(
+      'Needs reconnecting',
+    );
+    await user.click(screen.getByTestId('identity-account-cha_b'));
+    expect(useChannelAccountStore.getState().accountIdByOrganization.org_a).toBe('cha_b');
   });
 });

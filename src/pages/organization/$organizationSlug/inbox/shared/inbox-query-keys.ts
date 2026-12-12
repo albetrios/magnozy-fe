@@ -1,3 +1,5 @@
+import { conversationCountsQueryKey } from '@/shared/api/conversation-counts-api.ts';
+
 import type { InboxFilter } from '../inbox.search.ts';
 
 /**
@@ -11,8 +13,8 @@ export const inboxQueryKeys = {
     [...inboxQueryKeys.all(organizationId), 'list'] as const,
   list: (organizationId: string | null, filter: InboxFilter, q: string) =>
     [...inboxQueryKeys.lists(organizationId), filter, q] as const,
-  counts: (organizationId: string | null) =>
-    [...inboxQueryKeys.all(organizationId), 'counts'] as const,
+  /** The badge counts — the shared key, so the shell's Inbox badge refreshes with the inbox. */
+  counts: conversationCountsQueryKey,
   conversations: (organizationId: string | null) =>
     [...inboxQueryKeys.all(organizationId), 'conversation'] as const,
   conversation: (organizationId: string | null, id: string) =>
