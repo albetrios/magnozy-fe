@@ -9,7 +9,6 @@ import {
   type OnboardingStep,
   useOnboardingStore,
 } from '@/shared/store/useOnboardingStore/index.ts';
-import type { MeContext } from '@/shared/tenancy/me-context.ts';
 
 import { ConnectStep } from './components/ConnectStep/index.ts';
 import { FirstAutomationStep } from './components/FirstAutomationStep/index.ts';
@@ -78,7 +77,13 @@ export function OnboardingPage() {
   if (!wizard.contextReady) {
     return (
       <OnboardingLayout panel={panel} band={band}>
-        <SessionContextGate query={wizard.meContextQuery} />
+        <SessionContextGate
+          query={
+            wizard.meContextQuery.isPending || wizard.meContextQuery.isError
+              ? wizard.meContextQuery
+              : wizard.organizationsQuery
+          }
+        />
       </OnboardingLayout>
     );
   }
@@ -177,8 +182,12 @@ function StepBody({
   }
 }
 
-/** While me/context loads: a skeleton, or the load error with a retry in place. */
-function SessionContextGate({ query }: { query: UseQueryResult<MeContext> }) {
+/**
+ * While me/context or the organization list loads: a skeleton, or the load error with a retry
+ * in place. It is handed whichever of the two is not ready — a failed organization list (a 429
+ * on its refetch) used to leave the card blank with no way on.
+ */
+function SessionContextGate({ query }: { query: UseQueryResult<unknown> }) {
   const { t } = useTranslation(ONBOARDING_NS);
   return (
     <div

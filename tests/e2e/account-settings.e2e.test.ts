@@ -5,16 +5,16 @@ import {
   registerNewUserAndGoToDashboard,
 } from '@/tests/utils/e2e-auth.ts';
 import {
-  openAccountMenu,
+  byTestId,
   openNotificationCenter,
   openSettingsHash,
 } from '@/tests/utils/e2e-hybrid.ts';
 import { verifyDatabaseConnection } from '@/tests/utils/e2e-session.ts';
 
 /**
- * Account settings + header UX for a signed-in account: profile edit with its
- * confirm dialog, the sessions and notifications sections, the danger-zone
- * delete confirmation, and the notification center popover. These are account
+ * Account settings + header UX for a signed-in account: the profile save bar,
+ * the sessions and notifications sections, the danger-zone delete hand-over,
+ * and the notification center behind the bell. These are account
  * surfaces — the same in any workspace — so a plain registration is enough.
  */
 
@@ -28,7 +28,7 @@ test.describe('Account settings', () => {
   });
 
   test(
-    'profile section renders the form and saves through the confirm dialog',
+    'profile saves straight from the save bar and survives a reload',
     { tag: '@smoke' },
     async ({ page }) => {
       await openSettingsHash(page, 'account', 'profile');
@@ -36,31 +36,43 @@ test.describe('Account settings', () => {
         timeout: 15000,
       });
       await expect(page.getByTestId('profile-form')).toBeVisible();
-      // a11y guard: the name field is labelled.
-      await expect(page.getByLabel('Name')).toBeVisible();
+      // a11y guard: the fields are labelled.
+      await expect(page.getByLabel('Name', { exact: true })).toBeVisible();
+      await expect(page.getByLabel('What you do')).toBeVisible();
 
-      // Editing makes the form dirty; submit opens the confirm dialog.
-      await page.getByTestId('profile-name').fill('Ada Lovelace');
-      await page.getByTestId('profile-submit').click();
-      await expect(page.getByTestId('profile-confirm-save')).toBeVisible();
+      // Profile saves with no confirm step (D55): Save, a toast, and a clean form.
+      const name = `Ada Lovelace ${Date.now().toString(36)}`;
+      await page.getByTestId('profile-name').fill(name);
+      await page.getByTestId('profile-title').fill('Analyst');
+      const saved = page.waitForResponse(
+        (response) =>
+          response.request().method() === 'PATCH' &&
+          response.url().includes('/users/me') &&
+          response.ok(),
+      );
+      await page.getByTestId('profile-save').click();
+      await saved;
+      await expect(page.getByText('Profile saved')).toBeVisible();
+      await expect(page.getByTestId('profile-save')).toBeDisabled();
+      // The hero follows the saved name.
+      await expect(page.getByTestId('profile-hero')).toContainText(name);
 
-      await page.getByTestId('profile-confirm-save').click();
-      // Dialog closes and the form remains usable (no crash).
-      await expect(page.getByTestId('profile-confirm-save')).toHaveCount(0);
-      await expect(page.getByTestId('profile-form')).toBeVisible();
+      // A cold load reads the profile back from meepzo-be.
+      await page.reload();
+      await expect(page.getByTestId('profile-name')).toHaveValue(name, {
+        timeout: 30000,
+      });
+      await expect(page.getByTestId('profile-title')).toHaveValue('Analyst');
     },
   );
 
-  test('profile edit can be cancelled at the confirm step', async ({ page }) => {
+  test('an emptied name cannot be saved', async ({ page }) => {
     await openSettingsHash(page, 'account', 'profile');
     await expect(page.getByTestId('profile-form')).toBeVisible({ timeout: 15000 });
 
-    await page.getByTestId('profile-name').fill('Temporary Name');
-    await page.getByTestId('profile-submit').click();
-    await expect(page.getByTestId('profile-confirm-cancel')).toBeVisible();
-
-    await page.getByTestId('profile-confirm-cancel').click();
-    await expect(page.getByTestId('profile-confirm-cancel')).toHaveCount(0);
+    await page.getByTestId('profile-name').fill('');
+    await expect(page.getByTestId('profile-save')).toBeDisabled();
+    await expect(page.getByText("Your name can't be empty.")).toBeVisible();
   });
 
   test('sessions section renders the active-session surface', async ({ page }) => {
@@ -68,6 +80,8 @@ test.describe('Account settings', () => {
     await expect(page.getByTestId('settings-account-sessions')).toBeVisible({
       timeout: 15000,
     });
+    // This browser's own session is listed.
+    await expect(page.getByTestId('session-row').first()).toBeVisible({ timeout: 15000 });
   });
 
   test('notifications section renders the delivery preferences', async ({ page }) => {
@@ -75,9 +89,14 @@ test.describe('Account settings', () => {
     await expect(page.getByTestId('settings-section-notifications')).toBeVisible({
       timeout: 15000,
     });
+    await expect(page.getByTestId('notifications-matrix')).toBeVisible({
+      timeout: 15000,
+    });
+    // a11y guard: each preference is a named switch.
+    await expect(page.getByTestId('notifications-switch-weekly')).toHaveRole('switch');
   });
 
-  test('danger zone opens the delete-account confirmation and can cancel it', async ({
+  test('an owner deleting their account is sent to hand the workspace over first', async ({
     page,
   }) => {
     await openSettingsHash(page, 'account', 'account');
@@ -85,55 +104,35 @@ test.describe('Account settings', () => {
       timeout: 15000,
     });
 
+    // The new user owns the workspace onboarding made: delete is blocked until it is
+    // transferred or deleted (never actually delete in an E2E run).
     await expect(page.getByTestId('account-delete')).toBeVisible();
     await page.getByTestId('account-delete').click();
-    await expect(page.getByTestId('account-delete-confirm')).toBeVisible();
-
-    // Cancel — never actually delete in an E2E run.
-    await page.getByTestId('account-delete-cancel').click();
+    const block = page.getByTestId('account-delete-block');
+    await expect(block).toBeVisible();
+    await expect(block).toHaveRole('alertdialog');
+    await page.getByTestId('account-delete-block-cancel').click();
+    await expect(block).toHaveCount(0);
     await expect(page.getByTestId('account-delete-confirm')).toHaveCount(0);
   });
 
-  test('the Account menu opens the notification center', async ({ page }) => {
-    // The section bar has no bell: Notifications is a row of the Account menu.
-    await openAccountMenu(page);
-    // a11y guard: the row is a labelled menu item.
-    await expect(page.getByRole('menuitem', { name: /notifications/i })).toBeVisible();
-    await page.getByTestId('account-menu-notifications').click();
-    // The center opens; a fresh account shows the empty inbox state inside it.
-    await expect(page.getByTestId('notification-popover')).toBeVisible();
+  test('the bell opens the notification center', async ({ page }) => {
+    // Notifications moved from the Account menu to a bell before You (D2).
+    await expect(page.getByRole('button', { name: /notifications/i })).toBeVisible();
+    await openNotificationCenter(page);
   });
 
-  test('profile submit is disabled on a pristine form and enables after an edit', async ({
+  test('profile save is disabled on a pristine form and enables after an edit', async ({
     page,
   }) => {
     await openSettingsHash(page, 'account', 'profile');
     await expect(page.getByTestId('profile-form')).toBeVisible({ timeout: 15000 });
 
     // No changes yet → the save button is gated by isDirty.
-    await expect(page.getByTestId('profile-submit')).toBeDisabled();
+    await expect(page.getByTestId('profile-save')).toBeDisabled();
     await page.getByTestId('profile-name').fill('Grace Hopper E2E');
-    await expect(page.getByTestId('profile-submit')).toBeEnabled();
-  });
-
-  test('editing profile opens an accessible save-confirmation alertdialog', async ({
-    page,
-  }) => {
-    await openSettingsHash(page, 'account', 'profile');
-    await expect(page.getByTestId('profile-form')).toBeVisible({ timeout: 15000 });
-
-    await page.getByTestId('profile-name').fill('Katherine Johnson');
-    await page.getByTestId('profile-submit').click();
-
-    // The confirm step is a proper alertdialog exposing both actions (a11y guard).
-    const dialog = page.getByRole('alertdialog');
-    await expect(dialog).toBeVisible();
-    await expect(page.getByTestId('profile-confirm-save')).toBeVisible();
-    await expect(page.getByTestId('profile-confirm-cancel')).toBeVisible();
-
-    // Escape dismisses the confirmation without committing the edit.
-    await page.keyboard.press('Escape');
-    await expect(page.getByRole('alertdialog')).toHaveCount(0);
+    await expect(page.getByTestId('profile-save')).toBeEnabled();
+    await expect(page.getByText('You have unsaved changes.')).toBeVisible();
   });
 
   test('the notification center closes on Escape', async ({ page }) => {
@@ -202,7 +201,17 @@ test.describe('Account settings — profile identity', () => {
     await openSettingsHash(page, 'account', 'profile');
     await expect(page.getByTestId('profile-email')).toBeVisible({ timeout: 15000 });
     await expect(page.getByTestId('profile-email')).toHaveValue(email);
-    await expect(page.getByTestId('profile-email')).toBeDisabled();
+    // Read-only, not disabled: it stays focusable and is announced (aria-readonly).
+    await expect(page.getByTestId('profile-email')).not.toBeEditable();
+    // The launch sign-up asks no name (L18): give the account one, so the Name field has
+    // text to read after the reload.
+    await page.getByTestId('profile-name').fill('Ada Lovelace');
+    const saved = page.waitForResponse(
+      (response) =>
+        response.request().method() === 'PATCH' && response.url().includes('/users/me'),
+    );
+    await byTestId(page, 'profile-save').click();
+    expect((await saved).ok()).toBe(true);
 
     // A cold boot rebuilds the session from the refresh cookie, which is the
     // path that has to re-supply the address rather than carrying it over.
@@ -222,6 +231,6 @@ test.describe('Account settings — profile identity', () => {
     expect(readings.emailAttribute).toBe(email);
     // The trap, pinned: the Name field carries text with no `value` attribute.
     expect(readings.nameAttribute).toBeNull();
-    expect(readings.nameProperty).not.toBe('');
+    expect(readings.nameProperty).toBe('Ada Lovelace');
   });
 });

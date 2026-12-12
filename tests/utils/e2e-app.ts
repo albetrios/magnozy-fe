@@ -6,25 +6,19 @@ import { byTestId, expectLoginFormReady, gotoApp } from '@/tests/utils/e2e-hybri
 import { createSessionViaEmailCode } from '@/tests/utils/e2e-session.ts';
 import { createTeamOrganization } from '@/tests/utils/e2e-tenancy.ts';
 
-/** The organization's sections by their nav id, in nav order. */
-export const APP_ROOMS = ['dashboard'] as const;
+/** The organization's sections by their nav id, in nav order (`SECTION_VALUES`). */
+export const APP_ROOMS = ['automations', 'inbox', 'audience', 'broadcasts'] as const;
 
 /** A section's nav id (`nav-<section>`, `all-sections-<section>`). */
 export type AppRoom = (typeof APP_ROOMS)[number];
 
-/** Where a section lands and how it names itself: its path, page root test id and one `h1`. */
-export const APP_ROOM_PAGES: Record<
-  AppRoom,
-  { path: string; testId: string; heading: RegExp }
-> = {
-  dashboard: { path: 'dashboard', testId: 'dashboard-page', heading: /^Dashboard$/ },
+/** Where a section lands: its path and page root test id. */
+export const APP_ROOM_PAGES: Record<AppRoom, { path: string; testId: string }> = {
+  automations: { path: 'automations', testId: 'automations-page' },
+  inbox: { path: 'inbox', testId: 'inbox-page' },
+  audience: { path: 'audience', testId: 'audience-page' },
+  broadcasts: { path: 'broadcasts', testId: 'broadcasts-page' },
 };
-
-/** The sections a new member has pinned: the header's tabs from `md`, the phone's tab bar. */
-const PINNED_BY_DEFAULT: readonly AppRoom[] = ['dashboard'];
-
-/** How many pins the phone's tab bar holds (`AppLayout.shared.tsx`, D30). */
-const PHONE_TAB_BAR_PINS = 4;
 
 /** The two viewports the smoke runs at: desktop and phone. */
 export const APP_VIEWPORTS = {
@@ -55,7 +49,7 @@ export async function hideDevtools(page: Page): Promise<void> {
 
 /**
  * A brand-new user who owns a brand-new team organization, signed in and standing in it on its
- * Dashboard.
+ * Automations home (D69).
  *
  * Every request goes through `page.request`, the app's own origin and its `/api` proxy, so the
  * refresh cookie lands in the browser context and a cold `page.goto` (a deep link) restores the
@@ -93,26 +87,38 @@ export async function openNewOrganization(
   await establishSessionInPage(page, teamToken);
 
   await navigateInApp(page, `/organization/${slug}`);
-  await expectRoomReady(page, 'dashboard');
+  await expectRoomReady(page, 'automations');
   return { slug, email };
 }
 
 /**
- * The room is on screen: its URL, its page root and — the a11y guard — its
- * name as the page's one `h1`.
+ * The room is on screen: its URL, its page root and — the a11y guard — exactly one
+ * named `h1` (a room's heading follows its state: the hero, or the empty state's title).
  */
 export async function expectRoomReady(page: Page, room: AppRoom): Promise<void> {
-  const { path, testId, heading } = APP_ROOM_PAGES[room];
+  const { path, testId } = APP_ROOM_PAGES[room];
   await expect(page).toHaveURL(new RegExp(`/organization/[^/]+/${path}(?:[?#]|$)`), {
     timeout: 15_000,
   });
   await expect(page.getByTestId(testId)).toBeVisible({ timeout: 15_000 });
-  await expect(page.getByRole('heading', { level: 1, name: heading })).toBeVisible();
+  const heading = page.getByRole('heading', { level: 1, name: /\S/ });
+  await expect(heading).toHaveCount(1, { timeout: 15_000 });
 }
 
+/**
+ * The retired Dashboard's name (D69): its URL redirects to Automations, the workspace home.
+ * `visual.e2e.test.ts` still names it until its baseline row re-shoots the home.
+ */
+type RetiredHomeRoom = 'dashboard';
+
 /** The room has loaded its rows: no skeleton left in it. */
-export async function expectRoomLoaded(page: Page, room: AppRoom): Promise<void> {
-  const root = page.getByTestId(APP_ROOM_PAGES[room].testId);
+export async function expectRoomLoaded(
+  page: Page,
+  room: AppRoom | RetiredHomeRoom,
+): Promise<void> {
+  const root = page.getByTestId(
+    APP_ROOM_PAGES[room === 'dashboard' ? 'automations' : room].testId,
+  );
   await expect(root.locator('[data-slot="skeleton"]')).toHaveCount(0, {
     timeout: 15_000,
   });
@@ -135,26 +141,10 @@ export async function openFirstRow(rows: Locator): Promise<void> {
 }
 
 /**
- * Opens a room the way a member does: a pinned room from its tab (the header
- * from `md`, the tab bar on a phone), any other from All sections (the popover
- * from `md`, the sheet behind the tab bar's "More" on a phone).
+ * Opens a room the way a member does: its tab — the header's top nav from `md`, the
+ * dock on a phone (both hold all four sections, `nav-<section>`).
  */
-export async function openRoomFromShell(
-  page: Page,
-  room: AppRoom,
-  tier: AppTier,
-): Promise<void> {
-  const tabs =
-    tier === 'phone' ? PINNED_BY_DEFAULT.slice(0, PHONE_TAB_BAR_PINS) : PINNED_BY_DEFAULT;
-  if (tabs.includes(room)) {
-    await byTestId(page, `nav-${room}`).click();
-  } else {
-    const phone = tier === 'phone';
-    await byTestId(page, phone ? 'nav-more-sections' : 'all-sections-trigger').click();
-    const sections = page.getByTestId(phone ? 'all-sections-sheet' : 'all-sections');
-    await expect(sections).toBeVisible();
-    await sections.getByTestId(`all-sections-${room}`).click();
-    await expect(sections).toBeHidden();
-  }
+export async function openRoomFromShell(page: Page, room: AppRoom): Promise<void> {
+  await byTestId(page, `nav-${room}`).click();
   await expectRoomReady(page, room);
 }

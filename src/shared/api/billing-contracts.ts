@@ -57,7 +57,8 @@ export type BillingSubscription = {
   canceledAt: string | null;
   provider: string | null;
   seatsTotal: number | null;
-  seatsUsed: number;
+  /** `null` when meepzo-be sends no seat counts (the launch serializer dropped them). */
+  seatsUsed: number | null;
   createdAt: string;
   updatedAt: string;
 };
@@ -99,8 +100,10 @@ export const billingSubscriptionWireSchema = z.object({
   cancel_at_period_end: z.boolean(),
   canceled_at: isoDateString.nullable(),
   provider: z.string().nullable(),
-  seats_total: z.number().int().positive().nullable(),
-  seats_used: z.number().int().nonnegative(),
+  // Optional: meepzo-be's launch serializer no longer sends seat counts (plans have
+  // unlimited seats); requiring them dropped every subscription row as malformed.
+  seats_total: z.number().int().positive().nullable().optional(),
+  seats_used: z.number().int().nonnegative().optional(),
   created_at: isoDateString,
   updated_at: isoDateString,
 });

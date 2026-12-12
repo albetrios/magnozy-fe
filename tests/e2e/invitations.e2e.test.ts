@@ -7,6 +7,7 @@ import {
   openOrganizationSwitcher,
 } from '@/tests/utils/e2e-auth.ts';
 import { byTestId, clickTestId } from '@/tests/utils/e2e-hybrid.ts';
+import { expectMailTo } from '@/tests/utils/e2e-notifications.ts';
 import {
   createSessionViaEmailCode,
   uniqueE2eEmail,
@@ -18,7 +19,7 @@ import { createTeamInvitation } from '@/tests/utils/e2e-tenancy.ts';
  * Invitations for the person signing in: someone invited into an organization who
  * has none sees their invitations instead of "create an organization" and accepts or declines them in the
  * app, without the emailed link; someone already in an organization lands as usual, with the invitation
- * counted on their avatar and listed under Switch workspace.
+ * counted on the identity button and listed in its menu.
  *
  * Every invitation comes from an organization a spec opens for the purpose. A new organization's Free plan holds
  * one seat, its owner's, so `createTeamInvitation` first grants the organization seats
@@ -28,20 +29,24 @@ import { createTeamInvitation } from '@/tests/utils/e2e-tenancy.ts';
  * sign-in codes.
  */
 
-const API = '/api/v1';
-
 /** A new organization's owner invites `inviteeEmail`. */
 async function inviteFromNewOrganization(
   api: APIRequestContext,
   inviteeEmail: string,
-): Promise<{ invitationId: string; orgSlug: string; inviterToken: string }> {
-  const ownerToken = (await createSessionViaEmailCode(api)).accessToken;
-  const { invitationId, orgSlug, teamToken } = await createTeamInvitation(
+): Promise<{
+  invitationId: string;
+  orgSlug: string;
+  orgName: string;
+  inviterEmail: string;
+}> {
+  const owner = await createSessionViaEmailCode(api);
+  const ownerToken = owner.accessToken;
+  const { invitationId, orgSlug, orgName } = await createTeamInvitation(
     api,
     ownerToken,
     inviteeEmail,
   );
-  return { invitationId, orgSlug, inviterToken: teamToken };
+  return { invitationId, orgSlug, orgName, inviterEmail: owner.email };
 }
 
 /** Signs `email` in through the sign-in form and expects the invitations picker. */
@@ -51,7 +56,7 @@ async function signInToInvitations(
   invitationId: string,
 ): Promise<void> {
   await loginViaEmailCodeUI(page, email);
-  await expect(page).toHaveURL(/\/organization(?:[?#]|$)/);
+  await expect(page).toHaveURL(/\/workspaces(?:[?#]|$)/);
   await expect(page.getByTestId('organization-page')).toBeVisible();
   // a11y guard: the screen names itself as the invitations, not "Select organization".
   await expect(page.getByRole('heading', { level: 1, name: /invited/i })).toBeVisible();
@@ -87,9 +92,10 @@ test.describe('Invitations for the person signing in', () => {
       `organization-picker-invitation-accept-${invitation.invitationId}`,
     );
 
-    // The wizard asks only for their profile — never for an organization of their own.
+    // The wizard shows the workspace they joined — never a new one of their own to name.
     await expect(page).toHaveURL(/\/onboarding/, { timeout: 20_000 });
-    await completeOnboardingWizard(page);
+    const { name } = await completeOnboardingWizard(page, { joined: true });
+    expect(name).toBe(invitation.orgName);
     await expect(page).toHaveURL(new RegExp(`/organization/${invitation.orgSlug}/`), {
       timeout: 20_000,
     });
@@ -116,20 +122,8 @@ test.describe('Invitations for the person signing in', () => {
     // Nothing left to answer: on to onboarding, as anyone without an organization.
     await expect(page).toHaveURL(/\/onboarding/, { timeout: 20_000 });
 
-    await expect
-      .poll(
-        async () => {
-          const response = await api.get(`${API}/notify/notifications?limit=50`, {
-            headers: { Authorization: `Bearer ${invitation.inviterToken}` },
-          });
-          const body = (await response.json()) as { data?: { type: string }[] };
-          return (body.data ?? []).some(
-            (notification) => notification.type === 'membership.invite_declined',
-          );
-        },
-        { timeout: 15_000, message: 'the inviter is told the invitation was declined' },
-      )
-      .toBe(true);
+    // meepzo-be tells the inviter by email (every notification kind is email only).
+    await expectMailTo(invitation.inviterEmail, 'Invitation declined');
   });
 
   test('someone already in an organization lands there, with the invitation counted', async ({
@@ -140,18 +134,16 @@ test.describe('Invitations for the person signing in', () => {
 
     const { slug } = await openNewOrganization(page, { email });
     await expect(page).toHaveURL(new RegExp(`/organization/${slug}/`));
-    await expect(byTestId(page, 'user-menu-invitation-count')).toHaveText('1');
+    // The identity button carries a dot that says how many invitations wait.
+    await expect(byTestId(page, 'identity-invitation-dot')).toHaveText('Invitations: 1');
 
     await openOrganizationSwitcher(page);
-    const invited = byTestId(
-      page,
-      `organization-switcher-invitation-${invitation.invitationId}`,
-    );
+    const invited = byTestId(page, `identity-invitation-${invitation.invitationId}`);
     await expect(invited).toBeVisible();
-    await invited.click();
+    await invited.getByRole('button', { name: 'View' }).click();
 
-    // The Invited row opens the picker, where Accept and Decline live — under the usual heading.
-    await expect(page).toHaveURL(/\/organization(?:[?#]|$)/, { timeout: 15_000 });
+    // View opens the picker, where Accept and Decline live — under the usual heading.
+    await expect(page).toHaveURL(/\/workspaces(?:[?#]|$)/, { timeout: 15_000 });
     await expect(
       page.getByTestId(`organization-picker-invitation-${invitation.invitationId}`),
     ).toBeVisible();

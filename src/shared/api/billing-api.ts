@@ -100,8 +100,8 @@ function toBillingSubscription(
     cancelAtPeriodEnd: w.cancel_at_period_end,
     canceledAt: w.canceled_at,
     provider: w.provider,
-    seatsTotal: w.seats_total,
-    seatsUsed: w.seats_used,
+    seatsTotal: w.seats_total ?? null,
+    seatsUsed: w.seats_used ?? null,
     createdAt: w.created_at,
     updatedAt: w.updated_at,
   };

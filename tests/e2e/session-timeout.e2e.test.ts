@@ -18,7 +18,7 @@ import { verifyDatabaseConnection } from '@/tests/utils/e2e-session.ts';
  *    the pointer and the `click` never landed.
  * 2. The dialog called `forceLogout()`, which clears the tab but not the
  *    HttpOnly refresh cookie — `/login` booted, silently refreshed, and the
- *    guest-only guard sent the user back to the dashboard.
+ *    guest-only guard sent the user back to the workspace home.
  *
  * The clock is virtual (`page.clock`), so five minutes cost nothing.
  */
@@ -44,7 +44,7 @@ function recordAuthRequests(page: Page): string[] {
 async function reloadUnderVirtualClock(page: Page): Promise<void> {
   await page.clock.install();
   await page.reload();
-  await expect(byTestId(page, 'dashboard-page')).toBeVisible({ timeout: 30_000 });
+  await expect(byTestId(page, 'automations-page')).toBeVisible({ timeout: 30_000 });
 }
 
 /** The session is really gone: a fresh load cannot silently restore it. */
@@ -147,7 +147,7 @@ test.describe('Idle session timeout', () => {
 
     // The old deadline passes and nothing happens…
     await page.clock.fastForward(GRACE_PERIOD);
-    await expect(byTestId(page, 'dashboard-page')).toBeVisible();
+    await expect(byTestId(page, 'automations-page')).toBeVisible();
     await expect(page).not.toHaveURL(/\/login/);
     expect(authCalls).not.toContain('POST /auth/logout');
 

@@ -2,7 +2,7 @@ import { expect, test } from '@playwright/test';
 
 import {
   completeOnboardingWizard,
-  createTeamOrgAndOpenDashboard,
+  createTeamOrgAndOpenHome,
   createTeamOrgViaApi,
   establishSessionInPage,
   loginViaEmailCodeUI,
@@ -38,14 +38,14 @@ test.describe('Product journeys', () => {
   test('onboarding wizard completes and lands in the workspace', async ({ page }) => {
     requireDatabaseUrl();
     await loginViaEmailCodeUI(page, uniqueE2eEmail('onboard-ui'));
-    if (page.url().includes('/onboarding')) {
-      await completeOnboardingWizard(page);
-    }
-    // Team-only: the organization the wizard made, on its Dashboard.
-    // Personal workspaces on: the organization picker — no organization yet.
-    await expect(
-      page.getByTestId('dashboard-page').or(page.getByTestId('organization-page')),
-    ).toBeVisible({ timeout: 15000 });
+    // A new account always meets the onboarding card, which makes a team workspace (L18).
+    await expect(page).toHaveURL(/\/onboarding/);
+    const { slug } = await completeOnboardingWizard(page, {
+      workspaceName: 'Journey Studio',
+    });
+    await expect(page).toHaveURL(new RegExp(`/organization/${slug}/automations`));
+    await expect(page.getByTestId('automations-page')).toBeVisible({ timeout: 15000 });
+    await expect(page.getByTestId('identity-button')).toContainText('Journey Studio');
   });
 
   test('accept invite happy path joins team org', async ({ page, playwright }) => {
@@ -71,16 +71,20 @@ test.describe('Product journeys', () => {
 
       await navigateInApp(
         page,
-        `/accept-invite/${invitationId}?token=${encodeURIComponent(invitationToken)}`,
+        `/invite/${invitationId}?token=${encodeURIComponent(invitationToken)}`,
       );
-      await expect(page.getByTestId('accept-invite-success')).toBeVisible({
-        timeout: 15000,
+      // The card previews the invite for the invited, signed-in account, then accepts.
+      await expect(page.getByTestId('accept-invite-card')).toHaveAttribute(
+        'data-view',
+        'valid',
+        { timeout: 15000 },
+      );
+      await expect.poll(() => page.url()).not.toContain(invitationToken);
+      await clickTestId(page, 'accept-invite-primary');
+      // Into the workspace joined, on its Automations.
+      await expect(page).toHaveURL(new RegExp(`/organization/${orgSlug}/automations`), {
+        timeout: 20000,
       });
-      // The organization's home, which sends the member on to the Dashboard.
-      await expect(page).toHaveURL(
-        new RegExp(`/organization/${orgSlug}(?:/[^/?#]+)?(?:[?#]|$)`),
-        { timeout: 20000 },
-      );
       await expect(page.getByTestId('app-layout')).toBeVisible();
     } finally {
       await ownerApi.dispose();
@@ -88,25 +92,43 @@ test.describe('Product journeys', () => {
     }
   });
 
-  test('accept invite without auth goes through sign-in and keeps the invite', async ({
+  test('accept invite without auth shows the card, then sign-in keeps the invite', async ({
     page,
+    playwright,
   }) => {
-    // `/accept-invite/$invitationId` is auth-required (INV-4, `requireAuth` in the
-    // route's `beforeLoad`): the recipient of an invite email is usually NOT signed
-    // in, and that is the common path — so a guest goes to sign-in FIRST, with the
-    // invite page carried as the post-login redirect. The single-use token never
-    // rides in that URL: it waits in the tab's sessionStorage (E-5). The page's
-    // error card is for a signed-in user; a guest never sees it.
-    await gotoApp(page, '/accept-invite/inv_expired?token=tok_e2e_guest');
+    // `/invite/$invitationId` is public (workspace-invitation.md): a guest sees the card,
+    // and its Sign in carries the invite as the post-login redirect. The single-use token
+    // never rides in a URL: it waits in the tab's sessionStorage (E-5).
+    const inviteeEmail = uniqueE2eEmail('guest-invitee');
+    const api = await playwright.request.newContext({ baseURL: 'http://localhost:3000' });
+    try {
+      const ownerToken = (await createSessionViaEmailCode(api)).accessToken;
+      const invitation = await createTeamInvitation(api, ownerToken, inviteeEmail);
+      const token =
+        invitation.invitationToken ??
+        (await pollInvitationTokenFromMailOutbox(inviteeEmail));
 
-    await expect(page).toHaveURL(/\/login\?redirect=/, { timeout: 10000 });
-    const redirect = new URL(page.url()).searchParams.get('redirect') ?? '';
-    expect(redirect).toContain('/accept-invite/inv_expired');
-    expect(page.url()).not.toContain('tok_e2e_guest');
-    expect(
-      await page.evaluate(() => sessionStorage.getItem('meepzo:accept-invite-token')),
-    ).toContain('tok_e2e_guest');
-    await expectLoginFormReady(page);
+      await gotoApp(page, `/accept-invite/${invitation.invitationId}?token=${token}`);
+      await expect(page).toHaveURL(new RegExp(`/invite/${invitation.invitationId}`));
+      await expect(page.getByTestId('accept-invite-card')).toHaveAttribute(
+        'data-view',
+        'signedOut',
+        { timeout: 15000 },
+      );
+      await expect.poll(() => page.url()).not.toContain(token);
+
+      await clickTestId(page, 'accept-invite-primary');
+      await expect(page).toHaveURL(/\/login\?redirect=/, { timeout: 10000 });
+      const redirect = new URL(page.url()).searchParams.get('redirect') ?? '';
+      expect(redirect).toBe(`/invite/${invitation.invitationId}`);
+      expect(page.url()).not.toContain(token);
+      expect(
+        JSON.stringify(await page.evaluate(() => ({ ...sessionStorage }))),
+      ).toContain(token);
+      await expectLoginFormReady(page);
+    } finally {
+      await api.dispose();
+    }
   });
 
   /**
@@ -149,7 +171,8 @@ test.describe('Product journeys', () => {
 
     // The organization's home runs the status guard before it picks a page.
     await navigateAuthenticated(page, `/organization/${slug}`);
-    await expect(page).toHaveURL(new RegExp(`/organization/${slug}/suspended`), {
+    // The blocked page lives at `…/paused` now (D10).
+    await expect(page).toHaveURL(new RegExp(`/organization/${slug}/paused`), {
       timeout: 15000,
     });
     await expect(page.getByTestId('suspended-page')).toBeVisible({ timeout: 10000 });
@@ -163,7 +186,7 @@ test.describe('Product journeys', () => {
     await clickTestId(page, 'logout-button');
     await expect(page).toHaveURL(/\/login/, { timeout: 10000 });
     await expectLoginFormReady(page);
-    await navigateInApp(page, '/organization');
+    await navigateInApp(page, '/workspaces');
     await expect(page).toHaveURL(/\/login/, { timeout: 10000 });
   });
 
@@ -192,7 +215,7 @@ test.describe('Product journeys', () => {
     await expect(page.getByTestId('settings-modal')).toHaveCount(0);
     await expectAppHeaderReady(page);
 
-    await createTeamOrgAndOpenDashboard(page);
+    await createTeamOrgAndOpenHome(page);
 
     // Regression: deep-linking to an organization section the instant the org
     // exists used to land on Account · Profile. Entering an org clears the store's
@@ -207,7 +230,7 @@ test.describe('Product journeys', () => {
 
     await page.getByTestId('settings-nav-organization-members').click();
     await expect(page).toHaveURL(/#settings\/organization\/members$/);
-    await expect(page.getByTestId('settings-organization-members')).toBeVisible({
+    await expect(page.getByTestId('settings-section-org-members')).toBeVisible({
       timeout: 10000,
     });
   });

@@ -52,8 +52,8 @@ test.describe('Accessibility', () => {
   // fast and deterministically. Each must be axe-clean at critical/serious.
   const utilityPages = [
     { path: '/some-nonexistent-page', testId: 'not-found-page', label: '404' },
-    { path: '/unauthorized', testId: 'unauthorized-page', label: 'unauthorized' },
-    { path: '/mfa', testId: 'mfa-page', label: 'MFA' },
+    { path: '/invite/inv_e2ea11y', testId: 'accept-invite-page', label: 'invitation' },
+    { path: '/login/two-factor', testId: 'mfa-page', label: 'MFA' },
   ] as const;
 
   for (const { path, testId, label } of utilityPages) {
@@ -75,15 +75,18 @@ test.describe('Accessibility', () => {
   }
 
   test(
-    'the Dashboard has no critical a11y violations',
+    'Automations has no critical a11y violations',
     { tag: '@smoke' },
     async ({ page }) => {
       await registerNewUserAndGoToDashboard(page);
-      await expect(page.getByTestId('dashboard-page')).toBeVisible({ timeout: 15000 });
+      await expect(page.getByTestId('automations-page')).toBeVisible({ timeout: 15000 });
       // Scan the loaded page, not the first load's in-place skeleton.
-      await expect(page.getByTestId('dashboard-page')).not.toHaveAttribute('aria-busy', {
-        timeout: 15000,
-      });
+      await expect(page.getByTestId('automations-page')).not.toHaveAttribute(
+        'aria-busy',
+        {
+          timeout: 15000,
+        },
+      );
       await settleAnimations(page);
 
       const results = await new AxeBuilder({ page })
@@ -103,17 +106,18 @@ test.describe('Accessibility', () => {
     'accept-invite error state has no critical a11y violations',
     { tag: '@smoke' },
     async ({ page }) => {
-      // The error card is a SIGNED-IN state: the route is auth-required (INV-4), so a
-      // guest is redirected to sign-in before this page ever renders.
+      // The signed-in "revoked" card (an unknown invitation): scanned for a member.
       test.skip(
         !(await verifyDatabaseConnection()),
         'DATABASE_URL must reach meepzo-be Postgres (mail_outbox)',
       );
       await registerNewUserAndGoToDashboard(page);
-      await navigateInApp(page, '/accept-invite/inv_expired');
-      await expect(page.getByTestId('accept-invite-error')).toBeVisible({
-        timeout: 10000,
-      });
+      await navigateInApp(page, '/invite/inv_expired');
+      await expect(page.getByTestId('accept-invite-card')).toHaveAttribute(
+        'data-view',
+        'revoked',
+        { timeout: 10000 },
+      );
       await settleAnimations(page);
 
       const results = await new AxeBuilder({ page })
@@ -177,7 +181,7 @@ async function seriousViolations(page: Page, scope?: string) {
     }));
 }
 
-// The organization shell the way a new owner meets it — header, Account menu, the Dashboard —
+// The organization shell the way a new owner meets it — header, Account menu, Automations —
 // in light and in dark, the two schemes a member can choose.
 for (const scheme of ['light', 'dark'] as const) {
   test.describe(`Accessibility — organization shell (${scheme})`, () => {
@@ -192,13 +196,13 @@ for (const scheme of ['light', 'dark'] as const) {
     });
 
     test(
-      'the Dashboard has no critical a11y violations',
+      'Automations has no critical a11y violations',
       { tag: '@smoke' },
       async ({ page }) => {
         await openNewOrganization(page);
         if (scheme === 'dark')
           await expect(page.locator('html')).toHaveClass(DARK_HTML_CLASS);
-        await expectRoomLoaded(page, 'dashboard');
+        await expectRoomLoaded(page, 'automations');
         await settleAnimations(page);
         expect(await seriousViolations(page)).toEqual([]);
       },

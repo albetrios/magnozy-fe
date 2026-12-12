@@ -153,6 +153,19 @@ describe('billing-api', () => {
     expect(sub?.status).toBe('active');
   });
 
+  // Regression: meepzo-be's launch serializer sends no seat counts; requiring them dropped
+  // every subscription as malformed, and the billing panel showed Free over a paid plan.
+  it('keeps a subscription that carries no seat counts', async () => {
+    const withoutSeats: Record<string, unknown> = { ...SUB_WIRE, status: 'ACTIVE' };
+    delete withoutSeats.seats_total;
+    delete withoutSeats.seats_used;
+    getMock.mockResolvedValue({ data: [withoutSeats] });
+    const sub = await getActiveSubscription();
+    expect(sub?.id).toBe(SUB_WIRE.id);
+    expect(sub?.seatsTotal).toBeNull();
+    expect(sub?.seatsUsed).toBeNull();
+  });
+
   // Regression: a personal workspace is forbidden from reading subscriptions
   // (403). That must degrade to "no subscription" so the billing panel shows the
   // no-plan state, not a dead-end "couldn't load billing" whose Retry can't win.

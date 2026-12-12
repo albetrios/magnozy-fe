@@ -43,15 +43,6 @@ export type UpdateOrganizationInput = z.infer<typeof updateOrganizationSchema>;
 
 const BASE = API_BASE_PATH;
 
-/** Derive a URL-safe slug from an organization name (lowercase, hyphenated). */
-function deriveOrganizationSlug(name: string): string {
-  return name
-    .toLowerCase()
-    .split(/[^a-z0-9]+/)
-    .filter(Boolean)
-    .join('-');
-}
-
 /** Raw wire shape of one organization row (snake_case from meepzo-be). */
 const organizationWireRow = z.object({
   id: z.string(),
@@ -82,13 +73,12 @@ export async function createOrganization(
 ): Promise<Organization> {
   const payload = createOrganizationSchema.parse(input);
   const requestedSlug = payload.slug?.trim();
-  const derivedSlug = requestedSlug?.length
-    ? requestedSlug
-    : deriveOrganizationSlug(payload.name);
-  const slug = derivedSlug.length ? derivedSlug : 'org';
+  // No slug asked for: meepzo-be makes one from the name and moves to a suffixed candidate when
+  // it is taken (TN7). A slug derived here was sent as if chosen, so a second "Nora's workspace"
+  // got 409 organization_slug_exists and onboarding could not go on.
   const res = await apiClient.post<unknown>(`${BASE}/tenancy/organizations`, {
     name: payload.name,
-    slug,
+    ...(requestedSlug ? { slug: requestedSlug } : {}),
   });
   return mapOrganizationWire(res.data);
 }

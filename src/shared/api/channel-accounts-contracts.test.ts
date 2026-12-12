@@ -24,6 +24,18 @@ describe('channel account contract', () => {
     });
   });
 
+  it('drops the at sign meepzo-be stores in the display name', () => {
+    const row = channelAccountWire.parse({
+      id: 'cha_1',
+      display_name: '@nora.studio',
+      connection_status: 'connected',
+      channel_connection_id: 'chc_1',
+      profile_picture_url: null,
+    });
+    expect(toChannelAccount(row).handle).toBe('nora.studio');
+    expect(atHandle(toChannelAccount(row))).toBe('@nora.studio');
+  });
+
   it('prints the handle with an at sign, or null', () => {
     expect(atHandle({ handle: 'moon' })).toBe('@moon');
     expect(atHandle({ handle: '' })).toBeNull();

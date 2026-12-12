@@ -8,10 +8,10 @@ import { installE2eCaptchaHeadersOnAuthApi } from '@/tests/utils/e2e-captcha.ts'
  * assertions. Actions still use `data-testid`; roles/labels guard a11y + i18n wiring.
  */
 export const AUTH_LABELS = {
-  email: /^email$/i,
-  continue: /^continue with email$/i,
-  verifyAndContinue: /verify and continue/i,
-  enterVerificationCode: /enter verification code/i,
+  email: /^email address$/i,
+  continue: /^continue$/i,
+  verifyAndContinue: /verify & continue/i,
+  enterVerificationCode: /^6-digit code$/i,
 } as const;
 
 /**
@@ -260,8 +260,8 @@ export async function openAccountMenu(page: Page): Promise<void> {
 }
 
 /**
- * Opens the Appearance drawer from the Account menu's "Appearance & language"
- * row (the old right-edge handle is gone) and waits for its cards.
+ * Opens Settings → Appearance from the You menu's "Appearance & language" row (D18, D51):
+ * the theme, reduce motion, then the locale cards (direction, language, dates, money).
  */
 export async function openAppearanceDrawer(page: Page): Promise<void> {
   await openAccountMenu(page);
@@ -270,7 +270,10 @@ export async function openAppearanceDrawer(page: Page): Promise<void> {
     page.getByRole('button', { name: LAYOUT_LABELS.appearanceRow }),
   ).toBeVisible();
   await clickTestId(page, 'account-menu-appearance');
-  await expect(page.getByTestId('appearance-panel')).toBeVisible({ timeout: 10_000 });
+  await expect(page).toHaveURL(/#settings\/account\/appearance$/);
+  await expect(page.getByTestId('settings-section-appearance')).toBeVisible({
+    timeout: 10_000,
+  });
 }
 
 /** Opens the notification center from the bell before You (D2). */

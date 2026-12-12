@@ -3,6 +3,7 @@ import { expect, type Page, test } from '@playwright/test';
 import { registerNewUserAndGoToDashboard } from '@/tests/utils/e2e-auth.ts';
 import { uniqueE2eEmail } from '@/tests/utils/e2e-faker.ts';
 import {
+  AUTH_LABELS,
   clickTestId,
   expectLoginFormReady,
   fillTestId,
@@ -45,7 +46,7 @@ test.describe('Network resilience', () => {
     // Hybrid: fill via testid; assert value via label (a11y path still works).
     const email = uniqueE2eEmail('network');
     await fillTestId(page, 'auth-email', email);
-    await expect(page.getByLabel(/^email$/i)).toHaveValue(email);
+    await expect(page.getByLabel(AUTH_LABELS.email)).toHaveValue(email);
 
     expect(
       pageErrors,
@@ -177,7 +178,7 @@ test.describe('Cold boot without a usable answer', () => {
     await failFirst(page, '**/api/v1/auth/me/context', 4);
     await page.goto(todayUrl);
 
-    await expect(page.getByTestId('dashboard-page')).toBeVisible({ timeout: 20000 });
+    await expect(page.getByTestId('automations-page')).toBeVisible({ timeout: 20000 });
   });
 
   test('a refresh unanswered at boot (503 twice) keeps the session', async ({ page }) => {
@@ -188,6 +189,6 @@ test.describe('Cold boot without a usable answer', () => {
     await failFirst(page, '**/api/v1/auth/refresh', 2);
     await page.goto(todayUrl);
 
-    await expect(page.getByTestId('dashboard-page')).toBeVisible({ timeout: 20000 });
+    await expect(page.getByTestId('automations-page')).toBeVisible({ timeout: 20000 });
   });
 });

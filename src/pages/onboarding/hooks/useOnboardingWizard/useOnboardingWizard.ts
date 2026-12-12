@@ -372,6 +372,7 @@ export function useOnboardingWizard() {
 
   return {
     meContextQuery,
+    organizationsQuery,
     contextReady,
     activeReady,
     firstName,

@@ -1,9 +1,8 @@
 import { expect, test } from '@playwright/test';
 
 import {
-  createTeamOrgAndOpenDashboard,
+  createTeamOrgAndOpenHome,
   registerNewUserAndGoToDashboard,
-  registerNewUserOnPersonalWorkspace,
 } from '@/tests/utils/e2e-auth.ts';
 import { uniqueE2eEmail } from '@/tests/utils/e2e-faker.ts';
 import {
@@ -40,32 +39,18 @@ test.describe('Edge cases — settings hash modal', () => {
     await expect(page).toHaveURL(/#settings\/account\/profile$/);
   });
 
-  test('legacy organization billing hash opens account billing panel', async ({
+  test('the legacy account billing hash opens the workspace billing panel (D22)', async ({
     page,
   }) => {
     await registerNewUserAndGoToDashboard(page);
     await page.evaluate(() => {
-      window.location.hash = '#settings/organization/billing';
+      window.location.hash = '#settings/account/billing';
     });
     await expect(page.getByTestId('settings-modal')).toBeVisible({ timeout: 15000 });
     await expect(page.getByTestId('settings-account-billing')).toBeVisible({
       timeout: 15000,
     });
-    await expect(page).toHaveURL(/#settings\/account\/billing$/);
-  });
-
-  test('organization members hash on personal workspace falls back to profile', async ({
-    page,
-  }) => {
-    // A personal workspace reaches Settings over the organization picker (D44).
-    await registerNewUserOnPersonalWorkspace(page);
-    await page.evaluate(() => {
-      window.location.hash = '#settings/organization/members';
-    });
-    await expect(page.getByTestId('settings-modal')).toBeVisible({ timeout: 15000 });
-    await expect(page.getByTestId('settings-section-profile')).toBeVisible({
-      timeout: 10000,
-    });
+    await expect(page).toHaveURL(/#settings\/organization\/billing$/);
   });
 
   test('settings deep link overlays a 404 page without losing the route', async ({
@@ -101,7 +86,7 @@ test.describe('Edge cases — settings hash modal', () => {
     });
     // parseSettingsHash returns null for non-settings hashes → modal stays closed.
     await expect(page.getByTestId('settings-modal')).not.toBeVisible();
-    await expect(page.getByTestId('dashboard-page')).toBeVisible();
+    await expect(page.getByTestId('automations-page')).toBeVisible();
   });
 
   test('switching section via the hash swaps the panel in place (single modal)', async ({
@@ -205,7 +190,7 @@ test.describe('Edge cases — billing Stripe return', () => {
     // spec (it was skipping by accident), which is how that shipped. The last
     // assertion is the one that matters: the billing panel is still there.
     await registerNewUserAndGoToDashboard(page);
-    await createTeamOrgAndOpenDashboard(page);
+    await createTeamOrgAndOpenHome(page);
 
     // A Stripe return is a full page LOAD of `…?redirect_status=…#settings/…`,
     // so load it. The router is the source of truth for location
@@ -237,6 +222,6 @@ test.describe('Edge cases — billing Stripe return', () => {
         { timeout: 15_000 },
       )
       .toBe(true);
-    await expect(page).toHaveURL(/#settings\/account\/billing$/);
+    await expect(page).toHaveURL(/#settings\/organization\/billing$/);
   });
 });

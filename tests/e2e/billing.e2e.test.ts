@@ -1,11 +1,7 @@
 import { expect, type Page, type PlaywrightWorkerArgs, test } from '@playwright/test';
 
 import { readAppStripeEnabled } from '@/tests/utils/e2e-app-config.ts';
-import {
-  establishSessionInPage,
-  navigateInApp,
-  registerNewUserOnPersonalWorkspace,
-} from '@/tests/utils/e2e-auth.ts';
+import { establishSessionInPage, navigateInApp } from '@/tests/utils/e2e-auth.ts';
 import { gotoApp, openSettingsHash } from '@/tests/utils/e2e-hybrid.ts';
 import {
   createSessionViaEmailCode,
@@ -102,7 +98,7 @@ async function setUpTeamBilling(
 
     if (!org.slug) throw new Error('team org slug missing');
     await navigateInApp(page, `/organization/${org.slug}`);
-    await expect(page.getByTestId('dashboard-page')).toBeVisible({ timeout: 15000 });
+    await expect(page.getByTestId('automations-page')).toBeVisible({ timeout: 15000 });
     return {
       slug: org.slug,
       subscribed,
@@ -130,16 +126,18 @@ test.describe('Billing & subscription', () => {
     test.skip(ctx === null, 'team org could not be provisioned in this environment');
     test.skip(ctx?.planCount === 0, 'no billing plans seeded in this environment');
 
-    await openSettingsHash(page, 'account', 'billing');
+    await openSettingsHash(page, 'organization', 'billing');
 
     await expect(page.getByTestId('settings-account-billing')).toBeVisible({
       timeout: 15000,
     });
     // a11y guard: the panel is a labelled region inside the settings dialog,
-    // with the "Billing" section heading exposed to assistive tech.
+    // with the "Billing & plan" page heading exposed to assistive tech.
     await expect(page.getByRole('dialog')).toBeVisible();
     await expect(
-      page.getByTestId('settings-account-billing').getByText('Billing', { exact: true }),
+      page
+        .getByTestId('settings-account-billing')
+        .getByRole('heading', { level: 1, name: 'Billing & plan' }),
     ).toBeVisible();
 
     await expect(page.getByTestId('billing-summary')).toBeVisible();
@@ -163,7 +161,7 @@ test.describe('Billing & subscription', () => {
     test.skip(ctx === null, 'team org could not be provisioned in this environment');
     test.skip(ctx?.planCount === 0, 'no billing plans seeded in this environment');
 
-    await openSettingsHash(page, 'account', 'billing');
+    await openSettingsHash(page, 'organization', 'billing');
     await expect(page.getByTestId('billing-adjust-plan')).toBeVisible({
       timeout: 15000,
     });
@@ -192,7 +190,7 @@ test.describe('Billing & subscription', () => {
     test.skip(ctx === null, 'team org could not be provisioned in this environment');
     test.skip((ctx?.planCount ?? 0) < 2, 'fewer than two billing plans seeded');
 
-    await openSettingsHash(page, 'account', 'billing');
+    await openSettingsHash(page, 'organization', 'billing');
     await expect(page.getByTestId('billing-summary')).toBeVisible({ timeout: 15000 });
     const picker = await openPlanPicker(page);
     await expect(picker.getByTestId('plan-compare-table')).toBeVisible();
@@ -226,7 +224,7 @@ test.describe('Billing & subscription', () => {
     test.skip(!ctx?.subscribed, NO_PAID_SUBSCRIPTION);
     test.skip(!ctx?.stripe, NO_STRIPE_KEY);
 
-    await openSettingsHash(page, 'account', 'billing');
+    await openSettingsHash(page, 'organization', 'billing');
 
     await expect(page.getByTestId('billing-summary')).toBeVisible({ timeout: 15000 });
     // A subscribed org carries the status badge + the dedicated sections.
@@ -240,25 +238,6 @@ test.describe('Billing & subscription', () => {
     await expect(page.getByTestId('billing-cycle-toggle')).toHaveCount(0);
   });
 
-  test('a personal account cannot manage billing (team-gated)', async ({ page }) => {
-    // A personal workspace reaches Settings over the organization picker (D44).
-    await registerNewUserOnPersonalWorkspace(page);
-
-    await openSettingsHash(page, 'account', 'billing');
-    await expect(page.getByTestId('settings-account-billing')).toBeVisible({
-      timeout: 15000,
-    });
-
-    // Plan-management controls are team-only — never exposed to a personal account.
-    await expect(page.getByTestId('billing-adjust-plan')).toHaveText('View plans');
-    await expect(page.getByTestId('billing-cancellation-card')).toHaveCount(0);
-    // Comparing is reading: the picker opens, with prices and no moves.
-    const picker = await openPlanPicker(page);
-    await expect(picker.getByTestId('plan-options')).toBeVisible();
-    await expect(picker.getByTestId(/^plan-pln_/)).toHaveCount(0);
-    await expect(page.getByTestId('billing-cycle-toggle')).toHaveCount(0);
-  });
-
   test('cancelling a subscription runs the confirm flow without error', async ({
     page,
     playwright,
@@ -267,7 +246,7 @@ test.describe('Billing & subscription', () => {
     test.skip(ctx === null, 'team org could not be provisioned in this environment');
     test.skip(!ctx?.subscribed, NO_PAID_SUBSCRIPTION);
 
-    await openSettingsHash(page, 'account', 'billing');
+    await openSettingsHash(page, 'organization', 'billing');
     await expect(page.getByTestId('billing-cancellation-card')).toBeVisible({
       timeout: 15000,
     });
@@ -300,7 +279,7 @@ test.describe('Billing & subscription', () => {
     test.skip(ctx === null, 'team org could not be provisioned in this environment');
     test.skip(!ctx?.subscribed, NO_PAID_SUBSCRIPTION);
 
-    await openSettingsHash(page, 'account', 'billing');
+    await openSettingsHash(page, 'organization', 'billing');
     const summary = page.getByTestId('billing-summary');
     await expect(summary).toBeVisible({ timeout: 15000 });
 
@@ -335,7 +314,7 @@ test.describe('Billing & subscription', () => {
     test.skip(!ctx?.subscribed, NO_PAID_SUBSCRIPTION);
     test.skip(!ctx?.stripe, NO_STRIPE_KEY);
 
-    await openSettingsHash(page, 'account', 'billing');
+    await openSettingsHash(page, 'organization', 'billing');
     await expect(page.getByTestId('billing-invoices-card')).toBeVisible({
       timeout: 15000,
     });

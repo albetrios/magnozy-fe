@@ -3,6 +3,7 @@ import { createHmac } from 'node:crypto';
 import type { APIRequestContext } from '@playwright/test';
 import { expect, test } from '@playwright/test';
 
+import { requestSignInCode } from '@/tests/utils/e2e-auth.ts';
 import { installE2eCaptchaHeadersOnAuthApi } from '@/tests/utils/e2e-captcha.ts';
 import {
   fillTestId,
@@ -167,19 +168,22 @@ test.describe.serial('MFA — TOTP enrollment and challenge login', () => {
     await gotoApp(page, '/login');
     await installE2eCaptchaHeadersOnAuthApi(page);
     await fillTestId(page, 'auth-email', email);
-    await page.getByTestId('auth-email-submit').click();
+    // The form's own send (after the per-address resend minute, when one is running).
+    const sent = await requestSignInCode(page);
     await expect(page.getByTestId('auth-email-verify-panel')).toBeVisible({
       timeout: 15_000,
     });
 
-    const loginCode = await freshEmailCode(api, email, signInCode);
+    const loginCode =
+      (await echoedVerificationCode(sent)) ??
+      (await pollVerificationCodeFromMailOutbox(email));
     signInCode = loginCode;
     // The sixth character submits (the local echo's prefill is cleared first).
     await typeEmailVerificationCode(page, loginCode);
 
     // An MFA-enrolled account must NOT land in the app on the email factor alone.
     await expect(page.getByTestId('mfa-page')).toBeVisible({ timeout: 20_000 });
-    await expect(page).toHaveURL(/\/mfa/);
+    await expect(page).toHaveURL(/\/login\/two-factor/);
 
     const mfaCalls: string[] = [];
     page.on('response', (r) => {
@@ -191,9 +195,9 @@ test.describe.serial('MFA — TOTP enrollment and challenge login', () => {
     // input-otp auto-submits on the 6th character — no manual click needed.
     await page.keyboard.type(await freshTotp(secret, usedTotp), { delay: 40 });
 
-    // The account owns no organization, so it lands on the organization picker.
+    // The account owns no organization, so it lands on the workspace picker.
     await expect(page, `mfa calls: ${mfaCalls.join(' | ')}`).toHaveURL(
-      /\/organization(?:[?#]|$)/,
+      /\/workspaces(?:[?#]|$)/,
       { timeout: 30_000 },
     );
     await expect(page.getByTestId('organization-page')).toBeVisible({ timeout: 15_000 });
@@ -207,12 +211,15 @@ test.describe.serial('MFA — TOTP enrollment and challenge login', () => {
     await gotoApp(page, '/login');
     await installE2eCaptchaHeadersOnAuthApi(page);
     await fillTestId(page, 'auth-email', email);
-    await page.getByTestId('auth-email-submit').click();
+    // The form's own send (after the per-address resend minute, when one is running).
+    const sent = await requestSignInCode(page);
     await expect(page.getByTestId('auth-email-verify-panel')).toBeVisible({
       timeout: 15_000,
     });
 
-    const loginCode = await freshEmailCode(api, email, signInCode);
+    const loginCode =
+      (await echoedVerificationCode(sent)) ??
+      (await pollVerificationCodeFromMailOutbox(email));
     signInCode = loginCode;
     // The sixth character submits (the local echo's prefill is cleared first).
     await typeEmailVerificationCode(page, loginCode);
@@ -223,6 +230,6 @@ test.describe.serial('MFA — TOTP enrollment and challenge login', () => {
     await page.keyboard.type(recoveryCode ?? '', { delay: 40 });
     await page.getByTestId('mfa-submit').click();
 
-    await expect(page).toHaveURL(/\/organization(?:[?#]|$)/, { timeout: 25_000 });
+    await expect(page).toHaveURL(/\/workspaces(?:[?#]|$)/, { timeout: 25_000 });
   });
 });

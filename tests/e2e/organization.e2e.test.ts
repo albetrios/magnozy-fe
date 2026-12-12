@@ -1,27 +1,31 @@
 import { expect, type Page, test } from '@playwright/test';
 
 import {
-  createTeamOrgAndOpenDashboard,
+  createTeamOrgAndOpenHome,
   openOrganizationSwitcher,
   registerNewUserAndGoToDashboard,
 } from '@/tests/utils/e2e-auth.ts';
 import { byTestId, gotoApp, navigateAuthenticated } from '@/tests/utils/e2e-hybrid.ts';
 
 /**
- * Opens "Create organization" where a member finds it: the organization picker
- * (`/organization`). The organization shell's Switch workspace lists workspaces and creates
- * none, so the picker is the one way into the create dialog.
+ * Opens "Create organization" from the workspace picker (`/workspaces`, D10). The identity
+ * menu's Create workspace goes to onboarding instead (D29), so the picker is the one way into
+ * the create dialog.
  */
 async function openCreateFromPicker(page: Page): Promise<void> {
   await registerNewUserAndGoToDashboard(page);
-  await navigateAuthenticated(page, '/organization');
+  await navigateAuthenticated(page, '/workspaces');
   await expect(page.getByTestId('organization-page')).toBeVisible({ timeout: 10000 });
   await byTestId(page, 'organization-picker-create').click();
   await expect(page.getByTestId('create-organization-dialog-form')).toBeVisible();
 }
 
-test.describe('Organization picker', () => {
-  test('redirects unauthenticated visitors to login', async ({ page }) => {
+test.describe('Workspace picker', () => {
+  test('redirects unauthenticated visitors to login (old and new URL)', async ({
+    page,
+  }) => {
+    await gotoApp(page, '/workspaces');
+    await expect(page).toHaveURL(/\/login/, { timeout: 5000 });
     await gotoApp(page, '/organization');
     await expect(page).toHaveURL(/\/login/, { timeout: 5000 });
   });
@@ -31,28 +35,39 @@ test.describe('Organization picker', () => {
   }) => {
     await registerNewUserAndGoToDashboard(page);
     const slug = /^\/organization\/([^/]+)\//.exec(new URL(page.url()).pathname)?.[1];
+    // The old `/organization` address leads to the picker at `/workspaces` (D10).
     await navigateAuthenticated(page, '/organization');
+    await expect(page).toHaveURL(/\/workspaces(?:[?#]|$)/, { timeout: 10000 });
     await expect(page.getByTestId('organization-page')).toBeVisible({ timeout: 10000 });
 
     await page.getByTestId(`organization-picker-option-${slug ?? ''}`).click();
-    await expect(page).toHaveURL(new RegExp(`/organization/${slug ?? ''}/dashboard`), {
+    await expect(page).toHaveURL(new RegExp(`/organization/${slug ?? ''}/automations`), {
       timeout: 15000,
     });
-    await expect(page.getByTestId('dashboard-page')).toBeVisible();
+    await expect(page.getByTestId('automations-page')).toBeVisible();
   });
 
-  test('the switcher opens an accessible menu and closes on Escape', async ({ page }) => {
+  test('the identity menu opens as an accessible panel and closes on Escape', async ({
+    page,
+  }) => {
     await registerNewUserAndGoToDashboard(page);
-    const { slug } = await createTeamOrgAndOpenDashboard(page);
+    const { slug, name } = await createTeamOrgAndOpenHome(page);
+    // a11y guard: the trigger says what it shows, then what it does.
+    await expect(page.getByTestId('identity-button')).toHaveAccessibleName(
+      new RegExp(`^${name}.*switch workspace`, 'i'),
+    );
     await openOrganizationSwitcher(page);
 
-    const option = page.getByTestId(`organization-switcher-option-${slug}`);
-    await expect(option).toBeVisible({ timeout: 10000 });
-    // a11y guard: a workspace is a menu item of the switcher's own menu.
-    await expect(page.getByRole('menuitem', { name: new RegExp(slug) })).toBeVisible();
+    // a11y guard: the panel is a dialog named for what it holds.
+    const panel = page.getByRole('dialog', { name: 'Workspace and account' });
+    await expect(panel).toBeVisible();
+    const current = page.getByTestId(`identity-workspace-${slug}`);
+    await expect(current).toBeVisible({ timeout: 10000 });
+    await expect(current).toHaveAttribute('aria-current', 'true');
 
     await page.keyboard.press('Escape');
-    await expect(option).toBeHidden();
+    await expect(current).toBeHidden();
+    await expect(page.getByTestId('identity-menu')).toHaveCount(0);
   });
 
   test('the create-organization action opens the create dialog', async ({ page }) => {
@@ -92,13 +107,19 @@ test.describe('Organization picker', () => {
     await expect(page).not.toHaveURL(/\/organization\/qa-org/);
   });
 
-  test('organization switcher lists team org after create', async ({ page }) => {
+  test('the identity menu lists both workspaces after a create', async ({ page }) => {
     await registerNewUserAndGoToDashboard(page);
-    const { slug } = await createTeamOrgAndOpenDashboard(page);
+    const first = /^\/organization\/([^/]+)\//.exec(new URL(page.url()).pathname)?.[1];
+    const { slug } = await createTeamOrgAndOpenHome(page);
     await openOrganizationSwitcher(page);
-    await expect(page.getByTestId(`organization-switcher-option-${slug}`)).toBeVisible({
-      timeout: 10000,
-    });
+    await expect(page.getByTestId(`identity-workspace-${slug}`)).toHaveAttribute(
+      'aria-current',
+      'true',
+    );
+    await expect(page.getByTestId(`identity-workspace-${first ?? ''}`)).toBeVisible();
+    await expect(
+      page.getByTestId(`identity-workspace-${first ?? ''}`),
+    ).not.toHaveAttribute('aria-current');
     await page.keyboard.press('Escape');
   });
 });

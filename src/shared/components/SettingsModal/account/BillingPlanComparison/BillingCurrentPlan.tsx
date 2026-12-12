@@ -29,12 +29,16 @@ import {
 const BILLING_KEYS = SETTINGS_KEYS.panels.billing;
 const YOUR_PLAN_KEYS = BILLING_PLAN_KEYS.yourPlan;
 
-/** "9 of 15 seats used" (or "9 seats used · no limit"), from the subscription's own counts. */
+/**
+ * "9 of 15 seats used" (or "9 seats used · no limit"), from the subscription's own counts;
+ * `null` when meepzo-be sends none.
+ */
 function seatsUsedLabel(
   subscription: BillingSubscription,
   t: TFunction,
   format: PlanLabelFormat,
-): string {
+): string | null {
+  if (subscription.seatsUsed === null) return null;
   const used = format.formatNumber(subscription.seatsUsed);
   return subscription.seatsTotal === null
     ? t(YOUR_PLAN_KEYS.seatsUsedUnlimited, { used })
@@ -73,7 +77,8 @@ function planLine({
   if (cycle === 'yearly' && current.priceYearly !== null) {
     parts.push(t(BILLING_PLAN_KEYS.confirm.billedYearly));
   }
-  parts.push(seatsUsedLabel(subscription, t, format));
+  const seats = seatsUsedLabel(subscription, t, format);
+  if (seats) parts.push(seats);
   return parts.join(' · ');
 }
 
