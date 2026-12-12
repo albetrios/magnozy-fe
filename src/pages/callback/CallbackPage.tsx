@@ -19,12 +19,16 @@ import { popReturnTo } from '@/shared/auth/redirect-safety.ts';
 import { silentRefresh } from '@/shared/auth/service.ts';
 import { hasSessionHint } from '@/shared/auth/session-lifetime.ts';
 import { FullPageSpinner } from '@/shared/components/FullPageSpinner/index.ts';
+import { takeConnectReturn } from '@/shared/channel-connect/connect-return.ts';
 import { settingsHash } from '@/shared/components/SettingsModal/settings-hash-grammar.ts';
 import { UnauthorizedError } from '@/shared/errors/AppError.ts';
 import { notify } from '@/shared/notify/index.ts';
 import { useOrganizationStore } from '@/shared/store/useOrganizationStore/index.ts';
 
 import { AUTH_NS, CALLBACK_TEST_IDS } from './callback.constants.ts';
+
+/** Meta's return for Connect Instagram, not a sign-in provider (R20). */
+const META_PROVIDER = 'meta';
 
 /** A provider slug as people write it (`google` → Google). */
 function providerLabel(provider: string): string {
@@ -87,6 +91,16 @@ export function CallbackPage() {
     }
 
     async function runCallback() {
+      /**
+       * `/callback/meta` is not a sign-in: it is Meta's answer to Connect Instagram (D7). The
+       * connect sheet stashed where that answer belongs; forward `code` / `state` / `error` there
+       * and let the sheet (or Settings › Connected accounts) finish the grant.
+       */
+      if (rawProvider === META_PROVIDER) {
+        void navigate({ href: takeConnectReturn(window.location.search), replace: true });
+        return;
+      }
+
       const { code, state, provider } = readOAuthCallbackParams(rawProvider);
 
       const finishSignIn = () => {

@@ -133,7 +133,12 @@ const CallbackErrorPage = lazyRouteComponent(
 );
 const OnboardingPage = lazyRouteComponent(
   localizedRoute(
-    [I18N_NAMESPACES.onboarding, I18N_NAMESPACES.auth, I18N_NAMESPACES.settings],
+    [
+      I18N_NAMESPACES.onboarding,
+      I18N_NAMESPACES.auth,
+      I18N_NAMESPACES.settings,
+      I18N_NAMESPACES.connect,
+    ],
     () => import('@/pages/onboarding/onboarding.route.tsx'),
   ),
   'Component',
@@ -546,7 +551,7 @@ const callbackRoute = createRoute({
 });
 
 const onboardingRoute = createRoute({
-  getParentRoute: () => publicShellRoute,
+  getParentRoute: () => rootRoute,
   path: '/onboarding',
   head: manifestHead(onboardingManifest),
   validateSearch: validateOnboardingSearch,
@@ -963,7 +968,8 @@ const notFoundRoute = createRoute({
 const routeTree = rootRoute.addChildren([
   indexRoute,
   authShellRoute.addChildren([loginRoute, twoFactorRoute]),
-  publicShellRoute.addChildren([callbackRoute, onboardingRoute]),
+  publicShellRoute.addChildren([callbackRoute]),
+  onboardingRoute,
   callbackErrorRoute,
   inviteRoute,
   legacyMfaRoute,

@@ -51,3 +51,68 @@ export function stashConnectReturn(value: ConnectReturn): void {
     // Storage refused (private mode): the callback falls back to the workspace's home.
   }
 }
+
+/** Meta's answer on `/callback/meta` — the params the stashed `returnTo` carries forward. */
+const META_ANSWER_PARAMS = [
+  'code',
+  'state',
+  'error',
+  'error_reason',
+  'error_description',
+] as const;
+
+/** Narrows a stored value to a {@link ConnectReturn} whose `returnTo` stays in this app. */
+function isConnectReturn(value: unknown): value is ConnectReturn {
+  if (typeof value !== 'object' || value === null) return false;
+  const candidate = value as Record<string, unknown>;
+  return (
+    typeof candidate.organizationSlug === 'string' &&
+    typeof candidate.returnTo === 'string' &&
+    candidate.returnTo.startsWith('/') &&
+    !candidate.returnTo.startsWith('//') &&
+    (candidate.kind === 'connect' || candidate.kind === 'reconnect')
+  );
+}
+
+/**
+ * Pure: where Meta's answer goes — the stashed `returnTo` with Meta's params appended to its
+ * search (before any `#hash`, so a Settings reconnect keeps its hash), or `/` when nothing usable
+ * was stashed (another tab, storage refused, a direct visit).
+ */
+export function connectReturnTarget(
+  stashed: string | null,
+  callbackSearch: string,
+): string {
+  let parsed: unknown;
+  try {
+    parsed = stashed ? JSON.parse(stashed) : null;
+  } catch {
+    return '/';
+  }
+  if (!isConnectReturn(parsed)) return '/';
+  const answer = new URLSearchParams(callbackSearch);
+  const hashAt = parsed.returnTo.indexOf('#');
+  const base = hashAt === -1 ? parsed.returnTo : parsed.returnTo.slice(0, hashAt);
+  const hash = hashAt === -1 ? '' : parsed.returnTo.slice(hashAt);
+  const queryAt = base.indexOf('?');
+  const path = queryAt === -1 ? base : base.slice(0, queryAt);
+  const params = new URLSearchParams(queryAt === -1 ? '' : base.slice(queryAt + 1));
+  for (const key of META_ANSWER_PARAMS) {
+    const value = answer.get(key);
+    if (value !== null) params.set(key, value);
+  }
+  const query = params.toString();
+  const search = query ? '?' + query : '';
+  return path + search + hash;
+}
+
+/** Reads and clears this tab's stashed return; the target Meta's answer is forwarded to. */
+export function takeConnectReturn(callbackSearch: string): string {
+  try {
+    const stashed = window.sessionStorage.getItem(CONNECT_RETURN_KEY);
+    window.sessionStorage.removeItem(CONNECT_RETURN_KEY);
+    return connectReturnTarget(stashed, callbackSearch);
+  } catch {
+    return '/';
+  }
+}

@@ -2,69 +2,181 @@
   "manifest": {
     "title": "온보딩"
   },
-  "steps": {
-    "welcome": {
-      "title": "환영합니다",
-      "description": "몇 단계로 계정을 설정해 보세요."
-    },
-    "profile": {
-      "title": "자기소개",
-      "description": "자신에 대해 간단히 알려 주세요."
-    },
-    "workspace": {
-      "title": "워크스페이스",
-      "description": "만들 조직의 이름을 입력하세요."
-    },
-    "done": {
-      "title": "준비 완료",
-      "description": "확인하고 워크스페이스로 이동하세요."
-    }
+  "progressAria": "Setup progress",
+  "kicker": {
+    "connect": "Step 2 of 4",
+    "workspace": "Step 3 of 4 · Your workspace",
+    "goal": "Step 3 of 4 · Your goal",
+    "first": "Step 4 of 4"
   },
-  "welcome": {
-    "body": "프로필 설정과 첫 조직 만들기를 도와드립니다. 1분이면 됩니다.",
-    "bodyPersonal": "프로필 설정과 워크스페이스 개인화를 도와드립니다. 1분이면 됩니다."
-  },
-  "profile": {
-    "firstNameLabel": "이름",
-    "firstNamePlaceholder": "Ada",
-    "lastNameLabel": "성",
-    "lastNamePlaceholder": "Lovelace"
+  "band": "Step {{n}} of 4 · {{label}}",
+  "back": "Back",
+  "skip": "Skip for now",
+  "continue": "Continue",
+  "connect": {
+    "h1": "Connect your Instagram, {{firstName}}",
+    "body": "meepzo answers comments, story replies and DMs for a professional Instagram account. You'll go to Instagram to log in, then come straight back here to choose which accounts to connect.",
+    "promises": {
+      "lock": "We never post or DM without an automation you switched on",
+      "eye": "You choose which accounts meepzo can see",
+      "clock": "About a minute on Instagram, then straight back here"
+    },
+    "permsHead": "Instagram will ask you to let meepzo",
+    "perms": [
+      "See the Instagram accounts in this portfolio",
+      "Read and reply to messages and story replies",
+      "Read and reply to comments on your posts"
+    ],
+    "cta": "Continue to Instagram",
+    "ctaBusy": "Taking you to Instagram…",
+    "why": "Why do I need this?",
+    "whyBody": "meepzo replies from your Instagram account, so Instagram asks for your OK first. On Instagram you pick the account and what meepzo may do, then come straight back here. Disconnect any time in Settings.",
+    "other": "Use a different account",
+    "otherToast": "On Instagram's login page, tap “Switch accounts” to pick another one",
+    "auto": "Continuing in a moment"
   },
   "workspace": {
-    "organizationNameLabel": "조직 이름",
-    "organizationNamePlaceholder": "Acme Inc.",
-    "slugLabel": "워크스페이스 URL(선택)",
-    "slugPlaceholder": "acme",
-    "urlPreview": "워크스페이스 주소: <1>{{productDomain}}/{{slug}}</1>",
-    "slugFallback": "your-workspace",
-    "slugInvalid": "소문자, 숫자, 하이픈만 사용할 수 있습니다."
+    "tagConnected": "Connected",
+    "tagReady": "Ready",
+    "h1": "Your workspace: <mark>{{name}}</mark>",
+    "renameAria": "Rename the workspace",
+    "rename": "Rename",
+    "save": "Save",
+    "nameAria": "Workspace name",
+    "subConnected": "Named after {{handle}}. Your automations, inbox and audience live here. Rename it any time.",
+    "subSkipped": "You can connect Instagram from the top bar whenever you're ready. Rename it any time.",
+    "subJoined": "You were invited to this workspace. Your automations, inbox and audience live here.",
+    "defaultName": "{{name}}'s workspace",
+    "fallbackFirstName": "Your"
   },
-  "done": {
-    "nameLabel": "이름",
-    "organizationLabel": "조직",
-    "emptyValue": "—"
+  "goal": {
+    "h1": "What should meepzo do first?",
+    "sub": "Pick one and we'll set up your first automation for it. You can add more later.",
+    "groupAria": "Your first goal",
+    "toast": "Pick a goal, or use Skip",
+    "options": {
+      "comments": "Reply to comments",
+      "email": "Grow my email list",
+      "sell": "Sell products",
+      "support": "Answer questions"
+    }
   },
-  "actions": {
-    "back": "뒤로",
-    "continue": "계속",
-    "enterWorkspace": "워크스페이스 들어가기",
-    "settingUp": "설정 중…"
+  "first": {
+    "h1": "Your first automation is ready",
+    "subGoal": "Set up for “{{goal}}”. Go live in one tap, or change it first.",
+    "subGeneric": "A good first one. Go live in one tap, or change it first.",
+    "on": "On {{handle}} · word: {{words}}",
+    "onAny": "On {{handle}} · everyone who writes first",
+    "noAccount": "your Instagram account",
+    "goLive": "Go live",
+    "editFirst": "Edit it first",
+    "chainJoin": "→"
   },
-  "defaults": {
-    "organizationName": "내 조직"
+  "templates": {
+    "comments": {
+      "name": "Send a link when they comment",
+      "them": "link please",
+      "you": "Here's the link you asked for! Tap below.",
+      "link": "Open the link",
+      "chain": ["Comment", "Hello + button", "Your link"],
+      "words": ["link"]
+    },
+    "email": {
+      "name": "Collect emails from comments",
+      "them": "guide",
+      "you": "Want the free guide? Share your email and it's yours.",
+      "freebie": "Thanks! Here's your free guide.",
+      "chain": ["Comment", "Ask for email", "Your freebie"],
+      "words": ["guide"]
+    },
+    "sell": {
+      "name": "Send prices when they ask",
+      "them": "price?",
+      "you": "Here are today's prices. Tap to shop.",
+      "link": "Shop now",
+      "chain": ["Message with a word", "Your reply"],
+      "words": ["price", "shop"]
+    },
+    "support": {
+      "name": "Welcome new DMs",
+      "them": "hi! quick question",
+      "you": "Hi! Thanks for writing. How can I help?",
+      "chain": ["First message", "Your welcome"],
+      "words": []
+    }
   },
-  "toast": {
-    "finishSuccess": "환영합니다! 워크스페이스가 준비되었습니다.",
-    "finishError": "설정을 완료하는 중 문제가 발생했습니다. 다시 시도해 주세요.",
-    "profileSaveFailed": "이름을 저장하지 못했습니다. 워크스페이스는 준비되었습니다. 설정에서 추가하세요."
+  "panel": {
+    "head": {
+      "before": "Let's get you ",
+      "mark": "live",
+      "after": " in 2 minutes"
+    },
+    "trackAria": "Setup steps",
+    "track": {
+      "account": "Create account",
+      "connect": "Connect Instagram",
+      "goal": "Choose your goal",
+      "first": "First automation live"
+    },
+    "done": "Done",
+    "now": "Now",
+    "nowWorkspace": "Now · workspace first",
+    "access": {
+      "head": "What meepzo can do with access",
+      "can": "Can: ",
+      "cannot": "Can't: ",
+      "read": "Read comments and DMs to reply",
+      "send": "Send the replies you set up",
+      "post": "Never posts on your feed",
+      "password": "Never sees your password",
+      "needsPro": "Needs a Professional (Business or Creator) Instagram account.",
+      "howSwitch": "How to switch",
+      "how": [
+        "In the Instagram app, open your profile and tap the menu.",
+        "Tap Account type and tools, then Switch to professional account.",
+        "Pick Creator or Business, then come back and connect."
+      ]
+    },
+    "setup": {
+      "head": "Your setup so far",
+      "notConnected": "Instagram not connected",
+      "connected": "Connected",
+      "connectedMany": "{{count}} accounts connected",
+      "connectLater": "Connect it any time from the top bar",
+      "workspace": "Workspace: {{name}}",
+      "notNamed": "not named yet"
+    }
   },
+  "liveToast": "“{{name}}” is live 🎉",
+  "welcomeToast": "Welcome to {{workspace}}, {{firstName}}",
+  "createFailed": "Couldn't create the automation. Try again.",
+  "connectFirst": "Connect Instagram to put it live.",
+  "workspaceFailed": "We couldn't set up your workspace. Try again.",
+  "finishFailed": "Something went wrong finishing setup. Please try again.",
   "session": {
     "loadError": "계정 설정을 불러오지 못했습니다. 연결 상태를 확인한 후 다시 시도해 주세요."
   },
-  "guard": {
-    "title": "온보딩을 나가시겠습니까?",
-    "description": "진행 상황은 로컬에 저장되지만, 지금 나가면 설정이 중단될 수 있습니다.",
-    "discard": "나가기",
-    "stay": "머물기"
+  "coach": {
+    "aria": "Tip {{n}} of {{count}}",
+    "tip": "Tip {{n}} of {{count}}",
+    "skip": "Skip tour",
+    "next": "Next",
+    "done": "Got it",
+    "identity": {
+      "title": "Where you're working",
+      "body": "Your Instagram account, top left. Open it to switch accounts, or workspaces when you have more than one."
+    },
+    "create": {
+      "title": "Start another automation",
+      "body": "Pick where it starts, then what it sends. Ready-made ones come first."
+    },
+    "inbox": {
+      "title": "The Inbox",
+      "body": "When someone needs a person, the chat lands here for you to answer."
+    },
+    "you": {
+      "title": "You",
+      "body": "Your profile, theme, help and sign out."
+    }
   }
 }

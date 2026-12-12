@@ -1,20 +1,39 @@
 import { describe, expect, it } from 'vitest';
 
-import {
-  CONNECT_RETURN_KEY,
-  connectReturnOf,
-  stashConnectReturn,
-} from './connect-return.ts';
+import { connectReturnOf, connectReturnTarget } from './connect-return.ts';
 
-describe('connect return', () => {
-  it('returns to the grant stage, keeping the page underneath', () => {
-    const value = connectReturnOf('acme', '/organization/acme/inbox');
-    expect(value.returnTo).toBe(
-      '/organization/acme/connect?stage=grant&from=%2Forganization%2Facme%2Finbox',
+const stash = (returnTo: string) =>
+  JSON.stringify({ organizationSlug: 'acme', returnTo, kind: 'connect' });
+
+describe('connectReturnTarget', () => {
+  it('appends Meta code and state to the stashed connect sheet address', () => {
+    const { returnTo } = connectReturnOf('acme', 'automations');
+    expect(connectReturnTarget(stash(returnTo), '?code=c1&state=s1')).toBe(
+      '/organization/acme/connect?stage=grant&from=automations&code=c1&state=s1',
     );
-    stashConnectReturn(value);
-    expect(JSON.parse(window.sessionStorage.getItem(CONNECT_RETURN_KEY) ?? '{}')).toEqual(
-      value,
+  });
+
+  it('keeps a Settings hash after the appended params', () => {
+    expect(
+      connectReturnTarget(
+        stash('/organization/acme/automations#settings/organization/connected-accounts'),
+        '?error=access_denied&error_reason=user_denied',
+      ),
+    ).toBe(
+      '/organization/acme/automations?error=access_denied&error_reason=user_denied#settings/organization/connected-accounts',
+    );
+  });
+
+  it('falls back to / when nothing usable was stashed', () => {
+    expect(connectReturnTarget(null, '?code=c')).toBe('/');
+    expect(connectReturnTarget('not json', '?code=c')).toBe('/');
+    expect(connectReturnTarget(stash('https://evil.example/x'), '?code=c')).toBe('/');
+    expect(connectReturnTarget(stash('//evil.example/x'), '?code=c')).toBe('/');
+  });
+
+  it('drops params Meta did not send and ignores unrelated ones', () => {
+    expect(connectReturnTarget(stash('/onboarding?stage=grant'), '?state=s&utm=x')).toBe(
+      '/onboarding?stage=grant&state=s',
     );
   });
 });
