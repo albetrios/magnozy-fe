@@ -1,26 +1,46 @@
-import { useState } from 'react';
+import { type ReactNode, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
 import { copySensitiveText } from '@/lib/sensitive-clipboard.ts';
 import type { MfaEnrollment } from '@/shared/api/mfa-api.ts';
 import type { Passkey } from '@/shared/api/passkey-contracts.ts';
-import { TonePill } from '@/shared/components/Cells/TonePill/index.ts';
-import { ConfirmDialog } from '@/shared/components/ConfirmDialog/index.ts';
-import { DrawerField } from '@/shared/components/DrawerField/index.ts';
-import { EmptyState } from '@/shared/components/EmptyState/index.ts';
-import { PanelSkeleton } from '@/shared/components/PanelSkeleton/index.ts';
 import { QrCode } from '@/shared/components/QrCode/index.ts';
-import { RecordDrawer } from '@/shared/components/RecordDrawer/index.ts';
 import { RecoveryCodesPanel } from '@/shared/components/RecoveryCodesPanel/index.ts';
-import { RetryError } from '@/shared/components/RetryError/index.ts';
-import { SecurityOverviewCard } from '@/shared/components/SecurityOverviewCard/index.ts';
 import {
-  SettingsCard,
-  SettingsList,
-  SettingsListRow,
-  settingsRowActionClass,
-  SettingsRowTile,
-} from '@/shared/components/SettingsCard/index.ts';
+  ResponsiveDialog,
+  ResponsiveDialogBody,
+  ResponsiveDialogContent,
+  ResponsiveDialogDescription,
+  ResponsiveDialogTitle,
+} from '@/shared/components/ResponsiveDialog/index.ts';
+import { RetryError } from '@/shared/components/RetryError/index.ts';
+import {
+  findProviderMethod,
+  startProviderLink,
+  type TrustedDevice,
+  trustedDeviceLabel,
+} from '@/shared/components/SettingsModal/account/security/security-api.ts';
+import {
+  useRegenerateRecoveryCodes,
+  useRemoveSignInMethod,
+  useRevokeAllTrustedDevices,
+  useRevokeTrustedDevice,
+  useSignInMethods,
+  useTrustedDevices,
+} from '@/shared/components/SettingsModal/account/security/useSecurityQueries.ts';
+import {
+  SettingsConfirm,
+  SettingsEmpty,
+  SettingsField,
+  SettingsNote,
+  SettingsPageBody,
+  SettingsPageSection,
+  SettingsRow,
+  SettingsRows,
+  SettingsTag,
+  SettingsTile,
+  settingsTileTone,
+} from '@/shared/components/SettingsModal/parts/index.ts';
 import {
   SETTINGS_KEYS,
   SETTINGS_NS,
@@ -30,8 +50,12 @@ import { SkeletonBar } from '@/shared/components/SkeletonRows/index.ts';
 import { useStepUpGuard } from '@/shared/components/StepUpDialog/index.ts';
 import { TotpCodeInput } from '@/shared/components/TotpCodeInput/index.ts';
 import { Button } from '@/shared/components/ui/button.tsx';
+import { Input } from '@/shared/components/ui/input.tsx';
+import { Switch } from '@/shared/components/ui/switch.tsx';
 import { SectionErrorBoundary } from '@/shared/components/WidgetErrorBoundary/index.ts';
+import { mapFrontendError } from '@/shared/errors/map-frontend-error.ts';
 import { useLocaleFormat } from '@/shared/hooks/useLocaleFormat/index.ts';
+import { useMeContext } from '@/shared/hooks/useMeContext/index.ts';
 import {
   useBeginMfaEnrollment,
   useConfirmMfaEnrollment,
@@ -43,509 +67,698 @@ import {
   useRegisterPasskey,
   useRemovePasskey,
 } from '@/shared/hooks/usePasskeys/index.ts';
-import { Copy, Fingerprint, ShieldCheck, Trash } from '@/shared/icons/index.ts';
+import {
+  Check,
+  Copy,
+  GoogleMark,
+  Key,
+  Laptop,
+  Lock,
+  Mail,
+  Plus,
+} from '@/shared/icons/index.ts';
 import { notify } from '@/shared/notify/index.ts';
+import { useAuthStore } from '@/shared/store/useAuthStore/index.ts';
 
-/** The QR, the secret and the code — a light form: the 560px drawer (`_patterns.md:28`). */
-const MFA_SETUP_PROFILE = { fieldCount: 2 } as const;
+const S = SETTINGS_KEYS.security;
+const P = SETTINGS_KEYS.security.page;
+const GOOGLE = 'google';
+/** The drop's passkey-name field (H:7583); meepzo-be takes up to 100 (webauthn.dto.ts:77). */
+const PASSKEY_NAME_MAX = 40;
+const ACTION_CLASS = 'min-h-10 rounded-md';
+const DANGER_ACTION_CLASS =
+  'border-destructive-border text-destructive hover:bg-destructive-tint min-h-10 rounded-md';
 
-/** The setup drawer's head for its phase: scan and verify, then the recovery codes. */
-function mfaSetupCopy(recoveryShown: boolean) {
-  const mfa = SETTINGS_KEYS.security.mfa;
-  return recoveryShown
-    ? { title: mfa.recoveryTitle, sub: mfa.recoveryDescription }
-    : { title: mfa.setupTitle, sub: mfa.setupDescription };
-}
-
-/**
- * Two-factor card: QR enroll → 6-digit OTP → recovery codes + disable. Setup
- * is a child drawer stacked on Settings (L-65): Back returns to Security, and
- * the recovery codes' own Done closes it.
- */
-function MfaCard() {
-  const { t } = useTranslation(SETTINGS_NS);
-  // The WHOLE query, not just `data`: `?? false` is indistinguishable from a
-  // real "2FA is off", so the card used to open claiming Disabled with a Set-up
-  // button while the status was still loading — and said the same thing forever
-  // when the read failed. A security state has to be known before it is stated.
-  const mfaStatus = useMfaStatus();
-  const mfaEnabled = mfaStatus.data ?? false;
-  const begin = useBeginMfaEnrollment();
-  const confirm = useConfirmMfaEnrollment();
-  const disable = useDisableMfa();
-  const { guard, isGuarding, stepUpDialog } = useStepUpGuard();
-
-  const [setupOpen, setSetupOpen] = useState(false);
-  const [enrollment, setEnrollment] = useState<MfaEnrollment | null>(null);
-  const [code, setCode] = useState('');
-  const [recoveryCodes, setRecoveryCodes] = useState<string[] | null>(null);
-  const [confirmError, setConfirmError] = useState<string | null>(null);
-  const [disableOpen, setDisableOpen] = useState(false);
-  const [secretCopied, setSecretCopied] = useState(false);
-  const setupCopy = mfaSetupCopy(recoveryCodes !== null);
-
-  function closeSetup() {
-    setSetupOpen(false);
-    setEnrollment(null);
-    setCode('');
-    setRecoveryCodes(null);
-    setConfirmError(null);
-    setSecretCopied(false);
-  }
-
-  function handleStartSetup() {
-    setCode('');
-    setConfirmError(null);
-    setRecoveryCodes(null);
-    setSecretCopied(false);
-    // Enrollment is step-up gated; the bootstrap email-code factor is allowed
-    // here (it exists exactly so a passwordless account can enroll its first
-    // second factor).
-    void guard(
-      () =>
-        begin.mutateAsync().then((result) => {
-          setEnrollment(result);
-          setSetupOpen(true);
-        }),
-      {
-        onError: () => notify.error(t(SETTINGS_KEYS.security.mfa.errors.setupFailed)),
-      },
-    );
-  }
-
-  function handleSubmitCode(nextCode = code) {
-    if (nextCode.length < 6) return;
-    setConfirmError(null);
-    confirm
-      .mutateAsync(nextCode)
-      .then((result) => setRecoveryCodes(result.recoveryCodes))
-      .catch(() => setConfirmError(t(SETTINGS_KEYS.security.mfa.errors.invalidCode)));
-  }
-
-  async function handleCopySecret() {
-    if (!enrollment?.secret) return;
-    const ok = await copySensitiveText(enrollment.secret);
-    if (ok) {
-      setSecretCopied(true);
-      window.setTimeout(() => setSecretCopied(false), 2000);
-      notify.info(t(SETTINGS_KEYS.security.recoveryCodes.clipboardNotice));
-    } else {
-      notify.error(t(SETTINGS_KEYS.security.mfa.errors.setupFailed));
-    }
-  }
-
-  // Only rendered once the status is KNOWN — see mfaStatus above.
-  const mfaAction = mfaEnabled ? (
-    <Button
-      variant="outline"
-      size="sm"
-      onClick={() => setDisableOpen(true)}
-      disabled={isGuarding}
-      data-testid="mfa-disable"
-    >
-      {t(SETTINGS_KEYS.security.mfa.disable)}
-    </Button>
-  ) : (
-    <Button
-      size="sm"
-      onClick={handleStartSetup}
-      disabled={begin.isPending || isGuarding}
-      data-testid="mfa-setup"
-    >
-      <ShieldCheck data-icon="inline-start" />
-      {t(SETTINGS_KEYS.security.mfa.setup)}
-    </Button>
-  );
-
-  return (
-    <SettingsCard
-      title={t(SETTINGS_KEYS.security.mfa.title)}
-      description={t(SETTINGS_KEYS.security.mfa.description)}
-      action={
-        <>
-          {mfaStatus.isSuccess ? (
-            <TonePill tone={mfaEnabled ? 'sage' : 'neutral'} dot data-testid="mfa-status">
-              {mfaEnabled
-                ? t(SETTINGS_KEYS.security.mfa.enabled)
-                : t(SETTINGS_KEYS.security.mfa.disabled)}
-            </TonePill>
-          ) : null}
-          {mfaStatus.isPending ? (
-            <span data-testid="mfa-status-loading" className="flex">
-              <SkeletonBar className="h-6 w-16" />
-            </span>
-          ) : null}
-        </>
-      }
-    >
-      <div>
-        {mfaStatus.isPending ? (
-          <span data-testid="mfa-loading" className="flex">
-            <SkeletonBar shape="field" className="w-32" />
-          </span>
-        ) : null}
-        {mfaStatus.isError ? (
-          <div data-testid="mfa-error">
-            <RetryError
-              message={t(SETTINGS_KEYS.security.loadFailed)}
-              onRetry={mfaStatus.refetch}
-              isRetrying={mfaStatus.isFetching}
-            />
-          </div>
-        ) : null}
-        {mfaStatus.isSuccess ? mfaAction : null}
-      </div>
-
-      <RecordDrawer
-        open={setupOpen}
-        onClose={closeSetup}
-        title={t(setupCopy.title)}
-        sub={t(setupCopy.sub)}
-        content={MFA_SETUP_PROFILE}
-        stacked
-        saveLabel={t(SETTINGS_KEYS.security.mfa.verifyEnable)}
-        onSave={() => handleSubmitCode()}
-        saveDisabled={code.length < 6 || confirm.isPending}
-        saveTestId="mfa-verify"
-        hideFooter={recoveryCodes !== null}
-        testId="mfa-setup-dialog"
-      >
-        {recoveryCodes ? (
-          <RecoveryCodesPanel codes={recoveryCodes} onDone={closeSetup} />
-        ) : (
-          <div className="flex flex-col gap-4">
-            <MfaEnrollmentSecret
-              enrollment={enrollment}
-              secretCopied={secretCopied}
-              onCopy={() => void handleCopySecret()}
-            />
-
-            <DrawerField
-              label={t(SETTINGS_KEYS.security.mfa.codeLabel)}
-              htmlFor="mfa-code"
-              error={confirmError ?? undefined}
-            >
-              <TotpCodeInput
-                id="mfa-code"
-                value={code}
-                onChange={setCode}
-                onComplete={handleSubmitCode}
-                invalid={!!confirmError}
-                testId="mfa-code"
-                aria-label={t(SETTINGS_KEYS.security.mfa.codeAria)}
-              />
-            </DrawerField>
-          </div>
-        )}
-      </RecordDrawer>
-
-      <MfaDisableConfirm
-        open={disableOpen}
-        onOpenChange={setDisableOpen}
-        onConfirm={() =>
-          // Destructive — needs a STRONG step-up window (TOTP for MFA accounts;
-          // the bootstrap email code is never accepted here). RETURNED, so the
-          // dialog stays open and busy until the round-trip settles.
-          guard(() => disable.mutateAsync(), { allowEmailCode: false })
-        }
-      />
-
-      {stepUpDialog}
-    </SettingsCard>
-  );
-}
-
-/** QR + copyable secret for the staged enrollment (scan or manual entry). */
-function MfaEnrollmentSecret({
-  enrollment,
-  secretCopied,
-  onCopy,
-}: {
-  enrollment: MfaEnrollment | null;
-  secretCopied: boolean;
-  onCopy: () => void;
-}) {
-  const { t } = useTranslation(SETTINGS_NS);
-  return (
-    <>
-      {enrollment?.otpauthUri ? (
-        <div className="flex flex-col items-center gap-2">
-          <div
-            data-slot="card"
-            className="bg-card flex size-44 items-center justify-center rounded-xl border p-3"
-            data-testid="mfa-qr"
-          >
-            <QrCode data={enrollment.otpauthUri} />
-          </div>
-          <p className="text-muted-foreground text-center text-xs">
-            {t(SETTINGS_KEYS.security.mfa.scanHint)}
-          </p>
-        </div>
-      ) : null}
-
-      <DrawerField label={t(SETTINGS_KEYS.security.mfa.secretLabel)} htmlFor="mfa-secret">
-        <div className="flex gap-2">
-          <div
-            id="mfa-secret"
-            dir="ltr"
-            className="bg-canvas text-detail flex min-h-9 flex-1 items-center rounded-lg border px-2.5 py-1.5 font-mono break-all"
-            data-testid="mfa-secret"
-          >
-            {enrollment?.secret}
-          </div>
-          <Button
-            type="button"
-            variant="outline"
-            size="icon"
-            aria-label={t(SETTINGS_KEYS.security.mfa.copySecret)}
-            onClick={onCopy}
-            data-testid="mfa-copy-secret"
-            className={settingsRowActionClass()}
-          >
-            <Copy data-icon="inline-start" />
-          </Button>
-        </div>
-        {secretCopied ? (
-          <p className="text-success text-xs">
-            {t(SETTINGS_KEYS.security.mfa.copiedSecret)}
-          </p>
-        ) : null}
-      </DrawerField>
-    </>
-  );
-}
-
-/** Disable-2FA confirmation, extracted to keep {@link MfaCard} readable. */
-function MfaDisableConfirm({
-  open,
-  onOpenChange,
-  onConfirm,
-}: {
-  open: boolean;
-  onOpenChange: (open: boolean) => void;
-  /** Awaited by ConfirmDialog — return the promise so it can hold its busy state. */
-  onConfirm: () => void | Promise<void>;
-}) {
-  const { t } = useTranslation(SETTINGS_NS);
-  return (
-    <ConfirmDialog
-      open={open}
-      onOpenChange={onOpenChange}
-      title={t(SETTINGS_KEYS.security.mfa.disableTitle)}
-      description={t(SETTINGS_KEYS.security.mfa.disableDescription)}
-      confirmLabel={t(SETTINGS_KEYS.security.mfa.disableConfirm)}
-      destructive
-      onConfirm={onConfirm}
-    />
-  );
-}
+const reportError = (error: unknown) => notify.error(mapFrontendError(error));
 
 /**
- * One saved credential, and its own removal.
- *
- * meepzo-be stores no user-chosen label, so the row says what the server does
- * know — whether the passkey syncs across devices, and the day it was added —
- * which is also what tells two rows of the same kind apart.
- *
- * The mutation lives HERE, not on the card: `useRemovePasskey().isPending` is
- * one flag per instance, so a card-level instance greyed out every row's button
- * while any one of them was going (SET-24). A per-row instance also gives each
- * row its own single-flight guard, so "leave the other rows enabled" cannot
- * become "the second click is silently joined to the first" (rule 1).
- */
-function PasskeyRow({
-  passkey,
-  guard,
-  isSteppingUp,
-}: {
-  passkey: Passkey;
-  guard: ReturnType<typeof useStepUpGuard>['guard'];
-  /** A re-authentication dialog is open — no row may start another. */
-  isSteppingUp: boolean;
-}) {
-  const { t } = useTranslation(SETTINGS_NS);
-  const { formatDate } = useLocaleFormat();
-  const remove = useRemovePasskey();
-  const label = t(
-    passkey.synced
-      ? SETTINGS_KEYS.security.passkeys.synced
-      : SETTINGS_KEYS.security.passkeys.singleDevice,
-  );
-  const added = t(SETTINGS_KEYS.security.passkeys.added, {
-    date: formatDate(passkey.createdAt, { dateStyle: 'medium' }),
-  });
-
-  return (
-    <SettingsListRow data-testid="passkey-row">
-      <SettingsRowTile icon={Fingerprint} />
-      <span className="flex min-w-0 flex-1 flex-col">
-        <span className="text-body truncate font-medium" data-testid="passkey-label">
-          {label}
-        </span>
-        <span className="text-muted-foreground truncate text-xs">{added}</span>
-      </span>
-      <Button
-        variant="outline"
-        size="icon-sm"
-        className={settingsRowActionClass(true)}
-        aria-label={t(SETTINGS_KEYS.security.passkeys.removeAria, {
-          name: `${label}, ${added}`,
-        })}
-        onClick={() =>
-          // Destructive — STRONG step-up only (never the email code).
-          void guard(() => remove.mutateAsync(passkey.id), { allowEmailCode: false })
-        }
-        isLoading={remove.isPending}
-        // Shared only for the ceremony: while a step-up dialog is open no row
-        // may start another. A removal that is simply in flight belongs to its
-        // own row and leaves the rest of the list alone.
-        disabled={isSteppingUp}
-        data-testid="passkey-remove"
-        data-passkey-id={passkey.id}
-      >
-        {remove.isPending ? null : <Trash className="size-3.5" />}
-      </Button>
-    </SettingsListRow>
-  );
-}
-
-/** Passkeys card: list + registration + revoke (FE-32). */
-function PasskeysCard() {
-  const { t } = useTranslation(SETTINGS_NS);
-  // Same reasoning as MfaCard: an empty list is a claim ("you have no
-  // passkeys"), not a neutral placeholder for one that failed to load.
-  const passkeysQuery = usePasskeys();
-  const passkeys = passkeysQuery.data ?? [];
-  const register = useRegisterPasskey();
-  const { guard, isGuarding, isSteppingUp, stepUpDialog } = useStepUpGuard();
-
-  function addPasskey() {
-    // Straight to the device prompt — there is nothing to fill in first (the
-    // backend keeps no name). Registration is step-up gated; the bootstrap
-    // email code is allowed (first factor). A dismissed prompt rejects the
-    // mutation, which toasts the reason and re-enables this button.
-    void guard(() => register.mutateAsync());
-  }
-
-  // Only rendered once the list is KNOWN — see passkeysQuery above.
-  const passkeysBody =
-    passkeys.length === 0 ? (
-      <EmptyState
-        variant="compact"
-        tone="lavender"
-        icon={<Fingerprint />}
-        title={t(SETTINGS_KEYS.security.passkeys.empty)}
-        testId="passkeys-empty"
-        className="py-4"
-      />
-    ) : (
-      <SettingsList>
-        {passkeys.map((passkey) => (
-          <PasskeyRow
-            key={passkey.id}
-            passkey={passkey}
-            guard={guard}
-            isSteppingUp={isSteppingUp}
-          />
-        ))}
-      </SettingsList>
-    );
-
-  return (
-    <SettingsCard
-      title={t(SETTINGS_KEYS.security.passkeys.title)}
-      description={t(SETTINGS_KEYS.security.passkeys.description)}
-      action={
-        <Button
-          size="sm"
-          variant="outline"
-          onClick={addPasskey}
-          isLoading={register.isPending}
-          // One ceremony at a time: a step-up or a removal in flight holds it.
-          disabled={isGuarding || isSteppingUp}
-          data-testid="add-passkey"
-        >
-          {register.isPending ? null : <Fingerprint data-icon="inline-start" />}
-          {t(SETTINGS_KEYS.security.passkeys.add)}
-        </Button>
-      }
-    >
-      <div className="flex flex-col gap-2">
-        {passkeysQuery.isPending ? <PanelSkeleton testId="passkeys-loading" /> : null}
-        {passkeysQuery.isError ? (
-          <div data-testid="passkeys-error">
-            <RetryError
-              message={t(SETTINGS_KEYS.security.loadFailed)}
-              onRetry={passkeysQuery.refetch}
-              isRetrying={passkeysQuery.isFetching}
-            />
-          </div>
-        ) : null}
-        {passkeysQuery.isSuccess ? passkeysBody : null}
-      </div>
-
-      {stepUpDialog}
-    </SettingsCard>
-  );
-}
-
-/**
- * Security section — two-factor authentication (real setup/disable flow, FE-32)
- * and passkeys (list / register / revoke, FE-32). Active sessions live in their
- * own panel (FE-31), so they are no longer duplicated here.
+ * Settings › Security (L40; H:7572–7597): Sign-in methods (Email code, always on; Google
+ * Link / Unlink), Passkeys (optional name → re-auth → WebAuthn; Remove → confirm →
+ * re-auth), Two-factor (switch: on = re-auth → QR + secret + 6-digit code → recovery
+ * codes, D9/D58; off = confirm → re-auth; Regenerate), Trusted devices (Revoke all
+ * with a confirm; one Revoke without). Each section has its own error boundary.
  */
 export function AccountSecurityPanel() {
   const { t } = useTranslation(SETTINGS_NS);
-  const mfaStatus = useMfaStatus();
-  const passkeysQuery = usePasskeys();
-  // The score is a claim about the account's posture. Built from `?? false` /
-  // `?? []` it reads "1 of 3 protections active" while both reads are still in
-  // flight, then jumps — and stays wrong if either read failed. Show it only
-  // once both are known; the cards below carry the error and the retry.
-  const overviewReady = mfaStatus.isSuccess && passkeysQuery.isSuccess;
-  const overviewFailed = mfaStatus.isError || passkeysQuery.isError;
+  return (
+    <div data-testid="settings-section-security">
+      <SettingsSectionHeader section="security" />
+      <SettingsPageBody>
+        <SectionErrorBoundary title={t(P.methodsTitle)} testId="sign-in-methods-error">
+          <SignInMethodsSection />
+        </SectionErrorBoundary>
+        <SectionErrorBoundary title={t(S.passkeys.title)} testId="passkeys-card-error">
+          <PasskeysSection />
+        </SectionErrorBoundary>
+        <SectionErrorBoundary title={t(S.mfa.title)} testId="mfa-card-error">
+          <TwoFactorSection />
+        </SectionErrorBoundary>
+        <SectionErrorBoundary title={t(P.trustedTitle)} testId="trusted-devices-error">
+          <TrustedDevicesSection />
+        </SectionErrorBoundary>
+      </SettingsPageBody>
+    </div>
+  );
+}
+
+/** A section body that is loading, failed, or ready — a security state is stated only once known. */
+function QueryState({
+  query,
+  testId,
+  children,
+}: {
+  query: {
+    isPending: boolean;
+    isError: boolean;
+    isFetching: boolean;
+    refetch: () => unknown;
+  };
+  testId: string;
+  children: ReactNode;
+}) {
+  const { t } = useTranslation(SETTINGS_NS);
+  if (query.isPending) {
+    return (
+      <span data-testid={`${testId}-loading`} className="mt-3 flex flex-col gap-2">
+        <SkeletonBar index={0} />
+        <SkeletonBar index={1} />
+      </span>
+    );
+  }
+  if (query.isError) {
+    return (
+      <div data-testid={`${testId}-error`} className="mt-3">
+        <RetryError
+          message={t(S.loadFailed)}
+          onRetry={() => void query.refetch()}
+          isRetrying={query.isFetching}
+        />
+      </div>
+    );
+  }
+  return <>{children}</>;
+}
+
+function SignInMethodsSection() {
+  const { t } = useTranslation(SETTINGS_NS);
+  const { formatDate } = useLocaleFormat();
+  const { data: meContext } = useMeContext();
+  const fallbackEmail = useAuthStore((s) => s.user?.email);
+  const email = meContext?.user.email ?? fallbackEmail ?? '';
+  const methods = useSignInMethods();
+  const remove = useRemoveSignInMethod();
+  const { guard, isGuarding, stepUpDialog } = useStepUpGuard();
+  const [unlinkOpen, setUnlinkOpen] = useState(false);
+  const google = findProviderMethod(methods.data ?? [], GOOGLE);
+  const provider = t(P.google);
+  let googleSub = t(P.notLinked);
+  if (google?.linkedAt) {
+    googleSub = t(P.linkedOn, {
+      date: formatDate(google.linkedAt, { dateStyle: 'medium' }),
+    });
+  } else if (google) {
+    googleSub = t(P.linked);
+  }
+
+  const link = () =>
+    void guard(
+      async () => {
+        window.location.assign(await startProviderLink(GOOGLE));
+      },
+      { onError: () => notify.error(t(P.linkFailed)) },
+    );
+
+  const unlink = async () => {
+    if (!google) return;
+    await guard(
+      async () => {
+        await remove.mutateAsync(google.id);
+        setUnlinkOpen(false);
+        notify.success(t(P.unlinked, { provider }));
+      },
+      { allowEmailCode: false, onError: reportError },
+    );
+  };
 
   return (
-    <div className="flex flex-col gap-4" data-testid="settings-section-security">
-      <SettingsSectionHeader section="security" />
-
-      {overviewReady ? (
-        <SecurityOverviewCard
-          mfaEnabled={mfaStatus.data}
-          passkeyCount={passkeysQuery.data.length}
+    <SettingsPageSection
+      title={t(P.methodsTitle)}
+      description={t(P.methodsDescription)}
+      data-testid="sign-in-methods"
+    >
+      <SettingsRows>
+        <SettingsRow
+          tile={<SettingsTile index={0} icon={Mail} />}
+          title={t(P.emailCode)}
+          sub={t(P.emailCodeSub, { email })}
+          tags={<SettingsTag>{t(P.alwaysOn)}</SettingsTag>}
         />
-      ) : null}
-      {overviewReady || overviewFailed ? null : (
-        <SettingsCard
-          data-testid="security-overview-loading"
-          aria-busy="true"
-          title={t(SETTINGS_KEYS.security.overview.title)}
-          description={t(SETTINGS_KEYS.security.overview.description)}
+        <QueryState query={methods} testId="sign-in-google">
+          <SettingsRow
+            tile={<SettingsTile index={4} icon={GoogleMark} />}
+            title={provider}
+            sub={googleSub}
+            tags={
+              google ? (
+                <SettingsTag tone={settingsTileTone(2)} icon={Check}>
+                  {t(P.linked)}
+                </SettingsTag>
+              ) : null
+            }
+            actions={
+              <Button
+                variant="outline"
+                className={ACTION_CLASS}
+                aria-label={t(google ? P.unlinkAria : P.linkAria, { provider })}
+                onClick={google ? () => setUnlinkOpen(true) : link}
+                disabled={isGuarding}
+                data-testid={google ? 'google-unlink' : 'google-link'}
+              >
+                {t(google ? P.unlink : P.link)}
+              </Button>
+            }
+          />
+        </QueryState>
+      </SettingsRows>
+      <SettingsConfirm
+        open={unlinkOpen}
+        onOpenChange={setUnlinkOpen}
+        icon={GoogleMark}
+        tone={4}
+        title={t(P.unlinkTitle, { provider })}
+        body={t(P.unlinkBody, { provider })}
+        primaryLabel={t(P.unlink)}
+        danger
+        onPrimary={unlink}
+        secondaryLabel={t(P.keepLinked)}
+        testId="google-unlink-confirm"
+      />
+      {stepUpDialog}
+    </SettingsPageSection>
+  );
+}
+
+/** A passkey's title: its name, else what the server knows about it. */
+function usePasskeyTitle() {
+  const { t } = useTranslation(SETTINGS_NS);
+  return (passkey: Passkey) =>
+    passkey.name ?? t(passkey.synced ? S.passkeys.synced : S.passkeys.singleDevice);
+}
+
+function PasskeysSection() {
+  const { t } = useTranslation(SETTINGS_NS);
+  const { formatDate } = useLocaleFormat();
+  const passkeys = usePasskeys();
+  const register = useRegisterPasskey();
+  const remove = useRemovePasskey();
+  const { guard, isGuarding, isSteppingUp, stepUpDialog } = useStepUpGuard();
+  const [name, setName] = useState('');
+  const [removing, setRemoving] = useState<Passkey | null>(null);
+  const titleOf = usePasskeyTitle();
+  const list = passkeys.data ?? [];
+
+  const add = () =>
+    void guard(async () => {
+      await register.mutateAsync(name.trim() || undefined);
+      setName('');
+    });
+
+  const confirmRemove = async () => {
+    if (!removing) return;
+    const target = removing;
+    await guard(
+      async () => {
+        await remove.mutateAsync(target.id);
+        setRemoving(null);
+      },
+      { allowEmailCode: false, onError: reportError },
+    );
+  };
+
+  return (
+    <SettingsPageSection
+      title={t(S.passkeys.title)}
+      description={t(S.passkeys.description)}
+      data-testid="passkeys-section"
+    >
+      <div className="mt-3 flex flex-wrap items-end gap-3">
+        <div className="min-w-0 flex-[1_1_15rem]">
+          <SettingsField
+            label={t(P.passkeyNameLabel)}
+            htmlFor="passkey-name"
+            hint={t(P.passkeyNameHint)}
+          >
+            <Input
+              id="passkey-name"
+              value={name}
+              maxLength={PASSKEY_NAME_MAX}
+              placeholder={t(P.passkeyNamePlaceholder)}
+              onChange={(event) => setName(event.target.value)}
+              data-testid="passkey-name"
+            />
+          </SettingsField>
+        </div>
+        <Button
+          className="mb-6 min-h-10 rounded-md max-md:w-full"
+          onClick={add}
+          isLoading={register.isPending}
+          disabled={isGuarding || isSteppingUp}
+          data-testid="add-passkey"
         >
-          <div className="flex flex-col gap-2.5 py-1" aria-hidden="true">
-            <SkeletonBar index={0} />
-            <SkeletonBar index={1} />
-            <SkeletonBar index={2} />
+          {register.isPending ? null : <Plus data-icon="inline-start" />}
+          {t(S.passkeys.add)}
+        </Button>
+      </div>
+      <QueryState query={passkeys} testId="passkeys">
+        {list.length === 0 ? (
+          <SettingsEmpty data-testid="passkeys-empty">
+            {t(S.passkeys.empty)}
+          </SettingsEmpty>
+        ) : (
+          <SettingsRows>
+            {list.map((passkey) => {
+              const title = titleOf(passkey);
+              return (
+                <SettingsRow
+                  key={passkey.id}
+                  data-testid="passkey-row"
+                  tile={<SettingsTile index={3} icon={Key} />}
+                  title={<span data-testid="passkey-label">{title}</span>}
+                  sub={t(S.passkeys.added, {
+                    date: formatDate(passkey.createdAt, { dateStyle: 'medium' }),
+                  })}
+                  actions={
+                    <Button
+                      variant="outline"
+                      className={DANGER_ACTION_CLASS}
+                      aria-label={t(S.passkeys.removeAria, { name: title })}
+                      onClick={() => setRemoving(passkey)}
+                      disabled={isSteppingUp}
+                      data-testid="passkey-remove"
+                      data-passkey-id={passkey.id}
+                    >
+                      {t(P.passkeyRemove)}
+                    </Button>
+                  }
+                />
+              );
+            })}
+          </SettingsRows>
+        )}
+      </QueryState>
+      <SettingsConfirm
+        open={removing !== null}
+        onOpenChange={(open) => !open && setRemoving(null)}
+        icon={Key}
+        tone={1}
+        title={t(P.passkeyRemoveTitle)}
+        body={removing ? t(P.passkeyRemoveBody, { name: titleOf(removing) }) : undefined}
+        primaryLabel={t(P.passkeyRemoveConfirm)}
+        danger
+        onPrimary={confirmRemove}
+        secondaryLabel={t(P.cancel)}
+        testId="passkey-remove-confirm"
+      />
+      {stepUpDialog}
+    </SettingsPageSection>
+  );
+}
+
+type TwoFactorDialog = 'off' | 'regenerate' | null;
+interface ShownCodes {
+  codes: string[];
+  fresh: boolean;
+}
+
+function TwoFactorSection() {
+  const { t } = useTranslation(SETTINGS_NS);
+  const status = useMfaStatus();
+  const on = status.data ?? false;
+  const begin = useBeginMfaEnrollment();
+  const disable = useDisableMfa();
+  const regenerate = useRegenerateRecoveryCodes();
+  const { guard, isGuarding, stepUpDialog } = useStepUpGuard();
+  const [enrollment, setEnrollment] = useState<MfaEnrollment | null>(null);
+  const [dialog, setDialog] = useState<TwoFactorDialog>(null);
+  const [shown, setShown] = useState<ShownCodes | null>(null);
+
+  // D9: re-authenticate first (the bootstrap email code is allowed — it is how a
+  // passwordless account enrolls its first second factor), then QR + code.
+  const turnOn = () =>
+    void guard(async () => setEnrollment(await begin.mutateAsync()), {
+      onError: () => notify.error(t(S.mfa.errors.setupFailed)),
+    });
+
+  const turnOff = () =>
+    guard(
+      async () => {
+        await disable.mutateAsync();
+        setDialog(null);
+      },
+      { allowEmailCode: false, onError: reportError },
+    );
+
+  const regenerateCodes = () =>
+    guard(
+      async () => {
+        const codes = await regenerate.mutateAsync();
+        setDialog(null);
+        setShown({ codes, fresh: false });
+      },
+      { allowEmailCode: false, onError: reportError },
+    );
+
+  return (
+    <SettingsPageSection
+      title={t(S.mfa.title)}
+      description={t(P.twofaDescription)}
+      data-testid="two-factor-section"
+    >
+      <QueryState query={status} testId="mfa">
+        <SettingsRows>
+          <SettingsRow
+            tile={<SettingsTile index={3} icon={Lock} />}
+            title={<span data-testid="mfa-status">{t(on ? P.twofaOn : P.twofaOff)}</span>}
+            sub={t(on ? P.twofaOnSub : P.twofaOffSub)}
+            actions={
+              <>
+                {on ? (
+                  <Button
+                    variant="outline"
+                    className={ACTION_CLASS}
+                    onClick={() => setDialog('regenerate')}
+                    disabled={isGuarding}
+                    data-testid="mfa-regenerate"
+                  >
+                    {t(P.regenerate)}
+                  </Button>
+                ) : null}
+                <Switch
+                  checked={on}
+                  aria-label={t(S.mfa.title)}
+                  disabled={isGuarding || begin.isPending}
+                  onCheckedChange={(next) => (next ? turnOn() : setDialog('off'))}
+                  data-testid="mfa-switch"
+                />
+              </>
+            }
+          />
+        </SettingsRows>
+      </QueryState>
+      <SettingsNote>{t(P.twofaNote)}</SettingsNote>
+
+      <MfaScanDialog
+        enrollment={enrollment}
+        onClose={() => setEnrollment(null)}
+        onEnabled={(codes) => {
+          setEnrollment(null);
+          setShown({ codes, fresh: true });
+        }}
+      />
+      <RecoveryCodesDialog shown={shown} onDone={() => setShown(null)} />
+      <SettingsConfirm
+        open={dialog === 'off'}
+        onOpenChange={(open) => !open && setDialog(null)}
+        icon={Lock}
+        tone={1}
+        title={t(P.offTitle)}
+        body={t(P.offBody)}
+        primaryLabel={t(P.offConfirm)}
+        danger
+        onPrimary={turnOff}
+        secondaryLabel={t(P.cancel)}
+        testId="mfa-disable-confirm"
+      />
+      <SettingsConfirm
+        open={dialog === 'regenerate'}
+        onOpenChange={(open) => !open && setDialog(null)}
+        icon={Lock}
+        tone={3}
+        title={t(P.regenerateTitle)}
+        body={t(P.regenerateBody)}
+        primaryLabel={t(P.regenerateConfirm)}
+        onPrimary={regenerateCodes}
+        secondaryLabel={t(P.cancel)}
+        testId="mfa-regenerate-confirm"
+      />
+      {stepUpDialog}
+    </SettingsPageSection>
+  );
+}
+
+/** Step two of D9: the QR, the copyable key and the 6-digit code with the existing parts. */
+function MfaScanDialog({
+  enrollment,
+  onClose,
+  onEnabled,
+}: {
+  enrollment: MfaEnrollment | null;
+  onClose: () => void;
+  onEnabled: (codes: string[]) => void;
+}) {
+  const { t } = useTranslation(SETTINGS_NS);
+  const confirm = useConfirmMfaEnrollment();
+  const [code, setCode] = useState('');
+  const [error, setError] = useState<string | null>(null);
+
+  const close = () => {
+    setCode('');
+    setError(null);
+    onClose();
+  };
+
+  const submit = async (value = code) => {
+    if (value.length < 6) return;
+    setError(null);
+    try {
+      const result = await confirm.mutateAsync(value);
+      setCode('');
+      onEnabled(result.recoveryCodes);
+    } catch {
+      setError(t(S.mfa.errors.invalidCode));
+    }
+  };
+
+  const copySecret = async () => {
+    if (!enrollment?.secret) return;
+    const ok = await copySensitiveText(enrollment.secret);
+    if (ok) notify.info(t(S.recoveryCodes.clipboardNotice));
+    else notify.error(t(S.mfa.errors.setupFailed));
+  };
+
+  return (
+    <SettingsConfirm
+      open={enrollment !== null}
+      onOpenChange={(open) => !open && close()}
+      icon={Lock}
+      tone={3}
+      title={t(P.scanTitle)}
+      body={t(P.scanBody)}
+      primaryLabel={t(P.turnOn)}
+      primaryEnabled={code.length === 6}
+      onPrimary={() => submit()}
+      secondaryLabel={t(P.cancel)}
+      testId="mfa-setup-dialog"
+    >
+      <div className="flex flex-col gap-4">
+        {enrollment?.otpauthUri ? (
+          <div className="flex flex-col items-center gap-2">
+            <div
+              className="bg-card flex size-44 items-center justify-center rounded-xl border p-3"
+              data-testid="mfa-qr"
+            >
+              <QrCode data={enrollment.otpauthUri} />
+            </div>
+            <p className="text-muted-foreground text-center text-xs">
+              {t(S.mfa.scanHint)}
+            </p>
           </div>
-        </SettingsCard>
-      )}
+        ) : null}
+        <SettingsField label={t(S.mfa.secretLabel)} htmlFor="mfa-secret">
+          <div className="flex gap-2">
+            <div
+              id="mfa-secret"
+              dir="ltr"
+              className="bg-muted flex min-h-10 flex-1 items-center rounded-md border px-3 font-mono text-[0.8125rem] break-all"
+              data-testid="mfa-secret"
+            >
+              {enrollment?.secret}
+            </div>
+            <Button
+              type="button"
+              variant="outline"
+              size="icon"
+              className="size-10 rounded-md"
+              aria-label={t(S.mfa.copySecret)}
+              onClick={() => void copySecret()}
+              data-testid="mfa-copy-secret"
+            >
+              <Copy />
+            </Button>
+          </div>
+        </SettingsField>
+        <SettingsField
+          label={t(S.mfa.codeLabel)}
+          htmlFor="mfa-code"
+          error={error ?? undefined}
+        >
+          <TotpCodeInput
+            id="mfa-code"
+            value={code}
+            onChange={setCode}
+            onComplete={(value) => void submit(value)}
+            invalid={error !== null}
+            testId="mfa-code"
+            aria-label={t(S.mfa.codeAria)}
+          />
+        </SettingsField>
+      </div>
+    </SettingsConfirm>
+  );
+}
 
-      {/* Two independent credential features in one panel: a throw in the
-          passkey list must not take two-factor management with it, and the
-          reverse. */}
-      <SectionErrorBoundary
-        title={t(SETTINGS_KEYS.security.mfa.title)}
-        testId="mfa-card-error"
+/** Step three of D9 / D58: the codes, Copy + Download, "I've saved them" — no cancel. */
+function RecoveryCodesDialog({
+  shown,
+  onDone,
+}: {
+  shown: ShownCodes | null;
+  onDone: () => void;
+}) {
+  const { t } = useTranslation(SETTINGS_NS);
+  return (
+    <ResponsiveDialog open={shown !== null} onOpenChange={() => undefined}>
+      <ResponsiveDialogContent
+        role="alertdialog"
+        data-testid="mfa-recovery-dialog"
+        className="sm:max-w-112.5 sm:rounded-3xl sm:p-7 [&>[data-slot=dialog-close]]:hidden"
+        onEscapeKeyDown={(event) => event.preventDefault()}
+        onInteractOutside={(event) => event.preventDefault()}
       >
-        <MfaCard />
-      </SectionErrorBoundary>
+        <ResponsiveDialogTitle className="font-heading text-xl leading-[1.15] font-extrabold tracking-[-0.03em]">
+          {t(shown?.fresh ? P.codesTitle : P.newCodesTitle)}
+        </ResponsiveDialogTitle>
+        <ResponsiveDialogDescription className="text-muted-foreground mt-2.5 text-[0.9375rem] leading-[1.55]">
+          {t(shown?.fresh ? P.codesBody : P.newCodesBody)}
+        </ResponsiveDialogDescription>
+        <ResponsiveDialogBody className="mt-3.5">
+          {shown ? (
+            <RecoveryCodesPanel
+              codes={shown.codes}
+              onDone={onDone}
+              doneLabel={t(P.savedThem)}
+            />
+          ) : null}
+        </ResponsiveDialogBody>
+      </ResponsiveDialogContent>
+    </ResponsiveDialog>
+  );
+}
 
-      <SectionErrorBoundary
-        title={t(SETTINGS_KEYS.security.passkeys.title)}
-        testId="passkeys-card-error"
-      >
-        <PasskeysCard />
-      </SectionErrorBoundary>
-    </div>
+function TrustedDevicesSection() {
+  const { t } = useTranslation(SETTINGS_NS);
+  const { formatDate } = useLocaleFormat();
+  const devices = useTrustedDevices(true);
+  const revoke = useRevokeTrustedDevice();
+  const revokeAll = useRevokeAllTrustedDevices();
+  const { guard, isGuarding, stepUpDialog } = useStepUpGuard();
+  const [allOpen, setAllOpen] = useState(false);
+  const list = devices.data ?? [];
+
+  const nameOf = (device: TrustedDevice) =>
+    trustedDeviceLabel(device) ?? t(device.isCurrent ? P.thisDevice : P.unknownDevice);
+
+  const revokeOne = (device: TrustedDevice) =>
+    void guard(
+      async () => {
+        await revoke.mutateAsync(device.id);
+        notify.success(t(P.revoked, { name: nameOf(device) }));
+      },
+      { allowEmailCode: false, onError: reportError },
+    );
+
+  const revokeEvery = () =>
+    guard(
+      async () => {
+        await revokeAll.mutateAsync(list.map((device) => device.id));
+        setAllOpen(false);
+        notify.success(t(P.revokeAllDone));
+      },
+      { allowEmailCode: false, onError: reportError },
+    );
+
+  return (
+    <SettingsPageSection
+      title={t(P.trustedTitle)}
+      description={t(P.trustedDescription)}
+      data-testid="trusted-devices"
+      action={
+        list.length > 0 ? (
+          <Button
+            variant="outline"
+            className={DANGER_ACTION_CLASS}
+            onClick={() => setAllOpen(true)}
+            disabled={isGuarding}
+            data-testid="trusted-revoke-all"
+          >
+            {t(P.revokeAll)}
+          </Button>
+        ) : undefined
+      }
+    >
+      <QueryState query={devices} testId="trusted-devices">
+        {list.length === 0 ? (
+          <SettingsEmpty data-testid="trusted-devices-empty">
+            {t(P.trustedEmpty)}
+          </SettingsEmpty>
+        ) : (
+          <SettingsRows>
+            {list.map((device) => {
+              const name = nameOf(device);
+              return (
+                <SettingsRow
+                  key={device.id}
+                  data-testid="trusted-device-row"
+                  tile={<SettingsTile index={2} icon={Laptop} />}
+                  title={<span dir="auto">{name}</span>}
+                  sub={t(P.trustedUntil, {
+                    date: formatDate(device.expiresAt, { dateStyle: 'medium' }),
+                  })}
+                  tags={
+                    device.isCurrent ? <SettingsTag>{t(P.thisDevice)}</SettingsTag> : null
+                  }
+                  actions={
+                    <Button
+                      variant="outline"
+                      className={ACTION_CLASS}
+                      aria-label={t(P.revokeAria, { name })}
+                      onClick={() => revokeOne(device)}
+                      disabled={isGuarding}
+                      data-testid="trusted-device-revoke"
+                    >
+                      {t(P.revoke)}
+                    </Button>
+                  }
+                />
+              );
+            })}
+          </SettingsRows>
+        )}
+      </QueryState>
+      <SettingsConfirm
+        open={allOpen}
+        onOpenChange={setAllOpen}
+        icon={Laptop}
+        tone={1}
+        title={t(P.revokeAllTitle)}
+        body={t(P.revokeAllBody)}
+        primaryLabel={t(P.revokeAll)}
+        danger
+        onPrimary={revokeEvery}
+        secondaryLabel={t(P.cancel)}
+        testId="trusted-revoke-all-confirm"
+      />
+      {stepUpDialog}
+    </SettingsPageSection>
   );
 }

@@ -23,12 +23,12 @@ export function usePasskeys() {
 }
 
 /**
- * Register a new passkey, then refresh the list. Takes no name: meepzo-be
- * stores none, so the row is labelled from what it does store.
+ * Register a new passkey, then refresh the list. The optional name is stored by
+ * meepzo-be; without it the server names it from the browser text.
  */
 export function useRegisterPasskey() {
   return useAppMutation({
-    mutationFn: () => registerPasskey(),
+    mutationFn: (name?: string) => registerPasskey(name),
     invalidateKeys: [passkeysQueryKey],
     successMessage: i18n.t(ERRORS_KEYS.frontend.hooks.passkeys.addSuccess, {
       ns: ERRORS_NS,
