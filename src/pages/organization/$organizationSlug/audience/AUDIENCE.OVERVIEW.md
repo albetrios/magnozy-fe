@@ -5,7 +5,7 @@ the active Instagram account who talked to an automation: filter, tag, export an
 open contacts (launch iteration row L32, the drop's audience spec).
 
 A **layout** island: the tools, the active filter chips and the table stay
-mounted; the contact opens as the child route $contactId, a drawer over the
+mounted; the contact opens as the child route `$contactId/`, a drawer over the
 table. The account is this device's pick for the workspace (D26), else the first
 connected one.
 
@@ -32,7 +32,7 @@ own). Deleting waits out the 7,000ms Undo toast before the erase goes (D34).
 | `components/BulkTagDialog/`         | Add or remove one tag on the selection.                         |
 | `components/ManageTagsDialog/`      | Colour, rename, merge, delete; add a tag (fixture).             |
 | `components/CreatePropertyDialog/`  | Name, type, options of a custom property.                       |
-| `components/ChoiceChips/`           | One-of-many chips (a radio group).                              |
+| `shared/components/ChoiceChips/`    | One-of-many chips (a radio group).                              |
 | `shared/audience-contracts.ts`      | Zod wire shapes and forms.                                      |
 | `shared/audience-api.ts`            | Fetchers over `apiClient` (family-private).                     |
 | `shared/audience-filters.ts`        | Rules → list query params.                                      |

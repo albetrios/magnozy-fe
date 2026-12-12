@@ -238,6 +238,83 @@
     "recoloured": "Changed the colour of {{tag}}",
     "viewerTags": "Viewers can't change tags",
     "viewerProperty": "Viewers can't create properties",
-    "undone": "Undone. Nobody was deleted."
+    "undone": "Undone. Nobody was deleted.",
+    "deletingOne": "Deleting {{handle}}…",
+    "deletedOne": "Deleted {{handle}}"
+  },
+  "contact": {
+    "aria": "Contact details for {{handle}}",
+    "close": "Close contact details",
+    "followers_one": "{{formattedCount}} follower",
+    "followers_many": "{{formattedCount}} followers",
+    "followers_other": "{{formattedCount}} followers",
+    "viewer": "You can view this contact. Viewers can't make changes.",
+    "relationship": {
+      "followsYou": "Follows you",
+      "notFollowsYou": "Doesn't follow you",
+      "youFollow": "You follow them",
+      "notYouFollow": "You don't follow them",
+      "unknown": "Not checked yet"
+    },
+    "details": {
+      "title": "Contact details",
+      "email": "Email",
+      "phone": "Phone",
+      "notShared": "Not shared",
+      "copyEmail": "Copy email",
+      "copyPhone": "Copy phone",
+      "emailCopied": "Email copied",
+      "phoneCopied": "Phone copied"
+    },
+    "tags": {
+      "title": "Tags",
+      "none": "No tags",
+      "add": "Add",
+      "addLabel": "Add a tag",
+      "remove": "Remove tag {{tag}}"
+    },
+    "properties": {
+      "title": "Custom properties",
+      "empty": "No custom properties yet.",
+      "notSet": "Not set",
+      "yes": "Yes",
+      "no": "No"
+    },
+    "activity": {
+      "title": "Activity",
+      "source": "Source automation",
+      "anAutomation": "An automation",
+      "none": "None",
+      "firstSeen": "First interaction",
+      "lastActivity": "Last activity",
+      "inFlow": "In a flow",
+      "notInFlow": "Not in a flow",
+      "messagesSent": "Messages sent",
+      "comments": "Comments",
+      "linkClicks": "Links clicked",
+      "automationsTriggered": "Automations triggered"
+    },
+    "note": {
+      "title": "Private note",
+      "placeholder": "Only your team sees this",
+      "saving": "Saving…",
+      "saved": "Saved"
+    },
+    "paused": {
+      "label": "Pause automations for this contact",
+      "on": "Automations are paused for this contact.",
+      "off": "Automations can message this contact."
+    },
+    "actions": {
+      "openChat": "Open chat in Inbox",
+      "noChat": "No chat in the Inbox yet",
+      "noChatToast": "{{handle}} has no chat in the Inbox yet",
+      "delete": "Delete contact"
+    },
+    "confirm": {
+      "title": "Delete {{handle}}?"
+    },
+    "missing": "That contact isn't in your audience anymore",
+    "error": "Couldn't load this contact."
   }
 }

@@ -25,8 +25,8 @@ import {
   type PropertyForm,
   propertyFormSchema,
 } from '../../shared/audience-contracts.ts';
+import { ChoiceChips } from '../../shared/components/ChoiceChips/index.ts';
 import { propertyOptionsOf } from '../../shared/hooks/useAudience/index.ts';
-import { ChoiceChips } from '../ChoiceChips/index.ts';
 
 const KEYS = AUDIENCE_KEYS.property;
 

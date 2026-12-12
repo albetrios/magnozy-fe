@@ -1,11 +1,12 @@
 import { createContext } from 'react';
 
-import type { DeletionInput } from '../useDeferredDeletion/index.ts';
-
 /** What the audience page lends the contact drawer. */
 export interface AudienceActions {
-  /** The page's deferred deletions (D34) — the drawer closes, the timer stays. */
-  deletion: { schedule: (input: DeletionInput) => void };
+  /**
+   * Delete one contact behind the 7,000ms Undo toast (D34). The page owns
+   * the timer, so closing the drawer does not drop the pending erase.
+   */
+  removeContact: (contact: { id: string; handle: string }) => void;
   /** The account the page shows. */
   accountId: string | null;
 }

@@ -11,15 +11,16 @@ describe('useAudienceActions', () => {
     expect(result.current).toBeNull();
   });
 
-  it('lends the page’s deletions and account', () => {
+  it('lends the page’s contact deletion and account', () => {
     const schedule = vi.fn();
     const wrapper = ({ children }: { children: ReactNode }) => (
-      <AudienceActionsProvider deletion={{ schedule }} accountId="cha_1">
+      <AudienceActionsProvider schedule={schedule} accountId="cha_1">
         {children}
       </AudienceActionsProvider>
     );
     const { result } = renderHook(() => useAudienceActions(), { wrapper });
     expect(result.current?.accountId).toBe('cha_1');
-    expect(result.current?.deletion.schedule).toBe(schedule);
+    result.current?.removeContact({ id: 'ct_1', handle: '@sunny' });
+    expect(schedule).toHaveBeenCalledWith(expect.objectContaining({ ids: ['ct_1'] }));
   });
 });

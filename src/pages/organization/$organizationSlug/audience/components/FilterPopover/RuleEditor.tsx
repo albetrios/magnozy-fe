@@ -11,7 +11,7 @@ import {
 } from '../../audience.constants.ts';
 import type { ContactTag } from '../../shared/audience-contracts.ts';
 import { type AudienceRule, TAGS_FILTER_MAX } from '../../shared/audience-filters.ts';
-import { ChoiceChips } from '../ChoiceChips/index.ts';
+import { ChoiceChips } from '../../shared/components/ChoiceChips/index.ts';
 
 const FIELDS = AUDIENCE_KEYS.rules.fields;
 

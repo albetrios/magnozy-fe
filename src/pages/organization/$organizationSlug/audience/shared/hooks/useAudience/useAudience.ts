@@ -308,3 +308,45 @@ export function useCreateProperty(accountId: string | null) {
       t(AUDIENCE_KEYS.toast.created, { name: property.label }),
   });
 }
+
+/** One contact's detail (the drawer). A missing contact is the drawer's to handle. */
+export function useContact(contactId: string) {
+  const organizationId = useOrganizationId();
+  return useAppQuery({
+    queryKey: audienceQueryKeys.contact(organizationId, contactId),
+    queryFn: () => api.getContact(contactId),
+    enabled: organizationId !== null && contactId !== '',
+    notifyOnError: false,
+  });
+}
+
+/**
+ * Change one contact — tags, note, properties, the automations switch. Each
+ * save is silent (the drawer shows the change); the answer replaces the
+ * cached contact, and the table refreshes for the tags and properties.
+ */
+export function useUpdateContact(contactId: string, accountId: string | null) {
+  const organizationId = useOrganizationId();
+  const queryClient = useQueryClient();
+  return useAppMutation({
+    mutationFn: (patch: api.ContactPatch) => api.updateContact(contactId, patch),
+    invalidateKeys: [
+      audienceQueryKeys.lists(organizationId, accountId),
+      audienceQueryKeys.tags(organizationId, accountId),
+    ],
+    onSuccess: (contact) => {
+      queryClient.setQueryData(
+        audienceQueryKeys.contact(organizationId, contactId),
+        contact,
+      );
+    },
+  });
+}
+
+/** Erase one contact — run only once the Undo window has closed (D34). */
+export function useDeleteContact(accountId: string | null) {
+  return useAppMutation({
+    mutationFn: (contactId: string) => api.deleteContact(contactId),
+    invalidateKeys: useContactWriteKeys(accountId),
+  });
+}

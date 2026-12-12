@@ -192,7 +192,7 @@ export function AudienceLayout() {
   };
 
   return (
-    <AudienceActionsProvider deletion={deletion} accountId={accountId}>
+    <AudienceActionsProvider schedule={deletion.schedule} accountId={accountId}>
       <div
         data-testid={AUDIENCE_TEST_IDS.page}
         className="animate-fade-in mx-auto flex min-h-0 w-full max-w-[86.25rem] flex-1 flex-col px-4 pb-4 md:px-6"
