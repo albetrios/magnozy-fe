@@ -155,15 +155,22 @@ async function rewriteApiAnswers(
   visit: (record: Record<string, unknown>) => void,
 ): Promise<void> {
   await page.route('**/api/v1/**', async (route) => {
-    const response = await route.fetch();
-    const type = response.headers()['content-type'] ?? '';
-    if (!type.includes('application/json')) {
-      await route.fulfill({ response });
-      return;
+    try {
+      const response = await route.fetch();
+      const type = response.headers()['content-type'] ?? '';
+      if (!type.includes('application/json')) {
+        await route.fulfill({ response });
+        return;
+      }
+      const body: unknown = await response.json();
+      eachObject(body, visit);
+      await route.fulfill({ response, json: body });
+    } catch (error) {
+      // A request still in flight when the test finishes (or the page navigates away) has its
+      // response disposed under it: nothing is waiting for that answer any more.
+      if (page.isClosed() || /disposed|closed/i.test(String(error))) return;
+      throw error;
     }
-    const body: unknown = await response.json();
-    eachObject(body, visit);
-    await route.fulfill({ response, json: body });
   });
 }
 
