@@ -215,9 +215,9 @@ function TeamHero({
         </div>
       </div>
       <div
-        className="mt-4 flex h-2.5 gap-0.5 overflow-hidden rounded-full"
         data-slot="pill"
         aria-hidden="true"
+        className="mt-4 flex h-2.5 gap-0.5 overflow-hidden rounded-full"
       >
         {segments.map((segment) => (
           <span
