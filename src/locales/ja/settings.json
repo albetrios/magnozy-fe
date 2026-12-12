@@ -493,7 +493,16 @@
       "revokeTitle": "このセッションからサインアウトしますか？",
       "revokeDescription": "{{device}} はただちにサインアウトされます。",
       "revokeConfirm": "サインアウト",
-      "deviceFallback": "不明なデバイス"
+      "deviceFallback": "不明なデバイス",
+      "listTitle": "Signed-in devices",
+      "activeNow": "Active now",
+      "signOutAria": "Sign out {{device}}",
+      "signOutOthers": "Sign out everywhere else",
+      "othersTitle": "Sign out everywhere else?",
+      "othersBody_other": "{{count}} other devices will be signed out immediately. This device stays signed in.",
+      "othersConfirm": "Sign out others",
+      "othersDone": "Signed out everywhere else",
+      "cancel": "Cancel"
     },
     "billing": {
       "title": "請求",

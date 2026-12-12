@@ -32,3 +32,12 @@ export function useRevokeSession() {
     }),
   });
 }
+
+/** Sign out everywhere else, then refresh the list (and the trusted devices it also ends). */
+export function useRevokeOtherSessions() {
+  return useAppMutation({
+    mutationFn: () => api.revokeOtherSessions(),
+    invalidateKeys: [sessionsQueryKey, ['auth', 'trusted-devices']],
+    notifyOnError: false,
+  });
+}

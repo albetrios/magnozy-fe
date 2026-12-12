@@ -493,7 +493,16 @@
       "revokeTitle": "退出此会话？",
       "revokeDescription": "{{device}} 将立即退出登录。",
       "revokeConfirm": "退出登录",
-      "deviceFallback": "未知设备"
+      "deviceFallback": "未知设备",
+      "listTitle": "Signed-in devices",
+      "activeNow": "Active now",
+      "signOutAria": "Sign out {{device}}",
+      "signOutOthers": "Sign out everywhere else",
+      "othersTitle": "Sign out everywhere else?",
+      "othersBody_other": "{{count}} other devices will be signed out immediately. This device stays signed in.",
+      "othersConfirm": "Sign out others",
+      "othersDone": "Signed out everywhere else",
+      "cancel": "Cancel"
     },
     "billing": {
       "title": "账单",

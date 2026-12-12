@@ -493,7 +493,16 @@
       "revokeTitle": "이 세션에서 로그아웃할까요?",
       "revokeDescription": "{{device}}에서 즉시 로그아웃됩니다.",
       "revokeConfirm": "로그아웃",
-      "deviceFallback": "알 수 없는 기기"
+      "deviceFallback": "알 수 없는 기기",
+      "listTitle": "Signed-in devices",
+      "activeNow": "Active now",
+      "signOutAria": "Sign out {{device}}",
+      "signOutOthers": "Sign out everywhere else",
+      "othersTitle": "Sign out everywhere else?",
+      "othersBody_other": "{{count}} other devices will be signed out immediately. This device stays signed in.",
+      "othersConfirm": "Sign out others",
+      "othersDone": "Signed out everywhere else",
+      "cancel": "Cancel"
     },
     "billing": {
       "title": "결제",

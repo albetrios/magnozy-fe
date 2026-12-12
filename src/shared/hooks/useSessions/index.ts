@@ -1,1 +1,1 @@
-export { useRevokeSession, useSessions } from './useSessions.ts';
+export { useRevokeOtherSessions, useRevokeSession, useSessions } from './useSessions.ts';

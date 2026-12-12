@@ -14,3 +14,11 @@ export async function listSessions(): Promise<Session[]> {
 export async function revokeSession(id: string): Promise<void> {
   await apiClient.delete<unknown>(`${SESSIONS_API}/${id}`);
 }
+
+/**
+ * Sign out every other session (`DELETE /auth/me/sessions`, strong step-up): this
+ * one stays, and every trusted device but this browser's ends too.
+ */
+export async function revokeOtherSessions(): Promise<void> {
+  await apiClient.delete<unknown>(SESSIONS_API);
+}

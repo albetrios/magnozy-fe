@@ -499,7 +499,18 @@
       "revokeTitle": "Déconnecter cette session ?",
       "revokeDescription": "{{device}} sera déconnecté immédiatement.",
       "revokeConfirm": "Se déconnecter",
-      "deviceFallback": "Appareil inconnu"
+      "deviceFallback": "Appareil inconnu",
+      "listTitle": "Signed-in devices",
+      "activeNow": "Active now",
+      "signOutAria": "Sign out {{device}}",
+      "signOutOthers": "Sign out everywhere else",
+      "othersTitle": "Sign out everywhere else?",
+      "othersBody_one": "{{count}} other device will be signed out immediately. This device stays signed in.",
+      "othersBody_many": "{{count}} other devices will be signed out immediately. This device stays signed in.",
+      "othersBody_other": "{{count}} other devices will be signed out immediately. This device stays signed in.",
+      "othersConfirm": "Sign out others",
+      "othersDone": "Signed out everywhere else",
+      "cancel": "Cancel"
     },
     "billing": {
       "title": "Facturation",
