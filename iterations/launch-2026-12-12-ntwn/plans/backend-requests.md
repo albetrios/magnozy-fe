@@ -41,6 +41,9 @@ Interim kinds:
 | R17 | A new-follower trigger type                    | enum change     | D11, D33 | hidden               |
 | R18 | Notification kinds for the eight UI switches   | shape change    | D33      | adapter              |
 | R19 | Studio INR price                               | seed data       | D12, D33 | render the API price |
+| R20 | Meta redirect URI points at `/callback/meta`   | config          | D117     | none — connect fails |
+| R21 | Follower and message counts on automation rows | new fields      | D111     | show —               |
+| R22 | Media library for the post and story pickers   | new endpoint    | D113     | ID text inputs       |
 
 ## 2. Requests
 
@@ -230,6 +233,23 @@ grow_community`), used by `PATCH /users/me` (`domains/user/user.routes.ts:212`,
 - **Evidence:** `intake-files/PRD.md:65`, SR:432 (Studio ₹6,499 / ₹5,199);
   `domains/billing/sub-domains/plan/seed/plan.reference.seed.ts:145` seeds ₹6,799 / ₹64,788.
 - **Interim:** render the API price (D12, open). The owner settles the seed in meepzo-be.
+
+### R20 — Meta redirect URI points at `/callback/meta`
+
+- **Frontend needs:** the Instagram connect OAuth round trip returns to the SPA at `/callback/meta`,
+  which forwards `code`/`state` to the Connect sheet (L30).
+- **Evidence:** meepzo-be `.env.example` still has `META_REDIRECT_URI=…/auth/meta/callback`.
+- **Interim:** none — a deployment must set `META_REDIRECT_URI=https://<app>/callback/meta`.
+
+### R21 — Follower and message counts on automation rows
+
+- **Frontend needs:** `followers_count` and `messages_count` on `GET /app/automations` rows.
+- **Evidence:** the row serializer has neither; the list shows "—" (D111).
+
+### R22 — Media library for the post and story pickers
+
+- **Frontend needs:** a list of the account's recent posts and stories for the builder's pickers.
+- **Evidence:** no media endpoint; the builder takes a post / story ID (D113).
 
 ## 3. Field mismatches the frontend adapts to (no request)
 
