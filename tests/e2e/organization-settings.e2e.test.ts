@@ -36,7 +36,7 @@ test.describe('Workspace settings', () => {
   });
 
   /** Settings › Members lists the creating owner. */
-  test('Members lists the creating owner', { tag: '@smoke' }, async ({ page }) => {
+  test('Members lists the creating owner', async ({ page }) => {
     const { email } = await openNewOrganization(page);
 
     await openSettingsHash(page, 'organization', 'members');

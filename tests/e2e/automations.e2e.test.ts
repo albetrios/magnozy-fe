@@ -50,72 +50,64 @@ test.describe('Automations', () => {
     ).toBeVisible();
   });
 
-  test(
-    'list → New automation → builder → Go live',
-    { tag: '@smoke' },
-    async ({ page }) => {
-      const { slug, account } = await openWorkspaceWithAccount(page);
+  test('list → New automation → builder → Go live', async ({ page }) => {
+    const { slug, account } = await openWorkspaceWithAccount(page);
 
-      // The fresh list: nothing answering yet, and a way to start.
-      await expect(page.getByTestId('automations-empty')).toBeVisible();
-      await clickTestId(page, 'automations-new');
+    // The fresh list: nothing answering yet, and a way to start.
+    await expect(page.getByTestId('automations-empty')).toBeVisible();
+    await clickTestId(page, 'automations-new');
 
-      // The start picker: a bottom sheet over the list, on screen (not below the fold).
-      await expect(page).toHaveURL(
-        new RegExp(`/organization/${slug}/automations/create`),
-      );
-      const picker = page.getByTestId('new-automation-sheet');
-      await expect(picker).toBeVisible();
-      await expect(picker).toBeInViewport();
-      await expect(picker).toHaveRole('dialog');
-      await expect(page.getByTestId('new-automation-search')).toBeFocused();
-      await clickTestId(page, 'new-automation-row-comment');
+    // The start picker: a bottom sheet over the list, on screen (not below the fold).
+    await expect(page).toHaveURL(new RegExp(`/organization/${slug}/automations/create`));
+    const picker = page.getByTestId('new-automation-sheet');
+    await expect(picker).toBeVisible();
+    await expect(picker).toBeInViewport();
+    await expect(picker).toHaveRole('dialog');
+    await expect(page.getByTestId('new-automation-search')).toBeFocused();
+    await clickTestId(page, 'new-automation-row-comment');
 
-      // The builder: nothing saved yet; a name is the first thing it asks for.
-      await expect(page).toHaveURL(/\/automations\/new\/edit\?start=comment/);
-      const builder = page.getByTestId('builder-sheet');
-      await expect(builder).toBeVisible({ timeout: 15000 });
-      await expect(builder).toBeInViewport();
-      await expect(page.getByTestId('builder-hint')).toContainText(
-        /name your automation/i,
-      );
+    // The builder: nothing saved yet; a name is the first thing it asks for.
+    await expect(page).toHaveURL(/\/automations\/new\/edit\?start=comment/);
+    const builder = page.getByTestId('builder-sheet');
+    await expect(builder).toBeVisible({ timeout: 15000 });
+    await expect(builder).toBeInViewport();
+    await expect(page.getByTestId('builder-hint')).toContainText(/name your automation/i);
 
-      const name = `E2E price reply ${Date.now().toString(36)}`;
-      await page.getByTestId('builder-name').fill(name);
-      const keywords = page.getByTestId('builder-keywords');
-      await keywords.fill('price');
-      await keywords.press('Enter');
-      await expect(builder.getByRole('button', { name: /remove.*price/i })).toBeVisible();
+    const name = `E2E price reply ${Date.now().toString(36)}`;
+    await page.getByTestId('builder-name').fill(name);
+    const keywords = page.getByTestId('builder-keywords');
+    await keywords.fill('price');
+    await keywords.press('Enter');
+    await expect(builder.getByRole('button', { name: /remove.*price/i })).toBeVisible();
 
-      // Go live asks first (D6); Not yet keeps the draft open.
-      await clickTestId(page, 'builder-golive');
-      const confirm = page.getByRole('alertdialog', { name: `Go live with “${name}”?` });
-      await expect(confirm).toBeVisible();
-      await clickTestId(page, 'builder-golive-cancel');
-      await expect(confirm).toBeHidden();
-      await expect(builder).toBeVisible();
+    // Go live asks first (D6); Not yet keeps the draft open.
+    await clickTestId(page, 'builder-golive');
+    const confirm = page.getByRole('alertdialog', { name: `Go live with “${name}”?` });
+    await expect(confirm).toBeVisible();
+    await clickTestId(page, 'builder-golive-cancel');
+    await expect(confirm).toBeHidden();
+    await expect(builder).toBeVisible();
 
-      await clickTestId(page, 'builder-golive');
-      await expect(confirm).toBeVisible();
-      await clickTestId(page, 'builder-golive-confirm');
+    await clickTestId(page, 'builder-golive');
+    await expect(confirm).toBeVisible();
+    await clickTestId(page, 'builder-golive-confirm');
 
-      // Back on the list: the automation is live, there and on meepzo-be.
-      await expect(page).toHaveURL(
-        new RegExp(`/organization/${slug}/automations(?:[?#]|$)`),
-        {
-          timeout: 15000,
-        },
-      );
-      const list = page.getByTestId('automations-list');
-      await expect(
-        list.getByRole('button', { name: `Edit automation: ${name}` }),
-      ).toBeVisible({
+    // Back on the list: the automation is live, there and on meepzo-be.
+    await expect(page).toHaveURL(
+      new RegExp(`/organization/${slug}/automations(?:[?#]|$)`),
+      {
         timeout: 15000,
-      });
-      await expect(list.getByText('Live', { exact: true })).toBeVisible();
-      await expect.poll(() => storedStatus(name, account.id)).toBe('live');
-    },
-  );
+      },
+    );
+    const list = page.getByTestId('automations-list');
+    await expect(
+      list.getByRole('button', { name: `Edit automation: ${name}` }),
+    ).toBeVisible({
+      timeout: 15000,
+    });
+    await expect(list.getByText('Live', { exact: true })).toBeVisible();
+    await expect.poll(() => storedStatus(name, account.id)).toBe('live');
+  });
 
   test('a live automation opens back into the builder from its row', async ({ page }) => {
     const { account } = await openWorkspaceWithAccount(page);

@@ -54,7 +54,7 @@ Left out after checking:
 - `EditorPreview.tsx:56` `sunny.reads`: a sample handle.
 - `OWNER_ROLE_NAME = 'Owner'` (organization-contracts.ts:130): a backend identifier that is compared, never rendered.
 - Shortcut keycaps `Ctrl K`, `Esc` (KeyboardShortcutsDialog.tsx:38-46).
-- Aria-labels that join translated parts with literal `: ` or a space, e.g. ActiveRules.tsx:51/62, AudienceToolbar.tsx:105, HelloButtonRow.tsx:39, StartRow.tsx:37, RecipientFilter.tsx:56, BroadcastsToolbar.tsx:83. They carry no English words; they are joins, not interpolations.
+- Aria-labels that join translated parts with literal colon-space (`:` plus a space) or a space, e.g. ActiveRules.tsx:51/62, AudienceToolbar.tsx:105, HelloButtonRow.tsx:39, StartRow.tsx:37, RecipientFilter.tsx:56, BroadcastsToolbar.tsx:83. They carry no English words; they are joins, not interpolations.
 
 ## 2. Orphan en keys
 
