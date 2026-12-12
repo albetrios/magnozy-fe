@@ -1,5 +1,6 @@
 import { Slot } from 'radix-ui';
 import { type ComponentProps, type ReactNode, useEffect, useRef } from 'react';
+import { createPortal } from 'react-dom';
 import { useTranslation } from 'react-i18next';
 
 import { ERRORS_KEYS, ERRORS_NS } from '@/lib/i18n/errors.constants.ts';
@@ -17,6 +18,11 @@ import { STATUS_MOODS, type StatusMoodName } from './status-moods.ts';
  *
  * Plain markup on purpose: the global and route error boundaries are entry-chunk
  * modules, so this carries nothing heavier than the logo and four icons.
+ *
+ * Portaled to `<body>`: under the organization shell the page sits in the route's
+ * rise (`PageTransition`, a transform), and a transformed ancestor becomes the
+ * containing block of a `fixed` box — the canvas shrank to the empty page frame and
+ * the paused and forbidden pages rendered blank under the top bar.
  */
 export function StatusLayout({
   children,
@@ -28,7 +34,7 @@ export function StatusLayout({
   controls?: ReactNode;
   testId?: string;
 }) {
-  return (
+  return createPortal(
     <div
       data-testid={testId}
       data-slot="status-layout"
@@ -44,7 +50,8 @@ export function StatusLayout({
       >
         {children}
       </main>
-    </div>
+    </div>,
+    document.body,
   );
 }
 
