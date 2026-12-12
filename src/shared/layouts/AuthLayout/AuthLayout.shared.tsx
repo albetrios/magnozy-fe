@@ -19,8 +19,8 @@ import { ChevronDown } from '@/shared/icons/index.ts';
 import { LAYOUT_NS } from '@/shared/layouts/layout.constants.ts';
 import { useLocaleStore } from '@/shared/store/useLocaleStore/index.ts';
 
-/** The keyframe class on the form slot. Replayed imperatively — see {@link AuthForm}. */
-const AUTH_FORM_ANIMATION_CLASS = 'animate-fade-in-up';
+/** The keyframe class on the form slot (`fw-rise`, 350ms). Replayed imperatively — see {@link AuthForm}. */
+const AUTH_FORM_ANIMATION_CLASS = 'animate-rise';
 
 /**
  * The shared Picker, fetched on its own: `/login` paints its form without
