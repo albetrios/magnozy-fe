@@ -73,7 +73,7 @@ export function ControlRail(props: ControlRailProps) {
         data-on={status ? '1' : '0'}
         data-slot="filter"
         className={cn(
-          'flex h-11 items-center rounded-xl border transition-colors duration-180',
+          'flex h-11 min-w-33 items-center rounded-md border shadow-(--elevation-control) transition-colors duration-180',
           status
             ? 'bg-tone-lavender text-tone-lavender-foreground border-transparent'
             : 'bg-card',
@@ -89,16 +89,26 @@ export function ControlRail(props: ControlRailProps) {
                 count: counts[status ?? 'all'],
               })}
               data-slot="filter-trigger"
-              className="hover:bg-accent/60 flex h-full items-center gap-2 rounded-xl ps-3.5 pe-2.5 text-[0.84375rem] font-semibold whitespace-nowrap outline-none active:scale-97 data-[state=open]:[&_svg]:rotate-180"
+              className="hover:bg-accent/60 flex h-full flex-1 items-center gap-2 rounded-md ps-3.5 pe-2.5 text-[0.84375rem] font-semibold whitespace-nowrap outline-none active:scale-97 data-[state=open]:[&_svg]:rotate-180"
             >
+              <span
+                aria-hidden
+                className={cn(
+                  'size-2 shrink-0 rounded-full',
+                  status ? 'bg-tone-lavender-foreground' : 'bg-tone-lavender',
+                )}
+              />
               <span>{statusLabel}</span>
               <span
                 data-slot="pill"
-                className="bg-muted text-muted-foreground rounded-full px-1.5 font-mono text-[0.6875rem]"
+                className="bg-tone-lavender text-tone-lavender-foreground rounded-full px-2 font-mono text-[0.71875rem] leading-5 font-semibold"
               >
                 {counts[status ?? 'all']}
               </span>
-              <ChevronDown aria-hidden className="size-3.5 transition-transform" />
+              <ChevronDown
+                aria-hidden
+                className="ms-auto size-3.5 transition-transform"
+              />
             </button>
           </DropdownMenuTrigger>
           <DropdownMenuContent
@@ -186,7 +196,7 @@ export function ControlRail(props: ControlRailProps) {
           data-testid={IDS.search}
           data-slot="input"
           maxLength={100}
-          className="bg-card border-input focus-visible:border-primary min-h-11 w-full rounded-md border py-2 ps-8 pe-3 text-sm outline-none"
+          className="bg-card border-border focus-visible:border-primary min-h-11 w-full rounded-md border py-2 ps-8 pe-3 text-sm outline-none"
         />
       </div>
 
@@ -196,7 +206,7 @@ export function ControlRail(props: ControlRailProps) {
           onClick={props.onNew}
           data-testid={IDS.new}
           data-slot="button"
-          className="bg-tone-butter border-hard text-tone-butter-foreground focus-visible:outline-link inline-flex min-h-11 shrink-0 items-center gap-1.75 rounded-lg border-[1.5px] px-3 text-sm font-bold whitespace-nowrap shadow-(--elevation-hard) focus-visible:outline-2 focus-visible:outline-offset-3 max-md:hidden"
+          className="bg-tone-butter border-hard text-tone-butter-foreground focus-visible:outline-link inline-flex min-h-11 shrink-0 items-center gap-1.75 rounded-md border-[1.5px] px-3 text-sm font-bold whitespace-nowrap shadow-(--elevation-hard) focus-visible:outline-2 focus-visible:outline-offset-3 max-md:hidden"
         >
           <Plus aria-hidden className="size-4.25" />
           {t(KEYS.rail.new)}
@@ -242,10 +252,10 @@ function IconSelect({
       data-dot={dot}
       data-slot="icon-select"
       className={cn(
-        'relative inline-flex size-11 flex-none cursor-pointer items-center justify-center rounded-lg shadow-(--elevation-control) transition-colors duration-180 active:scale-95',
+        'relative inline-flex size-11 flex-none cursor-pointer items-center justify-center rounded-md border shadow-(--elevation-control) transition-colors duration-180 active:scale-95',
         'has-[select:focus-visible]:ring-ring/40 has-[select:focus-visible]:ring-3',
         dot === 'on'
-          ? 'bg-tone-lavender text-tone-lavender-foreground'
+          ? 'bg-tone-lavender text-tone-lavender-foreground border-transparent'
           : 'bg-card text-foreground hover:bg-foreground/8',
         dot === 'alert' &&
           'before:bg-destructive before:ring-card before:absolute before:end-2.25 before:top-2.25 before:size-2 before:rounded-full before:ring-2',

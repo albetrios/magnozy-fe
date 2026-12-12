@@ -12,7 +12,7 @@ import type { DisplayStatus } from '../../automation-contracts.ts';
 const PILL: Record<DisplayStatus, string> = {
   live: 'bg-success-tint text-success-strong',
   paused: 'bg-tone-butter text-tone-butter-foreground',
-  draft: 'border-[1.5px] border-tone-lavender-edge bg-transparent text-foreground',
+  draft: 'border border-foreground/15 bg-tone-lavender/70 text-foreground',
   stopped: 'bg-tone-blush text-tone-blush-foreground',
 };
 

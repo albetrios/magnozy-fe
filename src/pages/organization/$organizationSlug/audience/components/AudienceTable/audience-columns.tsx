@@ -44,9 +44,21 @@ export function propertyColumnId(property: Pick<ContactProperty, 'key'>): string
   return `property:${property.key}`;
 }
 
-/** The design's default visibility, every custom property shown. */
+/**
+ * The design's default visibility (audience.md › Columns): the built-ins above hidden, and every
+ * custom property hidden too — a property column shows only once it is ticked, or right after
+ * it is created ({@link isColumnVisible}).
+ */
 export function defaultVisibility(): Record<string, boolean> {
   return Object.fromEntries(HIDDEN_BY_DEFAULT.map((id) => [id, false]));
+}
+
+/** Pure: a built-in column shows unless switched off; a custom property only once switched on. */
+export function isColumnVisible(
+  id: string,
+  visibility: Readonly<Record<string, boolean>>,
+): boolean {
+  return id.startsWith('property:') ? visibility[id] === true : visibility[id] !== false;
 }
 
 /** What the cells need besides the row. */

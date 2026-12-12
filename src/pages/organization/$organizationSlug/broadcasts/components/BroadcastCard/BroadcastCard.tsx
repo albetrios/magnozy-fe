@@ -96,7 +96,7 @@ function SendingProgress({ broadcast }: { broadcast: Broadcast }) {
     total: formatNumber(total),
   });
   return (
-    <div className="flex w-full min-w-40 flex-col gap-1.5 md:w-48">
+    <div className="flex w-full min-w-40 flex-col gap-1.5 md:w-55">
       <span className="text-caption text-muted-foreground font-mono">{label}</span>
       <div
         role="progressbar"
@@ -153,7 +153,7 @@ function CardActions({
   const { t } = useTranslation(BROADCASTS_NS);
   const { name } = broadcast;
   return (
-    <div className="flex gap-1 max-md:order-first max-md:ms-auto">
+    <div className="flex gap-1 justify-self-end [grid-area:actions] md:gap-4.5">
       {actions.map((action) => {
         const Icon = ACTION_ICONS[action];
         const danger = action === 'delete' || action === 'cancel';
@@ -183,8 +183,16 @@ function CardActions({
   );
 }
 
-const CARD_CLASS =
-  'bg-card border-border flex flex-wrap items-center gap-x-4 gap-y-3 rounded-3xl border p-4';
+/**
+ * Desktop: one row — sticker · name over chip and reach (20rem) · audience and timing ·
+ * progress or numbers · actions. Phones: sticker, chip and actions on top, then the name,
+ * the reach, the audience line and the progress (broadcasts.md › Anatomy).
+ */
+const CARD_CLASS = cn(
+  'bg-card border-border grid items-center gap-x-2 gap-y-2.5 rounded-xl border px-4 pt-3 pb-3.5',
+  'grid-cols-[auto_minmax(0,1fr)_auto] [grid-template-areas:"sticker_chip_actions""body_body_body""meta_meta_meta""extra_extra_extra"]',
+  'md:grid-cols-[auto_20rem_minmax(0,1fr)_auto_auto] md:gap-x-4.5 md:py-3 md:[grid-template-areas:"sticker_body_meta_extra_actions"]',
+);
 
 /** The card's frame: a button that opens the report, or a plain box. */
 function CardFrame({
@@ -273,19 +281,24 @@ export function BroadcastCard({
         <span
           aria-hidden="true"
           className={cn(
-            'grid size-11 flex-none place-items-center rounded-2xl',
+            'grid size-10 flex-none place-items-center rounded-md [grid-area:sticker] md:size-9',
             index % 2 === 0 ? '-rotate-5' : 'rotate-4',
-            TONE_CLASSES[stickerToneOf(status)].surface,
+            'text-foreground',
+            TONE_CLASSES[stickerToneOf(status)].bg,
           )}
         >
           <Sticker className="size-5" />
         </span>
-        <div className="flex min-w-0 flex-1 basis-60 flex-col gap-1">
-          <h2 className="font-heading truncate text-base font-bold max-md:text-xl max-md:whitespace-normal">
+        <BroadcastStatusChip
+          status={status}
+          className="justify-self-start [grid-area:chip] md:hidden"
+        />
+        <div className="flex min-w-0 flex-col gap-1 [grid-area:body]">
+          <h2 className="font-heading truncate text-[0.9375rem] font-bold max-md:text-xl max-md:font-extrabold max-md:whitespace-normal">
             {name}
           </h2>
           <div className="flex flex-wrap items-center gap-2">
-            <BroadcastStatusChip status={status} />
+            <BroadcastStatusChip status={status} className="max-md:hidden" />
             {status === 'draft' ? null : (
               <span className="text-caption text-muted-foreground font-mono">
                 {t(KEYS.to, {
@@ -295,15 +308,25 @@ export function BroadcastCard({
               </span>
             )}
           </div>
-          <p className="text-caption text-muted-foreground flex items-start gap-1.5">
-            <AudienceIcon aria-hidden className="mt-0.5 size-3.5 flex-none" />
-            <span>
-              {audienceLine(t, broadcast, segments)} · {whenLine(t, broadcast, format)}
-            </span>
-          </p>
         </div>
-        {status === 'sending' ? <SendingProgress broadcast={broadcast} /> : null}
-        {status === 'done' ? <SentStats broadcast={broadcast} /> : null}
+        <p className="flex min-w-0 items-start gap-1.5 text-[0.84375rem] font-semibold [grid-area:meta]">
+          <AudienceIcon
+            aria-hidden
+            className="text-muted-foreground mt-0.5 size-3.5 flex-none"
+          />
+          <span>
+            {audienceLine(t, broadcast, segments)} · {whenLine(t, broadcast, format)}
+          </span>
+        </p>
+        {status === 'sending' || status === 'done' ? (
+          <div className="min-w-0 [grid-area:extra]">
+            {status === 'sending' ? (
+              <SendingProgress broadcast={broadcast} />
+            ) : (
+              <SentStats broadcast={broadcast} />
+            )}
+          </div>
+        ) : null}
         {actions.length > 0 ? (
           <CardActions broadcast={broadcast} actions={actions} onAction={onAction} />
         ) : null}

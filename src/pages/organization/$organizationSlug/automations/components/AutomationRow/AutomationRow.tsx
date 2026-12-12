@@ -99,6 +99,9 @@ export function AutomationRow({
         'grid-cols-[2.75rem_minmax(12.5rem,1fr)_minmax(0,1.25fr)_10rem_6rem_2.5rem] [grid-template-areas:"thumb_name_sum_stats_status_more"]',
         'max-[1180px]:grid-cols-[2.75rem_minmax(10rem,1fr)_minmax(0,1fr)_8.75rem_6rem_2.5rem] max-[1180px]:gap-x-3.5',
         'max-[999px]:grid-cols-[2.75rem_minmax(0,1fr)_auto_2.5rem] max-[999px]:gap-x-3 max-[999px]:gap-y-2.5 max-[999px]:p-3 max-[999px]:[grid-template-areas:"thumb_name_status_more""stats_stats_stats_stats""sum_sum_sum_sum"]',
+        // Phones (automations.md › Mobile behaviour): thumb, status and ⋯ on top, then the name,
+        // the summary and the stats under a dashed rule.
+        'max-md:grid-cols-[auto_minmax(0,1fr)_auto] max-md:pt-3 max-md:pb-3.5 max-md:[grid-template-areas:"thumb_status_more""name_name_name""sum_sum_sum""stats_stats_stats"]',
         'hover:border-foreground has-[:focus-visible]:border-foreground hover:shadow-(--elevation-panel)',
         'motion-safe:animate-rise motion-safe:[animation-fill-mode:backwards]',
         STAGGER[Math.min(index, STAGGER.length - 1)],
@@ -108,8 +111,8 @@ export function AutomationRow({
         <span
           aria-hidden
           className={cn(
-            'flex size-10 -rotate-3 items-center justify-center rounded-lg',
-            TONE_CLASSES[tone].surface,
+            'text-foreground flex size-11 -rotate-3 items-center justify-center rounded-lg',
+            TONE_CLASSES[tone].bg,
           )}
         >
           <TriggerIcon className="size-4.5" />
@@ -121,7 +124,7 @@ export function AutomationRow({
           type="button"
           onClick={onOpen}
           aria-label={t(KEYS.row.openLabel, { name: row.name })}
-          className="font-heading focus-visible:after:ring-ring block max-w-full truncate text-start text-[0.9375rem] leading-tight font-bold tracking-tight outline-none after:absolute after:inset-0 after:rounded-2xl focus-visible:after:ring-2 max-[999px]:whitespace-normal"
+          className="font-heading focus-visible:after:ring-ring block max-w-full truncate text-start text-[0.9375rem] leading-tight font-bold tracking-tight outline-none after:absolute after:inset-0 after:rounded-2xl focus-visible:after:ring-2 max-[999px]:whitespace-normal max-md:text-xl max-md:font-extrabold"
         >
           {row.name}
         </button>
@@ -156,7 +159,7 @@ export function AutomationRow({
             ? t(KEYS.row.tappedAria, { percent: tapped })
             : t(KEYS.row.noTaps),
         })}
-        className="flex items-center justify-end gap-1 [grid-area:stats] max-[999px]:justify-start"
+        className="flex items-center justify-end gap-1 [grid-area:stats] max-[999px]:justify-start max-md:border-t max-md:border-dashed max-md:pt-2.5"
       >
         <Stat value={runs} label={t(KEYS.row.runs)} />
         <Stat value={t(KEYS.row.empty)} label={t(KEYS.row.followers)} empty />
@@ -167,7 +170,10 @@ export function AutomationRow({
         />
       </div>
 
-      <StatusPill status={status} className="justify-self-end [grid-area:status]" />
+      <StatusPill
+        status={status}
+        className="justify-self-end [grid-area:status] max-md:justify-self-start"
+      />
 
       <div className="relative z-10 [grid-area:more]">
         <DropdownMenu>
