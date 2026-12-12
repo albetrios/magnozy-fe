@@ -11,7 +11,7 @@ describe('BroadcastsToolbar', () => {
     const onChange = vi.fn();
     render(
       <BroadcastsToolbar
-        search={{ status: 'all', q: '' }}
+        search={{ status: 'all', q: '', recipientFilter: 'all' }}
         onChange={onChange}
         count={3}
         canWrite
@@ -29,7 +29,7 @@ describe('BroadcastsToolbar', () => {
   it('hides New broadcast from viewers', () => {
     render(
       <BroadcastsToolbar
-        search={{ status: 'all', q: '' }}
+        search={{ status: 'all', q: '', recipientFilter: 'all' }}
         onChange={vi.fn()}
         count={null}
         canWrite={false}

@@ -4,10 +4,15 @@ import { broadcastsSearchString, validateBroadcastsSearch } from './broadcasts.s
 
 describe('broadcasts.search', () => {
   it('defaults and falls back on bad values', () => {
-    expect(validateBroadcastsSearch({})).toEqual({ status: 'all', q: '' });
+    expect(validateBroadcastsSearch({})).toEqual({
+      status: 'all',
+      q: '',
+      recipientFilter: 'all',
+    });
     expect(validateBroadcastsSearch({ status: 'nope', q: 'spring' })).toEqual({
       status: 'all',
       q: 'spring',
+      recipientFilter: 'all',
     });
   });
 

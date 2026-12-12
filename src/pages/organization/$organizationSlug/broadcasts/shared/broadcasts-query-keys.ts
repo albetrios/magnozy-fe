@@ -23,4 +23,6 @@ export const broadcastsQueryKeys = {
     [...broadcastsQueryKeys.account(organizationId, accountId), 'tags'] as const,
   one: (organizationId: string | null, broadcastId: string) =>
     [...broadcastsQueryKeys.all(organizationId), 'one', broadcastId] as const,
+  recipients: (organizationId: string | null, broadcastId: string) =>
+    [...broadcastsQueryKeys.one(organizationId, broadcastId), 'recipients'] as const,
 };

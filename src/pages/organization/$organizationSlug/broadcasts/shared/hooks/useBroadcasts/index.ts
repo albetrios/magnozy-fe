@@ -3,6 +3,7 @@ export {
   useActiveChannelAccount,
   useBroadcast,
   useBroadcastList,
+  useBroadcastRecipients,
   useBroadcastTotals,
   useCancelBroadcast,
   useChannelAccounts,

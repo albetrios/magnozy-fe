@@ -316,5 +316,78 @@
       "scheduled": "Scheduled: {{name}}"
     },
     "loadError": "Couldn't open this broadcast. Try again"
+  },
+  "report": {
+    "aria": "{{name}} report",
+    "close": "Close report",
+    "closeHint": "Close (Esc)",
+    "sentAgo": "Sent {{ago}}",
+    "startedAgo": "Started {{ago}}",
+    "from": "From {{handle}}",
+    "progress": "Sending… {{done}} of {{total}}",
+    "funnel": "Delivery funnel",
+    "tiles": {
+      "matched": "Matched",
+      "sent": "Sent",
+      "skipped": "Skipped",
+      "failed": "Failed",
+      "replied": "Replied",
+      "tapped": "Tapped link"
+    },
+    "subs": {
+      "matched": "in the audience",
+      "sent": "delivered to Instagram",
+      "waiting_zero": "{{formattedCount}} still waiting",
+      "waiting_one": "{{formattedCount}} still waiting",
+      "waiting_two": "{{formattedCount}} still waiting",
+      "waiting_few": "{{formattedCount}} still waiting",
+      "waiting_many": "{{formattedCount}} still waiting",
+      "waiting_other": "{{formattedCount}} still waiting",
+      "skipped": "outside the 24-hour window or opted out",
+      "noneSkipped": "nobody skipped",
+      "failed": "Instagram refused it",
+      "noneFailed": "no failures",
+      "ofSent": "{{percent}} of sent",
+      "none": "—"
+    },
+    "recipients": "Recipients",
+    "filterLabel": "Recipient",
+    "filterMenu": "Filter recipients",
+    "clearFilter": "Clear recipient filter, show all",
+    "filters": {
+      "all": "All",
+      "sent": "Sent",
+      "replied": "Replied",
+      "tapped": "Tapped",
+      "skipped": "Skipped",
+      "failed": "Failed"
+    },
+    "outcomes": {
+      "waiting": "Waiting",
+      "delivered": "Delivered",
+      "replied": "Replied",
+      "tapped": "Tapped",
+      "skipped": "Skipped: {{reason}}",
+      "failed": "Failed: {{reason}}",
+      "queue": "In the queue"
+    },
+    "reasons": {
+      "recent_broadcast": "got a broadcast in the last 24 hours",
+      "owner_chat": "a teammate is in the chat",
+      "window_closed": "outside the reply window",
+      "opted_out": "opted out",
+      "contact_excluded": "left out of broadcasts",
+      "broadcast_cancelled": "the broadcast was cancelled",
+      "plan_feature_off": "the plan no longer has broadcasts",
+      "contact_deleted": "the contact was deleted",
+      "in_automation": "in the middle of an automation",
+      "unknown": "Instagram refused the message"
+    },
+    "openChat": "Open chat",
+    "openChatWith": "Open chat with {{handle}}",
+    "emptyFilter": "Nobody in “{{filter}}”",
+    "noRecipients": "Nobody here yet.",
+    "recipientsError": "Couldn't load recipients. Try again",
+    "error": "Couldn't load this report. Try again"
   }
 }

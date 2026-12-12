@@ -236,6 +236,74 @@ export const BROADCASTS_KEYS = {
     },
     loadError: 'editor.loadError',
   },
+  report: {
+    aria: 'report.aria',
+    close: 'report.close',
+    closeHint: 'report.closeHint',
+    sentAgo: 'report.sentAgo',
+    startedAgo: 'report.startedAgo',
+    from: 'report.from',
+    progress: 'report.progress',
+    funnel: 'report.funnel',
+    tiles: {
+      matched: 'report.tiles.matched',
+      sent: 'report.tiles.sent',
+      skipped: 'report.tiles.skipped',
+      failed: 'report.tiles.failed',
+      replied: 'report.tiles.replied',
+      tapped: 'report.tiles.tapped',
+    },
+    subs: {
+      matched: 'report.subs.matched',
+      sent: 'report.subs.sent',
+      waiting: 'report.subs.waiting',
+      skipped: 'report.subs.skipped',
+      noneSkipped: 'report.subs.noneSkipped',
+      failed: 'report.subs.failed',
+      noneFailed: 'report.subs.noneFailed',
+      ofSent: 'report.subs.ofSent',
+      none: 'report.subs.none',
+    },
+    recipients: 'report.recipients',
+    filterLabel: 'report.filterLabel',
+    filterMenu: 'report.filterMenu',
+    clearFilter: 'report.clearFilter',
+    filters: {
+      all: 'report.filters.all',
+      sent: 'report.filters.sent',
+      replied: 'report.filters.replied',
+      tapped: 'report.filters.tapped',
+      skipped: 'report.filters.skipped',
+      failed: 'report.filters.failed',
+    },
+    outcomes: {
+      waiting: 'report.outcomes.waiting',
+      delivered: 'report.outcomes.delivered',
+      replied: 'report.outcomes.replied',
+      tapped: 'report.outcomes.tapped',
+      skipped: 'report.outcomes.skipped',
+      failed: 'report.outcomes.failed',
+      queue: 'report.outcomes.queue',
+    },
+    reasons: {
+      recent_broadcast: 'report.reasons.recent_broadcast',
+      owner_chat: 'report.reasons.owner_chat',
+      window_closed: 'report.reasons.window_closed',
+      opted_out: 'report.reasons.opted_out',
+      contact_excluded: 'report.reasons.contact_excluded',
+      broadcast_cancelled: 'report.reasons.broadcast_cancelled',
+      plan_feature_off: 'report.reasons.plan_feature_off',
+      contact_deleted: 'report.reasons.contact_deleted',
+      in_automation: 'report.reasons.in_automation',
+      unknown: 'report.reasons.unknown',
+    },
+    openChat: 'report.openChat',
+    openChatWith: 'report.openChatWith',
+    emptyFilter: 'report.emptyFilter',
+    noRecipients: 'report.noRecipients',
+    recipientsError: 'report.recipientsError',
+    error: 'report.error',
+  },
 } as const;
 
 /** Stable selectors for tests and E2E (reader C §3.8). */
@@ -267,6 +335,12 @@ export const BROADCASTS_TEST_IDS = {
   saveDraft: 'broadcast-editor-save-draft',
   submit: 'broadcast-editor-submit',
   sendDialog: 'broadcast-editor-send-dialog',
+  reportClose: 'broadcast-report-close',
+  reportProgress: 'broadcast-report-progress',
+  reportFunnel: 'broadcast-report-funnel',
+  recipientFilter: 'broadcast-report-filter',
+  recipientFilterClear: 'broadcast-report-filter-clear',
+  recipients: 'broadcast-report-recipients',
 } as const;
 
 /** One choice card in the editor (`audience-whole`, `timing-now`, …). */
@@ -302,4 +376,19 @@ export function broadcastActionTestId(action: string, broadcastId: string): stri
 /** One status option in the filter menu. */
 export function broadcastFilterTestId(status: string): string {
   return `broadcasts-filter-${status}`;
+}
+
+/** One funnel tile. */
+export function reportTileTestId(tile: string): string {
+  return `broadcast-report-tile-${tile}`;
+}
+
+/** One recipient filter option (menu item or phone chip). */
+export function recipientFilterTestId(filter: string): string {
+  return `broadcast-report-filter-${filter}`;
+}
+
+/** One recipient's Open chat. */
+export function recipientChatTestId(recipientId: string): string {
+  return `broadcast-report-chat-${recipientId}`;
 }

@@ -3,6 +3,7 @@ import { apiClient } from '@/core/http/fetch-client.ts';
 import { parseListTolerant } from '@/lib/parse-list-tolerant.ts';
 import type { ListPage } from '@/shared/api/fetch-list-page.ts';
 
+import type { Recipient } from './broadcast-recipients.ts';
 import {
   type AudienceCount,
   audienceCountSchema,
@@ -203,4 +204,47 @@ export async function duplicateBroadcast(
     },
     idempotencyKey,
   );
+}
+
+/** The most fixture recipients the report shows. */
+const RECIPIENTS_FIXTURE_MAX = 50;
+
+/** The outcomes, in order, a fixture recipient takes (from the numbers). */
+function fixtureRecipient(broadcast: Broadcast, index: number): Recipient {
+  const { sent, skipped, failed, replies, taps } = broadcast.numbers;
+  let status: Recipient['status'] = 'waiting';
+  let reason: string | null = null;
+  if (index < sent) status = 'sent';
+  else if (index < sent + skipped) {
+    status = 'skipped';
+    reason = 'window_closed';
+  } else if (index < sent + skipped + failed) status = 'failed';
+  return {
+    id: `${broadcast.id}-recipient-${String(index)}`,
+    contact_id: `${broadcast.id}-contact-${String(index)}`,
+    username: `contact.${String(index + 1)}`,
+    full_name: null,
+    profile_picture_url: null,
+    status,
+    reason,
+    replied: status === 'sent' && index < replies,
+    tapped: status === 'sent' && index < taps,
+    sent_at: status === 'waiting' ? null : (broadcast.started_at ?? broadcast.updated_at),
+    conversation_id: null,
+  };
+}
+
+/**
+ * A broadcast's recipients and what happened to each.
+ *
+ * REPLACE_WITH_API: GET /api/v1/app/broadcasts/{broadcast_id}/recipients —
+ * meepzo-be has no recipients route yet (reader C §6). Until it does, the
+ * rows are made up here from the broadcast's own numbers (at most 50), with
+ * no conversation to open.
+ */
+export async function listBroadcastRecipients(
+  broadcast: Broadcast,
+): Promise<Recipient[]> {
+  const total = Math.min(RECIPIENTS_FIXTURE_MAX, broadcast.numbers.matched);
+  return Array.from({ length: total }, (_, index) => fixtureRecipient(broadcast, index));
 }

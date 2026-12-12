@@ -1,15 +1,17 @@
 import { z } from 'zod';
 
+import { RECIPIENT_FILTERS } from './shared/broadcast-recipients.ts';
 import { BROADCAST_FILTERS } from './shared/broadcast-status.ts';
 
 /**
- * URL search for `/broadcasts` and its sheets (KICKOFF §5: `status`, plus the
- * search `q`). The editor and the report keep it, so closing one returns to
+ * URL search for `/broadcasts` and its sheets (KICKOFF §5: `status` and the
+ * search `q`; the report's `recipientFilter`). The editor and the report keep it, so closing one returns to
  * the same list. A bad value falls back to its default.
  */
 export const broadcastsSearchSchema = z.object({
   status: z.enum(BROADCAST_FILTERS).catch('all').default('all'),
   q: z.string().max(200).catch('').default(''),
+  recipientFilter: z.enum(RECIPIENT_FILTERS).catch('all').default('all'),
 });
 
 /** The parsed broadcasts search. */
@@ -25,6 +27,8 @@ export function broadcastsSearchString(search: BroadcastsSearch): string {
   const query = new URLSearchParams();
   if (search.status !== 'all') query.set('status', search.status);
   if (search.q) query.set('q', search.q);
+  if (search.recipientFilter !== 'all')
+    query.set('recipientFilter', search.recipientFilter);
   const text = query.toString();
   return text ? `?${text}` : '';
 }
