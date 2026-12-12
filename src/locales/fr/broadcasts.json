@@ -1,0 +1,94 @@
+{
+  "title": "Broadcasts",
+  "hero": {
+    "going_one": "{{formattedCount}} broadcast is on the way,",
+    "going_many": "{{formattedCount}} broadcasts on the way,",
+    "going_other": "{{formattedCount}} broadcasts on the way,",
+    "goingNone": "No broadcasts on the way,",
+    "reached_one": "{{formattedCount}} person reached so far.",
+    "reached_many": "{{formattedCount}} people reached so far.",
+    "reached_other": "{{formattedCount}} people reached so far.",
+    "sub": "One message to many contacts on {{handle}}. Instagram only delivers it to people who wrote to you in the last 24 hours, or when they write again.",
+    "subNoHandle": "One message to many contacts at once. Instagram only delivers it to people who wrote to you in the last 24 hours, or when they write again."
+  },
+  "viewer": "You have view access in {{workspace}}. Ask an owner, admin or editor to create or send broadcasts.",
+  "viewerNoEdit": "Viewers can't edit broadcasts",
+  "new": "New broadcast",
+  "search": "Search broadcasts",
+  "clearSearch": "Clear search",
+  "filter": {
+    "label": "Broadcast",
+    "all": "All",
+    "draft": "Drafts",
+    "scheduled": "Scheduled",
+    "sending": "Sending",
+    "sent": "Sent",
+    "cancelled": "Cancelled"
+  },
+  "status": {
+    "draft": "Draft",
+    "scheduled": "Scheduled",
+    "sending": "Sending",
+    "waiting_for_chats": "Waiting for chats",
+    "done": "Sent",
+    "cancelled": "Cancelled"
+  },
+  "card": {
+    "to_one": "To {{formattedCount}} person",
+    "to_many": "To {{formattedCount}} people",
+    "to_other": "To {{formattedCount}} people",
+    "wholeAudience": "Whole audience",
+    "tagged": "Tagged {{tags}}",
+    "segment": "Segment {{name}}",
+    "someAudience": "A saved audience",
+    "noAudience": "No audience picked yet",
+    "notSent": "Not sent yet",
+    "goesOut": "Goes out {{date}}",
+    "waits_one": "Waits up to {{count}} day for chats to open",
+    "waits_many": "Waits up to {{count}} days for chats to open",
+    "waits_other": "Waits up to {{count}} days for chats to open",
+    "started": "Started {{ago}}",
+    "sent": "Sent {{ago}}",
+    "cancelled": "Cancelled {{date}}",
+    "progress": "{{sent}} of {{total}} sent",
+    "stats": {
+      "sent": "Sent",
+      "replied": "Replied",
+      "tapped": "Tapped"
+    },
+    "open": "Open the report for {{name}}",
+    "edit": "Edit {{name}}",
+    "delete": "Delete {{name}}",
+    "cancel": "Cancel {{name}}",
+    "report": "View the report for {{name}}"
+  },
+  "confirm": {
+    "cancelTitle": "Cancel {{name}}?",
+    "cancelSending": "People who already got it keep it. Nobody else gets it.",
+    "cancelScheduled": "It won't go out. You can't restart a cancelled broadcast.",
+    "keep": "Keep it",
+    "cancelAction": "Cancel broadcast",
+    "deleteTitle": "Delete this draft?",
+    "deleteBody": "{{name}} is deleted for everyone in the workspace.",
+    "dismiss": "Cancel",
+    "deleteAction": "Delete draft"
+  },
+  "toast": {
+    "cancelled": "Cancelled: {{name}}",
+    "deleted": "Draft deleted: {{name}}",
+    "active": "Cancel it first: a broadcast on its way can't be deleted.",
+    "missing": "That broadcast no longer exists"
+  },
+  "empty": {
+    "title": "Say hi to everyone at once",
+    "body": "Send one message to many contacts at once, now or later.",
+    "statusTitle": "Nothing with this status",
+    "statusBody": "Try another status.",
+    "searchTitle": "No broadcast matches that",
+    "searchBody": "Try a shorter word, or another status.",
+    "noAccountTitle": "Connect Instagram first",
+    "noAccountBody": "Broadcasts go out from a connected Instagram account."
+  },
+  "error": "Couldn't load broadcasts. Try again",
+  "loadMore": "Load more"
+}

@@ -1,0 +1,191 @@
+import { Outlet, useParams, useRouter } from '@tanstack/react-router';
+import { useMemo, useState } from 'react';
+import { useTranslation } from 'react-i18next';
+
+import { EmptyState } from '@/shared/components/EmptyState/index.ts';
+import { RetryError } from '@/shared/components/RetryError/index.ts';
+import { SkeletonRows } from '@/shared/components/SkeletonRows/index.ts';
+import { Button } from '@/shared/components/ui/button.tsx';
+import { useCan } from '@/shared/hooks/useCan/index.ts';
+import { InstagramGlyph } from '@/shared/icons/index.ts';
+
+import {
+  BROADCASTS_KEYS,
+  BROADCASTS_NS,
+  BROADCASTS_TEST_IDS,
+} from './broadcasts.constants.ts';
+import type { BroadcastsSearch } from './broadcasts.search.ts';
+import { BroadcastCard } from './components/BroadcastCard/index.ts';
+import { BroadcastConfirms } from './components/BroadcastConfirms/index.ts';
+import { BroadcastsEmpty } from './components/BroadcastsEmpty/index.ts';
+import { BroadcastsHero } from './components/BroadcastsHero/index.ts';
+import { BroadcastsToolbar } from './components/BroadcastsToolbar/index.ts';
+import { type BroadcastAction, FILTER_STATUSES } from './shared/broadcast-status.ts';
+import type { Broadcast } from './shared/broadcasts-contracts.ts';
+import {
+  broadcastReportHref,
+  createBroadcastHref,
+  editBroadcastHref,
+} from './shared/broadcasts-links.ts';
+import {
+  useActiveChannelAccount,
+  useBroadcastList,
+  useBroadcastTotals,
+  useCancelBroadcast,
+  useDeleteBroadcast,
+  useSegments,
+} from './shared/hooks/useBroadcasts/index.ts';
+import { useBroadcastsSearch } from './shared/hooks/useBroadcastsSearch/index.ts';
+
+/** The list query for the URL's status and search. */
+function listQueryOf(search: BroadcastsSearch): Record<string, string> {
+  const query: Record<string, string> = {};
+  if (search.status !== 'all') query.status = FILTER_STATUSES[search.status].join(',');
+  if (search.q) query.q = search.q;
+  return query;
+}
+
+/** Which empty state an empty list shows. */
+function emptyReasonOf(search: BroadcastsSearch): 'none' | 'status' | 'search' {
+  if (search.q) return 'search';
+  if (search.status !== 'all') return 'status';
+  return 'none';
+}
+
+/**
+ * Broadcasts (broadcasts.md): every broadcast on the active Instagram account
+ * as a card by status — Draft, Scheduled, Waiting for chats, Sending, Sent
+ * (`done`, D35), Cancelled — with the hero, the status menu and search (both
+ * in the URL), and each status's actions. The editor (`create/`,
+ * `$broadcastId/edit/`) and the report (`$broadcastId/`) are child routes
+ * drawn over the list.
+ */
+export function BroadcastsLayout() {
+  const { t } = useTranslation(BROADCASTS_NS);
+  const params: Record<string, string | undefined> = useParams({ strict: false });
+  const organizationSlug = params.organizationSlug ?? '';
+  const router = useRouter();
+  const { search, searchString, setSearch } = useBroadcastsSearch();
+  const canWrite = useCan({ permission: 'automation:update' });
+  const account = useActiveChannelAccount();
+  const { accountId } = account;
+  const query = useMemo(() => listQueryOf(search), [search]);
+  const list = useBroadcastList(accountId, query);
+  const totals = useBroadcastTotals(accountId);
+  const segments = useSegments(accountId).data ?? [];
+  const cancel = useCancelBroadcast();
+  const remove = useDeleteBroadcast();
+  const [cancelling, setCancelling] = useState<Broadcast | null>(null);
+  const [deleting, setDeleting] = useState<Broadcast | null>(null);
+
+  const go = (href: string) => void router.navigate({ href });
+  const openCreate = () => go(createBroadcastHref(organizationSlug, searchString));
+  const openReport = (broadcast: Broadcast) =>
+    go(broadcastReportHref(organizationSlug, broadcast.id, searchString));
+  const onAction = (action: BroadcastAction, broadcast: Broadcast) => {
+    if (action === 'edit')
+      go(editBroadcastHref(organizationSlug, broadcast.id, searchString));
+    else if (action === 'report') openReport(broadcast);
+    else if (action === 'cancel') setCancelling(broadcast);
+    else setDeleting(broadcast);
+  };
+
+  const renderBody = () => {
+    if (account.isError) {
+      return <RetryError message={t(BROADCASTS_KEYS.error)} onRetry={account.refetch} />;
+    }
+    if (account.isPending) return <SkeletonRows rows={3} />;
+    if (accountId === null) {
+      return (
+        <EmptyState
+          tone="peach"
+          icon={<InstagramGlyph />}
+          title={t(BROADCASTS_KEYS.empty.noAccountTitle)}
+          description={t(BROADCASTS_KEYS.empty.noAccountBody)}
+        />
+      );
+    }
+    if (list.isError && list.rows.length === 0) {
+      return (
+        <RetryError
+          message={t(BROADCASTS_KEYS.error)}
+          onRetry={list.refetch}
+          isRetrying={list.isFetching}
+        />
+      );
+    }
+    if (list.isPending) return <SkeletonRows rows={3} />;
+    if (list.rows.length === 0) {
+      return (
+        <BroadcastsEmpty
+          reason={emptyReasonOf(search)}
+          canWrite={canWrite}
+          onCreate={openCreate}
+        />
+      );
+    }
+    return (
+      <>
+        <ul data-testid={BROADCASTS_TEST_IDS.list} className="flex flex-col gap-2">
+          {list.rows.map((broadcast, index) => (
+            <BroadcastCard
+              key={broadcast.id}
+              broadcast={broadcast}
+              index={index}
+              segments={segments}
+              canWrite={canWrite}
+              onOpenReport={openReport}
+              onAction={onAction}
+            />
+          ))}
+        </ul>
+        {list.hasNextPage ? (
+          <div className="flex justify-center pt-3">
+            <Button
+              type="button"
+              variant="outline"
+              data-testid={BROADCASTS_TEST_IDS.loadMore}
+              isLoading={list.isFetchingNextPage}
+              onClick={list.fetchNextPage}
+            >
+              {t(BROADCASTS_KEYS.loadMore)}
+            </Button>
+          </div>
+        ) : null}
+      </>
+    );
+  };
+
+  return (
+    <>
+      <div
+        data-testid={BROADCASTS_TEST_IDS.page}
+        className="animate-fade-in mx-auto flex w-full max-w-[86.25rem] flex-1 flex-col px-4 pb-24 md:px-6 md:pb-6"
+      >
+        <BroadcastsHero
+          onTheWay={totals.onTheWay}
+          reached={totals.reached}
+          handle={account.handle}
+          canWrite={canWrite}
+        />
+        <BroadcastsToolbar
+          search={search}
+          onChange={setSearch}
+          count={list.firstPage?.estimatedTotal ?? null}
+          canWrite={canWrite}
+          onCreate={openCreate}
+        />
+        {renderBody()}
+      </div>
+      <Outlet />
+      <BroadcastConfirms
+        cancelling={cancelling}
+        onCancellingChange={setCancelling}
+        onCancel={(broadcast) => cancel.mutateAsync(broadcast)}
+        deleting={deleting}
+        onDeletingChange={setDeleting}
+        onDelete={(broadcast) => remove.mutateAsync(broadcast)}
+      />
+    </>
+  );
+}

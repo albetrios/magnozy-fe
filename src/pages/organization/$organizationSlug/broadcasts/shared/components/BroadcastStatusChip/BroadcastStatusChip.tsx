@@ -1,0 +1,21 @@
+import { useTranslation } from 'react-i18next';
+
+import { TonePill } from '@/shared/components/Cells/TonePill/index.ts';
+
+import { BROADCASTS_KEYS, BROADCASTS_NS } from '../../../broadcasts.constants.ts';
+import { STATUS_TONES } from '../../broadcast-status.ts';
+import type { BroadcastStatus } from '../../broadcasts-contracts.ts';
+
+/**
+ * A broadcast's status chip (broadcasts.md › chips): Draft plain, Scheduled
+ * and Waiting for chats sky, Sending butter, Sent (`done`, D35) mint,
+ * Cancelled blush. The list's cards and the report's header share it.
+ */
+export function BroadcastStatusChip({ status }: { status: BroadcastStatus }) {
+  const { t } = useTranslation(BROADCASTS_NS);
+  return (
+    <TonePill tone={STATUS_TONES[status]} size="sm" dot data-status={status}>
+      {t(BROADCASTS_KEYS.status[status])}
+    </TonePill>
+  );
+}
