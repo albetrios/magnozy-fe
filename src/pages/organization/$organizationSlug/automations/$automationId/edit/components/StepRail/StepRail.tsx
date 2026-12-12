@@ -9,6 +9,10 @@ import {
 } from '../../edit.constants.ts';
 import { type BuilderStep, STEP_ICON } from '../../edit.rail.ts';
 
+/**
+ * Props for the builder's step rail: the steps, the one in view, the flagged ones and the
+ * jump handler.
+ */
 export interface StepRailProps {
   steps: readonly BuilderStep[];
   /** The section in view (scroll-spy), lit on the rail. */

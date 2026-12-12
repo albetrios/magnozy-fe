@@ -16,10 +16,18 @@ const reasonSchema = z.enum(CALLBACK_ERROR_REASONS);
 
 type CallbackErrorReason = z.infer<typeof reasonSchema>;
 
+/**
+ * URL search params of the callback-error page: the optional reason the provider hand-off
+ * failed.
+ */
 export interface CallbackErrorSearch {
   reason?: CallbackErrorReason;
 }
 
+/**
+ * routeTree's `validateSearch` for the callback-error page: keeps `reason` only when it
+ * is a known value; an unknown one is dropped.
+ */
 export function validateCallbackErrorSearch(
   search: Record<string, unknown>,
 ): CallbackErrorSearch {

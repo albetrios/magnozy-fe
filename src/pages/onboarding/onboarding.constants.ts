@@ -9,6 +9,9 @@ export const ONBOARDING_NS = I18N_NAMESPACES.onboarding;
 
 // ── i18n keys (stable paths — strings live in locale JSON) ───────────────────
 
+/**
+ * Translation key paths of the onboarding namespace (the copy lives in the locale JSON).
+ */
 export const ONBOARDING_KEYS = {
   manifest: { title: 'manifest.title' },
   progressAria: 'progressAria',
@@ -123,6 +126,10 @@ export const ONBOARDING_KEYS = {
 
 // ── Motion and limits (onboarding.md › Motion; reading/B §3.6) ──────────────
 
+/**
+ * The onboarding wizard's timings in milliseconds (auto-continue after connect,
+ * rename-field focus).
+ */
 export const ONBOARDING_TIMING_MS = {
   /** After an account Meta shared alone is added, the card moves on by itself. */
   autoContinue: 1500,
@@ -135,6 +142,10 @@ export const WORKSPACE_NAME_MAX = 40;
 
 // ── Test IDs ─────────────────────────────────────────────────────────────────
 
+/**
+ * Stable `data-testid` values for the onboarding page, its card and every step's
+ * controls.
+ */
 export const ONBOARDING_TEST_IDS = {
   page: 'onboarding-page',
   card: 'onboarding-card',

@@ -10,6 +10,10 @@ import type { SharedAccount } from '@/shared/channel-connect/connect-api.ts';
 import { handleOf } from '@/shared/channel-connect/connect-model.ts';
 import { Check } from '@/shared/icons/index.ts';
 
+/**
+ * Props for one account row in the connect flow's Choose stage: the shared account,
+ * whether it is ticked and its toggle.
+ */
 export interface AccountRowProps {
   account: SharedAccount;
   ticked: boolean;

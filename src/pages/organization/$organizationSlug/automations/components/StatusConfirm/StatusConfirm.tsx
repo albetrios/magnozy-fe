@@ -11,6 +11,10 @@ import {
 } from '../../automations.constants.ts';
 import type { PendingAction } from '../../hooks/useRowActions/index.ts';
 
+/**
+ * Props for the confirm a row action waits on: the pending action, the keep-follow-ups
+ * choice and its close and confirm handlers.
+ */
 export interface StatusConfirmProps {
   pending: PendingAction | null;
   keepFollowUps: boolean;

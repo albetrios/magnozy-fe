@@ -7,6 +7,10 @@ import { X } from '@/shared/icons/index.ts';
 import { BUILDER_KEYS as KEYS, BUILDER_NS } from '../../edit.constants.ts';
 import { BUILDER_LIMITS, type HelloButton } from '../../edit.contracts.ts';
 
+/**
+ * Props for one button row of the builder's hello message: the button, its index and its
+ * change and remove handlers.
+ */
 export interface HelloButtonRowProps {
   index: number;
   button: HelloButton;

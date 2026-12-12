@@ -15,6 +15,7 @@ import { BUILDER_KEYS as KEYS, BUILDER_NS } from '../../edit.constants.ts';
 import { BUILDER_LIMITS, type LinkButton } from '../../edit.contracts.ts';
 import { linkIssue } from '../../edit.validation.ts';
 
+/** Props for the add/edit link button dialog. */
 export interface LinkDialogProps {
   /** The link being edited; `null` adds a new one. */
   initial: LinkButton | null;

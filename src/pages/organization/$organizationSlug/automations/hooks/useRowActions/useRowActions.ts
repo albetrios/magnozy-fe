@@ -14,12 +14,17 @@ export type PendingAction =
   | { kind: 'goLive' | 'resume' | 'pause' | 'delete'; row: Row }
   | { kind: 'notReady'; row: Row; problems: ReadinessProblem[] };
 
+/** What the caller may do with automation rows: create, write and delete. */
 export interface RowActionsAccess {
   canCreate: boolean;
   canWrite: boolean;
   canDelete: boolean;
 }
 
+/**
+ * Options for `useRowActions`: the caller's access, whether a go-live would be the
+ * account's first, and how to open a row.
+ */
 export interface RowActionsOptions extends RowActionsAccess {
   /** No automation of the account has ever been live — the go-live toast celebrates. */
   isFirstLive: boolean;

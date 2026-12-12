@@ -21,6 +21,9 @@ export function parseInviteEmails(text: string): string[] {
     .filter(Boolean);
 }
 
+/**
+ * The result of checking an invite draft: the emails to send, or why it cannot be sent.
+ */
 export type InviteCheck =
   | { kind: 'ok'; emails: string[] }
   | { kind: 'empty' }
@@ -42,8 +45,11 @@ export function checkInvite(text: string, existing: ReadonlySet<string>): Invite
   return { kind: 'ok', emails: unique };
 }
 
+/** The members panel's role order, Owner first. */
 export const ROLE_ORDER: readonly RoleKey[] = ['owner', 'admin', 'editor', 'viewer'];
+/** The roles an invite or role change can assign (every role but Owner). */
 export const ASSIGNABLE_ROLES: readonly RoleKey[] = ['admin', 'editor', 'viewer'];
+/** The members panel's role filter: all roles or one. */
 export type RoleFilter = 'all' | RoleKey;
 
 /** People per role, in the drop's order (H:7692). */

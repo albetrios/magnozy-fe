@@ -12,6 +12,7 @@ const CONNECT_STAGES = [
   'done',
   'error',
 ] as const;
+/** One of the channel connect flow's stages. */
 export type ConnectStage = (typeof CONNECT_STAGES)[number];
 
 /** What a page's search carries for the flow: the stage and Meta's return. */

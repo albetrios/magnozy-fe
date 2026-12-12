@@ -10,6 +10,10 @@ import {
 } from '../../edit.constants.ts';
 import { statusHintKey } from './footer-hint.ts';
 
+/**
+ * Props for the builder's footer: status, the first go-live problem, save state, and the
+ * close, save and go-live handlers.
+ */
 export interface BuilderFooterProps {
   status: 'draft' | 'live' | 'paused';
   /** The first go-live problem's words, or `null` when ready. */

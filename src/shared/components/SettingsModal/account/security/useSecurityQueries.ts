@@ -7,6 +7,7 @@ import * as api from './security-api.ts';
 const signInMethodsKey = ['auth', 'auth-methods'] as const;
 const trustedDevicesKey = ['auth', 'trusted-devices'] as const;
 
+/** TanStack Query hook for the account's sign-in methods. */
 export function useSignInMethods() {
   return useAppQuery({
     queryKey: signInMethodsKey,
@@ -15,6 +16,7 @@ export function useSignInMethods() {
   });
 }
 
+/** Mutation that removes one sign-in method, then refreshes the list. */
 export function useRemoveSignInMethod() {
   return useAppMutation({
     mutationFn: (id: string) => api.removeSignInMethod(id),
@@ -22,6 +24,7 @@ export function useRemoveSignInMethod() {
   });
 }
 
+/** TanStack Query hook for the account's trusted devices; runs only while `enabled`. */
 export function useTrustedDevices(enabled: boolean) {
   return useAppQuery({
     queryKey: trustedDevicesKey,
@@ -31,6 +34,7 @@ export function useTrustedDevices(enabled: boolean) {
   });
 }
 
+/** Mutation that revokes one trusted device, then refreshes the list. */
 export function useRevokeTrustedDevice() {
   return useAppMutation({
     mutationFn: (id: string) => api.revokeTrustedDevice(id),
@@ -38,6 +42,7 @@ export function useRevokeTrustedDevice() {
   });
 }
 
+/** Mutation that revokes every listed trusted device, then refreshes the list. */
 export function useRevokeAllTrustedDevices() {
   return useAppMutation({
     mutationFn: (ids: readonly string[]) => api.revokeAllTrustedDevices(ids),
@@ -45,6 +50,7 @@ export function useRevokeAllTrustedDevices() {
   });
 }
 
+/** Mutation that regenerates the account's two-factor recovery codes. */
 export function useRegenerateRecoveryCodes() {
   return useAppMutation({
     mutationFn: () => api.regenerateRecoveryCodes(),

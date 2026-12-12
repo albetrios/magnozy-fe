@@ -45,6 +45,10 @@ const STAGGER = [
   '[animation-delay:440ms]',
 ] as const;
 
+/**
+ * Props for one automation row: the row, its position, swipe mode and its open, toggle,
+ * duplicate and delete handlers.
+ */
 export interface AutomationRowProps {
   row: Row;
   index: number;

@@ -32,6 +32,7 @@ export const PLACES = [
   'dms',
   'other',
 ] as const;
+/** One of the start picker's places (post, collabs, stories, live, ad, DMs, other). */
 export type Place = (typeof PLACES)[number];
 
 /** Each place's sticker (the prototype's hex → design tones). */

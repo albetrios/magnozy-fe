@@ -221,6 +221,10 @@ export const BUILDER_TIMING_MS = {
   spyLock: 800,
 } as const;
 
+/**
+ * Frame durations in milliseconds for the preview's dry run (each step, the notification,
+ * the end).
+ */
 export const DRY_RUN_TIMINGS = {
   step: 2100,
   notification: 2300,

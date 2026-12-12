@@ -1,7 +1,11 @@
 import { I18N_NAMESPACES } from '@/lib/i18n/namespaces.ts';
 
+/** The i18n namespace that holds the Settings modal's copy. */
 export const SETTINGS_NS = I18N_NAMESPACES.settings;
 
+/**
+ * Translation key paths of the settings namespace (the copy lives in the locale JSON).
+ */
 export const SETTINGS_KEYS = {
   nav: {
     ariaSections: 'nav.ariaSections',
@@ -955,11 +959,13 @@ export const SETTINGS_KEYS = {
   },
 } as const;
 
+/** Translation keys of the Settings rail's group labels, by scope. */
 export const SETTINGS_GROUP_LABEL_KEYS = {
   account: SETTINGS_KEYS.nav.groups.account,
   organization: SETTINGS_KEYS.nav.groups.organization,
 } as const;
 
+/** Translation keys of each settings section's rail label. */
 export const SETTINGS_SECTION_LABEL_KEYS = {
   profile: SETTINGS_KEYS.nav.profile,
   account: SETTINGS_KEYS.nav.account,

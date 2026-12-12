@@ -9,6 +9,10 @@ export interface InviteSearch {
   token?: string;
 }
 
+/**
+ * routeTree's `validateSearch` for `/invite`: keeps the emailed `token` only when it is a
+ * non-empty string.
+ */
 export function validateInviteSearch(search: Record<string, unknown>): InviteSearch {
   return typeof search.token === 'string' && search.token !== ''
     ? { token: search.token }

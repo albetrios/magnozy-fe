@@ -6,6 +6,10 @@ import type { DryStage, PreviewSurface, SourceKind } from '../../edit.preview.ts
 import { dmBubbles, openingWords, revealOf } from './preview-bubbles.ts';
 import { DmScreen, InboxScreen, PostScreen, StoryScreen } from './PreviewScreens.tsx';
 
+/**
+ * Props for the phone preview's screen: which surface to draw, the trigger's source kind,
+ * the form values and the dry-run frame.
+ */
 export interface PhoneScreenProps {
   screen: PreviewSurface;
   kind: SourceKind;

@@ -3,6 +3,7 @@ import { useEffect, useState } from 'react';
 import type { TriggerType } from '../../../../shared/automation-contracts.ts';
 import { dryRunStages, type DryStage, stageDuration } from '../../edit.preview.ts';
 
+/** The preview's dry-run state and controls, as `useDryRun` returns them. */
 export interface DryRun {
   /** The frame on screen, or `null` when not playing. */
   stage: DryStage | null;

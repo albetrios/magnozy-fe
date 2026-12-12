@@ -25,6 +25,10 @@ export function savedToastKey(status: AutomationDetail['status']): string {
   return status === 'paused' ? KEYS.toast.savedPaused : KEYS.toast.savedDraft;
 }
 
+/**
+ * Options for `useBuilderSave`: the saved automation (or `null` for a fresh draft), the
+ * account and what happens after a save.
+ */
 export interface BuilderSaveOptions {
   /** The saved automation; `null` for a fresh draft not saved yet. */
   detail: AutomationDetail | null;

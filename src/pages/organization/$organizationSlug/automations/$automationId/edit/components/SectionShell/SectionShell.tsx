@@ -6,6 +6,10 @@ import { type BuilderStep, STEP_ICON } from '../../edit.rail.ts';
 /** Pointer entered a section — the preview follows it (L28). */
 export type SectionHover = (step: BuilderStep | 'trigger') => void;
 
+/**
+ * Props for the builder's section frame: the step it belongs to, its icon, title, help,
+ * action and content.
+ */
 export interface SectionShellProps {
   step: BuilderStep | 'trigger';
   /** Defaults to the step's rail icon. */

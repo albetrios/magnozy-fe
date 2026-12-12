@@ -9,8 +9,12 @@ export const EXPIRY_CHOICES = [
   { id: 'quarter', label: K.days90, days: 90 },
   { id: 'year', label: K.year, days: 365 },
 ] as const;
+/** One of the API key expiry choices. */
 export type ExpiryChoice = (typeof EXPIRY_CHOICES)[number]['id'];
 
+/**
+ * The number of days an API key expiry choice lasts; `null` for a key that never expires.
+ */
 export function expiryDays(choice: ExpiryChoice): number | null {
   return EXPIRY_CHOICES.find((entry) => entry.id === choice)?.days ?? null;
 }

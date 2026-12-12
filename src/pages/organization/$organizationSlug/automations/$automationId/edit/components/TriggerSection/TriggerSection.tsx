@@ -27,6 +27,10 @@ import { Field } from '../Field/index.ts';
 import { type SectionHover, SectionShell } from '../SectionShell/index.ts';
 import { SwitchRow } from '../SwitchRow/index.ts';
 
+/**
+ * Props for the builder's trigger section: the account handle, the sheet's open time and
+ * the preview hover hand-off.
+ */
 export interface TriggerSectionProps {
   handle: string | null;
   /** When the sheet opened — "the window has already ended" is judged against it. */

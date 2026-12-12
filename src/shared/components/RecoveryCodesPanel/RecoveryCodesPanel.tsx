@@ -14,6 +14,10 @@ import { Label } from '@/shared/components/ui/label.tsx';
 import { Copy, Download, Eye, EyeOff } from '@/shared/icons/index.ts';
 import { notify } from '@/shared/notify/index.ts';
 
+/**
+ * Props for the recovery codes panel: the codes, the done handler and its label, and the
+ * test id.
+ */
 export interface RecoveryCodesPanelProps {
   codes: string[];
   onDone: () => void;

@@ -12,6 +12,10 @@ import {
 } from './start-picker.constants.ts';
 import { scratchCount } from './start-picker.model.ts';
 
+/**
+ * Props for the start picker's place navigation: the selected place, the panel it
+ * controls and its change handler.
+ */
 export interface PlaceNavProps {
   /** `null` while a search runs — no tab is selected. */
   place: Place | null;

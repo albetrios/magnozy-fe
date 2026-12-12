@@ -16,6 +16,10 @@ import { InstagramGlyph } from '@/shared/icons/index.ts';
 
 import { AccountRow } from './AccountRow.tsx';
 
+/**
+ * Props for the connect flow's Choose stage: the accounts Meta shared and its add, back
+ * and share-more handlers.
+ */
 export interface ChooseStageProps {
   accounts: readonly SharedAccount[];
   onAdd: (ids: string[]) => void;

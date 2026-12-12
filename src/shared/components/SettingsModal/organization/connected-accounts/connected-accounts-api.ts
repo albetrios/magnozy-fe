@@ -72,6 +72,7 @@ export const ERROR_STATUS = 'error';
 /** Meta's `account_status` for an active ad account. */
 const AD_ACTIVE = 1;
 
+/** One Instagram account under a Meta business in the connected accounts list. */
 export interface ConnectedAccount {
   id: string;
   name: string;
@@ -81,6 +82,7 @@ export interface ConnectedAccount {
   hasSendingStop: boolean;
 }
 
+/** A Meta business connection in the workspace, with its accounts. */
 export interface MetaBusiness {
   id: string;
   businessId: string;
@@ -92,6 +94,10 @@ export interface MetaBusiness {
   accounts: ConnectedAccount[];
 }
 
+/**
+ * One connected account's detail page data: its connection, business status, pause and
+ * mark-seen setting.
+ */
 export interface AccountDetail {
   id: string;
   name: string;
@@ -105,6 +111,7 @@ export interface AccountDetail {
   markSeen: boolean;
 }
 
+/** A Meta ad account a connection's login reaches. */
 export interface AdAccount {
   id: string;
   name: string;
@@ -189,6 +196,7 @@ export async function listAdAccounts(connectionId: string): Promise<AdAccount[]>
     }));
 }
 
+/** Pauses one channel account in the workspace. */
 export async function pauseAccount(id: string): Promise<void> {
   await apiClient.post(
     `${SOCIAL_API}/channel-accounts/${encodeURIComponent(id)}/pause`,
@@ -196,6 +204,7 @@ export async function pauseAccount(id: string): Promise<void> {
   );
 }
 
+/** Resumes a paused channel account. */
 export async function resumeAccount(id: string): Promise<void> {
   await apiClient.post(
     `${SOCIAL_API}/channel-accounts/${encodeURIComponent(id)}/resume`,
@@ -203,10 +212,12 @@ export async function resumeAccount(id: string): Promise<void> {
   );
 }
 
+/** Disconnects one channel account from the workspace. */
 export async function disconnectAccount(id: string): Promise<void> {
   await apiClient.delete(`${SOCIAL_API}/channel-accounts/${encodeURIComponent(id)}`);
 }
 
+/** Disconnects a whole Meta business connection and its accounts. */
 export async function disconnectBusiness(connectionId: string): Promise<void> {
   await apiClient.delete(
     `${SOCIAL_API}/channel-connections/${encodeURIComponent(connectionId)}`,
@@ -236,6 +247,10 @@ export async function saveMarkSeen(id: string, enabled: boolean): Promise<void> 
 /** The chip an account row shows, highest priority first (md: Stopped > … > Connected). */
 export type AccountChip = 'stopped' | 'needsAttention' | 'paused' | 'connected';
 
+/**
+ * Pure: the status chip a connected account row shows, highest priority first (stopped,
+ * needs attention, paused, connected).
+ */
 export function accountChip(
   account: ConnectedAccount,
   businessStatus: string,

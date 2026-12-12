@@ -11,6 +11,10 @@ import type { ConnectErrorKind } from '@/shared/channel-connect/connect-model.ts
 import { Button } from '@/shared/components/ui/button.tsx';
 import { TriangleAlert } from '@/shared/icons/index.ts';
 
+/**
+ * Props for the connect flow's Error stage: the error kind, the account handle, and its
+ * retry and back actions.
+ */
 export interface ErrorStageProps {
   kind: ConnectErrorKind;
   handle?: string;

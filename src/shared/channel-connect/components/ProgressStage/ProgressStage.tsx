@@ -3,12 +3,17 @@ import { StageHeader } from '@/shared/channel-connect/components/StageHeader/ind
 import { Spinner } from '@/shared/components/ui/spinner.tsx';
 import { CheckCircle, LinkIcon } from '@/shared/icons/index.ts';
 
+/** One checklist row of a connect progress stage: its label and whether it is done. */
 export interface ProgressRow {
   id: string;
   label: string;
   done: boolean;
 }
 
+/**
+ * Props for the connect flow's progress stages: the kicker, title, lead line, checklist
+ * rows and test id.
+ */
 export interface ProgressStageProps {
   kicker: string;
   title: string;

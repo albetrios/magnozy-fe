@@ -34,6 +34,10 @@ export interface ConnectFailure {
   handle?: string;
 }
 
+/**
+ * Options for `useConnectFlow`: the page's search, its stage addresses, the return stash
+ * and the hook that runs before Meta's login.
+ */
 export interface ConnectFlowOptions {
   /** The page's search: the stage and Meta's return. */
   search: ConnectFlowSearch;

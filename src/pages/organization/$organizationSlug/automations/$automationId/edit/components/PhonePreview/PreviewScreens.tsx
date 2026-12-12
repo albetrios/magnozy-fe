@@ -22,6 +22,10 @@ function Avatar({ name, className }: { name: string; className?: string }) {
   );
 }
 
+/**
+ * Props for the preview's post screen: the post, the commenter's comment and the public
+ * reply.
+ */
 export interface PostScreenProps {
   handle: string;
   postLabel: string;
@@ -114,6 +118,10 @@ export function InboxScreen({ name, line }: { name: string; line: string }) {
   );
 }
 
+/**
+ * Props for the preview's DM thread screen: the bubbles to show and the typing and done
+ * states.
+ */
 export interface DmScreenProps {
   bubbles: readonly Bubble[];
   typing: boolean;

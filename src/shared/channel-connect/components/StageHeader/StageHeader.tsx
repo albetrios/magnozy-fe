@@ -2,6 +2,10 @@ import type { ReactNode } from 'react';
 
 import { cn } from '@/lib/utils.ts';
 
+/**
+ * Props for a connect stage's header: kicker, title, the tilted tile's icon and tint, and
+ * the lead line.
+ */
 export interface StageHeaderProps {
   kicker: string;
   title: string;

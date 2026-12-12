@@ -1,5 +1,9 @@
 import { type ReactNode, useId } from 'react';
 
+/**
+ * Props for the builder's labelled `Field`: the label, optional help and a render
+ * function for the control.
+ */
 export interface FieldProps {
   label: string;
   help?: ReactNode;

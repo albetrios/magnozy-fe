@@ -8,6 +8,7 @@ interface RolePermission {
   label: string;
   roles: readonly RoleKey[];
 }
+/** One group of rows in the roles permission matrix. */
 export interface RolePermissionGroup {
   label: string;
   permissions: readonly RolePermission[];

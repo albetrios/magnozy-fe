@@ -6,6 +6,10 @@ import { problemFix } from '../../components/ProblemsBanner/index.ts';
 import { retryFailedMessages } from '../../shared/automation-api.ts';
 import type { HealthProblem } from '../../shared/automation-contracts.ts';
 
+/**
+ * Options for `useProblemFix`: where a reconnect or an open goes, and what runs after a
+ * retry is queued.
+ */
 export interface ProblemFixOptions {
   /** Account-wide problems: `ORG/connect` (KICKOFF §5). */
   onReconnect: () => void;

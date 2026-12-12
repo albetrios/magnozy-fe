@@ -6,6 +6,7 @@ import { MessageCircle, Send, Target, Zap } from '@/shared/icons/index.ts';
 
 import { AUTOMATIONS_KEYS as KEYS, AUTOMATIONS_NS } from '../../automations.constants.ts';
 
+/** Props for the automations hero: live count, run count and the account handle. */
 export interface AutomationsHeroProps {
   live: number;
   runs: number;

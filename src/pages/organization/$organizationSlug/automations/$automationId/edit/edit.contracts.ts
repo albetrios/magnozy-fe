@@ -41,10 +41,16 @@ export const HTTPS_URL = /^https:\/\/\S+$/;
 /** The waits a message cycles through (Right away / 1m / 5m / 1h / 23h — meepzo-be caps at 23h). */
 export const MESSAGE_WAITS = [0, 1, 5, 60, 1380] as const;
 
+/**
+ * Which posts a comment trigger watches: any post, the next post, a date range or one
+ * specific post.
+ */
 export const TARGET_SCOPES = ['any', 'next', 'between', 'specific'] as const;
+/** One of the `TARGET_SCOPES` values. */
 export type TargetScope = (typeof TARGET_SCOPES)[number];
 
 const linkButton = z.object({ title: z.string(), url: z.string() });
+/** A link button on a text message: its title and URL. */
 export type LinkButton = z.infer<typeof linkButton>;
 
 const helloButton = z.object({
@@ -52,6 +58,10 @@ const helloButton = z.object({
   action: z.enum(['next', 'link']),
   url: z.string(),
 });
+/**
+ * One button of the hello message: its title and whether it moves to the next message or
+ * opens a link.
+ */
 export type HelloButton = z.infer<typeof helloButton>;
 
 /** A message the builder edits (text with link buttons), or one it carries over untouched. */
@@ -71,7 +81,12 @@ const builderMessage = z.discriminatedUnion('kind', [
     label: z.string(),
   }),
 ]);
+/**
+ * A message in the builder's form: a text message it edits or one it carries over
+ * untouched.
+ */
 export type BuilderMessage = z.infer<typeof builderMessage>;
+/** A text message the builder edits: its text, link buttons and wait. */
 export type TextMessage = Extract<BuilderMessage, { kind: 'text' }>;
 
 /**
@@ -116,11 +131,19 @@ export const builderValuesSchema = z.object({
   messages: z.array(builderMessage),
   tags: z.array(z.string()),
 });
+/**
+ * The builder's react-hook-form values, inferred from `builderValuesSchema`: one flat
+ * shape for every trigger.
+ */
 export type BuilderValues = z.infer<typeof builderValuesSchema>;
 
 /** The automation as `GET /app/automations/{id}` answers it. */
 type ApiAutomation = NonNullable<ApiData<'/app/automations/{automation_id}', 'get'>>;
 
+/**
+ * Zod schema for an automation as `GET /app/automations/{id}` returns it, checked against
+ * the generated API type.
+ */
 export const automationDetailWire = wireSchema<ApiAutomation>()(
   z.object({
     id: z.string(),
@@ -165,6 +188,10 @@ export const automationDetailWire = wireSchema<ApiAutomation>()(
  */
 export const automationStepsWire = z.object({ steps: z.record(z.string(), z.unknown()) });
 
+/**
+ * An automation as meepzo-be returns it: the parsed wire record plus its untyped `steps`
+ * map.
+ */
 export type AutomationDetailWire = z.output<typeof automationDetailWire> & {
   steps: Record<string, unknown>;
 };

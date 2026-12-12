@@ -2,6 +2,10 @@ import { type ReactNode, useId } from 'react';
 
 import { Switch } from '@/shared/components/ui/switch.tsx';
 
+/**
+ * Props for a labelled switch row in the builder: the switch state, help line, badge and
+ * test id.
+ */
 export interface SwitchRowProps {
   label: string;
   checked: boolean;

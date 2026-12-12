@@ -14,6 +14,10 @@ const authMethodWire = z.object({
   created_at: z.string().nullable().optional(),
 });
 
+/**
+ * One way the account can sign in (password, OAuth provider), as the security panel lists
+ * it.
+ */
 export interface SignInMethod {
   id: string;
   methodType: string;
@@ -89,6 +93,7 @@ const trustedDeviceWire = z.object({
   expires_at: z.string(),
 });
 
+/** A trusted device that may skip the second factor, as the security panel lists it. */
 export interface TrustedDevice {
   id: string;
   browser: string | null;

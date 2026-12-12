@@ -13,6 +13,10 @@ import { handleOf, pickSummary } from '@/shared/channel-connect/connect-model.ts
 import { Button } from '@/shared/components/ui/button.tsx';
 import { Check } from '@/shared/icons/index.ts';
 
+/**
+ * Props for the connect flow's Done stage: the accounts picked or reconnected, those
+ * still to add, and its follow-up actions.
+ */
 export interface DoneStageProps {
   picked: readonly PickResult[];
   /** Reconnected accounts, when the login reconnected a business instead. */

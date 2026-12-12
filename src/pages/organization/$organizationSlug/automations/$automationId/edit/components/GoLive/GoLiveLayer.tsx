@@ -9,6 +9,10 @@ import {
   BUILDER_TEST_IDS as IDS,
 } from '../../edit.constants.ts';
 
+/**
+ * Props for the go-live layer: the confirm dialog's open state and confirm handler, and
+ * the confetti once live.
+ */
 export interface GoLiveLayerProps {
   name: string;
   asking: boolean;

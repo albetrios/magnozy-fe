@@ -67,6 +67,10 @@ const FAMILIES: readonly [string, Omit<AuditLook, 'title'>][] = [
   ['app.broadcast', BROADCAST],
 ];
 
+/**
+ * Pure: how an audit log row looks for an action — its exact entry, else its family's
+ * icon and tone with the generic title.
+ */
 export function auditLook(action: string): AuditLook {
   const exact = ACTIONS[action];
   if (exact) return exact;

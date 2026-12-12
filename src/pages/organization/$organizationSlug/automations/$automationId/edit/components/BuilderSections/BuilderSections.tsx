@@ -14,6 +14,10 @@ import { TagsSection } from '../TagsSection/index.ts';
 import { TriggerSection } from '../TriggerSection/index.ts';
 import { WhereSection } from '../WhereSection/index.ts';
 
+/**
+ * Props for the builder's section list: the steps to render, the account handle and the
+ * hover hand-off to the preview.
+ */
 export interface BuilderSectionsProps {
   steps: readonly BuilderStep[];
   handle: string | null;

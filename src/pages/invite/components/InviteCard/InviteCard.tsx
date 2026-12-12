@@ -33,6 +33,10 @@ const STATE_TILES: Readonly<Record<ResolvedView, { icon: AppIcon; tone: string }
   failed: { icon: AlertCircle, tone: 'bg-tone-blush text-tone-blush-foreground' },
 };
 
+/**
+ * The invite card's button handlers, one per action its states offer (accept, decline,
+ * open the workspace, sign in, switch account, retry).
+ */
 export interface InviteCardActions {
   accept: () => void;
   decline: () => void;

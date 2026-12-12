@@ -8,6 +8,10 @@ import type {
 } from './settings-sections.ts';
 import { PERSONAL_WORKSPACE_SECTIONS, sectionsForOrgType } from './settings-sections.ts';
 
+/**
+ * What decides whether a settings location may open: organization context and type,
+ * deployment mode, role and permissions.
+ */
 export interface SettingsResolveContext {
   hasOrganizationContext: boolean;
   orgType: OrganizationType | undefined;

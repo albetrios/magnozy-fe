@@ -11,6 +11,10 @@ import { Button } from '@/shared/components/ui/button.tsx';
 import { Spinner } from '@/shared/components/ui/spinner.tsx';
 import { Check, InstagramGlyph, Plus } from '@/shared/icons/index.ts';
 
+/**
+ * Props for the connect flow's Intro stage: whether it is leaving for Meta, and its start
+ * and different-login handlers.
+ */
 export interface IntroStageProps {
   going: boolean;
   onStart: () => void;

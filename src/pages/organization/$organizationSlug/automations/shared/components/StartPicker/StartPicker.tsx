@@ -32,6 +32,10 @@ import {
 } from './start-picker.model.ts';
 import { StartRow } from './StartRow.tsx';
 
+/**
+ * Props for the start picker dialog: open state, the account handle, create or switch
+ * mode, the opening place and the pick handler.
+ */
 export interface StartPickerProps {
   open: boolean;
   onOpenChange: (open: boolean) => void;

@@ -31,6 +31,10 @@ import { StepRail } from '../StepRail/index.ts';
 import { ViewerBanner } from '../ViewerBanner/index.ts';
 import { BuilderHeader } from './BuilderHeader.tsx';
 
+/**
+ * Props for the automation builder sheet: the saved automation (or a fresh draft), its
+ * starting values, the connected account and the caller's write access.
+ */
 export interface BuilderSheetProps {
   /** The saved automation; `null` for a fresh draft (`…/new/edit?start=`). */
   detail: AutomationDetail | null;

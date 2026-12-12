@@ -8,6 +8,10 @@ const ORG_API = `${API_BASE_PATH}/tenancy/organization`;
 /** The drop's name cap (H:7673, md:settings-general); meepzo-be allows more. */
 export const WORKSPACE_NAME_MAX = 40;
 
+/**
+ * Zod schema for a workspace name: trimmed, non-empty and at most `WORKSPACE_NAME_MAX`
+ * characters.
+ */
 export const workspaceNameSchema = z.string().trim().min(1).max(WORKSPACE_NAME_MAX);
 
 /** The typed-name confirm: an exact match of the workspace name (trimmed). */

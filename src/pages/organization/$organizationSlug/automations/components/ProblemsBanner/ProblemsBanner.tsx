@@ -12,6 +12,10 @@ import {
 import type { HealthProblem } from '../../shared/automation-contracts.ts';
 import { problemBadge, problemFix } from './problem-look.ts';
 
+/**
+ * Props for the automations problems banner: the open problems, fix access and progress,
+ * and its fix and hide handlers.
+ */
 export interface ProblemsBannerProps {
   problems: readonly HealthProblem[];
   /** The account's handle, for the account-wide wording. */

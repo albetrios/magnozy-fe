@@ -27,6 +27,10 @@ export const settingsEntitlementsSchema = z.object({
   plan: z.object({ id: z.string(), name: z.string() }).nullable(),
 });
 
+/**
+ * The active workspace's entitlements as Settings reads them: feature switches, usage
+ * limits and plan.
+ */
 export type SettingsEntitlements = z.infer<typeof settingsEntitlementsSchema>;
 
 /** Fetch the active workspace's entitlements; `null` when the caller may not read them. */

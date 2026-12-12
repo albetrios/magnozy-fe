@@ -7,6 +7,7 @@ import { platformConfig } from '@/core/config/env.ts';
  */
 export const SUPPORT_EMAIL: string | null = platformConfig.supportEmail ?? null;
 
+/** Stable `data-testid` values for the paused (suspended) workspace page. */
 export const PAUSED_TEST_IDS = {
   page: 'suspended-page',
   switchWorkspace: 'suspended-switch-organization',

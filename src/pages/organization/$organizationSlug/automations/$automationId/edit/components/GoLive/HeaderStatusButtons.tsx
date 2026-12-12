@@ -9,6 +9,7 @@ import {
   BUILDER_TEST_IDS as IDS,
 } from '../../edit.constants.ts';
 
+/** Props for the builder header's status buttons (Go live / Pause). */
 export interface HeaderStatusButtonsProps {
   status: 'draft' | 'live' | 'paused';
   busy: boolean;

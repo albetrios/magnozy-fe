@@ -44,6 +44,9 @@ export function useCachedBusinesses() {
   }).data;
 }
 
+/**
+ * TanStack Query hook for one connected account's detail; waits for the active workspace.
+ */
 export function useAccountDetail(id: string) {
   const organizationId = useOrganizationId();
   return useAppQuery({
@@ -54,6 +57,10 @@ export function useAccountDetail(id: string) {
   });
 }
 
+/**
+ * TanStack Query hook for the ad accounts one connection reaches; runs only while
+ * `enabled` with a connection.
+ */
 export function useAdAccounts(connectionId: string | null, enabled: boolean) {
   const organizationId = useOrganizationId();
   return useAppQuery({
@@ -70,6 +77,10 @@ function useInvalidateAll() {
   return [[...ROOT, organizationId]];
 }
 
+/**
+ * Mutation that pauses or resumes a channel account, then refreshes every
+ * connected-accounts query.
+ */
 export function usePauseAccount() {
   const invalidateKeys = useInvalidateAll();
   return useAppMutation({
@@ -79,20 +90,33 @@ export function usePauseAccount() {
   });
 }
 
+/**
+ * Mutation that disconnects one channel account, then refreshes every connected-accounts
+ * query.
+ */
 export function useDisconnectAccount() {
   const invalidateKeys = useInvalidateAll();
   return useAppMutation({ mutationFn: api.disconnectAccount, invalidateKeys });
 }
 
+/**
+ * Mutation that disconnects a Meta business connection, then refreshes every
+ * connected-accounts query.
+ */
 export function useDisconnectBusiness() {
   const invalidateKeys = useInvalidateAll();
   return useAppMutation({ mutationFn: api.disconnectBusiness, invalidateKeys });
 }
 
+/** Mutation that starts a reconnect and leaves for Meta's login page. */
 export function useStartReconnect() {
   return useAppMutation({ mutationFn: api.startReconnect });
 }
 
+/**
+ * Mutation that saves an account's "mark seen after reply" setting, then refreshes every
+ * connected-accounts query.
+ */
 export function useSaveMarkSeen() {
   const invalidateKeys = useInvalidateAll();
   return useAppMutation({

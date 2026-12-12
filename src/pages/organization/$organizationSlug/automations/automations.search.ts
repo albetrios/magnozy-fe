@@ -4,14 +4,17 @@ import { TRIGGER_TYPES, type TriggerType } from './shared/trigger-types.ts';
 
 /** The status control's values (`?status=`); absent = All. */
 export const STATUS_FILTERS = ['live', 'paused', 'draft', 'stopped'] as const;
+/** One of the status control's values (`?status=`). */
 export type StatusFilter = (typeof STATUS_FILTERS)[number];
 
 /** The health control's values (`?health=`); absent = Any. */
 export const HEALTH_FILTERS = ['healthy', 'degraded', 'stopped'] as const;
+/** One of the health control's values (`?health=`). */
 export type HealthFilter = (typeof HEALTH_FILTERS)[number];
 
 /** The sort control's values (`?sort=`); absent = Newest. */
 export const SORT_VALUES = ['newest', 'name', 'lastTriggered'] as const;
+/** One of the sort control's values (`?sort=`). */
 export type SortValue = (typeof SORT_VALUES)[number];
 
 /** Longest search kept in the URL. */
@@ -31,6 +34,10 @@ export interface AutomationsSearch {
   trigger_type?: TriggerType[];
 }
 
+/**
+ * routeTree's `validateSearch` for `ORG/automations`: keeps only known filter and sort
+ * values and a bounded query, dropping every default from the URL.
+ */
 export function validateAutomationsSearch(
   search: Record<string, unknown>,
 ): AutomationsSearch {

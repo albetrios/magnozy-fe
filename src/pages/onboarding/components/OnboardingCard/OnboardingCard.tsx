@@ -9,6 +9,10 @@ import {
   ONBOARDING_TEST_IDS as IDS,
 } from '../../onboarding.constants.ts';
 
+/**
+ * Props for the onboarding wizard's card frame: progress, kicker, back and skip, and the
+ * step it renders.
+ */
 export interface OnboardingCardProps {
   /** The progress bar's value out of 4 (2 / 3 / 3 / 4). */
   progress: number;

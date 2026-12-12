@@ -18,6 +18,7 @@ import {
 import { MEDIA_QUERIES, useMediaQuery } from '@/shared/hooks/useMediaQuery/index.ts';
 import { type AppIcon, MoreHorizontal } from '@/shared/icons/index.ts';
 
+/** One item in a connected account row's "…" menu. */
 export interface RowMenuItem {
   label: string;
   icon: AppIcon;

@@ -8,6 +8,10 @@ import {
   InputOTPSlot,
 } from '@/shared/components/ui/input-otp.tsx';
 
+/**
+ * Props for the six-digit TOTP code input: value, change and complete handlers, and its
+ * disabled, invalid and labelling options.
+ */
 export interface TotpCodeInputProps {
   value: string;
   onChange: (value: string) => void;

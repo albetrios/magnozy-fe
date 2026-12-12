@@ -12,6 +12,7 @@ import {
   START_PICKER_TEST_IDS as IDS,
 } from './start-picker.constants.ts';
 
+/** Props for one start option row in the start picker. */
 export interface StartRowProps {
   option: StartOption;
   index: number;

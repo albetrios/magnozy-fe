@@ -8,6 +8,10 @@ export interface EditSearch {
   copy?: true;
 }
 
+/**
+ * routeTree's `validateSearch` for the builder: keeps a bounded `start` option and `copy`
+ * when the sheet opens right after Duplicate.
+ */
 export function validateEditSearch(search: Record<string, unknown>): EditSearch {
   return {
     start: queryOf(search.start, 40),

@@ -10,6 +10,10 @@ export const COACH_TIPS = [
   { id: 'you', targets: ['user-menu-trigger'] },
 ] as const;
 
+/**
+ * Stable `data-testid` values for the onboarding landing's coach-mark popover and its
+ * buttons.
+ */
 export const COACH_TEST_IDS = {
   popover: 'coach-mark',
   next: 'coach-mark-next',

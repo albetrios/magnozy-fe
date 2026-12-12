@@ -13,6 +13,7 @@ const auditRowWire = z.object({
   created_at: z.string(),
 });
 
+/** One audit log entry as the audit log panel shows it. */
 export interface AuditEntry {
   id: string;
   actorUserId: string | null;

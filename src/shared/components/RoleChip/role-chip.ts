@@ -21,6 +21,10 @@ const ROLE_CHIPS: Readonly<Record<string, RoleChipSpec>> = {
   viewer: { icon: Target, tone: 'bg-tone-mint text-tone-mint-foreground' },
 };
 
+/**
+ * Pure: the role chip's icon and tone for a role name (case-insensitive); a custom role
+ * gets the neutral chip.
+ */
 export function roleChipOf(roleName: string): RoleChipSpec {
   return ROLE_CHIPS[roleName.trim().toLowerCase()] ?? NEUTRAL;
 }

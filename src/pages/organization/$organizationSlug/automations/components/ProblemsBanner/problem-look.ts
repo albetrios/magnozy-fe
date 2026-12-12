@@ -2,6 +2,10 @@ import type { ProblemKind } from '../../shared/automation-contracts.ts';
 
 /** Which pill a problem row wears and what its fix button does. */
 export type ProblemBadge = 'stopped' | 'degraded' | 'account';
+/**
+ * What a problem row's fix button does: retry failed messages, open the automation, or
+ * reconnect the account.
+ */
 export type ProblemFix = 'retry' | 'open' | 'reconnect';
 
 const ACCOUNT_KINDS: readonly ProblemKind[] = [

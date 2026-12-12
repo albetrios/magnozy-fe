@@ -18,6 +18,10 @@ import {
 import { GOAL_LOOKS, goalByKey } from '../../onboarding-flow.ts';
 import { StepActions } from '../StepActions/index.ts';
 
+/**
+ * Props for the onboarding wizard's goal step: the picked goal and its pick and continue
+ * handlers.
+ */
 export interface GoalStepProps {
   goal: OnboardingGoal | null;
   onPick: (goal: OnboardingGoal) => void;

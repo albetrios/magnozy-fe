@@ -396,4 +396,8 @@ export function asList(value: unknown): string[] {
   return Array.isArray(value) ? value.filter((item) => typeof item === 'string') : [];
 }
 
+/**
+ * What `useOnboardingWizard` returns: the wizard's state and its writes, as the
+ * onboarding page and its steps consume them.
+ */
 export type OnboardingWizard = ReturnType<typeof useOnboardingWizard>;

@@ -10,6 +10,10 @@ import type { ConnectStage } from './connect-stage.ts';
  */
 const CONNECT_RETURN_KEY = 'meepzo-channel-connect-return';
 
+/**
+ * What is stashed before leaving for Meta's login, so its answer comes back to the right
+ * workspace and in-app path.
+ */
 export interface ConnectReturn {
   organizationSlug: string;
   /** An in-app path (with search or hash) Meta's answer is appended to. */

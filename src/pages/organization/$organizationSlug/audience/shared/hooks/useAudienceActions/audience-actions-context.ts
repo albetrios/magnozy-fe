@@ -11,4 +11,8 @@ export interface AudienceActions {
   accountId: string | null;
 }
 
+/**
+ * React context through which the audience page lends its actions (contact removal,
+ * current account) to the contact drawer; `null` outside the page.
+ */
 export const AudienceActionsContext = createContext<AudienceActions | null>(null);

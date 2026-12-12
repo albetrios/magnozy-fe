@@ -11,6 +11,10 @@ import { publicId } from '@/core/types/wire.ts';
  */
 const LOGO_COLORS = ['sky', 'lavender', 'sage', 'peach', 'slate'] as const;
 
+/**
+ * Zod schema for one workspace row in the workspaces list; unknown colours, roles and
+ * counts fall back instead of failing the parse.
+ */
 export const workspaceCardWire = z.object({
   id: publicId('org'),
   name: z.string(),
@@ -20,6 +24,7 @@ export const workspaceCardWire = z.object({
   live_automations_count: z.number().int().nonnegative().catch(0),
 });
 
+/** One of the workspace logo colours. */
 export type LogoColor = (typeof LOGO_COLORS)[number];
 
 /** One workspace row. Rows without a slug (a personal workspace) are not listed. */

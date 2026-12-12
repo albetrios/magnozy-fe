@@ -32,6 +32,7 @@ export const SPLASH_KEYS = {
  * notice with Reload (the boot is taking too long to be worth waiting on).
  */
 export const SPLASH_SLOW_AT_MS = 8000;
+/** How long the boot splash waits before it shows the timeout notice, in milliseconds. */
 export const SPLASH_TIMEOUT_AT_MS = 15_000;
 
 /** Stable hooks for the slot's regions (`fe-e2e-testids`). */

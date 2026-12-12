@@ -13,6 +13,7 @@ import { type ScopeTile, ScopeTiles } from '../ScopeTiles/index.ts';
 import { type SectionHover, SectionShell } from '../SectionShell/index.ts';
 import { SwitchRow } from '../SwitchRow/index.ts';
 
+/** Props for the builder's "Someone comments on" section: the preview hover hand-off. */
 export interface WhereSectionProps {
   onHover?: SectionHover;
 }

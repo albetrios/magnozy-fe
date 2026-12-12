@@ -37,6 +37,10 @@ export const INTEGRATIONS_WEBHOOKS_CHECK = {
   teamOrganizationOnly: true,
 } as const satisfies AccessCheck;
 
+/**
+ * Whether the signed-in user may view a settings section: account sections always,
+ * organization sections by permission, and never a disabled module.
+ */
 export function canViewSettingsSection(
   ref: SettingsSectionRef,
   ctx: AccessContext,

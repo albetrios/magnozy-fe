@@ -33,6 +33,10 @@ import {
   type StatusFilter,
 } from '../../automations.search.ts';
 
+/**
+ * Props for the automations control rail: the filter, sort and search values, status
+ * counts and the caller's create access.
+ */
 export interface ControlRailProps {
   status: StatusFilter | undefined;
   health: HealthFilter | undefined;

@@ -16,6 +16,7 @@ export const EMAIL_ROWS = [
   'broadcast',
   'weekly',
 ] as const;
+/** One row of the email notifications panel. */
 export type EmailRow = (typeof EMAIL_ROWS)[number];
 
 /**
@@ -51,6 +52,9 @@ export interface EmailKindState {
   enabled: boolean;
   locked: boolean;
 }
+/**
+ * Each notification kind's email switch state (enabled, locked), keyed by meepzo-be kind.
+ */
 export type EmailKinds = Record<string, EmailKindState>;
 
 function fromWire(data: unknown): EmailKinds {

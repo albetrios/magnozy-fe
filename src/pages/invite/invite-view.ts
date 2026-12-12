@@ -18,6 +18,10 @@ export type InviteView =
   | 'signedOut'
   | 'failed';
 
+/**
+ * Pure: picks which state the invite card shows from the token, the preview and its error
+ * — the invitation's own state, refined by whether the signed-in user is the invited one.
+ */
 export function inviteViewOf({
   hasToken,
   preview,

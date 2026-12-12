@@ -16,6 +16,10 @@ import {
 } from '../../edit.constants.ts';
 import { BUILDER_LIMITS, type BuilderValues } from '../../edit.contracts.ts';
 
+/**
+ * Props for the builder sheet's header: the status, its status buttons, read-only mode
+ * and close.
+ */
 export interface BuilderHeaderProps {
   status: DisplayStatus;
   /** Status buttons (Go live / Pause, L29) before the close button. */

@@ -21,6 +21,10 @@ import {
 } from '../../edit.contracts.ts';
 import { shownWait } from './messages.model.ts';
 
+/**
+ * Props for one message card in the builder's messages section: the message, its position
+ * and its move, remove, wait and link handlers.
+ */
 export interface MessageCardProps {
   index: number;
   message: TextMessage;

@@ -5,6 +5,10 @@ import { X } from '@/shared/icons/index.ts';
 
 import { addChip } from './chip-input.model.ts';
 
+/**
+ * Props for the builder's chip input (keywords, tags): the chips, change handler, labels
+ * and limits.
+ */
 export interface ChipInputProps {
   value: readonly string[];
   onChange: (next: string[]) => void;

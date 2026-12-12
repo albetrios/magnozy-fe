@@ -21,6 +21,10 @@ import {
 import type { DryRun } from '../../hooks/useDryRun/index.ts';
 import { PhoneScreen } from './PhoneScreen.tsx';
 
+/**
+ * Props for the builder's phone preview: the account handle, the screen on show and the
+ * dry run.
+ */
 export interface PhonePreviewProps {
   handle: string | null;
   /** The screen picked by hover, scroll or a tab. */

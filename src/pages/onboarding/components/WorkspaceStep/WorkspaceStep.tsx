@@ -15,6 +15,10 @@ import {
 import { heroTextOf, savedWorkspaceName } from '../../onboarding-flow.ts';
 import { StepActions } from '../StepActions/index.ts';
 
+/**
+ * Props for the onboarding wizard's workspace step: the workspace name, whether it is a
+ * joined one, and its rename and continue handlers.
+ */
 export interface WorkspaceStepProps {
   name: string;
   connection: OnboardingConnection | null;

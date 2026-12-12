@@ -15,6 +15,10 @@ import {
 import { DEFAULT_GOAL, GOAL_LOOKS } from '../../onboarding-flow.ts';
 import { StepActions } from '../StepActions/index.ts';
 
+/**
+ * Props for the onboarding wizard's last step, which offers the first automation built
+ * from the picked goal (go live, edit first, or skip).
+ */
 export interface FirstAutomationStepProps {
   /** The picked goal; `null` (skipped) runs on the comments template. */
   goal: OnboardingGoal | null;

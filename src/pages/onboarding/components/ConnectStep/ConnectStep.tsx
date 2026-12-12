@@ -26,6 +26,10 @@ const PROMISES = [
   { id: 'clock', icon: Clock, tone: 'butter' },
 ] as const;
 
+/**
+ * Props for the onboarding wizard's Connect Instagram step: the connect flow and the
+ * hand-off to the workspace step.
+ */
 export interface ConnectStepProps {
   flow: ConnectFlow;
   firstName: string;

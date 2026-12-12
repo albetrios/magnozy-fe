@@ -16,6 +16,10 @@ type ApiInvitationPreview = NonNullable<
 
 const INVITATION_STATES = ['valid', 'accepted', 'expired', 'revoked'] as const;
 
+/**
+ * Zod schema for the invitation preview meepzo-be returns to the token holder, checked
+ * against the generated API type.
+ */
 export const invitationPreviewWire = wireSchema<ApiInvitationPreview>()(
   z.object({
     state: z.enum(INVITATION_STATES),

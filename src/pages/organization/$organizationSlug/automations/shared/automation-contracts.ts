@@ -74,6 +74,7 @@ export interface AutomationRow {
   createdAt: string;
 }
 
+/** Maps an automation list row from the wire shape to the row the list renders. */
 export function toAutomationRow(row: z.output<typeof automationRowWire>): AutomationRow {
   return {
     id: row.id,
@@ -133,6 +134,7 @@ const KNOWN_PROBLEM_KINDS = [
   'delivery_stopped',
   'post_unavailable',
 ] as const;
+/** A health problem kind the automations page knows how to show. */
 export type ProblemKind = (typeof KNOWN_PROBLEM_KINDS)[number];
 
 /** An open problem as the problems strip shows it. */
@@ -143,6 +145,10 @@ export interface HealthProblem {
   channelConnectionId: string | null;
 }
 
+/**
+ * Maps a health problem from the wire shape to the one the problems strip shows; `null`
+ * for an unknown kind or a closed problem.
+ */
 export function toHealthProblem(
   row: z.output<typeof healthProblemWire>,
 ): HealthProblem | null {

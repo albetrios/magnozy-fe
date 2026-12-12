@@ -1,6 +1,7 @@
 import { cn } from '@/lib/utils.ts';
 import { Check } from '@/shared/icons/index.ts';
 
+/** One tile of the builder's scope picker: its value, label, icon and tint. */
 export interface ScopeTile<V extends string> {
   value: V;
   label: string;
@@ -9,6 +10,10 @@ export interface ScopeTile<V extends string> {
   tint: string;
 }
 
+/**
+ * Props for the builder's scope tile radio group: the tiles, the picked value and its
+ * change handler.
+ */
 export interface ScopeTilesProps<V extends string> {
   label: string;
   value: V;

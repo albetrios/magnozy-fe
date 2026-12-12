@@ -14,6 +14,10 @@ import {
   SETTINGS_NAV,
 } from './settings-sections.ts';
 
+/**
+ * What decides which Settings nav groups the signed-in user sees: organization context
+ * and type, deployment mode, role and permissions.
+ */
 export interface SettingsNavVisibilityContext {
   hasOrganizationContext: boolean;
   orgType: OrganizationType | undefined;

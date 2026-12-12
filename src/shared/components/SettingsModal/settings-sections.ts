@@ -56,6 +56,7 @@ export type OrganizationSettingsSection =
   | 'audit-log'
   | 'connected-accounts';
 
+/** Any settings section name, account or organization scope. */
 export type SettingsSection = AccountScopeSection | OrganizationSettingsSection;
 
 /** Any section name a settings hash may carry, the aliases included. */
@@ -72,6 +73,7 @@ export interface SettingsSectionRef {
   detail?: string;
 }
 
+/** The settings sections each scope holds, in rail order. */
 export const SECTIONS_BY_SCOPE: Record<SettingsScope, readonly SettingsSection[]> = {
   account: ['profile', 'account', 'security', 'sessions', 'notifications', 'appearance'],
   organization: [
@@ -88,6 +90,7 @@ export const SECTIONS_BY_SCOPE: Record<SettingsScope, readonly SettingsSection[]
 /** The sections whose page has a detail child (a third hash segment). */
 export const SECTIONS_WITH_DETAIL: readonly SettingsSection[] = ['connected-accounts'];
 
+/** The settings location opened when the hash names none (account › Profile). */
 export const DEFAULT_SETTINGS: SettingsSectionRef = {
   scope: 'account',
   section: 'profile',
@@ -132,6 +135,7 @@ export interface SettingsNavItem {
   keywords: readonly string[];
 }
 
+/** One group of the Settings rail (You or Workspace) with its items. */
 export interface SettingsNavGroup {
   scope: SettingsScope;
   labelKey: string;

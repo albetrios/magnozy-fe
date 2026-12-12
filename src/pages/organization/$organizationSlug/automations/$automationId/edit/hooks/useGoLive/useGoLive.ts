@@ -12,6 +12,10 @@ import type { BuilderStep } from '../../edit.rail.ts';
 import type { BuilderIssue } from '../../edit.validation.ts';
 import { isFirstLiveOf } from './go-live.model.ts';
 
+/**
+ * Options for `useGoLive`: the automation, its go-live problems, the quiet save it runs
+ * first and the jump to a flagged step.
+ */
 export interface GoLiveOptions {
   detail: AutomationDetail | null;
   name: string;

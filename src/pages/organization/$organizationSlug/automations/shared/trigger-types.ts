@@ -23,4 +23,5 @@ export const TRIGGER_TYPES = [
   'tag_added',
   'tag_removed',
 ] as const;
+/** One of the automation trigger types meepzo-be supports. */
 export type TriggerType = (typeof TRIGGER_TYPES)[number];

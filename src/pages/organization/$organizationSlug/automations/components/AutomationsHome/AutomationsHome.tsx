@@ -44,6 +44,10 @@ const SWIPE_QUERY = '(max-width: 62.4375rem) and (pointer: coarse)';
 /** The list query's status as the list's state. */
 const LIST_STATE = { pending: 'loading', error: 'error', success: 'ready' } as const;
 
+/**
+ * Props for the automations home: the account, the org base path for hrefs and the
+ * caller's row access.
+ */
 export interface AutomationsHomeProps {
   account: ChannelAccount;
   /** `/organization/<slug>` — the base of the hrefs the list opens. */

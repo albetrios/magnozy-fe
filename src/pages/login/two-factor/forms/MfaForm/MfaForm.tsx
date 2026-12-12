@@ -44,6 +44,11 @@ function pendingSecondFactor(state: LocationState | undefined) {
   };
 }
 
+/**
+ * The two-factor sign-in form: takes an authenticator or recovery code for the pending
+ * MFA session, offers "trust this device", and on success finishes sign-in and navigates
+ * to the redirect target.
+ */
 export function MfaForm() {
   const { t } = useTranslation(AUTH_NS);
   const [apiError, setApiError] = useState<string | null>(null);

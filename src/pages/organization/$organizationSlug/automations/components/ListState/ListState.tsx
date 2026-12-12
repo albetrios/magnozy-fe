@@ -13,6 +13,10 @@ import {
 } from '../../automations.constants.ts';
 import type { EmptyReason } from '../../automations.model.ts';
 
+/**
+ * Props for the automations list state: loading, error and empty states, with the rows as
+ * children once ready.
+ */
 export interface ListStateProps {
   state: 'loading' | 'error' | 'ready';
   isRetrying: boolean;

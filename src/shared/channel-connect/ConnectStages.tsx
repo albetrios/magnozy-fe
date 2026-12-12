@@ -14,6 +14,10 @@ import { ProgressStage } from '@/shared/channel-connect/components/ProgressStage
 import { handleOf } from '@/shared/channel-connect/connect-model.ts';
 import type { ConnectFlow } from '@/shared/channel-connect/useConnectFlow/index.ts';
 
+/**
+ * Props for the connect flow's stage switcher: the flow, its open, close and
+ * different-login handlers, and onboarding's inline variant.
+ */
 export interface ConnectStagesProps {
   flow: ConnectFlow;
   onDifferentLogin: () => void;

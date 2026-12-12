@@ -15,6 +15,7 @@ import {
   BUILDER_TEST_IDS as IDS,
 } from '../../edit.constants.ts';
 
+/** Props for the "Keep this copy?" dialog shown when an untouched duplicate is closed. */
 export interface CopyGuardDialogProps {
   open: boolean;
   name: string;

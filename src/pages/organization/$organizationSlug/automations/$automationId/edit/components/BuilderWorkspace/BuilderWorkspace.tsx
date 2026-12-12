@@ -14,6 +14,10 @@ import type { PreviewSurface } from '../../edit.preview.ts';
 import type { DryRun } from '../../hooks/useDryRun/index.ts';
 import { PhonePreview } from '../PhonePreview/index.ts';
 
+/**
+ * Props for the builder workspace, which lays out the editor column with the phone
+ * preview beside it.
+ */
 export interface BuilderWorkspaceProps {
   bodyRef: RefObject<HTMLDivElement | null>;
   handle: string | null;

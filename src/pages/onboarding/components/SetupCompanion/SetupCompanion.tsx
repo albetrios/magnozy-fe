@@ -49,6 +49,10 @@ const ACCESS = [
   { id: 'password', ok: false },
 ] as const;
 
+/**
+ * Props for the brand panel's setup companion, which mirrors what the wizard has
+ * collected so far.
+ */
 export interface SetupCompanionProps {
   step: OnboardingStep;
   firstName: string;
