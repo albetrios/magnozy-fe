@@ -244,7 +244,7 @@ function SeatWarning({
 }) {
   const { t } = useTranslation(BILLING_PLAN_NS);
   const { formatNumber } = useLocaleFormat();
-  if (!subscription) return null;
+  if (subscription === null || subscription.seatsUsed === null) return null;
   const excess = seatsOverLimit({
     seatsUsed: subscription.seatsUsed,
     seatLimit: target.seatLimit,
