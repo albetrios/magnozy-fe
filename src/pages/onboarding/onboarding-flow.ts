@@ -1,97 +1,174 @@
+import type { Tone } from '@/shared/api/app/app-schema.ts';
+import { handleOf, pickSummary } from '@/shared/channel-connect/connect-model.ts';
+import type { ConnectFlow } from '@/shared/channel-connect/useConnectFlow/index.ts';
+import { type AppIcon, Heart, Mail, Megaphone, Tag } from '@/shared/icons/index.ts';
 import {
-  ONBOARDING_STEPS,
+  ONBOARDING_GOALS,
+  type OnboardingConnection,
+  type OnboardingGoal,
   type OnboardingStep,
 } from '@/shared/store/useOnboardingStore/index.ts';
-import {
-  type DeploymentFlags,
-  resolveDeploymentMode,
-} from '@/shared/tenancy/deployment-mode.ts';
-import type { OrganizationType } from '@/shared/tenancy/me-context.ts';
-import { createOrganizationSchema } from '@/shared/tenancy/my-organizations.ts';
 
-export type { OnboardingStep };
+import type { CreateAutomationBody } from './onboarding.api.ts';
+import { WORKSPACE_NAME_MAX } from './onboarding.constants.ts';
 
-function hasTeamOrganization(
-  organizations: readonly { type: OrganizationType }[],
-): boolean {
-  return organizations.some((o) => o.type === 'TEAM');
+/** One goal of the goal step and the template its first automation starts from. */
+export interface GoalLook {
+  icon: AppIcon;
+  tone: Tone;
+  /** The builder's picker row a fresh draft opens with (`ORG/automations/new/edit?start=`). */
+  startId: string;
+  trigger: 'comment' | 'dm_keyword' | 'first_message';
+}
+
+/** onboarding.md › Step 3 + Step 4 template table (H:6457–6461). */
+export const GOAL_LOOKS: Readonly<Record<OnboardingGoal, GoalLook>> = {
+  comments: {
+    icon: Megaphone,
+    tone: 'lavender',
+    startId: 'recipe-link',
+    trigger: 'comment',
+  },
+  email: { icon: Mail, tone: 'butter', startId: 'recipe-email', trigger: 'comment' },
+  sell: { icon: Tag, tone: 'mint', startId: 'dm_keyword', trigger: 'dm_keyword' },
+  support: {
+    icon: Heart,
+    tone: 'blush',
+    startId: 'first_message',
+    trigger: 'first_message',
+  },
+};
+
+/** A skipped goal step runs on the comments template (onboarding.md › Step 3). */
+export const DEFAULT_GOAL: OnboardingGoal = 'comments';
+
+/**
+ * Pure: the brand panel's current track item for a card step — account creation counts
+ * as done, so step 1 is the 2nd item; steps 2–3 the 3rd; step 4 the 4th (H:6523).
+ */
+export function trackIndexOf(step: OnboardingStep): 1 | 2 | 3 {
+  if (step === 'connect') return 1;
+  return step === 'first' ? 3 : 2;
+}
+
+/** Pure: the progress bar's value out of 4 — 2 / 3 / 3 / 4 (50 / 75 / 75 / 100%). */
+export function progressOf(step: OnboardingStep): number {
+  return trackIndexOf(step) + 1;
 }
 
 /**
- * Steps shown for this deployment mode + current org inventory: Welcome → Your
- * name → (Workspace name) → Done — four at most. Nothing is asked about the team
- * here and no invitation is sent: inviting is Settings › Members'.
- *
- * `ctx` is deliberately NOT nullable. The step list, the create-an-org decision
- * and the finish destination are all derived from it, and `useDeploymentFlags`
- * falls back to the permissive `DEFAULT_DEPLOYMENT_FLAGS` when me/context is
- * missing — so an absent context silently produced a DIFFERENT, shorter flow
- * that the user could still complete. A runtime gate in the page prevented that,
- * but nothing stopped the next caller from skipping the gate (ONB-9). Requiring
- * a loaded context here makes that a compile error instead of a latent bug.
+ * Pure: the name a save keeps — trimmed and capped at 40; an empty draft keeps the
+ * previous name (no error, onboarding.md › Step 2).
  */
-export function deriveOnboardingSteps(
-  flags: DeploymentFlags,
-  organizations: readonly { type: OrganizationType }[],
-): readonly OnboardingStep[] {
-  const mode = resolveDeploymentMode(flags);
-  const steps: OnboardingStep[] = ['welcome', 'profile'];
+export function savedWorkspaceName(draft: string, previous: string): string {
+  const name = draft.trim().slice(0, WORKSPACE_NAME_MAX).trim();
+  return name.length > 0 ? name : previous;
+}
 
-  // Team-only: the wizard names and creates the person's first workspace — unless they already
-  // belong to one (they accepted an invitation), when it is only their name.
-  if (mode === 'team-only' && !hasTeamOrganization(organizations)) {
-    steps.push('workspace');
+/**
+ * Pure: the `instagram_handle` meepzo-be stores — lower case, no "@", letters, digits,
+ * `.` and `_`, 1–30 (`chk_users_instagram_handle`); `null` when the handle is not one.
+ */
+export function instagramHandleOf(handle: string): string | null {
+  const value = handle.replace(/^@/, '').toLowerCase();
+  return /^[a-z0-9._]{1,30}$/.test(value) ? value : null;
+}
+
+/** The template copy a body is written with, in the reader's language. */
+export interface TemplateCopy {
+  name: string;
+  you: string;
+  freebie: string;
+  words: string[];
+}
+
+/**
+ * Pure: the first automation's create body for a goal. Only what go-live checks is
+ * written: one plain text message (a comment start needs no hello then), the email ask
+ * for the email goal, the trigger words. The template's link buttons are not written —
+ * meepzo-be needs a real `https://` address for each, which the user has not given yet
+ * ("Edit it first" is where they add one).
+ */
+export function templateBodyOf(
+  goal: OnboardingGoal,
+  copy: TemplateCopy,
+  channelAccountId: string,
+): CreateAutomationBody {
+  const look = GOAL_LOOKS[goal];
+  const anyMessage = look.trigger === 'first_message' || copy.words.length === 0;
+  const text = (value: string) => ({ kind: 'text', wait_minutes: 0, text: value });
+  const steps =
+    goal === 'email'
+      ? { email: { on: true, wordings: [copy.you] }, messages: [text(copy.freebie)] }
+      : { messages: [text(copy.you)] };
+  return {
+    name: copy.name,
+    trigger_type: look.trigger,
+    channel_account_id: channelAccountId,
+    target_scope: 'any',
+    keywords: anyMessage ? [] : copy.words,
+    keyword_match: anyMessage ? 'any' : 'contains',
+    // The API types `steps` by its own union; the shape follows meepzo-be's `automation-steps.dto.ts`.
+    steps: steps as unknown as CreateAutomationBody['steps'],
+  } as CreateAutomationBody;
+}
+
+/** Pure: one idempotency key per workspace and goal — a retried Go live reuses the automation. */
+export function automationKeyOf(organizationId: string, goal: OnboardingGoal): string {
+  return `onboarding-automation:${organizationId}:${goal}`;
+}
+
+/** Pure: what the connect result hands to the workspace step. */
+export function connectionOf(flow: ConnectFlow): OnboardingConnection | null {
+  const { added } = pickSummary(flow.picked);
+  const first = added[0];
+  if (!first) return null;
+  return {
+    channelAccountId: first.channelAccountId,
+    handle: handleOf({
+      username: first.handle,
+      providerAccountId: first.providerAccountId,
+    }),
+    count: added.length,
+  };
+}
+
+/** Pure: the goal an arrow key moves to (wraps; RTL flips left / right). */
+export function goalByKey(
+  current: OnboardingGoal | null,
+  key: string,
+  rtl: boolean,
+): OnboardingGoal | null {
+  const forward = ['ArrowDown', rtl ? 'ArrowLeft' : 'ArrowRight'];
+  const backward = ['ArrowUp', rtl ? 'ArrowRight' : 'ArrowLeft'];
+  let step = 0;
+  if (forward.includes(key)) step = 1;
+  else if (backward.includes(key)) step = -1;
+  if (step === 0) return null;
+  const count = ONBOARDING_GOALS.length;
+  const index = current ? ONBOARDING_GOALS.indexOf(current) : -1;
+  return ONBOARDING_GOALS[(index + step + count) % count] ?? null;
+}
+
+/** Pure: the hero avatar's letters — the handle's first two, "+n" for several, else the first name's initial. */
+export function heroTextOf(
+  connection: OnboardingConnection | null,
+  firstName: string,
+): string {
+  if (connection) {
+    return connection.count > 1
+      ? `+${connection.count}`
+      : connection.handle.replace(/^@/, '').slice(0, 2).toUpperCase();
   }
-
-  steps.push('done');
-  return steps;
+  return (firstName.charAt(0) || '·').toUpperCase();
 }
 
-/**
- * Whether the finish step should create a team org via API — in team-only mode,
- * only for someone who belongs to no workspace yet.
- *
- * Takes the loaded context for the same reason {@link deriveOnboardingSteps}
- * does — this decision is only meaningful against a context we actually have,
- * and the type is what enforces it (ONB-9).
- */
-export function shouldCreateOrganizationOnFinish(
-  flags: DeploymentFlags,
-  organizations: readonly { type: OrganizationType }[],
-): boolean {
-  const mode = resolveDeploymentMode(flags);
-  if (mode === 'personal-only') return false;
-  // An invited person who joined a workspace never gets a second, empty one.
-  if (mode === 'team-only') return !hasTeamOrganization(organizations);
-  // Both: personal workspace is auto-provisioned on signup; team orgs are created
-  // later from the organization switcher.
-  return false;
-}
-
-export function clampStepIndex(index: number, steps: readonly OnboardingStep[]): number {
-  return Math.min(Math.max(index, 0), Math.max(steps.length - 1, 0));
-}
-
-export function stepAtIndex(
+/** Pure: a track item's state for the card step. */
+export function trackStateOf(
   index: number,
-  steps: readonly OnboardingStep[],
-): OnboardingStep {
-  const clamped = clampStepIndex(index, steps);
-  return steps[clamped] ?? ONBOARDING_STEPS[0] ?? 'welcome';
-}
-
-/**
- * Whether the typed workspace slug is one `createOrganization` will accept.
- *
- * Deliberately the SAME schema the create call parses with, so the wizard cannot
- * drift from the API it submits to. An empty slug is valid — the backend derives
- * one from the name — which is why this is not just `safeParse`.
- *
- * Shared by the Continue gate and the field's inline message so a user is never
- * blocked by a rule they cannot see (ONB-6).
- */
-export function isValidWorkspaceSlug(slug: string): boolean {
-  const value = slug.trim();
-  if (value.length === 0) return true;
-  return createOrganizationSchema.shape.slug.safeParse(value).success;
+  step: OnboardingStep,
+): 'done' | 'current' | 'next' {
+  const current = trackIndexOf(step);
+  if (index < current) return 'done';
+  return index === current ? 'current' : 'next';
 }

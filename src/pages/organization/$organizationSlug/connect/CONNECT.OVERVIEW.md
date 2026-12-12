@@ -20,9 +20,17 @@ Before leaving, the sheet stashes `{ organizationSlug, returnTo, kind }` in sess
 
 ## Files
 
-- `connect.route.tsx`, `connect.manifest.ts`, `ConnectPage.tsx` (the sheet), `ConnectStages.tsx`
-  (stage switch).
-- `connect.search.ts` — `validateSearch`: stage, Meta's return, `from` (an in-app path to close to).
-- `connect.api.ts` — start, callback, pick. `connect.model.ts` — error variants, next stage, pick
-  split. `connect-return.ts` — the return stash. `connect.constants.ts` — copy keys, test ids, pacing.
-- `hooks/useConnectFlow/` — the flow. `components/` — one folder per stage plus `StageHeader`.
+The flow itself was promoted to `src/shared/channel-connect/` in L18, because onboarding runs
+the same stages inline in its card (a different page family). This island keeps the sheet.
+
+- `connect.route.tsx`, `connect.manifest.ts`, `ConnectPage.tsx` (the sheet).
+- `connect.search.ts` — `validateSearch`: the shared flow search (`connect-stage.ts`) plus `from`
+  (an in-app path to close to).
+- `connect.constants.ts` — the sheet root's test id (the manifest `testId`).
+- Shared, in `@/shared/channel-connect/`: `connect-api.ts` (start, callback, pick),
+  `connect-model.ts` (error variants, next stage, pick split), `connect-stage.ts` (stages, search
+  validation, Meta's return), `connect-return.ts` (the return stash and `connectHref`),
+  `channel-connect.constants.ts` (copy keys, flow test ids, pacing), `ConnectStages.tsx` (stage
+  switch, with an `inline` variant for onboarding), `useConnectFlow/` (the flow; `prepare`,
+  `ready` and `organizationId` options for onboarding), `components/` (one folder per stage plus
+  `StageHeader`).

@@ -2,6 +2,14 @@ import { useNavigate, useSearch } from '@tanstack/react-router';
 import { useTranslation } from 'react-i18next';
 
 import {
+  CONNECT_KEYS as KEYS,
+  CONNECT_NS,
+  CONNECT_TEST_IDS as IDS,
+} from '@/shared/channel-connect/channel-connect.constants.ts';
+import { connectHref, connectReturnOf } from '@/shared/channel-connect/connect-return.ts';
+import { ConnectStages } from '@/shared/channel-connect/ConnectStages.tsx';
+import { useConnectFlow } from '@/shared/channel-connect/useConnectFlow/index.ts';
+import {
   BottomSheet,
   BottomSheetContent,
   BottomSheetTitle,
@@ -10,15 +18,8 @@ import { X } from '@/shared/icons/index.ts';
 import { notify } from '@/shared/notify/index.ts';
 import { useOrganizationStore } from '@/shared/store/useOrganizationStore/index.ts';
 
-import {
-  CONNECT_KEYS as KEYS,
-  CONNECT_NS,
-  CONNECT_TEST_IDS,
-  CONNECT_TEST_IDS as IDS,
-} from './connect.constants.ts';
+import { CONNECT_PAGE_TEST_IDS } from './connect.constants.ts';
 import { type ConnectStage, validateConnectSearch } from './connect.search.ts';
-import { ConnectStages } from './ConnectStages.tsx';
-import { useConnectFlow } from './hooks/useConnectFlow/index.ts';
 
 /** Stages the sheet may close in (C-product §2.4 #4) — never while Meta's login finishes. */
 const CLOSABLE: ReadonlySet<ConnectStage> = new Set(['intro', 'choose', 'done', 'error']);
@@ -33,7 +34,11 @@ export function ConnectPage() {
   const navigate = useNavigate();
   const search = validateConnectSearch(useSearch({ strict: false }));
   const slug = useOrganizationStore((state) => state.organizationSlug) ?? '';
-  const flow = useConnectFlow(search);
+  const flow = useConnectFlow({
+    search,
+    stageHref: (stage) => connectHref(slug, stage, search.from),
+    returnTo: () => connectReturnOf(slug, search.from),
+  });
   const closable = CLOSABLE.has(flow.stage);
   const home = `/organization/${slug}/automations`;
 
@@ -52,7 +57,7 @@ export function ConnectPage() {
       <BottomSheetContent
         size="menu"
         fullScreenOnPhone
-        data-testid={CONNECT_TEST_IDS.sheet}
+        data-testid={CONNECT_PAGE_TEST_IDS.sheet}
         aria-describedby={undefined}
         className="min-h-[min(38.75rem,88dvh)]"
       >

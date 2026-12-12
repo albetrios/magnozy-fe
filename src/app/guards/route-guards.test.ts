@@ -513,7 +513,7 @@ describe('workspace provision guards', () => {
   it('requireOnboardingWorkspace claims the wizard store before the page renders', async () => {
     const store = useOnboardingStore.getState();
     store.claimForUser('usr_previous');
-    store.patch({ firstName: 'Prev' });
+    store.patch({ workspaceName: 'Prev workspace' });
     store.setStepIndex(2);
 
     vi.mocked(ensureSessionContext).mockResolvedValue({
@@ -528,7 +528,7 @@ describe('workspace provision guards', () => {
     const state = useOnboardingStore.getState();
     expect(state.forUserId).toBe('usr_next');
     expect(state.stepIndex).toBe(0);
-    expect(state.data.firstName).toBe('');
+    expect(state.data.workspaceName).toBe('');
   });
 
   it('requireOnboardingWorkspace redirects away when user already has org memberships', async () => {

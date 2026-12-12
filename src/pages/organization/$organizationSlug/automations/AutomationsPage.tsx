@@ -2,6 +2,7 @@ import { Outlet, useNavigate } from '@tanstack/react-router';
 import { useTranslation } from 'react-i18next';
 
 import { EmptyState, EmptyStateAction } from '@/shared/components/EmptyState/index.ts';
+import { OnboardingLandingLazy } from '@/shared/components/OnboardingLanding/index.ts';
 import { RetryError } from '@/shared/components/RetryError/index.ts';
 import { SkeletonRows } from '@/shared/components/SkeletonRows/index.ts';
 import { useCan } from '@/shared/hooks/useCan/index.ts';
@@ -33,6 +34,8 @@ export function AutomationsPage() {
     >
       <AccountGate base={base} />
       <Outlet />
+      {/* Right after onboarding: confetti and the coach marks (L18). */}
+      <OnboardingLandingLazy />
     </div>
   );
 }

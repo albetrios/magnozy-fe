@@ -1,0 +1,122 @@
+import type { ReactNode } from 'react';
+import { useTranslation } from 'react-i18next';
+
+import {
+  CONNECT_KEYS as KEYS,
+  CONNECT_NS,
+  CONNECT_TEST_IDS as IDS,
+} from '@/shared/channel-connect/channel-connect.constants.ts';
+import { ChooseStage } from '@/shared/channel-connect/components/ChooseStage/index.ts';
+import { DoneStage } from '@/shared/channel-connect/components/DoneStage/index.ts';
+import { ErrorStage } from '@/shared/channel-connect/components/ErrorStage/index.ts';
+import { IntroStage } from '@/shared/channel-connect/components/IntroStage/index.ts';
+import { ProgressStage } from '@/shared/channel-connect/components/ProgressStage/index.ts';
+import { handleOf } from '@/shared/channel-connect/connect-model.ts';
+import type { ConnectFlow } from '@/shared/channel-connect/useConnectFlow/index.ts';
+
+export interface ConnectStagesProps {
+  flow: ConnectFlow;
+  onDifferentLogin: () => void;
+  onOpen: () => void;
+  onClose: () => void;
+  /**
+   * Onboarding's inline variant (L18): "Continue" on Done, "Back" on the error stage, and
+   * the auto-continue line. The intro is the onboarding step's own.
+   */
+  inline?: {
+    continueLabel: string;
+    backLabel: string;
+    status?: ReactNode;
+    onHold?: () => void;
+  };
+}
+
+/** The stage on screen, by `?stage=`. */
+export function ConnectStages({
+  flow,
+  onDifferentLogin,
+  onOpen,
+  onClose,
+  inline,
+}: ConnectStagesProps) {
+  const { t } = useTranslation(CONNECT_NS);
+  const restart = () => void flow.start();
+  switch (flow.stage) {
+    case 'grant':
+      return (
+        <ProgressStage
+          testId={IDS.stage('grant')}
+          kicker={t(KEYS.grant.kicker)}
+          title={t(KEYS.grant.title)}
+          lead={t(KEYS.grant.body)}
+          rows={[
+            { id: 'permission', label: t(KEYS.grant.permission), done: true },
+            { id: 'looking', label: t(KEYS.grant.looking), done: false },
+          ]}
+        />
+      );
+    case 'choose':
+      return (
+        <ChooseStage
+          accounts={flow.result?.accounts ?? []}
+          onAdd={flow.connect}
+          onBack={flow.toIntro}
+          onShareMore={restart}
+        />
+      );
+    case 'connecting': {
+      const handles = flow.connecting.map((id) => {
+        const account = flow.result?.accounts.find(
+          (item) => item.providerAccountId === id,
+        );
+        return handleOf(account ?? { username: null, providerAccountId: id });
+      });
+      const title =
+        handles.length === 1
+          ? t(KEYS.connecting.titleOne, { handle: handles[0] })
+          : t(KEYS.connecting.titleMany, { count: handles.length });
+      return (
+        <ProgressStage
+          testId={IDS.stage('connecting')}
+          kicker={t(KEYS.connecting.kicker)}
+          title={title}
+          rows={handles.map((handle) => ({
+            id: handle,
+            label: `${handle} · ${t(KEYS.connecting.row)}`,
+            done: false,
+          }))}
+        />
+      );
+    }
+    case 'done':
+      return (
+        <DoneStage
+          picked={flow.picked}
+          reconnected={flow.reconnected}
+          later={flow.later}
+          onOpen={onOpen}
+          onAnother={flow.toIntro}
+          onClose={onClose}
+          inline={inline}
+        />
+      );
+    case 'error':
+      return (
+        <ErrorStage
+          kind={flow.failure?.kind ?? 'failed'}
+          handle={flow.failure?.handle}
+          onRetry={restart}
+          onBack={flow.toIntro}
+          backLabel={inline?.backLabel}
+        />
+      );
+    default:
+      return (
+        <IntroStage
+          going={flow.going}
+          onStart={restart}
+          onDifferentLogin={onDifferentLogin}
+        />
+      );
+  }
+}
