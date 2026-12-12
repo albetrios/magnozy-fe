@@ -317,7 +317,6 @@
         "taglineEditor": "Builds and edits automations.",
         "taglineViewer": "Looks, but can't change anything.",
         "members_other": "{{count}} members",
-        "cardAria_other": "{{role}}, {{count}} members",
         "pickLabel": "Roles",
         "whatTitle": "What this role can do: {{role}}",
         "summary": "{{count}} of {{total}} permissions",

@@ -330,8 +330,6 @@
         "taglineViewer": "Looks, but can't change anything.",
         "members_one": "{{count}} member",
         "members_other": "{{count}} members",
-        "cardAria_one": "{{role}}, {{count}} member",
-        "cardAria_other": "{{role}}, {{count}} members",
         "pickLabel": "Roles",
         "whatTitle": "What this role can do: {{role}}",
         "summary": "{{count}} of {{total}} permissions",

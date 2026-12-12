@@ -1,4 +1,4 @@
-import { act, render, screen, waitFor } from '@testing-library/react';
+import { act, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
@@ -6,13 +6,22 @@ import i18n from '@/lib/i18n/i18n.ts';
 import { ensureLocale } from '@/lib/i18n/load-namespace.ts';
 import { HttpError } from '@/shared/errors/HttpError.ts';
 
-const { useSessionsMock, revokeMutateAsync } = vi.hoisted(() => ({
-  useSessionsMock: vi.fn(),
-  revokeMutateAsync: vi.fn(),
-}));
+const { useSessionsMock, revokeMutateAsync, revokeOthersMutateAsync, notifyMock } =
+  vi.hoisted(() => ({
+    useSessionsMock: vi.fn(),
+    revokeMutateAsync: vi.fn(),
+    revokeOthersMutateAsync: vi.fn(),
+    notifyMock: { success: vi.fn(), error: vi.fn(), info: vi.fn() },
+  }));
 vi.mock('@/shared/hooks/useSessions/index.ts', () => ({
   useSessions: useSessionsMock,
   useRevokeSession: () => ({ mutateAsync: revokeMutateAsync }),
+  useRevokeOtherSessions: () => ({ mutateAsync: revokeOthersMutateAsync }),
+}));
+vi.mock('@/shared/notify/index.ts', () => ({ notify: notifyMock }));
+// The page head names the workspace from me/context; this suite is about the list.
+vi.mock('@/shared/hooks/useMeContext/index.ts', () => ({
+  useMeContext: () => ({ data: undefined }),
 }));
 // The re-auth dialog has its own suite — stub it to a button that verifies, so
 // this one exercises the guard wiring rather than the dialog's internals.
@@ -41,7 +50,8 @@ import { AccountSessionsPanel } from './AccountSessionsPanel.tsx';
 const KEYS = SETTINGS_KEYS.panels.sessions;
 
 /** The panel's copy as the bundle renders it — never the English literal. */
-const copy = (key: string, lng = 'en') => i18n.t(key, { ns: SETTINGS_NS, lng });
+const copy = (key: string, lng = 'en', values?: Record<string, unknown>) =>
+  i18n.t(key, { ns: SETTINGS_NS, lng, ...values });
 
 const CURRENT = {
   id: 'ses_current',
@@ -63,6 +73,7 @@ const OTHER = {
 beforeEach(() => {
   vi.resetAllMocks();
   revokeMutateAsync.mockResolvedValue(undefined);
+  revokeOthersMutateAsync.mockResolvedValue(undefined);
 });
 
 afterEach(async () => {
@@ -88,7 +99,13 @@ describe('AccountSessionsPanel', () => {
       isError: false,
     });
     render(<AccountSessionsPanel />);
-    expect(screen.getByText('MacBook Pro')).toBeInTheDocument();
+    // A row is named by device and browser together.
+    expect(screen.getByText('MacBook Pro · Chrome')).toBeInTheDocument();
+    // This device leads the list with "Active now"; the other says when it was last seen.
+    const rows = screen.getAllByTestId('session-row');
+    expect(rows[0]).toHaveTextContent('MacBook Pro · Chrome');
+    expect(rows[0]).toHaveTextContent(copy(KEYS.activeNow));
+    expect(rows[1]?.querySelector('time')).not.toBeNull();
     // `device` is data, the badge is copy — assert the badge through the bundle.
     expect(screen.getByText(copy(KEYS.currentBadge))).toBeInTheDocument();
     // current session has no revoke control; the other one does
@@ -105,7 +122,7 @@ describe('AccountSessionsPanel', () => {
     const user = userEvent.setup();
     render(<AccountSessionsPanel />);
     await user.click(screen.getByTestId('session-revoke-ses_other'));
-    await user.click(screen.getByTestId('confirm-accept'));
+    await user.click(screen.getByTestId('session-revoke-confirm-confirm'));
     await waitFor(() => expect(revokeMutateAsync).toHaveBeenCalledWith('ses_other'));
   });
 
@@ -133,11 +150,12 @@ describe('AccountSessionsPanel', () => {
 
     // Named through the bundle, never "null" or a blank line.
     expect(screen.getByText(copy(KEYS.deviceFallback))).toBeInTheDocument();
-    // The IP survives on its own — no dangling separator where the browser was.
-    expect(screen.getByText(/203\.0\.113\.9/)).toBeInTheDocument();
+    // No "null", and no dangling separator where the browser was.
+    expect(screen.queryByText(/null/)).not.toBeInTheDocument();
+    expect(screen.queryByText(/ · $|^ · /)).not.toBeInTheDocument();
 
     await user.click(screen.getByTestId('session-revoke-ses_cli'));
-    await user.click(screen.getByTestId('confirm-accept'));
+    await user.click(screen.getByTestId('session-revoke-confirm-confirm'));
     await waitFor(() => expect(revokeMutateAsync).toHaveBeenCalledWith('ses_cli'));
   });
 
@@ -164,18 +182,68 @@ describe('AccountSessionsPanel', () => {
     render(<AccountSessionsPanel />);
 
     await user.click(screen.getByTestId('session-revoke-ses_other'));
-    await user.click(screen.getByTestId('confirm-accept'));
+    await user.click(screen.getByTestId('session-revoke-confirm-confirm'));
 
     const prompt = await screen.findByTestId('stub-step-up');
+    // The confirm stays open (busy) under the prompt, so its overlay blocks pointer
+    // events on the page; the stub is clicked directly.
     // Revoking is destructive, so the bootstrap email code must not be offered —
     // meepzo-be would reject that window anyway.
     expect(prompt).toHaveAttribute('data-allow-email', 'false');
 
-    await user.click(prompt);
+    fireEvent.click(prompt);
     // Re-run after verification, against the id captured before the confirm
     // dialog closed and cleared it.
     await waitFor(() => expect(revokeMutateAsync).toHaveBeenCalledTimes(2));
     expect(revokeMutateAsync).toHaveBeenLastCalledWith('ses_other');
+  });
+
+  // L41: "Sign out everywhere else" — confirm with the count, strong step-up,
+  // DELETE /auth/me/sessions, then a toast.
+  it('signs out every other device after a confirm that counts them', async () => {
+    useSessionsMock.mockReturnValue({
+      data: [OTHER, CURRENT, { ...OTHER, id: 'ses_third' }],
+      isLoading: false,
+      isError: false,
+    });
+    const user = userEvent.setup();
+    render(<AccountSessionsPanel />);
+
+    await user.click(screen.getByTestId('sessions-sign-out-others'));
+    expect(
+      screen.getByText(copy(KEYS.othersBody, 'en', { count: 2 })),
+    ).toBeInTheDocument();
+    await user.click(screen.getByTestId('sessions-others-confirm-confirm'));
+
+    await waitFor(() => expect(revokeOthersMutateAsync).toHaveBeenCalledTimes(1));
+    expect(notifyMock.success).toHaveBeenCalledWith(copy(KEYS.othersDone));
+  });
+
+  it('steps up before signing out everywhere else, without the email code', async () => {
+    revokeOthersMutateAsync
+      .mockRejectedValueOnce(
+        new HttpError(
+          'Recent step-up authentication is required',
+          403,
+          '/api/v1/auth/me/sessions',
+          'DELETE',
+        ),
+      )
+      .mockResolvedValueOnce(undefined);
+    useSessionsMock.mockReturnValue({
+      data: [CURRENT, OTHER],
+      isLoading: false,
+      isError: false,
+    });
+    const user = userEvent.setup();
+    render(<AccountSessionsPanel />);
+
+    await user.click(screen.getByTestId('sessions-sign-out-others'));
+    await user.click(screen.getByTestId('sessions-others-confirm-confirm'));
+    const prompt = await screen.findByTestId('stub-step-up');
+    expect(prompt).toHaveAttribute('data-allow-email', 'false');
+    fireEvent.click(prompt);
+    await waitFor(() => expect(revokeOthersMutateAsync).toHaveBeenCalledTimes(2));
   });
 
   // ── SET-20 / SET-21: a failure you can act on, an empty list you can read ──
@@ -228,7 +296,9 @@ describe('AccountSessionsPanel', () => {
     });
     render(<AccountSessionsPanel />);
 
-    expect(screen.getByTestId('empty-state')).toBeInTheDocument();
+    expect(screen.getByTestId('sessions-empty')).toHaveTextContent(copy(KEYS.emptyTitle));
+    // Nobody else to sign out, so the head action is not offered.
+    expect(screen.queryByTestId('sessions-sign-out-others')).not.toBeInTheDocument();
     expect(screen.queryByTestId('sessions-list')).not.toBeInTheDocument();
     expect(screen.queryByTestId('sessions-loading')).not.toBeInTheDocument();
   });
@@ -273,9 +343,8 @@ describe('AccountSessionsPanel', () => {
       const time = container.querySelector('[data-testid="sessions-list"] time');
       expect(time).not.toBeNull();
       const meta = time?.parentElement;
-      expect(meta?.textContent).toContain('Safari');
-      expect(meta?.textContent).toContain('203.0.113.7');
-      expect(meta?.textContent).toContain('active');
+      expect(meta?.textContent).toMatch(/^Last active /);
+      expect(meta?.textContent).not.toContain('<1>');
     });
 
     it('follows the active locale instead of shipping English literals', async () => {
@@ -296,7 +365,7 @@ describe('AccountSessionsPanel', () => {
       });
       render(<AccountSessionsPanel />);
 
-      for (const key of [KEYS.title, KEYS.emptyTitle, KEYS.emptyDescription]) {
+      for (const key of [KEYS.title, KEYS.description, KEYS.emptyTitle]) {
         // A Spanish value that merely copies English would not be a translation.
         expect(copy(key, 'es')).not.toBe(copy(key, 'en'));
         expect(screen.getByText(copy(key, 'es'))).toBeInTheDocument();
@@ -317,7 +386,10 @@ describe('AccountSessionsPanel', () => {
       expect(screen.getByText(copy(KEYS.revokeTitle))).toBeInTheDocument();
       expect(
         screen.getByText(
-          i18n.t(KEYS.revokeDescription, { ns: SETTINGS_NS, device: OTHER.device }),
+          i18n.t(KEYS.revokeDescription, {
+            ns: SETTINGS_NS,
+            device: 'iPhone 15 · Safari',
+          }),
         ),
       ).toBeInTheDocument();
     });

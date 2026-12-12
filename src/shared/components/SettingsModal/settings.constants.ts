@@ -513,7 +513,6 @@ export const SETTINGS_KEYS = {
         taglineEditor: 'panels.roles.page.taglineEditor',
         taglineViewer: 'panels.roles.page.taglineViewer',
         members: 'panels.roles.page.members',
-        cardAria: 'panels.roles.page.cardAria',
         pickLabel: 'panels.roles.page.pickLabel',
         whatTitle: 'panels.roles.page.whatTitle',
         summary: 'panels.roles.page.summary',
