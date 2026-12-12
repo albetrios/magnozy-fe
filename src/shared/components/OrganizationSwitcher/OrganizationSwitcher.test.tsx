@@ -8,7 +8,8 @@ import type { MyInvitation } from '@/shared/tenancy/my-invitations.ts';
 import type * as MyOrganizationSummariesModule from '@/shared/tenancy/my-organization-summaries.ts';
 import { renderWithProviders } from '@/tests/utils/renderWithProviders.tsx';
 
-import { ORG_SWITCH_TOAST_ID, OrganizationSwitcher } from './OrganizationSwitcher.tsx';
+import { OrganizationSwitcher } from './OrganizationSwitcher.tsx';
+import { ORG_SWITCH_TOAST_ID } from './use-organization-switch.ts';
 
 const {
   useMeContextMock,

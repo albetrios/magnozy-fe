@@ -1,0 +1,205 @@
+import { useNavigate } from '@tanstack/react-router';
+import { useState } from 'react';
+import { useTranslation } from 'react-i18next';
+
+import { platformConfig } from '@/core/config/env.ts';
+import { cn } from '@/lib/utils.ts';
+import { logout } from '@/shared/auth/service.ts';
+import {
+  PersonAvatar,
+  personInitials,
+} from '@/shared/components/Cells/PersonAvatar/index.ts';
+import { ResponsivePopover } from '@/shared/components/ResponsivePopover/index.ts';
+import { settingsHash } from '@/shared/components/SettingsModal/settings-hash-grammar.ts';
+import { isSettingsModuleEnabled } from '@/shared/components/SettingsModal/settings-modules.ts';
+import type { AccountSettingsSection } from '@/shared/components/SettingsModal/settings-sections.ts';
+import {
+  type AppIcon,
+  Bug,
+  CircleHelp,
+  LogOut,
+  Mail,
+  Moon,
+  Palette,
+  Shield,
+  Sun,
+  User,
+} from '@/shared/icons/index.ts';
+import {
+  ShellMenuDivider,
+  ShellMenuItem,
+} from '@/shared/layouts/AppLayout/components/ShellMenuItem/index.ts';
+import { LAYOUT_KEYS, LAYOUT_NS } from '@/shared/layouts/layout.constants.ts';
+import { useAuthStore } from '@/shared/store/useAuthStore/index.ts';
+import { useThemeStore } from '@/shared/store/useThemeStore/index.ts';
+import { useUIStore } from '@/shared/store/useUIStore/index.ts';
+
+const keys = LAYOUT_KEYS.app.shell;
+
+/** The You menu's settings rows (H:6686), each behind its module gate. */
+const SETTINGS_ROWS: readonly {
+  section: AccountSettingsSection;
+  icon: AppIcon;
+  labelKey: string;
+  testId: string;
+}[] = [
+  {
+    section: 'profile',
+    icon: User,
+    labelKey: keys.profile,
+    testId: 'user-menu-settings',
+  },
+  {
+    section: 'security',
+    icon: Shield,
+    labelKey: keys.security,
+    testId: 'account-menu-security',
+  },
+  {
+    section: 'notifications',
+    icon: Mail,
+    labelKey: keys.emailNotifications,
+    testId: 'you-menu-notifications',
+  },
+];
+
+/**
+ * Theme: Light / Dark (H:1861–1865). System stays in Settings → Appearance
+ * (D24); while the stored mode is System, neither segment is pressed.
+ */
+function ThemeRow() {
+  const { t } = useTranslation(LAYOUT_NS);
+  const theme = useThemeStore((state) => state.theme);
+  const setTheme = useThemeStore((state) => state.setTheme);
+  const options = [
+    { value: 'light', icon: Sun, label: t(keys.lightMode) },
+    { value: 'dark', icon: Moon, label: t(keys.darkMode) },
+  ] as const;
+  return (
+    <div className="text-body text-muted-foreground flex min-h-11 items-center gap-2.5 px-3 font-semibold">
+      <Palette className="size-4.5 flex-none" aria-hidden />
+      <span className="flex-1">{t(keys.theme)}</span>
+      <div
+        role="group"
+        aria-label={t(keys.theme)}
+        data-slot="pill"
+        className="bg-muted flex flex-none items-center gap-0.5 rounded-full border p-1"
+      >
+        {options.map((option) => (
+          <button
+            key={option.value}
+            type="button"
+            aria-label={option.label}
+            title={option.label}
+            aria-pressed={theme === option.value}
+            onClick={() => setTheme(option.value)}
+            data-testid={`account-menu-theme-${option.value}`}
+            data-slot="pill"
+            className={cn(
+              'flex size-8 cursor-pointer items-center justify-center rounded-full transition-colors',
+              theme === option.value
+                ? 'bg-card text-foreground shadow-(--elevation-control)'
+                : 'text-muted-foreground hover:text-foreground',
+            )}
+          >
+            <option.icon className="size-4" aria-hidden />
+          </button>
+        ))}
+      </div>
+    </div>
+  );
+}
+
+/**
+ * The You button (top right, 44×44, a 32px avatar on mint) and its menu: a
+ * popover from `md` (300 wide, H:1856), a bottom sheet on a phone (D3).
+ * Header (avatar, name, email) · Profile · Security · Email notifications ·
+ * Theme · Appearance & language · Help and shortcuts · Report a bug (D30) ·
+ * Sign out.
+ */
+export function YouMenu() {
+  const { t } = useTranslation(LAYOUT_NS);
+  const navigate = useNavigate();
+  const user = useAuthStore((state) => state.user);
+  const [open, setOpen] = useState(false);
+  const name = user?.name ?? user?.email ?? t(LAYOUT_KEYS.app.userFallback);
+  const initials = personInitials(name);
+
+  const run = (action: () => void) => () => {
+    setOpen(false);
+    action();
+  };
+  const openSettings = (section: AccountSettingsSection) =>
+    void navigate({ to: '.', hash: settingsHash('account', section) });
+
+  return (
+    <ResponsivePopover
+      open={open}
+      onOpenChange={setOpen}
+      label={t(keys.you)}
+      testId="account-menu"
+      trigger={
+        <button
+          type="button"
+          aria-label={t(keys.youLabel, { name })}
+          data-testid="user-menu-trigger"
+          className="hover:bg-muted flex size-11 flex-none cursor-pointer items-center justify-center rounded-lg transition-colors"
+        >
+          <PersonAvatar initials={initials} tone="mint" size="header" />
+        </button>
+      }
+    >
+      <div className="flex items-center gap-3 p-2" data-testid="account-menu-identity">
+        <PersonAvatar initials={initials} tone="mint" size="identity" />
+        <span className="flex min-w-0 flex-1 flex-col">
+          <span className="text-body truncate font-bold">{name}</span>
+          {user?.email ? (
+            <span className="text-muted-foreground text-caption truncate">
+              {user.email}
+            </span>
+          ) : null}
+        </span>
+      </div>
+      <ShellMenuDivider />
+      {SETTINGS_ROWS.filter(({ section }) =>
+        isSettingsModuleEnabled({ scope: 'account', section }),
+      ).map((row) => (
+        <ShellMenuItem
+          key={row.section}
+          icon={row.icon}
+          label={t(row.labelKey)}
+          testId={row.testId}
+          onSelect={run(() => openSettings(row.section))}
+        />
+      ))}
+      {/* A theme-locked deployment (`VITE_THEME_LOCK`) pins the mode. */}
+      {platformConfig.themeLock ? null : <ThemeRow />}
+      <ShellMenuItem
+        icon={Palette}
+        label={t(LAYOUT_KEYS.app.sectionBar.appearanceLanguage)}
+        testId="account-menu-appearance"
+        onSelect={run(() => useUIStore.getState().setAppearanceOpen(true))}
+      />
+      <ShellMenuItem
+        icon={CircleHelp}
+        label={t(keys.helpShortcuts)}
+        testId="account-menu-shortcuts"
+        onSelect={run(() => useUIStore.getState().setShortcutsOpen(true))}
+      />
+      <ShellMenuItem
+        icon={Bug}
+        label={t(keys.reportBug)}
+        testId="you-menu-report-bug"
+        onSelect={run(() => useUIStore.getState().setBugReportOpen(true))}
+      />
+      <ShellMenuDivider />
+      <ShellMenuItem
+        icon={LogOut}
+        tone="danger"
+        label={t(keys.signOut)}
+        testId="logout-button"
+        onSelect={run(() => void logout({ reason: 'logout' }))}
+      />
+    </ResponsivePopover>
+  );
+}

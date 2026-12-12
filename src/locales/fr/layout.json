@@ -143,6 +143,34 @@
       "devices": "Appareils",
       "appearance": "Apparence",
       "appearanceLanguage": "Apparence et langue"
+    },
+    "shell": {
+      "nav": "Principal",
+      "identityLabel": "{{workspace}} · changer d’espace ou de compte",
+      "identityMenu": "Espace de travail et compte",
+      "identitySheet": "Où vous travaillez",
+      "workspaces": "Espaces de travail",
+      "current": "Actuel",
+      "createWorkspace": "Créer un espace de travail",
+      "workspaceSettings": "Paramètres de l’espace",
+      "members": "Membres",
+      "billing": "Facturation",
+      "invitedTo": "Invitation à {{name}}",
+      "viewInvitation": "Voir",
+      "you": "Vous",
+      "youLabel": "Vous : {{name}}",
+      "profile": "Profil",
+      "security": "Sécurité",
+      "emailNotifications": "Notifications par e-mail",
+      "theme": "Thème",
+      "lightMode": "Mode clair",
+      "darkMode": "Mode sombre",
+      "helpShortcuts": "Aide et raccourcis",
+      "reportBug": "Signaler un bug",
+      "signOut": "Se déconnecter",
+      "search": "Rechercher",
+      "newAutomation": "Nouvelle automatisation",
+      "ownersOnly": "Propriétaires uniquement"
     }
   }
 }

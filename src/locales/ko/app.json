@@ -255,6 +255,22 @@
     "sayHint": "“마침표”, “쉼표”, “줄 바꿈” 또는 “방금 거 지워”라고 말해 보세요"
   },
   "sections": {
+    "automations": {
+      "label": "자동화",
+      "description": "저절로 실행되는 답장과 흐름."
+    },
+    "inbox": {
+      "label": "받은편지함",
+      "description": "오디언스와의 대화."
+    },
+    "audience": {
+      "label": "오디언스",
+      "description": "나와 대화한 모든 사람."
+    },
+    "broadcasts": {
+      "label": "브로드캐스트",
+      "description": "여러 사람에게 한 번에 보내는 메시지."
+    },
     "dashboard": {
       "label": "대시보드",
       "description": "아직 아무것도 없습니다. 조직 개요가 여기에 표시됩니다."

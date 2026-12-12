@@ -12,7 +12,7 @@ vi.mock('@/core/http/fetch-client.ts', () => ({
   },
 }));
 vi.mock('@/shared/components/OrganizationSwitcher/index.ts', () => ({
-  OrganizationSwitcher: () => null,
+  useOrganizationSwitch: () => ({ switchingId: null, selectOrg: vi.fn() }),
 }));
 vi.mock('@/shared/hooks/useMeContext/index.ts', () => ({
   useMeContext: () => ({ data: undefined }),
@@ -23,46 +23,48 @@ import { renderWithProviders } from '@/tests/utils/renderWithProviders.tsx';
 
 import { Component as AppLayout } from './AppLayout.tsx';
 
-const { sectionChipMock } = vi.hoisted(() => ({
-  sectionChipMock: vi.fn(),
+const { topNavMock } = vi.hoisted(() => ({
+  topNavMock: vi.fn(),
 }));
-// Swapped so a render throw can be injected into the shell. The section chip is
+// Swapped so a render throw can be injected into the shell. The top nav is
 // deliberately a surface with NO boundary of its own — a throw there reaches
 // the shell boundary this file is about.
-vi.mock('@/shared/layouts/AppLayout/components/SectionChip/index.ts', () => ({
-  SectionChip: () => sectionChipMock() as unknown,
+vi.mock('@/shared/layouts/AppLayout/components/TopNav/index.ts', () => ({
+  TopNav: () => topNavMock() as unknown,
 }));
 
 describe('AppLayout', () => {
   beforeEach(() => {
     vi.resetAllMocks();
-    sectionChipMock.mockReturnValue(null);
+    topNavMock.mockReturnValue(null);
   });
 
-  it('mounts the section bar — the one shell — with its header, main region and tab bar', async () => {
+  it('mounts the top bar — the one shell — with its header, main region and dock', async () => {
     const { findByTestId, queryByTestId, container } = renderWithProviders(<AppLayout />);
 
     expect(await findByTestId('app-layout')).toBeInTheDocument();
     expect(await findByTestId('header')).toBeInTheDocument();
     expect(await findByTestId('main-content')).toBeInTheDocument();
     expect(await findByTestId('mobile-bottom-bar')).toBeInTheDocument();
-    expect(container.querySelector('[data-shell="section-bar"]')).not.toBeNull();
+    expect(container.querySelector('[data-shell="top-bar"]')).not.toBeNull();
     // No sidebar on any viewport (`shell.md`).
     expect(queryByTestId('sidebar')).not.toBeInTheDocument();
   });
 
-  it('exposes the search and the Account menu', async () => {
+  it('exposes the search, the bell and the You menu (D1–D3)', async () => {
     const { findByTestId } = renderWithProviders(<AppLayout />);
 
     expect(await findByTestId('search-trigger')).toBeInTheDocument();
+    expect(await findByTestId('notification-bell')).toBeInTheDocument();
     expect(await findByTestId('user-menu-trigger')).toBeInTheDocument();
+    expect(await findByTestId('identity-button')).toBeInTheDocument();
   });
 
   it('has no accessibility violations', async () => {
     const { container, findByTestId } = renderWithProviders(<AppLayout />);
     await findByTestId('header');
 
-    // The header nav and the phone tab bar are both "Sections"; CSS shows one
+    // The header nav and the phone dock are both "Main"; CSS shows one
     // of them at any width, which jsdom does not apply.
     const results = await axe(container, {
       rules: { 'landmark-unique': { enabled: false } },
@@ -83,7 +85,7 @@ describe('AppLayout', () => {
       // A throw from inside the shell, in a block that has no boundary of its
       // own — without the shell boundary it reaches the route boundary and
       // replaces the entire authenticated application.
-      sectionChipMock.mockImplementation(() => {
+      topNavMock.mockImplementation(() => {
         throw new Error('app shell exploded');
       });
 
@@ -95,7 +97,7 @@ describe('AppLayout', () => {
 
     it('rebuilds the shell on Retry once the cause is gone', async () => {
       const user = userEvent.setup();
-      sectionChipMock.mockImplementation(() => {
+      topNavMock.mockImplementation(() => {
         throw new Error('app shell exploded');
       });
       const { findByTestId, findByRole, queryByTestId } = renderWithProviders(
@@ -103,8 +105,8 @@ describe('AppLayout', () => {
       );
       await findByTestId('app-shell-error');
 
-      sectionChipMock.mockReset();
-      sectionChipMock.mockReturnValue(null);
+      topNavMock.mockReset();
+      topNavMock.mockReturnValue(null);
       await user.click(await findByRole('button', { name: 'Retry' }));
 
       expect(await findByTestId('header')).toBeInTheDocument();

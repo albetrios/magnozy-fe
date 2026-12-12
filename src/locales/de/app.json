@@ -257,6 +257,22 @@
     "sayHint": "Sagen Sie „Punkt“, „Komma“, „neue Zeile“ oder „lösch das“"
   },
   "sections": {
+    "automations": {
+      "label": "Automatisierungen",
+      "description": "Antworten und Abläufe, die von selbst laufen."
+    },
+    "inbox": {
+      "label": "Posteingang",
+      "description": "Gespräche mit deiner Zielgruppe."
+    },
+    "audience": {
+      "label": "Zielgruppe",
+      "description": "Alle, die schon mit dir geschrieben haben."
+    },
+    "broadcasts": {
+      "label": "Broadcasts",
+      "description": "Nachrichten an viele Menschen auf einmal."
+    },
     "dashboard": {
       "label": "Dashboard",
       "description": "Hier ist noch nichts. Hier erscheint die Übersicht deiner Organisation."

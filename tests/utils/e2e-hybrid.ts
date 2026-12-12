@@ -23,7 +23,7 @@ export const LAYOUT_LABELS = {
   search: /^search or jump to/i,
   // The member's name, then what else the avatar carries: pending invitations.
   userMenu: /\S/,
-  accountMenu: /^account$/i,
+  accountMenu: /^you$/i,
   notifications: /notification/i,
   appearanceRow: /^appearance & language$/i,
 } as const;
@@ -245,15 +245,18 @@ export async function expectAppHeaderReady(page: Page): Promise<void> {
 }
 
 /**
- * Opens the Account menu from the avatar. In the section-bar shell it holds
- * what the old header carried: Switch workspace, Appearance, Notifications,
- * Settings and Log out.
+ * Opens the You menu from the avatar (launch shell, D3): Profile, Security,
+ * Email notifications, Theme, Appearance & language, Help and shortcuts,
+ * Report a bug and Sign out. A popover from `md`, a bottom sheet on a phone —
+ * both a dialog named "You".
  */
 export async function openAccountMenu(page: Page): Promise<void> {
   await clickTestId(page, 'user-menu-trigger');
   await expect(page.getByTestId('account-menu')).toBeVisible();
-  // a11y guard: the menu is exposed as "Account".
-  await expect(page.getByRole('menu', { name: LAYOUT_LABELS.accountMenu })).toBeVisible();
+  // a11y guard: the panel is exposed as "You".
+  await expect(
+    page.getByRole('dialog', { name: LAYOUT_LABELS.accountMenu }),
+  ).toBeVisible();
 }
 
 /**
@@ -262,18 +265,17 @@ export async function openAccountMenu(page: Page): Promise<void> {
  */
 export async function openAppearanceDrawer(page: Page): Promise<void> {
   await openAccountMenu(page);
-  // a11y guard: the row is a labelled menu item.
+  // a11y guard: the row is a labelled button.
   await expect(
-    page.getByRole('menuitem', { name: LAYOUT_LABELS.appearanceRow }),
+    page.getByRole('button', { name: LAYOUT_LABELS.appearanceRow }),
   ).toBeVisible();
   await clickTestId(page, 'account-menu-appearance');
   await expect(page.getByTestId('appearance-panel')).toBeVisible({ timeout: 10_000 });
 }
 
-/** Opens the notification center — the Account menu's Notifications row (the section bar has no bell). */
+/** Opens the notification center from the bell before You (D2). */
 export async function openNotificationCenter(page: Page): Promise<void> {
-  await openAccountMenu(page);
-  await clickTestId(page, 'account-menu-notifications');
+  await clickTestId(page, 'notification-bell');
   await expect(page.getByTestId('notification-popover')).toBeVisible();
 }
 
@@ -297,17 +299,15 @@ export async function seedDarkMode(page: Page): Promise<void> {
 }
 
 /**
- * Picks Light, Dark or System from the Account menu's Appearance pills, then
- * closes the menu (a pill keeps it open) and waits for it to be gone.
+ * Picks Light or Dark from the You menu's Theme row (System lives in Settings →
+ * Appearance, D24), then closes the menu (the row keeps it open) and waits for
+ * it to be gone.
  */
-export async function chooseThemeMode(
-  page: Page,
-  mode: 'light' | 'dark' | 'system',
-): Promise<void> {
+export async function chooseThemeMode(page: Page, mode: 'light' | 'dark'): Promise<void> {
   await openAccountMenu(page);
   await clickTestId(page, `account-menu-theme-${mode}`);
   await expect(page.getByTestId(`account-menu-theme-${mode}`)).toHaveAttribute(
-    'aria-checked',
+    'aria-pressed',
     'true',
   );
   await page.keyboard.press('Escape');

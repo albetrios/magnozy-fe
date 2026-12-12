@@ -143,6 +143,34 @@
       "devices": "Devices",
       "appearance": "Appearance",
       "appearanceLanguage": "Appearance & language"
+    },
+    "shell": {
+      "nav": "Main",
+      "identityLabel": "{{workspace}} · switch workspace or account",
+      "identityMenu": "Workspace and account",
+      "identitySheet": "Where you're working",
+      "workspaces": "Workspaces",
+      "current": "Current",
+      "createWorkspace": "Create workspace",
+      "workspaceSettings": "Workspace settings",
+      "members": "Members",
+      "billing": "Billing",
+      "invitedTo": "Invited to {{name}}",
+      "viewInvitation": "View",
+      "you": "You",
+      "youLabel": "You: {{name}}",
+      "profile": "Profile",
+      "security": "Security",
+      "emailNotifications": "Email notifications",
+      "theme": "Theme",
+      "lightMode": "Light mode",
+      "darkMode": "Dark mode",
+      "helpShortcuts": "Help and shortcuts",
+      "reportBug": "Report a bug",
+      "signOut": "Sign out",
+      "search": "Search",
+      "newAutomation": "New automation",
+      "ownersOnly": "Owners only"
     }
   }
 }

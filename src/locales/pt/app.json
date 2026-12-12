@@ -259,6 +259,22 @@
     "sayHint": "Diga “ponto”, “vírgula”, “nova linha” ou “apague isso”"
   },
   "sections": {
+    "automations": {
+      "label": "Automações",
+      "description": "Respostas e fluxos que funcionam sozinhos."
+    },
+    "inbox": {
+      "label": "Caixa de entrada",
+      "description": "Conversas com o seu público."
+    },
+    "audience": {
+      "label": "Público",
+      "description": "Todas as pessoas que falaram com você."
+    },
+    "broadcasts": {
+      "label": "Transmissões",
+      "description": "Mensagens enviadas para muitas pessoas de uma vez."
+    },
     "dashboard": {
       "label": "Painel",
       "description": "Ainda não há nada aqui. A visão geral da sua organização aparecerá aqui."

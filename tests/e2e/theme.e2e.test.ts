@@ -58,7 +58,14 @@ test.describe('Theme mode', () => {
   test('system mode follows the OS prefers-color-scheme', async ({ page }) => {
     const html = page.locator('html');
 
-    await chooseThemeMode(page, 'system');
+    // System is chosen in Settings → Appearance (D24), not the You menu: seed it.
+    await page.evaluate(() =>
+      localStorage.setItem(
+        'theme-preference',
+        JSON.stringify({ state: { theme: 'system' }, version: 9 }),
+      ),
+    );
+    await page.reload();
 
     // In system mode the applied theme tracks the emulated OS preference live
     // (useThemeStore re-applies on the matchMedia 'change' event).

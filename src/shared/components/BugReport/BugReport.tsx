@@ -49,6 +49,7 @@ import {
 import { Bug, Send, X } from '@/shared/icons/index.ts';
 import { useAuthStore } from '@/shared/store/useAuthStore/index.ts';
 import { useLocaleStore } from '@/shared/store/useLocaleStore/index.ts';
+import { useUIStore } from '@/shared/store/useUIStore/index.ts';
 
 import {
   BUG_REPORT_KEYS,
@@ -369,17 +370,24 @@ function BugReportPanel({ onClose }: { onClose: () => void }) {
  */
 export function BugReport() {
   const { t } = useTranslation(BUG_REPORT_NS);
-  const [open, setOpen] = useState(false);
+  const open = useUIStore((state) => state.bugReportOpen);
+  const setOpen = useUIStore((state) => state.setBugReportOpen);
   const focusDescription = useCallback((event: Event) => {
     event.preventDefault();
     document.getElementById(DESCRIPTION_ID)?.focus();
   }, []);
-  const close = useCallback(() => setOpen(false), []);
+  const close = useCallback(() => setOpen(false), [setOpen]);
   const triggerLabel = t(BUG_REPORT_KEYS.trigger);
 
   return (
     <Popover open={open} onOpenChange={setOpen}>
-      <div data-slot="feedback-trigger" className="fixed z-40">
+      {/* Below `md` the corner belongs to the dock and the notices: the button hides (kept in
+          the layout as the panel's anchor) and the You menu opens the panel (D30). */}
+      <div
+        data-slot="feedback-trigger"
+        data-open={open || undefined}
+        className="fixed z-40 max-md:not-data-open:invisible"
+      >
         {/* Icon only (D18): the name is the button's aria-label, and the tooltip on hover. */}
         <TooltipProvider>
           <Tooltip>

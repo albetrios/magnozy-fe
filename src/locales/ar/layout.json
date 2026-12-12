@@ -143,6 +143,34 @@
       "devices": "الأجهزة",
       "appearance": "المظهر",
       "appearanceLanguage": "المظهر واللغة"
+    },
+    "shell": {
+      "nav": "الرئيسية",
+      "identityLabel": "{{workspace}} · تبديل مساحة العمل أو الحساب",
+      "identityMenu": "مساحة العمل والحساب",
+      "identitySheet": "أين تعمل الآن",
+      "workspaces": "مساحات العمل",
+      "current": "الحالية",
+      "createWorkspace": "إنشاء مساحة عمل",
+      "workspaceSettings": "إعدادات مساحة العمل",
+      "members": "الأعضاء",
+      "billing": "الفوترة",
+      "invitedTo": "دعوة إلى {{name}}",
+      "viewInvitation": "عرض",
+      "you": "أنت",
+      "youLabel": "أنت: {{name}}",
+      "profile": "الملف الشخصي",
+      "security": "الأمان",
+      "emailNotifications": "إشعارات البريد الإلكتروني",
+      "theme": "المظهر",
+      "lightMode": "الوضع الفاتح",
+      "darkMode": "الوضع الداكن",
+      "helpShortcuts": "المساعدة والاختصارات",
+      "reportBug": "الإبلاغ عن خطأ",
+      "signOut": "تسجيل الخروج",
+      "search": "بحث",
+      "newAutomation": "أتمتة جديدة",
+      "ownersOnly": "للمالكين فقط"
     }
   }
 }

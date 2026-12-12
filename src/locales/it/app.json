@@ -259,6 +259,22 @@
     "sayHint": "Di’ «punto», «virgola», «a capo» o «cancella questo»"
   },
   "sections": {
+    "automations": {
+      "label": "Automazioni",
+      "description": "Risposte e flussi che funzionano da soli."
+    },
+    "inbox": {
+      "label": "Posta in arrivo",
+      "description": "Le conversazioni con il tuo pubblico."
+    },
+    "audience": {
+      "label": "Pubblico",
+      "description": "Tutte le persone che ti hanno scritto."
+    },
+    "broadcasts": {
+      "label": "Broadcast",
+      "description": "Messaggi inviati a molte persone in una volta."
+    },
     "dashboard": {
       "label": "Dashboard",
       "description": "Non c'è ancora nulla. Qui comparirà la panoramica della tua organizzazione."

@@ -143,6 +143,34 @@
       "devices": "डिवाइस",
       "appearance": "दिखावट",
       "appearanceLanguage": "दिखावट और भाषा"
+    },
+    "shell": {
+      "nav": "मुख्य",
+      "identityLabel": "{{workspace}} · वर्कस्पेस या खाता बदलें",
+      "identityMenu": "वर्कस्पेस और खाता",
+      "identitySheet": "आप कहाँ काम कर रहे हैं",
+      "workspaces": "वर्कस्पेस",
+      "current": "मौजूदा",
+      "createWorkspace": "वर्कस्पेस बनाएँ",
+      "workspaceSettings": "वर्कस्पेस सेटिंग्स",
+      "members": "सदस्य",
+      "billing": "बिलिंग",
+      "invitedTo": "{{name}} में आमंत्रण",
+      "viewInvitation": "देखें",
+      "you": "आप",
+      "youLabel": "आप: {{name}}",
+      "profile": "प्रोफ़ाइल",
+      "security": "सुरक्षा",
+      "emailNotifications": "ईमेल सूचनाएँ",
+      "theme": "थीम",
+      "lightMode": "लाइट मोड",
+      "darkMode": "डार्क मोड",
+      "helpShortcuts": "मदद और शॉर्टकट",
+      "reportBug": "बग की रिपोर्ट करें",
+      "signOut": "साइन आउट",
+      "search": "खोजें",
+      "newAutomation": "नया ऑटोमेशन",
+      "ownersOnly": "केवल मालिक"
     }
   }
 }

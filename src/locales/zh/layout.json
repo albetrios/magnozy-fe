@@ -143,6 +143,34 @@
       "devices": "设备",
       "appearance": "外观",
       "appearanceLanguage": "外观与语言"
+    },
+    "shell": {
+      "nav": "主导航",
+      "identityLabel": "{{workspace}} · 切换工作区或账号",
+      "identityMenu": "工作区和账号",
+      "identitySheet": "你正在使用的工作区",
+      "workspaces": "工作区",
+      "current": "当前",
+      "createWorkspace": "创建工作区",
+      "workspaceSettings": "工作区设置",
+      "members": "成员",
+      "billing": "账单",
+      "invitedTo": "受邀加入 {{name}}",
+      "viewInvitation": "查看",
+      "you": "你",
+      "youLabel": "你：{{name}}",
+      "profile": "个人资料",
+      "security": "安全",
+      "emailNotifications": "邮件通知",
+      "theme": "主题",
+      "lightMode": "浅色模式",
+      "darkMode": "深色模式",
+      "helpShortcuts": "帮助和快捷键",
+      "reportBug": "报告问题",
+      "signOut": "退出登录",
+      "search": "搜索",
+      "newAutomation": "新建自动化",
+      "ownersOnly": "仅限所有者"
     }
   }
 }

@@ -143,6 +143,34 @@
       "devices": "デバイス",
       "appearance": "外観",
       "appearanceLanguage": "外観と言語"
+    },
+    "shell": {
+      "nav": "メイン",
+      "identityLabel": "{{workspace}} · ワークスペースまたはアカウントを切り替え",
+      "identityMenu": "ワークスペースとアカウント",
+      "identitySheet": "作業中の場所",
+      "workspaces": "ワークスペース",
+      "current": "現在",
+      "createWorkspace": "ワークスペースを作成",
+      "workspaceSettings": "ワークスペース設定",
+      "members": "メンバー",
+      "billing": "請求",
+      "invitedTo": "{{name}} への招待",
+      "viewInvitation": "表示",
+      "you": "あなた",
+      "youLabel": "あなた: {{name}}",
+      "profile": "プロフィール",
+      "security": "セキュリティ",
+      "emailNotifications": "メール通知",
+      "theme": "テーマ",
+      "lightMode": "ライトモード",
+      "darkMode": "ダークモード",
+      "helpShortcuts": "ヘルプとショートカット",
+      "reportBug": "不具合を報告",
+      "signOut": "サインアウト",
+      "search": "検索",
+      "newAutomation": "新しい自動化",
+      "ownersOnly": "オーナーのみ"
     }
   }
 }

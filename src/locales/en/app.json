@@ -257,6 +257,22 @@
     "sayHint": "Say “full stop”, “comma”, “new line” or “scratch that”"
   },
   "sections": {
+    "automations": {
+      "label": "Automations",
+      "description": "Replies and flows that run on their own."
+    },
+    "inbox": {
+      "label": "Inbox",
+      "description": "Conversations with your audience."
+    },
+    "audience": {
+      "label": "Audience",
+      "description": "Everyone who has talked to you."
+    },
+    "broadcasts": {
+      "label": "Broadcasts",
+      "description": "Messages sent to many people at once."
+    },
     "dashboard": {
       "label": "Dashboard",
       "description": "Nothing here yet. Your organization's overview will appear here."

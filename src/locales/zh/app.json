@@ -255,6 +255,22 @@
     "sayHint": "可以说“句号”“逗号”“换行”或“删掉刚才那句”"
   },
   "sections": {
+    "automations": {
+      "label": "自动化",
+      "description": "自动运行的回复和流程。"
+    },
+    "inbox": {
+      "label": "收件箱",
+      "description": "与受众的对话。"
+    },
+    "audience": {
+      "label": "受众",
+      "description": "所有与你交流过的人。"
+    },
+    "broadcasts": {
+      "label": "群发",
+      "description": "一次发送给许多人的消息。"
+    },
     "dashboard": {
       "label": "仪表板",
       "description": "这里还没有内容。你的组织概览将显示在这里。"

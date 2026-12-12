@@ -5,8 +5,8 @@ import { fileURLToPath } from 'node:url';
 import { describe, expect, it } from 'vitest';
 
 /**
- * The phone bottom stack (KICKOFF §3.5, D30) is a stylesheet contract: the tab
- * bar, a notice pill and a floating "New" each publish a height in
+ * The phone bottom stack (KICKOFF §3.5, D30) is a stylesheet contract: the dock
+ * (launch §3.2), a notice pill and a floating "New" each publish a height in
  * `index.css`, and whatever floats above them adds it. jsdom cannot evaluate
  * `:has()` or media queries, so — like `theme/radius-shape-css.test.ts` — this
  * reads the source, comments stripped so a rule quoted in prose cannot pass.
@@ -44,15 +44,13 @@ function declarations(selector: string, media?: string): string {
 const PHONE = '(max-width: 47.9375rem) {\n  :root:has';
 
 describe('phone bottom stack (index.css)', () => {
-  it('the floating tab bar declares its geometry and reserves its top edge below md, nothing from md', () => {
+  it('the dock declares its geometry and reserves its top edge below md, nothing from md', () => {
     const bar = declarations(":root:has([data-slot='mobile-nav'])").replace(/\s+/g, ' ');
-    expect(bar).toContain('--tab-bar-height: 3.875rem');
-    expect(bar).toContain(
-      '--tab-bar-gap: max(0.75rem, calc(env(safe-area-inset-bottom, 0px) - 0.75rem))',
-    );
+    expect(bar).toContain('--tab-bar-height: 4rem');
+    expect(bar).toContain('--tab-bar-gap: 0.625rem');
     // Its top edge less the inset — every consumer adds the inset itself.
     expect(bar).toContain(
-      '--floating-bottom-offset: calc( var(--tab-bar-gap) + var(--tab-bar-height) - env(safe-area-inset-bottom, 0px) )',
+      '--floating-bottom-offset: calc(var(--tab-bar-gap) + var(--tab-bar-height))',
     );
     expect(
       declarations(":root:has([data-slot='mobile-nav'])", '(min-width: 48rem)'),
@@ -73,53 +71,24 @@ describe('phone bottom stack (index.css)', () => {
     );
   });
 
-  it('draws the capsule as glass on tokens, with no colour mixed', () => {
-    const capsule = declarations(
-      "[data-slot='mobile-nav'] > [data-slot='floating-edge']",
-    );
-    expect(capsule).toContain('bottom: var(--tab-bar-gap)');
-    expect(capsule).toContain('height: var(--tab-bar-height)');
-    expect(capsule).toContain('backdrop-filter: blur(24px) saturate(1.5)');
-    expect(capsule).toContain('outline-offset: -1px');
-    // The glass is the capsule's own `::before` at 72%, over a blurred backdrop
-    // (the first `::before` rule is the one it shares with the nav's fade).
-    expect(rules).toContain(
-      "[data-slot='mobile-nav'] > [data-slot='floating-edge']::before {\n  opacity: 0.72;",
-    );
+  it('sits 10px plus the safe area off the bottom and steps aside for a [data-hide-dock] screen', () => {
     expect(
-      declarations(".dark [data-slot='mobile-nav'] > [data-slot='floating-edge']"),
-    ).toContain('--glass: var(--color-muted)');
-    // Every `color-mix()` ships twice (a hex fallback plus an @supports copy).
-    const bar = rules.slice(
-      rules.indexOf("[data-slot='mobile-nav'] {"),
-      rules.indexOf("[dir='rtl'] [data-lens]"),
-    );
-    expect(bar).not.toContain('color-mix(');
+      declarations("[data-slot='mobile-nav'] > [data-slot='dock']").replace(/\s+/g, ' '),
+    ).toContain('bottom: calc(var(--tab-bar-gap) + env(safe-area-inset-bottom, 0px))');
+    expect(
+      declarations(":root:has([data-hide-dock]) [data-slot='mobile-nav']"),
+    ).toContain('display: none');
   });
 
-  it('places the lens a fifth of the bar per slot, mirrored for right-to-left', () => {
-    const lens = declarations('[data-lens]');
-    expect(lens).toContain('width: calc(20% - 0.1rem)');
-    expect(lens).toContain('translate: calc(var(--lens, 0) * 100%)');
-    // A glide, like every glide: 240ms on the strong ease-in-out (change-motion-consistency).
-    expect(lens).toContain('transition: 240ms var(--ease-in-out-strong)');
-    expect(declarations("[dir='rtl'] [data-lens]")).toContain(
-      'translate: calc(var(--lens, 0) * -100%)',
+  it('compacts on scroll: labels fold, items 44px, the "+" 48px', () => {
+    expect(declarations("[data-compact] [data-slot='dock-label']")).toContain(
+      'max-height: 0',
     );
-    for (const step of [1, 2, 3, 4]) {
-      expect(declarations(`[data-lens='${step}']`)).toContain(`--lens: ${step}`);
-    }
-  });
-
-  it('dips a pressed slot only when motion is allowed — 95% over 160ms on the strong ease-out', () => {
-    expect(
-      declarations(
-        "[data-slot='mobile-nav'] :active > [data-slot='tab-content']",
-        '(prefers-reduced-motion: no-preference)',
-      ),
-    ).toContain('scale: 0.95');
-    expect(declarations("[data-slot='tab-content']")).toContain(
-      'transition: scale 160ms var(--ease-out-strong)',
+    expect(declarations("[data-compact] [data-slot='dock-item']")).toContain(
+      'min-height: 2.75rem',
+    );
+    expect(declarations("[data-compact] [data-slot='dock-new']")).toContain(
+      'width: 3rem',
     );
   });
 

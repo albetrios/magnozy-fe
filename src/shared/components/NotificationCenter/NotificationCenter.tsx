@@ -1,5 +1,5 @@
 import { useNavigate } from '@tanstack/react-router';
-import { type ReactNode, useRef, useState } from 'react';
+import { useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
 import { cn } from '@/lib/utils.ts';
@@ -7,16 +7,11 @@ import type { Notification } from '@/shared/api/notification-contracts.ts';
 import { TONE_CLASSES } from '@/shared/app/app-tones.ts';
 import { TonePill } from '@/shared/components/Cells/TonePill/index.ts';
 import { EmptyState } from '@/shared/components/EmptyState/index.ts';
+import { ResponsivePopover } from '@/shared/components/ResponsivePopover/index.ts';
 import { RetryError } from '@/shared/components/RetryError/index.ts';
 import { settingsHash } from '@/shared/components/SettingsModal/settings-hash-grammar.ts';
 import { SkeletonBar } from '@/shared/components/SkeletonRows/index.ts';
 import { Button } from '@/shared/components/ui/button.tsx';
-import {
-  Popover,
-  PopoverAnchor,
-  PopoverContent,
-  PopoverTrigger,
-} from '@/shared/components/ui/popover.tsx';
 import { useAppClock } from '@/shared/hooks/useAppClock/index.ts';
 import {
   useMarkAllNotificationsRead,
@@ -62,7 +57,7 @@ function UnreadBadge({ unread }: { unread: number }) {
   return (
     <span
       data-slot="pill"
-      className="bg-primary text-primary-foreground text-tiny absolute -end-0.5 -top-0.5 flex h-4 min-w-4 items-center justify-center rounded-full px-1 font-semibold tabular-nums"
+      className="bg-count-unread text-count-foreground text-tiny absolute end-0.5 top-0.5 flex h-4.5 min-w-4.5 items-center justify-center rounded-full px-1 font-bold tabular-nums"
       data-testid="notification-badge"
     >
       {unread > 9 ? '9+' : unread}
@@ -203,24 +198,20 @@ function NotificationInbox({
 }
 
 /**
- * Notification center — header bell with an unread badge that opens a **popover**
- * inbox. Each row carries a category glyph (tinted while unread), title, body, and
- * locale-formatted time; unread rows mark themselves read on click. Data: useNotifications.
+ * Notification center — the 44px bell before You (D2) with its pink unread
+ * count, opening the inbox as a popover from `md` and a bottom sheet on a
+ * phone ({@link ResponsivePopover}). Each row carries a category glyph
+ * (tinted while unread), title, body, and locale-formatted time; unread rows
+ * mark themselves read on click. Data: useNotifications.
  */
 export function NotificationCenter({
   open: openProp,
   onOpenChange,
-  children,
 }: {
-  /** Controlled open state — a shell with no bell opens the inbox from a menu row. */
+  /** Controlled open state (a shortcut or a menu row can open the inbox). */
   open?: boolean;
   onOpenChange?: (open: boolean) => void;
-  /**
-   * The element the inbox anchors to INSTEAD of the bell (the section bar has
-   * no bell: its Account menu row opens the inbox under the avatar).
-   */
-  children?: ReactNode;
-}) {
+} = {}) {
   const { t } = useTranslation(LAYOUT_NS);
   const [openState, setOpenState] = useState(false);
   const open = openProp ?? openState;
@@ -255,89 +246,81 @@ export function NotificationCenter({
     });
   }
 
+  const label =
+    unread > 0
+      ? t(LAYOUT_KEYS.app.notifications.ariaWithUnread, { count: unread })
+      : t(LAYOUT_KEYS.app.notifications.ariaDefault);
+
   return (
-    <Popover open={open} onOpenChange={setOpen}>
-      {children === undefined ? (
-        <PopoverTrigger asChild>
-          <Button
-            variant="ghost"
-            size="icon"
-            className="relative"
-            aria-label={
-              unread > 0
-                ? t(LAYOUT_KEYS.app.notifications.ariaWithUnread, { count: unread })
-                : t(LAYOUT_KEYS.app.notifications.ariaDefault)
-            }
-            data-testid="notification-bell"
-          >
-            <Bell className="h-4 w-4" />
-            <UnreadBadge unread={unread} />
-          </Button>
-        </PopoverTrigger>
-      ) : (
-        <PopoverAnchor asChild>{children}</PopoverAnchor>
-      )}
-
-      <PopoverContent
-        align="end"
-        sideOffset={8}
-        collisionPadding={8}
-        // A design popover (the Team / Contact card's frame, `_patterns.md:216`):
-        // 12px corners, the panel elevation, a hairline head and a canvas foot.
-        className="data-[state=open]:animate-dropdown-in w-88 max-w-[calc(100vw-1rem)] overflow-hidden rounded-xl p-0"
-        data-testid="notification-popover"
-      >
-        <div className="flex items-center justify-between gap-2 border-b px-3.5 py-3">
-          <div className="flex min-w-0 items-center gap-2">
-            <p className="text-field leading-[1.3] font-semibold">
-              {t(LAYOUT_KEYS.app.notifications.title)}
-            </p>
-            {unread > 0 ? (
-              <TonePill tone="inverse" size="xs" className="tabular-nums">
-                {t(LAYOUT_KEYS.app.notifications.newBadge, { count: unread })}
-              </TonePill>
-            ) : null}
-          </div>
-          <MarkAllReadButton
-            count={items?.length ?? 0}
-            unread={unread}
-            pending={markAll.isPending}
-            onMarkAll={() => markAll.mutate()}
-          />
+    <ResponsivePopover
+      open={open}
+      onOpenChange={setOpen}
+      label={t(LAYOUT_KEYS.app.notifications.title)}
+      testId="notification-popover"
+      className="w-88 overflow-hidden p-0"
+      trigger={
+        <button
+          type="button"
+          aria-label={label}
+          data-testid="notification-bell"
+          className="hover:bg-muted text-foreground relative flex size-11 flex-none cursor-pointer items-center justify-center rounded-md transition-colors"
+        >
+          <Bell className="size-5" aria-hidden />
+          <UnreadBadge unread={unread} />
+        </button>
+      }
+    >
+      <div className="flex items-center justify-between gap-2 border-b px-3.5 py-3">
+        <div className="flex min-w-0 items-center gap-2">
+          {/* The phone sheet carries the title in its own header. */}
+          <p className="text-field leading-[1.3] font-semibold max-md:hidden">
+            {t(LAYOUT_KEYS.app.notifications.title)}
+          </p>
+          {unread > 0 ? (
+            <TonePill tone="inverse" size="xs" className="tabular-nums">
+              {t(LAYOUT_KEYS.app.notifications.newBadge, { count: unread })}
+            </TonePill>
+          ) : null}
         </div>
-
-        <NotificationInbox
-          items={items}
-          isLoading={isLoading}
-          isError={isError}
-          isFetching={isFetching}
-          onRetry={() => {
-            void refetch();
-          }}
-          onItemClick={handleItemClick}
+        <MarkAllReadButton
+          count={items?.length ?? 0}
+          unread={unread}
+          pending={markAll.isPending}
+          onMarkAll={() => markAll.mutate()}
         />
+      </div>
 
-        {items && items.length > 0 ? (
-          <div className="bg-canvas border-t p-1.5">
-            <button
-              type="button"
-              data-slot="menu-item"
-              onClick={() => {
-                setOpen(false);
-                void navigate({
-                  to: '.',
-                  hash: settingsHash('account', 'notifications'),
-                });
-              }}
-              className="text-muted-foreground-strong hover:text-foreground hover:bg-muted text-caption flex w-full items-center justify-center gap-1.5 rounded-lg py-2 font-medium transition-colors outline-none"
-              data-testid="notification-settings-link"
-            >
-              <Settings className="size-3.5" aria-hidden="true" />
-              {t(LAYOUT_KEYS.app.notifications.settingsLink)}
-            </button>
-          </div>
-        ) : null}
-      </PopoverContent>
-    </Popover>
+      <NotificationInbox
+        items={items}
+        isLoading={isLoading}
+        isError={isError}
+        isFetching={isFetching}
+        onRetry={() => {
+          void refetch();
+        }}
+        onItemClick={handleItemClick}
+      />
+
+      {items && items.length > 0 ? (
+        <div className="bg-canvas border-t p-1.5">
+          <button
+            type="button"
+            data-slot="menu-item"
+            onClick={() => {
+              setOpen(false);
+              void navigate({
+                to: '.',
+                hash: settingsHash('account', 'notifications'),
+              });
+            }}
+            className="text-muted-foreground-strong hover:text-foreground hover:bg-muted text-caption flex w-full items-center justify-center gap-1.5 rounded-lg py-2 font-medium transition-colors outline-none"
+            data-testid="notification-settings-link"
+          >
+            <Settings className="size-3.5" aria-hidden="true" />
+            {t(LAYOUT_KEYS.app.notifications.settingsLink)}
+          </button>
+        </div>
+      ) : null}
+    </ResponsivePopover>
   );
 }

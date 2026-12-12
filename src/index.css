@@ -225,6 +225,9 @@
   --color-link: oklch(0.372 0.154 285);
   --color-link-hover: oklch(0.496 0.217 283.6);
   --color-hard: oklch(0.145 0 0);
+  /* The night surface: the phone dock and the identity menu's plan card (H:1199, H:1838). */
+  --color-night: oklch(0.227 0.048 295.2);
+  --color-night-foreground: oklch(1 0 0);
   --color-presence-online: oklch(0.65 0.14 150);
 
   /* Section tones — one per nav section. bg + ink (`-foreground`) + line
@@ -809,6 +812,8 @@
   --color-link: oklch(0.372 0.154 285);
   --color-link-hover: oklch(0.496 0.217 283.6);
   --color-hard: oklch(0.227 0.048 295.2);
+  --color-night: oklch(0.227 0.048 295.2);
+  --color-night-foreground: oklch(1 0 0);
   /* Elevation (launch preset, H:254, H:1054–1057, H:1133, H:2385; KICKOFF §3.1):
      flat rows and cards (`--elev-row` none — a border carries the edge), the
      `pop` shadow on menus and popovers, the `dialog` shadow on dialogs and
@@ -906,6 +911,8 @@
     --color-link: oklch(0.908 0.051 297.7);
     --color-link-hover: oklch(0.834 0.093 295.4);
     --color-hard: oklch(0 0 0);
+    --color-night: oklch(0.15 0.03 296);
+    --color-night-foreground: oklch(0.968 0.01 305.4);
     --elevation-panel: 0 10px 30px oklch(0 0 0 / 0.45);
     --elevation-menu: 0 10px 30px oklch(0 0 0 / 0.45);
     --elevation-tray: 0 10px 30px oklch(0 0 0 / 0.45);
@@ -1654,95 +1661,54 @@
    without a tab bar (login, onboarding) reserves nothing. The tab bar is
    `md:hidden`, so the reservation ends at the same breakpoint. */
 :root:has([data-slot='mobile-nav']) {
-  /* The floating capsule (change-floating-tab-bar): 62px tall, lifted 12px off
-     the bottom — or, over a home indicator, the safe-area inset less 12px, the
-     way the iPhone tab bar sits over it. The bar reads both. */
-  --tab-bar-height: 3.875rem;
-  --tab-bar-gap: max(0.75rem, calc(env(safe-area-inset-bottom, 0px) - 0.75rem));
-  /* The capsule's top edge less the inset: each consumer adds
+  /* The dock (launch H:1199–1213, H:1709–1720): 64px tall (52px items plus
+     6px padding), 10px off the bottom plus the safe area. Its raised "+"
+     rises above it and reserves nothing. */
+  --tab-bar-height: 4rem;
+  --tab-bar-gap: 0.625rem;
+  /* The dock's top edge less the inset: each consumer adds
      env(safe-area-inset-bottom) itself. */
-  --floating-bottom-offset: calc(
-    var(--tab-bar-gap) + var(--tab-bar-height) - env(safe-area-inset-bottom, 0px)
-  );
+  --floating-bottom-offset: calc(var(--tab-bar-gap) + var(--tab-bar-height));
 }
 @media (min-width: 48rem) {
   :root:has([data-slot='mobile-nav']) {
     --floating-bottom-offset: 0rem;
   }
 }
-/* The bar itself. Its material is drawn here rather than in utilities: one
-   rule is a fraction of the first-paint CSS the utility set costs (`pnpm
-   size`), and it mixes no colour (each `color-mix()` ships twice). Tokens
-   only, so every preset and dark mode follow. The nav's `::before` is the
-   scroll-edge fade (the nav takes no taps); the capsule is glass — a blurred
-   backdrop under its `::before` at 72%, which carries a top sheen — with an
-   inset hairline that takes none of the slots' 54px. In dark the card is the
-   page colour, so the glass lifts to the muted surface. */
-[data-slot='mobile-nav'] {
-  height: calc(var(--tab-bar-gap) + var(--tab-bar-height) + 1.5rem);
+/* The dock: the night surface, radius 24, five columns with the raised "+"
+   in the middle (68px). A screen that needs the whole height (an open inbox
+   conversation, audience select mode) renders a `[data-hide-dock]` element
+   and the dock steps aside. */
+[data-slot='mobile-nav'] > [data-slot='dock'] {
+  bottom: calc(var(--tab-bar-gap) + env(safe-area-inset-bottom, 0px));
+  min-height: var(--tab-bar-height);
 }
-[data-slot='mobile-nav']::before,
-[data-slot='mobile-nav'] > [data-slot='floating-edge']::before {
-  content: '';
-  position: absolute;
-  inset: 0;
-  opacity: 0.9;
-  background: linear-gradient(transparent, var(--color-background));
+:root:has([data-hide-dock]) [data-slot='mobile-nav'] {
+  display: none;
 }
-[data-slot='mobile-nav'] > [data-slot='floating-edge'] {
-  --glass: var(--color-card);
-  --glass-sheen: var(--color-card);
-  bottom: var(--tab-bar-gap);
-  height: var(--tab-bar-height);
-  outline: 1px solid var(--color-border);
-  outline-offset: -1px;
-  -webkit-backdrop-filter: blur(24px) saturate(1.5);
-  backdrop-filter: blur(24px) saturate(1.5);
+/* Compact on scroll (H:4824–4834): labels fold away, items drop to 44px and
+   the "+" to 48px. Reduced motion lands at once (the global block). */
+[data-slot='dock-label'],
+[data-slot='dock-item'],
+[data-slot='dock-new'] {
+  transition:
+    max-height 200ms var(--ease-pastel),
+    min-height 200ms var(--ease-pastel),
+    width 200ms var(--ease-pastel),
+    height 200ms var(--ease-pastel),
+    opacity 200ms var(--ease-pastel);
 }
-[data-slot='mobile-nav'] > [data-slot='floating-edge']::before {
-  opacity: 0.72;
-  background: linear-gradient(var(--glass-sheen), var(--glass) 33%);
+[data-compact] [data-slot='dock-label'] {
+  max-height: 0;
+  opacity: 0;
 }
-.dark [data-slot='mobile-nav'] > [data-slot='floating-edge'] {
-  --glass: var(--color-muted);
-  --glass-sheen: var(--color-muted-strong);
-  outline-color: var(--color-border-strong);
+[data-compact] [data-slot='dock-item'] {
+  min-height: 2.75rem;
 }
-/* The selection lens: a fifth of the bar per slot (`data-lens`), mirrored for
-   right-to-left, travelling like every glide — 240ms on the strong ease-in-out.
-   Reduced motion cuts the transition (below), so it lands at once. */
-[data-lens] {
-  inset-block: 0.25rem;
-  inset-inline-start: 0.25rem;
-  width: calc(20% - 0.1rem);
-  translate: calc(var(--lens, 0) * 100%);
-  /* translate, the tone's crossfade and the fade-out alike. */
-  transition: 240ms var(--ease-in-out-strong);
-}
-[dir='rtl'] [data-lens] {
-  translate: calc(var(--lens, 0) * -100%);
-}
-[data-lens='1'] {
-  --lens: 1;
-}
-[data-lens='2'] {
-  --lens: 2;
-}
-[data-lens='3'] {
-  --lens: 3;
-}
-[data-lens='4'] {
-  --lens: 4;
-}
-/* A pressed slot's icon and label dip to 95% and spring back — the press
-   every pressable has, a step deeper for a small icon target. */
-[data-slot='tab-content'] {
-  transition: scale 160ms var(--ease-out-strong);
-}
-@media (prefers-reduced-motion: no-preference) {
-  [data-slot='mobile-nav'] :active > [data-slot='tab-content'] {
-    scale: 0.95;
-  }
+[data-compact] [data-slot='dock-new'] {
+  width: 3rem;
+  height: 3rem;
+  border-radius: var(--radius-xl);
 }
 /* The phone bottom stack (app screens), bottom to top: tab bar →
    notice pill (centre, +14px) → floating "New" (inline end, +16px) → upload

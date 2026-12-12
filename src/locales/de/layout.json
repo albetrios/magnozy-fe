@@ -143,6 +143,34 @@
       "devices": "Geräte",
       "appearance": "Darstellung",
       "appearanceLanguage": "Darstellung & Sprache"
+    },
+    "shell": {
+      "nav": "Hauptmenü",
+      "identityLabel": "{{workspace}} · Workspace oder Konto wechseln",
+      "identityMenu": "Workspace und Konto",
+      "identitySheet": "Wo du gerade arbeitest",
+      "workspaces": "Workspaces",
+      "current": "Aktuell",
+      "createWorkspace": "Workspace erstellen",
+      "workspaceSettings": "Workspace-Einstellungen",
+      "members": "Mitglieder",
+      "billing": "Abrechnung",
+      "invitedTo": "Einladung zu {{name}}",
+      "viewInvitation": "Ansehen",
+      "you": "Du",
+      "youLabel": "Du: {{name}}",
+      "profile": "Profil",
+      "security": "Sicherheit",
+      "emailNotifications": "E-Mail-Benachrichtigungen",
+      "theme": "Design",
+      "lightMode": "Heller Modus",
+      "darkMode": "Dunkler Modus",
+      "helpShortcuts": "Hilfe und Tastenkürzel",
+      "reportBug": "Fehler melden",
+      "signOut": "Abmelden",
+      "search": "Suchen",
+      "newAutomation": "Neue Automatisierung",
+      "ownersOnly": "Nur Inhaber"
     }
   }
 }

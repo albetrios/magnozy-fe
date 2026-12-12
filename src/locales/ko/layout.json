@@ -143,6 +143,34 @@
       "devices": "기기",
       "appearance": "모양",
       "appearanceLanguage": "모양 및 언어"
+    },
+    "shell": {
+      "nav": "메인",
+      "identityLabel": "{{workspace}} · 워크스페이스 또는 계정 전환",
+      "identityMenu": "워크스페이스와 계정",
+      "identitySheet": "지금 작업 중인 곳",
+      "workspaces": "워크스페이스",
+      "current": "현재",
+      "createWorkspace": "워크스페이스 만들기",
+      "workspaceSettings": "워크스페이스 설정",
+      "members": "멤버",
+      "billing": "결제",
+      "invitedTo": "{{name}} 초대",
+      "viewInvitation": "보기",
+      "you": "나",
+      "youLabel": "나: {{name}}",
+      "profile": "프로필",
+      "security": "보안",
+      "emailNotifications": "이메일 알림",
+      "theme": "테마",
+      "lightMode": "라이트 모드",
+      "darkMode": "다크 모드",
+      "helpShortcuts": "도움말 및 단축키",
+      "reportBug": "버그 신고",
+      "signOut": "로그아웃",
+      "search": "검색",
+      "newAutomation": "새 자동화",
+      "ownersOnly": "소유자 전용"
     }
   }
 }

@@ -2,6 +2,10 @@ import type { Section, Tone } from '@/shared/api/app/app-schema.ts';
 
 /** Each section's tone — one per section, never shared. */
 export const SECTION_TONES: Readonly<Record<Section, Tone>> = {
+  automations: 'lavender',
+  inbox: 'blush',
+  audience: 'mint',
+  broadcasts: 'butter',
   dashboard: 'sky',
 };
 

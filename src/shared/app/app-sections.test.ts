@@ -3,8 +3,13 @@ import { describe, expect, it } from 'vitest';
 import { APP_SECTION_ORDER, appSectionForPath, isAppSection } from './app-sections.ts';
 
 describe('app sections', () => {
-  it('lists the Dashboard first', () => {
-    expect(APP_SECTION_ORDER[0]).toBe('dashboard');
+  it('lists the four nav items first, in nav order (launch §3.2)', () => {
+    expect(APP_SECTION_ORDER.slice(0, 4)).toEqual([
+      'automations',
+      'inbox',
+      'audience',
+      'broadcasts',
+    ]);
   });
 
   it('recognises a section and rejects anything else', () => {
