@@ -80,7 +80,7 @@ export function WorkspaceRow({
         <span
           aria-hidden="true"
           className={cn(
-            'font-heading grid size-11.5 flex-none place-items-center rounded-xl text-base font-extrabold',
+            'font-heading grid size-11.5 flex-none place-items-center rounded-lg text-base font-extrabold',
             index % 2 === 0 ? '-rotate-5' : 'rotate-4',
             TILE_TONES[workspace.logoColor],
           )}
