@@ -186,7 +186,7 @@ export function ContactPage() {
         closeLabel={t(KEYS.close)}
         aria-label={handle ? t(KEYS.aria, { handle }) : undefined}
         data-testid={CONTACT_TEST_IDS.page}
-        className="sm:max-w-115"
+        className="sm:max-w-115 md:inset-y-4 md:end-4 md:h-auto md:w-[calc(100%-2rem)] md:rounded-3xl md:border"
       >
         <ResponsiveDrawerHeader>
           {contact ? (
