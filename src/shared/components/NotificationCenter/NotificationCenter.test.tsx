@@ -2,6 +2,8 @@ import { act, render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
+import { MEDIA_QUERIES } from '@/shared/hooks/useMediaQuery/index.ts';
+
 const { useNotificationsMock, useUnreadCountMock, markReadMutate, markAllMutate } =
   vi.hoisted(() => ({
     useNotificationsMock: vi.fn(),
@@ -141,14 +143,43 @@ describe('NotificationCenter', () => {
     expect(read.querySelector('.bg-success')).toBeNull();
   });
 
-  it('draws the illustrated empty state in the popover', async () => {
+  it('draws the illustrated empty state in the popover from md', async () => {
+    const { matchMedia } = window;
+    // ResponsivePopover: a popover from md, a bottom sheet below (launch §3.2).
+    window.matchMedia = ((query: string) => ({
+      ...matchMedia(query),
+      matches: query === MEDIA_QUERIES.desktop,
+    })) as typeof window.matchMedia;
+    try {
+      useNotificationsMock.mockReturnValue({
+        data: [],
+        isLoading: false,
+        isError: false,
+      });
+      useUnreadCountMock.mockReturnValue({ data: 0 });
+      const user = userEvent.setup();
+      render(<NotificationCenter />);
+      await user.click(screen.getByTestId('notification-bell'));
+      expect(await screen.findByTestId('empty-state-illustration')).toBeInTheDocument();
+      const frame = screen.getByTestId('notification-popover');
+      expect(frame).toHaveAttribute('data-frame', 'popover');
+      expect(frame).toHaveClass('rounded-xl');
+    } finally {
+      window.matchMedia = matchMedia;
+    }
+  });
+
+  it('draws the illustrated empty state in a bottom sheet on a phone', async () => {
     useNotificationsMock.mockReturnValue({ data: [], isLoading: false, isError: false });
     useUnreadCountMock.mockReturnValue({ data: 0 });
     const user = userEvent.setup();
     render(<NotificationCenter />);
     await user.click(screen.getByTestId('notification-bell'));
     expect(await screen.findByTestId('empty-state-illustration')).toBeInTheDocument();
-    expect(screen.getByTestId('notification-popover')).toHaveClass('rounded-xl');
+    expect(screen.getByTestId('notification-popover')).toHaveAttribute(
+      'data-frame',
+      'sheet',
+    );
   });
 
   it('shows placeholders while the inbox loads', async () => {

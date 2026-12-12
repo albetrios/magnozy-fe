@@ -19,6 +19,8 @@ const automations = {
 const audience = {
   ...automations,
   id: 'audience',
+  // Its own destination: two items on one `to` would both read as the active link.
+  to: '/audience',
   section: 'audience',
   icon: Users,
   labelKey: 'sections.audience.label',

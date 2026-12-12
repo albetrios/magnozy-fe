@@ -216,6 +216,12 @@ function IdentityTrigger({
             {subLine}
           </span>
         ) : null}
+        {/* Named by what it shows, then what it does: an aria-label over the shown
+            text would hide the avatar's initials from it (WCAG 2.5.3). */}
+        <span className="sr-only">
+          {' · '}
+          {t(keys.identityHint)}
+        </span>
       </span>
       {showChevron ? (
         <span className="relative flex flex-none">
@@ -412,7 +418,6 @@ export function IdentityMenu({
       testId="identity-menu"
       trigger={
         <IdentityTrigger
-          aria-label={t(keys.identityLabel, { workspace: workspaceName })}
           title={shown.title}
           subLine={shown.subLine}
           withAccount={shown.account !== null}

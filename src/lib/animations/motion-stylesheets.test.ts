@@ -58,10 +58,11 @@ const ANIMATABLE = new Set([
 describe('the motion curves (src/index.css)', () => {
   const index = read('src/index.css');
 
-  it('names the three curves on :root — strong ease-out, strong ease-in-out, sheet', () => {
+  it('names the four curves on :root — strong ease-out, strong ease-in-out, sheet, pastel', () => {
     expect(index).toContain('--ease-out-strong: cubic-bezier(0.23, 1, 0.32, 1);');
     expect(index).toContain('--ease-in-out-strong: cubic-bezier(0.77, 0, 0.175, 1);');
     expect(index).toContain('--ease-sheet: cubic-bezier(0.32, 0.72, 0, 1);');
+    expect(index).toContain('--ease-pastel: cubic-bezier(0.2, 0.8, 0.2, 1);');
   });
 
   it("points Tailwind's own easings and the default transition curve at the strong curves", () => {
@@ -75,7 +76,7 @@ describe('the motion curves (src/index.css)', () => {
   it('spells each curve once — no other literal curve is left', () => {
     // The last one, BrandLoader's route-progress bar sweep, went with the bar:
     // its "o" turns now, at the Spinner's linear tempo.
-    expect(index.match(/cubic-bezier\(/g)).toHaveLength(3);
+    expect(index.match(/cubic-bezier\(/g)).toHaveLength(4);
     expect(index).not.toContain('route-progress 1.4s');
     for (const animation of [
       'drawer-in 340ms',
@@ -98,8 +99,18 @@ describe('the motion curves (src/index.css)', () => {
     }
   });
 
-  it('glides the phone lens like every glide: 240ms on the strong ease-in-out', () => {
-    expect(index).toContain('transition: 240ms var(--ease-in-out-strong);');
+  it("moves the launch's sheets, toasts and notices on the pastel curve", () => {
+    // The phone lens went with the old mobile nav; the launch dock has no glide.
+    expect(index).not.toContain('[data-lens]');
+    for (const animation of [
+      'sheet-slide 340ms',
+      'sheet-slide 280ms',
+      'drawer-in 260ms',
+      'toast-drop 280ms',
+      'notice-in 320ms',
+    ]) {
+      expect(index).toContain(`${animation} var(--ease-pastel) both`);
+    }
   });
 
   it('keeps the new motion out of the first-paint stylesheet', () => {

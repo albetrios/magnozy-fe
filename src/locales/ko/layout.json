@@ -127,7 +127,7 @@
     },
     "shell": {
       "nav": "메인",
-      "identityLabel": "{{workspace}} · 워크스페이스 또는 계정 전환",
+      "identityHint": "워크스페이스 또는 계정 전환",
       "identityMenu": "워크스페이스와 계정",
       "identitySheet": "지금 작업 중인 곳",
       "workspaces": "워크스페이스",

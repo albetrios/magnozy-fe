@@ -15,13 +15,13 @@
   "continue": "Continue",
   "connect": {
     "h1": "Connect your Instagram, {{firstName}}",
-    "body": "meepzo answers comments, story replies and DMs for a professional Instagram account. You'll go to Instagram to log in, then come straight back here to choose which accounts to connect.",
+    "body": "{{productWordmark}} answers comments, story replies and DMs for a professional Instagram account. You'll go to Instagram to log in, then come straight back here to choose which accounts to connect.",
     "promises": {
       "lock": "We never post or DM without an automation you switched on",
-      "eye": "You choose which accounts meepzo can see",
+      "eye": "You choose which accounts {{productWordmark}} can see",
       "clock": "About a minute on Instagram, then straight back here"
     },
-    "permsHead": "Instagram will ask you to let meepzo",
+    "permsHead": "Instagram will ask you to let {{productWordmark}}",
     "perms": [
       "See the Instagram accounts in this portfolio",
       "Read and reply to messages and story replies",
@@ -30,7 +30,7 @@
     "cta": "Continue to Instagram",
     "ctaBusy": "Taking you to Instagram…",
     "why": "Why do I need this?",
-    "whyBody": "meepzo replies from your Instagram account, so Instagram asks for your OK first. On Instagram you pick the account and what meepzo may do, then come straight back here. Disconnect any time in Settings.",
+    "whyBody": "{{productWordmark}} replies from your Instagram account, so Instagram asks for your OK first. On Instagram you pick the account and what {{productWordmark}} may do, then come straight back here. Disconnect any time in Settings.",
     "other": "Use a different account",
     "otherToast": "On Instagram's login page, tap “Switch accounts” to pick another one",
     "auto": "Continuing in a moment"
@@ -50,7 +50,7 @@
     "fallbackFirstName": "Your"
   },
   "goal": {
-    "h1": "What should meepzo do first?",
+    "h1": "What should {{productWordmark}} do first?",
     "sub": "Pick one and we'll set up your first automation for it. You can add more later.",
     "groupAria": "Your first goal",
     "toast": "Pick a goal, or use Skip",
@@ -122,7 +122,7 @@
     "now": "Now",
     "nowWorkspace": "Now · workspace first",
     "access": {
-      "head": "What meepzo can do with access",
+      "head": "What {{productWordmark}} can do with access",
       "can": "Can: ",
       "cannot": "Can't: ",
       "read": "Read comments and DMs to reply",

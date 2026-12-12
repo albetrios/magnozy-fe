@@ -25,22 +25,24 @@ describe('useAppCommandGroups', () => {
 
   it('lists a matching section under "Go to" and opens it in the organization', () => {
     const go = vi.fn();
-    const groups = groupsFor('dash', go);
+    const groups = groupsFor('auto', go);
     expect(groups).toHaveLength(1);
     expect(groups[0]?.heading).toBe('Go to');
     const row = groups[0]?.rows[0];
     expect(row).toMatchObject({
-      label: 'Dashboard',
-      testId: 'command-palette-go-to-dashboard',
+      label: 'Automations',
+      testId: 'command-palette-go-to-automations',
     });
     row?.onSelect();
     expect(go).toHaveBeenCalledWith({
-      to: '/organization/$organizationSlug/dashboard',
+      to: '/organization/$organizationSlug/automations',
       params: { organizationSlug: 'acme' },
     });
   });
 
   it('drops the group when no section matches', () => {
     expect(groupsFor('zzz')).toEqual([]);
+    // The retired Dashboard section (D69) is no destination any more.
+    expect(groupsFor('dash')).toEqual([]);
   });
 });

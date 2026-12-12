@@ -127,7 +127,7 @@
     },
     "shell": {
       "nav": "Main",
-      "identityLabel": "{{workspace}} · switch workspace or account",
+      "identityHint": "switch workspace or account",
       "identityMenu": "Workspace and account",
       "identitySheet": "Where you're working",
       "workspaces": "Workspaces",

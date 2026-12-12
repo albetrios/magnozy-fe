@@ -7,7 +7,7 @@
     "lineNoneLive": "are live yet.",
     "runs_other": "{{formatted}} runs",
     "lineRuns": "so far.",
-    "sub": "Each card shows what someone sends {{handle}} and what meepzo sends back."
+    "sub": "Each card shows what someone sends {{handle}} and what {{productWordmark}} sends back."
   },
   "rail": {
     "statusAria": "{{label}}, {{count}}",
@@ -48,7 +48,7 @@
     "theySend": "They send",
     "anything": "Anything",
     "theirWords": "Their words",
-    "sends": "meepzo sends",
+    "sends": "{{productWordmark}} sends",
     "sendsBody": "Your messages",
     "chipDates": "Only between dates",
     "chipAnything": "Answers anything",
@@ -146,7 +146,7 @@
       },
       "account_disconnected": {
         "text": "Instagram account needs reconnecting",
-        "detail": "Instagram signed meepzo out of {{handle}}. Reconnect to keep replying.",
+        "detail": "Instagram signed {{productWordmark}} out of {{handle}}. Reconnect to keep replying.",
         "fix": "Reconnect"
       },
       "token_expiring": {
@@ -156,7 +156,7 @@
       },
       "token_expired": {
         "text": "Instagram login ended",
-        "detail": "Instagram signed meepzo out. Reconnect to keep replying.",
+        "detail": "Instagram signed {{productWordmark}} out. Reconnect to keep replying.",
         "fix": "Reconnect"
       },
       "permission_missing": {
@@ -176,7 +176,7 @@
       },
       "conversation_routing": {
         "text": "Another app answers some chats",
-        "detail": "Instagram hands some chats to another app, so meepzo can't answer them.",
+        "detail": "Instagram hands some chats to another app, so {{productWordmark}} can't answer them.",
         "fix": "Reconnect"
       }
     },

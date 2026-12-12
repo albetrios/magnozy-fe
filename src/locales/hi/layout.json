@@ -127,7 +127,7 @@
     },
     "shell": {
       "nav": "मुख्य",
-      "identityLabel": "{{workspace}} · वर्कस्पेस या खाता बदलें",
+      "identityHint": "वर्कस्पेस या खाता बदलें",
       "identityMenu": "वर्कस्पेस और खाता",
       "identitySheet": "आप कहाँ काम कर रहे हैं",
       "workspaces": "वर्कस्पेस",
