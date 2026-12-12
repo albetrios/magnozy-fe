@@ -326,7 +326,7 @@
         "pendingHead": "Waiting to join · {{count}}",
         "pendingSub": "Link works until {{date}}",
         "resend": "Send again",
-        "resendAria": "Send the invitation to {{email}} again",
+        "resendAria": "Send again to {{email}}",
         "cancelInvite": "Cancel",
         "cancelInviteAria": "Cancel the invitation to {{email}}",
         "cancelInviteTitle": "Cancel the invitation to {{email}}?",
