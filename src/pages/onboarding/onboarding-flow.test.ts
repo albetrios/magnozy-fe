@@ -1,122 +1,65 @@
 import { describe, expect, it } from 'vitest';
 
 import {
-  deriveOnboardingSteps,
-  shouldCreateOrganizationOnFinish,
+  automationKeyOf,
+  instagramHandleOf,
+  progressOf,
+  savedWorkspaceName,
+  templateBodyOf,
+  trackIndexOf,
 } from './onboarding-flow.ts';
 
-const BOTH_FLAGS = { personalOrganizations: true, teamOrganizations: true };
-const PERSONAL_ONLY = { personalOrganizations: true, teamOrganizations: false };
-const TEAM_ONLY = { personalOrganizations: false, teamOrganizations: true };
+const COPY = { name: 'Auto', you: 'Here you go', freebie: 'Thanks!', words: ['link'] };
 
-/*
- * The step list is derived from the caller's ORGANIZATIONS, which now come from
- * `GET /users/me/organizations` rather than riding along in me/context — so
- * these fixtures are lists, not contexts.
- */
-const ORGS_WITH_PERSONAL = [
-  { id: 'org_personalij0123456789x', type: 'PERSONAL' as const, slug: null },
-];
-
-/** A brand-new team-only user: no organizations at all. */
-const ORGS_EMPTY: typeof ORGS_WITH_PERSONAL = [];
-
-describe('deriveOnboardingSteps', () => {
-  it('skips the workspace name in personal-only mode', () => {
-    expect(deriveOnboardingSteps(PERSONAL_ONLY, ORGS_WITH_PERSONAL)).toEqual([
-      'welcome',
-      'profile',
-      'done',
-    ]);
-  });
-
-  // Onboarding: Welcome → Your name → Workspace name → Done — no questions,
-  // no invitations.
-  it('asks four steps in team-only mode: welcome, name, workspace name, done', () => {
-    expect(deriveOnboardingSteps(TEAM_ONLY, ORGS_EMPTY)).toEqual([
-      'welcome',
-      'profile',
-      'workspace',
-      'done',
-    ]);
-  });
-
-  it('asks only for the name in team-only mode when the person already joined a workspace', () => {
+describe('onboarding-flow', () => {
+  it('maps the card step onto the brand track and the progress bar (2 / 3 / 3 / 4)', () => {
+    expect(trackIndexOf('connect')).toBe(1);
+    expect(trackIndexOf('workspace')).toBe(2);
+    expect(trackIndexOf('goal')).toBe(2);
+    expect(trackIndexOf('first')).toBe(3);
     expect(
-      deriveOnboardingSteps(TEAM_ONLY, [
-        { id: 'org_team', type: 'TEAM' as const, slug: 'acme' },
-      ]),
-    ).toEqual(['welcome', 'profile', 'done']);
+      ['connect', 'workspace', 'goal', 'first'].map((s) => progressOf(s as never)),
+    ).toEqual([2, 3, 3, 4]);
   });
 
-  it('skips the workspace name in both mode when a personal org already exists', () => {
-    expect(deriveOnboardingSteps(BOTH_FLAGS, ORGS_WITH_PERSONAL)).toEqual([
-      'welcome',
-      'profile',
-      'done',
-    ]);
+  it('keeps the previous workspace name for an empty draft and caps it at 40', () => {
+    expect(savedWorkspaceName('   ', 'Nora')).toBe('Nora');
+    expect(savedWorkspaceName('  Studio  ', 'Nora')).toBe('Studio');
+    expect(savedWorkspaceName('x'.repeat(50), 'Nora')).toHaveLength(40);
   });
 
-  it('never asks for invitations — not even in both mode with a team org', () => {
-    expect(
-      deriveOnboardingSteps(BOTH_FLAGS, [
-        ...ORGS_WITH_PERSONAL,
-        { id: 'org_team', type: 'TEAM' as const, slug: 'acme' },
-      ]),
-    ).toEqual(['welcome', 'profile', 'done']);
+  it('normalizes the Instagram handle meepzo-be stores', () => {
+    expect(instagramHandleOf('@Nora.Makes')).toBe('nora.makes');
+    expect(instagramHandleOf('not a handle')).toBeNull();
+    expect(instagramHandleOf('@')).toBeNull();
   });
 
-  it('never runs past four steps in any mode', () => {
-    for (const flags of [BOTH_FLAGS, PERSONAL_ONLY, TEAM_ONLY]) {
-      for (const organizations of [ORGS_EMPTY, ORGS_WITH_PERSONAL]) {
-        expect(deriveOnboardingSteps(flags, organizations).length).toBeLessThanOrEqual(4);
-      }
-    }
-  });
-});
-
-/*
- * ONB-9. The step list is derived from the caller's organizations, and
- * `useDeploymentFlags` falls back to the permissive defaults when data is
- * missing — so absent data used to yield a DIFFERENT, shorter flow that a user
- * could still complete.
- *
- * Enforcement is the required `organizations` parameter, checked by `pnpm type-check`
- * — NOT by this file, which tsconfig.app.json excludes, so a `@ts-expect-error`
- * here would assert nothing. What this pins is the reason the signature is
- * strict: the two flows below really are different, so deriving one from a
- * context you do not have picks the wrong one silently.
- */
-describe('a loaded me/context is required to derive a flow', () => {
-  it('gives team-only and personal-and-team users DIFFERENT flows', () => {
-    // The exact divergence the missing-context fallback used to hide: the
-    // permissive default is personal-and-team, which drops the workspace step.
-    expect(deriveOnboardingSteps(TEAM_ONLY, ORGS_EMPTY)).toContain('workspace');
-    expect(deriveOnboardingSteps(BOTH_FLAGS, ORGS_EMPTY)).not.toContain('workspace');
-    expect(shouldCreateOrganizationOnFinish(TEAM_ONLY, ORGS_EMPTY)).toBe(true);
-    expect(shouldCreateOrganizationOnFinish(BOTH_FLAGS, ORGS_EMPTY)).toBe(false);
-  });
-});
-
-describe('shouldCreateOrganizationOnFinish', () => {
-  it('never creates in personal-only mode', () => {
-    expect(shouldCreateOrganizationOnFinish(PERSONAL_ONLY, ORGS_EMPTY)).toBe(false);
+  it('writes one plain text message on a comment trigger with the template words', () => {
+    const body = templateBodyOf('comments', COPY, 'cha_1');
+    expect(body).toMatchObject({
+      name: 'Auto',
+      trigger_type: 'comment',
+      channel_account_id: 'cha_1',
+      target_scope: 'any',
+      keywords: ['link'],
+      keyword_match: 'contains',
+      steps: { messages: [{ kind: 'text', wait_minutes: 0, text: 'Here you go' }] },
+    });
   });
 
-  it('creates in team-only mode for someone with no workspace yet', () => {
-    expect(shouldCreateOrganizationOnFinish(TEAM_ONLY, ORGS_EMPTY)).toBe(true);
+  it('asks for the email on the email goal and runs support on every first message', () => {
+    expect(templateBodyOf('email', COPY, 'cha_1').steps).toMatchObject({
+      email: { on: true, wordings: ['Here you go'] },
+      messages: [{ text: 'Thanks!' }],
+    });
+    expect(templateBodyOf('support', COPY, 'cha_1')).toMatchObject({
+      trigger_type: 'first_message',
+      keywords: [],
+      keyword_match: 'any',
+    });
   });
 
-  it('never creates a second workspace for an invited person who joined one', () => {
-    expect(
-      shouldCreateOrganizationOnFinish(TEAM_ONLY, [
-        { id: 'org_team', type: 'TEAM' as const, slug: 'acme' },
-      ]),
-    ).toBe(false);
-  });
-
-  it('never creates in both mode (team orgs come from the switcher)', () => {
-    expect(shouldCreateOrganizationOnFinish(BOTH_FLAGS, ORGS_EMPTY)).toBe(false);
-    expect(shouldCreateOrganizationOnFinish(BOTH_FLAGS, ORGS_WITH_PERSONAL)).toBe(false);
+  it('keys the create by workspace and goal', () => {
+    expect(automationKeyOf('org_1', 'sell')).toBe('onboarding-automation:org_1:sell');
   });
 });

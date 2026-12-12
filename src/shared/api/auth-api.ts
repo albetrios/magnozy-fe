@@ -199,6 +199,13 @@ export const authApi = {
       /** Single-field display name — split on the first space (settings ProfileForm). */
       name?: string;
       jobTitle?: string;
+      /**
+       * Onboarding's goal (`PATCH /users/me` `goal`). meepzo-be knows three values that are
+       * not the four the UI offers (D13), so onboarding sends `null` until it adds them.
+       */
+      goal?: null;
+      /** The connected Instagram handle (`instagram_handle`, lower case, no "@"); `null` clears. */
+      instagramHandle?: string | null;
     },
     token: string,
   ): Promise<void> => {
@@ -209,6 +216,8 @@ export const authApi = {
       first_name?: string;
       last_name?: string | null;
       job_title?: string;
+      goal?: null;
+      instagram_handle?: string | null;
     } = {};
     if (input.firstName !== undefined || input.lastName !== undefined) {
       if (input.firstName !== undefined) body.first_name = input.firstName.trim();
@@ -223,6 +232,9 @@ export const authApi = {
     if (input.jobTitle !== undefined) {
       body.job_title = input.jobTitle;
     }
+    if (input.goal !== undefined) body.goal = input.goal;
+    if (input.instagramHandle !== undefined)
+      body.instagram_handle = input.instagramHandle;
     const response = await authFetch(`${authBase()}${API_ENDPOINTS.AUTH.ME}`, {
       method: 'PATCH',
       body: JSON.stringify(body),

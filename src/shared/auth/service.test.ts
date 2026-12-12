@@ -213,7 +213,7 @@ describe('auth/service', () => {
       // Simulate a user mid-wizard: owner bound, name typed, step advanced.
       const onboarding = useOnboardingStore.getState();
       onboarding.claimForUser('usr_prev');
-      onboarding.patch({ firstName: 'Prev', lastName: 'User' });
+      onboarding.patch({ workspaceName: 'Prev workspace' });
       onboarding.setStepIndex(3);
       const storageKey = useOnboardingStore.persist.getOptions().name ?? '';
       expect(localStorage.getItem(storageKey)).toContain('Prev');
@@ -229,8 +229,7 @@ describe('auth/service', () => {
       // otherwise their finish step submits the PREVIOUS user's name.
       const state = useOnboardingStore.getState();
       expect(state.stepIndex).toBe(0);
-      expect(state.data.firstName).toBe('');
-      expect(state.data.lastName).toBe('');
+      expect(state.data.workspaceName).toBe('');
       expect(state.forUserId).toBeNull();
     });
 
