@@ -121,7 +121,7 @@ export function StartPicker({
           event.preventDefault();
           searchRef.current?.focus();
         }}
-        className="relative h-[min(92dvh,56.25rem)] max-md:h-[88dvh]"
+        className="h-[min(92dvh,56.25rem)] max-md:h-[88dvh]"
       >
         <button
           type="button"
