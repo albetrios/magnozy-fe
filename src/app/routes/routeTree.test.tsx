@@ -271,8 +271,12 @@ describe('router configuration', () => {
     // fire-and-forget branch of `preloadBootRoutes`.
     it('resolves when the signed-in shell is warmed directly', async () => {
       await expect(preloadSignedInShell()).resolves.toBeUndefined();
-      // The organization shell and the page every organization lands on.
-      expect(shellLoads.automations).toHaveBeenCalled();
+      // The organization shell and the page every organization lands on. `localizedRoute`
+      // loads the copy beside the chunk, and a copy failure settles the warm-up while the
+      // chunk import is still in flight — so wait for the load rather than racing it.
+      await vi.waitFor(() => expect(shellLoads.automations).toHaveBeenCalled(), {
+        timeout: 10_000,
+      });
 
       // Same side as the signed-in boot hint: never the sign-in island.
       expect(shellLoads.login).not.toHaveBeenCalled();

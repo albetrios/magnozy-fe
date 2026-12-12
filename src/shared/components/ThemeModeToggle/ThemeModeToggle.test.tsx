@@ -1,4 +1,4 @@
-import { render, screen, within } from '@testing-library/react';
+import { render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
@@ -59,13 +59,23 @@ describe('ThemeModeToggle', () => {
   it('switches mode via the menu (Light / Dark / System)', async () => {
     const user = userEvent.setup();
     render(<ThemeModeToggle />);
+    // The menu chunk loads on hover; press once the real Radix trigger has replaced the stand-in.
+    await user.hover(screen.getByTestId('theme-toggle'));
+    await waitFor(
+      () =>
+        expect(screen.getByTestId('theme-toggle')).toHaveAttribute(
+          'data-slot',
+          'dropdown-menu-trigger',
+        ),
+      { timeout: 5_000 },
+    );
 
     await user.click(screen.getByTestId('theme-toggle'));
-    await user.click(await screen.findByTestId('theme-dark'));
+    await user.click(await screen.findByTestId('theme-dark', {}, { timeout: 5_000 }));
     expect(useThemeStore.getState().theme).toBe('dark');
 
     await user.click(screen.getByTestId('theme-toggle'));
-    await user.click(await screen.findByTestId('theme-light'));
+    await user.click(await screen.findByTestId('theme-light', {}, { timeout: 5_000 }));
     expect(useThemeStore.getState().theme).toBe('light');
   });
 
