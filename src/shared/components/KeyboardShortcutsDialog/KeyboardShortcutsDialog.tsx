@@ -22,7 +22,7 @@ const SHORTCUTS_DRAWER_CONTENT: DrawerContentProfile = { fieldCount: 0 };
 
 /**
  * Keyboard shortcuts reference — opened via `?` or Cmd/Ctrl+/ from anywhere in
- * the app shell, and from the Account menu and ⌘K. A drawer like every other
+ * the app shell, and from the You menu (Help and shortcuts) and ⌘K. A drawer like every other
  * overlay (Settings, Appearance, the rooms' records): from `md` a panel at the
  * inline end with the floating ×, the full screen below `md`. The list sits on
  * the canvas with no footer; Esc, the backdrop and the × close it.
@@ -38,8 +38,7 @@ export function KeyboardShortcutsDialog() {
     { labelKey: sk.commandPalette, keys: mac ? '⌘ K' : 'Ctrl K' },
     { labelKey: sk.showShortcuts, keys: '?' },
     { labelKey: sk.showShortcutsAlt, keys: mac ? '⌘ /' : 'Ctrl /' },
-    { labelKey: sk.allSections, keys: 'G' },
-    { labelKey: sk.jumpToSection, keys: '1–9 · 0' },
+    { labelKey: sk.jumpToSection, keys: '1–4' },
     { labelKey: sk.listSearch, keys: '/' },
     { labelKey: sk.listRows, keys: 'j · k' },
     { labelKey: sk.saveForm, keys: saveShortcutKeys().label },

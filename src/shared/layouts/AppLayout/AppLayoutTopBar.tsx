@@ -1,3 +1,5 @@
+import { useNavigate } from '@tanstack/react-router';
+
 import { NotificationCenter } from '@/shared/components/NotificationCenter/index.ts';
 import {
   AppMain,
@@ -10,6 +12,7 @@ import { NoticeStack } from '@/shared/layouts/AppLayout/components/NoticeStack/i
 import { TopNav } from '@/shared/layouts/AppLayout/components/TopNav/index.ts';
 import { YouMenu } from '@/shared/layouts/AppLayout/components/YouMenu/index.ts';
 import { useShellNav } from '@/shared/layouts/AppLayout/shell-nav.ts';
+import { useNavShortcuts } from '@/shared/layouts/AppLayout/shell-shortcuts.ts';
 
 /**
  * The organization shell (launch KICKOFF §3.2, D23) — the app's one shell:
@@ -22,6 +25,7 @@ import { useShellNav } from '@/shared/layouts/AppLayout/shell-nav.ts';
  *   bell (D2) · You (D3). "New automation" lives in the automations rail,
  *   not here.
  * - The notice stack and the dock sit along the bottom.
+ * - Keys 1–4 open the four nav items (D25; `?` and ⌘K keep their own).
  */
 export function TopBarShell({
   navItems,
@@ -31,6 +35,14 @@ export function TopBarShell({
   organizationSlug: string;
 }) {
   const nav = useShellNav(navItems);
+  const navigate = useNavigate();
+  useNavShortcuts({
+    itemCount: nav.items.length,
+    onOpen: (index) => {
+      const entry = nav.items[index];
+      if (entry) void navigate({ to: entry.to, params: { organizationSlug } });
+    },
+  });
   return (
     <div className="flex min-w-0 flex-1 flex-col overflow-hidden" data-shell="top-bar">
       <header
