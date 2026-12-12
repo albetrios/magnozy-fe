@@ -20,30 +20,32 @@ Interim kinds:
 
 ## 1. Summary
 
-| #   | Request                                        | Kind            | Decision | Interim              |
-| --- | ---------------------------------------------- | --------------- | -------- | -------------------- |
-| R1  | Create a contact tag                           | new endpoint    | D32      | fixture              |
-| R2  | Duplicate a broadcast                          | new endpoint    | D32      | fixture              |
-| R3  | Per-recipient broadcast report                 | new endpoint    | D32      | fixture              |
-| R4  | Retry a failed payment                         | new endpoint    | D32      | fixture              |
-| R5  | Turn ads access on or off for a business       | new endpoint    | D32      | fixture              |
-| R6  | Automation suggestions per account             | new endpoint    | D32      | fixture              |
-| R7  | Read the pending two-factor challenge          | new endpoint    | D32      | fixture              |
-| R8  | DMs sent this month                            | served — verify | D32      | fixture (see note)   |
-| R9  | Account hand-over to the Inbox and quiet hours | new fields      | D32      | fixture              |
-| R10 | Revoke every trusted device                    | new endpoint    | D32      | fixture              |
-| R11 | Mark a conversation unread                     | new field       | D32      | hidden               |
-| R12 | Restore bulk-deleted contacts                  | new endpoint    | D32      | hidden               |
-| R13 | Undo a contact delete                          | behaviour       | D33, D34 | deferred DELETE      |
-| R14 | Invitation email links to the new invite URL   | behaviour       | D10, D33 | redirect old path    |
-| R15 | `organization.slug` in the invitation preview  | new field       | D33      | lookup by id         |
-| R16 | The four onboarding goals                      | enum change     | D13, D33 | null                 |
-| R17 | A new-follower trigger type                    | enum change     | D11, D33 | hidden               |
-| R18 | Notification kinds for the eight UI switches   | shape change    | D33      | adapter              |
-| R19 | Studio INR price                               | seed data       | D12, D33 | render the API price |
-| R20 | Meta redirect URI points at `/callback/meta`   | config          | D117     | none — connect fails |
-| R21 | Follower and message counts on automation rows | new fields      | D111     | show —               |
-| R22 | Media library for the post and story pickers   | new endpoint    | D113     | ID text inputs       |
+| #   | Request                                            | Kind            | Decision | Interim              |
+| --- | -------------------------------------------------- | --------------- | -------- | -------------------- |
+| R1  | Create a contact tag                               | new endpoint    | D32      | fixture              |
+| R2  | Duplicate a broadcast                              | new endpoint    | D32      | fixture              |
+| R3  | Per-recipient broadcast report                     | new endpoint    | D32      | fixture              |
+| R4  | Retry a failed payment                             | new endpoint    | D32      | fixture              |
+| R5  | Turn ads access on or off for a business           | new endpoint    | D32      | fixture              |
+| R6  | Automation suggestions per account                 | new endpoint    | D32      | fixture              |
+| R7  | Read the pending two-factor challenge              | new endpoint    | D32      | fixture              |
+| R8  | DMs sent this month                                | served — verify | D32      | fixture (see note)   |
+| R9  | Account hand-over to the Inbox and quiet hours     | new fields      | D32      | fixture              |
+| R10 | Revoke every trusted device                        | new endpoint    | D32      | fixture              |
+| R11 | Mark a conversation unread                         | new field       | D32      | hidden               |
+| R12 | Restore bulk-deleted contacts                      | new endpoint    | D32      | hidden               |
+| R13 | Undo a contact delete                              | behaviour       | D33, D34 | deferred DELETE      |
+| R14 | Invitation email links to the new invite URL       | behaviour       | D10, D33 | redirect old path    |
+| R15 | `organization.slug` in the invitation preview      | new field       | D33      | lookup by id         |
+| R16 | The four onboarding goals                          | enum change     | D13, D33 | null                 |
+| R17 | A new-follower trigger type                        | enum change     | D11, D33 | hidden               |
+| R18 | Notification kinds for the eight UI switches       | shape change    | D33      | adapter              |
+| R19 | Studio INR price                                   | seed data       | D12, D33 | render the API price |
+| R20 | Meta redirect URI points at `/callback/meta`       | config          | D117     | none — connect fails |
+| R21 | Follower and message counts on automation rows     | new fields      | D111     | show —               |
+| R22 | Media library for the post and story pickers       | new endpoint    | D113     | ID text inputs       |
+| R23 | `channel_account_id` filter on conversation counts | new param       | D145     | workspace-wide badge |
+| R24 | Onboarding goals comments / email / sell / support | new enum values | D139     | goal sent as null    |
 
 ## 2. Requests
 
@@ -250,6 +252,14 @@ grow_community`), used by `PATCH /users/me` (`domains/user/user.routes.ts:212`,
 
 - **Frontend needs:** a list of the account's recent posts and stories for the builder's pickers.
 - **Evidence:** no media endpoint; the builder takes a post / story ID (D113).
+
+### R23 — Account filter on conversation counts
+
+The shell's Inbox badge should count the current Instagram account. `GET /app/social/instagram/conversations/counts` takes no account parameter, so the badge counts the whole workspace. Ask: accept `channel_account_id`.
+
+### R24 — The four onboarding goals
+
+The design's goal step offers comments, email, sell and support. meepzo-be's profile goal enum has none of them, so onboarding sends `goal: null`. Ask: add the four values.
 
 ## 3. Field mismatches the frontend adapts to (no request)
 
