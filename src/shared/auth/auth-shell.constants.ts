@@ -110,9 +110,19 @@ export const AUTH_KEYS = {
     verifying: 'mfa.verifying',
     useRecovery: 'mfa.useRecovery',
     useAuthenticator: 'mfa.useAuthenticator',
+    back: 'mfa.back',
+    trust: 'mfa.trust',
+    welcome: 'mfa.welcome',
+    welcomeTrusted: 'mfa.welcomeTrusted',
     errors: {
       sessionExpired: 'mfa.errors.sessionExpired',
       invalidCode: 'mfa.errors.invalidCode',
+      short: 'mfa.errors.short',
+      recoveryShort: 'mfa.errors.recoveryShort',
+      wrong: 'mfa.errors.wrong',
+      recoveryWrong: 'mfa.errors.recoveryWrong',
+      locked: 'mfa.errors.locked',
+      lockedRetry: 'mfa.errors.lockedRetry',
     },
   },
   /** `/auth/callback-error` — the provider came back cancelled or with an error. */
@@ -166,6 +176,7 @@ export const AUTH_KEYS = {
     tokenRequired: 'validation.tokenRequired',
     codeRequired: 'validation.codeRequired',
     mfaTotpFormat: 'validation.mfaTotpFormat',
+    mfaRecoveryFormat: 'validation.mfaRecoveryFormat',
   },
   /** The auth shell's brand panel (sign-in story carousel, onboarding companion). */
   brand: {
@@ -232,5 +243,6 @@ export const AUTH_KEYS = {
 } as const;
 
 export const AUTH_EMAIL_VERIFICATION_CODE_LENGTH = 6;
-export const AUTH_MFA_RECOVERY_MAX_LENGTH = 32;
+/** The recovery field's length: 12 characters shown in groups of four (two dashes). */
+export const AUTH_MFA_RECOVERY_MAX_LENGTH = 14;
 export const ACCEPT_INVITE_REDIRECT_MS = 900;

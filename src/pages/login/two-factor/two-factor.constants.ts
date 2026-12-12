@@ -15,6 +15,8 @@ export const MFA_TEST_IDS = {
   boundaryError: 'mfa-form-boundary-error',
   submit: 'mfa-submit',
   toggleRecovery: 'mfa-toggle-recovery',
+  back: 'mfa-back',
+  trust: 'mfa-trust-device',
 } as const;
 
 export const MFA_MANIFEST = {

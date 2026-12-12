@@ -54,13 +54,24 @@ describe('authApi.mfaVerify second factor', () => {
     expect(await captureMfaBody({ code: '123456', useRecoveryCode: false })).toEqual({
       mfa_session_token: 'mfa_sess',
       totp_code: '123456',
+      trust_device: false,
     });
   });
 
+  it('asks for the trusted-device cookie when the switch is on', async () => {
+    expect(
+      await captureMfaBody({ code: '123456', useRecoveryCode: false, trustDevice: true }),
+    ).toMatchObject({ trust_device: true });
+  });
+
   it('sends recovery_code when falling back to a recovery code', async () => {
-    expect(await captureMfaBody({ code: 'abcd-efgh', useRecoveryCode: true })).toEqual({
+    // Shown in groups of four; meepzo-be reads the 12 characters without separators.
+    expect(
+      await captureMfaBody({ code: 'ABCD-EFGH-2345', useRecoveryCode: true }),
+    ).toEqual({
       mfa_session_token: 'mfa_sess',
-      recovery_code: 'abcd-efgh',
+      recovery_code: 'ABCDEFGH2345',
+      trust_device: false,
     });
   });
 });

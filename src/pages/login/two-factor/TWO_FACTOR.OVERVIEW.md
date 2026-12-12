@@ -5,7 +5,14 @@ on their account. When `authApi.login` sees `mfa_required`, it throws
 `MfaRequiredError` carrying the short-lived `mfa_session_token`; `LoginForm` catches
 it and routes here with that token in router location state (as `mfaToken`). This
 page posts the token plus a 6-digit TOTP code to `POST /auth/mfa/login` (public) to
-obtain a real access token, then redirects to `/`.
+obtain a real access token, then redirects to `/` with "Welcome back".
+
+Screen (two-factor.md): Back to sign in, the butter lock tile, six code boxes (the shared
+`TotpCodeInput` `boxes` layout) or the recovery field (uppercased, grouped in fours, sent
+without dashes), "Trust this device for 30 days" (default on, sent as `trust_device`), Verify &
+continue, and the mode link. Refusals read meepzo-be's reasons (`forms/MfaForm/mfa-error-message.ts`):
+`mfa_code_wrong`, `mfa_locked` (with the minutes from `Retry-After`, D40); `mfa_session_invalid`
+sends the person back to `/login` with "Your sign-in timed out. Start again."
 
 ## Files
 
@@ -25,7 +32,9 @@ obtain a real access token, then redirects to `/`.
 | `mfa-code`                | Code entry — OTP boxes, or the text input in recovery mode. |
 | `mfa-submit`              | Verify button.                                              |
 | `mfa-toggle-recovery`     | Switch between authenticator code and recovery code.        |
-| `form-error`              | API error banner.                                           |
+| `mfa-back`                | Back to sign in.                                            |
+| `mfa-trust-device`        | Trust this device for 30 days (switch).                     |
+| `form-error`              | The refusal line under the code (`role="alert"`).           |
 | `mfa-form-boundary-error` | Section-boundary fallback when the form itself throws.      |
 
 ## Resilience

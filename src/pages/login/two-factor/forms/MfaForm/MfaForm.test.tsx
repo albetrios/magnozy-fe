@@ -105,7 +105,7 @@ describe('MfaForm', () => {
 
     await waitFor(() =>
       expect(mfaVerifyMock).toHaveBeenCalledWith(
-        { code: '123456', useRecoveryCode: false },
+        { code: '123456', useRecoveryCode: false, trustDevice: true },
         'temp-token',
       ),
     );
@@ -119,14 +119,35 @@ describe('MfaForm', () => {
 
     await user.click(await screen.findByTestId('mfa-toggle-recovery'));
     expect(screen.getByTestId('mfa-toggle-recovery')).toHaveTextContent(
-      /authenticator app instead/i,
+      /authenticator code instead/i,
     );
-    await user.type(screen.getByTestId('mfa-code'), 'abcd1234');
+    // Typed loosely, shown in fours: `abcd-1234-efgh`.
+    await user.type(screen.getByTestId('mfa-code'), 'abcd 1234 efgh');
+    expect(screen.getByTestId('mfa-code')).toHaveValue('ABCD-1234-EFGH');
     await user.click(screen.getByTestId('mfa-submit'));
 
     await waitFor(() =>
       expect(mfaVerifyMock).toHaveBeenCalledWith(
-        { code: 'abcd1234', useRecoveryCode: true },
+        { code: 'ABCD-1234-EFGH', useRecoveryCode: true, trustDevice: true },
+        'temp-token',
+      ),
+    );
+  });
+
+  it('trusts the device by default and sends the switch as set', async () => {
+    mockUseLocation.mockReturnValue({ state: { mfaToken: 'temp-token' } });
+    const user = userEvent.setup();
+    renderWithRouter();
+
+    const trust = await screen.findByTestId('mfa-trust-device');
+    expect(trust).toHaveAttribute('aria-checked', 'true');
+    await user.click(screen.getByText('Trust this device for 30 days'));
+    expect(trust).toHaveAttribute('aria-checked', 'false');
+    await user.type(screen.getByTestId('mfa-code'), '123456');
+
+    await waitFor(() =>
+      expect(mfaVerifyMock).toHaveBeenCalledWith(
+        { code: '123456', useRecoveryCode: false, trustDevice: false },
         'temp-token',
       ),
     );
@@ -158,7 +179,7 @@ describe('MfaForm', () => {
       renderWithRouter();
 
       await user.click(await screen.findByTestId('mfa-toggle-recovery'));
-      await user.type(screen.getByTestId('mfa-code'), 'abcd1234');
+      await user.type(screen.getByTestId('mfa-code'), 'abcd1234efgh');
 
       // `fireEvent.click` flushes React between calls, so `disabled` lands and a
       // guardless build still passes. Both clicks go out in ONE act batch — the
