@@ -48,7 +48,8 @@ export function StartRow({ option, index, onPick }: StartRowProps) {
         className={cn(
           'flex size-8 flex-none items-center justify-center rounded-lg',
           index % 2 === 0 ? '-rotate-5' : 'rotate-4',
-          TONE_CLASSES[PLACE_LOOK[option.place].tone].surface,
+          'text-foreground',
+          TONE_CLASSES[option.tone ?? PLACE_LOOK[option.place].tone].bg,
         )}
       >
         <Icon className="size-4" />
