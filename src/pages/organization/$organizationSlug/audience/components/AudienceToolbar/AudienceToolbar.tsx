@@ -28,9 +28,12 @@ import {
   AUDIENCE_NS,
   AUDIENCE_TEST_IDS,
 } from '../../audience.constants.ts';
-import type { AudienceSearch } from '../../audience.search.ts';
+import {
+  AUDIENCE_SORTS,
+  type AudienceSearch,
+  type AudienceSort,
+} from '../../audience.search.ts';
 import type { ContactTag } from '../../shared/audience-contracts.ts';
-import { AUDIENCE_SORTS, type AudienceSort } from '../../shared/audience-filters.ts';
 import { TagMenu } from './TagMenu.tsx';
 
 /** How long typing settles before the search lands in the URL (and the query). */

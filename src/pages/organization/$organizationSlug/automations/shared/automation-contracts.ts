@@ -4,6 +4,8 @@ import type { ApiData } from '@/core/http/api.ts';
 import { wireSchema } from '@/core/http/wire-schema.ts';
 import { isoDateString } from '@/core/types/wire.ts';
 
+import { TRIGGER_TYPES, type TriggerType } from './trigger-types.ts';
+
 /*
  * The automations family's wire shapes (meepzo-be `app/automation`, `app/health-problem`,
  * `app/channel-account`), read by the list (`automations/`), the picker (`create/`) and the
@@ -11,26 +13,9 @@ import { isoDateString } from '@/core/types/wire.ts';
  * time (`wireSchema`); the parse is where presence is enforced.
  */
 
-/** The 16 ways to start (meepzo-be `AUTOMATION_TRIGGER_TYPES`). */
-export const TRIGGER_TYPES = [
-  'comment',
-  'live_comment',
-  'story_reply',
-  'story_mention',
-  'story_repost',
-  'mention',
-  'dm_keyword',
-  'first_message',
-  'shared_post',
-  'starter_question',
-  'ref_link',
-  'default_reply',
-  'ad_comment',
-  'ad_message',
-  'tag_added',
-  'tag_removed',
-] as const;
-export type TriggerType = (typeof TRIGGER_TYPES)[number];
+// Its own module so routeTree's `validateSearch` (automations.search.ts) can read the list
+// without bringing this file's schemas into the entry chunk.
+export { TRIGGER_TYPES, type TriggerType } from './trigger-types.ts';
 
 /** An automation's stored status (meepzo-be `AUTOMATION_STATUSES`). */
 export const AUTOMATION_STATUSES = ['draft', 'live', 'paused'] as const;

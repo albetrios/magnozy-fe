@@ -19,11 +19,11 @@ import {
   BROADCASTS_NS,
   BROADCASTS_TEST_IDS,
 } from '../../../broadcasts.constants.ts';
+import type { RecipientFilter as Filter } from '../../../broadcasts.search.ts';
 import {
   filterCounts,
   matchesFilter,
   type Recipient,
-  type RecipientFilter as Filter,
 } from '../../../shared/broadcast-recipients.ts';
 import type { Broadcast } from '../../../shared/broadcasts-contracts.ts';
 import { BroadcastStatusChip } from '../../../shared/components/BroadcastStatusChip/index.ts';

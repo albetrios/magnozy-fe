@@ -1,6 +1,15 @@
 import { z } from 'zod';
 
-import { AUDIENCE_SORTS } from './shared/audience-filters.ts';
+/*
+ * Owned here, not by `shared/audience-filters.ts`: routeTree's `validateSearch` puts this
+ * module on the first paint, and importing the list from there brought that whole module
+ * into the entry chunk with it.
+ */
+/** The list's sort choices (meepzo-be `CONTACT_SORT_FIELDS`). */
+export const AUDIENCE_SORTS = ['recent', 'newest', 'username'] as const;
+
+/** One sort. */
+export type AudienceSort = (typeof AUDIENCE_SORTS)[number];
 
 /**
  * URL search for `/audience` and `/audience/$contactId` (KICKOFF §5:
