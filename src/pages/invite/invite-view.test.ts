@@ -31,9 +31,12 @@ describe('inviteViewOf', () => {
     );
   });
 
-  it('maps a 404 to revoked and any other failure to failed', () => {
+  it('maps a 404 or a malformed id (400) to revoked and any other failure to failed', () => {
     expect(
       inviteViewOf({ hasToken: true, preview: undefined, error: httpError(404) }),
+    ).toBe('revoked');
+    expect(
+      inviteViewOf({ hasToken: true, preview: undefined, error: httpError(400) }),
     ).toBe('revoked');
     expect(
       inviteViewOf({ hasToken: true, preview: undefined, error: httpError(500) }),
