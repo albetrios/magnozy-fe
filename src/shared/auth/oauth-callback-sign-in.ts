@@ -3,6 +3,7 @@ import {
   bootstrapWithSignIn,
   establishSession,
   isRevokePending,
+  silentRefresh,
 } from '@/shared/auth/service.ts';
 
 /**
@@ -61,11 +62,21 @@ export function readOAuthCallbackParams(
 export async function completeOAuthSignIn(
   provider: string,
   params: { code: string; state: string },
-): Promise<void> {
+): Promise<OAuthCallbackOutcome> {
   const { authApi } = await import('@/shared/api/auth-api.ts');
-  const { accessToken } = await authApi.oauthCallback(provider, params);
-  await establishSession(accessToken);
+  const answer = await authApi.oauthCallback(provider, params);
+  if ('linked' in answer) {
+    // Link mode minted no session: restore the one this browser already holds,
+    // the way any other boot does.
+    await silentRefresh();
+    return 'linked';
+  }
+  await establishSession(answer.accessToken);
+  return 'signed-in';
 }
+
+/** What a provider's answer did: a new session, or a provider added to the current one. */
+export type OAuthCallbackOutcome = 'signed-in' | 'linked';
 
 /** The `<provider>` segment of a `/callback/<provider>` path. */
 function providerInPath(pathname: string): string | null {
@@ -73,7 +84,11 @@ function providerInPath(pathname: string): string | null {
 }
 
 /** The sign-in this load started at boot, until the callback page takes it. */
-let bootSignIn: { provider: string; state: string; signIn: Promise<void> } | null = null;
+let bootSignIn: {
+  provider: string;
+  state: string;
+  signIn: Promise<OAuthCallbackOutcome>;
+} | null = null;
 
 /**
  * Start the OAuth hand-off's sign-in at boot, beside the app's own download.
@@ -111,7 +126,7 @@ export function startOAuthCallbackSignIn(
   // is not an unhandled one.
   signIn.catch(() => undefined);
   bootSignIn = { provider, state, signIn };
-  bootstrapWithSignIn(signIn);
+  bootstrapWithSignIn(signIn.then(() => undefined));
   return true;
 }
 
@@ -122,7 +137,7 @@ export function startOAuthCallbackSignIn(
 export function takeOAuthCallbackSignIn(
   provider: string,
   state: string,
-): Promise<void> | null {
+): Promise<OAuthCallbackOutcome> | null {
   if (!(bootSignIn && bootSignIn.provider === provider && bootSignIn.state === state)) {
     return null;
   }

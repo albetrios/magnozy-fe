@@ -1,6 +1,8 @@
 import { useNavigate, useParams } from '@tanstack/react-router';
 import { useEffect, useRef } from 'react';
+import { useTranslation } from 'react-i18next';
 
+import { organizationAutomations } from '@/lib/routes/builders.ts';
 import { ANALYTICS_EVENTS } from '@/shared/analytics/analytics.constants.ts';
 import { captureAnalyticsEvent } from '@/shared/analytics/capture.ts';
 import { MfaRequiredError } from '@/shared/api/auth-api.ts';
@@ -9,6 +11,7 @@ import { skipAutoGoogleSignIn } from '@/shared/auth/auto-google-sign-in.ts';
 import { stashMfaHandoff } from '@/shared/auth/mfa-handoff.ts';
 import {
   completeOAuthSignIn,
+  type OAuthCallbackOutcome,
   readOAuthCallbackParams,
   takeOAuthCallbackSignIn,
 } from '@/shared/auth/oauth-callback-sign-in.ts';
@@ -16,9 +19,17 @@ import { popReturnTo } from '@/shared/auth/redirect-safety.ts';
 import { silentRefresh } from '@/shared/auth/service.ts';
 import { hasSessionHint } from '@/shared/auth/session-lifetime.ts';
 import { FullPageSpinner } from '@/shared/components/FullPageSpinner/index.ts';
+import { settingsHash } from '@/shared/components/SettingsModal/settings-hash-grammar.ts';
 import { UnauthorizedError } from '@/shared/errors/AppError.ts';
+import { notify } from '@/shared/notify/index.ts';
+import { useOrganizationStore } from '@/shared/store/useOrganizationStore/index.ts';
 
-import { CALLBACK_TEST_IDS } from './callback.constants.ts';
+import { AUTH_NS, CALLBACK_TEST_IDS } from './callback.constants.ts';
+
+/** A provider slug as people write it (`google` → Google). */
+function providerLabel(provider: string): string {
+  return provider.charAt(0).toUpperCase() + provider.slice(1);
+}
 import { callbackFailureReason, hasProviderAnswer } from './callback-failure-reason.ts';
 
 /**
@@ -55,6 +66,7 @@ async function restoreExistingSession(): Promise<void> {
  */
 export function CallbackPage() {
   const navigate = useNavigate();
+  const { t } = useTranslation(AUTH_NS);
   const { provider: rawProvider } = useParams({ strict: false });
   const started = useRef(false);
   /**
@@ -89,6 +101,25 @@ export function CallbackPage() {
         void navigate({ to: returnTo ?? '/', replace: true });
       };
       /**
+       * A provider linked from Settings › Security (link mode, D-row L40): no new
+       * session, so back to the Security section with a confirmation.
+       */
+      const finishLink = (linkedProvider: string) => {
+        if (!aliveRef.current) return;
+        popReturnTo();
+        notify.success(
+          t(AUTH_KEYS.callback.linked, { provider: providerLabel(linkedProvider) }),
+        );
+        // Straight to a page that keeps the hash: the `/` resolver redirects and would drop it.
+        const slug = useOrganizationStore.getState().organizationSlug;
+        const hash = settingsHash('account', 'security');
+        void navigate(
+          slug
+            ? { ...organizationAutomations(slug), hash, replace: true }
+            : { to: '/workspaces', hash, replace: true },
+        );
+      };
+      /**
        * The ONLY exit for a failed sign-in, so it is the one place that has to
        * say so (CB-1: a bare redirect once left the user on a plain login form
        * with no hint that Google/Apple had failed, and nothing in the funnel).
@@ -115,11 +146,12 @@ export function CallbackPage() {
       };
 
       if (code && state && provider) {
+        let outcome: OAuthCallbackOutcome;
         try {
           // Usually already under way: main.tsx starts the exchange at boot, beside the
           // app's own download (`oauth-callback-sign-in.ts`). The code is single-use, so
           // the page exchanges it only when the boot did not.
-          await (takeOAuthCallbackSignIn(provider, state) ??
+          outcome = await (takeOAuthCallbackSignIn(provider, state) ??
             completeOAuthSignIn(provider, { code, state }));
         } catch (error) {
           if (error instanceof MfaRequiredError) {
@@ -131,6 +163,10 @@ export function CallbackPage() {
             return;
           }
           failToLogin(error);
+          return;
+        }
+        if (outcome === 'linked') {
+          finishLink(provider);
           return;
         }
         finishSignIn();
@@ -149,7 +185,7 @@ export function CallbackPage() {
     return () => {
       aliveRef.current = false;
     };
-  }, [navigate, rawProvider]);
+  }, [navigate, rawProvider, t]);
 
   return (
     <div data-testid={CALLBACK_TEST_IDS.page}>

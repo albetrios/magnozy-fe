@@ -131,6 +131,10 @@ export const AUTH_KEYS = {
     body: 'callbackError.body',
     back: 'callbackError.back',
   },
+  /** `/callback/<provider>` — a provider linked from Settings › Security (link mode). */
+  callback: {
+    linked: 'callback.linked',
+  },
   acceptInvite: {
     switchFailedToast: 'acceptInvite.switchFailedToast',
     errors: {

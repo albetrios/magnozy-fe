@@ -128,6 +128,25 @@ function parseMfaRequired(json: unknown): MfaRequiredError | null {
   return null;
 }
 
+/** The callback's answer in link mode: a provider was added to the signed-in account. */
+export type OAuthLinkedResponse = { linked: true };
+
+/**
+ * Whether a callback body is link mode's answer — `{ data: <auth method> }`
+ * (meepzo-be `AuthSerializer.authMethod`: an `id` and no access token).
+ */
+function isLinkedAuthMethod(json: unknown): boolean {
+  if (typeof json !== 'object' || json === null || !('data' in json)) return false;
+  const { data } = json as { data: unknown };
+  return (
+    typeof data === 'object' &&
+    data !== null &&
+    'id' in data &&
+    typeof (data as { id: unknown }).id === 'string' &&
+    !('access_token' in data)
+  );
+}
+
 export const authApi = {
   mfaVerify: async (
     data: MfaVerifyInput,
@@ -287,7 +306,7 @@ export const authApi = {
   oauthCallback: async (
     provider: string,
     params: { code: string; state: string },
-  ): Promise<AuthTokenResponse> => {
+  ): Promise<AuthTokenResponse | OAuthLinkedResponse> => {
     const query = new URLSearchParams({ code: params.code, state: params.state });
     const response = await authFetch(
       `${authBase()}/auth/oauth/${encodeURIComponent(provider)}/callback?${query.toString()}`,
@@ -301,6 +320,9 @@ export const authApi = {
       );
     const mfa = parseMfaRequired(json);
     if (mfa) throw mfa;
+    // Link mode (`?intent=link` from Settings › Security): the answer is the new
+    // auth method, not a session — the session this browser holds is unchanged.
+    if (isLinkedAuthMethod(json)) return { linked: true };
     return extractAccessToken(
       json,
       `Could not complete ${provider} sign-in (${response.status})`,
