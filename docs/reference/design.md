@@ -35,14 +35,14 @@ feel calm, legible, and intentional?_
 
 ## 2. Typography
 
-A single, highly-legible sans carries the product; hierarchy comes from **size,
-weight, and colour**, not from many typefaces.
+A characterful display face for headings over a calm, highly-legible text face;
+hierarchy comes from **size, weight, and colour**, not from many typefaces.
 
-| Role      | Token            | Default        | Use                                                        |
-| --------- | ---------------- | -------------- | ---------------------------------------------------------- |
-| Body / UI | `--font-sans`    | Inter          | Everything by default                                      |
-| Headings  | `--font-heading` | Inter          | `h1`–`h6` (its own token, so a theme can split it)         |
-| Mono      | `--font-mono`    | JetBrains Mono | Code, IDs, keys, tabular figures (fixed stack in `@theme`) |
+| Role      | Token            | Default             | Use                                                |
+| --------- | ---------------- | ------------------- | -------------------------------------------------- |
+| Body / UI | `--font-sans`    | Hanken Grotesk      | Everything by default                              |
+| Headings  | `--font-heading` | Bricolage Grotesque | `h1`–`h6` (its own token, so a theme can split it) |
+| Mono      | `--font-mono`    | DM Mono             | Numbers, meta, IDs, keys (fixed stack in `@theme`) |
 
 Principles:
 
@@ -58,9 +58,10 @@ Principles:
 - **Minimum readable size.** Product UI labels and hints use at least `text-xs`
   (12px). Sub-12px arbitrary sizes are for decorative meta only — not dashboard
   stats, quick actions, or form labels.
-- **Fonts never come from a CDN.** The CSP is `font-src 'self'`: Inter (400–700)
-  and JetBrains Mono (400–500) are self-hosted from `@fontsource` — Latin subsets
-  only, declared in `src/index.css`.
+- **Fonts never come from a CDN.** The CSP is `font-src 'self'`: Bricolage
+  Grotesque (variable, opsz × wght), Hanken Grotesk (variable wght) and DM Mono
+  (400–500) are self-hosted from `@fontsource` — Latin + Latin-ext subsets only,
+  declared in `src/index.css`.
 
 ## 3. Colour
 

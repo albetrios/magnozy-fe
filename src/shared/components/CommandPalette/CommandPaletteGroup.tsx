@@ -15,7 +15,7 @@ export const COMMAND_GROUP_CLASS = 'overflow-visible p-0 [&_[cmdk-group-heading]
 /**
  * The design's group header (H:2674): 11px / 600 uppercase with 0.05em
  * tracking, padded 10px 10px 4px with its wrapper — 27px, its 13px line the
- * prototype's `normal` (the self-hosted Inter's own `normal` sets 14px).
+ * prototype's `normal` (the self-hosted text face's own `normal` sets 14px).
  */
 export function CommandPaletteHeading({ children }: { children: ReactNode }) {
   return (
