@@ -229,6 +229,20 @@ describe('BillingPaymentMethods', () => {
     ).toEqual({});
   });
 
+  it('says a card was added when the user comes back from Stripe', async () => {
+    window.history.replaceState(
+      {},
+      '',
+      '/organization/acme/automations?setup_intent_client_secret=si_secret&redirect_status=succeeded#settings/organization/billing',
+    );
+    renderMethods();
+    await waitFor(() =>
+      expect(notifySuccessMock).toHaveBeenCalledWith('Card added', {
+        id: 'billing-card-added',
+      }),
+    );
+  });
+
   it('shows the empty box, and no add button, when payments are off', () => {
     const client = new QueryClient({
       defaultOptions: { queries: { retry: false, gcTime: 0 } },

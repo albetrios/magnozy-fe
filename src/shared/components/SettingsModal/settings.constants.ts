@@ -1029,6 +1029,8 @@ export const SETTINGS_KEYS = {
         toastDefault: 'panels.billing.paymentMethods.toastDefault',
         toastRemoved: 'panels.billing.paymentMethods.toastRemoved',
         toastRemovedDefault: 'panels.billing.paymentMethods.toastRemovedDefault',
+        toastAdded: 'panels.billing.paymentMethods.toastAdded',
+        toastAddedGeneric: 'panels.billing.paymentMethods.toastAddedGeneric',
       },
       paymentForm: {
         saveMethod: 'panels.billing.paymentForm.saveMethod',

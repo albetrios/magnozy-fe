@@ -813,7 +813,9 @@
         "cancel": "Cancel",
         "toastDefault": "Default card updated",
         "toastRemoved": "Card removed",
-        "toastRemovedDefault": "Card removed. {{card}} is now your default."
+        "toastRemovedDefault": "Card removed. {{card}} is now your default.",
+        "toastAdded": "{{card}} added",
+        "toastAddedGeneric": "Card added"
       },
       "paymentForm": {
         "saveMethod": "Zahlungsmethode speichern",

@@ -1,6 +1,6 @@
 import { useQueryClient } from '@tanstack/react-query';
 import { useNavigate } from '@tanstack/react-router';
-import { type ReactNode, useEffect, useRef, useState } from 'react';
+import { type ReactNode, useCallback, useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
 import {
@@ -15,6 +15,7 @@ import type { BillingPaymentMethod } from '@/shared/api/billing-contracts.ts';
 import { billingQueryKeys } from '@/shared/api/billing-query-keys.ts';
 import { isStripeEnabled } from '@/shared/billing/stripe-config.ts';
 import { QueryBoundary } from '@/shared/components/QueryBoundary/index.ts';
+import { addedCard } from '@/shared/components/SettingsModal/account/billing/added-card.ts';
 import {
   BillingEmpty,
   BillingSection,
@@ -44,6 +45,7 @@ import { makeDefaultPaymentMethod, removePaymentMethod } from './payment-methods
 const ADD_METHOD_TOAST = 'billing-add-payment-method';
 
 const METHOD_KEYS = SETTINGS_KEYS.panels.billing.paymentMethods;
+const CARD_ADDED_TOAST = 'billing-card-added';
 
 /** "08/28" — the card's expiry as it is printed on it. */
 function expiry(method: BillingPaymentMethod): string {
@@ -266,6 +268,23 @@ export function BillingPaymentMethods({
     };
   }, []);
 
+  /** Re-reads the cards after a setup and says which one was added ("Visa ending 4242 added"). */
+  const announceAddedCard = useCallback(async () => {
+    const key = billingQueryKeys.paymentMethods(orgId);
+    const before = queryClient.getQueryData<BillingPaymentMethod[]>(key);
+    await queryClient.invalidateQueries({ queryKey: key }).catch(() => {
+      /* best effort — the list refetches on next focus */
+    });
+    const card = addedCard(before, queryClient.getQueryData<BillingPaymentMethod[]>(key));
+    notify.success(
+      card
+        ? t(METHOD_KEYS.toastAdded, { card: cardName(card, t) })
+        : t(METHOD_KEYS.toastAddedGeneric),
+      // One toast even when a Strict Mode re-run reads the Stripe return twice.
+      { id: CARD_ADDED_TOAST },
+    );
+  }, [queryClient, orgId, t]);
+
   useEffect(() => {
     const { setupIntentClientSecret, redirectStatus } = readStripeBillingReturnParams();
     if (setupIntentClientSecret && redirectStatus === 'succeeded') {
@@ -273,16 +292,12 @@ export function BillingPaymentMethods({
       // in sync (a raw replaceState would desync it) — keeping the settings hash,
       // or the modal this card lives in closes (`stripeReturnCleanupNavigation`).
       void navigate(stripeReturnCleanupNavigation());
-      queryClient
-        .invalidateQueries({ queryKey: billingQueryKeys.paymentMethods(orgId) })
-        .catch(() => {
-          /* best effort — list refetches on next focus */
-        });
+      void announceAddedCard();
     } else if (setupIntentClientSecret) {
       // eslint-disable-next-line react-hooks/set-state-in-effect -- one-time sync from Stripe redirect params
       setSetupSecret(setupIntentClientSecret);
     }
-  }, [queryClient, navigate, orgId]);
+  }, [navigate, announceAddedCard]);
 
   async function handleAddPaymentMethod() {
     // `isAdding` only disables the button after React re-renders, so a second
@@ -356,7 +371,10 @@ export function BillingPaymentMethods({
           clientSecret={setupSecret}
           intent="setup"
           onCancel={() => setSetupSecret(null)}
-          onComplete={() => void refreshPaymentMethods()}
+          onComplete={() => {
+            setSetupSecret(null);
+            void announceAddedCard();
+          }}
         />
       </SectionErrorBoundary>
     );
