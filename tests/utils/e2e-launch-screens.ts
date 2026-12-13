@@ -116,9 +116,14 @@ export async function expectSectionReady(
   page: Page,
   section: LaunchSection,
 ): Promise<void> {
-  await expect(page).toHaveURL(new RegExp(`/organization/[^/]+/${section}(?:[?#]|$)`), {
-    timeout: 15_000,
-  });
+  // A predicate, not a RegExp built from `section`: the path is /organization/<slug>/<section>.
+  await expect(page).toHaveURL(
+    (url) => {
+      const [first, , third, ...rest] = url.pathname.split('/').filter(Boolean);
+      return first === 'organization' && third === section && rest.length === 0;
+    },
+    { timeout: 15_000 },
+  );
   const { testId, settled } = LAUNCH_SECTIONS[section];
   const root = page.getByTestId(testId);
   await expect(root).toBeVisible({ timeout: 15_000 });
