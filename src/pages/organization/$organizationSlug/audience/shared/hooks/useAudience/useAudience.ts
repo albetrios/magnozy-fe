@@ -254,29 +254,6 @@ export function useDeleteTag(accountId: string | null) {
   });
 }
 
-/**
- * Add an empty tag. REPLACE_WITH_API: POST /api/v1/app/contact-tags — the
- * fixture puts it in this tab's tag cache until a contact has it.
- */
-export function useCreateTag(accountId: string | null) {
-  const organizationId = useOrganizationId();
-  const queryClient = useQueryClient();
-  return useAppMutation({
-    mutationFn: (vars: { name: string; color: TagColor }) =>
-      api.createContactTag(vars.name, vars.color),
-    onSuccess: (tag) => {
-      queryClient.setQueryData<ContactTag[]>(
-        audienceQueryKeys.tags(organizationId, accountId),
-        (previous = []) =>
-          previous.some((current) => current.tag === tag.tag)
-            ? previous
-            : [...previous, tag],
-      );
-    },
-    successMessage: (tag) => t(AUDIENCE_KEYS.toast.tagAdded, { tag: tag.tag }),
-  });
-}
-
 /** `text` with every run of other characters as one `_`, no `_` at either end. */
 function snake(text: string): string {
   const words = text

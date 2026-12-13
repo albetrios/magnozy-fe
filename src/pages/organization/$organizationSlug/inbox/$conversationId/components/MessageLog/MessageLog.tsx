@@ -5,6 +5,7 @@ import { RetryError } from '@/shared/components/RetryError/index.ts';
 import { Button } from '@/shared/components/ui/button.tsx';
 import { Spinner } from '@/shared/components/ui/spinner.tsx';
 import { useCan } from '@/shared/hooks/useCan/index.ts';
+import { Lock } from '@/shared/icons/index.ts';
 
 import { INBOX_KEYS, INBOX_NS, INBOX_TEST_IDS } from '../../../inbox.constants.ts';
 import {
@@ -24,9 +25,12 @@ import { MessageBubble } from '../MessageBubble/index.ts';
 export function MessageLog({
   conversationId,
   handle,
+  windowClosed = false,
 }: {
   conversationId: string;
   handle: string;
+  /** The 24-hour reply window is shut: the log ends on the design's lock card. */
+  windowClosed?: boolean;
 }) {
   const { t } = useTranslation(INBOX_NS);
   const list = useMessages(conversationId);
@@ -102,6 +106,16 @@ export function MessageLog({
               onReact={canWrite ? toggleLove : undefined}
             />
           ))}
+          {windowClosed ? (
+            <li
+              data-slot="window-closed"
+              data-testid={INBOX_TEST_IDS.windowClosed}
+              className="bg-muted text-muted-foreground text-caption mt-1 flex flex-col items-center gap-1.5 rounded-2xl px-4 py-3 text-center"
+            >
+              <Lock className="size-3.5" aria-hidden />
+              <span>{t(INBOX_KEYS.thread.windowClosed)}</span>
+            </li>
+          ) : null}
         </ol>
       </>
     );

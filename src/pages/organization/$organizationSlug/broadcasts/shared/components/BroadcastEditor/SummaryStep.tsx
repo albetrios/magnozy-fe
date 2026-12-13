@@ -48,6 +48,7 @@ export function SummaryStep({
   return (
     <EditorStep
       id="broadcast-summary"
+      node="middle"
       icon={Check}
       title={t(KEYS.title)}
       description={t(KEYS.from, { handle })}

@@ -32,7 +32,6 @@ export function BroadcastsEmpty({
   if (reason === 'status' || reason === 'search') {
     return (
       <EmptyState
-        variant="compact"
         tone="butter"
         icon={<Megaphone />}
         title={t(reason === 'status' ? KEYS.statusTitle : KEYS.searchTitle)}

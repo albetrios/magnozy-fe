@@ -91,11 +91,15 @@ function ContactBody({
         </Label>
         <Switch
           id="contact-paused"
-          checked={contact.is_automations_paused}
+          // On = automations can message them (the line beside it says so); off
+          // pauses them for this contact.
+          checked={!contact.is_automations_paused}
           disabled={!canWrite || update.isPending}
           title={t(KEYS.paused.label)}
           data-testid={CONTACT_TEST_IDS.paused}
-          onCheckedChange={(checked) => update.mutate({ is_automations_paused: checked })}
+          onCheckedChange={(checked) =>
+            update.mutate({ is_automations_paused: !checked })
+          }
         />
       </div>
       <ContactTags

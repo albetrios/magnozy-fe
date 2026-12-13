@@ -1,5 +1,4 @@
 import type { Tone } from '@/shared/api/app/app-schema.ts';
-import { toneForLabel } from '@/shared/app/app-tone-label.ts';
 
 import type { ContactTag, TagColor } from './audience-contracts.ts';
 
@@ -21,17 +20,44 @@ export const TAG_TONES: Record<TagColor, Tone> = {
   pink: 'blush',
 };
 
-/** Each tag's tone, by name: its colour when the catalog gives one, else its name's hash. */
+/**
+ * The design's five tag swatches (audience.md › Manage tags: lilac, mint,
+ * butter, blush, sky) as meepzo-be colours.
+ */
+export const TAG_SWATCHES: readonly TagColor[] = [
+  'indigo',
+  'teal',
+  'yellow',
+  'pink',
+  'blue',
+];
+
+/**
+ * A tag with no colour picked (none, or meepzo-be's default grey) takes one of
+ * the swatches by its name, so every tag reads in a colour (the prototype
+ * gives each tag its own) and the same one everywhere — table, drawer, Manage tags.
+ */
+export function defaultTagColor(name: string): TagColor {
+  let sum = 0;
+  for (const char of name) sum += char.codePointAt(0) ?? 0;
+  return TAG_SWATCHES[sum % TAG_SWATCHES.length] ?? 'indigo';
+}
+
+/** The colour a tag shows: its picked colour, else its name's swatch. */
+export function effectiveTagColor(tag: Pick<ContactTag, 'tag' | 'color'>): TagColor {
+  return tag.color && tag.color !== 'gray' ? tag.color : defaultTagColor(tag.tag);
+}
+
+/** Each tag's tone, by name: its picked colour, else its name's swatch. */
 export function tagToneMap(tags: readonly ContactTag[]): Map<string, Tone> {
   const tones = new Map<string, Tone>();
-  for (const tag of tags)
-    tones.set(tag.tag, tag.color ? TAG_TONES[tag.color] : toneForLabel(tag.tag));
+  for (const tag of tags) tones.set(tag.tag, TAG_TONES[effectiveTagColor(tag)]);
   return tones;
 }
 
-/** One tag's tone from the map, else its name's hash. */
+/** One tag's tone from the map, else its name's swatch. */
 export function toneOfTag(tones: ReadonlyMap<string, Tone>, tag: string): Tone {
-  return tones.get(tag) ?? toneForLabel(tag);
+  return tones.get(tag) ?? TAG_TONES[defaultTagColor(tag)];
 }
 
 /** A typed tag as meepzo-be keeps it: trimmed, lower-cased, a comma read as a space. */

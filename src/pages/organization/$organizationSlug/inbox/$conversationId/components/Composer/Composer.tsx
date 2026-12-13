@@ -98,9 +98,12 @@ function ReplyWindowLine({
         <TooltipTrigger asChild>
           <button
             type="button"
+            // Closed: the design's tinted notice box, bold ink text.
             className={cn(
-              'text-caption mb-2 flex w-fit max-w-full cursor-help items-center gap-1.5 text-start font-semibold',
-              closed ? 'text-muted-foreground' : 'text-success',
+              'text-caption mb-2 flex max-w-full cursor-help items-center gap-1.5 text-start font-semibold',
+              closed
+                ? 'bg-muted text-foreground w-full gap-2.5 rounded-xl px-3 py-2.5'
+                : 'text-success w-fit',
             )}
           >
             {closed ? (

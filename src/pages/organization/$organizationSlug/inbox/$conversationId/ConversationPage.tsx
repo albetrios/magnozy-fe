@@ -89,7 +89,11 @@ export function ConversationPage() {
         onBack={backToList}
       />
       <ContactStrip contactId={current.contact.id} />
-      <MessageLog conversationId={current.id} handle={handle} />
+      <MessageLog
+        conversationId={current.id}
+        handle={handle}
+        windowClosed={!current.window.is_open}
+      />
       <Composer conversation={current} />
     </section>
   );

@@ -1,7 +1,7 @@
 import { useTranslation } from 'react-i18next';
 
 import { ConfirmDialog } from '@/shared/components/ConfirmDialog/index.ts';
-import { Trash, XCircle } from '@/shared/icons/index.ts';
+import { AlertCircle } from '@/shared/icons/index.ts';
 
 import {
   BROADCASTS_KEYS,
@@ -36,7 +36,7 @@ export function BroadcastConfirms({
   return (
     <>
       <ConfirmDialog
-        icon={XCircle}
+        icon={AlertCircle}
         iconTone="blush"
         open={cancelling !== null}
         onOpenChange={(open) => {
@@ -55,7 +55,7 @@ export function BroadcastConfirms({
         }}
       />
       <ConfirmDialog
-        icon={Trash}
+        icon={AlertCircle}
         iconTone="blush"
         open={deleting !== null}
         onOpenChange={(open) => {

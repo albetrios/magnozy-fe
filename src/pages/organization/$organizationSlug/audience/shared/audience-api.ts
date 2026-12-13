@@ -175,20 +175,6 @@ export function tagFilter(tag: string): ContactSelection {
   return { filter: { tags: tag, tags_match: 'any' } };
 }
 
-/**
- * Create an empty tag.
- *
- * REPLACE_WITH_API: POST /api/v1/app/contact-tags — meepzo-be has no create
- * route (a tag is born when a contact first gets it). Until it does, the tag
- * lives in this tab's cache only, with no id (so it cannot be renamed yet).
- */
-export async function createContactTag(
-  name: string,
-  color: TagColor,
-): Promise<ContactTag> {
-  return Promise.resolve({ tag: name, name, color, contact_count: 0 });
-}
-
 /** Rename or recolour a tag. */
 export async function updateContactTag(
   tagId: string,

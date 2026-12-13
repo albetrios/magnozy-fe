@@ -244,7 +244,10 @@ export function MessageBubble({
   return (
     <li
       data-sender={message.sender_type}
-      className={cn('flex flex-col gap-1', incoming ? 'items-start' : 'items-end')}
+      className={cn(
+        'group/message flex flex-col gap-1',
+        incoming ? 'items-start' : 'items-end',
+      )}
     >
       <Caption message={message} />
       {context ? (
@@ -263,8 +266,13 @@ export function MessageBubble({
             aria-label={t(loved ? INBOX_KEYS.message.unlove : INBOX_KEYS.message.love)}
             data-testid={INBOX_TEST_IDS.react}
             onClick={() => onReact(message, !loved)}
+            // The design's heart: hidden until the message is hovered (or the
+            // button focused or pressed) where there is hover; on touch always
+            // shown, and on phones a 32px bordered disc under the bubble.
             className={cn(
-              'hover:text-destructive -m-1 inline-flex size-6 items-center justify-center rounded-md',
+              'hover:text-destructive -m-1 inline-flex size-6 items-center justify-center rounded-md transition-opacity',
+              'opacity-0 group-hover/message:opacity-100 focus-visible:opacity-100 aria-pressed:opacity-100 [@media(hover:none)]:opacity-100',
+              'max-md:border-border max-md:bg-card max-md:m-0 max-md:size-8 max-md:rounded-4xl max-md:border max-md:opacity-100',
               loved && 'text-destructive',
             )}
           >

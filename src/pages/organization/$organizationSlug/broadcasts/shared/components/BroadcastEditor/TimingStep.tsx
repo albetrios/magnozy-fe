@@ -16,7 +16,7 @@ import {
   type TimingChoice,
 } from '../../broadcast-editor-model.ts';
 import { ChoiceCards } from './ChoiceCards.tsx';
-import { EditorStep } from './EditorStep.tsx';
+import { EditorStep, EditorStepError } from './EditorStep.tsx';
 import { SELECT_CLASS } from './MessageCard.tsx';
 
 const KEYS = BROADCASTS_KEYS.editor.timing;
@@ -48,7 +48,6 @@ export function TimingStep({
       icon={Clock}
       title={t(KEYS.title)}
       description={t(KEYS.desc)}
-      error={error}
     >
       <ChoiceCards<TimingChoice>
         name="broadcast-timing"
@@ -128,6 +127,8 @@ export function TimingStep({
           </select>
         </div>
       ) : null}
+      {/* The design puts the step's error under the date and time. */}
+      <EditorStepError error={error} />
     </EditorStep>
   );
 }

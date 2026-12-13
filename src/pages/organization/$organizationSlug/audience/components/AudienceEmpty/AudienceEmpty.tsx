@@ -26,7 +26,6 @@ export function AudienceEmpty({
   if (!filtered) {
     return (
       <EmptyState
-        variant="compact"
         tone="lavender"
         icon={<Users />}
         title={t(AUDIENCE_KEYS.empty.title)}
@@ -36,7 +35,6 @@ export function AudienceEmpty({
   }
   return (
     <EmptyState
-      variant="compact"
       tone="lavender"
       icon={<Users />}
       title={t(AUDIENCE_KEYS.empty.filteredTitle)}

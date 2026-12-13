@@ -9,7 +9,6 @@ export {
   useContacts,
   useContactTags,
   useCreateProperty,
-  useCreateTag,
   useDeleteContact,
   useDeleteTag,
   useExportContacts,

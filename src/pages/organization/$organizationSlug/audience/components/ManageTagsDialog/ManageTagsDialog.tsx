@@ -10,8 +10,6 @@ import {
   ResponsiveDialogDescription,
   ResponsiveDialogTitle,
 } from '@/shared/components/ResponsiveDialog/index.ts';
-import { Button } from '@/shared/components/ui/button.tsx';
-import { Input } from '@/shared/components/ui/input.tsx';
 import { Tag } from '@/shared/icons/index.ts';
 
 import {
@@ -19,10 +17,8 @@ import {
   AUDIENCE_NS,
   AUDIENCE_TEST_IDS,
 } from '../../audience.constants.ts';
-import { type ContactTag, TAG_MAX_CHARACTERS } from '../../shared/audience-contracts.ts';
-import { normalizeTag } from '../../shared/audience-tags.ts';
+import type { ContactTag } from '../../shared/audience-contracts.ts';
 import {
-  useCreateTag,
   useDeleteTag,
   useMergeTag,
   useUpdateTag,
@@ -34,8 +30,8 @@ const KEYS = AUDIENCE_KEYS.tags;
 /**
  * Manage tags (audience.md › Manage tags, centred dialog 560px): every tag of
  * the account with its count — colour, rename, merge, delete for writers,
- * look-only for viewers — and a field to add a tag (fixture until meepzo-be
- * has a create route, `REPLACE_WITH_API`).
+ * look-only for viewers. Tags are made on a contact or by automations (no
+ * add field, as in the design).
  */
 export function ManageTagsDialog({
   open,
@@ -54,18 +50,10 @@ export function ManageTagsDialog({
   handle?: string | null;
 }) {
   const { t } = useTranslation(AUDIENCE_NS);
-  const [draft, setDraft] = useState('');
   const [deleting, setDeleting] = useState<ContactTag | null>(null);
-  const create = useCreateTag(accountId);
   const update = useUpdateTag(accountId);
   const merge = useMergeTag(accountId);
   const remove = useDeleteTag(accountId);
-
-  const add = () => {
-    const name = normalizeTag(draft);
-    if (!name) return;
-    create.mutate({ name, color: 'gray' }, { onSuccess: () => setDraft('') });
-  };
 
   return (
     <>
@@ -81,36 +69,8 @@ export function ManageTagsDialog({
             {canWrite ? null : ` ${t(KEYS.viewerSub)}`}
           </ResponsiveDialogDescription>
           <ResponsiveDialogBody className="flex max-h-[min(60dvh,32rem)] flex-col gap-3 overflow-y-auto">
-            {canWrite ? (
-              <div className="flex items-center gap-2">
-                <Input
-                  value={draft}
-                  maxLength={TAG_MAX_CHARACTERS}
-                  placeholder={t(KEYS.newPlaceholder)}
-                  aria-label={t(KEYS.newLabel)}
-                  data-testid={AUDIENCE_TEST_IDS.tagCreateInput}
-                  onChange={(event) => setDraft(event.target.value)}
-                  onKeyDown={(event) => {
-                    if (event.key === 'Enter') add();
-                  }}
-                />
-                <Button
-                  type="button"
-                  isLoading={create.isPending}
-                  data-testid={AUDIENCE_TEST_IDS.tagCreate}
-                  onClick={add}
-                >
-                  {t(KEYS.create)}
-                </Button>
-              </div>
-            ) : null}
             {tags.length === 0 ? (
-              <EmptyState
-                variant="compact"
-                tone="lavender"
-                icon={<Tag />}
-                title={t(KEYS.empty)}
-              />
+              <EmptyState tone="lavender" icon={<Tag />} title={t(KEYS.empty)} />
             ) : (
               <ul className="flex flex-col">
                 {tags.map((tag) => (

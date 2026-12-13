@@ -78,7 +78,7 @@ export function ConversationRow({
           {unread ? (
             <span
               data-slot="unread-dot"
-              className="bg-destructive size-2 flex-none rounded-full"
+              className="bg-tone-lavender-foreground size-2.25 flex-none rounded-full"
             >
               <span className="sr-only">{t(INBOX_KEYS.list.unread)}</span>
             </span>

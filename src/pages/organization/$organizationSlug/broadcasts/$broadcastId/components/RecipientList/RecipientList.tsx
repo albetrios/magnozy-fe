@@ -72,6 +72,8 @@ function RecipientRow({
         tone={toneForLabel(handle)}
         size="card"
         src={recipient.profile_picture_url}
+        // A rounded tile, not a disc (the design's `[data-fw-av]` radius 30%).
+        className="[&_[data-slot=avatar-fallback]]:rounded-lg [&_[data-slot=avatar]]:rounded-lg"
       />
       <div className="flex min-w-0 flex-1 flex-col gap-1">
         <span className="truncate text-sm font-bold">{handle}</span>

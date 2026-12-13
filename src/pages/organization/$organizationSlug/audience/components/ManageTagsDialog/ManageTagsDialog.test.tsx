@@ -13,7 +13,6 @@ const { updateContactTag } = vi.hoisted(() => ({
 
 vi.mock('../../shared/audience-api.ts', () => ({
   updateContactTag,
-  createContactTag: vi.fn(async (name: string) => ({ tag: name, contact_count: 0 })),
   mergeContactTags: vi.fn(),
   deleteContactTag: vi.fn(),
 }));

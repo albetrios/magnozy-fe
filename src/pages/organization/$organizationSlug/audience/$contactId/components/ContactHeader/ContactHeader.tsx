@@ -11,9 +11,12 @@ import { X } from '@/shared/icons/index.ts';
 import { AUDIENCE_KEYS, AUDIENCE_NS } from '../../../audience.constants.ts';
 import type { ContactDetail } from '../../../shared/audience-contracts.ts';
 
-/** The avatar as a rounded tile, not a disc (the design's contact avatar). */
+/**
+ * The avatar as a tilted rounded tile, not a disc (the design's contact
+ * avatar: `[data-fw-av]` radius 30% — ~14px on 48px — turned -4°).
+ */
 const AVATAR_TILE =
-  '[&_[data-slot=avatar-fallback]]:rounded-xl [&_[data-slot=avatar]]:rounded-xl';
+  '-rotate-3 [&_[data-slot=avatar-fallback]]:rounded-lg [&_[data-slot=avatar]]:rounded-lg';
 
 /**
  * The drawer's head (contact-detail.md › Header): the 48px avatar, the handle
@@ -41,7 +44,7 @@ export function ContactHeader({
         }),
   ].filter(Boolean);
   return (
-    <div className="flex min-w-0 items-center gap-3 md:pe-10">
+    <div className="flex w-full min-w-0 flex-1 items-center gap-3 md:pe-10">
       <PersonAvatar
         // One letter in a rounded tile (audience.md › Contact cell).
         initials={personInitials(contact.full_name ?? contact.username ?? '?').slice(

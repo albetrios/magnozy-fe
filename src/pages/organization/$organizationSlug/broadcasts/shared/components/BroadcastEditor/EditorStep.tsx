@@ -1,16 +1,43 @@
 import type { ReactNode } from 'react';
 
 import { cn } from '@/lib/utils.ts';
+import type { Tone } from '@/shared/api/app/app-schema.ts';
 import { TONE_CLASSES } from '@/shared/app/app-tones.ts';
 import type { AppIcon } from '@/shared/icons/index.ts';
 
 /**
+ * The timeline node per section (prototype `[data-fw-jnode]`): a 34px tile,
+ * 1.5px ink edge, in the section's colour and tilt — Who gets it butter,
+ * the messages and the summary lilac (+4°), When it goes out mint (−4°).
+ */
+export type EditorStepNode = 'start' | 'middle' | 'step';
+
+const NODE_LOOK: Readonly<Record<EditorStepNode, { tone: Tone; tilt: string }>> = {
+  start: { tone: 'butter', tilt: '-rotate-4' },
+  middle: { tone: 'lavender', tilt: 'rotate-4' },
+  step: { tone: 'mint', tilt: '-rotate-4' },
+};
+
+/** A section's error line (13px 600 danger, `role="alert"`), placed where the design puts it. */
+export function EditorStepError({ error }: { error?: string | null }) {
+  if (!error) return null;
+  return (
+    <p role="alert" className="text-destructive text-caption font-semibold">
+      {error}
+    </p>
+  );
+}
+
+/**
  * One section of the editor (broadcast-editor.md › Regions): a timeline node
  * with its icon, the title and description, the body, and — once shown — the
- * section's error as an alert under it.
+ * section's error as an alert under the title. A section whose error belongs
+ * lower (under the count panel, under the date and time) leaves `error` out
+ * and places an {@link EditorStepError} itself.
  */
 export function EditorStep({
   id,
+  node = 'step',
   icon: Icon,
   title,
   badge,
@@ -19,6 +46,8 @@ export function EditorStep({
   children,
 }: {
   id: string;
+  /** The node's colour and tilt (default the mint step). */
+  node?: EditorStepNode;
   icon: AppIcon;
   title: string;
   badge?: string;
@@ -30,9 +59,11 @@ export function EditorStep({
     <section aria-labelledby={`${id}-title`} id={id} className="relative flex gap-3 pb-7">
       <div aria-hidden="true" className="flex flex-col items-center">
         <span
+          data-node={node}
           className={cn(
-            'grid size-8 flex-none place-items-center rounded-xl',
-            TONE_CLASSES.lavender.surface,
+            'border-foreground grid size-8.5 flex-none place-items-center rounded-md border-[1.5px]',
+            TONE_CLASSES[NODE_LOOK[node].tone].surface,
+            NODE_LOOK[node].tilt,
           )}
         >
           <Icon className="size-4" />
@@ -47,7 +78,10 @@ export function EditorStep({
           >
             {title}
             {badge ? (
-              <span className="text-muted-foreground font-mono text-xs font-medium uppercase">
+              <span
+                data-slot="pill"
+                className="bg-muted text-muted-foreground rounded-full px-2 py-0.5 font-mono text-xs font-medium uppercase"
+              >
                 {badge}
               </span>
             ) : null}
@@ -57,9 +91,9 @@ export function EditorStep({
           ) : null}
         </div>
         {error ? (
-          <p role="alert" className="text-destructive text-caption -mt-1.5 font-semibold">
-            {error}
-          </p>
+          <div className="-mt-1.5">
+            <EditorStepError error={error} />
+          </div>
         ) : null}
         {children}
       </div>

@@ -64,7 +64,7 @@ export const contactDetailSchema = contactSchema.extend({
 export type ContactDetail = z.infer<typeof contactDetailSchema>;
 
 /** meepzo-be's tag colours (`CONTACT_TAG_COLORS`). */
-export const TAG_COLORS = [
+const TAG_COLORS = [
   'gray',
   'red',
   'orange',

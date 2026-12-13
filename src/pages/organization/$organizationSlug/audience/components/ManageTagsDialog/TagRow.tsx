@@ -11,6 +11,7 @@ import {
   DropdownMenuTrigger,
 } from '@/shared/components/ui/dropdown-menu.tsx';
 import { Input } from '@/shared/components/ui/input.tsx';
+import { ChevronDown } from '@/shared/icons/index.ts';
 
 import {
   AUDIENCE_KEYS,
@@ -20,11 +21,15 @@ import {
 } from '../../audience.constants.ts';
 import {
   type ContactTag,
-  TAG_COLORS,
   TAG_MAX_CHARACTERS,
   type TagColor,
 } from '../../shared/audience-contracts.ts';
-import { normalizeTag, TAG_TONES } from '../../shared/audience-tags.ts';
+import {
+  effectiveTagColor,
+  normalizeTag,
+  TAG_SWATCHES,
+  TAG_TONES,
+} from '../../shared/audience-tags.ts';
 import { TagChip } from '../../shared/components/TagChip/index.ts';
 
 const KEYS = AUDIENCE_KEYS.tags;
@@ -38,9 +43,11 @@ export interface TagRowActions {
 }
 
 /**
- * One tag of Manage tags (audience.md › Manage tags row): the chip with its
- * count, the colour swatches, Rename, Merge into… and Delete. A viewer sees
- * the row only. A tag without a catalog id changes through the contacts'
+ * One tag of Manage tags (audience.md › Manage tags row): the chip in its
+ * colour with its count, "{N} people", the five swatches with the current one
+ * ringed (right on desktop, their own row on phones), then Rename, Merge into…
+ * and Delete as bordered buttons (right-aligned on desktop, three equal columns
+ * on phones). A viewer sees the row only. A tag without a catalog id changes through the contacts'
  * bulk tag job (useAudience).
  */
 export function TagRow({
@@ -59,7 +66,9 @@ export function TagRow({
   const [renaming, setRenaming] = useState(false);
   const [draft, setDraft] = useState(tag.tag);
   const editable = canWrite;
-  const color = tag.color ?? 'gray';
+  const color = effectiveTagColor(tag);
+  // A colour picked outside the five swatches still shows, ringed, first.
+  const swatches = TAG_SWATCHES.includes(color) ? TAG_SWATCHES : [color, ...TAG_SWATCHES];
 
   const saveRename = () => {
     const name = normalizeTag(draft);
@@ -70,9 +79,9 @@ export function TagRow({
   return (
     <li
       data-testid={audienceTagTestId(tag.tag)}
-      className="border-border flex flex-col gap-2 border-b py-3 last:border-b-0"
+      className="border-border flex flex-col gap-2.5 border-b py-3 last:border-b-0"
     >
-      <div className="flex flex-wrap items-center gap-2">
+      <div className="flex flex-wrap items-center gap-x-2 gap-y-2.5">
         {renaming ? (
           <Input
             ref={(node) => node?.focus()}
@@ -88,38 +97,71 @@ export function TagRow({
             className="h-8 max-w-56"
           />
         ) : (
-          <TagChip tag={tag.tag} tone={TAG_TONES[color]} />
+          <TagChip tag={tag.tag} tone={TAG_TONES[color]}>
+            <span aria-hidden="true" className="opacity-70">
+              {tag.contact_count}
+            </span>
+          </TagChip>
         )}
         <span className="text-muted-foreground text-caption">
           {t(KEYS.people, { count: tag.contact_count })}
         </span>
-        <div className="ms-auto flex flex-wrap items-center gap-1">
+        <div
+          role="radiogroup"
+          aria-label={t(KEYS.colour, { tag: tag.tag })}
+          className="flex flex-wrap items-center gap-2 max-md:basis-full md:ms-auto md:gap-1.5"
+        >
+          {swatches.map((swatch) => (
+            <button
+              key={swatch}
+              type="button"
+              role="radio"
+              aria-checked={swatch === color}
+              aria-label={t(KEYS.colours[swatch])}
+              disabled={!editable}
+              data-slot="pill"
+              onClick={() => actions.onRecolour(tag, swatch)}
+              className={cn(
+                'size-9 rounded-full transition-shadow disabled:opacity-60 md:size-5.5',
+                TONE_CLASSES[TAG_TONES[swatch]].surface,
+                swatch === color &&
+                  'ring-foreground ring-offset-card ring-2 ring-offset-2',
+              )}
+            />
+          ))}
+        </div>
+      </div>
+      {editable ? (
+        <div className="grid grid-cols-3 gap-2 md:flex md:justify-end">
           {renaming ? (
             <>
+              <span className="max-md:hidden" />
               <Button
                 type="button"
-                variant="ghost"
-                size="xs"
+                variant="outline"
+                size="sm"
+                className="max-md:h-11"
                 onClick={() => setRenaming(false)}
               >
                 {t(KEYS.cancel)}
               </Button>
               <Button
                 type="button"
-                size="xs"
+                size="sm"
+                className="max-md:h-11"
                 data-testid={AUDIENCE_TEST_IDS.tagRenameSave}
                 onClick={saveRename}
               >
                 {t(KEYS.save)}
               </Button>
             </>
-          ) : null}
-          {editable && !renaming ? (
+          ) : (
             <>
               <Button
                 type="button"
-                variant="ghost"
-                size="xs"
+                variant="outline"
+                size="sm"
+                className="max-md:h-11"
                 onClick={() => {
                   setDraft(tag.tag);
                   setRenaming(true);
@@ -127,61 +169,43 @@ export function TagRow({
               >
                 {t(KEYS.rename)}
               </Button>
-              {others.length > 0 ? (
-                <DropdownMenu>
-                  <DropdownMenuTrigger asChild>
-                    <Button type="button" variant="ghost" size="xs">
-                      {t(KEYS.merge)}
-                    </Button>
-                  </DropdownMenuTrigger>
-                  <DropdownMenuContent align="end" className="max-h-64 overflow-y-auto">
-                    {others.map((other) => (
-                      <DropdownMenuItem
-                        key={other.tag}
-                        onSelect={() => actions.onMerge(tag, other)}
-                      >
-                        {other.tag}
-                      </DropdownMenuItem>
-                    ))}
-                  </DropdownMenuContent>
-                </DropdownMenu>
-              ) : null}
+              <DropdownMenu>
+                <DropdownMenuTrigger asChild>
+                  <Button
+                    type="button"
+                    variant="outline"
+                    size="sm"
+                    disabled={others.length === 0}
+                    className="justify-between max-md:h-11"
+                  >
+                    {t(KEYS.merge)}
+                    <ChevronDown aria-hidden className="size-3.5" />
+                  </Button>
+                </DropdownMenuTrigger>
+                <DropdownMenuContent align="end" className="max-h-64 overflow-y-auto">
+                  {others.map((other) => (
+                    <DropdownMenuItem
+                      key={other.tag}
+                      onSelect={() => actions.onMerge(tag, other)}
+                    >
+                      {other.tag}
+                    </DropdownMenuItem>
+                  ))}
+                </DropdownMenuContent>
+              </DropdownMenu>
               <Button
                 type="button"
-                variant="ghost"
-                size="xs"
-                className="text-destructive"
+                variant="danger"
+                size="sm"
+                className="max-md:h-11"
                 onClick={() => actions.onDelete(tag)}
               >
                 {t(KEYS.delete)}
               </Button>
             </>
-          ) : null}
+          )}
         </div>
-      </div>
-      <div
-        role="radiogroup"
-        aria-label={t(KEYS.colour, { tag: tag.tag })}
-        className="flex flex-wrap gap-1.5"
-      >
-        {TAG_COLORS.map((swatch) => (
-          <button
-            key={swatch}
-            type="button"
-            role="radio"
-            aria-checked={swatch === color}
-            aria-label={t(KEYS.colours[swatch])}
-            disabled={!editable}
-            data-slot="pill"
-            onClick={() => actions.onRecolour(tag, swatch)}
-            className={cn(
-              'size-5.5 rounded-full border-2 disabled:opacity-60',
-              TONE_CLASSES[TAG_TONES[swatch]].surface,
-              swatch === color ? 'border-foreground' : 'border-transparent',
-            )}
-          />
-        ))}
-      </div>
+      ) : null}
     </li>
   );
 }

@@ -71,6 +71,7 @@ export function MessagesStep({
   return (
     <EditorStep
       id="broadcast-messages"
+      node="middle"
       icon={Send}
       title={t(KEYS.title)}
       badge={t(KEYS.badge)}

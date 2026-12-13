@@ -16,9 +16,12 @@ import { PhoneSelectBox } from '../PhoneSelect/index.ts';
 
 const CELLS = AUDIENCE_KEYS.cells;
 
-/** The avatar as a rounded tile, not a disc (the design's contact avatar). */
+/**
+ * The avatar as a rounded tile, not a disc (the design's contact avatar:
+ * `[data-fw-av]` radius 30%, ~10px on the 32px cell).
+ */
 const AVATAR_TILE =
-  '[&_[data-slot=avatar-fallback]]:rounded-xl [&_[data-slot=avatar]]:rounded-xl';
+  '[&_[data-slot=avatar-fallback]]:rounded-sm [&_[data-slot=avatar]]:rounded-sm';
 
 /** A quiet value: "Not shared", "None", "Not set". */
 export function Faint({ text }: { text: string }) {

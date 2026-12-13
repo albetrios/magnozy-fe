@@ -20,7 +20,7 @@ import {
 import type { AudienceChoice, EditorValues } from '../../broadcast-editor-model.ts';
 import type { AudienceCount, ContactTag, Segment } from '../../broadcasts-contracts.ts';
 import { ChoiceCards } from './ChoiceCards.tsx';
-import { EditorStep } from './EditorStep.tsx';
+import { EditorStep, EditorStepError } from './EditorStep.tsx';
 
 const KEYS = BROADCASTS_KEYS.editor.audience;
 
@@ -258,10 +258,10 @@ export function AudienceStep({
   return (
     <EditorStep
       id="broadcast-audience"
+      node="start"
       icon={Users}
       title={t(KEYS.title)}
       description={t(KEYS.desc)}
-      error={error}
     >
       <ChoiceCards<AudienceChoice>
         name="broadcast-audience"
@@ -339,6 +339,8 @@ export function AudienceStep({
         </PickerPanel>
       ) : null}
       <CountBanner values={values} count={count} handle={handle} />
+      {/* The design puts the step's error under the count panel. */}
+      <EditorStepError error={error} />
       <div className="border-border flex items-center gap-3 rounded-lg border p-3.5">
         <div className="flex min-w-0 flex-1 flex-col gap-0.5">
           <Label htmlFor="broadcast-skip">{t(KEYS.skip)}</Label>
