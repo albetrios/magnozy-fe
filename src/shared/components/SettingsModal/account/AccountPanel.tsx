@@ -240,8 +240,10 @@ function AccountInfoSection({ onChangeEmail }: { onChangeEmail: () => void }) {
  */
 function SignInWorkspaceChips() {
   const { t } = useTranslation(SETTINGS_NS);
-  const { organizations, pinnedId, canChoose, choose } = useSignInWorkspace();
-  if (!canChoose) return null;
+  const { organizations, pinnedId, choose } = useSignInWorkspace();
+  // Shown with one workspace too (D60/D82: the card stays in Account, as the prototype
+  // always shows it); hidden only while the person has no team workspace.
+  if (organizations.length === 0) return null;
   const options = [
     { id: null, label: t(A.signInAutomatic) },
     ...organizations.map((org) => ({ id: org.id as string | null, label: org.name })),

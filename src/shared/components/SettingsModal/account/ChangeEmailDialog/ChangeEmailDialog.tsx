@@ -8,7 +8,7 @@ import {
   SETTINGS_KEYS,
   SETTINGS_NS,
 } from '@/shared/components/SettingsModal/settings.constants.ts';
-import { useStepUpGuard } from '@/shared/components/StepUpDialog/index.ts';
+import { StepUpDialog, useStepUpGuard } from '@/shared/components/StepUpDialog/index.ts';
 import { TotpCodeInput } from '@/shared/components/TotpCodeInput/index.ts';
 import { Input } from '@/shared/components/ui/input.tsx';
 import { mapFrontendError } from '@/shared/errors/map-frontend-error.ts';
@@ -29,8 +29,9 @@ const CODE_LENGTH = 6;
 /**
  * Change email (D57; md:settings-account.md:208): the new address and "Send code",
  * then the 6-digit code from the new inbox. meepzo-be confirms with a code, not a
- * link (`auth.routes.ts:580–620`), so the second step asks for it. The request needs
- * a recent step-up, which `useStepUpGuard` opens in front of this card (D54).
+ * link (`auth.routes.ts:580–620`), so the second step asks for it. Opening it shows
+ * "Confirm it's you" first (prototype order, D54), then the new-address card; the
+ * request still runs through `useStepUpGuard` in case that step-up has gone stale.
  */
 export function ChangeEmailDialog({
   open,
@@ -41,6 +42,7 @@ export function ChangeEmailDialog({
 }) {
   const { t } = useTranslation(SETTINGS_NS);
   const { guard, stepUpDialog } = useStepUpGuard();
+  const [verified, setVerified] = useState(false);
   const [step, setStep] = useState<'email' | 'code'>('email');
   const [email, setEmail] = useState('');
   const [code, setCode] = useState('');
@@ -50,6 +52,7 @@ export function ChangeEmailDialog({
   const close = (next: boolean) => {
     if (!next && step === 'code') void cancelEmailChange().catch(() => undefined);
     if (!next) {
+      setVerified(false);
       setStep('email');
       setEmail('');
       setCode('');
@@ -79,6 +82,7 @@ export function ChangeEmailDialog({
       notify.success(t(K.changed));
       await queryClient.invalidateQueries({ queryKey: meContextQueryKey });
       setStep('email');
+      setVerified(false);
       onOpenChange(false);
     } catch (e) {
       setError(mapFrontendError(e));
@@ -88,8 +92,15 @@ export function ChangeEmailDialog({
 
   return (
     <>
+      <StepUpDialog
+        open={open && !verified}
+        onOpenChange={(next) => !next && close(false)}
+        allowEmailCode
+        action={t(SETTINGS_KEYS.security.stepUp.actions.changeEmail)}
+        onVerified={() => setVerified(true)}
+      />
       <SettingsConfirm
-        open={open}
+        open={open && verified}
         onOpenChange={close}
         icon={Mail}
         tone={4}

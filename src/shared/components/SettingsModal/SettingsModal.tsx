@@ -248,6 +248,8 @@ function SettingsModalBody() {
   const [push, setPush] = useState<SettingsPush>(null);
   const [pushCount, setPushCount] = useState(0);
   const panelRef = useRef<HTMLDivElement>(null);
+  /** The phone bar's centred title fades in once the page scrolls past its h1 (md: 36–84px). */
+  const [barTitleShown, setBarTitleShown] = useState(false);
   const heading = useSettingsSectionHeading(active?.section ?? 'profile');
 
   const close = useCallback(() => {
@@ -270,6 +272,7 @@ function SettingsModalBody() {
       setPush('in');
       setPushCount((n) => n + 1);
       panelRef.current?.scrollTo?.({ top: 0 });
+      setBarTitleShown(false);
       void navigate({
         to: '.',
         hash: settingsHash(next.scope, next.section, next.detail),
@@ -340,6 +343,9 @@ function SettingsModalBody() {
               ref={panelRef}
               key={view === 'page' ? `page-${pushCount}` : 'panel'}
               data-testid="settings-content"
+              onScroll={(event) =>
+                setBarTitleShown(event.currentTarget.scrollTop > BAR_TITLE_SCROLL)
+              }
               className={cn(
                 'relative min-w-0 flex-1 overflow-y-auto',
                 'min-[56.25rem]:px-6 min-[56.25rem]:pt-5 min-[56.25rem]:pb-6',
@@ -362,6 +368,7 @@ function SettingsModalBody() {
               </Button>
               <SettingsPageBar
                 title={narrowTitle}
+                titleShown={barTitleShown}
                 onBack={backToList}
                 onClose={guardedClose}
               />
@@ -385,13 +392,19 @@ function SettingsModalBody() {
   );
 }
 
+/** Scroll past which the phone bar shows its title — the middle of the md's 36–84px fade. */
+const BAR_TITLE_SCROLL = 60;
+
 /** The narrow page bar (H:2503, H:1543–1555): back · title · close, sticky. */
 function SettingsPageBar({
   title,
+  titleShown,
   onBack,
   onClose,
 }: {
   title: string;
+  /** Scrolled past the page's own h1 — until then the bar is empty in the middle. */
+  titleShown: boolean;
   onBack: () => void;
   onClose: () => void;
 }) {
@@ -419,7 +432,11 @@ function SettingsPageBar({
       </Button>
       <span
         aria-hidden="true"
-        className="font-heading truncate text-center text-[1.0625rem] leading-tight font-extrabold tracking-[-0.03em] max-md:block md:hidden"
+        data-shown={titleShown}
+        className={cn(
+          'font-heading truncate text-center text-[1.0625rem] leading-tight font-extrabold tracking-[-0.03em] transition-opacity duration-200 motion-reduce:transition-none max-md:block md:hidden',
+          titleShown ? 'opacity-100' : 'opacity-0',
+        )}
       >
         {title}
       </span>

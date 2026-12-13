@@ -9,6 +9,7 @@ import {
   SETTINGS_KEYS,
   SETTINGS_NS,
 } from '@/shared/components/SettingsModal/settings.constants.ts';
+import type * as StepUpModule from '@/shared/components/StepUpDialog/index.ts';
 import { useAuthStore } from '@/shared/store/useAuthStore/index.ts';
 import { renderWithProviders } from '@/tests/utils/renderWithProviders.tsx';
 
@@ -42,6 +43,12 @@ vi.mock('@/shared/hooks/useMeContext/index.ts', () => ({
 vi.mock('@/lib/sensitive-clipboard.ts', () => ({ copyText: copyTextMock }));
 vi.mock('@/shared/hooks/useSignInWorkspace/index.ts', () => ({
   useSignInWorkspace: useSignInWorkspaceMock,
+}));
+// The re-auth card has its own suite.
+vi.mock('@/shared/components/StepUpDialog/index.ts', async (importOriginal) => ({
+  ...(await importOriginal<typeof StepUpModule>()),
+  StepUpDialog: ({ open }: { open: boolean }) =>
+    open ? <div data-testid="change-email-step-up" /> : null,
 }));
 // The privacy card has its own suite.
 vi.mock('./AccountPrivacyCard/index.ts', () => ({ AccountPrivacyCard: () => null }));
@@ -116,19 +123,25 @@ describe('AccountPanel', () => {
     await waitFor(() => expect(notifySuccess).toHaveBeenCalledWith(copy(A.copied)));
   });
 
-  it('opens the change-email dialog', async () => {
+  it('opens the change-email flow on its re-auth step', async () => {
     const user = userEvent.setup();
     renderPanel();
     await user.click(await screen.findByTestId('account-change-email'));
-    expect(await screen.findByText(copy(A.changeEmail.title))).toBeInTheDocument();
+    expect(await screen.findByTestId('change-email-step-up')).toBeInTheDocument();
   });
 
-  it('offers the workspace-at-sign-in chips only when there is a choice', async () => {
+  it('hides the workspace-at-sign-in card without a team workspace', async () => {
+    renderPanel();
+    await screen.findByTestId('settings-section-account');
+    expect(screen.queryByTestId('sign-in-workspace-card')).not.toBeInTheDocument();
+  });
+
+  it('offers the workspace-at-sign-in chips even with one workspace', async () => {
     const choose = vi.fn();
     useSignInWorkspaceMock.mockReturnValue({
       organizations: [{ id: 'org_a', name: 'Acme' }],
       pinnedId: null,
-      canChoose: true,
+      canChoose: false,
       choose,
     });
     const user = userEvent.setup();

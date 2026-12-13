@@ -196,6 +196,27 @@ export async function listAdAccounts(connectionId: string): Promise<AdAccount[]>
     }));
 }
 
+/**
+ * An account's follower count for its list row. The list reads carry none, so the row
+ * shows no follower part (md: followers only when insights are allowed).
+ *
+ * REPLACE_WITH_API: GET /api/v1/app/social/channel-accounts — add `followers_count`
+ * (number | null) per row (backend item B47).
+ */
+export function accountFollowersFixture(_account: ConnectedAccount): number | null {
+  return null;
+}
+
+/**
+ * How many automations start from one ad account (mock: none yet).
+ *
+ * REPLACE_WITH_API: GET /api/v1/app/social/channel-connections/:id/ad-accounts — add
+ * `automations_count` (number) per ad account.
+ */
+export function adAccountUsageFixture(_ad: AdAccount): number {
+  return 0;
+}
+
 /** Pauses one channel account in the workspace. */
 export async function pauseAccount(id: string): Promise<void> {
   await apiClient.post(

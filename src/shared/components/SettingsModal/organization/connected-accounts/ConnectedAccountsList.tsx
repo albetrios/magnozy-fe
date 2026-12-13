@@ -43,6 +43,9 @@ import { useOrganizationStore } from '@/shared/store/useOrganizationStore/index.
 import {
   accountChip,
   accountCount,
+  accountFollowersFixture,
+  type AdAccount,
+  adAccountUsageFixture,
   CHIP_TONE,
   type ConnectedAccount,
   ERROR_STATUS,
@@ -51,6 +54,7 @@ import {
 } from './connected-accounts-api.ts';
 import { RowMenu } from './RowMenu.tsx';
 import {
+  useAccountAutomationCounts,
   useAdAccounts,
   useBusinesses,
   useDisconnectAccount,
@@ -397,6 +401,29 @@ function AccountAvatar({ name, index }: { name: string; index: number }) {
   );
 }
 
+/**
+ * An account row's sub (md row.sub): "{Display} · {N followers} · {N automations}" —
+ * followers only when known, automations "—" until counted (D111).
+ */
+function useAccountRowSummary(account: ConnectedAccount): string {
+  const { t } = useTranslation(SETTINGS_NS);
+  const { formatNumber } = useLocaleFormat();
+  const total = useAccountAutomationCounts(account.id).data?.total ?? null;
+  const followers = accountFollowersFixture(account);
+  const parts = [account.name];
+  if (followers !== null) {
+    parts.push(
+      t(P.rowFollowers, { count: followers, formatted: formatNumber(followers) }),
+    );
+  }
+  parts.push(
+    total === null
+      ? t(P.rowAutomationsUnknown)
+      : t(P.rowAutomations, { count: total, formatted: formatNumber(total) }),
+  );
+  return parts.join(' · ');
+}
+
 function AccountRow({
   account,
   business,
@@ -413,7 +440,8 @@ function AccountRow({
   const pause = usePauseAccount();
   const reconnect = useStartReconnect();
   const chip = accountChip(account, business.status);
-  const sub = chip === 'stopped' ? t(P.subStopped) : null;
+  const summary = useAccountRowSummary(account);
+  const sub = chip === 'stopped' ? t(P.subStopped) : summary;
 
   const openDetail = () =>
     void navigate({
@@ -549,12 +577,20 @@ function AdRows({
   isError,
   onRetry,
 }: {
-  ads: { id: string; name: string; isActive: boolean }[];
+  ads: AdAccount[];
   isPending: boolean;
   isError: boolean;
   onRetry: () => void;
 }) {
   const { t } = useTranslation(SETTINGS_NS);
+  const { formatNumber } = useLocaleFormat();
+  const adUsage = (ad: AdAccount) => {
+    const used = adAccountUsageFixture(ad);
+    const business = t(P.business);
+    return used > 0
+      ? t(P.adUsed, { count: used, formatted: formatNumber(used), business })
+      : t(P.adUnused, { business });
+  };
   if (isPending) return <PanelSkeleton testId="connected-ads-loading" />;
   if (isError) {
     return (
@@ -582,6 +618,7 @@ function AdRows({
                 {ad.isActive ? t(P.adActive) : t(P.adDisabled)}
               </SettingsTag>
             }
+            sub={adUsage(ad)}
           />
         ))}
       </SettingsRows>

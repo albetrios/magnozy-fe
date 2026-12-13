@@ -8,6 +8,7 @@ import {
   SETTINGS_KEYS,
   SETTINGS_NS,
 } from '@/shared/components/SettingsModal/settings.constants.ts';
+import type * as StepUpModule from '@/shared/components/StepUpDialog/index.ts';
 import { meContextQueryKey } from '@/shared/tenancy/me-context.ts';
 import { axeForDialog } from '@/tests/utils/axe-for-dialog.ts';
 import { renderWithProviders } from '@/tests/utils/renderWithProviders.tsx';
@@ -39,6 +40,16 @@ vi.mock('@/shared/notify/index.ts', () => ({
 vi.mock('@/shared/errors/map-frontend-error.ts', () => ({
   mapFrontendError: () => 'That did not work.',
 }));
+// The re-auth card has its own suite: a stub that verifies on one click.
+vi.mock('@/shared/components/StepUpDialog/index.ts', async (importOriginal) => ({
+  ...(await importOriginal<typeof StepUpModule>()),
+  StepUpDialog: ({ open, onVerified }: { open: boolean; onVerified: () => void }) =>
+    open ? (
+      <button type="button" data-testid="stub-step-up-verify" onClick={onVerified}>
+        verify
+      </button>
+    ) : null,
+}));
 
 import { ChangeEmailDialog } from './ChangeEmailDialog.tsx';
 
@@ -46,6 +57,7 @@ const onOpenChange = vi.fn();
 
 async function renderDialog() {
   renderWithProviders(<ChangeEmailDialog open onOpenChange={onOpenChange} />);
+  await userEvent.setup().click(await screen.findByTestId('stub-step-up-verify'));
   return screen.findByTestId('change-email');
 }
 
@@ -63,6 +75,12 @@ beforeEach(() => {
 });
 
 describe('ChangeEmailDialog', () => {
+  it('asks "Confirm it\'s you" before the new-address card', async () => {
+    renderWithProviders(<ChangeEmailDialog open onOpenChange={onOpenChange} />);
+    expect(await screen.findByTestId('stub-step-up-verify')).toBeInTheDocument();
+    expect(screen.queryByTestId('change-email')).not.toBeInTheDocument();
+  });
+
   it('asks for the new address and keeps Send off until it is valid', async () => {
     const user = userEvent.setup();
     const dialog = await renderDialog();

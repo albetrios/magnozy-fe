@@ -463,8 +463,10 @@ function PeopleCard({
         <div
           role="group"
           aria-label={t(M.filterLabel)}
-          // One row that scrolls sideways on a phone (H:1571), wrapping on wider screens.
-          className="flex flex-wrap gap-1.5 max-md:-mx-4 max-md:w-[calc(100%+2rem)] max-md:[scrollbar-width:none] max-md:flex-nowrap max-md:overflow-x-auto max-md:px-4"
+          // One row that scrolls sideways on a phone (H:1571); from md it shrinks and
+          // wraps its own chips so the search stays on the same line (md: filters left,
+          // search flex 1 1 150px, min 140px).
+          className="flex min-w-0 flex-[0_1_auto] flex-wrap gap-1.5 max-md:-mx-4 max-md:w-[calc(100%+2rem)] max-md:[scrollbar-width:none] max-md:flex-nowrap max-md:overflow-x-auto max-md:px-4"
         >
           {chips.map((chip) => {
             const on = chip.key === filter;
@@ -499,7 +501,7 @@ function PeopleCard({
             );
           })}
         </div>
-        <div className="relative ms-auto min-w-0 flex-[0_1_15rem] max-md:flex-[1_1_100%]">
+        <div className="relative ms-auto min-w-35 flex-[1_1_9.375rem] max-md:flex-[1_1_100%] md:max-w-60">
           <Search
             className="text-muted-foreground pointer-events-none absolute start-3 top-1/2 size-4 -translate-y-1/2"
             aria-hidden

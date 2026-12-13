@@ -469,6 +469,14 @@ function TwoFactorSection() {
             sub={t(on ? P.twofaOnSub : P.twofaOffSub)}
             actions={
               <>
+                {/* The toggle first, then Regenerate (prototype 2FA-on row order). */}
+                <SettingsSwitch
+                  checked={on}
+                  aria-label={t(S.mfa.title)}
+                  disabled={isGuarding || begin.isPending}
+                  onCheckedChange={(next) => (next ? turnOn() : setDialog('off'))}
+                  data-testid="mfa-switch"
+                />
                 {on ? (
                   <Button
                     variant="outline"
@@ -480,13 +488,6 @@ function TwoFactorSection() {
                     {t(P.regenerate)}
                   </Button>
                 ) : null}
-                <SettingsSwitch
-                  checked={on}
-                  aria-label={t(S.mfa.title)}
-                  disabled={isGuarding || begin.isPending}
-                  onCheckedChange={(next) => (next ? turnOn() : setDialog('off'))}
-                  data-testid="mfa-switch"
-                />
               </>
             }
           />

@@ -177,6 +177,7 @@ export function AccountProfilePanel() {
               pending={save.isPending}
               hint={hint}
               testId="profile-save"
+              stickyOnPhone
             />
           </form>
         </SettingsPageSection>

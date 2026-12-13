@@ -52,8 +52,10 @@ function PreviewPane({
     <span
       aria-hidden="true"
       className={cn(
-        'bg-background relative block overflow-hidden',
-        mode === 'dark' && 'dark',
+        'relative block overflow-hidden',
+        // Light under a dark app: the light-pinned scope re-declares the base ramp but
+        // not the page tint, so the canvas (#F6F3FA-ish) stands in for it there.
+        mode === 'dark' ? 'dark bg-background' : 'bg-background dark:bg-canvas',
         className,
       )}
       data-surface={mode === 'light' ? 'light-pinned' : undefined}
@@ -64,7 +66,11 @@ function PreviewPane({
       <span
         className={cn(
           'absolute start-2.5 top-9.5 block h-6.5 w-[44%] rounded-md rounded-es-xs',
-          mode === 'dark' ? 'bg-tone-lavender-foreground' : 'bg-tone-lavender-border',
+          // The design's #CDBDFF in both: the light tone fill, which under a dark app
+          // (tones are not light-pinned) is the dark ramp's lavender ink.
+          mode === 'dark'
+            ? 'bg-tone-lavender-foreground'
+            : 'bg-tone-lavender dark:bg-tone-lavender-foreground',
         )}
       />
       <span className="bg-foreground absolute end-2.5 top-18.5 block h-7.5 w-[54%] rounded-md rounded-ee-xs" />

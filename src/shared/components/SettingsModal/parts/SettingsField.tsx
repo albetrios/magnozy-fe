@@ -54,6 +54,7 @@ export function SettingsSaveBar({
   testId,
   type = 'submit',
   onClick,
+  stickyOnPhone = false,
 }: {
   label: string;
   enabled: boolean;
@@ -62,11 +63,23 @@ export function SettingsSaveBar({
   testId: string;
   type?: 'submit' | 'button';
   onClick?: () => void;
+  /**
+   * ≤767 the bar pins to the bottom of the scrolling page over the form (Profile:
+   * "Save is a full-width sticky bar at the bottom"; supersedes AMBER D55 there).
+   */
+  stickyOnPhone?: boolean;
 }) {
   return (
     // Over a hairline, the hint before the button, both at the inline end (H:2789–2790); a phone
     // stacks them full width.
-    <div className="mt-1 flex flex-wrap items-center justify-end gap-3 border-t pt-4 max-md:gap-2">
+    <div
+      data-sticky={stickyOnPhone || undefined}
+      className={cn(
+        'mt-1 flex flex-wrap items-center justify-end gap-3 border-t pt-4 max-md:gap-2',
+        stickyOnPhone &&
+          'max-md:bg-card max-md:sticky max-md:bottom-0 max-md:z-10 max-md:pb-[calc(0.75rem+env(safe-area-inset-bottom,0rem))]',
+      )}
+    >
       {hint ? (
         <p
           aria-live="polite"

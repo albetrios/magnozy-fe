@@ -32,6 +32,7 @@ import {
   Clock,
   Play,
   RefreshCw,
+  TriangleAlert,
   Users,
   X,
   Zap,
@@ -225,8 +226,8 @@ function StatusSection({
           tags={
             look.tag ? (
               <SettingsTag
-                tone={settingsTileTone(look.bad ? 3 : 2)}
-                icon={look.bad ? AlertCircle : Check}
+                tone={settingsTileTone(look.bad ? 1 : 2)}
+                icon={look.bad ? TriangleAlert : Check}
               >
                 {look.tag}
               </SettingsTag>
@@ -237,7 +238,7 @@ function StatusSection({
             canManage ? (
               <>
                 <Button
-                  variant={look.bad ? 'default' : 'outline'}
+                  variant="outline"
                   className="min-h-10 rounded-md"
                   onClick={() => reconnect.mutate(account.connectionId)}
                   isLoading={reconnect.isPending}

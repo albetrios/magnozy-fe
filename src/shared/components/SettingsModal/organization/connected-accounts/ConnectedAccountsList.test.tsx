@@ -42,6 +42,9 @@ const {
 vi.mock('./useConnectedAccounts.ts', () => ({
   useBusinesses: useBusinessesMock,
   useAdAccounts: useAdAccountsMock,
+  useAccountAutomationCounts: (id: string) => ({
+    data: id === 'acc_1' ? { live: 1, total: 3 } : undefined,
+  }),
   useDisconnectAccount: () => ({ mutateAsync: disconnectMutateAsync }),
   useDisconnectBusiness: () => ({ mutateAsync: vi.fn() }),
   usePauseAccount: () => ({ mutateAsync: pauseMutateAsync }),
@@ -156,6 +159,12 @@ describe('ConnectedAccountsList', () => {
     const rows = screen.getAllByTestId('connected-account');
     expect(rows.map((row) => row.dataset.chip)).toEqual(['connected', 'paused']);
     expect(rows[1]).toHaveTextContent(copy(P.chip.paused));
+    // The sub: display name · automations ("—" until counted, D111); no follower part
+    // while the list reads carry none.
+    expect(rows[0]).toHaveTextContent(
+      copy(P.rowAutomations, { count: 3, formatted: '3' }),
+    );
+    expect(rows[1]).toHaveTextContent(copy(P.rowAutomationsUnknown));
     // The business row names who connected it by first name, as the design does.
     expect(screen.getByTestId('connected-business')).toHaveTextContent('Ada');
     expect(screen.getByTestId('connected-business')).not.toHaveTextContent('Lovelace');
@@ -225,6 +234,7 @@ describe('ConnectedAccountsList', () => {
     const ads = screen.getAllByTestId('connected-ad-account');
     expect(ads[0]).toHaveTextContent(copy(P.adActive));
     expect(ads[1]).toHaveTextContent(copy(P.adDisabled));
+    expect(ads[0]).toHaveTextContent(copy(P.adUnused, { business: copy(P.business) }));
     expect(screen.getByTestId('connected-ads-manage')).toHaveAttribute(
       'target',
       '_blank',
