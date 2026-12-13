@@ -131,55 +131,58 @@ export function AudienceToolbar({
           </Button>
         ) : null}
       </div>
-      <Button
-        type="button"
-        variant="outline"
-        size="icon-lg"
-        aria-label={t(AUDIENCE_KEYS.toolbar.export)}
-        title={t(AUDIENCE_KEYS.toolbar.export)}
-        data-testid={AUDIENCE_TEST_IDS.export}
-        className={cn(AUDIENCE_TOOL_TILE_CLASS, 'max-md:ms-auto')}
-        isLoading={exporting}
-        onClick={onExport}
-      >
-        <Download aria-hidden />
-      </Button>
-      <DropdownMenu>
-        <DropdownMenuTrigger asChild>
-          <Button
-            type="button"
-            variant="outline"
-            size="icon-lg"
-            aria-label={t(AUDIENCE_KEYS.toolbar.more)}
-            data-testid={AUDIENCE_TEST_IDS.more}
-            className={AUDIENCE_TOOL_TILE_CLASS}
-          >
-            <MoreHorizontal aria-hidden />
-          </Button>
-        </DropdownMenuTrigger>
-        <DropdownMenuContent align="end" className="min-w-56">
-          <DropdownMenuItem
-            data-testid={AUDIENCE_TEST_IDS.manageTags}
-            onSelect={onManageTags}
-          >
-            <Tag aria-hidden />
-            {t(AUDIENCE_KEYS.more.manageTags)}
-          </DropdownMenuItem>
-          {canWrite ? (
-            <DropdownMenuItem
-              data-testid={AUDIENCE_TEST_IDS.createProperty}
-              onSelect={onCreateProperty}
+      {/* Export and ⋯ wrap together, right-aligned, when the segment needs the row. */}
+      <div className="flex items-center gap-2 max-md:ms-auto">
+        <Button
+          type="button"
+          variant="outline"
+          size="icon-lg"
+          aria-label={t(AUDIENCE_KEYS.toolbar.export)}
+          title={t(AUDIENCE_KEYS.toolbar.export)}
+          data-testid={AUDIENCE_TEST_IDS.export}
+          className={AUDIENCE_TOOL_TILE_CLASS}
+          isLoading={exporting}
+          onClick={onExport}
+        >
+          <Download aria-hidden />
+        </Button>
+        <DropdownMenu>
+          <DropdownMenuTrigger asChild>
+            <Button
+              type="button"
+              variant="outline"
+              size="icon-lg"
+              aria-label={t(AUDIENCE_KEYS.toolbar.more)}
+              data-testid={AUDIENCE_TEST_IDS.more}
+              className={AUDIENCE_TOOL_TILE_CLASS}
             >
-              <Plus aria-hidden />
-              {t(AUDIENCE_KEYS.more.createProperty)}
+              <MoreHorizontal aria-hidden />
+            </Button>
+          </DropdownMenuTrigger>
+          <DropdownMenuContent align="end" className="min-w-56">
+            <DropdownMenuItem
+              data-testid={AUDIENCE_TEST_IDS.manageTags}
+              onSelect={onManageTags}
+            >
+              <Tag aria-hidden />
+              {t(AUDIENCE_KEYS.more.manageTags)}
             </DropdownMenuItem>
-          ) : null}
-          <DropdownMenuItem onSelect={onExport}>
-            <Download aria-hidden />
-            {t(AUDIENCE_KEYS.toolbar.export)}
-          </DropdownMenuItem>
-        </DropdownMenuContent>
-      </DropdownMenu>
+            {canWrite ? (
+              <DropdownMenuItem
+                data-testid={AUDIENCE_TEST_IDS.createProperty}
+                onSelect={onCreateProperty}
+              >
+                <Plus aria-hidden />
+                {t(AUDIENCE_KEYS.more.createProperty)}
+              </DropdownMenuItem>
+            ) : null}
+            <DropdownMenuItem onSelect={onExport}>
+              <Download aria-hidden />
+              {t(AUDIENCE_KEYS.toolbar.export)}
+            </DropdownMenuItem>
+          </DropdownMenuContent>
+        </DropdownMenu>
+      </div>
     </div>
   );
 }
