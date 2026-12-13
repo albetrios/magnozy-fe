@@ -74,7 +74,8 @@ describe('ConfirmDialog', () => {
       expect(dialog).toBe(screen.getByTestId('confirm-dialog'));
       expect(dialog).toHaveAttribute('data-layout', 'panel');
       expect(dialog).toHaveAccessibleDescription('This action cannot be undone.');
-      expect(screen.getByTestId('confirm-close')).toHaveAccessibleName('Close');
+      // The design draws no ×: Cancel, the backdrop and Esc are the way out.
+      expect(screen.queryByRole('button', { name: 'Close' })).not.toBeInTheDocument();
       expect(screen.queryByRole('radiogroup')).not.toBeInTheDocument();
     },
   );
@@ -86,7 +87,7 @@ describe('ConfirmDialog', () => {
     expect(dialog).toBe(screen.getByTestId('confirm-dialog'));
     expect(dialog).toHaveAttribute('data-layout', 'sheet');
     expect(dialog).toHaveAttribute('data-vaul-drawer-direction', 'bottom');
-    expect(screen.getByTestId('confirm-close')).toHaveAccessibleName('Close');
+    expect(screen.queryByRole('button', { name: 'Close' })).not.toBeInTheDocument();
   });
 
   it.each(['desktop', 'phone'] as const)('starts on Cancel (%s)', async (tier) => {
@@ -103,7 +104,7 @@ describe('ConfirmDialog', () => {
     );
   });
 
-  it('the backdrop, the ×, Cancel and Esc all dismiss it', async () => {
+  it('the backdrop, Cancel and Esc all dismiss it', async () => {
     const onOpenChange = vi.fn();
     const user = userEvent.setup();
     render(<ConfirmDialog {...base} onOpenChange={onOpenChange} />);
@@ -111,11 +112,10 @@ describe('ConfirmDialog', () => {
     const overlay = document.querySelector('[data-slot="alert-dialog-overlay"]');
     expect(overlay).not.toBeNull();
     await user.click(overlay as Element);
-    await user.click(screen.getByTestId('confirm-close'));
     await user.click(screen.getByTestId('confirm-cancel'));
     await user.keyboard('{Escape}');
 
-    expect(onOpenChange).toHaveBeenCalledTimes(4);
+    expect(onOpenChange).toHaveBeenCalledTimes(3);
     expect(onOpenChange.mock.calls.every(([open]) => open === false)).toBe(true);
     expect(base.onConfirm).not.toHaveBeenCalled();
   });
@@ -179,7 +179,6 @@ describe('ConfirmDialog', () => {
       expect(onConfirm).toHaveBeenCalledTimes(1);
       expect(screen.getByTestId('confirm-dialog')).toHaveAttribute('aria-busy', 'true');
       expect(screen.getByTestId('confirm-cancel')).toBeDisabled();
-      expect(screen.getByTestId('confirm-close')).toBeDisabled();
       await user.keyboard('{Escape}');
       expect(onOpenChange).not.toHaveBeenCalled();
 

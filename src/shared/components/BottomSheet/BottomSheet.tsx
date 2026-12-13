@@ -55,6 +55,7 @@ function BottomSheetContent({
   className,
   size = 'wide',
   fullScreenOnPhone = false,
+  animated = true,
   onOpenAutoFocus,
   onCloseAutoFocus,
   children,
@@ -70,11 +71,13 @@ function BottomSheetContent({
     <DrawerContent
       {...focusReturn}
       showHandle={false}
+      animated={false}
       data-size={size}
       className={cn(
         'bg-card text-card-foreground mx-auto w-full overflow-hidden border-0 shadow-(--elevation-sheet)',
         'data-[vaul-drawer-direction=bottom]:mt-0 data-[vaul-drawer-direction=bottom]:max-h-[88dvh] data-[vaul-drawer-direction=bottom]:rounded-t-3xl data-[vaul-drawer-direction=bottom]:border-t-0',
-        'data-[state=open]:animate-sheet-slide! max-md:data-[state=open]:animate-phone-sheet-slide!',
+        animated &&
+          'data-[state=open]:animate-sheet-slide-vaul! max-md:data-[state=open]:animate-phone-sheet-slide-vaul!',
         BOTTOM_SHEET_WIDTH[size],
         fullScreenOnPhone &&
           'max-sm:data-[vaul-drawer-direction=bottom]:h-dvh max-sm:data-[vaul-drawer-direction=bottom]:max-h-dvh max-sm:data-[vaul-drawer-direction=bottom]:rounded-none',

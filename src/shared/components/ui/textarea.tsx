@@ -3,7 +3,8 @@ import * as React from 'react';
 import { cn } from '@/lib/utils.ts';
 
 /**
- * Multi-line text input primitive.
+ * Multi-line text input primitive — the same focus and disabled look as
+ * `input.tsx` (a `primary` border with a 3px `accent` halo; muted fill when off).
  *
  * Forwards its `ref` to the underlying `<textarea>` so it works with
  * `react-hook-form`'s `register()` on React 18 (a plain function component
@@ -16,7 +17,7 @@ const Textarea = React.forwardRef<HTMLTextAreaElement, React.ComponentProps<'tex
         ref={ref}
         data-slot="textarea"
         className={cn(
-          'border-input placeholder:text-muted-foreground focus-visible:border-ring focus-visible:ring-ring/50 aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 aria-invalid:border-destructive dark:bg-input/30 flex field-sizing-content min-h-16 w-full rounded-md border bg-transparent px-3 py-2 text-base shadow-xs transition-[color,box-shadow] outline-none focus-visible:ring-[3px] disabled:cursor-not-allowed disabled:opacity-50 md:text-sm',
+          'border-input placeholder:text-muted-foreground focus-visible:border-primary focus-visible:ring-accent aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 aria-invalid:border-destructive aria-invalid:focus-visible:border-primary aria-invalid:focus-visible:ring-accent dark:bg-input/30 disabled:bg-muted flex field-sizing-content min-h-16 w-full rounded-md border bg-transparent px-3 py-2 text-base shadow-xs transition-[color,box-shadow] outline-none focus-visible:ring-[3px] disabled:cursor-not-allowed md:text-sm',
           className,
         )}
         {...props}

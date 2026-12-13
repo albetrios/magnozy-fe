@@ -34,9 +34,9 @@ function renderSheet(
 describe('BottomSheet (launch §3.5)', () => {
   it('slides up over 340ms (280ms on phones), radius 28, at most 88dvh', () => {
     const { sheet } = renderSheet();
-    expect(sheet.className).toContain('data-[state=open]:animate-sheet-slide!');
+    expect(sheet.className).toContain('data-[state=open]:animate-sheet-slide-vaul!');
     expect(sheet.className).toContain(
-      'max-md:data-[state=open]:animate-phone-sheet-slide!',
+      'max-md:data-[state=open]:animate-phone-sheet-slide-vaul!',
     );
     expect(sheet.className).not.toContain('animate-sheet-up');
     expect(sheet.className).toContain(

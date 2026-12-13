@@ -64,6 +64,13 @@ export interface EmptyStateProps {
   testId?: string;
 }
 
+/**
+ * The room and plain looks' title: the design's display line (prototype H:2041 —
+ * Bricolage 800, 22px, tight tracking), not a body-weight label.
+ */
+const EMPTY_STATE_TITLE_CLASS =
+  'font-heading text-foreground text-[1.375rem] leading-tight font-extrabold tracking-tight text-balance';
+
 /** The title's element per `headingLevel`. */
 const HEADING_TAGS = { 1: 'h1', 2: 'h2', 3: 'h3' } as const;
 
@@ -104,28 +111,22 @@ export function EmptyStateAction({
 export type EmptyStateArtSize = 'room' | 'compact' | 'card';
 
 /**
- * Each size's box, disc, tile and icon , all
- * steps the app already ships, so the art adds no first-paint CSS (the size
- * budget): the room's 96px ring, 68px disc and 44px tile; the
- * compact 48px dashed disc and 32px tile; the card's 44px disc and 28px tile.
+ * The disc sizes' box and tile, all steps the app already ships, so the art
+ * adds no first-paint CSS (the size budget): the compact 48px dashed disc and
+ * 32px tile; the card's 44px disc and 28px tile. The room look is the sticker.
  */
 const ART_SIZES: Readonly<
-  Record<EmptyStateArtSize, { box: string; disc: string; tile: string }>
+  Record<Exclude<EmptyStateArtSize, 'room'>, { box: string; tile: string }>
 > = {
-  room: {
-    box: 'mb-1 size-24',
-    disc: 'inset-3.5',
-    tile: 'size-11 rounded-2xl [&_svg]:size-6',
-  },
-  compact: { box: 'size-12', disc: '', tile: 'size-8 rounded-lg [&_svg]:size-4.5' },
-  card: { box: 'size-11', disc: '', tile: 'size-7 rounded-md [&_svg]:size-3.5' },
+  compact: { box: 'size-12', tile: 'size-8 rounded-lg [&_svg]:size-4.5' },
+  card: { box: 'size-11', tile: 'size-7 rounded-md [&_svg]:size-3.5' },
 };
 
 /**
- * The decorative illustration in a tone: the ring dashed in its border colour,
- * the tinted disc, the tile filled with its bright dot colour holding the icon
- * in the page's background colour, and its dots — the room look scatters three (its own and
- * two accents), the smaller ones one accent. Exported for an empty state that
+ * The decorative illustration in a tone. The room look is the design's tilted
+ * sticker; the smaller looks are the tinted disc with the tile filled with the
+ * tone's bright dot colour holding the icon in the page's background colour,
+ * and one accent dot. Exported for an empty state that
  * is itself a control (a "log feedback" card), which draws
  * the art inside its own button.
  */
@@ -141,7 +142,24 @@ export function EmptyStateArt({
   tinted?: boolean;
 }) {
   const paint = TONE_CLASSES[tone];
-  const [first, second] = EMPTY_STATE_ART_ACCENTS[tone];
+  if (size === 'room') {
+    // The room look is the design's sticker (prototype H:2040): a 60px tile in
+    // the tone's pastel, tilted -6°, the icon in the tone's ink.
+    return (
+      <span
+        aria-hidden="true"
+        data-testid="empty-state-illustration"
+        data-size={size}
+        className={cn(
+          'mb-1.5 inline-flex size-15 shrink-0 -rotate-6 items-center justify-center rounded-xl [&_svg]:size-7',
+          tinted ? 'bg-card text-foreground' : paint.surface,
+        )}
+      >
+        {icon}
+      </span>
+    );
+  }
+  const [first] = EMPTY_STATE_ART_ACCENTS[tone];
   const box = ART_SIZES[size];
   const disc = tinted ? 'bg-card' : paint.bg;
   return (
@@ -151,32 +169,16 @@ export function EmptyStateArt({
       data-size={size}
       className={cn('relative flex shrink-0 items-center justify-center', box.box)}
     >
-      {size === 'room' ? (
-        <>
-          <span
-            data-slot="pill"
-            className={cn(
-              'absolute inset-0 rounded-full border-[1.5px] border-dashed',
-              paint.border,
-            )}
-          />
-          <span
-            data-slot="pill"
-            className={cn('absolute rounded-full', box.disc, disc)}
-          />
-        </>
-      ) : (
-        // The smaller looks fold the ring and the disc into one: the compact
-        // disc keeps the dashed edge, the card's (inside a dashed card) has none.
-        <span
-          data-slot="pill"
-          className={cn(
-            'absolute inset-0 rounded-full',
-            disc,
-            size === 'compact' && cn('border-[1.5px] border-dashed', paint.border),
-          )}
-        />
-      )}
+      {/* The disc: the compact one keeps the dashed edge, the card's (inside a
+          dashed card) has none. */}
+      <span
+        data-slot="pill"
+        className={cn(
+          'absolute inset-0 rounded-full',
+          disc,
+          size === 'compact' && cn('border-[1.5px] border-dashed', paint.border),
+        )}
+      />
       <span
         data-slot="empty-state-tile"
         className={cn(
@@ -187,32 +189,12 @@ export function EmptyStateArt({
       >
         {icon}
       </span>
-      {size === 'room' ? (
-        <>
-          <span
-            className={cn('absolute end-2 top-2.5 size-2.5 rounded-full', paint.dot)}
-          />
-          <span
-            className={cn(
-              'absolute start-1.5 bottom-3.5 size-1.75 rounded-full',
-              TONE_CLASSES[first].dot,
-            )}
-          />
-          <span
-            className={cn(
-              'absolute start-4 top-2 size-1.25 rounded-full',
-              TONE_CLASSES[second].dot,
-            )}
-          />
-        </>
-      ) : (
-        <span
-          className={cn(
-            'absolute end-0.5 top-0.5 size-1.75 rounded-full',
-            TONE_CLASSES[first].dot,
-          )}
-        />
-      )}
+      <span
+        className={cn(
+          'absolute end-0.5 top-0.5 size-1.75 rounded-full',
+          TONE_CLASSES[first].dot,
+        )}
+      />
     </span>
   );
 }
@@ -435,11 +417,9 @@ export function EmptyState({
         )}
       >
         <EmptyStateArt tone={tone} icon={shownIcon} size="room" tinted={tinted} />
-        <Heading className="text-foreground text-title leading-[1.2] font-semibold">
-          {shownTitle}
-        </Heading>
+        <Heading className={EMPTY_STATE_TITLE_CLASS}>{shownTitle}</Heading>
         {shownDescription ? (
-          <p className="text-muted-foreground text-detail max-w-80 leading-normal text-pretty">
+          <p className="text-muted-foreground max-w-100 text-[0.90625rem] leading-normal text-pretty">
             {shownDescription}
           </p>
         ) : null}
@@ -465,7 +445,7 @@ export function EmptyState({
         </div>
       ) : null}
       <div className="space-y-1">
-        <Heading className="text-foreground text-base font-medium">{shownTitle}</Heading>
+        <Heading className={EMPTY_STATE_TITLE_CLASS}>{shownTitle}</Heading>
         {shownDescription ? (
           <p className="text-muted-foreground mx-auto max-w-sm text-sm text-pretty">
             {shownDescription}

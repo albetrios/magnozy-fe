@@ -40,7 +40,7 @@ describe('EmptyState', () => {
   });
 
   describe('with a room tone (the organization illustration)', () => {
-    it('draws the ring and the dots in colour, and the icon knocked out of a bright tile', () => {
+    it('draws the design’s tilted sticker in the tone, under a display title', () => {
       render(
         <EmptyState
           tone="sage"
@@ -57,34 +57,16 @@ describe('EmptyState', () => {
       const art = screen.getByTestId('empty-state-illustration');
       expect(art).toHaveAttribute('aria-hidden', 'true');
       expect(art).toHaveAttribute('data-size', 'room');
-      expect(art).toHaveClass('size-24');
-      const [ring, disc, tile, dot, firstAccent, secondAccent] = Array.from(art.children);
-      expect(ring).toHaveClass(
-        'border-dashed',
-        'rounded-full',
-        'inset-0',
-        'border-tone-sage-border',
-      );
-      expect(disc).toHaveClass('bg-tone-sage', 'inset-3.5');
-      expect(tile).toHaveClass(
-        'size-11',
-        'rounded-2xl',
-        'bg-tone-sage-dot',
-        'text-background',
-      );
-      expect(tile).toContainElement(screen.getByTestId('room-icon'));
-      expect(dot).toHaveClass('bg-tone-sage-dot', 'size-2.5');
-      // Sage's accents: lime and sky — three colours in every illustration.
-      expect(firstAccent).toHaveClass('bg-tone-lime-dot', 'size-1.75');
-      expect(secondAccent).toHaveClass('bg-tone-sky-dot', 'size-1.25');
+      expect(art).toHaveClass('size-15', '-rotate-6', 'rounded-xl', 'bg-tone-sage');
+      expect(art).toContainElement(screen.getByTestId('room-icon'));
 
       expect(screen.getByRole('heading', { name: 'No contacts match' })).toHaveClass(
-        'text-title',
-        'font-semibold',
+        'font-heading',
+        'font-extrabold',
       );
       expect(screen.getByText(/after their first check-in/)).toHaveClass(
-        'text-detail',
-        'max-w-80',
+        'text-muted-foreground',
+        'max-w-100',
       );
     });
 

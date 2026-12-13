@@ -52,6 +52,6 @@ describe('ResponsiveDialog (launch §3.5)', () => {
     mockWidth(false);
     renderDialog();
     expect(screen.getByRole('dialog', { name: 'Terms' })).toBeInTheDocument();
-    expect(screen.getByTestId('frame').className).toContain('animate-sheet-slide');
+    expect(screen.getByTestId('frame').className).toContain('animate-sheet-slide-vaul');
   });
 });

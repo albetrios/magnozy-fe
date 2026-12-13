@@ -19,3 +19,12 @@ describe('Switch — its motion (change-motion-polish)', () => {
     expect(thumb).toHaveClass('transition-transform');
   });
 });
+
+describe('Switch — the design’s one switch (fwSwitch)', () => {
+  it('is the 36×20 track, green when on', () => {
+    render(<Switch aria-label="Reminders" defaultChecked />);
+    const track = screen.getByRole('switch', { name: 'Reminders' });
+    expect(track).toHaveClass('h-5', 'w-9', 'data-[state=checked]:bg-switch-on');
+    expect(track.className).not.toContain('bg-primary');
+  });
+});

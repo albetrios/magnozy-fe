@@ -138,7 +138,7 @@ describe('ConfirmDialog — reason variant', () => {
       expect(dialog()).toHaveAccessibleDescription(
         `${RECORD}It disappears from lists and pickers. You can undo from the toast right after.`,
       );
-      expect(screen.getByTestId(CONFIRM_TEST_IDS.close)).toHaveAccessibleName('Close');
+      expect(screen.queryByRole('button', { name: 'Close' })).not.toBeInTheDocument();
     },
   );
 
@@ -180,17 +180,16 @@ describe('ConfirmDialog — reason variant', () => {
     },
   );
 
-  it('the backdrop, the × and "Keep it" keep the record too', async () => {
+  it('the backdrop and "Keep it" keep the record too', async () => {
     const user = userEvent.setup();
     const { onOpenChange, onConfirm } = renderReason();
 
     const overlay = document.querySelector('[data-slot="alert-dialog-overlay"]');
     expect(overlay).not.toBeNull();
     await user.click(overlay as Element);
-    await user.click(screen.getByTestId(CONFIRM_TEST_IDS.close));
     await user.click(screen.getByTestId(CONFIRM_TEST_IDS.cancel));
 
-    expect(onOpenChange).toHaveBeenCalledTimes(3);
+    expect(onOpenChange).toHaveBeenCalledTimes(2);
     expect(onOpenChange.mock.calls.every(([open]) => open === false)).toBe(true);
     expect(onConfirm).not.toHaveBeenCalled();
   });

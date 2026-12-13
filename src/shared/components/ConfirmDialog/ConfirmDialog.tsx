@@ -130,7 +130,7 @@ function PlainConfirmDialog({
   const busyRef = useRef(false);
   const cancelRef = useRef<HTMLButtonElement>(null);
 
-  // Every exit — Cancel, ×, the backdrop, Esc — is held while the write runs.
+  // Every exit — Cancel, the backdrop, Esc, a drag — is held while the write runs.
   const dismiss = () => {
     if (!busyRef.current) onOpenChange(false);
   };
@@ -158,7 +158,7 @@ function PlainConfirmDialog({
       title={title}
       description={
         description ? (
-          <div className="text-body text-muted-foreground-strong text-pretty">
+          <div className="text-muted-foreground text-[0.9375rem] leading-relaxed text-pretty">
             {description}
           </div>
         ) : (
@@ -169,6 +169,7 @@ function PlainConfirmDialog({
       testId={testIds?.dialog ?? CONFIRM_TEST_IDS.dialog}
       icon={icon}
       iconTone={iconTone}
+      stacked={destructive}
       footer={(layout) =>
         plainConfirmFooter(layout, {
           busy,

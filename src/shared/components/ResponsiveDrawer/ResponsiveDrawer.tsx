@@ -113,6 +113,9 @@ function ResponsiveDrawerContent({
       onCloseAutoFocus={onCloseAutoFocus}
       data-frame="sheet"
       size="wide"
+      // The snap sheet rides vaul's own transform transition (it rests at the 76%
+      // snap, the page dimmed above it), not the sheet's slide-in keyframes.
+      animated={false}
       className={cn('h-dvh data-[vaul-drawer-direction=bottom]:max-h-dvh', className)}
       {...props}
     >

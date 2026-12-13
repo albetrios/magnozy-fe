@@ -408,6 +408,12 @@
   --animate-legal-pop: menu-pop 200ms var(--ease-out-strong) both;
   --animate-sheet-slide: sheet-slide 340ms var(--ease-pastel) both;
   --animate-phone-sheet-slide: sheet-slide 280ms var(--ease-pastel) both;
+  /* The same motions for the vaul sheets (`ui/drawer.tsx`, `BottomSheet`), filled
+     `backwards`, not `both`: a held end frame (`transform: none`) outranks
+     vaul's inline transform, so the sheet could not follow a drag down. */
+  --animate-sheet-up-vaul: sheet-up 260ms var(--ease-sheet) backwards;
+  --animate-sheet-slide-vaul: sheet-slide 340ms var(--ease-pastel) backwards;
+  --animate-phone-sheet-slide-vaul: sheet-slide 280ms var(--ease-pastel) backwards;
   --animate-drawer-slide: drawer-in 260ms var(--ease-pastel) both;
   --animate-toast-drop: toast-drop 280ms var(--ease-pastel) both;
   --animate-notice-in: notice-in 320ms var(--ease-pastel) both;
@@ -725,7 +731,8 @@
    consistency standard H:1049–1057), hex → OKLCH computed in code —
    iterations/launch-2026-12-12-ntwn/plans/reading/A-foundation.md §3.1.
    Prototype var → token: paper → background, card → card/popover, canvas →
-   canvas, ink → foreground/ring (D27), pri → primary, pri-soft/pri-deep →
+   canvas, ink → foreground, pri-deep → ring (the prototype's
+   `:focus-visible` outline, H:259 — D27 revisited), pri → primary, pri-soft/pri-deep →
    accent pair, muted → muted-foreground, faint → disabled, line → border,
    line2 → muted, live → success, danger → destructive. The pastels (lilac,
    mint, butter, blush, sky) are the section tones with their tag inks. */
@@ -758,7 +765,7 @@
      the state. */
   --color-input: oklch(0.64 0.03 297);
   --color-disabled: oklch(0.72 0.025 297);
-  --color-ring: oklch(0.227 0.048 295.2);
+  --color-ring: oklch(0.372 0.154 285);
   --color-destructive: oklch(0.53 0.186 19.9);
   --color-destructive-foreground: oklch(1 0 0);
   --color-success: oklch(0.512 0.117 157.4);
@@ -790,7 +797,7 @@
   --color-sidebar-accent: oklch(0.927 0.04 296.7);
   --color-sidebar-accent-foreground: oklch(0.372 0.154 285);
   --color-sidebar-border: oklch(0.911 0.004 299.1);
-  --color-sidebar-ring: oklch(0.227 0.048 295.2);
+  --color-sidebar-ring: oklch(0.372 0.154 285);
   /* The design's pastels as the section tones (tag fill + tag ink, H:5128–5131):
      lavender = lilac, mint, butter, blush, sky. */
   --color-tone-lavender: oklch(0.834 0.093 295.4);
@@ -872,7 +879,7 @@
     --color-border-strong: oklch(0.42 0.04 296.5);
     --color-input: oklch(0.56 0.04 297);
     --color-disabled: oklch(0.5 0.04 297);
-    --color-ring: oklch(0.958 0.023 299.4);
+    --color-ring: oklch(0.908 0.051 297.7);
     --color-destructive: oklch(0.761 0.142 20.9);
     --color-destructive-foreground: oklch(0.227 0.048 295.2);
     --color-success: oklch(0.859 0.115 158);
@@ -893,7 +900,7 @@
     --color-sidebar-accent: oklch(0.344 0.052 295.2);
     --color-sidebar-accent-foreground: oklch(0.908 0.051 297.7);
     --color-sidebar-border: oklch(0.35 0.035 296.5);
-    --color-sidebar-ring: oklch(0.958 0.023 299.4);
+    --color-sidebar-ring: oklch(0.908 0.051 297.7);
     /* Dark tags: a deep fill in the pastel's hue with the pastel as its ink —
        not the prototype's pastel at 84% over black (H:115), so a selected
        chip (ink fill, page-colour text) holds AA in dark too (D21). */
@@ -949,7 +956,7 @@
     --color-border-strong: oklch(0.86 0.012 299);
     --color-input: oklch(0.64 0.03 297);
     --color-disabled: oklch(0.72 0.025 297);
-    --color-ring: oklch(0.227 0.048 295.2);
+    --color-ring: oklch(0.372 0.154 285);
   }
 }
 /* Surfaces — the design's shadows on the platform slots. */
@@ -972,12 +979,6 @@
   :is([data-slot='dialog-content'], [data-slot='alert-dialog-content']) {
   box-shadow: var(--elevation-dialog);
 }
-/* Every confirm opens as a panel at the inline end (from `md`, `ConfirmPanel`):
-   a drawer's shadow, not a centred dialog's. */
-[data-theme='meepzo-aubergine-pastel']
-  [data-slot='alert-dialog-content'][data-layout='panel'] {
-  box-shadow: var(--elevation-drawer);
-}
 [data-theme='meepzo-aubergine-pastel'] [data-slot='floating-edge'] {
   box-shadow: var(--elevation-close);
 }
@@ -988,20 +989,45 @@
     box-shadow: var(--elevation-drawer);
   }
 }
-/* Keyboard focus: the design's fill (muted-strong, primary text) — kept — plus
-   the platform ring each control already draws, because the fill alone is
-   1.15:1 against the page (WCAG 1.4.11). Controls whose own fill IS their
-   state (switch, checkbox) keep it. `:where()`, not `:is()`: the element list
-   adds no weight, and `:is()` lists are reserved for single-slot axis lists. */
+/* Keyboard focus, as the prototype draws it (H:259, H:45, H:742): every
+   control gets a 2px `pri-deep` outline 2px off its edge — no fill, and the
+   shadcn 3px ring utilities stand down so there is one ring, not two. Text
+   fields keep their own focus (`ui/input.tsx`: a `pri` border and a 3px
+   `pri-soft` halo). A dialog, sheet or drawer surface that Radix focuses on open (tabindex -1)
+   draws nothing: the surface is not a control. `:where()` keeps it weightless. */
 [data-theme='meepzo-aubergine-pastel']
-  :where(button, a, [role='tab'], [role='option'], [tabindex]:not([tabindex='-1'])):not(
+  :where(
+    button,
+    a,
+    summary,
+    [role='tab'],
+    [role='option'],
     [role='switch'],
     [role='checkbox'],
-    [data-slot='switch'],
-    [data-slot='checkbox']
+    [role='radio'],
+    [role^='menuitem'],
+    [tabindex]:not([tabindex='-1'])
+  ):not(input, textarea, select, [contenteditable='true']):focus-visible {
+  --tw-ring-shadow: 0 0 #0000;
+  --tw-ring-offset-shadow: 0 0 #0000;
+  outline: 2px solid var(--color-ring);
+  outline-offset: 2px;
+}
+[data-theme='meepzo-aubergine-pastel']
+  :where(
+    [role='dialog'],
+    [role='alertdialog'],
+    [data-vaul-drawer],
+    [tabindex='-1']
+  ):focus,
+[data-theme='meepzo-aubergine-pastel']
+  :where(
+    [role='dialog'],
+    [role='alertdialog'],
+    [data-vaul-drawer],
+    [tabindex='-1']
   ):focus-visible {
-  background-color: var(--color-muted-strong);
-  color: var(--color-primary);
+  outline: none;
 }
 [data-theme='meepzo-aubergine-pastel'] body {
   letter-spacing: -0.005em;

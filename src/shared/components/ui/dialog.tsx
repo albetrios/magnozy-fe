@@ -63,7 +63,10 @@ function DialogContent({
             aria-label={closeLabel}
             className={cn(
               closeControlClassName,
-              'focus-visible:ring-ring absolute end-4 top-4 focus-visible:ring-2 [&_svg]:size-4',
+              // The design's 40px bordered square close (prototype `[data-fw-ib]`,
+              // the legal dialog's ×): the card's white, a hairline, a faint
+              // fill on hover; focus is the preset's outline ring.
+              'bg-card text-foreground hover:bg-muted absolute end-4 top-4 inline-flex size-10 items-center justify-center border p-0 [&_svg]:size-4.5',
             )}
           >
             <XIcon aria-hidden="true" />

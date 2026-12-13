@@ -48,10 +48,14 @@ describe('ResponsiveDrawer (launch §3.5)', () => {
     );
   });
 
-  it('is a phone sheet below 768px', () => {
+  it('is a phone sheet below 768px, resting at its snap point (vaul moves it)', () => {
     mockWidth(false);
     renderDialog();
     expect(screen.getByRole('dialog', { name: 'Record' })).toBeInTheDocument();
-    expect(screen.getByTestId('frame').className).toContain('animate-sheet-slide');
+    const frame = screen.getByTestId('frame');
+    expect(frame).toHaveAttribute('data-vaul-snap-points', 'true');
+    // No slide-in keyframes: their end frame would pin it to the full height.
+    expect(frame.className).not.toContain('sheet-slide');
+    expect(frame.className).not.toContain('sheet-up');
   });
 });

@@ -69,7 +69,7 @@ export interface ConfirmReasonConfig {
 /** `ConfirmDialog` with `reason` set: the end panel from `md`, a bottom sheet below. */
 export interface ReasonConfirmProps {
   open: boolean;
-  /** `false` is "Keep it" — the ×, the button, the backdrop and Esc all send it; never mid-write. */
+  /** `false` is "Keep it" — the button, the backdrop and Esc all send it; never mid-write. */
   onOpenChange: (open: boolean) => void;
   /** "<Action> this <record type>?" — "Delete this contact?", never the record's name. */
   title: string;
@@ -303,7 +303,7 @@ function ReasonFields({ draft, ids }: { draft: ReasonDraft; ids: ReasonIds }) {
   }, [errors.note]);
 
   return (
-    <div className="flex min-h-0 flex-col gap-2 overflow-y-auto px-(--table-pad-x) pt-1 pb-4">
+    <div className="flex min-h-0 flex-col gap-2 overflow-y-auto pt-1">
       <span
         id={ids.reasonLabel}
         className="text-micro text-muted-foreground font-semibold tracking-wider uppercase"
@@ -420,7 +420,7 @@ interface ReasonFooterOptions {
 }
 
 /**
- * The reason confirm's footer, sized for the frame's `layout`: the hint at its
+ * The reason confirm's footer, sized for the frame's `layout`: the hint on its own row
  * start (its own row on a phone), "Keep it" and the action.
  */
 function reasonFooter(
@@ -433,12 +433,7 @@ function reasonFooter(
         id={ids.hint}
         aria-live="polite"
         data-testid={CONFIRM_TEST_IDS.hint}
-        className={cn(
-          'text-muted-foreground min-w-0 text-xs',
-          layout === 'panel'
-            ? 'flex-1'
-            : 'order-last basis-full text-center empty:hidden',
-        )}
+        className="text-muted-foreground order-last min-w-0 basis-full text-center text-xs empty:hidden"
       >
         {draft.hint}
       </span>
@@ -464,7 +459,7 @@ function reasonFooter(
  * sheet below ({@link ConfirmPanel}). One reason chip is required, "Other"
  * also needs a note; the action stays `aria-disabled` with the hint at the
  * footer's start saying why (on a phone the hint takes its own row). Esc, the
- * backdrop, × and "Keep it" all keep the record. A confirmed write closes it
+ * backdrop and "Keep it" all keep the record. A confirmed write closes it
  * and, given `undo`, offers Undo for 10s.
  */
 export function ReasonConfirm({
@@ -502,6 +497,7 @@ export function ReasonConfirm({
       }
       initialFocusRef={keepRef}
       testId={CONFIRM_TEST_IDS.dialog}
+      stacked
       footer={(layout) =>
         reasonFooter(layout, {
           draft,

@@ -26,20 +26,21 @@ export const CONFIRM_ICON_TONE_CLASS: Readonly<Record<ConfirmIconTone, string>> 
 export type ConfirmLayout = 'panel' | 'sheet';
 
 /**
- * The footer buttons per frame: the panel's 36px buttons, the sheet's 44px
- * buttons sharing the row.
+ * The action buttons per frame (prototype H:2928–2930): equal-width 44px
+ * buttons filling the dialog's row, 14px bold; the phone sheet's 48px ones
+ * share the row (or stack full width, see `ConfirmPanel`'s `stacked`).
  */
 export const CONFIRM_BUTTON_CLASS: Readonly<Record<ConfirmLayout, string>> = {
-  panel: 'h-9 px-3.5',
-  sheet: 'h-11 flex-1 px-3',
+  panel: 'h-11 min-w-0 flex-[1_1_8.75rem] rounded-md px-4 text-sm font-bold',
+  sheet:
+    'min-h-12 h-auto min-w-0 flex-1 rounded-lg px-3 py-1.5 text-[0.9375rem] leading-tight font-bold whitespace-normal',
 };
 
-/** Test ids of the confirm — the plain and the reason confirm share the first four. */
+/** Test ids of the confirm — the plain and the reason confirm share the first three. */
 export const CONFIRM_TEST_IDS = {
   dialog: 'confirm-dialog',
   cancel: 'confirm-cancel',
   accept: 'confirm-accept',
-  close: 'confirm-close',
   icon: 'confirm-icon',
   record: 'confirm-record',
   note: 'confirm-note',
