@@ -214,7 +214,7 @@ export function ReportSheet({
             <X aria-hidden />
           </Button>
         </BottomSheetHeader>
-        <BottomSheetBody className="flex flex-col gap-4 md:px-6">
+        <BottomSheetBody className="flex flex-col gap-4 max-md:pt-3 md:px-6">
           {broadcast ? (
             <>
               {broadcast.status === 'sending' ? (
