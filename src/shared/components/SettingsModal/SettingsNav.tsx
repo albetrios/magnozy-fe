@@ -130,30 +130,33 @@ export function SettingsNav({
         </Button>
       </div>
 
-      <div className="relative mb-1 max-md:mb-1">
-        <Search
-          className="text-disabled pointer-events-none absolute start-3 top-1/2 size-4 -translate-y-1/2"
-          aria-hidden
-        />
-        <input
-          type="search"
-          value={query}
-          onChange={(event) => setQuery(event.target.value)}
-          placeholder={t(SETTINGS_KEYS.nav.searchPlaceholder)}
-          aria-label={t(SETTINGS_KEYS.nav.searchAria)}
-          data-testid="settings-search"
-          className={cn(
-            'border-border bg-card text-foreground placeholder:text-muted-foreground focus-visible:border-primary w-full rounded-md border ps-9 pe-3 text-sm outline-none',
-            'min-[56.25rem]:min-h-10',
-            'max-[56.25rem]:min-h-12 max-[56.25rem]:rounded-lg max-md:text-base',
-          )}
-        />
-        {/* How many sections the query matched: the open section stays listed
-            regardless, so the count is what says whether it is there as a match. */}
+      <div className="mb-1">
+        <div className="relative">
+          <Search
+            className="text-disabled pointer-events-none absolute start-3 top-1/2 size-4 -translate-y-1/2"
+            aria-hidden
+          />
+          <input
+            type="search"
+            value={query}
+            onChange={(event) => setQuery(event.target.value)}
+            placeholder={t(SETTINGS_KEYS.nav.searchPlaceholder)}
+            aria-label={t(SETTINGS_KEYS.nav.searchAria)}
+            data-testid="settings-search"
+            className={cn(
+              'border-border bg-card text-foreground placeholder:text-muted-foreground focus-visible:border-primary w-full rounded-md border ps-9 pe-3 text-sm outline-none',
+              'min-[56.25rem]:min-h-10',
+              'max-[56.25rem]:min-h-12 max-[56.25rem]:rounded-lg max-md:text-base',
+            )}
+          />
+        </div>
+        {/* How many sections the query matched, for screen readers: the open section stays
+            listed regardless, so the count is what says whether it is there as a match. The
+            design shows no count line (H:7540), so it is not drawn. */}
         {searching ? (
           <output
             aria-live="polite"
-            className="text-muted-foreground block px-1 pt-1.5 text-xs"
+            className="sr-only"
             data-testid="settings-search-count"
           >
             {t(SETTINGS_KEYS.nav.matches, { count: matchCount })}

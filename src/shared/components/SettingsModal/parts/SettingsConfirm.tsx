@@ -102,7 +102,7 @@ export function SettingsConfirm({
           <span
             aria-hidden="true"
             className={cn(
-              'mx-5 inline-flex size-12 -rotate-5 items-center justify-center rounded-lg sm:mx-0',
+              'mx-5 inline-flex size-12 -rotate-5 items-center justify-center rounded-lg max-sm:size-14 sm:mx-0',
               settingsTileTone(tone),
             )}
           >
@@ -120,7 +120,9 @@ export function SettingsConfirm({
         {children ? (
           <ResponsiveDialogBody className="mt-3.5">{children}</ResponsiveDialogBody>
         ) : null}
-        <ResponsiveDialogFooter className="mt-5.5 gap-2.5 border-t-0 [&>*]:min-h-11 [&>*]:flex-[1_1_8.75rem]">
+        {/* ≥640 the actions share a row ([secondary][alt][primary]); on a phone sheet they
+            stack full width under a hairline, primary first and Cancel last (H:564–567). */}
+        <ResponsiveDialogFooter className="mt-5.5 gap-2.5 max-sm:flex-col-reverse max-sm:items-stretch sm:border-t-0 [&>*]:min-h-11 max-sm:[&>*]:w-full sm:[&>*]:flex-[1_1_8.75rem]">
           {secondaryLabel === null ? null : (
             <Button
               type="button"

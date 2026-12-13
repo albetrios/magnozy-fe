@@ -123,7 +123,7 @@ function PlanRow({
         <h3 className="flex flex-wrap items-center gap-2">
           <span
             dir="auto"
-            className="font-heading text-2xl leading-tight font-extrabold tracking-[-0.03em] max-md:text-lg"
+            className="font-heading text-base leading-tight font-extrabold tracking-[-0.02em]"
           >
             {plan.name}
           </span>
@@ -186,7 +186,7 @@ function PlanRow({
               )}
             >
               <span className="sr-only">{t(B.optionLabel, { plan: plan.name })}</span>{' '}
-              <span className="font-heading flex items-center gap-1.5 text-[1.4375rem] leading-tight font-extrabold tabular-nums max-md:text-lg">
+              <span className="font-heading flex items-center gap-1.5 text-[1.0625rem] leading-tight font-extrabold tabular-nums">
                 {price}
                 {selected ? <Check aria-hidden className="size-4.25" /> : null}
               </span>{' '}
@@ -213,11 +213,11 @@ export function BillingPlanRows(props: BillingPlanRowsProps) {
     <section aria-labelledby="billing-plans-title" data-testid="billing-plans">
       <h2
         id="billing-plans-title"
-        className="font-heading text-[1.625rem] leading-tight font-extrabold tracking-[-0.03em] max-md:text-xl"
+        className="font-heading text-base leading-tight font-extrabold tracking-[-0.02em]"
       >
         {t(B.plansTitle)}
       </h2>
-      <p className="text-muted-foreground mt-1 text-[0.875rem]">{t(B.plansSub)}</p>
+      <p className="text-muted-foreground mt-0.75 text-[0.84375rem]">{t(B.plansSub)}</p>
       <ul className="mt-4 flex flex-col gap-3">
         {props.sorted.map((plan, rank) => (
           <PlanRow key={plan.id} {...props} plan={plan} rank={rank} />

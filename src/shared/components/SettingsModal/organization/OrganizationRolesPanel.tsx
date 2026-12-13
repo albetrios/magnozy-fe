@@ -69,6 +69,13 @@ const ROLE_FILL: Record<RoleKey, string> = {
   editor: 'bg-tone-mint',
   viewer: 'bg-tone-sky',
 };
+/** The picked card's hard shadow takes its role's colour (H:7750, the green under Editor). */
+const ROLE_GLOW: Record<RoleKey, string> = {
+  owner: 'shadow-[3px_4px_0_var(--color-tone-butter-border)]',
+  admin: 'shadow-[3px_4px_0_var(--color-tone-lavender-border)]',
+  editor: 'shadow-[3px_4px_0_var(--color-tone-mint-border)]',
+  viewer: 'shadow-[3px_4px_0_var(--color-tone-sky-border)]',
+};
 
 /** Joined members grouped by fixed role (owner flag first, else the role's system name). */
 function usePeopleByRole(): Record<RoleKey, Member[]> {
@@ -131,9 +138,12 @@ export function OrganizationRolesPanel() {
                 onClick={() => setPicked(key)}
                 data-testid={`roles-card-${key}`}
                 className={cn(
-                  'flex flex-col items-start rounded-2xl border-[1.5px] p-4 text-start transition-colors',
+                  'flex flex-col items-start overflow-hidden rounded-2xl border-[1.5px] p-3 text-start transition-colors',
                   on
-                    ? 'border-foreground bg-foreground text-background shadow-[3px_4px_0_var(--color-hard)]'
+                    ? cn(
+                        'border-foreground bg-foreground text-background',
+                        ROLE_GLOW[key],
+                      )
                     : 'bg-card border-border hover:border-border-strong',
                 )}
               >
@@ -147,18 +157,18 @@ export function OrganizationRolesPanel() {
                 >
                   <Icon className="size-5.5" />
                 </span>
-                <span className="font-heading mt-3 text-[1.0625rem] font-extrabold">
+                <span className="font-heading mt-2.5 text-[1.0625rem] leading-tight font-extrabold">
                   {t(ROLE_LABEL[key])}
                 </span>
                 <span
                   className={cn(
-                    'mt-1 w-full truncate text-[0.8125rem]',
+                    'mt-0.5 w-full overflow-hidden text-[0.8125rem] whitespace-nowrap',
                     on ? 'text-background/75' : 'text-muted-foreground',
                   )}
                 >
                   {t(ROLE_TAGLINE[key])}
                 </span>
-                <span className="mt-3 flex w-full items-center gap-2">
+                <span className="mt-2.5 flex w-full items-center gap-2">
                   <span className="flex ps-1.5" aria-hidden="true">
                     {people[key].slice(0, 3).map((member, j) => (
                       <span
@@ -258,7 +268,7 @@ export function OrganizationRolesPanel() {
                         </span>
                       </span>
                       <span
-                        className="flex gap-1"
+                        className="flex gap-1 max-md:hidden"
                         role="img"
                         aria-label={t(R.allowedFor, {
                           roles: permission.roles

@@ -1,8 +1,8 @@
 import { useNavigate } from '@tanstack/react-router';
 import { type ReactNode, useState } from 'react';
-import { Trans, useTranslation } from 'react-i18next';
+import { useTranslation } from 'react-i18next';
 
-import { FormattedDate } from '@/shared/components/FormattedDate/index.ts';
+import { formatAgo } from '@/lib/i18n/format-ago.ts';
 import { PanelSkeleton } from '@/shared/components/PanelSkeleton/index.ts';
 import { RetryError } from '@/shared/components/RetryError/index.ts';
 import {
@@ -11,6 +11,7 @@ import {
   SettingsPageSection,
   SettingsRow,
   SettingsRows,
+  SettingsSwitch,
   SettingsTag,
   SettingsTile,
   settingsTileTone,
@@ -21,24 +22,31 @@ import {
 } from '@/shared/components/SettingsModal/settings.constants.ts';
 import { settingsHash } from '@/shared/components/SettingsModal/settings-hash-grammar.ts';
 import { Button } from '@/shared/components/ui/button.tsx';
-import { Switch } from '@/shared/components/ui/switch.tsx';
 import { useCan } from '@/shared/hooks/useCan/index.ts';
+import { useLocaleFormat } from '@/shared/hooks/useLocaleFormat/index.ts';
 import {
   AlertCircle,
   type AppIcon,
   Check,
   ChevronLeft,
   Clock,
-  Pause,
   Play,
   RefreshCw,
   Users,
   X,
+  Zap,
 } from '@/shared/icons/index.ts';
 import { notify } from '@/shared/notify/index.ts';
+import { useOrganizationStore } from '@/shared/store/useOrganizationStore/index.ts';
 
-import { type AccountDetail, ERROR_STATUS } from './connected-accounts-api.ts';
 import {
+  type AccountDetail,
+  atHandle,
+  ERROR_STATUS,
+  handleInitials,
+} from './connected-accounts-api.ts';
+import {
+  useAccountAutomationCounts,
   useAccountDetail,
   useDisconnectAccount,
   usePauseAccount,
@@ -77,7 +85,7 @@ export function ConnectedAccountDetail({
   const back = useBackToList();
   return (
     <>
-      {renderHeader(account.data ? `@${account.data.handle}` : null)}
+      {renderHeader(account.data ? atHandle(account.data.handle) : null)}
       <SettingsPageBody>
         <Button
           variant="link"
@@ -111,7 +119,7 @@ function DetailBody({ account }: { account: AccountDetail }) {
   const back = useBackToList();
   const disconnect = useDisconnectAccount();
   const [confirming, setConfirming] = useState(false);
-  const handle = `@${account.handle}`;
+  const handle = atHandle(account.handle);
   return (
     <>
       <StatusSection account={account} canManage={canManage} />
@@ -161,6 +169,8 @@ type StatusLook = { title: string; sub: ReactNode; tag: string | null; bad: bool
 
 function useStatusLook(account: AccountDetail): StatusLook {
   const { t } = useTranslation(SETTINGS_NS);
+  const { formatNumber } = useLocaleFormat();
+  const counts = useAccountAutomationCounts(account.id).data;
   const bad =
     account.connectionStatus === ERROR_STATUS ||
     account.connectionStatusOfBusiness === ERROR_STATUS;
@@ -172,13 +182,16 @@ function useStatusLook(account: AccountDetail): StatusLook {
   }
   return {
     title: t(D.okTitle),
-    sub: (
-      <Trans
-        ns={SETTINGS_NS}
-        i18nKey={D.okSub}
-        components={{ 1: <FormattedDate value={account.connectedAt} /> }}
-      />
-    ),
+    // REPLACE_WITH_API: a `last_synced_at` on GET /api/v1/app/social/channel-accounts/:id —
+    // meepzo-be has none, so the connection time stands in for the last sync.
+    sub:
+      counts?.total == null
+        ? t(D.okSub, { ago: formatAgo(account.connectedAt, formatNumber) })
+        : t(D.okSubLive, {
+            ago: formatAgo(account.connectedAt, formatNumber),
+            live: formatNumber(counts.live),
+            total: formatNumber(counts.total),
+          }),
     tag: t(D.okTag),
     bad,
   };
@@ -195,7 +208,7 @@ function StatusSection({
   const look = useStatusLook(account);
   const reconnect = useStartReconnect();
   const pause = usePauseAccount();
-  const handle = `@${account.handle}`;
+  const handle = atHandle(account.handle);
   const togglePause = async () => {
     const next = !account.isPaused;
     await pause.mutateAsync({ id: account.id, pause: next });
@@ -206,11 +219,7 @@ function StatusSection({
       <SettingsRows>
         <SettingsRow
           tile={
-            <SettingsTile
-              index={0}
-              initials={account.handle.slice(0, 2).toUpperCase()}
-              round
-            />
+            <SettingsTile index={0} initials={handleInitials(account.handle)} round />
           }
           title={look.title}
           tags={
@@ -227,17 +236,16 @@ function StatusSection({
           actions={
             canManage ? (
               <>
-                {look.bad ? (
-                  <Button
-                    className="min-h-10 rounded-md"
-                    onClick={() => reconnect.mutate(account.connectionId)}
-                    isLoading={reconnect.isPending}
-                    data-testid="connected-detail-reconnect"
-                  >
-                    <RefreshCw data-icon="inline-start" />
-                    {t(P.reconnect)}
-                  </Button>
-                ) : null}
+                <Button
+                  variant={look.bad ? 'default' : 'outline'}
+                  className="min-h-10 rounded-md"
+                  onClick={() => reconnect.mutate(account.connectionId)}
+                  isLoading={reconnect.isPending}
+                  data-testid="connected-detail-reconnect"
+                >
+                  {look.bad ? <RefreshCw data-icon="inline-start" /> : null}
+                  {t(P.reconnect)}
+                </Button>
                 <Button
                   variant="outline"
                   className="min-h-10 rounded-md"
@@ -245,19 +253,50 @@ function StatusSection({
                   isLoading={pause.isPending}
                   data-testid="connected-detail-pause"
                 >
-                  {account.isPaused ? (
-                    <Play data-icon="inline-start" />
-                  ) : (
-                    <Pause data-icon="inline-start" />
-                  )}
+                  {account.isPaused ? <Play data-icon="inline-start" /> : null}
                   {account.isPaused ? t(D.resume) : t(D.pause)}
                 </Button>
               </>
             ) : null
           }
         />
+        <AutomationsRow accountId={account.id} />
       </SettingsRows>
     </SettingsPageSection>
+  );
+}
+
+/** "5 automations · Open them on the Automations page." with its Open link (H:7808). */
+function AutomationsRow({ accountId }: { accountId: string }) {
+  const { t } = useTranslation(SETTINGS_NS);
+  const navigate = useNavigate();
+  const organizationSlug = useOrganizationStore((s) => s.organizationSlug);
+  const counts = useAccountAutomationCounts(accountId).data;
+  if (!counts || !organizationSlug) return null;
+  const count = counts.total ?? counts.live;
+  return (
+    <SettingsRow
+      tile={<SettingsTile index={4} icon={Zap} />}
+      title={t(D.automations, { count })}
+      sub={t(D.automationsSub)}
+      data-testid="connected-detail-automations"
+      actions={
+        <Button
+          variant="outline"
+          className="min-h-10 rounded-md"
+          onClick={() =>
+            void navigate({
+              to: '/organization/$organizationSlug/automations',
+              params: { organizationSlug },
+              hash: '',
+            })
+          }
+          data-testid="connected-detail-automations-open"
+        >
+          {t(D.automationsOpen)}
+        </Button>
+      }
+    />
   );
 }
 
@@ -283,11 +322,12 @@ function SwitchRow({
   return (
     <SettingsRow
       className="max-md:min-h-14"
+      inlineActions
       tile={<SettingsTile index={tone} icon={icon} />}
       title={title}
       sub={sub}
       actions={
-        <Switch
+        <SettingsSwitch
           checked={checked}
           disabled={disabled}
           onCheckedChange={onChange}

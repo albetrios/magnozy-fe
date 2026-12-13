@@ -60,7 +60,13 @@ function PreviewPane({
       data-theme={mode === 'dark' ? preset : undefined}
     >
       <span className="bg-card absolute inset-x-2.5 top-2.5 block h-3.5 rounded-sm" />
-      <span className="bg-accent absolute start-2.5 top-9.5 block h-6.5 w-[44%] rounded-md rounded-es-xs" />
+      {/* The incoming bubble is the design's lavender in both previews (H:7617). */}
+      <span
+        className={cn(
+          'absolute start-2.5 top-9.5 block h-6.5 w-[44%] rounded-md rounded-es-xs',
+          mode === 'dark' ? 'bg-tone-lavender-foreground' : 'bg-tone-lavender-border',
+        )}
+      />
       <span className="bg-foreground absolute end-2.5 top-18.5 block h-7.5 w-[54%] rounded-md rounded-ee-xs" />
     </span>
   );

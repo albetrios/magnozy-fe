@@ -7,14 +7,16 @@ import { EmptyState } from '@/shared/components/EmptyState/index.ts';
 import { PanelSkeleton } from '@/shared/components/PanelSkeleton/index.ts';
 import { RetryError } from '@/shared/components/RetryError/index.ts';
 import {
-  SettingsCard,
   SettingsList,
   SettingsListRow,
   settingsRowActionClass,
   SettingsRowTile,
 } from '@/shared/components/SettingsCard/index.ts';
 import { ApiKeysSections } from '@/shared/components/SettingsModal/organization/api-keys/ApiKeysSections.tsx';
-import { SettingsPageBody } from '@/shared/components/SettingsModal/parts/index.ts';
+import {
+  SettingsPageBody,
+  SettingsPageSection,
+} from '@/shared/components/SettingsModal/parts/index.ts';
 import {
   SETTINGS_KEYS,
   SETTINGS_NS,
@@ -107,13 +109,13 @@ function WebhooksSection() {
   }
 
   return (
-    <SettingsCard
+    <SettingsPageSection
       title={tSettings(integrations.webhooksTitle)}
       action={
         canManage ? (
           <Button
-            size="sm"
             variant="outline"
+            className="min-h-10 rounded-md"
             onClick={() => openForm(null)}
             data-testid="webhook-add"
           >
@@ -265,7 +267,7 @@ function WebhooksSection() {
           if (toDelete) await remove.mutateAsync(toDelete.id);
         }}
       />
-    </SettingsCard>
+    </SettingsPageSection>
   );
 }
 

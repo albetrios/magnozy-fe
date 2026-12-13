@@ -46,6 +46,7 @@ import {
   CHIP_TONE,
   type ConnectedAccount,
   ERROR_STATUS,
+  handleInitials,
   type MetaBusiness,
 } from './connected-accounts-api.ts';
 import { RowMenu } from './RowMenu.tsx';
@@ -303,6 +304,7 @@ function BusinessBlock({
   return (
     <SettingsRows className="mt-2" data-testid="connected-business">
       <SettingsRow
+        inlineActions
         tile={<SettingsTile index={broken ? 3 : 0} icon={Building} />}
         title={t(P.business)}
         tags={
@@ -383,7 +385,7 @@ function BusinessBlock({
 function AccountAvatar({ name, index }: { name: string; index: number }) {
   return (
     <span className="relative shrink-0">
-      <SettingsTile index={index} initials={name.slice(0, 2).toUpperCase()} />
+      <SettingsTile index={index} initials={handleInitials(name)} />
       <span
         aria-hidden="true"
         data-slot="pill"
@@ -430,6 +432,7 @@ function AccountRow({
   return (
     <SettingsRow
       className="ms-5"
+      inlineActions
       data-testid="connected-account"
       data-chip={chip}
       tile={<AccountAvatar name={account.name} index={CHIP_TONE[chip] + 1} />}

@@ -72,7 +72,7 @@ export function RowMenu({
               onSelect={item.onSelect}
               data-testid={item.testId}
             >
-              <item.icon aria-hidden />
+              {/* The desktop menu is text only (H:7806); the phone sheet keeps the icons. */}
               {item.label}
             </DropdownMenuItem>
           ))}

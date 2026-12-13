@@ -286,3 +286,41 @@ export function needsAttention(businesses: readonly MetaBusiness[]): boolean {
 export function accountCount(businesses: readonly MetaBusiness[]): number {
   return businesses.reduce((sum, business) => sum + business.accounts.length, 0);
 }
+
+/** A handle as the page writes it: one leading "@", whether or not the stored name has it. */
+export function atHandle(handle: string): string {
+  return handle.startsWith('@') ? handle : `@${handle}`;
+}
+
+/** An account avatar's two initials, from the name without its "@" ("@nora.atelier" → "NO"). */
+export function handleInitials(name: string): string {
+  return name.replace(/^@+/, '').slice(0, 2).toUpperCase();
+}
+
+/** `meta` of `GET /app/automations`: the live total and the page's estimated row count. */
+const automationCountsMeta = z.object({
+  totals: z.object({ live_count: z.number() }),
+  pagination: z.object({ estimated_total: z.number().optional() }).optional(),
+});
+
+/** One account's automations, as its detail page counts them. */
+export interface AccountAutomationCounts {
+  live: number;
+  /** All the account's automations; `null` when the page meta does not say. */
+  total: number | null;
+}
+
+/** One account's automation counts: the smallest page of its automations, read for its meta. */
+export async function getAccountAutomationCounts(
+  accountId: string,
+): Promise<AccountAutomationCounts> {
+  const query = new URLSearchParams({ channel_account_id: accountId, limit: '1' });
+  const res = await apiClient.get<unknown>(
+    `${API_BASE_PATH}/app/automations?${query.toString()}`,
+  );
+  const meta = automationCountsMeta.parse(res.meta);
+  return {
+    live: meta.totals.live_count,
+    total: meta.pagination?.estimated_total ?? null,
+  };
+}

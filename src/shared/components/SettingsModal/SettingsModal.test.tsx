@@ -321,6 +321,16 @@ describe('SettingsModal', () => {
     expect(await screen.findByTestId('settings-section-profile')).toBeInTheDocument();
   });
 
+  it('opens with focus on the sheet, not on the search field', async () => {
+    renderWithProviders(<SettingsModal />, {
+      initialEntries: ['/#settings/account/profile'],
+    });
+    const sheet = await screen.findByTestId('settings-modal');
+    await screen.findByTestId('settings-section-profile');
+    expect(screen.getByTestId('settings-search')).not.toHaveFocus();
+    expect(sheet.contains(document.activeElement)).toBe(true);
+  });
+
   it('a team org shows member + role management in the nav', async () => {
     useOrganizationStore.getState().setOrganization('org_team', 'team');
     useOrganizationStore.getState().setPermissions(ALL_PERMS);

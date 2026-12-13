@@ -3,8 +3,11 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 import {
   accountChip,
   accountCount,
+  atHandle,
   type ConnectedAccount,
   getAccount,
+  getAccountAutomationCounts,
+  handleInitials,
   listBusinesses,
   type MetaBusiness,
   needsAttention,
@@ -144,5 +147,41 @@ describe('connected-accounts-api', () => {
     expect(needsAttention([business()])).toBe(false);
     expect(needsAttention([business({ status: 'error' })])).toBe(true);
     expect(accountCount([business(), business({ accounts: [] })])).toBe(1);
+  });
+});
+
+describe('handles', () => {
+  it('writes one leading "@" and takes initials without it', () => {
+    expect(atHandle('nora')).toBe('@nora');
+    expect(atHandle('@nora')).toBe('@nora');
+    expect(handleInitials('@e2e_1')).toBe('E2');
+    expect(handleInitials('nora.atelier')).toBe('NO');
+  });
+});
+
+describe('getAccountAutomationCounts', () => {
+  it('reads the live total and the estimated row count from the page meta', async () => {
+    getMock.mockResolvedValueOnce({
+      data: [],
+      meta: {
+        totals: { live_count: 2, runs_started: 9 },
+        pagination: { estimated_total: 5 },
+      },
+    });
+    await expect(getAccountAutomationCounts('acc_1')).resolves.toEqual({
+      live: 2,
+      total: 5,
+    });
+    expect(getMock).toHaveBeenCalledWith(
+      expect.stringContaining('/app/automations?channel_account_id=acc_1&limit=1'),
+    );
+  });
+
+  it('leaves the total unknown without pagination', async () => {
+    getMock.mockResolvedValueOnce({ data: [], meta: { totals: { live_count: 0 } } });
+    await expect(getAccountAutomationCounts('acc_1')).resolves.toEqual({
+      live: 0,
+      total: null,
+    });
   });
 });

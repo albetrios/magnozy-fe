@@ -129,6 +129,8 @@ export interface SettingsRowProps extends Omit<ComponentProps<'li'>, 'title'> {
   tags?: ReactNode;
   /** The row's actions at its end (wrap under the text on a phone, H:1568). */
   actions?: ReactNode;
+  /** Keep the actions in the trailing column on a phone too (a switch, a "⋯" menu). */
+  inlineActions?: boolean;
 }
 
 /**
@@ -142,6 +144,7 @@ export function SettingsRow({
   sub,
   tags,
   actions,
+  inlineActions = false,
   className,
   ...props
 }: SettingsRowProps) {
@@ -154,7 +157,7 @@ export function SettingsRow({
       {...props}
     >
       {tile}
-      <div className="min-w-0 flex-1 basis-40">
+      <div className={cn('min-w-0 flex-1', inlineActions ? 'basis-0' : 'basis-40')}>
         <div className="flex flex-wrap items-center gap-1.5">
           <span className="text-[0.9375rem] font-semibold break-words">{title}</span>
           {tags}
@@ -166,7 +169,12 @@ export function SettingsRow({
         ) : null}
       </div>
       {actions ? (
-        <div className="flex shrink-0 flex-wrap items-center gap-2 max-md:order-5 max-md:basis-full max-md:ps-13">
+        <div
+          className={cn(
+            'flex shrink-0 flex-wrap items-center gap-2',
+            !inlineActions && 'max-md:order-5 max-md:basis-full max-md:ps-13',
+          )}
+        >
           {actions}
         </div>
       ) : null}
@@ -228,7 +236,7 @@ export function SettingsEmpty({ className, ...props }: ComponentProps<'p'>) {
   return (
     <p
       className={cn(
-        'text-muted-foreground border-border rounded-lg border border-dashed px-4 py-3.5 text-center text-sm',
+        'text-muted-foreground border-border rounded-lg border border-dashed px-4 py-3.5 text-start text-sm',
         className,
       )}
       {...props}

@@ -56,7 +56,7 @@ import {
   useUpdateMember,
 } from '@/shared/hooks/useMembers/index.ts';
 import { usePlatformRoles } from '@/shared/hooks/useRoles/index.ts';
-import { Lock, Mail, Search, Send } from '@/shared/icons/index.ts';
+import { type AppIcon, Lock, Mail, Search, Send } from '@/shared/icons/index.ts';
 import { notify } from '@/shared/notify/index.ts';
 
 const M = SETTINGS_KEYS.panels.members.page;
@@ -271,7 +271,11 @@ function RoleSegment({
     <div
       role="group"
       aria-label={label}
-      className="bg-muted inline-flex gap-0.5 rounded-md p-0.5"
+      className={cn(
+        'bg-card border-border inline-flex gap-0.5 rounded-md border p-0.5',
+        big &&
+          'max-md:flex max-md:w-full max-md:[&>button]:flex-1 max-md:[&>button]:justify-center',
+      )}
       data-testid={testId}
     >
       {ASSIGNABLE_ROLES.map((key) => {
@@ -440,9 +444,14 @@ function PeopleCard({
   const [query, setQuery] = useState('');
   const counts = countByRole(joined, index.keyOf);
   const shown = filterPeople(joined, filter, query, index.keyOf);
-  const chips: { key: RoleFilter; label: string; count: number }[] = [
+  const chips: { key: RoleFilter; label: string; count: number; icon?: AppIcon }[] = [
     { key: 'all', label: t(M.all), count: joined.length },
-    ...ROLE_ORDER.map((key) => ({ key, label: t(ROLE_LABEL[key]), count: counts[key] })),
+    ...ROLE_ORDER.map((key) => ({
+      key,
+      label: t(ROLE_LABEL[key]),
+      count: counts[key],
+      icon: roleLook(key).icon,
+    })),
   ];
   const emptyText = query.trim()
     ? t(M.emptyQuery, { query: query.trim() })
@@ -454,10 +463,12 @@ function PeopleCard({
         <div
           role="group"
           aria-label={t(M.filterLabel)}
-          className="flex flex-wrap gap-1.5"
+          // One row that scrolls sideways on a phone (H:1571), wrapping on wider screens.
+          className="flex flex-wrap gap-1.5 max-md:-mx-4 max-md:w-[calc(100%+2rem)] max-md:[scrollbar-width:none] max-md:flex-nowrap max-md:overflow-x-auto max-md:px-4"
         >
           {chips.map((chip) => {
             const on = chip.key === filter;
+            const ChipIcon = chip.icon;
             return (
               <button
                 key={chip.key}
@@ -473,6 +484,7 @@ function PeopleCard({
                     : 'border-border hover:bg-muted',
                 )}
               >
+                {ChipIcon ? <ChipIcon className="size-3.25" aria-hidden /> : null}
                 {chip.label}
                 <span
                   data-slot="pill"

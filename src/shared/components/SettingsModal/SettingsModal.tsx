@@ -217,8 +217,16 @@ type SettingsView = 'list' | 'page';
 /** Which way the last list ↔ page move went: a page pushes in, the list pops back. */
 type SettingsPush = 'in' | 'out' | null;
 
-/** The page title appears in the phone's sticky bar once the big title scrolls away. */
-const TITLE_REVEAL_SCROLL_PX = 60;
+/**
+ * Open with focus on the sheet itself, not its first control: the design opens with the
+ * search field and the back chevron at rest (no focus ring), and the first Tab still
+ * lands on the search field.
+ */
+function focusSheetOnOpen(event: Event) {
+  event.preventDefault();
+  const sheet = event.target;
+  if (sheet instanceof HTMLElement) sheet.focus({ preventScroll: true });
+}
 
 function SettingsModalBody() {
   const { t } = useTranslation(SETTINGS_NS);
@@ -239,7 +247,6 @@ function SettingsModalBody() {
   );
   const [push, setPush] = useState<SettingsPush>(null);
   const [pushCount, setPushCount] = useState(0);
-  const [titleShown, setTitleShown] = useState(false);
   const panelRef = useRef<HTMLDivElement>(null);
   const heading = useSettingsSectionHeading(active?.section ?? 'profile');
 
@@ -262,7 +269,6 @@ function SettingsModalBody() {
       setView('page');
       setPush('in');
       setPushCount((n) => n + 1);
-      setTitleShown(false);
       panelRef.current?.scrollTo?.({ top: 0 });
       void navigate({
         to: '.',
@@ -299,9 +305,10 @@ function SettingsModalBody() {
           aria-describedby={undefined}
           data-testid="settings-modal"
           data-stview={view}
+          onOpenAutoFocus={focusSheetOnOpen}
           overlayClassName="backdrop-blur-xs"
           className={cn(
-            'bg-background min-[56.25rem]:h-[88dvh]',
+            'bg-background outline-none min-[56.25rem]:h-[88dvh]',
             // The grab bar floats over the frame (9px from the top), as the design's `::before` does — it
             // takes no row, so the rail and the panel start at the sheet's edge (H:1135).
             '[&>[data-slot=pill]]:absolute [&>[data-slot=pill]]:inset-x-0 [&>[data-slot=pill]]:top-2.25 [&>[data-slot=pill]]:z-20 [&>[data-slot=pill]]:my-0',
@@ -333,9 +340,6 @@ function SettingsModalBody() {
               ref={panelRef}
               key={view === 'page' ? `page-${pushCount}` : 'panel'}
               data-testid="settings-content"
-              onScroll={(event) =>
-                setTitleShown(event.currentTarget.scrollTop > TITLE_REVEAL_SCROLL_PX)
-              }
               className={cn(
                 'relative min-w-0 flex-1 overflow-y-auto',
                 'min-[56.25rem]:px-6 min-[56.25rem]:pt-5 min-[56.25rem]:pb-6',
@@ -358,7 +362,6 @@ function SettingsModalBody() {
               </Button>
               <SettingsPageBar
                 title={narrowTitle}
-                titleShown={titleShown}
                 onBack={backToList}
                 onClose={guardedClose}
               />
@@ -385,19 +388,17 @@ function SettingsModalBody() {
 /** The narrow page bar (H:2503, H:1543–1555): back · title · close, sticky. */
 function SettingsPageBar({
   title,
-  titleShown,
   onBack,
   onClose,
 }: {
   title: string;
-  titleShown: boolean;
   onBack: () => void;
   onClose: () => void;
 }) {
   const { t } = useTranslation(SETTINGS_NS);
   return (
     <div
-      // ≤767 a 56px bar over a hairline with the title fading in; 768–899 (D53) a 62px
+      // ≤767 a 56px bar over a hairline with the page title; 768–899 (D53) a 62px
       // bar under the grab bar with "‹ Settings" and no title or hairline (H:1543–1555).
       className="bg-background border-border sticky top-0 z-10 -mx-4 mb-3 grid min-h-14 grid-cols-[2.75rem_minmax(0,1fr)_2.75rem] items-center gap-2 border-b px-3 py-1.5 md:flex md:min-h-15.5 md:justify-between md:border-b-0 md:pt-3.5 min-[56.25rem]:hidden"
       data-testid="settings-page-bar"
@@ -418,10 +419,7 @@ function SettingsPageBar({
       </Button>
       <span
         aria-hidden="true"
-        className={cn(
-          'font-heading truncate text-center text-[1.0625rem] leading-tight font-extrabold tracking-[-0.03em] transition-opacity duration-200 max-md:block md:hidden',
-          titleShown ? 'opacity-100' : 'opacity-0',
-        )}
+        className="font-heading truncate text-center text-[1.0625rem] leading-tight font-extrabold tracking-[-0.03em] max-md:block md:hidden"
       >
         {title}
       </span>

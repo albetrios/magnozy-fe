@@ -45,6 +45,20 @@ export function useCachedBusinesses() {
 }
 
 /**
+ * One account's automation counts for its detail page — inside the `['automations']`
+ * family, so every automation write refreshes it. A failure just leaves the numbers out.
+ */
+export function useAccountAutomationCounts(accountId: string) {
+  const organizationId = useOrganizationId();
+  return useAppQuery({
+    queryKey: ['automations', 'account-counts', organizationId, accountId] as const,
+    queryFn: () => api.getAccountAutomationCounts(accountId),
+    notifyOnError: false,
+    enabled: Boolean(organizationId),
+  });
+}
+
+/**
  * TanStack Query hook for one connected account's detail; waits for the active workspace.
  */
 export function useAccountDetail(id: string) {

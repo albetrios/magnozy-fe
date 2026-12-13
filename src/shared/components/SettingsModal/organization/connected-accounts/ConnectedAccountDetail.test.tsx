@@ -40,6 +40,7 @@ const {
 
 vi.mock('./useConnectedAccounts.ts', () => ({
   useAccountDetail: useAccountDetailMock,
+  useAccountAutomationCounts: () => ({ data: { live: 2, total: 5 } }),
   useDisconnectAccount: () => ({ mutateAsync: disconnectMutateAsync }),
   usePauseAccount: () => ({ mutateAsync: pauseMutateAsync, isPending: false }),
   useStartReconnect: () => ({ mutate: reconnectMutate, isPending: false }),
@@ -134,10 +135,23 @@ describe('ConnectedAccountDetail', () => {
     expect(screen.getByTestId('connected-detail-status')).toHaveTextContent(
       copy(D.okTitle),
     );
-    expect(screen.queryByTestId('connected-detail-reconnect')).not.toBeInTheDocument();
+    // The design offers Reconnect on a healthy account too (H:7806), and says when it synced.
+    expect(screen.getByTestId('connected-detail-reconnect')).toBeInTheDocument();
+    expect(screen.getByTestId('connected-detail-status')).toHaveTextContent(
+      /Synced .* · 2 of 5 automations live/,
+    );
     expect(screen.getByRole('switch', { name: copy(D.markSeen) })).toBeChecked();
     expect(screen.getByTestId('connected-detail-danger')).toBeInTheDocument();
     expect(await axe(container)).toHaveNoViolations();
+  });
+
+  it('writes one "@" when the handle already carries it', () => {
+    useAccountDetailMock.mockReturnValue(
+      detailResult({ data: { ...ACCOUNT, handle: '@studio' } }),
+    );
+    render(<ConnectedAccountDetail id="acc_1" renderHeader={renderHeader} />);
+    expect(screen.getByTestId('detail-header')).toHaveTextContent(/^@studio$/);
+    expect(screen.getByTestId('connected-detail-status')).toHaveTextContent('ST');
   });
 
   it('is read-only for a member', () => {

@@ -41,14 +41,14 @@ export function BillingDmsHero() {
   if (!data) return null;
   return (
     <section
-      className="bg-foreground text-background relative flex flex-wrap items-center gap-x-8 gap-y-2 overflow-hidden rounded-3xl px-7 py-6 max-md:rounded-2xl max-md:px-4 max-md:py-3"
+      className="bg-foreground to-tone-lavender-dot/45 text-background relative flex flex-wrap items-center gap-x-8 gap-y-2 overflow-hidden rounded-3xl bg-linear-to-r from-transparent from-35% px-7 py-5 max-md:rounded-2xl max-md:bg-linear-to-br max-md:px-4 max-md:py-4"
       data-testid="billing-dms-hero"
     >
       <div>
         <p className="text-background/70 font-mono text-[0.65625rem] tracking-[0.08em] uppercase">
           {t(B.dmsLabel)}
         </p>
-        <p className="font-heading mt-1 text-[clamp(2.125rem,4.6vw,3.25rem)] leading-none font-extrabold tracking-[-0.03em] tabular-nums max-md:text-xl">
+        <p className="font-heading mt-1 text-[clamp(2.125rem,4.6vw,3.25rem)] leading-none font-extrabold tracking-[-0.03em] tabular-nums max-md:text-[2.5rem]">
           {formatNumber(dms?.used ?? 0)}
         </p>
       </div>
@@ -162,12 +162,12 @@ export function BillingSection({
         <div className="min-w-0 flex-[1_1_16rem]">
           <h2
             id={titleId}
-            className="font-heading text-[1.625rem] leading-tight font-extrabold tracking-[-0.03em] max-md:text-xl"
+            className="font-heading text-base leading-tight font-extrabold tracking-[-0.02em]"
           >
             {title}
           </h2>
           {sub ? (
-            <p className="text-muted-foreground mt-1 text-[0.875rem]">{sub}</p>
+            <p className="text-muted-foreground mt-0.75 text-[0.84375rem]">{sub}</p>
           ) : null}
         </div>
         {action ? (
