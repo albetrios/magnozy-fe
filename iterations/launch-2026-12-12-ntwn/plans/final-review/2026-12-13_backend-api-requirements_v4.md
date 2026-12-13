@@ -447,7 +447,7 @@ Every item below already has a frontend fixture or an optional field marked `REP
 
 ### B44. Inbox search by message text
 
-- **Route:** `GET /api/v1/app/social/instagram/conversations?q=` should match message text as well as the username. Until then the placeholder says "Search name" (prototype: "Search name or message").
+- **Route:** `GET /api/v1/app/social/instagram/conversations?q=` should match message text as well as the username. The frontend placeholder already says "Search name or message", as designed (D183); until this ships, typing message text finds nothing beyond username matches.
 
 ### B45. Automation name on messages
 
