@@ -147,6 +147,7 @@ export function BuilderSheet(props: BuilderSheetProps) {
               surface={view.surface}
               onSurface={view.setSurface}
               dryRun={view.dryRun}
+              focus={view.focus}
               header={
                 <div className="flex-none px-4 pt-3 md:px-6">
                   <BuilderHeader

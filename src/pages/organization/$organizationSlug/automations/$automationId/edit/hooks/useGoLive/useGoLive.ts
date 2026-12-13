@@ -50,7 +50,8 @@ export function useGoLive(options: GoLiveOptions) {
   const request = () => {
     const first = options.issues[0];
     if (first) {
-      notify.error(t(KEYS.issue(first.key), first.params));
+      // A pointer to what is left to fill, not a failure: the prototype's plain toast (green dot).
+      notify.info(t(KEYS.issue(first.key), first.params));
       options.jump(first.step);
       return;
     }

@@ -44,11 +44,7 @@ export const CONNECT_KEYS = {
   intro: {
     kicker: 'intro.kicker',
     title: 'intro.title',
-    lead: 'intro.lead',
-    boxTitle: 'intro.boxTitle',
     boxLine: 'intro.boxLine',
-    asks: 'intro.asks',
-    permissions: 'intro.permissions',
     cta: 'intro.cta',
     going: 'intro.going',
     differentLogin: 'intro.differentLogin',

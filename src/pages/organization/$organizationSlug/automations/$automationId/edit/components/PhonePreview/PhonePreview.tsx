@@ -12,12 +12,14 @@ import {
 } from '../../edit.constants.ts';
 import type { BuilderValues } from '../../edit.contracts.ts';
 import {
+  previewFocusOf,
   type PreviewSurface,
   type SourceKind,
   sourceKindOf,
   surfaceOfStage,
   surfacesOf,
 } from '../../edit.preview.ts';
+import type { BuilderStep } from '../../edit.rail.ts';
 import type { DryRun } from '../../hooks/useDryRun/index.ts';
 import { PhoneFrame } from './PhoneFrame.tsx';
 import { PhoneScreen } from './PhoneScreen.tsx';
@@ -32,6 +34,8 @@ export interface PhonePreviewProps {
   surface: PreviewSurface;
   onSurface: (surface: PreviewSurface) => void;
   dryRun: DryRun;
+  /** The section in view or rested on — the phone marks what it drives. */
+  focus?: BuilderStep | null;
   className?: string;
 }
 
@@ -124,6 +128,7 @@ export function PhonePreview({
   surface,
   onSurface,
   dryRun,
+  focus = null,
   className,
 }: PhonePreviewProps) {
   const { t } = useTranslation(BUILDER_NS);
@@ -156,6 +161,7 @@ export function PhonePreview({
           values={values}
           handle={handle}
           stage={dryRun.stage}
+          focus={previewFocusOf(focus, values.triggerType, dryRun.playing)}
         />
       </PhoneFrame>
     </aside>

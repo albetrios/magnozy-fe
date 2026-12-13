@@ -65,18 +65,20 @@ export function PlaceNav({ place, panelId, onPlace }: PlaceNavProps) {
             data-testid={IDS.place(value)}
             data-slot="place-tab"
             onClick={() => onPlace(value)}
+            data-selected={isSelected}
             className={cn(
               'flex min-h-11 flex-none items-center gap-2.5 rounded-full border-[1.5px] px-3 py-1 text-[0.84375rem] font-bold whitespace-nowrap transition-colors md:min-h-10 md:w-full md:rounded-xl md:border-transparent md:p-2',
               isSelected
-                ? cn('border-hard md:border-hard', TONE_CLASSES[tone].surface)
+                ? // The picked place: its pastel at 55% over the card, so its own tile still stands out.
+                  cn('border-hard md:border-hard text-hard', TONE_CLASSES[tone].active)
                 : 'border-border hover:bg-muted',
             )}
           >
             <span
               aria-hidden
               className={cn(
-                'flex size-6.5 flex-none items-center justify-center rounded-sm md:size-7.5',
-                TONE_CLASSES[tone].surface,
+                'text-hard flex size-6.5 flex-none items-center justify-center rounded-sm md:size-7.5',
+                TONE_CLASSES[tone].bg,
               )}
             >
               <Icon className="size-3.75" />

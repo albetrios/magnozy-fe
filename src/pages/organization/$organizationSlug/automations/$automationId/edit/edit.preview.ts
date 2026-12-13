@@ -84,3 +84,20 @@ export function dryChipKey(stage: DryStage, kind: SourceKind): string {
     stage === 'messages' && kind === 'post' ? 'messagesComments' : stage,
   );
 }
+
+/**
+ * Pure: the section the phone marks (H:9294–9296 `pvCur`) — the one in view, else the first
+ * a trigger opens on (where for comments, which story for stories, the words otherwise); none
+ * while a dry run plays.
+ */
+export function previewFocusOf(
+  step: BuilderStep | null,
+  trigger: TriggerType,
+  playing: boolean,
+): BuilderStep | null {
+  if (playing) return null;
+  if (step) return step;
+  const kind = sourceKindOf(trigger);
+  if (kind === 'post') return 'where';
+  return kind === 'story' ? 'story' : 'keywords';
+}

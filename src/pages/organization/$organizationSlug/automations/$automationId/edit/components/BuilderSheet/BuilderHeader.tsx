@@ -4,11 +4,11 @@ import { useTranslation } from 'react-i18next';
 
 import { cn } from '@/lib/utils.ts';
 import { TONE_CLASSES } from '@/shared/app/app-tones.ts';
-import { X } from '@/shared/icons/index.ts';
+import { MessageCircle, X } from '@/shared/icons/index.ts';
 
 import type { DisplayStatus } from '../../../../shared/automation-contracts.ts';
 import { StatusPill } from '../../../../shared/components/StatusPill/index.ts';
-import { triggerLook } from '../../../../shared/trigger-catalog.ts';
+import { COMMENT_TRIGGERS, triggerLook } from '../../../../shared/trigger-catalog.ts';
 import {
   BUILDER_KEYS as KEYS,
   BUILDER_NS,
@@ -45,7 +45,11 @@ export function BuilderHeader({
 }: BuilderHeaderProps) {
   const { t } = useTranslation(BUILDER_NS);
   const { register, control } = useFormContext<BuilderValues>();
-  const { tone, icon: Icon } = triggerLook(useWatch({ control, name: 'triggerType' }));
+  const trigger = useWatch({ control, name: 'triggerType' });
+  const look = triggerLook(trigger);
+  const tone = look.tone;
+  // The prototype's sticker for comment automations is a speech bubble (H:3782), not the post glyph.
+  const Icon = COMMENT_TRIGGERS.includes(trigger) ? MessageCircle : look.icon;
   return (
     <div className="flex items-center gap-3">
       <span

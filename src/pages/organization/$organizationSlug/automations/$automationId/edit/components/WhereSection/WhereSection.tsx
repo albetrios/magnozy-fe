@@ -2,7 +2,7 @@ import { useFormContext } from 'react-hook-form';
 import { useTranslation } from 'react-i18next';
 
 import { Input } from '@/shared/components/ui/input.tsx';
-import { ArrowRight, Clock, ImageIcon, Menu } from '@/shared/icons/index.ts';
+import { ArrowRight, Clock, Menu, Target } from '@/shared/icons/index.ts';
 
 import { BUILDER_KEYS as KEYS, BUILDER_NS } from '../../edit.constants.ts';
 import type { BuilderValues, TargetScope } from '../../edit.contracts.ts';
@@ -53,7 +53,7 @@ export function WhereSection({ onHover }: WhereSectionProps) {
     {
       value: 'specific',
       label: t(KEYS.where.specific),
-      icon: ImageIcon,
+      icon: Target,
     },
   ];
   return (

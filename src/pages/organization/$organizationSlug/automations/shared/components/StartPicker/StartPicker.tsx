@@ -232,8 +232,8 @@ function PlacePane({
         <span
           aria-hidden
           className={cn(
-            'flex size-10 flex-none -rotate-4 items-center justify-center rounded-xl',
-            TONE_CLASSES[tone].surface,
+            'text-hard flex size-10 flex-none -rotate-4 items-center justify-center rounded-md',
+            TONE_CLASSES[tone].bg,
           )}
         >
           <Icon className="size-4.5" />
@@ -296,7 +296,7 @@ function SearchResults({
           <span
             aria-hidden
             className={cn(
-              'size-2.75 rounded-xs',
+              'border-hard/20 size-2.75 translate-y-px rounded-[calc(var(--radius-xs)*0.66)] border',
               TONE_CLASSES[PLACE_LOOK[group.place].tone].bg,
             )}
           />

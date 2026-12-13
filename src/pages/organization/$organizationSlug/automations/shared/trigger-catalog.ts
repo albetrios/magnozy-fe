@@ -1,7 +1,7 @@
 import type { Tone } from '@/shared/api/app/app-schema.ts';
 import {
   ArrowRight,
-  Brush,
+  BrushCleaning,
   Camera,
   Compass,
   Hash,
@@ -60,8 +60,8 @@ export const TRIGGER_META: Record<TriggerType, TriggerMeta> = {
   shared_post: { family: 'dms', icon: ArrowRight, hasKeywords: false },
   starter_question: { family: 'dms', icon: Rows, tone: 'lavender', hasKeywords: false },
   ref_link: { family: 'dms', icon: Compass, hasKeywords: false },
-  // The prototype's broom (FW_SUBS.fallback) on a sky tile; Brush until the barrel has a broom.
-  default_reply: { family: 'dms', icon: Brush, tone: 'sky', hasKeywords: false },
+  // The prototype's broom (FW_SUBS.fallback) on a sky tile — Lucide's brush-cleaning, the barrel's broom.
+  default_reply: { family: 'dms', icon: BrushCleaning, tone: 'sky', hasKeywords: false },
   tag_added: { family: 'tags', icon: Tag, hasKeywords: false },
   tag_removed: { family: 'tags', icon: Tag, hasKeywords: false },
 };

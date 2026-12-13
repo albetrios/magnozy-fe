@@ -3,6 +3,7 @@ import { useTranslation } from 'react-i18next';
 import { BUILDER_KEYS as KEYS, BUILDER_NS } from '../../edit.constants.ts';
 import type { BuilderValues } from '../../edit.contracts.ts';
 import type { DryStage, PreviewSurface, SourceKind } from '../../edit.preview.ts';
+import type { BuilderStep } from '../../edit.rail.ts';
 import { dmBubbles, openingWords, revealOf } from './preview-bubbles.ts';
 import { DmScreen, InboxScreen, PostScreen, StoryScreen } from './PreviewScreens.tsx';
 
@@ -17,6 +18,8 @@ export interface PhoneScreenProps {
   handle: string | null;
   /** The dry-run frame, or `null` when not playing (everything shows). */
   stage: DryStage | null;
+  /** The section the phone marks (`previewFocusOf`); none while a dry run plays. */
+  focus?: BuilderStep | null;
 }
 
 interface SourceScreenProps {
@@ -25,6 +28,7 @@ interface SourceScreenProps {
   name: string;
   words: string | null;
   showComment: boolean;
+  focus: BuilderStep | null;
 }
 
 /** The post header's line under the handle: the scope, the picked post, or "Pick a post" (H:9299). */
@@ -35,21 +39,48 @@ function postLabelOf(values: BuilderValues, t: (key: string) => string): string 
 }
 
 /** The source screen: the post with their comment, or the story with their reply. */
-function SourceScreen({ kind, values, name, words, showComment }: SourceScreenProps) {
+function SourceScreen({
+  kind,
+  values,
+  name,
+  words,
+  showComment,
+  focus,
+}: SourceScreenProps) {
   const { t } = useTranslation(BUILDER_NS);
-  if (kind !== 'post') return <StoryScreen handle={name} words={words} />;
+  if (kind !== 'post') {
+    return (
+      <StoryScreen
+        handle={name}
+        words={words ?? t(KEYS.preview.sampleStoryReply)}
+        focus={focus}
+      />
+    );
+  }
+  // Their comment: the first keyword in quotes, or a sample line before any is set (H:8645).
+  const comment = words
+    ? t(KEYS.preview.quoted, { words })
+    : t(KEYS.preview.sampleComment);
   return (
     <PostScreen
       handle={name}
       postLabel={postLabelOf(values, t)}
-      comment={showComment ? words : null}
+      focus={focus}
+      comment={showComment ? comment : null}
       reply={values.publicReplyOn ? (values.publicReplies[0] ?? null) : null}
     />
   );
 }
 
 /** The phone's current screen, filled from the builder's values. */
-export function PhoneScreen({ screen, kind, values, handle, stage }: PhoneScreenProps) {
+export function PhoneScreen({
+  screen,
+  kind,
+  values,
+  handle,
+  stage,
+  focus = null,
+}: PhoneScreenProps) {
   const { t } = useTranslation(BUILDER_NS);
   const name = handle ?? t(KEYS.preview.commenter);
   const reveal = revealOf(stage);
@@ -63,12 +94,13 @@ export function PhoneScreen({ screen, kind, values, handle, stage }: PhoneScreen
         name={name}
         words={words}
         showComment={reveal.comment}
+        focus={focus}
       />
     );
   }
 
   // The thread opens with their words: a DM, or the comment / story reply that started it.
-  const opening = kind ? words : (words ?? t(KEYS.preview.inbox));
+  const opening = kind ? words : (words ?? t(KEYS.preview.sampleKeyword));
   if (screen === 'inbox') {
     return kind ? (
       <InboxScreen
@@ -77,7 +109,15 @@ export function PhoneScreen({ screen, kind, values, handle, stage }: PhoneScreen
         line={t(KEYS.preview.notification, { handle: name })}
       />
     ) : (
-      <InboxScreen owner={name} name={t(KEYS.preview.commenter)} line={opening ?? ''} />
+      <InboxScreen
+        owner={name}
+        name={t(KEYS.preview.commenter)}
+        // The new row reads "<their keyword> · now" (H:3726, "pricing" before one is set).
+        line={t(KEYS.preview.inboxLine, {
+          words: words ?? t(KEYS.preview.sampleKeyword),
+        })}
+        marked={focus === 'keywords'}
+      />
     );
   }
   return (

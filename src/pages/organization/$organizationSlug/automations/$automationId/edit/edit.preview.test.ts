@@ -3,6 +3,7 @@ import { describe, expect, it } from 'vitest';
 import {
   dryChipKey,
   dryRunStages,
+  previewFocusOf,
   sourceKindOf,
   stageDuration,
   surfaceOfStage,
@@ -49,5 +50,13 @@ describe('builder preview model', () => {
     expect(dryChipKey('messages', 'post')).toBe('preview.dry.messagesComments');
     expect(dryChipKey('messages', 'story')).toBe('preview.dry.messages');
     expect(dryChipKey('comments', 'post')).toBe('preview.dry.comments');
+  });
+
+  it('marks the section in view, else the opening section, never mid-run', () => {
+    expect(previewFocusOf(null, 'comment', false)).toBe('where');
+    expect(previewFocusOf(null, 'story_reply', false)).toBe('story');
+    expect(previewFocusOf(null, 'dm_keyword', false)).toBe('keywords');
+    expect(previewFocusOf('publicReply', 'comment', false)).toBe('publicReply');
+    expect(previewFocusOf('keywords', 'comment', true)).toBeNull();
   });
 });

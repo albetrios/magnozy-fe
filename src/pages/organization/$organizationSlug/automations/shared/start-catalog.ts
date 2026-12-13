@@ -1,7 +1,7 @@
 import type { Tone } from '@/shared/api/app/app-schema.ts';
 import {
   ArrowRight,
-  Brush,
+  BrushCleaning,
   Camera,
   Compass,
   Hash,
@@ -188,7 +188,7 @@ export const START_OPTIONS: readonly StartOption[] = [
   scratch('shared_post', 'dms', 'shared_post', ArrowRight),
   scratch('starter_question', 'dms', 'starter_question', Rows),
   scratch('ref_link', 'dms', 'ref_link', Compass),
-  scratch('default_reply', 'dms', 'default_reply', Brush),
+  scratch('default_reply', 'dms', 'default_reply', BrushCleaning),
   scratch('tag_added', 'other', 'tag_added', Tag),
   scratch('tag_removed', 'other', 'tag_removed', Tag),
 ];

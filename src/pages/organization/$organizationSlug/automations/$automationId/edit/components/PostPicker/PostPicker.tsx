@@ -12,6 +12,7 @@ import {
   BUILDER_NS,
   BUILDER_TEST_IDS as IDS,
 } from '../../edit.constants.ts';
+import { tileGradient } from '../../edit.tiles.ts';
 
 type Filter = 'all' | MediaKind;
 
@@ -27,18 +28,6 @@ const KIND_ICON: Record<MediaKind, typeof Play> = {
   carousel: Copy,
   photo: ImageIcon,
 };
-
-/**
- * The tiles' gradients, cycled: the prototype's vivid thumbnails (purple, pink-coral, blue,
- * green, orange), drawn from the saturated semantic tokens, not the pale tones.
- */
-const TILE_TONES = [
-  'from-link-hover to-mark-messenger',
-  'from-mark-instagram to-now-indicator',
-  'from-mark-facebook to-info',
-  'from-success to-switch-on',
-  'from-now-indicator to-warning',
-] as const;
 
 /** Props for the post picker: the picked post's ID and its change handler. */
 export interface PostPickerProps {
@@ -123,7 +112,7 @@ export function PostPicker({ value, onChange }: PostPickerProps) {
               onClick={() => onChange(item.id)}
               className={cn(
                 'text-background relative flex aspect-square flex-col justify-between rounded-xl bg-linear-to-br p-1.5 text-start',
-                TILE_TONES[index % TILE_TONES.length],
+                tileGradient(index),
                 picked && 'ring-primary ring-offset-card ring-2 ring-offset-2',
               )}
             >

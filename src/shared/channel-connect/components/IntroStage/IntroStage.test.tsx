@@ -15,10 +15,28 @@ describe('IntroStage', () => {
     expect(onStart).toHaveBeenCalled();
   });
 
-  it('is busy while leaving for Meta', async () => {
+  it('is busy while leaving for Meta, keeping focus but not starting twice', async () => {
+    const onStart = vi.fn();
     renderWithProviders(
-      <IntroStage going onStart={vi.fn()} onDifferentLogin={vi.fn()} />,
+      <IntroStage going onStart={onStart} onDifferentLogin={vi.fn()} />,
     );
-    expect(await screen.findByTestId('connect-start')).toBeDisabled();
+    const start = await screen.findByTestId('connect-start');
+    expect(start).toHaveAttribute('aria-busy', 'true');
+    expect(start).toBeEnabled();
+    fireEvent.click(start);
+    expect(onStart).not.toHaveBeenCalled();
+  });
+
+  it('speaks the add-another copy with the account count', async () => {
+    renderWithProviders(
+      <IntroStage
+        going={false}
+        connectedCount={3}
+        onStart={vi.fn()}
+        onDifferentLogin={vi.fn()}
+      />,
+    );
+    expect(await screen.findByText('Share more accounts from Meta')).toBeInTheDocument();
+    expect(screen.getByText(/3 accounts connected/)).toBeInTheDocument();
   });
 });

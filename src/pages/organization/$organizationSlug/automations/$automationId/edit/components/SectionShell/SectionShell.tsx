@@ -65,7 +65,7 @@ export function SectionShell({
     >
       <span
         aria-hidden
-        className="bg-tone-butter text-tone-butter-foreground absolute start-0 top-0 flex size-9 items-center justify-center rounded-xl [&_svg]:size-4.5"
+        className="bg-tone-butter text-tone-butter-foreground border-hard absolute start-0.25 top-1 flex size-8.5 -rotate-4 items-center justify-center rounded-md border-[1.5px] [&_svg]:size-4"
       >
         {icon ?? (StepIcon ? <StepIcon /> : null)}
       </span>

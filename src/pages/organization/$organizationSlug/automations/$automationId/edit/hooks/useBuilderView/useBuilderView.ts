@@ -18,13 +18,19 @@ export function useBuilderView(
   const [surface, hoverSurface, setSurface] = useHoverSync<PreviewSurface>(
     surfaceOfStep('trigger', trigger),
   );
+  // The section the preview marks (H:9296 `pvCur`): the one scrolled to, jumped to or rested on.
+  const [focusStep, hoverFocus, setFocus] = useHoverSync<BuilderStep | null>(null);
   // Scrolling a section into view shows its screen (the messages show the DM, prototype).
-  const spy = useScrollSpy(bodyRef, (step) => setSurface(surfaceOfStep(step, trigger)));
+  const spy = useScrollSpy(bodyRef, (step) => {
+    setSurface(surfaceOfStep(step, trigger));
+    setFocus(step);
+  });
   const dryRun = useDryRun(trigger);
 
   const jump = (step: BuilderStep | 'trigger') => {
     spy.lockTo(step === 'trigger' ? null : step);
     setSurface(surfaceOfStep(step, trigger));
+    if (step !== 'trigger') setFocus(step);
     // Scroll the body only: `scrollIntoView` also scrolls the sheet's own clipped ancestors,
     // which slid the header and preview out of view (go-live jump to a flagged step).
     const body = bodyRef.current;
@@ -43,8 +49,12 @@ export function useBuilderView(
     jump,
     surface,
     setSurface,
-    hoverStep: (step: BuilderStep | 'trigger') =>
-      hoverSurface(surfaceOfStep(step, trigger)),
+    /** The section the preview marks; `null` before any scroll, jump or rest. */
+    focus: focusStep,
+    hoverStep: (step: BuilderStep | 'trigger') => {
+      hoverSurface(surfaceOfStep(step, trigger));
+      if (step !== 'trigger') hoverFocus(step);
+    },
     dryRun,
   };
 }

@@ -3,6 +3,7 @@ import { z } from 'zod';
 
 import { cn } from '@/lib/utils.ts';
 import {
+  Bookmark,
   Camera,
   ChevronLeft,
   Heart,
@@ -19,6 +20,12 @@ import {
 } from '@/shared/icons/index.ts';
 
 import { BUILDER_KEYS as KEYS, BUILDER_NS } from '../../edit.constants.ts';
+import type { BuilderStep } from '../../edit.rail.ts';
+import {
+  COMMENTER_GRADIENT,
+  PREVIEW_FOCUS_MARK,
+  tileGradient,
+} from '../../edit.tiles.ts';
 import type { Bubble } from './preview-bubbles.ts';
 
 /** The avatar disc of an account in the phone (its first letter). */
@@ -44,12 +51,21 @@ function Avatar({ name, className }: { name: string; className?: string }) {
 export interface PostScreenProps {
   handle: string;
   postLabel: string;
+  /** Their comment as shown — the keyword in quotes, or the sample line. */
   comment: string | null;
   reply: string | null;
+  /** The section the phone marks (where → the media, keywords → the comment, public reply). */
+  focus?: BuilderStep | null;
 }
 
 /** The source screen of comment triggers: the post, their comment and your public reply. */
-export function PostScreen({ handle, postLabel, comment, reply }: PostScreenProps) {
+export function PostScreen({
+  handle,
+  postLabel,
+  comment,
+  reply,
+  focus = null,
+}: PostScreenProps) {
   const { t } = useTranslation(BUILDER_NS);
   const commenter = t(KEYS.preview.commenter);
   return (
@@ -66,7 +82,14 @@ export function PostScreen({ handle, postLabel, comment, reply }: PostScreenProp
         data-slot="preview-media"
         className="from-mark-messenger to-count-unread flex aspect-square items-center justify-center bg-linear-to-br p-1"
       >
-        <span className="border-background/70 text-background flex size-full items-center justify-center rounded-sm border border-dashed font-mono text-[0.75rem]">
+        {/* The dashed frame marks the media only while "Someone comments on" is in view (H:827). */}
+        <span
+          data-current={focus === 'where' || undefined}
+          className={cn(
+            'text-background flex size-full items-center justify-center rounded-sm border border-dashed border-transparent font-mono text-[0.75rem]',
+            focus === 'where' && 'border-background/80 bg-background/8',
+          )}
+        >
           {t(KEYS.preview.yourPost)}
         </span>
       </div>
@@ -74,6 +97,7 @@ export function PostScreen({ handle, postLabel, comment, reply }: PostScreenProp
         <Heart className="size-5" />
         <MessageCircle className="size-5 -scale-x-100" />
         <Send className="size-5" />
+        <Bookmark className="ms-auto size-5" />
       </div>
       <div className="flex flex-col px-3 pb-3 text-[0.78125rem]">
         <p className="font-semibold">{t(KEYS.preview.likes)}</p>
@@ -84,15 +108,25 @@ export function PostScreen({ handle, postLabel, comment, reply }: PostScreenProp
           {t(KEYS.preview.viewComments)}
         </p>
         {comment ? (
-          <div data-testid="builder-preview-comment" className="mt-2 flex gap-2">
+          <div
+            data-testid="builder-preview-comment"
+            data-current={focus === 'keywords' || undefined}
+            className={cn(
+              'relative mt-2 flex gap-2',
+              focus === 'keywords' && PREVIEW_FOCUS_MARK,
+            )}
+          >
             <span
               aria-hidden
               data-slot="pill"
-              className="from-status-paused to-tone-peach-dot size-6.5 shrink-0 rounded-full bg-linear-to-br"
+              className={cn(
+                'size-6.5 shrink-0 rounded-full bg-linear-to-br',
+                COMMENTER_GRADIENT,
+              )}
             />
             <div className="min-w-0 flex-1 leading-snug">
               <p>
-                <b>@{commenter}</b> “{comment}”
+                <b>@{commenter}</b> {comment}
               </p>
               <p className="text-muted-foreground mt-0.5 text-[0.6875rem]">
                 {t(KEYS.preview.commentAge)}{' '}
@@ -104,7 +138,11 @@ export function PostScreen({ handle, postLabel, comment, reply }: PostScreenProp
         ) : null}
         {comment && reply ? (
           <div
-            className="ms-8.5 mt-2 flex gap-2"
+            className={cn(
+              'relative ms-8.5 mt-2 flex gap-2',
+              focus === 'publicReply' && PREVIEW_FOCUS_MARK,
+            )}
+            data-current={focus === 'publicReply' || undefined}
             data-testid="builder-preview-public-reply"
           >
             <Avatar name={handle} className="size-5.5" />
@@ -129,14 +167,29 @@ export function PostScreen({ handle, postLabel, comment, reply }: PostScreenProp
 }
 
 /** The source screen of story triggers: the story and their reply to it. */
-export function StoryScreen({ handle, words }: { handle: string; words: string | null }) {
+export function StoryScreen({
+  handle,
+  words,
+  focus = null,
+}: {
+  handle: string;
+  words: string | null;
+  /** "Which story" in view marks the story's header (H:827). */
+  focus?: BuilderStep | null;
+}) {
   const { t } = useTranslation(BUILDER_NS);
   return (
     <div
       data-slot="preview-story"
       className="bg-tone-blush text-tone-blush-foreground flex aspect-9/14 flex-col justify-between rounded-lg p-3 text-[0.8125rem]"
     >
-      <div className="flex items-center gap-2 font-semibold">
+      <div
+        data-current={focus === 'story' || undefined}
+        className={cn(
+          'flex items-center gap-2 rounded-lg border border-dashed border-transparent p-1 font-semibold',
+          focus === 'story' && 'bg-background/8 border-current',
+        )}
+      >
         <Avatar name={handle} />
         {handle}
       </div>
@@ -164,58 +217,72 @@ export interface InboxScreenProps {
   owner: string;
   name: string;
   line: string;
+  /** The words section in view marks the new row (H:3726 `pvCur.kw`). */
+  marked?: boolean;
+}
+
+/** A round gradient avatar of the inbox (the prototype's photo stand-ins). */
+function GradientAvatar({ gradient }: { gradient: string }) {
+  return (
+    <span
+      aria-hidden
+      data-slot="pill"
+      className={cn('size-10 shrink-0 rounded-full bg-linear-to-br', gradient)}
+    />
+  );
 }
 
 /**
  * The Instagram inbox: back + the account + compose, Search, Messages / Requests, the new
- * row on top (bold, with an unread dot), then the sample rows under it.
+ * row on top (bold, with a blue unread dot), then the sample rows under it, each with its
+ * camera.
  */
-export function InboxScreen({ owner, name, line }: InboxScreenProps) {
+export function InboxScreen({ owner, name, line, marked = false }: InboxScreenProps) {
   const { t } = useTranslation(BUILDER_NS);
   const parsed = INBOX_ROWS.safeParse(t(KEYS.preview.inboxRows, { returnObjects: true }));
   const rows = parsed.success ? parsed.data : [];
   return (
-    <div className="flex flex-col gap-2.5 text-[0.8125rem]" data-slot="preview-inbox">
+    <div className="flex flex-col gap-2 text-[0.8125rem]" data-slot="preview-inbox">
       <div className="flex items-center gap-2">
         <ChevronLeft
           className="size-4.5 rtl:-scale-x-100"
           aria-label={t(KEYS.preview.back)}
         />
-        <p className="min-w-0 flex-1 truncate font-bold">{owner}</p>
+        <p className="min-w-0 flex-1 truncate text-[0.9375rem] font-bold">{owner}</p>
         <PenLine className="size-4" aria-hidden />
       </div>
-      <p
-        data-slot="pill"
-        className="bg-muted text-muted-foreground flex items-center gap-1.5 rounded-full px-3 py-1.5 text-[0.75rem]"
-      >
+      <p className="bg-muted text-muted-foreground flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-[0.75rem]">
         <Search className="size-3.5" aria-hidden />
         {t(KEYS.preview.search)}
       </p>
-      <div className="flex items-center justify-between text-[0.75rem] font-bold">
+      <div className="flex items-center justify-between text-[0.8125rem] font-bold">
         <span>{t(KEYS.preview.messagesHeading)}</span>
-        <span className="text-muted-foreground font-semibold">
-          {t(KEYS.preview.requests)}
-        </span>
+        <span className="text-info font-semibold">{t(KEYS.preview.requests)}</span>
       </div>
-      <ul className="flex flex-col gap-2.5">
-        <li className="flex items-center gap-2.5" data-testid="builder-preview-inbox-row">
-          <Avatar name={name} className="size-9" />
+      <ul className="flex flex-col gap-3">
+        <li
+          className={cn(
+            'relative flex items-center gap-2.5',
+            marked && PREVIEW_FOCUS_MARK,
+          )}
+          data-current={marked || undefined}
+          data-testid="builder-preview-inbox-row"
+        >
+          <GradientAvatar gradient={COMMENTER_GRADIENT} />
           <div className="min-w-0 flex-1">
             <p className="font-bold">{name}</p>
             <p className="truncate font-semibold">{line}</p>
           </div>
-          <span className="text-muted-foreground text-[0.6875rem]">
-            {t(KEYS.preview.inboxNow)}
-          </span>
-          <span aria-hidden data-slot="pill" className="bg-primary size-2 rounded-full" />
+          <span aria-hidden data-slot="pill" className="bg-info size-2 rounded-full" />
         </li>
-        {rows.map((row) => (
+        {rows.map((row, index) => (
           <li key={row.name} className="flex items-center gap-2.5 opacity-70">
-            <Avatar name={row.name} className="size-9" />
+            <GradientAvatar gradient={tileGradient(index + 1)} />
             <div className="min-w-0 flex-1">
-              <p className="font-semibold">{row.name}</p>
+              <p>{row.name}</p>
               <p className="text-muted-foreground truncate">{row.line}</p>
             </div>
+            <Camera aria-hidden className="text-muted-foreground size-4.5" />
           </li>
         ))}
       </ul>

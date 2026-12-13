@@ -11,6 +11,7 @@ import {
   BUILDER_TEST_IDS as IDS,
 } from '../../edit.constants.ts';
 import type { PreviewSurface } from '../../edit.preview.ts';
+import type { BuilderStep } from '../../edit.rail.ts';
 import type { DryRun } from '../../hooks/useDryRun/index.ts';
 import { PhonePreview } from '../PhonePreview/index.ts';
 
@@ -24,6 +25,8 @@ export interface BuilderWorkspaceProps {
   surface: PreviewSurface;
   onSurface: (surface: PreviewSurface) => void;
   dryRun: DryRun;
+  /** The section the phone marks (in view, jumped to or rested on). */
+  focus?: BuilderStep | null;
   /** The sheet's header (title, status, actions, step rail) — above the editor column. */
   header?: ReactNode;
   /** The sheet's footer (Close, hint, Save, Go live) — under the editor column. */
@@ -45,6 +48,7 @@ export function BuilderWorkspace({
   surface,
   onSurface,
   dryRun,
+  focus = null,
   header,
   footer,
   children,
@@ -61,6 +65,7 @@ export function BuilderWorkspace({
       surface={surface}
       onSurface={onSurface}
       dryRun={dryRun}
+      focus={focus}
       className={cn(
         'bg-tone-lavender/30 w-full flex-none p-4',
         wide && 'border-e pt-8 md:w-84 min-[56.25rem]:w-95 min-[62.5rem]:w-117',

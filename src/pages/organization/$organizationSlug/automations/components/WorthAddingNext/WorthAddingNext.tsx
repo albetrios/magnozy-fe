@@ -62,7 +62,7 @@ export function WorthAddingNext({ ideas, handle, onPick }: WorthAddingNextProps)
                 <span
                   aria-hidden
                   className={cn(
-                    'text-foreground flex size-9.5 flex-none items-center justify-center rounded-xl [&_svg]:size-4.5',
+                    'text-hard flex size-9.5 flex-none items-center justify-center rounded-md [&_svg]:size-4.5',
                     TONE_CLASSES[tone].bg,
                     TILTS[index % TILTS.length],
                   )}
