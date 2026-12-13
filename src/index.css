@@ -929,6 +929,46 @@
     --color-channel-instagram: oklch(0.66 0.18 359.7);
     --color-presence-online: oklch(0.65 0.14 150);
   }
+  /* A solid pastel fill stays the pastel in dark, as the design draws it
+     (stickers, row tiles, keyword chips, the New automation button): an element
+     painted with a full `bg-tone-*` (not a `/45` tint) re-declares that tone's
+     fill and ink to the light values, so it and the text inside it read as in
+     light. Tone ink on the page itself keeps the dark ramp's pastel. */
+  .dark[data-theme='meepzo-aubergine-pastel'] [class~='bg-tone-lavender'] {
+    --color-tone-lavender: oklch(0.834 0.093 295.4);
+    --color-tone-lavender-foreground: oklch(0.317 0.136 283.6);
+    --color-foreground: oklch(0.317 0.136 283.6);
+    --color-muted-foreground: oklch(0.317 0.136 283.6);
+    color: var(--color-tone-lavender-foreground);
+  }
+  .dark[data-theme='meepzo-aubergine-pastel'] [class~='bg-tone-mint'] {
+    --color-tone-mint: oklch(0.894 0.071 159);
+    --color-tone-mint-foreground: oklch(0.363 0.078 158.4);
+    --color-foreground: oklch(0.363 0.078 158.4);
+    --color-muted-foreground: oklch(0.363 0.078 158.4);
+    color: var(--color-tone-mint-foreground);
+  }
+  .dark[data-theme='meepzo-aubergine-pastel'] [class~='bg-tone-butter'] {
+    --color-tone-butter: oklch(0.924 0.115 93.9);
+    --color-tone-butter-foreground: oklch(0.399 0.082 84.4);
+    --color-foreground: oklch(0.399 0.082 84.4);
+    --color-muted-foreground: oklch(0.399 0.082 84.4);
+    color: var(--color-tone-butter-foreground);
+  }
+  .dark[data-theme='meepzo-aubergine-pastel'] [class~='bg-tone-blush'] {
+    --color-tone-blush: oklch(0.874 0.073 359.3);
+    --color-tone-blush-foreground: oklch(0.386 0.135 5.9);
+    --color-foreground: oklch(0.386 0.135 5.9);
+    --color-muted-foreground: oklch(0.386 0.135 5.9);
+    color: var(--color-tone-blush-foreground);
+  }
+  .dark[data-theme='meepzo-aubergine-pastel'] [class~='bg-tone-sky'] {
+    --color-tone-sky: oklch(0.879 0.06 257.8);
+    --color-tone-sky-foreground: oklch(0.39 0.135 262.9);
+    --color-foreground: oklch(0.39 0.135 262.9);
+    --color-muted-foreground: oklch(0.39 0.135 262.9);
+    color: var(--color-tone-sky-foreground);
+  }
   /* Light-pinned panels (the bulk-actions bar, the photo viewer, photo
      captions): in dark mode they keep the light ramp — the light preset's
      own values. */
@@ -1013,6 +1053,24 @@
   outline: 2px solid var(--color-ring);
   outline-offset: 2px;
 }
+/* …and only while the last input was a key (`ui/focus-modality.ts`): a
+   popover or menu that a pointer closed hands focus back to its trigger
+   without the ring (prototype "34."). */
+html[data-input='pointer'][data-theme='meepzo-aubergine-pastel']
+  :where(
+    button,
+    a,
+    summary,
+    [role='tab'],
+    [role='option'],
+    [role='switch'],
+    [role='checkbox'],
+    [role='radio'],
+    [role^='menuitem'],
+    [tabindex]:not([tabindex='-1'])
+  ):not(input, textarea, select, [contenteditable='true']):focus-visible {
+  outline: none;
+}
 [data-theme='meepzo-aubergine-pastel']
   :where(
     [role='dialog'],
@@ -1028,6 +1086,49 @@
     [tabindex='-1']
   ):focus-visible {
   outline: none;
+}
+/* Avatars are the design's tiles, not discs (prototype "avatars: one tile
+   style everywhere": a squircle at 30% of its size). Percent keeps it right at
+   every avatar size; the Sharp shape still squares it (declared later). */
+[data-theme='meepzo-aubergine-pastel']
+  :is([data-slot='avatar'], [data-slot='avatar-fallback']) {
+  border-radius: 30%;
+}
+/* A native <select> is the design's field (prototype `select[data-fw-sel]`,
+   H:739–742): no browser chrome, 40px, a hairline edge, radius 12, 13.5px
+   semibold, a grey chevron at the inline end; hover darkens the edge, focus is
+   the text field's primary border with the soft halo. A caller's classes
+   still win (`:where()` keeps this weightless). */
+[data-theme='meepzo-aubergine-pastel'] :where(select:not([multiple]):not([size])) {
+  appearance: none;
+  min-height: 2.5rem;
+  max-width: 100%;
+  padding-block: 0;
+  padding-inline: 0.75rem 2.25rem;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  background-color: var(--color-card);
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='gray' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 0.6875rem center;
+  color: var(--color-foreground);
+  font: inherit;
+  font-size: 0.84375rem;
+  font-weight: 600;
+  cursor: pointer;
+  outline: none;
+}
+[dir='rtl'][data-theme='meepzo-aubergine-pastel']
+  :where(select:not([multiple]):not([size])) {
+  background-position: left 0.6875rem center;
+}
+[data-theme='meepzo-aubergine-pastel'] :where(select:not([multiple]):not([size])):hover {
+  border-color: var(--color-border-strong);
+}
+[data-theme='meepzo-aubergine-pastel']
+  :where(select:not([multiple]):not([size])):focus-visible {
+  border-color: var(--color-primary);
+  box-shadow: 0 0 0 3px var(--color-accent);
 }
 [data-theme='meepzo-aubergine-pastel'] body {
   letter-spacing: -0.005em;

@@ -118,16 +118,18 @@ export function CoachMarks({ onEnd }: { onEnd: () => void }) {
         }}
         onCloseAutoFocus={(event) => event.preventDefault()}
         onInteractOutside={(event) => event.preventDefault()}
-        className="bg-primary text-primary-foreground border-primary-foreground/16 z-[97] w-[min(18.75rem,calc(100vw-1.5rem))] rounded-2xl px-4 pt-3.5 pb-3 shadow-(--elevation-dialog)"
+        // H:6606: the tip is the night ink card (#1E1730), 16px padding; on a phone it spans the
+        // screen between 16px edges with 44px buttons (H:1635–1636).
+        className="bg-night text-night-foreground border-night-foreground/16 z-[97] w-[calc(100vw-2rem)] rounded-2xl p-4 shadow-(--elevation-dialog) md:w-75"
       >
-        <PopoverArrow width={14} height={7} className="fill-primary" />
+        <PopoverArrow width={14} height={7} className="fill-night" />
         <p className="text-tone-lavender font-mono text-[0.6875rem] tracking-[.08em] uppercase">
           {t(KEYS.tip, position)}
         </p>
         <h2 className="font-heading mt-1 text-[1.0625rem] font-extrabold tracking-[-0.02em]">
           {t(KEYS.title(tip.id))}
         </h2>
-        <p className="text-primary-foreground/78 mt-1 text-[0.84375rem] leading-snug">
+        <p className="text-night-foreground/78 mt-1 text-[0.84375rem] leading-snug">
           {t(KEYS.body(tip.id))}
         </p>
         <div className="mt-3 flex items-center justify-between gap-2">
@@ -136,7 +138,7 @@ export function CoachMarks({ onEnd }: { onEnd: () => void }) {
             type="button"
             onClick={end}
             data-testid={COACH_TEST_IDS.skip}
-            className="text-primary-foreground/78 hover:text-primary-foreground focus-visible:outline-ring rounded-sm text-[0.8125rem] font-semibold focus-visible:outline-2 focus-visible:outline-offset-2"
+            className="text-night-foreground/72 hover:text-night-foreground focus-visible:outline-ring min-h-11 rounded-sm text-[0.8125rem] font-semibold focus-visible:outline-2 focus-visible:outline-offset-2 md:min-h-8"
           >
             {t(KEYS.skip)}
           </button>
@@ -149,7 +151,7 @@ export function CoachMarks({ onEnd }: { onEnd: () => void }) {
             // onboarding.md › Popups (H:3069): "Next" / "Got it" filled in the primary ink, no
             // border, radius 10px, 32px tall, a hard 2px shadow — and it keeps that look under
             // keyboard focus (it opens focused), with the ring for the cue.
-            className="bg-primary text-primary-foreground focus-visible:bg-primary! focus-visible:text-primary-foreground! focus-visible:outline-tone-lavender min-h-8 rounded-lg border-0 px-4 text-[0.8125rem] font-semibold shadow-[2px_2px_0_oklch(0_0_0)] brightness-125 hover:brightness-150 focus-visible:outline-2 focus-visible:outline-offset-2"
+            className="bg-primary text-primary-foreground focus-visible:bg-primary! focus-visible:text-primary-foreground! focus-visible:outline-tone-lavender min-h-11 rounded-lg border-0 px-4 text-[0.8125rem] font-semibold shadow-[2px_2px_0_oklch(0_0_0)] hover:brightness-115 focus-visible:outline-2 focus-visible:outline-offset-2 md:min-h-8"
           >
             {t(last ? KEYS.done : KEYS.next)}
           </Button>

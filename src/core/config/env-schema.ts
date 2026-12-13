@@ -147,7 +147,7 @@ export const envFieldDescriptions: Readonly<Record<string, string>> = {
   VITE_PRIVACY_POLICY_URL:
     'Privacy-policy URL shown in the consent banner/footer (optional).',
   VITE_SUPPORT_EMAIL:
-    'Support email address the status pages (paused, no access, errors) link to as mailto: (optional; public, not a secret). Empty hides the contact-support link.',
+    'Support email address the status pages (paused, no access, errors) link to as mailto: (optional; public, not a secret). Empty keeps "Contact support" but it shows a not-set-up notice instead of opening mail.',
   CSP_REPORT_URI:
     'CSP violation report collector URI (e.g. a Sentry CSP ingest URL); empty = violations reach each visitor console only. Warned on in both deploy environments.',
   VITE_DISABLED_MODULES:

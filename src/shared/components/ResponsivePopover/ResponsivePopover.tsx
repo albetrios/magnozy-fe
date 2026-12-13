@@ -1,6 +1,8 @@
 import { Slot } from 'radix-ui';
 import { type KeyboardEvent, type MouseEvent, type ReactNode, useId } from 'react';
+import { useTranslation } from 'react-i18next';
 
+import { I18N_NAMESPACES } from '@/lib/i18n/namespaces.ts';
 import { cn } from '@/lib/utils.ts';
 import {
   BottomSheet,
@@ -72,6 +74,7 @@ export function ResponsivePopover({
   children: ReactNode;
 }) {
   const desktop = useMediaQuery(MEDIA_QUERIES.desktop);
+  const { t } = useTranslation(I18N_NAMESPACES.common);
   const triggerId = useId();
   const onMenuKeyDown = (event: KeyboardEvent<HTMLElement>) =>
     handleMenuKey(event, () => onOpenChange(false));
@@ -135,6 +138,8 @@ export function ResponsivePopover({
       <BottomSheetContent
         onOpenAutoFocus={openOnFirstItem}
         size="menu"
+        // The design's phone sheets carry the 40px bordered × beside the title.
+        closeLabel={t('a11y.close')}
         aria-describedby={undefined}
         data-testid={testId}
         data-frame="sheet"

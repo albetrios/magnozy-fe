@@ -2,7 +2,6 @@ import { useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
 import { TONE_CLASSES } from '@/shared/app/app-tones.ts';
-import { pickSummary } from '@/shared/channel-connect/connect-model.ts';
 import { ConnectStages } from '@/shared/channel-connect/ConnectStages.tsx';
 import type { ConnectFlow } from '@/shared/channel-connect/useConnectFlow/index.ts';
 import { Spinner } from '@/shared/components/ui/spinner.tsx';
@@ -15,7 +14,6 @@ import {
   ONBOARDING_KEYS as KEYS,
   ONBOARDING_NS,
   ONBOARDING_TEST_IDS as IDS,
-  ONBOARDING_TIMING_MS,
 } from '../../onboarding.constants.ts';
 import { connectionOf } from '../../onboarding-flow.ts';
 import { StepActions } from '../StepActions/index.ts';
@@ -41,31 +39,22 @@ export interface ConnectStepProps {
  * Step 1 — Connect Instagram (onboarding.md › Step 1; H:3333–3349): the tilted Instagram
  * tile, the heading, three promises, what Instagram will ask, the butter CTA, "Why do I
  * need this?" and "Use a different account". After Meta's return the connect stages run
- * inline in the card (the sheet's own stages, inline variant); an account Meta shared
- * alone moves on by itself after 1500ms unless the result is hovered or focused.
+ * inline in the card (the sheet's own stages, inline variant). Done stays put —
+ * "Connected @handle", what meepzo can do, Continue — as the prototype does for an account
+ * Meta returned (its 1500ms auto-continue is only for picking an already-shared account
+ * without Meta, a path this app does not have).
  */
 export function ConnectStep({ flow, firstName, onContinue }: ConnectStepProps) {
   const { t } = useTranslation(ONBOARDING_NS);
   const [why, setWhy] = useState(false);
   const ctaRef = useRef<HTMLButtonElement>(null);
   const inline = flow.stage !== 'intro';
-  const added = pickSummary(flow.picked).added.length;
-  const canAuto = flow.stage === 'done' && added === 1 && !flow.chose;
-  const [auto, setAuto] = useState(true);
   const advance = () => onContinue(connectionOf(flow));
 
   // Initial focus: "Continue to Instagram" (onboarding.md › Keyboard + focus).
   useEffect(() => {
     if (!inline) ctaRef.current?.focus({ preventScroll: true });
   }, [inline]);
-
-  useEffect(() => {
-    if (!(canAuto && auto)) return;
-    const timer = window.setTimeout(advance, ONBOARDING_TIMING_MS.autoContinue);
-    return () => window.clearTimeout(timer);
-    // `advance` reads the flow at fire time; the timer restarts only on these.
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [canAuto, auto]);
 
   if (inline) {
     return (
@@ -74,24 +63,7 @@ export function ConnectStep({ flow, firstName, onContinue }: ConnectStepProps) {
         onDifferentLogin={() => void flow.start()}
         onOpen={advance}
         onClose={advance}
-        inline={{
-          continueLabel: t(KEYS.continue),
-          backLabel: t(KEYS.back),
-          onHold: () => setAuto(false),
-          status:
-            canAuto && auto ? (
-              <div
-                role="status"
-                data-testid={IDS.connectAuto}
-                className="text-muted-foreground flex flex-col items-center gap-2 font-mono text-[0.71875rem]"
-              >
-                {t(KEYS.connect.auto)}
-                <span className="bg-muted block h-1 w-30 overflow-hidden rounded-xs">
-                  <span className="auth-auto-bar" />
-                </span>
-              </div>
-            ) : null,
-        }}
+        inline={{ continueLabel: t(KEYS.continue), backLabel: t(KEYS.back) }}
       />
     );
   }

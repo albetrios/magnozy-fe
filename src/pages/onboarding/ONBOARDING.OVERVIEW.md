@@ -16,8 +16,8 @@ steps: **Connect Instagram → Your workspace → Goal → First automation**.
    for the active team workspace only, so the workspace is created (default name
    "{firstName}'s workspace") and activated in the flow's `prepare`, right before Meta's login.
    Meta's return lands on `/onboarding?stage=grant` (the callback page forwards the
-   `connect-return` stash); the grant waits (`ready`) until that workspace is active again. One
-   account added moves on by itself after 1500 ms unless the result is hovered or focused.
+   `connect-return` stash); the grant waits (`ready`) until that workspace is active again. Done
+   stays on "Connected @handle" with what meepzo can do and Continue (no auto-continue).
    Skip moves on without an account.
 2. **Workspace** — "Your workspace: {name}", named after the handle (or the first name); the pencil
    renames it (40 characters, Enter / Save, Esc cancels). Continue creates the workspace if it is

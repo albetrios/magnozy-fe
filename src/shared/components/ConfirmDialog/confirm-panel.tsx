@@ -141,8 +141,10 @@ function ConfirmHeader({
       ) : null}
       <Title
         className={cn(
-          'font-heading leading-[1.08] font-extrabold tracking-tighter text-pretty',
-          layout === 'panel' ? 'text-[1.6875rem]' : 'text-[1.375rem] leading-[1.15]',
+          // The design's dialog title (prototype css "heading scale"): 20px on the
+          // panel, 22px on the phone sheet, 1.15 leading, -.03em.
+          'font-heading leading-[1.15] font-extrabold tracking-[-0.03em] text-pretty',
+          layout === 'panel' ? 'text-xl' : 'text-[1.375rem]',
         )}
       >
         {title}

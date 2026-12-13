@@ -755,32 +755,6 @@
   }
 }
 
-/* The inline connect's auto-continue bar (H:191–193): fills in 1500ms, linear. */
-.auth-auto-bar {
-  display: block;
-  height: 100%;
-  width: 100%;
-  border-radius: 2px;
-  background: linear-gradient(
-    90deg,
-    var(--color-tone-lavender-dot),
-    var(--color-tone-blush-dot)
-  );
-  transform-origin: left;
-  animation: auth-auto-fill 1.5s linear both;
-}
-[dir='rtl'] .auth-auto-bar {
-  transform-origin: right;
-}
-@keyframes auth-auto-fill {
-  from {
-    transform: scaleX(0);
-  }
-  to {
-    transform: scaleX(1);
-  }
-}
-
 /* ── Form column ─────────────────────────────────────────────────────────── */
 
 .auth-layout-main {
@@ -853,8 +827,7 @@
   [data-state='current'] > .auth-track-num,
   .auth-setup-row,
   .auth-goal-chip,
-  .auth-setup-auto,
-  .auth-auto-bar {
+  .auth-setup-auto {
     animation: none !important;
   }
   .auth-scene,
@@ -875,7 +848,6 @@
 :root[data-reduce-motion] [data-state='current'] > .auth-track-num,
 :root[data-reduce-motion] .auth-setup-row,
 :root[data-reduce-motion] .auth-goal-chip,
-:root[data-reduce-motion] .auth-setup-auto,
-:root[data-reduce-motion] .auth-auto-bar {
+:root[data-reduce-motion] .auth-setup-auto {
   animation: none !important;
 }

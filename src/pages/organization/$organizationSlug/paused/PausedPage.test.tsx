@@ -1,4 +1,5 @@
 import { screen } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { axe } from 'vitest-axe';
 
@@ -6,6 +7,8 @@ import { renderWithProviders } from '@/tests/utils/renderWithProviders.tsx';
 
 const canBill = vi.hoisted(() => ({ value: false }));
 vi.mock('@/shared/hooks/useCan/index.ts', () => ({ useCan: () => canBill.value }));
+const notifyInfo = vi.hoisted(() => vi.fn());
+vi.mock('@/shared/notify/index.ts', () => ({ notify: { info: notifyInfo } }));
 
 import { PausedPage } from './PausedPage.tsx';
 
@@ -44,10 +47,16 @@ describe('PausedPage', () => {
     expect(billing.getAttribute('href')).toContain('#settings/organization/billing');
   });
 
-  it('draws no "Contact support" until a support address is configured (D46)', async () => {
+  it('keeps "Contact support" with no support address and says so in a toast (D46)', async () => {
+    const user = userEvent.setup();
     renderWithProviders(<PausedPage />);
-    await screen.findByTestId('suspended-page');
-    expect(screen.queryByTestId('paused-contact-support')).not.toBeInTheDocument();
+    const support = await screen.findByTestId('paused-contact-support');
+    expect(support.tagName).toBe('BUTTON');
+    expect(support).toHaveTextContent('Contact support');
+    await user.click(support);
+    expect(notifyInfo).toHaveBeenCalledWith(
+      expect.stringContaining('set up for this app'),
+    );
   });
 
   it('has no accessibility violations', async () => {

@@ -9,8 +9,8 @@ import { SetupNotice } from '@/shared/layouts/AppLayout/components/SetupNotice/i
 /**
  * The shell's bottom-centre notices (launch A §4, H:2956–2975): the
  * organization's plan notice (grace / read-only) first, then "still being set
- * up" (a member, no account yet), then the email verification notice. The
- * first two are night pills (`NoticePill`). 22px up on desktop and tablet; on a phone 14px above
+ * up" (a member, no account yet), then the email confirmation notice — all
+ * three night notice cards (`NoticePill`). 22px up on desktop and tablet; on a phone 14px above
  * the dock, each pill publishing its height
  * (`data-slot="notice-pill"`) so a floating action rises above it.
  */
@@ -25,7 +25,7 @@ export function NoticeStack() {
         testId="email-banner-error"
         variant="inline"
       >
-        <EmailVerificationBanner />
+        <EmailVerificationBanner index={2} />
       </SectionErrorBoundary>
     </div>
   );

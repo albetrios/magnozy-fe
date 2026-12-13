@@ -70,6 +70,7 @@ export const ERRORS_KEYS = {
       body: 'status.paused.body',
       switchWorkspace: 'status.paused.switchWorkspace',
       contactSupport: 'status.paused.contactSupport',
+      supportUnavailable: 'status.paused.supportUnavailable',
       openBilling: 'status.paused.openBilling',
     },
   },

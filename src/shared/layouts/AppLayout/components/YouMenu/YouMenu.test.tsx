@@ -3,6 +3,13 @@ import userEvent from '@testing-library/user-event';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 vi.mock('@/shared/auth/service.ts', () => ({ logout: vi.fn(async () => undefined) }));
+const notifyInfo = vi.hoisted(() => vi.fn());
+vi.mock('@/shared/notify/index.ts', () => ({ notify: { info: notifyInfo } }));
+const desktop = vi.hoisted(() => ({ value: true }));
+vi.mock('@/shared/hooks/useMediaQuery/index.ts', async (importOriginal) => ({
+  ...(await importOriginal<object>()),
+  useMediaQuery: () => desktop.value,
+}));
 
 import { logout } from '@/shared/auth/service.ts';
 import { useAuthStore } from '@/shared/store/useAuthStore/index.ts';
@@ -17,6 +24,8 @@ beforeEach(() => {
     user: { id: 'usr_a', email: 'nora@example.com', role: 'user', name: 'Nora Diaz' },
   });
   useUIStore.setState({ bugReportOpen: false, shortcutsOpen: false });
+  desktop.value = true;
+  notifyInfo.mockReset();
 });
 
 async function openMenu() {
@@ -42,10 +51,32 @@ describe('YouMenu (launch §3.2, D3, D24, D30)', () => {
     expect(useThemeStore.getState().theme).toBe('dark');
   });
 
-  it('opens Report a bug and the shortcuts from their rows', async () => {
+  it('opens Report a bug from its row', async () => {
     const user = await openMenu();
     await user.click(screen.getByTestId('you-menu-report-bug'));
     expect(useUIStore.getState().bugReportOpen).toBe(true);
+  });
+
+  it('answers Help with a toast whose action opens the shortcuts (shell.md)', async () => {
+    const user = await openMenu();
+    await user.click(screen.getByTestId('account-menu-shortcuts'));
+    expect(useUIStore.getState().shortcutsOpen).toBe(false);
+    const [message, options] = notifyInfo.mock.calls[0] as [
+      string,
+      { action?: { label: string; onClick: () => void } },
+    ];
+    expect(message).toMatch(/Press \? for shortcuts/);
+    options.action?.onClick();
+    expect(useUIStore.getState().shortcutsOpen).toBe(true);
+  });
+
+  it('gives a phone the help line without the shortcuts action', async () => {
+    desktop.value = false;
+    const user = await openMenu();
+    await user.click(screen.getByTestId('account-menu-shortcuts'));
+    const [message, options] = notifyInfo.mock.calls[0] as [string, { action?: unknown }];
+    expect(message).toBe('The help centre is on its way');
+    expect(options.action).toBeUndefined();
   });
 
   it('signs out through logout()', async () => {

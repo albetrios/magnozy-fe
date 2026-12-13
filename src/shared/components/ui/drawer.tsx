@@ -79,6 +79,10 @@ function DrawerContent({
   );
 }
 
+function DrawerClose({ ...props }: React.ComponentProps<typeof DrawerPrimitive.Close>) {
+  return <DrawerPrimitive.Close data-slot="drawer-close" {...props} />;
+}
+
 function DrawerTitle({
   className,
   ...props
@@ -105,4 +109,11 @@ function DrawerDescription({
   );
 }
 
-export { Drawer, DrawerContent, DrawerDescription, DrawerTitle, DrawerTrigger };
+export {
+  Drawer,
+  DrawerClose,
+  DrawerContent,
+  DrawerDescription,
+  DrawerTitle,
+  DrawerTrigger,
+};

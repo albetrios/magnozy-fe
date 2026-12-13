@@ -41,7 +41,6 @@ export const ONBOARDING_KEYS = {
     whyBody: 'connect.whyBody',
     other: 'connect.other',
     otherToast: 'connect.otherToast',
-    auto: 'connect.auto',
   },
   workspace: {
     tagConnected: 'workspace.tagConnected',
@@ -127,12 +126,9 @@ export const ONBOARDING_KEYS = {
 // ── Motion and limits (onboarding.md › Motion; reading/B §3.6) ──────────────
 
 /**
- * The onboarding wizard's timings in milliseconds (auto-continue after connect,
- * rename-field focus).
+ * The onboarding wizard's timings in milliseconds (rename-field focus).
  */
 export const ONBOARDING_TIMING_MS = {
-  /** After an account Meta shared alone is added, the card moves on by itself. */
-  autoContinue: 1500,
   /** Rename: focus and select the field once it has mounted. */
   renameFocus: 40,
 } as const;
@@ -155,7 +151,6 @@ export const ONBOARDING_TEST_IDS = {
   connectCta: 'onboarding-connect-cta',
   why: 'onboarding-why',
   otherAccount: 'onboarding-other-account',
-  connectAuto: 'onboarding-connect-auto',
   workspaceRename: 'onboarding-workspace-rename',
   workspaceInput: 'onboarding-workspace-input',
   workspaceSave: 'onboarding-workspace-save',

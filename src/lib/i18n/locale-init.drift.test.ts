@@ -73,17 +73,17 @@ describe('boot splash shape drift (index.html ↔ AppSplashSlot ↔ BrandLoader)
     expect(html).not.toContain("[data-shape='sharp']");
   });
 
-  it('draws the same fixed-corner product mark in the HTML splash and the React loader', () => {
-    // The mark is a brand asset (L-59): it keeps its corner under every shape,
-    // in the HTML splash and in ProductMark alike, so the handoff never changes it.
+  it('keeps the product mark fixed-corner and the HTML splash on the boot bolt', () => {
+    // The mark is a brand asset (L-59): ProductMark keeps its corner under every shape.
+    // The HTML splash is the prototype's boot frame (round 3): a bolt tile, never the mark,
+    // and no Sharp override of its own.
     const mark = readFileSync(
       join(root, 'src/shared/components/ProductMark/ProductMark.tsx'),
       'utf8',
     );
-    for (const source of [html, mark]) {
-      expect(source).toContain('rx="8"');
-      expect(source).toContain('M6.6 19V9.4l5 6 5-6V19');
-    }
+    expect(mark).toContain('rx="8"');
+    expect(mark).toContain('M6.6 19V9.4l5 6 5-6V19');
+    expect(html).toContain('class="app-splash-zap"');
     expect(html).not.toContain("html[data-shape='sharp'] .app-splash-mark");
   });
 

@@ -159,7 +159,7 @@ export function SelectionBox({
         event.stopPropagation();
         onToggle(event.shiftKey);
       }}
-      className="border-border-strong data-[state=indeterminate]:border-primary data-[state=indeterminate]:bg-primary data-[state=indeterminate]:text-primary-foreground size-4.5 rounded-md border-[1.5px] opacity-0 transition-opacity duration-120 group-hover/row:opacity-100 focus-visible:opacity-100 data-[show=true]:opacity-100 data-[state=checked]:opacity-100 [@media(hover:none)]:opacity-100"
+      className="border-border-strong data-[state=indeterminate]:border-primary data-[state=indeterminate]:bg-primary data-[state=indeterminate]:text-primary-foreground border-[1.5px] opacity-0 transition-opacity duration-120 group-hover/row:opacity-100 focus-visible:opacity-100 data-[show=true]:opacity-100 data-[state=checked]:opacity-100 [@media(hover:none)]:opacity-100"
     />
   );
 }

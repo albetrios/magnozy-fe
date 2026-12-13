@@ -43,9 +43,30 @@ describe('DataTableBulkBar', () => {
     expect(props.onSelectAll).toHaveBeenCalledTimes(1);
   });
 
-  it('drops "Select all" once everything is selected', () => {
-    renderBar({ total: 2 });
+  it('swaps "Select all" for "Select none" once everything is selected', async () => {
+    const user = userEvent.setup();
+    const props = renderBar({ total: 2 });
     expect(screen.queryByRole('button', { name: /select all/i })).not.toBeInTheDocument();
+    await user.click(screen.getByRole('button', { name: 'Select none' }));
+    expect(props.onClear).toHaveBeenCalledTimes(1);
+  });
+
+  it('floats as the design’s card and holds the surface’s own controls', () => {
+    render(
+      <DataTableBulkBar
+        selected={ROWS}
+        total={5}
+        onSelectAll={vi.fn()}
+        onClear={vi.fn()}
+        variant="floating"
+      >
+        <input aria-label="Tag" />
+      </DataTableBulkBar>,
+    );
+    const bar = screen.getByRole('toolbar', { name: 'Bulk actions' });
+    expect(bar).toHaveAttribute('data-variant', 'floating');
+    expect(bar).toHaveClass('m-2', 'rounded-xl', 'flex-wrap');
+    expect(bar).toContainElement(screen.getByRole('textbox', { name: 'Tag' }));
   });
 
   it('runs an action over the selected rows and tints the destructive one', async () => {

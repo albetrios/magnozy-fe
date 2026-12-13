@@ -786,10 +786,10 @@ describe('app-splash', () => {
       expect(html).toMatch(
         new RegExp(`\\.${APP_BOOT_FRAME} #app-boot-frame \\{[^}]*z-index: -1;`),
       );
-      // The sign-in outline: the page colour, and from 68.75rem the logo at the header padding.
+      // The sign-in outline: the page colour under the glows, and from 68.75rem the logo at the header padding.
       const css = html.replaceAll(/\s+/g, ' ');
       expect(css).toContain(
-        `.${APP_BOOT_FRAME_LOGIN} #app-boot-frame { background: var(--color-background); }`,
+        `.${APP_BOOT_FRAME_LOGIN} #app-boot-frame { background-color: var(--color-background); }`,
       );
       expect(css).toMatch(
         new RegExp(

@@ -1,7 +1,7 @@
 import type { ReactNode } from 'react';
 
 import { cn } from '@/lib/utils.ts';
-import type { AppIcon } from '@/shared/icons/index.ts';
+import { type AppIcon, X } from '@/shared/icons/index.ts';
 
 /** The pastel of a notice's tile (the prototype's `n.bg`, H:8088–8091). */
 export type NoticeTone = 'blush' | 'butter' | 'lavender' | 'mint';
@@ -32,6 +32,7 @@ export function NoticePill({
   index = 0,
   testId,
   state,
+  dismiss,
 }: {
   icon: AppIcon;
   tone: NoticeTone;
@@ -42,6 +43,8 @@ export function NoticePill({
   index?: number;
   testId?: string;
   state?: string;
+  /** The 40px "Dismiss notice" × after the action (H:2965), for a notice the person may hide. */
+  dismiss?: { label: string; onDismiss: () => void; testId?: string };
 }) {
   return (
     <output
@@ -70,6 +73,19 @@ export function NoticePill({
         </span>
       </span>
       {action}
+      {dismiss ? (
+        <button
+          type="button"
+          aria-label={dismiss.label}
+          title={dismiss.label}
+          data-slot="pill"
+          data-testid={dismiss.testId}
+          onClick={dismiss.onDismiss}
+          className="text-night-foreground/70 hover:bg-night-foreground/12 hover:text-night-foreground flex size-10 flex-none items-center justify-center rounded-full transition-colors"
+        >
+          <X aria-hidden className="size-4" />
+        </button>
+      ) : null}
     </output>
   );
 }

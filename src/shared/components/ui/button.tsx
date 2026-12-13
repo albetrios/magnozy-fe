@@ -4,7 +4,12 @@ import type * as React from 'react';
 
 import { cn } from '@/lib/utils.ts';
 
+import { installFocusModality } from './focus-modality.ts';
 import { Spinner } from './spinner.tsx';
+
+// The focus ring is a keyboard-only mark: every screen renders a button, so the
+// tracker is installed here once (`focus-modality.ts`).
+installFocusModality();
 
 /**
  * Local changes to the shadcn button (re-apply after a shadcn refresh): the
@@ -15,7 +20,9 @@ import { Spinner } from './spinner.tsx';
  * destructive button, H:128) beside the red-filled `destructive`, and the
  * phone's floating `pill` (52px, 14px, the FAB shadow; H:103). The design's
  * secondary button is `outline`: the card's white with a hairline, a faint
- * fill on hover (prototype H:2928), never a grey fill; a disabled primary is
+ * fill on hover (prototype H:2928), never a grey fill; a filled primary or
+ * destructive brightens on hover (prototype `filter:brightness(1.08–1.15)`)
+ * instead of fading toward the page; a disabled primary is
  * the light grey with grey text (prototype settings "Save changes"), not the
  * dimmed ink — the dim stays for every other variant. A `pill`
  * carries `data-slot="pill"`, so the Sharp shape squares it. And the press
@@ -32,9 +39,9 @@ const buttonVariants = cva(
     variants: {
       variant: {
         default:
-          'bg-primary text-primary-foreground hover:bg-primary/90 disabled:not-aria-busy:bg-muted-strong disabled:not-aria-busy:text-muted-foreground disabled:not-aria-busy:opacity-100',
+          'bg-primary text-primary-foreground hover:brightness-110 disabled:not-aria-busy:bg-muted-strong disabled:not-aria-busy:text-muted-foreground disabled:not-aria-busy:opacity-100',
         destructive:
-          'bg-destructive text-destructive-foreground hover:bg-destructive/90 focus-visible:ring-destructive/20 dark:focus-visible:ring-destructive/40',
+          'bg-destructive text-destructive-foreground hover:brightness-110 focus-visible:ring-destructive/20 dark:focus-visible:ring-destructive/40',
         danger:
           'border border-destructive-border bg-destructive-tint text-destructive hover:border-destructive focus-visible:ring-destructive/20 dark:focus-visible:ring-destructive/40',
         outline: 'border bg-card text-foreground hover:bg-muted',

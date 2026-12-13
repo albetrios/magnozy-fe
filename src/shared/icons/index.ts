@@ -133,6 +133,7 @@ import {
   UserPlus as LuUserPlus,
   Users as LuUsers,
   UserX as LuUserX,
+  Video as LuVideo,
   Wallet as LuWallet,
   Wrench as LuWrench,
   X as LuX,
@@ -428,6 +429,8 @@ export const UserPlus: AppIcon = LuUserPlus;
 export const Users: AppIcon = LuUsers;
 /** Lucide `user-x`: user-with-cross glyph for removed or blocked members. */
 export const UserX: AppIcon = LuUserX;
+/** Lucide `video`: video camera glyph for reels and video messages. */
+export const Video: AppIcon = LuVideo;
 /** Lucide `wallet`: wallet glyph for payments or balances. */
 export const Wallet: AppIcon = LuWallet;
 /** Vendored WhatsApp brand mark (Simple Icons) for WhatsApp channel surfaces. */

@@ -52,12 +52,12 @@ describe('EmptyState', () => {
       const root = screen.getByTestId('empty-state');
       expect(root).toHaveAttribute('data-tone', 'sage');
       // Centred in a growing column (the table body, a tab's view).
-      expect(root).toHaveClass('my-auto', 'py-12');
+      expect(root).toHaveClass('my-auto', 'py-10');
 
       const art = screen.getByTestId('empty-state-illustration');
       expect(art).toHaveAttribute('aria-hidden', 'true');
       expect(art).toHaveAttribute('data-size', 'room');
-      expect(art).toHaveClass('size-15', '-rotate-6', 'rounded-xl', 'bg-tone-sage');
+      expect(art).toHaveClass('size-14', '-rotate-6', 'rounded-lg', 'bg-tone-sage');
       expect(art).toContainElement(screen.getByTestId('room-icon'));
 
       expect(screen.getByRole('heading', { name: 'No contacts match' })).toHaveClass(
@@ -66,7 +66,7 @@ describe('EmptyState', () => {
       );
       expect(screen.getByText(/after their first check-in/)).toHaveClass(
         'text-muted-foreground',
-        'max-w-100',
+        'max-w-90',
       );
     });
 
@@ -154,7 +154,7 @@ describe('EmptyState', () => {
   });
 
   describe('compact (an empty list inside a populated screen)', () => {
-    it('draws the 48px art in the tone over a one-line title, centred', () => {
+    it('draws the 56px tilted tile in the tone over the display title, centred', () => {
       render(
         <EmptyState
           variant="compact"
@@ -170,19 +170,13 @@ describe('EmptyState', () => {
       expect(root).toHaveClass('my-auto', 'items-center', 'text-center');
       const art = screen.getByTestId('empty-state-illustration');
       expect(art).toHaveAttribute('data-size', 'compact');
-      expect(art).toHaveClass('size-12');
-      const [disc, tile, accent] = Array.from(art.children);
-      expect(disc).toHaveClass(
-        'bg-tone-plum',
-        'border-dashed',
-        'border-tone-plum-border',
-      );
-      expect(tile).toHaveClass('size-8', 'bg-tone-plum-dot', 'text-background');
-      expect(tile).toContainElement(screen.getByTestId('compact-icon'));
-      expect(accent).toHaveClass('bg-tone-lavender-dot');
+      expect(art).toHaveClass('size-14', '-rotate-6', 'rounded-lg');
+      expect(art).toContainElement(screen.getByTestId('compact-icon'));
       // A paragraph, not a heading: it sits inside a card that has its own.
       expect(screen.queryByRole('heading')).toBeNull();
-      expect(screen.getByText('Nothing needs you right now.').tagName).toBe('P');
+      const title = screen.getByText('Nothing needs you right now.');
+      expect(title.tagName).toBe('P');
+      expect(title).toHaveClass('font-heading', 'font-extrabold', 'text-xl');
     });
 
     it('keeps its line and action', async () => {
@@ -199,7 +193,7 @@ describe('EmptyState', () => {
         />,
       );
       expect(screen.getByText('Payments taken today show up here.')).toHaveClass(
-        'text-xs',
+        'text-sm',
         'text-muted-foreground',
       );
       await user.click(screen.getByRole('button', { name: 'Receive' }));

@@ -54,7 +54,7 @@ build-time or local-only, never synced to a GitHub Environment.
 | `VITE_SENTRY_REPLAYS_SESSION_SAMPLE_RATE` | variable | — | — | — | Sentry session-replay sample rate 0..1 (prod-safe default 0.1). |
 | `VITE_SENTRY_TRACES_SAMPLE_RATE` | variable | — | — | — | Sentry traces sample rate 0..1 (prod-safe default 0.1). |
 | `VITE_STRIPE_PUBLISHABLE_KEY` | secret | — | — | — | Stripe publishable key (pk_test_ in dev, pk_live_ in prod); public, safe to expose. |
-| `VITE_SUPPORT_EMAIL` | variable | — | — | — | Support email address the status pages (paused, no access, errors) link to as mailto: (optional; public, not a secret). Empty hides the contact-support link. |
+| `VITE_SUPPORT_EMAIL` | variable | — | — | — | Support email address the status pages (paused, no access, errors) link to as mailto: (optional; public, not a secret). Empty keeps "Contact support" but it shows a not-set-up notice instead of opening mail. |
 | `VITE_TEAM_ORGANIZATIONS` | variable | — | — | — | Tri-state override for team-org deployment mode (true/false/unset). |
 | `VITE_THEME_LOCK` | build·local | — | — | — | "true" pins the theme mode: the Account menu hides its Light / Dark / System pills and Appearance shows a note in place of its Mode card. |
 | `VITE_TURNSTILE_SITE_KEY` | secret | — | — | — | Cloudflare Turnstile site key; required in production unless VITE_CAPTCHA_DISABLED is true. |

@@ -38,7 +38,7 @@ export interface TotpCodeInputProps {
  * take the soft primary; the focused box the deep edge; an invalid row the danger edge.
  */
 const BOX_SLOT_CLASS =
-  'border-border bg-card font-heading h-15 min-w-0 flex-1 rounded-lg border-[1.5px] text-[26px] font-extrabold shadow-none transition-[border-color,background-color] duration-150 first:rounded-lg first:border-[1.5px] last:rounded-lg data-[active=true]:border-primary data-[active=true]:bg-card data-[active=true]:ring-0 data-[filled=true]:border-primary data-[filled=true]:bg-primary/10 aria-invalid:border-destructive data-[active=true]:aria-invalid:border-destructive';
+  'border-border bg-card font-heading h-15 min-w-0 flex-1 rounded-lg border-[1.5px] text-[26px] font-extrabold shadow-none transition-[border-color,background-color] duration-150 first:rounded-lg first:border-[1.5px] last:rounded-lg data-[active=true]:border-primary data-[active=true]:bg-card data-[active=true]:ring-accent data-[active=true]:ring-[3px] data-[filled=true]:border-primary data-[filled=true]:bg-primary/10 aria-invalid:border-destructive data-[active=true]:aria-invalid:border-destructive';
 
 /**
  * Six-character OTP entry — shadcn Input OTP with 3+3 grouping, paste support,
@@ -77,7 +77,9 @@ export function TotpCodeInput({
       data-testid={testId}
       containerClassName={cn(
         'justify-center',
-        layout === 'boxes' && 'w-full',
+        // While a code verifies the boxes keep their filled look (sign-in.md
+        // "Verifying…"): the primitive's half-opacity disabled row read as dead.
+        layout === 'boxes' && 'w-full has-disabled:opacity-100',
         shake && 'animate-otp-shake',
         className,
       )}

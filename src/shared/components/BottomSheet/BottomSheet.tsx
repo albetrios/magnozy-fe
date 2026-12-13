@@ -1,14 +1,18 @@
 import type * as React from 'react';
 
 import { cn } from '@/lib/utils.ts';
+import { SURFACE_CLOSE_CLASS } from '@/shared/components/ui/dialog.tsx';
 import {
   Drawer,
+  DrawerClose,
   DrawerContent,
   DrawerDescription,
   DrawerTitle,
   DrawerTrigger,
 } from '@/shared/components/ui/drawer.tsx';
+import { focusDesignInitial } from '@/shared/components/ui/initial-focus.ts';
 import { useOverlayOpenerReturn } from '@/shared/hooks/useFocusReturn/index.ts';
+import { X } from '@/shared/icons/index.ts';
 
 /**
  * The launch's bottom sheet (KICKOFF §3.5, prototype css 746–750, H:1131–1139):
@@ -56,6 +60,7 @@ function BottomSheetContent({
   size = 'wide',
   fullScreenOnPhone = false,
   animated = true,
+  closeLabel,
   onOpenAutoFocus,
   onCloseAutoFocus,
   children,
@@ -64,17 +69,30 @@ function BottomSheetContent({
   size?: BottomSheetSize;
   /** Full screen at ≤ 640px, no radius and no grab bar (connect, D7). */
   fullScreenOnPhone?: boolean;
+  /**
+   * The × button's accessible name: the design's 40px bordered close in the
+   * sheet's top end corner (prototype sheets, `[data-fw-ib]`), and the header
+   * leaves room for it. Omit for a sheet that draws its own close.
+   */
+  closeLabel?: string;
 }) {
   // A sheet opened from the URL (`…/create`, `…/$id`) has no Radix trigger to hand focus back to.
-  const focusReturn = useOverlayOpenerReturn({ onOpenAutoFocus, onCloseAutoFocus });
+  // Without its own handler a sheet opens where the design's focus manager puts
+  // focus (a field, else the primary action, else the sheet) — never on the ×.
+  const focusReturn = useOverlayOpenerReturn({
+    onOpenAutoFocus: onOpenAutoFocus ?? focusDesignInitial,
+    onCloseAutoFocus,
+  });
   return (
     <DrawerContent
       {...focusReturn}
       showHandle={false}
       animated={false}
       data-size={size}
+      data-has-close={closeLabel ? '' : undefined}
       className={cn(
-        'bg-card text-card-foreground mx-auto w-full overflow-hidden border-0 shadow-(--elevation-sheet)',
+        'data-has-close:[&_[data-slot=bottom-sheet-header]]:pe-16',
+        'bg-card text-card-foreground mx-auto w-full overflow-clip border-0 shadow-(--elevation-sheet)',
         'data-[vaul-drawer-direction=bottom]:mt-0 data-[vaul-drawer-direction=bottom]:max-h-[88dvh] data-[vaul-drawer-direction=bottom]:rounded-t-3xl data-[vaul-drawer-direction=bottom]:border-t-0',
         animated &&
           'data-[state=open]:animate-sheet-slide-vaul! max-md:data-[state=open]:animate-phone-sheet-slide-vaul!',
@@ -94,6 +112,15 @@ function BottomSheetContent({
         )}
       />
       {children}
+      {closeLabel ? (
+        <DrawerClose
+          aria-label={closeLabel}
+          data-testid="bottom-sheet-close"
+          className={cn(SURFACE_CLOSE_CLASS, 'absolute end-4 top-4 z-10 rounded-md')}
+        >
+          <X aria-hidden="true" />
+        </DrawerClose>
+      ) : null}
     </DrawerContent>
   );
 }

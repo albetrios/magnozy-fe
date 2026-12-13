@@ -90,11 +90,20 @@ describe('ConfirmDialog', () => {
     expect(screen.queryByRole('button', { name: 'Close' })).not.toBeInTheDocument();
   });
 
-  it.each(['desktop', 'phone'] as const)('starts on Cancel (%s)', async (tier) => {
+  it.each(['desktop', 'phone'] as const)('starts on the action (%s)', async (tier) => {
     viewport.tier = tier;
     render(<ConfirmDialog {...base} />);
-    await waitFor(() => expect(screen.getByTestId('confirm-cancel')).toHaveFocus());
+    await waitFor(() => expect(screen.getByTestId('confirm-accept')).toHaveFocus());
   });
+
+  it.each(['desktop', 'phone'] as const)(
+    'a destructive confirm starts on Cancel (%s)',
+    async (tier) => {
+      viewport.tier = tier;
+      render(<ConfirmDialog {...base} destructive />);
+      await waitFor(() => expect(screen.getByTestId('confirm-cancel')).toHaveFocus());
+    },
+  );
 
   it('keeps the destructive action red', () => {
     render(<ConfirmDialog {...base} destructive confirmLabel="Delete" />);

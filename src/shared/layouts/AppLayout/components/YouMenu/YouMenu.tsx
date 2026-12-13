@@ -11,6 +11,7 @@ import { ResponsivePopover } from '@/shared/components/ResponsivePopover/index.t
 import { settingsHash } from '@/shared/components/SettingsModal/settings-hash-grammar.ts';
 import { isSettingsModuleEnabled } from '@/shared/components/SettingsModal/settings-modules.ts';
 import type { AccountSettingsSection } from '@/shared/components/SettingsModal/settings-sections.ts';
+import { MEDIA_QUERIES, useMediaQuery } from '@/shared/hooks/useMediaQuery/index.ts';
 import {
   type AppIcon,
   ArrowRight,
@@ -28,6 +29,7 @@ import {
   ShellMenuItem,
 } from '@/shared/layouts/AppLayout/components/ShellMenuItem/index.ts';
 import { LAYOUT_KEYS, LAYOUT_NS } from '@/shared/layouts/layout.constants.ts';
+import { notify } from '@/shared/notify/index.ts';
 import { useAuthStore } from '@/shared/store/useAuthStore/index.ts';
 import { useThemeStore } from '@/shared/store/useThemeStore/index.ts';
 import { useUIStore } from '@/shared/store/useUIStore/index.ts';
@@ -143,6 +145,7 @@ export function YouMenu() {
   const navigate = useNavigate();
   const user = useAuthStore((state) => state.user);
   const [open, setOpen] = useState(false);
+  const desktop = useMediaQuery(MEDIA_QUERIES.desktop);
   const name = user?.name || user?.email || t(LAYOUT_KEYS.app.userFallback);
   // The email line, unless the name already is the email (no display name yet).
   const email = user?.email && user.email !== name ? user.email : null;
@@ -207,7 +210,22 @@ export function YouMenu() {
         icon={CircleHelp}
         label={t(keys.helpShortcuts)}
         testId="account-menu-shortcuts"
-        onSelect={run(() => useUIStore.getState().setShortcutsOpen(true))}
+        onSelect={run(() =>
+          // shell.md: Help is a toast, not a sheet ("…Press ? for shortcuts"). There is
+          // no help centre to open yet, so the toast says so; with a keyboard (desktop)
+          // it carries "Shortcuts" for the list `?` opens. A phone gets the line alone.
+          notify.info(t(desktop ? keys.helpToastDesktop : keys.helpToastPhone), {
+            id: 'you-menu-help',
+            ...(desktop
+              ? {
+                  action: {
+                    label: t(keys.helpToastShortcuts),
+                    onClick: () => useUIStore.getState().setShortcutsOpen(true),
+                  },
+                }
+              : {}),
+          }),
+        )}
       />
       <ShellMenuItem
         icon={Bug}

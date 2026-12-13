@@ -79,7 +79,13 @@ function ResponsiveDialogContent({
     );
   }
   return (
-    <BottomSheetContent data-frame="sheet" size="menu" className={className} {...props}>
+    <BottomSheetContent
+      data-frame="sheet"
+      size="menu"
+      closeLabel={closeLabel}
+      className={className}
+      {...props}
+    >
       {children}
     </BottomSheetContent>
   );

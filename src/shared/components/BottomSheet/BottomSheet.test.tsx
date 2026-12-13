@@ -2,6 +2,8 @@ import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { describe, expect, it, vi } from 'vitest';
 
+import { Button } from '@/shared/components/ui/button.tsx';
+
 import {
   BottomSheet,
   BottomSheetBody,
@@ -32,6 +34,36 @@ function renderSheet(
 }
 
 describe('BottomSheet (launch §3.5)', () => {
+  it('draws the design’s 40px bordered × when given a close label, and it closes', async () => {
+    const user = userEvent.setup();
+    const { onOpenChange, sheet } = renderSheet({ closeLabel: 'Close' });
+    const close = screen.getByRole('button', { name: 'Close' });
+    expect(close).toHaveClass('size-10', 'border', 'absolute', 'end-4', 'top-4');
+    expect(sheet).toHaveAttribute('data-has-close');
+    await user.click(close);
+    expect(onOpenChange).toHaveBeenCalledWith(false);
+  });
+
+  it('draws no × without a close label', () => {
+    renderSheet();
+    expect(screen.queryByRole('button', { name: 'Close' })).not.toBeInTheDocument();
+  });
+
+  it('opens on its primary action, not the ×', async () => {
+    const onOpenChange = vi.fn();
+    render(
+      <BottomSheet open onOpenChange={onOpenChange}>
+        <BottomSheetContent closeLabel="Close" aria-describedby={undefined}>
+          <BottomSheetTitle>Connect</BottomSheetTitle>
+          <Button>Continue to Meta</Button>
+        </BottomSheetContent>
+      </BottomSheet>,
+    );
+    await vi.waitFor(() =>
+      expect(screen.getByRole('button', { name: 'Continue to Meta' })).toHaveFocus(),
+    );
+  });
+
   it('slides up over 340ms (280ms on phones), radius 28, at most 88dvh', () => {
     const { sheet } = renderSheet();
     expect(sheet.className).toContain('data-[state=open]:animate-sheet-slide-vaul!');

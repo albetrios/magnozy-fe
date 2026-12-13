@@ -66,7 +66,7 @@ describe('PlanAccessNotice', () => {
     expect(screen.queryByTestId('plan-access-notice')).toBeNull();
   });
 
-  it('names the day the records turn read-only during the grace period', async () => {
+  it('names the day the automations keep running until during the grace period', async () => {
     givenPlanAccess({ state: 'grace', graceEndsAt: GRACE_ENDS_AT });
     const { container } = renderWithProviders(<PlanAccessNotice />);
     const notice = await screen.findByTestId('plan-access-notice');
@@ -74,34 +74,34 @@ describe('PlanAccessNotice', () => {
     expect(notice).toHaveAttribute('data-state', 'grace');
     expect(notice).toHaveTextContent("Your last payment didn't go through");
     expect(notice).toHaveTextContent(
-      /Your workspace's plan isn't active\. Records turn read-only on .*2026\./,
+      /Automations keep running until .*31.*\. Update your card to stay live\./,
     );
     expect(notice).toHaveClass('bg-night');
     expect(notice).toHaveTextContent('31');
-    expect(screen.getByTestId('plan-access-choose-plan')).toHaveTextContent(
-      'Choose a plan',
+    expect(screen.getByTestId('plan-access-update-card')).toHaveTextContent(
+      'Update card',
     );
     expect(await axe(container)).toHaveNoViolations();
   });
 
-  it('says the records cannot be changed once read-only', async () => {
+  it('says the automations are paused once read-only', async () => {
     givenPlanAccess({ state: 'read_only', graceEndsAt: null });
     const { container } = renderWithProviders(<PlanAccessNotice />);
     const notice = await screen.findByTestId('plan-access-notice');
     expect(notice).toHaveAttribute('data-state', 'read_only');
     expect(notice).toHaveTextContent('Your plan has lapsed');
     expect(notice).toHaveTextContent(
-      "Read-only — your workspace's plan isn't active, so records can't be changed. Choose a plan to unlock.",
+      'Automations are paused. Update your card, or move to Free, to switch them back on.',
     );
-    expect(screen.getByTestId('plan-access-choose-plan')).toBeInTheDocument();
+    expect(screen.getByTestId('plan-access-update-card')).toBeInTheDocument();
     expect(await axe(container)).toHaveNoViolations();
   });
 
-  it('opens Settings › Billing on "Choose a plan"', async () => {
+  it('opens Settings › Billing on "Update card"', async () => {
     const user = userEvent.setup();
     givenPlanAccess({ state: 'read_only', graceEndsAt: null });
     const { router } = renderWithProviders(<PlanAccessNotice />);
-    await user.click(await screen.findByTestId('plan-access-choose-plan'));
+    await user.click(await screen.findByTestId('plan-access-update-card'));
     expect(router.state.location.hash).toBe('settings/organization/billing');
   });
 
@@ -115,7 +115,7 @@ describe('PlanAccessNotice', () => {
       givenPlanAccess({ state: 'read_only', graceEndsAt: null });
       const { container } = renderWithProviders(<PlanAccessNotice />);
       expect(await screen.findByTestId('plan-access-notice')).toBeInTheDocument();
-      expect(screen.queryByTestId('plan-access-choose-plan')).toBeNull();
+      expect(screen.queryByTestId('plan-access-update-card')).toBeNull();
       expect(await axe(container)).toHaveNoViolations();
     },
   );

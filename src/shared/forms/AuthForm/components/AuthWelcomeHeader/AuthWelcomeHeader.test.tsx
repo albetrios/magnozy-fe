@@ -7,7 +7,7 @@ import { PRODUCT_NAME } from '@/lib/product-identity.ts';
 import { AuthWelcomeHeader } from './AuthWelcomeHeader.tsx';
 
 /** One screen signs in and signs up, and names the product it opens. */
-const HEADING = `Welcome to ${PRODUCT_NAME}`;
+const HEADING = `Welcome to ${PRODUCT_NAME.toLowerCase()}`;
 
 describe('AuthWelcomeHeader', () => {
   it('renders the sign-in heading and its one line for a newcomer', () => {

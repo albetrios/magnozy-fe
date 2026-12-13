@@ -1,3 +1,4 @@
+import type { ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 
 import { cn } from '@/lib/utils.ts';
@@ -29,12 +30,28 @@ interface DataTableBulkBarProps<TRow> {
   onClear: () => void;
   /** Test-id prefix (`<prefix>-table-bulk-…`). */
   testIdPrefix?: string;
+  /**
+   * `docked` (default): the 44px bar in the table's footer. `floating`: the
+   * design's card over the list (prototype `[data-fw-ctbulk]`: 8px off the
+   * edges, radius 18, 8/16 padding, wrapping onto a second line when narrow).
+   */
+  variant?: 'docked' | 'floating';
+  /**
+   * The surface's own controls, before the actions (the Audience tag field
+   * and its quick-tag chips).
+   */
+  children?: ReactNode;
 }
+
+/** The link that empties a full selection — the design's "Select none". */
+const SELECT_NONE_KEY = 'table.selection.selectNone';
 
 /**
  * The dark 44px bar that docks into a table's footer while rows are selected
  * (KICKOFF §3.5 Selection; H:698): check tile · "<N> selected" · "Select all
- * <N>" when partial · divider · actions · Esc · Clear selection. It keeps the
+ * <N>" when partial, "Select none" when all are · divider · the surface's own
+ * controls · actions · Esc · Clear selection; `floating` is the design's card
+ * (prototype `[data-fw-ctbulk]`). It keeps the
  * light ramp in dark mode (`data-surface="light-pinned"`, H:14), so it stays
  * dark on both themes. Esc itself is wired by the table.
  */
@@ -45,6 +62,8 @@ export function DataTableBulkBar<TRow>({
   onSelectAll,
   onClear,
   testIdPrefix = 'data',
+  variant = 'docked',
+  children,
 }: DataTableBulkBarProps<TRow>) {
   const { t } = useTranslation(TABLE_NS);
   const count = selected.length;
@@ -55,7 +74,13 @@ export function DataTableBulkBar<TRow>({
       aria-label={t(TABLE_KEYS.selection.bulkActions)}
       data-surface="light-pinned"
       data-testid={`${testIdPrefix}-table-bulk-bar`}
-      className="animate-bulk-in bg-primary text-primary-foreground flex h-11 [scrollbar-width:none] items-center gap-1 overflow-x-auto ps-3.5 pe-2 whitespace-nowrap"
+      data-variant={variant}
+      className={cn(
+        'animate-bulk-in bg-primary text-primary-foreground flex items-center gap-1 whitespace-nowrap',
+        variant === 'floating'
+          ? 'm-2 flex-wrap gap-x-2.5 gap-y-2 rounded-xl px-4 py-2'
+          : 'h-11 [scrollbar-width:none] overflow-x-auto ps-3.5 pe-2',
+      )}
     >
       <span
         aria-hidden="true"
@@ -77,11 +102,29 @@ export function DataTableBulkBar<TRow>({
         >
           {t(TABLE_KEYS.selection.selectAllCount, { count: total })}
         </Button>
+      ) : (
+        <Button
+          type="button"
+          variant="link"
+          size="xs"
+          onClick={onClear}
+          data-testid={`${testIdPrefix}-table-bulk-select-none`}
+          className="text-detail text-primary-foreground/70 hover:text-primary-foreground rounded-md px-2 underline underline-offset-3"
+        >
+          {t(SELECT_NONE_KEY)}
+        </Button>
+      )}
+      {variant === 'floating' ? (
+        <span className="flex-1" />
+      ) : (
+        <span
+          aria-hidden="true"
+          className="bg-primary-foreground/25 mx-1.5 h-4.5 w-px flex-none"
+        />
+      )}
+      {children ? (
+        <div className="flex flex-wrap items-center gap-1.5">{children}</div>
       ) : null}
-      <span
-        aria-hidden="true"
-        className="bg-primary-foreground/25 mx-1.5 h-4.5 w-px flex-none"
-      />
       {actions.map((action) => {
         const Icon = action.icon;
         return (
@@ -104,7 +147,7 @@ export function DataTableBulkBar<TRow>({
           </Button>
         );
       })}
-      <span className="flex-1" />
+      {variant === 'floating' ? null : <span className="flex-1" />}
       <kbd className="border-primary-foreground/25 text-tiny text-primary-foreground/60 flex h-5 flex-none items-center rounded-sm border px-1.5 font-mono">
         {t(TABLE_KEYS.selection.escape)}
       </kbd>

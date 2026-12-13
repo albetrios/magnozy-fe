@@ -87,7 +87,8 @@ export function AuthMethodButton({
         // sign-in.md: every auth button is 52px, radius 16px, 15px type, full width.
         'h-13 w-full rounded-lg text-[0.9375rem]',
         variant === 'outline'
-          ? 'bg-card hover:border-foreground hover:bg-muted border-[1.5px] font-semibold'
+          ? // Full strength while the email code sends (sign-in.md "sending-code").
+            'bg-card hover:border-foreground hover:bg-muted border-[1.5px] font-semibold disabled:opacity-100'
           : 'font-bold hover:brightness-115',
         className,
       )}

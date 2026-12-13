@@ -112,6 +112,27 @@ describe('MfaForm', () => {
     expect(establishSessionMock).toHaveBeenCalledWith('token');
   });
 
+  it('opens recovery mode clean after a refused empty submit, and names the mode on empty', async () => {
+    mockUseLocation.mockReturnValue({ state: { mfaToken: 'temp-token' } });
+    const user = userEvent.setup();
+    renderWithRouter();
+
+    await user.click(await screen.findByTestId('mfa-submit'));
+    expect(await screen.findByTestId('form-error')).toHaveTextContent(
+      'Enter all 6 digits.',
+    );
+
+    await user.click(screen.getByTestId('mfa-toggle-recovery'));
+    expect(screen.queryByTestId('form-error')).not.toBeInTheDocument();
+    expect(screen.getByTestId('mfa-code')).not.toHaveAttribute('aria-invalid', 'true');
+
+    await user.click(screen.getByTestId('mfa-submit'));
+    expect(await screen.findByTestId('form-error')).toHaveTextContent(
+      'Enter the full recovery code.',
+    );
+    expect(mfaVerifyMock).not.toHaveBeenCalled();
+  });
+
   it('toggles to a recovery code and submits it as a recovery factor', async () => {
     mockUseLocation.mockReturnValue({ state: { mfaToken: 'temp-token' } });
     const user = userEvent.setup();

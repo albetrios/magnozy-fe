@@ -56,8 +56,10 @@ interface PlainConfirmFooterOptions {
   busy: boolean;
   destructive: boolean;
   testIds: ConfirmTestIds | undefined;
-  /** "Cancel" — the initial focus. */
+  /** "Cancel" — the initial focus of a destructive confirm. */
   cancelRef: RefObject<HTMLButtonElement | null>;
+  /** The action — the initial focus of any other confirm. */
+  acceptRef: RefObject<HTMLButtonElement | null>;
   cancelLabel: string;
   confirmLabel: string;
   onCancel: () => void;
@@ -72,6 +74,7 @@ function plainConfirmFooter(
     destructive,
     testIds,
     cancelRef,
+    acceptRef,
     cancelLabel,
     confirmLabel,
     onCancel,
@@ -92,6 +95,7 @@ function plainConfirmFooter(
         {cancelLabel}
       </Button>
       <Button
+        ref={acceptRef}
         type="button"
         variant={destructive ? 'destructive' : 'default'}
         onClick={onConfirm}
@@ -108,8 +112,9 @@ function plainConfirmFooter(
 
 /**
  * The plain confirm in the confirm frame: title, optional description, Cancel
- * and the action. Cancel takes the initial focus; on close focus goes back to
- * whatever was focused when it opened.
+ * and the action. As the design's focus manager does, a destructive confirm
+ * opens on the safe choice (Cancel) and any other on its action; on close focus
+ * goes back to whatever was focused when it opened.
  */
 function PlainConfirmDialog({
   open,
@@ -129,6 +134,7 @@ function PlainConfirmDialog({
   // `busy` lands a render late; the ref drops a second click inside that frame.
   const busyRef = useRef(false);
   const cancelRef = useRef<HTMLButtonElement>(null);
+  const acceptRef = useRef<HTMLButtonElement>(null);
 
   // Every exit — Cancel, the backdrop, Esc, a drag — is held while the write runs.
   const dismiss = () => {
@@ -165,7 +171,7 @@ function PlainConfirmDialog({
           <div className="sr-only">{t(CONFIRM_KEYS.fallbackDescription)}</div>
         )
       }
-      initialFocusRef={cancelRef}
+      initialFocusRef={destructive ? cancelRef : acceptRef}
       testId={testIds?.dialog ?? CONFIRM_TEST_IDS.dialog}
       icon={icon}
       iconTone={iconTone}
@@ -176,6 +182,7 @@ function PlainConfirmDialog({
           destructive,
           testIds,
           cancelRef,
+          acceptRef,
           cancelLabel: cancelLabel ?? t(CONFIRM_KEYS.cancel),
           confirmLabel: confirmLabel ?? t(CONFIRM_KEYS.accept),
           onCancel: dismiss,

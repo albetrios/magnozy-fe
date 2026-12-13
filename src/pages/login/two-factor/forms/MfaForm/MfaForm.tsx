@@ -19,6 +19,7 @@ import { TotpCodeInput } from '@/shared/components/TotpCodeInput/index.ts';
 import { Button } from '@/shared/components/ui/button.tsx';
 import { Switch } from '@/shared/components/ui/switch.tsx';
 import { apiErrorReasonOf } from '@/shared/errors/HttpError.ts';
+import { resetFormInPlace } from '@/shared/hooks/useEditingRecord/index.ts';
 import { ChevronLeft, Lock } from '@/shared/icons/index.ts';
 import { notify } from '@/shared/notify/index.ts';
 
@@ -117,17 +118,14 @@ export function MfaForm() {
     location.state as LocationState | undefined,
   );
 
-  const {
-    control,
-    handleSubmit,
-    setValue,
-    formState: { errors, isSubmitting },
-  } = useForm<MfaVerifyInput>({
+  const form = useForm<MfaVerifyInput>({
     resolver: zodResolver(mfaVerifySchema),
     // Trust defaults ON (prototype + schema, B T1): a person who passes 2FA on their own
     // browser rarely wants to be asked again tomorrow.
     defaultValues: { code: '', useRecoveryCode: false, trustDevice: true },
   });
+  const { control, handleSubmit, setValue, formState } = form;
+  const { errors, isSubmitting } = formState;
   // `useWatch`, not `watch()`: the React Compiler cannot memoize around the value
   // `watch()` returns, so it skipped this whole component.
   const useRecovery = useWatch({ control, name: 'useRecoveryCode' }) ?? false;
@@ -195,11 +193,13 @@ export function MfaForm() {
     );
   }
 
-  const message = apiError ?? translateFormMessage(errors.code?.message) ?? null;
+  const codeKey = codeIssueKey(errors.code?.message, useRecovery);
+  const message = apiError ?? translateFormMessage(codeKey) ?? null;
 
   const switchMode = () => {
-    setValue('useRecoveryCode', !useRecovery);
-    setValue('code', '', { shouldValidate: false });
+    // A fresh mode starts clean, as if never submitted (no re-validation on change).
+    const fresh = { code: '', useRecoveryCode: !useRecovery, trustDevice };
+    resetFormInPlace(form, fresh, { keepDefaultValues: true });
     setApiError(null);
   };
 
@@ -307,6 +307,17 @@ export function MfaForm() {
   );
 }
 
+/**
+ * The code field's error key: an empty field reads as the mode's own line (two-factor.md:
+ * "Enter all 6 digits." / "Enter the full recovery code."), never the generic "Code is required".
+ */
+function codeIssueKey(key: string | undefined, recovery: boolean): string | undefined {
+  if (key !== AUTH_KEYS.validation.codeRequired) return key;
+  return recovery
+    ? AUTH_KEYS.validation.mfaRecoveryFormat
+    : AUTH_KEYS.validation.mfaTotpFormat;
+}
+
 /** Back to sign in, the butter lock tile, the heading and the mode's one line. */
 function TwoFactorHeader({ recovery }: { recovery: boolean }) {
   const { t } = useTranslation(AUTH_NS);
@@ -376,7 +387,7 @@ function RecoveryCodeInput({
       ref={inputRef}
       onChange={(event) => onChange(formatRecoveryCode(event.target.value))}
       data-slot="input"
-      className="border-border bg-card focus-visible:border-primary aria-invalid:border-destructive min-h-15 w-full rounded-md border-[1.5px] px-4 py-3 text-center font-mono text-xl tracking-[0.12em] uppercase transition-[border-color] duration-150 outline-none"
+      className="border-border bg-card focus-visible:border-primary aria-invalid:border-destructive min-h-15 w-full rounded-md border-[1.5px] px-4 py-3 text-center font-mono text-xl tracking-[0.12em] uppercase transition-[border-color,box-shadow] duration-150 outline-none"
     />
   );
 }
