@@ -53,4 +53,12 @@ describe('YouMenu (launch §3.2, D3, D24, D30)', () => {
     await user.click(screen.getByTestId('logout-button'));
     expect(logout).toHaveBeenCalledWith({ reason: 'logout' });
   });
+
+  it('shows the email once when there is no display name yet', async () => {
+    useAuthStore.setState({
+      user: { id: 'usr_b', email: 'sam@example.com', role: 'user', name: '' },
+    });
+    await openMenu();
+    expect(screen.getAllByText('sam@example.com')).toHaveLength(1);
+  });
 });

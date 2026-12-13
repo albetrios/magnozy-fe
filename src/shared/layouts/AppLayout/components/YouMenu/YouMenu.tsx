@@ -13,9 +13,9 @@ import { isSettingsModuleEnabled } from '@/shared/components/SettingsModal/setti
 import type { AccountSettingsSection } from '@/shared/components/SettingsModal/settings-sections.ts';
 import {
   type AppIcon,
+  ArrowRight,
   Bug,
   CircleHelp,
-  LogOut,
   Mail,
   Moon,
   Palette,
@@ -74,8 +74,8 @@ function ThemeRow() {
     { value: 'dark', icon: Moon, label: t(keys.darkMode) },
   ] as const;
   return (
-    <div className="text-body text-muted-foreground flex min-h-11 items-center gap-2.5 px-3 font-semibold">
-      <Palette className="size-4.5 flex-none" aria-hidden />
+    <div className="text-body text-muted-foreground mt-1 flex min-h-11 items-center gap-2.5 px-3 font-semibold">
+      <Moon className="size-4.5 flex-none" aria-hidden />
       <span className="flex-1">{t(keys.theme)}</span>
       <div
         role="group"
@@ -136,14 +136,16 @@ function YouAvatar({ initial, size }: { initial: string; size: 'button' | 'heade
  * popover from `md` (300 wide, H:1856), a bottom sheet on a phone (D3).
  * Header (avatar, name, email) · Profile · Security · Email notifications ·
  * Theme · Appearance & language · Help and shortcuts · Report a bug (D30) ·
- * Sign out.
+ * Sign out (`arrow-right`, muted like every row — H:6687).
  */
 export function YouMenu() {
   const { t } = useTranslation(LAYOUT_NS);
   const navigate = useNavigate();
   const user = useAuthStore((state) => state.user);
   const [open, setOpen] = useState(false);
-  const name = user?.name ?? user?.email ?? t(LAYOUT_KEYS.app.userFallback);
+  const name = user?.name || user?.email || t(LAYOUT_KEYS.app.userFallback);
+  // The email line, unless the name already is the email (no display name yet).
+  const email = user?.email && user.email !== name ? user.email : null;
   // One letter, as the design draws it (H:6684): the first of the initials.
   const initial = personInitials(name).slice(0, 1);
 
@@ -175,11 +177,9 @@ export function YouMenu() {
       <div className="flex items-center gap-3 p-2" data-testid="account-menu-identity">
         <YouAvatar initial={initial} size="header" />
         <span className="flex min-w-0 flex-1 flex-col">
-          <span className="text-body truncate font-bold">{name}</span>
-          {user?.email ? (
-            <span className="text-muted-foreground text-caption truncate">
-              {user.email}
-            </span>
+          <span className="truncate text-[0.90625rem] font-bold">{name}</span>
+          {email ? (
+            <span className="text-muted-foreground text-caption truncate">{email}</span>
           ) : null}
         </span>
       </div>
@@ -215,10 +215,9 @@ export function YouMenu() {
         testId="you-menu-report-bug"
         onSelect={run(() => useUIStore.getState().setBugReportOpen(true))}
       />
-      <ShellMenuDivider />
       <ShellMenuItem
-        icon={LogOut}
-        tone="danger"
+        icon={ArrowRight}
+        iconClassName="rtl:-scale-x-100"
         label={t(keys.signOut)}
         testId="logout-button"
         onSelect={run(() => void logout({ reason: 'logout' }))}

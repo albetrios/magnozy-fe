@@ -19,6 +19,7 @@ export function ShellMenuItem({
   tone = 'default',
   testId,
   trailing,
+  iconClassName,
 }: {
   icon: AppIcon;
   label: string;
@@ -29,6 +30,8 @@ export function ShellMenuItem({
   tone?: 'default' | 'danger';
   testId?: string;
   trailing?: ReactNode;
+  /** Extra icon classes — e.g. `rtl:-scale-x-100` for a directional arrow. */
+  iconClassName?: string;
 }) {
   return (
     <button
@@ -40,19 +43,15 @@ export function ShellMenuItem({
       data-testid={testId}
       data-slot="shell-menu-item"
       className={cn(
-        'text-body flex min-h-11 w-full cursor-pointer items-center gap-2.5 rounded-md px-3 text-start font-semibold transition-colors',
+        // 44px rows 4px apart, muted ink, radius 14 (H:6635 `item`).
+        'text-body mt-1 flex min-h-11 w-full cursor-pointer items-center gap-2.5 rounded-lg px-3 text-start font-semibold transition-colors',
         'hover:bg-muted focus-visible:bg-muted disabled:cursor-not-allowed disabled:opacity-60',
+        tone === 'default' && 'text-muted-foreground hover:text-foreground',
         tone === 'danger' &&
           'text-destructive hover:bg-destructive-tint focus-visible:bg-destructive-tint',
       )}
     >
-      <Icon
-        className={cn(
-          'size-4.5 flex-none',
-          tone === 'default' && 'text-muted-foreground',
-        )}
-        aria-hidden
-      />
+      <Icon className={cn('size-4.5 flex-none', iconClassName)} aria-hidden />
       <span className="min-w-0 flex-1 truncate">{label}</span>
       {note ? (
         <span className="text-muted-foreground text-caption flex-none font-medium">

@@ -10,20 +10,21 @@ import {
 } from '@/shared/components/Cells/PersonAvatar/index.ts';
 import { useOrganizationSwitch } from '@/shared/components/OrganizationSwitcher/index.ts';
 import { ResponsivePopover } from '@/shared/components/ResponsivePopover/index.ts';
+import { useSettingsEntitlements } from '@/shared/components/SettingsModal/hooks/useSettingsEntitlements/useSettingsEntitlements.ts';
 import { settingsHash } from '@/shared/components/SettingsModal/settings-hash-grammar.ts';
 import { Spinner } from '@/shared/components/ui/spinner.tsx';
 import { useCan } from '@/shared/hooks/useCan/index.ts';
 import { useDeploymentFlags } from '@/shared/hooks/useDeploymentFlags/index.ts';
-import { useLocaleFormat } from '@/shared/hooks/useLocaleFormat/index.ts';
 import { useMeContext } from '@/shared/hooks/useMeContext/index.ts';
 import {
-  Building,
   Check,
   ChevronDown,
   CreditCard,
   InstagramGlyph,
   LinkIcon,
+  Lock,
   Plus,
+  SlidersHorizontal,
   Users,
 } from '@/shared/icons/index.ts';
 import { PlanCard } from '@/shared/layouts/AppLayout/components/PlanCard/index.ts';
@@ -41,9 +42,24 @@ import type { OrganizationSummary } from '@/shared/tenancy/me-context.ts';
 import { type MyInvitation, useMyInvitations } from '@/shared/tenancy/my-invitations.ts';
 import { useMyOrganizationSummaries } from '@/shared/tenancy/my-organization-summaries.ts';
 
-import { type IdentityAccount, resolveIdentity } from './identity-model.ts';
+import {
+  type IdentityAccount,
+  type IdentitySubLine,
+  resolveIdentity,
+} from './identity-model.ts';
 
 const keys = LAYOUT_KEYS.app.shell;
+
+/**
+ * The identity menu's prototype copy (shell.md › Identity menu 2, 5, 10) not yet in
+ * `LAYOUT_KEYS` — fold into `layout.constants.ts` (`app.shell`) when that file is next touched.
+ */
+const MENU_KEYS = {
+  workspaceMeta: 'app.shell.workspaceMeta',
+  connectMore: 'app.shell.connectMore',
+  askAdmin: 'app.shell.askAdminToConnect',
+  createAnotherWorkspace: 'app.shell.createAnotherWorkspace',
+} as const;
 
 /** The small caps group label ("WORKSPACES 3"), DM Mono 10.5 (H:1814). */
 function GroupLabel({ label, count }: { label: string; count?: number }) {
@@ -55,16 +71,14 @@ function GroupLabel({ label, count }: { label: string; count?: number }) {
   );
 }
 
-/** A workspace row: its tile, its name, and the current pill or a spinner. */
+/** Another workspace's row: its tile, its name, and a spinner while switching to it. */
 function WorkspaceRow({
   org,
-  current,
   switching,
   disabled,
   onChoose,
 }: {
   org: OrganizationSummary;
-  current: boolean;
   switching: boolean;
   disabled: boolean;
   onChoose: (org: OrganizationSummary) => void;
@@ -75,18 +89,57 @@ function WorkspaceRow({
       type="button"
       role="menuitem"
       tabIndex={-1}
-      aria-current={current ? 'true' : undefined}
       disabled={disabled}
       onClick={() => onChoose(org)}
       data-testid={`identity-workspace-${org.slug ?? org.id}`}
-      className="hover:bg-muted focus-visible:bg-muted flex min-h-12 w-full cursor-pointer items-center gap-3 rounded-md px-2 text-start disabled:cursor-not-allowed disabled:opacity-60"
+      className="hover:bg-muted focus-visible:bg-muted flex min-h-13 w-full cursor-pointer items-center gap-3 rounded-lg px-2 text-start disabled:cursor-not-allowed disabled:opacity-60"
     >
       <PersonAvatar initials={personInitials(org.name)} tone="lavender" size="header" />
-      <span dir="auto" className="text-body min-w-0 flex-1 truncate font-semibold">
+      <span dir="auto" className="text-body min-w-0 flex-1 truncate font-bold">
         {org.type === 'PERSONAL' ? t(LAYOUT_KEYS.app.orgSwitcher.personal) : org.name}
       </span>
       {switching ? <Spinner className="size-4" /> : null}
-      {current ? (
+    </button>
+  );
+}
+
+/**
+ * The current workspace's header (H:1816): its 40px tile, the name in the display face and
+ * "{Role} · {Plan}"; "Current" beside it when there are other workspaces to tell it from.
+ * Not a button — choosing the workspace you are in does nothing.
+ */
+function CurrentWorkspaceHeader({
+  org,
+  showPill,
+}: {
+  org: OrganizationSummary;
+  showPill: boolean;
+}) {
+  const { t } = useTranslation(LAYOUT_NS);
+  const { data: ctx } = useMeContext({ notifyOnError: false });
+  const plan = useSettingsEntitlements().data?.plan?.name;
+  const role = ctx?.myRoles[0]?.name;
+  const meta =
+    role && plan ? t(MENU_KEYS.workspaceMeta, { role, plan }) : (role ?? plan ?? null);
+  return (
+    <div
+      aria-current="true"
+      data-testid={`identity-workspace-${org.slug ?? org.id}`}
+      className="flex items-center gap-3 px-2 pt-2 pb-1.5"
+    >
+      <PersonAvatar initials={personInitials(org.name)} tone="lavender" size="identity" />
+      <span className="flex min-w-0 flex-1 flex-col">
+        <span
+          dir="auto"
+          className="font-heading text-title truncate font-extrabold tracking-tight"
+        >
+          {org.type === 'PERSONAL' ? t(LAYOUT_KEYS.app.orgSwitcher.personal) : org.name}
+        </span>
+        {meta ? (
+          <span className="text-muted-foreground text-caption truncate">{meta}</span>
+        ) : null}
+      </span>
+      {showPill ? (
         <span
           data-slot="pill"
           className="bg-accent text-accent-foreground text-micro flex-none rounded-full px-2 py-0.5 font-semibold"
@@ -94,6 +147,54 @@ function WorkspaceRow({
           {t(keys.current)}
         </span>
       ) : null}
+    </div>
+  );
+}
+
+/**
+ * "Connect more accounts" (H:1824): a dashed row to the connect sheet for Owners and Admins
+ * (`channel-account:manage`); everyone else sees the disabled "Ask an Admin" row.
+ */
+function ConnectMoreRow({
+  organizationSlug,
+  onDone,
+}: {
+  organizationSlug: string;
+  onDone: () => void;
+}) {
+  const { t } = useTranslation(LAYOUT_NS);
+  const navigate = useNavigate();
+  const canConnect = useCan({ permission: 'channel-account:manage' });
+  const onConnect = () => {
+    onDone();
+    void navigate({
+      to: '/organization/$organizationSlug/connect',
+      params: { organizationSlug },
+    });
+  };
+  return (
+    <button
+      type="button"
+      role="menuitem"
+      tabIndex={-1}
+      disabled={!canConnect}
+      onClick={onConnect}
+      data-testid="identity-connect-more"
+      className={cn(
+        'text-body mt-1 flex min-h-11 w-full items-center gap-2.5 rounded-lg border-[1.5px] border-dashed px-3 text-start font-semibold transition-colors',
+        canConnect
+          ? 'text-accent-foreground hover:bg-accent focus-visible:bg-accent cursor-pointer'
+          : 'text-muted-foreground cursor-not-allowed',
+      )}
+    >
+      {canConnect ? (
+        <Plus className="size-4.5 flex-none" aria-hidden />
+      ) : (
+        <Lock className="size-4.5 flex-none" aria-hidden />
+      )}
+      <span className="min-w-0 flex-1 truncate">
+        {t(canConnect ? MENU_KEYS.connectMore : MENU_KEYS.askAdmin)}
+      </span>
     </button>
   );
 }
@@ -136,8 +237,19 @@ function AccountRows({
           data-testid={`identity-account-${account.id}`}
           className="hover:bg-muted focus-visible:bg-muted flex min-h-12 w-full cursor-pointer items-center gap-3 rounded-md px-2 text-start"
         >
-          <span className="bg-channel-instagram text-primary-foreground flex size-8 flex-none items-center justify-center rounded-md">
-            <InstagramGlyph className="size-4" aria-hidden />
+          <span className="relative flex flex-none">
+            <PersonAvatar
+              initials={personInitials(account.name)}
+              tone="mint"
+              size="field"
+            />
+            <span
+              aria-hidden
+              data-slot="pill"
+              className="bg-channel-instagram text-primary-foreground border-card absolute -end-1 -bottom-1 flex size-4 items-center justify-center rounded-full border-2"
+            >
+              <InstagramGlyph className="size-2.5" />
+            </span>
           </span>
           <span className="flex min-w-0 flex-1 flex-col">
             <span dir="auto" className="text-body truncate font-semibold">
@@ -174,13 +286,16 @@ function IdentityTrigger({
   title,
   subLine,
   withAccount,
+  peek,
   showChevron,
   invitationCount,
   ...props
 }: React.ComponentProps<'button'> & {
   title: string;
-  subLine: string | null;
+  subLine: IdentitySubLine | null;
   withAccount: boolean;
+  /** The workspace tile peeking behind the avatar: multi-workspace mode only (H:1799). */
+  peek: boolean;
   showChevron: boolean;
   invitationCount: number;
 }) {
@@ -194,10 +309,12 @@ function IdentityTrigger({
     >
       {/* The workspace tile peeks behind the avatar (rotated −12°, H:1800). */}
       <span className="relative flex size-9 flex-none">
-        <span
-          aria-hidden
-          className="bg-tone-lavender absolute inset-0 -translate-x-1 -translate-y-1 -rotate-12 rounded-md transition-transform duration-180 group-hover:-translate-x-1.5 group-hover:-translate-y-1.5 group-hover:-rotate-16 rtl:translate-x-1 rtl:rotate-12"
-        />
+        {peek ? (
+          <span
+            aria-hidden
+            className="bg-tone-lavender absolute inset-0 -translate-x-1 -translate-y-1 -rotate-12 rounded-md transition-transform duration-180 group-hover:-translate-x-1.5 group-hover:-translate-y-1.5 group-hover:-rotate-16 rtl:translate-x-1 rtl:rotate-12"
+          />
+        ) : null}
         <PersonAvatar
           initials={personInitials(title)}
           tone="mint"
@@ -220,7 +337,11 @@ function IdentityTrigger({
         </span>
         {subLine ? (
           <span className="text-muted-foreground text-caption truncate leading-4">
-            {subLine}
+            {subLine.handle}
+            {/* " · workspace" drops below 940px (shell.md › Responsive). */}
+            {subLine.workspace ? (
+              <span className="max-[58.75rem]:hidden">{` · ${subLine.workspace}`}</span>
+            ) : null}
           </span>
         ) : null}
         {/* Named by what it shows, then what it does: an aria-label over the shown
@@ -293,13 +414,13 @@ function InvitationRow({
  */
 function WorkspaceRows({
   run,
-  accountCount,
+  singleWorkspace,
 }: {
   run: (action: () => void) => () => void;
-  accountCount: number;
+  /** One workspace: "Create another workspace" closes the list (H:6675). */
+  singleWorkspace: boolean;
 }) {
   const { t } = useTranslation(LAYOUT_NS);
-  const { formatNumber } = useLocaleFormat();
   const navigate = useNavigate();
   const canManageBilling = useCan({ permission: 'subscription:manage' });
   const canSeeAccounts = useCan({
@@ -314,7 +435,7 @@ function WorkspaceRows({
         onOpenBilling={run(() => openSettings(settingsHash('organization', 'billing')))}
       />
       <ShellMenuItem
-        icon={Building}
+        icon={SlidersHorizontal}
         label={t(keys.workspaceSettings)}
         testId="identity-workspace-settings"
         onSelect={run(() => openSettings(settingsHash('organization', 'general')))}
@@ -338,11 +459,54 @@ function WorkspaceRows({
           icon={LinkIcon}
           label={t(keys.connectedAccounts)}
           testId="identity-connected-accounts"
-          note={accountCount > 0 ? formatNumber(accountCount) : undefined}
           onSelect={run(() =>
             openSettings(settingsHash('organization', 'connected-accounts')),
           )}
         />
+      ) : null}
+      {singleWorkspace ? (
+        <ShellMenuItem
+          icon={Plus}
+          label={t(MENU_KEYS.createAnotherWorkspace)}
+          testId="identity-create-workspace"
+          onSelect={run(() => void navigate({ to: '/onboarding' }))}
+        />
+      ) : null}
+    </>
+  );
+}
+
+/**
+ * The current workspace's group (H:1815–1825): its header, its Instagram accounts and, for a
+ * team workspace, Connect more accounts.
+ */
+function CurrentWorkspace({
+  org,
+  multi,
+  accounts,
+  selectedId,
+  onDone,
+}: {
+  org: OrganizationSummary;
+  multi: boolean;
+  accounts: readonly IdentityAccount[];
+  selectedId: string | undefined;
+  onDone: () => void;
+}) {
+  const connectSlug = org.type === 'TEAM' ? org.slug : null;
+  return (
+    <>
+      <CurrentWorkspaceHeader org={org} showPill={multi} />
+      {accounts.length > 0 ? (
+        <AccountRows
+          organizationId={org.id}
+          accounts={accounts}
+          selectedId={selectedId}
+          onChosen={onDone}
+        />
+      ) : null}
+      {connectSlug ? (
+        <ConnectMoreRow organizationSlug={connectSlug} onDone={onDone} />
       ) : null}
     </>
   );
@@ -410,7 +574,13 @@ export function IdentityMenu({
   const { active } = model;
   const selectedId = useSelectedAccountId(accounts, currentAccountId, active?.id);
   const workspaceName = active?.name ?? t(LAYOUT_KEYS.app.orgSwitcher.selectPlaceholder);
-  const shown = resolveIdentity(accounts, selectedId, workspaceName);
+  // Multi-workspace mode (H:6626 `wsSwitch`): the WORKSPACES label, the peeking tile, the
+  // " · workspace" line, "Current" and "Create workspace" in the list.
+  const multi = model.switchable && model.workspaces.length > 1;
+  const shown = resolveIdentity(accounts, selectedId, workspaceName, multi);
+  // The chevron says there is something to switch: a workspace, an invitation or an account.
+  const canSwitch =
+    model.others.length + model.invitations.length > 0 || accounts.length > 1;
   const run = (action: () => void) => () => {
     setOpen(false);
     action();
@@ -431,36 +601,28 @@ export function IdentityMenu({
           title={shown.title}
           subLine={shown.subLine}
           withAccount={shown.account !== null}
-          showChevron={model.others.length > 0 || model.invitations.length > 0}
+          peek={multi}
+          showChevron={canSwitch}
           invitationCount={model.invitations.length}
         />
       }
     >
-      {model.switchable ? (
+      {multi ? (
         <GroupLabel label={t(keys.workspaces)} count={model.workspaces.length} />
       ) : null}
       {active ? (
-        <WorkspaceRow
+        <CurrentWorkspace
           org={active}
-          current
-          switching={false}
-          disabled={false}
-          onChoose={() => setOpen(false)}
-        />
-      ) : null}
-      {active && accounts.length > 0 ? (
-        <AccountRows
-          organizationId={active.id}
+          multi={multi}
           accounts={accounts}
           selectedId={selectedId}
-          onChosen={() => setOpen(false)}
+          onDone={() => setOpen(false)}
         />
       ) : null}
       {model.others.map((org) => (
         <WorkspaceRow
           key={org.id}
           org={org}
-          current={false}
           switching={model.switchingId === org.id}
           disabled={model.switchingId !== null && model.switchingId !== org.id}
           onChoose={model.selectOrg}
@@ -473,7 +635,7 @@ export function IdentityMenu({
           onView={run(() => void navigate({ to: '/organization' }))}
         />
       ))}
-      {model.switchable ? (
+      {multi ? (
         <ShellMenuItem
           icon={Plus}
           label={t(keys.createWorkspace)}
@@ -482,7 +644,7 @@ export function IdentityMenu({
         />
       ) : null}
       {active?.type === 'TEAM' ? (
-        <WorkspaceRows run={run} accountCount={accounts.length} />
+        <WorkspaceRows run={run} singleWorkspace={!multi && model.switchable} />
       ) : null}
     </ResponsivePopover>
   );
