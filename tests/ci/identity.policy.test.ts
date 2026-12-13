@@ -177,9 +177,8 @@ describe('product identity', () => {
         const json = read(`src/locales/${locale}/${namespace}.json`);
         expect(json).toContain('{{productName}}');
       }
-      expect(read(`src/locales/${locale}/onboarding.json`)).toContain(
-        '{{productDomain}}',
-      );
+      // (onboarding no longer names the workspace URL — launch-2026-12-12-ntwn D152 — so no
+      // namespace is required to carry {{productDomain}}; the loop below still bars the brand.)
       // EVERY namespace, and case-insensitive: a lowercase `core.app` hid in 11
       // onboarding files because this matched only "Core". ASCII-bounded, not \b —
       // Korean reads "Core를" with no space and Hangul counts as a word char.
