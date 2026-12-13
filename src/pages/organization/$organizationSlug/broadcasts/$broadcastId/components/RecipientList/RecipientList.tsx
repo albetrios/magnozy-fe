@@ -50,7 +50,7 @@ function RecipientRow({
   onOpenChat,
 }: {
   recipient: Recipient;
-  onOpenChat: (conversationId: string) => void;
+  onOpenChat: (recipient: Recipient) => void;
 }) {
   const { t } = useTranslation(BROADCASTS_NS);
   const { formatNumber } = useLocaleFormat();
@@ -93,7 +93,7 @@ function RecipientRow({
           <span className="text-caption text-muted-foreground">{when}</span>
         </span>
       </div>
-      {recipient.replied && recipient.conversation_id ? (
+      {recipient.replied ? (
         <Button
           type="button"
           variant="outline"
@@ -101,7 +101,7 @@ function RecipientRow({
           aria-label={t(KEYS.openChatWith, { handle })}
           data-testid={recipientChatTestId(recipient.id)}
           className="rounded-md"
-          onClick={() => onOpenChat(recipient.conversation_id ?? '')}
+          onClick={() => onOpenChat(recipient)}
         >
           <MessageCircle aria-hidden />
           {t(KEYS.openChat)}
@@ -124,7 +124,7 @@ export function RecipientList({
   recipients: readonly Recipient[];
   /** What an empty list says. */
   emptyLabel: string;
-  onOpenChat: (conversationId: string) => void;
+  onOpenChat: (recipient: Recipient) => void;
 }) {
   const { t } = useTranslation(BROADCASTS_NS);
   if (recipients.length === 0) {

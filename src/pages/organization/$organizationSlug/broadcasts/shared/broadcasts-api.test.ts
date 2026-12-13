@@ -4,7 +4,7 @@ import { broadcastFixture } from './broadcasts.fixtures.ts';
 import { listBroadcastRecipients } from './broadcasts-api.ts';
 
 describe('listBroadcastRecipients (fixture until the recipients route)', () => {
-  it('gives only the recipients who replied a conversation to open', async () => {
+  it('marks the recipients who replied, with no conversation id until the route sends one', async () => {
     const broadcast = broadcastFixture({
       id: 'bc_1',
       numbers: { matched: 4, sent: 3, skipped: 1, failed: 0, replies: 2, taps: 0 },
@@ -13,11 +13,6 @@ describe('listBroadcastRecipients (fixture until the recipients route)', () => {
     const rows = await listBroadcastRecipients(broadcast);
 
     expect(rows.map((row) => row.replied)).toEqual([true, true, false, false]);
-    expect(rows.map((row) => row.conversation_id)).toEqual([
-      'bc_1-conversation-0',
-      'bc_1-conversation-1',
-      null,
-      null,
-    ]);
+    expect(rows.map((row) => row.conversation_id)).toEqual([null, null, null, null]);
   });
 });

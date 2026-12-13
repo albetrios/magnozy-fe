@@ -25,7 +25,18 @@ describe('RecipientList', () => {
       <RecipientList recipients={[replied]} emptyLabel="none" onOpenChat={onOpenChat} />,
     );
     fireEvent.click(screen.getByTestId('broadcast-report-chat-r1'));
-    expect(onOpenChat).toHaveBeenCalledWith('conv_1');
+    expect(onOpenChat).toHaveBeenCalledWith(replied);
+  });
+
+  it('offers Open chat to someone who replied even before the conversation id arrives', () => {
+    render(
+      <RecipientList
+        recipients={[{ ...replied, conversation_id: null }]}
+        emptyLabel="none"
+        onOpenChat={vi.fn()}
+      />,
+    );
+    expect(screen.getByTestId('broadcast-report-chat-r1')).toBeInTheDocument();
   });
 
   it('says when a filter is empty', () => {

@@ -10,7 +10,7 @@ import { notify } from '@/shared/notify/index.ts';
 import { BROADCASTS_KEYS, BROADCASTS_NS } from '../broadcasts.constants.ts';
 import { broadcastsSearchString } from '../broadcasts.search.ts';
 import { hasReport } from '../shared/broadcast-status.ts';
-import { broadcastsHref, inboxConversationHref } from '../shared/broadcasts-links.ts';
+import { broadcastsHref, recipientChatHref } from '../shared/broadcasts-links.ts';
 import {
   useBroadcast,
   useBroadcastRecipients,
@@ -56,10 +56,8 @@ function BroadcastReport() {
       onRetryRecipients={() => void recipients.refetch()}
       filter={search.recipientFilter}
       onFilterChange={(recipientFilter) => setSearch({ recipientFilter })}
-      onOpenChat={(conversationId) =>
-        void router.navigate({
-          href: inboxConversationHref(organizationSlug, conversationId),
-        })
+      onOpenChat={(recipient) =>
+        void router.navigate({ href: recipientChatHref(organizationSlug, recipient) })
       }
       onClose={() => void router.navigate({ href: listHref })}
     />

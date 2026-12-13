@@ -38,3 +38,24 @@ export function inboxConversationHref(
 ): string {
   return `/organization/${encodeURIComponent(organizationSlug)}/inbox/${encodeURIComponent(conversationId)}`;
 }
+
+/**
+ * Where a replied recipient's "Open chat" goes: their thread once meepzo-be sends its
+ * `conversation_id` (B21/B53); until then the Inbox searched for their handle, so the
+ * click still lands on their conversation instead of a missing one.
+ */
+export function recipientChatHref(
+  organizationSlug: string,
+  recipient: {
+    conversation_id: string | null;
+    username: string | null;
+    full_name: string | null;
+  },
+): string {
+  if (recipient.conversation_id) {
+    return inboxConversationHref(organizationSlug, recipient.conversation_id);
+  }
+  const query = recipient.username ?? recipient.full_name ?? '';
+  const search = query ? `?${new URLSearchParams({ q: query }).toString()}` : '';
+  return `/organization/${encodeURIComponent(organizationSlug)}/inbox${search}`;
+}

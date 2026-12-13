@@ -254,9 +254,9 @@ function fixtureRecipient(broadcast: Broadcast, index: number): Recipient {
     replied,
     tapped: status === 'sent' && index < taps,
     sent_at: status === 'waiting' ? null : (broadcast.started_at ?? broadcast.updated_at),
-    // A mock conversation for each recipient who replied, so the report shows the
-    // prototype's "Open chat" (`canChat: !!r.replied`); the real id comes with the route.
-    conversation_id: replied ? `${broadcast.id}-conversation-${String(index)}` : null,
+    // REPLACE_WITH_API (B21/B53): no conversation id yet; "Open chat" falls back to
+    // the Inbox searched for the recipient's handle (recipientChatHref).
+    conversation_id: null,
   };
 }
 

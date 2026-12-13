@@ -119,7 +119,7 @@ function RecipientsBody({
   error: boolean;
   onRetry: () => void;
   filter: Filter;
-  onOpenChat: (conversationId: string) => void;
+  onOpenChat: (recipient: Recipient) => void;
 }) {
   const { t } = useTranslation(BROADCASTS_NS);
   if (error) return <RetryError message={t(KEYS.recipientsError)} onRetry={onRetry} />;
@@ -165,7 +165,7 @@ export function ReportSheet({
   onRetryRecipients: () => void;
   filter: Filter;
   onFilterChange: (next: Filter) => void;
-  onOpenChat: (conversationId: string) => void;
+  onOpenChat: (recipient: Recipient) => void;
   onClose: () => void;
 }) {
   const { t } = useTranslation(BROADCASTS_NS);
