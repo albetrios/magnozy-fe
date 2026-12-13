@@ -810,6 +810,8 @@
   --color-tone-blush-foreground: oklch(0.386 0.135 5.9);
   --color-tone-sky: oklch(0.879 0.06 257.8);
   --color-tone-sky-foreground: oklch(0.39 0.135 262.9);
+  /* The design's peach sticker (#FFD3A8 — the new-automation "Ad" tile). */
+  --color-tone-peach: oklch(0.894 0.075 66);
   /* Product accents the shell and lists draw (semantic names, no hex in TSX). */
   --color-switch-on: oklch(0.638 0.147 156.9);
   --color-success-tint: oklch(0.943 0.04 160.1);
@@ -914,6 +916,8 @@
     --color-tone-blush-foreground: oklch(0.874 0.073 359.3);
     --color-tone-sky: oklch(0.3 0.05 257.8);
     --color-tone-sky-foreground: oklch(0.879 0.06 257.8);
+    --color-tone-peach: oklch(0.3 0.05 66);
+    --color-tone-peach-foreground: oklch(0.894 0.075 66);
     --color-success-tint: oklch(0.3 0.045 158);
     --color-link: oklch(0.908 0.051 297.7);
     --color-link-hover: oklch(0.834 0.093 295.4);
