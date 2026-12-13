@@ -54,6 +54,16 @@ export const CONNECT_KEYS = {
     differentLogin: 'intro.differentLogin',
     differentLoginToast: 'intro.differentLoginToast',
     note: 'intro.note',
+    leadMore: 'intro.leadMore',
+    boxTitleMore: 'intro.boxTitleMore',
+    count: 'intro.count',
+  },
+  summary: {
+    connectedTo: 'summary.connectedTo',
+    connectedMeta: 'summary.connectedMeta',
+    can: 'summary.can',
+    row: (name: 'profile' | 'comments' | 'messages' | 'insights') =>
+      `summary.row.${name}`,
   },
   grant: {
     kicker: 'grant.kicker',
@@ -80,6 +90,15 @@ export const CONNECT_KEYS = {
     addNone: 'choose.addNone',
     back: 'choose.back',
     shareMore: 'choose.shareMore',
+    followers: 'choose.followers',
+    type: (type: 'business' | 'creator' | 'personal') => `choose.type.${type}`,
+    sharedLabel: 'choose.sharedLabel',
+    emptyTitle: 'choose.emptyTitle',
+    emptyBody: 'choose.emptyBody',
+    emptyReasons: 'choose.emptyReasons',
+    emptyFooter: 'choose.emptyFooter',
+    nonewTitle: 'choose.nonewTitle',
+    nonewBody: 'choose.nonewBody',
   },
   connecting: {
     kicker: 'connecting.kicker',
@@ -102,6 +121,7 @@ export const CONNECT_KEYS = {
     build: 'done.build',
     startWith: 'done.startWith',
     another: 'done.another',
+    open: 'done.open',
     close: 'done.close',
   },
   error: {

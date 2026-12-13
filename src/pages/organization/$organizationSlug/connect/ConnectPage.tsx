@@ -14,6 +14,7 @@ import {
   BottomSheetContent,
   BottomSheetTitle,
 } from '@/shared/components/BottomSheet/index.ts';
+import { useChannelAccounts } from '@/shared/hooks/useChannelAccounts/index.ts';
 import { X } from '@/shared/icons/index.ts';
 import { notify } from '@/shared/notify/index.ts';
 import { useOrganizationStore } from '@/shared/store/useOrganizationStore/index.ts';
@@ -39,6 +40,9 @@ export function ConnectPage() {
     stageHref: (stage) => connectHref(slug, stage, search.from),
     returnTo: () => connectReturnOf(slug, search.from),
   });
+  const connectedCount = useChannelAccounts().accounts.filter(
+    (account) => account.status !== 'revoked',
+  ).length;
   const closable = CLOSABLE.has(flow.stage);
   const home = `/organization/${slug}/automations`;
 
@@ -75,13 +79,16 @@ export function ConnectPage() {
             <X aria-hidden className="size-4.5" />
           </button>
         ) : null}
-        <div className="flex flex-1 flex-col justify-center overflow-y-auto px-7 pt-11 pb-[calc(1.75rem+env(safe-area-inset-bottom,0rem))] max-sm:px-4.5">
-          <ConnectStages
-            flow={flow}
-            onDifferentLogin={differentLogin}
-            onOpen={() => void navigate({ href: home })}
-            onClose={close}
-          />
+        <div className="flex flex-1 flex-col overflow-y-auto px-7 pt-11 pb-[calc(1.75rem+env(safe-area-inset-bottom,0rem))] max-sm:px-4.5">
+          <div className="my-auto w-full">
+            <ConnectStages
+              flow={flow}
+              connectedCount={connectedCount}
+              onDifferentLogin={differentLogin}
+              onOpen={() => void navigate({ href: home })}
+              onClose={close}
+            />
+          </div>
         </div>
       </BottomSheetContent>
     </BottomSheet>

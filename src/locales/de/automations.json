@@ -10,7 +10,10 @@
     "runs_one": "{{formatted}} run",
     "runs_other": "{{formatted}} runs",
     "lineRuns": "so far.",
-    "sub": "Each card shows what someone sends {{handle}} and what {{productWordmark}} sends back."
+    "sub": "Each card shows what someone sends {{handle}} and what {{productWordmark}} sends back.",
+    "subFollowers_one": "{{handle}} has {{followers}} follower. Each card shows what people send and what {{productWordmark}} sends back.",
+    "subFollowers_other": "{{handle}} has {{followers}} followers. Each card shows what people send and what {{productWordmark}} sends back.",
+    "subNoAccount": "Each card shows what people send and what {{productWordmark}} sends back."
   },
   "rail": {
     "statusMenu": "Filter by status",
@@ -47,15 +50,29 @@
     "moreTip": "More actions",
     "menuLabel": "Actions for {{name}}",
     "updated": "Updated {{ago}}",
-    "theySend": "They send",
+    "ago": {
+      "now": "just now",
+      "minutes": "{{value}}m ago",
+      "hours": "{{value}}h ago",
+      "days": "{{value}}d ago"
+    },
     "anything": "Anything",
     "theirWords": "Their words",
-    "sends": "{{productWordmark}} sends",
-    "sendsBody": "Your messages",
+    "keyword": "“{{word}}”",
+    "or": "or",
+    "aMessage": "A message",
+    "noMessageShort": "No message yet",
+    "noMessage": "No message written yet",
+    "infoMore_one": "{{text}} (+{{count}} more)",
+    "infoMore_other": "{{text}} (+{{count}} more)",
+    "infoAria": "First message: {{text}}",
     "chipDates": "Only between dates",
     "chipAnything": "Answers anything",
     "needsAttention": "Needs attention",
     "statsAria": "{{runs}} runs, {{tapped}}",
+    "followersAria_one": "{{count}} follower gained",
+    "followersAria_other": "{{count}} followers gained",
+    "noFollowStep": "no follow step",
     "tappedAria": "{{percent}}% tapped",
     "noTaps": "no taps yet",
     "runs": "runs",
@@ -193,7 +210,8 @@
     "noAccount": {
       "title": "This workspace is still being set up",
       "body": "Automations start replying once an admin connects an account.",
-      "cta": "Connect Instagram"
+      "cta": "Connect Instagram",
+      "adminBody": "Connect an Instagram account, then pick a ready-made automation. It starts replying in about a minute."
     }
   },
   "empty": {
@@ -210,6 +228,90 @@
       "health": "Nothing matches that health filter",
       "body": "Nothing here right now. Show everything, or try another search.",
       "showAll": "Show all automations"
+    }
+  },
+  "ideas": {
+    "heading": "Worth adding next",
+    "sub": "Ways to start a conversation you are not using yet on {{handle}}.",
+    "trigger": {
+      "first_message": {
+        "name": "Their first ever message",
+        "why": "Greet everyone the first time they write, once."
+      },
+      "default_reply": {
+        "name": "No other automation answered",
+        "why": "Nobody is left without a reply."
+      },
+      "story_mention": {
+        "name": "They mention you in their story",
+        "why": "Thank people who tag you in their story."
+      },
+      "ref_link": {
+        "name": "They open your link or QR code",
+        "why": "One link or QR code per campaign."
+      },
+      "starter_question": {
+        "name": "They tap a starter question",
+        "why": "Tappable questions when a chat opens."
+      },
+      "ad_message": {
+        "name": "They tap your ad",
+        "why": "Answer people who tap your ad."
+      },
+      "live_comment": {
+        "name": "They comment on your Live",
+        "why": "Reply while you are live."
+      },
+      "shared_post": {
+        "name": "They send you your post",
+        "why": "Reply when your post is sent to you."
+      },
+      "story_reply": {
+        "name": "Someone replies to your story",
+        "why": "Answer replies to your stories."
+      },
+      "comment": {
+        "name": "Someone comments",
+        "why": "Send a DM when someone comments."
+      },
+      "dm_keyword": {
+        "name": "Someone sends you a DM",
+        "why": "Answer a word people message you."
+      },
+      "ad_comment": {
+        "name": "They comment on your ad",
+        "why": "Answer comments under your ads."
+      }
+    }
+  },
+  "gettingStarted": {
+    "title": "Getting started",
+    "count": "{{done}} of {{total}} done",
+    "tour": "Show me around",
+    "hide": "Hide getting started",
+    "hidden": "Getting started hidden. It's in Help any time.",
+    "doneLabel": "Done",
+    "step": {
+      "connect": {
+        "title": "Connect Instagram",
+        "done": "Your account is in",
+        "todo": "Your account is in"
+      },
+      "live": {
+        "title": "Put an automation live",
+        "done": "One is answering now",
+        "todo": "Your first one is one tap away"
+      },
+      "inbox": {
+        "title": "Answer from the Inbox",
+        "done": "See chats that need a person",
+        "todo": "See chats that need a person"
+      },
+      "invite": {
+        "title": "Invite a teammate",
+        "done": "Share the work",
+        "todo": "Share the work"
+      }
     }
   },
   "trigger": {

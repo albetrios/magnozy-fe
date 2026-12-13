@@ -3,6 +3,7 @@ import { useTranslation } from 'react-i18next';
 
 import { ConfirmDialog } from '@/shared/components/ConfirmDialog/index.ts';
 import { Checkbox } from '@/shared/components/ui/checkbox.tsx';
+import { type AppIcon, Pause, TriangleAlert, Zap } from '@/shared/icons/index.ts';
 
 import {
   AUTOMATIONS_KEYS as KEYS,
@@ -24,9 +25,24 @@ export interface StatusConfirmProps {
 }
 
 /**
+ * The prototype's sticker per confirm (index.html `ask`): a bolt on butter for go live, resume
+ * and "can't go live yet"; pause on blush; the danger alert on blush for delete.
+ */
+const ICON_OF: Record<
+  PendingAction['kind'],
+  { icon: AppIcon; tone: 'butter' | 'blush' }
+> = {
+  goLive: { icon: Zap, tone: 'butter' },
+  resume: { icon: Zap, tone: 'butter' },
+  notReady: { icon: Zap, tone: 'butter' },
+  pause: { icon: Pause, tone: 'blush' },
+  delete: { icon: TriangleAlert, tone: 'blush' },
+};
+
+/**
  * The confirm every row action waits on (automations.md › Confirms): go live, resume, pause
- * (with "Keep sending follow-ups already on the way", on by default → `mode: keep`), delete
- * (destructive, Undo afterwards) and "can't go live yet" (opens the editor).
+ * (red, with "Keep sending follow-ups already on the way" in its own box, on by default →
+ * `mode: keep`), delete (red, Undo afterwards) and "can't go live yet" (opens the editor).
  */
 export function StatusConfirm({
   pending,
@@ -50,7 +66,10 @@ export function StatusConfirm({
     description = (
       <>
         {t(KEYS.confirm.pause.body)}
-        <span className="mt-3 flex items-center gap-2 text-sm font-semibold">
+        <span
+          data-slot="card"
+          className="bg-card text-foreground mt-3.5 flex items-center gap-3 rounded-2xl border px-4 py-3 text-sm font-semibold"
+        >
           <Checkbox
             id={keepId}
             checked={keepFollowUps}
@@ -73,7 +92,9 @@ export function StatusConfirm({
       description={description}
       confirmLabel={t(copy.action)}
       cancelLabel={'cancel' in copy ? t(copy.cancel) : undefined}
-      destructive={kind === 'delete'}
+      destructive={kind === 'delete' || kind === 'pause'}
+      icon={ICON_OF[kind].icon}
+      iconTone={ICON_OF[kind].tone}
       testIds={{ dialog: `automations-confirm-${kind}` }}
       onConfirm={onConfirm}
     />

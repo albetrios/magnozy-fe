@@ -23,6 +23,8 @@ export interface ConnectStagesProps {
   onDifferentLogin: () => void;
   onOpen: () => void;
   onClose: () => void;
+  /** Accounts already in the workspace (the intro's copy and count line). */
+  connectedCount?: number;
   /**
    * Onboarding's inline variant (L18): "Continue" on Done, "Back" on the error stage, and
    * the auto-continue line. The intro is the onboarding step's own.
@@ -41,6 +43,7 @@ export function ConnectStages({
   onDifferentLogin,
   onOpen,
   onClose,
+  connectedCount = 0,
   inline,
 }: ConnectStagesProps) {
   const { t } = useTranslation(CONNECT_NS);
@@ -63,6 +66,8 @@ export function ConnectStages({
       return (
         <ChooseStage
           accounts={flow.result?.accounts ?? []}
+          businessName={flow.result?.businessName ?? null}
+          insightsAllowed={flow.result?.insightsAllowed}
           onAdd={flow.connect}
           onBack={flow.toIntro}
           onShareMore={restart}
@@ -101,6 +106,8 @@ export function ConnectStages({
           onOpen={onOpen}
           onAnother={flow.toIntro}
           onClose={onClose}
+          businessName={flow.result?.businessName ?? null}
+          insightsAllowed={flow.result?.insightsAllowed}
           inline={inline}
         />
       );
@@ -118,6 +125,7 @@ export function ConnectStages({
       return (
         <IntroStage
           going={flow.going}
+          connectedCount={connectedCount}
           onStart={restart}
           onDifferentLogin={onDifferentLogin}
         />

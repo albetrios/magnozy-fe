@@ -1,13 +1,11 @@
 import { Outlet, useNavigate } from '@tanstack/react-router';
 import { useTranslation } from 'react-i18next';
 
-import { EmptyState, EmptyStateAction } from '@/shared/components/EmptyState/index.ts';
 import { OnboardingLandingLazy } from '@/shared/components/OnboardingLanding/index.ts';
 import { RetryError } from '@/shared/components/RetryError/index.ts';
 import { SkeletonRows } from '@/shared/components/SkeletonRows/index.ts';
 import { useCan } from '@/shared/hooks/useCan/index.ts';
 import { useChannelAccounts } from '@/shared/hooks/useChannelAccounts/index.ts';
-import { InstagramGlyph } from '@/shared/icons/index.ts';
 import { useOrganizationStore } from '@/shared/store/useOrganizationStore/index.ts';
 
 import {
@@ -15,7 +13,10 @@ import {
   AUTOMATIONS_NS,
   AUTOMATIONS_TEST_IDS,
 } from './automations.constants.ts';
+import { AutomationsHero } from './components/AutomationsHero/index.ts';
 import { AutomationsHome } from './components/AutomationsHome/index.ts';
+import { ControlRail } from './components/ControlRail/index.ts';
+import { ListEmpty } from './components/ListState/index.ts';
 import { automationHrefs } from './shared/automation-hrefs.ts';
 
 /**
@@ -62,25 +63,42 @@ function AccountGate({ base }: { base: string }) {
     );
   }
   if (!account.current) {
+    // No account yet: the list as it will look — zero hero, rail, empty card. A member who
+    // cannot connect gets the shell's "still being set up" notice (SetupNotice).
+    const connect = () => void navigate({ href: automationHrefs.connect(base) });
+    const idle = () => undefined;
     return (
-      <EmptyState
-        headingLevel={1}
-        tone="peach"
-        icon={<InstagramGlyph />}
-        title={t(KEYS.list.noAccountTitle)}
-        description={t(KEYS.list.noAccountBody)}
-        action={
-          canConnect ? (
-            <EmptyStateAction
-              icon={null}
-              data-testid={AUTOMATIONS_TEST_IDS.connect}
-              onClick={() => void navigate({ href: automationHrefs.connect(base) })}
-            >
-              {t(KEYS.list.noAccountCta)}
-            </EmptyStateAction>
-          ) : undefined
-        }
-      />
+      <>
+        <AutomationsHero live={0} runs={0} handle={null} />
+        <ControlRail
+          status={undefined}
+          health={undefined}
+          sort="newest"
+          query=""
+          counts={{ all: 0, live: 0, paused: 0, draft: 0, stopped: 0 }}
+          hasProblems={false}
+          canCreate={canConnect}
+          onStatus={idle}
+          onHealth={idle}
+          onSort={idle}
+          onQuery={idle}
+          onNew={connect}
+        />
+        <ListEmpty
+          variant="fresh"
+          title={t(KEYS.empty.freshTitle)}
+          body={canConnect ? t(KEYS.list.noAccountAdminBody) : t(KEYS.list.noAccountBody)}
+          action={
+            canConnect
+              ? {
+                  label: t(KEYS.list.noAccountCta),
+                  onClick: connect,
+                  testId: AUTOMATIONS_TEST_IDS.connect,
+                }
+              : undefined
+          }
+        />
+      </>
     );
   }
   return (

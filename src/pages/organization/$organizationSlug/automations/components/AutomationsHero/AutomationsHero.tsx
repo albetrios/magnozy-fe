@@ -6,11 +6,14 @@ import { MessageCircle, Send, Target, Zap } from '@/shared/icons/index.ts';
 
 import { AUTOMATIONS_KEYS as KEYS, AUTOMATIONS_NS } from '../../automations.constants.ts';
 
-/** Props for the automations hero: live count, run count and the account handle. */
+/** Props for the automations hero: live count, run count, the account handle and followers. */
 export interface AutomationsHeroProps {
   live: number;
   runs: number;
-  handle: string;
+  /** `@handle`, or `null` before an account is connected. */
+  handle: string | null;
+  /** The account's follower count, when Instagram shares it. */
+  followers?: number | null;
 }
 
 /**
@@ -51,13 +54,27 @@ const FLOAT_TILES = [
 /**
  * The list's status sentence (automations.md › Hero): "{n} automations are answering for you.
  * {runs} runs so far." with two tilted highlight marks, a sub line, and four decorative stickers
- * that bob in a 340×210 box on the right from `md` up (aria-hidden). The sub line uses the
- * no-insights wording — follower counts are not on the list API.
+ * that bob in a 340×210 box on the right from `md` up (aria-hidden). The sub line names the
+ * follower count when Instagram shares it, else the no-insights wording.
  */
-export function AutomationsHero({ live, runs, handle }: AutomationsHeroProps) {
+export function AutomationsHero({
+  live,
+  runs,
+  handle,
+  followers = null,
+}: AutomationsHeroProps) {
   const { t } = useTranslation(AUTOMATIONS_NS);
   const { formatNumber } = useLocaleFormat();
   const mark = 'inline-block rounded-sm px-2 text-inherit';
+  const subLine = () => {
+    if (!handle) return t(KEYS.hero.subNoAccount);
+    if (followers === null) return t(KEYS.hero.sub, { handle });
+    return t(KEYS.hero.subFollowers, {
+      handle,
+      count: followers,
+      followers: formatNumber(followers),
+    });
+  };
   return (
     <header className="relative mb-2 ps-4 pt-6 md:pt-10 md:pb-1">
       <div className="md:max-w-[min(56.25rem,calc(100%-20.625rem))]">
@@ -83,7 +100,7 @@ export function AutomationsHero({ live, runs, handle }: AutomationsHeroProps) {
           {t(KEYS.hero.lineRuns)}
         </h1>
         <p className="text-muted-foreground mt-3.5 max-w-[32.5rem] text-[0.96875rem] leading-normal">
-          {t(KEYS.hero.sub, { handle })}
+          {subLine()}
         </p>
       </div>
       <div

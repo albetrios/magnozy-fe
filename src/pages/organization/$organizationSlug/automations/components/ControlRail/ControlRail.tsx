@@ -11,6 +11,7 @@ import {
 } from '@/shared/components/ui/dropdown-menu.tsx';
 import {
   ArrowUpDown,
+  Check,
   ChevronDown,
   HeartPulse,
   Plus,
@@ -55,6 +56,41 @@ export interface ControlRailProps {
 }
 
 /**
+ * Each status's look in the control and its menu (H:1950 status menu): the dot, the count
+ * pill, and the control's fill once that status is picked.
+ */
+const STATUS_LOOK: Record<
+  StatusFilter | 'all',
+  { dot: string; pill: string; on: string }
+> = {
+  all: {
+    dot: 'border-[1.5px] border-tone-lavender-foreground',
+    pill: 'bg-tone-lavender text-tone-lavender-foreground',
+    on: 'bg-tone-lavender text-tone-lavender-foreground',
+  },
+  live: {
+    dot: 'bg-success',
+    pill: 'bg-tone-mint text-tone-mint-foreground',
+    on: 'bg-tone-mint text-tone-mint-foreground',
+  },
+  paused: {
+    dot: 'bg-tone-butter-dot',
+    pill: 'bg-tone-butter text-tone-butter-foreground',
+    on: 'bg-tone-butter text-tone-butter-foreground',
+  },
+  draft: {
+    dot: 'border-[1.5px] border-foreground',
+    pill: 'bg-tone-blush text-tone-blush-foreground',
+    on: 'bg-tone-lavender text-tone-lavender-foreground',
+  },
+  stopped: {
+    dot: 'bg-destructive',
+    pill: 'bg-tone-lavender text-tone-lavender-foreground',
+    on: 'bg-tone-blush text-tone-blush-foreground',
+  },
+};
+
+/**
  * The list's control rail (automations.md › Control rail, H:1950): status dropdown with
  * counts and a clear ×, the health and sort icon-selects (44×44, a native select inside), the
  * search, and "New automation" (butter CTA with the hard shadow). Every value lives in the URL.
@@ -79,7 +115,7 @@ export function ControlRail(props: ControlRailProps) {
         className={cn(
           'flex h-11 min-w-33 items-center rounded-md border shadow-(--elevation-control) transition-colors duration-180',
           status
-            ? 'bg-tone-lavender text-tone-lavender-foreground border-transparent'
+            ? cn(STATUS_LOOK[status].on, 'border-foreground border-[1.5px]')
             : 'bg-card',
         )}
       >
@@ -93,15 +129,19 @@ export function ControlRail(props: ControlRailProps) {
             >
               <span
                 aria-hidden
+                data-slot="pill"
                 className={cn(
                   'size-2 shrink-0 rounded-full',
-                  status ? 'bg-tone-lavender-foreground' : 'bg-tone-lavender',
+                  STATUS_LOOK[status ?? 'all'].dot,
                 )}
               />
               <span>{statusLabel}</span>{' '}
               <span
                 data-slot="pill"
-                className="bg-tone-lavender text-tone-lavender-foreground rounded-full px-2 font-mono text-[0.71875rem] leading-5 font-semibold"
+                className={cn(
+                  'bg-card/70 rounded-full px-2 font-mono text-[0.71875rem] leading-5 font-semibold',
+                  !status && STATUS_LOOK.all.pill,
+                )}
               >
                 {counts[status ?? 'all']}
               </span>
@@ -119,7 +159,7 @@ export function ControlRail(props: ControlRailProps) {
           <DropdownMenuContent
             align="start"
             aria-label={t(KEYS.rail.statusMenu)}
-            className="w-50 rounded-xl p-1"
+            className="w-52.5 rounded-2xl p-1.5"
           >
             <DropdownMenuRadioGroup
               value={status ?? 'all'}
@@ -132,11 +172,27 @@ export function ControlRail(props: ControlRailProps) {
                   key={value}
                   value={value}
                   data-testid={IDS.statusOption(value)}
+                  className="group/status data-[state=checked]:border-primary data-[state=checked]:bg-tone-lavender/40 min-h-9.5 gap-2.5 rounded-xl border border-transparent ps-3 pe-2.5 text-[0.84375rem] font-medium [&>span:first-child]:hidden"
                 >
+                  <span
+                    aria-hidden
+                    data-slot="pill"
+                    className={cn('size-2 shrink-0 rounded-full', STATUS_LOOK[value].dot)}
+                  />
                   <span className="flex-1">{t(KEYS.rail.status(value))}</span>
-                  <span className="text-muted-foreground font-mono text-xs">
+                  <span
+                    data-slot="pill"
+                    className={cn(
+                      'min-w-5.5 rounded-full px-1.5 text-center font-mono text-[0.71875rem] leading-5 font-semibold',
+                      STATUS_LOOK[value].pill,
+                    )}
+                  >
                     {counts[value]}
                   </span>
+                  <Check
+                    aria-hidden
+                    className="size-3.5 opacity-0 group-data-[state=checked]/status:opacity-100"
+                  />
                 </DropdownMenuRadioItem>
               ))}
             </DropdownMenuRadioGroup>

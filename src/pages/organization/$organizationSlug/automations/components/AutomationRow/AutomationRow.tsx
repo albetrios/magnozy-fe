@@ -11,18 +11,30 @@ import {
   DropdownMenuTrigger,
 } from '@/shared/components/ui/dropdown-menu.tsx';
 import { useLocaleFormat } from '@/shared/hooks/useLocaleFormat/index.ts';
-import { Copy, MoreHorizontal, Pause, Play, Trash } from '@/shared/icons/index.ts';
+import {
+  ArrowRight,
+  Copy,
+  Info,
+  MoreHorizontal,
+  Pause,
+  Play,
+  Trash,
+} from '@/shared/icons/index.ts';
 
 import {
   AUTOMATIONS_KEYS as KEYS,
   AUTOMATIONS_NS,
   AUTOMATIONS_TEST_IDS as IDS,
 } from '../../automations.constants.ts';
-import { tappedPercentOf, toggleActionOf } from '../../automations.model.ts';
+import { agoOf, tappedPercentOf, toggleActionOf } from '../../automations.model.ts';
 import {
   type AutomationRow as Row,
   displayStatusOf,
 } from '../../shared/automation-contracts.ts';
+import {
+  type AutomationSummary,
+  automationSummaryOf,
+} from '../../shared/automation-summary.fixture.ts';
 import { StatusPill } from '../../shared/components/StatusPill/index.ts';
 import { triggerLook } from '../../shared/trigger-catalog.ts';
 
@@ -60,6 +72,9 @@ export interface AutomationRowProps {
   onDelete: () => void;
 }
 
+/** Pure: the sign a gained-followers count prints with (`+` when above zero). */
+const signOf = (value: number) => (value > 0 ? '+' : '');
+
 /**
  * One automation as a card row (automations.md › Data display): thumb · name + meta ·
  * summary · stats · status · ⋯. A grid of six columns from 1181px, narrower to 1000px, then
@@ -77,7 +92,7 @@ export function AutomationRow({
   onDelete,
 }: AutomationRowProps) {
   const { t } = useTranslation(AUTOMATIONS_NS);
-  const { formatRelativeTime, formatNumber } = useLocaleFormat();
+  const { formatNumber } = useLocaleFormat();
   const { tone, icon: TriggerIcon } = triggerLook(row.triggerType);
   const status = displayStatusOf(row);
   const toggle = toggleActionOf(row);
@@ -89,6 +104,15 @@ export function AutomationRow({
   });
   const tappedPercent = tappedPercentOf(row);
   const tapped = tappedPercent === null ? null : `${formatNumber(tappedPercent)}%`;
+  const summary = automationSummaryOf(row);
+  const followers =
+    summary.followersGained === null
+      ? null
+      : `${signOf(summary.followersGained)}${formatNumber(summary.followersGained, {
+          notation: 'compact',
+          maximumFractionDigits: 1,
+        })}`;
+  const ago = agoOf(row.updatedAt);
   const extras = [
     row.hasWindow ? t(KEYS.row.chipDates) : null,
     row.answersAnything ? t(KEYS.row.chipAnything) : null,
@@ -135,7 +159,12 @@ export function AutomationRow({
         <div className="text-muted-foreground mt-0.5 flex min-w-0 flex-wrap items-center gap-x-2 gap-y-1 text-xs">
           <span className="truncate">
             {t(KEYS.trigger.where(row.triggerType))} ·{' '}
-            {t(KEYS.row.updated, { ago: formatRelativeTime(row.updatedAt) })}
+            {t(KEYS.row.updated, {
+              ago: t(KEYS.row.ago(ago.unit), {
+                count: ago.value,
+                value: formatNumber(ago.value),
+              }),
+            })}
           </span>
           {row.health === 'degraded' ? (
             <span
@@ -153,20 +182,29 @@ export function AutomationRow({
         ) : null}
       </div>
 
-      <RowSummary row={row} tone={tone} extras={extras} />
+      <RowSummary row={row} tone={tone} extras={extras} summary={summary} />
 
       <div
         role="group"
         aria-label={t(KEYS.row.statsAria, {
-          runs: row.runsStarted,
-          tapped: tapped
-            ? t(KEYS.row.tappedAria, { percent: tapped })
-            : t(KEYS.row.noTaps),
+          runs,
+          followers:
+            summary.followersGained === null
+              ? t(KEYS.row.noFollowStep)
+              : t(KEYS.row.followersAria, { count: summary.followersGained }),
+          tapped:
+            tappedPercent === null
+              ? t(KEYS.row.noTaps)
+              : t(KEYS.row.tappedAria, { percent: formatNumber(tappedPercent) }),
         })}
         className="flex items-center justify-end gap-1 [grid-area:stats] max-[999px]:justify-start max-md:border-t max-md:border-dashed max-md:pt-2.5"
       >
         <Stat value={runs} label={t(KEYS.row.runs)} />
-        <Stat value={t(KEYS.row.empty)} label={t(KEYS.row.followers)} empty />
+        <Stat
+          value={followers ?? t(KEYS.row.empty)}
+          label={t(KEYS.row.followers)}
+          empty={followers === null}
+        />
         <Stat
           value={tapped ?? t(KEYS.row.empty)}
           label={t(KEYS.row.tapped)}
@@ -281,45 +319,73 @@ function Stat({
   );
 }
 
-/** The row's two bubbles — what they send, what meepzo sends — and its chips. */
+/**
+ * The row's one line of meaning (automations.md › Row anatomy, dense rows H:289–297): the
+ * words they send as a chip in the trigger's colour → the message summary (its first button)
+ * → an info button whose tip is the first message ("+{n} more" when several).
+ */
 function RowSummary({
   row,
   tone,
   extras,
+  summary,
 }: {
   row: Row;
   tone: keyof typeof TONE_CLASSES;
   extras: string[];
+  summary: AutomationSummary;
 }) {
   const { t } = useTranslation(AUTOMATIONS_NS);
+  let words = t(KEYS.row.theirWords);
+  if (row.answersAnything) words = t(KEYS.row.anything);
+  else if (summary.keywords.length > 0) {
+    words = summary.keywords
+      .map((word) => t(KEYS.row.keyword, { word }))
+      .join(` ${t(KEYS.row.or)} `);
+  }
+  const message =
+    summary.firstButton ??
+    (summary.firstMessage ? t(KEYS.row.aMessage) : t(KEYS.row.noMessageShort));
+  let tip = t(KEYS.row.noMessage);
+  if (summary.firstMessage) {
+    tip =
+      summary.moreMessages > 0
+        ? t(KEYS.row.infoMore, {
+            text: summary.firstMessage,
+            count: summary.moreMessages,
+          })
+        : summary.firstMessage;
+  }
   return (
-    <div className="flex min-w-0 items-center gap-2.5 [grid-area:sum]">
-      <div
+    <div className="flex min-w-0 flex-wrap items-center gap-x-2.5 gap-y-1.5 [grid-area:sum] min-[1000px]:flex-nowrap">
+      <span
+        data-slot="pill"
         className={cn(
-          'min-w-0 shrink rounded-2xl rounded-bl-xs px-3 py-2',
-          TONE_CLASSES[tone].surface,
+          'border-foreground/15 min-w-0 shrink truncate rounded-full border px-3 py-1 text-[0.84375rem] font-semibold',
+          TONE_CLASSES[tone].bg,
+          'text-foreground',
         )}
       >
-        <div className="font-mono text-[0.65625rem] tracking-[.08em] uppercase">
-          {t(KEYS.trigger.caption(row.triggerType))}
-        </div>
-        <div className="truncate text-[0.84375rem] font-semibold">
-          {row.answersAnything ? t(KEYS.row.anything) : t(KEYS.row.theirWords)}
-        </div>
-      </div>
+        {words}
+      </span>
+      <ArrowRight aria-hidden className="text-muted-foreground size-3.5 shrink-0" />
       <span
-        aria-hidden
-        data-slot="pill"
-        className="bg-border h-0.5 w-4 shrink-0 rounded-full"
-      />
-      <div className="bg-foreground text-background min-w-0 shrink rounded-2xl rounded-br-xs px-3 py-2">
-        <div className="font-mono text-[0.65625rem] tracking-[.08em] uppercase opacity-70">
-          {t(KEYS.row.sends)}
-        </div>
-        <div className="truncate text-[0.84375rem] font-bold">
-          {t(KEYS.row.sendsBody)}
-        </div>
-      </div>
+        className={cn(
+          'min-w-0 shrink truncate text-sm font-semibold',
+          !summary.firstMessage && 'text-muted-foreground',
+        )}
+      >
+        {message}
+      </span>
+      <button
+        type="button"
+        aria-label={t(KEYS.row.infoAria, { text: tip })}
+        title={tip}
+        data-slot="icon-button"
+        className="text-muted-foreground hover:bg-foreground/8 hover:text-foreground relative z-10 flex size-8 shrink-0 cursor-help items-center justify-center rounded-lg"
+      >
+        <Info aria-hidden className="size-4" />
+      </button>
       {extras.length > 0 ? (
         <span className="text-muted-foreground hidden truncate text-xs min-[1181px]:inline">
           {extras.join(' · ')}

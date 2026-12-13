@@ -1,4 +1,8 @@
+import { z } from 'zod';
+
+import { API_BASE_PATH } from '@/core/config/constants.ts';
 import { api, buildApiPath } from '@/core/http/api.ts';
+import { apiClient } from '@/core/http/fetch-client.ts';
 import { fetchAllPages } from '@/shared/api/fetch-all-pages.ts';
 
 import {
@@ -26,6 +30,7 @@ export const automationKeys = {
     ['automations', 'list', accountId, sort] as const,
   one: (automationId: string) => ['automations', 'one', automationId] as const,
   problems: (accountId: string) => ['automations', 'problems', accountId] as const,
+  followers: (accountId: string) => ['automations', 'followers', accountId] as const,
 };
 
 /**
@@ -119,4 +124,20 @@ export async function retryFailedMessages(
     body: {},
     idempotencyKey,
   });
+}
+
+/** The Instagram part of `GET /app/social/channel-accounts/{id}` the hero reads. */
+const accountFollowersWire = z.object({
+  instagram: z.object({ followers_count: z.number().nullable() }).nullable(),
+});
+
+/**
+ * The account's follower count for the hero's sub line (`GET /app/social/channel-accounts/
+ * {id}`); `null` when Instagram did not share it.
+ */
+export async function getAccountFollowers(accountId: string): Promise<number | null> {
+  const res = await apiClient.get<unknown>(
+    `${API_BASE_PATH}/app/social/channel-accounts/${encodeURIComponent(accountId)}`,
+  );
+  return accountFollowersWire.parse(res.data).instagram?.followers_count ?? null;
 }

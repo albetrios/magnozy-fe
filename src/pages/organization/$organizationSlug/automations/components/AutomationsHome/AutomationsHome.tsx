@@ -2,10 +2,16 @@ import { useNavigate, useSearch } from '@tanstack/react-router';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
-import type { ChannelAccount } from '@/shared/api/channel-accounts-contracts.ts';
+import {
+  atHandle,
+  type ChannelAccount,
+} from '@/shared/api/channel-accounts-contracts.ts';
+import { settingsHash } from '@/shared/components/SettingsModal/settings-hash-grammar.ts';
 import { useAppQuery } from '@/shared/hooks/useAppQuery/index.ts';
 import { useMediaQuery } from '@/shared/hooks/useMediaQuery/index.ts';
+import { useMembers } from '@/shared/hooks/useMembers/index.ts';
 import { notify } from '@/shared/notify/index.ts';
+import { useOnboardingStore } from '@/shared/store/useOnboardingStore/index.ts';
 
 import {
   AUTOMATIONS_KEYS as KEYS,
@@ -16,6 +22,7 @@ import {
   emptyReason,
   filterRows,
   heroNumbers,
+  ideasFor,
   SERVER_SORT,
   statusCounts,
 } from '../../automations.model.ts';
@@ -27,6 +34,7 @@ import { useProblemFix } from '../../hooks/useProblemFix/index.ts';
 import { type RowActionsAccess, useRowActions } from '../../hooks/useRowActions/index.ts';
 import {
   automationKeys,
+  getAccountFollowers,
   listAutomations,
   listHealthProblems,
 } from '../../shared/automation-api.ts';
@@ -34,9 +42,14 @@ import { automationHrefs } from '../../shared/automation-hrefs.ts';
 import { AutomationRow } from '../AutomationRow/index.ts';
 import { AutomationsHero } from '../AutomationsHero/index.ts';
 import { ControlRail } from '../ControlRail/index.ts';
+import {
+  GettingStarted,
+  type GettingStartedStep,
+} from '../GettingStarted/GettingStarted.tsx';
 import { ListState } from '../ListState/index.ts';
 import { ProblemsBanner } from '../ProblemsBanner/index.ts';
 import { StatusConfirm } from '../StatusConfirm/index.ts';
+import { WorthAddingNext } from '../WorthAddingNext/index.ts';
 
 /** Swipe rows below the wide-row breakpoint on touch screens (automations.md › Card rows ≤999). */
 const SWIPE_QUERY = '(max-width: 62.4375rem) and (pointer: coarse)';
@@ -67,6 +80,7 @@ export function AutomationsHome({ account, base, access }: AutomationsHomeProps)
   const sort = search.sort ?? 'newest';
   const swipe = useMediaQuery(SWIPE_QUERY, false);
   const [problemsHidden, setProblemsHidden] = useState(false);
+  const handle = atHandle(account) ?? account.handle;
 
   const list = useAppQuery({
     queryKey: automationKeys.list(account.id, SERVER_SORT[sort]),
@@ -77,6 +91,13 @@ export function AutomationsHome({ account, base, access }: AutomationsHomeProps)
     queryKey: automationKeys.problems(account.id),
     queryFn: () => listHealthProblems(account.id),
     notifyOnError: false,
+  });
+
+  const followers = useAppQuery({
+    queryKey: automationKeys.followers(account.id),
+    queryFn: () => getAccountFollowers(account.id),
+    notifyOnError: false,
+    staleTime: 5 * 60_000,
   });
 
   const rows = list.data ?? [];
@@ -111,7 +132,22 @@ export function AutomationsHome({ account, base, access }: AutomationsHomeProps)
 
   return (
     <>
-      <AutomationsHero live={hero.live} runs={hero.runs} handle={account.handle} />
+      <AutomationsHero
+        live={hero.live}
+        runs={hero.runs}
+        handle={handle}
+        followers={followers.data ?? null}
+      />
+      <GettingStartedSlot
+        accountId={account.id}
+        live={hero.live > 0}
+        onStep={(step) => {
+          if (step === 'connect') go(automationHrefs.connect(base));
+          else if (step === 'live') openNew();
+          else if (step === 'inbox') go(`${base}/inbox`);
+          else void navigate({ to: '.', hash: settingsHash('organization', 'members') });
+        }}
+      />
       {problemsHidden ? null : (
         <ProblemsBanner
           problems={problems}
@@ -166,6 +202,13 @@ export function AutomationsHome({ account, base, access }: AutomationsHomeProps)
           ))}
         </ul>
       </ListState>
+      {list.status === 'success' && rows.length > 0 && !search.q ? (
+        <WorthAddingNext
+          ideas={ideasFor(rows)}
+          handle={handle}
+          onPick={(trigger) => go(automationHrefs.draft(base, trigger))}
+        />
+      ) : null}
       <StatusConfirm
         pending={rowActions.pending}
         keepFollowUps={rowActions.keepFollowUps}
@@ -174,5 +217,80 @@ export function AutomationsHome({ account, base, access }: AutomationsHomeProps)
         onConfirm={rowActions.confirm}
       />
     </>
+  );
+}
+
+/** Where the getting-started card's "hidden" choice is kept, per account. */
+const gettingStartedKey = (accountId: string) =>
+  `meepzo.gettingStarted.hidden.${accountId}`;
+
+function readHidden(accountId: string): boolean {
+  try {
+    return globalThis.localStorage?.getItem(gettingStartedKey(accountId)) === '1';
+  } catch {
+    return false;
+  }
+}
+
+/**
+ * The getting-started card, right after onboarding until hidden (automations.md › Getting
+ * started card). "Answer from the Inbox" has no server record yet.
+ */
+function GettingStartedSlot({
+  accountId,
+  live,
+  onStep,
+}: {
+  accountId: string;
+  live: boolean;
+  onStep: (step: GettingStartedStep) => void;
+}) {
+  const onboarded = useOnboardingStore((state) => state.completed);
+  const [hidden, setHidden] = useState(() => readHidden(accountId));
+  if (!onboarded || hidden) return null;
+  return (
+    <GettingStartedCard
+      live={live}
+      onStep={onStep}
+      onHide={() => {
+        try {
+          globalThis.localStorage?.setItem(gettingStartedKey(accountId), '1');
+        } catch {
+          // Private mode: the card stays hidden for this visit only.
+        }
+        setHidden(true);
+      }}
+    />
+  );
+}
+
+function GettingStartedCard({
+  live,
+  onStep,
+  onHide,
+}: {
+  live: boolean;
+  onStep: (step: GettingStartedStep) => void;
+  onHide: () => void;
+}) {
+  const { t } = useTranslation(AUTOMATIONS_NS);
+  const setLanding = useOnboardingStore((state) => state.setLanding);
+  const members = useMembers();
+  return (
+    <GettingStarted
+      done={{
+        connect: true,
+        live,
+        // REPLACE_WITH_API: GET /api/v1/app/onboarding/checklist — no record of a first Inbox reply yet.
+        inbox: false,
+        invite: members.rows.length > 1,
+      }}
+      onStep={onStep}
+      onTour={() => setLanding({ kind: 'welcome' })}
+      onHide={() => {
+        onHide();
+        notify.info(t(KEYS.gettingStarted.hidden));
+      }}
+    />
   );
 }

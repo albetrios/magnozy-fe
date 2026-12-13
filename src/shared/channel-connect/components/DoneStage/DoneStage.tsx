@@ -1,17 +1,25 @@
 import type { ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 
-import { TONE_CLASSES } from '@/shared/app/app-tones.ts';
+import { cn } from '@/lib/utils.ts';
 import {
   CONNECT_KEYS as KEYS,
   CONNECT_NS,
   CONNECT_TEST_IDS as IDS,
 } from '@/shared/channel-connect/channel-connect.constants.ts';
-import { StageHeader } from '@/shared/channel-connect/components/StageHeader/index.ts';
+import {
+  avatarTintOf,
+  initialsOf,
+} from '@/shared/channel-connect/components/ChooseStage/account-avatar.ts';
+import { AccountAvatar } from '@/shared/channel-connect/components/ChooseStage/AccountRow.tsx';
+import { PermissionSummary } from '@/shared/channel-connect/components/PermissionSummary/index.ts';
 import type { PickResult } from '@/shared/channel-connect/connect-api.ts';
 import { handleOf, pickSummary } from '@/shared/channel-connect/connect-model.ts';
-import { Button } from '@/shared/components/ui/button.tsx';
-import { Check } from '@/shared/icons/index.ts';
+import {
+  CONNECT_CTA_CLASS,
+  CONNECT_SECONDARY_CLASS,
+} from '@/shared/channel-connect/connect-styles.ts';
+import { Check, Plus } from '@/shared/icons/index.ts';
 
 /**
  * Props for the connect flow's Done stage: the accounts picked or reconnected, those
@@ -26,6 +34,9 @@ export interface DoneStageProps {
   onOpen: () => void;
   onAnother: () => void;
   onClose: () => void;
+  /** The Meta business the login connected to, for the permissions summary. */
+  businessName?: string | null;
+  insightsAllowed?: boolean;
   /**
    * Onboarding's inline variant (connect-instagram.md › inline): one "Continue" in place of
    * the build button, no "Connect another" / "Done", and its auto-continue line under it.
@@ -45,7 +56,82 @@ function skippedKey(result: PickResult['result']): string {
 const nameOf = (item: PickResult) =>
   handleOf({ username: item.handle, providerAccountId: item.providerAccountId });
 
-/** Done: what was added (and not), then build, connect another, or close. */
+/** The 104px hero: the one account's initials (or "+N") in a ringed disc with a check badge. */
+function DoneHero({ handle, count }: { handle: string; count: number }) {
+  const one = count === 1 && handle !== '';
+  const label = count > 1 ? `+${count}` : initialsOf(handle);
+  const tint = one ? avatarTintOf(handle) : 'bg-tone-mint text-tone-mint-foreground';
+  return (
+    <span aria-hidden className="relative mx-auto block size-26">
+      <span
+        data-slot="pill"
+        className="from-tone-lavender via-tone-blush to-tone-butter absolute inset-0 rounded-full bg-conic"
+      />
+      <span
+        data-slot="pill"
+        className={cn(
+          'border-card absolute inset-1.5 flex items-center justify-center rounded-full border-4 text-3xl font-extrabold',
+          tint,
+        )}
+      >
+        {label}
+      </span>
+      <span
+        data-slot="pill"
+        className="bg-success text-success-foreground border-card absolute end-0 bottom-0 flex size-8 items-center justify-center rounded-full border-3"
+      >
+        <Check className="size-4" />
+      </span>
+    </span>
+  );
+}
+
+/** The added accounts, each with its initials, "Connected" and (in the sheet) Open. */
+function AddedList({
+  added,
+  onOpen,
+}: {
+  added: readonly PickResult[];
+  onOpen?: () => void;
+}) {
+  const { t } = useTranslation(CONNECT_NS);
+  return (
+    <ul className="flex flex-col gap-2">
+      {added.map((item) => (
+        <li
+          key={item.providerAccountId}
+          data-slot="card"
+          className="bg-card flex items-center gap-3 rounded-2xl border px-3.5 py-2.5"
+        >
+          <AccountAvatar handle={nameOf(item)} />
+          <span className="min-w-0 flex-1">
+            <span className="block text-[0.90625rem] font-bold break-words">
+              {nameOf(item)}
+            </span>
+            <span className="text-success block text-[0.78125rem] font-semibold">
+              {t(KEYS.done.connected)}
+            </span>
+          </span>
+          {onOpen ? (
+            <button
+              type="button"
+              onClick={onOpen}
+              className={cn(CONNECT_SECONDARY_CLASS, 'min-h-9 px-3 text-[0.8125rem]')}
+            >
+              {t(KEYS.done.open)}
+            </button>
+          ) : null}
+        </li>
+      ))}
+    </ul>
+  );
+}
+
+/**
+ * Done (connect-instagram.md › Done stage): the ringed hero, title and sub, what meepzo can
+ * do, the added accounts (each with Open), the muted "Not added" box, then the butter build
+ * button with "Done" — or onboarding's one "Continue".
+ */
 export function DoneStage({
   picked,
   reconnected,
@@ -53,6 +139,8 @@ export function DoneStage({
   onOpen,
   onAnother,
   onClose,
+  businessName = null,
+  insightsAllowed,
   inline,
 }: DoneStageProps) {
   const { t } = useTranslation(CONNECT_NS);
@@ -67,6 +155,8 @@ export function DoneStage({
     title = t(KEYS.done.titleOne, { handle: nameOf(first) });
     sub = t(KEYS.done.subOne);
   }
+  const heroHandle = first ? nameOf(first) : '';
+  const notAdded = skipped.length + later.length;
 
   return (
     <div
@@ -76,35 +166,33 @@ export function DoneStage({
       onMouseEnter={inline?.onHold}
       onFocus={inline?.onHold}
     >
-      <StageHeader
-        kicker={t(KEYS.done.connected)}
-        title={title}
-        lead={sub}
-        icon={<Check />}
-        tint={TONE_CLASSES.mint.surface}
-      />
-      {added.length > 1 ? (
-        <ul className="flex flex-col gap-1.5 text-sm">
-          {added.map((item) => (
-            <li
-              key={item.providerAccountId}
-              className="flex items-center gap-2 font-semibold"
-            >
-              <Check aria-hidden className="text-success size-4" />
-              {nameOf(item)}
-            </li>
-          ))}
-        </ul>
+      <div className="flex flex-col items-center gap-3 text-center">
+        <DoneHero handle={heroHandle} count={added.length} />
+        <p className="text-muted-foreground font-mono text-[0.6875rem] tracking-[.08em] uppercase">
+          {t(KEYS.done.connected)}
+        </p>
+        <h2 className="font-heading text-2xl leading-tight font-extrabold tracking-[-0.035em] text-balance">
+          {title}
+        </h2>
+        <p className="text-muted-foreground max-w-sm text-sm leading-relaxed">{sub}</p>
+      </div>
+      {added.length > 0 ? (
+        <PermissionSummary
+          businessName={businessName}
+          insightsAllowed={insightsAllowed}
+        />
       ) : null}
-      {skipped.length + later.length > 0 ? (
-        <div className="text-[0.8125rem]">
-          <p className="font-semibold">
-            {t(KEYS.done.notAdded, { count: skipped.length + later.length })}
-          </p>
-          <ul className="text-muted-foreground mt-1 flex flex-col gap-1">
+      {added.length > 1 ? (
+        <AddedList added={added} onOpen={inline ? undefined : onOpen} />
+      ) : null}
+      {notAdded > 0 ? (
+        <div className="bg-muted/70 rounded-2xl px-4 py-3 text-[0.8125rem]">
+          <p className="font-bold">{t(KEYS.done.notAdded, { count: notAdded })}</p>
+          <ul className="text-muted-foreground mt-1.5 flex flex-col gap-1">
             {skipped.map((item) => (
               <li key={item.providerAccountId}>
-                {nameOf(item)} · {t(skippedKey(item.result))}
+                <span className="text-foreground font-semibold">{nameOf(item)}</span> ·{' '}
+                {t(skippedKey(item.result))}
               </li>
             ))}
             {later.map((id) => (
@@ -115,48 +203,49 @@ export function DoneStage({
       ) : null}
       {inline ? (
         <div className="flex flex-col gap-3">
-          <Button
+          <button
             type="button"
             data-testid={IDS.doneOpen}
             onClick={onOpen}
-            className="min-h-12 rounded-xl"
+            className={CONNECT_CTA_CLASS}
           >
             {inline.continueLabel}
-          </Button>
+          </button>
           {inline.status}
         </div>
       ) : (
-        <div className="flex flex-wrap gap-2">
-          {first ? (
-            <Button
+        <div className="flex flex-col items-center gap-2.5">
+          <div className="flex w-full flex-wrap justify-center gap-2.5 max-sm:flex-col">
+            {first ? (
+              <button
+                type="button"
+                data-testid={IDS.doneOpen}
+                onClick={onOpen}
+                className={CONNECT_CTA_CLASS}
+              >
+                <Plus aria-hidden className="size-4" />
+                {added.length === 1
+                  ? t(KEYS.done.build)
+                  : t(KEYS.done.startWith, { handle: nameOf(first) })}
+              </button>
+            ) : null}
+            <button
               type="button"
-              data-testid={IDS.doneOpen}
-              onClick={onOpen}
-              className="min-h-12 rounded-xl"
+              data-testid={IDS.doneClose}
+              onClick={onClose}
+              className={CONNECT_SECONDARY_CLASS}
             >
-              {added.length === 1
-                ? t(KEYS.done.build)
-                : t(KEYS.done.startWith, { handle: nameOf(first) })}
-            </Button>
-          ) : null}
-          <Button
+              {t(KEYS.done.close)}
+            </button>
+          </div>
+          <button
             type="button"
-            variant="outline"
             data-testid={IDS.doneAnother}
             onClick={onAnother}
-            className="min-h-11 rounded-xl"
+            className="text-foreground min-h-7 text-[0.8125rem] font-semibold underline underline-offset-3"
           >
             {t(KEYS.done.another)}
-          </Button>
-          <Button
-            type="button"
-            variant="outline"
-            data-testid={IDS.doneClose}
-            onClick={onClose}
-            className="min-h-11 rounded-xl"
-          >
-            {t(KEYS.done.close)}
-          </Button>
+          </button>
         </div>
       )}
     </div>

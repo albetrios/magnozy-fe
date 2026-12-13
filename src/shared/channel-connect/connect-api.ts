@@ -8,6 +8,15 @@ export interface SharedAccount {
   username: string | null;
   pictureUrl: string | null;
   state: 'connected_here' | 'connected_elsewhere' | 'free';
+  /**
+   * What the row's sub line and pill show when known (connect-instagram.md › Data display).
+   * meepzo-be's callback does not answer these yet (REPLACE_WITH_API: POST
+   * /api/v1/app/social/channel-connections/meta/callback → `accounts[].account_type`,
+   * `name`, `followers_count`); rows without them show the handle and reason only.
+   */
+  accountType?: 'business' | 'creator' | 'personal';
+  displayName?: string | null;
+  followers?: number | null;
 }
 
 /** What the callback answered. */
@@ -16,6 +25,13 @@ export interface ConnectResult {
   connectionId: string | null;
   accounts: SharedAccount[];
   reconnectedCount: number;
+  /**
+   * The Meta business the login connected to and whether insights were allowed — the
+   * "Connected to {business}" summary. Not in the callback's answer yet (REPLACE_WITH_API:
+   * `channel_connection.business_name`, `granted_permissions`); `undefined` hides them.
+   */
+  businessName?: string | null;
+  insightsAllowed?: boolean;
 }
 
 /** One account's pick result. */

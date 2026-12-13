@@ -105,7 +105,9 @@ export function StartPicker({
     row?.scrollIntoView?.({ block: 'nearest' });
   };
 
-  const who = handle ?? t(KEYS.noAccount);
+  // The header names the account as the screens print it (`@nora.atelier`).
+  let who = t(KEYS.noAccount);
+  if (handle) who = handle.startsWith('@') ? handle : `@${handle}`;
   const textOf = (option: StartOption) =>
     [
       t(KEYS.placeTab(option.place)),
@@ -134,11 +136,11 @@ export function StartPicker({
           title={t(KEYS.closeTip)}
           data-testid={IDS.close}
           data-slot="icon-button"
-          className="bg-muted hover:bg-accent absolute end-4 top-5 z-10 flex size-10 items-center justify-center rounded-md max-md:size-11"
+          className="text-foreground hover:bg-foreground/8 absolute end-4 top-5 z-10 flex size-10 items-center justify-center rounded-md max-md:size-11"
         >
           <X aria-hidden className="size-4.25" />
         </button>
-        <header className="border-border flex flex-wrap items-center gap-x-4.5 gap-y-2.5 border-b ps-4 pe-16 pt-6 pb-4 md:ps-6 md:pe-18">
+        <header className="border-border flex flex-wrap items-center gap-x-4.5 gap-y-2.5 border-b ps-4 pe-16 pt-5 pb-4 md:ps-6 md:pe-18">
           <div className="min-w-0">
             <BottomSheetTitle className="text-xl leading-tight font-extrabold tracking-[-.04em]">
               {t(KEYS.title)}

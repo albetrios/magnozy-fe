@@ -17,6 +17,10 @@ import {
   splitPick,
 } from '@/shared/channel-connect/connect-model.ts';
 import {
+  connectPreviewEnabled,
+  previewSeedOf,
+} from '@/shared/channel-connect/connect-preview.ts';
+import {
   type ConnectReturn,
   stashConnectReturn,
 } from '@/shared/channel-connect/connect-return.ts';
@@ -80,20 +84,29 @@ export function useConnectFlow({
   const storeOrganizationId = useOrganizationStore((state) => state.organizationId);
   const organizationId = organizationIdOption ?? storeOrganizationId;
   const selectAccount = useChannelAccountStore((state) => state.selectAccount);
-  const [result, setResult] = useState<ConnectResult | null>(null);
-  const [connecting, setConnecting] = useState<string[]>([]);
-  const [picked, setPicked] = useState<PickResult[]>([]);
-  const [later, setLater] = useState<string[]>([]);
-  const [failure, setFailure] = useState<ConnectFailure | null>(null);
-  const [reconnected, setReconnected] = useState<number | null>(null);
-  const [going, setGoing] = useState(false);
+  const stage: ConnectStage = search.stage ?? 'intro';
+  // A sample scenario (localhost debug only): every stage opens without a Meta login.
+  const preview = connectPreviewEnabled() ? search.preview : undefined;
+  const [seed] = useState(() => (preview ? previewSeedOf(preview, stage) : null));
+  const [result, setResult] = useState<ConnectResult | null>(seed?.result ?? null);
+  const [connecting, setConnecting] = useState<string[]>(seed?.connecting ?? []);
+  const [picked, setPicked] = useState<PickResult[]>(seed?.picked ?? []);
+  const [later, setLater] = useState<string[]>(seed?.later ?? []);
+  const [failure, setFailure] = useState<ConnectFailure | null>(seed?.failure ?? null);
+  const [reconnected, setReconnected] = useState<number | null>(
+    seed?.reconnected ?? null,
+  );
+  const [going, setGoing] = useState(seed?.going ?? false);
   /** Whether Choose was shown — onboarding auto-continues only an account Meta shared alone. */
   const [chose, setChose] = useState(false);
   const granted = useRef<string | null>(null);
 
-  const stage: ConnectStage = search.stage ?? 'intro';
-  const go = (next: ConnectStage) =>
-    void navigate({ href: stageHref(next), replace: true });
+  const hrefOf = (next: ConnectStage) => {
+    const href = stageHref(next);
+    if (!preview) return href;
+    return `${href}${href.includes('?') ? '&' : '?'}preview=${preview}`;
+  };
+  const go = (next: ConnectStage) => void navigate({ href: hrefOf(next), replace: true });
   const fail = (value: ConnectFailure) => {
     setFailure(value);
     go('error');
@@ -109,7 +122,7 @@ export function useConnectFlow({
 
   // The grant stage: finish Meta's login once per state, then move on.
   useEffect(() => {
-    if (stage !== 'grant' || !ready) return;
+    if (stage !== 'grant' || !ready || preview) return;
     const body = metaReturnOf(search);
     if (!body) {
       if (granted.current === null) fail({ kind: 'expired' });
@@ -146,6 +159,24 @@ export function useConnectFlow({
   useEffect(() => {
     if (stage !== 'connecting' || !result?.connectionId || connecting.length === 0)
       return;
+    if (preview) {
+      // The sample adds what was ticked; a stage opened straight from the URL holds.
+      if (seed?.connecting.length) return;
+      const timer = window.setTimeout(() => {
+        setPicked(
+          connecting.map((id) => ({
+            providerAccountId: id,
+            result: 'connected' as const,
+            channelAccountId: null,
+            handle:
+              result.accounts.find((item) => item.providerAccountId === id)?.username ??
+              null,
+          })),
+        );
+        go('done');
+      }, CONNECT_TIMING_MS.perAccount * connecting.length);
+      return () => window.clearTimeout(timer);
+    }
     const connectionId = result.connectionId;
     let alive = true;
     void (async () => {
@@ -176,6 +207,13 @@ export function useConnectFlow({
 
   const start = async () => {
     setGoing(true);
+    if (preview) {
+      // The sample stands in for Meta's round trip: back with the scenario's accounts.
+      await wait(1000);
+      setGoing(false);
+      go(result ? 'choose' : 'grant');
+      return;
+    }
     try {
       if (prepare) await prepare();
       const url = await startConnect();

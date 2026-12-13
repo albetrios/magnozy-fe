@@ -1,9 +1,11 @@
 import { describe, expect, it } from 'vitest';
 
 import {
+  agoOf,
   emptyReason,
   filterRows,
   heroNumbers,
+  ideasFor,
   statusCounts,
   tappedPercentOf,
   toggleActionOf,
@@ -81,5 +83,28 @@ describe('row helpers', () => {
     expect(
       tappedPercentOf({ status: 'live', runsStarted: 0, tappedPercent: 50 }),
     ).toBeNull();
+  });
+});
+
+describe('agoOf', () => {
+  const now = Date.parse('2026-12-13T12:00:00Z');
+  it('counts whole minutes, hours and days', () => {
+    expect(agoOf('2026-12-13T11:59:40Z', now)).toEqual({ unit: 'now', value: 0 });
+    expect(agoOf('2026-12-13T11:50:00Z', now)).toEqual({ unit: 'minutes', value: 10 });
+    expect(agoOf('2026-12-13T09:00:00Z', now)).toEqual({ unit: 'hours', value: 3 });
+    expect(agoOf('2026-12-10T12:00:00Z', now)).toEqual({ unit: 'days', value: 3 });
+  });
+  it('treats an unreadable date as now', () => {
+    expect(agoOf('not a date', now)).toEqual({ unit: 'now', value: 0 });
+  });
+});
+
+describe('ideasFor', () => {
+  it('suggests up to three unused ways to start, in priority order', () => {
+    expect(ideasFor([{ triggerType: 'first_message' }])).toEqual([
+      'default_reply',
+      'story_mention',
+      'ref_link',
+    ]);
   });
 });

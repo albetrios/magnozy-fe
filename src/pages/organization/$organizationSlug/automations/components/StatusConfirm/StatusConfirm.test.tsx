@@ -20,6 +20,20 @@ describe('StatusConfirm', () => {
       />,
     );
     expect(await screen.findByTestId('automations-pause-keep')).toBeInTheDocument();
+    expect(screen.getByTestId('confirm-icon')).toBeInTheDocument();
+  });
+
+  it.each(['goLive', 'delete'] as const)('draws the icon tile on %s', async (kind) => {
+    renderWithProviders(
+      <StatusConfirm
+        pending={{ kind, row }}
+        keepFollowUps
+        onKeepFollowUps={vi.fn()}
+        onClose={vi.fn()}
+        onConfirm={vi.fn(async () => {})}
+      />,
+    );
+    expect(await screen.findByTestId('confirm-icon')).toBeInTheDocument();
   });
 
   it('stays closed with nothing pending', () => {

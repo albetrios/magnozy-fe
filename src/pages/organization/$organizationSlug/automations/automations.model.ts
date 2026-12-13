@@ -1,6 +1,10 @@
 import type { AutomationsSearch, SortValue, StatusFilter } from './automations.search.ts';
 import type { AutomationSort } from './shared/automation-api.ts';
-import { type AutomationRow, displayStatusOf } from './shared/automation-contracts.ts';
+import {
+  type AutomationRow,
+  displayStatusOf,
+  type TriggerType,
+} from './shared/automation-contracts.ts';
 
 /** The server sort behind each sort control value. */
 export const SERVER_SORT: Record<SortValue, AutomationSort> = {
@@ -86,4 +90,51 @@ export function tappedPercentOf(
   if (row.status !== 'live' || row.runsStarted === 0 || row.tappedPercent === null)
     return null;
   return Math.round(row.tappedPercent);
+}
+
+/** A relative time's unit (automations.md › Relative time format). */
+export type AgoUnit = 'now' | 'minutes' | 'hours' | 'days';
+
+/**
+ * Pure: how long ago `iso` was, in the list's short form — "just now" under a minute, then
+ * whole minutes, hours, and days ("10m ago", "1h ago", "3d ago").
+ */
+export function agoOf(
+  iso: string,
+  now: number = Date.now(),
+): { unit: AgoUnit; value: number } {
+  const minutes = Math.floor((now - new Date(iso).getTime()) / 60_000);
+  if (!Number.isFinite(minutes) || minutes < 1) return { unit: 'now', value: 0 };
+  if (minutes < 60) return { unit: 'minutes', value: minutes };
+  const hours = Math.floor(minutes / 60);
+  if (hours < 24) return { unit: 'hours', value: hours };
+  return { unit: 'days', value: Math.floor(hours / 24) };
+}
+
+/**
+ * The "Worth adding next" ways to start, in priority order (automations.md › Worth adding
+ * next). New follower is left out (D11).
+ */
+const IDEA_TRIGGERS = [
+  'first_message',
+  'default_reply',
+  'story_mention',
+  'ref_link',
+  'starter_question',
+  'ad_message',
+  'live_comment',
+  'shared_post',
+  'story_reply',
+  'comment',
+  'dm_keyword',
+  'ad_comment',
+] as const satisfies readonly TriggerType[];
+
+/** Pure: up to three ways to start the account does not use yet, in priority order. */
+export function ideasFor(
+  rows: readonly Pick<AutomationRow, 'triggerType'>[],
+  max = 3,
+): TriggerType[] {
+  const used = new Set(rows.map((row) => row.triggerType));
+  return IDEA_TRIGGERS.filter((trigger) => !used.has(trigger)).slice(0, max);
 }

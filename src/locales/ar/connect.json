@@ -17,7 +17,15 @@
     "going": "Taking you to Instagram…",
     "differentLogin": "Use a different Facebook or Instagram login",
     "differentLoginToast": "Meta will ask you to log in first, so you can use a different Facebook or Instagram login",
-    "note": "Nothing is posted or sent until you switch an automation on."
+    "note": "Nothing is posted or sent until you switch an automation on.",
+    "leadMore": "Share more accounts from Meta, or pick one you shared before.",
+    "boxTitleMore": "Share more accounts from Meta",
+    "count_zero": "{{count}} accounts connected · no limit on your plan",
+    "count_one": "{{count}} account connected · no limit on your plan",
+    "count_two": "{{count}} accounts connected · no limit on your plan",
+    "count_few": "{{count}} accounts connected · no limit on your plan",
+    "count_many": "{{count}} accounts connected · no limit on your plan",
+    "count_other": "{{count}} accounts connected · no limit on your plan"
   },
   "grant": {
     "kicker": "Back from Instagram",
@@ -48,7 +56,29 @@
     "add_other": "Add {{count}} accounts",
     "addNone": "Add accounts",
     "back": "Back",
-    "shareMore": "Share more on Meta"
+    "shareMore": "Share more on Meta",
+    "followers_zero": "{{followers}} followers",
+    "followers_one": "{{followers}} follower",
+    "followers_two": "{{followers}} followers",
+    "followers_few": "{{followers}} followers",
+    "followers_many": "{{followers}} followers",
+    "followers_other": "{{followers}} followers",
+    "type": {
+      "business": "Business",
+      "creator": "Creator",
+      "personal": "Personal"
+    },
+    "sharedLabel": "Shared accounts",
+    "emptyTitle": "No Instagram accounts were shared",
+    "emptyBody": "Instagram came back without any accounts. That usually means one of these:",
+    "emptyReasons": [
+      "The account is a personal account, not Creator or Business",
+      "It isn't in the business portfolio you picked on Meta",
+      "You unticked it on Meta's account screen"
+    ],
+    "emptyFooter": "Nothing to connect yet",
+    "nonewTitle": "Nothing new to add",
+    "nonewBody": "Every account you shared is already connected. Share more on Meta to add another."
   },
   "connecting": {
     "kicker": "Connecting…",
@@ -76,7 +106,8 @@
     "build": "Build its first automation",
     "startWith": "Start with {{handle}}",
     "another": "Connect another account",
-    "close": "Done"
+    "close": "Done",
+    "open": "Open"
   },
   "error": {
     "fixTitle": "How to fix it",
@@ -149,6 +180,17 @@
       "title": "Instagram did not finish the connection",
       "body": "Meta did not answer as expected, so nothing was connected. It is usually fine a minute later.",
       "fix": ["Tap Try again", "If it keeps happening, wait a few minutes"]
+    }
+  },
+  "summary": {
+    "connectedTo": "Connected to {{business}}",
+    "connectedMeta": "Through your Meta business portfolio",
+    "can": "What {{productWordmark}} can do",
+    "row": {
+      "profile": "Read your profile and posts",
+      "comments": "Reply to comments",
+      "messages": "Send and read messages",
+      "insights": "Follower and post numbers"
     }
   }
 }

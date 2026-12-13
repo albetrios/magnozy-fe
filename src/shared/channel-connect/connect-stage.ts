@@ -1,4 +1,5 @@
 import type { MetaReturn } from './connect-api.ts';
+import { type ConnectPreview, connectPreviewOf } from './connect-preview.ts';
 
 /**
  * The connect flow's stages (D7: they live in the URL as `?stage=`), shared by the connect
@@ -23,6 +24,8 @@ export interface ConnectFlowSearch {
   error?: string;
   error_reason?: string;
   error_description?: string;
+  /** A sample scenario for the stage (`connect-preview.ts`); read only with devtools on. */
+  preview?: ConnectPreview;
 }
 
 const text = (value: unknown, max: number): string | undefined =>
@@ -41,6 +44,7 @@ export function validateConnectFlowSearch(
     error: text(search.error, 100),
     error_reason: text(search.error_reason, 100),
     error_description: text(search.error_description, 500),
+    preview: connectPreviewOf(search.preview),
   };
 }
 
