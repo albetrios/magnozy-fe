@@ -20,10 +20,15 @@ export interface BuilderFooterProps {
   /** The first go-live problem's words, or `null` when ready. */
   issue: string | null;
   /**
-   * The name is still empty: Save greys out and the hint "Name your automation to save it"
-   * turns the danger colour; Go live stays enabled and says why when pressed (prototype).
+   * The name is still empty: Save greys out and the hint says "Name your automation to save
+   * it" (red once `flagged`); Go live stays enabled and says why when pressed (prototype).
    */
   nameMissing?: boolean;
+  /**
+   * A save or go-live was tried: only then does the hint turn the danger colour (the
+   * prototype keeps it grey until the first press).
+   */
+  flagged?: boolean;
   saving: boolean;
   /** Viewers see only Close (D8). */
   canWrite: boolean;
@@ -67,6 +72,7 @@ export function BuilderFooter({
   status,
   issue,
   nameMissing = false,
+  flagged = false,
   saving,
   canWrite,
   onClose,
@@ -106,7 +112,7 @@ export function BuilderFooter({
         data-testid={IDS.hint}
         className={cn(
           'min-w-0 flex-1 text-[0.8125rem] max-md:order-first max-md:basis-full',
-          hintTone(issue !== null || nameMissing, status),
+          hintTone(flagged && (issue !== null || nameMissing), status),
         )}
       >
         {hint}

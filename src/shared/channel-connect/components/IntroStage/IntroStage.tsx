@@ -56,7 +56,7 @@ export function IntroStage({
       />
       <div
         data-slot="card"
-        className="bg-muted/50 flex flex-col gap-3 rounded-2xl border p-3.5"
+        className="bg-tone-lavender-tint flex flex-col gap-3 rounded-2xl border p-3.5"
       >
         <div className="flex items-start gap-3">
           <span
@@ -93,6 +93,7 @@ export function IntroStage({
           disabled={going}
           aria-busy={going}
           onClick={onStart}
+          data-connect-primary=""
           className={cn(CONNECT_CTA_CLASS, 'min-h-12 w-full')}
         >
           {going ? (

@@ -156,7 +156,7 @@ export function StartPicker({
         >
           <X aria-hidden className="size-4.25" />
         </button>
-        <header className="border-border flex flex-wrap items-center gap-x-4.5 gap-y-2.5 border-b ps-4 pe-16 pt-5 pb-4 md:ps-6 md:pe-18">
+        <header className="border-border flex flex-wrap items-center gap-x-4.5 gap-y-2.5 border-b ps-4 pe-16 pt-2 pb-4 md:ps-6 md:pe-18">
           <div className="min-w-0">
             <BottomSheetTitle className="text-xl leading-tight font-extrabold tracking-[-.04em]">
               {t(KEYS.title)}
@@ -180,7 +180,7 @@ export function StartPicker({
               aria-label={t(KEYS.searchAria)}
               data-testid={IDS.search}
               data-slot="input"
-              className="bg-background border-border focus:border-primary min-h-10 w-full rounded-md border-[1.5px] py-2 ps-9 pe-3 text-sm outline-none max-md:min-h-12"
+              className="bg-background border-border focus:border-primary min-h-10 w-full rounded-md border-[1.5px] py-2 ps-9 pe-3 text-sm outline-none focus:shadow-[0_0_0_3px_var(--color-accent)] max-md:min-h-12"
             />
           </div>
         </header>

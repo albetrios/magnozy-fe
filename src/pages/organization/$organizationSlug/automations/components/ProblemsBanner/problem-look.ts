@@ -29,3 +29,25 @@ export function problemFix(kind: ProblemKind): ProblemFix {
   if (ACCOUNT_KINDS.includes(kind)) return 'reconnect';
   return kind === 'delivery_failing' ? 'retry' : 'open';
 }
+
+const SIGNED_OUT_KINDS: readonly ProblemKind[] = [
+  'token_expired',
+  'account_disconnected',
+];
+
+/**
+ * Pure: whether a problem is a signed-out Meta business — no automation, on a channel
+ * connection, and its login ended. It gets its own pink "needs reconnecting" card
+ * (automations.md › Business reconnect banner), not a row in the problems strip.
+ */
+export function isBusinessSignedOut(problem: {
+  kind: ProblemKind;
+  automation: unknown;
+  channelConnectionId: string | null;
+}): boolean {
+  return (
+    problem.automation === null &&
+    problem.channelConnectionId !== null &&
+    SIGNED_OUT_KINDS.includes(problem.kind)
+  );
+}

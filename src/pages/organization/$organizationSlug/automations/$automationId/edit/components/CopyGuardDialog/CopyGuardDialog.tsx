@@ -6,7 +6,7 @@ import {
   ConfirmPanel,
 } from '@/shared/components/ConfirmDialog/index.ts';
 import { Button } from '@/shared/components/ui/button.tsx';
-import { Copy } from '@/shared/icons/index.ts';
+import { Menu } from '@/shared/icons/index.ts';
 
 import {
   BUILDER_KEYS as KEYS,
@@ -26,7 +26,7 @@ export interface CopyGuardDialogProps {
 /**
  * "Keep this copy?" (C-product §2.3 #20): closing a duplicate nobody changed asks whether to
  * keep it as a draft or discard it. Three actions, so it is the shared confirm frame
- * (`ConfirmPanel`, with the butter copy sticker) and not the two-button `ConfirmDialog`.
+ * (`ConfirmPanel`, with the butter lines sticker) and not the two-button `ConfirmDialog`.
  */
 export function CopyGuardDialog({
   open,
@@ -49,19 +49,11 @@ export function CopyGuardDialog({
       }
       initialFocusRef={keepRef}
       testId={IDS.copyGuard}
-      icon={Copy}
+      icon={Menu}
       iconTone="butter"
       footer={(layout) => (
         <>
-          <Button
-            type="button"
-            variant="destructive"
-            data-testid={IDS.copyDiscard}
-            className={CONFIRM_BUTTON_CLASS[layout]}
-            onClick={onDiscard}
-          >
-            {t(KEYS.copyGuard.discard)}
-          </Button>
+          {/* The prototype's order: Cancel, then "Discard this copy" as a plain outline button. */}
           <Button
             type="button"
             variant="outline"
@@ -69,6 +61,15 @@ export function CopyGuardDialog({
             onClick={onCancel}
           >
             {t(KEYS.copyGuard.cancel)}
+          </Button>
+          <Button
+            type="button"
+            variant="outline"
+            data-testid={IDS.copyDiscard}
+            className={CONFIRM_BUTTON_CLASS[layout]}
+            onClick={onDiscard}
+          >
+            {t(KEYS.copyGuard.discard)}
           </Button>
           <Button
             ref={keepRef}

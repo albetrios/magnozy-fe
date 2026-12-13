@@ -104,20 +104,18 @@ export function ListEmpty({ variant, title, body, action }: ListEmptyProps) {
     <div
       data-testid={IDS.empty}
       data-slot="card"
-      className="bg-card/80 flex min-h-72 flex-col items-center justify-center gap-2 rounded-3xl border border-dashed px-6 py-12 text-center"
+      className="bg-card flex min-h-72 flex-col items-center justify-center gap-2 rounded-3xl border border-dashed px-6 py-12 text-center"
     >
       <span
         aria-hidden
-        className="bg-tone-butter text-foreground mb-2 flex size-13.5 -rotate-4 items-center justify-center rounded-2xl [&_svg]:size-6"
+        className="bg-tone-butter text-foreground mb-2 flex size-13.5 -rotate-4 items-center justify-center rounded-lg [&_svg]:size-6"
       >
         <Icon />
       </span>
-      <h2 className="font-heading text-xl leading-tight font-extrabold tracking-[-0.03em]">
+      <h2 className="font-heading text-[1.375rem] leading-tight font-extrabold tracking-[-0.03em]">
         {title}
       </h2>
-      <p className="text-muted-foreground max-w-90 text-[0.84375rem] leading-relaxed">
-        {body}
-      </p>
+      <p className="text-muted-foreground max-w-90 text-sm leading-relaxed">{body}</p>
       {action ? (
         <button
           type="button"

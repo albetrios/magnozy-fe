@@ -3,7 +3,7 @@ import { useTranslation } from 'react-i18next';
 
 import { ConfirmDialog } from '@/shared/components/ConfirmDialog/index.ts';
 import { Checkbox } from '@/shared/components/ui/checkbox.tsx';
-import { AlertCircle, type AppIcon, Pause, Zap } from '@/shared/icons/index.ts';
+import { AlertCircle, type AppIcon, PauseGlyph, Zap } from '@/shared/icons/index.ts';
 
 import {
   AUTOMATIONS_KEYS as KEYS,
@@ -35,7 +35,7 @@ const ICON_OF: Record<
   goLive: { icon: Zap, tone: 'butter' },
   resume: { icon: Zap, tone: 'butter' },
   notReady: { icon: Zap, tone: 'butter' },
-  pause: { icon: Pause, tone: 'blush' },
+  pause: { icon: PauseGlyph, tone: 'blush' },
   delete: { icon: AlertCircle, tone: 'blush' },
 };
 

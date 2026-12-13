@@ -13,3 +13,9 @@ export const CONNECT_SECONDARY_CLASS =
 /** An underlined text link of the connect flow (different login, Share more, Back). */
 export const CONNECT_LINK_CLASS =
   'text-foreground min-h-7 text-[0.8125rem] font-semibold underline underline-offset-3 hover:text-primary disabled:opacity-50';
+
+/**
+ * The stage's primary action carries `data-connect-primary`: the sheet opens with focus on it
+ * (Continue to Meta, Try again, Start with…), as the prototype does, not on the close ×.
+ */
+export const CONNECT_PRIMARY_SELECTOR = '[data-connect-primary]';

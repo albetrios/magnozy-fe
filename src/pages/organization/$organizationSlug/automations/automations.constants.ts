@@ -128,6 +128,12 @@ export const AUTOMATIONS_KEYS = {
     detail: (kind: ProblemKind) => `problems.kind.${kind}.detail`,
     fix: (kind: ProblemKind) => `problems.kind.${kind}.fix`,
     account: 'problems.account',
+    business: {
+      region: 'problems.business.region',
+      title: 'problems.business.title',
+      body: 'problems.business.body',
+      fix: 'problems.business.fix',
+    },
   },
   list: {
     loading: 'list.loading',
@@ -190,6 +196,7 @@ export const AUTOMATIONS_TEST_IDS = {
   pauseKeep: 'automations-pause-keep',
   problems: 'automations-banner-problems',
   problemsHide: 'automations-banner-problems-hide',
+  businessReconnect: 'automations-banner-business-reconnect',
   problemFix: (id: string) => `automations-problem-fix-${id}`,
   skeleton: 'automations-skeleton',
   empty: 'automations-empty',

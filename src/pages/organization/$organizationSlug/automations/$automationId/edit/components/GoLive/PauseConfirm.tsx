@@ -3,7 +3,7 @@ import { useTranslation } from 'react-i18next';
 
 import { ConfirmDialog } from '@/shared/components/ConfirmDialog/index.ts';
 import { Checkbox } from '@/shared/components/ui/checkbox.tsx';
-import { Pause } from '@/shared/icons/index.ts';
+import { PauseGlyph } from '@/shared/icons/index.ts';
 
 import type { PauseMode } from '../../../../shared/automation-contracts.ts';
 import {
@@ -50,7 +50,7 @@ export function PauseConfirm({ open, name, onOpenChange, onConfirm }: PauseConfi
       confirmLabel={t(KEYS.pause.action)}
       cancelLabel={t(KEYS.pause.cancel)}
       destructive
-      icon={Pause}
+      icon={PauseGlyph}
       iconTone="blush"
       testIds={{ dialog: IDS.pauseConfirm }}
       onConfirm={() => onConfirm(keep ? 'keep' : 'cancel')}

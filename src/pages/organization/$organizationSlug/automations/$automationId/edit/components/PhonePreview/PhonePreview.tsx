@@ -3,7 +3,7 @@ import { useTranslation } from 'react-i18next';
 
 import { cn } from '@/lib/utils.ts';
 import { Button } from '@/shared/components/ui/button.tsx';
-import { Pause, Play } from '@/shared/icons/index.ts';
+import { PauseGlyph, Play } from '@/shared/icons/index.ts';
 
 import {
   BUILDER_KEYS as KEYS,
@@ -61,7 +61,7 @@ function PreviewBar({ dryRun }: { dryRun: DryRun }) {
         onClick={playing ? dryRun.stop : dryRun.play}
         className="absolute end-0 rounded-xl"
       >
-        {playing ? <Pause aria-hidden /> : <Play aria-hidden />}
+        {playing ? <PauseGlyph aria-hidden /> : <Play aria-hidden />}
         {t(playing ? KEYS.preview.stop : KEYS.preview.play)}
       </Button>
     </div>

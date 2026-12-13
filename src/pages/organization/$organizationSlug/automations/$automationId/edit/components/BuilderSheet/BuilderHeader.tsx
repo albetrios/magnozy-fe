@@ -66,7 +66,7 @@ export function BuilderHeader({
           aria-label={t(KEYS.header.nameAria)}
           placeholder={t(KEYS.header.namePlaceholder)}
           maxLength={BUILDER_LIMITS.name}
-          className="font-heading placeholder:text-muted-foreground/70 hover:bg-muted focus:border-primary focus:bg-card min-w-0 truncate rounded-lg border-[1.5px] border-transparent bg-transparent px-1 text-[1.375rem] leading-tight font-extrabold tracking-tight outline-none max-md:text-lg"
+          className="font-heading placeholder:text-muted-foreground/70 hover:bg-muted focus:border-primary focus:bg-card min-w-0 truncate rounded-lg border-[1.5px] border-transparent bg-transparent px-1 text-[1.375rem] leading-tight font-extrabold tracking-tight outline-none focus:shadow-[0_0_0_3px_var(--color-accent)] max-md:text-lg"
         />
         <div className="flex items-center gap-2 px-1 empty:hidden">
           {status ? <StatusPill status={status} /> : null}

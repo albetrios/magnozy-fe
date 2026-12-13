@@ -2,7 +2,7 @@ import { useTranslation } from 'react-i18next';
 
 import { cn } from '@/lib/utils.ts';
 import { Button } from '@/shared/components/ui/button.tsx';
-import { OctagonAlert, TriangleAlert, X } from '@/shared/icons/index.ts';
+import { AlertCircle, OctagonAlert, X } from '@/shared/icons/index.ts';
 
 import {
   AUTOMATIONS_KEYS as KEYS,
@@ -10,7 +10,7 @@ import {
   AUTOMATIONS_TEST_IDS as IDS,
 } from '../../automations.constants.ts';
 import type { HealthProblem } from '../../shared/automation-contracts.ts';
-import { problemBadge, problemFix } from './problem-look.ts';
+import { isBusinessSignedOut, problemBadge, problemFix } from './problem-look.ts';
 
 /**
  * Props for the automations problems banner: the open problems, fix access and progress,
@@ -40,10 +40,77 @@ const BADGE_CLASSES = {
  * × hides it for this visit (the parent keeps that in state) and toasts where problems still show.
  */
 export function ProblemsBanner(props: ProblemsBannerProps) {
+  const { problems } = props;
+  const signedOut = problems.filter((problem) => isBusinessSignedOut(problem));
+  const rest = problems.filter((problem) => !isBusinessSignedOut(problem));
+  if (problems.length === 0) return null;
+  return (
+    <>
+      {rest.length > 0 ? <ProblemsStrip {...props} problems={rest} /> : null}
+      {signedOut.map((problem) => (
+        <BusinessReconnectCard key={problem.id} {...props} problem={problem} />
+      ))}
+    </>
+  );
+}
+
+/**
+ * The signed-out Meta business (automations.md › Business reconnect banner): its own blush
+ * card — alert tile, "needs reconnecting", what stopped, one filled Reconnect.
+ */
+function BusinessReconnectCard({
+  problem,
+  handle,
+  canFix,
+  busyId,
+  onFix,
+}: Omit<ProblemsBannerProps, 'problems' | 'onHide'> & { problem: HealthProblem }) {
+  const { t } = useTranslation(AUTOMATIONS_NS);
+  return (
+    <section
+      aria-label={t(KEYS.problems.business.region)}
+      data-testid={IDS.businessReconnect}
+      data-slot="card"
+      className="border-tone-blush-edge bg-card motion-safe:animate-rise mb-4 flex items-center gap-3 rounded-2xl border-[1.5px] p-4 shadow-(--elevation-card) max-sm:flex-col max-sm:items-stretch"
+    >
+      <div className="flex min-w-0 flex-1 items-center gap-3">
+        <span
+          aria-hidden
+          className="bg-tone-blush text-tone-blush-foreground flex size-9 flex-none items-center justify-center rounded-xl"
+        >
+          <AlertCircle className="size-4.5" />
+        </span>
+        <div className="min-w-0 flex-1">
+          <h2 className="font-heading text-base font-bold">
+            {t(KEYS.problems.business.title)}
+          </h2>
+          <p className="text-muted-foreground text-[0.8125rem]">
+            {t(KEYS.problems.business.body, { handle })}
+          </p>
+        </div>
+      </div>
+      {canFix ? (
+        <Button
+          type="button"
+          size="sm"
+          disabled={busyId === problem.id}
+          aria-busy={busyId === problem.id}
+          data-fix="reconnect"
+          data-testid={IDS.problemFix(problem.id)}
+          onClick={() => onFix(problem)}
+          className="flex-none max-sm:min-h-12 max-sm:w-full"
+        >
+          {t(KEYS.problems.business.fix)}
+        </Button>
+      ) : null}
+    </section>
+  );
+}
+
+/** The butter strip of automation (and other account) problems, with its × to hide it. */
+function ProblemsStrip(props: ProblemsBannerProps) {
   const { t } = useTranslation(AUTOMATIONS_NS);
   const { problems, handle, canFix, busyId } = props;
-  if (problems.length === 0) return null;
-
   return (
     <section
       aria-label={t(KEYS.problems.region)}
@@ -56,7 +123,7 @@ export function ProblemsBanner(props: ProblemsBannerProps) {
           aria-hidden
           className="bg-tone-butter text-tone-butter-foreground flex size-9 flex-none items-center justify-center rounded-xl"
         >
-          <TriangleAlert className="size-4.5" />
+          <AlertCircle className="size-4.5" />
         </span>
         <h2 className="font-heading flex-1 text-base font-bold">
           {t(KEYS.problems.title, { count: problems.length })}
@@ -105,7 +172,6 @@ export function ProblemsBanner(props: ProblemsBannerProps) {
               {canFix ? (
                 <Button
                   type="button"
-                  variant="outline"
                   size="sm"
                   disabled={busyId === problem.id}
                   aria-busy={busyId === problem.id}

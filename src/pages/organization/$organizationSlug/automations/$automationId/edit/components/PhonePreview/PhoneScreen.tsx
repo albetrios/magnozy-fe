@@ -60,8 +60,8 @@ export function PhoneScreen({ screen, kind, values, handle, stage }: PhoneScreen
     );
   }
 
-  // DM triggers open with their own words; post and story triggers open with your message.
-  const opening = kind ? null : (words ?? t(KEYS.preview.inbox));
+  // The thread opens with their words: a DM, or the comment / story reply that started it.
+  const opening = kind ? words : (words ?? t(KEYS.preview.inbox));
   if (screen === 'inbox') {
     return kind ? (
       <InboxScreen

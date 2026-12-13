@@ -16,7 +16,7 @@ import {
   Copy,
   Info,
   MoreHorizontal,
-  Pause,
+  PauseGlyph,
   Play,
   Trash,
 } from '@/shared/icons/index.ts';
@@ -96,7 +96,7 @@ export function AutomationRow({
   const { tone, icon: TriggerIcon } = triggerLook(row.triggerType);
   const status = displayStatusOf(row);
   const toggle = toggleActionOf(row);
-  const ToggleIcon = toggle === 'pause' ? Pause : Play;
+  const ToggleIcon = toggle === 'pause' ? PauseGlyph : Play;
   const toggleLabel = t(KEYS.menu[toggle]);
   const runs = formatNumber(row.runsStarted, {
     notation: 'compact',

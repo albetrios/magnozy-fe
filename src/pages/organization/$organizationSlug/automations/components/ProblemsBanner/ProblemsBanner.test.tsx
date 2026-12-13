@@ -4,7 +4,7 @@ import { describe, expect, it, vi } from 'vitest';
 import { renderWithProviders } from '@/tests/utils/renderWithProviders.tsx';
 
 import type { HealthProblem } from '../../shared/automation-contracts.ts';
-import { problemBadge, problemFix } from './problem-look.ts';
+import { isBusinessSignedOut, problemBadge, problemFix } from './problem-look.ts';
 import { ProblemsBanner } from './ProblemsBanner.tsx';
 
 const problem: HealthProblem = {
@@ -18,6 +18,12 @@ describe('problem look', () => {
   it('routes account kinds to Reconnect', () => {
     expect(problemFix('token_expired')).toBe('reconnect');
     expect(problemBadge('token_expired')).toBe('account');
+  });
+  it('tells a signed-out business from an automation problem', () => {
+    const business = { ...problem, kind: 'token_expired' as const, automation: null };
+    expect(isBusinessSignedOut({ ...business, channelConnectionId: 'chc_1' })).toBe(true);
+    expect(isBusinessSignedOut(business)).toBe(false);
+    expect(isBusinessSignedOut(problem)).toBe(false);
   });
   it('retries failing deliveries and opens the rest', () => {
     expect(problemFix('delivery_failing')).toBe('retry');
@@ -73,5 +79,29 @@ describe('ProblemsBanner', () => {
     expect(
       screen.queryByTestId('automations-problem-fix-hlpr_1'),
     ).not.toBeInTheDocument();
+  });
+
+  it('gives a signed-out business its own reconnect card', async () => {
+    const onFix = vi.fn();
+    const business: HealthProblem = {
+      id: 'hlpr_2',
+      kind: 'token_expired',
+      automation: null,
+      channelConnectionId: 'chc_1',
+    };
+    renderWithProviders(
+      <ProblemsBanner
+        problems={[business]}
+        handle="@nora"
+        canFix
+        busyId={null}
+        onFix={onFix}
+        onHide={vi.fn()}
+      />,
+    );
+    await screen.findByTestId('automations-banner-business-reconnect');
+    expect(screen.queryByTestId('automations-banner-problems')).not.toBeInTheDocument();
+    fireEvent.click(screen.getByTestId('automations-problem-fix-hlpr_2'));
+    expect(onFix).toHaveBeenCalledWith(business);
   });
 });

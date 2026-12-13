@@ -203,6 +203,7 @@ export function DoneStage({
             type="button"
             data-testid={IDS.doneOpen}
             onClick={onOpen}
+            data-connect-primary=""
             className={CONNECT_CTA_CLASS}
           >
             {inline.continueLabel}
@@ -270,12 +271,13 @@ function SheetActions({
   const { t } = useTranslation(CONNECT_NS);
   return (
     <div className="flex flex-col items-center gap-2.5">
-      <div className="flex w-full flex-wrap justify-center gap-2.5 max-sm:flex-col">
+      <div className="flex w-full flex-wrap justify-center gap-2.5">
         {first ? (
           <button
             type="button"
             data-testid={IDS.doneOpen}
             onClick={onOpen}
+            data-connect-primary=""
             className={CONNECT_CTA_CLASS}
           >
             {one ? <Plus aria-hidden className="size-4" /> : null}

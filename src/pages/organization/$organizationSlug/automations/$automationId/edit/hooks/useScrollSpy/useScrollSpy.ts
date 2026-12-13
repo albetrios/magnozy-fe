@@ -21,9 +21,18 @@ export function sectionInView(
  * The rail's scroll-spy: which section is in view. A rail jump names its section at once and
  * locks the spy for 800ms (H:7151), so the smooth scroll does not light the sections it passes.
  */
-export function useScrollSpy(bodyRef: RefObject<HTMLElement | null>) {
+export function useScrollSpy(
+  bodyRef: RefObject<HTMLElement | null>,
+  /** Called when scrolling brings another section into view (the phone follows it). */
+  onSection?: (step: BuilderStep) => void,
+) {
   const [current, setCurrent] = useState<BuilderStep | null>(null);
   const lockedUntil = useRef(0);
+  const shown = useRef<string | null>(null);
+  const onSectionRef = useRef(onSection);
+  useEffect(() => {
+    onSectionRef.current = onSection;
+  });
 
   useEffect(() => {
     const body = bodyRef.current;
@@ -37,7 +46,12 @@ export function useScrollSpy(bodyRef: RefObject<HTMLElement | null>) {
           step: element.dataset.step ?? '',
           top: element.getBoundingClientRect().top,
         }));
-      setCurrent(sectionInView(sections, box.top, box.height) as BuilderStep | null);
+      const step = sectionInView(sections, box.top, box.height) as BuilderStep | null;
+      setCurrent(step);
+      if (step && step !== shown.current) {
+        shown.current = step;
+        onSectionRef.current?.(step);
+      }
     };
     body.addEventListener('scroll', onScroll, { passive: true });
     return () => body.removeEventListener('scroll', onScroll);
@@ -45,6 +59,7 @@ export function useScrollSpy(bodyRef: RefObject<HTMLElement | null>) {
 
   const lockTo = (step: BuilderStep | null) => {
     lockedUntil.current = Date.now() + BUILDER_TIMING_MS.spyLock;
+    shown.current = step;
     setCurrent(step);
   };
   return { current, lockTo };

@@ -64,7 +64,8 @@ export function BuilderWorkspace({
       className={cn(
         'bg-tone-lavender/30 w-full flex-none p-4',
         wide && 'border-e pt-8 md:w-84 min-[56.25rem]:w-95 min-[62.5rem]:w-117',
-        !wide && 'min-h-0 flex-1',
+        // Below 768 the preview pane scrolls a full-height phone (the prototype), not a squeezed one.
+        !wide && 'min-h-0 flex-1 overflow-y-auto overscroll-contain',
       )}
     />
   );
@@ -107,7 +108,8 @@ export function BuilderWorkspace({
             ))}
           </div>
         )}
-        {header}
+        {/* The Preview tab is the preview alone: the prototype drops the title / Pause / × there. */}
+        {showEdit ? header : null}
         <div
           ref={bodyRef}
           hidden={!showEdit}

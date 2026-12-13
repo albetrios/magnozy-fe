@@ -280,14 +280,17 @@ function DmBubbles({
           key={bubble.id}
           className={cn(
             'flex max-w-[85%] flex-col gap-1',
-            bubble.from === 'me' ? 'items-end self-end' : 'self-start',
+            // The thread is the person's phone: the business writes on the left, they reply on the right.
+            bubble.from === 'them' ? 'items-end self-end' : 'self-start',
           )}
         >
           <p
             data-slot="chat-bubble"
             className={cn(
               'rounded-2xl px-3 py-2 whitespace-pre-line',
-              bubble.from === 'me' ? 'bg-primary text-primary-foreground' : 'bg-muted',
+              bubble.from === 'them'
+                ? 'bg-brand-mark-strong/70 text-primary-foreground'
+                : 'bg-muted',
             )}
           >
             {bubble.text}
@@ -336,7 +339,7 @@ export function DmScreen({ name, context, tags, bubbles, typing, done }: DmScree
         {t(KEYS.preview.today, { time: t(KEYS.preview.clock) })}
       </p>
       {context ? (
-        <p className="text-muted-foreground text-center text-[0.6875rem] italic">
+        <p className="text-muted-foreground self-end text-[0.6875rem]">
           {t(context === 'post' ? KEYS.preview.commentedOn : KEYS.preview.repliedTo)}
         </p>
       ) : null}

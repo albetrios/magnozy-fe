@@ -15,10 +15,11 @@ export function useBuilderView(
   bodyRef: RefObject<HTMLDivElement | null>,
   trigger: TriggerType,
 ) {
-  const spy = useScrollSpy(bodyRef);
   const [surface, hoverSurface, setSurface] = useHoverSync<PreviewSurface>(
     surfaceOfStep('trigger', trigger),
   );
+  // Scrolling a section into view shows its screen (the messages show the DM, prototype).
+  const spy = useScrollSpy(bodyRef, (step) => setSurface(surfaceOfStep(step, trigger)));
   const dryRun = useDryRun(trigger);
 
   const jump = (step: BuilderStep | 'trigger') => {

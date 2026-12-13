@@ -64,6 +64,8 @@ export function BuilderSheet(props: BuilderSheetProps) {
   const dirty = form.formState.isDirty;
   const bodyRef = useRef<HTMLDivElement>(null);
   const [copyAsk, setCopyAsk] = useState(false);
+  // The footer hint turns red only after a save or go-live was tried (prototype).
+  const [tried, setTried] = useState(false);
   // "Has the window ended" is judged against when the sheet opened; meepzo-be checks again on go-live.
   const [openedAt] = useState(Date.now);
 
@@ -90,6 +92,7 @@ export function BuilderSheet(props: BuilderSheetProps) {
     saveQuietly: () => save(form.getValues(), { quiet: true }),
     // The name problem focuses the name field (the prototype rings it) instead of scrolling.
     jump: (step) => {
+      setTried(true);
       if (first?.key === 'name') form.setFocus('name');
       else view.jump(step);
     },
@@ -115,8 +118,11 @@ export function BuilderSheet(props: BuilderSheetProps) {
           size="wide"
           data-testid={IDS.sheet}
           aria-describedby={undefined}
-          className="h-[min(92dvh,56.25rem)] max-md:h-dvh max-md:max-h-dvh! max-md:rounded-none! md:data-[vaul-drawer-direction=bottom]:max-h-[92dvh]"
+          className="h-[min(92dvh,56.25rem)] overflow-clip max-md:h-dvh max-md:max-h-dvh! max-md:rounded-none! md:data-[vaul-drawer-direction=bottom]:max-h-[92dvh]"
         >
+          {/* `overflow-clip`, not the sheet's `overflow-hidden`: a clipped box is no scroll
+              container, so a section scrolled into view moves the timeline, never the whole
+              sheet (header off the top, a blank band under the footer). */}
           <BottomSheetTitle className="sr-only">{t(KEYS.aria)}</BottomSheetTitle>
           <form
             className="flex min-h-0 flex-1 flex-col"
@@ -157,12 +163,14 @@ export function BuilderSheet(props: BuilderSheetProps) {
                   status={detail?.status ?? 'draft'}
                   issue={issueText}
                   nameMissing={first?.key === 'name'}
+                  flagged={tried}
                   saving={saving}
                   canWrite={canWrite}
                   onClose={requestClose}
-                  onSave={() =>
-                    void form.handleSubmit((submitted) => void save(submitted))()
-                  }
+                  onSave={() => {
+                    setTried(true);
+                    void form.handleSubmit((submitted) => void save(submitted))();
+                  }}
                   onGoLive={goLive.request}
                 />
               }

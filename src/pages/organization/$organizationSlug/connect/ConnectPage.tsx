@@ -7,6 +7,7 @@ import {
   CONNECT_TEST_IDS as IDS,
 } from '@/shared/channel-connect/channel-connect.constants.ts';
 import { connectHref, connectReturnOf } from '@/shared/channel-connect/connect-return.ts';
+import { CONNECT_PRIMARY_SELECTOR } from '@/shared/channel-connect/connect-styles.ts';
 import { ConnectStages } from '@/shared/channel-connect/ConnectStages.tsx';
 import { useConnectFlow } from '@/shared/channel-connect/useConnectFlow/index.ts';
 import {
@@ -64,6 +65,14 @@ export function ConnectPage() {
         data-testid={CONNECT_PAGE_TEST_IDS.sheet}
         aria-describedby={undefined}
         className="min-h-[min(38.75rem,88dvh)] outline-none"
+        onOpenAutoFocus={(event) => {
+          const primary = (
+            event.currentTarget as HTMLElement | null
+          )?.querySelector<HTMLElement>(CONNECT_PRIMARY_SELECTOR);
+          if (!primary) return;
+          event.preventDefault();
+          primary.focus();
+        }}
       >
         <BottomSheetTitle className="sr-only">{t(KEYS.aria)}</BottomSheetTitle>
         {closable ? (

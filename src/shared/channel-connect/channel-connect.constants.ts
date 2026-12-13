@@ -141,7 +141,7 @@ export const CONNECT_KEYS = {
     part: (kind: string, part: 'kicker' | 'title' | 'body' | 'fix') =>
       `error.${kind}.${part}`,
     /** The variant's copy that names what Meta said: the permissions, business or workspace. */
-    named: (kind: string, part: 'title' | 'body') => `error.${kind}.${part}Named`,
+    named: (kind: string, part: 'title' | 'body' | 'fix') => `error.${kind}.${part}Named`,
     permission: (id: string) => `error.permission.${id}`,
     permissionList: 'error.permission.list',
   },

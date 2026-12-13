@@ -100,6 +100,19 @@ function EmptyBox({ nothingShared }: { nothingShared: boolean }) {
   );
 }
 
+/** The count line under the title — none when nothing was shared (the box below says it all). */
+function leadOf(shared: number, ready: number) {
+  return shared > 0 ? <CountLine shared={shared} ready={ready} /> : undefined;
+}
+
+/** Pure: the sticky footer's classes — the empty choose ends at a rule above it (prototype). */
+function chooseFooterClass(empty: boolean): string {
+  return cn(
+    'bg-card sticky -bottom-[calc(1.75rem+env(safe-area-inset-bottom,0rem))] -mb-[calc(1.75rem+env(safe-area-inset-bottom,0rem))] flex flex-wrap items-center gap-3 pt-3 pb-[calc(1.75rem+env(safe-area-inset-bottom,0rem))]',
+    empty && 'border-t pt-4',
+  );
+}
+
 /** The footer's left line: nothing to connect, "{n} selected", or "None selected". */
 function FooterSummary({ empty, count }: { empty: boolean; count: number }) {
   const { t } = useTranslation(CONNECT_NS);
@@ -110,7 +123,7 @@ function FooterSummary({ empty, count }: { empty: boolean; count: number }) {
     <span
       className={cn(
         'flex-1 text-[0.84375rem]',
-        count > 0 && !empty ? 'font-bold' : 'text-muted-foreground',
+        count > 0 || empty ? 'font-bold' : 'text-muted-foreground',
       )}
     >
       {text}
@@ -153,7 +166,7 @@ export function ChooseStage({
           </>
         }
         title={t(KEYS.choose.title)}
-        lead={<CountLine shared={accounts.length} ready={pickable.length} />}
+        lead={leadOf(accounts.length, pickable.length)}
       />
       {accounts.length > 0 ? (
         <PermissionSummary
@@ -196,10 +209,7 @@ export function ChooseStage({
         </div>
       ) : null}
       {/* Opaque to the sheet's bottom edge: the list scrolls under it, never below it. */}
-      <div
-        data-slot="choose-footer"
-        className="bg-card sticky -bottom-[calc(1.75rem+env(safe-area-inset-bottom,0rem))] -mb-[calc(1.75rem+env(safe-area-inset-bottom,0rem))] flex flex-wrap items-center gap-3 pt-3 pb-[calc(1.75rem+env(safe-area-inset-bottom,0rem))]"
-      >
+      <div data-slot="choose-footer" className={chooseFooterClass(empty)}>
         {count > PICK_MAX ? (
           <p role="status" className="text-muted-foreground basis-full text-[0.8125rem]">
             {t(KEYS.choose.over, { count, rest: count - PICK_MAX })}
@@ -211,6 +221,7 @@ export function ChooseStage({
             type="button"
             data-testid={IDS.shareMore}
             onClick={onShareMore}
+            data-connect-primary=""
             className={CONNECT_CTA_CLASS}
           >
             {t(accounts.length === 0 ? KEYS.error.retry : KEYS.choose.shareMore)}
@@ -221,6 +232,7 @@ export function ChooseStage({
             data-testid={IDS.add}
             aria-disabled={count === 0}
             onClick={() => (count > 0 ? onAdd(ticked) : undefined)}
+            data-connect-primary=""
             className={CONNECT_CTA_CLASS}
           >
             {count > 0

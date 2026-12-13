@@ -68,7 +68,12 @@ export function ErrorStage({
     name !== 'kicker' && named(name)
       ? t(KEYS.error.named(kind, name), { handle, permissions, business, workspace })
       : t(KEYS.error.part(kind, name), { handle });
-  const fixes = asList(t(KEYS.error.part(kind, 'fix'), { returnObjects: true }));
+  // `oneelse` names the workspace and the account in its first step when Meta said (H:8420).
+  const fixKey =
+    kind === 'oneelse' && workspace
+      ? KEYS.error.named(kind, 'fix')
+      : KEYS.error.part(kind, 'fix');
+  const fixes = asList(t(fixKey, { returnObjects: true, handle, workspace }));
   return (
     <div role="alert" className="flex flex-col gap-5" data-testid={IDS.stage('error')}>
       <StageHeader
@@ -102,6 +107,7 @@ export function ErrorStage({
           type="button"
           data-testid={IDS.retry}
           onClick={onRetry}
+          data-connect-primary=""
           className={CONNECT_CTA_CLASS}
         >
           {t(kind === 'oneelse' ? KEYS.error.retryAnother : KEYS.error.retry)}

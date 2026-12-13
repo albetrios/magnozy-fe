@@ -31,6 +31,10 @@ export function dmBubbles(values: BuilderValues, opening: string | null): Bubble
   if (steps.includes('hello') && values.helloOn && values.helloText.trim()) {
     const buttons = values.helloButtons.map((button) => button.title).filter(Boolean);
     bubbles.push({ id: 'hello', from: 'me', text: values.helloText, buttons });
+    // The person taps the hello's first button: their reply shows on their side (prototype).
+    const tapped = buttons[0];
+    if (tapped)
+      bubbles.push({ id: 'hello-tap', from: 'them', text: tapped, buttons: [] });
   }
   if (values.followOn && values.followText.trim()) {
     const buttons = [values.followVisit, values.followConfirm].filter(Boolean);

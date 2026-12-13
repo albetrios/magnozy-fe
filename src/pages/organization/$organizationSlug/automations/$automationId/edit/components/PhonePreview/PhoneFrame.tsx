@@ -54,7 +54,7 @@ export function PhoneFrame({ stage, kind, children }: PhoneFrameProps) {
   return (
     <div
       data-slot="phone"
-      className="bg-background border-foreground relative mx-auto flex min-h-0 w-full max-w-72.5 flex-1 flex-col overflow-hidden rounded-4xl border-[9px] shadow-(--elevation-card)"
+      className="bg-background border-foreground relative mx-auto flex min-h-0 w-full max-w-72.5 flex-1 flex-col overflow-hidden rounded-4xl border-[9px] shadow-(--elevation-card) max-md:min-h-150 max-md:flex-none"
     >
       <StatusBar />
       {showChip ? (

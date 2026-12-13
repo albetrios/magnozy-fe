@@ -1,7 +1,7 @@
 import { useTranslation } from 'react-i18next';
 
 import { Button } from '@/shared/components/ui/button.tsx';
-import { Pause, Play } from '@/shared/icons/index.ts';
+import { PauseGlyph, Play } from '@/shared/icons/index.ts';
 
 import {
   BUILDER_KEYS as KEYS,
@@ -39,7 +39,7 @@ export function HeaderStatusButtons({
         data-testid={IDS.pause}
         className="rounded-xl max-md:size-11 max-md:px-0"
       >
-        <Pause aria-hidden />
+        <PauseGlyph aria-hidden />
         <span className="max-md:sr-only">{t(KEYS.header.pause)}</span>
       </Button>
     );

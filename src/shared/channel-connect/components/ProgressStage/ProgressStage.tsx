@@ -84,7 +84,7 @@ export function ProgressStage({ kicker, title, lead, rows, testId }: ProgressSta
       <ul
         data-slot="card"
         aria-live="polite"
-        className="bg-muted/50 divide-y rounded-2xl border px-4"
+        className="bg-tone-lavender-tint divide-y rounded-2xl border px-4"
       >
         {rows.map((row, index) => {
           const state = stateOf(row.done, index === active);

@@ -107,12 +107,12 @@ export function ControlRail(props: ControlRailProps) {
   const statusRows = STATUS_FILTERS;
 
   return (
-    <div className="-mx-2 my-2.5 flex flex-wrap items-center gap-3 p-2">
+    <div className="-mx-2 my-2.5 flex flex-wrap items-center gap-3 p-2 max-sm:gap-2">
       <div
         data-on={status ? '1' : '0'}
         data-slot="filter"
         className={cn(
-          'flex h-11 min-w-33 items-center rounded-md border shadow-(--elevation-control) transition-colors duration-180',
+          'flex h-11 min-w-33 items-center rounded-md border shadow-(--elevation-control) transition-colors duration-180 max-sm:min-w-28',
           status
             ? cn(STATUS_LOOK[status].on, 'border-foreground border-[1.5px] shadow-none')
             : 'bg-card',
