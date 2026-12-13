@@ -111,11 +111,11 @@ export function SettingsConfirm({
           <span
             aria-hidden="true"
             className={cn(
-              'mx-5 inline-flex size-12 -rotate-5 items-center justify-center rounded-lg max-sm:size-14 sm:mx-0',
+              'mx-5 inline-flex size-14.5 -rotate-6 items-center justify-center rounded-lg sm:mx-0',
               settingsTileTone(tone),
             )}
           >
-            <Icon className="size-5.5" />
+            <Icon className="size-6.5" />
           </span>
         ) : null}
         <ResponsiveDialogTitle className="font-heading mt-4 text-xl leading-[1.15] font-extrabold tracking-[-0.03em] wrap-anywhere">

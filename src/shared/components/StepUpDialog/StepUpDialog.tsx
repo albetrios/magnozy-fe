@@ -329,11 +329,11 @@ export function StepUpDialog({
         <span
           aria-hidden="true"
           className={cn(
-            'mx-5 inline-flex size-12 -rotate-5 items-center justify-center rounded-lg sm:mx-0',
+            'mx-5 inline-flex size-14.5 -rotate-6 items-center justify-center rounded-lg sm:mx-0',
             settingsTileTone(3),
           )}
         >
-          <ShieldCheck className="size-5.5" />
+          <ShieldCheck className="size-6.5" />
         </span>
         <ResponsiveDialogTitle className="font-heading mt-4 text-xl leading-[1.15] font-extrabold tracking-[-0.03em]">
           {t(keys.title)}

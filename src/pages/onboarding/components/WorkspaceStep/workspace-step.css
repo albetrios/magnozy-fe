@@ -1,0 +1,28 @@
+/* The workspace hero's landing pulse (H:775 `[data-fw-conpulse]`): a 2px lilac
+   ring 8px inside the 104px hero, swelling from 90% to 155% as it fades —
+   twice, then gone. Loaded with the onboarding chunk only. The global
+   reduced-motion block in index.css collapses it to its (invisible) end. */
+.workspace-hero-pulse {
+  position: absolute;
+  inset: 8px;
+  border-radius: 50%;
+  border: 2px solid var(--color-tone-lavender);
+  opacity: 0;
+  animation: workspace-hero-pulse 1.6s ease-out 2;
+  pointer-events: none;
+}
+@keyframes workspace-hero-pulse {
+  from {
+    opacity: 0.9;
+    transform: scale(0.9);
+  }
+  to {
+    opacity: 0;
+    transform: scale(1.55);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .workspace-hero-pulse {
+    animation: none;
+  }
+}

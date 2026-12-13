@@ -289,6 +289,12 @@ function CodeEntry({
   useEffect(() => {
     entryRef.current?.querySelector('input')?.focus({ preventScroll: true });
   }, []);
+  // sign-in.md "Code wrong": the boxes clear and focus goes back to box 1, so
+  // the next attempt starts where the first did (the verify disabled the boxes).
+  useEffect(() => {
+    if (error === null || disabled) return;
+    entryRef.current?.querySelector('input')?.focus({ preventScroll: true });
+  }, [error, disabled]);
   return (
     <div className="mt-6" ref={entryRef}>
       {/* A one-field form: Enter in the boxes submits it, as the button does. */}

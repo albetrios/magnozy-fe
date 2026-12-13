@@ -169,21 +169,24 @@ export function OrganizationRolesPanel() {
                   {t(ROLE_TAGLINE[key])}
                 </span>
                 <span className="mt-2.5 flex w-full items-center gap-2">
-                  <span className="flex ps-1.5" aria-hidden="true">
-                    {people[key].slice(0, 3).map((member, j) => (
-                      <span
-                        key={member.id}
-                        data-slot="pill"
-                        className={cn(
-                          '-ms-1.5 inline-flex size-6 items-center justify-center rounded-full border-2 text-[0.5625rem] font-extrabold',
-                          on ? 'border-foreground' : 'border-card',
-                          settingsTileTone(j + 1),
-                        )}
-                      >
-                        {initialsOf(member.name, member.email)}
-                      </span>
-                    ))}
-                  </span>
+                  {/* No faces, no gap: "0 members" starts the line (H:7752 faces is empty). */}
+                  {count > 0 ? (
+                    <span className="flex ps-1.5" aria-hidden="true">
+                      {people[key].slice(0, 3).map((member, j) => (
+                        <span
+                          key={member.id}
+                          data-slot="pill"
+                          className={cn(
+                            '-ms-1.5 inline-flex size-6 items-center justify-center rounded-full border-2 text-[0.5625rem] font-extrabold',
+                            on ? 'border-foreground' : 'border-card',
+                            settingsTileTone(j + 1),
+                          )}
+                        >
+                          {initialsOf(member.name, member.email)}
+                        </span>
+                      ))}
+                    </span>
+                  ) : null}
                   <span className="font-mono text-[0.75rem]">
                     {t(R.members, { count })}
                   </span>
@@ -226,13 +229,14 @@ export function OrganizationRolesPanel() {
                     <li
                       key={permission.label}
                       className={cn(
-                        'flex items-center gap-3 py-2',
+                        // H:7765 — 32px mark, label over its state line; the measured pitch is ~47px.
+                        'flex items-center gap-3 py-1.5',
                         i > 0 && 'border-muted border-t',
                       )}
                     >
                       <span
                         className={cn(
-                          'inline-flex size-7 shrink-0 items-center justify-center rounded-md',
+                          'inline-flex size-8 shrink-0 items-center justify-center rounded-md',
                           ok
                             ? 'bg-tone-mint text-tone-mint-foreground'
                             : 'bg-muted text-disabled',
@@ -250,7 +254,7 @@ export function OrganizationRolesPanel() {
                       <span className="flex min-w-0 flex-1 flex-col">
                         <span
                           className={cn(
-                            'text-[0.90625rem] font-semibold',
+                            'text-[0.90625rem] leading-tight font-semibold',
                             ok
                               ? ''
                               : 'text-muted-foreground decoration-muted-foreground line-through decoration-[1.5px]',
@@ -260,7 +264,7 @@ export function OrganizationRolesPanel() {
                         </span>
                         <span
                           aria-hidden="true"
-                          className="text-muted-foreground text-[0.78125rem]"
+                          className="text-muted-foreground mt-0.5 text-[0.78125rem] leading-tight"
                         >
                           {ok
                             ? t(R.allowed)

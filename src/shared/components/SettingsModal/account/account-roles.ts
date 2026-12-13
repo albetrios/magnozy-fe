@@ -1,5 +1,5 @@
 import type { AppIcon } from '@/shared/icons/index.ts';
-import { Crown, Eye, Shield, Tag } from '@/shared/icons/index.ts';
+import { Crown, Eye, ShieldCheck, Tag } from '@/shared/icons/index.ts';
 
 /** The four fixed roles (D17), by the system role name meepzo-be gives them. */
 export type RoleKey = 'owner' | 'admin' | 'editor' | 'viewer';
@@ -13,7 +13,7 @@ export interface RoleLook {
 
 const LOOKS: Readonly<Record<RoleKey, RoleLook>> = {
   owner: { key: 'owner', icon: Crown, tone: 3 },
-  admin: { key: 'admin', icon: Shield, tone: 0 },
+  admin: { key: 'admin', icon: ShieldCheck, tone: 0 },
   editor: { key: 'editor', icon: Tag, tone: 2 },
   viewer: { key: 'viewer', icon: Eye, tone: 4 },
 };

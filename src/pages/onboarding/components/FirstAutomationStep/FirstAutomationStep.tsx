@@ -100,7 +100,8 @@ export function FirstAutomationStep({
           <span className="bg-background text-foreground max-w-[86%] self-start rounded-lg rounded-es-xs px-3 py-1 text-[0.8125rem] leading-snug shadow-(--elevation-close)">
             {t(KEYS.template(template, 'them'))}
           </span>
-          <span className="bg-link text-background max-w-[86%] self-end rounded-lg rounded-ee-xs px-3 py-1 text-[0.8125rem] leading-snug shadow-(--elevation-close)">
+          {/* The DM-out violet (H:3605, #7A5CFF → #B45CFF) in both modes, from the Meta marks. */}
+          <span className="text-night-foreground to-mark-messenger max-w-[86%] self-end rounded-lg rounded-ee-xs bg-linear-135 from-[color-mix(in_oklch,var(--color-mark-messenger),var(--color-mark-facebook))] px-3 py-1 text-[0.8125rem] leading-snug shadow-(--elevation-close)">
             {t(KEYS.template(template, 'you'))}
           </span>
         </div>

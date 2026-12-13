@@ -124,6 +124,8 @@ export function BrandCarousel({ autoplay = true }: { autoplay?: boolean }) {
         <span className="auth-brand-nowrap">
           <BrandMark tone="lilac">{t(KEYS.headline.comment)}</BrandMark>,
         </span>{' '}
+        {/* The prototype's measure breaks here at every desktop width (H:3163). */}
+        <br />
         <BrandMark tone="blush">{t(KEYS.headline.story)}</BrandMark>{' '}
         {t(KEYS.headline.and)}{' '}
         <span className="auth-brand-nowrap">

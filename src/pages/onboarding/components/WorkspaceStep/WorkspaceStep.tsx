@@ -1,3 +1,5 @@
+import './workspace-step.css';
+
 import { type KeyboardEvent, useEffect, useRef, useState } from 'react';
 import { Trans, useTranslation } from 'react-i18next';
 
@@ -90,6 +92,7 @@ export function WorkspaceStep({
       data-onboarding-step="workspace"
     >
       <span className="relative flex size-26 items-center justify-center">
+        <span aria-hidden className="workspace-hero-pulse" />
         <span
           data-slot="pill"
           className="flex size-22.5 rounded-full bg-[conic-gradient(from_210deg,var(--color-tone-lavender),var(--color-tone-blush),var(--color-tone-butter),var(--color-tone-mint),var(--color-tone-lavender))] p-1"

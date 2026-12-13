@@ -1,10 +1,11 @@
 import { zodResolver } from '@hookform/resolvers/zod';
 import { Link, useLocation, useNavigate } from '@tanstack/react-router';
-import { type Ref, useEffect, useRef, useState } from 'react';
+import { type Ref, type RefObject, useEffect, useRef, useState } from 'react';
 import { Controller, useForm, useWatch } from 'react-hook-form';
 import { useTranslation } from 'react-i18next';
 
 import { translateFormMessage } from '@/lib/i18n/translate-form-message.ts';
+import { cn } from '@/lib/utils.ts';
 import { authApi } from '@/shared/api/auth-api.ts';
 import {
   formatRecoveryCode,
@@ -17,6 +18,7 @@ import { establishSession } from '@/shared/auth/service.ts';
 import { PublicCardHeader } from '@/shared/components/PublicFrame/index.ts';
 import { TotpCodeInput } from '@/shared/components/TotpCodeInput/index.ts';
 import { Button } from '@/shared/components/ui/button.tsx';
+import { FIELD_FOCUS_CLASS } from '@/shared/components/ui/field-text-size.ts';
 import { Switch } from '@/shared/components/ui/switch.tsx';
 import { apiErrorReasonOf } from '@/shared/errors/HttpError.ts';
 import { resetFormInPlace } from '@/shared/hooks/useEditingRecord/index.ts';
@@ -138,6 +140,7 @@ export function MfaForm() {
   useEffect(() => {
     formRef.current?.querySelector('input')?.focus({ preventScroll: true });
   }, [useRecovery]);
+  useFocusOnRefusal(formRef, apiError ?? errors.code?.message ?? null, pending);
 
   const onSubmit = async (data: MfaVerifyInput) => {
     // The latch, not `disabled`, is what guarantees one gesture spends one token.
@@ -387,9 +390,28 @@ function RecoveryCodeInput({
       ref={inputRef}
       onChange={(event) => onChange(formatRecoveryCode(event.target.value))}
       data-slot="input"
-      className="border-border bg-card focus-visible:border-primary aria-invalid:border-destructive min-h-15 w-full rounded-md border-[1.5px] px-4 py-3 text-center font-mono text-xl tracking-[0.12em] uppercase transition-[border-color,box-shadow] duration-150 outline-none"
+      className={cn(
+        'border-border bg-card aria-invalid:border-destructive min-h-15 w-full rounded-md border-[1.5px] px-4 py-3 text-center font-mono text-xl tracking-[0.12em] uppercase transition-[border-color,box-shadow] duration-150 outline-none',
+        FIELD_FOCUS_CLASS,
+      )}
     />
   );
+}
+
+/**
+ * two-factor.md "Code wrong" / "Recovery incomplete": the field is cleared or
+ * flagged and focus goes back to it (box 1), so the next try starts there —
+ * once per refusal, after the verify has re-enabled the form.
+ */
+function useFocusOnRefusal(
+  formRef: RefObject<HTMLFormElement | null>,
+  refusal: string | null,
+  pending: boolean,
+) {
+  useEffect(() => {
+    if (refusal === null || pending) return;
+    formRef.current?.querySelector('input')?.focus({ preventScroll: true });
+  }, [formRef, refusal, pending]);
 }
 
 /** "Trust this device for 30 days" — the green switch; the label is the row's hit area. */

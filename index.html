@@ -117,6 +117,11 @@
         align-items: center;
         justify-content: center;
         gap: 0;
+        /* The status canvas's room (H:2976): the 20px + 34px header row, then
+           the body's 28px top and 56px bottom padding, so the loader centres
+           where the prototype's does — 13px under the viewport's middle. */
+        padding-block: 82px 56px;
+        box-sizing: border-box;
         overflow: hidden;
         /* The app canvas's mint (top-end) and blush (bottom-start) glows — the
            `bg-app-glows` utility in src/index.css, drawn before any CSS loads. */
@@ -355,8 +360,9 @@
          when the app paints over the splash. It rises with the wordmark. */
       .app-splash-tile {
         position: absolute;
-        top: 13px;
-        inset-inline-start: 20px;
+        /* The status header's logo (H:2976 — padding 20px 24px). */
+        top: 20px;
+        inset-inline-start: 24px;
         display: grid;
         place-items: center;
         width: 34px;
@@ -379,8 +385,8 @@
          theme's body font, so it never changes face mid-boot. */
       .app-splash-word {
         position: absolute;
-        top: 20px;
-        inset-inline-start: 64px;
+        top: 27px;
+        inset-inline-start: 68px;
         display: inline-flex;
         align-items: baseline;
         font:
@@ -392,6 +398,41 @@
         color: var(--color-foreground);
         white-space: nowrap;
         animation: app-splash-word 800ms cubic-bezier(0.16, 1, 0.3, 1) 1250ms both;
+      }
+      /* The status header's theme pill (H:2976, PublicThemeToggle): drawn,
+         not live — the splash plays before any JS, and the app's own toggle
+         takes its place the moment the screen paints. The pressed slot
+         follows `.dark`, which theme-init.js set first. */
+      .app-splash-theme {
+        position: absolute;
+        top: 20px;
+        inset-inline-end: 24px;
+        display: flex;
+        align-items: center;
+        gap: 2px;
+        padding: 4px;
+        border-radius: 999px;
+        border: 1px solid color-mix(in oklch, var(--color-foreground) 12%, transparent);
+        background: color-mix(in oklch, var(--color-foreground) 6%, transparent);
+        animation: app-splash-word 800ms cubic-bezier(0.16, 1, 0.3, 1) 1250ms both;
+      }
+      .app-splash-theme-slot {
+        display: grid;
+        place-items: center;
+        width: 32px;
+        height: 32px;
+        border-radius: 1rem;
+        color: color-mix(in oklch, var(--color-foreground) 60%, transparent);
+      }
+      .app-splash-theme-slot svg {
+        width: 15px;
+        height: 15px;
+      }
+      html:not(.dark) .app-splash-theme-light,
+      html.dark .app-splash-theme-dark {
+        background: var(--color-card);
+        color: var(--color-foreground);
+        box-shadow: 0 1px 2px oklch(0.227 0.048 295.2 / 0.12);
       }
       .app-splash-ring {
         display: inline-block;
@@ -422,7 +463,7 @@
       }
       /* The greeting block's room, held from the first frame so the mark and
          wordmark never move when the React slot fills it (at 390 × 844 the
-         mark's top sits at y≈322). Every boot keeps this geometry; only the
+         mark's top sits at y≈335). Every boot keeps this geometry; only the
          first load of the org layout fills it (Q-S1). */
       .app-splash-slot {
         display: flex;
@@ -582,6 +623,37 @@
         dir="ltr"
         >{{PRODUCT_WORDMARK}}</span
       >
+      <span class="app-splash-theme" aria-hidden="true">
+        <span class="app-splash-theme-slot app-splash-theme-light">
+          <svg
+            xmlns="http://www.w3.org/2000/svg"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+          >
+            <circle cx="12" cy="12" r="4" />
+            <path
+              d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"
+            />
+          </svg>
+        </span>
+        <span class="app-splash-theme-slot app-splash-theme-dark">
+          <svg
+            xmlns="http://www.w3.org/2000/svg"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+          >
+            <path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z" />
+          </svg>
+        </span>
+      </span>
       <span data-testid="app-splash-mark" class="app-splash-mark" aria-hidden="true">
         <span class="app-splash-bob">
           <span class="app-splash-zap">
