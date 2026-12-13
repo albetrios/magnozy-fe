@@ -243,7 +243,9 @@ export function OrganizationRolesPanel() {
                         )}
                       >
                         {ok ? (
-                          <Check className="size-3.75" aria-hidden />
+                          // The design's allowed mark (H:7764): a 16px check in the mint tile's
+                          // dark green, drawn bold.
+                          <Check className="size-4" strokeWidth={2.5} aria-hidden />
                         ) : (
                           <Lock className="size-3.75" aria-hidden />
                         )}

@@ -46,6 +46,7 @@ import {
   accountFollowersFixture,
   type AdAccount,
   adAccountUsageFixture,
+  atHandle,
   CHIP_TONE,
   type ConnectedAccount,
   ERROR_STATUS,
@@ -210,7 +211,9 @@ function InstagramSection({
         body={t(P.bizBody, {
           names:
             pending?.kind === 'business'
-              ? pending.business.accounts.map((account) => account.name).join(', ')
+              ? pending.business.accounts
+                  .map((account) => atHandle(account.name))
+                  .join(', ')
               : '',
         })}
         primaryLabel={t(P.bizConfirm)}

@@ -117,10 +117,11 @@
         align-items: center;
         justify-content: center;
         gap: 0;
-        /* The status canvas's room (H:2976): the 20px + 34px header row, then
-           the body's 28px top and 56px bottom padding, so the loader centres
-           where the prototype's does — 13px under the viewport's middle. */
-        padding-block: 82px 56px;
+        /* The status canvas's room (H:2975-2976): the 20px + 42px header row
+           (the theme pill sets its height), then the body's 28px top and 56px
+           bottom padding, so the loader centres where the prototype's does —
+           17px under the viewport's middle. */
+        padding-block: 90px 56px;
         box-sizing: border-box;
         overflow: hidden;
         /* The app canvas's mint (top-end) and blush (bottom-start) glows — the
@@ -360,8 +361,9 @@
          when the app paints over the splash. It rises with the wordmark. */
       .app-splash-tile {
         position: absolute;
-        /* The status header's logo (H:2976 — padding 20px 24px). */
-        top: 20px;
+        /* The status header's logo (H:2975 — padding 20px 24px), centred on
+           the 42px theme pill's row: 20 + (42 − 34) / 2. */
+        top: 24px;
         inset-inline-start: 24px;
         display: grid;
         place-items: center;
@@ -385,12 +387,14 @@
          theme's body font, so it never changes face mid-boot. */
       .app-splash-word {
         position: absolute;
-        top: 27px;
+        /* Centred on the header row as the prototype's span is (top 28px at
+           its normal line height). */
+        top: 28px;
         inset-inline-start: 68px;
         display: inline-flex;
         align-items: baseline;
         font:
-          800 21px/1 'Bricolage Grotesque',
+          800 21px/normal 'Bricolage Grotesque',
           ui-sans-serif,
           system-ui,
           sans-serif;
@@ -461,16 +465,29 @@
       #app-splash .app-splash-ring {
         animation: app-splash-turn 900ms linear infinite;
       }
+      /* The status header draws the plain wordmark (H:2975): in the splash's
+         header the "o" is a plain bold ring — no turning arc, no centre dot.
+         The loader is the bobbing tile and the typing bubble below. */
+      #app-splash .app-splash-word .app-splash-ring-arc,
+      #app-splash .app-splash-word .app-splash-ring-dot {
+        display: none;
+      }
       /* The greeting block's room, held from the first frame so the mark and
-         wordmark never move when the React slot fills it (at 390 × 844 the
-         mark's top sits at y≈335). Every boot keeps this geometry; only the
-         first load of the org layout fills it (Q-S1). */
+         wordmark never move when the React slot fills it: the one-line title
+         and its line at the prototype's normal line heights (28 + 8 + 19px,
+         H:3047-3048). Every boot keeps this geometry; only the first load of
+         the org layout fills it (Q-S1). */
       .app-splash-slot {
         display: flex;
         flex-direction: column;
         align-items: center;
-        min-height: 57px;
+        min-height: 55px;
         margin-top: 26px;
+      }
+      /* The title and its line set at normal line height, as the prototype's
+         loading screen does (H:3047-3048), over the utilities' taller steps. */
+      #app-splash .app-splash-progress > span {
+        line-height: normal;
       }
       /* Frame 5: the greeting block rises at 1,900ms. The slot shifts the beat
          (`--app-splash-block-delay`) when the session lands later, so the block

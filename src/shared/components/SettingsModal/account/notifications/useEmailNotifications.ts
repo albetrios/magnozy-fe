@@ -12,9 +12,17 @@ import {
 
 const KEY = ['account', 'notification-email-kinds'] as const;
 
-/** TanStack Query hook for the account's email notification kinds. */
-export function useEmailKinds() {
-  return useAppQuery({ queryKey: KEY, queryFn: getEmailKinds, notifyOnError: false });
+/**
+ * TanStack Query hook for the account's email notification kinds. `enabled: false`
+ * reads only what is cached (the phone Settings list's count).
+ */
+export function useEmailKinds({ enabled = true }: { enabled?: boolean } = {}) {
+  return useAppQuery({
+    queryKey: KEY,
+    queryFn: getEmailKinds,
+    notifyOnError: false,
+    enabled,
+  });
 }
 
 /**

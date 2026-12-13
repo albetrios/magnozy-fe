@@ -147,9 +147,10 @@ export function SettingsConfirm({
               onClick={() => onOpenChange(false)}
               disabled={busy}
               data-testid={`${testId}-cancel`}
-              // A settings confirm opens on Cancel/Keep, as the design does, so Enter never runs a
-              // removal; only the green plan move (`success`) opens on its primary.
-              data-autofocus={success ? undefined : ''}
+              // A destructive removal (`danger`) opens on Cancel/Keep, as the design does, so Enter
+              // never runs it. Any other confirm takes the design's initial focus: its first text
+              // field (the typed-name transfer, H:7900), else its primary (rotate, transfer, H:2928).
+              data-autofocus={danger ? '' : undefined}
               className={PHONE_BUTTON_CLASS}
             >
               {secondaryLabel}

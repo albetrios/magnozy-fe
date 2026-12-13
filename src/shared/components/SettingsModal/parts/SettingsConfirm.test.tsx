@@ -85,4 +85,69 @@ describe('SettingsConfirm', () => {
     );
     await vi.waitFor(() => expect(screen.getByTestId('remove-cancel')).toHaveFocus());
   });
+
+  it('opens any other confirm on its primary, ringed (rotate, H:2928)', async () => {
+    render(
+      <SettingsConfirm
+        open
+        onOpenChange={() => {}}
+        title="Rotate this key?"
+        primaryLabel="Rotate key"
+        onPrimary={() => {}}
+        secondaryLabel="Cancel"
+        testId="rotate"
+      />,
+    );
+    await vi.waitFor(() => expect(screen.getByTestId('rotate-confirm')).toHaveFocus());
+    expect(screen.getByTestId('rotate-confirm')).toHaveAttribute('data-open-focus');
+    expect(screen.getByTestId('rotate-cancel')).not.toHaveAttribute('data-autofocus');
+  });
+
+  it('opens a blocked delete on its primary, not on the alternative or Cancel', async () => {
+    render(
+      <SettingsConfirm
+        open
+        onOpenChange={() => {}}
+        title="Transfer or delete your workspace first"
+        primaryLabel="Transfer ownership"
+        onPrimary={() => {}}
+        secondaryLabel="Cancel"
+        altLabel="Delete workspace"
+        onAlt={() => {}}
+        testId="blocked"
+      />,
+    );
+    await vi.waitFor(() => expect(screen.getByTestId('blocked-confirm')).toHaveFocus());
+  });
+
+  it('opens a typed-name confirm on its field so the name can be typed at once', async () => {
+    // A fine pointer (mouse): a phone keyboard would cover the sheet, so only then the field.
+    const matchMedia = window.matchMedia.bind(window);
+    const spy = vi
+      .spyOn(window, 'matchMedia')
+      .mockImplementation((query: string) =>
+        query === '(pointer: fine)'
+          ? ({ ...matchMedia(query), matches: true } as MediaQueryList)
+          : matchMedia(query),
+      );
+    render(
+      <SettingsConfirm
+        open
+        onOpenChange={() => {}}
+        title="Transfer ownership?"
+        primaryLabel="Transfer"
+        onPrimary={() => {}}
+        primaryEnabled={false}
+        secondaryLabel="Cancel"
+        testId="transfer"
+      >
+        <input
+          aria-label="Type Studio Collective to confirm"
+          data-testid="transfer-input"
+        />
+      </SettingsConfirm>,
+    );
+    await vi.waitFor(() => expect(screen.getByTestId('transfer-input')).toHaveFocus());
+    spy.mockRestore();
+  });
 });

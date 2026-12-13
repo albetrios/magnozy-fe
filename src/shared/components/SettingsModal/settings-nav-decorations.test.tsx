@@ -2,6 +2,7 @@ import { render, renderHook, screen } from '@testing-library/react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import i18n from '@/lib/i18n/i18n.ts';
+import { Users } from '@/shared/icons/index.ts';
 import { useAuthStore } from '@/shared/store/useAuthStore/index.ts';
 import { useThemeStore } from '@/shared/store/useThemeStore/index.ts';
 
@@ -13,10 +14,13 @@ import { SETTINGS_KEYS, SETTINGS_NS } from './settings.constants.ts';
 const copy = (key: string, values?: Record<string, unknown>) =>
   i18n.t(key, { ns: SETTINGS_NS, lng: 'en', ...values });
 
-const { useEntitlementsMock, useCachedBusinessesMock } = vi.hoisted(() => ({
-  useEntitlementsMock: vi.fn(),
-  useCachedBusinessesMock: vi.fn(),
-}));
+const { useEntitlementsMock, useCachedBusinessesMock, useNavCountsMock } = vi.hoisted(
+  () => ({
+    useEntitlementsMock: vi.fn(),
+    useCachedBusinessesMock: vi.fn(),
+    useNavCountsMock: vi.fn(),
+  }),
+);
 
 vi.mock('./hooks/useSettingsEntitlements/index.ts', async (importOriginal) => ({
   ...(await importOriginal<typeof EntitlementsModule>()),
@@ -25,6 +29,7 @@ vi.mock('./hooks/useSettingsEntitlements/index.ts', async (importOriginal) => ({
 vi.mock('./organization/connected-accounts/useConnectedAccounts.ts', () => ({
   useCachedBusinesses: useCachedBusinessesMock,
 }));
+vi.mock('./settings-nav-counts.ts', () => ({ useSettingsNavCounts: useNavCountsMock }));
 
 import { useSettingsNavDecorations } from './settings-nav-decorations.tsx';
 
@@ -63,6 +68,12 @@ beforeEach(() => {
   vi.resetAllMocks();
   useEntitlementsMock.mockReturnValue({ data: undefined });
   useCachedBusinessesMock.mockReturnValue(undefined);
+  useNavCountsMock.mockReturnValue({
+    sessions: '',
+    notifications: '',
+    members: '',
+    'api-keys': '',
+  });
   useAuthStore.setState({
     user: { id: 'u_1', email: 'ada@example.test', name: 'Ada Lovelace', role: 'user' },
   });
@@ -75,6 +86,36 @@ describe('useSettingsNavDecorations', () => {
     expect(result.current.profile?.value).toBe('Ada Lovelace');
     expect(result.current.appearance?.value).toBe(copy(SETTINGS_KEYS.nav.values.dark));
     expect(result.current.roles?.value).toBe('4');
+  });
+
+  it('labels sessions, email notifications, members and API keys with their counts', () => {
+    useNavCountsMock.mockReturnValue({
+      sessions: '3',
+      notifications: '6 on',
+      members: '4',
+      'api-keys': '1',
+    });
+    const groups = [
+      {
+        scope: 'organization' as const,
+        labelKey: 'g',
+        items: [
+          {
+            scope: 'organization' as const,
+            section: 'members' as const,
+            labelKey: 'm',
+            icon: Users,
+            keywords: [],
+          },
+        ],
+      },
+    ];
+    const { result } = renderHook(() => useSettingsNavDecorations(groups));
+    expect(useNavCountsMock).toHaveBeenCalledWith(new Set(['members']));
+    expect(result.current.sessions?.value).toBe('3');
+    expect(result.current.notifications?.value).toBe('6 on');
+    expect(result.current.members?.value).toBe('4');
+    expect(result.current['api-keys']?.value).toBe('1');
   });
 
   it('shows the plan badge on the audit log while the plan lacks it', () => {

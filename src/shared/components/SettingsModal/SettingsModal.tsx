@@ -231,7 +231,7 @@ function focusSheetOnOpen(event: Event) {
 function SettingsModalBody() {
   const { t } = useTranslation(SETTINGS_NS);
   const { active, readyGroups, contextReady } = useSettingsSection();
-  const decorations = useSettingsNavDecorations();
+  const decorations = useSettingsNavDecorations(readyGroups);
   const isDirty = useSettingsDirty()?.isDirty ?? false;
   const { guardDialog, confirmDiscard } = useUnsavedChangesGuard({
     when: isDirty,

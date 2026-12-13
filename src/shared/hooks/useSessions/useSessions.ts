@@ -7,13 +7,17 @@ import { useAppQuery } from '@/shared/hooks/useAppQuery/index.ts';
 
 const sessionsQueryKey = ['auth', 'sessions'] as const;
 
-/** The signed-in user's active sessions. Server state only. */
-export function useSessions() {
+/**
+ * The signed-in user's active sessions. Server state only. `enabled: false` reads
+ * only what is cached (the phone Settings list's count).
+ */
+export function useSessions({ enabled = true }: { enabled?: boolean } = {}) {
   return useAppQuery({
     queryKey: sessionsQueryKey,
     queryFn: api.listSessions,
     // The panel renders an inline failure row for exactly this query.
     notifyOnError: false,
+    enabled,
   });
 }
 

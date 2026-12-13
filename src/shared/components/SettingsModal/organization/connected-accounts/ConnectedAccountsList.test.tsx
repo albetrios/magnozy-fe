@@ -203,6 +203,33 @@ describe('ConnectedAccountsList', () => {
     );
   });
 
+  it('names every account of a business by its "@" handle in the disconnect confirm', async () => {
+    useBusinessesMock.mockReturnValue(
+      businessesResult({
+        data: [
+          {
+            ...BUSINESS,
+            accounts: [account('acc_1', '@studio'), account('acc_2', 'side.shop')],
+          },
+          {
+            ...BUSINESS,
+            id: 'conn_2',
+            businessId: 'biz_2',
+            accounts: [account('acc_3', 'more')],
+          },
+        ],
+      }),
+    );
+    const user = userEvent.setup();
+    render(<ConnectedAccountsList />);
+    const [firstMenu] = screen.getAllByTestId('connected-business-menu');
+    if (!firstMenu) throw new Error('no business menu');
+    await user.click(firstMenu);
+    await user.click(await screen.findByTestId('connected-business-menu-disconnect'));
+    const confirm = await screen.findByTestId('connected-business-disconnect-confirm');
+    expect(confirm).toHaveTextContent(copy(P.bizBody, { names: '@studio, @side.shop' }));
+  });
+
   it('refuses to disconnect the last account', async () => {
     useBusinessesMock.mockReturnValue(
       businessesResult({

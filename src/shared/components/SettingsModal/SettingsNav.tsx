@@ -14,19 +14,11 @@ import type {
 } from './settings-sections.ts';
 import { filterNav, withActiveSection } from './settings-sections.ts';
 
-/** Phone list icon tiles (H:1536–1539): every section has one of the five pastels. */
-const PHONE_TILE_CLASSES: Readonly<Partial<Record<SettingsSection, string>>> = {
-  account: 'bg-tone-sky text-tone-sky-foreground',
-  'api-keys': 'bg-tone-sky text-tone-sky-foreground',
-  security: 'bg-tone-mint text-tone-mint-foreground',
-  billing: 'bg-tone-mint text-tone-mint-foreground',
-  sessions: 'bg-tone-butter text-tone-butter-foreground',
-  general: 'bg-tone-butter text-tone-butter-foreground',
-  roles: 'bg-tone-butter text-tone-butter-foreground',
-  notifications: 'bg-tone-blush text-tone-blush-foreground',
-  members: 'bg-tone-blush text-tone-blush-foreground',
-};
-const PHONE_TILE_DEFAULT = 'bg-tone-lavender text-tone-lavender-foreground';
+/**
+ * Phone list icon tile (H:1535): one lilac tile on every row, as the design renders it
+ * — its per-item pastels (H:1536–1539) key on item names the list never carries.
+ */
+const PHONE_TILE_CLASS = 'bg-tone-lavender text-tone-lavender-foreground';
 
 /**
  * A nav glyph's classes. From md it takes the row's ink, set on the glyph itself: in dark
@@ -242,7 +234,7 @@ export function SettingsNav({
                         className={cn(
                           'inline-flex shrink-0 items-center justify-center',
                           'max-md:size-7.5 max-md:rounded-sm',
-                          PHONE_TILE_CLASSES[item.section] ?? PHONE_TILE_DEFAULT,
+                          PHONE_TILE_CLASS,
                           'md:bg-transparent md:text-current',
                         )}
                       >
@@ -265,10 +257,12 @@ export function SettingsNav({
                           {decoration.hint}
                         </span>
                       ) : null}
-                      {/* Below 900px every row of the list pushes a page, so each carries the chevron. */}
+                      {/* Below 900px every row of the list pushes a page, so each carries the chevron:
+                          the design's 8px faint corner, 2px stroke (H:1172). */}
                       <ChevronRight
                         aria-hidden
-                        className="text-disabled size-4 shrink-0 min-[56.25rem]:hidden rtl:rotate-180"
+                        strokeWidth={2.2}
+                        className="text-muted-foreground/80 size-5.5 shrink-0 min-[56.25rem]:hidden rtl:rotate-180"
                       />
                     </button>
                   </li>
