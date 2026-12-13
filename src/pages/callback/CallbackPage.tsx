@@ -1,5 +1,5 @@
 import { useNavigate, useParams } from '@tanstack/react-router';
-import { useEffect, useRef } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
 import { organizationAutomations } from '@/lib/routes/builders.ts';
@@ -18,7 +18,10 @@ import {
 import { popReturnTo } from '@/shared/auth/redirect-safety.ts';
 import { silentRefresh } from '@/shared/auth/service.ts';
 import { hasSessionHint } from '@/shared/auth/session-lifetime.ts';
-import { takeConnectReturn } from '@/shared/channel-connect/connect-return.ts';
+import {
+  isOtherBrowserGrant,
+  takeConnectReturn,
+} from '@/shared/channel-connect/connect-return.ts';
 import { PublicThemeToggle } from '@/shared/components/PublicFrame/index.ts';
 import { settingsHash } from '@/shared/components/SettingsModal/settings-hash-grammar.ts';
 import { StatusLayout } from '@/shared/components/StatusLayout/index.ts';
@@ -37,6 +40,7 @@ function providerLabel(provider: string): string {
   return provider.charAt(0).toUpperCase() + provider.slice(1);
 }
 import { callbackFailureReason, hasProviderAnswer } from './callback-failure-reason.ts';
+import { OtherBrowserConnect } from './components/OtherBrowserConnect/index.ts';
 
 /**
  * The no-code fallback: restore a session this browser may still hold.
@@ -59,6 +63,18 @@ async function restoreExistingSession(): Promise<void> {
 }
 
 /**
+ * Meta's Connect answer (D7): forwarded to where this tab's connect sheet stashed it — or,
+ * when this browser never started a connect, the "Instagram said yes" card instead.
+ */
+function forwardMetaAnswer(
+  search: string,
+  to: { go: (href: string) => void; showOtherBrowser: () => void },
+): void {
+  if (isOtherBrowserGrant(search)) to.showOtherBrowser();
+  else to.go(takeConnectReturn(search));
+}
+
+/**
  * Provider-specific OAuth landing page (`/callback/$provider`, e.g.
  * `/callback/google`). Each provider registers its own URL, so the path itself
  * names the provider that is returning — the route guard has already validated
@@ -75,6 +91,7 @@ export function CallbackPage() {
   const { t } = useTranslation(AUTH_NS);
   const { provider: rawProvider } = useParams({ strict: false });
   const started = useRef(false);
+  const [otherBrowser, setOtherBrowser] = useState(false);
   /**
    * Whether this page is still the one on screen. Deliberately re-armed at the
    * TOP of every effect run, before the `started` bail: StrictMode's
@@ -99,7 +116,10 @@ export function CallbackPage() {
        * and let the sheet (or Settings › Connected accounts) finish the grant.
        */
       if (rawProvider === META_PROVIDER) {
-        void navigate({ href: takeConnectReturn(window.location.search), replace: true });
+        forwardMetaAnswer(window.location.search, {
+          go: (href) => void navigate({ href, replace: true }),
+          showOtherBrowser: () => setOtherBrowser(true),
+        });
         return;
       }
 
@@ -207,6 +227,13 @@ export function CallbackPage() {
   // public status canvas (page colour + mint and blush glows, like every other public
   // screen). Meta's Connect return is not a sign-in: the spinner alone.
   const signingIn = rawProvider !== META_PROVIDER;
+  if (otherBrowser) {
+    return (
+      <StatusLayout controls={<PublicThemeToggle />}>
+        <OtherBrowserConnect />
+      </StatusLayout>
+    );
+  }
   return (
     <StatusLayout controls={<PublicThemeToggle />}>
       <div

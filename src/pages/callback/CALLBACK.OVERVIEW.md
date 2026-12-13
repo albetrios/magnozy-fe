@@ -18,6 +18,15 @@ not the sign-in canvas.
 | `callback-failure-reason.ts` | Maps a failed hand-off to the `/auth/callback-error` reason; `hasProviderAnswer` tells a bare visit from a provider answer.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                     |
 | `CallbackPage.tsx`           | Takes the exchange `main.tsx` started at boot (`takeOAuthCallbackSignIn`, `shared/auth/oauth-callback-sign-in.ts`), or — when the boot did not start one — forwards `code`+`state` itself (`completeOAuthSignIn`: `authApi.oauthCallback` for the provider named by the `$provider` param, validated by `parseOAuthProviderParam` in the route guard, then `establishSession()`); `MfaRequiredError` hands off to `/login/two-factor`. Without `code`+`state`, falls back to `silentRefresh()` — only when this browser holds a session hint (`hasSessionHint()`); with none there is nothing to restore, so a bare visit goes to `/login` without asking the server. A failed provider answer (exchange refused, provider denial, Apple's `reason=`) records `auth_oauth_failed` and lands on `/auth/callback-error?reason=` (`callback-failure-reason.ts`: `access_denied` · `invalid_state` for `oauth_expired` · `server_error`), with no toast on top. Owns `data-testid="callback-page"`. |
 
+## Meta's Connect answer (`/callback/meta`)
+
+Not a sign-in (D7). The connect sheet stashed where the answer belongs, so the page forwards
+`code` / `state` / `error` there (`takeConnectReturn`). When this browser never started a
+connect — nothing stashed and Meta sent a `code` — it shows
+`components/OtherBrowserConnect/` instead: "Instagram said yes. Choose accounts in meepzo."
+with Open meepzo (connect-instagram.md:96, D186; `data-testid="callback-other-browser"`).
+Saving that grant without a meepzo session is backend B54 (`REPLACE_WITH_API`).
+
 ## Backend contract
 
 The provider redirects the browser here with `code`+`state`. The page forwards

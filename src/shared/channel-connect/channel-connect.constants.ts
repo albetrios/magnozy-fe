@@ -41,6 +41,13 @@ export const CONNECT_TEST_IDS = {
 export const CONNECT_KEYS = {
   aria: 'aria',
   close: 'close',
+  /** Meta's answer opened in a browser that is not signed in to meepzo (connect-instagram.md:96). */
+  otherBrowser: {
+    title: 'otherBrowser.title',
+    body: 'otherBrowser.body',
+    open: 'otherBrowser.open',
+    note: 'otherBrowser.note',
+  },
   intro: {
     kicker: 'intro.kicker',
     title: 'intro.title',

@@ -1,6 +1,10 @@
-import { describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it } from 'vitest';
 
-import { connectReturnOf, connectReturnTarget } from './connect-return.ts';
+import {
+  connectReturnOf,
+  connectReturnTarget,
+  isOtherBrowserGrant,
+} from './connect-return.ts';
 
 const stash = (returnTo: string) =>
   JSON.stringify({ organizationSlug: 'acme', returnTo, kind: 'connect' });
@@ -35,5 +39,25 @@ describe('connectReturnTarget', () => {
     expect(connectReturnTarget(stash('/onboarding?stage=grant'), '?state=s&utm=x')).toBe(
       '/onboarding?stage=grant&state=s',
     );
+  });
+});
+
+describe('isOtherBrowserGrant', () => {
+  afterEach(() => window.sessionStorage.clear());
+
+  it('is true for a granted answer with nothing stashed in this tab', () => {
+    expect(isOtherBrowserGrant('?code=c&state=s')).toBe(true);
+  });
+
+  it('is false once this tab stashed where the answer belongs', () => {
+    window.sessionStorage.setItem(
+      'meepzo-channel-connect-return',
+      stash('/organization/acme/connect'),
+    );
+    expect(isOtherBrowserGrant('?code=c&state=s')).toBe(false);
+  });
+
+  it('is false for a cancel or error answer, which carries no code', () => {
+    expect(isOtherBrowserGrant('?error=access_denied')).toBe(false);
   });
 });

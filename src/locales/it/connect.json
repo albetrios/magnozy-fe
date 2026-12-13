@@ -1,6 +1,12 @@
 {
   "aria": "Connect Instagram",
   "close": "Close",
+  "otherBrowser": {
+    "title": "Instagram said yes. Choose accounts in meepzo.",
+    "body": "You are not logged in to meepzo in this browser, and you don't need to be. Instagram's permission is saved to your workspace. Open meepzo wherever you use it to choose which accounts to connect.",
+    "open": "Open meepzo",
+    "note": "You can also just close this tab."
+  },
   "intro": {
     "kicker": "Connect Instagram",
     "title": "Add another Instagram account",

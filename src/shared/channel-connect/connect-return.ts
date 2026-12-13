@@ -110,6 +110,20 @@ export function connectReturnTarget(
   return path + search + hash;
 }
 
+/**
+ * Meta said yes in a browser that never started a connect: nothing stashed for this tab, and
+ * the answer carries a `code` (a cancel or error still goes home). The callback shows the
+ * "Instagram said yes" card instead of moving on (connect-instagram.md:96).
+ */
+export function isOtherBrowserGrant(callbackSearch: string): boolean {
+  try {
+    if (window.sessionStorage.getItem(CONNECT_RETURN_KEY) !== null) return false;
+  } catch {
+    // Storage refused: there is no stash to read either way.
+  }
+  return new URLSearchParams(callbackSearch).has('code');
+}
+
 /** Reads and clears this tab's stashed return; the target Meta's answer is forwarded to. */
 export function takeConnectReturn(callbackSearch: string): string {
   try {

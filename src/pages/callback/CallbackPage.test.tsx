@@ -363,4 +363,39 @@ describe('CallbackPage failure reporting (CB-1)', () => {
       expect.anything(),
     );
   });
+
+  it('forwards a Meta connect answer to the sheet this tab stashed', async () => {
+    routeParamsHolder.value = { provider: 'meta' };
+    window.sessionStorage.setItem(
+      'meepzo-channel-connect-return',
+      JSON.stringify({
+        organizationSlug: 'acme',
+        returnTo: '/organization/acme/connect?stage=grant',
+        kind: 'connect',
+      }),
+    );
+    window.history.pushState({}, '', `/callback/meta?code=meta-code&state=${TEST_STATE}`);
+    renderWithProviders(<CallbackPage />);
+    await waitFor(() =>
+      expect(navigateMock).toHaveBeenCalledWith({
+        href: `/organization/acme/connect?stage=grant&code=meta-code&state=${TEST_STATE}`,
+        replace: true,
+      }),
+    );
+    expect(screen.queryByTestId('callback-other-browser')).not.toBeInTheDocument();
+  });
+
+  it('says Instagram said yes when Meta answers in a browser that never started a connect', async () => {
+    routeParamsHolder.value = { provider: 'meta' };
+    window.sessionStorage.clear();
+    window.history.pushState({}, '', `/callback/meta?code=meta-code&state=${TEST_STATE}`);
+    renderWithProviders(<CallbackPage />);
+    expect(await screen.findByTestId('callback-other-browser')).toHaveTextContent(
+      'Instagram said yes. Choose accounts in meepzo.',
+    );
+    expect(screen.getByTestId('callback-other-browser-open')).toHaveTextContent(
+      'Open meepzo',
+    );
+    expect(navigateMock).not.toHaveBeenCalled();
+  });
 });
