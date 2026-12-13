@@ -34,7 +34,9 @@ vi.mock('@/shared/notify/index.ts', () => ({
 
 import {
   BillingDmsHero,
+  BillingEmpty,
   BillingRetryPayment,
+  BillingSection,
   BillingUpgradeBar,
 } from './BillingBits.tsx';
 
@@ -61,19 +63,18 @@ describe('BillingDmsHero', () => {
     const hero = screen.getByTestId('billing-dms-hero');
     expect(hero).toHaveTextContent(copy(B.dmsLabel));
     expect(hero).toHaveTextContent('1,234');
-    expect(hero).toHaveTextContent('Studio');
-    expect(hero).toHaveTextContent(copy(B.unlimited));
+    // Since when the count runs — a month before it starts again — and that no plan caps it.
+    expect(hero).toHaveTextContent(/Sent by your automations since .*Nov/);
+    expect(hero).toHaveTextContent(/no plan has a monthly cap/);
     expect(await axe(container)).toHaveNoViolations();
   });
 
-  it('falls back to the no-date line without a reset day', () => {
+  it('says only that no plan caps DMs without a reset day', () => {
     useEntitlementsMock.mockReturnValue({
       data: { features: null, plan: { id: 'pln', name: 'Free' }, limits: {} },
     });
     render(<BillingDmsHero />);
-    expect(screen.getByTestId('billing-dms-hero')).toHaveTextContent(
-      copy(B.dmsSubNoDate, { plan: 'Free' }),
-    );
+    expect(screen.getByTestId('billing-dms-hero')).toHaveTextContent(copy(B.unlimited));
   });
 });
 
@@ -99,13 +100,25 @@ describe('BillingRetryPayment', () => {
 });
 
 describe('BillingUpgradeBar', () => {
-  it('opens the plan comparison', async () => {
-    const onCompare = vi.fn();
-    render(<BillingUpgradeBar onCompare={onCompare} />);
-    expect(screen.getByTestId('billing-upgrade-bar')).toHaveTextContent(
-      copy(B.upgradeBar),
+  it('names the next plan and its monthly price, and upgrades on a press', async () => {
+    const onUpgrade = vi.fn();
+    render(<BillingUpgradeBar planName="Creator" price="$29" onUpgrade={onUpgrade} />);
+    const bar = screen.getByTestId('billing-upgrade-bar');
+    expect(bar).toHaveTextContent(copy(B.upName, { plan: 'Creator' }));
+    expect(bar).toHaveTextContent(copy(B.upPrice, { price: '$29' }));
+    await userEvent.click(screen.getByRole('button', { name: copy(B.upButton) }));
+    expect(onUpgrade).toHaveBeenCalledOnce();
+  });
+});
+
+describe('BillingSection and BillingEmpty', () => {
+  it('heads a section and draws its dashed empty box', () => {
+    render(
+      <BillingSection title="Invoices" sub="Every charge." testId="section">
+        <BillingEmpty title="None yet" sub="Later." testId="empty" />
+      </BillingSection>,
     );
-    await userEvent.click(screen.getByRole('button', { name: copy(B.comparePlans) }));
-    expect(onCompare).toHaveBeenCalledOnce();
+    expect(screen.getByRole('region', { name: 'Invoices' })).toBeInTheDocument();
+    expect(screen.getByTestId('empty')).toHaveTextContent('None yetLater.');
   });
 });

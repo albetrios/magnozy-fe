@@ -51,6 +51,18 @@ const ROLE_TAGLINE: Record<RoleKey, string> = {
   editor: R.taglineEditor,
   viewer: R.taglineViewer,
 };
+const ROLE_WHAT: Record<RoleKey, string> = {
+  owner: R.whatOwner,
+  admin: R.whatAdmin,
+  editor: R.whatEditor,
+  viewer: R.whatViewer,
+};
+const ROLE_PLURAL: Record<RoleKey, string> = {
+  owner: R.pluralOwner,
+  admin: R.pluralAdmin,
+  editor: R.pluralEditor,
+  viewer: R.pluralViewer,
+};
 const ROLE_FILL: Record<RoleKey, string> = {
   owner: 'bg-tone-butter',
   admin: 'bg-tone-lavender',
@@ -85,7 +97,6 @@ export function OrganizationRolesPanel() {
   const { data: meContext } = useMeContext();
   const [picked, setPicked] = useState<RoleKey>('editor');
   const people = usePeopleByRole();
-  const label = t(ROLE_LABEL[picked]);
   const score = roleScore(picked);
   const who = people[picked];
 
@@ -141,7 +152,7 @@ export function OrganizationRolesPanel() {
                 </span>
                 <span
                   className={cn(
-                    'mt-1 text-[0.8125rem]',
+                    'mt-1 w-full truncate text-[0.8125rem]',
                     on ? 'text-background/75' : 'text-muted-foreground',
                   )}
                 >
@@ -154,7 +165,7 @@ export function OrganizationRolesPanel() {
                         key={member.id}
                         data-slot="pill"
                         className={cn(
-                          '-ms-1.5 inline-flex size-6 items-center justify-center rounded-full border-2 text-[0.625rem] font-extrabold',
+                          '-ms-1.5 inline-flex size-6 items-center justify-center rounded-full border-2 text-[0.5625rem] font-extrabold',
                           on ? 'border-foreground' : 'border-card',
                           settingsTileTone(j + 1),
                         )}
@@ -173,22 +184,26 @@ export function OrganizationRolesPanel() {
         </div>
 
         <SettingsPageSection
-          title={t(R.whatTitle, { role: label })}
-          description={t(R.summary, { count: score.allowed, total: score.total })}
+          title={t(ROLE_WHAT[picked])}
           data-testid="roles-matrix"
+          action={
+            <span className="text-muted-foreground flex items-center gap-2.5 font-mono text-[0.75rem]">
+              {t(R.summary, { count: score.allowed, total: score.total })}
+              <span className="flex gap-1" aria-hidden="true">
+                {rolePips(picked).map((on, i) => (
+                  <span
+                    // biome-ignore lint/suspicious/noArrayIndexKey: fixed-length pips, never reordered
+                    key={i}
+                    className={cn(
+                      'h-3.5 w-1.75 rounded-xs',
+                      on ? ROLE_FILL[picked] : 'bg-border',
+                    )}
+                  />
+                ))}
+              </span>
+            </span>
+          }
         >
-          <div className="mt-3 flex gap-1" aria-hidden="true">
-            {rolePips(picked).map((on, i) => (
-              <span
-                // biome-ignore lint/suspicious/noArrayIndexKey: fixed-length pips, never reordered
-                key={i}
-                className={cn(
-                  'h-3.5 w-1.75 rounded-xs',
-                  on ? ROLE_FILL[picked] : 'bg-border',
-                )}
-              />
-            ))}
-          </div>
           {ROLE_MATRIX.map((group) => (
             <div key={group.label} className="mt-4">
               <h3 className="text-muted-foreground font-mono text-[0.6875rem] tracking-[0.08em] uppercase">
@@ -207,7 +222,7 @@ export function OrganizationRolesPanel() {
                     >
                       <span
                         className={cn(
-                          'inline-flex size-8 shrink-0 items-center justify-center rounded-md',
+                          'inline-flex size-7 shrink-0 items-center justify-center rounded-md',
                           ok
                             ? 'bg-tone-mint text-tone-mint-foreground'
                             : 'bg-muted text-disabled',
@@ -222,15 +237,25 @@ export function OrganizationRolesPanel() {
                           {t(ok ? R.allowed : R.notAllowed)}
                         </span>
                       </span>
-                      <span
-                        className={cn(
-                          'min-w-0 flex-1 text-[0.90625rem] font-semibold',
-                          ok
-                            ? ''
-                            : 'text-muted-foreground decoration-disabled line-through',
-                        )}
-                      >
-                        {t(permission.label)}
+                      <span className="flex min-w-0 flex-1 flex-col">
+                        <span
+                          className={cn(
+                            'text-[0.90625rem] font-semibold',
+                            ok
+                              ? ''
+                              : 'text-muted-foreground decoration-disabled line-through',
+                          )}
+                        >
+                          {t(permission.label)}
+                        </span>
+                        <span
+                          aria-hidden="true"
+                          className="text-muted-foreground text-[0.78125rem]"
+                        >
+                          {ok
+                            ? t(R.allowed)
+                            : t(R.notAllowedFor, { roles: t(ROLE_PLURAL[picked]) })}
+                        </span>
                       </span>
                       <span
                         className="flex gap-1"

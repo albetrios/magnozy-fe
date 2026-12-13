@@ -127,9 +127,7 @@ describe('OrganizationRolesPanel', () => {
       'true',
     );
     const matrix = screen.getByTestId('roles-matrix');
-    expect(
-      within(matrix).getByText(copy(R.whatTitle, { role: copy(P.roleEditor) })),
-    ).toBeInTheDocument();
+    expect(matrix).toHaveAccessibleName(copy(R.whatEditor));
     const score = roleScore('editor');
     expect(
       within(matrix).getByText(

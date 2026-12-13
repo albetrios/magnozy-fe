@@ -117,7 +117,32 @@
       "verifying": "Verifying…",
       "invalid": "That didn’t match. Please try again.",
       "passwordRequired": "This action needs your password or an authenticator code.",
-      "sendFailed": "We couldn't send the code. Please try again."
+      "sendFailed": "We couldn't send the code. Please try again.",
+      "bodyEmail": "Enter the code we email to {{email}} before you {{action}}.",
+      "bodyTotp": "Enter the 6-digit code from your authenticator app before you {{action}}.",
+      "bodyPassword": "Enter your password before you {{action}}.",
+      "actionDefault": "continue",
+      "cancel": "Cancel",
+      "checked": "Code checked",
+      "actions": {
+        "linkGoogle": "link Google",
+        "unlinkGoogle": "unlink Google",
+        "addPasskey": "add a passkey",
+        "removePasskey": "remove a passkey",
+        "turnOnTwoFactor": "turn on two-factor",
+        "turnOffTwoFactor": "turn off two-factor",
+        "regenerateCodes": "regenerate recovery codes",
+        "revokeDevice": "revoke a trusted device",
+        "revokeDevices": "revoke all trusted devices",
+        "signOutOne": "sign out a device",
+        "signOutOthers": "sign out everywhere else",
+        "changeEmail": "change your email",
+        "deleteAccount": "delete your account",
+        "transfer": "transfer ownership",
+        "deleteWorkspace": "delete this workspace",
+        "createKey": "create an API key",
+        "rotateKey": "rotate an API key"
+      }
     },
     "page": {
       "cancel": "Cancel",
@@ -245,7 +270,7 @@
         "legendViewer_other": "{{count}} viewers",
         "inviteTitle": "Invite people",
         "inviteLabel": "Email addresses",
-        "invitePlaceholder": "name@company.com, another@company.com",
+        "invitePlaceholder": "teammate@studio.com",
         "inviteRoleLabel": "Role for the invite",
         "hintAdmin": "Admins run the workspace day to day: automations, contacts and members.",
         "hintEditor": "Editors build and edit automations and see contacts.",
@@ -289,7 +314,8 @@
         "cancelInviteConfirm": "Cancel invitation",
         "keepInvite": "Keep invitation",
         "readOnly": "Only the owner and admins can invite people or change roles.",
-        "loadMore": "Show more"
+        "loadMore": "Show more",
+        "inviteDescription": "One email or several, separated by commas. Each person gets a link to join."
       }
     },
     "roles": {
@@ -353,7 +379,16 @@
         "whoEmpty": "Nobody has this role yet.",
         "you": "{{name}} (you)",
         "manage": "Change roles in Members",
-        "fixedNote": "The four roles are fixed. Change who has which in Members."
+        "fixedNote": "The four roles are fixed. Change who has which in Members.",
+        "whatOwner": "What an Owner can do",
+        "whatAdmin": "What an Admin can do",
+        "whatEditor": "What an Editor can do",
+        "whatViewer": "What a Viewer can do",
+        "notAllowedFor": "Not allowed for {{roles}}",
+        "pluralOwner": "Owners",
+        "pluralAdmin": "Admins",
+        "pluralEditor": "Editors",
+        "pluralViewer": "Viewers"
       }
     },
     "listSort": {
@@ -638,7 +673,8 @@
         "copied": "API key copied",
         "copyFailed": "Couldn't copy. Select the key and copy it yourself.",
         "readOnly": "Only people who manage API keys can create or change them.",
-        "failed": "That didn't work. Try again."
+        "failed": "That didn't work. Try again.",
+        "roleNote": "A key can do what your role allows."
       }
     },
     "notifications": {
@@ -750,14 +786,32 @@
       "yearly": "Yearly",
       "paymentMethods": {
         "title": "Payment methods",
-        "description": "Cards used for subscription renewals. Managed securely in-app via Stripe.",
+        "description": "Cards used for renewals.",
         "loadFailed": "Couldn't load payment methods. Please try again.",
-        "empty": "No payment methods on file yet.",
+        "empty": "No payment methods on file yet",
         "add": "Add payment method",
         "adding": "Loading…",
         "cardFallback": "Card",
         "expires": "Expires {{month}}/{{year}}",
-        "defaultBadge": "Default"
+        "defaultBadge": "Default",
+        "emptySub": "You only need one for a paid plan.",
+        "cardLabel": "{{brand}} ending {{last4}}",
+        "expiresShort": "Expires {{date}}",
+        "makeDefault": "Make default",
+        "remove": "Remove",
+        "removeLabel": "Remove {{card}}",
+        "removeTitle": "Remove {{card}}?",
+        "removeBody": "It won't be charged again. You can add it back any time.",
+        "removeDefaultNote": "Your other card becomes the default.",
+        "keepCard": "Keep card",
+        "removeCard": "Remove card",
+        "keepOneTitle": "Keep one card on file",
+        "keepOneBody": "Your {{plan}} plan renews on {{date}} and needs a card to charge. Add another card first, or cancel the plan, then you can remove this one.",
+        "addACard": "Add a card",
+        "cancel": "Cancel",
+        "toastDefault": "Default card updated",
+        "toastRemoved": "Card removed",
+        "toastRemovedDefault": "Card removed. {{card}} is now your default."
       },
       "paymentForm": {
         "saveMethod": "Save payment method",
@@ -768,17 +822,25 @@
       },
       "invoices": {
         "title": "Invoices",
-        "description": "Date, amount and status from your billing provider.",
+        "description": "Date, amount and status for every charge.",
         "loadFailed": "Couldn't load invoices. Please try again.",
-        "empty": "No invoices yet.",
-        "view": "View invoice",
+        "empty": "No invoices yet. The Free plan never charges you.",
+        "view": "View",
         "downloadPdf": "Download PDF",
         "columns": {
           "date": "Date",
           "total": "Total",
           "status": "Status",
           "actions": "Actions"
-        }
+        },
+        "desc": "Invoice {{number}}",
+        "descFallback": "Invoice",
+        "downloadLabel": "Download PDF for {{desc}}",
+        "statusPaid": "Paid",
+        "statusOpen": "Open",
+        "statusVoid": "Void",
+        "statusDraft": "Draft",
+        "statusUncollectible": "Uncollectible"
       },
       "cancellation": {
         "title": "Cancellation",
@@ -787,7 +849,13 @@
         "confirmTitle": "Cancel subscription?",
         "confirmDescription": "Your workspace keeps full access until {{date}}. After that, the subscription ends and paid features may be limited.",
         "keep": "Keep subscription",
-        "confirm": "Confirm cancellation"
+        "confirm": "Confirm cancellation",
+        "line": "Cancel any time. You keep {{plan}} until {{date}}.",
+        "lineDone": "Cancelled. You keep {{plan}} until {{date}}, then move to Free.",
+        "confirmBody": "Your workspace keeps {{plan}} until {{date}}. After that it moves to Free: automations keep running, and paid features switch off.",
+        "rowUntil": "Keeps working until",
+        "rowAfter": "After that",
+        "rowAfterValue": "Free plan. Automations keep running."
       },
       "page": {
         "dmsLabel": "DMs sent this month",
@@ -799,7 +867,47 @@
         "retrying": "Retrying…",
         "retrySent": "We're trying the card again. This can take a minute.",
         "upgradeBar": "More DMs, more accounts, more people",
-        "comparePlans": "Compare plans"
+        "comparePlans": "Compare plans",
+        "heroSub": "Sent by your automations since {{date}}. Shown for your information: no plan has a monthly cap.",
+        "plansTitle": "Change plan",
+        "plansSub": "Choose a price to see what you'll pay today, then confirm. Switch between monthly and yearly the same way.",
+        "optFree": "free forever",
+        "optMonth": "a month",
+        "optYear": "a month, yearly · save {{percent}}%",
+        "optYearPlain": "a month, yearly",
+        "optUpgrade": "Upgrade · {{sub}}",
+        "optChoose": "Choose plan · {{sub}}",
+        "optEnding": "ends {{date}} · tap to keep",
+        "optStarting": "starts {{date}}",
+        "pricesLabel": "{{plan}} prices",
+        "optionLabel": "{{plan}},",
+        "tagEverythingIn": "Everything in {{plan}}",
+        "priceNote": "Prices in {{currency}}, set by the workspace's country at signup.",
+        "upName": "{{plan}} plan",
+        "upPrice": "{{price}} a month",
+        "upButton": "Upgrade",
+        "dlgUpgradeTitle": "Upgrade to {{plan}}?",
+        "dlgSwitchTitle": "Switch to {{plan}}?",
+        "dlgCycleMonthlyTitle": "Switch to monthly billing?",
+        "dlgCycleYearlyTitle": "Switch to yearly billing?",
+        "dlgBodyMonth": "You'll pay {{today}} today, then {{price}} per month. You can switch plans again any time.",
+        "dlgBodyYear": "You'll pay {{today}} today, then {{price}} per year. You can switch plans again any time.",
+        "dlgBodyProratedMonth": "You'll pay {{price}} per month, prorated on your next invoice. You can switch plans again any time.",
+        "dlgBodyProratedYear": "You'll pay {{price}} per year, prorated on your next invoice. You can switch plans again any time.",
+        "dlgNotNow": "Not now",
+        "dlgUpgrade": "Upgrade",
+        "dlgChoose": "Choose plan",
+        "dlgSwitchBilling": "Switch billing",
+        "rowNewPrice": "New price",
+        "rowCredit": "Credit for unused time",
+        "rowDueToday": "Due today",
+        "rowChargedTo": "Charged to",
+        "rowRenewsOn": "Renews on",
+        "priceMonth": "{{price}} a month",
+        "priceYear": "{{price}} a year",
+        "dueProrated": "On your next invoice",
+        "chargedNoCard": "The card you add next",
+        "paymentFailed": "Payment didn't go through. Try another card."
       }
     },
     "auditLog": {
@@ -867,7 +975,7 @@
         "checking": "Checking with Meta…",
         "refresh": "Refresh",
         "business": "Meta business",
-        "businessSub": "Meta business {{id}} · Connected by {{name}} · <1></1>",
+        "businessSub": "Connected by {{name}} · {{date}}",
         "businessNone": "Meta business · No accounts added yet",
         "someone": "someone",
         "chipBusinessOk": "Connected",
@@ -910,7 +1018,9 @@
         "adsLoadFailed": "Couldn't read your ad accounts from Meta.",
         "adActive": "Active",
         "adDisabled": "Disabled",
-        "adsManage": "Manage ad access on Meta"
+        "adsManage": "Manage ad access on Meta",
+        "menuShareMore": "Share more on Meta",
+        "openDetail": "Open {{name}}"
       },
       "detail": {
         "desc": "Instagram account in {{workspace}}. Everything here applies to this account only.",

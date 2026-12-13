@@ -55,12 +55,12 @@ import {
 import { usePlatformRoles } from '@/shared/hooks/useRoles/index.ts';
 import { useUpdateOrganization } from '@/shared/hooks/useUpdateOrganization/index.ts';
 import {
+  AlertCircle,
   ArrowRight,
   Check,
   Crown,
   Lock,
   Shield,
-  TriangleAlert,
 } from '@/shared/icons/index.ts';
 import { notify } from '@/shared/notify/index.ts';
 import { useOrganizationStore } from '@/shared/store/useOrganizationStore/index.ts';
@@ -193,6 +193,7 @@ function BasicsSection({
             value={slug}
             readOnly
             disabled
+            className="bg-muted disabled:opacity-100"
             data-testid="org-slug"
           />
         </SettingsField>
@@ -385,7 +386,10 @@ function TransferSection({
         setPickedId(null);
         notify.success(t(G.transferred, { name: pickedFirst }));
       },
-      { onError: reportError },
+      {
+        onError: reportError,
+        stepUpAction: t(SETTINGS_KEYS.security.stepUp.actions.transfer),
+      },
     );
   };
 
@@ -422,25 +426,27 @@ function TransferSection({
       description={t(G.transferDescriptionOwner)}
       data-testid="org-transfer"
     >
-      <p className="text-muted-foreground mt-3.5 font-mono text-[0.6875rem] tracking-[0.08em] uppercase">
-        {t(G.changesLabel)}
-      </p>
-      <ul className="mt-2 flex flex-col gap-2">
-        {changes.map(({ icon: Icon, tone, text }) => (
-          <li key={text} className="flex items-start gap-2.5 text-[0.875rem]">
-            <span
-              aria-hidden="true"
-              className={cn(
-                'inline-flex size-6 shrink-0 items-center justify-center rounded-sm',
-                settingsTileTone(tone),
-              )}
-            >
-              <Icon className="size-3.5" />
-            </span>
-            <span className="pt-0.5">{text}</span>
-          </li>
-        ))}
-      </ul>
+      <div className="bg-muted mt-3.5 rounded-lg px-3.5 py-3">
+        <p className="text-muted-foreground font-mono text-[0.6875rem] tracking-[0.08em] uppercase">
+          {t(G.changesLabel)}
+        </p>
+        <ul className="mt-2 flex flex-col gap-2">
+          {changes.map(({ icon: Icon, tone, text }) => (
+            <li key={text} className="flex items-start gap-2.5 text-[0.875rem]">
+              <span
+                aria-hidden="true"
+                className={cn(
+                  'inline-flex size-6 shrink-0 items-center justify-center rounded-sm',
+                  settingsTileTone(tone),
+                )}
+              >
+                <Icon className="size-3.5" />
+              </span>
+              <span className="pt-0.5">{text}</span>
+            </li>
+          ))}
+        </ul>
+      </div>
       {candidates.length === 0 ? (
         <div
           className="mt-4 flex flex-wrap items-center gap-3"
@@ -582,7 +588,11 @@ function DeleteSection({ workspace }: { workspace: string }) {
         invalidateSessionContext();
         void navigate({ to: '/' });
       },
-      { allowEmailCode: false, onError: reportError },
+      {
+        allowEmailCode: false,
+        onError: reportError,
+        stepUpAction: t(SETTINGS_KEYS.security.stepUp.actions.deleteWorkspace),
+      },
     );
   };
 
@@ -595,7 +605,7 @@ function DeleteSection({ workspace }: { workspace: string }) {
     >
       <SettingsRows>
         <SettingsRow
-          tile={<SettingsTile index={1} icon={TriangleAlert} />}
+          tile={<SettingsTile index={1} icon={AlertCircle} />}
           title={t(G.deleteRow, { workspace })}
           sub={t(G.deleteSub)}
           actions={
@@ -613,7 +623,7 @@ function DeleteSection({ workspace }: { workspace: string }) {
       <SettingsConfirm
         open={open}
         onOpenChange={setOpen}
-        icon={TriangleAlert}
+        icon={AlertCircle}
         tone={1}
         title={t(G.deleteConfirmTitle, { workspace })}
         body={t(G.deleteConfirmBody)}

@@ -41,4 +41,32 @@ describe('SettingsConfirm', () => {
     );
     expect(screen.getByTestId('typed-confirm')).toBeDisabled();
   });
+
+  it('wears the danger sticker on a danger card, and the green primary on a plan move', () => {
+    const { unmount } = render(
+      <SettingsConfirm
+        open
+        onOpenChange={() => {}}
+        title="Remove card?"
+        primaryLabel="Remove card"
+        onPrimary={() => {}}
+        danger
+        testId="danger"
+      />,
+    );
+    expect(screen.getByTestId('danger').querySelector('svg')).not.toBeNull();
+    unmount();
+    render(
+      <SettingsConfirm
+        open
+        onOpenChange={() => {}}
+        title="Upgrade to Creator?"
+        primaryLabel="Upgrade"
+        onPrimary={() => {}}
+        success
+        testId="plan"
+      />,
+    );
+    expect(screen.getByTestId('plan-confirm')).toHaveClass('bg-success-strong');
+  });
 });

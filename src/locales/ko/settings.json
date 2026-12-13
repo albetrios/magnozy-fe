@@ -116,7 +116,32 @@
       "verifying": "확인 중…",
       "invalid": "일치하지 않습니다. 다시 시도해 주세요.",
       "passwordRequired": "이 작업에는 비밀번호 또는 인증 코드가 필요합니다.",
-      "sendFailed": "코드를 보내지 못했습니다. 다시 시도해 주세요."
+      "sendFailed": "코드를 보내지 못했습니다. 다시 시도해 주세요.",
+      "bodyEmail": "Enter the code we email to {{email}} before you {{action}}.",
+      "bodyTotp": "Enter the 6-digit code from your authenticator app before you {{action}}.",
+      "bodyPassword": "Enter your password before you {{action}}.",
+      "actionDefault": "continue",
+      "cancel": "Cancel",
+      "checked": "Code checked",
+      "actions": {
+        "linkGoogle": "link Google",
+        "unlinkGoogle": "unlink Google",
+        "addPasskey": "add a passkey",
+        "removePasskey": "remove a passkey",
+        "turnOnTwoFactor": "turn on two-factor",
+        "turnOffTwoFactor": "turn off two-factor",
+        "regenerateCodes": "regenerate recovery codes",
+        "revokeDevice": "revoke a trusted device",
+        "revokeDevices": "revoke all trusted devices",
+        "signOutOne": "sign out a device",
+        "signOutOthers": "sign out everywhere else",
+        "changeEmail": "change your email",
+        "deleteAccount": "delete your account",
+        "transfer": "transfer ownership",
+        "deleteWorkspace": "delete this workspace",
+        "createKey": "create an API key",
+        "rotateKey": "rotate an API key"
+      }
     },
     "page": {
       "cancel": "Cancel",
@@ -279,7 +304,8 @@
         "cancelInviteConfirm": "Cancel invitation",
         "keepInvite": "Keep invitation",
         "readOnly": "Only the owner and admins can invite people or change roles.",
-        "loadMore": "Show more"
+        "loadMore": "Show more",
+        "inviteDescription": "One email or several, separated by commas. Each person gets a link to join."
       }
     },
     "roles": {
@@ -342,7 +368,16 @@
         "whoEmpty": "Nobody has this role yet.",
         "you": "{{name}} (you)",
         "manage": "Change roles in Members",
-        "fixedNote": "The four roles are fixed. Change who has which in Members."
+        "fixedNote": "The four roles are fixed. Change who has which in Members.",
+        "whatOwner": "What an Owner can do",
+        "whatAdmin": "What an Admin can do",
+        "whatEditor": "What an Editor can do",
+        "whatViewer": "What a Viewer can do",
+        "notAllowedFor": "Not allowed for {{roles}}",
+        "pluralOwner": "Owners",
+        "pluralAdmin": "Admins",
+        "pluralEditor": "Editors",
+        "pluralViewer": "Viewers"
       }
     },
     "listSort": {
@@ -626,7 +661,8 @@
         "copied": "API key copied",
         "copyFailed": "Couldn't copy. Select the key and copy it yourself.",
         "readOnly": "Only people who manage API keys can create or change them.",
-        "failed": "That didn't work. Try again."
+        "failed": "That didn't work. Try again.",
+        "roleNote": "A key can do what your role allows."
       }
     },
     "notifications": {
@@ -744,7 +780,25 @@
         "adding": "불러오는 중…",
         "cardFallback": "카드",
         "expires": "만료 {{month}}/{{year}}",
-        "defaultBadge": "기본"
+        "defaultBadge": "기본",
+        "emptySub": "You only need one for a paid plan.",
+        "cardLabel": "{{brand}} ending {{last4}}",
+        "expiresShort": "Expires {{date}}",
+        "makeDefault": "Make default",
+        "remove": "Remove",
+        "removeLabel": "Remove {{card}}",
+        "removeTitle": "Remove {{card}}?",
+        "removeBody": "It won't be charged again. You can add it back any time.",
+        "removeDefaultNote": "Your other card becomes the default.",
+        "keepCard": "Keep card",
+        "removeCard": "Remove card",
+        "keepOneTitle": "Keep one card on file",
+        "keepOneBody": "Your {{plan}} plan renews on {{date}} and needs a card to charge. Add another card first, or cancel the plan, then you can remove this one.",
+        "addACard": "Add a card",
+        "cancel": "Cancel",
+        "toastDefault": "Default card updated",
+        "toastRemoved": "Card removed",
+        "toastRemovedDefault": "Card removed. {{card}} is now your default."
       },
       "paymentForm": {
         "saveMethod": "결제 수단 저장",
@@ -765,7 +819,15 @@
           "total": "합계",
           "status": "상태",
           "actions": "작업"
-        }
+        },
+        "desc": "Invoice {{number}}",
+        "descFallback": "Invoice",
+        "downloadLabel": "Download PDF for {{desc}}",
+        "statusPaid": "Paid",
+        "statusOpen": "Open",
+        "statusVoid": "Void",
+        "statusDraft": "Draft",
+        "statusUncollectible": "Uncollectible"
       },
       "cancellation": {
         "title": "해지",
@@ -774,7 +836,13 @@
         "confirmTitle": "구독을 해지하시겠습니까?",
         "confirmDescription": "워크스페이스는 {{date}}까지 전체 액세스를 유지합니다. 이후 구독이 종료되고 유료 기능이 제한될 수 있습니다.",
         "keep": "구독 유지",
-        "confirm": "해지 확인"
+        "confirm": "해지 확인",
+        "line": "Cancel any time. You keep {{plan}} until {{date}}.",
+        "lineDone": "Cancelled. You keep {{plan}} until {{date}}, then move to Free.",
+        "confirmBody": "Your workspace keeps {{plan}} until {{date}}. After that it moves to Free: automations keep running, and paid features switch off.",
+        "rowUntil": "Keeps working until",
+        "rowAfter": "After that",
+        "rowAfterValue": "Free plan. Automations keep running."
       },
       "page": {
         "dmsLabel": "DMs sent this month",
@@ -786,7 +854,47 @@
         "retrying": "Retrying…",
         "retrySent": "We're trying the card again. This can take a minute.",
         "upgradeBar": "Get more from {{productWordmark}}",
-        "comparePlans": "Compare plans"
+        "comparePlans": "Compare plans",
+        "heroSub": "Sent by your automations since {{date}}. Shown for your information: no plan has a monthly cap.",
+        "plansTitle": "Change plan",
+        "plansSub": "Choose a price to see what you'll pay today, then confirm. Switch between monthly and yearly the same way.",
+        "optFree": "free forever",
+        "optMonth": "a month",
+        "optYear": "a month, yearly · save {{percent}}%",
+        "optYearPlain": "a month, yearly",
+        "optUpgrade": "Upgrade · {{sub}}",
+        "optChoose": "Choose plan · {{sub}}",
+        "optEnding": "ends {{date}} · tap to keep",
+        "optStarting": "starts {{date}}",
+        "pricesLabel": "{{plan}} prices",
+        "optionLabel": "{{plan}},",
+        "tagEverythingIn": "Everything in {{plan}}",
+        "priceNote": "Prices in {{currency}}, set by the workspace's country at signup.",
+        "upName": "{{plan}} plan",
+        "upPrice": "{{price}} a month",
+        "upButton": "Upgrade",
+        "dlgUpgradeTitle": "Upgrade to {{plan}}?",
+        "dlgSwitchTitle": "Switch to {{plan}}?",
+        "dlgCycleMonthlyTitle": "Switch to monthly billing?",
+        "dlgCycleYearlyTitle": "Switch to yearly billing?",
+        "dlgBodyMonth": "You'll pay {{today}} today, then {{price}} per month. You can switch plans again any time.",
+        "dlgBodyYear": "You'll pay {{today}} today, then {{price}} per year. You can switch plans again any time.",
+        "dlgBodyProratedMonth": "You'll pay {{price}} per month, prorated on your next invoice. You can switch plans again any time.",
+        "dlgBodyProratedYear": "You'll pay {{price}} per year, prorated on your next invoice. You can switch plans again any time.",
+        "dlgNotNow": "Not now",
+        "dlgUpgrade": "Upgrade",
+        "dlgChoose": "Choose plan",
+        "dlgSwitchBilling": "Switch billing",
+        "rowNewPrice": "New price",
+        "rowCredit": "Credit for unused time",
+        "rowDueToday": "Due today",
+        "rowChargedTo": "Charged to",
+        "rowRenewsOn": "Renews on",
+        "priceMonth": "{{price}} a month",
+        "priceYear": "{{price}} a year",
+        "dueProrated": "On your next invoice",
+        "chargedNoCard": "The card you add next",
+        "paymentFailed": "Payment didn't go through. Try another card."
       }
     },
     "auditLog": {
@@ -897,7 +1005,9 @@
         "adsLoadFailed": "Couldn't read your ad accounts from Meta.",
         "adActive": "Active",
         "adDisabled": "Disabled",
-        "adsManage": "Manage ad access on Meta"
+        "adsManage": "Manage ad access on Meta",
+        "menuShareMore": "Share more on Meta",
+        "openDetail": "Open {{name}}"
       },
       "detail": {
         "desc": "Instagram account in {{workspace}}. Everything here applies to this account only.",

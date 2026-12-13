@@ -13,8 +13,8 @@ import { bearerHeaders, createTeamOrganization } from '@/tests/utils/e2e-tenancy
  * Billing & subscription UI flow (`#settings/organization/billing`).
  *
  * The HTTP contract is covered by `billing-api.e2e.test.ts`; this spec drives the
- * actual panel: the Your plan card, the plan picker ("Compare plans") with its
- * billing-cycle toggle and feature table, the change confirm, invoices, payment
+ * actual panel: the inline plan rows with a monthly and a yearly price button
+ * each, the change confirm with its summary, invoices, payment
  * methods, cancellation, and the personal-org gate. Billing is
  * a team-org feature (`subscription:manage`, `teamOrganizationOnly`), so the
  * setup creates a team org via the API and hydrates the team-scoped session.
@@ -22,12 +22,16 @@ import { bearerHeaders, createTeamOrganization } from '@/tests/utils/e2e-tenancy
 
 const API = 'http://localhost:3000/api/v1';
 
-/** The plan header's one button ("Adjust plan" / "Upgrade plan" / "View plans") opens the picker. */
-async function openPlanPicker(page: Page) {
-  await page.getByTestId('billing-adjust-plan').click();
-  const picker = page.getByTestId('billing-plan-picker');
-  await expect(picker).toBeVisible();
-  return picker;
+/** The inline plan rows (settings-billing.md "Change plan"); each price is a button. */
+function planRows(page: Page) {
+  return page.getByTestId('billing-plans');
+}
+
+/** A price button that is not the plan in force — pressing it opens the change confirm. */
+function otherPlanOption(page: Page) {
+  return planRows(page)
+    .locator('[data-testid^="billing-plan-option-"]:not([aria-pressed="true"])')
+    .first();
 }
 
 type TeamContext = {
@@ -118,7 +122,7 @@ test.describe('Billing & subscription', () => {
     );
   });
 
-  test('a team manager sees the plan catalog and the billing-cycle toggle', async ({
+  test('a team manager sees every plan as a row with its price buttons', async ({
     page,
     playwright,
   }) => {
@@ -140,79 +144,37 @@ test.describe('Billing & subscription', () => {
         .getByRole('heading', { level: 1, name: 'Billing & plan' }),
     ).toBeVisible();
 
-    await expect(page.getByTestId('billing-summary')).toBeVisible();
-    // On Free: one button that invites the upgrade, and no renewal notice to give.
-    await expect(page.getByTestId('billing-adjust-plan')).toHaveText('Upgrade plan');
+    // On Free: no renewal notice to give, and the plan in force is marked.
     await expect(page.getByTestId('billing-notice')).toHaveCount(0);
-    const picker = await openPlanPicker(page);
-    // a11y guard: the picker is a named dialog with every plan as an article.
-    await expect(page.getByRole('dialog', { name: 'Plans' })).toBeVisible();
-    await expect(picker.getByTestId('plan-options')).toBeVisible();
-    await expect(picker.getByRole('article').first()).toBeVisible();
-    // Manager-only controls are exposed.
-    await expect(picker.getByTestId('billing-cycle-toggle')).toBeVisible();
+    await expect(planRows(page)).toBeVisible();
+    await expect(page.getByTestId(/^billing-plan-row-pln_/).first()).toBeVisible();
+    await expect(page.getByTestId('billing-plan-current')).toBeVisible();
+    // Manager-only controls: every plan offers a monthly price button.
+    await expect(
+      planRows(page)
+        .locator('[data-testid$="-monthly"][data-testid^="billing-plan-option-"]')
+        .first(),
+    ).toBeVisible();
   });
 
-  test('the billing-cycle toggle switches plan pricing between monthly and yearly', async ({
-    page,
-    playwright,
-  }) => {
-    const ctx = await setUpTeamBilling(page, playwright, { withSubscription: false });
-    test.skip(ctx === null, 'team org could not be provisioned in this environment');
-    test.skip(ctx?.planCount === 0, 'no billing plans seeded in this environment');
-
-    await openSettingsHash(page, 'organization', 'billing');
-    await expect(page.getByTestId('billing-adjust-plan')).toBeVisible({
-      timeout: 15000,
-    });
-    const picker = await openPlanPicker(page);
-    const options = picker.getByTestId('plan-options');
-
-    // Every card reads per month; the cycle says how it is billed.
-    await expect(page.getByTestId('billing-cycle-monthly')).toHaveAttribute(
-      'aria-pressed',
-      'true',
-    );
-    await expect(options.getByText('Billed monthly').first()).toBeVisible();
-
-    await page.getByTestId('billing-cycle-yearly').click();
-    await expect(options.getByText(/^Billed yearly · /).first()).toBeVisible();
-
-    await page.getByTestId('billing-cycle-monthly').click();
-    await expect(options.getByText('Billed monthly').first()).toBeVisible();
-  });
-
-  test('the plan picker compares features, and a move asks before it changes anything', async ({
-    page,
-    playwright,
-  }) => {
+  test('a price press asks before it changes anything', async ({ page, playwright }) => {
     const ctx = await setUpTeamBilling(page, playwright, { withSubscription: false });
     test.skip(ctx === null, 'team org could not be provisioned in this environment');
     test.skip((ctx?.planCount ?? 0) < 2, 'fewer than two billing plans seeded');
 
     await openSettingsHash(page, 'organization', 'billing');
-    await expect(page.getByTestId('billing-summary')).toBeVisible({ timeout: 15000 });
-    const picker = await openPlanPicker(page);
-    await expect(picker.getByTestId('plan-compare-table')).toBeVisible();
-    await expect(
-      picker.getByRole('table', { name: 'Every plan, side by side' }),
-    ).toBeVisible();
+    await expect(planRows(page)).toBeVisible({ timeout: 15000 });
 
-    // A card press opens the confirm — from → to, the price and what you get.
-    await picker
-      .getByTestId(/^plan-pln_/)
-      .first()
-      .click();
+    // A price press opens the confirm — the new price, due today and the renewal.
+    await otherPlanOption(page).click();
     const confirm = page.getByTestId('plan-change-confirm');
     await expect(confirm).toBeVisible();
-    await expect(confirm.getByTestId('plan-change-route')).toBeVisible();
-    await expect(confirm.getByTestId('plan-change-summary')).toBeVisible();
-    await expect(confirm.getByTestId('plan-change-when')).toBeVisible();
+    await expect(page.getByRole('alertdialog')).toBeVisible();
 
-    // Keep closes it and leaves the picker where it was: nothing moved.
-    await confirm.getByTestId('plan-change-confirm-keep').click();
+    // "Not now" closes it: nothing moved.
+    await confirm.getByTestId('plan-change-confirm-cancel').click();
     await expect(confirm).toHaveCount(0);
-    await expect(picker).toBeVisible();
+    await expect(planRows(page)).toBeVisible();
   });
 
   test('a subscription surfaces summary, invoices, payment methods, and cancellation', async ({
@@ -226,16 +188,11 @@ test.describe('Billing & subscription', () => {
 
     await openSettingsHash(page, 'organization', 'billing');
 
-    await expect(page.getByTestId('billing-summary')).toBeVisible({ timeout: 15000 });
-    // A subscribed org carries the status badge + the dedicated sections.
+    await expect(planRows(page)).toBeVisible({ timeout: 15000 });
+    // A subscribed org carries the dedicated sections.
     await expect(page.getByTestId('billing-invoices-card')).toBeVisible();
     await expect(page.getByTestId('billing-payment-methods-card')).toBeVisible();
     await expect(page.getByTestId('billing-cancellation-card')).toBeVisible();
-    // A subscription keeps its own cycle (change-plan takes the plan alone), so the
-    // Monthly · Yearly switch is offered only before there is one.
-    const picker = await openPlanPicker(page);
-    await expect(picker.getByTestId('plan-options')).toBeVisible();
-    await expect(page.getByTestId('billing-cycle-toggle')).toHaveCount(0);
   });
 
   test('cancelling a subscription runs the confirm flow without error', async ({
@@ -268,7 +225,7 @@ test.describe('Billing & subscription', () => {
     // stays; the cancellation card may not — with Stripe the subscription ends at the period's
     // end and the card stays, without it the backend ends it now and the card goes with it.
     await expect(page.getByTestId('billing-cancel-dialog')).toHaveCount(0);
-    await expect(page.getByTestId('billing-summary')).toBeVisible();
+    await expect(planRows(page)).toBeVisible();
   });
 
   test('switching plans updates the subscription (upgrade)', async ({
@@ -280,29 +237,27 @@ test.describe('Billing & subscription', () => {
     test.skip(!ctx?.subscribed, NO_PAID_SUBSCRIPTION);
 
     await openSettingsHash(page, 'organization', 'billing');
-    const summary = page.getByTestId('billing-summary');
-    await expect(summary).toBeVisible({ timeout: 15000 });
+    await expect(planRows(page)).toBeVisible({ timeout: 15000 });
 
-    // A subscribed plan says when it renews, and "Adjust plan" opens the picker; an
-    // "Upgrade to <plan>" there opens its confirm, whose button changes the subscription.
-    // Depending on the Stripe config that lands as a trial, an active switch, or the in-app
-    // payment step — all of which update the header away from the current plan.
+    // A subscribed plan says when it renews; a price press on another plan opens its confirm,
+    // whose button changes the subscription. Depending on the Stripe config that lands as a
+    // trial, an active switch, or the in-app payment step — each moves the "Current plan" mark.
     await expect(page.getByTestId('billing-notice')).toBeVisible();
-    await expect(page.getByTestId('billing-adjust-plan')).toHaveText('Adjust plan');
-    // textContent, the text toHaveText compares below: innerText puts newlines between
-    // the header's blocks (and applies text-transform), so it never equals that text and
-    // `not.toHaveText` would pass before anything changed.
-    const beforeSummary = ((await summary.textContent()) ?? '').trim();
-    const picker = await openPlanPicker(page);
-    const upgrade = picker.getByRole('button', { name: /^Upgrade to / }).first();
-    test.skip((await upgrade.count()) === 0, 'no dearer plan seeded to upgrade to');
-    await upgrade.click();
+    const current = page.getByTestId('billing-plan-current');
+    const beforeRow = await current
+      .locator('xpath=ancestor::*[starts-with(@data-testid,"billing-plan-row-")]')
+      .getAttribute('data-testid');
+    const option = otherPlanOption(page);
+    test.skip((await option.count()) === 0, 'no other plan seeded to switch to');
+    await option.click();
     const confirm = page.getByTestId('plan-change-confirm');
     await expect(confirm).toBeVisible();
-    await confirm.getByTestId('plan-change-confirm-accept').click();
+    await confirm.getByTestId('plan-change-confirm-confirm').click();
 
     await expect(confirm).toHaveCount(0, { timeout: 20000 });
-    await expect(summary).not.toHaveText(beforeSummary, { timeout: 20000 });
+    await expect(
+      page.getByTestId(beforeRow ?? '').getByTestId('billing-plan-current'),
+    ).toHaveCount(0, { timeout: 20000 });
   });
 
   test('an invoice row links out to its hosted invoice when one exists', async ({

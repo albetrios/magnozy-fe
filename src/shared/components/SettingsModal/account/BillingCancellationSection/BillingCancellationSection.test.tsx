@@ -81,7 +81,11 @@ function renderSection(canManage = true, subscription: BillingSubscription = SUB
   });
   return render(
     <QueryClientProvider client={client}>
-      <BillingCancellationSection subscription={subscription} canManage={canManage} />
+      <BillingCancellationSection
+        subscription={subscription}
+        planName="Creator"
+        canManage={canManage}
+      />
     </QueryClientProvider>,
   );
 }
@@ -92,58 +96,51 @@ beforeEach(() => {
 });
 
 describe('BillingCancellationSection', () => {
-  it('has no accessibility violations', async () => {
+  it('says what is kept and until when, with Cancel at period end', async () => {
     const { container } = renderSection();
+    const card = screen.getByTestId('billing-cancellation-card');
+    expect(card).toHaveTextContent(/Cancel any time\. You keep Creator until .*Dec/);
+    expect(screen.getByTestId('billing-cancel')).toHaveTextContent(
+      copy(KEYS.cancelAction),
+    );
     expect(await axe(container)).toHaveNoViolations();
   });
 
-  it('shows cancel control when the user can manage billing', () => {
-    renderSection(true);
-    expect(screen.getByTestId('billing-cancel')).toBeInTheDocument();
-  });
-
-  it('hides the section when the user cannot manage billing', () => {
+  it('offers nothing to press to a member who cannot manage billing', () => {
     renderSection(false);
-    expect(screen.queryByTestId('billing-cancellation-card')).not.toBeInTheDocument();
+    expect(screen.queryByTestId('billing-cancel')).not.toBeInTheDocument();
+    expect(screen.getByTestId('billing-cancellation-card')).toBeInTheDocument();
   });
 
-  // ── SET-14: a cancellation the user can see happening ────────────────────
-
-  it('holds the confirm open until the cancellation resolves', async () => {
-    // Regression: no e.preventDefault(), so Radix closed the dialog on click —
-    // and the mutation had no success message either, so cancelling a paid
-    // subscription produced exactly nothing on screen.
+  it('confirms with the summary box, and holds the confirm open until the cancel resolves', async () => {
     const user = userEvent.setup();
     renderSection();
-
     await user.click(screen.getByTestId('billing-cancel'));
-    await user.click(await screen.findByTestId('billing-cancel-confirm'));
+    const dialog = await screen.findByTestId('billing-cancel-dialog');
+    expect(dialog).toHaveAccessibleName(copy(KEYS.confirmTitle));
+    const summary = screen.getByTestId('billing-cancel-summary');
+    expect(summary).toHaveTextContent(copy(KEYS.rowUntil));
+    expect(summary).toHaveTextContent(copy(KEYS.rowAfterValue));
 
+    await user.click(screen.getByTestId('billing-cancel-dialog-confirm'));
     expect(cancelMutate).toHaveBeenCalledWith('sub_test');
-    // Still open, still busy, and no longer pressable — the shared confirm.
-    const confirm = await screen.findByTestId('billing-cancel-confirm');
+    // Still open while the request runs: a failure lands on the confirm that caused it.
     expect(screen.getByTestId('billing-cancel-dialog')).toBeInTheDocument();
-    expect(confirm).toBeDisabled();
-    expect(confirm).toHaveAttribute('aria-busy', 'true');
-    expect(confirm.querySelector('[data-slot="spinner"]')).not.toBeNull();
-    expect(confirm).toHaveTextContent(copy(KEYS.confirm));
-
+    expect(screen.getByTestId('billing-cancel-dialog-cancel')).toBeDisabled();
     act(() => ctl.finish?.());
     await waitFor(() =>
-      expect(screen.queryByTestId('billing-cancel-confirm')).not.toBeInTheDocument(),
+      expect(screen.queryByTestId('billing-cancel-dialog')).not.toBeInTheDocument(),
     );
   });
 
-  it('goes once the plan is set to end — the notice carries Resubscribe then', () => {
+  it('reads "Cancelled" once set to end, and keeps the plan with Keep subscription', async () => {
+    const user = userEvent.setup();
     renderSection(true, { ...SUB, cancelAtPeriodEnd: true });
-    expect(screen.queryByTestId('billing-cancellation-card')).not.toBeInTheDocument();
-    expect(screen.queryByTestId('billing-resume')).not.toBeInTheDocument();
-  });
-
-  it('reads the end of the period as a day', () => {
-    renderSection();
     expect(screen.getByTestId('billing-cancellation-card')).toHaveTextContent(
-      'Dec 1, 2026',
+      /Cancelled\. You keep Creator until .*Dec.*, then move to Free\./,
     );
+    expect(screen.queryByTestId('billing-cancel')).not.toBeInTheDocument();
+    await user.click(screen.getByTestId('billing-resubscribe'));
+    expect(resumeMutate).toHaveBeenCalledWith('sub_test', undefined);
   });
 });

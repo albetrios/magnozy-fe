@@ -66,7 +66,11 @@ export function ChangeEmailDialog({
         setError(null);
         setStep('code');
       },
-      { allowEmailCode: true, onError: (e) => setError(mapFrontendError(e)) },
+      {
+        allowEmailCode: true,
+        onError: (e) => setError(mapFrontendError(e)),
+        stepUpAction: t(SETTINGS_KEYS.security.stepUp.actions.changeEmail),
+      },
     );
 
   const confirm = async () => {

@@ -185,7 +185,10 @@ function SignInMethodsSection() {
       async () => {
         window.location.assign(await startProviderLink(GOOGLE));
       },
-      { onError: () => notify.error(t(P.linkFailed)) },
+      {
+        onError: () => notify.error(t(P.linkFailed)),
+        stepUpAction: t(SETTINGS_KEYS.security.stepUp.actions.linkGoogle),
+      },
     );
 
   const unlink = async () => {
@@ -196,7 +199,11 @@ function SignInMethodsSection() {
         setUnlinkOpen(false);
         notify.success(t(P.unlinked, { provider }));
       },
-      { allowEmailCode: false, onError: reportError },
+      {
+        allowEmailCode: false,
+        onError: reportError,
+        stepUpAction: t(SETTINGS_KEYS.security.stepUp.actions.unlinkGoogle),
+      },
     );
   };
 
@@ -278,10 +285,13 @@ function PasskeysSection() {
   const list = passkeys.data ?? [];
 
   const add = () =>
-    void guard(async () => {
-      await register.mutateAsync(name.trim() || undefined);
-      setName('');
-    });
+    void guard(
+      async () => {
+        await register.mutateAsync(name.trim() || undefined);
+        setName('');
+      },
+      { stepUpAction: t(SETTINGS_KEYS.security.stepUp.actions.addPasskey) },
+    );
 
   const confirmRemove = async () => {
     if (!removing) return;
@@ -291,7 +301,11 @@ function PasskeysSection() {
         await remove.mutateAsync(target.id);
         setRemoving(null);
       },
-      { allowEmailCode: false, onError: reportError },
+      {
+        allowEmailCode: false,
+        onError: reportError,
+        stepUpAction: t(SETTINGS_KEYS.security.stepUp.actions.removePasskey),
+      },
     );
   };
 
@@ -411,6 +425,7 @@ function TwoFactorSection() {
   const turnOn = () =>
     void guard(async () => setEnrollment(await begin.mutateAsync()), {
       onError: () => notify.error(t(S.mfa.errors.setupFailed)),
+      stepUpAction: t(SETTINGS_KEYS.security.stepUp.actions.turnOnTwoFactor),
     });
 
   const turnOff = () =>
@@ -419,7 +434,11 @@ function TwoFactorSection() {
         await disable.mutateAsync();
         setDialog(null);
       },
-      { allowEmailCode: false, onError: reportError },
+      {
+        allowEmailCode: false,
+        onError: reportError,
+        stepUpAction: t(SETTINGS_KEYS.security.stepUp.actions.turnOffTwoFactor),
+      },
     );
 
   const regenerateCodes = () =>
@@ -429,7 +448,11 @@ function TwoFactorSection() {
         setDialog(null);
         setShown({ codes, fresh: false });
       },
-      { allowEmailCode: false, onError: reportError },
+      {
+        allowEmailCode: false,
+        onError: reportError,
+        stepUpAction: t(SETTINGS_KEYS.security.stepUp.actions.regenerateCodes),
+      },
     );
 
   return (
@@ -679,7 +702,11 @@ function TrustedDevicesSection() {
         await revoke.mutateAsync(device.id);
         notify.success(t(P.revoked, { name: nameOf(device) }));
       },
-      { allowEmailCode: false, onError: reportError },
+      {
+        allowEmailCode: false,
+        onError: reportError,
+        stepUpAction: t(SETTINGS_KEYS.security.stepUp.actions.revokeDevice),
+      },
     );
 
   const revokeEvery = () =>
@@ -689,7 +716,11 @@ function TrustedDevicesSection() {
         setAllOpen(false);
         notify.success(t(P.revokeAllDone));
       },
-      { allowEmailCode: false, onError: reportError },
+      {
+        allowEmailCode: false,
+        onError: reportError,
+        stepUpAction: t(SETTINGS_KEYS.security.stepUp.actions.revokeDevices),
+      },
     );
 
   return (

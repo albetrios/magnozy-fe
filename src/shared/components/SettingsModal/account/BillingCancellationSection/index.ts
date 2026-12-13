@@ -1,1 +1,4 @@
-export { BillingCancellationSection } from './BillingCancellationSection.tsx';
+export {
+  BillingCancelConfirm,
+  BillingCancellationSection,
+} from './BillingCancellationSection.tsx';

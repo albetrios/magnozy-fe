@@ -40,7 +40,7 @@ import {
 import { useAssignablePermissions } from '@/shared/hooks/useAssignablePermissions/index.ts';
 import { useCan } from '@/shared/hooks/useCan/index.ts';
 import { useLocaleFormat } from '@/shared/hooks/useLocaleFormat/index.ts';
-import { Key, Trash } from '@/shared/icons/index.ts';
+import { Check, Key } from '@/shared/icons/index.ts';
 import { notify } from '@/shared/notify/index.ts';
 
 const K = SETTINGS_KEYS.panels.integrations.page;
@@ -104,7 +104,10 @@ function CreateKeySection({ onCreated }: { onCreated: (key: ApiKeyWithSecret) =>
         setExpiry('never');
         onCreated(key);
       },
-      { onError: reportError },
+      {
+        onError: reportError,
+        stepUpAction: t(SETTINGS_KEYS.security.stepUp.actions.createKey),
+      },
     );
   };
 
@@ -198,7 +201,11 @@ function KeysListSection({
         setDialog(null);
         onRotated(next);
       },
-      { allowEmailCode: false, onError: reportError },
+      {
+        allowEmailCode: false,
+        onError: reportError,
+        stepUpAction: t(SETTINGS_KEYS.security.stepUp.actions.rotateKey),
+      },
     );
   };
 
@@ -285,11 +292,11 @@ function KeysListSection({
           </Button>
         </div>
       ) : null}
-      {canManage ? null : <SettingsNote>{t(K.readOnly)}</SettingsNote>}
+      <SettingsNote>{canManage ? t(K.roleNote) : t(K.readOnly)}</SettingsNote>
       <SettingsConfirm
         open={dialog?.kind === 'rotate'}
         onOpenChange={(open) => !open && setDialog(null)}
-        icon={Key}
+        icon={Check}
         tone={3}
         title={t(K.rotateTitle, { name: dialog?.key.name ?? '' })}
         body={t(K.rotateBody, { name: dialog?.key.name ?? '' })}
@@ -301,8 +308,6 @@ function KeysListSection({
       <SettingsConfirm
         open={dialog?.kind === 'revoke'}
         onOpenChange={(open) => !open && setDialog(null)}
-        icon={Trash}
-        tone={1}
         title={t(K.revokeTitle, { name: dialog?.key.name ?? '' })}
         body={t(K.revokeBody)}
         primaryLabel={t(K.revokeConfirm)}

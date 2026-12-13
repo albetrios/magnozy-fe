@@ -132,6 +132,7 @@ describe('useSelectBillingPlan', () => {
     expect(changeSubscriptionPlan).toHaveBeenCalledWith({
       subscriptionId: 'sub_1',
       planId: 'pln_pro',
+      billingCycle: 'monthly',
     });
     expect(createSubscription).not.toHaveBeenCalled();
   });

@@ -9,6 +9,8 @@ interface GuardOptions {
   allowEmailCode?: boolean;
   /** Non-step-up errors land here (step-up 403s never do — they open the dialog). */
   onError?: (error: unknown) => void;
+  /** Finishes the card's "…before you {action}" ("create an API key"). */
+  stepUpAction?: string;
 }
 
 interface PendingStepUp {
@@ -70,6 +72,7 @@ export function useStepUpGuard() {
         if (!open) setPending(null);
       }}
       allowEmailCode={pending.options?.allowEmailCode ?? true}
+      action={pending.options?.stepUpAction}
       onVerified={() => {
         const { action, options } = pending;
         setPending(null);

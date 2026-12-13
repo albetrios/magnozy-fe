@@ -67,7 +67,10 @@ export function AccountSessionsPanel() {
         await revoke.mutateAsync(id);
         setToRevoke(null);
       },
-      { allowEmailCode: false },
+      {
+        allowEmailCode: false,
+        stepUpAction: t(SETTINGS_KEYS.security.stepUp.actions.signOutOne),
+      },
     );
   };
 
@@ -81,6 +84,7 @@ export function AccountSessionsPanel() {
       {
         allowEmailCode: false,
         onError: (error) => notify.error(mapFrontendError(error)),
+        stepUpAction: t(SETTINGS_KEYS.security.stepUp.actions.signOutOthers),
       },
     );
 

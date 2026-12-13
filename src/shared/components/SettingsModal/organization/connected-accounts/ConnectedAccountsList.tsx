@@ -1,8 +1,7 @@
 import { useNavigate } from '@tanstack/react-router';
 import { useState } from 'react';
-import { Trans, useTranslation } from 'react-i18next';
+import { useTranslation } from 'react-i18next';
 
-import { FormattedDate } from '@/shared/components/FormattedDate/index.ts';
 import { PanelSkeleton } from '@/shared/components/PanelSkeleton/index.ts';
 import { RetryError } from '@/shared/components/RetryError/index.ts';
 import {
@@ -23,6 +22,7 @@ import {
 import { settingsHash } from '@/shared/components/SettingsModal/settings-hash-grammar.ts';
 import { Button } from '@/shared/components/ui/button.tsx';
 import { useCan } from '@/shared/hooks/useCan/index.ts';
+import { useLocaleFormat } from '@/shared/hooks/useLocaleFormat/index.ts';
 import { useMembers } from '@/shared/hooks/useMembers/index.ts';
 import {
   Building,
@@ -172,7 +172,6 @@ function InstagramSection({
         <BusinessBlock
           key={business.id}
           business={business}
-          grouped={businesses.length > 1}
           canManage={canManage}
           onDisconnectAccount={askDisconnectAccount}
           onDisconnectBusiness={askDisconnectBusiness}
@@ -183,8 +182,6 @@ function InstagramSection({
       <SettingsConfirm
         open={pending?.kind === 'account'}
         onOpenChange={(open) => !open && setPending(null)}
-        icon={TriangleAlert}
-        tone={1}
         title={t(P.disconnectTitle, {
           name: pending?.kind === 'account' ? pending.account.name : '',
         })}
@@ -204,8 +201,6 @@ function InstagramSection({
       <SettingsConfirm
         open={pending?.kind === 'business'}
         onOpenChange={(open) => !open && setPending(null)}
-        icon={TriangleAlert}
-        tone={1}
         title={t(P.bizTitle)}
         body={t(P.bizBody, {
           names:
@@ -275,28 +270,32 @@ function MetaCheckLine({
   );
 }
 
+/** Who connected a business, by first name as the design writes it ("Connected by Nora"). */
 function useMemberName() {
   const { t } = useTranslation(SETTINGS_NS);
   const members = useMembers();
-  return (userId: string | null) =>
-    members.rows.find((member) => member.userId === userId)?.name ?? t(P.someone);
+  return (userId: string | null) => {
+    const name = members.rows.find((member) => member.userId === userId)?.name;
+    if (!name) return t(P.someone);
+    const first = name.includes('@') ? name : name.split(' ')[0];
+    return first || name;
+  };
 }
 
 function BusinessBlock({
   business,
-  grouped,
   canManage,
   onDisconnectAccount,
   onDisconnectBusiness,
 }: {
   business: MetaBusiness;
-  grouped: boolean;
   canManage: boolean;
   onDisconnectAccount: (account: ConnectedAccount) => void;
   onDisconnectBusiness: (business: MetaBusiness) => void;
 }) {
   const { t } = useTranslation(SETTINGS_NS);
   const memberName = useMemberName();
+  const { formatDate } = useLocaleFormat();
   const reconnect = useStartReconnect();
   const broken = business.status === ERROR_STATUS;
   const empty = business.accounts.length === 0;
@@ -308,23 +307,21 @@ function BusinessBlock({
         title={t(P.business)}
         tags={
           empty ? null : (
-            <SettingsTag tone={settingsTileTone(broken ? 3 : 2)}>{chip}</SettingsTag>
+            <SettingsTag tone={settingsTileTone(broken ? 3 : 2)} dot>
+              {chip}
+            </SettingsTag>
           )
         }
         sub={
-          empty ? (
-            t(P.businessNone)
-          ) : (
-            <Trans
-              ns={SETTINGS_NS}
-              i18nKey={P.businessSub}
-              values={{
-                id: business.businessId,
+          empty
+            ? t(P.businessNone)
+            : t(P.businessSub, {
                 name: memberName(business.connectedByUserId),
-              }}
-              components={{ 1: <FormattedDate value={business.connectedAt} /> }}
-            />
-          )
+                date: formatDate(business.connectedAt, {
+                  day: 'numeric',
+                  month: 'short',
+                }),
+              })
         }
         actions={
           canManage ? (
@@ -351,6 +348,12 @@ function BusinessBlock({
                     testId: 'connected-business-menu-reconnect',
                   },
                   {
+                    label: t(P.menuShareMore),
+                    icon: Plus,
+                    onSelect: () => reconnect.mutate(business.id),
+                    testId: 'connected-business-menu-share',
+                  },
+                  {
                     label: t(P.menuDisconnectBusiness),
                     icon: X,
                     danger: true,
@@ -368,7 +371,6 @@ function BusinessBlock({
           key={account.id}
           account={account}
           business={business}
-          grouped={grouped}
           canManage={canManage}
           onDisconnect={onDisconnectAccount}
         />
@@ -381,7 +383,7 @@ function BusinessBlock({
 function AccountAvatar({ name, index }: { name: string; index: number }) {
   return (
     <span className="relative shrink-0">
-      <SettingsTile index={index} initials={name.slice(0, 2).toUpperCase()} round />
+      <SettingsTile index={index} initials={name.slice(0, 2).toUpperCase()} />
       <span
         aria-hidden="true"
         data-slot="pill"
@@ -396,13 +398,11 @@ function AccountAvatar({ name, index }: { name: string; index: number }) {
 function AccountRow({
   account,
   business,
-  grouped,
   canManage,
   onDisconnect,
 }: {
   account: ConnectedAccount;
   business: MetaBusiness;
-  grouped: boolean;
   canManage: boolean;
   onDisconnect: (account: ConnectedAccount) => void;
 }) {
@@ -413,6 +413,14 @@ function AccountRow({
   const chip = accountChip(account, business.status);
   const sub = chip === 'stopped' ? t(P.subStopped) : null;
 
+  const openDetail = () =>
+    void navigate({
+      to: '.',
+      hash: settingsHash('organization', 'connected-accounts', account.id),
+      search: (prev) => prev,
+      replace: true,
+    });
+
   const togglePause = async () => {
     const next = !account.isPaused;
     await pause.mutateAsync({ id: account.id, pause: next });
@@ -421,13 +429,24 @@ function AccountRow({
 
   return (
     <SettingsRow
-      className={grouped ? 'ms-5' : undefined}
+      className="ms-5"
       data-testid="connected-account"
       data-chip={chip}
       tile={<AccountAvatar name={account.name} index={CHIP_TONE[chip] + 1} />}
-      title={<span dir="auto">{account.name}</span>}
+      title={
+        <button
+          type="button"
+          dir="auto"
+          className="hover:underline focus-visible:underline"
+          aria-label={t(P.openDetail, { name: account.name })}
+          onClick={openDetail}
+          data-testid="connected-account-open"
+        >
+          {account.name}
+        </button>
+      }
       tags={
-        <SettingsTag tone={settingsTileTone(CHIP_TONE[chip])}>
+        <SettingsTag tone={settingsTileTone(CHIP_TONE[chip])} dot>
           {t(P.chip[chip])}
         </SettingsTag>
       }
@@ -454,13 +473,7 @@ function AccountRow({
               {
                 label: t(P.menuReplies),
                 icon: Settings,
-                onSelect: () =>
-                  void navigate({
-                    to: '.',
-                    hash: settingsHash('organization', 'connected-accounts', account.id),
-                    search: (prev) => prev,
-                    replace: true,
-                  }),
+                onSelect: openDetail,
                 testId: 'connected-account-menu-replies',
               },
               {
@@ -562,7 +575,7 @@ function AdRows({
             tile={<SettingsTile index={index + 4} icon={Target} />}
             title={<span dir="auto">{ad.name}</span>}
             tags={
-              <SettingsTag tone={ad.isActive ? settingsTileTone(2) : undefined}>
+              <SettingsTag tone={ad.isActive ? settingsTileTone(2) : undefined} dot>
                 {ad.isActive ? t(P.adActive) : t(P.adDisabled)}
               </SettingsTag>
             }

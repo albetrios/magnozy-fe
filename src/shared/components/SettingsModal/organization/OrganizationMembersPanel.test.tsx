@@ -250,7 +250,12 @@ describe('OrganizationMembersPanel — people', () => {
     renderPanel();
     const people = screen.getByTestId('members-list');
     expect(within(people).getAllByTestId('members-row')).toHaveLength(3);
-    expect(within(people).queryByText('sam@acme.test')).not.toBeInTheDocument();
+    // The pending invite sits in the same card, but never as a people row.
+    expect(
+      within(people)
+        .getAllByTestId('members-row')
+        .some((row) => row.textContent?.includes('sam@acme.test')),
+    ).toBe(false);
 
     expect(screen.getByTestId('members-filter-editor')).toHaveTextContent('1');
     await user.click(screen.getByTestId('members-filter-editor'));

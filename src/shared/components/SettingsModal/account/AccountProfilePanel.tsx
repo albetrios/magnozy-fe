@@ -115,8 +115,10 @@ export function AccountProfilePanel() {
     onError: (error) => notify.error(mapFrontendError(error)),
   });
 
+  // An account that never had a name opens with an empty field: say so only once the
+  // person edits, not as an error at rest (the design opens with no hint).
   let hint = '';
-  if (nameEmpty) hint = t(P.nameEmpty);
+  if (nameEmpty && isDirty) hint = t(P.nameEmpty);
   else if (isDirty) hint = t(P.unsaved);
 
   return (

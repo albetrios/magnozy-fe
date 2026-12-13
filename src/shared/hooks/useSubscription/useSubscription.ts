@@ -55,12 +55,15 @@ export function useSelectBillingPlan() {
     }: {
       planId: string;
       billingCycle: BillingCycle;
+      /** The plan's display name, for the confirmation ("You're on Pro, billed monthly."). */
+      planName?: string;
     }) => {
       const existing = await billingApi.getActiveSubscription();
       if (existing) {
         return billingApi.changeSubscriptionPlan({
           subscriptionId: existing.id,
           planId,
+          billingCycle,
         });
       }
       return billingApi.createSubscription({ planId, billingCycle });
@@ -69,11 +72,13 @@ export function useSelectBillingPlan() {
       billingQueryKeys.activeSubscription(orgId),
       billingQueryKeys.subscriptions(orgId),
     ],
-    successMessage: (subscription) =>
-      i18n.t(ERRORS_KEYS.frontend.hooks.subscription.changePlanSuccess, {
-        ns: ERRORS_NS,
-        plan: subscription.planId ?? 'plan',
-      }),
+    successMessage: (subscription, { planName, billingCycle }) =>
+      i18n.t(
+        billingCycle === 'yearly'
+          ? ERRORS_KEYS.frontend.hooks.subscription.changePlanSuccessYearly
+          : ERRORS_KEYS.frontend.hooks.subscription.changePlanSuccess,
+        { ns: ERRORS_NS, plan: planName ?? subscription.planId ?? '' },
+      ),
   });
 }
 

@@ -58,21 +58,21 @@ beforeEach(() => {
 });
 
 describe('StepUpDialog', () => {
-  it('is a child drawer stacked on what asked: named, Back returns, Verify in its footer', async () => {
+  it('is the centred “Confirm it’s you” card: named, Cancel closes, Verify in its footer', async () => {
     listAuthMethods.mockResolvedValue([{ id: 'am_1', methodType: 'PASSWORD' }]);
     const onOpenChange = vi.fn();
     renderDialog({ onOpenChange });
 
-    const drawer = await screen.findByTestId('step-up-dialog');
-    expect(screen.getByRole('dialog', { name: 'Confirm it’s you' })).toBe(drawer);
+    const card = await screen.findByTestId('step-up-dialog');
+    expect(screen.getByRole('alertdialog', { name: 'Confirm it’s you' })).toBe(card);
     await screen.findByTestId('step-up-password');
     expect(screen.getByTestId('step-up-submit')).toHaveTextContent('Verify');
     expect(screen.getByTestId('step-up-submit')).toHaveAttribute('type', 'submit');
-    expect(await axeForDialog(drawer)).toHaveNoViolations();
+    expect(await axeForDialog(card)).toHaveNoViolations();
 
-    const back = screen.getByTestId('step-up-dialog-dismiss');
-    expect(back).toHaveTextContent('Back');
-    back.click();
+    const cancel = screen.getByTestId('step-up-dialog-dismiss');
+    expect(cancel).toHaveTextContent('Cancel');
+    cancel.click();
     expect(onOpenChange).toHaveBeenCalledWith(false);
   });
 

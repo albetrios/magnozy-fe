@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { type ReactNode, useId, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
 import { useSettingsEntitlements } from '@/shared/components/SettingsModal/hooks/useSettingsEntitlements/index.ts';
@@ -9,51 +9,59 @@ import {
 import { Button } from '@/shared/components/ui/button.tsx';
 import { mapFrontendError } from '@/shared/errors/map-frontend-error.ts';
 import { useLocaleFormat } from '@/shared/hooks/useLocaleFormat/index.ts';
-import { Send } from '@/shared/icons/index.ts';
+import { Crown } from '@/shared/icons/index.ts';
 import { notify } from '@/shared/notify/index.ts';
 
 import { retryPastDuePayment } from './retry-payment-api.ts';
 
 const B = SETTINGS_KEYS.panels.billing.page;
 
+/** The day this month's count started: a month before it starts again. */
+function periodStart(resetsOn: string): string {
+  const reset = new Date(resetsOn);
+  const start = new Date(reset);
+  start.setDate(1);
+  start.setMonth(reset.getMonth() - 1);
+  // The 31st has no twin in a shorter month: the month's last day stands in.
+  const lastDay = new Date(start.getFullYear(), start.getMonth() + 1, 0).getDate();
+  start.setDate(Math.min(reset.getDate(), lastDay));
+  return start.toISOString();
+}
+
 /**
- * The DMs hero (H:2820–2826, md:settings-billing.md:21–30): this month's DMs in a big
- * number on the ink band, the plan and the day the count starts again. From
- * `GET /billing/entitlements` (`limits.direct_messages`); no cap is shown — plans have none.
+ * The DMs hero (H:2820–2826, md:settings-billing.md "DMs sent hero"): this month's DMs in a big
+ * number on the ink band, and beside it since when they count and that no plan caps them. From
+ * `GET /billing/entitlements` (`limits.direct_messages`).
  */
 export function BillingDmsHero() {
   const { t } = useTranslation(SETTINGS_NS);
   const { formatNumber, formatDate } = useLocaleFormat();
   const { data } = useSettingsEntitlements();
   const dms = data?.limits?.direct_messages;
-  const plan = data?.plan?.name ?? '';
   if (!data) return null;
   return (
     <section
-      className="bg-foreground text-background relative overflow-hidden rounded-xl px-6 py-5 max-md:px-4"
+      className="bg-foreground text-background relative flex flex-wrap items-center gap-x-8 gap-y-2 overflow-hidden rounded-3xl px-7 py-6 max-md:rounded-2xl max-md:px-4 max-md:py-3"
       data-testid="billing-dms-hero"
     >
-      <span
-        aria-hidden="true"
-        className="bg-tone-butter text-tone-butter-foreground absolute end-5 top-5 inline-flex size-11 rotate-6 items-center justify-center rounded-lg max-md:hidden"
-      >
-        <Send className="size-5" />
-      </span>
-      <p className="text-background/70 font-mono text-[0.6875rem] tracking-[0.08em] uppercase">
-        {t(B.dmsLabel)}
-      </p>
-      <p className="font-heading mt-1 text-[2.75rem] leading-none font-extrabold tracking-[-0.03em] tabular-nums">
-        {formatNumber(dms?.used ?? 0)}
-      </p>
-      <p className="text-background/70 mt-2 text-[0.875rem]">
+      <div>
+        <p className="text-background/70 font-mono text-[0.65625rem] tracking-[0.08em] uppercase">
+          {t(B.dmsLabel)}
+        </p>
+        <p className="font-heading mt-1 text-[clamp(2.125rem,4.6vw,3.25rem)] leading-none font-extrabold tracking-[-0.03em] tabular-nums max-md:text-xl">
+          {formatNumber(dms?.used ?? 0)}
+        </p>
+      </div>
+      <p className="text-background/80 min-w-0 flex-[1_1_21.25rem] text-[0.875rem] leading-[1.55]">
         {dms?.resets_on
-          ? t(B.dmsSub, {
-              plan,
-              date: formatDate(dms.resets_on, { dateStyle: 'medium' }),
+          ? t(B.heroSub, {
+              date: formatDate(periodStart(dms.resets_on), {
+                day: 'numeric',
+                month: 'short',
+              }),
             })
-          : t(B.dmsSubNoDate, { plan })}
+          : t(B.unlimited)}
       </p>
-      <p className="text-background/55 mt-1 text-[0.75rem]">{t(B.unlimited)}</p>
     </section>
   );
 }
@@ -86,22 +94,151 @@ export function BillingRetryPayment({ subscriptionId }: { subscriptionId: string
   );
 }
 
-/** The phone's sticky upgrade bar (≤767, H:1605–1611): not on the top plan. */
-export function BillingUpgradeBar({ onCompare }: { onCompare: () => void }) {
+/**
+ * The phone's sticky upgrade bar (≤767, md:settings-billing.md "Upgrade bar"): the next plan up,
+ * its monthly price and "Upgrade", which opens that plan's confirm. Not on the top plan.
+ */
+export function BillingUpgradeBar({
+  planName,
+  price,
+  onUpgrade,
+  disabled = false,
+}: {
+  planName: string;
+  price: string;
+  onUpgrade: () => void;
+  disabled?: boolean;
+}) {
   const { t } = useTranslation(SETTINGS_NS);
   return (
     <div
-      className="bg-background/95 sticky bottom-0 z-10 -mx-4 hidden items-center gap-3 border-t px-4 py-3 backdrop-blur-xs max-md:flex"
+      data-slot="card"
+      className="bg-card sticky bottom-0 z-4 -mx-4 hidden items-center gap-3 border-t px-4 pt-3 pb-[calc(0.75rem+env(safe-area-inset-bottom))] shadow-(--elevation-sheet) max-md:flex"
       data-testid="billing-upgrade-bar"
     >
-      <p className="min-w-0 flex-1 text-[0.8125rem] font-semibold">{t(B.upgradeBar)}</p>
+      <div className="min-w-0 flex-1">
+        <p dir="auto" className="truncate text-[0.9375rem] font-bold">
+          {t(B.upName, { plan: planName })}
+        </p>
+        <p className="text-muted-foreground text-[0.8125rem]">
+          {t(B.upPrice, { price })}
+        </p>
+      </div>
       <Button
-        className="min-h-11 rounded-md"
-        onClick={onCompare}
+        className="min-h-12 rounded-xl px-5 text-[0.9375rem] font-bold"
+        onClick={onUpgrade}
+        disabled={disabled}
         data-testid="billing-upgrade-compare"
       >
-        {t(B.comparePlans)}
+        <Crown aria-hidden className="size-4" />
+        {t(B.upButton)}
       </Button>
+    </div>
+  );
+}
+
+/**
+ * A billing section as the design lays it on the page (md:settings-billing.md "Regions"): a 26px
+ * heading and its line, an action at the end (full row under the heading on a phone), then its
+ * rows — no card around it, the rows are the cards.
+ */
+export function BillingSection({
+  title,
+  sub,
+  action,
+  children,
+  testId,
+}: {
+  title: string;
+  sub?: string;
+  action?: ReactNode;
+  children: ReactNode;
+  testId: string;
+}) {
+  const titleId = useId();
+  return (
+    <section aria-labelledby={titleId} data-testid={testId}>
+      <div className="flex flex-wrap items-end gap-x-4 gap-y-3">
+        <div className="min-w-0 flex-[1_1_16rem]">
+          <h2
+            id={titleId}
+            className="font-heading text-[1.625rem] leading-tight font-extrabold tracking-[-0.03em] max-md:text-xl"
+          >
+            {title}
+          </h2>
+          {sub ? (
+            <p className="text-muted-foreground mt-1 text-[0.875rem]">{sub}</p>
+          ) : null}
+        </div>
+        {action ? (
+          <div className="max-md:w-full max-md:[&>*]:w-full">{action}</div>
+        ) : null}
+      </div>
+      <div className="mt-4">{children}</div>
+    </section>
+  );
+}
+
+/** The dashed empty box of a billing section: a lilac tile, a line and its sub-line. */
+export function BillingEmpty({
+  icon,
+  title,
+  sub,
+  testId,
+}: {
+  icon?: ReactNode;
+  title: string;
+  sub?: string;
+  testId: string;
+}) {
+  return (
+    <div
+      className="text-muted-foreground flex items-center gap-3.5 rounded-2xl border-[1.5px] border-dashed p-5"
+      data-testid={testId}
+    >
+      {icon ? (
+        <span
+          aria-hidden="true"
+          className="bg-tone-lavender text-tone-lavender-foreground inline-flex size-12.5 shrink-0 -rotate-5 items-center justify-center rounded-xl [&>svg]:size-5"
+        >
+          {icon}
+        </span>
+      ) : null}
+      <div className="min-w-0">
+        <p className="text-foreground text-[0.9375rem] font-bold">{title}</p>
+        {sub ? <p className="text-[0.84375rem]">{sub}</p> : null}
+      </div>
+    </div>
+  );
+}
+
+/** The summary box under a billing confirm's body (md:settings-billing.md "Summary box"). */
+export function BillingSummary({
+  children,
+  testId,
+}: {
+  children: ReactNode;
+  testId: string;
+}) {
+  return (
+    <dl className="divide-y rounded-xl border" data-testid={testId}>
+      {children}
+    </dl>
+  );
+}
+
+/** One line of the summary box: muted key, bold value at the end. */
+export function BillingSummaryRow({
+  label,
+  children,
+}: {
+  label: string;
+  children: ReactNode;
+}) {
+  return (
+    <div className="flex items-baseline justify-between gap-4 px-3.5 py-3">
+      <dt className="text-muted-foreground text-[0.84375rem]">{label}</dt>
+      <dd className="text-end text-[0.84375rem] font-bold tabular-nums">{children}</dd>
     </div>
   );
 }

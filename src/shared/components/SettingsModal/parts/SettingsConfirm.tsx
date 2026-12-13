@@ -10,7 +10,7 @@ import {
   ResponsiveDialogTitle,
 } from '@/shared/components/ResponsiveDialog/index.ts';
 import { Button } from '@/shared/components/ui/button.tsx';
-import type { AppIcon } from '@/shared/icons/index.ts';
+import { AlertCircle, type AppIcon } from '@/shared/icons/index.ts';
 
 import { settingsTileTone } from './settings-tile-tones.ts';
 
@@ -26,8 +26,13 @@ export interface SettingsConfirmProps {
   tone?: number;
   primaryLabel: string;
   onPrimary: () => void | Promise<void>;
-  /** A solid destructive primary — only in delete confirmations. */
+  /**
+   * A solid destructive primary — only in delete confirmations. A danger card wears the
+   * design's one danger sticker (alert-circle on pink, H:2920), whatever `icon` says.
+   */
   danger?: boolean;
+  /** A plan move's primary is the design's green (billing confirm, md:settings-billing.md "Footer"). */
+  success?: boolean;
   /** The secondary (Cancel); `null` hides it (recovery codes, H:7584). */
   secondaryLabel?: string | null;
   /** A third, alternative action between the two (H:2928). */
@@ -53,11 +58,12 @@ export function SettingsConfirm({
   onOpenChange,
   title,
   body,
-  icon: Icon,
-  tone = 0,
+  icon,
+  tone: toneProp = 0,
   primaryLabel,
   onPrimary,
   danger = false,
+  success = false,
   secondaryLabel,
   altLabel,
   onAlt,
@@ -67,6 +73,8 @@ export function SettingsConfirm({
   testId,
 }: SettingsConfirmProps) {
   const [busy, setBusy] = useState(false);
+  const Icon = danger ? AlertCircle : icon;
+  const tone = danger ? 1 : toneProp;
   const run = async () => {
     setBusy(true);
     try {
@@ -88,7 +96,7 @@ export function SettingsConfirm({
       <ResponsiveDialogContent
         role="alertdialog"
         data-testid={testId}
-        className="sm:max-w-112.5 sm:rounded-3xl sm:p-7"
+        className="sm:max-w-112.5 sm:gap-0 sm:rounded-3xl sm:p-7"
       >
         {Icon ? (
           <span
@@ -142,7 +150,11 @@ export function SettingsConfirm({
             disabled={!primaryEnabled || busy}
             isLoading={busy}
             data-testid={`${testId}-confirm`}
-            className={cn(!primaryEnabled && 'opacity-45')}
+            className={cn(
+              success &&
+                'bg-success-strong text-success-foreground hover:bg-success-strong/90',
+              !primaryEnabled && 'opacity-45',
+            )}
           >
             {primaryLabel}
           </Button>

@@ -156,7 +156,9 @@ describe('ConnectedAccountsList', () => {
     const rows = screen.getAllByTestId('connected-account');
     expect(rows.map((row) => row.dataset.chip)).toEqual(['connected', 'paused']);
     expect(rows[1]).toHaveTextContent(copy(P.chip.paused));
-    expect(screen.getByTestId('connected-business')).toHaveTextContent('Ada Lovelace');
+    // The business row names who connected it by first name, as the design does.
+    expect(screen.getByTestId('connected-business')).toHaveTextContent('Ada');
+    expect(screen.getByTestId('connected-business')).not.toHaveTextContent('Lovelace');
     expect(screen.getByTestId('connected-meta-check')).toHaveTextContent(copy(P.checkOk));
     await userEvent.click(screen.getByTestId('connected-connect-more'));
     expect(navigateMock).toHaveBeenCalledWith({ href: '/organization/acme/connect' });

@@ -204,14 +204,21 @@ export async function createSubscription(input: {
   return toBillingSubscription(billingSubscriptionWireSchema.parse(res.data));
 }
 
-/** Moves a subscription to another plan and returns its updated state. */
+/**
+ * Moves a subscription to another plan (or the same plan on the other cycle) and returns
+ * its updated state. `billing_cycle` is sent for "Switch billing"; a meepzo-be that does not
+ * read it yet keeps the current cycle (backend request B: change-plan accepts the cycle).
+ */
 export async function changeSubscriptionPlan(input: {
   subscriptionId: string;
   planId: string;
+  billingCycle?: BillingCycle;
 }): Promise<BillingSubscription> {
   const res = await apiClient.post<unknown>(
     `${BILLING_API}/subscriptions/${encodeURIComponent(input.subscriptionId)}/change-plan`,
-    { plan_id: input.planId },
+    input.billingCycle
+      ? { plan_id: input.planId, billing_cycle: input.billingCycle }
+      : { plan_id: input.planId },
   );
   return toBillingSubscription(billingSubscriptionWireSchema.parse(res.data));
 }

@@ -183,11 +183,14 @@ export function SettingsRows({ className, ...props }: ComponentProps<'ul'>) {
 export function SettingsTag({
   tone,
   icon: Icon,
+  dot = false,
   children,
 }: {
   /** A tone class pair from {@link SETTINGS_TILE_TONES}; muted when absent. */
   tone?: string;
   icon?: AppIcon;
+  /** A status dot before the label (connection chips, H:7802). */
+  dot?: boolean;
   children: ReactNode;
 }) {
   return (
@@ -199,6 +202,9 @@ export function SettingsTag({
       )}
     >
       {Icon ? <Icon className="size-2.75" aria-hidden /> : null}
+      {dot ? (
+        <span aria-hidden="true" className="size-1.5 rounded-full bg-current" />
+      ) : null}
       {children}
     </span>
   );

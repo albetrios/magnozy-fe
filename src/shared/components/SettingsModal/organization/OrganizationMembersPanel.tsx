@@ -1,5 +1,5 @@
 import type { TFunction } from 'i18next';
-import { useState } from 'react';
+import { type ReactNode, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
 import { cn } from '@/lib/utils.ts';
@@ -150,7 +150,15 @@ export function OrganizationMembersPanel() {
             ) : (
               <SettingsNote>{t(M.readOnly)}</SettingsNote>
             )}
-            <PeopleCard joined={joined} index={index} />
+            <PeopleCard
+              joined={joined}
+              index={index}
+              pending={
+                invited.length > 0 ? (
+                  <PendingInvites invited={invited} keyOf={index.keyOf} />
+                ) : null
+              }
+            />
             {list.hasNextPage ? (
               <Button
                 variant="outline"
@@ -161,9 +169,6 @@ export function OrganizationMembersPanel() {
               >
                 {t(M.loadMore)}
               </Button>
-            ) : null}
-            {invited.length > 0 ? (
-              <PendingInvites invited={invited} keyOf={index.keyOf} />
             ) : null}
           </>
         ) : null}
@@ -198,9 +203,8 @@ function TeamHero({
           {joined.slice(0, 5).map((member, i) => (
             <span
               key={member.id}
-              data-slot="pill"
               className={cn(
-                'border-foreground font-heading -ms-3 inline-flex size-16 items-center justify-center rounded-full border-3 text-[1.4375rem] font-extrabold',
+                'border-foreground font-heading -ms-3 inline-flex size-14 items-center justify-center rounded-xl border-3 text-[1.3125rem] font-extrabold max-md:size-12',
                 settingsTileTone(i),
                 i % 2 ? 'rotate-5' : '-rotate-5',
               )}
@@ -354,7 +358,11 @@ function InviteCard({
   };
 
   return (
-    <SettingsPageSection title={t(M.inviteTitle)} data-testid="members-invite">
+    <SettingsPageSection
+      title={t(M.inviteTitle)}
+      description={t(M.inviteDescription)}
+      data-testid="members-invite"
+    >
       <form
         className="mt-3.5 flex flex-col gap-3"
         onSubmit={(event) => {
@@ -417,7 +425,16 @@ function InviteCard({
   );
 }
 
-function PeopleCard({ joined, index }: { joined: readonly Member[]; index: RoleIndex }) {
+function PeopleCard({
+  joined,
+  index,
+  pending,
+}: {
+  joined: readonly Member[];
+  index: RoleIndex;
+  /** "Waiting to join", inside the same card as the design draws it. */
+  pending: ReactNode;
+}) {
   const { t } = useTranslation(SETTINGS_NS);
   const [filter, setFilter] = useState<RoleFilter>('all');
   const [query, setQuery] = useState('');
@@ -432,8 +449,8 @@ function PeopleCard({ joined, index }: { joined: readonly Member[]; index: RoleI
     : t(M.emptyRole);
 
   return (
-    <SettingsPageSection title={t(M.listTitle)} data-testid="members-list">
-      <div className="mt-3.5 flex flex-wrap items-center gap-2">
+    <SettingsPageSection aria-label={t(M.listTitle)} data-testid="members-list">
+      <div className="flex flex-wrap items-center gap-2">
         <div
           role="group"
           aria-label={t(M.filterLabel)}
@@ -495,6 +512,7 @@ function PeopleCard({ joined, index }: { joined: readonly Member[]; index: RoleI
           ))}
         </ul>
       )}
+      {pending}
     </SettingsPageSection>
   );
 }
@@ -559,9 +577,8 @@ function PersonRow({
     >
       <span
         aria-hidden="true"
-        data-slot="pill"
         className={cn(
-          'font-heading inline-flex size-10 shrink-0 items-center justify-center rounded-full text-[0.875rem] font-extrabold',
+          'font-heading inline-flex size-10 shrink-0 items-center justify-center rounded-lg text-[0.875rem] font-extrabold',
           settingsTileTone(position + 1),
           position % 2 ? 'rotate-4' : '-rotate-5',
         )}
@@ -600,8 +617,6 @@ function PersonRow({
       <SettingsConfirm
         open={confirmOpen}
         onOpenChange={setConfirmOpen}
-        icon={Lock}
-        tone={1}
         title={t(M.removeTitle, { name: member.name })}
         body={t(M.removeBody)}
         primaryLabel={t(M.remove)}
@@ -707,13 +722,17 @@ function PendingInvites({
         });
 
   return (
-    <section aria-labelledby="members-pending-head" data-testid="members-pending">
-      <h2
+    <section
+      aria-labelledby="members-pending-head"
+      className="border-muted mt-2 border-t pt-4"
+      data-testid="members-pending"
+    >
+      <h3
         id="members-pending-head"
         className="text-muted-foreground mb-2.5 font-mono text-[0.75rem] tracking-[0.08em] uppercase"
       >
         {t(M.pendingHead, { count: invited.length })}
-      </h2>
+      </h3>
       <ul className="flex flex-col gap-2.5">
         {invited.map((member) => {
           const look = roleLook(keyOf(member));
@@ -785,8 +804,6 @@ function PendingInvites({
       <SettingsConfirm
         open={cancelling !== null}
         onOpenChange={(open) => !open && setCancelling(null)}
-        icon={Mail}
-        tone={1}
         title={t(M.cancelInviteTitle, { email: cancelling?.email ?? '' })}
         body={t(M.cancelInviteBody)}
         primaryLabel={t(M.cancelInviteConfirm)}

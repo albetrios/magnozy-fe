@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useId, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
+import { cn } from '@/lib/utils.ts';
 import { authApi } from '@/shared/api/auth-api.ts';
 import {
   listAuthMethods,
@@ -8,8 +9,18 @@ import {
   stepUpWithPassword,
   stepUpWithTotp,
 } from '@/shared/api/step-up-api.ts';
-import { DrawerField, DrawerInput } from '@/shared/components/DrawerField/index.ts';
-import { RecordDrawer } from '@/shared/components/RecordDrawer/index.ts';
+import {
+  ResponsiveDialog,
+  ResponsiveDialogBody,
+  ResponsiveDialogContent,
+  ResponsiveDialogDescription,
+  ResponsiveDialogFooter,
+  ResponsiveDialogTitle,
+} from '@/shared/components/ResponsiveDialog/index.ts';
+import {
+  SettingsField,
+  settingsTileTone,
+} from '@/shared/components/SettingsModal/parts/index.ts';
 import {
   SETTINGS_KEYS,
   SETTINGS_NS,
@@ -17,15 +28,15 @@ import {
 import { SkeletonBar } from '@/shared/components/SkeletonRows/index.ts';
 import { TotpCodeInput } from '@/shared/components/TotpCodeInput/index.ts';
 import { Button } from '@/shared/components/ui/button.tsx';
+import { Input } from '@/shared/components/ui/input.tsx';
 import { FormError } from '@/shared/forms/FormError/index.ts';
 import { useAppQuery } from '@/shared/hooks/useAppQuery/index.ts';
 import { useMfaStatus } from '@/shared/hooks/useMfa/index.ts';
+import { ShieldCheck } from '@/shared/icons/index.ts';
+import { notify } from '@/shared/notify/index.ts';
 import { useAuthStore } from '@/shared/store/useAuthStore/index.ts';
 
 type StepUpFactor = 'password' | 'totp' | 'email';
-
-/** One factor to enter: the light 560px drawer (`_patterns.md:28`). */
-const STEP_UP_PROFILE = { fieldCount: 1 } as const;
 
 export interface StepUpDialogProps {
   open: boolean;
@@ -39,6 +50,11 @@ export interface StepUpDialogProps {
    * backend would reject.
    */
   allowEmailCode?: boolean;
+  /**
+   * What the person is about to do, finishing "…before you {action}" ("create an API
+   * key", md:settings-account.md:74). Defaults to "continue".
+   */
+  action?: string;
 }
 
 /**
@@ -86,38 +102,39 @@ function StepUpFactorFields({
 
   if (factor === 'password') {
     return (
-      <DrawerField label={t(keys.passwordLabel)} htmlFor="step-up-password">
-        <DrawerInput
+      <SettingsField
+        label={t(keys.passwordLabel)}
+        htmlFor="step-up-password"
+        hint={showPasswordHint ? t(keys.passwordRequired) : undefined}
+      >
+        <Input
           id="step-up-password"
           type="password"
-          capitalize={false}
+          autoCapitalize="none"
           autoComplete="current-password"
           value={password}
           onChange={(event) => onPasswordChange(event.target.value)}
           data-testid="step-up-password"
         />
-        {showPasswordHint ? (
-          <p className="text-muted-foreground text-xs">{t(keys.passwordRequired)}</p>
-        ) : null}
-      </DrawerField>
+      </SettingsField>
     );
   }
 
   if (factor === 'totp') {
     return (
-      <DrawerField label={t(keys.totpLabel)} htmlFor="step-up-code">
+      <SettingsField label={t(keys.totpLabel)} htmlFor="step-up-code">
         <TotpCodeInput
           id="step-up-code"
           value={code}
           onChange={onCodeChange}
           testId="step-up-code"
         />
-      </DrawerField>
+      </SettingsField>
     );
   }
 
   return (
-    <DrawerField label={t(keys.emailCodeLabel)} htmlFor="step-up-code">
+    <SettingsField label={t(keys.emailCodeLabel)} htmlFor="step-up-code">
       <TotpCodeInput
         id="step-up-code"
         value={code}
@@ -143,23 +160,26 @@ function StepUpFactorFields({
       >
         {codeSent ? t(keys.resent) : t(keys.resend)}
       </Button>
-    </DrawerField>
+    </SettingsField>
   );
 }
 
 /**
- * Re-authentication drawer for meepzo-be's "recent step-up" gate on sensitive
- * credential mutations (MFA enrollment, passkey registration, revokes). Picks
+ * Re-authentication card for meepzo-be's "recent step-up" gate on sensitive
+ * credential mutations (MFA enrollment, passkey registration, revokes): the design's
+ * "Confirm it's you" confirm card (shield sticker, "…before you {action}",
+ * md:settings-account.md:74), with the code entered in the same card (D54). Picks
  * the right factor for the account, verifies it, then hands control back via
- * `onVerified` so the caller retries the original action. Every caller sits in
- * Settings, so it opens as a child drawer stacked on whatever asked (Back
- * returns there), and it holds every exit while the factor is being verified.
+ * `onVerified` so the caller retries the original action. It holds every exit while
+ * the factor is being verified. There is no "Use a passkey" choice: meepzo-be has no
+ * passkey step-up (only password, TOTP and the emailed code).
  */
 export function StepUpDialog({
   open,
   onOpenChange,
   onVerified,
   allowEmailCode = true,
+  action,
 }: StepUpDialogProps) {
   const { t } = useTranslation(SETTINGS_NS);
   const keys = SETTINGS_KEYS.security.stepUp;
@@ -252,6 +272,7 @@ export function StepUpDialog({
       else if (factor === 'totp') await stepUpWithTotp(code);
       else await stepUpWithEmailCode(code);
       handleOpenChange(false);
+      notify.success(t(keys.checked));
       onVerified();
     } catch {
       setError(t(keys.invalid));
@@ -266,59 +287,98 @@ export function StepUpDialog({
     !factorResolved ||
     (factor === 'password' ? password.length === 0 : code.length < 6);
 
-  return (
-    <RecordDrawer
-      open={open}
-      onClose={() => handleOpenChange(false)}
-      title={t(keys.title)}
-      sub={t(keys.description)}
-      content={STEP_UP_PROFILE}
-      stacked
-      saveLabel={t(keys.verify)}
-      savingLabel={t(keys.verifying)}
-      saveFormId={formId}
-      saveState={submitting ? 'saving' : 'idle'}
-      saveDisabled={submitDisabled}
-      saveTestId="step-up-submit"
-      testId="step-up-dialog"
-    >
-      <form
-        id={formId}
-        className="space-y-4"
-        onSubmit={(event) => {
-          event.preventDefault();
-          void submit();
-        }}
-      >
-        {factorResolved ? (
-          <StepUpFactorFields
-            factor={factor}
-            password={password}
-            onPasswordChange={setPassword}
-            code={code}
-            onCodeChange={setCode}
-            showPasswordHint={passwordlessDeadEnd}
-            email={email}
-            codeSent={codeSent}
-            isSending={isSending}
-            onResend={sendEmailCode}
-          />
-        ) : (
-          // The factor's field while the account's factors are read: its
-          // label and its input as the design's flat bars (`_patterns.md:282`).
-          <div className="flex flex-col gap-1.5" data-testid="step-up-loading">
-            <SkeletonBar className="w-40" />
-            <SkeletonBar shape="field" />
-          </div>
-        )}
+  const doing = action ?? t(keys.actionDefault);
+  let body = t(keys.bodyEmail, { email, action: doing });
+  if (factor === 'totp') body = t(keys.bodyTotp, { action: doing });
+  else if (factor === 'password') body = t(keys.bodyPassword, { action: doing });
 
-        {/*
-          The house error surface (icon + tinted card, `role="alert"`), the
-          same one the sign-in form uses — a bare red sentence read as a hint
-          under the field rather than as the thing that went wrong (SET-25).
-        */}
-        <FormError message={error} data-testid="step-up-error" />
-      </form>
-    </RecordDrawer>
+  return (
+    <ResponsiveDialog
+      open={open}
+      onOpenChange={(next) => {
+        if (!next && submitting) return;
+        handleOpenChange(next);
+      }}
+    >
+      <ResponsiveDialogContent
+        role="alertdialog"
+        data-testid="step-up-dialog"
+        className="sm:max-w-112.5 sm:gap-0 sm:rounded-3xl sm:p-7"
+      >
+        <span
+          aria-hidden="true"
+          className={cn(
+            'mx-5 inline-flex size-12 -rotate-5 items-center justify-center rounded-lg sm:mx-0',
+            settingsTileTone(3),
+          )}
+        >
+          <ShieldCheck className="size-5.5" />
+        </span>
+        <ResponsiveDialogTitle className="font-heading mt-4 text-xl leading-[1.15] font-extrabold tracking-[-0.03em]">
+          {t(keys.title)}
+        </ResponsiveDialogTitle>
+        <ResponsiveDialogDescription className="text-muted-foreground mt-2.5 text-[0.9375rem] leading-[1.55]">
+          {factorResolved ? body : t(keys.description)}
+        </ResponsiveDialogDescription>
+        <ResponsiveDialogBody className="mt-3.5">
+          <form
+            id={formId}
+            className="space-y-3"
+            onSubmit={(event) => {
+              event.preventDefault();
+              if (!submitDisabled) void submit();
+            }}
+          >
+            {factorResolved ? (
+              <StepUpFactorFields
+                factor={factor}
+                password={password}
+                onPasswordChange={setPassword}
+                code={code}
+                onCodeChange={setCode}
+                showPasswordHint={passwordlessDeadEnd}
+                email={email}
+                codeSent={codeSent}
+                isSending={isSending}
+                onResend={sendEmailCode}
+              />
+            ) : (
+              // The factor's field while the account's factors are read: its
+              // label and its input as the design's flat bars (`_patterns.md:282`).
+              <div className="flex flex-col gap-1.5" data-testid="step-up-loading">
+                <SkeletonBar className="w-40" />
+                <SkeletonBar shape="field" />
+              </div>
+            )}
+            {/*
+              The house error surface (icon + tinted card, `role="alert"`), the
+              same one the sign-in form uses — a bare red sentence read as a hint
+              under the field rather than as the thing that went wrong (SET-25).
+            */}
+            <FormError message={error} data-testid="step-up-error" />
+          </form>
+        </ResponsiveDialogBody>
+        <ResponsiveDialogFooter className="mt-5.5 gap-2.5 border-t-0 [&>*]:min-h-11 [&>*]:flex-[1_1_8.75rem]">
+          <Button
+            type="button"
+            variant="outline"
+            onClick={() => handleOpenChange(false)}
+            disabled={submitting}
+            data-testid="step-up-dialog-dismiss"
+          >
+            {t(keys.cancel)}
+          </Button>
+          <Button
+            type="submit"
+            form={formId}
+            disabled={submitDisabled}
+            isLoading={submitting}
+            data-testid="step-up-submit"
+          >
+            {submitting ? t(keys.verifying) : t(keys.verify)}
+          </Button>
+        </ResponsiveDialogFooter>
+      </ResponsiveDialogContent>
+    </ResponsiveDialog>
   );
 }

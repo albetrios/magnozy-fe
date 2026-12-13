@@ -36,13 +36,13 @@ beforeEach(() => {
 
 import { BillingInvoicesTable } from './BillingInvoicesTable.tsx';
 
-function renderTable() {
+function renderTable(enabled = true) {
   const client = new QueryClient({
     defaultOptions: { queries: { retry: false, gcTime: 0 } },
   });
   return render(
     <QueryClientProvider client={client}>
-      <BillingInvoicesTable />
+      <BillingInvoicesTable enabled={enabled} />
     </QueryClientProvider>,
   );
 }
@@ -53,78 +53,56 @@ describe('BillingInvoicesTable', () => {
     expect(await axe(container)).toHaveNoViolations();
   });
 
-  it('renders invoice rows', () => {
+  it('reads what the invoice is, the day, Paid with its tick, and the total', () => {
     renderTable();
-    expect(screen.getByTestId('billing-invoices-table')).toBeInTheDocument();
-    expect(screen.getByTestId('billing-invoice-view')).toBeInTheDocument();
+    const row = screen.getByTestId('billing-invoice-row');
+    expect(row).toHaveTextContent('Invoice INV-1');
+    expect(row).toHaveTextContent(/Jan.*2026|2026.*Jan/);
+    expect(row).toHaveTextContent('Paid');
+    expect(row).toHaveTextContent('$12.00');
   });
 
   it('opens the hosted invoice in a new tab, without handing it the opener', () => {
     renderTable();
-    const link = screen.getByRole('link', { name: 'View invoice' });
-    expect(link).toHaveAttribute('href', 'https://stripe.test/in_1');
-    expect(link).toHaveAttribute('target', '_blank');
-    expect(link).toHaveAttribute('rel', 'noopener noreferrer');
+    const view = screen.getByTestId('billing-invoice-view');
+    expect(view).toHaveTextContent('View');
+    expect(view).toHaveAttribute('href', 'https://stripe.test/in_1');
+    expect(view).toHaveAttribute('target', '_blank');
+    expect(view).toHaveAttribute('rel', 'noopener noreferrer');
+    expect(screen.queryByTestId('billing-invoice-pdf')).not.toBeInTheDocument();
   });
 
-  it('offers the PDF as "Download PDF", ahead of the hosted page', () => {
+  it('offers the PDF as an icon button named for its invoice', () => {
     answer([{ ...INVOICE, invoicePdfUrl: 'https://stripe.test/in_1.pdf' }]);
     renderTable();
-    const link = screen.getByRole('link', { name: 'Download PDF' });
-    expect(link).toHaveAttribute('href', 'https://stripe.test/in_1.pdf');
-    expect(link).toHaveAttribute('target', '_blank');
-    expect(screen.queryByRole('link', { name: 'View invoice' })).not.toBeInTheDocument();
-  });
-
-  it('reads date, total, status and the action — no due date — with the date as a day', () => {
-    renderTable();
-    // Each row reads date · total · status · action; the due date (Feb 1) went with its column.
-    expect(screen.getByTestId('billing-invoices-table')).toHaveTextContent(
-      'Jan 1, 2026$12.00paidView invoice',
+    expect(screen.getByTestId('billing-invoice-pdf')).toHaveAccessibleName(
+      'Download PDF for Invoice INV-1',
     );
-    expect(screen.getByTestId('billing-invoices-table')).not.toHaveTextContent('Feb 1');
   });
 
-  it('offers no link for an invoice with neither', () => {
-    answer([{ ...INVOICE, hostedInvoiceUrl: null, invoicePdfUrl: null }]);
+  it('lists the newest first', () => {
+    answer([
+      INVOICE,
+      {
+        ...INVOICE,
+        id: 'in_2',
+        invoiceNumber: 'INV-2',
+        createdAt: '2026-03-01T00:00:00.000Z',
+      },
+    ]);
     renderTable();
-    expect(screen.queryByTestId('billing-invoice-view')).not.toBeInTheDocument();
+    const rows = screen.getAllByTestId('billing-invoice-row');
+    expect(rows[0]).toHaveTextContent('INV-2');
   });
 
-  it('says so when there are no invoices yet', () => {
+  it('shows the dashed empty box when there are no invoices, or nothing to invoice', () => {
     answer([]);
-    renderTable();
-    expect(screen.getByText('No invoices yet.')).toBeInTheDocument();
-  });
-
-  it('says so when the invoices cannot be loaded', () => {
-    useBillingInvoices.mockReturnValue({
-      data: undefined,
-      isPending: false,
-      isLoading: false,
-      isError: true,
-      error: new Error('boom'),
-      status: 'error',
-      fetchStatus: 'idle',
-      refetch: vi.fn(),
-    });
-    renderTable();
-    expect(
-      screen.getByText("Couldn't load invoices. Please try again."),
-    ).toBeInTheDocument();
-  });
-
-  it('renders nothing when disabled (no subscription — was a stuck skeleton)', () => {
-    // Regression: the card always rendered but the query was disabled, so the
-    // QueryBoundary sat on a permanent loading skeleton.
-    const client = new QueryClient({
-      defaultOptions: { queries: { retry: false, gcTime: 0 } },
-    });
-    const { queryByTestId } = render(
-      <QueryClientProvider client={client}>
-        <BillingInvoicesTable enabled={false} />
-      </QueryClientProvider>,
+    const { unmount } = renderTable();
+    expect(screen.getByTestId('billing-invoices-empty')).toHaveTextContent(
+      'No invoices yet. The Free plan never charges you.',
     );
-    expect(queryByTestId('billing-invoices-card')).not.toBeInTheDocument();
+    unmount();
+    renderTable(false);
+    expect(screen.getByTestId('billing-invoices-empty')).toBeInTheDocument();
   });
 });

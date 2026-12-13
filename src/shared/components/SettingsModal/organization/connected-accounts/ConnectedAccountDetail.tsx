@@ -24,6 +24,7 @@ import { Button } from '@/shared/components/ui/button.tsx';
 import { Switch } from '@/shared/components/ui/switch.tsx';
 import { useCan } from '@/shared/hooks/useCan/index.ts';
 import {
+  AlertCircle,
   type AppIcon,
   Check,
   ChevronLeft,
@@ -31,7 +32,6 @@ import {
   Pause,
   Play,
   RefreshCw,
-  TriangleAlert,
   Users,
   X,
 } from '@/shared/icons/index.ts';
@@ -138,7 +138,7 @@ function DetailBody({ account }: { account: AccountDetail }) {
       <SettingsConfirm
         open={confirming}
         onOpenChange={setConfirming}
-        icon={TriangleAlert}
+        icon={AlertCircle}
         tone={1}
         title={t(P.disconnectTitle, { name: handle })}
         body={t(D.disconnectBody)}
@@ -217,7 +217,7 @@ function StatusSection({
             look.tag ? (
               <SettingsTag
                 tone={settingsTileTone(look.bad ? 3 : 2)}
-                icon={look.bad ? TriangleAlert : Check}
+                icon={look.bad ? AlertCircle : Check}
               >
                 {look.tag}
               </SettingsTag>

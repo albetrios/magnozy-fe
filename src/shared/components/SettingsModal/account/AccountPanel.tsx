@@ -28,7 +28,7 @@ import { Button } from '@/shared/components/ui/button.tsx';
 import { mapFrontendError } from '@/shared/errors/map-frontend-error.ts';
 import { useMeContext } from '@/shared/hooks/useMeContext/index.ts';
 import { useSignInWorkspace } from '@/shared/hooks/useSignInWorkspace/index.ts';
-import { Check, Crown, Hash, Mail, TriangleAlert } from '@/shared/icons/index.ts';
+import { AlertCircle, Check, Crown, Hash, Mail } from '@/shared/icons/index.ts';
 import { notify } from '@/shared/notify/index.ts';
 import { useAuthStore } from '@/shared/store/useAuthStore/index.ts';
 
@@ -80,6 +80,7 @@ export function AccountPanel() {
       {
         allowEmailCode: false,
         onError: (error) => notify.error(mapFrontendError(error)),
+        stepUpAction: t(SETTINGS_KEYS.security.stepUp.actions.deleteAccount),
       },
     );
 
@@ -101,7 +102,7 @@ export function AccountPanel() {
         >
           <SettingsRows>
             <SettingsRow
-              tile={<SettingsTile index={1} icon={TriangleAlert} />}
+              tile={<SettingsTile index={1} icon={AlertCircle} />}
               title={t(A.deleteHeading)}
               sub={ownsTeam ? t(A.deleteOwnerSub, { workspace }) : t(A.deleteBody)}
               actions={
@@ -136,7 +137,7 @@ export function AccountPanel() {
       <SettingsConfirm
         open={dialog === 'confirm'}
         onOpenChange={(open) => !open && setDialog(null)}
-        icon={TriangleAlert}
+        icon={AlertCircle}
         tone={1}
         title={t(A.deleteTitle)}
         body={t(A.deleteDescription)}
