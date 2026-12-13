@@ -39,6 +39,15 @@ export function productWordmarkHtml(name: string): string {
 }
 
 /**
+ * The boot splash header's wordmark (H:2975, the status screen): the name in lower case
+ * as plain bold text, its "o" a letter like the rest. The ring drawing
+ * ({@link productWordmarkHtml}) stays the signed-out boot frame's still logo.
+ */
+export function productWordmarkText(name: string): string {
+  return escapeHtml(name.toLowerCase());
+}
+
+/**
  * Identity tokens substituted in `index.html`. Deliberately `{{…}}` rather than
  * Vite's `%VAR%` html-env syntax so they can never collide with an env key.
  */
@@ -51,6 +60,23 @@ const TOKENS: Record<string, string> = {
   // off `<html data-session-hint-key>` before the first paint.
   '{{PRODUCT_NAMESPACE}}': PRODUCT_NAMESPACE,
 };
+
+/**
+ * A `{{PRODUCT_WORDMARK}}` whose element carries `data-wordmark="text"` (the last
+ * attribute) is set as plain text ({@link productWordmarkText}), not the ring drawing.
+ */
+const PLAIN_WORDMARK = /(data-wordmark="text"\s*>)\{\{PRODUCT_WORDMARK\}\}/g;
+
+/** Fill every plain-text wordmark first, then the identity tokens. */
+export function substituteProductIdentity(html: string): string {
+  return Object.entries(TOKENS).reduce(
+    (acc, [token, value]) => acc.replaceAll(token, value),
+    html.replaceAll(
+      PLAIN_WORDMARK,
+      (_, open: string) => `${open}${productWordmarkText(PRODUCT_NAME)}`,
+    ),
+  );
+}
 
 /** Any `{{PRODUCT_*}}` token left after substitution is a typo, not a value. */
 const UNRESOLVED = /\{\{PRODUCT_[A-Z_]+\}\}/;
@@ -74,10 +100,7 @@ export function productIdentityHtml(): Plugin {
     transformIndexHtml: {
       order: 'pre',
       handler(html) {
-        const out = Object.entries(TOKENS).reduce(
-          (acc, [token, value]) => acc.replaceAll(token, value),
-          html,
-        );
+        const out = substituteProductIdentity(html);
         const leftover = UNRESOLVED.exec(out);
         if (leftover) {
           throw new Error(

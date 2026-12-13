@@ -261,8 +261,7 @@ export function SettingsNav({
                           the design's 8px faint corner, 2px stroke (H:1172). */}
                       <ChevronRight
                         aria-hidden
-                        strokeWidth={2.2}
-                        className="text-muted-foreground/80 size-5.5 shrink-0 min-[56.25rem]:hidden rtl:rotate-180"
+                        className="text-muted-foreground/80 size-5.5 shrink-0 [--icon-stroke:2.2] min-[56.25rem]:hidden rtl:rotate-180"
                       />
                     </button>
                   </li>

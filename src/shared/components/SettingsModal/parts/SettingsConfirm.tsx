@@ -48,6 +48,11 @@ export interface SettingsConfirmProps {
   onAlt?: () => void;
   /** The primary stays off until this is true (typed-name match, H:7900). */
   primaryEnabled?: boolean;
+  /**
+   * The primary waits on a typed name (H:7900): while off it stays the design's primary
+   * fill and label at 45% (`stDlgPrimaryStyle`), not the muted disabled button.
+   */
+  typedMatch?: boolean;
   /** Not closable by overlay or Esc (secrets, D64; busy billing, B3). */
   locked?: boolean;
   children?: ReactNode;
@@ -77,6 +82,7 @@ export function SettingsConfirm({
   altLabel,
   onAlt,
   primaryEnabled = true,
+  typedMatch = false,
   locked = false,
   children,
   testId,
@@ -180,6 +186,9 @@ export function SettingsConfirm({
               success &&
                 'bg-success-strong text-success-foreground hover:bg-success-strong/90',
               !primaryEnabled && 'opacity-45',
+              typedMatch &&
+                !danger &&
+                'disabled:not-aria-busy:bg-primary disabled:not-aria-busy:text-primary-foreground disabled:not-aria-busy:opacity-45',
             )}
           >
             {primaryLabel}

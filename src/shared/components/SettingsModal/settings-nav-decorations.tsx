@@ -56,7 +56,8 @@ export function useSettingsNavDecorations(
           }
         : {}),
     },
-    profile: { value: user?.name ?? '' },
+    // The design's value is your name; an account without one shows its email's local part.
+    profile: { value: user?.name || user?.email.split('@')[0] || '' },
     sessions: { value: counts.sessions },
     notifications: { value: counts.notifications },
     appearance: { value: themeLabel },

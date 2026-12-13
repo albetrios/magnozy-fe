@@ -551,6 +551,7 @@ function TransferSection({
         body={t(G.transferConfirmBody, { name: pickedFirst })}
         primaryLabel={t(G.transferConfirmAction, { name: pickedFirst })}
         primaryEnabled={matchesWorkspaceName(typed, workspace)}
+        typedMatch
         onPrimary={transfer}
         secondaryLabel={t(G.cancel)}
         testId="org-transfer-confirm"

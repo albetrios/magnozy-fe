@@ -465,9 +465,10 @@
       #app-splash .app-splash-ring {
         animation: app-splash-turn 900ms linear infinite;
       }
-      /* The status header draws the plain wordmark (H:2975): in the splash's
-         header the "o" is a plain bold ring — no turning arc, no centre dot.
-         The loader is the bobbing tile and the typing bubble below. */
+      /* The status header draws the plain wordmark (H:2975): the splash's
+         header sets the name as plain text (data-wordmark="text"), so it
+         carries no ring; these keep any ring there still and bare. The loader
+         is the bobbing tile and the typing bubble below. */
       #app-splash .app-splash-word .app-splash-ring-arc,
       #app-splash .app-splash-word .app-splash-ring-dot {
         display: none;
@@ -638,6 +639,7 @@
         class="app-splash-word"
         aria-hidden="true"
         dir="ltr"
+        data-wordmark="text"
         >{{PRODUCT_WORDMARK}}</span
       >
       <span class="app-splash-theme" aria-hidden="true">

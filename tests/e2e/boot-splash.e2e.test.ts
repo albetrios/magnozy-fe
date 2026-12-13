@@ -415,21 +415,19 @@ test.describe('Splash — frames, slot, offline hold, reduced motion', () => {
     const trace = await splashFrames(page);
     expect(trace.title).toBe('Getting your automations ready…');
     expect(trace.progress, 'online: the progress block, not the notice').toBe(true);
-    expect(trace.ringTurnMs, 'the wordmark’s "o" turns at the Spinner’s tempo').toBe(900);
     expect(trace.blockAt, 'the block is on the splash before it leaves').toBeLessThan(
       trace.exitAt ?? 0,
     );
     expect(exitAfterMs(trace)).toBeGreaterThanOrEqual(SPLASH_FRAMES_MS - 5);
 
     // Reduced motion: the same block, drawn at its end state even though the exit may
-    // start at 500ms. The loader alone keeps turning, slower.
+    // start at 500ms. The splash wordmark is plain text, as the prototype draws it (D185).
     await page.emulateMedia({ reducedMotion: 'reduce' });
     await page.goto(`/organization/${slug}`);
     await expect(byTestId(page, 'automations-page')).toBeVisible({ timeout: 30_000 });
     const reduced = await splashFrames(page);
     expect(reduced.title).toBe('Getting your automations ready…');
     expect(reduced.blockAt).toBeLessThan(reduced.exitAt ?? 0);
-    expect(reduced.ringTurnMs, 'the "o" still turns, slower').toBe(2400);
   });
 
   test('offline at mount, the splash holds with the notice — only Retry leaves', async ({

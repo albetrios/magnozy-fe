@@ -42,6 +42,28 @@ describe('SettingsConfirm', () => {
     expect(screen.getByTestId('typed-confirm')).toBeDisabled();
   });
 
+  it('keeps a typed-name primary in the primary fill at 45% while off', () => {
+    render(
+      <SettingsConfirm
+        open
+        onOpenChange={() => {}}
+        title="Type the name"
+        primaryLabel="Transfer"
+        onPrimary={() => {}}
+        primaryEnabled={false}
+        typedMatch
+        testId="typed"
+      />,
+    );
+    const primary = screen.getByTestId('typed-confirm');
+    expect(primary).toHaveClass(
+      'disabled:not-aria-busy:bg-primary',
+      'disabled:not-aria-busy:text-primary-foreground',
+      'disabled:not-aria-busy:opacity-45',
+    );
+    expect(primary).not.toHaveClass('disabled:not-aria-busy:bg-muted-strong');
+  });
+
   it('wears the danger sticker on a danger card, and the green primary on a plan move', () => {
     const { unmount } = render(
       <SettingsConfirm

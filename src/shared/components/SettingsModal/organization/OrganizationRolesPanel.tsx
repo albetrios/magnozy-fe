@@ -238,14 +238,15 @@ export function OrganizationRolesPanel() {
                         className={cn(
                           'inline-flex size-8 shrink-0 items-center justify-center rounded-md',
                           ok
-                            ? 'bg-tone-mint text-tone-mint-foreground'
+                            ? 'bg-tone-mint text-tone-sage-foreground'
                             : 'bg-muted text-disabled',
                         )}
                       >
                         {ok ? (
-                          // The design's allowed mark (H:7764): a 16px check in the mint tile's
-                          // dark green, drawn bold.
-                          <Check className="size-4" strokeWidth={2.5} aria-hidden />
+                          // The design's allowed mark (H:7764): a 16px check in the tile's dark green
+                          // (#0B4A2E ≈ the sage ink), at fwIcon's stroke 2. The stroke rides
+                          // `--icon-stroke`: index.css's `svg.lucide` rule beats the strokeWidth prop.
+                          <Check className="size-4 [--icon-stroke:2]" aria-hidden />
                         ) : (
                           <Lock className="size-3.75" aria-hidden />
                         )}

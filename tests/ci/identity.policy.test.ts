@@ -14,7 +14,11 @@ import { describe, expect, it } from 'vitest';
 
 import { wordmarkParts } from '@/lib/brand-wordmark.ts';
 
-import { productWordmarkHtml } from '../../plugins/product-identity-html.ts';
+import {
+  productWordmarkHtml,
+  productWordmarkText,
+  substituteProductIdentity,
+} from '../../plugins/product-identity-html.ts';
 import {
   backendDirEnvVar,
   derivedSurfaces,
@@ -129,7 +133,7 @@ describe('product identity', () => {
     // what holds is that its content is the token, never a drawn name.
     expect(html).toContain('aria-label="Loading {{PRODUCT_NAME}}"');
     expect(html).toMatch(
-      /class="app-splash-word"(?:\s+[\w-]+="[^"]*")*\s*>\{\{PRODUCT_WORDMARK\}\}</,
+      /class="app-splash-word"(?:\s+[\w-]+="[^"]*")*\s+data-wordmark="text"\s*>\{\{PRODUCT_WORDMARK\}\}</,
     );
     expect(html).not.toContain(`<title>${identity.productName}</title>`);
     // A drawn name is its letters around the ring; a name that starts or ends on its "o" has an
@@ -150,6 +154,22 @@ describe('product identity', () => {
       'acme &amp; c<svg class="app-splash-ring" viewBox="0 0 20 20" aria-hidden="true"><circle class="app-splash-ring-line" cx="10" cy="10" r="7.6" fill="none" stroke-width="4.2" /><circle class="app-splash-ring-arc" cx="10" cy="10" r="7.6" fill="none" stroke-width="4.2" stroke-linecap="round" stroke-dasharray="16 100" pathLength="100" /><circle class="app-splash-ring-dot" cx="10" cy="10" r="3" /></svg>',
     );
     expect(productWordmarkHtml('Acme')).toBe('acme');
+  });
+
+  it('sets the splash header wordmark as plain text, its "o" a letter (H:2975)', () => {
+    expect(productWordmarkText(identity.productName)).toBe(
+      identity.productName.toLowerCase(),
+    );
+    expect(productWordmarkText('Acme & Co')).toBe('acme &amp; co');
+    // The splash header's span asks for the text; the boot frame keeps the ring drawing.
+    const out = substituteProductIdentity(
+      '<span class="app-splash-word" dir="ltr" data-wordmark="text">{{PRODUCT_WORDMARK}}</span>' +
+        '<span class="app-boot-frame-word">{{PRODUCT_WORDMARK}}</span>',
+    );
+    expect(out).toBe(
+      `<span class="app-splash-word" dir="ltr" data-wordmark="text">${productWordmarkText(identity.productName)}</span>` +
+        `<span class="app-boot-frame-word">${productWordmarkHtml(identity.productName)}</span>`,
+    );
   });
 
   it('routes app code through the generated module, not a literal', () => {

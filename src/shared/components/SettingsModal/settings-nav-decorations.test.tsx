@@ -88,6 +88,14 @@ describe('useSettingsNavDecorations', () => {
     expect(result.current.roles?.value).toBe('4');
   });
 
+  it("labels profile with the email's local part when the account has no name", () => {
+    useAuthStore.setState({
+      user: { id: 'u_1', email: 'ada@example.test', name: '', role: 'user' },
+    });
+    const { result } = renderHook(() => useSettingsNavDecorations());
+    expect(result.current.profile?.value).toBe('ada');
+  });
+
   it('labels sessions, email notifications, members and API keys with their counts', () => {
     useNavCountsMock.mockReturnValue({
       sessions: '3',
