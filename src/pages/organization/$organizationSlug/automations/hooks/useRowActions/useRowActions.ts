@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
 import { notify } from '@/shared/notify/index.ts';
@@ -61,6 +61,8 @@ export function useRowActions({ isFirstLive, openRow, ...access }: RowActionsOpt
   const actions = useAutomationStatusActions();
   const [pending, setPending] = useState<PendingAction | null>(null);
   const [keepFollowUps, setKeepFollowUps] = useState(true);
+  /** What the confirm opens next once it closes (a go-live meepzo-be refused). */
+  const nextPending = useRef<PendingAction | null>(null);
   const denied = () => notify.info(t(KEYS.toast.viewer));
 
   const askToggle = async (row: Row) => {
@@ -113,10 +115,9 @@ export function useRowActions({ isFirstLive, openRow, ...access }: RowActionsOpt
           first: isFirstLive,
         });
         if (outcome.kind === 'notReady') {
-          // The confirm closes first, then names what is missing.
-          queueMicrotask(() =>
-            setPending({ kind: 'notReady', row, problems: outcome.problems }),
-          );
+          // The confirm closes after this resolves; the close then opens "can't go live yet"
+          // naming what is missing (setting it here would be cleared by that close).
+          nextPending.current = { kind: 'notReady', row, problems: outcome.problems };
         }
       }
     }
@@ -126,7 +127,10 @@ export function useRowActions({ isFirstLive, openRow, ...access }: RowActionsOpt
     pending,
     keepFollowUps,
     setKeepFollowUps,
-    close: () => setPending(null),
+    close: () => {
+      setPending(nextPending.current);
+      nextPending.current = null;
+    },
     confirm,
     askToggle,
     askDelete,
