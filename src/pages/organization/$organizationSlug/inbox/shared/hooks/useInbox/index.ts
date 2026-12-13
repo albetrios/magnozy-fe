@@ -1,12 +1,15 @@
 export {
   conversationHandle,
   useConversation,
+  useConversationContact,
   useConversations,
   useInboxChangesPolling,
   useMarkConversationRead,
+  useMarkConversationUnread,
   useMessages,
   useReleaseConversation,
   useRetryReply,
+  useSendAttachment,
   useSendReply,
   useTakeConversation,
 } from './useInbox.ts';

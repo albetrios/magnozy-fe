@@ -1,5 +1,5 @@
 import { useParams, useRouter } from '@tanstack/react-router';
-import { useEffect, useMemo } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
 import { PanelSkeleton } from '@/shared/components/PanelSkeleton/index.ts';
@@ -21,6 +21,7 @@ import { notify } from '@/shared/notify/index.ts';
 
 import { AUDIENCE_KEYS, AUDIENCE_NS } from '../audience.constants.ts';
 import { audienceSearchString } from '../audience.search.ts';
+import { CreatePropertyDialog } from '../components/CreatePropertyDialog/index.ts';
 import type { ContactDetail } from '../shared/audience-contracts.ts';
 import { audienceHref, inboxConversationHref } from '../shared/audience-links.ts';
 import { tagToneMap } from '../shared/audience-tags.ts';
@@ -28,6 +29,7 @@ import {
   useContact,
   useContactProperties,
   useContactTags,
+  useCreateProperty,
   useUpdateContact,
 } from '../shared/hooks/useAudience/index.ts';
 import { useAudienceActions } from '../shared/hooks/useAudienceActions/index.ts';
@@ -71,6 +73,8 @@ function ContactBody({
   const update = useUpdateContact(contact.id, accountId);
   const handle = handleOf(contact);
   const conversation = contact.instagram_conversation;
+  const createProperty = useCreateProperty(accountId);
+  const [propertyOpen, setPropertyOpen] = useState(false);
 
   return (
     <div className="flex flex-col gap-3.5">
@@ -107,6 +111,7 @@ function ContactBody({
         values={contact.properties}
         canWrite={canWrite}
         onSave={(key, value) => update.mutate({ properties: { [key]: value } })}
+        onCreate={() => setPropertyOpen(true)}
       />
       <ContactActivity contact={contact} />
       <ContactNote
@@ -130,6 +135,14 @@ function ContactBody({
           onClose();
         }}
       />
+      {canWrite ? (
+        <CreatePropertyDialog
+          open={propertyOpen}
+          onOpenChange={setPropertyOpen}
+          busy={createProperty.isPending}
+          onSubmit={(values) => createProperty.mutateAsync(values)}
+        />
+      ) : null}
     </div>
   );
 }

@@ -41,6 +41,13 @@ export interface EditorMessage {
   waitMinutes: number;
   /** A message of another kind the broadcast already holds, kept as it is. */
   original: BroadcastMessage | null;
+  /**
+   * A picture over the text (the card's image tool), as a local preview.
+   * REPLACE_WITH_API: POST /api/v1/app/broadcasts/media (multipart) → { media_id, url },
+   * then a `kind: 'image'` message before the text — meepzo-be's broadcast
+   * messages take text only, so a picture is not saved yet.
+   */
+  image?: { url: string; name: string } | null;
 }
 
 /** The editor's form values. */

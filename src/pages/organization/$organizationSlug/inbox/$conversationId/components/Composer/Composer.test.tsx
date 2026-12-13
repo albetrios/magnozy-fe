@@ -20,6 +20,9 @@ describe('Composer', () => {
     renderWithProviders(<Composer conversation={conversationFixture()} />);
     expect(await screen.findByTestId('inbox-composer')).toBeInTheDocument();
     expect(screen.getByTestId('inbox-send')).toBeInTheDocument();
+    expect(
+      screen.getByRole('button', { name: 'Attach a photo or file' }),
+    ).toBeInTheDocument();
   });
 
   it('caps the field height (D37)', async () => {

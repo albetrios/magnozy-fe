@@ -1,9 +1,12 @@
+import { useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
+import { cn } from '@/lib/utils.ts';
 import { Button } from '@/shared/components/ui/button.tsx';
 import { Input } from '@/shared/components/ui/input.tsx';
 import { Textarea } from '@/shared/components/ui/textarea.tsx';
-import { LinkIcon, Trash, X } from '@/shared/icons/index.ts';
+import { ImageIcon, LinkIcon, Menu, Sparkles, Trash, X } from '@/shared/icons/index.ts';
+import { notify } from '@/shared/notify/index.ts';
 
 import {
   BROADCASTS_KEYS,
@@ -17,6 +20,7 @@ import {
   MESSAGE_MAX_CHARACTERS,
   MESSAGE_WAITS,
 } from '../../broadcast-editor-model.ts';
+import { writeMessageWithAi } from '../../broadcasts-api.ts';
 import type { LinkButton } from '../../broadcasts-contracts.ts';
 
 const KEYS = BROADCASTS_KEYS.editor.messages;
@@ -75,6 +79,190 @@ function LinkRow({
   );
 }
 
+/** The ready-made texts (the prototype's DM templates), in order. */
+const SNIPPETS = [
+  'freebie',
+  'guide',
+  'discount',
+  'waitlist',
+  'welcome',
+  'pricing',
+  'booking',
+  'newsletter',
+  'course',
+  'portfolio',
+  'restock',
+  'giveaway',
+  'getEmail',
+  'thankYou',
+  'support',
+  'event',
+] as const;
+
+/** How many ready-made texts show before "{N} more". */
+const SNIPPETS_SHOWN = 4;
+
+/** A ready-made text chip (pill-shaped: each one carries `data-slot="pill"`). */
+const SNIPPET_CHIP = cn(
+  'border-border hover:bg-muted min-h-8 border-[1.5px] px-3 text-[0.8125rem] font-semibold',
+  'rounded-full',
+);
+
+/** The ready-made text chips: four, then "{N} more" for the rest. */
+function SnippetChips({ onPick }: { onPick: (text: string) => void }) {
+  const { t } = useTranslation(BROADCASTS_NS);
+  const [all, setAll] = useState(false);
+  const shown = all ? SNIPPETS : SNIPPETS.slice(0, SNIPPETS_SHOWN);
+  return (
+    <div
+      role="group"
+      aria-label={t(KEYS.snippetsLabel)}
+      className="flex flex-wrap gap-1.5"
+    >
+      {shown.map((key) => (
+        <button
+          key={key}
+          type="button"
+          data-slot="pill"
+          className={cn(SNIPPET_CHIP, 'bg-card')}
+          onClick={() => onPick(t(KEYS.snippets[key].text))}
+        >
+          {t(KEYS.snippets[key].label)}
+        </button>
+      ))}
+      <button
+        type="button"
+        data-slot="pill"
+        aria-expanded={all}
+        className={cn(SNIPPET_CHIP, 'bg-muted')}
+        onClick={() => setAll((open) => !open)}
+      >
+        {all ? t(KEYS.fewer) : t(KEYS.more, { count: SNIPPETS.length - SNIPPETS_SHOWN })}
+      </button>
+    </div>
+  );
+}
+
+/**
+ * The message card's tools (broadcast-editor.md › Icons › Message tools):
+ * a picture, a link button, the ready-made texts and AI writing.
+ */
+function MessageTools({
+  message,
+  index,
+  snippetsOpen,
+  onSnippets,
+  onChange,
+  className,
+}: {
+  message: EditorMessage;
+  index: number;
+  snippetsOpen: boolean;
+  onSnippets: () => void;
+  onChange: (next: EditorMessage) => void;
+  className?: string;
+}) {
+  const { t } = useTranslation(BROADCASTS_NS);
+  const picker = useRef<HTMLInputElement>(null);
+  const [writing, setWriting] = useState(false);
+  const tool = 'size-8 rounded-lg';
+  const writeWithAi = async () => {
+    setWriting(true);
+    try {
+      const text = await writeMessageWithAi(message.text);
+      onChange({ ...message, text });
+      notify.success(t(KEYS.aiDone));
+    } finally {
+      setWriting(false);
+    }
+  };
+  return (
+    <div
+      role="group"
+      aria-label={t(KEYS.tools.label)}
+      className={cn('flex items-center gap-1', className)}
+    >
+      <input
+        ref={picker}
+        type="file"
+        accept="image/*"
+        className="hidden"
+        tabIndex={-1}
+        aria-hidden
+        onChange={(event) => {
+          const file = event.target.files?.[0];
+          event.target.value = '';
+          if (file)
+            onChange({
+              ...message,
+              image: { url: URL.createObjectURL(file), name: file.name },
+            });
+        }}
+      />
+      <Button
+        type="button"
+        variant="ghost"
+        size="icon-sm"
+        title={t(KEYS.tools.image)}
+        aria-label={t(KEYS.tools.image)}
+        data-testid={editorMessageTestId('image', index)}
+        className={tool}
+        onClick={() => picker.current?.click()}
+      >
+        <ImageIcon aria-hidden />
+      </Button>
+      <Button
+        type="button"
+        variant="ghost"
+        size="icon-sm"
+        title={t(KEYS.tools.link)}
+        aria-label={t(KEYS.tools.link)}
+        aria-disabled={message.buttons.length >= LINKS_MAX || undefined}
+        data-testid={editorMessageTestId('add-link', index)}
+        className={tool}
+        onClick={() => {
+          if (message.buttons.length >= LINKS_MAX) return;
+          onChange({ ...message, buttons: [...message.buttons, { title: '', url: '' }] });
+        }}
+      >
+        <LinkIcon aria-hidden />
+      </Button>
+      <Button
+        type="button"
+        variant="ghost"
+        size="icon-sm"
+        title={t(KEYS.tools.snippets)}
+        aria-label={t(KEYS.tools.snippets)}
+        aria-pressed={snippetsOpen}
+        data-testid={editorMessageTestId('snippets', index)}
+        className={cn(
+          tool,
+          snippetsOpen && 'bg-tone-lavender text-tone-lavender-foreground',
+        )}
+        onClick={onSnippets}
+      >
+        <Menu aria-hidden />
+      </Button>
+      <Button
+        type="button"
+        variant="ghost"
+        size="icon-sm"
+        title={t(KEYS.tools.ai)}
+        aria-label={writing ? t(KEYS.aiWriting) : t(KEYS.tools.ai)}
+        isLoading={writing}
+        data-testid={editorMessageTestId('ai', index)}
+        className={cn(
+          tool,
+          'bg-tone-blush text-tone-blush-foreground border-tone-blush-border border',
+        )}
+        onClick={() => void writeWithAi()}
+      >
+        {writing ? null : <Sparkles aria-hidden />}
+      </Button>
+    </div>
+  );
+}
+
 /**
  * One text message (broadcast-editor.md › Step 2): its wait after the one
  * before (messages 2–3), the text (Instagram's 1,000 characters), its link
@@ -96,6 +284,8 @@ export function MessageCard({
 }) {
   const { t } = useTranslation(BROADCASTS_NS);
   const number = index + 1;
+  // The ready-made texts open on an empty message (broadcast-editor.md › Step 2).
+  const [snippetsOpen, setSnippetsOpen] = useState(() => message.text.trim() === '');
   const setButton = (at: number, next: LinkButton) =>
     onChange({
       ...message,
@@ -107,9 +297,18 @@ export function MessageCard({
       data-slot="message-card"
       className="border-border bg-card flex flex-col gap-3 rounded-2xl border p-3"
     >
-      <div className="flex items-center gap-2">
-        <span className="font-mono text-xs font-semibold uppercase">
-          {t(KEYS.label, { number })} · {t(KEYS.text)}
+      <div className="flex flex-wrap items-center gap-2">
+        <span
+          aria-hidden
+          data-slot="pill"
+          className="bg-foreground text-background inline-flex size-5 items-center justify-center rounded-full text-[0.6875rem] font-bold"
+        >
+          {number}
+        </span>
+        <span className="text-muted-foreground font-mono text-xs font-semibold uppercase">
+          <span className="sr-only">{t(KEYS.label, { number })} · </span>
+          {message.image ? `${t(KEYS.picture)} + ` : ''}
+          {t(KEYS.text)}
         </span>
         {index > 0 ? (
           <select
@@ -142,11 +341,40 @@ export function MessageCard({
             <Trash aria-hidden />
           </Button>
         ) : null}
+        {message.original ? null : (
+          <MessageTools
+            message={message}
+            index={index}
+            snippetsOpen={snippetsOpen}
+            onSnippets={() => setSnippetsOpen((open) => !open)}
+            onChange={onChange}
+            className={index > 0 || canRemove ? '' : 'ms-auto'}
+          />
+        )}
       </div>
       {message.original ? (
         <p className="text-caption text-muted-foreground">{message.original.kind}</p>
       ) : (
         <>
+          {message.image ? (
+            <div className="relative w-fit">
+              <img
+                src={message.image.url}
+                alt={message.image.name}
+                className="aspect-[4/3] w-40 rounded-xl object-cover"
+              />
+              <Button
+                type="button"
+                variant="secondary"
+                size="icon-sm"
+                aria-label={t(KEYS.tools.removeImage)}
+                className="absolute end-1 top-1"
+                onClick={() => onChange({ ...message, image: null })}
+              >
+                <X aria-hidden />
+              </Button>
+            </div>
+          ) : null}
           <Textarea
             value={message.text}
             onChange={(event) => onChange({ ...message, text: event.target.value })}
@@ -173,23 +401,8 @@ export function MessageCard({
               }
             />
           ))}
-          {message.buttons.length < LINKS_MAX ? (
-            <Button
-              type="button"
-              variant="outline"
-              size="sm"
-              data-testid={editorMessageTestId('add-link', index)}
-              className="w-fit rounded-xl"
-              onClick={() =>
-                onChange({
-                  ...message,
-                  buttons: [...message.buttons, { title: '', url: '' }],
-                })
-              }
-            >
-              <LinkIcon aria-hidden />
-              {t(KEYS.addLink)}
-            </Button>
+          {snippetsOpen ? (
+            <SnippetChips onPick={(text) => onChange({ ...message, text })} />
           ) : null}
         </>
       )}

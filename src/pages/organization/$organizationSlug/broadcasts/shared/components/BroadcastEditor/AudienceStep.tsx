@@ -48,6 +48,42 @@ function countLine(
   });
 }
 
+/** The count banner: the number big, then the rest (broadcast-editor.md › aud.count). */
+function CountBanner({
+  values,
+  count,
+  handle,
+}: {
+  values: AudienceValues;
+  count: AudienceCount | undefined;
+  handle: string;
+}) {
+  const { t } = useTranslation(BROADCASTS_NS);
+  const { formatNumber } = useLocaleFormat();
+  const matched = count && !count.is_counting ? count.matched : null;
+  const picking =
+    (values.audience === 'tags' && values.tags.length === 0) ||
+    (values.audience === 'segment' && values.segmentId === '');
+  return (
+    <p
+      aria-live="polite"
+      data-testid={BROADCASTS_TEST_IDS.audienceCount}
+      className="bg-tone-lavender/45 flex items-center gap-3 rounded-lg px-4 py-3 text-sm font-medium"
+    >
+      {!picking && matched !== null && matched > 0 ? (
+        <>
+          <span className="font-heading text-tone-lavender-foreground text-3xl leading-none font-extrabold">
+            {formatNumber(matched)}
+          </span>
+          <span>{t(KEYS.countRest, { count: matched, handle })}</span>
+        </>
+      ) : (
+        countLine(t, values, count, handle, formatNumber)
+      )}
+    </p>
+  );
+}
+
 /** The sub-line under "Skip people in the middle of an automation". */
 function skipLine(
   t: TFunction,
@@ -150,7 +186,14 @@ export function AudienceStep({
           {
             value: 'whole',
             label: t(KEYS.whole),
-            hint: handle,
+            // "9 people" once the whole audience is counted, else the account.
+            hint:
+              values.audience === 'whole' && typeof count?.matched === 'number'
+                ? t(KEYS.wholePeople, {
+                    count: count.matched,
+                    formattedCount: formatNumber(count.matched),
+                  })
+                : handle,
             icon: Users,
             testId: editorChoiceTestId('audience', 'whole'),
           },
@@ -217,13 +260,7 @@ export function AudienceStep({
           )}
         </fieldset>
       ) : null}
-      <p
-        aria-live="polite"
-        data-testid={BROADCASTS_TEST_IDS.audienceCount}
-        className="bg-tone-lavender/45 rounded-lg px-4 py-3 text-sm font-medium"
-      >
-        {countLine(t, values, count, handle, formatNumber)}
-      </p>
+      <CountBanner values={values} count={count} handle={handle} />
       <div className="border-border flex items-center gap-3 rounded-lg border p-3.5">
         <div className="flex min-w-0 flex-1 flex-col gap-0.5">
           <Label htmlFor="broadcast-skip">{t(KEYS.skip)}</Label>

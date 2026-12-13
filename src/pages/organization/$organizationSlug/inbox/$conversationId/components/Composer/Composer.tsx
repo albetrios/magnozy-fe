@@ -1,10 +1,17 @@
 import { zodResolver } from '@hookform/resolvers/zod';
-import type { KeyboardEvent } from 'react';
+import { type ChangeEvent, type KeyboardEvent, useRef } from 'react';
 import { useForm, useWatch } from 'react-hook-form';
 import { useTranslation } from 'react-i18next';
 
+import { formatAgo } from '@/lib/i18n/format-ago.ts';
 import { cn } from '@/lib/utils.ts';
 import { Button } from '@/shared/components/ui/button.tsx';
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+} from '@/shared/components/ui/dropdown-menu.tsx';
 import { Textarea } from '@/shared/components/ui/textarea.tsx';
 import {
   Tooltip,
@@ -14,8 +21,17 @@ import {
 } from '@/shared/components/ui/tooltip.tsx';
 import { useCan } from '@/shared/hooks/useCan/index.ts';
 import { resetFormInPlace } from '@/shared/hooks/useEditingRecord/index.ts';
+import { useLocaleFormat } from '@/shared/hooks/useLocaleFormat/index.ts';
 import { useNow } from '@/shared/hooks/useNow/index.ts';
-import { Clock, Eye, Lock, Send } from '@/shared/icons/index.ts';
+import {
+  Clock,
+  Eye,
+  FileIcon,
+  ImageIcon,
+  Lock,
+  Paperclip,
+  Send,
+} from '@/shared/icons/index.ts';
 import { notify } from '@/shared/notify/index.ts';
 import { useOrganizationId } from '@/shared/store/useOrganizationStore/index.ts';
 import { useMyOrganizationSummaries } from '@/shared/tenancy/my-organization-summaries.ts';
@@ -27,7 +43,7 @@ import {
   INBOX_TEST_IDS,
 } from '../../../inbox.constants.ts';
 import { displayHandle } from '../../../shared/conversation-format.ts';
-import { useSendReply } from '../../../shared/hooks/useInbox/index.ts';
+import { useSendAttachment, useSendReply } from '../../../shared/hooks/useInbox/index.ts';
 import {
   type Conversation,
   REPLY_MAX_CHARACTERS,
@@ -36,6 +52,7 @@ import {
 } from '../../../shared/inbox-contracts.ts';
 
 const MINUTE_MS = 60_000;
+const DAY_MS = 24 * 60 * MINUTE_MS;
 
 /** "3h 12m" until the window closes. */
 function timeLeft(endsAt: string, now: Date): string {
@@ -57,6 +74,23 @@ function ReplyWindowLine({
   now: Date;
 }) {
   const { t } = useTranslation(INBOX_NS);
+  const { formatDate, formatNumber } = useLocaleFormat();
+  // "23h 52m left · closes tomorrow 7:09 AM · 24h from their last message (8m ago)".
+  let openText = '';
+  if (endsAt) {
+    const ends = new Date(endsAt);
+    const sameDay = ends.toDateString() === now.toDateString();
+    openText = t(INBOX_KEYS.composer.windowOpenLong, {
+      time: timeLeft(endsAt, now),
+      day: t(sameDay ? INBOX_KEYS.composer.today : INBOX_KEYS.composer.tomorrow),
+      clock: formatDate(ends, { hour: 'numeric', minute: '2-digit' }),
+      ago: formatAgo(
+        new Date(ends.getTime() - DAY_MS).toISOString(),
+        formatNumber,
+        now.getTime(),
+      ),
+    });
+  }
   // The app root mounts no TooltipProvider — each surface brings its own.
   return (
     <TooltipProvider>
@@ -74,13 +108,7 @@ function ReplyWindowLine({
             ) : (
               <Clock className="size-3.5" aria-hidden />
             )}
-            <span>
-              {closed
-                ? t(INBOX_KEYS.composer.windowClosed)
-                : t(INBOX_KEYS.composer.windowOpen, {
-                    time: endsAt ? timeLeft(endsAt, now) : '',
-                  })}
-            </span>
+            <span>{closed ? t(INBOX_KEYS.composer.windowClosed) : openText}</span>
           </button>
         </TooltipTrigger>
         <TooltipContent className="max-w-72">
@@ -92,8 +120,98 @@ function ReplyWindowLine({
 }
 
 /**
+ * The paperclip and its menu (inbox.md › Popups › Attach): "Photo or video"
+ * or "File" opens the device's picker, and the pick is sent (a fixture until
+ * meepzo-be takes attachments). Closed with the reply window.
+ */
+function AttachMenu({
+  conversation,
+  disabled,
+}: {
+  conversation: Conversation;
+  disabled: boolean;
+}) {
+  const { t } = useTranslation(INBOX_NS);
+  const send = useSendAttachment(conversation);
+  const mediaInput = useRef<HTMLInputElement>(null);
+  const fileInput = useRef<HTMLInputElement>(null);
+  const pick = (kind: 'media' | 'file') => (event: ChangeEvent<HTMLInputElement>) => {
+    const file = event.target.files?.[0];
+    event.target.value = '';
+    if (file) send.mutate({ file, kind });
+  };
+  return (
+    <>
+      <input
+        ref={mediaInput}
+        type="file"
+        accept="image/*,video/*"
+        className="hidden"
+        tabIndex={-1}
+        aria-hidden
+        onChange={pick('media')}
+      />
+      <input
+        ref={fileInput}
+        type="file"
+        className="hidden"
+        tabIndex={-1}
+        aria-hidden
+        onChange={pick('file')}
+      />
+      <DropdownMenu>
+        <TooltipProvider>
+          <Tooltip>
+            <TooltipTrigger asChild>
+              <DropdownMenuTrigger asChild>
+                <Button
+                  type="button"
+                  variant="outline"
+                  size="icon-lg"
+                  disabled={disabled}
+                  isLoading={send.isPending}
+                  aria-label={t(INBOX_KEYS.attach.label)}
+                  data-testid={INBOX_TEST_IDS.attach}
+                  className="size-11.5 flex-none rounded-xl"
+                >
+                  {send.isPending ? null : <Paperclip className="size-4.5" aria-hidden />}
+                </Button>
+              </DropdownMenuTrigger>
+            </TooltipTrigger>
+            <TooltipContent>{t(INBOX_KEYS.attach.tooltip)}</TooltipContent>
+          </Tooltip>
+        </TooltipProvider>
+        <DropdownMenuContent
+          side="top"
+          align="start"
+          aria-label={t(INBOX_KEYS.attach.menu)}
+          className="min-w-44 rounded-2xl p-1.5"
+        >
+          <DropdownMenuItem
+            data-testid={INBOX_TEST_IDS.attachMedia}
+            className="min-h-9 rounded-xl"
+            onSelect={() => mediaInput.current?.click()}
+          >
+            <ImageIcon aria-hidden />
+            {t(INBOX_KEYS.attach.media)}
+          </DropdownMenuItem>
+          <DropdownMenuItem
+            data-testid={INBOX_TEST_IDS.attachFile}
+            className="min-h-9 rounded-xl"
+            onSelect={() => fileInput.current?.click()}
+          >
+            <FileIcon aria-hidden />
+            {t(INBOX_KEYS.attach.file)}
+          </DropdownMenuItem>
+        </DropdownMenuContent>
+      </DropdownMenu>
+    </>
+  );
+}
+
+/**
  * The composer (inbox.md › Footer): the 24-hour reply-window line, then the
- * reply and Send. Enter sends, Shift+Enter breaks the line; the field grows to
+ * paperclip, the reply and Send. Enter sends, Shift+Enter breaks the line; the field grows to
  * 140px (D37) and then scrolls. A closed window disables it (dimmed, grey);
  * a Viewer gets a read-only note instead.
  */
@@ -167,6 +285,7 @@ export function Composer({ conversation }: { conversation: Conversation }) {
         data-closed={closed || undefined}
         className="flex items-end gap-2 data-closed:opacity-50 data-closed:grayscale"
       >
+        <AttachMenu conversation={conversation} disabled={closed} />
         <Textarea
           {...form.register('text')}
           rows={2}

@@ -122,7 +122,12 @@
     "notInFlow": "Not in a flow",
     "notSet": "Not set",
     "unread": "Unread messages",
-    "more": "+{{count}}"
+    "more": "+{{count}}",
+    "emailShared": "Email shared",
+    "emailNotShared": "No email",
+    "phoneShared": "Phone shared",
+    "phoneNotShared": "No phone",
+    "noTags": "No tags"
   },
   "more": {
     "manageTags": "Manage tags",
@@ -320,7 +325,8 @@
       "empty": "No custom properties yet.",
       "notSet": "Not set",
       "yes": "Yes",
-      "no": "No"
+      "no": "No",
+      "newProperty": "New property"
     },
     "activity": {
       "title": "Activity",
@@ -358,5 +364,46 @@
     },
     "missing": "That contact isn't in your audience anymore",
     "error": "Couldn't load this contact."
+  },
+  "segments": {
+    "menu": "Segments",
+    "all": "All",
+    "custom": "Custom filter",
+    "clear": "Clear segment, show everyone",
+    "save": "Save as segment",
+    "rename": "Rename segment",
+    "delete": "Delete segment",
+    "nameLabel": "Segment name",
+    "nameHint": "Only your team sees segment names.",
+    "saveButton": "Save segment",
+    "renameButton": "Rename",
+    "cancel": "Cancel",
+    "nameEmpty": "Give it a name first",
+    "saved": "Saved segment: {{name}}",
+    "renamed": "Renamed to {{name}}",
+    "deleted": "Deleted {{name}}",
+    "deleteTitle": "Delete {{name}}?",
+    "deleteBody": "The people stay in your audience. Draft broadcasts that use this segment will ask you to pick another audience.",
+    "keep": "Keep",
+    "viewerSave": "Viewers can use segments but not create them",
+    "seedEmail": "Gave email",
+    "seedVip": "VIP tag",
+    "seedNoFlow": "Not in a flow"
+  },
+  "select": {
+    "select": "Select",
+    "done": "Done",
+    "tapToSelect": "Tap people to select",
+    "selected_zero": "{{count}} selected",
+    "selected_one": "{{count}} selected",
+    "selected_two": "{{count}} selected",
+    "selected_few": "{{count}} selected",
+    "selected_many": "{{count}} selected",
+    "selected_other": "{{count}} selected",
+    "selectAll": "Select all {{count}}",
+    "selectNone": "Select none",
+    "clear": "Clear selection",
+    "barLabel": "Actions for the selected people",
+    "pick": "Select {{handle}}"
   }
 }

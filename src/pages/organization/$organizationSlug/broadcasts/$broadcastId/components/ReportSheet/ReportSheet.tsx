@@ -1,5 +1,6 @@
 import { useTranslation } from 'react-i18next';
 
+import { formatAgo } from '@/lib/i18n/format-ago.ts';
 import {
   BottomSheet,
   BottomSheetBody,
@@ -82,22 +83,24 @@ function ReportMeta({
   handle: string | null;
 }) {
   const { t } = useTranslation(BROADCASTS_NS);
-  const { formatRelativeTime } = useLocaleFormat();
+  const { formatNumber } = useLocaleFormat();
+  const ago = (iso: string) => formatAgo(iso, formatNumber);
   const when =
     broadcast.status === 'sending'
       ? t(KEYS.startedAgo, {
-          ago: formatRelativeTime(broadcast.started_at ?? broadcast.updated_at),
+          ago: ago(broadcast.started_at ?? broadcast.updated_at),
         })
       : t(KEYS.sentAgo, {
-          ago: formatRelativeTime(
-            broadcast.finished_at ?? broadcast.started_at ?? broadcast.updated_at,
-          ),
+          ago: ago(broadcast.finished_at ?? broadcast.started_at ?? broadcast.updated_at),
         });
   return (
     <p className="text-caption text-muted-foreground flex flex-wrap items-center gap-2">
       <BroadcastStatusChip status={broadcast.status} />
-      <span>{when}</span>
-      {handle ? <span>· {t(KEYS.from, { handle })}</span> : null}
+      {/* "{when} · From @x" wraps as one unit, so the dot never leads a line. */}
+      <span>
+        {when}
+        {handle ? ` · ${t(KEYS.from, { handle })}` : null}
+      </span>
     </p>
   );
 }

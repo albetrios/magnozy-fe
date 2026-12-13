@@ -15,13 +15,14 @@ import {
 import { useInboxSearch } from '../shared/hooks/useInboxSearch/index.ts';
 import { inboxHref } from '../shared/inbox-links.ts';
 import { Composer } from './components/Composer/index.ts';
+import { ContactStrip } from './components/ContactStrip/index.ts';
 import { MessageLog } from './components/MessageLog/index.ts';
 import { ThreadHeader } from './components/ThreadHeader/index.ts';
 import { CONVERSATION_TEST_IDS } from './conversation-id.constants.ts';
 
 /**
- * One conversation (inbox.md › Thread): header, the message log and the
- * composer. Opening it marks it read for the team once.
+ * One conversation (inbox.md › Thread): header, the contact strip, the
+ * message log and the composer. Opening it marks it read for the team once.
  */
 export function ConversationPage() {
   const { t } = useTranslation(INBOX_NS);
@@ -87,6 +88,7 @@ export function ConversationPage() {
         organizationSlug={organizationSlug}
         onBack={backToList}
       />
+      <ContactStrip contactId={current.contact.id} />
       <MessageLog conversationId={current.id} handle={handle} />
       <Composer conversation={current} />
     </section>

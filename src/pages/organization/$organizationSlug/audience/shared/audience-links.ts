@@ -19,3 +19,8 @@ export function inboxConversationHref(
 ): string {
   return `/organization/${encodeURIComponent(organizationSlug)}/inbox/${encodeURIComponent(conversationId)}`;
 }
+
+/** An automation's page — the contact's source automation links here. */
+export function automationHref(organizationSlug: string, automationId: string): string {
+  return `/organization/${encodeURIComponent(organizationSlug)}/automations/${encodeURIComponent(automationId)}`;
+}

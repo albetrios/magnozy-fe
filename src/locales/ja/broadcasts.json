@@ -21,7 +21,8 @@
     "scheduled": "Scheduled",
     "sending": "Sending",
     "sent": "Sent",
-    "cancelled": "Cancelled"
+    "cancelled": "Cancelled",
+    "clear": "Clear filter, show all"
   },
   "status": {
     "draft": "Draft",
@@ -122,7 +123,9 @@
       "skip": "Skip people who are in the middle of an automation",
       "skipNone": "Nobody in this audience is in one right now.",
       "skipSome_other": "{{formattedCount}} people in this audience are in one right now.",
-      "skipLeftOut": "They are left out."
+      "skipLeftOut": "They are left out.",
+      "wholePeople_other": "{{formattedCount}} people",
+      "countRest_other": "people in this audience on {{handle}}."
     },
     "messages": {
       "title": "Send your messages",
@@ -146,7 +149,110 @@
       "linkTitle": "Button text",
       "linkUrl": "Web address",
       "linkUrlPlaceholder": "https://",
-      "removeLink": "Remove link button"
+      "removeLink": "Remove link button",
+      "startWith": "Start with",
+      "filled": "Filled in. Change any word.",
+      "starters": {
+        "link": {
+          "title": "Link, then a nudge",
+          "sub": "2 messages · nudge after 1 hour",
+          "first": "Here's the link you asked for! 👇",
+          "second": "Did you get a chance to look? Happy to answer any questions."
+        },
+        "freebie": {
+          "title": "Freebie, then a tip",
+          "sub": "2 messages · tip the next day",
+          "first": "Here's your free guide, as promised 🎁",
+          "second": "One tip to get the most out of it: start with page 2. Want more like this?"
+        },
+        "ask": {
+          "title": "Ask what they need",
+          "sub": "2 messages · one-tap answers",
+          "first": "Thanks for reaching out! Happy to help.",
+          "second": "What are you looking for? Prices, how it works, or talk to a person?"
+        }
+      },
+      "tools": {
+        "label": "Message tools",
+        "image": "Add a picture",
+        "removeImage": "Remove the picture",
+        "link": "Add a link button",
+        "snippets": "Ready-made texts",
+        "ai": "Write it with AI"
+      },
+      "picture": "Picture",
+      "snippetsLabel": "Ready-made texts",
+      "more": "{{count}} more",
+      "fewer": "Fewer",
+      "aiWriting": "Writing…",
+      "aiDone": "Written with AI. Change any word.",
+      "addNumbered": "Add message {{number}}",
+      "snippets": {
+        "freebie": {
+          "label": "Freebie",
+          "text": "Yay! Here's the freebie I promised 🎁 Tap below to grab it — and let me know what you think!"
+        },
+        "guide": {
+          "label": "Guide link",
+          "text": "Here's the link you asked for! 🔗 Everything's inside — just reply here if you have any questions 💬"
+        },
+        "discount": {
+          "label": "Discount",
+          "text": "You're in! 🎉 Here's your exclusive code WELCOME15 for 15% off. Tap below to shop 🛒"
+        },
+        "waitlist": {
+          "label": "Waitlist",
+          "text": "You're on the list! ✨ I'll DM you the second doors open — keep an eye on your inbox 👀"
+        },
+        "welcome": {
+          "label": "Welcome",
+          "text": "Hey! Thanks so much for reaching out 💜 How can I help you today?"
+        },
+        "pricing": {
+          "label": "Pricing",
+          "text": "Great question! Here are my current rates and packages 👇 Let me know which one fits you best."
+        },
+        "booking": {
+          "label": "Booking",
+          "text": "Love that you're interested! 📅 Tap below to grab a time that works for you."
+        },
+        "newsletter": {
+          "label": "Newsletter",
+          "text": "Done! 📬 Check your inbox for a welcome email — the good stuff is on its way."
+        },
+        "course": {
+          "label": "Course",
+          "text": "So excited you're here! 🎓 Here's everything you need to get started 👇"
+        },
+        "portfolio": {
+          "label": "Portfolio",
+          "text": "Thanks for the interest! 🙌 Here's my portfolio — happy to chat about your project anytime."
+        },
+        "restock": {
+          "label": "Restock",
+          "text": "It's back! 🔔 Tap below before it sells out again — these go fast 🏃"
+        },
+        "giveaway": {
+          "label": "Giveaway",
+          "text": "You're entered! 🍀 Winners announced Friday — make sure you're following so I can reach you!"
+        },
+        "getEmail": {
+          "label": "Get email",
+          "text": "Almost there! Drop your best email and I'll send it straight over 💌"
+        },
+        "thankYou": {
+          "label": "Thank you",
+          "text": "Thank you so much for the love 🥰 Here's a little something as a thank-you 👇"
+        },
+        "support": {
+          "label": "Support",
+          "text": "Thanks for reaching out! 🙌 Can you share a bit more so I can point you to the right place?"
+        },
+        "event": {
+          "label": "Event",
+          "text": "See you there! 🎟️ Here are all the details plus your link to join 👇"
+        }
+      }
     },
     "timing": {
       "title": "When it goes out",

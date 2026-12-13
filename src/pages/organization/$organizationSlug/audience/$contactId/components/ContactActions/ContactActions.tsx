@@ -3,7 +3,7 @@ import { useTranslation } from 'react-i18next';
 
 import { ConfirmDialog } from '@/shared/components/ConfirmDialog/index.ts';
 import { Button } from '@/shared/components/ui/button.tsx';
-import { Inbox, Trash } from '@/shared/icons/index.ts';
+import { AlertCircle, Inbox, Trash } from '@/shared/icons/index.ts';
 import { notify } from '@/shared/notify/index.ts';
 
 import { AUDIENCE_KEYS, AUDIENCE_NS } from '../../../audience.constants.ts';
@@ -60,6 +60,8 @@ export function ContactActions({
         </Button>
       ) : null}
       <ConfirmDialog
+        icon={AlertCircle}
+        iconTone="blush"
         open={confirming}
         onOpenChange={setConfirming}
         title={t(KEYS.confirm.title, { handle })}

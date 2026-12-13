@@ -11,6 +11,7 @@ import {
   Heart,
   Mail,
   Phone,
+  Plus,
   Tag,
   UserPlus,
   Users,
@@ -59,6 +60,7 @@ export function FilterPopover({
   onOpenChange,
   editing,
   onEditingChange,
+  onCreateProperty,
 }: {
   rules: readonly AudienceRule[];
   tags: readonly ContactTag[];
@@ -68,6 +70,8 @@ export function FilterPopover({
   /** The rule being set, or `null` for the list of rules. */
   editing: RuleKind | null;
   onEditingChange: (kind: RuleKind | null) => void;
+  /** The list's last row, "+ Create custom property" (writers; audience.md › Filter). */
+  onCreateProperty?: () => void;
 }) {
   const { t } = useTranslation(AUDIENCE_NS);
   const active = rules.find((rule) => rule.kind === editing) ?? null;
@@ -179,6 +183,21 @@ export function FilterPopover({
               );
             })}
           </div>
+          {onCreateProperty ? (
+            <Button
+              type="button"
+              variant="outline"
+              size="sm"
+              className="text-link self-start rounded-xl border-dashed"
+              onClick={() => {
+                onOpenChange(false);
+                onCreateProperty();
+              }}
+            >
+              <Plus aria-hidden className="size-3.5" />
+              {t(AUDIENCE_KEYS.more.createProperty)}
+            </Button>
+          ) : null}
         </div>
       )}
     </ResponsivePopover>

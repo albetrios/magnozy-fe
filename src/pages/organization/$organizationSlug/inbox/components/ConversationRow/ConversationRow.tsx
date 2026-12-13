@@ -1,5 +1,6 @@
 import { useTranslation } from 'react-i18next';
 
+import { formatAgo } from '@/lib/i18n/format-ago.ts';
 import { cn } from '@/lib/utils.ts';
 import { toneForLabel } from '@/shared/app/app-tone-label.ts';
 import { PersonAvatar, personInitials } from '@/shared/components/Cells/index.ts';
@@ -36,7 +37,7 @@ export function ConversationRow({
   onOpen: (conversation: Conversation) => void;
 }) {
   const { t } = useTranslation(INBOX_NS);
-  const { formatRelativeTime } = useLocaleFormat();
+  const { formatNumber } = useLocaleFormat();
   const handle = displayHandle(conversation);
   const unread = conversation.unread_count > 0;
   const assignee = {
@@ -83,7 +84,7 @@ export function ConversationRow({
             </span>
           ) : null}
           <span className="text-muted-foreground text-caption ms-auto flex-none whitespace-nowrap">
-            {formatRelativeTime(conversation.last_message.at)}
+            {formatAgo(conversation.last_message.at, formatNumber)}
           </span>
         </span>
         <span

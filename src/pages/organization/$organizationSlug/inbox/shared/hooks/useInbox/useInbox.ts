@@ -178,3 +178,50 @@ export function useRetryReply(conversationId: string) {
     invalidateKeys: [inboxQueryKeys.messages(organizationId, conversationId)],
   });
 }
+
+/** The contact behind a conversation (the thread's contact strip). */
+export function useConversationContact(contactId: string) {
+  const organizationId = useOrganizationId();
+  return useAppQuery({
+    queryKey: [...inboxQueryKeys.all(organizationId), 'contact', contactId],
+    queryFn: () => api.getConversationContact(contactId),
+    enabled: organizationId !== null && contactId !== '',
+    // The strip simply stays empty; the thread itself still reads.
+    notifyOnError: false,
+  });
+}
+
+/** Mark one unread for the team again (fixture until meepzo-be has the route, D32). */
+export function useMarkConversationUnread() {
+  const organizationId = useOrganizationId();
+  const queryClient = useQueryClient();
+  return useAppMutation({
+    mutationFn: (conversation: Conversation) => api.markConversationUnread(conversation),
+    onSuccess: (updated) => {
+      queryClient.setQueryData(
+        inboxQueryKeys.conversation(organizationId, updated.id),
+        updated,
+      );
+    },
+    successMessage: (_data, conversation) =>
+      i18n.t(INBOX_KEYS.toast.markedUnread, {
+        ns: INBOX_NS,
+        handle: conversationHandle(conversation),
+      }),
+  });
+}
+
+/** Send a photo, video or file (fixture until meepzo-be takes attachments). */
+export function useSendAttachment(conversation: Conversation) {
+  const organizationId = useOrganizationId();
+  return useAppMutation({
+    mutationFn: ({ file, kind }: { file: File; kind: 'media' | 'file' }) =>
+      api.sendAttachment(conversation.id, file, kind),
+    invalidateKeys: [inboxQueryKeys.messages(organizationId, conversation.id)],
+    successMessage: () =>
+      i18n.t(INBOX_KEYS.toast.sent, {
+        ns: INBOX_NS,
+        handle: conversationHandle(conversation),
+      }),
+  });
+}

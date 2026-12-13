@@ -5,7 +5,6 @@ import { Button } from '@/shared/components/ui/button.tsx';
 import {
   DropdownMenu,
   DropdownMenuContent,
-  DropdownMenuLabel,
   DropdownMenuRadioGroup,
   DropdownMenuRadioItem,
   DropdownMenuTrigger,
@@ -25,6 +24,24 @@ import {
   type BroadcastFilter,
   type BroadcastsSearch,
 } from '../../broadcasts.search.ts';
+import {
+  type FilterTone,
+  TONE_FILTER_CONTENT_CLASS,
+  TONE_FILTER_ITEM_CLASS,
+  ToneCheck,
+  ToneCount,
+  ToneDot,
+} from '../../shared/components/ToneFilter/index.ts';
+
+/** Each status's colour in the menu (broadcasts.md › Status menu). */
+const STATUS_TONE: Record<BroadcastFilter, FilterTone> = {
+  all: 'lavender',
+  draft: 'mint',
+  scheduled: 'butter',
+  sending: 'blush',
+  sent: 'sky',
+  cancelled: 'lavender',
+};
 
 /** How long typing settles before the search lands in the URL. */
 const SEARCH_SETTLE_MS = 250;
@@ -82,17 +99,15 @@ export function BroadcastsToolbar({
             data-testid={BROADCASTS_TEST_IDS.filter}
             className="bg-card min-h-11 min-w-33 justify-start gap-2 rounded-md ps-3.5 pe-2.5 text-[0.84375rem] font-semibold data-[state=open]:[&_svg]:rotate-180"
           >
-            <span aria-hidden className="bg-tone-lavender size-2 shrink-0 rounded-full" />
+            <ToneDot tone={STATUS_TONE[search.status]} />
             {statusLabel}
             {count === null ? null : (
               <>
                 {' '}
-                <span
-                  data-slot="pill"
-                  className="bg-tone-lavender text-tone-lavender-foreground rounded-full px-2 font-mono text-[0.71875rem] leading-5 font-semibold"
-                >
-                  {formatNumber(count)}
-                </span>
+                <ToneCount
+                  tone={STATUS_TONE[search.status]}
+                  value={formatNumber(count)}
+                />
               </>
             )}
             {/* Named by what it shows, then what it does (WCAG 2.5.3). */}
@@ -103,8 +118,11 @@ export function BroadcastsToolbar({
             <ChevronDown aria-hidden className="ms-auto size-3.5 transition-transform" />
           </Button>
         </DropdownMenuTrigger>
-        <DropdownMenuContent align="start" className="min-w-48">
-          <DropdownMenuLabel>{t(BROADCASTS_KEYS.filter.label)}</DropdownMenuLabel>
+        <DropdownMenuContent
+          align="start"
+          aria-label={t(BROADCASTS_KEYS.filter.label)}
+          className={TONE_FILTER_CONTENT_CLASS}
+        >
           <DropdownMenuRadioGroup
             value={search.status}
             onValueChange={(status) => onChange({ status: status as BroadcastFilter })}
@@ -114,13 +132,34 @@ export function BroadcastsToolbar({
                 key={status}
                 value={status}
                 data-testid={broadcastFilterTestId(status)}
+                className={TONE_FILTER_ITEM_CLASS}
               >
-                {t(BROADCASTS_KEYS.filter[status])}
+                <ToneDot tone={STATUS_TONE[status]} />
+                <span className="flex-1">{t(BROADCASTS_KEYS.filter[status])}</span>
+                {/* Only the active status has a count (D124). */}
+                {status === search.status && count !== null ? (
+                  <ToneCount tone={STATUS_TONE[status]} value={formatNumber(count)} />
+                ) : null}
+                <ToneCheck on={status === search.status} />
               </DropdownMenuRadioItem>
             ))}
           </DropdownMenuRadioGroup>
         </DropdownMenuContent>
       </DropdownMenu>
+      {search.status === 'all' ? null : (
+        <Button
+          type="button"
+          variant="outline"
+          size="icon"
+          aria-label={t(BROADCASTS_KEYS.filter.clear)}
+          title={t(BROADCASTS_KEYS.filter.clear)}
+          data-testid={BROADCASTS_TEST_IDS.clearFilter}
+          className="bg-card size-11 rounded-md"
+          onClick={() => onChange({ status: 'all' })}
+        >
+          <X aria-hidden />
+        </Button>
+      )}
       <div className="relative ms-auto min-w-48 flex-[0_1_18.75rem] max-md:order-first max-md:w-full max-md:flex-auto">
         <Search
           className="text-muted-foreground pointer-events-none absolute start-3 top-1/2 size-4 -translate-y-1/2"

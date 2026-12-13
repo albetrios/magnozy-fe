@@ -84,7 +84,8 @@ export function EditorHeader({
       <span
         aria-hidden="true"
         className={cn(
-          'grid size-12 flex-none place-items-center rounded-2xl',
+          // Phones show the name alone (broadcast-editor.md › Mobile).
+          'grid size-12 flex-none place-items-center rounded-2xl max-md:hidden',
           TONE_CLASSES.mint.surface,
         )}
       >

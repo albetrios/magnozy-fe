@@ -93,7 +93,6 @@ export function ConversationList({
             filtered ? (
               <Button
                 type="button"
-                variant="outline"
                 onClick={onShowAll}
                 data-testid={INBOX_TEST_IDS.emptyClear}
               >

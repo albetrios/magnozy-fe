@@ -4,6 +4,7 @@ import { useTranslation } from 'react-i18next';
 
 import { cn } from '@/lib/utils.ts';
 import { EmptyState } from '@/shared/components/EmptyState/index.ts';
+import { MEDIA_QUERIES, useMediaQuery } from '@/shared/hooks/useMediaQuery/index.ts';
 import { Inbox } from '@/shared/icons/index.ts';
 
 import { ConversationList } from './components/ConversationList/index.ts';
@@ -31,6 +32,7 @@ export function InboxLayout() {
   const open = Boolean(conversationId);
   const router = useRouter();
   const { search, setSearch } = useInboxSearch();
+  const isPhone = !useMediaQuery(MEDIA_QUERIES.desktop);
 
   const openConversation = useCallback(
     (conversation: Conversation) => {
@@ -45,7 +47,7 @@ export function InboxLayout() {
     <div
       data-testid={INBOX_TEST_IDS.page}
       data-open={open || undefined}
-      className="animate-fade-in mx-auto flex min-h-0 w-full max-w-[86.25rem] flex-1 flex-col px-4 md:px-6"
+      className="animate-fade-in mx-auto flex min-h-0 w-full max-w-[86.25rem] flex-1 flex-col px-4 [animation-fill-mode:backwards] md:px-6"
     >
       <h1 className="sr-only">{t(INBOX_KEYS.title)}</h1>
       <InboxToolbar
@@ -65,7 +67,14 @@ export function InboxLayout() {
           className={cn(open && 'max-md:hidden')}
         />
         {open ? (
-          <div className="animate-fade-in max-md:bg-background flex min-h-0 flex-col max-md:fixed max-md:inset-0 max-md:z-50 max-md:pt-[env(safe-area-inset-top)]">
+          // `data-hide-dock`: the phone layer covers the shell, so the dock steps
+          // aside (index.css). The page frame's fade keeps no fill once it ends —
+          // a held animation makes it a stacking context, and this fixed layer
+          // would sit under the shell's top bar.
+          <div
+            data-hide-dock={isPhone || undefined}
+            className="animate-fade-in max-md:bg-background flex min-h-0 flex-col max-md:fixed max-md:inset-0 max-md:z-[55] max-md:pt-[env(safe-area-inset-top)]"
+          >
             <Outlet />
           </div>
         ) : (

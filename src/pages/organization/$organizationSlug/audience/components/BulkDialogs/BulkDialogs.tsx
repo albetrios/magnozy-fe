@@ -1,6 +1,7 @@
 import { useTranslation } from 'react-i18next';
 
 import { ConfirmDialog } from '@/shared/components/ConfirmDialog/index.ts';
+import { AlertCircle } from '@/shared/icons/index.ts';
 
 import { AUDIENCE_KEYS, AUDIENCE_NS } from '../../audience.constants.ts';
 import type { Contact, ContactTag } from '../../shared/audience-contracts.ts';
@@ -53,6 +54,8 @@ export function BulkDialogs({
         }}
       />
       <ConfirmDialog
+        icon={AlertCircle}
+        iconTone="blush"
         open={deleting !== null}
         onOpenChange={(next) => {
           if (!next) onDeletingChange(null);

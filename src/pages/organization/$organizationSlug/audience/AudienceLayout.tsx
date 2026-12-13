@@ -1,6 +1,6 @@
 import { Outlet, useParams, useRouter } from '@tanstack/react-router';
 import type { TFunction } from 'i18next';
-import { useCallback, useMemo, useState } from 'react';
+import { type ReactNode, useCallback, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
 import { EmptyState } from '@/shared/components/EmptyState/index.ts';
@@ -27,6 +27,13 @@ import { ColumnsPicker } from './components/ColumnsPicker/index.ts';
 import { CreatePropertyDialog } from './components/CreatePropertyDialog/index.ts';
 import { FilterPopover } from './components/FilterPopover/index.ts';
 import { ManageTagsDialog } from './components/ManageTagsDialog/index.ts';
+import {
+  PhoneSelectBar,
+  PhoneSelectHeader,
+  PhoneSelectProvider,
+  usePhoneSelection,
+} from './components/PhoneSelect/index.ts';
+import { SegmentMenu } from './components/SegmentMenu/index.ts';
 import type { Contact, ContactProperty } from './shared/audience-contracts.ts';
 import {
   type AudienceRule,
@@ -67,6 +74,64 @@ function countLabelOf(t: TFunction, estimated: number | null | undefined, shown:
   return estimated === null || estimated === undefined
     ? t(AUDIENCE_KEYS.count.people, { count: shown })
     : t(AUDIENCE_KEYS.count.about, { count: estimated });
+}
+
+/** The page's body before the table: an account or list error, loading, no account. */
+function statusBody(
+  t: TFunction,
+  account: { isError: boolean; isLoading: boolean; refetch: () => unknown },
+  accountId: string | null,
+  list: {
+    isError: boolean;
+    isPending: boolean;
+    isFetching: boolean;
+    rows: readonly unknown[];
+    refetch: () => unknown;
+  },
+): ReactNode {
+  if (account.isError) {
+    return <RetryError message={t(AUDIENCE_KEYS.error)} onRetry={account.refetch} />;
+  }
+  if (account.isLoading) return <SkeletonRows rows={8} avatar />;
+  if (accountId === null) {
+    return (
+      <EmptyState
+        tone="peach"
+        icon={<InstagramGlyph />}
+        title={t(AUDIENCE_KEYS.empty.noAccountTitle)}
+        description={t(AUDIENCE_KEYS.empty.noAccountBody)}
+      />
+    );
+  }
+  if (list.isError && list.rows.length === 0) {
+    return (
+      <RetryError
+        message={t(AUDIENCE_KEYS.error)}
+        onRetry={list.refetch}
+        isRetrying={list.isFetching}
+      />
+    );
+  }
+  if (list.isPending) return <SkeletonRows rows={8} avatar />;
+  return null;
+}
+
+/** Back to the first page when the URL holds a later `page` cursor. */
+function FirstPageLink({ onClick }: { onClick: () => void }) {
+  const { t } = useTranslation(AUDIENCE_NS);
+  return (
+    <div className="pb-2">
+      <Button
+        type="button"
+        variant="link"
+        size="sm"
+        data-testid={AUDIENCE_TEST_IDS.firstPage}
+        onClick={onClick}
+      >
+        {t(AUDIENCE_KEYS.count.firstPage)}
+      </Button>
+    </div>
+  );
 }
 
 /** Which columns show, by column id. */
@@ -138,44 +203,27 @@ export function AudienceLayout() {
     [list.rows, deletion.hidden],
   );
   const filtered = rules.length > 0 || search.q !== '' || search.tag !== '';
+  const phoneSelect = usePhoneSelection(rows);
 
-  const openContact = (contact: Contact) =>
+  const openContact = (contact: Contact) => {
+    if (phoneSelect.active) {
+      phoneSelect.toggle(contact.id);
+      return;
+    }
     void router.navigate({
       href: contactHref(organizationSlug, contact.id, audienceSearchString(search)),
     });
+  };
   const clearFilters = () => {
     setRules([]);
     setSearch({ q: '', tag: '' });
   };
-  const pickerColumns = pickerColumnsOf(t, properties);
   const countLabel = countLabelOf(t, list.firstPage?.estimatedTotal, rows.length);
   const empty = <AudienceEmpty filtered={filtered} onClear={clearFilters} />;
 
   const renderBody = () => {
-    if (account.isError) {
-      return <RetryError message={t(AUDIENCE_KEYS.error)} onRetry={account.refetch} />;
-    }
-    if (account.isLoading) return <SkeletonRows rows={8} avatar />;
-    if (accountId === null) {
-      return (
-        <EmptyState
-          tone="peach"
-          icon={<InstagramGlyph />}
-          title={t(AUDIENCE_KEYS.empty.noAccountTitle)}
-          description={t(AUDIENCE_KEYS.empty.noAccountBody)}
-        />
-      );
-    }
-    if (list.isError && list.rows.length === 0) {
-      return (
-        <RetryError
-          message={t(AUDIENCE_KEYS.error)}
-          onRetry={list.refetch}
-          isRetrying={list.isFetching}
-        />
-      );
-    }
-    if (list.isPending) return <SkeletonRows rows={8} avatar />;
+    const status = statusBody(t, account, accountId, list);
+    if (status) return status;
     return (
       <AudienceTable
         contacts={rows}
@@ -219,6 +267,16 @@ export function AudienceLayout() {
           }}
           onManageTags={() => setTagsOpen(true)}
           onCreateProperty={() => setPropertyOpen(true)}
+          segment={
+            <SegmentMenu
+              accountId={accountId}
+              search={search}
+              rules={rules}
+              onRulesChange={setRules}
+              anchor={anchor}
+              canWrite={canWrite}
+            />
+          }
           filter={
             <FilterPopover
               rules={rules}
@@ -228,11 +286,12 @@ export function AudienceLayout() {
               onOpenChange={setFilterOpen}
               editing={editing}
               onEditingChange={setEditing}
+              onCreateProperty={canWrite ? () => setPropertyOpen(true) : undefined}
             />
           }
           columns={
             <ColumnsPicker
-              columns={pickerColumns}
+              columns={pickerColumnsOf(t, properties)}
               visibility={visibility}
               onToggle={(id, visible) =>
                 setVisibility((current) => ({ ...current, [id]: visible }))
@@ -250,21 +309,26 @@ export function AudienceLayout() {
           onRemove={(kind) => setRules(rules.filter((rule) => rule.kind !== kind))}
           onClear={() => setRules([])}
         />
-        {search.page ? (
-          <div className="pb-2">
-            <Button
-              type="button"
-              variant="link"
-              size="sm"
-              data-testid={AUDIENCE_TEST_IDS.firstPage}
-              onClick={() => setSearch({ page: '' })}
-            >
-              {t(AUDIENCE_KEYS.count.firstPage)}
-            </Button>
-          </div>
-        ) : null}
-        <div className="flex min-h-0 flex-1 flex-col">{renderBody()}</div>
+        {search.page ? <FirstPageLink onClick={() => setSearch({ page: '' })} /> : null}
+        <PhoneSelectHeader
+          label={list.isPending || rows.length === 0 ? null : countLabel}
+          selection={phoneSelect}
+        />
+        <PhoneSelectProvider value={phoneSelect}>
+          <div className="flex min-h-0 flex-1 flex-col">{renderBody()}</div>
+        </PhoneSelectProvider>
       </div>
+      <PhoneSelectBar
+        selection={phoneSelect}
+        total={rows.length}
+        canTag={canWrite}
+        canDelete={canDelete}
+        onTag={setTagging}
+        onExport={(contacts) =>
+          exporter.mutate({ contactIds: contacts.map((contact) => contact.id) })
+        }
+        onDelete={setDeleting}
+      />
       <Outlet />
       <ManageTagsDialog
         open={tagsOpen}

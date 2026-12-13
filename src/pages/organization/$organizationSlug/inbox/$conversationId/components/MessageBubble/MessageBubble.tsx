@@ -1,5 +1,6 @@
 import { useTranslation } from 'react-i18next';
 
+import { formatAgo } from '@/lib/i18n/format-ago.ts';
 import { cn } from '@/lib/utils.ts';
 import { Button } from '@/shared/components/ui/button.tsx';
 import { useLocaleFormat } from '@/shared/hooks/useLocaleFormat/index.ts';
@@ -45,14 +46,17 @@ function Caption({ message }: { message: Message }) {
       case 'automation':
         return {
           icon: <Zap aria-hidden />,
-          text: t(INBOX_KEYS.message.automation, {
-            name: message.automation?.name ?? '',
-          }),
+          // No name from meepzo-be: say what sent it, without a dangling colon.
+          text: message.automation?.name
+            ? t(INBOX_KEYS.message.automation, { name: message.automation.name })
+            : t(INBOX_KEYS.message.automationUnnamed),
         };
       case 'broadcast':
         return {
           icon: <Megaphone aria-hidden />,
-          text: t(INBOX_KEYS.message.broadcast, { name: message.broadcast?.name ?? '' }),
+          text: message.broadcast?.name
+            ? t(INBOX_KEYS.message.broadcast, { name: message.broadcast.name })
+            : t(INBOX_KEYS.message.broadcastUnnamed),
         };
       case 'instagram_app':
         return { icon: <Smartphone aria-hidden />, text: t(INBOX_KEYS.message.app) };
@@ -226,7 +230,7 @@ export function MessageBubble({
   retrying: boolean;
 }) {
   const { t } = useTranslation(INBOX_NS);
-  const { formatRelativeTime } = useLocaleFormat();
+  const { formatNumber } = useLocaleFormat();
   const incoming = message.sender_type === 'contact';
   const context = CONTEXT_KEYS[message.kind];
   return (
@@ -242,7 +246,7 @@ export function MessageBubble({
       ) : null}
       <Body message={message} />
       <span className="text-muted-foreground text-micro flex flex-wrap items-center gap-2">
-        <time dateTime={message.sent_at}>{formatRelativeTime(message.sent_at)}</time>
+        <time dateTime={message.sent_at}>{formatAgo(message.sent_at, formatNumber)}</time>
         {message.is_edited ? (
           <span className="font-semibold">{t(INBOX_KEYS.message.edited)}</span>
         ) : null}

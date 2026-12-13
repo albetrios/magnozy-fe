@@ -16,6 +16,19 @@ import { MessageCard } from './MessageCard.tsx';
 
 const KEYS = BROADCASTS_KEYS.editor.messages;
 
+/**
+ * The "Start with" starters (the prototype's three): two messages each, the
+ * second after its wait. "Ask what they need" sends its one-tap answers as
+ * text — broadcasts carry text messages only.
+ */
+const STARTERS = [
+  { key: 'link', waitMinutes: 60 },
+  { key: 'freebie', waitMinutes: 1440 },
+  { key: 'ask', waitMinutes: 1 },
+] as const;
+
+type Starter = (typeof STARTERS)[number];
+
 /** The wait a newly added message starts with (5 minutes). */
 const NEW_MESSAGE_WAIT_MINUTES = 5;
 
@@ -34,6 +47,19 @@ export function MessagesStep({
 }) {
   const { t } = useTranslation(BROADCASTS_NS);
   const full = messages.length >= BROADCAST_MESSAGES_MAX;
+  const first = messages[0];
+  const showStarters =
+    messages.length === 1 && first !== undefined && !first.original && !first.text.trim();
+  const fill = (starter: Starter) => {
+    onChange([
+      { ...blankMessage(), text: t(KEYS.starters[starter.key].first) },
+      {
+        ...blankMessage(starter.waitMinutes),
+        text: t(KEYS.starters[starter.key].second),
+      },
+    ]);
+    notify.success(t(KEYS.filled));
+  };
   const add = () => {
     if (full) {
       notify.info(t(KEYS.fullToast));
@@ -51,6 +77,26 @@ export function MessagesStep({
       description={t(KEYS.note)}
       error={error}
     >
+      {showStarters ? (
+        <div className="flex flex-wrap items-center gap-1.5">
+          <span className="text-muted-foreground me-1 font-mono text-[0.6875rem] font-semibold tracking-wider uppercase">
+            {t(KEYS.startWith)}
+          </span>
+          {STARTERS.map((starter) => (
+            <button
+              key={starter.key}
+              type="button"
+              data-slot="pill"
+              title={t(KEYS.starters[starter.key].sub)}
+              data-testid={`broadcast-starter-${starter.key}`}
+              onClick={() => fill(starter)}
+              className="border-border bg-card hover:bg-muted min-h-9 rounded-full border border-dashed px-3.5 text-[0.8125rem] font-semibold"
+            >
+              {t(KEYS.starters[starter.key].title)}
+            </button>
+          ))}
+        </div>
+      ) : null}
       {messages.map((message, index) => (
         <MessageCard
           // biome-ignore lint/suspicious/noArrayIndexKey: messages have no id; order is their identity
@@ -69,11 +115,11 @@ export function MessagesStep({
         variant="outline"
         data-testid={BROADCASTS_TEST_IDS.addMessage}
         aria-disabled={full}
-        className="w-fit rounded-xl"
+        className="text-muted-foreground w-full justify-start rounded-2xl border-dashed"
         onClick={add}
       >
         <Plus aria-hidden />
-        {full ? t(KEYS.full) : t(KEYS.addText)}
+        {full ? t(KEYS.full) : t(KEYS.addNumbered, { number: messages.length + 1 })}
       </Button>
     </EditorStep>
   );

@@ -40,8 +40,8 @@ import { TagMenu } from './TagMenu.tsx';
 const SEARCH_SETTLE_MS = 250;
 
 /**
- * The audience tools (audience.md › Toolbar): the tag filter (the URL's
- * `tag`), the sort, the filter and columns slots, the search, Export and the
+ * The audience tools (audience.md › Toolbar): the segment dropdown, the tag
+ * filter when the URL holds a `tag`, the sort, the filter and columns slots, the search, Export and the
  * ⋯ menu (Manage tags, Create custom property). On phones the search comes
  * first, full width.
  */
@@ -49,6 +49,7 @@ export function AudienceToolbar({
   search,
   onChange,
   tags,
+  segment,
   filter,
   columns,
   onExport,
@@ -61,6 +62,8 @@ export function AudienceToolbar({
   search: AudienceSearch;
   onChange: (next: Partial<AudienceSearch>) => void;
   tags: readonly ContactTag[];
+  /** The segment dropdown (All + saved segments). */
+  segment: ReactNode;
   /** The Filter button (with its popover). */
   filter: ReactNode;
   /** The Columns button (with its popover). */
@@ -97,7 +100,11 @@ export function AudienceToolbar({
       data-testid={AUDIENCE_TEST_IDS.toolbar}
       className={cn('flex flex-wrap items-center gap-2 pt-4 pb-3', className)}
     >
-      <TagMenu tag={search.tag} tags={tags} onChange={(tag) => onChange({ tag })} />
+      {segment}
+      {/* A tag from the URL (a contact's tag chip) shows as its own clearable filter. */}
+      {search.tag ? (
+        <TagMenu tag={search.tag} tags={tags} onChange={(tag) => onChange({ tag })} />
+      ) : null}
       {filter}
       <DropdownMenu>
         <DropdownMenuTrigger asChild>
@@ -108,7 +115,7 @@ export function AudienceToolbar({
             aria-label={`${t(AUDIENCE_KEYS.toolbar.sort)}: ${t(AUDIENCE_KEYS.sorts[search.sort])}`}
             title={t(AUDIENCE_KEYS.toolbar.sort)}
             data-testid={AUDIENCE_TEST_IDS.sort}
-            className="rounded-xl"
+            className="rounded-xl max-md:hidden"
           >
             <ArrowUpDown aria-hidden />
           </Button>
@@ -127,7 +134,8 @@ export function AudienceToolbar({
           </DropdownMenuRadioGroup>
         </DropdownMenuContent>
       </DropdownMenu>
-      {columns}
+      {/* Phones show cards, not the table: no Columns (audience.md › Toolbar). */}
+      <div className="contents max-md:hidden">{columns}</div>
       <div className="relative ms-auto min-w-48 flex-[0_1_18.75rem] max-md:order-first max-md:w-full max-md:flex-auto">
         <Search
           className="text-muted-foreground pointer-events-none absolute start-3 top-1/2 size-4 -translate-y-1/2"

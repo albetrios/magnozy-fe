@@ -6,17 +6,43 @@ import { Button } from '@/shared/components/ui/button.tsx';
 import {
   DropdownMenu,
   DropdownMenuContent,
-  DropdownMenuLabel,
   DropdownMenuRadioGroup,
   DropdownMenuRadioItem,
   DropdownMenuTrigger,
 } from '@/shared/components/ui/dropdown-menu.tsx';
 import { Input } from '@/shared/components/ui/input.tsx';
 import { useConversationCounts } from '@/shared/hooks/useConversationCounts/index.ts';
-import { ChevronDown, Search, X } from '@/shared/icons/index.ts';
+import { useLocaleFormat } from '@/shared/hooks/useLocaleFormat/index.ts';
+import { Check, ChevronDown, Search, X } from '@/shared/icons/index.ts';
 
 import { INBOX_KEYS, INBOX_NS, INBOX_TEST_IDS } from '../../inbox.constants.ts';
 import { INBOX_FILTERS, type InboxFilter, type InboxSearch } from '../../inbox.search.ts';
+
+/** Each filter's colour (inbox.md › filter menu): dot and count pill. */
+const FILTER_TONE: Record<InboxFilter, { dot: string; pill: string }> = {
+  all: {
+    dot: 'bg-tone-lavender-dot',
+    pill: 'bg-tone-lavender text-tone-lavender-foreground',
+  },
+  unassigned: { dot: 'bg-tone-mint-dot', pill: 'bg-tone-mint text-tone-mint-foreground' },
+  mine: { dot: 'bg-tone-butter-dot', pill: 'bg-tone-butter text-tone-butter-foreground' },
+  unread: { dot: 'bg-tone-blush-dot', pill: 'bg-tone-blush text-tone-blush-foreground' },
+};
+
+/** A filter's count, in its colour. */
+function CountPill({ filter, value }: { filter: InboxFilter; value: string }) {
+  return (
+    <span
+      data-slot="pill"
+      className={cn(
+        'rounded-full px-2 font-mono text-[0.71875rem] leading-5 font-semibold',
+        FILTER_TONE[filter].pill,
+      )}
+    >
+      {value}
+    </span>
+  );
+}
 
 /** How long typing settles before the search lands in the URL (and the query). */
 const SEARCH_SETTLE_MS = 250;
@@ -37,6 +63,7 @@ export function InboxToolbar({
   className?: string;
 }) {
   const { t } = useTranslation(INBOX_NS);
+  const { formatNumber } = useLocaleFormat();
   const counts = useConversationCounts().data;
   const countOf: Record<InboxFilter, number | undefined> = {
     all: undefined,
@@ -82,25 +109,42 @@ export function InboxToolbar({
               type="button"
               variant="outline"
               data-testid={INBOX_TEST_IDS.filter}
-              className="min-h-11 gap-2 rounded-xl"
+              className="bg-card relative min-h-11 min-w-30 justify-start gap-2 rounded-md ps-3.5 pe-2.5 text-[0.84375rem] font-semibold data-[state=open]:[&_svg]:rotate-180"
             >
-              {hasUnread ? (
-                <span aria-hidden="true" className="bg-destructive size-2 rounded-full" />
-              ) : null}
-              <span className="font-semibold">{current}</span>
+              <span
+                aria-hidden="true"
+                className={cn(
+                  'size-2 shrink-0 rounded-full',
+                  FILTER_TONE[search.filter].dot,
+                )}
+              />
+              <span>{current}</span>
               {currentCount === undefined ? null : (
-                <span className="text-muted-foreground font-mono">{currentCount}</span>
+                <CountPill filter={search.filter} value={formatNumber(currentCount)} />
               )}
+              {hasUnread ? (
+                <span
+                  aria-hidden="true"
+                  data-slot="unread-dot"
+                  className="bg-destructive ring-card absolute -end-0.5 -top-0.5 size-2 rounded-full ring-2"
+                />
+              ) : null}
               {/* Named by what it shows, then what it does (WCAG 2.5.3). */}
               <span className="sr-only">
                 {' · '}
                 {t(INBOX_KEYS.toolbar.filterAria)}
               </span>
-              <ChevronDown className="size-4" aria-hidden />
+              <ChevronDown
+                className="ms-auto size-3.5 transition-transform"
+                aria-hidden
+              />
             </Button>
           </DropdownMenuTrigger>
-          <DropdownMenuContent align="start" className="min-w-52">
-            <DropdownMenuLabel>{t(INBOX_KEYS.toolbar.filterMenu)}</DropdownMenuLabel>
+          <DropdownMenuContent
+            align="start"
+            aria-label={t(INBOX_KEYS.toolbar.filterMenu)}
+            className="min-w-52 rounded-2xl p-1.5"
+          >
             <DropdownMenuRadioGroup
               value={search.filter}
               onValueChange={(value) => onChange({ filter: value as InboxFilter })}
@@ -110,14 +154,29 @@ export function InboxToolbar({
                   key={filter}
                   value={filter}
                   data-testid={`inbox-filter-${filter}`}
-                  className="min-h-9"
+                  className="data-[state=checked]:bg-muted min-h-9 gap-2.5 rounded-xl ps-3 pe-3 text-[0.84375rem] font-semibold [&>span:first-child]:hidden"
                 >
+                  <span
+                    aria-hidden="true"
+                    className={cn(
+                      'size-2 shrink-0 rounded-full',
+                      FILTER_TONE[filter].dot,
+                    )}
+                  />
                   <span className="flex-1">{t(INBOX_KEYS.filters[filter])}</span>
                   {countOf[filter] === undefined ? null : (
-                    <span className="text-muted-foreground font-mono">
-                      {countOf[filter]}
-                    </span>
+                    <CountPill
+                      filter={filter}
+                      value={formatNumber(countOf[filter] ?? 0)}
+                    />
                   )}
+                  <Check
+                    aria-hidden
+                    className={cn(
+                      'size-3.5',
+                      search.filter === filter ? 'opacity-100' : 'opacity-0',
+                    )}
+                  />
                 </DropdownMenuRadioItem>
               ))}
             </DropdownMenuRadioGroup>

@@ -236,3 +236,24 @@ export async function listBroadcastRecipients(
   const total = Math.min(RECIPIENTS_FIXTURE_MAX, broadcast.numbers.matched);
   return Array.from({ length: total }, (_, index) => fixtureRecipient(broadcast, index));
 }
+
+/** Texts the AI fixture writes from (the prototype's own DM templates). */
+const AI_FIXTURE_TEXTS = [
+  "Hey! Thanks so much for reaching out 💜 Here's what's new this week — tap below to see it first.",
+  "It's back! 🔔 You asked to hear first, so here it is. Tap below before it sells out again.",
+  "You're in! 🎉 Here's a little thank-you for being here — your code inside, just for today.",
+] as const;
+
+/**
+ * Writes a broadcast message with AI (the message card's ✨ tool).
+ * REPLACE_WITH_API: POST /api/v1/app/ai/broadcast-message
+ * { channel_account_id, broadcast_name, current_text } → { text } — meepzo-be
+ * has no AI writing route yet. The fixture answers one of three texts after a
+ * short wait, picked from the current text's length.
+ */
+export function writeMessageWithAi(currentText: string): Promise<string> {
+  const text = AI_FIXTURE_TEXTS[currentText.length % AI_FIXTURE_TEXTS.length] ?? '';
+  return new Promise((resolve) => {
+    setTimeout(() => resolve(text), 600);
+  });
+}

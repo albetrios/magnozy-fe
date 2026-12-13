@@ -9,6 +9,7 @@ export const CONTACT_TEST_IDS = {
   paused: 'contact-paused',
   openChat: 'contact-open-chat',
   delete: 'contact-delete',
+  newProperty: 'contact-new-property',
 } as const;
 
 /** One tag's remove ×. */

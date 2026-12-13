@@ -55,6 +55,21 @@ export const conversationSchema = z.object({
 /** One conversation of the team inbox. */
 export type Conversation = z.infer<typeof conversationSchema>;
 
+/**
+ * The few contact fields the thread's contact strip shows (`GET /app/contacts/{id}`):
+ * tags, email, phone and the automation that brought them in.
+ */
+export const conversationContactSchema = z.object({
+  id: z.string(),
+  email: z.string().nullable(),
+  phone: z.string().nullable(),
+  tags: z.array(z.string()),
+  first_automation: z.object({ id: z.string(), name: z.string() }).nullable().optional(),
+});
+
+/** The contact strip's contact. */
+export type ConversationContact = z.infer<typeof conversationContactSchema>;
+
 /** `GET …/conversations/changes` meta: the next cursor, or a full reload. */
 export const conversationChangesMetaSchema = z.object({
   next_since: z.string(),

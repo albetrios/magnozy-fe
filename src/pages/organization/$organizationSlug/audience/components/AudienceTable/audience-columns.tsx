@@ -112,6 +112,7 @@ export function audienceColumns(context: ColumnContext): AudienceColumn[] {
         kind: 'person',
         primary: true,
         locked: true,
+        phoneClassName: 'col-span-2 col-start-1 row-start-1',
       },
     },
     {
@@ -119,7 +120,11 @@ export function audienceColumns(context: ColumnContext): AudienceColumn[] {
       header: t(COLUMNS.info),
       accessorFn: (contact) => contact.email ?? contact.phone ?? '',
       cell: ({ row }) => <InfoCell contact={row.original} t={t} />,
-      meta: { label: t(COLUMNS.info), track: 'minmax(130px,1.3fr)' },
+      meta: {
+        label: t(COLUMNS.info),
+        track: 'minmax(130px,1.3fr)',
+        phoneClassName: 'col-start-1 row-start-2 ps-11',
+      },
     },
     {
       id: 'tags',
@@ -128,14 +133,19 @@ export function audienceColumns(context: ColumnContext): AudienceColumn[] {
       cell: ({ row }) => (
         <TagsCell contact={row.original} t={t} tagTones={context.tagTones} />
       ),
-      meta: { label: t(COLUMNS.tags), track: 'minmax(196px,1.6fr)', kind: 'badges' },
+      meta: {
+        label: t(COLUMNS.tags),
+        track: 'minmax(196px,1.6fr)',
+        kind: 'badges',
+        phoneClassName: 'col-span-2 col-start-2 row-start-2',
+      },
     },
     {
       id: 'followsYou',
       header: t(COLUMNS.followsYou),
       accessorFn: (contact) => contact.is_following_account,
       cell: ({ row }) => yesNoCell(row.original.is_following_account, t),
-      meta: { label: t(COLUMNS.followsYou), track: '124px' },
+      meta: { label: t(COLUMNS.followsYou), track: '124px', phoneHidden: true },
     },
     {
       id: 'source',
@@ -147,7 +157,7 @@ export function audienceColumns(context: ColumnContext): AudienceColumn[] {
         ) : (
           <Faint text={t(CELLS.none)} />
         ),
-      meta: { label: t(COLUMNS.source), track: 'minmax(110px,1.1fr)' },
+      meta: { label: t(COLUMNS.source), track: 'minmax(110px,1.1fr)', phoneHidden: true },
     },
     {
       id: 'lastActivity',
@@ -158,6 +168,8 @@ export function audienceColumns(context: ColumnContext): AudienceColumn[] {
       meta: {
         label: t(COLUMNS.lastActivity),
         track: '136px',
+        phoneClassName:
+          'text-muted-foreground text-caption col-start-3 row-start-1 self-start justify-end',
         foldValue: (original) =>
           context.formatRelativeTime((original as Contact).last_message_received_at),
       },
@@ -172,21 +184,26 @@ export function audienceColumns(context: ColumnContext): AudienceColumn[] {
         ) : (
           context.formatNumber(row.original.followers_count, { notation: 'compact' })
         ),
-      meta: { label: t(COLUMNS.followers), track: '104px', align: 'end' },
+      meta: {
+        label: t(COLUMNS.followers),
+        track: '104px',
+        align: 'end',
+        phoneHidden: true,
+      },
     },
     {
       id: 'youFollow',
       header: t(COLUMNS.youFollow),
       accessorFn: (contact) => contact.is_followed_by_account,
       cell: ({ row }) => yesNoCell(row.original.is_followed_by_account, t),
-      meta: { label: t(COLUMNS.youFollow), track: '130px' },
+      meta: { label: t(COLUMNS.youFollow), track: '130px', phoneHidden: true },
     },
     {
       id: 'firstSeen',
       header: t(COLUMNS.firstSeen),
       accessorFn: (contact) => contact.first_seen_at,
       cell: ({ row }) => context.formatRelativeTime(row.original.first_seen_at),
-      meta: { label: t(COLUMNS.firstSeen), track: '132px' },
+      meta: { label: t(COLUMNS.firstSeen), track: '132px', phoneHidden: true },
     },
     {
       id: 'inFlow',
@@ -194,14 +211,19 @@ export function audienceColumns(context: ColumnContext): AudienceColumn[] {
       accessorFn: (contact) => contact.current_automation?.name ?? '',
       cell: ({ row }) =>
         row.original.current_automation?.name ?? <Faint text={t(CELLS.notInFlow)} />,
-      meta: { label: t(COLUMNS.inFlow), track: 'minmax(120px,1fr)' },
+      meta: { label: t(COLUMNS.inFlow), track: 'minmax(120px,1fr)', phoneHidden: true },
     },
     {
       id: 'linkClicks',
       header: t(COLUMNS.linkClicks),
       accessorFn: (contact) => contact.counts.link_clicks ?? 0,
       cell: ({ row }) => context.formatNumber(row.original.counts.link_clicks ?? 0),
-      meta: { label: t(COLUMNS.linkClicks), track: '124px', align: 'end' },
+      meta: {
+        label: t(COLUMNS.linkClicks),
+        track: '124px',
+        align: 'end',
+        phoneHidden: true,
+      },
     },
   ];
   const custom: AudienceColumn[] = context.properties.map((property) => ({
@@ -212,7 +234,7 @@ export function audienceColumns(context: ColumnContext): AudienceColumn[] {
       propertyText(row.original.properties[property.key], property, context) ?? (
         <Faint text={t(CELLS.notSet)} />
       ),
-    meta: { label: property.label, track: 'minmax(110px,1fr)' },
+    meta: { label: property.label, track: 'minmax(110px,1fr)', phoneHidden: true },
   }));
   return [...builtIn, ...custom];
 }

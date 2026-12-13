@@ -5,7 +5,6 @@ import { Button } from '@/shared/components/ui/button.tsx';
 import {
   DropdownMenu,
   DropdownMenuContent,
-  DropdownMenuLabel,
   DropdownMenuRadioGroup,
   DropdownMenuRadioItem,
   DropdownMenuTrigger,
@@ -23,8 +22,26 @@ import {
   RECIPIENT_FILTERS,
   type RecipientFilter as Filter,
 } from '../../../broadcasts.search.ts';
+import {
+  type FilterTone,
+  TONE_FILTER_CONTENT_CLASS,
+  TONE_FILTER_ITEM_CLASS,
+  ToneCheck,
+  ToneCount,
+  ToneDot,
+} from '../../../shared/components/ToneFilter/index.ts';
 
 const KEYS = BROADCASTS_KEYS.report;
+
+/** Each outcome's colour in the menu (broadcast-report.md › Recipients header). */
+const RECIPIENT_TONE: Record<Filter, FilterTone> = {
+  all: 'lavender',
+  sent: 'mint',
+  replied: 'butter',
+  tapped: 'blush',
+  skipped: 'sky',
+  failed: 'lavender',
+};
 
 /**
  * The recipient filter (broadcast-report.md › Recipients header): a menu
@@ -42,8 +59,6 @@ export function RecipientFilter({
 }) {
   const { t } = useTranslation(BROADCASTS_NS);
   const { formatNumber } = useLocaleFormat();
-  const label = (filter: Filter) =>
-    `${t(KEYS.filters[filter])} ${formatNumber(counts[filter])}`;
   return (
     <>
       <div className="flex items-center gap-1 max-md:hidden">
@@ -56,17 +71,12 @@ export function RecipientFilter({
               data-testid={BROADCASTS_TEST_IDS.recipientFilter}
               className="bg-card min-h-11 min-w-28 justify-start gap-2 rounded-md ps-3.5 pe-2.5 text-[0.84375rem] font-semibold data-[state=open]:[&_svg]:rotate-180"
             >
-              <span
-                aria-hidden
-                className="bg-tone-lavender size-2 shrink-0 rounded-full"
-              />
+              <ToneDot tone={RECIPIENT_TONE[value]} />
               {t(KEYS.filters[value])}{' '}
-              <span
-                data-slot="pill"
-                className="bg-tone-lavender text-tone-lavender-foreground rounded-full px-2 font-mono text-[0.71875rem] leading-5 font-semibold"
-              >
-                {formatNumber(counts[value])}
-              </span>
+              <ToneCount
+                tone={RECIPIENT_TONE[value]}
+                value={formatNumber(counts[value])}
+              />
               {/* Named by what it shows, then what it does (WCAG 2.5.3). */}
               <span className="sr-only">
                 {' · '}
@@ -78,8 +88,11 @@ export function RecipientFilter({
               />
             </Button>
           </DropdownMenuTrigger>
-          <DropdownMenuContent align="start" className="w-55">
-            <DropdownMenuLabel>{t(KEYS.filterMenu)}</DropdownMenuLabel>
+          <DropdownMenuContent
+            align="start"
+            aria-label={t(KEYS.filterMenu)}
+            className={TONE_FILTER_CONTENT_CLASS}
+          >
             <DropdownMenuRadioGroup
               value={value}
               onValueChange={(next) => onChange(next as Filter)}
@@ -89,8 +102,15 @@ export function RecipientFilter({
                   key={filter}
                   value={filter}
                   data-testid={recipientFilterTestId(filter)}
+                  className={TONE_FILTER_ITEM_CLASS}
                 >
-                  {label(filter)}
+                  <ToneDot tone={RECIPIENT_TONE[filter]} />
+                  <span className="flex-1">{t(KEYS.filters[filter])}</span>
+                  <ToneCount
+                    tone={RECIPIENT_TONE[filter]}
+                    value={formatNumber(counts[filter])}
+                  />
+                  <ToneCheck on={filter === value} />
                 </DropdownMenuRadioItem>
               ))}
             </DropdownMenuRadioGroup>

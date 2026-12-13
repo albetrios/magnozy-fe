@@ -31,6 +31,7 @@ export const BROADCASTS_KEYS = {
     sending: 'filter.sending',
     sent: 'filter.sent',
     cancelled: 'filter.cancelled',
+    clear: 'filter.clear',
   },
   status: {
     draft: 'status.draft',
@@ -132,6 +133,8 @@ export const BROADCASTS_KEYS = {
       skipNone: 'editor.audience.skipNone',
       skipSome: 'editor.audience.skipSome',
       skipLeftOut: 'editor.audience.skipLeftOut',
+      wholePeople: 'editor.audience.wholePeople',
+      countRest: 'editor.audience.countRest',
     },
     messages: {
       title: 'editor.messages.title',
@@ -156,6 +159,109 @@ export const BROADCASTS_KEYS = {
       linkUrl: 'editor.messages.linkUrl',
       linkUrlPlaceholder: 'editor.messages.linkUrlPlaceholder',
       removeLink: 'editor.messages.removeLink',
+      startWith: 'editor.messages.startWith',
+      filled: 'editor.messages.filled',
+      starters: {
+        link: {
+          title: 'editor.messages.starters.link.title',
+          sub: 'editor.messages.starters.link.sub',
+          first: 'editor.messages.starters.link.first',
+          second: 'editor.messages.starters.link.second',
+        },
+        freebie: {
+          title: 'editor.messages.starters.freebie.title',
+          sub: 'editor.messages.starters.freebie.sub',
+          first: 'editor.messages.starters.freebie.first',
+          second: 'editor.messages.starters.freebie.second',
+        },
+        ask: {
+          title: 'editor.messages.starters.ask.title',
+          sub: 'editor.messages.starters.ask.sub',
+          first: 'editor.messages.starters.ask.first',
+          second: 'editor.messages.starters.ask.second',
+        },
+      },
+      tools: {
+        label: 'editor.messages.tools.label',
+        image: 'editor.messages.tools.image',
+        removeImage: 'editor.messages.tools.removeImage',
+        link: 'editor.messages.tools.link',
+        snippets: 'editor.messages.tools.snippets',
+        ai: 'editor.messages.tools.ai',
+      },
+      picture: 'editor.messages.picture',
+      snippetsLabel: 'editor.messages.snippetsLabel',
+      more: 'editor.messages.more',
+      fewer: 'editor.messages.fewer',
+      aiWriting: 'editor.messages.aiWriting',
+      aiDone: 'editor.messages.aiDone',
+      addNumbered: 'editor.messages.addNumbered',
+      snippets: {
+        freebie: {
+          label: 'editor.messages.snippets.freebie.label',
+          text: 'editor.messages.snippets.freebie.text',
+        },
+        guide: {
+          label: 'editor.messages.snippets.guide.label',
+          text: 'editor.messages.snippets.guide.text',
+        },
+        discount: {
+          label: 'editor.messages.snippets.discount.label',
+          text: 'editor.messages.snippets.discount.text',
+        },
+        waitlist: {
+          label: 'editor.messages.snippets.waitlist.label',
+          text: 'editor.messages.snippets.waitlist.text',
+        },
+        welcome: {
+          label: 'editor.messages.snippets.welcome.label',
+          text: 'editor.messages.snippets.welcome.text',
+        },
+        pricing: {
+          label: 'editor.messages.snippets.pricing.label',
+          text: 'editor.messages.snippets.pricing.text',
+        },
+        booking: {
+          label: 'editor.messages.snippets.booking.label',
+          text: 'editor.messages.snippets.booking.text',
+        },
+        newsletter: {
+          label: 'editor.messages.snippets.newsletter.label',
+          text: 'editor.messages.snippets.newsletter.text',
+        },
+        course: {
+          label: 'editor.messages.snippets.course.label',
+          text: 'editor.messages.snippets.course.text',
+        },
+        portfolio: {
+          label: 'editor.messages.snippets.portfolio.label',
+          text: 'editor.messages.snippets.portfolio.text',
+        },
+        restock: {
+          label: 'editor.messages.snippets.restock.label',
+          text: 'editor.messages.snippets.restock.text',
+        },
+        giveaway: {
+          label: 'editor.messages.snippets.giveaway.label',
+          text: 'editor.messages.snippets.giveaway.text',
+        },
+        getEmail: {
+          label: 'editor.messages.snippets.getEmail.label',
+          text: 'editor.messages.snippets.getEmail.text',
+        },
+        thankYou: {
+          label: 'editor.messages.snippets.thankYou.label',
+          text: 'editor.messages.snippets.thankYou.text',
+        },
+        support: {
+          label: 'editor.messages.snippets.support.label',
+          text: 'editor.messages.snippets.support.text',
+        },
+        event: {
+          label: 'editor.messages.snippets.event.label',
+          text: 'editor.messages.snippets.event.text',
+        },
+      },
     },
     timing: {
       title: 'editor.timing.title',
@@ -317,6 +423,7 @@ export const BROADCASTS_TEST_IDS = {
   filter: 'broadcasts-filter',
   search: 'broadcasts-search',
   clearSearch: 'broadcasts-search-clear',
+  clearFilter: 'broadcasts-filter-clear',
   create: 'broadcasts-create',
   list: 'broadcasts-list',
   loadMore: 'broadcasts-load-more',

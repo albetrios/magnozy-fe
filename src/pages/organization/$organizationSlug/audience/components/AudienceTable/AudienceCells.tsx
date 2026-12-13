@@ -1,5 +1,6 @@
 import type { TFunction } from 'i18next';
 
+import { cn } from '@/lib/utils.ts';
 import type { Tone } from '@/shared/api/app/app-schema.ts';
 import { toneForLabel } from '@/shared/app/app-tone-label.ts';
 import { PersonAvatar } from '@/shared/components/Cells/PersonAvatar/index.ts';
@@ -11,6 +12,7 @@ import { AUDIENCE_KEYS } from '../../audience.constants.ts';
 import type { Contact } from '../../shared/audience-contracts.ts';
 import { toneOfTag } from '../../shared/audience-tags.ts';
 import { TagChip } from '../../shared/components/TagChip/index.ts';
+import { PhoneSelectBox } from '../PhoneSelect/index.ts';
 
 const CELLS = AUDIENCE_KEYS.cells;
 
@@ -24,6 +26,7 @@ export function ContactCell({ contact }: { contact: Contact }) {
   const handle = contact.username ? `@${contact.username}` : (contact.full_name ?? '');
   return (
     <div className="flex min-w-0 items-center gap-3">
+      <PhoneSelectBox id={contact.id} />
       <PersonAvatar
         initials={personInitials(contact.full_name ?? contact.username ?? '?')}
         tone={toneForLabel(contact.id)}
@@ -42,8 +45,72 @@ export function ContactCell({ contact }: { contact: Contact }) {
   );
 }
 
-/** Email and phone, one line each, or "Not shared". */
+/**
+ * A phone card's reach (audience.md › Mobile behaviour): a 24px tile per
+ * channel, filled when shared, struck out when not.
+ */
+function ReachTile({
+  shared,
+  label,
+  icon: Icon,
+  tone,
+}: {
+  shared: boolean;
+  label: string;
+  icon: typeof Mail;
+  tone: string;
+}) {
+  return (
+    <span
+      role="img"
+      aria-label={label}
+      className={cn(
+        'relative inline-flex size-6 items-center justify-center rounded-md border',
+        shared ? cn('border-transparent', tone) : 'border-border text-muted-foreground',
+      )}
+    >
+      <Icon aria-hidden className="size-3.5" />
+      {shared ? null : (
+        <span aria-hidden className="bg-muted-foreground absolute h-px w-5 -rotate-45" />
+      )}
+    </span>
+  );
+}
+
+/** Phone: the email and phone tiles. */
+function ReachTiles({ contact, t }: { contact: Contact; t: TFunction }) {
+  return (
+    <div className="flex items-center gap-1 md:hidden">
+      <ReachTile
+        shared={Boolean(contact.email)}
+        label={t(contact.email ? CELLS.emailShared : CELLS.emailNotShared)}
+        icon={Mail}
+        tone="bg-tone-mint text-tone-mint-foreground"
+      />
+      <ReachTile
+        shared={Boolean(contact.phone)}
+        label={t(contact.phone ? CELLS.phoneShared : CELLS.phoneNotShared)}
+        icon={Phone}
+        tone="bg-tone-sky text-tone-sky-foreground"
+      />
+    </div>
+  );
+}
+
+/** Email and phone, one line each, or "Not shared"; tiles on a phone card. */
 export function InfoCell({ contact, t }: { contact: Contact; t: TFunction }) {
+  return (
+    <>
+      <ReachTiles contact={contact} t={t} />
+      <div className="contents max-md:hidden">
+        <InfoLines contact={contact} t={t} />
+      </div>
+    </>
+  );
+}
+
+/** Email and phone, one line each, or "Not shared". */
+function InfoLines({ contact, t }: { contact: Contact; t: TFunction }) {
   if (!(contact.email || contact.phone)) return <Faint text={t(CELLS.notShared)} />;
   return (
     <div className="text-caption flex min-w-0 flex-col">
@@ -73,17 +140,42 @@ export function TagsCell({
   t: TFunction;
   tagTones: ReadonlyMap<string, Tone>;
 }) {
-  if (contact.tags.length === 0) return <Faint text={t(CELLS.none)} />;
+  if (contact.tags.length === 0) {
+    return (
+      <>
+        <span className="max-md:hidden">
+          <Faint text={t(CELLS.none)} />
+        </span>
+        <span className="text-caption md:hidden">
+          <Faint text={t(CELLS.noTags)} />
+        </span>
+      </>
+    );
+  }
+  // Two chips in the table, three on a phone card (audience.md › Cell formats).
   const rest = contact.tags.slice(2);
+  const phoneRest = contact.tags.slice(3);
   return (
-    <div className="flex min-w-0 items-center gap-1">
-      {contact.tags.slice(0, 2).map((tag) => (
-        <TagChip key={tag} tag={tag} tone={toneOfTag(tagTones, tag)} />
+    <div className="flex min-w-0 flex-wrap items-center gap-1">
+      {contact.tags.slice(0, 3).map((tag, index) => (
+        <TagChip
+          key={tag}
+          tag={tag}
+          tone={toneOfTag(tagTones, tag)}
+          className={index === 2 ? 'md:hidden' : undefined}
+        />
       ))}
       {rest.length > 0 ? (
-        <span title={rest.join(', ')}>
+        <span title={rest.join(', ')} className="max-md:hidden">
           <TonePill tone="neutral" size="sm">
             {t(CELLS.more, { count: rest.length })}
+          </TonePill>
+        </span>
+      ) : null}
+      {phoneRest.length > 0 ? (
+        <span title={phoneRest.join(', ')} className="md:hidden">
+          <TonePill tone="neutral" size="sm">
+            {t(CELLS.more, { count: phoneRest.length })}
           </TonePill>
         </span>
       ) : null}

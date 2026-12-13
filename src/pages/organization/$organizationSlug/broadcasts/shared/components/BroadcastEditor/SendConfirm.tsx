@@ -2,6 +2,7 @@ import { useTranslation } from 'react-i18next';
 
 import { ConfirmDialog } from '@/shared/components/ConfirmDialog/index.ts';
 import { useLocaleFormat } from '@/shared/hooks/useLocaleFormat/index.ts';
+import { Clock, Send } from '@/shared/icons/index.ts';
 
 import {
   BROADCASTS_KEYS,
@@ -66,6 +67,9 @@ export function SendConfirm({
           ? t(BROADCASTS_KEYS.editor.footer.sendNow)
           : t(BROADCASTS_KEYS.editor.footer.schedule)
       }
+      // The prototype's sticker: a clock (butter) to schedule, a plane (lavender) to send now.
+      icon={values.timing === 'now' ? Send : Clock}
+      iconTone={values.timing === 'now' ? 'lavender' : 'butter'}
       testIds={{ dialog: BROADCASTS_TEST_IDS.sendDialog }}
       onConfirm={onConfirm}
     />

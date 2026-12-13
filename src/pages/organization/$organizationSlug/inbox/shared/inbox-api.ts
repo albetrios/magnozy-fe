@@ -6,6 +6,8 @@ import type { InboxFilter } from '../inbox.search.ts';
 import {
   type Conversation,
   conversationChangesMetaSchema,
+  type ConversationContact,
+  conversationContactSchema,
   conversationSchema,
   type Message,
   messageSchema,
@@ -134,4 +136,63 @@ export async function retryReply(
     { idempotencyKey },
   );
   return messageSchema.parse(res.data);
+}
+
+/** The contact behind a conversation, as the thread's contact strip reads it. */
+export async function getConversationContact(
+  contactId: string,
+): Promise<ConversationContact> {
+  const res = await apiClient.get<unknown>(
+    `${API_BASE_PATH}/app/contacts/${encodeURIComponent(contactId)}`,
+  );
+  return conversationContactSchema.parse(res.data);
+}
+
+/**
+ * Marks it unread for the team again (inbox.md › ⋯ "Mark as unread").
+ * REPLACE_WITH_API: POST /api/v1/app/social/instagram/conversations/{id}/unread
+ * — meepzo-be has no such route yet (D32). Until it does, the fixture answers
+ * the conversation with one unread message; the caller writes it into the cache.
+ */
+export function markConversationUnread(
+  conversation: Conversation,
+): Promise<Conversation> {
+  return Promise.resolve({
+    ...conversation,
+    unread_count: Math.max(1, conversation.unread_count),
+  });
+}
+
+/**
+ * Sends a photo, video or file as a team reply (inbox.md › Attach menu).
+ * REPLACE_WITH_API: POST /api/v1/app/social/instagram/conversations/{id}/messages
+ * (multipart: `file`, answers the saved message) — meepzo-be's reply route
+ * takes text only. The fixture answers a sent attachment message.
+ */
+export function sendAttachment(
+  conversationId: string,
+  file: File,
+  kind: 'media' | 'file',
+): Promise<Message> {
+  const now = new Date().toISOString();
+  const mediaKind = file.type.startsWith('video') ? 'video' : 'image';
+  const messageKind = kind === 'media' ? mediaKind : 'file';
+  return Promise.resolve({
+    id: `fixture-attachment-${conversationId}-${now}`,
+    sender_type: 'team_member',
+    kind: messageKind,
+    text: null,
+    attachments: [{ type: kind === 'media' ? 'image' : 'file', url: null }],
+    reaction: null,
+    automation: null,
+    broadcast: null,
+    sent_by: null,
+    send_status: 'sent',
+    failure_reason: null,
+    is_edited: false,
+    is_unsent: false,
+    tap: null,
+    seen_at: null,
+    sent_at: now,
+  });
 }

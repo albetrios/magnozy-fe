@@ -1,5 +1,6 @@
 import { useTranslation } from 'react-i18next';
 
+import { formatAgo } from '@/lib/i18n/format-ago.ts';
 import { cn } from '@/lib/utils.ts';
 import type { Tone } from '@/shared/api/app/app-schema.ts';
 import { toneForLabel } from '@/shared/app/app-tone-label.ts';
@@ -52,7 +53,7 @@ function RecipientRow({
   onOpenChat: (conversationId: string) => void;
 }) {
   const { t } = useTranslation(BROADCASTS_NS);
-  const { formatRelativeTime } = useLocaleFormat();
+  const { formatNumber } = useLocaleFormat();
   const outcome = outcomeOf(recipient);
   const handle = handleOf(recipient);
   const reason = t(KEYS.reasons[reasonKeyOf(recipient.reason)]);
@@ -63,7 +64,7 @@ function RecipientRow({
   const when =
     outcome === 'waiting' || recipient.sent_at === null
       ? t(KEYS.outcomes.queue)
-      : formatRelativeTime(recipient.sent_at);
+      : formatAgo(recipient.sent_at, formatNumber);
   return (
     <li className="border-border flex items-center gap-3 border-t px-4 py-3 first:border-t-0">
       <PersonAvatar

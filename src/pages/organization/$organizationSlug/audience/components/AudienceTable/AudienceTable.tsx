@@ -2,6 +2,7 @@ import { useTable } from '@tanstack/react-table';
 import { type ReactNode, useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
 
+import { formatAgo } from '@/lib/i18n/format-ago.ts';
 import type { Tone } from '@/shared/api/app/app-schema.ts';
 import { DataTable, dataTableFeatures } from '@/shared/components/DataTable/index.ts';
 import type { DataTableBulkAction } from '@/shared/components/DataTableBulkBar/index.ts';
@@ -19,6 +20,13 @@ import {
   isColumnVisible,
   propertyColumnId,
 } from './audience-columns.tsx';
+
+/**
+ * A phone card (audience.md › Mobile behaviour): the contact and its last
+ * activity on top, the reach tiles and tags under the name.
+ */
+const PHONE_CARD_GRID =
+  'grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-x-2 gap-y-2';
 
 /**
  * The audience table (audience.md › Data display) on the shared DataTable:
@@ -64,17 +72,18 @@ export function AudienceTable({
   refreshing: boolean;
 }) {
   const { t } = useTranslation(AUDIENCE_NS);
-  const { formatRelativeTime, formatNumber } = useLocaleFormat();
+  const { formatNumber } = useLocaleFormat();
   const columns = useMemo(
     () =>
       audienceColumns({
         t,
-        formatRelativeTime: (iso) => formatRelativeTime(iso),
+        // The design's short "8m ago" / "2d ago" (audience.md › Cell formats).
+        formatRelativeTime: (iso) => formatAgo(iso, formatNumber),
         formatNumber,
         tagTones,
         properties,
       }),
-    [t, formatRelativeTime, formatNumber, tagTones, properties],
+    [t, formatNumber, tagTones, properties],
   );
   const data = useMemo(() => [...contacts], [contacts]);
   const table = useTable({
@@ -142,7 +151,10 @@ export function AudienceTable({
       fetchNextPage={fetchNextPage}
       refreshing={refreshing}
       rowHeight={60}
-      className="min-h-0 flex-1 rounded-2xl"
+      phoneLayout="regrid"
+      phoneGridClassName={PHONE_CARD_GRID}
+      // The design shows every row's checkbox, not only on hover (audience.md › Selection).
+      className="min-h-0 flex-1 rounded-2xl [&_[data-slot=checkbox]]:opacity-100"
     />
   );
 }

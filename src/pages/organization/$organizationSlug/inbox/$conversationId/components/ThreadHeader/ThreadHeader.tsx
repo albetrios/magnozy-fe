@@ -14,11 +14,19 @@ import {
 import { useCan } from '@/shared/hooks/useCan/index.ts';
 import { useMembers } from '@/shared/hooks/useMembers/index.ts';
 import { useMyMembershipId } from '@/shared/hooks/useMyMembership/index.ts';
-import { ChevronLeft, MoreHorizontal, Plus, User, X } from '@/shared/icons/index.ts';
+import {
+  ChevronLeft,
+  Mail,
+  MoreHorizontal,
+  Plus,
+  User,
+  X,
+} from '@/shared/icons/index.ts';
 
 import { INBOX_KEYS, INBOX_NS, INBOX_TEST_IDS } from '../../../inbox.constants.ts';
 import { assignmentOf, displayHandle } from '../../../shared/conversation-format.ts';
 import {
+  useMarkConversationUnread,
   useReleaseConversation,
   useTakeConversation,
 } from '../../../shared/hooks/useInbox/index.ts';
@@ -28,8 +36,9 @@ import { audienceContactHref } from '../../../shared/inbox-links.ts';
 /**
  * The thread header (inbox.md › Thread header): back (phones), avatar, handle,
  * who holds it, then "View in Audience" and Take / Take over / Unassign me.
- * On phones the actions fold into Take plus a ⋯ menu. "Mark as unread" is
- * hidden until meepzo-be has it (D32).
+ * On phones the actions fold into Take plus a ⋯ menu: View in Audience,
+ * Unassign me, and Mark as unread (a fixture until meepzo-be has it, D32),
+ * which closes the thread.
  */
 export function ThreadHeader({
   conversation,
@@ -47,6 +56,7 @@ export function ThreadHeader({
   const members = useMembers();
   const take = useTakeConversation();
   const release = useReleaseConversation();
+  const markUnread = useMarkConversationUnread();
   const handle = displayHandle(conversation);
   const assignment = assignmentOf(conversation, myMembershipId);
   const teammate =
@@ -177,6 +187,16 @@ export function ThreadHeader({
                 {t(INBOX_KEYS.thread.release)}
               </DropdownMenuItem>
             ) : null}
+            <DropdownMenuItem
+              data-testid={INBOX_TEST_IDS.markUnread}
+              onSelect={() => {
+                markUnread.mutate(conversation);
+                onBack();
+              }}
+            >
+              <Mail aria-hidden />
+              {t(INBOX_KEYS.thread.markUnread)}
+            </DropdownMenuItem>
           </DropdownMenuContent>
         </DropdownMenu>
       </div>

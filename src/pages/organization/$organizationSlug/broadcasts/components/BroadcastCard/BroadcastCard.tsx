@@ -1,6 +1,7 @@
 import type { ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 
+import { formatAgo } from '@/lib/i18n/format-ago.ts';
 import { cn } from '@/lib/utils.ts';
 import { TONE_CLASSES } from '@/shared/app/app-tones.ts';
 import { Button } from '@/shared/components/ui/button.tsx';
@@ -69,7 +70,7 @@ const ACTION_LABELS = {
 
 /** The card's formatters: `12 Dec 2026, 10:00`, `20 Nov`, `2d ago`. */
 function useCardFormat(): CardFormat {
-  const { formatDate, formatRelativeTime } = useLocaleFormat();
+  const { formatDate, formatNumber } = useLocaleFormat();
   return {
     dateTime: (iso) =>
       formatDate(iso, {
@@ -80,7 +81,7 @@ function useCardFormat(): CardFormat {
         minute: '2-digit',
       }),
     dayMonth: (iso) => formatDate(iso, { day: 'numeric', month: 'short' }),
-    ago: (iso) => formatRelativeTime(iso),
+    ago: (iso) => formatAgo(iso, formatNumber),
   };
 }
 
