@@ -94,6 +94,9 @@ export const BUILDER_KEYS = {
   ]),
   whereFilter: group('where.filter', ['aria', 'all', 'reels', 'carousels', 'photos']),
   whereMedia: (kind: 'post' | 'reel') => `where.media.${kind}`,
+  /** The (i) hint after "Someone comments on", per scope (prototype `jWhereDesc`). */
+  whereHint: (kind: 'any' | 'next' | 'between' | 'picked' | 'pick') =>
+    `where.hint.${kind}`,
   story: group('story', ['title', 'any', 'specific', 'storyId']),
   keywords: group('keywords', [
     'title',
@@ -192,7 +195,7 @@ export const BUILDER_KEYS = {
     'cancel',
     'save',
   ]),
-  tags: group('tags', ['title', 'help', 'placeholder', 'remove', 'yours', 'add']),
+  tags: group('tags', ['title', 'hint', 'help', 'placeholder', 'remove', 'yours', 'add']),
   seed: group('seed', [
     'helloText',
     'helloButton',
@@ -217,9 +220,15 @@ export const BUILDER_KEYS = {
     'playAria',
     'stopAria',
     'anyPost',
+    'nextPost',
+    'pickPost',
     'likes',
     'viewComments',
     'commenter',
+    'caption',
+    'commentAge',
+    'replyAge',
+    'reply',
     'publicReply',
     'addComment',
     'storyReply',

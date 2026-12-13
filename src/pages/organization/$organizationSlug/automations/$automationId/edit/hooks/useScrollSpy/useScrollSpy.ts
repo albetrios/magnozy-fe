@@ -35,9 +35,12 @@ export function useScrollSpy(
   });
 
   useEffect(() => {
-    const body = bodyRef.current;
-    if (!body) return;
-    const onScroll = () => {
+    // Listen on the document (capture: scroll does not bubble) and match the body there: the
+    // sheet's portal mounts the body after this effect runs, so `bodyRef.current` is still
+    // null on mount and a listener on it would never be attached.
+    const onScroll = (event: Event) => {
+      const body = bodyRef.current;
+      if (!body || event.target !== body) return;
       if (Date.now() < lockedUntil.current) return;
       const box = body.getBoundingClientRect();
       const sections = [...body.querySelectorAll<HTMLElement>('[data-step]')]
@@ -53,8 +56,8 @@ export function useScrollSpy(
         onSectionRef.current?.(step);
       }
     };
-    body.addEventListener('scroll', onScroll, { passive: true });
-    return () => body.removeEventListener('scroll', onScroll);
+    document.addEventListener('scroll', onScroll, { capture: true, passive: true });
+    return () => document.removeEventListener('scroll', onScroll, { capture: true });
   }, [bodyRef]);
 
   const lockTo = (step: BuilderStep | null) => {

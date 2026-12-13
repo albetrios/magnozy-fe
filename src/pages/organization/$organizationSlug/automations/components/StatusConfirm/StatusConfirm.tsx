@@ -11,6 +11,7 @@ import {
   AUTOMATIONS_TEST_IDS as IDS,
 } from '../../automations.constants.ts';
 import type { PendingAction } from '../../hooks/useRowActions/index.ts';
+import { notReadyReason } from './not-ready-reason.ts';
 
 /**
  * Props for the confirm a row action waits on: the pending action, the keep-follow-ups
@@ -60,7 +61,7 @@ export function StatusConfirm({
   let description: ReactNode = t(copy.body, { name });
   if (pending?.kind === 'notReady') {
     description = t(KEYS.confirm.notReady.body, {
-      reason: pending.problems.map((problem) => problem.message).join('. '),
+      reason: notReadyReason(pending.problems, t(KEYS.confirm.notReady.noKeywords)),
     });
   } else if (pending?.kind === 'pause') {
     description = (

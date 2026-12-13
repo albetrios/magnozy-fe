@@ -9,11 +9,13 @@ import {
   ImageIcon,
   MessageCircle,
   Mic,
+  MoreHorizontal,
   PenLine,
   Phone,
   Search,
   Send,
   Tag,
+  Video,
 } from '@/shared/icons/index.ts';
 
 import { BUILDER_KEYS as KEYS, BUILDER_NS } from '../../edit.constants.ts';
@@ -49,58 +51,78 @@ export interface PostScreenProps {
 /** The source screen of comment triggers: the post, their comment and your public reply. */
 export function PostScreen({ handle, postLabel, comment, reply }: PostScreenProps) {
   const { t } = useTranslation(BUILDER_NS);
+  const commenter = t(KEYS.preview.commenter);
   return (
-    <div className="-mx-3 flex flex-col gap-2 text-[0.8125rem]">
-      <div className="flex items-center gap-2 px-3">
-        <Avatar name={handle} className="ring-tone-blush ring-2 ring-offset-1" />
+    <div className="-mx-3 flex flex-col text-[0.8125rem]">
+      <div className="flex items-center gap-2 px-3 py-2">
+        <Avatar name={handle} className="ring-mark-instagram ring-2 ring-offset-1" />
         <div className="min-w-0 flex-1 leading-tight">
           <p className="truncate font-semibold">{handle}</p>
-          <p className="text-muted-foreground truncate text-[0.6875rem]">{postLabel}</p>
+          <p className="text-muted-foreground truncate text-[0.65625rem]">{postLabel}</p>
         </div>
+        <MoreHorizontal aria-hidden className="size-4.5" />
       </div>
       <div
         data-slot="preview-media"
-        className="from-tone-lavender-foreground/70 to-tone-blush flex aspect-square items-center justify-center bg-linear-to-br p-1"
+        className="from-mark-messenger to-count-unread flex aspect-square items-center justify-center bg-linear-to-br p-1"
       >
         <span className="border-background/70 text-background flex size-full items-center justify-center rounded-sm border border-dashed font-mono text-[0.75rem]">
           {t(KEYS.preview.yourPost)}
         </span>
       </div>
-      <div className="flex gap-3 px-3" aria-hidden>
+      <div className="flex items-center gap-3.5 px-3 py-2" aria-hidden>
         <Heart className="size-5" />
-        <MessageCircle className="size-5" />
+        <MessageCircle className="size-5 -scale-x-100" />
         <Send className="size-5" />
       </div>
-      <div className="flex flex-col gap-1.5 px-3">
+      <div className="flex flex-col px-3 pb-3 text-[0.78125rem]">
         <p className="font-semibold">{t(KEYS.preview.likes)}</p>
-        <p className="text-muted-foreground text-[0.75rem]">
+        <p className="mt-0.5 leading-snug">
+          <b>{handle}</b> {t(KEYS.preview.caption)}
+        </p>
+        <p className="text-muted-foreground mt-1.5 text-[0.75rem]">
           {t(KEYS.preview.viewComments)}
         </p>
         {comment ? (
-          <p
-            data-testid="builder-preview-comment"
-            className="border-primary/40 flex items-center gap-2 rounded-lg border border-dashed p-1.5"
-          >
-            <Avatar name={t(KEYS.preview.commenter)} className="bg-tone-peach" />
-            <span>
-              <b>@{t(KEYS.preview.commenter)}</b> “{comment}”
-            </span>
-          </p>
+          <div data-testid="builder-preview-comment" className="mt-2 flex gap-2">
+            <span
+              aria-hidden
+              data-slot="pill"
+              className="from-status-paused to-tone-peach-dot size-6.5 shrink-0 rounded-full bg-linear-to-br"
+            />
+            <div className="min-w-0 flex-1 leading-snug">
+              <p>
+                <b>@{commenter}</b> “{comment}”
+              </p>
+              <p className="text-muted-foreground mt-0.5 text-[0.6875rem]">
+                {t(KEYS.preview.commentAge)}{' '}
+                <span className="ms-2">{t(KEYS.preview.reply)}</span>
+              </p>
+            </div>
+            <Heart aria-hidden className="text-muted-foreground mt-1 size-3.5" />
+          </div>
         ) : null}
         {comment && reply ? (
-          <p
-            className="flex items-start gap-2 ps-7"
+          <div
+            className="ms-8.5 mt-2 flex gap-2"
             data-testid="builder-preview-public-reply"
           >
-            <Avatar name={handle} className="size-5" />
-            <span>
-              <b>{handle}</b> {reply}
-            </span>
-          </p>
+            <Avatar name={handle} className="size-5.5" />
+            <div className="min-w-0 flex-1 leading-snug">
+              <p>
+                <b>{handle}</b> <span className="text-info">@{commenter}</span> {reply}
+              </p>
+              <p className="text-muted-foreground mt-0.5 text-[0.6875rem]">
+                {t(KEYS.preview.replyAge)}{' '}
+                <span className="ms-2">{t(KEYS.preview.reply)}</span>
+              </p>
+            </div>
+          </div>
         ) : null}
-        <p className="text-muted-foreground border-t pt-2">
-          {t(KEYS.preview.addComment)}
-        </p>
+      </div>
+      <div className="flex items-center gap-2 border-t px-3 pt-2 pb-1">
+        <Avatar name={handle} className="size-6.5" />
+        <span className="text-muted-foreground flex-1">{t(KEYS.preview.addComment)}</span>
       </div>
     </div>
   );
@@ -233,6 +255,7 @@ function DmHeader({ name }: { name: string }) {
         </p>
       </div>
       <Phone className="size-4" aria-hidden />
+      <Video className="size-4.5" aria-hidden />
     </div>
   );
 }

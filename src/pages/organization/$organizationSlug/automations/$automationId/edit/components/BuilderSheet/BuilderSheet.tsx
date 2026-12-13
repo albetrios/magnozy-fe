@@ -32,6 +32,18 @@ import { ViewerBanner } from '../ViewerBanner/index.ts';
 import { BuilderHeader } from './BuilderHeader.tsx';
 
 /**
+ * The builder opens with focus on the sheet itself: the prototype shows the name as a plain
+ * heading (edit on click), never a ringed field, and its preview/timeline as they load.
+ */
+function focusSheet(event: Event) {
+  const surface = event.currentTarget;
+  if (!(surface instanceof HTMLElement)) return;
+  event.preventDefault();
+  if (!surface.hasAttribute('tabindex')) surface.setAttribute('tabindex', '-1');
+  surface.focus({ preventScroll: true });
+}
+
+/**
  * Props for the automation builder sheet: the saved automation (or a fresh draft), its
  * starting values, the connected account and the caller's write access.
  */
@@ -118,6 +130,7 @@ export function BuilderSheet(props: BuilderSheetProps) {
           size="wide"
           data-testid={IDS.sheet}
           aria-describedby={undefined}
+          onOpenAutoFocus={focusSheet}
           className="h-[min(92dvh,56.25rem)] overflow-clip max-md:h-dvh max-md:max-h-dvh! max-md:rounded-none! md:data-[vaul-drawer-direction=bottom]:max-h-[92dvh]"
         >
           {/* `overflow-clip`, not the sheet's `overflow-hidden`: a clipped box is no scroll
@@ -164,6 +177,7 @@ export function BuilderSheet(props: BuilderSheetProps) {
                   issue={issueText}
                   nameMissing={first?.key === 'name'}
                   flagged={tried}
+                  saveBlocked={first?.key === 'post'}
                   saving={saving}
                   canWrite={canWrite}
                   onClose={requestClose}

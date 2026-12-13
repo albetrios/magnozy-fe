@@ -1,6 +1,7 @@
 import type { Tone } from '@/shared/api/app/app-schema.ts';
 import {
   ArrowRight,
+  Brush,
   Camera,
   Compass,
   Hash,
@@ -10,8 +11,7 @@ import {
   Megaphone,
   MessageCircle,
   Radio,
-  ScrollText,
-  Sparkles,
+  Rows,
   Tag,
   Target,
   UserPlus,
@@ -186,9 +186,9 @@ export const START_OPTIONS: readonly StartOption[] = [
   scratch('dm_keyword', 'dms', 'dm_keyword', Mail),
   scratch('first_message', 'dms', 'first_message', MessageCircle),
   scratch('shared_post', 'dms', 'shared_post', ArrowRight),
-  scratch('starter_question', 'dms', 'starter_question', ScrollText),
+  scratch('starter_question', 'dms', 'starter_question', Rows),
   scratch('ref_link', 'dms', 'ref_link', Compass),
-  scratch('default_reply', 'dms', 'default_reply', Sparkles),
+  scratch('default_reply', 'dms', 'default_reply', Brush),
   scratch('tag_added', 'other', 'tag_added', Tag),
   scratch('tag_removed', 'other', 'tag_removed', Tag),
 ];

@@ -40,7 +40,8 @@ export function GettingStarted({ done, onStep, onTour, onHide }: GettingStartedP
       data-slot="card"
       className="bg-card border-foreground/80 mb-4 flex flex-col gap-3.5 rounded-3xl border-[1.5px] p-4"
     >
-      <div className="flex items-center gap-3">
+      {/* On a phone "Show me around" drops to its own full-width row under the title. */}
+      <div className="flex flex-wrap items-center gap-3">
         <span
           aria-hidden
           className="bg-tone-mint text-foreground flex size-8 flex-none items-center justify-center rounded-lg"
@@ -66,7 +67,7 @@ export function GettingStarted({ done, onStep, onTour, onHide }: GettingStartedP
           data-testid={IDS.gettingStartedTour}
           onClick={onTour}
           data-slot="pill"
-          className="hover:bg-foreground/8 min-h-9 rounded-full border px-3.5 text-[0.8125rem] font-semibold"
+          className="hover:bg-foreground/8 min-h-9 rounded-full border px-3.5 text-[0.8125rem] font-semibold max-sm:order-last max-sm:min-h-10 max-sm:basis-full"
         >
           {t(KEYS.gettingStarted.tour)}
         </button>

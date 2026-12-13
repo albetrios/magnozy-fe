@@ -12,6 +12,12 @@ import { PostPicker } from '../PostPicker/index.ts';
 import { type ScopeTile, ScopeTiles } from '../ScopeTiles/index.ts';
 import { type SectionHover, SectionShell } from '../SectionShell/index.ts';
 
+/** Which hint the (i) shows: the scope, or for one post whether it is picked yet. */
+function whereHintKind(scope: TargetScope, mediaId: string | null | undefined) {
+  if (scope !== 'specific') return scope;
+  return mediaId ? 'picked' : 'pick';
+}
+
 /** Props for the builder's "Someone comments on" section: the preview hover hand-off. */
 export interface WhereSectionProps {
   onHover?: SectionHover;
@@ -51,7 +57,12 @@ export function WhereSection({ onHover }: WhereSectionProps) {
     },
   ];
   return (
-    <SectionShell step="where" title={t(KEYS.where.title)} onHover={onHover}>
+    <SectionShell
+      step="where"
+      title={t(KEYS.where.title)}
+      hint={t(KEYS.whereHint(whereHintKind(scope, mediaId)))}
+      onHover={onHover}
+    >
       <ScopeTiles
         label={t(KEYS.where.title)}
         value={scope}

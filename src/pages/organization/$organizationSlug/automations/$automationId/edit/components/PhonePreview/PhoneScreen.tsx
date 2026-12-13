@@ -27,6 +27,13 @@ interface SourceScreenProps {
   showComment: boolean;
 }
 
+/** The post header's line under the handle: the scope, the picked post, or "Pick a post" (H:9299). */
+function postLabelOf(values: BuilderValues, t: (key: string) => string): string {
+  if (values.targetScope === 'next') return t(KEYS.preview.nextPost);
+  if (values.targetScope !== 'specific') return t(KEYS.preview.anyPost);
+  return values.targetMediaId || t(KEYS.preview.pickPost);
+}
+
 /** The source screen: the post with their comment, or the story with their reply. */
 function SourceScreen({ kind, values, name, words, showComment }: SourceScreenProps) {
   const { t } = useTranslation(BUILDER_NS);
@@ -34,7 +41,7 @@ function SourceScreen({ kind, values, name, words, showComment }: SourceScreenPr
   return (
     <PostScreen
       handle={name}
-      postLabel={values.targetMediaId || t(KEYS.preview.anyPost)}
+      postLabel={postLabelOf(values, t)}
       comment={showComment ? words : null}
       reply={values.publicReplyOn ? (values.publicReplies[0] ?? null) : null}
     />

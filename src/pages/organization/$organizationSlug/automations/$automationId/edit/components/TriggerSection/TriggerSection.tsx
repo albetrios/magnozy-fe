@@ -3,9 +3,10 @@ import { useTranslation } from 'react-i18next';
 
 import { cn } from '@/lib/utils.ts';
 import { TONE_CLASSES } from '@/shared/app/app-tones.ts';
-import { Play } from '@/shared/icons/index.ts';
+import { type AppIcon, Mail, Megaphone, Play } from '@/shared/icons/index.ts';
 import { notify } from '@/shared/notify/index.ts';
 
+import type { TriggerType } from '../../../../shared/automation-contracts.ts';
 import {
   AUTOMATIONS_NS,
   TRIGGER_COPY_KEYS,
@@ -21,6 +22,16 @@ import {
 import { useBuilderField } from '../../hooks/useBuilderField/index.ts';
 import { type SectionHover, SectionShell } from '../SectionShell/index.ts';
 import { AlsoStartFrom } from './AlsoStartFrom.tsx';
+
+/**
+ * The trigger card's own glyphs where the prototype's card differs from the list sticker
+ * (FW_FAMS opts: a comment is a megaphone, a DM keyword a mail, a Live comment a play).
+ */
+const CARD_ICON: Partial<Record<TriggerType, AppIcon>> = {
+  comment: Megaphone,
+  dm_keyword: Mail,
+  live_comment: Play,
+};
 
 /** Props for the builder's trigger section: the account handle and the preview hover hand-off. */
 export interface TriggerSectionProps {
@@ -38,7 +49,9 @@ export function TriggerSection({ handle, onHover }: TriggerSectionProps) {
   const { t: tList } = useTranslation(AUTOMATIONS_NS);
   const [trigger, setTrigger] = useBuilderField('triggerType');
   const [picking, setPicking] = useState(false);
-  const { tone, icon: Icon } = triggerLook(trigger);
+  const look = triggerLook(trigger);
+  const tone = look.tone;
+  const Icon = CARD_ICON[trigger] ?? look.icon;
 
   return (
     <SectionShell

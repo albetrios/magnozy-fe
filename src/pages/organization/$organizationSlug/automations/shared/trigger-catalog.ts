@@ -1,6 +1,7 @@
 import type { Tone } from '@/shared/api/app/app-schema.ts';
 import {
   ArrowRight,
+  Brush,
   Camera,
   Compass,
   Hash,
@@ -10,9 +11,8 @@ import {
   Megaphone,
   MessageCircle,
   Radio,
-  ScrollText,
+  Rows,
   Send,
-  Sparkles,
   Tag,
   Target,
 } from '@/shared/icons/index.ts';
@@ -39,6 +39,8 @@ const FAMILY_TONE: Record<TriggerFamily, Tone> = {
 export interface TriggerMeta {
   family: TriggerFamily;
   icon: LucideIcon;
+  /** The prototype's own sticker tint where it differs from the family's (FW_SUBS `bg`). */
+  tone?: Tone;
   /** The way to start reads keywords (its "Trigger words" section and keyword chips). */
   hasKeywords: boolean;
 }
@@ -56,9 +58,10 @@ export const TRIGGER_META: Record<TriggerType, TriggerMeta> = {
   dm_keyword: { family: 'dms', icon: Send, hasKeywords: true },
   first_message: { family: 'dms', icon: MessageCircle, hasKeywords: false },
   shared_post: { family: 'dms', icon: ArrowRight, hasKeywords: false },
-  starter_question: { family: 'dms', icon: ScrollText, hasKeywords: false },
+  starter_question: { family: 'dms', icon: Rows, tone: 'lavender', hasKeywords: false },
   ref_link: { family: 'dms', icon: Compass, hasKeywords: false },
-  default_reply: { family: 'dms', icon: Sparkles, hasKeywords: false },
+  // The prototype's broom (FW_SUBS.fallback) on a sky tile; Brush until the barrel has a broom.
+  default_reply: { family: 'dms', icon: Brush, tone: 'sky', hasKeywords: false },
   tag_added: { family: 'tags', icon: Tag, hasKeywords: false },
   tag_removed: { family: 'tags', icon: Tag, hasKeywords: false },
 };
@@ -74,5 +77,5 @@ export const COMMENT_TRIGGERS: readonly TriggerType[] = [
 /** The tone and icon of a way to start. */
 export function triggerLook(type: TriggerType): { tone: Tone; icon: LucideIcon } {
   const meta = TRIGGER_META[type];
-  return { tone: FAMILY_TONE[meta.family], icon: meta.icon };
+  return { tone: meta.tone ?? FAMILY_TONE[meta.family], icon: meta.icon };
 }

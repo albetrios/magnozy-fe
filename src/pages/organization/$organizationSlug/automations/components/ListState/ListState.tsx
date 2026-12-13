@@ -104,11 +104,11 @@ export function ListEmpty({ variant, title, body, action }: ListEmptyProps) {
     <div
       data-testid={IDS.empty}
       data-slot="card"
-      className="bg-card flex min-h-72 flex-col items-center justify-center gap-2 rounded-3xl border border-dashed px-6 py-12 text-center"
+      className="bg-card flex min-h-80 flex-col items-center justify-center gap-2 rounded-3xl border border-dashed px-6 py-14 text-center"
     >
       <span
         aria-hidden
-        className="bg-tone-butter text-foreground mb-2 flex size-13.5 -rotate-4 items-center justify-center rounded-lg [&_svg]:size-6"
+        className="bg-tone-butter text-foreground mb-2 flex size-15 -rotate-6 items-center justify-center rounded-xl [&_svg]:size-6.5"
       >
         <Icon />
       </span>

@@ -103,6 +103,7 @@ export function TagsSection({ onHover }: { onHover?: SectionHover }) {
     <SectionShell
       step="tags"
       title={t(KEYS.tags.title)}
+      hint={t(KEYS.tags.hint)}
       action={toggle}
       onHover={onHover}
     >

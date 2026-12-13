@@ -28,13 +28,16 @@ const KIND_ICON: Record<MediaKind, typeof Play> = {
   photo: ImageIcon,
 };
 
-/** The tiles' gradients, cycled (the prototype's colourful thumbnails, as theme tones). */
+/**
+ * The tiles' gradients, cycled: the prototype's vivid thumbnails (purple, pink-coral, blue,
+ * green, orange), drawn from the saturated semantic tokens, not the pale tones.
+ */
 const TILE_TONES = [
-  'from-tone-lavender-foreground/70 to-tone-lavender',
-  'from-tone-blush-foreground/60 to-tone-blush',
-  'from-tone-sky-foreground/60 to-tone-sky',
-  'from-tone-mint-foreground/60 to-tone-mint',
-  'from-tone-peach-foreground/60 to-tone-peach',
+  'from-link-hover to-mark-messenger',
+  'from-mark-instagram to-now-indicator',
+  'from-mark-facebook to-info',
+  'from-success to-switch-on',
+  'from-now-indicator to-warning',
 ] as const;
 
 /** Props for the post picker: the picked post's ID and its change handler. */
@@ -103,7 +106,7 @@ export function PostPicker({ value, onChange }: PostPickerProps) {
       <div
         role="radiogroup"
         aria-label={t(KEYS.where.pick)}
-        className="grid grid-cols-[repeat(auto-fill,minmax(4rem,1fr))] gap-2"
+        className="grid grid-cols-[repeat(auto-fill,minmax(4rem,4.5rem))] gap-2"
       >
         {media.map((item, index) => {
           const Icon = KIND_ICON[item.kind];

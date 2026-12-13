@@ -29,6 +29,11 @@ export interface BuilderFooterProps {
    * prototype keeps it grey until the first press).
    */
   flagged?: boolean;
+  /**
+   * The first problem blocks saving at all (One post with no post picked): the hint is red at
+   * once and Save is disabled, as in the prototype ("Select a post for this scope").
+   */
+  saveBlocked?: boolean;
   saving: boolean;
   /** Viewers see only Close (D8). */
   canWrite: boolean;
@@ -42,6 +47,18 @@ export interface BuilderFooterProps {
 function hintTone(blocked: boolean, status: BuilderFooterProps['status']): string {
   if (blocked) return 'text-destructive';
   return status === 'live' ? 'text-success' : 'text-muted-foreground';
+}
+
+/** Pure: the hint is red for a save-blocking problem at once, else once a press was tried. */
+function hintIsRed(state: {
+  saveBlocked: boolean;
+  flagged: boolean;
+  issue: string | null;
+  nameMissing: boolean;
+}): boolean {
+  return (
+    state.saveBlocked || (state.flagged && (state.issue !== null || state.nameMissing))
+  );
 }
 
 /**
@@ -73,6 +90,7 @@ export function BuilderFooter({
   issue,
   nameMissing = false,
   flagged = false,
+  saveBlocked = false,
   saving,
   canWrite,
   onClose,
@@ -112,7 +130,7 @@ export function BuilderFooter({
         data-testid={IDS.hint}
         className={cn(
           'min-w-0 flex-1 text-[0.8125rem] max-md:order-first max-md:basis-full',
-          hintTone(flagged && (issue !== null || nameMissing), status),
+          hintTone(hintIsRed({ saveBlocked, flagged, issue, nameMissing }), status),
         )}
       >
         {hint}
@@ -121,7 +139,7 @@ export function BuilderFooter({
         <Button
           type="button"
           data-testid={IDS.save}
-          disabled={saving}
+          disabled={saving || saveBlocked}
           aria-busy={saving}
           aria-disabled={nameMissing || undefined}
           onClick={onSave}

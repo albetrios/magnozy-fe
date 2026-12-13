@@ -55,6 +55,10 @@ function skippedKey(result: PickResult['result']): string {
     : KEYS.done.reasonNotShared;
 }
 
+/** Pure: whether the added accounts get their list — inline (onboarding) even for one (H:3343). */
+const listsAccounts = (count: number, inline: boolean) =>
+  count > 1 || (inline && count > 0);
+
 const nameOf = (item: PickResult) =>
   handleOf({ username: item.handle, providerAccountId: item.providerAccountId });
 
@@ -90,13 +94,18 @@ function DoneHero({ handle, count }: { handle: string; count: number }) {
   );
 }
 
-/** The added accounts in one card, each with its initials, "Connected" and (in the sheet) Open. */
+/**
+ * The added accounts in one card, each with its initials and "Connected" — in the sheet as a
+ * sub line with Open, inline (onboarding, H:3343) as a success chip at the row's end.
+ */
 function AddedList({
   handles,
   onOpen,
+  chip = false,
 }: {
   handles: readonly string[];
   onOpen?: () => void;
+  chip?: boolean;
 }) {
   const { t } = useTranslation(CONNECT_NS);
   return (
@@ -108,10 +117,21 @@ function AddedList({
             <span className="block text-[0.90625rem] font-bold break-words">
               {handle}
             </span>
-            <span className="text-muted-foreground block text-[0.78125rem]">
+            {chip ? null : (
+              <span className="text-muted-foreground block text-[0.78125rem]">
+                {t(KEYS.done.connected)}
+              </span>
+            )}
+          </span>
+          {chip ? (
+            <span
+              data-slot="pill"
+              className="bg-success-tint text-success inline-flex flex-none items-center gap-1 rounded-full px-2.5 py-0.5 text-xs font-semibold"
+            >
+              <Check aria-hidden className="size-3" />
               {t(KEYS.done.connected)}
             </span>
-          </span>
+          ) : null}
           {onOpen ? (
             <button
               type="button"
@@ -178,8 +198,12 @@ export function DoneStage({
           insightsAllowed={insightsAllowed}
         />
       ) : null}
-      {handles.length > 1 ? (
-        <AddedList handles={handles} onOpen={inline ? undefined : onOpen} />
+      {listsAccounts(handles.length, Boolean(inline)) ? (
+        <AddedList
+          handles={handles}
+          onOpen={inline ? undefined : onOpen}
+          chip={Boolean(inline)}
+        />
       ) : null}
       {notAdded > 0 ? (
         <div className="bg-muted/70 rounded-2xl px-4 py-3 text-[0.8125rem]">

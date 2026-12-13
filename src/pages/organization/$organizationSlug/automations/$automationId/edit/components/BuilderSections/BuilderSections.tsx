@@ -29,10 +29,10 @@ export interface BuilderSectionsProps {
 
 type Hover = BuilderSectionsProps['onHover'];
 
-const SECTION: Record<BuilderStep, (onHover: Hover) => ReactNode> = {
+const SECTION: Record<BuilderStep, (onHover: Hover, extra?: ReactNode) => ReactNode> = {
   where: (onHover) => <WhereSection onHover={onHover} />,
   story: (onHover) => <StorySection onHover={onHover} />,
-  keywords: (onHover) => <KeywordsSection onHover={onHover} />,
+  keywords: (onHover, extra) => <KeywordsSection onHover={onHover} extra={extra} />,
   questions: (onHover) => <QuestionsSection onHover={onHover} />,
   refCode: (onHover) => <RefCodeSection onHover={onHover} />,
   publicReply: (onHover) => <PublicReplySection onHover={onHover} />,
@@ -60,14 +60,18 @@ const WINDOW_AFTER: readonly BuilderStep[] = [
 export function BuilderSections({ steps, handle, now, onHover }: BuilderSectionsProps) {
   const anchor = steps.filter((step) => WINDOW_AFTER.includes(step)).at(-1);
   const windowRow = <WindowSection now={now} />;
+  // After the keywords the window is a row inside that step, as in the prototype (`jSched.inKw`).
+  const inKeywords = anchor === 'keywords';
   return (
     <div>
       <TriggerSection handle={handle} onHover={onHover} />
       {anchor ? null : windowRow}
       {steps.map((step) => (
         <Fragment key={step}>
-          {SECTION[step](onHover)}
-          {step === anchor ? windowRow : null}
+          {step === 'keywords' && inKeywords
+            ? SECTION.keywords(onHover, <WindowSection now={now} inline />)
+            : SECTION[step](onHover)}
+          {step === anchor && !inKeywords ? windowRow : null}
         </Fragment>
       ))}
     </div>

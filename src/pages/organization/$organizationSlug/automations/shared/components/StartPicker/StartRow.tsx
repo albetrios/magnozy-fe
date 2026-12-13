@@ -46,7 +46,7 @@ export function StartRow({ option, index, onPick }: StartRowProps) {
       <span
         aria-hidden
         className={cn(
-          'flex size-8 flex-none items-center justify-center rounded-lg',
+          'flex size-8 flex-none items-center justify-center rounded-md',
           index % 2 === 0 ? '-rotate-5' : 'rotate-4',
           'text-foreground',
           TONE_CLASSES[option.tone ?? PLACE_LOOK[option.place].tone].bg,

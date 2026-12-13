@@ -1,14 +1,8 @@
 import { useId, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
-import {
-  ResponsiveDialog,
-  ResponsiveDialogBody,
-  ResponsiveDialogContent,
-  ResponsiveDialogFooter,
-  ResponsiveDialogTitle,
-} from '@/shared/components/ResponsiveDialog/index.ts';
 import { Button } from '@/shared/components/ui/button.tsx';
+import { Dialog, DialogContent, DialogTitle } from '@/shared/components/ui/dialog.tsx';
 import { Input } from '@/shared/components/ui/input.tsx';
 
 import { BUILDER_KEYS as KEYS, BUILDER_NS } from '../../edit.constants.ts';
@@ -27,7 +21,8 @@ export interface LinkDialogProps {
 
 /**
  * "Add link button" / "Edit link button" (the prototype's dialog): "Button label" (≤ 20) and
- * "URL", which must be a full `https://` address (D36); Cancel · Save link.
+ * "URL", which must be a full `https://` address (D36); Cancel · Save link. A centred dialog
+ * on every width, phones included, as the prototype draws it (not the phone bottom sheet).
  */
 export function LinkDialog({ initial, open, onOpenChange, onSave }: LinkDialogProps) {
   const { t } = useTranslation(BUILDER_NS);
@@ -48,12 +43,12 @@ export function LinkDialog({ initial, open, onOpenChange, onSave }: LinkDialogPr
   };
 
   return (
-    <ResponsiveDialog open={open} onOpenChange={onOpenChange}>
-      <ResponsiveDialogContent className="sm:max-w-105">
-        <ResponsiveDialogTitle>
+    <Dialog open={open} onOpenChange={onOpenChange}>
+      <DialogContent aria-describedby={undefined} className="sm:max-w-105">
+        <DialogTitle>
           {initial ? t(KEYS.link.editTitle) : t(KEYS.link.addTitle)}
-        </ResponsiveDialogTitle>
-        <ResponsiveDialogBody>
+        </DialogTitle>
+        <div data-slot="dialog-body" className="min-h-0">
           {/* noValidate: the `type="url"` field would otherwise stop the submit with the
               browser's own bubble, before the D36 https message can show. */}
           <form
@@ -102,16 +97,19 @@ export function LinkDialog({ initial, open, onOpenChange, onSave }: LinkDialogPr
               </p>
             ) : null}
           </form>
-        </ResponsiveDialogBody>
-        <ResponsiveDialogFooter>
+        </div>
+        <div
+          data-slot="dialog-footer"
+          className="flex flex-wrap items-center justify-end gap-2"
+        >
           <Button type="button" variant="outline" onClick={() => onOpenChange(false)}>
             {t(KEYS.link.cancel)}
           </Button>
           <Button type="submit" form={errorId + '-form'} data-testid="builder-link-save">
             {t(KEYS.link.save)}
           </Button>
-        </ResponsiveDialogFooter>
-      </ResponsiveDialogContent>
-    </ResponsiveDialog>
+        </div>
+      </DialogContent>
+    </Dialog>
   );
 }

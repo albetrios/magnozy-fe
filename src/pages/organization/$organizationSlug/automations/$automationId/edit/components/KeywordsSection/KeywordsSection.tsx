@@ -1,4 +1,4 @@
-import { useId, useState } from 'react';
+import { type ReactNode, useId, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
 import { cn } from '@/lib/utils.ts';
@@ -118,7 +118,14 @@ function TryIt({ keywords }: { keywords: readonly string[] }) {
  * trigger's colour (≤ 50, duplicates refused with a toast), the "Enter" cap and the AI button,
  * "Often used", and the "Try it" row; "Answer any message" above it.
  */
-export function KeywordsSection({ onHover }: { onHover?: SectionHover }) {
+export function KeywordsSection({
+  onHover,
+  extra,
+}: {
+  onHover?: SectionHover;
+  /** A row at the end of the step (the date window, when it follows the keywords). */
+  extra?: ReactNode;
+}) {
   const { t } = useTranslation(BUILDER_NS);
   const [trigger] = useBuilderField('triggerType');
   const [keywords, setKeywords] = useBuilderField('keywords');
@@ -134,12 +141,17 @@ export function KeywordsSection({ onHover }: { onHover?: SectionHover }) {
       help={t(KEYS.keywords.help)}
       onHover={onHover}
     >
-      <SwitchRow
-        label={t(KEYS.keywords.anything)}
-        checked={anything}
-        onCheckedChange={setAnything}
-        testId="builder-anything"
-      />
+      {/* The prototype's step is the keyword card alone: no words already answers any message
+          (meepzo-be, D176). The switch shows only for an automation saved as "answer any
+          message", so it can be turned back to words. */}
+      {anything ? (
+        <SwitchRow
+          label={t(KEYS.keywords.anything)}
+          checked={anything}
+          onCheckedChange={setAnything}
+          testId="builder-anything"
+        />
+      ) : null}
       {anything ? null : (
         <div
           data-slot="card"
@@ -187,6 +199,7 @@ export function KeywordsSection({ onHover }: { onHover?: SectionHover }) {
           />
         </div>
       ) : null}
+      {extra}
     </SectionShell>
   );
 }

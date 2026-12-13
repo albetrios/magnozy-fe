@@ -87,10 +87,11 @@ export function AccountRow({ account, ticked, onToggle }: AccountRowProps) {
       ? null
       : t(KEYS.choose.followers, {
           count: account.followers,
+          // The prototype's "12k" / "3.8k": the English compact thousands in lower case.
           followers: formatNumber(account.followers, {
             notation: 'compact',
             maximumFractionDigits: 1,
-          }),
+          }).replace(/(\d)K$/u, '$1k'),
         });
   const sub = [account.displayName, followers].filter(Boolean).join(' · ');
   return (
@@ -141,7 +142,7 @@ export function AccountRow({ account, ticked, onToggle }: AccountRowProps) {
       <span
         aria-hidden
         className={cn(
-          'border-border-strong flex size-5.5 flex-none items-center justify-center rounded-sm border-[1.5px]',
+          'border-border-strong flex size-5.5 flex-none items-center justify-center rounded-xs border-[1.5px]',
           ticked && 'bg-primary border-primary text-primary-foreground',
           here && 'bg-muted-foreground text-background border-transparent',
           elsewhere && 'bg-muted border-transparent',

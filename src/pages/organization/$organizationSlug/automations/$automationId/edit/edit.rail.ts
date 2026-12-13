@@ -1,9 +1,10 @@
 import {
+  type AppIcon,
   Camera,
   Compass,
   Hand,
   Hash,
-  ImageIcon,
+  InstagramMark,
   Mail,
   MessageSquareReply,
   ScrollText,
@@ -54,8 +55,9 @@ export function railSteps(trigger: TriggerType): BuilderStep[] {
 }
 
 /** The icon of each step, on the rail and on its section. */
-export const STEP_ICON: Record<BuilderStep, typeof Tag> = {
-  where: ImageIcon,
+export const STEP_ICON: Record<BuilderStep, AppIcon> = {
+  // The prototype's outline Instagram glyph (H:3856).
+  where: InstagramMark,
   story: Camera,
   keywords: Hash,
   questions: ScrollText,

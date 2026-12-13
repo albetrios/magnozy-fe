@@ -1,6 +1,7 @@
 import { useFormContext } from 'react-hook-form';
 import { useTranslation } from 'react-i18next';
 
+import { cn } from '@/lib/utils.ts';
 import { Input } from '@/shared/components/ui/input.tsx';
 import { Clock } from '@/shared/icons/index.ts';
 
@@ -13,11 +14,17 @@ import type { BuilderValues } from '../../edit.contracts.ts';
 import { windowIssue } from '../../edit.validation.ts';
 import { useBuilderField } from '../../hooks/useBuilderField/index.ts';
 import { Field } from '../Field/index.ts';
+import { SectionHint } from '../SectionShell/index.ts';
 import { SwitchRow } from '../SwitchRow/index.ts';
 
 /** Props for the date window row: when the sheet opened ("already ended" is judged against it). */
 export interface WindowSectionProps {
   now: number;
+  /**
+   * A row inside the keyword step (the prototype's `jSched.inKw`): a dashed rule above, a
+   * muted clock tile and the (i) hint, no card of its own.
+   */
+  inline?: boolean;
 }
 
 /**
@@ -25,7 +32,7 @@ export interface WindowSectionProps {
  * a clock tile, the switch, then the two dates and the four window rules inline
  * (C-product §2.3 #6–7).
  */
-export function WindowSection({ now }: WindowSectionProps) {
+export function WindowSection({ now, inline = false }: WindowSectionProps) {
   const { t } = useTranslation(BUILDER_NS);
   const { register } = useFormContext<BuilderValues>();
   const [windowOn, setWindowOn] = useBuilderField('windowOn');
@@ -36,20 +43,31 @@ export function WindowSection({ now }: WindowSectionProps) {
   return (
     <section
       data-testid={IDS.window}
-      data-slot="card"
-      className="bg-card mt-4 flex flex-col gap-3 rounded-2xl border p-3"
+      data-slot={inline ? undefined : 'card'}
+      className={cn(
+        'flex flex-col gap-3',
+        inline
+          ? 'border-border mt-1 border-t border-dashed pt-2'
+          : 'bg-card mt-4 rounded-2xl border p-3',
+      )}
     >
-      <div className="flex items-start gap-3">
+      <div className={cn('flex gap-3', inline ? 'items-center' : 'items-start')}>
         <span
           aria-hidden
-          className="bg-tone-butter text-tone-butter-foreground flex size-9 flex-none items-center justify-center rounded-xl"
+          className={cn(
+            'flex flex-none items-center justify-center',
+            inline
+              ? 'bg-muted text-muted-foreground size-7.5 rounded-sm'
+              : 'bg-tone-butter text-tone-butter-foreground size-9 rounded-xl',
+          )}
         >
           <Clock className="size-4" />
         </span>
         <div className="min-w-0 flex-1">
           <SwitchRow
             label={t(KEYS.window.label)}
-            help={t(KEYS.window.tip)}
+            help={inline ? undefined : t(KEYS.window.tip)}
+            badge={inline ? <SectionHint text={t(KEYS.window.switchAria)} /> : undefined}
             checked={windowOn}
             onCheckedChange={setWindowOn}
             testId="builder-window-switch"

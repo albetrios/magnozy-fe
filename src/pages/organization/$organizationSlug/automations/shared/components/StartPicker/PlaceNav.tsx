@@ -75,7 +75,7 @@ export function PlaceNav({ place, panelId, onPlace }: PlaceNavProps) {
             <span
               aria-hidden
               className={cn(
-                'flex size-6.5 flex-none items-center justify-center rounded-lg md:size-7.5',
+                'flex size-6.5 flex-none items-center justify-center rounded-sm md:size-7.5',
                 TONE_CLASSES[tone].surface,
               )}
             >

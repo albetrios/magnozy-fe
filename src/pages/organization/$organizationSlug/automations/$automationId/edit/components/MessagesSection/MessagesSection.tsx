@@ -55,7 +55,12 @@ export function MessagesSection({ onHover }: { onHover?: SectionHover }) {
   };
 
   return (
-    <SectionShell step="messages" title={t(KEYS.messages.title)} onHover={onHover}>
+    <SectionShell
+      step="messages"
+      title={t(KEYS.messages.title)}
+      tag={t(KEYS.messages.always)}
+      onHover={onHover}
+    >
       {fields.map((field, index) =>
         field.kind === 'text' ? (
           <MessageCard
