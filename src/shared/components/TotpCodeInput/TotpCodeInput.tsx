@@ -36,11 +36,12 @@ export interface TotpCodeInputProps {
 /**
  * One sign-in box: 60px tall, 1.5px edge, the display face at 26px. Filled boxes
  * take the lilac fill (`accent`, prototype --pri-soft) and the deep lilac edge
- * (`ring`, --pri-deep); the focused box the deep edge; an invalid row the danger edge,
- * filled or not.
+ * (`ring`, --pri-deep); the focused box the deep edge and the prototype's 2px
+ * `pri-deep` outline 2px off it (D174, H:259 — no halo); an invalid row the
+ * danger edge, filled or not.
  */
 const BOX_SLOT_CLASS =
-  'border-border bg-card font-heading h-15 min-w-0 flex-1 rounded-lg border-[1.5px] text-[26px] font-extrabold shadow-none transition-[border-color,background-color] duration-150 first:rounded-lg first:border-[1.5px] last:rounded-lg data-[active=true]:border-ring data-[active=true]:bg-card data-[active=true]:ring-accent data-[active=true]:ring-[3px] data-[filled=true]:border-ring data-[filled=true]:bg-accent aria-invalid:border-destructive data-[active=true]:aria-invalid:border-destructive data-[filled=true]:aria-invalid:border-destructive';
+  'border-border bg-card font-heading h-15 min-w-0 flex-1 rounded-lg border-[1.5px] text-[26px] font-extrabold shadow-none transition-[border-color,background-color] duration-150 first:rounded-lg first:border-[1.5px] last:rounded-lg data-[active=true]:border-ring data-[active=true]:bg-card data-[active=true]:ring-0 data-[active=true]:outline-2 data-[active=true]:outline-offset-2 data-[active=true]:outline-solid data-[active=true]:outline-ring data-[filled=true]:border-ring data-[filled=true]:bg-accent aria-invalid:border-destructive data-[active=true]:aria-invalid:border-destructive data-[filled=true]:aria-invalid:border-destructive';
 
 /**
  * Six-character OTP entry — shadcn Input OTP with 3+3 grouping, paste support,

@@ -18,6 +18,8 @@ interface TableWindowOptions<TItem extends { id: string }> {
   sentinelRef: RefObject<HTMLDivElement | null>;
   virtualizeAbove: number;
   rowHeight: number;
+  /** Space between entries (the phone's separate cards); default 0. */
+  gap?: number;
   hasNextPage: boolean;
   isFetchingNextPage: boolean;
   fetchNextPage: (() => void) | undefined;
@@ -50,6 +52,7 @@ export function useTableWindow<TItem extends { id: string }>({
   sentinelRef,
   virtualizeAbove,
   rowHeight,
+  gap = 0,
   hasNextPage,
   isFetchingNextPage,
   fetchNextPage,
@@ -67,6 +70,7 @@ export function useTableWindow<TItem extends { id: string }>({
     // The first render draws a window before the scroller is measured.
     initialRect: { width: 0, height: rowHeight * OVERSCAN },
     overscan: OVERSCAN,
+    gap,
     enabled: virtualizing,
     getItemKey: (index) => items[index]?.id ?? index,
   });

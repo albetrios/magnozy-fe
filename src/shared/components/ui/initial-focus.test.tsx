@@ -2,7 +2,11 @@ import { render, screen } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import { Button } from './button.tsx';
-import { designInitialFocus, focusDesignInitial } from './initial-focus.ts';
+import {
+  designInitialFocus,
+  focusDesignInitial,
+  markOpenFocus,
+} from './initial-focus.ts';
 
 function surfaceOf(children: React.ReactNode) {
   render(<div data-testid="surface">{children}</div>);
@@ -75,5 +79,30 @@ describe('designInitialFocus (the design focus manager)', () => {
     expect(event.defaultPrevented).toBe(true);
     expect(surface).toHaveAttribute('tabindex', '-1');
     expect(surface).toHaveFocus();
+  });
+});
+
+describe('markOpenFocus', () => {
+  it('keeps the mark when focus comes straight back, drops it when focus moves on', () => {
+    vi.useFakeTimers();
+    render(
+      <>
+        <button type="button">Cancel</button>
+        <button type="button">Trigger</button>
+      </>,
+    );
+    const cancel = screen.getByRole('button', { name: 'Cancel' });
+    const trigger = screen.getByRole('button', { name: 'Trigger' });
+    cancel.focus();
+    markOpenFocus(cancel);
+    // A closing menu steals focus, the dialog's trap hands it back.
+    trigger.focus();
+    cancel.focus();
+    vi.runAllTimers();
+    expect(cancel).toHaveAttribute('data-open-focus');
+    trigger.focus();
+    vi.runAllTimers();
+    expect(cancel).not.toHaveAttribute('data-open-focus');
+    vi.useRealTimers();
   });
 });

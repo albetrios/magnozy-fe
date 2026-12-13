@@ -18,3 +18,12 @@ export function fieldTextSize(className: string | undefined): string {
     ? DEFAULT_FIELD_TEXT
     : '';
 }
+
+/**
+ * A text field's focus, as the prototype draws it (D174; `[data-fw-root]
+ * :focus-visible`, H:259, with the field's `style-focus`, H:3258): the edge
+ * turns `pri-deep` (`ring`) and a 2px `pri-deep` outline sits 2px off it —
+ * no halo. An invalid field keeps the ring; its red helper text carries the error.
+ */
+export const FIELD_FOCUS_CLASS =
+  'focus-visible:border-ring focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-solid focus-visible:outline-ring';
