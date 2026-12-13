@@ -168,6 +168,7 @@
       "subscription": {
         "changePlanFailed": "Impossible de changer de forfait",
         "changePlanSuccess": "Passage au forfait {{plan}}",
+        "changePlanSuccessYearly": "You're on {{plan}}, billed yearly.",
         "paymentSetupFailed": "Forfait modifié, mais l'étape de paiement n'a pas pu démarrer. Rouvre la facturation pour la terminer.",
         "cancelSuccess": "L'abonnement prendra fin à la fin de la période",
         "resumeSuccess": "Abonnement repris"

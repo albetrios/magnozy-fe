@@ -4,9 +4,9 @@ import { useTranslation } from 'react-i18next';
 import { AUTH_KEYS, AUTH_NS } from '@/shared/auth/auth-shell.constants.ts';
 import { CreateOrganizationDialog } from '@/shared/components/CreateOrganizationDialog/index.ts';
 import { EmptyState } from '@/shared/components/EmptyState/index.ts';
+import { PublicThemeToggle } from '@/shared/components/PublicFrame/index.ts';
 import { SkeletonBar } from '@/shared/components/SkeletonRows/index.ts';
 import { StatusLayout } from '@/shared/components/StatusLayout/index.ts';
-import { ThemeModeToggle } from '@/shared/components/ThemeModeToggle/index.ts';
 import { Button } from '@/shared/components/ui/button.tsx';
 import { Input } from '@/shared/components/ui/input.tsx';
 import { SectionErrorBoundary } from '@/shared/components/WidgetErrorBoundary/index.ts';
@@ -178,10 +178,7 @@ export function WorkspacesPage() {
   const onlyInvited = invited && workspaces !== undefined && workspaces.length === 0;
 
   return (
-    <StatusLayout
-      testId="organization-page"
-      controls={<ThemeModeToggle surface="frame" />}
-    >
+    <StatusLayout testId="organization-page" controls={<PublicThemeToggle />}>
       <div
         data-slot="card"
         className="bg-card border-border animate-rise flex w-full max-w-110 flex-col gap-5 rounded-4xl border p-7"

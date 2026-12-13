@@ -3,7 +3,7 @@ import { useTranslation } from 'react-i18next';
 
 import { TONE_CLASSES } from '@/shared/app/app-tones.ts';
 import { Spinner } from '@/shared/components/ui/spinner.tsx';
-import { InstagramGlyph, Zap } from '@/shared/icons/index.ts';
+import { InstagramMark, Zap } from '@/shared/icons/index.ts';
 import type { OnboardingGoal } from '@/shared/store/useOnboardingStore/index.ts';
 
 import { asList } from '../../hooks/useOnboardingWizard/index.ts';
@@ -105,7 +105,7 @@ export function FirstAutomationStep({
           </span>
         </div>
         <p className="text-muted-foreground mt-3 flex items-center gap-1.5 text-[0.78125rem]">
-          <InstagramGlyph aria-hidden className="size-3.5" />
+          <InstagramMark aria-hidden className="text-mark-instagram size-3.5" />
           {words.length > 0
             ? t(KEYS.first.on, { handle: account, words: words.join(', ') })
             : t(KEYS.first.onAny, { handle: account })}
@@ -119,7 +119,7 @@ export function FirstAutomationStep({
           aria-disabled={working}
           aria-busy={busy === 'live'}
           onClick={() => (working ? undefined : onGoLive())}
-          className="bg-tone-butter text-tone-butter-foreground border-hard focus-visible:outline-link flex min-h-13 w-full items-center justify-center gap-2 rounded-lg border-[1.5px] px-4 text-[0.9375rem] font-bold shadow-(--elevation-hard) focus-visible:outline-2 focus-visible:outline-offset-3 aria-disabled:cursor-progress"
+          className="bg-tone-butter text-tone-butter-foreground border-hard focus-visible:outline-link focus-visible:bg-tone-butter! focus-visible:text-tone-butter-foreground! flex min-h-13 w-full items-center justify-center gap-2 rounded-lg border-[1.5px] px-4 text-[0.9375rem] font-bold shadow-(--elevation-hard) focus-visible:outline-2 focus-visible:outline-offset-3 aria-disabled:cursor-progress"
         >
           {busy === 'live' ? (
             <Spinner aria-hidden className="size-4" />

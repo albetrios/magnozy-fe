@@ -32,8 +32,8 @@ describe('PublicFrame', () => {
     // The logo where the organization header draws it — the wordmark shown at every width.
     const logo = within(frame).getByRole('img', { name: PRODUCT_NAME });
     expect(logo).toHaveAttribute('data-testid', 'brand-logo');
-    expect(within(logo).getByTestId('product-wordmark').parentElement).toHaveClass(
-      'inline-flex',
+    expect(within(logo).getByTestId('public-logo-wordmark')).toHaveTextContent(
+      PRODUCT_NAME.toLowerCase(),
     );
     expect(
       within(screen.getByTestId('public-frame-controls')).getByRole('button'),

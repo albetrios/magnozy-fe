@@ -52,8 +52,9 @@ describe('InviteCard', () => {
       screen.getByText('Jane invited you to join Studio Collective as Editor.'),
     ).toBeInTheDocument();
     expect(screen.getByTestId('accept-invite-role')).toHaveTextContent('Editor role');
+    // Focus lands on the heading, so the primary arrives at rest (no focus fill).
+    expect(screen.getByTestId('accept-invite-title')).toHaveFocus();
     const accept = screen.getByTestId('accept-invite-primary');
-    expect(accept).toHaveFocus();
     await userEvent.click(accept);
     await userEvent.click(screen.getByTestId('accept-invite-decline'));
     expect(handlers.accept).toHaveBeenCalledTimes(1);

@@ -3,13 +3,13 @@ import { useTranslation } from 'react-i18next';
 
 import { ERRORS_KEYS, ERRORS_NS } from '@/lib/i18n/errors.constants.ts';
 import { organizationPicker } from '@/lib/routes/index.ts';
+import { PublicThemeToggle } from '@/shared/components/PublicFrame/index.ts';
 import { settingsHash } from '@/shared/components/SettingsModal/settings-hash-grammar.ts';
 import {
   StatusAction,
   StatusLayout,
   StatusMood,
 } from '@/shared/components/StatusLayout/index.ts';
-import { ThemeModeToggle } from '@/shared/components/ThemeModeToggle/index.ts';
 import { useCan } from '@/shared/hooks/useCan/index.ts';
 
 import { PAUSED_TEST_IDS, SUPPORT_EMAIL } from './paused.constants.ts';
@@ -26,7 +26,7 @@ export function PausedPage() {
   const canBill = useCan({ permission: 'subscription:manage' });
 
   return (
-    <StatusLayout testId="suspended-page" controls={<ThemeModeToggle surface="frame" />}>
+    <StatusLayout testId="suspended-page" controls={<PublicThemeToggle />}>
       <div className="flex w-full flex-col items-center gap-4">
         <StatusMood
           mood="paused"

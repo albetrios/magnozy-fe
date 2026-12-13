@@ -2,8 +2,8 @@ import { Link } from '@tanstack/react-router';
 import { useEffect, useRef } from 'react';
 import { useTranslation } from 'react-i18next';
 
+import { PublicThemeToggle } from '@/shared/components/PublicFrame/index.ts';
 import { StatusAction, StatusLayout } from '@/shared/components/StatusLayout/index.ts';
-import { ThemeModeToggle } from '@/shared/components/ThemeModeToggle/index.ts';
 import { ArrowLeft } from '@/shared/icons/index.ts';
 
 import {
@@ -27,10 +27,7 @@ export function CallbackErrorPage() {
   }, []);
 
   return (
-    <StatusLayout
-      testId="callback-error-page"
-      controls={<ThemeModeToggle surface="frame" />}
-    >
+    <StatusLayout testId="callback-error-page" controls={<PublicThemeToggle />}>
       <div
         data-testid={CALLBACK_ERROR_TEST_IDS.content}
         className="animate-rise flex w-full max-w-100 flex-col items-center text-center"

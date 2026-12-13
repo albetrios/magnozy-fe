@@ -1,7 +1,6 @@
 import { Outlet } from '@tanstack/react-router';
 
-import { PublicFrame } from '@/shared/components/PublicFrame/index.ts';
-import { ThemeModeToggle } from '@/shared/components/ThemeModeToggle/index.ts';
+import { PublicFrame, PublicThemeToggle } from '@/shared/components/PublicFrame/index.ts';
 import { WorkspaceSwitchOverlay } from '@/shared/components/WorkspaceSwitchOverlay/index.ts';
 
 /**
@@ -32,7 +31,7 @@ export function PublicLayout() {
       <PublicFrame
         testId="public-layout"
         mainId="public-main-content"
-        controls={<ThemeModeToggle surface="frame" />}
+        controls={<PublicThemeToggle />}
       >
         <Outlet />
       </PublicFrame>

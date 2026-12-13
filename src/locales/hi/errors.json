@@ -168,6 +168,7 @@
       "subscription": {
         "changePlanFailed": "प्लान नहीं बदला जा सका",
         "changePlanSuccess": "{{plan}} प्लान पर स्विच किया गया",
+        "changePlanSuccessYearly": "You're on {{plan}}, billed yearly.",
         "paymentSetupFailed": "योजना बदल गई, लेकिन भुगतान चरण शुरू नहीं हो सका। इसे पूरा करने के लिए बिलिंग फिर से खोलें।",
         "cancelSuccess": "सदस्यता अवधि समाप्त होने पर बंद हो जाएगी",
         "resumeSuccess": "सदस्यता फिर से शुरू की गई"

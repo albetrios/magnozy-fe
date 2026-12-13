@@ -30,7 +30,7 @@ import { apiErrorReasonOf } from '@/shared/errors/HttpError.ts';
 import { mapFrontendError } from '@/shared/errors/map-frontend-error.ts';
 import { FormError } from '@/shared/forms/FormError/index.ts';
 import { useCooldownClock } from '@/shared/hooks/useCooldownClock/index.ts';
-import { ArrowLeft, ArrowRight } from '@/shared/icons/index.ts';
+import { ArrowRight, ChevronLeft } from '@/shared/icons/index.ts';
 import { notify } from '@/shared/notify/index.ts';
 import { type MeContext, meContextQueryKey } from '@/shared/tenancy/me-context.ts';
 import { resolveRootTargetWithInvitations } from '@/shared/tenancy/organization-resolver.ts';
@@ -256,7 +256,7 @@ function ChangeEmailButton({
       onClick={onClick}
       data-testid={AUTH_FORM_TEST_IDS.emailChange}
     >
-      <ArrowLeft aria-hidden="true" className="size-4 rtl:-scale-x-100" />
+      <ChevronLeft aria-hidden="true" className="size-4 rtl:-scale-x-100" />
       {t(AUTH_KEYS.auth.email.changeEmail)}
     </Button>
   );
@@ -271,29 +271,46 @@ function CodeEntry({
   shake,
   error,
   info,
+  onEnter,
 }: {
   value: string;
   onChange: (value: string) => void;
   onComplete: (value: string) => void;
+  /** Enter in the boxes verifies (sign-in.md, Keyboard). */
+  onEnter: () => void;
   disabled: boolean;
   shake: boolean;
   error: string | null;
   info: string | null;
 }) {
   const { t } = useTranslation(AUTH_NS);
+  const entryRef = useRef<HTMLDivElement>(null);
+  // sign-in.md: on entering the Code step focus goes to box 1.
+  useEffect(() => {
+    entryRef.current?.querySelector('input')?.focus({ preventScroll: true });
+  }, []);
   return (
-    <div className="mt-6">
-      <TotpCodeInput
-        value={value}
-        onChange={onChange}
-        onComplete={onComplete}
-        disabled={disabled}
-        invalid={error !== null}
-        shake={shake}
-        layout="boxes"
-        testId={AUTH_FORM_TEST_IDS.emailCode}
-        aria-label={t(AUTH_KEYS.auth.email.codeAria)}
-      />
+    <div className="mt-6" ref={entryRef}>
+      {/* A one-field form: Enter in the boxes submits it, as the button does. */}
+      <form
+        noValidate
+        onSubmit={(event) => {
+          event.preventDefault();
+          onEnter();
+        }}
+      >
+        <TotpCodeInput
+          value={value}
+          onChange={onChange}
+          onComplete={onComplete}
+          disabled={disabled}
+          invalid={error !== null}
+          shake={shake}
+          layout="boxes"
+          testId={AUTH_FORM_TEST_IDS.emailCode}
+          aria-label={t(AUTH_KEYS.auth.email.codeAria)}
+        />
+      </form>
       <CodeMessage error={error} info={info} />
     </div>
   );
@@ -347,10 +364,19 @@ function EmailStepForm({
   onInteract: (() => void) | undefined;
 }) {
   const { t } = useTranslation(AUTH_NS);
+  const formRef = useRef<HTMLFormElement>(null);
+  // sign-in.md: the email field has focus on arrival and again after "Change email".
+  useEffect(() => {
+    formRef.current
+      ?.querySelector<HTMLInputElement>('#auth-email')
+      ?.focus({ preventScroll: true });
+  }, []);
   return (
     <div className="space-y-4" data-testid={AUTH_FORM_TEST_IDS.emailPanel}>
       <FormError message={formError} data-testid={AUTH_FORM_TEST_IDS.emailErrorBanner} />
-      <form onSubmit={onSubmit}>
+      {/* `noValidate`: the field's own check ("Enter a valid email address.") speaks,
+          never the browser's bubble. */}
+      <form ref={formRef} onSubmit={onSubmit} noValidate>
         <div className="space-y-4">
           <DrawerField
             label={t(AUTH_KEYS.auth.email.label)}
@@ -364,8 +390,9 @@ function EmailStepForm({
               placeholder={t(AUTH_KEYS.auth.email.placeholder)}
               autoComplete="email"
               maxLength={254}
-              // sign-in.md: 52px, 1.5px edge, radius 12, 16px type; the edge turns danger on error.
-              className="focus-visible:border-primary aria-invalid:border-destructive h-13 rounded-md border-[1.5px] px-4 text-base transition-[border-color] duration-150"
+              // sign-in.md: 52px, 1.5px edge, radius 12, 16px type, on the card colour; the edge turns danger on error.
+              data-slot="input"
+              className="bg-card dark:bg-card focus-visible:border-primary aria-invalid:border-destructive h-13 rounded-md border-[1.5px] px-4 text-base transition-[border-color] duration-150"
               aria-invalid={!!emailError}
               disabled={disabled}
               data-testid={AUTH_FORM_TEST_IDS.email}
@@ -647,6 +674,7 @@ export function AuthEmailPanel({
         shake={codeShake}
         error={formError}
         info={codeInfo}
+        onEnter={() => void verifyCode()}
       />
 
       {/* Same position on the verify step: above the gated button. */}

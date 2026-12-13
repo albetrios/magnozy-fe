@@ -14,7 +14,7 @@ import { I18N_LOCALES, isI18nLocale, LOCALE_NATIVE_LABELS } from '@/lib/i18n/loc
 import { onceAsync, useRetryableLazy } from '@/lib/lazy-module.ts';
 import { cn } from '@/lib/utils.ts';
 import type { PickerSingleProps } from '@/shared/components/Picker/index.ts';
-import { ThemeModeToggle } from '@/shared/components/ThemeModeToggle/index.ts';
+import { PublicThemeToggle } from '@/shared/components/PublicFrame/index.ts';
 import { ChevronDown } from '@/shared/icons/index.ts';
 import { LAYOUT_NS } from '@/shared/layouts/layout.constants.ts';
 import { useLocaleStore } from '@/shared/store/useLocaleStore/index.ts';
@@ -93,7 +93,7 @@ function AuthLocalePicker() {
  * Theme + language controls for the sign-in screen. `frame` is the signed-out
  * canvas's header (`PublicFrame`): two 32px bordered controls, 8px apart, as
  * the organization header draws its own. A theme-locked deployment keeps the language
- * alone (`ThemeModeToggle` renders nothing there).
+ * alone (`PublicThemeToggle` renders nothing there).
  */
 export function AuthControls({ surface = 'default' }: { surface?: 'default' | 'frame' }) {
   // Subscribe to the layout namespace so the control re-renders on locale change.
@@ -101,7 +101,7 @@ export function AuthControls({ surface = 'default' }: { surface?: 'default' | 'f
   return (
     <div className={cn('flex items-center', surface === 'frame' ? 'gap-2' : 'gap-3')}>
       <AuthLocalePicker />
-      <ThemeModeToggle surface={surface} />
+      <PublicThemeToggle />
     </div>
   );
 }

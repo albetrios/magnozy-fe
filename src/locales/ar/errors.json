@@ -168,6 +168,7 @@
       "subscription": {
         "changePlanFailed": "تعذّر تغيير الخطة",
         "changePlanSuccess": "تم التبديل إلى خطة {{plan}}",
+        "changePlanSuccessYearly": "You're on {{plan}}, billed yearly.",
         "paymentSetupFailed": "تم تغيير الخطة، لكن تعذر بدء خطوة الدفع. أعد فتح الفوترة لإكمالها.",
         "cancelSuccess": "تم ضبط الاشتراك لينتهي مع نهاية الفترة",
         "resumeSuccess": "تم استئناف الاشتراك"

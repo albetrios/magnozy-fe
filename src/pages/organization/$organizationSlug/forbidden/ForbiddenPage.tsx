@@ -4,13 +4,13 @@ import { useTranslation } from 'react-i18next';
 import { ERRORS_KEYS, ERRORS_NS } from '@/lib/i18n/errors.constants.ts';
 import { CaptchaSlot } from '@/shared/auth/captcha/CaptchaSlot.tsx';
 import { logout } from '@/shared/auth/service.ts';
+import { PublicThemeToggle } from '@/shared/components/PublicFrame/index.ts';
 import {
   StatusAction,
   StatusHomeAction,
   StatusLayout,
   StatusMood,
 } from '@/shared/components/StatusLayout/index.ts';
-import { ThemeModeToggle } from '@/shared/components/ThemeModeToggle/index.ts';
 
 /**
  * The 403 (no-access.md) — the full-bleed status layout in the no-access mood:
@@ -35,7 +35,7 @@ export function ForbiddenPage() {
   };
 
   return (
-    <StatusLayout testId="forbidden-page" controls={<ThemeModeToggle surface="frame" />}>
+    <StatusLayout testId="forbidden-page" controls={<PublicThemeToggle />}>
       <div className="flex w-full flex-col items-center">
         <StatusMood
           mood="noAccess"

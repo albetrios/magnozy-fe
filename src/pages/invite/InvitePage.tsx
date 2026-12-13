@@ -4,8 +4,8 @@ import { useTranslation } from 'react-i18next';
 
 import { organizationHome } from '@/lib/routes/index.ts';
 import { logout } from '@/shared/auth/service.ts';
+import { PublicThemeToggle } from '@/shared/components/PublicFrame/index.ts';
 import { StatusLayout } from '@/shared/components/StatusLayout/index.ts';
-import { ThemeModeToggle } from '@/shared/components/ThemeModeToggle/index.ts';
 import { SectionErrorBoundary } from '@/shared/components/WidgetErrorBoundary/index.ts';
 import { reportError } from '@/shared/errors/errorHandler.ts';
 import { mapFrontendError } from '@/shared/errors/map-frontend-error.ts';
@@ -188,10 +188,7 @@ export function InvitePage() {
   if (!invitationId) return null;
 
   return (
-    <StatusLayout
-      testId="accept-invite-page"
-      controls={<ThemeModeToggle surface="frame" />}
-    >
+    <StatusLayout testId="accept-invite-page" controls={<PublicThemeToggle />}>
       {/* Contained here, a throw inside the card leaves the frame and its
           branding standing with a retry, instead of the route boundary. */}
       <SectionErrorBoundary

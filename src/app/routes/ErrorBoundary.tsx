@@ -3,6 +3,7 @@ import { useTranslation } from 'react-i18next';
 
 import { reloadOntoLatestBuild } from '@/core/version/check.ts';
 import { ERRORS_KEYS, ERRORS_NS } from '@/lib/i18n/errors.constants.ts';
+import { PublicThemeToggle } from '@/shared/components/PublicFrame/PublicThemeToggle.tsx';
 import {
   StatusAction,
   StatusHomeAction,
@@ -26,7 +27,8 @@ function hasStatus(e: unknown): e is { status: number; statusText?: string } {
  * (something-went-wrong.md, D15: no `/error` URL, rendered in place): the
  * full-bleed status layout in the error mood, "Back to automations" and
  * Reload. A thrown 404 shows the not-found mood instead. Reports every non-404
- * error. Lives in the entry chunk, so the frame carries no theme toggle.
+ * error. Lives in the entry chunk, so its theme toggle is the plain two-button
+ * one (no menu chunk).
  */
 export function ErrorBoundary({ error }: { error?: unknown }) {
   const { t } = useTranslation(ERRORS_NS);
@@ -38,14 +40,14 @@ export function ErrorBoundary({ error }: { error?: unknown }) {
 
   if (missing) {
     return (
-      <StatusLayout testId="route-error-boundary">
+      <StatusLayout testId="route-error-boundary" controls={<PublicThemeToggle />}>
         <StatusMood mood="notFound" actions={<StatusHomeAction testId="error-home" />} />
       </StatusLayout>
     );
   }
 
   return (
-    <StatusLayout testId="route-error-boundary">
+    <StatusLayout testId="route-error-boundary" controls={<PublicThemeToggle />}>
       <StatusMood
         mood="error"
         actions={

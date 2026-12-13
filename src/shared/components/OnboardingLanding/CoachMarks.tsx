@@ -130,7 +130,10 @@ export function CoachMarks({ onEnd }: { onEnd: () => void }) {
             size="sm"
             onClick={last ? end : next}
             data-testid={COACH_TEST_IDS.next}
-            className="bg-tone-lavender text-tone-lavender-foreground hover:bg-tone-lavender/90 rounded-md"
+            // onboarding.md › Popups: "Next" / "Got it" in the primary ink, radius 10px,
+            // a hard 2px shadow — and it keeps that look under keyboard focus (it opens
+            // focused), with the ring for the cue instead of the theme's focus fill.
+            className="bg-primary text-primary-foreground border-primary-foreground/20 focus-visible:bg-primary! focus-visible:text-primary-foreground! focus-visible:outline-tone-lavender rounded-lg border shadow-[2px_2px_0_oklch(0_0_0)] hover:brightness-125 focus-visible:outline-2 focus-visible:outline-offset-2"
           >
             {t(last ? KEYS.done : KEYS.next)}
           </Button>

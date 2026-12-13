@@ -5,7 +5,7 @@ import { useTranslation } from 'react-i18next';
 
 import { ERRORS_KEYS, ERRORS_NS } from '@/lib/i18n/errors.constants.ts';
 import { cn } from '@/lib/utils.ts';
-import { BrandLogo } from '@/shared/components/ProductMark/index.ts';
+import { PublicLogo } from '@/shared/components/PublicFrame/PublicLogo.tsx';
 import { ArrowRight } from '@/shared/icons/index.ts';
 
 import { STATUS_MOODS, type StatusMoodName } from './status-moods.ts';
@@ -43,7 +43,7 @@ export function StatusLayout({
       className="bg-app-glows text-foreground fixed inset-0 z-40 flex flex-col overflow-x-hidden overflow-y-auto"
     >
       <header className="flex flex-none items-center justify-between gap-3 px-6 pt-5">
-        <BrandLogo wordmark="always" />
+        <PublicLogo />
         {controls ? <div className="flex items-center gap-2">{controls}</div> : null}
       </header>
       <main

@@ -4,12 +4,12 @@ import { ERRORS_KEYS, ERRORS_NS } from '@/lib/i18n/errors.constants.ts';
 import i18n from '@/lib/i18n/i18n.ts';
 import { composePageTitle } from '@/lib/routes/page-head.ts';
 import { CaptchaSlot } from '@/shared/auth/captcha/CaptchaSlot.tsx';
+import { PublicThemeToggle } from '@/shared/components/PublicFrame/PublicThemeToggle.tsx';
 import {
   StatusHomeAction,
   StatusLayout,
   StatusMood,
 } from '@/shared/components/StatusLayout/index.ts';
-import { ThemeModeToggle } from '@/shared/components/ThemeModeToggle/index.ts';
 
 /**
  * Page not found (page-not-found.md) — the `$` splat, the organization's `$`
@@ -29,7 +29,7 @@ export function Component() {
   }, []);
 
   return (
-    <StatusLayout testId="not-found-page" controls={<ThemeModeToggle surface="frame" />}>
+    <StatusLayout testId="not-found-page" controls={<PublicThemeToggle />}>
       <div className="flex w-full flex-col items-center">
         <StatusMood
           mood="notFound"

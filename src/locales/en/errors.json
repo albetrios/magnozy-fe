@@ -167,10 +167,11 @@
       },
       "subscription": {
         "changePlanFailed": "Could not change plan",
-        "changePlanSuccess": "Switched to the {{plan}} plan",
+        "changePlanSuccess": "You're on {{plan}}, billed monthly.",
+        "changePlanSuccessYearly": "You're on {{plan}}, billed yearly.",
         "paymentSetupFailed": "Plan changed, but the payment step couldn't start. Reopen billing to finish it.",
-        "cancelSuccess": "Subscription set to end at the period close",
-        "resumeSuccess": "Subscription resumed"
+        "cancelSuccess": "Cancelled. You keep your plan until the period ends.",
+        "resumeSuccess": "Kept. Your plan continues."
       },
       "invitations": {
         "sendFailed": "Could not send invitation",

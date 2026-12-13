@@ -19,13 +19,13 @@ import { popReturnTo } from '@/shared/auth/redirect-safety.ts';
 import { silentRefresh } from '@/shared/auth/service.ts';
 import { hasSessionHint } from '@/shared/auth/session-lifetime.ts';
 import { takeConnectReturn } from '@/shared/channel-connect/connect-return.ts';
-import { FullPageSpinner } from '@/shared/components/FullPageSpinner/index.ts';
 import { settingsHash } from '@/shared/components/SettingsModal/settings-hash-grammar.ts';
+import { Spinner } from '@/shared/components/ui/spinner.tsx';
 import { UnauthorizedError } from '@/shared/errors/AppError.ts';
 import { notify } from '@/shared/notify/index.ts';
 import { useOrganizationStore } from '@/shared/store/useOrganizationStore/index.ts';
 
-import { AUTH_NS, CALLBACK_TEST_IDS } from './callback.constants.ts';
+import { AUTH_NS, CALLBACK_KEYS, CALLBACK_TEST_IDS } from './callback.constants.ts';
 
 /** Meta's return for Connect Instagram, not a sign-in provider (R20). */
 const META_PROVIDER = 'meta';
@@ -201,9 +201,31 @@ export function CallbackPage() {
     };
   }, [navigate, rawProvider, t]);
 
+  // sign-in.md "Provider return": a spinner, "Signing you in…" and its line, in
+  // the public frame. Meta's Connect return is not a sign-in: the spinner alone.
+  const signingIn = rawProvider !== META_PROVIDER;
   return (
-    <div data-testid={CALLBACK_TEST_IDS.page}>
-      <FullPageSpinner />
+    <div
+      data-testid={CALLBACK_TEST_IDS.page}
+      className="flex w-full max-w-[25.625rem] flex-col items-center text-center"
+    >
+      <output
+        className="flex flex-col items-center"
+        aria-label={signingIn ? t(CALLBACK_KEYS.signingTitle) : undefined}
+        data-testid={CALLBACK_TEST_IDS.signing}
+      >
+        <Spinner aria-hidden="true" className="text-primary size-11.5" />
+        {signingIn ? (
+          <>
+            <h1 className="font-heading mt-5 text-2xl leading-tight font-extrabold tracking-[-0.04em]">
+              {t(CALLBACK_KEYS.signingTitle)}
+            </h1>
+            <p className="text-muted-foreground mt-2 text-sm">
+              {t(CALLBACK_KEYS.signingBody)}
+            </p>
+          </>
+        ) : null}
+      </output>
     </div>
   );
 }

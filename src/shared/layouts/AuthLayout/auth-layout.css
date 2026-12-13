@@ -143,32 +143,6 @@
   white-space: nowrap;
 }
 
-/* The logo tile: lilac → blush, tipped −5°, the zap in ink (H:3160). */
-.auth-logo {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  min-width: 0;
-}
-.auth-logo-tile {
-  display: flex;
-  flex-shrink: 0;
-  align-items: center;
-  justify-content: center;
-  width: 34px;
-  height: 34px;
-  border-radius: 11px;
-  background: linear-gradient(135deg, var(--auth-panel-lilac), var(--auth-panel-blush));
-  color: var(--auth-panel-ink);
-  transform: rotate(-5deg);
-}
-.auth-logo-word {
-  font-family: var(--font-heading);
-  font-weight: 800;
-  font-size: 21px;
-  letter-spacing: -0.03em;
-}
-
 /* ── Carousel ── */
 
 .auth-brand-stage {
@@ -479,7 +453,8 @@
   height: 24px;
   border-radius: 8px;
   background: oklch(1 0 0);
-  color: var(--auth-panel-ink);
+  /* The design's pink Instagram mark on the white tile (H:3068). */
+  color: var(--color-mark-instagram);
 }
 .auth-brand-glyph svg {
   width: 16px;

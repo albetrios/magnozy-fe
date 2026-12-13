@@ -1,10 +1,9 @@
 import type { ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 
-import { PRODUCT_NAME } from '@/lib/product-identity.ts';
-import { cn } from '@/lib/utils.ts';
 import { AUTH_KEYS, AUTH_NS } from '@/shared/auth/auth-shell.constants.ts';
-import { InstagramGlyph, Zap } from '@/shared/icons/index.ts';
+import { PublicLogo } from '@/shared/components/PublicFrame/PublicLogo.tsx';
+import { InstagramMark } from '@/shared/icons/index.ts';
 
 import { AUTH_LAYOUT_TEST_IDS } from '../../auth-layout.constants.ts';
 import type { BrandTone } from '../BrandCarousel/brand-carousel-model.ts';
@@ -14,21 +13,7 @@ import type { BrandTone } from '../BrandCarousel/brand-carousel-model.ts';
  * the zap, and the wordmark in the display face. Named once (`role="img"`).
  */
 export function AuthLogo({ className }: { className?: string }) {
-  return (
-    <span
-      role="img"
-      aria-label={PRODUCT_NAME}
-      className={cn('auth-logo', className)}
-      data-testid={AUTH_LAYOUT_TEST_IDS.logo}
-    >
-      <span aria-hidden="true" className="auth-logo-tile">
-        <Zap className="size-4.5" />
-      </span>
-      <span aria-hidden="true" className="auth-logo-word" dir="ltr">
-        {PRODUCT_NAME.toLowerCase()}
-      </span>
-    </span>
-  );
+  return <PublicLogo className={className} testId={AUTH_LAYOUT_TEST_IDS.logo} />;
 }
 
 /** The panel's headline (`h2`); `small` is the onboarding companion's size. */
@@ -98,7 +83,7 @@ export function BrandPanel({
       {children}
       <div className="auth-brand-trust">
         <span aria-hidden="true" className="auth-brand-glyph">
-          <InstagramGlyph />
+          <InstagramMark />
         </span>
         <span>{t(AUTH_KEYS.brand.trust)}</span>
       </div>

@@ -6,7 +6,7 @@ import { pickSummary } from '@/shared/channel-connect/connect-model.ts';
 import { ConnectStages } from '@/shared/channel-connect/ConnectStages.tsx';
 import type { ConnectFlow } from '@/shared/channel-connect/useConnectFlow/index.ts';
 import { Spinner } from '@/shared/components/ui/spinner.tsx';
-import { Check, Clock, Eye, InstagramGlyph, Lock } from '@/shared/icons/index.ts';
+import { Check, Clock, Eye, InstagramMark, Lock } from '@/shared/icons/index.ts';
 import { notify } from '@/shared/notify/index.ts';
 import type { OnboardingConnection } from '@/shared/store/useOnboardingStore/index.ts';
 
@@ -101,9 +101,9 @@ export function ConnectStep({ flow, firstName, onContinue }: ConnectStepProps) {
     <div className="flex flex-1 flex-col" data-onboarding-step="connect">
       <span
         aria-hidden
-        className="bg-background text-foreground border-hard flex size-14.5 flex-none -rotate-6 items-center justify-center rounded-xl border-[1.5px] [&_svg]:size-7.5"
+        className="bg-background text-mark-instagram border-hard flex size-14.5 flex-none -rotate-6 items-center justify-center rounded-xl border-[1.5px] [&_svg]:size-7.5"
       >
-        <InstagramGlyph />
+        <InstagramMark />
       </span>
       <h1
         id="onboarding-step-heading"
@@ -157,16 +157,16 @@ export function ConnectStep({ flow, firstName, onContinue }: ConnectStepProps) {
           data-testid={IDS.connectCta}
           aria-disabled={flow.going}
           onClick={() => (flow.going ? undefined : void flow.start())}
-          className="bg-tone-butter text-tone-butter-foreground border-hard focus-visible:outline-link flex min-h-13 w-full items-center justify-center gap-2.5 rounded-lg border-[1.5px] px-4.5 text-[0.9375rem] font-bold shadow-(--elevation-hard) focus-visible:outline-2 focus-visible:outline-offset-3 aria-disabled:cursor-progress"
+          className="bg-tone-butter text-tone-butter-foreground border-hard focus-visible:outline-link focus-visible:bg-tone-butter! focus-visible:text-tone-butter-foreground! flex min-h-13 w-full items-center justify-center gap-2.5 rounded-lg border-[1.5px] px-4.5 text-[0.9375rem] font-bold shadow-(--elevation-hard) focus-visible:outline-2 focus-visible:outline-offset-3 aria-disabled:cursor-progress"
         >
           {flow.going ? (
             <Spinner aria-hidden className="size-4" />
           ) : (
             <span
               aria-hidden
-              className="bg-background text-foreground flex size-6 items-center justify-center rounded-sm [&_svg]:size-4"
+              className="bg-background text-mark-instagram flex size-6 items-center justify-center rounded-sm [&_svg]:size-4"
             >
-              <InstagramGlyph />
+              <InstagramMark />
             </span>
           )}
           <span aria-live="polite">

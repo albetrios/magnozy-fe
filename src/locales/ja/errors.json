@@ -168,6 +168,7 @@
       "subscription": {
         "changePlanFailed": "プランを変更できませんでした",
         "changePlanSuccess": "{{plan}} プランに切り替えました",
+        "changePlanSuccessYearly": "You're on {{plan}}, billed yearly.",
         "paymentSetupFailed": "プランは変更されましたが、支払い手続きを開始できませんでした。請求画面を開き直して完了してください。",
         "cancelSuccess": "請求期間の終了時にサブスクリプションを終了します",
         "resumeSuccess": "サブスクリプションを再開しました"

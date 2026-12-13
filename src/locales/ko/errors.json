@@ -168,6 +168,7 @@
       "subscription": {
         "changePlanFailed": "플랜을 변경할 수 없습니다",
         "changePlanSuccess": "{{plan}} 플랜으로 전환됨",
+        "changePlanSuccessYearly": "You're on {{plan}}, billed yearly.",
         "paymentSetupFailed": "요금제는 변경됐지만 결제 단계를 시작하지 못했습니다. 청구를 다시 열어 마무리하세요.",
         "cancelSuccess": "구독이 결제 기간 종료 시 해지됩니다",
         "resumeSuccess": "구독을 재개했습니다"

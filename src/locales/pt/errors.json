@@ -168,6 +168,7 @@
       "subscription": {
         "changePlanFailed": "Não foi possível alterar o plano",
         "changePlanSuccess": "Mudou para o plano {{plan}}",
+        "changePlanSuccessYearly": "You're on {{plan}}, billed yearly.",
         "paymentSetupFailed": "Plano alterado, mas não foi possível iniciar o passo de pagamento. Reabra a facturação para concluir.",
         "cancelSuccess": "A subscrição terminará no fim do período",
         "resumeSuccess": "Subscrição retomada"

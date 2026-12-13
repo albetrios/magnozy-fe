@@ -168,8 +168,9 @@ function CardText({ title, body }: Readonly<{ title: string; body: ReactNode }>)
   return (
     <>
       <h1
+        tabIndex={-1}
         data-testid={ACCEPT_INVITE_TEST_IDS.title}
-        className="font-heading mt-5 text-3xl leading-[1.06] font-extrabold tracking-[-0.04em]"
+        className="font-heading mt-5 text-3xl leading-[1.06] font-extrabold tracking-[-0.04em] outline-none"
       >
         {title}
       </h1>
@@ -232,8 +233,9 @@ function ResolvedContent({
 /**
  * The invitation card (workspace-invitation.md): one card, seven contents —
  * the loading line, the valid invite with its two answers, and a resolved
- * state with its one way on. Focus moves to the primary once the invite has
- * resolved, so Enter answers it.
+ * state with its one way on. Focus moves to the heading once the invite has
+ * resolved — read first, one Tab from the answer — so the primary is not drawn
+ * in its keyboard-focus fill on arrival (the design shows it at rest).
  */
 export function InviteCard({
   view,
@@ -247,7 +249,7 @@ export function InviteCard({
   useEffect(() => {
     if (view === 'loading') return;
     cardRef.current
-      ?.querySelector<HTMLElement>(`[data-testid="${ACCEPT_INVITE_TEST_IDS.primary}"]`)
+      ?.querySelector<HTMLElement>(`[data-testid="${ACCEPT_INVITE_TEST_IDS.title}"]`)
       ?.focus({ preventScroll: true });
   }, [view]);
 

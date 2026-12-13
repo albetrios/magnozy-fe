@@ -168,6 +168,7 @@
       "subscription": {
         "changePlanFailed": "Plan konnte nicht geändert werden",
         "changePlanSuccess": "Zum {{plan}}-Plan gewechselt",
+        "changePlanSuccessYearly": "You're on {{plan}}, billed yearly.",
         "paymentSetupFailed": "Tarif geändert, aber der Zahlungsschritt konnte nicht gestartet werden. Öffne die Abrechnung erneut, um ihn abzuschließen.",
         "cancelSuccess": "Abo endet zum Ende des Abrechnungszeitraums",
         "resumeSuccess": "Abo fortgesetzt"

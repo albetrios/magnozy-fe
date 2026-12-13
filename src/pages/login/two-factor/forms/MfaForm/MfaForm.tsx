@@ -19,7 +19,7 @@ import { TotpCodeInput } from '@/shared/components/TotpCodeInput/index.ts';
 import { Button } from '@/shared/components/ui/button.tsx';
 import { Switch } from '@/shared/components/ui/switch.tsx';
 import { apiErrorReasonOf } from '@/shared/errors/HttpError.ts';
-import { ArrowLeft, Lock } from '@/shared/icons/index.ts';
+import { ChevronLeft, Lock } from '@/shared/icons/index.ts';
 import { notify } from '@/shared/notify/index.ts';
 
 import {
@@ -134,6 +134,12 @@ export function MfaForm() {
   const trustDevice = useWatch({ control, name: 'trustDevice' }) ?? true;
   /** Verify in flight, or verified and on its way out. Nothing here stays live. */
   const pending = isSubmitting || handedOff;
+  const formRef = useRef<HTMLFormElement>(null);
+  // two-factor.md: the first box (or the recovery field) has focus on arrival
+  // and after switching between the two.
+  useEffect(() => {
+    formRef.current?.querySelector('input')?.focus({ preventScroll: true });
+  }, [useRecovery]);
 
   const onSubmit = async (data: MfaVerifyInput) => {
     // The latch, not `disabled`, is what guarantees one gesture spends one token.
@@ -202,6 +208,7 @@ export function MfaForm() {
       <TwoFactorHeader recovery={useRecovery} />
 
       <form
+        ref={formRef}
         className="mt-6 flex flex-col"
         // Bound at submit time, not during render: `onSubmit` reads refs, and
         // handing a ref-reading callback to `handleSubmit()` during render is what
@@ -311,7 +318,7 @@ function TwoFactorHeader({ recovery }: { recovery: boolean }) {
         className="text-muted-foreground hover:bg-muted -ms-3 min-h-10 self-start rounded-md px-3 text-[0.84375rem] font-semibold"
       >
         <Link to="/login" data-testid={MFA_TEST_IDS.back}>
-          <ArrowLeft aria-hidden="true" className="size-4 rtl:-scale-x-100" />
+          <ChevronLeft aria-hidden="true" className="size-4 rtl:-scale-x-100" />
           {t(AUTH_KEYS.mfa.back)}
         </Link>
       </Button>

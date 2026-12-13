@@ -6,6 +6,7 @@ import type { AuthTokenResponse, AuthUser } from '@/shared/auth/types.ts';
 import { authUserSchema } from '@/shared/auth/types.ts';
 import { AppError } from '@/shared/errors/AppError.ts';
 import { FRONTEND_ERROR_CODES } from '@/shared/errors/frontend-error-codes.ts';
+import { HttpError } from '@/shared/errors/HttpError.ts';
 
 import {
   type EmailVerificationCodeInput,
@@ -75,8 +76,26 @@ function errorMessage(json: unknown, fallback: string): string {
   return j?.error?.detail ?? j?.error?.reason ?? j?.message ?? fallback;
 }
 
-function throwOnNotOk(_response: Response, json: unknown, fallback: string): never {
-  throw new Error(errorMessage(json, fallback));
+/**
+ * Throw the refusal as an {@link HttpError} — status, body and `Retry-After` kept — so a
+ * screen can branch on the server's machine reason (`apiErrorReasonOf`) instead of
+ * showing its English `detail`.
+ */
+function throwOnNotOk(
+  response: Response,
+  json: unknown,
+  fallback: string,
+  method = 'POST',
+): never {
+  const retryAfter = Number.parseInt(response.headers.get('Retry-After') ?? '', 10);
+  throw new HttpError(
+    errorMessage(json, fallback),
+    response.status,
+    response.url,
+    method,
+    json,
+    Number.isFinite(retryAfter) ? retryAfter : undefined,
+  );
 }
 
 /**
@@ -177,7 +196,7 @@ export const authApi = {
     });
     const json = (await response.json()) as unknown;
     if (!response.ok)
-      throwOnNotOk(response, json, `Failed to load profile (${response.status})`);
+      throwOnNotOk(response, json, `Failed to load profile (${response.status})`, 'GET');
     const u = unwrapEnvelope(json) as Record<string, unknown>;
     const joined = [u.first_name, u.last_name].filter(Boolean).join(' ');
     return authUserSchema.parse({
@@ -259,7 +278,12 @@ export const authApi = {
     });
     if (!response.ok) {
       const json = (await response.json().catch(() => null)) as unknown;
-      throwOnNotOk(response, json, `Account deletion failed (${response.status})`);
+      throwOnNotOk(
+        response,
+        json,
+        `Account deletion failed (${response.status})`,
+        'DELETE',
+      );
     }
   },
 
@@ -296,6 +320,7 @@ export const authApi = {
         response,
         json,
         `Could not start ${provider} sign-in (${response.status})`,
+        'GET',
       );
     const data = unwrapEnvelope(json) as { redirect_url?: string; url?: string } | null;
     const redirectUrl = data?.redirect_url ?? data?.url;
@@ -330,6 +355,7 @@ export const authApi = {
         response,
         json,
         `Could not complete ${provider} sign-in (${response.status})`,
+        'GET',
       );
     const mfa = parseMfaRequired(json);
     if (mfa) throw mfa;

@@ -2,16 +2,18 @@ import { type ErrorComponentProps, useRouter } from '@tanstack/react-router';
 import { useTranslation } from 'react-i18next';
 
 import { ERRORS_KEYS, ERRORS_NS } from '@/lib/i18n/errors.constants.ts';
+import { PublicThemeToggle } from '@/shared/components/PublicFrame/PublicThemeToggle.tsx';
 import {
   StatusAction,
   StatusHomeAction,
+  StatusLayout,
   StatusMood,
 } from '@/shared/components/StatusLayout/index.ts';
 
 /**
  * Route-level error component wired as `errorComponent` on every route in
- * routeTree.tsx. Scopes a render/loader crash to the island that threw it, in
- * place — the shell around it keeps working — as the status layout's error mood
+ * routeTree.tsx. A render/loader crash shows the full-bleed status canvas (launch
+ * D4: status pages render over the shell, no top bar or dock) in the error mood
  * (something-went-wrong.md): "Back to automations" (signed out: "Back to
  * sign in"), then Reload, which re-runs the route's loaders and re-renders
  * the island.
@@ -24,7 +26,7 @@ export function RouteErrorBoundary({ reset }: Readonly<ErrorComponentProps>) {
   const router = useRouter();
 
   return (
-    <div className="flex min-h-[60vh] w-full items-center justify-center px-5 py-16">
+    <StatusLayout testId="route-error-layout" controls={<PublicThemeToggle />}>
       <StatusMood
         mood="error"
         testId="route-error-boundary"
@@ -43,6 +45,6 @@ export function RouteErrorBoundary({ reset }: Readonly<ErrorComponentProps>) {
           </>
         }
       />
-    </div>
+    </StatusLayout>
   );
 }

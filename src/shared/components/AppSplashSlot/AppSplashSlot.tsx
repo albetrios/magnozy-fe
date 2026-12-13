@@ -131,7 +131,12 @@ function SplashBlock({
     );
   } else if (describes) {
     content = (
-      <div className="app-splash-progress" data-testid={SPLASH_TEST_IDS.progress}>
+      // `max-w-none!`: the HTML's 22rem cap broke the title over two lines at 1440;
+      // the design sets it on one (app-loading.md).
+      <div
+        className="app-splash-progress max-w-none!"
+        data-testid={SPLASH_TEST_IDS.progress}
+      >
         <span
           className="font-heading text-center text-2xl font-extrabold tracking-[-0.04em]"
           data-testid={SPLASH_TEST_IDS.title}

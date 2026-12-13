@@ -90,7 +90,8 @@ export function GoalStep({ goal, onPick, onContinue }: GoalStepProps) {
               onClick={() => onPick(id)}
               className={cn(
                 'bg-card hover:border-foreground focus-visible:outline-ring flex min-h-14 w-full items-center gap-2.5 rounded-lg border-[1.5px] px-3 py-2 text-start text-sm leading-tight font-bold transition-[border-color,background-color] duration-150 focus-visible:outline-2 focus-visible:outline-offset-2',
-                on && 'border-foreground bg-primary/8 border',
+                on &&
+                  'border-brand-mark-strong bg-tone-lavender/45 dark:bg-tone-lavender',
               )}
             >
               <span
