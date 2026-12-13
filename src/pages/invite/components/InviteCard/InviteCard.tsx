@@ -24,11 +24,18 @@ import type { InviteView } from '../../invite-view.ts';
 type ResolvedView = Exclude<InviteView, 'loading' | 'valid'>;
 
 /** Each non-valid state's tile (workspace-invitation.md, States) — literal classes for Tailwind. */
-const STATE_TILES: Readonly<Record<ResolvedView, { icon: AppIcon; tone: string }>> = {
+const STATE_TILES: Readonly<
+  Record<ResolvedView, { icon: AppIcon; tone: string; iconClassName?: string }>
+> = {
   accepted: { icon: Check, tone: 'bg-tone-mint text-tone-mint-foreground' },
   expired: { icon: Clock, tone: 'bg-tone-butter text-tone-butter-foreground' },
   revoked: { icon: X, tone: 'bg-tone-blush text-tone-blush-foreground' },
-  wrong: { icon: ArrowLeftRight, tone: 'bg-tone-sky text-tone-sky-foreground' },
+  // Flipped on the vertical axis: the design draws the right-pointing arrow on top.
+  wrong: {
+    icon: ArrowLeftRight,
+    tone: 'bg-tone-sky text-tone-sky-foreground',
+    iconClassName: '-scale-y-100',
+  },
   signedOut: { icon: ArrowRight, tone: 'bg-tone-lavender text-tone-lavender-foreground' },
   failed: { icon: AlertCircle, tone: 'bg-tone-blush text-tone-blush-foreground' },
 };
@@ -79,13 +86,13 @@ function InviteAvatars({ preview }: Readonly<{ preview: InvitationPreview }>) {
 }
 
 function StateTile({ view }: Readonly<{ view: ResolvedView }>) {
-  const { icon: Icon, tone } = STATE_TILES[view];
+  const { icon: Icon, tone, iconClassName } = STATE_TILES[view];
   return (
     <span
       aria-hidden="true"
       className={cn('grid size-16.5 -rotate-5 place-items-center rounded-2xl', tone)}
     >
-      <Icon className="size-7" />
+      <Icon className={cn('size-7', iconClassName)} />
     </span>
   );
 }
@@ -119,6 +126,9 @@ function ValidContent({
     inviter: preview.inviterFirstName ?? '',
     workspace: preview.workspaceName,
     role: preview.roleName,
+    // "as an Editor" / "as a Viewer" (H: invite card): English picks the article by the
+    // role's first letter; a locale without the `_vowel` form falls back to the base line.
+    context: /^[aeiou]/i.test(preview.roleName) ? 'vowel' : undefined,
   };
   return (
     <>
@@ -279,6 +289,8 @@ export function InviteCard({
     );
   }
 
+  // The card floats on the page (workspace-invitation.md, Card): the look paints cards with
+  // `--elevation-card` (flat), so this one points that token at the panel shadow.
   return (
     <div
       ref={cardRef}
@@ -286,7 +298,7 @@ export function InviteCard({
       data-view={view}
       data-testid={ACCEPT_INVITE_TEST_IDS.card}
       aria-live="polite"
-      className="bg-card border-border animate-rise flex w-full max-w-110 flex-col items-center rounded-4xl border px-7 pt-8 pb-7 text-center"
+      className="bg-card border-border animate-rise flex w-full max-w-110 flex-col items-center rounded-4xl border px-7 pt-8 pb-7 text-center [--elevation-card:var(--elevation-panel)]"
     >
       {content}
     </div>

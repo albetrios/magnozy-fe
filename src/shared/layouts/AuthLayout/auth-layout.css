@@ -119,12 +119,15 @@
 .auth-brand-headline[data-size='small'] {
   font-size: clamp(28px, 2.6vw, 38px);
 }
-/* A highlighted word: a pastel marker behind ink text. */
+/* A highlighted word: a pastel marker behind ink text, tipped −1.4° (H:262 —
+   its 0.16em sides set the headline's measure, so it breaks after "comment,"). */
 .auth-brand-mark {
   display: inline-block;
-  padding: 0 0.12em;
-  border-radius: 0.18em;
+  padding: 0 0.16em;
+  border-radius: 0.16em;
   color: var(--auth-panel-ink);
+  transform: rotate(-1.4deg);
+  white-space: nowrap;
 }
 .auth-brand-mark[data-tone='lilac'] {
   background: var(--auth-panel-lilac);

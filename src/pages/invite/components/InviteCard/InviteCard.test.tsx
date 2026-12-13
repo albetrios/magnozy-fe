@@ -49,7 +49,7 @@ describe('InviteCard', () => {
       await screen.findByRole('heading', { level: 1, name: "You're invited" }),
     ).toBeInTheDocument();
     expect(
-      screen.getByText('Jane invited you to join Studio Collective as Editor.'),
+      screen.getByText('Jane invited you to join Studio Collective as an Editor.'),
     ).toBeInTheDocument();
     expect(screen.getByTestId('accept-invite-role')).toHaveTextContent('Editor role');
     // Focus lands on the heading, so the primary arrives at rest (no focus fill).
@@ -81,7 +81,7 @@ describe('InviteCard', () => {
       />,
     );
     expect(
-      await screen.findByText("You're invited to join Studio Collective as Editor."),
+      await screen.findByText("You're invited to join Studio Collective as an Editor."),
     ).toBeInTheDocument();
   });
 

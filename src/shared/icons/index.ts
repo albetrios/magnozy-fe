@@ -151,6 +151,7 @@ import { InstagramGlyph as LuInstagramGlyph } from './instagram-glyph.tsx';
 import { InstagramMark as LuInstagramMark } from './instagram-mark.tsx';
 import { MessengerMark as LuMessengerMark } from './messenger-mark.tsx';
 import { MetaMark as LuMetaMark } from './meta-mark.tsx';
+import { PauseGlyph as LuPauseGlyph } from './pause-glyph.tsx';
 import { WhatsAppMark as LuWhatsAppMark } from './whatsapp-mark.tsx';
 
 export type { AppIcon, IconProps } from './icon-types.ts';
@@ -345,6 +346,8 @@ export const PanelRightOpen: AppIcon = LuPanelRightOpen;
 export const Paperclip: AppIcon = LuPaperclip;
 /** Lucide `pause`: pause action and paused state for accounts, automations and the brand carousel. */
 export const Pause: AppIcon = LuPause;
+/** Vendored design pause (two thin strokes, H:5053) for the paused status mood and the brand carousel. */
+export const PauseGlyph: AppIcon = LuPauseGlyph;
 /** Lucide `pencil`: edit action on onboarding, broadcasts and the automation builder. */
 export const Pencil: AppIcon = LuPencil;
 /** Lucide `pen-line`: pen-with-line glyph for writing or signing. */

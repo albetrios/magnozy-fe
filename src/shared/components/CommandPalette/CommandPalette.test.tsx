@@ -149,8 +149,8 @@ describe('CommandPalette', () => {
   it('renders the settings commands when open', async () => {
     renderWithProviders(<CommandPalette />);
 
-    expect(await screen.findByText('User settings')).toBeInTheDocument();
-    expect(screen.getByText('Organization settings')).toBeInTheDocument();
+    expect(await screen.findByText('Your settings')).toBeInTheDocument();
+    expect(screen.getByText('Workspace settings')).toBeInTheDocument();
   });
 
   it('draws the platform rows as the organization rows: scope subs, the menu’s glyphs', async () => {
@@ -158,10 +158,10 @@ describe('CommandPalette', () => {
     renderWithProviders(<CommandPalette />);
 
     // A settings row names its scope at the inline end, as an action names its room.
-    const user = (await screen.findByText('User settings')).closest('[cmdk-item]');
-    expect(user).toHaveTextContent(/User settings\s*You/);
-    const org = screen.getByText('Organization settings').closest('[cmdk-item]');
-    expect(org).toHaveTextContent(/Organization settings\s*Workspace/);
+    const user = (await screen.findByText('Your settings')).closest('[cmdk-item]');
+    expect(user).toHaveTextContent(/Your settings\s*You/);
+    const org = screen.getByText('Workspace settings').closest('[cmdk-item]');
+    expect(org).toHaveTextContent(/Workspace settings\s*Workspace/);
     // A section row names its scope too ("Account · You", "Billing & plan · Workspace").
     const account = screen
       .getAllByText('Account')
@@ -183,7 +183,7 @@ describe('CommandPalette', () => {
     const user = userEvent.setup();
     renderWithProviders(<CommandPalette />);
 
-    await user.click(await screen.findByText('Organization settings'));
+    await user.click(await screen.findByText('Workspace settings'));
 
     expect(navigateMock).toHaveBeenCalledWith(expect.objectContaining({ to: '.' }));
   });
@@ -237,8 +237,8 @@ describe('CommandPalette', () => {
     useMeContextMock.mockReturnValue({ data: meContext('PERSONAL') });
     renderWithProviders(<CommandPalette />);
 
-    expect(await screen.findByText('User settings')).toBeInTheDocument();
-    expect(screen.queryByText('Organization settings')).not.toBeInTheDocument();
+    expect(await screen.findByText('Your settings')).toBeInTheDocument();
+    expect(screen.queryByText('Workspace settings')).not.toBeInTheDocument();
   });
 
   /**
@@ -325,7 +325,7 @@ describe('CommandPalette', () => {
   it('renders nothing when closed', () => {
     useUIStore.setState({ commandPaletteOpen: false });
     renderWithProviders(<CommandPalette />);
-    expect(screen.queryByText('User settings')).not.toBeInTheDocument();
+    expect(screen.queryByText('Your settings')).not.toBeInTheDocument();
   });
 
   describe('SHELL-7 — closing the palette hands focus back', () => {
@@ -422,7 +422,7 @@ describe('CommandPalette', () => {
       });
       renderWithProviders(<CommandPalette />);
 
-      await screen.findByText('User settings');
+      await screen.findByText('Your settings');
       expect(screen.queryByText(/Ada Lovelace/)).not.toBeInTheDocument();
     });
 
@@ -502,7 +502,7 @@ describe('CommandPalette', () => {
       });
       renderWithProviders(<CommandPalette />);
 
-      await screen.findByText('User settings');
+      await screen.findByText('Your settings');
       expect(screen.queryByText(/Acme Inc\./)).not.toBeInTheDocument();
     });
 

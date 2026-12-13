@@ -50,6 +50,21 @@ export function CoachMarks({ onEnd }: { onEnd: () => void }) {
     typeof document === 'undefined' ? null : document.activeElement,
   );
   const nextRef = useRef<HTMLButtonElement>(null);
+  // Bumped on resize: crossing a breakpoint swaps the shell's control (top bar ↔ dock), so the
+  // tip re-finds its target instead of staying pinned to the hidden copy (H:6501 re-syncs too).
+  const [layoutTick, setLayoutTick] = useState(0);
+  useEffect(() => {
+    let frame = 0;
+    const sync = () => {
+      cancelAnimationFrame(frame);
+      frame = requestAnimationFrame(() => setLayoutTick((tick) => tick + 1));
+    };
+    window.addEventListener('resize', sync);
+    return () => {
+      cancelAnimationFrame(frame);
+      window.removeEventListener('resize', sync);
+    };
+  }, []);
   const tip = COACH_TIPS[index];
   // The target is read from the page each render: the shell owns it, not this tour.
   const target = index >= 0 ? targetAt(index) : null;
@@ -67,7 +82,7 @@ export function CoachMarks({ onEnd }: { onEnd: () => void }) {
     element.setAttribute('data-coach-target', '');
     element.scrollIntoView?.({ block: 'nearest' });
     return () => element.removeAttribute('data-coach-target');
-  }, [index]);
+  }, [index, layoutTick]);
 
   const ended = index < 0 || !tip;
   useEffect(() => {
@@ -87,7 +102,8 @@ export function CoachMarks({ onEnd }: { onEnd: () => void }) {
 
   return (
     <Popover open modal={false} onOpenChange={(open) => !open && end()}>
-      <PopoverAnchor virtualRef={{ current: target }} />
+      {/* Keyed by the element: a re-found target (after a resize) re-anchors the popover. */}
+      <PopoverAnchor key={`${index}-${layoutTick}`} virtualRef={{ current: target }} />
       <PopoverContent
         side={side}
         align="start"
@@ -102,7 +118,7 @@ export function CoachMarks({ onEnd }: { onEnd: () => void }) {
         }}
         onCloseAutoFocus={(event) => event.preventDefault()}
         onInteractOutside={(event) => event.preventDefault()}
-        className="bg-primary text-primary-foreground border-primary-foreground/16 z-[97] w-[min(18.75rem,calc(100vw-1.5rem))] rounded-2xl p-4 shadow-(--elevation-dialog)"
+        className="bg-primary text-primary-foreground border-primary-foreground/16 z-[97] w-[min(18.75rem,calc(100vw-1.5rem))] rounded-2xl px-4 pt-3.5 pb-3 shadow-(--elevation-dialog)"
       >
         <PopoverArrow width={14} height={7} className="fill-primary" />
         <p className="text-tone-lavender font-mono text-[0.6875rem] tracking-[.08em] uppercase">
@@ -114,7 +130,7 @@ export function CoachMarks({ onEnd }: { onEnd: () => void }) {
         <p className="text-primary-foreground/78 mt-1 text-[0.84375rem] leading-snug">
           {t(KEYS.body(tip.id))}
         </p>
-        <div className="mt-4 flex items-center justify-between gap-3">
+        <div className="mt-3 flex items-center justify-between gap-2">
           <button
             data-slot="button"
             type="button"
@@ -130,10 +146,10 @@ export function CoachMarks({ onEnd }: { onEnd: () => void }) {
             size="sm"
             onClick={last ? end : next}
             data-testid={COACH_TEST_IDS.next}
-            // onboarding.md › Popups: "Next" / "Got it" in the primary ink, radius 10px,
-            // a hard 2px shadow — and it keeps that look under keyboard focus (it opens
-            // focused), with the ring for the cue instead of the theme's focus fill.
-            className="bg-primary text-primary-foreground border-primary-foreground/20 focus-visible:bg-primary! focus-visible:text-primary-foreground! focus-visible:outline-tone-lavender rounded-lg border shadow-[2px_2px_0_oklch(0_0_0)] hover:brightness-125 focus-visible:outline-2 focus-visible:outline-offset-2"
+            // onboarding.md › Popups (H:3069): "Next" / "Got it" filled in the primary ink, no
+            // border, radius 10px, 32px tall, a hard 2px shadow — and it keeps that look under
+            // keyboard focus (it opens focused), with the ring for the cue.
+            className="bg-primary text-primary-foreground focus-visible:bg-primary! focus-visible:text-primary-foreground! focus-visible:outline-tone-lavender min-h-8 rounded-lg border-0 px-4 text-[0.8125rem] font-semibold shadow-[2px_2px_0_oklch(0_0_0)] brightness-125 hover:brightness-150 focus-visible:outline-2 focus-visible:outline-offset-2"
           >
             {t(last ? KEYS.done : KEYS.next)}
           </Button>

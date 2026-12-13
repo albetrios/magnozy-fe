@@ -33,7 +33,9 @@ export function PublicThemeToggle({ className }: { className?: string }) {
       data-slot="pill"
       data-testid="theme-toggle"
       className={cn(
-        'bg-muted flex flex-none items-center gap-0.5 rounded-full border p-1',
+        // The track is the ink at 6% with the line edge (H:3160 `--line2`), so the card-white
+        // thumb of the active mode stands out on the pale canvas.
+        'bg-foreground/6 border-border flex flex-none items-center gap-0.5 rounded-full border p-1',
         className,
       )}
     >

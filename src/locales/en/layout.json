@@ -54,11 +54,11 @@
       "groups": {
         "theme": "Theme",
         "account": "Account",
-        "organizations": "Organizations",
+        "organizations": "Workspaces",
         "shortcuts": "Shortcuts"
       },
-      "userSettings": "User settings",
-      "organizationSettings": "Organization settings",
+      "userSettings": "Your settings",
+      "organizationSettings": "Workspace settings",
       "lightMode": "Light mode",
       "darkMode": "Dark mode",
       "systemTheme": "System theme",

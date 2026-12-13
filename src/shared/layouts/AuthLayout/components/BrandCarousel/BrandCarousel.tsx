@@ -4,7 +4,7 @@ import { useTranslation } from 'react-i18next';
 import { prefersReducedMotion } from '@/lib/animations/index.ts';
 import { AUTH_KEYS, AUTH_NS } from '@/shared/auth/auth-shell.constants.ts';
 import { MEDIA_QUERIES, useMediaQuery } from '@/shared/hooks/useMediaQuery/index.ts';
-import { Pause, Play } from '@/shared/icons/index.ts';
+import { PauseGlyph, Play } from '@/shared/icons/index.ts';
 
 import { AUTH_LAYOUT_TEST_IDS } from '../../auth-layout.constants.ts';
 import { BrandHeadline, BrandMark } from '../BrandPanel/BrandPanel.tsx';
@@ -115,7 +115,7 @@ export function BrandCarousel({ autoplay = true }: { autoplay?: boolean }) {
   }, [autoplay, paused, wide]);
 
   const pauseLabel = t(paused ? KEYS.play : KEYS.pause);
-  const PauseIcon = paused ? Play : Pause;
+  const PauseIcon = paused ? Play : PauseGlyph;
 
   return (
     <div className="auth-brand-body" data-testid={AUTH_LAYOUT_TEST_IDS.carousel}>

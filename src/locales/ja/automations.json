@@ -116,7 +116,8 @@
       "title": "“{{name}}” can't go live yet",
       "body": "{{reason}}. Open it in the editor to finish it, then go live.",
       "action": "Open in editor",
-      "cancel": "Not now"
+      "cancel": "Not now",
+      "noKeywords": "It has no words to listen for yet"
     }
   },
   "toast": {

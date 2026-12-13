@@ -15,8 +15,13 @@ type AuthMethodButtonProps = {
   target: AuthContinuePending;
   /** The single continue action currently in flight across the whole form (or `null`). */
   pending: AuthContinuePending | null;
-  /** Stable label — never swapped while loading; the spinner conveys progress. */
+  /** The label — kept while loading (the spinner conveys progress) unless `loadingLabel` is given. */
   label: ReactNode;
+  /**
+   * What the button says while its own work runs — only where the design names it
+   * ("Verifying…" on the code step, sign-in.md); every other method keeps its label.
+   */
+  loadingLabel?: ReactNode;
   /** Leading icon; hidden while the spinner shows so there is never a double icon. */
   icon?: ReactNode;
   /** Trailing icon (the primary's arrow); hidden while the spinner shows. */
@@ -54,6 +59,7 @@ export function AuthMethodButton({
   target,
   pending,
   label,
+  loadingLabel,
   icon,
   trailingIcon,
   testId,
@@ -92,7 +98,7 @@ export function AuthMethodButton({
       data-testid={testId}
     >
       {spinning ? null : icon}
-      {label}
+      {spinning && loadingLabel ? loadingLabel : label}
       {spinning ? null : trailingIcon}
     </Button>
   );

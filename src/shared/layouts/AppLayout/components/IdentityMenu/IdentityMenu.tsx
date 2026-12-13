@@ -235,7 +235,8 @@ function AccountRows({
             onChosen();
           }}
           data-testid={`identity-account-${account.id}`}
-          className="hover:bg-muted focus-visible:bg-muted flex min-h-12 w-full cursor-pointer items-center gap-3 rounded-md px-2 text-start"
+          // The current account wears the lilac wash and edge (prototype Identity menu, H:1820).
+          className="hover:bg-muted focus-visible:bg-muted aria-checked:bg-tone-lavender/25 aria-checked:border-tone-lavender flex min-h-12 w-full cursor-pointer items-center gap-3 rounded-md border border-transparent px-2 text-start"
         >
           <span className="relative flex flex-none">
             <PersonAvatar

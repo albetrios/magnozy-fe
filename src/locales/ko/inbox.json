@@ -36,6 +36,7 @@
   "empty": {
     "noneTitle": "All quiet for now",
     "noneBody": "When someone messages your account, the chat shows up here.",
+    "noneBodyHandle": "Chats appear here once people message {{handle}}.",
     "filteredTitle": "Nothing matches",
     "filteredBody": "No conversation matches this filter or search.",
     "showAll": "Show all conversations",
@@ -62,6 +63,8 @@
     "markUnread": "Mark as unread"
   },
   "message": {
+    "love": "Heart this message",
+    "unlove": "Remove your heart",
     "sentBy": "Sent by {{name}}",
     "sentByTeam": "Sent by your team",
     "automation": "Automation: {{name}}",

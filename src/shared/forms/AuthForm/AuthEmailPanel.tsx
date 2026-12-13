@@ -392,7 +392,8 @@ function EmailStepForm({
               maxLength={254}
               // sign-in.md: 52px, 1.5px edge, radius 12, 16px type, on the card colour; the edge turns danger on error.
               data-slot="input"
-              className="bg-card dark:bg-card focus-visible:border-primary aria-invalid:border-destructive h-13 rounded-md border-[1.5px] px-4 text-base transition-[border-color] duration-150"
+              // While the code is on its way the typed address stays in full ink (H: sending-code).
+              className="bg-card dark:bg-card focus-visible:border-primary aria-invalid:border-destructive h-13 rounded-md border-[1.5px] px-4 text-base transition-[border-color] duration-150 disabled:opacity-100"
               aria-invalid={!!emailError}
               disabled={disabled}
               data-testid={AUTH_FORM_TEST_IDS.email}
@@ -543,9 +544,7 @@ export function AuthEmailPanel({
     }
   };
 
-  const onEmailSubmit = async (data: EmailOnlyInput) => {
-    await sendCode(data.email);
-  };
+  const onEmailSubmit = (data: EmailOnlyInput) => sendCode(data.email);
 
   const verifyCode = async (verificationCodeOverride?: string) => {
     const email = submittedEmail.trim();
@@ -676,7 +675,6 @@ export function AuthEmailPanel({
         info={codeInfo}
         onEnter={() => void verifyCode()}
       />
-
       {/* Same position on the verify step: above the gated button. */}
       <CaptchaSlot
         active={challengeFor === AUTH_CHALLENGE_KEYS.emailVerify}
@@ -689,6 +687,7 @@ export function AuthEmailPanel({
         target={{ method: 'email-verify' }}
         pending={pending}
         label={t(AUTH_KEYS.auth.email.verifyAndContinue)}
+        loadingLabel={t(AUTH_KEYS.common.verifying)}
         className="mt-4.5"
         onClick={() => void verifyCode()}
         testId={AUTH_FORM_TEST_IDS.emailVerify}

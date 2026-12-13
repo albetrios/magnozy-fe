@@ -40,11 +40,13 @@ export function OnboardingCard({
 }: OnboardingCardProps) {
   const { t } = useTranslation(ONBOARDING_NS);
   return (
+    // The look paints every card with `--elevation-card` (flat); this one floats on the
+    // canvas (H:3323), so it points that token at the panel shadow.
     <section
       data-slot="card"
       data-testid={IDS.card}
       aria-labelledby="onboarding-step-heading"
-      className="bg-card animate-rise relative mx-auto flex h-[calc(100dvh-7.5rem)] w-full max-w-[28.75rem] flex-col overflow-hidden rounded-2xl border shadow-(--elevation-dialog) md:h-[min(40rem,calc(100dvh-9.375rem))] md:min-h-[32.5rem] md:rounded-3xl"
+      className="bg-card animate-rise relative mx-auto flex h-[calc(100dvh-7.5rem)] w-full max-w-[28.75rem] flex-col overflow-hidden rounded-2xl border [--elevation-card:var(--elevation-panel)] md:h-[min(40rem,calc(100dvh-9.375rem))] md:min-h-[32.5rem] md:rounded-3xl"
     >
       <div
         role="progressbar"

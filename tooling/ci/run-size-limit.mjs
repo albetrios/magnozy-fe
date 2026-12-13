@@ -96,10 +96,12 @@ const config = [
            * E2E fixes landed: focus rings where outline-none hid them, the menu roles and the
            * status overlay measured 38.29 kB. 40.2 kB (D171) after the side-by-side fidelity
            * pass rebuilt billing, the builder preview, the broadcast editor and the connect
-           * stages to the prototype: measured 40.01 kB. The per-area split above is still the
-           * way back under.
+           * stages to the prototype: measured 40.01 kB. 41.4 kB (D173) after the second fidelity
+           * round (shared confirm/sheet/switch/focus look, audience filters and bulk tags, the
+           * connect results): measured 41.23 kB. The per-area split above is still the way back
+           * under.
            */
-          limit: '40.2 kB',
+          limit: '41.4 kB',
           gzip: true,
         },
       ]

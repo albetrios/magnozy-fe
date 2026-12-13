@@ -101,7 +101,8 @@ export function ConnectStep({ flow, firstName, onContinue }: ConnectStepProps) {
     <div className="flex flex-1 flex-col" data-onboarding-step="connect">
       <span
         aria-hidden
-        className="bg-background text-mark-instagram border-hard flex size-14.5 flex-none -rotate-6 items-center justify-center rounded-xl border-[1.5px] [&_svg]:size-7.5"
+        data-slot="tile"
+        className="bg-card text-mark-instagram border-hard flex size-14.5 flex-none -rotate-6 items-center justify-center rounded-xl border-[1.5px] [&_svg]:size-7.5"
       >
         <InstagramMark />
       </span>
@@ -127,7 +128,8 @@ export function ConnectStep({ flow, firstName, onContinue }: ConnectStepProps) {
           </li>
         ))}
       </ul>
-      <div className="bg-background mt-4.5 rounded-xl border px-4 py-3">
+      {/* Phone only (H:771): from 900px the brand panel lists what meepzo can do. */}
+      <div className="bg-background mt-4.5 rounded-xl border px-4 py-3 min-[900px]:hidden">
         <p className="text-muted-foreground font-mono text-[0.65625rem] font-medium tracking-[.08em] uppercase">
           {t(KEYS.connect.permsHead)}
         </p>
@@ -180,7 +182,7 @@ export function ConnectStep({ flow, firstName, onContinue }: ConnectStepProps) {
             aria-expanded={why}
             data-testid={IDS.why}
             onClick={() => setWhy((open) => !open)}
-            className="text-link hover:text-link-hover min-h-9 px-1 text-[0.84375rem] font-semibold"
+            className="text-link hover:text-link-hover min-h-9 px-1 text-[0.84375rem] font-semibold underline decoration-[1.5px] underline-offset-3 hover:decoration-2"
           >
             {t(KEYS.connect.why)}
           </button>
@@ -193,7 +195,7 @@ export function ConnectStep({ flow, firstName, onContinue }: ConnectStepProps) {
               notify.info(t(KEYS.connect.otherToast));
               void flow.start();
             }}
-            className="text-link hover:text-link-hover min-h-9 px-1 text-[0.84375rem] font-semibold"
+            className="text-link hover:text-link-hover min-h-9 px-1 text-[0.84375rem] font-semibold underline decoration-[1.5px] underline-offset-3 hover:decoration-2"
           >
             {t(KEYS.connect.other)}
           </button>

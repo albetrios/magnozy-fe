@@ -9,6 +9,7 @@ const state = vi.hoisted(() => ({
     graceEndsAt: string | null;
   },
   subscription: { isSuccess: true, data: null as unknown },
+  plans: undefined as unknown,
   canManage: true,
 }));
 vi.mock(
@@ -20,6 +21,7 @@ vi.mock('@/shared/hooks/usePlanAccess/index.ts', () => ({
 }));
 vi.mock('@/shared/hooks/useSubscription/index.ts', () => ({
   useSubscription: () => state.subscription,
+  useBillingPlans: () => ({ data: state.plans }),
 }));
 vi.mock('@/shared/hooks/useCan/index.ts', () => ({ useCan: () => state.canManage }));
 
@@ -38,6 +40,7 @@ describe('PlanCard', () => {
     state.entitlements = FREE;
     state.access = { state: 'active', graceEndsAt: null };
     state.subscription = { isSuccess: true, data: null };
+    state.plans = undefined;
     state.canManage = true;
   });
 
@@ -50,6 +53,15 @@ describe('PlanCard', () => {
     await userEvent.setup().click(screen.getByTestId('identity-plan-action'));
     expect(screen.getByTestId('identity-plan-action')).toHaveTextContent('Upgrade');
     expect(onOpenBilling).toHaveBeenCalled();
+  });
+
+  it('says Upgrade on a free plan that has a subscription record', async () => {
+    state.subscription = { isSuccess: true, data: { id: 'sub_1' } };
+    state.plans = [{ id: 'pln_free', priceMonthly: 0, priceYearly: 0 }];
+    renderWithProviders(<PlanCard onOpenBilling={vi.fn()} />);
+    expect(await screen.findByTestId('identity-plan-action')).toHaveTextContent(
+      'Upgrade',
+    );
   });
 
   it('says Manage on a paid plan', async () => {

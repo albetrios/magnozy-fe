@@ -3,12 +3,12 @@ import type { AppIcon } from '@/shared/icons/index.ts';
 import {
   Camera,
   Check,
-  Clapperboard,
   Clock,
   Heart,
   Inbox,
   LinkIcon,
   Mail,
+  Play,
   Radio,
   Tag,
   UserPlus,
@@ -35,8 +35,9 @@ export interface BrandScene {
 /** The four scenes, in order (prototype H:6524–6528, sign-in.md "Preview"). */
 export const BRAND_SCENES: readonly BrandScene[] = [
   {
+    // The prototype's `reelmark`: a bare play triangle (H:5171).
     id: 'reel',
-    icon: Clapperboard,
+    icon: Play,
     tone: 'lilac',
     buttonIcon: LinkIcon,
     replyFirst: false,

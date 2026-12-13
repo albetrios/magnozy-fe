@@ -13,6 +13,11 @@ describe('planCardAction', () => {
     expect(planCardAction('active', true)).toBe('manage');
   });
 
+  it('offers an upgrade on a free plan even with a subscription record', () => {
+    expect(planCardAction('active', true, true)).toBe('upgrade');
+    expect(planCardAction('active', true, false)).toBe('manage');
+  });
+
   it('never upsells while the subscription is unknown', () => {
     expect(planCardAction('active', undefined)).toBe('manage');
   });

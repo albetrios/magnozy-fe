@@ -44,7 +44,15 @@
       "inFlow": "In a flow",
       "followers": "Followers",
       "tags": "Tags",
-      "firstSeen": "First interaction"
+      "firstSeen": "First interaction",
+      "engAny": "Any engagement",
+      "engMessage": "Sent a message",
+      "engComment": "Commented",
+      "engClick": "Clicked a link",
+      "engForm": "Gave email or phone",
+      "engAuto": "Triggered an automation",
+      "username": "Instagram username",
+      "sourceAutomation": "Source automation"
     },
     "chips": {
       "hasEmail": "Has an email",
@@ -64,7 +72,29 @@
       "tagsNone": "Tags · has none of {{tags}}",
       "tagsEmpty": "Tags · …",
       "firstSeen_one": "First interaction · in the last {{count}} day",
-      "firstSeen_other": "First interaction · in the last {{count}} days"
+      "firstSeen_other": "First interaction · in the last {{count}} days",
+      "whenToday": "today",
+      "whenDays_one": "in the last {{count}} day",
+      "whenDays_other": "in the last {{count}} days",
+      "engagement": "{{rule}} · {{when}}",
+      "withPart": "{{label}} · {{part}}",
+      "usernameContains": "Username contains “{{value}}”",
+      "usernameIs": "Username is “{{value}}”",
+      "usernameEmpty": "Username …",
+      "source": "Source · {{name}}",
+      "sourceAny": "Source · any automation",
+      "propSet": "{{name}} is set",
+      "propEmpty": "{{name}} is empty",
+      "propMore": "{{name}} more than {{value}}",
+      "propLess": "{{name}} less than {{value}}",
+      "propEquals": "{{name}} equals {{value}}",
+      "propAfter": "{{name}} after {{value}}",
+      "propBefore": "{{name}} before {{value}}",
+      "propYes": "{{name}} · Yes",
+      "propNo": "{{name}} · No",
+      "propIs": "{{name}} is “{{value}}”",
+      "propContains": "{{name}} contains “{{value}}”",
+      "propPending": "{{name}} …"
     },
     "fields": {
       "has": "Has one",
@@ -80,13 +110,43 @@
       "all": "Has all of",
       "noneOf": "Has none of",
       "noTags": "No tags yet",
-      "days": "In the last how many days"
+      "days": "In the last how many days",
+      "when": "When",
+      "today": "Today",
+      "sevenDays": "7 days",
+      "thirtyDays": "30 days",
+      "ninetyDays": "90 days",
+      "custom": "Custom",
+      "automation": "Automation",
+      "anyAutomation": "Any automation",
+      "post": "Post",
+      "anyPost": "Any post or reel",
+      "contains": "Contains",
+      "exactly": "Is exactly",
+      "username": "Username",
+      "usernamePlaceholder": "@jane_doe",
+      "equals": "Equals",
+      "after": "After",
+      "before": "Before",
+      "isSet": "Is set",
+      "isEmpty": "Is empty",
+      "propValue": "Value",
+      "propValuePlaceholder": "Type a value",
+      "date": "Date",
+      "listIs": "{{name}} is",
+      "pickOption": "Pick one",
+      "followersNumber": "Number of followers"
+    },
+    "groups": {
+      "engagement": "Engagement",
+      "contact": "Contact properties",
+      "custom": "Custom properties"
     }
   },
   "columns": {
     "title": "Columns",
     "reset": "Reset",
-    "hint": "Tick to show.",
+    "hint": "Tick to show. Drag, or use the arrows, to reorder.",
     "locked": "Always shown",
     "contact": "Contact",
     "info": "Contact info",
@@ -98,7 +158,9 @@
     "youFollow": "You follow them",
     "firstSeen": "First interaction",
     "inFlow": "In a flow",
-    "linkClicks": "Link clicks"
+    "linkClicks": "Link clicks",
+    "moveUp": "Move {{column}} up",
+    "moveDown": "Move {{column}} down"
   },
   "cells": {
     "notShared": "Not shared",
@@ -131,7 +193,8 @@
     "tagPlaceholder": "Tag, e.g. vip",
     "add": "Add tag",
     "removeTag": "Remove tag",
-    "cancel": "Cancel"
+    "cancel": "Cancel",
+    "quickTag": "{{tag}} · {{count}}"
   },
   "confirm": {
     "deleteTitle_one": "Delete {{count}} person?",
@@ -146,8 +209,8 @@
   },
   "tags": {
     "title": "Manage tags",
-    "sub_one": "{{count}} tag. Pick a colour, rename, merge or delete.",
-    "sub_other": "{{count}} tags. Pick a colour, rename, merge or delete.",
+    "sub_one": "{{count}} tag on {{handle}}. Pick a colour, rename, merge or delete.",
+    "sub_other": "{{count}} tags on {{handle}}. Pick a colour, rename, merge or delete.",
     "viewerSub": "Viewers can only look.",
     "empty": "No tags yet. Automations add them, or add one on a contact.",
     "people_one": "{{count}} person",
@@ -175,11 +238,12 @@
     "newPlaceholder": "e.g. vip",
     "create": "Add tag",
     "close": "Close",
-    "notYet": "This tag saves once a contact has it."
+    "notYet": "This tag saves once a contact has it.",
+    "thisAccount": "this account"
   },
   "property": {
     "title": "Create custom property",
-    "sub": "It shows up as a column and a field on every contact.",
+    "sub": "It shows up as a filter, a column and a field on every contact.",
     "name": "Name",
     "namePlaceholder": "e.g. Plan interest",
     "type": "Type",

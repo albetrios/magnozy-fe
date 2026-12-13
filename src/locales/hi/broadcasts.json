@@ -89,7 +89,8 @@
     "searchTitle": "No broadcast matches that",
     "searchBody": "Try a shorter word, or another status.",
     "noAccountTitle": "Connect Instagram first",
-    "noAccountBody": "Broadcasts go out from a connected Instagram account."
+    "noAccountBody": "Broadcasts go out from a connected Instagram account.",
+    "showAll": "Show all"
   },
   "error": "Couldn't load broadcasts. Try again",
   "loadMore": "Load more",
@@ -134,7 +135,10 @@
       "wholePeople_one": "{{formattedCount}} person",
       "wholePeople_other": "{{formattedCount}} people",
       "countRest_one": "person in this audience on {{handle}}.",
-      "countRest_other": "people in this audience on {{handle}}."
+      "countRest_other": "people in this audience on {{handle}}.",
+      "seedEmail": "Gave email",
+      "seedVip": "VIP tag",
+      "seedNoFlow": "Not in a flow"
     },
     "messages": {
       "title": "Send your messages",

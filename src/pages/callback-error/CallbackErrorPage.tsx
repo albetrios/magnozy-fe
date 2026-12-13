@@ -4,7 +4,7 @@ import { useTranslation } from 'react-i18next';
 
 import { PublicThemeToggle } from '@/shared/components/PublicFrame/index.ts';
 import { StatusAction, StatusLayout } from '@/shared/components/StatusLayout/index.ts';
-import { ArrowLeft } from '@/shared/icons/index.ts';
+import { ChevronLeft } from '@/shared/icons/index.ts';
 
 import {
   AUTH_KEYS,
@@ -56,7 +56,7 @@ export function CallbackErrorPage() {
           data-testid={CALLBACK_ERROR_TEST_IDS.back}
         >
           <Link to="/login">
-            <ArrowLeft aria-hidden="true" className="size-4.25 rtl:-scale-x-100" />
+            <ChevronLeft aria-hidden="true" className="size-4.25 rtl:-scale-x-100" />
             {t(AUTH_KEYS.callbackError.back)}
           </Link>
         </StatusAction>

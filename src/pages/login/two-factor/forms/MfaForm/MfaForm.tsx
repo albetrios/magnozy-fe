@@ -399,7 +399,6 @@ function TrustDeviceSwitch({
         checked={checked}
         onCheckedChange={onCheckedChange}
         disabled={disabled}
-        className="data-[state=checked]:bg-success h-5 w-9"
         data-testid={MFA_TEST_IDS.trust}
       />
       <label

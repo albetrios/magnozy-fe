@@ -10,7 +10,7 @@
     "runs_one": "{{formatted}} run",
     "runs_other": "{{formatted}} runs",
     "lineRuns": "so far.",
-    "sub": "Each card shows what someone sends {{handle}} and what {{productWordmark}} sends back.",
+    "sub": "Each card shows what people send {{handle}} and what {{productWordmark}} sends back.",
     "subFollowers_one": "{{handle}} has {{followers}} follower. Each card shows what people send and what {{productWordmark}} sends back.",
     "subFollowers_other": "{{handle}} has {{followers}} followers. Each card shows what people send and what {{productWordmark}} sends back.",
     "subNoAccount": "Each card shows what people send and what {{productWordmark}} sends back."
@@ -122,7 +122,8 @@
       "title": "“{{name}}” can't go live yet",
       "body": "{{reason}}. Open it in the editor to finish it, then go live.",
       "action": "Open in editor",
-      "cancel": "Not now"
+      "cancel": "Not now",
+      "noKeywords": "It has no words to listen for yet"
     }
   },
   "toast": {

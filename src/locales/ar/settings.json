@@ -1091,6 +1091,7 @@
         "status": "Status",
         "okTitle": "Connected",
         "okSub": "Connected <1></1>",
+        "okSubLive": "Synced {{ago}} · {{live}} of {{total}} automations live",
         "okTag": "Healthy",
         "badTitle": "Needs reconnecting",
         "badSub": "Meta asked us to log in again. Nothing sends until you reconnect.",
@@ -1109,7 +1110,15 @@
         "saved": "Saved",
         "dangerTitle": "Disconnect {{name}}",
         "dangerDesc": "Its automations are paused. Automations, contacts and history are kept.",
-        "disconnectBody": "Its automations are paused right away. Connect it again later and resume them."
+        "disconnectBody": "Its automations are paused right away. Connect it again later and resume them.",
+        "automations_zero": "{{count}} automations",
+        "automations_one": "{{count}} automation",
+        "automations_two": "{{count}} automations",
+        "automations_few": "{{count}} automations",
+        "automations_many": "{{count}} automations",
+        "automations_other": "{{count}} automations",
+        "automationsSub": "Open them on the Automations page.",
+        "automationsOpen": "Open"
       }
     }
   },

@@ -85,6 +85,11 @@
         --color-brand-mark-strong: oklch(0.372 0.154 285);
         --color-canvas: oklch(0.945 0.018 303.4);
         --color-muted: oklch(0.959 0.002 299.1);
+        --color-tone-lavender: oklch(0.834 0.093 295.4);
+        --color-tone-blush: oklch(0.874 0.073 359.3);
+        --color-night: oklch(0.227 0.048 295.2);
+        --glow-mint: oklch(0.894 0.071 159 / 0.55);
+        --glow-blush: oklch(0.874 0.073 359.3 / 0.45);
         --radius-lg: 1rem;
         background: var(--color-background);
       }
@@ -96,6 +101,11 @@
         --color-primary-foreground: oklch(0.227 0.048 295.2);
         --color-canvas: oklch(0.176 0.027 297.7);
         --color-muted: oklch(0.288 0.04 295.8);
+        --color-tone-lavender: oklch(0.3 0.05 295.4);
+        --color-tone-blush: oklch(0.3 0.05 359.3);
+        --color-night: oklch(0.15 0.03 296);
+        --glow-mint: oklch(0.894 0.071 159 / 0.1);
+        --glow-blush: oklch(0.874 0.073 359.3 / 0.08);
       }
       /* The layer: full bleed on `card`, one column centred on both axes. */
       #app-splash {
@@ -108,7 +118,20 @@
         justify-content: center;
         gap: 0;
         overflow: hidden;
-        background: var(--color-background);
+        /* The app canvas's mint (top-end) and blush (bottom-start) glows — the
+           `bg-app-glows` utility in src/index.css, drawn before any CSS loads. */
+        background:
+          radial-gradient(
+            700px 420px at 96% -8%,
+            var(--glow-mint, transparent),
+            transparent 62%
+          ),
+          radial-gradient(
+            640px 420px at -6% 104%,
+            var(--glow-blush, transparent),
+            transparent 60%
+          ),
+          var(--color-background);
         /* Frame 7: out over 500ms ease, pointer events off at once. Keep in step
            with EXIT_FALLBACK_MS in src/lib/app-splash.ts. */
         transition:
@@ -293,16 +316,55 @@
       .app-splash-typing:nth-child(3) {
         animation-delay: 320ms;
       }
+      [dir='rtl'] #app-splash {
+        background:
+          radial-gradient(
+            700px 420px at 4% -8%,
+            var(--glow-mint, transparent),
+            transparent 62%
+          ),
+          radial-gradient(
+            640px 420px at 106% 104%,
+            var(--glow-blush, transparent),
+            transparent 60%
+          ),
+          var(--color-background);
+      }
+      /* The signed-out logo's tile (PublicLogo, H:3160): 34px, lilac → blush,
+         tipped −5°, the zap in ink — where the header draws it, so nothing moves
+         when the app paints over the splash. It rises with the wordmark. */
+      .app-splash-tile {
+        position: absolute;
+        top: 13px;
+        inset-inline-start: 20px;
+        display: grid;
+        place-items: center;
+        width: 34px;
+        height: 34px;
+        border-radius: 12px;
+        transform: rotate(-5deg);
+        background: linear-gradient(
+          135deg,
+          var(--color-tone-lavender),
+          var(--color-tone-blush)
+        );
+        color: var(--color-night);
+        animation: app-splash-word 800ms cubic-bezier(0.16, 1, 0.3, 1) 1250ms both;
+      }
+      .app-splash-tile svg {
+        width: 18px;
+        height: 18px;
+      }
       /* Frame 4: the wordmark rises out of a blur. The brand face, not the
          theme's body font, so it never changes face mid-boot. */
       .app-splash-word {
         position: absolute;
         top: 20px;
-        inset-inline-start: 24px;
+        inset-inline-start: 64px;
         display: inline-flex;
         align-items: baseline;
         font:
-          600 19px/1 'Bricolage Grotesque',
+          800 21px/1 'Bricolage Grotesque',
           ui-sans-serif,
           system-ui,
           sans-serif;
@@ -478,6 +540,21 @@
          `role="status"` carries the English label until the React slot swaps in
          the translated one; everything drawn inside is decorative. -->
     <div id="app-splash" role="status" aria-label="Loading {{PRODUCT_NAME}}">
+      <span class="app-splash-tile" aria-hidden="true">
+        <svg
+          xmlns="http://www.w3.org/2000/svg"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="2"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+        >
+          <path
+            d="M4 14a1 1 0 0 1-.78-1.63l9.9-10.2a.5.5 0 0 1 .86.46l-1.92 6.02A1 1 0 0 0 13 10h7a1 1 0 0 1 .78 1.63l-9.9 10.2a.5.5 0 0 1-.86-.46l1.92-6.02A1 1 0 0 0 11 14z"
+          />
+        </svg>
+      </span>
       <span
         data-testid="app-splash-wordmark"
         class="app-splash-word"

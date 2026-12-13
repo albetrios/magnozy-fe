@@ -34,7 +34,6 @@
   "choose": {
     "kicker": "Back from Instagram",
     "title": "Choose accounts",
-    "count": "Instagram shared {{shared}} accounts with {{productWordmark}} · {{ready}} ready to add",
     "groupAria": "Instagram accounts shared with {{productWordmark}}",
     "help": "Add up to 10 at a time. Add more anytime, no new Meta login.",
     "selectAll": "Select all",
@@ -69,13 +68,23 @@
     ],
     "emptyFooter": "Nothing to connect yet",
     "nonewTitle": "Nothing new to add",
-    "nonewBody": "Every account you shared is already connected. Share more on Meta to add another."
+    "nonewBody": "Every account you shared is already connected. Share more on Meta to add another.",
+    "countParts": {
+      "before": "Instagram shared ",
+      "shared_one": "{{count}} account",
+      "shared_many": "{{count}} accounts",
+      "shared_other": "{{count}} accounts",
+      "middle": " with {{productWordmark}} · ",
+      "ready": "{{count}} ready to add",
+      "readyNone": "none ready to add"
+    }
   },
   "connecting": {
     "kicker": "Connecting…",
     "titleOne": "Adding {{handle}}",
     "titleMany": "Adding {{count}} accounts",
-    "row": "Adding"
+    "row": "Adding",
+    "title": "Connecting…"
   },
   "done": {
     "titleOne": "Connected {{handle}}",
@@ -95,7 +104,8 @@
     "startWith": "Start with {{handle}}",
     "another": "Connect another account",
     "close": "Done",
-    "open": "Open"
+    "open": "Open",
+    "titleReconnectBusiness": "Reconnected {{business}}"
   },
   "error": {
     "fixTitle": "How to fix it",
@@ -117,7 +127,8 @@
         "In Instagram, switch the account to a professional account (Creator or Business)",
         "In Meta Business settings, add that account to the business portfolio",
         "Come back here and tap Try again"
-      ]
+      ],
+      "bodyNamed": "You came back from Instagram, but {{business}} has no Instagram professional account, so there was nothing to connect."
     },
     "expired": {
       "kicker": "Timed out",
@@ -133,7 +144,9 @@
         "Tap Try again",
         "On Meta's screen, leave every required permission switched on",
         "Tap Allow"
-      ]
+      ],
+      "titleNamed": "{{productWordmark}} needs these to work: {{permissions}}",
+      "bodyNamed": "You came back from Meta with {{permissions}} switched off, so nothing was connected."
     },
     "msgs": {
       "kicker": "Permission missing",
@@ -152,7 +165,8 @@
       "fix": [
         "Open the other workspace and disconnect the account there",
         "Or tap Try another account and share a different one on Meta"
-      ]
+      ],
+      "bodyNamed": "Meta shared one account, and it already answers in {{workspace}}. An account answers in one workspace at a time."
     },
     "nonew": {
       "kicker": "Nothing new",
@@ -168,6 +182,13 @@
       "title": "Instagram did not finish the connection",
       "body": "Meta did not answer as expected, so nothing was connected. It is usually fine a minute later.",
       "fix": ["Tap Try again", "If it keeps happening, wait a few minutes"]
+    },
+    "permission": {
+      "instagram_business_basic": "Read your profile and posts",
+      "instagram_business_manage_comments": "Reply to comments",
+      "instagram_business_manage_messages": "Send and read messages",
+      "instagram_business_content_publish": "Publish content",
+      "list": "{{first}} and {{last}}"
     }
   },
   "summary": {

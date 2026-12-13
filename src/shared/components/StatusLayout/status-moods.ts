@@ -1,6 +1,6 @@
 import { ERRORS_KEYS } from '@/lib/i18n/errors.constants.ts';
 import type { AppIcon } from '@/shared/icons/index.ts';
-import { AlertCircle, Compass, Lock, Pause } from '@/shared/icons/index.ts';
+import { AlertCircle, Compass, Lock, PauseGlyph } from '@/shared/icons/index.ts';
 
 /** The four moods of the status layout (launch D4; prototype `STATUS`, H:8039–8044). */
 export type StatusMoodName = 'notFound' | 'noAccess' | 'error' | 'paused';
@@ -39,7 +39,7 @@ export const STATUS_MOODS: Record<StatusMoodName, StatusMoodSpec> = {
     keys: ERRORS_KEYS.status.error,
   },
   paused: {
-    icon: Pause,
+    icon: PauseGlyph,
     tone: 'bg-tone-mint text-tone-mint-foreground',
     keys: ERRORS_KEYS.status.paused,
   },

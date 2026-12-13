@@ -74,16 +74,19 @@ export function AuthLegalNotice() {
           className="max-h-[min(40rem,calc(100dvh-3rem))] max-w-130 rounded-3xl"
           data-testid={AUTH_FORM_TEST_IDS.legalDialog}
         >
-          <p className="text-muted-foreground font-mono text-[0.6875rem] tracking-[0.08em] uppercase">
+          {/* The kicker sits outside the sheet's padded header, so it takes the same 20px inset
+              there (H:3140); the dialog frame pads its own content. */}
+          <p className="text-muted-foreground font-mono text-[0.6875rem] tracking-[0.08em] uppercase in-data-[frame=sheet]:px-5">
             {t(AUTH_KEYS.auth.legal.kicker, { productName: PRODUCT_NAME.toLowerCase() })}
           </p>
-          <ResponsiveDialogTitle className="font-heading text-2xl font-extrabold tracking-[-0.03em]">
+          <ResponsiveDialogTitle className="font-heading text-[1.75rem] leading-[1.1] font-extrabold tracking-[-0.035em]">
             {keys ? t(keys.title) : null}
           </ResponsiveDialogTitle>
-          <ResponsiveDialogDescription>
+          {/* H:3142: the last-updated line in the mono face, 11.5px, muted. */}
+          <ResponsiveDialogDescription className="font-mono text-[0.71875rem]">
             {t(AUTH_KEYS.auth.legal.updated)}
           </ResponsiveDialogDescription>
-          <ResponsiveDialogBody className="flex flex-col gap-3 overflow-y-auto text-sm leading-relaxed">
+          <ResponsiveDialogBody className="mt-3 flex flex-col gap-3 overflow-y-auto text-[0.90625rem] leading-[1.55]">
             {sections.map((section) => (
               <p key={section.heading}>
                 <strong className="text-foreground font-bold">{section.heading}</strong>{' '}

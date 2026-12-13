@@ -1,13 +1,17 @@
 import { useTranslation } from 'react-i18next';
 
 import { cn } from '@/lib/utils.ts';
+import { isFreePlan } from '@/shared/components/SettingsModal/account/BillingPlanComparison/plan-comparison.ts';
 import { useSettingsEntitlements } from '@/shared/components/SettingsModal/hooks/useSettingsEntitlements/useSettingsEntitlements.ts';
 import { isSettingsModuleEnabled } from '@/shared/components/SettingsModal/settings-modules.ts';
 import { Button } from '@/shared/components/ui/button.tsx';
 import { useCan } from '@/shared/hooks/useCan/index.ts';
 import { useLocaleFormat } from '@/shared/hooks/useLocaleFormat/index.ts';
 import { usePlanAccess } from '@/shared/hooks/usePlanAccess/index.ts';
-import { useSubscription } from '@/shared/hooks/useSubscription/index.ts';
+import {
+  useBillingPlans,
+  useSubscription,
+} from '@/shared/hooks/useSubscription/index.ts';
 import { LAYOUT_KEYS, LAYOUT_NS } from '@/shared/layouts/layout.constants.ts';
 
 import { planCardAction } from './plan-card-model.ts';
@@ -40,6 +44,7 @@ export function PlanCard({ onOpenBilling }: { onOpenBilling: () => void }) {
   const entitlements = useSettingsEntitlements().data;
   const { state, graceEndsAt } = usePlanAccess();
   const subscription = useSubscription();
+  const plans = useBillingPlans().data;
   const canChangePlan =
     useCan({ permission: 'subscription:manage', teamOrganizationOnly: true }) &&
     isSettingsModuleEnabled({ scope: 'account', section: 'billing' });
@@ -47,7 +52,12 @@ export function PlanCard({ onOpenBilling }: { onOpenBilling: () => void }) {
   if (!plan) return null;
 
   const hasSubscription = subscription.isSuccess ? subscription.data !== null : undefined;
-  const action = planCardAction(state, hasSubscription);
+  const current = plans?.find((candidate) => candidate.id === plan.id);
+  const action = planCardAction(
+    state,
+    hasSubscription,
+    current ? isFreePlan(current) : undefined,
+  );
   const used = entitlements.limits?.direct_messages?.used ?? 0;
   let line: string;
   if (state === 'read_only') line = t(keys.planReadOnly);

@@ -123,12 +123,14 @@ function WorkspaceList({ invited }: Readonly<{ invited: boolean }>) {
         />
       </div>
       {rows.length === 0 ? (
+        // Centred, with the search glyph and a title, like every other search no-match.
         <EmptyState
-          variant="inline"
+          variant="compact"
+          icon={<Search aria-hidden />}
           testId="organization-picker-no-match"
           title={t(AUTH_KEYS.organizationPicker.noMatchTitle)}
           description={t(AUTH_KEYS.organizationPicker.noMatchBody)}
-          className="py-4"
+          className="py-6"
         />
       ) : (
         <ul
