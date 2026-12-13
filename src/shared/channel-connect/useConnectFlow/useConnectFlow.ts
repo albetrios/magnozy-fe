@@ -14,6 +14,7 @@ import {
   afterGrant,
   type ConnectErrorKind,
   errorKindOf,
+  missingPermissionsOfError,
   splitPick,
 } from '@/shared/channel-connect/connect-model.ts';
 import {
@@ -36,7 +37,19 @@ import { useOrganizationStore } from '@/shared/store/useOrganizationStore/index.
 export interface ConnectFailure {
   kind: ConnectErrorKind;
   handle?: string;
+  /** `perm`: the permissions Meta said were switched off. */
+  missing?: string[];
+  /** `noacct`: the business portfolio Meta looked in, when known. */
+  business?: string;
+  /** `oneelse`: the workspace the account already answers in, when known. */
+  workspace?: string;
 }
+
+/** Pure: a refused call as the error stage's variant, with the permissions it names. */
+const failureOf = (error: unknown): ConnectFailure => ({
+  kind: errorKindOf(error),
+  missing: missingPermissionsOfError(error),
+});
 
 /**
  * Options for `useConnectFlow`: the page's search, its stage addresses, the return stash
@@ -147,7 +160,7 @@ export function useConnectFlow({
           go('connecting');
         }
       } catch (error) {
-        fail({ kind: errorKindOf(error) });
+        fail(failureOf(error));
       }
     })();
     // `search` is read once per state; `go` / `fail` are stable enough for a one-shot step.
@@ -196,7 +209,7 @@ export function useConnectFlow({
         void queryClient.invalidateQueries();
         go('done');
       } catch (error) {
-        if (alive) fail({ kind: errorKindOf(error) });
+        if (alive) fail(failureOf(error));
       }
     })();
     return () => {
@@ -221,7 +234,7 @@ export function useConnectFlow({
       window.location.assign(url);
     } catch (error) {
       setGoing(false);
-      fail({ kind: errorKindOf(error) });
+      fail(failureOf(error));
     }
   };
 

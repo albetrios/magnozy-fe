@@ -31,6 +31,16 @@ describe('StartPicker', () => {
     ).toBeInTheDocument();
   });
 
+  it('switches place with a digit key typed into the empty search', async () => {
+    renderPicker();
+    const search = await screen.findByTestId('new-automation-search');
+    fireEvent.keyDown(search, { key: '6' });
+    expect(
+      await screen.findByTestId('new-automation-row-dm_keyword'),
+    ).toBeInTheDocument();
+    expect(search).toHaveValue('');
+  });
+
   it('picks a row', async () => {
     const onPick = vi.fn();
     renderPicker(onPick);

@@ -194,7 +194,7 @@ export function AutomationsHome({ account, base, access }: AutomationsHomeProps)
                 index={index}
                 swipe={swipe}
                 onOpen={() => openRow(row)}
-                onToggle={() => rowActions.askToggle(row)}
+                onToggle={() => void rowActions.askToggle(row)}
                 onDuplicate={() => rowActions.duplicate(row)}
                 onDelete={() => rowActions.askDelete(row)}
               />

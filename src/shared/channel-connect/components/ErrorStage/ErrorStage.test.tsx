@@ -15,4 +15,18 @@ describe('ErrorStage', () => {
     );
     expect(screen.getByRole('alert')).toHaveTextContent('@nora');
   });
+
+  it('names the missing permission', async () => {
+    renderWithProviders(
+      <ErrorStage
+        kind="perm"
+        missing={['instagram_business_manage_comments']}
+        onRetry={vi.fn()}
+        onBack={vi.fn()}
+      />,
+    );
+    expect(await screen.findByRole('heading', { level: 2 })).toHaveTextContent(
+      'needs these to work: Reply to comments',
+    );
+  });
 });

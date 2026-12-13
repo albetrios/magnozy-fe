@@ -21,7 +21,8 @@ import { BUILDER_LIMITS, type BuilderValues } from '../../edit.contracts.ts';
  * and close.
  */
 export interface BuilderHeaderProps {
-  status: DisplayStatus;
+  /** `null` for a fresh, never-saved draft: the prototype shows no status pill yet. */
+  status: DisplayStatus | null;
   /** A live automation that needs attention shows the health pill beside its status. */
   degraded?: boolean;
   /** Status buttons (Go live / Pause, L29) before the close button. */
@@ -65,10 +66,10 @@ export function BuilderHeader({
           aria-label={t(KEYS.header.nameAria)}
           placeholder={t(KEYS.header.namePlaceholder)}
           maxLength={BUILDER_LIMITS.name}
-          className="font-heading placeholder:text-muted-foreground/70 hover:bg-muted focus:border-primary focus:bg-card min-w-0 rounded-lg border-[1.5px] border-transparent bg-transparent px-1 text-[1.375rem] leading-tight font-extrabold tracking-tight outline-none max-md:text-lg"
+          className="font-heading placeholder:text-muted-foreground/70 hover:bg-muted focus:border-primary focus:bg-card min-w-0 truncate rounded-lg border-[1.5px] border-transparent bg-transparent px-1 text-[1.375rem] leading-tight font-extrabold tracking-tight outline-none max-md:text-lg"
         />
-        <div className="flex items-center gap-2 px-1">
-          <StatusPill status={status} />
+        <div className="flex items-center gap-2 px-1 empty:hidden">
+          {status ? <StatusPill status={status} /> : null}
           {degraded ? (
             <span
               data-slot="pill"

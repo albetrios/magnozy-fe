@@ -61,6 +61,19 @@ export async function listHealthProblems(accountId: string): Promise<HealthProbl
   return rows.map(toHealthProblem).filter((row) => row !== null);
 }
 
+const automationWordsWire = z.object({ keywords: z.array(z.string()) });
+
+/**
+ * The words a draft listens for (`GET /app/automations/{id}`): the list rows carry none, and
+ * meepzo-be accepts a keyword-less draft's go-live, so the list asks before it offers one.
+ */
+export async function getAutomationKeywords(automationId: string): Promise<string[]> {
+  const res = await api.get('/app/automations/{automation_id}', {
+    params: { automation_id: automationId },
+  });
+  return automationWordsWire.parse(res.data).keywords;
+}
+
 /** `POST /app/automations/{id}/go-live` — also resumes a paused one. */
 export async function goLiveAutomation(automationId: string): Promise<void> {
   await api.post('/app/automations/{automation_id}/go-live', {

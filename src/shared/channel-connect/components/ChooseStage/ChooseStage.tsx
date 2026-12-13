@@ -16,7 +16,7 @@ import {
   CONNECT_CTA_CLASS,
   CONNECT_LINK_CLASS,
 } from '@/shared/channel-connect/connect-styles.ts';
-import { InstagramMark } from '@/shared/icons/index.ts';
+import { InstagramGlyph } from '@/shared/icons/index.ts';
 
 import { AccountRow } from './AccountRow.tsx';
 
@@ -34,13 +34,38 @@ export interface ChooseStageProps {
   onShareMore: () => void;
 }
 
-const asList = (value: unknown): string[] =>
-  Array.isArray(value) ? value.filter((item) => typeof item === 'string') : [];
+/** Pure: the numbered reasons as `[bold lead, rest]` pairs. */
+const asReasons = (value: unknown): [string, string][] =>
+  Array.isArray(value)
+    ? value.flatMap((item: unknown) =>
+        Array.isArray(item) && typeof item[0] === 'string' && typeof item[1] === 'string'
+          ? [[item[0], item[1]] as [string, string]]
+          : [],
+      )
+    : [];
+
+/** "Instagram shared **{n} accounts** with meepzo · **{k} ready to add**" (green when > 0). */
+function CountLine({ shared, ready }: { shared: number; ready: number }) {
+  const { t } = useTranslation(CONNECT_NS);
+  const parts = KEYS.choose.countParts;
+  return (
+    <>
+      {t(parts.before)}
+      <strong className="text-foreground font-bold">
+        {t(parts.shared, { count: shared })}
+      </strong>
+      {t(parts.middle)}
+      <strong className={cn('font-bold', ready > 0 ? 'text-success' : 'text-foreground')}>
+        {ready > 0 ? t(parts.ready, { count: ready }) : t(parts.readyNone)}
+      </strong>
+    </>
+  );
+}
 
 /** The empty box: nothing shared (numbered reasons) or nothing new to add. */
 function EmptyBox({ nothingShared }: { nothingShared: boolean }) {
   const { t } = useTranslation(CONNECT_NS);
-  const reasons = asList(t(KEYS.choose.emptyReasons, { returnObjects: true }));
+  const reasons = asReasons(t(KEYS.choose.emptyReasons, { returnObjects: true }));
   return (
     <div
       data-slot="card"
@@ -55,8 +80,8 @@ function EmptyBox({ nothingShared }: { nothingShared: boolean }) {
       </p>
       {nothingShared ? (
         <ol className="mt-3 flex flex-col gap-2 text-[0.84375rem]">
-          {reasons.map((line, index) => (
-            <li key={line} className="flex items-start gap-2.5">
+          {reasons.map(([lead, rest], index) => (
+            <li key={lead} className="flex items-start gap-2.5">
               <span
                 aria-hidden
                 data-slot="pill"
@@ -64,7 +89,9 @@ function EmptyBox({ nothingShared }: { nothingShared: boolean }) {
               >
                 {index + 1}
               </span>
-              {line}
+              <span>
+                <strong className="font-bold">{lead}</strong> {rest}
+              </span>
             </li>
           ))}
         </ol>
@@ -119,12 +146,14 @@ export function ChooseStage({
   return (
     <div className="flex flex-col gap-4" data-testid={IDS.stage('choose')}>
       <StageHeader
-        layout="row"
-        kicker={t(KEYS.choose.kicker)}
+        kicker={
+          <>
+            <InstagramGlyph aria-hidden className="text-mark-instagram size-3.5" />
+            {t(KEYS.choose.kicker)}
+          </>
+        }
         title={t(KEYS.choose.title)}
-        lead={t(KEYS.choose.count, { shared: accounts.length, ready: pickable.length })}
-        icon={<InstagramMark />}
-        tint="bg-card border-hard border-[1.5px]"
+        lead={<CountLine shared={accounts.length} ready={pickable.length} />}
       />
       {accounts.length > 0 ? (
         <PermissionSummary
@@ -132,11 +161,7 @@ export function ChooseStage({
           insightsAllowed={insightsAllowed}
         />
       ) : null}
-      {empty ? (
-        <EmptyBox nothingShared={accounts.length === 0} />
-      ) : (
-        <p className="text-muted-foreground text-[0.8125rem]">{t(KEYS.choose.help)}</p>
-      )}
+      {empty ? <EmptyBox nothingShared={accounts.length === 0} /> : null}
       {accounts.length > 0 ? (
         <div className="flex flex-col gap-2">
           <div className="flex items-center gap-2">
@@ -170,18 +195,16 @@ export function ChooseStage({
           </div>
         </div>
       ) : null}
-      {count > PICK_MAX ? (
-        <p
-          role="status"
-          className="bg-tone-butter/40 rounded-xl px-3 py-2 text-[0.8125rem] font-semibold"
-        >
-          {t(KEYS.choose.over, { count, rest: count - PICK_MAX })}
-        </p>
-      ) : null}
+      {/* Opaque to the sheet's bottom edge: the list scrolls under it, never below it. */}
       <div
         data-slot="choose-footer"
-        className="bg-card sticky bottom-0 flex flex-wrap items-center gap-3 border-t pt-3 pb-1"
+        className="bg-card sticky -bottom-[calc(1.75rem+env(safe-area-inset-bottom,0rem))] -mb-[calc(1.75rem+env(safe-area-inset-bottom,0rem))] flex flex-wrap items-center gap-3 pt-3 pb-[calc(1.75rem+env(safe-area-inset-bottom,0rem))]"
       >
+        {count > PICK_MAX ? (
+          <p role="status" className="text-muted-foreground basis-full text-[0.8125rem]">
+            {t(KEYS.choose.over, { count, rest: count - PICK_MAX })}
+          </p>
+        ) : null}
         <FooterSummary empty={empty} count={count} />
         {empty ? (
           <button

@@ -31,4 +31,27 @@ describe('DoneStage', () => {
       'Build its first automation',
     );
   });
+
+  it('lists the accounts a reconnect brought back', async () => {
+    renderWithProviders(
+      <DoneStage
+        picked={[]}
+        reconnected={2}
+        reconnectedHandles={['@nora.atelier', '@nora.studio']}
+        businessName="Nora Atelier"
+        later={[]}
+        onOpen={vi.fn()}
+        onAnother={vi.fn()}
+        onClose={vi.fn()}
+      />,
+    );
+    expect(
+      await screen.findByRole('heading', { name: 'Reconnected Nora Atelier' }),
+    ).toBeInTheDocument();
+    expect(screen.getByText('@nora.studio')).toBeInTheDocument();
+    expect(screen.getByTestId('connect-done-open')).toHaveTextContent(
+      'Start with @nora.atelier',
+    );
+    expect(screen.queryByTestId('connect-done-another')).not.toBeInTheDocument();
+  });
 });

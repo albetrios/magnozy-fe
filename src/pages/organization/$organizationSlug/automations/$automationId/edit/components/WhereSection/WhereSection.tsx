@@ -11,7 +11,6 @@ import { Field } from '../Field/index.ts';
 import { PostPicker } from '../PostPicker/index.ts';
 import { type ScopeTile, ScopeTiles } from '../ScopeTiles/index.ts';
 import { type SectionHover, SectionShell } from '../SectionShell/index.ts';
-import { SwitchRow } from '../SwitchRow/index.ts';
 
 /** Props for the builder's "Someone comments on" section: the preview hover hand-off. */
 export interface WhereSectionProps {
@@ -21,13 +20,13 @@ export interface WhereSectionProps {
 /**
  * "Someone comments on" (post comments): Any post / Next post / Date range / One post tiles,
  * the post range or the post picker (a frontend fixture until meepzo-be serves the media
- * library — its ID can still be pasted), and "Hide their comment once the DM is sent".
+ * library — its ID can still be pasted). "Hide their comment once the DM is sent" sits after the
+ * keywords, in its own card (KeywordsSection).
  */
 export function WhereSection({ onHover }: WhereSectionProps) {
   const { t } = useTranslation(BUILDER_NS);
   const { register } = useFormContext<BuilderValues>();
   const [scope, setScope] = useBuilderField('targetScope');
-  const [hide, setHide] = useBuilderField('hideComment');
   const [mediaId, setMediaId] = useBuilderField('targetMediaId');
   const tiles: ScopeTile<TargetScope>[] = [
     {
@@ -87,12 +86,6 @@ export function WhereSection({ onHover }: WhereSectionProps) {
           </Field>
         </div>
       ) : null}
-      <SwitchRow
-        label={t(KEYS.where.hide)}
-        help={t(KEYS.where.firstOnly)}
-        checked={hide}
-        onCheckedChange={setHide}
-      />
     </SectionShell>
   );
 }

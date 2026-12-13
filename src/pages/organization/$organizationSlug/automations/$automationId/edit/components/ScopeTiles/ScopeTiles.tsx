@@ -22,7 +22,7 @@ export interface ScopeTilesProps<V extends string> {
 }
 
 /**
- * The scope tiles (automation-builder.md row 2): compact cards (min 100×88) in one row that
+ * The scope tiles (automation-builder.md row 2): compact cards (min 64×64) in one row that
  * scrolls sideways on a phone, a plain icon over the label, the picked one ringed with a check
  * badge. A radio group — arrows move between tiles.
  */
@@ -54,19 +54,19 @@ export function ScopeTiles<V extends string>({
             data-slot="scope-tile"
             onClick={() => onChange(tile.value)}
             className={cn(
-              'bg-card relative flex min-h-22 min-w-25 flex-none flex-col items-center justify-center gap-2 rounded-2xl border-[1.5px] px-3 py-3 text-center text-[0.78125rem] font-semibold transition-colors',
+              'bg-card relative flex min-h-16 min-w-16 flex-none flex-col items-center justify-center gap-1.5 rounded-xl border-[1.5px] px-2.5 py-2.5 text-center text-[0.71875rem] font-semibold transition-colors',
               picked
                 ? 'border-primary bg-tone-lavender/60 border-2'
                 : 'hover:border-foreground',
             )}
           >
-            <Icon aria-hidden className="size-4.5" />
+            <Icon aria-hidden className="size-4" />
             {tile.label}
             {picked ? (
               <span
                 aria-hidden
                 data-slot="pill"
-                className="bg-primary text-primary-foreground absolute end-2 top-2 flex size-5 items-center justify-center rounded-full"
+                className="bg-primary text-primary-foreground absolute -end-1 -top-1 flex size-4.5 items-center justify-center rounded-full"
               >
                 <Check className="size-3" />
               </span>

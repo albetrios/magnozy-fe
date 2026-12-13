@@ -29,6 +29,8 @@ export interface DoneStageProps {
   picked: readonly PickResult[];
   /** Reconnected accounts, when the login reconnected a business instead. */
   reconnected: number | null;
+  /** The reconnected accounts' handles, when the callback listed them. */
+  reconnectedHandles?: readonly string[];
   /** Accounts over 10, still to add. */
   later: readonly string[];
   onOpen: () => void;
@@ -60,7 +62,9 @@ const nameOf = (item: PickResult) =>
 function DoneHero({ handle, count }: { handle: string; count: number }) {
   const one = count === 1 && handle !== '';
   const label = count > 1 ? `+${count}` : initialsOf(handle);
-  const tint = one ? avatarTintOf(handle) : 'bg-tone-mint text-tone-mint-foreground';
+  const tint = one
+    ? avatarTintOf(handle)
+    : 'bg-tone-lavender text-tone-lavender-foreground';
   return (
     <span aria-hidden className="relative mx-auto block size-26">
       <span
@@ -86,29 +90,25 @@ function DoneHero({ handle, count }: { handle: string; count: number }) {
   );
 }
 
-/** The added accounts, each with its initials, "Connected" and (in the sheet) Open. */
+/** The added accounts in one card, each with its initials, "Connected" and (in the sheet) Open. */
 function AddedList({
-  added,
+  handles,
   onOpen,
 }: {
-  added: readonly PickResult[];
+  handles: readonly string[];
   onOpen?: () => void;
 }) {
   const { t } = useTranslation(CONNECT_NS);
   return (
-    <ul className="flex flex-col gap-2">
-      {added.map((item) => (
-        <li
-          key={item.providerAccountId}
-          data-slot="card"
-          className="bg-card flex items-center gap-3 rounded-2xl border px-3.5 py-2.5"
-        >
-          <AccountAvatar handle={nameOf(item)} />
+    <ul data-slot="card" className="bg-tone-lavender/25 divide-y rounded-2xl border px-3">
+      {handles.map((handle) => (
+        <li key={handle} className="flex items-center gap-3 py-2.5">
+          <AccountAvatar handle={handle} />
           <span className="min-w-0 flex-1">
             <span className="block text-[0.90625rem] font-bold break-words">
-              {nameOf(item)}
+              {handle}
             </span>
-            <span className="text-success block text-[0.78125rem] font-semibold">
+            <span className="text-muted-foreground block text-[0.78125rem]">
               {t(KEYS.done.connected)}
             </span>
           </span>
@@ -135,6 +135,7 @@ function AddedList({
 export function DoneStage({
   picked,
   reconnected,
+  reconnectedHandles = [],
   later,
   onOpen,
   onAnother,
@@ -145,17 +146,15 @@ export function DoneStage({
 }: DoneStageProps) {
   const { t } = useTranslation(CONNECT_NS);
   const { added, skipped } = pickSummary(picked);
-  const first = added[0];
-  let title = t(KEYS.done.titleMany, { count: added.length });
-  let sub = t(KEYS.done.subMany);
-  if (reconnected !== null) {
-    title = t(KEYS.done.titleReconnect);
-    sub = t(KEYS.done.subReconnect, { count: reconnected });
-  } else if (added.length === 1 && first) {
-    title = t(KEYS.done.titleOne, { handle: nameOf(first) });
-    sub = t(KEYS.done.subOne);
-  }
-  const heroHandle = first ? nameOf(first) : '';
+  const reconnecting = reconnected !== null;
+  // A reconnect lists the accounts working again; a pick lists those it added.
+  const handles = reconnecting ? reconnectedHandles : added.map(nameOf);
+  const count = reconnecting ? reconnected : added.length;
+  const first = handles[0];
+  const copy = doneCopyOf({ reconnecting, count, first, businessName });
+  const title = t(copy.title, copy.params);
+  const sub = t(copy.sub, copy.params);
+  const one = !reconnecting && count === 1;
   const notAdded = skipped.length + later.length;
 
   return (
@@ -167,23 +166,20 @@ export function DoneStage({
       onFocus={inline?.onHold}
     >
       <div className="flex flex-col items-center gap-3 text-center">
-        <DoneHero handle={heroHandle} count={added.length} />
-        <p className="text-muted-foreground font-mono text-[0.6875rem] tracking-[.08em] uppercase">
-          {t(KEYS.done.connected)}
-        </p>
+        <DoneHero handle={first ?? ''} count={count} />
         <h2 className="font-heading text-2xl leading-tight font-extrabold tracking-[-0.035em] text-balance">
           {title}
         </h2>
         <p className="text-muted-foreground max-w-sm text-sm leading-relaxed">{sub}</p>
       </div>
-      {added.length > 0 ? (
+      {count > 0 ? (
         <PermissionSummary
           businessName={businessName}
           insightsAllowed={insightsAllowed}
         />
       ) : null}
-      {added.length > 1 ? (
-        <AddedList added={added} onOpen={inline ? undefined : onOpen} />
+      {handles.length > 1 ? (
+        <AddedList handles={handles} onOpen={inline ? undefined : onOpen} />
       ) : null}
       {notAdded > 0 ? (
         <div className="bg-muted/70 rounded-2xl px-4 py-3 text-[0.8125rem]">
@@ -214,40 +210,97 @@ export function DoneStage({
           {inline.status}
         </div>
       ) : (
-        <div className="flex flex-col items-center gap-2.5">
-          <div className="flex w-full flex-wrap justify-center gap-2.5 max-sm:flex-col">
-            {first ? (
-              <button
-                type="button"
-                data-testid={IDS.doneOpen}
-                onClick={onOpen}
-                className={CONNECT_CTA_CLASS}
-              >
-                <Plus aria-hidden className="size-4" />
-                {added.length === 1
-                  ? t(KEYS.done.build)
-                  : t(KEYS.done.startWith, { handle: nameOf(first) })}
-              </button>
-            ) : null}
-            <button
-              type="button"
-              data-testid={IDS.doneClose}
-              onClick={onClose}
-              className={CONNECT_SECONDARY_CLASS}
-            >
-              {t(KEYS.done.close)}
-            </button>
-          </div>
+        <SheetActions
+          first={first}
+          one={one}
+          onOpen={onOpen}
+          onAnother={onAnother}
+          onClose={onClose}
+        />
+      )}
+    </div>
+  );
+}
+
+/**
+ * Pure: the title and sub keys — "Reconnected {business}", "Connected {handle}" (one) or
+ * "{n} accounts added" — and their values.
+ */
+function doneCopyOf({
+  reconnecting,
+  count,
+  first,
+  businessName,
+}: {
+  reconnecting: boolean;
+  count: number;
+  first: string | undefined;
+  businessName: string | null;
+}): { title: string; sub: string; params: Record<string, string | number> } {
+  const params = { count, handle: first ?? '', business: businessName ?? '' };
+  if (reconnecting) {
+    const title = businessName
+      ? KEYS.done.titleReconnectBusiness
+      : KEYS.done.titleReconnect;
+    return { title, sub: KEYS.done.subReconnect, params };
+  }
+  if (count === 1 && first) {
+    return { title: KEYS.done.titleOne, sub: KEYS.done.subOne, params };
+  }
+  return { title: KEYS.done.titleMany, sub: KEYS.done.subMany, params };
+}
+
+/**
+ * The sheet's buttons: "Build its first automation" (one) or "Start with {handle}", "Done",
+ * and "Connect another account" under them for a single account.
+ */
+function SheetActions({
+  first,
+  one,
+  onOpen,
+  onAnother,
+  onClose,
+}: {
+  first: string | undefined;
+  one: boolean;
+  onOpen: () => void;
+  onAnother: () => void;
+  onClose: () => void;
+}) {
+  const { t } = useTranslation(CONNECT_NS);
+  return (
+    <div className="flex flex-col items-center gap-2.5">
+      <div className="flex w-full flex-wrap justify-center gap-2.5 max-sm:flex-col">
+        {first ? (
           <button
             type="button"
-            data-testid={IDS.doneAnother}
-            onClick={onAnother}
-            className="text-foreground min-h-7 text-[0.8125rem] font-semibold underline underline-offset-3"
+            data-testid={IDS.doneOpen}
+            onClick={onOpen}
+            className={CONNECT_CTA_CLASS}
           >
-            {t(KEYS.done.another)}
+            {one ? <Plus aria-hidden className="size-4" /> : null}
+            {one ? t(KEYS.done.build) : t(KEYS.done.startWith, { handle: first })}
           </button>
-        </div>
-      )}
+        ) : null}
+        <button
+          type="button"
+          data-testid={IDS.doneClose}
+          onClick={onClose}
+          className={CONNECT_SECONDARY_CLASS}
+        >
+          {t(KEYS.done.close)}
+        </button>
+      </div>
+      {one ? (
+        <button
+          type="button"
+          data-testid={IDS.doneAnother}
+          onClick={onAnother}
+          className="text-foreground min-h-7 text-[0.8125rem] font-semibold underline underline-offset-3"
+        >
+          {t(KEYS.done.another)}
+        </button>
+      ) : null}
     </div>
   );
 }

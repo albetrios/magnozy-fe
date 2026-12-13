@@ -46,7 +46,7 @@ export function SwitchRow({
         onCheckedChange={onCheckedChange}
         disabled={disabled}
         data-testid={testId}
-        className="data-[state=checked]:bg-success mt-0.5"
+        className="mt-0.5"
       />
     </div>
   );

@@ -102,6 +102,7 @@ export const AUTOMATIONS_KEYS = {
       body: 'confirm.notReady.body',
       action: 'confirm.notReady.action',
       cancel: 'confirm.notReady.cancel',
+      noKeywords: 'confirm.notReady.noKeywords',
     },
   },
   toast: {

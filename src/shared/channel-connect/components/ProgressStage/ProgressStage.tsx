@@ -10,6 +10,8 @@ import { Check, Zap } from '@/shared/icons/index.ts';
 export interface ProgressRow {
   id: string;
   label: string;
+  /** A muted word at the row's end ("Adding"). */
+  note?: string;
   done: boolean;
 }
 
@@ -63,18 +65,26 @@ export function ProgressStage({ kicker, title, lead, rows, testId }: ProgressSta
   const active = rows.findIndex((row) => !row.done);
   return (
     <div className="flex flex-col gap-5" data-testid={testId} aria-busy>
-      <StageHeader
-        layout="center"
-        kicker={kicker}
-        title={title}
-        lead={lead}
-        icon={<Zap />}
-        tint="bg-tone-lavender text-tone-lavender-foreground border-hard border-[1.5px]"
-      />
+      <div className="flex flex-col items-center gap-3 text-center">
+        <p className="text-muted-foreground font-mono text-[0.6875rem] tracking-[.08em] uppercase">
+          {kicker}
+        </p>
+        {/* The tile inside the progress ring (H:8380 back stage). */}
+        <span aria-hidden className="relative flex size-15 items-center justify-center">
+          <span
+            data-slot="pill"
+            className="border-border border-t-foreground absolute inset-0 -rotate-45 rounded-full border-2"
+          />
+          <span className="bg-tone-lavender text-tone-lavender-foreground flex size-10 items-center justify-center rounded-xl [&_svg]:size-5">
+            <Zap />
+          </span>
+        </span>
+        <StageHeader layout="center" kicker={null} title={title} lead={lead} />
+      </div>
       <ul
         data-slot="card"
         aria-live="polite"
-        className="bg-card divide-y rounded-2xl border px-4"
+        className="bg-muted/50 divide-y rounded-2xl border px-4"
       >
         {rows.map((row, index) => {
           const state = stateOf(row.done, index === active);
@@ -88,7 +98,12 @@ export function ProgressStage({ kicker, title, lead, rows, testId }: ProgressSta
               )}
             >
               <RowMark state={state} />
-              {row.label}
+              <span className="min-w-0 flex-1 truncate">{row.label}</span>
+              {row.note ? (
+                <span className="text-muted-foreground text-xs font-medium">
+                  {row.note}
+                </span>
+              ) : null}
             </li>
           );
         })}

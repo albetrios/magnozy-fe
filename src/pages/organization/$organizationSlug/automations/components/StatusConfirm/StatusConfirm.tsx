@@ -3,7 +3,7 @@ import { useTranslation } from 'react-i18next';
 
 import { ConfirmDialog } from '@/shared/components/ConfirmDialog/index.ts';
 import { Checkbox } from '@/shared/components/ui/checkbox.tsx';
-import { type AppIcon, Pause, TriangleAlert, Zap } from '@/shared/icons/index.ts';
+import { AlertCircle, type AppIcon, Pause, Zap } from '@/shared/icons/index.ts';
 
 import {
   AUTOMATIONS_KEYS as KEYS,
@@ -36,7 +36,7 @@ const ICON_OF: Record<
   resume: { icon: Zap, tone: 'butter' },
   notReady: { icon: Zap, tone: 'butter' },
   pause: { icon: Pause, tone: 'blush' },
-  delete: { icon: TriangleAlert, tone: 'blush' },
+  delete: { icon: AlertCircle, tone: 'blush' },
 };
 
 /**
@@ -68,7 +68,7 @@ export function StatusConfirm({
         {t(KEYS.confirm.pause.body)}
         <span
           data-slot="card"
-          className="bg-card text-foreground mt-3.5 flex items-center gap-3 rounded-2xl border px-4 py-3 text-sm font-semibold"
+          className="bg-card text-foreground mt-3.5 flex w-full items-center gap-3 rounded-2xl border px-4 py-3 text-start text-sm font-semibold"
         >
           <Checkbox
             id={keepId}

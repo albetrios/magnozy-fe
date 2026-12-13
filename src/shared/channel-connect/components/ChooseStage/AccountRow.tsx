@@ -9,7 +9,7 @@ import {
 import type { SharedAccount } from '@/shared/channel-connect/connect-api.ts';
 import { handleOf } from '@/shared/channel-connect/connect-model.ts';
 import { useLocaleFormat } from '@/shared/hooks/useLocaleFormat/index.ts';
-import { Check, InstagramMark } from '@/shared/icons/index.ts';
+import { Check, InstagramGlyph } from '@/shared/icons/index.ts';
 
 import { avatarTintOf, initialsOf } from './account-avatar.ts';
 
@@ -52,9 +52,8 @@ export function AccountAvatar({
       className={cn('relative flex-none', muted && 'opacity-70 grayscale', className)}
     >
       <span
-        data-slot="pill"
         className={cn(
-          'flex size-10.5 items-center justify-center rounded-full text-sm font-bold',
+          'flex size-10.5 items-center justify-center rounded-xl text-sm font-bold',
           avatarTintOf(handle),
         )}
       >
@@ -64,7 +63,7 @@ export function AccountAvatar({
         data-slot="pill"
         className="bg-card ring-card absolute -end-0.5 -bottom-0.5 flex size-4.75 items-center justify-center rounded-full ring-2 [&_svg]:size-3"
       >
-        <InstagramMark />
+        <InstagramGlyph className="text-mark-instagram" />
       </span>
     </span>
   );
@@ -142,7 +141,7 @@ export function AccountRow({ account, ticked, onToggle }: AccountRowProps) {
       <span
         aria-hidden
         className={cn(
-          'border-border-strong flex size-5.5 flex-none items-center justify-center rounded-md border-[1.5px]',
+          'border-border-strong flex size-5.5 flex-none items-center justify-center rounded-sm border-[1.5px]',
           ticked && 'bg-primary border-primary text-primary-foreground',
           here && 'bg-muted-foreground text-background border-transparent',
           elsewhere && 'bg-muted border-transparent',

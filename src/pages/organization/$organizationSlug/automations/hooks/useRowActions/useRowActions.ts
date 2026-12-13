@@ -5,9 +5,11 @@ import { notify } from '@/shared/notify/index.ts';
 
 import { AUTOMATIONS_KEYS as KEYS, AUTOMATIONS_NS } from '../../automations.constants.ts';
 import { toggleActionOf } from '../../automations.model.ts';
+import { getAutomationKeywords } from '../../shared/automation-api.ts';
 import type { AutomationRow as Row } from '../../shared/automation-contracts.ts';
 import type { ReadinessProblem } from '../../shared/automation-errors.ts';
 import { useAutomationStatusActions } from '../../shared/hooks/useAutomationStatusActions/index.ts';
+import { TRIGGER_META } from '../../shared/trigger-catalog.ts';
 
 /** The confirm a row action is waiting on. */
 export type PendingAction =
@@ -32,6 +34,17 @@ export interface RowActionsOptions extends RowActionsAccess {
   openRow: (row: Pick<Row, 'id'>, options?: { copy?: boolean }) => void;
 }
 
+/** Pure: a draft whose way to start reads keywords, and that does not answer anything. */
+export function needsKeywordCheck(
+  row: Pick<Row, 'status' | 'triggerType' | 'answersAnything'>,
+) {
+  return (
+    row.status === 'draft' &&
+    TRIGGER_META[row.triggerType].hasKeywords &&
+    !row.answersAnything
+  );
+}
+
 /** Pure: whether a write is allowed; a viewer's attempt gets the viewer toast instead. */
 export function allowWrite(allowed: boolean, onDenied: () => void): boolean {
   if (!allowed) onDenied();
@@ -50,10 +63,24 @@ export function useRowActions({ isFirstLive, openRow, ...access }: RowActionsOpt
   const [keepFollowUps, setKeepFollowUps] = useState(true);
   const denied = () => notify.info(t(KEYS.toast.viewer));
 
-  const askToggle = (row: Row) => {
+  const askToggle = async (row: Row) => {
     if (!allowWrite(access.canWrite, denied)) return;
     setKeepFollowUps(true);
-    setPending({ kind: toggleActionOf(row), row });
+    const kind = toggleActionOf(row);
+    // meepzo-be accepts a keyword-less draft's go-live; the screen refuses it first and
+    // names what is missing ("can't go live yet", automations.md › Go live (Draft)).
+    if (kind === 'goLive' && needsKeywordCheck(row)) {
+      const words = await getAutomationKeywords(row.id).catch(() => null);
+      if (words?.length === 0) {
+        setPending({
+          kind: 'notReady',
+          row,
+          problems: [{ field: 'keywords', message: t(KEYS.confirm.notReady.noKeywords) }],
+        });
+        return;
+      }
+    }
+    setPending({ kind, row });
   };
 
   const askDelete = (row: Row) => {

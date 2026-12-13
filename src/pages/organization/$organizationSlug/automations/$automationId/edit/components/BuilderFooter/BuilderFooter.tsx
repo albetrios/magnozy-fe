@@ -20,8 +20,8 @@ export interface BuilderFooterProps {
   /** The first go-live problem's words, or `null` when ready. */
   issue: string | null;
   /**
-   * The name is still empty: the prototype greys Save and Go live and says "Name your
-   * automation to save it" in the muted colour (they stay clickable and say why).
+   * The name is still empty: Save greys out and the hint "Name your automation to save it"
+   * turns the danger colour; Go live stays enabled and says why when pressed (prototype).
    */
   nameMissing?: boolean;
   saving: boolean;
@@ -39,29 +39,19 @@ function hintTone(blocked: boolean, status: BuilderFooterProps['status']): strin
   return status === 'live' ? 'text-success' : 'text-muted-foreground';
 }
 
-/** Go live in the footer — below 768px only (D6: the header carries it above). */
-function FooterGoLive({
-  saving,
-  muted,
-  onGoLive,
-}: {
-  saving: boolean;
-  /** The greyed look while the name is empty (still clickable: it says why). */
-  muted: string;
-  onGoLive: () => void;
-}) {
+/**
+ * Go live in the footer — below 768px only (D6: the header carries it above). It stays
+ * enabled while the name is empty, as in the prototype: pressing it says why.
+ */
+function FooterGoLive({ saving, onGoLive }: { saving: boolean; onGoLive: () => void }) {
   const { t } = useTranslation(BUILDER_NS);
   return (
     <Button
       type="button"
       disabled={saving}
-      aria-disabled={muted ? true : undefined}
       data-testid={IDS.goLiveFooter}
       onClick={onGoLive}
-      className={cn(
-        'bg-success text-success-foreground hover:bg-success/90 min-h-12 rounded-xl max-md:flex-1 md:hidden',
-        muted,
-      )}
+      className="bg-success text-success-foreground hover:bg-success/90 min-h-12 rounded-xl max-md:flex-1 md:hidden"
     >
       <Zap aria-hidden />
       {t(KEYS.footer.goLive)}
@@ -116,7 +106,7 @@ export function BuilderFooter({
         data-testid={IDS.hint}
         className={cn(
           'min-w-0 flex-1 text-[0.8125rem] max-md:order-first max-md:basis-full',
-          hintTone(issue !== null && !nameMissing, status),
+          hintTone(issue !== null || nameMissing, status),
         )}
       >
         {hint}
@@ -135,7 +125,7 @@ export function BuilderFooter({
         </Button>
       ) : null}
       {canWrite && onGoLive && status !== 'live' ? (
-        <FooterGoLive saving={saving} muted={muted} onGoLive={onGoLive} />
+        <FooterGoLive saving={saving} onGoLive={onGoLive} />
       ) : null}
     </footer>
   );

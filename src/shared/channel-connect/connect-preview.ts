@@ -74,6 +74,20 @@ const SEVERAL: SharedAccount[] = [
   }),
 ];
 
+/** The three accounts a reconnect brings back (done-reconnect, H:8301). */
+const RECONNECTED: SharedAccount[] = ['nora.atelier', 'nora.studio', 'nora.ceramics'].map(
+  (name) => account(`preview-${name}`, name, 'connected_here', {}),
+);
+
+/** Pure: the sample error a preview names — with what the prototype's copy names. */
+function previewFailureOf(kind: ConnectErrorKind): NonNullable<PreviewSeed['failure']> {
+  if (kind === 'oneelse')
+    return { kind, handle: '@nora.atelier', workspace: 'Studio Collective' };
+  if (kind === 'perm') return { kind, missing: ['instagram_business_manage_comments'] };
+  if (kind === 'noacct') return { kind, business: 'Nora Side Projects' };
+  return { kind };
+}
+
 /** Twelve free accounts — more than one pick adds (choose-many). */
 const MANY: SharedAccount[] = Array.from({ length: 12 }, (_, index) =>
   account(`preview-many-${index}`, `nora.store.${index + 1}`, 'free', {
@@ -105,7 +119,13 @@ export interface PreviewSeed {
   connecting: string[];
   picked: PickResult[];
   later: string[];
-  failure: { kind: ConnectErrorKind; handle?: string } | null;
+  failure: {
+    kind: ConnectErrorKind;
+    handle?: string;
+    missing?: string[];
+    business?: string;
+    workspace?: string;
+  } | null;
   reconnected: number | null;
   going: boolean;
 }
@@ -124,6 +144,10 @@ const ERROR_KINDS: readonly ConnectErrorKind[] = [
 const isErrorKind = (value: string): value is ConnectErrorKind =>
   ERROR_KINDS.some((kind) => kind === value);
 
+/** Pure: Choose opened with an empty-handed scenario shows its "nothing shared" box. */
+const nothingSharedAt = (preview: ConnectPreview, stage: ConnectStage): boolean =>
+  stage === 'choose' && (preview === 'nonew' || preview === 'noacct');
+
 /** Pure: the sample state a preview opens the given stage with. */
 export function previewSeedOf(preview: ConnectPreview, stage: ConnectStage): PreviewSeed {
   const seed: PreviewSeed = {
@@ -135,16 +159,16 @@ export function previewSeedOf(preview: ConnectPreview, stage: ConnectStage): Pre
     reconnected: null,
     going: preview === 'redirecting',
   };
-  if (isErrorKind(preview)) {
+  // Choose opened with "nothing shared": Meta sent the login back without an account.
+  if (nothingSharedAt(preview, stage)) return { ...seed, result: result([]) };
+  if (isErrorKind(preview)) return { ...seed, failure: previewFailureOf(preview) };
+  if (preview === 'reconnect') {
     return {
       ...seed,
-      failure: {
-        kind: preview,
-        handle: preview === 'oneelse' ? '@nora.atelier' : undefined,
-      },
+      result: { ...result(RECONNECTED), outcome: 'reconnected', reconnectedCount: 3 },
+      reconnected: 3,
     };
   }
-  if (preview === 'reconnect') return { ...seed, reconnected: 3 };
   const [here, shop, market, popup] = SEVERAL;
   if (!(here && shop && market && popup)) return seed;
   switch (preview) {

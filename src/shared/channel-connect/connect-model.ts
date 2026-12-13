@@ -45,6 +45,11 @@ export function errorKindOf(error: unknown): ConnectErrorKind {
   }
 }
 
+/** Pure: the permissions Meta's answer says were switched off (empty when it named none). */
+export function missingPermissionsOfError(error: unknown): string[] {
+  return missingPermissionsOf(errorBodyOf(error));
+}
+
 /** Where the callback's answer sends the sheet next. */
 export type AfterGrant =
   | { next: 'error'; kind: ConnectErrorKind; handle?: string }

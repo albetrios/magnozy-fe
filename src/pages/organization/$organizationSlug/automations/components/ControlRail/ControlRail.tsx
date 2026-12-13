@@ -81,12 +81,12 @@ const STATUS_LOOK: Record<
   draft: {
     dot: 'border-[1.5px] border-foreground',
     pill: 'bg-tone-blush text-tone-blush-foreground',
-    on: 'bg-tone-lavender text-tone-lavender-foreground',
+    on: 'bg-tone-blush text-tone-blush-foreground',
   },
   stopped: {
     dot: 'bg-destructive',
-    pill: 'bg-tone-lavender text-tone-lavender-foreground',
-    on: 'bg-tone-blush text-tone-blush-foreground',
+    pill: 'bg-tone-sky text-tone-sky-foreground',
+    on: 'bg-tone-sky text-tone-sky-foreground',
   },
 };
 
@@ -103,9 +103,8 @@ export function ControlRail(props: ControlRailProps) {
   const healthLabel = t(KEYS.rail.health(health ?? 'any'));
   const sortLabel = t(KEYS.rail.sort(sort));
   const healthDot = healthDotOf(health, hasProblems);
-  const statusRows = STATUS_FILTERS.filter(
-    (value) => value !== 'stopped' || counts.stopped > 0 || status === 'stopped',
-  );
+  // Every status stays listed, zero counts included (H:1950 — "Paused 0", "Stopped").
+  const statusRows = STATUS_FILTERS;
 
   return (
     <div className="-mx-2 my-2.5 flex flex-wrap items-center gap-3 p-2">
@@ -115,7 +114,7 @@ export function ControlRail(props: ControlRailProps) {
         className={cn(
           'flex h-11 min-w-33 items-center rounded-md border shadow-(--elevation-control) transition-colors duration-180',
           status
-            ? cn(STATUS_LOOK[status].on, 'border-foreground border-[1.5px]')
+            ? cn(STATUS_LOOK[status].on, 'border-foreground border-[1.5px] shadow-none')
             : 'bg-card',
         )}
       >
@@ -125,7 +124,10 @@ export function ControlRail(props: ControlRailProps) {
               type="button"
               data-testid={IDS.statusFilter}
               data-slot="filter-trigger"
-              className="hover:bg-accent/60 flex h-full flex-1 items-center gap-2 rounded-md ps-3.5 pe-2.5 text-[0.84375rem] font-semibold whitespace-nowrap active:scale-97 data-[state=open]:[&_svg]:rotate-180"
+              className={cn(
+                'flex h-full flex-1 items-center gap-2 rounded-md bg-transparent ps-3.5 pe-2.5 text-[0.84375rem] font-semibold whitespace-nowrap active:scale-97 data-[state=open]:[&_svg]:rotate-180',
+                status ? 'pe-1 font-bold' : 'hover:bg-accent/60',
+              )}
             >
               <span
                 aria-hidden
@@ -206,7 +208,7 @@ export function ControlRail(props: ControlRailProps) {
             aria-label={t(KEYS.rail.showAll)}
             title={t(KEYS.rail.showAll)}
             onClick={() => props.onStatus(undefined)}
-            className="hover:bg-foreground/8 me-1 flex size-8 items-center justify-center rounded-lg"
+            className="bg-card/60 hover:bg-card/90 me-2 flex size-7 items-center justify-center rounded-lg"
           >
             <X aria-hidden className="size-4" />
           </button>
@@ -221,6 +223,7 @@ export function ControlRail(props: ControlRailProps) {
           value: healthLabel,
         })}
         dot={healthDot}
+        valueLabel={health ? healthLabel : undefined}
         value={health ?? 'any'}
         options={(['any', ...HEALTH_FILTERS] as const).map((value) => ({
           value,
@@ -236,6 +239,7 @@ export function ControlRail(props: ControlRailProps) {
         label={t(KEYS.rail.sortAria, { value: sortLabel })}
         tip={t(KEYS.rail.sortTip, { value: sortLabel })}
         dot={sort === 'newest' ? 'off' : 'on'}
+        valueLabel={sort === 'newest' ? undefined : sortLabel}
         value={sort}
         options={SORT_VALUES.map((value) => ({ value, label: t(KEYS.rail.sort(value)) }))}
         onChange={(value) =>
@@ -294,6 +298,7 @@ function IconSelect({
   label,
   tip,
   dot,
+  valueLabel,
   value,
   options,
   onChange,
@@ -303,6 +308,8 @@ function IconSelect({
   label: string;
   tip: string;
   dot: IconSelectDot;
+  /** The picked value, printed beside the icon once it differs from the default (H:1944). */
+  valueLabel?: string;
   value: string;
   options: { value: string; label: string }[];
   onChange: (value: string) => void;
@@ -313,7 +320,9 @@ function IconSelect({
       data-dot={dot}
       data-slot="icon-select"
       className={cn(
-        'relative inline-flex size-11 flex-none cursor-pointer items-center justify-center rounded-md border shadow-(--elevation-control) transition-colors duration-180 active:scale-95',
+        'relative inline-flex h-11 flex-none cursor-pointer items-center justify-center rounded-md border',
+        valueLabel ? 'gap-1.5 px-3' : 'w-11',
+        'shadow-(--elevation-control) transition-colors duration-180 active:scale-95',
         'has-[select:focus-visible]:ring-ring/40 has-[select:focus-visible]:ring-3',
         dot === 'on'
           ? 'bg-tone-lavender text-tone-lavender-foreground border-transparent'
@@ -323,6 +332,11 @@ function IconSelect({
       )}
     >
       {icon}
+      {valueLabel ? (
+        <span aria-hidden className="text-[0.84375rem] font-bold whitespace-nowrap">
+          {valueLabel}
+        </span>
+      ) : null}
       <select
         data-testid={testId}
         aria-label={label}

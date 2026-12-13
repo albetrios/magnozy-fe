@@ -97,7 +97,6 @@ export function TagsSection({ onHover }: { onHover?: SectionHover }) {
       }}
       aria-label={t(KEYS.tags.title)}
       data-testid="builder-tags-switch"
-      className="data-[state=checked]:bg-success"
     />
   );
   return (

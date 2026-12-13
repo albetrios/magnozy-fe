@@ -2,7 +2,8 @@ import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
 import { cn } from '@/lib/utils.ts';
-import { Check, Plus } from '@/shared/icons/index.ts';
+import { TONE_CLASSES } from '@/shared/app/app-tones.ts';
+import { type AppIcon, Camera, Check, Mail, Plus } from '@/shared/icons/index.ts';
 
 import {
   BUILDER_KEYS as KEYS,
@@ -10,6 +11,12 @@ import {
   BUILDER_TEST_IDS as IDS,
 } from '../../edit.constants.ts';
 import { moreWaysFor } from './also-start.model.ts';
+
+/** Each extra start's sticker on its chip (H:3855): camera on blush, mail on mint. */
+const WAY_LOOK: Readonly<Record<string, { icon: AppIcon; tone: 'blush' | 'mint' }>> = {
+  story_reply: { icon: Camera, tone: 'blush' },
+  dm_keyword: { icon: Mail, tone: 'mint' },
+};
 
 /** Props for "Also start from": the automation's current start. */
 export interface AlsoStartFromProps {
@@ -40,7 +47,8 @@ export function AlsoStartFrom({ trigger }: AlsoStartFromProps) {
       {ways.map((way) => {
         const on = added.includes(way);
         const label = t(KEYS.way(way));
-        const Icon = on ? Check : Plus;
+        const Mark = on ? Check : Plus;
+        const look = WAY_LOOK[way];
         return (
           <button
             key={way}
@@ -51,14 +59,25 @@ export function AlsoStartFrom({ trigger }: AlsoStartFromProps) {
             onClick={() => toggle(way)}
             data-slot="pill"
             className={cn(
-              'inline-flex h-7 items-center gap-1 rounded-full border px-2.5 text-xs font-semibold transition-colors',
+              'inline-flex h-8 items-center gap-1.5 rounded-full border ps-1 pe-2.5 text-[0.8125rem] font-semibold transition-colors',
               on
-                ? 'border-primary bg-primary text-primary-foreground'
-                : 'text-foreground-soft hover:bg-muted border-dashed',
+                ? 'border-primary bg-tone-lavender/60 text-foreground'
+                : 'text-foreground hover:bg-muted',
             )}
           >
-            <Icon className="size-3.5" aria-hidden />
+            {look ? (
+              <span
+                aria-hidden
+                className={cn(
+                  'flex size-6 items-center justify-center rounded-md',
+                  TONE_CLASSES[look.tone].surface,
+                )}
+              >
+                <look.icon className="size-3.5" />
+              </span>
+            ) : null}
             {label}
+            <Mark className="text-muted-foreground size-3.5" aria-hidden />
           </button>
         );
       })}

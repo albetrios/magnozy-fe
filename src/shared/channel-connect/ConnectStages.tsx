@@ -37,6 +37,13 @@ export interface ConnectStagesProps {
   };
 }
 
+/** Pure: the handles a reconnect brought back (the accounts already in this workspace). */
+function reconnectedHandlesOf(result: ConnectFlow['result']): string[] {
+  return (result?.accounts ?? [])
+    .filter((account) => account.state === 'connected_here')
+    .map(handleOf);
+}
+
 /** The stage on screen, by `?stage=`. */
 export function ConnectStages({
   flow,
@@ -80,7 +87,7 @@ export function ConnectStages({
         );
         return handleOf(account ?? { username: null, providerAccountId: id });
       });
-      const title =
+      const lead =
         handles.length === 1
           ? t(KEYS.connecting.titleOne, { handle: handles[0] })
           : t(KEYS.connecting.titleMany, { count: handles.length });
@@ -88,10 +95,12 @@ export function ConnectStages({
         <ProgressStage
           testId={IDS.stage('connecting')}
           kicker={t(KEYS.connecting.kicker)}
-          title={title}
+          title={t(KEYS.connecting.title)}
+          lead={lead}
           rows={handles.map((handle) => ({
             id: handle,
-            label: `${handle} · ${t(KEYS.connecting.row)}`,
+            label: handle,
+            note: t(KEYS.connecting.row),
             done: false,
           }))}
         />
@@ -102,6 +111,7 @@ export function ConnectStages({
         <DoneStage
           picked={flow.picked}
           reconnected={flow.reconnected}
+          reconnectedHandles={reconnectedHandlesOf(flow.result)}
           later={flow.later}
           onOpen={onOpen}
           onAnother={flow.toIntro}
@@ -114,8 +124,7 @@ export function ConnectStages({
     case 'error':
       return (
         <ErrorStage
-          kind={flow.failure?.kind ?? 'failed'}
-          handle={flow.failure?.handle}
+          {...(flow.failure ?? { kind: 'failed' })}
           onRetry={restart}
           onBack={flow.toIntro}
           backLabel={inline?.backLabel}

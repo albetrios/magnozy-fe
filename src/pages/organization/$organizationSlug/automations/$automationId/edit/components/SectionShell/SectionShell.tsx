@@ -45,6 +45,8 @@ export function SectionShell({
       data-testid={IDS.section(step)}
       aria-labelledby={titleId}
       onPointerEnter={() => onHover?.(step)}
+      // Typing in a section moves the preview too (editing messages shows the DM thread).
+      onFocus={() => onHover?.(step)}
       className="before:bg-border relative scroll-mt-4 ps-12 pb-8 before:absolute before:start-4.25 before:top-10 before:bottom-0 before:w-0.5 last:before:hidden"
     >
       <span
@@ -54,10 +56,7 @@ export function SectionShell({
         {icon ?? (StepIcon ? <StepIcon /> : null)}
       </span>
       <div className="flex min-h-9 items-center gap-3">
-        <h3
-          id={titleId}
-          className="font-heading flex-1 text-base leading-tight font-bold tracking-tight"
-        >
+        <h3 id={titleId} className="flex-1 text-[0.9375rem] leading-tight font-bold">
           {title}
         </h3>
         {action}

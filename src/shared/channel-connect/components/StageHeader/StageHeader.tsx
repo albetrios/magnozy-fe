@@ -47,9 +47,11 @@ export function StageHeader({
     <div
       className={cn('flex min-w-0 flex-col gap-1', layout === 'center' && 'items-center')}
     >
-      <p className="text-muted-foreground flex items-center gap-1.5 font-mono text-[0.6875rem] tracking-[.08em] uppercase">
-        {kicker}
-      </p>
+      {kicker ? (
+        <p className="text-muted-foreground flex items-center gap-1.5 font-mono text-[0.6875rem] tracking-[.08em] uppercase">
+          {kicker}
+        </p>
+      ) : null}
       <h2 className="font-heading text-2xl leading-tight font-extrabold tracking-[-0.035em] text-balance">
         {title}
       </h2>

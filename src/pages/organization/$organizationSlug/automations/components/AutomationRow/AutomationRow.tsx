@@ -368,24 +368,28 @@ function RowSummary({
       >
         {words}
       </span>
-      <ArrowRight aria-hidden className="text-muted-foreground size-3.5 shrink-0" />
-      <span
-        className={cn(
-          'min-w-0 shrink truncate text-sm font-semibold',
-          !summary.firstMessage && 'text-muted-foreground',
-        )}
-      >
-        {message}
+      {/* Phones stack the chip, then "→ reply (i)" on its own line (H:289 phone row). */}
+      <span aria-hidden className="hidden h-0 basis-full max-md:block" />
+      <span className="flex min-w-0 items-center gap-x-2.5">
+        <ArrowRight aria-hidden className="text-muted-foreground size-3.5 shrink-0" />
+        <span
+          className={cn(
+            'min-w-0 shrink truncate text-sm font-semibold',
+            !summary.firstMessage && 'text-muted-foreground',
+          )}
+        >
+          {message}
+        </span>
+        <button
+          type="button"
+          aria-label={t(KEYS.row.infoAria, { text: tip })}
+          title={tip}
+          data-slot="icon-button"
+          className="text-muted-foreground hover:bg-foreground/8 hover:text-foreground relative z-10 flex size-8 shrink-0 cursor-help items-center justify-center rounded-lg"
+        >
+          <Info aria-hidden className="size-4" />
+        </button>
       </span>
-      <button
-        type="button"
-        aria-label={t(KEYS.row.infoAria, { text: tip })}
-        title={tip}
-        data-slot="icon-button"
-        className="text-muted-foreground hover:bg-foreground/8 hover:text-foreground relative z-10 flex size-8 shrink-0 cursor-help items-center justify-center rounded-lg"
-      >
-        <Info aria-hidden className="size-4" />
-      </button>
       {extras.length > 0 ? (
         <span className="text-muted-foreground hidden truncate text-xs min-[1181px]:inline">
           {extras.join(' · ')}

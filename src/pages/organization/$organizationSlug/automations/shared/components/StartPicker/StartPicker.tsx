@@ -32,6 +32,14 @@ import {
 } from './start-picker.model.ts';
 import { StartRow } from './StartRow.tsx';
 
+/** Pure: the place a bare digit key names (no modifier held), or `null`. */
+function shortcutPlaceOf(
+  event: Pick<KeyboardEvent, 'key' | 'metaKey' | 'ctrlKey' | 'altKey'>,
+) {
+  if (event.metaKey || event.ctrlKey || event.altKey) return null;
+  return placeOfKey(event.key);
+}
+
 /**
  * Props for the start picker dialog: open state, the account handle, create or switch
  * mode, the opening place and the pick handler.
@@ -83,6 +91,14 @@ export function StartPicker({
   const onKeyDown = (event: KeyboardEvent<HTMLDivElement>) => {
     const target = event.target as HTMLElement;
     if (target === searchRef.current) {
+      // Keys 1–7 switch place while the search is empty (D25): the auto-focused search
+      // must not swallow the shortcut, so the digit never reaches the field.
+      const emptyPlace = query === '' ? shortcutPlaceOf(event) : null;
+      if (emptyPlace) {
+        event.preventDefault();
+        choosePlace(emptyPlace);
+        return;
+      }
       const list = rows();
       if (event.key === 'ArrowDown') list[0]?.focus();
       if (event.key === 'ArrowUp') list.at(-1)?.focus();
@@ -164,7 +180,7 @@ export function StartPicker({
               aria-label={t(KEYS.searchAria)}
               data-testid={IDS.search}
               data-slot="input"
-              className="bg-background border-border min-h-10 w-full rounded-md border-[1.5px] py-2 ps-9 pe-3 text-sm outline-none max-md:min-h-12"
+              className="bg-background border-border focus:border-primary min-h-10 w-full rounded-md border-[1.5px] py-2 ps-9 pe-3 text-sm outline-none max-md:min-h-12"
             />
           </div>
         </header>

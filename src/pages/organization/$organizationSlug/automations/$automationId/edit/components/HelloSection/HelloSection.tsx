@@ -42,7 +42,6 @@ export function HelloSection({ onHover }: { onHover?: SectionHover }) {
       onCheckedChange={setOn}
       aria-label={t(KEYS.hello.switchAria)}
       data-testid="builder-hello-switch"
-      className="data-[state=checked]:bg-success"
     />
   );
   return (

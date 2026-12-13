@@ -12,7 +12,7 @@ import {
   CONNECT_LINK_CLASS,
 } from '@/shared/channel-connect/connect-styles.ts';
 import { Spinner } from '@/shared/components/ui/spinner.tsx';
-import { Check, InstagramMark, Plus } from '@/shared/icons/index.ts';
+import { Check, InstagramGlyph, Plus } from '@/shared/icons/index.ts';
 
 /**
  * Props for the connect flow's Intro stage: whether it is leaving for Meta, how many accounts
@@ -51,7 +51,7 @@ export function IntroStage({
         kicker={t(KEYS.intro.kicker)}
         title={t(KEYS.intro.title)}
         lead={first ? t(KEYS.intro.lead) : t(KEYS.intro.leadMore)}
-        icon={<InstagramMark />}
+        icon={<InstagramGlyph className="text-mark-instagram" />}
         tint="bg-card border-hard border-[1.5px] [&_svg]:size-7.5"
       />
       <div
@@ -103,7 +103,7 @@ export function IntroStage({
               data-slot="card"
               className="bg-card flex size-6 items-center justify-center rounded-md [&_svg]:size-4"
             >
-              <InstagramMark />
+              <InstagramGlyph className="text-mark-instagram" />
             </span>
           )}
           {going ? t(KEYS.intro.going) : t(KEYS.intro.cta)}

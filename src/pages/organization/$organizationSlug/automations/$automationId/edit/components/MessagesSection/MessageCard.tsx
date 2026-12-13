@@ -41,7 +41,7 @@ export interface MessageCardProps {
 }
 
 const ICON_BUTTON =
-  'text-muted-foreground hover:text-foreground hover:bg-muted flex size-7 items-center justify-center rounded-md disabled:opacity-40';
+  'text-foreground-soft hover:text-foreground hover:bg-muted flex size-7 flex-none items-center justify-center rounded-md disabled:opacity-40';
 
 /**
  * One text message (automation-builder.md row 10): the number, "TEXT", the wait chip and the
@@ -69,7 +69,7 @@ export function MessageCard({
       data-testid={`builder-message-${index}`}
       className="bg-card flex flex-col gap-2 rounded-2xl border p-3"
     >
-      <div className="flex flex-wrap items-center gap-1.5">
+      <div className="flex items-center gap-1.5 max-sm:gap-1">
         <span
           aria-hidden
           data-slot="pill"
@@ -77,14 +77,14 @@ export function MessageCard({
         >
           {n}
         </span>
-        <span className="text-muted-foreground font-mono text-[0.6875rem] tracking-[.08em] uppercase">
+        <span className="text-muted-foreground font-mono text-[0.6875rem] tracking-[.08em] uppercase max-sm:hidden">
           {t(KEYS.messages.kind)}
         </span>
         <span className="sr-only">{t(KEYS.messages.label, { n })}</span>
         <button
           type="button"
           data-slot="pill"
-          className="hover:bg-muted inline-flex items-center gap-1 rounded-full border px-2.5 py-0.5 text-[0.78125rem] font-semibold"
+          className="hover:bg-muted inline-flex flex-none items-center gap-1 rounded-full border px-2.5 py-0.5 text-[0.78125rem] font-semibold whitespace-nowrap"
           aria-label={t(KEYS.messages.wait, { value: wait })}
           onClick={onCycleWait}
           data-testid={`builder-message-wait-${index}`}
@@ -189,7 +189,9 @@ export function MessageCard({
             aria-label={t(KEYS.messages.editLink, { title: link.title })}
             onClick={() => onEditLink(at)}
           >
-            <span className="truncate font-semibold">{link.title}</span>
+            <span className="max-w-[60%] flex-none truncate font-semibold">
+              {link.title}
+            </span>
             <span className="text-muted-foreground truncate">{link.url}</span>
           </button>
           <button

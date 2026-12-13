@@ -98,7 +98,7 @@ export function BuilderSheet(props: BuilderSheetProps) {
   });
   const status = detail
     ? displayStatusOf({ status: detail.status, health: detail.health })
-    : 'draft';
+    : null;
 
   const requestClose = () => {
     if (props.isCopy && !dirty && canWrite) {

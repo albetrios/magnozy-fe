@@ -27,7 +27,6 @@ export function PublicReplySection({ onHover }: { onHover?: SectionHover }) {
       onCheckedChange={setOn}
       aria-label={t(KEYS.publicReply.switchAria)}
       data-testid="builder-public-reply-switch"
-      className="data-[state=checked]:bg-success"
     />
   );
   return (

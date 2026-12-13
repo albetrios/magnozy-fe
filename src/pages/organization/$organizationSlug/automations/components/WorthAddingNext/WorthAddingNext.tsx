@@ -39,7 +39,7 @@ export function WorthAddingNext({ ideas, handle, onPick }: WorthAddingNextProps)
       <div className="flex flex-wrap items-baseline gap-x-2.5 gap-y-1 ps-4">
         <h2
           id={IDS.ideas}
-          className="font-heading text-lg leading-tight font-extrabold tracking-[-0.04em] md:text-[1.375rem]"
+          className="text-[0.9375rem] leading-tight font-bold tracking-tight"
         >
           {t(KEYS.ideas.heading)}
         </h2>

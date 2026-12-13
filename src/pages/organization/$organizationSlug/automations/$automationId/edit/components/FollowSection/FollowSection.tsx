@@ -26,7 +26,6 @@ export function FollowSection({ onHover }: { onHover?: SectionHover }) {
       onCheckedChange={setOn}
       aria-label={t(KEYS.follow.switchAria)}
       data-testid="builder-follow-switch"
-      className="data-[state=checked]:bg-success"
     />
   );
   return (

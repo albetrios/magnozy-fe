@@ -4,7 +4,13 @@ import type { ReactNode } from 'react';
 import { describe, expect, it, vi } from 'vitest';
 
 import type { AutomationRow } from '../../shared/automation-contracts.ts';
-import { allowWrite, useRowActions } from './useRowActions.ts';
+import { allowWrite, needsKeywordCheck, useRowActions } from './useRowActions.ts';
+
+const keywords = vi.hoisted(() => vi.fn());
+vi.mock('../../shared/automation-api.ts', async (importOriginal) => ({
+  ...(await importOriginal<object>()),
+  getAutomationKeywords: keywords,
+}));
 
 const row: AutomationRow = {
   id: 'aut_1',
@@ -38,8 +44,21 @@ describe('allowWrite', () => {
   });
 });
 
+describe('needsKeywordCheck', () => {
+  it('checks keyword drafts only', () => {
+    expect(needsKeywordCheck({ ...row, status: 'draft' })).toBe(true);
+    expect(needsKeywordCheck({ ...row, status: 'draft', answersAnything: true })).toBe(
+      false,
+    );
+    expect(
+      needsKeywordCheck({ ...row, status: 'draft', triggerType: 'story_mention' }),
+    ).toBe(false);
+    expect(needsKeywordCheck(row)).toBe(false);
+  });
+});
+
 describe('useRowActions', () => {
-  it('asks to pause a live row with follow-ups kept', () => {
+  it('asks to pause a live row with follow-ups kept', async () => {
     const { result } = renderHook(
       () =>
         useRowActions({
@@ -51,9 +70,26 @@ describe('useRowActions', () => {
         }),
       { wrapper: createQueryWrapper() },
     );
-    act(() => result.current.askToggle(row));
+    await act(() => result.current.askToggle(row));
     expect(result.current.pending?.kind).toBe('pause');
     expect(result.current.keepFollowUps).toBe(true);
+  });
+
+  it("says a keyword-less draft can't go live yet", async () => {
+    keywords.mockResolvedValueOnce([]);
+    const { result } = renderHook(
+      () =>
+        useRowActions({
+          canCreate: true,
+          canWrite: true,
+          canDelete: true,
+          isFirstLive: false,
+          openRow: vi.fn(),
+        }),
+      { wrapper: createQueryWrapper() },
+    );
+    await act(() => result.current.askToggle({ ...row, status: 'draft', health: null }));
+    expect(result.current.pending?.kind).toBe('notReady');
   });
 
   it('keeps a viewer out of the confirm', () => {

@@ -63,7 +63,7 @@ export function ConnectPage() {
         fullScreenOnPhone
         data-testid={CONNECT_PAGE_TEST_IDS.sheet}
         aria-describedby={undefined}
-        className="min-h-[min(38.75rem,88dvh)]"
+        className="min-h-[min(38.75rem,88dvh)] outline-none"
       >
         <BottomSheetTitle className="sr-only">{t(KEYS.aria)}</BottomSheetTitle>
         {closable ? (

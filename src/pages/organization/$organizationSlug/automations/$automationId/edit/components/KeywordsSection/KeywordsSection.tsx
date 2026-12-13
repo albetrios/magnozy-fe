@@ -123,6 +123,7 @@ export function KeywordsSection({ onHover }: { onHover?: SectionHover }) {
   const [trigger] = useBuilderField('triggerType');
   const [keywords, setKeywords] = useBuilderField('keywords');
   const [anything, setAnything] = useBuilderField('answersAnything');
+  const [hide, setHide] = useBuilderField('hideComment');
   const tint = TONE_CLASSES[triggerLook(trigger).tone].surface;
   const suggestions = suggestionsFor(TRIGGER_META[trigger].family);
 
@@ -175,6 +176,17 @@ export function KeywordsSection({ onHover }: { onHover?: SectionHover }) {
           <TryIt keywords={keywords} />
         </div>
       )}
+      {trigger === 'comment' ? (
+        <div data-slot="card" className="bg-card rounded-2xl border px-3 py-3">
+          <SwitchRow
+            label={t(KEYS.where.hide)}
+            help={t(KEYS.where.firstOnly)}
+            checked={hide}
+            onCheckedChange={setHide}
+            testId="builder-hide-comment"
+          />
+        </div>
+      ) : null}
     </SectionShell>
   );
 }

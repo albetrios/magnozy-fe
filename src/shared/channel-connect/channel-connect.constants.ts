@@ -75,7 +75,13 @@ export const CONNECT_KEYS = {
   choose: {
     kicker: 'choose.kicker',
     title: 'choose.title',
-    count: 'choose.count',
+    countParts: {
+      before: 'choose.countParts.before',
+      shared: 'choose.countParts.shared',
+      middle: 'choose.countParts.middle',
+      ready: 'choose.countParts.ready',
+      readyNone: 'choose.countParts.readyNone',
+    },
     groupAria: 'choose.groupAria',
     help: 'choose.help',
     selectAll: 'choose.selectAll',
@@ -102,6 +108,7 @@ export const CONNECT_KEYS = {
   },
   connecting: {
     kicker: 'connecting.kicker',
+    title: 'connecting.title',
     titleOne: 'connecting.titleOne',
     titleMany: 'connecting.titleMany',
     row: 'connecting.row',
@@ -110,6 +117,7 @@ export const CONNECT_KEYS = {
     titleOne: 'done.titleOne',
     titleMany: 'done.titleMany',
     titleReconnect: 'done.titleReconnect',
+    titleReconnectBusiness: 'done.titleReconnectBusiness',
     subOne: 'done.subOne',
     subMany: 'done.subMany',
     subReconnect: 'done.subReconnect',
@@ -132,5 +140,9 @@ export const CONNECT_KEYS = {
     note: 'error.note',
     part: (kind: string, part: 'kicker' | 'title' | 'body' | 'fix') =>
       `error.${kind}.${part}`,
+    /** The variant's copy that names what Meta said: the permissions, business or workspace. */
+    named: (kind: string, part: 'title' | 'body') => `error.${kind}.${part}Named`,
+    permission: (id: string) => `error.permission.${id}`,
+    permissionList: 'error.permission.list',
   },
 } as const;
