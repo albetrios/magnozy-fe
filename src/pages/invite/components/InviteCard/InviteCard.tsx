@@ -266,10 +266,10 @@ export function InviteCard({
   let content: ReactNode;
   if (view === 'loading') {
     content = (
-      <div role="status" className="flex flex-col items-center">
+      <div role="status" className="flex flex-col items-center py-6">
         <Spinner
           data-testid={ACCEPT_INVITE_TEST_IDS.loading}
-          className="text-primary size-11.5"
+          className="text-ring size-11.5"
         />
         <p className="text-muted-foreground mt-5 text-[0.9375rem]">
           {t(AUTH_KEYS.invite.loading)}

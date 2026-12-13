@@ -100,7 +100,7 @@ export function FirstAutomationStep({
           <span className="bg-background text-foreground max-w-[86%] self-start rounded-lg rounded-es-xs px-3 py-1 text-[0.8125rem] leading-snug shadow-(--elevation-close)">
             {t(KEYS.template(template, 'them'))}
           </span>
-          <span className="bg-primary text-primary-foreground max-w-[86%] self-end rounded-lg rounded-ee-xs px-3 py-1 text-[0.8125rem] leading-snug shadow-(--elevation-close)">
+          <span className="bg-link text-background max-w-[86%] self-end rounded-lg rounded-ee-xs px-3 py-1 text-[0.8125rem] leading-snug shadow-(--elevation-close)">
             {t(KEYS.template(template, 'you'))}
           </span>
         </div>

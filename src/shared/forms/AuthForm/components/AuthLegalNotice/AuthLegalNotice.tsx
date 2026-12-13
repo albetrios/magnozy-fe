@@ -72,6 +72,8 @@ export function AuthLegalNotice() {
         <ResponsiveDialogContent
           closeLabel={t(AUTH_KEYS.auth.legal.close)}
           className="max-h-[min(40rem,calc(100dvh-3rem))] max-w-130 rounded-3xl"
+          // H:3140 `[data-fw-legal]`: a plain 42% plum tint, no blur — lighter than a confirm's scrim.
+          overlayClassName="bg-overlay/42 backdrop-blur-none"
           data-testid={AUTH_FORM_TEST_IDS.legalDialog}
         >
           {/* The kicker sits outside the sheet's padded header, so it takes the same 20px inset
@@ -79,7 +81,7 @@ export function AuthLegalNotice() {
           <p className="text-muted-foreground font-mono text-[0.6875rem] tracking-[0.08em] uppercase in-data-[frame=sheet]:px-5">
             {t(AUTH_KEYS.auth.legal.kicker, { productName: PRODUCT_NAME.toLowerCase() })}
           </p>
-          <ResponsiveDialogTitle className="font-heading text-[1.75rem] leading-[1.1] font-extrabold tracking-[-0.035em]">
+          <ResponsiveDialogTitle className="font-heading text-xl leading-[1.15] font-extrabold tracking-[-0.03em] in-data-[frame=sheet]:text-[1.375rem]">
             {keys ? t(keys.title) : null}
           </ResponsiveDialogTitle>
           {/* H:3142: the last-updated line in the mono face, 11.5px, muted. */}
@@ -90,11 +92,11 @@ export function AuthLegalNotice() {
             {sections.map((section) => (
               <p key={section.heading}>
                 <strong className="text-foreground font-bold">{section.heading}</strong>{' '}
-                <span className="text-muted-foreground">{section.body}</span>
+                <span>{section.body}</span>
               </p>
             ))}
           </ResponsiveDialogBody>
-          <ResponsiveDialogFooter>
+          <ResponsiveDialogFooter className="border-t-0">
             <Button
               type="button"
               className="min-h-12 w-full rounded-lg font-bold"

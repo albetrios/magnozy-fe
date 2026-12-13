@@ -393,7 +393,7 @@ function EmailStepForm({
               // sign-in.md: 52px, 1.5px edge, radius 12, 16px type, on the card colour; the edge turns danger on error.
               data-slot="input"
               // While the code is on its way the typed address stays in full ink (H: sending-code).
-              className="bg-card dark:bg-card disabled:bg-card dark:disabled:bg-card focus-visible:border-primary aria-invalid:border-destructive h-13 rounded-md border-[1.5px] px-4 text-base transition-[border-color,box-shadow] duration-150 disabled:opacity-100"
+              className="bg-card dark:bg-card disabled:bg-card dark:disabled:bg-card focus-visible:border-primary h-13 rounded-md border-[1.5px] px-4 text-base transition-[border-color,box-shadow] duration-150 disabled:opacity-100"
               aria-invalid={!!emailError}
               disabled={disabled}
               data-testid={AUTH_FORM_TEST_IDS.email}

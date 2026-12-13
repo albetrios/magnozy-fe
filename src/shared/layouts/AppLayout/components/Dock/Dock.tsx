@@ -11,6 +11,7 @@ import {
 import type { ShellNavCounts } from '@/shared/layouts/AppLayout/shell-counts.ts';
 import type { ShellNav, ShellNavEntry } from '@/shared/layouts/AppLayout/shell-nav.ts';
 import { LAYOUT_KEYS, LAYOUT_NS } from '@/shared/layouts/layout.constants.ts';
+import { useUIStore } from '@/shared/store/useUIStore/index.ts';
 
 import { type DockScroll, nextDockScroll } from './dock-compact.ts';
 
@@ -64,8 +65,10 @@ function DockItem({
       data-testid={`nav-${entry.id}`}
       className={cn(
         'relative flex min-h-13 min-w-0 flex-col items-center justify-center gap-0.5 rounded-xl px-0.5 py-1 transition-colors',
+        // The active pill is the night surface's own ink turned over — white with
+        // dark text in both themes, as the design's dark dock draws it.
         current
-          ? 'bg-card text-foreground'
+          ? 'bg-night-foreground text-night'
           : 'text-night-foreground/75 hover:text-night-foreground',
       )}
     >
@@ -100,6 +103,9 @@ export function Dock({
   const { t } = useTranslation(LAYOUT_NS);
   const router = useRouter();
   const [compact, reset] = useDockCompact();
+  // The command palette dims the whole page; the night dock under its scrim still
+  // read as live, so it steps aside while the palette is up.
+  const paletteOpen = useUIStore((s) => s.commandPaletteOpen);
   const first = nav.items.slice(0, 2);
   const last = nav.items.slice(2, 4);
   const item = (entry: ShellNavEntry) => (
@@ -117,6 +123,7 @@ export function Dock({
       aria-label={t(LAYOUT_KEYS.app.shell.nav)}
       data-slot="mobile-nav"
       data-compact={compact || undefined}
+      hidden={paletteOpen || undefined}
       className="pointer-events-none fixed inset-x-0 bottom-0 z-40 md:hidden"
     >
       <div

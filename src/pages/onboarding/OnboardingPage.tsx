@@ -24,7 +24,7 @@ import {
   ONBOARDING_TEST_IDS,
 } from './onboarding.constants.ts';
 import { onboardingStageHref } from './onboarding.search.ts';
-import { progressOf, trackIndexOf } from './onboarding-flow.ts';
+import { connectionOf, progressOf, trackIndexOf } from './onboarding-flow.ts';
 
 /** The brand panel's track, in order — the band names the current item. */
 const TRACK_LABELS = [
@@ -97,6 +97,9 @@ export function OnboardingPage() {
   else if (inlineConnect) onBack = () => flow.toIntro();
   let onSkip: (() => void) | undefined;
   if (step === 'connect' && !inlineConnect) onSkip = () => wizard.afterConnect(null);
+  // Done keeps "Skip for now" in the header (H:3326); the account stays connected.
+  else if (step === 'connect' && flow.stage === 'done')
+    onSkip = () => wizard.afterConnect(connectionOf(flow));
   else if (step === 'goal')
     onSkip = () => {
       store.patch({ goal: null });
