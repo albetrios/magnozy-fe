@@ -123,7 +123,7 @@
       "body": "{{reason}}. Open it in the editor to finish it, then go live.",
       "action": "Open in editor",
       "cancel": "Not now",
-      "noKeywords": "It has no words to listen for yet"
+      "noKeywords": "Add at least one keyword"
     }
   },
   "toast": {

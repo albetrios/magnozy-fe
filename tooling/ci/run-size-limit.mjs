@@ -100,9 +100,11 @@ const config = [
            * round (shared confirm/sheet/switch/focus look, audience filters and bulk tags, the
            * connect results): measured 41.23 kB. 42.4 kB (D177) after the third round (pastel
            * fills in dark mode, keyboard-only focus ring, empty-state tile, bulk-bar card, notice
-           * cards): measured 41.98 kB. The per-area split above is still the way back under.
+           * cards): measured 41.98 kB. 43.2 kB (D180) after the fourth round (lilac code boxes,
+           * floating bulk bar, focus-on-open ring, record-sheet snap padding, settings chips):
+           * measured 42.66 kB. The per-area split above is still the way back under.
            */
-          limit: '42.4 kB',
+          limit: '43.2 kB',
           gzip: true,
         },
       ]

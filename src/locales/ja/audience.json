@@ -1,5 +1,6 @@
 {
   "title": "Audience",
+  "records": "contacts",
   "toolbar": {
     "label": "Audience tools",
     "search": "Search audience",
@@ -189,7 +190,7 @@
     "add": "Add tag",
     "removeTag": "Remove tag",
     "cancel": "Cancel",
-    "quickTag": "{{tag}} · {{count}}"
+    "quickTagLabel": "Add the tag {{tag}} to the selected people"
   },
   "confirm": {
     "deleteTitle_other": "Delete {{count}} people?",

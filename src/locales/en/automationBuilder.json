@@ -80,7 +80,7 @@
   "issue": {
     "name": "Name your automation first",
     "keywords": "Add at least one keyword",
-    "post": "Pick a post",
+    "post": "Select a post for this scope",
     "story": "Pick a story",
     "dateRange": "Pick both dates for the post range",
     "windowBoth": "Pick both dates for the date window",
@@ -158,6 +158,13 @@
     "hide": "Hide their comment once the DM is sent",
     "firstOnly": "Only a person's first comment on each post counts.",
     "pick": "Pick the post or reel",
+    "hint": {
+      "any": "Any post or reel, including ones you publish later.",
+      "next": "Only the next post you publish.",
+      "between": "Only posts and reels you publish between the dates below.",
+      "picked": "Only the post you picked.",
+      "pick": "Pick the post."
+    },
     "filter": {
       "aria": "Show",
       "all": "All",
@@ -296,6 +303,7 @@
   },
   "tags": {
     "title": "Tag them",
+    "hint": "Everyone who gets the message is labelled, so you can find them in Audience.",
     "help": "Added when they get your messages, so only people who finish the automation are tagged. Only you see tags.",
     "placeholder": "Add a tag, press Enter",
     "remove": "Remove tag {{tag}}",
@@ -330,9 +338,15 @@
     "playAria": "Play this automation in the preview",
     "stopAria": "Stop the preview",
     "anyPost": "Any post or reel",
+    "nextPost": "Your next post",
+    "pickPost": "Pick a post",
     "likes": "2,481 likes",
     "viewComments": "View all 48 comments",
     "commenter": "sunny.reads",
+    "caption": "New drop is live — comment a keyword and I'll send you the link! 💜",
+    "commentAge": "2m",
+    "replyAge": "now",
+    "reply": "Reply",
     "publicReply": "@sunny.reads It's in your messages now",
     "addComment": "Add a comment…",
     "storyReply": "Replied to your story",
