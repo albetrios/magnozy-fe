@@ -6,7 +6,8 @@ import { notify } from '@/shared/notify/index.ts';
 import { BUILDER_KEYS as KEYS, BUILDER_NS } from '../../edit.constants.ts';
 import { BUILDER_LIMITS } from '../../edit.contracts.ts';
 import { useBuilderField } from '../../hooks/useBuilderField/index.ts';
-import { ChipInput } from '../ChipInput/index.ts';
+import { AiButton } from '../AiButton/index.ts';
+import { ChipInput, mergeChips } from '../ChipInput/index.ts';
 import { type SectionHover, SectionShell } from '../SectionShell/index.ts';
 import { SwitchRow } from '../SwitchRow/index.ts';
 
@@ -50,6 +51,15 @@ export function PublicReplySection({ onHover }: { onHover?: SectionHover }) {
             maxLength={BUILDER_LIMITS.publicReply}
             onDuplicate={() => notify.info(t(KEYS.toast.duplicateWord))}
             testId="builder-public-replies"
+            enterHint={t(KEYS.keywords.enter)}
+            trailing={
+              <AiButton
+                target="replies"
+                onSuggest={(lines) =>
+                  setReplies(mergeChips(replies, lines, BUILDER_LIMITS.publicReplies))
+                }
+              />
+            }
           />
           <SwitchRow
             label={t(KEYS.publicReply.mention)}

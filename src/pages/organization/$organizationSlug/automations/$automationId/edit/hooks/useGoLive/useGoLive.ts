@@ -5,6 +5,7 @@ import { useTranslation } from 'react-i18next';
 import { notify } from '@/shared/notify/index.ts';
 
 import { automationKeys } from '../../../../shared/automation-api.ts';
+import type { PauseMode } from '../../../../shared/automation-contracts.ts';
 import { useAutomationStatusActions } from '../../../../shared/hooks/useAutomationStatusActions/index.ts';
 import { BUILDER_KEYS as KEYS, BUILDER_NS } from '../../edit.constants.ts';
 import type { AutomationDetail } from '../../edit.contracts.ts';
@@ -35,7 +36,8 @@ export interface GoLiveOptions {
 /**
  * Go live from the builder (D6): the header button (footer ≤767) names the first problem and
  * jumps to it, else asks to confirm; confirming saves unsaved edits, goes live, plays the
- * confetti, then returns to the list. Pause sends follow-ups already on the way (`keep`).
+ * confetti, then returns to the list. Pause asks first, with "Keep sending follow-ups already on
+ * the way" (`keep`, on by default).
  */
 export function useGoLive(options: GoLiveOptions) {
   const { t } = useTranslation(BUILDER_NS);
@@ -43,6 +45,7 @@ export function useGoLive(options: GoLiveOptions) {
   const actions = useAutomationStatusActions();
   const [asking, setAsking] = useState(false);
   const [celebrating, setCelebrating] = useState(false);
+  const [pausing, setPausing] = useState(false);
 
   const request = () => {
     const first = options.issues[0];
@@ -76,9 +79,11 @@ export function useGoLive(options: GoLiveOptions) {
     if (created) options.onCreated(saved);
   };
 
-  const pause = async () => {
+  /** Pause after its confirm (the list's dialog): `keep` sends follow-ups already on the way. */
+  const pause = async (mode: PauseMode) => {
     if (!options.detail) return;
-    await actions.pause({ id: options.detail.id, name: options.name }, 'keep');
+    await actions.pause({ id: options.detail.id, name: options.name }, mode);
+    setPausing(false);
   };
 
   return {
@@ -87,6 +92,8 @@ export function useGoLive(options: GoLiveOptions) {
     request,
     confirm,
     pause,
+    pausing,
+    setPausing,
     celebrating,
     finish: () => {
       setCelebrating(false);

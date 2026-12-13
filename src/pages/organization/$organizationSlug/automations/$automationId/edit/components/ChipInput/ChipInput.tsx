@@ -1,4 +1,4 @@
-import { type KeyboardEvent, useId, useState } from 'react';
+import { type KeyboardEvent, type ReactNode, useId, useState } from 'react';
 
 import { cn } from '@/lib/utils.ts';
 import { X } from '@/shared/icons/index.ts';
@@ -29,6 +29,12 @@ export interface ChipInputProps {
   chipClassName?: string;
   disabled?: boolean;
   testId?: string;
+  /** The key hint at the input's end (the prototype's "Enter" cap). */
+  enterHint?: string;
+  /** A control at the very end — the section's AI button. */
+  trailing?: ReactNode;
+  /** No frame of its own: the section's card draws it (keywords). */
+  bare?: boolean;
 }
 
 /**
@@ -62,7 +68,12 @@ export function ChipInput(props: ChipInputProps) {
   };
 
   return (
-    <div className="border-input bg-background flex flex-wrap items-center gap-1.5 rounded-xl border-[1.5px] p-1.5">
+    <div
+      className={cn(
+        'flex flex-wrap items-center gap-1.5',
+        props.bare ? 'p-0' : 'border-input bg-background rounded-xl border-[1.5px] p-1.5',
+      )}
+    >
       {value.map((chip) => (
         <span
           key={chip}
@@ -99,6 +110,15 @@ export function ChipInput(props: ChipInputProps) {
         data-slot="input"
         className="min-w-40 flex-1 bg-transparent px-1.5 py-1 text-sm outline-none"
       />
+      {props.enterHint ? (
+        <kbd
+          aria-hidden
+          className="text-muted-foreground me-1 rounded-sm border px-1.5 py-0.5 font-mono text-[0.625rem]"
+        >
+          {props.enterHint}
+        </kbd>
+      ) : null}
+      {props.trailing}
     </div>
   );
 }

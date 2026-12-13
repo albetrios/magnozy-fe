@@ -60,7 +60,8 @@
     "duplicateWord": "That word is already in the list",
     "keywordLimit": "Use up to 50 keywords",
     "questionLimit": "Instagram shows up to 4 starter questions",
-    "startChanged": "Start changed. Your messages are kept."
+    "startChanged": "Start changed. Your messages are kept.",
+    "nameAlready": "Their name is already in the message"
   },
   "copyGuard": {
     "title": "Keep this copy?",
@@ -105,13 +106,44 @@
   "trigger": {
     "title": "This automation starts when",
     "change": "Change",
-    "changeAria": "Change what starts it"
+    "changeAria": "Change what starts it",
+    "card": {
+      "comment": "They comment on a post or reel",
+      "live_comment": "They comment on your Live",
+      "story_reply": "They reply to your story",
+      "story_mention": "They mention you in their story",
+      "story_repost": "They share your post to their story",
+      "mention": "They @mention you in a caption or comment",
+      "dm_keyword": "They send a keyword",
+      "first_message": "They write to you for the first time",
+      "shared_post": "They send you one of your posts",
+      "starter_question": "They tap a starter question",
+      "ref_link": "They open your link or QR code",
+      "default_reply": "No other automation answered them",
+      "ad_comment": "They comment on your ad",
+      "ad_message": "They tap Send message on your ad",
+      "tag_added": "A tag is added to them",
+      "tag_removed": "A tag is removed from them"
+    },
+    "sub": {
+      "comment": "Any post, your next one, or one you pick.",
+      "dm_keyword": "A word or phrase they send you."
+    },
+    "also": "Also start from",
+    "alsoAdd": "Also start from {{way}}",
+    "alsoRemove": "Stop starting from {{way}}",
+    "ways": {
+      "comment": "Comments",
+      "story_reply": "Story reply",
+      "dm_keyword": "DM"
+    }
   },
   "window": {
     "label": "Only between these dates",
     "switchAria": "Run it for a set window, like a launch or a sale. While this is off, it answers all the time.",
     "starts": "Starts on",
-    "ends": "Ends on"
+    "ends": "Ends on",
+    "tip": "Run it for a set window, like a launch or a sale."
   },
   "where": {
     "title": "Someone comments on",
@@ -124,7 +156,19 @@
     "from": "Posted from",
     "to": "Posted until",
     "hide": "Hide their comment once the DM is sent",
-    "firstOnly": "Only a person's first comment on each post counts."
+    "firstOnly": "Only a person's first comment on each post counts.",
+    "pick": "Pick the post or reel",
+    "filter": {
+      "aria": "Show",
+      "all": "All",
+      "reels": "Reels",
+      "carousels": "Carousels",
+      "photos": "Photos"
+    },
+    "media": {
+      "post": "Post {{n}}",
+      "reel": "Reel {{n}}"
+    }
   },
   "story": {
     "title": "Which story?",
@@ -140,7 +184,20 @@
     "anything": "Answer any message",
     "oftenUsed": "Often used",
     "add": "Add {{word}}",
-    "used": "Already added: {{word}}"
+    "used": "Already added: {{word}}",
+    "titleFor": {
+      "comment": "Their comment says",
+      "live_comment": "Their comment on your Live says",
+      "ad_comment": "Their comment on your ad says",
+      "mention": "Someone @mentions you",
+      "story_reply": "Their reply says",
+      "dm_keyword": "Someone sends you"
+    },
+    "enter": "Enter",
+    "tryIt": "Try it: type what someone might send",
+    "tryAria": "Try a message",
+    "tryMatch": "Match: “{{word}}” starts it",
+    "tryNoMatch": "No match. Add the word they would use."
   },
   "questions": {
     "title": "Starter questions",
@@ -173,7 +230,13 @@
     "link": "Opens a link",
     "url": "https://your-link.com",
     "add": "Add another button",
-    "remove": "Remove button"
+    "remove": "Remove button",
+    "version": "Version A",
+    "addVersion": "Add another version",
+    "versionNote": "Versions after the first are kept as they are.",
+    "addName": "Add their name to the message",
+    "addNameTip": "Add their name",
+    "versionLetter": "A"
   },
   "follow": {
     "title": "Ask them to follow",
@@ -214,7 +277,12 @@
     "down": "Move down",
     "remove": "Remove this message",
     "add": "Add message {{n}}",
-    "kept": "This {{kind}} message is kept as it is."
+    "kept": "This {{kind}} message is kept as it is.",
+    "kind": "Text",
+    "picture": "Add a picture",
+    "pictureNote": "Pictures come with the media library.",
+    "quick": "Add quick replies",
+    "quickNote": "Quick replies and cards are kept as they are for now."
   },
   "link": {
     "addTitle": "Add link button",
@@ -222,14 +290,17 @@
     "text": "Button text",
     "url": "https://your-link.com",
     "cancel": "Cancel",
-    "add": "Add link button",
-    "save": "Save"
+    "save": "Save",
+    "textPlaceholder": "e.g. Get the link",
+    "urlLabel": "URL"
   },
   "tags": {
     "title": "Tag them",
     "help": "Added when they get your messages, so only people who finish the automation are tagged. Only you see tags.",
     "placeholder": "Add a tag, press Enter",
-    "remove": "Remove tag {{tag}}"
+    "remove": "Remove tag {{tag}}",
+    "yours": "Your tags",
+    "add": "Add tag {{tag}}"
   },
   "seed": {
     "helloText": "Hey there! So happy you're here — thanks for your interest 👋\nTap below and I'll send the link in a sec ✨",
@@ -269,12 +340,80 @@
     "notification": "{{handle}} sent you a message",
     "typing": "typing",
     "empty": "No message written yet",
-    "done": "That's the whole automation"
+    "done": "That's the whole automation",
+    "yourPost": "your post",
+    "clock": "9:41",
+    "dry": {
+      "post": "① Viewing post",
+      "comments": "② Comment detected",
+      "notification": "③ DM notification",
+      "messagesComments": "④ DM delivered",
+      "messages": "② DM sent",
+      "story": "① Story reply",
+      "incoming": "① Keyword received",
+      "reply": "② Auto-reply sent",
+      "complete": "Done ✓"
+    },
+    "back": "Back",
+    "search": "Search",
+    "messagesHeading": "Messages",
+    "requests": "Requests",
+    "activeNow": "Active now",
+    "today": "Today {{time}}",
+    "commentedOn": "Commented on your post",
+    "repliedTo": "Replied to your story",
+    "composer": "Message…",
+    "tagged": "Tagged {{tags}} · only you see this",
+    "inboxRows": [
+      {
+        "name": "mila.makes",
+        "line": "Loved the new drop!"
+      },
+      {
+        "name": "studio.kei",
+        "line": "Sent an attachment · 2h"
+      },
+      {
+        "name": "oliver.w",
+        "line": "Thanks so much · 5h"
+      },
+      {
+        "name": "the.clay.room",
+        "line": "You: See you Friday · 1d"
+      },
+      {
+        "name": "jun.park",
+        "line": "Liked a message · 2d"
+      },
+      {
+        "name": "rosa.designs",
+        "line": "Typing… · 3d"
+      }
+    ]
   },
   "goLive": {
     "title": "Go live with “{{name}}”?",
     "body": "It starts answering real people straight away.",
     "action": "Go live",
     "cancel": "Not yet"
+  },
+  "problems": {
+    "title": "Problems"
+  },
+  "pause": {
+    "title": "Pause “{{name}}”?",
+    "body": "It stops answering new comments and messages straight away. Some people are part-way through it and have follow-up messages on the way.",
+    "keep": "Keep sending follow-ups already on the way",
+    "action": "Pause",
+    "cancel": "Cancel"
+  },
+  "ai": {
+    "keywords": "Suggest trigger words with AI",
+    "replies": "Write the reply lines with AI",
+    "hello": "Write the hello message with AI",
+    "follow": "Write the follow request with AI",
+    "message": "Write this message with AI",
+    "tags": "Suggest tags with AI",
+    "writing": "Writing…"
   }
 }

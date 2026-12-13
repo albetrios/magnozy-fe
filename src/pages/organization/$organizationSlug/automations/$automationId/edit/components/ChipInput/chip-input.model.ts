@@ -11,3 +11,17 @@ export function addChip(
   if (list.length >= max) return { refused: 'limit' };
   return { next: [...list, chip] };
 }
+
+/** Pure: the list with every new suggestion added (case-blind unique), stopping at `max`. */
+export function mergeChips(
+  list: readonly string[],
+  suggestions: readonly string[],
+  max: number,
+): string[] {
+  let next = [...list];
+  for (const suggestion of suggestions) {
+    const result = addChip(next, suggestion, { max });
+    if ('next' in result) next = result.next;
+  }
+  return next;
+}

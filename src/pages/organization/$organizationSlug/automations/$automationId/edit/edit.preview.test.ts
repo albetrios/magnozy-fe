@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 
 import {
+  dryChipKey,
   dryRunStages,
   sourceKindOf,
   stageDuration,
@@ -15,6 +16,7 @@ describe('builder preview model', () => {
     expect(sourceKindOf('story_reply')).toBe('story');
     expect(sourceKindOf('dm_keyword')).toBeNull();
     expect(surfacesOf('dm_keyword')).toEqual(['inbox', 'dm']);
+    expect(surfacesOf('comment')).toEqual(['src', 'dm']);
   });
 
   it('maps sections to screens', () => {
@@ -41,5 +43,11 @@ describe('builder preview model', () => {
     expect(stageDuration('complete')).toBe(1900);
     expect(surfaceOfStage('notification')).toBe('inbox');
     expect(surfaceOfStage('reply')).toBe('dm');
+  });
+
+  it('names the dry-run step', () => {
+    expect(dryChipKey('messages', 'post')).toBe('preview.dry.messagesComments');
+    expect(dryChipKey('messages', 'story')).toBe('preview.dry.messages');
+    expect(dryChipKey('comments', 'post')).toBe('preview.dry.comments');
   });
 });

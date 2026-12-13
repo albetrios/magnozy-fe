@@ -14,8 +14,8 @@ describe('ScopeTiles', () => {
         label="Someone comments on"
         value="any"
         tiles={[
-          { value: 'any', label: 'Any post', icon: Clock, tint: '' },
-          { value: 'next', label: 'Next post', icon: Clock, tint: '' },
+          { value: 'any', label: 'Any post', icon: Clock },
+          { value: 'next', label: 'Next post', icon: Clock },
         ]}
         onChange={onChange}
         testId={(value) => `tile-${value}`}

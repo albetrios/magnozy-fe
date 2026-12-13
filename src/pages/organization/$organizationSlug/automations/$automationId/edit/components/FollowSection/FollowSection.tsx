@@ -8,6 +8,7 @@ import { Textarea } from '@/shared/components/ui/textarea.tsx';
 import { BUILDER_KEYS as KEYS, BUILDER_NS } from '../../edit.constants.ts';
 import { BUILDER_LIMITS, type BuilderValues } from '../../edit.contracts.ts';
 import { useBuilderField } from '../../hooks/useBuilderField/index.ts';
+import { AiButton } from '../AiButton/index.ts';
 import { Field } from '../Field/index.ts';
 import { type SectionHover, SectionShell } from '../SectionShell/index.ts';
 
@@ -17,7 +18,7 @@ import { type SectionHover, SectionShell } from '../SectionShell/index.ts';
  */
 export function FollowSection({ onHover }: { onHover?: SectionHover }) {
   const { t } = useTranslation(BUILDER_NS);
-  const { register } = useFormContext<BuilderValues>();
+  const { register, setValue } = useFormContext<BuilderValues>();
   const [on, setOn] = useBuilderField('followOn');
   const toggle = (
     <Switch
@@ -38,13 +39,21 @@ export function FollowSection({ onHover }: { onHover?: SectionHover }) {
     >
       {on ? (
         <>
-          <Textarea
-            {...register('followText')}
-            aria-label={t(KEYS.follow.title)}
-            maxLength={BUILDER_LIMITS.buttonText}
-            placeholder={t(KEYS.follow.placeholder)}
-            data-testid="builder-follow-text"
-          />
+          <div className="flex items-start gap-2">
+            <Textarea
+              {...register('followText')}
+              aria-label={t(KEYS.follow.title)}
+              maxLength={BUILDER_LIMITS.buttonText}
+              placeholder={t(KEYS.follow.placeholder)}
+              data-testid="builder-follow-text"
+            />
+            <AiButton
+              target="follow"
+              onSuggest={(lines) => {
+                if (lines[0]) setValue('followText', lines[0], { shouldDirty: true });
+              }}
+            />
+          </div>
           <div className="grid gap-3 sm:grid-cols-2">
             <Field label={t(KEYS.follow.visit)}>
               {(id) => (

@@ -30,7 +30,7 @@ interface LinkTarget {
  */
 export function MessagesSection({ onHover }: { onHover?: SectionHover }) {
   const { t } = useTranslation(BUILDER_NS);
-  const { control } = useFormContext<BuilderValues>();
+  const { control, setValue } = useFormContext<BuilderValues>();
   const { fields, append, remove, move, update } = useFieldArray({
     control,
     name: 'messages',
@@ -69,6 +69,9 @@ export function MessagesSection({ onHover }: { onHover?: SectionHover }) {
               update(index, { ...field, waitMinutes: nextWait(field.waitMinutes) })
             }
             onEditLink={(link) => setTarget({ message: index, link })}
+            onText={(text) =>
+              setValue(`messages.${index}.text`, text, { shouldDirty: true })
+            }
             onRemoveLink={(link) =>
               update(index, {
                 ...field,

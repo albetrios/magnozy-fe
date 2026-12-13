@@ -1,7 +1,20 @@
 import { useTranslation } from 'react-i18next';
+import { z } from 'zod';
 
 import { cn } from '@/lib/utils.ts';
-import { Heart, ImageIcon, MessageCircle, Send } from '@/shared/icons/index.ts';
+import {
+  Camera,
+  ChevronLeft,
+  Heart,
+  ImageIcon,
+  MessageCircle,
+  Mic,
+  PenLine,
+  Phone,
+  Search,
+  Send,
+  Tag,
+} from '@/shared/icons/index.ts';
 
 import { BUILDER_KEYS as KEYS, BUILDER_NS } from '../../edit.constants.ts';
 import type { Bubble } from './preview-bubbles.ts';
@@ -37,36 +50,58 @@ export interface PostScreenProps {
 export function PostScreen({ handle, postLabel, comment, reply }: PostScreenProps) {
   const { t } = useTranslation(BUILDER_NS);
   return (
-    <div className="flex flex-col gap-2 text-[0.8125rem]">
-      <div className="flex items-center gap-2 font-semibold">
-        <Avatar name={handle} />
-        {handle}
+    <div className="-mx-3 flex flex-col gap-2 text-[0.8125rem]">
+      <div className="flex items-center gap-2 px-3">
+        <Avatar name={handle} className="ring-tone-blush ring-2 ring-offset-1" />
+        <div className="min-w-0 flex-1 leading-tight">
+          <p className="truncate font-semibold">{handle}</p>
+          <p className="text-muted-foreground truncate text-[0.6875rem]">{postLabel}</p>
+        </div>
       </div>
       <div
         data-slot="preview-media"
-        className="bg-tone-sky text-tone-sky-foreground flex aspect-square flex-col items-center justify-center gap-2 rounded-lg"
+        className="from-tone-lavender-foreground/70 to-tone-blush flex aspect-square items-center justify-center bg-linear-to-br p-1"
       >
-        <ImageIcon aria-hidden className="size-8" />
-        <span className="font-semibold">{postLabel}</span>
+        <span className="border-background/70 text-background flex size-full items-center justify-center rounded-sm border border-dashed font-mono text-[0.75rem]">
+          {t(KEYS.preview.yourPost)}
+        </span>
       </div>
-      <div className="flex gap-3" aria-hidden>
+      <div className="flex gap-3 px-3" aria-hidden>
         <Heart className="size-5" />
         <MessageCircle className="size-5" />
         <Send className="size-5" />
       </div>
-      <p className="font-semibold">{t(KEYS.preview.likes)}</p>
-      <p className="text-muted-foreground">{t(KEYS.preview.viewComments)}</p>
-      {comment ? (
-        <p data-testid="builder-preview-comment">
-          <b>{t(KEYS.preview.commenter)}</b> {comment}
+      <div className="flex flex-col gap-1.5 px-3">
+        <p className="font-semibold">{t(KEYS.preview.likes)}</p>
+        <p className="text-muted-foreground text-[0.75rem]">
+          {t(KEYS.preview.viewComments)}
         </p>
-      ) : null}
-      {comment && reply ? (
-        <p className="ps-4" data-testid="builder-preview-public-reply">
-          <b>{handle}</b> {reply}
+        {comment ? (
+          <p
+            data-testid="builder-preview-comment"
+            className="border-primary/40 flex items-center gap-2 rounded-lg border border-dashed p-1.5"
+          >
+            <Avatar name={t(KEYS.preview.commenter)} className="bg-tone-peach" />
+            <span>
+              <b>@{t(KEYS.preview.commenter)}</b> “{comment}”
+            </span>
+          </p>
+        ) : null}
+        {comment && reply ? (
+          <p
+            className="flex items-start gap-2 ps-7"
+            data-testid="builder-preview-public-reply"
+          >
+            <Avatar name={handle} className="size-5" />
+            <span>
+              <b>{handle}</b> {reply}
+            </span>
+          </p>
+        ) : null}
+        <p className="text-muted-foreground border-t pt-2">
+          {t(KEYS.preview.addComment)}
         </p>
-      ) : null}
-      <p className="text-muted-foreground border-t pt-2">{t(KEYS.preview.addComment)}</p>
+      </div>
     </div>
   );
 }
@@ -98,38 +133,138 @@ export function StoryScreen({ handle, words }: { handle: string; words: string |
   );
 }
 
-/** The inbox: one row — their message (DM triggers) or "{handle} sent you a message". */
-export function InboxScreen({ name, line }: { name: string; line: string }) {
+/** The inbox's other rows: a fixed sample from the locale (`preview.inboxRows`). */
+const INBOX_ROWS = z.array(z.object({ name: z.string(), line: z.string() }));
+
+/** Props for the preview's inbox: the account, the new row's sender and its line. */
+export interface InboxScreenProps {
+  /** The account the inbox belongs to (the header). */
+  owner: string;
+  name: string;
+  line: string;
+}
+
+/**
+ * The Instagram inbox: back + the account + compose, Search, Messages / Requests, the new
+ * row on top (bold, with an unread dot), then the sample rows under it.
+ */
+export function InboxScreen({ owner, name, line }: InboxScreenProps) {
   const { t } = useTranslation(BUILDER_NS);
+  const parsed = INBOX_ROWS.safeParse(t(KEYS.preview.inboxRows, { returnObjects: true }));
+  const rows = parsed.success ? parsed.data : [];
   return (
-    <div
-      className="flex items-center gap-3 rounded-lg border p-3 text-[0.8125rem]"
-      data-testid="builder-preview-inbox-row"
-    >
-      <Avatar name={name} className="size-10" />
-      <div className="min-w-0 flex-1">
-        <p className="font-semibold">{name}</p>
-        <p className="text-muted-foreground truncate">{line}</p>
+    <div className="flex flex-col gap-2.5 text-[0.8125rem]" data-slot="preview-inbox">
+      <div className="flex items-center gap-2">
+        <ChevronLeft
+          className="size-4.5 rtl:-scale-x-100"
+          aria-label={t(KEYS.preview.back)}
+        />
+        <p className="min-w-0 flex-1 truncate font-bold">{owner}</p>
+        <PenLine className="size-4" aria-hidden />
       </div>
-      <span className="text-muted-foreground text-[0.6875rem]">
-        {t(KEYS.preview.inboxNow)}
-      </span>
+      <p
+        data-slot="pill"
+        className="bg-muted text-muted-foreground flex items-center gap-1.5 rounded-full px-3 py-1.5 text-[0.75rem]"
+      >
+        <Search className="size-3.5" aria-hidden />
+        {t(KEYS.preview.search)}
+      </p>
+      <div className="flex items-center justify-between text-[0.75rem] font-bold">
+        <span>{t(KEYS.preview.messagesHeading)}</span>
+        <span className="text-muted-foreground font-semibold">
+          {t(KEYS.preview.requests)}
+        </span>
+      </div>
+      <ul className="flex flex-col gap-2.5">
+        <li className="flex items-center gap-2.5" data-testid="builder-preview-inbox-row">
+          <Avatar name={name} className="size-9" />
+          <div className="min-w-0 flex-1">
+            <p className="font-bold">{name}</p>
+            <p className="truncate font-semibold">{line}</p>
+          </div>
+          <span className="text-muted-foreground text-[0.6875rem]">
+            {t(KEYS.preview.inboxNow)}
+          </span>
+          <span aria-hidden data-slot="pill" className="bg-primary size-2 rounded-full" />
+        </li>
+        {rows.map((row) => (
+          <li key={row.name} className="flex items-center gap-2.5 opacity-70">
+            <Avatar name={row.name} className="size-9" />
+            <div className="min-w-0 flex-1">
+              <p className="font-semibold">{row.name}</p>
+              <p className="text-muted-foreground truncate">{row.line}</p>
+            </div>
+          </li>
+        ))}
+      </ul>
     </div>
   );
 }
 
 /**
- * Props for the preview's DM thread screen: the bubbles to show and the typing and done
- * states.
+ * Props for the preview's DM thread screen: who it is with, what started it, the tags it
+ * adds, the bubbles to show and the typing and done states.
  */
 export interface DmScreenProps {
+  name: string;
+  /** What started the thread — the context line ("Commented on your post"); none for DMs. */
+  context: 'post' | 'story' | null;
+  /** The tags the automation adds — the private "Tagged …" chip. */
+  tags: readonly string[];
   bubbles: readonly Bubble[];
   typing: boolean;
   done: boolean;
 }
 
-/** The DM thread the automation sends. */
-export function DmScreen({ bubbles, typing, done }: DmScreenProps) {
+/** The DM thread's chrome: back, the person, "Active now" and the call button. */
+function DmHeader({ name }: { name: string }) {
+  const { t } = useTranslation(BUILDER_NS);
+  return (
+    <div className="flex items-center gap-2 border-b pb-2">
+      <ChevronLeft
+        className="size-4.5 rtl:-scale-x-100"
+        aria-label={t(KEYS.preview.back)}
+      />
+      <Avatar name={name} />
+      <div className="min-w-0 flex-1 leading-tight">
+        <p className="truncate font-bold">{name}</p>
+        <p className="text-muted-foreground text-[0.6875rem]">
+          {t(KEYS.preview.activeNow)}
+        </p>
+      </div>
+      <Phone className="size-4" aria-hidden />
+    </div>
+  );
+}
+
+/** The "Message…" bar at the foot of the thread, with the camera, mic and picture icons. */
+function DmComposer() {
+  const { t } = useTranslation(BUILDER_NS);
+  return (
+    <div
+      data-slot="pill"
+      className="text-muted-foreground mt-auto flex items-center gap-2 rounded-full border px-2 py-1.5 text-[0.75rem]"
+    >
+      <span
+        aria-hidden
+        data-slot="pill"
+        className="bg-primary text-primary-foreground flex size-6 items-center justify-center rounded-full"
+      >
+        <Camera className="size-3.5" />
+      </span>
+      <span className="flex-1">{t(KEYS.preview.composer)}</span>
+      <Mic className="size-3.5" aria-hidden />
+      <ImageIcon className="size-3.5" aria-hidden />
+    </div>
+  );
+}
+
+/** The bubbles of the thread, the typing line and the closing note. */
+function DmBubbles({
+  bubbles,
+  typing,
+  done,
+}: Pick<DmScreenProps, 'bubbles' | 'typing' | 'done'>) {
   const { t } = useTranslation(BUILDER_NS);
   if (bubbles.length === 0) {
     return (
@@ -139,7 +274,7 @@ export function DmScreen({ bubbles, typing, done }: DmScreenProps) {
     );
   }
   return (
-    <ol className="flex flex-col gap-2 text-[0.8125rem]" aria-live="polite">
+    <ol className="flex flex-col gap-2" aria-live="polite">
       {bubbles.map((bubble) => (
         <li
           key={bubble.id}
@@ -182,5 +317,41 @@ export function DmScreen({ bubbles, typing, done }: DmScreenProps) {
         </li>
       ) : null}
     </ol>
+  );
+}
+
+/**
+ * The DM thread the automation sends, in Instagram's chrome: the header, "Today 9:41", what
+ * started it, the bubbles, the private "Tagged …" chip and the "Message…" composer.
+ */
+export function DmScreen({ name, context, tags, bubbles, typing, done }: DmScreenProps) {
+  const { t } = useTranslation(BUILDER_NS);
+  return (
+    <div
+      className="flex min-h-full flex-col gap-2.5 text-[0.8125rem]"
+      data-slot="preview-dm"
+    >
+      <DmHeader name={name} />
+      <p className="text-muted-foreground text-center text-[0.6875rem]">
+        {t(KEYS.preview.today, { time: t(KEYS.preview.clock) })}
+      </p>
+      {context ? (
+        <p className="text-muted-foreground text-center text-[0.6875rem] italic">
+          {t(context === 'post' ? KEYS.preview.commentedOn : KEYS.preview.repliedTo)}
+        </p>
+      ) : null}
+      <DmBubbles bubbles={bubbles} typing={typing} done={done} />
+      {tags.length > 0 && bubbles.length > 0 ? (
+        <p
+          data-slot="pill"
+          data-testid="builder-preview-tagged"
+          className="bg-tone-butter text-tone-butter-foreground flex items-center gap-1 self-center rounded-full px-2.5 py-1 text-[0.6875rem] font-semibold"
+        >
+          <Tag className="size-3" aria-hidden />
+          {t(KEYS.preview.tagged, { tags: tags.join(', ') })}
+        </p>
+      ) : null}
+      <DmComposer />
+    </div>
   );
 }

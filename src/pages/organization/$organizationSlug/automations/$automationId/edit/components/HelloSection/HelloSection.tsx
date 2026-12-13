@@ -1,4 +1,4 @@
-import { useFormContext } from 'react-hook-form';
+import { useFormContext, useWatch } from 'react-hook-form';
 import { useTranslation } from 'react-i18next';
 
 import { Button } from '@/shared/components/ui/button.tsx';
@@ -13,17 +13,21 @@ import {
   type HelloButton,
 } from '../../edit.contracts.ts';
 import { useBuilderField } from '../../hooks/useBuilderField/index.ts';
-import { Field } from '../Field/index.ts';
 import { type SectionHover, SectionShell } from '../SectionShell/index.ts';
 import { HelloButtonRow } from './HelloButtonRow.tsx';
+import { HelloToolbar } from './HelloToolbar.tsx';
+
+const DIRTY = { shouldDirty: true } as const;
 
 /**
- * "Say hello first": the opening message and up to 3 buttons. A button either sends the next
+ * "Say hello first": the opening message in its composer card (version chip, Add their name,
+ * AI) and up to 3 buttons. A button either sends the next
  * step or opens a link (https only, D36); at least one must send the next step.
  */
 export function HelloSection({ onHover }: { onHover?: SectionHover }) {
   const { t } = useTranslation(BUILDER_NS);
-  const { register } = useFormContext<BuilderValues>();
+  const { register, setValue, control } = useFormContext<BuilderValues>();
+  const text = useWatch({ control, name: 'helloText' });
   const [on, setOn] = useBuilderField('helloOn');
   const [buttons, setButtons] = useBuilderField('helloButtons');
 
@@ -50,18 +54,25 @@ export function HelloSection({ onHover }: { onHover?: SectionHover }) {
     >
       {on ? (
         <>
-          <Field label={t(KEYS.hello.message)}>
-            {(id) => (
-              <Textarea
-                id={id}
-                {...register('helloText')}
-                maxLength={BUILDER_LIMITS.buttonText}
-                placeholder={t(KEYS.hello.placeholder)}
-                data-testid="builder-hello-text"
-              />
-            )}
-          </Field>
-          <p className="text-[0.8125rem] font-semibold">{t(KEYS.hello.buttons)}</p>
+          <div
+            data-slot="card"
+            className="bg-card flex flex-col gap-2 rounded-2xl border p-3"
+          >
+            <HelloToolbar
+              text={text}
+              onText={(next) => setValue('helloText', next, DIRTY)}
+            />
+            <Textarea
+              {...register('helloText')}
+              aria-label={t(KEYS.hello.message)}
+              maxLength={BUILDER_LIMITS.buttonText}
+              placeholder={t(KEYS.hello.placeholder)}
+              data-testid="builder-hello-text"
+            />
+          </div>
+          <p className="text-muted-foreground font-mono text-[0.6875rem] tracking-[.08em] uppercase">
+            {t(KEYS.hello.buttons)}
+          </p>
           {buttons.map((button, index) => (
             <HelloButtonRow
               // biome-ignore lint/suspicious/noArrayIndexKey: buttons carry no id; order is the identity

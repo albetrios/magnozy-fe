@@ -19,6 +19,7 @@ import {
   surfacesOf,
 } from '../../edit.preview.ts';
 import type { DryRun } from '../../hooks/useDryRun/index.ts';
+import { PhoneFrame } from './PhoneFrame.tsx';
 import { PhoneScreen } from './PhoneScreen.tsx';
 
 /**
@@ -34,22 +35,31 @@ export interface PhonePreviewProps {
   className?: string;
 }
 
-/** The eyebrow and the Play / Stop button. */
+/**
+ * The eyebrow (a green dot, centred, as in the prototype) and the dry-run button at its end.
+ * The prototype hides its own "Dry run" button; it is kept here, small, as the only way in.
+ */
 function PreviewBar({ dryRun }: { dryRun: DryRun }) {
   const { t } = useTranslation(BUILDER_NS);
   const playing = dryRun.playing;
   return (
-    <div className="flex items-center gap-2">
-      <span className="text-muted-foreground flex-1 font-mono text-[0.6875rem] tracking-[.08em] uppercase">
+    <div className="relative flex min-h-8 items-center justify-center">
+      <span className="text-muted-foreground inline-flex items-center gap-2 font-mono text-[0.6875rem] tracking-[.08em] uppercase">
+        <span
+          aria-hidden
+          data-slot="pill"
+          className="bg-success size-1.75 rounded-full"
+        />
         {t(KEYS.preview.eyebrow)}
       </span>
       <Button
         type="button"
         size="sm"
-        variant={playing ? 'secondary' : 'default'}
+        variant={playing ? 'secondary' : 'outline'}
         data-testid={IDS.dryRun}
         aria-label={t(playing ? KEYS.preview.stopAria : KEYS.preview.playAria)}
         onClick={playing ? dryRun.stop : dryRun.play}
+        className="absolute end-0 rounded-xl"
       >
         {playing ? <Pause aria-hidden /> : <Play aria-hidden />}
         {t(playing ? KEYS.preview.stop : KEYS.preview.play)}
@@ -79,7 +89,8 @@ function SurfaceTabs({ surfaces, kind, current, onSurface }: SurfaceTabsProps) {
     <div
       role="tablist"
       aria-label={t(KEYS.preview.tabsAria)}
-      className="bg-muted flex gap-1 rounded-lg p-1"
+      data-slot="segmented"
+      className="bg-card flex gap-1 self-center rounded-xl border p-1"
     >
       {surfaces.map((tab) => (
         <button
@@ -91,8 +102,10 @@ function SurfaceTabs({ surfaces, kind, current, onSurface }: SurfaceTabsProps) {
           data-testid={IDS.previewTab(tab)}
           onClick={() => onSurface(tab)}
           className={cn(
-            'flex-1 rounded-md px-2 py-1 text-[0.75rem] font-semibold',
-            current === tab ? 'bg-background shadow-xs' : 'text-muted-foreground',
+            'rounded-lg px-3.5 py-1.5 text-[0.8125rem] font-semibold',
+            current === tab
+              ? 'bg-primary text-primary-foreground'
+              : 'text-muted-foreground hover:text-foreground',
           )}
         >
           {t(tabKey(tab, kind))}
@@ -118,8 +131,11 @@ export function PhonePreview({
   const values = useWatch({ control }) as BuilderValues;
   const kind = sourceKindOf(values.triggerType);
   const surfaces = surfacesOf(values.triggerType);
-  const wanted = dryRun.stage ? surfaceOfStage(dryRun.stage) : surface;
-  const screen = surfaces.includes(wanted) ? wanted : 'inbox';
+  // A dry run may visit a screen without a tab (the inbox of a comment trigger).
+  let screen: PreviewSurface = surfaces.includes(surface)
+    ? surface
+    : (surfaces[0] ?? 'dm');
+  if (dryRun.stage) screen = surfaceOfStage(dryRun.stage);
 
   return (
     <aside
@@ -133,10 +149,7 @@ export function PhonePreview({
         current={screen}
         onSurface={onSurface}
       />
-      <div
-        data-slot="phone"
-        className="bg-background border-foreground/90 min-h-0 flex-1 overflow-y-auto rounded-4xl border-[6px] p-3"
-      >
+      <PhoneFrame stage={dryRun.stage} kind={kind}>
         <PhoneScreen
           screen={screen}
           kind={kind}
@@ -144,7 +157,7 @@ export function PhonePreview({
           handle={handle}
           stage={dryRun.stage}
         />
-      </div>
+      </PhoneFrame>
     </aside>
   );
 }

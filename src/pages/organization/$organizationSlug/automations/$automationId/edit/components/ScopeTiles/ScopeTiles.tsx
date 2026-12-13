@@ -1,13 +1,11 @@
 import { cn } from '@/lib/utils.ts';
 import { Check } from '@/shared/icons/index.ts';
 
-/** One tile of the builder's scope picker: its value, label, icon and tint. */
+/** One tile of the builder's scope picker: its value, label and icon. */
 export interface ScopeTile<V extends string> {
   value: V;
   label: string;
   icon: typeof Check;
-  /** The tile's tint (a design tone's surface classes). */
-  tint: string;
 }
 
 /**
@@ -24,8 +22,9 @@ export interface ScopeTilesProps<V extends string> {
 }
 
 /**
- * The scope tiles (C-product §2.3 #8): square cards, the picked one ringed with a check badge.
- * A radio group — arrows move between tiles.
+ * The scope tiles (automation-builder.md row 2): compact cards (min 100×88) in one row that
+ * scrolls sideways on a phone, a plain icon over the label, the picked one ringed with a check
+ * badge. A radio group — arrows move between tiles.
  */
 export function ScopeTiles<V extends string>({
   label,
@@ -39,7 +38,7 @@ export function ScopeTiles<V extends string>({
     <div
       role="radiogroup"
       aria-label={label}
-      className="grid grid-cols-2 gap-2 sm:grid-cols-4"
+      className="-mx-1 flex [scrollbar-width:none] gap-2 overflow-x-auto px-1 py-1"
     >
       {tiles.map((tile) => {
         const picked = tile.value === value;
@@ -55,19 +54,13 @@ export function ScopeTiles<V extends string>({
             data-slot="scope-tile"
             onClick={() => onChange(tile.value)}
             className={cn(
-              'bg-card relative flex min-h-22 flex-col items-start justify-between gap-2 rounded-2xl border-[1.5px] p-3 text-start text-[0.8125rem] font-bold transition-colors',
-              picked ? 'border-primary bg-primary/8 border-2' : 'hover:border-foreground',
+              'bg-card relative flex min-h-22 min-w-25 flex-none flex-col items-center justify-center gap-2 rounded-2xl border-[1.5px] px-3 py-3 text-center text-[0.78125rem] font-semibold transition-colors',
+              picked
+                ? 'border-primary bg-tone-lavender/60 border-2'
+                : 'hover:border-foreground',
             )}
           >
-            <span
-              aria-hidden
-              className={cn(
-                'flex size-8 items-center justify-center rounded-lg',
-                tile.tint,
-              )}
-            >
-              <Icon className="size-4.5" />
-            </span>
+            <Icon aria-hidden className="size-4.5" />
             {tile.label}
             {picked ? (
               <span

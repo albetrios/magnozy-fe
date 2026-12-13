@@ -1,7 +1,6 @@
 import { useFormContext } from 'react-hook-form';
 import { useTranslation } from 'react-i18next';
 
-import { TONE_CLASSES } from '@/shared/app/app-tones.ts';
 import { Input } from '@/shared/components/ui/input.tsx';
 import { Camera, ScrollText } from '@/shared/icons/index.ts';
 
@@ -22,13 +21,11 @@ export function StorySection({ onHover }: { onHover?: SectionHover }) {
       value: 'any',
       label: t(KEYS.story.any),
       icon: ScrollText,
-      tint: TONE_CLASSES.mint.surface,
     },
     {
       value: 'specific',
       label: t(KEYS.story.specific),
       icon: Camera,
-      tint: TONE_CLASSES.blush.surface,
     },
   ];
   return (

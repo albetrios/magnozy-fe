@@ -24,9 +24,17 @@ export function useBuilderView(
   const jump = (step: BuilderStep | 'trigger') => {
     spy.lockTo(step === 'trigger' ? null : step);
     setSurface(surfaceOfStep(step, trigger));
-    bodyRef.current
-      ?.querySelector(`[data-step="${step}"]`)
-      ?.scrollIntoView?.({ behavior: 'smooth', block: 'start' });
+    // Scroll the body only: `scrollIntoView` also scrolls the sheet's own clipped ancestors,
+    // which slid the header and preview out of view (go-live jump to a flagged step).
+    const body = bodyRef.current;
+    const target = body?.querySelector<HTMLElement>(`[data-step="${step}"]`);
+    if (!(body && target)) return;
+    const top =
+      target.getBoundingClientRect().top -
+      body.getBoundingClientRect().top +
+      body.scrollTop;
+    const reduce = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+    body.scrollTo?.({ top: Math.max(0, top - 14), behavior: reduce ? 'auto' : 'smooth' });
   };
 
   return {

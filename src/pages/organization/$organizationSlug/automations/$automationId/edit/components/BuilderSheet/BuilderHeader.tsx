@@ -22,6 +22,8 @@ import { BUILDER_LIMITS, type BuilderValues } from '../../edit.contracts.ts';
  */
 export interface BuilderHeaderProps {
   status: DisplayStatus;
+  /** A live automation that needs attention shows the health pill beside its status. */
+  degraded?: boolean;
   /** Status buttons (Go live / Pause, L29) before the close button. */
   actions?: ReactNode;
   /** Viewers read the name but cannot change it (D8). */
@@ -30,11 +32,12 @@ export interface BuilderHeaderProps {
 }
 
 /**
- * The editor header: the trigger sticker (tilted −5°), the editable name, the status pill,
- * the status actions and the close button.
+ * The editor header: the trigger sticker (tilted −5°, hidden ≤767 as in the prototype), the
+ * editable name, the status and health pills, the status actions and the close button.
  */
 export function BuilderHeader({
   status,
+  degraded = false,
   actions,
   readOnly = false,
   onClose,
@@ -47,7 +50,7 @@ export function BuilderHeader({
       <span
         aria-hidden
         className={cn(
-          'flex size-12 flex-none -rotate-5 items-center justify-center rounded-2xl max-md:size-10',
+          'flex size-12 flex-none -rotate-5 items-center justify-center rounded-2xl max-md:hidden',
           TONE_CLASSES[tone].surface,
         )}
       >
@@ -62,10 +65,19 @@ export function BuilderHeader({
           aria-label={t(KEYS.header.nameAria)}
           placeholder={t(KEYS.header.namePlaceholder)}
           maxLength={BUILDER_LIMITS.name}
-          className="font-heading placeholder:text-muted-foreground/70 hover:bg-muted min-w-0 rounded-lg bg-transparent px-1 text-[1.375rem] leading-tight font-extrabold tracking-tight outline-none max-md:text-lg"
+          className="font-heading placeholder:text-muted-foreground/70 hover:bg-muted focus:border-primary focus:bg-card min-w-0 rounded-lg border-[1.5px] border-transparent bg-transparent px-1 text-[1.375rem] leading-tight font-extrabold tracking-tight outline-none max-md:text-lg"
         />
         <div className="flex items-center gap-2 px-1">
           <StatusPill status={status} />
+          {degraded ? (
+            <span
+              data-slot="pill"
+              className="bg-tone-butter text-tone-butter-foreground inline-flex h-6.5 items-center gap-1.5 rounded-full px-2.5 text-xs font-bold whitespace-nowrap"
+            >
+              <span aria-hidden className="bg-foreground size-1.75 rounded-full" />
+              {t(KEYS.health('degraded'))}
+            </span>
+          ) : null}
         </div>
       </div>
       {actions}

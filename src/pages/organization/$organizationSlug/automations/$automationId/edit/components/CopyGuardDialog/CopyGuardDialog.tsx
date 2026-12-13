@@ -1,13 +1,12 @@
+import { useRef } from 'react';
 import { useTranslation } from 'react-i18next';
 
 import {
-  ResponsiveDialog,
-  ResponsiveDialogContent,
-  ResponsiveDialogDescription,
-  ResponsiveDialogFooter,
-  ResponsiveDialogTitle,
-} from '@/shared/components/ResponsiveDialog/index.ts';
+  CONFIRM_BUTTON_CLASS,
+  ConfirmPanel,
+} from '@/shared/components/ConfirmDialog/index.ts';
 import { Button } from '@/shared/components/ui/button.tsx';
+import { Copy } from '@/shared/icons/index.ts';
 
 import {
   BUILDER_KEYS as KEYS,
@@ -26,7 +25,8 @@ export interface CopyGuardDialogProps {
 
 /**
  * "Keep this copy?" (C-product §2.3 #20): closing a duplicate nobody changed asks whether to
- * keep it as a draft or discard it — three actions, so not the two-button confirm.
+ * keep it as a draft or discard it. Three actions, so it is the shared confirm frame
+ * (`ConfirmPanel`, with the butter copy sticker) and not the two-button `ConfirmDialog`.
  */
 export function CopyGuardDialog({
   open,
@@ -36,33 +36,51 @@ export function CopyGuardDialog({
   onDiscard,
 }: CopyGuardDialogProps) {
   const { t } = useTranslation(BUILDER_NS);
+  const keepRef = useRef<HTMLButtonElement>(null);
   return (
-    <ResponsiveDialog
+    <ConfirmPanel
       open={open}
-      onOpenChange={(next) => (next ? undefined : onCancel())}
-    >
-      <ResponsiveDialogContent>
-        <ResponsiveDialogTitle>{t(KEYS.copyGuard.title)}</ResponsiveDialogTitle>
-        <ResponsiveDialogDescription>
+      onDismiss={onCancel}
+      title={t(KEYS.copyGuard.title)}
+      description={
+        <div className="text-body text-muted-foreground-strong text-pretty">
           {t(KEYS.copyGuard.body, { name })}
-        </ResponsiveDialogDescription>
-        <ResponsiveDialogFooter>
+        </div>
+      }
+      initialFocusRef={keepRef}
+      testId={IDS.copyGuard}
+      icon={Copy}
+      iconTone="butter"
+      footer={(layout) => (
+        <>
           <Button
             type="button"
             variant="destructive"
             data-testid={IDS.copyDiscard}
+            className={CONFIRM_BUTTON_CLASS[layout]}
             onClick={onDiscard}
           >
             {t(KEYS.copyGuard.discard)}
           </Button>
-          <Button type="button" variant="outline" onClick={onCancel}>
+          <Button
+            type="button"
+            variant="outline"
+            className={CONFIRM_BUTTON_CLASS[layout]}
+            onClick={onCancel}
+          >
             {t(KEYS.copyGuard.cancel)}
           </Button>
-          <Button type="button" data-testid={IDS.copyKeep} onClick={onKeep}>
+          <Button
+            ref={keepRef}
+            type="button"
+            data-testid={IDS.copyKeep}
+            className={CONFIRM_BUTTON_CLASS[layout]}
+            onClick={onKeep}
+          >
             {t(KEYS.copyGuard.keep)}
           </Button>
-        </ResponsiveDialogFooter>
-      </ResponsiveDialogContent>
-    </ResponsiveDialog>
+        </>
+      )}
+    />
   );
 }

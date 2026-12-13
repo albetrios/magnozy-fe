@@ -31,7 +31,7 @@ const values = valuesFromSeed(seed, {
 });
 
 describe('BuilderSheet', () => {
-  it('shows the rail of a comment automation', async () => {
+  it('shows the sections of a comment automation, without a step rail', async () => {
     renderWithProviders(
       <BuilderSheet
         detail={null}
@@ -44,8 +44,9 @@ describe('BuilderSheet', () => {
         onDiscardCopy={vi.fn()}
       />,
     );
-    expect(await screen.findByTestId('builder-step-where')).toBeInTheDocument();
-    expect(screen.getByTestId('builder-step-publicReply')).toBeInTheDocument();
+    expect(await screen.findByTestId('builder-section-where')).toBeInTheDocument();
+    expect(screen.getByTestId('builder-section-publicReply')).toBeInTheDocument();
+    expect(screen.queryByTestId('builder-step-where')).not.toBeInTheDocument();
   });
 
   it('closes through the footer', async () => {

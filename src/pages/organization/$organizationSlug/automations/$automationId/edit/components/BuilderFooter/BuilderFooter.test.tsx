@@ -4,12 +4,27 @@ import { describe, expect, it, vi } from 'vitest';
 import { renderWithProviders } from '@/tests/utils/renderWithProviders.tsx';
 
 import { BuilderFooter } from './BuilderFooter.tsx';
-import { statusHintKey } from './footer-hint.ts';
+import { footerHintKey, statusHintKey } from './footer-hint.ts';
 
 describe('BuilderFooter', () => {
   it('hints by status', () => {
     expect(statusHintKey('live')).toBe('footer.hintLive');
     expect(statusHintKey('draft')).toBe('footer.hintDraft');
+  });
+
+  it('asks for a name before anything else, and says nothing to Viewers', () => {
+    const base = {
+      canWrite: true,
+      nameMissing: true,
+      hasIssue: true,
+      status: 'draft' as const,
+    };
+    expect(footerHintKey(base)).toBe('toast.needName');
+    expect(footerHintKey({ ...base, nameMissing: false })).toBeNull();
+    expect(footerHintKey({ ...base, nameMissing: false, hasIssue: false })).toBe(
+      'footer.hintDraft',
+    );
+    expect(footerHintKey({ ...base, canWrite: false })).toBeNull();
   });
 
   it('saves', async () => {

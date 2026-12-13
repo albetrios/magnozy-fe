@@ -14,6 +14,7 @@ import { Input } from '@/shared/components/ui/input.tsx';
 import { BUILDER_KEYS as KEYS, BUILDER_NS } from '../../edit.constants.ts';
 import { BUILDER_LIMITS, type LinkButton } from '../../edit.contracts.ts';
 import { linkIssue } from '../../edit.validation.ts';
+import { Field } from '../Field/index.ts';
 
 /** Props for the add/edit link button dialog. */
 export interface LinkDialogProps {
@@ -25,8 +26,8 @@ export interface LinkDialogProps {
 }
 
 /**
- * "Add link button" / "Edit link button": the button's text (≤ 20) and its address, which
- * must be a full `https://` address (D36).
+ * "Add link button" / "Edit link button" (the prototype's dialog): "Button label" (≤ 20) and
+ * "URL", which must be a full `https://` address (D36); Cancel · Save link.
  */
 export function LinkDialog({ initial, open, onOpenChange, onSave }: LinkDialogProps) {
   const { t } = useTranslation(BUILDER_NS);
@@ -64,27 +65,37 @@ export function LinkDialog({ initial, open, onOpenChange, onSave }: LinkDialogPr
               submit();
             }}
           >
-            <Input
-              value={title}
-              onChange={(event) => setTitle(event.target.value)}
-              placeholder={t(KEYS.link.text)}
-              aria-label={t(KEYS.link.text)}
-              maxLength={BUILDER_LIMITS.buttonTitle}
-              aria-invalid={shownIssue !== null}
-              aria-describedby={shownIssue ? errorId : undefined}
-              data-testid="builder-link-title"
-            />
-            <Input
-              type="url"
-              inputMode="url"
-              value={url}
-              onChange={(event) => setUrl(event.target.value)}
-              placeholder={t(KEYS.link.url)}
-              aria-label={t(KEYS.link.url)}
-              aria-invalid={shownIssue !== null}
-              aria-describedby={shownIssue ? errorId : undefined}
-              data-testid="builder-link-url"
-            />
+            <Field label={t(KEYS.link.text)}>
+              {(id) => (
+                <Input
+                  id={id}
+                  value={title}
+                  onChange={(event) => setTitle(event.target.value)}
+                  placeholder={t(KEYS.link.textPlaceholder)}
+                  maxLength={BUILDER_LIMITS.buttonTitle}
+                  aria-invalid={shownIssue !== null}
+                  aria-describedby={shownIssue ? errorId : undefined}
+                  data-testid="builder-link-title"
+                  className="h-11 rounded-xl"
+                />
+              )}
+            </Field>
+            <Field label={t(KEYS.link.urlLabel)}>
+              {(id) => (
+                <Input
+                  id={id}
+                  type="url"
+                  inputMode="url"
+                  value={url}
+                  onChange={(event) => setUrl(event.target.value)}
+                  placeholder={t(KEYS.link.url)}
+                  aria-invalid={shownIssue !== null}
+                  aria-describedby={shownIssue ? errorId : undefined}
+                  data-testid="builder-link-url"
+                  className="h-11 rounded-xl"
+                />
+              )}
+            </Field>
             {shownIssue ? (
               <p id={errorId} role="alert" className="text-destructive text-[0.8125rem]">
                 {shownIssue}
@@ -97,7 +108,7 @@ export function LinkDialog({ initial, open, onOpenChange, onSave }: LinkDialogPr
             {t(KEYS.link.cancel)}
           </Button>
           <Button type="submit" form={errorId + '-form'} data-testid="builder-link-save">
-            {initial ? t(KEYS.link.save) : t(KEYS.link.add)}
+            {t(KEYS.link.save)}
           </Button>
         </ResponsiveDialogFooter>
       </ResponsiveDialogContent>

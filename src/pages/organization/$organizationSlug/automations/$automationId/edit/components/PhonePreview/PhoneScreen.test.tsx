@@ -28,3 +28,35 @@ describe('PhoneScreen', () => {
     expect(await screen.findByTestId('builder-preview-done')).toBeInTheDocument();
   });
 });
+
+describe('PhoneScreen chrome', () => {
+  it('draws the full inbox with the new row on top', async () => {
+    renderWithProviders(
+      <PhoneScreen
+        screen="inbox"
+        kind={null}
+        values={testValues('dm_keyword')}
+        handle="studio"
+        stage={null}
+      />,
+    );
+    expect(await screen.findByTestId('builder-preview-inbox-row')).toBeInTheDocument();
+    expect(screen.getByText('mila.makes')).toBeInTheDocument();
+    expect(screen.getByText('Requests')).toBeInTheDocument();
+  });
+
+  it('draws the DM thread chrome with the context line and the composer', async () => {
+    renderWithProviders(
+      <PhoneScreen
+        screen="dm"
+        kind="post"
+        values={{ ...testValues('comment'), tags: ['vip'] }}
+        handle="studio"
+        stage={null}
+      />,
+    );
+    expect(await screen.findByText('Active now')).toBeInTheDocument();
+    expect(screen.getByText('Commented on your post')).toBeInTheDocument();
+    expect(screen.getByText('Message…')).toBeInTheDocument();
+  });
+});

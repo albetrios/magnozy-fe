@@ -64,13 +64,20 @@ export function PhoneScreen({ screen, kind, values, handle, stage }: PhoneScreen
   const opening = kind ? null : (words ?? t(KEYS.preview.inbox));
   if (screen === 'inbox') {
     return kind ? (
-      <InboxScreen name={name} line={t(KEYS.preview.notification, { handle: name })} />
+      <InboxScreen
+        owner={t(KEYS.preview.commenter)}
+        name={name}
+        line={t(KEYS.preview.notification, { handle: name })}
+      />
     ) : (
-      <InboxScreen name={t(KEYS.preview.commenter)} line={opening ?? ''} />
+      <InboxScreen owner={name} name={t(KEYS.preview.commenter)} line={opening ?? ''} />
     );
   }
   return (
     <DmScreen
+      name={t(KEYS.preview.commenter)}
+      context={kind}
+      tags={values.tags}
       bubbles={reveal.thread ? dmBubbles(values, opening) : []}
       typing={reveal.typing}
       done={reveal.done}

@@ -20,7 +20,7 @@ const { EditPage } = await import('./EditPage.tsx');
 describe('EditPage', () => {
   it('opens a fresh draft from the picked start', async () => {
     renderWithProviders(<EditPage />);
-    expect(await screen.findByTestId('builder-step-keywords')).toBeInTheDocument();
+    expect(await screen.findByTestId('builder-section-keywords')).toBeInTheDocument();
     expect(screen.queryByTestId('builder-step-where')).not.toBeInTheDocument();
   });
 });

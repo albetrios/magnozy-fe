@@ -1,6 +1,6 @@
 import type { TriggerType } from '../../shared/automation-contracts.ts';
 import { COMMENT_TRIGGERS, TRIGGER_META } from '../../shared/trigger-catalog.ts';
-import { DRY_RUN_TIMINGS } from './edit.constants.ts';
+import { BUILDER_KEYS, DRY_RUN_TIMINGS } from './edit.constants.ts';
 import type { BuilderStep } from './edit.rail.ts';
 
 /** The phone's three screens (C-product §3.3 `builder-preview-tab-<src|inbox|dm>`). */
@@ -27,9 +27,12 @@ export function sourceKindOf(trigger: TriggerType): SourceKind {
   return null;
 }
 
-/** Pure: the screens offered for a trigger, in tab order. */
+/**
+ * Pure: the screen tabs for a trigger, in tab order — two, as in the prototype: the source
+ * (Post / Story; the inbox for DM triggers) and the DM. A dry run still visits the inbox.
+ */
 export function surfacesOf(trigger: TriggerType): PreviewSurface[] {
-  return sourceKindOf(trigger) ? ['src', 'inbox', 'dm'] : ['inbox', 'dm'];
+  return sourceKindOf(trigger) ? ['src', 'dm'] : ['inbox', 'dm'];
 }
 
 const SOURCE_STEPS: ReadonlySet<BuilderStep | 'trigger'> = new Set([
@@ -73,4 +76,11 @@ export function surfaceOfStage(stage: DryStage): PreviewSurface {
   if (stage === 'post' || stage === 'comments' || stage === 'story') return 'src';
   if (stage === 'notification' || stage === 'incoming') return 'inbox';
   return 'dm';
+}
+
+/** Pure: the dry-run chip's copy key — `messages` reads ④ on comments, ② elsewhere. */
+export function dryChipKey(stage: DryStage, kind: SourceKind): string {
+  return BUILDER_KEYS.dryChip(
+    stage === 'messages' && kind === 'post' ? 'messagesComments' : stage,
+  );
 }

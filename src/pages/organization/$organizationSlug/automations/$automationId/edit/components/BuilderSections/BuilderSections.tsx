@@ -13,6 +13,7 @@ import { StorySection } from '../StorySection/index.ts';
 import { TagsSection } from '../TagsSection/index.ts';
 import { TriggerSection } from '../TriggerSection/index.ts';
 import { WhereSection } from '../WhereSection/index.ts';
+import { WindowSection } from '../WindowSection/index.ts';
 
 /**
  * Props for the builder's section list: the steps to render, the account handle and the
@@ -42,13 +43,32 @@ const SECTION: Record<BuilderStep, (onHover: Hover) => ReactNode> = {
   tags: (onHover) => <TagsSection onHover={onHover} />,
 };
 
-/** The timeline: the trigger card, then one section per rail step (D38). */
+/** The steps the date window row follows — the "who / which words" part of the start. */
+const WINDOW_AFTER: readonly BuilderStep[] = [
+  'where',
+  'story',
+  'keywords',
+  'questions',
+  'refCode',
+];
+
+/**
+ * The timeline: the trigger card, then one section per rail step (D38). The date window row
+ * sits after the last start-detail step (after the keywords, as in the prototype), or right
+ * after the trigger when the start has none.
+ */
 export function BuilderSections({ steps, handle, now, onHover }: BuilderSectionsProps) {
+  const anchor = steps.filter((step) => WINDOW_AFTER.includes(step)).at(-1);
+  const windowRow = <WindowSection now={now} />;
   return (
     <div>
-      <TriggerSection handle={handle} now={now} onHover={onHover} />
+      <TriggerSection handle={handle} onHover={onHover} />
+      {anchor ? null : windowRow}
       {steps.map((step) => (
-        <Fragment key={step}>{SECTION[step](onHover)}</Fragment>
+        <Fragment key={step}>
+          {SECTION[step](onHover)}
+          {step === anchor ? windowRow : null}
+        </Fragment>
       ))}
     </div>
   );

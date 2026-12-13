@@ -2,6 +2,7 @@ import { useTranslation } from 'react-i18next';
 
 import { Confetti } from '@/shared/components/Confetti/index.ts';
 import { ConfirmDialog } from '@/shared/components/ConfirmDialog/index.ts';
+import { Zap } from '@/shared/icons/index.ts';
 
 import {
   BUILDER_KEYS as KEYS,
@@ -41,6 +42,8 @@ export function GoLiveLayer({
         description={t(KEYS.goLive.body)}
         confirmLabel={t(KEYS.goLive.action)}
         cancelLabel={t(KEYS.goLive.cancel)}
+        icon={Zap}
+        iconTone="mint"
         testIds={{ accept: IDS.goLiveConfirm, cancel: IDS.goLiveCancel }}
         onConfirm={onConfirm}
       />

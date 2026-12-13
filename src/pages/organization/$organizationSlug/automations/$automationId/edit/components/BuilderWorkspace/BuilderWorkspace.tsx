@@ -62,7 +62,7 @@ export function BuilderWorkspace({
       onSurface={onSurface}
       dryRun={dryRun}
       className={cn(
-        'bg-muted/40 w-full flex-none p-4',
+        'bg-tone-lavender/30 w-full flex-none p-4',
         wide && 'border-e pt-8 md:w-84 min-[56.25rem]:w-95 min-[62.5rem]:w-117',
         !wide && 'min-h-0 flex-1',
       )}

@@ -26,8 +26,8 @@ import { BuilderFooter } from '../BuilderFooter/index.ts';
 import { BuilderSections } from '../BuilderSections/index.ts';
 import { BuilderWorkspace } from '../BuilderWorkspace/index.ts';
 import { CopyGuardDialog } from '../CopyGuardDialog/index.ts';
-import { GoLiveLayer, HeaderStatusButtons } from '../GoLive/index.ts';
-import { StepRail } from '../StepRail/index.ts';
+import { GoLiveLayer, HeaderStatusButtons, PauseConfirm } from '../GoLive/index.ts';
+import { ProblemsCard } from '../ProblemsCard/index.ts';
 import { ViewerBanner } from '../ViewerBanner/index.ts';
 import { BuilderHeader } from './BuilderHeader.tsx';
 
@@ -51,8 +51,8 @@ export interface BuilderSheetProps {
 }
 
 /**
- * The builder (L26): a 1040px bottom sheet over the list — header, the jump rail of the
- * trigger's steps (D38), the section timeline and the footer. The first Save creates the
+ * The builder (L26): a 1040px bottom sheet over the list — header (no jump rail: the prototype
+ * hides it), the problems card, the section timeline and the footer. The first Save creates the
  * draft; unsaved edits ask before any exit (the sheet's own and the router's).
  */
 export function BuilderSheet(props: BuilderSheetProps) {
@@ -80,13 +80,19 @@ export function BuilderSheet(props: BuilderSheetProps) {
   const steps = railSteps(values.triggerType);
   const view = useBuilderView(bodyRef, values.triggerType);
   const issues = goLiveIssues(values, openedAt);
+  const first = issues[0];
+  const issueText = first ? t(KEYS.issue(first.key), first.params) : null;
   const goLive = useGoLive({
     detail,
     name: values.name,
     issues,
     needsSave: dirty || detail === null,
     saveQuietly: () => save(form.getValues(), { quiet: true }),
-    jump: view.jump,
+    // The name problem focuses the name field (the prototype rings it) instead of scrolling.
+    jump: (step) => {
+      if (first?.key === 'name') form.setFocus('name');
+      else view.jump(step);
+    },
     onCreated: (saved) => props.onSaved(saved, true),
     onDone: props.onClose,
   });
@@ -101,9 +107,6 @@ export function BuilderSheet(props: BuilderSheetProps) {
     }
     guard.confirmDiscard(props.onClose);
   };
-
-  const first = issues[0];
-  const issueText = first ? t(KEYS.issue(first.key), first.params) : null;
 
   return (
     <FormProvider {...form}>
@@ -129,6 +132,7 @@ export function BuilderSheet(props: BuilderSheetProps) {
                 <div className="flex-none px-4 pt-3 md:px-6">
                   <BuilderHeader
                     status={status}
+                    degraded={detail?.status === 'live' && detail.health === 'degraded'}
                     readOnly={!canWrite}
                     onClose={requestClose}
                     actions={
@@ -137,24 +141,22 @@ export function BuilderSheet(props: BuilderSheetProps) {
                           status={detail?.status ?? 'draft'}
                           busy={saving}
                           onGoLive={goLive.request}
-                          onPause={() => void goLive.pause()}
+                          onPause={() => goLive.setPausing(true)}
                         />
                       ) : null
                     }
                   />
                   {canWrite ? null : <ViewerBanner />}
-                  <StepRail
-                    steps={steps}
-                    current={view.current}
-                    flagged={new Set(issues.map((issue) => issue.step))}
-                    onJump={view.jump}
-                  />
+                  {/* The prototype hides its step rail (`[data-fw-steps]{display:none}`): the
+                      header ends at a rule, the timeline is the navigation. */}
+                  <div className="border-border mt-4 border-b md:mt-5" />
                 </div>
               }
               footer={
                 <BuilderFooter
                   status={detail?.status ?? 'draft'}
                   issue={issueText}
+                  nameMissing={first?.key === 'name'}
                   saving={saving}
                   canWrite={canWrite}
                   onClose={requestClose}
@@ -165,6 +167,13 @@ export function BuilderSheet(props: BuilderSheetProps) {
                 />
               }
             >
+              <ProblemsCard
+                automation={detail}
+                channelAccountId={props.channelAccountId}
+                handle={props.handle}
+                canFix={canWrite}
+                onChoosePost={() => view.jump('where')}
+              />
               <fieldset disabled={!canWrite} className="contents">
                 <BuilderSections
                   steps={steps}
@@ -185,6 +194,12 @@ export function BuilderSheet(props: BuilderSheetProps) {
         onConfirm={goLive.confirm}
         celebrating={goLive.celebrating}
         onCelebrated={goLive.finish}
+      />
+      <PauseConfirm
+        open={goLive.pausing}
+        name={values.name}
+        onOpenChange={goLive.setPausing}
+        onConfirm={goLive.pause}
       />
       <CopyGuardDialog
         open={copyAsk}
