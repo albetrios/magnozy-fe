@@ -230,6 +230,7 @@ export const ERRORS_KEYS = {
       subscription: {
         changePlanFailed: 'frontend.hooks.subscription.changePlanFailed',
         changePlanSuccess: 'frontend.hooks.subscription.changePlanSuccess',
+        changePlanSuccessYearly: 'frontend.hooks.subscription.changePlanSuccessYearly',
         paymentSetupFailed: 'frontend.hooks.subscription.paymentSetupFailed',
         cancelSuccess: 'frontend.hooks.subscription.cancelSuccess',
         resumeSuccess: 'frontend.hooks.subscription.resumeSuccess',

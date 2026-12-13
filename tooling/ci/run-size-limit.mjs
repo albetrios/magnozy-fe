@@ -94,9 +94,12 @@ const config = [
            * only-theirs classes (Settings ~1.75 kB, automations ~1.97 kB) into their chunks —
            * see the iteration's follow-ups. 38.4 kB (D169) once the accessibility pass and the
            * E2E fixes landed: focus rings where outline-none hid them, the menu roles and the
-           * status overlay measured 38.29 kB.
+           * status overlay measured 38.29 kB. 40.2 kB (D171) after the side-by-side fidelity
+           * pass rebuilt billing, the builder preview, the broadcast editor and the connect
+           * stages to the prototype: measured 40.01 kB. The per-area split above is still the
+           * way back under.
            */
-          limit: '38.4 kB',
+          limit: '40.2 kB',
           gzip: true,
         },
       ]

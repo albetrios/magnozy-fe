@@ -10,6 +10,18 @@ export const CONFIRM_KEYS = {
   fallbackDescription: 'confirm.fallbackDescription',
 } as const;
 
+/** The pastel of a confirm's icon tile (the design's sticker, H:2920). */
+export type ConfirmIconTone = 'lavender' | 'blush' | 'mint' | 'butter' | 'sky';
+
+/** The icon tile's classes per tone — the same pastels as the settings stickers. */
+export const CONFIRM_ICON_TONE_CLASS: Readonly<Record<ConfirmIconTone, string>> = {
+  lavender: 'bg-tone-lavender text-tone-lavender-foreground',
+  blush: 'bg-tone-blush text-tone-blush-foreground',
+  mint: 'bg-tone-mint text-tone-mint-foreground',
+  butter: 'bg-tone-butter text-tone-butter-foreground',
+  sky: 'bg-tone-sky text-tone-sky-foreground',
+};
+
 /** The confirm's frame: the end panel from `md`, the bottom sheet below. */
 export type ConfirmLayout = 'panel' | 'sheet';
 
@@ -28,6 +40,7 @@ export const CONFIRM_TEST_IDS = {
   cancel: 'confirm-cancel',
   accept: 'confirm-accept',
   close: 'confirm-close',
+  icon: 'confirm-icon',
   record: 'confirm-record',
   note: 'confirm-note',
   noteError: 'confirm-note-error',

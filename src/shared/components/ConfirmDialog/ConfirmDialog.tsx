@@ -2,12 +2,14 @@ import { type ReactNode, type RefObject, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
 import { Button } from '@/shared/components/ui/button.tsx';
+import type { AppIcon } from '@/shared/icons/index.ts';
 
 import {
   CONFIRM_BUTTON_CLASS,
   CONFIRM_KEYS,
   CONFIRM_NS,
   CONFIRM_TEST_IDS,
+  type ConfirmIconTone,
   type ConfirmLayout,
 } from './confirm-dialog.constants.ts';
 import { ConfirmPanel } from './confirm-panel.tsx';
@@ -31,6 +33,10 @@ export interface PlainConfirmDialogProps {
   destructive?: boolean;
   /** The surface's own test ids; `confirm-dialog` / `-cancel` / `-accept` otherwise. */
   testIds?: ConfirmTestIds;
+  /** The design's sticker above the title (H:2920). */
+  icon?: AppIcon;
+  /** The sticker's pastel; blush by default. */
+  iconTone?: ConfirmIconTone;
   /** Absent here: setting it switches to the reason confirm. */
   reason?: never;
   /** Runs on confirm. If it resolves the dialog closes; if it throws it stays
@@ -114,6 +120,8 @@ function PlainConfirmDialog({
   cancelLabel,
   destructive = false,
   testIds,
+  icon,
+  iconTone,
   onConfirm,
 }: Omit<PlainConfirmDialogProps, 'reason'>) {
   const { t } = useTranslation(CONFIRM_NS);
@@ -159,6 +167,8 @@ function PlainConfirmDialog({
       }
       initialFocusRef={cancelRef}
       testId={testIds?.dialog ?? CONFIRM_TEST_IDS.dialog}
+      icon={icon}
+      iconTone={iconTone}
       footer={(layout) =>
         plainConfirmFooter(layout, {
           busy,

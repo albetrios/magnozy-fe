@@ -13,6 +13,8 @@ vi.mock('@/shared/hooks/useViewportTier/index.ts', () => ({
   useViewportTier: () => viewport.tier,
 }));
 
+import { Trash } from '@/shared/icons/index.ts';
+
 import { ConfirmDialog } from './ConfirmDialog.tsx';
 import { isConfirmedWriteRunning } from './confirmed-write.ts';
 
@@ -34,6 +36,20 @@ describe('ConfirmDialog', () => {
     expect(screen.getByTestId('confirm-dialog')).toBeInTheDocument();
     expect(screen.getByText('Delete role?')).toBeInTheDocument();
     expect(screen.getByText('This action cannot be undone.')).toBeInTheDocument();
+  });
+
+  it('draws the icon sticker only when given an icon, on both frames', () => {
+    const { unmount } = render(<ConfirmDialog {...base} />);
+    expect(screen.queryByTestId('confirm-icon')).not.toBeInTheDocument();
+    unmount();
+    render(<ConfirmDialog {...base} icon={Trash} iconTone="butter" />);
+    expect(screen.getByTestId('confirm-icon')).toHaveClass('bg-tone-butter');
+  });
+
+  it('draws the sticker on the phone sheet too, blush by default', () => {
+    viewport.tier = 'phone';
+    render(<ConfirmDialog {...base} icon={Trash} />);
+    expect(screen.getByTestId('confirm-icon')).toHaveClass('bg-tone-blush');
   });
 
   it('carries a surface’s own test ids when it names them', () => {

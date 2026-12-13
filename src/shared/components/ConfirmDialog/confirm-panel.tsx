@@ -23,9 +23,14 @@ import {
   DrawerTitle,
 } from '@/shared/components/ui/drawer.tsx';
 import { useViewportTier } from '@/shared/hooks/useViewportTier/index.ts';
-import { X } from '@/shared/icons/index.ts';
+import { type AppIcon, X } from '@/shared/icons/index.ts';
 
-import { CONFIRM_TEST_IDS, type ConfirmLayout } from './confirm-dialog.constants.ts';
+import {
+  CONFIRM_ICON_TONE_CLASS,
+  CONFIRM_TEST_IDS,
+  type ConfirmIconTone,
+  type ConfirmLayout,
+} from './confirm-dialog.constants.ts';
 
 /** Props of {@link ConfirmPanel}. */
 export interface ConfirmPanelProps {
@@ -55,6 +60,10 @@ export interface ConfirmPanelProps {
   initialFocusRef: RefObject<HTMLElement | null>;
   /** The confirm's root test id. */
   testId: string;
+  /** The design's sticker above the title (H:2920): an icon on a tilted pastel tile. */
+  icon?: AppIcon;
+  /** The sticker's pastel; blush (the danger pink) by default. */
+  iconTone?: ConfirmIconTone;
 }
 
 type TextSlot = ComponentType<ComponentProps<typeof AlertDialogTitle>>;
@@ -96,12 +105,16 @@ function ConfirmHeader({
   closable,
   Title,
   Description,
+  icon: Icon,
+  iconTone = 'blush',
 }: {
   title: string;
   description: ReactElement;
   closable: boolean;
   Title: TextSlot;
   Description: TextSlot;
+  icon?: AppIcon;
+  iconTone?: ConfirmIconTone;
 }) {
   // Both frames keep the × clear of the title — when they draw one.
   const padding = closable
@@ -109,6 +122,18 @@ function ConfirmHeader({
     : 'ps-(--drawer-pad-x) pe-(--drawer-pad-x)';
   return (
     <div className={cn('flex flex-col gap-1.5 border-b pt-5 pb-3', padding)}>
+      {Icon ? (
+        <span
+          aria-hidden="true"
+          data-testid={CONFIRM_TEST_IDS.icon}
+          className={cn(
+            'mb-2.5 inline-flex size-12 -rotate-5 items-center justify-center rounded-lg',
+            CONFIRM_ICON_TONE_CLASS[iconTone],
+          )}
+        >
+          <Icon className="size-5.5" />
+        </span>
+      ) : null}
       <Title className="text-base leading-snug font-semibold text-pretty">{title}</Title>
       <Description asChild>{description}</Description>
     </div>
@@ -147,6 +172,8 @@ function ConfirmEndPanel({
   children,
   footer,
   testId,
+  icon,
+  iconTone,
   onOpenAutoFocus,
   onCloseAutoFocus,
 }: FrameProps) {
@@ -181,6 +208,8 @@ function ConfirmEndPanel({
             closable={onDismiss !== undefined}
             Title={AlertDialogTitle}
             Description={AlertDialogDescription}
+            icon={icon}
+            iconTone={iconTone}
           />
           {children}
           <ConfirmFooter layout="panel">{footer('panel')}</ConfirmFooter>
@@ -215,6 +244,8 @@ function ConfirmSheet({
   children,
   footer,
   testId,
+  icon,
+  iconTone,
   onOpenAutoFocus,
   onCloseAutoFocus,
 }: FrameProps) {
@@ -244,6 +275,8 @@ function ConfirmSheet({
           closable={onDismiss !== undefined}
           Title={DrawerTitle}
           Description={DrawerDescription}
+          icon={icon}
+          iconTone={iconTone}
         />
         {children}
         <ConfirmFooter layout="sheet">{footer('sheet')}</ConfirmFooter>
