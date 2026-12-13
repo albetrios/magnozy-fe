@@ -46,7 +46,7 @@ export function FunnelTiles({ broadcast }: { broadcast: Broadcast }) {
           className={cn(
             // Only the tile takes the tone; the number and label stay ink (prototype).
             // Phones: the prototype's compact tile — a 20px number, 13px label, 11.5px note.
-            'text-foreground flex flex-col gap-0.5 rounded-2xl px-3.5 py-3 max-md:px-2.5 max-md:py-2.5',
+            'text-foreground flex flex-col gap-0.5 rounded-2xl px-3.5 py-3 max-md:rounded-lg max-md:px-2.5 max-md:py-2.5',
             SOFT_FILL[tile.tone] ?? TONE_CLASSES[tile.tone].bg,
           )}
         >

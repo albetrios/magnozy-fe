@@ -216,7 +216,7 @@ export function ContactPage() {
         className="sm:max-w-115 md:inset-y-4 md:end-4 md:h-auto md:w-[calc(100%-2rem)] md:rounded-3xl md:border"
       >
         {/* A hairline under the header on both frames (prototype `data-fw-dethead`). */}
-        <ResponsiveDrawerHeader className="border-border border-b">
+        <ResponsiveDrawerHeader className="border-border border-b pb-4">
           {contact ? (
             <ContactHeader contact={contact} handle={handle} onClose={close} />
           ) : (

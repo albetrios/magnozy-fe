@@ -193,7 +193,7 @@ export function ReportSheet({
         // (the shared 88dvh cap set it ~30px lower).
         className="flex flex-col data-[vaul-drawer-direction=bottom]:max-h-[92dvh] md:h-[min(92dvh,56.25rem)]"
       >
-        <BottomSheetHeader className="items-start md:px-6">
+        <BottomSheetHeader className="max-md:border-border items-start max-md:border-b md:px-6">
           <div className="flex min-w-0 flex-1 flex-col gap-1.5">
             <BottomSheetTitle className="truncate text-xl font-extrabold">
               {name || t(BROADCASTS_KEYS.title)}

@@ -129,7 +129,7 @@ export function BroadcastsToolbar({
                   TRIGGER_TINT[STATUS_TONE[search.status]],
                   TRIGGER_INK,
                   // 4px from the chevron to the × square (prototype `padding-right:4px`).
-                  'border-foreground hover:border-foreground rounded-e-none border-[1.5px] border-e-0 pe-1 font-bold',
+                  'border-foreground hover:border-foreground min-w-0 rounded-e-none border-[1.5px] border-e-0 pe-1 font-bold',
                 ],
               )}
             >
