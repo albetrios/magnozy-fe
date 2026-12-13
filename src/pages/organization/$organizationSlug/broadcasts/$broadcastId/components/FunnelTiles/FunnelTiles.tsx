@@ -53,7 +53,9 @@ export function FunnelTiles({ broadcast }: { broadcast: Broadcast }) {
             {formatNumber(tile.value)}
           </span>
           <span className="text-sm font-bold">{t(KEYS.tiles[tile.key])}</span>
-          <span className="text-tiny opacity-80">{tile.sub}</span>
+          <span className="text-caption leading-snug [overflow-wrap:anywhere] opacity-80">
+            {tile.sub}
+          </span>
         </li>
       ))}
     </ul>

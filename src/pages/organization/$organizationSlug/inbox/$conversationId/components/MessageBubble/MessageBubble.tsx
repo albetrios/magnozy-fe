@@ -10,6 +10,7 @@ import {
   Clock,
   Eye,
   FileIcon,
+  Heart,
   ImageIcon,
   Megaphone,
   Mic,
@@ -222,17 +223,24 @@ export function MessageBubble({
   isLastSeen,
   onRetry,
   retrying,
+  loved = false,
+  onReact,
 }: {
   message: Message;
   /** The newest seen team reply carries "Seen". */
   isLastSeen: boolean;
   onRetry: (message: Message) => void;
   retrying: boolean;
+  /** The team hearted this message (this session). */
+  loved?: boolean;
+  /** Heart / un-heart one of her messages; absent without write access. */
+  onReact?: (message: Message, loved: boolean) => void;
 }) {
   const { t } = useTranslation(INBOX_NS);
   const { formatNumber } = useLocaleFormat();
   const incoming = message.sender_type === 'contact';
   const context = CONTEXT_KEYS[message.kind];
+  const canReact = incoming && !message.is_unsent && onReact !== undefined;
   return (
     <li
       data-sender={message.sender_type}
@@ -247,6 +255,22 @@ export function MessageBubble({
       <Body message={message} />
       <span className="text-muted-foreground text-micro flex flex-wrap items-center gap-2">
         <time dateTime={message.sent_at}>{formatAgo(message.sent_at, formatNumber)}</time>
+        {canReact ? (
+          <button
+            type="button"
+            data-slot="react-button"
+            aria-pressed={loved}
+            aria-label={t(loved ? INBOX_KEYS.message.unlove : INBOX_KEYS.message.love)}
+            data-testid={INBOX_TEST_IDS.react}
+            onClick={() => onReact(message, !loved)}
+            className={cn(
+              'hover:text-destructive -m-1 inline-flex size-6 items-center justify-center rounded-md',
+              loved && 'text-destructive',
+            )}
+          >
+            <Heart className={cn('size-3.5', loved && 'fill-current')} aria-hidden />
+          </button>
+        ) : null}
         {message.is_edited ? (
           <span className="font-semibold">{t(INBOX_KEYS.message.edited)}</span>
         ) : null}

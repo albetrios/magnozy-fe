@@ -176,7 +176,12 @@ export function ThreadHeader({
               <MoreHorizontal aria-hidden />
             </Button>
           </DropdownMenuTrigger>
-          <DropdownMenuContent align="end" aria-label={t(INBOX_KEYS.thread.menu)}>
+          <DropdownMenuContent
+            align="end"
+            aria-label={t(INBOX_KEYS.thread.menu)}
+            // Over the phone thread layer (z-[55] in InboxLayout).
+            className="z-[60] min-w-52 rounded-2xl p-1.5"
+          >
             <DropdownMenuItem onSelect={openAudience}>
               <User aria-hidden />
               {t(INBOX_KEYS.thread.viewAudience)}

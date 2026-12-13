@@ -24,6 +24,7 @@ import {
   useTakeConversation,
 } from '../../shared/hooks/useInbox/index.ts';
 import type { Conversation } from '../../shared/inbox-contracts.ts';
+import { noneBody } from '../../shared/inbox-empty.ts';
 import { ConversationRow } from '../ConversationRow/index.ts';
 
 /** The swipe tiles (72px each): Take / Unassign me in lavender, Mark read in mint. */
@@ -49,12 +50,15 @@ export function ConversationList({
   activeId,
   onOpen,
   onShowAll,
+  handle,
   className,
 }: {
   search: InboxSearch;
   activeId: string | undefined;
   onOpen: (conversation: Conversation) => void;
   onShowAll: () => void;
+  /** The connected account's "@handle", for the empty inbox's copy. */
+  handle?: string | null;
   className?: string;
 }) {
   const { t } = useTranslation(INBOX_NS);
@@ -86,9 +90,9 @@ export function ConversationList({
           title={t(
             filtered ? INBOX_KEYS.empty.filteredTitle : INBOX_KEYS.empty.noneTitle,
           )}
-          description={t(
-            filtered ? INBOX_KEYS.empty.filteredBody : INBOX_KEYS.empty.noneBody,
-          )}
+          description={
+            filtered ? t(INBOX_KEYS.empty.filteredBody) : noneBody(t, handle ?? null)
+          }
           action={
             filtered ? (
               <Button

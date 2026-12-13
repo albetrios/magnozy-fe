@@ -1,5 +1,6 @@
 import { useTranslation } from 'react-i18next';
 
+import { cn } from '@/lib/utils.ts';
 import { Button } from '@/shared/components/ui/button.tsx';
 import {
   DropdownMenu,
@@ -70,6 +71,8 @@ export function SegmentDropdown({
   options,
   value,
   customLabel,
+  customCount = null,
+  joined = false,
   onPick,
   onSave,
   onRename,
@@ -78,6 +81,10 @@ export function SegmentDropdown({
   options: readonly SegmentOption[];
   value: string;
   customLabel: string;
+  /** How many people the custom filter holds. */
+  customCount?: number | null;
+  /** An × sits flush on the trigger's end (a segment or custom filter is on). */
+  joined?: boolean;
   onPick: (id: string) => void;
   /** Shown for a custom filter. */
   onSave: (() => void) | null;
@@ -99,11 +106,14 @@ export function SegmentDropdown({
           variant="outline"
           aria-label={`${t(AUDIENCE_KEYS.segments.menu)}: ${label}`}
           data-testid={AUDIENCE_TEST_IDS.segment}
-          className="min-h-10 gap-2 rounded-xl md:min-w-52 md:justify-start"
+          className={cn(
+            'min-h-10 min-w-0 gap-2 rounded-xl max-md:flex-1 max-md:justify-start md:min-w-52 md:justify-start',
+            joined && 'rounded-e-none',
+          )}
         >
           <span aria-hidden className={`size-1.5 shrink-0 rounded-full ${tone.dot}`} />
-          <span className="max-w-40 truncate font-semibold">{label}</span>
-          <CountPill count={picked?.count ?? null} className={tone.pill} />
+          <span className="min-w-0 truncate font-semibold md:max-w-40">{label}</span>
+          <CountPill count={picked ? picked.count : customCount} className={tone.pill} />
           <ChevronDown aria-hidden className="ms-auto size-4" />
         </Button>
       </DropdownMenuTrigger>

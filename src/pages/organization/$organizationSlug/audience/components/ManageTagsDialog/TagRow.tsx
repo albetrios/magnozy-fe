@@ -40,8 +40,8 @@ export interface TagRowActions {
 /**
  * One tag of Manage tags (audience.md › Manage tags row): the chip with its
  * count, the colour swatches, Rename, Merge into… and Delete. A viewer sees
- * the row only; a tag without a catalog id (the create fixture's) cannot
- * change yet.
+ * the row only. A tag without a catalog id changes through the contacts'
+ * bulk tag job (useAudience).
  */
 export function TagRow({
   tag,
@@ -58,7 +58,7 @@ export function TagRow({
   const { t } = useTranslation(AUDIENCE_NS);
   const [renaming, setRenaming] = useState(false);
   const [draft, setDraft] = useState(tag.tag);
-  const editable = canWrite && tag.id !== undefined;
+  const editable = canWrite;
   const color = tag.color ?? 'gray';
 
   const saveRename = () => {
@@ -159,33 +159,29 @@ export function TagRow({
           ) : null}
         </div>
       </div>
-      {tag.id === undefined ? (
-        <p className="text-muted-foreground text-caption">{t(KEYS.notYet)}</p>
-      ) : (
-        <div
-          role="radiogroup"
-          aria-label={t(KEYS.colour, { tag: tag.tag })}
-          className="flex flex-wrap gap-1.5"
-        >
-          {TAG_COLORS.map((swatch) => (
-            <button
-              key={swatch}
-              type="button"
-              role="radio"
-              aria-checked={swatch === color}
-              aria-label={t(KEYS.colours[swatch])}
-              disabled={!editable}
-              data-slot="pill"
-              onClick={() => actions.onRecolour(tag, swatch)}
-              className={cn(
-                'size-5.5 rounded-full border-2 disabled:opacity-60',
-                TONE_CLASSES[TAG_TONES[swatch]].surface,
-                swatch === color ? 'border-foreground' : 'border-transparent',
-              )}
-            />
-          ))}
-        </div>
-      )}
+      <div
+        role="radiogroup"
+        aria-label={t(KEYS.colour, { tag: tag.tag })}
+        className="flex flex-wrap gap-1.5"
+      >
+        {TAG_COLORS.map((swatch) => (
+          <button
+            key={swatch}
+            type="button"
+            role="radio"
+            aria-checked={swatch === color}
+            aria-label={t(KEYS.colours[swatch])}
+            disabled={!editable}
+            data-slot="pill"
+            onClick={() => actions.onRecolour(tag, swatch)}
+            className={cn(
+              'size-5.5 rounded-full border-2 disabled:opacity-60',
+              TONE_CLASSES[TAG_TONES[swatch]].surface,
+              swatch === color ? 'border-foreground' : 'border-transparent',
+            )}
+          />
+        ))}
+      </div>
     </li>
   );
 }

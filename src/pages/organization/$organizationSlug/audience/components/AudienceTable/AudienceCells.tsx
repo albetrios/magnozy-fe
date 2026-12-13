@@ -16,6 +16,10 @@ import { PhoneSelectBox } from '../PhoneSelect/index.ts';
 
 const CELLS = AUDIENCE_KEYS.cells;
 
+/** The avatar as a rounded tile, not a disc (the design's contact avatar). */
+const AVATAR_TILE =
+  '[&_[data-slot=avatar-fallback]]:rounded-xl [&_[data-slot=avatar]]:rounded-xl';
+
 /** A quiet value: "Not shared", "None", "Not set". */
 export function Faint({ text }: { text: string }) {
   return <span className="text-muted-foreground">{text}</span>;
@@ -28,10 +32,15 @@ export function ContactCell({ contact }: { contact: Contact }) {
     <div className="flex min-w-0 items-center gap-3">
       <PhoneSelectBox id={contact.id} />
       <PersonAvatar
-        initials={personInitials(contact.full_name ?? contact.username ?? '?')}
+        // One letter in a rounded tile (audience.md › Contact cell).
+        initials={personInitials(contact.full_name ?? contact.username ?? '?').slice(
+          0,
+          1,
+        )}
         tone={toneForLabel(contact.id)}
         size="cell"
         src={contact.profile_picture_url}
+        className={AVATAR_TILE}
       />
       <div className="min-w-0">
         <p className="truncate font-semibold">{handle}</p>

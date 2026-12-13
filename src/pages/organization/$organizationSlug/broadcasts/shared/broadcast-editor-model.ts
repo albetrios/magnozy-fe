@@ -1,3 +1,4 @@
+import { fixtureSegmentIdOf, fixtureSegmentTree } from './broadcast-audience-fallback.ts';
 import { audienceOf, tagsTree, WHOLE_AUDIENCE } from './broadcast-status.ts';
 import type { BroadcastDraft, SendPlan } from './broadcasts-api.ts';
 import {
@@ -99,7 +100,11 @@ export function localDateTime(iso: string): { date: string; time: string } {
 
 /** The editor's values for a saved broadcast (its own name, or "Copy of …"). */
 export function valuesOf(broadcast: Broadcast, name = broadcast.name): EditorValues {
-  const audience = audienceOf(broadcast);
+  const fixtureSegmentId = fixtureSegmentIdOf(broadcast.conditions);
+  const audience: ReturnType<typeof audienceOf> =
+    !broadcast.segment_id && fixtureSegmentId
+      ? { kind: 'segment', segmentId: fixtureSegmentId }
+      : audienceOf(broadcast);
   const messages = broadcast.messages.map<EditorMessage>((message) =>
     message.kind === 'text'
       ? {
@@ -161,8 +166,9 @@ export function draftOf(values: EditorValues): BroadcastDraft {
   let segmentId: string | null = null;
   let conditions: BroadcastDraft['conditions'] = WHOLE_AUDIENCE;
   if (values.audience === 'segment') {
-    segmentId = values.segmentId || null;
-    conditions = null;
+    const fixtureTree = fixtureSegmentTree(values.segmentId);
+    segmentId = fixtureTree ? null : values.segmentId || null;
+    conditions = fixtureTree;
   } else if (values.audience === 'tags') {
     conditions = values.tags.length > 0 ? tagsTree(values.tags) : null;
   }

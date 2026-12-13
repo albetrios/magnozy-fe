@@ -2,7 +2,7 @@ import { useTranslation } from 'react-i18next';
 
 import { Button } from '@/shared/components/ui/button.tsx';
 import { useLocaleFormat } from '@/shared/hooks/useLocaleFormat/index.ts';
-import { X } from '@/shared/icons/index.ts';
+import { Plus, X } from '@/shared/icons/index.ts';
 
 import {
   AUDIENCE_KEYS,
@@ -22,11 +22,14 @@ export function ActiveRules({
   onEdit,
   onRemove,
   onClear,
+  onSaveSegment,
 }: {
   rules: readonly AudienceRule[];
   onEdit: (kind: RuleKind) => void;
   onRemove: (kind: RuleKind) => void;
   onClear: () => void;
+  /** "+ Save as segment" (a dashed chip) — given for a writer's unsaved filter. */
+  onSaveSegment?: () => void;
 }) {
   const { t } = useTranslation(AUDIENCE_NS);
   const { formatNumber } = useLocaleFormat();
@@ -69,6 +72,20 @@ export function ActiveRules({
           </span>
         );
       })}
+      {onSaveSegment ? (
+        <Button
+          type="button"
+          variant="outline"
+          size="sm"
+          data-slot="pill"
+          data-testid={AUDIENCE_TEST_IDS.rulesSaveSegment}
+          onClick={onSaveSegment}
+          className="min-h-8 rounded-full border-[1.5px] border-dashed"
+        >
+          <Plus aria-hidden className="size-3.5" />
+          {t(AUDIENCE_KEYS.segments.save)}
+        </Button>
+      ) : null}
       <Button
         type="button"
         variant="link"

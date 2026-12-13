@@ -3,6 +3,7 @@ import type { TFunction } from 'i18next';
 import { type ReactNode, useCallback, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
+import { atHandle } from '@/shared/api/channel-accounts-contracts.ts';
 import { EmptyState } from '@/shared/components/EmptyState/index.ts';
 import { RetryError } from '@/shared/components/RetryError/index.ts';
 import { SkeletonRows } from '@/shared/components/SkeletonRows/index.ts';
@@ -19,6 +20,7 @@ import {
   AudienceTable,
   BUILT_IN_COLUMNS,
   defaultVisibility,
+  orderColumns,
   propertyColumnId,
 } from './components/AudienceTable/index.ts';
 import { AudienceToolbar } from './components/AudienceToolbar/index.ts';
@@ -34,6 +36,7 @@ import {
   usePhoneSelection,
 } from './components/PhoneSelect/index.ts';
 import { SegmentMenu } from './components/SegmentMenu/index.ts';
+import type { AutomationName } from './shared/audience-api.ts';
 import type { Contact, ContactProperty } from './shared/audience-contracts.ts';
 import {
   type AudienceRule,
@@ -42,8 +45,11 @@ import {
   type RuleKind,
 } from './shared/audience-filters.ts';
 import { contactHref } from './shared/audience-links.ts';
+import { sameRules } from './shared/audience-segments.ts';
 import { tagToneMap } from './shared/audience-tags.ts';
 import {
+  useAutomationNames,
+  useBulkTag,
   useContactProperties,
   useContacts,
   useContactTags,
@@ -52,6 +58,7 @@ import {
 } from './shared/hooks/useAudience/index.ts';
 import { AudienceActionsProvider } from './shared/hooks/useAudienceActions/index.ts';
 import { useAudienceSearch } from './shared/hooks/useAudienceSearch/index.ts';
+import { useAudienceSegments } from './shared/hooks/useAudienceSegments/index.ts';
 import { useDeferredDeletion } from './shared/hooks/useDeferredDeletion/index.ts';
 
 /** The Columns picker's rows: the built-ins (Contact locked), then each custom property. */
@@ -69,9 +76,18 @@ function pickerColumnsOf(t: TFunction, properties: readonly ContactProperty[]) {
   ];
 }
 
-/** "About N people" from meepzo-be's estimate, else the rows loaded. */
-function countLabelOf(t: TFunction, estimated: number | null | undefined, shown: number) {
-  return estimated === null || estimated === undefined
+/**
+ * "N people" once every row is loaded, else "About N people" from meepzo-be's
+ * estimate (or the rows loaded); nothing for an empty list.
+ */
+function countLabelOf(
+  t: TFunction,
+  estimated: number | null | undefined,
+  shown: number,
+  complete: boolean,
+) {
+  if (shown === 0) return undefined;
+  return complete || estimated === null || estimated === undefined
     ? t(AUDIENCE_KEYS.count.people, { count: shown })
     : t(AUDIENCE_KEYS.count.about, { count: estimated });
 }
@@ -134,6 +150,9 @@ function FirstPageLink({ onClick }: { onClick: () => void }) {
   );
 }
 
+/** No automations yet (a stable empty list). */
+const NO_AUTOMATIONS: readonly AutomationName[] = [];
+
 /** Which columns show, by column id. */
 type ColumnVisibility = Record<string, boolean>;
 
@@ -176,8 +195,10 @@ export function AudienceLayout() {
   const [filterOpen, setFilterOpen] = useState(false);
   const [editing, setEditing] = useState<RuleKind | null>(null);
   const [visibility, setVisibility] = useState<ColumnVisibility>(defaultVisibility);
+  const [columnOrder, setColumnOrder] = useState<readonly string[]>([]);
   const [tagsOpen, setTagsOpen] = useState(false);
   const [propertyOpen, setPropertyOpen] = useState(false);
+  const [savingSegment, setSavingSegment] = useState(false);
   const [tagging, setTagging] = useState<readonly Contact[] | null>(null);
   const [deleting, setDeleting] = useState<readonly Contact[] | null>(null);
 
@@ -192,10 +213,21 @@ export function AudienceLayout() {
   const list = useContacts(accountId, query, search.page);
   const tagsQuery = useContactTags(accountId);
   const propertiesQuery = useContactProperties(accountId);
+  const savedSegments = useAudienceSegments(accountId).data;
+  const matchesSegment = (savedSegments ?? []).some((segment) =>
+    sameRules(segment.rules, rules),
+  );
+  const automations = useAutomationNames(accountId, filterOpen).data ?? NO_AUTOMATIONS;
   const tags = useMemo(() => tagsQuery.data ?? [], [tagsQuery.data]);
   const properties = useMemo(() => propertiesQuery.data ?? [], [propertiesQuery.data]);
   const tagTones = useMemo(() => tagToneMap(tags), [tags]);
+  const pickerColumns = useMemo(
+    () =>
+      orderColumns(pickerColumnsOf(t, properties), columnOrder, (column) => column.id),
+    [t, properties, columnOrder],
+  );
   const exporter = useExportContacts(accountId);
+  const quickTag = useBulkTag(accountId);
   const createProperty = useCreateProperty(accountId);
   const deletion = useDeferredDeletion();
   const rows = useMemo(
@@ -218,7 +250,12 @@ export function AudienceLayout() {
     setRules([]);
     setSearch({ q: '', tag: '' });
   };
-  const countLabel = countLabelOf(t, list.firstPage?.estimatedTotal, rows.length);
+  const countLabel = countLabelOf(
+    t,
+    list.firstPage?.estimatedTotal,
+    rows.length,
+    !list.hasNextPage && !search.page,
+  );
   const empty = <AudienceEmpty filtered={filtered} onClear={clearFilters} />;
 
   const renderBody = () => {
@@ -230,11 +267,20 @@ export function AudienceLayout() {
         properties={properties}
         tagTones={tagTones}
         visibility={visibility}
+        columnOrder={columnOrder}
         activeId={params.contactId}
         canWrite={canWrite}
         canDelete={canDelete}
         onOpen={openContact}
         onBulkTag={setTagging}
+        quickTags={tags}
+        onQuickTag={(contacts, tag) =>
+          quickTag.mutate({
+            action: 'add_tag',
+            tag,
+            selection: { contactIds: contacts.map((contact) => contact.id) },
+          })
+        }
         onBulkExport={(contacts) =>
           exporter.mutate({ contactIds: contacts.map((contact) => contact.id) })
         }
@@ -275,12 +321,16 @@ export function AudienceLayout() {
               onRulesChange={setRules}
               anchor={anchor}
               canWrite={canWrite}
+              saveOpen={savingSegment}
+              onSaveOpenChange={setSavingSegment}
             />
           }
           filter={
             <FilterPopover
               rules={rules}
               tags={tags}
+              properties={properties}
+              automations={automations}
               onRulesChange={setRules}
               open={filterOpen}
               onOpenChange={setFilterOpen}
@@ -291,12 +341,23 @@ export function AudienceLayout() {
           }
           columns={
             <ColumnsPicker
-              columns={pickerColumnsOf(t, properties)}
+              columns={pickerColumns}
               visibility={visibility}
+              onMove={(id, index) => {
+                const ids = pickerColumns.map((column) => column.id);
+                const from = ids.indexOf(id);
+                if (from === -1 || index < 1 || index >= ids.length) return;
+                ids.splice(from, 1);
+                ids.splice(index, 0, id);
+                setColumnOrder(ids);
+              }}
               onToggle={(id, visible) =>
                 setVisibility((current) => ({ ...current, [id]: visible }))
               }
-              onReset={() => setVisibility(defaultVisibility())}
+              onReset={() => {
+                setVisibility(defaultVisibility());
+                setColumnOrder([]);
+              }}
             />
           }
         />
@@ -308,10 +369,13 @@ export function AudienceLayout() {
           }}
           onRemove={(kind) => setRules(rules.filter((rule) => rule.kind !== kind))}
           onClear={() => setRules([])}
+          onSaveSegment={
+            canWrite && !matchesSegment ? () => setSavingSegment(true) : undefined
+          }
         />
         {search.page ? <FirstPageLink onClick={() => setSearch({ page: '' })} /> : null}
         <PhoneSelectHeader
-          label={list.isPending || rows.length === 0 ? null : countLabel}
+          label={list.isPending ? null : (countLabel ?? null)}
           selection={phoneSelect}
         />
         <PhoneSelectProvider value={phoneSelect}>
@@ -336,6 +400,7 @@ export function AudienceLayout() {
         accountId={accountId}
         tags={tags}
         canWrite={canWrite}
+        handle={atHandle(account.current ?? null)}
       />
       {canWrite ? (
         <CreatePropertyDialog

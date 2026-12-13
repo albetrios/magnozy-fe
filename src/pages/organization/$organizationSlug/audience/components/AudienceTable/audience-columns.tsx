@@ -39,6 +39,30 @@ const HIDDEN_BY_DEFAULT: readonly string[] = [
   'linkClicks',
 ];
 
+/**
+ * Pure: `items` in the picker's order — each id of `order` first, in turn,
+ * then the rest as they came. "Contact" always stays first.
+ */
+export function orderColumns<T>(
+  items: readonly T[],
+  order: readonly string[],
+  idOf: (item: T) => string | undefined,
+): T[] {
+  const rank = new Map(order.map((id, index) => [id, index]));
+  const position = (item: T) => {
+    const id = idOf(item) ?? '';
+    if (id === 'contact') return -1;
+    return rank.get(id) ?? order.length;
+  };
+  return items
+    .map((item, index) => ({ item, index }))
+    .sort(
+      (left, right) =>
+        position(left.item) - position(right.item) || left.index - right.index,
+    )
+    .map(({ item }) => item);
+}
+
 /** A custom property's column id. */
 export function propertyColumnId(property: Pick<ContactProperty, 'key'>): string {
   return `property:${property.key}`;

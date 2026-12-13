@@ -3,16 +3,22 @@ import { useCallback } from 'react';
 import { useTranslation } from 'react-i18next';
 
 import { cn } from '@/lib/utils.ts';
+import { atHandle } from '@/shared/api/channel-accounts-contracts.ts';
 import { EmptyState } from '@/shared/components/EmptyState/index.ts';
+import { useChannelAccounts } from '@/shared/hooks/useChannelAccounts/index.ts';
 import { MEDIA_QUERIES, useMediaQuery } from '@/shared/hooks/useMediaQuery/index.ts';
 import { Inbox } from '@/shared/icons/index.ts';
 
 import { ConversationList } from './components/ConversationList/index.ts';
 import { InboxToolbar } from './components/InboxToolbar/index.ts';
 import { INBOX_KEYS, INBOX_NS, INBOX_TEST_IDS } from './inbox.constants.ts';
-import { useInboxChangesPolling } from './shared/hooks/useInbox/index.ts';
+import {
+  useConversations,
+  useInboxChangesPolling,
+} from './shared/hooks/useInbox/index.ts';
 import { useInboxSearch } from './shared/hooks/useInboxSearch/index.ts';
 import type { Conversation } from './shared/inbox-contracts.ts';
+import { noneBody } from './shared/inbox-empty.ts';
 import { conversationHref } from './shared/inbox-links.ts';
 
 /**
@@ -33,6 +39,12 @@ export function InboxLayout() {
   const router = useRouter();
   const { search, setSearch } = useInboxSearch();
   const isPhone = !useMediaQuery(MEDIA_QUERIES.desktop);
+  // The All list (shared cache with the default list): its size is the All
+  // count — the counts endpoint has no total — and an empty one means no
+  // conversation at all, so the right pane says so instead of "Pick one".
+  const all = useConversations('all', '');
+  const noConversations = all.isSuccess && all.rows.length === 0;
+  const handle = atHandle(useChannelAccounts().current ?? null);
 
   const openConversation = useCallback(
     (conversation: Conversation) => {
@@ -53,6 +65,8 @@ export function InboxLayout() {
       <InboxToolbar
         search={search}
         onChange={setSearch}
+        allCount={all.isSuccess ? all.rows.length : undefined}
+        allCountMore={all.hasNextPage}
         className={cn(open && 'max-md:hidden')}
       />
       <div
@@ -64,6 +78,7 @@ export function InboxLayout() {
           activeId={conversationId}
           onOpen={openConversation}
           onShowAll={() => setSearch({ filter: 'all', q: '' })}
+          handle={handle}
           className={cn(open && 'max-md:hidden')}
         />
         {open ? (
@@ -79,13 +94,23 @@ export function InboxLayout() {
           </div>
         ) : (
           <div className="bg-background hidden min-h-0 flex-col justify-center md:flex">
-            <EmptyState
-              tone="blush"
-              icon={<Inbox />}
-              title={t(INBOX_KEYS.empty.pickTitle)}
-              description={t(INBOX_KEYS.empty.pickBody)}
-              testId={INBOX_TEST_IDS.pickEmpty}
-            />
+            {noConversations ? (
+              <EmptyState
+                tone="blush"
+                icon={<Inbox />}
+                title={t(INBOX_KEYS.empty.noneTitle)}
+                description={noneBody(t, handle)}
+                testId={INBOX_TEST_IDS.noneEmpty}
+              />
+            ) : (
+              <EmptyState
+                tone="blush"
+                icon={<Inbox />}
+                title={t(INBOX_KEYS.empty.pickTitle)}
+                description={t(INBOX_KEYS.empty.pickBody)}
+                testId={INBOX_TEST_IDS.pickEmpty}
+              />
+            )}
           </div>
         )}
       </div>

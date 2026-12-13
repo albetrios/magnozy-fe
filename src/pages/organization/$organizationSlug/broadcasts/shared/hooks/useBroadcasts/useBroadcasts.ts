@@ -1,3 +1,4 @@
+import { useQueries } from '@tanstack/react-query';
 import { useMemo, useState } from 'react';
 
 import i18n from '@/lib/i18n/i18n.ts';
@@ -9,7 +10,8 @@ import { notify } from '@/shared/notify/index.ts';
 import { useOrganizationId } from '@/shared/store/useOrganizationStore/index.ts';
 
 import { BROADCASTS_KEYS, BROADCASTS_NS } from '../../../broadcasts.constants.ts';
-import { ON_THE_WAY_STATUSES } from '../../broadcast-status.ts';
+import { BROADCAST_FILTERS, type BroadcastFilter } from '../../../broadcasts.search.ts';
+import { FILTER_STATUSES, ON_THE_WAY_STATUSES } from '../../broadcast-status.ts';
 import * as api from '../../broadcasts-api.ts';
 import type { Broadcast } from '../../broadcasts-contracts.ts';
 import { broadcastsQueryKeys } from '../../broadcasts-query-keys.ts';
@@ -44,6 +46,37 @@ export function useBroadcastList(
   const sending = anyOnTheWay(list.rows);
   if (sending !== polling) setPolling(sending);
   return list;
+}
+
+/**
+ * How many broadcasts each status holds — meepzo-be's estimated total of a
+ * one-row page per status (the status menu's count pills). `null` until read.
+ */
+export function useStatusCounts(
+  accountId: string | null,
+): Record<BroadcastFilter, number | null> {
+  const organizationId = useOrganizationId();
+  const results = useQueries({
+    queries: BROADCAST_FILTERS.map((status) => {
+      const query: Record<string, string> =
+        status === 'all' ? {} : { status: FILTER_STATUSES[status].join(',') };
+      return {
+        queryKey: [
+          ...broadcastsQueryKeys.list(organizationId, accountId, query),
+          'count',
+        ],
+        queryFn: () => api.listBroadcasts(accountId ?? '', query, undefined, 1),
+        enabled: organizationId !== null && accountId !== null,
+        staleTime: 30_000,
+      };
+    }),
+  });
+  return Object.fromEntries(
+    BROADCAST_FILTERS.map((status, index) => {
+      const data = results[index]?.data;
+      return [status, data ? (data.estimatedTotal ?? data.rows.length) : null];
+    }),
+  ) as Record<BroadcastFilter, number | null>;
 }
 
 /** The hero's numbers: broadcasts on their way, and people reached so far. */

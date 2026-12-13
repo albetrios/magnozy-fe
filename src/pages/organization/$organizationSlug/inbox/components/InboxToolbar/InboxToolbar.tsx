@@ -56,17 +56,23 @@ const SEARCH_SETTLE_MS = 250;
 export function InboxToolbar({
   search,
   onChange,
+  allCount,
+  allCountMore = false,
   className,
 }: {
   search: InboxSearch;
   onChange: (next: Partial<InboxSearch>) => void;
+  /** Conversations in the whole inbox (the All list), when it has loaded. */
+  allCount?: number;
+  /** The All list has more pages, so `allCount` is a floor ("40+"). */
+  allCountMore?: boolean;
   className?: string;
 }) {
   const { t } = useTranslation(INBOX_NS);
   const { formatNumber } = useLocaleFormat();
   const counts = useConversationCounts().data;
   const countOf: Record<InboxFilter, number | undefined> = {
-    all: undefined,
+    all: allCount,
     unassigned: counts?.unassigned,
     mine: counts?.mine,
     unread: counts?.unread,
@@ -91,6 +97,8 @@ export function InboxToolbar({
   const hasUnread = (counts?.unread ?? 0) > 0;
   const current = t(INBOX_KEYS.filters[search.filter]);
   const currentCount = countOf[search.filter];
+  const countText = (filter: InboxFilter, value: number) =>
+    filter === 'all' && allCountMore ? `${formatNumber(value)}+` : formatNumber(value);
 
   return (
     <div
@@ -120,13 +128,16 @@ export function InboxToolbar({
               />
               <span>{current}</span>
               {currentCount === undefined ? null : (
-                <CountPill filter={search.filter} value={formatNumber(currentCount)} />
+                <CountPill
+                  filter={search.filter}
+                  value={countText(search.filter, currentCount)}
+                />
               )}
               {hasUnread ? (
                 <span
                   aria-hidden="true"
                   data-slot="unread-dot"
-                  className="bg-destructive ring-card absolute -end-0.5 -top-0.5 size-2 rounded-full ring-2"
+                  className="bg-tone-lavender-dot ring-card absolute -end-0.5 -top-0.5 size-2 rounded-full ring-2"
                 />
               ) : null}
               {/* Named by what it shows, then what it does (WCAG 2.5.3). */}
@@ -154,7 +165,7 @@ export function InboxToolbar({
                   key={filter}
                   value={filter}
                   data-testid={`inbox-filter-${filter}`}
-                  className="data-[state=checked]:bg-muted min-h-9 gap-2.5 rounded-xl ps-3 pe-3 text-[0.84375rem] font-semibold [&>span:first-child]:hidden"
+                  className="data-[state=checked]:ring-foreground min-h-9 gap-2.5 rounded-xl ps-3 pe-3 text-[0.84375rem] font-semibold data-[state=checked]:ring-[1.5px] data-[state=checked]:ring-inset [&>span:first-child]:hidden"
                 >
                   <span
                     aria-hidden="true"
@@ -167,7 +178,7 @@ export function InboxToolbar({
                   {countOf[filter] === undefined ? null : (
                     <CountPill
                       filter={filter}
-                      value={formatNumber(countOf[filter] ?? 0)}
+                      value={countText(filter, countOf[filter] ?? 0)}
                     />
                   )}
                   <Check
@@ -208,7 +219,7 @@ export function InboxToolbar({
           placeholder={t(INBOX_KEYS.toolbar.searchPlaceholder)}
           aria-label={t(INBOX_KEYS.toolbar.searchLabel)}
           data-testid={INBOX_TEST_IDS.search}
-          className="min-h-11 rounded-xl ps-9 pe-9 max-md:min-h-12 max-md:rounded-2xl"
+          className="min-h-11 rounded-xl ps-9 pe-9 max-md:min-h-12 max-md:rounded-2xl [&::-webkit-search-cancel-button]:appearance-none"
         />
         {draft ? (
           <Button

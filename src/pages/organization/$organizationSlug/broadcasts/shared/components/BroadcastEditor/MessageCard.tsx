@@ -295,7 +295,7 @@ export function MessageCard({
   return (
     <div
       data-slot="message-card"
-      className="border-border bg-card flex flex-col gap-3 rounded-2xl border p-3"
+      className="border-border bg-card focus-within:border-brand flex flex-col gap-3 rounded-2xl border p-3 transition-colors"
     >
       <div className="flex flex-wrap items-center gap-2">
         <span
@@ -383,7 +383,8 @@ export function MessageCard({
             maxLength={MESSAGE_MAX_CHARACTERS}
             rows={4}
             data-testid={editorMessageTestId('text', index)}
-            className="rounded-xl"
+            // A flat writing area inside the card; the card shows the focus.
+            className="min-h-24 resize-y rounded-xl border-0 bg-transparent px-1 shadow-none"
           />
           {message.buttons.map((button, at) => (
             <LinkRow

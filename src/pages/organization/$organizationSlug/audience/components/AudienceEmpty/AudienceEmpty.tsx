@@ -37,14 +37,13 @@ export function AudienceEmpty({
   return (
     <EmptyState
       variant="compact"
-      tone="sky"
+      tone="lavender"
       icon={<Users />}
       title={t(AUDIENCE_KEYS.empty.filteredTitle)}
       description={t(AUDIENCE_KEYS.empty.filteredBody)}
       action={
         <Button
           type="button"
-          variant="outline"
           data-testid={AUDIENCE_TEST_IDS.emptyClear}
           onClick={onClear}
         >

@@ -154,7 +154,8 @@ function CardActions({
   const { t } = useTranslation(BROADCASTS_NS);
   const { name } = broadcast;
   return (
-    <div className="relative z-1 flex gap-1 justify-self-end [grid-area:actions] md:gap-4.5">
+    // Desktop with a mouse: the actions show on hover or focus (broadcasts.md › Row actions).
+    <div className="relative z-1 flex gap-1 justify-self-end transition-opacity duration-150 [grid-area:actions] md:gap-4.5 md:pointer-fine:opacity-0 md:pointer-fine:group-focus-within:opacity-100 md:pointer-fine:group-hover:opacity-100">
       {actions.map((action) => {
         const Icon = ACTION_ICONS[action];
         const danger = action === 'delete' || action === 'cancel';
@@ -190,7 +191,7 @@ function CardActions({
  * the reach, the audience line and the progress (broadcasts.md › Anatomy).
  */
 const CARD_CLASS = cn(
-  'bg-card border-border grid items-center gap-x-2 gap-y-2.5 rounded-xl border px-4 pt-3 pb-3.5',
+  'group bg-card border-border grid items-center gap-x-2 gap-y-2.5 rounded-xl border px-4 pt-3 pb-3.5',
   'grid-cols-[auto_minmax(0,1fr)_auto] [grid-template-areas:"sticker_chip_actions""body_body_body""meta_meta_meta""extra_extra_extra"]',
   'md:grid-cols-[auto_20rem_minmax(0,1fr)_auto_auto] md:gap-x-4.5 md:py-3 md:[grid-template-areas:"sticker_body_meta_extra_actions"]',
 );

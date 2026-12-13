@@ -1,10 +1,11 @@
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
+import { cn } from '@/lib/utils.ts';
 import { ResponsivePopover } from '@/shared/components/ResponsivePopover/index.ts';
 import { Button } from '@/shared/components/ui/button.tsx';
 import { Checkbox } from '@/shared/components/ui/checkbox.tsx';
-import { Columns } from '@/shared/icons/index.ts';
+import { ArrowDown, ArrowUp, Columns, GripVertical } from '@/shared/icons/index.ts';
 
 import {
   AUDIENCE_KEYS,
@@ -24,21 +25,26 @@ export interface PickerColumn {
 
 /**
  * The Columns button and its popover (audience.md › Columns): tick to show,
- * Reset to the default set. Hidden below 768px, where the table is cards.
+ * drag or use the arrows to reorder, Reset to the default set and order. Hidden below 768px, where the table is cards.
  */
 export function ColumnsPicker({
   columns,
   visibility,
   onToggle,
+  onMove,
   onReset,
 }: {
+  /** The columns in their current order. */
   columns: readonly PickerColumn[];
   visibility: Readonly<Record<string, boolean>>;
   onToggle: (id: string, visible: boolean) => void;
+  /** Move a column to `index` (drag, or the arrows). */
+  onMove: (id: string, index: number) => void;
   onReset: () => void;
 }) {
   const { t } = useTranslation(AUDIENCE_NS);
   const [open, setOpen] = useState(false);
+  const [dragging, setDragging] = useState<string | null>(null);
   return (
     <ResponsivePopover
       open={open}
@@ -77,12 +83,42 @@ export function ColumnsPicker({
         {t(AUDIENCE_KEYS.columns.hint)}
       </p>
       <ul className="flex flex-col">
-        {columns.map((column) => {
+        {columns.map((column, index) => {
           const id = `audience-column-${column.id}`;
           const visible =
             column.locked === true || isColumnVisible(column.id, visibility);
+          // "Contact" stays first: it neither moves nor takes a place above it.
+          const first = columns[0]?.locked ? 1 : 0;
           return (
-            <li key={column.id} className="flex min-h-10 items-center gap-3 px-1">
+            <li
+              key={column.id}
+              draggable={!column.locked}
+              onDragStart={(event) => {
+                setDragging(column.id);
+                event.dataTransfer.effectAllowed = 'move';
+              }}
+              onDragOver={(event) => {
+                if (dragging && !column.locked) event.preventDefault();
+              }}
+              onDrop={(event) => {
+                event.preventDefault();
+                if (dragging && dragging !== column.id) onMove(dragging, index);
+                setDragging(null);
+              }}
+              onDragEnd={() => setDragging(null)}
+              className={cn(
+                'border-border/60 flex min-h-10 items-center gap-2 rounded-lg px-1 py-1',
+                index > 0 && 'border-t',
+                dragging === column.id && 'opacity-50',
+              )}
+            >
+              <GripVertical
+                aria-hidden
+                className={cn(
+                  'text-muted-foreground size-4 flex-none',
+                  column.locked ? 'opacity-30' : 'cursor-grab',
+                )}
+              />
               <Checkbox
                 id={id}
                 checked={visible}
@@ -90,14 +126,39 @@ export function ColumnsPicker({
                 data-testid={audienceColumnTestId(column.id)}
                 onCheckedChange={(checked) => onToggle(column.id, checked === true)}
               />
-              <label htmlFor={id} className="text-body flex-1">
+              <label htmlFor={id} className="text-body min-w-0 flex-1 truncate">
                 {column.label}
               </label>
               {column.locked ? (
                 <span className="text-muted-foreground text-caption">
                   {t(AUDIENCE_KEYS.columns.locked)}
                 </span>
-              ) : null}
+              ) : (
+                <span className="flex flex-none">
+                  <Button
+                    type="button"
+                    variant="ghost"
+                    size="icon-sm"
+                    aria-label={t(AUDIENCE_KEYS.columns.moveUp, { column: column.label })}
+                    disabled={index <= first}
+                    onClick={() => onMove(column.id, index - 1)}
+                  >
+                    <ArrowUp aria-hidden />
+                  </Button>
+                  <Button
+                    type="button"
+                    variant="ghost"
+                    size="icon-sm"
+                    aria-label={t(AUDIENCE_KEYS.columns.moveDown, {
+                      column: column.label,
+                    })}
+                    disabled={index === columns.length - 1}
+                    onClick={() => onMove(column.id, index + 1)}
+                  >
+                    <ArrowDown aria-hidden />
+                  </Button>
+                </span>
+              )}
             </li>
           );
         })}

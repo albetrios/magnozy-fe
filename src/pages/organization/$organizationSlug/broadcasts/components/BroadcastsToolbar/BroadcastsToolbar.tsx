@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
+import { cn } from '@/lib/utils.ts';
 import { Button } from '@/shared/components/ui/button.tsx';
 import {
   DropdownMenu,
@@ -43,6 +44,18 @@ const STATUS_TONE: Record<BroadcastFilter, FilterTone> = {
   cancelled: 'lavender',
 };
 
+/** A filtered trigger (and its ×) wears the status's tint, as one control. */
+const TRIGGER_TINT: Record<FilterTone, string> = {
+  lavender:
+    'bg-tone-lavender text-tone-lavender-foreground border-tone-lavender-dot/40 hover:bg-tone-lavender',
+  mint: 'bg-tone-mint text-tone-mint-foreground border-tone-mint-dot/40 hover:bg-tone-mint',
+  butter:
+    'bg-tone-butter text-tone-butter-foreground border-tone-butter-dot/40 hover:bg-tone-butter',
+  blush:
+    'bg-tone-blush text-tone-blush-foreground border-tone-blush-dot/40 hover:bg-tone-blush',
+  sky: 'bg-tone-sky text-tone-sky-foreground border-tone-sky-dot/40 hover:bg-tone-sky',
+};
+
 /** How long typing settles before the search lands in the URL. */
 const SEARCH_SETTLE_MS = 250;
 
@@ -55,6 +68,7 @@ export function BroadcastsToolbar({
   search,
   onChange,
   count,
+  counts,
   canWrite,
   onCreate,
 }: {
@@ -62,6 +76,8 @@ export function BroadcastsToolbar({
   onChange: (next: Partial<BroadcastsSearch>) => void;
   /** How many the active status holds (`estimated_total`), when known. */
   count: number | null;
+  /** Each status's count (the menu's pills), `null` until read. */
+  counts?: Partial<Record<BroadcastFilter, number | null>>;
   canWrite: boolean;
   onCreate: () => void;
 }) {
@@ -83,6 +99,10 @@ export function BroadcastsToolbar({
     timer.current = setTimeout(() => onChange({ q: value.trim() }), SEARCH_SETTLE_MS);
   };
   const statusLabel = t(BROADCASTS_KEYS.filter[search.status]);
+  const countOf = (status: BroadcastFilter): number | null =>
+    status === search.status && count !== null ? count : (counts?.[status] ?? null);
+  const activeCount = countOf(search.status);
+  const filtered = search.status !== 'all';
 
   return (
     <div
@@ -91,75 +111,89 @@ export function BroadcastsToolbar({
       data-testid={BROADCASTS_TEST_IDS.toolbar}
       className="flex flex-wrap items-center gap-2 pt-4 pb-3"
     >
-      <DropdownMenu>
-        <DropdownMenuTrigger asChild>
+      <div className="flex items-center">
+        <DropdownMenu>
+          <DropdownMenuTrigger asChild>
+            <Button
+              type="button"
+              variant="outline"
+              data-testid={BROADCASTS_TEST_IDS.filter}
+              className={cn(
+                'bg-card min-h-11 min-w-33 justify-start gap-2 rounded-md ps-3.5 pe-2.5 text-[0.84375rem] font-semibold data-[state=open]:[&_svg]:rotate-180',
+                filtered && [TRIGGER_TINT[STATUS_TONE[search.status]], 'rounded-e-none'],
+              )}
+            >
+              <ToneDot tone={STATUS_TONE[search.status]} />
+              {statusLabel}
+              {activeCount === null ? null : (
+                <>
+                  {' '}
+                  <ToneCount
+                    tone={STATUS_TONE[search.status]}
+                    value={formatNumber(activeCount)}
+                  />
+                </>
+              )}
+              {/* Named by what it shows, then what it does (WCAG 2.5.3). */}
+              <span className="sr-only">
+                {' · '}
+                {t(BROADCASTS_KEYS.filter.label)}
+              </span>
+              <ChevronDown
+                aria-hidden
+                className="ms-auto size-3.5 transition-transform"
+              />
+            </Button>
+          </DropdownMenuTrigger>
+          <DropdownMenuContent
+            align="start"
+            aria-label={t(BROADCASTS_KEYS.filter.label)}
+            className={TONE_FILTER_CONTENT_CLASS}
+          >
+            <DropdownMenuRadioGroup
+              value={search.status}
+              onValueChange={(status) => onChange({ status: status as BroadcastFilter })}
+            >
+              {BROADCAST_FILTERS.map((status) => (
+                <DropdownMenuRadioItem
+                  key={status}
+                  value={status}
+                  data-testid={broadcastFilterTestId(status)}
+                  className={TONE_FILTER_ITEM_CLASS}
+                >
+                  <ToneDot tone={STATUS_TONE[status]} />
+                  <span className="flex-1">{t(BROADCASTS_KEYS.filter[status])}</span>
+                  {/* Every status shows its count (D124 amended toward the prototype). */}
+                  {countOf(status) === null ? null : (
+                    <ToneCount
+                      tone={STATUS_TONE[status]}
+                      value={formatNumber(countOf(status) ?? 0)}
+                    />
+                  )}
+                  <ToneCheck on={status === search.status} />
+                </DropdownMenuRadioItem>
+              ))}
+            </DropdownMenuRadioGroup>
+          </DropdownMenuContent>
+        </DropdownMenu>
+        {search.status === 'all' ? null : (
           <Button
             type="button"
             variant="outline"
-            data-testid={BROADCASTS_TEST_IDS.filter}
-            className="bg-card min-h-11 min-w-33 justify-start gap-2 rounded-md ps-3.5 pe-2.5 text-[0.84375rem] font-semibold data-[state=open]:[&_svg]:rotate-180"
-          >
-            <ToneDot tone={STATUS_TONE[search.status]} />
-            {statusLabel}
-            {count === null ? null : (
-              <>
-                {' '}
-                <ToneCount
-                  tone={STATUS_TONE[search.status]}
-                  value={formatNumber(count)}
-                />
-              </>
+            size="icon"
+            aria-label={t(BROADCASTS_KEYS.filter.clear)}
+            title={t(BROADCASTS_KEYS.filter.clear)}
+            data-testid={BROADCASTS_TEST_IDS.clearFilter}
+            className={cn(
+              'size-11 rounded-s-none rounded-e-md border-s-0',
+              TRIGGER_TINT[STATUS_TONE[search.status]],
             )}
-            {/* Named by what it shows, then what it does (WCAG 2.5.3). */}
-            <span className="sr-only">
-              {' · '}
-              {t(BROADCASTS_KEYS.filter.label)}
-            </span>
-            <ChevronDown aria-hidden className="ms-auto size-3.5 transition-transform" />
-          </Button>
-        </DropdownMenuTrigger>
-        <DropdownMenuContent
-          align="start"
-          aria-label={t(BROADCASTS_KEYS.filter.label)}
-          className={TONE_FILTER_CONTENT_CLASS}
-        >
-          <DropdownMenuRadioGroup
-            value={search.status}
-            onValueChange={(status) => onChange({ status: status as BroadcastFilter })}
+            onClick={() => onChange({ status: 'all' })}
           >
-            {BROADCAST_FILTERS.map((status) => (
-              <DropdownMenuRadioItem
-                key={status}
-                value={status}
-                data-testid={broadcastFilterTestId(status)}
-                className={TONE_FILTER_ITEM_CLASS}
-              >
-                <ToneDot tone={STATUS_TONE[status]} />
-                <span className="flex-1">{t(BROADCASTS_KEYS.filter[status])}</span>
-                {/* Only the active status has a count (D124). */}
-                {status === search.status && count !== null ? (
-                  <ToneCount tone={STATUS_TONE[status]} value={formatNumber(count)} />
-                ) : null}
-                <ToneCheck on={status === search.status} />
-              </DropdownMenuRadioItem>
-            ))}
-          </DropdownMenuRadioGroup>
-        </DropdownMenuContent>
-      </DropdownMenu>
-      {search.status === 'all' ? null : (
-        <Button
-          type="button"
-          variant="outline"
-          size="icon"
-          aria-label={t(BROADCASTS_KEYS.filter.clear)}
-          title={t(BROADCASTS_KEYS.filter.clear)}
-          data-testid={BROADCASTS_TEST_IDS.clearFilter}
-          className="bg-card size-11 rounded-md"
-          onClick={() => onChange({ status: 'all' })}
-        >
-          <X aria-hidden />
-        </Button>
-      )}
+            <X aria-hidden />
+          </Button>
+        )}
+      </div>
       <div className="relative ms-auto min-w-48 flex-[0_1_18.75rem] max-md:order-first max-md:w-full max-md:flex-auto">
         <Search
           className="text-muted-foreground pointer-events-none absolute start-3 top-1/2 size-4 -translate-y-1/2"

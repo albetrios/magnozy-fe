@@ -22,11 +22,12 @@ import {
   localDateTime,
 } from '../../broadcast-editor-model.ts';
 import { tagsTree, WHOLE_AUDIENCE } from '../../broadcast-status.ts';
-import type { AudienceSelection } from '../../broadcasts-api.ts';
+import { type AudienceSelection, segmentSelection } from '../../broadcasts-api.ts';
 import type { Broadcast } from '../../broadcasts-contracts.ts';
 import {
   useAudienceCount,
   useSaveBroadcast,
+  useSegmentCounts,
 } from '../../hooks/useBroadcastEditor/index.ts';
 import { useContactTags, useSegments } from '../../hooks/useBroadcasts/index.ts';
 import { AudienceStep } from './AudienceStep.tsx';
@@ -39,13 +40,16 @@ import { SendConfirm } from './SendConfirm.tsx';
 import { SummaryStep } from './SummaryStep.tsx';
 import { TimingStep } from './TimingStep.tsx';
 
+/** The whole audience, as a stable selection (the "Whole audience" card's count). */
+const WHOLE_SELECTION: AudienceSelection = { conditions: WHOLE_AUDIENCE };
+
 /** The audience to count for the values, or `null` while nothing is picked. */
 function selectionOf(
   audience: EditorValues['audience'],
   segmentId: string,
   tags: readonly string[],
 ): AudienceSelection | null {
-  if (audience === 'segment') return segmentId ? { segment_id: segmentId } : null;
+  if (audience === 'segment') return segmentId ? segmentSelection(segmentId) : null;
   if (audience === 'tags') return tags.length > 0 ? { conditions: tagsTree(tags) } : null;
   return { conditions: WHOLE_AUDIENCE };
 }
@@ -122,6 +126,11 @@ export function BroadcastEditor({
     [values.audience, values.segmentId, values.tags],
   );
   const count = useAudienceCount(accountId, selection).data;
+  const wholeCount = useAudienceCount(accountId, WHOLE_SELECTION).data;
+  const segmentCounts = useSegmentCounts(
+    accountId,
+    segments.map((segment) => segment.id),
+  );
   const save = useSaveBroadcast(accountId, original);
   const guard = useUnsavedChangesGuard({ when: isDirty && !closing });
   useEffect(() => {
@@ -186,6 +195,11 @@ export function BroadcastEditor({
         size="wide"
         fullScreenOnPhone
         aria-describedby={undefined}
+        // No field grabs focus (and selects its text) on open; the sheet itself holds it.
+        onOpenAutoFocus={(event) => {
+          event.preventDefault();
+          (event.currentTarget as HTMLElement | null)?.focus({ preventScroll: true });
+        }}
         data-testid={testId}
         className="flex flex-col md:h-[min(92dvh,56.25rem)] md:data-[vaul-drawer-direction=bottom]:max-h-[92dvh]"
       >
@@ -216,6 +230,10 @@ export function BroadcastEditor({
                 onChange={change}
                 tags={tags}
                 segments={segments}
+                segmentCounts={segmentCounts}
+                wholeCount={
+                  wholeCount && !wholeCount.is_counting ? wholeCount.matched : null
+                }
                 count={count}
                 handle={handle}
                 error={sectionError({ audience: shown.audience })}

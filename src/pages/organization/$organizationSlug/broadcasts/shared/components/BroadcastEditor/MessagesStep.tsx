@@ -74,7 +74,6 @@ export function MessagesStep({
       icon={Send}
       title={t(KEYS.title)}
       badge={t(KEYS.badge)}
-      description={t(KEYS.note)}
       error={error}
     >
       {showStarters ? (

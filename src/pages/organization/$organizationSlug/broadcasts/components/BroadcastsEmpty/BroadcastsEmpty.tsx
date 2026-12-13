@@ -20,20 +20,34 @@ export function BroadcastsEmpty({
   reason,
   canWrite,
   onCreate,
+  onShowAll,
 }: {
   reason: 'none' | 'status' | 'search';
   canWrite: boolean;
   onCreate: () => void;
+  /** Clear the search and the status ("Show all"). */
+  onShowAll?: () => void;
 }) {
   const { t } = useTranslation(BROADCASTS_NS);
   if (reason === 'status' || reason === 'search') {
     return (
       <EmptyState
         variant="compact"
-        tone="sky"
+        tone="butter"
         icon={<Megaphone />}
         title={t(reason === 'status' ? KEYS.statusTitle : KEYS.searchTitle)}
         description={t(reason === 'status' ? KEYS.statusBody : KEYS.searchBody)}
+        action={
+          onShowAll ? (
+            <Button
+              type="button"
+              data-testid={BROADCASTS_TEST_IDS.emptyShowAll}
+              onClick={onShowAll}
+            >
+              {t(KEYS.showAll)}
+            </Button>
+          ) : undefined
+        }
       />
     );
   }

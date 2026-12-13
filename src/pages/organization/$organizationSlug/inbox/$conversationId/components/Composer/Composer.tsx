@@ -185,7 +185,7 @@ function AttachMenu({
           side="top"
           align="start"
           aria-label={t(INBOX_KEYS.attach.menu)}
-          className="min-w-44 rounded-2xl p-1.5"
+          className="z-[60] min-w-44 rounded-2xl p-1.5"
         >
           <DropdownMenuItem
             data-testid={INBOX_TEST_IDS.attachMedia}
@@ -296,7 +296,7 @@ export function Composer({ conversation }: { conversation: Conversation }) {
           aria-label={placeholder}
           data-testid={INBOX_TEST_IDS.composer}
           className={cn(
-            'min-h-11.5 flex-1 resize-y rounded-xl text-base',
+            'min-h-11.5 flex-1 resize-none rounded-xl text-base md:min-h-20 md:resize-y',
             COMPOSER_MAX_HEIGHT_CLASS,
           )}
         />
@@ -307,12 +307,12 @@ export function Composer({ conversation }: { conversation: Conversation }) {
           isLoading={send.isPending}
           data-testid={INBOX_TEST_IDS.send}
           className={cn(
-            'min-h-11.5 gap-1.5 rounded-xl',
+            'min-h-11.5 gap-1.5 rounded-xl max-md:size-11.5 max-md:px-0',
             empty && 'bg-muted text-muted-foreground hover:bg-muted cursor-not-allowed',
           )}
         >
           {send.isPending ? null : <Send className="size-4" aria-hidden />}
-          {t(INBOX_KEYS.composer.send)}
+          <span className="max-md:sr-only">{t(INBOX_KEYS.composer.send)}</span>
         </Button>
       </div>
     </form>

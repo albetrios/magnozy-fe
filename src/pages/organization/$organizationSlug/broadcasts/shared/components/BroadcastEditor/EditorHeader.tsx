@@ -103,7 +103,11 @@ export function EditorHeader({
           maxLength={BROADCAST_NAME_MAX_CHARACTERS}
           data-testid={BROADCASTS_TEST_IDS.editorName}
           data-slot="inline-name"
-          className="font-heading placeholder:text-muted-foreground min-h-11 w-full bg-transparent text-lg font-extrabold tracking-tight outline-none md:text-2xl"
+          className={cn(
+            'font-heading placeholder:text-muted-foreground min-h-11 w-full rounded-xl border-[1.5px] border-transparent bg-transparent px-2 text-lg font-extrabold tracking-tight outline-none md:text-2xl',
+            'focus-visible:border-brand',
+            nameError && 'border-destructive focus-visible:border-destructive',
+          )}
         />
         {nameError ? (
           <p

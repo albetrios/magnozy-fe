@@ -51,6 +51,18 @@ export function useContactTags(accountId: string | null) {
   });
 }
 
+/** The account's automations by name (the filter's pickers). */
+export function useAutomationNames(accountId: string | null, enabled = true) {
+  const organizationId = useOrganizationId();
+  return useAppQuery({
+    queryKey: [...audienceQueryKeys.account(organizationId, accountId), 'automations'],
+    queryFn: () => api.listAutomationNames(accountId ?? ''),
+    enabled: enabled && organizationId !== null && accountId !== null,
+    notifyOnError: false,
+    staleTime: 60_000,
+  });
+}
+
 /** The account's custom properties. */
 export function useContactProperties(accountId: string | null) {
   const organizationId = useOrganizationId();
@@ -164,14 +176,39 @@ export function useExportContacts(accountId: string | null) {
   });
 }
 
+/*
+ * A tag without a catalog id (one written straight onto contacts) is changed
+ * through the contacts' bulk tag job instead — REPLACE_WITH_API: the
+ * contact-tags PATCH / merge / DELETE routes once every tag has an id.
+ */
+
+/** Move every contact from one tag to another: add the new, then drop the old. */
+async function moveTag(accountId: string, from: string, to: string, key: string) {
+  await api.bulkTag(accountId, 'add_tag', to, api.tagFilter(from), `${key}-add`);
+  await api.bulkTag(accountId, 'remove_tag', from, api.tagFilter(from), `${key}-remove`);
+}
+
 /** Rename or recolour one tag. */
 export function useUpdateTag(accountId: string | null) {
   return useAppMutation({
-    mutationFn: (vars: { tag: ContactTag; name?: string; color?: TagColor }) =>
-      api.updateContactTag(vars.tag.id ?? '', {
-        ...(vars.name ? { name: vars.name } : {}),
-        ...(vars.color ? { color: vars.color } : {}),
-      }),
+    mutationFn: async (
+      vars: { tag: ContactTag; name?: string; color?: TagColor },
+      action,
+    ) => {
+      if (vars.tag.id) {
+        await api.updateContactTag(vars.tag.id, {
+          ...(vars.name ? { name: vars.name } : {}),
+          ...(vars.color ? { color: vars.color } : {}),
+        });
+        return;
+      }
+      if (vars.color) api.setLocalTagColor(accountId ?? '', vars.tag.tag, vars.color);
+      if (vars.name) {
+        await moveTag(accountId ?? '', vars.tag.tag, vars.name, action.idempotencyKey);
+        if (vars.tag.color)
+          api.setLocalTagColor(accountId ?? '', vars.name, vars.tag.color);
+      }
+    },
     invalidateKeys: useContactWriteKeys(accountId),
     successMessage: (_data, vars) =>
       vars.name
@@ -183,8 +220,13 @@ export function useUpdateTag(accountId: string | null) {
 /** Merge one tag into another. */
 export function useMergeTag(accountId: string | null) {
   return useAppMutation({
-    mutationFn: (vars: { from: ContactTag; into: ContactTag }) =>
-      api.mergeContactTags([vars.from.id ?? ''], vars.into.id ?? ''),
+    mutationFn: async (vars: { from: ContactTag; into: ContactTag }, action) => {
+      if (vars.from.id && vars.into.id) {
+        await api.mergeContactTags([vars.from.id], vars.into.id);
+        return;
+      }
+      await moveTag(accountId ?? '', vars.from.tag, vars.into.tag, action.idempotencyKey);
+    },
     invalidateKeys: useContactWriteKeys(accountId),
     successMessage: (_data, vars) =>
       t(AUDIENCE_KEYS.toast.merged, { from: vars.from.tag, to: vars.into.tag }),
@@ -194,7 +236,19 @@ export function useMergeTag(accountId: string | null) {
 /** Delete one tag (it comes off every contact). */
 export function useDeleteTag(accountId: string | null) {
   return useAppMutation({
-    mutationFn: (tag: ContactTag) => api.deleteContactTag(tag.id ?? ''),
+    mutationFn: async (tag: ContactTag, action) => {
+      if (tag.id) {
+        await api.deleteContactTag(tag.id);
+        return;
+      }
+      await api.bulkTag(
+        accountId ?? '',
+        'remove_tag',
+        tag.tag,
+        api.tagFilter(tag.tag),
+        action.idempotencyKey,
+      );
+    },
     invalidateKeys: useContactWriteKeys(accountId),
     successMessage: (_data, tag) => t(AUDIENCE_KEYS.toast.tagDeleted, { tag: tag.tag }),
   });

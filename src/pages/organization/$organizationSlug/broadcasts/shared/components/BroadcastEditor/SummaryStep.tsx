@@ -30,9 +30,8 @@ export function SummaryStep({
 }) {
   const { t } = useTranslation(BROADCASTS_NS);
   const format = useSummaryFormat();
-  const messageCount = values.messages.filter(
-    (message) => message.original !== null || message.text.trim() !== '',
-  ).length;
+  // The messages the broadcast holds, written or not (the prototype counts its cards).
+  const messageCount = values.messages.length;
   const rows = [
     {
       key: 'to',

@@ -7,19 +7,27 @@ import type { Tone } from '@/shared/api/app/app-schema.ts';
 import { DataTable, dataTableFeatures } from '@/shared/components/DataTable/index.ts';
 import type { DataTableBulkAction } from '@/shared/components/DataTableBulkBar/index.ts';
 import { useLocaleFormat } from '@/shared/hooks/useLocaleFormat/index.ts';
-import { Download, Tag, Trash } from '@/shared/icons/index.ts';
+import { Download, Minus, Plus, Tag, Trash } from '@/shared/icons/index.ts';
 
 import {
   AUDIENCE_KEYS,
   AUDIENCE_NS,
   AUDIENCE_TABLE_ID,
 } from '../../audience.constants.ts';
-import type { Contact, ContactProperty } from '../../shared/audience-contracts.ts';
+import type {
+  Contact,
+  ContactProperty,
+  ContactTag,
+} from '../../shared/audience-contracts.ts';
 import {
   audienceColumns,
   isColumnVisible,
+  orderColumns,
   propertyColumnId,
 } from './audience-columns.tsx';
+
+/** How many of the most used tags the bulk bar offers as one-tap adds. */
+const QUICK_TAGS = 3;
 
 /**
  * A phone card (audience.md › Mobile behaviour): the contact and its last
@@ -39,11 +47,14 @@ export function AudienceTable({
   properties,
   tagTones,
   visibility,
+  columnOrder = [],
   activeId,
   canWrite,
   canDelete,
   onOpen,
   onBulkTag,
+  quickTags = [],
+  onQuickTag,
   onBulkExport,
   onBulkDelete,
   empty,
@@ -57,11 +68,17 @@ export function AudienceTable({
   properties: readonly ContactProperty[];
   tagTones: ReadonlyMap<string, Tone>;
   visibility: Readonly<Record<string, boolean>>;
+  /** The picker's column order (ids); "Contact" stays first. */
+  columnOrder?: readonly string[];
   activeId: string | undefined;
   canWrite: boolean;
   canDelete: boolean;
   onOpen: (contact: Contact) => void;
+  /** Add or remove a typed tag (the bulk tag dialog). */
   onBulkTag: (contacts: readonly Contact[]) => void;
+  /** The account's most used tags — one-tap adds on the bulk bar. */
+  quickTags?: readonly ContactTag[];
+  onQuickTag?: (contacts: readonly Contact[], tag: string) => void;
   onBulkExport: (contacts: readonly Contact[]) => void;
   onBulkDelete: (contacts: readonly Contact[]) => void;
   empty: ReactNode;
@@ -75,15 +92,19 @@ export function AudienceTable({
   const { formatNumber } = useLocaleFormat();
   const columns = useMemo(
     () =>
-      audienceColumns({
-        t,
-        // The design's short "8m ago" / "2d ago" (audience.md › Cell formats).
-        formatRelativeTime: (iso) => formatAgo(iso, formatNumber),
-        formatNumber,
-        tagTones,
-        properties,
-      }),
-    [t, formatNumber, tagTones, properties],
+      orderColumns(
+        audienceColumns({
+          t,
+          // The design's short "8m ago" / "2d ago" (audience.md › Cell formats).
+          formatRelativeTime: (iso) => formatAgo(iso, formatNumber),
+          formatNumber,
+          tagTones,
+          properties,
+        }),
+        columnOrder,
+        (column) => column.id,
+      ),
+    [t, formatNumber, tagTones, properties, columnOrder],
   );
   const data = useMemo(() => [...contacts], [contacts]);
   const table = useTable({
@@ -109,12 +130,31 @@ export function AudienceTable({
   const bulkActions = useMemo(() => {
     const actions: DataTableBulkAction<Contact>[] = [];
     if (canWrite) {
-      actions.push({
-        id: 'tag',
-        label: t(AUDIENCE_KEYS.bulk.tag),
-        icon: Tag,
-        onSelect: onBulkTag,
-      });
+      for (const tag of onQuickTag ? quickTags.slice(0, QUICK_TAGS) : []) {
+        actions.push({
+          id: `quick-${tag.tag}`,
+          label: t(AUDIENCE_KEYS.bulk.quickTag, {
+            tag: tag.tag,
+            count: formatNumber(tag.contact_count),
+          }),
+          icon: Plus,
+          onSelect: (contacts) => onQuickTag?.(contacts, tag.tag),
+        });
+      }
+      actions.push(
+        {
+          id: 'tag',
+          label: t(AUDIENCE_KEYS.bulk.add),
+          icon: Tag,
+          onSelect: onBulkTag,
+        },
+        {
+          id: 'untag',
+          label: t(AUDIENCE_KEYS.bulk.removeTag),
+          icon: Minus,
+          onSelect: onBulkTag,
+        },
+      );
     }
     actions.push({
       id: 'export',
@@ -132,7 +172,17 @@ export function AudienceTable({
       });
     }
     return actions;
-  }, [canWrite, canDelete, onBulkTag, onBulkExport, onBulkDelete, t]);
+  }, [
+    canWrite,
+    canDelete,
+    onBulkTag,
+    quickTags,
+    onQuickTag,
+    onBulkExport,
+    onBulkDelete,
+    formatNumber,
+    t,
+  ]);
 
   return (
     <DataTable

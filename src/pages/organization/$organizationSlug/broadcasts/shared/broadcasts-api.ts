@@ -3,6 +3,11 @@ import { apiClient } from '@/core/http/fetch-client.ts';
 import { parseListTolerant } from '@/lib/parse-list-tolerant.ts';
 import type { ListPage } from '@/shared/api/fetch-list-page.ts';
 
+import {
+  fixtureSegments,
+  fixtureSegmentTree,
+  tagsFromContacts,
+} from './broadcast-audience-fallback.ts';
 import type { Recipient } from './broadcast-recipients.ts';
 import {
   type AudienceCount,
@@ -140,7 +145,29 @@ export async function listSegments(channelAccountId: string): Promise<Segment[]>
     limit: '100',
   });
   const res = await apiClient.get<unknown>(`${APP_API}/segments?${params.toString()}`);
-  return parseListTolerant(segmentSchema, res.data, 'segments');
+  const segments = parseListTolerant(segmentSchema, res.data, 'segments');
+  // REPLACE_WITH_API: Audience's saved segments are a frontend fixture until
+  // meepzo-be stores them (broadcast-audience-fallback.ts).
+  return segments.length > 0 ? segments : fixtureSegments();
+}
+
+/** The account's first contacts page, read only for their tags. */
+async function listContactTagsOfContacts(
+  channelAccountId: string,
+): Promise<ContactTag[]> {
+  const params = new URLSearchParams({
+    channel_account_id: channelAccountId,
+    limit: '100',
+  });
+  const res = await apiClient.get<unknown>(`${APP_API}/contacts?${params.toString()}`);
+  const rows = Array.isArray(res.data) ? (res.data as { tags?: unknown }[]) : [];
+  return tagsFromContacts(
+    rows.map((row) => ({
+      tags: Array.isArray(row.tags)
+        ? row.tags.filter((tag): tag is string => typeof tag === 'string')
+        : [],
+    })),
+  );
 }
 
 /** The account's tags with their counts. */
@@ -148,11 +175,19 @@ export async function listContactTags(channelAccountId: string): Promise<Contact
   const res = await apiClient.get<unknown>(
     `${APP_API}/contact-tags?channel_account_id=${encodeURIComponent(channelAccountId)}`,
   );
-  return parseListTolerant(contactTagSchema, res.data, 'contact-tags');
+  const tags = parseListTolerant(contactTagSchema, res.data, 'contact-tags');
+  // REPLACE_WITH_API: tags written straight onto contacts can miss the catalog.
+  return tags.length > 0 ? tags : listContactTagsOfContacts(channelAccountId);
 }
 
 /** Who an audience reaches: a saved segment or unsaved conditions. */
 export type AudienceSelection = { segment_id: string } | { conditions: ConditionTree };
+
+/** A segment as a selection — a fixture segment travels as its conditions. */
+export function segmentSelection(segmentId: string): AudienceSelection {
+  const tree = fixtureSegmentTree(segmentId);
+  return tree ? { conditions: tree } : { segment_id: segmentId };
+}
 
 /** Count an audience (`is_counting` true → ask again with a fresh key). */
 export async function countAudience(

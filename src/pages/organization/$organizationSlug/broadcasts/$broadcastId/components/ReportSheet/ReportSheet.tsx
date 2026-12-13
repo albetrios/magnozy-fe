@@ -51,9 +51,11 @@ function SendingBar({ broadcast }: { broadcast: Broadcast }) {
       data-testid={BROADCASTS_TEST_IDS.reportProgress}
       className="flex flex-col gap-1.5"
     >
-      <div className="text-caption flex justify-between font-mono">
+      <div className="flex justify-between text-sm font-semibold">
         <span>{label}</span>
-        <span>{formatNumber(percent / 100, { style: 'percent' })}</span>
+        <span className="text-muted-foreground font-mono text-xs">
+          {formatNumber(percent / 100, { style: 'percent' })}
+        </span>
       </div>
       <div
         role="progressbar"
@@ -179,8 +181,12 @@ export function ReportSheet({
     >
       <BottomSheetContent
         size="picker"
-        fullScreenOnPhone
         aria-describedby={undefined}
+        // The close × does not grab focus (and its ring) on open; the sheet holds it.
+        onOpenAutoFocus={(event) => {
+          event.preventDefault();
+          (event.currentTarget as HTMLElement | null)?.focus({ preventScroll: true });
+        }}
         aria-label={name ? t(KEYS.aria, { name }) : undefined}
         data-testid={testId}
         className="flex flex-col md:h-[min(92dvh,56.25rem)] md:data-[vaul-drawer-direction=bottom]:max-h-[92dvh]"

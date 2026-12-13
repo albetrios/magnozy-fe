@@ -1,3 +1,4 @@
+import type { ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 
 import { CountBadge } from '@/shared/components/Cells/CountBadge/index.ts';
@@ -5,14 +6,22 @@ import { ResponsivePopover } from '@/shared/components/ResponsivePopover/index.t
 import { Button } from '@/shared/components/ui/button.tsx';
 import {
   type AppIcon,
+  ArrowRight,
+  Check,
   ChevronLeft,
   Clock,
   Funnel,
+  Hand,
+  Hash,
   Heart,
   Mail,
+  MessageCircle,
+  Pencil,
   Phone,
   Plus,
+  Rows,
   Tag,
+  User,
   UserPlus,
   Users,
   Zap,
@@ -24,27 +33,112 @@ import {
   AUDIENCE_TEST_IDS,
   audienceRuleTestId,
 } from '../../audience.constants.ts';
-import type { ContactTag } from '../../shared/audience-contracts.ts';
+import type { AutomationName } from '../../shared/audience-api.ts';
+import type { ContactProperty, ContactTag } from '../../shared/audience-contracts.ts';
 import {
   type AudienceRule,
+  CONTACT_RULE_KINDS,
+  ENGAGEMENT_KINDS,
+  type FixedRuleKind,
+  isPropertyKind,
+  newPropertyRule,
   newRule,
-  RULE_KINDS,
   type RuleKind,
   upsertRule,
 } from '../../shared/audience-filters.ts';
 import { RuleEditor } from './RuleEditor.tsx';
 
 /** Each rule's 14px icon (audience.md › Icons: property rules). */
-const RULE_ICONS: Record<RuleKind, AppIcon> = {
+const RULE_ICONS: Record<FixedRuleKind, AppIcon> = {
+  engAny: Zap,
+  engMessage: MessageCircle,
+  engComment: Hand,
+  engClick: ArrowRight,
+  firstSeen: UserPlus,
+  engForm: Mail,
+  engAuto: Zap,
+  username: User,
   email: Mail,
   phone: Phone,
+  followers: Users,
   followsYou: UserPlus,
   youFollow: Heart,
-  inFlow: Zap,
-  followers: Users,
+  sourceAutomation: Zap,
   tags: Tag,
-  firstSeen: Clock,
+  inFlow: Clock,
 };
+
+/** A custom property's icon, by its type. */
+const PROPERTY_ICONS: Record<ContactProperty['type'], AppIcon> = {
+  text: Pencil,
+  number: Hash,
+  date: Clock,
+  yes_no: Check,
+  one_of: Rows,
+};
+
+/** One pick chip of the first level (32px, inverted once its rule is on). */
+function PickChip({
+  icon: Icon,
+  label,
+  on,
+  testId,
+  onClick,
+}: {
+  icon: AppIcon;
+  label: string;
+  on: boolean;
+  testId: string;
+  onClick: () => void;
+}) {
+  return (
+    <Button
+      type="button"
+      variant={on ? 'default' : 'outline'}
+      size="sm"
+      aria-pressed={on}
+      data-testid={testId}
+      onClick={onClick}
+      data-slot="pill"
+      className="rounded-full"
+    >
+      <Icon aria-hidden className="size-3.5" />
+      {label}
+    </Button>
+  );
+}
+
+/** One group of the first level: a mono caps title, then its chips. */
+function PickGroup({ title, children }: { title: string; children: ReactNode }) {
+  return (
+    <section className="flex flex-col gap-2">
+      <h3 className="text-muted-foreground text-micro font-mono tracking-wider uppercase">
+        {title}
+      </h3>
+      <div className="flex flex-wrap gap-1.5">{children}</div>
+    </section>
+  );
+}
+
+/** The rule being set: its header icon and title (a custom property names itself). */
+function activeHeading(
+  active: AudienceRule | null,
+  properties: readonly ContactProperty[],
+  t: (key: string) => string,
+): { ActiveIcon: AppIcon | null; activeTitle: string } {
+  if (!active) return { ActiveIcon: null, activeTitle: '' };
+  if (!isPropertyKind(active.kind)) {
+    return {
+      ActiveIcon: RULE_ICONS[active.kind],
+      activeTitle: t(AUDIENCE_KEYS.rules.kinds[active.kind]),
+    };
+  }
+  const property = properties.find(({ id }) => `prop-${id}` === active.kind);
+  return {
+    ActiveIcon: PROPERTY_ICONS[property?.type ?? 'text'],
+    activeTitle: 'label' in active ? active.label : '',
+  };
+}
 
 /**
  * The funnel button and its popover (audience.md › Filter popover): pick a
@@ -55,6 +149,8 @@ const RULE_ICONS: Record<RuleKind, AppIcon> = {
 export function FilterPopover({
   rules,
   tags,
+  properties = [],
+  automations = [],
   onRulesChange,
   open,
   onOpenChange,
@@ -64,6 +160,10 @@ export function FilterPopover({
 }: {
   rules: readonly AudienceRule[];
   tags: readonly ContactTag[];
+  /** The account's custom properties (the "Custom properties" group). */
+  properties?: readonly ContactProperty[];
+  /** The account's automations (the Automation pickers). */
+  automations?: readonly AutomationName[];
   onRulesChange: (rules: AudienceRule[]) => void;
   open: boolean;
   onOpenChange: (open: boolean) => void;
@@ -80,11 +180,19 @@ export function FilterPopover({
       ? t(AUDIENCE_KEYS.toolbar.filterOn, { count: rules.length })
       : t(AUDIENCE_KEYS.toolbar.filter);
 
-  const pick = (kind: RuleKind) => {
+  const pick = (kind: FixedRuleKind) => {
     if (!rules.some((rule) => rule.kind === kind))
       onRulesChange([...rules, newRule(kind)]);
     onEditingChange(kind);
   };
+  const pickProperty = (property: ContactProperty) => {
+    const rule = newPropertyRule(property);
+    if (!rules.some((current) => current.kind === rule.kind))
+      onRulesChange([...rules, rule]);
+    onEditingChange(rule.kind);
+  };
+  const { ActiveIcon, activeTitle } = activeHeading(active, properties, t);
+  const showCustom = onCreateProperty !== undefined || properties.length > 0;
 
   return (
     <ResponsivePopover
@@ -126,14 +234,22 @@ export function FilterPopover({
             >
               <ChevronLeft aria-hidden className="rtl:rotate-180" />
             </Button>
-            <h3 className="font-heading text-base font-semibold">
-              {t(AUDIENCE_KEYS.rules.kinds[active.kind])}
-            </h3>
+            {ActiveIcon ? (
+              <span
+                aria-hidden
+                className="bg-brand/15 text-brand flex size-8 flex-none items-center justify-center rounded-lg"
+              >
+                <ActiveIcon className="size-4" />
+              </span>
+            ) : null}
+            <h3 className="font-heading text-base font-semibold">{activeTitle}</h3>
           </div>
           <RuleEditor
             key={active.kind}
             rule={active}
             tags={tags}
+            automations={automations}
+            properties={properties}
             onChange={(rule) => onRulesChange(upsertRule(rules, rule))}
           />
           <div className="flex justify-end gap-2">
@@ -158,45 +274,60 @@ export function FilterPopover({
           </div>
         </div>
       ) : (
-        <div className="flex flex-col gap-3">
-          <h3 className="text-muted-foreground text-micro font-mono tracking-wider uppercase">
-            {t(AUDIENCE_KEYS.rules.group)}
-          </h3>
-          <div className="flex flex-wrap gap-1.5">
-            {RULE_KINDS.map((kind) => {
-              const Icon = RULE_ICONS[kind];
-              const on = rules.some((rule) => rule.kind === kind);
-              return (
+        <div className="flex flex-col gap-4">
+          <PickGroup title={t(AUDIENCE_KEYS.rules.groups.engagement)}>
+            {ENGAGEMENT_KINDS.map((kind) => (
+              <PickChip
+                key={kind}
+                icon={RULE_ICONS[kind]}
+                label={t(AUDIENCE_KEYS.rules.kinds[kind])}
+                on={rules.some((rule) => rule.kind === kind)}
+                testId={audienceRuleTestId(kind)}
+                onClick={() => pick(kind)}
+              />
+            ))}
+          </PickGroup>
+          <PickGroup title={t(AUDIENCE_KEYS.rules.groups.contact)}>
+            {CONTACT_RULE_KINDS.map((kind) => (
+              <PickChip
+                key={kind}
+                icon={RULE_ICONS[kind]}
+                label={t(AUDIENCE_KEYS.rules.kinds[kind])}
+                on={rules.some((rule) => rule.kind === kind)}
+                testId={audienceRuleTestId(kind)}
+                onClick={() => pick(kind)}
+              />
+            ))}
+          </PickGroup>
+          {showCustom ? (
+            <PickGroup title={t(AUDIENCE_KEYS.rules.groups.custom)}>
+              {properties.map((property) => (
+                <PickChip
+                  key={property.id}
+                  icon={PROPERTY_ICONS[property.type]}
+                  label={property.label}
+                  on={rules.some((rule) => rule.kind === `prop-${property.id}`)}
+                  testId={audienceRuleTestId(`prop-${property.key}`)}
+                  onClick={() => pickProperty(property)}
+                />
+              ))}
+              {onCreateProperty ? (
                 <Button
-                  key={kind}
                   type="button"
-                  variant={on ? 'default' : 'outline'}
+                  variant="outline"
                   size="sm"
-                  aria-pressed={on}
-                  data-testid={audienceRuleTestId(kind)}
-                  onClick={() => pick(kind)}
-                  className="rounded-xl"
+                  data-slot="pill"
+                  className="rounded-full border-[1.5px] border-dashed"
+                  onClick={() => {
+                    onOpenChange(false);
+                    onCreateProperty();
+                  }}
                 >
-                  <Icon aria-hidden className="size-3.5" />
-                  {t(AUDIENCE_KEYS.rules.kinds[kind])}
+                  <Plus aria-hidden className="size-3.5" />
+                  {t(AUDIENCE_KEYS.more.createProperty)}
                 </Button>
-              );
-            })}
-          </div>
-          {onCreateProperty ? (
-            <Button
-              type="button"
-              variant="outline"
-              size="sm"
-              className="text-link self-start rounded-xl border-dashed"
-              onClick={() => {
-                onOpenChange(false);
-                onCreateProperty();
-              }}
-            >
-              <Plus aria-hidden className="size-3.5" />
-              {t(AUDIENCE_KEYS.more.createProperty)}
-            </Button>
+              ) : null}
+            </PickGroup>
           ) : null}
         </div>
       )}

@@ -56,12 +56,12 @@ export function EditorStep({
             <p className="text-caption text-muted-foreground">{description}</p>
           ) : null}
         </div>
-        {children}
         {error ? (
-          <p role="alert" className="text-destructive text-caption font-semibold">
+          <p role="alert" className="text-destructive text-caption -mt-1.5 font-semibold">
             {error}
           </p>
         ) : null}
+        {children}
       </div>
     </section>
   );

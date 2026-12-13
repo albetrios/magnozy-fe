@@ -3,4 +3,5 @@ export {
   useAudienceCount,
   useDuplicateBroadcast,
   useSaveBroadcast,
+  useSegmentCounts,
 } from './useBroadcastEditor.ts';

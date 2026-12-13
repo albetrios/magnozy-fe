@@ -7,6 +7,7 @@ export {
   useMarkConversationRead,
   useMarkConversationUnread,
   useMessages,
+  useReactToMessage,
   useReleaseConversation,
   useRetryReply,
   useSendAttachment,

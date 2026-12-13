@@ -61,6 +61,7 @@ export function TimingStep({
             label: t(KEYS.now),
             hint: t(KEYS.nowHint),
             icon: Send,
+            tone: 'sage',
             testId: editorChoiceTestId('timing', 'now'),
           },
           {
@@ -68,6 +69,7 @@ export function TimingStep({
             label: t(KEYS.scheduled),
             hint: t(KEYS.scheduledHint),
             icon: Calendar,
+            tone: 'sky',
             testId: editorChoiceTestId('timing', 'scheduled'),
           },
           {
@@ -75,13 +77,14 @@ export function TimingStep({
             label: t(KEYS.open),
             hint: t(KEYS.openHint),
             icon: Clock,
+            tone: 'butter',
             testId: editorChoiceTestId('timing', 'open'),
           },
         ]}
       />
       {values.timing === 'scheduled' ? (
-        <div className="flex flex-wrap gap-3">
-          <div className="flex flex-col gap-1.5">
+        <div className="grid grid-cols-2 gap-3">
+          <div className="flex min-w-0 flex-col gap-1.5">
             <Label htmlFor="broadcast-date">{t(KEYS.date)}</Label>
             <Input
               id="broadcast-date"
@@ -90,10 +93,10 @@ export function TimingStep({
               value={values.date}
               onChange={(event) => onChange({ date: event.target.value })}
               data-testid={BROADCASTS_TEST_IDS.date}
-              className="min-h-11 rounded-xl"
+              className="min-h-11 w-full rounded-xl"
             />
           </div>
-          <div className="flex flex-col gap-1.5">
+          <div className="flex min-w-0 flex-col gap-1.5">
             <Label htmlFor="broadcast-time">{t(KEYS.time)}</Label>
             <Input
               id="broadcast-time"
@@ -101,7 +104,7 @@ export function TimingStep({
               value={values.time}
               onChange={(event) => onChange({ time: event.target.value })}
               data-testid={BROADCASTS_TEST_IDS.time}
-              className="min-h-11 rounded-xl"
+              className="min-h-11 w-full rounded-xl"
             />
           </div>
         </div>

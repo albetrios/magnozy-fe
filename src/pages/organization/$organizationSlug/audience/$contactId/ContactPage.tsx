@@ -199,11 +199,17 @@ export function ContactPage() {
         closeLabel={t(KEYS.close)}
         aria-label={handle ? t(KEYS.aria, { handle }) : undefined}
         data-testid={CONTACT_TEST_IDS.page}
+        // Focus the sheet itself, not its first control (the copy button lit
+        // its focus ring on open); Tab still starts inside it.
+        onOpenAutoFocus={(event) => {
+          event.preventDefault();
+          if (event.currentTarget instanceof HTMLElement) event.currentTarget.focus();
+        }}
         className="sm:max-w-115 md:inset-y-4 md:end-4 md:h-auto md:w-[calc(100%-2rem)] md:rounded-3xl md:border"
       >
         <ResponsiveDrawerHeader>
           {contact ? (
-            <ContactHeader contact={contact} handle={handle} />
+            <ContactHeader contact={contact} handle={handle} onClose={close} />
           ) : (
             <ResponsiveDrawerTitle className="sr-only">
               {t(AUDIENCE_KEYS.title)}

@@ -97,6 +97,22 @@ export async function markConversationRead(id: string): Promise<Conversation> {
   return conversationSchema.parse(res.data);
 }
 
+/**
+ * Hearts one of her messages, or takes the heart back (`POST …/messages/{id}/reactions`; Meta's
+ * reaction set is `love` only). Sent to Meta only — meepzo-be stores nothing, so the log keeps
+ * the heart locally for the session.
+ */
+export async function reactToMessage(
+  conversationId: string,
+  messageId: string,
+  loved: boolean,
+): Promise<void> {
+  await apiClient.post<unknown>(
+    `${CONVERSATIONS_API}/${conversationId}/messages/${messageId}/reactions`,
+    loved ? { emoji: 'love' } : { action: 'unreact' },
+  );
+}
+
 /** One page of a conversation's messages, newest first (the log reverses them). */
 export function listMessages(
   conversationId: string,

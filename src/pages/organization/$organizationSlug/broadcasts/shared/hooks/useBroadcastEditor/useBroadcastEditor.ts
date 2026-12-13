@@ -1,3 +1,4 @@
+import { useQueries } from '@tanstack/react-query';
 import { useRef } from 'react';
 
 import i18n from '@/lib/i18n/i18n.ts';
@@ -43,6 +44,36 @@ export function useAudienceCount(
     notifyOnError: false,
     refetchInterval: (query) => (query.state.data?.is_counting ? COUNT_RETRY_MS : false),
   });
+}
+
+/**
+ * How many people each segment holds — one audience count per segment
+ * (`null` until counted). The picker's per-row numbers.
+ */
+export function useSegmentCounts(
+  accountId: string | null,
+  segmentIds: readonly string[],
+): (number | null)[] {
+  const organizationId = useOrganizationId();
+  return useQueries({
+    queries: segmentIds.map((segmentId) => {
+      const selection = api.segmentSelection(segmentId);
+      return {
+        queryKey: [
+          ...broadcastsQueryKeys.account(organizationId, accountId),
+          'audience-count',
+          selection,
+        ],
+        queryFn: () => api.countAudience(accountId ?? '', selection, crypto.randomUUID()),
+        enabled: organizationId !== null && accountId !== null,
+        staleTime: 60_000,
+        refetchInterval: (query: { state: { data?: { is_counting: boolean } } }) =>
+          query.state.data?.is_counting ? COUNT_RETRY_MS : false,
+      };
+    }),
+  }).map((result) =>
+    result.data && !result.data.is_counting ? result.data.matched : null,
+  );
 }
 
 /** What the editor asks for: keep a draft, or send it as its timing says. */

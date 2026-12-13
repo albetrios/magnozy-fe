@@ -44,6 +44,7 @@ export const INBOX_KEYS = {
   empty: {
     noneTitle: 'empty.noneTitle',
     noneBody: 'empty.noneBody',
+    noneBodyHandle: 'empty.noneBodyHandle',
     filteredTitle: 'empty.filteredTitle',
     filteredBody: 'empty.filteredBody',
     showAll: 'empty.showAll',
@@ -76,6 +77,8 @@ export const INBOX_KEYS = {
     cameFromFallback: 'strip.cameFromFallback',
   },
   message: {
+    love: 'message.love',
+    unlove: 'message.unlove',
     sentBy: 'message.sentBy',
     sentByTeam: 'message.sentByTeam',
     automation: 'message.automation',
@@ -145,6 +148,8 @@ export const INBOX_TEST_IDS = {
   loadMore: 'inbox-load-more',
   emptyClear: 'inbox-empty-clear',
   pickEmpty: 'inbox-pick-conversation',
+  react: 'inbox-message-react',
+  noneEmpty: 'inbox-no-conversations',
   back: 'inbox-back',
   viewAudience: 'inbox-view-audience',
   take: 'inbox-take',

@@ -25,8 +25,8 @@ import {
   PROPERTY_TYPES,
   type PropertyForm,
   propertyFormSchema,
+  type PropertyType,
 } from '../../shared/audience-contracts.ts';
-import { ChoiceChips } from '../../shared/components/ChoiceChips/index.ts';
 import { propertyOptionsOf } from '../../shared/hooks/useAudience/index.ts';
 
 const KEYS = AUDIENCE_KEYS.property;
@@ -94,22 +94,26 @@ export function CreatePropertyDialog({
                 </p>
               ) : null}
             </div>
-            <div
-              className="flex flex-col gap-1.5"
-              data-testid={AUDIENCE_TEST_IDS.propertyType}
-            >
-              <span className="text-body font-semibold">{t(KEYS.type)}</span>
-              <ChoiceChips
-                label={t(KEYS.type)}
+            <div className="flex flex-col gap-1.5">
+              <Label htmlFor="audience-property-type">{t(KEYS.type)}</Label>
+              <select
+                id="audience-property-type"
                 value={type}
-                choices={PROPERTY_TYPES.map((value) => ({
-                  value,
-                  label: t(KEYS.types[value]),
-                }))}
-                onChange={(value) =>
-                  form.setValue('type', value, { shouldValidate: false })
+                data-slot="select"
+                data-testid={AUDIENCE_TEST_IDS.propertyType}
+                onChange={(event) =>
+                  form.setValue('type', event.target.value as PropertyType, {
+                    shouldValidate: false,
+                  })
                 }
-              />
+                className="border-input bg-background h-11 w-full rounded-xl border px-3 text-sm"
+              >
+                {PROPERTY_TYPES.map((value) => (
+                  <option key={value} value={value}>
+                    {t(KEYS.types[value])}
+                  </option>
+                ))}
+              </select>
             </div>
             {type === 'one_of' ? (
               <div className="flex flex-col gap-1.5">
@@ -140,7 +144,7 @@ export function CreatePropertyDialog({
               </div>
             ) : null}
           </ResponsiveDialogBody>
-          <ResponsiveDialogFooter>
+          <ResponsiveDialogFooter className="max-sm:grid max-sm:grid-cols-2">
             <Button type="button" variant="outline" onClick={() => close(false)}>
               {t(KEYS.cancel)}
             </Button>

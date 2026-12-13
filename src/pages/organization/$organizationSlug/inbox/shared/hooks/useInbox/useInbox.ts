@@ -179,6 +179,14 @@ export function useRetryReply(conversationId: string) {
   });
 }
 
+/** Heart one of her messages, or take the heart back (nothing is stored server-side). */
+export function useReactToMessage(conversationId: string) {
+  return useAppMutation({
+    mutationFn: ({ messageId, loved }: { messageId: string; loved: boolean }) =>
+      api.reactToMessage(conversationId, messageId, loved),
+  });
+}
+
 /** The contact behind a conversation (the thread's contact strip). */
 export function useConversationContact(contactId: string) {
   const organizationId = useOrganizationId();

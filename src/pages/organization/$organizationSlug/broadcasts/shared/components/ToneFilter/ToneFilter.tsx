@@ -26,7 +26,7 @@ const PILL: Record<FilterTone, string> = {
  * its count and a check at the end say which is on.
  */
 export const TONE_FILTER_ITEM_CLASS =
-  'min-h-9 gap-2.5 rounded-xl ps-3 pe-3 text-[0.84375rem] font-semibold data-[state=checked]:bg-muted [&>span:first-child]:hidden';
+  'min-h-9 gap-2.5 rounded-xl ps-3 pe-3 text-[0.84375rem] font-semibold data-[state=checked]:ring-foreground data-[state=checked]:ring-[1.5px] data-[state=checked]:ring-inset [&>span:first-child]:hidden';
 
 /** The menu body's classes. */
 export const TONE_FILTER_CONTENT_CLASS = 'min-w-52 rounded-2xl p-1.5';

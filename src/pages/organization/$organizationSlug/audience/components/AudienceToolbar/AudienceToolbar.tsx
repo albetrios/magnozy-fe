@@ -100,7 +100,8 @@ export function AudienceToolbar({
       data-testid={AUDIENCE_TEST_IDS.toolbar}
       className={cn('flex flex-wrap items-center gap-2 pt-4 pb-3', className)}
     >
-      {segment}
+      {/* On a phone the segment takes the row's slack, so ⋯ never wraps (audience.md › Mobile). */}
+      <div className="flex min-w-0 max-md:flex-1">{segment}</div>
       {/* A tag from the URL (a contact's tag chip) shows as its own clearable filter. */}
       {search.tag ? (
         <TagMenu tag={search.tag} tags={tags} onChange={(tag) => onChange({ tag })} />

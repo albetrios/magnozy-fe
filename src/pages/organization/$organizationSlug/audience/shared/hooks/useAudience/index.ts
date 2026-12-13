@@ -1,6 +1,7 @@
 export {
   propertyKeyOf,
   propertyOptionsOf,
+  useAutomationNames,
   useBulkDelete,
   useBulkTag,
   useContact,

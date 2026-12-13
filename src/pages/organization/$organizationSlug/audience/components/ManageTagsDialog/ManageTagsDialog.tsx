@@ -43,12 +43,15 @@ export function ManageTagsDialog({
   accountId,
   tags,
   canWrite,
+  handle,
 }: {
   open: boolean;
   onOpenChange: (open: boolean) => void;
   accountId: string | null;
   tags: readonly ContactTag[];
   canWrite: boolean;
+  /** The account's `@handle` (the line under the title). */
+  handle?: string | null;
 }) {
   const { t } = useTranslation(AUDIENCE_NS);
   const [draft, setDraft] = useState('');
@@ -74,7 +77,7 @@ export function ManageTagsDialog({
         >
           <ResponsiveDialogTitle>{t(KEYS.title)}</ResponsiveDialogTitle>
           <ResponsiveDialogDescription>
-            {t(KEYS.sub, { count: tags.length })}
+            {t(KEYS.sub, { count: tags.length, handle: handle ?? t(KEYS.thisAccount) })}
             {canWrite ? null : ` ${t(KEYS.viewerSub)}`}
           </ResponsiveDialogDescription>
           <ResponsiveDialogBody className="flex max-h-[min(60dvh,32rem)] flex-col gap-3 overflow-y-auto">
@@ -114,7 +117,7 @@ export function ManageTagsDialog({
                   <TagRow
                     key={tag.tag}
                     tag={tag}
-                    others={tags.filter((other) => other.tag !== tag.tag && other.id)}
+                    others={tags.filter((other) => other.tag !== tag.tag)}
                     canWrite={canWrite}
                     actions={{
                       onRecolour: (target, color) =>

@@ -72,7 +72,11 @@ export function EditorFooter({
         isLoading={busy === 'send'}
         disabled={busy !== null}
         onClick={onSubmit}
-        className={cn('min-h-11 rounded-xl', !ready && 'bg-muted text-muted-foreground')}
+        variant={ready ? 'default' : 'secondary'}
+        className={cn(
+          'min-h-11 rounded-xl',
+          !ready && 'bg-muted text-muted-foreground hover:bg-muted',
+        )}
       >
         <PrimaryIcon aria-hidden />
         {timing === 'now' ? t(KEYS.sendNow) : t(KEYS.schedule)}

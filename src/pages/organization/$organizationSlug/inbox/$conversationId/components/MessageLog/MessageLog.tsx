@@ -1,12 +1,18 @@
-import { useLayoutEffect, useMemo, useRef } from 'react';
+import { useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
 import { RetryError } from '@/shared/components/RetryError/index.ts';
 import { Button } from '@/shared/components/ui/button.tsx';
 import { Spinner } from '@/shared/components/ui/spinner.tsx';
+import { useCan } from '@/shared/hooks/useCan/index.ts';
 
 import { INBOX_KEYS, INBOX_NS, INBOX_TEST_IDS } from '../../../inbox.constants.ts';
-import { useMessages, useRetryReply } from '../../../shared/hooks/useInbox/index.ts';
+import {
+  useMessages,
+  useReactToMessage,
+  useRetryReply,
+} from '../../../shared/hooks/useInbox/index.ts';
+import type { Message } from '../../../shared/inbox-contracts.ts';
 import { MessageBubble } from '../MessageBubble/index.ts';
 
 /**
@@ -25,6 +31,21 @@ export function MessageLog({
   const { t } = useTranslation(INBOX_NS);
   const list = useMessages(conversationId);
   const retry = useRetryReply(conversationId);
+  const react = useReactToMessage(conversationId);
+  const canWrite = useCan({ permission: 'contact:update' });
+  // meepzo-be stores no reaction: the hearts given here live for the session.
+  const [loved, setLoved] = useState<ReadonlySet<string>>(new Set());
+  const toggleLove = (message: Message, next: boolean) => {
+    const apply = (on: boolean) =>
+      setLoved((current) => {
+        const copy = new Set(current);
+        if (on) copy.add(message.id);
+        else copy.delete(message.id);
+        return copy;
+      });
+    apply(next);
+    react.mutate({ messageId: message.id, loved: next }, { onError: () => apply(!next) });
+  };
   const scroller = useRef<HTMLDivElement>(null);
   const messages = useMemo(
     () => list.rows.filter((message) => message.kind !== 'reaction').reverse(),
@@ -77,6 +98,8 @@ export function MessageLog({
               isLastSeen={message.id === lastSeenId}
               onRetry={(failed) => retry.mutate(failed.id)}
               retrying={retry.isPending && retry.variables === message.id}
+              loved={loved.has(message.id)}
+              onReact={canWrite ? toggleLove : undefined}
             />
           ))}
         </ol>

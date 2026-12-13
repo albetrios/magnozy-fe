@@ -36,6 +36,7 @@ import {
   useCancelBroadcast,
   useDeleteBroadcast,
   useSegments,
+  useStatusCounts,
 } from './shared/hooks/useBroadcasts/index.ts';
 import { useBroadcastsSearch } from './shared/hooks/useBroadcastsSearch/index.ts';
 
@@ -74,6 +75,7 @@ export function BroadcastsLayout() {
   const query = useMemo(() => listQueryOf(search), [search]);
   const list = useBroadcastList(accountId, query);
   const totals = useBroadcastTotals(accountId);
+  const statusCounts = useStatusCounts(accountId);
   const segments = useSegments(accountId).data ?? [];
   const cancel = useCancelBroadcast();
   const remove = useDeleteBroadcast();
@@ -129,6 +131,7 @@ export function BroadcastsLayout() {
           reason={emptyReasonOf(search)}
           canWrite={canWrite}
           onCreate={openCreate}
+          onShowAll={() => setSearch({ q: '', status: 'all' })}
         />
       );
     }
@@ -180,6 +183,7 @@ export function BroadcastsLayout() {
           search={search}
           onChange={setSearch}
           count={list.firstPage?.estimatedTotal ?? null}
+          counts={statusCounts}
           canWrite={canWrite}
           onCreate={openCreate}
         />

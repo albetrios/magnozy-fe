@@ -26,12 +26,12 @@ function Row({ label, value, href }: { label: string; value: string; href?: stri
       {href ? (
         <Link
           to={href}
-          className="text-link hover:text-link-hover truncate font-semibold"
+          className="text-link hover:text-link-hover text-body truncate font-semibold"
         >
           {value}
         </Link>
       ) : (
-        <span className="truncate font-semibold">{value}</span>
+        <span className="text-body truncate font-semibold">{value}</span>
       )}
     </div>
   );

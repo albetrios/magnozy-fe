@@ -35,8 +35,8 @@ function useSegmentOptions(
   const segmentsQuery = useAudienceSegments(accountId);
   const segments = useMemo(() => segmentsQuery.data ?? [], [segmentsQuery.data]);
   const ruleSets = useMemo(
-    () => [[], ...segments.map((segment) => segment.rules)],
-    [segments],
+    () => [[], ...segments.map((segment) => segment.rules), rules],
+    [segments, rules],
   );
   const counts = useRuleCounts(accountId, search, ruleSets, anchor);
   const options: SegmentOption[] = [
@@ -50,7 +50,8 @@ function useSegmentOptions(
   const active = segments.find((segment) => sameRules(segment.rules, rules)) ?? null;
   const custom = active === null && rules.length > 0;
   const value = custom ? '' : (active?.id ?? ALL_SEGMENT);
-  return { segments, options, active, custom, value };
+  const customCount = custom ? (counts[segments.length + 1] ?? null) : null;
+  return { segments, options, active, custom, value, customCount };
 }
 
 /**
@@ -66,6 +67,8 @@ export function SegmentMenu({
   onRulesChange,
   anchor,
   canWrite,
+  saveOpen = false,
+  onSaveOpenChange,
 }: {
   accountId: string | null;
   search: AudienceSearch;
@@ -73,9 +76,12 @@ export function SegmentMenu({
   onRulesChange: (rules: AudienceRule[]) => void;
   anchor: number;
   canWrite: boolean;
+  /** The "Save as segment" dialog asked for from outside (the dashed button under the chips). */
+  saveOpen?: boolean;
+  onSaveOpenChange?: (open: boolean) => void;
 }) {
   const { t } = useTranslation(AUDIENCE_NS);
-  const { segments, options, active, custom, value } = useSegmentOptions(
+  const { segments, options, active, custom, value, customCount } = useSegmentOptions(
     accountId,
     search,
     rules,
@@ -84,7 +90,12 @@ export function SegmentMenu({
   const save = useSaveSegment(accountId);
   const rename = useRenameSegment(accountId);
   const remove = useDeleteSegment(accountId);
-  const [naming, setNaming] = useState<'save' | 'rename' | null>(null);
+  const [ownNaming, setOwnNaming] = useState<'save' | 'rename' | null>(null);
+  const naming = ownNaming ?? (saveOpen && canWrite ? 'save' : null);
+  const setNaming = (next: 'save' | 'rename' | null) => {
+    setOwnNaming(next);
+    if (next === null) onSaveOpenChange?.(false);
+  };
   const [deleting, setDeleting] = useState<AudienceSegment | null>(null);
 
   const writerActive = canWrite ? active : null;
@@ -100,11 +111,13 @@ export function SegmentMenu({
   };
 
   return (
-    <div className="flex items-center gap-1">
+    <div className="flex min-w-0 items-center max-md:flex-1">
       <SegmentDropdown
+        joined={value !== ALL_SEGMENT}
         options={options}
         value={value}
         customLabel={t(AUDIENCE_KEYS.segments.custom)}
+        customCount={customCount}
         onPick={(id) => {
           const picked = segments.find((segment) => segment.id === id);
           onRulesChange(picked ? [...picked.rules] : []);
@@ -116,8 +129,9 @@ export function SegmentMenu({
       {value === ALL_SEGMENT ? null : (
         <Button
           type="button"
-          variant="ghost"
+          variant="outline"
           size="icon"
+          className="min-h-10 rounded-s-none rounded-e-xl border-s-0"
           aria-label={t(AUDIENCE_KEYS.segments.clear)}
           title={t(AUDIENCE_KEYS.segments.clear)}
           data-testid={AUDIENCE_TEST_IDS.segmentClear}

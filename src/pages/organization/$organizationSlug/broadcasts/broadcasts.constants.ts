@@ -86,6 +86,7 @@ export const BROADCASTS_KEYS = {
     duplicated: 'toast.duplicated',
   },
   empty: {
+    showAll: 'empty.showAll',
     title: 'empty.title',
     body: 'empty.body',
     statusTitle: 'empty.statusTitle',
@@ -135,6 +136,9 @@ export const BROADCASTS_KEYS = {
       skipLeftOut: 'editor.audience.skipLeftOut',
       wholePeople: 'editor.audience.wholePeople',
       countRest: 'editor.audience.countRest',
+      seedEmail: 'editor.audience.seedEmail',
+      seedVip: 'editor.audience.seedVip',
+      seedNoFlow: 'editor.audience.seedNoFlow',
     },
     messages: {
       title: 'editor.messages.title',
@@ -428,6 +432,7 @@ export const BROADCASTS_TEST_IDS = {
   list: 'broadcasts-list',
   loadMore: 'broadcasts-load-more',
   emptyCreate: 'broadcasts-empty-create',
+  emptyShowAll: 'broadcasts-empty-show-all',
   cancelDialog: 'broadcasts-cancel-dialog',
   deleteDialog: 'broadcasts-delete-dialog',
   editorName: 'broadcast-editor-name',
