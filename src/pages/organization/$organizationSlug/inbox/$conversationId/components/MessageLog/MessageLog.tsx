@@ -1,10 +1,12 @@
 import { useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
+import { formatAgo } from '@/lib/i18n/format-ago.ts';
 import { RetryError } from '@/shared/components/RetryError/index.ts';
 import { Button } from '@/shared/components/ui/button.tsx';
 import { Spinner } from '@/shared/components/ui/spinner.tsx';
 import { useCan } from '@/shared/hooks/useCan/index.ts';
+import { useLocaleFormat } from '@/shared/hooks/useLocaleFormat/index.ts';
 import { Lock } from '@/shared/icons/index.ts';
 
 import { INBOX_KEYS, INBOX_NS, INBOX_TEST_IDS } from '../../../inbox.constants.ts';
@@ -26,13 +28,17 @@ export function MessageLog({
   conversationId,
   handle,
   windowClosed = false,
+  windowEndedAt = null,
 }: {
   conversationId: string;
   handle: string;
   /** The 24-hour reply window is shut: the log ends on the design's lock card. */
   windowClosed?: boolean;
+  /** When the window shut (`window.ends_at`): the card's time, like a log line's. */
+  windowEndedAt?: string | null;
 }) {
   const { t } = useTranslation(INBOX_NS);
+  const { formatNumber } = useLocaleFormat();
   const list = useMessages(conversationId);
   const retry = useRetryReply(conversationId);
   const react = useReactToMessage(conversationId);
@@ -112,13 +118,20 @@ export function MessageLog({
               data-testid={INBOX_TEST_IDS.windowClosed}
               className="mt-1 flex justify-center"
             >
-              {/* The design's compact centred marker, not a full-width block. */}
+              {/* The design's system line (prototype `sysWrap`): one centred pill on
+                  desktop; on a narrow log it wraps into a card — the lock above the
+                  text, the time at the end. */}
               <span
-                data-slot="pill"
-                className="bg-muted text-muted-foreground text-caption inline-flex max-w-full items-center gap-1.5 rounded-full px-3 py-1.5 text-center font-semibold"
+                role="note"
+                className="bg-muted text-muted-foreground flex max-w-full flex-wrap items-center justify-center gap-1.75 rounded-3xl px-3 py-1 text-center text-[0.78125rem] leading-[1.4]"
               >
-                <Lock className="size-3.5 flex-none" aria-hidden />
-                <span>{t(INBOX_KEYS.thread.windowClosed)}</span>
+                <Lock className="size-3.25 flex-none" aria-hidden />
+                <span className="font-semibold">{t(INBOX_KEYS.thread.windowClosed)}</span>
+                {windowEndedAt ? (
+                  <span className="ms-auto text-[0.6875rem] whitespace-nowrap">
+                    {formatAgo(windowEndedAt, formatNumber)}
+                  </span>
+                ) : null}
               </span>
             </li>
           ) : null}

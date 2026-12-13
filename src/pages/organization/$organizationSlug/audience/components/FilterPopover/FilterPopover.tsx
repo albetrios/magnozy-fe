@@ -31,6 +31,7 @@ import {
   AUDIENCE_KEYS,
   AUDIENCE_NS,
   AUDIENCE_TEST_IDS,
+  AUDIENCE_TOOL_TILE_CLASS,
   audienceRuleTestId,
 } from '../../audience.constants.ts';
 import type { AutomationName } from '../../shared/audience-api.ts';
@@ -214,6 +215,7 @@ export function FilterPopover({
           title={label}
           data-testid={AUDIENCE_TEST_IDS.filter}
           className={cn(
+            AUDIENCE_TOOL_TILE_CLASS,
             'relative',
             // A filter on tints the trigger (prototype): the audience is narrowed.
             rules.length > 0 &&
@@ -232,7 +234,7 @@ export function FilterPopover({
           <div className="flex items-center gap-2">
             <Button
               type="button"
-              variant="ghost"
+              variant="outline"
               size="icon-sm"
               aria-label={t(AUDIENCE_KEYS.rules.back)}
               data-testid={AUDIENCE_TEST_IDS.ruleBack}
@@ -243,7 +245,7 @@ export function FilterPopover({
             {ActiveIcon ? (
               <span
                 aria-hidden
-                className="bg-brand/15 text-brand flex size-8 flex-none items-center justify-center rounded-lg"
+                className="bg-tone-lavender text-tone-lavender-foreground flex size-8 flex-none items-center justify-center rounded-lg"
               >
                 <ActiveIcon className="size-4" />
               </span>

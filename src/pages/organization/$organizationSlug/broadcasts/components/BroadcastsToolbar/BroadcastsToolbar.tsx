@@ -15,6 +15,14 @@ import { useLocaleFormat } from '@/shared/hooks/useLocaleFormat/index.ts';
 import { ChevronDown, Plus, Search, X } from '@/shared/icons/index.ts';
 
 import {
+  type FilterTone,
+  TONE_FILTER_CONTENT_CLASS,
+  TONE_FILTER_ITEM_CLASS,
+  ToneCheck,
+  ToneCount,
+  ToneDot,
+} from '../../../shared/components/ToneFilter/index.ts';
+import {
   broadcastFilterTestId,
   BROADCASTS_KEYS,
   BROADCASTS_NS,
@@ -25,14 +33,6 @@ import {
   type BroadcastFilter,
   type BroadcastsSearch,
 } from '../../broadcasts.search.ts';
-import {
-  type FilterTone,
-  TONE_FILTER_CONTENT_CLASS,
-  TONE_FILTER_ITEM_CLASS,
-  ToneCheck,
-  ToneCount,
-  ToneDot,
-} from '../../shared/components/ToneFilter/index.ts';
 
 /** Each status's colour in the menu (broadcasts.md › Status menu). */
 const STATUS_TONE: Record<BroadcastFilter, FilterTone> = {
@@ -128,7 +128,11 @@ export function BroadcastsToolbar({
               {activeCount === null ? null : (
                 <>
                   {' '}
-                  <ToneCount tone="card" value={formatNumber(activeCount)} />
+                  <ToneCount
+                    // The prototype's count pill: the status pastel; white on a tinted (filtered) trigger.
+                    tone={filtered ? 'card' : STATUS_TONE[search.status]}
+                    value={formatNumber(activeCount)}
+                  />
                 </>
               )}
               {/* Named by what it shows, then what it does (WCAG 2.5.3). */}

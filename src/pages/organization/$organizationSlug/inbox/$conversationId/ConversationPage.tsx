@@ -96,6 +96,7 @@ export function ConversationPage() {
         conversationId={current.id}
         handle={handle}
         windowClosed={!current.window.is_open}
+        windowEndedAt={current.window.ends_at}
       />
       <Composer conversation={current} />
     </section>

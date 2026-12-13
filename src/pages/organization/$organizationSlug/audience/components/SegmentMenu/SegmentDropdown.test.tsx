@@ -57,4 +57,23 @@ describe('SegmentDropdown', () => {
     fireEvent.click(await screen.findByTestId('audience-segment-save'));
     expect(onSave).toHaveBeenCalled();
   });
+
+  it('tints the trigger and clears from the × while a segment is on', async () => {
+    const onClick = vi.fn();
+    renderWithProviders(
+      <SegmentDropdown
+        options={OPTIONS}
+        value="seg_email"
+        customLabel="Custom filter"
+        clear={{ label: 'Show all contacts', onClick }}
+        onPick={vi.fn()}
+        onSave={null}
+        onRename={null}
+        onDelete={null}
+      />,
+    );
+    expect(await screen.findByTestId('audience-segment')).toHaveClass('bg-tone-mint');
+    fireEvent.click(screen.getByRole('button', { name: 'Show all contacts' }));
+    expect(onClick).toHaveBeenCalled();
+  });
 });

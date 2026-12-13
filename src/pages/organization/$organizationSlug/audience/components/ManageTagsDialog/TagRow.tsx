@@ -157,7 +157,7 @@ export function TagRow({
                 type="button"
                 variant="outline"
                 size="sm"
-                className="max-md:h-11"
+                className="font-semibold max-md:h-11"
                 onClick={() => {
                   setDraft(tag.tag);
                   setRenaming(true);
@@ -172,7 +172,7 @@ export function TagRow({
                     variant="outline"
                     size="sm"
                     disabled={others.length === 0}
-                    className="justify-between max-md:h-11"
+                    className="justify-between font-semibold max-md:h-11"
                   >
                     {t(KEYS.merge)}
                     <ChevronDown aria-hidden className="size-3.5" />
@@ -191,9 +191,10 @@ export function TagRow({
               </DropdownMenu>
               <Button
                 type="button"
-                variant="danger"
+                // Prototype `dangerSm`: no fill, the red edge and red ink.
+                variant="outline"
                 size="sm"
-                className="max-md:h-11"
+                className="border-destructive-border text-destructive hover:border-destructive hover:bg-destructive-tint bg-transparent font-semibold max-md:h-11"
                 onClick={() => actions.onDelete(tag)}
               >
                 {t(KEYS.delete)}

@@ -13,6 +13,14 @@ import { useLocaleFormat } from '@/shared/hooks/useLocaleFormat/index.ts';
 import { ChevronDown, X } from '@/shared/icons/index.ts';
 
 import {
+  type FilterTone,
+  TONE_FILTER_CONTENT_CLASS,
+  TONE_FILTER_ITEM_CLASS,
+  ToneCheck,
+  ToneCount,
+  ToneDot,
+} from '../../../../shared/components/ToneFilter/index.ts';
+import {
   BROADCASTS_KEYS,
   BROADCASTS_NS,
   BROADCASTS_TEST_IDS,
@@ -22,14 +30,6 @@ import {
   RECIPIENT_FILTERS,
   type RecipientFilter as Filter,
 } from '../../../broadcasts.search.ts';
-import {
-  type FilterTone,
-  TONE_FILTER_CONTENT_CLASS,
-  TONE_FILTER_ITEM_CLASS,
-  ToneCheck,
-  ToneCount,
-  ToneDot,
-} from '../../../shared/components/ToneFilter/index.ts';
 
 const KEYS = BROADCASTS_KEYS.report;
 

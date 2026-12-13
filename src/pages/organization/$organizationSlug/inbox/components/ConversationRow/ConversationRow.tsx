@@ -71,7 +71,7 @@ export function ConversationRow({
         <span className="flex min-w-0 items-center gap-1.5">
           <span
             dir="auto"
-            className="text-body min-w-0 truncate font-bold max-md:text-base"
+            className="min-w-0 truncate text-sm leading-[1.3] font-bold max-md:text-base"
           >
             {handle}
           </span>
@@ -83,14 +83,14 @@ export function ConversationRow({
               <span className="sr-only">{t(INBOX_KEYS.list.unread)}</span>
             </span>
           ) : null}
-          <span className="text-muted-foreground text-caption ms-auto flex-none whitespace-nowrap">
+          <span className="text-muted-foreground ms-auto flex-none text-xs whitespace-nowrap">
             {formatAgo(conversation.last_message.at, formatNumber)}
           </span>
         </span>
         <span
           dir="auto"
           className={cn(
-            'text-caption min-w-0 truncate max-md:line-clamp-2 max-md:text-sm max-md:whitespace-normal',
+            'min-w-0 truncate text-xs leading-[1.4] max-md:line-clamp-2 max-md:text-sm max-md:whitespace-normal',
             unread ? 'text-foreground font-semibold' : 'text-muted-foreground',
           )}
         >
@@ -98,7 +98,7 @@ export function ConversationRow({
         </span>
         <span
           className={cn(
-            'text-caption flex min-w-0 items-center gap-1',
+            'flex min-w-0 items-center gap-1 text-xs leading-[1.4]',
             assignment === 'none'
               ? 'text-muted-foreground'
               : 'text-tone-lavender-foreground',

@@ -13,22 +13,14 @@ import { useSummaryFormat } from './use-summary-format.ts';
 const KEYS = BROADCASTS_KEYS.editor.summary;
 
 /**
- * The reach notes as the design's tinted callouts (prototype "Before it goes
- * out"): the 24-hour window sky, the recent-broadcast skip butter, the
- * in-automation skip lilac — each a soft card with its icon on a tone disc.
+ * The reach notes (prototype "Before it goes out"): neutral grey cards with
+ * only the icon disc in a tone — the 24-hour window sky, the recent-broadcast
+ * skip butter, the in-automation skip lilac.
  */
 const NOTE_LOOKS = [
-  { icon: Clock, card: 'bg-tone-sky/45', disc: 'bg-tone-sky text-tone-sky-foreground' },
-  {
-    icon: AlertCircle,
-    card: 'bg-tone-butter/45',
-    disc: 'bg-tone-butter text-tone-butter-foreground',
-  },
-  {
-    icon: Zap,
-    card: 'bg-tone-lavender/45',
-    disc: 'bg-tone-lavender text-tone-lavender-foreground',
-  },
+  { icon: Clock, disc: 'bg-tone-sky text-tone-sky-foreground' },
+  { icon: AlertCircle, disc: 'bg-tone-butter text-tone-butter-foreground' },
+  { icon: Zap, disc: 'bg-tone-lavender text-tone-lavender-foreground' },
 ] as const;
 
 /**
@@ -85,7 +77,7 @@ export function SummaryStep({
           </div>
         ))}
       </dl>
-      <ul className="flex flex-col gap-2">
+      <ul className="flex flex-col gap-1.75">
         {notes.map((note, index) => {
           // Without a count the window note is left out: the others keep their looks.
           const look =
@@ -95,10 +87,7 @@ export function SummaryStep({
             <li
               key={note}
               data-slot="summary-note"
-              className={cn(
-                'text-foreground flex items-start gap-2.5 rounded-xl px-3 py-2.5 text-[0.8125rem]',
-                look.card,
-              )}
+              className="text-foreground bg-muted flex items-start gap-2.5 rounded-xl px-3 py-2 text-[0.8125rem] leading-[1.45]"
             >
               <span
                 aria-hidden

@@ -13,36 +13,26 @@ import {
 import { Input } from '@/shared/components/ui/input.tsx';
 import { useConversationCounts } from '@/shared/hooks/useConversationCounts/index.ts';
 import { useLocaleFormat } from '@/shared/hooks/useLocaleFormat/index.ts';
-import { Check, ChevronDown, Search, X } from '@/shared/icons/index.ts';
+import { ChevronDown, Search, X } from '@/shared/icons/index.ts';
 
+import {
+  type FilterTone,
+  TONE_FILTER_CONTENT_CLASS,
+  TONE_FILTER_ITEM_CLASS,
+  ToneCheck,
+  ToneCount,
+  ToneDot,
+} from '../../../shared/components/ToneFilter/index.ts';
 import { INBOX_KEYS, INBOX_NS, INBOX_TEST_IDS } from '../../inbox.constants.ts';
 import { INBOX_FILTERS, type InboxFilter, type InboxSearch } from '../../inbox.search.ts';
 
-/** Each filter's colour (inbox.md › filter menu): dot and count pill. */
-const FILTER_TONE: Record<InboxFilter, { dot: string; pill: string }> = {
-  all: {
-    dot: 'bg-tone-lavender-dot',
-    pill: 'bg-tone-lavender text-tone-lavender-foreground',
-  },
-  unassigned: { dot: 'bg-tone-mint-dot', pill: 'bg-tone-mint text-tone-mint-foreground' },
-  mine: { dot: 'bg-tone-butter-dot', pill: 'bg-tone-butter text-tone-butter-foreground' },
-  unread: { dot: 'bg-tone-blush-dot', pill: 'bg-tone-blush text-tone-blush-foreground' },
+/** Each filter's colour (inbox.md › filter menu): dot and count pill (the prototype's pastel order). */
+const FILTER_TONE: Record<InboxFilter, FilterTone> = {
+  all: 'lavender',
+  unassigned: 'mint',
+  mine: 'butter',
+  unread: 'blush',
 };
-
-/** A filter's count, in its colour. */
-function CountPill({ filter, value }: { filter: InboxFilter; value: string }) {
-  return (
-    <span
-      data-slot="pill"
-      className={cn(
-        'rounded-full px-2 font-mono text-[0.71875rem] leading-5 font-semibold',
-        FILTER_TONE[filter].pill,
-      )}
-    >
-      {value}
-    </span>
-  );
-}
 
 /** How long typing settles before the search lands in the URL (and the query). */
 const SEARCH_SETTLE_MS = 250;
@@ -119,17 +109,11 @@ export function InboxToolbar({
               data-testid={INBOX_TEST_IDS.filter}
               className="bg-card relative min-h-11 min-w-30 justify-start gap-2 rounded-md ps-3.5 pe-2.5 text-[0.84375rem] font-semibold data-[state=open]:[&_svg]:rotate-180"
             >
-              <span
-                aria-hidden="true"
-                className={cn(
-                  'size-2 shrink-0 rounded-full',
-                  FILTER_TONE[search.filter].dot,
-                )}
-              />
+              <ToneDot tone={FILTER_TONE[search.filter]} />
               <span>{current}</span>
               {currentCount === undefined ? null : (
-                <CountPill
-                  filter={search.filter}
+                <ToneCount
+                  tone={FILTER_TONE[search.filter]}
                   value={countText(search.filter, currentCount)}
                 />
               )}
@@ -154,7 +138,7 @@ export function InboxToolbar({
           <DropdownMenuContent
             align="start"
             aria-label={t(INBOX_KEYS.toolbar.filterMenu)}
-            className="min-w-52 rounded-2xl p-1.5"
+            className={TONE_FILTER_CONTENT_CLASS}
           >
             <DropdownMenuRadioGroup
               value={search.filter}
@@ -165,29 +149,17 @@ export function InboxToolbar({
                   key={filter}
                   value={filter}
                   data-testid={`inbox-filter-${filter}`}
-                  className="data-[state=checked]:ring-foreground min-h-9 gap-2.5 rounded-xl ps-3 pe-3 text-[0.84375rem] font-semibold data-[state=checked]:ring-[1.5px] data-[state=checked]:ring-inset [&>span:first-child]:hidden"
+                  className={TONE_FILTER_ITEM_CLASS}
                 >
-                  <span
-                    aria-hidden="true"
-                    className={cn(
-                      'size-2 shrink-0 rounded-full',
-                      FILTER_TONE[filter].dot,
-                    )}
-                  />
+                  <ToneDot tone={FILTER_TONE[filter]} />
                   <span className="flex-1">{t(INBOX_KEYS.filters[filter])}</span>
                   {countOf[filter] === undefined ? null : (
-                    <CountPill
-                      filter={filter}
+                    <ToneCount
+                      tone={FILTER_TONE[filter]}
                       value={countText(filter, countOf[filter] ?? 0)}
                     />
                   )}
-                  <Check
-                    aria-hidden
-                    className={cn(
-                      'size-3.5',
-                      search.filter === filter ? 'opacity-100' : 'opacity-0',
-                    )}
-                  />
+                  <ToneCheck on={search.filter === filter} />
                 </DropdownMenuRadioItem>
               ))}
             </DropdownMenuRadioGroup>

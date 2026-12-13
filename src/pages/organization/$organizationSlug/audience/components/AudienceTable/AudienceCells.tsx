@@ -23,6 +23,16 @@ const CELLS = AUDIENCE_KEYS.cells;
 const AVATAR_TILE =
   '[&_[data-slot=avatar-fallback]]:rounded-sm [&_[data-slot=avatar]]:rounded-sm';
 
+/** A phone card's avatar: the prototype's 40px tile (`avm`), the initial a size up. */
+const PHONE_AVATAR = 'max-md:size-10 max-md:[&_[data-slot=avatar-fallback]]:text-body';
+
+/** The prototype tilts the phone cards' avatars, alternately 4° and −5°. */
+function phoneTilt(id: string): string {
+  return (id.codePointAt(id.length - 1) ?? 0) % 2
+    ? 'max-md:rotate-4'
+    : 'max-md:-rotate-5';
+}
+
 /** A quiet value: "Not shared", "None", "Not set". */
 export function Faint({ text }: { text: string }) {
   return <span className="text-muted-foreground">{text}</span>;
@@ -43,7 +53,7 @@ export function ContactCell({ contact }: { contact: Contact }) {
         tone={toneForLabel(contact.id)}
         size="cell"
         src={contact.profile_picture_url}
-        className={AVATAR_TILE}
+        className={cn(AVATAR_TILE, PHONE_AVATAR, phoneTilt(contact.id))}
       />
       <div className="min-w-0">
         <p className="truncate font-semibold">{handle}</p>

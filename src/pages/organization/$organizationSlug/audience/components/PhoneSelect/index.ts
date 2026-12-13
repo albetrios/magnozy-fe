@@ -1,3 +1,4 @@
+export { usePhoneSelectState } from './phone-select-context.ts';
 export {
   PhoneSelectBar,
   PhoneSelectBox,

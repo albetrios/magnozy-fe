@@ -11,6 +11,7 @@ import {
   AUDIENCE_KEYS,
   AUDIENCE_NS,
   AUDIENCE_TEST_IDS,
+  AUDIENCE_TOOL_TILE_CLASS,
   audienceColumnTestId,
 } from '../../audience.constants.ts';
 import { isColumnVisible } from '../AudienceTable/index.ts';
@@ -59,7 +60,7 @@ export function ColumnsPicker({
           aria-label={t(AUDIENCE_KEYS.toolbar.columns)}
           title={t(AUDIENCE_KEYS.toolbar.columns)}
           data-testid={AUDIENCE_TEST_IDS.columns}
-          className="max-md:hidden"
+          className={cn(AUDIENCE_TOOL_TILE_CLASS, 'max-md:hidden')}
         >
           <Columns aria-hidden />
         </Button>

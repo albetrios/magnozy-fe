@@ -74,8 +74,11 @@ export function CreatePropertyDialog({
         className="sm:max-w-108"
       >
         <form onSubmit={submit} noValidate className="flex flex-col gap-4">
-          <ResponsiveDialogTitle>{t(KEYS.title)}</ResponsiveDialogTitle>
-          <ResponsiveDialogDescription>{t(KEYS.sub)}</ResponsiveDialogDescription>
+          {/* Title and description sit together (prototype: 4px apart, not the form's 16). */}
+          <div className="flex flex-col gap-1">
+            <ResponsiveDialogTitle>{t(KEYS.title)}</ResponsiveDialogTitle>
+            <ResponsiveDialogDescription>{t(KEYS.sub)}</ResponsiveDialogDescription>
+          </div>
           <ResponsiveDialogBody className="flex flex-col gap-4">
             <div className="flex flex-col gap-1.5">
               <Label htmlFor="audience-property-name">{t(KEYS.name)}</Label>
@@ -145,13 +148,19 @@ export function CreatePropertyDialog({
             ) : null}
           </ResponsiveDialogBody>
           <ResponsiveDialogFooter className="max-sm:grid max-sm:grid-cols-2">
-            <Button type="button" variant="outline" onClick={() => close(false)}>
+            <Button
+              type="button"
+              variant="outline"
+              className="max-sm:h-12"
+              onClick={() => close(false)}
+            >
               {t(KEYS.cancel)}
             </Button>
             <Button
               type="submit"
               isLoading={busy}
               data-testid={AUDIENCE_TEST_IDS.propertySubmit}
+              className="max-sm:h-12"
             >
               {t(KEYS.create)}
             </Button>

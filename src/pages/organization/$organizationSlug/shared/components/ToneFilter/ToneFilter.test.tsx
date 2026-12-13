@@ -13,7 +13,7 @@ describe('ToneFilter pieces', () => {
       </>,
     );
     expect(screen.getByText('4')).toHaveClass('bg-tone-butter');
-    expect(container.querySelector('.bg-tone-mint-dot')).not.toBeNull();
+    expect(container.querySelector('.bg-tone-mint')).not.toBeNull();
     expect(container.querySelector('svg')).toHaveClass('opacity-0');
   });
 });

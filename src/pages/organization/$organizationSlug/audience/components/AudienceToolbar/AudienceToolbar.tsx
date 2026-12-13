@@ -27,6 +27,7 @@ import {
   AUDIENCE_KEYS,
   AUDIENCE_NS,
   AUDIENCE_TEST_IDS,
+  AUDIENCE_TOOL_TILE_CLASS,
 } from '../../audience.constants.ts';
 import {
   AUDIENCE_SORTS,
@@ -116,7 +117,7 @@ export function AudienceToolbar({
             aria-label={`${t(AUDIENCE_KEYS.toolbar.sort)}: ${t(AUDIENCE_KEYS.sorts[search.sort])}`}
             title={t(AUDIENCE_KEYS.toolbar.sort)}
             data-testid={AUDIENCE_TEST_IDS.sort}
-            className="max-md:hidden"
+            className={cn(AUDIENCE_TOOL_TILE_CLASS, 'max-md:hidden')}
           >
             <ArrowUpDown aria-hidden />
           </Button>
@@ -151,7 +152,7 @@ export function AudienceToolbar({
           aria-label={t(AUDIENCE_KEYS.toolbar.search)}
           title={t(AUDIENCE_KEYS.toolbar.searchHint)}
           data-testid={AUDIENCE_TEST_IDS.search}
-          className="min-h-10 rounded-xl ps-9 pe-9"
+          className="min-h-11 rounded-xl ps-9 pe-9"
         />
         {draft ? (
           <Button
@@ -177,6 +178,7 @@ export function AudienceToolbar({
         aria-label={t(AUDIENCE_KEYS.toolbar.export)}
         title={t(AUDIENCE_KEYS.toolbar.export)}
         data-testid={AUDIENCE_TEST_IDS.export}
+        className={AUDIENCE_TOOL_TILE_CLASS}
         isLoading={exporting}
         onClick={onExport}
       >
@@ -190,6 +192,7 @@ export function AudienceToolbar({
             size="icon-lg"
             aria-label={t(AUDIENCE_KEYS.toolbar.more)}
             data-testid={AUDIENCE_TEST_IDS.more}
+            className={AUDIENCE_TOOL_TILE_CLASS}
           >
             <MoreHorizontal aria-hidden />
           </Button>

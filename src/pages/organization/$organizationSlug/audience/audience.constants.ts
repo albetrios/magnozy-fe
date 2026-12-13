@@ -386,7 +386,6 @@ export const AUDIENCE_KEYS = {
     paused: {
       label: 'contact.paused.label',
       on: 'contact.paused.on',
-      off: 'contact.paused.off',
     },
     actions: {
       openChat: 'contact.actions.openChat',
@@ -468,3 +467,6 @@ export function audienceColumnTestId(column: string): string {
 export function audienceTagTestId(tag: string): string {
   return `audience-tag-${tag}`;
 }
+
+/** The toolbar's icon tiles (prototype `data-fw-iconsel`: 44px, 12px corners). */
+export const AUDIENCE_TOOL_TILE_CLASS = 'size-11 rounded-xl';

@@ -1,6 +1,7 @@
 import { act, fireEvent, screen } from '@testing-library/react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
+import type * as NotifyModule from '@/shared/notify/index.ts';
 import { useOrganizationStore } from '@/shared/store/useOrganizationStore/index.ts';
 import { renderWithProviders } from '@/tests/utils/renderWithProviders.tsx';
 
@@ -23,6 +24,12 @@ const api = vi.hoisted(() => ({
   cancelBroadcast: vi.fn(),
 }));
 vi.mock('../../broadcasts-api.ts', () => api);
+
+const toast = vi.hoisted(() => ({ error: vi.fn() }));
+vi.mock('@/shared/notify/index.ts', async (importOriginal) => {
+  const actual = await importOriginal<typeof NotifyModule>();
+  return { ...actual, notify: { ...actual.notify, error: toast.error } };
+});
 
 function renderEditor(onClose = vi.fn()) {
   renderWithProviders(
@@ -57,6 +64,17 @@ describe('BroadcastEditor', () => {
     expect(alerts.map((alert) => alert.textContent)).toContain(
       'Give the broadcast a name.',
     );
+  });
+
+  it.each([
+    ['Send now', 'broadcast-editor-submit'],
+    ['Save draft', 'broadcast-editor-save-draft'],
+  ])('toasts the first error when %s fails without a name', async (_label, testId) => {
+    toast.error.mockClear();
+    renderEditor();
+    fireEvent.click(await screen.findByTestId(testId));
+    expect(toast.error).toHaveBeenCalledWith('Give the broadcast a name.');
+    expect(api.createBroadcast).not.toHaveBeenCalled();
   });
 
   it('saves a named draft and closes', async () => {

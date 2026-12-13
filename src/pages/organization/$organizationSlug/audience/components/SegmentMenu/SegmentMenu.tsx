@@ -2,15 +2,10 @@ import { useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
 import { ConfirmDialog } from '@/shared/components/ConfirmDialog/index.ts';
-import { Button } from '@/shared/components/ui/button.tsx';
-import { Trash, X } from '@/shared/icons/index.ts';
+import { Trash } from '@/shared/icons/index.ts';
 import { notify } from '@/shared/notify/index.ts';
 
-import {
-  AUDIENCE_KEYS,
-  AUDIENCE_NS,
-  AUDIENCE_TEST_IDS,
-} from '../../audience.constants.ts';
+import { AUDIENCE_KEYS, AUDIENCE_NS } from '../../audience.constants.ts';
 import type { AudienceSearch } from '../../audience.search.ts';
 import type { AudienceRule } from '../../shared/audience-filters.ts';
 import { type AudienceSegment, sameRules } from '../../shared/audience-segments.ts';
@@ -113,7 +108,11 @@ export function SegmentMenu({
   return (
     <div className="flex min-w-0 items-center max-md:flex-1">
       <SegmentDropdown
-        joined={value !== ALL_SEGMENT}
+        clear={
+          value === ALL_SEGMENT
+            ? undefined
+            : { label: t(AUDIENCE_KEYS.segments.clear), onClick: () => onRulesChange([]) }
+        }
         options={options}
         value={value}
         customLabel={t(AUDIENCE_KEYS.segments.custom)}
@@ -126,20 +125,6 @@ export function SegmentMenu({
         onRename={writerActive ? () => setNaming('rename') : null}
         onDelete={writerActive ? () => setDeleting(writerActive) : null}
       />
-      {value === ALL_SEGMENT ? null : (
-        <Button
-          type="button"
-          variant="outline"
-          size="icon"
-          className="min-h-10 rounded-s-none rounded-e-xl border-s-0"
-          aria-label={t(AUDIENCE_KEYS.segments.clear)}
-          title={t(AUDIENCE_KEYS.segments.clear)}
-          data-testid={AUDIENCE_TEST_IDS.segmentClear}
-          onClick={() => onRulesChange([])}
-        >
-          <X aria-hidden />
-        </Button>
-      )}
       <SegmentNameDialog
         mode={naming}
         initialName={naming === 'rename' ? (active?.name ?? '') : ''}

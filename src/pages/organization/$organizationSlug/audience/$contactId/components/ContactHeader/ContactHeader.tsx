@@ -29,7 +29,7 @@ export function ContactHeader({
 }: {
   contact: ContactDetail;
   handle: string;
-  /** The phone sheet's × (the desktop drawer brings its own). */
+  /** The header's bordered × (phone and desktop; prototype). */
   onClose?: () => void;
 }) {
   const { t } = useTranslation(AUDIENCE_NS);
@@ -71,7 +71,7 @@ export function ContactHeader({
           size="icon"
           aria-label={t(AUDIENCE_KEYS.contact.close)}
           onClick={onClose}
-          className="ms-auto flex-none md:hidden"
+          className="ms-auto flex-none"
         >
           <X aria-hidden />
         </Button>

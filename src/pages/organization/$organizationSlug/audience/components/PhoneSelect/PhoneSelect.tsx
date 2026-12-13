@@ -1,4 +1,4 @@
-import { createContext, type ReactNode, use } from 'react';
+import { type ReactNode, use } from 'react';
 import { useTranslation } from 'react-i18next';
 
 import { cn } from '@/lib/utils.ts';
@@ -11,25 +11,11 @@ import {
   AUDIENCE_TEST_IDS,
 } from '../../audience.constants.ts';
 import type { Contact } from '../../shared/audience-contracts.ts';
+import { PhoneSelectContext, type PhoneSelection } from './phone-select-context.ts';
 import type { usePhoneSelection } from './usePhoneSelection.ts';
 
 /** What the phone selection hook gives. */
 type PhoneSelectionState = ReturnType<typeof usePhoneSelection>;
-
-/**
- * Phone Select mode (audience.md › Mobile behaviour): the shared DataTable
- * selects only from md up, so on phones the audience keeps its own selection
- * — a Select / Done toggle, a box on each card, and a floating bar.
- */
-interface PhoneSelection {
-  active: boolean;
-  selected: ReadonlySet<string>;
-}
-
-const PhoneSelectContext = createContext<PhoneSelection>({
-  active: false,
-  selected: new Set(),
-});
 
 /** Gives the cards the phone selection. */
 export function PhoneSelectProvider({
@@ -90,8 +76,9 @@ export function PhoneSelectHeader({
         aria-pressed={active}
         data-testid={AUDIENCE_TEST_IDS.selectToggle}
         className={cn(
-          'min-h-10 rounded-xl px-4 font-semibold',
-          active && 'bg-night text-night-foreground',
+          // Prototype: a 44px card button with the ink edge and the hard shadow.
+          'border-hard min-h-11 rounded-xl border-[1.5px] px-4 font-bold shadow-(--elevation-hard)',
+          active ? 'bg-night text-night-foreground' : 'bg-card',
         )}
         onClick={onToggle}
       >

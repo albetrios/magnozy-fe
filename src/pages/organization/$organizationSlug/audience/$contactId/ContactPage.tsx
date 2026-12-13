@@ -85,23 +85,26 @@ function ContactBody({
         </p>
       )}
       <ContactDetails contact={contact} />
-      <div className="flex items-center justify-between gap-3 px-1">
-        <Label htmlFor="contact-paused" className="text-body font-normal">
-          {t(contact.is_automations_paused ? KEYS.paused.on : KEYS.paused.off)}
-        </Label>
-        <Switch
-          id="contact-paused"
-          // On = automations can message them (the line beside it says so); off
-          // pauses them for this contact.
-          checked={!contact.is_automations_paused}
-          disabled={!canWrite || update.isPending}
-          title={t(KEYS.paused.label)}
-          data-testid={CONTACT_TEST_IDS.paused}
-          onCheckedChange={(checked) =>
-            update.mutate({ is_automations_paused: !checked })
-          }
-        />
-      </div>
+      {/* The prototype has no per-contact pause (Take in the Inbox is how a chat
+          stops the automations). A contact paused elsewhere (the API) still shows
+          the line here, with the switch that lets automations message them again. */}
+      {contact.is_automations_paused ? (
+        <div className="flex items-center justify-between gap-3 px-1">
+          <Label htmlFor="contact-paused" className="text-body font-normal">
+            {t(KEYS.paused.on)}
+          </Label>
+          <Switch
+            id="contact-paused"
+            checked={false}
+            disabled={!canWrite || update.isPending}
+            title={t(KEYS.paused.label)}
+            data-testid={CONTACT_TEST_IDS.paused}
+            onCheckedChange={(checked) => {
+              if (checked) update.mutate({ is_automations_paused: false });
+            }}
+          />
+        </div>
+      ) : null}
       <ContactTags
         tags={contact.tags}
         tagTones={tagTones}
@@ -200,7 +203,8 @@ export function ContactPage() {
       }}
     >
       <ResponsiveDrawerContent
-        closeLabel={t(KEYS.close)}
+        // The loaded header draws its own bordered × (prototype); until then, the drawer's.
+        closeLabel={contact ? undefined : t(KEYS.close)}
         aria-label={handle ? t(KEYS.aria, { handle }) : undefined}
         data-testid={CONTACT_TEST_IDS.page}
         // Focus the sheet itself, not its first control (the copy button lit

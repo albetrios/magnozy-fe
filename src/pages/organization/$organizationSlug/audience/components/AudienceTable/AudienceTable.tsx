@@ -21,6 +21,7 @@ import type {
   ContactTag,
 } from '../../shared/audience-contracts.ts';
 import { normalizeTag } from '../../shared/audience-tags.ts';
+import { usePhoneSelectState } from '../PhoneSelect/index.ts';
 import {
   audienceColumns,
   isColumnVisible,
@@ -149,6 +150,7 @@ export function AudienceTable({
 }) {
   const { t } = useTranslation(AUDIENCE_NS);
   const { formatNumber } = useLocaleFormat();
+  const phonePicks = usePhoneSelectState();
   const columns = useMemo(
     () =>
       orderColumns(
@@ -233,6 +235,10 @@ export function AudienceTable({
       bulkSlot={bulkSlot}
       onRowClick={(row) => onOpen(row.original)}
       isRowActive={(row) => row.original.id === activeId}
+      // Phone Select mode keeps its own picks (the table's selection is desktop-only).
+      isRowSelected={
+        phonePicks.active ? (row) => phonePicks.selected.has(row.original.id) : undefined
+      }
       empty={empty}
       countLabel={countLabel}
       hasNextPage={hasNextPage}
