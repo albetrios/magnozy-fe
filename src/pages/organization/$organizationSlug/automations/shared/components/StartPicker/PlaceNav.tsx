@@ -2,9 +2,8 @@ import { useEffect, useRef } from 'react';
 import { useTranslation } from 'react-i18next';
 
 import { cn } from '@/lib/utils.ts';
-import { TONE_CLASSES } from '@/shared/app/app-tones.ts';
 
-import { type Place, PLACE_LOOK, PLACES } from '../../start-catalog.ts';
+import { type Place, PLACE_LOOK, placeFill, PLACES } from '../../start-catalog.ts';
 import {
   AUTOMATIONS_NS,
   START_PICKER_KEYS as KEYS,
@@ -52,7 +51,8 @@ export function PlaceNav({ place, panelId, onPlace }: PlaceNavProps) {
       className="border-border flex flex-none [scrollbar-width:none] gap-1.5 overflow-auto border-b px-4 py-2 md:w-51 md:flex-col md:gap-0.5 md:border-e md:border-b-0 md:px-2 md:py-3"
     >
       {PLACES.map((value) => {
-        const { icon: Icon, tone } = PLACE_LOOK[value];
+        const { icon: Icon } = PLACE_LOOK[value];
+        const fill = placeFill(value);
         const isSelected = value === place;
         return (
           <button
@@ -70,7 +70,7 @@ export function PlaceNav({ place, panelId, onPlace }: PlaceNavProps) {
               'flex min-h-11 flex-none items-center gap-2.5 rounded-full border-[1.5px] px-3 py-1 text-[0.84375rem] font-bold whitespace-nowrap transition-colors md:min-h-10 md:w-full md:rounded-xl md:border-transparent md:p-2',
               isSelected
                 ? // The picked place: its pastel at 55% over the card, so its own tile still stands out.
-                  cn('border-hard md:border-hard text-hard', TONE_CLASSES[tone].active)
+                  cn('border-hard md:border-hard text-hard', fill.active)
                 : 'border-border hover:bg-muted',
             )}
           >
@@ -78,7 +78,7 @@ export function PlaceNav({ place, panelId, onPlace }: PlaceNavProps) {
               aria-hidden
               className={cn(
                 'text-hard flex size-6.5 flex-none items-center justify-center rounded-sm md:size-7.5',
-                TONE_CLASSES[tone].bg,
+                fill.bg,
               )}
             >
               <Icon className="size-3.75" />
@@ -89,8 +89,10 @@ export function PlaceNav({ place, panelId, onPlace }: PlaceNavProps) {
             <span
               data-slot="pill"
               className={cn(
-                'hidden rounded-full px-1.5 font-mono text-[0.6875rem] md:inline',
-                isSelected ? 'bg-foreground/12' : 'bg-muted text-muted-foreground',
+                // The prototype's count pill (fwCountStyle): 20px high, 8px inline padding, line2 grey;
+                // the picked row's pill darkens to the ink at 12%.
+                'hidden h-5 min-w-5 flex-none items-center justify-center rounded-full px-2 font-mono text-[0.71875rem] leading-none font-semibold md:inline-flex',
+                isSelected ? 'bg-hard/12 text-hard' : 'bg-hard/6 text-muted-foreground',
               )}
             >
               {scratchCount(value)}

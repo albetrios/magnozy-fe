@@ -55,7 +55,7 @@ export function BuilderHeader({
       <span
         aria-hidden
         className={cn(
-          'flex size-12 flex-none -rotate-5 items-center justify-center rounded-2xl max-md:hidden',
+          'flex size-12 flex-none -rotate-5 items-center justify-center rounded-lg max-md:hidden',
           TONE_CLASSES[tone].surface,
         )}
       >

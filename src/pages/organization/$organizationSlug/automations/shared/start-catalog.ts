@@ -1,4 +1,5 @@
 import type { Tone } from '@/shared/api/app/app-schema.ts';
+import { TONE_CLASSES, type ToneClasses } from '@/shared/app/app-tones.ts';
 import {
   ArrowRight,
   BrushCleaning,
@@ -45,6 +46,22 @@ export const PLACE_LOOK: Record<Place, { icon: Icon; tone: Tone }> = {
   dms: { icon: Mail, tone: 'mint' },
   other: { icon: Tag, tone: 'plum' },
 };
+
+/** The fills a place's sticker and picked tab paint with. */
+export type PlaceFill = Pick<ToneClasses, 'bg' | 'active'>;
+
+/**
+ * "Other" is the prototype's lilac-grey (#E4DDF7), a pastel no tag tone carries: it has its
+ * own token (`tone-lilac`) so the plum tag colour stays as it is.
+ */
+const PLACE_FILL_OVERRIDE: Partial<Record<Place, PlaceFill>> = {
+  other: { bg: 'bg-tone-lilac', active: 'data-[selected=true]:bg-tone-lilac/55' },
+};
+
+/** Pure: the fills of a place's sticker — its tone's, or the place's own pastel. */
+export function placeFill(place: Place): PlaceFill {
+  return PLACE_FILL_OVERRIDE[place] ?? TONE_CLASSES[PLACE_LOOK[place].tone];
+}
 
 /** Places that show a note under their header. */
 export const PLACES_WITH_NOTE = [

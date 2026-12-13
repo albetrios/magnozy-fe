@@ -1,7 +1,8 @@
-import { type ReactNode, type RefObject, useRef, useState } from 'react';
+import { type ReactNode, type RefObject, useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
 import { Button } from '@/shared/components/ui/button.tsx';
+import { markOpenFocus } from '@/shared/components/ui/initial-focus.ts';
 import type { AppIcon } from '@/shared/icons/index.ts';
 
 import {
@@ -135,6 +136,25 @@ function PlainConfirmDialog({
   const busyRef = useRef(false);
   const cancelRef = useRef<HTMLButtonElement>(null);
   const acceptRef = useRef<HTMLButtonElement>(null);
+
+  // A confirm that turns into the next one while it stays open (go live answered "can't go
+  // live yet") is a new confirm to the user: once the write settles, its initial focus moves
+  // to the new action and rings it (D174), as a fresh open would. Radix fires no second
+  // open-autofocus, and the action it had focused was disabled while busy.
+  const shownTitleRef = useRef<string | null>(null);
+  useEffect(() => {
+    if (!open) {
+      shownTitleRef.current = null;
+      return;
+    }
+    if (busy) return;
+    const previous = shownTitleRef.current;
+    shownTitleRef.current = title;
+    if (previous === null || previous === title) return;
+    const target = (destructive ? cancelRef : acceptRef).current;
+    markOpenFocus(target);
+    target?.focus({ preventScroll: true });
+  }, [open, busy, title, destructive]);
 
   // Every exit — Cancel, the backdrop, Esc, a drag — is held while the write runs.
   const dismiss = () => {

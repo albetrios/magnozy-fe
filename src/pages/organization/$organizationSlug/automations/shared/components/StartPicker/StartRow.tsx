@@ -4,7 +4,7 @@ import { cn } from '@/lib/utils.ts';
 import { TONE_CLASSES } from '@/shared/app/app-tones.ts';
 import { ChevronRight } from '@/shared/icons/index.ts';
 
-import { PLACE_LOOK, type StartOption } from '../../start-catalog.ts';
+import { placeFill, type StartOption } from '../../start-catalog.ts';
 import {
   AUTOMATIONS_NS,
   ROW_RISE_DELAYS,
@@ -50,7 +50,7 @@ export function StartRow({ option, index, onPick }: StartRowProps) {
           index % 2 === 0 ? '-rotate-5' : 'rotate-4',
           // The prototype's stickers carry the ink (#1E1730) on the full pastel, never a tinted glyph.
           'text-hard',
-          TONE_CLASSES[option.tone ?? PLACE_LOOK[option.place].tone].bg,
+          option.tone ? TONE_CLASSES[option.tone].bg : placeFill(option.place).bg,
         )}
       >
         <Icon className="size-4" />

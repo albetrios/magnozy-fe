@@ -100,7 +100,8 @@ export function valuesFromSeed(seed: StartSeed, copy: SeedCopy): BuilderValues {
     // Starter questions match exactly (new-automation.md › What picking does).
     keywordMode: seed.starterQuestions ? 'exact' : 'similar',
     starterQuestions: seed.starterQuestions ? copy.starterQuestions : [],
-    publicReplyOn: isComment,
+    // The prototype keeps "Reply under their comment" off on a fresh draft (H:6869), lines prefilled.
+    publicReplyOn: false,
     publicReplies: isComment ? copy.publicReplies : [],
     helloOn: seed.hello,
     helloText: copy.helloText,

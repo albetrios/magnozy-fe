@@ -220,6 +220,23 @@
   --color-success-tint: oklch(0.943 0.04 160.1);
   --color-count-live: oklch(0.887 0.046 296.6);
   --color-count-unread: oklch(0.701 0.2 6.6);
+  /* The builder phone preview's mock Instagram artwork: the post-tile / inbox-avatar
+     gradient stops (prototype TILE_GRADS, H:5019) and Instagram's link blue (#3897f0). */
+  --color-instagram-blue: #3897f0;
+  --color-tile-violet: #8b6bff;
+  --color-tile-orchid: #c56bff;
+  --color-tile-pink: #ff6bb3;
+  --color-tile-tangerine: #ff9a5c;
+  --color-tile-cornflower: #5b8bff;
+  --color-tile-cyan: #6bd5ff;
+  --color-tile-jade: #1fbf87;
+  --color-tile-mint: #7be0a8;
+  --color-tile-apricot: #ffb15c;
+  --color-tile-coral: #ff7a7a;
+  --color-tile-amethyst: #a06bff;
+  --color-tile-rose: #ff6b9d;
+  --color-tile-teal: #3ec6c9;
+  --color-tile-bubblegum: #ff8fb3;
   --color-count-foreground: oklch(0.227 0.048 295.2);
   --color-status-paused: oklch(0.834 0.158 89);
   --color-link: oklch(0.372 0.154 285);
@@ -264,6 +281,8 @@
   --color-tone-peach-foreground: oklch(0.4 0.1 50);
   --color-tone-peach-border: oklch(0.84 0.07 55);
   --color-tone-peach-dot: oklch(0.72 0.12 55);
+  /* The design's lilac-grey sticker (#E4DDF7 — the new-automation "Other" place). */
+  --color-tone-lilac: oklch(0.911 0.036 298);
   --color-tone-plum: oklch(0.925 0.04 330);
   --color-tone-plum-foreground: oklch(0.38 0.1 330);
   --color-tone-plum-border: oklch(0.83 0.06 330);
@@ -622,6 +641,22 @@
 /* ── Dark mode overrides via .dark class ── */
 .dark {
   --tone-edge-ink: 15%;
+  /* The preview's mock artwork, a step deeper on the dark phone; Instagram's dark link blue. */
+  --color-instagram-blue: #4cb5f9;
+  --color-tile-violet: color-mix(in oklch, #8b6bff 82%, black);
+  --color-tile-orchid: color-mix(in oklch, #c56bff 82%, black);
+  --color-tile-pink: color-mix(in oklch, #ff6bb3 82%, black);
+  --color-tile-tangerine: color-mix(in oklch, #ff9a5c 82%, black);
+  --color-tile-cornflower: color-mix(in oklch, #5b8bff 82%, black);
+  --color-tile-cyan: color-mix(in oklch, #6bd5ff 82%, black);
+  --color-tile-jade: color-mix(in oklch, #1fbf87 82%, black);
+  --color-tile-mint: color-mix(in oklch, #7be0a8 82%, black);
+  --color-tile-apricot: color-mix(in oklch, #ffb15c 82%, black);
+  --color-tile-coral: color-mix(in oklch, #ff7a7a 82%, black);
+  --color-tile-amethyst: color-mix(in oklch, #a06bff 82%, black);
+  --color-tile-rose: color-mix(in oklch, #ff6b9d 82%, black);
+  --color-tile-teal: color-mix(in oklch, #3ec6c9 82%, black);
+  --color-tile-bubblegum: color-mix(in oklch, #ff8fb3 82%, black);
   --color-background: oklch(0.145 0 0);
   --color-foreground: oklch(0.985 0 0);
   --color-card: oklch(0.205 0 0);
@@ -713,6 +748,7 @@
   --color-tone-peach: oklch(0.26 0.032 55);
   --color-tone-peach-foreground: oklch(0.845 0.075 50);
   --color-tone-peach-border: oklch(0.4 0.056 55);
+  --color-tone-lilac: oklch(0.27 0.03 298);
   --color-tone-plum: oklch(0.265 0.028 330);
   --color-tone-plum-foreground: oklch(0.855 0.075 330);
   --color-tone-plum-border: oklch(0.4 0.048 330);
@@ -812,6 +848,8 @@
   --color-tone-sky-foreground: oklch(0.39 0.135 262.9);
   /* The design's peach sticker (#FFD3A8 — the new-automation "Ad" tile). */
   --color-tone-peach: oklch(0.894 0.075 66);
+  /* The design's lilac-grey sticker (#E4DDF7 — the new-automation "Other" place). */
+  --color-tone-lilac: oklch(0.911 0.036 298);
   /* Product accents the shell and lists draw (semantic names, no hex in TSX). */
   --color-switch-on: oklch(0.638 0.147 156.9);
   --color-success-tint: oklch(0.943 0.04 160.1);
@@ -918,6 +956,7 @@
     --color-tone-sky-foreground: oklch(0.879 0.06 257.8);
     --color-tone-peach: oklch(0.3 0.05 66);
     --color-tone-peach-foreground: oklch(0.894 0.075 66);
+    --color-tone-lilac: oklch(0.3 0.04 298);
     --color-success-tint: oklch(0.3 0.045 158);
     --color-link: oklch(0.908 0.051 297.7);
     --color-link-hover: oklch(0.834 0.093 295.4);

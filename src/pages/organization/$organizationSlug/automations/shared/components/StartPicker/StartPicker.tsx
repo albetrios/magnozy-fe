@@ -2,7 +2,6 @@ import { type KeyboardEvent, useId, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
 import { cn } from '@/lib/utils.ts';
-import { TONE_CLASSES } from '@/shared/app/app-tones.ts';
 import {
   BottomSheet,
   BottomSheetContent,
@@ -14,6 +13,7 @@ import { AlertCircle, Search, X } from '@/shared/icons/index.ts';
 import {
   type Place,
   PLACE_LOOK,
+  placeFill,
   PLACES_WITH_NOTE,
   START_OPTIONS,
   type StartOption,
@@ -221,7 +221,7 @@ function PlacePane({
   onPick: (option: StartOption) => void;
 }) {
   const { t } = useTranslation(AUTOMATIONS_NS);
-  const { icon: Icon, tone } = PLACE_LOOK[place];
+  const { icon: Icon } = PLACE_LOOK[place];
   const options = START_OPTIONS.filter((option) => option.place === place);
   const recipes = options.filter((option) => option.kind === 'recipe');
   const scratch = options.filter((option) => option.kind === 'scratch');
@@ -233,7 +233,7 @@ function PlacePane({
           aria-hidden
           className={cn(
             'text-hard flex size-10 flex-none -rotate-4 items-center justify-center rounded-md',
-            TONE_CLASSES[tone].bg,
+            placeFill(place).bg,
           )}
         >
           <Icon className="size-4.5" />
@@ -297,7 +297,7 @@ function SearchResults({
             aria-hidden
             className={cn(
               'border-hard/20 size-2.75 translate-y-px rounded-[calc(var(--radius-xs)*0.66)] border',
-              TONE_CLASSES[PLACE_LOOK[group.place].tone].bg,
+              placeFill(group.place).bg,
             )}
           />
           {t(KEYS.placeTab(group.place))}

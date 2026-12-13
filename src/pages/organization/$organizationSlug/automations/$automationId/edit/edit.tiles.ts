@@ -1,18 +1,17 @@
 /**
- * The soft two-tone gradients of the post tiles, the picked post's media and the phone inbox's
- * avatars — the prototype's `TILE_GRADS` (H:5019: violet, pink→orange, blue→cyan, green→mint,
- * orange→coral, violet→pink, teal→blue, pink→violet), each end a saturated token lifted toward
- * the background so the pair reads pastel, not flat. Use with `bg-linear-to-br`.
+ * The two-tone gradients of the post tiles, the picked post's media and the phone inbox's
+ * avatars — the prototype's `TILE_GRADS` (H:5019), value for value, as the `tile-*` tokens in
+ * `index.css` (mock Instagram media; a step deeper in dark). Use with `bg-linear-to-br`.
  */
 const TILE_GRADIENTS = [
-  'from-[color-mix(in_oklch,var(--color-link-hover)_72%,var(--color-background))] to-[color-mix(in_oklch,var(--color-mark-messenger)_70%,var(--color-background))]',
-  'from-[color-mix(in_oklch,var(--color-count-unread)_88%,var(--color-background))] to-[color-mix(in_oklch,var(--color-warning)_75%,var(--color-background))]',
-  'from-[color-mix(in_oklch,var(--color-mark-facebook)_72%,var(--color-background))] to-[color-mix(in_oklch,var(--color-info)_62%,var(--color-background))]',
-  'from-[color-mix(in_oklch,var(--color-success)_92%,var(--color-background))] to-[color-mix(in_oklch,var(--color-switch-on)_55%,var(--color-background))]',
-  'from-[color-mix(in_oklch,var(--color-warning)_70%,var(--color-background))] to-[color-mix(in_oklch,var(--color-now-indicator)_72%,var(--color-background))]',
-  'from-[color-mix(in_oklch,var(--color-mark-messenger)_70%,var(--color-background))] to-[color-mix(in_oklch,var(--color-mark-instagram)_78%,var(--color-background))]',
-  'from-[color-mix(in_oklch,color-mix(in_oklch,var(--color-success),var(--color-info))_78%,var(--color-background))] to-[color-mix(in_oklch,var(--color-mark-facebook)_72%,var(--color-background))]',
-  'from-[color-mix(in_oklch,var(--color-count-unread)_72%,var(--color-background))] to-[color-mix(in_oklch,var(--color-mark-messenger)_70%,var(--color-background))]',
+  'from-tile-violet to-tile-orchid',
+  'from-tile-pink to-tile-tangerine',
+  'from-tile-cornflower to-tile-cyan',
+  'from-tile-jade to-tile-mint',
+  'from-tile-apricot to-tile-coral',
+  'from-tile-amethyst to-tile-rose',
+  'from-tile-teal to-tile-cornflower',
+  'from-tile-bubblegum to-tile-orchid',
 ] as const;
 
 /** Pure: the gradient of the tile at `index` (the list repeats). */
@@ -22,6 +21,10 @@ export function tileGradient(index: number): string {
 
 /** The commenter's own avatar — warm yellow → peach (`#f6d365 → #fda085`). */
 export const COMMENTER_GRADIENT = 'from-status-paused to-tone-peach-dot';
+
+/** The mock inbox's Instagram blue (`instagram-blue`): the Requests link and the unread dot. */
+export const INSTAGRAM_BLUE_TEXT = 'text-instagram-blue';
+export const INSTAGRAM_BLUE_DOT = 'bg-instagram-blue';
 
 /**
  * The prototype's "this is what the section in view drives" mark (H:826): a dashed purple frame

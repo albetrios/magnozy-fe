@@ -23,6 +23,8 @@ import { BUILDER_KEYS as KEYS, BUILDER_NS } from '../../edit.constants.ts';
 import type { BuilderStep } from '../../edit.rail.ts';
 import {
   COMMENTER_GRADIENT,
+  INSTAGRAM_BLUE_DOT,
+  INSTAGRAM_BLUE_TEXT,
   PREVIEW_FOCUS_MARK,
   tileGradient,
 } from '../../edit.tiles.ts';
@@ -257,7 +259,9 @@ export function InboxScreen({ owner, name, line, marked = false }: InboxScreenPr
       </p>
       <div className="flex items-center justify-between text-[0.8125rem] font-bold">
         <span>{t(KEYS.preview.messagesHeading)}</span>
-        <span className="text-info font-semibold">{t(KEYS.preview.requests)}</span>
+        <span className={cn(INSTAGRAM_BLUE_TEXT, 'font-semibold')}>
+          {t(KEYS.preview.requests)}
+        </span>
       </div>
       <ul className="flex flex-col gap-3">
         <li
@@ -273,7 +277,11 @@ export function InboxScreen({ owner, name, line, marked = false }: InboxScreenPr
             <p className="font-bold">{name}</p>
             <p className="truncate font-semibold">{line}</p>
           </div>
-          <span aria-hidden data-slot="pill" className="bg-info size-2 rounded-full" />
+          <span
+            aria-hidden
+            data-slot="pill"
+            className={cn(INSTAGRAM_BLUE_DOT, 'size-2 rounded-full')}
+          />
         </li>
         {rows.map((row, index) => (
           <li key={row.name} className="flex items-center gap-2.5 opacity-70">

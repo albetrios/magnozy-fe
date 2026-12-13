@@ -34,6 +34,18 @@ import {
   type StatusFilter,
 } from '../../automations.search.ts';
 
+/** The status chip's count — a shimmering stub while the list loads, never a false "0". */
+function StatusCount({ count, loading }: { count: number; loading: boolean }) {
+  if (!loading) return count;
+  return (
+    <span
+      aria-hidden
+      data-slot="pill"
+      className="bg-muted-foreground/25 my-1.5 block h-2 w-2.5 rounded-full motion-safe:animate-pulse"
+    />
+  );
+}
+
 /**
  * Props for the automations control rail: the filter, sort and search values, status
  * counts and the caller's create access.
@@ -44,6 +56,8 @@ export interface ControlRailProps {
   sort: SortValue;
   query: string;
   counts: StatusCounts;
+  /** The list is still loading: the status count is unknown, so its pill shows a skeleton. */
+  loading?: boolean;
   /** Some automation has an open problem — the health control shows a red dot while on Any. */
   hasProblems: boolean;
   /** Owner / Admin / Editor: the rail carries "New automation". */
@@ -98,7 +112,7 @@ const STATUS_LOOK: Record<
  */
 export function ControlRail(props: ControlRailProps) {
   const { t } = useTranslation(AUTOMATIONS_NS);
-  const { status, health, sort, query, counts, hasProblems, canCreate } = props;
+  const { status, health, sort, query, counts, hasProblems, canCreate, loading } = props;
   const statusLabel = t(KEYS.rail.status(status ?? 'all'));
   const healthLabel = t(KEYS.rail.health(health ?? 'any'));
   const sortLabel = t(KEYS.rail.sort(sort));
@@ -145,7 +159,7 @@ export function ControlRail(props: ControlRailProps) {
                   !status && STATUS_LOOK.all.pill,
                 )}
               >
-                {counts[status ?? 'all']}
+                <StatusCount count={counts[status ?? 'all']} loading={loading === true} />
               </span>
               {/* Named by what it shows, then what it does (WCAG 2.5.3). */}
               <span className="sr-only">

@@ -64,7 +64,7 @@ export function ListSkeleton({ label }: { label: string }) {
           className="bg-card flex flex-col gap-4 rounded-3xl border p-4"
         >
           <div className="flex items-center gap-3">
-            <Bar className="size-11 rounded-xl" />
+            <Bar className="size-11 rounded-lg" />
             <span className="flex flex-1 flex-col gap-2">
               <Bar className={cn('h-4 max-w-full rounded-sm', row.name)} />
               <Bar className="h-2.5 w-37.5 max-w-full rounded-sm" />

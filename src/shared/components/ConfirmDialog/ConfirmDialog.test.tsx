@@ -150,6 +150,31 @@ describe('ConfirmDialog', () => {
     await waitFor(() => expect(onOpenChange).toHaveBeenCalledWith(false));
   });
 
+  it('rings the next confirm’s action when it turns into another while open (D174)', async () => {
+    function Chain() {
+      const [step, setStep] = useState<'first' | 'next'>('first');
+      return (
+        <ConfirmDialog
+          {...base}
+          title={step === 'first' ? 'Go live?' : 'Can’t go live yet'}
+          confirmLabel={step === 'first' ? 'Go live' : 'Open in editor'}
+          onOpenChange={(open) => {
+            if (!open) setStep('next');
+          }}
+          onConfirm={vi.fn().mockResolvedValue(undefined)}
+        />
+      );
+    }
+    const user = userEvent.setup();
+    render(<Chain />);
+
+    await user.click(screen.getByTestId('confirm-accept'));
+
+    const next = await screen.findByRole('button', { name: 'Open in editor' });
+    await waitFor(() => expect(next).toHaveFocus());
+    expect(next).toHaveAttribute('data-open-focus');
+  });
+
   it('stays open when confirm rejects (caller surfaces the error)', async () => {
     const onConfirm = vi.fn().mockRejectedValue(new Error('nope'));
     const onOpenChange = vi.fn();

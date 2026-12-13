@@ -168,6 +168,7 @@ export function AutomationsHome({ account, base, access }: AutomationsHomeProps)
         sort={sort}
         query={search.q ?? ''}
         counts={counts}
+        loading={list.isPending}
         hasProblems={problems.length > 0}
         canCreate={access.canCreate}
         onStatus={(status) => setSearch({ status })}

@@ -44,7 +44,8 @@ export function ConnectPage() {
   const connectedCount = useChannelAccounts().accounts.filter(
     (account) => account.status !== 'revoked',
   ).length;
-  const closable = CLOSABLE.has(flow.stage);
+  // No close while the intro is on its way to Meta ("Taking you to Meta…"), as the design.
+  const closable = CLOSABLE.has(flow.stage) && !flow.going;
   const home = `/organization/${slug}/automations`;
 
   const close = () => void navigate({ href: search.from ?? home });
