@@ -96,7 +96,7 @@ export function InboxLayout() {
           <div className="bg-background hidden min-h-0 flex-col justify-center md:flex">
             {noConversations ? (
               <EmptyState
-                tone="blush"
+                tone="lavender"
                 icon={<Inbox />}
                 title={t(INBOX_KEYS.empty.noneTitle)}
                 description={noneBody(t, handle)}
@@ -104,7 +104,7 @@ export function InboxLayout() {
               />
             ) : (
               <EmptyState
-                tone="blush"
+                tone="lavender"
                 icon={<Inbox />}
                 title={t(INBOX_KEYS.empty.pickTitle)}
                 description={t(INBOX_KEYS.empty.pickBody)}

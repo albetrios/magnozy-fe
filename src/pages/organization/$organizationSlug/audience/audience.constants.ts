@@ -8,6 +8,8 @@ export const AUDIENCE_NS = 'audience';
 /** Key paths in the namespace's JSON (generated from `src/locales/en/`; keep in step). */
 export const AUDIENCE_KEYS = {
   title: 'title',
+  /** The table's records noun, lower-case ("All contacts loaded"). */
+  records: 'records',
   toolbar: {
     label: 'toolbar.label',
     search: 'toolbar.search',
@@ -196,7 +198,7 @@ export const AUDIENCE_KEYS = {
     tagPlaceholder: 'bulk.tagPlaceholder',
     add: 'bulk.add',
     removeTag: 'bulk.removeTag',
-    quickTag: 'bulk.quickTag',
+    quickTagLabel: 'bulk.quickTagLabel',
     cancel: 'bulk.cancel',
   },
   confirm: {
@@ -432,6 +434,7 @@ export const AUDIENCE_TEST_IDS = {
   firstPage: 'audience-first-page',
   emptyClear: 'audience-empty-clear',
   tagsDialog: 'audience-tags-dialog',
+  tagsLoading: 'audience-tags-loading',
   tagRenameInput: 'audience-tag-rename-input',
   tagRenameSave: 'audience-tag-rename-save',
   propertyDialog: 'audience-property-dialog',
@@ -440,6 +443,8 @@ export const AUDIENCE_TEST_IDS = {
   propertyOptions: 'audience-property-options',
   propertySubmit: 'audience-property-submit',
   bulkTagDialog: 'audience-bulk-tag-dialog',
+  bulkBarTagInput: 'audience-bulk-bar-tag-input',
+  bulkQuickTag: 'audience-bulk-quick-tag',
   bulkTagInput: 'audience-bulk-tag-input',
   bulkAdd: 'audience-bulk-add',
   bulkRemove: 'audience-bulk-remove',

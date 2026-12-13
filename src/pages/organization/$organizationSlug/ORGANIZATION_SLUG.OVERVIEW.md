@@ -8,11 +8,12 @@ permissions on change. Spec: `docs/reference/routing-and-tenancy.md`.
 
 ## Files
 
-| File                            | Responsibility                                                                  |
-| ------------------------------- | ------------------------------------------------------------------------------- |
-| `organization-slug.route.tsx`   | Route marker — exports `Component` rendering `OrganizationLayout`.              |
-| `organization-slug.manifest.ts` | Manifest — `kind: 'layout'`, children `automations`, `paused` and `forbidden`.  |
-| `OrganizationLayout.tsx`        | Thin wrapper mounting the shared AppLayout (the section bar header + `Outlet`). |
+| File                            | Responsibility                                                                         |
+| ------------------------------- | -------------------------------------------------------------------------------------- |
+| `organization-slug.route.tsx`   | Route marker — exports `Component` rendering `OrganizationLayout`.                     |
+| `organization-slug.manifest.ts` | Manifest — `kind: 'layout'`, children `automations`, `paused` and `forbidden`.         |
+| `OrganizationLayout.tsx`        | Thin wrapper mounting the shared AppLayout (the section bar header + `Outlet`).        |
+| `shared/tag-tones.ts`           | Family-shared tag colours (D121): one tag, one tone in audience, inbox and broadcasts. |
 
 ## Guard chain (routeTree `beforeLoad`)
 

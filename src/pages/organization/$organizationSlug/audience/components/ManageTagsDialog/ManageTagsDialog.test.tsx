@@ -53,4 +53,19 @@ describe('ManageTagsDialog', () => {
     expect(await screen.findByTestId('audience-tag-vip')).toBeInTheDocument();
     expect(screen.queryByTestId('audience-tag-create')).not.toBeInTheDocument();
   });
+
+  it('shows a skeleton while the tags load, never "No tags yet"', async () => {
+    renderWithProviders(
+      <ManageTagsDialog
+        open
+        onOpenChange={vi.fn()}
+        accountId="cha_1"
+        tags={[]}
+        canWrite
+        loading
+      />,
+    );
+    expect(await screen.findByTestId('audience-tags-loading')).toBeInTheDocument();
+    expect(screen.queryByText(/No tags yet/)).not.toBeInTheDocument();
+  });
 });

@@ -1,12 +1,16 @@
+import { useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
 
 import { cn } from '@/lib/utils.ts';
-import { toneForLabel } from '@/shared/app/app-tone-label.ts';
 import { TONE_CLASSES } from '@/shared/app/app-tones.ts';
 import { Mail, Phone, Zap } from '@/shared/icons/index.ts';
 
+import { tagToneMap, toneOfTag } from '../../../../shared/tag-tones.ts';
 import { INBOX_KEYS, INBOX_NS, INBOX_TEST_IDS } from '../../../inbox.constants.ts';
-import { useConversationContact } from '../../../shared/hooks/useInbox/index.ts';
+import {
+  useConversationContact,
+  useTagColors,
+} from '../../../shared/hooks/useInbox/index.ts';
 
 /**
  * The contact strip under the thread header (inbox.md › Contact strip): the
@@ -14,9 +18,17 @@ import { useConversationContact } from '../../../shared/hooks/useInbox/index.ts'
  * {automation}". One wrapping row; two lines on phones. Nothing shows until
  * the contact has loaded, and a failed load leaves the strip out.
  */
-export function ContactStrip({ contactId }: { contactId: string }) {
+export function ContactStrip({
+  contactId,
+  accountId,
+}: {
+  contactId: string;
+  accountId: string;
+}) {
   const { t } = useTranslation(INBOX_NS);
   const contact = useConversationContact(contactId).data;
+  const tagColors = useTagColors(accountId).data;
+  const tagTones = useMemo(() => tagToneMap(tagColors ?? []), [tagColors]);
   if (!contact) return null;
   const reach = contact.email ?? contact.phone;
   const ReachIcon = contact.email ? Mail : Phone;
@@ -35,7 +47,7 @@ export function ContactStrip({ contactId }: { contactId: string }) {
               data-slot="pill"
               className={cn(
                 'inline-flex h-5.5 max-w-32 items-center rounded-full px-2 font-semibold',
-                TONE_CLASSES[toneForLabel(tag)].surface,
+                TONE_CLASSES[toneOfTag(tagTones, tag)].surface,
               )}
             >
               <span className="truncate">{tag}</span>

@@ -128,10 +128,7 @@ export function BroadcastsToolbar({
               {activeCount === null ? null : (
                 <>
                   {' '}
-                  <ToneCount
-                    tone={STATUS_TONE[search.status]}
-                    value={formatNumber(activeCount)}
-                  />
+                  <ToneCount tone="card" value={formatNumber(activeCount)} />
                 </>
               )}
               {/* Named by what it shows, then what it does (WCAG 2.5.3). */}

@@ -11,6 +11,8 @@ import {
   conversationSchema,
   type Message,
   messageSchema,
+  type TagColorEntry,
+  tagColorSchema,
 } from './inbox-contracts.ts';
 
 const CONVERSATIONS_API = `${API_BASE_PATH}/app/social/instagram/conversations`;
@@ -162,6 +164,14 @@ export async function getConversationContact(
     `${API_BASE_PATH}/app/contacts/${encodeURIComponent(contactId)}`,
   );
   return conversationContactSchema.parse(res.data);
+}
+
+/** The account's tags with their picked colours (the contact strip's chips, D121). */
+export async function listTagColors(channelAccountId: string): Promise<TagColorEntry[]> {
+  const res = await apiClient.get<unknown>(
+    `${API_BASE_PATH}/app/contact-tags?channel_account_id=${encodeURIComponent(channelAccountId)}`,
+  );
+  return tagColorSchema.array().parse(res.data);
 }
 
 /**

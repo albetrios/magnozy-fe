@@ -30,8 +30,8 @@ export const ON_THE_WAY_STATUSES: readonly BroadcastStatus[] = [
 ];
 
 /** Each status's tone: the chip and the card's sticker (broadcasts.md › chips). */
-export const STATUS_TONES: Readonly<Record<BroadcastStatus, Tone | 'neutral'>> = {
-  draft: 'neutral',
+export const STATUS_TONES: Readonly<Record<BroadcastStatus, Tone>> = {
+  draft: 'lavender',
   scheduled: 'sky',
   waiting_for_chats: 'sky',
   sending: 'butter',
@@ -39,10 +39,9 @@ export const STATUS_TONES: Readonly<Record<BroadcastStatus, Tone | 'neutral'>> =
   cancelled: 'blush',
 };
 
-/** The sticker tone — a draft's sticker is lavender while its chip stays plain. */
+/** The sticker tone — the chip's tone (a draft's is lavender, as its chip). */
 export function stickerToneOf(status: BroadcastStatus): Tone {
-  const tone = STATUS_TONES[status];
-  return tone === 'neutral' ? 'lavender' : tone;
+  return STATUS_TONES[status];
 }
 
 /** The row actions a writer gets, by status (broadcasts.md › Actions). */

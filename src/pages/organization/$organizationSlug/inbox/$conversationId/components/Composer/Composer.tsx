@@ -175,7 +175,7 @@ function AttachMenu({
                   isLoading={send.isPending}
                   aria-label={t(INBOX_KEYS.attach.label)}
                   data-testid={INBOX_TEST_IDS.attach}
-                  className="size-11.5 flex-none rounded-xl"
+                  className="size-11.5 flex-none"
                 >
                   {send.isPending ? null : <Paperclip className="size-4.5" aria-hidden />}
                 </Button>

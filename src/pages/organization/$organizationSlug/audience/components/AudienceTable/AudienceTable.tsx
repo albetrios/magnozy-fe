@@ -1,5 +1,6 @@
 import { useTable } from '@tanstack/react-table';
-import { type ReactNode, useMemo } from 'react';
+import type { TFunction } from 'i18next';
+import { type ReactNode, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
 import { formatAgo } from '@/lib/i18n/format-ago.ts';
@@ -7,7 +8,7 @@ import type { Tone } from '@/shared/api/app/app-schema.ts';
 import { DataTable, dataTableFeatures } from '@/shared/components/DataTable/index.ts';
 import type { DataTableBulkAction } from '@/shared/components/DataTableBulkBar/index.ts';
 import { useLocaleFormat } from '@/shared/hooks/useLocaleFormat/index.ts';
-import { Download, Minus, Plus, Tag, Trash } from '@/shared/icons/index.ts';
+import { Download, Minus, Tag, Trash } from '@/shared/icons/index.ts';
 
 import {
   AUDIENCE_KEYS,
@@ -19,15 +20,72 @@ import type {
   ContactProperty,
   ContactTag,
 } from '../../shared/audience-contracts.ts';
+import { normalizeTag } from '../../shared/audience-tags.ts';
 import {
   audienceColumns,
   isColumnVisible,
   orderColumns,
   propertyColumnId,
 } from './audience-columns.tsx';
+import { AudienceBulkTags } from './AudienceBulkTags.tsx';
+
+/** A bulk tag job's direction. */
+type BulkTagAction = 'add_tag' | 'remove_tag';
 
 /** How many of the most used tags the bulk bar offers as one-tap adds. */
-const QUICK_TAGS = 3;
+const QUICK_TAGS = 4;
+
+/** The floating bulk card's actions: Add tag (its main one), Remove tag, Export, Delete. */
+function bulkActionsOf({
+  t,
+  canWrite,
+  canDelete,
+  onTag,
+  onBulkExport,
+  onBulkDelete,
+}: {
+  t: TFunction;
+  canWrite: boolean;
+  canDelete: boolean;
+  onTag: (contacts: readonly Contact[], action: BulkTagAction) => void;
+  onBulkExport: (contacts: readonly Contact[]) => void;
+  onBulkDelete: (contacts: readonly Contact[]) => void;
+}): DataTableBulkAction<Contact>[] {
+  const actions: DataTableBulkAction<Contact>[] = [];
+  if (canWrite) {
+    actions.push(
+      {
+        id: 'tag',
+        label: t(AUDIENCE_KEYS.bulk.add),
+        icon: Tag,
+        primary: true,
+        onSelect: (contacts) => onTag(contacts, 'add_tag'),
+      },
+      {
+        id: 'untag',
+        label: t(AUDIENCE_KEYS.bulk.removeTag),
+        icon: Minus,
+        onSelect: (contacts) => onTag(contacts, 'remove_tag'),
+      },
+    );
+  }
+  actions.push({
+    id: 'export',
+    label: t(AUDIENCE_KEYS.bulk.export),
+    icon: Download,
+    onSelect: onBulkExport,
+  });
+  if (canDelete) {
+    actions.push({
+      id: 'delete',
+      label: t(AUDIENCE_KEYS.bulk.delete),
+      icon: Trash,
+      onSelect: onBulkDelete,
+      destructive: true,
+    });
+  }
+  return actions;
+}
 
 /**
  * A phone card (audience.md › Mobile behaviour): the contact and its last
@@ -78,7 +136,8 @@ export function AudienceTable({
   onBulkTag: (contacts: readonly Contact[]) => void;
   /** The account's most used tags — one-tap adds on the bulk bar. */
   quickTags?: readonly ContactTag[];
-  onQuickTag?: (contacts: readonly Contact[], tag: string) => void;
+  /** Add or remove one tag on the contacts now (the bar's field and quick tags). */
+  onQuickTag?: (contacts: readonly Contact[], tag: string, action: BulkTagAction) => void;
   onBulkExport: (contacts: readonly Contact[]) => void;
   onBulkDelete: (contacts: readonly Contact[]) => void;
   empty: ReactNode;
@@ -127,71 +186,51 @@ export function AudienceTable({
     },
   });
 
-  const bulkActions = useMemo(() => {
-    const actions: DataTableBulkAction<Contact>[] = [];
-    if (canWrite) {
-      for (const tag of onQuickTag ? quickTags.slice(0, QUICK_TAGS) : []) {
-        actions.push({
-          id: `quick-${tag.tag}`,
-          label: t(AUDIENCE_KEYS.bulk.quickTag, {
-            tag: tag.tag,
-            count: formatNumber(tag.contact_count),
-          }),
-          icon: Plus,
-          onSelect: (contacts) => onQuickTag?.(contacts, tag.tag),
-        });
-      }
-      actions.push(
-        {
-          id: 'tag',
-          label: t(AUDIENCE_KEYS.bulk.add),
-          icon: Tag,
-          onSelect: onBulkTag,
-        },
-        {
-          id: 'untag',
-          label: t(AUDIENCE_KEYS.bulk.removeTag),
-          icon: Minus,
-          onSelect: onBulkTag,
-        },
-      );
+  const [typed, setTyped] = useState('');
+  const selectedContacts = () =>
+    table.getSelectedRowModel().rows.map((row) => row.original);
+  // Add tag / Remove tag apply the typed tag; with nothing typed they open the tag dialog.
+  const applyTyped = (contacts: readonly Contact[], action: BulkTagAction) => {
+    const tag = normalizeTag(typed);
+    if (!tag || !onQuickTag) {
+      onBulkTag(contacts);
+      return;
     }
-    actions.push({
-      id: 'export',
-      label: t(AUDIENCE_KEYS.bulk.export),
-      icon: Download,
-      onSelect: onBulkExport,
-    });
-    if (canDelete) {
-      actions.push({
-        id: 'delete',
-        label: t(AUDIENCE_KEYS.bulk.delete),
-        icon: Trash,
-        onSelect: onBulkDelete,
-        destructive: true,
-      });
-    }
-    return actions;
-  }, [
+    onQuickTag(contacts, tag, action);
+    setTyped('');
+  };
+
+  // Rebuilt each render: Add tag / Remove tag read the typed tag.
+  const bulkActions = bulkActionsOf({
+    t,
     canWrite,
     canDelete,
-    onBulkTag,
-    quickTags,
-    onQuickTag,
+    onTag: applyTyped,
     onBulkExport,
     onBulkDelete,
-    formatNumber,
-    t,
-  ]);
+  });
+  const bulkSlot =
+    canWrite && onQuickTag ? (
+      <AudienceBulkTags
+        typed={typed}
+        onTypedChange={setTyped}
+        onSubmitTyped={() => applyTyped(selectedContacts(), 'add_tag')}
+        quickTags={quickTags.slice(0, QUICK_TAGS)}
+        tagTones={tagTones}
+        onQuickTag={(tag) => onQuickTag(selectedContacts(), tag, 'add_tag')}
+      />
+    ) : undefined;
 
   return (
     <DataTable
       table={table}
       tableId={AUDIENCE_TABLE_ID}
       label={t(AUDIENCE_KEYS.title)}
-      recordsLabel={t(AUDIENCE_KEYS.title)}
+      recordsLabel={t(AUDIENCE_KEYS.records)}
       selectable
       bulkActions={bulkActions}
+      bulkVariant="floating"
+      bulkSlot={bulkSlot}
       onRowClick={(row) => onOpen(row.original)}
       isRowActive={(row) => row.original.id === activeId}
       empty={empty}

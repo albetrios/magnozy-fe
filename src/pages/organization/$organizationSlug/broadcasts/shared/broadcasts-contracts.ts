@@ -1,5 +1,7 @@
 import { z } from 'zod';
 
+import { TAG_COLORS } from '../../shared/tag-tones.ts';
+
 /** meepzo-be's broadcast statuses (`BROADCAST_STATUSES`, BC9). */
 const BROADCAST_STATUSES = [
   'draft',
@@ -112,8 +114,15 @@ export const segmentSchema = z.object({
 /** One segment. */
 export type Segment = z.infer<typeof segmentSchema>;
 
-/** One tag with its count (`GET /app/contact-tags`). */
-export const contactTagSchema = z.object({ tag: z.string(), contact_count: z.number() });
+/**
+ * One tag with its count (`GET /app/contact-tags`), and its picked colour so the
+ * chip reads as in the audience (D121).
+ */
+export const contactTagSchema = z.object({
+  tag: z.string(),
+  contact_count: z.number(),
+  color: z.enum(TAG_COLORS).catch('gray').optional(),
+});
 
 /** One tag. */
 export type ContactTag = z.infer<typeof contactTagSchema>;

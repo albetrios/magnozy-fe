@@ -1,6 +1,7 @@
 import type { ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 
+import { cn } from '@/lib/utils.ts';
 import { CountBadge } from '@/shared/components/Cells/CountBadge/index.ts';
 import { ResponsivePopover } from '@/shared/components/ResponsivePopover/index.ts';
 import { Button } from '@/shared/components/ui/button.tsx';
@@ -11,7 +12,6 @@ import {
   ChevronLeft,
   Clock,
   Funnel,
-  Hand,
   Hash,
   Heart,
   Mail,
@@ -52,7 +52,7 @@ import { RuleEditor } from './RuleEditor.tsx';
 const RULE_ICONS: Record<FixedRuleKind, AppIcon> = {
   engAny: Zap,
   engMessage: MessageCircle,
-  engComment: Hand,
+  engComment: MessageCircle,
   engClick: ArrowRight,
   firstSeen: UserPlus,
   engForm: Mail,
@@ -203,6 +203,7 @@ export function FilterPopover({
       }}
       label={t(AUDIENCE_KEYS.rules.popover)}
       align="start"
+      bareSheet
       className="w-[min(36.25rem,calc(100vw-2.5rem))] p-4"
       trigger={
         <Button
@@ -212,7 +213,12 @@ export function FilterPopover({
           aria-label={label}
           title={label}
           data-testid={AUDIENCE_TEST_IDS.filter}
-          className="relative rounded-xl"
+          className={cn(
+            'relative',
+            // A filter on tints the trigger (prototype): the audience is narrowed.
+            rules.length > 0 &&
+              'bg-tone-lavender text-tone-lavender-foreground border-tone-lavender-border hover:bg-tone-lavender/80',
+          )}
         >
           <Funnel aria-hidden />
           {rules.length > 0 ? (
@@ -255,7 +261,7 @@ export function FilterPopover({
           <div className="flex justify-end gap-2">
             <Button
               type="button"
-              variant="ghost"
+              variant="outline"
               data-testid={AUDIENCE_TEST_IDS.ruleRemove}
               onClick={() => {
                 onRulesChange(rules.filter((rule) => rule.kind !== active.kind));
@@ -317,7 +323,7 @@ export function FilterPopover({
                   variant="outline"
                   size="sm"
                   data-slot="pill"
-                  className="rounded-full border-[1.5px] border-dashed"
+                  className="border-tone-lavender-foreground/60 text-tone-lavender-foreground hover:bg-tone-lavender/45 hover:text-tone-lavender-foreground rounded-full border-[1.5px] border-dashed"
                   onClick={() => {
                     onOpenChange(false);
                     onCreateProperty();

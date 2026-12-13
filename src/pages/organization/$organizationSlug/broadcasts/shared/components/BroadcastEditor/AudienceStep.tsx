@@ -3,13 +3,13 @@ import { type ReactNode, useId } from 'react';
 import { useTranslation } from 'react-i18next';
 
 import { cn } from '@/lib/utils.ts';
-import { toneForLabel } from '@/shared/app/app-tone-label.ts';
 import { TONE_CLASSES } from '@/shared/app/app-tones.ts';
 import { Label } from '@/shared/components/ui/label.tsx';
 import { Switch } from '@/shared/components/ui/switch.tsx';
 import { useLocaleFormat } from '@/shared/hooks/useLocaleFormat/index.ts';
 import { Check, SlidersHorizontal, Tag, Users } from '@/shared/icons/index.ts';
 
+import { tagTone } from '../../../../shared/tag-tones.ts';
 import {
   BROADCASTS_KEYS,
   BROADCASTS_NS,
@@ -130,7 +130,7 @@ function TagChip({
         title={`${tag.tag} · ${formatNumber(tag.contact_count)}`}
         className={cn(
           'text-caption flex h-7 max-w-44 cursor-pointer items-center gap-1.5 rounded-full px-2.5 font-semibold transition-shadow duration-150',
-          TONE_CLASSES[toneForLabel(tag.tag)].surface,
+          TONE_CLASSES[tagTone(tag)].surface,
           'peer-focus-visible:outline-ring peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2',
           picked && 'ring-foreground ring-[1.5px] ring-inset',
         )}

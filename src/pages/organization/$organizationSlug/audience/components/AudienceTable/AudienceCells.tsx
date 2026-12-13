@@ -8,9 +8,9 @@ import { personInitials } from '@/shared/components/Cells/PersonAvatar/person-na
 import { TonePill } from '@/shared/components/Cells/TonePill/index.ts';
 import { Mail, Phone } from '@/shared/icons/index.ts';
 
+import { toneOfTag } from '../../../shared/tag-tones.ts';
 import { AUDIENCE_KEYS } from '../../audience.constants.ts';
 import type { Contact } from '../../shared/audience-contracts.ts';
-import { toneOfTag } from '../../shared/audience-tags.ts';
 import { TagChip } from '../../shared/components/TagChip/index.ts';
 import { PhoneSelectBox } from '../PhoneSelect/index.ts';
 

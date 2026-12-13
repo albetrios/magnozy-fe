@@ -44,8 +44,8 @@ export function FunnelTiles({ broadcast }: { broadcast: Broadcast }) {
           key={tile.key}
           data-testid={reportTileTestId(tile.key)}
           className={cn(
-            'flex flex-col gap-0.5 rounded-2xl px-3.5 py-3',
-            TONE_CLASSES[tile.tone].ink,
+            // Only the tile takes the tone; the number and label stay ink (prototype).
+            'text-foreground flex flex-col gap-0.5 rounded-2xl px-3.5 py-3',
             SOFT_FILL[tile.tone] ?? TONE_CLASSES[tile.tone].bg,
           )}
         >
@@ -53,7 +53,7 @@ export function FunnelTiles({ broadcast }: { broadcast: Broadcast }) {
             {formatNumber(tile.value)}
           </span>
           <span className="text-sm font-bold">{t(KEYS.tiles[tile.key])}</span>
-          <span className="text-caption leading-snug [overflow-wrap:anywhere] opacity-80">
+          <span className="text-caption text-muted-foreground leading-snug [overflow-wrap:anywhere]">
             {tile.sub}
           </span>
         </li>

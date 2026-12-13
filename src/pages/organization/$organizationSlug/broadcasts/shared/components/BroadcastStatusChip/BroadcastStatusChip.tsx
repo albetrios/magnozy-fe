@@ -7,7 +7,8 @@ import { STATUS_TONES } from '../../broadcast-status.ts';
 import type { BroadcastStatus } from '../../broadcasts-contracts.ts';
 
 /**
- * A broadcast's status chip (broadcasts.md › chips): Draft plain, Scheduled
+ * A broadcast's status chip (broadcasts.md › chips): Draft lavender with a
+ * hollow ring dot, Scheduled
  * and Waiting for chats sky, Sending butter, Sent (`done`, D35) mint,
  * Cancelled blush. The list's cards and the report's header share it.
  */
@@ -22,8 +23,8 @@ export function BroadcastStatusChip({
   return (
     <TonePill
       tone={STATUS_TONES[status]}
-      size="sm"
-      dot
+      size="md"
+      dot={status === 'draft' ? 'ring' : true}
       data-status={status}
       className={className}
     >

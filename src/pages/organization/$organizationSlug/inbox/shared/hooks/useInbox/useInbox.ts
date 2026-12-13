@@ -199,6 +199,19 @@ export function useConversationContact(contactId: string) {
   });
 }
 
+/** The account's tag colours, so a tag chip here reads as in the audience (D121). */
+export function useTagColors(channelAccountId: string) {
+  const organizationId = useOrganizationId();
+  return useAppQuery({
+    queryKey: [...inboxQueryKeys.all(organizationId), 'tag-colors', channelAccountId],
+    queryFn: () => api.listTagColors(channelAccountId),
+    enabled: organizationId !== null && channelAccountId !== '',
+    staleTime: 60_000,
+    // Without it every tag still reads in its name's swatch.
+    notifyOnError: false,
+  });
+}
+
 /** Mark one unread for the team again (fixture until meepzo-be has the route, D32). */
 export function useMarkConversationUnread() {
   const organizationId = useOrganizationId();

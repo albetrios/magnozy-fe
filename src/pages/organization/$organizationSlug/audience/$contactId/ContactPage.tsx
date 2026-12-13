@@ -19,12 +19,12 @@ import { useChannelAccounts } from '@/shared/hooks/useChannelAccounts/index.ts';
 import { Lock } from '@/shared/icons/index.ts';
 import { notify } from '@/shared/notify/index.ts';
 
+import { tagToneMap } from '../../shared/tag-tones.ts';
 import { AUDIENCE_KEYS, AUDIENCE_NS } from '../audience.constants.ts';
 import { audienceSearchString } from '../audience.search.ts';
 import { CreatePropertyDialog } from '../components/CreatePropertyDialog/index.ts';
 import type { ContactDetail } from '../shared/audience-contracts.ts';
 import { audienceHref, inboxConversationHref } from '../shared/audience-links.ts';
-import { tagToneMap } from '../shared/audience-tags.ts';
 import {
   useContact,
   useContactProperties,

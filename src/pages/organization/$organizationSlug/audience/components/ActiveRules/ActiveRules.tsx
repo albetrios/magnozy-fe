@@ -80,7 +80,7 @@ export function ActiveRules({
           data-slot="pill"
           data-testid={AUDIENCE_TEST_IDS.rulesSaveSegment}
           onClick={onSaveSegment}
-          className="min-h-8 rounded-full border-[1.5px] border-dashed"
+          className="border-tone-lavender-foreground/60 text-tone-lavender-foreground hover:bg-tone-lavender/45 hover:text-tone-lavender-foreground min-h-8 rounded-full border-[1.5px] border-dashed"
         >
           <Plus aria-hidden className="size-3.5" />
           {t(AUDIENCE_KEYS.segments.save)}

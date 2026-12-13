@@ -1,5 +1,7 @@
 import { z } from 'zod';
 
+import { TAG_COLORS, type TagColor } from '../../shared/tag-tones.ts';
+
 /**
  * The audience's wire shapes — meepzo-be `contact`, `contact-tag`,
  * `contact-property`, `contact-export` and `channel-account`
@@ -63,22 +65,8 @@ export const contactDetailSchema = contactSchema.extend({
 /** One contact's detail. */
 export type ContactDetail = z.infer<typeof contactDetailSchema>;
 
-/** meepzo-be's tag colours (`CONTACT_TAG_COLORS`). */
-const TAG_COLORS = [
-  'gray',
-  'red',
-  'orange',
-  'yellow',
-  'green',
-  'teal',
-  'blue',
-  'indigo',
-  'purple',
-  'pink',
-] as const;
-
-/** One tag colour. */
-export type TagColor = (typeof TAG_COLORS)[number];
+/** One tag colour (meepzo-be `CONTACT_TAG_COLORS`, kept with the tag tones). */
+export type { TagColor };
 
 /**
  * One tag of `GET /app/contact-tags`. The catalog fields (`id`, `color`,

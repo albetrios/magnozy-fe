@@ -40,7 +40,7 @@ export function EditorPreview({
       aria-label={t(KEYS.live)}
       data-testid={BROADCASTS_TEST_IDS.editorPreview}
       className={cn(
-        'from-accent to-background flex flex-col items-center gap-3 overflow-y-auto bg-linear-to-b p-6',
+        'from-accent to-background flex flex-col items-center gap-3 overflow-y-auto bg-linear-to-b px-6 pt-10 pb-6',
         className,
       )}
     >
@@ -57,8 +57,25 @@ export function EditorPreview({
       {/* The phone: a night bezel around the screen (status bar, chat head, log, composer). */}
       <div
         data-slot="phone"
-        className="bg-night border-border-strong flex aspect-[9/19] w-full max-w-66 flex-none flex-col rounded-4xl border p-2 shadow-(--elevation-hard)"
+        className="bg-night border-border-strong relative mt-2 flex aspect-[9/19] w-full max-w-75 flex-none flex-col rounded-4xl border p-2 shadow-(--elevation-hard)"
       >
+        {/* The bezel's side buttons: silent switch and volume on the start edge, power on the end. */}
+        <span
+          aria-hidden
+          className="bg-night absolute -start-1 top-[18%] h-6 w-1 rounded-s-xs"
+        />
+        <span
+          aria-hidden
+          className="bg-night absolute -start-1 top-[27%] h-10 w-1 rounded-s-xs"
+        />
+        <span
+          aria-hidden
+          className="bg-night absolute -start-1 top-[36%] h-10 w-1 rounded-s-xs"
+        />
+        <span
+          aria-hidden
+          className="bg-night absolute -end-1 top-[30%] h-14 w-1 rounded-e-xs"
+        />
         <div className="bg-background relative flex min-h-0 flex-1 flex-col overflow-hidden rounded-3xl">
           <div
             aria-hidden

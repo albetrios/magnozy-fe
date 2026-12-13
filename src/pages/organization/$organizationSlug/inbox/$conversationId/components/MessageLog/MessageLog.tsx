@@ -110,10 +110,16 @@ export function MessageLog({
             <li
               data-slot="window-closed"
               data-testid={INBOX_TEST_IDS.windowClosed}
-              className="bg-muted text-muted-foreground text-caption mt-1 flex flex-col items-center gap-1.5 rounded-2xl px-4 py-3 text-center"
+              className="mt-1 flex justify-center"
             >
-              <Lock className="size-3.5" aria-hidden />
-              <span>{t(INBOX_KEYS.thread.windowClosed)}</span>
+              {/* The design's compact centred marker, not a full-width block. */}
+              <span
+                data-slot="pill"
+                className="bg-muted text-muted-foreground text-caption inline-flex max-w-full items-center gap-1.5 rounded-full px-3 py-1.5 text-center font-semibold"
+              >
+                <Lock className="size-3.5 flex-none" aria-hidden />
+                <span>{t(INBOX_KEYS.thread.windowClosed)}</span>
+              </span>
             </li>
           ) : null}
         </ol>

@@ -12,7 +12,8 @@ const DOT: Record<FilterTone, string> = {
   sky: 'bg-tone-sky-dot',
 };
 
-const PILL: Record<FilterTone, string> = {
+const PILL: Record<FilterTone | 'card', string> = {
+  card: 'bg-card text-foreground',
   lavender: 'bg-tone-lavender text-tone-lavender-foreground',
   mint: 'bg-tone-mint text-tone-mint-foreground',
   butter: 'bg-tone-butter text-tone-butter-foreground',
@@ -36,8 +37,11 @@ export function ToneDot({ tone }: { tone: FilterTone }) {
   return <span aria-hidden className={cn('size-2 shrink-0 rounded-full', DOT[tone])} />;
 }
 
-/** A filter option's count in its colour. */
-export function ToneCount({ tone, value }: { tone: FilterTone; value: string }) {
+/**
+ * A filter option's count in its colour — or, on a tinted trigger, `card`:
+ * the white pill the prototype puts the shown count in.
+ */
+export function ToneCount({ tone, value }: { tone: FilterTone | 'card'; value: string }) {
   return (
     <span
       data-slot="pill"

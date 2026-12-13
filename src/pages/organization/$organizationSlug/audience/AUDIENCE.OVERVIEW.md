@@ -37,7 +37,7 @@ own). Deleting waits out the 7,000ms Undo toast before the erase goes (D34).
 | `shared/audience-api.ts`            | Fetchers over `apiClient` (family-private).                     |
 | `shared/audience-filters.ts`        | Rules → list query params.                                      |
 | `shared/audience-rule-label.ts`     | A rule's chip label.                                            |
-| `shared/audience-tags.ts`           | Tag colours → tones, tag normalising.                           |
+| `shared/audience-tags.ts`           | Tag normalising (tag colours: `../shared/tag-tones.ts`, D121).  |
 | `shared/audience-query-keys.ts`     | Org- and account-scoped query keys.                             |
 | `shared/audience-links.ts`          | Hrefs for the table, a contact and its chat.                    |
 | `shared/components/TagChip/`        | A tag in its tone.                                              |

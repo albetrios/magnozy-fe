@@ -12,5 +12,6 @@ export {
   useRetryReply,
   useSendAttachment,
   useSendReply,
+  useTagColors,
   useTakeConversation,
 } from './useInbox.ts';

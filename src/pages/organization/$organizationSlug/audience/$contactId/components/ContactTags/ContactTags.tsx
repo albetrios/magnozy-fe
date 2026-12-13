@@ -6,9 +6,10 @@ import { Button } from '@/shared/components/ui/button.tsx';
 import { Input } from '@/shared/components/ui/input.tsx';
 import { X } from '@/shared/icons/index.ts';
 
+import { toneOfTag } from '../../../../shared/tag-tones.ts';
 import { AUDIENCE_KEYS, AUDIENCE_NS } from '../../../audience.constants.ts';
 import { TAG_MAX_CHARACTERS } from '../../../shared/audience-contracts.ts';
-import { normalizeTag, toneOfTag } from '../../../shared/audience-tags.ts';
+import { normalizeTag } from '../../../shared/audience-tags.ts';
 import { TagChip } from '../../../shared/components/TagChip/index.ts';
 import { CONTACT_TEST_IDS, contactTagRemoveTestId } from '../../contact-id.constants.ts';
 import { ContactSection } from '../ContactSection/index.ts';

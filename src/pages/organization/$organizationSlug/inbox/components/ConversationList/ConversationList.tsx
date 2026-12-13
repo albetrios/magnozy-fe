@@ -84,7 +84,7 @@ export function ConversationList({
     if (list.rows.length === 0) {
       return (
         <EmptyState
-          tone="blush"
+          tone="lavender"
           icon={<Inbox />}
           title={t(
             filtered ? INBOX_KEYS.empty.filteredTitle : INBOX_KEYS.empty.listTitle,

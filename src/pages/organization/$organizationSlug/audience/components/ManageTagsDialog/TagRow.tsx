@@ -13,6 +13,7 @@ import {
 import { Input } from '@/shared/components/ui/input.tsx';
 import { ChevronDown } from '@/shared/icons/index.ts';
 
+import { effectiveTagColor, TAG_SWATCHES, TAG_TONES } from '../../../shared/tag-tones.ts';
 import {
   AUDIENCE_KEYS,
   AUDIENCE_NS,
@@ -24,12 +25,7 @@ import {
   TAG_MAX_CHARACTERS,
   type TagColor,
 } from '../../shared/audience-contracts.ts';
-import {
-  effectiveTagColor,
-  normalizeTag,
-  TAG_SWATCHES,
-  TAG_TONES,
-} from '../../shared/audience-tags.ts';
+import { normalizeTag } from '../../shared/audience-tags.ts';
 import { TagChip } from '../../shared/components/TagChip/index.ts';
 
 const KEYS = AUDIENCE_KEYS.tags;

@@ -87,7 +87,7 @@ export function ThreadHeader({
         aria-label={t(INBOX_KEYS.thread.back)}
         data-testid={INBOX_TEST_IDS.back}
         onClick={onBack}
-        className="size-11 flex-none rounded-2xl md:hidden"
+        className="size-11 flex-none md:hidden"
       >
         <ChevronLeft className="size-4.5" aria-hidden />
       </Button>

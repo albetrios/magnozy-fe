@@ -116,7 +116,7 @@ export function AudienceToolbar({
             aria-label={`${t(AUDIENCE_KEYS.toolbar.sort)}: ${t(AUDIENCE_KEYS.sorts[search.sort])}`}
             title={t(AUDIENCE_KEYS.toolbar.sort)}
             data-testid={AUDIENCE_TEST_IDS.sort}
-            className="rounded-xl max-md:hidden"
+            className="max-md:hidden"
           >
             <ArrowUpDown aria-hidden />
           </Button>
@@ -179,7 +179,6 @@ export function AudienceToolbar({
         data-testid={AUDIENCE_TEST_IDS.export}
         isLoading={exporting}
         onClick={onExport}
-        className="rounded-xl"
       >
         <Download aria-hidden />
       </Button>
@@ -191,7 +190,6 @@ export function AudienceToolbar({
             size="icon-lg"
             aria-label={t(AUDIENCE_KEYS.toolbar.more)}
             data-testid={AUDIENCE_TEST_IDS.more}
-            className="rounded-xl"
           >
             <MoreHorizontal aria-hidden />
           </Button>

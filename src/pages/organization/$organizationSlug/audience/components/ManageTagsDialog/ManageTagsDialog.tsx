@@ -1,8 +1,10 @@
+import type { TFunction } from 'i18next';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
 import { ConfirmDialog } from '@/shared/components/ConfirmDialog/index.ts';
 import { EmptyState } from '@/shared/components/EmptyState/index.ts';
+import { PanelSkeleton } from '@/shared/components/PanelSkeleton/index.ts';
 import {
   ResponsiveDialog,
   ResponsiveDialogBody,
@@ -27,6 +29,25 @@ import { TagRow } from './TagRow.tsx';
 
 const KEYS = AUDIENCE_KEYS.tags;
 
+/** The line under the title: "{n} tags on @handle" (+ the viewer note) — none while loading. */
+function subLine({
+  t,
+  loading,
+  count,
+  handle,
+  canWrite,
+}: {
+  t: TFunction;
+  loading: boolean;
+  count: number;
+  handle: string | null | undefined;
+  canWrite: boolean;
+}): string | null {
+  if (loading) return null;
+  const line = t(KEYS.sub, { count, handle: handle ?? t(KEYS.thisAccount) });
+  return canWrite ? line : `${line} ${t(KEYS.viewerSub)}`;
+}
+
 /**
  * Manage tags (audience.md › Manage tags, centred dialog 560px): every tag of
  * the account with its count — colour, rename, merge, delete for writers,
@@ -40,6 +61,7 @@ export function ManageTagsDialog({
   tags,
   canWrite,
   handle,
+  loading = false,
 }: {
   open: boolean;
   onOpenChange: (open: boolean) => void;
@@ -48,6 +70,8 @@ export function ManageTagsDialog({
   canWrite: boolean;
   /** The account's `@handle` (the line under the title). */
   handle?: string | null;
+  /** The tags are still loading: a skeleton, never "0 tags" / "No tags yet". */
+  loading?: boolean;
 }) {
   const { t } = useTranslation(AUDIENCE_NS);
   const [deleting, setDeleting] = useState<ContactTag | null>(null);
@@ -64,14 +88,20 @@ export function ManageTagsDialog({
           className="sm:max-w-140"
         >
           <ResponsiveDialogTitle>{t(KEYS.title)}</ResponsiveDialogTitle>
-          <ResponsiveDialogDescription>
-            {t(KEYS.sub, { count: tags.length, handle: handle ?? t(KEYS.thisAccount) })}
-            {canWrite ? null : ` ${t(KEYS.viewerSub)}`}
+          <ResponsiveDialogDescription aria-busy={loading || undefined}>
+            {subLine({ t, loading, count: tags.length, handle, canWrite })}
           </ResponsiveDialogDescription>
           <ResponsiveDialogBody className="flex max-h-[min(60dvh,32rem)] flex-col gap-3 overflow-y-auto">
-            {tags.length === 0 ? (
-              <EmptyState tone="lavender" icon={<Tag />} title={t(KEYS.empty)} />
-            ) : (
+            {loading ? <PanelSkeleton testId={AUDIENCE_TEST_IDS.tagsLoading} /> : null}
+            {!loading && tags.length === 0 ? (
+              <EmptyState
+                variant="compact"
+                tone="lavender"
+                icon={<Tag />}
+                title={t(KEYS.empty)}
+              />
+            ) : null}
+            {!loading && tags.length > 0 ? (
               <ul className="flex flex-col">
                 {tags.map((tag) => (
                   <TagRow
@@ -89,7 +119,7 @@ export function ManageTagsDialog({
                   />
                 ))}
               </ul>
-            )}
+            ) : null}
           </ResponsiveDialogBody>
         </ResponsiveDialogContent>
       </ResponsiveDialog>

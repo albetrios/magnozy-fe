@@ -200,13 +200,14 @@ export function ReportSheet({
           </div>
           <Button
             type="button"
-            variant="outline"
+            variant="ghost"
             size="icon-lg"
             aria-label={t(KEYS.close)}
             title={t(KEYS.closeHint)}
             data-testid={BROADCASTS_TEST_IDS.reportClose}
             onClick={onClose}
-            className="rounded-md"
+            // The design's filled grey close disc, no edge (prototype report sheet).
+            className="bg-muted hover:bg-accent rounded-md"
           >
             <X aria-hidden />
           </Button>

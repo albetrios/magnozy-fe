@@ -88,7 +88,10 @@ export function ConversationPage() {
         organizationSlug={organizationSlug}
         onBack={backToList}
       />
-      <ContactStrip contactId={current.contact.id} />
+      <ContactStrip
+        contactId={current.contact.id}
+        accountId={current.channel_account_id}
+      />
       <MessageLog
         conversationId={current.id}
         handle={handle}

@@ -106,7 +106,7 @@ export function EditorHeader({
           className={cn(
             'font-heading placeholder:text-muted-foreground min-h-11 w-full rounded-xl border-[1.5px] border-transparent bg-transparent px-2 text-lg font-extrabold tracking-tight outline-none md:text-2xl',
             'focus-visible:border-brand',
-            nameError && 'border-destructive focus-visible:border-destructive',
+            nameError && 'border-destructive',
           )}
         />
         {nameError ? (

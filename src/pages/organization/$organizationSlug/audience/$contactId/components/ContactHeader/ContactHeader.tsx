@@ -71,7 +71,7 @@ export function ContactHeader({
           size="icon"
           aria-label={t(AUDIENCE_KEYS.contact.close)}
           onClick={onClose}
-          className="ms-auto flex-none rounded-xl md:hidden"
+          className="ms-auto flex-none md:hidden"
         >
           <X aria-hidden />
         </Button>

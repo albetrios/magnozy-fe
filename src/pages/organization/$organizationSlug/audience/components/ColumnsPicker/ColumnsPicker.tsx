@@ -5,7 +5,7 @@ import { cn } from '@/lib/utils.ts';
 import { ResponsivePopover } from '@/shared/components/ResponsivePopover/index.ts';
 import { Button } from '@/shared/components/ui/button.tsx';
 import { Checkbox } from '@/shared/components/ui/checkbox.tsx';
-import { ArrowDown, ArrowUp, Columns, GripVertical } from '@/shared/icons/index.ts';
+import { ChevronDown, ChevronUp, Columns, GripVertical } from '@/shared/icons/index.ts';
 
 import {
   AUDIENCE_KEYS,
@@ -59,7 +59,7 @@ export function ColumnsPicker({
           aria-label={t(AUDIENCE_KEYS.toolbar.columns)}
           title={t(AUDIENCE_KEYS.toolbar.columns)}
           data-testid={AUDIENCE_TEST_IDS.columns}
-          className="rounded-xl max-md:hidden"
+          className="max-md:hidden"
         >
           <Columns aria-hidden />
         </Button>
@@ -143,7 +143,7 @@ export function ColumnsPicker({
                     disabled={index <= first}
                     onClick={() => onMove(column.id, index - 1)}
                   >
-                    <ArrowUp aria-hidden />
+                    <ChevronUp aria-hidden />
                   </Button>
                   <Button
                     type="button"
@@ -155,7 +155,7 @@ export function ColumnsPicker({
                     disabled={index === columns.length - 1}
                     onClick={() => onMove(column.id, index + 1)}
                   >
-                    <ArrowDown aria-hidden />
+                    <ChevronDown aria-hidden />
                   </Button>
                 </span>
               )}

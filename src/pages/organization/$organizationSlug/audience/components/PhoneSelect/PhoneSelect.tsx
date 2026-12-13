@@ -54,7 +54,7 @@ export function PhoneSelectBox({ id }: { id: string }) {
   return (
     <span
       className={cn(
-        'flex size-6 shrink-0 items-center justify-center rounded-md border-2 md:hidden',
+        'flex size-6 shrink-0 items-center justify-center rounded-xs border-2 md:hidden',
         checked
           ? 'border-primary bg-primary text-primary-foreground'
           : 'border-foreground/40',

@@ -257,8 +257,10 @@ export function BroadcastEditor({
               />
             </BottomSheetBody>
             <EditorFooter
-              hint={shownMessages[0] ?? idleHint}
-              hintIsError={shownMessages.length > 0}
+              // The footer keeps its calm hint while the steps show their own errors;
+              // only a failed Save / Send puts the first error here, in red (prototype).
+              hint={(submitted ? shownMessages[0] : undefined) ?? idleHint}
+              hintIsError={submitted && shownMessages.length > 0}
               timing={values.timing}
               ready={ready}
               missing={missingTooltip(t, errors)}

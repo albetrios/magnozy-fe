@@ -12,6 +12,7 @@ import { useCan } from '@/shared/hooks/useCan/index.ts';
 import { useChannelAccounts } from '@/shared/hooks/useChannelAccounts/index.ts';
 import { InstagramGlyph } from '@/shared/icons/index.ts';
 
+import { tagToneMap } from '../shared/tag-tones.ts';
 import { AUDIENCE_KEYS, AUDIENCE_NS, AUDIENCE_TEST_IDS } from './audience.constants.ts';
 import { audienceSearchString } from './audience.search.ts';
 import { ActiveRules } from './components/ActiveRules/index.ts';
@@ -46,7 +47,6 @@ import {
 } from './shared/audience-filters.ts';
 import { contactHref } from './shared/audience-links.ts';
 import { sameRules } from './shared/audience-segments.ts';
-import { tagToneMap } from './shared/audience-tags.ts';
 import {
   useAutomationNames,
   useBulkTag,
@@ -274,9 +274,9 @@ export function AudienceLayout() {
         onOpen={openContact}
         onBulkTag={setTagging}
         quickTags={tags}
-        onQuickTag={(contacts, tag) =>
+        onQuickTag={(contacts, tag, action) =>
           quickTag.mutate({
-            action: 'add_tag',
+            action,
             tag,
             selection: { contactIds: contacts.map((contact) => contact.id) },
           })
@@ -401,6 +401,7 @@ export function AudienceLayout() {
         tags={tags}
         canWrite={canWrite}
         handle={atHandle(account.current ?? null)}
+        loading={tagsQuery.isLoading}
       />
       {canWrite ? (
         <CreatePropertyDialog

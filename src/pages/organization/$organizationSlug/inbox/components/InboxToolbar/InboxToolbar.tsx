@@ -137,7 +137,7 @@ export function InboxToolbar({
                 <span
                   aria-hidden="true"
                   data-slot="unread-dot"
-                  className="bg-tone-lavender-dot ring-card absolute -end-0.5 -top-0.5 size-2 rounded-full ring-2"
+                  className="bg-destructive ring-card absolute -end-0.5 -top-0.5 size-2 rounded-full ring-2"
                 />
               ) : null}
               {/* Named by what it shows, then what it does (WCAG 2.5.3). */}

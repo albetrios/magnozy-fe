@@ -1,5 +1,7 @@
 import { z } from 'zod';
 
+import { TAG_COLORS } from '../../shared/tag-tones.ts';
+
 /**
  * The team inbox's wire shapes — meepzo-be `instagram-conversation` and
  * `instagram-conversation-message` (`/api/v1/app/social/instagram/conversations…`).
@@ -69,6 +71,18 @@ export const conversationContactSchema = z.object({
 
 /** The contact strip's contact. */
 export type ConversationContact = z.infer<typeof conversationContactSchema>;
+
+/**
+ * One tag of the account's tag list (`GET /app/contact-tags`), read for its
+ * picked colour so a tag chip here matches the audience's (D121).
+ */
+export const tagColorSchema = z.object({
+  tag: z.string(),
+  color: z.enum(TAG_COLORS).catch('gray').optional(),
+});
+
+/** One tag with its colour. */
+export type TagColorEntry = z.infer<typeof tagColorSchema>;
 
 /** `GET …/conversations/changes` meta: the next cursor, or a full reload. */
 export const conversationChangesMetaSchema = z.object({
