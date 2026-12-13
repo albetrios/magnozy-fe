@@ -1,6 +1,7 @@
 import { useTranslation } from 'react-i18next';
 
 import { cn } from '@/lib/utils.ts';
+import { Skeleton } from '@/shared/components/ui/skeleton.tsx';
 import { useLocaleFormat } from '@/shared/hooks/useLocaleFormat/index.ts';
 import { MessageCircle, Send, Target, Zap } from '@/shared/icons/index.ts';
 
@@ -14,6 +15,8 @@ export interface AutomationsHeroProps {
   handle: string | null;
   /** The account's follower count, when Instagram shares it. */
   followers?: number | null;
+  /** The list is still loading: the headline is a placeholder, never "No automations". */
+  loading?: boolean;
 }
 
 /**
@@ -62,6 +65,7 @@ export function AutomationsHero({
   runs,
   handle,
   followers = null,
+  loading = false,
 }: AutomationsHeroProps) {
   const { t } = useTranslation(AUTOMATIONS_NS);
   const { formatNumber } = useLocaleFormat();
@@ -78,26 +82,34 @@ export function AutomationsHero({
   return (
     <header className="relative mb-2 ps-4 pt-6 md:pt-10 md:pb-1">
       <div className="md:max-w-[min(56.25rem,calc(100%-20.625rem))]">
-        <h1 className="font-heading text-[1.75rem] leading-[1.08] font-extrabold tracking-[-0.045em] text-balance md:text-[3.5rem] md:leading-[1.04]">
-          {live > 0 ? (
-            <>
-              <mark className={cn(mark, 'bg-tone-mint -rotate-[1.4deg]')}>
-                {t(KEYS.hero.live, { count: live })}
-              </mark>{' '}
-              {t(KEYS.hero.lineAnswering, { count: live })}
-            </>
+        <h1
+          aria-busy={loading || undefined}
+          className="font-heading text-[1.75rem] leading-[1.08] font-extrabold tracking-[-0.045em] text-balance md:text-[3.5rem] md:leading-[1.04]"
+        >
+          {loading ? (
+            <span className="flex flex-col gap-3 py-1">
+              <Skeleton className="h-8 w-[min(34rem,90%)] md:h-12" />
+              <Skeleton className="h-8 w-[min(22rem,70%)] md:h-12" />
+            </span>
           ) : (
             <>
               <mark className={cn(mark, 'bg-tone-mint -rotate-[1.4deg]')}>
-                {t(KEYS.hero.noneLive)}
+                {live > 0 ? t(KEYS.hero.live, { count: live }) : t(KEYS.hero.noneLive)}
               </mark>{' '}
-              {t(KEYS.hero.lineNoneLive)}
+              {live > 0
+                ? t(KEYS.hero.lineAnswering, { count: live })
+                : t(KEYS.hero.lineNoneLive)}
             </>
-          )}{' '}
-          <mark className={cn(mark, 'bg-tone-butter rotate-[1.1deg]')}>
-            {t(KEYS.hero.runs, { count: runs, formatted: formatNumber(runs) })}
-          </mark>{' '}
-          {t(KEYS.hero.lineRuns)}
+          )}
+          {loading ? null : (
+            <>
+              {' '}
+              <mark className={cn(mark, 'bg-tone-butter rotate-[1.1deg]')}>
+                {t(KEYS.hero.runs, { count: runs, formatted: formatNumber(runs) })}
+              </mark>{' '}
+              {t(KEYS.hero.lineRuns)}
+            </>
+          )}
         </h1>
         <p className="text-muted-foreground mt-3.5 max-w-[32.5rem] text-[0.96875rem] leading-normal">
           {subLine()}

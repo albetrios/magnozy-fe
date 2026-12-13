@@ -15,4 +15,13 @@ describe('AutomationsHero', () => {
     renderWithProviders(<AutomationsHero live={0} runs={0} handle="nora.studio" />);
     expect(await screen.findByRole('heading', { level: 1 })).toBeInTheDocument();
   });
+
+  it('shows a placeholder headline while the list loads, never "No automations"', async () => {
+    renderWithProviders(<AutomationsHero live={0} runs={0} handle="@studio" loading />);
+    expect(await screen.findByRole('heading', { level: 1 })).toHaveAttribute(
+      'aria-busy',
+      'true',
+    );
+    expect(screen.queryByText(/no automations/i)).not.toBeInTheDocument();
+  });
 });

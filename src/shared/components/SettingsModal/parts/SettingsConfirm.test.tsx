@@ -69,4 +69,20 @@ describe('SettingsConfirm', () => {
     );
     expect(screen.getByTestId('plan-confirm')).toHaveClass('bg-success-strong');
   });
+
+  it('opens a removal on Cancel so Enter never runs it', async () => {
+    render(
+      <SettingsConfirm
+        open
+        onOpenChange={() => {}}
+        title="Remove this member?"
+        primaryLabel="Remove"
+        onPrimary={() => {}}
+        danger
+        secondaryLabel="Cancel"
+        testId="remove"
+      />,
+    );
+    await vi.waitFor(() => expect(screen.getByTestId('remove-cancel')).toHaveFocus());
+  });
 });

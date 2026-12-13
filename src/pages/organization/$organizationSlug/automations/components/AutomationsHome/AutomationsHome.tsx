@@ -137,6 +137,7 @@ export function AutomationsHome({ account, base, access }: AutomationsHomeProps)
         runs={hero.runs}
         handle={handle}
         followers={followers.data ?? null}
+        loading={list.isPending}
       />
       <GettingStartedSlot
         accountId={account.id}
