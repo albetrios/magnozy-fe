@@ -32,10 +32,7 @@ export function broadcastReportHref(
 }
 
 /** A conversation in the team inbox. */
-export function inboxConversationHref(
-  organizationSlug: string,
-  conversationId: string,
-): string {
+function inboxConversationHref(organizationSlug: string, conversationId: string): string {
   return `/organization/${encodeURIComponent(organizationSlug)}/inbox/${encodeURIComponent(conversationId)}`;
 }
 
