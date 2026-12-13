@@ -51,6 +51,7 @@ function DetailRow({
   copiedMessage,
   testId,
   tileClassName,
+  className,
 }: {
   icon: AppIcon;
   label: string;
@@ -59,10 +60,11 @@ function DetailRow({
   copiedMessage: string;
   testId: string;
   tileClassName: string;
+  className?: string;
 }) {
   const { t } = useTranslation(AUDIENCE_NS);
   return (
-    <div className="flex items-center gap-3 py-1.5">
+    <div className={cn('flex items-center gap-3 py-1.5', className)}>
       <span
         aria-hidden
         className={cn(
@@ -143,6 +145,8 @@ export function ContactDetails({ contact }: { contact: ContactDetail }) {
           copiedMessage={t(KEYS.details.phoneCopied)}
           testId={CONTACT_TEST_IDS.copyPhone}
           tileClassName="bg-tone-sky text-tone-sky-foreground"
+          // The prototype's hairline between Email and Phone.
+          className="border-border mt-1.5 border-t pt-3"
         />
       </ContactSection>
     </>

@@ -97,8 +97,11 @@ function SendingProgress({ broadcast }: { broadcast: Broadcast }) {
     total: formatNumber(total),
   });
   return (
-    <div className="flex w-full min-w-40 flex-col gap-1.5 md:w-55">
-      <span className="text-caption text-muted-foreground font-mono">{label}</span>
+    <div className="flex w-full min-w-40 flex-col gap-1 md:w-55">
+      {/* Prototype `data-fw-bcprog`: 12px semibold sans in ink, 4px over the bar. */}
+      <span className="text-foreground text-xs font-semibold whitespace-nowrap">
+        {label}
+      </span>
       <div
         role="progressbar"
         aria-label={label}

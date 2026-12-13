@@ -20,15 +20,9 @@ export const AUDIENCE_KEYS = {
     columns: 'toolbar.columns',
     export: 'toolbar.export',
     more: 'toolbar.more',
-    sort: 'toolbar.sort',
     tag: 'toolbar.tag',
     allTags: 'toolbar.allTags',
     clearTag: 'toolbar.clearTag',
-  },
-  sorts: {
-    recent: 'sorts.recent',
-    newest: 'sorts.newest',
-    username: 'sorts.username',
   },
   count: {
     people: 'count.people',
@@ -421,7 +415,6 @@ export const AUDIENCE_TEST_IDS = {
   more: 'audience-more',
   manageTags: 'audience-manage-tags',
   createProperty: 'audience-create-property',
-  sort: 'audience-sort',
   tagFilter: 'audience-tag-filter',
   clearTag: 'audience-tag-clear',
   rules: 'audience-rules',
@@ -468,5 +461,9 @@ export function audienceTagTestId(tag: string): string {
   return `audience-tag-${tag}`;
 }
 
-/** The toolbar's icon tiles (prototype `data-fw-iconsel`: 44px, 12px corners). */
-export const AUDIENCE_TOOL_TILE_CLASS = 'size-11 rounded-xl';
+/**
+ * The toolbar's icon tiles (prototype `data-fw-iconsel`: 44px, 12px corners,
+ * a hairline edge and a soft drop) — `rounded-md`, the 12px step: the 20px
+ * `rounded-xl` read as a disc on a 44px square.
+ */
+export const AUDIENCE_TOOL_TILE_CLASS = 'size-11 rounded-md shadow-xs';

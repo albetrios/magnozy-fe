@@ -104,8 +104,12 @@ export function EditorHeader({
           data-testid={BROADCASTS_TEST_IDS.editorName}
           data-slot="inline-name"
           className={cn(
-            'font-heading placeholder:text-muted-foreground min-h-11 w-full rounded-xl border-[1.5px] border-transparent bg-transparent px-2 text-lg font-extrabold tracking-tight outline-none md:text-2xl',
+            'font-heading placeholder:text-muted-foreground min-h-11 w-full rounded-xl border-[1.5px] border-transparent bg-transparent px-2 text-lg font-extrabold tracking-tight outline-none md:rounded-sm md:text-2xl',
             'focus-visible:border-brand',
+            // Desktop (prototype): a 10px-radius box; focused, the deep-purple border on
+            // the card and the D174 ring. `focus:`, not `focus-visible:` — a failed Send
+            // moves focus here from a click, and the ring must show then too.
+            'md:focus:border-ring md:focus:bg-card md:focus:outline-ring md:focus:outline-2 md:focus:outline-offset-2 md:focus:outline-solid',
             nameError && 'border-destructive',
           )}
         />

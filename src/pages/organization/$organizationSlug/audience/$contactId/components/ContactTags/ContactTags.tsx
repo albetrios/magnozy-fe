@@ -50,7 +50,13 @@ export function ContactTags({
           <p className="text-muted-foreground text-body">{t(KEYS.none)}</p>
         ) : null}
         {tags.map((tag) => (
-          <TagChip key={tag} tag={tag} tone={toneOfTag(tagTones, tag)} className="pe-1">
+          <TagChip
+            key={tag}
+            tag={tag}
+            tone={toneOfTag(tagTones, tag)}
+            // Phones: the prototype's 26px chip.
+            className="pe-1 max-md:h-6.5"
+          >
             {canWrite ? (
               <button
                 type="button"

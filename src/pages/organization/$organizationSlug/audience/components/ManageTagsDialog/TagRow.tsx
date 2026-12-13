@@ -172,10 +172,11 @@ export function TagRow({
                     variant="outline"
                     size="sm"
                     disabled={others.length === 0}
-                    className="justify-between font-semibold max-md:h-11"
+                    // Phones: the prototype's native select look — 17px text, a 16px chevron.
+                    className="justify-between font-semibold max-md:h-11 max-md:text-base max-md:font-medium"
                   >
-                    {t(KEYS.merge)}
-                    <ChevronDown aria-hidden className="size-3.5" />
+                    <span className="min-w-0 truncate">{t(KEYS.merge)}</span>
+                    <ChevronDown aria-hidden className="size-3.5 max-md:size-4" />
                   </Button>
                 </DropdownMenuTrigger>
                 <DropdownMenuContent align="end" className="max-h-64 overflow-y-auto">

@@ -23,8 +23,13 @@ const CELLS = AUDIENCE_KEYS.cells;
 const AVATAR_TILE =
   '[&_[data-slot=avatar-fallback]]:rounded-sm [&_[data-slot=avatar]]:rounded-sm';
 
-/** A phone card's avatar: the prototype's 40px tile (`avm`), the initial a size up. */
-const PHONE_AVATAR = 'max-md:size-10 max-md:[&_[data-slot=avatar-fallback]]:text-body';
+/**
+ * A phone card's avatar: the prototype's 40px tile (`avm`: radius 12, a 16px
+ * heavy initial). The size goes on the inner avatar — `size="cell"` fixes it
+ * at 32px, so sizing only the wrapper left the tile small.
+ */
+const PHONE_AVATAR =
+  'max-md:size-10 max-md:[&_[data-slot=avatar]]:size-10 max-md:[&_[data-slot=avatar]]:rounded-md max-md:[&_[data-slot=avatar-fallback]]:rounded-md max-md:[&_[data-slot=avatar-fallback]]:font-heading max-md:[&_[data-slot=avatar-fallback]]:text-base max-md:[&_[data-slot=avatar-fallback]]:font-extrabold';
 
 /** The prototype tilts the phone cards' avatars, alternately 4° and −5°. */
 function phoneTilt(id: string): string {
@@ -56,9 +61,12 @@ export function ContactCell({ contact }: { contact: Contact }) {
         className={cn(AVATAR_TILE, PHONE_AVATAR, phoneTilt(contact.id))}
       />
       <div className="min-w-0">
-        <p className="truncate font-semibold">{handle}</p>
+        {/* Phone cards: the prototype's 15.5px bold handle over a 13.5px name. */}
+        <p className="max-md:text-title truncate font-semibold max-md:font-bold">
+          {handle}
+        </p>
         {contact.full_name && contact.username ? (
-          <p className="text-muted-foreground text-caption truncate">
+          <p className="text-muted-foreground text-caption max-md:text-field truncate">
             {contact.full_name}
           </p>
         ) : null}

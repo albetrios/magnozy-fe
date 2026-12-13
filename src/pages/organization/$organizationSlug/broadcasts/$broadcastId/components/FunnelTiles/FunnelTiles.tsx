@@ -37,7 +37,7 @@ export function FunnelTiles({ broadcast }: { broadcast: Broadcast }) {
     <ul
       aria-label={t(KEYS.funnel)}
       data-testid={BROADCASTS_TEST_IDS.reportFunnel}
-      className="grid grid-cols-3 gap-2.5 min-[1001px]:grid-cols-6"
+      className="grid grid-cols-3 gap-2.5 max-md:gap-2 min-[1001px]:grid-cols-6"
     >
       {tilesOf(t, broadcast, formatNumber).map((tile) => (
         <li
@@ -45,15 +45,18 @@ export function FunnelTiles({ broadcast }: { broadcast: Broadcast }) {
           data-testid={reportTileTestId(tile.key)}
           className={cn(
             // Only the tile takes the tone; the number and label stay ink (prototype).
-            'text-foreground flex flex-col gap-0.5 rounded-2xl px-3.5 py-3',
+            // Phones: the prototype's compact tile — a 20px number, 13px label, 11.5px note.
+            'text-foreground flex flex-col gap-0.5 rounded-2xl px-3.5 py-3 max-md:px-2.5 max-md:py-2.5',
             SOFT_FILL[tile.tone] ?? TONE_CLASSES[tile.tone].bg,
           )}
         >
-          <span className="font-mono text-2xl font-semibold">
+          <span className="font-mono text-2xl font-semibold max-md:text-xl max-md:leading-[1.1]">
             {formatNumber(tile.value)}
           </span>
-          <span className="text-sm font-bold">{t(KEYS.tiles[tile.key])}</span>
-          <span className="text-caption text-muted-foreground leading-snug [overflow-wrap:anywhere]">
+          <span className="max-md:text-body text-sm font-bold max-md:mt-0.5 max-md:leading-snug">
+            {t(KEYS.tiles[tile.key])}
+          </span>
+          <span className="text-caption text-muted-foreground max-md:text-micro leading-snug [overflow-wrap:anywhere]">
             {tile.sub}
           </span>
         </li>

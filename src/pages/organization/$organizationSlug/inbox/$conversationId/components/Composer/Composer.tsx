@@ -98,11 +98,12 @@ function ReplyWindowLine({
         <TooltipTrigger asChild>
           <button
             type="button"
-            // Closed: the design's tinted notice box, bold ink text.
+            // Closed: bold ink text with the lock — in the design's tinted notice box on
+            // phones, plain (no fill) over the desktop composer.
             className={cn(
               'text-caption mb-2 flex max-w-full cursor-help items-center gap-1.5 text-start font-semibold',
               closed
-                ? 'bg-muted text-foreground w-full gap-2.5 rounded-xl px-3 py-2.5'
+                ? 'bg-muted text-foreground w-full gap-2.5 rounded-xl px-3 py-2.5 md:gap-1.5 md:bg-transparent md:px-0 md:py-0'
                 : 'text-success w-fit',
             )}
           >

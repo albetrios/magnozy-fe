@@ -120,7 +120,12 @@ export function BroadcastsToolbar({
               data-testid={BROADCASTS_TEST_IDS.filter}
               className={cn(
                 'bg-card min-h-11 min-w-33 justify-start gap-2 rounded-md ps-3.5 pe-2.5 text-[0.84375rem] font-semibold data-[state=open]:[&_svg]:rotate-180',
-                filtered && [TRIGGER_TINT[STATUS_TONE[search.status]], 'rounded-e-none'],
+                // Filtered: the trigger and its × are one control in a 1.5px ink outline,
+                // no divider between them (prototype `data-on`, as the audience segment).
+                filtered && [
+                  TRIGGER_TINT[STATUS_TONE[search.status]],
+                  'border-foreground hover:border-foreground rounded-e-none border-[1.5px] border-e-0 font-bold',
+                ],
               )}
             >
               <ToneDot tone={STATUS_TONE[search.status]} />
@@ -186,12 +191,19 @@ export function BroadcastsToolbar({
             title={t(BROADCASTS_KEYS.filter.clear)}
             data-testid={BROADCASTS_TEST_IDS.clearFilter}
             className={cn(
-              'size-11 rounded-s-none rounded-e-md border-s-0',
+              'h-11 w-10 rounded-s-none rounded-e-md border-s-0 px-0',
               TRIGGER_TINT[STATUS_TONE[search.status]],
+              'border-foreground hover:border-foreground border-[1.5px] border-s-0',
             )}
             onClick={() => onChange({ status: 'all' })}
           >
-            <X aria-hidden />
+            {/* The × sits in its own white/60 square (prototype `data-fw-stclear`). */}
+            <span
+              data-slot="status-clear-mark"
+              className="bg-card/60 flex size-7 items-center justify-center rounded-sm"
+            >
+              <X aria-hidden className="size-3.5" />
+            </span>
           </Button>
         )}
       </div>

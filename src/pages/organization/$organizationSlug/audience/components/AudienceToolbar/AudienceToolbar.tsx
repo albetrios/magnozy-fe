@@ -7,21 +7,10 @@ import {
   DropdownMenu,
   DropdownMenuContent,
   DropdownMenuItem,
-  DropdownMenuLabel,
-  DropdownMenuRadioGroup,
-  DropdownMenuRadioItem,
   DropdownMenuTrigger,
 } from '@/shared/components/ui/dropdown-menu.tsx';
 import { Input } from '@/shared/components/ui/input.tsx';
-import {
-  ArrowUpDown,
-  Download,
-  MoreHorizontal,
-  Plus,
-  Search,
-  Tag,
-  X,
-} from '@/shared/icons/index.ts';
+import { Download, MoreHorizontal, Plus, Search, Tag, X } from '@/shared/icons/index.ts';
 
 import {
   AUDIENCE_KEYS,
@@ -29,11 +18,7 @@ import {
   AUDIENCE_TEST_IDS,
   AUDIENCE_TOOL_TILE_CLASS,
 } from '../../audience.constants.ts';
-import {
-  AUDIENCE_SORTS,
-  type AudienceSearch,
-  type AudienceSort,
-} from '../../audience.search.ts';
+import type { AudienceSearch } from '../../audience.search.ts';
 import type { ContactTag } from '../../shared/audience-contracts.ts';
 import { TagMenu } from './TagMenu.tsx';
 
@@ -42,8 +27,9 @@ const SEARCH_SETTLE_MS = 250;
 
 /**
  * The audience tools (audience.md › Toolbar): the segment dropdown, the tag
- * filter when the URL holds a `tag`, the sort, the filter and columns slots, the search, Export and the
- * ⋯ menu (Manage tags, Create custom property). On phones the search comes
+ * filter when the URL holds a `tag`, the filter and columns slots (no sort tile:
+ * the list keeps its fixed last-activity order, audience.md › Sortable), the
+ * search, Export and the ⋯ menu (Manage tags, Create custom property). On phones the search comes
  * first, full width.
  */
 export function AudienceToolbar({
@@ -108,34 +94,6 @@ export function AudienceToolbar({
         <TagMenu tag={search.tag} tags={tags} onChange={(tag) => onChange({ tag })} />
       ) : null}
       {filter}
-      <DropdownMenu>
-        <DropdownMenuTrigger asChild>
-          <Button
-            type="button"
-            variant="outline"
-            size="icon-lg"
-            aria-label={`${t(AUDIENCE_KEYS.toolbar.sort)}: ${t(AUDIENCE_KEYS.sorts[search.sort])}`}
-            title={t(AUDIENCE_KEYS.toolbar.sort)}
-            data-testid={AUDIENCE_TEST_IDS.sort}
-            className={cn(AUDIENCE_TOOL_TILE_CLASS, 'max-md:hidden')}
-          >
-            <ArrowUpDown aria-hidden />
-          </Button>
-        </DropdownMenuTrigger>
-        <DropdownMenuContent align="start" className="min-w-48">
-          <DropdownMenuLabel>{t(AUDIENCE_KEYS.toolbar.sort)}</DropdownMenuLabel>
-          <DropdownMenuRadioGroup
-            value={search.sort}
-            onValueChange={(sort) => onChange({ sort: sort as AudienceSort })}
-          >
-            {AUDIENCE_SORTS.map((sort) => (
-              <DropdownMenuRadioItem key={sort} value={sort}>
-                {t(AUDIENCE_KEYS.sorts[sort])}
-              </DropdownMenuRadioItem>
-            ))}
-          </DropdownMenuRadioGroup>
-        </DropdownMenuContent>
-      </DropdownMenu>
       {/* Phones show cards, not the table: no Columns (audience.md › Toolbar). */}
       <div className="contents max-md:hidden">{columns}</div>
       <div className="relative ms-auto min-w-48 flex-[0_1_18.75rem] max-md:order-first max-md:w-full max-md:flex-auto">

@@ -74,10 +74,13 @@ export function CreatePropertyDialog({
         className="sm:max-w-108"
       >
         <form onSubmit={submit} noValidate className="flex flex-col gap-4">
-          {/* Title and description sit together (prototype: 4px apart, not the form's 16). */}
+          {/* Title and description sit together (prototype: 4px apart, not the form's 16);
+              on a phone the sheet header's own 12px bottom pad is taken back too. */}
           <div className="flex flex-col gap-1">
             <ResponsiveDialogTitle>{t(KEYS.title)}</ResponsiveDialogTitle>
-            <ResponsiveDialogDescription>{t(KEYS.sub)}</ResponsiveDialogDescription>
+            <ResponsiveDialogDescription className="max-sm:-mt-3">
+              {t(KEYS.sub)}
+            </ResponsiveDialogDescription>
           </div>
           <ResponsiveDialogBody className="flex flex-col gap-4">
             <div className="flex flex-col gap-1.5">
@@ -89,6 +92,7 @@ export function CreatePropertyDialog({
                 placeholder={t(KEYS.namePlaceholder)}
                 aria-invalid={errors.label ? true : undefined}
                 data-testid={AUDIENCE_TEST_IDS.propertyName}
+                className="max-sm:h-12 max-sm:text-base"
                 {...form.register('label')}
               />
               {errors.label ? (
@@ -109,7 +113,7 @@ export function CreatePropertyDialog({
                     shouldValidate: false,
                   })
                 }
-                className="border-input bg-background h-11 w-full rounded-xl border px-3 text-sm"
+                className="border-input bg-background h-11 w-full rounded-xl border px-3 text-sm max-sm:h-12 max-sm:text-base"
               >
                 {PROPERTY_TYPES.map((value) => (
                   <option key={value} value={value}>
@@ -151,7 +155,7 @@ export function CreatePropertyDialog({
             <Button
               type="button"
               variant="outline"
-              className="max-sm:h-12"
+              className="max-sm:h-12 max-sm:text-base max-sm:font-semibold"
               onClick={() => close(false)}
             >
               {t(KEYS.cancel)}
@@ -160,7 +164,7 @@ export function CreatePropertyDialog({
               type="submit"
               isLoading={busy}
               data-testid={AUDIENCE_TEST_IDS.propertySubmit}
-              className="max-sm:h-12"
+              className="max-sm:h-12 max-sm:text-base max-sm:font-semibold"
             >
               {t(KEYS.create)}
             </Button>

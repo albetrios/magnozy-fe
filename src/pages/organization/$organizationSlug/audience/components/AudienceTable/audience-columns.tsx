@@ -147,7 +147,7 @@ export function audienceColumns(context: ColumnContext): AudienceColumn[] {
       meta: {
         label: t(COLUMNS.info),
         track: 'minmax(130px,1.3fr)',
-        phoneClassName: 'col-start-1 row-start-2 ps-11',
+        phoneClassName: 'col-start-1 row-start-2 ps-13',
       },
     },
     {

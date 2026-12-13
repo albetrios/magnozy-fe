@@ -6,7 +6,7 @@ import { z } from 'zod';
  * into the entry chunk with it.
  */
 /** The list's sort choices (meepzo-be `CONTACT_SORT_FIELDS`). */
-export const AUDIENCE_SORTS = ['recent', 'newest', 'username'] as const;
+const AUDIENCE_SORTS = ['recent', 'newest', 'username'] as const;
 
 /** One sort. */
 export type AudienceSort = (typeof AUDIENCE_SORTS)[number];
