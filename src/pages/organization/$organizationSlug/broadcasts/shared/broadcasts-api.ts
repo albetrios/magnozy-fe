@@ -242,6 +242,7 @@ function fixtureRecipient(broadcast: Broadcast, index: number): Recipient {
     status = 'skipped';
     reason = 'window_closed';
   } else if (index < sent + skipped + failed) status = 'failed';
+  const replied = status === 'sent' && index < replies;
   return {
     id: `${broadcast.id}-recipient-${String(index)}`,
     contact_id: `${broadcast.id}-contact-${String(index)}`,
@@ -250,10 +251,12 @@ function fixtureRecipient(broadcast: Broadcast, index: number): Recipient {
     profile_picture_url: null,
     status,
     reason,
-    replied: status === 'sent' && index < replies,
+    replied,
     tapped: status === 'sent' && index < taps,
     sent_at: status === 'waiting' ? null : (broadcast.started_at ?? broadcast.updated_at),
-    conversation_id: null,
+    // A mock conversation for each recipient who replied, so the report shows the
+    // prototype's "Open chat" (`canChat: !!r.replied`); the real id comes with the route.
+    conversation_id: replied ? `${broadcast.id}-conversation-${String(index)}` : null,
   };
 }
 
@@ -262,8 +265,8 @@ function fixtureRecipient(broadcast: Broadcast, index: number): Recipient {
  *
  * REPLACE_WITH_API: GET /api/v1/app/broadcasts/{broadcast_id}/recipients —
  * meepzo-be has no recipients route yet (reader C §6). Until it does, the
- * rows are made up here from the broadcast's own numbers (at most 50), with
- * no conversation to open.
+ * rows are made up here from the broadcast's own numbers (at most 50); a
+ * recipient who replied carries a mock conversation id (backend B21/B53).
  */
 export async function listBroadcastRecipients(
   broadcast: Broadcast,
