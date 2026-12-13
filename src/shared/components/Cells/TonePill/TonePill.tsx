@@ -30,12 +30,22 @@ export interface TonePillProps extends ComponentProps<'span'> {
   tone: PillTone;
   size?: keyof typeof PILL_SIZES;
   /**
-   * A 6px dot before the label (statuses): in the pill's ink, or `'tone'` —
-   * the tone's own dot colour, as the Events status pills draw it.
+   * A 6px dot before the label (statuses; 8px on `md`): in the pill's ink,
+   * `'tone'` — the tone's own dot colour, as the Events status pills draw it —
+   * or `'ring'`, the hollow 1.5px ink ring the design gives a draft
+   * (prototype `[data-fw-spill][data-k="draft"]::before`).
    */
-  dot?: boolean | 'tone';
+  dot?: boolean | 'tone' | 'ring';
   /** A leading icon — 12px unless the icon carries its own `size-*`. */
   icon?: ReactNode;
+}
+
+/** The dot's paint: a hollow ink ring, the tone's own dot colour, or the pill's ink. */
+function dotPaint(dot: true | 'tone' | 'ring', tone: PillTone): string {
+  if (dot === 'ring') return 'border-[1.5px] border-current bg-transparent';
+  if (dot === 'tone' && tone !== 'neutral' && tone !== 'inverse')
+    return TONE_CLASSES[tone].dot;
+  return 'bg-current';
 }
 
 /**
@@ -75,9 +85,7 @@ export function TonePill({
           className={cn(
             'size-1.5 shrink-0 rounded-full',
             size === 'md' && 'size-2',
-            dot === 'tone' && tone !== 'neutral' && tone !== 'inverse'
-              ? TONE_CLASSES[tone].dot
-              : 'bg-current',
+            dotPaint(dot, tone),
           )}
         />
       ) : null}

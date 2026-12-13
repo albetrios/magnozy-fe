@@ -28,6 +28,20 @@ const PHONE_TILE_CLASSES: Readonly<Partial<Record<SettingsSection, string>>> = {
 };
 const PHONE_TILE_DEFAULT = 'bg-tone-lavender text-tone-lavender-foreground';
 
+/**
+ * A nav glyph's classes. From md it takes the row's ink, set on the glyph itself: in dark
+ * the pastel-tile rule (index.css) colours the tile span, which `md:text-current` cannot
+ * outrank; the design draws the nav monochrome.
+ */
+function navGlyphClass(active: boolean): string {
+  return cn(
+    'size-4.25 max-md:size-4.5 md:text-foreground',
+    active
+      ? 'min-[56.25rem]:text-accent-foreground'
+      : 'min-[56.25rem]:text-muted-foreground',
+  );
+}
+
 /** What an item shows after its label: a value (phones) and a tail (badge / dot). */
 export interface SettingsNavDecoration {
   /** The value column — shown on phones only (H:1540–1541). */
@@ -232,7 +246,7 @@ export function SettingsNav({
                           'md:bg-transparent md:text-current',
                         )}
                       >
-                        <item.icon className="size-4.25 max-md:size-4.5" />
+                        <item.icon className={navGlyphClass(isActive)} />
                       </span>
                       <span className="min-w-0 flex-1 truncate">{t(item.labelKey)}</span>
                       {decoration?.value ? (

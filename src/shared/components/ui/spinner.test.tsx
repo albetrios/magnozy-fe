@@ -26,8 +26,8 @@ describe('Spinner', () => {
     const circles = Array.from(svgOf(container).querySelectorAll('circle'));
     expect(circles).toHaveLength(2);
     const [ring, arc] = circles;
-    expect(ring).toHaveAttribute('stroke-opacity', '0.2');
-    expect(arc).toHaveAttribute('stroke-dasharray', '16 100');
+    expect(ring).toHaveAttribute('stroke-opacity', '0.13');
+    expect(arc).toHaveAttribute('stroke-dasharray', '22 100');
     expect(arc).toHaveAttribute('stroke-linecap', 'round');
   });
 

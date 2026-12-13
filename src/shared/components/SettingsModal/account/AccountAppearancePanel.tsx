@@ -66,11 +66,11 @@ function PreviewPane({
       <span
         className={cn(
           'absolute start-2.5 top-9.5 block h-6.5 w-[44%] rounded-md rounded-es-xs',
-          // The design's #CDBDFF in both: the light tone fill, which under a dark app
-          // (tones are not light-pinned) is the dark ramp's lavender ink.
-          mode === 'dark'
-            ? 'bg-tone-lavender-foreground'
-            : 'bg-tone-lavender dark:bg-tone-lavender-foreground',
+          // The design's #CDBDFF in both. Light: the solid tone fill, which a dark app
+          // keeps pastel (index.css re-declares a full `bg-tone-lavender` to the light
+          // values — and its ink to indigo, so the light pane must not paint the ink).
+          // Dark: the dark ramp's lavender ink, the same lilac.
+          mode === 'dark' ? 'bg-tone-lavender-foreground' : 'bg-tone-lavender',
         )}
       />
       <span className="bg-foreground absolute end-2.5 top-18.5 block h-7.5 w-[54%] rounded-md rounded-ee-xs" />

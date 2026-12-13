@@ -933,7 +933,9 @@
      (stickers, row tiles, keyword chips, the New automation button): an element
      painted with a full `bg-tone-*` (not a `/45` tint) re-declares that tone's
      fill and ink to the light values, so it and the text inside it read as in
-     light. Tone ink on the page itself keeps the dark ramp's pastel. */
+     light. Tone ink on the page itself keeps the dark ramp's pastel. A tile that
+     drops its fill from `md` (`md:bg-transparent`, the settings nav) hands its
+     ink back there, so the glyph keeps the row's monochrome ink. */
   .dark[data-theme='meepzo-aubergine-pastel'] [class~='bg-tone-lavender'] {
     --color-tone-lavender: oklch(0.834 0.093 295.4);
     --color-tone-lavender-foreground: oklch(0.317 0.136 283.6);
@@ -968,6 +970,20 @@
     --color-foreground: oklch(0.39 0.135 262.9);
     --color-muted-foreground: oklch(0.39 0.135 262.9);
     color: var(--color-tone-sky-foreground);
+  }
+  @media (min-width: 48rem) {
+    .dark[data-theme='meepzo-aubergine-pastel']
+      [class*='md:bg-transparent']:is(
+        [class~='bg-tone-lavender'],
+        [class~='bg-tone-mint'],
+        [class~='bg-tone-butter'],
+        [class~='bg-tone-blush'],
+        [class~='bg-tone-sky']
+      ) {
+      --color-foreground: inherit;
+      --color-muted-foreground: inherit;
+      color: inherit;
+    }
   }
   /* Light-pinned panels (the bulk-actions bar, the photo viewer, photo
      captions): in dark mode they keep the light ramp — the light preset's
@@ -1070,6 +1086,16 @@ html[data-input='pointer'][data-theme='meepzo-aubergine-pastel']
     [tabindex]:not([tabindex='-1'])
   ):not(input, textarea, select, [contenteditable='true']):focus-visible {
   outline: none;
+}
+/* …except the control a confirm or menu focused on open (`ui/initial-focus.ts`
+   `data-open-focus`, cleared on blur): the prototype opens them with that ring
+   whatever opened them (D174). Same weight as the rule above, so later wins. */
+html[data-theme='meepzo-aubergine-pastel']
+  [data-open-focus]:not(input, textarea, select, [contenteditable='true']):focus {
+  --tw-ring-shadow: 0 0 #0000;
+  --tw-ring-offset-shadow: 0 0 #0000;
+  outline: 2px solid var(--color-ring);
+  outline-offset: 2px;
 }
 [data-theme='meepzo-aubergine-pastel']
   :where(

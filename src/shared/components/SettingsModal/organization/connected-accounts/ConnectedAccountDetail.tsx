@@ -31,8 +31,6 @@ import {
   ChevronLeft,
   Clock,
   Play,
-  RefreshCw,
-  TriangleAlert,
   Users,
   X,
   Zap,
@@ -134,7 +132,7 @@ function DetailBody({ account }: { account: AccountDetail }) {
           action={
             <Button
               variant="outline"
-              className="text-destructive min-h-10 rounded-md max-md:w-full"
+              className="min-h-10 rounded-md max-md:w-full"
               onClick={() => setConfirming(true)}
               data-testid="connected-detail-disconnect"
             >
@@ -227,7 +225,7 @@ function StatusSection({
             look.tag ? (
               <SettingsTag
                 tone={settingsTileTone(look.bad ? 1 : 2)}
-                icon={look.bad ? TriangleAlert : Check}
+                icon={look.bad ? AlertCircle : Check}
               >
                 {look.tag}
               </SettingsTag>
@@ -244,7 +242,6 @@ function StatusSection({
                   isLoading={reconnect.isPending}
                   data-testid="connected-detail-reconnect"
                 >
-                  {look.bad ? <RefreshCw data-icon="inline-start" /> : null}
                   {t(P.reconnect)}
                 </Button>
                 <Button
@@ -277,7 +274,7 @@ function AutomationsRow({ accountId }: { accountId: string }) {
   const count = counts.total ?? counts.live;
   return (
     <SettingsRow
-      tile={<SettingsTile index={4} icon={Zap} />}
+      tile={<SettingsTile index={3} icon={Zap} />}
       title={t(D.automations, { count })}
       sub={t(D.automationsSub)}
       data-testid="connected-detail-automations"

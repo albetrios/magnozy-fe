@@ -176,6 +176,7 @@ export function BillingPlanChangeConfirm({
   return (
     <SettingsConfirm
       open
+      rowOnPhone
       onOpenChange={(open) => {
         if (!open) onDismiss();
       }}

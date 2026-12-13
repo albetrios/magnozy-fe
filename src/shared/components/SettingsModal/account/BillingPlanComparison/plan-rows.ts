@@ -8,8 +8,8 @@ import {
   CreditCard,
   Crown,
   Eye,
-  Hand,
   Heart,
+  MessageCircle,
   Users,
   Zap,
 } from '@/shared/icons/index.ts';
@@ -157,7 +157,7 @@ export function planPick({
   };
 }
 
-/** A plan's sticker: the design's three (hand · zap · crown), by rank, on its pastel. */
+/** A plan's sticker: the design's three (chat bubble · zap · crown, D179), by rank, on its pastel. */
 export interface PlanSticker {
   icon: AppIcon;
   /** A `settingsTileTone` index: lavender, butter, mint, then sky. */
@@ -165,7 +165,7 @@ export interface PlanSticker {
 }
 
 const PLAN_STICKERS: readonly PlanSticker[] = [
-  { icon: Hand, tone: 0 },
+  { icon: MessageCircle, tone: 0 },
   { icon: Zap, tone: 3 },
   { icon: Crown, tone: 2 },
   { icon: CreditCard, tone: 4 },

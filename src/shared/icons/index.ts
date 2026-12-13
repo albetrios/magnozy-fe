@@ -18,8 +18,10 @@ import {
   ArrowUpRight as LuArrowUpRight,
   Bell as LuBell,
   BellOff as LuBellOff,
+  Bookmark as LuBookmark,
   Boxes as LuBoxes,
   Brush as LuBrush,
+  BrushCleaning as LuBrushCleaning,
   Bug as LuBug,
   Building2 as LuBuilding,
   Calendar as LuCalendar,
@@ -183,10 +185,14 @@ export const ArrowUpRight: AppIcon = LuArrowUpRight;
 export const Bell: AppIcon = LuBell;
 /** Lucide `bell-off`: crossed-out bell glyph for muted notifications. */
 export const BellOff: AppIcon = LuBellOff;
+/** Lucide `bookmark`: the save glyph under a post preview (automation builder). */
+export const Bookmark: AppIcon = LuBookmark;
 /** Lucide `boxes`: stacked boxes glyph for inventory or grouped items. */
 export const Boxes: AppIcon = LuBoxes;
 /** Lucide `brush`: paintbrush glyph for styling or customisation. */
 export const Brush: AppIcon = LuBrush;
+/** Lucide `brush-cleaning`: the broom glyph for clearing or tidying (automation builder). */
+export const BrushCleaning: AppIcon = LuBrushCleaning;
 /** Lucide `bug`: bug report entry in the You menu and the bug report dialog. */
 export const Bug: AppIcon = LuBug;
 /** Lucide `building-2`: organization / workspace marker in the switcher, command palette, settings and identity menu. */

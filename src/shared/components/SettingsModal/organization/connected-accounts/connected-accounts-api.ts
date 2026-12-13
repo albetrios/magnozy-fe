@@ -318,30 +318,44 @@ export function handleInitials(name: string): string {
   return name.replace(/^@+/, '').slice(0, 2).toUpperCase();
 }
 
-/** `meta` of `GET /app/automations`: the live total and the page's estimated row count. */
+/** `meta` of `GET /app/automations`: the live total and the page's paging facts. */
 const automationCountsMeta = z.object({
   totals: z.object({ live_count: z.number() }),
-  pagination: z.object({ estimated_total: z.number().optional() }).optional(),
+  pagination: z
+    .object({ estimated_total: z.number().optional(), has_more: z.boolean().optional() })
+    .optional(),
 });
 
-/** One account's automations, as its detail page counts them. */
+/** The biggest page `GET /app/automations` serves — one page counts most accounts outright. */
+const AUTOMATION_COUNT_PAGE_LIMIT = 100;
+
+/** One account's automations, as its detail page and list row count them. */
 export interface AccountAutomationCounts {
   live: number;
-  /** All the account's automations; `null` when the page meta does not say. */
+  /** All the account's automations; `null` when neither the meta nor one page can say. */
   total: number | null;
 }
 
-/** One account's automation counts: the smallest page of its automations, read for its meta. */
+/**
+ * One account's automation counts: the live total from the page meta, and the full total from
+ * `estimated_total` — or, since meepzo-be does not send one for this route, by counting the rows
+ * of one full page when it is the last (`has_more: false`).
+ */
 export async function getAccountAutomationCounts(
   accountId: string,
 ): Promise<AccountAutomationCounts> {
-  const query = new URLSearchParams({ channel_account_id: accountId, limit: '1' });
+  const query = new URLSearchParams({
+    channel_account_id: accountId,
+    limit: String(AUTOMATION_COUNT_PAGE_LIMIT),
+  });
   const res = await apiClient.get<unknown>(
     `${API_BASE_PATH}/app/automations?${query.toString()}`,
   );
   const meta = automationCountsMeta.parse(res.meta);
+  const rows = Array.isArray(res.data) ? res.data.length : null;
+  const counted = meta.pagination?.has_more === false ? rows : null;
   return {
     live: meta.totals.live_count,
-    total: meta.pagination?.estimated_total ?? null,
+    total: meta.pagination?.estimated_total ?? counted,
   };
 }

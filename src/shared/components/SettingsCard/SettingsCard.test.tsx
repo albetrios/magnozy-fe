@@ -20,10 +20,10 @@ describe('SettingsCard', () => {
     expect(card).toBe(screen.getByTestId('card'));
     expect(
       within(card).getByRole('heading', { level: 3, name: 'Two-factor authentication' }),
-    ).toHaveClass('text-field', 'font-semibold');
+    ).toHaveClass('font-heading', 'font-extrabold');
     expect(
       within(card).getByText('Require an authenticator code at sign-in.'),
-    ).toHaveClass('text-muted-foreground', 'text-xs');
+    ).toHaveClass('text-muted-foreground', 'text-[0.84375rem]');
     expect(within(card).getByRole('button', { name: 'Set up' })).toBeInTheDocument();
     expect(within(card).getByText('Body')).toBeInTheDocument();
   });
@@ -32,7 +32,7 @@ describe('SettingsCard', () => {
     render(<SettingsCard data-testid="card">Body</SettingsCard>);
     const card = screen.getByTestId('card');
     expect(card).toHaveAttribute('data-slot', 'card');
-    expect(card).toHaveClass('rounded-xl', 'border', 'p-(--step-pad)');
+    expect(card).toHaveClass('rounded-xl', 'border', 'px-5', 'py-4');
     // No head without a title or an action.
     expect(card.querySelector('h3')).toBeNull();
   });

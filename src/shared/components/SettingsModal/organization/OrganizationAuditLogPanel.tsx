@@ -190,7 +190,7 @@ function AuditUpsell() {
         description={t(L.previewBody)}
         data-testid="audit-log-preview"
       >
-        <SettingsRows aria-hidden="true" className="opacity-70">
+        <SettingsRows aria-hidden="true">
           {PREVIEW.map((row) => (
             <SettingsRow
               key={row.title}

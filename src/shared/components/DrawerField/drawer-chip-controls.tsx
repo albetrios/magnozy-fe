@@ -20,9 +20,11 @@ export interface DrawerChipOption<T extends string> {
 /**
  * How the chips look: `tone` — the drawers' 24px pills, each in its tone; `outline` — 24px pills with a dashed edge, picked on `muted` with a
  * solid one (a preference); `button` — 32px buttons, plain
- * until picked, then in the tone with its edge (the default option).
+ * until picked, then in the tone with its edge (the default option); `setting` —
+ * a settings card's choice pills (32px, 13px/600, a 1.5px edge, the picked one
+ * filled `primary`; 44px on a phone), as Account › Workspace at sign-in draws them.
  */
-export type DrawerChipsVariant = 'tone' | 'outline' | 'button';
+export type DrawerChipsVariant = 'tone' | 'outline' | 'button' | 'setting';
 
 interface DrawerChipsBaseProps<T extends string> {
   /** The group's accessible name — the field's label (or name it with `labelledBy`). */
@@ -84,9 +86,19 @@ export type DrawerChipsProps<T extends string> =
 const CHIP_CLASS =
   'inline-flex h-6 max-w-full min-w-0 shrink-0 items-center gap-1.5 rounded-full border px-2.5 text-xs leading-none font-medium whitespace-nowrap tabular-nums transition-[color,box-shadow] duration-150 disabled:pointer-events-none disabled:opacity-50';
 
+/** `setting`: the settings cards' choice pills — `data-slot="pill"` too, so Sharp squares them. */
+const SETTING_CHIP_CLASS =
+  'inline-flex min-h-8 max-w-full min-w-0 shrink-0 items-center gap-1.5 rounded-full border-[1.5px] px-3 text-[0.8125rem] font-semibold whitespace-nowrap transition-colors duration-150 disabled:pointer-events-none disabled:opacity-50 max-md:min-h-11';
+
 /** `button`: 32px, `rounded-lg`, 11px sides, 13px/500. */
 const BUTTON_CLASS =
   'inline-flex h-8 max-w-full min-w-0 shrink-0 items-center gap-1.5 rounded-lg border px-2.75 text-body font-medium whitespace-nowrap transition-colors duration-150 disabled:pointer-events-none disabled:opacity-50';
+
+/** A chip's shape and type for its variant. */
+function chipShape(variant: DrawerChipsVariant): string {
+  if (variant === 'button') return BUTTON_CLASS;
+  return variant === 'setting' ? SETTING_CHIP_CLASS : CHIP_CLASS;
+}
 
 /**
  * A chip's colours for its variant, picked or not. Picked is the tone's own
@@ -99,6 +111,11 @@ function chipColours(
   picked: boolean,
 ) {
   const paint = TONE_CLASSES[tone ?? 'stone'];
+  if (variant === 'setting') {
+    return picked
+      ? 'border-primary bg-primary text-primary-foreground'
+      : 'border-border text-foreground hover:bg-muted bg-transparent';
+  }
   if (variant === 'outline') {
     return picked
       ? cn('bg-muted text-foreground border-transparent', paint.selected)
@@ -197,10 +214,7 @@ export function DrawerChips<T extends string>(props: DrawerChipsProps<T>) {
             title={option.hint}
             data-testid={testId ? `${testId}-${option.value}` : undefined}
             onClick={() => toggle(option.value)}
-            className={cn(
-              variant === 'button' ? BUTTON_CLASS : CHIP_CLASS,
-              chipColours(variant, option.tone, picked),
-            )}
+            className={cn(chipShape(variant), chipColours(variant, option.tone, picked))}
           >
             {picked && props.multiple && variant === 'tone' ? (
               // The design's `check` draws a box around the tick.

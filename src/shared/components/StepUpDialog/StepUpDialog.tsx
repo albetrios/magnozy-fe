@@ -29,6 +29,7 @@ import { SkeletonBar } from '@/shared/components/SkeletonRows/index.ts';
 import { TotpCodeInput } from '@/shared/components/TotpCodeInput/index.ts';
 import { Button } from '@/shared/components/ui/button.tsx';
 import { Input } from '@/shared/components/ui/input.tsx';
+import { getRateLimitRetryAfterSeconds } from '@/shared/errors/rate-limit.ts';
 import { FormError } from '@/shared/forms/FormError/index.ts';
 import { useAppQuery } from '@/shared/hooks/useAppQuery/index.ts';
 import { useMfaStatus } from '@/shared/hooks/useMfa/index.ts';
@@ -80,7 +81,6 @@ function StepUpFactorFields({
   code,
   onCodeChange,
   showPasswordHint,
-  email,
   codeSent,
   isSending,
   onResend,
@@ -91,7 +91,7 @@ function StepUpFactorFields({
   code: string;
   onCodeChange: (value: string) => void;
   showPasswordHint: boolean;
-  email: string;
+  /** A send succeeded (the resend link's `data-code-sent`). */
   codeSent: boolean;
   /** A send is in flight — the link must not fire a second email. */
   isSending: boolean;
@@ -133,22 +133,17 @@ function StepUpFactorFields({
     );
   }
 
+  // The body already says where the code goes ("…we email to {email}…"): no second
+  // "we emailed" line and no bare "Code sent" label under the boxes — just the resend link.
   return (
     <SettingsField label={t(keys.emailCodeLabel)} htmlFor="step-up-code">
       <TotpCodeInput
         id="step-up-code"
         value={code}
         onChange={onCodeChange}
-        charset="alphanumeric"
+        className="justify-start"
         testId="step-up-code"
       />
-      {codeSent ? (
-        // Only once a send has actually SUCCEEDED: this line used to appear
-        // beside "we couldn't send the code", which cannot both be true.
-        <p className="text-muted-foreground text-xs" data-testid="step-up-sent-to">
-          {t(keys.emailCodeSent, { email })}
-        </p>
-      ) : null}
       <Button
         type="button"
         variant="link"
@@ -156,9 +151,10 @@ function StepUpFactorFields({
         className="h-auto self-start p-0"
         isLoading={isSending}
         onClick={onResend}
+        data-code-sent={codeSent || undefined}
         data-testid="step-up-resend"
       >
-        {codeSent ? t(keys.resent) : t(keys.resend)}
+        {t(keys.resend)}
       </Button>
     </SettingsField>
   );
@@ -222,20 +218,44 @@ export function StepUpDialog({
   const factor = resolveFactor(mfaEnabled, hasPassword, allowEmailCode);
   const passwordlessDeadEnd = factor === 'password' && !hasPassword && factorResolved;
 
+  /** Seconds until meepzo-be takes a new code after a "too soon" refusal; `null` when not waiting. */
+  const [waitSeconds, setWaitSeconds] = useState<number | null>(null);
+
   const sendEmailCode = useCallback(() => {
     if (!email || sendingRef.current) return;
     sendingRef.current = true;
     setIsSending(true);
+    setWaitSeconds(null);
     authApi
       .emailVerificationCodeSend(email)
-      .then(() => setCodeSent(true))
-      // A send that fails is not a code that did not match: say what happened.
-      .catch(() => setError(t(keys.sendFailed)))
+      .then(() => {
+        setError(null);
+        setCodeSent(true);
+      })
+      .catch((cause: unknown) => {
+        // 429 code_resend_too_soon: a code went to this address under 60s ago (every fresh
+        // email-code session). Say so; the effect below sends once the wait is over.
+        const wait = getRateLimitRetryAfterSeconds(cause);
+        if (wait === undefined) {
+          // A send that fails is not a code that did not match: say what happened.
+          setError(t(keys.sendFailed));
+          return;
+        }
+        setError(t(keys.sendWait, { count: wait }));
+        setWaitSeconds(wait);
+      })
       .finally(() => {
         sendingRef.current = false;
         setIsSending(false);
       });
-  }, [email, keys.sendFailed, t]);
+  }, [email, keys.sendFailed, keys.sendWait, t]);
+
+  // The automatic re-send after a "too soon" refusal; closing the card cancels it.
+  useEffect(() => {
+    if (!open || waitSeconds === null) return;
+    const timer = setTimeout(sendEmailCode, waitSeconds * 1000);
+    return () => clearTimeout(timer);
+  }, [open, waitSeconds, sendEmailCode]);
 
   // Auto-send the email code once per open of the email factor. State setters
   // only run inside the request's async continuation, never synchronously.
@@ -254,6 +274,7 @@ export function StepUpDialog({
 
   function handleOpenChange(next: boolean) {
     if (!next) {
+      setWaitSeconds(null);
       setPassword('');
       setCode('');
       setError(null);
@@ -337,7 +358,6 @@ export function StepUpDialog({
                 code={code}
                 onCodeChange={setCode}
                 showPasswordHint={passwordlessDeadEnd}
-                email={email}
                 codeSent={codeSent}
                 isSending={isSending}
                 onResend={sendEmailCode}

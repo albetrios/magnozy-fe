@@ -607,11 +607,12 @@ function AdRows({
   return (
     <>
       <SettingsRows className="mt-2">
-        {ads.map((ad, index) => (
+        {ads.map((ad) => (
           <SettingsRow
             key={ad.id}
             data-testid="connected-ad-account"
-            tile={<SettingsTile index={index + 4} icon={Target} />}
+            // The design's ad accounts all wear the blush target tile.
+            tile={<SettingsTile index={1} icon={Target} />}
             title={<span dir="auto">{ad.name}</span>}
             tags={
               <SettingsTag tone={ad.isActive ? settingsTileTone(2) : undefined} dot>

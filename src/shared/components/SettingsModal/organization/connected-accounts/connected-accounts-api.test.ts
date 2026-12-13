@@ -173,8 +173,30 @@ describe('getAccountAutomationCounts', () => {
       total: 5,
     });
     expect(getMock).toHaveBeenCalledWith(
-      expect.stringContaining('/app/automations?channel_account_id=acc_1&limit=1'),
+      expect.stringContaining('/app/automations?channel_account_id=acc_1&limit=100'),
     );
+  });
+
+  it('counts the rows of the last page when the meta gives no estimate', async () => {
+    getMock.mockResolvedValueOnce({
+      data: [{ id: 'aut_1' }, { id: 'aut_2' }, { id: 'aut_3' }],
+      meta: { totals: { live_count: 2 }, pagination: { per_page: 100, has_more: false } },
+    });
+    await expect(getAccountAutomationCounts('acc_1')).resolves.toEqual({
+      live: 2,
+      total: 3,
+    });
+  });
+
+  it('leaves the total unknown when more pages remain', async () => {
+    getMock.mockResolvedValueOnce({
+      data: [{ id: 'aut_1' }],
+      meta: { totals: { live_count: 1 }, pagination: { has_more: true } },
+    });
+    await expect(getAccountAutomationCounts('acc_1')).resolves.toEqual({
+      live: 1,
+      total: null,
+    });
   });
 
   it('leaves the total unknown without pagination', async () => {

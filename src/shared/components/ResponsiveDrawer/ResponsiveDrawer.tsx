@@ -22,6 +22,9 @@ const PHONE_SHEET_SNAP_POINTS = [0.76, 1] as const;
 
 const ResponsiveDrawerFrame = createContext<'drawer' | 'sheet'>('drawer');
 
+/** Whether the phone sheet is dragged up to the full screen (its last snap point). */
+const ResponsiveDrawerFull = createContext(false);
+
 /**
  * A record drawer that is a right (inline-end) drawer from 768px and a phone
  * bottom sheet below it (launch KICKOFF §3.5 — contact detail and the like):
@@ -62,15 +65,17 @@ function ResponsiveDrawer({
   }
   return (
     <ResponsiveDrawerFrame value="sheet">
-      <BottomSheet
-        open={open}
-        onOpenChange={onOpenChange}
-        snapPoints={[...PHONE_SHEET_SNAP_POINTS]}
-        activeSnapPoint={snap}
-        setActiveSnapPoint={setSnap}
-      >
-        {children}
-      </BottomSheet>
+      <ResponsiveDrawerFull value={snap === PHONE_SHEET_SNAP_POINTS[1]}>
+        <BottomSheet
+          open={open}
+          onOpenChange={onOpenChange}
+          snapPoints={[...PHONE_SHEET_SNAP_POINTS]}
+          activeSnapPoint={snap}
+          setActiveSnapPoint={setSnap}
+        >
+          {children}
+        </BottomSheet>
+      </ResponsiveDrawerFull>
     </ResponsiveDrawerFrame>
   );
 }
@@ -91,6 +96,7 @@ function ResponsiveDrawerContent({
   // A drawer opened from the URL has no Radix trigger to hand focus back to (the phone
   // sheet's BottomSheetContent does the same).
   const focusReturn = useOverlayOpenerReturn({ onOpenAutoFocus, onCloseAutoFocus });
+  const full = use(ResponsiveDrawerFull);
   if (frame === 'drawer') {
     return (
       <SheetContent
@@ -116,7 +122,15 @@ function ResponsiveDrawerContent({
       // The snap sheet rides vaul's own transform transition (it rests at the 76%
       // snap, the page dimmed above it), not the sheet's slide-in keyframes.
       animated={false}
-      className={cn('h-dvh data-[vaul-drawer-direction=bottom]:max-h-dvh', className)}
+      data-snap={full ? 'full' : 'partial'}
+      // The sheet is a full screen tall and rests 24dvh below the fold at the 76%
+      // snap: until it is dragged up, that strip is padded off, so the body's end
+      // and the footer stay on screen at every snap.
+      className={cn(
+        'h-dvh data-[vaul-drawer-direction=bottom]:max-h-dvh',
+        !full && 'pb-[24dvh]',
+        className,
+      )}
       {...props}
     >
       {children}

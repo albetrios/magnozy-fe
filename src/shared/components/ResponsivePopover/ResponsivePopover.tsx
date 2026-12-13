@@ -55,6 +55,7 @@ export function ResponsivePopover({
   className,
   testId,
   menu = false,
+  bareSheet = false,
   children,
 }: {
   open: boolean;
@@ -71,6 +72,12 @@ export function ResponsivePopover({
   testId?: string;
   /** A menu of actions (role="menu", roving focus) rather than a panel of content. */
   menu?: boolean;
+  /**
+   * The phone sheet without its visible title and × (the Audience filter sheet,
+   * whose content heads itself): the title stays for assistive tech; the sheet
+   * still closes on a drag, a tap above it, or Esc.
+   */
+  bareSheet?: boolean;
   children: ReactNode;
 }) {
   const desktop = useMediaQuery(MEDIA_QUERIES.desktop);
@@ -139,12 +146,12 @@ export function ResponsivePopover({
         onOpenAutoFocus={openOnFirstItem}
         size="menu"
         // The design's phone sheets carry the 40px bordered × beside the title.
-        closeLabel={t('a11y.close')}
+        closeLabel={bareSheet ? undefined : t('a11y.close')}
         aria-describedby={undefined}
         data-testid={testId}
         data-frame="sheet"
       >
-        <BottomSheetHeader>
+        <BottomSheetHeader className={cn(bareSheet && 'sr-only')}>
           <BottomSheetTitle>{sheetTitle ?? label}</BottomSheetTitle>
         </BottomSheetHeader>
         <BottomSheetBody className="pb-[calc(1rem+env(safe-area-inset-bottom,0rem))]">

@@ -53,5 +53,39 @@ export function focusDesignInitial(event: Event): void {
   if (target === surface && !surface.hasAttribute('tabindex')) {
     surface.setAttribute('tabindex', '-1');
   }
+  markOpenFocus(target === surface ? null : target);
   target.focus({ preventScroll: true });
+}
+
+/**
+ * Marks the control a surface focused on open so it draws the focus ring even
+ * when a pointer opened the surface (prototype D174: a confirm opens with its
+ * safe or primary action ringed, a menu with its first row ringed). The browser
+ * would not match `:focus-visible` on a script focus after a click, and
+ * `index.css` hides the ring while the last input was a pointer; the mark
+ * (`data-open-focus`) overrides both and is gone at the first blur.
+ */
+export function markOpenFocus(target: HTMLElement | null): void {
+  if (!target) return;
+  target.setAttribute('data-open-focus', '');
+  target.addEventListener('blur', () => target.removeAttribute('data-open-focus'), {
+    once: true,
+  });
+}
+
+const MENU_ITEM_SELECTOR =
+  '[role^="menuitem"]:not([data-disabled]):not([aria-disabled="true"])';
+
+/**
+ * Focus (and ring) a menu's first enabled row, as the prototype's menus open,
+ * instead of the menu surface Radix focuses after a pointer open. A menu with
+ * no rows keeps its focus where it is.
+ */
+export function focusFirstMenuItem(surface: HTMLElement): void {
+  const first = Array.from(
+    surface.querySelectorAll<HTMLElement>(MENU_ITEM_SELECTOR),
+  ).find(shown);
+  if (!first) return;
+  markOpenFocus(first);
+  first.focus({ preventScroll: true });
 }

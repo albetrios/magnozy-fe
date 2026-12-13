@@ -157,6 +157,14 @@ export interface DataTableProps<TData extends RowData> {
   /** Row selection with a bulk bar — from `md` only. */
   selectable?: boolean;
   bulkActions?: readonly DataTableBulkAction<TData>[];
+  /**
+   * The bulk bar's look: `docked` (default) replaces the 44px footer;
+   * `floating` is the design's dark card over the list's foot (Audience,
+   * prototype `[data-fw-ctbulk]`).
+   */
+  bulkVariant?: 'docked' | 'floating';
+  /** The surface's own bulk controls (a tag field, quick-tag chips), before the actions. */
+  bulkSlot?: ReactNode;
   /** Infinite scroll over cursor pages: wire a `useInfiniteQuery`. */
   hasNextPage?: boolean;
   isFetchingNextPage?: boolean;
@@ -669,8 +677,12 @@ function DataTableInner<TData extends RowData>(props: DataTableProps<TData>) {
     '--dt-pad-top': `${tableWindow.padTop}px`,
     '--dt-pad-bottom': `${tableWindow.padBottom}px`,
   } as CSSProperties;
+  // With nothing to list the card holds only the empty state (prototype
+  // "Nobody matches"): no column header over it and no footer under it.
+  const noRows = rows.length === 0;
   const showFooter =
     !isPhone &&
+    !noRows &&
     (props.countLabel !== undefined || layout.hasFoldControl || selection.enabled);
 
   return (
@@ -693,7 +705,7 @@ function DataTableInner<TData extends RowData>(props: DataTableProps<TData>) {
           style={gridStyle}
           className="flex min-h-0 flex-1 flex-col"
         >
-          {isPhone ? null : (
+          {isPhone || noRows ? null : (
             <DataTableHeaderRow
               headerRef={headerRef}
               columns={context.keptColumns}
@@ -727,6 +739,8 @@ function DataTableInner<TData extends RowData>(props: DataTableProps<TData>) {
             countLabel={props.countLabel}
             selection={selection}
             bulkActions={props.bulkActions}
+            bulkVariant={props.bulkVariant}
+            bulkSlot={props.bulkSlot}
             hasFoldControl={layout.hasFoldControl}
             showAll={showAll}
             foldedCount={layout.plan.folded.length}

@@ -20,6 +20,7 @@ import {
   DrawerDescription,
   DrawerTitle,
 } from '@/shared/components/ui/drawer.tsx';
+import { markOpenFocus } from '@/shared/components/ui/initial-focus.ts';
 import { useViewportTier } from '@/shared/hooks/useViewportTier/index.ts';
 import type { AppIcon } from '@/shared/icons/index.ts';
 
@@ -91,6 +92,7 @@ function useConfirmFocus(initialFocusRef: RefObject<HTMLElement | null>) {
       const previous = document.activeElement;
       returnFocusRef.current = previous instanceof HTMLElement ? previous : null;
       event.preventDefault();
+      markOpenFocus(initialFocusRef.current);
       initialFocusRef.current?.focus({ preventScroll: true });
     },
     onCloseAutoFocus: (event: Event) => {

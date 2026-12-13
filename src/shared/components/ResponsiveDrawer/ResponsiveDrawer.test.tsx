@@ -58,4 +58,12 @@ describe('ResponsiveDrawer (launch §3.5)', () => {
     expect(frame.className).not.toContain('sheet-slide');
     expect(frame.className).not.toContain('sheet-up');
   });
+
+  it('pads off the strip below the fold at the 76% snap, so the body end stays reachable', () => {
+    mockWidth(false);
+    renderDialog();
+    const frame = screen.getByTestId('frame');
+    expect(frame).toHaveAttribute('data-snap', 'partial');
+    expect(frame).toHaveClass('pb-[24dvh]');
+  });
 });

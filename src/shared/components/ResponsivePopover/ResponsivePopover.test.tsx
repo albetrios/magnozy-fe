@@ -49,6 +49,26 @@ describe('ResponsivePopover (launch §3.2, D2/D3)', () => {
     expect(screen.getByRole('dialog', { name: 'You' })).toBeInTheDocument();
     expect(screen.getByText('Rows')).toBeInTheDocument();
   });
+
+  it('drops the phone sheet’s visible title and × when bare, keeping its name', () => {
+    mockDesktop(false);
+    render(
+      <ResponsivePopover
+        open
+        onOpenChange={vi.fn()}
+        label="Filter"
+        bareSheet
+        trigger={<button type="button">Open</button>}
+      >
+        <p>Rows</p>
+      </ResponsivePopover>,
+    );
+    expect(screen.getByRole('dialog', { name: 'Filter' })).toBeInTheDocument();
+    expect(screen.queryByTestId('bottom-sheet-close')).not.toBeInTheDocument();
+    expect(
+      screen.getByText('Filter').closest('[data-slot="bottom-sheet-header"]'),
+    ).toHaveClass('sr-only');
+  });
 });
 
 describe('ResponsivePopover menu (D78)', () => {

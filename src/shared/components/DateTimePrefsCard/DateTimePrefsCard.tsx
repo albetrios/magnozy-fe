@@ -131,6 +131,8 @@ export function DateTimePrefsCard() {
         <div className="flex flex-col gap-1.5">
           <FieldLabel>{t(LOCALE_KEYS.dateFormatHeading)}</FieldLabel>
           <DrawerChips
+            variant="setting"
+            className="gap-2"
             label={t(LOCALE_KEYS.dateFormatHeading)}
             value={dateFormat}
             options={DATE_FORMAT_PREFERENCE_LIST.map((id) => ({
@@ -147,6 +149,8 @@ export function DateTimePrefsCard() {
         <div className="flex flex-col gap-1.5">
           <FieldLabel>{t(LOCALE_KEYS.hourCycleHeading)}</FieldLabel>
           <DrawerChips
+            variant="setting"
+            className="gap-2"
             label={t(LOCALE_KEYS.hourCycleHeading)}
             value={hourCycle}
             options={HOUR_CYCLE_PREFERENCE_LIST.map((id) => ({

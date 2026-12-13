@@ -123,4 +123,14 @@ describe('TonePill', () => {
     expect(screen.getByText('Consultation follow-up')).toHaveClass('min-w-0', 'truncate');
     expect(pill('Consultation follow-up')).toHaveClass('max-w-full', 'min-w-0');
   });
+
+  it('draws a draft as a hollow ink ring when dot is ring', () => {
+    render(
+      <TonePill tone="lavender" dot="ring">
+        Draft
+      </TonePill>,
+    );
+    const dot = pill('Draft').querySelector('[aria-hidden="true"]');
+    expect(dot).toHaveClass('border-current', 'bg-transparent', 'size-2');
+  });
 });

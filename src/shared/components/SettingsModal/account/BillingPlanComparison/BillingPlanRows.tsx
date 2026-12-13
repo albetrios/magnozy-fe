@@ -180,7 +180,8 @@ function PlanRow({
               className={cn(
                 'focus-visible:outline-primary flex min-h-16.5 min-w-41 flex-col items-start justify-center rounded-2xl border px-4 py-2 text-start transition-[border-color,background-color] duration-150 focus-visible:outline-2 focus-visible:outline-offset-2 disabled:cursor-default max-md:min-h-13 max-md:min-w-0 max-md:flex-[1_1_8.125rem]',
                 selected
-                  ? 'border-foreground bg-primary/10 cursor-default'
+                  ? // The design's current price: lilac fill, purple edge and ink.
+                    'border-accent-foreground bg-accent text-accent-foreground cursor-default'
                   : 'border-border enabled:hover:border-foreground',
                 busy && 'opacity-70',
               )}
@@ -190,7 +191,8 @@ function PlanRow({
                 {price}
                 {selected ? <Check aria-hidden className="size-4.25" /> : null}
               </span>{' '}
-              <span className="text-xs font-semibold whitespace-nowrap opacity-80">
+              {/* One line from md; on a 375px phone the yearly line wraps inside its chip. */}
+              <span className="max-w-full text-xs font-semibold text-pretty opacity-80 md:whitespace-nowrap">
                 {sub}
               </span>
             </button>

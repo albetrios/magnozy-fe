@@ -1,6 +1,8 @@
 import type { RowData } from '@tanstack/react-table';
+import type { ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 
+import { cn } from '@/lib/utils.ts';
 import {
   type DataTableBulkAction,
   DataTableBulkBar,
@@ -61,6 +63,8 @@ export function DataTableFooter<TData extends RowData>({
   countLabel,
   selection,
   bulkActions,
+  bulkVariant = 'docked',
+  bulkSlot,
   hasFoldControl,
   showAll,
   foldedCount,
@@ -70,6 +74,8 @@ export function DataTableFooter<TData extends RowData>({
   countLabel?: string;
   selection: TableSelection<TData>;
   bulkActions?: readonly DataTableBulkAction<TData>[];
+  bulkVariant?: 'docked' | 'floating';
+  bulkSlot?: ReactNode;
   hasFoldControl: boolean;
   showAll: boolean;
   foldedCount: number;
@@ -79,7 +85,12 @@ export function DataTableFooter<TData extends RowData>({
   return (
     <div
       data-testid={TABLE_TEST_IDS.footer(prefix)}
-      className="bg-canvas relative min-h-11 flex-none overflow-hidden border-t"
+      className={cn(
+        'relative min-h-11 flex-none overflow-hidden',
+        selection.hasSelection && bulkVariant === 'floating'
+          ? 'bg-card'
+          : 'bg-canvas border-t',
+      )}
     >
       {selection.hasSelection ? (
         <DataTableBulkBar
@@ -89,7 +100,10 @@ export function DataTableFooter<TData extends RowData>({
           onSelectAll={selection.selectAll}
           onClear={selection.clear}
           testIdPrefix={prefix}
-        />
+          variant={bulkVariant}
+        >
+          {bulkSlot}
+        </DataTableBulkBar>
       ) : (
         <div className="text-muted-foreground flex h-11 items-center gap-2.5 px-(--table-pad-x) text-xs">
           <span className="min-w-0 flex-1 truncate">{countLabel}</span>

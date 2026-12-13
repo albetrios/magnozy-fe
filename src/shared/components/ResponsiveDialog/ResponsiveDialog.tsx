@@ -62,6 +62,7 @@ function ResponsiveDialog({
 function ResponsiveDialogContent({
   className,
   closeLabel,
+  overlayClassName,
   children,
   ...props
 }: Omit<React.ComponentProps<typeof DialogContent>, 'ref'> & { closeLabel?: string }) {
@@ -71,6 +72,7 @@ function ResponsiveDialogContent({
       <DialogContent
         data-frame="dialog"
         closeLabel={closeLabel}
+        overlayClassName={overlayClassName}
         className={className}
         {...props}
       >

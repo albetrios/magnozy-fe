@@ -70,12 +70,12 @@ import {
 import {
   Check,
   Copy,
-  GoogleMark,
   Key,
   Laptop,
   Lock,
   Mail,
   Plus,
+  User,
 } from '@/shared/icons/index.ts';
 import { notify } from '@/shared/notify/index.ts';
 import { useAuthStore } from '@/shared/store/useAuthStore/index.ts';
@@ -222,7 +222,8 @@ function SignInMethodsSection() {
         />
         <QueryState query={methods} testId="sign-in-google">
           <SettingsRow
-            tile={<SettingsTile index={4} icon={GoogleMark} />}
+            // The design's Google row: a person glyph on the sky tile, not the G logo.
+            tile={<SettingsTile index={4} icon={User} />}
             title={provider}
             sub={googleSub}
             tags={
@@ -250,7 +251,7 @@ function SignInMethodsSection() {
       <SettingsConfirm
         open={unlinkOpen}
         onOpenChange={setUnlinkOpen}
-        icon={GoogleMark}
+        icon={User}
         tone={4}
         title={t(P.unlinkTitle, { provider })}
         body={t(P.unlinkBody, { provider })}

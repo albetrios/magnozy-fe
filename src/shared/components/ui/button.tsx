@@ -57,10 +57,12 @@ const buttonVariants = cva(
         sm: 'h-8 gap-1.5 px-3',
         lg: 'h-10 px-5',
         pill: 'h-13 gap-2 rounded-full ps-4 pe-5 text-sm shadow-(--elevation-fab)',
-        icon: 'size-9',
-        'icon-xs': "size-7 [&_svg:not([class*='size-'])]:size-3.5",
-        'icon-sm': 'size-8',
-        'icon-lg': 'size-10',
+        // Icon buttons are rounded-square tiles (prototype toolbar tiles: 40px, radius 12),
+        // never discs: the 16px base radius on a 32-40px square reads as a circle.
+        icon: 'size-9 rounded-md',
+        'icon-xs': "size-7 rounded-sm [&_svg:not([class*='size-'])]:size-3.5",
+        'icon-sm': 'size-8 rounded-sm',
+        'icon-lg': 'size-10 rounded-md',
       },
     },
     defaultVariants: {

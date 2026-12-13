@@ -1,8 +1,10 @@
 import { ChevronRightIcon, CircleIcon } from 'lucide-react';
 import { DropdownMenu as DropdownMenuPrimitive } from 'radix-ui';
-import type * as React from 'react';
+import * as React from 'react';
 
 import { cn } from '@/lib/utils.ts';
+
+import { focusFirstMenuItem } from './initial-focus.ts';
 
 function DropdownMenu({
   ...props
@@ -19,13 +21,27 @@ function DropdownMenuTrigger({
 function DropdownMenuContent({
   className,
   sideOffset = 4,
+  onFocus,
   ...props
 }: React.ComponentProps<typeof DropdownMenuPrimitive.Content>) {
+  // Local change: the menu opens on its first row, ringed (prototype D174). Radix
+  // focuses the menu surface after a pointer open (a key open already lands on a
+  // row); the first time the surface itself takes focus in this mount, the focus
+  // moves on to the first row. Later surface focus (the pointer leaving the rows)
+  // is Radix's own and stays put.
+  const armedRef = React.useRef(true);
   return (
     <DropdownMenuPrimitive.Portal>
       <DropdownMenuPrimitive.Content
         data-slot="dropdown-menu-content"
         sideOffset={sideOffset}
+        onFocus={(event) => {
+          onFocus?.(event);
+          if (!armedRef.current || event.defaultPrevented) return;
+          armedRef.current = false;
+          if (event.target === event.currentTarget)
+            focusFirstMenuItem(event.currentTarget);
+        }}
         className={cn(
           // Local change (change-motion-consistency): enters on the strong ease-out, leaves in 100ms — exits faster than entrances.
           'bg-popover text-popover-foreground data-[state=open]:animate-in data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=open]:fade-in-0 data-[state=closed]:zoom-out-95 data-[state=open]:zoom-in-95 data-[side=bottom]:slide-in-from-top-2 data-[side=left]:slide-in-from-right-2 data-[side=right]:slide-in-from-left-2 data-[side=top]:slide-in-from-bottom-2 z-50 max-h-(--radix-dropdown-menu-content-available-height) min-w-[8rem] origin-(--radix-dropdown-menu-content-transform-origin) overflow-x-hidden overflow-y-auto rounded-lg border p-1 shadow-(--elevation-menu) ease-out data-[state=closed]:duration-100',

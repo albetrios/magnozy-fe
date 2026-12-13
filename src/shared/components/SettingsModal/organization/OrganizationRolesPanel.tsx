@@ -226,7 +226,7 @@ export function OrganizationRolesPanel() {
                     <li
                       key={permission.label}
                       className={cn(
-                        'flex items-center gap-3 py-3',
+                        'flex items-center gap-3 py-2',
                         i > 0 && 'border-muted border-t',
                       )}
                     >
@@ -253,7 +253,7 @@ export function OrganizationRolesPanel() {
                             'text-[0.90625rem] font-semibold',
                             ok
                               ? ''
-                              : 'text-muted-foreground decoration-disabled line-through',
+                              : 'text-muted-foreground decoration-muted-foreground line-through decoration-[1.5px]',
                           )}
                         >
                           {t(permission.label)}
@@ -286,7 +286,7 @@ export function OrganizationRolesPanel() {
                                 role: t(ROLE_LABEL[key]),
                               })}
                               className={cn(
-                                'inline-flex size-6 items-center justify-center rounded-sm border',
+                                'inline-flex size-6.5 items-center justify-center rounded-sm border',
                                 has
                                   ? settingsTileTone(roleLook(key).tone)
                                   : 'text-disabled border-dashed opacity-55',
@@ -294,7 +294,7 @@ export function OrganizationRolesPanel() {
                                   'outline-foreground outline-2 outline-offset-1',
                               )}
                             >
-                              <DotIcon className="size-3" aria-hidden />
+                              <DotIcon className="size-3.5" aria-hidden />
                             </span>
                           );
                         })}

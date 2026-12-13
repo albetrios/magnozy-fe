@@ -14,6 +14,9 @@ import { AlertCircle, type AppIcon } from '@/shared/icons/index.ts';
 
 import { settingsTileTone } from './settings-tile-tones.ts';
 
+/** A phone sheet's buttons: 48px with 15px semibold labels (H:564–567). */
+const PHONE_BUTTON_CLASS = 'max-sm:h-12 max-sm:text-[0.9375rem] max-sm:font-semibold';
+
 /** Props of {@link SettingsConfirm}. */
 export interface SettingsConfirmProps {
   open: boolean;
@@ -33,6 +36,11 @@ export interface SettingsConfirmProps {
   danger?: boolean;
   /** A plan move's primary is the design's green (billing confirm, md:settings-billing.md "Footer"). */
   success?: boolean;
+  /**
+   * Keep [secondary][primary] side by side on a phone sheet too — the billing confirm's
+   * "Not now | Upgrade" (md:settings-billing.md "Footer"); others stack.
+   */
+  rowOnPhone?: boolean;
   /** The secondary (Cancel); `null` hides it (recovery codes, H:7584). */
   secondaryLabel?: string | null;
   /** A third, alternative action between the two (H:2928). */
@@ -64,6 +72,7 @@ export function SettingsConfirm({
   onPrimary,
   danger = false,
   success = false,
+  rowOnPhone = false,
   secondaryLabel,
   altLabel,
   onAlt,
@@ -109,7 +118,7 @@ export function SettingsConfirm({
             <Icon className="size-5.5" />
           </span>
         ) : null}
-        <ResponsiveDialogTitle className="font-heading mt-4 text-xl leading-[1.15] font-extrabold tracking-[-0.03em]">
+        <ResponsiveDialogTitle className="font-heading mt-4 text-xl leading-[1.15] font-extrabold tracking-[-0.03em] wrap-anywhere">
           {title}
         </ResponsiveDialogTitle>
         {body ? (
@@ -121,8 +130,16 @@ export function SettingsConfirm({
           <ResponsiveDialogBody className="mt-3.5">{children}</ResponsiveDialogBody>
         ) : null}
         {/* ≥640 the actions share a row ([secondary][alt][primary]); on a phone sheet they
-            stack full width under a hairline, primary first and Cancel last (H:564–567). */}
-        <ResponsiveDialogFooter className="mt-5.5 gap-2.5 max-sm:flex-col-reverse max-sm:items-stretch sm:border-t-0 [&>*]:min-h-11 max-sm:[&>*]:w-full sm:[&>*]:flex-[1_1_8.75rem]">
+            stack full width under a hairline, primary first and Cancel last (H:564–567),
+            as 48px buttons with 15px semibold labels — or share a row (`rowOnPhone`). */}
+        <ResponsiveDialogFooter
+          className={cn(
+            'mt-5.5 gap-2.5 sm:border-t-0 [&>*]:min-h-11 sm:[&>*]:flex-[1_1_8.75rem]',
+            rowOnPhone
+              ? 'max-sm:flex-row max-sm:[&>*]:flex-1'
+              : 'max-sm:flex-col-reverse max-sm:items-stretch max-sm:[&>*]:w-full',
+          )}
+        >
           {secondaryLabel === null ? null : (
             <Button
               type="button"
@@ -130,6 +147,7 @@ export function SettingsConfirm({
               onClick={() => onOpenChange(false)}
               disabled={busy}
               data-testid={`${testId}-cancel`}
+              className={PHONE_BUTTON_CLASS}
             >
               {secondaryLabel}
             </Button>
@@ -141,6 +159,7 @@ export function SettingsConfirm({
               onClick={onAlt}
               disabled={busy}
               data-testid={`${testId}-alt`}
+              className={PHONE_BUTTON_CLASS}
             >
               {altLabel}
             </Button>
@@ -153,6 +172,7 @@ export function SettingsConfirm({
             isLoading={busy}
             data-testid={`${testId}-confirm`}
             className={cn(
+              PHONE_BUTTON_CLASS,
               success &&
                 'bg-success-strong text-success-foreground hover:bg-success-strong/90',
               !primaryEnabled && 'opacity-45',

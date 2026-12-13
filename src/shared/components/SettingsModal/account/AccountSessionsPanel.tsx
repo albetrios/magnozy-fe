@@ -35,8 +35,8 @@ import { notify } from '@/shared/notify/index.ts';
 import { isPhoneSession, sessionTitle } from './account-sessions.ts';
 
 const K = SETTINGS_KEYS.panels.sessions;
-const DANGER_ACTION_CLASS =
-  'border-destructive-border text-destructive hover:bg-destructive-tint min-h-10 rounded-md';
+/** The design draws both sign-out buttons as plain outline buttons in ink (H:7606–7611). */
+const SIGN_OUT_ACTION_CLASS = 'min-h-10 rounded-md';
 
 /**
  * Settings › Sessions (L41; H:7606–7611): one "Signed-in devices" list — this device
@@ -99,7 +99,7 @@ export function AccountSessionsPanel() {
             others > 0 ? (
               <Button
                 variant="outline"
-                className={DANGER_ACTION_CLASS}
+                className={SIGN_OUT_ACTION_CLASS}
                 onClick={() => setOthersOpen(true)}
                 disabled={isSteppingUp}
                 data-testid="sessions-sign-out-others"
@@ -162,7 +162,7 @@ export function AccountSessionsPanel() {
                       session.current ? null : (
                         <Button
                           variant="outline"
-                          className={DANGER_ACTION_CLASS}
+                          className={SIGN_OUT_ACTION_CLASS}
                           aria-label={t(K.signOutAria, { device: name })}
                           onClick={() => setToRevoke(session)}
                           disabled={isSteppingUp}
