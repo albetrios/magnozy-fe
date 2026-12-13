@@ -16,8 +16,9 @@ const DOT: Record<FilterTone, string> = {
   sky: 'bg-tone-sky',
 };
 
-const PILL: Record<FilterTone | 'card', string> = {
+const PILL: Record<FilterTone | 'card' | 'glass', string> = {
   card: 'bg-card text-foreground',
+  glass: 'bg-card/72 text-foreground',
   lavender: 'bg-tone-lavender text-tone-lavender-foreground',
   mint: 'bg-tone-mint text-tone-mint-foreground',
   butter: 'bg-tone-butter text-tone-butter-foreground',
@@ -50,10 +51,16 @@ export function ToneDot({ tone }: { tone: FilterTone }) {
 }
 
 /**
- * A filter option's count in its colour — or, on a tinted trigger, `card`:
- * the white pill the prototype puts the shown count in.
+ * A filter option's count in its colour — or, on a tinted trigger, `card`
+ * (a white pill) or `glass` (the prototype's see-through white/72 pill).
  */
-export function ToneCount({ tone, value }: { tone: FilterTone | 'card'; value: string }) {
+export function ToneCount({
+  tone,
+  value,
+}: {
+  tone: FilterTone | 'card' | 'glass';
+  value: string;
+}) {
   return (
     <span
       data-slot="pill"

@@ -44,17 +44,20 @@ const STATUS_TONE: Record<BroadcastFilter, FilterTone> = {
   cancelled: 'lavender',
 };
 
-/** A filtered trigger (and its ×) wears the status's tint, as one control. */
+/**
+ * A filtered trigger (and its ×) wears the status's pastel as one control; its
+ * label, chevron and × stay ink (prototype `[data-fw-stdd][data-on="1"]`).
+ */
 const TRIGGER_TINT: Record<FilterTone, string> = {
-  lavender:
-    'bg-tone-lavender text-tone-lavender-foreground border-tone-lavender-dot/40 hover:bg-tone-lavender',
-  mint: 'bg-tone-mint text-tone-mint-foreground border-tone-mint-dot/40 hover:bg-tone-mint',
-  butter:
-    'bg-tone-butter text-tone-butter-foreground border-tone-butter-dot/40 hover:bg-tone-butter',
-  blush:
-    'bg-tone-blush text-tone-blush-foreground border-tone-blush-dot/40 hover:bg-tone-blush',
-  sky: 'bg-tone-sky text-tone-sky-foreground border-tone-sky-dot/40 hover:bg-tone-sky',
+  lavender: 'bg-tone-lavender border-tone-lavender-dot/40 hover:bg-tone-lavender',
+  mint: 'bg-tone-mint border-tone-mint-dot/40 hover:bg-tone-mint',
+  butter: 'bg-tone-butter border-tone-butter-dot/40 hover:bg-tone-butter',
+  blush: 'bg-tone-blush border-tone-blush-dot/40 hover:bg-tone-blush',
+  sky: 'bg-tone-sky border-tone-sky-dot/40 hover:bg-tone-sky',
 };
+
+/** The filtered trigger's ink: label, chevron and × (not the tone's foreground). */
+const TRIGGER_INK = 'text-foreground hover:text-foreground';
 
 /** How long typing settles before the search lands in the URL. */
 const SEARCH_SETTLE_MS = 250;
@@ -124,7 +127,9 @@ export function BroadcastsToolbar({
                 // no divider between them (prototype `data-on`, as the audience segment).
                 filtered && [
                   TRIGGER_TINT[STATUS_TONE[search.status]],
-                  'border-foreground hover:border-foreground rounded-e-none border-[1.5px] border-e-0 font-bold',
+                  TRIGGER_INK,
+                  // 4px from the chevron to the × square (prototype `padding-right:4px`).
+                  'border-foreground hover:border-foreground rounded-e-none border-[1.5px] border-e-0 pe-1 font-bold',
                 ],
               )}
             >
@@ -134,8 +139,8 @@ export function BroadcastsToolbar({
                 <>
                   {' '}
                   <ToneCount
-                    // The prototype's count pill: the status pastel; white on a tinted (filtered) trigger.
-                    tone={filtered ? 'card' : STATUS_TONE[search.status]}
+                    // The prototype's count pill: the status pastel; see-through white on a tinted (filtered) trigger.
+                    tone={filtered ? 'glass' : STATUS_TONE[search.status]}
                     value={formatNumber(activeCount)}
                   />
                 </>
@@ -191,8 +196,10 @@ export function BroadcastsToolbar({
             title={t(BROADCASTS_KEYS.filter.clear)}
             data-testid={BROADCASTS_TEST_IDS.clearFilter}
             className={cn(
-              'h-11 w-10 rounded-s-none rounded-e-md border-s-0 px-0',
+              // The 28px × square, then 8px to the outline (prototype `margin-right:8px`).
+              'h-11 w-9 justify-start rounded-s-none rounded-e-md border-s-0 px-0',
               TRIGGER_TINT[STATUS_TONE[search.status]],
+              TRIGGER_INK,
               'border-foreground hover:border-foreground border-[1.5px] border-s-0',
             )}
             onClick={() => onChange({ status: 'all' })}

@@ -76,7 +76,7 @@ export function ContactCell({ contact }: { contact: Contact }) {
 }
 
 /**
- * A phone card's reach (audience.md › Mobile behaviour): a 24px tile per
+ * A phone card's reach (audience.md › Mobile behaviour): a 26px tile per
  * channel, filled when shared, struck out when not.
  */
 function ReachTile({
@@ -95,7 +95,9 @@ function ReachTile({
       role="img"
       aria-label={label}
       className={cn(
-        'relative inline-flex size-6 items-center justify-center rounded-md border',
+        // Prototype `data-fw-audmico`: a 26px square at 9px radius (rounded-sm, not the
+        // 12px rounded-md that reads as a disc), a 1.5px hairline when not shared.
+        'relative inline-flex size-6.5 items-center justify-center rounded-sm border-[1.5px]',
         shared ? cn('border-transparent', tone) : 'border-border text-muted-foreground',
       )}
     >

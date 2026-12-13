@@ -189,7 +189,9 @@ export function ReportSheet({
         }}
         aria-label={name ? t(KEYS.aria, { name }) : undefined}
         data-testid={testId}
-        className="flex flex-col md:h-[min(92dvh,56.25rem)] md:data-[vaul-drawer-direction=bottom]:max-h-[92dvh]"
+        // Phones: up to 92dvh, as desktop, so the sheet starts where the prototype's does
+        // (the shared 88dvh cap set it ~30px lower).
+        className="flex flex-col data-[vaul-drawer-direction=bottom]:max-h-[92dvh] md:h-[min(92dvh,56.25rem)]"
       >
         <BottomSheetHeader className="items-start md:px-6">
           <div className="flex min-w-0 flex-1 flex-col gap-1.5">

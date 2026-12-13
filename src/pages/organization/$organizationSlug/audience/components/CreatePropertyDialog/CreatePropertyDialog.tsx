@@ -113,7 +113,9 @@ export function CreatePropertyDialog({
                     shouldValidate: false,
                   })
                 }
-                className="border-input bg-background h-11 w-full rounded-xl border px-3 text-sm max-sm:h-12 max-sm:text-base"
+                // `!` on phones: the theme's unlayered native-select rule (13.5px) outranks a
+                // plain utility, so the 16px the prototype shows needs the important flag.
+                className="border-input bg-background h-11 w-full rounded-xl border px-3 text-sm max-sm:h-12 max-sm:text-base!"
               >
                 {PROPERTY_TYPES.map((value) => (
                   <option key={value} value={value}>

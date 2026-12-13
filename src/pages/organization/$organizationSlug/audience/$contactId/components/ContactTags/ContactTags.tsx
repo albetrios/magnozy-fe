@@ -54,8 +54,8 @@ export function ContactTags({
             key={tag}
             tag={tag}
             tone={toneOfTag(tagTones, tag)}
-            // Phones: the prototype's 26px chip.
-            className="pe-1 max-md:h-6.5"
+            // Phones: the prototype's 32px chip with 12px text (`[data-fw-cdbody] [data-fw-tagchip]`).
+            className="pe-1 max-md:h-8 max-md:text-xs"
           >
             {canWrite ? (
               <button
@@ -80,6 +80,8 @@ export function ContactTags({
             placeholder={t(KEYS.addLabel)}
             aria-label={t(KEYS.addLabel)}
             data-testid={CONTACT_TEST_IDS.tagInput}
+            // Phones: the prototype's 44px input and Add button (`[data-fw-cdbody] input`).
+            className="max-md:h-11"
             onChange={(event) => setDraft(event.target.value)}
             onKeyDown={(event) => {
               if (event.key === 'Enter') add();
@@ -90,6 +92,7 @@ export function ContactTags({
             variant="outline"
             isLoading={busy}
             data-testid={CONTACT_TEST_IDS.tagAdd}
+            className="max-md:h-11"
             onClick={add}
           >
             {t(KEYS.add)}
