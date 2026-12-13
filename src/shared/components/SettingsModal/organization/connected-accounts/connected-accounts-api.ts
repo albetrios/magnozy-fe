@@ -17,6 +17,8 @@ const connectionAccountWire = z.object({
 const connectionWire = z.object({
   id: z.string(),
   client_business_id: z.string(),
+  /** REPLACE_WITH_API: meepzo-be does not send the Meta business name yet (backend B51). */
+  business_name: z.string().nullable().optional(),
   status: z.string(),
   has_ads_access: z.boolean(),
   connected_by_user_id: z.string().nullable().optional(),
@@ -86,6 +88,8 @@ export interface ConnectedAccount {
 export interface MetaBusiness {
   id: string;
   businessId: string;
+  /** The Meta business name, or null until meepzo-be sends it (backend B51). */
+  name: string | null;
   status: string;
   hasAdsAccess: boolean;
   connectedByUserId: string | null;
@@ -140,6 +144,7 @@ export async function listBusinesses(): Promise<MetaBusiness[]> {
     .map((row) => ({
       id: row.id,
       businessId: row.client_business_id,
+      name: row.business_name ?? null,
       status: row.status,
       hasAdsAccess: row.has_ads_access,
       connectedByUserId: row.connected_by_user_id ?? null,

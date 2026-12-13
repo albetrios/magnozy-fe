@@ -398,6 +398,7 @@ export const SETTINGS_KEYS = {
         disconnected: 'panels.connectedAccounts.page.disconnected',
         lastAccount: 'panels.connectedAccounts.page.lastAccount',
         bizTitle: 'panels.connectedAccounts.page.bizTitle',
+        bizTitleNamed: 'panels.connectedAccounts.page.bizTitleNamed',
         bizBody: 'panels.connectedAccounts.page.bizBody',
         bizConfirm: 'panels.connectedAccounts.page.bizConfirm',
         bizGone: 'panels.connectedAccounts.page.bizGone',

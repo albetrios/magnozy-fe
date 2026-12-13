@@ -1,4 +1,5 @@
 import { useNavigate } from '@tanstack/react-router';
+import type { TFunction } from 'i18next';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
@@ -207,7 +208,7 @@ function InstagramSection({
       <SettingsConfirm
         open={pending?.kind === 'business'}
         onOpenChange={(open) => !open && setPending(null)}
-        title={t(P.bizTitle)}
+        title={businessConfirmTitle(t, pending)}
         body={t(P.bizBody, {
           names:
             pending?.kind === 'business'
@@ -229,6 +230,15 @@ function InstagramSection({
       />
     </SettingsPageSection>
   );
+}
+
+/** The business disconnect confirm's title: the business by name once meepzo-be sends it (B51). */
+function businessConfirmTitle(
+  t: TFunction<typeof SETTINGS_NS>,
+  pending: Pending,
+): string {
+  const name = pending?.kind === 'business' ? pending.business.name : null;
+  return name ? t(P.bizTitleNamed, { name }) : t(P.bizTitle);
 }
 
 /**
@@ -308,12 +318,13 @@ function BusinessBlock({
   const broken = business.status === ERROR_STATUS;
   const empty = business.accounts.length === 0;
   const chip = broken ? t(P.chipBusinessBad) : t(P.chipBusinessOk);
+  const label = business.name ?? t(P.business);
   return (
     <SettingsRows className="mt-2" data-testid="connected-business">
       <SettingsRow
         inlineActions
         tile={<SettingsTile index={broken ? 3 : 0} icon={Building} />}
-        title={t(P.business)}
+        title={label}
         tags={
           empty ? null : (
             <SettingsTag tone={settingsTileTone(broken ? 3 : 2)} dot>
@@ -346,8 +357,8 @@ function BusinessBlock({
                 </Button>
               ) : null}
               <RowMenu
-                label={t(P.more, { name: t(P.business) })}
-                title={t(P.business)}
+                label={t(P.more, { name: label })}
+                title={label}
                 testId="connected-business-menu"
                 items={[
                   {

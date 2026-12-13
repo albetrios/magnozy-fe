@@ -1088,6 +1088,7 @@
         "disconnected": "{{name}} disconnected",
         "lastAccount": "Keep one account connected. Connect another first.",
         "bizTitle": "Disconnect this Meta business?",
+        "bizTitleNamed": "Disconnect {{name}}?",
         "bizBody": "Automations on {{names}} are paused. Automations, contacts and history are kept. Only in this workspace.",
         "bizConfirm": "Disconnect business",
         "bizGone": "Meta business disconnected. Its automations are paused.",

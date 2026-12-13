@@ -37,6 +37,7 @@ function business(overrides: Partial<MetaBusiness> = {}): MetaBusiness {
   return {
     id: 'conn_1',
     businessId: 'biz_1',
+    name: null,
     status: 'active',
     hasAdsAccess: false,
     connectedByUserId: null,

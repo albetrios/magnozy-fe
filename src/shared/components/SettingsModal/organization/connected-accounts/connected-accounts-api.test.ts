@@ -42,6 +42,7 @@ function business(overrides: Partial<MetaBusiness> = {}): MetaBusiness {
   return {
     id: 'chc_1',
     businessId: '123',
+    name: null,
     status: 'connected',
     hasAdsAccess: false,
     connectedByUserId: null,
@@ -97,6 +98,7 @@ describe('connected-accounts-api', () => {
     expect(first?.accounts).toHaveLength(1);
     expect(first?.accounts[0]).toMatchObject({ id: 'cha_1', isPaused: true });
     expect(first?.hasAdsAccess).toBe(true);
+    expect(first?.name).toBeNull();
   });
 
   it('reads the handle and the mark-seen setting from the account', async () => {

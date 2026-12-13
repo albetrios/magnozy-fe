@@ -79,6 +79,7 @@ function account(id: string, name: string, overrides: Record<string, unknown> = 
 const BUSINESS: MetaBusiness = {
   id: 'conn_1',
   businessId: 'biz_1',
+  name: null,
   status: 'active',
   hasAdsAccess: false,
   connectedByUserId: 'u_ada',
@@ -228,6 +229,31 @@ describe('ConnectedAccountsList', () => {
     await user.click(await screen.findByTestId('connected-business-menu-disconnect'));
     const confirm = await screen.findByTestId('connected-business-disconnect-confirm');
     expect(confirm).toHaveTextContent(copy(P.bizBody, { names: '@studio, @side.shop' }));
+  });
+
+  it('names the Meta business in its row and disconnect confirm once the API sends it', async () => {
+    useBusinessesMock.mockReturnValue(
+      businessesResult({
+        data: [
+          { ...BUSINESS, name: 'Glow Studio Ltd' },
+          {
+            ...BUSINESS,
+            id: 'conn_2',
+            businessId: 'biz_2',
+            accounts: [account('acc_3', 'more')],
+          },
+        ],
+      }),
+    );
+    const user = userEvent.setup();
+    render(<ConnectedAccountsList />);
+    expect(screen.getByText('Glow Studio Ltd')).toBeInTheDocument();
+    const [firstMenu] = screen.getAllByTestId('connected-business-menu');
+    if (!firstMenu) throw new Error('no business menu');
+    await user.click(firstMenu);
+    await user.click(await screen.findByTestId('connected-business-menu-disconnect'));
+    const confirm = await screen.findByTestId('connected-business-disconnect-confirm');
+    expect(confirm).toHaveTextContent(copy(P.bizTitleNamed, { name: 'Glow Studio Ltd' }));
   });
 
   it('refuses to disconnect the last account', async () => {
