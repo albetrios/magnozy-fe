@@ -138,6 +138,12 @@
     "region": "Automation problems",
     "title_other": "{{count}} automations need you",
     "hide": "Hide problems",
+    "business": {
+      "region": "Meta business needs reconnecting",
+      "title": "Your Meta business needs reconnecting",
+      "body": "Meta signed {{productWordmark}} out of your business, so {{handle}} stopped replying. Reconnect once to fix every account in it.",
+      "fix": "Reconnect"
+    },
     "badge": {
       "stopped": "Stopped",
       "degraded": "Needs attention",

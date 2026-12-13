@@ -83,14 +83,19 @@
     },
     "planAccess": {
       "grace": "आपके वर्कस्पेस का प्लान सक्रिय नहीं है। {{date}} को रिकॉर्ड केवल पढ़ने के लिए हो जाएँगे।",
+      "graceNoDate": "Automations keep running for now. Update your card to stay live.",
       "readOnly": "केवल पढ़ने के लिए — आपके वर्कस्पेस का प्लान सक्रिय नहीं है, इसलिए रिकॉर्ड बदले नहीं जा सकते। अनलॉक करने के लिए कोई प्लान चुनें।",
-      "choosePlan": "प्लान चुनें",
+      "updateCard": "Update card",
       "graceTitle": "Your last payment didn't go through",
-      "readOnlyTitle": "Your plan has lapsed"
+      "readOnlyTitle": "Your plan has lapsed",
+      "readOnlyTitleNamed": "Your {{plan}} plan has lapsed"
     },
     "emailVerify": {
+      "title": "Confirm {{email}}",
+      "titleNoEmail": "Confirm your email",
       "message": "अपने खाते को सुरक्षित करने के लिए ईमेल सत्यापित करें।",
       "resend": "ईमेल फिर भेजें",
+      "dismiss": "Dismiss notice",
       "sending": "भेजा जा रहा है…",
       "sent": "भेजा गया",
       "notifySuccess": "सत्यापन ईमेल भेजा गया — अपना इनबॉक्स देखें।",
@@ -151,6 +156,9 @@
       "lightMode": "लाइट मोड",
       "darkMode": "डार्क मोड",
       "helpShortcuts": "मदद और शॉर्टकट",
+      "helpToastDesktop": "The help centre is on its way. Press ? for shortcuts",
+      "helpToastPhone": "The help centre is on its way",
+      "helpToastShortcuts": "Shortcuts",
       "reportBug": "बग की रिपोर्ट करें",
       "signOut": "साइन आउट",
       "search": "खोजें",

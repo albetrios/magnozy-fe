@@ -82,15 +82,20 @@
       "dictate": "Speak into the field you're in"
     },
     "planAccess": {
-      "grace": "Your workspace's plan isn't active. Records turn read-only on {{date}}.",
-      "readOnly": "Read-only — your workspace's plan isn't active, so records can't be changed. Choose a plan to unlock.",
-      "choosePlan": "Choose a plan",
+      "grace": "Automations keep running until {{date}}. Update your card to stay live.",
+      "graceNoDate": "Automations keep running for now. Update your card to stay live.",
+      "readOnly": "Automations are paused. Update your card, or move to Free, to switch them back on.",
+      "updateCard": "Update card",
       "graceTitle": "Your last payment didn't go through",
-      "readOnlyTitle": "Your plan has lapsed"
+      "readOnlyTitle": "Your plan has lapsed",
+      "readOnlyTitleNamed": "Your {{plan}} plan has lapsed"
     },
     "emailVerify": {
-      "message": "Verify your email to secure your account.",
-      "resend": "Resend email",
+      "title": "Confirm {{email}}",
+      "titleNoEmail": "Confirm your email",
+      "message": "We sent you a link. Confirm it to get alerts when an automation needs you.",
+      "resend": "Resend",
+      "dismiss": "Dismiss notice",
       "sending": "Sending…",
       "sent": "Sent",
       "notifySuccess": "Verification email sent — check your inbox.",
@@ -151,6 +156,9 @@
       "lightMode": "Light mode",
       "darkMode": "Dark mode",
       "helpShortcuts": "Help and shortcuts",
+      "helpToastDesktop": "The help centre is on its way. Press ? for shortcuts",
+      "helpToastPhone": "The help centre is on its way",
+      "helpToastShortcuts": "Shortcuts",
       "reportBug": "Report a bug",
       "signOut": "Sign out",
       "search": "Search",

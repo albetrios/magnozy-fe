@@ -162,6 +162,7 @@
       "selectRow": "{{name}}を選択",
       "selected": "{{count}}件選択中",
       "selectAllCount": "{{count}}件すべて選択",
+      "selectNone": "Select none",
       "clear": "選択を解除",
       "clearHint": "選択を解除 · Esc",
       "escape": "Esc",

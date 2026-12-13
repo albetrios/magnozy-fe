@@ -83,14 +83,19 @@
     },
     "planAccess": {
       "grace": "ワークスペースのプランが有効ではありません。{{date}} にレコードは閲覧のみになります。",
+      "graceNoDate": "Automations keep running for now. Update your card to stay live.",
       "readOnly": "閲覧のみ — ワークスペースのプランが有効ではないため、レコードを変更できません。ロックを解除するにはプランを選んでください。",
-      "choosePlan": "プランを選択",
+      "updateCard": "Update card",
       "graceTitle": "Your last payment didn't go through",
-      "readOnlyTitle": "Your plan has lapsed"
+      "readOnlyTitle": "Your plan has lapsed",
+      "readOnlyTitleNamed": "Your {{plan}} plan has lapsed"
     },
     "emailVerify": {
+      "title": "Confirm {{email}}",
+      "titleNoEmail": "Confirm your email",
       "message": "アカウントを保護するため、メールを確認してください。",
       "resend": "メールを再送信",
+      "dismiss": "Dismiss notice",
       "sending": "送信中…",
       "sent": "送信済み",
       "notifySuccess": "確認メールを送信しました — 受信トレイを確認してください。",
@@ -151,6 +156,9 @@
       "lightMode": "ライトモード",
       "darkMode": "ダークモード",
       "helpShortcuts": "ヘルプとショートカット",
+      "helpToastDesktop": "The help centre is on its way. Press ? for shortcuts",
+      "helpToastPhone": "The help centre is on its way",
+      "helpToastShortcuts": "Shortcuts",
       "reportBug": "不具合を報告",
       "signOut": "サインアウト",
       "search": "検索",

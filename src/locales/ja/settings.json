@@ -975,6 +975,11 @@
           "stopped": "Stopped"
         },
         "subStopped": "Reconnect this business to keep replying",
+        "rowFollowers_other": "{{formatted}} followers",
+        "rowAutomations_other": "{{formatted}} automations",
+        "rowAutomationsUnknown": "— automations",
+        "adUsed_other": "{{business}} · Used in {{formatted}} automations",
+        "adUnused": "{{business}} · Not used yet",
         "more": "More for {{name}}",
         "menuPause": "Pause",
         "menuResume": "Resume",

@@ -234,9 +234,6 @@
     "cancel": "Cancel",
     "merge": "Merge into…",
     "delete": "Delete",
-    "newLabel": "New tag",
-    "newPlaceholder": "e.g. vip",
-    "create": "Add tag",
     "close": "Close",
     "notYet": "This tag saves once a contact has it.",
     "thisAccount": "this account"
@@ -290,7 +287,6 @@
     "renamed": "Renamed {{from}} to {{to}}",
     "merged": "Merged {{from}} into {{to}}",
     "tagDeleted": "Deleted the tag {{tag}}",
-    "tagAdded": "Added the tag {{tag}}",
     "recoloured": "Changed the colour of {{tag}}",
     "viewerTags": "Viewers can't change tags",
     "viewerProperty": "Viewers can't create properties",

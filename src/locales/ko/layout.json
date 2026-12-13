@@ -83,14 +83,19 @@
     },
     "planAccess": {
       "grace": "워크스페이스 요금제가 활성 상태가 아닙니다. {{date}}부터 기록이 읽기 전용이 됩니다.",
+      "graceNoDate": "Automations keep running for now. Update your card to stay live.",
       "readOnly": "읽기 전용 — 워크스페이스 요금제가 활성 상태가 아니어서 기록을 변경할 수 없습니다. 잠금을 해제하려면 요금제를 선택하세요.",
-      "choosePlan": "요금제 선택",
+      "updateCard": "Update card",
       "graceTitle": "Your last payment didn't go through",
-      "readOnlyTitle": "Your plan has lapsed"
+      "readOnlyTitle": "Your plan has lapsed",
+      "readOnlyTitleNamed": "Your {{plan}} plan has lapsed"
     },
     "emailVerify": {
+      "title": "Confirm {{email}}",
+      "titleNoEmail": "Confirm your email",
       "message": "계정을 보호하려면 이메일을 확인하세요.",
       "resend": "이메일 다시 보내기",
+      "dismiss": "Dismiss notice",
       "sending": "보내는 중…",
       "sent": "보냄",
       "notifySuccess": "확인 이메일을 보냈습니다 — 받은편지함을 확인하세요.",
@@ -151,6 +156,9 @@
       "lightMode": "라이트 모드",
       "darkMode": "다크 모드",
       "helpShortcuts": "도움말 및 단축키",
+      "helpToastDesktop": "The help centre is on its way. Press ? for shortcuts",
+      "helpToastPhone": "The help centre is on its way",
+      "helpToastShortcuts": "Shortcuts",
       "reportBug": "버그 신고",
       "signOut": "로그아웃",
       "search": "검색",

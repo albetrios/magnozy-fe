@@ -83,14 +83,19 @@
     },
     "planAccess": {
       "grace": "خطة مساحة عملك غير مفعّلة. ستصبح السجلات للقراءة فقط في {{date}}.",
+      "graceNoDate": "Automations keep running for now. Update your card to stay live.",
       "readOnly": "للقراءة فقط — خطة مساحة عملك غير مفعّلة، لذا لا يمكن تغيير السجلات. اختر خطة لفتحها.",
-      "choosePlan": "اختر خطة",
+      "updateCard": "Update card",
       "graceTitle": "Your last payment didn't go through",
-      "readOnlyTitle": "Your plan has lapsed"
+      "readOnlyTitle": "Your plan has lapsed",
+      "readOnlyTitleNamed": "Your {{plan}} plan has lapsed"
     },
     "emailVerify": {
+      "title": "Confirm {{email}}",
+      "titleNoEmail": "Confirm your email",
       "message": "تحقق من بريدك الإلكتروني لتأمين حسابك.",
       "resend": "إعادة إرسال البريد",
+      "dismiss": "Dismiss notice",
       "sending": "جارٍ الإرسال…",
       "sent": "تم الإرسال",
       "notifySuccess": "تم إرسال بريد التحقق — تحقق من صندوق الوارد.",
@@ -151,6 +156,9 @@
       "lightMode": "الوضع الفاتح",
       "darkMode": "الوضع الداكن",
       "helpShortcuts": "المساعدة والاختصارات",
+      "helpToastDesktop": "The help centre is on its way. Press ? for shortcuts",
+      "helpToastPhone": "The help centre is on its way",
+      "helpToastShortcuts": "Shortcuts",
       "reportBug": "الإبلاغ عن خطأ",
       "signOut": "تسجيل الخروج",
       "search": "بحث",

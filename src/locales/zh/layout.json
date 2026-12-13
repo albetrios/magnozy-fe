@@ -83,14 +83,19 @@
     },
     "planAccess": {
       "grace": "你的工作区方案未激活。记录将于 {{date}} 变为只读。",
+      "graceNoDate": "Automations keep running for now. Update your card to stay live.",
       "readOnly": "只读——你的工作区方案未激活，因此无法更改记录。请选择方案以解锁。",
-      "choosePlan": "选择方案",
+      "updateCard": "Update card",
       "graceTitle": "Your last payment didn't go through",
-      "readOnlyTitle": "Your plan has lapsed"
+      "readOnlyTitle": "Your plan has lapsed",
+      "readOnlyTitleNamed": "Your {{plan}} plan has lapsed"
     },
     "emailVerify": {
+      "title": "Confirm {{email}}",
+      "titleNoEmail": "Confirm your email",
       "message": "验证邮箱以保护您的账户。",
       "resend": "重新发送邮件",
+      "dismiss": "Dismiss notice",
       "sending": "发送中…",
       "sent": "已发送",
       "notifySuccess": "验证邮件已发送 — 请查收收件箱。",
@@ -151,6 +156,9 @@
       "lightMode": "浅色模式",
       "darkMode": "深色模式",
       "helpShortcuts": "帮助和快捷键",
+      "helpToastDesktop": "The help centre is on its way. Press ? for shortcuts",
+      "helpToastPhone": "The help centre is on its way",
+      "helpToastShortcuts": "Shortcuts",
       "reportBug": "报告问题",
       "signOut": "退出登录",
       "search": "搜索",

@@ -163,6 +163,7 @@
       "selectRow": "{{name}} चुनें",
       "selected": "{{count}} चुने गए",
       "selectAllCount": "सभी {{count}} चुनें",
+      "selectNone": "Select none",
       "clear": "चयन हटाएँ",
       "clearHint": "चयन हटाएँ · Esc",
       "escape": "Esc",

@@ -162,6 +162,7 @@
       "selectRow": "选择 {{name}}",
       "selected": "已选 {{count}} 项",
       "selectAllCount": "全选 {{count}} 项",
+      "selectNone": "Select none",
       "clear": "清除选择",
       "clearHint": "清除选择 · Esc",
       "escape": "Esc",

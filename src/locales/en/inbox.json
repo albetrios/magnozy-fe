@@ -35,8 +35,11 @@
   },
   "empty": {
     "noneTitle": "No conversations yet",
-    "noneBody": "When someone messages your account, the chat shows up here.",
+    "noneBody": "Chats appear here once people message your account.",
     "noneBodyHandle": "Chats appear here once people message {{handle}}.",
+    "listTitle": "All quiet for now",
+    "listBody": "When someone messages your account, the chat shows up here.",
+    "listBodyHandle": "When someone messages {{handle}}, the chat shows up here.",
     "filteredTitle": "Nothing matches",
     "filteredBody": "No conversation matches this filter or search.",
     "showAll": "Show all conversations",
@@ -44,6 +47,7 @@
     "pickBody": "Read what your automations said, then take the chat to answer it yourself."
   },
   "thread": {
+    "windowClosed": "Window closed. You can reply once they message you again.",
     "back": "Back to conversations",
     "threadAria": "Conversation with {{handle}}",
     "logAria": "Messages with {{handle}}",

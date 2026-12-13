@@ -220,6 +220,7 @@
       "body": "An admin or a billing issue put it on hold, so its automations are paused. They start again as soon as it's reactivated.",
       "switchWorkspace": "Switch workspace",
       "contactSupport": "Contact support",
+      "supportUnavailable": "Support isn't set up for this app yet. Ask your workspace owner.",
       "openBilling": "Open billing"
     }
   }

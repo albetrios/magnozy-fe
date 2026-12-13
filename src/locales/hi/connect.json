@@ -161,7 +161,11 @@
         "Open the other workspace and disconnect the account there",
         "Or tap Try another account and share a different one on Meta"
       ],
-      "bodyNamed": "Meta shared one account, and it already answers in {{workspace}}. An account answers in one workspace at a time."
+      "bodyNamed": "Meta shared one account, and it already answers in {{workspace}}. An account answers in one workspace at a time.",
+      "fixNamed": [
+        "Open {{workspace}} and disconnect {{handle}} there",
+        "Or tap Try another account and share a different one on Meta"
+      ]
     },
     "nonew": {
       "kicker": "Nothing new",

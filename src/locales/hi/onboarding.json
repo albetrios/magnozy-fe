@@ -32,8 +32,7 @@
     "why": "Why do I need this?",
     "whyBody": "{{productWordmark}} replies from your Instagram account, so Instagram asks for your OK first. On Instagram you pick the account and what {{productWordmark}} may do, then come straight back here. Disconnect any time in Settings.",
     "other": "Use a different account",
-    "otherToast": "On Instagram's login page, tap “Switch accounts” to pick another one",
-    "auto": "Continuing in a moment"
+    "otherToast": "On Instagram's login page, tap “Switch accounts” to pick another one"
   },
   "workspace": {
     "tagConnected": "Connected",

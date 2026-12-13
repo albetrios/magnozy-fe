@@ -83,14 +83,19 @@
     },
     "planAccess": {
       "grace": "Der Tarif Ihres Arbeitsbereichs ist nicht aktiv. Ab {{date}} sind Einträge schreibgeschützt.",
+      "graceNoDate": "Automations keep running for now. Update your card to stay live.",
       "readOnly": "Schreibgeschützt — der Tarif Ihres Arbeitsbereichs ist nicht aktiv, daher lassen sich Einträge nicht ändern. Wählen Sie einen Tarif zum Freischalten.",
-      "choosePlan": "Tarif wählen",
+      "updateCard": "Update card",
       "graceTitle": "Your last payment didn't go through",
-      "readOnlyTitle": "Your plan has lapsed"
+      "readOnlyTitle": "Your plan has lapsed",
+      "readOnlyTitleNamed": "Your {{plan}} plan has lapsed"
     },
     "emailVerify": {
+      "title": "Confirm {{email}}",
+      "titleNoEmail": "Confirm your email",
       "message": "Bestätigen Sie Ihre E-Mail, um Ihr Konto zu sichern.",
       "resend": "E-Mail erneut senden",
+      "dismiss": "Dismiss notice",
       "sending": "Wird gesendet…",
       "sent": "Gesendet",
       "notifySuccess": "Bestätigungs-E-Mail gesendet — prüfen Sie Ihren Posteingang.",
@@ -151,6 +156,9 @@
       "lightMode": "Heller Modus",
       "darkMode": "Dunkler Modus",
       "helpShortcuts": "Hilfe und Tastenkürzel",
+      "helpToastDesktop": "The help centre is on its way. Press ? for shortcuts",
+      "helpToastPhone": "The help centre is on its way",
+      "helpToastShortcuts": "Shortcuts",
       "reportBug": "Fehler melden",
       "signOut": "Abmelden",
       "search": "Suchen",

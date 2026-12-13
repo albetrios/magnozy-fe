@@ -162,6 +162,7 @@
       "selectRow": "{{name}} 선택",
       "selected": "{{count}}개 선택됨",
       "selectAllCount": "{{count}}개 모두 선택",
+      "selectNone": "Select none",
       "clear": "선택 해제",
       "clearHint": "선택 해제 · Esc",
       "escape": "Esc",

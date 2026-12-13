@@ -98,10 +98,11 @@ const config = [
            * pass rebuilt billing, the builder preview, the broadcast editor and the connect
            * stages to the prototype: measured 40.01 kB. 41.4 kB (D173) after the second fidelity
            * round (shared confirm/sheet/switch/focus look, audience filters and bulk tags, the
-           * connect results): measured 41.23 kB. The per-area split above is still the way back
-           * under.
+           * connect results): measured 41.23 kB. 42.4 kB (D177) after the third round (pastel
+           * fills in dark mode, keyboard-only focus ring, empty-state tile, bulk-bar card, notice
+           * cards): measured 41.98 kB. The per-area split above is still the way back under.
            */
-          limit: '41.4 kB',
+          limit: '42.4 kB',
           gzip: true,
         },
       ]

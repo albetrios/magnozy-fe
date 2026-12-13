@@ -164,6 +164,7 @@
       "selectRow": "Seleziona {{name}}",
       "selected": "{{count}} selezionati",
       "selectAllCount": "Seleziona tutti i {{count}}",
+      "selectNone": "Select none",
       "clear": "Cancella selezione",
       "clearHint": "Cancella selezione · Esc",
       "escape": "Esc",

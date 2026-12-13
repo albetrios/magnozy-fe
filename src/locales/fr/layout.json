@@ -83,14 +83,19 @@
     },
     "planAccess": {
       "grace": "L’abonnement de votre espace de travail n’est pas actif. Les données passeront en lecture seule le {{date}}.",
+      "graceNoDate": "Automations keep running for now. Update your card to stay live.",
       "readOnly": "Lecture seule — l’abonnement de votre espace de travail n’est pas actif, les données ne peuvent donc pas être modifiées. Choisissez un abonnement pour les débloquer.",
-      "choosePlan": "Choisir un forfait",
+      "updateCard": "Update card",
       "graceTitle": "Your last payment didn't go through",
-      "readOnlyTitle": "Your plan has lapsed"
+      "readOnlyTitle": "Your plan has lapsed",
+      "readOnlyTitleNamed": "Your {{plan}} plan has lapsed"
     },
     "emailVerify": {
+      "title": "Confirm {{email}}",
+      "titleNoEmail": "Confirm your email",
       "message": "Vérifiez votre e-mail pour sécuriser votre compte.",
       "resend": "Renvoyer l'e-mail",
+      "dismiss": "Dismiss notice",
       "sending": "Envoi…",
       "sent": "Envoyé",
       "notifySuccess": "E-mail de vérification envoyé — consultez votre boîte de réception.",
@@ -151,6 +156,9 @@
       "lightMode": "Mode clair",
       "darkMode": "Mode sombre",
       "helpShortcuts": "Aide et raccourcis",
+      "helpToastDesktop": "The help centre is on its way. Press ? for shortcuts",
+      "helpToastPhone": "The help centre is on its way",
+      "helpToastShortcuts": "Shortcuts",
       "reportBug": "Signaler un bug",
       "signOut": "Se déconnecter",
       "search": "Rechercher",

@@ -163,6 +163,7 @@
       "selectRow": "{{name}} auswählen",
       "selected": "{{count}} ausgewählt",
       "selectAllCount": "Alle {{count}} auswählen",
+      "selectNone": "Select none",
       "clear": "Auswahl aufheben",
       "clearHint": "Auswahl aufheben · Esc",
       "escape": "Esc",

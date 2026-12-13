@@ -167,6 +167,7 @@
       "selectRow": "تحديد {{name}}",
       "selected": "تم تحديد {{count}}",
       "selectAllCount": "تحديد الكل ({{count}})",
+      "selectNone": "Select none",
       "clear": "مسح التحديد",
       "clearHint": "مسح التحديد · Esc",
       "escape": "Esc",
