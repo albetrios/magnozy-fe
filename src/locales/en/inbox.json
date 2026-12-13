@@ -6,7 +6,7 @@
     "filterMenu": "Filter conversations",
     "clearFilter": "Clear conversation filter, show all",
     "searchLabel": "Search conversations",
-    "searchPlaceholder": "Search name",
+    "searchPlaceholder": "Search name or message",
     "clearSearch": "Clear search"
   },
   "filters": {

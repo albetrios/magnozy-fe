@@ -11,15 +11,9 @@
     "columns": "Columns",
     "export": "Export everyone shown",
     "more": "More audience actions",
-    "sort": "Sort by",
     "tag": "Tag",
     "allTags": "All tags",
     "clearTag": "Clear the tag filter"
-  },
-  "sorts": {
-    "recent": "Last activity",
-    "newest": "First interaction",
-    "username": "Username"
   },
   "count": {
     "people_zero": "{{count}} people",

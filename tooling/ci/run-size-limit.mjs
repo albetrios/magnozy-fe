@@ -104,9 +104,11 @@ const config = [
            * floating bulk bar, focus-on-open ring, record-sheet snap padding, settings chips):
            * measured 42.66 kB. 44 kB (D182) after the fifth round (DataTable header and phone
            * cards, field focus outline, status filter rows, builder section frame): measured
-           * 43.51 kB. The per-area split above is still the way back under.
+           * 43.51 kB. 44.8 kB (D184) after the sixth round (named tile gradient and Instagram tokens,
+           * lilac tone, filter triggers, phone settings list): measured 44.15 kB. The per-area
+           * split above is still the way back under.
            */
-          limit: '44 kB',
+          limit: '44.8 kB',
           gzip: true,
         },
       ]
