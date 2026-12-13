@@ -4,15 +4,7 @@
   "intro": {
     "kicker": "Connect Instagram",
     "title": "Add another Instagram account",
-    "lead": "Connect the Instagram accounts you want {{productWordmark}} to answer for. It takes about a minute.",
-    "boxTitle": "Share accounts from Meta",
     "boxLine": "You'll go to Meta, tick the accounts you want, and come straight back.",
-    "asks": "Meta will ask you to let {{productWordmark}}",
-    "permissions": [
-      "See the Instagram accounts in this portfolio",
-      "Read and reply to messages and story replies",
-      "Read and reply to comments on your posts"
-    ],
     "cta": "Continue to Meta",
     "going": "Taking you to Meta…",
     "differentLogin": "Use a different Facebook or Instagram login",

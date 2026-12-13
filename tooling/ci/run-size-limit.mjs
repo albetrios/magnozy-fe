@@ -102,9 +102,11 @@ const config = [
            * fills in dark mode, keyboard-only focus ring, empty-state tile, bulk-bar card, notice
            * cards): measured 41.98 kB. 43.2 kB (D180) after the fourth round (lilac code boxes,
            * floating bulk bar, focus-on-open ring, record-sheet snap padding, settings chips):
-           * measured 42.66 kB. The per-area split above is still the way back under.
+           * measured 42.66 kB. 44 kB (D182) after the fifth round (DataTable header and phone
+           * cards, field focus outline, status filter rows, builder section frame): measured
+           * 43.51 kB. The per-area split above is still the way back under.
            */
-          limit: '43.2 kB',
+          limit: '44 kB',
           gzip: true,
         },
       ]

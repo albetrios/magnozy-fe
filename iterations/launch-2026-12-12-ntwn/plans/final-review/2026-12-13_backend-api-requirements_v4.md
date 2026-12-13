@@ -73,10 +73,13 @@ Conventions used below (same as the existing API):
 ### B3. Onboarding goals
 
 - **Request:** `PATCH /api/v1/users/me`
+
   ```json
   { "goal": "comments" }
   ```
+
   `goal` ∈ `comments | email | sell | support` (nullable).
+
 - **Response:** the existing user payload, echoing `"goal": "comments"`.
 - **Today:** `domains/user/user.constants.ts:30` allows `capture_leads | drive_sales | grow_community`.
 - **Frontend integration point:** `src/shared/store/useOnboardingStore/useOnboardingStore.ts`
@@ -85,11 +88,15 @@ Conventions used below (same as the existing API):
 ### B4. Create a contact tag
 
 - **Request:** `POST /api/v1/app/contact-tags`
+
   ```json
   { "name": "VIP", "color": "violet" }
   ```
+
   `name`: 1–40 chars, unique per workspace (case-insensitive). `color`: one of `CONTACT_TAG_COLORS`.
+
 - **Response `201`:**
+
   ```json
   {
     "id": "ctag_01J…",
@@ -101,6 +108,7 @@ Conventions used below (same as the existing API):
     "used_by": { "automation_count": 0, "segment_count": 0 }
   }
   ```
+
 - **Errors:** `409` duplicate name (`details[0].field = "name"`), `422` bad colour.
 - **Today:** list/merge/patch/delete exist (`contact/contact.routes.ts:138`,
   `contact-tag/contact-tag.routes.ts:31,51,71`); no create.
@@ -110,10 +118,13 @@ Conventions used below (same as the existing API):
 ### B5. Duplicate a broadcast
 
 - **Request:** `POST /api/v1/app/broadcasts/:broadcast_id/duplicate`
+
   ```json
   { "name": "Copy of Spring sale" }
   ```
+
   (`name` optional; default `"Copy of <name>"`, max length as for create.)
+
 - **Response `201`:** the full broadcast object (same as `GET /app/broadcasts/:id`) with
   `"status": "draft"`, no schedule, zeroed `numbers`, same `channel_account_id`, `segment_id` /
   `conditions`, `messages`, `skip_in_automation`.
@@ -126,6 +137,7 @@ Conventions used below (same as the existing API):
   - `status` (optional): `waiting | sent | skipped | failed | replied | tapped`
   - order: newest `sent_at` first, `waiting` last.
 - **Response `200`:**
+
   ```json
   {
     "data": [
@@ -146,9 +158,11 @@ Conventions used below (same as the existing API):
     "next_cursor": "eyJ…"
   }
   ```
+
   `status` ∈ `waiting | sent | skipped | failed`; `reason` (when skipped/failed) ∈
   `recent_broadcast | owner_chat | window_closed | opted_out | contact_excluded |
 broadcast_cancelled | plan_feature_off | contact_deleted | in_automation`.
+
 - **Today:** only day totals (`instagram-analytics.routes.ts:62`).
 - **Frontend integration point:** `broadcasts-api.ts` → `listBroadcastRecipients`;
   schema `broadcasts/shared/broadcast-recipients.ts` (`recipientSchema`).
@@ -157,11 +171,14 @@ broadcast_cancelled | plan_feature_off | contact_deleted | in_automation`.
 
 - **Request:** `POST /api/v1/billing/subscriptions/:subscription_id/retry-payment` (no body).
 - **Response `200`:**
+
   ```json
   { "status": "paid", "invoice_id": "in_…", "next_action_url": null }
   ```
+
   `status` ∈ `paid | failed | requires_action`; `next_action_url` set for `requires_action` (3-D
   Secure). On `failed`, include `"failure_message"`.
+
 - **Functionality:** charge the open past-due invoice with the default payment method.
 - **Frontend integration point:**
   `src/shared/components/SettingsModal/account/billing/retry-payment-api.ts` → `retryPastDuePayment`.
@@ -169,9 +186,11 @@ broadcast_cancelled | plan_feature_off | contact_deleted | in_automation`.
 ### B8. Hand-over to Inbox and quiet hours (per Instagram account)
 
 - **Request:** `PATCH /api/v1/app/social/instagram/accounts/:channel_account_id/settings`
+
   ```json
   { "is_hand_over_enabled": true, "is_quiet_hours_enabled": false }
   ```
+
 - **Response:** the existing settings object including both fields.
 - **Functionality:** hand-over: when a person replies in an automated chat, stop the automation and
   mark the conversation for the Inbox (default **true**). Quiet hours: no opening messages 22:00–08:00
@@ -186,16 +205,20 @@ broadcast_cancelled | plan_feature_off | contact_deleted | in_automation`.
 ### B9. Counts on automation rows
 
 - **Response change:** each row of `GET /api/v1/app/automations` gains
+
   ```json
   { "followers_count": 12, "messages_count": 340 }
   ```
+
   (followers gained via the automation's follow gate; DMs it sent).
+
 - **Frontend integration point:** automations list row (shows "—" today).
 
 ### B10. Media library for builder pickers
 
 - **Request:** `GET /api/v1/app/social/instagram/accounts/:channel_account_id/media?type=post|reel|story&cursor=&limit=24`
 - **Response `200`:**
+
   ```json
   {
     "data": [
@@ -211,6 +234,7 @@ broadcast_cancelled | plan_feature_off | contact_deleted | in_automation`.
     "next_cursor": null
   }
   ```
+
 - **Frontend integration point:** automation builder trigger step (post/story picker).
 
 ### B11. Mark a conversation unread
@@ -249,10 +273,13 @@ broadcast_cancelled | plan_feature_off | contact_deleted | in_automation`.
 ### B16. Read the pending two-factor challenge
 
 - **Request:** `GET /api/v1/auth/mfa/challenge` (challenge cookie) →
+
   ```json
   { "methods": ["totp", "recovery_code"], "expires_at": "2026-12-13T10:05:00Z" }
   ```
+
   `404` when there is none (the app then returns to `/login`).
+
 - **Frontend integration point:** `src/shared/auth/mfa-handoff.ts`.
 
 ### B17. Restore bulk-deleted contacts

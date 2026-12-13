@@ -415,8 +415,7 @@
     },
     "paused": {
       "label": "Pause automations for this contact",
-      "on": "Automations are paused for this contact.",
-      "off": "Automations can message this contact."
+      "on": "Automations are paused for this contact."
     },
     "actions": {
       "openChat": "Open chat in Inbox",
