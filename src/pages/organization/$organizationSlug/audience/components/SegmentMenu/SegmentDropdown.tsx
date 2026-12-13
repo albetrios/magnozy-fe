@@ -115,7 +115,7 @@ function SegmentTrigger({
       // Radix's trigger props (open state, handlers) pass through.
       {...props}
       className={cn(
-        'bg-card min-h-11 min-w-0 gap-2 rounded-xl ps-3.5 pe-2.5 text-[0.84375rem] font-semibold max-md:flex-1 max-md:justify-start md:min-w-62 md:justify-start data-[state=open]:[&>svg]:rotate-180',
+        'bg-card min-h-11 gap-2 rounded-xl ps-3.5 pe-2.5 text-[0.84375rem] font-semibold max-md:flex-1 max-md:justify-start md:min-w-62 md:justify-start data-[state=open]:[&>svg]:rotate-180',
         on && [
           TINT[tone],
           'border-foreground rounded-e-none border-[1.5px] border-e-0 font-bold',
@@ -123,7 +123,9 @@ function SegmentTrigger({
       )}
     >
       <ToneDot tone={tone} />
-      <span className="min-w-0 truncate md:max-w-40">{label}</span>
+      <span className="min-w-0 truncate max-md:max-w-48 max-md:shrink-0 md:max-w-40">
+        {label}
+      </span>
       {count === null ? null : <ToneCount tone={on ? 'card' : tone} value={count} />}
       <ChevronDown aria-hidden className="ms-auto size-3.5 transition-transform" />
     </Button>
@@ -170,7 +172,7 @@ export function SegmentDropdown({
   const label = picked?.name ?? customLabel;
   const hasActions = onSave !== null || onRename !== null || onDelete !== null;
   return (
-    <div className="flex min-w-0 items-center max-md:flex-1">
+    <div className="flex items-center max-md:flex-1 md:min-w-0">
       <DropdownMenu>
         <DropdownMenuTrigger asChild>
           <SegmentTrigger

@@ -329,6 +329,7 @@
       "sendOutside_other": "{{formattedCount}} people outside Instagram's 24-hour window get it only after messaging you again.",
       "scheduleTitle": "Schedule this broadcast?",
       "scheduleBody": "{{name}} goes out on {{date}}. You can cancel it until then.",
+      "scheduleReach_other": "{{name}} goes to {{formattedCount}} people on {{date}}. You can cancel it until then.",
       "scheduleOpenBody_other": "{{name}} goes out whenever a chat opens, for up to {{count}} days. You can cancel it until then.",
       "cancel": "Cancel"
     },

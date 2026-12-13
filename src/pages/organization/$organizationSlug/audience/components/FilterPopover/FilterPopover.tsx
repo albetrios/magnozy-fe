@@ -239,15 +239,19 @@ export function FilterPopover({
               aria-label={t(AUDIENCE_KEYS.rules.back)}
               data-testid={AUDIENCE_TEST_IDS.ruleBack}
               onClick={() => onEditingChange(null)}
+              // The phone sheet's back is the prototype's 40px bordered tile, 12px corners (iconBtn).
+              className="max-md:size-10 max-md:rounded-md"
             >
               <ChevronLeft aria-hidden className="rtl:rotate-180" />
             </Button>
             {ActiveIcon ? (
               <span
                 aria-hidden
-                className="bg-tone-lavender text-tone-lavender-foreground flex size-8 flex-none items-center justify-center rounded-lg"
+                // On the phone sheet, the prototype's tile (aud.cfg.ico): a 32px rounded square,
+                // 10px corners, in the soft accent with a 15px glyph.
+                className="bg-tone-lavender text-tone-lavender-foreground max-md:bg-accent max-md:text-accent-foreground flex size-8 flex-none items-center justify-center rounded-lg max-md:rounded-sm"
               >
-                <ActiveIcon className="size-4" />
+                <ActiveIcon className="size-4 max-md:size-3.75" />
               </span>
             ) : null}
             <h3 className="font-heading text-base font-semibold">{activeTitle}</h3>

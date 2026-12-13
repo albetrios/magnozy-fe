@@ -53,7 +53,18 @@ export function SendConfirm({
     description = t(KEYS.scheduleOpenBody, { name, count: values.days });
   } else {
     const at = scheduledAt(values);
-    description = t(KEYS.scheduleBody, { name, date: at ? format.dateTime(at) : '' });
+    const date = at ? format.dateTime(at) : '';
+    // The prototype names who it goes to ("… goes to 4 people on …") once the count is known.
+    const reach = count?.matched;
+    description =
+      reach == null
+        ? t(KEYS.scheduleBody, { name, date })
+        : t(KEYS.scheduleReach, {
+            name,
+            date,
+            count: reach,
+            formattedCount: formatNumber(reach),
+          });
   }
   return (
     <ConfirmDialog

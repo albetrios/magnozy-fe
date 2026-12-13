@@ -338,6 +338,7 @@ export const BROADCASTS_KEYS = {
       sendOutside: 'editor.confirm.sendOutside',
       scheduleTitle: 'editor.confirm.scheduleTitle',
       scheduleBody: 'editor.confirm.scheduleBody',
+      scheduleReach: 'editor.confirm.scheduleReach',
       scheduleOpenBody: 'editor.confirm.scheduleOpenBody',
       cancel: 'editor.confirm.cancel',
     },
