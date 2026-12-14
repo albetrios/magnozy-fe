@@ -240,6 +240,7 @@ export function BroadcastEditor({
               />
               <MessagesStep
                 messages={values.messages}
+                aiContext={{ accountId, broadcastName: values.name }}
                 onChange={(messages) => change({ messages })}
                 error={sectionError({ message: shown.message, link: shown.link })}
               />

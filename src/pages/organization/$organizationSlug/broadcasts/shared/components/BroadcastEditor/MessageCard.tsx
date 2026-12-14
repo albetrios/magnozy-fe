@@ -2,6 +2,7 @@ import { useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
 import { cn } from '@/lib/utils.ts';
+import { writeBroadcastMessage } from '@/shared/api/ai-writer-api.ts';
 import {
   MESSAGE_IMAGE_CONTENT_TYPES,
   messageMediaProblem,
@@ -9,6 +10,8 @@ import {
 import { Button } from '@/shared/components/ui/button.tsx';
 import { Input } from '@/shared/components/ui/input.tsx';
 import { Textarea } from '@/shared/components/ui/textarea.tsx';
+import { notifyError } from '@/shared/errors/errorHandler.ts';
+import { useAiWriter } from '@/shared/hooks/useAiWriter/index.ts';
 import { useLocaleFormat } from '@/shared/hooks/useLocaleFormat/index.ts';
 import { ImageIcon, LinkIcon, Menu, Sparkles, Trash, X } from '@/shared/icons/index.ts';
 import { notify } from '@/shared/notify/index.ts';
@@ -25,11 +28,16 @@ import {
   MESSAGE_MAX_CHARACTERS,
   MESSAGE_WAITS,
 } from '../../broadcast-editor-model.ts';
-import { writeMessageWithAi } from '../../broadcasts-api.ts';
 import type { LinkButton } from '../../broadcasts-contracts.ts';
 import { useRowKeys } from './use-row-keys.ts';
 
 const KEYS = BROADCASTS_KEYS.editor.messages;
+
+/** What the AI tool writes for: the broadcast's account (none yet: no AI tool) and its name. */
+export interface MessageAiContext {
+  accountId: string | null;
+  broadcastName: string;
+}
 
 /** Why a picked file cannot be a message picture: not png/jpeg, or over its cap. */
 function pictureProblem(file: File) {
@@ -163,6 +171,7 @@ function SnippetChips({ onPick }: { onPick: (text: string) => void }) {
 function MessageTools({
   message,
   index,
+  aiContext,
   snippetsOpen,
   onSnippets,
   onChange,
@@ -170,6 +179,7 @@ function MessageTools({
 }: {
   message: EditorMessage;
   index: number;
+  aiContext: MessageAiContext;
   snippetsOpen: boolean;
   onSnippets: () => void;
   onChange: (next: EditorMessage) => void;
@@ -179,13 +189,24 @@ function MessageTools({
   const picker = useRef<HTMLInputElement>(null);
   const { formatNumber } = useLocaleFormat();
   const [writing, setWriting] = useState(false);
+  const ai = useAiWriter();
+  const { accountId, broadcastName } = aiContext;
   const tool = 'size-8 rounded-lg';
-  const writeWithAi = async () => {
+  const writeWithAi = async (channelAccountId: string) => {
     setWriting(true);
     try {
-      const text = await writeMessageWithAi(message.text);
+      const text = await ai.write(() =>
+        writeBroadcastMessage({
+          channelAccountId,
+          broadcastName,
+          currentText: message.text,
+        }),
+      );
+      if (text === null) return;
       onChange({ ...message, text });
       notify.success(t(KEYS.aiDone));
+    } catch (error) {
+      notifyError(error);
     } finally {
       setWriting(false);
     }
@@ -274,22 +295,24 @@ function MessageTools({
       >
         <Menu aria-hidden />
       </Button>
-      <Button
-        type="button"
-        variant="ghost"
-        size="icon-sm"
-        title={t(KEYS.tools.ai)}
-        aria-label={writing ? t(KEYS.aiWriting) : t(KEYS.tools.ai)}
-        isLoading={writing}
-        data-testid={editorMessageTestId('ai', index)}
-        className={cn(
-          tool,
-          'bg-tone-blush text-tone-blush-foreground border-tone-blush-border border',
-        )}
-        onClick={() => void writeWithAi()}
-      >
-        {writing ? null : <Sparkles aria-hidden />}
-      </Button>
+      {accountId && ai.available ? (
+        <Button
+          type="button"
+          variant="ghost"
+          size="icon-sm"
+          title={t(KEYS.tools.ai)}
+          aria-label={writing ? t(KEYS.aiWriting) : t(KEYS.tools.ai)}
+          isLoading={writing}
+          data-testid={editorMessageTestId('ai', index)}
+          className={cn(
+            tool,
+            'bg-tone-blush text-tone-blush-foreground border-tone-blush-border border',
+          )}
+          onClick={() => void writeWithAi(accountId)}
+        >
+          {writing ? null : <Sparkles aria-hidden />}
+        </Button>
+      ) : null}
     </fieldset>
   );
 }
@@ -303,12 +326,14 @@ function MessageTools({
 export function MessageCard({
   message,
   index,
+  aiContext,
   canRemove,
   onChange,
   onRemove,
 }: {
   message: EditorMessage;
   index: number;
+  aiContext: MessageAiContext;
   canRemove: boolean;
   onChange: (next: EditorMessage) => void;
   onRemove: () => void;
@@ -377,6 +402,7 @@ export function MessageCard({
           <MessageTools
             message={message}
             index={index}
+            aiContext={aiContext}
             snippetsOpen={snippetsOpen}
             onSnippets={() => setSnippetsOpen((open) => !open)}
             onChange={onChange}

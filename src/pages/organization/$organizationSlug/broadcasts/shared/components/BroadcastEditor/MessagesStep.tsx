@@ -12,7 +12,7 @@ import {
 import { blankMessage, type EditorMessage } from '../../broadcast-editor-model.ts';
 import { BROADCAST_MESSAGES_MAX } from '../../broadcasts-contracts.ts';
 import { EditorStep } from './EditorStep.tsx';
-import { MessageCard } from './MessageCard.tsx';
+import { type MessageAiContext, MessageCard } from './MessageCard.tsx';
 import { useRowKeys } from './use-row-keys.ts';
 
 const KEYS = BROADCASTS_KEYS.editor.messages;
@@ -39,10 +39,13 @@ const NEW_MESSAGE_WAIT_MINUTES = 5;
  */
 export function MessagesStep({
   messages,
+  aiContext,
   onChange,
   error,
 }: {
   messages: readonly EditorMessage[];
+  /** What each message's AI tool writes for. */
+  aiContext: MessageAiContext;
   onChange: (next: EditorMessage[]) => void;
   error: string | null;
 }) {
@@ -104,6 +107,7 @@ export function MessagesStep({
           key={rowKeys.keys[index]}
           message={message}
           index={index}
+          aiContext={aiContext}
           canRemove={messages.length > 1}
           onChange={(next) =>
             onChange(messages.map((current, place) => (place === index ? next : current)))

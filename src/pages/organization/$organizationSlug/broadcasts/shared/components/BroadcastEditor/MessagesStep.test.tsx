@@ -2,27 +2,40 @@ import { fireEvent, screen, waitFor } from '@testing-library/react';
 import { useState } from 'react';
 import { describe, expect, it, vi } from 'vitest';
 
+import { HttpError } from '@/shared/errors/HttpError.ts';
 import { renderWithProviders } from '@/tests/utils/renderWithProviders.tsx';
 
 import { blankMessage, type EditorMessage } from '../../broadcast-editor-model.ts';
 import { EditorPreview } from './EditorPreview.tsx';
 import { MessagesStep } from './MessagesStep.tsx';
 
-const api = vi.hoisted(() => ({
-  writeMessageWithAi: vi.fn(async () => 'Written for you'),
+const writeMock = vi.hoisted(() => vi.fn(async (_input: unknown) => 'Written for you'));
+vi.mock('@/shared/api/ai-writer-api.ts', async (importOriginal) => ({
+  ...(await importOriginal<object>()),
+  writeBroadcastMessage: writeMock,
 }));
-vi.mock('../../broadcasts-api.ts', () => api);
 const notifyError = vi.hoisted(() => vi.fn());
 vi.mock('@/shared/notify/index.ts', () => ({
   notify: { error: notifyError, success: vi.fn(), info: vi.fn() },
 }));
 
 /** The step and the live preview, sharing the messages like the editor does. */
-function Harness({ initial }: { initial: EditorMessage[] }) {
+function Harness({
+  initial,
+  accountId = 'cha_1',
+}: {
+  initial: EditorMessage[];
+  accountId?: string | null;
+}) {
   const [messages, setMessages] = useState(initial);
   return (
     <>
-      <MessagesStep messages={messages} onChange={setMessages} error={null} />
+      <MessagesStep
+        messages={messages}
+        aiContext={{ accountId, broadcastName: 'Spring drop' }}
+        onChange={setMessages}
+        error={null}
+      />
       <EditorPreview messages={messages} />
     </>
   );
@@ -60,8 +73,43 @@ describe('MessagesStep', () => {
           .value,
       ).toBe('Written for you'),
     );
+    expect(writeMock).toHaveBeenCalledWith({
+      channelAccountId: 'cha_1',
+      broadcastName: 'Spring drop',
+      currentText: 'Hi',
+    });
     fireEvent.click(screen.getByTestId('broadcast-editor-message-add-link-0'));
     expect(screen.getAllByRole('textbox').length).toBeGreaterThan(1);
+  });
+
+  it('hides the AI tool, with no toast, once the AI writer says it is off', async () => {
+    writeMock.mockImplementationOnce(async () => {
+      throw new HttpError('AI writer not found', 404, '/x', 'POST', {
+        error: { reason: 'ai_writer_disabled' },
+      });
+    });
+    renderWithProviders(<Harness initial={[{ ...blankMessage(), text: 'Hi' }]} />);
+    fireEvent.click(await screen.findByTestId('broadcast-editor-message-ai-0'));
+    await waitFor(() =>
+      expect(
+        screen.queryByTestId('broadcast-editor-message-ai-0'),
+      ).not.toBeInTheDocument(),
+    );
+    expect(
+      (screen.getByTestId('broadcast-editor-message-text-0') as HTMLTextAreaElement)
+        .value,
+    ).toBe('Hi');
+    expect(notifyError).not.toHaveBeenCalled();
+  });
+
+  it('has no AI tool before the broadcast has an account', async () => {
+    renderWithProviders(
+      <Harness initial={[{ ...blankMessage(), text: 'Hi' }]} accountId={null} />,
+    );
+    expect(
+      await screen.findByTestId('broadcast-editor-message-add-link-0'),
+    ).toBeInTheDocument();
+    expect(screen.queryByTestId('broadcast-editor-message-ai-0')).not.toBeInTheDocument();
   });
 
   it('adds "Add message 2"', async () => {
