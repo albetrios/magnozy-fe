@@ -62,8 +62,8 @@ test.describe('Workspace picker', () => {
     await expect(identityButton).toContainText(name);
     await openOrganizationSwitcher(page);
 
-    // a11y guard: the panel is a dialog named for what it holds.
-    const panel = page.getByRole('dialog', { name: 'Workspace and account' });
+    // a11y guard: the panel is a menu named for what it holds (D78).
+    const panel = page.getByRole('menu', { name: 'Workspace and account' });
     await expect(panel).toBeVisible();
     const current = page.getByTestId(`identity-workspace-${slug}`);
     await expect(current).toBeVisible({ timeout: 10000 });

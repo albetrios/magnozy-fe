@@ -210,7 +210,7 @@ test.describe('Signing out goes straight to the login screen', () => {
 
     // a11y guard: the You menu's last row is a labelled "Sign out" button.
     await clickTestId(page, 'user-menu-trigger');
-    await expect(page.getByRole('button', { name: 'Sign out' })).toBeVisible();
+    await expect(page.getByRole('menuitem', { name: 'Sign out' })).toBeVisible();
     const revoke = page.waitForRequest(
       (request) => request.method() === 'POST' && request.url().includes('/auth/logout'),
     );

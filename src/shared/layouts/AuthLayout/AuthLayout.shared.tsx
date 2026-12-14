@@ -41,7 +41,7 @@ function LocaleTriggerPlaceholder({ label }: { label: string }) {
   return (
     <span
       aria-hidden="true"
-      className="bg-background text-body flex min-h-8 min-w-[9.5rem] items-center gap-2 rounded-lg border ps-2.5 pe-2.5 shadow-(--elevation-control)"
+      className="bg-background text-body flex min-h-8 min-w-[9.5rem] items-center gap-2 rounded-lg border ps-2.5 pe-2.5 shadow-(--elevation-control) max-[23.75rem]:min-w-0"
     >
       <span className="min-w-0 flex-1 truncate">{label}</span>
       <ChevronDown className="text-muted-foreground size-3.5 flex-none" />
@@ -82,7 +82,8 @@ function AuthLocalePicker() {
           align="end"
           minWidth={180}
           testId="auth-locale-select"
-          className="min-w-[9.5rem]"
+          // Below 380px the trigger may shrink (and truncate) so the header fits a 320px phone.
+          className="min-w-[9.5rem] max-[23.75rem]:min-w-0"
         />
       </Suspense>
     </ErrorBoundary>
@@ -99,7 +100,9 @@ export function AuthControls({ surface = 'default' }: { surface?: 'default' | 'f
   // Subscribe to the layout namespace so the control re-renders on locale change.
   useTranslation(LAYOUT_NS);
   return (
-    <div className={cn('flex items-center', surface === 'frame' ? 'gap-2' : 'gap-3')}>
+    <div
+      className={cn('flex min-w-0 items-center', surface === 'frame' ? 'gap-2' : 'gap-3')}
+    >
       <AuthLocalePicker />
       <PublicThemeToggle />
     </div>

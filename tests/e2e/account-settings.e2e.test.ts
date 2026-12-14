@@ -70,6 +70,11 @@ test.describe('Account settings', () => {
     await openSettingsHash(page, 'account', 'profile');
     await expect(page.getByTestId('profile-form')).toBeVisible({ timeout: 15000 });
 
+    // The error shows only for an edit (by design) and a new account has no saved name,
+    // so save one first, then clear it.
+    await page.getByTestId('profile-name').fill('Someone');
+    await page.getByTestId('profile-save').click();
+    await expect(page.getByTestId('profile-save')).toBeDisabled({ timeout: 15000 });
     await page.getByTestId('profile-name').fill('');
     await expect(page.getByTestId('profile-save')).toBeDisabled();
     await expect(page.getByText("Your name can't be empty.")).toBeVisible();

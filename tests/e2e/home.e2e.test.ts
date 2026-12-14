@@ -74,7 +74,7 @@ test.describe('Organization home', () => {
     await openAccountMenu(page);
     await expect(page.getByTestId('user-menu-settings')).toBeVisible();
     await expect(page.getByTestId('logout-button')).toBeVisible();
-    await expect(page.getByRole('button', { name: /^sign out$/i })).toBeVisible();
+    await expect(page.getByRole('menuitem', { name: /^sign out$/i })).toBeVisible();
 
     await page.keyboard.press('Escape');
     await expect(page.getByTestId('account-menu')).toBeHidden();

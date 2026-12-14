@@ -38,10 +38,10 @@ test.describe('Theme mode', () => {
     page,
   }) => {
     await openAccountMenu(page);
-    // The You menu's Theme row is a labelled group of two toggles (D24).
+    // The You menu's Theme row is a labelled group of two menu radios (D24, D78).
     const row = page.getByRole('group', { name: 'Theme' });
-    await expect(row.getByRole('button', { name: 'Light mode' })).toBeVisible();
-    await expect(row.getByRole('button', { name: 'Dark mode' })).toBeVisible();
+    await expect(row.getByRole('menuitemradio', { name: 'Light mode' })).toBeVisible();
+    await expect(row.getByRole('menuitemradio', { name: 'Dark mode' })).toBeVisible();
     await expect(page.getByTestId('account-menu-theme-system')).toHaveCount(0);
 
     // Settings → Appearance offers all three, and choosing System applies it.

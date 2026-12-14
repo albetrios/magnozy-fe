@@ -46,7 +46,7 @@ test.describe('Automations', () => {
     await openNewOrganization(page);
     await expect(page.getByTestId('automations-connect')).toBeVisible({ timeout: 15000 });
     await expect(
-      page.getByRole('heading', { level: 1, name: /still being set up/i }),
+      page.getByRole('heading', { level: 2, name: 'Nothing is answering yet' }),
     ).toBeVisible();
   });
 

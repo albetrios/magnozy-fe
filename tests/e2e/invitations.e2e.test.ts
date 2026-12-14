@@ -140,7 +140,7 @@ test.describe('Invitations for the person signing in', () => {
     await openOrganizationSwitcher(page);
     const invited = byTestId(page, `identity-invitation-${invitation.invitationId}`);
     await expect(invited).toBeVisible();
-    await invited.getByRole('button', { name: 'View' }).click();
+    await invited.getByRole('menuitem', { name: 'View' }).click();
 
     // View opens the picker, where Accept and Decline live — under the usual heading.
     await expect(page).toHaveURL(/\/workspaces(?:[?#]|$)/, { timeout: 15_000 });

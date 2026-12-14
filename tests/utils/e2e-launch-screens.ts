@@ -19,7 +19,7 @@ import { createTeamOrganization } from '@/tests/utils/e2e-tenancy.ts';
 export const LAUNCH_SECTIONS = {
   automations: {
     testId: 'automations-page',
-    settled: 'This workspace is still being set up',
+    settled: 'Nothing is answering yet',
   },
   broadcasts: { testId: 'broadcasts-page', settled: 'Connect Instagram first' },
   audience: { testId: 'audience-page', settled: 'Connect Instagram first' },

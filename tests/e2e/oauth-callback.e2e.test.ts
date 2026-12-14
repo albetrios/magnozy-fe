@@ -47,7 +47,8 @@ test.describe('OAuth callback error handling', () => {
   }) => {
     const forgedState = 'a'.repeat(64); // matches the 64-hex shape, minted by no one
     await gotoApp(page, `/callback/google?code=forged-code-123&state=${forgedState}`);
-    await expectSignInErrorPage(page, 'server_error');
+    // meepzo-be refuses a state it never minted as invalid_state.
+    await expectSignInErrorPage(page, 'invalid_state');
   });
 
   test('an unknown provider slug fails closed with no uncaught page error', async ({

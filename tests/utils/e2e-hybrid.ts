@@ -247,15 +247,17 @@ export async function expectAppHeaderReady(page: Page): Promise<void> {
 /**
  * Opens the You menu from the avatar (launch shell, D3): Profile, Security,
  * Email notifications, Theme, Appearance & language, Help and shortcuts,
- * Report a bug and Sign out. A popover from `md`, a bottom sheet on a phone —
- * both a dialog named "You".
+ * Report a bug and Sign out. A `role="menu"` popover from `md` (D78), a bottom
+ * sheet on a phone — both named "You".
  */
 export async function openAccountMenu(page: Page): Promise<void> {
   await clickTestId(page, 'user-menu-trigger');
   await expect(page.getByTestId('account-menu')).toBeVisible();
-  // a11y guard: the panel is exposed as "You".
+  // a11y guard: the panel is exposed as "You" — a menu from `md`, a sheet dialog on a phone.
   await expect(
-    page.getByRole('dialog', { name: LAYOUT_LABELS.accountMenu }),
+    page
+      .getByRole('menu', { name: LAYOUT_LABELS.accountMenu })
+      .or(page.getByRole('dialog', { name: LAYOUT_LABELS.accountMenu })),
   ).toBeVisible();
 }
 
@@ -265,9 +267,9 @@ export async function openAccountMenu(page: Page): Promise<void> {
  */
 export async function openAppearanceDrawer(page: Page): Promise<void> {
   await openAccountMenu(page);
-  // a11y guard: the row is a labelled button.
+  // a11y guard: the row is a labelled menu item (D78).
   await expect(
-    page.getByRole('button', { name: LAYOUT_LABELS.appearanceRow }),
+    page.getByRole('menuitem', { name: LAYOUT_LABELS.appearanceRow }),
   ).toBeVisible();
   await clickTestId(page, 'account-menu-appearance');
   await expect(page).toHaveURL(/#settings\/account\/appearance$/);
@@ -310,7 +312,7 @@ export async function chooseThemeMode(page: Page, mode: 'light' | 'dark'): Promi
   await openAccountMenu(page);
   await clickTestId(page, `account-menu-theme-${mode}`);
   await expect(page.getByTestId(`account-menu-theme-${mode}`)).toHaveAttribute(
-    'aria-pressed',
+    'aria-checked',
     'true',
   );
   await page.keyboard.press('Escape');
