@@ -44,9 +44,7 @@ import { useOrganizationStore } from '@/shared/store/useOrganizationStore/index.
 import {
   accountChip,
   accountCount,
-  accountFollowersFixture,
   type AdAccount,
-  adAccountUsageFixture,
   atHandle,
   CHIP_TONE,
   type ConnectedAccount,
@@ -232,7 +230,7 @@ function InstagramSection({
   );
 }
 
-/** The business disconnect confirm's title: the business by name once meepzo-be sends it (B51). */
+/** The business disconnect confirm's title: the business by name once Meta has answered it. */
 function businessConfirmTitle(
   t: TFunction<typeof SETTINGS_NS>,
   pending: Pending,
@@ -424,7 +422,7 @@ function useAccountRowSummary(account: ConnectedAccount): string {
   const { t } = useTranslation(SETTINGS_NS);
   const { formatNumber } = useLocaleFormat();
   const total = useAccountAutomationCounts(account.id).data?.total ?? null;
-  const followers = accountFollowersFixture(account);
+  const { followers } = account;
   const parts = [account.name];
   if (followers !== null) {
     parts.push(
@@ -558,6 +556,7 @@ function AdsSection({ businesses }: { businesses: MetaBusiness[] }) {
     >
       {withAds ? (
         <AdRows
+          businessName={withAds.name}
           ads={ads.data ?? []}
           isPending={ads.isPending}
           isError={ads.isError}
@@ -587,11 +586,13 @@ function AdsSection({ businesses }: { businesses: MetaBusiness[] }) {
 }
 
 function AdRows({
+  businessName,
   ads,
   isPending,
   isError,
   onRetry,
 }: {
+  businessName: string | null;
   ads: AdAccount[];
   isPending: boolean;
   isError: boolean;
@@ -600,8 +601,8 @@ function AdRows({
   const { t } = useTranslation(SETTINGS_NS);
   const { formatNumber } = useLocaleFormat();
   const adUsage = (ad: AdAccount) => {
-    const used = adAccountUsageFixture(ad);
-    const business = t(P.business);
+    const used = ad.automationsCount;
+    const business = businessName ?? t(P.business);
     return used > 0
       ? t(P.adUsed, { count: used, formatted: formatNumber(used), business })
       : t(P.adUnused, { business });

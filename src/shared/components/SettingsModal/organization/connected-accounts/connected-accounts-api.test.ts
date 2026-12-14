@@ -8,6 +8,7 @@ import {
   getAccount,
   getAccountAutomationCounts,
   handleInitials,
+  listAdAccounts,
   listBusinesses,
   type MetaBusiness,
   needsAttention,
@@ -34,6 +35,7 @@ function account(overrides: Partial<ConnectedAccount> = {}): ConnectedAccount {
     connectionStatus: 'connected',
     isPaused: false,
     hasSendingStop: false,
+    followers: null,
     ...overrides,
   };
 }
@@ -99,6 +101,62 @@ describe('connected-accounts-api', () => {
     expect(first?.accounts[0]).toMatchObject({ id: 'cha_1', isPaused: true });
     expect(first?.hasAdsAccess).toBe(true);
     expect(first?.name).toBeNull();
+    expect(first?.accounts[0]?.followers).toBeNull();
+  });
+
+  it('reads the business name and each row follower count', async () => {
+    getMock.mockImplementation((url: string) =>
+      Promise.resolve(
+        url.endsWith('/channel-connections')
+          ? {
+              data: [
+                {
+                  id: 'chc_1',
+                  client_business_id: '123',
+                  business_name: 'Nora Atelier',
+                  status: 'connected',
+                  has_ads_access: false,
+                  connected_at: '2026-12-02T00:00:00.000Z',
+                  channel_accounts: [
+                    { id: 'cha_1', display_name: 'Nora', connection_status: 'connected' },
+                  ],
+                },
+              ],
+            }
+          : {
+              data: [
+                {
+                  id: 'cha_1',
+                  display_name: 'Nora',
+                  connection_status: 'connected',
+                  channel_connection_id: 'chc_1',
+                  is_paused: false,
+                  has_sending_stop: false,
+                  instagram: {
+                    message_access: { status: 'on', checked_at: null },
+                    followers_count: 1204,
+                  },
+                },
+              ],
+            },
+      ),
+    );
+    const [first] = await listBusinesses();
+    expect(first?.name).toBe('Nora Atelier');
+    expect(first?.accounts[0]?.followers).toBe(1204);
+  });
+
+  it('reads how many automations use each ad account', async () => {
+    getMock.mockResolvedValue({
+      data: [
+        { ad_account_id: '1', name: 'Shop ads', account_status: 1, automations_count: 2 },
+        { ad_account_id: '2', name: null, account_status: 2, automations_count: 0 },
+      ],
+    });
+    await expect(listAdAccounts('chc_1')).resolves.toEqual([
+      { id: '1', name: 'Shop ads', isActive: true, automationsCount: 2 },
+      { id: '2', name: '2', isActive: false, automationsCount: 0 },
+    ]);
   });
 
   it('reads the handle and the mark-seen setting from the account', async () => {

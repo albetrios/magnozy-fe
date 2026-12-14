@@ -17,7 +17,7 @@ const connectionAccountWire = z.object({
 const connectionWire = z.object({
   id: z.string(),
   client_business_id: z.string(),
-  /** REPLACE_WITH_API: meepzo-be does not send the Meta business name yet (backend B51). */
+  /** The business portfolio's name as Meta last answered it; `null` until known. */
   business_name: z.string().nullable().optional(),
   status: z.string(),
   has_ads_access: z.boolean(),
@@ -36,6 +36,11 @@ const accountSummaryWire = z.object({
   channel_connection_id: z.string(),
   is_paused: z.boolean(),
   has_sending_stop: z.boolean(),
+  /** The Instagram part; `null` before the first message-access probe. */
+  instagram: z
+    .object({ followers_count: z.number().nullable().optional() })
+    .nullable()
+    .optional(),
 });
 
 /** `GET /app/social/channel-accounts/:id` (channel-account.types.ts ChannelAccountOutput). */
@@ -70,6 +75,8 @@ const adAccountWire = z.object({
   ad_account_id: z.string(),
   name: z.string().nullable(),
   account_status: z.number().nullable(),
+  /** The workspace's ad-comment automations on this ad account. */
+  automations_count: z.number(),
 });
 
 /** `POST …/reconnect` (channel-connection.types.ts:48). */
@@ -88,13 +95,15 @@ export interface ConnectedAccount {
   connectionStatus: string;
   isPaused: boolean;
   hasSendingStop: boolean;
+  /** The stored follower count; `null` when Instagram has not told it yet. */
+  followers: number | null;
 }
 
 /** A Meta business connection in the workspace, with its accounts. */
 export interface MetaBusiness {
   id: string;
   businessId: string;
-  /** The Meta business name, or null until meepzo-be sends it (backend B51). */
+  /** The Meta business name; `null` until Meta has answered it. */
   name: string | null;
   status: string;
   hasAdsAccess: boolean;
@@ -139,6 +148,8 @@ export interface AdAccount {
   id: string;
   name: string;
   isActive: boolean;
+  /** How many of the workspace's automations start from this ad account's ads. */
+  automationsCount: number;
 }
 
 /**
@@ -180,6 +191,7 @@ export async function listBusinesses(): Promise<MetaBusiness[]> {
             connectionStatus: summary?.connection_status ?? account.connection_status,
             isPaused: summary?.is_paused ?? false,
             hasSendingStop: summary?.has_sending_stop ?? false,
+            followers: summary?.instagram?.followers_count ?? null,
           };
         }),
     }));
@@ -230,28 +242,8 @@ export async function listAdAccounts(connectionId: string): Promise<AdAccount[]>
       id: row.ad_account_id,
       name: row.name ?? row.ad_account_id,
       isActive: row.account_status === AD_ACTIVE,
+      automationsCount: row.automations_count,
     }));
-}
-
-/**
- * An account's follower count for its list row. The list reads carry none, so the row
- * shows no follower part (md: followers only when insights are allowed).
- *
- * REPLACE_WITH_API: GET /api/v1/app/social/channel-accounts — add `followers_count`
- * (number | null) per row (backend item B47).
- */
-export function accountFollowersFixture(_account: ConnectedAccount): number | null {
-  return null;
-}
-
-/**
- * How many automations start from one ad account (mock: none yet).
- *
- * REPLACE_WITH_API: GET /api/v1/app/social/channel-connections/:id/ad-accounts — add
- * `automations_count` (number) per ad account.
- */
-export function adAccountUsageFixture(_ad: AdAccount): number {
-  return 0;
 }
 
 /** Pauses one channel account in the workspace. */

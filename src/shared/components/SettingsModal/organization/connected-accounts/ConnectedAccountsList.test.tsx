@@ -72,6 +72,7 @@ function account(id: string, name: string, overrides: Record<string, unknown> = 
     connectionStatus: 'active',
     isPaused: false,
     hasSendingStop: false,
+    followers: null,
     ...overrides,
   };
 }
@@ -85,7 +86,10 @@ const BUSINESS: MetaBusiness = {
   connectedByUserId: 'u_ada',
   connectedAt: '2026-01-01T00:00:00.000Z',
   lastCheckError: null,
-  accounts: [account('acc_1', 'studio'), account('acc_2', 'shop', { isPaused: true })],
+  accounts: [
+    account('acc_1', 'studio', { followers: 1204 }),
+    account('acc_2', 'shop', { isPaused: true }),
+  ],
 };
 
 function businessesResult(overrides: Record<string, unknown> = {}) {
@@ -160,11 +164,14 @@ describe('ConnectedAccountsList', () => {
     const rows = screen.getAllByTestId('connected-account');
     expect(rows.map((row) => row.dataset.chip)).toEqual(['connected', 'paused']);
     expect(rows[1]).toHaveTextContent(copy(P.chip.paused));
-    // The sub: display name · automations ("—" until counted, D111); no follower part
-    // while the list reads carry none.
+    // The sub: display name · followers (when known) · automations ("—" until counted, D111).
+    expect(rows[0]).toHaveTextContent(
+      copy(P.rowFollowers, { count: 1204, formatted: '1,204' }),
+    );
     expect(rows[0]).toHaveTextContent(
       copy(P.rowAutomations, { count: 3, formatted: '3' }),
     );
+    expect(rows[1]).not.toHaveTextContent(/follower/);
     expect(rows[1]).toHaveTextContent(copy(P.rowAutomationsUnknown));
     // The business row names who connected it by first name, as the design does.
     expect(screen.getByTestId('connected-business')).toHaveTextContent('Ada');
@@ -272,12 +279,14 @@ describe('ConnectedAccountsList', () => {
 
   it('lists the ad accounts once the login has ads access', () => {
     useBusinessesMock.mockReturnValue(
-      businessesResult({ data: [{ ...BUSINESS, hasAdsAccess: true }] }),
+      businessesResult({
+        data: [{ ...BUSINESS, name: 'Nora Atelier', hasAdsAccess: true }],
+      }),
     );
     useAdAccountsMock.mockReturnValue({
       data: [
-        { id: 'act_1', name: 'Spring sale', isActive: true },
-        { id: 'act_2', name: 'Old promo', isActive: false },
+        { id: 'act_1', name: 'Spring sale', isActive: true, automationsCount: 0 },
+        { id: 'act_2', name: 'Old promo', isActive: false, automationsCount: 2 },
       ],
       isPending: false,
       isError: false,
@@ -287,7 +296,10 @@ describe('ConnectedAccountsList', () => {
     const ads = screen.getAllByTestId('connected-ad-account');
     expect(ads[0]).toHaveTextContent(copy(P.adActive));
     expect(ads[1]).toHaveTextContent(copy(P.adDisabled));
-    expect(ads[0]).toHaveTextContent(copy(P.adUnused, { business: copy(P.business) }));
+    expect(ads[0]).toHaveTextContent(copy(P.adUnused, { business: 'Nora Atelier' }));
+    expect(ads[1]).toHaveTextContent(
+      copy(P.adUsed, { count: 2, formatted: '2', business: 'Nora Atelier' }),
+    );
     expect(screen.getByTestId('connected-ads-manage')).toHaveAttribute(
       'target',
       '_blank',
