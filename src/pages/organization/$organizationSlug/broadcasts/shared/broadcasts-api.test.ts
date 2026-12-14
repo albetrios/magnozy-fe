@@ -7,6 +7,8 @@ const { getMock, postMock } = vi.hoisted(() => ({
 vi.mock('@/core/http/fetch-client.ts', () => ({
   apiClient: { get: getMock, post: postMock },
 }));
+const { uploadFileMock } = vi.hoisted(() => ({ uploadFileMock: vi.fn() }));
+vi.mock('@/shared/api/uploads-api.ts', () => ({ uploadFile: uploadFileMock }));
 
 import { broadcastFixture } from './broadcasts.fixtures.ts';
 import {
@@ -15,6 +17,7 @@ import {
   listContactTags,
   listSegments,
   segmentSelection,
+  uploadMessagePicture,
 } from './broadcasts-api.ts';
 
 beforeEach(() => {
@@ -116,5 +119,18 @@ describe('audience catalogs', () => {
 
   it('sends a segment as its id', () => {
     expect(segmentSelection('seg_1')).toEqual({ segment_id: 'seg_1' });
+  });
+});
+
+describe('uploadMessagePicture', () => {
+  it('uploads the picture as message media and answers its upload id', async () => {
+    uploadFileMock.mockResolvedValue({ id: 'upl_1', key: 'message-media/org_1/a.png' });
+    const file = new File(['bytes'], 'a.png', { type: 'image/png' });
+    await expect(uploadMessagePicture(file, 'org_1')).resolves.toBe('upl_1');
+    expect(uploadFileMock).toHaveBeenCalledWith({
+      file,
+      purpose: 'message-media',
+      organizationId: 'org_1',
+    });
   });
 });

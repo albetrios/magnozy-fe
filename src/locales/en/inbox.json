@@ -127,7 +127,9 @@
     "label": "Attach a photo or file",
     "tooltip": "Attach",
     "menu": "Attach",
-    "media": "Photo or video",
-    "file": "File"
+    "media": "Photo",
+    "file": "File",
+    "wrongType": "Instagram takes PNG or JPEG photos, voice notes (AAC, M4A, WAV) and PDFs.",
+    "tooLarge": "That file is too big — the limit for it is {{size}} MB."
   }
 }

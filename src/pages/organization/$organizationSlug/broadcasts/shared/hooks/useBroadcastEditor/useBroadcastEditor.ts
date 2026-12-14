@@ -76,6 +76,30 @@ export function useSegmentCounts(
   );
 }
 
+/**
+ * The values with every picked picture uploaded (`message-media`) and its `uploadId` set. A
+ * file already uploaded by an earlier try (`uploaded`) is not sent again.
+ */
+async function withUploadedPictures(
+  values: EditorValues,
+  organizationId: string,
+  uploaded: Map<File, string>,
+): Promise<EditorValues> {
+  const messages = await Promise.all(
+    values.messages.map(async (message) => {
+      const image = message.image;
+      if (!image?.file || image.uploadId) return message;
+      let uploadId = uploaded.get(image.file);
+      if (uploadId === undefined) {
+        uploadId = await api.uploadMessagePicture(image.file, organizationId);
+        uploaded.set(image.file, uploadId);
+      }
+      return { ...message, image: { ...image, uploadId } };
+    }),
+  );
+  return { ...values, messages };
+}
+
 /** What the editor asks for: keep a draft, or send it as its timing says. */
 export interface EditorSave {
   values: EditorValues;
@@ -86,7 +110,8 @@ export interface EditorSave {
  * Save the editor. A new broadcast is created once (a retry after a failed
  * send updates the draft it already made); a draft is updated; a scheduled
  * or waiting one — which meepzo-be no longer edits — is cancelled and its
- * values saved as a fresh draft ("Save draft takes it off the schedule").
+ * values saved as a fresh draft ("Save draft takes it off the schedule"). A picked picture
+ * is uploaded first and saved as an image message before its text.
  * Then, to send, the draft goes out now, at its time, or when chats open.
  */
 export function useSaveBroadcast(accountId: string | null, original: Broadcast | null) {
@@ -95,13 +120,16 @@ export function useSaveBroadcast(accountId: string | null, original: Broadcast |
     original?.status === 'draft' ? original.id : null,
   );
   const offSchedule = useRef(false);
+  const uploaded = useRef(new Map<File, string>());
   return useAppMutation({
     mutationFn: async ({ values, intent }: EditorSave, action) => {
       if (original && original.status !== 'draft' && !offSchedule.current) {
         await api.cancelBroadcast(original.id, `${action.idempotencyKey}-cancel`);
         offSchedule.current = true;
       }
-      const draft = draftOf(values);
+      const draft = draftOf(
+        await withUploadedPictures(values, organizationId ?? '', uploaded.current),
+      );
       let saved: Broadcast;
       if (draftId.current) {
         saved = await api.updateBroadcast(draftId.current, draft);

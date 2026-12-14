@@ -5,6 +5,11 @@ import { useTranslation } from 'react-i18next';
 
 import { formatAgo } from '@/lib/i18n/format-ago.ts';
 import { cn } from '@/lib/utils.ts';
+import {
+  MESSAGE_IMAGE_CONTENT_TYPES,
+  MESSAGE_MEDIA_MAX_BYTES_BY_TYPE,
+  messageMediaProblem,
+} from '@/shared/api/uploads-api.ts';
 import { Button } from '@/shared/components/ui/button.tsx';
 import {
   DropdownMenu,
@@ -124,9 +129,18 @@ function ReplyWindowLine({
 }
 
 /**
- * The paperclip and its menu (inbox.md › Popups › Attach): "Photo or video"
- * or "File" opens the device's picker, and the pick is sent (a fixture until
- * meepzo-be takes attachments). Closed with the reply window.
+ * The "File" picker's types: every message-media type that is not a picture (voice notes, pdfs;
+ * `video/mp4` is Meta's mp4 audio, so it is not offered as a video).
+ */
+const ATTACH_FILE_TYPES = Object.keys(MESSAGE_MEDIA_MAX_BYTES_BY_TYPE)
+  .filter((type) => !type.startsWith('image/') && type !== 'video/mp4')
+  .join(',');
+
+/**
+ * The paperclip and its menu (inbox.md › Popups › Attach): "Photo" or "File" opens the
+ * device's picker, and the pick is uploaded and sent. Only what Instagram takes is offered —
+ * png or jpeg pictures, voice notes and pdfs, each within its size cap; anything else is said
+ * in a toast and not sent. Closed with the reply window.
  */
 function AttachMenu({
   conversation,
@@ -139,29 +153,47 @@ function AttachMenu({
   const send = useSendAttachment(conversation);
   const mediaInput = useRef<HTMLInputElement>(null);
   const fileInput = useRef<HTMLInputElement>(null);
-  const pick = (kind: 'media' | 'file') => (event: ChangeEvent<HTMLInputElement>) => {
+  const { formatNumber } = useLocaleFormat();
+  const pick = (event: ChangeEvent<HTMLInputElement>) => {
     const file = event.target.files?.[0];
     event.target.value = '';
-    if (file) send.mutate({ file, kind });
+    if (!file) return;
+    const problem = messageMediaProblem(file);
+    if (problem?.reason === 'type') {
+      notify.error(t(INBOX_KEYS.attach.wrongType));
+      return;
+    }
+    if (problem?.reason === 'size') {
+      notify.error(
+        t(INBOX_KEYS.attach.tooLarge, {
+          size: formatNumber(problem.maxBytes / (1024 * 1024)),
+        }),
+      );
+      return;
+    }
+    send.mutate(file);
   };
   return (
     <>
       <input
         ref={mediaInput}
         type="file"
-        accept="image/*,video/*"
+        accept={MESSAGE_IMAGE_CONTENT_TYPES.join(',')}
         className="hidden"
         tabIndex={-1}
         aria-hidden
-        onChange={pick('media')}
+        data-testid={INBOX_TEST_IDS.attachMediaInput}
+        onChange={pick}
       />
       <input
         ref={fileInput}
         type="file"
+        accept={ATTACH_FILE_TYPES}
         className="hidden"
         tabIndex={-1}
         aria-hidden
-        onChange={pick('file')}
+        data-testid={INBOX_TEST_IDS.attachFileInput}
+        onChange={pick}
       />
       <DropdownMenu>
         <TooltipProvider>

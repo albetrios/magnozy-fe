@@ -2,9 +2,14 @@ import { useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
 import { cn } from '@/lib/utils.ts';
+import {
+  MESSAGE_IMAGE_CONTENT_TYPES,
+  messageMediaProblem,
+} from '@/shared/api/uploads-api.ts';
 import { Button } from '@/shared/components/ui/button.tsx';
 import { Input } from '@/shared/components/ui/input.tsx';
 import { Textarea } from '@/shared/components/ui/textarea.tsx';
+import { useLocaleFormat } from '@/shared/hooks/useLocaleFormat/index.ts';
 import { ImageIcon, LinkIcon, Menu, Sparkles, Trash, X } from '@/shared/icons/index.ts';
 import { notify } from '@/shared/notify/index.ts';
 
@@ -25,6 +30,14 @@ import type { LinkButton } from '../../broadcasts-contracts.ts';
 import { useRowKeys } from './use-row-keys.ts';
 
 const KEYS = BROADCASTS_KEYS.editor.messages;
+
+/** Why a picked file cannot be a message picture: not png/jpeg, or over its cap. */
+function pictureProblem(file: File) {
+  if (!(MESSAGE_IMAGE_CONTENT_TYPES as readonly string[]).includes(file.type)) {
+    return { reason: 'type' as const };
+  }
+  return messageMediaProblem(file);
+}
 
 /** The native select's look (the design system has no select primitive). */
 export const SELECT_CLASS =
@@ -164,6 +177,7 @@ function MessageTools({
 }) {
   const { t } = useTranslation(BROADCASTS_NS);
   const picker = useRef<HTMLInputElement>(null);
+  const { formatNumber } = useLocaleFormat();
   const [writing, setWriting] = useState(false);
   const tool = 'size-8 rounded-lg';
   const writeWithAi = async () => {
@@ -184,18 +198,36 @@ function MessageTools({
       <input
         ref={picker}
         type="file"
-        accept="image/*"
+        accept={MESSAGE_IMAGE_CONTENT_TYPES.join(',')}
         className="hidden"
         tabIndex={-1}
         aria-hidden
+        data-testid={editorMessageTestId('image-input', index)}
         onChange={(event) => {
           const file = event.target.files?.[0];
           event.target.value = '';
-          if (file)
-            onChange({
-              ...message,
-              image: { url: URL.createObjectURL(file), name: file.name },
-            });
+          if (!file) return;
+          const problem = pictureProblem(file);
+          if (problem) {
+            notify.error(
+              problem.reason === 'type'
+                ? t(KEYS.tools.imageType)
+                : t(KEYS.tools.imageSize, {
+                    size: formatNumber(problem.maxBytes / (1024 * 1024)),
+                  }),
+            );
+            return;
+          }
+          // Uploaded when the broadcast is saved; the object URL is the card's preview.
+          onChange({
+            ...message,
+            image: {
+              url: URL.createObjectURL(file),
+              name: file.name,
+              file,
+              uploadId: null,
+            },
+          });
         }}
       />
       <Button

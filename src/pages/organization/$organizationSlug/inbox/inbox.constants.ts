@@ -124,6 +124,8 @@ export const INBOX_KEYS = {
     menu: 'attach.menu',
     media: 'attach.media',
     file: 'attach.file',
+    wrongType: 'attach.wrongType',
+    tooLarge: 'attach.tooLarge',
   },
   toast: {
     take: 'toast.take',
@@ -165,6 +167,8 @@ export const INBOX_TEST_IDS = {
   attach: 'inbox-attach',
   attachMedia: 'inbox-attach-media',
   attachFile: 'inbox-attach-file',
+  attachMediaInput: 'inbox-attach-media-input',
+  attachFileInput: 'inbox-attach-file-input',
   log: 'inbox-log',
   loadOlder: 'inbox-load-older',
   composer: 'inbox-composer',

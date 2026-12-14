@@ -11,7 +11,7 @@ export function errorMessages(t: TFunction, errors: EditorErrors): string[] {
   const messages: string[] = [];
   if (errors.name) messages.push(t(KEYS.errors.name));
   if (errors.audience) messages.push(t(KEYS.errors[errors.audience]));
-  if (errors.message) messages.push(t(KEYS.errors.message));
+  if (errors.message) messages.push(t(KEYS.errors[errors.message]));
   if (errors.link) messages.push(t(KEYS.errors.link));
   if (errors.when) messages.push(t(KEYS.errors[errors.when]));
   return messages;

@@ -1,6 +1,7 @@
 import { API_BASE_PATH } from '@/core/config/constants.ts';
 import { apiClient } from '@/core/http/fetch-client.ts';
 import { fetchListPage, type ListPage } from '@/shared/api/fetch-list-page.ts';
+import { uploadFile } from '@/shared/api/uploads-api.ts';
 
 import type { InboxFilter } from '../inbox.search.ts';
 import {
@@ -184,37 +185,27 @@ export async function markConversationUnread(id: string): Promise<Conversation> 
 }
 
 /**
- * Sends a photo, video or file as a team reply (inbox.md › Attach menu).
- * REPLACE_WITH_API: POST /api/v1/app/social/instagram/conversations/{id}/messages
- * `{ upload_id }` — meepzo-be takes a confirmed `message-media` upload, but the
- * shared uploads flow (`@/shared/api/uploads-api.ts`) has no `message-media`
- * purpose and answers the key, not the upload id. The fixture answers a sent
- * attachment message.
+ * Sends a picture, voice note or pdf as a team reply (inbox.md › Attach menu): the file goes up
+ * as a `message-media` upload (presign → storage → confirm), then
+ * `POST …/conversations/{id}/messages { upload_id }` sends it. `idempotencyKey` is the user's one
+ * action, so a retried send never posts the file twice; a retry uploads the file again (an
+ * unsent upload is cleaned up by meepzo-be).
  */
-export function sendAttachment(
-  conversationId: string,
-  file: File,
-  kind: 'media' | 'file',
-): Promise<Message> {
-  const now = new Date().toISOString();
-  const mediaKind = file.type.startsWith('video') ? 'video' : 'image';
-  const messageKind = kind === 'media' ? mediaKind : 'file';
-  return Promise.resolve({
-    id: `fixture-attachment-${conversationId}-${now}`,
-    sender_type: 'team_member',
-    kind: messageKind,
-    text: null,
-    attachments: [{ type: kind === 'media' ? 'image' : 'file', url: null }],
-    reaction: null,
-    automation: null,
-    broadcast: null,
-    sent_by: null,
-    send_status: 'sent',
-    failure_reason: null,
-    is_edited: false,
-    is_unsent: false,
-    tap: null,
-    seen_at: null,
-    sent_at: now,
+export async function sendAttachment(input: {
+  conversationId: string;
+  organizationId: string;
+  file: File;
+  idempotencyKey: string;
+}): Promise<Message> {
+  const upload = await uploadFile({
+    file: input.file,
+    purpose: 'message-media',
+    organizationId: input.organizationId,
   });
+  const res = await apiClient.post<unknown>(
+    `${CONVERSATIONS_API}/${input.conversationId}/messages`,
+    { upload_id: upload.id },
+    { idempotencyKey: input.idempotencyKey },
+  );
+  return messageSchema.parse(res.data);
 }

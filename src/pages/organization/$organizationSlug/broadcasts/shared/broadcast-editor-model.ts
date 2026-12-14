@@ -33,6 +33,18 @@ export const MESSAGE_MAX_CHARACTERS = 1000;
 /** The furthest ahead a send may be scheduled (BC10). */
 const SCHEDULE_MAX_DAYS = 30;
 
+/**
+ * A picture over a message's text (the card's image tool). `url` is the local object URL the
+ * card and the preview show; `file` is uploaded (`message-media`) when the broadcast is saved,
+ * and `uploadId` is the confirmed upload the saved `kind: 'image'` message carries.
+ */
+export interface EditorImage {
+  url: string;
+  name: string;
+  file: File | null;
+  uploadId: string | null;
+}
+
 /** One text message in the editor. */
 export interface EditorMessage {
   text: string;
@@ -42,12 +54,11 @@ export interface EditorMessage {
   /** A message of another kind the broadcast already holds, kept as it is. */
   original: BroadcastMessage | null;
   /**
-   * A picture over the text (the card's image tool), as a local preview.
-   * REPLACE_WITH_API: POST /api/v1/app/broadcasts/media (multipart) → { media_id, url },
-   * then a `kind: 'image'` message before the text — meepzo-be's broadcast
-   * messages take text only, so a picture is not saved yet.
+   * A picture over the text, saved as a `kind: 'image'` message just before it. A reopened
+   * draft holds its picture as an `original` image message instead, unpreviewed until meepzo-be's
+   * `GET /uploads/{upload_id}` answers a `download_url` to show it with.
    */
-  image?: { url: string; name: string } | null;
+  image?: EditorImage | null;
 }
 
 /** The editor's form values. */
@@ -131,17 +142,33 @@ export function valuesOf(broadcast: Broadcast, name = broadcast.name): EditorVal
   };
 }
 
-/** A message as meepzo-be stores it; empty link buttons are left out. */
-function messageOf(message: EditorMessage, index: number): BroadcastMessage {
+/** Whether a card holds anything to send: a kept message, text or a picture. */
+function hasContent(message: EditorMessage): boolean {
+  return (
+    message.original !== null || message.text.trim() !== '' || Boolean(message.image)
+  );
+}
+
+/**
+ * The messages meepzo-be stores for one card: its picture (a `kind: 'image'` message with the
+ * card's wait), then its text right after it (no wait of its own); empty link buttons are left
+ * out. A picture not uploaded yet is left out.
+ */
+function messagesOf(message: EditorMessage, index: number): BroadcastMessage[] {
   const wait = index === 0 ? 0 : message.waitMinutes;
-  if (message.original) return { ...message.original, wait_minutes: wait };
+  if (message.original) return [{ ...message.original, wait_minutes: wait }];
+  const out: BroadcastMessage[] = [];
+  const uploadId = message.image?.uploadId;
+  if (uploadId) out.push({ kind: 'image', wait_minutes: wait, upload_id: uploadId });
+  const text = message.text.trim();
+  if (text === '') return out;
   const buttons = message.buttons.filter(
     (button) => button.title.trim() || button.url.trim(),
   );
-  return {
+  out.push({
     kind: 'text',
-    wait_minutes: wait,
-    text: message.text.trim(),
+    wait_minutes: out.length > 0 ? 0 : wait,
+    text,
     ...(buttons.length > 0
       ? {
           buttons: buttons.map((button) => ({
@@ -150,14 +177,24 @@ function messageOf(message: EditorMessage, index: number): BroadcastMessage {
           })),
         }
       : {}),
-  };
+  });
+  return out;
+}
+
+/** How many messages meepzo-be would store — a card with a picture and text is two. */
+export function storedMessageCount(values: Pick<EditorValues, 'messages'>): number {
+  return values.messages.filter(hasContent).reduce((count, message) => {
+    if (message.original) return count + 1;
+    const parts = Number(Boolean(message.image)) + Number(message.text.trim() !== '');
+    return count + parts;
+  }, 0);
 }
 
 /** The draft body for create and update. */
 export function draftOf(values: EditorValues): BroadcastDraft {
   const messages = values.messages
-    .filter((message) => message.original !== null || message.text.trim() !== '')
-    .map(messageOf);
+    .filter(hasContent)
+    .flatMap((message, index) => messagesOf(message, index));
   let segmentId: string | null = null;
   let conditions: BroadcastDraft['conditions'] = WHOLE_AUDIENCE;
   if (values.audience === 'segment') {
@@ -215,7 +252,8 @@ export function isLinkValid(button: LinkButton): boolean {
 export interface EditorErrors {
   name?: 'name';
   audience?: 'tags' | 'segment';
-  message?: 'message';
+  /** No first message, or more messages than a broadcast holds (a picture counts as one). */
+  message?: 'message' | 'tooMany';
   link?: 'link';
   when?: 'when' | 'past' | 'tooFar';
 }
@@ -238,8 +276,10 @@ export function editorErrors(values: EditorValues, now: number): EditorErrors {
   if (values.audience === 'segment' && values.segmentId === '')
     errors.audience = 'segment';
   const first = values.messages[0];
-  if (!first || (first.original === null && first.text.trim() === '')) {
+  if (!first || !hasContent(first)) {
     errors.message = 'message';
+  } else if (storedMessageCount(values) > BROADCAST_MESSAGES_MAX) {
+    errors.message = 'tooMany';
   }
   const links = values.messages.flatMap((message) =>
     message.buttons.filter((button) => button.title.trim() || button.url.trim()),
@@ -250,9 +290,11 @@ export function editorErrors(values: EditorValues, now: number): EditorErrors {
   return errors;
 }
 
-/** Whether the errors leave a draft savable (a name, and links that are whole). */
+/** Whether the errors leave a draft savable (a name, links that are whole, at most 3 messages). */
 export function canSaveDraft(errors: EditorErrors): boolean {
-  return errors.name === undefined && errors.link === undefined;
+  return (
+    errors.name === undefined && errors.link === undefined && errors.message !== 'tooMany'
+  );
 }
 
 /** The parts still missing for a send, in order (the primary's tooltip). */

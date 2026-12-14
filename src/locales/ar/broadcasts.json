@@ -222,6 +222,8 @@
         "label": "Message tools",
         "image": "Add a picture",
         "removeImage": "Remove the picture",
+        "imageType": "Pick a PNG or JPEG picture.",
+        "imageSize": "That picture is too big — the limit is {{size}} MB.",
         "link": "Add a link button",
         "snippets": "Ready-made texts",
         "ai": "Write it with AI"
@@ -405,6 +407,7 @@
       "tags": "Pick at least one tag, or send to your whole audience.",
       "segment": "Pick a segment, or send to your whole audience.",
       "message": "Write the first message.",
+      "tooMany": "A broadcast holds 3 messages, and a picture counts as one. Remove a message or a picture.",
       "link": "Each link button needs text and a full https:// web address.",
       "when": "Pick a date and a time.",
       "past": "Pick a time in the future.",

@@ -2,11 +2,14 @@ import { describe, expect, it } from 'vitest';
 
 import {
   blankValues,
+  canSaveDraft,
   draftOf,
   editorErrors,
+  type EditorMessage,
   isLinkValid,
   missingParts,
   sendPlanOf,
+  storedMessageCount,
   valuesOf,
 } from './broadcast-editor-model.ts';
 import { tagsTree, WHOLE_AUDIENCE } from './broadcast-status.ts';
@@ -79,6 +82,59 @@ describe('broadcast-editor-model', () => {
     expect(sendPlanOf({ ...values, timing: 'open', days: 4 })).toEqual({
       mode: 'when_chat_opens',
       open_wait_days: 4,
+    });
+  });
+
+  describe('pictures', () => {
+    const picture = (uploadId: string | null) => ({
+      url: 'blob:hero',
+      name: 'hero.png',
+      file: null,
+      uploadId,
+    });
+    const card = (overrides: Partial<EditorMessage> = {}): EditorMessage => ({
+      text: 'Hi',
+      buttons: [],
+      waitMinutes: 60,
+      original: null,
+      ...overrides,
+    });
+
+    it("saves a picture as an image message with the card's wait, its text right after", () => {
+      const values = {
+        ...blankValues(),
+        name: 'A',
+        messages: [card({ waitMinutes: 0 }), card({ image: picture('upl_1') })],
+      };
+      expect(draftOf(values).messages).toEqual([
+        { kind: 'text', wait_minutes: 0, text: 'Hi' },
+        { kind: 'image', wait_minutes: 60, upload_id: 'upl_1' },
+        { kind: 'text', wait_minutes: 0, text: 'Hi' },
+      ]);
+    });
+
+    it('saves a picture alone, and counts it as the first message', () => {
+      const values = {
+        ...blankValues(),
+        name: 'A',
+        messages: [card({ text: '', image: picture('upl_1') })],
+      };
+      expect(editorErrors(values, NOW)).toEqual({});
+      expect(draftOf(values).messages).toEqual([
+        { kind: 'image', wait_minutes: 0, upload_id: 'upl_1' },
+      ]);
+    });
+
+    it('refuses more than 3 stored messages, a picture counting as one', () => {
+      const values = {
+        ...blankValues(),
+        name: 'A',
+        messages: [card({ image: picture(null) }), card({ image: picture(null) })],
+      };
+      expect(storedMessageCount(values)).toBe(4);
+      const errors = editorErrors(values, NOW);
+      expect(errors.message).toBe('tooMany');
+      expect(canSaveDraft(errors)).toBe(false);
     });
   });
 });

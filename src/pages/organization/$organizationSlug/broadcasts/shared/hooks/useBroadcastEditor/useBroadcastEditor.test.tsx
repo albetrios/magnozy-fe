@@ -14,6 +14,7 @@ const api = vi.hoisted(() => ({
   updateBroadcast: vi.fn(),
   sendBroadcast: vi.fn(),
   cancelBroadcast: vi.fn(),
+  uploadMessagePicture: vi.fn(),
 }));
 vi.mock('../../broadcasts-api.ts', () => api);
 
@@ -68,5 +69,44 @@ describe('useSaveBroadcast', () => {
     expect(api.cancelBroadcast).toHaveBeenCalledWith('bc_old', expect.any(String));
     expect(api.createBroadcast).toHaveBeenCalled();
     expect(api.sendBroadcast).not.toHaveBeenCalled();
+  });
+
+  it('uploads a picked picture once and saves it as an image message before the text', async () => {
+    api.uploadMessagePicture.mockResolvedValue('upl_1');
+    api.sendBroadcast.mockRejectedValueOnce(new Error('down'));
+    const file = new File(['bytes'], 'hero.png', { type: 'image/png' });
+    const withPicture = {
+      ...values,
+      messages: [
+        {
+          text: 'Hi',
+          buttons: [],
+          waitMinutes: 0,
+          original: null,
+          image: { url: 'blob:hero', name: 'hero.png', file, uploadId: null },
+        },
+      ],
+    };
+    const { result } = renderHook(() => useSaveBroadcast('cha_1', null), { wrapper });
+    await act(async () => {
+      await result.current
+        .mutateAsync({ values: withPicture, intent: 'send' })
+        .catch(() => undefined);
+    });
+    await act(async () => {
+      await result.current.mutateAsync({ values: withPicture, intent: 'send' });
+    });
+    expect(api.uploadMessagePicture).toHaveBeenCalledTimes(1);
+    expect(api.uploadMessagePicture).toHaveBeenCalledWith(file, 'org_1');
+    expect(api.createBroadcast).toHaveBeenCalledWith(
+      'cha_1',
+      expect.objectContaining({
+        messages: [
+          { kind: 'image', wait_minutes: 0, upload_id: 'upl_1' },
+          { kind: 'text', wait_minutes: 0, text: 'Hi' },
+        ],
+      }),
+      expect.any(String),
+    );
   });
 });

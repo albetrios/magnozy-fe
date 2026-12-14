@@ -3,6 +3,7 @@ import { apiClient } from '@/core/http/fetch-client.ts';
 import { parseListTolerant } from '@/lib/parse-list-tolerant.ts';
 import { fetchAllPages } from '@/shared/api/fetch-all-pages.ts';
 import type { ListPage } from '@/shared/api/fetch-list-page.ts';
+import { uploadFile } from '@/shared/api/uploads-api.ts';
 
 import { type Recipient, recipientSchema } from './broadcast-recipients.ts';
 import {
@@ -209,6 +210,18 @@ export async function listBroadcastRecipients(broadcastId: string): Promise<Reci
     recipientSchema,
     'broadcast-recipients',
   );
+}
+
+/**
+ * Uploads a message picture (`message-media`: png or jpeg, up to 8 MB) and answers its upload id,
+ * which a `kind: 'image'` broadcast message carries.
+ */
+export async function uploadMessagePicture(
+  file: File,
+  organizationId: string,
+): Promise<string> {
+  const upload = await uploadFile({ file, purpose: 'message-media', organizationId });
+  return upload.id;
 }
 
 /** Texts the AI fixture writes from (the prototype's own DM templates). */

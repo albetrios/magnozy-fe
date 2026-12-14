@@ -27,6 +27,8 @@ export const UPLOAD_MAX_BYTES = {
   'organization-logo': 5 * 1024 * 1024,
   avatar: 2 * 1024 * 1024,
   'organization-file': 10 * 1024 * 1024,
+  /** The largest file an Instagram message carries; each type has its own cap below. */
+  'message-media': 25 * 1024 * 1024,
 } as const;
 
 type UploadPurpose = keyof typeof UPLOAD_MAX_BYTES;
@@ -36,7 +38,46 @@ const UPLOAD_PURPOSE_OWNER: Readonly<Record<UploadPurpose, 'organization' | 'use
   'organization-logo': 'organization',
   avatar: 'user',
   'organization-file': 'organization',
+  'message-media': 'organization',
 };
+
+/**
+ * What an Instagram message can carry (`message-media`), each with its byte cap — mirroring
+ * meepzo-be's `upload.constants.ts`: png and jpeg pictures up to 8 MB; voice notes (aac, m4a,
+ * wav, and Meta's mp4 audio) and pdfs up to 25 MB. No webp, gif or SVG.
+ */
+export const MESSAGE_MEDIA_MAX_BYTES_BY_TYPE = {
+  'image/png': 8 * 1024 * 1024,
+  'image/jpeg': 8 * 1024 * 1024,
+  'audio/aac': 25 * 1024 * 1024,
+  'audio/mp4': 25 * 1024 * 1024,
+  'audio/x-m4a': 25 * 1024 * 1024,
+  'audio/wav': 25 * 1024 * 1024,
+  'video/mp4': 25 * 1024 * 1024,
+  'application/pdf': 25 * 1024 * 1024,
+} as const;
+
+/** One of the content types a `message-media` upload takes. */
+export type MessageMediaContentType = keyof typeof MESSAGE_MEDIA_MAX_BYTES_BY_TYPE;
+
+/** The pictures a message (an Inbox reply, a broadcast) can carry. */
+export const MESSAGE_IMAGE_CONTENT_TYPES = [
+  'image/png',
+  'image/jpeg',
+] as const satisfies readonly MessageMediaContentType[];
+
+/**
+ * Why meepzo-be would refuse `file` as `message-media` — `type` (not a type Instagram takes) or
+ * `size` (over that type's cap, given in `maxBytes`) — or `null` when it can go.
+ */
+export function messageMediaProblem(
+  file: Pick<File, 'type' | 'size'>,
+): { reason: 'type' } | { reason: 'size'; maxBytes: number } | null {
+  if (!Object.hasOwn(MESSAGE_MEDIA_MAX_BYTES_BY_TYPE, file.type))
+    return { reason: 'type' };
+  const maxBytes = MESSAGE_MEDIA_MAX_BYTES_BY_TYPE[file.type as MessageMediaContentType];
+  return file.size > maxBytes ? { reason: 'size', maxBytes } : null;
+}
 
 const presignWire = z.object({
   id: z.string(),
@@ -71,7 +112,8 @@ function assertSafeFileName(fileName: string): void {
 }
 
 /**
- * Put a file in object storage and return the storage key the attach routes want.
+ * Put a file in object storage and return its upload id and the storage key the attach routes
+ * want (a message sends the `id`, a logo or avatar the `key`).
  *
  * @remarks
  * - **Algorithm:** three calls, in this order. `POST /uploads` reserves a row and returns a
@@ -108,7 +150,7 @@ export async function uploadFile(input: {
   organizationId?: string;
   onProgress?: (fraction: number) => void;
   signal?: AbortSignal;
-}): Promise<{ key: string }> {
+}): Promise<{ id: string; key: string }> {
   assertSafeFileName(input.file.name);
   const { signal } = input;
   // The organization the upload is made in: the one the token it starts with names.
@@ -151,7 +193,7 @@ export async function uploadFile(input: {
     );
   }
 
-  return { key: presign.key };
+  return { id: confirmed.id, key: presign.key };
 }
 
 /**

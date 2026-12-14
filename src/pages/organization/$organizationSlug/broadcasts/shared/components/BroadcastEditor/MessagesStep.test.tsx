@@ -12,6 +12,10 @@ const api = vi.hoisted(() => ({
   writeMessageWithAi: vi.fn(async () => 'Written for you'),
 }));
 vi.mock('../../broadcasts-api.ts', () => api);
+const notifyError = vi.hoisted(() => vi.fn());
+vi.mock('@/shared/notify/index.ts', () => ({
+  notify: { error: notifyError, success: vi.fn(), info: vi.fn() },
+}));
 
 /** The step and the live preview, sharing the messages like the editor does. */
 function Harness({ initial }: { initial: EditorMessage[] }) {
@@ -68,5 +72,33 @@ describe('MessagesStep', () => {
     expect(
       await screen.findByTestId('broadcast-editor-message-text-1'),
     ).toBeInTheDocument();
+  });
+
+  it('shows a picked picture on the card, offering png and jpeg only', async () => {
+    URL.createObjectURL = vi.fn(() => 'blob:hero');
+    renderWithProviders(<Harness initial={[{ ...blankMessage(), text: 'Hi' }]} />);
+    const input = await screen.findByTestId('broadcast-editor-message-image-input-0');
+    expect(input).toHaveAttribute('accept', 'image/png,image/jpeg');
+    fireEvent.change(input, {
+      target: { files: [new File(['bytes'], 'hero.png', { type: 'image/png' })] },
+    });
+    expect(await screen.findByAltText('hero.png')).toHaveAttribute('src', 'blob:hero');
+  });
+
+  it('says a picture Instagram refuses, and keeps the card as it was', async () => {
+    notifyError.mockReset();
+    renderWithProviders(<Harness initial={[{ ...blankMessage(), text: 'Hi' }]} />);
+    const input = await screen.findByTestId('broadcast-editor-message-image-input-0');
+    fireEvent.change(input, {
+      target: { files: [new File(['bytes'], 'a.webp', { type: 'image/webp' })] },
+    });
+    expect(notifyError).toHaveBeenCalledWith('Pick a PNG or JPEG picture.');
+    const big = new File(['bytes'], 'big.jpg', { type: 'image/jpeg' });
+    Object.defineProperty(big, 'size', { value: 9 * 1024 * 1024 });
+    fireEvent.change(input, { target: { files: [big] } });
+    expect(notifyError).toHaveBeenLastCalledWith(
+      'That picture is too big — the limit is 8 MB.',
+    );
+    expect(screen.queryByAltText('big.jpg')).not.toBeInTheDocument();
   });
 });

@@ -237,12 +237,17 @@ export function useMarkConversationUnread() {
   });
 }
 
-/** Send a photo, video or file (fixture until meepzo-be takes attachments). */
+/** Send a picture, voice note or pdf (a `message-media` upload, then the message). */
 export function useSendAttachment(conversation: Conversation) {
   const organizationId = useOrganizationId();
   return useAppMutation({
-    mutationFn: ({ file, kind }: { file: File; kind: 'media' | 'file' }) =>
-      api.sendAttachment(conversation.id, file, kind),
+    mutationFn: (file: File, action) =>
+      api.sendAttachment({
+        conversationId: conversation.id,
+        organizationId: organizationId ?? '',
+        file,
+        idempotencyKey: action.idempotencyKey,
+      }),
     invalidateKeys: [inboxQueryKeys.messages(organizationId, conversation.id)],
     successMessage: () =>
       i18n.t(INBOX_KEYS.toast.sent, {
