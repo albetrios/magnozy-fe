@@ -128,12 +128,9 @@ function DueToday({
   if (refused) return <>—</>;
   if (preview === null) {
     return (
-      <Skeleton
-        aria-label={t(B.dueLoading)}
-        role="status"
-        className="inline-block h-4 w-16 align-middle"
-        data-testid="plan-change-due-loading"
-      />
+      <output aria-label={t(B.dueLoading)} data-testid="plan-change-due-loading">
+        <Skeleton className="inline-block h-4 w-16 align-middle" />
+      </output>
     );
   }
   return (
