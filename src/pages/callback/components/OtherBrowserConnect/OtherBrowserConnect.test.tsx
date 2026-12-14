@@ -6,16 +6,21 @@ import { renderWithProviders } from '@/tests/utils/renderWithProviders.tsx';
 import { OtherBrowserConnect } from './OtherBrowserConnect.tsx';
 
 describe('OtherBrowserConnect', () => {
-  it('says the grant worked, focuses its heading and offers Open meepzo', async () => {
+  it('says the grant needs a sign-in, focuses its heading and offers Sign in', async () => {
     renderWithProviders(<OtherBrowserConnect />);
     const heading = await screen.findByRole('heading', {
-      name: 'Instagram said yes. Choose accounts in meepzo.',
+      name: 'Instagram said yes. Sign in to finish connecting.',
     });
     expect(heading).toHaveFocus();
-    expect(screen.getByRole('link', { name: 'Open meepzo' })).toHaveAttribute(
+    expect(screen.getByText(/choose Connect Instagram again/)).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: 'Sign in to meepzo' })).toHaveAttribute(
       'href',
-      '/',
+      '/login',
     );
-    expect(screen.getByText('You can also just close this tab.')).toBeInTheDocument();
+    expect(
+      screen.getByText(
+        'Already signed in on another device? Connect Instagram there instead.',
+      ),
+    ).toBeInTheDocument();
   });
 });

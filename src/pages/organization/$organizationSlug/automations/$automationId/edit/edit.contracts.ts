@@ -46,6 +46,12 @@ export const MESSAGE_WAITS = [0, 1, 5, 60, 1380] as const;
  * specific post.
  */
 export const TARGET_SCOPES = ['any', 'next', 'between', 'specific'] as const;
+
+/** The other events an automation may also start from (meepzo-be `AUTOMATION_ALSO_START_FROM_VALUES`). */
+export const ALSO_START_FROM = ['story_reply', 'dm'] as const;
+
+/** One "Also start from" way in. */
+export type AlsoStartFrom = (typeof ALSO_START_FROM)[number];
 /** One of the `TARGET_SCOPES` values. */
 export type TargetScope = (typeof TARGET_SCOPES)[number];
 
@@ -97,6 +103,8 @@ export type TextMessage = Extract<BuilderMessage, { kind: 'text' }>;
 export const builderValuesSchema = z.object({
   name: z.string(),
   triggerType: z.enum(TRIGGER_TYPES),
+  /** "Also start from" — the other ways into the same automation (`also_start_from`). */
+  alsoStartFrom: z.array(z.enum(ALSO_START_FROM)),
   targetScope: z.enum(TARGET_SCOPES),
   targetMediaId: z.string(),
   targetStoryId: z.string(),
@@ -150,6 +158,7 @@ export const automationDetailWire = wireSchema<ApiAutomation>()(
     name: z.string(),
     status: z.enum(AUTOMATION_STATUSES),
     trigger_type: z.enum(TRIGGER_TYPES),
+    also_start_from: z.array(z.enum(ALSO_START_FROM)).optional(),
     channel_account_id: z.string(),
     keyword_match: z.enum(['contains', 'exact', 'similar', 'any']),
     keywords: z.array(z.string()),

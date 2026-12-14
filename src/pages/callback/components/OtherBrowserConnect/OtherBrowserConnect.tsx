@@ -14,10 +14,9 @@ import { CALLBACK_TEST_IDS } from '../../callback.constants.ts';
 /**
  * Meta said yes, but this browser never started a connect (connect-instagram.md:96, the
  * prototype's "other" stage): the user finished Meta's steps in another browser or app.
- * One card — the green check, what happened, "Open meepzo" — with nothing to choose here.
- *
- * REPLACE_WITH_API: saving the grant without a meepzo session is backend B54; until it ships,
- * the accounts are chosen by starting Connect Instagram again where the user is signed in.
+ * Nothing is saved without a meepzo session (decided: no sessionless save), so the card asks
+ * the person to sign in here and start Connect Instagram again — Meta remembers the grant, so
+ * the second pass is quick. One card — the green check, what happened, "Sign in to meepzo".
  */
 export function OtherBrowserConnect() {
   const { t } = useTranslation(CONNECT_NS);
@@ -53,12 +52,12 @@ export function OtherBrowserConnect() {
       </p>
       <div className="mt-5 flex justify-center">
         <Link
-          to="/"
+          to="/login"
           replace
           className={CONNECT_CTA_CLASS}
-          data-testid={CALLBACK_TEST_IDS.otherBrowserOpen}
+          data-testid={CALLBACK_TEST_IDS.otherBrowserSignIn}
         >
-          {t(CONNECT_KEYS.otherBrowser.open)}
+          {t(CONNECT_KEYS.otherBrowser.signIn)}
         </Link>
       </div>
       <p className="text-muted-foreground mt-3.5 text-[0.78125rem]">

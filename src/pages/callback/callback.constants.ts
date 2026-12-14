@@ -8,7 +8,7 @@ export const CALLBACK_TEST_IDS = {
   page: 'callback-page',
   signing: 'callback-signing',
   otherBrowser: 'callback-other-browser',
-  otherBrowserOpen: 'callback-other-browser-open',
+  otherBrowserSignIn: 'callback-other-browser-sign-in',
 } as const;
 
 /** The provider return's copy (sign-in.md "Provider return"). */

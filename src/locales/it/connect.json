@@ -2,10 +2,10 @@
   "aria": "Connect Instagram",
   "close": "Close",
   "otherBrowser": {
-    "title": "Instagram said yes. Choose accounts in {{productWordmark}}.",
-    "body": "You are not logged in to {{productWordmark}} in this browser, and you don't need to be. Instagram's permission is saved to your workspace. Open {{productWordmark}} wherever you use it to choose which accounts to connect.",
-    "open": "Open {{productWordmark}}",
-    "note": "You can also just close this tab."
+    "title": "Instagram said yes. Sign in to finish connecting.",
+    "body": "This browser isn't signed in to {{productWordmark}}, so no account is connected yet. Sign in here, then choose Connect Instagram again — Instagram remembers your yes, so it only takes a moment.",
+    "signIn": "Sign in to {{productWordmark}}",
+    "note": "Already signed in on another device? Connect Instagram there instead."
   },
   "intro": {
     "kicker": "Connect Instagram",

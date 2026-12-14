@@ -45,7 +45,7 @@ export const CONNECT_KEYS = {
   otherBrowser: {
     title: 'otherBrowser.title',
     body: 'otherBrowser.body',
-    open: 'otherBrowser.open',
+    signIn: 'otherBrowser.signIn',
     note: 'otherBrowser.note',
   },
   intro: {

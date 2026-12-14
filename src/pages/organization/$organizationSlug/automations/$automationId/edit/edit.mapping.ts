@@ -1,4 +1,5 @@
 import type { StartSeed } from '../../shared/start-catalog.ts';
+import { alsoStartFor } from './components/TriggerSection/also-start.model.ts';
 import {
   type AutomationDetail,
   type AutomationDetailWire,
@@ -57,6 +58,7 @@ export interface SeedCopy {
 
 const EMPTY_VALUES: Omit<BuilderValues, 'triggerType'> = {
   name: '',
+  alsoStartFrom: [],
   targetScope: 'any',
   targetMediaId: '',
   targetStoryId: '',
@@ -178,6 +180,7 @@ export function detailFromWire(wire: AutomationDetailWire): AutomationDetail {
     values: {
       name: wire.name,
       triggerType: wire.trigger_type,
+      alsoStartFrom: wire.also_start_from ?? [],
       targetScope: scopeOf(wire.target_scope),
       targetMediaId: wire.target_instagram_media_id ?? '',
       targetStoryId: wire.target_instagram_story_id ?? '',
@@ -270,6 +273,7 @@ export function toWriteBody(
   return {
     name: values.name.trim(),
     trigger_type: values.triggerType,
+    also_start_from: alsoStartFor(values.triggerType, values.alsoStartFrom),
     target_scope: values.targetScope,
     target_instagram_media_id: values.targetMediaId || null,
     target_instagram_story_id: values.targetStoryId || null,

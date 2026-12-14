@@ -385,16 +385,16 @@ describe('CallbackPage failure reporting (CB-1)', () => {
     expect(screen.queryByTestId('callback-other-browser')).not.toBeInTheDocument();
   });
 
-  it('says Instagram said yes when Meta answers in a browser that never started a connect', async () => {
+  it('asks for a sign-in when Meta answers in a browser that never started a connect', async () => {
     routeParamsHolder.value = { provider: 'meta' };
     window.sessionStorage.clear();
     window.history.pushState({}, '', `/callback/meta?code=meta-code&state=${TEST_STATE}`);
     renderWithProviders(<CallbackPage />);
     expect(await screen.findByTestId('callback-other-browser')).toHaveTextContent(
-      'Instagram said yes. Choose accounts in meepzo.',
+      'Instagram said yes. Sign in to finish connecting.',
     );
-    expect(screen.getByTestId('callback-other-browser-open')).toHaveTextContent(
-      'Open meepzo',
+    expect(screen.getByTestId('callback-other-browser-sign-in')).toHaveTextContent(
+      'Sign in to meepzo',
     );
     expect(navigateMock).not.toHaveBeenCalled();
   });
