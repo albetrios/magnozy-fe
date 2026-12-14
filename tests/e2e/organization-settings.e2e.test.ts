@@ -131,17 +131,24 @@ test.describe('Workspace settings', () => {
     let sent = await stepUpCodeSent;
     if (sent.status() === 429) {
       // The sign-in code went to this address moments ago, and meepzo-be sends one code a
-      // minute per address: wait it out and Resend, as a person would.
+      // minute per address. The step-up card sends again by itself when the wait ends
+      // (StepUpDialog's automatic re-send), so wait for that send's 200 — pressing Resend as
+      // well would ask too soon and be refused. Resend is pressed only if no send arrives.
       const body = (await sent.json()) as { error?: { retry_after_seconds?: number } };
-      await page.waitForTimeout(((body.error?.retry_after_seconds ?? 60) + 1) * 1000);
-      const resent = page.waitForResponse(
+      const waitSeconds = body.error?.retry_after_seconds ?? 60;
+      const codeSent = page.waitForResponse(
         (response) =>
           response.request().method() === 'POST' &&
-          response.url().includes(AUTH_EMAIL_CODE_SEND_PATH),
-        { timeout: 15000 },
+          response.url().includes(AUTH_EMAIL_CODE_SEND_PATH) &&
+          response.status() === 200,
+        { timeout: (waitSeconds + 30) * 1000 },
       );
-      await byTestId(page, 'step-up-resend').click();
-      sent = await resent;
+      const sentByItself = await Promise.race([
+        codeSent.then(() => true),
+        page.waitForTimeout((waitSeconds + 10) * 1000).then(() => false),
+      ]);
+      if (!sentByItself) await byTestId(page, 'step-up-resend').click();
+      sent = await codeSent;
     }
     expect(sent.status(), 'the step-up code was sent').toBe(200);
     const stepUpCode =
