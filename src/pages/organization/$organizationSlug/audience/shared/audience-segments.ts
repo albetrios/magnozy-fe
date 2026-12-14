@@ -266,7 +266,7 @@ function namedRule(
     return (match === 'any' || match === 'all' || match === 'none') &&
       Array.isArray(values) &&
       values.every((value) => typeof value === 'string')
-      ? { kind: 'tags', match, values: values as string[] }
+      ? { kind: 'tags', match, values }
       : null;
   }
   if (field === 'came_in') {

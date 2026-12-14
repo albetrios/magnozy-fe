@@ -60,9 +60,12 @@ function engagementLabel(
     rule: t(AUDIENCE_KEYS.rules.kinds[rule.kind]),
     when: whenLabel(rule.days, rule.custom, t),
   });
+  // An empty post name falls back to the post id.
+  const postPart =
+    rule.postName === undefined || rule.postName === '' ? rule.post : rule.postName;
   const parts = [
     rule.automationId ? rule.automationName : '',
-    rule.post ? rule.postName || rule.post : '',
+    rule.post ? postPart : '',
   ].filter(Boolean);
   return parts.reduce<string>((label, part) => t(CHIPS.withPart, { label, part }), base);
 }
