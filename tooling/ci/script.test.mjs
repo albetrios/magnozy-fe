@@ -145,6 +145,7 @@ const SCRIPTS = [
   'tooling/ci/select-tests.mjs',
   'tooling/ci/selector-misses.mjs',
   'tooling/codegen/api-types.mjs',
+  'tooling/dev/seed-demo.mjs',
   'tooling/dev/setup-local.ts',
   'tooling/dev/setup-mcp.ts',
   'tooling/env-registry/env-registry.ts',
