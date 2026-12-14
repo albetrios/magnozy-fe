@@ -35,6 +35,7 @@ import { type RowActionsAccess, useRowActions } from '../../hooks/useRowActions/
 import {
   automationKeys,
   getAccountFollowers,
+  getOnboardingChecklist,
   listAutomations,
   listAutomationSuggestions,
   listHealthProblems,
@@ -243,7 +244,8 @@ function readHidden(accountId: string): boolean {
 
 /**
  * The getting-started card, right after onboarding until hidden (automations.md › Getting
- * started card). "Answer from the Inbox" has no server record yet.
+ * started card). Its steps read meepzo-be's onboarding checklist; a personal organization has
+ * none, so the card stays hidden there.
  */
 function GettingStartedSlot({
   accountId,
@@ -256,10 +258,20 @@ function GettingStartedSlot({
 }) {
   const onboarded = useOnboardingStore((state) => state.completed);
   const [hidden, setHidden] = useState(() => readHidden(accountId));
-  if (!onboarded || hidden) return null;
+  // Hidden until the checklist answers (a personal organization would flash it); a failed
+  // read falls back to what the page knows — the card is a nudge, not a record.
+  const checklist = useAppQuery({
+    queryKey: automationKeys.checklist(accountId),
+    queryFn: getOnboardingChecklist,
+    enabled: onboarded && !hidden,
+    notifyOnError: false,
+  });
+  if (!onboarded || hidden || checklist.isPending || checklist.data === null) return null;
   return (
     <GettingStartedCard
-      live={live}
+      connected={checklist.data?.accountConnected ?? true}
+      live={checklist.data?.firstAutomationLive ?? live}
+      inbox={checklist.data?.firstInboxReply ?? false}
       onStep={onStep}
       onHide={() => {
         try {
@@ -274,11 +286,15 @@ function GettingStartedSlot({
 }
 
 function GettingStartedCard({
+  connected,
   live,
+  inbox,
   onStep,
   onHide,
 }: {
+  connected: boolean;
   live: boolean;
+  inbox: boolean;
   onStep: (step: GettingStartedStep) => void;
   onHide: () => void;
 }) {
@@ -288,10 +304,9 @@ function GettingStartedCard({
   return (
     <GettingStarted
       done={{
-        connect: true,
+        connect: connected,
         live,
-        // REPLACE_WITH_API: GET /api/v1/app/onboarding/checklist — no record of a first Inbox reply yet.
-        inbox: false,
+        inbox,
         invite: members.rows.length > 1,
       }}
       onStep={onStep}

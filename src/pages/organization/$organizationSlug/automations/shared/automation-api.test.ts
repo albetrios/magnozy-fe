@@ -3,7 +3,9 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 const { get } = vi.hoisted(() => ({ get: vi.fn() }));
 vi.mock('@/core/http/fetch-client.ts', () => ({ apiClient: { get } }));
 
-import { listAutomationSuggestions } from './automation-api.ts';
+import { HttpError } from '@/shared/errors/HttpError.ts';
+
+import { getOnboardingChecklist, listAutomationSuggestions } from './automation-api.ts';
 import { automationRowWire, toAutomationRow } from './automation-contracts.ts';
 
 describe('listAutomationSuggestions', () => {
@@ -74,5 +76,47 @@ describe('automationRowWire', () => {
       firstButtonTitle: 'Get the guide',
       messageCount: 2,
     });
+  });
+});
+
+describe('getOnboardingChecklist', () => {
+  // A block body: a returned function would run as the hook's teardown (the throwing mock).
+  beforeEach(() => {
+    get.mockReset();
+  });
+
+  it('reads the organization first steps', async () => {
+    get.mockResolvedValue({
+      data: {
+        account_connected: true,
+        first_automation_live: true,
+        first_inbox_reply: false,
+        first_broadcast_sent: false,
+      },
+    });
+    await expect(getOnboardingChecklist()).resolves.toEqual({
+      accountConnected: true,
+      firstAutomationLive: true,
+      firstInboxReply: false,
+      firstBroadcastSent: false,
+    });
+    expect(get.mock.calls[0]?.[0]).toMatch(/\/app\/onboarding\/checklist$/);
+  });
+
+  it('answers null on a personal organization', async () => {
+    const refusal = new HttpError('Team organization not found', 404, '/x', 'GET', {
+      error: { reason: 'team_organization_required' },
+    });
+    get.mockImplementation(async () => {
+      throw refusal;
+    });
+    await expect(getOnboardingChecklist()).resolves.toBeNull();
+  });
+
+  it('throws any other failure', async () => {
+    get.mockImplementation(async () => {
+      throw new HttpError('Boom', 500, '/x', 'GET', {});
+    });
+    await expect(getOnboardingChecklist()).rejects.toThrow('Boom');
   });
 });

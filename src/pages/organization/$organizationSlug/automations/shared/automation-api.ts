@@ -4,6 +4,7 @@ import { API_BASE_PATH } from '@/core/config/constants.ts';
 import { api, buildApiPath } from '@/core/http/api.ts';
 import { apiClient } from '@/core/http/fetch-client.ts';
 import { fetchAllPages } from '@/shared/api/fetch-all-pages.ts';
+import { apiErrorReasonOf } from '@/shared/errors/HttpError.ts';
 
 import {
   type AutomationRow,
@@ -11,9 +12,12 @@ import {
   automationSuggestionWire,
   type HealthProblem,
   healthProblemWire,
+  type OnboardingChecklist,
+  onboardingChecklistWire,
   type PauseMode,
   toAutomationRow,
   toHealthProblem,
+  toOnboardingChecklist,
   type TriggerType,
 } from './automation-contracts.ts';
 
@@ -34,7 +38,26 @@ export const automationKeys = {
   problems: (accountId: string) => ['automations', 'problems', accountId] as const,
   followers: (accountId: string) => ['automations', 'followers', accountId] as const,
   suggestions: (accountId: string) => ['automations', 'suggestions', accountId] as const,
+  /** The organization's checklist, keyed by the account open (it belongs to one organization). */
+  checklist: (accountId: string) => ['automations', 'checklist', accountId] as const,
 };
+
+/** meepzo-be's 404 reason for a team-only read on a personal organization. */
+const TEAM_ORGANIZATION_REQUIRED = 'team_organization_required';
+
+/**
+ * The organization's first steps (`GET /app/onboarding/checklist`), or `null` on a personal
+ * organization — the route is team-only and answers 404 `team_organization_required`.
+ */
+export async function getOnboardingChecklist(): Promise<OnboardingChecklist | null> {
+  try {
+    const res = await api.get('/app/onboarding/checklist');
+    return toOnboardingChecklist(onboardingChecklistWire.parse(res.data));
+  } catch (error) {
+    if (apiErrorReasonOf(error) === TEAM_ORGANIZATION_REQUIRED) return null;
+    throw error;
+  }
+}
 
 /**
  * Every automation of one account (`GET /app/automations`, all pages). The list renders them

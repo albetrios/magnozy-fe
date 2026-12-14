@@ -200,3 +200,38 @@ export function toHealthProblem(
     channelConnectionId: row.channel_connection_id,
   };
 }
+
+type ApiOnboardingChecklist = NonNullable<ApiData<'/app/onboarding/checklist', 'get'>>;
+
+/** `GET /app/onboarding/checklist`: whether the organization has done each first step. */
+export const onboardingChecklistWire = wireSchema<ApiOnboardingChecklist>()(
+  z.object({
+    account_connected: z.boolean(),
+    first_automation_live: z.boolean(),
+    first_inbox_reply: z.boolean(),
+    first_broadcast_sent: z.boolean(),
+  }),
+);
+
+/** The organization's first steps, as the getting-started card reads them. */
+export interface OnboardingChecklist {
+  accountConnected: boolean;
+  /** An automation (deleted or not) has ever gone live. */
+  firstAutomationLive: boolean;
+  /** A team member has replied in the Inbox. */
+  firstInboxReply: boolean;
+  /** A broadcast has reached sending. */
+  firstBroadcastSent: boolean;
+}
+
+/** Maps the checklist from the wire shape. */
+export function toOnboardingChecklist(
+  row: z.output<typeof onboardingChecklistWire>,
+): OnboardingChecklist {
+  return {
+    accountConnected: row.account_connected,
+    firstAutomationLive: row.first_automation_live,
+    firstInboxReply: row.first_inbox_reply,
+    firstBroadcastSent: row.first_broadcast_sent,
+  };
+}
