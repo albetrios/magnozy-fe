@@ -716,6 +716,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/app/onboarding/checklist": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get the onboarding checklist */
+        get: operations["getAppOnboardingChecklist"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/app/saved-replies": {
         parameters: {
             query?: never;
@@ -4093,6 +4110,12 @@ export interface operations {
                             /** @enum {string} */
                             status?: "draft" | "live" | "paused";
                             stopped_reason?: string | null;
+                            summary?: {
+                                first_button_title?: string | null;
+                                first_message?: string | null;
+                                keywords?: string[];
+                                message_count?: number;
+                            };
                             tapped_percent?: number | null;
                             /** @enum {string} */
                             trigger_type?: "comment" | "live_comment" | "story_reply" | "story_mention" | "story_repost" | "mention" | "dm_keyword" | "first_message" | "shared_post" | "starter_question" | "ref_link" | "default_reply" | "ad_comment" | "ad_message" | "tag_added" | "tag_removed";
@@ -6218,7 +6241,7 @@ export interface operations {
                             match: "any" | "all" | "none";
                             values: string[];
                         } | {
-                            automation_id: string;
+                            automation_id?: string;
                             /** @enum {string} */
                             field: "automation";
                             message_number?: number;
@@ -6329,6 +6352,12 @@ export interface operations {
                             /** @enum {string} */
                             state: "clicked" | "not_clicked";
                             within_days?: number;
+                        } | {
+                            /** @enum {string} */
+                            field: "username";
+                            /** @enum {string} */
+                            match: "contains" | "is";
+                            value: string;
                         }) | {
                             items: ({
                                 /** @enum {string} */
@@ -6337,7 +6366,7 @@ export interface operations {
                                 match: "any" | "all" | "none";
                                 values: string[];
                             } | {
-                                automation_id: string;
+                                automation_id?: string;
                                 /** @enum {string} */
                                 field: "automation";
                                 message_number?: number;
@@ -6448,6 +6477,12 @@ export interface operations {
                                 /** @enum {string} */
                                 state: "clicked" | "not_clicked";
                                 within_days?: number;
+                            } | {
+                                /** @enum {string} */
+                                field: "username";
+                                /** @enum {string} */
+                                match: "contains" | "is";
+                                value: string;
                             })[];
                             /** @enum {string} */
                             op: "and" | "or";
@@ -6751,7 +6786,7 @@ export interface operations {
                             match: "any" | "all" | "none";
                             values: string[];
                         } | {
-                            automation_id: string;
+                            automation_id?: string;
                             /** @enum {string} */
                             field: "automation";
                             message_number?: number;
@@ -6862,6 +6897,12 @@ export interface operations {
                             /** @enum {string} */
                             state: "clicked" | "not_clicked";
                             within_days?: number;
+                        } | {
+                            /** @enum {string} */
+                            field: "username";
+                            /** @enum {string} */
+                            match: "contains" | "is";
+                            value: string;
                         }) | {
                             items: ({
                                 /** @enum {string} */
@@ -6870,7 +6911,7 @@ export interface operations {
                                 match: "any" | "all" | "none";
                                 values: string[];
                             } | {
-                                automation_id: string;
+                                automation_id?: string;
                                 /** @enum {string} */
                                 field: "automation";
                                 message_number?: number;
@@ -6981,6 +7022,12 @@ export interface operations {
                                 /** @enum {string} */
                                 state: "clicked" | "not_clicked";
                                 within_days?: number;
+                            } | {
+                                /** @enum {string} */
+                                field: "username";
+                                /** @enum {string} */
+                                match: "contains" | "is";
+                                value: string;
                             })[];
                             /** @enum {string} */
                             op: "and" | "or";
@@ -7513,6 +7560,8 @@ export interface operations {
                         /** @enum {string} */
                         has_phone?: "true" | "false";
                         /** @enum {string} */
+                        in_any_automation?: "true" | "false";
+                        /** @enum {string} */
                         is_automations_paused?: "true" | "false";
                         /** @enum {string} */
                         is_followed_by_account?: "true" | "false";
@@ -7530,6 +7579,7 @@ export interface operations {
                         tags?: string;
                         /** @enum {string} */
                         tags_match?: "any" | "all" | "none";
+                        username?: string;
                     };
                 };
             };
@@ -8119,6 +8169,7 @@ export interface operations {
                 followers_min?: number;
                 has_email?: "true" | "false";
                 has_phone?: "true" | "false";
+                in_any_automation?: "true" | "false";
                 is_automations_paused?: "true" | "false";
                 is_followed_by_account?: "true" | "false";
                 is_following_account?: "true" | "false";
@@ -8132,6 +8183,7 @@ export interface operations {
                 sort?: "last_message_received_at" | "first_seen_at" | "username";
                 tags?: string;
                 tags_match?: "any" | "all" | "none";
+                username?: string;
             };
             header?: never;
             path?: never;
@@ -8846,6 +8898,8 @@ export interface operations {
                         /** @enum {string} */
                         has_phone?: "true" | "false";
                         /** @enum {string} */
+                        in_any_automation?: "true" | "false";
+                        /** @enum {string} */
                         is_automations_paused?: "true" | "false";
                         /** @enum {string} */
                         is_followed_by_account?: "true" | "false";
@@ -8863,6 +8917,7 @@ export interface operations {
                         tags?: string;
                         /** @enum {string} */
                         tags_match?: "any" | "all" | "none";
+                        username?: string;
                     };
                     tag?: string;
                 };
@@ -8935,6 +8990,8 @@ export interface operations {
                         /** @enum {string} */
                         has_phone?: "true" | "false";
                         /** @enum {string} */
+                        in_any_automation?: "true" | "false";
+                        /** @enum {string} */
                         is_automations_paused?: "true" | "false";
                         /** @enum {string} */
                         is_followed_by_account?: "true" | "false";
@@ -8952,6 +9009,7 @@ export interface operations {
                         tags?: string;
                         /** @enum {string} */
                         tags_match?: "any" | "all" | "none";
+                        username?: string;
                     };
                 };
             };
@@ -9106,6 +9164,40 @@ export interface operations {
                 };
             };
             400: components["responses"]["ApiError"];
+            401: components["responses"]["ApiError"];
+            403: components["responses"]["ApiError"];
+            404: components["responses"]["ApiError"];
+            429: components["responses"]["ApiError"];
+            500: components["responses"]["ApiError"];
+        };
+    };
+    getAppOnboardingChecklist: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data?: {
+                            account_connected?: boolean;
+                            first_automation_live?: boolean;
+                            first_broadcast_sent?: boolean;
+                            first_inbox_reply?: boolean;
+                        };
+                        meta?: {
+                            request_id: string;
+                        };
+                    };
+                };
+            };
             401: components["responses"]["ApiError"];
             403: components["responses"]["ApiError"];
             404: components["responses"]["ApiError"];
@@ -9431,7 +9523,7 @@ export interface operations {
                             match: "any" | "all" | "none";
                             values: string[];
                         } | {
-                            automation_id: string;
+                            automation_id?: string;
                             /** @enum {string} */
                             field: "automation";
                             message_number?: number;
@@ -9542,6 +9634,12 @@ export interface operations {
                             /** @enum {string} */
                             state: "clicked" | "not_clicked";
                             within_days?: number;
+                        } | {
+                            /** @enum {string} */
+                            field: "username";
+                            /** @enum {string} */
+                            match: "contains" | "is";
+                            value: string;
                         }) | {
                             items: ({
                                 /** @enum {string} */
@@ -9550,7 +9648,7 @@ export interface operations {
                                 match: "any" | "all" | "none";
                                 values: string[];
                             } | {
-                                automation_id: string;
+                                automation_id?: string;
                                 /** @enum {string} */
                                 field: "automation";
                                 message_number?: number;
@@ -9661,6 +9759,12 @@ export interface operations {
                                 /** @enum {string} */
                                 state: "clicked" | "not_clicked";
                                 within_days?: number;
+                            } | {
+                                /** @enum {string} */
+                                field: "username";
+                                /** @enum {string} */
+                                match: "contains" | "is";
+                                value: string;
                             })[];
                             /** @enum {string} */
                             op: "and" | "or";
@@ -9812,7 +9916,7 @@ export interface operations {
                             match: "any" | "all" | "none";
                             values: string[];
                         } | {
-                            automation_id: string;
+                            automation_id?: string;
                             /** @enum {string} */
                             field: "automation";
                             message_number?: number;
@@ -9923,6 +10027,12 @@ export interface operations {
                             /** @enum {string} */
                             state: "clicked" | "not_clicked";
                             within_days?: number;
+                        } | {
+                            /** @enum {string} */
+                            field: "username";
+                            /** @enum {string} */
+                            match: "contains" | "is";
+                            value: string;
                         }) | {
                             items: ({
                                 /** @enum {string} */
@@ -9931,7 +10041,7 @@ export interface operations {
                                 match: "any" | "all" | "none";
                                 values: string[];
                             } | {
-                                automation_id: string;
+                                automation_id?: string;
                                 /** @enum {string} */
                                 field: "automation";
                                 message_number?: number;
@@ -10042,6 +10152,12 @@ export interface operations {
                                 /** @enum {string} */
                                 state: "clicked" | "not_clicked";
                                 within_days?: number;
+                            } | {
+                                /** @enum {string} */
+                                field: "username";
+                                /** @enum {string} */
+                                match: "contains" | "is";
+                                value: string;
                             })[];
                             /** @enum {string} */
                             op: "and" | "or";
@@ -10118,7 +10234,7 @@ export interface operations {
                             match: "any" | "all" | "none";
                             values: string[];
                         } | {
-                            automation_id: string;
+                            automation_id?: string;
                             /** @enum {string} */
                             field: "automation";
                             message_number?: number;
@@ -10229,6 +10345,12 @@ export interface operations {
                             /** @enum {string} */
                             state: "clicked" | "not_clicked";
                             within_days?: number;
+                        } | {
+                            /** @enum {string} */
+                            field: "username";
+                            /** @enum {string} */
+                            match: "contains" | "is";
+                            value: string;
                         }) | {
                             items: ({
                                 /** @enum {string} */
@@ -10237,7 +10359,7 @@ export interface operations {
                                 match: "any" | "all" | "none";
                                 values: string[];
                             } | {
-                                automation_id: string;
+                                automation_id?: string;
                                 /** @enum {string} */
                                 field: "automation";
                                 message_number?: number;
@@ -10348,6 +10470,12 @@ export interface operations {
                                 /** @enum {string} */
                                 state: "clicked" | "not_clicked";
                                 within_days?: number;
+                            } | {
+                                /** @enum {string} */
+                                field: "username";
+                                /** @enum {string} */
+                                match: "contains" | "is";
+                                value: string;
                             })[];
                             /** @enum {string} */
                             op: "and" | "or";
@@ -10422,6 +10550,7 @@ export interface operations {
                             has_sending_stop?: boolean;
                             id?: string;
                             instagram?: {
+                                followers_count?: number | null;
                                 message_access?: {
                                     /** Format: date-time */
                                     checked_at?: string | null;
@@ -10922,6 +11051,7 @@ export interface operations {
                 content: {
                     "application/json": {
                         data?: {
+                            business_name?: string | null;
                             channel_accounts?: {
                                 /** @enum {string} */
                                 channel?: "instagram";
@@ -10989,6 +11119,7 @@ export interface operations {
                 content: {
                     "application/json": {
                         data?: {
+                            business_name?: string | null;
                             channel_accounts?: {
                                 /** @enum {string} */
                                 channel?: "instagram";
@@ -11150,6 +11281,7 @@ export interface operations {
                         data?: {
                             account_status?: number | null;
                             ad_account_id?: string;
+                            automations_count?: number;
                             name?: string | null;
                         }[];
                         meta?: {
@@ -11350,6 +11482,8 @@ export interface operations {
                                 /** @enum {string} */
                                 channel?: "instagram";
                                 channel_account_id?: string | null;
+                                followers_count?: number | null;
+                                name?: string | null;
                                 profile_picture_url?: string | null;
                                 provider_account_id?: string;
                                 /** @enum {string} */
@@ -11357,6 +11491,7 @@ export interface operations {
                                 username?: string | null;
                             }[];
                             channel_connection?: {
+                                business_name?: string | null;
                                 channel_accounts?: {
                                     /** @enum {string} */
                                     channel?: "instagram";
