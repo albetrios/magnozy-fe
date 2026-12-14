@@ -15,6 +15,8 @@ interface UIStore {
   shortcutsOpen: boolean;
   /** The Appearance drawer (opened from the Account menu's "Appearance & language" row). */
   appearanceOpen: boolean;
+  /** The Report a bug panel — its corner button hides below `md`, so the You menu opens it (D30). */
+  bugReportOpen: boolean;
   /**
    * The critical update this tab is counting down to (`startVersionCheck`'s
    * `onCriticalUpdate`); `null` while none is. Never cleared: the tab reloads.
@@ -27,6 +29,7 @@ interface UIStore {
   setShortcutsOpen: (open: boolean) => void;
   setAppearanceOpen: (open: boolean) => void;
   toggleAppearance: () => void;
+  setBugReportOpen: (open: boolean) => void;
   setCriticalUpdate: (update: CriticalUpdate) => void;
 }
 
@@ -35,6 +38,7 @@ export const useUIStore = create<UIStore>((set) => ({
   commandPaletteOpen: false,
   shortcutsOpen: false,
   appearanceOpen: false,
+  bugReportOpen: false,
   criticalUpdate: null,
 
   toggleCommandPalette: () =>
@@ -59,5 +63,6 @@ export const useUIStore = create<UIStore>((set) => ({
       if (next) captureAnalyticsEvent(ANALYTICS_EVENTS.appearanceDialogOpened);
       return { appearanceOpen: next };
     }),
+  setBugReportOpen: (bugReportOpen) => set({ bugReportOpen }),
   setCriticalUpdate: (criticalUpdate) => set({ criticalUpdate }),
 }));

@@ -32,24 +32,41 @@ export const ANIMATIONS = [
   'accordion-down',
   'accordion-up',
   'backdrop-in',
+  'bob',
   'bulk-in',
   'caret-blink',
+  'confetti-fall',
+  'confetti-still',
+  'dialog-pop',
   'drawer-in',
+  'drawer-slide',
   'dropdown-in',
   'dropdown-up',
   'fade',
   'fade-in',
   'fade-in-up',
+  'legal-pop',
+  'menu-pop',
+  'notice-in',
   'otp-shake',
+  'phone-sheet-slide',
+  'phone-sheet-slide-vaul',
   'pop-in',
   'reveal',
+  'rise',
+  'sheet-slide',
+  'sheet-slide-vaul',
   'sheet-up',
+  'sheet-up-vaul',
+  'shimmer',
+  'toast-drop',
 ] as const;
 
 const twMerge = extendTailwindMerge({
   extend: { theme: { text: [...TEXT_STEPS], animate: [...ANIMATIONS] } },
 });
 
+/** Joins conditional class names and resolves conflicting Tailwind utilities, including the app's custom text and animation steps. */
 export function cn(...inputs: ClassValue[]) {
   return twMerge(clsx(inputs));
 }

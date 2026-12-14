@@ -1,8 +1,25 @@
 {
+  "a11y": {
+    "close": "关闭",
+    "loading": "加载中",
+    "loadingNamed": "正在加载 {{name}}…",
+    "loadingPage": "正在加载页面",
+    "toggleTheme": "切换主题",
+    "rowsPerPage": "每页行数",
+    "goFirstPage": "第一页",
+    "goPreviousPage": "上一页",
+    "goNextPage": "下一页",
+    "goLastPage": "最后一页",
+    "selectAll": "全选",
+    "copyAccountId": "复制账户 ID",
+    "onboardingProgress": "入门进度",
+    "mode": "模式"
+  },
   "language": {
     "openAria": "语言和区域设置",
     "heading": "语言",
     "description": "界面文案跟随你选择的语言。日期、数字和货币在下方各自的卡片中设置。",
+    "directionDescription": "在此设备上强制从左到右或从右到左布局。",
     "en": "English",
     "es": "Español",
     "zh": "中文",
@@ -13,8 +30,7 @@
     "ar": "العربية",
     "hi": "हिन्दी",
     "ko": "한국어",
-    "it": "Italiano",
-    "directionDescription": "在此设备上强制从左到右或从右到左布局。"
+    "it": "Italiano"
   },
   "formatLocale": {
     "heading": "区域格式",
@@ -26,8 +42,8 @@
   },
   "timeZone": {
     "heading": "时区",
-    "preview": "时区：{{value}}",
-    "device": "设备时区"
+    "device": "设备时区",
+    "preview": "时区：{{value}}"
   },
   "dateFormat": {
     "heading": "日期与时间格式",
@@ -53,12 +69,12 @@
   },
   "numberStyle": {
     "heading": "数字格式",
+    "description": "数字与货币输出 — 独立于界面语言。",
     "auto": "语言默认",
     "standard": "分组",
     "compact": "紧凑（1.2M）",
     "engineering": "工程计数法",
-    "scientific": "科学计数法",
-    "description": "数字与货币输出 — 独立于界面语言。"
+    "scientific": "科学计数法"
   },
   "currencyDisplay": {
     "heading": "货币显示",
@@ -72,10 +88,10 @@
     "heading": "预览货币"
   },
   "direction": {
-    "ltr": "从左到右",
-    "rtl": "从右到左",
     "heading": "文字方向",
-    "auto": "跟随语言"
+    "auto": "跟随语言",
+    "ltr": "从左到右",
+    "rtl": "从右到左"
   },
   "firstDay": {
     "saturday": "星期六",
@@ -110,22 +126,6 @@
     "filteredTitle": "没有匹配项",
     "filteredHint": "没有内容符合这些筛选条件。清除筛选即可重新查看全部。",
     "clearFilters": "清除筛选"
-  },
-  "a11y": {
-    "close": "关闭",
-    "loading": "加载中",
-    "loadingNamed": "正在加载 {{name}}…",
-    "loadingPage": "正在加载页面",
-    "toggleTheme": "切换主题",
-    "rowsPerPage": "每页行数",
-    "goFirstPage": "第一页",
-    "goPreviousPage": "上一页",
-    "goNextPage": "下一页",
-    "goLastPage": "最后一页",
-    "selectAll": "全选",
-    "copyAccountId": "复制账户 ID",
-    "onboardingProgress": "入门进度",
-    "mode": "模式"
   },
   "appearance": {
     "themeTitle": "主题",
@@ -162,6 +162,7 @@
       "selectRow": "选择 {{name}}",
       "selected": "已选 {{count}} 项",
       "selectAllCount": "全选 {{count}} 项",
+      "selectNone": "Select none",
       "clear": "清除选择",
       "clearHint": "清除选择 · Esc",
       "escape": "Esc",
@@ -249,19 +250,41 @@
   },
   "splash": {
     "label": "正在加载 {{productName}}",
-    "greeting": {
-      "morning": "早上好，{{name}}",
-      "afternoon": "下午好，{{name}}",
-      "evening": "晚上好，{{name}}"
-    },
-    "ticker": {
-      "opening": "正在打开{{weekday}}的日程",
-      "syncing": "正在同步你的工作区",
-      "ready": "一切就绪"
+    "title": "Getting your automations ready…",
+    "sub": "This usually takes a second.",
+    "slow": "Still working… this is taking longer than usual.",
+    "timeout": {
+      "message": "This is taking too long. Reload to try again.",
+      "reload": "Reload"
     },
     "offline": {
       "message": "无法连接 {{productName}} · 请检查网络连接",
       "retry": "重试"
     }
+  },
+  "pageTitles": {
+    "workspaces": "Choose a workspace",
+    "paused": "Workspace paused",
+    "workspace": "Workspace",
+    "inbox": "Inbox",
+    "conversation": "Conversation",
+    "forbidden": "You don't have access",
+    "audience": "Audience",
+    "contact": "Contact",
+    "broadcasts": "Broadcasts",
+    "broadcastEdit": "Edit broadcast",
+    "broadcastReport": "Broadcast report",
+    "broadcastCreate": "New broadcast",
+    "automationCreate": "New automation",
+    "automation": "Automation",
+    "automationEdit": "Edit automation",
+    "automations": "Automations",
+    "connect": "Connect Instagram"
+  },
+  "ago": {
+    "now": "Just now",
+    "minutes": "{{n}}m ago",
+    "hours": "{{n}}h ago",
+    "days": "{{n}}d ago"
   }
 }

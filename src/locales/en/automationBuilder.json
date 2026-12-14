@@ -1,0 +1,437 @@
+{
+  "aria": "Automation editor",
+  "header": {
+    "nameAria": "Automation name",
+    "namePlaceholder": "Name this automation",
+    "close": "Close editor",
+    "pause": "Pause automation",
+    "pauseAria": "Pause automation",
+    "goLive": "Go live",
+    "goLiveTip": "Start answering real people"
+  },
+  "status": {
+    "draft": "Draft",
+    "live": "Live",
+    "paused": "Paused",
+    "stopped": "Stopped"
+  },
+  "health": {
+    "degraded": "Needs attention",
+    "stopped": "Stopped"
+  },
+  "rail": {
+    "aria": "Steps in this automation",
+    "where": "Where they comment",
+    "story": "Which story",
+    "keywords": "Trigger words",
+    "questions": "Starter questions",
+    "refCode": "Your link or QR code",
+    "publicReply": "Reply under their comment",
+    "hello": "Say hello first",
+    "follow": "Ask them to follow",
+    "collect": "Ask for their email or phone",
+    "messages": "Send your message",
+    "tags": "Tag them"
+  },
+  "tabs": {
+    "aria": "Edit or preview",
+    "edit": "Edit",
+    "preview": "Preview"
+  },
+  "footer": {
+    "close": "Close",
+    "saveDraft": "Save draft",
+    "saveChanges": "Save changes",
+    "saving": "Saving…",
+    "goLive": "Go live",
+    "hintDraft": "Draft. Ready to go live from the top.",
+    "hintLive": "Live. Save to apply your changes.",
+    "hintPaused": "Paused. Save to keep your changes.",
+    "hintReady": "Ready to go live"
+  },
+  "toast": {
+    "savedDraft": "Draft saved. Go live from the top when you are ready.",
+    "savedLive": "Changes saved",
+    "savedPaused": "Changes saved. It stays paused until you resume it.",
+    "needName": "Name your automation to save it",
+    "conflict": "Someone else changed this automation. Reload to see their changes",
+    "copyDiscarded": "Copy discarded",
+    "viewer": "Viewers can look at automations and audience, but not change anything.",
+    "duplicateWord": "That word is already in the list",
+    "keywordLimit": "Use up to 50 keywords",
+    "questionLimit": "Instagram shows up to 4 starter questions",
+    "startChanged": "Start changed. Your messages are kept.",
+    "nameAlready": "Their name is already in the message"
+  },
+  "copyGuard": {
+    "title": "Keep this copy?",
+    "body": "“{{name}}” is still exactly like the original. Keep it as a draft, or discard it if you duplicated by accident.",
+    "keep": "Keep as draft",
+    "cancel": "Cancel",
+    "discard": "Discard this copy"
+  },
+  "load": {
+    "error": "Couldn't load this automation.",
+    "loading": "Loading the automation"
+  },
+  "viewer": {
+    "banner": "You can look at this automation, but Viewers can't change it."
+  },
+  "issue": {
+    "name": "Name your automation first",
+    "keywords": "Add at least one keyword",
+    "post": "Select a post for this scope",
+    "story": "Pick a story",
+    "dateRange": "Pick both dates for the post range",
+    "windowBoth": "Pick both dates for the date window",
+    "windowOrder": "The date window must start before it ends",
+    "windowShort": "The date window must last at least 1 hour",
+    "windowEnded": "The date window has already ended",
+    "message": "Write a DM message",
+    "messageLong": "Message {{n}} can be up to 1000 characters",
+    "messageButtons": "Message {{n}} can be up to 640 characters when it has buttons",
+    "commentPlain": "Comment replies can only send one plain message unless Say hello is on.",
+    "hello": "Write the hello message",
+    "helloButtons": "The hello needs a button that sends your next step",
+    "link": "Each link button needs text and a full web address.",
+    "https": "Links must start with https://",
+    "followLabel": "Follow button labels can be up to 20 characters",
+    "followText": "The follow request can be up to 640 characters",
+    "emailWordings": "Use up to 10 wordings when asking for an email",
+    "phoneWordings": "Use up to 10 wordings when asking for a phone number",
+    "human": "Reply like a person needs at least 3 public reply lines",
+    "questions": "Add at least one starter question",
+    "refCode": "Name your link or QR code"
+  },
+  "trigger": {
+    "title": "This automation starts when",
+    "change": "Change",
+    "changeAria": "Change what starts it",
+    "card": {
+      "comment": "They comment on a post or reel",
+      "live_comment": "They comment on your Live",
+      "story_reply": "They reply to your story",
+      "story_mention": "They mention you in their story",
+      "story_repost": "They share your post to their story",
+      "mention": "They @mention you in a caption or comment",
+      "dm_keyword": "They send a keyword",
+      "first_message": "They write to you for the first time",
+      "shared_post": "They send you one of your posts",
+      "starter_question": "They tap a starter question",
+      "ref_link": "They open your link or QR code",
+      "default_reply": "No other automation answered them",
+      "ad_comment": "They comment on your ad",
+      "ad_message": "They tap Send message on your ad",
+      "tag_added": "A tag is added to them",
+      "tag_removed": "A tag is removed from them"
+    },
+    "sub": {
+      "comment": "Any post, your next one, or one you pick.",
+      "dm_keyword": "A word or phrase they send you."
+    },
+    "also": "Also start from",
+    "alsoAdd": "Also start from {{way}}",
+    "alsoRemove": "Stop starting from {{way}}",
+    "ways": {
+      "comment": "Comments",
+      "story_reply": "Story reply",
+      "dm_keyword": "DM"
+    }
+  },
+  "window": {
+    "label": "Only between these dates",
+    "switchAria": "Run it for a set window, like a launch or a sale. While this is off, it answers all the time.",
+    "starts": "Starts on",
+    "ends": "Ends on",
+    "tip": "Run it for a set window, like a launch or a sale."
+  },
+  "where": {
+    "title": "Someone comments on",
+    "any": "Any post",
+    "next": "Next post",
+    "between": "Date range",
+    "specific": "One post",
+    "postId": "Or paste the post's ID",
+    "postIdHelp": "Not in the grid? Paste its ID from Instagram.",
+    "from": "Posted from",
+    "to": "Posted until",
+    "hide": "Hide their comment once the DM is sent",
+    "firstOnly": "Only a person's first comment on each post counts.",
+    "pick": "Pick the post or reel",
+    "hint": {
+      "any": "Any post or reel, including ones you publish later.",
+      "next": "Only the next post you publish.",
+      "between": "Only posts and reels you publish between the dates below.",
+      "picked": "Only the post you picked.",
+      "pick": "Pick the post."
+    },
+    "filter": {
+      "aria": "Show",
+      "all": "All",
+      "reels": "Reels",
+      "carousels": "Carousels",
+      "photos": "Photos"
+    },
+    "media": {
+      "post": "Post {{n}}",
+      "reel": "Reel {{n}}"
+    }
+  },
+  "story": {
+    "title": "Which story?",
+    "any": "Any story",
+    "specific": "A specific story",
+    "storyId": "Story ID"
+  },
+  "keywords": {
+    "title": "Their words",
+    "help": "Add the words people use. {{productWordmark}} also catches close spellings and words that mean the same.",
+    "placeholder": "Type a word, then press Enter",
+    "remove": "Remove keyword {{word}}",
+    "anything": "Answer any message",
+    "oftenUsed": "Often used",
+    "add": "Add {{word}}",
+    "used": "Already added: {{word}}",
+    "titleFor": {
+      "comment": "Their comment says",
+      "live_comment": "Their comment on your Live says",
+      "ad_comment": "Their comment on your ad says",
+      "mention": "Someone @mentions you",
+      "story_reply": "Their reply says",
+      "dm_keyword": "Someone sends you"
+    },
+    "enter": "Enter",
+    "tryIt": "Try it: type what someone might send",
+    "tryAria": "Try a message",
+    "tryMatch": "Match: “{{word}}” starts it",
+    "tryNoMatch": "No match. Add the word they would use."
+  },
+  "questions": {
+    "title": "Starter questions",
+    "help": "Instagram shows up to 4 questions in a new chat.",
+    "placeholder": "Add a question, press Enter"
+  },
+  "refCode": {
+    "title": "Your link or QR code",
+    "help": "People who open this link start the automation.",
+    "placeholder": "name-it"
+  },
+  "publicReply": {
+    "title": "Reply under their comment",
+    "switchAria": "Reply under their comment",
+    "random": "One of these is picked at random each time.",
+    "placeholder": "Add a reply, press Enter",
+    "mention": "@mention the commenter in the reply",
+    "human": "Reply like a person",
+    "remove": "Remove reply"
+  },
+  "hello": {
+    "title": "Say hello first",
+    "switchAria": "Say hello first",
+    "message": "Message",
+    "placeholder": "Say hi and tell them to tap the button",
+    "buttons": "Buttons they can tap",
+    "buttonPlaceholder": "Button",
+    "action": "What this button does",
+    "next": "sends your next step",
+    "link": "Opens a link",
+    "url": "https://your-link.com",
+    "add": "Add another button",
+    "remove": "Remove button",
+    "version": "Version A",
+    "addVersion": "Add another version",
+    "versionNote": "Versions after the first are kept as they are.",
+    "addName": "Add their name to the message",
+    "addNameTip": "Add their name",
+    "versionLetter": "A"
+  },
+  "follow": {
+    "title": "Ask them to follow",
+    "switchAria": "Ask them to follow",
+    "placeholder": "Ask them to follow you",
+    "visit": "Visit button",
+    "confirm": "Confirm button",
+    "note": "The next message only goes out once they follow you."
+  },
+  "collect": {
+    "title": "Ask for their email or phone",
+    "email": "Ask for their email",
+    "phone": "Ask for their phone number",
+    "help": "One wording is picked each time. They answer in the chat before your messages go out, and the answer is saved to the contact.",
+    "placeholder": "Add another way to ask, press Enter",
+    "order": "Email is asked first, then phone.",
+    "creator": "Creator",
+    "creatorNote": "On the Creator plan. Upgrade in Billing to switch it on.",
+    "remove": "Remove wording"
+  },
+  "messages": {
+    "title": "Send your messages",
+    "always": "Always sent",
+    "label": "Message {{n}}",
+    "placeholder": "Write the next message",
+    "addLink": "Add a link button",
+    "editLink": "Edit link button {{title}}",
+    "removeLink": "Remove link button {{title}}",
+    "wait": "When it goes out: {{value}}",
+    "waitValue": {
+      "0": "Right away",
+      "1": "After 1 minute",
+      "5": "After 5 minutes",
+      "60": "After 1 hour",
+      "1380": "After 23 hours"
+    },
+    "up": "Move up",
+    "down": "Move down",
+    "remove": "Remove this message",
+    "add": "Add message {{n}}",
+    "kept": "This {{kind}} message is kept as it is.",
+    "kind": "Text",
+    "picture": "Add a picture",
+    "pictureNote": "Pictures come with the media library.",
+    "quick": "Add quick replies",
+    "quickNote": "Quick replies and cards are kept as they are for now."
+  },
+  "link": {
+    "addTitle": "Add link button",
+    "editTitle": "Edit link button",
+    "text": "Button label",
+    "url": "https://",
+    "cancel": "Cancel",
+    "save": "Save link",
+    "textPlaceholder": "e.g. Get the link",
+    "urlLabel": "URL"
+  },
+  "tags": {
+    "title": "Tag them",
+    "hint": "Everyone who gets the message is labelled, so you can find them in Audience.",
+    "help": "Added when they get your messages, so only people who finish the automation are tagged. Only you see tags.",
+    "placeholder": "Add a tag, press Enter",
+    "remove": "Remove tag {{tag}}",
+    "yours": "Your tags",
+    "add": "Add tag {{tag}}"
+  },
+  "seed": {
+    "helloText": "Hey there! So happy you're here — thanks for your interest 👋\nTap below and I'll send the link in a sec ✨",
+    "helloButton": "Send me the link",
+    "followText": "Follow us first to unlock the link 👀",
+    "followVisit": "Visit profile",
+    "followConfirm": "I'm following",
+    "emailWording": "Before I send it, what's your best email?",
+    "phoneWording": "Can I get a phone number in case we get cut off?",
+    "message": "Here's the link you asked for 🎁 Tap the button below to open it.",
+    "publicReplies": [
+      "Sent you a DM 💌",
+      "Check your messages 👀",
+      "It's in your messages now ✨"
+    ],
+    "starterQuestions": ["What are your prices?", "Where do you ship?"]
+  },
+  "preview": {
+    "eyebrow": "Live preview",
+    "tabsAria": "Preview surface",
+    "post": "Post",
+    "story": "Story",
+    "inbox": "Inbox",
+    "dm": "Direct message",
+    "play": "Dry run",
+    "stop": "Stop",
+    "playAria": "Play this automation in the preview",
+    "stopAria": "Stop the preview",
+    "anyPost": "Any post or reel",
+    "nextPost": "Your next post",
+    "pickPost": "Pick a post",
+    "likes": "2,481 likes",
+    "viewComments": "View all 48 comments",
+    "commenter": "sunny.reads",
+    "sampleComment": "link please 🙏",
+    "sampleStoryReply": "Yes please! 🙌",
+    "sampleKeyword": "pricing",
+    "quoted": "“{{words}}”",
+    "caption": "New drop is live — comment a keyword and I'll send you the link! 💜",
+    "commentAge": "2m",
+    "replyAge": "now",
+    "reply": "Reply",
+    "publicReply": "@sunny.reads It's in your messages now",
+    "addComment": "Add a comment…",
+    "storyReply": "Replied to your story",
+    "inboxLine": "{{words}} · now",
+    "notification": "{{handle}} sent you a message",
+    "typing": "typing",
+    "empty": "No message written yet",
+    "done": "That's the whole automation",
+    "yourPost": "your post",
+    "clock": "9:41",
+    "dry": {
+      "post": "① Viewing post",
+      "comments": "② Comment detected",
+      "notification": "③ DM notification",
+      "messagesComments": "④ DM delivered",
+      "messages": "② DM sent",
+      "story": "① Story reply",
+      "incoming": "① Keyword received",
+      "reply": "② Auto-reply sent",
+      "complete": "Done ✓"
+    },
+    "back": "Back",
+    "search": "Search",
+    "messagesHeading": "Messages",
+    "requests": "Requests",
+    "activeNow": "Active now",
+    "today": "Today {{time}}",
+    "commentedOn": "Commented on your post",
+    "repliedTo": "Replied to your story",
+    "composer": "Message…",
+    "tagged": "Tagged {{tags}} · only you see this",
+    "inboxRows": [
+      {
+        "name": "mila.makes",
+        "line": "Loved the new drop!"
+      },
+      {
+        "name": "studio.kei",
+        "line": "Sent an attachment · 2h"
+      },
+      {
+        "name": "oliver.w",
+        "line": "Thanks so much · 5h"
+      },
+      {
+        "name": "the.clay.room",
+        "line": "You: See you Friday · 1d"
+      },
+      {
+        "name": "jun.park",
+        "line": "Liked a message · 2d"
+      },
+      {
+        "name": "rosa.designs",
+        "line": "Typing… · 3d"
+      }
+    ]
+  },
+  "goLive": {
+    "title": "Go live with “{{name}}”?",
+    "body": "It starts answering real people straight away.",
+    "action": "Go live",
+    "cancel": "Not yet"
+  },
+  "problems": {
+    "title": "Problems"
+  },
+  "pause": {
+    "title": "Pause “{{name}}”?",
+    "body": "It stops answering new comments and messages straight away. Some people are part-way through it and have follow-up messages on the way.",
+    "keep": "Keep sending follow-ups already on the way",
+    "action": "Pause",
+    "cancel": "Cancel"
+  },
+  "ai": {
+    "keywords": "Suggest trigger words with AI",
+    "replies": "Write the reply lines with AI",
+    "hello": "Write the hello message with AI",
+    "follow": "Write the follow request with AI",
+    "message": "Write this message with AI",
+    "tags": "Suggest tags with AI",
+    "writing": "Writing…"
+  }
+}

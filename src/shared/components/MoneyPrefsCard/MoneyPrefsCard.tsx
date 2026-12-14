@@ -71,6 +71,8 @@ export function MoneyPrefsCard() {
         <div className="flex flex-col gap-1.5">
           <FieldLabel>{t(LOCALE_KEYS.numberStyleHeading)}</FieldLabel>
           <DrawerChips
+            variant="setting"
+            className="gap-2"
             label={t(LOCALE_KEYS.numberStyleHeading)}
             value={numberStyle}
             options={NUMBER_STYLE_PREFERENCE_LIST.map((id) => ({
@@ -86,6 +88,8 @@ export function MoneyPrefsCard() {
         <div className="flex flex-col gap-1.5">
           <FieldLabel>{t(LOCALE_KEYS.currencyDisplayHeading)}</FieldLabel>
           <DrawerChips
+            variant="setting"
+            className="gap-2"
             label={t(LOCALE_KEYS.currencyDisplayHeading)}
             value={currencyDisplay}
             options={CURRENCY_DISPLAY_PREFERENCE_LIST.map((id) => ({

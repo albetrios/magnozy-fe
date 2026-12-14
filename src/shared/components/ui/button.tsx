@@ -4,7 +4,12 @@ import type * as React from 'react';
 
 import { cn } from '@/lib/utils.ts';
 
+import { installFocusModality } from './focus-modality.ts';
 import { Spinner } from './spinner.tsx';
+
+// The focus ring is a keyboard-only mark: every screen renders a button, so the
+// tracker is installed here once (`focus-modality.ts`).
+installFocusModality();
 
 /**
  * Local changes to the shadcn button (re-apply after a shadcn refresh): the
@@ -13,7 +18,13 @@ import { Spinner } from './spinner.tsx';
  * (`rounded-lg`), the z900 fill as the primary (the preset's `primary`) — the
  * light-red `danger` (a tinted fill, red ink and edge: the row actions'
  * destructive button, H:128) beside the red-filled `destructive`, and the
- * phone's floating `pill` (52px, 14px, the FAB shadow; H:103). A `pill`
+ * phone's floating `pill` (52px, 14px, the FAB shadow; H:103). The design's
+ * secondary button is `outline`: the card's white with a hairline, a faint
+ * fill on hover (prototype H:2928), never a grey fill; a filled primary or
+ * destructive brightens on hover (prototype `filter:brightness(1.08–1.15)`)
+ * instead of fading toward the page; a disabled primary is
+ * the light grey with grey text (prototype settings "Save changes"), not the
+ * dimmed ink — the dim stays for every other variant. A `pill`
  * carries `data-slot="pill"`, so the Sharp shape squares it. And the press
  * (change-motion-polish): every variant but `link` (its `data-variant`) sinks
  * to 97% while held — `scale` rides the button's own transition — and not
@@ -27,13 +38,13 @@ const buttonVariants = cva(
   {
     variants: {
       variant: {
-        default: 'bg-primary text-primary-foreground hover:bg-primary/90',
+        default:
+          'bg-primary text-primary-foreground hover:brightness-110 disabled:not-aria-busy:bg-muted-strong disabled:not-aria-busy:text-muted-foreground disabled:not-aria-busy:opacity-100',
         destructive:
-          'bg-destructive text-destructive-foreground hover:bg-destructive/90 focus-visible:ring-destructive/20 dark:focus-visible:ring-destructive/40',
+          'bg-destructive text-destructive-foreground hover:brightness-110 focus-visible:ring-destructive/20 dark:focus-visible:ring-destructive/40',
         danger:
           'border border-destructive-border bg-destructive-tint text-destructive hover:border-destructive focus-visible:ring-destructive/20 dark:focus-visible:ring-destructive/40',
-        outline:
-          'border bg-background shadow-xs hover:bg-accent hover:text-accent-foreground dark:bg-input/30 dark:border-input dark:hover:bg-input/50',
+        outline: 'border bg-card text-foreground hover:bg-muted',
         secondary: 'bg-secondary text-secondary-foreground hover:bg-secondary/80',
         ghost: 'hover:bg-accent hover:text-accent-foreground dark:hover:bg-accent/50',
         link: 'text-primary underline-offset-4 hover:underline',
@@ -46,10 +57,12 @@ const buttonVariants = cva(
         sm: 'h-8 gap-1.5 px-3',
         lg: 'h-10 px-5',
         pill: 'h-13 gap-2 rounded-full ps-4 pe-5 text-sm shadow-(--elevation-fab)',
-        icon: 'size-9',
-        'icon-xs': "size-7 [&_svg:not([class*='size-'])]:size-3.5",
-        'icon-sm': 'size-8',
-        'icon-lg': 'size-10',
+        // Icon buttons are rounded-square tiles (prototype toolbar tiles: 40px, radius 12),
+        // never discs: the 16px base radius on a 32-40px square reads as a circle.
+        icon: 'size-9 rounded-md',
+        'icon-xs': "size-7 rounded-sm [&_svg:not([class*='size-'])]:size-3.5",
+        'icon-sm': 'size-8 rounded-sm',
+        'icon-lg': 'size-10 rounded-md',
       },
     },
     defaultVariants: {

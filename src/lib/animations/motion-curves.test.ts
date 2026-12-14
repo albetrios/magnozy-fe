@@ -14,6 +14,7 @@ describe('MOTION_CURVES', () => {
     ['outStrong', '--ease-out-strong'],
     ['inOutStrong', '--ease-in-out-strong'],
     ['sheet', '--ease-sheet'],
+    ['pastel', '--ease-pastel'],
   ] as const)('%s is the same curve as %s in index.css', (curve, token) => {
     expect(stylesheet).toContain(`${token}: ${cssCurve(curve)};`);
   });

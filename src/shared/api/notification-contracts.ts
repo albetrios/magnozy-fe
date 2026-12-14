@@ -19,6 +19,7 @@ export const notificationCategorySchema = z.enum([
   'billing',
   'security',
 ]);
+/** UI category a notification is grouped and styled under. */
 export type NotificationCategory = z.infer<typeof notificationCategorySchema>;
 
 /**
@@ -84,6 +85,7 @@ export const notificationWireSchema = z.object({
   read_at: isoDateString.nullable().optional(),
   created_at: isoDateString,
 });
+/** One notification as meepzo-be sends it, before mapping to the UI shape. */
 export type NotificationWire = z.infer<typeof notificationWireSchema>;
 
 /** Map a wire notification to the UI domain shape. */
@@ -107,7 +109,7 @@ export const unreadCountWireSchema = z.object({
 
 /** Delivery channels the UI models. "desktop" is web push (meepzo-be `WEB_PUSH`). */
 
-export type NotificationChannel = 'email' | 'inApp' | 'desktop';
+type NotificationChannel = 'email' | 'inApp' | 'desktop';
 
 /** A single category × channel delivery preference (domain shape). */
 
@@ -130,6 +132,7 @@ export const notificationPreferenceWireSchema = z.object({
   channel: z.enum(['EMAIL', 'SMS', 'WEB_PUSH', 'IN_APP']),
   is_enabled: z.boolean(),
 });
+/** One notification preference row as meepzo-be sends it: type, channel and whether it is enabled. */
 export type NotificationPreferenceWire = z.infer<typeof notificationPreferenceWireSchema>;
 
 /** UI channel → meepzo-be channel. SMS has no UI equivalent (send/receive skip it). */

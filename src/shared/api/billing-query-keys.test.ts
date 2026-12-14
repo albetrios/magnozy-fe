@@ -37,4 +37,22 @@ describe('billingQueryKeys', () => {
       ...billingQueryKeys.all,
     ]);
   });
+
+  it('keys a change preview by its subscription, plan and cycle', () => {
+    expect(
+      billingQueryKeys.changePlanPreview('org_1', {
+        subscriptionId: 'sub_1',
+        planId: 'pln_1',
+        billingCycle: 'yearly',
+      }),
+    ).toEqual([
+      'billing',
+      'org',
+      'org_1',
+      'change-plan-preview',
+      'sub_1',
+      'pln_1',
+      'yearly',
+    ]);
+  });
 });

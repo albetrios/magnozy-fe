@@ -9,33 +9,39 @@ import {
 } from '@/lib/billing/stripe-return.ts';
 import { ERRORS_KEYS, ERRORS_NS } from '@/lib/i18n/errors.constants.ts';
 import i18n from '@/lib/i18n/i18n.ts';
-import { cn } from '@/lib/utils.ts';
 import * as billingApi from '@/shared/api/billing-api.ts';
-import type {
-  BillingCycle,
-  BillingPlan,
-  BillingSubscription,
-} from '@/shared/api/billing-contracts.ts';
+import type { BillingPlan, BillingSubscription } from '@/shared/api/billing-contracts.ts';
 import { billingQueryKeys } from '@/shared/api/billing-query-keys.ts';
 import { isStripeEnabled } from '@/shared/billing/stripe-config.ts';
-import { TonePill } from '@/shared/components/Cells/TonePill/index.ts';
 import { QueryBoundary } from '@/shared/components/QueryBoundary/index.ts';
 import { SettingsCard } from '@/shared/components/SettingsCard/index.ts';
-import { BillingCancellationSection } from '@/shared/components/SettingsModal/account/BillingCancellationSection/index.ts';
+import {
+  BillingDmsHero,
+  BillingRetryPayment,
+  BillingUpgradeBar,
+} from '@/shared/components/SettingsModal/account/billing/BillingBits.tsx';
+import {
+  BillingCancelConfirm,
+  BillingCancellationSection,
+} from '@/shared/components/SettingsModal/account/BillingCancellationSection/index.ts';
 import { BillingInvoicesTable } from '@/shared/components/SettingsModal/account/BillingInvoicesTable/index.ts';
 import { BillingPaymentMethods } from '@/shared/components/SettingsModal/account/BillingPaymentMethods/index.ts';
 import {
-  bestYearlySavingsPercent,
-  BILLING_PLAN_KEYS,
-  BILLING_PLAN_NS,
-  BillingCurrentPlan,
   BillingPlanChangeConfirm,
-  BillingPlanPicker,
+  BillingPlanRows,
   BillingSubscriptionNotice,
   currentPlanOf,
   isFreePlan,
+  nextPlanUp,
+  type PlanMove,
+  type PlanOption,
+  planOptions,
+  planPick,
   sortPlansForComparison,
+  subscriptionNoticeKind,
+  wholeAmountOptions,
 } from '@/shared/components/SettingsModal/account/BillingPlanComparison/index.ts';
+import { SettingsPageBody } from '@/shared/components/SettingsModal/parts/index.ts';
 import {
   SETTINGS_KEYS,
   SETTINGS_NS,
@@ -43,10 +49,12 @@ import {
 import { SettingsSectionHeader } from '@/shared/components/SettingsModal/SettingsPanelShell.tsx';
 import { StripePaymentForm } from '@/shared/components/StripePaymentForm/index.ts';
 import { SectionErrorBoundary } from '@/shared/components/WidgetErrorBoundary/index.ts';
+import { useBillingPaymentMethods } from '@/shared/hooks/useBillingPaymentMethods/index.ts';
 import { useCan } from '@/shared/hooks/useCan/index.ts';
+import { useLocaleFormat } from '@/shared/hooks/useLocaleFormat/index.ts';
 import {
   useBillingPlans,
-  useCancelSubscription,
+  useResumeSubscription,
   useSelectBillingPlan,
   useSubscription,
 } from '@/shared/hooks/useSubscription/index.ts';
@@ -84,70 +92,16 @@ async function loadPaymentSetup(subscriptionId: string): Promise<string | null> 
   return null;
 }
 
-/** The segmented track's classes (the room tabs', H:1086): a 36px `muted` track of 28px segments. */
-const CYCLE_TRACK =
-  'bg-muted border-muted inline-flex h-9 items-center gap-0.5 self-start rounded-lg border p-0.75';
-const CYCLE_SEGMENT =
-  'text-detail inline-flex h-7 items-center rounded-md px-3 font-medium whitespace-nowrap transition-[background-color,color,box-shadow] duration-150';
-
-/**
- * Monthly · Yearly, on the room tabs' segmented track: the picked segment is the
- * card with its 1px ring, the other the strong muted ink. Each segment states
- * whether it is the one in force (`aria-pressed`). Yearly says what it saves —
- * "Save up to N%", the best saving any plan offers — as Claude's switch does.
- */
-function BillingCycleSwitch({
-  value,
-  savingsPercent,
-  onChange,
-}: {
-  value: BillingCycle;
-  savingsPercent: number | null;
-  onChange: (cycle: BillingCycle) => void;
-}) {
-  const { t } = useTranslation(SETTINGS_NS);
-  const { t: tPlan } = useTranslation(BILLING_PLAN_NS);
-  return (
-    <fieldset className={CYCLE_TRACK} data-testid="billing-cycle-toggle">
-      <legend className="sr-only">{t(BILLING_KEYS.cycleLegend)}</legend>
-      {(['monthly', 'yearly'] as const).map((cycle) => (
-        <button
-          key={cycle}
-          type="button"
-          aria-pressed={value === cycle}
-          onClick={() => onChange(cycle)}
-          data-testid={`billing-cycle-${cycle}`}
-          className={cn(
-            CYCLE_SEGMENT,
-            value === cycle
-              ? 'bg-card text-foreground ring-border shadow-(--elevation-control) ring-1'
-              : 'text-muted-foreground-strong hover:bg-background/55 hover:text-foreground',
-          )}
-        >
-          {t(cycle === 'monthly' ? BILLING_KEYS.monthly : BILLING_KEYS.yearly)}
-          {cycle === 'yearly' && savingsPercent !== null ? (
-            <TonePill
-              tone="sage"
-              size="xs"
-              className="ms-1.5"
-              data-testid="billing-cycle-savings"
-            >
-              {tPlan(BILLING_PLAN_KEYS.plan.saveUpTo, { percent: savingsPercent })}
-            </TonePill>
-          ) : null}
-        </button>
-      ))}
-    </fieldset>
-  );
-}
-
 interface BillingContentProps {
   sub: BillingSubscription | null;
   plans: BillingPlan[];
 }
 
-function BillingContent({ sub, plans }: BillingContentProps) {
+function BillingContent({ sub: subProp, plans }: BillingContentProps) {
+  // A query that never ran hands `undefined` through; the panel reads both as "none".
+  const sub = subProp ?? null;
   const { t } = useTranslation(SETTINGS_NS);
+  const { formatCurrency } = useLocaleFormat();
   const queryClient = useQueryClient();
   const navigate = useNavigate();
   const canManage = useCan({
@@ -155,28 +109,28 @@ function BillingContent({ sub, plans }: BillingContentProps) {
     teamOrganizationOnly: true,
   });
   const selectPlan = useSelectBillingPlan();
-  const [chosenCycle, setChosenCycle] = useState<BillingCycle>('monthly');
-  // meepzo-be's change-plan takes the plan alone: a subscription keeps the cycle it was created
-  // on. So the cycle is chosen only before there is one, and every card is priced on it after.
-  const billingCycle = sub ? sub.billingCycle : chosenCycle;
+  const resume = useResumeSubscription();
   const [paymentClientSecret, setPaymentClientSecret] = useState<string | null>(null);
   /**
-   * Which plan button the user actually pressed. `selectPlan.isPending` is one
-   * flag for the whole grid, so every plan greyed out together and none of them
-   * showed a spinner - the click read as "the page froze" (SET-13).
+   * The option the user actually pressed while its move runs. `selectPlan.isPending` is one
+   * flag for every price, so none of them showed which one was waiting (SET-13).
    */
-  const [pendingPlanId, setPendingPlanId] = useState<string | null>(null);
-  /** The plan picker over Settings, and the plan whose confirm is open (null: none). */
-  const [pickerOpen, setPickerOpen] = useState(false);
-  const [confirmPlanId, setConfirmPlanId] = useState<string | null>(null);
-  const cancelSubscription = useCancelSubscription();
+  const [pendingOption, setPendingOption] = useState<PlanOption | null>(null);
+  /** The plan confirm (null: closed), whether its last try failed, and the cancel confirm. */
+  const [move, setMove] = useState<PlanMove | null>(null);
+  const [moveFailed, setMoveFailed] = useState(false);
+  const [cancelOpen, setCancelOpen] = useState(false);
 
   const sorted = useMemo(() => sortPlansForComparison(plans), [plans]);
   const current = currentPlanOf({ sorted, subscriptionPlanId: sub?.planId ?? null });
-  const confirmTarget = sorted.find((plan) => plan.id === confirmPlanId) ?? null;
+  const onPaidPlan = sub !== null && current !== null && !isFreePlan(current);
+  const next = nextPlanUp({ sorted, current });
 
   const stripeEnabled = isStripeEnabled();
-  const showBillingExtras = stripeEnabled && Boolean(sub);
+  const methods = useBillingPaymentMethods(stripeEnabled && canManage);
+  const defaultCard =
+    methods.data?.find((method) => method.isDefault) ?? methods.data?.[0] ?? null;
+  const noticeKind = subscriptionNoticeKind(sub);
 
   async function refreshBilling() {
     await queryClient.invalidateQueries({ queryKey: billingQueryKeys.all });
@@ -223,69 +177,66 @@ function BillingContent({ sub, plans }: BillingContentProps) {
   }, [sub, stripeEnabled, canManage, paymentClientSecret]);
 
   /**
-   * Never rejects; resolves whether the plan change went through. It runs from the
-   * confirm's button, where a rejection is an unhandled promise and nothing else —
-   * no toast, no rollback, no clue.
+   * Never rejects; resolves whether the plan change went through. A rejection from the
+   * confirm's button would be an unhandled promise and nothing else.
    */
-  async function handlePlanSelect(planId: string): Promise<boolean> {
-    // A second plan cannot be chosen while the first switch is still running;
-    // the ref-based guard in `useAppMutation` would silently join it to the
-    // first, charging for a plan the user did not press.
-    if (pendingPlanId !== null) return false;
-    setPendingPlanId(planId);
+  async function runMove(target: PlanMove): Promise<boolean> {
+    // A second move cannot start while the first is still running; the ref-based guard in
+    // `useAppMutation` would silently join it to the first.
+    if (pendingOption !== null) return false;
+    const option = { planId: target.planId, cycle: target.cycle } as PlanOption;
+    setPendingOption(option);
     try {
-      const updated = await selectPlan.mutateAsync({ planId, billingCycle });
-      if (updated.status !== 'incomplete' || !stripeEnabled) return true;
-      // The plan change itself went through — a payment step that will not
-      // start is a separate failure, and needs to say so.
-      const clientSecret = await loadPaymentSetup(updated.id);
-      if (clientSecret) setPaymentClientSecret(clientSecret);
+      const updated = await selectPlan.mutateAsync({
+        planId: target.planId,
+        billingCycle: target.cycle,
+        planName: plans.find((plan) => plan.id === target.planId)?.name,
+      });
+      if (updated.status === 'incomplete' && stripeEnabled) {
+        // The plan change itself went through — a payment step that will not start is a
+        // separate failure, and needs to say so.
+        const clientSecret = await loadPaymentSetup(updated.id);
+        if (clientSecret) setPaymentClientSecret(clientSecret);
+      }
       return true;
     } catch {
-      // `useAppMutation` already toasted the mapped error; swallow so the click
-      // handler cannot leave an unhandled rejection behind.
+      // `useAppMutation` already toasted the mapped error; the confirm says it too.
       return false;
     } finally {
-      setPendingPlanId(null);
+      setPendingOption(null);
     }
   }
 
-  /** Free is no subscription: moving there ends the paid plan at the end of its period. */
-  async function endPaidPlan(subscriptionId: string): Promise<boolean> {
-    try {
-      await cancelSubscription.mutateAsync(subscriptionId);
-      return true;
-    } catch {
-      return false;
+  /** A price was pressed: nothing, keep a plan set to end, the cancel confirm, or the plan confirm. */
+  function pick(plan: BillingPlan, option: PlanOption) {
+    const outcome = planPick({ plan, option, current, subscription: sub });
+    if (outcome.kind === 'keep' && sub) resume.mutate(sub.id);
+    else if (outcome.kind === 'cancel') setCancelOpen(true);
+    else if (outcome.kind === 'confirm') {
+      setMoveFailed(false);
+      setMove({ move: outcome.move, planId: outcome.planId, cycle: outcome.cycle });
     }
   }
 
-  /** The confirm's button: the move, then — when it went through — back to Billing. */
-  async function confirmPlanChange() {
-    if (!confirmTarget) return;
-    const done =
-      sub && isFreePlan(confirmTarget)
-        ? await endPaidPlan(sub.id)
-        : await handlePlanSelect(confirmTarget.id);
-    if (!done) return;
-    setConfirmPlanId(null);
-    setPickerOpen(false);
-  }
+  const nextMonthly = next ? planOptions(next)[0] : undefined;
 
   return (
-    <div className="flex flex-col gap-4">
-      {/* As Claude's billing page opens: the plan on one line with one button, then its state. */}
-      <BillingCurrentPlan
-        plans={plans}
-        subscription={sub}
-        canManage={canManage}
-        onOpenPlans={() => setPickerOpen(true)}
-      />
-      <BillingSubscriptionNotice
-        subscription={sub}
-        planName={current?.name ?? ''}
-        canManage={canManage}
-      />
+    <SettingsPageBody>
+      <BillingDmsHero />
+      {noticeKind === 'trial' ||
+      noticeKind === 'pastDue' ||
+      noticeKind === 'incomplete' ? (
+        <BillingSubscriptionNotice
+          subscription={sub}
+          planName={current?.name ?? ''}
+          canManage={canManage}
+        />
+      ) : null}
+      {sub?.status === 'past_due' && canManage ? (
+        <div className="flex justify-end">
+          <BillingRetryPayment subscriptionId={sub.id} />
+        </div>
+      ) : null}
 
       {paymentClientSecret ? (
         <SettingsCard
@@ -313,54 +264,84 @@ function BillingContent({ sub, plans }: BillingContentProps) {
         </SettingsCard>
       ) : null}
 
-      <BillingPaymentMethods enabled={showBillingExtras} canManage={canManage} />
+      <div className="mt-6 max-md:mt-2">
+        <BillingPlanRows
+          sorted={sorted}
+          current={current}
+          subscription={sub}
+          canManage={canManage}
+          pending={pendingOption}
+          onPick={pick}
+        />
+      </div>
 
-      <BillingInvoicesTable enabled={showBillingExtras} />
+      <div className="mt-6 max-md:mt-2">
+        <BillingPaymentMethods
+          enabled={stripeEnabled}
+          canManage={canManage}
+          paidPlan={
+            onPaidPlan && current
+              ? { name: current.name, renewsOn: sub.currentPeriodEnd }
+              : null
+          }
+        />
+      </div>
 
-      {sub ? (
+      <div className="mt-6 max-md:mt-2">
+        <BillingInvoicesTable enabled={stripeEnabled && sub !== null} />
+      </div>
+
+      {onPaidPlan && current ? (
         // Ending a subscription is its own failure domain: a throw here must not
-        // take the plan grid and the invoice history with it.
+        // take the plans and the invoice history with it.
         <SectionErrorBoundary
           title={i18n.t(ERRORS_KEYS.widget.cancellation, { ns: ERRORS_NS })}
           testId="billing-cancellation-error"
         >
-          <BillingCancellationSection subscription={sub} canManage={canManage} />
+          <BillingCancellationSection
+            subscription={sub}
+            planName={current.name}
+            canManage={canManage}
+          />
         </SectionErrorBoundary>
       ) : null}
 
-      <BillingPlanPicker
-        open={pickerOpen}
-        onClose={() => setPickerOpen(false)}
-        plans={plans}
-        subscription={sub}
-        canManage={canManage}
-        billingCycle={billingCycle}
-        // The cycle is chosen only before there is a subscription (change-plan keeps it).
-        cycleSwitch={
-          canManage && !sub ? (
-            <BillingCycleSwitch
-              value={chosenCycle}
-              savingsPercent={bestYearlySavingsPercent(plans)}
-              onChange={setChosenCycle}
-            />
-          ) : undefined
-        }
-        pendingPlanId={pendingPlanId}
-        onChoose={setConfirmPlanId}
-      />
-
       <BillingPlanChangeConfirm
-        target={confirmTarget}
-        current={current}
+        move={move}
         sorted={sorted}
         subscription={sub}
-        billingCycle={billingCycle}
-        paymentsEnabled={stripeEnabled}
-        busy={pendingPlanId !== null || cancelSubscription.isPending}
-        onConfirm={() => void confirmPlanChange()}
-        onDismiss={() => setConfirmPlanId(null)}
+        defaultCard={defaultCard}
+        failed={moveFailed}
+        onConfirm={async () => {
+          if (!move) return false;
+          const done = await runMove(move);
+          if (done) setMove(null);
+          else setMoveFailed(true);
+          return done;
+        }}
+        onDismiss={() => setMove(null)}
       />
-    </div>
+      {sub && current ? (
+        <BillingCancelConfirm
+          open={cancelOpen}
+          onOpenChange={setCancelOpen}
+          subscription={sub}
+          planName={current.name}
+        />
+      ) : null}
+      {canManage && next && nextMonthly ? (
+        <BillingUpgradeBar
+          planName={next.name}
+          price={formatCurrency(
+            nextMonthly.monthlyCents,
+            next.currency,
+            wholeAmountOptions(nextMonthly.monthlyCents),
+          )}
+          disabled={pendingOption !== null}
+          onUpgrade={() => pick(next, nextMonthly)}
+        />
+      ) : null}
+    </SettingsPageBody>
   );
 }
 
@@ -374,7 +355,7 @@ export function AccountBillingPanel() {
   const plansQuery = useBillingPlans();
 
   return (
-    <section className="flex flex-col gap-4" data-testid="settings-account-billing">
+    <section data-testid="settings-account-billing">
       <SettingsSectionHeader section="billing" />
       {/*
         Plans on the OUTSIDE, subscription within — and the subscription boundary

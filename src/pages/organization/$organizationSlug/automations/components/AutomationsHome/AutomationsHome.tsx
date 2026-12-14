@@ -1,0 +1,320 @@
+import { useNavigate, useSearch } from '@tanstack/react-router';
+import { useState } from 'react';
+import { useTranslation } from 'react-i18next';
+
+import {
+  atHandle,
+  type ChannelAccount,
+} from '@/shared/api/channel-accounts-contracts.ts';
+import { settingsHash } from '@/shared/components/SettingsModal/settings-hash-grammar.ts';
+import { useAppQuery } from '@/shared/hooks/useAppQuery/index.ts';
+import { useMediaQuery } from '@/shared/hooks/useMediaQuery/index.ts';
+import { useMembers } from '@/shared/hooks/useMembers/index.ts';
+import { notify } from '@/shared/notify/index.ts';
+import { useOnboardingStore } from '@/shared/store/useOnboardingStore/index.ts';
+
+import {
+  AUTOMATIONS_KEYS as KEYS,
+  AUTOMATIONS_NS,
+  AUTOMATIONS_TEST_IDS as IDS,
+} from '../../automations.constants.ts';
+import {
+  emptyReason,
+  filterRows,
+  heroNumbers,
+  ideasFor,
+  SERVER_SORT,
+  statusCounts,
+} from '../../automations.model.ts';
+import {
+  type AutomationsSearch,
+  validateAutomationsSearch,
+} from '../../automations.search.ts';
+import { useProblemFix } from '../../hooks/useProblemFix/index.ts';
+import { type RowActionsAccess, useRowActions } from '../../hooks/useRowActions/index.ts';
+import {
+  automationKeys,
+  getAccountFollowers,
+  getOnboardingChecklist,
+  listAutomations,
+  listAutomationSuggestions,
+  listHealthProblems,
+} from '../../shared/automation-api.ts';
+import { automationHrefs } from '../../shared/automation-hrefs.ts';
+import { AutomationRow } from '../AutomationRow/index.ts';
+import { AutomationsHero } from '../AutomationsHero/index.ts';
+import { ControlRail } from '../ControlRail/index.ts';
+import {
+  GettingStarted,
+  type GettingStartedStep,
+} from '../GettingStarted/GettingStarted.tsx';
+import { ListState } from '../ListState/index.ts';
+import { ProblemsBanner } from '../ProblemsBanner/index.ts';
+import { StatusConfirm } from '../StatusConfirm/index.ts';
+import { WorthAddingNext } from '../WorthAddingNext/index.ts';
+
+/** Swipe rows below the wide-row breakpoint on touch screens (automations.md › Card rows ≤999). */
+const SWIPE_QUERY = '(max-width: 62.4375rem) and (pointer: coarse)';
+
+/** The list query's status as the list's state. */
+const LIST_STATE = { pending: 'loading', error: 'error', success: 'ready' } as const;
+
+/**
+ * Props for the automations home: the account, the org base path for hrefs and the
+ * caller's row access.
+ */
+export interface AutomationsHomeProps {
+  account: ChannelAccount;
+  /** `/organization/<slug>` — the base of the hrefs the list opens. */
+  base: string;
+  access: RowActionsAccess;
+}
+
+/**
+ * The list once an account is known: hero, problems strip, control rail and the rows. Status,
+ * health and search filter the account's automations on the client (exact counts); the sort
+ * is the server's. Every control value lives in the URL.
+ */
+export function AutomationsHome({ account, base, access }: AutomationsHomeProps) {
+  const { t } = useTranslation(AUTOMATIONS_NS);
+  const navigate = useNavigate();
+  const search = validateAutomationsSearch(useSearch({ strict: false }));
+  const sort = search.sort ?? 'newest';
+  const swipe = useMediaQuery(SWIPE_QUERY, false);
+  const [problemsHidden, setProblemsHidden] = useState(false);
+  const handle = atHandle(account) ?? account.handle;
+
+  const list = useAppQuery({
+    queryKey: automationKeys.list(account.id, SERVER_SORT[sort]),
+    queryFn: () => listAutomations(account.id, SERVER_SORT[sort]),
+    notifyOnError: false,
+  });
+  const problemsQuery = useAppQuery({
+    queryKey: automationKeys.problems(account.id),
+    queryFn: () => listHealthProblems(account.id),
+    notifyOnError: false,
+  });
+
+  const followers = useAppQuery({
+    queryKey: automationKeys.followers(account.id),
+    queryFn: () => getAccountFollowers(account.id),
+    notifyOnError: false,
+    staleTime: 5 * 60_000,
+  });
+  // "Worth adding next" reads meepzo-be's suggestions; a failed read just shows no ideas.
+  const suggestions = useAppQuery({
+    queryKey: automationKeys.suggestions(account.id),
+    queryFn: () => listAutomationSuggestions(account.id),
+    notifyOnError: false,
+  });
+
+  const rows = list.data ?? [];
+  const problems = problemsQuery.data ?? [];
+  const counts = statusCounts(rows);
+  const hero = heroNumbers(rows);
+  const shown = filterRows(rows, search);
+  const empty = emptyReason(rows.length, shown.length, search);
+
+  const go = (href: string) => void navigate({ href });
+  const openRow = (row: { id: string }, options?: { copy?: boolean }) =>
+    go(automationHrefs.edit(base, row.id, options));
+  const openNew = () => go(automationHrefs.create(base));
+  const setSearch = (patch: Partial<AutomationsSearch>) =>
+    void navigate({
+      to: '.',
+      search: (prev) => ({ ...prev, ...patch }),
+      hash: true,
+      replace: true,
+    });
+
+  const rowActions = useRowActions({
+    ...access,
+    isFirstLive: hero.live === 0 && counts.paused === 0,
+    openRow,
+  });
+  const problemFix = useProblemFix({
+    onReconnect: () => go(automationHrefs.connect(base)),
+    onOpen: (id) => openRow({ id }),
+    onRetried: () => void problemsQuery.refetch(),
+  });
+
+  return (
+    <>
+      <AutomationsHero
+        live={hero.live}
+        runs={hero.runs}
+        handle={handle}
+        followers={followers.data ?? null}
+        loading={list.isPending}
+      />
+      <GettingStartedSlot
+        accountId={account.id}
+        live={hero.live > 0}
+        onStep={(step) => {
+          if (step === 'connect') go(automationHrefs.connect(base));
+          else if (step === 'live') openNew();
+          else if (step === 'inbox') go(`${base}/inbox`);
+          else void navigate({ to: '.', hash: settingsHash('organization', 'members') });
+        }}
+      />
+      {problemsHidden ? null : (
+        <ProblemsBanner
+          problems={problems}
+          handle={account.handle}
+          canFix={access.canWrite}
+          busyId={problemFix.busyId}
+          onFix={(problem) => void problemFix.fix(problem)}
+          onHide={() => {
+            setProblemsHidden(true);
+            notify.info(t(KEYS.toast.problemsHidden));
+          }}
+        />
+      )}
+      <ControlRail
+        status={search.status}
+        health={search.health}
+        sort={sort}
+        query={search.q ?? ''}
+        counts={counts}
+        loading={list.isPending}
+        hasProblems={problems.length > 0}
+        canCreate={access.canCreate}
+        onStatus={(status) => setSearch({ status })}
+        onHealth={(health) => setSearch({ health })}
+        onSort={(value) => setSearch({ sort: value === 'newest' ? undefined : value })}
+        onQuery={(q) => setSearch({ q: q || undefined })}
+        onNew={openNew}
+      />
+      <ListState
+        state={LIST_STATE[list.status]}
+        isRetrying={list.isFetching}
+        onRetry={() => void list.refetch()}
+        empty={empty}
+        canCreate={access.canCreate}
+        onNew={openNew}
+        onShowAll={() =>
+          setSearch({ status: undefined, health: undefined, q: undefined })
+        }
+      >
+        <ul data-testid={IDS.list} className="flex flex-col gap-3">
+          {shown.map((row, index) => (
+            <li key={row.id}>
+              <AutomationRow
+                row={row}
+                index={index}
+                swipe={swipe}
+                onOpen={() => openRow(row)}
+                onToggle={() => void rowActions.askToggle(row)}
+                onDuplicate={() => rowActions.duplicate(row)}
+                onDelete={() => rowActions.askDelete(row)}
+              />
+            </li>
+          ))}
+        </ul>
+      </ListState>
+      {list.status === 'success' && rows.length > 0 && !search.q ? (
+        <WorthAddingNext
+          ideas={ideasFor(suggestions.data ?? [])}
+          handle={handle}
+          onPick={(trigger) => go(automationHrefs.draft(base, trigger))}
+        />
+      ) : null}
+      <StatusConfirm
+        pending={rowActions.pending}
+        keepFollowUps={rowActions.keepFollowUps}
+        onKeepFollowUps={rowActions.setKeepFollowUps}
+        onClose={rowActions.close}
+        onConfirm={rowActions.confirm}
+      />
+    </>
+  );
+}
+
+/** Where the getting-started card's "hidden" choice is kept, per account. */
+const gettingStartedKey = (accountId: string) =>
+  `meepzo.gettingStarted.hidden.${accountId}`;
+
+function readHidden(accountId: string): boolean {
+  try {
+    return globalThis.localStorage?.getItem(gettingStartedKey(accountId)) === '1';
+  } catch {
+    return false;
+  }
+}
+
+/**
+ * The getting-started card, right after onboarding until hidden (automations.md › Getting
+ * started card). Its steps read meepzo-be's onboarding checklist; a personal organization has
+ * none, so the card stays hidden there.
+ */
+function GettingStartedSlot({
+  accountId,
+  live,
+  onStep,
+}: {
+  accountId: string;
+  live: boolean;
+  onStep: (step: GettingStartedStep) => void;
+}) {
+  const onboarded = useOnboardingStore((state) => state.completed);
+  const [hidden, setHidden] = useState(() => readHidden(accountId));
+  // Hidden until the checklist answers (a personal organization would flash it); a failed
+  // read falls back to what the page knows — the card is a nudge, not a record.
+  const checklist = useAppQuery({
+    queryKey: automationKeys.checklist(accountId),
+    queryFn: getOnboardingChecklist,
+    enabled: onboarded && !hidden,
+    notifyOnError: false,
+  });
+  if (!onboarded || hidden || checklist.isPending || checklist.data === null) return null;
+  return (
+    <GettingStartedCard
+      connected={checklist.data?.accountConnected ?? true}
+      live={checklist.data?.firstAutomationLive ?? live}
+      inbox={checklist.data?.firstInboxReply ?? false}
+      onStep={onStep}
+      onHide={() => {
+        try {
+          globalThis.localStorage?.setItem(gettingStartedKey(accountId), '1');
+        } catch {
+          // Private mode: the card stays hidden for this visit only.
+        }
+        setHidden(true);
+      }}
+    />
+  );
+}
+
+function GettingStartedCard({
+  connected,
+  live,
+  inbox,
+  onStep,
+  onHide,
+}: {
+  connected: boolean;
+  live: boolean;
+  inbox: boolean;
+  onStep: (step: GettingStartedStep) => void;
+  onHide: () => void;
+}) {
+  const { t } = useTranslation(AUTOMATIONS_NS);
+  const setLanding = useOnboardingStore((state) => state.setLanding);
+  const members = useMembers();
+  return (
+    <GettingStarted
+      done={{
+        connect: connected,
+        live,
+        inbox,
+        invite: members.rows.length > 1,
+      }}
+      onStep={onStep}
+      onTour={() => setLanding({ kind: 'welcome' })}
+      onHide={() => {
+        onHide();
+        notify.info(t(KEYS.gettingStarted.hidden));
+      }}
+    />
+  );
+}

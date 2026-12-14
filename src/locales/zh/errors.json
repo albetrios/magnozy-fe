@@ -168,6 +168,7 @@
       "subscription": {
         "changePlanFailed": "无法更改套餐",
         "changePlanSuccess": "已切换到 {{plan}} 套餐",
+        "changePlanSuccessYearly": "You're on {{plan}}, billed yearly.",
         "paymentSetupFailed": "套餐已更改，但无法开始付款步骤。请重新打开账单页面完成。",
         "cancelSuccess": "订阅将在本计费周期结束时终止",
         "resumeSuccess": "订阅已恢复"
@@ -181,15 +182,46 @@
     },
     "profileUpdated": "个人资料已更新"
   },
-  "suspended": {
-    "title": "组织已暂停",
-    "message": "该组织当前已暂停。请联系组织管理员核对账单，或切换到其他组织。",
-    "switchOrganization": "切换组织"
-  },
   "public": {
     "status": "错误 {{status}}",
     "missingTitle": "找不到该页面",
     "goBack": "返回",
     "brokenLabel": "出错了"
+  },
+  "status": {
+    "askEyebrow": "You asked",
+    "replyEyebrow": "{{productWordmark}} replies",
+    "backToAutomations": "Back to automations",
+    "backToSignIn": "Back to sign in",
+    "notFound": {
+      "ghost": "404",
+      "ask": "“take me to that page”",
+      "title": "Page not found",
+      "body": "We couldn't find what you're looking for. It may have moved or never existed."
+    },
+    "noAccess": {
+      "ghost": "403",
+      "ask": "“let me in”",
+      "title": "You don't have access",
+      "body": "You're signed in, but this area needs a permission your role doesn't have. Ask a workspace admin for access."
+    },
+    "error": {
+      "ghost": "500",
+      "ask": "“load this page”",
+      "title": "Something went wrong",
+      "body": "That's on us, not you. Reload to try again. If it keeps happening, your automations are still running in the background.",
+      "reload": "Reload",
+      "tryAgain": "Try again"
+    },
+    "paused": {
+      "ghost": "II",
+      "ask": "“open my workspace”",
+      "title": "This workspace is paused",
+      "body": "An admin or a billing issue put it on hold, so its automations are paused. They start again as soon as it's reactivated.",
+      "switchWorkspace": "Switch workspace",
+      "contactSupport": "Contact support",
+      "supportUnavailable": "Support isn't set up for this app yet. Ask your workspace owner.",
+      "openBilling": "Open billing"
+    }
   }
 }

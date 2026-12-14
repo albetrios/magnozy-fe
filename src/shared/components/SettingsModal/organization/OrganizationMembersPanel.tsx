@@ -1,685 +1,837 @@
-import { useState } from 'react';
+import type { TFunction } from 'i18next';
+import { type ReactNode, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
-import { ERRORS_KEYS, ERRORS_NS } from '@/lib/i18n/errors.constants.ts';
-import i18n from '@/lib/i18n/i18n.ts';
-import { isListStale, listRefreshClass } from '@/lib/list-refresh.ts';
 import { cn } from '@/lib/utils.ts';
 import {
-  isInvitableRole,
   isInvitationExpired,
   type Member,
-  type MemberInvitation,
   type RoleSummary,
 } from '@/shared/api/organization-contracts.ts';
-import { orgQueryKeys } from '@/shared/api/organization-query-keys.ts';
-import {
-  PersonAvatar,
-  personInitials,
-} from '@/shared/components/Cells/PersonAvatar/index.ts';
-import { type PillTone, TonePill } from '@/shared/components/Cells/TonePill/index.ts';
-import { ConfirmDialog } from '@/shared/components/ConfirmDialog/index.ts';
-import { EmptyState } from '@/shared/components/EmptyState/index.ts';
-import { InviteMemberDialog } from '@/shared/components/InviteMemberDialog/index.ts';
 import { PanelSkeleton } from '@/shared/components/PanelSkeleton/index.ts';
 import { RetryError } from '@/shared/components/RetryError/index.ts';
 import {
-  SettingsList,
-  SettingsListRow,
-  settingsRowActionClass,
-} from '@/shared/components/SettingsCard/index.ts';
+  type RoleKey,
+  roleLook,
+} from '@/shared/components/SettingsModal/account/account-roles.ts';
+import {
+  ASSIGNABLE_ROLES,
+  checkInvite,
+  countByRole,
+  filterPeople,
+  initialsOf,
+  type InviteCheck,
+  parseInviteEmails,
+  ROLE_ORDER,
+  type RoleFilter,
+} from '@/shared/components/SettingsModal/organization/members/members-logic.ts';
+import {
+  SettingsConfirm,
+  SettingsEmpty,
+  SettingsNote,
+  SettingsPageBody,
+  SettingsPageSection,
+  SettingsTag,
+  settingsTileTone,
+} from '@/shared/components/SettingsModal/parts/index.ts';
 import {
   SETTINGS_KEYS,
   SETTINGS_NS,
 } from '@/shared/components/SettingsModal/settings.constants.ts';
+import { useWorkspaceName } from '@/shared/components/SettingsModal/settings-heading.ts';
 import { SettingsSectionHeader } from '@/shared/components/SettingsModal/SettingsPanelShell.tsx';
 import { Button } from '@/shared/components/ui/button.tsx';
+import { Input } from '@/shared/components/ui/input.tsx';
+import { useCan } from '@/shared/hooks/useCan/index.ts';
 import {
-  DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuItem,
-  DropdownMenuLabel,
-  DropdownMenuRadioGroup,
-  DropdownMenuRadioItem,
-  DropdownMenuSeparator,
-  DropdownMenuTrigger,
-} from '@/shared/components/ui/dropdown-menu.tsx';
-import { Spinner } from '@/shared/components/ui/spinner.tsx';
-import { SectionErrorBoundary } from '@/shared/components/WidgetErrorBoundary/index.ts';
-import { useAccessResolved, useCan } from '@/shared/hooks/useCan/index.ts';
-import { useDebouncedSearch } from '@/shared/hooks/useDebouncedValue/index.ts';
-import { useDeferredRowRemoval } from '@/shared/hooks/useDeferredRowRemoval/index.ts';
-import {
+  useInviteMember,
   useResendInvitation,
   useRevokeInvitation,
 } from '@/shared/hooks/useInvitations/index.ts';
 import { useLocaleFormat } from '@/shared/hooks/useLocaleFormat/index.ts';
+import { useMeContext } from '@/shared/hooks/useMeContext/index.ts';
 import {
   useMembers,
   useRemoveMember,
   useUpdateMember,
 } from '@/shared/hooks/useMembers/index.ts';
 import { usePlatformRoles } from '@/shared/hooks/useRoles/index.ts';
-import { MoreHorizontal, UserPlus, Users } from '@/shared/icons/index.ts';
-import { useOrganizationStore } from '@/shared/store/useOrganizationStore/index.ts';
+import { type AppIcon, Lock, Mail, Search, Send } from '@/shared/icons/index.ts';
+import { notify } from '@/shared/notify/index.ts';
 
-import {
-  DEFAULT_ORG_LIST_SORT,
-  type OrgListSortPreset,
-  orgListSortToParams,
-} from './org-list-sort.ts';
-import { OrgListControls } from './OrgListControls.tsx';
+const M = SETTINGS_KEYS.panels.members.page;
+const ACTION_CLASS = 'min-h-10 rounded-md';
+const DANGER_ACTION_CLASS =
+  'border-destructive-border text-destructive hover:bg-destructive-tint min-h-10 rounded-md';
+
+const ROLE_LABEL: Record<RoleKey, string> = {
+  owner: M.roleOwner,
+  admin: M.roleAdmin,
+  editor: M.roleEditor,
+  viewer: M.roleViewer,
+};
+const ROLE_LEGEND: Record<RoleKey, string> = {
+  owner: M.legendOwner,
+  admin: M.legendAdmin,
+  editor: M.legendEditor,
+  viewer: M.legendViewer,
+};
+const ROLE_HINT: Record<string, string> = {
+  admin: M.hintAdmin,
+  editor: M.hintEditor,
+  viewer: M.hintViewer,
+};
+const ROLE_BAR: Record<RoleKey, string> = {
+  owner: 'bg-tone-butter',
+  admin: 'bg-tone-lavender',
+  editor: 'bg-tone-mint',
+  viewer: 'bg-tone-sky',
+};
+
+interface RoleIndex {
+  keyOf: (member: Member) => RoleKey | null;
+  idOf: (key: RoleKey) => string | null;
+}
+
+/** Member → fixed role (D17) by the role's system name; the owner flag wins. */
+function useRoleIndex(roles: readonly RoleSummary[]): RoleIndex {
+  return {
+    keyOf: (member) =>
+      member.isOwner
+        ? 'owner'
+        : roleLook(roles.find((role) => role.id === member.roleId)?.name).key,
+    idOf: (key) => roles.find((role) => roleLook(role.name).key === key)?.id ?? null,
+  };
+}
 
 /**
- * A member status's pill tone, active sage,
- * invited butter, suspended (shown as "Inactive") plain.
+ * Settings › Members (L45; H:7687–7740): the team hero (faces, head, role bar and
+ * legend), the Invite card (many emails, a role segment, a hint by role, "Send N
+ * invites"), the people list (role chips with counts, Find a person, a role segment
+ * per row with undo, Remove with a confirm, a lock note for you and the owner) and
+ * "Waiting to join" cards (Send again / Cancel).
  */
-function statusTone(status: Member['status']): PillTone {
-  if (status === 'active') return 'sage';
-  if (status === 'invited') return 'butter';
-  return 'neutral';
-}
-
-function MembersLoading() {
-  return <PanelSkeleton testId="members-loading" />;
-}
-
-/**
- * The live invitation behind an invited row, or `null` for everyone else
- * (including an invited row meepzo-be reported without one).
- */
-function pendingInvitationOf(member: Member): MemberInvitation | null {
-  return member.status === 'invited' ? (member.invitation ?? null) : null;
-}
-
-/** A member's roles with their main role replaced — the others stay as they are. */
-function withMainRole(member: Member, roleId: string): string[] {
-  return [roleId, ...member.roleIds.slice(1).filter((id) => id !== roleId)];
-}
-
-/** What the caller may do to a member row — each its own meepzo-be code. */
-interface MemberRowAccess {
-  /** Roles, suspend / reactivate, and resend an invitation (`membership:update`). */
-  canUpdate: boolean;
-  /** Remove a member, cancel an invitation (`membership:delete`). */
-  canDelete: boolean;
-}
-
-/**
- * The row menu's last group. On an invited row: resend (`membership:update` —
- * an expired link too: meepzo-be sends a fresh one) and cancel
- * (`membership:delete`). Otherwise Remove (`membership:delete`).
- *
- * Cancel replaces Remove on an invited row: meepzo-be revokes the link and
- * ends the invited membership in one step, so the invitee's link says it was
- * revoked rather than "not found".
- */
-function MemberRowEndItems({
-  member,
-  access,
-  isWriting,
-  onResend,
-  onRemove,
-  onCancelInvitation,
-}: {
-  member: Member;
-  access: MemberRowAccess;
-  isWriting: boolean;
-  onResend: (member: Member) => void;
-  onRemove: (member: Member) => void;
-  onCancelInvitation: (member: Member, invitation: MemberInvitation) => void;
-}) {
+export function OrganizationMembersPanel() {
   const { t } = useTranslation(SETTINGS_NS);
-  const panels = SETTINGS_KEYS.panels.members;
-  const invitation = pendingInvitationOf(member);
-
-  if (invitation) {
-    return (
-      <>
-        {access.canUpdate ? (
-          <DropdownMenuItem
-            disabled={isWriting}
-            onSelect={() => onResend(member)}
-            data-testid={`member-resend-invite-${member.id}`}
-          >
-            {t(panels.resendInvite)}
-          </DropdownMenuItem>
-        ) : null}
-        {access.canDelete ? (
-          <DropdownMenuItem
-            variant="destructive"
-            onSelect={() => onCancelInvitation(member, invitation)}
-            data-testid={`member-cancel-invite-${member.id}`}
-          >
-            {t(panels.cancelInvite)}
-          </DropdownMenuItem>
-        ) : null}
-      </>
-    );
-  }
-  if (!access.canDelete) return null;
-  return (
-    <DropdownMenuItem
-      variant="destructive"
-      onSelect={() => onRemove(member)}
-      data-testid={`member-remove-${member.id}`}
-    >
-      {t(panels.removeAction)}
-    </DropdownMenuItem>
-  );
-}
-
-/**
- * Per-member management menu. With `membership:update`: change the main role
- * (to any role but the owner's; the member's other roles stay), suspend or
- * reactivate a joined member, resend an invitation. With `membership:delete`:
- * remove, or cancel an invitation. The owner's row shows no actions (an
- * organization can't manage its owner from here).
- */
-function MemberRowActions({
-  member,
-  roles,
-  access,
-  onRemove,
-  onCancelInvitation,
-}: {
-  member: Member;
-  roles: readonly RoleSummary[];
-  access: MemberRowAccess;
-  onRemove: (member: Member) => void;
-  onCancelInvitation: (member: Member, invitation: MemberInvitation) => void;
-}) {
-  const { t } = useTranslation(SETTINGS_NS);
-  const panels = SETTINGS_KEYS.panels.members;
-  const updateMember = useUpdateMember();
-  const resendInvitation = useResendInvitation();
-
-  // Every role but the owner's preset, by its system flag and fixed name — never a bare name
-  // compare (a custom role called "Owners" slipped through one). UI robustness only: meepzo-be
-  // runs the real guard and refuses a role carrying a code the caller does not hold.
-  const assignableRoles = roles.filter(isInvitableRole);
-  const isSuspended = member.status === 'suspended';
-  /**
-   * One membership write at a time. The menu is still clickable while a change
-   * is in flight, and `useAppMutation` JOINS a second call to the first - so
-   * the second pick looked accepted and then vanished. Disable it (SET-12).
-   */
-  const isWriting = updateMember.isPending || resendInvitation.isPending;
-  // Suspend/reactivate only applies once a member has actually joined — meepzo-be
-  // rejects flipping a never-joined (invited) membership to active. Invited
-  // members get role-change plus the invitation actions below.
-  const hasJoined = member.joinedAt !== '';
-
-  return (
-    <DropdownMenu>
-      <DropdownMenuTrigger asChild>
-        <Button
-          variant="outline"
-          size="icon-sm"
-          className={settingsRowActionClass()}
-          aria-label={t(panels.actionsAria, { name: member.name })}
-          data-testid={`member-actions-${member.id}`}
-          aria-busy={isWriting}
-        >
-          {/* Radix closes the menu on select, so the disabled items are out of
-              sight while the write runs. The row keeps the busy state visible. */}
-          {isWriting ? <Spinner /> : <MoreHorizontal className="size-4" />}
-        </Button>
-      </DropdownMenuTrigger>
-      <DropdownMenuContent align="end">
-        {access.canUpdate && assignableRoles.length > 0 ? (
-          <>
-            <DropdownMenuLabel>{t(panels.changeRole)}</DropdownMenuLabel>
-            <DropdownMenuRadioGroup
-              value={member.roleId}
-              onValueChange={(roleId) => {
-                // Radix fires this for the already-selected item too - re-picking
-                // the member's current role is not a change, and used to send a
-                // PATCH and toast "Role updated" for nothing.
-                if (isWriting || roleId === member.roleId) return;
-                if (assignableRoles.some((role) => role.id === roleId)) {
-                  updateMember.mutate({
-                    membershipId: member.id,
-                    change: { roleIds: withMainRole(member, roleId) },
-                  });
-                }
-              }}
-            >
-              {assignableRoles.map((role) => (
-                <DropdownMenuRadioItem
-                  key={role.id}
-                  value={role.id}
-                  disabled={isWriting}
-                  data-testid={`member-set-role-${role.id}`}
-                >
-                  {role.name}
-                </DropdownMenuRadioItem>
-              ))}
-            </DropdownMenuRadioGroup>
-            <DropdownMenuSeparator />
-          </>
-        ) : null}
-        {access.canUpdate && hasJoined ? (
-          <DropdownMenuItem
-            disabled={isWriting}
-            onSelect={() =>
-              updateMember.mutate({
-                membershipId: member.id,
-                change: { status: isSuspended ? 'active' : 'suspended' },
-              })
-            }
-            data-testid={`member-toggle-status-${member.id}`}
-          >
-            {isSuspended ? t(panels.reactivate) : t(panels.suspend)}
-          </DropdownMenuItem>
-        ) : null}
-        <MemberRowEndItems
-          member={member}
-          access={access}
-          isWriting={isWriting}
-          onResend={(row) => resendInvitation.mutate(row.id)}
-          onRemove={onRemove}
-          onCancelInvitation={onCancelInvitation}
-        />
-      </DropdownMenuContent>
-    </DropdownMenu>
-  );
-}
-
-/** An invited member together with the invitation a cancel acts on. */
-type InvitationTarget = { member: Member; invitation: MemberInvitation };
-
-/** When an invited row's link expires, or that it already has. */
-function InvitationExpiry({
-  memberId,
-  invitation,
-}: {
-  memberId: string;
-  invitation: MemberInvitation;
-}) {
-  const { t } = useTranslation(SETTINGS_NS);
-  const { formatDate } = useLocaleFormat();
-  const panels = SETTINGS_KEYS.panels.members;
-  const expired = isInvitationExpired(invitation);
-  return (
-    <p
-      className={cn(
-        'truncate text-xs',
-        expired ? 'text-destructive' : 'text-muted-foreground',
-      )}
-      data-testid={`member-invite-expiry-${memberId}`}
-    >
-      {expired
-        ? t(panels.inviteExpired)
-        : t(panels.inviteExpires, { date: formatDate(invitation.expiresAt) })}
-    </p>
-  );
-}
-
-/**
- * One member: who they are, their role and status, an invited row's expiry, and
- * the row menu.
- */
-function MemberRow({
-  member,
-  roles,
-  access,
-  onRemove,
-  onCancelInvitation,
-}: {
-  member: Member;
-  roles: readonly RoleSummary[];
-  access: MemberRowAccess;
-  onRemove: (member: Member) => void;
-  onCancelInvitation: (member: Member, invitation: MemberInvitation) => void;
-}) {
-  const invitation = pendingInvitationOf(member);
-  const hasActions = access.canUpdate || access.canDelete;
-  // The main role's name — only for a caller who may read the roles.
-  const mainRoleName = roles.find((role) => role.id === member.roleId)?.name;
-
-  return (
-    <SettingsListRow>
-      {/* A table row's primary cell: the 32px avatar, the name 13px/500, the
-          email under it 11.5px muted. */}
-      <PersonAvatar
-        initials={personInitials(member.name) || '?'}
-        tone="stone"
-        size="cell"
-      />
-      <div className="min-w-0 flex-1">
-        <p dir="auto" className="text-body truncate font-medium">
-          {member.name}
-        </p>
-        {member.email !== member.name ? (
-          <p
-            dir="ltr"
-            className="text-muted-foreground text-caption truncate [text-align:match-parent]"
-          >
-            {member.email}
-          </p>
-        ) : null}
-        {invitation ? (
-          <InvitationExpiry memberId={member.id} invitation={invitation} />
-        ) : null}
-      </div>
-      {mainRoleName ? (
-        <TonePill tone="neutral" size="sm" className="hidden capitalize sm:inline-flex">
-          {mainRoleName}
-        </TonePill>
-      ) : null}
-      <TonePill tone={statusTone(member.status)} size="sm" dot className="capitalize">
-        {member.status}
-      </TonePill>
-      {hasActions && !member.isOwner ? (
-        // One row's menu is its own failure domain - a member with
-        // malformed data must not blank the whole list.
-        <SectionErrorBoundary
-          variant="inline"
-          title={member.name}
-          testId={`member-actions-error-${member.id}`}
-        >
-          <MemberRowActions
-            member={member}
-            roles={roles}
-            access={access}
-            onRemove={onRemove}
-            onCancelInvitation={onCancelInvitation}
-          />
-        </SectionErrorBoundary>
-      ) : null}
-    </SettingsListRow>
-  );
-}
-
-/**
- * Confirms cancelling an invitation. The dismiss button says "Keep invitation":
- * next to "Cancel invitation", a plain "Cancel" reads as a second way to do the
- * same thing.
- */
-function CancelInvitationDialog({
-  target,
-  onClose,
-  onConfirm,
-}: {
-  target: InvitationTarget | null;
-  onClose: () => void;
-  onConfirm: (target: InvitationTarget) => void;
-}) {
-  const { t } = useTranslation(SETTINGS_NS);
-  const panels = SETTINGS_KEYS.panels.members;
-  return (
-    <ConfirmDialog
-      open={target !== null}
-      onOpenChange={(open) => {
-        if (!open) onClose();
-      }}
-      title={t(panels.cancelInviteTitle, { email: target?.member.email ?? '' })}
-      description={t(panels.cancelInviteDescription)}
-      confirmLabel={t(panels.cancelInviteConfirm)}
-      cancelLabel={t(panels.cancelInviteKeep)}
-      destructive
-      onConfirm={() => {
-        if (target) onConfirm(target);
-      }}
-    />
-  );
-}
-
-/**
- * Whether this caller can complete an invite, which takes two grants rather than one.
- *
- * Invite calls `POST /tenancy/organization/memberships`, gated on `membership:create` (team
- * organizations only). The dialog also has to list roles to pick one (`GET .../roles`,
- * `role:read`); without that the picker renders empty and the invite cannot be finished, so
- * offering the trigger would be a dead end.
- */
-function useCanInviteMembers(): boolean {
-  const canCreateMembers = useCan({
+  const list = useMembers();
+  const { roles } = usePlatformRoles();
+  const index = useRoleIndex(roles);
+  const joined = list.rows.filter((member) => member.status !== 'invited');
+  const invited = list.rows.filter((member) => member.status === 'invited');
+  const canCreate = useCan({
     permission: 'membership:create',
     teamOrganizationOnly: true,
   });
   const canReadRoles = useCan({ permission: 'role:read' });
-  return canCreateMembers && canReadRoles;
-}
+  const canInvite = canCreate && canReadRoles;
 
-/** The list area: loading, a retryable error, the empty state, or the members and "Load more". */
-function MembersList({
-  members,
-  roles,
-  isSearching,
-  isStale,
-  access,
-  onRemove,
-  onCancelInvitation,
-}: {
-  members: ReturnType<typeof useMembers>;
-  roles: readonly RoleSummary[];
-  isSearching: boolean;
-  isStale: boolean;
-  access: MemberRowAccess;
-  onRemove: (member: Member) => void;
-  onCancelInvitation: (member: Member, invitation: MemberInvitation) => void;
-}) {
-  const { t } = useTranslation(SETTINGS_NS);
-  const panels = SETTINGS_KEYS.panels.members;
   return (
-    <>
-      {members.isPending ? <MembersLoading /> : null}
-
-      {members.isError ? (
-        <RetryError
-          message={t(panels.loadFailed)}
-          onRetry={members.refetch}
-          isRetrying={members.isFetching}
-        />
-      ) : null}
-
-      {!(members.isPending || members.isError) && members.rows.length === 0 ? (
-        <EmptyState
-          tone="sky"
-          className="pt-8 pb-9"
-          icon={<Users />}
-          title={isSearching ? t(panels.noResults) : t(panels.emptyTitle)}
-          description={isSearching ? '' : t(panels.emptyDescription)}
-        />
-      ) : null}
-
-      {!members.isError && members.rows.length > 0 ? (
-        <>
-          <SettingsList
-            frameClassName={listRefreshClass(isStale)}
-            aria-busy={isStale}
-            data-testid="members-list"
-          >
-            {members.rows.map((member) => (
-              <MemberRow
-                key={member.id}
-                member={member}
-                roles={roles}
-                access={access}
-                onRemove={onRemove}
-                onCancelInvitation={onCancelInvitation}
+    <div data-testid="settings-section-org-members">
+      <SettingsSectionHeader section="members" />
+      <SettingsPageBody>
+        {list.isPending ? <PanelSkeleton testId="members-loading" /> : null}
+        {list.isError ? (
+          <div data-testid="members-error">
+            <RetryError
+              message={t(SETTINGS_KEYS.panels.members.loadFailed)}
+              onRetry={() => {
+                // A failed refetch lands in the query state, which the panel already shows.
+                Promise.resolve(list.refetch()).catch(() => undefined);
+              }}
+              isRetrying={list.isFetching}
+            />
+          </div>
+        ) : null}
+        {list.isSuccess ? (
+          <>
+            <TeamHero joined={joined} waiting={invited.length} keyOf={index.keyOf} />
+            {canInvite ? (
+              <InviteCard
+                existing={new Set(list.rows.map((member) => member.email.toLowerCase()))}
+                idOf={index.idOf}
               />
-            ))}
-          </SettingsList>
-          {members.hasNextPage ? (
-            <div className="flex justify-center">
+            ) : (
+              <SettingsNote>{t(M.readOnly)}</SettingsNote>
+            )}
+            <PeopleCard
+              joined={joined}
+              index={index}
+              pending={
+                invited.length > 0 ? (
+                  <PendingInvites invited={invited} keyOf={index.keyOf} />
+                ) : null
+              }
+            />
+            {list.hasNextPage ? (
               <Button
                 variant="outline"
-                size="sm"
-                onClick={members.fetchNextPage}
-                disabled={members.isFetchingNextPage}
+                className="self-center rounded-md"
+                onClick={() => list.fetchNextPage()}
+                isLoading={list.isFetchingNextPage}
                 data-testid="members-load-more"
               >
-                {t(panels.loadMore)}
+                {t(M.loadMore)}
               </Button>
-            </div>
-          ) : null}
-        </>
-      ) : null}
-    </>
+            ) : null}
+          </>
+        ) : null}
+      </SettingsPageBody>
+    </div>
   );
 }
 
-/**
- * Members panel — the organization's members list ({@link MembersManager}).
- */
-export function OrganizationMembersPanel() {
-  return <MembersManager />;
+function TeamHero({
+  joined,
+  waiting,
+  keyOf,
+}: {
+  joined: readonly Member[];
+  waiting: number;
+  keyOf: RoleIndex['keyOf'];
+}) {
+  const { t } = useTranslation(SETTINGS_NS);
+  const workspace = useWorkspaceName();
+  const counts = countByRole(joined, keyOf);
+  // One segment per person, grouped by role — the bar is proportional without inline sizes.
+  const segments = ROLE_ORDER.flatMap((key) =>
+    Array.from({ length: counts[key] }, (_, i) => ({ key, id: `${key}-${i}` })),
+  );
+  return (
+    <section
+      className="bg-foreground text-background relative overflow-hidden rounded-xl px-6 py-5 max-md:px-4"
+      data-testid="members-hero"
+    >
+      <div className="flex flex-wrap items-center gap-x-5 gap-y-3">
+        <div className="flex ps-3" aria-hidden="true">
+          {joined.slice(0, 5).map((member, i) => (
+            <span
+              key={member.id}
+              className={cn(
+                'border-foreground font-heading -ms-3 inline-flex size-14 items-center justify-center rounded-xl border-3 text-[1.3125rem] font-extrabold max-md:size-12',
+                settingsTileTone(i),
+                i % 2 ? 'rotate-5' : '-rotate-5',
+              )}
+            >
+              {initialsOf(member.name, member.email)}
+            </span>
+          ))}
+        </div>
+        <div className="min-w-0 flex-[1_1_14rem]">
+          <p className="font-heading text-xl font-extrabold tracking-[-0.02em]">
+            {t(M.heroHead, { count: joined.length, workspace })}
+          </p>
+          <p className="text-background/70 mt-1 text-[0.875rem]">
+            {waiting > 0 ? t(M.heroWaiting, { count: waiting }) : t(M.heroNobody)}
+          </p>
+        </div>
+      </div>
+      <div
+        data-slot="pill"
+        aria-hidden="true"
+        className="mt-4 flex h-2.5 gap-0.5 overflow-hidden rounded-full"
+      >
+        {segments.map((segment) => (
+          <span
+            key={segment.id}
+            className={cn(
+              'flex-1 transition-[flex-grow] duration-400',
+              ROLE_BAR[segment.key],
+            )}
+          />
+        ))}
+      </div>
+      <ul className="mt-2.5 flex flex-wrap gap-x-4 gap-y-1 text-[0.8125rem]">
+        {ROLE_ORDER.filter((key) => counts[key] > 0).map((key) => (
+          <li key={key} className="inline-flex items-center gap-1.5">
+            <span
+              aria-hidden="true"
+              className={cn('size-2.5 rounded-full', ROLE_BAR[key])}
+            />
+            {t(ROLE_LEGEND[key], { count: counts[key] })}
+          </li>
+        ))}
+      </ul>
+    </section>
+  );
 }
 
-/**
- * The active organization's people. Lists members with their main role (for a
- * caller who may read roles) and status. Edits need `membership:update`;
- * removal needs `membership:delete` (team organizations only) and goes through
- * an undo-capable deferred commit. An invited row shows when its invitation
- * expires; `membership:update` resends it, `membership:delete` cancels it —
- * through the same confirm + undo flow as removal.
- */
-function MembersManager() {
+/** One segmented role control (H:7693): Admin / Editor / Viewer with their icons. */
+function RoleSegment({
+  value,
+  onPick,
+  label,
+  big = false,
+  testId,
+}: {
+  value: RoleKey | null;
+  onPick: (key: RoleKey) => void;
+  label: string;
+  big?: boolean;
+  testId: string;
+}) {
   const { t } = useTranslation(SETTINGS_NS);
-  const [search, setSearch] = useState('');
-  const [sort, setSort] = useState<OrgListSortPreset>(DEFAULT_ORG_LIST_SORT);
-  const { debounced: debouncedSearch, isPending: isSearchPending } =
-    useDebouncedSearch(search);
-  const sortParams = orgListSortToParams(sort);
-  const members = useMembers({
-    q: debouncedSearch || undefined,
-    ...sortParams,
-  });
+  return (
+    <fieldset
+      aria-label={label}
+      className={cn(
+        'm-0 min-w-auto border-0 p-0',
+        'bg-card border-border inline-flex gap-0.5 rounded-md border p-0.5',
+        big &&
+          'max-md:flex max-md:w-full max-md:[&>button]:flex-1 max-md:[&>button]:justify-center',
+      )}
+      data-testid={testId}
+    >
+      {ASSIGNABLE_ROLES.map((key) => {
+        const on = value === key;
+        const look = roleLook(key);
+        const Icon = look.icon;
+        return (
+          <button
+            key={key}
+            type="button"
+            aria-pressed={on}
+            onClick={() => !on && onPick(key)}
+            data-testid={`${testId}-${key}`}
+            className={cn(
+              'inline-flex min-h-8 items-center gap-1.5 rounded-sm text-[0.8125rem] whitespace-nowrap transition-colors max-md:min-h-10',
+              big ? 'px-3' : 'px-2',
+              on
+                ? cn(settingsTileTone(look.tone), 'font-bold')
+                : 'text-muted-foreground hover:text-foreground font-semibold',
+            )}
+          >
+            <Icon className="size-3.25" aria-hidden />
+            {t(ROLE_LABEL[key])}
+          </button>
+        );
+      })}
+    </fieldset>
+  );
+}
+
+function inviteError(t: TFunction, check: InviteCheck | null) {
+  if (!check) return null;
+  if (check.kind === 'invalid') {
+    return t(M.invalid, { count: check.emails.length, emails: check.emails.join(', ') });
+  }
+  if (check.kind === 'taken') {
+    return t(M.taken, { count: check.emails.length, emails: check.emails.join(', ') });
+  }
+  if (check.kind === 'tooMany') return t(M.tooMany, { max: check.max });
+  return null;
+}
+
+function InviteCard({
+  existing,
+  idOf,
+}: {
+  existing: ReadonlySet<string>;
+  idOf: RoleIndex['idOf'];
+}) {
+  const { t } = useTranslation(SETTINGS_NS);
+  const invite = useInviteMember({ suppressSuccessToast: true, notifyOnError: false });
+  const [draft, setDraft] = useState('');
+  const [role, setRole] = useState<RoleKey>('editor');
+  const [check, setCheck] = useState<InviteCheck | null>(null);
+  const [sending, setSending] = useState(false);
+  const count = new Set(parseInviteEmails(draft)).size;
+  const error = inviteError(t, check);
+
+  const send = async () => {
+    const result = checkInvite(draft, existing);
+    setCheck(result);
+    const roleId = idOf(role);
+    if (result.kind !== 'ok' || !roleId || sending) return;
+    setSending(true);
+    const failed: string[] = [];
+    // One email per request through the shared invite (its idempotency key per call).
+    for (const email of result.emails) {
+      try {
+        await invite.mutateAsync({ email, roleIds: [roleId] });
+      } catch {
+        failed.push(email);
+      }
+    }
+    setSending(false);
+    const sent = result.emails.length - failed.length;
+    if (failed.length > 0) notify.error(t(M.someFailed, { emails: failed.join(', ') }));
+    if (sent === 1 && failed.length === 0) {
+      notify.success(t(M.sentOne, { email: result.emails[0] }));
+    } else if (sent > 0) {
+      notify.success(t(M.sentMany, { count: sent }));
+    }
+    setDraft(failed.join(', '));
+    setCheck(null);
+  };
+
+  return (
+    <SettingsPageSection
+      title={t(M.inviteTitle)}
+      description={t(M.inviteDescription)}
+      data-testid="members-invite"
+    >
+      <form
+        className="mt-3.5 flex flex-col gap-3"
+        onSubmit={(event) => {
+          event.preventDefault();
+          void send();
+        }}
+      >
+        <label htmlFor="members-invite-emails" className="sr-only">
+          {t(M.inviteLabel)}
+        </label>
+        <div className="flex flex-wrap gap-2.5">
+          <Input
+            id="members-invite-emails"
+            type="text"
+            inputMode="email"
+            autoComplete="off"
+            dir="ltr"
+            value={draft}
+            placeholder={t(M.invitePlaceholder)}
+            onChange={(event) => {
+              setDraft(event.target.value);
+              setCheck(null);
+            }}
+            aria-invalid={error !== null}
+            aria-describedby="members-invite-hint"
+            className="min-h-10 flex-[1_1_16rem]"
+            data-testid="members-invite-emails"
+          />
+          {/* Emails, the role and Send share one row, wrapping on narrow widths, as the design draws it. */}
+          <RoleSegment
+            value={role}
+            onPick={setRole}
+            label={t(M.inviteRoleLabel)}
+            big
+            testId="members-invite-role"
+          />
+          <Button
+            type="submit"
+            className="min-h-10 rounded-md max-md:w-full"
+            disabled={count === 0}
+            isLoading={sending}
+            data-testid="members-invite-send"
+          >
+            {sending ? null : <Send data-icon="inline-start" />}
+            {t(M.send, { count: Math.max(count, 1) })}
+          </Button>
+        </div>
+        <p
+          id="members-invite-hint"
+          aria-live="polite"
+          className={cn(
+            'text-[0.8125rem]',
+            error ? 'text-destructive' : 'text-muted-foreground',
+          )}
+        >
+          {error ?? t(ROLE_HINT[role] ?? M.hintEditor)}
+        </p>
+      </form>
+    </SettingsPageSection>
+  );
+}
+
+function PeopleCard({
+  joined,
+  index,
+  pending,
+}: {
+  joined: readonly Member[];
+  index: RoleIndex;
+  /** "Waiting to join", inside the same card as the design draws it. */
+  pending: ReactNode;
+}) {
+  const { t } = useTranslation(SETTINGS_NS);
+  const [filter, setFilter] = useState<RoleFilter>('all');
+  const [query, setQuery] = useState('');
+  const counts = countByRole(joined, index.keyOf);
+  const shown = filterPeople(joined, filter, query, index.keyOf);
+  const chips: { key: RoleFilter; label: string; count: number; icon?: AppIcon }[] = [
+    { key: 'all', label: t(M.all), count: joined.length },
+    ...ROLE_ORDER.map((key) => ({
+      key,
+      label: t(ROLE_LABEL[key]),
+      count: counts[key],
+      icon: roleLook(key).icon,
+    })),
+  ];
+  const emptyText = query.trim()
+    ? t(M.emptyQuery, { query: query.trim() })
+    : t(M.emptyRole);
+
+  return (
+    <SettingsPageSection aria-label={t(M.listTitle)} data-testid="members-list">
+      <div className="flex flex-wrap items-center gap-2">
+        <fieldset
+          aria-label={t(M.filterLabel)}
+          // One row that scrolls sideways on a phone (H:1571); from md it shrinks and
+          // wraps its own chips so the search stays on the same line (md: filters left,
+          // search flex 1 1 150px, min 140px).
+          className="m-0 flex min-w-0 flex-[0_1_auto] flex-wrap gap-1.5 border-0 p-0 max-md:-mx-4 max-md:w-[calc(100%+2rem)] max-md:[scrollbar-width:none] max-md:flex-nowrap max-md:overflow-x-auto max-md:px-4"
+        >
+          {chips.map((chip) => {
+            const on = chip.key === filter;
+            const ChipIcon = chip.icon;
+            return (
+              <button
+                key={chip.key}
+                type="button"
+                aria-pressed={on}
+                data-slot="pill"
+                onClick={() => setFilter(chip.key)}
+                data-testid={`members-filter-${chip.key}`}
+                className={cn(
+                  'inline-flex min-h-8 items-center gap-1.5 rounded-full border-[1.5px] px-3 text-[0.8125rem] font-semibold whitespace-nowrap',
+                  on
+                    ? 'border-primary bg-primary text-primary-foreground'
+                    : 'border-border hover:bg-muted',
+                )}
+              >
+                {ChipIcon ? <ChipIcon className="size-3.25" aria-hidden /> : null}
+                {chip.label}
+                <span
+                  data-slot="pill"
+                  className={cn(
+                    'min-w-5 rounded-full px-1 text-center font-mono text-[0.6875rem] leading-4.5',
+                    on ? 'bg-primary-foreground/20' : 'bg-muted text-muted-foreground',
+                  )}
+                >
+                  {chip.count}
+                </span>
+              </button>
+            );
+          })}
+        </fieldset>
+        <div className="relative ms-auto min-w-35 flex-[1_1_9.375rem] max-md:flex-[1_1_100%] md:max-w-60">
+          <Search
+            className="text-muted-foreground pointer-events-none absolute start-3 top-1/2 size-4 -translate-y-1/2"
+            aria-hidden
+          />
+          <Input
+            type="search"
+            value={query}
+            onChange={(event) => setQuery(event.target.value)}
+            placeholder={t(M.searchLabel)}
+            aria-label={t(M.searchLabel)}
+            className="min-h-10 ps-9"
+            data-testid="members-search"
+          />
+        </div>
+      </div>
+      {shown.length === 0 ? (
+        <SettingsEmpty data-testid="members-empty">{emptyText}</SettingsEmpty>
+      ) : (
+        <ul className="mt-2">
+          {shown.map((member, i) => (
+            <PersonRow key={member.id} member={member} index={index} position={i} />
+          ))}
+        </ul>
+      )}
+      {pending}
+    </SettingsPageSection>
+  );
+}
+
+function PersonRow({
+  member,
+  index,
+  position,
+}: {
+  member: Member;
+  index: RoleIndex;
+  position: number;
+}) {
+  const { t } = useTranslation(SETTINGS_NS);
+  const { formatDate } = useLocaleFormat();
+  const { data: meContext } = useMeContext();
+  const update = useUpdateMember({ suppressSuccessToast: true });
+  const remove = useRemoveMember({ suppressSuccessToast: true });
   const canUpdate = useCan({ permission: 'membership:update' });
   const canDelete = useCan({
     permission: 'membership:delete',
     teamOrganizationOnly: true,
   });
-  const access: MemberRowAccess = { canUpdate, canDelete };
-  const canInvite = useCanInviteMembers();
-  // The role names and the picker's choices — nothing for a caller without `role:read`.
-  const { roles } = usePlatformRoles();
-  /**
-   * `useCan` is synchronous and the guard chain fills the permission set a beat
-   * after this panel first renders, so a `false` here can mean "not yet". A
-   * disabled placeholder of the same size holds the slot instead of leaving a
-   * gap that fills itself a moment later (SET-23).
-   */
-  const accessResolved = useAccessResolved();
-  /**
-   * The undo toast owns the whole message sequence for a deferred removal
-   * ("Removing Jo…" → "Member removed"), so the mutation must stay quiet —
-   * otherwise one removal is confirmed twice, five seconds apart (SET-7).
-   */
-  const removeMember = useRemoveMember({ suppressSuccessToast: true });
-  const organizationId = useOrganizationStore((s) => s.organizationId);
-  /**
-   * Removal runs through the shared row-removal hook rather than the raw
-   * `notifyDeferredCommit`: the row has to leave the list at SCHEDULE time (the
-   * mutation's own optimistic patch is five seconds away, so the toast used to
-   * say "Removing Jo…" while Jo sat in the table), undo and a failed write both
-   * have to put that row back, and an unmount inside the undo window has to
-   * cancel the pending write instead of leaking a timer at a dead panel.
-   */
-  const scheduleRemoval = useDeferredRowRemoval<Member>(
-    orgQueryKeys.members(organizationId),
-  );
-  const [toRemove, setToRemove] = useState<Member | null>(null);
-  // Same contract as removal: the undo toast owns the messages (SET-7).
-  const revokeInvitation = useRevokeInvitation({ suppressSuccessToast: true });
-  const [toCancel, setToCancel] = useState<InvitationTarget | null>(null);
+  const [confirmOpen, setConfirmOpen] = useState(false);
+  const key = index.keyOf(member);
+  const isYou = member.userId === meContext?.user.id;
+  const editable = !member.isOwner && !isYou;
+  let lockNote: string | null = null;
+  if (isYou) lockNote = t(M.lockSelf);
+  else if (member.isOwner) lockNote = t(M.lockOwner);
 
-  const panels = SETTINGS_KEYS.panels.members;
-  const isSearching = debouncedSearch.length > 0;
-  const isStale = isListStale(members.isRefreshing, isSearchPending);
+  /** Puts the member's roles back as they were before a change (the toast's Undo). */
+  const restoreRoles = (previous: typeof member.roleIds) =>
+    update.mutate(
+      { membershipId: member.id, change: { roleIds: previous } },
+      { onSuccess: () => notify.info(t(M.changeUndone)) },
+    );
+
+  const setRole = (next: RoleKey) => {
+    const roleId = index.idOf(next);
+    if (!roleId) return;
+    const previous = member.roleIds;
+    update.mutate(
+      { membershipId: member.id, change: { roleIds: [roleId] } },
+      {
+        onSuccess: () =>
+          notify.undo(
+            t(M.roleChanged, { name: member.name, role: t(ROLE_LABEL[next]) }),
+            { onUndo: () => restoreRoles(previous) },
+          ),
+      },
+    );
+  };
+
+  const look = roleLook(key);
+  return (
+    <li
+      className={cn(
+        'flex flex-wrap items-center gap-x-3 gap-y-2.5 py-3.5',
+        position > 0 && 'border-muted border-t',
+      )}
+      data-testid="members-row"
+    >
+      <span
+        aria-hidden="true"
+        className={cn(
+          'font-heading inline-flex size-10 shrink-0 items-center justify-center rounded-lg text-[0.875rem] font-extrabold',
+          settingsTileTone(position + 1),
+          position % 2 ? 'rotate-4' : '-rotate-5',
+        )}
+      >
+        {initialsOf(member.name, member.email)}
+      </span>
+      <span className="flex min-w-0 flex-[1_1_12rem] flex-col">
+        <span className="flex flex-wrap items-center gap-1.5">
+          <span dir="auto" className="truncate text-[0.9375rem] font-semibold">
+            {member.name}
+          </span>
+          {member.isOwner ? (
+            <SettingsTag tone={settingsTileTone(look.tone)} icon={look.icon}>
+              {t(M.roleOwner)}
+            </SettingsTag>
+          ) : null}
+          {isYou ? <SettingsTag>{t(M.you)}</SettingsTag> : null}
+        </span>
+        <span className="text-muted-foreground truncate text-[0.8125rem]">
+          <span dir="ltr">{member.email}</span>
+          {member.joinedAt
+            ? ` · ${t(M.joined, { date: formatDate(member.joinedAt, { dateStyle: 'medium' }) })}`
+            : null}
+        </span>
+      </span>
+      <PersonActions
+        member={member}
+        roleKey={key}
+        editable={editable}
+        canUpdate={canUpdate}
+        canDelete={canDelete}
+        lockNote={lockNote}
+        onRole={setRole}
+        onRemove={() => setConfirmOpen(true)}
+      />
+      <SettingsConfirm
+        open={confirmOpen}
+        onOpenChange={setConfirmOpen}
+        title={t(M.removeTitle, { name: member.name })}
+        body={t(M.removeBody)}
+        primaryLabel={t(M.remove)}
+        danger
+        onPrimary={async () => {
+          await remove.mutateAsync({ membershipId: member.id, reason: 'not_needed' });
+          setConfirmOpen(false);
+          notify.success(t(M.removed, { name: member.name }));
+        }}
+        secondaryLabel={t(M.cancel)}
+        testId="members-remove-confirm"
+      />
+    </li>
+  );
+}
+
+/** A row's end: the role segment and Remove, the lock note, or the read-only role. */
+function PersonActions({
+  member,
+  roleKey,
+  editable,
+  canUpdate,
+  canDelete,
+  lockNote,
+  onRole,
+  onRemove,
+}: {
+  member: Member;
+  roleKey: RoleKey | null;
+  editable: boolean;
+  canUpdate: boolean;
+  canDelete: boolean;
+  lockNote: string | null;
+  onRole: (key: RoleKey) => void;
+  onRemove: () => void;
+}) {
+  const { t } = useTranslation(SETTINGS_NS);
+  const look = roleLook(roleKey);
+  return (
+    <>
+      {editable && canUpdate ? (
+        <div className="flex flex-wrap items-center gap-2 max-md:ps-13">
+          <RoleSegment
+            value={roleKey}
+            onPick={onRole}
+            label={t(M.roleFor, { name: member.name })}
+            testId={`members-role-${member.id}`}
+          />
+          {canDelete ? (
+            <Button
+              variant="outline"
+              className={DANGER_ACTION_CLASS}
+              aria-label={t(M.removeAria, { name: member.name })}
+              onClick={onRemove}
+              data-testid={`members-remove-${member.id}`}
+            >
+              {t(M.remove)}
+            </Button>
+          ) : null}
+        </div>
+      ) : null}
+      {lockNote ? (
+        <span className="text-muted-foreground inline-flex items-center gap-1.5 text-[0.8125rem] max-md:ps-13">
+          <Lock className="size-3.5" aria-hidden />
+          {lockNote}
+        </span>
+      ) : null}
+      {!editable || canUpdate ? null : (
+        <SettingsTag tone={settingsTileTone(look.tone)} icon={look.icon}>
+          {roleKey ? t(ROLE_LABEL[roleKey]) : ''}
+        </SettingsTag>
+      )}
+    </>
+  );
+}
+
+function PendingInvites({
+  invited,
+  keyOf,
+}: {
+  invited: readonly Member[];
+  keyOf: RoleIndex['keyOf'];
+}) {
+  const { t } = useTranslation(SETTINGS_NS);
+  const { formatDate } = useLocaleFormat();
+  const resend = useResendInvitation();
+  const revoke = useRevokeInvitation();
+  // Each its own meepzo-be code: resending is `membership:update` (an expired link too —
+  // meepzo-be sends a fresh one), cancelling is `membership:delete`.
+  const canResend = useCan({ permission: 'membership:update' });
+  const canCancel = useCan({
+    permission: 'membership:delete',
+    teamOrganizationOnly: true,
+  });
+  const [cancelling, setCancelling] = useState<Member | null>(null);
+
+  /** An expired link says so — a resend sends a fresh one (meepzo-be T11). */
+  const inviteExpiryText = (invitation: NonNullable<Member['invitation']>) =>
+    isInvitationExpired(invitation)
+      ? t(SETTINGS_KEYS.panels.members.inviteExpired)
+      : t(M.pendingSub, {
+          date: formatDate(invitation.expiresAt, { dateStyle: 'medium' }),
+        });
 
   return (
-    <section className="flex flex-col gap-4" data-testid="settings-organization-members">
-      <SettingsSectionHeader section="members" />
-
-      <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
-        <OrgListControls
-          search={search}
-          onSearchChange={setSearch}
-          sort={sort}
-          onSortChange={setSort}
-          searchPlaceholder={t(panels.searchPlaceholder)}
-          searchTestId="members-search"
-          sortTestId="members-sort"
-        />
-        {accessResolved ? null : (
-          <Button size="sm" disabled data-testid="invite-member-pending">
-            <UserPlus className="size-4" />
-            {t(panels.invite)}
-          </Button>
-        )}
-        {accessResolved && canInvite ? <InviteMemberDialog /> : null}
-      </div>
-
-      <MembersList
-        members={members}
-        roles={roles}
-        isSearching={isSearching}
-        isStale={isStale}
-        access={access}
-        onRemove={setToRemove}
-        onCancelInvitation={(row, invitation) => setToCancel({ member: row, invitation })}
-      />
-
-      <ConfirmDialog
-        open={toRemove !== null}
-        onOpenChange={(open) => {
-          if (!open) setToRemove(null);
-        }}
-        title={t(panels.removeTitle, {
-          name: toRemove?.name ?? t(panels.memberFallback),
+    <section
+      aria-labelledby="members-pending-head"
+      className="border-muted mt-2 border-t pt-4"
+      data-testid="members-pending"
+    >
+      <h3
+        id="members-pending-head"
+        className="text-muted-foreground mb-2.5 font-mono text-[0.75rem] tracking-[0.08em] uppercase"
+      >
+        {t(M.pendingHead, { count: invited.length })}
+      </h3>
+      <ul className="flex flex-col gap-2.5">
+        {invited.map((member) => {
+          const look = roleLook(keyOf(member));
+          const key = keyOf(member);
+          return (
+            <li
+              key={member.id}
+              className="border-border flex flex-wrap items-center gap-x-3 gap-y-2.5 rounded-xl border-[1.5px] border-dashed px-4 py-3"
+              data-testid="members-pending-row"
+            >
+              <span className="bg-muted text-muted-foreground inline-flex size-9 shrink-0 items-center justify-center rounded-md">
+                <Mail className="size-4.25" aria-hidden />
+              </span>
+              <span className="flex min-w-0 flex-[1_1_12rem] flex-col">
+                <span className="flex flex-wrap items-center gap-1.5">
+                  <span dir="ltr" className="truncate text-[0.9375rem] font-semibold">
+                    {member.email}
+                  </span>
+                  {key ? (
+                    <SettingsTag tone={settingsTileTone(look.tone)} icon={look.icon}>
+                      {t(ROLE_LABEL[key])}
+                    </SettingsTag>
+                  ) : null}
+                </span>
+                {member.invitation ? (
+                  <span
+                    className={cn(
+                      'text-[0.8125rem]',
+                      isInvitationExpired(member.invitation)
+                        ? 'text-destructive'
+                        : 'text-muted-foreground',
+                    )}
+                    data-testid={`members-invite-expiry-${member.id}`}
+                  >
+                    {inviteExpiryText(member.invitation)}
+                  </span>
+                ) : null}
+              </span>
+              {canResend || canCancel ? (
+                <span className="flex gap-2 max-md:w-full max-md:ps-12">
+                  {canResend ? (
+                    <Button
+                      variant="outline"
+                      className={ACTION_CLASS}
+                      aria-label={t(M.resendAria, { email: member.email })}
+                      onClick={() => resend.mutate(member.id)}
+                      data-testid={`members-resend-${member.id}`}
+                    >
+                      {t(M.resend)}
+                    </Button>
+                  ) : null}
+                  {canCancel ? (
+                    <Button
+                      variant="outline"
+                      className={DANGER_ACTION_CLASS}
+                      aria-label={t(M.cancelInviteAria, { email: member.email })}
+                      onClick={() => setCancelling(member)}
+                      data-testid={`members-cancel-invite-${member.id}`}
+                    >
+                      {t(M.cancelInvite)}
+                    </Button>
+                  ) : null}
+                </span>
+              ) : null}
+            </li>
+          );
         })}
-        description={t(panels.removeDescription)}
-        confirmLabel={t(panels.removeConfirm)}
-        destructive
-        onConfirm={() => {
-          if (!toRemove) return;
-          const member = toRemove;
-          setToRemove(null);
-          scheduleRemoval({
-            id: member.id,
-            pendingMessage: t(panels.removePending, { name: member.name }),
-            // The copy the mutation would have toasted, handed to the undo
-            // toast so the whole sequence lands on one toast id.
-            committedMessage: i18n.t(ERRORS_KEYS.frontend.hooks.members.removeSuccess, {
-              ns: ERRORS_NS,
-            }),
-            toastId: `remove-member-${member.id}`,
-            // `mutateAsync`, never `mutate`: the deferred commit has to AWAIT
-            // the DELETE. `mutate` returns void, so the toast reported success
-            // before the request landed and a rejection could never reach
-            // `onCommitError` — the row stayed gone after a failed delete.
-            // Settings asks no reason: a removal here is "not needed" (`not_needed` is the default reason).
-            commit: () =>
-              removeMember.mutateAsync({ membershipId: member.id, reason: 'not_needed' }),
-          });
+      </ul>
+      <SettingsConfirm
+        open={cancelling !== null}
+        onOpenChange={(open) => !open && setCancelling(null)}
+        title={t(M.cancelInviteTitle, { email: cancelling?.email ?? '' })}
+        body={t(M.cancelInviteBody)}
+        primaryLabel={t(M.cancelInviteConfirm)}
+        danger
+        onPrimary={async () => {
+          if (!cancelling) return;
+          await revoke.mutateAsync(cancelling.id);
+          setCancelling(null);
         }}
-      />
-
-      <CancelInvitationDialog
-        target={toCancel}
-        onClose={() => setToCancel(null)}
-        onConfirm={({ member }) => {
-          setToCancel(null);
-          // The row leaves now and comes back on undo or a failed revoke, exactly
-          // as a removal does. The write is the invited membership's invitation
-          // revoke, which meepzo-be pairs with ending that membership.
-          scheduleRemoval({
-            id: member.id,
-            pendingMessage: t(panels.cancelInvitePending, { email: member.email }),
-            committedMessage: i18n.t(
-              ERRORS_KEYS.frontend.hooks.invitations.cancelSuccess,
-              {
-                ns: ERRORS_NS,
-              },
-            ),
-            toastId: `cancel-invite-${member.id}`,
-            commit: () => revokeInvitation.mutateAsync(member.id),
-          });
-        }}
+        secondaryLabel={t(M.keepInvite)}
+        testId="members-cancel-invite-confirm"
       />
     </section>
   );

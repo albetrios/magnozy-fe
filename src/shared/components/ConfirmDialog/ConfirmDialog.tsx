@@ -1,13 +1,16 @@
-import { type ReactNode, type RefObject, useRef, useState } from 'react';
+import { type ReactNode, type RefObject, useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
 import { Button } from '@/shared/components/ui/button.tsx';
+import { markOpenFocus } from '@/shared/components/ui/initial-focus.ts';
+import type { AppIcon } from '@/shared/icons/index.ts';
 
 import {
   CONFIRM_BUTTON_CLASS,
   CONFIRM_KEYS,
   CONFIRM_NS,
   CONFIRM_TEST_IDS,
+  type ConfirmIconTone,
   type ConfirmLayout,
 } from './confirm-dialog.constants.ts';
 import { ConfirmPanel } from './confirm-panel.tsx';
@@ -31,6 +34,10 @@ export interface PlainConfirmDialogProps {
   destructive?: boolean;
   /** The surface's own test ids; `confirm-dialog` / `-cancel` / `-accept` otherwise. */
   testIds?: ConfirmTestIds;
+  /** The design's sticker above the title (H:2920). */
+  icon?: AppIcon;
+  /** The sticker's pastel; blush by default. */
+  iconTone?: ConfirmIconTone;
   /** Absent here: setting it switches to the reason confirm. */
   reason?: never;
   /** Runs on confirm. If it resolves the dialog closes; if it throws it stays
@@ -50,8 +57,10 @@ interface PlainConfirmFooterOptions {
   busy: boolean;
   destructive: boolean;
   testIds: ConfirmTestIds | undefined;
-  /** "Cancel" — the initial focus. */
+  /** "Cancel" — the initial focus of a destructive confirm. */
   cancelRef: RefObject<HTMLButtonElement | null>;
+  /** The action — the initial focus of any other confirm. */
+  acceptRef: RefObject<HTMLButtonElement | null>;
   cancelLabel: string;
   confirmLabel: string;
   onCancel: () => void;
@@ -66,6 +75,7 @@ function plainConfirmFooter(
     destructive,
     testIds,
     cancelRef,
+    acceptRef,
     cancelLabel,
     confirmLabel,
     onCancel,
@@ -86,6 +96,7 @@ function plainConfirmFooter(
         {cancelLabel}
       </Button>
       <Button
+        ref={acceptRef}
         type="button"
         variant={destructive ? 'destructive' : 'default'}
         onClick={onConfirm}
@@ -102,8 +113,9 @@ function plainConfirmFooter(
 
 /**
  * The plain confirm in the confirm frame: title, optional description, Cancel
- * and the action. Cancel takes the initial focus; on close focus goes back to
- * whatever was focused when it opened.
+ * and the action. As the design's focus manager does, a destructive confirm
+ * opens on the safe choice (Cancel) and any other on its action; on close focus
+ * goes back to whatever was focused when it opened.
  */
 function PlainConfirmDialog({
   open,
@@ -114,6 +126,8 @@ function PlainConfirmDialog({
   cancelLabel,
   destructive = false,
   testIds,
+  icon,
+  iconTone,
   onConfirm,
 }: Omit<PlainConfirmDialogProps, 'reason'>) {
   const { t } = useTranslation(CONFIRM_NS);
@@ -121,8 +135,28 @@ function PlainConfirmDialog({
   // `busy` lands a render late; the ref drops a second click inside that frame.
   const busyRef = useRef(false);
   const cancelRef = useRef<HTMLButtonElement>(null);
+  const acceptRef = useRef<HTMLButtonElement>(null);
 
-  // Every exit — Cancel, ×, the backdrop, Esc — is held while the write runs.
+  // A confirm that turns into the next one while it stays open (go live answered "can't go
+  // live yet") is a new confirm to the user: once the write settles, its initial focus moves
+  // to the new action and rings it (D174), as a fresh open would. Radix fires no second
+  // open-autofocus, and the action it had focused was disabled while busy.
+  const shownTitleRef = useRef<string | null>(null);
+  useEffect(() => {
+    if (!open) {
+      shownTitleRef.current = null;
+      return;
+    }
+    if (busy) return;
+    const previous = shownTitleRef.current;
+    shownTitleRef.current = title;
+    if (previous === null || previous === title) return;
+    const target = (destructive ? cancelRef : acceptRef).current;
+    markOpenFocus(target);
+    target?.focus({ preventScroll: true });
+  }, [open, busy, title, destructive]);
+
+  // Every exit — Cancel, the backdrop, Esc, a drag — is held while the write runs.
   const dismiss = () => {
     if (!busyRef.current) onOpenChange(false);
   };
@@ -150,21 +184,25 @@ function PlainConfirmDialog({
       title={title}
       description={
         description ? (
-          <div className="text-body text-muted-foreground-strong text-pretty">
+          <div className="text-muted-foreground text-[0.9375rem] leading-relaxed text-pretty">
             {description}
           </div>
         ) : (
           <div className="sr-only">{t(CONFIRM_KEYS.fallbackDescription)}</div>
         )
       }
-      initialFocusRef={cancelRef}
+      initialFocusRef={destructive ? cancelRef : acceptRef}
       testId={testIds?.dialog ?? CONFIRM_TEST_IDS.dialog}
+      icon={icon}
+      iconTone={iconTone}
+      stacked={destructive}
       footer={(layout) =>
         plainConfirmFooter(layout, {
           busy,
           destructive,
           testIds,
           cancelRef,
+          acceptRef,
           cancelLabel: cancelLabel ?? t(CONFIRM_KEYS.cancel),
           confirmLabel: confirmLabel ?? t(CONFIRM_KEYS.accept),
           onCancel: dismiss,

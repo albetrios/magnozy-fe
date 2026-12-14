@@ -14,7 +14,7 @@ describe('Drawer (bottom sheet)', () => {
     );
     const sheet = screen.getByTestId('sheet');
     // `!`: vaul's own unlayered 500ms slide would win otherwise (feat-payment-celebration D14).
-    expect(sheet.className).toContain('data-[state=open]:animate-sheet-up!');
+    expect(sheet.className).toContain('data-[state=open]:animate-sheet-up-vaul!');
     expect(sheet.className).toContain('data-[state=closed]:animate-none!');
     const scrim = document.querySelector('[data-slot="drawer-overlay"]');
     expect(scrim?.className).toContain('data-[state=open]:animate-backdrop-in!');

@@ -21,6 +21,7 @@ vi.mock('@/shared/notify/index.ts', () => ({
 
 const PASSKEY = {
   id: 'pk_1',
+  name: null,
   synced: true,
   createdAt: '2026-02-10T10:00:00.000Z',
   lastUsedAt: null,
@@ -49,11 +50,18 @@ describe('usePasskeys', () => {
 });
 
 describe('useRegisterPasskey', () => {
-  it('registers a passkey — no name: meepzo-be stores none (AUTH-03)', async () => {
+  it('registers a passkey under the name the owner gave it (L40)', async () => {
     const { result } = renderHook(() => useRegisterPasskey(), { wrapper });
-    await result.current.mutateAsync();
+    await result.current.mutateAsync('Work laptop');
     expect(registerMock).toHaveBeenCalledOnce();
-    expect(registerMock).toHaveBeenCalledWith();
+    expect(registerMock).toHaveBeenCalledWith('Work laptop');
+  });
+
+  it('registers without a name, leaving meepzo-be to name it from the browser text', async () => {
+    const { result } = renderHook(() => useRegisterPasskey(), { wrapper });
+    await result.current.mutateAsync(undefined);
+    expect(registerMock).toHaveBeenCalledOnce();
+    expect(registerMock).toHaveBeenCalledWith(undefined);
   });
 });
 

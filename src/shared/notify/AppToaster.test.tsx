@@ -23,11 +23,11 @@ import { AppToaster } from './AppToaster.tsx';
 import { notify } from './notify.ts';
 
 /**
- * The toast stack's bottom edge: 16px over the phone's bottom stack — the tab
- * bar, a notice pill, a floating "New" (`index.css`, D30) — and the safe area.
+ * The toast stack's bottom edge: 96px (clear of the phone dock), plus a pinned
+ * action bar's height, plus the safe area (launch KICKOFF §3.5).
  */
 const BOTTOM_EDGE =
-  'calc(1rem + var(--floating-bottom-offset, 0rem) + var(--floating-notice-height, 0rem) + var(--floating-fab-height, 0rem) + env(safe-area-inset-bottom, 0rem))';
+  'calc(6rem + var(--floating-action-bar-height, 0rem) + env(safe-area-inset-bottom, 0rem))';
 const squash = (value: string) => value.replaceAll(/\s+/g, '');
 
 afterEach(() => {
@@ -97,9 +97,9 @@ describe('AppToaster', () => {
       expect(toasterMock).toHaveBeenCalledWith(
         expect.objectContaining({
           position: 'bottom-center',
-          // The platform keeps a stack of four; a toast that names no lifetime gets 5.2s.
+          // The platform keeps a stack of four; a toast that names no lifetime gets 2.2s.
           visibleToasts: 4,
-          duration: 5200,
+          duration: 2200,
           offset: { bottom: BOTTOM_EDGE },
           mobileOffset: { bottom: BOTTOM_EDGE, left: '0.75rem', right: '0.75rem' },
         }),

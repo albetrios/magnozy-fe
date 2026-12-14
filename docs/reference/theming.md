@@ -41,8 +41,8 @@ The app's extra semantic tokens — `success` / `warning` / `info` (+ foreground
 
 ## The one look, and the mode
 
-The app wears **one look** — the launch's **Meepzo Zinc Pastel** — in two modes. The
-look is the `[data-theme='meepzo-zinc-pastel']` blocks in `src/index.css` over the base
+The app wears **one look** — the launch's **Meepzo Aubergine Pastel** — in two modes. The
+look is the `[data-theme='meepzo-aubergine-pastel']` blocks in `src/index.css` over the base
 `@theme` tokens; the mode is the `.dark` class. They are independent: the mode is the
 user's (Light · Dark · System, from the Account menu's pills, the Appearance drawer's
 Mode card and the signed-out header's toggle), the look is not.
@@ -54,7 +54,7 @@ fonts, radius, shape language, type scale, density, menu style, icon weight, col
 library, content width — were retired with it. The Appearance drawer keeps the mode
 and the device's language, text direction, date-time and number preferences.
 
-- **`src/shared/theme/presets.ts`** — `THEME_ID` (`meepzo-zinc-pastel`) and
+- **`src/shared/theme/presets.ts`** — `THEME_ID` (`meepzo-aubergine-pastel`) and
   `applyTheme()`, which puts `data-theme` on `<html>`.
 - **`src/shared/store/useThemeStore/`** — the mode alone, persisted on the device
   (`theme-preference`). Persist **v8** retires the studio: the migration keeps the mode
@@ -83,7 +83,7 @@ until a reload. The splash paints from `index.html`'s zero-specificity `:where(h
 fallbacks (the look's own values) and the stylesheet's blocks once it has loaded.
 `src/lib/i18n/locale-init.drift.test.ts` pins both halves of the boot script's contract.
 
-## The look: Meepzo Zinc Pastel
+## The look: Meepzo Aubergine Pastel
 
 A fresh install starts in **light** mode. Toasts are not part of the look: every toast
 is the design's bar, bottom-centre (`shared/notify/ToastBar.tsx`).
@@ -158,21 +158,21 @@ rules for the look; **`agent-os/rules/fe-preset-product-design.mdc`** for agents
 
 Nothing sets these at runtime any more; each renders at its default.
 
-| Axis         | Implemented as                            | The launch's value                             |
-| ------------ | ----------------------------------------- | ---------------------------------------------- |
-| Look         | `data-theme` (`theme-init.js`, store)     | `meepzo-zinc-pastel`                           |
-| Mode         | `.dark` class / store `theme`             | the user's: light (default), dark or system    |
-| Radius       | `--radius-*` (`rounded-xs` … `4xl`)       | `--radius-lg` 0.5rem; every other step derives |
-| Shape        | `[data-shape]` blocks                     | uniform (no attribute)                         |
-| Elevation    | `--elevation-*` / `[data-elevation]`      | the look's shadows (no attribute)              |
-| Contrast     | `[data-contrast]` blocks                  | normal (no attribute)                          |
-| Separation   | `[data-separation]` blocks                | border (no attribute)                          |
-| Density      | `--spacing`                               | Tailwind's 0.25rem                             |
-| Motion       | `--default-transition-*`                  | Tailwind's defaults                            |
-| Focus ring   | `[data-focus]` blocks                     | ring (no attribute)                            |
-| Menu surface | `[data-menu]` blocks                      | default (no attribute)                         |
-| Icons        | `svg.lucide` / `--icon-stroke`            | Lucide, stroke 1.5, `currentColor`             |
-| Layout width | `data-layout-width` / `VITE_LAYOUT_WIDTH` | full, unless the deployment forces another     |
+| Axis         | Implemented as                            | The launch's value                                                                          |
+| ------------ | ----------------------------------------- | ------------------------------------------------------------------------------------------- |
+| Look         | `data-theme` (`theme-init.js`, store)     | `meepzo-aubergine-pastel`                                                                   |
+| Mode         | `.dark` class / store `theme`             | the user's: light (default), dark or system                                                 |
+| Radius       | `--radius-*` (`rounded-xs` … `4xl`)       | sm 10 · md 12 · lg 16 · xl 20 · 2xl 24 · 3xl 28 (px); xs, 2xl–4xl derive from `--radius-lg` |
+| Shape        | `[data-shape]` blocks                     | uniform (no attribute)                                                                      |
+| Elevation    | `--elevation-*` / `[data-elevation]`      | the look's shadows (no attribute)                                                           |
+| Contrast     | `[data-contrast]` blocks                  | normal (no attribute)                                                                       |
+| Separation   | `[data-separation]` blocks                | border (no attribute)                                                                       |
+| Density      | `--spacing`                               | Tailwind's 0.25rem                                                                          |
+| Motion       | `--default-transition-*`                  | Tailwind's defaults                                                                         |
+| Focus ring   | `[data-focus]` blocks                     | ring (no attribute)                                                                         |
+| Menu surface | `[data-menu]` blocks                      | default (no attribute)                                                                      |
+| Icons        | `svg.lucide` / `--icon-stroke`            | Lucide, stroke 1.5, `currentColor`                                                          |
+| Layout width | `data-layout-width` / `VITE_LAYOUT_WIDTH` | full, unless the deployment forces another                                                  |
 
 `pnpm validate:theme-catalog` keeps these docs on the one look — and off the retired
 studio (assertions in `src/shared/theme/catalog-doc.ts`).

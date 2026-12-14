@@ -23,6 +23,8 @@ interface ImportMetaEnv {
   readonly VITE_I18N_BUILD_UI_LOCALE: string;
   /** Optional: privacy-policy URL linked from the cookie-consent banner. */
   readonly VITE_PRIVACY_POLICY_URL: string;
+  /** Optional: support email address the status pages link to as `mailto:`. */
+  readonly VITE_SUPPORT_EMAIL: string;
   readonly VITE_DISABLED_MODULES: string;
   readonly VITE_AUTH_EMAIL: string;
   readonly VITE_AUTH_OAUTH_GOOGLE: string;
@@ -40,6 +42,15 @@ interface ImportMetaEnv {
   readonly VITE_E2E_HOOKS: string;
   /** Poll `/version.json` for new deployments — on in deployed envs. */
   readonly VITE_VERSION_CHECK: string;
+}
+
+/**
+ * A `settings.json` cut to the first-paint slice (`plugins/i18n-build.ts` →
+ * `settingsShellOf`): the dialog, the nav and the Appearance panel.
+ */
+declare module '*/settings.json?shell' {
+  const shell: Record<string, unknown>;
+  export default shell;
 }
 
 interface ImportMeta {

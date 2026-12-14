@@ -7,7 +7,7 @@ describe('isSettingsPathAllowed', () => {
     expect(isSettingsPathAllowed('/onboarding')).toBe(false);
     expect(isSettingsPathAllowed('/login')).toBe(false);
     expect(isSettingsPathAllowed('/callback')).toBe(false);
-    expect(isSettingsPathAllowed('/accept-invite/inv_abc')).toBe(false);
+    expect(isSettingsPathAllowed('/invite/inv_abc')).toBe(false);
   });
 
   it('allows settings on app surfaces', () => {

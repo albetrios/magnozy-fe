@@ -1,4 +1,4 @@
-import { Link, Outlet } from '@tanstack/react-router';
+import { Outlet } from '@tanstack/react-router';
 import { useEffect, useRef } from 'react';
 import { useTranslation } from 'react-i18next';
 
@@ -7,16 +7,10 @@ import { PageTransition } from '@/lib/animations/PageTransition.tsx';
 import { isApplePlatform } from '@/lib/apple-platform.ts';
 import { ERRORS_KEYS, ERRORS_NS } from '@/lib/i18n/errors.constants.ts';
 import { cn } from '@/lib/utils.ts';
-import { TONE_CLASSES } from '@/shared/app/app-tones.ts';
 import { preloadCommandPalette } from '@/shared/components/CommandPalette/index.ts';
-import { WeightStableLabel } from '@/shared/components/WeightStableLabel/index.ts';
 import { SectionErrorBoundary } from '@/shared/components/WidgetErrorBoundary/index.ts';
 import type { AppNavEntry } from '@/shared/hooks/useAppNav/index.ts';
-import { Compass, Search } from '@/shared/icons/index.ts';
-import type {
-  SectionBarEntry,
-  SectionBarNav,
-} from '@/shared/layouts/AppLayout/section-bar-nav.ts';
+import { Search } from '@/shared/icons/index.ts';
 import { LAYOUT_KEYS, LAYOUT_NS } from '@/shared/layouts/layout.constants.ts';
 import { useAuthStore } from '@/shared/store/useAuthStore/index.ts';
 import { useUIStore } from '@/shared/store/useUIStore/index.ts';
@@ -42,13 +36,10 @@ export function SkipLink() {
 }
 
 /**
- * The section bar's ⌘K search: a 240px field
- * from `md`, a 36px icon button on a phone.
- *
- * Its name is its text, so the name holds what is shown (WCAG 2.5.3 Label in
- * Name): from `md` the field's words ("Search or jump to…"), on a phone —
- * where only the icon shows — the screen-reader words "Search or jump to". The
- * shortcut is `aria-keyshortcuts`, its key cap hidden from the name.
+ * The ⌘K search (D1): a 44px icon button before the bell and You, on every
+ * viewport. Its name is the screen-reader words "Search or jump to (⌘K)";
+ * the shortcut is `aria-keyshortcuts`. ⌘K / Ctrl+K keep opening the palette
+ * from anywhere (`CommandPaletteLazy`).
  */
 export function SearchTrigger({ className }: { className?: string }) {
   const { t } = useTranslation(LAYOUT_NS);
@@ -65,222 +56,13 @@ export function SearchTrigger({ className }: { className?: string }) {
       title={t(isMac ? keys.searchTitleMac : keys.searchTitleWindows)}
       data-testid="search-trigger"
       className={cn(
-        'bg-card text-muted-foreground hover:bg-muted flex size-9 flex-none cursor-pointer items-center justify-center rounded-lg border transition-colors',
-        'md:bg-canvas md:hover:border-border-strong md:text-body md:h-8 md:w-auto md:min-w-8 md:flex-[0_1_15rem] md:justify-start md:gap-2 md:overflow-hidden md:ps-2.25 md:pe-1.5',
+        'text-foreground hover:bg-muted flex size-11 flex-none cursor-pointer items-center justify-center rounded-md transition-colors',
         className,
       )}
     >
-      <Search className="size-3.75 flex-none" aria-hidden />
-      <span className="sr-only md:hidden">{t(keys.searchLabel)}</span>
-      <span className="hidden min-w-0 flex-1 truncate text-start md:inline">
-        {t(keys.searchPlaceholder)}
-      </span>
-      {/* biome-ignore lint/a11y/noAriaHiddenOnFocusable: a <kbd> takes no focus; the key cap is decoration, announced as the button's aria-keyshortcuts */}
-      <kbd
-        aria-hidden="true"
-        data-slot="kbd"
-        className="bg-card text-muted-foreground text-tiny hidden h-5 flex-none items-center rounded-sm border px-1.5 font-mono md:flex"
-      >
-        {isMac
-          ? t(LAYOUT_KEYS.app.searchShortcutMac)
-          : t(LAYOUT_KEYS.app.searchShortcutWindows)}
-      </kbd>
+      <Search className="size-5 flex-none" aria-hidden />
+      <span className="sr-only">{t(keys.searchLabel)}</span>
     </button>
-  );
-}
-
-/** A slot: icon over label, above the lens; its ink fades with the lens's 240ms glide. */
-const tabSlotClassName =
-  'relative flex min-w-0 flex-col items-center justify-center transition-colors duration-240 [-webkit-tap-highlight-color:transparent]';
-/**
- * Icon over label; `tab-content` is what dips to 95% while the slot is
- * pressed (`index.css`, not under reduced motion).
- */
-const tabContentClassName = 'relative flex w-full min-w-0 flex-col items-center gap-0.5';
-const tabIconClassName = 'size-5.5 flex-none';
-/**
- * The 10.5px label, centred and unpadded — the slot's full width is what fits
- * "Notifications" at 390px; `WeightStableLabel` keeps its 600 width whatever
- * its weight.
- */
-const tabLabelClassName = 'text-center text-tiny leading-[1.1]';
-
-/** One tab-bar slot: a 22px icon over a 10.5px label, in the section's tone ink when current. */
-function TabBarItem({
-  entry,
-  current,
-  organizationSlug,
-}: {
-  entry: SectionBarEntry;
-  current: boolean;
-  organizationSlug: string;
-}) {
-  const { t } = useTranslation(LAYOUT_NS);
-  const tone = TONE_CLASSES[entry.tone];
-  return (
-    <Link
-      to={entry.to}
-      params={{ organizationSlug }}
-      activeOptions={{ exact: true }}
-      aria-current={current ? 'page' : undefined}
-      data-slot="nav-item"
-      data-testid={`nav-${entry.id}`}
-      className={cn(
-        tabSlotClassName,
-        current ? tone.ink : 'text-muted-foreground-strong',
-      )}
-    >
-      <span data-slot="tab-content" className={tabContentClassName}>
-        <entry.icon
-          className={cn(tabIconClassName, !current && 'text-muted-foreground')}
-          aria-hidden
-        />
-        <WeightStableLabel
-          label={t(entry.labelKey, { ns: entry.labelNs })}
-          className={cn(tabLabelClassName, current ? 'font-semibold' : 'font-medium')}
-        />
-      </span>
-    </Link>
-  );
-}
-
-/**
- * The selection lens: one capsule behind the current slot, in its section's
- * tone. `index.css` places it from `data-lens` — a fifth of the bar per slot,
- * mirrored for right-to-left — and glides it to the next slot when the section
- * changes (240ms, the strong ease-in-out); it fades out when no slot is current.
- * Reduced motion cuts the transition, so it lands at once.
- */
-function TabBarLens({ index, tone }: { index: number | null; tone: string | null }) {
-  return (
-    <span
-      aria-hidden
-      data-slot="pill"
-      data-lens={index ?? 'none'}
-      className={cn(
-        'pointer-events-none absolute rounded-full',
-        index === null && 'opacity-0',
-        tone ?? 'bg-muted',
-      )}
-    />
-  );
-}
-
-/** The section bar's phone tab bar: the first four pinned sections and "More". */
-function SectionTabBar({
-  sections,
-  organizationSlug,
-}: {
-  sections: MobileNavSections;
-  organizationSlug: string;
-}) {
-  const { t } = useTranslation(LAYOUT_NS);
-  const { nav, moreOpen, onMore } = sections;
-  const slots = nav.pinned.slice(0, 4);
-  const elsewhere =
-    nav.current !== null && !slots.includes(nav.current) ? nav.current : null;
-  const moreTone = elsewhere ? TONE_CLASSES[elsewhere.tone] : null;
-  const pinnedIndex = nav.current === null ? -1 : slots.indexOf(nav.current);
-  let lensIndex: number | null = null;
-  if (elsewhere) lensIndex = 4;
-  else if (pinnedIndex !== -1) lensIndex = pinnedIndex;
-  const lensTone = nav.current ? TONE_CLASSES[nav.current.tone].bg : null;
-  // The slot shows "More", or the section it stands in for; its name starts with that word, then
-  // says what it opens (WCAG 2.5.3 Label in Name).
-  const moreLabel = elsewhere
-    ? t(elsewhere.labelKey, { ns: elsewhere.labelNs })
-    : t(LAYOUT_KEYS.app.sectionBar.more);
-  return (
-    <>
-      <TabBarLens index={lensIndex} tone={lensTone} />
-      {slots.map((entry) => (
-        <TabBarItem
-          key={entry.id}
-          entry={entry}
-          current={entry === nav.current}
-          organizationSlug={organizationSlug}
-        />
-      ))}
-      <button
-        type="button"
-        onClick={onMore}
-        aria-label={`${moreLabel} · ${t(LAYOUT_KEYS.app.sectionBar.allSections)}`}
-        aria-haspopup="dialog"
-        aria-current={elsewhere ? 'page' : undefined}
-        data-testid="nav-more-sections"
-        className={cn(
-          tabSlotClassName,
-          'col-start-5',
-          moreTone ? moreTone.ink : 'text-muted-foreground-strong',
-        )}
-      >
-        {/* Open from "More" while another section is current: a muted pressed capsule. */}
-        {moreOpen && !elsewhere ? (
-          <span
-            aria-hidden
-            data-slot="pill"
-            className="bg-muted absolute inset-0 rounded-full"
-          />
-        ) : null}
-        <span data-slot="tab-content" className={tabContentClassName}>
-          <Compass
-            className={cn(tabIconClassName, !moreTone && 'text-muted-foreground')}
-            aria-hidden
-          />
-          <WeightStableLabel
-            label={moreLabel}
-            className={cn(tabLabelClassName, elsewhere ? 'font-semibold' : 'font-medium')}
-          />
-        </span>
-      </button>
-    </>
-  );
-}
-
-/** What the section bar hands the tab bar: its nav model and the All sections sheet's state. */
-export interface MobileNavSections {
-  nav: SectionBarNav;
-  moreOpen: boolean;
-  onMore: () => void;
-}
-
-/**
- * The section bar's bottom tab bar on phones (the header nav hides below
- * `md`): a floating glass capsule in the style of the iPhone tab bar
- * — 62px tall, 12px from the sides (the
- * header's gutter, so the labels keep their width), lifted off the bottom by
- * `--tab-bar-gap`, four pins + "More" over a sliding lens. A
- * scroll-edge fade under it keeps it legible over a busy section.
- */
-export function MobileNav({
-  organizationSlug,
-  sections,
-}: {
-  organizationSlug: string;
-  sections: MobileNavSections;
-}) {
-  const { t } = useTranslation(LAYOUT_NS);
-  return (
-    <nav
-      aria-label={t(LAYOUT_KEYS.app.sectionBar.nav)}
-      // `mobile-nav` is what `index.css` looks for to lift floating corner
-      // surfaces (consent card, feedback trigger, notice pills, the floating
-      // "New") clear of this bar, and where it draws the bar: its geometry,
-      // the scroll-edge fade (this nav's `::before`) and the capsule's glass.
-      // The nav itself takes no taps: only the capsule does.
-      data-slot="mobile-nav"
-      className="pointer-events-none fixed inset-x-0 bottom-0 z-40 md:hidden"
-    >
-      {/* `floating-edge`: the Sharp shape squares it, the Elevation axis owns
-          its shadow. */}
-      <div
-        data-slot="floating-edge"
-        data-testid="mobile-bottom-bar"
-        className="pointer-events-auto absolute inset-x-3 mx-auto grid max-w-md grid-cols-5 overflow-hidden rounded-full p-1"
-      >
-        <SectionTabBar sections={sections} organizationSlug={organizationSlug} />
-      </div>
-    </nav>
   );
 }
 
@@ -430,7 +212,15 @@ export function AppMain({ flush = false }: { flush?: boolean } = {}) {
           title={t(ERRORS_KEYS.widget.pageContent)}
           testId="page-content-error"
         >
-          <PageTransition className={flush ? 'flex min-h-0 flex-1 flex-col' : undefined}>
+          {/* The rise keeps no transform once it ends (fill backwards, not both): a held
+              `translateY(0)` makes this wrapper the containing block of every `fixed`
+              child, which collapsed the full-bleed status pages (403, paused) to nothing. */}
+          <PageTransition
+            className={cn(
+              '[animation-fill-mode:backwards]',
+              flush && 'flex min-h-0 flex-1 flex-col',
+            )}
+          >
             <Outlet />
           </PageTransition>
         </SectionErrorBoundary>

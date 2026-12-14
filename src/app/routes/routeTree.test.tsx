@@ -1,14 +1,12 @@
 import { isRedirect, redirect } from '@tanstack/react-router';
-import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { requireOrgStatus, requireSuspendedOrgStatus } from '@/app/guards/org-gates.ts';
-import { manifest as dashboardManifest } from '@/pages/organization/$organizationSlug/dashboard/dashboard.manifest.ts';
-import { manifest as suspendedManifest } from '@/pages/organization/$organizationSlug/suspended/suspended.manifest.ts';
+import { manifest as automationsManifest } from '@/pages/organization/$organizationSlug/automations/automations.manifest.ts';
+import { manifest as forbiddenManifest } from '@/pages/organization/$organizationSlug/forbidden/forbidden.manifest.ts';
+import { manifest as pausedManifest } from '@/pages/organization/$organizationSlug/paused/paused.manifest.ts';
 import { navCandidates } from '@/shared/hooks/useAppNav/index.ts';
-import {
-  clearStashedInviteToken,
-  readStashedInviteToken,
-} from '@/shared/tenancy/invite-token-stash.ts';
+import { useOrganizationStore } from '@/shared/store/useOrganizationStore/index.ts';
 
 import {
   BOOT_PENDING_POLICY,
@@ -27,11 +25,12 @@ const gatewayFromManifest = vi.hoisted(() =>
   ),
 );
 const requireAuth = vi.hoisted(() => vi.fn().mockResolvedValue(undefined));
+const awaitAuthBootstrap = vi.hoisted(() => vi.fn().mockResolvedValue(undefined));
 const shellLoads = vi.hoisted(() => ({
   auth: vi.fn(),
   public: vi.fn(),
   organization: vi.fn(),
-  dashboard: vi.fn(),
+  automations: vi.fn(),
   login: vi.fn(),
 }));
 const notifyInfo = vi.hoisted(() => vi.fn());
@@ -54,10 +53,13 @@ vi.mock('@/pages/organization/$organizationSlug/organization-slug.route.tsx', ()
   shellLoads.organization();
   return { Component: () => null };
 });
-vi.mock('@/pages/organization/$organizationSlug/dashboard/dashboard.route.tsx', () => {
-  shellLoads.dashboard();
-  return { Component: () => null };
-});
+vi.mock(
+  '@/pages/organization/$organizationSlug/automations/automations.route.tsx',
+  () => {
+    shellLoads.automations();
+    return { Component: () => null };
+  },
+);
 vi.mock('@/shared/notify/index.ts', async (importOriginal) => ({
   ...(await importOriginal<Record<string, unknown>>()),
   notify: { info: notifyInfo },
@@ -66,6 +68,10 @@ vi.mock('@/shared/notify/index.ts', async (importOriginal) => ({
 vi.mock('@/core/security/gateway.ts', () => ({ gatewayFromManifest }));
 vi.mock('@/core/security/gate-context.ts', () => ({
   toGateContext: vi.fn(() => ({ kind: 'gate-context-sentinel' })),
+}));
+vi.mock('@/shared/auth/service.ts', async (importOriginal) => ({
+  ...(await importOriginal<Record<string, unknown>>()),
+  awaitAuthBootstrap,
 }));
 vi.mock('@/core/rbac/guards.ts', () => ({
   requireAuth,
@@ -82,7 +88,7 @@ vi.mock('@/app/guards/route-guards.ts', () => ({
   requireOnboardingWorkspace: vi.fn().mockResolvedValue(undefined),
 }));
 vi.mock('@/shared/tenancy/organization-resolver.ts', () => ({
-  resolveRootRedirect: vi.fn().mockResolvedValue('/organization'),
+  resolveRootRedirect: vi.fn().mockResolvedValue('/workspaces'),
 }));
 
 type BeforeLoad = (context: {
@@ -104,7 +110,7 @@ function beforeLoadOf(routeId: string): BeforeLoad {
 }
 
 const gateArgs = (preload: boolean) => ({
-  location: { href: '/organization/acme/suspended' },
+  location: { href: '/organization/acme/paused' },
   params: { organizationSlug: 'acme' },
   preload,
 });
@@ -265,8 +271,12 @@ describe('router configuration', () => {
     // fire-and-forget branch of `preloadBootRoutes`.
     it('resolves when the signed-in shell is warmed directly', async () => {
       await expect(preloadSignedInShell()).resolves.toBeUndefined();
-      // The organization shell and the page every organization lands on.
-      expect(shellLoads.dashboard).toHaveBeenCalled();
+      // The organization shell and the page every organization lands on. `localizedRoute`
+      // loads the copy beside the chunk, and a copy failure settles the warm-up while the
+      // chunk import is still in flight — so wait for the load rather than racing it.
+      await vi.waitFor(() => expect(shellLoads.automations).toHaveBeenCalled(), {
+        timeout: 10_000,
+      });
 
       // Same side as the signed-in boot hint: never the sign-in island.
       expect(shellLoads.login).not.toHaveBeenCalled();
@@ -293,19 +303,69 @@ describe('router configuration', () => {
       return manifest?.nav ? [{ fullPath: route.fullPath, manifest }] : [];
     });
     expect(navRoutes.map((route) => route.fullPath)).toContain(
-      '/organization/$organizationSlug/dashboard',
+      '/organization/$organizationSlug/automations',
     );
     for (const route of navRoutes) {
       expect(navCandidates([route], () => true)).toHaveLength(1);
     }
   });
 
+  // Redirect-only routes (the renamed URLs, D10/D69, and an automation's own URL) draw
+  // nothing: their `beforeLoad` always throws a redirect, so the root boundary covers them.
+  const REDIRECT_ONLY_ROUTES = [
+    '/mfa',
+    '/accept-invite/$invitationId',
+    '/organization',
+    '/unauthorized',
+    '/organization/$organizationSlug/suspended',
+    '/organization/$organizationSlug/dashboard',
+    '/organization/$organizationSlug/automations/$automationId/',
+  ];
+
   it('wires an error component on every routed island (root handles the rest)', () => {
     const routes = Object.values(router.routesById).filter(
-      (route) => route.id !== '__root__' && route.id !== '/',
+      (route) =>
+        route.id !== '__root__' &&
+        route.id !== '/' &&
+        !REDIRECT_ONLY_ROUTES.includes(route.id),
     );
+    expect(routes.length).toBeGreaterThan(0);
     for (const route of routes) {
       expect(route.options.errorComponent, `route ${route.id}`).toBeDefined();
+    }
+  });
+
+  it('keeps redirect-only routes to a redirect and no UI', () => {
+    const byId = router.routesById as Record<
+      string,
+      {
+        options: {
+          component?: () => unknown;
+          beforeLoad?: (ctx: unknown) => unknown;
+        };
+      }
+    >;
+    useOrganizationStore.setState({ organizationSlug: null });
+    for (const id of REDIRECT_ONLY_ROUTES) {
+      const route = byId[id];
+      expect(route, `route ${id}`).toBeDefined();
+      const component = route?.options.component;
+      if (component) expect(component(), `route ${id}`).toBeNull();
+      let thrown: unknown;
+      try {
+        route?.options.beforeLoad?.({
+          params: {
+            organizationSlug: 'acme',
+            invitationId: 'inv_1',
+            automationId: 'a_1',
+          },
+          location: { search: {}, pathname: id, href: id },
+          preload: false,
+        });
+      } catch (error) {
+        thrown = error;
+      }
+      expect(isRedirect(thrown), `route ${id} redirects`).toBe(true);
     }
   });
 });
@@ -319,85 +379,72 @@ describe('guard wiring in beforeLoad', () => {
     vi.mocked(requireSuspendedOrgStatus).mockClear();
   });
 
-  it('suspended leaf runs the standard gateway on navigation', async () => {
-    await beforeLoadOf('/organization/$organizationSlug/suspended')(gateArgs(false));
-    expect(gatewayFromManifest).toHaveBeenCalledWith(suspendedManifest);
+  it('paused leaf runs the standard gateway on navigation', async () => {
+    await beforeLoadOf('/organization/$organizationSlug/paused')(gateArgs(false));
+    expect(gatewayFromManifest).toHaveBeenCalledWith(pausedManifest);
     expect(gatewayExecutor).toHaveBeenCalledWith({ kind: 'gate-context-sentinel' });
   });
 
-  it('suspended leaf runs the INVERSE status guard, never requireOrgStatus', async () => {
+  it('paused leaf runs the INVERSE status guard, never requireOrgStatus', async () => {
     // The leaf is exempt from `requireOrgStatus` so a suspended organization can
     // render without looping — but exempt is not unguarded: the inverse guard
     // sends an organization that is NOT suspended back to its home.
-    await beforeLoadOf('/organization/$organizationSlug/suspended')(gateArgs(false));
+    await beforeLoadOf('/organization/$organizationSlug/paused')(gateArgs(false));
     expect(requireSuspendedOrgStatus).toHaveBeenCalledTimes(1);
     expect(requireOrgStatus).not.toHaveBeenCalled();
   });
 
-  it('the dashboard runs its own gateway, then requireOrgStatus — never the inverse', async () => {
-    await beforeLoadOf('/organization/$organizationSlug/dashboard')(gateArgs(false));
-    expect(gatewayFromManifest).toHaveBeenCalledWith(dashboardManifest);
+  it('automations runs its own gateway, then requireOrgStatus — never the inverse', async () => {
+    await beforeLoadOf('/organization/$organizationSlug/automations')(gateArgs(false));
+    expect(gatewayFromManifest).toHaveBeenCalledWith(automationsManifest);
     expect(requireOrgStatus).toHaveBeenCalledTimes(1);
     expect(requireSuspendedOrgStatus).not.toHaveBeenCalled();
   });
 
-  it('suspended leaf short-circuits on preload (no gateway side effects)', async () => {
-    await beforeLoadOf('/organization/$organizationSlug/suspended')(gateArgs(true));
+  it('paused leaf short-circuits on preload (no gateway side effects)', async () => {
+    await beforeLoadOf('/organization/$organizationSlug/paused')(gateArgs(true));
     expect(gatewayFromManifest).not.toHaveBeenCalled();
     expect(requireSuspendedOrgStatus).not.toHaveBeenCalled();
   });
 
+  it('forbidden runs the gateway only — no status guard, so a denial is always explainable', async () => {
+    await beforeLoadOf('/organization/$organizationSlug/forbidden')(gateArgs(false));
+    expect(gatewayFromManifest).toHaveBeenCalledWith(forbiddenManifest);
+    expect(requireOrgStatus).not.toHaveBeenCalled();
+    expect(requireSuspendedOrgStatus).not.toHaveBeenCalled();
+  });
+
   it('picker and org shell bail out before requireAuth on preload', async () => {
-    await beforeLoadOf('/organization')(gateArgs(true));
+    await beforeLoadOf('/workspaces')(gateArgs(true));
     await beforeLoadOf('/organization/$organizationSlug')(gateArgs(true));
     expect(requireAuth).not.toHaveBeenCalled();
   });
 
   it('picker and org shell run requireAuth on real navigation', async () => {
-    await beforeLoadOf('/organization')(gateArgs(false));
+    await beforeLoadOf('/workspaces')(gateArgs(false));
     await beforeLoadOf('/organization/$organizationSlug')(gateArgs(false));
     expect(requireAuth).toHaveBeenCalledTimes(2);
   });
 
-  // Regression (INV-4): the signed-out check used to live in a passive effect
-  // inside the page, so the "Joining…" card painted for a frame and then
-  // vanished — for the COMMON case, since an invite recipient is usually not
-  // signed in yet. Deciding it in beforeLoad costs zero frames, and passing
-  // location.href carries the invite token back through login.
-  it('accept-invite requires auth before it renders, carrying the invite page back', async () => {
-    const location = {
-      href: '/accept-invite/inv_abc?token=tok_123',
-      pathname: '/accept-invite/inv_abc',
-      search: { token: 'tok_123' },
-    };
-    await beforeLoadOf('/public-shell/accept-invite/$invitationId')({
-      location,
-      params: { invitationId: 'inv_abc' },
-      preload: false,
-    });
-    // The page alone — the single-use token never rides in the login redirect (E-5).
-    expect(requireAuth).toHaveBeenCalledWith('/accept-invite/inv_abc');
-    expect(readStashedInviteToken('inv_abc')).toBe('');
-  });
-
-  it('accept-invite keeps a guest’s token in the tab while they sign in (E-5)', async () => {
-    const toLogin = { redirect: '/login' };
-    requireAuth.mockRejectedValueOnce(toLogin);
+  // The invitation page is public (workspace-invitation.md): a guest sees the
+  // card's "Sign in to continue" state, so the route never bounces to /login.
+  // It waits for the boot so the preview carries the bearer when there is one.
+  it('invite waits for the session to settle and lets a guest in', async () => {
+    awaitAuthBootstrap.mockClear();
     const thrown = await thrownBy(() =>
-      beforeLoadOf('/public-shell/accept-invite/$invitationId')({
+      beforeLoadOf('/invite/$invitationId')({
         location: {
-          href: '/accept-invite/inv_abc?token=tok_123',
-          pathname: '/accept-invite/inv_abc',
+          href: '/invite/inv_abc?token=tok_123',
+          pathname: '/invite/inv_abc',
           search: { token: 'tok_123' },
         },
         params: { invitationId: 'inv_abc' },
         preload: false,
       }),
     );
-    expect(thrown).toBe(toLogin);
-    expect(requireAuth).toHaveBeenCalledWith('/accept-invite/inv_abc');
-    expect(readStashedInviteToken('inv_abc')).toBe('tok_123');
-    clearStashedInviteToken();
+    expect(thrown).toBeUndefined();
+    expect(awaitAuthBootstrap).toHaveBeenCalledTimes(1);
+    expect(requireAuth).not.toHaveBeenCalledWith('/invite/inv_abc');
   });
 });
 
@@ -411,7 +458,7 @@ async function thrownBy(run: () => Promise<void> | void): Promise<unknown> {
   }
 }
 
-describe('every organization lands on its dashboard', () => {
+describe('every organization lands on its automations', () => {
   const HOME = '/organization/$organizationSlug/';
   const UNKNOWN = '/organization/$organizationSlug/$';
   const args = {
@@ -419,8 +466,8 @@ describe('every organization lands on its dashboard', () => {
     params: { organizationSlug: 'acme' },
     preload: false,
   };
-  const dashboard = {
-    to: '/organization/$organizationSlug/dashboard',
+  const automations = {
+    to: '/organization/$organizationSlug/automations',
     params: { organizationSlug: 'acme' },
   };
 
@@ -429,16 +476,16 @@ describe('every organization lands on its dashboard', () => {
     vi.mocked(requireOrgStatus).mockReset();
   });
 
-  it('sends the bare organization URL on to the dashboard', async () => {
+  it('sends the bare organization URL on to automations', async () => {
     const thrown = await thrownBy(() => beforeLoadOf(HOME)(args));
     expect(isRedirect(thrown)).toBe(true);
-    expect(thrown).toMatchObject({ options: dashboard });
+    expect(thrown).toMatchObject({ options: automations });
     expect(requireOrgStatus).toHaveBeenCalledOnce();
   });
 
-  it('gives a suspended organization its blocked state, never the dashboard', async () => {
+  it('gives a paused organization its blocked state, never automations', async () => {
     const suspended = redirect({
-      to: '/organization/$organizationSlug/suspended',
+      to: '/organization/$organizationSlug/paused',
       params: { organizationSlug: 'acme' },
     });
     vi.mocked(requireOrgStatus).mockImplementation(() => {
@@ -454,9 +501,95 @@ describe('every organization lands on its dashboard', () => {
     expect(requireOrgStatus).not.toHaveBeenCalled();
   });
 
-  it('an unknown in-org path says so and lands on the dashboard', async () => {
-    const thrown = await thrownBy(() => beforeLoadOf(UNKNOWN)(args));
-    expect(notifyInfo).toHaveBeenCalledOnce();
-    expect(thrown).toMatchObject({ options: dashboard });
+  // D48: a 404 in place — the URL stays, nothing redirects, no toast.
+  it('an unknown in-org path renders the 404 where it is', () => {
+    const route = router.routesById[
+      UNKNOWN as keyof typeof router.routesById
+    ] as unknown as {
+      options: { beforeLoad?: unknown; component?: unknown };
+    };
+    expect(route.options.beforeLoad).toBeUndefined();
+    expect(route.options.component).toBe(
+      router.routesById.__root__.options.notFoundComponent,
+    );
+    expect(notifyInfo).not.toHaveBeenCalled();
+  });
+});
+
+describe('renamed URLs redirect to their new homes (D10, D69)', () => {
+  const args = (
+    params: Record<string, string> = {},
+    search: Record<string, unknown> = {},
+  ) => ({
+    location: { href: '/', search },
+    params,
+    preload: false,
+  });
+
+  afterEach(() => {
+    useOrganizationStore.setState({ organizationSlug: null });
+  });
+
+  it.each([
+    ['/mfa', {}, { to: '/login/two-factor' }],
+    ['/organization', {}, { to: '/workspaces' }],
+    [
+      '/organization/$organizationSlug/suspended',
+      { organizationSlug: 'acme' },
+      {
+        to: '/organization/$organizationSlug/paused',
+        params: { organizationSlug: 'acme' },
+      },
+    ],
+    [
+      '/organization/$organizationSlug/dashboard',
+      { organizationSlug: 'acme' },
+      {
+        to: '/organization/$organizationSlug/automations',
+        params: { organizationSlug: 'acme' },
+      },
+    ],
+  ] as const)('%s redirects', async (id, params, target) => {
+    const thrown = await thrownBy(() => beforeLoadOf(id)(args(params)));
+    expect(isRedirect(thrown)).toBe(true);
+    expect(thrown).toMatchObject({ options: { ...target, replace: true } });
+  });
+
+  it('/accept-invite carries the emailed token to /invite', async () => {
+    const thrown = await thrownBy(() =>
+      beforeLoadOf('/accept-invite/$invitationId')(
+        args({ invitationId: 'inv_abc' }, { token: 'tok_123' }),
+      ),
+    );
+    expect(thrown).toMatchObject({
+      options: {
+        to: '/invite/$invitationId',
+        params: { invitationId: 'inv_abc' },
+        search: { token: 'tok_123' },
+      },
+    });
+  });
+
+  it('/accept-invite without a token adds none', async () => {
+    const thrown = await thrownBy(() =>
+      beforeLoadOf('/accept-invite/$invitationId')(args({ invitationId: 'inv_abc' })),
+    );
+    expect(thrown).toMatchObject({ options: { search: {} } });
+  });
+
+  it("/unauthorized lands on the active organization's forbidden page", async () => {
+    useOrganizationStore.setState({ organizationSlug: 'acme' });
+    const thrown = await thrownBy(() => beforeLoadOf('/unauthorized')(args()));
+    expect(thrown).toMatchObject({
+      options: {
+        to: '/organization/$organizationSlug/forbidden',
+        params: { organizationSlug: 'acme' },
+      },
+    });
+  });
+
+  it('/unauthorized with no active organization goes to the resolver', async () => {
+    const thrown = await thrownBy(() => beforeLoadOf('/unauthorized')(args()));
+    expect(thrown).toMatchObject({ options: { to: '/' } });
   });
 });

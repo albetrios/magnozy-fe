@@ -13,11 +13,11 @@ import { WorkspaceSwitchOverlay } from '@/shared/components/WorkspaceSwitchOverl
 import { useAppNav } from '@/shared/hooks/useAppNav/index.ts';
 import { useOrgBrand } from '@/shared/hooks/useOrgBrand/index.ts';
 import { SkipLink } from '@/shared/layouts/AppLayout/AppLayout.shared.tsx';
-import { SectionBarShell } from '@/shared/layouts/AppLayout/AppLayoutSectionBar.tsx';
+import { TopBarShell } from '@/shared/layouts/AppLayout/AppLayoutTopBar.tsx';
 
 /**
- * Main authenticated layout: the organization shell's one layout, the section bar
- * — one design per surface, so there is no shell to pick. The
+ * Main authenticated layout: the organization shell's one layout, the launch
+ * top bar and dock (KICKOFF §3.2) — one design per surface, no shell to pick. The
  * org shell route only renders it for a team deployment (`requireTeamDeployment`). Exports `Component` for lazy() resolution. It also settles every list
  * the in-place skeleton leaves (`useRefreshSettle`).
  */
@@ -42,7 +42,7 @@ export function Component() {
         title={t(ERRORS_KEYS.widget.navigation)}
         testId="app-shell-error"
       >
-        <SectionBarShell navItems={navItems} organizationSlug={organizationSlug} />
+        <TopBarShell navItems={navItems} organizationSlug={organizationSlug} />
       </SectionErrorBoundary>
       <CommandPaletteLazy />
       <KeyboardShortcutsLazy />
@@ -51,8 +51,9 @@ export function Component() {
           and a Retry on the shell boundary must not drop it. Renders nothing
           when idle. */}
       <UploadTray />
-      {/* Report a bug — the bottom-end corner, for the signed-in person. Beside the tray, outside the shell boundary, so a
-          Retry there never drops a report being written. */}
+      {/* Report a bug — the bottom-end corner from `md`; on a phone the You menu opens it (D30).
+          Beside the tray, outside the shell boundary, so a Retry there never drops a report
+          being written. */}
       <BugReportLazy />
     </div>
   );

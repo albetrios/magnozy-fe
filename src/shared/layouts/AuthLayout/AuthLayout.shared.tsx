@@ -14,13 +14,13 @@ import { I18N_LOCALES, isI18nLocale, LOCALE_NATIVE_LABELS } from '@/lib/i18n/loc
 import { onceAsync, useRetryableLazy } from '@/lib/lazy-module.ts';
 import { cn } from '@/lib/utils.ts';
 import type { PickerSingleProps } from '@/shared/components/Picker/index.ts';
-import { ThemeModeToggle } from '@/shared/components/ThemeModeToggle/index.ts';
+import { PublicThemeToggle } from '@/shared/components/PublicFrame/index.ts';
 import { ChevronDown } from '@/shared/icons/index.ts';
 import { LAYOUT_NS } from '@/shared/layouts/layout.constants.ts';
 import { useLocaleStore } from '@/shared/store/useLocaleStore/index.ts';
 
-/** The keyframe class on the form slot. Replayed imperatively — see {@link AuthForm}. */
-const AUTH_FORM_ANIMATION_CLASS = 'animate-fade-in-up';
+/** The keyframe class on the form slot (`fw-rise`, 350ms). Replayed imperatively — see {@link AuthForm}. */
+const AUTH_FORM_ANIMATION_CLASS = 'animate-rise';
 
 /**
  * The shared Picker, fetched on its own: `/login` paints its form without
@@ -41,7 +41,7 @@ function LocaleTriggerPlaceholder({ label }: { label: string }) {
   return (
     <span
       aria-hidden="true"
-      className="bg-background text-body flex min-h-8 min-w-[9.5rem] items-center gap-2 rounded-lg border ps-2.5 pe-2.5 shadow-(--elevation-control)"
+      className="bg-background text-body flex min-h-8 min-w-[9.5rem] items-center gap-2 rounded-lg border ps-2.5 pe-2.5 shadow-(--elevation-control) max-[23.75rem]:min-w-0"
     >
       <span className="min-w-0 flex-1 truncate">{label}</span>
       <ChevronDown className="text-muted-foreground size-3.5 flex-none" />
@@ -82,7 +82,8 @@ function AuthLocalePicker() {
           align="end"
           minWidth={180}
           testId="auth-locale-select"
-          className="min-w-[9.5rem]"
+          // Below 380px the trigger may shrink (and truncate) so the header fits a 320px phone.
+          className="min-w-[9.5rem] max-[23.75rem]:min-w-0"
         />
       </Suspense>
     </ErrorBoundary>
@@ -93,15 +94,17 @@ function AuthLocalePicker() {
  * Theme + language controls for the sign-in screen. `frame` is the signed-out
  * canvas's header (`PublicFrame`): two 32px bordered controls, 8px apart, as
  * the organization header draws its own. A theme-locked deployment keeps the language
- * alone (`ThemeModeToggle` renders nothing there).
+ * alone (`PublicThemeToggle` renders nothing there).
  */
 export function AuthControls({ surface = 'default' }: { surface?: 'default' | 'frame' }) {
   // Subscribe to the layout namespace so the control re-renders on locale change.
   useTranslation(LAYOUT_NS);
   return (
-    <div className={cn('flex items-center', surface === 'frame' ? 'gap-2' : 'gap-3')}>
+    <div
+      className={cn('flex min-w-0 items-center', surface === 'frame' ? 'gap-2' : 'gap-3')}
+    >
       <AuthLocalePicker />
-      <ThemeModeToggle surface={surface} />
+      <PublicThemeToggle />
     </div>
   );
 }
@@ -122,7 +125,7 @@ export function AuthControls({ surface = 'default' }: { surface?: 'default' | 'f
  * twice, and the MFA hand-off latch.
  *
  * `resolvedLocation` only moves when a navigation COMMITS, so the fade plays
- * for real in-shell transitions (`/login` → `/mfa`) and never mid-flight. On
+ * for real in-shell transitions (`/login` → `/login/two-factor`) and never mid-flight. On
  * the very first render there is no resolved location yet, so fall back to the
  * current one.
  */

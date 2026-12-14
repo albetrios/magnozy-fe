@@ -19,6 +19,7 @@ import {
   listBillingInvoices,
   listBillingPaymentMethods,
   listBillingPlans,
+  previewSubscriptionPlanChange,
 } from './billing-api.ts';
 
 const TS = '2026-01-01T00:00:00.000Z';
@@ -153,6 +154,19 @@ describe('billing-api', () => {
     expect(sub?.status).toBe('active');
   });
 
+  // Regression: meepzo-be's launch serializer sends no seat counts; requiring them dropped
+  // every subscription as malformed, and the billing panel showed Free over a paid plan.
+  it('keeps a subscription that carries no seat counts', async () => {
+    const withoutSeats: Record<string, unknown> = { ...SUB_WIRE, status: 'ACTIVE' };
+    delete withoutSeats.seats_total;
+    delete withoutSeats.seats_used;
+    getMock.mockResolvedValue({ data: [withoutSeats] });
+    const sub = await getActiveSubscription();
+    expect(sub?.id).toBe(SUB_WIRE.id);
+    expect(sub?.seatsTotal).toBeNull();
+    expect(sub?.seatsUsed).toBeNull();
+  });
+
   // Regression: a personal workspace is forbidden from reading subscriptions
   // (403). That must degrade to "no subscription" so the billing panel shows the
   // no-plan state, not a dead-end "couldn't load billing" whose Retry can't win.
@@ -188,6 +202,39 @@ describe('billing-api', () => {
       { plan_id: PLN_PRO },
     );
     expect(sub.planId).toBe(PLN_PRO);
+  });
+
+  it('previews a plan change, amounts from major-unit strings to cents', async () => {
+    getMock.mockResolvedValue({
+      data: {
+        plan_id: PLN_PRO,
+        billing_cycle: 'yearly',
+        currency: 'USD',
+        direction: 'up',
+        takes_effect: 'now',
+        takes_effect_at: TS,
+        amount_due_now: '412.35',
+        recurring_amount: '990.00',
+      },
+    });
+    const preview = await previewSubscriptionPlanChange({
+      subscriptionId: SUB_ID,
+      planId: PLN_PRO,
+      billingCycle: 'yearly',
+    });
+    expect(getMock).toHaveBeenCalledWith(
+      `/api/v1/billing/subscriptions/${SUB_ID}/change-plan/preview?plan_id=${PLN_PRO}&billing_cycle=yearly`,
+    );
+    expect(preview).toEqual({
+      planId: PLN_PRO,
+      billingCycle: 'yearly',
+      currency: 'usd',
+      direction: 'up',
+      takesEffect: 'now',
+      takesEffectAt: TS,
+      amountDueNowCents: 41235,
+      recurringCents: 99000,
+    });
   });
 
   it('reads payment setup client_secret', async () => {

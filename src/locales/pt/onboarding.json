@@ -2,69 +2,180 @@
   "manifest": {
     "title": "Onboarding"
   },
-  "steps": {
-    "welcome": {
-      "title": "Bem-vindo a bordo",
-      "description": "Vamos configurar sua conta em alguns passos rápidos."
-    },
-    "profile": {
-      "title": "Sobre você",
-      "description": "Conte-nos um pouco sobre você."
-    },
-    "workspace": {
-      "title": "Seu espaço de trabalho",
-      "description": "Nomeie a organização que deseja criar."
-    },
-    "done": {
-      "title": "Tudo pronto",
-      "description": "Revise e entre no seu espaço de trabalho."
-    }
+  "progressAria": "Setup progress",
+  "kicker": {
+    "connect": "Step 2 of 4",
+    "workspace": "Step 3 of 4 · Your workspace",
+    "goal": "Step 3 of 4 · Your goal",
+    "first": "Step 4 of 4"
   },
-  "welcome": {
-    "body": "Vamos ajudar você a configurar seu perfil e criar sua primeira organização. Leva só um minuto.",
-    "bodyPersonal": "Vamos ajudar você a configurar seu perfil e personalizar seu espaço de trabalho. Leva só um minuto."
-  },
-  "profile": {
-    "firstNameLabel": "Nome",
-    "firstNamePlaceholder": "Ada",
-    "lastNameLabel": "Sobrenome",
-    "lastNamePlaceholder": "Lovelace"
+  "band": "Step {{n}} of 4 · {{label}}",
+  "back": "Back",
+  "skip": "Skip for now",
+  "continue": "Continue",
+  "connect": {
+    "h1": "Connect your Instagram, {{firstName}}",
+    "body": "{{productWordmark}} answers comments, story replies and DMs for a professional Instagram account. You'll go to Instagram to log in, then come straight back here to choose which accounts to connect.",
+    "promises": {
+      "lock": "We never post or DM without an automation you switched on",
+      "eye": "You choose which accounts {{productWordmark}} can see",
+      "clock": "About a minute on Instagram, then straight back here"
+    },
+    "permsHead": "Instagram will ask you to let {{productWordmark}}",
+    "perms": [
+      "See the Instagram accounts in this portfolio",
+      "Read and reply to messages and story replies",
+      "Read and reply to comments on your posts"
+    ],
+    "cta": "Continue to Instagram",
+    "ctaBusy": "Taking you to Instagram…",
+    "why": "Why do I need this?",
+    "whyBody": "{{productWordmark}} replies from your Instagram account, so Instagram asks for your OK first. On Instagram you pick the account and what {{productWordmark}} may do, then come straight back here. Disconnect any time in Settings.",
+    "other": "Use a different account",
+    "otherToast": "On Instagram's login page, tap “Switch accounts” to pick another one"
   },
   "workspace": {
-    "organizationNameLabel": "Nome da organização",
-    "organizationNamePlaceholder": "Acme Inc.",
-    "slugLabel": "URL do espaço (opcional)",
-    "slugPlaceholder": "acme",
-    "urlPreview": "Seu espaço ficará em <1>{{productDomain}}/{{slug}}</1>",
-    "slugFallback": "seu-espaco",
-    "slugInvalid": "Use apenas letras minúsculas, números e hífens."
+    "tagConnected": "Connected",
+    "tagReady": "Ready",
+    "h1": "Your workspace: <mark>{{name}}</mark>",
+    "renameAria": "Rename the workspace",
+    "rename": "Rename",
+    "save": "Save",
+    "nameAria": "Workspace name",
+    "subConnected": "Named after {{handle}}. Your automations, inbox and audience live here. Rename it any time.",
+    "subSkipped": "You can connect Instagram from the top bar whenever you're ready. Rename it any time.",
+    "subJoined": "You were invited to this workspace. Your automations, inbox and audience live here.",
+    "defaultName": "{{name}}'s workspace",
+    "fallbackFirstName": "Your"
   },
-  "done": {
-    "nameLabel": "Nome",
-    "organizationLabel": "Organização",
-    "emptyValue": "—"
+  "goal": {
+    "h1": "What should {{productWordmark}} do first?",
+    "sub": "Pick one and we'll set up your first automation for it. You can add more later.",
+    "groupAria": "Your first goal",
+    "toast": "Pick a goal, or use Skip",
+    "options": {
+      "comments": "Reply to comments",
+      "email": "Grow my email list",
+      "sell": "Sell products",
+      "support": "Answer questions"
+    }
   },
-  "actions": {
-    "back": "Voltar",
-    "continue": "Continuar",
-    "enterWorkspace": "Entrar no espaço de trabalho",
-    "settingUp": "Configurando…"
+  "first": {
+    "h1": "Your first automation is ready",
+    "subGoal": "Set up for “{{goal}}”. Go live in one tap, or change it first.",
+    "subGeneric": "A good first one. Go live in one tap, or change it first.",
+    "on": "On {{handle}} · word: {{words}}",
+    "onAny": "On {{handle}} · everyone who writes first",
+    "noAccount": "your Instagram account",
+    "goLive": "Go live",
+    "editFirst": "Edit it first",
+    "chainJoin": "→"
   },
-  "defaults": {
-    "organizationName": "Minha organização"
+  "templates": {
+    "comments": {
+      "name": "Send a link when they comment",
+      "them": "link please",
+      "you": "Here's the link you asked for! Tap below.",
+      "link": "Open the link",
+      "chain": ["Comment", "Hello + button", "Your link"],
+      "words": ["link"]
+    },
+    "email": {
+      "name": "Collect emails from comments",
+      "them": "guide",
+      "you": "Want the free guide? Share your email and it's yours.",
+      "freebie": "Thanks! Here's your free guide.",
+      "chain": ["Comment", "Ask for email", "Your freebie"],
+      "words": ["guide"]
+    },
+    "sell": {
+      "name": "Send prices when they ask",
+      "them": "price?",
+      "you": "Here are today's prices. Tap to shop.",
+      "link": "Shop now",
+      "chain": ["Message with a word", "Your reply"],
+      "words": ["price", "shop"]
+    },
+    "support": {
+      "name": "Welcome new DMs",
+      "them": "hi! quick question",
+      "you": "Hi! Thanks for writing. How can I help?",
+      "chain": ["First message", "Your welcome"],
+      "words": []
+    }
   },
-  "toast": {
-    "finishSuccess": "Bem-vindo! Seu espaço de trabalho está pronto.",
-    "finishError": "Algo deu errado ao concluir a configuração. Tente novamente.",
-    "profileSaveFailed": "Não foi possível salvar seu nome. Seu workspace está pronto — adicione-o nas Configurações."
+  "panel": {
+    "head": {
+      "before": "Let's get you ",
+      "mark": "live",
+      "after": " in 2 minutes"
+    },
+    "trackAria": "Setup steps",
+    "track": {
+      "account": "Create account",
+      "connect": "Connect Instagram",
+      "goal": "Choose your goal",
+      "first": "First automation live"
+    },
+    "done": "Done",
+    "now": "Now",
+    "nowWorkspace": "Now · workspace first",
+    "access": {
+      "head": "What {{productWordmark}} can do with access",
+      "can": "Can: ",
+      "cannot": "Can't: ",
+      "read": "Read comments and DMs to reply",
+      "send": "Send the replies you set up",
+      "post": "Never posts on your feed",
+      "password": "Never sees your password",
+      "needsPro": "Needs a Professional (Business or Creator) Instagram account.",
+      "howSwitch": "How to switch",
+      "how": [
+        "In the Instagram app, open your profile and tap the menu.",
+        "Tap Account type and tools, then Switch to professional account.",
+        "Pick Creator or Business, then come back and connect."
+      ]
+    },
+    "setup": {
+      "head": "Your setup so far",
+      "notConnected": "Instagram not connected",
+      "connected": "Connected",
+      "connectedMany": "{{count}} accounts connected",
+      "connectLater": "Connect it any time from the top bar",
+      "workspace": "Workspace: {{name}}",
+      "notNamed": "not named yet"
+    }
   },
+  "liveToast": "“{{name}}” is live 🎉",
+  "welcomeToast": "Welcome to {{workspace}}, {{firstName}}",
+  "createFailed": "Couldn't create the automation. Try again.",
+  "connectFirst": "Connect Instagram to put it live.",
+  "workspaceFailed": "We couldn't set up your workspace. Try again.",
+  "finishFailed": "Something went wrong finishing setup. Please try again.",
   "session": {
     "loadError": "Não foi possível carregar a configuração da sua conta. Verifique a ligação e tente novamente."
   },
-  "guard": {
-    "title": "Sair do onboarding?",
-    "description": "Seu progresso é salvo localmente, mas sair agora pode interromper a configuração.",
-    "discard": "Sair",
-    "stay": "Ficar"
+  "coach": {
+    "aria": "Tip {{n}} of {{count}}",
+    "tip": "Tip {{n}} of {{count}}",
+    "skip": "Skip tour",
+    "next": "Next",
+    "done": "Got it",
+    "identity": {
+      "title": "Where you're working",
+      "body": "Your Instagram account, top left. Open it to switch accounts, or workspaces when you have more than one."
+    },
+    "create": {
+      "title": "Start another automation",
+      "body": "Pick where it starts, then what it sends. Ready-made ones come first."
+    },
+    "inbox": {
+      "title": "The Inbox",
+      "body": "When someone needs a person, the chat lands here for you to answer."
+    },
+    "you": {
+      "title": "You",
+      "body": "Your profile, theme, help and sign out."
+    }
   }
 }

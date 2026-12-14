@@ -1,12 +1,16 @@
 import { expect, test } from '@playwright/test';
 
 import { registerNewUserAndGoToDashboard } from '@/tests/utils/e2e-auth.ts';
-import { chooseThemeMode, openAccountMenu } from '@/tests/utils/e2e-hybrid.ts';
+import {
+  chooseThemeMode,
+  clickTestId,
+  openAccountMenu,
+} from '@/tests/utils/e2e-hybrid.ts';
 import { verifyDatabaseConnection } from '@/tests/utils/e2e-session.ts';
 
 /**
- * Theme mode (light / dark / system) from the Account menu's Appearance pills —
- * the section-bar shell's home for what the old header's toggle did. Dark mode
+ * Theme mode: Light / Dark from the You menu's Theme row, System from Settings →
+ * Appearance (D24). Dark mode
  * is the `.dark` class on the document element (managed by useThemeStore), so
  * the assertion reads the real applied state, not just the menu.
  */
@@ -30,14 +34,28 @@ test.describe('Theme mode', () => {
     await expect(html).not.toHaveClass(/dark/);
   });
 
-  test('exposes the system option', async ({ page }) => {
+  test('the You menu offers Light and Dark; System lives in Settings → Appearance', async ({
+    page,
+  }) => {
     await openAccountMenu(page);
-    // All three modes are exposed and labelled, as one radio group.
-    const appearance = page.getByRole('group', { name: 'Appearance' });
-    await expect(appearance.getByRole('menuitemradio', { name: 'Light' })).toBeVisible();
-    await expect(appearance.getByRole('menuitemradio', { name: 'Dark' })).toBeVisible();
-    await expect(appearance.getByRole('menuitemradio', { name: 'System' })).toBeVisible();
-    await expect(page.getByTestId('account-menu-theme-system')).toBeVisible();
+    // The You menu's Theme row is a labelled group of two menu radios (D24, D78).
+    const row = page.getByRole('group', { name: 'Theme' });
+    await expect(row.getByRole('menuitemradio', { name: 'Light mode' })).toBeVisible();
+    await expect(row.getByRole('menuitemradio', { name: 'Dark mode' })).toBeVisible();
+    await expect(page.getByTestId('account-menu-theme-system')).toHaveCount(0);
+
+    // Settings → Appearance offers all three, and choosing System applies it.
+    await clickTestId(page, 'account-menu-appearance');
+    const themes = page.getByRole('group', { name: 'Choose a theme' });
+    await expect(themes.getByRole('button')).toHaveCount(3);
+    await clickTestId(page, 'appearance-theme-system');
+    await expect(page.getByTestId('appearance-theme-system')).toHaveAttribute(
+      'aria-pressed',
+      'true',
+    );
+    await expect
+      .poll(() => page.evaluate(() => localStorage.getItem('theme-preference')))
+      .toContain('system');
   });
 
   test('dark selection persists across a full page reload', async ({ page }) => {
@@ -58,7 +76,14 @@ test.describe('Theme mode', () => {
   test('system mode follows the OS prefers-color-scheme', async ({ page }) => {
     const html = page.locator('html');
 
-    await chooseThemeMode(page, 'system');
+    // System is chosen in Settings → Appearance (D24), not the You menu: seed it.
+    await page.evaluate(() =>
+      localStorage.setItem(
+        'theme-preference',
+        JSON.stringify({ state: { theme: 'system' }, version: 9 }),
+      ),
+    );
+    await page.reload();
 
     // In system mode the applied theme tracks the emulated OS preference live
     // (useThemeStore re-applies on the matchMedia 'change' event).

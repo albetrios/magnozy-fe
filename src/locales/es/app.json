@@ -259,9 +259,21 @@
     "sayHint": "Di «punto», «coma», «nueva línea» o «borra eso»"
   },
   "sections": {
-    "dashboard": {
-      "label": "Panel",
-      "description": "Todavía no hay nada aquí. Aquí aparecerá el resumen de tu organización."
+    "automations": {
+      "label": "Automatizaciones",
+      "description": "Respuestas y flujos que funcionan solos."
+    },
+    "inbox": {
+      "label": "Bandeja de entrada",
+      "description": "Conversaciones con tu audiencia."
+    },
+    "audience": {
+      "label": "Audiencia",
+      "description": "Todas las personas que han hablado contigo."
+    },
+    "broadcasts": {
+      "label": "Difusiones",
+      "description": "Mensajes enviados a muchas personas a la vez."
     }
   }
 }

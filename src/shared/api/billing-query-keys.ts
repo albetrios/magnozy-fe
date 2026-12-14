@@ -21,4 +21,15 @@ export const billingQueryKeys = {
     [...billingQueryKeys.org(organizationId), 'invoices'] as const,
   paymentMethods: (organizationId: string | null) =>
     [...billingQueryKeys.org(organizationId), 'payment-methods'] as const,
+  changePlanPreview: (
+    organizationId: string | null,
+    move: { subscriptionId: string; planId: string; billingCycle: string },
+  ) =>
+    [
+      ...billingQueryKeys.org(organizationId),
+      'change-plan-preview',
+      move.subscriptionId,
+      move.planId,
+      move.billingCycle,
+    ] as const,
 };

@@ -8,7 +8,8 @@ Claude Code loads this file when it works in `src/shared/`. It holds sections mo
 src/shared/
 ├── components/
 │   ├── ui/                          # shadcn/ui primitives — FLAT (button.tsx, card.tsx, ...)
-│   └── <Name>/                      # cross-page components — folder-per-unit
+│   └── <Name>/                      # cross-page components — folder-per-unit (e.g. OnboardingLanding/)
+├── channel-connect/                 # the Connect Instagram flow (stages, useConnectFlow, return stash) — sheet + onboarding
 ├── forms/<Name>/                    # cross-page forms — folder-per-unit
 ├── hooks/
 │   ├── use<X>/                      # cross-page custom hooks — folder-per-unit
@@ -30,7 +31,8 @@ src/shared/
     ├── useUIStore/
     ├── useOnboardingStore/
     ├── useConsentStore/
-    └── useLocaleStore/
+    ├── useLocaleStore/
+    └── useChannelAccountStore/
 ```
 
 ### Promotion ladder

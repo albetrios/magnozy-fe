@@ -126,20 +126,14 @@ describe('AppMain — the section frame while the page rises', () => {
   });
 });
 
-describe('SearchTrigger — its name holds what it shows (WCAG 2.5.3)', () => {
-  it('is named by its words, never an aria-label over them', async () => {
+describe('SearchTrigger — a 44px icon button named in words (D1, WCAG 2.5.3)', () => {
+  it('is named by its screen-reader words, never an aria-label', async () => {
     const { container } = render(<SearchTrigger />);
     const trigger = screen.getByTestId('search-trigger');
     expect(trigger).not.toHaveAttribute('aria-label');
-    // From md the field's words; on a phone (icon only) the screen-reader words.
-    expect(trigger).toHaveAccessibleName(/Search or jump to…/);
     expect(trigger).toHaveAccessibleName(/^Search or jump to/);
-    expect(screen.getByText('Search or jump to…')).toHaveClass('hidden', 'md:inline');
-    expect(screen.getByText(/^Search or jump to \(/)).toHaveClass('sr-only', 'md:hidden');
-    // The key cap is decoration: the shortcut is announced as one.
+    expect(trigger).toHaveClass('size-11');
     expect(trigger).toHaveAttribute('aria-keyshortcuts', 'Control+K');
-    expect(container.querySelector('kbd')).toHaveAttribute('aria-hidden', 'true');
-    expect(trigger).not.toHaveAccessibleName(/Ctrl/);
 
     const results = await axeLabelInName(container);
     expect(results.violations).toEqual([]);

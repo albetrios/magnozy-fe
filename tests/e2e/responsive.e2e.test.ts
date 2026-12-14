@@ -30,12 +30,12 @@ test.describe('Responsive @ 320px', () => {
 
   test('Today (app shell) fits with no horizontal scroll', async ({ page }) => {
     await registerNewUserAndGoToDashboard(page);
-    await expect(page.getByTestId('dashboard-page')).toBeVisible();
+    await expect(page.getByTestId('automations-page')).toBeVisible();
     // Sidebar is an off-canvas drawer on mobile; content must not overflow.
     expect(await horizontalOverflow(page)).toBeLessThanOrEqual(1);
   });
 
-  test('settings modal uses the mobile section picker (sidebar hidden) and fits', async ({
+  test('settings on a phone pushes list → page (one at a time) and fits', async ({
     page,
   }) => {
     await registerNewUserAndGoToDashboard(page);
@@ -43,9 +43,16 @@ test.describe('Responsive @ 320px', () => {
     await page.goto(`${orgPath}#settings/account/profile`);
 
     await expect(page.getByTestId('settings-modal')).toBeVisible();
-    // Mobile: the section picker drives nav; the desktop sidebar is hidden.
-    await expect(page.getByTestId('settings-mobile-section')).toBeVisible();
+    // A section deep link opens its page: the page bar's Back leads to the list, and the
+    // list is hidden while the page shows.
+    await expect(page.getByTestId('settings-section-profile')).toBeVisible();
+    await expect(page.getByTestId('settings-page-bar')).toBeVisible();
     await expect(page.getByTestId('settings-nav')).toBeHidden();
+    expect(await horizontalOverflow(page)).toBeLessThanOrEqual(1);
+
+    await page.getByTestId('settings-back').click();
+    await expect(page.getByTestId('settings-nav')).toBeVisible();
+    await expect(page.getByTestId('settings-content')).toBeHidden();
     expect(await horizontalOverflow(page)).toBeLessThanOrEqual(1);
   });
 });
@@ -61,7 +68,7 @@ test.describe('Responsive @ 768px (tablet)', () => {
 
   test('Today (app shell) fits with no horizontal scroll', async ({ page }) => {
     await registerNewUserAndGoToDashboard(page);
-    await expect(page.getByTestId('dashboard-page')).toBeVisible();
+    await expect(page.getByTestId('automations-page')).toBeVisible();
     expect(await horizontalOverflow(page)).toBeLessThanOrEqual(1);
   });
 });
@@ -69,7 +76,7 @@ test.describe('Responsive @ 768px (tablet)', () => {
 test.describe('Responsive @ 1280px (desktop)', () => {
   test.use({ viewport: DESKTOP });
 
-  test('settings modal shows the desktop nav sidebar (mobile picker hidden) and fits', async ({
+  test('settings modal shows the nav beside the page (no phone page bar) and fits', async ({
     page,
   }) => {
     await registerNewUserAndGoToDashboard(page);
@@ -80,7 +87,8 @@ test.describe('Responsive @ 1280px (desktop)', () => {
     // Desktop: the sidebar nav drives navigation; the mobile picker is hidden
     // (inverse of the 320px case).
     await expect(page.getByTestId('settings-nav')).toBeVisible();
-    await expect(page.getByTestId('settings-mobile-section')).toBeHidden();
+    await expect(page.getByTestId('settings-section-profile')).toBeVisible();
+    await expect(page.getByTestId('settings-page-bar')).toBeHidden();
     expect(await horizontalOverflow(page)).toBeLessThanOrEqual(1);
   });
 });

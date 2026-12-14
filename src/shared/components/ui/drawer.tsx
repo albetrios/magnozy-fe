@@ -18,7 +18,7 @@ function DrawerPortal({ ...props }: React.ComponentProps<typeof DrawerPrimitive.
 }
 
 // Local change: every bottom sheet moves the same way — it rises
-// 28px and fades in 260ms on the sheet curve (`animate-sheet-up`), its scrim fades in like a
+// 28px and fades in 260ms on the sheet curve (`animate-sheet-up-vaul`, filled backwards so a drag still moves it), its scrim fades in like a
 // record drawer's (`animate-backdrop-in`), and neither animates out. The `!` beats vaul's own
 // unlayered 500ms slide; vaul's drag physics are untouched.
 function DrawerOverlay({
@@ -41,10 +41,16 @@ function DrawerContent({
   className,
   overlayClassName,
   showHandle = true,
+  animated = true,
   children,
   ...props
 }: React.ComponentProps<typeof DrawerPrimitive.Content> & {
   overlayClassName?: string;
+  /**
+   * Draw the rise-in keyframes. A sheet with snap points passes `false`: vaul
+   * moves it to its snap point with its own transform transition.
+   */
+  animated?: boolean;
   /** The grab bar of a bottom drawer; the organization bottom sheets draw none. */
   showHandle?: boolean;
 }) {
@@ -54,7 +60,8 @@ function DrawerContent({
       <DrawerPrimitive.Content
         data-slot="drawer-content"
         className={cn(
-          'group/drawer-content bg-background data-[state=open]:animate-sheet-up! fixed z-50 flex h-auto flex-col data-[state=closed]:animate-none!',
+          'group/drawer-content bg-background fixed z-50 flex h-auto flex-col data-[state=closed]:animate-none!',
+          animated && 'data-[state=open]:animate-sheet-up-vaul!',
           'data-[vaul-drawer-direction=bottom]:inset-x-0 data-[vaul-drawer-direction=bottom]:bottom-0 data-[vaul-drawer-direction=bottom]:mt-24 data-[vaul-drawer-direction=bottom]:max-h-[80vh] data-[vaul-drawer-direction=bottom]:rounded-t-lg data-[vaul-drawer-direction=bottom]:border-t',
           className,
         )}
@@ -70,6 +77,10 @@ function DrawerContent({
       </DrawerPrimitive.Content>
     </DrawerPortal>
   );
+}
+
+function DrawerClose({ ...props }: React.ComponentProps<typeof DrawerPrimitive.Close>) {
+  return <DrawerPrimitive.Close data-slot="drawer-close" {...props} />;
 }
 
 function DrawerTitle({
@@ -98,4 +109,11 @@ function DrawerDescription({
   );
 }
 
-export { Drawer, DrawerContent, DrawerDescription, DrawerTitle, DrawerTrigger };
+export {
+  Drawer,
+  DrawerClose,
+  DrawerContent,
+  DrawerDescription,
+  DrawerTitle,
+  DrawerTrigger,
+};

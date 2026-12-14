@@ -32,14 +32,20 @@ describe('canViewSettingsSection', () => {
     ).toBe(true);
   });
 
-  it('account billing requires organization:read', () => {
+  // Billing moved to the workspace scope (D22) and is owners and admins only — the
+  // `subscription:manage` code `canBill` stands on (D63, D68). Reading the workspace is
+  // not enough.
+  it('workspace billing requires subscription:manage, not organization:read', () => {
     expect(
-      canViewSettingsSection({ scope: 'account', section: 'billing' }, member([])),
+      canViewSettingsSection(
+        { scope: 'organization', section: 'billing' },
+        member(['organization:read']),
+      ),
     ).toBe(false);
     expect(
       canViewSettingsSection(
-        { scope: 'account', section: 'billing' },
-        member(['organization:read']),
+        { scope: 'organization', section: 'billing' },
+        member(['subscription:manage']),
       ),
     ).toBe(true);
   });
@@ -56,28 +62,55 @@ describe('canViewSettingsSection', () => {
     ).toBe(false);
   });
 
-  it('integrations is reachable via api-key:read, and not via webhook:read', () => {
-    // Regression: integrations was gated on `webhook:read`, so the whole section
-    // (incl. API-key management the user IS entitled to) was unreachable for
-    // everyone — meepzo-be granted that code to no role at all. meepzo-be now grants
-    // it to a TEAM organization's Owner (meepzo-be#1180); this gate stays on
-    // `api-key:read`, because holding one of the two codes is not holding the other.
-    //
-    // It is an ACCOUNT section: api-key routes are organization-scope `both` and
-    // every owner holds `api-key:*`, so a personal workspace reaches it too — but
-    // the permission gate still applies, which is what these two cases pin.
+  it('api-keys is reachable via api-key:read, and not via webhook:read', () => {
+    // Regression: the old Integrations section was gated on `webhook:read`, so the
+    // whole section (incl. API-key management the user IS entitled to) was unreachable
+    // for everyone — meepzo-be granted that code to no role at all. The section is now
+    // the workspace's `api-keys` (D22); its gate stays on `api-key:read`, because
+    // holding one of the two codes is not holding the other. Webhooks ride below it
+    // on their own check (D16, INTEGRATIONS_WEBHOOKS_CHECK).
     expect(
       canViewSettingsSection(
-        { scope: 'account', section: 'integrations' },
+        { scope: 'organization', section: 'api-keys' },
         member(['api-key:read']),
       ),
     ).toBe(true);
     expect(
       canViewSettingsSection(
-        { scope: 'account', section: 'integrations' },
+        { scope: 'organization', section: 'api-keys' },
         member(['webhook:read']),
       ),
     ).toBe(false);
+  });
+
+  it('gates the new workspace sections on the code meepzo-be reads them with', () => {
+    expect(
+      canViewSettingsSection(
+        { scope: 'organization', section: 'audit-log' },
+        member(['audit-log:read']),
+      ),
+    ).toBe(true);
+    expect(
+      canViewSettingsSection({ scope: 'organization', section: 'audit-log' }, member([])),
+    ).toBe(false);
+    expect(
+      canViewSettingsSection(
+        { scope: 'organization', section: 'connected-accounts' },
+        member(['channel-account:read']),
+      ),
+    ).toBe(true);
+    expect(
+      canViewSettingsSection(
+        { scope: 'organization', section: 'connected-accounts' },
+        member([]),
+      ),
+    ).toBe(false);
+  });
+
+  it('account sections need no permission, appearance included', () => {
+    expect(
+      canViewSettingsSection({ scope: 'account', section: 'appearance' }, member([])),
+    ).toBe(true);
   });
 
   it('super_admin is still governed by organization permissions', () => {
@@ -93,8 +126,8 @@ describe('canViewSettingsSection', () => {
     disabledModulesRef.value = new Set(['billing', 'members']);
     expect(
       canViewSettingsSection(
-        { scope: 'account', section: 'billing' },
-        member(['organization:read']),
+        { scope: 'organization', section: 'billing' },
+        member(['subscription:manage']),
       ),
     ).toBe(false);
     expect(

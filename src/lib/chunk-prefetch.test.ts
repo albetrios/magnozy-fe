@@ -27,9 +27,10 @@ describe('isAuthenticatedAppSurface', () => {
       '/login',
       '/onboarding',
       '/callback',
-      '/mfa',
-      '/accept-invite',
-      '/accept-invite/inv_123',
+      '/login/two-factor',
+      '/auth/callback-error',
+      '/invite',
+      '/invite/inv_123',
     ]) {
       expect(isAuthenticatedAppSurface(path, true, false)).toBe(false);
     }

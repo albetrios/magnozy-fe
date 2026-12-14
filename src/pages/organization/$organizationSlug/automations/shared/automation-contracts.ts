@@ -1,0 +1,237 @@
+import { z } from 'zod';
+
+import type { ApiData } from '@/core/http/api.ts';
+import { wireSchema } from '@/core/http/wire-schema.ts';
+import { isoDateString } from '@/core/types/wire.ts';
+
+import { TRIGGER_TYPES, type TriggerType } from './trigger-types.ts';
+
+/*
+ * The automations family's wire shapes (meepzo-be `app/automation`, `app/health-problem`,
+ * `app/channel-account`), read by the list (`automations/`), the picker (`create/`) and the
+ * builder (`$automationId/edit/`). Each schema is checked against the OpenAPI types at compile
+ * time (`wireSchema`); the parse is where presence is enforced.
+ */
+
+// Its own module so routeTree's `validateSearch` (automations.search.ts) can read the list
+// without bringing this file's schemas into the entry chunk.
+export { TRIGGER_TYPES, type TriggerType } from './trigger-types.ts';
+
+/** An automation's stored status (meepzo-be `AUTOMATION_STATUSES`). */
+export const AUTOMATION_STATUSES = ['draft', 'live', 'paused'] as const;
+type AutomationStatus = (typeof AUTOMATION_STATUSES)[number];
+
+/** A live automation's health (meepzo-be `AUTOMATION_HEALTH_STATUSES`). */
+export const HEALTH_STATUSES = ['healthy', 'degraded', 'stopped'] as const;
+type HealthStatus = (typeof HEALTH_STATUSES)[number];
+
+/** How a pause treats the messages already waiting (`POST …/pause`). */
+export type PauseMode = 'keep' | 'cancel';
+
+type ApiAutomationRow = NonNullable<ApiData<'/app/automations', 'get'>>[number];
+
+/** One row of `GET /app/automations`. */
+export const automationRowWire = wireSchema<ApiAutomationRow>()(
+  z.object({
+    id: z.string(),
+    channel_account_id: z.string(),
+    name: z.string(),
+    status: z.enum(AUTOMATION_STATUSES),
+    trigger_type: z.enum(TRIGGER_TYPES),
+    keyword_match: z.enum(['contains', 'exact', 'similar', 'any']),
+    active_starts_at: isoDateString.nullable(),
+    active_ends_at: isoDateString.nullable(),
+    window_state: z.enum(['upcoming', 'active', 'ended']).nullable(),
+    stopped_reason: z.string().nullable(),
+    health: z.object({
+      status: z.enum(HEALTH_STATUSES).nullable(),
+      reason: z.string().nullable(),
+      since: isoDateString.nullable(),
+    }),
+    runs_started: z.number(),
+    tapped_percent: z.number().nullable(),
+    last_triggered_at: isoDateString.nullable(),
+    // The two list-only totals (meepzo-be B9).
+    followers_count: z.number(),
+    messages_count: z.number(),
+    // What the row says (meepzo-be 5-D1, D15): keywords as saved, the first message's text
+    // and first button, and how many messages the list holds (the hello counted).
+    summary: z.object({
+      keywords: z.array(z.string()),
+      first_message: z.string().nullable(),
+      first_button_title: z.string().nullable(),
+      message_count: z.number(),
+    }),
+    updated_at: isoDateString,
+    created_at: isoDateString,
+  }),
+);
+
+/** An automation as the list shows it. */
+export interface AutomationRow {
+  id: string;
+  name: string;
+  status: AutomationStatus;
+  triggerType: TriggerType;
+  answersAnything: boolean;
+  /** `null` unless live (meepzo-be reads health for live automations only). */
+  health: HealthStatus | null;
+  stoppedReason: string | null;
+  hasWindow: boolean;
+  runsStarted: number;
+  tappedPercent: number | null;
+  /** Followers its follow step gained (not following → following), all time. */
+  followersCount: number;
+  /** Direct messages it sent, all time (public replies and follow checks excluded). */
+  messagesCount: number;
+  /** The keywords as saved; `[]` for a way to start without keywords. */
+  keywords: string[];
+  /** The first message's text; `null` when it has none. */
+  firstMessage: string | null;
+  /** That message's first button title; `null` when it has none. */
+  firstButtonTitle: string | null;
+  /** The messages in its list, the hello counted; `0` for a draft without any. */
+  messageCount: number;
+  lastTriggeredAt: string | null;
+  updatedAt: string;
+  createdAt: string;
+}
+
+/** Maps an automation list row from the wire shape to the row the list renders. */
+export function toAutomationRow(row: z.output<typeof automationRowWire>): AutomationRow {
+  return {
+    id: row.id,
+    name: row.name,
+    status: row.status,
+    triggerType: row.trigger_type,
+    answersAnything: row.keyword_match === 'any',
+    health: row.health.status,
+    stoppedReason: row.stopped_reason,
+    hasWindow: row.active_starts_at !== null || row.active_ends_at !== null,
+    runsStarted: row.runs_started,
+    tappedPercent: row.tapped_percent,
+    followersCount: row.followers_count,
+    messagesCount: row.messages_count,
+    keywords: row.summary.keywords,
+    firstMessage: row.summary.first_message,
+    firstButtonTitle: row.summary.first_button_title,
+    messageCount: row.summary.message_count,
+    lastTriggeredAt: row.last_triggered_at,
+    updatedAt: row.updated_at,
+    createdAt: row.created_at,
+  };
+}
+
+/**
+ * One row of `GET /app/automations/suggestions` (meepzo-be B19, 12-D5): a way to start with no
+ * live automation on the account. Plain Zod until `openapi-types.d.ts` carries the route; an
+ * unknown trigger type reads `null` (meepzo-be may add one before this frontend does).
+ */
+export const automationSuggestionWire = z.object({
+  trigger_type: z.enum(TRIGGER_TYPES).nullable().catch(null),
+  reason: z.string(),
+});
+
+/**
+ * What the list's status control filters by: the stored status, or "stopped" — a live
+ * automation whose health is `stopped` (the design's Stopped pill).
+ */
+export type DisplayStatus = AutomationStatus | 'stopped';
+
+/** The status a row shows: Stopped wins over Live (the design's pill order). */
+export function displayStatusOf(
+  row: Pick<AutomationRow, 'status' | 'health'>,
+): DisplayStatus {
+  return row.status === 'live' && row.health === 'stopped' ? 'stopped' : row.status;
+}
+
+type ApiHealthProblem = NonNullable<ApiData<'/app/health/problems', 'get'>>[number];
+
+/** One open problem of `GET /app/health/problems`. */
+export const healthProblemWire = wireSchema<ApiHealthProblem>()(
+  z.object({
+    id: z.string(),
+    kind: z.string(),
+    subject: z.enum(['automation', 'instagram_account', 'channel_connection']),
+    automation: z.object({ id: z.string(), name: z.string() }).nullable(),
+    channel_account_id: z.string().nullable(),
+    channel_connection_id: z.string().nullable(),
+    is_open: z.boolean(),
+  }),
+);
+
+/** The problem kinds the list knows how to word and fix (meepzo-be `HEALTH_PROBLEM_KIND_SUBJECTS`). */
+const KNOWN_PROBLEM_KINDS = [
+  'token_expiring',
+  'token_expired',
+  'permission_missing',
+  'insights_refused',
+  'webhooks_silent',
+  'account_disconnected',
+  'conversation_routing',
+  'delivery_failing',
+  'delivery_stopped',
+  'post_unavailable',
+] as const;
+/** A health problem kind the automations page knows how to show. */
+export type ProblemKind = (typeof KNOWN_PROBLEM_KINDS)[number];
+
+/** An open problem as the problems strip shows it. */
+export interface HealthProblem {
+  id: string;
+  kind: ProblemKind;
+  automation: { id: string; name: string } | null;
+  channelConnectionId: string | null;
+}
+
+/**
+ * Maps a health problem from the wire shape to the one the problems strip shows; `null`
+ * for an unknown kind or a closed problem.
+ */
+export function toHealthProblem(
+  row: z.output<typeof healthProblemWire>,
+): HealthProblem | null {
+  const kind = KNOWN_PROBLEM_KINDS.find((known) => known === row.kind);
+  if (!(kind && row.is_open)) return null;
+  return {
+    id: row.id,
+    kind,
+    automation: row.automation,
+    channelConnectionId: row.channel_connection_id,
+  };
+}
+
+type ApiOnboardingChecklist = NonNullable<ApiData<'/app/onboarding/checklist', 'get'>>;
+
+/** `GET /app/onboarding/checklist`: whether the organization has done each first step. */
+export const onboardingChecklistWire = wireSchema<ApiOnboardingChecklist>()(
+  z.object({
+    account_connected: z.boolean(),
+    first_automation_live: z.boolean(),
+    first_inbox_reply: z.boolean(),
+    first_broadcast_sent: z.boolean(),
+  }),
+);
+
+/** The organization's first steps, as the getting-started card reads them. */
+export interface OnboardingChecklist {
+  accountConnected: boolean;
+  /** An automation (deleted or not) has ever gone live. */
+  firstAutomationLive: boolean;
+  /** A team member has replied in the Inbox. */
+  firstInboxReply: boolean;
+  /** A broadcast has reached sending. */
+  firstBroadcastSent: boolean;
+}
+
+/** Maps the checklist from the wire shape. */
+export function toOnboardingChecklist(
+  row: z.output<typeof onboardingChecklistWire>,
+): OnboardingChecklist {
+  return {
+    accountConnected: row.account_connected,
+    firstAutomationLive: row.first_automation_live,
+    firstInboxReply: row.first_inbox_reply,
+    firstBroadcastSent: row.first_broadcast_sent,
+  };
+}

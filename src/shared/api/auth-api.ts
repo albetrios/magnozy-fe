@@ -6,12 +6,15 @@ import type { AuthTokenResponse, AuthUser } from '@/shared/auth/types.ts';
 import { authUserSchema } from '@/shared/auth/types.ts';
 import { AppError } from '@/shared/errors/AppError.ts';
 import { FRONTEND_ERROR_CODES } from '@/shared/errors/frontend-error-codes.ts';
+import { HttpError } from '@/shared/errors/HttpError.ts';
+import type { OnboardingGoal } from '@/shared/store/useOnboardingStore/useOnboardingStore.ts';
 
 import {
   type EmailVerificationCodeInput,
   type EmailVerificationCodeSendResponse,
   emailVerificationCodeSendResponseSchema,
   type MfaVerifyInput,
+  recoveryCodeValue,
 } from './auth-contracts.ts';
 
 const authBase = () => `${platformConfig.apiBaseUrl}${API_BASE_PATH}`;
@@ -74,8 +77,26 @@ function errorMessage(json: unknown, fallback: string): string {
   return j?.error?.detail ?? j?.error?.reason ?? j?.message ?? fallback;
 }
 
-function throwOnNotOk(_response: Response, json: unknown, fallback: string): never {
-  throw new Error(errorMessage(json, fallback));
+/**
+ * Throw the refusal as an {@link HttpError} — status, body and `Retry-After` kept — so a
+ * screen can branch on the server's machine reason (`apiErrorReasonOf`) instead of
+ * showing its English `detail`.
+ */
+function throwOnNotOk(
+  response: Response,
+  json: unknown,
+  fallback: string,
+  method = 'POST',
+): never {
+  const retryAfter = Number.parseInt(response.headers.get('Retry-After') ?? '', 10);
+  throw new HttpError(
+    errorMessage(json, fallback),
+    response.status,
+    response.url,
+    method,
+    json,
+    Number.isFinite(retryAfter) ? retryAfter : undefined,
+  );
 }
 
 /**
@@ -127,17 +148,43 @@ function parseMfaRequired(json: unknown): MfaRequiredError | null {
   return null;
 }
 
+/** The callback's answer in link mode: a provider was added to the signed-in account. */
+export type OAuthLinkedResponse = { linked: true };
+
+/**
+ * Whether a callback body is link mode's answer — `{ data: <auth method> }`
+ * (meepzo-be `AuthSerializer.authMethod`: an `id` and no access token).
+ */
+function isLinkedAuthMethod(json: unknown): boolean {
+  if (typeof json !== 'object' || json === null || !('data' in json)) return false;
+  const { data } = json as { data: unknown };
+  return (
+    typeof data === 'object' &&
+    data !== null &&
+    'id' in data &&
+    typeof (data as { id: unknown }).id === 'string' &&
+    !('access_token' in data)
+  );
+}
+
+/** Raw auth endpoints (MFA verify, profile, account deletion, onboarding, OAuth) called by the auth service and auth screens. */
 export const authApi = {
   mfaVerify: async (
     data: MfaVerifyInput,
     mfaSessionToken: string,
   ): Promise<AuthTokenResponse> => {
     const secondFactor = data.useRecoveryCode
-      ? { recovery_code: data.code }
+      ? { recovery_code: recoveryCodeValue(data.code) }
       : { totp_code: data.code };
     const response = await authFetch(`${authBase()}${API_ENDPOINTS.AUTH.MFA_LOGIN}`, {
       method: 'POST',
-      body: JSON.stringify({ mfa_session_token: mfaSessionToken, ...secondFactor }),
+      // An empty token (a reloaded 2FA screen) is left out so meepzo-be reads the
+      // httpOnly `mfa_challenge` cookie instead (B16).
+      body: JSON.stringify({
+        ...(mfaSessionToken ? { mfa_session_token: mfaSessionToken } : {}),
+        ...secondFactor,
+        trust_device: data.trustDevice ?? false,
+      }),
     });
     const json = (await response.json()) as unknown;
     if (!response.ok)
@@ -152,7 +199,7 @@ export const authApi = {
     });
     const json = (await response.json()) as unknown;
     if (!response.ok)
-      throwOnNotOk(response, json, `Failed to load profile (${response.status})`);
+      throwOnNotOk(response, json, `Failed to load profile (${response.status})`, 'GET');
     const u = unwrapEnvelope(json) as Record<string, unknown>;
     const joined = [u.first_name, u.last_name].filter(Boolean).join(' ');
     return authUserSchema.parse({
@@ -175,6 +222,10 @@ export const authApi = {
       /** Single-field display name — split on the first space (settings ProfileForm). */
       name?: string;
       jobTitle?: string;
+      /** Onboarding's goal (`PATCH /users/me` `goal`): one of the four UI goals, or `null` when skipped. */
+      goal?: OnboardingGoal | null;
+      /** The connected Instagram handle (`instagram_handle`, lower case, no "@"); `null` clears. */
+      instagramHandle?: string | null;
     },
     token: string,
   ): Promise<void> => {
@@ -185,6 +236,8 @@ export const authApi = {
       first_name?: string;
       last_name?: string | null;
       job_title?: string;
+      goal?: OnboardingGoal | null;
+      instagram_handle?: string | null;
     } = {};
     if (input.firstName !== undefined || input.lastName !== undefined) {
       if (input.firstName !== undefined) body.first_name = input.firstName.trim();
@@ -199,6 +252,9 @@ export const authApi = {
     if (input.jobTitle !== undefined) {
       body.job_title = input.jobTitle;
     }
+    if (input.goal !== undefined) body.goal = input.goal;
+    if (input.instagramHandle !== undefined)
+      body.instagram_handle = input.instagramHandle;
     const response = await authFetch(`${authBase()}${API_ENDPOINTS.AUTH.ME}`, {
       method: 'PATCH',
       body: JSON.stringify(body),
@@ -222,7 +278,12 @@ export const authApi = {
     });
     if (!response.ok) {
       const json = (await response.json().catch(() => null)) as unknown;
-      throwOnNotOk(response, json, `Account deletion failed (${response.status})`);
+      throwOnNotOk(
+        response,
+        json,
+        `Account deletion failed (${response.status})`,
+        'DELETE',
+      );
     }
   },
 
@@ -259,6 +320,7 @@ export const authApi = {
         response,
         json,
         `Could not start ${provider} sign-in (${response.status})`,
+        'GET',
       );
     const data = unwrapEnvelope(json) as { redirect_url?: string; url?: string } | null;
     const redirectUrl = data?.redirect_url ?? data?.url;
@@ -282,7 +344,7 @@ export const authApi = {
   oauthCallback: async (
     provider: string,
     params: { code: string; state: string },
-  ): Promise<AuthTokenResponse> => {
+  ): Promise<AuthTokenResponse | OAuthLinkedResponse> => {
     const query = new URLSearchParams({ code: params.code, state: params.state });
     const response = await authFetch(
       `${authBase()}/auth/oauth/${encodeURIComponent(provider)}/callback?${query.toString()}`,
@@ -293,9 +355,13 @@ export const authApi = {
         response,
         json,
         `Could not complete ${provider} sign-in (${response.status})`,
+        'GET',
       );
     const mfa = parseMfaRequired(json);
     if (mfa) throw mfa;
+    // Link mode (`?intent=link` from Settings › Security): the answer is the new
+    // auth method, not a session — the session this browser holds is unchanged.
+    if (isLinkedAuthMethod(json)) return { linked: true };
     return extractAccessToken(
       json,
       `Could not complete ${provider} sign-in (${response.status})`,

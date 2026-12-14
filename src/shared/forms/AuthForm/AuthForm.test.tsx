@@ -207,13 +207,13 @@ describe('AuthForm', () => {
     renderForm();
     await user.type(await screen.findByTestId('auth-email'), 'user@example.com');
     await user.click(screen.getByTestId('auth-email-submit'));
-    await user.type(await screen.findByTestId('auth-email-code'), 'ABC123');
+    await user.type(await screen.findByTestId('auth-email-code'), '482913');
     await waitFor(() => expect(shaking()).toBe(true));
 
     // Second failure inside the window: the class must come off and go back on,
     // which is what makes the animation restart.
     await waitFor(() => expect(screen.getByTestId('auth-email-code')).not.toBeDisabled());
-    await user.type(screen.getByTestId('auth-email-code'), 'DEF456');
+    await user.type(screen.getByTestId('auth-email-code'), '135790');
     await waitFor(() => expect(authApi.emailLogin).toHaveBeenCalledTimes(2));
     await waitFor(() => expect(shaking()).toBe(true));
   });
@@ -236,7 +236,7 @@ describe('AuthForm', () => {
     const { unmount } = renderForm();
     await user.type(await screen.findByTestId('auth-email'), 'user@example.com');
     await user.click(screen.getByTestId('auth-email-submit'));
-    await user.type(await screen.findByTestId('auth-email-code'), 'ABC123');
+    await user.type(await screen.findByTestId('auth-email-code'), '482913');
     await waitFor(() => expect(authApi.emailLogin).toHaveBeenCalled());
 
     const frames = new Map<number, FrameRequestCallback>();

@@ -1,12 +1,13 @@
 import type {
+  SettingsHashSection,
   SettingsScope,
-  SettingsSection,
   SettingsSectionRef,
 } from './settings-sections.ts';
 
 /**
  * Dependency-free hash grammar for the global settings modal:
- * `#settings/<scope>/<section>`.
+ * `#settings/<scope>/<section>[/<detail>]` — the third segment carries a detail
+ * page's id (the connected-account page, launch D22).
  *
  * Hash state (not a path) on purpose: the modal must overlay ANY page —
  * including deep organization URLs — without re-running route matching or
@@ -27,9 +28,17 @@ import type {
  */
 export const SETTINGS_HASH_PREFIX = 'settings';
 
-/** Build the hash value (without a leading `#`) for a settings location. */
-export function settingsHash(scope: SettingsScope, section: SettingsSection): string {
-  return `${SETTINGS_HASH_PREFIX}/${scope}/${section}`;
+/**
+ * Build the hash value (without a leading `#`) for a settings location; `detail`
+ * adds the third segment (URI-encoded).
+ */
+export function settingsHash(
+  scope: SettingsScope,
+  section: SettingsHashSection,
+  detail?: string,
+): string {
+  const base = `${SETTINGS_HASH_PREFIX}/${scope}/${section}`;
+  return detail ? `${base}/${encodeURIComponent(detail)}` : base;
 }
 
 function normalize(hash: string): string {
@@ -60,5 +69,5 @@ export function normalizeSettingsHash(hash: string): string {
 
 /** True when the location hash exactly matches the canonical deep link for `ref`. */
 export function isCanonicalSettingsHash(hash: string, ref: SettingsSectionRef): boolean {
-  return normalize(hash) === settingsHash(ref.scope, ref.section);
+  return normalize(hash) === settingsHash(ref.scope, ref.section, ref.detail);
 }

@@ -6,6 +6,7 @@ const STRIPE_RETURN_PARAMS = [
   'redirect_status',
 ] as const;
 
+/** Stripe redirect query params (intent client secrets and redirect status) read after a 3DS / SCA return. */
 export interface StripeBillingReturnParams {
   paymentIntentClientSecret: string | null;
   setupIntentClientSecret: string | null;
@@ -44,7 +45,7 @@ export function omitStripeReturnParams<T extends Record<string, unknown>>(search
  *
  * @remarks
  * `hash: true` is the point of this function. Billing lives inside the settings
- * HASH modal (`#settings/account/billing`), and TanStack Router resolves an
+ * HASH modal (`#settings/organization/billing`), and TanStack Router resolves an
  * omitted `hash` to "none" (`buildLocation`: `dest.hash === true ? current :
  * dest.hash ? … : undefined`). Three call sites each spelled these options out by
  * hand without it, so clearing the params also cleared the hash: the modal closed
@@ -65,7 +66,8 @@ export function stripeReturnCleanupNavigation() {
   } as const;
 }
 
+/** Builds the URL Stripe redirects back to after confirmation: the current page with the billing settings hash. */
 export function stripeBillingReturnUrl(): string {
-  if (typeof window === 'undefined') return '#settings/account/billing';
-  return `${window.location.origin}${window.location.pathname}${window.location.search}#settings/account/billing`;
+  if (typeof window === 'undefined') return '#settings/organization/billing';
+  return `${window.location.origin}${window.location.pathname}${window.location.search}#settings/organization/billing`;
 }

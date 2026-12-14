@@ -1,55 +1,36 @@
-import { skipToken, useQuery } from '@tanstack/react-query';
-import { type CSSProperties, useLayoutEffect, useRef, useState } from 'react';
+import { type CSSProperties, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { useTranslation } from 'react-i18next';
 
 import {
   appSplashElapsedMs,
   appSplashSlotHost,
-  holdAppSplash,
   holdAppSplashOffline,
   reloadFromAppSplash,
   SPLASH_BLOCK_AT_MS,
 } from '@/lib/app-splash.ts';
-import { zonedClockParts } from '@/lib/i18n/format.ts';
-import { cn } from '@/lib/utils.ts';
-import { APP_TIME_ZONE } from '@/shared/api/app/app-time.ts';
-import { greetingFor } from '@/shared/app/app-greeting.ts';
 import { Button } from '@/shared/components/ui/button.tsx';
-import { useLocaleFormat } from '@/shared/hooks/useLocaleFormat/index.ts';
 import { useOnlineStatus } from '@/shared/hooks/useOnlineStatus/index.ts';
-import { type MeContext, meContextQueryKey } from '@/shared/tenancy/me-context.ts';
 
-import { SPLASH_KEYS, SPLASH_NS, SPLASH_TEST_IDS } from './app-splash.constants.ts';
+import {
+  SPLASH_KEYS,
+  SPLASH_NS,
+  SPLASH_SLOW_AT_MS,
+  SPLASH_TEST_IDS,
+  SPLASH_TIMEOUT_AT_MS,
+} from './app-splash.constants.ts';
 
 /** What the boot knows when the slot mounts — see {@link AppSplashSlot}. */
 export interface AppSplashSlotProps {
   /** `navigator.onLine === false` when the app mounted: the splash holds until Retry. */
   offlineAtMount: boolean;
-  /** The boot lands in the org layout, whose first load plays the greeting (`S:20`). */
+  /** The boot lands in the org layout, whose first load says what it is getting ready. */
   greets: boolean;
 }
 
 /**
- * The signed-in user's first name, "Dr." and all (`S:192`, `S:209`) — read from
- * the session the boot is already restoring, never fetched here: a second
- * `me/context` request racing the auth bootstrap would be pure noise.
- */
-function useSignedInFirstName(): string | null {
-  const { data } = useQuery<MeContext>({
-    queryKey: meContextQueryKey,
-    queryFn: skipToken,
-  });
-  if (!data) return null;
-  const firstName = data.user.firstName?.trim();
-  // A blank first name falls back to the address's local part, and a blank one of those to none.
-  return firstName || data.user.email.split('@')[0] || null; // NOSONAR(S6606): "" must fall back too
-}
-
-/**
  * The block's beat, measured now: 1,900ms into the splash, or at once when the
- * session landed after it ("the block fades in when ready"). `at` is when
- * it was measured — the delay counts from there.
+ * slot mounted after it. `at` is when it was measured — the delay counts from there.
  */
 function blockTiming(): { at: number; style: CSSProperties } {
   const at = performance.now();
@@ -57,51 +38,72 @@ function blockTiming(): { at: number; style: CSSProperties } {
   return { at, style: { '--app-splash-block-delay': `${delay}ms` } as CSSProperties };
 }
 
-/** The ticker's three lines, the weekday on the organization's calendar. */
-function TickerSteps({ weekday }: { weekday: string }) {
-  const { t } = useTranslation(SPLASH_NS);
-  // Grey dots on the way, the success dot on "All set".
-  const steps = [
-    {
-      id: 'opening',
-      label: t(SPLASH_KEYS.ticker.opening, { weekday }),
-      dot: 'bg-border-strong',
-    },
-    { id: 'syncing', label: t(SPLASH_KEYS.ticker.syncing), dot: 'bg-border-strong' },
-    { id: 'ready', label: t(SPLASH_KEYS.ticker.ready), dot: 'bg-success' },
-  ];
+type Wait = 'normal' | 'slow' | 'timedOut';
+
+/**
+ * How long the boot has been going, on the splash's own clock (D45): the slow
+ * line at 8 s, the error notice at 15 s. Measured from the splash's start, so a
+ * slot that mounts late does not restart the count.
+ */
+function useBootWait(): Wait {
+  const [wait, setWait] = useState<Wait>(() => {
+    const elapsed = appSplashElapsedMs();
+    if (elapsed >= SPLASH_TIMEOUT_AT_MS) return 'timedOut';
+    return elapsed >= SPLASH_SLOW_AT_MS ? 'slow' : 'normal';
+  });
+  useEffect(() => {
+    const elapsed = appSplashElapsedMs();
+    const timers = [
+      setTimeout(
+        () => setWait((w) => (w === 'normal' ? 'slow' : w)),
+        SPLASH_SLOW_AT_MS - elapsed,
+      ),
+      setTimeout(() => setWait('timedOut'), SPLASH_TIMEOUT_AT_MS - elapsed),
+    ];
+    return () => timers.forEach(clearTimeout);
+  }, []);
+  return wait;
+}
+
+/** The notice in the splash's error mood: one line and one button that reloads. */
+function SplashNotice({
+  message,
+  action,
+  testId,
+}: Readonly<{ message: string; action: string; testId: string }>) {
   return (
-    <span className="app-splash-reel" data-testid={SPLASH_TEST_IDS.ticker}>
-      {steps.map((step) => (
-        <span key={step.id} className="app-splash-step text-detail text-muted-foreground">
-          <span className={cn('app-splash-step-dot', step.dot)} />
-          {step.label}
-        </span>
-      ))}
-    </span>
+    <div role="alert" className="app-splash-notice" data-testid={testId}>
+      <span className="text-detail text-muted-foreground-strong text-center">
+        {message}
+      </span>
+      <Button
+        type="button"
+        variant="outline"
+        className="text-body text-primary hover:bg-muted dark:bg-background dark:hover:bg-muted h-9 rounded-lg px-3.5 shadow-none"
+        data-testid={SPLASH_TEST_IDS.retry}
+        onClick={reloadFromAppSplash}
+      >
+        {action}
+      </Button>
+    </div>
   );
 }
 
 /**
- * The greeting block (frames 5–6): the greeting, then the ticker — the
- * wordmark's turning "o" above is the loader, so there is no bar — or, offline,
- * the notice and Retry instead. Mounted the moment it has
- * something to say, and timed against the splash's own clock.
+ * The copy under the loader (app-loading.md): the title and its line — the
+ * slow line from 8 s — or, offline or past 15 s, the notice and a reload.
+ * Mounted the moment it has something to say, timed against the splash's clock.
  */
 function SplashBlock({
-  greeting,
   offline,
-}: {
-  greeting: string | null;
-  offline: boolean;
-}) {
+  describes,
+}: Readonly<{ offline: boolean; describes: boolean }>) {
   const { t } = useTranslation(SPLASH_NS);
-  const { formatDate } = useLocaleFormat();
   const blockRef = useRef<HTMLDivElement>(null);
   const [timing] = useState(blockTiming);
-  // The delay was measured at render; the browser would start counting it from
-  // its next frame after the commit — a dev-mode render later, the block rose
-  // ~150ms off the beat. Start the block's animations at the measuring instant.
+  const wait = useBootWait();
+  // The delay was measured at render; start the block's animations at that
+  // instant, not at the browser's next frame after the commit.
   useLayoutEffect(() => {
     const block = blockRef.current;
     if (!block || typeof block.getAnimations !== 'function') return;
@@ -109,16 +111,50 @@ function SplashBlock({
       animation.startTime = timing.at;
     }
   }, [timing.at]);
-  // The organization-local calendar, read once: a greeting must not flip mid-splash.
-  const [weekday] = useState(() => {
-    const organization = zonedClockParts(new Date(), APP_TIME_ZONE);
-    return formatDate(
-      new Date(organization.year, organization.month - 1, organization.day),
-      { weekday: 'long' },
-      { civilDay: true },
-    );
-  });
 
+  let content = null;
+  if (offline) {
+    content = (
+      <SplashNotice
+        message={t(SPLASH_KEYS.offline.message)}
+        action={t(SPLASH_KEYS.offline.retry)}
+        testId={SPLASH_TEST_IDS.offline}
+      />
+    );
+  } else if (wait === 'timedOut') {
+    content = (
+      <SplashNotice
+        message={t(SPLASH_KEYS.timeout.message)}
+        action={t(SPLASH_KEYS.timeout.reload)}
+        testId={SPLASH_TEST_IDS.timeout}
+      />
+    );
+  } else if (describes) {
+    content = (
+      // `max-w-none!`: the HTML's 22rem cap broke the title over two lines at 1440;
+      // the design sets it on one (app-loading.md).
+      <div
+        className="app-splash-progress max-w-none!"
+        data-testid={SPLASH_TEST_IDS.progress}
+      >
+        <span
+          className="font-heading text-center text-2xl font-extrabold tracking-[-0.04em]"
+          data-testid={SPLASH_TEST_IDS.title}
+        >
+          {t(SPLASH_KEYS.title)}
+        </span>
+        <span className="text-muted-foreground text-center text-[14.5px]">
+          {wait === 'slow' ? (
+            <span data-testid={SPLASH_TEST_IDS.slow}>{t(SPLASH_KEYS.slow)}</span>
+          ) : (
+            t(SPLASH_KEYS.sub)
+          )}
+        </span>
+      </div>
+    );
+  }
+
+  if (!content) return null;
   return (
     <div
       ref={blockRef}
@@ -126,58 +162,22 @@ function SplashBlock({
       style={timing.style}
       data-testid={SPLASH_TEST_IDS.block}
     >
-      {greeting === null ? null : (
-        <span
-          className="text-title text-primary font-medium whitespace-nowrap"
-          data-testid={SPLASH_TEST_IDS.greeting}
-        >
-          {greeting}
-        </span>
-      )}
-      {offline ? (
-        <div
-          role="alert"
-          className="app-splash-notice"
-          data-testid={SPLASH_TEST_IDS.offline}
-        >
-          <span className="text-detail text-muted-foreground-strong whitespace-nowrap">
-            {t(SPLASH_KEYS.offline.message)}
-          </span>
-          <Button
-            type="button"
-            variant="outline"
-            className="text-body text-primary hover:bg-muted dark:bg-background dark:hover:bg-muted h-9 rounded-lg px-3.5 shadow-none"
-            data-testid={SPLASH_TEST_IDS.retry}
-            onClick={reloadFromAppSplash}
-          >
-            {t(SPLASH_KEYS.offline.retry)}
-          </Button>
-        </div>
-      ) : (
-        <div className="app-splash-progress" data-testid={SPLASH_TEST_IDS.progress}>
-          {/* Fixed copy on a timer, not live status — announcing all three
-              lines at once would only say "All set" before it is. */}
-          <span className="app-splash-ticker" aria-hidden="true">
-            <TickerSteps weekday={weekday} />
-          </span>
-        </div>
-      )}
+      {content}
     </div>
   );
 }
 
 /**
- * The boot splash's React slot: renders the greeting block into
- * `#app-splash` once i18n and the session are ready — the HTML carries no copy. On the first load of the org layout it greets the user by name on the
- * organization-local clock and runs the ticker; offline at mount
- * it shows the notice and Retry and holds the splash until a reload
- * (`holdAppSplashOffline`). Mounted, lazily, by `AppSplashSlotLazy`.
+ * The boot splash's React slot: renders the copy into `#app-splash` — the HTML
+ * carries none (Q-S1). On the org layout's first load it says "Getting your
+ * automations ready…"; offline at mount it shows the notice and Retry and holds
+ * the splash until a reload (`holdAppSplashOffline`). A boot still running at
+ * 15 s shows the error notice with Reload (D45). Mounted, lazily, by
+ * `AppSplashSlotLazy`.
  */
 export function AppSplashSlot({ offlineAtMount, greets }: AppSplashSlotProps) {
-  const { t } = useTranslation(SPLASH_NS);
   const [host] = useState(appSplashSlotHost);
   const online = useOnlineStatus();
-  const firstName = useSignedInFirstName();
   // Decided at mount; re-read on render only to SHOW the notice, never to drop
   // a hold that only Retry may lift.
   const offline = offlineAtMount || !online;
@@ -187,21 +187,6 @@ export function AppSplashSlot({ offlineAtMount, greets }: AppSplashSlotProps) {
     [offlineAtMount],
   );
 
-  // On the org layout's first load the greeting is part of the boot: hold the
-  // splash until the session lands and the block is on it. Leaving the layout
-  // (a guest sent to sign in) unmounts the slot, which lets go.
-  const awaitingSession = greets && !offline && firstName === null;
-  useLayoutEffect(
-    () => (awaitingSession ? holdAppSplash() : undefined),
-    [awaitingSession],
-  );
-
-  const [appHour] = useState(() => zonedClockParts(new Date(), APP_TIME_ZONE).hour);
-  const greeting =
-    greets && firstName
-      ? t(SPLASH_KEYS.greeting[greetingFor(appHour)], { name: firstName })
-      : null;
-
-  if (!(host && (offline || greeting))) return null;
-  return createPortal(<SplashBlock greeting={greeting} offline={offline} />, host);
+  if (!host) return null;
+  return createPortal(<SplashBlock offline={offline} describes={greets} />, host);
 }

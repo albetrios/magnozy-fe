@@ -73,7 +73,7 @@ import { AuthEmailPanel } from './AuthEmailPanel.tsx';
 
 /** Every locale's sign-in copy — the code's visible label and its accessible name. */
 const AUTH_BUNDLES = import.meta.glob<{
-  auth: { email: { codeLabel: string; codeAria: string } };
+  auth: { email: { codeAria: string } };
 }>('/src/locales/*/auth.json', { eager: true, import: 'default' });
 
 function createTestRouter(component: () => ReactNode = () => <AuthEmailPanel />) {
@@ -212,7 +212,7 @@ describe('AuthEmailPanel', () => {
   });
 
   // QA-01: the input took letters, but its name said "6-digit".
-  it('names the code by its visible label and its real alphabet, and verifies a code with letters', async () => {
+  it('names the code boxes and takes digits only, as meepzo-be issues them', async () => {
     const user = userEvent.setup();
     const router = createTestRouter();
     render(<RouterProvider router={router} />);
@@ -221,32 +221,42 @@ describe('AuthEmailPanel', () => {
     await user.click(screen.getByTestId('auth-email-submit'));
     await screen.findByTestId('auth-email-verify-panel');
 
-    const codeInput = screen.getByRole('textbox', {
-      name: 'Enter verification code, 6 letters or numbers',
-    });
+    const codeInput = screen.getByRole('textbox', { name: '6-digit code' });
     expect(codeInput).toBe(screen.getByTestId('auth-email-code'));
-    expect(codeInput).toHaveAttribute('inputmode', 'text');
-    expect(codeInput).not.toHaveAccessibleName(/digit/i);
+    expect(codeInput).toHaveAttribute('inputmode', 'numeric');
 
-    // meepzo-be draws the code from letters and digits (`VERIFICATION_CODE_CHARSET`).
-    await user.type(codeInput, 'k7mq2x');
+    // meepzo-be's sign-in code is six digits (`^\d{6}$`).
+    await user.type(codeInput, '482913');
     await waitFor(() =>
       expect(emailLogin).toHaveBeenCalledWith({
         email: 'user@example.com',
-        code: 'k7mq2x',
+        code: '482913',
       }),
     );
   });
 
-  // WCAG 2.5.3: the name a screen reader and voice control use starts with the words on screen.
-  it.each(Object.keys(AUTH_BUNDLES))(
-    '%s: the code’s name starts with its visible label',
-    (path) => {
-      const { codeLabel, codeAria } = AUTH_BUNDLES[path]?.auth.email ?? {};
-      expect(codeAria?.startsWith(codeLabel ?? '\u0000')).toBe(true);
-      expect(codeAria).toContain('6');
-    },
-  );
+  // The L13 code step draws no visible label over the boxes; their name says how long the
+  // code is, in every locale.
+  it.each(Object.keys(AUTH_BUNDLES))('%s: the code’s name says it is 6 long', (path) => {
+    const { codeAria } = AUTH_BUNDLES[path]?.auth.email ?? {};
+    expect(codeAria?.trim()).toBeTruthy();
+    expect(codeAria).toContain('6');
+  });
+
+  // WCAG 2.5.3: the words the screen shows above the boxes carry the boxes' name, so voice
+  // control can say what it sees.
+  it('names the code boxes with words the sent-to line shows', async () => {
+    const user = userEvent.setup();
+    const router = createTestRouter();
+    render(<RouterProvider router={router} />);
+
+    await user.type(await screen.findByTestId('auth-email'), 'user@example.com');
+    await user.click(screen.getByTestId('auth-email-submit'));
+    const panel = await screen.findByTestId('auth-email-verify-panel');
+
+    expect(panel).toHaveTextContent(/We sent a 6-digit code to user@example\.com/);
+    expect(screen.getByRole('textbox', { name: '6-digit code' })).toBeInTheDocument();
+  });
 
   it('verifies the code and establishes a session', async () => {
     const user = userEvent.setup();
@@ -388,17 +398,13 @@ describe('AuthEmailPanel', () => {
     await user.click(screen.getByTestId('auth-email-submit'));
     await screen.findByTestId('auth-email-verify-panel');
 
-    expect(screen.getByText(/didn't receive a code/i)).toBeInTheDocument();
-    expect(screen.getByTestId('auth-email-resend-countdown')).toHaveTextContent(/2:0/);
-    expect(screen.getByText(/wrong email/i)).toBeInTheDocument();
-    expect(screen.getByTestId('auth-email-change')).toHaveTextContent(
-      /change email address/i,
+    // No `resend_after_seconds` in the mocked answer: the 60 s fallback (D39).
+    await waitFor(() =>
+      expect(screen.getByTestId('auth-email-resend-countdown')).toHaveTextContent(
+        'Resend available in 60s',
+      ),
     );
-    expect(screen.queryByText(/use a different email/i)).not.toBeInTheDocument();
-    // Where a code that never arrived usually is.
-    expect(
-      screen.getByText('Not in your inbox? Check spam or promotions.'),
-    ).toBeInTheDocument();
+    expect(screen.getByTestId('auth-email-change')).toHaveTextContent('Change email');
   });
 
   it('returns to the email step and clears any error when changing email', async () => {
@@ -522,9 +528,40 @@ describe('AuthEmailPanel', () => {
     await screen.findByTestId('auth-email-verify-panel');
     await user.type(await screen.findByTestId('auth-email-code'), '123456');
 
-    const banner = await screen.findByTestId('auth-email-error-banner');
-    expect(banner).toHaveTextContent(/bad code/i);
-    expect(banner).toHaveAttribute('role', 'alert');
+    const message = await screen.findByTestId('auth-email-code-message');
+    expect(message).toHaveTextContent(/bad code/i);
+    expect(message).toHaveAttribute('role', 'alert');
+  });
+
+  it('says what is missing when Verify is pressed with a short code', async () => {
+    const user = userEvent.setup();
+    const router = createTestRouter();
+    render(<RouterProvider router={router} />);
+
+    await user.type(await screen.findByTestId('auth-email'), 'user@example.com');
+    await user.click(screen.getByTestId('auth-email-submit'));
+    await screen.findByTestId('auth-email-verify-panel');
+    await user.type(screen.getByTestId('auth-email-code'), '12');
+    await user.click(screen.getByTestId('auth-email-verify'));
+
+    expect(await screen.findByTestId('auth-email-code-message')).toHaveTextContent(
+      'Enter all 6 digits.',
+    );
+    expect(emailLogin).not.toHaveBeenCalled();
+  });
+
+  it('rejects a malformed address with one message', async () => {
+    const user = userEvent.setup();
+    const router = createTestRouter();
+    render(<RouterProvider router={router} />);
+
+    await user.type(await screen.findByTestId('auth-email'), 'you@studio');
+    await user.click(screen.getByTestId('auth-email-submit'));
+
+    expect(await screen.findByTestId('auth-email-error')).toHaveTextContent(
+      'Enter a valid email address.',
+    );
+    expect(emailVerificationCodeSend).not.toHaveBeenCalled();
   });
 
   it('shakes the code on a rejected attempt, then settles', async () => {
@@ -679,8 +716,8 @@ describe('AuthEmailPanel', () => {
       await user.click(screen.getByTestId('auth-email-verify')).catch(() => undefined);
 
       expect(emailLogin).toHaveBeenCalledTimes(1);
-      // ...and therefore no red "invalid code" banner over the departing screen.
-      expect(screen.queryByTestId('auth-email-error-banner')).not.toBeInTheDocument();
+      // ...and therefore no red "invalid code" line over the departing screen.
+      expect(screen.queryByTestId('auth-email-code-message')).not.toBeInTheDocument();
     });
   });
 

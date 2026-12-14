@@ -14,14 +14,15 @@ const PLAIN_SURFACES = {
 } as const;
 
 /**
- * 24px status pills in tables (12px/500), 22px pills in person cards
+ * 24px status pills in tables (the design's status chip, `fwStatusChip`:
+ * 12px/700, 10px inset, a 1px ink-at-16% edge, an 8px dot), 22px pills in person cards
  * (kind, tags, consent; 11.5px/500) and 18px pills inside calendar
  * blocks (service and status; 10.5px/500).
  */
 const PILL_SIZES = {
   xs: 'h-4.5 gap-1 px-1.75 text-tiny',
   sm: 'h-5.5 gap-1 px-2 text-caption',
-  md: 'h-6 gap-1.5 px-2.5 text-xs',
+  md: 'h-6 gap-1.5 border border-foreground/16 px-2.5 text-xs font-bold',
 } as const;
 
 /** Props for {@link TonePill}: the tone, the size, and an optional dot or icon. */
@@ -29,12 +30,22 @@ export interface TonePillProps extends ComponentProps<'span'> {
   tone: PillTone;
   size?: keyof typeof PILL_SIZES;
   /**
-   * A 6px dot before the label (statuses): in the pill's ink, or `'tone'` —
-   * the tone's own dot colour, as the Events status pills draw it.
+   * A 6px dot before the label (statuses; 8px on `md`): in the pill's ink,
+   * `'tone'` — the tone's own dot colour, as the Events status pills draw it —
+   * or `'ring'`, the hollow 1.5px ink ring the design gives a draft
+   * (prototype `[data-fw-spill][data-k="draft"]::before`).
    */
-  dot?: boolean | 'tone';
+  dot?: boolean | 'tone' | 'ring';
   /** A leading icon — 12px unless the icon carries its own `size-*`. */
   icon?: ReactNode;
+}
+
+/** The dot's paint: a hollow ink ring, the tone's own dot colour, or the pill's ink. */
+function dotPaint(dot: true | 'tone' | 'ring', tone: PillTone): string {
+  if (dot === 'ring') return 'border-[1.5px] border-current bg-transparent';
+  if (dot === 'tone' && tone !== 'neutral' && tone !== 'inverse')
+    return TONE_CLASSES[tone].dot;
+  return 'bg-current';
 }
 
 /**
@@ -73,9 +84,8 @@ export function TonePill({
           aria-hidden="true"
           className={cn(
             'size-1.5 shrink-0 rounded-full',
-            dot === 'tone' && tone !== 'neutral' && tone !== 'inverse'
-              ? TONE_CLASSES[tone].dot
-              : 'bg-current',
+            size === 'md' && 'size-2',
+            dotPaint(dot, tone),
           )}
         />
       ) : null}

@@ -1,0 +1,242 @@
+import { useRef, useState } from 'react';
+import { FormProvider, useForm, useWatch } from 'react-hook-form';
+import { useTranslation } from 'react-i18next';
+
+import {
+  BottomSheet,
+  BottomSheetContent,
+  BottomSheetTitle,
+} from '@/shared/components/BottomSheet/index.ts';
+import { resetFormInPlace } from '@/shared/hooks/useEditingRecord/index.ts';
+import { useUnsavedChangesGuard } from '@/shared/hooks/useUnsavedChangesGuard/index.ts';
+
+import { displayStatusOf } from '../../../../shared/automation-contracts.ts';
+import {
+  BUILDER_KEYS as KEYS,
+  BUILDER_NS,
+  BUILDER_TEST_IDS as IDS,
+} from '../../edit.constants.ts';
+import type { AutomationDetail, BuilderValues } from '../../edit.contracts.ts';
+import { railSteps } from '../../edit.rail.ts';
+import { goLiveIssues } from '../../edit.validation.ts';
+import { useBuilderSave } from '../../hooks/useBuilderSave/index.ts';
+import { useBuilderView } from '../../hooks/useBuilderView/index.ts';
+import { useGoLive } from '../../hooks/useGoLive/index.ts';
+import { BuilderFooter } from '../BuilderFooter/index.ts';
+import { BuilderSections } from '../BuilderSections/index.ts';
+import { BuilderWorkspace } from '../BuilderWorkspace/index.ts';
+import { CopyGuardDialog } from '../CopyGuardDialog/index.ts';
+import { GoLiveLayer, HeaderStatusButtons, PauseConfirm } from '../GoLive/index.ts';
+import { ProblemsCard } from '../ProblemsCard/index.ts';
+import { ViewerBanner } from '../ViewerBanner/index.ts';
+import { BuilderHeader } from './BuilderHeader.tsx';
+
+/**
+ * The builder opens with focus on the sheet itself: the prototype shows the name as a plain
+ * heading (edit on click), never a ringed field, and its preview/timeline as they load.
+ */
+function focusSheet(event: Event) {
+  const surface = event.currentTarget;
+  if (!(surface instanceof HTMLElement)) return;
+  event.preventDefault();
+  if (!surface.hasAttribute('tabindex')) surface.setAttribute('tabindex', '-1');
+  surface.focus({ preventScroll: true });
+}
+
+/**
+ * Props for the automation builder sheet: the saved automation (or a fresh draft), its
+ * starting values, the connected account and the caller's write access.
+ */
+export interface BuilderSheetProps {
+  /** The saved automation; `null` for a fresh draft (`…/new/edit?start=`). */
+  detail: AutomationDetail | null;
+  initialValues: BuilderValues;
+  channelAccountId: string | null;
+  /** The connected account's handle, shown on the trigger card and in the preview. */
+  handle: string | null;
+  /** Opened right after Duplicate: closing it untouched asks "Keep this copy?". */
+  isCopy: boolean;
+  canWrite: boolean;
+  onClose: () => void;
+  onSaved: (detail: AutomationDetail, created: boolean) => void;
+  onDiscardCopy: () => void;
+}
+
+/**
+ * The builder (L26): a 1040px bottom sheet over the list — header (no jump rail: the prototype
+ * hides it), the problems card, the section timeline and the footer. The first Save creates the
+ * draft; unsaved edits ask before any exit (the sheet's own and the router's).
+ */
+export function BuilderSheet(props: BuilderSheetProps) {
+  const { detail, initialValues, canWrite } = props;
+  const { t } = useTranslation(BUILDER_NS);
+  const form = useForm<BuilderValues>({ defaultValues: initialValues });
+  // `useWatch`, not `watch()`: the React Compiler cannot memoize around `watch`.
+  const values = useWatch({ control: form.control }) as BuilderValues;
+  const dirty = form.formState.isDirty;
+  const bodyRef = useRef<HTMLDivElement>(null);
+  const [copyAsk, setCopyAsk] = useState(false);
+  // The footer hint turns red only after a save or go-live was tried (prototype).
+  const [tried, setTried] = useState(false);
+  // "Has the window ended" is judged against when the sheet opened; meepzo-be checks again on go-live.
+  const [openedAt] = useState(Date.now);
+
+  const { save, saving } = useBuilderSave({
+    detail,
+    channelAccountId: props.channelAccountId,
+    onSaved: (saved, created, quiet) => {
+      resetFormInPlace(form, saved.values);
+      if (!quiet) props.onSaved(saved, created);
+    },
+  });
+  const guard = useUnsavedChangesGuard({ when: dirty && canWrite });
+
+  const steps = railSteps(values.triggerType);
+  const view = useBuilderView(bodyRef, values.triggerType);
+  const issues = goLiveIssues(values, openedAt);
+  const first = issues[0];
+  const issueText = first ? t(KEYS.issue(first.key), first.params) : null;
+  const goLive = useGoLive({
+    detail,
+    name: values.name,
+    issues,
+    needsSave: dirty || detail === null,
+    saveQuietly: () => save(form.getValues(), { quiet: true }),
+    // The name problem focuses the name field (the prototype rings it) instead of scrolling.
+    jump: (step) => {
+      setTried(true);
+      if (first?.key === 'name') form.setFocus('name');
+      else view.jump(step);
+    },
+    onCreated: (saved) => props.onSaved(saved, true),
+    onDone: props.onClose,
+  });
+  const status = detail
+    ? displayStatusOf({ status: detail.status, health: detail.health })
+    : null;
+
+  const requestClose = () => {
+    if (props.isCopy && !dirty && canWrite) {
+      setCopyAsk(true);
+      return;
+    }
+    guard.confirmDiscard(props.onClose);
+  };
+
+  return (
+    <FormProvider {...form}>
+      <BottomSheet open onOpenChange={(open) => (open ? undefined : requestClose())}>
+        <BottomSheetContent
+          size="wide"
+          data-testid={IDS.sheet}
+          aria-describedby={undefined}
+          onOpenAutoFocus={focusSheet}
+          className="h-[min(92dvh,56.25rem)] overflow-clip max-md:h-dvh max-md:max-h-dvh! max-md:rounded-none! md:data-[vaul-drawer-direction=bottom]:max-h-[92dvh]"
+        >
+          {/* `overflow-clip`, not the sheet's `overflow-hidden`: a clipped box is no scroll
+              container, so a section scrolled into view moves the timeline, never the whole
+              sheet (header off the top, a blank band under the footer). */}
+          <BottomSheetTitle className="sr-only">{t(KEYS.aria)}</BottomSheetTitle>
+          <form
+            className="flex min-h-0 flex-1 flex-col"
+            onSubmit={form.handleSubmit((submitted) => void save(submitted))}
+          >
+            <BuilderWorkspace
+              bodyRef={bodyRef}
+              handle={props.handle}
+              surface={view.surface}
+              onSurface={view.setSurface}
+              dryRun={view.dryRun}
+              focus={view.focus}
+              header={
+                <div className="flex-none px-4 pt-3 md:px-6">
+                  <BuilderHeader
+                    status={status}
+                    degraded={detail?.status === 'live' && detail.health === 'degraded'}
+                    readOnly={!canWrite}
+                    onClose={requestClose}
+                    actions={
+                      canWrite ? (
+                        <HeaderStatusButtons
+                          status={detail?.status ?? 'draft'}
+                          busy={saving}
+                          onGoLive={goLive.request}
+                          onPause={() => goLive.setPausing(true)}
+                        />
+                      ) : null
+                    }
+                  />
+                  {canWrite ? null : <ViewerBanner />}
+                  {/* The prototype hides its step rail (`[data-fw-steps]{display:none}`): the
+                      header ends at a rule, the timeline is the navigation. */}
+                  <div className="border-border mt-4 border-b md:mt-5" />
+                </div>
+              }
+              footer={
+                <BuilderFooter
+                  status={detail?.status ?? 'draft'}
+                  issue={issueText}
+                  nameMissing={first?.key === 'name'}
+                  flagged={tried}
+                  saveBlocked={first?.key === 'post'}
+                  saving={saving}
+                  canWrite={canWrite}
+                  onClose={requestClose}
+                  onSave={() => {
+                    setTried(true);
+                    void form.handleSubmit((submitted) => void save(submitted))();
+                  }}
+                  onGoLive={goLive.request}
+                />
+              }
+            >
+              <ProblemsCard
+                automation={detail}
+                channelAccountId={props.channelAccountId}
+                handle={props.handle}
+                canFix={canWrite}
+                onChoosePost={() => view.jump('where')}
+              />
+              <fieldset disabled={!canWrite} className="contents">
+                <BuilderSections
+                  steps={steps}
+                  handle={props.handle}
+                  now={openedAt}
+                  onHover={view.hoverStep}
+                />
+              </fieldset>
+            </BuilderWorkspace>
+          </form>
+        </BottomSheetContent>
+      </BottomSheet>
+      {guard.guardDialog}
+      <GoLiveLayer
+        name={values.name}
+        asking={goLive.asking}
+        onAskingChange={goLive.setAsking}
+        onConfirm={goLive.confirm}
+        celebrating={goLive.celebrating}
+        onCelebrated={goLive.finish}
+      />
+      <PauseConfirm
+        open={goLive.pausing}
+        name={values.name}
+        onOpenChange={goLive.setPausing}
+        onConfirm={goLive.pause}
+      />
+      <CopyGuardDialog
+        open={copyAsk}
+        name={values.name}
+        onCancel={() => setCopyAsk(false)}
+        onKeep={() => {
+          setCopyAsk(false);
+          props.onClose();
+        }}
+        onDiscard={() => {
+          setCopyAsk(false);
+          props.onDiscardCopy();
+        }}
+      />
+    </FormProvider>
+  );
+}

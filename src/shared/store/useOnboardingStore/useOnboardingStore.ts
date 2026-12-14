@@ -4,72 +4,88 @@ import { persist } from 'zustand/middleware';
 import { PRODUCT_NAMESPACE } from '@/lib/product-identity.ts';
 
 /**
- * Ordered steps of the post-signup onboarding wizard: Welcome → Your name →
- * Organization name → Done. Questions and invitations are not asked here: inviting happens after setup, with real roles.
+ * Ordered steps of the onboarding card wizard (launch L18): connect Instagram → name the
+ * workspace → pick a goal → put a first automation live.
  */
-export const ONBOARDING_STEPS = ['welcome', 'profile', 'workspace', 'done'] as const;
+export const ONBOARDING_STEPS = ['connect', 'workspace', 'goal', 'first'] as const;
 
+/** One step of the onboarding flow, in order. */
 export type OnboardingStep = (typeof ONBOARDING_STEPS)[number];
+
+/** The four goals the goal step offers; meepzo-be stores the same values on `PATCH /users/me`. */
+export const ONBOARDING_GOALS = ['comments', 'email', 'sell', 'support'] as const;
+
+/** A goal the user can pick on the onboarding goal step. */
+export type OnboardingGoal = (typeof ONBOARDING_GOALS)[number];
+
+/** The Instagram account the connect step added (none when it was skipped). */
+export interface OnboardingConnection {
+  /** meepzo-be's channel account id (`cha_…`), when the pick answered one. */
+  channelAccountId: string | null;
+  /** "@handle" as shown. */
+  handle: string;
+  /** How many accounts were added. */
+  count: number;
+}
 
 /** Data collected across the onboarding wizard (persisted so it is resumable). */
 interface OnboardingData {
-  /** Profile name — split fields mirror meepzo-be `first_name` / `last_name`. */
-  firstName: string;
-  lastName: string;
-  organizationName: string;
-  organizationSlug: string;
+  /** The workspace's name as shown and saved (≤ 40 characters). */
+  workspaceName: string;
+  goal: OnboardingGoal | null;
+  connection: OnboardingConnection | null;
+}
+
+/**
+ * What the automations list does right after onboarding hands over (not persisted): a
+ * `live` landing shows confetti, then the coach marks after 1400ms; a `welcome` landing
+ * starts them after 700ms; `quiet` (the builder opened) shows neither.
+ */
+export interface OnboardingLanding {
+  kind: 'live' | 'welcome' | 'quiet';
 }
 
 interface OnboardingStore {
-  /** Current step index into the derived step list (`deriveOnboardingSteps`). */
+  /** Current step index into {@link ONBOARDING_STEPS}. */
   stepIndex: number;
   data: OnboardingData;
   completed: boolean;
   /**
    * Public id of the user this persisted progress belongs to. localStorage
    * outlives the session, so without an owner a NEW user on the same browser
-   * would inherit the previous user's wizard step and data — and submit the
-   * previous user's name onto their own account. `null` until first claimed
-   * (also the shape of pre-existing stores from before this field existed —
+   * would inherit the previous user's wizard step and data. `null` until first
+   * claimed (also the shape of pre-existing stores from before this field existed —
    * those self-heal on the first {@link OnboardingStore.claimForUser}).
    */
   forUserId: string | null;
   /**
-   * Id of the organization created by the finish step, if any. Set the moment
-   * creation succeeds so a partial failure (e.g. the profile or the switch
-   * rejects) never re-creates a DUPLICATE org when the user retries — the retry
-   * reuses this.
+   * Id of the organization the wizard created. Set the moment creation succeeds so a
+   * retry (or Meta's full-page return) never creates a DUPLICATE — it reuses this.
    */
   createdOrganizationId: string | null;
-  /**
-   * Slug of the created org (mirrors {@link createdOrganizationId}) — drives the
-   * post-onboarding navigation to the team's `/organization/$organizationSlug/*`
-   * space. Kept alongside the id so a retry after a partial failure
-   * still knows where to land.
-   */
+  /** Slug of the created org (mirrors {@link createdOrganizationId}) — where the wizard lands. */
   createdOrganizationSlug: string | null;
+  /** The handover to the automations list — memory only, see {@link OnboardingLanding}. */
+  landing: OnboardingLanding | null;
 
   setStepIndex: (index: number) => void;
   next: () => void;
   back: () => void;
   patch: (data: Partial<OnboardingData>) => void;
-  setCreatedOrganizationId: (id: string | null) => void;
-  setCreatedOrganizationSlug: (slug: string | null) => void;
+  setCreatedOrganization: (organization: { id: string; slug: string } | null) => void;
   complete: () => void;
+  setLanding: (landing: OnboardingLanding | null) => void;
   reset: () => void;
   /**
    * Bind the persisted progress to `userId`, WIPING it first when it belongs
-   * to a different (or unknown) user. Call before trusting any persisted
-   * wizard state — the `/onboarding` route guard (`requireOnboardingWorkspace`
-   * in `app/guards/route-guards.ts`) does this in `beforeLoad`, as soon as the
-   * session context resolves and before the page renders, so one browser
-   * profile can never leak one user's onboarding data into another user's
-   * account — nor paint it for a frame on the way (ONB-4).
+   * to a different (or unknown) user. The `/onboarding` route guard
+   * (`requireOnboardingWorkspace` in `app/guards/route-guards.ts`) calls this in
+   * `beforeLoad`, before the page renders (ONB-4).
    */
   claimForUser: (userId: string) => void;
 }
 
-/** The persisted part of {@link OnboardingStore} — everything but the actions. */
+/** The persisted part of {@link OnboardingStore} — everything but the actions and the landing. */
 type OnboardingProgress = Pick<
   OnboardingStore,
   | 'stepIndex'
@@ -81,77 +97,84 @@ type OnboardingProgress = Pick<
 >;
 
 const INITIAL_DATA: OnboardingData = {
-  firstName: '',
-  lastName: '',
-  organizationName: '',
-  organizationSlug: '',
+  workspaceName: '',
+  goal: null,
+  connection: null,
 };
 
 /**
- * Version of the persisted shape. Version 1 dropped the Questions step (third in
- * every flow) and the Invite step (always just before Done) with their fields.
+ * Version of the persisted shape. Version 2 is the card wizard (L18): different steps and
+ * data, so earlier progress restarts at the first step — only its owner and the created
+ * organization (never duplicated) carry over.
  */
-const ONBOARDING_STORE_VERSION = 1;
-
-/** Index of the step every version-0 flow had third: Questions. */
-const REMOVED_QUESTIONS_STEP_INDEX = 2;
-
-function textOrEmpty(value: unknown): string {
-  return typeof value === 'string' ? value : '';
-}
+const ONBOARDING_STORE_VERSION = 2;
 
 function idOrNull(value: unknown): string | null {
   return typeof value === 'string' && value.length > 0 ? value : null;
 }
 
-/**
- * Bring progress persisted by an earlier version up to the current shape.
- *
- * Version 0 still holds the removed steps: Questions was the third step of every
- * flow and Invite always sat just before Done, so a step past Questions moves
- * back by one — Questions itself lands on the step that followed it, Invite on
- * Done (the page clamps whatever runs past the end). What the removed steps
- * collected (team size, use case, referral, invite emails) is dropped.
- */
-function migrateOnboardingProgress(
+function isGoal(value: unknown): value is OnboardingGoal {
+  return ONBOARDING_GOALS.some((goal) => goal === value);
+}
+
+function connectionOf(value: unknown): OnboardingConnection | null {
+  if (!value || typeof value !== 'object') return null;
+  const raw = value as Partial<Record<keyof OnboardingConnection, unknown>>;
+  if (typeof raw.handle !== 'string' || raw.handle.length === 0) return null;
+  return {
+    channelAccountId: idOrNull(raw.channelAccountId),
+    handle: raw.handle,
+    count: typeof raw.count === 'number' && raw.count > 0 ? raw.count : 1,
+  };
+}
+
+/** Bring progress persisted by an earlier version up to the current shape. */
+export function migrateOnboardingProgress(
   persisted: unknown,
   version: number,
 ): OnboardingProgress {
   const stored = (persisted ?? {}) as Partial<Record<keyof OnboardingProgress, unknown>>;
-  const data = (stored.data ?? {}) as Partial<Record<keyof OnboardingData, unknown>>;
-  const stepIndex = typeof stored.stepIndex === 'number' ? stored.stepIndex : 0;
-  return {
-    stepIndex:
-      version < ONBOARDING_STORE_VERSION && stepIndex > REMOVED_QUESTIONS_STEP_INDEX
-        ? stepIndex - 1
-        : stepIndex,
-    data: {
-      firstName: textOrEmpty(data.firstName),
-      lastName: textOrEmpty(data.lastName),
-      organizationName: textOrEmpty(data.organizationName),
-      organizationSlug: textOrEmpty(data.organizationSlug),
-    },
+  const carried = {
     completed: stored.completed === true,
     forUserId: idOrNull(stored.forUserId),
     createdOrganizationId: idOrNull(stored.createdOrganizationId),
     createdOrganizationSlug: idOrNull(stored.createdOrganizationSlug),
   };
+  if (version < ONBOARDING_STORE_VERSION) {
+    return { stepIndex: 0, data: INITIAL_DATA, ...carried };
+  }
+  const data = (stored.data ?? {}) as Partial<Record<keyof OnboardingData, unknown>>;
+  const stepIndex = typeof stored.stepIndex === 'number' ? stored.stepIndex : 0;
+  return {
+    stepIndex: Math.min(Math.max(stepIndex, 0), ONBOARDING_STEPS.length - 1),
+    data: {
+      workspaceName: typeof data.workspaceName === 'string' ? data.workspaceName : '',
+      goal: isGoal(data.goal) ? data.goal : null,
+      connection: connectionOf(data.connection),
+    },
+    ...carried,
+  };
 }
 
+const EMPTY_PROGRESS = {
+  stepIndex: 0,
+  data: INITIAL_DATA,
+  completed: false,
+  createdOrganizationId: null,
+  createdOrganizationSlug: null,
+} as const;
+
 /**
- * Client-side onboarding progress. Persisted to localStorage so a user can
- * close the tab mid-flow and resume where they left off. This is UI/session
- * state only — the final submission goes through the API.
+ * Client-side onboarding progress. Persisted to localStorage so a user can close the tab
+ * mid-flow — or leave for Meta's login — and resume where they left off. UI/session state
+ * only: every write goes through the API.
  */
 export const useOnboardingStore = create<OnboardingStore>()(
   persist(
     (set) => ({
-      stepIndex: 0,
-      data: INITIAL_DATA,
-      completed: false,
-      createdOrganizationId: null,
-      createdOrganizationSlug: null,
+      ...EMPTY_PROGRESS,
       forUserId: null,
+      landing: null,
 
       setStepIndex: (stepIndex) => set({ stepIndex }),
       next: () =>
@@ -160,36 +183,30 @@ export const useOnboardingStore = create<OnboardingStore>()(
         })),
       back: () => set((s) => ({ stepIndex: Math.max(s.stepIndex - 1, 0) })),
       patch: (data) => set((s) => ({ data: { ...s.data, ...data } })),
-      setCreatedOrganizationId: (createdOrganizationId) => set({ createdOrganizationId }),
-      setCreatedOrganizationSlug: (createdOrganizationSlug) =>
-        set({ createdOrganizationSlug }),
-      complete: () => set({ completed: true }),
-      reset: () =>
+      setCreatedOrganization: (organization) =>
         set({
-          stepIndex: 0,
-          data: INITIAL_DATA,
-          completed: false,
-          createdOrganizationId: null,
-          createdOrganizationSlug: null,
-          forUserId: null,
+          createdOrganizationId: organization?.id ?? null,
+          createdOrganizationSlug: organization?.slug ?? null,
         }),
+      complete: () => set({ completed: true }),
+      setLanding: (landing) => set({ landing }),
+      reset: () => set({ ...EMPTY_PROGRESS, forUserId: null, landing: null }),
       claimForUser: (userId) =>
         set((s) =>
-          s.forUserId === userId
-            ? s
-            : {
-                stepIndex: 0,
-                data: INITIAL_DATA,
-                completed: false,
-                createdOrganizationId: null,
-                createdOrganizationSlug: null,
-                forUserId: userId,
-              },
+          s.forUserId === userId ? s : { ...EMPTY_PROGRESS, forUserId: userId },
         ),
     }),
     {
       name: `${PRODUCT_NAMESPACE}-onboarding`,
       version: ONBOARDING_STORE_VERSION,
+      partialize: (s): OnboardingProgress => ({
+        stepIndex: s.stepIndex,
+        data: s.data,
+        completed: s.completed,
+        forUserId: s.forUserId,
+        createdOrganizationId: s.createdOrganizationId,
+        createdOrganizationSlug: s.createdOrganizationSlug,
+      }),
       migrate: (persisted, version) =>
         migrateOnboardingProgress(persisted, version) as OnboardingStore,
     },

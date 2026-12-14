@@ -1,3 +1,5 @@
+import i18n from '@/lib/i18n/i18n.ts';
+import { I18N_NAMESPACES } from '@/lib/i18n/namespaces.ts';
 import type { PageManifest } from '@/lib/routes/page-manifest.ts';
 
 /**
@@ -8,9 +10,17 @@ import type { PageManifest } from '@/lib/routes/page-manifest.ts';
 export const manifest = {
   segment: '$organizationSlug',
   path: '/organization/$organizationSlug',
-  title: 'Organization',
+  title: i18n.t('pageTitles.workspace', { ns: I18N_NAMESPACES.common }),
   testId: 'app-layout',
   permission: null,
   kind: 'layout',
-  children: ['suspended', 'dashboard'],
+  children: [
+    'automations',
+    'inbox',
+    'audience',
+    'broadcasts',
+    'connect',
+    'paused',
+    'forbidden',
+  ],
 } as const satisfies PageManifest;

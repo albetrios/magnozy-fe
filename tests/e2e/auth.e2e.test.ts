@@ -3,9 +3,10 @@ import { expect, test } from '@playwright/test';
 import { API_ENDPOINTS } from '@/core/config/constants.ts';
 import { PRODUCT_NAMESPACE } from '@/lib/product-identity.ts';
 import { readAppSignInMethods } from '@/tests/utils/e2e-app-config.ts';
-import { registerNewUserAndGoToDashboard } from '@/tests/utils/e2e-auth.ts';
+import { completeOnboardingWizard, loginViaEmailCodeUI } from '@/tests/utils/e2e-auth.ts';
 import { uniqueE2eEmail } from '@/tests/utils/e2e-faker.ts';
 import {
+  AUTH_LABELS,
   clickTestId,
   expectAuthScreenReady,
   fillEmailVerificationCode,
@@ -42,20 +43,45 @@ test.describe('Authentication', () => {
   });
 
   test(
-    'email-code sign-in through meepzo-be reaches Today',
+    'email-code sign-in through meepzo-be: a new user onboards, a returning one lands home',
     { tag: '@smoke' },
-    async ({ page }) => {
+    async ({ page, browser }) => {
       test.skip(
         !(await verifyDatabaseConnection()),
         'DATABASE_URL must reach meepzo-be Postgres (auth.mail_outbox)',
       );
-      await registerNewUserAndGoToDashboard(page);
-      await expect(page.getByTestId('dashboard-page')).toBeVisible();
+      // Two sign-ins and the onboarding card in one test.
+      test.slow();
+      // First sign-in: the code screen, then the onboarding card, then the workspace home.
+      const { email } = await loginViaEmailCodeUI(page);
+      await expect(page).toHaveURL(/\/onboarding/);
+      await completeOnboardingWizard(page);
+      await expect(page.getByTestId('automations-page')).toBeVisible();
+
+      // Signing in again (a fresh browser): the same code screen lands straight in the
+      // workspace — no onboarding the second time.
+      const context = await browser.newContext({
+        storageState: await page.context().storageState(),
+      });
+      await context.clearCookies({ name: /refresh/ });
+      const again = await context.newPage();
+      try {
+        await loginViaEmailCodeUI(again, email);
+        await expect(again).toHaveURL(/\/organization\/[^/]+\/automations(?:[?#]|$)/, {
+          timeout: 20000,
+        });
+        await expect(again.getByTestId('automations-page')).toBeVisible();
+      } finally {
+        await context.close();
+      }
     },
   );
 
-  test('MFA route shows session-expired shell without token', async ({ page }) => {
+  test('the old /mfa URL opens two-factor, which shows session-expired without a challenge', async ({
+    page,
+  }) => {
     await page.goto('/mfa');
+    await expect(page).toHaveURL(/\/login\/two-factor/);
     await expect(page.getByTestId('mfa-page')).toBeVisible();
     await expect(page.getByRole('heading', { name: /session expired/i })).toBeVisible();
   });
@@ -66,9 +92,15 @@ test.describe('Authentication', () => {
     await expectAuthScreenReady(page);
   });
 
-  test('unauthorized page is public', async ({ page }) => {
+  test('the old /unauthorized URL resolves to sign-in when signed out (D10)', async ({
+    page,
+  }) => {
+    await page.addInitScript((key: string) => {
+      sessionStorage.setItem(key, '1');
+    }, `${PRODUCT_NAMESPACE}-auth-skip-auto-google`);
     await page.goto('/unauthorized');
-    await expect(page.getByTestId('unauthorized-page')).toBeVisible();
+    await expect(page).toHaveURL(/\/login/, { timeout: 10000 });
+    await expectAuthScreenReady(page);
   });
 
   /**
@@ -123,11 +155,15 @@ test.describe('Authentication', () => {
     const email = uniqueE2eEmail('verify-flow');
     await gotoApp(page, '/login');
     await submitAuthEmailForCode(page, email);
-    await expect(page.getByText(/6-character code we sent to/i)).toBeVisible();
-    await expect(page.getByText(/didn't receive a code/i)).toBeVisible();
-    await expect(page.getByTestId('auth-email-resend-countdown')).toBeVisible();
+    await expect(page.getByText(/we sent a 6-digit code to/i)).toContainText(email);
+    // a11y guard: the code field is named by what it takes.
+    await expect(
+      page.getByRole('textbox', { name: AUTH_LABELS.enterVerificationCode }),
+    ).toBeVisible();
+    await expect(page.getByTestId('auth-email-resend-countdown')).toHaveText(
+      /resend available in \d+s/i,
+    );
     await expect(page.getByTestId('auth-email-change')).toBeVisible();
-    await expect(page.getByText(/check spam or promotions/i)).toBeVisible();
   });
 
   test('an invalid email format is blocked by native validation and never calls send-code', async ({

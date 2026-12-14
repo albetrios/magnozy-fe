@@ -2,8 +2,11 @@ import * as React from 'react';
 
 import { cn } from '@/lib/utils.ts';
 
+import { FIELD_FOCUS_CLASS, fieldTextSize } from './field-text-size.ts';
+
 /**
- * Multi-line text input primitive.
+ * Multi-line text input primitive — the same focus and disabled look as
+ * `input.tsx` (a `pri-deep` edge and a 2px outline 2px off it; muted fill when off).
  *
  * Forwards its `ref` to the underlying `<textarea>` so it works with
  * `react-hook-form`'s `register()` on React 18 (a plain function component
@@ -16,7 +19,9 @@ const Textarea = React.forwardRef<HTMLTextAreaElement, React.ComponentProps<'tex
         ref={ref}
         data-slot="textarea"
         className={cn(
-          'border-input placeholder:text-muted-foreground focus-visible:border-ring focus-visible:ring-ring/50 aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 aria-invalid:border-destructive dark:bg-input/30 flex field-sizing-content min-h-16 w-full rounded-md border bg-transparent px-3 py-2 text-base shadow-xs transition-[color,box-shadow] outline-none focus-visible:ring-[3px] disabled:cursor-not-allowed disabled:opacity-50 md:text-sm',
+          'border-border placeholder:text-muted-foreground aria-invalid:border-destructive dark:bg-input/30 disabled:bg-muted flex field-sizing-content min-h-16 w-full rounded-md border bg-transparent px-3 py-2 shadow-xs transition-[color,box-shadow] outline-none disabled:cursor-not-allowed',
+          FIELD_FOCUS_CLASS,
+          fieldTextSize(className),
           className,
         )}
         {...props}

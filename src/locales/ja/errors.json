@@ -168,6 +168,7 @@
       "subscription": {
         "changePlanFailed": "プランを変更できませんでした",
         "changePlanSuccess": "{{plan}} プランに切り替えました",
+        "changePlanSuccessYearly": "You're on {{plan}}, billed yearly.",
         "paymentSetupFailed": "プランは変更されましたが、支払い手続きを開始できませんでした。請求画面を開き直して完了してください。",
         "cancelSuccess": "請求期間の終了時にサブスクリプションを終了します",
         "resumeSuccess": "サブスクリプションを再開しました"
@@ -181,15 +182,46 @@
     },
     "profileUpdated": "プロフィールを更新しました"
   },
-  "suspended": {
-    "title": "組織は停止中です",
-    "message": "この組織は現在停止されています。請求内容の確認は組織管理者にご連絡いただくか、別の組織に切り替えてください。",
-    "switchOrganization": "組織を切り替える"
-  },
   "public": {
     "status": "エラー {{status}}",
     "missingTitle": "お探しのページが見つかりません",
     "goBack": "戻る",
     "brokenLabel": "エラーが発生しました"
+  },
+  "status": {
+    "askEyebrow": "You asked",
+    "replyEyebrow": "{{productWordmark}} replies",
+    "backToAutomations": "Back to automations",
+    "backToSignIn": "Back to sign in",
+    "notFound": {
+      "ghost": "404",
+      "ask": "“take me to that page”",
+      "title": "Page not found",
+      "body": "We couldn't find what you're looking for. It may have moved or never existed."
+    },
+    "noAccess": {
+      "ghost": "403",
+      "ask": "“let me in”",
+      "title": "You don't have access",
+      "body": "You're signed in, but this area needs a permission your role doesn't have. Ask a workspace admin for access."
+    },
+    "error": {
+      "ghost": "500",
+      "ask": "“load this page”",
+      "title": "Something went wrong",
+      "body": "That's on us, not you. Reload to try again. If it keeps happening, your automations are still running in the background.",
+      "reload": "Reload",
+      "tryAgain": "Try again"
+    },
+    "paused": {
+      "ghost": "II",
+      "ask": "“open my workspace”",
+      "title": "This workspace is paused",
+      "body": "An admin or a billing issue put it on hold, so its automations are paused. They start again as soon as it's reactivated.",
+      "switchWorkspace": "Switch workspace",
+      "contactSupport": "Contact support",
+      "supportUnavailable": "Support isn't set up for this app yet. Ask your workspace owner.",
+      "openBilling": "Open billing"
+    }
   }
 }

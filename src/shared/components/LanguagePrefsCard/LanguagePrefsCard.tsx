@@ -90,6 +90,8 @@ export function LanguagePrefsCard() {
             <FieldLabel>{t(LOCALE_KEYS.textDirectionHeading)}</FieldLabel>
           ) : null}
           <DrawerChips
+            variant="setting"
+            className="gap-2"
             label={t(LOCALE_KEYS.textDirectionHeading)}
             value={textDirection}
             options={TEXT_DIRECTION_PREFERENCE_LIST.map((id) => ({

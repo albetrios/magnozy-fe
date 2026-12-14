@@ -13,6 +13,8 @@ vi.mock('@/shared/hooks/useViewportTier/index.ts', () => ({
   useViewportTier: () => viewport.tier,
 }));
 
+import { Trash } from '@/shared/icons/index.ts';
+
 import { ConfirmDialog } from './ConfirmDialog.tsx';
 import { isConfirmedWriteRunning } from './confirmed-write.ts';
 
@@ -34,6 +36,20 @@ describe('ConfirmDialog', () => {
     expect(screen.getByTestId('confirm-dialog')).toBeInTheDocument();
     expect(screen.getByText('Delete role?')).toBeInTheDocument();
     expect(screen.getByText('This action cannot be undone.')).toBeInTheDocument();
+  });
+
+  it('draws the icon sticker only when given an icon, on both frames', () => {
+    const { unmount } = render(<ConfirmDialog {...base} />);
+    expect(screen.queryByTestId('confirm-icon')).not.toBeInTheDocument();
+    unmount();
+    render(<ConfirmDialog {...base} icon={Trash} iconTone="butter" />);
+    expect(screen.getByTestId('confirm-icon')).toHaveClass('bg-tone-butter');
+  });
+
+  it('draws the sticker on the phone sheet too, blush by default', () => {
+    viewport.tier = 'phone';
+    render(<ConfirmDialog {...base} icon={Trash} />);
+    expect(screen.getByTestId('confirm-icon')).toHaveClass('bg-tone-blush');
   });
 
   it('carries a surface’s own test ids when it names them', () => {
@@ -58,7 +74,8 @@ describe('ConfirmDialog', () => {
       expect(dialog).toBe(screen.getByTestId('confirm-dialog'));
       expect(dialog).toHaveAttribute('data-layout', 'panel');
       expect(dialog).toHaveAccessibleDescription('This action cannot be undone.');
-      expect(screen.getByTestId('confirm-close')).toHaveAccessibleName('Close');
+      // The design draws no ×: Cancel, the backdrop and Esc are the way out.
+      expect(screen.queryByRole('button', { name: 'Close' })).not.toBeInTheDocument();
       expect(screen.queryByRole('radiogroup')).not.toBeInTheDocument();
     },
   );
@@ -70,14 +87,23 @@ describe('ConfirmDialog', () => {
     expect(dialog).toBe(screen.getByTestId('confirm-dialog'));
     expect(dialog).toHaveAttribute('data-layout', 'sheet');
     expect(dialog).toHaveAttribute('data-vaul-drawer-direction', 'bottom');
-    expect(screen.getByTestId('confirm-close')).toHaveAccessibleName('Close');
+    expect(screen.queryByRole('button', { name: 'Close' })).not.toBeInTheDocument();
   });
 
-  it.each(['desktop', 'phone'] as const)('starts on Cancel (%s)', async (tier) => {
+  it.each(['desktop', 'phone'] as const)('starts on the action (%s)', async (tier) => {
     viewport.tier = tier;
     render(<ConfirmDialog {...base} />);
-    await waitFor(() => expect(screen.getByTestId('confirm-cancel')).toHaveFocus());
+    await waitFor(() => expect(screen.getByTestId('confirm-accept')).toHaveFocus());
   });
+
+  it.each(['desktop', 'phone'] as const)(
+    'a destructive confirm starts on Cancel (%s)',
+    async (tier) => {
+      viewport.tier = tier;
+      render(<ConfirmDialog {...base} destructive />);
+      await waitFor(() => expect(screen.getByTestId('confirm-cancel')).toHaveFocus());
+    },
+  );
 
   it('keeps the destructive action red', () => {
     render(<ConfirmDialog {...base} destructive confirmLabel="Delete" />);
@@ -87,7 +113,7 @@ describe('ConfirmDialog', () => {
     );
   });
 
-  it('the backdrop, the ×, Cancel and Esc all dismiss it', async () => {
+  it('the backdrop, Cancel and Esc all dismiss it', async () => {
     const onOpenChange = vi.fn();
     const user = userEvent.setup();
     render(<ConfirmDialog {...base} onOpenChange={onOpenChange} />);
@@ -95,11 +121,10 @@ describe('ConfirmDialog', () => {
     const overlay = document.querySelector('[data-slot="alert-dialog-overlay"]');
     expect(overlay).not.toBeNull();
     await user.click(overlay as Element);
-    await user.click(screen.getByTestId('confirm-close'));
     await user.click(screen.getByTestId('confirm-cancel'));
     await user.keyboard('{Escape}');
 
-    expect(onOpenChange).toHaveBeenCalledTimes(4);
+    expect(onOpenChange).toHaveBeenCalledTimes(3);
     expect(onOpenChange.mock.calls.every(([open]) => open === false)).toBe(true);
     expect(base.onConfirm).not.toHaveBeenCalled();
   });
@@ -123,6 +148,31 @@ describe('ConfirmDialog', () => {
 
     await waitFor(() => expect(onConfirm).toHaveBeenCalledTimes(1));
     await waitFor(() => expect(onOpenChange).toHaveBeenCalledWith(false));
+  });
+
+  it('rings the next confirm’s action when it turns into another while open (D174)', async () => {
+    function Chain() {
+      const [step, setStep] = useState<'first' | 'next'>('first');
+      return (
+        <ConfirmDialog
+          {...base}
+          title={step === 'first' ? 'Go live?' : 'Can’t go live yet'}
+          confirmLabel={step === 'first' ? 'Go live' : 'Open in editor'}
+          onOpenChange={(open) => {
+            if (!open) setStep('next');
+          }}
+          onConfirm={vi.fn().mockResolvedValue(undefined)}
+        />
+      );
+    }
+    const user = userEvent.setup();
+    render(<Chain />);
+
+    await user.click(screen.getByTestId('confirm-accept'));
+
+    const next = await screen.findByRole('button', { name: 'Open in editor' });
+    await waitFor(() => expect(next).toHaveFocus());
+    expect(next).toHaveAttribute('data-open-focus');
   });
 
   it('stays open when confirm rejects (caller surfaces the error)', async () => {
@@ -163,7 +213,6 @@ describe('ConfirmDialog', () => {
       expect(onConfirm).toHaveBeenCalledTimes(1);
       expect(screen.getByTestId('confirm-dialog')).toHaveAttribute('aria-busy', 'true');
       expect(screen.getByTestId('confirm-cancel')).toBeDisabled();
-      expect(screen.getByTestId('confirm-close')).toBeDisabled();
       await user.keyboard('{Escape}');
       expect(onOpenChange).not.toHaveBeenCalled();
 

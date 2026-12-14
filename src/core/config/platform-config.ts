@@ -10,6 +10,7 @@ import {
   resolveLayoutWidthForced,
   resolveOAuthProviderFlags,
   resolveSampleRate,
+  resolveSupportEmail,
   resolveThemeLock,
 } from './env-resolvers.ts';
 
@@ -28,6 +29,7 @@ export interface DeploymentEnvOverrides {
   teamOrganizations: boolean | null;
 }
 
+/** Typed, resolved platform configuration (API base, Sentry, PostHog, auth methods, Stripe, feature switches) built once from env. */
 export interface PlatformConfig {
   apiBaseUrl: string;
   sentryDsn: string | undefined;
@@ -42,6 +44,11 @@ export interface PlatformConfig {
   posthogKey: string | undefined;
   posthogHost: string | undefined;
   privacyPolicyUrl: string | undefined;
+  /**
+   * Public support address (`VITE_SUPPORT_EMAIL`) the status pages link to as `mailto:`;
+   * `undefined` when unset, blank or not an email address — the page then hides the link.
+   */
+  supportEmail: string | undefined;
   layoutWidthForced: ReturnType<typeof resolveLayoutWidthForced>;
   themeLock: boolean;
   disabledModules: ReadonlySet<string>;
@@ -68,6 +75,7 @@ export interface PlatformConfig {
   environment: string;
 }
 
+/** Env lookup function that returns a variable's raw string value, or undefined when unset. */
 export type ConfigGet = (key: string) => string | undefined;
 
 type ClientEnvSlice = {
@@ -108,6 +116,7 @@ export function resolvePlatformConfig(
     posthogKey: get('POSTHOG_KEY'),
     posthogHost: get('POSTHOG_HOST'),
     privacyPolicyUrl: get('PRIVACY_POLICY_URL'),
+    supportEmail: resolveSupportEmail(get('SUPPORT_EMAIL')),
     layoutWidthForced: resolveLayoutWidthForced(get('LAYOUT_WIDTH')),
     themeLock: resolveThemeLock(get('THEME_LOCK')),
     disabledModules: resolveDisabledModules(get('DISABLED_MODULES')),

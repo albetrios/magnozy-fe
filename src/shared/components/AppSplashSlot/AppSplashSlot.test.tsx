@@ -1,39 +1,16 @@
-import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { act, fireEvent, render, within } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { axe } from 'vitest-axe';
 
 import { dismissAppSplash, markAppContentSettled } from '@/lib/app-splash.ts';
 import { PRODUCT_NAME } from '@/lib/product-identity.ts';
-import { type MeContext, meContextQueryKey } from '@/shared/tenancy/me-context.ts';
 
-import { SPLASH_TEST_IDS } from './app-splash.constants.ts';
+import {
+  SPLASH_SLOW_AT_MS,
+  SPLASH_TEST_IDS,
+  SPLASH_TIMEOUT_AT_MS,
+} from './app-splash.constants.ts';
 import { AppSplashSlot } from './AppSplashSlot.tsx';
-
-/** 09:00 in Asia/Kolkata on Saturday 3 October 2026 — the organization's clock. */
-const APP_MORNING = new Date('2026-10-03T03:30:00Z');
-
-function meContext(firstName: string | null, email = 'riya@cresence.test'): MeContext {
-  return {
-    user: {
-      id: 'user-1',
-      email,
-      isEmailVerified: true,
-      isMfaEnabled: false,
-      firstName,
-      lastName: 'Shah',
-      jobTitle: null,
-      avatarUrl: null,
-      status: 'ACTIVE',
-      onboardingCompleted: true,
-      createdAt: '2026-01-01T00:00:00Z',
-      updatedAt: '2026-01-01T00:00:00Z',
-    },
-    activeOrganization: null,
-    myPermissions: [],
-    globalRole: null,
-  } as unknown as MeContext;
-}
 
 function mountSplash() {
   const splash = document.createElement('div');
@@ -49,28 +26,20 @@ function setOnline(online: boolean) {
   vi.spyOn(navigator, 'onLine', 'get').mockReturnValue(online);
 }
 
-function renderSlot(
-  props: { offlineAtMount?: boolean; greets?: boolean },
-  session: MeContext | null = meContext('Riya'),
-) {
-  const queryClient = new QueryClient({ defaultOptions: { queries: { retry: false } } });
-  if (session) queryClient.setQueryData(meContextQueryKey, session);
-  const view = render(
-    <QueryClientProvider client={queryClient}>
-      <AppSplashSlot
-        offlineAtMount={props.offlineAtMount ?? false}
-        greets={props.greets ?? true}
-      />
-    </QueryClientProvider>,
+function renderSlot(props: { offlineAtMount?: boolean; greets?: boolean }) {
+  return render(
+    <AppSplashSlot
+      offlineAtMount={props.offlineAtMount ?? false}
+      greets={props.greets ?? true}
+    />,
   );
-  return { ...view, queryClient };
 }
 
 describe('AppSplashSlot', () => {
   let slot: HTMLElement;
 
   beforeEach(() => {
-    vi.useFakeTimers({ now: APP_MORNING });
+    vi.useFakeTimers();
     setOnline(true);
     slot = mountSplash();
   });
@@ -82,123 +51,38 @@ describe('AppSplashSlot', () => {
   });
 
   describe('first load of the org layout, online', () => {
-    it('greets the user by first name inside the splash', () => {
+    it('says what it is getting ready, inside the splash', () => {
       renderSlot({});
-      const block = within(slot);
-      expect(block.getByTestId(SPLASH_TEST_IDS.greeting)).toHaveTextContent(
-        'Good morning, Riya',
+      expect(within(slot).getByTestId(SPLASH_TEST_IDS.title)).toHaveTextContent(
+        'Getting your automations ready…',
+      );
+      expect(slot).toHaveTextContent('This usually takes a second.');
+    });
+
+    it('adds the slow line after 8 s (D45)', () => {
+      renderSlot({});
+      act(() => {
+        vi.advanceTimersByTime(SPLASH_SLOW_AT_MS);
+      });
+      expect(within(slot).getByTestId(SPLASH_TEST_IDS.slow)).toHaveTextContent(
+        'Still working… this is taking longer than usual.',
       );
     });
 
-    it('steps the ticker through the organization’s weekday to "All set"', () => {
+    it('turns to the error notice with Reload after 15 s (D45)', () => {
       renderSlot({});
-      const progress = within(slot).getByTestId(SPLASH_TEST_IDS.progress);
-      expect(progress).toHaveTextContent('Opening Saturday’s schedule');
-      expect(progress).toHaveTextContent('Syncing your workspace');
-      expect(progress).toHaveTextContent('All set');
-    });
-
-    // One loader: the wordmark's "o" turns above the block, so it draws no bar.
-    it('draws no progress bar, and hides the ticker from assistive technology', () => {
-      renderSlot({});
-      expect(slot.querySelector('.app-splash-track')).toBeNull();
-      expect(slot.querySelector('[data-slot="pill"]')).toBeNull();
-      expect(slot.querySelector('.app-splash-ticker')).toHaveAttribute(
-        'aria-hidden',
-        'true',
-      );
-    });
-
-    it('colours the ticker dots grey on the way and green on "All set"', () => {
-      renderSlot({});
-      const dots = slot.querySelectorAll('.app-splash-step-dot');
-      expect([...dots].map((dot) => dot.classList.contains('bg-success'))).toEqual([
-        false,
-        false,
-        true,
-      ]);
-    });
-
-    it.each([
-      ['2026-10-03T03:30:00Z', 'Good morning, Riya'], // 09:00 IST
-      ['2026-10-03T06:30:00Z', 'Good afternoon, Riya'], // 12:00 IST
-      ['2026-10-03T11:29:00Z', 'Good afternoon, Riya'], // 16:59 IST
-      ['2026-10-03T11:30:00Z', 'Good evening, Riya'], // 17:00 IST
-      ['2026-10-03T16:00:00Z', 'Good evening, Riya'], // 21:30 IST — no clamp
-    ])('at %s greets on the organization-local clock: %s', (now, greeting) => {
-      vi.setSystemTime(new Date(now));
-      renderSlot({});
-      expect(within(slot).getByTestId(SPLASH_TEST_IDS.greeting)).toHaveTextContent(
-        greeting,
-      );
-    });
-
-    it('keeps "Dr." — it is part of the first name', () => {
-      renderSlot({}, meContext('Dr. Reenal'));
-      expect(within(slot).getByTestId(SPLASH_TEST_IDS.greeting)).toHaveTextContent(
-        'Good morning, Dr. Reenal',
-      );
-    });
-
-    it('falls back to the email name when the profile has no first name', () => {
-      renderSlot({}, meContext(null, 'kavya.m@cresence.test'));
-      expect(within(slot).getByTestId(SPLASH_TEST_IDS.greeting)).toHaveTextContent(
-        'Good morning, kavya.m',
-      );
-    });
-
-    it('waits for the session, then plays the block the moment it lands', () => {
-      const { queryClient } = renderSlot({}, null);
-      expect(slot).toBeEmptyDOMElement();
-
       act(() => {
-        vi.advanceTimersByTime(2600);
+        vi.advanceTimersByTime(SPLASH_TIMEOUT_AT_MS);
       });
-      act(() => {
-        queryClient.setQueryData(meContextQueryKey, meContext('Riya'));
-        vi.advanceTimersByTime(1); // React Query notifies observers on a 0ms timer
-      });
-      // Past the 1,900ms beat: rise at once rather than wait for a beat gone by.
-      expect(within(slot).getByTestId(SPLASH_TEST_IDS.block)).toHaveStyle({
-        '--app-splash-block-delay': '0ms',
-      });
-    });
-
-    it('holds the splash until the session lands and the block is on it', () => {
-      const { queryClient } = renderSlot({}, null);
-      dismissAppSplash();
-      markAppContentSettled();
-      act(() => {
-        vi.advanceTimersByTime(3000); // well past the wordmark
-      });
-      expect(document.getElementById('app-splash')).not.toHaveClass('app-splash-exiting');
-
-      act(() => {
-        queryClient.setQueryData(meContextQueryKey, meContext('Riya'));
-        vi.advanceTimersByTime(1);
-      });
-      expect(within(slot).getByTestId(SPLASH_TEST_IDS.greeting)).toBeInTheDocument();
-      act(() => {
-        vi.advanceTimersByTime(32);
-      });
-      expect(document.getElementById('app-splash')).toHaveClass('app-splash-exiting');
-    });
-
-    it('lets go when the boot leaves the org layout', () => {
-      const view = renderSlot({}, null);
-      dismissAppSplash();
-      markAppContentSettled();
-      // A guest sent to sign in: the shell stops greeting and unmounts the slot.
-      view.unmount();
-      act(() => {
-        vi.advanceTimersByTime(2100);
-      });
-      expect(document.getElementById('app-splash')).toHaveClass('app-splash-exiting');
+      const notice = within(slot).getByTestId(SPLASH_TEST_IDS.timeout);
+      expect(notice).toHaveAttribute('role', 'alert');
+      expect(within(notice).getByRole('button', { name: 'Reload' })).toBeInTheDocument();
+      expect(
+        within(slot).queryByTestId(SPLASH_TEST_IDS.progress),
+      ).not.toBeInTheDocument();
     });
 
     it('starts its animations at the instant its delay was measured', () => {
-      // The browser would start them a frame — or a slow render — later, and the
-      // block would rise that much off the beat.
       const animations = [
         { startTime: null },
         { startTime: null },
@@ -233,9 +117,13 @@ describe('AppSplashSlot', () => {
     });
   });
 
-  it('says nothing on a boot outside the org layout (frames 1–4 only)', () => {
+  it('says nothing on a boot outside the org layout until it times out', () => {
     renderSlot({ greets: false });
     expect(slot).toBeEmptyDOMElement();
+    act(() => {
+      vi.advanceTimersByTime(SPLASH_TIMEOUT_AT_MS);
+    });
+    expect(within(slot).getByTestId(SPLASH_TEST_IDS.timeout)).toBeInTheDocument();
   });
 
   it('renders nothing once the splash is gone', () => {
@@ -264,8 +152,8 @@ describe('AppSplashSlot', () => {
       });
     });
 
-    it('shows the notice and Retry instead of the progress block', () => {
-      renderSlot({ offlineAtMount: true }, null);
+    it('shows the notice and Retry instead of the copy', () => {
+      renderSlot({ offlineAtMount: true });
       const notice = within(slot).getByRole('alert');
       expect(notice).toHaveTextContent(
         `Can’t reach ${PRODUCT_NAME} · check the internet connection`,
@@ -277,13 +165,13 @@ describe('AppSplashSlot', () => {
     });
 
     it('Retry reloads the page — the only way out', () => {
-      renderSlot({ offlineAtMount: true }, null);
+      renderSlot({ offlineAtMount: true });
       fireEvent.click(within(slot).getByTestId(SPLASH_TEST_IDS.retry));
       expect(reload).toHaveBeenCalledOnce();
     });
 
     it('holds the splash: no exit, not even past the 8s hand-off', () => {
-      renderSlot({ offlineAtMount: true }, null);
+      renderSlot({ offlineAtMount: true });
       dismissAppSplash();
       markAppContentSettled();
       act(() => {
@@ -293,27 +181,13 @@ describe('AppSplashSlot', () => {
       expect(document.getElementById('app-splash')).not.toHaveClass('app-splash-exiting');
     });
 
-    it('greets above the notice when the session is somehow known', () => {
-      renderSlot({ offlineAtMount: true });
-      expect(within(slot).getByTestId(SPLASH_TEST_IDS.greeting)).toHaveTextContent(
-        'Good morning, Riya',
-      );
-      expect(within(slot).getByRole('alert')).toBeInTheDocument();
-    });
-
     it('keeps the notice when the connection returns — only Retry lifts the hold', () => {
-      renderSlot({ offlineAtMount: true }, null);
+      renderSlot({ offlineAtMount: true });
       setOnline(true);
       act(() => {
         window.dispatchEvent(new Event('online'));
       });
       expect(within(slot).getByRole('alert')).toBeInTheDocument();
-    });
-
-    it('has no accessibility violations', async () => {
-      vi.useRealTimers();
-      renderSlot({ offlineAtMount: true }, null);
-      expect(await axe(document.getElementById('app-splash')!)).toHaveNoViolations();
     });
   });
 

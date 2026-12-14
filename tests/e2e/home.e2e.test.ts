@@ -1,7 +1,10 @@
 import { expect, test } from '@playwright/test';
 
-import { expectRoomReady } from '@/tests/utils/e2e-app.ts';
-import { registerNewUserAndGoToDashboard } from '@/tests/utils/e2e-auth.ts';
+import { APP_ROOMS, expectRoomReady, openRoomFromShell } from '@/tests/utils/e2e-app.ts';
+import {
+  navigateInApp,
+  registerNewUserAndGoToDashboard,
+} from '@/tests/utils/e2e-auth.ts';
 import {
   byTestId,
   expectAppHeaderReady,
@@ -9,8 +12,8 @@ import {
 } from '@/tests/utils/e2e-hybrid.ts';
 
 /**
- * The organization home: a member lands on the Dashboard inside the organization shell, and
- * the shell around it works.
+ * The organization home: a member lands on Automations (D69 — the Dashboard is retired) inside
+ * the organization shell, and the shell around it works.
  */
 test.describe('Organization home', () => {
   test.beforeEach(async ({ page }) => {
@@ -18,54 +21,69 @@ test.describe('Organization home', () => {
   });
 
   test(
-    'lands on the Dashboard, named as the page heading',
+    'lands on Automations, with one page heading',
     { tag: '@smoke' },
     async ({ page }) => {
-      // Its URL, its page root and — the a11y guard — its name as its h1.
-      await expectRoomReady(page, 'dashboard');
+      // Its URL, its page root and — the a11y guard — one named h1.
+      await expectRoomReady(page, 'automations');
     },
   );
+
+  test('the old Dashboard and bare workspace URLs land on Automations', async ({
+    page,
+  }) => {
+    const slug = new URL(page.url()).pathname.split('/')[2] ?? '';
+    await navigateInApp(page, `/organization/${slug}/dashboard`);
+    await expectRoomReady(page, 'automations');
+    await navigateInApp(page, `/organization/${slug}`);
+    await expectRoomReady(page, 'automations');
+  });
 
   test('header elements are visible (hybrid)', async ({ page }) => {
     await expectAppHeaderReady(page);
   });
 
-  test('the section bar carries the navigation', async ({ page }) => {
-    // The organization shell has no sidebar: one header bar, its "Sections" nav holding
-    // All sections and the pinned tabs (KICKOFF §3.2).
-    await expect(page.getByRole('navigation', { name: 'Sections' })).toBeVisible();
-    await expect(byTestId(page, 'all-sections-trigger')).toBeVisible();
+  test('the top bar carries the four sections', async ({ page }) => {
+    // The organization shell has no sidebar: one top bar, its "Main" nav holding the four
+    // sections (KICKOFF §3.2).
+    const nav = page.getByRole('navigation', { name: 'Main' });
+    await expect(nav).toBeVisible();
+    for (const room of APP_ROOMS) {
+      await expect(nav.getByTestId(`nav-${room}`)).toBeVisible();
+    }
+    await openRoomFromShell(page, 'inbox');
+    await openRoomFromShell(page, 'automations');
   });
 
-  test('Settings in the Account menu opens the settings modal over the Dashboard', async ({
+  test('Profile in the You menu opens the settings modal over Automations', async ({
     page,
   }) => {
     await openAccountMenu(page);
     await byTestId(page, 'user-menu-settings').click();
     await expect(page.getByTestId('settings-modal')).toBeVisible();
     await expect(page).toHaveURL(/#settings\/account\/profile$/);
-    // The Dashboard stays mounted behind the modal.
-    await expect(page.getByTestId('dashboard-page')).toBeAttached();
+    // Automations stays mounted behind the modal.
+    await expect(page.getByTestId('automations-page')).toBeAttached();
 
     await page.keyboard.press('Escape');
     await expect(page.getByTestId('settings-modal')).not.toBeVisible();
     await expect(page).not.toHaveURL(/#settings/);
   });
 
-  test('the user menu exposes Settings and Logout actions', async ({ page }) => {
-    await page.getByTestId('user-menu-trigger').click();
-    await expect(page.getByRole('menu')).toBeVisible();
+  test('the You menu exposes Profile and Sign out', async ({ page }) => {
+    await openAccountMenu(page);
     await expect(page.getByTestId('user-menu-settings')).toBeVisible();
     await expect(page.getByTestId('logout-button')).toBeVisible();
+    await expect(page.getByRole('menuitem', { name: /^sign out$/i })).toBeVisible();
 
     await page.keyboard.press('Escape');
-    await expect(page.getByRole('menu')).toBeHidden();
+    await expect(page.getByTestId('account-menu')).toBeHidden();
   });
 });
 
 /**
  * Console hygiene — kept out of the main describe so the listener is attached
- * before the Dashboard ever mounts (its beforeEach navigation happens first, and a hard
+ * before Automations ever mounts (its beforeEach navigation happens first, and a hard
  * reload drops the in-memory access token).
  */
 test.describe('Organization home console hygiene', () => {
@@ -82,7 +100,7 @@ test.describe('Organization home console hygiene', () => {
     });
 
     await registerNewUserAndGoToDashboard(page);
-    await expect(page.getByTestId('dashboard-page')).toBeVisible();
+    await expect(page.getByTestId('automations-page')).toBeVisible();
     // Let the landing's first queries settle and the page paint.
     await page.waitForTimeout(2000);
 

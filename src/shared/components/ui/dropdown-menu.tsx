@@ -1,8 +1,10 @@
 import { ChevronRightIcon, CircleIcon } from 'lucide-react';
 import { DropdownMenu as DropdownMenuPrimitive } from 'radix-ui';
-import type * as React from 'react';
+import * as React from 'react';
 
 import { cn } from '@/lib/utils.ts';
+
+import { focusFirstMenuItem } from './initial-focus.ts';
 
 function DropdownMenu({
   ...props
@@ -19,16 +21,30 @@ function DropdownMenuTrigger({
 function DropdownMenuContent({
   className,
   sideOffset = 4,
+  onFocus,
   ...props
 }: React.ComponentProps<typeof DropdownMenuPrimitive.Content>) {
+  // Local change: the menu opens on its first row, ringed (prototype D174). Radix
+  // focuses the menu surface after a pointer open (a key open already lands on a
+  // row); the first time the surface itself takes focus in this mount, the focus
+  // moves on to the first row. Later surface focus (the pointer leaving the rows)
+  // is Radix's own and stays put.
+  const armedRef = React.useRef(true);
   return (
     <DropdownMenuPrimitive.Portal>
       <DropdownMenuPrimitive.Content
         data-slot="dropdown-menu-content"
         sideOffset={sideOffset}
+        onFocus={(event) => {
+          onFocus?.(event);
+          if (!armedRef.current || event.defaultPrevented) return;
+          armedRef.current = false;
+          if (event.target === event.currentTarget)
+            focusFirstMenuItem(event.currentTarget);
+        }}
         className={cn(
           // Local change (change-motion-consistency): enters on the strong ease-out, leaves in 100ms — exits faster than entrances.
-          'bg-popover text-popover-foreground data-[state=open]:animate-in data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=open]:fade-in-0 data-[state=closed]:zoom-out-95 data-[state=open]:zoom-in-95 data-[side=bottom]:slide-in-from-top-2 data-[side=left]:slide-in-from-right-2 data-[side=right]:slide-in-from-left-2 data-[side=top]:slide-in-from-bottom-2 z-50 max-h-(--radix-dropdown-menu-content-available-height) min-w-[8rem] origin-(--radix-dropdown-menu-content-transform-origin) overflow-x-hidden overflow-y-auto rounded-md border p-1 shadow-md ease-out data-[state=closed]:duration-100',
+          'bg-popover text-popover-foreground data-[state=open]:animate-in data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=open]:fade-in-0 data-[state=closed]:zoom-out-95 data-[state=open]:zoom-in-95 data-[side=bottom]:slide-in-from-top-2 data-[side=left]:slide-in-from-right-2 data-[side=right]:slide-in-from-left-2 data-[side=top]:slide-in-from-bottom-2 z-50 max-h-(--radix-dropdown-menu-content-available-height) min-w-[8rem] origin-(--radix-dropdown-menu-content-transform-origin) overflow-x-hidden overflow-y-auto rounded-lg border p-1 shadow-(--elevation-menu) ease-out data-[state=closed]:duration-100',
           className,
         )}
         {...props}
@@ -37,6 +53,12 @@ function DropdownMenuContent({
   );
 }
 
+/**
+ * Local change (re-apply after a shadcn refresh): the design's menu row
+ * (prototype `[data-fw-stact]`): 40px, 13.5px semibold, 12px start inset, a
+ * 10px gap, the faint `line2` fill on hover and focus; the menu is a 16px card
+ * with the pop shadow.
+ */
 function DropdownMenuItem({
   className,
   inset,
@@ -52,7 +74,7 @@ function DropdownMenuItem({
       data-inset={inset}
       data-variant={variant}
       className={cn(
-        "focus:bg-accent focus:text-accent-foreground data-[variant=destructive]:text-destructive data-[variant=destructive]:focus:bg-destructive/10 dark:data-[variant=destructive]:focus:bg-destructive/20 data-[variant=destructive]:focus:text-destructive data-[variant=destructive]:*:[svg]:!text-destructive [&_svg:not([class*='text-'])]:text-muted-foreground relative flex cursor-default items-center gap-2 rounded-sm px-2 py-1.5 text-sm outline-hidden select-none data-[disabled]:pointer-events-none data-[disabled]:opacity-50 data-[inset]:pl-8 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4",
+        "focus:bg-muted focus:text-foreground data-[variant=destructive]:text-destructive data-[variant=destructive]:focus:bg-destructive/10 dark:data-[variant=destructive]:focus:bg-destructive/20 data-[variant=destructive]:focus:text-destructive data-[variant=destructive]:*:[svg]:!text-destructive [&_svg:not([class*='text-'])]:text-muted-foreground relative flex min-h-10 cursor-default items-center gap-2.5 rounded-sm py-1.5 ps-3 pe-2 text-[0.84375rem] font-semibold outline-hidden select-none data-[disabled]:pointer-events-none data-[disabled]:opacity-50 data-[inset]:ps-8 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4",
         className,
       )}
       {...props}
@@ -68,6 +90,11 @@ function DropdownMenuRadioGroup({
   );
 }
 
+/**
+ * Local change (re-apply after a shadcn refresh): a radio row is the same
+ * 40px design menu row as `DropdownMenuItem` (prototype `stDD` rows,
+ * H:7437) — 13.5px semibold, the faint fill on focus.
+ */
 function DropdownMenuRadioItem({
   className,
   children,
@@ -77,12 +104,12 @@ function DropdownMenuRadioItem({
     <DropdownMenuPrimitive.RadioItem
       data-slot="dropdown-menu-radio-item"
       className={cn(
-        "focus:bg-accent focus:text-accent-foreground relative flex cursor-default items-center gap-2 rounded-sm py-1.5 pr-2 pl-8 text-sm outline-hidden select-none data-[disabled]:pointer-events-none data-[disabled]:opacity-50 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4",
+        "focus:bg-muted focus:text-foreground relative flex min-h-10 cursor-default items-center gap-2.5 rounded-sm py-1.5 ps-8 pe-2 text-[0.84375rem] font-semibold outline-hidden select-none data-[disabled]:pointer-events-none data-[disabled]:opacity-50 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4",
         className,
       )}
       {...props}
     >
-      <span className="pointer-events-none absolute left-2 flex size-3.5 items-center justify-center">
+      <span className="pointer-events-none absolute start-2 flex size-3.5 items-center justify-center">
         <DropdownMenuPrimitive.ItemIndicator>
           <CircleIcon className="size-2 fill-current" />
         </DropdownMenuPrimitive.ItemIndicator>
@@ -120,12 +147,6 @@ function DropdownMenuSeparator({
       {...props}
     />
   );
-}
-
-function DropdownMenuGroup({
-  ...props
-}: React.ComponentProps<typeof DropdownMenuPrimitive.Group>) {
-  return <DropdownMenuPrimitive.Group data-slot="dropdown-menu-group" {...props} />;
 }
 
 function DropdownMenuSub({
@@ -180,7 +201,6 @@ function DropdownMenuSubContent({
 export {
   DropdownMenu,
   DropdownMenuContent,
-  DropdownMenuGroup,
   DropdownMenuItem,
   DropdownMenuLabel,
   DropdownMenuRadioGroup,

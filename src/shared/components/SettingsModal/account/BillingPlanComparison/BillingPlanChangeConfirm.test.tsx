@@ -1,219 +1,246 @@
-import { render, screen, within } from '@testing-library/react';
-import userEvent from '@testing-library/user-event';
-import { describe, expect, it, vi } from 'vitest';
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
+import { render, screen, waitFor, within } from '@testing-library/react';
+import userEvent, { PointerEventsCheckLevel } from '@testing-library/user-event';
+import type { ReactNode } from 'react';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { axe } from 'vitest-axe';
 
-import type { BillingPlan, BillingSubscription } from '@/shared/api/billing-contracts.ts';
+import type {
+  BillingChangePlanPreview,
+  BillingPaymentMethod,
+  BillingSubscription,
+} from '@/shared/api/billing-contracts.ts';
+import { HttpError } from '@/shared/errors/HttpError.ts';
+
+vi.mock('@/shared/api/billing-api.ts', () => ({
+  previewSubscriptionPlanChange: vi.fn(),
+}));
+
+const { previewSubscriptionPlanChange } = await import('@/shared/api/billing-api.ts');
 
 import { SEEDED_PLANS, subscriptionFixture } from './billing-plan.fixtures.ts';
-import { BillingPlanChangeConfirm } from './BillingPlanChangeConfirm.tsx';
+import { BillingPlanChangeConfirm, type PlanMove } from './BillingPlanChangeConfirm.tsx';
 import { sortPlansForComparison } from './plan-comparison.ts';
 
 const SORTED = sortPlansForComparison(SEEDED_PLANS);
-const byId = (id: string) => SORTED.find((plan) => plan.id === id) as BillingPlan;
+const VISA: BillingPaymentMethod = {
+  id: 'pm_1',
+  brand: 'visa',
+  last4: '4242',
+  expMonth: 8,
+  expYear: 2028,
+  isDefault: true,
+};
+
+function preview(
+  overrides: Partial<BillingChangePlanPreview> = {},
+): BillingChangePlanPreview {
+  return {
+    planId: 'pln_starter',
+    billingCycle: 'monthly',
+    currency: 'usd',
+    direction: 'down',
+    takesEffect: 'period_end',
+    takesEffectAt: '2026-11-01T00:00:00.000Z',
+    amountDueNowCents: 0,
+    recurringCents: 1500,
+    ...overrides,
+  };
+}
+
+function wrapper({ children }: { children: ReactNode }) {
+  const client = new QueryClient({
+    defaultOptions: { queries: { retry: false, gcTime: 0 } },
+  });
+  return <QueryClientProvider client={client}>{children}</QueryClientProvider>;
+}
 
 function renderConfirm(
   props: Partial<{
-    target: BillingPlan | null;
-    current: BillingPlan | null;
+    move: PlanMove | null;
     subscription: BillingSubscription | null;
-    paymentsEnabled: boolean;
-    busy: boolean;
+    defaultCard: BillingPaymentMethod | null;
+    failed: boolean;
+    onConfirm: () => Promise<boolean>;
   }> = {},
 ) {
-  const onConfirm = vi.fn();
+  const onConfirm = props.onConfirm ?? vi.fn().mockResolvedValue(true);
   const onDismiss = vi.fn();
-  render(
+  const view = render(
     <BillingPlanChangeConfirm
-      target={props.target === undefined ? byId('pln_growth') : props.target}
-      current={props.current === undefined ? byId('pln_starter') : props.current}
-      sorted={SORTED}
-      subscription={
-        props.subscription === undefined ? subscriptionFixture() : props.subscription
+      move={
+        props.move === undefined
+          ? { move: 'upgrade', planId: 'pln_growth', cycle: 'monthly' }
+          : props.move
       }
-      billingCycle="monthly"
-      paymentsEnabled={props.paymentsEnabled ?? true}
-      busy={props.busy ?? false}
+      sorted={SORTED}
+      subscription={props.subscription === undefined ? null : props.subscription}
+      defaultCard={props.defaultCard === undefined ? VISA : props.defaultCard}
+      failed={props.failed ?? false}
       onConfirm={onConfirm}
       onDismiss={onDismiss}
     />,
+    { wrapper },
   );
-  return { onConfirm, onDismiss };
+  return { ...view, onConfirm, onDismiss };
 }
 
 const dialog = () => screen.getByTestId('plan-change-confirm');
+const summary = () => screen.getByTestId('plan-change-summary');
 
 describe('BillingPlanChangeConfirm', () => {
-  it('stays closed without a target', () => {
-    renderConfirm({ target: null });
+  beforeEach(() => {
+    vi.mocked(previewSubscriptionPlanChange).mockReset();
+    vi.mocked(previewSubscriptionPlanChange).mockResolvedValue(preview());
+  });
+
+  it('stays closed without a move', () => {
+    renderConfirm({ move: null });
     expect(screen.queryByTestId('plan-change-confirm')).not.toBeInTheDocument();
   });
 
-  describe('an upgrade', () => {
-    it('shows from → to, the price and seats before and after, and what you get', () => {
-      renderConfirm();
-      expect(
-        within(dialog()).getByRole('heading', { name: 'Upgrade to Growth' }),
-      ).toBeVisible();
-      expect(screen.getByTestId('plan-change-route')).toHaveTextContent('NowStarter');
-      expect(screen.getByTestId('plan-change-route')).toHaveTextContent('NewGrowth');
-      const summary = screen.getByTestId('plan-change-summary');
-      expect(summary).toHaveTextContent('Price$10 → $30 / month');
-      expect(summary).toHaveTextContent('Seats5 → 15');
-      expect(screen.getByText('What you get')).toBeVisible();
-      expect(screen.getByTestId('plan-change-gains')).toHaveTextContent('Up to 15 seats');
-      expect(screen.queryByText('What you lose')).not.toBeInTheDocument();
-    });
-
-    it('puts the plans side by side, the arrow pointing to the new one', () => {
-      renderConfirm();
-      const route = screen.getByTestId('plan-change-route');
-      // One chevron between the two chips, mirrored for right-to-left.
-      expect(route.querySelectorAll('svg.rtl\\:-scale-x-100')).toHaveLength(1);
-    });
-
-    it('takes effect now, prorated on the next invoice', () => {
-      renderConfirm();
-      expect(screen.getByTestId('plan-change-when')).toHaveTextContent(
-        'Right away. The difference for the rest of this billing period is prorated on your next invoice.',
-      );
-    });
-
-    it('only says "right away" when nothing is billed through the provider', () => {
-      renderConfirm({ subscription: subscriptionFixture({ provider: null }) });
-      expect(screen.getByTestId('plan-change-when')).toHaveTextContent(
-        'Right away. Your billing cycle stays the same.',
-      );
-    });
-
-    it('runs from the button that repeats its name; Keep closes it', async () => {
-      const user = userEvent.setup();
-      const { onConfirm, onDismiss } = renderConfirm();
-      expect(screen.getByTestId('plan-change-confirm-keep')).toHaveFocus();
-      expect(screen.getByTestId('plan-change-confirm-keep')).toHaveTextContent(
-        'Keep Starter',
-      );
-      await user.click(screen.getByTestId('plan-change-confirm-accept'));
-      expect(onConfirm).toHaveBeenCalledTimes(1);
-      await user.click(screen.getByTestId('plan-change-confirm-keep'));
-      expect(onDismiss).toHaveBeenCalledTimes(1);
-    });
-
-    it('holds Keep while the move runs', () => {
-      renderConfirm({ busy: true });
-      expect(screen.getByTestId('plan-change-confirm-keep')).toBeDisabled();
-    });
+  it('a first plan: what is paid today, then per month, charged to the card on file', async () => {
+    renderConfirm();
+    expect(dialog()).toHaveAccessibleName('Upgrade to Growth?');
+    expect(dialog()).toHaveTextContent(
+      "You'll pay $30 today, then $30 per month. You can switch plans again any time.",
+    );
+    expect(summary()).toHaveTextContent('New price$30 a month');
+    expect(summary()).toHaveTextContent('Due today$30');
+    expect(summary()).toHaveTextContent('Charged toVisa ending 4242');
+    expect(summary()).toHaveTextContent('Renews on');
+    expect(summary()).not.toHaveTextContent('Credit for unused time');
+    // A first plan has nothing for meepzo-be to preview.
+    expect(previewSubscriptionPlanChange).not.toHaveBeenCalled();
+    expect(within(dialog()).getByTestId('plan-change-confirm-confirm')).toHaveTextContent(
+      'Upgrade',
+    );
+    expect(within(dialog()).getByTestId('plan-change-confirm-cancel')).toHaveTextContent(
+      'Not now',
+    );
+    expect(await axe(dialog())).toHaveNoViolations();
   });
 
-  describe('a downgrade', () => {
-    it('lists what you lose — the seats you had, struck through — and gains nothing', () => {
-      renderConfirm({
-        target: byId('pln_growth'),
-        current: byId('pln_pro'),
-        subscription: subscriptionFixture({ planId: 'pln_pro', seatsTotal: 25 }),
-      });
-      expect(
-        within(dialog()).getByRole('heading', { name: 'Switch to Growth' }),
-      ).toBeVisible();
-      expect(screen.getByText('What you lose')).toBeVisible();
-      const losses = screen.getByTestId('plan-change-losses');
-      expect(losses).toHaveTextContent(
-        'Up to 25 seatsSingle sign-on (SSO)Priority support',
-      );
-      expect(within(losses).getAllByRole('listitem')[0]?.lastElementChild).toHaveClass(
-        'line-through',
-      );
-      expect(screen.queryByText('What you get')).not.toBeInTheDocument();
-    });
-
-    it('confirms on the same filled button as an upgrade', () => {
-      renderConfirm({
-        target: byId('pln_starter'),
-        current: byId('pln_growth'),
-        subscription: subscriptionFixture({ planId: 'pln_growth' }),
-      });
-      expect(screen.getByTestId('plan-change-confirm-accept')).toHaveAttribute(
-        'data-variant',
-        'default',
-      );
-    });
-
-    it('says nothing else changes when only the price does', () => {
-      const cheaper = {
-        ...byId('pln_growth'),
-        id: 'pln_lite',
-        name: 'Lite',
-        priceMonthly: 2000,
-      };
-      renderConfirm({
-        target: cheaper,
-        current: byId('pln_growth'),
-        subscription: subscriptionFixture({ planId: 'pln_growth' }),
-      });
-      expect(screen.getByText('What you lose')).toBeVisible();
-      expect(screen.getByText('Nothing else changes.')).toBeVisible();
-    });
-
-    it('names the members a smaller plan cannot seat', () => {
-      renderConfirm({
-        target: byId('pln_starter'),
-        current: byId('pln_growth'),
-        subscription: subscriptionFixture({ planId: 'pln_growth', seatsUsed: 9 }),
-      });
-      expect(screen.getByTestId('plan-change-seat-warning')).toHaveTextContent(
-        '9 seats are taken, pending invitations included, and Starter includes 5. Up to 4 of the most recently joined members, never owners, will be suspended until seats free up.',
-      );
-    });
-
-    it('says nothing of seats when everyone fits', () => {
-      renderConfirm({
-        target: byId('pln_starter'),
-        current: byId('pln_growth'),
-        subscription: subscriptionFixture({ planId: 'pln_growth', seatsUsed: 3 }),
-      });
-      expect(screen.queryByTestId('plan-change-seat-warning')).not.toBeInTheDocument();
-    });
+  it('a yearly price reads per year, and its renewal carries the year', () => {
+    renderConfirm({ move: { move: 'upgrade', planId: 'pln_growth', cycle: 'yearly' } });
+    expect(summary()).toHaveTextContent('New price$300 a year');
+    expect(summary()).toHaveTextContent(/Renews on.*\d{4}/);
   });
 
-  it('ends the paid plan at the end of its period when moving to Free', () => {
-    renderConfirm({ target: byId('pln_free') });
-    expect(
-      within(dialog()).getByRole('heading', { name: 'Switch to Free' }),
-    ).toBeVisible();
-    expect(screen.getByTestId('plan-change-when').textContent).toMatch(
-      /^Your Starter plan stays until .+\. After that the workspace is on Free\.$/,
+  it('a change between paid plans: prorated on the next invoice, renewing with the period', async () => {
+    renderConfirm({
+      move: { move: 'switch', planId: 'pln_starter', cycle: 'monthly' },
+      subscription: subscriptionFixture({ planId: 'pln_growth' }),
+      defaultCard: null,
+    });
+    expect(dialog()).toHaveAccessibleName('Switch to Starter?');
+    expect(await screen.findByText('On your next invoice')).toBeInTheDocument();
+    expect(previewSubscriptionPlanChange).toHaveBeenCalledWith({
+      subscriptionId: subscriptionFixture().id,
+      planId: 'pln_starter',
+      billingCycle: 'monthly',
+    });
+    expect(summary()).toHaveTextContent('Due todayOn your next invoice');
+    expect(summary()).toHaveTextContent('Charged toThe card you add next');
+    expect(summary()).toHaveTextContent(/Renews on.*Nov/);
+    expect(within(dialog()).getByTestId('plan-change-confirm-confirm')).toHaveTextContent(
+      'Choose plan',
     );
   });
 
-  describe('a first plan', () => {
-    it('starts from Free as an upgrade, with the card confirmed next', () => {
-      renderConfirm({
-        current: byId('pln_free'),
-        subscription: null,
-        target: byId('pln_starter'),
-      });
-      expect(
-        within(dialog()).getByRole('heading', { name: 'Upgrade to Starter' }),
-      ).toBeVisible();
-      expect(screen.getByTestId('plan-change-when')).toHaveTextContent(
-        'Right away — you confirm your payment method next.',
-      );
-      expect(screen.getByTestId('plan-change-confirm-keep')).toHaveTextContent(
-        'Keep Free',
-      );
+  it("a move charged at once shows the preview's amount due today", async () => {
+    vi.mocked(previewSubscriptionPlanChange).mockResolvedValue(
+      preview({ direction: 'up', takesEffect: 'now', amountDueNowCents: 21250 }),
+    );
+    renderConfirm({
+      move: { move: 'cycle', planId: 'pln_growth', cycle: 'yearly' },
+      subscription: subscriptionFixture({ planId: 'pln_growth' }),
     });
+    expect(screen.getByTestId('plan-change-due-loading')).toBeInTheDocument();
+    await waitFor(() => expect(summary()).toHaveTextContent('Due today$212.50'));
+    expect(dialog()).toHaveTextContent("You'll pay $212.50 today");
+    expect(summary()).not.toHaveTextContent('Credit for unused time');
+  });
 
-    it('is a choice when there is no plan at all, and no payment step without payments', () => {
-      renderConfirm({
-        current: null,
-        subscription: null,
-        target: byId('pln_starter'),
-        paymentsEnabled: false,
-      });
-      expect(
-        within(dialog()).getByRole('heading', { name: 'Choose Starter' }),
-      ).toBeVisible();
-      expect(screen.getByTestId('plan-change-when')).toHaveTextContent('Right away.');
-      expect(screen.getByTestId('plan-change-confirm-keep')).toHaveTextContent('Not now');
+  it('a move meepzo-be refuses (422) says so and cannot be confirmed', async () => {
+    vi.mocked(previewSubscriptionPlanChange).mockRejectedValue(
+      new HttpError('Unprocessable', 422, '/preview', 'GET', undefined),
+    );
+    renderConfirm({
+      move: { move: 'switch', planId: 'pln_starter', cycle: 'monthly' },
+      subscription: subscriptionFixture({ planId: 'pln_growth' }),
     });
+    expect(await screen.findByTestId('plan-change-failed')).toHaveTextContent(
+      "This plan change isn't available for your workspace. Pick another plan.",
+    );
+    expect(within(dialog()).getByTestId('plan-change-confirm-confirm')).toBeDisabled();
+  });
+
+  it('a preview that fails otherwise falls back to the next invoice', async () => {
+    vi.mocked(previewSubscriptionPlanChange).mockRejectedValue(
+      new HttpError('Server error', 500, '/preview', 'GET', undefined),
+    );
+    renderConfirm({
+      move: { move: 'switch', planId: 'pln_starter', cycle: 'monthly' },
+      subscription: subscriptionFixture({ planId: 'pln_growth' }),
+    });
+    await waitFor(() =>
+      expect(summary()).toHaveTextContent('Due todayOn your next invoice'),
+    );
+    expect(screen.queryByTestId('plan-change-failed')).not.toBeInTheDocument();
+  });
+
+  it('a change of cycle is "Switch billing"', () => {
+    renderConfirm({
+      move: { move: 'cycle', planId: 'pln_starter', cycle: 'yearly' },
+      subscription: subscriptionFixture(),
+    });
+    expect(dialog()).toHaveAccessibleName('Switch to yearly billing?');
+    expect(within(dialog()).getByTestId('plan-change-confirm-confirm')).toHaveTextContent(
+      'Switch billing',
+    );
+  });
+
+  it('warns about the members a smaller plan cannot seat', () => {
+    renderConfirm({
+      move: { move: 'switch', planId: 'pln_starter', cycle: 'monthly' },
+      subscription: subscriptionFixture({ planId: 'pln_growth', seatsUsed: 8 }),
+    });
+    expect(screen.getByTestId('plan-change-seat-warning')).toBeInTheDocument();
+  });
+
+  it('runs the move from its primary, and stays open when it did not go through', async () => {
+    const onConfirm = vi.fn().mockResolvedValue(false);
+    const user = userEvent.setup({ pointerEventsCheck: PointerEventsCheckLevel.Never });
+    const { rerender, onDismiss } = renderConfirm({ onConfirm });
+    await user.click(within(dialog()).getByTestId('plan-change-confirm-confirm'));
+    expect(onConfirm).toHaveBeenCalledTimes(1);
+    await waitFor(() =>
+      expect(within(dialog()).getByTestId('plan-change-confirm-confirm')).toBeEnabled(),
+    );
+    expect(onDismiss).not.toHaveBeenCalled();
+
+    rerender(
+      <BillingPlanChangeConfirm
+        move={{ move: 'upgrade', planId: 'pln_growth', cycle: 'monthly' }}
+        sorted={SORTED}
+        subscription={null}
+        defaultCard={VISA}
+        failed
+        onConfirm={onConfirm}
+        onDismiss={onDismiss}
+      />,
+    );
+    expect(screen.getByTestId('plan-change-failed')).toHaveTextContent(
+      "Payment didn't go through. Try another card.",
+    );
+  });
+
+  it('Not now dismisses', async () => {
+    const user = userEvent.setup({ pointerEventsCheck: PointerEventsCheckLevel.Never });
+    const { onDismiss, onConfirm } = renderConfirm();
+    await user.click(within(dialog()).getByTestId('plan-change-confirm-cancel'));
+    expect(onDismiss).toHaveBeenCalledTimes(1);
+    expect(onConfirm).not.toHaveBeenCalled();
   });
 });

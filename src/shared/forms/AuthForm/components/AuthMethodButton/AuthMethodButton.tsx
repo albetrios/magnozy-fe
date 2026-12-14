@@ -1,5 +1,6 @@
 import type { ComponentProps, ReactNode } from 'react';
 
+import { cn } from '@/lib/utils.ts';
 import { Button } from '@/shared/components/ui/button.tsx';
 import {
   type AuthContinuePending,
@@ -14,10 +15,17 @@ type AuthMethodButtonProps = {
   target: AuthContinuePending;
   /** The single continue action currently in flight across the whole form (or `null`). */
   pending: AuthContinuePending | null;
-  /** Stable label — never swapped while loading; the spinner conveys progress. */
+  /** The label — kept while loading (the spinner conveys progress) unless `loadingLabel` is given. */
   label: ReactNode;
+  /**
+   * What the button says while its own work runs — only where the design names it
+   * ("Verifying…" on the code step, sign-in.md); every other method keeps its label.
+   */
+  loadingLabel?: ReactNode;
   /** Leading icon; hidden while the spinner shows so there is never a double icon. */
   icon?: ReactNode;
+  /** Trailing icon (the primary's arrow); hidden while the spinner shows. */
+  trailingIcon?: ReactNode;
   /** Required for E2E + a11y selectors. */
   testId: string;
   onClick?: () => void;
@@ -51,13 +59,15 @@ export function AuthMethodButton({
   target,
   pending,
   label,
+  loadingLabel,
   icon,
+  trailingIcon,
   testId,
   onClick,
   onPress,
   type = 'button',
   variant = 'outline',
-  className = 'w-full',
+  className,
   extraDisabled = false,
 }: AuthMethodButtonProps) {
   const loading = authMethodIsLoading(pending, target);
@@ -73,7 +83,15 @@ export function AuthMethodButton({
     <Button
       type={type}
       variant={variant}
-      className={className}
+      className={cn(
+        // sign-in.md: every auth button is 52px, radius 16px, 15px type, full width.
+        'h-13 w-full rounded-lg text-[0.9375rem]',
+        variant === 'outline'
+          ? // Full strength while the email code sends (sign-in.md "sending-code").
+            'bg-card hover:border-foreground hover:bg-muted border-[1.5px] font-semibold disabled:opacity-100'
+          : 'font-bold hover:brightness-115',
+        className,
+      )}
       disabled={disabled}
       isLoading={spinning}
       onClick={onClick}
@@ -81,7 +99,8 @@ export function AuthMethodButton({
       data-testid={testId}
     >
       {spinning ? null : icon}
-      {label}
+      {spinning && loadingLabel ? loadingLabel : label}
+      {spinning ? null : trailingIcon}
     </Button>
   );
 }

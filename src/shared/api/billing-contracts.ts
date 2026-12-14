@@ -1,5 +1,7 @@
 import { z } from 'zod';
 
+import type { ApiData } from '@/core/http/api.ts';
+import { wireSchema } from '@/core/http/wire-schema.ts';
 import { isoDateString, publicId } from '@/core/types/wire.ts';
 
 /** Subscription lifecycle status (normalized from meepzo-be uppercase wire values). */
@@ -14,6 +16,7 @@ export type BillingSubscriptionStatus =
   | 'incomplete'
   | 'incomplete_expired';
 
+/** How often a subscription is billed. */
 export type BillingCycle = 'monthly' | 'yearly';
 
 /**
@@ -23,6 +26,7 @@ export type BillingCycle = 'monthly' | 'yearly';
  */
 export type BillingPlanFeatures = Record<string, boolean | number | string>;
 
+/** A purchasable plan as the plan comparison shows it: prices, trial and capability map. */
 export type BillingPlan = {
   id: string;
   name: string;
@@ -37,6 +41,7 @@ export type BillingPlan = {
   features: BillingPlanFeatures;
 };
 
+/** The organization's subscription as the billing screens show it: plan, status, cycle and period dates. */
 export type BillingSubscription = {
   id: string;
   planId: string | null;
@@ -57,7 +62,8 @@ export type BillingSubscription = {
   canceledAt: string | null;
   provider: string | null;
   seatsTotal: number | null;
-  seatsUsed: number;
+  /** `null` when meepzo-be sends no seat counts (the launch serializer dropped them). */
+  seatsUsed: number | null;
   createdAt: string;
   updatedAt: string;
 };
@@ -88,6 +94,7 @@ export const billingPlanWireSchema = z.object({
   updated_at: isoDateString,
 });
 
+/** Validates a subscription as meepzo-be sends it (snake_case, public ids). */
 export const billingSubscriptionWireSchema = z.object({
   id: publicId('sub'),
   plan_id: publicId('pln').nullable(),
@@ -99,16 +106,54 @@ export const billingSubscriptionWireSchema = z.object({
   cancel_at_period_end: z.boolean(),
   canceled_at: isoDateString.nullable(),
   provider: z.string().nullable(),
-  seats_total: z.number().int().positive().nullable(),
-  seats_used: z.number().int().nonnegative(),
+  // Optional: meepzo-be's launch serializer no longer sends seat counts (plans have
+  // unlimited seats); requiring them dropped every subscription row as malformed.
+  seats_total: z.number().int().positive().nullable().optional(),
+  seats_used: z.number().int().nonnegative().optional(),
   created_at: isoDateString,
   updated_at: isoDateString,
 });
 
+type ApiChangePlanPreview = NonNullable<
+  ApiData<'/billing/subscriptions/{subscription_id}/change-plan/preview', 'get'>
+>;
+
+/**
+ * `GET /billing/subscriptions/:id/change-plan/preview` — what a plan or cycle move would do,
+ * computed without making it. Both amounts are two-place decimal strings in the workspace
+ * currency's major unit (`"12.50"`), never cents.
+ */
+export const billingChangePlanPreviewWireSchema = wireSchema<ApiChangePlanPreview>()(
+  z.object({
+    plan_id: z.string(),
+    billing_cycle: z.enum(['monthly', 'yearly']),
+    currency: z.enum(['INR', 'USD']),
+    direction: z.enum(['up', 'down', 'release']),
+    takes_effect: z.enum(['now', 'period_end']),
+    takes_effect_at: isoDateString,
+    amount_due_now: z.string(),
+    recurring_amount: z.string(),
+  }),
+);
+
+/** A plan move's preview as the confirm uses it, amounts in the currency's minor unit. */
+export type BillingChangePlanPreview = {
+  planId: string;
+  billingCycle: BillingCycle;
+  currency: string;
+  direction: 'up' | 'down' | 'release';
+  takesEffect: 'now' | 'period_end';
+  takesEffectAt: string;
+  amountDueNowCents: number;
+  recurringCents: number;
+};
+
+/** Validates the Stripe client-secret response used to confirm a card or payment. */
 export const billingPaymentSetupWireSchema = z.object({
   client_secret: z.string().nullable(),
 });
 
+/** An invoice as the billing screens show it, with amounts parsed to numbers. */
 export type BillingInvoice = {
   id: string;
   invoiceNumber: string | null;
@@ -122,6 +167,7 @@ export type BillingInvoice = {
   invoicePdfUrl: string | null;
 };
 
+/** A saved payment card as the billing screens show it. */
 export type BillingPaymentMethod = {
   id: string;
   brand: string;
@@ -131,6 +177,7 @@ export type BillingPaymentMethod = {
   isDefault: boolean;
 };
 
+/** Validates one invoice row as meepzo-be sends it (snake_case, amounts as strings). */
 export const billingInvoiceWireSchema = z.object({
   id: z.string(),
   invoice_number: z.string().nullable(),
@@ -144,6 +191,7 @@ export const billingInvoiceWireSchema = z.object({
   invoice_pdf: z.string().nullable(),
 });
 
+/** Validates one saved payment card as meepzo-be sends it. */
 export const billingPaymentMethodWireSchema = z.object({
   id: z.string(),
   brand: z.string(),

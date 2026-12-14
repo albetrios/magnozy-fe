@@ -71,15 +71,16 @@ describe('DataTableColumnHeader', () => {
     expect(sorting()).toBe('[]');
   });
 
-  it('marks the sorted column with the strong fill and a full-opacity arrow', async () => {
+  it('hides the idle arrow until hover and marks the sorted column in ink', async () => {
     const user = userEvent.setup();
     render(<Harness />);
     const button = screen.getByRole('button', { name: 'Amount' });
     expect(button.className).toContain('text-muted-foreground');
-    expect(button.querySelector('svg')?.getAttribute('class')).toContain('opacity-45');
+    expect(button.querySelector('svg')?.getAttribute('class')).toContain('opacity-0');
 
     await user.click(button);
-    expect(button.className).toContain('bg-muted-strong');
+    expect(button.className).toContain('text-foreground');
+    expect(button.className).not.toContain('bg-muted-strong');
     expect(button.querySelector('svg')?.getAttribute('class')).toContain('opacity-100');
   });
 

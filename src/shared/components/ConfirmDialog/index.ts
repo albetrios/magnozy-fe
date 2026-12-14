@@ -1,6 +1,7 @@
 export {
   CONFIRM_BUTTON_CLASS,
   CONFIRM_TEST_IDS,
+  type ConfirmIconTone,
   type ConfirmLayout,
   confirmReasonTestId,
 } from './confirm-dialog.constants.ts';

@@ -29,29 +29,29 @@ function resolveRem(step: string, baseRem: number): number {
 }
 
 describe('corner radius scale (index.css @theme)', () => {
-  it.each([
-    ['xs', 0.125],
-    ['2xl', 1],
-    ['3xl', 1.5],
-    ['4xl', 2],
-  ])('--radius-%s derives from --radius-lg', (step) => {
+  it.each(['xs', '2xl', '3xl', '4xl'])('--radius-%s derives from --radius-lg', (step) => {
     // Left at Tailwind's fixed defaults these ignored the axis: `rounded-2xl`
     // kept a 16px corner under radius "None", which is how the dashboard hero
     // stayed round in an otherwise square app.
     expect(radiusToken(step)).toMatch(/^calc\(var\(--radius-lg\) \* [\d.]+\)$/);
   });
 
+  // The launch's consistency standard (prototype H:1049–1056, H:1111): control-sm
+  // 10, control 12, card-nested 16, card 20, dialog 24, sheet 28 — in rem.
   it.each([
-    ['xs', 0.125],
-    ['2xl', 1],
-    ['3xl', 1.5],
+    ['sm', 0.625],
+    ['md', 0.75],
+    ['lg', 1],
+    ['xl', 1.25],
+    ['2xl', 1.5],
+    ['3xl', 1.75],
     ['4xl', 2],
-  ])('--radius-%s is Tailwind’s stock value on the look’s own 0.5rem', (step, stock) => {
-    expect(resolveRem(step, Number.parseFloat(radiusToken('lg')))).toBe(stock);
+  ])('--radius-%s resolves to the design’s %srem', (step, rem) => {
+    expect(resolveRem(step, Number.parseFloat(radiusToken('lg')))).toBe(rem);
   });
 
-  it('the look’s `--radius-lg` is the 0.5rem every derived step is measured from', () => {
-    expect(radiusToken('lg')).toBe('0.5rem');
+  it('the look’s `--radius-lg` is the 1rem card-nested step every derived step is measured from', () => {
+    expect(radiusToken('lg')).toBe('1rem');
   });
 });
 

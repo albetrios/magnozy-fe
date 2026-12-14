@@ -1,0 +1,73 @@
+import { fireEvent, render, screen } from '@testing-library/react';
+import { describe, expect, it, vi } from 'vitest';
+
+import { broadcastFixture } from '../../shared/broadcasts.fixtures.ts';
+import { BroadcastCard } from './BroadcastCard.tsx';
+
+function renderCard(overrides: Parameters<typeof broadcastFixture>[0], canWrite = true) {
+  const onOpenReport = vi.fn();
+  const onAction = vi.fn();
+  render(
+    <ul>
+      <BroadcastCard
+        broadcast={broadcastFixture(overrides)}
+        index={0}
+        segments={[]}
+        canWrite={canWrite}
+        onOpenReport={onOpenReport}
+        onAction={onAction}
+      />
+    </ul>,
+  );
+  return { onOpenReport, onAction };
+}
+
+describe('BroadcastCard', () => {
+  it('gives a draft Edit and Delete, and no report', () => {
+    const { onAction, onOpenReport } = renderCard({ status: 'draft' });
+    expect(document.querySelector('[data-slot="broadcast-open"]')).toBeNull();
+    fireEvent.click(screen.getByTestId('broadcast-delete-bc_1'));
+    expect(onAction).toHaveBeenCalledWith(
+      'delete',
+      expect.objectContaining({ id: 'bc_1' }),
+    );
+    expect(screen.getByTestId('broadcast-edit-bc_1')).toBeInTheDocument();
+    expect(onOpenReport).not.toHaveBeenCalled();
+  });
+
+  it('opens a sent broadcast’s report from the name, the card’s one control', () => {
+    const { onOpenReport } = renderCard({ status: 'done' });
+    const card = screen.getByTestId('broadcast-card-bc_1')
+      .firstElementChild as HTMLElement;
+    // No box with a button role wraps the heading and the actions (nested-interactive).
+    expect(card).not.toHaveAttribute('role');
+    const open = card.querySelector<HTMLButtonElement>('[data-slot="broadcast-open"]');
+    expect(open).toHaveAccessibleName(/Spring drop/);
+    if (open) fireEvent.click(open);
+    expect(onOpenReport).toHaveBeenCalledTimes(1);
+  });
+
+  it('keeps an action click from opening the report', () => {
+    const { onOpenReport, onAction } = renderCard({ status: 'done' });
+    const action = screen
+      .getAllByRole('button')
+      .find((button) => button.dataset.slot !== 'broadcast-open');
+    expect(action).toBeDefined();
+    if (action) fireEvent.click(action);
+    expect(onOpenReport).not.toHaveBeenCalled();
+    expect(onAction).toHaveBeenCalledTimes(1);
+  });
+
+  it('shows live progress while sending', () => {
+    renderCard({
+      status: 'sending',
+      numbers: { matched: 10, sent: 5, skipped: 0, failed: 0, replies: 0, taps: 0 },
+    });
+    expect(screen.getByText('5 of 10 sent')).toBeInTheDocument();
+  });
+
+  it('gives viewers no actions', () => {
+    renderCard({ status: 'draft' }, false);
+    expect(screen.queryByTestId('broadcast-edit-bc_1')).not.toBeInTheDocument();
+  });
+});

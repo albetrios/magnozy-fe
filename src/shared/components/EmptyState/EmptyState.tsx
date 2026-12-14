@@ -33,9 +33,8 @@ export interface EmptyStateProps {
   className?: string;
   /**
    * The list's tone. Draws the colourful illustration:
-   * a 96px ring dashed in the tone's border, the tinted 68px disc, a 44px tile
-   * filled with the tone's bright dot colour with the icon knocked out, and three dots — the
-   * tone's own and two accents. The room look takes `my-auto`, so a growing
+   * the design's 56px tile in the tone's pastel, tilted -6°, holding the icon in
+   * the tone's ink (prototype css "one EmptyState"). The room look takes `my-auto`, so a growing
    * column centres it. Without a tone the plain icon look stays.
    */
   tone?: Tone;
@@ -51,8 +50,8 @@ export interface EmptyStateProps {
    * 12.5px by default, sized, spaced and aligned to its spec by `className`,
    * an action (a link, a button) following the line — kept for lines that are
    * not an empty list (search results, notices). `compact`: an empty list inside
-   * a populated screen — the 48px art (needs `tone` and `icon`) over a one-line
-   * title, centred. Without it, the room or plain look.
+   * a populated screen — the 56px tilted tile (needs `tone` and `icon`) over the
+   * 20px title, centred. Without it, the room or plain look.
    */
   variant?: 'card' | 'inline' | 'compact';
   /**
@@ -63,6 +62,18 @@ export interface EmptyStateProps {
   /** Test id (default `empty-state`). */
   testId?: string;
 }
+
+/**
+ * The room, compact and plain looks' title: the design's one EmptyState title
+ * (prototype css "one EmptyState": Bricolage 800, 20px, -.03em, 1.2), not a
+ * body-weight label.
+ */
+const EMPTY_STATE_TITLE_CLASS =
+  'font-heading text-foreground text-xl leading-[1.2] font-extrabold tracking-[-0.03em] text-balance';
+
+/** The design's EmptyState body line: 14px muted, 6px under the title, at most 360px wide. */
+const EMPTY_STATE_BODY_CLASS =
+  'text-muted-foreground mx-auto mt-1.5 max-w-90 text-sm leading-normal text-pretty';
 
 /** The title's element per `headingLevel`. */
 const HEADING_TAGS = { 1: 'h1', 2: 'h2', 3: 'h3' } as const;
@@ -104,28 +115,19 @@ export function EmptyStateAction({
 export type EmptyStateArtSize = 'room' | 'compact' | 'card';
 
 /**
- * Each size's box, disc, tile and icon , all
- * steps the app already ships, so the art adds no first-paint CSS (the size
- * budget): the room's 96px ring, 68px disc and 44px tile; the
- * compact 48px dashed disc and 32px tile; the card's 44px disc and 28px tile.
+ * The disc sizes' box and tile, all steps the app already ships, so the art
+ * adds no first-paint CSS (the size budget): the compact 48px dashed disc and
+ * 32px tile; the card's 44px disc and 28px tile. The room look is the sticker.
  */
-const ART_SIZES: Readonly<
-  Record<EmptyStateArtSize, { box: string; disc: string; tile: string }>
-> = {
-  room: {
-    box: 'mb-1 size-24',
-    disc: 'inset-3.5',
-    tile: 'size-11 rounded-2xl [&_svg]:size-6',
-  },
-  compact: { box: 'size-12', disc: '', tile: 'size-8 rounded-lg [&_svg]:size-4.5' },
-  card: { box: 'size-11', disc: '', tile: 'size-7 rounded-md [&_svg]:size-3.5' },
+const ART_SIZES: Readonly<{ card: { box: string; tile: string } }> = {
+  card: { box: 'size-11', tile: 'size-7 rounded-md [&_svg]:size-3.5' },
 };
 
 /**
- * The decorative illustration in a tone: the ring dashed in its border colour,
- * the tinted disc, the tile filled with its bright dot colour holding the icon
- * in the page's background colour, and its dots — the room look scatters three (its own and
- * two accents), the smaller ones one accent. Exported for an empty state that
+ * The decorative illustration in a tone. The room look is the design's tilted
+ * sticker; the smaller looks are the tinted disc with the tile filled with the
+ * tone's bright dot colour holding the icon in the page's background colour,
+ * and one accent dot. Exported for an empty state that
  * is itself a control (a "log feedback" card), which draws
  * the art inside its own button.
  */
@@ -141,8 +143,26 @@ export function EmptyStateArt({
   tinted?: boolean;
 }) {
   const paint = TONE_CLASSES[tone];
-  const [first, second] = EMPTY_STATE_ART_ACCENTS[tone];
-  const box = ART_SIZES[size];
+  if (size === 'room' || size === 'compact') {
+    // The room and compact looks are the design's one EmptyState tile
+    // (prototype css "one EmptyState", md): a 56px rounded square in the
+    // tone's pastel, tilted -6°, the icon in the tone's ink, 12px over the title.
+    return (
+      <span
+        aria-hidden="true"
+        data-testid="empty-state-illustration"
+        data-size={size}
+        className={cn(
+          'mb-3 inline-flex size-14 shrink-0 -rotate-6 items-center justify-center rounded-lg [&_svg]:size-6',
+          tinted ? 'bg-card text-foreground' : paint.surface,
+        )}
+      >
+        {icon}
+      </span>
+    );
+  }
+  const [first] = EMPTY_STATE_ART_ACCENTS[tone];
+  const box = ART_SIZES.card;
   const disc = tinted ? 'bg-card' : paint.bg;
   return (
     <span
@@ -151,32 +171,8 @@ export function EmptyStateArt({
       data-size={size}
       className={cn('relative flex shrink-0 items-center justify-center', box.box)}
     >
-      {size === 'room' ? (
-        <>
-          <span
-            data-slot="pill"
-            className={cn(
-              'absolute inset-0 rounded-full border-[1.5px] border-dashed',
-              paint.border,
-            )}
-          />
-          <span
-            data-slot="pill"
-            className={cn('absolute rounded-full', box.disc, disc)}
-          />
-        </>
-      ) : (
-        // The smaller looks fold the ring and the disc into one: the compact
-        // disc keeps the dashed edge, the card's (inside a dashed card) has none.
-        <span
-          data-slot="pill"
-          className={cn(
-            'absolute inset-0 rounded-full',
-            disc,
-            size === 'compact' && cn('border-[1.5px] border-dashed', paint.border),
-          )}
-        />
-      )}
+      {/* The disc (inside a dashed card, so no edge of its own). */}
+      <span data-slot="pill" className={cn('absolute inset-0 rounded-full', disc)} />
       <span
         data-slot="empty-state-tile"
         className={cn(
@@ -187,32 +183,12 @@ export function EmptyStateArt({
       >
         {icon}
       </span>
-      {size === 'room' ? (
-        <>
-          <span
-            className={cn('absolute end-2 top-2.5 size-2.5 rounded-full', paint.dot)}
-          />
-          <span
-            className={cn(
-              'absolute start-1.5 bottom-3.5 size-1.75 rounded-full',
-              TONE_CLASSES[first].dot,
-            )}
-          />
-          <span
-            className={cn(
-              'absolute start-4 top-2 size-1.25 rounded-full',
-              TONE_CLASSES[second].dot,
-            )}
-          />
-        </>
-      ) : (
-        <span
-          className={cn(
-            'absolute end-0.5 top-0.5 size-1.75 rounded-full',
-            TONE_CLASSES[first].dot,
-          )}
-        />
-      )}
+      <span
+        className={cn(
+          'absolute end-0.5 top-0.5 size-1.75 rounded-full',
+          TONE_CLASSES[first].dot,
+        )}
+      />
     </span>
   );
 }
@@ -284,7 +260,7 @@ function EmptyStateInline({
 }
 
 /**
- * The compact variant: an empty list inside a populated screen — the 48px art
+ * The compact variant: an empty list inside a populated screen — the 56px tile
  * in the list's tone over a one-line title (a paragraph, not a heading), an
  * optional muted line and action, centred in its card (`my-auto` in a growing
  * column). Without a tone or an icon it falls back to the muted one-liner.
@@ -307,21 +283,15 @@ function EmptyStateCompact({
       data-variant="compact"
       data-tone={tone}
       className={cn(
-        'my-auto flex flex-col items-center gap-2 px-4 py-6 text-center',
+        'my-auto flex flex-col items-center px-6 py-10 text-center',
         className,
       )}
     >
       {tone && icon ? <EmptyStateArt tone={tone} icon={icon} size="compact" /> : null}
-      <p className="text-body text-foreground-soft leading-snug font-medium text-pretty">
-        {title}
-      </p>
-      {description ? (
-        <p className="text-muted-foreground max-w-80 text-xs leading-normal text-pretty">
-          {description}
-        </p>
-      ) : null}
+      <p className={EMPTY_STATE_TITLE_CLASS}>{title}</p>
+      {description ? <p className={EMPTY_STATE_BODY_CLASS}>{description}</p> : null}
       {action ? (
-        <div className="flex flex-wrap justify-center gap-1.5">{action}</div>
+        <div className="mt-4 flex flex-wrap justify-center gap-1.5">{action}</div>
       ) : null}
     </div>
   );
@@ -430,20 +400,16 @@ export function EmptyState({
         data-testid={testId}
         data-tone={tone}
         className={cn(
-          'my-auto flex flex-col items-center gap-2.5 px-(--table-pad-x) py-12 text-center',
+          'my-auto flex flex-col items-center px-6 py-10 text-center',
           className,
         )}
       >
         <EmptyStateArt tone={tone} icon={shownIcon} size="room" tinted={tinted} />
-        <Heading className="text-foreground text-title leading-[1.2] font-semibold">
-          {shownTitle}
-        </Heading>
+        <Heading className={EMPTY_STATE_TITLE_CLASS}>{shownTitle}</Heading>
         {shownDescription ? (
-          <p className="text-muted-foreground text-detail max-w-80 leading-normal text-pretty">
-            {shownDescription}
-          </p>
+          <p className={EMPTY_STATE_BODY_CLASS}>{shownDescription}</p>
         ) : null}
-        {shownAction ? <div className="mt-1.5">{shownAction}</div> : null}
+        {shownAction ? <div className="mt-4">{shownAction}</div> : null}
       </div>
     );
   }
@@ -465,7 +431,7 @@ export function EmptyState({
         </div>
       ) : null}
       <div className="space-y-1">
-        <Heading className="text-foreground text-base font-medium">{shownTitle}</Heading>
+        <Heading className={EMPTY_STATE_TITLE_CLASS}>{shownTitle}</Heading>
         {shownDescription ? (
           <p className="text-muted-foreground mx-auto max-w-sm text-sm text-pretty">
             {shownDescription}

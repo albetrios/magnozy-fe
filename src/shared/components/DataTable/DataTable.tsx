@@ -62,6 +62,9 @@ import {
   VIRTUALIZE_ABOVE,
 } from './useTableWindow.ts';
 
+/** Space between the phone's row cards (H:1399). */
+const PHONE_CARD_GAP = 12;
+
 export type { DataTablePhoneLayout } from './data-table-layout.ts';
 
 /*
@@ -152,11 +155,24 @@ export interface DataTableProps<TData extends RowData> {
    * `muted` fill.
    */
   isRowActive?: (row: TableRow<TData>) => boolean;
+  /**
+   * A row the page selects itself (the audience's phone Select mode, where the
+   * table's own selection is off): it takes the selected `accent` tint.
+   */
+  isRowSelected?: (row: TableRow<TData>) => boolean;
   /** The row's actions, sticky at the inline end (their own line on a phone). */
   rowActions?: (row: TableRow<TData>) => readonly DataTableRowAction[];
   /** Row selection with a bulk bar — from `md` only. */
   selectable?: boolean;
   bulkActions?: readonly DataTableBulkAction<TData>[];
+  /**
+   * The bulk bar's look: `docked` (default) replaces the 44px footer;
+   * `floating` is the design's dark card over the list's foot (Audience,
+   * prototype `[data-fw-ctbulk]`).
+   */
+  bulkVariant?: 'docked' | 'floating';
+  /** The surface's own bulk controls (a tag field, quick-tag chips), before the actions. */
+  bulkSlot?: ReactNode;
   /** Infinite scroll over cursor pages: wire a `useInfiniteQuery`. */
   hasNextPage?: boolean;
   isFetchingNextPage?: boolean;
@@ -244,6 +260,7 @@ type RowContextProps<TData extends RowData> = Pick<
   | 'getRowTone'
   | 'rowEdge'
   | 'isRowActive'
+  | 'isRowSelected'
 >;
 
 /** What every row reads from the table this render. */
@@ -282,6 +299,7 @@ function buildRowContext<TData extends RowData>(args: {
     getRowTone: props.getRowTone,
     rowEdge: props.rowEdge ?? 'ink',
     isRowActive: props.isRowActive,
+    isRowSelected: props.isRowSelected,
     keyboardNav: options.keyboardNav,
     focusIndex: args.focusIndex,
     firstRowIndex: args.isPhone ? 1 : 2,
@@ -492,7 +510,7 @@ function TableScroller<TData extends RowData>({
       onScroll={syncHeader}
       // A column, so a short list's end line keeps to the card's foot — the
       // prototype grows a filler before it (measured side by side).
-      className="relative flex min-h-0 flex-1 [scrollbar-gutter:stable] flex-col overflow-auto overscroll-contain max-md:overflow-x-hidden"
+      className="relative flex min-h-0 flex-1 [scrollbar-gutter:stable] flex-col overflow-auto overscroll-contain max-md:[scrollbar-gutter:auto] max-md:overflow-x-hidden"
     >
       {props.groups && tableWindow.virtualizing ? (
         <PinnedGroupHeader
@@ -559,6 +577,7 @@ function DataTableInner<TData extends RowData>(props: DataTableProps<TData>) {
     getRowTone,
     rowEdge,
     isRowActive,
+    isRowSelected,
     selectable,
     hasNextPage,
     isFetchingNextPage,
@@ -623,6 +642,8 @@ function DataTableInner<TData extends RowData>(props: DataTableProps<TData>) {
     sentinelRef,
     virtualizeAbove: options.virtualizeAbove,
     rowHeight: options.rowHeight,
+    // Phone rows are separate cards 12px apart (H:1399).
+    gap: Number(isPhone) * PHONE_CARD_GAP,
     hasNextPage: options.hasNextPage,
     isFetchingNextPage: options.isFetchingNextPage,
     fetchNextPage: props.fetchNextPage,
@@ -644,6 +665,7 @@ function DataTableInner<TData extends RowData>(props: DataTableProps<TData>) {
       getRowTone,
       rowEdge,
       isRowActive,
+      isRowSelected,
     },
     options,
     isPhone,
@@ -669,8 +691,12 @@ function DataTableInner<TData extends RowData>(props: DataTableProps<TData>) {
     '--dt-pad-top': `${tableWindow.padTop}px`,
     '--dt-pad-bottom': `${tableWindow.padBottom}px`,
   } as CSSProperties;
+  // With nothing to list the card holds only the empty state (prototype
+  // "Nobody matches"): no column header over it and no footer under it.
+  const noRows = rows.length === 0;
   const showFooter =
     !isPhone &&
+    !noRows &&
     (props.countLabel !== undefined || layout.hasFoldControl || selection.enabled);
 
   return (
@@ -679,7 +705,8 @@ function DataTableInner<TData extends RowData>(props: DataTableProps<TData>) {
         data-slot={isPhone ? 'data-table' : 'card'}
         data-testid={TABLE_TEST_IDS.table(options.prefix)}
         className={cn(
-          'bg-card text-card-foreground flex min-h-0 flex-col overflow-hidden rounded-xl border max-md:rounded-none max-md:border-x-0',
+          // On a phone the list is bare: each row is its own card (H:1029, H:1399).
+          'bg-card text-card-foreground flex min-h-0 flex-col overflow-hidden rounded-xl border max-md:rounded-none max-md:border-0 max-md:bg-transparent',
           props.className,
         )}
       >
@@ -693,7 +720,7 @@ function DataTableInner<TData extends RowData>(props: DataTableProps<TData>) {
           style={gridStyle}
           className="flex min-h-0 flex-1 flex-col"
         >
-          {isPhone ? null : (
+          {isPhone || noRows ? null : (
             <DataTableHeaderRow
               headerRef={headerRef}
               columns={context.keptColumns}
@@ -727,6 +754,8 @@ function DataTableInner<TData extends RowData>(props: DataTableProps<TData>) {
             countLabel={props.countLabel}
             selection={selection}
             bulkActions={props.bulkActions}
+            bulkVariant={props.bulkVariant}
+            bulkSlot={props.bulkSlot}
             hasFoldControl={layout.hasFoldControl}
             showAll={showAll}
             foldedCount={layout.plan.folded.length}

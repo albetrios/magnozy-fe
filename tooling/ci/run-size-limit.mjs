@@ -87,8 +87,28 @@ const config = [
            * - Primitives no screen composes are removed (knip's pass), not left to ship.
            * - One-off styles live in the lazy stylesheet of their own feature.
            * - `pnpm perf:routes`' `cssKb` keeps its own pin; it only ever comes down.
+           *
+           * 37.6 kB from the v4 launch (iterations/launch-2026-12-12-ntwn, decision D154): the
+           * new default look replaced the old one and measured 37.4 kB with no unused source
+           * left (knip clean, no scan leak). The way back under is splitting lazy areas'
+           * only-theirs classes (Settings ~1.75 kB, automations ~1.97 kB) into their chunks —
+           * see the iteration's follow-ups. 38.4 kB (D169) once the accessibility pass and the
+           * E2E fixes landed: focus rings where outline-none hid them, the menu roles and the
+           * status overlay measured 38.29 kB. 40.2 kB (D171) after the side-by-side fidelity
+           * pass rebuilt billing, the builder preview, the broadcast editor and the connect
+           * stages to the prototype: measured 40.01 kB. 41.4 kB (D173) after the second fidelity
+           * round (shared confirm/sheet/switch/focus look, audience filters and bulk tags, the
+           * connect results): measured 41.23 kB. 42.4 kB (D177) after the third round (pastel
+           * fills in dark mode, keyboard-only focus ring, empty-state tile, bulk-bar card, notice
+           * cards): measured 41.98 kB. 43.2 kB (D180) after the fourth round (lilac code boxes,
+           * floating bulk bar, focus-on-open ring, record-sheet snap padding, settings chips):
+           * measured 42.66 kB. 44 kB (D182) after the fifth round (DataTable header and phone
+           * cards, field focus outline, status filter rows, builder section frame): measured
+           * 43.51 kB. 44.8 kB (D184) after the sixth round (named tile gradient and Instagram tokens,
+           * lilac tone, filter triggers, phone settings list): measured 44.15 kB. The per-area
+           * split above is still the way back under.
            */
-          limit: '36.2 kB',
+          limit: '44.8 kB',
           gzip: true,
         },
       ]

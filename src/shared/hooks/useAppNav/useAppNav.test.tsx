@@ -12,7 +12,7 @@ import { beforeEach, describe, expect, it } from 'vitest';
 
 import type { PageManifest } from '@/lib/routes/page-manifest.ts';
 import type { AuthUser } from '@/shared/auth/types.ts';
-import { House } from '@/shared/icons/index.ts';
+import { Zap } from '@/shared/icons/index.ts';
 import { useAuthStore } from '@/shared/store/useAuthStore/index.ts';
 import { useOrganizationStore } from '@/shared/store/useOrganizationStore/index.ts';
 
@@ -38,46 +38,65 @@ function manifest(
   };
 }
 
-const dashboard = (options: Parameters<typeof manifest>[2] = {}): NavRoute => ({
-  fullPath: `${ORG}/dashboard`,
-  manifest: manifest('dashboard', { id: 'dashboard', section: 'dashboard' }, options),
+const automations = (options: Parameters<typeof manifest>[2] = {}): NavRoute => ({
+  fullPath: `${ORG}/automations`,
+  manifest: manifest(
+    'automations',
+    { id: 'automations', section: 'automations' },
+    options,
+  ),
+});
+const inbox = (): NavRoute => ({
+  fullPath: `${ORG}/inbox`,
+  manifest: manifest('inbox', { id: 'inbox', section: 'inbox' }),
 });
 const enabled = () => true;
 const ids = (entries: { id: string }[]) => entries.map((entry) => entry.id);
 
 describe('navCandidates', () => {
-  it('lists the dashboard with its icon and label', () => {
-    const entries = navCandidates([dashboard()], enabled);
-    expect(ids(entries)).toEqual(['dashboard']);
+  it('lists the automations section with its icon and label', () => {
+    const entries = navCandidates([automations()], enabled);
+    expect(ids(entries)).toEqual(['automations']);
     expect(entries[0]).toMatchObject({
-      to: `${ORG}/dashboard`,
-      section: 'dashboard',
-      icon: House,
+      to: `${ORG}/automations`,
+      section: 'automations',
+      icon: Zap,
       labelNs: 'app',
-      labelKey: 'sections.dashboard.label',
+      labelKey: 'sections.automations.label',
     });
   });
 
+  it('orders the entries by section order, not route order', () => {
+    expect(ids(navCandidates([inbox(), automations()], enabled))).toEqual([
+      'automations',
+      'inbox',
+    ]);
+  });
+
   it('drops a page whose module the deployment switches off', () => {
-    const routes = [dashboard({ module: 'dashboard' })];
-    expect(navCandidates(routes, (key) => key !== 'dashboard')).toEqual([]);
+    const routes = [automations({ module: 'automations' })];
+    expect(navCandidates(routes, (key) => key !== 'automations')).toEqual([]);
   });
 
   it('lists only the pages under the organization shell', () => {
-    const outside: NavRoute = { ...dashboard(), fullPath: '/dashboard' };
+    const outside: NavRoute = { ...automations(), fullPath: '/automations' };
     expect(navCandidates([outside], enabled)).toEqual([]);
   });
 
   it('drops an unknown section and a route outside the nav', () => {
     const routes = [
-      dashboard(),
+      automations(),
       {
         fullPath: `${ORG}/wards`,
         manifest: manifest('wards', { id: 'wards', section: 'wards' }),
       },
+      {
+        fullPath: `${ORG}/dashboard`,
+        manifest: manifest('dashboard', { id: 'dashboard', section: 'dashboard' }),
+      },
       { fullPath: `${ORG}/inbox`, manifest: manifest('inbox', undefined) },
     ];
-    expect(ids(navCandidates(routes, enabled))).toEqual(['dashboard']);
+    expect(ids(navCandidates(routes, enabled))).toEqual(['automations']);
   });
 });
 
@@ -101,7 +120,7 @@ function renderNav(route: NavRoute) {
   });
   const router = createRouter({
     routeTree: root.addChildren([org.addChildren([child])]),
-    history: createMemoryHistory({ initialEntries: ['/organization/acme/dashboard'] }),
+    history: createMemoryHistory({ initialEntries: ['/organization/acme/automations'] }),
   });
   const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
   render(
@@ -120,19 +139,19 @@ beforeEach(() => {
 
 describe('useAppNav', () => {
   it('waits for the permission set', async () => {
-    renderNav(dashboard());
+    renderNav(automations());
     expect(await screen.findByTestId('nav')).toHaveTextContent('pending');
   });
 
-  it('gives every member the dashboard', async () => {
+  it('gives every member the automations section', async () => {
     useOrganizationStore.getState().setPermissions(['organization:read']);
-    renderNav(dashboard());
-    expect(await screen.findByText('dashboard')).toBeInTheDocument();
+    renderNav(automations());
+    expect(await screen.findByText('automations')).toBeInTheDocument();
   });
 
   it('hides a page whose route permission the member lacks', async () => {
     useOrganizationStore.getState().setPermissions(['organization:delete']);
-    renderNav(dashboard({ permission: 'organization:read' }));
+    renderNav(automations({ permission: 'organization:read' }));
     expect(await screen.findByTestId('nav')).toHaveTextContent(/^$/);
   });
 });

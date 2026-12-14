@@ -23,8 +23,7 @@ const SHORTCUTS: readonly [label: string, keys: string | RegExp][] = [
   ['Open command palette', /^(⌘|Ctrl) K$/],
   ['Show keyboard shortcuts', '?'],
   ['Show keyboard shortcuts (alternate)', /^(⌘|Ctrl) \/$/],
-  ['Open or close All sections', 'G'],
-  ['Jump to a section', '1–9 · 0'],
+  ['Jump to a section', '1–4'],
   ['Search the list', '/'],
   ['Next or previous row (in lists)', 'j · k'],
   ['Save the open form', /^(⌘|Ctrl) ↵$/],
@@ -48,7 +47,7 @@ describe('KeyboardShortcutsDialog — the drawer', () => {
   });
   afterEach(() => act(() => useUIStore.setState({ shortcutsOpen: false })));
 
-  it('lists every shortcut with its keys: ⌘K, ?, G, 1–9 · 0, /, j · k in lists, ⌘ ↵, ⌘ ⇧ Space, Esc', async () => {
+  it('lists every shortcut with its keys: ⌘K, ?, 1–4 (D25), /, j · k in lists, ⌘ ↵, ⌘ ⇧ Space, Esc', async () => {
     await renderDrawer();
     const rows = within(
       await screen.findByTestId('keyboard-shortcuts-dialog'),

@@ -4,6 +4,7 @@ import { API_BASE_PATH } from '@/core/config/constants.ts';
 import { apiClient } from '@/core/http/fetch-client.ts';
 import { parseListTolerant } from '@/lib/parse-list-tolerant.ts';
 import type {
+  BillingChangePlanPreview,
   BillingCycle,
   BillingInvoice,
   BillingPaymentMethod,
@@ -13,6 +14,7 @@ import type {
   BillingSubscriptionStatus,
 } from '@/shared/api/billing-contracts.ts';
 import {
+  billingChangePlanPreviewWireSchema,
   billingInvoiceWireSchema,
   billingPaymentMethodWireSchema,
   billingPaymentSetupWireSchema,
@@ -100,8 +102,8 @@ function toBillingSubscription(
     cancelAtPeriodEnd: w.cancel_at_period_end,
     canceledAt: w.canceled_at,
     provider: w.provider,
-    seatsTotal: w.seats_total,
-    seatsUsed: w.seats_used,
+    seatsTotal: w.seats_total ?? null,
+    seatsUsed: w.seats_used ?? null,
     createdAt: w.created_at,
     updatedAt: w.updated_at,
   };
@@ -149,6 +151,7 @@ function toBillingPaymentMethod(
   };
 }
 
+/** Fetches the pricing catalog of plans, skipping malformed rows. */
 export async function listBillingPlans(): Promise<BillingPlan[]> {
   const res = await apiClient.get<unknown>(`${BILLING_API}/plans`);
   // Tolerant parse: one malformed plan row must not blank the whole pricing
@@ -191,6 +194,7 @@ export async function getActiveSubscription(): Promise<BillingSubscription | nul
   );
 }
 
+/** Subscribes the organization to a plan on a monthly or yearly cycle. */
 export async function createSubscription(input: {
   planId: string;
   billingCycle: BillingCycle;
@@ -202,17 +206,56 @@ export async function createSubscription(input: {
   return toBillingSubscription(billingSubscriptionWireSchema.parse(res.data));
 }
 
+/**
+ * Moves a subscription to another plan (or the same plan on the other cycle) and returns
+ * its updated state. `billing_cycle` is sent for "Switch billing"; a meepzo-be that does not
+ * read it yet keeps the current cycle (backend request B: change-plan accepts the cycle).
+ */
 export async function changeSubscriptionPlan(input: {
   subscriptionId: string;
   planId: string;
+  billingCycle?: BillingCycle;
 }): Promise<BillingSubscription> {
   const res = await apiClient.post<unknown>(
     `${BILLING_API}/subscriptions/${encodeURIComponent(input.subscriptionId)}/change-plan`,
-    { plan_id: input.planId },
+    input.billingCycle
+      ? { plan_id: input.planId, billing_cycle: input.billingCycle }
+      : { plan_id: input.planId },
   );
   return toBillingSubscription(billingSubscriptionWireSchema.parse(res.data));
 }
 
+/**
+ * What moving a subscription to `planId` on `billingCycle` would charge, without making the move.
+ * A `422` (the move is refused: same plan, a plan that cannot be bought, …) and a `404` reject
+ * as `HttpError`s.
+ */
+export async function previewSubscriptionPlanChange(input: {
+  subscriptionId: string;
+  planId: string;
+  billingCycle: BillingCycle;
+}): Promise<BillingChangePlanPreview> {
+  const query = new URLSearchParams({
+    plan_id: input.planId,
+    billing_cycle: input.billingCycle,
+  });
+  const res = await apiClient.get<unknown>(
+    `${BILLING_API}/subscriptions/${encodeURIComponent(input.subscriptionId)}/change-plan/preview?${query.toString()}`,
+  );
+  const w = billingChangePlanPreviewWireSchema.parse(res.data);
+  return {
+    planId: w.plan_id,
+    billingCycle: w.billing_cycle,
+    currency: w.currency.toLowerCase(),
+    direction: w.direction,
+    takesEffect: w.takes_effect,
+    takesEffectAt: w.takes_effect_at,
+    amountDueNowCents: parseMoneyToCents(w.amount_due_now),
+    recurringCents: parseMoneyToCents(w.recurring_amount),
+  };
+}
+
+/** Cancels an organization subscription and returns its updated state. */
 export async function cancelSubscription(
   subscriptionId: string,
 ): Promise<BillingSubscription> {
@@ -222,6 +265,7 @@ export async function cancelSubscription(
   return toBillingSubscription(billingSubscriptionWireSchema.parse(res.data));
 }
 
+/** Undoes a scheduled cancellation and returns the subscription's updated state. */
 export async function resumeSubscription(
   subscriptionId: string,
 ): Promise<BillingSubscription> {
@@ -231,6 +275,7 @@ export async function resumeSubscription(
   return toBillingSubscription(billingSubscriptionWireSchema.parse(res.data));
 }
 
+/** Fetches the Stripe client secret needed to finish paying for a subscription that awaits payment. */
 export async function getSubscriptionPaymentSetup(
   subscriptionId: string,
 ): Promise<{ clientSecret: string | null }> {
@@ -241,6 +286,7 @@ export async function getSubscriptionPaymentSetup(
   return { clientSecret: wire.client_secret };
 }
 
+/** Fetches the organization's full invoice history, following every page of the backend cursor. */
 export async function listBillingInvoices(): Promise<BillingInvoice[]> {
   // Follow the backend cursor (`meta.pagination.next`) so a customer with more
   // than one Stripe page of invoices sees their full history — not just the
@@ -254,6 +300,7 @@ export async function listBillingInvoices(): Promise<BillingInvoice[]> {
   return rows.map(toBillingInvoice);
 }
 
+/** Fetches the organization's saved payment cards, skipping malformed rows. */
 export async function listBillingPaymentMethods(): Promise<BillingPaymentMethod[]> {
   const res = await apiClient.get<unknown>(`${BILLING_API}/payment-methods`);
   return parseListTolerant(
@@ -263,6 +310,7 @@ export async function listBillingPaymentMethods(): Promise<BillingPaymentMethod[
   ).map(toBillingPaymentMethod);
 }
 
+/** Starts adding a card and returns the Stripe SetupIntent client secret to confirm it with. */
 export async function createPaymentMethodSetup(): Promise<{
   clientSecret: string | null;
 }> {

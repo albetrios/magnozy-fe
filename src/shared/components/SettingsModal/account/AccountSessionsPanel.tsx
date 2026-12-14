@@ -2,173 +2,210 @@ import { useState } from 'react';
 import { Trans, useTranslation } from 'react-i18next';
 
 import type { Session } from '@/shared/api/session-contracts.ts';
-import { TonePill } from '@/shared/components/Cells/TonePill/index.ts';
-import { ConfirmDialog } from '@/shared/components/ConfirmDialog/index.ts';
-import { EmptyState } from '@/shared/components/EmptyState/index.ts';
 import { FormattedDate } from '@/shared/components/FormattedDate/index.ts';
 import { PanelSkeleton } from '@/shared/components/PanelSkeleton/index.ts';
 import { RetryError } from '@/shared/components/RetryError/index.ts';
 import {
-  SettingsList,
-  SettingsListRow,
-  settingsRowActionClass,
-  SettingsRowTile,
-} from '@/shared/components/SettingsCard/index.ts';
+  SettingsConfirm,
+  SettingsEmpty,
+  SettingsPageBody,
+  SettingsPageSection,
+  SettingsRow,
+  SettingsRows,
+  SettingsTag,
+  SettingsTile,
+  settingsTileTone,
+} from '@/shared/components/SettingsModal/parts/index.ts';
+import {
+  SETTINGS_KEYS,
+  SETTINGS_NS,
+} from '@/shared/components/SettingsModal/settings.constants.ts';
 import { SettingsSectionHeader } from '@/shared/components/SettingsModal/SettingsPanelShell.tsx';
 import { useStepUpGuard } from '@/shared/components/StepUpDialog/index.ts';
 import { Button } from '@/shared/components/ui/button.tsx';
-import { useRevokeSession, useSessions } from '@/shared/hooks/useSessions/index.ts';
-import { Laptop, LogOut } from '@/shared/icons/index.ts';
+import { mapFrontendError } from '@/shared/errors/map-frontend-error.ts';
+import {
+  useRevokeOtherSessions,
+  useRevokeSession,
+  useSessions,
+} from '@/shared/hooks/useSessions/index.ts';
+import { Check, Laptop, LogOut, Smartphone } from '@/shared/icons/index.ts';
+import { notify } from '@/shared/notify/index.ts';
 
-import { SETTINGS_KEYS, SETTINGS_NS } from '../settings.constants.ts';
+import { isPhoneSession, sessionTitle } from './account-sessions.ts';
 
-/**
- * The browser / IP half of a session row is pure data — device strings joined
- * by a separator, no grammar — so it is assembled here and handed to the
- * sentence as one value. The sentence itself lives in the locale bundle.
- *
- * Both halves can be absent: meepzo-be returns a null `browser` for any agent its
- * heuristic does not recognise. Joining the parts that exist keeps the line free
- * of a dangling separator, and `unknownLabel` keeps it from collapsing to the
- * empty string, which would render as a bare "· active 5 minutes ago".
- */
-function sessionDetails(session: Session, unknownLabel: string): string {
-  const parts = [session.browser, session.ipAddress].filter((part): part is string =>
-    Boolean(part),
-  );
-  return parts.length > 0 ? parts.join(' · ') : unknownLabel;
-}
+const K = SETTINGS_KEYS.panels.sessions;
+/** The design draws both sign-out buttons as plain outline buttons in ink (H:7606–7611). */
+const SIGN_OUT_ACTION_CLASS = 'min-h-10 rounded-md';
 
 /**
- * Sessions panel — devices currently signed in. The current session is badged
- * and can't be revoked; any other session can be signed out (confirmed via the
- * shared destructive-action dialog). Covers loading / error states.
- *
- * @remarks
- * Revoking is gated on a STRONG recent step-up in meepzo-be, so the confirm runs
- * through {@link useStepUpGuard} rather than calling the mutation directly.
- * Skipping that guard does not surface an error: `useAppMutation` suppresses the
- * toast for a step-up 403 precisely because the caller is expected to open the
- * dialog, and it rolls the optimistic removal back — so the row returns looking
- * untouched and nothing explains why.
+ * Settings › Sessions (L41; H:7606–7611): one "Signed-in devices" list — this device
+ * first with its tag and "Active now", every other with "Last active …" and Sign out
+ * (confirm → strong step-up); "Sign out everywhere else" at the head (confirm with the
+ * count → strong step-up → `DELETE /auth/me/sessions`).
  */
 export function AccountSessionsPanel() {
   const { t } = useTranslation(SETTINGS_NS);
-  const panels = SETTINGS_KEYS.panels.sessions;
   const { data: sessions, isLoading, isError, isFetching, refetch } = useSessions();
   const revoke = useRevokeSession();
+  const revokeOthers = useRevokeOtherSessions();
   const [toRevoke, setToRevoke] = useState<Session | null>(null);
+  const [othersOpen, setOthersOpen] = useState(false);
   const { guard, isSteppingUp, stepUpDialog } = useStepUpGuard();
+  const list = [...(sessions ?? [])].sort(
+    (a, b) => Number(b.current) - Number(a.current),
+  );
+  const others = list.filter((session) => !session.current).length;
+  const nameOf = (session: Session) => sessionTitle(session) ?? t(K.deviceFallback);
+
+  const signOutOne = async () => {
+    if (!toRevoke) return;
+    // Captured now: the step-up re-runs the action after this state may change.
+    const { id } = toRevoke;
+    await guard(
+      async () => {
+        await revoke.mutateAsync(id);
+        setToRevoke(null);
+      },
+      {
+        allowEmailCode: false,
+        stepUpAction: t(SETTINGS_KEYS.security.stepUp.actions.signOutOne),
+      },
+    );
+  };
+
+  const signOutOthers = () =>
+    guard(
+      async () => {
+        await revokeOthers.mutateAsync();
+        setOthersOpen(false);
+        notify.success(t(K.othersDone));
+      },
+      {
+        allowEmailCode: false,
+        onError: (error) => notify.error(mapFrontendError(error)),
+        stepUpAction: t(SETTINGS_KEYS.security.stepUp.actions.signOutOthers),
+      },
+    );
 
   return (
-    <section className="flex flex-col gap-4" data-testid="settings-account-sessions">
+    <section data-testid="settings-account-sessions">
       <SettingsSectionHeader section="sessions" />
-
-      {isLoading ? <PanelSkeleton testId="sessions-loading" /> : null}
-
-      {isError ? (
-        // A dead end used to be the whole story here: a sentence, and the only
-        // way to try again was to close Settings and reopen it (SET-20).
-        <div data-testid="sessions-error">
-          <RetryError
-            message={t(panels.loadFailed)}
-            onRetry={() => {
-              void refetch();
-            }}
-            isRetrying={isFetching}
-          />
-        </div>
-      ) : null}
-
-      {!(isLoading || isError) && sessions?.length === 0 ? (
-        // The skeleton used to hand over to nothing at all — a blank panel that
-        // reads as a still-loading screen (SET-21).
-        <EmptyState
-          tone="sky"
-          icon={<Laptop />}
-          title={t(panels.emptyTitle)}
-          description={t(panels.emptyDescription)}
-        />
-      ) : null}
-
-      {sessions && sessions.length > 0 ? (
-        <SettingsList data-testid="sessions-list">
-          {sessions.map((session) => (
-            <SettingsListRow key={session.id}>
-              {/* A device row reads as a table row's primary cell: a 32px tile,
-                  the device 13px/500 and its details 11.5px muted. */}
-              <SettingsRowTile icon={Laptop} />
-              <div className="min-w-0 flex-1">
-                <div className="flex min-w-0 items-center gap-2">
-                  <p dir="auto" className="text-body truncate font-medium">
-                    {session.device ?? t(panels.deviceFallback)}
-                  </p>
-                  {session.current ? (
-                    <TonePill tone="neutral" size="sm">
-                      {t(panels.currentBadge)}
-                    </TonePill>
-                  ) : null}
-                </div>
-                <p className="text-muted-foreground text-caption truncate">
-                  {/* The relative time is a component (locale + timezone aware),
-                        so the sentence around it is a <Trans> slot rather than a
-                        plain `t()` — translators keep control of word order. */}
-                  <Trans
-                    ns={SETTINGS_NS}
-                    i18nKey={panels.lastActive}
-                    values={{
-                      details: sessionDetails(session, t(panels.deviceFallback)),
-                    }}
-                    components={{
-                      1: <FormattedDate value={session.lastActiveAt} relative />,
-                    }}
+      <SettingsPageBody>
+        <SettingsPageSection
+          title={t(K.listTitle)}
+          data-testid="sessions-section"
+          action={
+            others > 0 ? (
+              <Button
+                variant="outline"
+                className={SIGN_OUT_ACTION_CLASS}
+                onClick={() => setOthersOpen(true)}
+                disabled={isSteppingUp}
+                data-testid="sessions-sign-out-others"
+              >
+                {t(K.signOutOthers)}
+              </Button>
+            ) : undefined
+          }
+        >
+          {isLoading ? <PanelSkeleton testId="sessions-loading" /> : null}
+          {isError ? (
+            <div data-testid="sessions-error" className="mt-3">
+              <RetryError
+                message={t(K.loadFailed)}
+                onRetry={() => void refetch()}
+                isRetrying={isFetching}
+              />
+            </div>
+          ) : null}
+          {!(isLoading || isError) && list.length === 0 ? (
+            <SettingsEmpty data-testid="sessions-empty">{t(K.emptyTitle)}</SettingsEmpty>
+          ) : null}
+          {list.length > 0 ? (
+            <SettingsRows data-testid="sessions-list">
+              {list.map((session) => {
+                const name = nameOf(session);
+                const phone = isPhoneSession(session);
+                return (
+                  <SettingsRow
+                    key={session.id}
+                    data-testid="session-row"
+                    tile={
+                      <SettingsTile
+                        index={session.current ? 2 : 4}
+                        icon={phone ? Smartphone : Laptop}
+                      />
+                    }
+                    title={<span dir="auto">{name}</span>}
+                    sub={
+                      session.current ? (
+                        t(K.activeNow)
+                      ) : (
+                        <Trans
+                          ns={SETTINGS_NS}
+                          i18nKey={K.lastActive}
+                          components={{
+                            1: <FormattedDate value={session.lastActiveAt} relative />,
+                          }}
+                        />
+                      )
+                    }
+                    tags={
+                      session.current ? (
+                        <SettingsTag tone={settingsTileTone(2)} icon={Check}>
+                          {t(K.currentBadge)}
+                        </SettingsTag>
+                      ) : null
+                    }
+                    actions={
+                      session.current ? null : (
+                        <Button
+                          variant="outline"
+                          className={SIGN_OUT_ACTION_CLASS}
+                          aria-label={t(K.signOutAria, { device: name })}
+                          onClick={() => setToRevoke(session)}
+                          disabled={isSteppingUp}
+                          data-testid={`session-revoke-${session.id}`}
+                        >
+                          {t(K.signOut)}
+                        </Button>
+                      )
+                    }
                   />
-                </p>
-              </div>
-              {session.current ? null : (
-                <Button
-                  variant="outline"
-                  size="sm"
-                  className={settingsRowActionClass()}
-                  onClick={() => setToRevoke(session)}
-                  disabled={isSteppingUp}
-                  data-testid={`session-revoke-${session.id}`}
-                >
-                  <LogOut className="size-3.5" aria-hidden />
-                  {t(panels.signOut)}
-                </Button>
-              )}
-            </SettingsListRow>
-          ))}
-        </SettingsList>
-      ) : null}
+                );
+              })}
+            </SettingsRows>
+          ) : null}
+        </SettingsPageSection>
+      </SettingsPageBody>
 
-      <ConfirmDialog
+      <SettingsConfirm
         open={toRevoke !== null}
-        onOpenChange={(open) => {
-          if (!open) setToRevoke(null);
-        }}
-        title={t(panels.revokeTitle)}
-        description={t(panels.revokeDescription, {
-          device: toRevoke?.device ?? t(panels.deviceFallback),
-        })}
-        confirmLabel={t(panels.revokeConfirm)}
-        destructive
-        onConfirm={() => {
-          if (!toRevoke) return;
-          // Captured now, not read later: confirming closes this dialog, which
-          // clears `toRevoke` — and when step-up is required the action re-runs
-          // AFTER that, once the user has re-authenticated.
-          const { id } = toRevoke;
-          // meepzo-be gates DELETE /auth/me/sessions/:session_id behind a STRONG
-          // recent step-up (sec-A7: a stolen bearer must not be able to sign the
-          // real user out of their own browser), so the bootstrap email code is
-          // never accepted here. RETURNED, so ConfirmDialog stays busy until the
-          // round-trip settles.
-          return guard(() => revoke.mutateAsync(id), { allowEmailCode: false });
-        }}
+        onOpenChange={(open) => !open && setToRevoke(null)}
+        icon={LogOut}
+        tone={1}
+        title={t(K.revokeTitle)}
+        body={toRevoke ? t(K.revokeDescription, { device: nameOf(toRevoke) }) : undefined}
+        primaryLabel={t(K.revokeConfirm)}
+        danger
+        onPrimary={signOutOne}
+        secondaryLabel={t(K.cancel)}
+        testId="session-revoke-confirm"
       />
-
+      <SettingsConfirm
+        open={othersOpen}
+        onOpenChange={setOthersOpen}
+        icon={LogOut}
+        tone={1}
+        title={t(K.othersTitle)}
+        body={t(K.othersBody, { count: others })}
+        primaryLabel={t(K.othersConfirm)}
+        danger
+        onPrimary={signOutOthers}
+        secondaryLabel={t(K.cancel)}
+        testId="sessions-others-confirm"
+      />
       {stepUpDialog}
     </section>
   );

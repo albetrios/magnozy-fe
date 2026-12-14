@@ -1,0 +1,356 @@
+import { zodResolver } from '@hookform/resolvers/zod';
+import { type ChangeEvent, type KeyboardEvent, useRef } from 'react';
+import { useForm, useWatch } from 'react-hook-form';
+import { useTranslation } from 'react-i18next';
+
+import { formatAgo } from '@/lib/i18n/format-ago.ts';
+import { cn } from '@/lib/utils.ts';
+import {
+  MESSAGE_IMAGE_CONTENT_TYPES,
+  MESSAGE_MEDIA_MAX_BYTES_BY_TYPE,
+  messageMediaProblem,
+} from '@/shared/api/uploads-api.ts';
+import { Button } from '@/shared/components/ui/button.tsx';
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+} from '@/shared/components/ui/dropdown-menu.tsx';
+import { Textarea } from '@/shared/components/ui/textarea.tsx';
+import {
+  Tooltip,
+  TooltipContent,
+  TooltipProvider,
+  TooltipTrigger,
+} from '@/shared/components/ui/tooltip.tsx';
+import { useCan } from '@/shared/hooks/useCan/index.ts';
+import { resetFormInPlace } from '@/shared/hooks/useEditingRecord/index.ts';
+import { useLocaleFormat } from '@/shared/hooks/useLocaleFormat/index.ts';
+import { useNow } from '@/shared/hooks/useNow/index.ts';
+import {
+  Clock,
+  Eye,
+  FileIcon,
+  ImageIcon,
+  Lock,
+  Paperclip,
+  Send,
+} from '@/shared/icons/index.ts';
+import { notify } from '@/shared/notify/index.ts';
+import { useOrganizationId } from '@/shared/store/useOrganizationStore/index.ts';
+import { useMyOrganizationSummaries } from '@/shared/tenancy/my-organization-summaries.ts';
+
+import {
+  COMPOSER_MAX_HEIGHT_CLASS,
+  INBOX_KEYS,
+  INBOX_NS,
+  INBOX_TEST_IDS,
+} from '../../../inbox.constants.ts';
+import { displayHandle } from '../../../shared/conversation-format.ts';
+import { useSendAttachment, useSendReply } from '../../../shared/hooks/useInbox/index.ts';
+import {
+  type Conversation,
+  REPLY_MAX_CHARACTERS,
+  type ReplyForm,
+  replyFormSchema,
+} from '../../../shared/inbox-contracts.ts';
+
+const MINUTE_MS = 60_000;
+const DAY_MS = 24 * 60 * MINUTE_MS;
+
+/** "3h 12m" until the window closes. */
+function timeLeft(endsAt: string, now: Date): string {
+  const minutes = Math.max(
+    0,
+    Math.floor((Date.parse(endsAt) - now.getTime()) / MINUTE_MS),
+  );
+  return `${Math.floor(minutes / 60)}h ${minutes % 60}m`;
+}
+
+/** The 24-hour line over the composer; its tooltip explains the rule. */
+function ReplyWindowLine({
+  closed,
+  endsAt,
+  now,
+}: {
+  closed: boolean;
+  endsAt: string | null;
+  now: Date;
+}) {
+  const { t } = useTranslation(INBOX_NS);
+  const { formatDate, formatNumber } = useLocaleFormat();
+  // "23h 52m left · closes tomorrow 7:09 AM · 24h from their last message (8m ago)".
+  let openText = '';
+  if (endsAt) {
+    const ends = new Date(endsAt);
+    const sameDay = ends.toDateString() === now.toDateString();
+    openText = t(INBOX_KEYS.composer.windowOpenLong, {
+      time: timeLeft(endsAt, now),
+      day: t(sameDay ? INBOX_KEYS.composer.today : INBOX_KEYS.composer.tomorrow),
+      clock: formatDate(ends, { hour: 'numeric', minute: '2-digit' }),
+      ago: formatAgo(
+        new Date(ends.getTime() - DAY_MS).toISOString(),
+        formatNumber,
+        now.getTime(),
+      ),
+    });
+  }
+  // The app root mounts no TooltipProvider — each surface brings its own.
+  return (
+    <TooltipProvider>
+      <Tooltip>
+        <TooltipTrigger asChild>
+          <button
+            type="button"
+            // Closed: bold ink text with the lock — in the design's tinted notice box on
+            // phones, plain (no fill) over the desktop composer.
+            className={cn(
+              'text-caption mb-2 flex max-w-full cursor-help items-center gap-1.5 text-start font-semibold',
+              closed
+                ? 'bg-muted text-foreground w-full gap-2.5 rounded-xl px-3 py-2.5 md:gap-1.5 md:bg-transparent md:px-0 md:py-0'
+                : 'text-success w-fit',
+            )}
+          >
+            {closed ? (
+              <Lock className="size-3.5" aria-hidden />
+            ) : (
+              <Clock className="size-3.5" aria-hidden />
+            )}
+            <span>{closed ? t(INBOX_KEYS.composer.windowClosed) : openText}</span>
+          </button>
+        </TooltipTrigger>
+        <TooltipContent className="max-w-72">
+          {t(INBOX_KEYS.composer.windowTip)}
+        </TooltipContent>
+      </Tooltip>
+    </TooltipProvider>
+  );
+}
+
+/**
+ * The "File" picker's types: every message-media type that is not a picture (voice notes, pdfs;
+ * `video/mp4` is Meta's mp4 audio, so it is not offered as a video).
+ */
+const ATTACH_FILE_TYPES = Object.keys(MESSAGE_MEDIA_MAX_BYTES_BY_TYPE)
+  .filter((type) => !type.startsWith('image/') && type !== 'video/mp4')
+  .join(',');
+
+/**
+ * The paperclip and its menu (inbox.md › Popups › Attach): "Photo" or "File" opens the
+ * device's picker, and the pick is uploaded and sent. Only what Instagram takes is offered —
+ * png or jpeg pictures, voice notes and pdfs, each within its size cap; anything else is said
+ * in a toast and not sent. Closed with the reply window.
+ */
+function AttachMenu({
+  conversation,
+  disabled,
+}: {
+  conversation: Conversation;
+  disabled: boolean;
+}) {
+  const { t } = useTranslation(INBOX_NS);
+  const send = useSendAttachment(conversation);
+  const mediaInput = useRef<HTMLInputElement>(null);
+  const fileInput = useRef<HTMLInputElement>(null);
+  const { formatNumber } = useLocaleFormat();
+  const pick = (event: ChangeEvent<HTMLInputElement>) => {
+    const file = event.target.files?.[0];
+    event.target.value = '';
+    if (!file) return;
+    const problem = messageMediaProblem(file);
+    if (problem?.reason === 'type') {
+      notify.error(t(INBOX_KEYS.attach.wrongType));
+      return;
+    }
+    if (problem?.reason === 'size') {
+      notify.error(
+        t(INBOX_KEYS.attach.tooLarge, {
+          size: formatNumber(problem.maxBytes / (1024 * 1024)),
+        }),
+      );
+      return;
+    }
+    send.mutate(file);
+  };
+  return (
+    <>
+      <input
+        ref={mediaInput}
+        type="file"
+        accept={MESSAGE_IMAGE_CONTENT_TYPES.join(',')}
+        className="hidden"
+        tabIndex={-1}
+        aria-hidden
+        data-testid={INBOX_TEST_IDS.attachMediaInput}
+        onChange={pick}
+      />
+      <input
+        ref={fileInput}
+        type="file"
+        accept={ATTACH_FILE_TYPES}
+        className="hidden"
+        tabIndex={-1}
+        aria-hidden
+        data-testid={INBOX_TEST_IDS.attachFileInput}
+        onChange={pick}
+      />
+      <DropdownMenu>
+        <TooltipProvider>
+          <Tooltip>
+            <TooltipTrigger asChild>
+              <DropdownMenuTrigger asChild>
+                <Button
+                  type="button"
+                  variant="outline"
+                  size="icon-lg"
+                  disabled={disabled}
+                  isLoading={send.isPending}
+                  aria-label={t(INBOX_KEYS.attach.label)}
+                  data-testid={INBOX_TEST_IDS.attach}
+                  className="size-11.5 flex-none"
+                >
+                  {send.isPending ? null : <Paperclip className="size-4.5" aria-hidden />}
+                </Button>
+              </DropdownMenuTrigger>
+            </TooltipTrigger>
+            <TooltipContent>{t(INBOX_KEYS.attach.tooltip)}</TooltipContent>
+          </Tooltip>
+        </TooltipProvider>
+        <DropdownMenuContent
+          side="top"
+          align="start"
+          aria-label={t(INBOX_KEYS.attach.menu)}
+          className="z-[60] min-w-44 rounded-2xl p-1.5"
+        >
+          <DropdownMenuItem
+            data-testid={INBOX_TEST_IDS.attachMedia}
+            className="min-h-9 rounded-xl"
+            onSelect={() => mediaInput.current?.click()}
+          >
+            <ImageIcon aria-hidden />
+            {t(INBOX_KEYS.attach.media)}
+          </DropdownMenuItem>
+          <DropdownMenuItem
+            data-testid={INBOX_TEST_IDS.attachFile}
+            className="min-h-9 rounded-xl"
+            onSelect={() => fileInput.current?.click()}
+          >
+            <FileIcon aria-hidden />
+            {t(INBOX_KEYS.attach.file)}
+          </DropdownMenuItem>
+        </DropdownMenuContent>
+      </DropdownMenu>
+    </>
+  );
+}
+
+/**
+ * The composer (inbox.md › Footer): the 24-hour reply-window line, then the
+ * paperclip, the reply and Send. Enter sends, Shift+Enter breaks the line; the field grows to
+ * 140px (D37) and then scrolls. A closed window disables it (dimmed, grey);
+ * a Viewer gets a read-only note instead.
+ */
+export function Composer({ conversation }: { conversation: Conversation }) {
+  const { t } = useTranslation(INBOX_NS);
+  const canWrite = useCan({ permission: 'contact:update' });
+  const organizationId = useOrganizationId();
+  const workspace =
+    useMyOrganizationSummaries().data?.find((org) => org.id === organizationId)?.name ??
+    '';
+  const now = useNow();
+  const send = useSendReply(conversation);
+  const handle = displayHandle(conversation);
+  const form = useForm<ReplyForm>({
+    resolver: zodResolver(replyFormSchema),
+    defaultValues: { text: '' },
+  });
+  const draft = useWatch({ control: form.control, name: 'text' });
+  const endsAt = conversation.window.ends_at;
+  const closed =
+    !conversation.window.is_open ||
+    (endsAt !== null && Date.parse(endsAt) <= now.getTime());
+
+  if (!canWrite) {
+    return (
+      <div
+        data-slot="composer"
+        className="border-border bg-card text-muted-foreground flex flex-none items-center gap-2 border-t px-4 py-3 text-sm"
+      >
+        <Eye className="size-4 flex-none" aria-hidden />
+        <span>{t(INBOX_KEYS.composer.viewer, { workspace })}</span>
+      </div>
+    );
+  }
+
+  const submit = form.handleSubmit(
+    async ({ text }) => {
+      if (closed) {
+        notify.info(t(INBOX_KEYS.toast.closed));
+        return;
+      }
+      await send.mutateAsync(text);
+      resetFormInPlace(form, { text: '' });
+    },
+    () => {
+      notify.info(t(INBOX_KEYS.toast.empty));
+      form.setFocus('text');
+    },
+  );
+
+  const onKeyDown = (event: KeyboardEvent<HTMLTextAreaElement>) => {
+    if (event.key === 'Enter' && !event.shiftKey && !event.nativeEvent.isComposing) {
+      event.preventDefault();
+      void submit();
+    }
+  };
+
+  const empty = draft.trim() === '';
+  const placeholder = t(
+    closed ? INBOX_KEYS.composer.placeholderClosed : INBOX_KEYS.composer.placeholder,
+    { handle },
+  );
+  return (
+    <form
+      data-slot="composer"
+      onSubmit={(event) => void submit(event)}
+      className="border-border bg-card flex-none border-t px-4 py-3 pb-[calc(0.75rem+env(safe-area-inset-bottom))]"
+    >
+      <ReplyWindowLine closed={closed} endsAt={endsAt} now={now} />
+      <div
+        data-closed={closed || undefined}
+        className="flex items-end gap-2 data-closed:opacity-50 data-closed:grayscale"
+      >
+        <AttachMenu conversation={conversation} disabled={closed} />
+        <Textarea
+          {...form.register('text')}
+          rows={2}
+          maxLength={REPLY_MAX_CHARACTERS}
+          disabled={closed}
+          onKeyDown={onKeyDown}
+          placeholder={placeholder}
+          aria-label={placeholder}
+          data-testid={INBOX_TEST_IDS.composer}
+          className={cn(
+            'min-h-11.5 flex-1 resize-none rounded-xl text-base md:min-h-20 md:resize-y',
+            COMPOSER_MAX_HEIGHT_CLASS,
+          )}
+        />
+        <Button
+          type="submit"
+          disabled={closed}
+          aria-disabled={empty || undefined}
+          isLoading={send.isPending}
+          data-testid={INBOX_TEST_IDS.send}
+          className={cn(
+            'min-h-11.5 gap-1.5 rounded-xl max-md:size-11.5 max-md:px-0',
+            empty && 'bg-muted text-muted-foreground hover:bg-muted cursor-not-allowed',
+          )}
+        >
+          {send.isPending ? null : <Send className="size-4" aria-hidden />}
+          <span className="max-md:sr-only">{t(INBOX_KEYS.composer.send)}</span>
+        </Button>
+      </div>
+    </form>
+  );
+}

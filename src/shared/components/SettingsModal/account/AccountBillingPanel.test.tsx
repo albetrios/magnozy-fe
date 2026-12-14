@@ -3,6 +3,7 @@ import { render, screen, waitFor, within } from '@testing-library/react';
 import userEvent, { PointerEventsCheckLevel } from '@testing-library/user-event';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
+import type { BillingSubscription } from '@/shared/api/billing-contracts.ts';
 import { useAuthStore } from '@/shared/store/useAuthStore/index.ts';
 import { useOrganizationStore } from '@/shared/store/useOrganizationStore/index.ts';
 
@@ -15,6 +16,8 @@ const {
   navigateMock,
   getPaymentSetupMock,
   notifyErrorMock,
+  resumeMutate,
+  cards,
   stripe,
 } = vi.hoisted(() => ({
   useSubscriptionMock: vi.fn(),
@@ -25,13 +28,24 @@ const {
   navigateMock: vi.fn(),
   getPaymentSetupMock: vi.fn(),
   notifyErrorMock: vi.fn(),
+  resumeMutate: vi.fn(),
+  /** The saved cards the confirm reads its "Charged to" from. */
+  cards: {
+    list: [] as {
+      id: string;
+      brand: string;
+      last4: string;
+      expMonth: number;
+      expYear: number;
+      isDefault: boolean;
+    }[],
+  },
   /** Per-test Stripe switch — the payment step only exists when it is on. */
   stripe: { enabled: false, crash: false, cancellationCrashes: false },
 }));
 
 vi.mock('@tanstack/react-router', () => ({
   useNavigate: () => navigateMock,
-  // The plan picker is a drawer, whose unsaved-changes guard asks the router.
   useBlocker: () => ({ proceed: vi.fn(), reset: vi.fn(), status: 'idle' }),
 }));
 
@@ -77,6 +91,8 @@ vi.mock(
       if (stripe.cancellationCrashes) throw new Error('cancellation card exploded');
       return <div data-testid="billing-cancellation-card" />;
     },
+    BillingCancelConfirm: ({ open }: { open: boolean }) =>
+      open ? <div data-testid="billing-cancel-dialog" /> : null,
   }),
 );
 
@@ -89,11 +105,27 @@ vi.mock('@/shared/hooks/useSubscription/index.ts', () => ({
     mutateAsync: cancelMutateAsync,
     isPending: false,
   }),
-  useResumeSubscription: () => ({ mutate: vi.fn(), isPending: false }),
+  useResumeSubscription: () => ({ mutate: resumeMutate, isPending: false }),
+}));
+
+vi.mock('@/shared/hooks/useBillingPaymentMethods/index.ts', () => ({
+  useBillingPaymentMethods: () => ({ data: cards.list }),
 }));
 
 vi.mock('@/shared/api/billing-api.ts', () => ({
   getSubscriptionPaymentSetup: getPaymentSetupMock,
+  // meepzo-be's change preview: a move between paid plans charges nothing at once.
+  previewSubscriptionPlanChange: () =>
+    Promise.resolve({
+      planId: 'pln_plus',
+      billingCycle: 'monthly',
+      currency: 'usd',
+      direction: 'down',
+      takesEffect: 'period_end',
+      takesEffectAt: '2026-12-01T00:00:00.000Z',
+      amountDueNowCents: 0,
+      recurringCents: 2900,
+    }),
 }));
 
 import { AccountBillingPanel } from './AccountBillingPanel.tsx';
@@ -145,11 +177,11 @@ const PLANS = [
   },
 ];
 
-const SUB = {
+const SUB: BillingSubscription = {
   id: 'sub_test',
   planId: 'pln_free',
-  status: 'active' as const,
-  billingCycle: 'monthly' as const,
+  status: 'active',
+  billingCycle: 'monthly',
   currentPeriodStart: '2026-01-01T00:00:00.000Z',
   currentPeriodEnd: '2026-12-01T00:00:00.000Z',
   trialEnd: null,
@@ -167,18 +199,20 @@ function setupUser() {
   return userEvent.setup({ pointerEventsCheck: PointerEventsCheckLevel.Never });
 }
 
-/** The plan header's one button ("Adjust plan", "Upgrade plan", "View plans") opens the picker. */
-async function openPicker(user: ReturnType<typeof setupUser>) {
-  await user.click(screen.getByTestId('billing-adjust-plan'));
-  return screen.findByTestId('billing-plan-picker');
+/** The price button of a plan, by cycle. */
+function option(planId: string, cycle: 'monthly' | 'yearly' = 'monthly') {
+  return screen.getByTestId(`billing-plan-option-${planId}-${cycle}`);
 }
 
-/** A card press in the picker opens its confirm; the confirm's button runs the move. */
-async function chooseAndConfirm(user: ReturnType<typeof setupUser>, planId: string) {
-  await openPicker(user);
-  await user.click(screen.getByTestId(`plan-${planId}`));
+/** A price press opens its confirm; the confirm's primary runs the move. */
+async function pickAndConfirm(
+  user: ReturnType<typeof setupUser>,
+  planId: string,
+  cycle: 'monthly' | 'yearly' = 'monthly',
+) {
+  await user.click(option(planId, cycle));
   const confirm = await screen.findByTestId('plan-change-confirm');
-  await user.click(within(confirm).getByTestId('plan-change-confirm-accept'));
+  await user.click(within(confirm).getByTestId('plan-change-confirm-confirm'));
   return confirm;
 }
 
@@ -193,16 +227,24 @@ function setCanManage(value: boolean) {
   });
 }
 
+function withSubscription(sub: BillingSubscription | null | undefined) {
+  useSubscriptionMock.mockReturnValue({
+    data: sub,
+    isPending: false,
+    isLoading: false,
+    isError: false,
+  });
+}
+
 beforeEach(() => {
   vi.resetAllMocks();
-  // Here, not on a test's last line: three tests drive the panel through the URL,
-  // and a trailing reset never runs when its test FAILS — the next test then
-  // inherits `?payment_intent_client_secret=…` and fails for a reason that has
-  // nothing to do with it (seen while mutation-checking the hash tests).
+  // Here, not on a test's last line: a trailing reset never runs when its test FAILS,
+  // and the next test would inherit `?payment_intent_client_secret=…`.
   window.history.replaceState({}, '', '/');
   stripe.enabled = false;
   stripe.crash = false;
   stripe.cancellationCrashes = false;
+  cards.list = [];
   useOrganizationStore.getState().clearOrganization();
   useBillingPlansMock.mockReturnValue({
     data: PLANS,
@@ -228,16 +270,12 @@ describe('AccountBillingPanel', () => {
     expect(screen.getByTestId('query-skeleton')).toBeInTheDocument();
   });
 
-  /*
-   * The regression this pins: billing is an ACCOUNT section, so a personal
-   * workspace reaches it — but `subscription:read` is granted to TEAM owners
-   * only, so `useSubscription` is permanently disabled there. A disabled
-   * TanStack query sits at pending + fetchStatus 'idle' for ever, and with the
-   * subscription boundary on the OUTSIDE and no `idle` branch that rendered
-   * nothing at all: the plan list, which needs no permission and was fetching
-   * fine, disappeared with it. The panel looked broken.
+  /**
+   * Billing is an ACCOUNT section, so a personal workspace reaches it — but
+   * `subscription:read` is TEAM-owner only, so `useSubscription` sits at pending +
+   * idle for ever there. The plans, which need no permission, must still show.
    */
-  it('still renders the plans when the subscription may not be read', async () => {
+  it('still renders the plans when the subscription may not be read', () => {
     useSubscriptionMock.mockReturnValue({
       data: undefined,
       isPending: true,
@@ -245,437 +283,205 @@ describe('AccountBillingPanel', () => {
       isError: false,
       fetchStatus: 'idle' as const,
     });
-    const user = setupUser();
     renderPanel();
     expect(screen.queryByTestId('query-skeleton')).not.toBeInTheDocument();
-    expect(screen.getByTestId('billing-summary')).toBeInTheDocument();
-    await openPicker(user);
-    expect(screen.getByTestId('plan-options')).toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: 'Change plan' })).toBeInTheDocument();
+    expect(screen.getAllByTestId(/^billing-plan-row-/)).toHaveLength(3);
   });
 
-  it('opens on the plan, and the plans side by side behind its one button', async () => {
-    useSubscriptionMock.mockReturnValue({
-      data: SUB,
-      isPending: false,
-      isLoading: false,
-      isError: false,
-    });
-    setCanManage(true);
-    const user = setupUser();
-    renderPanel();
-    expect(screen.getByTestId('billing-summary')).toBeInTheDocument();
-    expect(screen.queryByTestId('plan-options')).not.toBeInTheDocument();
-    const picker = await openPicker(user);
-    expect(within(picker).getByTestId('plan-options')).toBeInTheDocument();
-    expect(within(picker).getByTestId('plan-pln_pro')).toBeInTheDocument();
-    expect(within(picker).getByTestId('plan-compare-table')).toBeInTheDocument();
-  });
-
-  /**
-   * QA-8: the panel must agree with itself about whether there IS a current
-   * plan. The summary and the plan cards are driven by the same `sub`, and one
-   * of them used a check (`sub !== null`) that the others did not, so an
-   * `undefined` — which is what a query hands over before its data is a value —
-   * put "Switch to Free" on every card of a workspace whose heading said "No
-   * plan. No active subscription yet. Choose a plan below."
-   */
-  describe('with no subscription, every part of the panel agrees', () => {
-    it.each([
-      ['null', null],
-      ['undefined', undefined],
-    ])('is on Free, and upgrades off it, when sub is %s', async (_label, value) => {
-      useSubscriptionMock.mockReturnValue({
-        data: value,
-        isPending: false,
-        isLoading: false,
-        isError: false,
-      });
+  describe.each([null, undefined])('with no subscription (%s)', (sub) => {
+    it('is on Free, and every dearer price is an upgrade', () => {
+      withSubscription(sub);
       setCanManage(true);
-      const user = setupUser();
       renderPanel();
-
-      expect(screen.getByRole('heading', { name: 'Free plan' })).toBeInTheDocument();
-      await openPicker(user);
-      expect(screen.getByTestId('plan-current')).toHaveTextContent('Current plan');
-      expect(screen.queryByTestId('plan-pln_free')).not.toBeInTheDocument();
-      expect(screen.getByTestId('plan-pln_pro')).toHaveTextContent('Upgrade to Pro');
-      expect(screen.getByTestId('plan-options')).not.toHaveTextContent('Switch to');
-    });
-
-    it('reads "Choose", not "Switch to", when even the cheapest plan has a price', async () => {
-      useBillingPlansMock.mockReturnValue({
-        data: PLANS.filter((plan) => plan.id !== 'pln_free'),
-        isPending: false,
-        isLoading: false,
-        isError: false,
-      });
-      useSubscriptionMock.mockReturnValue({
-        data: null,
-        isPending: false,
-        isLoading: false,
-        isError: false,
-      });
-      setCanManage(true);
-      const user = setupUser();
-      renderPanel();
-
-      expect(screen.getByRole('heading', { name: 'No plan' })).toBeInTheDocument();
-      await openPicker(user);
-      expect(screen.getByTestId('plan-pln_pro')).toHaveTextContent('Choose Pro');
-      expect(screen.queryByText('Current plan')).not.toBeInTheDocument();
-      expect(screen.getByTestId('plan-options')).not.toHaveTextContent('Switch to');
-    });
-  });
-
-  it('marks the subscribed plan as current and offers an upgrade off it', async () => {
-    useSubscriptionMock.mockReturnValue({
-      data: SUB,
-      isPending: false,
-      isLoading: false,
-      isError: false,
-    });
-    setCanManage(true);
-    const user = setupUser();
-    renderPanel();
-
-    // The plan the subscription names is identified in two places at once: the
-    // summary heading and its own card, whose button is a disabled "Current plan".
-    expect(screen.getByText('Free plan')).toBeInTheDocument();
-    await openPicker(user);
-    expect(screen.getByTestId('plan-current')).toHaveTextContent('Current plan');
-    expect(screen.getByTestId('plan-current')).toBeDisabled();
-    expect(screen.queryByTestId('plan-pln_free')).not.toBeInTheDocument();
-    // Pro costs more than Free: the button says it is an upgrade.
-    expect(screen.getByTestId('plan-pln_pro')).toHaveTextContent('Upgrade to Pro');
-  });
-
-  it('offers a switch, not an upgrade, to a cheaper plan', async () => {
-    useSubscriptionMock.mockReturnValue({
-      data: { ...SUB, planId: 'pln_pro' },
-      isPending: false,
-      isLoading: false,
-      isError: false,
-    });
-    setCanManage(true);
-    const user = setupUser();
-    renderPanel();
-    await openPicker(user);
-
-    expect(screen.getByTestId('plan-pln_plus')).toHaveTextContent('Switch to Plus');
-    expect(screen.getByTestId('plan-pln_free')).toHaveTextContent('Switch to Free');
-    expect(screen.queryByTestId('plan-pln_pro')).not.toBeInTheDocument();
-  });
-
-  it('draws the current plan with the ink edge', async () => {
-    useSubscriptionMock.mockReturnValue({
-      data: SUB,
-      isPending: false,
-      isLoading: false,
-      isError: false,
-    });
-    setCanManage(true);
-    const user = setupUser();
-    renderPanel();
-    await openPicker(user);
-
-    const current = screen.getByText('Current plan').closest('[data-current]');
-    expect(current).toHaveClass('border-foreground', 'ring-1');
-  });
-
-  it('offers the cycle on a segmented track before there is a subscription', async () => {
-    const user = setupUser();
-    useSubscriptionMock.mockReturnValue({
-      data: null,
-      isPending: false,
-      isLoading: false,
-      isError: false,
-    });
-    setCanManage(true);
-    renderPanel();
-    await openPicker(user);
-
-    // Monthly · Yearly states which cycle is in force, and moves with a press.
-    expect(screen.getByTestId('billing-cycle-monthly')).toHaveAttribute(
-      'aria-pressed',
-      'true',
-    );
-    await user.click(screen.getByTestId('billing-cycle-yearly'));
-    expect(screen.getByTestId('billing-cycle-yearly')).toHaveAttribute(
-      'aria-pressed',
-      'true',
-    );
-    expect(screen.getByTestId('billing-cycle-monthly')).toHaveAttribute(
-      'aria-pressed',
-      'false',
-    );
-    // Yearly says what it saves, and every card still reads per month.
-    expect(screen.getByTestId('billing-cycle-savings')).toHaveTextContent(
-      'Save up to 17%',
-    );
-    expect(screen.getByTestId('plan-options')).toHaveTextContent('$82.50/ month');
-    expect(screen.getByTestId('plan-options')).toHaveTextContent(
-      'Billed yearly · $990 a year',
-    );
-  });
-
-  /*
-   * meepzo-be's change-plan takes `plan_id` alone (400 on `billing_cycle`): a
-   * subscription keeps the cycle it was created on. A Monthly · Yearly switch
-   * next to "Switch to Pro" therefore priced a cycle the switch would not use —
-   * the card read "/ yr" and the subscription stayed monthly.
-   */
-  describe('with a subscription, its own cycle decides', () => {
-    const YEARLY_SUB = { ...SUB, billingCycle: 'yearly' as const };
-
-    it('hides the cycle switch and prices every card on the subscription cycle', async () => {
-      useSubscriptionMock.mockReturnValue({
-        data: YEARLY_SUB,
-        isPending: false,
-        isLoading: false,
-        isError: false,
-      });
-      setCanManage(true);
-      const user = setupUser();
-      renderPanel();
-
-      expect(screen.getByTestId('billing-plan-line')).toHaveTextContent('billed yearly');
-      await openPicker(user);
-      expect(screen.queryByTestId('billing-cycle-toggle')).not.toBeInTheDocument();
-      expect(screen.getByTestId('plan-options')).toHaveTextContent(
-        'Billed yearly · $990 a year',
+      expect(screen.getByTestId('billing-plan-row-pln_free')).toHaveAttribute(
+        'data-current',
+        'true',
       );
-      expect(screen.getByTestId('plan-options')).not.toHaveTextContent(
-        /Billed monthly(?! — no yearly option)/,
+      expect(option('pln_free')).toHaveAttribute('aria-pressed', 'true');
+      expect(option('pln_free')).toHaveTextContent('Current plan');
+      expect(option('pln_plus')).toHaveTextContent('Upgrade · a month');
+      expect(option('pln_plus', 'yearly')).toHaveTextContent(
+        'Upgrade · a month, yearly · save 17%',
       );
-    });
-
-    it('switches plan on the subscription cycle', async () => {
-      useSubscriptionMock.mockReturnValue({
-        data: YEARLY_SUB,
-        isPending: false,
-        isLoading: false,
-        isError: false,
-      });
-      setCanManage(true);
-      selectPlanMutateAsync.mockResolvedValue({ ...YEARLY_SUB, planId: 'pln_pro' });
-      const user = setupUser();
-      renderPanel();
-
-      await chooseAndConfirm(user, 'pln_pro');
-      expect(selectPlanMutateAsync).toHaveBeenCalledWith({
-        planId: 'pln_pro',
-        billingCycle: 'yearly',
-      });
+      // Free has one price only.
+      expect(screen.queryByTestId('billing-plan-option-pln_free-yearly')).toBeNull();
+      expect(screen.queryByTestId('billing-cancellation-card')).not.toBeInTheDocument();
     });
   });
 
-  it('switches plan when allowed — only from the confirm, then back to Billing', async () => {
-    useSubscriptionMock.mockReturnValue({
-      data: SUB,
-      isPending: false,
-      isLoading: false,
-      isError: false,
-    });
+  it('marks the plan and cycle in force, upgrades up and chooses down', () => {
+    withSubscription({ ...SUB, planId: 'pln_plus' });
     setCanManage(true);
-    selectPlanMutateAsync.mockResolvedValue({
-      ...SUB,
-      planId: 'pln_pro',
-      status: 'active',
-    });
+    renderPanel();
+    expect(option('pln_plus')).toHaveAttribute('aria-pressed', 'true');
+    expect(option('pln_plus', 'yearly')).toHaveAttribute('aria-pressed', 'false');
+    expect(option('pln_pro')).toHaveTextContent('Upgrade · a month');
+    expect(option('pln_free')).toHaveTextContent('Choose plan · free forever');
+    // A paid plan has its Cancellation row.
+    expect(screen.getByTestId('billing-cancellation-card')).toBeInTheDocument();
+  });
+
+  it('upgrades only from the confirm, which states the price, the card and the renewal', async () => {
+    withSubscription(null);
+    setCanManage(true);
+    cards.list = [
+      {
+        id: 'pm_1',
+        brand: 'visa',
+        last4: '4242',
+        expMonth: 8,
+        expYear: 2028,
+        isDefault: true,
+      },
+    ];
+    selectPlanMutateAsync.mockResolvedValue({ ...SUB, planId: 'pln_plus' });
     const user = setupUser();
     renderPanel();
-    await openPicker(user);
-    await user.click(screen.getByTestId('plan-pln_pro'));
-    // A card press opens the confirm; nothing has changed yet.
-    expect(await screen.findByTestId('plan-change-confirm')).toBeInTheDocument();
+
+    await user.click(option('pln_plus'));
     expect(selectPlanMutateAsync).not.toHaveBeenCalled();
+    const confirm = await screen.findByTestId('plan-change-confirm');
+    expect(confirm).toHaveAccessibleName('Upgrade to Plus?');
+    const summary = within(confirm).getByTestId('plan-change-summary');
+    expect(summary).toHaveTextContent('New price$29 a month');
+    expect(summary).toHaveTextContent('Due today$29');
+    expect(summary).toHaveTextContent('Charged toVisa ending 4242');
+    expect(summary).toHaveTextContent('Renews on');
+    expect(within(confirm).getByTestId('plan-change-confirm-confirm')).toHaveTextContent(
+      'Upgrade',
+    );
 
-    await user.click(screen.getByTestId('plan-change-confirm-accept'));
+    await user.click(within(confirm).getByTestId('plan-change-confirm-confirm'));
     expect(selectPlanMutateAsync).toHaveBeenCalledWith({
-      planId: 'pln_pro',
+      planId: 'pln_plus',
       billingCycle: 'monthly',
+      planName: expect.any(String),
     });
     await waitFor(() =>
       expect(screen.queryByTestId('plan-change-confirm')).not.toBeInTheDocument(),
     );
+  });
+
+  it('says a change between paid plans is prorated, and names the card to come', async () => {
+    withSubscription({ ...SUB, planId: 'pln_pro' });
+    setCanManage(true);
+    const user = setupUser();
+    renderPanel();
+    await user.click(option('pln_plus'));
+    const confirm = await screen.findByTestId('plan-change-confirm');
+    expect(confirm).toHaveAccessibleName('Switch to Plus?');
     await waitFor(() =>
-      expect(screen.queryByTestId('billing-plan-picker')).not.toBeInTheDocument(),
+      expect(within(confirm).getByTestId('plan-change-summary')).toHaveTextContent(
+        'Due todayOn your next invoice',
+      ),
+    );
+    expect(within(confirm).getByTestId('plan-change-summary')).toHaveTextContent(
+      'The card you add next',
+    );
+    expect(within(confirm).getByTestId('plan-change-confirm-confirm')).toHaveTextContent(
+      'Choose plan',
     );
   });
 
-  it('names its one button for the plan: Adjust on a paid plan, Upgrade on Free', () => {
-    useSubscriptionMock.mockReturnValue({
-      data: { ...SUB, planId: 'pln_plus' },
-      isPending: false,
-      isLoading: false,
-      isError: false,
-    });
+  it('switches the billing cycle of the plan in force', async () => {
+    withSubscription({ ...SUB, planId: 'pln_plus' });
     setCanManage(true);
+    selectPlanMutateAsync.mockResolvedValue({ ...SUB, planId: 'pln_plus' });
+    const user = setupUser();
+    renderPanel();
+    await user.click(option('pln_plus', 'yearly'));
+    const confirm = await screen.findByTestId('plan-change-confirm');
+    expect(confirm).toHaveAccessibleName('Switch to yearly billing?');
+    await user.click(within(confirm).getByTestId('plan-change-confirm-confirm'));
+    expect(selectPlanMutateAsync).toHaveBeenCalledWith({
+      planId: 'pln_plus',
+      billingCycle: 'yearly',
+      planName: expect.any(String),
+    });
+  });
+
+  it('does nothing on the price in force, and Not now changes nothing', async () => {
+    withSubscription({ ...SUB, planId: 'pln_plus' });
+    setCanManage(true);
+    const user = setupUser();
+    renderPanel();
+    await user.click(option('pln_plus'));
+    expect(screen.queryByTestId('plan-change-confirm')).not.toBeInTheDocument();
+
+    await user.click(option('pln_pro'));
+    const confirm = await screen.findByTestId('plan-change-confirm');
+    await user.click(within(confirm).getByTestId('plan-change-confirm-cancel'));
+    await waitFor(() =>
+      expect(screen.queryByTestId('plan-change-confirm')).not.toBeInTheDocument(),
+    );
+    expect(selectPlanMutateAsync).not.toHaveBeenCalled();
+  });
+
+  it('moves to Free through the cancel confirm', async () => {
+    withSubscription({ ...SUB, planId: 'pln_plus' });
+    setCanManage(true);
+    const user = setupUser();
+    renderPanel();
+    await user.click(option('pln_free'));
+    expect(screen.getByTestId('billing-cancel-dialog')).toBeInTheDocument();
+    expect(screen.queryByTestId('plan-change-confirm')).not.toBeInTheDocument();
+  });
+
+  it('reads a plan set to end as "ends … · tap to keep", and keeps it on a press', async () => {
+    withSubscription({ ...SUB, planId: 'pln_plus', cancelAtPeriodEnd: true });
+    setCanManage(true);
+    const user = setupUser();
+    renderPanel();
+    expect(option('pln_plus')).toHaveTextContent(/ends .*Dec.* · tap to keep/);
+    expect(option('pln_free')).toHaveTextContent(/starts .*Dec/);
+    await user.click(option('pln_plus'));
+    expect(resumeMutate).toHaveBeenCalledWith('sub_test');
+    // Free is already where it is heading: nothing to confirm.
+    await user.click(option('pln_free'));
+    expect(screen.queryByTestId('billing-cancel-dialog')).not.toBeInTheDocument();
+  });
+
+  it('lets a member read the prices but press none', () => {
+    withSubscription(SUB);
+    setCanManage(false);
+    renderPanel();
+    for (const button of screen.getAllByTestId(/^billing-plan-option-/)) {
+      expect(button).toBeDisabled();
+    }
+    expect(screen.queryByTestId('billing-upgrade-bar')).not.toBeInTheDocument();
+  });
+
+  it('offers the next plan up on the phone bar, and none from the top plan', async () => {
+    withSubscription(null);
+    setCanManage(true);
+    const user = setupUser();
     const { unmount } = renderPanel();
-    expect(screen.getByTestId('billing-adjust-plan')).toHaveTextContent('Adjust plan');
+    const bar = screen.getByTestId('billing-upgrade-bar');
+    expect(bar).toHaveTextContent('Plus plan');
+    expect(bar).toHaveTextContent('$29 a month');
+    await user.click(within(bar).getByTestId('billing-upgrade-compare'));
+    expect(await screen.findByTestId('plan-change-confirm')).toHaveAccessibleName(
+      'Upgrade to Plus?',
+    );
     unmount();
 
-    useSubscriptionMock.mockReturnValue({
-      data: null,
-      isPending: false,
-      isLoading: false,
-      isError: false,
-    });
+    withSubscription({ ...SUB, planId: 'pln_pro' });
     renderPanel();
-    expect(screen.getByTestId('billing-adjust-plan')).toHaveTextContent('Upgrade plan');
-    // No second, competing button: the picker is where a plan is chosen.
-    expect(screen.getByTestId('billing-summary').querySelectorAll('button')).toHaveLength(
-      1,
-    );
-  });
-
-  it('says when the plan renews under it, and offers Resubscribe once it is set to end', () => {
-    useSubscriptionMock.mockReturnValue({
-      data: { ...SUB, cancelAtPeriodEnd: true },
-      isPending: false,
-      isLoading: false,
-      isError: false,
-    });
-    setCanManage(true);
-    renderPanel();
-    expect(screen.getByTestId('billing-notice')).toHaveTextContent(
-      'Your subscription will be canceled on Dec 1, 2026.',
-    );
-    expect(screen.getByTestId('billing-resubscribe')).toBeInTheDocument();
-  });
-
-  it('changes nothing when the confirm is kept', async () => {
-    useSubscriptionMock.mockReturnValue({
-      data: SUB,
-      isPending: false,
-      isLoading: false,
-      isError: false,
-    });
-    setCanManage(true);
-    const user = setupUser();
-    renderPanel();
-    await openPicker(user);
-    await user.click(screen.getByTestId('plan-pln_pro'));
-    await user.click(await screen.findByTestId('plan-change-confirm-keep'));
-
-    await waitFor(() =>
-      expect(screen.queryByTestId('plan-change-confirm')).not.toBeInTheDocument(),
-    );
-    expect(screen.getByTestId('billing-plan-picker')).toBeInTheDocument();
-    expect(selectPlanMutateAsync).not.toHaveBeenCalled();
-  });
-
-  it('moves to Free by ending the paid plan at the end of its period', async () => {
-    useSubscriptionMock.mockReturnValue({
-      data: { ...SUB, planId: 'pln_pro' },
-      isPending: false,
-      isLoading: false,
-      isError: false,
-    });
-    setCanManage(true);
-    cancelMutateAsync.mockResolvedValue({ ...SUB, cancelAtPeriodEnd: true });
-    const user = setupUser();
-    renderPanel();
-
-    await chooseAndConfirm(user, 'pln_free');
-    expect(cancelMutateAsync).toHaveBeenCalledWith('sub_test');
-    expect(selectPlanMutateAsync).not.toHaveBeenCalled();
-  });
-
-  it('hides plan-switch controls without the billing permission', async () => {
-    useSubscriptionMock.mockReturnValue({
-      data: SUB,
-      isPending: false,
-      isLoading: false,
-      isError: false,
-    });
-    setCanManage(false);
-    const user = setupUser();
-    renderPanel();
-    expect(screen.getByTestId('billing-summary')).toBeInTheDocument();
-    expect(screen.getByTestId('billing-adjust-plan')).toHaveTextContent('View plans');
-    // Comparing is reading — anyone may; changing is not.
-    await openPicker(user);
-    expect(screen.getByTestId('plan-options')).toBeInTheDocument();
-    expect(screen.queryByTestId('plan-pln_pro')).not.toBeInTheDocument();
-  });
-
-  // Plan changes are a team-workspace act: a personal workspace that somehow holds
-  // subscription:manage still gets no plan buttons and no cycle switch.
-  it('offers no plan changes in a personal workspace, even with subscription:manage', async () => {
-    useSubscriptionMock.mockReturnValue({
-      data: null,
-      isPending: false,
-      isLoading: false,
-      isError: false,
-    });
-    useAuthStore.setState({
-      user: { id: 'u', email: 'a@b.test', role: 'user' },
-      isAuthenticated: true,
-    });
-    useOrganizationStore.setState({
-      organizationType: 'PERSONAL',
-      permissions: ['subscription:manage'],
-    });
-    const user = setupUser();
-    renderPanel();
-
-    expect(screen.getByTestId('billing-adjust-plan')).toHaveTextContent('View plans');
-    await openPicker(user);
-    expect(screen.getByTestId('plan-options')).toBeInTheDocument();
-    expect(screen.queryByTestId('plan-pln_pro')).not.toBeInTheDocument();
-    expect(screen.queryByTestId('billing-cycle-toggle')).not.toBeInTheDocument();
-  });
-
-  it('states the seats used out of the plan seats on the plan line', () => {
-    useSubscriptionMock.mockReturnValue({
-      data: SUB,
-      isPending: false,
-      isLoading: false,
-      isError: false,
-    });
-    setCanManage(true);
-    renderPanel();
-
-    expect(screen.getByTestId('billing-summary')).toHaveTextContent('1 of 3 seats used');
-  });
-
-  it('states an unlimited plan as no limit', () => {
-    useSubscriptionMock.mockReturnValue({
-      data: { ...SUB, seatsTotal: null, seatsUsed: 4 },
-      isPending: false,
-      isLoading: false,
-      isError: false,
-    });
-    setCanManage(true);
-    renderPanel();
-
-    expect(screen.getByTestId('billing-plan-line')).toHaveTextContent(
-      '4 seats used · no limit',
-    );
+    expect(screen.queryByTestId('billing-upgrade-bar')).not.toBeInTheDocument();
   });
 
   it('strips Stripe return params through the router after a succeeded redirect', () => {
     window.history.replaceState(
       {},
       '',
-      '/organization/acme/dashboard?payment_intent_client_secret=pi_secret&redirect_status=succeeded#settings/account/billing',
+      '/organization/acme/dashboard?payment_intent_client_secret=pi_secret&redirect_status=succeeded#settings/organization/billing',
     );
-    useSubscriptionMock.mockReturnValue({
-      data: SUB,
-      isPending: false,
-      isLoading: false,
-      isError: false,
-    });
+    withSubscription(SUB);
     setCanManage(true);
     renderPanel();
-
-    // Cleared via the router (not raw history.replaceState) so its location
-    // stays in sync and a later navigation cannot reintroduce the params.
-    // `hash: true`: this panel lives in the settings HASH modal, and without it
-    // the router dropped `#settings/account/billing` — the modal closed under a
-    // customer who had just come back from 3DS. `{ to, replace }` alone is what
-    // this test used to assert, which is how that shipped.
+    // `hash: true`: this panel lives in the settings HASH modal; without it the
+    // router dropped `#settings/…` and the modal closed after 3DS.
     expect(navigateMock).toHaveBeenCalledWith(
       expect.objectContaining({ to: '.', replace: true, hash: true }),
     );
@@ -688,21 +494,13 @@ describe('AccountBillingPanel', () => {
   });
 
   it('keeps the settings hash when the in-page payment form completes', async () => {
-    // The second place the params are cleared: no redirect, the customer paid
-    // in the embedded form. Same navigation, same requirement — it must not
-    // close the modal it is rendered in.
     stripe.enabled = true;
     window.history.replaceState(
       {},
       '',
-      '/organization/acme/dashboard?payment_intent_client_secret=pi_secret#settings/account/billing',
+      '/organization/acme/dashboard?payment_intent_client_secret=pi_secret#settings/organization/billing',
     );
-    useSubscriptionMock.mockReturnValue({
-      data: SUB,
-      isPending: false,
-      isLoading: false,
-      isError: false,
-    });
+    withSubscription(SUB);
     setCanManage(true);
     const user = userEvent.setup();
     renderPanel();
@@ -716,54 +514,29 @@ describe('AccountBillingPanel', () => {
     );
   });
 
-  // ── SET-13: one plan at a time, and a payment step that speaks up ─────────
-
-  it('spins only the plan that was pressed', async () => {
-    // Regression: `disabled={selectPlan.isPending}` is one flag for the whole
-    // grid, so every plan greyed out together and none of them span — the click
-    // read as "the page froze".
-    useSubscriptionMock.mockReturnValue({
-      data: null,
-      isPending: false,
-      isLoading: false,
-      isError: false,
-    });
+  it('spins only the price that was pressed', async () => {
+    withSubscription(null);
     setCanManage(true);
     // Never settles: the busy state is the subject.
     selectPlanMutateAsync.mockReturnValue(new Promise(() => {}));
     const user = setupUser();
     renderPanel();
 
-    await chooseAndConfirm(user, 'pln_pro');
+    await pickAndConfirm(user, 'pln_pro');
 
-    // The confirm says the move is running, and cannot be left half-way.
-    expect(screen.getByTestId('plan-change-confirm-accept')).toHaveAttribute(
+    expect(screen.getByTestId('plan-change-confirm-confirm')).toHaveAttribute(
       'aria-busy',
       'true',
     );
-    expect(screen.getByTestId('plan-change-confirm-keep')).toBeDisabled();
-    const pressed = screen.getByTestId('plan-pln_pro');
-    const other = screen.getByTestId('plan-pln_plus');
-    expect(pressed).toHaveAttribute('aria-busy', 'true');
-    expect(pressed).toBeDisabled();
-    expect(pressed.querySelector('[data-slot="spinner"]')).not.toBeNull();
-    // The others are held, but they are not the thing that is happening.
-    expect(other).toBeDisabled();
-    expect(other).not.toHaveAttribute('aria-busy', 'true');
-    expect(other.querySelector('[data-slot="spinner"]')).toBeNull();
+    expect(screen.getByTestId('plan-change-confirm-cancel')).toBeDisabled();
+    expect(option('pln_pro')).toHaveAttribute('aria-busy', 'true');
+    expect(option('pln_plus')).toBeDisabled();
+    expect(option('pln_plus')).not.toHaveAttribute('aria-busy');
   });
 
   it('says so when the payment step cannot be started', async () => {
-    // The plan change SUCCEEDED and left the subscription `incomplete`; a
-    // failed payment-setup call used to be an unhandled rejection, leaving no
-    // form and no message.
     stripe.enabled = true;
-    useSubscriptionMock.mockReturnValue({
-      data: null,
-      isPending: false,
-      isLoading: false,
-      isError: false,
-    });
+    withSubscription(null);
     setCanManage(true);
     selectPlanMutateAsync.mockResolvedValue({
       ...SUB,
@@ -774,40 +547,35 @@ describe('AccountBillingPanel', () => {
     const user = setupUser();
     renderPanel();
 
-    await chooseAndConfirm(user, 'pln_pro');
+    await pickAndConfirm(user, 'pln_pro');
 
     await waitFor(() => expect(notifyErrorMock).toHaveBeenCalledTimes(1));
     expect(screen.queryByTestId('billing-payment-card')).not.toBeInTheDocument();
-    // The plan change went through, so the confirm closes — the failure is not a dead end.
+    // The plan change went through, so the confirm closes — not a dead end.
     await waitFor(() =>
       expect(screen.queryByTestId('plan-change-confirm')).not.toBeInTheDocument(),
     );
-    expect(screen.getByTestId('billing-adjust-plan')).toBeEnabled();
+    expect(option('pln_plus')).toBeEnabled();
   });
 
-  it('leaves no unhandled rejection when the plan switch fails', async () => {
-    // `void handlePlanSelect(...)` discarded a rethrown rejection.
+  it('keeps the confirm open and says the payment failed, with no unhandled rejection', async () => {
     const rejections: unknown[] = [];
     const onRejection = (reason: unknown) => rejections.push(reason);
     process.on('unhandledRejection', onRejection);
 
-    useSubscriptionMock.mockReturnValue({
-      data: SUB,
-      isPending: false,
-      isLoading: false,
-      isError: false,
-    });
+    withSubscription(SUB);
     setCanManage(true);
     selectPlanMutateAsync.mockRejectedValue(new Error('card declined'));
     const user = setupUser();
     renderPanel();
 
-    await chooseAndConfirm(user, 'pln_pro');
-    // The move failed: the confirm stays, ready for another try or Keep.
-    await waitFor(() =>
-      expect(screen.getByTestId('plan-change-confirm-accept')).toBeEnabled(),
+    await pickAndConfirm(user, 'pln_pro');
+    expect(await screen.findByTestId('plan-change-failed')).toHaveTextContent(
+      "Payment didn't go through. Try another card.",
     );
-    expect(screen.getByTestId('plan-pln_pro')).toBeEnabled();
+    await waitFor(() =>
+      expect(screen.getByTestId('plan-change-confirm-confirm')).toBeEnabled(),
+    );
     await new Promise((resolve) => setTimeout(resolve, 20));
 
     process.off('unhandledRejection', onRejection);
@@ -815,8 +583,6 @@ describe('AccountBillingPanel', () => {
   });
 
   it('contains a crash in the payment form to that card', async () => {
-    // Stripe Elements is third-party and mounts an iframe: a throw in there
-    // must cost the payment card, not the whole billing panel.
     const consoleError = vi.spyOn(console, 'error').mockImplementation(() => {});
     stripe.enabled = true;
     stripe.crash = true;
@@ -825,39 +591,24 @@ describe('AccountBillingPanel', () => {
       '',
       '/organization/acme/dashboard?payment_intent_client_secret=pi_secret',
     );
-    useSubscriptionMock.mockReturnValue({
-      data: SUB,
-      isPending: false,
-      isLoading: false,
-      isError: false,
-    });
+    withSubscription(SUB);
     setCanManage(true);
     renderPanel();
 
     expect(await screen.findByTestId('billing-payment-form-error')).toBeInTheDocument();
-    // The rest of the panel is untouched.
-    expect(screen.getByTestId('billing-summary')).toBeInTheDocument();
-    expect(screen.getByTestId('billing-adjust-plan')).toBeInTheDocument();
+    expect(screen.getByTestId('billing-plans')).toBeInTheDocument();
     consoleError.mockRestore();
   });
 
   it('contains a crash in the cancellation card to that card', async () => {
-    // Ending a subscription is its own failure domain: a throw there must not
-    // take the plan grid and the invoice history with it.
     const consoleError = vi.spyOn(console, 'error').mockImplementation(() => {});
     stripe.cancellationCrashes = true;
-    useSubscriptionMock.mockReturnValue({
-      data: SUB,
-      isPending: false,
-      isLoading: false,
-      isError: false,
-    });
+    withSubscription({ ...SUB, planId: 'pln_plus' });
     setCanManage(true);
     renderPanel();
 
     expect(await screen.findByTestId('billing-cancellation-error')).toBeInTheDocument();
-    expect(screen.getByTestId('billing-adjust-plan')).toBeInTheDocument();
-    expect(screen.getByTestId('billing-summary')).toBeInTheDocument();
+    expect(screen.getByTestId('billing-plans')).toBeInTheDocument();
     consoleError.mockRestore();
   });
 });

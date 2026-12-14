@@ -13,6 +13,7 @@ function renderNav(overrides?: Partial<Parameters<typeof SettingsNav>[0]>) {
       groups={SETTINGS_NAV}
       active={ACTIVE}
       onSelect={vi.fn()}
+      onClose={vi.fn()}
       {...overrides}
     />,
   );
@@ -24,40 +25,74 @@ describe('SettingsNav', () => {
     expect(screen.getByTestId('settings-nav-account-profile')).toBeInTheDocument();
     expect(screen.getByTestId('settings-nav-account-security')).toBeInTheDocument();
     expect(screen.getByTestId('settings-nav-account-sessions')).toBeInTheDocument();
-    expect(screen.getByTestId('settings-nav-account-billing')).toBeInTheDocument();
+    expect(screen.getByTestId('settings-nav-account-appearance')).toBeInTheDocument();
     expect(screen.getByTestId('settings-nav-organization-general')).toBeInTheDocument();
     expect(screen.getByTestId('settings-nav-organization-members')).toBeInTheDocument();
+    // Billing and API keys live under the Workspace scope (D22).
+    expect(screen.getByTestId('settings-nav-organization-billing')).toBeInTheDocument();
+    expect(screen.getByTestId('settings-nav-organization-api-keys')).toBeInTheDocument();
+    expect(screen.queryByTestId('settings-nav-account-billing')).not.toBeInTheDocument();
   });
 
-  it('is the role list’s canvas column, inset on the spacing scale', () => {
-    // The rail is the Users room's role list (`users.md:44–53`): a `canvas`
-    // column with its own 8px inset (`p-2`). The insets are spacing-scale steps,
-    // so — like the dialogs' `p-6` — they follow the theme's Density setting; a
-    // fixed `[8px]` would not. The search sits on the rows' 10px sides, so the
-    // column reads as one block.
+  it('is the 232px rail from 900px and the first screen below it', () => {
+    // H:2486–2499: a card column with a hairline end edge, 232px wide from 900px;
+    // below 900px it fills the sheet as the list screen.
     renderNav();
-
-    expect(screen.getByTestId('settings-nav')).toHaveClass('bg-canvas', 'border-e');
-    const search = screen.getByTestId('settings-search');
-    const searchPane = search.parentElement?.parentElement;
-    expect(searchPane).toHaveClass('px-2.5', 'pt-5');
-    expect(screen.getByRole('navigation')).toHaveClass('px-2', 'pb-3');
-    for (const pane of [searchPane, screen.getByRole('navigation')]) {
-      expect(pane?.className ?? '').not.toMatch(/\bp[xysetb]?-\[/);
-    }
+    const rail = screen.getByTestId('settings-nav');
+    expect(rail).toHaveClass('bg-card', 'border-e', 'min-[56.25rem]:w-58');
+    expect(rail).toHaveClass('max-[56.25rem]:flex-1', 'max-[56.25rem]:border-e-0');
+    // Its own title, with a close button only the list screen shows.
+    expect(
+      screen.getByRole('heading', { level: 2, name: 'Settings' }),
+    ).toBeInTheDocument();
+    expect(screen.getByTestId('settings-list-close')).toHaveClass(
+      'min-[56.25rem]:hidden',
+    );
   });
 
-  it('draws the open section as the card on the canvas', () => {
-    // The selected role's look (H:1120): the card's fill, edge and shadow.
+  it('closes the sheet from the list screen’s ×', async () => {
+    const user = userEvent.setup();
+    const onClose = vi.fn();
+    renderNav({ onClose });
+    await user.click(screen.getByTestId('settings-list-close'));
+    expect(onClose).toHaveBeenCalledOnce();
+  });
+
+  it('draws the open section on the accent pair, the rest muted', () => {
     renderNav({ active: { scope: 'account', section: 'security' } });
     expect(screen.getByTestId('settings-nav-account-security')).toHaveClass(
-      'bg-card',
-      'border-border-strong',
+      'min-[56.25rem]:bg-accent',
+      'min-[56.25rem]:text-accent-foreground',
       'font-semibold',
     );
-    expect(screen.getByTestId('settings-nav-account-profile')).toHaveClass(
-      'border-transparent',
-    );
+    const profile = screen.getByTestId('settings-nav-account-profile');
+    expect(profile).toHaveClass('min-[56.25rem]:text-muted-foreground');
+    expect(profile).not.toHaveClass('min-[56.25rem]:bg-accent');
+  });
+
+  it('labels the groups You / Workspace on the rail', () => {
+    renderNav();
+    expect(screen.getByText('You')).toBeInTheDocument();
+    expect(
+      screen.getByText('Workspace', { selector: 'span.max-md\\:hidden' }),
+    ).toBeInTheDocument();
+  });
+
+  it('draws a decoration’s phone value and tail, and adds its hint to the shown name', () => {
+    renderNav({
+      decorations: {
+        appearance: { value: 'Dark' },
+        'audit-log': {
+          tail: <span data-testid="tail">Studio</span>,
+          hint: 'plan feature',
+        },
+      },
+    });
+    expect(screen.getByTestId('settings-nav-value-appearance')).toHaveTextContent('Dark');
+    expect(screen.getByTestId('tail')).toBeInTheDocument();
+    expect(
+      screen.getByRole('button', { name: /^Audit log\s*Studio\s*· plan feature$/ }),
+    ).toBe(screen.getByTestId('settings-nav-organization-audit-log'));
   });
 
   it('marks the active section with aria-current="page"', () => {
@@ -189,6 +224,7 @@ describe('SettingsNav', () => {
         groups={SETTINGS_NAV}
         active={{ scope: 'organization', section: 'roles' }}
         onSelect={vi.fn()}
+        onClose={vi.fn()}
       />,
     );
 

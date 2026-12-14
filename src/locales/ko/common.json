@@ -1,8 +1,25 @@
 {
+  "a11y": {
+    "close": "닫기",
+    "loading": "로딩 중",
+    "loadingNamed": "{{name}} 불러오는 중…",
+    "loadingPage": "페이지 로딩 중",
+    "toggleTheme": "테마 전환",
+    "rowsPerPage": "페이지당 행 수",
+    "goFirstPage": "첫 페이지로",
+    "goPreviousPage": "이전 페이지로",
+    "goNextPage": "다음 페이지로",
+    "goLastPage": "마지막 페이지로",
+    "selectAll": "모두 선택",
+    "copyAccountId": "계정 ID 복사",
+    "onboardingProgress": "온보딩 진행률",
+    "mode": "모드"
+  },
   "language": {
     "openAria": "언어 및 지역 설정",
     "heading": "언어",
     "description": "UI 문구는 선택한 언어를 따릅니다. 날짜·숫자·통화는 아래 각 카드에서 설정합니다.",
+    "directionDescription": "이 기기에서 왼쪽→오른쪽 또는 오른쪽→왼쪽 레이아웃을 강제합니다.",
     "en": "English",
     "es": "Español",
     "zh": "中文",
@@ -13,8 +30,7 @@
     "ar": "العربية",
     "hi": "हिन्दी",
     "ko": "한국어",
-    "it": "Italiano",
-    "directionDescription": "이 기기에서 왼쪽→오른쪽 또는 오른쪽→왼쪽 레이아웃을 강제합니다."
+    "it": "Italiano"
   },
   "formatLocale": {
     "heading": "지역 형식",
@@ -26,8 +42,8 @@
   },
   "timeZone": {
     "heading": "시간대",
-    "preview": "시간대: {{value}}",
-    "device": "기기 시간대"
+    "device": "기기 시간대",
+    "preview": "시간대: {{value}}"
   },
   "dateFormat": {
     "heading": "날짜 및 시간 형식",
@@ -53,12 +69,12 @@
   },
   "numberStyle": {
     "heading": "숫자 형식",
+    "description": "숫자 및 통화 출력 — UI 언어와 무관.",
     "auto": "언어 기본값",
     "standard": "그룹화",
     "compact": "축약(1.2M)",
     "engineering": "공학",
-    "scientific": "과학",
-    "description": "숫자 및 통화 출력 — UI 언어와 무관."
+    "scientific": "과학"
   },
   "currencyDisplay": {
     "heading": "통화 표시",
@@ -72,10 +88,10 @@
     "heading": "미리보기 통화"
   },
   "direction": {
-    "ltr": "왼쪽에서 오른쪽",
-    "rtl": "오른쪽에서 왼쪽",
     "heading": "텍스트 방향",
-    "auto": "언어 따르기"
+    "auto": "언어 따르기",
+    "ltr": "왼쪽에서 오른쪽",
+    "rtl": "오른쪽에서 왼쪽"
   },
   "firstDay": {
     "saturday": "토요일",
@@ -110,22 +126,6 @@
     "filteredTitle": "일치하는 항목 없음",
     "filteredHint": "이 필터와 일치하는 항목이 없습니다. 전체를 다시 보려면 필터를 지우세요.",
     "clearFilters": "필터 지우기"
-  },
-  "a11y": {
-    "close": "닫기",
-    "loading": "로딩 중",
-    "loadingNamed": "{{name}} 불러오는 중…",
-    "loadingPage": "페이지 로딩 중",
-    "toggleTheme": "테마 전환",
-    "rowsPerPage": "페이지당 행 수",
-    "goFirstPage": "첫 페이지로",
-    "goPreviousPage": "이전 페이지로",
-    "goNextPage": "다음 페이지로",
-    "goLastPage": "마지막 페이지로",
-    "selectAll": "모두 선택",
-    "copyAccountId": "계정 ID 복사",
-    "onboardingProgress": "온보딩 진행률",
-    "mode": "모드"
   },
   "appearance": {
     "themeTitle": "테마",
@@ -162,6 +162,7 @@
       "selectRow": "{{name}} 선택",
       "selected": "{{count}}개 선택됨",
       "selectAllCount": "{{count}}개 모두 선택",
+      "selectNone": "Select none",
       "clear": "선택 해제",
       "clearHint": "선택 해제 · Esc",
       "escape": "Esc",
@@ -249,19 +250,41 @@
   },
   "splash": {
     "label": "{{productName}} 로딩 중",
-    "greeting": {
-      "morning": "좋은 아침입니다, {{name}}님",
-      "afternoon": "안녕하세요, {{name}}님",
-      "evening": "좋은 저녁입니다, {{name}}님"
-    },
-    "ticker": {
-      "opening": "{{weekday}} 일정을 여는 중",
-      "syncing": "워크스페이스 동기화 중",
-      "ready": "준비 완료"
+    "title": "Getting your automations ready…",
+    "sub": "This usually takes a second.",
+    "slow": "Still working… this is taking longer than usual.",
+    "timeout": {
+      "message": "This is taking too long. Reload to try again.",
+      "reload": "Reload"
     },
     "offline": {
       "message": "{{productName}}에 연결할 수 없습니다 · 인터넷 연결을 확인하세요",
       "retry": "다시 시도"
     }
+  },
+  "pageTitles": {
+    "workspaces": "Choose a workspace",
+    "paused": "Workspace paused",
+    "workspace": "Workspace",
+    "inbox": "Inbox",
+    "conversation": "Conversation",
+    "forbidden": "You don't have access",
+    "audience": "Audience",
+    "contact": "Contact",
+    "broadcasts": "Broadcasts",
+    "broadcastEdit": "Edit broadcast",
+    "broadcastReport": "Broadcast report",
+    "broadcastCreate": "New broadcast",
+    "automationCreate": "New automation",
+    "automation": "Automation",
+    "automationEdit": "Edit automation",
+    "automations": "Automations",
+    "connect": "Connect Instagram"
+  },
+  "ago": {
+    "now": "Just now",
+    "minutes": "{{n}}m ago",
+    "hours": "{{n}}h ago",
+    "days": "{{n}}d ago"
   }
 }

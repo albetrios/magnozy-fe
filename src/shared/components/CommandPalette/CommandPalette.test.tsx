@@ -43,8 +43,8 @@ vi.mock('@/core/config/env.ts', async (importOriginal) => {
   };
 });
 vi.mock('@/shared/hooks/useAppNav/index.ts', async () => {
-  const { DASHBOARD_ONLY_NAV } = await import('@/tests/utils/app-nav-fixture.ts');
-  return { useAppNav: () => DASHBOARD_ONLY_NAV };
+  const { AUTOMATIONS_ONLY_NAV } = await import('@/tests/utils/app-nav-fixture.ts');
+  return { useAppNav: () => AUTOMATIONS_ONLY_NAV };
 });
 vi.mock('@/shared/auth/service.ts', async (importOriginal) => {
   const actual = await importOriginal<Record<string, unknown>>();
@@ -149,8 +149,8 @@ describe('CommandPalette', () => {
   it('renders the settings commands when open', async () => {
     renderWithProviders(<CommandPalette />);
 
-    expect(await screen.findByText('User settings')).toBeInTheDocument();
-    expect(screen.getByText('Organization settings')).toBeInTheDocument();
+    expect(await screen.findByText('Your settings')).toBeInTheDocument();
+    expect(screen.getByText('Workspace settings')).toBeInTheDocument();
   });
 
   it('draws the platform rows as the organization rows: scope subs, the menu’s glyphs', async () => {
@@ -158,16 +158,16 @@ describe('CommandPalette', () => {
     renderWithProviders(<CommandPalette />);
 
     // A settings row names its scope at the inline end, as an action names its room.
-    const user = (await screen.findByText('User settings')).closest('[cmdk-item]');
-    expect(user).toHaveTextContent(/User settings\s*Account/);
-    const org = screen.getByText('Organization settings').closest('[cmdk-item]');
-    expect(org).toHaveTextContent(/Organization settings\s*Organization/);
-    // …unless that would repeat the row's own label (the Account section).
+    const user = (await screen.findByText('Your settings')).closest('[cmdk-item]');
+    expect(user).toHaveTextContent(/Your settings\s*You/);
+    const org = screen.getByText('Workspace settings').closest('[cmdk-item]');
+    expect(org).toHaveTextContent(/Workspace settings\s*Workspace/);
+    // A section row names its scope too ("Account · You", "Billing & plan · Workspace").
     const account = screen
       .getAllByText('Account')
       .map((node) => node.closest('[cmdk-item]'))
       .find((row) => row?.getAttribute('data-value') === 'settings:account/account');
-    expect(account?.textContent).toBe('Account');
+    expect(account).toHaveTextContent(/^Account\s*You$/);
 
     // Shortcuts and Log out take the Account menu's keyboard and mirrored chevron;
     // Log out is red, icon included.
@@ -183,38 +183,48 @@ describe('CommandPalette', () => {
     const user = userEvent.setup();
     renderWithProviders(<CommandPalette />);
 
-    await user.click(await screen.findByText('Organization settings'));
+    await user.click(await screen.findByText('Workspace settings'));
 
     expect(navigateMock).toHaveBeenCalledWith(expect.objectContaining({ to: '.' }));
   });
 
   // F2: settings destinations are searchable in the palette (were "No results").
   it('lists settings destinations as searchable commands', async () => {
-    useOrganizationStore.setState({ permissions: ['organization:read'] });
+    useOrganizationStore.setState({
+      organizationId: 'org_acme',
+      permissions: ['subscription:manage'],
+    });
     renderWithProviders(<CommandPalette />);
 
-    // Account sections need only a signed-in user; Billing needs organization:read.
+    // Account sections need only a signed-in user; Billing & plan needs an
+    // organization in context and subscription:manage (settings-permissions.ts).
     expect(await screen.findByText('Profile')).toBeInTheDocument();
-    expect(screen.getByText('Billing')).toBeInTheDocument();
+    expect(screen.getByText('Billing & plan')).toBeInTheDocument();
   });
 
   it('finds a settings section by keyword (billing → Billing)', async () => {
-    useOrganizationStore.setState({ permissions: ['organization:read'] });
+    useOrganizationStore.setState({
+      organizationId: 'org_acme',
+      permissions: ['subscription:manage'],
+    });
     const user = userEvent.setup();
     renderWithProviders(<CommandPalette />);
 
     await user.type(await screen.findByPlaceholderText('Search or jump to…'), 'billing');
 
-    expect(await screen.findByText('Billing')).toBeInTheDocument();
+    expect(await screen.findByText('Billing & plan')).toBeInTheDocument();
     expect(screen.queryByText('Profile')).not.toBeInTheDocument();
   });
 
   it('navigates to a settings section when selected', async () => {
-    useOrganizationStore.setState({ permissions: ['organization:read'] });
+    useOrganizationStore.setState({
+      organizationId: 'org_acme',
+      permissions: ['subscription:manage'],
+    });
     const user = userEvent.setup();
     renderWithProviders(<CommandPalette />);
 
-    await user.click(await screen.findByText('Billing'));
+    await user.click(await screen.findByText('Billing & plan'));
 
     expect(navigateMock).toHaveBeenCalledWith(
       expect.objectContaining({ to: '.', hash: expect.stringContaining('billing') }),
@@ -227,8 +237,8 @@ describe('CommandPalette', () => {
     useMeContextMock.mockReturnValue({ data: meContext('PERSONAL') });
     renderWithProviders(<CommandPalette />);
 
-    expect(await screen.findByText('User settings')).toBeInTheDocument();
-    expect(screen.queryByText('Organization settings')).not.toBeInTheDocument();
+    expect(await screen.findByText('Your settings')).toBeInTheDocument();
+    expect(screen.queryByText('Workspace settings')).not.toBeInTheDocument();
   });
 
   /**
@@ -242,7 +252,7 @@ describe('CommandPalette', () => {
         // Organization sections need a real organization in context, not just
         // the permission — `visibleSettingsNavGroups` gates on both.
         organizationId: 'org_acme',
-        permissions: ['organization:read', 'membership:read'],
+        permissions: ['organization:read', 'membership:read', 'subscription:manage'],
       });
     });
 
@@ -255,18 +265,18 @@ describe('CommandPalette', () => {
       await user.type(input, text);
     }
 
-    it('"usage" reaches Billing, and nothing else', async () => {
-      await search('usage');
+    it('"subscription" reaches Billing & plan, and nothing else', async () => {
+      await search('subscription');
 
-      expect(await screen.findByText('Billing')).toBeInTheDocument();
+      expect(await screen.findByText('Billing & plan')).toBeInTheDocument();
       expect(screen.queryByText('Profile')).not.toBeInTheDocument();
     });
 
-    it('"invitations" reaches Members', async () => {
-      await search('invitations');
+    it('"invite" reaches Members', async () => {
+      await search('invite');
 
       expect(await screen.findByText('Members')).toBeInTheDocument();
-      expect(screen.queryByText('Billing')).not.toBeInTheDocument();
+      expect(screen.queryByText('Billing & plan')).not.toBeInTheDocument();
     });
 
     it('"theme" reaches the theme commands', async () => {
@@ -292,18 +302,30 @@ describe('CommandPalette', () => {
       expect(screen.queryByText(mode)).not.toBeInTheDocument();
     }
 
-    // Nor does a search reach them: "theme", the rows' own keyword, finds nothing.
+    // Nor does a search reach them: "theme", the rows' own keyword, finds only the
+    // Appearance settings section (its keyword too), never a mode row.
     await user.type(screen.getByPlaceholderText('Search or jump to…'), 'theme');
+    expect(await screen.findByText('Appearance')).toBeInTheDocument();
+    for (const mode of ['Light mode', 'Dark mode', 'System theme']) {
+      expect(screen.queryByText(mode)).not.toBeInTheDocument();
+    }
+    expect(screen.queryByText('Theme')).not.toBeInTheDocument();
+  });
+
+  it('says so when nothing answers the search', async () => {
+    const user = userEvent.setup();
+    renderWithProviders(<CommandPalette />);
+
+    await user.type(await screen.findByPlaceholderText('Search or jump to…'), 'zzzq');
     expect(await screen.findByTestId('command-palette-empty')).toHaveTextContent(
       'No results found.',
     );
-    expect(screen.queryByText('Dark mode')).not.toBeInTheDocument();
   });
 
   it('renders nothing when closed', () => {
     useUIStore.setState({ commandPaletteOpen: false });
     renderWithProviders(<CommandPalette />);
-    expect(screen.queryByText('User settings')).not.toBeInTheDocument();
+    expect(screen.queryByText('Your settings')).not.toBeInTheDocument();
   });
 
   describe('SHELL-7 — closing the palette hands focus back', () => {
@@ -389,7 +411,7 @@ describe('CommandPalette', () => {
       // personal workspace has no organization, so the picker is where it lands.
       await waitFor(() => expect(switchToPersonalMock).toHaveBeenCalledTimes(1));
       await waitFor(() =>
-        expect(navigateMock).toHaveBeenCalledWith({ to: '/organization' }),
+        expect(navigateMock).toHaveBeenCalledWith({ to: '/workspaces' }),
       );
     });
 
@@ -400,7 +422,7 @@ describe('CommandPalette', () => {
       });
       renderWithProviders(<CommandPalette />);
 
-      await screen.findByText('User settings');
+      await screen.findByText('Your settings');
       expect(screen.queryByText(/Ada Lovelace/)).not.toBeInTheDocument();
     });
 
@@ -462,7 +484,7 @@ describe('CommandPalette', () => {
 
       expect(switchToPersonalMock).not.toHaveBeenCalled();
       expect(navigateMock).not.toHaveBeenCalledWith(
-        expect.objectContaining({ to: '/organization' }),
+        expect.objectContaining({ to: '/workspaces' }),
       );
     });
 
@@ -480,7 +502,7 @@ describe('CommandPalette', () => {
       });
       renderWithProviders(<CommandPalette />);
 
-      await screen.findByText('User settings');
+      await screen.findByText('Your settings');
       expect(screen.queryByText(/Acme Inc\./)).not.toBeInTheDocument();
     });
 

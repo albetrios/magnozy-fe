@@ -43,7 +43,7 @@ describe('EmailVerificationBanner', () => {
     const user = userEvent.setup();
 
     render(<EmailVerificationBanner />);
-    // The shell's system-notice pill (`shell.md:63`) — its one shape.
+    // The shell's night notice card (`NoticePill`, H:8090) — its one shape.
     expect(screen.getByTestId('email-verify-banner')).toHaveAttribute(
       'data-slot',
       'notice-pill',
@@ -51,6 +51,20 @@ describe('EmailVerificationBanner', () => {
 
     await user.click(screen.getByTestId('email-verify-resend'));
     await waitFor(() => expect(sendCodeMock).toHaveBeenCalledWith('user@example.com'));
+  });
+
+  it('is the prototype notice card: "Confirm <email>", the alerts line, and a dismiss ×', async () => {
+    useMeContextMock.mockReturnValue(ctx(false, 'nora@studio.com'));
+    const user = userEvent.setup();
+    const { container } = render(<EmailVerificationBanner />);
+    const notice = screen.getByTestId('email-verify-banner');
+    expect(notice).toHaveTextContent('Confirm nora@studio.com');
+    expect(notice).toHaveTextContent(
+      'We sent you a link. Confirm it to get alerts when an automation needs you.',
+    );
+    expect(screen.getByTestId('email-verify-resend')).toHaveTextContent('Resend');
+    await user.click(screen.getByRole('button', { name: 'Dismiss notice' }));
+    expect(container).toBeEmptyDOMElement();
   });
 
   it('reports a failed me/context rather than rendering nothing (X-1)', () => {

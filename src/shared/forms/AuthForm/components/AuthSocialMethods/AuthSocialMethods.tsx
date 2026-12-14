@@ -38,13 +38,20 @@ export function AuthSocialMethods({
   const { t } = useTranslation(AUTH_NS);
 
   return (
-    <div className="flex flex-col gap-2" data-testid={AUTH_FORM_TEST_IDS.socialMethods}>
+    <div className="flex flex-col gap-2.5" data-testid={AUTH_FORM_TEST_IDS.socialMethods}>
       {providers.map((provider) => (
         <AuthMethodButton
           key={provider}
           target={{ method: 'oauth', provider }}
           pending={pending}
-          icon={<ProviderIcon provider={provider} />}
+          icon={
+            <span
+              aria-hidden="true"
+              className="bg-background border-border grid size-7 place-items-center rounded-sm border"
+            >
+              <ProviderIcon provider={provider} />
+            </span>
+          }
           label={t(AUTH_KEYS.auth.continueWithProvider, {
             provider: t(AUTH_KEYS.login.oauth.providerKey(provider)),
           })}
@@ -58,7 +65,14 @@ export function AuthSocialMethods({
         <AuthMethodButton
           target={{ method: 'passkey' }}
           pending={pending}
-          icon={<Fingerprint className="size-4" data-icon="" />}
+          icon={
+            <span
+              aria-hidden="true"
+              className="bg-tone-butter text-tone-butter-foreground grid size-7 place-items-center rounded-sm"
+            >
+              <Fingerprint className="size-4.25" data-icon="" />
+            </span>
+          }
           label={t(AUTH_KEYS.auth.continueWithPasskey)}
           onClick={onPasskey}
           testId={passkeyTestId}

@@ -11,7 +11,7 @@ fonts/brand. Craft is elevated inside those rails, never around them.
 ## 1. Point of view
 
 This product is a **quiet, neutral control surface.** It wears one look — the
-launch's Meepzo Zinc Pastel (`meepzo-zinc-pastel`) — in light or dark: monochrome
+launch's Meepzo Aubergine Pastel (`meepzo-aubergine-pastel`) — in light or dark: aubergine
 and content-first, so the chrome recedes and data and actions lead. The mode is the
 user's; the look is not (the Appearance studio that varied it is retired).
 
@@ -35,14 +35,14 @@ feel calm, legible, and intentional?_
 
 ## 2. Typography
 
-A single, highly-legible sans carries the product; hierarchy comes from **size,
-weight, and colour**, not from many typefaces.
+A characterful display face for headings over a calm, highly-legible text face;
+hierarchy comes from **size, weight, and colour**, not from many typefaces.
 
-| Role      | Token            | Default        | Use                                                        |
-| --------- | ---------------- | -------------- | ---------------------------------------------------------- |
-| Body / UI | `--font-sans`    | Inter          | Everything by default                                      |
-| Headings  | `--font-heading` | Inter          | `h1`–`h6` (its own token, so a theme can split it)         |
-| Mono      | `--font-mono`    | JetBrains Mono | Code, IDs, keys, tabular figures (fixed stack in `@theme`) |
+| Role      | Token            | Default             | Use                                                |
+| --------- | ---------------- | ------------------- | -------------------------------------------------- |
+| Body / UI | `--font-sans`    | Hanken Grotesk      | Everything by default                              |
+| Headings  | `--font-heading` | Bricolage Grotesque | `h1`–`h6` (its own token, so a theme can split it) |
+| Mono      | `--font-mono`    | DM Mono             | Numbers, meta, IDs, keys (fixed stack in `@theme`) |
 
 Principles:
 
@@ -58,9 +58,10 @@ Principles:
 - **Minimum readable size.** Product UI labels and hints use at least `text-xs`
   (12px). Sub-12px arbitrary sizes are for decorative meta only — not dashboard
   stats, quick actions, or form labels.
-- **Fonts never come from a CDN.** The CSP is `font-src 'self'`: Inter (400–700)
-  and JetBrains Mono (400–500) are self-hosted from `@fontsource` — Latin subsets
-  only, declared in `src/index.css`.
+- **Fonts never come from a CDN.** The CSP is `font-src 'self'`: Bricolage
+  Grotesque (variable, opsz × wght), Hanken Grotesk (variable wght) and DM Mono
+  (400–500) are self-hosted from `@fontsource` — Latin + Latin-ext subsets only,
+  declared in `src/index.css`.
 
 ## 3. Colour
 
@@ -74,7 +75,7 @@ and dark-mode variants stay balanced.
   on `bg-card`, `text-popover-foreground` on popovers, etc. Custom markup on
   cards must use the paired token — not `text-foreground` by default.
 - **One accent.** `primary` (with `ring` + `sidebar-primary`) is the single brand
-  hue — in the one look, its zinc ink. Dominant-neutral-plus-one-accent beats an
+  hue — in the one look, its aubergine ink. Dominant-neutral-plus-one-accent beats an
   evenly-distributed rainbow every time.
 - **Semantic state.** `success` (green), `warning` (amber), `info` (blue),
   `destructive` (red) each ship a `*-foreground` pair and are tuned per mode. Use
@@ -344,7 +345,7 @@ Motion is **subtle, fast, and purposeful** — it orients, it doesn't perform.
 The neutral foundation exists so the app could flex without breaking — and it
 did, through an Appearance studio and a Shuffle that rolled whole looks. Both are
 retired: the design has no theme studio, so the app wears one look,
-`meepzo-zinc-pastel`, and the user picks only the mode (Light · Dark · System),
+`meepzo-aubergine-pastel`, and the user picks only the mode (Light · Dark · System),
 from the Account menu's pills or the Appearance drawer's Mode card. The drawer
 keeps the device's language, text direction, date-time and number preferences.
 

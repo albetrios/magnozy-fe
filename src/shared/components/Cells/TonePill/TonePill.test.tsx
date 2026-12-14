@@ -65,8 +65,19 @@ describe('TonePill', () => {
     const [dot, icon] = Array.from(
       container.querySelectorAll('[data-slot="pill"] > [aria-hidden="true"]'),
     );
-    expect(dot).toHaveClass('bg-current', 'size-1.5');
+    // The 24px status chip's dot is the design's 8px one.
+    expect(dot).toHaveClass('bg-current', 'size-2');
     expect(icon?.querySelector('svg')).not.toBeNull();
+  });
+
+  it('is the design’s status chip at the default size: bold, with an ink edge', () => {
+    render(<TonePill tone="mint">Live</TonePill>);
+    expect(screen.getByText('Live').parentElement).toHaveClass(
+      'h-6',
+      'font-bold',
+      'border',
+      'border-foreground/16',
+    );
   });
 
   it('draws the dot in the tone’s dot colour when asked (the status pills)', () => {
@@ -111,5 +122,15 @@ describe('TonePill', () => {
     );
     expect(screen.getByText('Consultation follow-up')).toHaveClass('min-w-0', 'truncate');
     expect(pill('Consultation follow-up')).toHaveClass('max-w-full', 'min-w-0');
+  });
+
+  it('draws a draft as a hollow ink ring when dot is ring', () => {
+    render(
+      <TonePill tone="lavender" dot="ring">
+        Draft
+      </TonePill>,
+    );
+    const dot = pill('Draft').querySelector('[aria-hidden="true"]');
+    expect(dot).toHaveClass('border-current', 'bg-transparent', 'size-2');
   });
 });

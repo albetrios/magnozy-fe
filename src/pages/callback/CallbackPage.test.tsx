@@ -145,7 +145,7 @@ describe('CallbackPage', () => {
     expect(establishSessionMock).toHaveBeenCalledTimes(1);
   });
 
-  it('hands off to /mfa when the exchange reports a second factor is required', async () => {
+  it('hands off to two-factor when the exchange reports a second factor is required', async () => {
     arrangeProviderReturn();
     vi.spyOn(authApi, 'oauthCallback').mockRejectedValue(
       new MfaRequiredError('mfa-session-token'),
@@ -159,7 +159,7 @@ describe('CallbackPage', () => {
     expect(establishSessionMock).not.toHaveBeenCalled();
   });
 
-  it('skips auto-Google and bails to /login when the exchange fails', async () => {
+  it('skips auto-Google and bails to the error screen when the exchange fails', async () => {
     arrangeProviderReturn();
     vi.spyOn(authApi, 'oauthCallback').mockRejectedValue(new Error('state expired'));
 
@@ -246,7 +246,7 @@ describe('CallbackPage', () => {
 // that Google/GitHub had failed, and retried the same broken flow. Nothing was
 // recorded either — the funnel only ever saw the two success events.
 describe('CallbackPage failure reporting (CB-1)', () => {
-  it('surfaces the failure and records it when the code exchange fails', async () => {
+  it('records a failed code exchange and lands on the sign-in error screen', async () => {
     routeParamsHolder.value = { provider: 'google' };
     window.history.pushState({}, '', `/callback/google?code=abc&state=${TEST_STATE}`);
     vi.spyOn(authApi, 'oauthCallback').mockRejectedValue(
@@ -255,68 +255,66 @@ describe('CallbackPage failure reporting (CB-1)', () => {
 
     renderWithProviders(<CallbackPage />);
 
-    await waitFor(() => expect(notifyErrorMock).toHaveBeenCalledTimes(1));
-    expect(String(notifyErrorMock.mock.calls[0]?.[0])).toMatch(/token exchange failed/i);
-    expect(captureAnalyticsMock).toHaveBeenCalledWith('auth_oauth_failed', {
-      provider: 'google',
-    });
-    // ...and the login screen is told why, so it can say so in its own banner.
     await waitFor(() =>
       expect(navigateMock).toHaveBeenCalledWith({
-        to: '/login',
-        search: { error: 'oauth_failed' },
+        to: '/auth/callback-error',
+        search: { reason: 'server_error' },
         replace: true,
       }),
     );
-  });
-
-  // A direct visit or a provider denial from a browser with no session hint has
-  // nothing to restore: the refresh could only answer 401, and the browser logs
-  // that failed request as a console error (Lighthouse best-practices on
-  // /callback/google). The failure is reported exactly as that 401 was — without
-  // the round trip.
-  it.each([
-    ['a direct visit', '/callback/google'],
-    ['a provider denial', `/callback/google?error=access_denied&state=${TEST_STATE}`],
-  ])(
-    'fails %s with no session hint to /login without asking the server',
-    async (_case, url) => {
-      routeParamsHolder.value = { provider: 'google' };
-      window.history.pushState({}, '', url);
-      hasSessionHintMock.mockReturnValue(false);
-      const oauthCallbackSpy = vi.spyOn(authApi, 'oauthCallback');
-
-      renderWithProviders(<CallbackPage />);
-
-      await waitFor(() =>
-        expect(navigateMock).toHaveBeenCalledWith({
-          to: '/login',
-          search: { error: 'oauth_failed' },
-          replace: true,
-        }),
-      );
-      expect(silentRefreshMock).not.toHaveBeenCalled();
-      expect(oauthCallbackSpy).not.toHaveBeenCalled();
-      expect(notifyErrorMock).toHaveBeenCalledTimes(1);
-      expect(String(notifyErrorMock.mock.calls[0]?.[0])).toMatch(/didn.t complete/i);
-      expect(captureAnalyticsMock).toHaveBeenCalledWith('auth_oauth_failed', {
-        provider: 'google',
-      });
-      expect(skipAutoGoogleSignInMock).toHaveBeenCalledTimes(1);
-    },
-  );
-
-  it('reports a failed silent refresh the same way', async () => {
-    routeParamsHolder.value = { provider: 'google' };
-    window.history.pushState({}, '', '/callback/google');
-    silentRefreshMock.mockRejectedValueOnce(new Error('No session'));
-
-    renderWithProviders(<CallbackPage />);
-
-    await waitFor(() => expect(notifyErrorMock).toHaveBeenCalledTimes(1));
     expect(captureAnalyticsMock).toHaveBeenCalledWith('auth_oauth_failed', {
       provider: 'google',
     });
+    // The error screen says it in full — no toast on top of it.
+    expect(notifyErrorMock).not.toHaveBeenCalled();
+  });
+
+  // A provider denial from a browser with no session hint has nothing to
+  // restore: the refresh could only answer 401, and the browser logs that failed
+  // request as a console error (Lighthouse best-practices on /callback/google).
+  it('sends a provider denial to the error screen without asking the server', async () => {
+    routeParamsHolder.value = { provider: 'google' };
+    window.history.pushState(
+      {},
+      '',
+      `/callback/google?error=access_denied&state=${TEST_STATE}`,
+    );
+    hasSessionHintMock.mockReturnValue(false);
+    const oauthCallbackSpy = vi.spyOn(authApi, 'oauthCallback');
+
+    renderWithProviders(<CallbackPage />);
+
+    await waitFor(() =>
+      expect(navigateMock).toHaveBeenCalledWith({
+        to: '/auth/callback-error',
+        search: { reason: 'access_denied' },
+        replace: true,
+      }),
+    );
+    expect(silentRefreshMock).not.toHaveBeenCalled();
+    expect(oauthCallbackSpy).not.toHaveBeenCalled();
+    expect(captureAnalyticsMock).toHaveBeenCalledWith('auth_oauth_failed', {
+      provider: 'google',
+    });
+    expect(skipAutoGoogleSignInMock).toHaveBeenCalledTimes(1);
+  });
+
+  it('sends a bare visit with nothing to restore back to /login quietly', async () => {
+    routeParamsHolder.value = { provider: 'google' };
+    window.history.pushState({}, '', '/callback/google');
+    hasSessionHintMock.mockReturnValue(false);
+
+    renderWithProviders(<CallbackPage />);
+
+    await waitFor(() =>
+      expect(navigateMock).toHaveBeenCalledWith({ to: '/login', replace: true }),
+    );
+    expect(silentRefreshMock).not.toHaveBeenCalled();
+    expect(notifyErrorMock).not.toHaveBeenCalled();
+    expect(captureAnalyticsMock).not.toHaveBeenCalledWith(
+      'auth_oauth_failed',
+      expect.anything(),
+    );
   });
 
   // Regression (CB-2): the exchange used to run with no cancellation, so a user
@@ -364,5 +362,40 @@ describe('CallbackPage failure reporting (CB-1)', () => {
       'auth_oauth_failed',
       expect.anything(),
     );
+  });
+
+  it('forwards a Meta connect answer to the sheet this tab stashed', async () => {
+    routeParamsHolder.value = { provider: 'meta' };
+    window.sessionStorage.setItem(
+      'meepzo-channel-connect-return',
+      JSON.stringify({
+        organizationSlug: 'acme',
+        returnTo: '/organization/acme/connect?stage=grant',
+        kind: 'connect',
+      }),
+    );
+    window.history.pushState({}, '', `/callback/meta?code=meta-code&state=${TEST_STATE}`);
+    renderWithProviders(<CallbackPage />);
+    await waitFor(() =>
+      expect(navigateMock).toHaveBeenCalledWith({
+        href: `/organization/acme/connect?stage=grant&code=meta-code&state=${TEST_STATE}`,
+        replace: true,
+      }),
+    );
+    expect(screen.queryByTestId('callback-other-browser')).not.toBeInTheDocument();
+  });
+
+  it('asks for a sign-in when Meta answers in a browser that never started a connect', async () => {
+    routeParamsHolder.value = { provider: 'meta' };
+    window.sessionStorage.clear();
+    window.history.pushState({}, '', `/callback/meta?code=meta-code&state=${TEST_STATE}`);
+    renderWithProviders(<CallbackPage />);
+    expect(await screen.findByTestId('callback-other-browser')).toHaveTextContent(
+      'Instagram said yes. Sign in to finish connecting.',
+    );
+    expect(screen.getByTestId('callback-other-browser-sign-in')).toHaveTextContent(
+      'Sign in to meepzo',
+    );
+    expect(navigateMock).not.toHaveBeenCalled();
   });
 });

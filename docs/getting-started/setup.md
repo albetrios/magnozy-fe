@@ -87,6 +87,23 @@ pnpm dev
 
 The app runs at **http://localhost:5173**. API calls go to **meepzo-be** on `:3000` via the Vite proxy — start meepzo-be before exercising auth, onboarding, or org flows.
 
+### Demo data without Instagram (`pnpm seed:demo`)
+
+To see every screen with realistic data and no real Instagram connection, seed a demo workspace into meepzo-be's **local** Postgres:
+
+```bash
+# in meepzo-be, once
+pnpm db:seed:full
+BULK_PROFILE=demo BULK_ORGS=3 pnpm db:seed:bulk
+# here
+pnpm seed:demo
+```
+
+It takes the bulk organization that has the stand-in Instagram account, makes `demo@example.com` its owner (Admin), renames it **Studio Collective** (slug `studio-collective` when that slug is free — the script prints the slug it kept), and fills it in: a healthy `@studio.collective` account, 25 contacts with tags, custom property values and saved segments, 10 inbox conversations, a sent broadcast with recipients plus a scheduled and a draft one, automation run counts, and two named teammates (Admin, Editor) next to the pending invitations. Then sign in as `demo@example.com` (the email code is echoed when meepzo-be runs with `TEST_MODE=true`) and open `/<slug>`.
+
+- **Idempotent:** fixed ids and guarded updates in one transaction — a second run changes nothing.
+- **Local only:** reads `DATABASE_URL` (else `E2E_DATABASE_URL`, else the compose default `postgresql://meepzo:meepzo@localhost:5432/meepzo`) and refuses any host but `localhost`. Script: [`tooling/dev/seed-demo.mjs`](../../tooling/dev/seed-demo.mjs).
+
 ---
 
 ## 4. Cursor MCP (local setup)

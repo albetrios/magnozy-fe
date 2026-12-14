@@ -110,6 +110,31 @@ describe('production i18n resource boundaries', () => {
       await server.close();
     }
   });
+
+  it('cuts `settings.json?shell` to the first-paint slice, not every panel', async () => {
+    const server = await createServer({
+      configFile: false,
+      envFile: false,
+      cacheDir: POLICY_CACHE_DIR,
+      plugins: [i18nBuild({ modeFlag: 'multi' })],
+      server: { middlewareMode: true, watch: null },
+    });
+    try {
+      const shell = await server.ssrLoadModule(
+        resolve('src/locales/en/settings.json') + '?shell',
+      );
+      const settings = JSON.parse(
+        readFileSync(resolve('src/locales/en/settings.json'), 'utf8'),
+      );
+      expect(shell.default).toEqual({
+        dialog: settings.dialog,
+        nav: settings.nav,
+        panels: { appearance: settings.panels.appearance },
+      });
+    } finally {
+      await server.close();
+    }
+  });
 });
 
 /**
@@ -175,7 +200,7 @@ describe('dev server: a locale edit reaches the page without a restart', () => {
     const single = i18nBuild({ modeFlag: 'single', localeFlag: 'en-US' });
     const loaded = [NAMESPACE_ID('app'), RESOURCE_ID];
     for (const file of [
-      resolve('src/pages/organization/$organizationSlug/dashboard/DashboardPage.tsx'),
+      resolve('src/pages/organization/$organizationSlug/automations/AutomationsPage.tsx'),
       resolve('src/locales/de/app.json'),
     ]) {
       const { result, environment } = await hotUpdate(single, file, loaded);

@@ -259,9 +259,21 @@
     "sayHint": "Dites « point », « virgule », « à la ligne » ou « efface ça »"
   },
   "sections": {
-    "dashboard": {
-      "label": "Tableau de bord",
-      "description": "Rien pour l'instant. La vue d'ensemble de votre organisation apparaîtra ici."
+    "automations": {
+      "label": "Automatisations",
+      "description": "Réponses et parcours qui tournent tout seuls."
+    },
+    "inbox": {
+      "label": "Boîte de réception",
+      "description": "Les conversations avec votre audience."
+    },
+    "audience": {
+      "label": "Audience",
+      "description": "Toutes les personnes qui vous ont écrit."
+    },
+    "broadcasts": {
+      "label": "Diffusions",
+      "description": "Des messages envoyés à beaucoup de personnes à la fois."
     }
   }
 }

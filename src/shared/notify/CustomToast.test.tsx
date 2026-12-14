@@ -9,13 +9,13 @@ vi.mock('sonner', () => ({ toast: { dismiss: dismissMock } }));
 import { CustomToast } from './CustomToast.tsx';
 
 describe('CustomToast', () => {
-  it('draws the design bar: the title and description, no icon, no ×', async () => {
+  it('draws the design toast: the title and description, no icon, no ×', async () => {
     const { container } = render(
       <CustomToast id="t1" type="success" title="Saved" description="All good" />,
     );
     const el = screen.getByTestId('app-toast');
     expect(el).toHaveTextContent('Saved · All good');
-    expect(el).toHaveClass('bg-primary', 'text-primary-foreground');
+    expect(el).toHaveClass('bg-card', 'text-card-foreground', 'rounded-md');
     expect(el.querySelector('svg')).toBeNull();
     expect(screen.queryByTestId('toast-dismiss')).toBeNull();
     expect(await axe(container)).toHaveNoViolations();

@@ -53,8 +53,8 @@ function HeaderCell<TData extends RowData>({
 }
 
 /**
- * The header row (H:677–679): outside the scroller so it never scrolls away,
- * `bg-canvas`, 11px/600 uppercase — the tri-state "Select all", the kept
+ * The header row (H:5970–5971): outside the scroller so it never scrolls away,
+ * on the plain card (no band of its own), 44px, DM Mono 10.5px/500 uppercase at .08em — the tri-state "Select all", the kept
  * columns and an unlabelled actions column. It follows the body sideways
  * through `headerRef` when every column shows.
  */
@@ -78,14 +78,14 @@ export function DataTableHeaderRow<TData extends RowData>({
     <div // NOSONAR(S6819): grid/flex ARIA table, see the note in DataTable.tsx
       ref={headerRef}
       role="rowgroup"
-      className="bg-canvas flex-none [scrollbar-gutter:stable] overflow-hidden border-b"
+      className="flex-none [scrollbar-gutter:stable] overflow-hidden border-b"
     >
       <div // NOSONAR(S6819): grid/flex ARIA table, see the note in DataTable.tsx
         role="row"
         tabIndex={-1}
         aria-rowindex={1}
         data-testid={TABLE_TEST_IDS.header(prefix)}
-        className="group/row text-micro text-muted-foreground grid min-w-(--dt-min-w) grid-cols-(--dt-cols) items-center gap-[var(--dt-gap,0.75rem)] px-(--table-pad-x) font-semibold tracking-[0.03em] uppercase"
+        className="group/row text-muted-foreground grid min-h-11 min-w-(--dt-min-w) grid-cols-(--dt-cols) items-center gap-[var(--dt-gap,0.75rem)] px-(--table-pad-x) font-mono text-[0.65625rem] font-medium tracking-[0.08em] uppercase"
       >
         {selection.enabled ? (
           <div // NOSONAR(S6819): grid/flex ARIA table, see the note in DataTable.tsx

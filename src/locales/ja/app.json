@@ -255,9 +255,21 @@
     "sayHint": "「句点」「読点」「改行」「今のを消して」と言えます"
   },
   "sections": {
-    "dashboard": {
-      "label": "ダッシュボード",
-      "description": "まだ何もありません。組織の概要はここに表示されます。"
+    "automations": {
+      "label": "自動化",
+      "description": "自動で動く返信とフロー。"
+    },
+    "inbox": {
+      "label": "受信箱",
+      "description": "オーディエンスとの会話。"
+    },
+    "audience": {
+      "label": "オーディエンス",
+      "description": "あなたとやり取りしたすべての人。"
+    },
+    "broadcasts": {
+      "label": "一斉配信",
+      "description": "多くの人に一度に送るメッセージ。"
     }
   }
 }

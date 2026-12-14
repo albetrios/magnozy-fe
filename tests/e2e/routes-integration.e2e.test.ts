@@ -27,10 +27,10 @@ test.describe('Live routes integration', () => {
       await expectAuthScreenReady(page);
     });
 
-    test('MFA page shows session-expired state without a handoff token', async ({
+    test('two-factor page shows session-expired state without a handoff token', async ({
       page,
     }) => {
-      await gotoApp(page, '/mfa');
+      await gotoApp(page, '/login/two-factor');
       await expect(page.getByTestId('mfa-page')).toBeVisible({ timeout: 15000 });
       await expect(page.getByTestId('mfa-form')).toBeVisible();
       await expect(page.getByRole('heading', { name: /session expired/i })).toBeVisible();
@@ -42,34 +42,30 @@ test.describe('Live routes integration', () => {
       await expectLoginFormReady(page);
     });
 
-    test('accept-invite sends a guest to sign-in with the invite as the redirect', async ({
+    test('the invitation page renders for a guest, the old URL redirecting to it (D10)', async ({
       page,
     }) => {
-      // Not a public page any more (INV-4): the accept needs a session whose email
-      // matches the invite, so the guard asks for one before the page renders. The
-      // single-use token never rides in the redirect: it waits in the tab's
-      // sessionStorage (E-5).
+      // Public since the launch (workspace-invitation.md): a guest sees the card. The
+      // single-use token is scrubbed from the address bar once read.
       await gotoApp(page, '/accept-invite/inv_expired?token=tok_e2e_guest');
-      await expect(page).toHaveURL(/\/login\?redirect=/, { timeout: 10000 });
-      const redirect = new URL(page.url()).searchParams.get('redirect') ?? '';
-      expect(redirect).toContain('/accept-invite/inv_expired');
-      expect(page.url()).not.toContain('tok_e2e_guest');
-      expect(
-        await page.evaluate(() => sessionStorage.getItem('meepzo:accept-invite-token')),
-      ).toContain('tok_e2e_guest');
-      await expectLoginFormReady(page);
+      await expect(page).toHaveURL(/\/invite\/inv_expired/, { timeout: 10000 });
+      await expect(page.getByTestId('accept-invite-page')).toBeVisible({
+        timeout: 15000,
+      });
+      await expect(page.getByTestId('accept-invite-card')).toHaveAttribute(
+        'data-view',
+        'revoked',
+        { timeout: 15000 },
+      );
+      await expect.poll(() => page.url()).not.toContain('tok_e2e_guest');
     });
 
-    test('unauthorized page renders without auth', async ({ page }) => {
+    test('the old /unauthorized URL sends a guest on to sign in (D10)', async ({
+      page,
+    }) => {
       await gotoApp(page, '/unauthorized');
-      await expect(page.getByTestId('unauthorized-page')).toBeVisible({ timeout: 15000 });
-      // The status is a pill inside the page's one h1, before its title (L-65a).
-      await expect(
-        page.getByRole('heading', {
-          level: 1,
-          name: /^Error 403\s*This page isn’t open to your role$/,
-        }),
-      ).toBeVisible();
+      await expect(page).toHaveURL(/\/login/, { timeout: 10000 });
+      await expectLoginFormReady(page);
     });
 
     test('the document title is composed from the route manifest', async ({ page }) => {
@@ -79,10 +75,14 @@ test.describe('Live routes integration', () => {
       await expect(page).toHaveTitle(new RegExp(`· ${APP_TITLE}$`));
     });
 
-    test('OAuth callback with an error query returns to login', async ({ page }) => {
+    test('OAuth callback with an error query lands on the sign-in error page', async ({
+      page,
+    }) => {
       await gotoApp(page, '/callback/google?error=access_denied');
-      await expect(page).toHaveURL(/\/login/, { timeout: 10000 });
-      await expectLoginFormReady(page);
+      await expect(page).toHaveURL(/\/auth\/callback-error\?reason=access_denied/, {
+        timeout: 10000,
+      });
+      await expect(page.getByTestId('callback-error-page')).toBeVisible();
     });
   });
 
@@ -90,8 +90,8 @@ test.describe('Live routes integration', () => {
     const protectedPaths = [
       '/',
       '/onboarding',
-      '/organization',
-      '/organization/acme/dashboard',
+      '/workspaces',
+      '/organization/acme/automations',
     ] as const;
 
     for (const path of protectedPaths) {
@@ -116,33 +116,35 @@ test.describe('Live routes integration', () => {
       );
     });
 
-    test('email-code sign-in lands on the Dashboard with the app shell', async ({
+    test('email-code sign-in lands on Automations with the app shell', async ({
       page,
     }) => {
       await registerNewUserAndGoToDashboard(page);
       await expectAppHeaderReady(page);
       await expect(page.getByTestId('app-layout')).toBeVisible();
-      await expect(page.getByTestId('dashboard-page')).toBeVisible();
+      await expect(page.getByTestId('automations-page')).toBeVisible();
     });
 
-    test('the root resolver lands on the Dashboard', async ({ page }) => {
+    test('the root resolver lands on Automations', async ({ page }) => {
       await registerNewUserAndGoToDashboard(page);
 
       await navigateAuthenticated(page, '/');
-      await expect(page).toHaveURL(/\/organization\/[^/]+\/dashboard/, {
+      await expect(page).toHaveURL(/\/organization\/[^/]+\/automations/, {
         timeout: 10000,
       });
-      await expect(page.getByTestId('dashboard-page')).toBeVisible({ timeout: 10000 });
+      await expect(page.getByTestId('automations-page')).toBeVisible({ timeout: 10000 });
     });
 
-    test('the organization picker opens for a provisioned member', async ({ page }) => {
+    test('the workspace picker opens for a provisioned member (and the old URL leads there)', async ({
+      page,
+    }) => {
       await registerNewUserAndGoToDashboard(page);
       await navigateAuthenticated(page, '/organization');
-      await expect(page).toHaveURL(/\/organization(?:[?#]|$)/, { timeout: 10000 });
+      await expect(page).toHaveURL(/\/workspaces(?:[?#]|$)/, { timeout: 10000 });
       await expect(page.getByTestId('organization-page')).toBeVisible();
     });
 
-    test('settings hash modal opens over the Dashboard and closes with Escape', async ({
+    test('settings hash modal opens over Automations and closes with Escape', async ({
       page,
     }) => {
       await registerNewUserAndGoToDashboard(page);
@@ -158,7 +160,7 @@ test.describe('Live routes integration', () => {
       await registerNewUserAndGoToDashboard(page);
       await navigateAuthenticated(page, '/onboarding');
       await expect(page).not.toHaveURL(/\/onboarding/, { timeout: 10000 });
-      await expect(page.getByTestId('dashboard-page')).toBeVisible();
+      await expect(page.getByTestId('automations-page')).toBeVisible();
     });
 
     test('404 while authenticated still renders not-found', async ({ page }) => {
@@ -167,11 +169,11 @@ test.describe('Live routes integration', () => {
       await expect(page.getByTestId('not-found-page')).toBeVisible({ timeout: 5000 });
     });
 
-    test('API session hydrate via refresh cookie resolves `/` to the Dashboard', async ({
+    test('API session hydrate via refresh cookie resolves `/` to Automations', async ({
       page,
     }) => {
       await authenticateViaEmailCodeAndLand(page);
-      await expect(page.getByTestId('dashboard-page')).toBeVisible();
+      await expect(page.getByTestId('automations-page')).toBeVisible();
     });
 
     test('logout returns to login', async ({ page }) => {

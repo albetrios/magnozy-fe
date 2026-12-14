@@ -1,7 +1,7 @@
 # Preset product-design rules
 
 > **Status (2026-10, L-65):** the Appearance studio and Shuffle are retired. The app
-> wears one look, `meepzo-zinc-pastel`, at the launch's default for every axis
+> wears one look, `meepzo-aubergine-pastel`, at the launch's default for every axis
 > ([theming.md](theming.md) → _The axes, at the launch's defaults_). These floors still
 > bind that look — and any future one; the per-axis option ranges below describe the
 > catalogs the studio offered, kept as the reasoning behind the defaults.
@@ -206,7 +206,7 @@ interactive control. Do not `outline-none` without a replacement ring/underline.
 ### Typography / fonts (`bodyFontId`, `headingFontId`)
 
 **Rule TY-1 — Same-origin fonts only** (`font-src 'self'`). Use the `GENERATED_FONTS`
-catalog only: self-hosted Inter, or a web-safe system stack — never a font CDN.
+catalog only: self-hosted fontsource faces, or a web-safe system stack — never a font CDN.
 
 **Rule TY-2 — Max two roles:** body (`--font-sans`) + heading (`--font-heading`).
 Mono is fixed for code.

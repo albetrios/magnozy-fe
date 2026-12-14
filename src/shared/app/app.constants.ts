@@ -6,9 +6,21 @@ export const APP_NS = I18N_NAMESPACES.app;
 /** Keys in the `app` namespace. */
 export const APP_KEYS = {
   sections: {
-    dashboard: {
-      label: 'sections.dashboard.label',
-      description: 'sections.dashboard.description',
+    automations: {
+      label: 'sections.automations.label',
+      description: 'sections.automations.description',
+    },
+    inbox: {
+      label: 'sections.inbox.label',
+      description: 'sections.inbox.description',
+    },
+    audience: {
+      label: 'sections.audience.label',
+      description: 'sections.audience.description',
+    },
+    broadcasts: {
+      label: 'sections.broadcasts.label',
+      description: 'sections.broadcasts.description',
     },
   },
   clock: {

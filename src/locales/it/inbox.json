@@ -1,0 +1,135 @@
+{
+  "title": "Inbox",
+  "toolbar": {
+    "label": "Inbox tools",
+    "filterAria": "Conversation filter",
+    "filterMenu": "Filter conversations",
+    "clearFilter": "Clear conversation filter, show all",
+    "searchLabel": "Search conversations",
+    "searchPlaceholder": "Search name",
+    "clearSearch": "Clear search"
+  },
+  "filters": {
+    "all": "All",
+    "unassigned": "Unassigned",
+    "mine": "Mine",
+    "unread": "Unread"
+  },
+  "list": {
+    "label": "Conversations",
+    "you": "You",
+    "teammate": "A teammate",
+    "instagramApp": "Instagram app",
+    "unassigned": "Unassigned",
+    "unread": "Unread",
+    "loadMore": "Load more",
+    "loadError": "Couldn't load conversations. Try again"
+  },
+  "preview": {
+    "you": "You: {{text}}",
+    "teammate": "{{name}}: {{text}}",
+    "product": "{{productWordmark}}: {{text}}",
+    "voice": "Voice message",
+    "attachment": "Sent an attachment",
+    "nothing": "No messages yet"
+  },
+  "empty": {
+    "noneTitle": "All quiet for now",
+    "noneBody": "When someone messages your account, the chat shows up here.",
+    "noneBodyHandle": "Chats appear here once people message {{handle}}.",
+    "listTitle": "All quiet for now",
+    "listBody": "When someone messages your account, the chat shows up here.",
+    "listBodyHandle": "When someone messages {{handle}}, the chat shows up here.",
+    "filteredTitle": "Nothing matches",
+    "filteredBody": "No conversation matches this filter or search.",
+    "showAll": "Show all conversations",
+    "pickTitle": "Pick a conversation",
+    "pickBody": "Read what your automations said, then take the chat to answer it yourself."
+  },
+  "thread": {
+    "windowClosed": "Window closed. You can reply once they message you again.",
+    "back": "Back to conversations",
+    "threadAria": "Conversation with {{handle}}",
+    "logAria": "Messages with {{handle}}",
+    "assignedYou": "Assigned to you",
+    "assignedTo": "Assigned to {{name}}",
+    "assignedApp": "Answered in the Instagram app",
+    "unassigned": "Unassigned",
+    "viewAudience": "View in Audience",
+    "take": "Take",
+    "takeOver": "Take over",
+    "release": "Unassign me",
+    "more": "More actions for this conversation",
+    "menu": "Conversation actions",
+    "loadOlder": "Load older messages",
+    "loadError": "Couldn't load this conversation. Try again",
+    "notFound": "That conversation no longer exists",
+    "markUnread": "Mark as unread"
+  },
+  "message": {
+    "love": "Heart this message",
+    "unlove": "Remove your heart",
+    "sentBy": "Sent by {{name}}",
+    "sentByTeam": "Sent by your team",
+    "automation": "Automation: {{name}}",
+    "automationUnnamed": "Automation",
+    "broadcast": "Broadcast: {{name}}",
+    "broadcastUnnamed": "Broadcast",
+    "app": "Sent from the Instagram app",
+    "removed": "Message removed",
+    "edited": "Edited",
+    "tapped": "Tapped “{{label}}”",
+    "media": "Photo or video",
+    "audio": "Voice message",
+    "file": "File",
+    "storyReply": "Replied to your story",
+    "storyMention": "Mentioned you in their story",
+    "sharedPost": "Shared a post",
+    "referral": "Came from a referral",
+    "sending": "Sending…",
+    "sent": "Sent",
+    "failed": "Not sent",
+    "seen": "Seen",
+    "retry": "Retry"
+  },
+  "composer": {
+    "placeholder": "Reply to {{handle}}",
+    "placeholderClosed": "Waiting for {{handle}} to write again",
+    "send": "Send",
+    "windowOpen": "{{time}} left to reply",
+    "windowTip": "Instagram lets you reply for 24 hours after their last message. Each new message from them restarts the 24 hours.",
+    "windowClosed": "Reply window closed. You can reply when they message you again.",
+    "viewer": "You have view access in {{workspace}}. Viewers can read conversations but can't reply or take them.",
+    "windowOpenLong": "{{time}} left · closes {{day}} {{clock}} · 24h from their last message ({{ago}})",
+    "today": "today",
+    "tomorrow": "tomorrow"
+  },
+  "toast": {
+    "take": "Assigned to you. {{handle}} is in Mine.",
+    "release": "Released. Anyone on the team can take {{handle}}.",
+    "viewerTake": "Viewers can read conversations but can't take them",
+    "empty": "Write a message first",
+    "closed": "You can reply once they message you again",
+    "sent": "Sent to {{handle}}.",
+    "retrying": "Sending again",
+    "markedUnread": "Marked {{handle}} as unread"
+  },
+  "swipe": {
+    "markRead": "Mark read"
+  },
+  "strip": {
+    "label": "Contact details",
+    "notShared": "Not shared",
+    "cameFrom": "Came from {{flow}}",
+    "cameFromFallback": "an automation"
+  },
+  "attach": {
+    "label": "Attach a photo or file",
+    "tooltip": "Attach",
+    "menu": "Attach",
+    "media": "Photo",
+    "file": "File",
+    "wrongType": "Instagram takes PNG or JPEG photos, voice notes (AAC, M4A, WAV) and PDFs.",
+    "tooLarge": "That file is too big — the limit for it is {{size}} MB."
+  }
+}

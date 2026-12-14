@@ -22,118 +22,101 @@
    light OS lost them). */
 @custom-variant dark (&:where(.dark, .dark *));
 
-/* ── Fonts: Inter + JetBrains Mono, self-hosted ──
+/* ── Fonts: Bricolage Grotesque + Hanken Grotesk + DM Mono, self-hosted ──
    The CSP is `font-src 'self'`, so a font CDN can't load: the faces ship from
    @fontsource as same-origin hashed assets (`assetsInlineLimit: 0` keeps them
-   out of `data:` URIs; the service worker precaches `*.woff2`). Only the weights
-   the product draws (Inter 400–700, Mono 400–500) and only the Latin subsets:
-   `latin` covers the Latin UI locales, `latin-ext` carries ₹ (U+20B9) — Mono
-   sets ids, keys and kbd hints, so it ships `latin` alone. Arabic,
-   Devanagari and CJK text falls back to the system stack in `--font-sans`.
-   Unicode ranges are fontsource's own — the per-subset CSS files ship without
-   them, so the faces are declared here instead of imported. */
+   out of `data:` URIs; the service worker precaches `*.woff2`). The product
+   draws Bricolage Grotesque (display — variable, opsz 12–96 × wght 200–800),
+   Hanken Grotesk (text — variable wght, the product draws 400–700) and DM Mono
+   (numbers and meta — 400/500). Only the Latin subsets: `latin` covers the
+   Latin UI locales, `latin-ext` carries ₹ (U+20B9). Arabic, Devanagari and CJK
+   text falls back to the system stack in `--font-sans`. Unicode ranges are
+   fontsource's own — the per-subset CSS files ship without them, so the faces
+   are declared here instead of imported. */
 @font-face {
-  font-family: 'Inter';
+  font-family: 'Bricolage Grotesque';
+  font-style: normal;
+  font-display: swap;
+  font-weight: 200 800;
+  src: url('@fontsource-variable/bricolage-grotesque/files/bricolage-grotesque-latin-ext-opsz-normal.woff2')
+    format('woff2-variations');
+  unicode-range:
+    U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308,
+    U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0,
+    U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+@font-face {
+  font-family: 'Bricolage Grotesque';
+  font-style: normal;
+  font-display: swap;
+  font-weight: 200 800;
+  src: url('@fontsource-variable/bricolage-grotesque/files/bricolage-grotesque-latin-opsz-normal.woff2')
+    format('woff2-variations');
+  unicode-range:
+    U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308,
+    U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+@font-face {
+  font-family: 'Hanken Grotesk';
+  font-style: normal;
+  font-display: swap;
+  font-weight: 100 900;
+  src: url('@fontsource-variable/hanken-grotesk/files/hanken-grotesk-latin-ext-wght-normal.woff2')
+    format('woff2-variations');
+  unicode-range:
+    U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308,
+    U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0,
+    U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+@font-face {
+  font-family: 'Hanken Grotesk';
+  font-style: normal;
+  font-display: swap;
+  font-weight: 100 900;
+  src: url('@fontsource-variable/hanken-grotesk/files/hanken-grotesk-latin-wght-normal.woff2')
+    format('woff2-variations');
+  unicode-range:
+    U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308,
+    U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+@font-face {
+  font-family: 'DM Mono';
   font-style: normal;
   font-display: swap;
   font-weight: 400;
-  src: url('@fontsource/inter/files/inter-latin-ext-400-normal.woff2') format('woff2');
+  src: url('@fontsource/dm-mono/files/dm-mono-latin-ext-400-normal.woff2') format('woff2');
   unicode-range:
     U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308,
     U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0,
     U+2113, U+2C60-2C7F, U+A720-A7FF;
 }
 @font-face {
-  font-family: 'Inter';
+  font-family: 'DM Mono';
   font-style: normal;
   font-display: swap;
   font-weight: 400;
-  src: url('@fontsource/inter/files/inter-latin-400-normal.woff2') format('woff2');
+  src: url('@fontsource/dm-mono/files/dm-mono-latin-400-normal.woff2') format('woff2');
   unicode-range:
     U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308,
     U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
 }
 @font-face {
-  font-family: 'Inter';
+  font-family: 'DM Mono';
   font-style: normal;
   font-display: swap;
   font-weight: 500;
-  src: url('@fontsource/inter/files/inter-latin-ext-500-normal.woff2') format('woff2');
+  src: url('@fontsource/dm-mono/files/dm-mono-latin-ext-500-normal.woff2') format('woff2');
   unicode-range:
     U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308,
     U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0,
     U+2113, U+2C60-2C7F, U+A720-A7FF;
 }
 @font-face {
-  font-family: 'Inter';
+  font-family: 'DM Mono';
   font-style: normal;
   font-display: swap;
   font-weight: 500;
-  src: url('@fontsource/inter/files/inter-latin-500-normal.woff2') format('woff2');
-  unicode-range:
-    U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308,
-    U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
-}
-@font-face {
-  font-family: 'Inter';
-  font-style: normal;
-  font-display: swap;
-  font-weight: 600;
-  src: url('@fontsource/inter/files/inter-latin-ext-600-normal.woff2') format('woff2');
-  unicode-range:
-    U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308,
-    U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0,
-    U+2113, U+2C60-2C7F, U+A720-A7FF;
-}
-@font-face {
-  font-family: 'Inter';
-  font-style: normal;
-  font-display: swap;
-  font-weight: 600;
-  src: url('@fontsource/inter/files/inter-latin-600-normal.woff2') format('woff2');
-  unicode-range:
-    U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308,
-    U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
-}
-@font-face {
-  font-family: 'Inter';
-  font-style: normal;
-  font-display: swap;
-  font-weight: 700;
-  src: url('@fontsource/inter/files/inter-latin-ext-700-normal.woff2') format('woff2');
-  unicode-range:
-    U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308,
-    U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0,
-    U+2113, U+2C60-2C7F, U+A720-A7FF;
-}
-@font-face {
-  font-family: 'Inter';
-  font-style: normal;
-  font-display: swap;
-  font-weight: 700;
-  src: url('@fontsource/inter/files/inter-latin-700-normal.woff2') format('woff2');
-  unicode-range:
-    U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308,
-    U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
-}
-@font-face {
-  font-family: 'JetBrains Mono';
-  font-style: normal;
-  font-display: swap;
-  font-weight: 400;
-  src: url('@fontsource/jetbrains-mono/files/jetbrains-mono-latin-400-normal.woff2')
-    format('woff2');
-  unicode-range:
-    U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308,
-    U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
-}
-@font-face {
-  font-family: 'JetBrains Mono';
-  font-style: normal;
-  font-display: swap;
-  font-weight: 500;
-  src: url('@fontsource/jetbrains-mono/files/jetbrains-mono-latin-500-normal.woff2')
-    format('woff2');
+  src: url('@fontsource/dm-mono/files/dm-mono-latin-500-normal.woff2') format('woff2');
   unicode-range:
     U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308,
     U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
@@ -193,7 +176,7 @@
 
   /* Neutral steps between the shadcn ones — the app screens draw with a
      13-step ramp. Stock (achromatic) defaults here and in `.dark`; the
-     meepzo-zinc-pastel preset sets its zinc values. */
+     meepzo-aubergine-pastel preset sets its aubergine values. */
   --color-canvas: oklch(0.985 0 0);
   --color-muted-strong: oklch(0.945 0 0);
   --color-border-strong: oklch(0.87 0 0);
@@ -219,6 +202,49 @@
   --color-channel-instagram-tint: oklch(0.95 0.03 350);
   --color-channel-instagram-foreground: oklch(0.48 0.13 350);
   --color-now-indicator: oklch(0.62 0.18 25);
+  /* Brand marks (third-party trademark colours, the same in every look and
+     mode): `text-mark-*` on the mono marks, `fill-mark-google-*` on the G. */
+  --color-mark-google-red: oklch(0.626 0.206 29.1);
+  --color-mark-google-blue: oklch(0.63 0.18 260);
+  --color-mark-google-yellow: oklch(0.83 0.17 84);
+  --color-mark-google-green: oklch(0.648 0.16 148.5);
+  --color-mark-facebook: oklch(0.564 0.24 261.2);
+  --color-mark-meta: oklch(0.564 0.24 261.2);
+  --color-mark-messenger: oklch(0.59 0.274 302.5);
+  --color-mark-instagram: oklch(0.639 0.256 9.6);
+  /* Product accents (launch preset, KICKOFF §3.1): the switch's on fill, the
+     live-soft tint, the nav count pills (live = lilac-grey, unread = pink),
+     the paused status dot (decorative — its label carries the meaning, D21),
+     links and the CTA hard-shadow ink. The preset sets the real values. */
+  --color-switch-on: oklch(0.638 0.147 156.9);
+  --color-success-tint: oklch(0.943 0.04 160.1);
+  --color-count-live: oklch(0.887 0.046 296.6);
+  --color-count-unread: oklch(0.701 0.2 6.6);
+  /* The builder phone preview's mock Instagram artwork: the post-tile / inbox-avatar
+     gradient stops (prototype TILE_GRADS, H:5019) and Instagram's link blue (#3897f0). */
+  --color-instagram-blue: #3897f0;
+  --color-tile-violet: #8b6bff;
+  --color-tile-orchid: #c56bff;
+  --color-tile-pink: #ff6bb3;
+  --color-tile-tangerine: #ff9a5c;
+  --color-tile-cornflower: #5b8bff;
+  --color-tile-cyan: #6bd5ff;
+  --color-tile-jade: #1fbf87;
+  --color-tile-mint: #7be0a8;
+  --color-tile-apricot: #ffb15c;
+  --color-tile-coral: #ff7a7a;
+  --color-tile-amethyst: #a06bff;
+  --color-tile-rose: #ff6b9d;
+  --color-tile-teal: #3ec6c9;
+  --color-tile-bubblegum: #ff8fb3;
+  --color-count-foreground: oklch(0.227 0.048 295.2);
+  --color-status-paused: oklch(0.834 0.158 89);
+  --color-link: oklch(0.372 0.154 285);
+  --color-link-hover: oklch(0.496 0.217 283.6);
+  --color-hard: oklch(0.145 0 0);
+  /* The night surface: the phone dock and the identity menu's plan card (H:1199, H:1838). */
+  --color-night: oklch(0.227 0.048 295.2);
+  --color-night-foreground: oklch(1 0 0);
   --color-presence-online: oklch(0.65 0.14 150);
 
   /* Section tones — one per nav section. bg + ink (`-foreground`) + line
@@ -255,6 +281,8 @@
   --color-tone-peach-foreground: oklch(0.4 0.1 50);
   --color-tone-peach-border: oklch(0.84 0.07 55);
   --color-tone-peach-dot: oklch(0.72 0.12 55);
+  /* The design's lilac-grey sticker (#E4DDF7 — the new-automation "Other" place). */
+  --color-tone-lilac: oklch(0.911 0.036 298);
   --color-tone-plum: oklch(0.925 0.04 330);
   --color-tone-plum-foreground: oklch(0.38 0.1 330);
   --color-tone-plum-border: oklch(0.83 0.06 330);
@@ -340,27 +368,29 @@
   --breakpoint-3xl: 120rem;
   --breakpoint-4xl: 160rem;
 
-  /* Radii. `sm`/`md`/`lg`/`xl` are the ones the old Corner radius axis set
-     inline. Every OTHER step DERIVES from `--radius-lg`, so `rounded-xs`,
-     `rounded-2xl`… follow the axis too: left at Tailwind's fixed defaults they
-     kept a 16px corner under radius "None", which is how the dashboard hero
-     stayed round in an otherwise square app. With the default `lg` of 0.5rem
-     these resolve to exactly Tailwind's stock values — nothing moves until the
-     axis does. (A bare `rounded` and `rounded-[…]` are NOT token-backed; the
-     theme-axis gate rejects them in app code.) */
-  --radius-xs: calc(var(--radius-lg) * 0.25);
-  --radius-sm: 0.25rem;
-  --radius-md: 0.375rem;
-  --radius-lg: 0.5rem;
-  --radius-xl: 0.75rem;
-  --radius-2xl: calc(var(--radius-lg) * 2);
-  --radius-3xl: calc(var(--radius-lg) * 3);
-  --radius-4xl: calc(var(--radius-lg) * 4);
+  /* Radii — the launch's consistency standard (prototype H:1049–1056, H:1111;
+     KICKOFF §3.1, over preset.md's stale 14/18): control-sm 10 (`sm`),
+     control 12 (`md`), card-nested 16 (`lg`), card and menus 20 (`xl`),
+     dialogs and the dock 24 (`2xl`), sheets 28 (`3xl`). `sm`/`md`/`xl` are
+     fixed steps; every OTHER step DERIVES from `--radius-lg`, so `rounded-xs`,
+     `rounded-2xl`… follow the axis too (the Sharp shape squares what it reaches
+     by slot). Pills stay `rounded-full` + `data-slot="pill"`. (A bare `rounded`
+     and `rounded-[…]` are NOT token-backed; the theme-axis gate rejects them
+     in app code.) */
+  --radius-xs: calc(var(--radius-lg) * 0.375);
+  --radius-sm: 0.625rem;
+  --radius-md: 0.75rem;
+  --radius-lg: 1rem;
+  --radius-xl: 1.25rem;
+  --radius-2xl: calc(var(--radius-lg) * 1.5);
+  --radius-3xl: calc(var(--radius-lg) * 1.75);
+  --radius-4xl: calc(var(--radius-lg) * 2);
 
   /* Font families */
-  --font-sans: 'Inter', ui-sans-serif, system-ui, -apple-system, sans-serif;
-  --font-heading: 'Inter', ui-sans-serif, system-ui, -apple-system, sans-serif;
-  --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, monospace;
+  --font-sans: 'Hanken Grotesk', ui-sans-serif, system-ui, -apple-system, sans-serif;
+  --font-heading:
+    'Bricolage Grotesque', ui-sans-serif, system-ui, -apple-system, sans-serif;
+  --font-mono: 'DM Mono', ui-monospace, SFMono-Regular, monospace;
 
   /* Easing (change-motion-consistency D7): Tailwind's own names resolve to
      Emil Kowalski's strong curves (`:root` below), so every `ease-out` /
@@ -389,6 +419,104 @@
   --animate-reveal: reveal 240ms var(--ease-out-strong) both;
   --animate-fade: fade-in 150ms var(--ease-out-strong) both;
   --animate-sheet-up: sheet-up 260ms var(--ease-sheet) both;
+  /* The launch's motion (prototype `fw-*` keyframes; durations in
+     `src/lib/animations/motion-durations.ts`, KICKOFF §3.5). Each has a
+     reduced-motion variant: the global block below cuts it to an instant. */
+  --animate-menu-pop: menu-pop 160ms var(--ease-out-strong) both;
+  --animate-dialog-pop: menu-pop 220ms var(--ease-out-strong) both;
+  --animate-legal-pop: menu-pop 200ms var(--ease-out-strong) both;
+  --animate-sheet-slide: sheet-slide 340ms var(--ease-pastel) both;
+  --animate-phone-sheet-slide: sheet-slide 280ms var(--ease-pastel) both;
+  /* The same motions for the vaul sheets (`ui/drawer.tsx`, `BottomSheet`), filled
+     `backwards`, not `both`: a held end frame (`transform: none`) outranks
+     vaul's inline transform, so the sheet could not follow a drag down. */
+  --animate-sheet-up-vaul: sheet-up 260ms var(--ease-sheet) backwards;
+  --animate-sheet-slide-vaul: sheet-slide 340ms var(--ease-pastel) backwards;
+  --animate-phone-sheet-slide-vaul: sheet-slide 280ms var(--ease-pastel) backwards;
+  --animate-drawer-slide: drawer-in 260ms var(--ease-pastel) both;
+  --animate-toast-drop: toast-drop 280ms var(--ease-pastel) both;
+  --animate-notice-in: notice-in 320ms var(--ease-pastel) both;
+  --animate-rise: rise 350ms var(--ease-out-strong) both;
+  --animate-bob: bob 1100ms ease-in-out infinite alternate;
+  --animate-shimmer: shimmer 1400ms linear infinite;
+  --animate-confetti-fall: confetti-fall 2000ms var(--ease-pastel) both;
+  --animate-confetti-still: notice-in 320ms var(--ease-pastel) both;
+
+  @keyframes confetti-fall {
+    from {
+      opacity: 1;
+      transform: translateY(-1rem) rotate(0deg);
+    }
+    to {
+      opacity: 0;
+      transform: translateY(70vh) rotate(540deg);
+    }
+  }
+
+  @keyframes menu-pop {
+    from {
+      opacity: 0;
+      transform: scale(0.94);
+    }
+    to {
+      opacity: 1;
+      transform: none;
+    }
+  }
+  @keyframes sheet-slide {
+    from {
+      transform: translateY(100%);
+    }
+    to {
+      transform: none;
+    }
+  }
+  @keyframes toast-drop {
+    from {
+      opacity: 0;
+      transform: translateY(12px);
+    }
+    to {
+      opacity: 1;
+      transform: none;
+    }
+  }
+  @keyframes notice-in {
+    from {
+      opacity: 0;
+      transform: translateY(16px) scale(0.97);
+    }
+    to {
+      opacity: 1;
+      transform: none;
+    }
+  }
+  @keyframes rise {
+    from {
+      opacity: 0;
+      transform: translateY(14px);
+    }
+    to {
+      opacity: 1;
+      transform: none;
+    }
+  }
+  @keyframes bob {
+    from {
+      transform: translateY(5px);
+    }
+    to {
+      transform: translateY(-7px);
+    }
+  }
+  @keyframes shimmer {
+    from {
+      background-position: 200% 0;
+    }
+    to {
+      background-position: -200% 0;
+    }
+  }
 
   @keyframes dropdown-in {
     from {
@@ -513,6 +641,22 @@
 /* ── Dark mode overrides via .dark class ── */
 .dark {
   --tone-edge-ink: 15%;
+  /* The preview's mock artwork, a step deeper on the dark phone; Instagram's dark link blue. */
+  --color-instagram-blue: #4cb5f9;
+  --color-tile-violet: color-mix(in oklch, #8b6bff 82%, black);
+  --color-tile-orchid: color-mix(in oklch, #c56bff 82%, black);
+  --color-tile-pink: color-mix(in oklch, #ff6bb3 82%, black);
+  --color-tile-tangerine: color-mix(in oklch, #ff9a5c 82%, black);
+  --color-tile-cornflower: color-mix(in oklch, #5b8bff 82%, black);
+  --color-tile-cyan: color-mix(in oklch, #6bd5ff 82%, black);
+  --color-tile-jade: color-mix(in oklch, #1fbf87 82%, black);
+  --color-tile-mint: color-mix(in oklch, #7be0a8 82%, black);
+  --color-tile-apricot: color-mix(in oklch, #ffb15c 82%, black);
+  --color-tile-coral: color-mix(in oklch, #ff7a7a 82%, black);
+  --color-tile-amethyst: color-mix(in oklch, #a06bff 82%, black);
+  --color-tile-rose: color-mix(in oklch, #ff6b9d 82%, black);
+  --color-tile-teal: color-mix(in oklch, #3ec6c9 82%, black);
+  --color-tile-bubblegum: color-mix(in oklch, #ff8fb3 82%, black);
   --color-background: oklch(0.145 0 0);
   --color-foreground: oklch(0.985 0 0);
   --color-card: oklch(0.205 0 0);
@@ -604,6 +748,7 @@
   --color-tone-peach: oklch(0.26 0.032 55);
   --color-tone-peach-foreground: oklch(0.845 0.075 50);
   --color-tone-peach-border: oklch(0.4 0.056 55);
+  --color-tone-lilac: oklch(0.27 0.03 298);
   --color-tone-plum: oklch(0.265 0.028 330);
   --color-tone-plum-foreground: oklch(0.855 0.075 330);
   --color-tone-plum-border: oklch(0.4 0.048 330);
@@ -615,160 +760,309 @@
   --color-tone-slate-border: oklch(0.4 0.024 255);
 }
 
-/* ── The app's one look: Meepzo Zinc Pastel (`meepzo-zinc-pastel`) ──
+/* ── The app's one look: Meepzo Aubergine Pastel (`meepzo-aubergine-pastel`) ──
    `public/theme-init.js` and `applyTheme()` put it on <html>. It sets every
    surface token. Light here (also what prints), dark below.
-   Values: the design's preset (`preset.md`, prototype H:11 / H:12) —
-   KICKOFF §3.1. */
-[data-theme='meepzo-zinc-pastel'] {
-  --color-background: oklch(1 0 0);
-  --color-foreground: oklch(0.141 0.004 285.8);
+   Values: the design's preset (`preset.md`, prototype H:254 / H:255, the
+   consistency standard H:1049–1057), hex → OKLCH computed in code —
+   iterations/launch-2026-12-12-ntwn/plans/reading/A-foundation.md §3.1.
+   Prototype var → token: paper → background, card → card/popover, canvas →
+   canvas, ink → foreground, pri-deep → ring (the prototype's
+   `:focus-visible` outline, H:259 — D27 revisited), pri → primary, pri-soft/pri-deep →
+   accent pair, muted → muted-foreground, faint → disabled, line → border,
+   line2 → muted, live → success, danger → destructive. The pastels (lilac,
+   mint, butter, blush, sky) are the section tones with their tag inks. */
+[data-theme='meepzo-aubergine-pastel'] {
+  --color-background: oklch(0.968 0.01 305.4);
+  --color-foreground: oklch(0.227 0.048 295.2);
   --color-card: oklch(1 0 0);
-  --color-card-foreground: oklch(0.141 0.004 285.8);
+  --color-card-foreground: oklch(0.227 0.048 295.2);
   --color-popover: oklch(1 0 0);
-  --color-popover-foreground: oklch(0.141 0.004 285.8);
-  --color-canvas: oklch(0.985 0 0);
-  --color-primary: oklch(0.21 0.006 285.9);
-  --color-primary-foreground: oklch(0.985 0 0);
-  --color-secondary: oklch(0.967 0.001 286.4);
-  --color-secondary-foreground: oklch(0.21 0.006 285.9);
-  --color-muted: oklch(0.967 0.001 286.4);
-  --color-muted-foreground: oklch(0.552 0.014 285.9);
-  --color-muted-strong: oklch(0.953 0.003 286.3);
-  --color-muted-foreground-strong: oklch(0.442 0.015 285.8);
-  --color-foreground-soft: oklch(0.37 0.012 285.8);
-  --color-accent: oklch(0.967 0.001 286.4);
-  --color-accent-foreground: oklch(0.141 0.004 285.8);
-  --color-border: oklch(0.92 0.004 286.3);
-  --color-border-strong: oklch(0.871 0.005 286.3);
-  --color-input: oklch(0.92 0.004 286.3);
-  --color-disabled: oklch(0.712 0.013 286.1);
-  --color-ring: oklch(0.21 0.006 285.9);
-  --color-destructive: oklch(0.53 0.2 25);
+  --color-popover-foreground: oklch(0.227 0.048 295.2);
+  --color-canvas: oklch(0.945 0.018 303.4);
+  --color-primary: oklch(0.279 0.082 291.2);
+  --color-primary-foreground: oklch(1 0 0);
+  --color-secondary: oklch(0.959 0.002 299.1);
+  --color-secondary-foreground: oklch(0.279 0.082 291.2);
+  --color-muted: oklch(0.959 0.002 299.1);
+  --color-muted-foreground: oklch(0.458 0.049 296.7);
+  --color-muted-strong: oklch(0.935 0.012 300);
+  --color-muted-foreground-strong: oklch(0.38 0.05 296.5);
+  --color-foreground-soft: oklch(0.32 0.05 296);
+  --color-accent: oklch(0.927 0.04 296.7);
+  --color-accent-foreground: oklch(0.372 0.154 285);
+  --color-border: oklch(0.911 0.004 299.1);
+  --color-border-strong: oklch(0.86 0.012 299);
+  /* Contrast fixes (D21, recomputed in preset-contrast.test.ts): a control's
+     boundary is `input`, ≥3:1 on card and paper — the design's `line` (1.30)
+     stays the decorative `border`; `disabled` is the exempt disabled-text
+     step, and the design's `faint` is never text on paper (4.12) — such text
+     uses `muted-foreground`. The paused dot is decorative: its label carries
+     the state. */
+  --color-input: oklch(0.64 0.03 297);
+  --color-disabled: oklch(0.72 0.025 297);
+  --color-ring: oklch(0.372 0.154 285);
+  --color-destructive: oklch(0.53 0.186 19.9);
   --color-destructive-foreground: oklch(1 0 0);
-  --color-success: oklch(0.52 0.12 150);
+  --color-success: oklch(0.512 0.117 157.4);
   --color-success-foreground: oklch(1 0 0);
-  /* Warning and info are the design's PAIRS — a pale fill with an ink — so a
-     single-colour use reads `-foreground` (or a tone dot), never the fill. */
-  --color-warning: oklch(0.935 0.06 85);
-  --color-warning-foreground: oklch(0.38 0.085 65);
-  --color-info: oklch(0.925 0.04 235);
-  --color-info-foreground: oklch(0.37 0.08 235);
-  /* The text-bearing brand colour is the ink (the logo green is non-text). */
-  --color-brand: oklch(0.21 0.006 285.9);
-  --color-brand-foreground: oklch(0.985 0 0);
-  --color-overlay: oklch(0.141 0.004 285.8);
-  --color-chart-1: oklch(0.52 0.12 150);
-  --color-chart-2: oklch(0.68 0.09 235);
-  --color-chart-3: oklch(0.74 0.11 75);
-  --color-chart-4: oklch(0.68 0.1 295);
-  --color-chart-5: oklch(0.68 0.1 20);
-  --color-sidebar: oklch(0.985 0 0);
-  --color-sidebar-foreground: oklch(0.141 0.004 285.8);
-  --color-sidebar-primary: oklch(0.21 0.006 285.9);
-  --color-sidebar-primary-foreground: oklch(0.985 0 0);
-  --color-sidebar-accent: oklch(0.967 0.001 286.4);
-  --color-sidebar-accent-foreground: oklch(0.141 0.004 285.8);
-  --color-sidebar-border: oklch(0.92 0.004 286.3);
-  --color-sidebar-ring: oklch(0.21 0.006 285.9);
-  /* Elevation (axis `soft`, separation `border`): the design's shadows, the
-     same in both modes, applied to the [data-slot] surfaces below. */
-  --elevation-card: 0 1px 2px oklch(0 0 0 / 0.04), 0 4px 16px -8px oklch(0 0 0 / 0.06);
-  --elevation-panel:
-    0 16px 40px -12px oklch(0 0 0 / 0.22), 0 4px 12px -4px oklch(0 0 0 / 0.08);
-  --elevation-menu:
-    0 10px 15px -3px oklch(0 0 0 / 0.1), 0 4px 6px -4px oklch(0 0 0 / 0.08);
-  --elevation-dialog: 0 24px 64px oklch(0 0 0 / 0.22), 0 4px 12px oklch(0 0 0 / 0.08);
-  --elevation-drawer: -16px 0 40px oklch(0 0 0 / 0.16);
-  --elevation-control: 0 1px 2px oklch(0 0 0 / 0.05);
-  --elevation-close: 0 4px 14px oklch(0 0 0 / 0.18);
-  --elevation-tray: 0 12px 32px oklch(0 0 0 / 0.14);
-  --elevation-fab: 0 10px 28px -8px oklch(0 0 0 / 0.45);
+  /* Warning and info are the design's PAIRS — a pastel fill with its tag ink
+     (butter, sky) — so a single-colour use reads `-foreground`, never the fill. */
+  --color-warning: oklch(0.924 0.115 93.9);
+  --color-warning-foreground: oklch(0.399 0.082 84.4);
+  --color-info: oklch(0.879 0.06 257.8);
+  --color-info-foreground: oklch(0.39 0.135 262.9);
+  /* The text-bearing brand colour is `pri` (the aubergine); it is the same in
+     both modes, so the brand panel and boot frame never flip. */
+  --color-brand: oklch(0.279 0.082 291.2);
+  --color-brand-foreground: oklch(1 0 0);
+  --color-brand-mark: oklch(0.834 0.093 295.4);
+  --color-brand-mark-strong: oklch(0.372 0.154 285);
+  /* Scrim: the design's rgba(20,12,40) overlay. */
+  --color-overlay: oklch(0.17 0.05 295);
+  /* Charts: pri-deep, live, then the butter / blush / sky tag inks. */
+  --color-chart-1: oklch(0.372 0.154 285);
+  --color-chart-2: oklch(0.512 0.117 157.4);
+  --color-chart-3: oklch(0.399 0.082 84.4);
+  --color-chart-4: oklch(0.386 0.135 5.9);
+  --color-chart-5: oklch(0.39 0.135 262.9);
+  --color-sidebar: oklch(1 0 0);
+  --color-sidebar-foreground: oklch(0.227 0.048 295.2);
+  --color-sidebar-primary: oklch(0.279 0.082 291.2);
+  --color-sidebar-primary-foreground: oklch(1 0 0);
+  --color-sidebar-accent: oklch(0.927 0.04 296.7);
+  --color-sidebar-accent-foreground: oklch(0.372 0.154 285);
+  --color-sidebar-border: oklch(0.911 0.004 299.1);
+  --color-sidebar-ring: oklch(0.372 0.154 285);
+  /* The design's pastels as the section tones (tag fill + tag ink, H:5128–5131):
+     lavender = lilac, mint, butter, blush, sky. */
+  --color-tone-lavender: oklch(0.834 0.093 295.4);
+  --color-tone-lavender-foreground: oklch(0.317 0.136 283.6);
+  --color-tone-mint: oklch(0.894 0.071 159);
+  --color-tone-mint-foreground: oklch(0.363 0.078 158.4);
+  --color-tone-butter: oklch(0.924 0.115 93.9);
+  --color-tone-butter-foreground: oklch(0.399 0.082 84.4);
+  --color-tone-blush: oklch(0.874 0.073 359.3);
+  --color-tone-blush-foreground: oklch(0.386 0.135 5.9);
+  --color-tone-sky: oklch(0.879 0.06 257.8);
+  --color-tone-sky-foreground: oklch(0.39 0.135 262.9);
+  /* The design's peach sticker (#FFD3A8 — the new-automation "Ad" tile). */
+  --color-tone-peach: oklch(0.894 0.075 66);
+  /* The design's lilac-grey sticker (#E4DDF7 — the new-automation "Other" place). */
+  --color-tone-lilac: oklch(0.911 0.036 298);
+  /* Product accents the shell and lists draw (semantic names, no hex in TSX). */
+  --color-switch-on: oklch(0.638 0.147 156.9);
+  --color-success-tint: oklch(0.943 0.04 160.1);
+  --color-count-live: oklch(0.887 0.046 296.6);
+  --color-count-unread: oklch(0.701 0.2 6.6);
+  --color-status-paused: oklch(0.834 0.158 89);
+  --color-link: oklch(0.372 0.154 285);
+  --color-link-hover: oklch(0.496 0.217 283.6);
+  --color-hard: oklch(0.227 0.048 295.2);
+  --color-night: oklch(0.227 0.048 295.2);
+  --color-night-foreground: oklch(1 0 0);
+  /* Elevation (launch preset, H:254, H:1054–1057, H:1133, H:2385; KICKOFF §3.1):
+     flat rows and cards (`--elev-row` none — a border carries the edge), the
+     `pop` shadow on menus and popovers, the `dialog` shadow on dialogs and
+     sheets, and the CTA hard offset shadow (`hard` 2/2, `hard-lg` 3/4) in the
+     ink — black in dark. Shadow tints are the design's rgba(30,23,48) and
+     rgba(20,12,40) as OKLCH. */
+  --elevation-card: none;
+  --elevation-panel: 0 10px 30px oklch(0.227 0.048 295.2 / 0.1);
+  --elevation-menu: 0 10px 30px oklch(0.227 0.048 295.2 / 0.1);
+  --elevation-dialog: 0 30px 80px oklch(0.17 0.05 295 / 0.42);
+  --elevation-sheet: 0 -24px 70px oklch(0.17 0.05 295 / 0.34);
+  --elevation-dock: 0 18px 44px oklch(0.17 0.05 295 / 0.38);
+  --elevation-drawer: -16px 0 40px oklch(0.17 0.05 295 / 0.16);
+  --elevation-control: none;
+  --elevation-close: 0 4px 14px oklch(0.17 0.05 295 / 0.18);
+  --elevation-tray: 0 10px 30px oklch(0.227 0.048 295.2 / 0.1);
+  --elevation-fab: 3px 4px 0 var(--color-hard);
+  --elevation-hard: 2px 2px 0 var(--color-hard);
+  --elevation-hard-lg: 3px 4px 0 var(--color-hard);
+  /* Decorative background glows (H:254–255): mint top-end, blush bottom-start.
+     Not tokens a component paints with — the `bg-app-glows` utility reads them. */
+  --glow-mint: oklch(0.894 0.071 159 / 0.55);
+  --glow-blush: oklch(0.874 0.073 359.3 / 0.45);
+  --color-channel-instagram: oklch(0.555 0.218 359.7);
+  --color-presence-online: oklch(0.6 0.14 150);
+  --color-count-foreground: oklch(0.227 0.048 295.2);
 }
-[dir='rtl'][data-theme='meepzo-zinc-pastel'] {
-  --elevation-drawer: 16px 0 40px oklch(0 0 0 / 0.16);
+[dir='rtl'][data-theme='meepzo-aubergine-pastel'] {
+  --elevation-drawer: 16px 0 40px oklch(0.17 0.05 295 / 0.16);
 }
 /* Dark is screen-only, as in the design: printing always uses the light
-   tokens. Brand, overlay and charts 2–5 do not change. */
+   tokens. Brand, overlay and the product accents (count pills, paused dot,
+   switch) do not change. */
 @media screen {
-  .dark[data-theme='meepzo-zinc-pastel'] {
+  .dark[data-theme='meepzo-aubergine-pastel'] {
     color-scheme: dark;
-    --color-background: oklch(0.193 0.006 285.8);
-    --color-foreground: oklch(0.985 0 0);
-    --color-card: oklch(0.193 0.006 285.8);
-    --color-card-foreground: oklch(0.985 0 0);
-    --color-popover: oklch(0.193 0.006 285.8);
-    --color-popover-foreground: oklch(0.985 0 0);
-    --color-canvas: oklch(0.165 0.004 285.9);
-    --color-primary: oklch(0.967 0.001 286.4);
-    --color-primary-foreground: oklch(0.165 0.004 285.9);
-    --color-secondary: oklch(0.237 0.008 285.8);
-    --color-secondary-foreground: oklch(0.967 0.001 286.4);
-    --color-muted: oklch(0.237 0.008 285.8);
-    --color-muted-foreground: oklch(0.699 0.013 286.1);
-    --color-muted-strong: oklch(0.258 0.007 285.9);
-    --color-muted-foreground-strong: oklch(0.772 0.011 286.1);
-    --color-foreground-soft: oklch(0.859 0.008 286.2);
-    --color-accent: oklch(0.237 0.008 285.8);
-    --color-accent-foreground: oklch(0.985 0 0);
-    --color-border: oklch(0.295 0.009 285.8);
-    --color-border-strong: oklch(0.351 0.01 285.9);
-    --color-input: oklch(0.295 0.009 285.8);
-    --color-disabled: oklch(0.474 0.013 285.9);
-    --color-ring: oklch(0.967 0.001 286.4);
-    --color-destructive: oklch(0.67 0.2 25);
-    --color-destructive-foreground: oklch(0.193 0.006 285.8);
-    --color-success: oklch(0.66 0.12 150);
-    --color-success-foreground: oklch(0.193 0.006 285.8);
-    --color-warning: oklch(0.255 0.042 85);
-    --color-warning-foreground: oklch(0.855 0.064 65);
-    --color-info: oklch(0.265 0.028 235);
-    --color-info-foreground: oklch(0.86 0.06 235);
-    --color-chart-1: oklch(0.66 0.12 150);
-    --color-sidebar: oklch(0.165 0.004 285.9);
-    --color-sidebar-foreground: oklch(0.985 0 0);
-    --color-sidebar-primary: oklch(0.967 0.001 286.4);
-    --color-sidebar-primary-foreground: oklch(0.165 0.004 285.9);
-    --color-sidebar-accent: oklch(0.237 0.008 285.8);
-    --color-sidebar-accent-foreground: oklch(0.985 0 0);
-    --color-sidebar-border: oklch(0.295 0.009 285.8);
-    --color-sidebar-ring: oklch(0.967 0.001 286.4);
+    --color-background: oklch(0.19 0.028 296.7);
+    --color-foreground: oklch(0.958 0.023 299.4);
+    --color-card: oklch(0.233 0.044 294.7);
+    --color-card-foreground: oklch(0.958 0.023 299.4);
+    --color-popover: oklch(0.233 0.044 294.7);
+    --color-popover-foreground: oklch(0.958 0.023 299.4);
+    --color-canvas: oklch(0.176 0.027 297.7);
+    --color-primary: oklch(0.834 0.093 295.4);
+    --color-primary-foreground: oklch(0.227 0.048 295.2);
+    --color-secondary: oklch(0.288 0.04 295.8);
+    --color-secondary-foreground: oklch(0.958 0.023 299.4);
+    --color-muted: oklch(0.288 0.04 295.8);
+    --color-muted-foreground: oklch(0.774 0.043 299.1);
+    --color-muted-strong: oklch(0.31 0.045 296);
+    --color-muted-foreground-strong: oklch(0.85 0.035 299);
+    --color-foreground-soft: oklch(0.9 0.03 299);
+    --color-accent: oklch(0.344 0.052 295.2);
+    --color-accent-foreground: oklch(0.908 0.051 297.7);
+    --color-border: oklch(0.35 0.035 296.5);
+    --color-border-strong: oklch(0.42 0.04 296.5);
+    --color-input: oklch(0.56 0.04 297);
+    --color-disabled: oklch(0.5 0.04 297);
+    --color-ring: oklch(0.908 0.051 297.7);
+    --color-destructive: oklch(0.761 0.142 20.9);
+    --color-destructive-foreground: oklch(0.227 0.048 295.2);
+    --color-success: oklch(0.859 0.115 158);
+    --color-success-foreground: oklch(0.227 0.048 295.2);
+    --color-warning: oklch(0.3 0.05 90);
+    --color-warning-foreground: oklch(0.924 0.115 93.9);
+    --color-info: oklch(0.3 0.04 258);
+    --color-info-foreground: oklch(0.879 0.06 257.8);
+    --color-chart-1: oklch(0.834 0.093 295.4);
+    --color-chart-2: oklch(0.859 0.115 158);
+    --color-chart-3: oklch(0.924 0.115 93.9);
+    --color-chart-4: oklch(0.874 0.073 359.3);
+    --color-chart-5: oklch(0.879 0.06 257.8);
+    --color-sidebar: oklch(0.233 0.044 294.7);
+    --color-sidebar-foreground: oklch(0.958 0.023 299.4);
+    --color-sidebar-primary: oklch(0.834 0.093 295.4);
+    --color-sidebar-primary-foreground: oklch(0.227 0.048 295.2);
+    --color-sidebar-accent: oklch(0.344 0.052 295.2);
+    --color-sidebar-accent-foreground: oklch(0.908 0.051 297.7);
+    --color-sidebar-border: oklch(0.35 0.035 296.5);
+    --color-sidebar-ring: oklch(0.908 0.051 297.7);
+    /* Dark tags: a deep fill in the pastel's hue with the pastel as its ink —
+       not the prototype's pastel at 84% over black (H:115), so a selected
+       chip (ink fill, page-colour text) holds AA in dark too (D21). */
+    --color-tone-lavender: oklch(0.3 0.05 295.4);
+    --color-tone-lavender-foreground: oklch(0.834 0.093 295.4);
+    --color-tone-mint: oklch(0.3 0.05 159);
+    --color-tone-mint-foreground: oklch(0.894 0.071 159);
+    --color-tone-butter: oklch(0.3 0.05 93.9);
+    --color-tone-butter-foreground: oklch(0.924 0.115 93.9);
+    --color-tone-blush: oklch(0.3 0.05 359.3);
+    --color-tone-blush-foreground: oklch(0.874 0.073 359.3);
+    --color-tone-sky: oklch(0.3 0.05 257.8);
+    --color-tone-sky-foreground: oklch(0.879 0.06 257.8);
+    --color-tone-peach: oklch(0.3 0.05 66);
+    --color-tone-peach-foreground: oklch(0.894 0.075 66);
+    --color-tone-lilac: oklch(0.3 0.04 298);
+    --color-success-tint: oklch(0.3 0.045 158);
+    --color-link: oklch(0.908 0.051 297.7);
+    --color-link-hover: oklch(0.834 0.093 295.4);
+    --color-hard: oklch(0 0 0);
+    --color-night: oklch(0.15 0.03 296);
+    --color-night-foreground: oklch(0.968 0.01 305.4);
+    --elevation-panel: 0 10px 30px oklch(0 0 0 / 0.45);
+    --elevation-menu: 0 10px 30px oklch(0 0 0 / 0.45);
+    --elevation-tray: 0 10px 30px oklch(0 0 0 / 0.45);
+    --elevation-dialog: 0 30px 80px oklch(0 0 0 / 0.6);
+    --glow-mint: oklch(0.894 0.071 159 / 0.1);
+    --glow-blush: oklch(0.874 0.073 359.3 / 0.08);
+    --color-channel-instagram: oklch(0.66 0.18 359.7);
+    --color-presence-online: oklch(0.65 0.14 150);
+  }
+  /* A solid pastel fill stays the pastel in dark, as the design draws it
+     (stickers, row tiles, keyword chips, the New automation button): an element
+     painted with a full `bg-tone-*` (not a `/45` tint) re-declares that tone's
+     fill and ink to the light values, so it and the text inside it read as in
+     light. Tone ink on the page itself keeps the dark ramp's pastel. A tile that
+     drops its fill from `md` (`md:bg-transparent`, the settings nav) hands its
+     ink back there, so the glyph keeps the row's monochrome ink. */
+  .dark[data-theme='meepzo-aubergine-pastel'] [class~='bg-tone-lavender'] {
+    --color-tone-lavender: oklch(0.834 0.093 295.4);
+    --color-tone-lavender-foreground: oklch(0.317 0.136 283.6);
+    --color-foreground: oklch(0.317 0.136 283.6);
+    --color-muted-foreground: oklch(0.317 0.136 283.6);
+    color: var(--color-tone-lavender-foreground);
+  }
+  .dark[data-theme='meepzo-aubergine-pastel'] [class~='bg-tone-mint'] {
+    --color-tone-mint: oklch(0.894 0.071 159);
+    --color-tone-mint-foreground: oklch(0.363 0.078 158.4);
+    --color-foreground: oklch(0.363 0.078 158.4);
+    --color-muted-foreground: oklch(0.363 0.078 158.4);
+    color: var(--color-tone-mint-foreground);
+  }
+  .dark[data-theme='meepzo-aubergine-pastel'] [class~='bg-tone-butter'] {
+    --color-tone-butter: oklch(0.924 0.115 93.9);
+    --color-tone-butter-foreground: oklch(0.399 0.082 84.4);
+    --color-foreground: oklch(0.399 0.082 84.4);
+    --color-muted-foreground: oklch(0.399 0.082 84.4);
+    color: var(--color-tone-butter-foreground);
+  }
+  .dark[data-theme='meepzo-aubergine-pastel'] [class~='bg-tone-blush'] {
+    --color-tone-blush: oklch(0.874 0.073 359.3);
+    --color-tone-blush-foreground: oklch(0.386 0.135 5.9);
+    --color-foreground: oklch(0.386 0.135 5.9);
+    --color-muted-foreground: oklch(0.386 0.135 5.9);
+    color: var(--color-tone-blush-foreground);
+  }
+  .dark[data-theme='meepzo-aubergine-pastel'] [class~='bg-tone-sky'] {
+    --color-tone-sky: oklch(0.879 0.06 257.8);
+    --color-tone-sky-foreground: oklch(0.39 0.135 262.9);
+    --color-foreground: oklch(0.39 0.135 262.9);
+    --color-muted-foreground: oklch(0.39 0.135 262.9);
+    color: var(--color-tone-sky-foreground);
+  }
+  @media (min-width: 48rem) {
+    .dark[data-theme='meepzo-aubergine-pastel']
+      [class*='md:bg-transparent']:is(
+        [class~='bg-tone-lavender'],
+        [class~='bg-tone-mint'],
+        [class~='bg-tone-butter'],
+        [class~='bg-tone-blush'],
+        [class~='bg-tone-sky']
+      ) {
+      --color-foreground: inherit;
+      --color-muted-foreground: inherit;
+      color: inherit;
+    }
   }
   /* Light-pinned panels (the bulk-actions bar, the photo viewer, photo
-     captions): in dark mode they keep the light ramp, with primary one step
-     softer (#27272a) — the design's H:14 rule. */
-  .dark[data-theme='meepzo-zinc-pastel'] [data-surface='light-pinned'] {
+     captions): in dark mode they keep the light ramp — the light preset's
+     own values. */
+  .dark[data-theme='meepzo-aubergine-pastel'] [data-surface='light-pinned'] {
     color-scheme: light;
     --color-background: oklch(1 0 0);
-    --color-foreground: oklch(0.141 0.004 285.8);
+    --color-foreground: oklch(0.227 0.048 295.2);
     --color-card: oklch(1 0 0);
-    --color-card-foreground: oklch(0.141 0.004 285.8);
+    --color-card-foreground: oklch(0.227 0.048 295.2);
     --color-popover: oklch(1 0 0);
-    --color-popover-foreground: oklch(0.141 0.004 285.8);
-    --color-canvas: oklch(0.985 0 0);
-    --color-primary: oklch(0.274 0.005 286);
-    --color-primary-foreground: oklch(0.985 0 0);
-    --color-secondary: oklch(0.967 0.001 286.4);
-    --color-secondary-foreground: oklch(0.274 0.005 286);
-    --color-muted: oklch(0.967 0.001 286.4);
-    --color-muted-foreground: oklch(0.552 0.014 285.9);
-    --color-muted-strong: oklch(0.953 0.003 286.3);
-    --color-muted-foreground-strong: oklch(0.442 0.015 285.8);
-    --color-foreground-soft: oklch(0.37 0.012 285.8);
-    --color-accent: oklch(0.967 0.001 286.4);
-    --color-accent-foreground: oklch(0.141 0.004 285.8);
-    --color-border: oklch(0.92 0.004 286.3);
-    --color-border-strong: oklch(0.871 0.005 286.3);
-    --color-input: oklch(0.92 0.004 286.3);
-    --color-disabled: oklch(0.712 0.013 286.1);
-    --color-ring: oklch(0.274 0.005 286);
+    --color-popover-foreground: oklch(0.227 0.048 295.2);
+    --color-canvas: oklch(0.945 0.018 303.4);
+    --color-primary: oklch(0.279 0.082 291.2);
+    --color-primary-foreground: oklch(1 0 0);
+    --color-secondary: oklch(0.959 0.002 299.1);
+    --color-secondary-foreground: oklch(0.279 0.082 291.2);
+    --color-muted: oklch(0.959 0.002 299.1);
+    --color-muted-foreground: oklch(0.458 0.049 296.7);
+    --color-muted-strong: oklch(0.935 0.012 300);
+    --color-muted-foreground-strong: oklch(0.38 0.05 296.5);
+    --color-foreground-soft: oklch(0.32 0.05 296);
+    --color-accent: oklch(0.927 0.04 296.7);
+    --color-accent-foreground: oklch(0.372 0.154 285);
+    --color-border: oklch(0.911 0.004 299.1);
+    --color-border-strong: oklch(0.86 0.012 299);
+    --color-input: oklch(0.64 0.03 297);
+    --color-disabled: oklch(0.72 0.025 297);
+    --color-ring: oklch(0.372 0.154 285);
   }
 }
 /* Surfaces — the design's shadows on the platform slots. */
-[data-theme='meepzo-zinc-pastel'] [data-slot='card'] {
+[data-theme='meepzo-aubergine-pastel'] [data-slot='card'] {
   box-shadow: var(--elevation-card);
 }
-[data-theme='meepzo-zinc-pastel']
+[data-theme='meepzo-aubergine-pastel']
   :is(
     [data-slot='popover-content'],
     [data-slot='select-content'],
@@ -776,63 +1070,152 @@
   ) {
   box-shadow: var(--elevation-panel);
 }
-[data-theme='meepzo-zinc-pastel']
+[data-theme='meepzo-aubergine-pastel']
   :is([data-slot='dropdown-menu-content'], [data-slot='dropdown-menu-sub-content']) {
   box-shadow: var(--elevation-menu);
 }
-[data-theme='meepzo-zinc-pastel']
+[data-theme='meepzo-aubergine-pastel']
   :is([data-slot='dialog-content'], [data-slot='alert-dialog-content']) {
   box-shadow: var(--elevation-dialog);
 }
-/* Every confirm opens as a panel at the inline end (from `md`, `ConfirmPanel`):
-   a drawer's shadow, not a centred dialog's. */
-[data-theme='meepzo-zinc-pastel']
-  [data-slot='alert-dialog-content'][data-layout='panel'] {
-  box-shadow: var(--elevation-drawer);
-}
-[data-theme='meepzo-zinc-pastel'] [data-slot='floating-edge'] {
+[data-theme='meepzo-aubergine-pastel'] [data-slot='floating-edge'] {
   box-shadow: var(--elevation-close);
 }
 /* Drawers (H:882) lift off the page from `md` up; below it the record drawer
    is the full screen and casts nothing (H:26), so the rule stops there. */
 @media (min-width: 48rem) {
-  [data-theme='meepzo-zinc-pastel'] [data-slot='sheet-content'] {
+  [data-theme='meepzo-aubergine-pastel'] [data-slot='sheet-content'] {
     box-shadow: var(--elevation-drawer);
   }
 }
-/* Keyboard focus: the design's fill (muted-strong, primary text) — kept — plus
-   the platform ring each control already draws, because the fill alone is
-   1.15:1 against the page (WCAG 1.4.11). Controls whose own fill IS their
-   state (switch, checkbox) keep it. `:where()`, not `:is()`: the element list
-   adds no weight, and `:is()` lists are reserved for single-slot axis lists. */
-[data-theme='meepzo-zinc-pastel']
-  :where(button, a, [role='tab'], [role='option'], [tabindex]:not([tabindex='-1'])):not(
+/* Keyboard focus, as the prototype draws it (H:259, H:45, H:742): every
+   control gets a 2px `pri-deep` outline 2px off its edge — no fill, and the
+   shadcn 3px ring utilities stand down so there is one ring, not two. Text
+   fields keep their own focus (`ui/input.tsx`: a `pri` border and a 3px
+   `pri-soft` halo). A dialog, sheet or drawer surface that Radix focuses on open (tabindex -1)
+   draws nothing: the surface is not a control. `:where()` keeps it weightless. */
+[data-theme='meepzo-aubergine-pastel']
+  :where(
+    button,
+    a,
+    summary,
+    [role='tab'],
+    [role='option'],
     [role='switch'],
     [role='checkbox'],
-    [data-slot='switch'],
-    [data-slot='checkbox']
-  ):focus-visible {
-  background-color: var(--color-muted-strong);
-  color: var(--color-primary);
+    [role='radio'],
+    [role^='menuitem'],
+    [tabindex]:not([tabindex='-1'])
+  ):not(input, textarea, select, [contenteditable='true']):focus-visible {
+  --tw-ring-shadow: 0 0 #0000;
+  --tw-ring-offset-shadow: 0 0 #0000;
+  outline: 2px solid var(--color-ring);
+  outline-offset: 2px;
 }
-[data-theme='meepzo-zinc-pastel'] body {
-  font-feature-settings: 'cv11', 'ss01';
+/* …and only while the last input was a key (`ui/focus-modality.ts`): a
+   popover or menu that a pointer closed hands focus back to its trigger
+   without the ring (prototype "34."). */
+html[data-input='pointer'][data-theme='meepzo-aubergine-pastel']
+  :where(
+    button,
+    a,
+    summary,
+    [role='tab'],
+    [role='option'],
+    [role='switch'],
+    [role='checkbox'],
+    [role='radio'],
+    [role^='menuitem'],
+    [tabindex]:not([tabindex='-1'])
+  ):not(input, textarea, select, [contenteditable='true']):focus-visible {
+  outline: none;
+}
+/* …except the control a confirm or menu focused on open (`ui/initial-focus.ts`
+   `data-open-focus`, cleared on blur): the prototype opens them with that ring
+   whatever opened them (D174). Same weight as the rule above, so later wins. */
+html[data-theme='meepzo-aubergine-pastel']
+  [data-open-focus]:not(input, textarea, select, [contenteditable='true']):focus {
+  --tw-ring-shadow: 0 0 #0000;
+  --tw-ring-offset-shadow: 0 0 #0000;
+  outline: 2px solid var(--color-ring);
+  outline-offset: 2px;
+}
+[data-theme='meepzo-aubergine-pastel']
+  :where(
+    [role='dialog'],
+    [role='alertdialog'],
+    [data-vaul-drawer],
+    [tabindex='-1']
+  ):focus,
+[data-theme='meepzo-aubergine-pastel']
+  :where(
+    [role='dialog'],
+    [role='alertdialog'],
+    [data-vaul-drawer],
+    [tabindex='-1']
+  ):focus-visible {
+  outline: none;
+}
+/* Avatars are the design's tiles, not discs (prototype "avatars: one tile
+   style everywhere": a squircle at 30% of its size). Percent keeps it right at
+   every avatar size; the Sharp shape still squares it (declared later). */
+[data-theme='meepzo-aubergine-pastel']
+  :is([data-slot='avatar'], [data-slot='avatar-fallback']) {
+  border-radius: 30%;
+}
+/* A native <select> is the design's field (prototype `select[data-fw-sel]`,
+   H:739–742): no browser chrome, 40px, a hairline edge, radius 12, 13.5px
+   semibold, a grey chevron at the inline end; hover darkens the edge, focus is
+   the text field's primary border with the soft halo. A caller's classes
+   still win (`:where()` keeps this weightless). */
+[data-theme='meepzo-aubergine-pastel'] :where(select:not([multiple]):not([size])) {
+  appearance: none;
+  min-height: 2.5rem;
+  max-width: 100%;
+  padding-block: 0;
+  padding-inline: 0.75rem 2.25rem;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  background-color: var(--color-card);
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='gray' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 0.6875rem center;
+  color: var(--color-foreground);
+  font: inherit;
+  font-size: 0.84375rem;
+  font-weight: 600;
+  cursor: pointer;
+  outline: none;
+}
+[dir='rtl'][data-theme='meepzo-aubergine-pastel']
+  :where(select:not([multiple]):not([size])) {
+  background-position: left 0.6875rem center;
+}
+[data-theme='meepzo-aubergine-pastel'] :where(select:not([multiple]):not([size])):hover {
+  border-color: var(--color-border-strong);
+}
+[data-theme='meepzo-aubergine-pastel']
+  :where(select:not([multiple]):not([size])):focus-visible {
+  border-color: var(--color-primary);
+  box-shadow: 0 0 0 3px var(--color-accent);
+}
+[data-theme='meepzo-aubergine-pastel'] body {
   letter-spacing: -0.005em;
 }
-[data-theme='meepzo-zinc-pastel'] ::selection {
+[data-theme='meepzo-aubergine-pastel'] ::selection {
   background-color: var(--color-border);
 }
 /* Scrollbars: a pill thumb one step stronger than the app default. */
-[data-theme='meepzo-zinc-pastel'] * {
+[data-theme='meepzo-aubergine-pastel'] * {
   scrollbar-color: var(--color-border-strong) transparent;
 }
-[data-theme='meepzo-zinc-pastel'] *:hover {
+[data-theme='meepzo-aubergine-pastel'] *:hover {
   scrollbar-color: var(--color-muted-foreground) transparent;
 }
-[data-theme='meepzo-zinc-pastel'] *::-webkit-scrollbar-thumb {
+[data-theme='meepzo-aubergine-pastel'] *::-webkit-scrollbar-thumb {
   background-color: var(--color-border-strong);
 }
-[data-theme='meepzo-zinc-pastel'] *::-webkit-scrollbar-thumb:hover {
+[data-theme='meepzo-aubergine-pastel'] *::-webkit-scrollbar-thumb:hover {
   background-color: var(--color-disabled);
 }
 
@@ -854,6 +1237,9 @@
   --ease-out-strong: cubic-bezier(0.23, 1, 0.32, 1);
   --ease-in-out-strong: cubic-bezier(0.77, 0, 0.175, 1);
   --ease-sheet: cubic-bezier(0.32, 0.72, 0, 1);
+  /* The launch's "pastel" curve — sheets, toasts and notices (H:1133, H:4642,
+     H:8099). */
+  --ease-pastel: cubic-bezier(0.2, 0.8, 0.2, 1);
 }
 
 :root {
@@ -1471,95 +1857,54 @@
    without a tab bar (login, onboarding) reserves nothing. The tab bar is
    `md:hidden`, so the reservation ends at the same breakpoint. */
 :root:has([data-slot='mobile-nav']) {
-  /* The floating capsule (change-floating-tab-bar): 62px tall, lifted 12px off
-     the bottom — or, over a home indicator, the safe-area inset less 12px, the
-     way the iPhone tab bar sits over it. The bar reads both. */
-  --tab-bar-height: 3.875rem;
-  --tab-bar-gap: max(0.75rem, calc(env(safe-area-inset-bottom, 0px) - 0.75rem));
-  /* The capsule's top edge less the inset: each consumer adds
+  /* The dock (launch H:1199–1213, H:1709–1720): 64px tall (52px items plus
+     6px padding), 10px off the bottom plus the safe area. Its raised "+"
+     rises above it and reserves nothing. */
+  --tab-bar-height: 4rem;
+  --tab-bar-gap: 0.625rem;
+  /* The dock's top edge less the inset: each consumer adds
      env(safe-area-inset-bottom) itself. */
-  --floating-bottom-offset: calc(
-    var(--tab-bar-gap) + var(--tab-bar-height) - env(safe-area-inset-bottom, 0px)
-  );
+  --floating-bottom-offset: calc(var(--tab-bar-gap) + var(--tab-bar-height));
 }
 @media (min-width: 48rem) {
   :root:has([data-slot='mobile-nav']) {
     --floating-bottom-offset: 0rem;
   }
 }
-/* The bar itself. Its material is drawn here rather than in utilities: one
-   rule is a fraction of the first-paint CSS the utility set costs (`pnpm
-   size`), and it mixes no colour (each `color-mix()` ships twice). Tokens
-   only, so every preset and dark mode follow. The nav's `::before` is the
-   scroll-edge fade (the nav takes no taps); the capsule is glass — a blurred
-   backdrop under its `::before` at 72%, which carries a top sheen — with an
-   inset hairline that takes none of the slots' 54px. In dark the card is the
-   page colour, so the glass lifts to the muted surface. */
-[data-slot='mobile-nav'] {
-  height: calc(var(--tab-bar-gap) + var(--tab-bar-height) + 1.5rem);
+/* The dock: the night surface, radius 24, five columns with the raised "+"
+   in the middle (68px). A screen that needs the whole height (an open inbox
+   conversation, audience select mode) renders a `[data-hide-dock]` element
+   and the dock steps aside. */
+[data-slot='mobile-nav'] > [data-slot='dock'] {
+  bottom: calc(var(--tab-bar-gap) + env(safe-area-inset-bottom, 0px));
+  min-height: var(--tab-bar-height);
 }
-[data-slot='mobile-nav']::before,
-[data-slot='mobile-nav'] > [data-slot='floating-edge']::before {
-  content: '';
-  position: absolute;
-  inset: 0;
-  opacity: 0.9;
-  background: linear-gradient(transparent, var(--color-background));
+:root:has([data-hide-dock]) [data-slot='mobile-nav'] {
+  display: none;
 }
-[data-slot='mobile-nav'] > [data-slot='floating-edge'] {
-  --glass: var(--color-card);
-  --glass-sheen: var(--color-card);
-  bottom: var(--tab-bar-gap);
-  height: var(--tab-bar-height);
-  outline: 1px solid var(--color-border);
-  outline-offset: -1px;
-  -webkit-backdrop-filter: blur(24px) saturate(1.5);
-  backdrop-filter: blur(24px) saturate(1.5);
+/* Compact on scroll (H:4824–4834): labels fold away, items drop to 44px and
+   the "+" to 48px. Reduced motion lands at once (the global block). */
+[data-slot='dock-label'],
+[data-slot='dock-item'],
+[data-slot='dock-new'] {
+  transition:
+    max-height 200ms var(--ease-pastel),
+    min-height 200ms var(--ease-pastel),
+    width 200ms var(--ease-pastel),
+    height 200ms var(--ease-pastel),
+    opacity 200ms var(--ease-pastel);
 }
-[data-slot='mobile-nav'] > [data-slot='floating-edge']::before {
-  opacity: 0.72;
-  background: linear-gradient(var(--glass-sheen), var(--glass) 33%);
+[data-compact] [data-slot='dock-label'] {
+  max-height: 0;
+  opacity: 0;
 }
-.dark [data-slot='mobile-nav'] > [data-slot='floating-edge'] {
-  --glass: var(--color-muted);
-  --glass-sheen: var(--color-muted-strong);
-  outline-color: var(--color-border-strong);
+[data-compact] [data-slot='dock-item'] {
+  min-height: 2.75rem;
 }
-/* The selection lens: a fifth of the bar per slot (`data-lens`), mirrored for
-   right-to-left, travelling like every glide — 240ms on the strong ease-in-out.
-   Reduced motion cuts the transition (below), so it lands at once. */
-[data-lens] {
-  inset-block: 0.25rem;
-  inset-inline-start: 0.25rem;
-  width: calc(20% - 0.1rem);
-  translate: calc(var(--lens, 0) * 100%);
-  /* translate, the tone's crossfade and the fade-out alike. */
-  transition: 240ms var(--ease-in-out-strong);
-}
-[dir='rtl'] [data-lens] {
-  translate: calc(var(--lens, 0) * -100%);
-}
-[data-lens='1'] {
-  --lens: 1;
-}
-[data-lens='2'] {
-  --lens: 2;
-}
-[data-lens='3'] {
-  --lens: 3;
-}
-[data-lens='4'] {
-  --lens: 4;
-}
-/* A pressed slot's icon and label dip to 95% and spring back — the press
-   every pressable has, a step deeper for a small icon target. */
-[data-slot='tab-content'] {
-  transition: scale 160ms var(--ease-out-strong);
-}
-@media (prefers-reduced-motion: no-preference) {
-  [data-slot='mobile-nav'] :active > [data-slot='tab-content'] {
-    scale: 0.95;
-  }
+[data-compact] [data-slot='dock-new'] {
+  width: 3rem;
+  height: 3rem;
+  border-radius: var(--radius-xl);
 }
 /* The phone bottom stack (app screens), bottom to top: tab bar →
    notice pill (centre, +14px) → floating "New" (inline end, +16px) → upload
@@ -1661,9 +2006,12 @@
   z-index: 40;
 }
 
-/* ── Accessibility: honour reduced-motion globally ──
-   Users who set "reduce motion" get a near-instant, motion-free experience
-   (page fades, overlay transitions and hover lifts are neutralised). */
+/* ── Accessibility: honour reduced motion globally ──
+   Reduced motion is the OS setting OR the in-app "Reduce motion" switch (D62):
+   `useThemeStore` (and `theme-init.js`, pre-paint) puts `data-reduce-motion`
+   on <html> when the switch is on. Either way users get a near-instant,
+   motion-free experience (page fades, overlay transitions, hover lifts). The
+   two selectors must stay in step — `prefersReducedMotion()` reads both. */
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,
@@ -1678,5 +2026,49 @@
   [data-slot='spinner'] {
     animation-duration: 2.4s !important;
     animation-iteration-count: infinite !important;
+  }
+}
+:root[data-reduce-motion] *,
+:root[data-reduce-motion] *::before,
+:root[data-reduce-motion] *::after {
+  animation-duration: 0.01ms !important;
+  animation-iteration-count: 1 !important;
+  transition-duration: 0.01ms !important;
+  scroll-behavior: auto !important;
+}
+:root[data-reduce-motion] [data-slot='spinner'] {
+  animation-duration: 2.4s !important;
+  animation-iteration-count: infinite !important;
+}
+
+/* ── Decorative background glows (launch preset, H:254–255) ──
+   Mint from the top end, blush from the bottom start, over the page colour —
+   a layer, not a token a component paints with. RTL mirrors the corners. */
+@utility bg-app-glows {
+  background:
+    radial-gradient(
+      700px 420px at 96% -8%,
+      var(--glow-mint, transparent),
+      transparent 62%
+    ),
+    radial-gradient(
+      640px 420px at -6% 104%,
+      var(--glow-blush, transparent),
+      transparent 60%
+    ),
+    var(--color-background);
+  &:where([dir='rtl'] *, [dir='rtl']) {
+    background:
+      radial-gradient(
+        700px 420px at 4% -8%,
+        var(--glow-mint, transparent),
+        transparent 62%
+      ),
+      radial-gradient(
+        640px 420px at 106% 104%,
+        var(--glow-blush, transparent),
+        transparent 60%
+      ),
+      var(--color-background);
   }
 }

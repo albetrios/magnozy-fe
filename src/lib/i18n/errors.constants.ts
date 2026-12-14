@@ -1,7 +1,9 @@
 import { I18N_NAMESPACES } from './namespaces.ts';
 
+/** i18next namespace holding the error-screen copy. */
 export const ERRORS_NS = I18N_NAMESPACES.errors;
 
+/** Translation keys for error copy (global, route, status and widget fallbacks, toasts, API and frontend errors) in the errors namespace. */
 export const ERRORS_KEYS = {
   global: {
     title: 'global.title',
@@ -32,12 +34,47 @@ export const ERRORS_KEYS = {
     goBack: 'public.goBack',
     brokenLabel: 'public.brokenLabel',
   },
-  /** Blocked-organization status screen (guard target, not a crash). */
-  suspended: {
-    title: 'suspended.title',
-    message: 'suspended.message',
-    switchOrganization: 'suspended.switchOrganization',
+  /**
+   * The four-mood status layout (launch D4): 404, 403, something went wrong,
+   * workspace paused — the ghost code, the "You asked" bubble, meepzo's reply.
+   */
+  status: {
+    askEyebrow: 'status.askEyebrow',
+    replyEyebrow: 'status.replyEyebrow',
+    backToAutomations: 'status.backToAutomations',
+    backToSignIn: 'status.backToSignIn',
+    notFound: {
+      ghost: 'status.notFound.ghost',
+      ask: 'status.notFound.ask',
+      title: 'status.notFound.title',
+      body: 'status.notFound.body',
+    },
+    noAccess: {
+      ghost: 'status.noAccess.ghost',
+      ask: 'status.noAccess.ask',
+      title: 'status.noAccess.title',
+      body: 'status.noAccess.body',
+    },
+    error: {
+      ghost: 'status.error.ghost',
+      ask: 'status.error.ask',
+      title: 'status.error.title',
+      body: 'status.error.body',
+      reload: 'status.error.reload',
+      tryAgain: 'status.error.tryAgain',
+    },
+    paused: {
+      ghost: 'status.paused.ghost',
+      ask: 'status.paused.ask',
+      title: 'status.paused.title',
+      body: 'status.paused.body',
+      switchWorkspace: 'status.paused.switchWorkspace',
+      contactSupport: 'status.paused.contactSupport',
+      supportUnavailable: 'status.paused.supportUnavailable',
+      openBilling: 'status.paused.openBilling',
+    },
   },
+  /** Blocked-organization status screen (guard target, not a crash). */
   widget: {
     unavailable: 'widget.unavailable',
     message: 'widget.message',
@@ -194,6 +231,7 @@ export const ERRORS_KEYS = {
       subscription: {
         changePlanFailed: 'frontend.hooks.subscription.changePlanFailed',
         changePlanSuccess: 'frontend.hooks.subscription.changePlanSuccess',
+        changePlanSuccessYearly: 'frontend.hooks.subscription.changePlanSuccessYearly',
         paymentSetupFailed: 'frontend.hooks.subscription.paymentSetupFailed',
         cancelSuccess: 'frontend.hooks.subscription.cancelSuccess',
         resumeSuccess: 'frontend.hooks.subscription.resumeSuccess',

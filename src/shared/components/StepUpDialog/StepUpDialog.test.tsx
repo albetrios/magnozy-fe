@@ -2,6 +2,7 @@ import { act, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
+import { HttpError } from '@/shared/errors/HttpError.ts';
 import { useAuthStore } from '@/shared/store/useAuthStore/index.ts';
 import { axeForDialog } from '@/tests/utils/axe-for-dialog.ts';
 import { renderWithProviders } from '@/tests/utils/renderWithProviders.tsx';
@@ -58,21 +59,21 @@ beforeEach(() => {
 });
 
 describe('StepUpDialog', () => {
-  it('is a child drawer stacked on what asked: named, Back returns, Verify in its footer', async () => {
+  it('is the centred “Confirm it’s you” card: named, Cancel closes, Verify in its footer', async () => {
     listAuthMethods.mockResolvedValue([{ id: 'am_1', methodType: 'PASSWORD' }]);
     const onOpenChange = vi.fn();
     renderDialog({ onOpenChange });
 
-    const drawer = await screen.findByTestId('step-up-dialog');
-    expect(screen.getByRole('dialog', { name: 'Confirm it’s you' })).toBe(drawer);
+    const card = await screen.findByTestId('step-up-dialog');
+    expect(screen.getByRole('alertdialog', { name: 'Confirm it’s you' })).toBe(card);
     await screen.findByTestId('step-up-password');
     expect(screen.getByTestId('step-up-submit')).toHaveTextContent('Verify');
     expect(screen.getByTestId('step-up-submit')).toHaveAttribute('type', 'submit');
-    expect(await axeForDialog(drawer)).toHaveNoViolations();
+    expect(await axeForDialog(card)).toHaveNoViolations();
 
-    const back = screen.getByTestId('step-up-dialog-dismiss');
-    expect(back).toHaveTextContent('Back');
-    back.click();
+    const cancel = screen.getByTestId('step-up-dialog-dismiss');
+    expect(cancel).toHaveTextContent('Cancel');
+    cancel.click();
     expect(onOpenChange).toHaveBeenCalledWith(false);
   });
 
@@ -104,14 +105,17 @@ describe('StepUpDialog', () => {
 
     // Email factor resolved → the code is sent to the signed-in address once.
     await waitFor(() => expect(sendCode).toHaveBeenCalledWith('you@acme.test'));
-    expect(await screen.findByTestId('step-up-sent-to')).toHaveTextContent(
-      'you@acme.test',
+    await waitFor(() =>
+      expect(screen.getByTestId('step-up-resend')).toHaveAttribute(
+        'data-code-sent',
+        'true',
+      ),
     );
 
-    await user.type(screen.getByTestId('step-up-code'), 'A1B2C3');
+    await user.type(screen.getByTestId('step-up-code'), '123456');
     await user.click(screen.getByTestId('step-up-submit'));
 
-    await waitFor(() => expect(stepUpWithEmailCode).toHaveBeenCalledWith('A1B2C3'));
+    await waitFor(() => expect(stepUpWithEmailCode).toHaveBeenCalledWith('123456'));
     expect(onVerified).toHaveBeenCalledTimes(1);
   });
 
@@ -156,7 +160,7 @@ describe('StepUpDialog', () => {
     const { onVerified } = renderDialog();
 
     await waitFor(() => expect(sendCode).toHaveBeenCalled());
-    await user.type(screen.getByTestId('step-up-code'), 'BADCD1');
+    await user.type(screen.getByTestId('step-up-code'), '999999');
     await user.click(screen.getByTestId('step-up-submit'));
 
     expect(await screen.findByTestId('step-up-error')).toBeInTheDocument();
@@ -276,15 +280,41 @@ describe('StepUpDialog', () => {
 
     const error = await screen.findByTestId('step-up-error');
     expect(error).toHaveTextContent(/couldn't send/i);
-    expect(screen.queryByTestId('step-up-sent-to')).not.toBeInTheDocument();
+    expect(screen.getByTestId('step-up-resend')).not.toHaveAttribute('data-code-sent');
     // …and the way out is right there.
     expect(screen.getByTestId('step-up-resend')).toBeEnabled();
   });
 
-  it('shows the "we emailed you" line once a send succeeds', async () => {
+  it('says it once: the body names the address, no second "we emailed" line', async () => {
     renderDialog();
 
-    expect(await screen.findByTestId('step-up-sent-to')).toBeInTheDocument();
+    await waitFor(() =>
+      expect(screen.getByTestId('step-up-resend')).toHaveAttribute(
+        'data-code-sent',
+        'true',
+      ),
+    );
+    expect(screen.getByTestId('step-up-dialog')).toHaveTextContent(/you@acme\.test/);
+    expect(screen.getByTestId('step-up-resend')).toHaveTextContent('Resend code');
+    expect(screen.queryByText('Code sent')).not.toBeInTheDocument();
+  });
+
+  it('waits out a "too soon" refusal, says so, then sends the code itself', async () => {
+    // A fresh email-code session: the sign-in code went out under 60s ago, so
+    // meepzo-be answers 429 code_resend_too_soon with a Retry-After.
+    sendCode
+      .mockRejectedValueOnce(
+        new HttpError('too soon', 429, '/auth/email/send-code', 'POST', {}, 2),
+      )
+      .mockResolvedValue({});
+    renderDialog();
+
+    const error = await screen.findByTestId('step-up-error');
+    expect(error).toHaveTextContent(/fresh one in 2 seconds/i);
+    expect(error).not.toHaveTextContent(/couldn't send/i);
+
+    await waitFor(() => expect(sendCode).toHaveBeenCalledTimes(2), { timeout: 4000 });
+    await waitFor(() => expect(screen.queryByTestId('step-up-error')).toBeNull());
   });
 
   // ── SET-25 (follow-up): the failure uses the house error surface ─────────

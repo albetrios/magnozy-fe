@@ -9,7 +9,7 @@ Make **every UI surface respect Appearance / Shuffle config**. Work **one axis (
 
 **Canonical playbook (status tracker + catalog):** `docs/reference/theme-axis-audit-playbook.md`  
 **CSS hooks:** `src/index.css`  
-**The look:** `src/shared/theme/presets.ts` — one look, `meepzo-zinc-pastel`. The
+**The look:** `src/shared/theme/presets.ts` — one look, `meepzo-aubergine-pastel`. The
 Appearance studio and Shuffle are retired (2026-10): nothing varies an axis at runtime,
 each renders at the launch's default, and an audit sets a hook by hand in devtools to
 see its other values (playbook → _Config catalog_).
@@ -97,7 +97,7 @@ pnpm test -- --run <colocated-tests-for-touched-paths>
 **Radius / shape — measure it.** Reading class strings missed the carousel arrows, the
 `lib/animations` skeletons and the nav markers; a computed-style sweep in a browser found
 all three in one run. The Appearance studio is retired (2026-10, the one look
-`meepzo-zinc-pastel`), and the seeded-look spec that ran that sweep with it: set the
+`meepzo-aubergine-pastel`), and the seeded-look spec that ran that sweep with it: set the
 hook by hand on `<html>` (`data-shape="sharp"`, `--radius-lg: 0`) and sweep the computed
 `border-radius` of every painted element — it must return **no** rounded element (status
 dots ≤ 10px, blurred glows and dev tooling are exempt by rule, never by selector). For any

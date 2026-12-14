@@ -7,9 +7,9 @@ import type { AppIcon } from '@/shared/icons/index.ts';
 
 /** Props of {@link SettingsCard}. */
 export interface SettingsCardProps extends Omit<ComponentProps<'section'>, 'title'> {
-  /** The card's heading — 13.5px/600, as a drawer step card's title. */
+  /** The card's heading — 16px/800 in the display face, as a settings section's. */
   title?: ReactNode;
-  /** One line under the title — 12px, muted, as a step card's hint. */
+  /** One line under the title — 13.5px, muted. */
   description?: ReactNode;
   /** What sits at the head's inline end: a status pill, a button, a shuffle. */
   action?: ReactNode;
@@ -22,8 +22,9 @@ export interface SettingsCardProps extends Omit<ComponentProps<'section'>, 'titl
  * panel) in the launch's card anatomy: the list card's frame — a hairline,
  * 12px corners and the card elevation through the `card` slot, so every theme
  * axis reaches it — padded and headed like an open drawer step card
- * (`_patterns.md:44–45`: 14px 16px, compact 12px 14px; title 13.5px/600, hint
- * 12px muted). The head names the section for assistive tech.
+ * the way every Settings panel section is (`SettingsPageSection`: 16px 20px,
+ * a 16px/800 display title, a 13.5px muted line under it), so the Appearance
+ * preference cards read like the Theme and Motion cards above them. The head names the section for assistive tech.
  */
 export function SettingsCard({
   title,
@@ -41,7 +42,7 @@ export function SettingsCard({
       data-slot="card"
       aria-labelledby={title === undefined ? undefined : titleId}
       className={cn(
-        'bg-card text-card-foreground flex flex-col gap-3 rounded-xl border p-(--step-pad)',
+        'bg-card text-card-foreground flex flex-col gap-3.5 rounded-xl border px-5 py-4 max-md:p-4',
         variant === 'danger' && 'border-destructive-border',
         className,
       )}
@@ -54,7 +55,7 @@ export function SettingsCard({
               <h3
                 id={titleId}
                 className={cn(
-                  'text-field flex items-center gap-2 leading-[1.3] font-semibold',
+                  'font-heading flex items-center gap-2 text-base leading-tight font-extrabold tracking-[-0.02em]',
                   variant === 'danger' && 'text-destructive',
                 )}
               >
@@ -62,7 +63,7 @@ export function SettingsCard({
               </h3>
             )}
             {description ? (
-              <p className="text-muted-foreground text-xs leading-[1.45] text-pretty">
+              <p className="text-muted-foreground text-[0.84375rem] leading-normal text-pretty">
                 {description}
               </p>
             ) : null}

@@ -3,6 +3,7 @@ import { z } from 'zod';
 import { API_BASE_PATH } from '@/core/config/constants.ts';
 import { apiClient } from '@/core/http/fetch-client.ts';
 
+/** Validates an organization in the UI shape, defaulting status and logo. */
 export const organizationSchema = z.object({
   id: z.string(),
   name: z.string(),
@@ -11,8 +12,10 @@ export const organizationSchema = z.object({
   logoUrl: z.string().nullable().optional().default(null),
 });
 
+/** An organization the user belongs to, as the switcher and tenancy runtime use it. */
 export type Organization = z.infer<typeof organizationSchema>;
 
+/** Validates the create-organization form's name and optional slug, with separate length and charset messages. */
 export const createOrganizationSchema = z.object({
   name: z.string().trim().min(1, 'Organization name is required').max(100),
   // Length and charset are separate rules on purpose: one regex covering both
@@ -27,6 +30,7 @@ export const createOrganizationSchema = z.object({
     .optional(),
 });
 
+/** Values accepted when creating an organization: a name and an optional slug. */
 export type CreateOrganizationInput = z.infer<typeof createOrganizationSchema>;
 
 /**
@@ -39,18 +43,10 @@ export type CreateOrganizationInput = z.infer<typeof createOrganizationSchema>;
 export const updateOrganizationSchema = z.object({
   name: z.string().trim().min(1, 'Organization name is required').max(100).optional(),
 });
+/** Values accepted when renaming an organization. */
 export type UpdateOrganizationInput = z.infer<typeof updateOrganizationSchema>;
 
 const BASE = API_BASE_PATH;
-
-/** Derive a URL-safe slug from an organization name (lowercase, hyphenated). */
-export function deriveOrganizationSlug(name: string): string {
-  return name
-    .toLowerCase()
-    .split(/[^a-z0-9]+/)
-    .filter(Boolean)
-    .join('-');
-}
 
 /** Raw wire shape of one organization row (snake_case from meepzo-be). */
 const organizationWireRow = z.object({
@@ -77,18 +73,18 @@ function mapOrganizationWire(raw: unknown): Organization {
   return toOrganization(organizationWireRow.parse(raw));
 }
 
+/** Creates an organization for the signed-in user, letting meepzo-be pick a free slug when none was chosen. */
 export async function createOrganization(
   input: CreateOrganizationInput,
 ): Promise<Organization> {
   const payload = createOrganizationSchema.parse(input);
   const requestedSlug = payload.slug?.trim();
-  const derivedSlug = requestedSlug?.length
-    ? requestedSlug
-    : deriveOrganizationSlug(payload.name);
-  const slug = derivedSlug.length ? derivedSlug : 'org';
+  // No slug asked for: meepzo-be makes one from the name and moves to a suffixed candidate when
+  // it is taken (TN7). A slug derived here was sent as if chosen, so a second "Nora's workspace"
+  // got 409 organization_slug_exists and onboarding could not go on.
   const res = await apiClient.post<unknown>(`${BASE}/tenancy/organizations`, {
     name: payload.name,
-    slug,
+    ...(requestedSlug ? { slug: requestedSlug } : {}),
   });
   return mapOrganizationWire(res.data);
 }

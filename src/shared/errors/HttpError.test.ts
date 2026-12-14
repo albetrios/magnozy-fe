@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 
 import {
+  apiErrorReasonOf,
   HttpError,
   isClientRefusal,
   isHttpError,
@@ -67,5 +68,19 @@ describe('HttpError — the response body stays out of telemetry (SEC-01)', () =
     expect(error.data).toEqual({ error: { detail: 'No contact matches Priya' } });
     expect(Object.keys(error)).not.toContain('data');
     expect(JSON.stringify({ ...error })).not.toContain('Priya');
+  });
+});
+
+describe('apiErrorReasonOf', () => {
+  it('reads the refusal reason from the body', () => {
+    const error = new HttpError('x', 401, '/u', 'POST', {
+      error: { code: 'UNAUTHORIZED', reason: 'code_expired' },
+    });
+    expect(apiErrorReasonOf(error)).toBe('code_expired');
+  });
+
+  it('is undefined without a reason or for a non-HTTP error', () => {
+    expect(apiErrorReasonOf(new HttpError('x', 500, '/u', 'GET', {}))).toBeUndefined();
+    expect(apiErrorReasonOf(new Error('x'))).toBeUndefined();
   });
 });

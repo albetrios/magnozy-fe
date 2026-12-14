@@ -1,0 +1,367 @@
+import { useState } from 'react';
+import { useTranslation } from 'react-i18next';
+
+import { copySensitiveText } from '@/lib/sensitive-clipboard.ts';
+import { cn } from '@/lib/utils.ts';
+import type { ApiKey, ApiKeyWithSecret } from '@/shared/api/organization-contracts.ts';
+import { PanelSkeleton } from '@/shared/components/PanelSkeleton/index.ts';
+import { RetryError } from '@/shared/components/RetryError/index.ts';
+import {
+  EXPIRY_CHOICES,
+  type ExpiryChoice,
+  expiryDays,
+  oldestFirst,
+} from '@/shared/components/SettingsModal/organization/api-keys/api-key-expiry.ts';
+import {
+  SettingsConfirm,
+  SettingsEmpty,
+  SettingsField,
+  SettingsNote,
+  SettingsPageSection,
+  SettingsRow,
+  SettingsRows,
+  SettingsSaveBar,
+  SettingsTile,
+} from '@/shared/components/SettingsModal/parts/index.ts';
+import {
+  SETTINGS_KEYS,
+  SETTINGS_NS,
+} from '@/shared/components/SettingsModal/settings.constants.ts';
+import { useStepUpGuard } from '@/shared/components/StepUpDialog/index.ts';
+import { Button } from '@/shared/components/ui/button.tsx';
+import { Input } from '@/shared/components/ui/input.tsx';
+import { mapFrontendError } from '@/shared/errors/map-frontend-error.ts';
+import {
+  useApiKeys,
+  useCreateApiKey,
+  useRevokeApiKey,
+  useRotateApiKey,
+} from '@/shared/hooks/useApiKeys/index.ts';
+import { useAssignablePermissions } from '@/shared/hooks/useAssignablePermissions/index.ts';
+import { useCan } from '@/shared/hooks/useCan/index.ts';
+import { useLocaleFormat } from '@/shared/hooks/useLocaleFormat/index.ts';
+import { Check, Key } from '@/shared/icons/index.ts';
+import { notify } from '@/shared/notify/index.ts';
+
+const K = SETTINGS_KEYS.panels.integrations.page;
+const ACTION_CLASS = 'min-h-10 rounded-md';
+const DANGER_ACTION_CLASS =
+  'border-destructive-border text-destructive hover:bg-destructive-tint min-h-10 rounded-md';
+const NAME_MAX = 60;
+
+const reportError = (error: unknown) => notify.error(mapFrontendError(error));
+
+interface ShownSecret {
+  key: ApiKeyWithSecret;
+  rotated: boolean;
+}
+
+/**
+ * Settings › API keys (L48; H:7776–7790): "Create an API key" (name, expiry chips,
+ * Create key → re-auth → the secret) and the "API keys" list, oldest first, each with
+ * Rotate (confirm → re-auth → the new secret) and Revoke (confirm). The secret dialog
+ * shows the key once and cannot be dismissed by overlay or Esc (D64) — "Copy and close".
+ * A key carries every permission its creator may delegate (meepzo-be wants ≥1 scope).
+ */
+export function ApiKeysSections() {
+  const canManage = useCan({ permission: 'api-key:manage' });
+  const [shown, setShown] = useState<ShownSecret | null>(null);
+  return (
+    <>
+      {canManage ? (
+        <CreateKeySection onCreated={(key) => setShown({ key, rotated: false })} />
+      ) : null}
+      <KeysListSection
+        canManage={canManage}
+        onRotated={(key) => setShown({ key, rotated: true })}
+      />
+      <SecretDialog shown={shown} onClose={() => setShown(null)} />
+    </>
+  );
+}
+
+function CreateKeySection({ onCreated }: { onCreated: (key: ApiKeyWithSecret) => void }) {
+  const { t } = useTranslation(SETTINGS_NS);
+  const create = useCreateApiKey();
+  const assignable = useAssignablePermissions();
+  const { guard, isGuarding, stepUpDialog } = useStepUpGuard();
+  const [name, setName] = useState('');
+  const [expiry, setExpiry] = useState<ExpiryChoice>('never');
+  const trimmed = name.trim();
+  const scopes = assignable.rows.map((entry) => entry.code);
+  const ready = trimmed.length > 0 && scopes.length > 0;
+
+  const submit = () => {
+    if (!ready) return;
+    void guard(
+      async () => {
+        const key = await create.mutateAsync({
+          name: trimmed,
+          scopes,
+          expiresInDays: expiryDays(expiry),
+        });
+        setName('');
+        setExpiry('never');
+        onCreated(key);
+      },
+      {
+        onError: reportError,
+        stepUpAction: t(SETTINGS_KEYS.security.stepUp.actions.createKey),
+      },
+    );
+  };
+
+  return (
+    <SettingsPageSection title={t(K.createTitle)} data-testid="apikeys-create">
+      <form
+        className="mt-3.5 flex flex-col gap-4"
+        onSubmit={(event) => {
+          event.preventDefault();
+          submit();
+        }}
+      >
+        <SettingsField label={t(K.nameLabel)} htmlFor="apikey-name" hint={t(K.nameHint)}>
+          <Input
+            id="apikey-name"
+            value={name}
+            maxLength={NAME_MAX}
+            placeholder={t(K.namePlaceholder)}
+            onChange={(event) => setName(event.target.value)}
+            autoComplete="off"
+            data-testid="apikey-name"
+          />
+        </SettingsField>
+        <fieldset aria-label={t(K.expiresLabel)} className="m-0 min-w-auto border-0 p-0">
+          <p className="text-muted-foreground mb-2 text-[0.8125rem] font-semibold">
+            {t(K.expiresLabel)}
+          </p>
+          <div className="flex flex-wrap gap-2 max-md:grid max-md:grid-cols-4">
+            {EXPIRY_CHOICES.map((choice) => {
+              const on = choice.id === expiry;
+              return (
+                <button
+                  key={choice.id}
+                  type="button"
+                  aria-pressed={on}
+                  aria-label={t(K.expiresAria, { label: t(choice.label) })}
+                  onClick={() => setExpiry(choice.id)}
+                  data-slot="pill"
+                  data-testid={`apikey-expiry-${choice.id}`}
+                  className={cn(
+                    'inline-flex min-h-8 items-center justify-center rounded-full border-[1.5px] px-3 text-[0.8125rem] font-semibold max-md:min-h-11 max-md:px-1',
+                    on
+                      ? 'border-primary bg-primary text-primary-foreground'
+                      : 'border-border hover:bg-muted',
+                  )}
+                >
+                  {t(choice.label)}
+                </button>
+              );
+            })}
+          </div>
+        </fieldset>
+        <SettingsSaveBar
+          type="submit"
+          label={t(K.create)}
+          enabled={ready && !isGuarding}
+          pending={create.isPending}
+          testId="apikey-create"
+        />
+      </form>
+      {stepUpDialog}
+    </SettingsPageSection>
+  );
+}
+
+function KeysListSection({
+  canManage,
+  onRotated,
+}: {
+  canManage: boolean;
+  onRotated: (key: ApiKeyWithSecret) => void;
+}) {
+  const { t } = useTranslation(SETTINGS_NS);
+  const { formatDate } = useLocaleFormat();
+  const keys = useApiKeys();
+  const rotate = useRotateApiKey();
+  const revoke = useRevokeApiKey();
+  const { guard, isSteppingUp, stepUpDialog } = useStepUpGuard();
+  const [dialog, setDialog] = useState<{ kind: 'rotate' | 'revoke'; key: ApiKey } | null>(
+    null,
+  );
+  const rows = oldestFirst(keys.rows);
+  const day = (iso: string) => formatDate(iso, { dateStyle: 'medium' });
+
+  const runRotate = async () => {
+    if (dialog?.kind !== 'rotate') return;
+    const { id } = dialog.key;
+    await guard(
+      async () => {
+        const next = await rotate.mutateAsync(id);
+        setDialog(null);
+        onRotated(next);
+      },
+      {
+        allowEmailCode: false,
+        onError: reportError,
+        stepUpAction: t(SETTINGS_KEYS.security.stepUp.actions.rotateKey),
+      },
+    );
+  };
+
+  const runRevoke = async () => {
+    if (dialog?.kind !== 'revoke') return;
+    const target = dialog.key;
+    await revoke.mutateAsync(target.id);
+    setDialog(null);
+  };
+
+  return (
+    <SettingsPageSection title={t(K.listTitle)} data-testid="apikeys-list-section">
+      {keys.isPending ? <PanelSkeleton testId="apikeys-loading" /> : null}
+      {keys.isError ? (
+        <div className="mt-3" data-testid="apikeys-error">
+          <RetryError
+            message={t(SETTINGS_KEYS.panels.integrations.apiKeysLoadFailed)}
+            onRetry={keys.refetch}
+            isRetrying={keys.isFetching}
+          />
+        </div>
+      ) : null}
+      {keys.isSuccess && rows.length === 0 ? (
+        <SettingsEmpty data-testid="apikeys-empty">{t(K.empty)}</SettingsEmpty>
+      ) : null}
+      {rows.length > 0 ? (
+        <SettingsRows data-testid="apikeys-list">
+          {rows.map((key) => (
+            <SettingsRow
+              key={key.id}
+              data-testid="apikey-row"
+              tile={<SettingsTile index={3} icon={Key} />}
+              title={<span dir="auto">{key.name}</span>}
+              sub={
+                <span dir="ltr" className="font-mono text-[0.75rem]">
+                  {t(K.rowSub, {
+                    prefix: key.prefix,
+                    added: day(key.createdAt),
+                    expiry: key.expiresAt
+                      ? t(K.expiresOn, { date: day(key.expiresAt) })
+                      : t(K.neverExpires),
+                  })}
+                </span>
+              }
+              actions={
+                canManage ? (
+                  <>
+                    <Button
+                      variant="outline"
+                      className={ACTION_CLASS}
+                      aria-label={t(K.rotateAria, { name: key.name })}
+                      onClick={() => setDialog({ kind: 'rotate', key })}
+                      disabled={isSteppingUp}
+                      data-testid={`apikey-rotate-${key.id}`}
+                    >
+                      {t(K.rotate)}
+                    </Button>
+                    <Button
+                      variant="outline"
+                      className={DANGER_ACTION_CLASS}
+                      aria-label={t(K.revokeAria, { name: key.name })}
+                      onClick={() => setDialog({ kind: 'revoke', key })}
+                      data-testid={`apikey-revoke-${key.id}`}
+                    >
+                      {t(K.revoke)}
+                    </Button>
+                  </>
+                ) : null
+              }
+            />
+          ))}
+        </SettingsRows>
+      ) : null}
+      {keys.hasNextPage ? (
+        <div className="mt-3 flex justify-center">
+          <Button
+            variant="outline"
+            className="rounded-md"
+            onClick={keys.fetchNextPage}
+            disabled={keys.isFetchingNextPage}
+            data-testid="apikeys-load-more"
+          >
+            {t(SETTINGS_KEYS.panels.integrations.loadMore)}
+          </Button>
+        </div>
+      ) : null}
+      <SettingsNote>{canManage ? t(K.roleNote) : t(K.readOnly)}</SettingsNote>
+      <SettingsConfirm
+        open={dialog?.kind === 'rotate'}
+        onOpenChange={(open) => !open && setDialog(null)}
+        icon={Check}
+        tone={3}
+        title={t(K.rotateTitle, { name: dialog?.key.name ?? '' })}
+        body={t(K.rotateBody, { name: dialog?.key.name ?? '' })}
+        primaryLabel={t(K.rotateConfirm)}
+        onPrimary={runRotate}
+        secondaryLabel={t(K.cancel)}
+        testId="apikey-rotate-confirm"
+      />
+      <SettingsConfirm
+        open={dialog?.kind === 'revoke'}
+        onOpenChange={(open) => !open && setDialog(null)}
+        title={t(K.revokeTitle, { name: dialog?.key.name ?? '' })}
+        body={t(K.revokeBody)}
+        primaryLabel={t(K.revokeConfirm)}
+        danger
+        onPrimary={runRevoke}
+        secondaryLabel={t(K.cancel)}
+        testId="apikey-revoke-confirm"
+      />
+      {stepUpDialog}
+    </SettingsPageSection>
+  );
+}
+
+/** The one-time secret (D64): locked — no ×, no overlay, no Esc — until "Copy and close". */
+function SecretDialog({
+  shown,
+  onClose,
+}: {
+  shown: ShownSecret | null;
+  onClose: () => void;
+}) {
+  const { t } = useTranslation(SETTINGS_NS);
+  const copyAndClose = async () => {
+    if (!shown) return;
+    const ok = await copySensitiveText(shown.key.secret);
+    if (ok) notify.success(t(K.copied));
+    else notify.error(t(K.copyFailed));
+    onClose();
+  };
+  return (
+    <SettingsConfirm
+      open={shown !== null}
+      onOpenChange={() => undefined}
+      locked
+      icon={Key}
+      tone={3}
+      title={
+        shown?.rotated
+          ? t(K.secretTitleRotated, { name: shown.key.name })
+          : t(K.secretTitleNew)
+      }
+      body={t(K.secretBody)}
+      primaryLabel={t(K.copyClose)}
+      onPrimary={copyAndClose}
+      secondaryLabel={null}
+      testId="apikey-secret"
+    >
+      <pre
+        dir="ltr"
+        className="bg-muted overflow-x-auto rounded-md border px-3 py-2.5 font-mono text-[0.8125rem] break-all whitespace-pre-wrap select-all"
+        data-testid="apikey-secret-value"
+      >
+        {shown?.key.secret}
+      </pre>
+    </SettingsConfirm>
+  );
+}

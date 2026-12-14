@@ -1,0 +1,24 @@
+import { conversationCountsQueryKey } from '@/shared/api/conversation-counts-api.ts';
+
+import type { InboxFilter } from '../inbox.search.ts';
+
+/**
+ * TanStack Query keys for the team inbox. Each carries the organization id, so
+ * a workspace switch never answers from the last workspace's cache; `all`
+ * invalidates the whole inbox.
+ */
+export const inboxQueryKeys = {
+  all: (organizationId: string | null) => ['inbox', organizationId] as const,
+  lists: (organizationId: string | null) =>
+    [...inboxQueryKeys.all(organizationId), 'list'] as const,
+  list: (organizationId: string | null, filter: InboxFilter, q: string) =>
+    [...inboxQueryKeys.lists(organizationId), filter, q] as const,
+  /** The badge counts — the shared key, so the shell's Inbox badge refreshes with the inbox. */
+  counts: conversationCountsQueryKey,
+  conversations: (organizationId: string | null) =>
+    [...inboxQueryKeys.all(organizationId), 'conversation'] as const,
+  conversation: (organizationId: string | null, id: string) =>
+    [...inboxQueryKeys.conversations(organizationId), id] as const,
+  messages: (organizationId: string | null, id: string) =>
+    [...inboxQueryKeys.all(organizationId), 'messages', id] as const,
+};

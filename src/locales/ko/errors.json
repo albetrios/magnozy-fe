@@ -168,6 +168,7 @@
       "subscription": {
         "changePlanFailed": "플랜을 변경할 수 없습니다",
         "changePlanSuccess": "{{plan}} 플랜으로 전환됨",
+        "changePlanSuccessYearly": "You're on {{plan}}, billed yearly.",
         "paymentSetupFailed": "요금제는 변경됐지만 결제 단계를 시작하지 못했습니다. 청구를 다시 열어 마무리하세요.",
         "cancelSuccess": "구독이 결제 기간 종료 시 해지됩니다",
         "resumeSuccess": "구독을 재개했습니다"
@@ -181,15 +182,46 @@
     },
     "profileUpdated": "프로필이 업데이트됨"
   },
-  "suspended": {
-    "title": "조직이 정지되었습니다",
-    "message": "이 조직은 현재 정지되어 있습니다. 결제 내용을 확인하려면 조직 관리자에게 문의하거나 다른 조직으로 전환하세요.",
-    "switchOrganization": "조직 전환"
-  },
   "public": {
     "status": "오류 {{status}}",
     "missingTitle": "해당 페이지를 찾을 수 없습니다",
     "goBack": "뒤로 가기",
     "brokenLabel": "오류가 발생했습니다"
+  },
+  "status": {
+    "askEyebrow": "You asked",
+    "replyEyebrow": "{{productWordmark}} replies",
+    "backToAutomations": "Back to automations",
+    "backToSignIn": "Back to sign in",
+    "notFound": {
+      "ghost": "404",
+      "ask": "“take me to that page”",
+      "title": "Page not found",
+      "body": "We couldn't find what you're looking for. It may have moved or never existed."
+    },
+    "noAccess": {
+      "ghost": "403",
+      "ask": "“let me in”",
+      "title": "You don't have access",
+      "body": "You're signed in, but this area needs a permission your role doesn't have. Ask a workspace admin for access."
+    },
+    "error": {
+      "ghost": "500",
+      "ask": "“load this page”",
+      "title": "Something went wrong",
+      "body": "That's on us, not you. Reload to try again. If it keeps happening, your automations are still running in the background.",
+      "reload": "Reload",
+      "tryAgain": "Try again"
+    },
+    "paused": {
+      "ghost": "II",
+      "ask": "“open my workspace”",
+      "title": "This workspace is paused",
+      "body": "An admin or a billing issue put it on hold, so its automations are paused. They start again as soon as it's reactivated.",
+      "switchWorkspace": "Switch workspace",
+      "contactSupport": "Contact support",
+      "supportUnavailable": "Support isn't set up for this app yet. Ask your workspace owner.",
+      "openBilling": "Open billing"
+    }
   }
 }

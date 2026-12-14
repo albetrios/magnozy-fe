@@ -2,149 +2,98 @@ import { use } from 'react';
 import { useTranslation } from 'react-i18next';
 
 import { cn } from '@/lib/utils.ts';
-import { TONE_CLASSES } from '@/shared/app/app-tones.ts';
-import { TonePill } from '@/shared/components/Cells/TonePill/index.ts';
-import { computeProfileCompleteness } from '@/shared/forms/ProfileForm/contracts.ts';
-import { useCan } from '@/shared/hooks/useCan/index.ts';
-import { useAuthStore } from '@/shared/store/useAuthStore/index.ts';
 
-import {
-  SETTINGS_KEYS,
-  SETTINGS_NS,
-  SETTINGS_SECTION_HEADING_KEYS,
-} from './settings.constants.ts';
-import { INTEGRATIONS_WEBHOOKS_CHECK } from './settings-permissions.ts';
-import {
-  SETTINGS_SCOPE_TONES,
-  SettingsSectionContext,
-} from './settings-section-context.ts';
-import {
-  SETTINGS_NAV,
-  type SettingsNavItem,
-  type SettingsSection,
-  type SettingsSectionRef,
-} from './settings-sections.ts';
-
-/** The nav entry of a settings section — its icon — or undefined for none. */
-function navItemOf(ref: SettingsSectionRef | null): SettingsNavItem | undefined {
-  if (!ref) return undefined;
-  return SETTINGS_NAV.flatMap((group) => group.items).find(
-    (item) => item.scope === ref.scope && item.section === ref.section,
-  );
-}
+import { SETTINGS_KEYS, SETTINGS_NS } from './settings.constants.ts';
+import { useSettingsSectionHeading, useWorkspaceName } from './settings-heading.ts';
+import { SettingsSectionContext } from './settings-section-context.ts';
+import type { SettingsSection } from './settings-sections.ts';
 
 interface SectionHeaderProps {
   title: string;
   description?: string;
-  /** Optional inline-end meta (e.g., "Profile 80% complete"), as a pill. */
+  /** Overrides the scope eyebrow (the connected-account page's "Connected account"). */
+  eyebrow?: string;
+  /** Optional inline-end meta, as a small muted line under the description. */
   meta?: string;
 }
 
 /**
- * The head row of every settings section, as a Users role page's
- * (`users.md:61`; H:1123–1125): a 40px tile in the scope's tone with the
- * section's icon, the title (the drawer title's 18px/600, −0.01em) and its sub
- * line (13px, muted), and any meta as a 24px pill. It stays put while the
- * panel scrolls beneath it — the pane's hairline-edged header, as a drawer's
- * (`_patterns.md:32`). Settings draws it through {@link SettingsSectionHeader},
- * which supplies each section's own copy.
+ * The head of every settings page, as the drop draws it (H:2502–2506, density
+ * layer H:489–490, phones H:1556–1558): a DM Mono eyebrow naming the scope ("Your
+ * settings" / "Workspace settings · {Workspace}"), the page title (Bricolage 800,
+ * 28px; 32px on a phone) and its sub line (14px; 15px on a phone, max 560px). It
+ * scrolls with the page; the frame owns the close button and the phone's sticky
+ * back bar, so nothing here makes room for them except the title's end padding.
  */
-export function SectionHeader({ title, description, meta }: SectionHeaderProps) {
+export function SectionHeader({ title, description, eyebrow, meta }: SectionHeaderProps) {
+  const { t } = useTranslation(SETTINGS_NS);
   const section = use(SettingsSectionContext);
-  const item = navItemOf(section);
-  const tone = section ? TONE_CLASSES[SETTINGS_SCOPE_TONES[section.scope]] : null;
+  const workspace = useWorkspaceName();
+  const scopeEyebrow =
+    eyebrow ??
+    (section?.scope === 'organization'
+      ? t(SETTINGS_KEYS.frame.eyebrowOrganization, { workspace })
+      : t(SETTINGS_KEYS.frame.eyebrowAccount));
   return (
     <header
-      // Bleeds over the pane's gutter so content scrolling under it is hidden.
-      className="bg-background sticky top-0 z-10 -mx-4 flex flex-wrap items-center gap-x-3 gap-y-2 border-b px-4 pt-5 pb-4 sm:-mx-6 sm:flex-nowrap sm:px-6"
+      className="flex flex-col pe-12 max-md:pe-0"
+      data-testid="settings-section-header"
     >
-      {item && tone ? (
-        <span
-          aria-hidden="true"
-          data-testid="settings-section-tile"
-          className={cn(
-            'flex size-10 flex-none items-center justify-center rounded-xl',
-            tone.surface,
-          )}
-        >
-          <item.icon className="size-4.5" />
-        </span>
+      <p className="text-muted-foreground font-mono text-[0.65625rem] font-medium tracking-[0.08em] uppercase">
+        {scopeEyebrow}
+      </p>
+      <h1
+        className={cn(
+          'font-heading mt-1.25 text-[1.75rem] leading-[1.04] font-extrabold tracking-[-0.045em] text-balance',
+          'max-md:mt-1.5 max-md:text-[2rem]',
+        )}
+        data-testid="settings-section-title"
+      >
+        {title}
+      </h1>
+      {description ? (
+        <p className="text-muted-foreground mt-1.25 max-w-140 text-sm leading-normal text-pretty max-md:mt-1.5 max-md:text-[0.9375rem] max-md:leading-[1.45]">
+          {description}
+        </p>
       ) : null}
-      <div className="flex min-w-0 flex-1 flex-col gap-0.5">
-        <h2 className="text-lg leading-tight font-semibold tracking-[-0.01em]">
-          {title}
-        </h2>
-        {description ? (
-          <p className="text-muted-foreground text-body leading-[1.4] text-pretty">
-            {description}
-          </p>
-        ) : null}
-      </div>
       {meta ? (
-        // On a phone it takes a line of its own, under the title.
-        <div className={cn('flex shrink-0 max-sm:basis-full', item && 'max-sm:ps-13')}>
-          <TonePill tone="neutral" className="tabular-nums">
-            {meta}
-          </TonePill>
-        </div>
+        <p className="text-muted-foreground text-caption mt-1 tabular-nums">{meta}</p>
       ) : null}
     </header>
   );
 }
 
-/**
- * A section's head-row copy — its title, its sub line, and the meta it opens with —
- * from {@link SETTINGS_SECTION_HEADING_KEYS}. Integrations names webhooks only when the
- * caller sees them; Profile opens on the completeness of the signed-in profile.
- */
-function useSettingsSectionHeading(section: SettingsSection) {
-  const { t } = useTranslation(SETTINGS_NS);
-  const canReadWebhooks = useCan(INTEGRATIONS_WEBHOOKS_CHECK);
-  const user = useAuthStore((s) => s.user);
-  const keys = SETTINGS_SECTION_HEADING_KEYS[section];
-  const description =
-    section === 'integrations' && !canReadWebhooks
-      ? SETTINGS_KEYS.panels.integrations.descriptionApiKeysOnly
-      : keys.description;
-  return {
-    title: t(keys.title),
-    description: t(description),
-    meta:
-      section === 'profile'
-        ? t(SETTINGS_KEYS.panels.profile.completeness, {
-            percent: computeProfileCompleteness(user ?? {}),
-          })
-        : undefined,
-  };
-}
-
 interface SettingsSectionHeaderProps {
   section: SettingsSection;
-  /**
-   * The meta pill, when the section's value moves on from the one it opened with —
-   * Profile's completeness while its form is being edited.
-   */
+  /** A small line under the description, when a section has one. */
   meta?: string;
+  /** Replace the section's title (the connected-account page uses the handle). */
+  title?: string;
+  /** Replace the section's sub line. */
+  description?: string;
+  /** Replace the scope eyebrow. */
+  eyebrow?: string;
 }
 
 /**
- * The head row of a settings section with that section's own copy. Every panel draws
- * it, and so does the drawer's stand-in while the panel's code loads.
- *
- * @remarks
- * The stand-in used to draw {@link SectionHeader} with only the section's nav label;
- * the panel then drew its heading and sub line, so the header grew by a line (and on
- * General changed its title) a beat after the drawer opened. With one source for both,
- * the header the user sees first is the one that stays and only the body below it
- * swaps. Panels never pass their own title or sub line.
+ * The head of a settings page with that section's own copy. Every panel draws it, and
+ * so does the frame's stand-in while the panel's code loads — one source, so the
+ * header seen first is the header that stays.
  */
-export function SettingsSectionHeader({ section, meta }: SettingsSectionHeaderProps) {
+export function SettingsSectionHeader({
+  section,
+  meta,
+  title,
+  description,
+  eyebrow,
+}: SettingsSectionHeaderProps) {
   const heading = useSettingsSectionHeading(section);
   return (
     <SectionHeader
-      title={heading.title}
-      description={heading.description}
-      meta={meta ?? heading.meta}
+      title={title ?? heading.title}
+      description={description ?? heading.description}
+      eyebrow={eyebrow}
+      meta={meta}
     />
   );
 }

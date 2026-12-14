@@ -11,6 +11,14 @@ interface ThemeStore {
   /** Light/dark mode. */
   theme: Mode;
   setTheme: (theme: Mode) => void;
+  /**
+   * The in-app "Reduce motion" switch (Settings → Appearance, D62), on this
+   * device. Reduced motion is this OR the OS setting: on, it puts
+   * `data-reduce-motion` on <html>, which `index.css` and
+   * `prefersReducedMotion()` read beside `prefers-reduced-motion`.
+   */
+  reduceMotion: boolean;
+  setReduceMotion: (reduceMotion: boolean) => void;
 }
 
 /**
@@ -41,6 +49,21 @@ function dropRetiredBootSnapshot(): void {
   }
 }
 
+/** The persisted Reduce motion switch, or off for anything that is not `true`. */
+function readReduceMotion(persisted: unknown): boolean {
+  return (
+    !!persisted &&
+    typeof persisted === 'object' &&
+    (persisted as { reduceMotion?: unknown }).reduceMotion === true
+  );
+}
+
+function applyReduceMotion(reduceMotion: boolean) {
+  const root = document.documentElement;
+  if (reduceMotion) root.setAttribute('data-reduce-motion', '');
+  else root.removeAttribute('data-reduce-motion');
+}
+
 function applyMode(theme: Mode) {
   const root = document.documentElement;
   const systemDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
@@ -65,6 +88,11 @@ export const useThemeStore = create<ThemeStore>()(
         applyMode(theme);
         set({ theme });
       },
+      reduceMotion: false,
+      setReduceMotion: (reduceMotion) => {
+        applyReduceMotion(reduceMotion);
+        set({ reduceMotion });
+      },
     }),
     {
       name: 'theme-preference',
@@ -73,17 +101,26 @@ export const useThemeStore = create<ThemeStore>()(
       // content width are no longer the user's to pick. Only the mode survives
       // the migration; every other field an earlier build saved is dropped, so
       // no old value can reach the page.
-      version: 8,
+      // v9 adds the device's Reduce motion switch (D62), off unless saved on.
+      version: 9,
       migrate: (persisted) => {
         dropRetiredBootSnapshot();
-        return { theme: readMode(persisted) } as ThemeStore;
+        return {
+          theme: readMode(persisted),
+          reduceMotion: readReduceMotion(persisted),
+        } as ThemeStore;
       },
       // A stored mode outside the three (a hand edit, a corrupt write) falls
       // back to light instead of reaching the page.
-      merge: (persisted, current) => ({ ...current, theme: readMode(persisted) }),
-      partialize: (state) => ({ theme: state.theme }),
+      merge: (persisted, current) => ({
+        ...current,
+        theme: readMode(persisted),
+        reduceMotion: readReduceMotion(persisted),
+      }),
+      partialize: (state) => ({ theme: state.theme, reduceMotion: state.reduceMotion }),
       onRehydrateStorage: () => (state) => {
         applyMode(state?.theme ?? 'light');
+        applyReduceMotion(state?.reduceMotion ?? false);
         applyTheme();
       },
     },

@@ -1,381 +1,210 @@
-import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
-import { act, render as rtlRender, screen, waitFor } from '@testing-library/react';
+import { screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import type { ReactElement } from 'react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { axe } from 'vitest-axe';
 
-import type { OrganizationPermission } from '@/core/rbac/policies.ts';
-import { useAuthStore } from '@/shared/store/useAuthStore/index.ts';
-import { useOrganizationStore } from '@/shared/store/useOrganizationStore/index.ts';
+import i18n from '@/lib/i18n/i18n.ts';
+import type { Member } from '@/shared/api/organization-contracts.ts';
+import {
+  SETTINGS_KEYS,
+  SETTINGS_NS,
+} from '@/shared/components/SettingsModal/settings.constants.ts';
+import { axeLabelInName } from '@/tests/utils/axe-label-in-name.ts';
+import { renderWithProviders } from '@/tests/utils/renderWithProviders.tsx';
 
-/**
- * The panel schedules its deferred removal through the query cache now, so it
- * needs a client. Kept local (rather than renderWithProviders) so these stay
- * router-free component tests.
- */
-function render(ui: ReactElement) {
-  const client = new QueryClient({
-    defaultOptions: { queries: { retry: false }, mutations: { retry: false } },
-  });
-  return rtlRender(<QueryClientProvider client={client}>{ui}</QueryClientProvider>);
-}
+const { useMembersMock, usePlatformRolesMock } = vi.hoisted(() => ({
+  useMembersMock: vi.fn(),
+  usePlatformRolesMock: vi.fn(),
+}));
 
-const { useRolesMock, deleteMutate, deleteMutateSync, deleteRoleOptions } = vi.hoisted(
-  () => ({
-    useRolesMock: vi.fn(),
-    /** `mutateAsync` — the only deletion entry point the panel may use. */
-    deleteMutate: vi.fn(),
-    /** `mutate` — kept separate so a regression to the void-returning call shows. */
-    deleteMutateSync: vi.fn(),
-    /** Every options object `useDeleteRole` was constructed with. */
-    deleteRoleOptions: [] as (Record<string, unknown> | undefined)[],
-  }),
-);
+vi.mock('@/shared/hooks/useMembers/index.ts', () => ({ useMembers: useMembersMock }));
 vi.mock('@/shared/hooks/useRoles/index.ts', () => ({
-  useRoles: useRolesMock,
-  useDeleteRole: (options?: Record<string, unknown>) => {
-    deleteRoleOptions.push(options);
-    return { mutate: deleteMutateSync, mutateAsync: deleteMutate };
-  },
+  usePlatformRoles: usePlatformRolesMock,
 }));
-// CreateRoleDialog has its own suite; here we only assert the panel renders it
-// (create trigger + controlled edit instance), so stub it to reflect its mode.
-vi.mock('@/shared/components/CreateRoleDialog/index.ts', () => ({
-  CreateRoleDialog: ({ role }: { role?: { id: string } }) => (
-    <button
-      type="button"
-      data-testid={role ? `role-edit-dialog-${role.id}` : 'role-create-open'}
-    >
-      {role ? 'Edit role' : 'New role'}
-    </button>
-  ),
-}));
-/**
- * Each scheduled commit, with the promise `onCommit()` handed back. The real
- * helper is what turns that promise into "committed" or `onCommitError`, so
- * whether the panel's write is actually inside it is the thing to assert.
- */
-const deferredCommits = vi.hoisted(
-  () => [] as { onCommit: () => void | Promise<void>; commit: Promise<unknown> }[],
-);
-vi.mock('@/shared/notify/notify-deferred.ts', () => ({
-  // Commit immediately and hand back the real handle shape the caller stores.
-  notifyDeferredCommit: (options: { onCommit: () => void | Promise<void> }) => {
-    const commit = Promise.resolve(options.onCommit());
-    // The real helper routes a rejection to `onCommitError`; keep it handled
-    // here so tests can assert on `commit` without an unhandled rejection.
-    commit.catch(() => undefined);
-    deferredCommits.push({ onCommit: options.onCommit, commit });
-    return { cancel: vi.fn(), flush: vi.fn() };
-  },
+vi.mock('@/shared/hooks/useMeContext/index.ts', () => ({
+  useMeContext: () => ({
+    data: { user: { id: 'usr_me' }, activeOrganization: { name: 'Acme', type: 'TEAM' } },
+  }),
 }));
 
 import { OrganizationRolesPanel } from './OrganizationRolesPanel.tsx';
+import { roleScore } from './roles/roles-matrix.ts';
 
-/** The most recently scheduled deferred commit. */
-const lastDeferred = () => {
-  const call = deferredCommits.at(-1);
-  if (!call) throw new Error('no deferred commit was scheduled');
-  return call;
-};
-/** Let queued microtasks run without advancing any timer. */
-const flushMicrotasks = () => act(async () => undefined);
+const R = SETTINGS_KEYS.panels.roles.page;
+const P = SETTINGS_KEYS.panels.members.page;
 
-const CUSTOM_ROLE = {
-  id: 'rol_1',
-  name: 'Billing Manager',
-  description: 'Manages billing',
-  permissions: ['subscription:manage'],
-  memberCount: 2,
-  isSystem: false,
-};
-const SYSTEM_ROLE = {
-  id: 'rol_owner',
-  name: 'Owner',
-  description: 'Full access',
-  permissions: [],
-  memberCount: 1,
-  isSystem: true,
-};
+/** The copy as the bundle renders it — never the English literal. */
+const copy = (key: string, values?: Record<string, unknown>) =>
+  i18n.t(key, { ns: SETTINGS_NS, lng: 'en', ...values });
 
-function rolesQueryResult(
-  overrides: { rows?: (typeof CUSTOM_ROLE | typeof SYSTEM_ROLE)[] } & Record<
-    string,
-    unknown
-  >,
-) {
+const ROLES = [
+  { id: 'rol_admin', name: 'Admin' },
+  { id: 'rol_editor', name: 'Editor' },
+  { id: 'rol_viewer', name: 'Viewer' },
+];
+
+function member(overrides: Partial<Member>): Member {
   return {
-    rows: overrides.rows ?? [],
-    isPending: false,
-    isError: false,
-    isFetching: false,
-    hasNextPage: false,
-    isFetchingNextPage: false,
-    fetchNextPage: vi.fn(),
-    refetch: vi.fn(),
+    id: 'mem_x',
+    userId: 'usr_x',
+    name: 'Someone',
+    email: 'someone@example.com',
+    status: 'active',
+    roleIds: ['rol_viewer'],
+    roleId: 'rol_viewer',
+    isOwner: false,
+    joinedAt: '2026-01-01T00:00:00.000Z',
+    invitation: null,
+    staffNumber: 1,
+    phone: null,
     ...overrides,
-  };
+  } as Member;
 }
 
-function setCanManage(value: boolean) {
-  useAuthStore.setState({
-    user: { id: 'u', email: 'a@b.test', role: 'user' },
-    isAuthenticated: true,
-  });
-  useOrganizationStore.setState({
-    organizationType: value ? 'TEAM' : 'PERSONAL',
-    permissions: value ? ['role:create', 'role:update', 'role:delete'] : [],
-    // These tests stand in for a session whose guard chain has ANSWERED; the
-    // unresolved case has its own test below (SET-23).
-    permissionsResolved: true,
-  });
-}
+const MEMBERS = [
+  member({
+    id: 'mem_owner',
+    userId: 'usr_me',
+    name: 'Riya Shah',
+    isOwner: true,
+    roleId: 'rol_admin',
+  }),
+  member({ id: 'mem_ed1', userId: 'usr_1', name: 'Ann Lee', roleId: 'rol_editor' }),
+  member({ id: 'mem_ed2', userId: 'usr_2', name: 'Bo Chan', roleId: 'rol_editor' }),
+  // An invitee has not joined yet: never counted.
+  member({
+    id: 'mem_inv',
+    userId: 'usr_3',
+    name: 'New Person',
+    status: 'invited',
+    roleId: 'rol_editor',
+  }),
+];
 
-beforeEach(() => {
-  vi.resetAllMocks();
-  // `clearAllMocks` keeps implementations, so a per-test `mockReturnValue` for
-  // the write would leak into the next case.
-  deleteMutate.mockReset();
-  deleteMutateSync.mockReset();
-  deleteRoleOptions.length = 0;
-  deferredCommits.length = 0;
-  useOrganizationStore.getState().clearOrganization();
-});
-
-/** Open the row menu, pick Delete, and accept the confirm dialog. */
-async function confirmDeletion(user: ReturnType<typeof userEvent.setup>) {
-  await user.click(screen.getByTestId('role-actions-rol_1'));
-  await user.click(await screen.findByTestId('role-delete-rol_1'));
-  await user.click(await screen.findByTestId('confirm-accept'));
-}
-
-/** A resolved TEAM session holding exactly these codes. */
-function holdCodes(permissions: OrganizationPermission[]) {
-  useAuthStore.setState({
-    user: { id: 'u', email: 'a@b.test', role: 'user' },
-    isAuthenticated: true,
-  });
-  useOrganizationStore.setState({
-    organizationType: 'TEAM',
-    permissions,
-    permissionsResolved: true,
+function renderPanel() {
+  return renderWithProviders(<OrganizationRolesPanel />, {
+    initialEntries: ['/#settings/organization/roles'],
   });
 }
 
 describe('OrganizationRolesPanel', () => {
-  it('shows an empty state when there are no roles', () => {
-    useRolesMock.mockReturnValue(rolesQueryResult({ rows: [] }));
-    render(<OrganizationRolesPanel />);
-    expect(screen.getByTestId('empty-state')).toBeInTheDocument();
+  beforeEach(() => {
+    useMembersMock.mockReturnValue({ rows: MEMBERS });
+    usePlatformRolesMock.mockReturnValue({ roles: ROLES });
   });
 
-  it('shows a loading skeleton while roles load', () => {
-    useRolesMock.mockReturnValue(rolesQueryResult({ rows: [], isPending: true }));
-    render(<OrganizationRolesPanel />);
-    expect(screen.getByTestId('roles-loading')).toBeInTheDocument();
+  // D17: four fixed roles, no custom-role creation, editing or deleting.
+  it('offers the four fixed roles as picker cards, and no way to make a new one', async () => {
+    renderPanel();
+    const cards = await screen.findByTestId('roles-cards');
+    expect(within(cards).getAllByRole('button')).toHaveLength(4);
+    for (const key of ['owner', 'admin', 'editor', 'viewer']) {
+      expect(screen.getByTestId(`roles-card-${key}`)).toBeInTheDocument();
+    }
+    expect(screen.queryByRole('button', { name: /new role/i })).not.toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: /delete/i })).not.toBeInTheDocument();
   });
 
-  it('shows a retry error when the roles query fails', () => {
-    useRolesMock.mockReturnValue(rolesQueryResult({ rows: [], isError: true }));
-    render(<OrganizationRolesPanel />);
-    expect(screen.getByText(/couldn.t load roles/i)).toBeInTheDocument();
-  });
-
-  it('shows an actions menu only for custom roles, and only with the permission', () => {
-    useRolesMock.mockReturnValue(rolesQueryResult({ rows: [CUSTOM_ROLE, SYSTEM_ROLE] }));
-    setCanManage(true);
-    render(<OrganizationRolesPanel />);
-    expect(screen.getByText('Billing Manager')).toBeInTheDocument();
-    expect(screen.getByText('Owner')).toBeInTheDocument();
-    expect(screen.getByTestId('role-actions-rol_1')).toBeInTheDocument();
-    expect(screen.queryByTestId('role-actions-rol_owner')).not.toBeInTheDocument();
-  });
-
-  it('offers Edit only with role:update and Delete only with role:delete', async () => {
-    useRolesMock.mockReturnValue(rolesQueryResult({ rows: [CUSTOM_ROLE] }));
-    holdCodes(['role:read', 'role:delete']);
-    const user = userEvent.setup();
-    const { unmount } = render(<OrganizationRolesPanel />);
-    await user.click(screen.getByTestId('role-actions-rol_1'));
-    expect(await screen.findByTestId('role-delete-rol_1')).toBeInTheDocument();
-    expect(screen.queryByTestId('role-edit-rol_1')).not.toBeInTheDocument();
-    unmount();
-
-    holdCodes(['role:read', 'role:update']);
-    render(<OrganizationRolesPanel />);
-    await user.click(screen.getByTestId('role-actions-rol_1'));
-    expect(await screen.findByTestId('role-edit-rol_1')).toBeInTheDocument();
-    expect(screen.queryByTestId('role-delete-rol_1')).not.toBeInTheDocument();
-    expect(screen.queryByTestId('role-create-open')).not.toBeInTheDocument();
-  });
-
-  it('hides actions without the role codes', () => {
-    useRolesMock.mockReturnValue(rolesQueryResult({ rows: [CUSTOM_ROLE] }));
-    setCanManage(false);
-    render(<OrganizationRolesPanel />);
-    expect(screen.queryByTestId('role-actions-rol_1')).not.toBeInTheDocument();
-  });
-
-  it('opens the edit dialog for a custom role', async () => {
-    // Regression: roles could only be created + deleted, never edited.
-    useRolesMock.mockReturnValue(rolesQueryResult({ rows: [CUSTOM_ROLE] }));
-    setCanManage(true);
-    const user = userEvent.setup();
-    render(<OrganizationRolesPanel />);
-
-    await user.click(screen.getByTestId('role-actions-rol_1'));
-    await user.click(await screen.findByTestId('role-edit-rol_1'));
-    expect(await screen.findByTestId('role-edit-dialog-rol_1')).toBeInTheDocument();
-  });
-
-  it('exposes a New role button for a manager (roles were create-less before)', () => {
-    // Regression: the panel was read/delete-only, so a new org (which has only
-    // the system Owner role) could never gain a role to invite members as.
-    useRolesMock.mockReturnValue(rolesQueryResult({ rows: [SYSTEM_ROLE] }));
-    setCanManage(true);
-    render(<OrganizationRolesPanel />);
-    expect(screen.getByTestId('role-create-open')).toBeInTheDocument();
-  });
-
-  it('hides the New role button without role:create', () => {
-    useRolesMock.mockReturnValue(rolesQueryResult({ rows: [SYSTEM_ROLE] }));
-    setCanManage(false);
-    render(<OrganizationRolesPanel />);
-    expect(screen.queryByTestId('role-create-open')).not.toBeInTheDocument();
-  });
-
-  it('confirms and deletes a custom role from the actions menu', async () => {
-    useRolesMock.mockReturnValue(rolesQueryResult({ rows: [CUSTOM_ROLE] }));
-    setCanManage(true);
-    const user = userEvent.setup();
-    render(<OrganizationRolesPanel />);
-
-    await confirmDeletion(user);
-
-    await waitFor(() =>
-      expect(deleteMutate).toHaveBeenCalledWith({
-        roleId: 'rol_1',
-        reason: 'not_needed',
-      }),
+  it('counts joined members per role, the owner by the owner flag', async () => {
+    renderPanel();
+    // A card is named by what it shows — role, tagline, count (WCAG 2.5.3).
+    expect(await screen.findByTestId('roles-card-owner')).toHaveAccessibleName(
+      `${copy(P.roleOwner)}${copy(R.taglineOwner)}${copy(R.members, { count: 1 })}`,
     );
-    // Through `mutateAsync` only — `mutate` returns void and cannot be awaited.
-    expect(deleteMutateSync).not.toHaveBeenCalled();
-  });
-
-  // ── SET-7: the deferred deletion is tied to the write it defers ──────────
-
-  it('does not resolve the deferred commit until the DELETE lands', async () => {
-    // The bug: the panel scheduled `() => deleteRole.mutate(id)`, which returns
-    // void. The deferred commit resolved the instant it fired, so the toast
-    // reported the deletion before the request had been answered.
-    let completeWrite!: () => void;
-    deleteMutate.mockReturnValue(
-      new Promise<void>((resolve) => {
-        completeWrite = resolve;
-      }),
+    // Two editors; the invitee is not counted.
+    expect(screen.getByTestId('roles-card-editor')).toHaveTextContent(
+      copy(R.members, { count: 2 }),
     );
-    useRolesMock.mockReturnValue(rolesQueryResult({ rows: [CUSTOM_ROLE] }));
-    setCanManage(true);
-    const user = userEvent.setup();
-    render(<OrganizationRolesPanel />);
-
-    await confirmDeletion(user);
-    // Keyed on the SCHEDULE, not on which entry point ran — the assertions
-    // below are what must tell `mutateAsync` apart from `mutate`.
-    await waitFor(() => expect(deferredCommits).toHaveLength(1));
-
-    let committed = false;
-    void lastDeferred().commit.then(() => {
-      committed = true;
-    });
-    await flushMicrotasks();
-    // The DELETE is still in flight, so the commit must still be open.
-    expect(committed).toBe(false);
-
-    completeWrite();
-    await act(async () => {
-      await lastDeferred().commit;
-    });
-    expect(committed).toBe(true);
+    expect(screen.getByTestId('roles-card-viewer')).toHaveTextContent(
+      copy(R.members, { count: 0 }),
+    );
   });
 
-  it('lets a failed DELETE reject, so the rollback path can run', async () => {
-    // `mutate` never rejects, so `onCommitError` could not fire and the row
-    // stayed gone after a delete the server refused.
-    const failure = new Error('Role is in use');
-    deleteMutate.mockImplementation(() => Promise.reject(failure));
-    useRolesMock.mockReturnValue(rolesQueryResult({ rows: [CUSTOM_ROLE] }));
-    setCanManage(true);
-    const user = userEvent.setup();
-    render(<OrganizationRolesPanel />);
-
-    await confirmDeletion(user);
-    await waitFor(() => expect(deferredCommits).toHaveLength(1));
-
-    await expect(lastDeferred().commit).rejects.toBe(failure);
-  });
-
-  it('silences the mutation toast so one deletion is confirmed once', () => {
-    // The undo toast owns the whole sequence; without this the user got the
-    // mutation's "Role deleted" AND the deferred one, five seconds apart.
-    useRolesMock.mockReturnValue(rolesQueryResult({ rows: [CUSTOM_ROLE] }));
-    setCanManage(true);
-    render(<OrganizationRolesPanel />);
-
-    expect(deleteRoleOptions.at(-1)).toEqual({ suppressSuccessToast: true });
-  });
-
-  it('forwards the debounced search term to the hook', async () => {
-    useRolesMock.mockReturnValue(rolesQueryResult({ rows: [] }));
-    const user = userEvent.setup();
-    render(<OrganizationRolesPanel />);
-
-    await user.type(screen.getByTestId('roles-search'), 'bill');
-    await waitFor(() =>
-      expect(useRolesMock).toHaveBeenLastCalledWith(
-        expect.objectContaining({ q: 'bill', sort: 'name', order: 'asc' }),
+  it('opens on Editor, and shows what it can do with its score', async () => {
+    renderPanel();
+    expect(await screen.findByTestId('roles-card-editor')).toHaveAttribute(
+      'aria-pressed',
+      'true',
+    );
+    const matrix = screen.getByTestId('roles-matrix');
+    expect(matrix).toHaveAccessibleName(copy(R.whatEditor));
+    const score = roleScore('editor');
+    expect(
+      within(matrix).getByText(
+        copy(R.summary, { count: score.allowed, total: score.total }),
       ),
+    ).toBeInTheDocument();
+    // An editor builds automations but cannot touch billing.
+    expect(within(matrix).getByText(copy(R.permBuildAutomations))).not.toHaveClass(
+      'line-through',
     );
+    expect(within(matrix).getByText(copy(R.permBilling))).toHaveClass('line-through');
+    expect(within(matrix).getAllByText(copy(R.notAllowed)).length).toBeGreaterThan(0);
   });
 
-  it('forwards the selected sort preset to the hook', async () => {
-    useRolesMock.mockReturnValue(rolesQueryResult({ rows: [] }));
+  it('switches the matrix and the people list when another role is picked', async () => {
     const user = userEvent.setup();
-    render(<OrganizationRolesPanel />);
+    renderPanel();
+    await user.click(await screen.findByTestId('roles-card-owner'));
 
-    await user.click(screen.getByTestId('roles-sort'));
-    await user.click(await screen.findByRole('option', { name: 'Name (Z–A)' }));
+    expect(screen.getByTestId('roles-card-owner')).toHaveAttribute(
+      'aria-pressed',
+      'true',
+    );
+    expect(screen.getByTestId('roles-card-editor')).toHaveAttribute(
+      'aria-pressed',
+      'false',
+    );
+    const matrix = screen.getByTestId('roles-matrix');
+    // The owner may do everything, workspace deletion included.
+    expect(within(matrix).getByText(copy(R.permDelete))).not.toHaveClass('line-through');
+    expect(within(matrix).queryAllByText(copy(R.notAllowed))).toHaveLength(0);
 
+    const who = screen.getByTestId('roles-who');
+    expect(within(who).getByText(copy(R.whoTitle, { count: 1 }))).toBeInTheDocument();
+    // The signed-in user is marked as "you".
+    expect(within(who).getByText(copy(R.you, { name: 'Riya Shah' }))).toBeInTheDocument();
+  });
+
+  it('names who holds the picked role, and says so when nobody does', async () => {
+    const user = userEvent.setup();
+    renderPanel();
+    const who = await screen.findByTestId('roles-who');
+    expect(within(who).getByText('Ann Lee')).toBeInTheDocument();
+    expect(within(who).getByText('Bo Chan')).toBeInTheDocument();
+    expect(within(who).queryByText('New Person')).not.toBeInTheDocument();
+
+    await user.click(screen.getByTestId('roles-card-viewer'));
+    expect(
+      within(screen.getByTestId('roles-who')).getByText(copy(R.whoEmpty)),
+    ).toBeInTheDocument();
+  });
+
+  it('sends role changes to Members', async () => {
+    const user = userEvent.setup();
+    const { router } = renderPanel();
+    await user.click(await screen.findByTestId('roles-to-members'));
     await waitFor(() =>
-      expect(useRolesMock).toHaveBeenLastCalledWith(
-        expect.objectContaining({ sort: 'name', order: 'desc' }),
-      ),
+      expect(router.state.location.hash).toBe('settings/organization/members'),
     );
+    expect(screen.getByText(copy(R.fixedNote))).toBeInTheDocument();
   });
 
-  it('loads the next page when Load more is clicked', async () => {
-    const fetchNextPage = vi.fn();
-    useRolesMock.mockReturnValue(
-      rolesQueryResult({ rows: [CUSTOM_ROLE], hasNextPage: true, fetchNextPage }),
-    );
-    const user = userEvent.setup();
-    render(<OrganizationRolesPanel />);
-
-    await user.click(screen.getByTestId('roles-load-more'));
-    expect(fetchNextPage).toHaveBeenCalledTimes(1);
+  it('labels each permission with the roles it is allowed for', async () => {
+    renderPanel();
+    await screen.findByTestId('roles-matrix');
+    // Only "Delete the workspace" is the owner's alone.
+    expect(
+      screen.getAllByText(copy(R.allowedFor, { roles: copy(P.roleOwner) })),
+    ).toHaveLength(1);
   });
 
-  // ── SET-23: the New role slot keeps its place ────────────────────────────
-
-  it('holds the New role slot with a disabled placeholder before permissions land', () => {
-    // Its own list: this test used to inherit whichever one the test before it
-    // left installed.
-    useRolesMock.mockReturnValue(rolesQueryResult({ rows: [CUSTOM_ROLE] }));
-    setCanManage(true);
-    useOrganizationStore.setState({ permissionsResolved: false });
-    render(<OrganizationRolesPanel />);
-
-    expect(screen.getByTestId('role-create-pending')).toBeDisabled();
-    expect(screen.queryByTestId('role-create-open')).not.toBeInTheDocument();
+  it('has no accessibility violations', async () => {
+    const { container } = renderPanel();
+    await screen.findByTestId('roles-matrix');
+    expect(await axe(container)).toHaveNoViolations();
+    const labelInName = await axeLabelInName(container);
+    expect(labelInName.violations).toEqual([]);
+    expect(labelInName.incomplete).toEqual([]);
   });
 });

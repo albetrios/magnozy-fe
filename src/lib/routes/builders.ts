@@ -12,14 +12,14 @@
  * own (`<page>-builders.ts`), imported by path, so they stay off the entry chunk on first paint.
  */
 
-/** The organization picker (`/organization`). */
+/** The workspace picker (`/workspaces`, D10 — formerly `/organization`). */
 export function organizationPicker() {
-  return { to: '/organization' } as const;
+  return { to: '/workspaces' } as const;
 }
 
 /**
  * An organization's home — every way into an organization lands here. It sends the
- * member on to the Dashboard (a suspended organization goes to its blocked state instead).
+ * member on to Automations (a paused organization goes to its blocked state instead).
  */
 export function organizationHome(organizationSlug: string) {
   return {
@@ -28,18 +28,26 @@ export function organizationHome(organizationSlug: string) {
   } as const;
 }
 
-/** The blocked state of a suspended or lapsed organization. */
-/** The organization's Dashboard — the org home every member lands on. */
-export function organizationDashboard(organizationSlug: string) {
+/** The organization's Automations — the org home every member lands on (D69). */
+export function organizationAutomations(organizationSlug: string) {
   return {
-    to: '/organization/$organizationSlug/dashboard',
+    to: '/organization/$organizationSlug/automations',
     params: { organizationSlug },
   } as const;
 }
 
-export function organizationSuspended(organizationSlug: string) {
+/** The blocked state of a paused (suspended or lapsed) organization. */
+export function organizationPaused(organizationSlug: string) {
   return {
-    to: '/organization/$organizationSlug/suspended',
+    to: '/organization/$organizationSlug/paused',
+    params: { organizationSlug },
+  } as const;
+}
+
+/** The in-organization "you can't open this" state (D10 — formerly `/unauthorized`). */
+export function organizationForbidden(organizationSlug: string) {
+  return {
+    to: '/organization/$organizationSlug/forbidden',
     params: { organizationSlug },
   } as const;
 }

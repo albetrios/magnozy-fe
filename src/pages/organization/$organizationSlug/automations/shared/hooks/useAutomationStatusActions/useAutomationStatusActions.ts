@@ -1,0 +1,196 @@
+import { useQueryClient } from '@tanstack/react-query';
+import { useCallback, useRef } from 'react';
+import { useTranslation } from 'react-i18next';
+
+import { notifyError } from '@/shared/errors/errorHandler.ts';
+import { notify } from '@/shared/notify/index.ts';
+
+import {
+  AUTOMATIONS_KEYS as KEYS,
+  AUTOMATIONS_NS,
+  AUTOMATIONS_TIMING_MS,
+} from '../../../automations.constants.ts';
+import {
+  automationKeys,
+  deleteAutomation,
+  duplicateAutomation,
+  goLiveAutomation,
+  pauseAutomation,
+  restoreAutomation,
+} from '../../automation-api.ts';
+import type { PauseMode } from '../../automation-contracts.ts';
+import {
+  PLAN_LACKS_FEATURE,
+  type ReadinessProblem,
+  readinessProblems,
+  recentlyChangedSeconds,
+} from '../../automation-errors.ts';
+
+/** Pure: whole seconds left on a status lock set at `lockedAt`, 0 when free. */
+export function lockSecondsLeft(
+  lockedAt: number | undefined,
+  now: number,
+  lockMs: number = AUTOMATIONS_TIMING_MS.toggleLock,
+): number {
+  if (lockedAt === undefined) return 0;
+  const left = lockedAt + lockMs - now;
+  return left > 0 ? Math.ceil(left / 1000) : 0;
+}
+
+/** Pure: the toast after going live — resumed, the workspace's first live one, or plain live. */
+function liveToastKey({ resume, first }: { resume: boolean; first: boolean }): string {
+  if (resume) return KEYS.toast.resumed;
+  return first ? KEYS.toast.firstLive : KEYS.toast.live;
+}
+
+/** How a status change ended. */
+export type StatusOutcome =
+  | { kind: 'done' }
+  | { kind: 'locked' }
+  | { kind: 'notReady'; problems: ReadinessProblem[] }
+  | { kind: 'failed' };
+
+interface Target {
+  id: string;
+  name: string;
+}
+
+/**
+ * The automation status writes the list and the builder share: go live / resume, pause,
+ * delete (+ Undo → restore), duplicate. A status change is locked for 10s per automation on
+ * this screen (the prototype's `lockSet`), and meepzo-be's own `automation_recently_changed`
+ * answers the same toast. No Undo on a status change: meepzo-be refuses a second change
+ * inside those 10s, so an Undo inside the 7s window could never land (D-row in the report).
+ */
+export function useAutomationStatusActions() {
+  const { t } = useTranslation(AUTOMATIONS_NS);
+  const queryClient = useQueryClient();
+  const locks = useRef(new Map<string, number>());
+
+  const refresh = useCallback(
+    () => void queryClient.invalidateQueries({ queryKey: automationKeys.all }),
+    [queryClient],
+  );
+
+  const toastLocked = useCallback(
+    (seconds: number) =>
+      notify.info(t(KEYS.toast.locked, { count: seconds }), { id: 'automation-lock' }),
+    [t],
+  );
+
+  /** `true` (and the toast) when this automation's status changed under 10s ago. */
+  const isLocked = useCallback(
+    (id: string) => {
+      const left = lockSecondsLeft(locks.current.get(id), Date.now());
+      if (left > 0) toastLocked(left);
+      return left > 0;
+    },
+    [toastLocked],
+  );
+
+  const settle = useCallback(
+    (id: string, error: unknown): StatusOutcome => {
+      const seconds = recentlyChangedSeconds(error);
+      if (seconds !== null) {
+        locks.current.set(
+          id,
+          Date.now() - AUTOMATIONS_TIMING_MS.toggleLock + seconds * 1000,
+        );
+        toastLocked(seconds);
+        return { kind: 'locked' };
+      }
+      const problems = readinessProblems(error)?.map((problem) =>
+        // meepzo-be's plan refusal names the step by its internal key ("reply_like_person"):
+        // say it in the screen's own words instead.
+        problem.code === PLAN_LACKS_FEATURE
+          ? { ...problem, message: t(KEYS.toast.planLacksFeature) }
+          : problem,
+      );
+      if (problems) return { kind: 'notReady', problems };
+      notifyError(error);
+      return { kind: 'failed' };
+    },
+    [t, toastLocked],
+  );
+
+  const goLive = useCallback(
+    async (
+      target: Target,
+      { resume, first }: { resume: boolean; first: boolean },
+    ): Promise<StatusOutcome> => {
+      if (isLocked(target.id)) return { kind: 'locked' };
+      try {
+        await goLiveAutomation(target.id);
+      } catch (error) {
+        return settle(target.id, error);
+      }
+      locks.current.set(target.id, Date.now());
+      refresh();
+      notify.success(t(liveToastKey({ resume, first })));
+      return { kind: 'done' };
+    },
+    [isLocked, refresh, settle, t],
+  );
+
+  const pause = useCallback(
+    async (target: Target, mode: PauseMode): Promise<StatusOutcome> => {
+      if (isLocked(target.id)) return { kind: 'locked' };
+      try {
+        await pauseAutomation(target.id, mode);
+      } catch (error) {
+        return settle(target.id, error);
+      }
+      locks.current.set(target.id, Date.now());
+      refresh();
+      notify.success(
+        t(mode === 'keep' ? KEYS.toast.pausedKeep : KEYS.toast.pausedCancel),
+      );
+      return { kind: 'done' };
+    },
+    [isLocked, refresh, settle, t],
+  );
+
+  const remove = useCallback(
+    async (target: Target): Promise<boolean> => {
+      try {
+        await deleteAutomation(target.id);
+      } catch (error) {
+        notifyError(error);
+        return false;
+      }
+      refresh();
+      const restoreKey = crypto.randomUUID();
+      notify.undo(t(KEYS.toast.deleted), {
+        id: `automation-deleted-${target.id}`,
+        onUndo: () => {
+          restoreAutomation(target.id, restoreKey).then(
+            () => {
+              refresh();
+              notify.success(t(KEYS.toast.restored));
+            },
+            (error: unknown) => notifyError(error),
+          );
+        },
+      });
+      return true;
+    },
+    [refresh, t],
+  );
+
+  const duplicate = useCallback(
+    async (target: Target): Promise<string | null> => {
+      try {
+        const copyId = await duplicateAutomation(target.id, crypto.randomUUID());
+        refresh();
+        notify.success(t(KEYS.toast.duplicated));
+        return copyId;
+      } catch (error) {
+        notifyError(error);
+        return null;
+      }
+    },
+    [refresh, t],
+  );
+
+  return { goLive, pause, remove, duplicate };
+}

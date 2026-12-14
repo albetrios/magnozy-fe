@@ -41,14 +41,11 @@ test.afterAll(async () => {
 
 test.describe('Auth workflow (API)', () => {
   test('send-code → mail_outbox → login → me/context → logout revokes token', async () => {
+    // One send-code per address: meepzo-be refuses a second within its resend cooldown
+    // (429 `code_resend_too_soon`), so the helper's own send (checked 200) is the one.
     const email = uniqueE2eEmail('workflow');
-    const send = await api.post(AUTH_EMAIL_CODE_SEND_PATH, {
-      data: { email },
-      headers: e2eAuthHeaders(),
-    });
-    expect(send.status()).toBe(200);
-
-    const { accessToken } = await createSessionViaEmailCode(api, email);
+    const { accessToken, code } = await createSessionViaEmailCode(api, email);
+    expect(code).toMatch(/^\d{6}$/);
     const ctx = await api.get(`${API}/auth/me/context`, {
       headers: bearerHeaders(accessToken),
     });
@@ -164,38 +161,38 @@ test.describe('Invitations workflow (API)', () => {
 });
 
 test.describe('Auth workflow (UI)', () => {
-  test('API session hydrate lands on the Dashboard with the app shell', async ({
+  test('API session hydrate lands on Automations with the app shell', async ({
     page,
   }) => {
     await registerNewUserAndGoToDashboard(page);
-    await expect(page.getByTestId('dashboard-page')).toBeVisible({ timeout: 15000 });
+    await expect(page.getByTestId('automations-page')).toBeVisible({ timeout: 15000 });
     await expect(page.getByTestId('app-layout')).toBeVisible();
   });
 
   test('email-code UI login completes onboarding when needed', async ({ page }) => {
     test.setTimeout(60_000);
     await loginViaEmailCodeUI(page);
-    if (page.url().includes('/onboarding')) {
-      await completeOnboardingWizard(page);
-    }
-    // Team-only: the new organization's Dashboard. Personal workspaces on: the picker.
-    await expect(
-      page.getByTestId('dashboard-page').or(page.getByTestId('organization-page')),
-    ).toBeVisible({ timeout: 15000 });
+    // A new account meets the onboarding card, which lands in the workspace it made.
+    await expect(page).toHaveURL(/\/onboarding/);
+    const { slug } = await completeOnboardingWizard(page);
+    await expect(page).toHaveURL((url) =>
+      url.href.includes(`/organization/${slug}/automations`),
+    );
+    await expect(page.getByTestId('automations-page')).toBeVisible({ timeout: 15000 });
   });
 
-  test('session persists across in-app navigation on the Dashboard', async ({ page }) => {
+  test('session persists across in-app navigation on Automations', async ({ page }) => {
     await registerNewUserAndGoToDashboard(page);
-    const dashboardUrl = new URL(page.url()).pathname;
+    const homeUrl = new URL(page.url()).pathname;
     await page.evaluate(() => {
       window.location.hash = '#settings/account/profile';
     });
     await expect(page.getByTestId('settings-modal')).toBeVisible({ timeout: 15000 });
     await page.keyboard.press('Escape');
     await navigateInApp(page, '/');
-    await expect(page.getByTestId('dashboard-page')).toBeVisible({ timeout: 15000 });
-    // `/` resolves back into the same organization, on the same Dashboard.
-    expect(new URL(page.url()).pathname).toBe(dashboardUrl);
+    await expect(page.getByTestId('automations-page')).toBeVisible({ timeout: 15000 });
+    // `/` resolves back into the same organization, on the same Automations.
+    expect(new URL(page.url()).pathname).toBe(homeUrl);
   });
 });
 
@@ -210,36 +207,42 @@ test.describe('Org switch workflow (UI)', () => {
     const first = /^\/organization\/([^/]+)\//.exec(new URL(page.url()).pathname)?.[1];
     expect(first, 'landed outside an organization').toBeTruthy();
 
-    await navigateAuthenticated(page, '/organization');
+    await navigateAuthenticated(page, '/workspaces');
     await expect(page.getByTestId('organization-page')).toBeVisible({ timeout: 10000 });
     await byTestId(page, 'organization-picker-create').click();
     const { name, slug } = e2eTeamOrgProfile({ label: 'wf' });
     await page.getByTestId('create-organization-dialog-name').fill(name);
     await page.getByTestId('create-organization-dialog-slug').fill(slug);
     await page.getByTestId('create-organization-dialog-submit').click();
-    // The new organization's home lands its owner on the Dashboard.
-    await expect(page).toHaveURL(new RegExp(`/organization/${slug}/dashboard`), {
-      timeout: 15000,
-    });
-    await expect(page.getByTestId('dashboard-page')).toBeVisible({ timeout: 15000 });
+    // The new organization's home lands its owner on Automations.
+    await expect(page).toHaveURL(
+      (url) => url.href.includes(`/organization/${slug}/automations`),
+      {
+        timeout: 15000,
+      },
+    );
+    await expect(page.getByTestId('automations-page')).toBeVisible({ timeout: 15000 });
 
     await selectOrganizationInSwitcher(page, first ?? '');
-    await expect(page).toHaveURL(new RegExp(`/organization/${first}/dashboard`), {
-      timeout: 15000,
-    });
-    await expect(page.getByTestId('dashboard-page')).toBeVisible({ timeout: 15000 });
+    await expect(page).toHaveURL(
+      (url) => url.href.includes(`/organization/${first}/automations`),
+      {
+        timeout: 15000,
+      },
+    );
+    await expect(page.getByTestId('automations-page')).toBeVisible({ timeout: 15000 });
   });
 });
 
 test.describe('Public route smoke (UI)', () => {
-  test('login → MFA shell → unauthorized are reachable without auth', async ({
+  test('login, two-factor and invitation screens are reachable without auth', async ({
     page,
   }) => {
     await gotoApp(page, '/login');
     await expect(page.getByTestId('login-page')).toBeVisible();
-    await gotoApp(page, '/mfa');
+    await gotoApp(page, '/login/two-factor');
     await expect(page.getByTestId('mfa-page')).toBeVisible();
-    await gotoApp(page, '/unauthorized');
-    await expect(page.getByTestId('unauthorized-page')).toBeVisible();
+    await gotoApp(page, '/invite/inv_e2epublic?token=tok_e2e');
+    await expect(page.getByTestId('accept-invite-page')).toBeVisible();
   });
 });

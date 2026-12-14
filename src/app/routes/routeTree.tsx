@@ -25,7 +25,12 @@ import { gatewayFromManifest } from '@/core/security/gateway.ts';
 import { ERRORS_KEYS, ERRORS_NS } from '@/lib/i18n/errors.constants.ts';
 import i18n from '@/lib/i18n/i18n.ts';
 import { I18N_NAMESPACES } from '@/lib/i18n/namespaces.ts';
-import { organizationDashboard } from '@/lib/routes/builders.ts';
+import {
+  organizationAutomations,
+  organizationForbidden,
+  organizationPaused,
+  organizationPicker,
+} from '@/lib/routes/builders.ts';
 import {
   APP_DESCRIPTION,
   APP_TITLE,
@@ -34,18 +39,41 @@ import {
 } from '@/lib/routes/page-head.ts';
 import type { PageManifest } from '@/lib/routes/page-manifest.ts';
 import { parseInvitationIdParam, parseOAuthProviderParam } from '@/lib/routes/params.ts';
-import { manifest as acceptInviteManifest } from '@/pages/accept-invite/accept-invite.manifest.ts';
 import { manifest as callbackManifest } from '@/pages/callback/callback.manifest.ts';
 import { validateCallbackSearch } from '@/pages/callback/callback.search.ts';
+import { manifest as callbackErrorManifest } from '@/pages/callback-error/callback-error.manifest.ts';
+import { validateCallbackErrorSearch } from '@/pages/callback-error/callback-error.search.ts';
+import { manifest as inviteManifest } from '@/pages/invite/invite.manifest.ts';
+import { validateInviteSearch } from '@/pages/invite/invite.search.ts';
 import { manifest as loginManifest } from '@/pages/login/login.manifest.ts';
 import { validateLoginSearch } from '@/pages/login/login.search.ts';
-import { manifest as mfaManifest } from '@/pages/mfa/mfa.manifest.ts';
+import { manifest as twoFactorManifest } from '@/pages/login/two-factor/two-factor.manifest.ts';
 import { manifest as onboardingManifest } from '@/pages/onboarding/onboarding.manifest.ts';
 import { validateOnboardingSearch } from '@/pages/onboarding/onboarding.search.ts';
-import { manifest as dashboardManifest } from '@/pages/organization/$organizationSlug/dashboard/dashboard.manifest.ts';
+import { manifest as audienceContactManifest } from '@/pages/organization/$organizationSlug/audience/$contactId/contact-id.manifest.ts';
+import { manifest as audienceManifest } from '@/pages/organization/$organizationSlug/audience/audience.manifest.ts';
+import { validateAudienceSearch } from '@/pages/organization/$organizationSlug/audience/audience.search.ts';
+import { manifest as automationIdManifest } from '@/pages/organization/$organizationSlug/automations/$automationId/automation-id.manifest.ts';
+import { manifest as automationEditManifest } from '@/pages/organization/$organizationSlug/automations/$automationId/edit/edit.manifest.ts';
+import { validateEditSearch } from '@/pages/organization/$organizationSlug/automations/$automationId/edit/edit.search.ts';
+import { manifest as automationsManifest } from '@/pages/organization/$organizationSlug/automations/automations.manifest.ts';
+import { validateAutomationsSearch } from '@/pages/organization/$organizationSlug/automations/automations.search.ts';
+import { manifest as automationCreateManifest } from '@/pages/organization/$organizationSlug/automations/create/create.manifest.ts';
+import { manifest as broadcastManifest } from '@/pages/organization/$organizationSlug/broadcasts/$broadcastId/broadcast-id.manifest.ts';
+import { manifest as broadcastEditManifest } from '@/pages/organization/$organizationSlug/broadcasts/$broadcastId/edit/edit.manifest.ts';
+import { manifest as broadcastsManifest } from '@/pages/organization/$organizationSlug/broadcasts/broadcasts.manifest.ts';
+import { validateBroadcastsSearch } from '@/pages/organization/$organizationSlug/broadcasts/broadcasts.search.ts';
+import { manifest as broadcastCreateManifest } from '@/pages/organization/$organizationSlug/broadcasts/create/create.manifest.ts';
+import { manifest as connectManifest } from '@/pages/organization/$organizationSlug/connect/connect.manifest.ts';
+import { validateConnectSearch } from '@/pages/organization/$organizationSlug/connect/connect.search.ts';
+import { manifest as forbiddenManifest } from '@/pages/organization/$organizationSlug/forbidden/forbidden.manifest.ts';
+import { manifest as inboxConversationManifest } from '@/pages/organization/$organizationSlug/inbox/$conversationId/conversation-id.manifest.ts';
+import { manifest as inboxManifest } from '@/pages/organization/$organizationSlug/inbox/inbox.manifest.ts';
+import { validateInboxSearch } from '@/pages/organization/$organizationSlug/inbox/inbox.search.ts';
 import { manifest as organizationShellManifest } from '@/pages/organization/$organizationSlug/organization-slug.manifest.ts';
-import { manifest as suspendedManifest } from '@/pages/organization/$organizationSlug/suspended/suspended.manifest.ts';
-import { manifest as organizationPickerManifest } from '@/pages/organization/organization.manifest.ts';
+import { manifest as pausedManifest } from '@/pages/organization/$organizationSlug/paused/paused.manifest.ts';
+import { manifest as workspacesManifest } from '@/pages/workspaces/workspaces.manifest.ts';
+import { awaitAuthBootstrap } from '@/shared/auth/service.ts';
 import { AppearanceDialogLazy } from '@/shared/components/AppearanceDialog/index.ts';
 import { AppSplashSlotLazy } from '@/shared/components/AppSplashSlot/index.ts';
 import { ConsentBannerLazy } from '@/shared/components/ConsentBanner/index.ts';
@@ -58,7 +86,8 @@ import { SettingsModalLazy } from '@/shared/components/SettingsModal/index.ts';
 import { SectionErrorBoundary } from '@/shared/components/WidgetErrorBoundary/index.ts';
 import { AppToaster } from '@/shared/notify/index.ts';
 import { useAuthStore } from '@/shared/store/useAuthStore/index.ts';
-import { inviteTokenOf, stashInviteToken } from '@/shared/tenancy/invite-token-stash.ts';
+import { useOrganizationStore } from '@/shared/store/useOrganizationStore/index.ts';
+import { inviteTokenOf } from '@/shared/tenancy/invite-token-stash.ts';
 import { resolveRootRedirect } from '@/shared/tenancy/organization-resolver.ts';
 
 import { ErrorBoundary } from './ErrorBoundary.tsx';
@@ -81,8 +110,11 @@ const LoginPage = lazyRouteComponent(
   localizedRoute([I18N_NAMESPACES.auth], () => import('@/pages/login/login.route.tsx')),
   'Component',
 );
-const MfaPage = lazyRouteComponent(
-  localizedRoute([I18N_NAMESPACES.auth], () => import('@/pages/mfa/mfa.route.tsx')),
+const TwoFactorPage = lazyRouteComponent(
+  localizedRoute(
+    [I18N_NAMESPACES.auth],
+    () => import('@/pages/login/two-factor/two-factor.route.tsx'),
+  ),
   'Component',
 );
 const CallbackPage = lazyRouteComponent(
@@ -92,28 +124,33 @@ const CallbackPage = lazyRouteComponent(
   ),
   'Component',
 );
+const CallbackErrorPage = lazyRouteComponent(
+  localizedRoute(
+    [I18N_NAMESPACES.auth],
+    () => import('@/pages/callback-error/callback-error.route.tsx'),
+  ),
+  'Component',
+);
 const OnboardingPage = lazyRouteComponent(
   localizedRoute(
-    [I18N_NAMESPACES.onboarding, I18N_NAMESPACES.auth, I18N_NAMESPACES.settings],
+    [
+      I18N_NAMESPACES.onboarding,
+      I18N_NAMESPACES.auth,
+      I18N_NAMESPACES.settings,
+      I18N_NAMESPACES.connect,
+    ],
     () => import('@/pages/onboarding/onboarding.route.tsx'),
   ),
   'Component',
 );
-const AcceptInvitePage = lazyRouteComponent(
-  localizedRoute(
-    [I18N_NAMESPACES.auth],
-    () => import('@/pages/accept-invite/accept-invite.route.tsx'),
-  ),
+const InvitePage = lazyRouteComponent(
+  localizedRoute([I18N_NAMESPACES.auth], () => import('@/pages/invite/invite.route.tsx')),
   'Component',
 );
-const UnauthorizedPage = lazyRouteComponent(
-  () => import('@/app/routes/UnauthorizedPage.tsx'),
-  'Component',
-);
-const OrganizationPickerPage = lazyRouteComponent(
+const WorkspacesPage = lazyRouteComponent(
   localizedRoute(
     [I18N_NAMESPACES.auth],
-    () => import('@/pages/organization/organization.route.tsx'),
+    () => import('@/pages/workspaces/workspaces.route.tsx'),
   ),
   'Component',
 );
@@ -122,14 +159,109 @@ const OrganizationShell = lazyRouteComponent(
   localizedRoute([I18N_NAMESPACES.app], () => import('./OrganizationShell.tsx')),
   'Component',
 );
-const SuspendedPage = lazyRouteComponent(
-  () => import('@/pages/organization/$organizationSlug/suspended/suspended.route.tsx'),
+const PausedPage = lazyRouteComponent(
+  () => import('@/pages/organization/$organizationSlug/paused/paused.route.tsx'),
   'Component',
 );
-const DashboardPage = lazyRouteComponent(
+const ForbiddenPage = lazyRouteComponent(
+  () => import('@/pages/organization/$organizationSlug/forbidden/forbidden.route.tsx'),
+  'Component',
+);
+const AutomationsPage = lazyRouteComponent(
   localizedRoute(
-    [I18N_NAMESPACES.dashboard],
-    () => import('@/pages/organization/$organizationSlug/dashboard/dashboard.route.tsx'),
+    [I18N_NAMESPACES.automations],
+    () =>
+      import('@/pages/organization/$organizationSlug/automations/automations.route.tsx'),
+  ),
+  'Component',
+);
+const AutomationCreatePage = lazyRouteComponent(
+  localizedRoute(
+    [I18N_NAMESPACES.automations],
+    () =>
+      import('@/pages/organization/$organizationSlug/automations/create/create.route.tsx'),
+  ),
+  'Component',
+);
+const AutomationIdLayout = lazyRouteComponent(
+  () =>
+    import('@/pages/organization/$organizationSlug/automations/$automationId/automation-id.route.tsx'),
+  'Component',
+);
+const AutomationEditPage = lazyRouteComponent(
+  localizedRoute(
+    [I18N_NAMESPACES.automations, I18N_NAMESPACES.automationBuilder],
+    () =>
+      import('@/pages/organization/$organizationSlug/automations/$automationId/edit/edit.route.tsx'),
+  ),
+  'Component',
+);
+const ConnectPage = lazyRouteComponent(
+  localizedRoute(
+    [I18N_NAMESPACES.connect],
+    () => import('@/pages/organization/$organizationSlug/connect/connect.route.tsx'),
+  ),
+  'Component',
+);
+const InboxPage = lazyRouteComponent(
+  localizedRoute(
+    [I18N_NAMESPACES.inbox],
+    () => import('@/pages/organization/$organizationSlug/inbox/inbox.route.tsx'),
+  ),
+  'Component',
+);
+const InboxConversationPage = lazyRouteComponent(
+  localizedRoute(
+    [I18N_NAMESPACES.inbox],
+    () =>
+      import('@/pages/organization/$organizationSlug/inbox/$conversationId/conversation-id.route.tsx'),
+  ),
+  'Component',
+);
+const AudiencePage = lazyRouteComponent(
+  localizedRoute(
+    [I18N_NAMESPACES.audience],
+    () => import('@/pages/organization/$organizationSlug/audience/audience.route.tsx'),
+  ),
+  'Component',
+);
+const AudienceContactPage = lazyRouteComponent(
+  localizedRoute(
+    [I18N_NAMESPACES.audience],
+    () =>
+      import('@/pages/organization/$organizationSlug/audience/$contactId/contact-id.route.tsx'),
+  ),
+  'Component',
+);
+const BroadcastsPage = lazyRouteComponent(
+  localizedRoute(
+    [I18N_NAMESPACES.broadcasts],
+    () =>
+      import('@/pages/organization/$organizationSlug/broadcasts/broadcasts.route.tsx'),
+  ),
+  'Component',
+);
+const BroadcastCreatePage = lazyRouteComponent(
+  localizedRoute(
+    [I18N_NAMESPACES.broadcasts],
+    () =>
+      import('@/pages/organization/$organizationSlug/broadcasts/create/create.route.tsx'),
+  ),
+  'Component',
+);
+const BroadcastPage = lazyRouteComponent(
+  localizedRoute(
+    [I18N_NAMESPACES.broadcasts],
+    () =>
+      import('@/pages/organization/$organizationSlug/broadcasts/$broadcastId/broadcast-id.route.tsx'),
+  ),
+  'Component',
+);
+const BroadcastEditPage = lazyRouteComponent(
+  localizedRoute(
+    [I18N_NAMESPACES.broadcasts],
+    () =>
+      import('@/pages/organization/$organizationSlug/broadcasts/$broadcastId/edit/edit.route.tsx'),
   ),
   'Component',
 );
@@ -215,7 +347,7 @@ export async function preloadSignedInShell(): Promise<void> {
    * A FIRST sign-in — the case this warm-up exists for, since a returning user
    * already had the shells warmed at boot — lands on onboarding, not in a
    * organization. It is also the smallest of the three. Starting all three at once
-   * lets the much heavier org shell and its dashboard compete with it for the same
+   * lets the much heavier org shell and its home page compete with it for the same
    * connections, so the one chunk most likely to be needed can arrive last.
    *
    * `allSettled`, not `all`: one destination failing to warm says nothing about
@@ -224,7 +356,7 @@ export async function preloadSignedInShell(): Promise<void> {
    * exist. It also means this never rejects, so callers need no catch.
    */
   await Promise.allSettled([OnboardingPage.preload?.()]);
-  await Promise.allSettled([OrganizationShell.preload?.(), DashboardPage.preload?.()]);
+  await Promise.allSettled([OrganizationShell.preload?.(), AutomationsPage.preload?.()]);
 }
 
 // ── Root ──
@@ -286,7 +418,7 @@ const authShellRoute = createRoute({
   getParentRoute: () => rootRoute,
   id: 'auth-shell',
   // Guest-only gateway (FE-18): a signed-in user never sees any auth page —
-  // one redirect here covers every child (login, register, reset, mfa, …).
+  // one redirect here covers every child (login, two-factor, …).
   beforeLoad: async () => {
     await redirectIfAuthenticated();
   },
@@ -313,11 +445,78 @@ const loginRoute = createRoute({
   errorComponent: RouteErrorBoundary,
 });
 
-const mfaRoute = createRoute({
+const twoFactorRoute = createRoute({
   getParentRoute: () => authShellRoute,
+  path: '/login/two-factor',
+  head: manifestHead(twoFactorManifest),
+  component: TwoFactorPage,
+  errorComponent: RouteErrorBoundary,
+});
+
+// ── Renamed URLs (D10) ──
+// Each old URL answers with a redirect to its new home, so bookmarks, emailed
+// links and the backend's older templates keep working. No UI of their own.
+const legacyMfaRoute = createRoute({
+  getParentRoute: () => rootRoute,
   path: '/mfa',
-  head: manifestHead(mfaManifest),
-  component: MfaPage,
+  beforeLoad: () => {
+    throw redirect({ to: '/login/two-factor', replace: true });
+  },
+  component: () => null,
+});
+
+const legacyAcceptInviteRoute = createRoute({
+  getParentRoute: () => rootRoute,
+  path: '/accept-invite/$invitationId',
+  beforeLoad: ({ params, location }) => {
+    // The emailed link's single-use token rides along: it is the URL's whole point.
+    const token = inviteTokenOf(location.search);
+    throw redirect({
+      to: '/invite/$invitationId',
+      params: { invitationId: params.invitationId },
+      search: token ? { token } : {},
+      replace: true,
+    });
+  },
+  component: () => null,
+});
+
+const legacyOrganizationPickerRoute = createRoute({
+  getParentRoute: () => rootRoute,
+  path: '/organization',
+  beforeLoad: () => {
+    throw redirect({ ...organizationPicker(), replace: true });
+  },
+  component: () => null,
+});
+
+// `/unauthorized` is where the RBAC guards (`core/rbac/guards.ts`, `useRBAC`,
+// `RBACGuard`) still send a denial: it resolves to the active organization's
+// `forbidden/` — the no-access page lives inside the workspace it is about —
+// or to `/` when no organization is active (the resolver then decides).
+const unauthorizedRoute = createRoute({
+  getParentRoute: () => rootRoute,
+  path: '/unauthorized',
+  beforeLoad: ({ preload }) => {
+    if (preload) return;
+    const { organizationSlug } = useOrganizationStore.getState();
+    if (organizationSlug) {
+      throw redirect({ ...organizationForbidden(organizationSlug), replace: true });
+    }
+    throw redirect({ to: '/', replace: true });
+  },
+  component: () => null,
+});
+
+// ── Sign-in failed (/auth/callback-error) ──
+// The provider came back cancelled or with an error. Public, full-bleed: the
+// status frame covers the viewport, so it needs no shell of its own.
+const callbackErrorRoute = createRoute({
+  getParentRoute: () => rootRoute,
+  path: '/auth/callback-error',
+  head: manifestHead(callbackErrorManifest),
+  validateSearch: validateCallbackErrorSearch,
+  component: CallbackErrorPage,
   errorComponent: RouteErrorBoundary,
 });
 
@@ -325,7 +524,7 @@ const mfaRoute = createRoute({
 // /callback/github, …) — the landing page forwards code+state to the backend.
 
 // ── Public shell ──
-// Pathless layout for callback, onboarding, accept-invite, and unauthorized —
+// Pathless layout for callback, onboarding and invite —
 // the signed-out canvas without the sign-in form's card or the app shell.
 const publicShellRoute = createRoute({
   getParentRoute: () => rootRoute,
@@ -352,7 +551,7 @@ const callbackRoute = createRoute({
 });
 
 const onboardingRoute = createRoute({
-  getParentRoute: () => publicShellRoute,
+  getParentRoute: () => rootRoute,
   path: '/onboarding',
   head: manifestHead(onboardingManifest),
   validateSearch: validateOnboardingSearch,
@@ -364,42 +563,28 @@ const onboardingRoute = createRoute({
   errorComponent: RouteErrorBoundary,
 });
 
-const acceptInviteRoute = createRoute({
-  getParentRoute: () => publicShellRoute,
-  path: '/accept-invite/$invitationId',
-  head: manifestHead(acceptInviteManifest),
-  beforeLoad: async ({ params, location }) => {
+const inviteRoute = createRoute({
+  getParentRoute: () => rootRoute,
+  path: '/invite/$invitationId',
+  head: manifestHead(inviteManifest),
+  validateSearch: validateInviteSearch,
+  beforeLoad: async ({ params, preload }) => {
     if (!parseInvitationIdParam(params.invitationId)) throw notFound();
-    // Accepting needs a signed-in session whose email matches the invite, and
-    // the recipient usually is NOT signed in yet — that is the common path, not
-    // the edge case. The page used to check this in a passive effect, so the
-    // "Joining…" card painted first and then vanished (INV-4). `requireAuth`
-    // awaits the auth bootstrap before deciding, so a cold load of an emailed
-    // link does not bounce an already-signed-in user. The login redirect names
-    // the page alone: the single-use token waits in this tab, never in a
-    // redirect URL (E-5, `shared/tenancy/invite-token-stash.ts`).
-    try {
-      await requireAuth(location.pathname);
-    } catch (toLogin) {
-      stashInviteToken(params.invitationId, inviteTokenOf(location.search));
-      throw toLogin;
-    }
+    if (preload) return;
+    // Public (workspace-invitation.md): a guest sees "Sign in to continue" on
+    // the card instead of a bounce, so nothing here requires a session. It only
+    // waits for the boot to settle, so the preview goes out with the bearer
+    // when there is one — that is how meepzo-be tells signed-in from signed-out
+    // and the right account from the wrong one.
+    await awaitAuthBootstrap();
   },
-  component: AcceptInvitePage,
-  errorComponent: RouteErrorBoundary,
-});
-
-const unauthorizedRoute = createRoute({
-  getParentRoute: () => publicShellRoute,
-  path: '/unauthorized',
-  head: () => ({ meta: [{ title: composePageTitle('Unauthorized') }] }),
-  component: UnauthorizedPage,
+  component: InvitePage,
   errorComponent: RouteErrorBoundary,
 });
 
 // ── Index resolver ──
 // `/` keeps no UI: onboarding first, then the active organization's home (the
-// member's role home), else the `/organization` picker (routing-and-tenancy.md §2).
+// member's role home), else the `/workspaces` picker (routing-and-tenancy.md §2).
 const indexRoute = createRoute({
   getParentRoute: () => rootRoute,
   path: '/',
@@ -413,17 +598,17 @@ const indexRoute = createRoute({
   component: () => null,
 });
 
-// ── Organization picker (/organization) ──
-const organizationPickerRoute = createRoute({
+// ── Workspace picker (/workspaces) ──
+const workspacesRoute = createRoute({
   getParentRoute: () => rootRoute,
-  path: '/organization',
-  head: manifestHead(organizationPickerManifest),
+  path: '/workspaces',
+  head: manifestHead(workspacesManifest),
   beforeLoad: async ({ location, preload }) => {
     if (preload) return;
     await requireAuth(location.href);
     await requireProvisionedWorkspace({ params: {}, redirectFrom: location.href });
   },
-  component: OrganizationPickerPage,
+  component: WorkspacesPage,
   errorComponent: RouteErrorBoundary,
 });
 
@@ -464,59 +649,296 @@ const organizationShellRoute = createRoute({
 // so an active organization could be told it was suspended just by typing the
 // URL. `requireSuspendedOrgStatus` closes the other half: the two guards
 // partition the status space, so neither can bounce into the other.
-const organizationSuspendedRoute = createRoute({
+const organizationPausedRoute = createRoute({
   getParentRoute: () => organizationShellRoute,
-  path: 'suspended',
-  head: manifestHead(suspendedManifest),
+  path: 'paused',
+  head: manifestHead(pausedManifest),
   beforeLoad: async ({ params, preload, location }) => {
     if (preload) return;
-    await gatewayFromManifest(suspendedManifest)(toGateContext(location, params));
+    await gatewayFromManifest(pausedManifest)(toGateContext(location, params));
     requireSuspendedOrgStatus({ params });
   },
-  component: SuspendedPage,
+  component: PausedPage,
+  errorComponent: RouteErrorBoundary,
+});
+
+// The old `suspended` URL (D10) — its guards run on `paused/` after the hop.
+const legacyOrganizationSuspendedRoute = createRoute({
+  getParentRoute: () => organizationShellRoute,
+  path: 'suspended',
+  beforeLoad: ({ params }) => {
+    throw redirect({ ...organizationPaused(params.organizationSlug), replace: true });
+  },
+  component: () => null,
+});
+
+// The old `dashboard` URL — the org home is Automations now (D69).
+const legacyOrganizationDashboardRoute = createRoute({
+  getParentRoute: () => organizationShellRoute,
+  path: 'dashboard',
+  beforeLoad: ({ params }) => {
+    throw redirect({
+      ...organizationAutomations(params.organizationSlug),
+      replace: true,
+    });
+  },
+  component: () => null,
+});
+
+// The no-access page (D10 — `/unauthorized` resolves here). The gateway only:
+// no permission and no status guard, so the page that explains a denial can
+// never itself be denied, nor bounce a paused workspace.
+const organizationForbiddenRoute = createRoute({
+  getParentRoute: () => organizationShellRoute,
+  path: 'forbidden',
+  head: manifestHead(forbiddenManifest),
+  beforeLoad: async ({ params, preload, location }) => {
+    if (preload) return;
+    await gatewayFromManifest(forbiddenManifest)(toGateContext(location, params));
+  },
+  component: ForbiddenPage,
   errorComponent: RouteErrorBoundary,
 });
 
 // ── Organization home ──
-// The org index and an unknown in-org path land on the Dashboard. The leaf
+// The org index and an unknown in-org path land on Automations (D69). The leaf
 // pattern: gateway (session → module → permission), then the org status guard.
 const organizationIndexRoute = createRoute({
   getParentRoute: () => organizationShellRoute,
   path: '/',
   beforeLoad: ({ params, preload }) => {
     if (preload) return;
-    // A suspended organization goes to its blocked state, never to the dashboard.
+    // A paused organization goes to its blocked state, never to Automations.
     requireOrgStatus({ params });
-    throw redirect(organizationDashboard(params.organizationSlug));
+    throw redirect(organizationAutomations(params.organizationSlug));
   },
   component: () => null,
   errorComponent: RouteErrorBoundary,
 });
 
+// An unknown path inside a workspace is a 404 in place (page-not-found.md, D48):
+// the status layout covers the shell, and the URL the person typed stays put.
+// It used to redirect to the workspace home with a toast, which read as if the
+// link had worked.
 const organizationNotFoundRoute = createRoute({
   getParentRoute: () => organizationShellRoute,
   path: '$',
-  beforeLoad: async ({ params, preload }) => {
-    if (preload) return;
-    const { notify } = await import('@/shared/notify/index.ts');
-    notify.info(i18n.t(ERRORS_KEYS.route.pageNotFound, { ns: ERRORS_NS }));
-    throw redirect(organizationDashboard(params.organizationSlug));
-  },
-  component: () => null,
+  head: () => ({
+    meta: [
+      {
+        title: composePageTitle(
+          i18n.t(ERRORS_KEYS.route.pageNotFound, { ns: ERRORS_NS }),
+        ),
+      },
+    ],
+  }),
+  component: NotFoundPage,
   errorComponent: RouteErrorBoundary,
 });
 
-const organizationDashboardRoute = createRoute({
+const organizationAutomationsRoute = createRoute({
   getParentRoute: () => organizationShellRoute,
-  path: 'dashboard',
-  head: manifestHead(dashboardManifest),
-  staticData: { manifest: dashboardManifest },
+  path: 'automations',
+  head: manifestHead(automationsManifest),
+  staticData: { manifest: automationsManifest },
   beforeLoad: async ({ params, preload, location }) => {
     if (preload) return;
-    await gatewayFromManifest(dashboardManifest)(toGateContext(location, params));
+    await gatewayFromManifest(automationsManifest)(toGateContext(location, params));
     requireOrgStatus({ params });
   },
-  component: DashboardPage,
+  validateSearch: validateAutomationsSearch,
+  component: AutomationsPage,
+  errorComponent: RouteErrorBoundary,
+});
+
+// The start picker — a sheet over the list (URL-driven dialog).
+const automationCreateRoute = createRoute({
+  getParentRoute: () => organizationAutomationsRoute,
+  path: 'create',
+  head: manifestHead(automationCreateManifest),
+  staticData: { manifest: automationCreateManifest },
+  beforeLoad: async ({ params, preload, location }) => {
+    if (preload) return;
+    await gatewayFromManifest(automationCreateManifest)(toGateContext(location, params));
+  },
+  component: AutomationCreatePage,
+  errorComponent: RouteErrorBoundary,
+});
+
+const automationIdRoute = createRoute({
+  getParentRoute: () => organizationAutomationsRoute,
+  path: '$automationId',
+  staticData: { manifest: automationIdManifest },
+  beforeLoad: async ({ params, preload, location }) => {
+    if (preload) return;
+    await gatewayFromManifest(automationIdManifest)(toGateContext(location, params));
+  },
+  component: AutomationIdLayout,
+  errorComponent: RouteErrorBoundary,
+});
+
+// An automation's own URL opens its builder.
+const automationIdIndexRoute = createRoute({
+  getParentRoute: () => automationIdRoute,
+  path: '/',
+  beforeLoad: ({ params }) => {
+    throw redirect({
+      to: '/organization/$organizationSlug/automations/$automationId/edit',
+      params,
+      replace: true,
+    });
+  },
+});
+
+// The builder — a sheet over the list (URL-driven dialog); id `new` is a fresh draft.
+const automationEditRoute = createRoute({
+  getParentRoute: () => automationIdRoute,
+  path: 'edit',
+  head: manifestHead(automationEditManifest),
+  staticData: { manifest: automationEditManifest },
+  beforeLoad: async ({ params, preload, location }) => {
+    if (preload) return;
+    await gatewayFromManifest(automationEditManifest)(toGateContext(location, params));
+  },
+  validateSearch: validateEditSearch,
+  component: AutomationEditPage,
+  errorComponent: RouteErrorBoundary,
+});
+
+// Connect Instagram — a URL-driven sheet (D7).
+const organizationConnectRoute = createRoute({
+  getParentRoute: () => organizationShellRoute,
+  path: 'connect',
+  head: manifestHead(connectManifest),
+  staticData: { manifest: connectManifest },
+  beforeLoad: async ({ params, preload, location }) => {
+    if (preload) return;
+    await gatewayFromManifest(connectManifest)(toGateContext(location, params));
+    requireOrgStatus({ params });
+  },
+  validateSearch: validateConnectSearch,
+  component: ConnectPage,
+  errorComponent: RouteErrorBoundary,
+});
+
+// ── Inbox, Audience, Broadcasts (L31–L36) ──
+const organizationInboxRoute = createRoute({
+  getParentRoute: () => organizationShellRoute,
+  path: 'inbox',
+  head: manifestHead(inboxManifest),
+  staticData: { manifest: inboxManifest },
+  beforeLoad: async ({ params, preload, location }) => {
+    if (preload) return;
+    await gatewayFromManifest(inboxManifest)(toGateContext(location, params));
+    requireOrgStatus({ params });
+  },
+  validateSearch: validateInboxSearch,
+  component: InboxPage,
+  errorComponent: RouteErrorBoundary,
+});
+
+const inboxConversationRoute = createRoute({
+  getParentRoute: () => organizationInboxRoute,
+  path: '$conversationId',
+  head: manifestHead(inboxConversationManifest),
+  staticData: { manifest: inboxConversationManifest },
+  beforeLoad: async ({ params, preload, location }) => {
+    if (preload) return;
+    await gatewayFromManifest(inboxConversationManifest)(toGateContext(location, params));
+    requireOrgStatus({ params });
+  },
+  validateSearch: validateInboxSearch,
+  component: InboxConversationPage,
+  errorComponent: RouteErrorBoundary,
+});
+
+const organizationAudienceRoute = createRoute({
+  getParentRoute: () => organizationShellRoute,
+  path: 'audience',
+  head: manifestHead(audienceManifest),
+  staticData: { manifest: audienceManifest },
+  beforeLoad: async ({ params, preload, location }) => {
+    if (preload) return;
+    await gatewayFromManifest(audienceManifest)(toGateContext(location, params));
+    requireOrgStatus({ params });
+  },
+  validateSearch: validateAudienceSearch,
+  component: AudiencePage,
+  errorComponent: RouteErrorBoundary,
+});
+
+const audienceContactRoute = createRoute({
+  getParentRoute: () => organizationAudienceRoute,
+  path: '$contactId',
+  head: manifestHead(audienceContactManifest),
+  staticData: { manifest: audienceContactManifest },
+  beforeLoad: async ({ params, preload, location }) => {
+    if (preload) return;
+    await gatewayFromManifest(audienceContactManifest)(toGateContext(location, params));
+    requireOrgStatus({ params });
+  },
+  validateSearch: validateAudienceSearch,
+  component: AudienceContactPage,
+  errorComponent: RouteErrorBoundary,
+});
+
+const organizationBroadcastsRoute = createRoute({
+  getParentRoute: () => organizationShellRoute,
+  path: 'broadcasts',
+  head: manifestHead(broadcastsManifest),
+  staticData: { manifest: broadcastsManifest },
+  beforeLoad: async ({ params, preload, location }) => {
+    if (preload) return;
+    await gatewayFromManifest(broadcastsManifest)(toGateContext(location, params));
+    requireOrgStatus({ params });
+  },
+  validateSearch: validateBroadcastsSearch,
+  component: BroadcastsPage,
+  errorComponent: RouteErrorBoundary,
+});
+
+const broadcastCreateRoute = createRoute({
+  getParentRoute: () => organizationBroadcastsRoute,
+  path: 'create',
+  head: manifestHead(broadcastCreateManifest),
+  staticData: { manifest: broadcastCreateManifest },
+  beforeLoad: async ({ params, preload, location }) => {
+    if (preload) return;
+    await gatewayFromManifest(broadcastCreateManifest)(toGateContext(location, params));
+    requireOrgStatus({ params });
+  },
+  validateSearch: validateBroadcastsSearch,
+  component: BroadcastCreatePage,
+  errorComponent: RouteErrorBoundary,
+});
+
+const broadcastRoute = createRoute({
+  getParentRoute: () => organizationBroadcastsRoute,
+  path: '$broadcastId',
+  head: manifestHead(broadcastManifest),
+  staticData: { manifest: broadcastManifest },
+  beforeLoad: async ({ params, preload, location }) => {
+    if (preload) return;
+    await gatewayFromManifest(broadcastManifest)(toGateContext(location, params));
+    requireOrgStatus({ params });
+  },
+  validateSearch: validateBroadcastsSearch,
+  component: BroadcastPage,
+  errorComponent: RouteErrorBoundary,
+});
+
+const broadcastEditRoute = createRoute({
+  getParentRoute: () => broadcastRoute,
+  path: 'edit',
+  head: manifestHead(broadcastEditManifest),
+  staticData: { manifest: broadcastEditManifest },
+  beforeLoad: async ({ params, preload, location }) => {
+    if (preload) return;
+    await gatewayFromManifest(broadcastEditManifest)(toGateContext(location, params));
+    requireOrgStatus({ params });
+  },
+  validateSearch: validateBroadcastsSearch,
+  component: BroadcastEditPage,
   errorComponent: RouteErrorBoundary,
 });
 
@@ -529,7 +951,15 @@ const organizationDashboardRoute = createRoute({
 const notFoundRoute = createRoute({
   getParentRoute: () => rootRoute,
   path: '$',
-  head: () => ({ meta: [{ title: composePageTitle('Page not found') }] }),
+  head: () => ({
+    meta: [
+      {
+        title: composePageTitle(
+          i18n.t(ERRORS_KEYS.route.pageNotFound, { ns: ERRORS_NS }),
+        ),
+      },
+    ],
+  }),
   component: NotFoundPage,
   errorComponent: RouteErrorBoundary,
 });
@@ -537,18 +967,33 @@ const notFoundRoute = createRoute({
 // ── Tree ──
 const routeTree = rootRoute.addChildren([
   indexRoute,
-  authShellRoute.addChildren([loginRoute, mfaRoute]),
-  publicShellRoute.addChildren([
-    callbackRoute,
-    onboardingRoute,
-    acceptInviteRoute,
-    unauthorizedRoute,
-  ]),
-  organizationPickerRoute,
+  authShellRoute.addChildren([loginRoute, twoFactorRoute]),
+  publicShellRoute.addChildren([callbackRoute]),
+  onboardingRoute,
+  callbackErrorRoute,
+  inviteRoute,
+  legacyMfaRoute,
+  legacyAcceptInviteRoute,
+  legacyOrganizationPickerRoute,
+  unauthorizedRoute,
+  workspacesRoute,
   organizationShellRoute.addChildren([
     organizationIndexRoute,
-    organizationSuspendedRoute,
-    organizationDashboardRoute,
+    organizationPausedRoute,
+    organizationForbiddenRoute,
+    organizationAutomationsRoute.addChildren([
+      automationCreateRoute,
+      automationIdRoute.addChildren([automationIdIndexRoute, automationEditRoute]),
+    ]),
+    organizationConnectRoute,
+    organizationInboxRoute.addChildren([inboxConversationRoute]),
+    organizationAudienceRoute.addChildren([audienceContactRoute]),
+    organizationBroadcastsRoute.addChildren([
+      broadcastCreateRoute,
+      broadcastRoute.addChildren([broadcastEditRoute]),
+    ]),
+    legacyOrganizationSuspendedRoute,
+    legacyOrganizationDashboardRoute,
     organizationNotFoundRoute,
   ]),
   notFoundRoute,

@@ -1,0 +1,285 @@
+import { useEffect, useMemo, useState } from 'react';
+import { useForm, useWatch } from 'react-hook-form';
+import { useTranslation } from 'react-i18next';
+
+import { cn } from '@/lib/utils.ts';
+import {
+  BottomSheet,
+  BottomSheetBody,
+  BottomSheetContent,
+} from '@/shared/components/BottomSheet/index.ts';
+import { useLocaleFormat } from '@/shared/hooks/useLocaleFormat/index.ts';
+import { useNow } from '@/shared/hooks/useNow/index.ts';
+import { useUnsavedChangesGuard } from '@/shared/hooks/useUnsavedChangesGuard/index.ts';
+import { notify } from '@/shared/notify/index.ts';
+
+import { BROADCASTS_NS } from '../../../broadcasts.constants.ts';
+import {
+  canSaveDraft,
+  type EditorErrors,
+  editorErrors,
+  type EditorValues,
+  localDateTime,
+} from '../../broadcast-editor-model.ts';
+import { tagsTree, WHOLE_AUDIENCE } from '../../broadcast-status.ts';
+import { type AudienceSelection, segmentSelection } from '../../broadcasts-api.ts';
+import type { Broadcast } from '../../broadcasts-contracts.ts';
+import {
+  useAudienceCount,
+  useSaveBroadcast,
+  useSegmentCounts,
+} from '../../hooks/useBroadcastEditor/index.ts';
+import { useContactTags, useSegments } from '../../hooks/useBroadcasts/index.ts';
+import { AudienceStep } from './AudienceStep.tsx';
+import { errorMessages, footerHint, missingTooltip } from './editor-copy.ts';
+import { EditorFooter } from './EditorFooter.tsx';
+import { EditorHeader, type EditorMode, EditorModeSwitch } from './EditorHeader.tsx';
+import { EditorPreview } from './EditorPreview.tsx';
+import { MessagesStep } from './MessagesStep.tsx';
+import { SendConfirm } from './SendConfirm.tsx';
+import { SummaryStep } from './SummaryStep.tsx';
+import { TimingStep } from './TimingStep.tsx';
+
+/** The whole audience, as a stable selection (the "Whole audience" card's count). */
+const WHOLE_SELECTION: AudienceSelection = { conditions: WHOLE_AUDIENCE };
+
+/** The audience to count for the values, or `null` while nothing is picked. */
+function selectionOf(
+  audience: EditorValues['audience'],
+  segmentId: string,
+  tags: readonly string[],
+): AudienceSelection | null {
+  if (audience === 'segment') return segmentId ? segmentSelection(segmentId) : null;
+  if (audience === 'tags') return tags.length > 0 ? { conditions: tagsTree(tags) } : null;
+  return { conditions: WHOLE_AUDIENCE };
+}
+
+/**
+ * The errors on show: each once its fields changed from their opening
+ * values, or all after a failed submit (broadcast-editor.md › Error display).
+ */
+function shownErrors(
+  errors: EditorErrors,
+  touched: (...keys: (keyof EditorValues)[]) => boolean,
+): EditorErrors {
+  const shown: EditorErrors = {};
+  if (errors.name && touched('name')) shown.name = errors.name;
+  if (errors.audience && touched('audience', 'tags', 'segmentId')) {
+    shown.audience = errors.audience;
+  }
+  if (touched('messages')) {
+    if (errors.message) shown.message = errors.message;
+    if (errors.link) shown.link = errors.link;
+  }
+  if (errors.when && touched('timing', 'date', 'time')) shown.when = errors.when;
+  return shown;
+}
+
+/** The step an error belongs to — the one a failed submit scrolls to. */
+function stepOf(errors: EditorErrors): string | null {
+  if (errors.audience) return 'broadcast-audience';
+  if (errors.message || errors.link) return 'broadcast-messages';
+  if (errors.when) return 'broadcast-timing';
+  return null;
+}
+
+/**
+ * The broadcast editor (broadcast-editor.md): a wide bottom sheet — full
+ * screen on phones, with an Edit / Preview switch — holding the live DM
+ * preview beside a form of four steps: who gets it, the messages (up to
+ * 3, https-only links), when it goes out, and the summary with its reach
+ * notes. Save draft keeps it; Send now / Schedule confirms, saves and sends.
+ * Closing with changes asks first.
+ */
+export function BroadcastEditor({
+  original,
+  initial,
+  accountId,
+  handle,
+  onClose,
+  testId,
+}: {
+  /** The route's page root id (its manifest's `testId`). */
+  testId: string;
+  /** The broadcast being edited; `null` for a new one. */
+  original: Broadcast | null;
+  initial: EditorValues;
+  accountId: string | null;
+  handle: string;
+  onClose: () => void;
+}) {
+  const { t } = useTranslation(BROADCASTS_NS);
+  const { formatNumber } = useLocaleFormat();
+  const now = useNow();
+  const form = useForm<EditorValues>({ defaultValues: initial });
+  const watched = useWatch({ control: form.control });
+  const values = { ...initial, ...watched } as EditorValues;
+  const { dirtyFields, isDirty } = form.formState;
+  const [submitted, setSubmitted] = useState(false);
+  const [mode, setMode] = useState<EditorMode>('edit');
+  const [confirming, setConfirming] = useState(false);
+  const [closing, setClosing] = useState(false);
+  const segments = useSegments(accountId).data ?? [];
+  const tags = useContactTags(accountId).data ?? [];
+  const selection = useMemo(
+    () => selectionOf(values.audience, values.segmentId, values.tags),
+    [values.audience, values.segmentId, values.tags],
+  );
+  const count = useAudienceCount(accountId, selection).data;
+  const wholeCount = useAudienceCount(accountId, WHOLE_SELECTION).data;
+  const segmentCounts = useSegmentCounts(
+    accountId,
+    segments.map((segment) => segment.id),
+  );
+  const save = useSaveBroadcast(accountId, original);
+  const guard = useUnsavedChangesGuard({ when: isDirty && !closing });
+  useEffect(() => {
+    if (closing) onClose();
+  }, [closing, onClose]);
+
+  const errors = editorErrors(values, now.getTime());
+  const shown = shownErrors(
+    errors,
+    (...keys) => submitted || keys.some((key) => Boolean(dirtyFields[key])),
+  );
+  const shownMessages = errorMessages(t, shown);
+  const sectionError = (part: EditorErrors) => errorMessages(t, part)[0] ?? null;
+  const change = (partial: Partial<EditorValues>) => {
+    for (const [key, value] of Object.entries(partial)) {
+      form.setValue(key as keyof EditorValues, value as never, { shouldDirty: true });
+    }
+  };
+  const fail = (failing: EditorErrors) => {
+    setSubmitted(true);
+    const first = errorMessages(t, failing)[0];
+    if (first) notify.error(first);
+    if (failing.name) form.setFocus('name');
+    else
+      document.getElementById(stepOf(failing) ?? '')?.scrollIntoView({ block: 'start' });
+  };
+  const run = async (intent: 'draft' | 'send') => {
+    await save.mutateAsync({ values, intent });
+    setClosing(true);
+  };
+  const idleHint = footerHint({
+    t,
+    named: values.name.trim() !== '',
+    scheduled: original !== null && original.status !== 'draft',
+    count,
+    formatNumber,
+  });
+  const busy = save.isPending ? (save.variables?.intent ?? null) : null;
+  const ready = Object.keys(errors).length === 0;
+  const requestClose = () => guard.confirmDiscard(onClose);
+  const saveDraft = () => {
+    if (canSaveDraft(errors)) void run('draft').catch(() => undefined);
+    else
+      fail({
+        ...(errors.name ? { name: errors.name } : {}),
+        ...(errors.link ? { link: errors.link } : {}),
+      });
+  };
+  const submit = () => {
+    if (ready) setConfirming(true);
+    else fail(errors);
+  };
+
+  return (
+    <BottomSheet
+      open
+      onOpenChange={(open) => {
+        if (!open) requestClose();
+      }}
+    >
+      <BottomSheetContent
+        size="wide"
+        fullScreenOnPhone
+        aria-describedby={undefined}
+        // No field grabs focus (and selects its text) on open; the sheet itself holds it.
+        onOpenAutoFocus={(event) => {
+          event.preventDefault();
+          (event.currentTarget as HTMLElement | null)?.focus({ preventScroll: true });
+        }}
+        data-testid={testId}
+        className="flex flex-col md:h-[min(92dvh,56.25rem)] md:data-[vaul-drawer-direction=bottom]:max-h-[92dvh]"
+      >
+        <EditorModeSwitch mode={mode} onChange={setMode} />
+        <div className="flex min-h-0 flex-1">
+          <EditorPreview
+            messages={values.messages}
+            className={cn(
+              'w-[29.375rem] flex-none max-lg:w-80 max-md:hidden',
+              mode === 'preview' && 'max-md:flex max-md:w-full',
+            )}
+          />
+          <div
+            className={cn(
+              'flex min-w-0 flex-1 flex-col',
+              mode === 'preview' && 'max-md:hidden',
+            )}
+          >
+            <EditorHeader
+              name={values.name}
+              nameField={form.register('name')}
+              nameError={sectionError({ name: shown.name })}
+              onClose={requestClose}
+            />
+            <BottomSheetBody className="pt-5 md:px-6">
+              <AudienceStep
+                values={values}
+                onChange={change}
+                tags={tags}
+                segments={segments}
+                segmentCounts={segmentCounts}
+                wholeCount={
+                  wholeCount && !wholeCount.is_counting ? wholeCount.matched : null
+                }
+                count={count}
+                handle={handle}
+                error={sectionError({ audience: shown.audience })}
+              />
+              <MessagesStep
+                messages={values.messages}
+                aiContext={{ accountId, broadcastName: values.name }}
+                onChange={(messages) => change({ messages })}
+                error={sectionError({ message: shown.message, link: shown.link })}
+              />
+              <TimingStep
+                values={values}
+                onChange={change}
+                today={localDateTime(now.toISOString()).date}
+                error={sectionError({ when: shown.when })}
+              />
+              <SummaryStep
+                values={values}
+                count={count}
+                segments={segments}
+                handle={handle}
+              />
+            </BottomSheetBody>
+            <EditorFooter
+              // The footer keeps its calm hint while the steps show their own errors;
+              // only a failed Save / Send puts the first error here, in red (prototype).
+              hint={(submitted ? shownMessages[0] : undefined) ?? idleHint}
+              hintIsError={submitted && shownMessages.length > 0}
+              timing={values.timing}
+              ready={ready}
+              missing={missingTooltip(t, errors)}
+              busy={busy}
+              onSaveDraft={saveDraft}
+              onSubmit={submit}
+            />
+          </div>
+        </div>
+        <SendConfirm
+          open={confirming}
+          onOpenChange={setConfirming}
+          values={values}
+          count={count}
+          onConfirm={() => run('send')}
+        />
+        {guard.guardDialog}
+      </BottomSheetContent>
+    </BottomSheet>
+  );
+}

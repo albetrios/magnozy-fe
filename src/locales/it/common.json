@@ -1,8 +1,25 @@
 {
+  "a11y": {
+    "close": "Chiudi",
+    "loading": "Caricamento",
+    "loadingNamed": "Caricamento di {{name}}…",
+    "loadingPage": "Caricamento pagina",
+    "toggleTheme": "Cambia tema",
+    "rowsPerPage": "Righe per pagina",
+    "goFirstPage": "Vai alla prima pagina",
+    "goPreviousPage": "Vai alla pagina precedente",
+    "goNextPage": "Vai alla pagina successiva",
+    "goLastPage": "Vai all’ultima pagina",
+    "selectAll": "Seleziona tutto",
+    "copyAccountId": "Copia ID account",
+    "onboardingProgress": "Avanzamento onboarding",
+    "mode": "Modalità"
+  },
   "language": {
     "openAria": "Lingua e impostazioni regionali",
     "heading": "Lingua",
     "description": "Il testo dell’interfaccia segue la lingua scelta. Date, numeri e valuta hanno le proprie card sotto.",
+    "directionDescription": "Forza il layout da sinistra a destra o da destra a sinistra su questo dispositivo.",
     "en": "English",
     "es": "Español",
     "zh": "中文",
@@ -13,8 +30,7 @@
     "ar": "العربية",
     "hi": "हिन्दी",
     "ko": "한국어",
-    "it": "Italiano",
-    "directionDescription": "Forza il layout da sinistra a destra o da destra a sinistra su questo dispositivo."
+    "it": "Italiano"
   },
   "formatLocale": {
     "heading": "Formato regionale",
@@ -26,8 +42,8 @@
   },
   "timeZone": {
     "heading": "Fuso orario",
-    "preview": "Fuso orario: {{value}}",
-    "device": "Fuso orario del dispositivo"
+    "device": "Fuso orario del dispositivo",
+    "preview": "Fuso orario: {{value}}"
   },
   "dateFormat": {
     "heading": "Formato data e ora",
@@ -53,12 +69,12 @@
   },
   "numberStyle": {
     "heading": "Formato numeri",
+    "description": "Output di numeri e valuta — indipendente dalla lingua dell’interfaccia.",
     "auto": "Predefinito della lingua",
     "standard": "Raggruppato",
     "compact": "Compatto (1,2 M)",
     "engineering": "Ingegneria",
-    "scientific": "Scientifico",
-    "description": "Output di numeri e valuta — indipendente dalla lingua dell’interfaccia."
+    "scientific": "Scientifico"
   },
   "currencyDisplay": {
     "heading": "Visualizzazione valuta",
@@ -72,10 +88,10 @@
     "heading": "Valuta di anteprima"
   },
   "direction": {
-    "ltr": "Da sinistra a destra",
-    "rtl": "Da destra a sinistra",
     "heading": "Direzione del testo",
-    "auto": "Segui la lingua"
+    "auto": "Segui la lingua",
+    "ltr": "Da sinistra a destra",
+    "rtl": "Da destra a sinistra"
   },
   "firstDay": {
     "saturday": "Sabato",
@@ -110,22 +126,6 @@
     "filteredTitle": "Nessun risultato",
     "filteredHint": "Niente corrisponde a questi filtri. Cancellali per rivedere tutto.",
     "clearFilters": "Cancella filtri"
-  },
-  "a11y": {
-    "close": "Chiudi",
-    "loading": "Caricamento",
-    "loadingNamed": "Caricamento di {{name}}…",
-    "loadingPage": "Caricamento pagina",
-    "toggleTheme": "Cambia tema",
-    "rowsPerPage": "Righe per pagina",
-    "goFirstPage": "Vai alla prima pagina",
-    "goPreviousPage": "Vai alla pagina precedente",
-    "goNextPage": "Vai alla pagina successiva",
-    "goLastPage": "Vai all’ultima pagina",
-    "selectAll": "Seleziona tutto",
-    "copyAccountId": "Copia ID account",
-    "onboardingProgress": "Avanzamento onboarding",
-    "mode": "Modalità"
   },
   "appearance": {
     "themeTitle": "Tema",
@@ -164,6 +164,7 @@
       "selectRow": "Seleziona {{name}}",
       "selected": "{{count}} selezionati",
       "selectAllCount": "Seleziona tutti i {{count}}",
+      "selectNone": "Select none",
       "clear": "Cancella selezione",
       "clearHint": "Cancella selezione · Esc",
       "escape": "Esc",
@@ -255,19 +256,41 @@
   },
   "splash": {
     "label": "Caricamento di {{productName}}",
-    "greeting": {
-      "morning": "Buongiorno, {{name}}",
-      "afternoon": "Buon pomeriggio, {{name}}",
-      "evening": "Buonasera, {{name}}"
-    },
-    "ticker": {
-      "opening": "Apertura dell’agenda di {{weekday}}",
-      "syncing": "Sincronizzazione dello spazio di lavoro",
-      "ready": "Tutto pronto"
+    "title": "Getting your automations ready…",
+    "sub": "This usually takes a second.",
+    "slow": "Still working… this is taking longer than usual.",
+    "timeout": {
+      "message": "This is taking too long. Reload to try again.",
+      "reload": "Reload"
     },
     "offline": {
       "message": "Impossibile raggiungere {{productName}} · controlla la connessione a internet",
       "retry": "Riprova"
     }
+  },
+  "pageTitles": {
+    "workspaces": "Choose a workspace",
+    "paused": "Workspace paused",
+    "workspace": "Workspace",
+    "inbox": "Inbox",
+    "conversation": "Conversation",
+    "forbidden": "You don't have access",
+    "audience": "Audience",
+    "contact": "Contact",
+    "broadcasts": "Broadcasts",
+    "broadcastEdit": "Edit broadcast",
+    "broadcastReport": "Broadcast report",
+    "broadcastCreate": "New broadcast",
+    "automationCreate": "New automation",
+    "automation": "Automation",
+    "automationEdit": "Edit automation",
+    "automations": "Automations",
+    "connect": "Connect Instagram"
+  },
+  "ago": {
+    "now": "Just now",
+    "minutes": "{{n}}m ago",
+    "hours": "{{n}}h ago",
+    "days": "{{n}}d ago"
   }
 }

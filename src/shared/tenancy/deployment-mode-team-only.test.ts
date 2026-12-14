@@ -70,6 +70,6 @@ describe('deployment-mode — team-only', () => {
           ],
         }),
       ),
-    ).toEqual({ to: '/organization' });
+    ).toEqual({ to: '/workspaces' });
   });
 });

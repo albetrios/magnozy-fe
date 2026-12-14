@@ -1,12 +1,11 @@
 import { Outlet } from '@tanstack/react-router';
 
-import { PublicFrame } from '@/shared/components/PublicFrame/index.ts';
-import { ThemeModeToggle } from '@/shared/components/ThemeModeToggle/index.ts';
+import { PublicFrame, PublicThemeToggle } from '@/shared/components/PublicFrame/index.ts';
 import { WorkspaceSwitchOverlay } from '@/shared/components/WorkspaceSwitchOverlay/index.ts';
 
 /**
  * Chrome for public, non-app routes — `/callback`, `/unauthorized`,
- * `/onboarding` and `/accept-invite/$id` — the launch's signed-out canvas
+ * `/onboarding` and `/invite/$id` — the launch's signed-out canvas
  *: the same frame as sign-in — the logo where the organization header draws
  * it, the theme toggle at the end — around the routed page, which brings its
  * own card or empty state.
@@ -32,7 +31,7 @@ export function PublicLayout() {
       <PublicFrame
         testId="public-layout"
         mainId="public-main-content"
-        controls={<ThemeModeToggle surface="frame" />}
+        controls={<PublicThemeToggle />}
       >
         <Outlet />
       </PublicFrame>

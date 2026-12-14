@@ -4,6 +4,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { axe } from 'vitest-axe';
 
 import { useAuthStore } from '@/shared/store/useAuthStore/index.ts';
+import { useUIStore } from '@/shared/store/useUIStore/index.ts';
 import { axeForDialog } from '@/tests/utils/axe-for-dialog.ts';
 import { renderWithProviders } from '@/tests/utils/renderWithProviders.tsx';
 import {
@@ -43,6 +44,7 @@ async function openPanel() {
 beforeEach(() => {
   createBugReportMock.mockReset();
   createBugReportMock.mockResolvedValue(STORED);
+  useUIStore.setState({ bugReportOpen: false });
   useAuthStore.setState({
     user: {
       id: 'usr_bbbbbbbbbbbbbbbbbbbbb',

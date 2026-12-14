@@ -29,7 +29,14 @@ import type { TableSelection } from './useTableSelection.ts';
 
 // Hover `bg-canvas` 120ms, a muted hairline, the j / k focus bar.
 const ROW_BASE =
-  'group/row bg-card text-body relative border-s-3 border-b border-b-muted py-(--table-row-pad-y) ps-(--table-pad-start) pe-(--table-pad-x) transition-colors duration-120 outline-none hover:bg-canvas data-[selected=true]:bg-muted data-[active=true]:bg-muted data-[kfocus=true]:bg-canvas data-[kfocus=true]:shadow-[inset_2px_0_0_var(--color-border-strong)] rtl:data-[kfocus=true]:shadow-[inset_-2px_0_0_var(--color-border-strong)]';
+  'group/row bg-card text-body relative border-s-3 border-b border-b-muted py-(--table-row-pad-y) ps-(--table-pad-start) pe-(--table-pad-x) transition-colors duration-120 outline-none hover:bg-canvas data-[selected=true]:bg-accent data-[active=true]:bg-muted data-[kfocus=true]:bg-canvas data-[kfocus=true]:shadow-[inset_2px_0_0_var(--color-border-strong)] rtl:data-[kfocus=true]:shadow-[inset_-2px_0_0_var(--color-border-strong)]';
+
+/**
+ * A phone row is its own card (H:1029, H:1399): 20px corners, a full hairline
+ * border, 14/16 padding, 12px apart (the virtualiser's `gap`), pressed in `muted`.
+ */
+const PHONE_CARD =
+  'mb-3 rounded-xl border border-border ps-4 pe-4 py-3.5 hover:bg-card active:bg-muted data-[selected=true]:bg-accent hover:data-[selected=true]:bg-accent';
 
 /**
  * On the grid: on one grid with the header; on a phone: per layout. The column gap is 12px unless the table sets `--dt-gap` —
@@ -78,6 +85,8 @@ export interface RowContext<TData extends RowData> {
   rowEdge: RowEdge;
   /** The open record's row keeps the `muted` fill. */
   isRowActive?: (row: TableRow<TData>) => boolean;
+  /** A row the page selects itself takes the selected tint. */
+  isRowSelected?: (row: TableRow<TData>) => boolean;
   keyboardNav: boolean;
   focusIndex: number | null;
   /** `aria-rowindex` of the first body row. */
@@ -159,7 +168,7 @@ export function SelectionBox({
         event.stopPropagation();
         onToggle(event.shiftKey);
       }}
-      className="border-border-strong data-[state=indeterminate]:border-primary data-[state=indeterminate]:bg-primary data-[state=indeterminate]:text-primary-foreground size-4.5 rounded-md border-[1.5px] opacity-0 transition-opacity duration-120 group-hover/row:opacity-100 focus-visible:opacity-100 data-[show=true]:opacity-100 data-[state=checked]:opacity-100 [@media(hover:none)]:opacity-100"
+      className="border-border-strong data-[state=indeterminate]:border-primary data-[state=indeterminate]:bg-primary data-[state=indeterminate]:text-primary-foreground border-[1.5px] opacity-0 transition-opacity duration-120 group-hover/row:opacity-100 focus-visible:opacity-100 data-[show=true]:opacity-100 data-[state=checked]:opacity-100 [@media(hover:none)]:opacity-100"
     />
   );
 }
@@ -386,6 +395,24 @@ function rowLayoutClass<TData extends RowData>(context: RowContext<TData>): stri
   return FLEX_ROW;
 }
 
+/** Whether the row shows selected: the table's own selection, or the page's. */
+function rowSelected<TData extends RowData>(
+  row: TableRow<TData>,
+  context: RowContext<TData>,
+): boolean {
+  if (context.selection.enabled && row.getIsSelected()) return true;
+  return context.isRowSelected?.(row) ?? false;
+}
+
+/** The status edge — and on a phone, the row's own card (no edge without a tone). */
+function rowLookClass<TData extends RowData>(
+  tone: Tone | undefined,
+  context: RowContext<TData>,
+): string {
+  if (!context.isPhone) return edgeClass(tone, context.rowEdge);
+  return cn(tone && edgeClass(tone, context.rowEdge), PHONE_CARD);
+}
+
 /** The 3px status edge: transparent without a tone, else its ink or its dot. */
 function edgeClass(tone: Tone | undefined, edge: RowEdge): string {
   if (!tone) return 'border-s-transparent';
@@ -463,7 +490,7 @@ export function DataTableRow<TData extends RowData>({
       data-slot="data-table-row"
       data-index={entryIndex}
       data-row-index={index}
-      data-selected={(context.selection.enabled && row.getIsSelected()) || undefined}
+      data-selected={rowSelected(row, context) || undefined}
       data-active={context.isRowActive?.(row) || undefined}
       data-kfocus={context.focusIndex === index || undefined}
       data-testid={TABLE_TEST_IDS.row(context.prefix)}
@@ -476,7 +503,7 @@ export function DataTableRow<TData extends RowData>({
       className={cn(
         ROW_BASE,
         rowLayoutClass(context),
-        edgeClass(tone, context.rowEdge),
+        rowLookClass(tone, context),
         onRowClick && 'cursor-pointer',
       )}
     >

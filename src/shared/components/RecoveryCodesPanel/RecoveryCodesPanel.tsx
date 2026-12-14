@@ -14,9 +14,15 @@ import { Label } from '@/shared/components/ui/label.tsx';
 import { Copy, Download, Eye, EyeOff } from '@/shared/icons/index.ts';
 import { notify } from '@/shared/notify/index.ts';
 
+/**
+ * Props for the recovery codes panel: the codes, the done handler and its label, and the
+ * test id.
+ */
 export interface RecoveryCodesPanelProps {
   codes: string[];
   onDone: () => void;
+  /** The closing button's label (default "Done"; Settings says "I've saved them", D58). */
+  doneLabel?: string;
   testId?: string;
 }
 
@@ -39,6 +45,7 @@ function buildDownloadBlob(codes: string[]): Blob {
 export function RecoveryCodesPanel({
   codes,
   onDone,
+  doneLabel,
   testId = 'recovery-codes-panel',
 }: RecoveryCodesPanelProps) {
   const { t } = useTranslation(SETTINGS_NS);
@@ -134,7 +141,7 @@ export function RecoveryCodesPanel({
       </div>
 
       <Button onClick={onDone} disabled={!savedAck} data-testid="mfa-done">
-        {t(SETTINGS_KEYS.security.mfa.done)}
+        {doneLabel ?? t(SETTINGS_KEYS.security.mfa.done)}
       </Button>
     </div>
   );

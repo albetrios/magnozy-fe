@@ -1,1 +1,1 @@
-export { WorkspaceStep } from './WorkspaceStep.tsx';
+export { WorkspaceStep, type WorkspaceStepProps } from './WorkspaceStep.tsx';

@@ -100,23 +100,30 @@ describe('ConfirmPanel', () => {
   });
 
   it.each(['desktop', 'phone'] as const)(
-    'reads busy and holds its × while busy (%s)',
+    'reads busy, and draws no × even when dismissible (%s)',
     (tier) => {
       viewport.tier = tier;
-      const onDismiss = vi.fn();
-      render(<Frame busy onDismiss={onDismiss} />);
+      render(<Frame busy onDismiss={vi.fn()} />);
 
       expect(screen.getByTestId('frame')).toHaveAttribute('aria-busy', 'true');
-      expect(screen.getByTestId('confirm-close')).toBeDisabled();
+      expect(screen.queryByRole('button', { name: 'Close' })).not.toBeInTheDocument();
     },
   );
 
-  it('draws the × outside the panel’s start edge from md', () => {
+  it('stacks a destructive sheet’s actions, the action on top', () => {
+    viewport.tier = 'phone';
+    render(<Frame stacked onDismiss={vi.fn()} />);
+    const actions = screen.getByRole('button', { name: 'Stay' }).parentElement;
+    expect(actions).toHaveAttribute('data-stacked', 'true');
+    expect(actions?.className).toContain('data-stacked:flex-col-reverse');
+  });
+
+  it('draws the phone sheet’s grab bar', () => {
+    viewport.tier = 'phone';
     render(<Frame onDismiss={vi.fn()} />);
-    expect(screen.getByTestId('confirm-close')).toHaveAttribute(
-      'data-slot',
-      'floating-edge',
-    );
+    expect(
+      screen.getByTestId('frame').querySelector('[data-slot="pill"][aria-hidden="true"]'),
+    ).not.toBeNull();
   });
 
   it.each(['desktop', 'phone'] as const)(

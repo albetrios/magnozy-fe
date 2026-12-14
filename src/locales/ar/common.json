@@ -1,8 +1,25 @@
 {
+  "a11y": {
+    "close": "إغلاق",
+    "loading": "جارٍ التحميل",
+    "loadingNamed": "جارٍ تحميل {{name}}…",
+    "loadingPage": "جارٍ تحميل الصفحة",
+    "toggleTheme": "تبديل السمة",
+    "rowsPerPage": "صفوف لكل صفحة",
+    "goFirstPage": "الذهاب إلى الصفحة الأولى",
+    "goPreviousPage": "الذهاب إلى الصفحة السابقة",
+    "goNextPage": "الذهاب إلى الصفحة التالية",
+    "goLastPage": "الذهاب إلى الصفحة الأخيرة",
+    "selectAll": "تحديد الكل",
+    "copyAccountId": "نسخ معرّف الحساب",
+    "onboardingProgress": "تقدّم الإعداد",
+    "mode": "الوضع"
+  },
   "language": {
     "openAria": "اللغة والإعدادات الإقليمية",
     "heading": "اللغة",
     "description": "يتبع نص الواجهة اللغة التي تختارها. للتواريخ والأرقام والعملة بطاقات خاصة أدناه.",
+    "directionDescription": "افرض تخطيطًا من اليسار لليمين أو من اليمين لليسار على هذا الجهاز.",
     "en": "English",
     "es": "Español",
     "zh": "中文",
@@ -13,8 +30,7 @@
     "ar": "العربية",
     "hi": "हिन्दी",
     "ko": "한국어",
-    "it": "Italiano",
-    "directionDescription": "افرض تخطيطًا من اليسار لليمين أو من اليمين لليسار على هذا الجهاز."
+    "it": "Italiano"
   },
   "formatLocale": {
     "heading": "منطقة التنسيق",
@@ -26,8 +42,8 @@
   },
   "timeZone": {
     "heading": "المنطقة الزمنية",
-    "preview": "المنطقة الزمنية: {{value}}",
-    "device": "المنطقة الزمنية للجهاز"
+    "device": "المنطقة الزمنية للجهاز",
+    "preview": "المنطقة الزمنية: {{value}}"
   },
   "dateFormat": {
     "heading": "تنسيق التاريخ والوقت",
@@ -53,12 +69,12 @@
   },
   "numberStyle": {
     "heading": "تنسيق الأرقام",
+    "description": "إخراج الأرقام والعملة — مستقل عن لغة الواجهة.",
     "auto": "افتراضي اللغة",
     "standard": "مُجمَّع",
     "compact": "مضغوط (1.2M)",
     "engineering": "هندسي",
-    "scientific": "علمي",
-    "description": "إخراج الأرقام والعملة — مستقل عن لغة الواجهة."
+    "scientific": "علمي"
   },
   "currencyDisplay": {
     "heading": "عرض العملة",
@@ -72,10 +88,10 @@
     "heading": "عملة المعاينة"
   },
   "direction": {
-    "ltr": "من اليسار إلى اليمين",
-    "rtl": "من اليمين إلى اليسار",
     "heading": "اتجاه النص",
-    "auto": "اتباع اللغة"
+    "auto": "اتباع اللغة",
+    "ltr": "من اليسار إلى اليمين",
+    "rtl": "من اليمين إلى اليسار"
   },
   "firstDay": {
     "saturday": "السبت",
@@ -110,22 +126,6 @@
     "filteredTitle": "لا توجد نتائج مطابقة",
     "filteredHint": "لا شيء يطابق هذه الفلاتر. امسحها لرؤية كل شيء مرة أخرى.",
     "clearFilters": "مسح الفلاتر"
-  },
-  "a11y": {
-    "close": "إغلاق",
-    "loading": "جارٍ التحميل",
-    "loadingNamed": "جارٍ تحميل {{name}}…",
-    "loadingPage": "جارٍ تحميل الصفحة",
-    "toggleTheme": "تبديل السمة",
-    "rowsPerPage": "صفوف لكل صفحة",
-    "goFirstPage": "الذهاب إلى الصفحة الأولى",
-    "goPreviousPage": "الذهاب إلى الصفحة السابقة",
-    "goNextPage": "الذهاب إلى الصفحة التالية",
-    "goLastPage": "الذهاب إلى الصفحة الأخيرة",
-    "selectAll": "تحديد الكل",
-    "copyAccountId": "نسخ معرّف الحساب",
-    "onboardingProgress": "تقدّم الإعداد",
-    "mode": "الوضع"
   },
   "appearance": {
     "themeTitle": "السمة",
@@ -167,6 +167,7 @@
       "selectRow": "تحديد {{name}}",
       "selected": "تم تحديد {{count}}",
       "selectAllCount": "تحديد الكل ({{count}})",
+      "selectNone": "Select none",
       "clear": "مسح التحديد",
       "clearHint": "مسح التحديد · Esc",
       "escape": "Esc",
@@ -264,19 +265,41 @@
   },
   "splash": {
     "label": "جارٍ تحميل {{productName}}",
-    "greeting": {
-      "morning": "صباح الخير، {{name}}",
-      "afternoon": "طاب يومك، {{name}}",
-      "evening": "مساء الخير، {{name}}"
-    },
-    "ticker": {
-      "opening": "جارٍ فتح جدول يوم {{weekday}}",
-      "syncing": "جارٍ مزامنة مساحة عملك",
-      "ready": "كل شيء جاهز"
+    "title": "Getting your automations ready…",
+    "sub": "This usually takes a second.",
+    "slow": "Still working… this is taking longer than usual.",
+    "timeout": {
+      "message": "This is taking too long. Reload to try again.",
+      "reload": "Reload"
     },
     "offline": {
       "message": "تعذّر الوصول إلى {{productName}} · تحقّق من الاتصال بالإنترنت",
       "retry": "إعادة المحاولة"
     }
+  },
+  "pageTitles": {
+    "workspaces": "Choose a workspace",
+    "paused": "Workspace paused",
+    "workspace": "Workspace",
+    "inbox": "Inbox",
+    "conversation": "Conversation",
+    "forbidden": "You don't have access",
+    "audience": "Audience",
+    "contact": "Contact",
+    "broadcasts": "Broadcasts",
+    "broadcastEdit": "Edit broadcast",
+    "broadcastReport": "Broadcast report",
+    "broadcastCreate": "New broadcast",
+    "automationCreate": "New automation",
+    "automation": "Automation",
+    "automationEdit": "Edit automation",
+    "automations": "Automations",
+    "connect": "Connect Instagram"
+  },
+  "ago": {
+    "now": "Just now",
+    "minutes": "{{n}}m ago",
+    "hours": "{{n}}h ago",
+    "days": "{{n}}d ago"
   }
 }

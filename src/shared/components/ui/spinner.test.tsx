@@ -20,14 +20,15 @@ describe('Spinner', () => {
     expect(svg.getAttribute('class')).not.toMatch(/animate-/);
   });
 
-  // The wordmark's "o": a faint ring, the turning arc, the brand-mark dot.
-  it('draws the ring, the arc and the brand-mark dot', () => {
+  // The design's plain loader: a faint ring and the turning arc, no centre dot.
+  it('draws the ring and the arc, no centre dot', () => {
     const { container } = render(<Spinner />);
-    const [ring, arc, dot] = Array.from(svgOf(container).querySelectorAll('circle'));
-    expect(ring).toHaveAttribute('stroke-opacity', '0.2');
-    expect(arc).toHaveAttribute('stroke-dasharray', '16 100');
+    const circles = Array.from(svgOf(container).querySelectorAll('circle'));
+    expect(circles).toHaveLength(2);
+    const [ring, arc] = circles;
+    expect(ring).toHaveAttribute('stroke-opacity', '0.13');
+    expect(arc).toHaveAttribute('stroke-dasharray', '22 100');
     expect(arc).toHaveAttribute('stroke-linecap', 'round');
-    expect(dot).toHaveClass('fill-brand-mark');
   });
 
   // Every call site sits next to text or inside something that already reports it is busy.

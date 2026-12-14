@@ -1,14 +1,14 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
-const { postMock } = vi.hoisted(() => ({ postMock: vi.fn() }));
+const { postMock, getMock } = vi.hoisted(() => ({ postMock: vi.fn(), getMock: vi.fn() }));
 vi.mock('@/core/http/fetch-client.ts', () => ({
-  apiClient: { post: postMock },
+  apiClient: { post: postMock, get: getMock },
 }));
 
 import { clearAccessToken, setAccessToken } from '@/shared/auth/token.ts';
 import { FRONTEND_ERROR_CODES } from '@/shared/errors/frontend-error-codes.ts';
 
-import { uploadFile } from './uploads-api.ts';
+import { getUploadDownloadUrl, messageMediaProblem, uploadFile } from './uploads-api.ts';
 
 const PRESIGN = {
   id: 'upl_x',
@@ -163,6 +163,22 @@ describe('uploadFile', () => {
     // points at — handing them the latter is a 400.
     expect(result.key).toBe('organization-logos/org_a/abc.png');
     expect(result.key.startsWith('pending/')).toBe(false);
+  });
+
+  it('uploads message media for the organization and returns the upload id', async () => {
+    confirmsAs('UPLOADED');
+    const result = await uploadFile({
+      file: new File(['bytes'], 'photo.jpg', { type: 'image/jpeg' }),
+      purpose: 'message-media',
+      organizationId: 'org_a',
+    });
+    expect(postMock).toHaveBeenNthCalledWith(
+      1,
+      expect.stringContaining('/uploads'),
+      expect.objectContaining({ purpose: 'message-media', for: 'organization' }),
+      { signal: undefined },
+    );
+    expect(result.id).toBe('upl_x');
   });
 
   // The bearer token must never reach the storage origin — `apiClient` refuses to attach it
@@ -419,5 +435,51 @@ describe('uploadFile', () => {
     });
 
     expect(onProgress.mock.calls).toEqual([[0.25], [0.75], [1]]);
+  });
+});
+
+describe('messageMediaProblem', () => {
+  const MB = 1024 * 1024;
+  it('takes png, jpeg, voice notes and pdfs within their caps', () => {
+    expect(messageMediaProblem({ type: 'image/jpeg', size: 8 * MB })).toBeNull();
+    expect(messageMediaProblem({ type: 'audio/x-m4a', size: 20 * MB })).toBeNull();
+    expect(messageMediaProblem({ type: 'application/pdf', size: 25 * MB })).toBeNull();
+  });
+
+  it('refuses a type Instagram does not take (webp, gif, svg)', () => {
+    expect(messageMediaProblem({ type: 'image/webp', size: 1 })).toEqual({
+      reason: 'type',
+    });
+    expect(messageMediaProblem({ type: 'image/svg+xml', size: 1 })).toEqual({
+      reason: 'type',
+    });
+  });
+
+  it('refuses a picture over 8 MB with its cap', () => {
+    expect(messageMediaProblem({ type: 'image/png', size: 8 * MB + 1 })).toEqual({
+      reason: 'size',
+      maxBytes: 8 * MB,
+    });
+  });
+});
+
+describe('getUploadDownloadUrl', () => {
+  beforeEach(() => {
+    getMock.mockReset();
+  });
+
+  it('reads the signed read link of one upload', async () => {
+    getMock.mockResolvedValue({
+      data: { id: 'upl_1', download_url: 'https://files.example.com/upl_1?sig=x' },
+    });
+    await expect(getUploadDownloadUrl('upl_1')).resolves.toBe(
+      'https://files.example.com/upl_1?sig=x',
+    );
+    expect(getMock).toHaveBeenCalledWith(expect.stringMatching(/\/uploads\/upl_1$/));
+  });
+
+  it('answers null when meepzo-be issues no link', async () => {
+    getMock.mockResolvedValue({ data: { id: 'upl_1', download_url: null } });
+    await expect(getUploadDownloadUrl('upl_1')).resolves.toBeNull();
   });
 });

@@ -6,8 +6,10 @@ import { ERRORS_KEYS, ERRORS_NS } from '@/lib/i18n/errors.constants.ts';
 
 import { ToastBar } from './ToastBar.tsx';
 
+/** Kind of toast (success, error, warning, info or loading) the toast bar renders. */
 export type ToastType = 'success' | 'error' | 'warning' | 'info' | 'loading';
 
+/** Props for the app's toast: kind, title, optional description, action and lifetime. */
 export interface CustomToastProps {
   id: string | number;
   type: ToastType;
@@ -46,6 +48,7 @@ export function CustomToast({
   const barAction = isLoading ? undefined : action;
   return (
     <ToastBar
+      alert={type === 'error'}
       title={title}
       description={description}
       action={barAction}

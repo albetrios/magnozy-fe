@@ -8,9 +8,12 @@ import { I18N_NAMESPACES } from '@/lib/i18n/namespaces.ts';
 describe('i18n bootstrap', () => {
   it('loads the onboarding namespace with English strings', async () => {
     await ensureNamespace('en', I18N_NAMESPACES.onboarding);
-    expect(i18n.t('steps.welcome.title', { ns: I18N_NAMESPACES.onboarding })).toBe(
-      'Welcome aboard',
+    expect(i18n.t('progressAria', { ns: I18N_NAMESPACES.onboarding })).toBe(
+      'Setup progress',
     );
+    expect(
+      i18n.t('connect.h1', { ns: I18N_NAMESPACES.onboarding, firstName: 'Ada' }),
+    ).toBe('Connect your Instagram, Ada');
   });
 
   it('loads Spanish auth strings when language is es', async () => {

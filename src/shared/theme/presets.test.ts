@@ -7,13 +7,13 @@ afterEach(() => {
 });
 
 describe('the one look', () => {
-  it('is the launch’s zinc pastel look', () => {
-    expect(THEME_ID).toBe('meepzo-zinc-pastel');
+  it('is the launch’s aubergine pastel look', () => {
+    expect(THEME_ID).toBe('meepzo-aubergine-pastel');
   });
 
   it('applyTheme paints it through its attribute on <html>', () => {
     applyTheme();
-    expect(document.documentElement.dataset.theme).toBe('meepzo-zinc-pastel');
+    expect(document.documentElement.dataset.theme).toBe('meepzo-aubergine-pastel');
   });
 
   it('applyTheme sets nothing inline — the stylesheet owns every token', () => {

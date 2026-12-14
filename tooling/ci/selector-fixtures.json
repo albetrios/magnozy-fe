@@ -5,8 +5,8 @@
       "name": "miss: the organization picker tests, for a shared button change",
       "changed": ["src/shared/components/ui/button.tsx"],
       "mustSelect": [
-        "src/pages/organization/OrganizationPickerPage.test.tsx",
-        "src/pages/organization/components/InvitationList/InvitationList.test.tsx"
+        "src/pages/workspaces/WorkspacesPage.test.tsx",
+        "src/pages/workspaces/components/InvitationList/InvitationList.test.tsx"
       ]
     }
   ]

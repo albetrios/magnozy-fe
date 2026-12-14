@@ -1,0 +1,566 @@
+{
+  "title": "Automations",
+  "hero": {
+    "live_one": "{{count}} automation",
+    "live_many": "{{count}} automations",
+    "live_other": "{{count}} automations",
+    "lineAnswering_one": "is answering for you.",
+    "lineAnswering_many": "are answering for you.",
+    "lineAnswering_other": "are answering for you.",
+    "noneLive": "No automations",
+    "lineNoneLive": "are live yet.",
+    "runs_one": "{{formatted}} run",
+    "runs_many": "{{formatted}} runs",
+    "runs_other": "{{formatted}} runs",
+    "lineRuns": "so far.",
+    "sub": "Each card shows what someone sends {{handle}} and what {{productWordmark}} sends back.",
+    "subFollowers_one": "{{handle}} has {{followers}} follower. Each card shows what people send and what {{productWordmark}} sends back.",
+    "subFollowers_many": "{{handle}} has {{followers}} followers. Each card shows what people send and what {{productWordmark}} sends back.",
+    "subFollowers_other": "{{handle}} has {{followers}} followers. Each card shows what people send and what {{productWordmark}} sends back.",
+    "subNoAccount": "Each card shows what people send and what {{productWordmark}} sends back."
+  },
+  "rail": {
+    "statusMenu": "Filter by status",
+    "status": {
+      "all": "All",
+      "live": "Live",
+      "paused": "Paused",
+      "draft": "Drafts",
+      "stopped": "Stopped"
+    },
+    "showAll": "Show all",
+    "healthAria": "Health filter, {{value}}",
+    "healthTip": "Health: {{value}}",
+    "healthTipAlert": "Health: {{value}} · some need you",
+    "health": {
+      "any": "Any",
+      "healthy": "Healthy",
+      "degraded": "Needs attention",
+      "stopped": "Stopped"
+    },
+    "sortAria": "Sort by, {{value}}",
+    "sortTip": "Sort: {{value}}",
+    "sort": {
+      "newest": "Newest",
+      "name": "Name",
+      "lastTriggered": "Last triggered"
+    },
+    "search": "Search automations",
+    "new": "New automation"
+  },
+  "row": {
+    "openLabel": "Edit automation: {{name}}",
+    "moreAria": "More actions for {{name}}",
+    "moreTip": "More actions",
+    "menuLabel": "Actions for {{name}}",
+    "updated": "Updated {{ago}}",
+    "ago": {
+      "now": "just now",
+      "minutes": "{{value}}m ago",
+      "hours": "{{value}}h ago",
+      "days": "{{value}}d ago"
+    },
+    "anything": "Anything",
+    "theirWords": "Their words",
+    "keyword": "“{{word}}”",
+    "or": "or",
+    "aMessage": "A message",
+    "noMessageShort": "No message yet",
+    "noMessage": "No message written yet",
+    "infoMore_one": "{{text}} (+{{count}} more)",
+    "infoMore_many": "{{text}} (+{{count}} more)",
+    "infoMore_other": "{{text}} (+{{count}} more)",
+    "infoAria": "First message: {{text}}",
+    "chipDates": "Only between dates",
+    "chipAnything": "Answers anything",
+    "needsAttention": "Needs attention",
+    "statsAria": "{{runs}} runs, {{tapped}}",
+    "followersAria_one": "{{count}} follower gained",
+    "followersAria_many": "{{count}} followers gained",
+    "followersAria_other": "{{count}} followers gained",
+    "noFollowStep": "no follow step",
+    "tappedAria": "{{percent}}% tapped",
+    "noTaps": "no taps yet",
+    "runs": "runs",
+    "followers": "followers",
+    "tapped": "tapped",
+    "empty": "—",
+    "stoppedWhy": "Stopped: {{reason}}"
+  },
+  "status": {
+    "live": "Live",
+    "paused": "Paused",
+    "draft": "Draft",
+    "stopped": "Stopped"
+  },
+  "menu": {
+    "goLive": "Go live",
+    "resume": "Resume",
+    "pause": "Pause",
+    "duplicate": "Duplicate",
+    "delete": "Delete"
+  },
+  "confirm": {
+    "goLive": {
+      "title": "Go live with “{{name}}”?",
+      "body": "It starts answering real people straight away.",
+      "action": "Go live"
+    },
+    "resume": {
+      "title": "Resume “{{name}}”?",
+      "body": "It starts answering real people straight away.",
+      "action": "Resume"
+    },
+    "pause": {
+      "title": "Pause “{{name}}”?",
+      "body": "It stops answering new comments and messages straight away. Some people are part-way through it and have follow-up messages on the way.",
+      "keep": "Keep sending follow-ups already on the way",
+      "action": "Pause",
+      "cancel": "Cancel"
+    },
+    "delete": {
+      "title": "Delete {{name}}?",
+      "body": "It stops replying straight away. You can undo this for a few seconds. The people it collected stay in your audience.",
+      "action": "Delete automation",
+      "cancel": "Keep automation"
+    },
+    "notReady": {
+      "title": "“{{name}}” can't go live yet",
+      "body": "{{reason}}. Open it in the editor to finish it, then go live.",
+      "action": "Open in editor",
+      "cancel": "Not now",
+      "noKeywords": "It has no words to listen for yet"
+    }
+  },
+  "toast": {
+    "live": "Automation is live",
+    "firstLive": "Your first automation is live 🎉",
+    "resumed": "Automation resumed",
+    "pausedKeep": "Paused. Follow-ups already on the way still go out.",
+    "pausedCancel": "Paused. Follow-ups on the way are cancelled.",
+    "duplicated": "Copy created as a draft",
+    "deleted": "Automation deleted",
+    "restored": "Automation restored",
+    "locked_one": "You just changed this automation. Try again in {{count}} second.",
+    "locked_many": "You just changed this automation. Try again in {{count}} seconds.",
+    "locked_other": "You just changed this automation. Try again in {{count}} seconds.",
+    "viewer": "Viewers can look at automations and audience, but not change anything.",
+    "problemsHidden": "Hidden. Problems still show on each card and in the editor.",
+    "planLacksFeature": "One of this automation's steps needs a higher plan. Upgrade in Billing, or turn that step off."
+  },
+  "problems": {
+    "region": "Automation problems",
+    "title_one": "1 automation needs you",
+    "title_many": "{{count}} automations need you",
+    "title_other": "{{count}} automations need you",
+    "hide": "Hide problems",
+    "business": {
+      "region": "Meta business needs reconnecting",
+      "title": "Your Meta business needs reconnecting",
+      "body": "Meta signed {{productWordmark}} out of your business, so {{handle}} stopped replying. Reconnect once to fix every account in it.",
+      "fix": "Reconnect"
+    },
+    "badge": {
+      "stopped": "Stopped",
+      "degraded": "Needs attention",
+      "account": "Account"
+    },
+    "kind": {
+      "delivery_failing": {
+        "text": "Messages failing",
+        "detail": "Instagram turned some replies down. Retrying sends them again.",
+        "fix": "Retry failed"
+      },
+      "delivery_stopped": {
+        "text": "Messages stopped",
+        "detail": "Nobody gets a reply until this is fixed. Open it to see why.",
+        "fix": "Open"
+      },
+      "post_unavailable": {
+        "text": "The post this automation listens to was deleted",
+        "detail": "Nobody gets a reply until you choose another post.",
+        "fix": "Choose another post"
+      },
+      "account_disconnected": {
+        "text": "Instagram account needs reconnecting",
+        "detail": "Instagram signed {{productWordmark}} out of {{handle}}. Reconnect to keep replying.",
+        "fix": "Reconnect"
+      },
+      "token_expiring": {
+        "text": "Instagram login ends soon",
+        "detail": "Reconnect before it ends to keep replying.",
+        "fix": "Reconnect"
+      },
+      "token_expired": {
+        "text": "Instagram login ended",
+        "detail": "Instagram signed {{productWordmark}} out. Reconnect to keep replying.",
+        "fix": "Reconnect"
+      },
+      "permission_missing": {
+        "text": "A permission is missing",
+        "detail": "Reconnect and leave every permission switched on.",
+        "fix": "Reconnect"
+      },
+      "insights_refused": {
+        "text": "Follower numbers are off",
+        "detail": "Instagram stopped sharing insights. Reconnect to turn them back on.",
+        "fix": "Reconnect"
+      },
+      "webhooks_silent": {
+        "text": "Instagram stopped sending messages",
+        "detail": "Nothing has arrived for a while. Reconnect to start them again.",
+        "fix": "Reconnect"
+      },
+      "conversation_routing": {
+        "text": "Another app answers some chats",
+        "detail": "Instagram hands some chats to another app, so {{productWordmark}} can't answer them.",
+        "fix": "Reconnect"
+      }
+    },
+    "account": "This account"
+  },
+  "list": {
+    "loading": "Loading automations",
+    "error": "Couldn't load automations.",
+    "noAccount": {
+      "title": "This workspace is still being set up",
+      "body": "Automations start replying once an admin connects an account.",
+      "cta": "Connect Instagram",
+      "adminBody": "Connect an Instagram account, then pick a ready-made automation. It starts replying in about a minute."
+    }
+  },
+  "empty": {
+    "fresh": {
+      "title": "Nothing is answering yet",
+      "body": "Pick a ready-made automation and it starts replying in about a minute."
+    },
+    "filtered": {
+      "search": "No automations match",
+      "live": "Nothing is live yet",
+      "paused": "Nothing is paused",
+      "draft": "No drafts in progress",
+      "stopped": "Nothing is stopped",
+      "health": "Nothing matches that health filter",
+      "body": "Nothing here right now. Show everything, or try another search.",
+      "showAll": "Show all automations"
+    }
+  },
+  "ideas": {
+    "heading": "Worth adding next",
+    "sub": "Ways to start a conversation you are not using yet on {{handle}}.",
+    "trigger": {
+      "first_message": {
+        "name": "Their first ever message",
+        "why": "Greet everyone the first time they write, once."
+      },
+      "default_reply": {
+        "name": "No other automation answered",
+        "why": "Nobody is left without a reply."
+      },
+      "story_mention": {
+        "name": "They mention you in their story",
+        "why": "Thank people who tag you in their story."
+      },
+      "ref_link": {
+        "name": "They open your link or QR code",
+        "why": "One link or QR code per campaign."
+      },
+      "starter_question": {
+        "name": "They tap a starter question",
+        "why": "Tappable questions when a chat opens."
+      },
+      "ad_message": {
+        "name": "They tap your ad",
+        "why": "Answer people who tap your ad."
+      },
+      "live_comment": {
+        "name": "They comment on your Live",
+        "why": "Reply while you are live."
+      },
+      "shared_post": {
+        "name": "They send you your post",
+        "why": "Reply when your post is sent to you."
+      },
+      "story_reply": {
+        "name": "Someone replies to your story",
+        "why": "Answer replies to your stories."
+      },
+      "comment": {
+        "name": "Someone comments",
+        "why": "Send a DM when someone comments."
+      },
+      "dm_keyword": {
+        "name": "Someone sends you a DM",
+        "why": "Answer a word people message you."
+      },
+      "ad_comment": {
+        "name": "They comment on your ad",
+        "why": "Answer comments under your ads."
+      }
+    }
+  },
+  "gettingStarted": {
+    "title": "Getting started",
+    "count": "{{done}} of {{total}} done",
+    "tour": "Show me around",
+    "hide": "Hide getting started",
+    "hidden": "Getting started hidden. It's in Help any time.",
+    "doneLabel": "Done",
+    "step": {
+      "connect": {
+        "title": "Connect Instagram",
+        "done": "Your account is in",
+        "todo": "Your account is in"
+      },
+      "live": {
+        "title": "Put an automation live",
+        "done": "One is answering now",
+        "todo": "Your first one is one tap away"
+      },
+      "inbox": {
+        "title": "Answer from the Inbox",
+        "done": "See chats that need a person",
+        "todo": "See chats that need a person"
+      },
+      "invite": {
+        "title": "Invite a teammate",
+        "done": "Share the work",
+        "todo": "Share the work"
+      }
+    }
+  },
+  "trigger": {
+    "comment": {
+      "where": "Comments on any post",
+      "caption": "They comment"
+    },
+    "mention": {
+      "where": "@mentions of you",
+      "caption": "They mention you"
+    },
+    "live_comment": {
+      "where": "Comments on your Live",
+      "caption": "They comment"
+    },
+    "story_reply": {
+      "where": "Replies to your story",
+      "caption": "They reply"
+    },
+    "story_mention": {
+      "where": "Mentions in their story",
+      "caption": "They mention you"
+    },
+    "story_repost": {
+      "where": "Reposts of your post",
+      "caption": "They repost"
+    },
+    "ad_comment": {
+      "where": "Comments on your ad",
+      "caption": "They comment"
+    },
+    "ad_message": {
+      "where": "Taps on your ad",
+      "caption": "They tap your ad"
+    },
+    "dm_keyword": {
+      "where": "DMs you",
+      "caption": "They DM you"
+    },
+    "first_message": {
+      "where": "First message from them",
+      "caption": "They write first"
+    },
+    "shared_post": {
+      "where": "Your post sent to you",
+      "caption": "They send your post"
+    },
+    "starter_question": {
+      "where": "Starter questions",
+      "caption": "They tap a question"
+    },
+    "ref_link": {
+      "where": "Your link or QR code",
+      "caption": "They open your link"
+    },
+    "default_reply": {
+      "where": "When nothing else answers",
+      "caption": "Anything else"
+    },
+    "tag_added": {
+      "where": "A tag is added",
+      "caption": "Tag added"
+    },
+    "tag_removed": {
+      "where": "A tag is removed",
+      "caption": "Tag removed"
+    }
+  },
+  "create": {
+    "aria": "Choose what starts the automation",
+    "title": "New automation",
+    "lead": "For {{handle}}. Pick where it starts. You can change every step after.",
+    "leadSwitch": "Change the start for {{handle}}. Pick where it starts. You can change every step after.",
+    "noAccount": "this account",
+    "searchPlaceholder": "Search every way to start",
+    "searchAria": "Search triggers",
+    "navAria": "Where it starts",
+    "searchResults": "Search results",
+    "close": "Close",
+    "closeTip": "Close (Esc)",
+    "recipes": "Ready-made automations",
+    "scratch": "Start from scratch",
+    "top": "Most used",
+    "emptyTitle": "Nothing matches",
+    "emptyBody": "Nothing starts an automation with “{{query}}”. Try a shorter word.",
+    "switched": "Start changed. Your messages are kept.",
+    "note": {
+      "collabs": "Collab posts you own work like any post. On posts the other creator owns, only the post's owner can automate its comments (Meta rule).",
+      "live": "Messages go out only during the Live.",
+      "ad": "Any ad works: each comment carries its ad. Reels you boost as ads start from Reel or post on your profile."
+    },
+    "place": {
+      "post": {
+        "tab": "Reel or post",
+        "title": "Reel or post on your profile",
+        "description": "Includes reels you boost as ads"
+      },
+      "collabs": {
+        "tab": "Collabs",
+        "title": "Collabs",
+        "description": "Comments on posts you made with another creator."
+      },
+      "stories": {
+        "tab": "Stories",
+        "title": "Stories",
+        "description": "Replies to your stories, mentions and reposts."
+      },
+      "live": {
+        "tab": "Live",
+        "title": "Live",
+        "description": "Comments while you are live."
+      },
+      "ad": {
+        "tab": "Ad",
+        "title": "Ad (not on your profile)",
+        "description": "Comments on ads that aren't on your profile, and messages from them."
+      },
+      "dms": {
+        "tab": "DMs",
+        "title": "DMs",
+        "description": "Messages people send to your inbox."
+      },
+      "other": {
+        "tab": "Other",
+        "title": "Other",
+        "description": "Tags you add or remove."
+      }
+    },
+    "row": {
+      "recipe-link": {
+        "title": "Send a link when they comment",
+        "path": "Comment → Hello + button → Your link",
+        "short": "They comment your word on a post or reel and the link lands in their DMs."
+      },
+      "recipe-follow": {
+        "title": "Grow followers from comments",
+        "path": "Comment → Follow check → Your link",
+        "short": "They comment, follow you, then get what you promised."
+      },
+      "recipe-email": {
+        "title": "Collect emails from comments",
+        "path": "Comment → Ask for email → Your freebie",
+        "short": "They comment, share their email, then get the freebie."
+      },
+      "comment": {
+        "title": "Post or reel comment",
+        "path": "Post → Their word → Your message",
+        "short": "They comment on a reel, carousel or photo post. Any post, your next one, or one you pick."
+      },
+      "mention": {
+        "title": "@mention",
+        "path": "Caption → Their word → Your message",
+        "short": "They @mention you in a caption or comment. When someone tags your account in a post caption or a comment"
+      },
+      "collab": {
+        "title": "Collab comment",
+        "path": "Collab → Their word → Your message",
+        "short": "They comment on a collab post. Collab posts you own, with the co-author shown"
+      },
+      "recipe-story": {
+        "title": "Reply to story replies",
+        "path": "Story reply → Your message",
+        "short": "They answer your story with your word and get a DM back."
+      },
+      "story_reply": {
+        "title": "Story reply",
+        "path": "Your story → Their word → Your message",
+        "short": "They reply to your story. Any story, or one you pick."
+      },
+      "story_mention": {
+        "title": "Story mention",
+        "path": "Their story → Your message",
+        "short": "They mention you in their story. Thank them when they tag you"
+      },
+      "story_repost": {
+        "title": "Story repost",
+        "path": "Their story → Your message",
+        "short": "They share your post to their story. Thank people who repost you"
+      },
+      "live_comment": {
+        "title": "Live comment",
+        "path": "Live → Their word → Your message",
+        "short": "They comment on your Live. Reply while you are live"
+      },
+      "ad_comment": {
+        "title": "Ad comment",
+        "path": "Sponsored → Their word → Your message",
+        "short": "They comment on your ad. Comments under paid posts"
+      },
+      "ad_message": {
+        "title": "Ad: Send message",
+        "path": "Sponsored → Your message",
+        "short": "They tap Send message on your ad. Click-to-message ads"
+      },
+      "dm_keyword": {
+        "title": "DM keyword",
+        "path": "Inbox → Their word → Your message",
+        "short": "They DM you a word. A word or phrase they send you."
+      },
+      "first_message": {
+        "title": "First message",
+        "path": "First time → Your message",
+        "short": "They write to you for the first time. One welcome, once per person"
+      },
+      "shared_post": {
+        "title": "Your post sent to you",
+        "path": "Inbox → Your message",
+        "short": "They send you one of your posts. When a post is shared to you"
+      },
+      "starter_question": {
+        "title": "Starter question",
+        "path": "New chat → Your message",
+        "short": "They tap a starter question. Questions shown in a new chat"
+      },
+      "ref_link": {
+        "title": "Link or QR code",
+        "path": "Link → Your message",
+        "short": "They open your link or QR code. One link per campaign"
+      },
+      "default_reply": {
+        "title": "No other automation answered",
+        "path": "No match → Your message",
+        "short": "No other automation answered them. A catch-all reply"
+      },
+      "tag_added": {
+        "title": "Tag added",
+        "path": "Audience → Your message",
+        "short": "A tag is added to them. Start from a tag"
+      },
+      "tag_removed": {
+        "title": "Tag removed",
+        "path": "Audience → Your message",
+        "short": "A tag is removed from them. Start when a tag comes off"
+      }
+    }
+  }
+}

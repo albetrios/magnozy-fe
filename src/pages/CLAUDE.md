@@ -8,7 +8,7 @@ Every directory under `src/pages/` that corresponds to a frontend URL path **mus
 
 **The rule in five lines (read this first):**
 
-1. **`src/pages/` mirrors the URL tree 1:1.** `/login` → `pages/login/`; `/organization/acme/today` → `pages/organization/$organizationSlug/today/`. Children nest **directly** (no `sub-pages/` bucket); dynamic segments are `$param` folders — except a **param-only leaf**, which owns the param in its route path instead of a `$param/` folder (`accept-invite/` owns `/accept-invite/$invitationId` flat because the parent segment has no page of its own). Exceptions: `/` is a pure resolver route (redirect only, no island), and so is the retired `/dashboard` (a redirect to `/`); app-shell routes with no feature island — `/unauthorized` and the `$` 404 splat (`UnauthorizedPage`/`NotFoundPage`) — live in `src/app/routes/`, not `src/pages/`.
+1. **`src/pages/` mirrors the URL tree 1:1.** `/login` → `pages/login/`; `/organization/acme/today` → `pages/organization/$organizationSlug/today/`. Children nest **directly** (no `sub-pages/` bucket); dynamic segments are `$param` folders — except a **param-only leaf**, which owns the param in its route path instead of a `$param/` folder (`invite/` owns `/invite/$invitationId` flat because the parent segment has no page of its own). Exceptions: `/` is a pure resolver route (redirect only, no island), and so are the renamed URLs (`/mfa`, `/accept-invite`, `/organization`, `/unauthorized`, `…/suspended`, `…/dashboard` — redirect routes in `routeTree.tsx`, D10/D69); the 404 splat (`NotFoundPage`) lives in `src/app/routes/`, not `src/pages/`.
 2. **Every page folder maintains the same 4 files** — `<page>.route.tsx`, `<page>.manifest.ts`, `<Page>Page.tsx` (or `Layout`), `<PAGE>.OVERVIEW.md` — plus 2 registrations: `routeTree.tsx` and `docs/reference/routes-and-ui.md`. In `$param` folders the prefix derives mechanically: strip `$`, kebab-case (`$organizationSlug/` → `organization-slug.route.tsx`, `ORGANIZATION_SLUG.OVERVIEW.md`).
 3. **Page shells live in `shared/layouts/`** — AuthLayout via the pathless `auth-shell` route; AppLayout via the `pages/organization/$organizationSlug/` layout island (the org guard boundary). No grouping directories under `pages/`.
 4. **Code used by 2+ page islands lives in `shared/`** (e.g. `shared/api/auth-api.ts`, `shared/tenancy/`).
@@ -24,22 +24,21 @@ src/pages/
 │   ├── LoginPage.tsx                ← top-level UI
 │   ├── LOGIN.OVERVIEW.md
 │   └── forms/LoginForm/             (folder-per-unit)
-├── mfa/                             ← /mfa (AuthLayout via auth-shell)
+│   └── two-factor/                  ← /login/two-factor (AuthLayout via auth-shell)
 ├── callback/
-│   └── callback.route.tsx           ← /callback (one URL for every OAuth provider)
-├── onboarding/   accept-invite/
+│   └── callback.route.tsx           ← /callback/<provider> (every OAuth provider, Meta connect too)
+├── callback-error/                  ← /auth/callback-error (full-bleed status page)
+├── onboarding/   invite/   workspaces/
 └── organization/
-    ├── organization.route.tsx       ← /organization (picker)
-    ├── organization.manifest.ts
-    ├── OrganizationPickerPage.tsx
     └── $organizationSlug/             ← /organization/acme — org guard boundary
         ├── organization-slug.route.tsx     ($param folder → strip-$ kebab prefix)
-        ├── organization-slug.manifest.ts       kind: 'layout', children: [suspended, dashboard]
+        ├── organization-slug.manifest.ts       kind: 'layout', children: [automations, connect, paused, forbidden]
         ├── OrganizationLayout.tsx        mounts shared AppLayout
         ├── ORGANIZATION_SLUG.OVERVIEW.md
-        ├── dashboard/               ← …/dashboard — full island; where the org home lands
-        ├── suspended/               ← …/suspended — status-guard target
-        └── members/                 ← (example) future islands nest directly: members/$memberId/…
+        ├── automations/             ← …/automations — the org home (D69); create/ and $automationId/edit/ are sheets over it
+        ├── connect/                 ← …/connect — URL-driven sheet (D7)
+        ├── paused/   forbidden/     ← status pages
+        └── inbox/   audience/   broadcasts/   ← the other three nav sections
 ```
 
 ### Page Directory Shape (route island)
@@ -68,7 +67,7 @@ Protected routes register access in `routeTree.tsx`:
 ```tsx
 beforeLoad: async ({ location, params, preload }) => {
   if (preload) return;
-  await gatewayFromManifest(dashboardManifest)(toGateContext(location, params));
+  await gatewayFromManifest(automationsManifest)(toGateContext(location, params));
 },
 ```
 

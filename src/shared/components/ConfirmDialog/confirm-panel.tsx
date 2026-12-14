@@ -7,9 +7,7 @@ import {
   type RefObject,
   useRef,
 } from 'react';
-import { useTranslation } from 'react-i18next';
 
-import { LOCALE_KEYS, LOCALE_NS } from '@/lib/i18n/locale.constants.ts';
 import { cn } from '@/lib/utils.ts';
 import {
   AlertDialog,
@@ -22,18 +20,25 @@ import {
   DrawerDescription,
   DrawerTitle,
 } from '@/shared/components/ui/drawer.tsx';
+import { markOpenFocus } from '@/shared/components/ui/initial-focus.ts';
 import { useViewportTier } from '@/shared/hooks/useViewportTier/index.ts';
-import { X } from '@/shared/icons/index.ts';
+import type { AppIcon } from '@/shared/icons/index.ts';
 
-import { CONFIRM_TEST_IDS, type ConfirmLayout } from './confirm-dialog.constants.ts';
+import {
+  CONFIRM_ICON_TONE_CLASS,
+  CONFIRM_TEST_IDS,
+  type ConfirmIconTone,
+  type ConfirmLayout,
+} from './confirm-dialog.constants.ts';
 
 /** Props of {@link ConfirmPanel}. */
 export interface ConfirmPanelProps {
   open: boolean;
   /**
-   * "Keep it": the ×, the backdrop, Esc and — on the sheet — a drag down all
-   * call it. Without it nothing dismisses the confirm and it draws no ×: the
-   * session warning, which owes an explicit answer.
+   * "Keep it": the backdrop, Esc and — on the sheet — a drag down all call it
+   * (the design draws no ×; the safe button is the way out). Without it
+   * nothing dismisses the confirm: the session warning, which owes an
+   * explicit answer.
    */
   onDismiss?: () => void;
   /** The write (or the sign-out) is in flight: every exit is held and the confirm reads busy. */
@@ -55,6 +60,15 @@ export interface ConfirmPanelProps {
   initialFocusRef: RefObject<HTMLElement | null>;
   /** The confirm's root test id. */
   testId: string;
+  /** The design's sticker above the title (H:2920): an icon on a tilted pastel tile. */
+  icon?: AppIcon;
+  /** The sticker's pastel; blush (the danger pink) by default. */
+  iconTone?: ConfirmIconTone;
+  /**
+   * On the phone sheet, stack the actions full width — the action on top,
+   * the safe choice last: a destructive confirm (three choices stack anyway).
+   */
+  stacked?: boolean;
 }
 
 type TextSlot = ComponentType<ComponentProps<typeof AlertDialogTitle>>;
@@ -78,6 +92,7 @@ function useConfirmFocus(initialFocusRef: RefObject<HTMLElement | null>) {
       const previous = document.activeElement;
       returnFocusRef.current = previous instanceof HTMLElement ? previous : null;
       event.preventDefault();
+      markOpenFocus(initialFocusRef.current);
       initialFocusRef.current?.focus({ preventScroll: true });
     },
     onCloseAutoFocus: (event: Event) => {
@@ -89,56 +104,82 @@ function useConfirmFocus(initialFocusRef: RefObject<HTMLElement | null>) {
   };
 }
 
-/** Title and description — the same in the panel and the sheet. */
+/** Title and description — the same in the panel and the sheet (H:2920). */
 function ConfirmHeader({
   layout,
   title,
   description,
-  closable,
   Title,
   Description,
+  icon: Icon,
+  iconTone = 'blush',
 }: {
   layout: ConfirmLayout;
   title: string;
   description: ReactElement;
-  closable: boolean;
   Title: TextSlot;
   Description: TextSlot;
+  icon?: AppIcon;
+  iconTone?: ConfirmIconTone;
 }) {
-  // The sheet keeps the × clear of the title — when it draws one.
-  const sheetPadding = closable
-    ? 'ps-(--drawer-pad-x) pe-14'
-    : 'ps-(--drawer-pad-x) pe-(--drawer-pad-x)';
   return (
     <div
       className={cn(
-        'flex flex-col gap-1.5 border-b pt-5 pb-3',
-        layout === 'panel'
-          ? 'min-h-(--drawer-header-height) justify-center px-(--drawer-pad-x)'
-          : sheetPadding,
+        'flex flex-col gap-2.5',
+        layout === 'panel' ? 'px-7 pt-7' : 'px-4 pt-7',
       )}
     >
-      <Title className="text-base leading-snug font-semibold text-pretty">{title}</Title>
+      {Icon ? (
+        <span
+          aria-hidden="true"
+          data-testid={CONFIRM_TEST_IDS.icon}
+          className={cn(
+            'mb-2 inline-flex size-14.5 -rotate-6 items-center justify-center self-start rounded-xl',
+            CONFIRM_ICON_TONE_CLASS[iconTone],
+          )}
+        >
+          <Icon className="size-6.5" />
+        </span>
+      ) : null}
+      <Title
+        className={cn(
+          // The design's dialog title (prototype css "heading scale"): 20px on the
+          // panel, 22px on the phone sheet, 1.15 leading, -.03em.
+          'font-heading leading-[1.15] font-extrabold tracking-[-0.03em] text-pretty',
+          layout === 'panel' ? 'text-xl' : 'text-[1.375rem]',
+        )}
+      >
+        {title}
+      </Title>
       <Description asChild>{description}</Description>
     </div>
   );
 }
 
-/** The footer bar: the controls at the inline end; on a phone they share the row. */
+/**
+ * The actions: two equal-width buttons filling the row (no footer band). On the
+ * phone sheet the row sticks to the bottom over a hairline, and a destructive
+ * confirm — or one with three choices — stacks them full width, the action on
+ * top and the safe choice last (prototype css "every popup is a bottom sheet").
+ */
 function ConfirmFooter({
   layout,
+  stacked,
   children,
 }: {
   layout: ConfirmLayout;
+  stacked: boolean;
   children: ReactNode;
 }) {
   return (
     <div
+      data-slot="confirm-actions"
+      data-stacked={stacked || undefined}
       className={cn(
-        'bg-canvas mt-auto flex shrink-0 items-center justify-end gap-2 border-t',
+        'flex shrink-0 flex-wrap gap-2.5',
         layout === 'panel'
-          ? 'px-(--table-pad-x) py-3'
-          : 'flex-wrap p-(--drawer-footer-pad)',
+          ? 'mt-auto px-7 pt-5.5 pb-7'
+          : 'bg-card border-muted sticky bottom-0 mt-5 flex-nowrap gap-3 border-t px-4 pt-3 pb-[calc(1rem+env(safe-area-inset-bottom,0rem))] has-[>button:nth-of-type(3)]:flex-col-reverse has-[>button:nth-of-type(3)]:gap-2 data-stacked:flex-col-reverse data-stacked:gap-2',
       )}
     >
       {children}
@@ -146,7 +187,7 @@ function ConfirmFooter({
   );
 }
 
-/** From `md`: a full-height panel at the inline end, its × floating outside the start edge. */
+/** From `md`: a centred alert dialog (D160) over a blurred scrim. */
 function ConfirmEndPanel({
   open,
   onDismiss,
@@ -156,10 +197,12 @@ function ConfirmEndPanel({
   children,
   footer,
   testId,
+  icon,
+  iconTone,
+  stacked = false,
   onOpenAutoFocus,
   onCloseAutoFocus,
 }: FrameProps) {
-  const { t } = useTranslation(LOCALE_NS);
   return (
     <AlertDialog
       open={open}
@@ -173,49 +216,39 @@ function ConfirmEndPanel({
         <AlertDialogPrimitive.Overlay
           data-slot="alert-dialog-overlay"
           onClick={onDismiss}
-          className="bg-overlay/32 animate-backdrop-in fixed inset-0 z-50"
+          className="bg-overlay/52 animate-backdrop-in fixed inset-0 z-50 backdrop-blur-xs"
         />
         <AlertDialogPrimitive.Content
-          data-slot="alert-dialog-content"
           data-layout="panel"
           data-testid={testId}
           aria-busy={busy || undefined}
           onOpenAutoFocus={onOpenAutoFocus}
           onCloseAutoFocus={onCloseAutoFocus}
-          className="bg-background text-foreground animate-drawer-in fixed inset-y-0 end-0 z-50 flex w-[min(30rem,calc(100vw-3.5rem))] flex-col border-s outline-none"
+          data-slot="alert-dialog-content"
+          className="bg-card text-card-foreground animate-dialog-pop fixed inset-0 z-50 m-auto flex h-fit max-h-[calc(100dvh-2.5rem)] w-[min(28.125rem,calc(100vw-2.5rem))] flex-col overflow-y-auto rounded-3xl outline-none"
         >
           <ConfirmHeader
             layout="panel"
             title={title}
             description={description}
-            closable={onDismiss !== undefined}
             Title={AlertDialogTitle}
             Description={AlertDialogDescription}
+            icon={icon}
+            iconTone={iconTone}
           />
-          {children}
-          <ConfirmFooter layout="panel">{footer('panel')}</ConfirmFooter>
-          {/* Floats outside the panel's inline-start edge; last in the DOM so
-              Tab reaches the body and the footer first. */}
-          {onDismiss ? (
-            <button
-              type="button"
-              onClick={onDismiss}
-              disabled={busy}
-              aria-label={t(LOCALE_KEYS.closeAria)}
-              data-slot="floating-edge"
-              data-testid={CONFIRM_TEST_IDS.close}
-              className="bg-background text-foreground-soft hover:bg-muted animate-pop-in absolute end-[calc(100%+0.625rem)] top-3.5 flex size-9 items-center justify-center rounded-lg border"
-            >
-              <X className="size-4.5" aria-hidden />
-            </button>
+          {children ? (
+            <div className="flex min-h-0 flex-col px-7 pt-4">{children}</div>
           ) : null}
+          <ConfirmFooter layout="panel" stacked={stacked}>
+            {footer('panel')}
+          </ConfirmFooter>
         </AlertDialogPrimitive.Content>
       </AlertDialogPrimitive.Portal>
     </AlertDialog>
   );
 }
 
-/** Below `md`: a bottom sheet — full width, × inside, 44px footer buttons over the safe area. */
+/** Below `md`: a bottom sheet — a grab bar, the actions pinned over the safe area. */
 function ConfirmSheet({
   open,
   onDismiss,
@@ -225,10 +258,12 @@ function ConfirmSheet({
   children,
   footer,
   testId,
+  icon,
+  iconTone,
+  stacked = false,
   onOpenAutoFocus,
   onCloseAutoFocus,
 }: FrameProps) {
-  const { t } = useTranslation(LOCALE_NS);
   return (
     <Drawer
       open={open}
@@ -240,46 +275,47 @@ function ConfirmSheet({
       <DrawerContent
         role="alertdialog"
         showHandle={false}
-        overlayClassName="bg-overlay/32"
+        overlayClassName="bg-overlay/52 backdrop-blur-xs"
         data-layout="sheet"
         data-testid={testId}
         aria-busy={busy || undefined}
         onOpenAutoFocus={onOpenAutoFocus}
         onCloseAutoFocus={onCloseAutoFocus}
-        className="data-[vaul-drawer-direction=bottom]:max-h-[85vh] data-[vaul-drawer-direction=bottom]:rounded-t-2xl"
+        data-slot="drawer-content"
+        className="bg-card text-card-foreground border-0 outline-none data-[vaul-drawer-direction=bottom]:max-h-[92dvh] data-[vaul-drawer-direction=bottom]:rounded-t-3xl data-[vaul-drawer-direction=bottom]:border-t-0"
       >
-        <ConfirmHeader
-          layout="sheet"
-          title={title}
-          description={description}
-          closable={onDismiss !== undefined}
-          Title={DrawerTitle}
-          Description={DrawerDescription}
+        <div
+          aria-hidden="true"
+          data-slot="pill"
+          className="bg-border-strong absolute inset-x-0 top-2 mx-auto h-1.25 w-11 rounded-full"
         />
-        {children}
-        <ConfirmFooter layout="sheet">{footer('sheet')}</ConfirmFooter>
-        {onDismiss ? (
-          <button
-            type="button"
-            onClick={onDismiss}
-            disabled={busy}
-            aria-label={t(LOCALE_KEYS.closeAria)}
-            data-testid={CONFIRM_TEST_IDS.close}
-            className="text-foreground-soft hover:bg-muted absolute end-2 top-2 flex size-11 items-center justify-center rounded-lg"
-          >
-            <X className="size-5.5" aria-hidden />
-          </button>
-        ) : null}
+        <div className="flex min-h-0 flex-1 flex-col overflow-y-auto overscroll-contain">
+          <ConfirmHeader
+            layout="sheet"
+            title={title}
+            description={description}
+            Title={DrawerTitle}
+            Description={DrawerDescription}
+            icon={icon}
+            iconTone={iconTone}
+          />
+          {children ? (
+            <div className="flex min-h-0 flex-col px-4 pt-4">{children}</div>
+          ) : null}
+        </div>
+        <ConfirmFooter layout="sheet" stacked={stacked}>
+          {footer('sheet')}
+        </ConfirmFooter>
       </DrawerContent>
     </Drawer>
   );
 }
 
 /**
- * Every confirm's frame (`_patterns.md` › Delete confirm, KICKOFF §3.5): a
- * full-height panel at the inline end from `md`, a bottom sheet below —
- * `role="alertdialog"` over a 32% backdrop, the title and its description
- * under a hairline, an optional body, and the footer on the canvas. The plain
+ * Every confirm's frame (prototype H:2918–2934, KICKOFF §3.5): a centred
+ * alert dialog from `md` (D160), a bottom sheet with a grab bar below —
+ * `role="alertdialog"` over the blurred 52% scrim, the sticker, the display
+ * title and its description, an optional body, and two equal-width actions. The plain
  * confirm, the reason confirm and the session warning all render in it, so
  * every confirm reads the same. Focus starts on `initialFocusRef` and returns
  * to whatever was focused when it opened.

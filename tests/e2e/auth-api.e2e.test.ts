@@ -174,30 +174,61 @@ test.describe('meepzo-be server — auth & tenancy contracts', () => {
     expect((await ctx.json()).data.active_organization.id).toBe(orgId);
   });
 
-  test('[+] oauth providers lists the configured social logins', async () => {
+  test('[+] oauth providers lists exactly the configured social logins', async () => {
+    // meepzo-be lists only the providers it has keys for (AT14): none in CI and local E2E. So the
+    // contract checked is that the list and the sign-in start agree — a listed provider starts
+    // (200), an unlisted one reads as unknown (404) — not that Google is configured.
     const res = await api.get('/api/v1/auth/oauth/providers');
     expect(res.status()).toBe(200);
     const providers = ((await res.json()) as { data: { providers: string[] } }).data
       .providers;
-    expect(providers).toContain('google');
+    const supported = ['google', 'apple'];
+    expect(new Set(providers).size).toBe(providers.length);
+    for (const provider of providers) expect(supported).toContain(provider);
+    for (const provider of supported) {
+      const start = await api.get(`/api/v1/auth/oauth/${provider}`);
+      expect(start.status(), provider).toBe(providers.includes(provider) ? 200 : 404);
+    }
   });
 
   test('[+] email send-code responds uniformly (no account enumeration)', async () => {
+    // A code was just sent to the known address (its sign-in), so it is inside meepzo-be's
+    // per-address resend cooldown. The unknown address is put in the same place (one send),
+    // then both are compared inside the cooldown and again once it has passed.
+    test.slow();
+    const send = (address: string) =>
+      api.post(AUTH_EMAIL_CODE_SEND_PATH, {
+        data: { email: address },
+        headers: e2eAuthHeaders(),
+      });
+    type Answer = {
+      data?: { message: string };
+      error?: { reason: string; detail: string; retry_after_seconds: number };
+    };
     const email = uniqueE2eEmail();
     await createSessionViaEmailCode(api, email);
-    const known = await api.post(AUTH_EMAIL_CODE_SEND_PATH, {
-      data: { email },
-      headers: e2eAuthHeaders(),
-    });
-    const unknown = await api.post(AUTH_EMAIL_CODE_SEND_PATH, {
-      data: { email: uniqueE2eEmail() },
-      headers: e2eAuthHeaders(),
-    });
+    const unknownEmail = uniqueE2eEmail();
+    const unknownFirst = await send(unknownEmail);
+    expect(unknownFirst.status()).toBe(200);
+
+    const knownSoon = await send(email);
+    const unknownSoon = await send(unknownEmail);
+    expect(knownSoon.status()).toBe(429);
+    expect(unknownSoon.status()).toBe(429);
+    const knownSoonBody = (await knownSoon.json()) as Answer;
+    const unknownSoonBody = (await unknownSoon.json()) as Answer;
+    expect(knownSoonBody.error?.reason).toBe('code_resend_too_soon');
+    expect(unknownSoonBody.error?.reason).toBe(knownSoonBody.error?.reason);
+    expect(unknownSoonBody.error?.detail).toBe(knownSoonBody.error?.detail);
+
+    await new Promise((resolve) =>
+      setTimeout(resolve, ((knownSoonBody.error?.retry_after_seconds ?? 60) + 1) * 1000),
+    );
+    const known = await send(email);
     expect(known.status()).toBe(200);
-    expect(unknown.status()).toBe(200);
-    const knownBody = await known.json();
-    const unknownBody = await unknown.json();
-    expect(knownBody.data.message).toBe(unknownBody.data.message);
+    const knownBody = (await known.json()) as Answer;
+    const unknownBody = (await unknownFirst.json()) as Answer;
+    expect(knownBody.data?.message).toBe(unknownBody.data?.message);
   });
 
   test('[-] email send-code with malformed address → 4xx', async () => {

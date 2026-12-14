@@ -59,7 +59,7 @@ export function fitTabs(
 let measureContext: CanvasRenderingContext2D | null | undefined;
 
 /**
- * A label's rendered width at a CSS `font` ("600 13px Inter"), measured on one
+ * A label's rendered width at a CSS `font` ("600 13px Hanken Grotesk"), measured on one
  * shared canvas the way the prototype measures its tabs (H:3996). Without a
  * canvas (tests, very old engines) it estimates 7.5px a character.
  */

@@ -786,10 +786,10 @@ describe('app-splash', () => {
       expect(html).toMatch(
         new RegExp(`\\.${APP_BOOT_FRAME} #app-boot-frame \\{[^}]*z-index: -1;`),
       );
-      // The sign-in outline: the page colour, and from 68.75rem the logo at the header padding.
+      // The sign-in outline: the page colour under the glows, and from 68.75rem the logo at the header padding.
       const css = html.replaceAll(/\s+/g, ' ');
       expect(css).toContain(
-        `.${APP_BOOT_FRAME_LOGIN} #app-boot-frame { background: var(--color-background); }`,
+        `.${APP_BOOT_FRAME_LOGIN} #app-boot-frame { background-color: var(--color-background); }`,
       );
       expect(css).toMatch(
         new RegExp(
@@ -816,7 +816,19 @@ describe('app-splash', () => {
 
     /** The `animation` shorthand of one rule in the splash's stylesheet. */
     function animationOf(selector: string): string {
-      const start = html.indexOf(`${selector} {`);
+      // The rule whose whole selector is this one — not a compound one that ends in it
+      // (`.app-splash-static #app-splash .app-splash-typing {` is the reduced-motion pin).
+      // Found by plain search (semgrep detect-non-literal-regexp): the first `<selector> {`
+      // with only indentation before it on its line.
+      let start = -1;
+      const rule = `${selector} {`;
+      for (let at = html.indexOf(rule); at !== -1; at = html.indexOf(rule, at + 1)) {
+        const lineStart = html.lastIndexOf('\n', at - 1);
+        if (lineStart !== -1 && html.slice(lineStart + 1, at).trim() === '') {
+          start = at;
+          break;
+        }
+      }
       expect(start, `${selector} is styled in index.html`).toBeGreaterThan(-1);
       const body = html.slice(start, html.indexOf('}', start));
       const at = body.indexOf('animation:');
@@ -827,35 +839,22 @@ describe('app-splash', () => {
         .trim();
     }
 
-    // KICKOFF §6.1 → Frames (`splash.md:65–76`; H:517–520).
+    // KICKOFF §6.1 → Frames, with the app-loading.md loader (L19).
     it.each([
       [
         '.app-splash-mark',
         'app-splash-mark 700ms cubic-bezier(0.2, 0.9, 0.25, 1.05) 50ms both',
       ],
       [
-        '.app-splash-halo',
-        'app-splash-halo 1400ms cubic-bezier(0.2, 0.8, 0.2, 1) 550ms both',
-      ],
-      [
-        '.app-splash-letter',
-        'app-splash-letter 700ms cubic-bezier(0.65, 0, 0.35, 1) 550ms forwards',
-      ],
-      [
-        '.app-splash-dot',
-        'app-splash-dot 500ms cubic-bezier(0.34, 1.4, 0.64, 1) 1150ms forwards',
-      ],
-      [
         '.app-splash-word',
         'app-splash-word 800ms cubic-bezier(0.16, 1, 0.3, 1) 1250ms both',
       ],
+      // app-loading.md: the tile bobs 5px → −7px, the typing dots jump in turn.
+      ['.app-splash-bob', 'app-splash-bob 1100ms ease-in-out infinite alternate'],
+      ['.app-splash-typing', 'app-splash-dotjump 1100ms ease-in-out infinite'],
       [
         '.app-splash-block',
         'app-splash-up 500ms ease var(--app-splash-block-delay, 1900ms) both',
-      ],
-      [
-        '.app-splash-reel',
-        'app-splash-tick 1500ms cubic-bezier(0.65, 0, 0.35, 1) calc(var(--app-splash-block-delay, 1900ms) + 150ms) both',
       ],
     ])('plays %s on the design’s beat', (selector, animation) => {
       expect(animationOf(selector)).toBe(animation);
@@ -890,11 +889,13 @@ describe('app-splash', () => {
       );
     });
 
-    it('steps the ticker 0 → −18px → −36px', () => {
-      const start = html.indexOf('@keyframes app-splash-tick');
-      const body = html.slice(start, html.indexOf('@media', start));
-      expect(body.replaceAll(/\s+/g, ' ')).toContain(
-        '0%, 30% { transform: translateY(0); } 40%, 66% { transform: translateY(-18px); } 76%, 100% { transform: translateY(-36px); }',
+    it('staggers the typing dots 0 / 160 / 320ms', () => {
+      const css = html.replaceAll(/\s+/g, ' ');
+      expect(css).toContain(
+        '.app-splash-typing:nth-child(2) { animation-delay: 160ms; }',
+      );
+      expect(css).toContain(
+        '.app-splash-typing:nth-child(3) { animation-delay: 320ms; }',
       );
     });
 
@@ -962,15 +963,15 @@ describe('app-splash', () => {
       expect(body).toContain('animation-delay: 0s !important');
       expect(body).toContain('animation-duration: 1ms !important');
       expect(body).toContain('transition-duration: 1ms !important');
-      // The block and "All set" are drawn, not animated, at once.
+      // The copy is drawn, not animated, at once; the tile and dots stand still.
+      expect(body).toContain('.app-splash-block { animation: none !important; }');
       expect(body).toContain(
-        '.app-splash-block, .app-splash-reel { animation: none !important; }',
+        '.app-splash-bob, .app-splash-typing { animation: none !important; }',
       );
       // The loader alone keeps moving, slower — as the Spinner does (index.css).
       expect(body).toContain(
         '#app-splash .app-splash-ring, .app-splash-static #app-splash .app-splash-ring { animation-duration: 2.4s !important; animation-iteration-count: infinite !important; }',
       );
-      expect(body).toContain('.app-splash-reel { transform: translateY(-36px); }');
     });
 
     it('carries no copy — every string comes from the slot, translated (Q-S1)', () => {

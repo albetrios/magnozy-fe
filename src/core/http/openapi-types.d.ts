@@ -6,6 +6,40 @@
  */
 /** Every route, keyed by its full path (`/api/v1/...`), with each method's operation. */
 export interface paths {
+    "/api/v1/app/ai/broadcast-message": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Write a broadcast message */
+        post: operations["postAppAiBroadcastMessage"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/app/ai/suggestions": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Suggest automation text */
+        post: operations["postAppAiSuggestions"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/app/analytics/automations/{automation_id}": {
         parameters: {
             query?: never;
@@ -281,6 +315,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/app/automations/suggestions": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List automation suggestions */
+        get: operations["getAppAutomationsSuggestions"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/app/broadcasts": {
         parameters: {
             query?: never;
@@ -329,6 +380,40 @@ export interface paths {
         put?: never;
         /** Cancel a broadcast */
         post: operations["postAppBroadcastsBybroadcast_idCancel"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/app/broadcasts/{broadcast_id}/duplicate": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Duplicate a broadcast */
+        post: operations["postAppBroadcastsBybroadcast_idDuplicate"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/app/broadcasts/{broadcast_id}/recipients": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List a broadcast's recipients */
+        get: operations["getAppBroadcastsBybroadcast_idRecipients"];
+        put?: never;
+        post?: never;
         delete?: never;
         options?: never;
         head?: never;
@@ -433,7 +518,43 @@ export interface paths {
         /** List contact tags */
         get: operations["getAppContactTags"];
         put?: never;
+        /** Create a contact tag */
+        post: operations["postAppContactTags"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/app/contact-tags/{contact_tag_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
         post?: never;
+        /** Delete a contact tag */
+        delete: operations["deleteAppContactTagsBycontact_tag_id"];
+        options?: never;
+        head?: never;
+        /** Update a contact tag */
+        patch: operations["patchAppContactTagsBycontact_tag_id"];
+        trace?: never;
+    };
+    "/api/v1/app/contact-tags/merge": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Merge contact tags */
+        post: operations["postAppContactTagsMerge"];
         delete?: never;
         options?: never;
         head?: never;
@@ -595,6 +716,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/app/contacts/bulk-deletions/{contact_bulk_deletion_id}/restore": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Undo a bulk contact deletion */
+        post: operations["postAppContactsBulkDeletionsBycontact_bulk_deletion_idRestore"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/app/health/problems": {
         parameters: {
             query?: never;
@@ -604,6 +742,23 @@ export interface paths {
         };
         /** List the organization's health problems */
         get: operations["getAppHealthProblems"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/app/onboarding/checklist": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get the onboarding checklist */
+        get: operations["getAppOnboardingChecklist"];
         put?: never;
         post?: never;
         delete?: never;
@@ -1006,6 +1161,23 @@ export interface paths {
         put?: never;
         /** Receive an Instagram webhook delivery */
         post: operations["postAppSocialChannelConnectionsMetaWebhooksInstagram"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/app/social/instagram/accounts/{channel_account_id}/collaborative-media": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List collab posts other creators own */
+        get: operations["getAppSocialInstagramAccountsBychannel_account_idCollaborativeMedia"];
+        put?: never;
+        post?: never;
         delete?: never;
         options?: never;
         head?: never;
@@ -1422,6 +1594,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/app/social/instagram/conversations/{instagram_conversation_id}/messages/{instagram_conversation_message_id}/retry": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Retry a failed team reply in an Instagram conversation */
+        post: operations["postAppSocialInstagramConversationsByinstagram_conversation_idMessagesByinstagram_conversation_message_idRetry"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/app/social/instagram/conversations/{instagram_conversation_id}/notes": {
         parameters: {
             query?: never;
@@ -1519,6 +1708,23 @@ export interface paths {
         put?: never;
         /** Send the typing indicator in an Instagram conversation */
         post: operations["postAppSocialInstagramConversationsByinstagram_conversation_idTyping"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/app/social/instagram/conversations/{instagram_conversation_id}/unread": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Mark an Instagram conversation unread */
+        post: operations["postAppSocialInstagramConversationsByinstagram_conversation_idUnread"];
         delete?: never;
         options?: never;
         head?: never;
@@ -1913,7 +2119,8 @@ export interface paths {
         get: operations["getAuthMeTrustedDevices"];
         put?: never;
         post?: never;
-        delete?: never;
+        /** Revoke all my trusted devices */
+        delete: operations["deleteAuthMeTrustedDevices"];
         options?: never;
         head?: never;
         patch?: never;
@@ -2033,6 +2240,23 @@ export interface paths {
         put?: never;
         /** Finish a passkey re-sign-in */
         post: operations["postAuthMeWebauthnStepUpVerify"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/auth/mfa/challenge": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Read the pending two-factor step */
+        get: operations["getAuthMfaChallenge"];
+        put?: never;
+        post?: never;
         delete?: never;
         options?: never;
         head?: never;
@@ -2511,6 +2735,23 @@ export interface paths {
         put?: never;
         /** Resume cancelled subscription */
         post: operations["postBillingSubscriptionsBysubscription_idResume"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/billing/subscriptions/{subscription_id}/retry-payment": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Retry a failed subscription payment */
+        post: operations["postBillingSubscriptionsBysubscription_idRetryPayment"];
         delete?: never;
         options?: never;
         head?: never;
@@ -3533,6 +3774,23 @@ export interface paths {
         patch: operations["patchUsersMeSettings"];
         trace?: never;
     };
+    "/l/{tracked_link_code}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** GET /l/:tracked_link_code */
+        get: operations["getLBytracked_link_code"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/livez": {
         parameters: {
             query?: never;
@@ -3630,6 +3888,102 @@ export interface components {
 }
 /** Every operation's parameters, request body and responses, by operation id. */
 export interface operations {
+    postAppAiBroadcastMessage: {
+        parameters: {
+            query?: never;
+            header?: {
+                "X-Idempotency-Key"?: string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    broadcast_name?: string;
+                    channel_account_id: string;
+                    current_text?: string;
+                };
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    "X-Idempotency-Replay"?: "true";
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data?: {
+                            text?: string;
+                        };
+                        meta?: {
+                            request_id: string;
+                        };
+                    };
+                };
+            };
+            400: components["responses"]["ApiError"];
+            401: components["responses"]["ApiError"];
+            403: components["responses"]["ApiError"];
+            404: components["responses"]["ApiError"];
+            409: components["responses"]["ApiError"];
+            413: components["responses"]["ApiError"];
+            415: components["responses"]["ApiError"];
+            422: components["responses"]["ApiError"];
+            429: components["responses"]["ApiError"];
+            500: components["responses"]["ApiError"];
+        };
+    };
+    postAppAiSuggestions: {
+        parameters: {
+            query?: never;
+            header?: {
+                "X-Idempotency-Key"?: string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    context?: string;
+                    /** @enum {string} */
+                    target: "keywords" | "replies" | "hello" | "follow" | "message" | "tags";
+                    /** @enum {string} */
+                    trigger_type: "comment" | "live_comment" | "story_reply" | "story_mention" | "story_repost" | "mention" | "dm_keyword" | "first_message" | "shared_post" | "starter_question" | "ref_link" | "default_reply" | "ad_comment" | "ad_message" | "tag_added" | "tag_removed";
+                };
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    "X-Idempotency-Replay"?: "true";
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data?: {
+                            suggestions?: string[];
+                        };
+                        meta?: {
+                            request_id: string;
+                        };
+                    };
+                };
+            };
+            400: components["responses"]["ApiError"];
+            401: components["responses"]["ApiError"];
+            403: components["responses"]["ApiError"];
+            404: components["responses"]["ApiError"];
+            409: components["responses"]["ApiError"];
+            413: components["responses"]["ApiError"];
+            415: components["responses"]["ApiError"];
+            422: components["responses"]["ApiError"];
+            429: components["responses"]["ApiError"];
+            500: components["responses"]["ApiError"];
+        };
+    };
     getAppAnalyticsAutomationsByautomation_id: {
         parameters: {
             query?: {
@@ -3867,6 +4221,7 @@ export interface operations {
                             channel_account_id?: string;
                             /** Format: date-time */
                             created_at?: string;
+                            followers_count?: number;
                             health?: {
                                 reason?: string | null;
                                 /** Format: date-time */
@@ -3879,11 +4234,18 @@ export interface operations {
                             keyword_match?: "contains" | "exact" | "similar" | "any";
                             /** Format: date-time */
                             last_triggered_at?: string | null;
+                            messages_count?: number;
                             name?: string;
                             runs_started?: number;
                             /** @enum {string} */
                             status?: "draft" | "live" | "paused";
                             stopped_reason?: string | null;
+                            summary?: {
+                                first_button_title?: string | null;
+                                first_message?: string | null;
+                                keywords?: string[];
+                                message_count?: number;
+                            };
                             tapped_percent?: number | null;
                             /** @enum {string} */
                             trigger_type?: "comment" | "live_comment" | "story_reply" | "story_mention" | "story_repost" | "mention" | "dm_keyword" | "first_message" | "shared_post" | "starter_question" | "ref_link" | "default_reply" | "ad_comment" | "ad_message" | "tag_added" | "tag_removed";
@@ -5864,6 +6226,43 @@ export interface operations {
             500: components["responses"]["ApiError"];
         };
     };
+    getAppAutomationsSuggestions: {
+        parameters: {
+            query: {
+                channel_account_id: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data?: {
+                            /** @enum {string} */
+                            reason?: "unused";
+                            /** @enum {string} */
+                            trigger_type?: "comment" | "live_comment" | "story_reply" | "story_mention" | "story_repost" | "mention" | "dm_keyword" | "first_message" | "shared_post" | "starter_question" | "ref_link" | "default_reply" | "ad_comment" | "ad_message" | "tag_added" | "tag_removed";
+                        }[];
+                        meta?: {
+                            request_id: string;
+                        };
+                    };
+                };
+            };
+            400: components["responses"]["ApiError"];
+            401: components["responses"]["ApiError"];
+            403: components["responses"]["ApiError"];
+            404: components["responses"]["ApiError"];
+            429: components["responses"]["ApiError"];
+            500: components["responses"]["ApiError"];
+        };
+    };
     getAppBroadcasts: {
         parameters: {
             query: {
@@ -5972,7 +6371,7 @@ export interface operations {
                             match: "any" | "all" | "none";
                             values: string[];
                         } | {
-                            automation_id: string;
+                            automation_id?: string;
                             /** @enum {string} */
                             field: "automation";
                             message_number?: number;
@@ -6075,6 +6474,20 @@ export interface operations {
                             to?: string;
                             value?: string | number | boolean;
                             values?: string[];
+                        } | {
+                            automation_id?: string;
+                            broadcast_id?: string;
+                            /** @enum {string} */
+                            field: "clicked_link";
+                            /** @enum {string} */
+                            state: "clicked" | "not_clicked";
+                            within_days?: number;
+                        } | {
+                            /** @enum {string} */
+                            field: "username";
+                            /** @enum {string} */
+                            match: "contains" | "is";
+                            value: string;
                         }) | {
                             items: ({
                                 /** @enum {string} */
@@ -6083,7 +6496,7 @@ export interface operations {
                                 match: "any" | "all" | "none";
                                 values: string[];
                             } | {
-                                automation_id: string;
+                                automation_id?: string;
                                 /** @enum {string} */
                                 field: "automation";
                                 message_number?: number;
@@ -6186,6 +6599,20 @@ export interface operations {
                                 to?: string;
                                 value?: string | number | boolean;
                                 values?: string[];
+                            } | {
+                                automation_id?: string;
+                                broadcast_id?: string;
+                                /** @enum {string} */
+                                field: "clicked_link";
+                                /** @enum {string} */
+                                state: "clicked" | "not_clicked";
+                                within_days?: number;
+                            } | {
+                                /** @enum {string} */
+                                field: "username";
+                                /** @enum {string} */
+                                match: "contains" | "is";
+                                value: string;
                             })[];
                             /** @enum {string} */
                             op: "and" | "or";
@@ -6489,7 +6916,7 @@ export interface operations {
                             match: "any" | "all" | "none";
                             values: string[];
                         } | {
-                            automation_id: string;
+                            automation_id?: string;
                             /** @enum {string} */
                             field: "automation";
                             message_number?: number;
@@ -6592,6 +7019,20 @@ export interface operations {
                             to?: string;
                             value?: string | number | boolean;
                             values?: string[];
+                        } | {
+                            automation_id?: string;
+                            broadcast_id?: string;
+                            /** @enum {string} */
+                            field: "clicked_link";
+                            /** @enum {string} */
+                            state: "clicked" | "not_clicked";
+                            within_days?: number;
+                        } | {
+                            /** @enum {string} */
+                            field: "username";
+                            /** @enum {string} */
+                            match: "contains" | "is";
+                            value: string;
                         }) | {
                             items: ({
                                 /** @enum {string} */
@@ -6600,7 +7041,7 @@ export interface operations {
                                 match: "any" | "all" | "none";
                                 values: string[];
                             } | {
-                                automation_id: string;
+                                automation_id?: string;
                                 /** @enum {string} */
                                 field: "automation";
                                 message_number?: number;
@@ -6703,6 +7144,20 @@ export interface operations {
                                 to?: string;
                                 value?: string | number | boolean;
                                 values?: string[];
+                            } | {
+                                automation_id?: string;
+                                broadcast_id?: string;
+                                /** @enum {string} */
+                                field: "clicked_link";
+                                /** @enum {string} */
+                                state: "clicked" | "not_clicked";
+                                within_days?: number;
+                            } | {
+                                /** @enum {string} */
+                                field: "username";
+                                /** @enum {string} */
+                                match: "contains" | "is";
+                                value: string;
                             })[];
                             /** @enum {string} */
                             op: "and" | "or";
@@ -6968,6 +7423,150 @@ export interface operations {
             500: components["responses"]["ApiError"];
         };
     };
+    postAppBroadcastsBybroadcast_idDuplicate: {
+        parameters: {
+            query?: never;
+            header: {
+                "X-Idempotency-Key": string;
+            };
+            path: {
+                broadcast_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    name?: string;
+                } | null;
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    "X-Idempotency-Replay"?: "true";
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data?: {
+                            /** @enum {string|null} */
+                            cancel_reason?: "owner" | "plan_feature_off" | "organization_off" | "automation_gone" | "audience_invalid" | null;
+                            /** Format: date-time */
+                            cancelled_at?: string | null;
+                            channel_account_id?: string;
+                            conditions?: {
+                                items?: Record<string, never>[];
+                                /** @enum {string} */
+                                op?: "and" | "or";
+                            } | null;
+                            /** Format: date-time */
+                            created_at?: string;
+                            created_by_user_id?: string | null;
+                            /** Format: date-time */
+                            ends_at?: string | null;
+                            /** Format: date-time */
+                            finished_at?: string | null;
+                            id?: string;
+                            messages?: Record<string, never>[];
+                            /** @enum {string} */
+                            mode?: "now" | "scheduled" | "when_chat_opens";
+                            name?: string;
+                            numbers?: {
+                                failed?: number;
+                                matched?: number;
+                                replies?: number;
+                                sent?: number;
+                                skipped?: number;
+                                taps?: number;
+                            };
+                            /** Format: date-time */
+                            scheduled_at?: string | null;
+                            segment_id?: string | null;
+                            skip_in_automation?: boolean;
+                            start_automation_id?: string | null;
+                            /** Format: date-time */
+                            started_at?: string | null;
+                            /** @enum {string} */
+                            status?: "draft" | "scheduled" | "sending" | "waiting_for_chats" | "done" | "cancelled";
+                            /** Format: date-time */
+                            updated_at?: string;
+                        };
+                        meta?: {
+                            request_id: string;
+                        };
+                    };
+                };
+            };
+            400: components["responses"]["ApiError"];
+            401: components["responses"]["ApiError"];
+            403: components["responses"]["ApiError"];
+            404: components["responses"]["ApiError"];
+            409: components["responses"]["ApiError"];
+            413: components["responses"]["ApiError"];
+            415: components["responses"]["ApiError"];
+            422: components["responses"]["ApiError"];
+            429: components["responses"]["ApiError"];
+            500: components["responses"]["ApiError"];
+        };
+    };
+    getAppBroadcastsBybroadcast_idRecipients: {
+        parameters: {
+            query?: {
+                after?: string;
+                limit?: number;
+                status?: "waiting" | "sent" | "skipped" | "failed" | "replied" | "tapped";
+            };
+            header?: never;
+            path: {
+                broadcast_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data?: {
+                            contact_id?: string | null;
+                            conversation_id?: string | null;
+                            full_name?: string | null;
+                            id?: string;
+                            profile_picture_url?: string | null;
+                            reason?: string | null;
+                            replied?: boolean;
+                            /** Format: date-time */
+                            sent_at?: string | null;
+                            /** @enum {string} */
+                            status?: "waiting" | "sent" | "skipped" | "failed";
+                            tapped?: boolean;
+                            username?: string | null;
+                        }[];
+                        meta?: {
+                            pagination: {
+                                has_more?: boolean;
+                                next?: string | null;
+                                per_page?: number;
+                            };
+                            /** Format: date-time */
+                            recipients_kept_until?: string | null;
+                            request_id: string;
+                        };
+                    };
+                };
+            };
+            400: components["responses"]["ApiError"];
+            401: components["responses"]["ApiError"];
+            403: components["responses"]["ApiError"];
+            404: components["responses"]["ApiError"];
+            429: components["responses"]["ApiError"];
+            500: components["responses"]["ApiError"];
+        };
+    };
     postAppBroadcastsBybroadcast_idSend: {
         parameters: {
             query?: never;
@@ -7091,6 +7690,8 @@ export interface operations {
                         /** @enum {string} */
                         has_phone?: "true" | "false";
                         /** @enum {string} */
+                        in_any_automation?: "true" | "false";
+                        /** @enum {string} */
                         is_automations_paused?: "true" | "false";
                         /** @enum {string} */
                         is_followed_by_account?: "true" | "false";
@@ -7108,6 +7709,7 @@ export interface operations {
                         tags?: string;
                         /** @enum {string} */
                         tags_match?: "any" | "all" | "none";
+                        username?: string;
                     };
                 };
             };
@@ -7491,8 +8093,17 @@ export interface operations {
                 content: {
                     "application/json": {
                         data?: {
+                            color?: string;
                             contact_count?: number;
+                            id?: string;
+                            name?: string;
                             tag?: string;
+                            /** Format: date-time */
+                            updated_at?: string;
+                            used_by?: {
+                                automation_count?: number;
+                                segment_count?: number;
+                            };
                         }[];
                         meta?: {
                             request_id: string;
@@ -7504,6 +8115,170 @@ export interface operations {
             401: components["responses"]["ApiError"];
             403: components["responses"]["ApiError"];
             404: components["responses"]["ApiError"];
+            429: components["responses"]["ApiError"];
+            500: components["responses"]["ApiError"];
+        };
+    };
+    postAppContactTags: {
+        parameters: {
+            query?: never;
+            header: {
+                "X-Idempotency-Key": string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    channel_account_id: string;
+                    /** @enum {string} */
+                    color: "gray" | "red" | "orange" | "yellow" | "green" | "teal" | "blue" | "indigo" | "purple" | "pink";
+                    name: string;
+                };
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    "X-Idempotency-Replay"?: "true";
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data?: {
+                            color?: string;
+                            contact_count?: number;
+                            id?: string;
+                            name?: string;
+                            tag?: string;
+                            /** Format: date-time */
+                            updated_at?: string;
+                            used_by?: {
+                                automation_count?: number;
+                                segment_count?: number;
+                            };
+                        };
+                        meta?: {
+                            request_id: string;
+                        };
+                    };
+                };
+            };
+            400: components["responses"]["ApiError"];
+            401: components["responses"]["ApiError"];
+            403: components["responses"]["ApiError"];
+            404: components["responses"]["ApiError"];
+            409: components["responses"]["ApiError"];
+            413: components["responses"]["ApiError"];
+            415: components["responses"]["ApiError"];
+            422: components["responses"]["ApiError"];
+            429: components["responses"]["ApiError"];
+            500: components["responses"]["ApiError"];
+        };
+    };
+    deleteAppContactTagsBycontact_tag_id: {
+        parameters: {
+            query?: never;
+            header?: {
+                "X-Idempotency-Key"?: string;
+            };
+            path: {
+                contact_tag_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            400: components["responses"]["ApiError"];
+            401: components["responses"]["ApiError"];
+            403: components["responses"]["ApiError"];
+            404: components["responses"]["ApiError"];
+            409: components["responses"]["ApiError"];
+            422: components["responses"]["ApiError"];
+            429: components["responses"]["ApiError"];
+            500: components["responses"]["ApiError"];
+        };
+    };
+    patchAppContactTagsBycontact_tag_id: {
+        parameters: {
+            query?: never;
+            header?: {
+                "X-Idempotency-Key"?: string;
+            };
+            path: {
+                contact_tag_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    /** @enum {string} */
+                    color?: "gray" | "red" | "orange" | "yellow" | "green" | "teal" | "blue" | "indigo" | "purple" | "pink";
+                    /** Format: date-time */
+                    expected_updated_at?: string;
+                    name?: string;
+                };
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            400: components["responses"]["ApiError"];
+            401: components["responses"]["ApiError"];
+            403: components["responses"]["ApiError"];
+            404: components["responses"]["ApiError"];
+            409: components["responses"]["ApiError"];
+            413: components["responses"]["ApiError"];
+            415: components["responses"]["ApiError"];
+            422: components["responses"]["ApiError"];
+            429: components["responses"]["ApiError"];
+            500: components["responses"]["ApiError"];
+        };
+    };
+    postAppContactTagsMerge: {
+        parameters: {
+            query?: never;
+            header: {
+                "X-Idempotency-Key": string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    source_tag_ids: string[];
+                    target_tag_id: string;
+                };
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            400: components["responses"]["ApiError"];
+            401: components["responses"]["ApiError"];
+            403: components["responses"]["ApiError"];
+            404: components["responses"]["ApiError"];
+            409: components["responses"]["ApiError"];
+            413: components["responses"]["ApiError"];
+            415: components["responses"]["ApiError"];
+            422: components["responses"]["ApiError"];
             429: components["responses"]["ApiError"];
             500: components["responses"]["ApiError"];
         };
@@ -7524,6 +8299,7 @@ export interface operations {
                 followers_min?: number;
                 has_email?: "true" | "false";
                 has_phone?: "true" | "false";
+                in_any_automation?: "true" | "false";
                 is_automations_paused?: "true" | "false";
                 is_followed_by_account?: "true" | "false";
                 is_following_account?: "true" | "false";
@@ -7537,6 +8313,7 @@ export interface operations {
                 sort?: "last_message_received_at" | "first_seen_at" | "username";
                 tags?: string;
                 tags_match?: "any" | "all" | "none";
+                username?: string;
             };
             header?: never;
             path?: never;
@@ -7559,6 +8336,9 @@ export interface operations {
                             channel?: "instagram";
                             channel_account_id?: string;
                             comment_count?: number;
+                            counts?: {
+                                link_clicks?: number;
+                            };
                             /** Format: date-time */
                             created_at?: string;
                             current_automation?: {
@@ -7661,6 +8441,7 @@ export interface operations {
                             counts?: {
                                 automations_triggered: number;
                                 comments: number;
+                                link_clicks: number;
                                 messages_sent: number;
                             };
                             /** Format: date-time */
@@ -7823,6 +8604,7 @@ export interface operations {
                             counts?: {
                                 automations_triggered: number;
                                 comments: number;
+                                link_clicks: number;
                                 messages_sent: number;
                             };
                             /** Format: date-time */
@@ -8246,6 +9028,8 @@ export interface operations {
                         /** @enum {string} */
                         has_phone?: "true" | "false";
                         /** @enum {string} */
+                        in_any_automation?: "true" | "false";
+                        /** @enum {string} */
                         is_automations_paused?: "true" | "false";
                         /** @enum {string} */
                         is_followed_by_account?: "true" | "false";
@@ -8263,6 +9047,7 @@ export interface operations {
                         tags?: string;
                         /** @enum {string} */
                         tags_match?: "any" | "all" | "none";
+                        username?: string;
                     };
                     tag?: string;
                 };
@@ -8279,8 +9064,11 @@ export interface operations {
                         data?: {
                             /** @enum {string} */
                             action?: "add_tag" | "remove_tag" | "pause_automations" | "resume_automations" | "delete";
+                            id?: string;
                             is_queued?: boolean;
                             matched_count?: number;
+                            /** Format: date-time */
+                            restore_until?: string;
                         };
                         meta?: {
                             request_id: string;
@@ -8332,6 +9120,8 @@ export interface operations {
                         /** @enum {string} */
                         has_phone?: "true" | "false";
                         /** @enum {string} */
+                        in_any_automation?: "true" | "false";
+                        /** @enum {string} */
                         is_automations_paused?: "true" | "false";
                         /** @enum {string} */
                         is_followed_by_account?: "true" | "false";
@@ -8349,6 +9139,7 @@ export interface operations {
                         tags?: string;
                         /** @enum {string} */
                         tags_match?: "any" | "all" | "none";
+                        username?: string;
                     };
                 };
             };
@@ -8364,8 +9155,61 @@ export interface operations {
                         data?: {
                             /** @enum {string} */
                             action?: "add_tag" | "remove_tag" | "pause_automations" | "resume_automations" | "delete";
+                            id?: string;
                             is_queued?: boolean;
                             matched_count?: number;
+                            /** Format: date-time */
+                            restore_until?: string;
+                        };
+                        meta?: {
+                            request_id: string;
+                        };
+                    };
+                };
+            };
+            400: components["responses"]["ApiError"];
+            401: components["responses"]["ApiError"];
+            403: components["responses"]["ApiError"];
+            404: components["responses"]["ApiError"];
+            409: components["responses"]["ApiError"];
+            413: components["responses"]["ApiError"];
+            415: components["responses"]["ApiError"];
+            422: components["responses"]["ApiError"];
+            429: components["responses"]["ApiError"];
+            500: components["responses"]["ApiError"];
+        };
+    };
+    postAppContactsBulkDeletionsBycontact_bulk_deletion_idRestore: {
+        parameters: {
+            query?: never;
+            header: {
+                "X-Idempotency-Key": string;
+            };
+            path: {
+                contact_bulk_deletion_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": Record<string, never> | null;
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    "X-Idempotency-Replay"?: "true";
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data?: {
+                            /** Format: date-time */
+                            cancelled_at?: string;
+                            id?: string;
+                            matched_count?: number;
+                            /** @enum {string} */
+                            status?: "cancelled";
                         };
                         meta?: {
                             request_id: string;
@@ -8450,6 +9294,40 @@ export interface operations {
                 };
             };
             400: components["responses"]["ApiError"];
+            401: components["responses"]["ApiError"];
+            403: components["responses"]["ApiError"];
+            404: components["responses"]["ApiError"];
+            429: components["responses"]["ApiError"];
+            500: components["responses"]["ApiError"];
+        };
+    };
+    getAppOnboardingChecklist: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data?: {
+                            account_connected?: boolean;
+                            first_automation_live?: boolean;
+                            first_broadcast_sent?: boolean;
+                            first_inbox_reply?: boolean;
+                        };
+                        meta?: {
+                            request_id: string;
+                        };
+                    };
+                };
+            };
             401: components["responses"]["ApiError"];
             403: components["responses"]["ApiError"];
             404: components["responses"]["ApiError"];
@@ -8775,7 +9653,7 @@ export interface operations {
                             match: "any" | "all" | "none";
                             values: string[];
                         } | {
-                            automation_id: string;
+                            automation_id?: string;
                             /** @enum {string} */
                             field: "automation";
                             message_number?: number;
@@ -8878,6 +9756,20 @@ export interface operations {
                             to?: string;
                             value?: string | number | boolean;
                             values?: string[];
+                        } | {
+                            automation_id?: string;
+                            broadcast_id?: string;
+                            /** @enum {string} */
+                            field: "clicked_link";
+                            /** @enum {string} */
+                            state: "clicked" | "not_clicked";
+                            within_days?: number;
+                        } | {
+                            /** @enum {string} */
+                            field: "username";
+                            /** @enum {string} */
+                            match: "contains" | "is";
+                            value: string;
                         }) | {
                             items: ({
                                 /** @enum {string} */
@@ -8886,7 +9778,7 @@ export interface operations {
                                 match: "any" | "all" | "none";
                                 values: string[];
                             } | {
-                                automation_id: string;
+                                automation_id?: string;
                                 /** @enum {string} */
                                 field: "automation";
                                 message_number?: number;
@@ -8989,6 +9881,20 @@ export interface operations {
                                 to?: string;
                                 value?: string | number | boolean;
                                 values?: string[];
+                            } | {
+                                automation_id?: string;
+                                broadcast_id?: string;
+                                /** @enum {string} */
+                                field: "clicked_link";
+                                /** @enum {string} */
+                                state: "clicked" | "not_clicked";
+                                within_days?: number;
+                            } | {
+                                /** @enum {string} */
+                                field: "username";
+                                /** @enum {string} */
+                                match: "contains" | "is";
+                                value: string;
                             })[];
                             /** @enum {string} */
                             op: "and" | "or";
@@ -9140,7 +10046,7 @@ export interface operations {
                             match: "any" | "all" | "none";
                             values: string[];
                         } | {
-                            automation_id: string;
+                            automation_id?: string;
                             /** @enum {string} */
                             field: "automation";
                             message_number?: number;
@@ -9243,6 +10149,20 @@ export interface operations {
                             to?: string;
                             value?: string | number | boolean;
                             values?: string[];
+                        } | {
+                            automation_id?: string;
+                            broadcast_id?: string;
+                            /** @enum {string} */
+                            field: "clicked_link";
+                            /** @enum {string} */
+                            state: "clicked" | "not_clicked";
+                            within_days?: number;
+                        } | {
+                            /** @enum {string} */
+                            field: "username";
+                            /** @enum {string} */
+                            match: "contains" | "is";
+                            value: string;
                         }) | {
                             items: ({
                                 /** @enum {string} */
@@ -9251,7 +10171,7 @@ export interface operations {
                                 match: "any" | "all" | "none";
                                 values: string[];
                             } | {
-                                automation_id: string;
+                                automation_id?: string;
                                 /** @enum {string} */
                                 field: "automation";
                                 message_number?: number;
@@ -9354,6 +10274,20 @@ export interface operations {
                                 to?: string;
                                 value?: string | number | boolean;
                                 values?: string[];
+                            } | {
+                                automation_id?: string;
+                                broadcast_id?: string;
+                                /** @enum {string} */
+                                field: "clicked_link";
+                                /** @enum {string} */
+                                state: "clicked" | "not_clicked";
+                                within_days?: number;
+                            } | {
+                                /** @enum {string} */
+                                field: "username";
+                                /** @enum {string} */
+                                match: "contains" | "is";
+                                value: string;
                             })[];
                             /** @enum {string} */
                             op: "and" | "or";
@@ -9430,7 +10364,7 @@ export interface operations {
                             match: "any" | "all" | "none";
                             values: string[];
                         } | {
-                            automation_id: string;
+                            automation_id?: string;
                             /** @enum {string} */
                             field: "automation";
                             message_number?: number;
@@ -9533,6 +10467,20 @@ export interface operations {
                             to?: string;
                             value?: string | number | boolean;
                             values?: string[];
+                        } | {
+                            automation_id?: string;
+                            broadcast_id?: string;
+                            /** @enum {string} */
+                            field: "clicked_link";
+                            /** @enum {string} */
+                            state: "clicked" | "not_clicked";
+                            within_days?: number;
+                        } | {
+                            /** @enum {string} */
+                            field: "username";
+                            /** @enum {string} */
+                            match: "contains" | "is";
+                            value: string;
                         }) | {
                             items: ({
                                 /** @enum {string} */
@@ -9541,7 +10489,7 @@ export interface operations {
                                 match: "any" | "all" | "none";
                                 values: string[];
                             } | {
-                                automation_id: string;
+                                automation_id?: string;
                                 /** @enum {string} */
                                 field: "automation";
                                 message_number?: number;
@@ -9644,6 +10592,20 @@ export interface operations {
                                 to?: string;
                                 value?: string | number | boolean;
                                 values?: string[];
+                            } | {
+                                automation_id?: string;
+                                broadcast_id?: string;
+                                /** @enum {string} */
+                                field: "clicked_link";
+                                /** @enum {string} */
+                                state: "clicked" | "not_clicked";
+                                within_days?: number;
+                            } | {
+                                /** @enum {string} */
+                                field: "username";
+                                /** @enum {string} */
+                                match: "contains" | "is";
+                                value: string;
                             })[];
                             /** @enum {string} */
                             op: "and" | "or";
@@ -9718,6 +10680,7 @@ export interface operations {
                             has_sending_stop?: boolean;
                             id?: string;
                             instagram?: {
+                                followers_count?: number | null;
                                 message_access?: {
                                     /** Format: date-time */
                                     checked_at?: string | null;
@@ -9818,9 +10781,11 @@ export interface operations {
                                     is_automation_enabled?: boolean;
                                     is_comment_reply_trigger_enabled?: boolean;
                                     is_day_limit_enabled?: boolean;
+                                    is_hand_over_enabled?: boolean;
                                     is_mark_seen_after_reply_enabled?: boolean;
                                     is_mark_seen_on_open_enabled?: boolean;
                                     is_once_per_person_per_post_enabled?: boolean;
+                                    is_quiet_hours_enabled?: boolean;
                                     opening_day_limit?: number | null;
                                     opening_hour_limit?: number | null;
                                     person_hour_limit?: number | null;
@@ -10025,9 +10990,11 @@ export interface operations {
                                     is_automation_enabled?: boolean;
                                     is_comment_reply_trigger_enabled?: boolean;
                                     is_day_limit_enabled?: boolean;
+                                    is_hand_over_enabled?: boolean;
                                     is_mark_seen_after_reply_enabled?: boolean;
                                     is_mark_seen_on_open_enabled?: boolean;
                                     is_once_per_person_per_post_enabled?: boolean;
+                                    is_quiet_hours_enabled?: boolean;
                                     opening_day_limit?: number | null;
                                     opening_hour_limit?: number | null;
                                     person_hour_limit?: number | null;
@@ -10150,9 +11117,11 @@ export interface operations {
                                     is_automation_enabled?: boolean;
                                     is_comment_reply_trigger_enabled?: boolean;
                                     is_day_limit_enabled?: boolean;
+                                    is_hand_over_enabled?: boolean;
                                     is_mark_seen_after_reply_enabled?: boolean;
                                     is_mark_seen_on_open_enabled?: boolean;
                                     is_once_per_person_per_post_enabled?: boolean;
+                                    is_quiet_hours_enabled?: boolean;
                                     opening_day_limit?: number | null;
                                     opening_hour_limit?: number | null;
                                     person_hour_limit?: number | null;
@@ -10212,6 +11181,7 @@ export interface operations {
                 content: {
                     "application/json": {
                         data?: {
+                            business_name?: string | null;
                             channel_accounts?: {
                                 /** @enum {string} */
                                 channel?: "instagram";
@@ -10230,6 +11200,7 @@ export interface operations {
                             /** Format: date-time */
                             disconnected_at?: string | null;
                             has_ads_access?: boolean;
+                            has_collaborators_access?: boolean;
                             id?: string;
                             last_check_error?: string | null;
                             /** Format: date-time */
@@ -10278,6 +11249,7 @@ export interface operations {
                 content: {
                     "application/json": {
                         data?: {
+                            business_name?: string | null;
                             channel_accounts?: {
                                 /** @enum {string} */
                                 channel?: "instagram";
@@ -10296,6 +11268,7 @@ export interface operations {
                             /** Format: date-time */
                             disconnected_at?: string | null;
                             has_ads_access?: boolean;
+                            has_collaborators_access?: boolean;
                             id?: string;
                             last_check_error?: string | null;
                             /** Format: date-time */
@@ -10438,6 +11411,7 @@ export interface operations {
                         data?: {
                             account_status?: number | null;
                             ad_account_id?: string;
+                            automations_count?: number;
                             name?: string | null;
                         }[];
                         meta?: {
@@ -10638,6 +11612,8 @@ export interface operations {
                                 /** @enum {string} */
                                 channel?: "instagram";
                                 channel_account_id?: string | null;
+                                followers_count?: number | null;
+                                name?: string | null;
                                 profile_picture_url?: string | null;
                                 provider_account_id?: string;
                                 /** @enum {string} */
@@ -10645,6 +11621,7 @@ export interface operations {
                                 username?: string | null;
                             }[];
                             channel_connection?: {
+                                business_name?: string | null;
                                 channel_accounts?: {
                                     /** @enum {string} */
                                     channel?: "instagram";
@@ -10663,6 +11640,7 @@ export interface operations {
                                 /** Format: date-time */
                                 disconnected_at?: string | null;
                                 has_ads_access?: boolean;
+                                has_collaborators_access?: boolean;
                                 id?: string;
                                 last_check_error?: string | null;
                                 /** Format: date-time */
@@ -10928,6 +11906,67 @@ export interface operations {
             413: components["responses"]["ApiError"];
             415: components["responses"]["ApiError"];
             422: components["responses"]["ApiError"];
+            429: components["responses"]["ApiError"];
+            500: components["responses"]["ApiError"];
+        };
+    };
+    getAppSocialInstagramAccountsBychannel_account_idCollaborativeMedia: {
+        parameters: {
+            query?: {
+                after?: string;
+                limit?: number;
+            };
+            header?: never;
+            path: {
+                channel_account_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data?: {
+                            caption?: string | null;
+                            comments_count?: number | null;
+                            instagram_media_id?: string;
+                            /** @enum {boolean} */
+                            is_automatable?: false;
+                            /** @enum {string} */
+                            kind?: "post" | "reel" | "ad_post";
+                            like_count?: number | null;
+                            /** @enum {string|null} */
+                            media_product_type?: "feed" | "reels" | "story" | "ad" | "live" | null;
+                            /** @enum {string|null} */
+                            media_type?: "image" | "video" | "carousel_album" | null;
+                            media_url?: string | null;
+                            /** @enum {string} */
+                            not_automatable_reason?: "not_owner";
+                            owner_username?: string | null;
+                            permalink?: string | null;
+                            /** Format: date-time */
+                            published_at?: string | null;
+                            thumbnail_url?: string | null;
+                        }[];
+                        meta?: {
+                            pagination: {
+                                has_more?: boolean;
+                                next?: string | null;
+                                per_page?: number;
+                            };
+                            request_id: string;
+                        };
+                    };
+                };
+            };
+            400: components["responses"]["ApiError"];
+            401: components["responses"]["ApiError"];
+            403: components["responses"]["ApiError"];
+            404: components["responses"]["ApiError"];
             429: components["responses"]["ApiError"];
             500: components["responses"]["ApiError"];
         };
@@ -11987,7 +13026,9 @@ export interface operations {
         parameters: {
             query?: {
                 after?: string;
+                kind?: "post" | "reel" | "ad_post";
                 limit?: number;
+                media_type?: "image" | "video" | "carousel_album";
             };
             header?: never;
             path: {
@@ -12010,7 +13051,14 @@ export interface operations {
                                 /** @enum {string|null} */
                                 media_type?: "image" | "video" | null;
                                 media_url?: string | null;
+                                thumbnail_url?: string | null;
                             }[] | null;
+                            collaborators?: {
+                                instagram_user_id?: string;
+                                /** @enum {string} */
+                                invite_status?: "accepted" | "pending";
+                                username?: string;
+                            }[];
                             comments_count?: number | null;
                             instagram_media_id?: string;
                             /** @enum {string} */
@@ -12215,7 +13263,7 @@ export interface operations {
                                     until?: string | null;
                                 } | null;
                                 /** @enum {string|null} */
-                                wait_reason?: "box" | "gap" | "hour_limit" | "day_limit" | "not_before" | "stop" | "test" | null;
+                                wait_reason?: "box" | "gap" | "hour_limit" | "day_limit" | "not_before" | "stop" | "test" | "quiet_hours" | null;
                                 waiting_count?: number;
                             }[];
                             last_backfill?: Record<string, never> | null;
@@ -12273,9 +13321,11 @@ export interface operations {
                     is_automatic_notice_enabled?: boolean;
                     is_automation_enabled?: boolean;
                     is_comment_reply_trigger_enabled?: boolean;
+                    is_hand_over_enabled?: boolean;
                     is_mark_seen_after_reply_enabled?: boolean;
                     is_mark_seen_on_open_enabled?: boolean;
                     is_once_per_person_per_post_enabled?: boolean;
+                    is_quiet_hours_enabled?: boolean;
                     opening_day_limit?: number | null;
                     opening_hour_limit?: number | null;
                     person_hour_limit?: number | null;
@@ -12307,9 +13357,11 @@ export interface operations {
                             is_automation_enabled?: boolean;
                             is_comment_reply_trigger_enabled?: boolean;
                             is_day_limit_enabled?: boolean;
+                            is_hand_over_enabled?: boolean;
                             is_mark_seen_after_reply_enabled?: boolean;
                             is_mark_seen_on_open_enabled?: boolean;
                             is_once_per_person_per_post_enabled?: boolean;
+                            is_quiet_hours_enabled?: boolean;
                             opening_day_limit?: number | null;
                             opening_hour_limit?: number | null;
                             person_hour_limit?: number | null;
@@ -12931,6 +13983,44 @@ export interface operations {
             500: components["responses"]["ApiError"];
         };
     };
+    postAppSocialInstagramConversationsByinstagram_conversation_idMessagesByinstagram_conversation_message_idRetry: {
+        parameters: {
+            query?: never;
+            header: {
+                "X-Idempotency-Key": string;
+            };
+            path: {
+                instagram_conversation_id: string;
+                instagram_conversation_message_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    confirm_resend?: boolean;
+                } | null;
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            400: components["responses"]["ApiError"];
+            401: components["responses"]["ApiError"];
+            403: components["responses"]["ApiError"];
+            404: components["responses"]["ApiError"];
+            409: components["responses"]["ApiError"];
+            413: components["responses"]["ApiError"];
+            415: components["responses"]["ApiError"];
+            422: components["responses"]["ApiError"];
+            429: components["responses"]["ApiError"];
+            500: components["responses"]["ApiError"];
+        };
+    };
     getAppSocialInstagramConversationsByinstagram_conversation_idNotes: {
         parameters: {
             query?: {
@@ -13360,6 +14450,89 @@ export interface operations {
             500: components["responses"]["ApiError"];
         };
     };
+    postAppSocialInstagramConversationsByinstagram_conversation_idUnread: {
+        parameters: {
+            query?: never;
+            header?: {
+                "X-Idempotency-Key"?: string;
+            };
+            path: {
+                instagram_conversation_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": Record<string, never> | null;
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    "X-Idempotency-Replay"?: "true";
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data?: {
+                            channel_account_id?: string;
+                            contact?: {
+                                full_name?: string | null;
+                                id?: string;
+                                profile_picture_url?: string | null;
+                                username?: string | null;
+                            };
+                            /** Format: date-time */
+                            first_response_at?: string | null;
+                            id?: string;
+                            last_message?: {
+                                /** Format: date-time */
+                                at?: string;
+                                kind?: string | null;
+                                preview?: string | null;
+                                /** @enum {string} */
+                                sender_type?: "contact" | "automation" | "broadcast" | "team_member" | "instagram_app";
+                            };
+                            /** Format: date-time */
+                            last_response_at?: string | null;
+                            /** Format: date-time */
+                            snoozed_until?: string | null;
+                            /** @enum {string} */
+                            state?: "open" | "waiting_on_us" | "waiting_on_contact" | "closed";
+                            /** Format: date-time */
+                            taken_at?: string | null;
+                            /** @enum {string|null} */
+                            taken_by?: "team_member" | "instagram_app" | null;
+                            taken_by_member_id?: string | null;
+                            unread_count?: number;
+                            /** Format: date-time */
+                            updated_at?: string;
+                            window?: {
+                                /** Format: date-time */
+                                ends_at?: string | null;
+                                is_open?: boolean;
+                                /** @enum {string} */
+                                kind?: "standard";
+                            };
+                        };
+                        meta?: {
+                            request_id: string;
+                        };
+                    };
+                };
+            };
+            400: components["responses"]["ApiError"];
+            401: components["responses"]["ApiError"];
+            403: components["responses"]["ApiError"];
+            404: components["responses"]["ApiError"];
+            409: components["responses"]["ApiError"];
+            413: components["responses"]["ApiError"];
+            415: components["responses"]["ApiError"];
+            422: components["responses"]["ApiError"];
+            429: components["responses"]["ApiError"];
+            500: components["responses"]["ApiError"];
+        };
+    };
     getAppSocialInstagramConversationsChanges: {
         parameters: {
             query: {
@@ -13436,7 +14609,9 @@ export interface operations {
     };
     getAppSocialInstagramConversationsCounts: {
         parameters: {
-            query?: never;
+            query?: {
+                channel_account_id?: string;
+            };
             header?: never;
             path?: never;
             cookie?: never;
@@ -13461,6 +14636,7 @@ export interface operations {
                     };
                 };
             };
+            400: components["responses"]["ApiError"];
             401: components["responses"]["ApiError"];
             403: components["responses"]["ApiError"];
             404: components["responses"]["ApiError"];
@@ -14004,7 +15180,7 @@ export interface operations {
                                 email?: string;
                                 first_name?: string | null;
                                 /** @enum {string|null} */
-                                goal?: "capture_leads" | "drive_sales" | "grow_community" | null;
+                                goal?: "comments" | "email" | "sell" | "support" | null;
                                 id?: string;
                                 instagram_handle?: string | null;
                                 is_email_verified?: boolean;
@@ -14545,6 +15721,32 @@ export interface operations {
             500: components["responses"]["ApiError"];
         };
     };
+    deleteAuthMeTrustedDevices: {
+        parameters: {
+            query?: never;
+            header?: {
+                "X-Idempotency-Key"?: string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            401: components["responses"]["ApiError"];
+            403: components["responses"]["ApiError"];
+            404: components["responses"]["ApiError"];
+            409: components["responses"]["ApiError"];
+            422: components["responses"]["ApiError"];
+            429: components["responses"]["ApiError"];
+            500: components["responses"]["ApiError"];
+        };
+    };
     deleteAuthMeTrustedDevicesBytrusted_device_id: {
         parameters: {
             query?: never;
@@ -14920,6 +16122,39 @@ export interface operations {
             500: components["responses"]["ApiError"];
         };
     };
+    getAuthMfaChallenge: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data?: {
+                            /** Format: date-time */
+                            expires_at?: string;
+                            methods?: ("totp" | "recovery_code")[];
+                        };
+                        meta?: {
+                            request_id: string;
+                        };
+                    };
+                };
+            };
+            401: components["responses"]["ApiError"];
+            403: components["responses"]["ApiError"];
+            404: components["responses"]["ApiError"];
+            429: components["responses"]["ApiError"];
+            500: components["responses"]["ApiError"];
+        };
+    };
     postAuthMfaLogin: {
         parameters: {
             query?: never;
@@ -14933,7 +16168,7 @@ export interface operations {
         requestBody: {
             content: {
                 "application/json": {
-                    mfa_session_token: string;
+                    mfa_session_token?: string;
                     recovery_code?: string;
                     totp_code?: string;
                     trust_device?: boolean;
@@ -16451,6 +17686,56 @@ export interface operations {
             500: components["responses"]["ApiError"];
         };
     };
+    postBillingSubscriptionsBysubscription_idRetryPayment: {
+        parameters: {
+            query?: never;
+            header: {
+                "X-Idempotency-Key": string;
+            };
+            path: {
+                subscription_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": Record<string, never> | null;
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    "X-Idempotency-Replay"?: "true";
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data?: {
+                            failure_message?: string;
+                            invoice_id: string;
+                            /** Format: uri */
+                            next_action_url: string | null;
+                            /** @enum {string} */
+                            status: "paid" | "failed" | "requires_action";
+                        };
+                        meta?: {
+                            request_id: string;
+                        };
+                    };
+                };
+            };
+            400: components["responses"]["ApiError"];
+            401: components["responses"]["ApiError"];
+            403: components["responses"]["ApiError"];
+            404: components["responses"]["ApiError"];
+            409: components["responses"]["ApiError"];
+            413: components["responses"]["ApiError"];
+            415: components["responses"]["ApiError"];
+            422: components["responses"]["ApiError"];
+            429: components["responses"]["ApiError"];
+            500: components["responses"]["ApiError"];
+        };
+    };
     postBillingWebhook: {
         parameters: {
             query?: never;
@@ -17299,6 +18584,7 @@ export interface operations {
                                 /** @enum {string} */
                                 logo_color?: "sky" | "lavender" | "sage" | "peach" | "slate";
                                 name?: string;
+                                slug?: string | null;
                             };
                             role_name?: string;
                             signed_in?: boolean;
@@ -18575,7 +19861,7 @@ export interface operations {
                     /** Format: date-time */
                     muted_until?: string | null;
                     /** @enum {string} */
-                    notification_type: "system.welcome" | "system.maintenance" | "security.alert" | "billing.usage_threshold" | "billing.payment_succeeded" | "billing.payment_failed" | "membership.invite_accepted" | "membership.invite_declined" | "subscription.updated" | "webhook.delivery_failed" | "instagram.reconnect_required" | "automation.stopped" | "contact.details_left" | "membership.role_changed" | "membership.removed" | "report.weekly_summary" | "broadcast.done" | "automation.backfill_done" | "billing.trial_ending" | "billing.plan_choice_required" | "instagram.conversation_new_message" | "instagram.conversation_window_closing" | "automation.delivery_failing" | "automation.delivery_stopped" | "instagram.token_expiring" | "instagram.permission_missing" | "instagram.insights_refused" | "instagram.webhooks_silent" | "instagram.conversation_routing" | "broadcast.stopped";
+                    notification_type: "system.welcome" | "system.maintenance" | "security.alert" | "billing.usage_threshold" | "billing.payment_succeeded" | "billing.payment_failed" | "membership.invite_accepted" | "membership.invite_declined" | "subscription.updated" | "webhook.delivery_failed" | "instagram.reconnect_required" | "automation.stopped" | "contact.details_left" | "membership.role_changed" | "membership.removed" | "report.weekly_summary" | "broadcast.done" | "automation.backfill_done" | "billing.trial_ending" | "billing.plan_choice_required" | "instagram.conversation_new_message" | "instagram.conversation_window_closing" | "automation.delivery_failing" | "automation.delivery_stopped" | "instagram.token_expiring" | "instagram.permission_missing" | "instagram.insights_refused" | "instagram.webhooks_silent" | "instagram.conversation_routing" | "automation.post_unavailable" | "broadcast.stopped";
                 };
             };
         };
@@ -19562,6 +20848,8 @@ export interface operations {
                         data?: {
                             /** Format: date-time */
                             created_at?: string;
+                            /** Format: uri */
+                            download_url?: string | null;
                             file_name?: string;
                             file_size?: number;
                             id?: string;
@@ -19695,7 +20983,7 @@ export interface operations {
                             email?: string;
                             first_name?: string | null;
                             /** @enum {string|null} */
-                            goal?: "capture_leads" | "drive_sales" | "grow_community" | null;
+                            goal?: "comments" | "email" | "sell" | "support" | null;
                             id?: string;
                             instagram_handle?: string | null;
                             is_email_verified?: boolean;
@@ -19753,7 +21041,7 @@ export interface operations {
                             email?: string;
                             first_name?: string | null;
                             /** @enum {string|null} */
-                            goal?: "capture_leads" | "drive_sales" | "grow_community" | null;
+                            goal?: "comments" | "email" | "sell" | "support" | null;
                             id?: string;
                             instagram_handle?: string | null;
                             is_email_verified?: boolean;
@@ -19846,7 +21134,7 @@ export interface operations {
                             email?: string;
                             first_name?: string | null;
                             /** @enum {string|null} */
-                            goal?: "capture_leads" | "drive_sales" | "grow_community" | null;
+                            goal?: "comments" | "email" | "sell" | "support" | null;
                             id?: string;
                             instagram_handle?: string | null;
                             is_email_verified?: boolean;
@@ -19905,7 +21193,7 @@ export interface operations {
                             email?: string;
                             first_name?: string | null;
                             /** @enum {string|null} */
-                            goal?: "capture_leads" | "drive_sales" | "grow_community" | null;
+                            goal?: "comments" | "email" | "sell" | "support" | null;
                             id?: string;
                             instagram_handle?: string | null;
                             is_email_verified?: boolean;
@@ -19964,7 +21252,7 @@ export interface operations {
                             email?: string;
                             first_name?: string | null;
                             /** @enum {string|null} */
-                            goal?: "capture_leads" | "drive_sales" | "grow_community" | null;
+                            goal?: "comments" | "email" | "sell" | "support" | null;
                             id?: string;
                             instagram_handle?: string | null;
                             is_email_verified?: boolean;
@@ -20018,7 +21306,7 @@ export interface operations {
                             email?: string;
                             first_name?: string | null;
                             /** @enum {string|null} */
-                            goal?: "capture_leads" | "drive_sales" | "grow_community" | null;
+                            goal?: "comments" | "email" | "sell" | "support" | null;
                             id?: string;
                             instagram_handle?: string | null;
                             is_email_verified?: boolean;
@@ -20085,7 +21373,7 @@ export interface operations {
                     avatar_key?: string;
                     first_name?: string | null;
                     /** @enum {string|null} */
-                    goal?: "capture_leads" | "drive_sales" | "grow_community" | null;
+                    goal?: "comments" | "email" | "sell" | "support" | null;
                     instagram_handle?: string | null;
                     job_title?: string | null;
                     last_name?: string | null;
@@ -20108,7 +21396,7 @@ export interface operations {
                             email?: string;
                             first_name?: string | null;
                             /** @enum {string|null} */
-                            goal?: "capture_leads" | "drive_sales" | "grow_community" | null;
+                            goal?: "comments" | "email" | "sell" | "support" | null;
                             id?: string;
                             instagram_handle?: string | null;
                             is_email_verified?: boolean;
@@ -20171,7 +21459,7 @@ export interface operations {
                             email?: string;
                             first_name?: string | null;
                             /** @enum {string|null} */
-                            goal?: "capture_leads" | "drive_sales" | "grow_community" | null;
+                            goal?: "comments" | "email" | "sell" | "support" | null;
                             id?: string;
                             instagram_handle?: string | null;
                             is_email_verified?: boolean;
@@ -20713,7 +22001,7 @@ export interface operations {
                             email?: string;
                             first_name?: string | null;
                             /** @enum {string|null} */
-                            goal?: "capture_leads" | "drive_sales" | "grow_community" | null;
+                            goal?: "comments" | "email" | "sell" | "support" | null;
                             id?: string;
                             instagram_handle?: string | null;
                             is_email_verified?: boolean;
@@ -20842,6 +22130,31 @@ export interface operations {
             413: components["responses"]["ApiError"];
             415: components["responses"]["ApiError"];
             422: components["responses"]["ApiError"];
+            429: components["responses"]["ApiError"];
+            500: components["responses"]["ApiError"];
+        };
+    };
+    getLBytracked_link_code: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                tracked_link_code: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            302: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            400: components["responses"]["ApiError"];
+            401: components["responses"]["ApiError"];
+            403: components["responses"]["ApiError"];
+            404: components["responses"]["ApiError"];
             429: components["responses"]["ApiError"];
             500: components["responses"]["ApiError"];
         };

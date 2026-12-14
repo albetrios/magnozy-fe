@@ -1,9 +1,14 @@
-import { act, screen, waitFor, within } from '@testing-library/react';
+import { act, fireEvent, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { axe } from 'vitest-axe';
 
-import { axeForDialog } from '@/tests/utils/axe-for-dialog.ts';
+import i18n from '@/lib/i18n/i18n.ts';
+import {
+  SETTINGS_KEYS,
+  SETTINGS_NS,
+} from '@/shared/components/SettingsModal/settings.constants.ts';
+import { HttpError } from '@/shared/errors/HttpError.ts';
 import { renderWithProviders } from '@/tests/utils/renderWithProviders.tsx';
 
 const {
@@ -15,6 +20,14 @@ const {
   registerMutateAsync,
   removePasskeyMutate,
   passkeysCardCrashes,
+  useSignInMethodsMock,
+  removeMethodMutateAsync,
+  useTrustedDevicesMock,
+  revokeDeviceMutateAsync,
+  revokeAllMutateAsync,
+  regenerateMutateAsync,
+  startProviderLinkMock,
+  notifyMock,
 } = vi.hoisted(() => ({
   useMfaStatusMock: vi.fn(),
   beginMutateAsync: vi.fn(),
@@ -25,6 +38,14 @@ const {
   removePasskeyMutate: vi.fn(),
   /** Per-test switch: make the passkeys CARD throw (nothing else does). */
   passkeysCardCrashes: { value: false },
+  useSignInMethodsMock: vi.fn(),
+  removeMethodMutateAsync: vi.fn(),
+  useTrustedDevicesMock: vi.fn(),
+  revokeDeviceMutateAsync: vi.fn(),
+  revokeAllMutateAsync: vi.fn(),
+  regenerateMutateAsync: vi.fn(),
+  startProviderLinkMock: vi.fn(),
+  notifyMock: { success: vi.fn(), error: vi.fn(), info: vi.fn() },
 }));
 vi.mock('@/shared/hooks/useMfa/index.ts', () => ({
   useMfaStatus: useMfaStatusMock,
@@ -32,42 +53,66 @@ vi.mock('@/shared/hooks/useMfa/index.ts', () => ({
   useConfirmMfaEnrollment: () => ({ mutateAsync: confirmMutateAsync, isPending: false }),
   useDisableMfa: () => ({ mutateAsync: disableMutateAsync, isPending: false }),
 }));
-vi.mock('@/shared/hooks/usePasskeys/index.ts', async () => {
-  const { useState } = await import('react');
-  return {
-    usePasskeys: usePasskeysMock,
-    useRegisterPasskey: () => ({ mutateAsync: registerMutateAsync, isPending: false }),
-    useRemovePasskey: () => {
-      // Only the passkeys card calls this hook, so it is the one throw that
-      // starts INSIDE that card and nowhere else.
-      if (passkeysCardCrashes.value) throw new Error('passkeys card exploded');
-      // One instance per ROW now, each with its own pending flag — a frozen
-      // `isPending: false` could not tell the two rows apart (SET-24).
-      const [isPending, setIsPending] = useState(false);
-      return {
-        isPending,
-        mutateAsync: async (id: string) => {
-          setIsPending(true);
-          try {
-            await removePasskeyMutate(id);
-          } finally {
-            setIsPending(false);
-          }
-        },
-      };
-    },
-  };
-});
-vi.mock('@/shared/notify/index.ts', () => ({
-  notify: { success: vi.fn(), error: vi.fn() },
+vi.mock('@/shared/hooks/usePasskeys/index.ts', () => ({
+  usePasskeys: usePasskeysMock,
+  useRegisterPasskey: () => ({ mutateAsync: registerMutateAsync, isPending: false }),
+  useRemovePasskey: () => {
+    // Only the passkeys card calls this hook, so it is the one throw that
+    // starts INSIDE that card and nowhere else.
+    if (passkeysCardCrashes.value) throw new Error('passkeys card exploded');
+    return { mutateAsync: removePasskeyMutate, isPending: false };
+  },
+}));
+vi.mock('./security/useSecurityQueries.ts', () => ({
+  useSignInMethods: useSignInMethodsMock,
+  useRemoveSignInMethod: () => ({ mutateAsync: removeMethodMutateAsync }),
+  useTrustedDevices: useTrustedDevicesMock,
+  useRevokeTrustedDevice: () => ({ mutateAsync: revokeDeviceMutateAsync }),
+  useRevokeAllTrustedDevices: () => ({ mutateAsync: revokeAllMutateAsync }),
+  useRegenerateRecoveryCodes: () => ({ mutateAsync: regenerateMutateAsync }),
+}));
+vi.mock('./security/security-api.ts', async (importOriginal) => ({
+  ...(await importOriginal<Record<string, unknown>>()),
+  startProviderLink: startProviderLinkMock,
+}));
+vi.mock('@/shared/hooks/useMeContext/index.ts', () => ({
+  useMeContext: () => ({ data: { user: { email: 'you@acme.test' } } }),
+}));
+vi.mock('@/shared/notify/index.ts', () => ({ notify: notifyMock }));
+// The re-auth dialog has its own suite — stub it to a button that verifies, so
+// this one exercises the guard wiring rather than the dialog's internals.
+vi.mock('@/shared/components/StepUpDialog/StepUpDialog.tsx', () => ({
+  StepUpDialog: ({
+    onVerified,
+    allowEmailCode,
+  }: {
+    onVerified: () => void;
+    allowEmailCode?: boolean;
+  }) => (
+    <button
+      type="button"
+      data-testid="stub-step-up"
+      data-allow-email={String(allowEmailCode)}
+      onClick={onVerified}
+    >
+      verify
+    </button>
+  ),
 }));
 
 import { AccountSecurityPanel } from './AccountSecurityPanel.tsx';
 
-/**
- * Mounts the panel and waits for it. Two-factor setup is a drawer, mounted
- * closed with its card, and a drawer's dirty guard needs the router.
- */
+const S = SETTINGS_KEYS.security;
+const P = SETTINGS_KEYS.security.page;
+
+/** The copy as the bundle renders it — never the English literal. */
+const copy = (key: string, values?: Record<string, unknown>) =>
+  i18n.t(key, { ns: SETTINGS_NS, lng: 'en', ...values });
+
+const stepUpError = (path: string, method = 'DELETE') =>
+  new HttpError('Recent step-up authentication is required', 403, path, method);
+
+/** Mounts the panel and waits for it. */
 async function renderPanel() {
   const view = renderWithProviders(<AccountSecurityPanel />);
   await screen.findByTestId('settings-section-security');
@@ -75,9 +120,9 @@ async function renderPanel() {
 }
 
 /**
- * Query results shaped the way the panel now reads them. The old mocks returned
- * `{ data }` alone — which is exactly how SET-3 hid: `data ?? false` looks
- * identical whether the answer is "off", "still loading" or "the read failed".
+ * Query results shaped the way the panel reads them. `{ data }` alone is exactly
+ * how SET-3 hid: `data ?? false` looks identical whether the answer is "off", "still
+ * loading" or "the read failed".
  */
 const refetchMfa = vi.fn();
 const refetchPasskeys = vi.fn();
@@ -87,6 +132,7 @@ const querySuccess = (data: unknown) => ({
   isPending: false,
   isError: false,
   isFetching: false,
+  refetch: vi.fn(),
 });
 const queryPending = () => ({
   data: undefined,
@@ -94,6 +140,7 @@ const queryPending = () => ({
   isPending: true,
   isError: false,
   isFetching: true,
+  refetch: vi.fn(),
 });
 const queryFailed = (refetch: () => void) => ({
   data: undefined,
@@ -103,6 +150,27 @@ const queryFailed = (refetch: () => void) => ({
   isFetching: false,
   refetch,
 });
+
+const PASSKEY = {
+  id: 'pk_1',
+  name: null,
+  synced: true,
+  createdAt: '2026-02-10T10:00:00.000Z',
+  lastUsedAt: null,
+};
+const GOOGLE_METHOD = {
+  id: 'am_google',
+  methodType: 'OAUTH',
+  provider: 'google',
+  linkedAt: '2026-03-01T10:00:00.000Z',
+};
+const DEVICE = {
+  id: 'td_1',
+  browser: 'Chrome',
+  device: 'macOS',
+  isCurrent: false,
+  expiresAt: '2026-12-30T10:00:00.000Z',
+};
 
 beforeEach(() => {
   vi.resetAllMocks();
@@ -114,99 +182,178 @@ beforeEach(() => {
   confirmMutateAsync.mockResolvedValue({ recoveryCodes: ['AAAA-1111', 'BBBB-2222'] });
   disableMutateAsync.mockResolvedValue(undefined);
   usePasskeysMock.mockReturnValue({
-    ...querySuccess(undefined),
+    ...querySuccess([PASSKEY]),
     refetch: refetchPasskeys,
-    data: [
-      {
-        id: 'pk_1',
-        synced: true,
-        createdAt: '2026-02-10T10:00:00.000Z',
-        lastUsedAt: null,
-      },
-    ],
   });
   registerMutateAsync.mockResolvedValue(undefined);
   removePasskeyMutate.mockResolvedValue(undefined);
+  useSignInMethodsMock.mockReturnValue(querySuccess([]));
+  removeMethodMutateAsync.mockResolvedValue(undefined);
+  useTrustedDevicesMock.mockReturnValue(querySuccess([]));
+  revokeDeviceMutateAsync.mockResolvedValue(undefined);
+  revokeAllMutateAsync.mockResolvedValue(undefined);
+  regenerateMutateAsync.mockResolvedValue(['CCCC-3333']);
+  startProviderLinkMock.mockResolvedValue('https://accounts.example.test/o/oauth2');
   passkeysCardCrashes.value = false;
 });
 
 describe('AccountSecurityPanel', () => {
-  it('renders MFA status + setup + passkeys (sessions moved to their own panel)', async () => {
+  it('renders the four sections: sign-in methods, passkeys, two-factor, trusted devices', async () => {
     await renderPanel();
-    expect(screen.getByTestId('settings-section-security')).toBeInTheDocument();
-    expect(screen.getByTestId('security-overview')).toBeInTheDocument();
-    expect(screen.getByTestId('mfa-status')).toHaveTextContent('Disabled');
-    expect(screen.getByTestId('mfa-setup')).toBeInTheDocument();
+    expect(screen.getByTestId('sign-in-methods')).toBeInTheDocument();
+    expect(screen.getByTestId('passkeys-section')).toBeInTheDocument();
+    expect(screen.getByTestId('two-factor-section')).toBeInTheDocument();
+    expect(screen.getByTestId('trusted-devices')).toBeInTheDocument();
+    expect(screen.getByTestId('mfa-status')).toHaveTextContent(copy(P.twofaOff));
+    expect(screen.getByTestId('mfa-switch')).toHaveAttribute('aria-checked', 'false');
     expect(screen.getByTestId('add-passkey')).toBeInTheDocument();
-    // the old duplicated sessions card is gone
-    expect(screen.queryByTestId('session-s1')).not.toBeInTheDocument();
+    // Sessions live in their own panel.
+    expect(screen.queryByTestId('session-row')).not.toBeInTheDocument();
   });
 
-  it('runs the enrollment flow: QR → code → recovery codes', async () => {
+  // ── Sign-in methods ─────────────────────────────────────────────────────
+
+  it('shows the email code as always on, for the signed-in address', async () => {
+    await renderPanel();
+    const methods = screen.getByTestId('sign-in-methods');
+    expect(
+      within(methods).getByText(copy(P.emailCodeSub, { email: 'you@acme.test' })),
+    ).toBeInTheDocument();
+    expect(within(methods).getByText(copy(P.alwaysOn))).toBeInTheDocument();
+  });
+
+  it('starts the Google link after a step-up check, and leaves for the provider', async () => {
+    const assign = vi.fn();
+    vi.spyOn(window, 'location', 'get').mockReturnValue({
+      ...window.location,
+      assign,
+    });
     const user = userEvent.setup();
     await renderPanel();
-    await user.click(screen.getByTestId('mfa-setup'));
+    expect(screen.getByText(copy(P.notLinked))).toBeInTheDocument();
+    await user.click(screen.getByTestId('google-link'));
+    await waitFor(() =>
+      expect(assign).toHaveBeenCalledWith('https://accounts.example.test/o/oauth2'),
+    );
+    expect(startProviderLinkMock).toHaveBeenCalledWith('google');
+    vi.restoreAllMocks();
+  });
+
+  it('unlinks Google after a confirm, and says so', async () => {
+    useSignInMethodsMock.mockReturnValue(querySuccess([GOOGLE_METHOD]));
+    const user = userEvent.setup();
+    await renderPanel();
+    expect(screen.getByTestId('google-unlink')).toHaveAccessibleName(
+      copy(P.unlinkAria, { provider: copy(P.google) }),
+    );
+    await user.click(screen.getByTestId('google-unlink'));
+    await user.click(screen.getByTestId('google-unlink-confirm-confirm'));
+    await waitFor(() =>
+      expect(removeMethodMutateAsync).toHaveBeenCalledWith('am_google'),
+    );
+    expect(notifyMock.success).toHaveBeenCalledWith(
+      copy(P.unlinked, { provider: copy(P.google) }),
+    );
+  });
+
+  // ── Two-factor (D9) ─────────────────────────────────────────────────────
+
+  it('runs the enrollment flow: switch → QR + key → code → recovery codes', async () => {
+    const user = userEvent.setup();
+    await renderPanel();
+    await user.click(screen.getByTestId('mfa-switch'));
     expect(beginMutateAsync).toHaveBeenCalledTimes(1);
-    expect(await screen.findByTestId('mfa-secret')).toHaveTextContent('JBSWY3DPEHPK3PXP');
-    expect(await screen.findByTestId('mfa-qr')).toBeInTheDocument();
+
+    const dialog = await screen.findByTestId('mfa-setup-dialog');
+    expect(within(dialog).getByTestId('mfa-secret')).toHaveTextContent(
+      'JBSWY3DPEHPK3PXP',
+    );
+    expect(within(dialog).getByTestId('mfa-qr')).toBeInTheDocument();
+    // Six digits first: Turn on waits for them.
+    expect(screen.getByTestId('mfa-setup-dialog-confirm')).toBeDisabled();
+
     await user.type(screen.getByTestId('mfa-code'), '123456');
     await waitFor(() => expect(confirmMutateAsync).toHaveBeenCalledWith('123456'));
-    expect(await screen.findByTestId('mfa-recovery-codes')).toBeInTheDocument();
-    // The codes have their own Done: the drawer drops its footer for them.
-    expect(
-      screen.getByRole('dialog', { name: 'Save your recovery codes' }),
-    ).toBeInTheDocument();
-    expect(screen.queryByTestId('mfa-verify')).not.toBeInTheDocument();
+
+    const codes = await screen.findByTestId('mfa-recovery-dialog');
+    expect(within(codes).getByText(copy(P.codesTitle))).toBeInTheDocument();
+    expect(within(codes).getByTestId('mfa-recovery-codes')).toBeInTheDocument();
+    // "I've saved them" waits for the acknowledgment.
+    expect(screen.getByTestId('mfa-done')).toBeDisabled();
     await user.click(screen.getByTestId('recovery-codes-panel-ack'));
     await user.click(screen.getByTestId('mfa-done'));
     await waitFor(() =>
-      expect(screen.queryByTestId('mfa-setup-dialog')).not.toBeInTheDocument(),
+      expect(screen.queryByTestId('mfa-recovery-dialog')).not.toBeInTheDocument(),
     );
   });
 
-  it('sets up two-factor in a child drawer stacked on Settings, whose Back returns', async () => {
+  it('says a wrong code is wrong and keeps the dialog open', async () => {
+    confirmMutateAsync.mockRejectedValueOnce(new Error('invalid'));
     const user = userEvent.setup();
     await renderPanel();
-    await user.click(screen.getByTestId('mfa-setup'));
+    await user.click(screen.getByTestId('mfa-switch'));
+    await screen.findByTestId('mfa-setup-dialog');
+    await user.type(screen.getByTestId('mfa-code'), '000000');
+    expect(await screen.findByText(copy(S.mfa.errors.invalidCode))).toBeInTheDocument();
+    expect(screen.getByTestId('mfa-setup-dialog')).toBeInTheDocument();
+  });
 
-    const drawer = await screen.findByTestId('mfa-setup-dialog');
-    expect(screen.getByRole('dialog', { name: 'Set up two-factor authentication' })).toBe(
-      drawer,
-    );
-    expect(screen.getByTestId('mfa-verify')).toHaveTextContent('Verify & enable');
-    // Six digits first: Verify waits for them.
-    expect(screen.getByTestId('mfa-verify')).toBeDisabled();
-    const back = screen.getByTestId('mfa-setup-dialog-dismiss');
-    expect(back).toHaveTextContent('Back');
-    expect(await axeForDialog(drawer)).toHaveNoViolations();
-
-    await user.click(back);
+  it('cancels enrollment without confirming anything', async () => {
+    const user = userEvent.setup();
+    await renderPanel();
+    await user.click(screen.getByTestId('mfa-switch'));
+    await screen.findByTestId('mfa-setup-dialog');
+    await user.click(screen.getByTestId('mfa-setup-dialog-cancel'));
     await waitFor(() =>
       expect(screen.queryByTestId('mfa-setup-dialog')).not.toBeInTheDocument(),
     );
     expect(confirmMutateAsync).not.toHaveBeenCalled();
   });
 
-  it('shows Disable when enabled and confirms disabling', async () => {
+  it('turns two-factor off after a confirm', async () => {
     useMfaStatusMock.mockReturnValue({ ...querySuccess(true), refetch: refetchMfa });
     const user = userEvent.setup();
     await renderPanel();
-    expect(screen.getByTestId('mfa-status')).toHaveTextContent('Enabled');
-    await user.click(screen.getByTestId('mfa-disable'));
-    await user.click(screen.getByTestId('confirm-accept'));
+    expect(screen.getByTestId('mfa-status')).toHaveTextContent(copy(P.twofaOn));
+    await user.click(screen.getByTestId('mfa-switch'));
+    expect(disableMutateAsync).not.toHaveBeenCalled();
+    await user.click(screen.getByTestId('mfa-disable-confirm-confirm'));
     await waitFor(() => expect(disableMutateAsync).toHaveBeenCalledTimes(1));
   });
 
-  it('starts the device ceremony straight from Add passkey — no name to fill in (AUTH-03)', async () => {
-    // meepzo-be keeps no passkey name, so the old name drawer collected a
-    // value that was never stored (and, sent as `{ name }`, made the options
-    // request 400 before any device prompt).
+  it('regenerates recovery codes and shows the new set', async () => {
+    useMfaStatusMock.mockReturnValue({ ...querySuccess(true), refetch: refetchMfa });
+    const user = userEvent.setup();
+    await renderPanel();
+    await user.click(screen.getByTestId('mfa-regenerate'));
+    await user.click(screen.getByTestId('mfa-regenerate-confirm-confirm'));
+    const codes = await screen.findByTestId('mfa-recovery-dialog');
+    expect(within(codes).getByText(copy(P.newCodesTitle))).toBeInTheDocument();
+    expect(regenerateMutateAsync).toHaveBeenCalledTimes(1);
+  });
+
+  it('offers Regenerate only while two-factor is on', async () => {
+    await renderPanel();
+    expect(screen.queryByTestId('mfa-regenerate')).not.toBeInTheDocument();
+  });
+
+  // ── Passkeys ────────────────────────────────────────────────────────────
+
+  it('adds a passkey with no name, letting the server use the device type', async () => {
     const user = userEvent.setup();
     await renderPanel();
     await user.click(screen.getByTestId('add-passkey'));
     await waitFor(() => expect(registerMutateAsync).toHaveBeenCalledTimes(1));
-    expect(registerMutateAsync).toHaveBeenCalledWith();
-    expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+    expect(registerMutateAsync).toHaveBeenCalledWith(undefined);
+  });
+
+  it('adds a passkey under the optional name, trimmed, then clears the field', async () => {
+    const user = userEvent.setup();
+    await renderPanel();
+    await user.type(screen.getByTestId('passkey-name'), '  Work laptop  ');
+    await user.click(screen.getByTestId('add-passkey'));
+    await waitFor(() => expect(registerMutateAsync).toHaveBeenCalledWith('Work laptop'));
+    await waitFor(() => expect(screen.getByTestId('passkey-name')).toHaveValue(''));
   });
 
   it('leaves Add passkey usable after a dismissed device prompt (AUTH-03)', async () => {
@@ -221,47 +368,144 @@ describe('AccountSecurityPanel', () => {
     await waitFor(() => expect(registerMutateAsync).toHaveBeenCalledTimes(2));
   });
 
-  it('labels a row by what the server stores — sync type and the day it was added', async () => {
+  it('labels an unnamed row by what the server stores — sync type and the day it was added', async () => {
     await renderPanel();
-    expect(screen.getByTestId('passkey-label')).toHaveTextContent('Synced passkey');
+    expect(screen.getByTestId('passkey-label')).toHaveTextContent(
+      copy(S.passkeys.synced),
+    );
     expect(screen.getByTestId('passkey-row')).toHaveTextContent(/Added .*2026/);
     expect(screen.getByTestId('passkey-remove')).toHaveAccessibleName(
-      /^Remove Synced passkey, Added .*2026$/,
+      copy(S.passkeys.removeAria, { name: copy(S.passkeys.synced) }),
     );
   });
 
-  it('revokes a passkey (FE-32)', async () => {
+  it('labels a named row by its name', async () => {
+    usePasskeysMock.mockReturnValue({
+      ...querySuccess([{ ...PASSKEY, name: 'Work laptop' }]),
+      refetch: refetchPasskeys,
+    });
+    await renderPanel();
+    expect(screen.getByTestId('passkey-label')).toHaveTextContent('Work laptop');
+  });
+
+  it('removes a passkey after a confirm that names it (FE-32)', async () => {
     const user = userEvent.setup();
     await renderPanel();
     await user.click(screen.getByTestId('passkey-remove'));
+    expect(
+      screen.getByText(copy(P.passkeyRemoveBody, { name: copy(S.passkeys.synced) })),
+    ).toBeInTheDocument();
+    expect(removePasskeyMutate).not.toHaveBeenCalled();
+    await user.click(screen.getByTestId('passkey-remove-confirm-confirm'));
     await waitFor(() => expect(removePasskeyMutate).toHaveBeenCalledWith('pk_1'));
   });
 
+  // Removing a credential is a strong step-up action: no bootstrap email code.
+  it('steps up before removing a passkey, without the email code, then retries', async () => {
+    removePasskeyMutate
+      .mockRejectedValueOnce(stepUpError('/api/v1/auth/me/passkeys/pk_1'))
+      .mockResolvedValueOnce(undefined);
+    const user = userEvent.setup();
+    await renderPanel();
+    await user.click(screen.getByTestId('passkey-remove'));
+    await user.click(screen.getByTestId('passkey-remove-confirm-confirm'));
+
+    const prompt = await screen.findByTestId('stub-step-up');
+    expect(prompt).toHaveAttribute('data-allow-email', 'false');
+    // The confirm stays open (busy) under the prompt, so its overlay blocks pointer
+    // events on the page; the stub is clicked directly.
+    fireEvent.click(prompt);
+    await waitFor(() => expect(removePasskeyMutate).toHaveBeenCalledTimes(2));
+    expect(removePasskeyMutate).toHaveBeenLastCalledWith('pk_1');
+  });
+
+  it('holds the confirm busy while the removal is in flight', async () => {
+    let release: (() => void) | undefined;
+    removePasskeyMutate.mockImplementation(
+      () =>
+        new Promise<void>((resolve) => {
+          release = resolve;
+        }),
+    );
+    const user = userEvent.setup();
+    await renderPanel();
+    await user.click(screen.getByTestId('passkey-remove'));
+    await user.click(screen.getByTestId('passkey-remove-confirm-confirm'));
+
+    const confirm = screen.getByTestId('passkey-remove-confirm-confirm');
+    await waitFor(() => expect(confirm).toHaveAttribute('aria-busy', 'true'));
+    expect(screen.getByTestId('passkey-remove-confirm-cancel')).toBeDisabled();
+
+    await act(async () => release?.());
+    await waitFor(() =>
+      expect(screen.queryByTestId('passkey-remove-confirm')).not.toBeInTheDocument(),
+    );
+  });
+
+  it('says so when there are no passkeys yet', async () => {
+    usePasskeysMock.mockReturnValue({ ...querySuccess([]), refetch: refetchPasskeys });
+    await renderPanel();
+    expect(screen.getByTestId('passkeys-empty')).toHaveTextContent(
+      copy(S.passkeys.empty),
+    );
+  });
+
+  // ── Trusted devices ────────────────────────────────────────────────────
+
+  it('lists trusted devices and revokes one', async () => {
+    useTrustedDevicesMock.mockReturnValue(querySuccess([DEVICE]));
+    const user = userEvent.setup();
+    await renderPanel();
+    const row = screen.getByTestId('trusted-device-row');
+    expect(row).toHaveTextContent('Chrome · macOS');
+    expect(row).toHaveTextContent(/Trusted until .*2026/);
+    await user.click(within(row).getByTestId('trusted-device-revoke'));
+    await waitFor(() => expect(revokeDeviceMutateAsync).toHaveBeenCalledWith('td_1'));
+    expect(notifyMock.success).toHaveBeenCalledWith(
+      copy(P.revoked, { name: 'Chrome · macOS' }),
+    );
+  });
+
+  it('revokes every trusted device after a confirm', async () => {
+    useTrustedDevicesMock.mockReturnValue(
+      querySuccess([DEVICE, { ...DEVICE, id: 'td_2', isCurrent: true }]),
+    );
+    const user = userEvent.setup();
+    await renderPanel();
+    await user.click(screen.getByTestId('trusted-revoke-all'));
+    await user.click(screen.getByTestId('trusted-revoke-all-confirm-confirm'));
+    await waitFor(() => expect(revokeAllMutateAsync).toHaveBeenCalledOnce());
+    expect(notifyMock.success).toHaveBeenCalledWith(copy(P.revokeAllDone));
+  });
+
+  it('says there are no trusted devices, with no Revoke all', async () => {
+    await renderPanel();
+    expect(screen.getByTestId('trusted-devices-empty')).toBeInTheDocument();
+    expect(screen.queryByTestId('trusted-revoke-all')).not.toBeInTheDocument();
+  });
+
   it('has no accessibility violations', async () => {
+    useSignInMethodsMock.mockReturnValue(querySuccess([GOOGLE_METHOD]));
+    useTrustedDevicesMock.mockReturnValue(querySuccess([DEVICE]));
     const { container } = await renderPanel();
     expect(await axe(container)).toHaveNoViolations();
   });
 
   // ── SET-3: a security state is never asserted before it is known ───────────
 
-  it('shows a skeleton, never "Disabled", while the 2FA status is loading', async () => {
-    // Regression: `data ?? false` rendered the Disabled badge and a Set-up
-    // button on first paint, then flipped to Enabled a moment later.
+  it('shows a skeleton, never "Off", while the 2FA status is loading', async () => {
+    // Regression: `data ?? false` rendered the Off state and a set-up control on
+    // first paint, then flipped to On a moment later.
     useMfaStatusMock.mockReturnValue(queryPending());
     usePasskeysMock.mockReturnValue(queryPending());
     await renderPanel();
 
-    expect(screen.getByTestId('mfa-status-loading')).toBeInTheDocument();
+    expect(screen.getByTestId('mfa-loading')).toBeInTheDocument();
     expect(screen.queryByTestId('mfa-status')).not.toBeInTheDocument();
-    expect(screen.queryByTestId('mfa-setup')).not.toBeInTheDocument();
-    expect(screen.queryByTestId('mfa-disable')).not.toBeInTheDocument();
-    // The score is a claim too — it must not be computed from the defaults.
-    expect(screen.queryByTestId('security-overview')).not.toBeInTheDocument();
-    expect(screen.getByTestId('security-overview-loading')).toBeInTheDocument();
-    // The loading card still names itself — its head is the real title.
-    expect(
-      within(screen.getByTestId('security-overview-loading')).getByRole('heading'),
-    ).toHaveTextContent(/\S/);
+    expect(screen.queryByTestId('mfa-switch')).not.toBeInTheDocument();
+    expect(screen.queryByTestId('mfa-regenerate')).not.toBeInTheDocument();
+    expect(screen.getByTestId('passkeys-loading')).toBeInTheDocument();
+    expect(screen.queryByTestId('passkeys-empty')).not.toBeInTheDocument();
   });
 
   it('reports a failed 2FA read as an error with a retry, not as "off"', async () => {
@@ -272,10 +516,9 @@ describe('AccountSecurityPanel', () => {
     expect(screen.getByTestId('mfa-error')).toBeInTheDocument();
     // Never claim a security posture the app could not read.
     expect(screen.queryByTestId('mfa-status')).not.toBeInTheDocument();
-    expect(screen.queryByTestId('mfa-setup')).not.toBeInTheDocument();
-    expect(screen.queryByTestId('security-overview')).not.toBeInTheDocument();
+    expect(screen.queryByTestId('mfa-switch')).not.toBeInTheDocument();
 
-    await user.click(screen.getByTestId('retry-button'));
+    await user.click(within(screen.getByTestId('mfa-error')).getByTestId('retry-button'));
     expect(refetchMfa).toHaveBeenCalledTimes(1);
   });
 
@@ -287,68 +530,18 @@ describe('AccountSecurityPanel', () => {
     expect(screen.getByTestId('passkeys-error')).toBeInTheDocument();
     expect(screen.queryByTestId('passkeys-empty')).not.toBeInTheDocument();
     expect(screen.queryByTestId('passkey-row')).not.toBeInTheDocument();
-    expect(screen.queryByTestId('security-overview')).not.toBeInTheDocument();
-  });
-
-  it('shows the score only once both reads have landed', async () => {
-    await renderPanel();
-    expect(screen.getByTestId('security-overview')).toBeInTheDocument();
-    expect(screen.queryByTestId('security-overview-loading')).not.toBeInTheDocument();
-  });
-
-  // ── SET-24: the busy row is the row you pressed ──────────────────────────
-
-  const NOW = '2026-02-10T10:00:00.000Z';
-
-  it('spins only the passkey being removed', async () => {
-    // Regression: `disabled={remove.isPending}` is one flag for the whole list,
-    // so every row went grey and none of them said which one was going.
-    let release: (() => void) | undefined;
-    removePasskeyMutate.mockImplementation(
-      () =>
-        new Promise<void>((resolve) => {
-          release = resolve;
-        }),
-    );
-    // Two passkeys, so "only the pressed one" is observable.
-    usePasskeysMock.mockReturnValue({
-      ...querySuccess(undefined),
-      refetch: refetchPasskeys,
-      data: [
-        { id: 'pk_1', synced: true, createdAt: NOW, lastUsedAt: null },
-        { id: 'pk_2', synced: false, createdAt: NOW, lastUsedAt: null },
-      ],
-    });
-    const user = userEvent.setup();
-    await renderPanel();
-
-    const rows = await screen.findAllByTestId('passkey-remove');
-    expect(rows).toHaveLength(2);
-    await user.click(rows[0] as HTMLElement);
-
-    const [first, second] = await screen.findAllByTestId('passkey-remove');
-    expect(first).toHaveAttribute('aria-busy', 'true');
-    expect(first?.querySelector('[data-slot="spinner"]')).not.toBeNull();
-    // The other row is untouched: removing one credential is not a reason to
-    // take the rest of the list away (SET-24). Each row owns its own mutation,
-    // so its own single-flight guard covers a double-click on ITS button.
-    expect(second).toBeEnabled();
-    expect(second).not.toHaveAttribute('aria-busy', 'true');
-    expect(second?.querySelector('[data-slot="spinner"]')).toBeNull();
-
-    await act(async () => release?.());
   });
 
   it('contains a crash in the passkeys card to that card', async () => {
-    // Two independent credential features share this panel: a throw in one must
-    // leave the other usable.
+    // Independent credential features share this panel: a throw in one must
+    // leave the others usable.
     const consoleError = vi.spyOn(console, 'error').mockImplementation(() => {});
     passkeysCardCrashes.value = true;
     await renderPanel();
 
     expect(await screen.findByTestId('passkeys-card-error')).toBeInTheDocument();
     // Two-factor management is untouched.
-    expect(screen.getByTestId('settings-section-security')).toBeInTheDocument();
+    expect(screen.getByTestId('two-factor-section')).toBeInTheDocument();
     expect(screen.queryByTestId('mfa-card-error')).not.toBeInTheDocument();
     passkeysCardCrashes.value = false;
     consoleError.mockRestore();

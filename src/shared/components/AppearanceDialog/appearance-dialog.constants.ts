@@ -20,7 +20,7 @@ export const APPEARANCE_DIALOG_NS = I18N_NAMESPACES.settings;
 /** The header strings — identical to `SETTINGS_KEYS.panels.appearance` (drift-tested). */
 export const APPEARANCE_DIALOG_KEYS = {
   title: 'panels.appearance.title',
-  description: 'panels.appearance.description',
+  description: 'panels.appearance.deviceDescription',
 } as const;
 
 /**

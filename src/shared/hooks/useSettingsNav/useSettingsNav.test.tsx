@@ -37,7 +37,7 @@ describe('useVisibleSettingsSections', () => {
     useAuthStore.setState({ user: null });
     useOrganizationStore.setState({
       organizationId: 'org_acme',
-      permissions: ['organization:read', 'membership:read'],
+      permissions: ['organization:read', 'membership:read', 'subscription:manage'],
       deploymentFlags: { personalOrganizations: true, teamOrganizations: true },
     });
   });
@@ -46,7 +46,10 @@ describe('useVisibleSettingsSections', () => {
     const sections = sectionsFor('TEAM');
 
     expect(
-      includesSettingsSection(sections, { scope: 'account', section: 'billing' }),
+      includesSettingsSection(sections, { scope: 'organization', section: 'general' }),
+    ).toBe(true);
+    expect(
+      includesSettingsSection(sections, { scope: 'organization', section: 'billing' }),
     ).toBe(true);
     expect(
       includesSettingsSection(sections, { scope: 'organization', section: 'members' }),
@@ -58,14 +61,17 @@ describe('useVisibleSettingsSections', () => {
    * Members section there — an offer that opens an empty screen is worse than
    * no offer (this is what the dashboard's "Invite members" chip did).
    */
-  it('withholds organization sections on a personal workspace', () => {
+  it('withholds team-management sections on a personal workspace, keeping billing (D61)', () => {
     const sections = sectionsFor('PERSONAL');
 
+    expect(
+      includesSettingsSection(sections, { scope: 'organization', section: 'general' }),
+    ).toBe(false);
     expect(
       includesSettingsSection(sections, { scope: 'organization', section: 'members' }),
     ).toBe(false);
     expect(
-      includesSettingsSection(sections, { scope: 'account', section: 'billing' }),
+      includesSettingsSection(sections, { scope: 'organization', section: 'billing' }),
     ).toBe(true);
   });
 
@@ -75,7 +81,7 @@ describe('useVisibleSettingsSections', () => {
     const sections = sectionsFor('TEAM');
 
     expect(
-      includesSettingsSection(sections, { scope: 'account', section: 'billing' }),
+      includesSettingsSection(sections, { scope: 'organization', section: 'billing' }),
     ).toBe(false);
     expect(
       includesSettingsSection(sections, { scope: 'organization', section: 'members' }),

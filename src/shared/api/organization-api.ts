@@ -735,6 +735,7 @@ export async function createApiKey(input: {
   return { ...toApiKey(wire.api_key), secret: wire.raw_key };
 }
 
+/** Renames an organization API key and returns the updated key. */
 export async function renameApiKey(input: { id: string; name: string }): Promise<ApiKey> {
   const res = await apiClient.patch<unknown>(`${ORG_API}/api-keys/${input.id}`, {
     name: input.name,
@@ -742,7 +743,21 @@ export async function renameApiKey(input: { id: string; name: string }): Promise
   return toApiKey(apiKeyWire.parse(res.data));
 }
 
+/** Revokes an organization API key so it can no longer authenticate. */
 export async function revokeApiKey(keyId: string): Promise<{ id: string }> {
   await apiClient.delete<unknown>(`${ORG_API}/api-keys/${keyId}`);
   return { id: keyId };
+}
+
+/**
+ * Rotate an API key (`POST …/api-keys/:id/rotate`, `api-key:manage` + a strong recent
+ * step-up): a new secret, shown once; the old one stops at once; name, scopes and expiry stay.
+ */
+export async function rotateApiKey(keyId: string): Promise<ApiKeyWithSecret> {
+  const res = await apiClient.post<unknown>(
+    `${ORG_API}/api-keys/${encodeURIComponent(keyId)}/rotate`,
+    {},
+  );
+  const wire = z.object({ api_key: apiKeyWire, raw_key: z.string() }).parse(res.data);
+  return { ...toApiKey(wire.api_key), secret: wire.raw_key };
 }

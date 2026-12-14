@@ -40,7 +40,7 @@ const TRACE_BOOT = `
   window.__bootTrace = trace;
   const CONTENT = [
     '[data-testid="login-form"]', '[data-testid="auth-form"]', 'form',
-    '[data-testid="dashboard-page"]', '[data-testid="app-layout"]',
+    '[data-testid="automations-page"]', '[data-testid="app-layout"]',
     '[data-testid="full-page-spinner"]', '[data-testid="onboarding-page"]',
     '[data-testid="not-found-page"]', 'main',
   ].join(',');
@@ -132,14 +132,14 @@ test.describe('Cold load — one continuous screen', () => {
     // state — a bookmarked page is just as cold an entry as `/`.
     await page.addInitScript(TRACE_BOOT);
     await slowAuthBootstrap(page);
-    await page.goto('/organization/acme/dashboard');
+    await page.goto('/organization/acme/automations');
 
     await expect(page).toHaveURL(/\/login/, { timeout: 20_000 });
     await expectLoginFormReady(page);
     expectOneContinuousScreen(await bootTrace(page));
   });
 
-  test('a signed-in user reloading the Dashboard sees splash → Dashboard, nothing between', async ({
+  test('a signed-in user reloading Automations sees splash → Automations, nothing between', async ({
     page,
   }) => {
     test.setTimeout(120_000);
@@ -153,12 +153,12 @@ test.describe('Cold load — one continuous screen', () => {
     await slowAuthBootstrap(page);
     await page.reload();
 
-    await expect(byTestId(page, 'dashboard-page')).toBeVisible({ timeout: 30_000 });
+    await expect(byTestId(page, 'automations-page')).toBeVisible({ timeout: 30_000 });
     await expect(page).not.toHaveURL(/\/login/);
     expectOneContinuousScreen(await bootTrace(page));
   });
 
-  test('a signed-in user opening / is taken to their Dashboard the same way', async ({
+  test('a signed-in user opening / is taken to their Automations home the same way', async ({
     page,
   }) => {
     test.setTimeout(120_000);
@@ -171,7 +171,7 @@ test.describe('Cold load — one continuous screen', () => {
     await page.addInitScript(TRACE_BOOT);
     await page.goto('/');
 
-    await expect(byTestId(page, 'dashboard-page')).toBeVisible({ timeout: 30_000 });
+    await expect(byTestId(page, 'automations-page')).toBeVisible({ timeout: 30_000 });
     expectOneContinuousScreen(await bootTrace(page));
   });
 });
@@ -186,23 +186,21 @@ interface SplashFrames {
   exitAt: number | null;
   /** The wordmark's opacity two frames after its animation started (first paint). */
   wordmarkOpacityAtStart: string | null;
-  /** The greeting line, if the slot rendered one. */
-  greeting: string | null;
-  /** The slot rendered its block / progress (the ticker), and when the block landed. */
+  /** The slot's title line ("Getting your automations ready…"), if it rendered one. */
+  title: string | null;
+  /** The slot rendered its block / progress (title and sub line), and when the block landed. */
   block: boolean;
   blockAt: number | null;
   progress: boolean;
   /** The wordmark's "o" (the one loader): its turn's duration, sampled as the block lands. */
   ringTurnMs: number | null;
-  /** The ticker's computed transform, sampled as the block lands. */
-  tickerTransform: string | null;
 }
 
 const TRACE_FRAMES = `
 (() => {
   const trace = {
-    framesAt: null, exitAt: null, wordmarkOpacityAtStart: null, greeting: null,
-    block: false, blockAt: null, progress: false, ringTurnMs: null, tickerTransform: null,
+    framesAt: null, exitAt: null, wordmarkOpacityAtStart: null, title: null,
+    block: false, blockAt: null, progress: false, ringTurnMs: null,
   };
   window.__splashFrames = trace;
   const byId = (root, id) => root.querySelector('[data-testid="' + id + '"]');
@@ -213,17 +211,14 @@ const TRACE_FRAMES = `
       .filter((time) => typeof time === 'number');
     return starts.length ? Math.min(...starts) : null;
   };
-  // Read the loader and the ticker as the block lands: the "o" turns throughout
-  // (slower under reduced motion); the ticker has not started on the normal beat
-  // and is drawn at its end under reduced motion.
+  // Read the loader as the block lands: the "o" turns throughout (slower under
+  // reduced motion).
   const sampleBlock = (splash) => {
     const ring = splash.querySelector('.app-splash-ring');
-    const ticker = byId(splash, 'app-splash-ticker');
     const turn = ring && typeof ring.getAnimations === 'function'
       ? ring.getAnimations().find((animation) => animation.animationName === 'app-splash-turn')
       : undefined;
     if (turn) trace.ringTurnMs = Number(turn.effect.getTiming().duration);
-    if (ticker) trace.tickerTransform = getComputedStyle(ticker).transform;
   };
   // Two frames after the wordmark's animation has started — not after
   // DOMContentLoaded: on the dev server DOMContentLoaded waits for every static
@@ -253,8 +248,8 @@ const TRACE_FRAMES = `
     if (trace.exitAt === null && splash.classList.contains('app-splash-exiting')) {
       trace.exitAt = performance.now();
     }
-    const greeting = byId(splash, 'app-splash-greeting');
-    if (greeting) trace.greeting = greeting.textContent;
+    const title = byId(splash, 'app-splash-title');
+    if (title) trace.title = title.textContent;
     if (!trace.block && byId(splash, 'app-splash-block')) {
       trace.block = true;
       trace.blockAt = performance.now();
@@ -351,7 +346,7 @@ async function serveShellWhileOffline(
 
 /**
  * A signed-in member — with a refresh cookie, so a cold load restores the
- * session — standing on the Dashboard of an organization they own. Returns
+ * session — standing on Automations of an organization they own. Returns
  * that organization's slug.
  */
 async function signInToNewTeamOrganization(page: Page): Promise<string> {
@@ -398,7 +393,7 @@ test.describe('Splash — frames, slot, offline hold, reduced motion', () => {
     expect(exitAfterMs(trace)).toBeGreaterThanOrEqual(SPLASH_REDUCED_FRAMES_MS - 5);
   });
 
-  test('a member’s first load of the org layout greets them and lands on the Dashboard', async ({
+  test('a member’s first load of the org layout says what is loading and lands on Automations', async ({
     page,
   }) => {
     test.setTimeout(180_000);
@@ -408,37 +403,34 @@ test.describe('Splash — frames, slot, offline hold, reduced motion', () => {
     ).toBe(true);
     const slug = await signInToNewTeamOrganization(page);
 
-    // A bare org URL, cold: the splash plays the greeting block, then the
-    // cross-fade lands on the owner's Dashboard.
+    // A bare org URL, cold: the splash says what it is getting ready (L19, app-loading.md),
+    // then the cross-fade lands on the owner's Automations.
     await page.addInitScript(TRACE_FRAMES);
     await page.goto(`/organization/${slug}`);
-    await expect(page).toHaveURL(new RegExp(`/organization/${slug}/dashboard$`), {
-      timeout: 30_000,
-    });
-    await expect(byTestId(page, 'dashboard-page')).toBeVisible({ timeout: 30_000 });
+    await expect(page).toHaveURL(
+      (url) => url.pathname === `/organization/${slug}/automations`,
+      {
+        timeout: 30_000,
+      },
+    );
+    await expect(byTestId(page, 'automations-page')).toBeVisible({ timeout: 30_000 });
 
     const trace = await splashFrames(page);
-    expect(trace.greeting).toMatch(/^Good (morning|afternoon|evening), \S/);
-    expect(trace.progress, 'online: the ticker, not the notice').toBe(true);
-    expect(trace.ringTurnMs, 'the wordmark’s "o" turns at the Spinner’s tempo').toBe(900);
+    expect(trace.title).toBe('Getting your automations ready…');
+    expect(trace.progress, 'online: the progress block, not the notice').toBe(true);
     expect(trace.blockAt, 'the block is on the splash before it leaves').toBeLessThan(
       trace.exitAt ?? 0,
     );
     expect(exitAfterMs(trace)).toBeGreaterThanOrEqual(SPLASH_FRAMES_MS - 5);
 
-    // Reduced motion: the same block, already at its end state — the ticker on
-    // "All set" (−36px) — even though the exit may start at 500ms. The loader
-    // alone keeps turning, slower.
+    // Reduced motion: the same block, drawn at its end state even though the exit may
+    // start at 500ms. The splash wordmark is plain text, as the prototype draws it (D185).
     await page.emulateMedia({ reducedMotion: 'reduce' });
     await page.goto(`/organization/${slug}`);
-    await expect(byTestId(page, 'dashboard-page')).toBeVisible({ timeout: 30_000 });
+    await expect(byTestId(page, 'automations-page')).toBeVisible({ timeout: 30_000 });
     const reduced = await splashFrames(page);
-    expect(reduced.greeting).toMatch(/^Good (morning|afternoon|evening), \S/);
+    expect(reduced.title).toBe('Getting your automations ready…');
     expect(reduced.blockAt).toBeLessThan(reduced.exitAt ?? 0);
-    expect(reduced.ringTurnMs, 'the "o" still turns, slower').toBe(2400);
-    expect(reduced.tickerTransform, 'the ticker sits on "All set"').toBe(
-      'matrix(1, 0, 0, 1, 0, -36)',
-    );
   });
 
   test('offline at mount, the splash holds with the notice — only Retry leaves', async ({
@@ -451,7 +443,7 @@ test.describe('Splash — frames, slot, offline hold, reduced motion', () => {
     // Online first, as a device that has run the app before: an org deep link
     // loads the splash slot (the guard then sends the guest to sign in), and the
     // start URL is the shell the service worker serves offline.
-    await page.goto('/organization/e2e-offline/dashboard');
+    await page.goto('/organization/e2e-offline/automations');
     await expectLoginFormReady(page);
     await page.goto('/');
     await expectLoginFormReady(page);
@@ -529,13 +521,17 @@ test.describe('OAuth hand-off — the provider sends the visitor back', () => {
 
     // A hand-off screen at rest, not an opening with a wordmark beat to wait out.
     await expect(page.locator('html')).toHaveClass(/\bapp-splash-static\b/);
-    await expect(page).toHaveURL(/\/login\?error=oauth_failed/, { timeout: 20_000 });
+    // A refused code lands on the sign-in error page (L15), which explains it.
+    await expect(page).toHaveURL(/\/auth\/callback-error\?reason=server_error/, {
+      timeout: 20_000,
+    });
+    await expect(page.getByTestId('callback-error-page')).toBeVisible();
     expect(exchanges, 'the code is sent once').toHaveLength(1);
     const { pageMountedAt } = await page.evaluate(
       () =>
         (window as unknown as { __handOff: { pageMountedAt: number | null } }).__handOff,
     );
-    // Mounted or not by the time the redirect to /login ran, the page never came first.
+    // Mounted or not by the time the redirect to the error page ran, the page never came first.
     if (pageMountedAt !== null) {
       expect(
         exchanges[0],

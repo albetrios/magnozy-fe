@@ -5,15 +5,17 @@ import { fileURLToPath } from 'node:url';
 import { describe, expect, it } from 'vitest';
 
 /**
- * WCAG contrast of the meepzo-zinc-pastel preset, recomputed from the shipped
- * stylesheet — the design's ratios are not trusted, they are re-derived (KICKOFF
- * §3.1, L-05). Method of `preset.md:114`: OKLCH → OKLab → linear sRGB → clipped
+ * WCAG contrast of the meepzo-aubergine-pastel preset, recomputed from the shipped
+ * stylesheet — the design's ratios are not trusted, they are re-derived (launch
+ * KICKOFF §3.1, D21). Method of `preset.md:114`: OKLCH → OKLab → linear sRGB → clipped
  * 8-bit sRGB → WCAG relative luminance.
  *
  * Text pairs need 4.5:1 (1.4.3), non-text 3:1 (1.4.11). Pairs the design marks
- * decorative (tone dots, charts 2–5 in light) or exempt (logo, disabled text)
- * are not asserted. The last block proves the guard fires: the two values the
- * design shipped failing still fail here.
+ * decorative (tone dots, charts 2–5 in light, the paused dot) or exempt (logo,
+ * disabled text) are not asserted. The last block proves the guard fires: the
+ * values the design shipped failing (faint text on paper, the `line` control
+ * boundary, the paused dot) still fail here, which is why the preset routes
+ * around them.
  */
 
 const css = readFileSync(
@@ -40,7 +42,7 @@ function block(selector: string): Map<string, string> {
   return tokens;
 }
 
-const PRESET = "[data-theme='meepzo-zinc-pastel']";
+const PRESET = "[data-theme='meepzo-aubergine-pastel']";
 const scopes = {
   theme: block('@theme'),
   dark: block('.dark'),
@@ -135,7 +137,7 @@ const TONES = [
   'slate',
 ];
 
-describe('meepzo-zinc-pastel — text contrast (WCAG 1.4.3)', () => {
+describe('meepzo-aubergine-pastel — text contrast (WCAG 1.4.3)', () => {
   const pairs: ReadonlyArray<readonly [fg: string, bg: string]> = [
     ['primary-foreground', 'primary'],
     ['foreground', 'background'],
@@ -167,6 +169,15 @@ describe('meepzo-zinc-pastel — text contrast (WCAG 1.4.3)', () => {
     ['channel-call-foreground', 'channel-call-tint'],
     ['border-strong', 'primary'],
     ['brand-foreground', 'brand'],
+    // Launch shell pairs: the nav count pills (ink on lilac-grey / pink, both
+    // modes), links on cards, live text on its soft tint.
+    ['count-foreground', 'count-live'],
+    ['count-foreground', 'count-unread'],
+    ['muted-foreground', 'card'],
+    ['link', 'card'],
+    ['link-hover', 'card'],
+    ['success', 'card'],
+    ['success', 'success-tint'],
     ...TONES.flatMap(
       (tone) =>
         [
@@ -214,7 +225,7 @@ describe('meepzo-zinc-pastel — text contrast (WCAG 1.4.3)', () => {
   });
 });
 
-describe('meepzo-zinc-pastel — non-text contrast (WCAG 1.4.11)', () => {
+describe('meepzo-aubergine-pastel — non-text contrast (WCAG 1.4.11)', () => {
   const pairs: ReadonlyArray<readonly [fg: string, bg: string]> = [
     ['ring', 'background'],
     ['ring', 'canvas'],
@@ -222,6 +233,10 @@ describe('meepzo-zinc-pastel — non-text contrast (WCAG 1.4.11)', () => {
     ['chart-1', 'background'],
     ['now-indicator', 'background'],
     ['presence-online', 'background'],
+    // D21: a control's boundary is `input`, ≥ 3:1 on card and page.
+    ['input', 'card'],
+    ['input', 'background'],
+    ['switch-on', 'card'],
   ];
   for (const mode of MODES) {
     for (const [fg, bg] of pairs) {
@@ -233,9 +248,21 @@ describe('meepzo-zinc-pastel — non-text contrast (WCAG 1.4.11)', () => {
 });
 
 describe('the guard fires on what the design shipped failing', () => {
-  it('muted-foreground on muted is 4.40:1 in light — why text on muted uses the strong step', () => {
-    expect(ratio('muted-foreground', 'muted', 'light')).toBeLessThan(TEXT);
-    expect(ratio('muted-foreground', 'muted', 'light')).toBeCloseTo(4.4, 1);
+  it("the design's `faint` #7A7290 on paper is 4.12:1 in light — why such text uses muted-foreground", () => {
+    expect(contrast(hexToRgb('#7A7290'), rgb('background', 'light'))).toBeLessThan(TEXT);
+    expect(contrast(hexToRgb('#7A7290'), rgb('background', 'light'))).toBeCloseTo(
+      4.12,
+      1,
+    );
+  });
+
+  it("the design's `line` on card fails 3:1 in both modes — why controls draw `input`", () => {
+    expect(ratio('border', 'card', 'light')).toBeLessThan(NON_TEXT);
+    expect(ratio('border', 'card', 'dark')).toBeLessThan(NON_TEXT);
+  });
+
+  it('the paused dot is under 3:1 on a card — decorative; its label carries the state', () => {
+    expect(ratio('status-paused', 'card', 'light')).toBeLessThan(NON_TEXT);
   });
 
   it("the prototype's raw Instagram #DD2A7B fails under white text in both modes", () => {

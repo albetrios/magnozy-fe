@@ -1,0 +1,188 @@
+/**
+ * The team inbox's copy and selectors. Its namespace loads with the inbox
+ * route; the conversation pane (`$conversationId/`) reads the same one.
+ * `'inbox'` joins `I18N_NAMESPACES` when the route is registered.
+ */
+export const INBOX_NS = 'inbox';
+
+/** Key paths in the namespace's JSON (generated from `src/locales/en/`; keep in step). */
+export const INBOX_KEYS = {
+  title: 'title',
+  toolbar: {
+    label: 'toolbar.label',
+    filterAria: 'toolbar.filterAria',
+    filterMenu: 'toolbar.filterMenu',
+    clearFilter: 'toolbar.clearFilter',
+    searchLabel: 'toolbar.searchLabel',
+    searchPlaceholder: 'toolbar.searchPlaceholder',
+    clearSearch: 'toolbar.clearSearch',
+  },
+  filters: {
+    all: 'filters.all',
+    unassigned: 'filters.unassigned',
+    mine: 'filters.mine',
+    unread: 'filters.unread',
+  },
+  list: {
+    label: 'list.label',
+    you: 'list.you',
+    teammate: 'list.teammate',
+    instagramApp: 'list.instagramApp',
+    unassigned: 'list.unassigned',
+    unread: 'list.unread',
+    loadMore: 'list.loadMore',
+    loadError: 'list.loadError',
+  },
+  preview: {
+    you: 'preview.you',
+    teammate: 'preview.teammate',
+    product: 'preview.product',
+    voice: 'preview.voice',
+    attachment: 'preview.attachment',
+    nothing: 'preview.nothing',
+  },
+  empty: {
+    noneTitle: 'empty.noneTitle',
+    noneBody: 'empty.noneBody',
+    noneBodyHandle: 'empty.noneBodyHandle',
+    listTitle: 'empty.listTitle',
+    listBody: 'empty.listBody',
+    listBodyHandle: 'empty.listBodyHandle',
+    filteredTitle: 'empty.filteredTitle',
+    filteredBody: 'empty.filteredBody',
+    showAll: 'empty.showAll',
+    pickTitle: 'empty.pickTitle',
+    pickBody: 'empty.pickBody',
+  },
+  thread: {
+    windowClosed: 'thread.windowClosed',
+    back: 'thread.back',
+    threadAria: 'thread.threadAria',
+    logAria: 'thread.logAria',
+    assignedYou: 'thread.assignedYou',
+    assignedTo: 'thread.assignedTo',
+    assignedApp: 'thread.assignedApp',
+    unassigned: 'thread.unassigned',
+    viewAudience: 'thread.viewAudience',
+    take: 'thread.take',
+    takeOver: 'thread.takeOver',
+    release: 'thread.release',
+    more: 'thread.more',
+    menu: 'thread.menu',
+    loadOlder: 'thread.loadOlder',
+    loadError: 'thread.loadError',
+    notFound: 'thread.notFound',
+    markUnread: 'thread.markUnread',
+  },
+  strip: {
+    label: 'strip.label',
+    notShared: 'strip.notShared',
+    cameFrom: 'strip.cameFrom',
+    cameFromFallback: 'strip.cameFromFallback',
+  },
+  message: {
+    love: 'message.love',
+    unlove: 'message.unlove',
+    sentBy: 'message.sentBy',
+    sentByTeam: 'message.sentByTeam',
+    automation: 'message.automation',
+    automationUnnamed: 'message.automationUnnamed',
+    broadcast: 'message.broadcast',
+    broadcastUnnamed: 'message.broadcastUnnamed',
+    app: 'message.app',
+    removed: 'message.removed',
+    edited: 'message.edited',
+    tapped: 'message.tapped',
+    media: 'message.media',
+    audio: 'message.audio',
+    file: 'message.file',
+    storyReply: 'message.storyReply',
+    storyMention: 'message.storyMention',
+    sharedPost: 'message.sharedPost',
+    referral: 'message.referral',
+    sending: 'message.sending',
+    sent: 'message.sent',
+    failed: 'message.failed',
+    seen: 'message.seen',
+    retry: 'message.retry',
+  },
+  composer: {
+    placeholder: 'composer.placeholder',
+    placeholderClosed: 'composer.placeholderClosed',
+    send: 'composer.send',
+    windowOpen: 'composer.windowOpen',
+    windowTip: 'composer.windowTip',
+    windowClosed: 'composer.windowClosed',
+    viewer: 'composer.viewer',
+    windowOpenLong: 'composer.windowOpenLong',
+    today: 'composer.today',
+    tomorrow: 'composer.tomorrow',
+  },
+  attach: {
+    label: 'attach.label',
+    tooltip: 'attach.tooltip',
+    menu: 'attach.menu',
+    media: 'attach.media',
+    file: 'attach.file',
+    wrongType: 'attach.wrongType',
+    tooLarge: 'attach.tooLarge',
+  },
+  toast: {
+    take: 'toast.take',
+    release: 'toast.release',
+    viewerTake: 'toast.viewerTake',
+    empty: 'toast.empty',
+    closed: 'toast.closed',
+    sent: 'toast.sent',
+    retrying: 'toast.retrying',
+    markedUnread: 'toast.markedUnread',
+  },
+  swipe: {
+    markRead: 'swipe.markRead',
+  },
+} as const;
+
+/** Stable selectors for tests and E2E (reader C §3.5). */
+export const INBOX_TEST_IDS = {
+  page: 'inbox-page',
+  toolbar: 'inbox-toolbar',
+  filter: 'inbox-filter',
+  clearFilter: 'inbox-filter-clear',
+  search: 'inbox-search',
+  clearSearch: 'inbox-search-clear',
+  list: 'inbox-list',
+  loadMore: 'inbox-load-more',
+  emptyClear: 'inbox-empty-clear',
+  windowClosed: 'inbox-window-closed',
+  pickEmpty: 'inbox-pick-conversation',
+  react: 'inbox-message-react',
+  noneEmpty: 'inbox-no-conversations',
+  back: 'inbox-back',
+  viewAudience: 'inbox-view-audience',
+  take: 'inbox-take',
+  release: 'inbox-release',
+  more: 'inbox-more',
+  markUnread: 'inbox-mark-unread',
+  strip: 'inbox-contact-strip',
+  attach: 'inbox-attach',
+  attachMedia: 'inbox-attach-media',
+  attachFile: 'inbox-attach-file',
+  attachMediaInput: 'inbox-attach-media-input',
+  attachFileInput: 'inbox-attach-file-input',
+  log: 'inbox-log',
+  loadOlder: 'inbox-load-older',
+  composer: 'inbox-composer',
+  send: 'inbox-send',
+  retry: 'inbox-retry',
+} as const;
+
+/** A conversation row's test id. */
+export function inboxConversationTestId(id: string): string {
+  return `inbox-convo-${id}`;
+}
+
+/** How often the inbox asks meepzo-be what changed (ms) while the tab is visible. */
+export const INBOX_CHANGES_POLL_MS = 15_000;
+
+/** The composer's tallest height (D37): 140px, then it scrolls. */
+export const COMPOSER_MAX_HEIGHT_CLASS = 'max-h-35';

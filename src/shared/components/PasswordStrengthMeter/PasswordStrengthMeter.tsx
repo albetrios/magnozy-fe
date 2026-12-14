@@ -6,7 +6,7 @@ import { cn } from '@/lib/utils.ts';
 
 /** Filled-segment colour per score (semantic tokens only). Fair and good use
  *  tone dots, not `warning` / `info`: a preset may make those pale fills that
- *  only work under their `-foreground` ink (meepzo-zinc-pastel does). */
+ *  only work under their `-foreground` ink (meepzo-aubergine-pastel does). */
 const SEGMENT_TONE: Record<PasswordScore, string> = {
   0: 'bg-destructive',
   1: 'bg-destructive',

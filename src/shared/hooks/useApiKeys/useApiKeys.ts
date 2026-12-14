@@ -19,8 +19,12 @@ export type ApiKeysListParams = OrgListKeyParams;
 /**
  * API keys of the active organization — windowed list query + create/rename/revoke
  * mutations. Server state only — never mirrored into Zustand (fe-file-structure.mdc).
+ * `enabled: false` reads only what is cached (the phone Settings list's count).
  */
-export function useApiKeys(params: ApiKeysListParams = {}): CursorListResult<ApiKey> {
+export function useApiKeys(
+  params: ApiKeysListParams = {},
+  { enabled = true }: { enabled?: boolean } = {},
+): CursorListResult<ApiKey> {
   const orgId = useOrganizationStore((s) => s.organizationId);
   return useCursorList<ApiKey>({
     queryKey: orgQueryKeys.apiKeysList(orgId, params),
@@ -29,7 +33,7 @@ export function useApiKeys(params: ApiKeysListParams = {}): CursorListResult<Api
     notifyOnError: false,
     // No active org (mid org-switch, or before context resolves) → skip the
     // request instead of firing a `Forbidden` against an empty org scope.
-    enabled: Boolean(orgId),
+    enabled: enabled && Boolean(orgId),
   });
 }
 
@@ -79,5 +83,15 @@ export function useRevokeApiKey() {
     successMessage: i18n.t(ERRORS_KEYS.frontend.hooks.apiKeys.revokeSuccess, {
       ns: ERRORS_NS,
     }),
+  });
+}
+
+/** Rotate an API key — the new secret is returned to the caller exactly once. */
+export function useRotateApiKey() {
+  const orgId = useOrganizationStore((s) => s.organizationId);
+  return useAppMutation({
+    mutationFn: (keyId: string) => orgApi.rotateApiKey(keyId),
+    invalidateKeys: [orgQueryKeys.apiKeys(orgId)],
+    notifyOnError: false,
   });
 }

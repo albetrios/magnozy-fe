@@ -44,9 +44,10 @@ function cycleSort<TData extends RowData, TValue>(
 }
 
 /**
- * A table's header label: 11px/600 uppercase. A sortable column is a 40px
- * button (the table's `--dt-head-h` when it sets one — the Agenda's 37px) whose click cycles ascending → descending → off, with `ArrowUpDown`
- * at 45% while idle and `ArrowUp` / `ArrowDown` once sorted (H:4167). The sort
+ * A table's header label: plain mono caps on the card (H:5971). A sortable
+ * column is a 44px button (the table's `--dt-head-h` when it sets one) whose
+ * click cycles ascending → descending → off; `ArrowUpDown` shows only on
+ * hover / focus, `ArrowUp` / `ArrowDown` once sorted. The sort
  * state lives on the `columnheader` as `aria-sort` (set by `DataTable`).
  */
 export function DataTableColumnHeader<TData extends RowData, TValue>({
@@ -61,7 +62,7 @@ export function DataTableColumnHeader<TData extends RowData, TValue>({
     return (
       <div
         className={cn(
-          'flex h-[var(--dt-head-h,2.5rem)] min-w-0 items-center',
+          'flex h-[var(--dt-head-h,2.75rem)] min-w-0 items-center',
           alignEnd && 'justify-end text-end',
           className,
         )}
@@ -82,10 +83,11 @@ export function DataTableColumnHeader<TData extends RowData, TValue>({
       title={t(TABLE_KEYS.sortBy, { column: title })}
       onClick={() => cycleSort(column)}
       className={cn(
-        // The 6px bleed lets the hover fill reach past the column gap (H:678).
-        '-mx-1.5 flex h-[var(--dt-head-h,2.5rem)] w-[calc(100%+0.75rem)] min-w-0 items-center px-1.5 tracking-[inherit] uppercase transition-colors duration-120',
-        'hover:bg-muted-strong',
-        sorted ? 'bg-muted-strong text-foreground' : 'text-muted-foreground',
+        // The prototype's header is plain mono caps (H:5971): no fill, the
+        // sort affordance shows on hover / focus and once sorted.
+        'group/sort -mx-1.5 flex h-[var(--dt-head-h,2.75rem)] w-[calc(100%+0.75rem)] min-w-0 items-center px-1.5 tracking-[inherit] uppercase transition-colors duration-120',
+        'hover:text-foreground focus-visible:text-foreground',
+        sorted ? 'text-foreground' : 'text-muted-foreground',
         alignEnd && 'justify-end',
         className,
       )}
@@ -102,7 +104,12 @@ export function DataTableColumnHeader<TData extends RowData, TValue>({
         <span className="truncate">{title}</span>
         <SortIcon
           aria-hidden="true"
-          className={cn('size-3 flex-none', sorted ? 'opacity-100' : 'opacity-45')}
+          className={cn(
+            'size-3 flex-none transition-opacity duration-120',
+            sorted
+              ? 'opacity-100'
+              : 'opacity-0 group-hover/sort:opacity-60 group-focus-visible/sort:opacity-60',
+          )}
         />
       </span>
     </button>

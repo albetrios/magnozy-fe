@@ -3,11 +3,12 @@ import { useTranslation } from 'react-i18next';
 
 import { LOCALE_KEYS, LOCALE_NS } from '@/lib/i18n/locale.constants.ts';
 import { cn } from '@/lib/utils.ts';
-import { BrandLogo } from '@/shared/components/ProductMark/index.ts';
 import { Button } from '@/shared/components/ui/button.tsx';
 import { Card } from '@/shared/components/ui/card.tsx';
 import { LAYOUT_KEYS, LAYOUT_NS } from '@/shared/layouts/layout.constants.ts';
 import { useConsentStore } from '@/shared/store/useConsentStore/index.ts';
+
+import { PublicLogo } from './PublicLogo.tsx';
 
 /** Props for {@link PublicFrame}. */
 export interface PublicFrameProps {
@@ -48,7 +49,7 @@ export function PublicFrame({
     >
       <PublicSkipLink mainId={mainId} />
       <header className="flex min-h-13 flex-none items-center justify-between gap-3 px-(--room-header-pad-x) md:min-h-15">
-        <BrandLogo wordmark="always" />
+        <PublicLogo />
         {controls ? (
           <div
             className="flex min-w-0 items-center gap-2"

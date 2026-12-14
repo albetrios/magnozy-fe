@@ -2,5 +2,9 @@
   "title": "डैशबोर्ड",
   "empty": {
     "description": "अभी यहाँ कुछ नहीं है। आपके संगठन का सारांश यहाँ दिखेगा।"
+  },
+  "automations": {
+    "title": "Automations",
+    "empty": "Your automations will show up here."
   }
 }

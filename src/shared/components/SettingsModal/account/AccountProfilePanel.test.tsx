@@ -103,15 +103,18 @@ describe('AccountProfilePanel', () => {
     await waitFor(() =>
       expect(screen.getByTestId('profile-name')).toHaveValue('Ada Lovelace'),
     );
-    expect(screen.getByTestId('profile-job-title')).toHaveValue('Head of Engineering');
-    expect(screen.getByText(/100% complete/i)).toBeInTheDocument();
+    expect(screen.getByTestId('profile-title')).toHaveValue('Head of Engineering');
+    // Name 50 + what you do 30; the photo's 20 is still missing.
+    expect(screen.getByText(/80% complete/i)).toBeInTheDocument();
+    expect(screen.getByTestId('profile-hero')).toHaveTextContent('Ada Lovelace');
+    expect(screen.getByTestId('profile-hero')).toHaveTextContent('Head of Engineering');
   });
 
   // ── The Email field (QA-6: reported disabled AND empty) ──────────────────
 
-  it('shows the signed-in address in the disabled Email field', async () => {
-    // Email is not editable here — meepzo-be owns it — so the field is disabled.
-    // Disabled must not mean blank: a greyed-out box with nothing in it reads as
+  it('shows the signed-in address in the read-only Email field', async () => {
+    // Email is not editable here — it changes from Account › Change email — so the
+    // field is read-only (still focusable and copyable). Read-only must not mean blank: a greyed-out box with nothing in it reads as
     // "we lost your address", which is what QA-6 reported seeing.
     useAuthStore.getState().setUser(LATE_USER);
 
@@ -119,7 +122,8 @@ describe('AccountProfilePanel', () => {
 
     const email = screen.getByTestId('profile-email');
     expect(email).toHaveValue('ada@acme.test');
-    expect(email).toBeDisabled();
+    expect(email).toHaveAttribute('readonly');
+    expect(email).toHaveAttribute('aria-readonly', 'true');
   });
 
   it('fills the Email in when the session lands after mount', async () => {
@@ -153,7 +157,7 @@ describe('AccountProfilePanel', () => {
     act(() => useAuthStore.getState().setUser(LATE_USER));
 
     // A beat later the store says "Ada Lovelace"; the field still says Grace.
-    await waitFor(() => expect(screen.getByTestId('profile-job-title')).toHaveValue(''));
+    await waitFor(() => expect(screen.getByTestId('profile-title')).toHaveValue(''));
     expect(screen.getByTestId('profile-name')).toHaveValue('Grace Hopper');
   });
 });
@@ -207,7 +211,26 @@ describe('AccountProfilePanel — avatar', () => {
     const file = new File(['bytes'], 'me.png', { type: 'image/png' });
     pickFile(file);
 
-    expect(uploadMutate).toHaveBeenCalledWith(file);
+    expect(uploadMutate).toHaveBeenCalledWith(
+      file,
+      expect.objectContaining({ onSuccess: expect.any(Function) }),
+    );
+  });
+
+  it('reaches 100% with a photo, and says it is done', () => {
+    useAuthStore.getState().setUser({
+      id: 'usr_avatar00000000000000x',
+      email: 'ada@acme.test',
+      role: 'user',
+      name: 'Ada Lovelace',
+      jobTitle: 'Engineer',
+    });
+    useMeContextMock.mockReturnValue(meContext('https://signed.test/a.png'));
+    renderQ(<AccountProfilePanel />);
+
+    expect(screen.getByText(/100% complete/i)).toBeInTheDocument();
+    expect(screen.getByTestId('profile-meter')).toHaveAttribute('aria-label');
+    expect(screen.getByTestId('user-avatar-upload')).toHaveTextContent(/replace/i);
   });
 
   // meepzo-be rejects SVG outright. Catching it here saves a presign round trip to be told no.
