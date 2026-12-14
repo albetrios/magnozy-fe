@@ -38,7 +38,7 @@ const SCHEDULE_MAX_DAYS = 30;
  * card and the preview show; `file` is uploaded (`message-media`) when the broadcast is saved,
  * and `uploadId` is the confirmed upload the saved `kind: 'image'` message carries.
  */
-export interface EditorImage {
+interface EditorImage {
   url: string;
   name: string;
   file: File | null;

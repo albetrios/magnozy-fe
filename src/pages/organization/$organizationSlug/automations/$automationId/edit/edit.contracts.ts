@@ -48,7 +48,7 @@ export const MESSAGE_WAITS = [0, 1, 5, 60, 1380] as const;
 export const TARGET_SCOPES = ['any', 'next', 'between', 'specific'] as const;
 
 /** The other events an automation may also start from (meepzo-be `AUTOMATION_ALSO_START_FROM_VALUES`). */
-export const ALSO_START_FROM = ['story_reply', 'dm'] as const;
+const ALSO_START_FROM = ['story_reply', 'dm'] as const;
 
 /** One "Also start from" way in. */
 export type AlsoStartFrom = (typeof ALSO_START_FROM)[number];
