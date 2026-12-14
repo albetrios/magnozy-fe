@@ -382,7 +382,7 @@
     "deleteBody": "The people stay in your audience. Draft broadcasts that use this segment will ask you to pick another audience.",
     "keep": "Keep",
     "viewerSave": "Viewers can use segments but not create them",
-    "unsupported": "Ein Benutzernamen-Filter kann noch nicht als Segment gespeichert werden. Füge zuerst eine andere Regel hinzu."
+    "unsupported": "Vervollständige mindestens eine Regel, bevor du den Filter als Segment speicherst."
   },
   "select": {
     "select": "Select",

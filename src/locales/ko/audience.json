@@ -368,7 +368,7 @@
     "deleteBody": "The people stay in your audience. Draft broadcasts that use this segment will ask you to pick another audience.",
     "keep": "Keep",
     "viewerSave": "Viewers can use segments but not create them",
-    "unsupported": "사용자 이름 필터는 아직 세그먼트로 저장할 수 없습니다. 먼저 다른 규칙을 추가하세요."
+    "unsupported": "필터를 세그먼트로 저장하기 전에 규칙을 하나 이상 완성하세요."
   },
   "select": {
     "select": "Select",

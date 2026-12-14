@@ -126,6 +126,9 @@ export const TAGS_FILTER_MAX = 10;
 /** meepzo-be's search floor: a `q` under 3 characters is not sent (it answers 400). */
 const SEARCH_MIN_CHARACTERS = 3;
 
+/** meepzo-be's longest username value (Instagram's handle limit, `SEGMENT_USERNAME_MAX_LENGTH`). */
+const USERNAME_MAX_CHARACTERS = 30;
+
 /** meepzo-be's lookbacks: a year for activity, 90 days for link clicks. */
 const LOOKBACK_MAX_DAYS = 365;
 const CLICK_LOOKBACK_MAX_DAYS = 90;
@@ -228,10 +231,12 @@ function engagementCondition(
         ],
       };
     case 'engAuto':
-      // REPLACE_WITH_API: "any automation" has no condition in meepzo-be yet.
-      return rule.automationId
-        ? { field: 'automation', automation_id: rule.automationId, state: 'ran' }
-        : null;
+      // `ran`: any stored run; no `automation_id` is any automation of the account.
+      return {
+        field: 'automation',
+        state: 'ran',
+        ...(rule.automationId ? { automation_id: rule.automationId } : {}),
+      };
     default:
       return null;
   }
@@ -269,8 +274,27 @@ function propertyCondition(
   return { ...base, operator: PROPERTY_OPERATORS[rule.operator], value };
 }
 
+/** A username rule's handle as meepzo-be reads it — trimmed, no leading `@` — or `null` when unsendable. */
+function usernameValue(rule: Extract<AudienceRule, { kind: 'username' }>): string | null {
+  const value = rule.value.trim().replace(/^@/, '');
+  return value.length > 0 && value.length <= USERNAME_MAX_CHARACTERS ? value : null;
+}
+
+/** A username rule as a `username` condition (`contains` or `is`), or `null` when empty. */
+export function usernameCondition(
+  rule: Extract<AudienceRule, { kind: 'username' }>,
+): Condition | null {
+  const value = usernameValue(rule);
+  if (value === null) return null;
+  return { field: 'username', match: rule.match === 'exact' ? 'is' : 'contains', value };
+}
+
 /** A rule's condition-tree item, for the rules only the tree can say. */
 export function conditionOf(rule: AudienceRule): Condition | null {
+  // The list's flat `username` filter only holds; an exact handle needs the tree.
+  if (rule.kind === 'username') {
+    return rule.match === 'exact' ? usernameCondition(rule) : null;
+  }
   if (isEngagementRule(rule)) return engagementCondition(rule);
   if (isPropertyRule(rule)) return propertyCondition(rule);
   return null;
@@ -284,6 +308,14 @@ function conditionsQuery(rules: readonly AudienceRule[]): Record<string, string>
     if (condition) items.push(condition);
   }
   return items.length > 0 ? { conditions: JSON.stringify({ op: 'and', items }) } : {};
+}
+
+/** A "contains" username rule as the list's `username` filter (an exact one is a condition). */
+function usernameQuery(
+  rule: Extract<AudienceRule, { kind: 'username' }>,
+): Record<string, string> {
+  const value = rule.match === 'contains' ? usernameValue(rule) : null;
+  return value === null ? {} : { username: value };
 }
 
 /** One rule as list query params; an incomplete rule (no tags) adds nothing. */
@@ -312,11 +344,8 @@ function ruleQuery(rule: AudienceRule, now: number): Record<string, string> {
       };
     case 'sourceAutomation':
       return rule.automationId ? { first_automation_id: rule.automationId } : {};
-    case 'username': {
-      // REPLACE_WITH_API: meepzo-be has no username filter; the search reads handles.
-      const value = rule.value.trim().replace(/^@/, '');
-      return value.length >= SEARCH_MIN_CHARACTERS ? { q: value } : {};
-    }
+    case 'username':
+      return usernameQuery(rule);
     case 'firstSeen':
       return {
         first_seen_from: new Date(now - Math.max(1, rule.days) * DAY_MS).toISOString(),
@@ -360,12 +389,7 @@ export function contactFilterQuery(
         values: [...new Set([...(tagsRule?.values ?? []), input.tag])],
       })
     : rules;
-  for (const rule of withUrlTag) {
-    const part = ruleQuery(rule, now);
-    // The search box wins over a username rule.
-    if (query.q && part.q) delete part.q;
-    Object.assign(query, part);
-  }
+  for (const rule of withUrlTag) Object.assign(query, ruleQuery(rule, now));
   Object.assign(query, conditionsQuery(withUrlTag));
   return query;
 }

@@ -102,6 +102,22 @@ describe('listAudienceSegments', () => {
     expect(segment?.rules[0]).toMatchObject({ days: 14, custom: true });
   });
 
+  it('reads username and any-automation conditions', async () => {
+    answer({
+      '/app/segments': [
+        segmentRow('seg_names', [
+          { field: 'username', match: 'is', value: 'nora.prints' },
+          { field: 'automation', state: 'ran' },
+        ]),
+      ],
+    });
+    const [segment] = await listAudienceSegments('cha_1');
+    expect(segment?.rules).toEqual([
+      { kind: 'username', match: 'exact', value: 'nora.prints' },
+      { kind: 'engAuto', days: 7, automationId: '', post: '' },
+    ]);
+  });
+
   it('leaves out a segment the filter cannot say', async () => {
     answer({
       '/app/segments': [
@@ -141,6 +157,7 @@ describe('saveAudienceSegment', () => {
           items: [
             { field: 'has_phone', value: true },
             { field: 'active', first_seen_within_days: 30 },
+            { field: 'username', match: 'contains', value: 'ana' },
           ],
         },
       },
@@ -154,7 +171,10 @@ describe('saveAudienceSegment', () => {
       saveAudienceSegment(
         'cha_1',
         'Names',
-        [{ kind: 'username', match: 'contains', value: 'ana' }],
+        [
+          { kind: 'username', match: 'contains', value: ' @ ' },
+          { kind: 'tags', match: 'any', values: [] },
+        ],
         'key_2',
       ),
     ).rejects.toThrow();

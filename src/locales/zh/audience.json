@@ -368,7 +368,7 @@
     "deleteBody": "The people stay in your audience. Draft broadcasts that use this segment will ask you to pick another audience.",
     "keep": "Keep",
     "viewerSave": "Viewers can use segments but not create them",
-    "unsupported": "用户名筛选暂时无法保存为分组。请先添加其他规则。"
+    "unsupported": "请先完成至少一条规则，再将筛选保存为分组。"
   },
   "select": {
     "select": "Select",

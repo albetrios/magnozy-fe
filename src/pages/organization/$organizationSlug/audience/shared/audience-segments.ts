@@ -23,6 +23,7 @@ import {
   conditionOf,
   type PropertyOperator,
   upsertRule,
+  usernameCondition,
   WHEN_PRESETS,
 } from './audience-filters.ts';
 
@@ -44,8 +45,7 @@ const DEFAULT_DAYS = 7;
 /**
  * One rule as a segment condition (`/app/segments` stores condition trees,
  * `serializeSegment`). The rules the contacts list reads as flat filters take
- * their condition twins here; `null` for an incomplete rule, and for the two
- * meepzo-be cannot say yet (a username, "any automation").
+ * their condition twins here; `null` for an incomplete rule.
  */
 function segmentCondition(rule: AudienceRule): Condition | null {
   switch (rule.kind) {
@@ -76,9 +76,8 @@ function segmentCondition(rule: AudienceRule): Condition | null {
         field: 'active',
         first_seen_within_days: Math.min(LOOKBACK_MAX_DAYS, Math.max(1, rule.days)),
       };
-    // REPLACE_WITH_API: meepzo-be has no username condition; a segment cannot keep it.
     case 'username':
-      return null;
+      return usernameCondition(rule);
     default:
       return conditionOf(rule);
   }
@@ -254,6 +253,30 @@ function commentedRule(condition: Record<string, unknown>): AudienceRule | null 
   });
 }
 
+/** An `automation` condition (`ran`, one automation or any) as a rule. */
+function automationRule(
+  condition: Record<string, unknown>,
+  context: RuleContext,
+): AudienceRule | null {
+  if (condition.state !== 'ran') return null;
+  // No `automation_id` is "any automation".
+  if (condition.automation_id === undefined)
+    return engagementRule('engAuto', DEFAULT_DAYS);
+  if (typeof condition.automation_id !== 'string') return null;
+  const id = condition.automation_id;
+  return engagementRule('engAuto', DEFAULT_DAYS, {
+    automationId: id,
+    automationName: automationName(context, id),
+  });
+}
+
+/** A `username` condition (`contains` or `is`) as a rule. */
+function usernameRule(condition: Record<string, unknown>): AudienceRule | null {
+  const { match, value } = condition;
+  if ((match !== 'contains' && match !== 'is') || typeof value !== 'string') return null;
+  return { kind: 'username', match: match === 'is' ? 'exact' : 'contains', value };
+}
+
 /** Named-field conditions as rules (`tags`, `came_in`, `automation`). */
 function namedRule(
   condition: Record<string, unknown>,
@@ -279,15 +302,8 @@ function namedRule(
       ...(name ? { automationName: name } : {}),
     };
   }
-  if (field === 'automation') {
-    if (condition.state !== 'ran' || typeof condition.automation_id !== 'string')
-      return null;
-    const id = condition.automation_id;
-    return engagementRule('engAuto', DEFAULT_DAYS, {
-      automationId: id,
-      automationName: automationName(context, id),
-    });
-  }
+  if (field === 'automation') return automationRule(condition, context);
+  if (field === 'username') return usernameRule(condition);
   return null;
 }
 
@@ -371,8 +387,8 @@ export async function listAudienceSegments(
 }
 
 /**
- * Saves the rules as a segment (`POST /app/segments`). Rules with no condition
- * (a username) are not kept; a filter of only those cannot be saved.
+ * Saves the rules as a segment (`POST /app/segments`). Incomplete rules (no tags,
+ * no automation, an empty value) are not kept; a filter of only those cannot be saved.
  */
 export async function saveAudienceSegment(
   accountId: string,

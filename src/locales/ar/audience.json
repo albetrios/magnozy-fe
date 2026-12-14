@@ -438,7 +438,7 @@
     "deleteBody": "The people stay in your audience. Draft broadcasts that use this segment will ask you to pick another audience.",
     "keep": "Keep",
     "viewerSave": "Viewers can use segments but not create them",
-    "unsupported": "لا يمكن حفظ فلتر اسم المستخدم كشريحة بعد. أضف قاعدة أخرى أولاً."
+    "unsupported": "أكمل قاعدة واحدة على الأقل قبل حفظ الفلتر كشريحة."
   },
   "select": {
     "select": "Select",

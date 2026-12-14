@@ -52,9 +52,9 @@ back as rules (one the filter cannot say is left out); their counts are
 
 ## Fixtures
 
-None left to wire: meepzo-be has no username filter and no "any automation"
-condition yet (`REPLACE_WITH_API` in `shared/audience-filters.ts` and
-`shared/audience-segments.ts`).
+None. A username rule reads meepzo-be's `username` list filter (contains) or the
+`username` condition (`is`), and "Any automation" is the `automation` condition
+without an `automation_id`; segments keep both.
 
 ## Test ids
 

@@ -52,6 +52,56 @@ describe('audience filters', () => {
     });
   });
 
+  it('filters a username that holds the value, without its @', () => {
+    expect(
+      contactFilterQuery(
+        { q: 'ana', tag: '' },
+        [{ kind: 'username', match: 'contains', value: ' @no ' }],
+        NOW,
+      ),
+    ).toEqual({ q: 'ana', username: 'no' });
+    expect(
+      contactFilterQuery(
+        { q: '', tag: '' },
+        [{ kind: 'username', match: 'contains', value: '@' }],
+        NOW,
+      ),
+    ).toEqual({});
+  });
+
+  it('sends an exact username as a condition', () => {
+    const query = contactFilterQuery(
+      { q: '', tag: '' },
+      [{ kind: 'username', match: 'exact', value: '@Nora.Prints' }],
+      NOW,
+    );
+    expect(query).toEqual({
+      conditions: JSON.stringify({
+        op: 'and',
+        items: [{ field: 'username', match: 'is', value: 'Nora.Prints' }],
+      }),
+    });
+  });
+
+  it('reads "any automation" as an automation condition without an id', () => {
+    const any = contactFilterQuery({ q: '', tag: '' }, [newRule('engAuto')], NOW);
+    expect(any).toEqual({
+      conditions: JSON.stringify({
+        op: 'and',
+        items: [{ field: 'automation', state: 'ran' }],
+      }),
+    });
+    const one = contactFilterQuery(
+      { q: '', tag: '' },
+      [{ kind: 'engAuto', days: 7, automationId: 'aut_1' }],
+      NOW,
+    );
+    expect(JSON.parse(one.conditions ?? '{}')).toEqual({
+      op: 'and',
+      items: [{ field: 'automation', state: 'ran', automation_id: 'aut_1' }],
+    });
+  });
+
   it('replaces a rule of the same kind', () => {
     const rules = upsertRule([newRule('email')], { kind: 'email', value: 'none' });
     expect(rules).toEqual([{ kind: 'email', value: 'none' }]);
