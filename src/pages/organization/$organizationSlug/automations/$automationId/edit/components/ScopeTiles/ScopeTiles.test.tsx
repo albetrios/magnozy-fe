@@ -21,7 +21,9 @@ describe('ScopeTiles', () => {
         testId={(value) => `tile-${value}`}
       />,
     );
-    expect(await screen.findByTestId('tile-any')).toBeChecked();
+    // The test id sits on the visible tile label; its radio holds the state.
+    const tile = (await screen.findByTestId('tile-any')) as HTMLLabelElement;
+    expect(tile.control).toBeChecked();
     fireEvent.click(screen.getByTestId('tile-next'));
     expect(onChange).toHaveBeenCalledWith('next');
   });

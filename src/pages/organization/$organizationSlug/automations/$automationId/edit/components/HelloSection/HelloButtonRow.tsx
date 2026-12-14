@@ -67,10 +67,10 @@ export function HelloButtonRow({
               value={action}
               checked={button.action === action}
               onChange={() => onChange({ ...button, action })}
-              data-testid={`builder-hello-action-${index}-${action}`}
               className="sr-only"
             />
             <label
+              data-testid={`builder-hello-action-${index}-${action}`}
               htmlFor={`${actionName}-${action}`}
               data-slot="pill"
               className={cn(

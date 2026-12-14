@@ -121,10 +121,10 @@ export function PostPicker({ value, onChange }: PostPickerProps) {
                 checked={picked}
                 aria-label={label}
                 onChange={() => onChange(item.id)}
-                data-testid={IDS.postTile(String(item.position))}
                 className="sr-only"
               />
               <label
+                data-testid={IDS.postTile(String(item.position))}
                 htmlFor={`${postName}-${item.id}`}
                 className={cn(
                   '[:focus-visible+&]:outline-ring [:focus-visible+&]:outline-2 [:focus-visible+&]:outline-offset-2',

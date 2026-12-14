@@ -79,6 +79,7 @@ export function GoalStep({ goal, onPick, onContinue }: GoalStepProps) {
           const on = goal === id;
           return (
             <label
+              data-testid={IDS.goal(id)}
               data-slot="button"
               key={id}
               className={cn(
@@ -97,7 +98,6 @@ export function GoalStep({ goal, onPick, onContinue }: GoalStepProps) {
                 checked={on}
                 tabIndex={on || (off && index === 0) ? 0 : -1}
                 data-goal={id}
-                data-testid={IDS.goal(id)}
                 onChange={() => onPick(id)}
                 className="peer sr-only"
               />

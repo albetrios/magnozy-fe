@@ -96,6 +96,7 @@ export function AccountRow({ account, ticked, onToggle }: AccountRowProps) {
   const sub = [account.displayName, followers].filter(Boolean).join(' · ');
   return (
     <label
+      data-testid={IDS.account(account.providerAccountId)}
       data-slot="account-row"
       className={cn(
         'bg-card has-[:focus-visible]:outline-link flex min-h-16 w-full items-center gap-3 rounded-2xl border-[1.5px] px-3.5 py-2.5 text-start has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2',
@@ -111,7 +112,6 @@ export function AccountRow({ account, ticked, onToggle }: AccountRowProps) {
         type="checkbox"
         checked={ticked || here}
         disabled={locked}
-        data-testid={IDS.account(account.providerAccountId)}
         onChange={onToggle}
         className="peer sr-only"
       />

@@ -56,10 +56,10 @@ export function ScopeTiles<V extends string>({
               checked={picked}
               disabled={disabled}
               onChange={() => onChange(tile.value)}
-              data-testid={testId(tile.value)}
               className="sr-only"
             />
             <label
+              data-testid={testId(tile.value)}
               htmlFor={`${name}-${tile.value}`}
               data-slot="scope-tile"
               className={cn(

@@ -27,9 +27,9 @@ describe('GoalStep', () => {
 
   it('marks the picked goal checked', async () => {
     renderWithProviders(<GoalStep goal="email" onPick={vi.fn()} onContinue={vi.fn()} />);
-    expect(await screen.findByTestId('onboarding-goal-email')).toBeChecked();
-    expect(screen.getByRole('radio', { name: /./, checked: true })).toBe(
-      screen.getByTestId('onboarding-goal-email'),
-    );
+    // The test id sits on the visible card label; its radio holds the state.
+    const card = (await screen.findByTestId('onboarding-goal-email')) as HTMLLabelElement;
+    expect(card.control).toBeChecked();
+    expect(screen.getByRole('radio', { name: /./, checked: true })).toBe(card.control);
   });
 });

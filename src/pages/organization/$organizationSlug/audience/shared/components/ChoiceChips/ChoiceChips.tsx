@@ -32,6 +32,7 @@ export function ChoiceChips<TValue extends string>({
         const on = choice.value === value;
         return (
           <label
+            data-testid={testIdPrefix ? `${testIdPrefix}-${choice.value}` : undefined}
             key={choice.value}
             data-slot="pill"
             className={cn(
@@ -50,7 +51,6 @@ export function ChoiceChips<TValue extends string>({
               name={name}
               value={choice.value}
               checked={on}
-              data-testid={testIdPrefix ? `${testIdPrefix}-${choice.value}` : undefined}
               onChange={() => onChange(choice.value)}
               className="sr-only"
             />

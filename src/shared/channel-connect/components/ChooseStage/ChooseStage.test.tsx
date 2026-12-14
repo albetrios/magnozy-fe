@@ -24,7 +24,9 @@ describe('ChooseStage', () => {
         onShareMore={vi.fn()}
       />,
     );
-    expect(await screen.findByTestId('connect-account-3')).toBeDisabled();
+    // The test id sits on the visible row label; its checkbox holds the state.
+    const locked = (await screen.findByTestId('connect-account-3')) as HTMLLabelElement;
+    expect(locked.control).toBeDisabled();
     fireEvent.click(screen.getByTestId('connect-account-2'));
     fireEvent.click(screen.getByTestId('connect-add'));
     expect(onAdd).toHaveBeenCalledWith(['1']);
