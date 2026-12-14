@@ -67,6 +67,7 @@ const ACCOUNT: AccountDetail = {
   connectionStatusOfBusiness: 'active',
   isPaused: false,
   connectedAt: '2026-01-01T00:00:00.000Z',
+  lastSyncedAt: null,
   markSeen: true,
   handOver: true,
   quietHours: false,
@@ -145,6 +146,21 @@ describe('ConnectedAccountDetail', () => {
     expect(screen.getByRole('switch', { name: copy(D.markSeen) })).toBeChecked();
     expect(screen.getByTestId('connected-detail-danger')).toBeInTheDocument();
     expect(await axe(container)).toHaveNoViolations();
+  });
+
+  it('says when the profile last synced, not when it was connected', () => {
+    useAccountDetailMock.mockReturnValue(
+      detailResult({
+        data: {
+          ...ACCOUNT,
+          lastSyncedAt: new Date(Date.now() - 5 * 60_000).toISOString(),
+        },
+      }),
+    );
+    render(<ConnectedAccountDetail id="acc_1" renderHeader={renderHeader} />);
+    expect(screen.getByTestId('connected-detail-status')).toHaveTextContent(
+      /Synced 5m ago/,
+    );
   });
 
   it('writes one "@" when the handle already carries it', () => {

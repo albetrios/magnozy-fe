@@ -113,6 +113,7 @@ describe('connected-accounts-api', () => {
         instagram: {
           username: 'nora.prints',
           followers_count: 880,
+          profile_synced_at: '2026-12-10T08:00:00.000Z',
           settings: {
             is_mark_seen_after_reply_enabled: false,
             is_hand_over_enabled: false,
@@ -123,6 +124,7 @@ describe('connected-accounts-api', () => {
     });
     const detail = await getAccount('cha_1');
     expect(detail.handle).toBe('nora.prints');
+    expect(detail.lastSyncedAt).toBe('2026-12-10T08:00:00.000Z');
     expect(detail.markSeen).toBe(false);
     expect(detail.handOver).toBe(false);
     expect(detail.quietHours).toBe(true);
@@ -141,6 +143,7 @@ describe('connected-accounts-api', () => {
       },
     });
     const detail = await getAccount('cha_1');
+    expect(detail.lastSyncedAt).toBeNull();
     expect(detail.handOver).toBe(true);
     expect(detail.quietHours).toBe(false);
   });

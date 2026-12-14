@@ -180,15 +180,16 @@ function useStatusLook(account: AccountDetail): StatusLook {
   if (account.isPaused) {
     return { title: t(D.pausedTitle), sub: t(D.pausedSub), tag: null, bad };
   }
+  // The profile's last sync (`instagram.profile_synced_at`); an account not synced yet was
+  // last read from Instagram when it was connected.
+  const ago = formatAgo(account.lastSyncedAt ?? account.connectedAt, formatNumber);
   return {
     title: t(D.okTitle),
-    // REPLACE_WITH_API: a `last_synced_at` on GET /api/v1/app/social/channel-accounts/:id —
-    // meepzo-be has none, so the connection time stands in for the last sync.
     sub:
       counts?.total == null
-        ? t(D.okSub, { ago: formatAgo(account.connectedAt, formatNumber) })
+        ? t(D.okSub, { ago })
         : t(D.okSubLive, {
-            ago: formatAgo(account.connectedAt, formatNumber),
+            ago,
             live: formatNumber(counts.live),
             total: formatNumber(counts.total),
           }),

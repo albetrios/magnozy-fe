@@ -51,6 +51,8 @@ const accountWire = z.object({
       username: z.string().nullable(),
       followers_count: z.number(),
       profile_picture_url: z.string().nullable().optional(),
+      /** When meepzo-be last refreshed the profile from Instagram; `null` before the first sync. */
+      profile_synced_at: z.string().nullable().optional(),
       settings: z
         .object({
           is_mark_seen_after_reply_enabled: z.boolean(),
@@ -125,6 +127,8 @@ export interface AccountDetail {
   connectionStatusOfBusiness: string;
   isPaused: boolean;
   connectedAt: string;
+  /** When the Instagram profile was last synced; `null` before the first sync. */
+  lastSyncedAt: string | null;
   markSeen: boolean;
   handOver: boolean;
   quietHours: boolean;
@@ -181,6 +185,18 @@ export async function listBusinesses(): Promise<MetaBusiness[]> {
     }));
 }
 
+/** The account detail's reply switches, defaulted when the Instagram part or its settings are missing. */
+function replySettingsOf(
+  instagram: z.output<typeof accountWire>['instagram'],
+): Pick<AccountDetail, 'markSeen' | 'handOver' | 'quietHours'> {
+  const settings = instagram?.settings;
+  return {
+    markSeen: settings?.is_mark_seen_after_reply_enabled ?? true,
+    handOver: settings?.is_hand_over_enabled ?? true,
+    quietHours: settings?.is_quiet_hours_enabled ?? false,
+  };
+}
+
 /** One account with its Instagram part and settings. */
 export async function getAccount(id: string): Promise<AccountDetail> {
   const res = await apiClient.get<unknown>(
@@ -197,9 +213,8 @@ export async function getAccount(id: string): Promise<AccountDetail> {
     connectionStatusOfBusiness: row.channel_connection.status,
     isPaused: row.is_paused,
     connectedAt: row.connected_at,
-    markSeen: row.instagram?.settings?.is_mark_seen_after_reply_enabled ?? true,
-    handOver: row.instagram?.settings?.is_hand_over_enabled ?? true,
-    quietHours: row.instagram?.settings?.is_quiet_hours_enabled ?? false,
+    lastSyncedAt: row.instagram?.profile_synced_at ?? null,
+    ...replySettingsOf(row.instagram),
   };
 }
 
