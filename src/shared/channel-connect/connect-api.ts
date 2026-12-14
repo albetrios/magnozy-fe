@@ -9,13 +9,13 @@ export interface SharedAccount {
   pictureUrl: string | null;
   state: 'connected_here' | 'connected_elsewhere' | 'free';
   /**
-   * What the row's sub line and pill show when known (connect-instagram.md › Data display).
-   * meepzo-be's callback does not answer these yet (REPLACE_WITH_API: POST
-   * /api/v1/app/social/channel-connections/meta/callback → `accounts[].account_type`,
-   * `name`, `followers_count`); rows without them show the handle and reason only.
+   * What the row's pill shows when known (connect-instagram.md › Data display). Meta serves
+   * no account type for this login, so the callback leaves it out and rows show no pill.
    */
   accountType?: 'business' | 'creator' | 'personal';
+  /** The account's display name from Meta's login read; `null` when Meta leaves it out. */
   displayName?: string | null;
+  /** The account's follower count from Meta's login read; `null` when Meta leaves it out. */
   followers?: number | null;
 }
 
@@ -26,11 +26,14 @@ export interface ConnectResult {
   accounts: SharedAccount[];
   reconnectedCount: number;
   /**
-   * The Meta business the login connected to and whether insights were allowed — the
-   * "Connected to {business}" summary. Not in the callback's answer yet (REPLACE_WITH_API:
-   * `channel_connection.business_name`, `granted_permissions`); `undefined` hides them.
+   * The Meta business the login connected to — the "Connected to {business}" summary;
+   * `null` until Meta has answered its name.
    */
   businessName?: string | null;
+  /**
+   * Whether insights were allowed. The callback does not say (it has no granted-permissions
+   * answer), so it stays `undefined` and the summary hides the row.
+   */
   insightsAllowed?: boolean;
 }
 
@@ -80,11 +83,14 @@ export async function finishConnect(body: MetaReturn): Promise<ConnectResult> {
               username: account.username ?? null,
               pictureUrl: account.profile_picture_url ?? null,
               state: account.state ?? 'free',
+              displayName: account.name ?? null,
+              followers: account.followers_count ?? null,
             },
           ]
         : [],
     ),
     reconnectedCount: data.reconnected_account_ids?.length ?? 0,
+    businessName: data.channel_connection?.business_name ?? null,
   };
 }
 
