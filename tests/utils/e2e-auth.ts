@@ -475,11 +475,10 @@ export async function createTeamOrgAndOpenHome(
 ): Promise<{ slug: string; name: string }> {
   const { slug, name } = await createTeamOrgViaApi(page, opts);
   await navigateInApp(page, `/organization/${slug}`);
+  // A URL predicate, not a RegExp built from the slug (semgrep detect-non-literal-regexp).
   await expect(page).toHaveURL(
-    new RegExp(`/organization/${slug}/automations(?:[?#]|$)`),
-    {
-      timeout: 15000,
-    },
+    (url) => url.pathname === `/organization/${slug}/automations`,
+    { timeout: 15000 },
   );
   await expect(page.getByTestId('automations-page')).toBeVisible({ timeout: 15000 });
   return { slug, name };
