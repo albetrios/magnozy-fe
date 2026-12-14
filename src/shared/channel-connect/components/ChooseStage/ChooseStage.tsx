@@ -192,10 +192,9 @@ export function ChooseStage({
               </button>
             ) : null}
           </div>
-          <div
-            role="group"
+          <fieldset
             aria-label={t(KEYS.choose.groupAria)}
-            className="flex flex-col gap-2"
+            className="m-0 flex min-w-0 flex-col gap-2 border-0 p-0"
           >
             {accounts.map((account) => (
               <AccountRow
@@ -205,15 +204,15 @@ export function ChooseStage({
                 onToggle={() => toggle(account.providerAccountId)}
               />
             ))}
-          </div>
+          </fieldset>
         </div>
       ) : null}
       {/* Opaque to the sheet's bottom edge: the list scrolls under it, never below it. */}
       <div data-slot="choose-footer" className={chooseFooterClass(empty)}>
         {count > PICK_MAX ? (
-          <p role="status" className="text-muted-foreground basis-full text-[0.8125rem]">
+          <output className="text-muted-foreground block basis-full text-[0.8125rem]">
             {t(KEYS.choose.over, { count, rest: count - PICK_MAX })}
-          </p>
+          </output>
         ) : null}
         <FooterSummary empty={empty} count={count} />
         {empty ? (

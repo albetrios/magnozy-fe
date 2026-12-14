@@ -47,7 +47,7 @@ const ACCESS = [
   { id: 'read', ok: true },
   { id: 'send', ok: true },
   { id: 'post', ok: false },
-  { id: 'password', ok: false },
+  { id: 'credentials', ok: false },
 ] as const;
 
 /**

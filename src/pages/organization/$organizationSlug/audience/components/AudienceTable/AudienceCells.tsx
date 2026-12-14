@@ -92,8 +92,6 @@ function ReachTile({
 }) {
   return (
     <span
-      role="img"
-      aria-label={label}
       className={cn(
         // Prototype `data-fw-audmico`: a 26px square at 9px radius (rounded-sm, not the
         // 12px rounded-md that reads as a disc), a 1.5px hairline when not shared.
@@ -102,6 +100,7 @@ function ReachTile({
       )}
     >
       <Icon aria-hidden className="size-3.5" />
+      <span className="sr-only">{label}</span>
       {shared ? null : (
         <span aria-hidden className="bg-muted-foreground absolute h-px w-5 -rotate-45" />
       )}

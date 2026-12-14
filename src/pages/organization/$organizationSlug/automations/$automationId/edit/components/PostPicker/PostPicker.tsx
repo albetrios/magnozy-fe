@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { Fragment, useId, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
 import { cn } from '@/lib/utils.ts';
@@ -48,6 +48,8 @@ export function PostPicker({ value, onChange }: PostPickerProps) {
   const { t } = useTranslation(BUILDER_NS);
   const accountId = useChannelAccounts().current?.id ?? null;
   const [filter, setFilter] = useState<Filter>('all');
+  const filterName = useId();
+  const postName = useId();
   const query = useAppQuery({
     queryKey: ['automations', 'media', accountId],
     queryFn: () => listPickableMedia(accountId ?? ''),
@@ -73,23 +75,31 @@ export function PostPicker({ value, onChange }: PostPickerProps) {
         className="flex flex-wrap gap-1.5"
       >
         {FILTERS.map(({ value: option, key, icon: Icon }) => (
-          <button
-            key={option}
-            type="button"
-            role="radio"
-            aria-checked={filter === option}
-            data-slot="pill"
-            onClick={() => setFilter(option)}
-            className={cn(
-              'inline-flex items-center gap-1.5 rounded-full border px-3 py-1 text-[0.8125rem] font-semibold',
-              filter === option
-                ? 'bg-primary text-primary-foreground border-primary'
-                : 'hover:bg-muted',
-            )}
-          >
-            {Icon ? <Icon aria-hidden className="size-3.5" /> : null}
-            {t(key)}
-          </button>
+          <Fragment key={option}>
+            <input
+              id={`${filterName}-${option}`}
+              type="radio"
+              name={filterName}
+              value={option}
+              checked={filter === option}
+              onChange={() => setFilter(option)}
+              className="sr-only"
+            />
+            <label
+              htmlFor={`${filterName}-${option}`}
+              data-slot="pill"
+              className={cn(
+                '[:focus-visible+&]:outline-ring [:focus-visible+&]:outline-2 [:focus-visible+&]:outline-offset-2',
+                'relative inline-flex cursor-pointer items-center gap-1.5 rounded-full border px-3 py-1 text-[0.8125rem] font-semibold',
+                filter === option
+                  ? 'bg-primary text-primary-foreground border-primary'
+                  : 'hover:bg-muted',
+              )}
+            >
+              {Icon ? <Icon aria-hidden className="size-3.5" /> : null}
+              {t(key)}
+            </label>
+          </Fragment>
         ))}
       </div>
       <div
@@ -102,32 +112,41 @@ export function PostPicker({ value, onChange }: PostPickerProps) {
           const picked = item.id === value;
           const label = t(mediaLabelKey(item), { n: item.position });
           return (
-            <button
-              key={item.id}
-              type="button"
-              role="radio"
-              aria-checked={picked}
-              aria-label={label}
-              data-testid={IDS.postTile(String(item.position))}
-              onClick={() => onChange(item.id)}
-              className={cn(
-                'text-background relative flex aspect-square flex-col justify-between rounded-xl bg-linear-to-br p-1.5 text-start',
-                tileGradient(index),
-                picked && 'ring-primary ring-offset-card ring-2 ring-offset-2',
-              )}
-            >
-              <Icon aria-hidden className="size-3.5" />
-              <span className="font-mono text-[0.625rem]">{label}</span>
-              {picked ? (
-                <span
-                  aria-hidden
-                  data-slot="pill"
-                  className="bg-primary text-primary-foreground absolute end-1 top-1 flex size-5 items-center justify-center rounded-full"
-                >
-                  <Check className="size-3" />
-                </span>
-              ) : null}
-            </button>
+            <Fragment key={item.id}>
+              <input
+                id={`${postName}-${item.id}`}
+                type="radio"
+                name={postName}
+                value={item.id}
+                checked={picked}
+                aria-label={label}
+                onChange={() => onChange(item.id)}
+                data-testid={IDS.postTile(String(item.position))}
+                className="sr-only"
+              />
+              <label
+                htmlFor={`${postName}-${item.id}`}
+                className={cn(
+                  '[:focus-visible+&]:outline-ring [:focus-visible+&]:outline-2 [:focus-visible+&]:outline-offset-2',
+                  'text-background relative flex aspect-square cursor-pointer flex-col justify-between rounded-xl bg-linear-to-br p-1.5 text-start',
+                  tileGradient(index),
+                  picked && 'ring-primary ring-offset-card ring-2 ring-offset-2',
+                )}
+              >
+                {/* The check badge leads: it is absolute, so the order does not move it. */}
+                {picked ? (
+                  <span
+                    aria-hidden
+                    data-slot="pill"
+                    className="bg-primary text-primary-foreground absolute end-1 top-1 flex size-5 items-center justify-center rounded-full"
+                  >
+                    <Check className="size-3" />
+                  </span>
+                ) : null}
+                <Icon aria-hidden className="size-3.5" />
+                <span className="font-mono text-[0.625rem]">{label}</span>
+              </label>
+            </Fragment>
           );
         })}
       </div>

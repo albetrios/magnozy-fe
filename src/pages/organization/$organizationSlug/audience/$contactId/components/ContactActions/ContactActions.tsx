@@ -31,6 +31,7 @@ export function ContactActions({
 }) {
   const { t } = useTranslation(AUDIENCE_NS);
   const [confirming, setConfirming] = useState(false);
+  const showNoChatToast = () => notify.info(t(KEYS.actions.noChatToast, { handle }));
   return (
     <div className="flex flex-wrap items-center gap-2">
       <Button
@@ -39,10 +40,7 @@ export function ContactActions({
         aria-disabled={!hasChat || undefined}
         data-testid={CONTACT_TEST_IDS.openChat}
         className={hasChat ? undefined : 'text-muted-foreground'}
-        onClick={() => {
-          if (hasChat) onOpenChat();
-          else notify.info(t(KEYS.actions.noChatToast, { handle }));
-        }}
+        onClick={hasChat ? onOpenChat : showNoChatToast}
       >
         <Inbox aria-hidden />
         {t(hasChat ? KEYS.actions.openChat : KEYS.actions.noChat)}

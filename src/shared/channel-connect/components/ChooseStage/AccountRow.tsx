@@ -95,22 +95,26 @@ export function AccountRow({ account, ticked, onToggle }: AccountRowProps) {
         });
   const sub = [account.displayName, followers].filter(Boolean).join(' · ');
   return (
-    <button
-      type="button"
-      role="checkbox"
-      aria-checked={ticked || here}
-      aria-disabled={locked}
-      disabled={locked}
-      data-testid={IDS.account(account.providerAccountId)}
+    <label
       data-slot="account-row"
-      onClick={onToggle}
       className={cn(
-        'bg-card focus-visible:outline-link flex min-h-16 w-full items-center gap-3 rounded-2xl border-[1.5px] px-3.5 py-2.5 text-start focus-visible:outline-2 focus-visible:outline-offset-2',
-        !locked && 'hover:border-primary',
+        'bg-card has-[:focus-visible]:outline-link flex min-h-16 w-full items-center gap-3 rounded-2xl border-[1.5px] px-3.5 py-2.5 text-start has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2',
+        !locked && 'hover:border-primary cursor-pointer',
         ticked && 'border-primary bg-tone-lavender/40',
         locked && 'bg-muted/70 cursor-default border-dashed',
       )}
     >
+      {/* The native checkbox holds the state; the label around it is the visual row.
+          (This comment leads the label on purpose: jsx-a11y 6.10's
+          label-has-associated-control crashes on a label whose first child is an element.) */}
+      <input
+        type="checkbox"
+        checked={ticked || here}
+        disabled={locked}
+        data-testid={IDS.account(account.providerAccountId)}
+        onChange={onToggle}
+        className="peer sr-only"
+      />
       <AccountAvatar handle={handle} muted={elsewhere} />
       <span className="min-w-0 flex-1">
         <span className="flex flex-wrap items-center gap-x-1.5 gap-y-0.5">
@@ -150,6 +154,6 @@ export function AccountRow({ account, ticked, onToggle }: AccountRowProps) {
       >
         {ticked || here ? <Check className="size-3.5" /> : null}
       </span>
-    </button>
+    </label>
   );
 }

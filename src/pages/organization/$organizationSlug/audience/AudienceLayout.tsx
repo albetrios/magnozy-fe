@@ -184,12 +184,12 @@ export function AudienceLayout() {
   const account = useChannelAccounts();
   const accountId = account.current?.id ?? null;
 
-  const [rules, setRulesState] = useState<AudienceRule[]>([]);
+  const [rules, setRules] = useState<AudienceRule[]>([]);
   // The "last N days" rule counts back from when the rules last changed, so
   // the query (and its cache key) holds still between renders.
   const [anchor, setAnchor] = useState(() => Date.now());
-  const setRules = useCallback((next: AudienceRule[]) => {
-    setRulesState(next);
+  const applyRules = useCallback((next: AudienceRule[]) => {
+    setRules(next);
     setAnchor(Date.now());
   }, []);
   const [filterOpen, setFilterOpen] = useState(false);
@@ -247,7 +247,7 @@ export function AudienceLayout() {
     });
   };
   const clearFilters = () => {
-    setRules([]);
+    applyRules([]);
     setSearch({ q: '', tag: '' });
   };
   const countLabel = countLabelOf(
@@ -318,7 +318,7 @@ export function AudienceLayout() {
               accountId={accountId}
               search={search}
               rules={rules}
-              onRulesChange={setRules}
+              onRulesChange={applyRules}
               anchor={anchor}
               canWrite={canWrite}
               saveOpen={savingSegment}
@@ -331,7 +331,7 @@ export function AudienceLayout() {
               tags={tags}
               properties={properties}
               automations={automations}
-              onRulesChange={setRules}
+              onRulesChange={applyRules}
               open={filterOpen}
               onOpenChange={setFilterOpen}
               editing={editing}
@@ -367,8 +367,8 @@ export function AudienceLayout() {
             setEditing(kind);
             setFilterOpen(true);
           }}
-          onRemove={(kind) => setRules(rules.filter((rule) => rule.kind !== kind))}
-          onClear={() => setRules([])}
+          onRemove={(kind) => applyRules(rules.filter((rule) => rule.kind !== kind))}
+          onClear={() => applyRules([])}
           onSaveSegment={
             canWrite && !matchesSegment ? () => setSavingSegment(true) : undefined
           }

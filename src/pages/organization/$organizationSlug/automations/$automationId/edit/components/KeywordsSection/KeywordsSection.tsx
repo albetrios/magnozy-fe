@@ -95,19 +95,18 @@ function TryIt({ keywords }: { keywords: readonly string[] }) {
         />
       </div>
       {said.trim() ? (
-        <p
+        <output
           id={resultId}
-          role="status"
           data-testid={IDS.tryResult}
           className={cn(
-            'ps-8 text-[0.78125rem] font-semibold',
+            'block ps-8 text-[0.78125rem] font-semibold',
             match ? 'text-success' : 'text-muted-foreground',
           )}
         >
           {match
             ? t(KEYS.keywords.tryMatch, { word: match })
             : t(KEYS.keywords.tryNoMatch)}
-        </p>
+        </output>
       ) : null}
     </div>
   );

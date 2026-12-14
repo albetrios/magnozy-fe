@@ -1,5 +1,4 @@
-import type * as React from 'react';
-import { createContext, type ReactNode, use, useState } from 'react';
+import { type ComponentProps, createContext, type ReactNode, use, useState } from 'react';
 
 import { cn } from '@/lib/utils.ts';
 import {
@@ -87,7 +86,7 @@ function ResponsiveDrawerContent({
   onOpenAutoFocus,
   onCloseAutoFocus,
   ...props
-}: Omit<React.ComponentProps<'div'>, 'ref'> &
+}: Omit<ComponentProps<'div'>, 'ref'> &
   OverlayAutoFocusHandlers & {
     /** The drawer's × name (desktop); the phone sheet closes by drag or Esc. */
     closeLabel?: string;
@@ -138,7 +137,7 @@ function ResponsiveDrawerContent({
   );
 }
 
-function ResponsiveDrawerHeader({ className, ...props }: React.ComponentProps<'div'>) {
+function ResponsiveDrawerHeader({ className, ...props }: ComponentProps<'div'>) {
   const frame = use(ResponsiveDrawerFrame);
   if (frame === 'sheet') return <BottomSheetHeader className={className} {...props} />;
   return (
@@ -153,7 +152,7 @@ function ResponsiveDrawerHeader({ className, ...props }: React.ComponentProps<'d
   );
 }
 
-function ResponsiveDrawerTitle({ className, ...props }: React.ComponentProps<'h2'>) {
+function ResponsiveDrawerTitle({ className, ...props }: ComponentProps<'h2'>) {
   const frame = use(ResponsiveDrawerFrame);
   if (frame === 'sheet') return <BottomSheetTitle className={className} {...props} />;
   return (
@@ -167,7 +166,7 @@ function ResponsiveDrawerTitle({ className, ...props }: React.ComponentProps<'h2
   );
 }
 
-function ResponsiveDrawerBody({ className, ...props }: React.ComponentProps<'div'>) {
+function ResponsiveDrawerBody({ className, ...props }: ComponentProps<'div'>) {
   const frame = use(ResponsiveDrawerFrame);
   if (frame === 'sheet') return <BottomSheetBody className={className} {...props} />;
   return (
@@ -179,7 +178,7 @@ function ResponsiveDrawerBody({ className, ...props }: React.ComponentProps<'div
   );
 }
 
-function ResponsiveDrawerFooter({ className, ...props }: React.ComponentProps<'div'>) {
+function ResponsiveDrawerFooter({ className, ...props }: ComponentProps<'div'>) {
   const frame = use(ResponsiveDrawerFrame);
   if (frame === 'sheet') return <BottomSheetFooter className={className} {...props} />;
   return (

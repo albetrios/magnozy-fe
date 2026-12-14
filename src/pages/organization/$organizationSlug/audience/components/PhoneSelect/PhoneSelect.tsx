@@ -150,8 +150,7 @@ export function PhoneSelectBar({
   const none = count === 0;
   const all = total > 0 && count === total;
   return (
-    <div
-      role="region"
+    <section
       aria-label={t(AUDIENCE_KEYS.select.barLabel)}
       data-hide-dock
       data-testid={AUDIENCE_TEST_IDS.selectBar}
@@ -208,6 +207,6 @@ export function PhoneSelectBar({
           />
         ) : null}
       </div>
-    </div>
+    </section>
   );
 }

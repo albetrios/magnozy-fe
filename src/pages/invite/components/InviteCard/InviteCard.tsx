@@ -266,7 +266,7 @@ export function InviteCard({
   let content: ReactNode;
   if (view === 'loading') {
     content = (
-      <div role="status" className="flex flex-col items-center py-6">
+      <output className="flex flex-col items-center py-6">
         <Spinner
           data-testid={ACCEPT_INVITE_TEST_IDS.loading}
           className="text-ring size-11.5"
@@ -274,7 +274,7 @@ export function InviteCard({
         <p className="text-muted-foreground mt-5 text-[0.9375rem]">
           {t(AUTH_KEYS.invite.loading)}
         </p>
-      </div>
+      </output>
     );
   } else if (view === 'valid' && preview) {
     content = <ValidContent preview={preview} pending={pending} actions={actions} />;

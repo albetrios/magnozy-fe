@@ -14,9 +14,19 @@ import type { SettingsSection } from './settings-sections.ts';
 export type SettingsNavCountSection =
   'sessions' | 'notifications' | 'members' | 'api-keys';
 
-/** A whole list's length, or nothing while it is unread or longer than its first page. */
-function listCount(rows: readonly unknown[] | undefined, more = false): string {
-  return rows && !more ? String(rows.length) : '';
+/** A whole list's length, or nothing while it is unread. */
+function listCount(rows: readonly unknown[] | undefined): string {
+  return rows ? String(rows.length) : '';
+}
+
+/** A paged list's length, or nothing while its first page is unread or more pages follow. */
+function pagedListCount(list: {
+  firstPage: unknown;
+  rows: readonly unknown[];
+  hasNextPage: boolean;
+}): string {
+  if (!list.firstPage || list.hasNextPage) return '';
+  return String(list.rows.length);
 }
 
 /**
@@ -40,15 +50,12 @@ export function useSettingsNavCounts(
   const on = kinds.data
     ? EMAIL_ROWS.filter((row) => rowState(kinds.data, row).enabled).length
     : null;
-  const memberCount = listCount(
-    members.firstPage ? members.rows : undefined,
-    members.hasNextPage,
-  );
+  const memberCount = pagedListCount(members);
   return {
     sessions: listCount(sessions.data),
     notifications:
       on === null ? '' : t(SETTINGS_KEYS.nav.values.notificationsOn, { count: on }),
     members: visible.has('members') ? memberCount : '',
-    'api-keys': listCount(keys.firstPage ? keys.rows : undefined, keys.hasNextPage),
+    'api-keys': pagedListCount(keys),
   };
 }

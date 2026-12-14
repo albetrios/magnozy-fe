@@ -63,7 +63,7 @@ describe('BroadcastCard', () => {
       status: 'sending',
       numbers: { matched: 10, sent: 5, skipped: 0, failed: 0, replies: 0, taps: 0 },
     });
-    expect(screen.getByRole('progressbar')).toHaveAttribute('aria-valuenow', '50');
+    expect(screen.getByText('5 of 10 sent')).toBeInTheDocument();
   });
 
   it('gives viewers no actions', () => {

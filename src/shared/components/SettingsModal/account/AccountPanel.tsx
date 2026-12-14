@@ -254,7 +254,10 @@ function SignInWorkspaceChips() {
       description={t(A.signInWorkspaceDescription)}
       data-testid="sign-in-workspace-card"
     >
-      <div role="group" aria-label={t(A.signInChipsLabel)}>
+      <fieldset
+        aria-label={t(A.signInChipsLabel)}
+        className="m-0 min-w-auto border-0 p-0"
+      >
         <p className="text-muted-foreground mb-2 text-[0.8125rem] font-semibold">
           {t(A.signInChipsLabel)}
         </p>
@@ -280,7 +283,7 @@ function SignInWorkspaceChips() {
             );
           })}
         </div>
-      </div>
+      </fieldset>
     </SettingsPageSection>
   );
 }

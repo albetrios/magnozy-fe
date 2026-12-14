@@ -79,11 +79,10 @@ function ThemeRow() {
     <div className="text-body text-muted-foreground mt-1 flex min-h-11 items-center gap-2.5 px-3 font-semibold">
       <Moon className="size-4.5 flex-none" aria-hidden />
       <span className="flex-1">{t(keys.theme)}</span>
-      <div
-        role="group"
+      <fieldset
         aria-label={t(keys.theme)}
         data-slot="pill"
-        className="bg-muted flex flex-none items-center gap-0.5 rounded-full border p-1"
+        className="bg-muted m-0 flex min-w-0 flex-none items-center gap-0.5 rounded-full border p-1"
       >
         {options.map((option) => (
           <button
@@ -107,7 +106,7 @@ function ThemeRow() {
             <option.icon className="size-4" aria-hidden />
           </button>
         ))}
-      </div>
+      </fieldset>
     </div>
   );
 }
@@ -146,7 +145,8 @@ export function YouMenu() {
   const user = useAuthStore((state) => state.user);
   const [open, setOpen] = useState(false);
   const desktop = useMediaQuery(MEDIA_QUERIES.desktop);
-  const name = user?.name || user?.email || t(LAYOUT_KEYS.app.userFallback);
+  // The first non-empty of name and email ('' falls through too), else the fallback.
+  const name = [user?.name, user?.email].find(Boolean) ?? t(LAYOUT_KEYS.app.userFallback);
   // The email line, unless the name already is the email (no display name yet).
   const email = user?.email && user.email !== name ? user.email : null;
   // One letter, as the design draws it (H:6684): the first of the initials.

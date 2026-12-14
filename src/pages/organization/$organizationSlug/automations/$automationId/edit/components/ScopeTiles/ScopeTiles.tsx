@@ -1,3 +1,5 @@
+import { Fragment, useId } from 'react';
+
 import { cn } from '@/lib/utils.ts';
 import { Check } from '@/shared/icons/index.ts';
 
@@ -34,6 +36,7 @@ export function ScopeTiles<V extends string>({
   disabled,
   testId,
 }: ScopeTilesProps<V>) {
+  const name = useId();
   return (
     <div
       role="radiogroup"
@@ -44,35 +47,45 @@ export function ScopeTiles<V extends string>({
         const picked = tile.value === value;
         const Icon = tile.icon;
         return (
-          <button
-            key={tile.value}
-            type="button"
-            role="radio"
-            aria-checked={picked}
-            disabled={disabled}
-            data-testid={testId(tile.value)}
-            data-slot="scope-tile"
-            onClick={() => onChange(tile.value)}
-            className={cn(
-              // Below 640 the tiles share the row (the prototype fits all four), never clip the last.
-              'bg-card relative flex min-h-16 min-w-16 flex-none flex-col items-center justify-center gap-1.5 rounded-xl border-[1.5px] px-2.5 py-2.5 text-center text-[0.71875rem] font-semibold transition-colors max-sm:min-w-0 max-sm:flex-1 max-sm:px-1',
-              picked
-                ? 'border-primary bg-tone-lavender/60 border-2'
-                : 'hover:border-foreground',
-            )}
-          >
-            <Icon aria-hidden className="size-4" />
-            {tile.label}
-            {picked ? (
-              <span
-                aria-hidden
-                data-slot="pill"
-                className="bg-primary text-primary-foreground absolute -end-1 -top-1 flex size-4.5 items-center justify-center rounded-full"
-              >
-                <Check className="size-3" />
-              </span>
-            ) : null}
-          </button>
+          <Fragment key={tile.value}>
+            <input
+              id={`${name}-${tile.value}`}
+              type="radio"
+              name={name}
+              value={tile.value}
+              checked={picked}
+              disabled={disabled}
+              onChange={() => onChange(tile.value)}
+              data-testid={testId(tile.value)}
+              className="sr-only"
+            />
+            <label
+              htmlFor={`${name}-${tile.value}`}
+              data-slot="scope-tile"
+              className={cn(
+                '[:focus-visible+&]:outline-ring [:focus-visible+&]:outline-2 [:focus-visible+&]:outline-offset-2',
+                disabled ? undefined : 'cursor-pointer',
+                // Below 640 the tiles share the row (the prototype fits all four), never clip the last.
+                'bg-card relative flex min-h-16 min-w-16 flex-none flex-col items-center justify-center gap-1.5 rounded-xl border-[1.5px] px-2.5 py-2.5 text-center text-[0.71875rem] font-semibold transition-colors max-sm:min-w-0 max-sm:flex-1 max-sm:px-1',
+                picked
+                  ? 'border-primary bg-tone-lavender/60 border-2'
+                  : 'hover:border-foreground',
+              )}
+            >
+              {/* The check badge leads: it is absolute, so the order does not move it. */}
+              {picked ? (
+                <span
+                  aria-hidden
+                  data-slot="pill"
+                  className="bg-primary text-primary-foreground absolute -end-1 -top-1 flex size-4.5 items-center justify-center rounded-full"
+                >
+                  <Check className="size-3" />
+                </span>
+              ) : null}
+              <Icon aria-hidden className="size-4" />
+              {tile.label}
+            </label>
+          </Fragment>
         );
       })}
     </div>

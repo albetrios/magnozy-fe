@@ -1,3 +1,4 @@
+import { useState } from 'react';
 import { useFormContext, useWatch } from 'react-hook-form';
 import { useTranslation } from 'react-i18next';
 
@@ -19,6 +20,15 @@ import { HelloToolbar } from './HelloToolbar.tsx';
 
 const DIRTY = { shouldDirty: true } as const;
 
+/** A fresh React key for one hello button row — the buttons carry no id of their own. */
+const newRowKey = () => crypto.randomUUID();
+
+/** `keys` cut or grown to `length`, keeping the keys of the rows that stay. */
+function resizeKeys(keys: readonly string[], length: number): string[] {
+  const kept = keys.slice(0, length);
+  return [...kept, ...Array.from({ length: length - kept.length }, newRowKey)];
+}
+
 /**
  * "Say hello first": the opening message in its composer card (version chip, Add their name,
  * AI) and up to 3 buttons. A button either sends the next
@@ -30,11 +40,23 @@ export function HelloSection({ onHover }: { onHover?: SectionHover }) {
   const text = useWatch({ control, name: 'helloText' });
   const [on, setOn] = useBuilderField('helloOn');
   const [buttons, setButtons] = useBuilderField('helloButtons');
+  // One stable key per row, moved with the row on remove, so a row keeps its focus and input
+  // state; a reset from outside (load, discard) can change the count, so it resizes here.
+  const [rowKeys, setRowKeys] = useState<string[]>(() => buttons.map(newRowKey));
+  if (rowKeys.length !== buttons.length) {
+    setRowKeys(resizeKeys(rowKeys, buttons.length));
+  }
 
   const change = (index: number, next: HelloButton) =>
     setButtons(buttons.map((button, at) => (at === index ? next : button)));
-  const remove = (index: number) => setButtons(buttons.filter((_, at) => at !== index));
-  const add = () => setButtons([...buttons, { title: '', action: 'link', url: '' }]);
+  const remove = (index: number) => {
+    setRowKeys(rowKeys.filter((_, at) => at !== index));
+    setButtons(buttons.filter((_, at) => at !== index));
+  };
+  const add = () => {
+    setRowKeys([...rowKeys, newRowKey()]);
+    setButtons([...buttons, { title: '', action: 'link', url: '' }]);
+  };
 
   const toggle = (
     <Switch
@@ -74,8 +96,7 @@ export function HelloSection({ onHover }: { onHover?: SectionHover }) {
           </p>
           {buttons.map((button, index) => (
             <HelloButtonRow
-              // biome-ignore lint/suspicious/noArrayIndexKey: buttons carry no id; order is the identity
-              key={index}
+              key={rowKeys[index]}
               index={index}
               button={button}
               onChange={(next) => change(index, next)}

@@ -1,8 +1,9 @@
-import { useRef } from 'react';
+import { type RefObject, useRef } from 'react';
 import { useTranslation } from 'react-i18next';
 
 import {
   CONFIRM_BUTTON_CLASS,
+  type ConfirmLayout,
   ConfirmPanel,
 } from '@/shared/components/ConfirmDialog/index.ts';
 import { Button } from '@/shared/components/ui/button.tsx';
@@ -21,6 +22,64 @@ export interface CopyGuardDialogProps {
   onCancel: () => void;
   onKeep: () => void;
   onDiscard: () => void;
+}
+
+/** What the "Keep this copy?" footer draws. */
+interface CopyGuardFooterOptions {
+  /** "Keep as draft" — the initial focus. */
+  keepRef: RefObject<HTMLButtonElement | null>;
+  cancelLabel: string;
+  discardLabel: string;
+  keepLabel: string;
+  onCancel: () => void;
+  onKeep: () => void;
+  onDiscard: () => void;
+}
+
+/** The "Keep this copy?" footer — Cancel, Discard, Keep — sized for the frame's `layout`. */
+function copyGuardFooter(
+  layout: ConfirmLayout,
+  {
+    keepRef,
+    cancelLabel,
+    discardLabel,
+    keepLabel,
+    onCancel,
+    onKeep,
+    onDiscard,
+  }: CopyGuardFooterOptions,
+) {
+  return (
+    <>
+      {/* The prototype's order: Cancel, then "Discard this copy" as a plain outline button. */}
+      <Button
+        type="button"
+        variant="outline"
+        className={CONFIRM_BUTTON_CLASS[layout]}
+        onClick={onCancel}
+      >
+        {cancelLabel}
+      </Button>
+      <Button
+        type="button"
+        variant="outline"
+        data-testid={IDS.copyDiscard}
+        className={CONFIRM_BUTTON_CLASS[layout]}
+        onClick={onDiscard}
+      >
+        {discardLabel}
+      </Button>
+      <Button
+        ref={keepRef}
+        type="button"
+        data-testid={IDS.copyKeep}
+        className={CONFIRM_BUTTON_CLASS[layout]}
+        onClick={onKeep}
+      >
+        {keepLabel}
+      </Button>
+    </>
+  );
 }
 
 /**
@@ -51,37 +110,17 @@ export function CopyGuardDialog({
       testId={IDS.copyGuard}
       icon={Menu}
       iconTone="butter"
-      footer={(layout) => (
-        <>
-          {/* The prototype's order: Cancel, then "Discard this copy" as a plain outline button. */}
-          <Button
-            type="button"
-            variant="outline"
-            className={CONFIRM_BUTTON_CLASS[layout]}
-            onClick={onCancel}
-          >
-            {t(KEYS.copyGuard.cancel)}
-          </Button>
-          <Button
-            type="button"
-            variant="outline"
-            data-testid={IDS.copyDiscard}
-            className={CONFIRM_BUTTON_CLASS[layout]}
-            onClick={onDiscard}
-          >
-            {t(KEYS.copyGuard.discard)}
-          </Button>
-          <Button
-            ref={keepRef}
-            type="button"
-            data-testid={IDS.copyKeep}
-            className={CONFIRM_BUTTON_CLASS[layout]}
-            onClick={onKeep}
-          >
-            {t(KEYS.copyGuard.keep)}
-          </Button>
-        </>
-      )}
+      footer={(layout) =>
+        copyGuardFooter(layout, {
+          keepRef,
+          cancelLabel: t(KEYS.copyGuard.cancel),
+          discardLabel: t(KEYS.copyGuard.discard),
+          keepLabel: t(KEYS.copyGuard.keep),
+          onCancel,
+          onKeep,
+          onDiscard,
+        })
+      }
     />
   );
 }

@@ -45,7 +45,7 @@ export function GoalStep({ goal, onPick, onContinue }: GoalStepProps) {
     if (!next) return;
     event.preventDefault();
     onPick(next);
-    groupRef.current?.querySelector<HTMLButtonElement>(`[data-goal="${next}"]`)?.focus();
+    groupRef.current?.querySelector<HTMLInputElement>(`[data-goal="${next}"]`)?.focus();
   };
 
   return (
@@ -78,22 +78,29 @@ export function GoalStep({ goal, onPick, onContinue }: GoalStepProps) {
           const Icon = look.icon;
           const on = goal === id;
           return (
-            <button
+            <label
               data-slot="button"
               key={id}
-              type="button"
-              role="radio"
-              aria-checked={on}
-              tabIndex={on || (off && index === 0) ? 0 : -1}
-              data-goal={id}
-              data-testid={IDS.goal(id)}
-              onClick={() => onPick(id)}
               className={cn(
-                'bg-card hover:border-foreground focus-visible:outline-ring flex min-h-14 w-full items-center gap-2.5 rounded-lg border-[1.5px] px-3 py-2 text-start text-sm leading-tight font-bold transition-[border-color,background-color] duration-150 focus-visible:outline-2 focus-visible:outline-offset-2',
+                'bg-card hover:border-foreground has-[:focus-visible]:outline-ring flex min-h-14 w-full cursor-pointer items-center gap-2.5 rounded-lg border-[1.5px] px-3 py-2 text-start text-sm leading-tight font-bold transition-[border-color,background-color] duration-150 has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2',
                 on &&
                   'border-brand-mark-strong bg-tone-lavender/45 dark:bg-tone-lavender',
               )}
             >
+              {/* The native radio holds the state; the label around it is the visual card.
+                  (This comment leads the label on purpose: jsx-a11y 6.10's
+                  label-has-associated-control crashes on a label whose first child is an element.) */}
+              <input
+                type="radio"
+                name="onboarding-goal"
+                value={id}
+                checked={on}
+                tabIndex={on || (off && index === 0) ? 0 : -1}
+                data-goal={id}
+                data-testid={IDS.goal(id)}
+                onChange={() => onPick(id)}
+                className="peer sr-only"
+              />
               <span
                 aria-hidden
                 className={`flex size-7.5 flex-none items-center justify-center rounded-md ${TONE_CLASSES[look.tone].surface}`}
@@ -101,7 +108,7 @@ export function GoalStep({ goal, onPick, onContinue }: GoalStepProps) {
                 <Icon className="size-3.75" />
               </span>
               <span className="min-w-0">{t(KEYS.goal.option(id))}</span>
-            </button>
+            </label>
           );
         })}
       </div>

@@ -19,8 +19,13 @@ export function clampSwipe(offset: number): number {
 
 /**
  * The travel a pointer's horizontal move means: towards the inline start is
- * "open". In LTR that is leftwards (a negative dx); in RTL rightwards.
+ * "open". In LTR that is leftwards (a negative dx).
  */
-export function swipeTravel(dx: number, rtl: boolean): number {
-  return rtl ? dx : -dx;
+export function swipeTravelLtr(dx: number): number {
+  return -dx;
+}
+
+/** The RTL twin of `swipeTravelLtr`: the inline start is rightwards (a positive dx). */
+export function swipeTravelRtl(dx: number): number {
+  return dx;
 }

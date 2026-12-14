@@ -62,6 +62,11 @@ function useOptionSub() {
   };
 }
 
+/** A tag's key: one "everything in" and one seats tag at most, and each feature once. */
+function tagKey(tag: PlanTag): string {
+  return tag.kind === 'feature' ? `feature-${tag.label}` : tag.kind;
+}
+
 function TagLabel({ tag }: { tag: PlanTag }) {
   const { t } = useTranslation(SETTINGS_NS);
   const { t: tPlan } = useTranslation(BILLING_PLAN_NS);
@@ -142,9 +147,8 @@ function PlanRow({
         </p>
         {tags.length > 0 ? (
           <ul className="mt-2.5 flex flex-wrap gap-1.5">
-            {tags.map((tag, index) => (
-              // biome-ignore lint/suspicious/noArrayIndexKey: tags are derived, never reordered
-              <li key={index}>
+            {tags.map((tag) => (
+              <li key={tagKey(tag)}>
                 <SettingsTag icon={planTagIcon(tag)}>
                   <TagLabel tag={tag} />
                 </SettingsTag>
@@ -153,10 +157,9 @@ function PlanRow({
           </ul>
         ) : null}
       </div>
-      <div
-        role="group"
+      <fieldset
         aria-label={t(B.pricesLabel, { plan: plan.name })}
-        className="flex flex-wrap gap-2.5 max-md:w-full"
+        className="m-0 flex min-w-auto flex-wrap gap-2.5 border-0 p-0 max-md:w-full"
       >
         {planOptions(plan).map((option) => {
           const status = optionStatus({ plan, option, current, subscription });
@@ -198,7 +201,7 @@ function PlanRow({
             </button>
           );
         })}
-      </div>
+      </fieldset>
     </li>
   );
 }

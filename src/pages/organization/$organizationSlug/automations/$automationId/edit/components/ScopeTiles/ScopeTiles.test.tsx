@@ -21,7 +21,7 @@ describe('ScopeTiles', () => {
         testId={(value) => `tile-${value}`}
       />,
     );
-    expect(await screen.findByTestId('tile-any')).toHaveAttribute('aria-checked', 'true');
+    expect(await screen.findByTestId('tile-any')).toBeChecked();
     fireEvent.click(screen.getByTestId('tile-next'));
     expect(onChange).toHaveBeenCalledWith('next');
   });

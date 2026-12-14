@@ -31,7 +31,7 @@ export const contactSchema = z.object({
   first_seen_at: z.string(),
   last_message_received_at: z.string(),
   is_chat_open: z.boolean(),
-  counts: z.object({ link_clicks: z.number() }).partial().passthrough(),
+  counts: z.object({ link_clicks: z.number() }).partial().loose(),
   current_automation: z.object({ id: z.string(), name: z.string() }).nullable(),
   properties: z.record(z.string(), propertyValueSchema),
   updated_at: z.string(),

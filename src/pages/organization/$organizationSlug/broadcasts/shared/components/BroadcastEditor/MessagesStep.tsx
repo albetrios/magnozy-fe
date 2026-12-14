@@ -13,6 +13,7 @@ import { blankMessage, type EditorMessage } from '../../broadcast-editor-model.t
 import { BROADCAST_MESSAGES_MAX } from '../../broadcasts-contracts.ts';
 import { EditorStep } from './EditorStep.tsx';
 import { MessageCard } from './MessageCard.tsx';
+import { useRowKeys } from './use-row-keys.ts';
 
 const KEYS = BROADCASTS_KEYS.editor.messages;
 
@@ -46,6 +47,7 @@ export function MessagesStep({
   error: string | null;
 }) {
   const { t } = useTranslation(BROADCASTS_NS);
+  const rowKeys = useRowKeys(messages.length);
   const full = messages.length >= BROADCAST_MESSAGES_MAX;
   const first = messages[0];
   const showStarters =
@@ -99,15 +101,17 @@ export function MessagesStep({
       ) : null}
       {messages.map((message, index) => (
         <MessageCard
-          // biome-ignore lint/suspicious/noArrayIndexKey: messages have no id; order is their identity
-          key={index}
+          key={rowKeys.keys[index]}
           message={message}
           index={index}
           canRemove={messages.length > 1}
           onChange={(next) =>
             onChange(messages.map((current, place) => (place === index ? next : current)))
           }
-          onRemove={() => onChange(messages.filter((_, place) => place !== index))}
+          onRemove={() => {
+            rowKeys.removeAt(index);
+            onChange(messages.filter((_, place) => place !== index));
+          }}
         />
       ))}
       <Button

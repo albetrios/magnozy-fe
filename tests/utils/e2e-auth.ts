@@ -210,7 +210,7 @@ export async function completeOnboardingWizard(
   const goal = byTestId(page, 'onboarding-goal-comments');
   await expect(goal).toBeVisible({ timeout: 15000 });
   await goal.click();
-  await expect(goal).toHaveAttribute('aria-checked', 'true');
+  await expect(goal).toBeChecked();
   await clickTestId(page, 'onboarding-continue');
 
   // Step 4 — First automation: Skip for now creates nothing and lands. The landing starts

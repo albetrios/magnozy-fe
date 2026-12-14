@@ -1,3 +1,4 @@
+import { Fragment, useId } from 'react';
 import { useTranslation } from 'react-i18next';
 
 import { cn } from '@/lib/utils.ts';
@@ -29,6 +30,7 @@ export function HelloButtonRow({
   onRemove,
 }: HelloButtonRowProps) {
   const { t } = useTranslation(BUILDER_NS);
+  const actionName = useId();
   return (
     <div
       data-slot="hello-button"
@@ -57,21 +59,31 @@ export function HelloButtonRow({
       </div>
       <div role="radiogroup" aria-label={t(KEYS.hello.action)} className="flex gap-1.5">
         {ACTIONS.map((action) => (
-          <button
-            key={action}
-            type="button"
-            role="radio"
-            aria-checked={button.action === action}
-            data-slot="pill"
-            data-testid={`builder-hello-action-${index}-${action}`}
-            onClick={() => onChange({ ...button, action })}
-            className={cn(
-              'rounded-full border px-3 py-1 text-[0.78125rem] font-semibold',
-              button.action === action ? 'border-primary bg-primary/8' : 'hover:bg-muted',
-            )}
-          >
-            {t(action === 'next' ? KEYS.hello.next : KEYS.hello.link)}
-          </button>
+          <Fragment key={action}>
+            <input
+              id={`${actionName}-${action}`}
+              type="radio"
+              name={actionName}
+              value={action}
+              checked={button.action === action}
+              onChange={() => onChange({ ...button, action })}
+              data-testid={`builder-hello-action-${index}-${action}`}
+              className="sr-only"
+            />
+            <label
+              htmlFor={`${actionName}-${action}`}
+              data-slot="pill"
+              className={cn(
+                'relative inline-block cursor-pointer rounded-full border px-3 py-1 text-[0.78125rem] font-semibold',
+                '[:focus-visible+&]:outline-ring [:focus-visible+&]:outline-2 [:focus-visible+&]:outline-offset-2',
+                button.action === action
+                  ? 'border-primary bg-primary/8'
+                  : 'hover:bg-muted',
+              )}
+            >
+              {t(action === 'next' ? KEYS.hello.next : KEYS.hello.link)}
+            </label>
+          </Fragment>
         ))}
       </div>
       {button.action === 'link' ? (

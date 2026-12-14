@@ -83,12 +83,9 @@ export function GettingStarted({ done, onStep, onTour, onHide }: GettingStartedP
           <X aria-hidden className="size-4" />
         </button>
       </div>
+      {/* The bar only draws the "{n} of 4 done" line above it, which screen readers read. */}
       <div
-        role="progressbar"
-        aria-valuemin={0}
-        aria-valuemax={GETTING_STARTED_STEPS.length}
-        aria-valuenow={count}
-        aria-label={t(KEYS.gettingStarted.title)}
+        aria-hidden
         data-slot="pill"
         className="bg-muted h-1 overflow-hidden rounded-full"
       >

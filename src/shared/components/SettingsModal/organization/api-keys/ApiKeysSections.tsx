@@ -131,7 +131,7 @@ function CreateKeySection({ onCreated }: { onCreated: (key: ApiKeyWithSecret) =>
             data-testid="apikey-name"
           />
         </SettingsField>
-        <div role="group" aria-label={t(K.expiresLabel)}>
+        <fieldset aria-label={t(K.expiresLabel)} className="m-0 min-w-auto border-0 p-0">
           <p className="text-muted-foreground mb-2 text-[0.8125rem] font-semibold">
             {t(K.expiresLabel)}
           </p>
@@ -159,7 +159,7 @@ function CreateKeySection({ onCreated }: { onCreated: (key: ApiKeyWithSecret) =>
               );
             })}
           </div>
-        </div>
+        </fieldset>
         <SettingsSaveBar
           type="submit"
           label={t(K.create)}

@@ -20,10 +20,7 @@ describe('ChoiceChips', () => {
         onChange={onChange}
       />,
     );
-    expect(screen.getByRole('radio', { name: 'Yes' })).toHaveAttribute(
-      'aria-checked',
-      'true',
-    );
+    expect(screen.getByRole('radio', { name: 'Yes' })).toBeChecked();
     fireEvent.click(screen.getByRole('radio', { name: 'No' }));
     expect(onChange).toHaveBeenCalledWith('no');
     expect(await axe(container)).toHaveNoViolations();

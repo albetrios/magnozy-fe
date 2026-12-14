@@ -20,6 +20,26 @@ import type { EditorMessage } from '../../broadcast-editor-model.ts';
 const KEYS = BROADCASTS_KEYS.editor;
 
 /**
+ * Keys for read-only rows from their content: the content itself, numbered
+ * when it repeats (two identical rows stay distinct).
+ */
+function repeatSafeKeys(contents: readonly string[]): string[] {
+  const seen = new Map<string, number>();
+  return contents.map((content) => {
+    const occurrence = (seen.get(content) ?? 0) + 1;
+    seen.set(content, occurrence);
+    return `${content}#${String(occurrence)}`;
+  });
+}
+
+/** A bubble's link buttons that have a title, each with its key. */
+function linkRows(message: EditorMessage) {
+  const buttons = message.buttons.filter((button) => button.title.trim());
+  const keys = repeatSafeKeys(buttons.map((button) => `${button.title}|${button.url}`));
+  return buttons.map((button, place) => ({ key: keys[place], button }));
+}
+
+/**
  * The live "Direct message" preview (broadcast-editor.md › Preview pane): a
  * phone mock whose bubbles mirror the messages as they are typed, with their
  * link buttons; an empty first message shows the placeholder bubble.
@@ -34,6 +54,13 @@ export function EditorPreview({
   const { t } = useTranslation(BROADCASTS_NS);
   const shown = messages.filter(
     (message) => message.original !== null || message.text.trim() || message.image,
+  );
+  // A bubble's identity is its kind and picture, not its text, so typing does
+  // not remount it (and its picture) on every keystroke.
+  const bubbleKeys = repeatSafeKeys(
+    shown.map(
+      (message) => `${message.original?.kind ?? 'text'}|${message.image?.url ?? ''}`,
+    ),
   );
   return (
     <aside
@@ -117,10 +144,9 @@ export function EditorPreview({
                 {t(KEYS.bubblePlaceholder)}
               </p>
             ) : (
-              shown.map((message, index) => (
+              shown.map((message, place) => (
                 <div
-                  // biome-ignore lint/suspicious/noArrayIndexKey: a preview of ordered messages
-                  key={index}
+                  key={bubbleKeys[place]}
                   className="bg-muted flex max-w-[85%] flex-col overflow-hidden rounded-2xl"
                 >
                   {message.image ? (
@@ -135,18 +161,15 @@ export function EditorPreview({
                       {message.original ? message.original.kind : message.text}
                     </p>
                   ) : null}
-                  {message.buttons
-                    .filter((button) => button.title.trim())
-                    .map((button, at) => (
-                      <span
-                        // biome-ignore lint/suspicious/noArrayIndexKey: ordered buttons
-                        key={at}
-                        className="border-border text-link flex items-center justify-center gap-1 border-t px-3 py-2 font-semibold"
-                      >
-                        {button.title}
-                        <ExternalLink aria-hidden className="size-3" />
-                      </span>
-                    ))}
+                  {linkRows(message).map(({ key, button }) => (
+                    <span
+                      key={key}
+                      className="border-border text-link flex items-center justify-center gap-1 border-t px-3 py-2 font-semibold"
+                    >
+                      {button.title}
+                      <ExternalLink aria-hidden className="size-3" />
+                    </span>
+                  ))}
                 </div>
               ))
             )}

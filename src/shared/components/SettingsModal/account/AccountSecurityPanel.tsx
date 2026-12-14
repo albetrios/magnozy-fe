@@ -150,7 +150,10 @@ function QueryState({
       <div data-testid={`${testId}-error`} className="mt-3">
         <RetryError
           message={t(S.loadFailed)}
-          onRetry={() => void query.refetch()}
+          onRetry={() => {
+            // A failed refetch lands in the query state, which the panel already shows.
+            Promise.resolve(query.refetch()).catch(() => undefined);
+          }}
           isRetrying={query.isFetching}
         />
       </div>

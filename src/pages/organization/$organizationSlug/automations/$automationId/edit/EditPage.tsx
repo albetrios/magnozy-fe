@@ -38,9 +38,7 @@ function accountProps(current: { id: string; handle: string } | null | undefined
 export function EditPage() {
   const { t } = useTranslation(BUILDER_NS);
   const navigate = useNavigate();
-  const { automationId = NEW_AUTOMATION_ID } = useParams({ strict: false }) as {
-    automationId?: string;
-  };
+  const { automationId = NEW_AUTOMATION_ID } = useParams({ strict: false });
   const search = validateEditSearch(useSearch({ strict: false }));
   const slug = useOrganizationStore((state) => state.organizationSlug);
   const base = `/organization/${slug ?? ''}`;

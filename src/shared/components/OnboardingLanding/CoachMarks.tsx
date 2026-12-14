@@ -31,6 +31,9 @@ const KEYS = {
   body: (id: string) => `coach.${id}.body`,
 } as const;
 
+/** Pure: the layout tick after a resize. */
+const nextTick = (tick: number) => tick + 1;
+
 const targetAt = (index: number) => {
   const tip = COACH_TIPS[index];
   return tip ? coachTargetOf(tip.targets) : null;
@@ -57,7 +60,7 @@ export function CoachMarks({ onEnd }: { onEnd: () => void }) {
     let frame = 0;
     const sync = () => {
       cancelAnimationFrame(frame);
-      frame = requestAnimationFrame(() => setLayoutTick((tick) => tick + 1));
+      frame = requestAnimationFrame(() => setLayoutTick(nextTick));
     };
     window.addEventListener('resize', sync);
     return () => {
@@ -109,7 +112,7 @@ export function CoachMarks({ onEnd }: { onEnd: () => void }) {
         align="start"
         sideOffset={14}
         collisionPadding={12}
-        role="dialog"
+        // Radix gives the content `role="dialog"` itself.
         aria-label={t(KEYS.aria, position)}
         data-testid={COACH_TEST_IDS.popover}
         onOpenAutoFocus={(event) => {

@@ -98,7 +98,7 @@ export async function pickAccounts(
     {
       params: { channel_connection_id: connectionId },
       body: { channel: 'instagram', provider_account_ids: [...ids] },
-      idempotencyKey: `channel-connect-accounts:${connectionId}:${[...ids].sort().join(',')}`,
+      idempotencyKey: `channel-connect-accounts:${connectionId}:${[...ids].sort((a, b) => a.localeCompare(b)).join(',')}`,
     },
   );
   return (res.data?.results ?? []).flatMap((item) =>

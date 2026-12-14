@@ -65,5 +65,5 @@ export function ShellMenuItem({
 
 /** The 1px rule between a menu's groups. */
 export function ShellMenuDivider() {
-  return <div role="separator" className="bg-border mx-1 my-1.5 h-px" />;
+  return <hr className="bg-border mx-1 my-1.5 h-px border-0" />;
 }

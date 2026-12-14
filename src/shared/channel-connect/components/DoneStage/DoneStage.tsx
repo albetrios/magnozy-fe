@@ -178,9 +178,8 @@ export function DoneStage({
   const notAdded = skipped.length + later.length;
 
   return (
-    <div
-      role="group"
-      className="flex flex-col gap-5"
+    <fieldset
+      className="m-0 flex min-w-0 flex-col gap-5 border-0 p-0"
       data-testid={IDS.stage('done')}
       onMouseEnter={inline?.onHold}
       onFocus={inline?.onHold}
@@ -243,7 +242,7 @@ export function DoneStage({
           onClose={onClose}
         />
       )}
-    </div>
+    </fieldset>
   );
 }
 

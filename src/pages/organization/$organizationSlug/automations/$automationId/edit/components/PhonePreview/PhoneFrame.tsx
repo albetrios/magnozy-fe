@@ -58,8 +58,7 @@ export function PhoneFrame({ stage, kind, children }: PhoneFrameProps) {
     >
       <StatusBar />
       {showChip ? (
-        <p
-          role="status"
+        <output
           data-testid={IDS.dryChip}
           className={cn(
             'bg-background absolute start-1/2 top-12 z-10 flex -translate-x-1/2 items-center gap-2 rounded-lg border-[1.5px] px-3 py-2 text-[0.75rem] font-semibold whitespace-nowrap rtl:translate-x-1/2',
@@ -76,7 +75,7 @@ export function PhoneFrame({ stage, kind, children }: PhoneFrameProps) {
             <Spinner className="text-primary size-3.5" />
           )}
           {t(dryChipKey(stage, kind))}
-        </p>
+        </output>
       ) : null}
       <div className="min-h-0 flex-1 overflow-y-auto px-3 pb-3">{children}</div>
       <span

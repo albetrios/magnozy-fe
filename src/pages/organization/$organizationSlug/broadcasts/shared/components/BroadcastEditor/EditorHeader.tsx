@@ -36,11 +36,10 @@ export function EditorModeSwitch({
     { value: 'preview' as const, label: t(KEYS.preview), icon: Eye },
   ];
   return (
-    <div
-      role="group"
+    <fieldset
       aria-label={t(KEYS.mode)}
       data-testid={BROADCASTS_TEST_IDS.editorMode}
-      className="bg-muted mx-4 mt-3 grid grid-cols-2 gap-1 rounded-lg border p-1 md:hidden"
+      className="bg-muted mx-4 mt-3 grid min-w-0 grid-cols-2 gap-1 rounded-lg border p-1 md:hidden"
     >
       {options.map(({ value, label, icon: Icon }) => (
         <Button
@@ -58,7 +57,7 @@ export function EditorModeSwitch({
           {label}
         </Button>
       ))}
-    </div>
+    </fieldset>
   );
 }
 

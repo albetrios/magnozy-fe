@@ -39,10 +39,9 @@ function Scene({ scene, index, on }: { scene: BrandScene; index: number; on: boo
     </div>
   );
   return (
-    <div
-      className="auth-scene"
+    <fieldset
+      className="auth-scene m-0 min-w-0 border-0 p-0"
       data-on={on}
-      role="group"
       aria-hidden={!on}
       aria-roledescription={t(KEYS.slideRole)}
       aria-label={t(KEYS.slideAria, {
@@ -86,7 +85,7 @@ function Scene({ scene, index, on }: { scene: BrandScene; index: number; on: boo
           {t(copy.got)}
         </span>
       ) : null}
-    </div>
+    </fieldset>
   );
 }
 
@@ -133,16 +132,15 @@ export function BrandCarousel({ autoplay = true }: { autoplay?: boolean }) {
           {t(KEYS.headline.after)}
         </span>
       </BrandHeadline>
-      <div
-        className="auth-brand-stage"
-        role="group"
+      <fieldset
+        className="auth-brand-stage m-0 min-w-0 border-0 p-0"
         aria-roledescription={t(KEYS.carouselRole)}
         aria-label={t(KEYS.carouselLabel)}
       >
         {BRAND_SCENES.map((scene, index) => (
           <Scene key={scene.id} scene={scene} index={index} on={index === current} />
         ))}
-      </div>
+      </fieldset>
       <div className="auth-brand-controls">
         {BRAND_SCENES.map((scene, index) => {
           const trigger = t(KEYS.scenes[scene.id].trigger);

@@ -467,29 +467,37 @@ function TransferSection({
         </div>
       ) : (
         <>
-          <div
-            role="radiogroup"
+          <fieldset
             aria-label={t(G.pickLabel)}
-            className="mt-4 flex flex-col gap-2"
+            className="m-0 mt-4 flex min-w-auto flex-col gap-2 border-0 p-0"
           >
             {candidates.map((member, index) => {
               const on = member.id === pickedId;
               const role = roleName(member);
               return (
-                <button
+                <label
                   key={member.id}
-                  type="button"
-                  role="radio"
-                  aria-checked={on}
-                  onClick={() => setPickedId(on ? null : member.id)}
                   data-testid={`org-transfer-pick-${member.id}`}
                   className={cn(
-                    'flex min-h-14 w-full items-center gap-3 rounded-lg border-[1.5px] px-3 py-2 text-start',
+                    'has-focus-visible:outline-ring flex min-h-14 w-full cursor-pointer items-center gap-3 rounded-lg border-[1.5px] px-3 py-2 text-start has-focus-visible:outline-2 has-focus-visible:outline-offset-2',
                     on
                       ? 'border-primary bg-accent'
                       : 'border-border bg-card hover:bg-muted',
                   )}
                 >
+                  {/* The native radio: the row around it is its label and its look. */}
+                  <input
+                    type="radio"
+                    name="org-transfer-pick"
+                    value={member.id}
+                    checked={on}
+                    onChange={() => setPickedId(member.id)}
+                    // Picking the chosen member again clears the pick, as the design's chips do.
+                    onClick={() => {
+                      if (on) setPickedId(null);
+                    }}
+                    className="sr-only"
+                  />
                   <span
                     aria-hidden="true"
                     data-slot="pill"
@@ -522,10 +530,10 @@ function TransferSection({
                       {role}
                     </SettingsTag>
                   ) : null}
-                </button>
+                </label>
               );
             })}
-          </div>
+          </fieldset>
           <div className="mt-4 flex justify-end">
             <Button
               className="min-h-11 rounded-md max-md:w-full"

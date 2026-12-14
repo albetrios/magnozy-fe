@@ -337,13 +337,12 @@ function CodeMessage({ error, info }: { error: string | null; info: string | nul
   }
   if (!info) return null;
   return (
-    <p
-      role="status"
-      className="text-success mt-2.5 text-[0.8125rem] font-medium"
+    <output
+      className="text-success mt-2.5 block text-[0.8125rem] font-medium"
       data-testid={AUTH_FORM_TEST_IDS.emailCodeMessage}
     >
       {info}
-    </p>
+    </output>
   );
 }
 

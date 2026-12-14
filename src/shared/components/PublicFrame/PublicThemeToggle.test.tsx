@@ -17,7 +17,8 @@ describe('PublicThemeToggle', () => {
   it('draws Light and Dark as a pressed pair and switches the mode', async () => {
     const { container } = render(<PublicThemeToggle />);
     const group = screen.getByTestId('theme-toggle');
-    expect(group).toHaveAttribute('role', 'group');
+    // A native <fieldset>: the group role is implicit.
+    expect(screen.getByRole('group', { name: 'Theme' })).toBe(group);
     expect(screen.getByTestId('theme-light')).toHaveAttribute('aria-pressed', 'true');
     expect(screen.getByTestId('theme-dark')).toHaveAttribute('aria-pressed', 'false');
 

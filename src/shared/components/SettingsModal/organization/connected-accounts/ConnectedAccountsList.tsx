@@ -266,8 +266,7 @@ function MetaCheckLine({
     Icon = TriangleAlert;
   }
   return (
-    <p
-      role="status"
+    <output
       aria-live="polite"
       className="text-muted-foreground mt-2.5 flex flex-wrap items-center gap-1.5 text-[0.8125rem] leading-snug"
       data-testid="connected-meta-check"
@@ -284,7 +283,7 @@ function MetaCheckLine({
           {t(P.refresh)}
         </Button>
       )}
-    </p>
+    </output>
   );
 }
 
@@ -296,7 +295,9 @@ function useMemberName() {
     const name = members.rows.find((member) => member.userId === userId)?.name;
     if (!name) return t(P.someone);
     const first = name.includes('@') ? name : name.split(' ')[0];
-    return first || name;
+    // A name that starts with a space has an empty first word: show the whole name then.
+    if (!first) return name;
+    return first;
   };
 }
 

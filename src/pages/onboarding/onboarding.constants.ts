@@ -99,7 +99,7 @@ export const ONBOARDING_KEYS = {
       read: 'panel.access.read',
       send: 'panel.access.send',
       post: 'panel.access.post',
-      password: 'panel.access.password',
+      credentials: 'panel.access.password',
       needsPro: 'panel.access.needsPro',
       howSwitch: 'panel.access.howSwitch',
       how: 'panel.access.how',

@@ -48,13 +48,12 @@ export function OnboardingCard({
       aria-labelledby="onboarding-step-heading"
       className="bg-card animate-rise relative mx-auto flex h-[calc(100dvh-7.5rem)] w-full max-w-[28.75rem] flex-col overflow-hidden rounded-2xl border [--elevation-card:var(--elevation-panel)] md:h-[min(40rem,calc(100dvh-9.375rem))] md:min-h-[32.5rem] md:rounded-3xl"
     >
+      {/* The bar is the visual twin of the kicker ("Step 3 of 4 · …"), which screen readers
+          already get as text — so the bar is hidden and the kicker carries the progress. */}
       <div
-        role="progressbar"
-        aria-label={t(KEYS.progressAria)}
-        aria-valuemin={0}
-        aria-valuemax={4}
-        aria-valuenow={progress}
+        aria-hidden
         data-testid={IDS.progress}
+        data-value={progress}
         className="bg-muted h-1 flex-none"
       >
         <span
@@ -75,6 +74,7 @@ export function OnboardingCard({
             <ChevronLeft aria-hidden className="size-4.5 rtl:rotate-180" />
           </button>
         ) : null}
+        <span className="sr-only">{t(KEYS.progressAria)}</span>
         <span className="text-muted-foreground min-w-0 flex-1 ps-2 font-mono text-[0.65625rem] font-medium tracking-[.08em] uppercase">
           {kicker}
         </span>

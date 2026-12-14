@@ -205,7 +205,11 @@ function engagementCondition(
     case 'engMessage':
       return { field: 'active', last_message_within_days: days };
     case 'engComment':
-      return { field: 'commented', post: rule.post || 'any', days };
+      return {
+        field: 'commented',
+        post: rule.post === undefined || rule.post === '' ? 'any' : rule.post,
+        days,
+      };
     case 'engClick':
       return {
         field: 'clicked_link',

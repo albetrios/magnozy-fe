@@ -43,9 +43,10 @@ function SeatWarning({
 }) {
   const { t } = useTranslation(BILLING_PLAN_NS);
   const { formatNumber } = useLocaleFormat();
-  if (subscription === null || subscription.seatsUsed === null) return null;
+  const seatsUsed = subscription?.seatsUsed ?? null;
+  if (seatsUsed === null) return null;
   const excess = seatsOverLimit({
-    seatsUsed: subscription.seatsUsed,
+    seatsUsed,
     seatLimit: target.seatLimit,
   });
   if (excess === 0) return null;
@@ -58,7 +59,7 @@ function SeatWarning({
       <TriangleAlert aria-hidden className="mt-0.5 size-3.5 shrink-0" />
       <span>
         {t(BILLING_PLAN_KEYS.confirm.seatWarning, {
-          used: formatNumber(subscription.seatsUsed),
+          used: formatNumber(seatsUsed),
           name: target.name,
           seats: formatNumber(target.seatLimit ?? 0),
           excess: formatNumber(excess),

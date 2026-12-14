@@ -195,9 +195,7 @@ describe('OrganizationRolesPanel', () => {
     await screen.findByTestId('roles-matrix');
     // Only "Delete the workspace" is the owner's alone.
     expect(
-      screen.getAllByRole('img', {
-        name: copy(R.allowedFor, { roles: copy(P.roleOwner) }),
-      }),
+      screen.getAllByText(copy(R.allowedFor, { roles: copy(P.roleOwner) })),
     ).toHaveLength(1);
   });
 

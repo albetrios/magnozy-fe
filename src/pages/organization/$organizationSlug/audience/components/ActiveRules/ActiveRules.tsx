@@ -35,11 +35,10 @@ export function ActiveRules({
   const { formatNumber } = useLocaleFormat();
   if (rules.length === 0) return null;
   return (
-    <div
-      role="group"
+    <fieldset
       aria-label={t(AUDIENCE_KEYS.rules.label)}
       data-testid={AUDIENCE_TEST_IDS.rules}
-      className="flex flex-wrap items-center gap-1.5 pb-3"
+      className="m-0 flex min-w-0 flex-wrap items-center gap-1.5 border-0 px-0 pt-0 pb-3"
     >
       {rules.map((rule) => {
         const label = ruleLabel(rule, t, formatNumber);
@@ -95,6 +94,6 @@ export function ActiveRules({
       >
         {t(AUDIENCE_KEYS.rules.clearAll)}
       </Button>
-    </div>
+    </fieldset>
   );
 }

@@ -279,10 +279,9 @@ export function SettingsNav({
 function NavSearchEmpty({ onClear }: { onClear: () => void }) {
   const { t } = useTranslation(SETTINGS_NS);
   return (
-    <div
+    <output
       className="flex flex-col items-start gap-2 p-3"
       data-testid="settings-nav-empty"
-      role="status"
     >
       <p className="text-muted-foreground text-[0.84375rem]">
         {t(SETTINGS_KEYS.frame.searchEmpty)}
@@ -296,7 +295,7 @@ function NavSearchEmpty({ onClear }: { onClear: () => void }) {
       >
         {t(SETTINGS_KEYS.nav.clearSearch)}
       </Button>
-    </div>
+    </output>
   );
 }
 

@@ -184,8 +184,7 @@ export function AutomationRow({
 
       <RowSummary row={row} tone={tone} extras={extras} summary={summary} />
 
-      <div
-        role="group"
+      <fieldset
         aria-label={t(KEYS.row.statsAria, {
           runs,
           followers:
@@ -197,7 +196,7 @@ export function AutomationRow({
               ? t(KEYS.row.noTaps)
               : t(KEYS.row.tappedAria, { percent: formatNumber(tappedPercent) }),
         })}
-        className="flex items-center justify-end gap-1 [grid-area:stats] max-[999px]:justify-start max-md:border-t max-md:border-dashed max-md:pt-2.5"
+        className="m-0 flex min-w-0 items-center justify-end gap-1 border-0 p-0 [grid-area:stats] max-[999px]:justify-start max-md:border-t max-md:border-dashed max-md:pt-2.5"
       >
         <Stat value={runs} label={t(KEYS.row.runs)} />
         <Stat
@@ -210,7 +209,7 @@ export function AutomationRow({
           label={t(KEYS.row.tapped)}
           empty={!tapped}
         />
-      </div>
+      </fieldset>
 
       <StatusPill
         status={status}

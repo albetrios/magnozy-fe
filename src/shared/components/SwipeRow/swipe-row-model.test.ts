@@ -1,6 +1,11 @@
 import { describe, expect, it } from 'vitest';
 
-import { clampSwipe, settleSwipe, swipeTravel } from './swipe-row-model.ts';
+import {
+  clampSwipe,
+  settleSwipe,
+  swipeTravelLtr,
+  swipeTravelRtl,
+} from './swipe-row-model.ts';
 
 describe('swipe-row-model (launch §3.5: open 168px, snap 84px)', () => {
   it('opens past the snap point and closes short of it', () => {
@@ -19,7 +24,7 @@ describe('swipe-row-model (launch §3.5: open 168px, snap 84px)', () => {
   });
 
   it('opens towards the inline start in both directions', () => {
-    expect(swipeTravel(-50, false)).toBe(50);
-    expect(swipeTravel(50, true)).toBe(50);
+    expect(swipeTravelLtr(-50)).toBe(50);
+    expect(swipeTravelRtl(50)).toBe(50);
   });
 });

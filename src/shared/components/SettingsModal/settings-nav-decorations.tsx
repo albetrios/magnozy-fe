@@ -1,5 +1,6 @@
 import { useTranslation } from 'react-i18next';
 
+import type { AuthUser } from '@/shared/auth/types.ts';
 import { useAuthStore } from '@/shared/store/useAuthStore/index.ts';
 import { useThemeStore } from '@/shared/store/useThemeStore/index.ts';
 
@@ -23,6 +24,12 @@ import {
 
 /** The number of fixed roles the Roles page shows (D17). */
 const FIXED_ROLE_COUNT = 4;
+
+/** Profile's value: your name; an account without one shows its email's local part. */
+function profileValue(user: AuthUser | null): string {
+  if (user?.name) return user.name;
+  return user?.email.split('@')[0] ?? '';
+}
 
 /**
  * What each nav item shows after its label (H:7547–7552): the value column on phones
@@ -56,8 +63,7 @@ export function useSettingsNavDecorations(
           }
         : {}),
     },
-    // The design's value is your name; an account without one shows its email's local part.
-    profile: { value: user?.name || user?.email.split('@')[0] || '' },
+    profile: { value: profileValue(user) },
     sessions: { value: counts.sessions },
     notifications: { value: counts.notifications },
     appearance: { value: themeLabel },

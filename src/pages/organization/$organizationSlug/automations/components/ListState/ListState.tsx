@@ -51,8 +51,7 @@ function Bar({ className }: { className: string }) {
  */
 export function ListSkeleton({ label }: { label: string }) {
   return (
-    <div
-      role="status"
+    <output
       aria-label={label}
       data-testid={IDS.skeleton}
       className="flex flex-col gap-3.5"
@@ -81,7 +80,7 @@ export function ListSkeleton({ label }: { label: string }) {
           </div>
         </div>
       ))}
-    </div>
+    </output>
   );
 }
 

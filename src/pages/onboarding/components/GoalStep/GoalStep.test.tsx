@@ -27,9 +27,9 @@ describe('GoalStep', () => {
 
   it('marks the picked goal checked', async () => {
     renderWithProviders(<GoalStep goal="email" onPick={vi.fn()} onContinue={vi.fn()} />);
-    expect(await screen.findByTestId('onboarding-goal-email')).toHaveAttribute(
-      'aria-checked',
-      'true',
+    expect(await screen.findByTestId('onboarding-goal-email')).toBeChecked();
+    expect(screen.getByRole('radio', { name: /./, checked: true })).toBe(
+      screen.getByTestId('onboarding-goal-email'),
     );
   });
 });

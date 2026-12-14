@@ -33,11 +33,10 @@ export function ContactStrip({
   const reach = contact.email ?? contact.phone;
   const ReachIcon = contact.email ? Mail : Phone;
   return (
-    <div
-      role="group"
+    <fieldset
       aria-label={t(INBOX_KEYS.strip.label)}
       data-testid={INBOX_TEST_IDS.strip}
-      className="border-border text-caption flex flex-none flex-wrap items-center gap-x-3 gap-y-1.5 border-b px-4 py-2"
+      className="border-border text-caption m-0 flex min-w-0 flex-none flex-wrap items-center gap-x-3 gap-y-1.5 border-x-0 border-t-0 border-b px-4 py-2"
     >
       {contact.tags.length > 0 ? (
         <span className="flex flex-wrap items-center gap-1.5">
@@ -74,6 +73,6 @@ export function ContactStrip({
           })}
         </span>
       </span>
-    </div>
+    </fieldset>
   );
 }

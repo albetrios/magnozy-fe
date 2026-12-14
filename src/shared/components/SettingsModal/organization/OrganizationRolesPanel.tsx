@@ -14,7 +14,6 @@ import {
 } from '@/shared/components/SettingsModal/organization/members/members-logic.ts';
 import {
   ROLE_MATRIX,
-  rolePips,
   roleScore,
 } from '@/shared/components/SettingsModal/organization/roles/roles-matrix.ts';
 import {
@@ -37,6 +36,8 @@ import { usePlatformRoles } from '@/shared/hooks/useRoles/index.ts';
 import { ArrowRight, Check, Lock } from '@/shared/icons/index.ts';
 
 const R = SETTINGS_KEYS.panels.roles.page;
+/** Every permission line in matrix order, one pip each in the summary. */
+const ALL_PERMISSIONS = ROLE_MATRIX.flatMap((group) => group.permissions);
 const P = SETTINGS_KEYS.panels.members.page;
 
 const ROLE_LABEL: Record<RoleKey, string> = {
@@ -119,10 +120,9 @@ export function OrganizationRolesPanel() {
     <div data-testid="settings-section-org-roles">
       <SettingsSectionHeader section="roles" />
       <SettingsPageBody>
-        <div
-          role="group"
+        <fieldset
           aria-label={t(R.pickLabel)}
-          className="grid grid-cols-4 gap-3 max-lg:grid-cols-2"
+          className="m-0 grid min-w-auto grid-cols-4 gap-3 border-0 p-0 max-lg:grid-cols-2"
           data-testid="roles-cards"
         >
           {ROLE_ORDER.map((key, i) => {
@@ -194,7 +194,7 @@ export function OrganizationRolesPanel() {
               </button>
             );
           })}
-        </div>
+        </fieldset>
 
         <SettingsPageSection
           title={t(ROLE_WHAT[picked])}
@@ -203,13 +203,12 @@ export function OrganizationRolesPanel() {
             <span className="text-muted-foreground flex items-center gap-2.5 font-mono text-[0.75rem]">
               {t(R.summary, { count: score.allowed, total: score.total })}
               <span className="flex gap-1" aria-hidden="true">
-                {rolePips(picked).map((on, i) => (
+                {ALL_PERMISSIONS.map((permission) => (
                   <span
-                    // biome-ignore lint/suspicious/noArrayIndexKey: fixed-length pips, never reordered
-                    key={i}
+                    key={permission.label}
                     className={cn(
                       'h-3.5 w-1.75 rounded-xs',
-                      on ? ROLE_FILL[picked] : 'bg-border',
+                      permission.roles.includes(picked) ? ROLE_FILL[picked] : 'bg-border',
                     )}
                   />
                 ))}
@@ -274,21 +273,21 @@ export function OrganizationRolesPanel() {
                             : t(R.notAllowedFor, { roles: t(ROLE_PLURAL[picked]) })}
                         </span>
                       </span>
-                      <span
-                        className="flex gap-1 max-md:hidden"
-                        role="img"
-                        aria-label={t(R.allowedFor, {
-                          roles: permission.roles
-                            .map((key) => t(ROLE_LABEL[key]))
-                            .join(', '),
-                        })}
-                      >
+                      <span className="flex gap-1 max-md:hidden">
+                        <span className="sr-only">
+                          {t(R.allowedFor, {
+                            roles: permission.roles
+                              .map((key) => t(ROLE_LABEL[key]))
+                              .join(', '),
+                          })}
+                        </span>
                         {ROLE_ORDER.map((key) => {
                           const has = permission.roles.includes(key);
                           const DotIcon = roleLook(key).icon;
                           return (
                             <span
                               key={key}
+                              aria-hidden="true"
                               title={t(has ? R.dotAllowed : R.dotNotAllowed, {
                                 role: t(ROLE_LABEL[key]),
                               })}

@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useId, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
 import { cn } from '@/lib/utils.ts';
@@ -61,6 +61,7 @@ export function TagRow({
   const { t } = useTranslation(AUDIENCE_NS);
   const [renaming, setRenaming] = useState(false);
   const [draft, setDraft] = useState(tag.tag);
+  const colourGroup = useId();
   const editable = canWrite;
   const color = effectiveTagColor(tag);
   // A colour picked outside the five swatches still shows, ringed, first.
@@ -108,22 +109,31 @@ export function TagRow({
           className="flex flex-wrap items-center gap-2 max-md:basis-full md:ms-auto md:gap-1.5"
         >
           {swatches.map((swatch) => (
-            <button
+            <label
               key={swatch}
-              type="button"
-              role="radio"
-              aria-checked={swatch === color}
-              aria-label={t(KEYS.colours[swatch])}
-              disabled={!editable}
               data-slot="pill"
-              onClick={() => actions.onRecolour(tag, swatch)}
               className={cn(
-                'size-9 rounded-full transition-shadow disabled:opacity-60 md:size-5.5',
+                'relative inline-block size-9 cursor-pointer rounded-full transition-shadow has-disabled:opacity-60 md:size-5.5',
+                'has-focus-visible:outline-ring has-focus-visible:outline-2 has-focus-visible:outline-offset-2',
                 TONE_CLASSES[TAG_TONES[swatch]].surface,
                 swatch === color &&
                   'ring-foreground ring-offset-card ring-2 ring-offset-2',
               )}
-            />
+            >
+              {/* The native radio holds the state; the label around it is the visual swatch.
+                  (This comment leads the label on purpose: jsx-a11y 6.10's
+                  label-has-associated-control crashes on a label whose first child is an element.) */}
+              <input
+                type="radio"
+                name={colourGroup}
+                value={swatch}
+                checked={swatch === color}
+                aria-label={t(KEYS.colours[swatch])}
+                disabled={!editable}
+                onChange={() => actions.onRecolour(tag, swatch)}
+                className="sr-only"
+              />
+            </label>
           ))}
         </div>
       </div>

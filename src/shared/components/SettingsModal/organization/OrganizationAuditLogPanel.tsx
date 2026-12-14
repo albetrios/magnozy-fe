@@ -91,7 +91,10 @@ function RecentChanges() {
         <div className="mt-3" data-testid="audit-log-error">
           <RetryError
             message={t(L.loadFailed)}
-            onRetry={() => void log.refetch()}
+            onRetry={() => {
+              // A failed refetch lands in the query state, which the panel already shows.
+              Promise.resolve(log.refetch()).catch(() => undefined);
+            }}
             isRetrying={log.isFetching}
           />
         </div>

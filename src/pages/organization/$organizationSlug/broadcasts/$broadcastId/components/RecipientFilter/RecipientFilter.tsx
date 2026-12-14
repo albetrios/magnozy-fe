@@ -1,3 +1,4 @@
+import { useId } from 'react';
 import { useTranslation } from 'react-i18next';
 
 import { cn } from '@/lib/utils.ts';
@@ -58,6 +59,7 @@ export function RecipientFilter({
   onChange: (next: Filter) => void;
 }) {
   const { t } = useTranslation(BROADCASTS_NS);
+  const chipGroup = useId();
   const { formatNumber } = useLocaleFormat();
   return (
     <>
@@ -135,18 +137,26 @@ export function RecipientFilter({
         className="-mx-4 flex [scrollbar-width:none] gap-2 overflow-x-auto px-4 pb-1 md:hidden"
       >
         {RECIPIENT_FILTERS.map((filter) => (
-          <button
+          <label
             key={filter}
-            type="button"
-            role="radio"
-            aria-checked={value === filter}
             data-slot="pill"
-            onClick={() => onChange(filter)}
             className={cn(
-              'border-border bg-card inline-flex min-h-11 flex-none items-center gap-2 rounded-full border px-4 text-sm font-semibold whitespace-nowrap',
+              'border-border bg-card relative inline-flex min-h-11 flex-none cursor-pointer items-center gap-2 rounded-full border px-4 text-sm font-semibold whitespace-nowrap',
+              'has-focus-visible:outline-ring has-focus-visible:outline-2 has-focus-visible:outline-offset-2',
               value === filter && 'bg-foreground text-background border-foreground',
             )}
           >
+            {/* The native radio holds the state; the label around it is the visual chip.
+                (This comment leads the label on purpose: jsx-a11y 6.10's
+                label-has-associated-control crashes on a label whose first child is an element.) */}
+            <input
+              type="radio"
+              name={chipGroup}
+              value={filter}
+              checked={value === filter}
+              onChange={() => onChange(filter)}
+              className="sr-only"
+            />
             {t(KEYS.filters[filter])}
             <span
               data-slot="pill"
@@ -157,7 +167,7 @@ export function RecipientFilter({
             >
               {formatNumber(counts[filter])}
             </span>
-          </button>
+          </label>
         ))}
       </div>
     </>

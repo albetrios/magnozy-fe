@@ -12,14 +12,13 @@ import {
 export function ViewerBanner() {
   const { t } = useTranslation(BUILDER_NS);
   return (
-    <p
-      role="status"
+    <output
       data-testid={IDS.viewerBanner}
       data-slot="viewer-banner"
       className="bg-tone-sky text-tone-sky-foreground mt-3 flex items-center gap-2 rounded-xl px-3 py-2 text-[0.8125rem] font-semibold"
     >
       <Eye aria-hidden className="size-4 flex-none" />
       {t(KEYS.viewerBanner)}
-    </p>
+    </output>
   );
 }

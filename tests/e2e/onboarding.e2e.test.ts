@@ -21,7 +21,7 @@ test.describe('Onboarding', () => {
     await loginViaEmailCodeUI(page);
     await expect(page).toHaveURL(/\/onboarding/);
     await expect(page.getByTestId('onboarding-page')).toBeVisible({ timeout: 15000 });
-    // a11y guard: the card's progress is a labelled progressbar.
+    // a11y guard: the card's progress bar is visible (screen readers read the step kicker).
     await expect(byTestId(page, 'onboarding-progress')).toBeVisible();
 
     // Step 1 — Connect Instagram: the CTA is there; Skip moves on without an account.
@@ -45,7 +45,7 @@ test.describe('Onboarding', () => {
     );
     await expect(page.getByRole('radiogroup')).toBeVisible();
     await goal.click();
-    await expect(goal).toHaveAttribute('aria-checked', 'true');
+    await expect(goal).toBeChecked();
     await expect(byTestId(page, 'onboarding-continue')).toHaveAttribute(
       'aria-disabled',
       'false',

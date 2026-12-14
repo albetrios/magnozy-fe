@@ -97,9 +97,9 @@ export function WindowSection({ now, inline = false }: WindowSectionProps) {
             )}
           </Field>
           {issue ? (
-            <p role="status" className="text-destructive text-[0.8125rem] sm:col-span-2">
+            <output className="text-destructive block text-[0.8125rem] sm:col-span-2">
               {t(KEYS.issue(issue))}
-            </p>
+            </output>
           ) : null}
         </div>
       ) : null}

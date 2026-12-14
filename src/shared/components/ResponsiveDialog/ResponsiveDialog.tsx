@@ -1,5 +1,4 @@
-import type * as React from 'react';
-import { createContext, type ReactNode, use } from 'react';
+import { type ComponentProps, createContext, type ReactNode, use } from 'react';
 
 import { cn } from '@/lib/utils.ts';
 import {
@@ -65,7 +64,7 @@ function ResponsiveDialogContent({
   overlayClassName,
   children,
   ...props
-}: Omit<React.ComponentProps<typeof DialogContent>, 'ref'> & { closeLabel?: string }) {
+}: Omit<ComponentProps<typeof DialogContent>, 'ref'> & { closeLabel?: string }) {
   const frame = use(ResponsiveDialogFrame);
   if (frame === 'dialog') {
     return (
@@ -93,7 +92,7 @@ function ResponsiveDialogContent({
   );
 }
 
-function ResponsiveDialogTitle({ className, ...props }: React.ComponentProps<'h2'>) {
+function ResponsiveDialogTitle({ className, ...props }: ComponentProps<'h2'>) {
   const frame = use(ResponsiveDialogFrame);
   if (frame === 'dialog') return <DialogTitle className={className} {...props} />;
   return (
@@ -103,7 +102,7 @@ function ResponsiveDialogTitle({ className, ...props }: React.ComponentProps<'h2
   );
 }
 
-function ResponsiveDialogDescription({ className, ...props }: React.ComponentProps<'p'>) {
+function ResponsiveDialogDescription({ className, ...props }: ComponentProps<'p'>) {
   const frame = use(ResponsiveDialogFrame);
   return frame === 'dialog' ? (
     <DialogDescription className={className} {...props} />
@@ -112,13 +111,13 @@ function ResponsiveDialogDescription({ className, ...props }: React.ComponentPro
   );
 }
 
-function ResponsiveDialogBody({ className, ...props }: React.ComponentProps<'div'>) {
+function ResponsiveDialogBody({ className, ...props }: ComponentProps<'div'>) {
   const frame = use(ResponsiveDialogFrame);
   if (frame === 'sheet') return <BottomSheetBody className={className} {...props} />;
   return <div data-slot="dialog-body" className={cn('min-h-0', className)} {...props} />;
 }
 
-function ResponsiveDialogFooter({ className, ...props }: React.ComponentProps<'div'>) {
+function ResponsiveDialogFooter({ className, ...props }: ComponentProps<'div'>) {
   const frame = use(ResponsiveDialogFrame);
   if (frame === 'sheet') return <BottomSheetFooter className={className} {...props} />;
   return (

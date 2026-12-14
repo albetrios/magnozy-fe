@@ -1,10 +1,21 @@
-import type * as React from 'react';
-import { type ReactNode, useEffect, useRef, useState } from 'react';
+import {
+  type ComponentProps,
+  type PointerEvent,
+  type ReactNode,
+  useEffect,
+  useRef,
+  useState,
+} from 'react';
 
 import { MOTION_MS, SWIPE_ROW_PX } from '@/lib/animations/motion-durations.ts';
 import { cn } from '@/lib/utils.ts';
 
-import { clampSwipe, settleSwipe, swipeTravel } from './swipe-row-model.ts';
+import {
+  clampSwipe,
+  settleSwipe,
+  swipeTravelLtr,
+  swipeTravelRtl,
+} from './swipe-row-model.ts';
 
 /** A horizontal move this far (px) before the vertical one makes it a swipe, not a scroll. */
 const SWIPE_INTENT_PX = 8;
@@ -38,7 +49,7 @@ export function SwipeRow({
   disabled = false,
   className,
   ...props
-}: Omit<React.ComponentProps<'div'>, 'children'> & {
+}: Omit<ComponentProps<'div'>, 'children'> & {
   /** The buttons the swipe reveals at the inline end (168px wide). */
   actions: ReactNode;
   children: ReactNode;
@@ -56,7 +67,7 @@ export function SwipeRow({
 
   const rtl = () => rowRef.current?.closest('[dir]')?.getAttribute('dir') === 'rtl';
 
-  const onPointerDown = (event: React.PointerEvent<HTMLDivElement>) => {
+  const onPointerDown = (event: PointerEvent<HTMLDivElement>) => {
     if (disabled || event.button !== 0) return;
     drag.current = {
       x: event.clientX,
@@ -73,7 +84,7 @@ export function SwipeRow({
     }
   };
 
-  const onPointerMove = (event: React.PointerEvent<HTMLDivElement>) => {
+  const onPointerMove = (event: PointerEvent<HTMLDivElement>) => {
     const current = drag.current;
     if (!current) return;
     const dx = event.clientX - current.x;
@@ -90,7 +101,8 @@ export function SwipeRow({
       setDragging(true);
       event.currentTarget.setPointerCapture?.(event.pointerId);
     }
-    setOffset(clampSwipe(current.start + swipeTravel(dx, rtl())));
+    const travel = rtl() ? swipeTravelRtl(dx) : swipeTravelLtr(dx);
+    setOffset(clampSwipe(current.start + travel));
   };
 
   const finish = () => {

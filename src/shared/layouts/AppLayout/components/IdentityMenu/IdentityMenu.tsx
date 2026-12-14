@@ -218,10 +218,9 @@ function AccountRows({
   const { t } = useTranslation(LAYOUT_NS);
   const selectAccount = useChannelAccountStore((state) => state.selectAccount);
   return (
-    <div
-      role="group"
+    <fieldset
       aria-label={t(keys.accountsGroup)}
-      className="flex max-h-73 flex-col overflow-y-auto p-0.5"
+      className="m-0 flex max-h-73 min-w-0 flex-col overflow-y-auto border-0 p-0.5"
     >
       {accounts.map((account) => (
         <button
@@ -278,7 +277,7 @@ function AccountRows({
           )}
         </button>
       ))}
-    </div>
+    </fieldset>
   );
 }
 

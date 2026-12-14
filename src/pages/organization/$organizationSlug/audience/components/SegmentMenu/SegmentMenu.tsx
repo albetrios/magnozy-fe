@@ -95,10 +95,9 @@ export function SegmentMenu({
 
   const writerActive = canWrite ? active : null;
 
-  const startSave = () => {
-    if (canWrite) setNaming('save');
-    else notify.info(t(AUDIENCE_KEYS.segments.viewerSave));
-  };
+  const askForName = () => setNaming('save');
+  const explainViewerSave = () => notify.info(t(AUDIENCE_KEYS.segments.viewerSave));
+  const startSave = canWrite ? askForName : explainViewerSave;
   const submitName = async (name: string) => {
     if (naming === 'rename' && active) await rename.mutateAsync({ id: active.id, name });
     else await save.mutateAsync({ name, rules });

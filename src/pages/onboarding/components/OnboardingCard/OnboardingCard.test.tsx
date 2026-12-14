@@ -21,8 +21,12 @@ describe('OnboardingCard', () => {
       </OnboardingCard>,
     );
     expect(await screen.findByTestId('onboarding-progress')).toHaveAttribute(
-      'aria-valuenow',
+      'data-value',
       '3',
+    );
+    expect(screen.getByTestId('onboarding-progress')).toHaveAttribute(
+      'aria-hidden',
+      'true',
     );
     expect(screen.getByText('Step 2 of 4')).toBeInTheDocument();
     fireEvent.click(screen.getByTestId('onboarding-back'));

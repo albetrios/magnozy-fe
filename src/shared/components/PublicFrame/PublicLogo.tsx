@@ -20,7 +20,7 @@ export function PublicLogo({
   testId?: string;
 }) {
   return (
-    <span
+    <span // NOSONAR(S6819): the drawn zap tile and the typeset wordmark, named once — an <img> cannot hold them (same as ProductMark)
       role="img"
       aria-label={PRODUCT_NAME}
       data-testid={testId}

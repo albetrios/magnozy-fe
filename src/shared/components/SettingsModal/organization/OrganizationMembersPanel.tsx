@@ -134,7 +134,10 @@ export function OrganizationMembersPanel() {
           <div data-testid="members-error">
             <RetryError
               message={t(SETTINGS_KEYS.panels.members.loadFailed)}
-              onRetry={() => void list.refetch()}
+              onRetry={() => {
+                // A failed refetch lands in the query state, which the panel already shows.
+                Promise.resolve(list.refetch()).catch(() => undefined);
+              }}
               isRetrying={list.isFetching}
             />
           </div>
@@ -268,10 +271,10 @@ function RoleSegment({
 }) {
   const { t } = useTranslation(SETTINGS_NS);
   return (
-    <div
-      role="group"
+    <fieldset
       aria-label={label}
       className={cn(
+        'm-0 min-w-auto border-0 p-0',
         'bg-card border-border inline-flex gap-0.5 rounded-md border p-0.5',
         big &&
           'max-md:flex max-md:w-full max-md:[&>button]:flex-1 max-md:[&>button]:justify-center',
@@ -302,7 +305,7 @@ function RoleSegment({
           </button>
         );
       })}
-    </div>
+    </fieldset>
   );
 }
 
@@ -460,13 +463,12 @@ function PeopleCard({
   return (
     <SettingsPageSection aria-label={t(M.listTitle)} data-testid="members-list">
       <div className="flex flex-wrap items-center gap-2">
-        <div
-          role="group"
+        <fieldset
           aria-label={t(M.filterLabel)}
           // One row that scrolls sideways on a phone (H:1571); from md it shrinks and
           // wraps its own chips so the search stays on the same line (md: filters left,
           // search flex 1 1 150px, min 140px).
-          className="flex min-w-0 flex-[0_1_auto] flex-wrap gap-1.5 max-md:-mx-4 max-md:w-[calc(100%+2rem)] max-md:[scrollbar-width:none] max-md:flex-nowrap max-md:overflow-x-auto max-md:px-4"
+          className="m-0 flex min-w-0 flex-[0_1_auto] flex-wrap gap-1.5 border-0 p-0 max-md:-mx-4 max-md:w-[calc(100%+2rem)] max-md:[scrollbar-width:none] max-md:flex-nowrap max-md:overflow-x-auto max-md:px-4"
         >
           {chips.map((chip) => {
             const on = chip.key === filter;
@@ -500,7 +502,7 @@ function PeopleCard({
               </button>
             );
           })}
-        </div>
+        </fieldset>
         <div className="relative ms-auto min-w-35 flex-[1_1_9.375rem] max-md:flex-[1_1_100%] md:max-w-60">
           <Search
             className="text-muted-foreground pointer-events-none absolute start-3 top-1/2 size-4 -translate-y-1/2"
@@ -558,6 +560,13 @@ function PersonRow({
   if (isYou) lockNote = t(M.lockSelf);
   else if (member.isOwner) lockNote = t(M.lockOwner);
 
+  /** Puts the member's roles back as they were before a change (the toast's Undo). */
+  const restoreRoles = (previous: typeof member.roleIds) =>
+    update.mutate(
+      { membershipId: member.id, change: { roleIds: previous } },
+      { onSuccess: () => notify.info(t(M.changeUndone)) },
+    );
+
   const setRole = (next: RoleKey) => {
     const roleId = index.idOf(next);
     if (!roleId) return;
@@ -568,13 +577,7 @@ function PersonRow({
         onSuccess: () =>
           notify.undo(
             t(M.roleChanged, { name: member.name, role: t(ROLE_LABEL[next]) }),
-            {
-              onUndo: () =>
-                update.mutate(
-                  { membershipId: member.id, change: { roleIds: previous } },
-                  { onSuccess: () => notify.info(t(M.changeUndone)) },
-                ),
-            },
+            { onUndo: () => restoreRoles(previous) },
           ),
       },
     );

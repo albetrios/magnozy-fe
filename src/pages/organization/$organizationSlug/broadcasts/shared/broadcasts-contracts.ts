@@ -44,7 +44,7 @@ const broadcastMessageSchema = z
     text: z.string().optional(),
     buttons: z.array(linkButtonSchema).optional(),
   })
-  .passthrough();
+  .loose();
 
 /** One message. */
 export type BroadcastMessage = z.infer<typeof broadcastMessageSchema>;
@@ -58,12 +58,12 @@ const conditionSchema = z
     from: z.string().optional(),
     items: z.array(z.unknown()).optional(),
   })
-  .passthrough();
+  .loose();
 
 /** An audience tree `{ op, items }` (BC12). */
 const conditionTreeSchema = z
   .object({ op: z.enum(['and', 'or']), items: z.array(conditionSchema) })
-  .passthrough();
+  .loose();
 
 /** An audience tree. */
 export type ConditionTree = z.infer<typeof conditionTreeSchema>;

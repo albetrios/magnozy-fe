@@ -8,6 +8,7 @@ import {
   finishConnect,
   pickAccounts,
   type PickResult,
+  type SharedAccount,
   startConnect,
 } from '@/shared/channel-connect/connect-api.ts';
 import {
@@ -75,6 +76,18 @@ export interface ConnectFlowOptions {
   /** The workspace the added account is selected in; defaults to the org store's. */
   organizationId?: string | null;
 }
+
+/** Pure: the sample's pick — every ticked account added, named by its shared username. */
+const previewPicksOf = (
+  ids: readonly string[],
+  accounts: readonly SharedAccount[],
+): PickResult[] =>
+  ids.map((id) => ({
+    providerAccountId: id,
+    result: 'connected' as const,
+    channelAccountId: null,
+    handle: accounts.find((item) => item.providerAccountId === id)?.username ?? null,
+  }));
 
 const wait = (ms: number) => new Promise((resolve) => window.setTimeout(resolve, ms));
 
@@ -176,16 +189,7 @@ export function useConnectFlow({
       // The sample adds what was ticked; a stage opened straight from the URL holds.
       if (seed?.connecting.length) return;
       const timer = window.setTimeout(() => {
-        setPicked(
-          connecting.map((id) => ({
-            providerAccountId: id,
-            result: 'connected' as const,
-            channelAccountId: null,
-            handle:
-              result.accounts.find((item) => item.providerAccountId === id)?.username ??
-              null,
-          })),
-        );
+        setPicked(previewPicksOf(connecting, result.accounts));
         go('done');
       }, CONNECT_TIMING_MS.perAccount * connecting.length);
       return () => window.clearTimeout(timer);

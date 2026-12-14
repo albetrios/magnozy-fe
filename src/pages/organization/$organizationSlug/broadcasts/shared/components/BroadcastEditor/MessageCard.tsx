@@ -22,6 +22,7 @@ import {
 } from '../../broadcast-editor-model.ts';
 import { writeMessageWithAi } from '../../broadcasts-api.ts';
 import type { LinkButton } from '../../broadcasts-contracts.ts';
+import { useRowKeys } from './use-row-keys.ts';
 
 const KEYS = BROADCASTS_KEYS.editor.messages;
 
@@ -114,10 +115,9 @@ function SnippetChips({ onPick }: { onPick: (text: string) => void }) {
   const [all, setAll] = useState(false);
   const shown = all ? SNIPPETS : SNIPPETS.slice(0, SNIPPETS_SHOWN);
   return (
-    <div
-      role="group"
+    <fieldset
       aria-label={t(KEYS.snippetsLabel)}
-      className="flex flex-wrap gap-1.5"
+      className="m-0 flex min-w-0 flex-wrap gap-1.5 border-0 p-0"
     >
       {shown.map((key) => (
         <button
@@ -139,7 +139,7 @@ function SnippetChips({ onPick }: { onPick: (text: string) => void }) {
       >
         {all ? t(KEYS.fewer) : t(KEYS.more, { count: SNIPPETS.length - SNIPPETS_SHOWN })}
       </button>
-    </div>
+    </fieldset>
   );
 }
 
@@ -177,10 +177,9 @@ function MessageTools({
     }
   };
   return (
-    <div
-      role="group"
+    <fieldset
       aria-label={t(KEYS.tools.label)}
-      className={cn('flex items-center gap-1', className)}
+      className={cn('m-0 flex min-w-0 items-center gap-1 border-0 p-0', className)}
     >
       <input
         ref={picker}
@@ -259,7 +258,7 @@ function MessageTools({
       >
         {writing ? null : <Sparkles aria-hidden />}
       </Button>
-    </div>
+    </fieldset>
   );
 }
 
@@ -286,6 +285,7 @@ export function MessageCard({
   const number = index + 1;
   // The ready-made texts open on an empty message (broadcast-editor.md › Step 2).
   const [snippetsOpen, setSnippetsOpen] = useState(() => message.text.trim() === '');
+  const buttonKeys = useRowKeys(message.buttons.length);
   const setButton = (at: number, next: LinkButton) =>
     onChange({
       ...message,
@@ -388,18 +388,18 @@ export function MessageCard({
           />
           {message.buttons.map((button, at) => (
             <LinkRow
-              // biome-ignore lint/suspicious/noArrayIndexKey: buttons have no id; order is their identity
-              key={at}
+              key={buttonKeys.keys[at]}
               button={button}
               message={index}
               index={at}
               onChange={(next) => setButton(at, next)}
-              onRemove={() =>
+              onRemove={() => {
+                buttonKeys.removeAt(at);
                 onChange({
                   ...message,
                   buttons: message.buttons.filter((_, place) => place !== at),
-                })
-              }
+                });
+              }}
             />
           ))}
           {snippetsOpen ? (

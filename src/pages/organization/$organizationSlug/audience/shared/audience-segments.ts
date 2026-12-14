@@ -104,7 +104,7 @@ export function sameRules(
   const key = (rules: readonly AudienceRule[]) =>
     rules
       .map((rule) => JSON.stringify(rule))
-      .sort()
+      .sort((first, second) => first.localeCompare(second))
       .join('|');
   return key(left) === key(right);
 }

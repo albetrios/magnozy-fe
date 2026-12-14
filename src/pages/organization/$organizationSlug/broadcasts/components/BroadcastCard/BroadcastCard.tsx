@@ -102,12 +102,9 @@ function SendingProgress({ broadcast }: { broadcast: Broadcast }) {
       <span className="text-foreground text-xs font-semibold whitespace-nowrap">
         {label}
       </span>
+      {/* The visible label above says the progress; the bar is its picture. */}
       <div
-        role="progressbar"
-        aria-label={label}
-        aria-valuemin={0}
-        aria-valuemax={100}
-        aria-valuenow={percent}
+        aria-hidden
         data-slot="pill"
         className="bg-muted h-1.5 overflow-hidden rounded-full"
       >
