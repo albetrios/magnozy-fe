@@ -3,7 +3,7 @@ import type { AutomationRow } from './automation-contracts.ts';
 /**
  * What a list row says about an automation (automations.md › Row anatomy): the words it
  * listens for, the first message it sends (and how many follow), and the followers its
- * follow step gained (`null` without one).
+ * follow step gained (`null` while it has gained none).
  */
 export interface AutomationSummary {
   keywords: string[];
@@ -71,27 +71,31 @@ function keywordsOf(name: string): string[] {
 }
 
 /**
- * The row summary of one automation.
+ * The row summary of one automation. The followers gained are the row's own
+ * `followers_count` (meepzo-be B9).
  *
  * REPLACE_WITH_API: GET /api/v1/app/automations — the list rows carry no keywords, first
- * message or follower count yet (D111). Until meepzo-be adds `summary: { keywords,
- * first_message, first_button_title, message_count, followers_gained }` to each row, this
- * derives a stable sample from the row's id and name. Drafts without a message say so.
+ * message, first button or flow message count yet (D111; B9 added only the all-time
+ * `followers_count` and `messages_count`). Until meepzo-be adds `summary: { keywords,
+ * first_message, first_button_title, message_count }` to each row, this derives a stable
+ * sample from the row's id and name. Drafts without a message say so.
  */
 export function automationSummaryOf(
-  row: Pick<AutomationRow, 'id' | 'name' | 'status' | 'answersAnything' | 'runsStarted'>,
+  row: Pick<
+    AutomationRow,
+    'id' | 'name' | 'status' | 'answersAnything' | 'followersCount'
+  >,
 ): AutomationSummary {
   const hash = hashOf(row.id);
   const message =
     row.status === 'draft' && hash % 3 === 0
       ? null
       : (SAMPLE_MESSAGES[hash % SAMPLE_MESSAGES.length] ?? null);
-  const hasFollowStep = hash % 2 === 0;
   return {
     keywords: row.answersAnything ? [] : keywordsOf(row.name),
     firstMessage: message?.text ?? null,
     firstButton: message?.button ?? null,
     moreMessages: message ? hash % 3 : 0,
-    followersGained: hasFollowStep ? Math.round(row.runsStarted * 0.03) : null,
+    followersGained: row.followersCount > 0 ? row.followersCount : null,
   };
 }

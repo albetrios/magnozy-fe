@@ -64,6 +64,8 @@ export type AudienceRule =
       automationName?: string;
       /** The post or reel picked, `''` for any. */
       post?: string;
+      /** The picked post's label (its caption's start) for the chip. */
+      postName?: string;
     }
   | {
       kind: PropertyKind;
@@ -191,7 +193,7 @@ export function upsertRule(
 const flag = (value: YesNo): string => (value === 'yes' ? 'true' : 'false');
 
 /** One condition of meepzo-be's audience tree (the list's `conditions` JSON). */
-type Condition = Record<string, unknown>;
+export type Condition = Record<string, unknown>;
 
 const clampDays = (days: number, max: number) => Math.min(max, Math.max(1, days));
 
@@ -268,7 +270,7 @@ function propertyCondition(
 }
 
 /** A rule's condition-tree item, for the rules only the tree can say. */
-function conditionOf(rule: AudienceRule): Condition | null {
+export function conditionOf(rule: AudienceRule): Condition | null {
   if (isEngagementRule(rule)) return engagementCondition(rule);
   if (isPropertyRule(rule)) return propertyCondition(rule);
   return null;

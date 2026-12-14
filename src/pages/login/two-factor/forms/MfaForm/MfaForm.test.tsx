@@ -12,6 +12,8 @@ import userEvent from '@testing-library/user-event';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { axe } from 'vitest-axe';
 
+import type * as MfaHandoff from '@/shared/auth/mfa-handoff.ts';
+
 import { MfaForm } from './MfaForm.tsx';
 
 const { mfaVerifyMock, establishSessionMock } = vi.hoisted(() => ({
@@ -20,6 +22,11 @@ const { mfaVerifyMock, establishSessionMock } = vi.hoisted(() => ({
 }));
 vi.mock('@/shared/api/auth-api.ts', () => ({
   authApi: { mfaVerify: mfaVerifyMock },
+}));
+const mockReadMfaChallenge = vi.hoisted(() => vi.fn());
+vi.mock('@/shared/auth/mfa-handoff.ts', async (importOriginal) => ({
+  ...(await importOriginal<typeof MfaHandoff>()),
+  readMfaChallenge: mockReadMfaChallenge,
 }));
 vi.mock('@/shared/auth/service.ts', () => ({
   establishSession: establishSessionMock,
@@ -75,9 +82,20 @@ describe('MfaForm', () => {
     mockUseLocation.mockReturnValue({ state: undefined });
   });
 
-  it('renders session expired when no mfaToken in state', async () => {
+  it('renders session expired when no mfaToken in state and no pending challenge', async () => {
+    mockReadMfaChallenge.mockResolvedValue(null);
     renderWithRouter();
     expect(await screen.findByText(/session expired/i)).toBeInTheDocument();
+  });
+
+  it('resumes a reloaded tab from the pending challenge cookie (B16)', async () => {
+    mockReadMfaChallenge.mockResolvedValue({
+      methods: ['totp'],
+      expiresAt: '2099-01-01T00:00:00Z',
+    });
+    renderWithRouter();
+    expect(await screen.findByTestId('mfa-code')).toBeInTheDocument();
+    expect(screen.queryByText(/session expired/i)).not.toBeInTheDocument();
   });
 
   it('renders code form when mfaToken in state', async () => {

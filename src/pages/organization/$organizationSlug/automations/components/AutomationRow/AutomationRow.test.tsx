@@ -18,6 +18,8 @@ const row: Row = {
   hasWindow: false,
   runsStarted: 642,
   tappedPercent: 51,
+  followersCount: 0,
+  messagesCount: 0,
   lastTriggeredAt: null,
   updatedAt: '2026-12-01T00:00:00Z',
   createdAt: '2026-12-01T00:00:00Z',
@@ -48,6 +50,18 @@ describe('AutomationRow', () => {
     expect(
       screen.getByRole('button', { name: /^more actions for send the guide$/i }),
     ).toBeInTheDocument();
+  });
+
+  it('shows the followers the row says it gained', async () => {
+    renderWithProviders(
+      <AutomationRow
+        row={{ ...row, followersCount: 19 }}
+        index={0}
+        swipe={false}
+        {...handlers()}
+      />,
+    );
+    expect(await screen.findByText('+19')).toBeInTheDocument();
   });
 
   it('renders the swipe actions on narrow touch screens', async () => {

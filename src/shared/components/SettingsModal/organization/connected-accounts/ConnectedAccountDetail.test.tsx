@@ -25,7 +25,7 @@ const {
   disconnectMutateAsync,
   pauseMutateAsync,
   reconnectMutate,
-  markSeenMutate,
+  saveSettingsMutate,
   navigateMock,
   notifySuccessMock,
 } = vi.hoisted(() => ({
@@ -33,7 +33,7 @@ const {
   disconnectMutateAsync: vi.fn(),
   pauseMutateAsync: vi.fn(),
   reconnectMutate: vi.fn(),
-  markSeenMutate: vi.fn(),
+  saveSettingsMutate: vi.fn(),
   navigateMock: vi.fn(),
   notifySuccessMock: vi.fn(),
 }));
@@ -44,7 +44,7 @@ vi.mock('./useConnectedAccounts.ts', () => ({
   useDisconnectAccount: () => ({ mutateAsync: disconnectMutateAsync }),
   usePauseAccount: () => ({ mutateAsync: pauseMutateAsync, isPending: false }),
   useStartReconnect: () => ({ mutate: reconnectMutate, isPending: false }),
-  useSaveMarkSeen: () => ({ mutate: markSeenMutate, isPending: false }),
+  useSaveReplySettings: () => ({ mutate: saveSettingsMutate, isPending: false }),
 }));
 vi.mock('@tanstack/react-router', () => ({ useNavigate: () => navigateMock }));
 vi.mock('@/shared/hooks/useMediaQuery/index.ts', () => ({
@@ -68,6 +68,8 @@ const ACCOUNT: AccountDetail = {
   isPaused: false,
   connectedAt: '2026-01-01T00:00:00.000Z',
   markSeen: true,
+  handOver: true,
+  quietHours: false,
 };
 
 function detailResult(overrides: Record<string, unknown> = {}) {
@@ -184,8 +186,25 @@ describe('ConnectedAccountDetail', () => {
       expect(notifySuccessMock).toHaveBeenCalledWith(copy(P.paused, { name: '@studio' })),
     );
     await user.click(screen.getByTestId('connected-detail-mark-seen'));
-    expect(markSeenMutate).toHaveBeenCalledWith(
-      { id: 'acc_1', enabled: false },
+    expect(saveSettingsMutate).toHaveBeenCalledWith(
+      { id: 'acc_1', settings: { markSeen: false } },
+      expect.any(Object),
+    );
+  });
+
+  it('saves the hand-over and quiet-hours switches to the account settings', async () => {
+    const user = userEvent.setup();
+    render(<ConnectedAccountDetail id="acc_1" renderHeader={renderHeader} />);
+    expect(screen.getByTestId('connected-detail-hand-over')).toBeChecked();
+    expect(screen.getByTestId('connected-detail-quiet-hours')).not.toBeChecked();
+    await user.click(screen.getByTestId('connected-detail-hand-over'));
+    expect(saveSettingsMutate).toHaveBeenCalledWith(
+      { id: 'acc_1', settings: { handOver: false } },
+      expect.any(Object),
+    );
+    await user.click(screen.getByTestId('connected-detail-quiet-hours'));
+    expect(saveSettingsMutate).toHaveBeenCalledWith(
+      { id: 'acc_1', settings: { quietHours: true } },
       expect.any(Object),
     );
   });

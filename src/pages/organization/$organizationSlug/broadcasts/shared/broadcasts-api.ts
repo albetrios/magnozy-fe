@@ -1,14 +1,10 @@
 import { API_BASE_PATH } from '@/core/config/constants.ts';
 import { apiClient } from '@/core/http/fetch-client.ts';
 import { parseListTolerant } from '@/lib/parse-list-tolerant.ts';
+import { fetchAllPages } from '@/shared/api/fetch-all-pages.ts';
 import type { ListPage } from '@/shared/api/fetch-list-page.ts';
 
-import {
-  fixtureSegments,
-  fixtureSegmentTree,
-  tagsFromContacts,
-} from './broadcast-audience-fallback.ts';
-import type { Recipient } from './broadcast-recipients.ts';
+import { type Recipient, recipientSchema } from './broadcast-recipients.ts';
 import {
   type AudienceCount,
   audienceCountSchema,
@@ -145,48 +141,26 @@ export async function listSegments(channelAccountId: string): Promise<Segment[]>
     limit: '100',
   });
   const res = await apiClient.get<unknown>(`${APP_API}/segments?${params.toString()}`);
-  const segments = parseListTolerant(segmentSchema, res.data, 'segments');
-  // REPLACE_WITH_API: Audience's saved segments are a frontend fixture until
-  // meepzo-be stores them (broadcast-audience-fallback.ts).
-  return segments.length > 0 ? segments : fixtureSegments();
+  return parseListTolerant(segmentSchema, res.data, 'segments');
 }
 
-/** The account's first contacts page, read only for their tags. */
-async function listContactTagsOfContacts(
-  channelAccountId: string,
-): Promise<ContactTag[]> {
-  const params = new URLSearchParams({
-    channel_account_id: channelAccountId,
-    limit: '100',
-  });
-  const res = await apiClient.get<unknown>(`${APP_API}/contacts?${params.toString()}`);
-  const rows = Array.isArray(res.data) ? (res.data as { tags?: unknown }[]) : [];
-  return tagsFromContacts(
-    rows.map((row) => ({
-      tags: Array.isArray(row.tags)
-        ? row.tags.filter((tag): tag is string => typeof tag === 'string')
-        : [],
-    })),
-  );
-}
-
-/** The account's tags with their counts. */
+/**
+ * The account's tags with their counts — every tag of the account, the ones no
+ * contact carries yet included (count 0, listed last).
+ */
 export async function listContactTags(channelAccountId: string): Promise<ContactTag[]> {
   const res = await apiClient.get<unknown>(
     `${APP_API}/contact-tags?channel_account_id=${encodeURIComponent(channelAccountId)}`,
   );
-  const tags = parseListTolerant(contactTagSchema, res.data, 'contact-tags');
-  // REPLACE_WITH_API: tags written straight onto contacts can miss the catalog.
-  return tags.length > 0 ? tags : listContactTagsOfContacts(channelAccountId);
+  return parseListTolerant(contactTagSchema, res.data, 'contact-tags');
 }
 
 /** Who an audience reaches: a saved segment or unsaved conditions. */
 export type AudienceSelection = { segment_id: string } | { conditions: ConditionTree };
 
-/** A segment as a selection — a fixture segment travels as its conditions. */
+/** A saved segment as a selection. */
 export function segmentSelection(segmentId: string): AudienceSelection {
-  const tree = fixtureSegmentTree(segmentId);
-  return tree ? { conditions: tree } : { segment_id: segmentId };
+  return { segment_id: segmentId };
 }
 
 /** Count an audience (`is_counting` true → ask again with a fresh key). */
@@ -204,75 +178,37 @@ export async function countAudience(
 }
 
 /**
- * Copy a broadcast into a new draft on the same account: its audience,
- * messages and automation setting, named "Copy of …".
- *
- * REPLACE_WITH_API: POST /api/v1/app/broadcasts/{broadcast_id}/duplicate —
- * in schema-routes only; meepzo-be has no duplicate route yet (reader C §6).
- * Until it does, the copy is made here with the create route.
+ * Copy a broadcast into a new draft on the same account: its audience
+ * (the live segment, else its conditions), messages and automation setting,
+ * with no schedule and its numbers at 0. `name` is the copy's name (meepzo-be
+ * names it "<name> (copy)" without one). `404 broadcast_not_found` when the
+ * source is gone, `404 instagram_not_connected` when its account is.
  */
 export async function duplicateBroadcast(
-  broadcast: Broadcast,
+  broadcastId: string,
   name: string,
   idempotencyKey: string,
 ): Promise<Broadcast> {
-  return createBroadcast(
-    broadcast.channel_account_id,
-    {
-      name: name.slice(0, BROADCAST_NAME_MAX_CHARACTERS),
-      segment_id: broadcast.segment_id,
-      conditions: broadcast.segment_id ? null : broadcast.conditions,
-      messages: broadcast.messages,
-      skip_in_automation: broadcast.skip_in_automation,
-    },
-    idempotencyKey,
+  const res = await apiClient.post<unknown>(
+    `${APP_API}/broadcasts/${encodeURIComponent(broadcastId)}/duplicate`,
+    { name: name.trim().slice(0, BROADCAST_NAME_MAX_CHARACTERS) },
+    { idempotencyKey },
   );
-}
-
-/** The most fixture recipients the report shows. */
-const RECIPIENTS_FIXTURE_MAX = 50;
-
-/** The outcomes, in order, a fixture recipient takes (from the numbers). */
-function fixtureRecipient(broadcast: Broadcast, index: number): Recipient {
-  const { sent, skipped, failed, replies, taps } = broadcast.numbers;
-  let status: Recipient['status'] = 'waiting';
-  let reason: string | null = null;
-  if (index < sent) status = 'sent';
-  else if (index < sent + skipped) {
-    status = 'skipped';
-    reason = 'window_closed';
-  } else if (index < sent + skipped + failed) status = 'failed';
-  const replied = status === 'sent' && index < replies;
-  return {
-    id: `${broadcast.id}-recipient-${String(index)}`,
-    contact_id: `${broadcast.id}-contact-${String(index)}`,
-    username: `contact.${String(index + 1)}`,
-    full_name: null,
-    profile_picture_url: null,
-    status,
-    reason,
-    replied,
-    tapped: status === 'sent' && index < taps,
-    sent_at: status === 'waiting' ? null : (broadcast.started_at ?? broadcast.updated_at),
-    // REPLACE_WITH_API (B21/B53): no conversation id yet; "Open chat" falls back to
-    // the Inbox searched for the recipient's handle (recipientChatHref).
-    conversation_id: null,
-  };
+  return broadcastSchema.parse(res.data);
 }
 
 /**
- * A broadcast's recipients and what happened to each.
- *
- * REPLACE_WITH_API: GET /api/v1/app/broadcasts/{broadcast_id}/recipients —
- * meepzo-be has no recipients route yet (reader C §6). Until it does, the
- * rows are made up here from the broadcast's own numbers (at most 50); a
- * recipient who replied carries a mock conversation id (backend B21/B53).
+ * A broadcast's recipients and what happened to each, every page of them
+ * (`GET /app/broadcasts/{broadcast_id}/recipients`): waiting last, then the
+ * newest sent first. The report filters and counts them on the screen. A
+ * draft, a broadcast never started, or one past its 90-day keep has none.
  */
-export async function listBroadcastRecipients(
-  broadcast: Broadcast,
-): Promise<Recipient[]> {
-  const total = Math.min(RECIPIENTS_FIXTURE_MAX, broadcast.numbers.matched);
-  return Array.from({ length: total }, (_, index) => fixtureRecipient(broadcast, index));
+export async function listBroadcastRecipients(broadcastId: string): Promise<Recipient[]> {
+  return fetchAllPages(
+    `${APP_API}/broadcasts/${encodeURIComponent(broadcastId)}/recipients`,
+    recipientSchema,
+    'broadcast-recipients',
+  );
 }
 
 /** Texts the AI fixture writes from (the prototype's own DM templates). */

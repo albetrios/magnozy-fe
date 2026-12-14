@@ -15,10 +15,25 @@ const copy = (key: string, values?: Record<string, unknown>) =>
 
 const B = SETTINGS_KEYS.panels.billing.page;
 
-const { useEntitlementsMock, retryMock, notifyInfoMock } = vi.hoisted(() => ({
+const {
+  useEntitlementsMock,
+  retryMock,
+  notifyInfoMock,
+  notifySuccessMock,
+  notifyErrorMock,
+  invalidateMock,
+} = vi.hoisted(() => ({
   useEntitlementsMock: vi.fn(),
   retryMock: vi.fn(),
   notifyInfoMock: vi.fn(),
+  notifySuccessMock: vi.fn(),
+  notifyErrorMock: vi.fn(),
+  invalidateMock: vi.fn(),
+}));
+
+vi.mock('@tanstack/react-query', async (importOriginal) => ({
+  ...(await importOriginal<Record<string, unknown>>()),
+  useQueryClient: () => ({ invalidateQueries: invalidateMock }),
 }));
 
 vi.mock(
@@ -29,7 +44,7 @@ vi.mock(
 );
 vi.mock('./retry-payment-api.ts', () => ({ retryPastDuePayment: retryMock }));
 vi.mock('@/shared/notify/index.ts', () => ({
-  notify: { info: notifyInfoMock, success: vi.fn(), error: vi.fn() },
+  notify: { info: notifyInfoMock, success: notifySuccessMock, error: notifyErrorMock },
 }));
 
 import {
@@ -78,11 +93,19 @@ describe('BillingDmsHero', () => {
   });
 });
 
+const retryResult = (overrides: Record<string, unknown> = {}) => ({
+  status: 'paid',
+  invoiceId: 'in_1',
+  nextActionUrl: null,
+  failureMessage: null,
+  ...overrides,
+});
+
 describe('BillingRetryPayment', () => {
-  it('retries the payment, shows the busy label, then confirms', async () => {
-    let settle: () => void = () => undefined;
+  it('retries the payment, shows the busy label, then confirms it went through', async () => {
+    let settle: ((value: unknown) => void) | undefined;
     retryMock.mockReturnValue(
-      new Promise<void>((resolve) => {
+      new Promise((resolve) => {
         settle = resolve;
       }),
     );
@@ -93,9 +116,51 @@ describe('BillingRetryPayment', () => {
     await user.click(button);
     expect(retryMock).toHaveBeenCalledWith('sub_1');
     expect(await screen.findByText(copy(B.retrying))).toBeInTheDocument();
-    settle();
+    settle?.(retryResult());
     expect(await screen.findByText(copy(B.retry))).toBeInTheDocument();
-    expect(notifyInfoMock).toHaveBeenCalledWith(copy(B.retrySent));
+    expect(notifySuccessMock).toHaveBeenCalledWith(copy(B.retryPaid));
+    expect(invalidateMock).toHaveBeenCalledWith({ queryKey: ['billing'] });
+  });
+
+  it("shows the server's refusal reason when the card is declined", async () => {
+    retryMock.mockResolvedValue(
+      retryResult({ status: 'failed', failureMessage: 'Your card was declined.' }),
+    );
+    render(<BillingRetryPayment subscriptionId="sub_1" />);
+    await userEvent.click(screen.getByTestId('billing-retry-payment'));
+    expect(notifyErrorMock).toHaveBeenCalledWith('Your card was declined.');
+  });
+
+  it('falls back to its own copy when a refusal carries no reason', async () => {
+    retryMock.mockResolvedValue(retryResult({ status: 'failed' }));
+    render(<BillingRetryPayment subscriptionId="sub_1" />);
+    await userEvent.click(screen.getByTestId('billing-retry-payment'));
+    expect(notifyErrorMock).toHaveBeenCalledWith(copy(B.retryFailed));
+  });
+
+  it("opens the card's confirm page when the bank asks for it", async () => {
+    const tab = { opener: {} };
+    const openSpy = vi.spyOn(globalThis, 'open').mockReturnValue(tab as Window);
+    retryMock.mockResolvedValue(
+      retryResult({
+        status: 'requires_action',
+        nextActionUrl: 'https://invoice.stripe.com/i/1',
+      }),
+    );
+    render(<BillingRetryPayment subscriptionId="sub_1" />);
+    await userEvent.click(screen.getByTestId('billing-retry-payment'));
+    expect(openSpy).toHaveBeenCalledWith('https://invoice.stripe.com/i/1', '_blank');
+    expect(tab.opener).toBeNull();
+    expect(notifyInfoMock).toHaveBeenCalledWith(copy(B.retryConfirm));
+    openSpy.mockRestore();
+  });
+
+  it('toasts a refused retry (not past due) through the error mapper', async () => {
+    retryMock.mockRejectedValue(new Error('subscription_not_past_due'));
+    render(<BillingRetryPayment subscriptionId="sub_1" />);
+    await userEvent.click(screen.getByTestId('billing-retry-payment'));
+    expect(notifyErrorMock).toHaveBeenCalledOnce();
+    expect(notifySuccessMock).not.toHaveBeenCalled();
   });
 });
 

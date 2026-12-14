@@ -76,34 +76,41 @@ export interface PickableMedia {
   position: number;
 }
 
-const FIXTURE_KINDS: readonly MediaKind[] = [
-  'carousel',
-  'reel',
-  'photo',
-  'carousel',
-  'reel',
-  'photo',
-  'carousel',
-  'reel',
-];
+/** How many recent posts and reels the picker shows (the prototype's grid, two rows of 12). */
+const PICKABLE_MEDIA_LIMIT = 24;
+
+const pickableMediaWire = z.object({
+  instagram_media_id: z.string(),
+  kind: z.enum(['post', 'reel', 'ad_post']),
+  media_type: z.enum(['image', 'video', 'carousel_album']).nullable(),
+});
+
+/** Pure: the picker's kind of one post — reels as reels, albums as carousels, else photos. */
+function mediaKindOf(media: z.output<typeof pickableMediaWire>): MediaKind {
+  if (media.kind === 'reel') return 'reel';
+  return media.media_type === 'carousel_album' ? 'carousel' : 'photo';
+}
 
 /**
- * The account's recent posts and reels for "One post" (the prototype's 8-tile grid). meepzo-be
- * serves no media library yet, so this is a frontend fixture; the post's ID can still be pasted
- * under the grid.
- *
- * // REPLACE_WITH_API: GET /api/v1/app/channel-accounts/{channel_account_id}/media?limit=24
+ * The account's recent posts and reels for "One post" (`GET /app/social/instagram/accounts/
+ * {channel_account_id}/media`, newest first, one page); the post's ID can still be pasted under
+ * the grid.
  */
 export async function listPickableMedia(
   channelAccountId: string,
 ): Promise<PickableMedia[]> {
-  return Promise.resolve(
-    FIXTURE_KINDS.map((kind, index) => ({
-      id: `fixture-${channelAccountId}-${index + 1}`,
-      kind,
+  const res = await api.get('/app/social/instagram/accounts/{channel_account_id}/media', {
+    params: { channel_account_id: channelAccountId },
+    query: { limit: PICKABLE_MEDIA_LIMIT },
+  });
+  return pickableMediaWire
+    .array()
+    .parse(res.data)
+    .map((media, index) => ({
+      id: media.instagram_media_id,
+      kind: mediaKindOf(media),
       position: index + 1,
-    })),
-  );
+    }));
 }
 
 /** One of the account's tags with how many contacts carry it ("YOUR TAGS"). */

@@ -123,13 +123,11 @@ export async function revokeTrustedDevice(id: string): Promise<void> {
 }
 
 /**
- * "Revoke all": meepzo-be has no bulk route, so each live device is revoked in turn
- * (one step-up window covers them). A 404 means it already ended — not a failure.
+ * "Revoke all" — `DELETE /auth/me/trusted-devices` (strong step-up, 204): ends every live
+ * trusted device, this browser's included, and clears this browser's `trusted_device` cookie.
  */
-export async function revokeAllTrustedDevices(ids: readonly string[]): Promise<void> {
-  for (const id of ids) {
-    await revokeTrustedDevice(id);
-  }
+export async function revokeAllTrustedDevices(): Promise<void> {
+  await apiClient.delete(`${ME_API}/trusted-devices`);
 }
 
 const recoveryCodesWire = z.object({ recovery_codes: z.array(z.string()) });

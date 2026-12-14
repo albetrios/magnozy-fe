@@ -37,9 +37,9 @@ function inboxConversationHref(organizationSlug: string, conversationId: string)
 }
 
 /**
- * Where a replied recipient's "Open chat" goes: their thread once meepzo-be sends its
- * `conversation_id` (B21/B53); until then the Inbox searched for their handle, so the
- * click still lands on their conversation instead of a missing one.
+ * Where a replied recipient's "Open chat" goes: their thread by its `conversation_id`;
+ * a recipient with none (no conversation, or an erased contact) opens the Inbox
+ * searched for their handle instead of a missing thread.
  */
 export function recipientChatHref(
   organizationSlug: string,

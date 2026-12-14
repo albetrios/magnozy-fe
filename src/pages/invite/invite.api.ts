@@ -26,6 +26,7 @@ export async function fetchInvitationPreview(
   return {
     state: row.state,
     workspaceName: row.organization.name,
+    workspaceSlug: row.organization.slug,
     roleName: row.role_name,
     inviterFirstName: row.inviter_first_name,
     signedIn: row.signed_in,

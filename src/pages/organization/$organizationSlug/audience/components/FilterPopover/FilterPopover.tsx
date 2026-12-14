@@ -35,7 +35,11 @@ import {
   audienceRuleTestId,
 } from '../../audience.constants.ts';
 import type { AutomationName } from '../../shared/audience-api.ts';
-import type { ContactProperty, ContactTag } from '../../shared/audience-contracts.ts';
+import type {
+  ContactProperty,
+  ContactTag,
+  InstagramMedia,
+} from '../../shared/audience-contracts.ts';
 import {
   type AudienceRule,
   CONTACT_RULE_KINDS,
@@ -152,6 +156,7 @@ export function FilterPopover({
   tags,
   properties = [],
   automations = [],
+  media = [],
   onRulesChange,
   open,
   onOpenChange,
@@ -165,6 +170,8 @@ export function FilterPopover({
   properties?: readonly ContactProperty[];
   /** The account's automations (the Automation pickers). */
   automations?: readonly AutomationName[];
+  /** The account's latest posts and reels (the "Commented" rule's post picker). */
+  media?: readonly InstagramMedia[];
   onRulesChange: (rules: AudienceRule[]) => void;
   open: boolean;
   onOpenChange: (open: boolean) => void;
@@ -261,6 +268,7 @@ export function FilterPopover({
             rule={active}
             tags={tags}
             automations={automations}
+            media={media}
             properties={properties}
             onChange={(rule) => onRulesChange(upsertRule(rules, rule))}
           />

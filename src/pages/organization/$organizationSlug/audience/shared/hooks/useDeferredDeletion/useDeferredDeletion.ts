@@ -20,6 +20,18 @@ export interface DeletionInput {
   commit: () => Promise<unknown>;
 }
 
+/** One bulk deletion meepzo-be holds for its own grace window (B17). */
+export interface UndoableDeletionInput {
+  /** The contacts it erases — hidden from the table unless it fails or is undone. */
+  ids: readonly string[];
+  /** The toast with Undo once meepzo-be has taken the delete. */
+  startedMessage: string;
+  /** Starts the delete; resolves with the deletion's id. */
+  start: () => Promise<{ id: string }>;
+  /** Undoes it inside the grace window. */
+  restore: (deletionId: string) => Promise<unknown>;
+}
+
 /**
  * D34: meepzo-be cannot undo a contact delete, so the DELETE waits out the
  * 7,000ms Undo toast (`UNDO_TOAST_DURATION_MS`). The rows leave the table at
@@ -77,5 +89,38 @@ export function useDeferredDeletion() {
     [show],
   );
 
-  return { hidden, schedule };
+  /**
+   * B17: a bulk delete starts at once — meepzo-be erases nothing for 10
+   * seconds — and the Undo toast restores it inside that window. A restore
+   * that comes too late raises the mutation's own error toast and the rows
+   * stay gone.
+   */
+  const startUndoable = useCallback(
+    async (input: UndoableDeletionInput) => {
+      setHidden((current) => new Set([...current, ...input.ids]));
+      let started: { id: string };
+      try {
+        started = await input.start();
+      } catch {
+        // The mutation raised its own error toast.
+        show(input.ids);
+        return;
+      }
+      notify.undo(input.startedMessage, {
+        id: `audience-delete-${started.id}`,
+        onUndo: () => {
+          input.restore(started.id).then(
+            () => {
+              show(input.ids);
+              notify.info(i18n.t(AUDIENCE_KEYS.toast.undone, { ns: AUDIENCE_NS }));
+            },
+            () => undefined,
+          );
+        },
+      });
+    },
+    [show],
+  );
+
+  return { hidden, schedule, startUndoable };
 }

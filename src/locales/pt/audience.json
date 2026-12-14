@@ -280,9 +280,6 @@
     "untagged_many": "Removed {{tag}} from {{count}} people",
     "untagged_other": "Removed {{tag}} from {{count}} people",
     "typeTag": "Type a tag first",
-    "deleting_one": "Deleting {{count}} person…",
-    "deleting_many": "Deleting {{count}} people…",
-    "deleting_other": "Deleting {{count}} people…",
     "deleted_one": "Deleted {{count}} person",
     "deleted_many": "Deleted {{count}} people",
     "deleted_other": "Deleted {{count}} people",
@@ -399,9 +396,7 @@
     "deleteBody": "The people stay in your audience. Draft broadcasts that use this segment will ask you to pick another audience.",
     "keep": "Keep",
     "viewerSave": "Viewers can use segments but not create them",
-    "seedEmail": "Gave email",
-    "seedVip": "VIP tag",
-    "seedNoFlow": "Not in a flow"
+    "unsupported": "Um filtro de nome de usuário ainda não pode ser salvo como segmento. Adicione outra regra primeiro."
   },
   "select": {
     "select": "Select",

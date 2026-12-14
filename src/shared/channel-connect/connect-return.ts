@@ -1,9 +1,9 @@
 import type { ConnectStage } from './connect-stage.ts';
 
 /**
- * Where Meta's return lands (D7). Meta redirects to the one `META_REDIRECT_URI` (`/callback/meta`),
- * which knows no workspace; before leaving, the sheet stashes the workspace and where the
- * return belongs. The callback page (lead patch) reads it back with the same key and moves to
+ * Where Meta's return lands (D7). Meta redirects to `<FRONTEND_URL>/callback/meta` (meepzo-be
+ * derives it, B1), which knows no workspace; before leaving, the sheet stashes the workspace
+ * and where the return belongs. The callback page (lead patch) reads it back with the same key and moves to
  * `returnTo` with Meta's `code` / `state` / `error` appended — the connect sheet's grant stage,
  * or, for a reconnect started in Settings, `#settings/organization/connected-accounts`, or
  * onboarding's inline connect (`/onboarding?stage=grant`, L18).

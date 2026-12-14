@@ -23,6 +23,8 @@ const row = (over: Partial<AutomationRow>): AutomationRow => ({
   hasWindow: false,
   runsStarted: 10,
   tappedPercent: 50,
+  followersCount: 0,
+  messagesCount: 0,
   lastTriggeredAt: null,
   updatedAt: '2026-12-01T00:00:00Z',
   createdAt: '2026-12-01T00:00:00Z',
@@ -100,11 +102,13 @@ describe('agoOf', () => {
 });
 
 describe('ideasFor', () => {
-  it('suggests up to three unused ways to start, in priority order', () => {
-    expect(ideasFor([{ triggerType: 'first_message' }])).toEqual([
-      'default_reply',
-      'story_mention',
-      'ref_link',
-    ]);
+  it('keeps up to three of the suggested ways to start, in priority order', () => {
+    expect(
+      ideasFor(['comment', 'story_mention', 'ref_link', 'default_reply', 'tag_added']),
+    ).toEqual(['default_reply', 'story_mention', 'ref_link']);
+  });
+
+  it('suggests nothing when meepzo-be suggests nothing', () => {
+    expect(ideasFor([])).toEqual([]);
   });
 });

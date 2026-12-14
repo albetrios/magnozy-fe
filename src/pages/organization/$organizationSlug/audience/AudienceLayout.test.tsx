@@ -6,6 +6,7 @@ import { renderWithProviders } from '@/tests/utils/renderWithProviders.tsx';
 
 import { AudienceLayout } from './AudienceLayout.tsx';
 import { contactFixture } from './shared/audience.fixtures.ts';
+import type * as AudienceSegments from './shared/audience-segments.ts';
 
 const { listChannelAccounts } = vi.hoisted(() => ({ listChannelAccounts: vi.fn() }));
 
@@ -19,6 +20,10 @@ vi.mock('./shared/audience-api.ts', () => ({
   })),
   listContactTags: vi.fn(async () => []),
   listContactProperties: vi.fn(async () => []),
+}));
+vi.mock('./shared/audience-segments.ts', async (importOriginal) => ({
+  ...(await importOriginal<typeof AudienceSegments>()),
+  listAudienceSegments: vi.fn(async () => []),
 }));
 
 describe('AudienceLayout', () => {

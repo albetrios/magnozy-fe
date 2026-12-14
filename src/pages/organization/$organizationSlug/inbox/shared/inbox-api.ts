@@ -175,25 +175,21 @@ export async function listTagColors(channelAccountId: string): Promise<TagColorE
 }
 
 /**
- * Marks it unread for the team again (inbox.md › ⋯ "Mark as unread").
- * REPLACE_WITH_API: POST /api/v1/app/social/instagram/conversations/{id}/unread
- * — meepzo-be has no such route yet (D32). Until it does, the fixture answers
- * the conversation with one unread message; the caller writes it into the cache.
+ * Marks it unread for the team again (inbox.md › ⋯ "Mark as unread"): the unread count becomes
+ * at least 1, nothing is sent to Instagram. Answers the conversation, as `/read` does.
  */
-export function markConversationUnread(
-  conversation: Conversation,
-): Promise<Conversation> {
-  return Promise.resolve({
-    ...conversation,
-    unread_count: Math.max(1, conversation.unread_count),
-  });
+export async function markConversationUnread(id: string): Promise<Conversation> {
+  const res = await apiClient.post<unknown>(`${CONVERSATIONS_API}/${id}/unread`, {});
+  return conversationSchema.parse(res.data);
 }
 
 /**
  * Sends a photo, video or file as a team reply (inbox.md › Attach menu).
  * REPLACE_WITH_API: POST /api/v1/app/social/instagram/conversations/{id}/messages
- * (multipart: `file`, answers the saved message) — meepzo-be's reply route
- * takes text only. The fixture answers a sent attachment message.
+ * `{ upload_id }` — meepzo-be takes a confirmed `message-media` upload, but the
+ * shared uploads flow (`@/shared/api/uploads-api.ts`) has no `message-media`
+ * purpose and answers the key, not the upload id. The fixture answers a sent
+ * attachment message.
  */
 export function sendAttachment(
   conversationId: string,

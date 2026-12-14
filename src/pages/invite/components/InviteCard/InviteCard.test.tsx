@@ -10,6 +10,7 @@ import { InviteCard, type InviteCardActions } from './InviteCard.tsx';
 const preview: InvitationPreview = {
   state: 'valid',
   workspaceName: 'Studio Collective',
+  workspaceSlug: 'studio-collective',
   roleName: 'Editor',
   inviterFirstName: 'Jane',
   signedIn: true,

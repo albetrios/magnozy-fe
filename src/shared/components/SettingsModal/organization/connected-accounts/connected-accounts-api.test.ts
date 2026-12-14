@@ -11,7 +11,7 @@ import {
   listBusinesses,
   type MetaBusiness,
   needsAttention,
-  saveMarkSeen,
+  saveReplySettings,
 } from './connected-accounts-api.ts';
 
 const getMock = vi.fn();
@@ -113,21 +113,49 @@ describe('connected-accounts-api', () => {
         instagram: {
           username: 'nora.prints',
           followers_count: 880,
-          settings: { is_mark_seen_after_reply_enabled: false },
+          settings: {
+            is_mark_seen_after_reply_enabled: false,
+            is_hand_over_enabled: false,
+            is_quiet_hours_enabled: true,
+          },
         },
       },
     });
     const detail = await getAccount('cha_1');
     expect(detail.handle).toBe('nora.prints');
     expect(detail.markSeen).toBe(false);
+    expect(detail.handOver).toBe(false);
+    expect(detail.quietHours).toBe(true);
   });
 
-  it('saves mark-seen as the settings field', async () => {
+  it('defaults hand-over on and quiet hours off when the settings are missing', async () => {
+    getMock.mockResolvedValue({
+      data: {
+        id: 'cha_1',
+        display_name: 'Nora',
+        connection_status: 'connected',
+        channel_connection: { id: 'chc_1', status: 'connected' },
+        is_paused: false,
+        connected_at: '2026-12-02T00:00:00.000Z',
+        instagram: null,
+      },
+    });
+    const detail = await getAccount('cha_1');
+    expect(detail.handOver).toBe(true);
+    expect(detail.quietHours).toBe(false);
+  });
+
+  it('saves only the reply switches given, as the settings fields', async () => {
     patchMock.mockResolvedValue({ data: {} });
-    await saveMarkSeen('cha_1', true);
-    expect(patchMock).toHaveBeenCalledWith(
+    await saveReplySettings('cha_1', { markSeen: true });
+    expect(patchMock).toHaveBeenLastCalledWith(
       expect.stringContaining('/app/social/instagram/accounts/cha_1/settings'),
       { is_mark_seen_after_reply_enabled: true },
+    );
+    await saveReplySettings('cha_1', { handOver: false, quietHours: true });
+    expect(patchMock).toHaveBeenLastCalledWith(
+      expect.stringContaining('/app/social/instagram/accounts/cha_1/settings'),
+      { is_hand_over_enabled: false, is_quiet_hours_enabled: true },
     );
   });
 

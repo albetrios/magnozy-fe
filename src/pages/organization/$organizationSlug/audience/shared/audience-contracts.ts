@@ -69,17 +69,17 @@ export type ContactDetail = z.infer<typeof contactDetailSchema>;
 export type { TagColor };
 
 /**
- * One tag of `GET /app/contact-tags`. The catalog fields (`id`, `color`,
- * `updated_at`, `used_by`) are present once the tag catalog is wired; without
- * them a tag can be read but not renamed, recoloured, merged or deleted.
+ * One tag of `GET /app/contact-tags` (and `POST /app/contact-tags`'s answer):
+ * every tag of the account — the ones no contact carries yet included, with
+ * `contact_count` 0 — each with its catalog id and colour.
  */
 export const contactTagSchema = z.object({
+  id: z.string(),
   tag: z.string(),
+  name: z.string(),
+  color: z.enum(TAG_COLORS).catch('gray'),
   contact_count: z.number(),
-  id: z.string().optional(),
-  name: z.string().optional(),
-  color: z.enum(TAG_COLORS).catch('gray').optional(),
-  updated_at: z.string().optional(),
+  updated_at: z.string(),
   used_by: z
     .object({ automation_count: z.number(), segment_count: z.number() })
     .optional(),
@@ -122,6 +122,67 @@ export type ContactExport = z.infer<typeof contactExportSchema>;
 export const bulkActionResultSchema = z.object({
   matched_count: z.number(),
 });
+
+/**
+ * A bulk delete's start (`POST /app/contacts/bulk-deletions`): its id and the
+ * end of its restore window — nothing is erased before `restore_until`.
+ */
+export const bulkDeletionStartedSchema = z.object({
+  id: z.string(),
+  matched_count: z.number(),
+  restore_until: z.string(),
+});
+
+/** One started bulk delete. */
+export type BulkDeletionStarted = z.infer<typeof bulkDeletionStartedSchema>;
+
+/** One condition of meepzo-be's audience tree (`{ field, … }`), read loosely. */
+const segmentConditionSchema = z.record(z.string(), z.unknown());
+
+/**
+ * meepzo-be's audience tree: a group `{ op, items }` whose items are
+ * conditions or groups of conditions (at most two levels).
+ */
+const segmentConditionsSchema = z.object({
+  op: z.enum(['and', 'or']),
+  items: z.array(segmentConditionSchema),
+});
+
+/** A saved segment (`serializeSegment`, `/app/segments`). */
+export const segmentSchema = z.object({
+  id: z.string(),
+  name: z.string(),
+  conditions: segmentConditionsSchema,
+});
+
+/** One wire segment. */
+export type SegmentWire = z.infer<typeof segmentSchema>;
+
+/**
+ * An audience count (`POST /app/segments/audience-count`): `matched` is
+ * `null` while meepzo-be still counts in the background (`is_counting`).
+ */
+export const audienceCountSchema = z.object({
+  matched: z.number().nullable(),
+  is_counting: z.boolean(),
+});
+
+/** One audience count. */
+export type AudienceCount = z.infer<typeof audienceCountSchema>;
+
+/**
+ * One of the account's posts or reels (`GET /app/social/instagram/accounts/{id}/media`)
+ * — the fields the engagement rule's post picker reads.
+ */
+export const instagramMediaSchema = z.object({
+  instagram_media_id: z.string(),
+  kind: z.enum(['post', 'reel', 'ad_post']).catch('post'),
+  caption: z.string().nullable(),
+  published_at: z.string().nullable(),
+});
+
+/** One post or reel. */
+export type InstagramMedia = z.infer<typeof instagramMediaSchema>;
 
 /** meepzo-be's tag length (`CONTACT_TAG_MAX_LENGTH`). */
 export const TAG_MAX_CHARACTERS = 50;

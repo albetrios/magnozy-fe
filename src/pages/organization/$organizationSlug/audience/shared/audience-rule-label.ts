@@ -60,7 +60,10 @@ function engagementLabel(
     rule: t(AUDIENCE_KEYS.rules.kinds[rule.kind]),
     when: whenLabel(rule.days, rule.custom, t),
   });
-  const parts = [rule.automationId ? rule.automationName : '', rule.post].filter(Boolean);
+  const parts = [
+    rule.automationId ? rule.automationName : '',
+    rule.post ? rule.postName || rule.post : '',
+  ].filter(Boolean);
   return parts.reduce<string>((label, part) => t(CHIPS.withPart, { label, part }), base);
 }
 

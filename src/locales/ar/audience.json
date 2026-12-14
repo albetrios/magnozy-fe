@@ -313,12 +313,6 @@
     "untagged_many": "Removed {{tag}} from {{count}} people",
     "untagged_other": "Removed {{tag}} from {{count}} people",
     "typeTag": "Type a tag first",
-    "deleting_zero": "Deleting {{count}} people…",
-    "deleting_one": "Deleting {{count}} person…",
-    "deleting_two": "Deleting {{count}} people…",
-    "deleting_few": "Deleting {{count}} people…",
-    "deleting_many": "Deleting {{count}} people…",
-    "deleting_other": "Deleting {{count}} people…",
     "deleted_zero": "Deleted {{count}} people",
     "deleted_one": "Deleted {{count}} person",
     "deleted_two": "Deleted {{count}} people",
@@ -444,9 +438,7 @@
     "deleteBody": "The people stay in your audience. Draft broadcasts that use this segment will ask you to pick another audience.",
     "keep": "Keep",
     "viewerSave": "Viewers can use segments but not create them",
-    "seedEmail": "Gave email",
-    "seedVip": "VIP tag",
-    "seedNoFlow": "Not in a flow"
+    "unsupported": "لا يمكن حفظ فلتر اسم المستخدم كشريحة بعد. أضف قاعدة أخرى أولاً."
   },
   "select": {
     "select": "Select",

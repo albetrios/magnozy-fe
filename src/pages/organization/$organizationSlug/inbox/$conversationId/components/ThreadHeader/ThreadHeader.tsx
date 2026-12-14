@@ -37,8 +37,7 @@ import { audienceContactHref } from '../../../shared/inbox-links.ts';
  * The thread header (inbox.md › Thread header): back (phones), avatar, handle,
  * who holds it, then "View in Audience" and Take / Take over / Unassign me.
  * On phones the actions fold into Take plus a ⋯ menu: View in Audience,
- * Unassign me, and Mark as unread (a fixture until meepzo-be has it, D32),
- * which closes the thread.
+ * Unassign me, and Mark as unread (`POST …/unread`), which closes the thread.
  */
 export function ThreadHeader({
   conversation,

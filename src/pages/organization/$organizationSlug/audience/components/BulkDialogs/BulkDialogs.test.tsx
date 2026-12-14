@@ -17,8 +17,8 @@ describe('BulkDialogs', () => {
     useOrganizationStore.setState({ organizationId: 'org_1', organizationSlug: 'acme' });
   });
 
-  it('schedules a deferred delete on confirm (D34)', async () => {
-    const scheduleDeletion = vi.fn();
+  it('starts an undoable delete on confirm (B17)', async () => {
+    const startDeletion = vi.fn();
     renderWithProviders(
       <BulkDialogs
         accountId="cha_1"
@@ -27,11 +27,11 @@ describe('BulkDialogs', () => {
         onTaggingChange={vi.fn()}
         deleting={[contactFixture()]}
         onDeletingChange={vi.fn()}
-        scheduleDeletion={scheduleDeletion}
+        startDeletion={startDeletion}
       />,
     );
     fireEvent.click(await screen.findByTestId('confirm-accept'));
-    expect(scheduleDeletion).toHaveBeenCalledWith(
+    expect(startDeletion).toHaveBeenCalledWith(
       expect.objectContaining({ ids: ['ct_1'] }),
     );
   });

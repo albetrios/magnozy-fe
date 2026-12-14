@@ -13,7 +13,11 @@ URL state (`audience.search.ts`): `q` (sent from 3 characters), `tag`, `sort`
 (`recent` · `newest` · `username`) and `page` — the keyset cursor the list starts
 at, so a shared link reopens the same slice; the table loads more in place.
 Page state: the filter rules, the column set and the selection (the table's
-own). Deleting waits out the 7,000ms Undo toast before the erase goes (D34).
+own). Deleting one contact waits out the 7,000ms Undo toast before the erase
+goes (D34); a bulk delete starts at once — meepzo-be holds it for 10 seconds —
+and Undo restores it (B17). Segments are `/app/segments` condition trees, read
+back as rules (one the filter cannot say is left out); their counts are
+`/app/segments/audience-count`.
 
 ## Files
 
@@ -43,12 +47,14 @@ own). Deleting waits out the 7,000ms Undo toast before the erase goes (D34).
 | `shared/components/TagChip/`        | A tag in its tone.                                              |
 | `shared/hooks/useAudience/`         | Queries and writes (bulk, export, tags, properties).            |
 | `shared/hooks/useAudienceSearch/`   | Reads and replaces the URL search.                              |
-| `shared/hooks/useDeferredDeletion/` | Hide now, erase after the Undo window (D34).                    |
+| `shared/hooks/useDeferredDeletion/` | Hide now; erase after the Undo window (D34) or restore (B17).   |
 | `shared/hooks/useAudienceActions/`  | Context: the page's deletions and account for the drawer.       |
 
 ## Fixtures
 
-`createContactTag` in `shared/audience-api.ts` — `REPLACE_WITH_API: POST /api/v1/app/contact-tags`.
+None left to wire: meepzo-be has no username filter and no "any automation"
+condition yet (`REPLACE_WITH_API` in `shared/audience-filters.ts` and
+`shared/audience-segments.ts`).
 
 ## Test ids
 

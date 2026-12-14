@@ -51,6 +51,9 @@ export const automationRowWire = wireSchema<ApiAutomationRow>()(
     runs_started: z.number(),
     tapped_percent: z.number().nullable(),
     last_triggered_at: isoDateString.nullable(),
+    // The two list-only totals (meepzo-be B9).
+    followers_count: z.number(),
+    messages_count: z.number(),
     updated_at: isoDateString,
     created_at: isoDateString,
   }),
@@ -69,6 +72,10 @@ export interface AutomationRow {
   hasWindow: boolean;
   runsStarted: number;
   tappedPercent: number | null;
+  /** Followers its follow step gained (not following → following), all time. */
+  followersCount: number;
+  /** Direct messages it sent, all time (public replies and follow checks excluded). */
+  messagesCount: number;
   lastTriggeredAt: string | null;
   updatedAt: string;
   createdAt: string;
@@ -87,11 +94,23 @@ export function toAutomationRow(row: z.output<typeof automationRowWire>): Automa
     hasWindow: row.active_starts_at !== null || row.active_ends_at !== null,
     runsStarted: row.runs_started,
     tappedPercent: row.tapped_percent,
+    followersCount: row.followers_count,
+    messagesCount: row.messages_count,
     lastTriggeredAt: row.last_triggered_at,
     updatedAt: row.updated_at,
     createdAt: row.created_at,
   };
 }
+
+/**
+ * One row of `GET /app/automations/suggestions` (meepzo-be B19, 12-D5): a way to start with no
+ * live automation on the account. Plain Zod until `openapi-types.d.ts` carries the route; an
+ * unknown trigger type reads `null` (meepzo-be may add one before this frontend does).
+ */
+export const automationSuggestionWire = z.object({
+  trigger_type: z.enum(TRIGGER_TYPES).nullable().catch(null),
+  reason: z.string(),
+});
 
 /**
  * What the list's status control filters by: the stored status, or "stopped" — a live

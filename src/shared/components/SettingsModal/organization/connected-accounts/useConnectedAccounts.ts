@@ -128,14 +128,19 @@ export function useStartReconnect() {
 }
 
 /**
- * Mutation that saves an account's "mark seen after reply" setting, then refreshes every
- * connected-accounts query.
+ * Mutation that saves an account's reply switches (mark seen, hand-over, quiet hours),
+ * then refreshes every connected-accounts query.
  */
-export function useSaveMarkSeen() {
+export function useSaveReplySettings() {
   const invalidateKeys = useInvalidateAll();
   return useAppMutation({
-    mutationFn: ({ id, enabled }: { id: string; enabled: boolean }) =>
-      api.saveMarkSeen(id, enabled),
+    mutationFn: ({
+      id,
+      settings,
+    }: {
+      id: string;
+      settings: Partial<api.ReplySettings>;
+    }) => api.saveReplySettings(id, settings),
     invalidateKeys,
   });
 }

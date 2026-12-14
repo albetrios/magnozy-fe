@@ -474,9 +474,7 @@ describe('AccountSecurityPanel', () => {
     await renderPanel();
     await user.click(screen.getByTestId('trusted-revoke-all'));
     await user.click(screen.getByTestId('trusted-revoke-all-confirm-confirm'));
-    await waitFor(() =>
-      expect(revokeAllMutateAsync).toHaveBeenCalledWith(['td_1', 'td_2']),
-    );
+    await waitFor(() => expect(revokeAllMutateAsync).toHaveBeenCalledOnce());
     expect(notifyMock.success).toHaveBeenCalledWith(copy(P.revokeAllDone));
   });
 

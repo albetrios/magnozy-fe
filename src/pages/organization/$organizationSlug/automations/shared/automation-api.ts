@@ -8,11 +8,13 @@ import { fetchAllPages } from '@/shared/api/fetch-all-pages.ts';
 import {
   type AutomationRow,
   automationRowWire,
+  automationSuggestionWire,
   type HealthProblem,
   healthProblemWire,
   type PauseMode,
   toAutomationRow,
   toHealthProblem,
+  type TriggerType,
 } from './automation-contracts.ts';
 
 /*
@@ -31,6 +33,7 @@ export const automationKeys = {
   one: (automationId: string) => ['automations', 'one', automationId] as const,
   problems: (accountId: string) => ['automations', 'problems', accountId] as const,
   followers: (accountId: string) => ['automations', 'followers', accountId] as const,
+  suggestions: (accountId: string) => ['automations', 'suggestions', accountId] as const,
 };
 
 /**
@@ -153,4 +156,22 @@ export async function getAccountFollowers(accountId: string): Promise<number | n
     `${API_BASE_PATH}/app/social/channel-accounts/${encodeURIComponent(accountId)}`,
   );
   return accountFollowersWire.parse(res.data).instagram?.followers_count ?? null;
+}
+
+/**
+ * The ways to start no live automation of the account uses yet (`GET /app/automations/
+ * suggestions`, meepzo-be B19), in meepzo-be's trigger order; a type this frontend does not
+ * know is dropped.
+ */
+export async function listAutomationSuggestions(
+  accountId: string,
+): Promise<TriggerType[]> {
+  const path = buildApiPath('/app/automations/suggestions', undefined, {
+    channel_account_id: accountId,
+  });
+  const res = await apiClient.get<unknown>(path);
+  return automationSuggestionWire
+    .array()
+    .parse(res.data)
+    .flatMap((row) => (row.trigger_type === null ? [] : [row.trigger_type]));
 }

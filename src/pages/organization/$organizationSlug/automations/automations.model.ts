@@ -130,11 +130,11 @@ const IDEA_TRIGGERS = [
   'ad_comment',
 ] as const satisfies readonly TriggerType[];
 
-/** Pure: up to three ways to start the account does not use yet, in priority order. */
-export function ideasFor(
-  rows: readonly Pick<AutomationRow, 'triggerType'>[],
-  max = 3,
-): TriggerType[] {
-  const used = new Set(rows.map((row) => row.triggerType));
-  return IDEA_TRIGGERS.filter((trigger) => !used.has(trigger)).slice(0, max);
+/**
+ * Pure: up to three of the ways to start meepzo-be suggests (no live automation of the account
+ * uses them — `GET /app/automations/suggestions`), in this list's priority order.
+ */
+export function ideasFor(suggested: readonly TriggerType[], max = 3): TriggerType[] {
+  const unused = new Set(suggested);
+  return IDEA_TRIGGERS.filter((trigger) => unused.has(trigger)).slice(0, max);
 }

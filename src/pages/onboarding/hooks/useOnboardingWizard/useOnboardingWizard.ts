@@ -228,10 +228,13 @@ export function useOnboardingWizard() {
       ? instagramHandleOf(state.data.connection.handle)
       : null;
     if (token) {
-      // Best-effort: the goal is `null` until meepzo-be has the four UI goals (D13).
+      // Best-effort: the picked goal (or `null` when skipped) and the connected handle.
       await authApi
         .updateProfile(
-          { goal: null, ...(handle ? { instagramHandle: handle } : {}) },
+          {
+            goal: state.data.goal ?? null,
+            ...(handle ? { instagramHandle: handle } : {}),
+          },
           token,
         )
         .catch((error: unknown) => reportError(error, { scope: 'onboarding.profile' }));

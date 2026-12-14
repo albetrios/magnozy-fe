@@ -173,7 +173,7 @@ export function useContactTags(accountId: string | null) {
   });
 }
 
-/** A broadcast's recipients (fixture until meepzo-be has the route: REPLACE_WITH_API). */
+/** A broadcast's recipients; read again whenever its numbers move. */
 export function useBroadcastRecipients(broadcast: Broadcast | undefined) {
   const organizationId = useOrganizationId();
   return useAppQuery({
@@ -181,7 +181,7 @@ export function useBroadcastRecipients(broadcast: Broadcast | undefined) {
       ...broadcastsQueryKeys.recipients(organizationId, broadcast?.id ?? ''),
       broadcast?.numbers,
     ],
-    queryFn: () => api.listBroadcastRecipients(broadcast as Broadcast),
+    queryFn: () => api.listBroadcastRecipients(broadcast?.id ?? ''),
     enabled: organizationId !== null && broadcast !== undefined,
     notifyOnError: false,
   });

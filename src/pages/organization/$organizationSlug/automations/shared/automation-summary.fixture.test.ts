@@ -7,7 +7,7 @@ const base = {
   name: 'Price list reply',
   status: 'live',
   answersAnything: false,
-  runsStarted: 400,
+  followersCount: 0,
 } as const;
 
 describe('automationSummaryOf', () => {
@@ -19,6 +19,11 @@ describe('automationSummaryOf', () => {
     const { keywords } = automationSummaryOf(base);
     expect(keywords.length).toBeLessThanOrEqual(2);
     for (const word of keywords) expect(base.name.toLowerCase()).toContain(word);
+  });
+
+  it('reads the followers gained from the row, none as null', () => {
+    expect(automationSummaryOf(base).followersGained).toBeNull();
+    expect(automationSummaryOf({ ...base, followersCount: 12 }).followersGained).toBe(12);
   });
 
   it('has no keywords when it answers anything', () => {

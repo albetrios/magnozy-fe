@@ -7,6 +7,7 @@ import { authUserSchema } from '@/shared/auth/types.ts';
 import { AppError } from '@/shared/errors/AppError.ts';
 import { FRONTEND_ERROR_CODES } from '@/shared/errors/frontend-error-codes.ts';
 import { HttpError } from '@/shared/errors/HttpError.ts';
+import type { OnboardingGoal } from '@/shared/store/useOnboardingStore/useOnboardingStore.ts';
 
 import {
   type EmailVerificationCodeInput,
@@ -177,8 +178,10 @@ export const authApi = {
       : { totp_code: data.code };
     const response = await authFetch(`${authBase()}${API_ENDPOINTS.AUTH.MFA_LOGIN}`, {
       method: 'POST',
+      // An empty token (a reloaded 2FA screen) is left out so meepzo-be reads the
+      // httpOnly `mfa_challenge` cookie instead (B16).
       body: JSON.stringify({
-        mfa_session_token: mfaSessionToken,
+        ...(mfaSessionToken ? { mfa_session_token: mfaSessionToken } : {}),
         ...secondFactor,
         trust_device: data.trustDevice ?? false,
       }),
@@ -219,11 +222,8 @@ export const authApi = {
       /** Single-field display name — split on the first space (settings ProfileForm). */
       name?: string;
       jobTitle?: string;
-      /**
-       * Onboarding's goal (`PATCH /users/me` `goal`). meepzo-be knows three values that are
-       * not the four the UI offers (D13), so onboarding sends `null` until it adds them.
-       */
-      goal?: null;
+      /** Onboarding's goal (`PATCH /users/me` `goal`): one of the four UI goals, or `null` when skipped. */
+      goal?: OnboardingGoal | null;
       /** The connected Instagram handle (`instagram_handle`, lower case, no "@"); `null` clears. */
       instagramHandle?: string | null;
     },
@@ -236,7 +236,7 @@ export const authApi = {
       first_name?: string;
       last_name?: string | null;
       job_title?: string;
-      goal?: null;
+      goal?: OnboardingGoal | null;
       instagram_handle?: string | null;
     } = {};
     if (input.firstName !== undefined || input.lastName !== undefined) {

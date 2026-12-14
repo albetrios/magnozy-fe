@@ -5,6 +5,8 @@ import type { ListPage } from '@/shared/api/fetch-list-page.ts';
 
 import {
   bulkActionResultSchema,
+  type BulkDeletionStarted,
+  bulkDeletionStartedSchema,
   type Contact,
   type ContactDetail,
   contactDetailSchema,
@@ -15,6 +17,8 @@ import {
   contactSchema,
   type ContactTag,
   contactTagSchema,
+  type InstagramMedia,
+  instagramMediaSchema,
   type PropertyType,
   type TagColor,
 } from './audience-contracts.ts';
@@ -114,65 +118,49 @@ export async function bulkTag(
   return bulkActionResultSchema.parse(res.data).matched_count;
 }
 
-/** Erase many contacts (cannot be undone — callers wait out the undo window, D34). */
+/**
+ * Start erasing many contacts. meepzo-be waits out a 10-second grace before it
+ * erases anything (`restore_until`); {@link restoreBulkDeletion} undoes it
+ * inside that window.
+ */
 export async function bulkDelete(
   channelAccountId: string,
   selection: ContactSelection,
   idempotencyKey: string,
-): Promise<number> {
+): Promise<BulkDeletionStarted> {
   const res = await apiClient.post<unknown>(
     `${APP_API}/contacts/bulk-deletions`,
     { channel_account_id: channelAccountId, ...selectionBody(selection) },
     { idempotencyKey },
   );
-  return bulkActionResultSchema.parse(res.data).matched_count;
+  return bulkDeletionStartedSchema.parse(res.data);
 }
 
-/** One account's tags with their counts, most used first. */
+/**
+ * Undo a bulk delete inside its grace window. `409 contact_bulk_deletion_started`
+ * once the window is over (the contacts are being erased), `404
+ * contact_bulk_deletion_not_found` for an id that is not the organization's.
+ */
+export async function restoreBulkDeletion(
+  deletionId: string,
+  idempotencyKey: string,
+): Promise<void> {
+  await apiClient.post(
+    `${APP_API}/contacts/bulk-deletions/${encodeURIComponent(deletionId)}/restore`,
+    {},
+    { idempotencyKey },
+  );
+}
+
+/**
+ * One account's tags with their counts, most used first — every tag, the
+ * ones no contact carries yet included (count 0, listed last).
+ */
 export async function listContactTags(channelAccountId: string): Promise<ContactTag[]> {
   const res = await apiClient.get<unknown>(
     `${APP_API}/contact-tags?channel_account_id=${encodeURIComponent(channelAccountId)}`,
   );
-  const tags = contactTagSchema.array().parse(res.data);
-  if (tags.length > 0) return tags;
-  // REPLACE_WITH_API: GET /api/v1/app/contact-tags answers only catalog tags;
-  // tags written straight onto contacts are counted from the first page here.
-  const page = await listContacts(channelAccountId, {}, undefined);
-  return tagsOfContacts(page.rows).map((tag) => ({
-    ...tag,
-    color: localTagColors.get(`${channelAccountId}:${tag.tag}`) ?? undefined,
-  }));
-}
-
-/**
- * Colours picked for tags that have no catalog id yet, kept for this tab.
- * REPLACE_WITH_API: PATCH /api/v1/app/contact-tags/{id} { color } once the
- * tag catalog lists every tag.
- */
-const localTagColors = new Map<string, TagColor>();
-
-/** Remember a colour for a tag without a catalog id (this tab only). */
-export function setLocalTagColor(channelAccountId: string, tag: string, color: TagColor) {
-  localTagColors.set(`${channelAccountId}:${tag}`, color);
-}
-
-/** Pure: each tag on the contacts with how many carry it, most used first. */
-function tagsOfContacts(contacts: readonly Pick<Contact, 'tags'>[]): ContactTag[] {
-  const counts = new Map<string, number>();
-  for (const contact of contacts) {
-    for (const tag of new Set(contact.tags)) counts.set(tag, (counts.get(tag) ?? 0) + 1);
-  }
-  return [...counts.entries()]
-    .map(([tag, count]) => ({ tag, name: tag, contact_count: count }))
-    .sort(
-      (left, right) =>
-        right.contact_count - left.contact_count || left.tag.localeCompare(right.tag),
-    );
-}
-
-/** The flat filter that matches every contact carrying one tag. */
-export function tagFilter(tag: string): ContactSelection {
-  return { filter: { tags: tag, tags_match: 'any' } };
+  return contactTagSchema.array().parse(res.data);
 }
 
 /** Rename or recolour a tag. */
@@ -278,4 +266,21 @@ export async function listAutomationNames(
       ? [{ id: row.id, name: row.name }]
       : [],
   );
+}
+
+/** How many of the account's latest posts and reels the post picker offers. */
+const MEDIA_PAGE_SIZE = 50;
+
+/**
+ * The account's latest posts and reels, newest first (one page of
+ * `GET /app/social/instagram/accounts/{channel_account_id}/media`, read live
+ * from Instagram) — the engagement rule's post picker.
+ */
+export async function listAccountMedia(
+  channelAccountId: string,
+): Promise<InstagramMedia[]> {
+  const res = await apiClient.get<unknown>(
+    `${APP_API}/social/instagram/accounts/${encodeURIComponent(channelAccountId)}/media?limit=${String(MEDIA_PAGE_SIZE)}`,
+  );
+  return parseListTolerant(instagramMediaSchema, res.data, 'instagram-media');
 }

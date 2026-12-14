@@ -52,7 +52,11 @@ const accountWire = z.object({
       followers_count: z.number(),
       profile_picture_url: z.string().nullable().optional(),
       settings: z
-        .object({ is_mark_seen_after_reply_enabled: z.boolean() })
+        .object({
+          is_mark_seen_after_reply_enabled: z.boolean(),
+          is_hand_over_enabled: z.boolean(),
+          is_quiet_hours_enabled: z.boolean(),
+        })
         .partial()
         .optional(),
     })
@@ -98,9 +102,18 @@ export interface MetaBusiness {
   accounts: ConnectedAccount[];
 }
 
+/** The three reply switches of an Instagram account's settings. */
+export interface ReplySettings {
+  markSeen: boolean;
+  /** A team reply takes the conversation and stops the contact's running automation. */
+  handOver: boolean;
+  /** Private replies due 22:00–08:00 (organization time) wait until 08:00. */
+  quietHours: boolean;
+}
+
 /**
  * One connected account's detail page data: its connection, business status, pause and
- * mark-seen setting.
+ * reply settings.
  */
 export interface AccountDetail {
   id: string;
@@ -113,6 +126,8 @@ export interface AccountDetail {
   isPaused: boolean;
   connectedAt: string;
   markSeen: boolean;
+  handOver: boolean;
+  quietHours: boolean;
 }
 
 /** A Meta ad account a connection's login reaches. */
@@ -183,6 +198,8 @@ export async function getAccount(id: string): Promise<AccountDetail> {
     isPaused: row.is_paused,
     connectedAt: row.connected_at,
     markSeen: row.instagram?.settings?.is_mark_seen_after_reply_enabled ?? true,
+    handOver: row.instagram?.settings?.is_hand_over_enabled ?? true,
+    quietHours: row.instagram?.settings?.is_quiet_hours_enabled ?? false,
   };
 }
 
@@ -262,11 +279,24 @@ export async function startReconnect(connectionId: string): Promise<void> {
   globalThis.location.assign(loginWire.parse(res.data).login_url);
 }
 
-/** "Mark chats as read" (`PATCH /app/social/instagram/accounts/:id/settings`). */
-export async function saveMarkSeen(id: string, enabled: boolean): Promise<void> {
+/**
+ * Saves the reply switches given ("Mark chats as read", hand-over, quiet hours) —
+ * `PATCH /app/social/instagram/accounts/:id/settings`; the others keep their saved values.
+ */
+export async function saveReplySettings(
+  id: string,
+  settings: Partial<ReplySettings>,
+): Promise<void> {
+  const body = Object.fromEntries(
+    Object.entries({
+      is_mark_seen_after_reply_enabled: settings.markSeen,
+      is_hand_over_enabled: settings.handOver,
+      is_quiet_hours_enabled: settings.quietHours,
+    }).filter(([, value]) => value !== undefined),
+  );
   await apiClient.patch(
     `${SOCIAL_API}/instagram/accounts/${encodeURIComponent(id)}/settings`,
-    { is_mark_seen_after_reply_enabled: enabled },
+    body,
   );
 }
 

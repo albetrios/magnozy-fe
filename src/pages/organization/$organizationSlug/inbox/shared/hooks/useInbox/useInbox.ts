@@ -212,12 +212,17 @@ export function useTagColors(channelAccountId: string) {
   });
 }
 
-/** Mark one unread for the team again (fixture until meepzo-be has the route, D32). */
+/** Mark one unread for the team again (`POST …/unread`); the lists and counts follow. */
 export function useMarkConversationUnread() {
   const organizationId = useOrganizationId();
   const queryClient = useQueryClient();
   return useAppMutation({
-    mutationFn: (conversation: Conversation) => api.markConversationUnread(conversation),
+    mutationFn: (conversation: Conversation) =>
+      api.markConversationUnread(conversation.id),
+    invalidateKeys: [
+      inboxQueryKeys.lists(organizationId),
+      inboxQueryKeys.counts(organizationId),
+    ],
     onSuccess: (updated) => {
       queryClient.setQueryData(
         inboxQueryKeys.conversation(organizationId, updated.id),

@@ -5,13 +5,18 @@ import { AlertCircle } from '@/shared/icons/index.ts';
 
 import { AUDIENCE_KEYS, AUDIENCE_NS } from '../../audience.constants.ts';
 import type { Contact, ContactTag } from '../../shared/audience-contracts.ts';
-import { useBulkDelete, useBulkTag } from '../../shared/hooks/useAudience/index.ts';
-import type { DeletionInput } from '../../shared/hooks/useDeferredDeletion/index.ts';
+import {
+  useBulkDelete,
+  useBulkTag,
+  useRestoreBulkDeletion,
+} from '../../shared/hooks/useAudience/index.ts';
+import type { UndoableDeletionInput } from '../../shared/hooks/useDeferredDeletion/index.ts';
 import { BulkTagDialog } from '../BulkTagDialog/index.ts';
 
 /**
  * The bulk bar's two dialogs: Tag (add or remove one tag on the selection)
- * and the delete confirm, whose erase waits out the Undo window (D34).
+ * and the delete confirm. meepzo-be holds a bulk delete for 10 seconds, so it
+ * starts at once and the toast's Undo restores it (B17).
  */
 export function BulkDialogs({
   accountId,
@@ -20,7 +25,7 @@ export function BulkDialogs({
   onTaggingChange,
   deleting,
   onDeletingChange,
-  scheduleDeletion,
+  startDeletion,
 }: {
   accountId: string | null;
   tags: readonly ContactTag[];
@@ -30,11 +35,12 @@ export function BulkDialogs({
   /** The people to delete, or `null` when the confirm is closed. */
   deleting: readonly Contact[] | null;
   onDeletingChange: (contacts: readonly Contact[] | null) => void;
-  scheduleDeletion: (input: DeletionInput) => void;
+  startDeletion: (input: UndoableDeletionInput) => void;
 }) {
   const { t } = useTranslation(AUDIENCE_NS);
   const bulkTag = useBulkTag(accountId);
   const bulkDelete = useBulkDelete(accountId);
+  const restore = useRestoreBulkDeletion(accountId);
   return (
     <>
       <BulkTagDialog
@@ -69,11 +75,11 @@ export function BulkDialogs({
           const contactIds = (deleting ?? []).map((contact) => contact.id);
           const count = contactIds.length;
           onDeletingChange(null);
-          scheduleDeletion({
+          startDeletion({
             ids: contactIds,
-            pendingMessage: t(AUDIENCE_KEYS.toast.deleting, { count }),
-            committedMessage: t(AUDIENCE_KEYS.toast.deleted, { count }),
-            commit: () => bulkDelete.mutateAsync({ contactIds }),
+            startedMessage: t(AUDIENCE_KEYS.toast.deleted, { count }),
+            start: () => bulkDelete.mutateAsync({ contactIds }),
+            restore: (deletionId) => restore.mutateAsync(deletionId),
           });
         }}
       />

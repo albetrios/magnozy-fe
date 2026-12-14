@@ -717,7 +717,7 @@ function TrustedDevicesSection() {
   const revokeEvery = () =>
     guard(
       async () => {
-        await revokeAll.mutateAsync(list.map((device) => device.id));
+        await revokeAll.mutateAsync();
         setAllOpen(false);
         notify.success(t(P.revokeAllDone));
       },

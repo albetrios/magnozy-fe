@@ -38,7 +38,11 @@ import {
 } from './components/PhoneSelect/index.ts';
 import { SegmentMenu } from './components/SegmentMenu/index.ts';
 import type { AutomationName } from './shared/audience-api.ts';
-import type { Contact, ContactProperty } from './shared/audience-contracts.ts';
+import type {
+  Contact,
+  ContactProperty,
+  InstagramMedia,
+} from './shared/audience-contracts.ts';
 import {
   type AudienceRule,
   contactFilterQuery,
@@ -48,6 +52,7 @@ import {
 import { contactHref } from './shared/audience-links.ts';
 import { sameRules } from './shared/audience-segments.ts';
 import {
+  useAccountMedia,
   useAutomationNames,
   useBulkTag,
   useContactProperties,
@@ -153,6 +158,9 @@ function FirstPageLink({ onClick }: { onClick: () => void }) {
 /** No automations yet (a stable empty list). */
 const NO_AUTOMATIONS: readonly AutomationName[] = [];
 
+/** No posts yet (a stable empty list). */
+const NO_MEDIA: readonly InstagramMedia[] = [];
+
 /** Which columns show, by column id. */
 type ColumnVisibility = Record<string, boolean>;
 
@@ -218,6 +226,7 @@ export function AudienceLayout() {
     sameRules(segment.rules, rules),
   );
   const automations = useAutomationNames(accountId, filterOpen).data ?? NO_AUTOMATIONS;
+  const media = useAccountMedia(accountId, filterOpen).data ?? NO_MEDIA;
   const tags = useMemo(() => tagsQuery.data ?? [], [tagsQuery.data]);
   const properties = useMemo(() => propertiesQuery.data ?? [], [propertiesQuery.data]);
   const tagTones = useMemo(() => tagToneMap(tags), [tags]);
@@ -331,6 +340,7 @@ export function AudienceLayout() {
               tags={tags}
               properties={properties}
               automations={automations}
+              media={media}
               onRulesChange={applyRules}
               open={filterOpen}
               onOpenChange={setFilterOpen}
@@ -420,7 +430,7 @@ export function AudienceLayout() {
         onTaggingChange={setTagging}
         deleting={deleting}
         onDeletingChange={setDeleting}
-        scheduleDeletion={deletion.schedule}
+        startDeletion={(input) => void deletion.startUndoable(input)}
       />
     </AudienceActionsProvider>
   );

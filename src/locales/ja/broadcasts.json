@@ -126,10 +126,7 @@
       "skipSome_other": "{{formattedCount}} people in this audience are in one right now.",
       "skipLeftOut": "They are left out.",
       "wholePeople_other": "{{formattedCount}} people",
-      "countRest_other": "people in this audience on {{handle}}.",
-      "seedEmail": "Gave email",
-      "seedVip": "VIP tag",
-      "seedNoFlow": "Not in a flow"
+      "countRest_other": "people in this audience on {{handle}}."
     },
     "messages": {
       "title": "Send your messages",

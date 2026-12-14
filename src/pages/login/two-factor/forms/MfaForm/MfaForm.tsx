@@ -1,4 +1,5 @@
 import { zodResolver } from '@hookform/resolvers/zod';
+import { useQuery } from '@tanstack/react-query';
 import { Link, useLocation, useNavigate } from '@tanstack/react-router';
 import { type Ref, type RefObject, useEffect, useRef, useState } from 'react';
 import { Controller, useForm, useWatch } from 'react-hook-form';
@@ -12,7 +13,11 @@ import {
   type MfaVerifyInput,
   mfaVerifySchema,
 } from '@/shared/api/auth-contracts.ts';
-import { clearMfaHandoff, readMfaHandoff } from '@/shared/auth/mfa-handoff.ts';
+import {
+  clearMfaHandoff,
+  readMfaChallenge,
+  readMfaHandoff,
+} from '@/shared/auth/mfa-handoff.ts';
 import { safeRedirect } from '@/shared/auth/redirect-safety.ts';
 import { establishSession } from '@/shared/auth/service.ts';
 import { PublicCardHeader } from '@/shared/components/PublicFrame/index.ts';
@@ -119,6 +124,20 @@ export function MfaForm() {
   const { mfaToken, redirectTarget } = pendingSecondFactor(
     location.state as LocationState | undefined,
   );
+  // A reloaded tab has no hand-off: ask meepzo-be whether the httpOnly `mfa_challenge`
+  // cookie still holds a pending challenge (B16). If it does, verify without a token.
+  const cookieChallenge = useQuery({
+    queryKey: ['auth', 'mfa-challenge'],
+    queryFn: readMfaChallenge,
+    enabled: !mfaToken,
+    retry: false,
+    staleTime: 0,
+  });
+  /** The token to verify with: the hand-off's, `''` for the cookie, or none (expired). */
+  // The hand-off reads `''` when nothing is stashed, so test for an empty token, not `undefined`.
+  let verifyToken: string | undefined;
+  if (mfaToken) verifyToken = mfaToken;
+  else if (cookieChallenge.data) verifyToken = '';
 
   const form = useForm<MfaVerifyInput>({
     resolver: zodResolver(mfaVerifySchema),
@@ -148,13 +167,13 @@ export function MfaForm() {
     verifyingRef.current = true;
 
     setApiError(null);
-    if (!mfaToken) {
+    if (verifyToken === undefined) {
       verifyingRef.current = false;
       setApiError(t(AUTH_KEYS.mfa.errors.sessionExpired));
       return;
     }
     try {
-      const { accessToken } = await authApi.mfaVerify(data, mfaToken);
+      const { accessToken } = await authApi.mfaVerify(data, verifyToken);
       // Verified. The token is spent and the route is about to change: hold the
       // pending state (latch NOT released) so the form cannot be re-armed.
       setHandedOff(true);
@@ -181,7 +200,9 @@ export function MfaForm() {
     }
   };
 
-  if (!mfaToken) {
+  // Checking the cookie for a reloaded tab: show nothing for that one round trip.
+  if (!mfaToken && cookieChallenge.isPending) return null;
+  if (verifyToken === undefined) {
     return (
       <div className="flex flex-col gap-5" data-testid={MFA_TEST_IDS.form}>
         <PublicCardHeader

@@ -2,7 +2,10 @@ import { z } from 'zod';
 
 import { RECIPIENT_FILTERS, type RecipientFilter } from '../broadcasts.search.ts';
 
-/** A recipient's state in meepzo-be (`BROADCAST_RECIPIENT_STATUSES`). */
+/**
+ * A recipient's state in the report: meepzo-be shows its stored `unknown` (Meta
+ * did not confirm) as `sent`; `unknown` here only catches a value it adds later.
+ */
 const RECIPIENT_STATUSES = ['waiting', 'sent', 'skipped', 'failed', 'unknown'] as const;
 
 /** Why a recipient was skipped or failed (`BROADCAST_RECIPIENT_REASONS`). */
@@ -19,14 +22,14 @@ export const RECIPIENT_REASONS = [
 ] as const;
 
 /**
- * One recipient of a broadcast. meepzo-be has no recipients route yet
- * (reader C §6, REPLACE_WITH_API): this is the shape the report expects —
- * its recipient row with the contact and what happened after the send.
+ * One recipient of a broadcast (`GET /app/broadcasts/{broadcast_id}/recipients`):
+ * the `brr_…` row with its contact and what happened after the send. An erased
+ * contact keeps the row with `contact_id`, the profile fields and
+ * `conversation_id` `null`; `conversation_id` (`igcv_…`) opens the chat.
  */
-/** @public The schema its inferred type comes from; kept as the wire contract (eslint forbids a type-only const). */
 export const recipientSchema = z.object({
   id: z.string(),
-  contact_id: z.string(),
+  contact_id: z.string().nullable(),
   username: z.string().nullable(),
   full_name: z.string().nullable(),
   profile_picture_url: z.string().nullable(),

@@ -136,9 +136,6 @@ export const BROADCASTS_KEYS = {
       skipLeftOut: 'editor.audience.skipLeftOut',
       wholePeople: 'editor.audience.wholePeople',
       countRest: 'editor.audience.countRest',
-      seedEmail: 'editor.audience.seedEmail',
-      seedVip: 'editor.audience.seedVip',
-      seedNoFlow: 'editor.audience.seedNoFlow',
     },
     messages: {
       title: 'editor.messages.title',

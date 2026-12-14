@@ -7,9 +7,11 @@ role reads it. A draft, scheduled or cancelled broadcast has no report and
 returns to the list. The recipient filter lives in the URL
 (`recipientFilter`).
 
-meepzo-be has no recipients route yet: the list is a fixture made from the
-broadcast's numbers (`listBroadcastRecipients`, REPLACE_WITH_API), so its
-rows have no conversation to open until the route lands.
+The recipients come from `GET /app/broadcasts/{broadcast_id}/recipients`
+(`listBroadcastRecipients`, every page), read again whenever the broadcast's
+numbers move; the filter and its counts work on those rows. "Open chat" opens
+the recipient's conversation (`conversation_id`), or the Inbox searched for
+their handle when they have none.
 
 | Path                          | What                                                  |
 | ----------------------------- | ----------------------------------------------------- |

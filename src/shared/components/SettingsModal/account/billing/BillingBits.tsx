@@ -1,6 +1,8 @@
+import { useQueryClient } from '@tanstack/react-query';
 import { type ReactNode, useId, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
+import { billingQueryKeys } from '@/shared/api/billing-query-keys.ts';
 import { useSettingsEntitlements } from '@/shared/components/SettingsModal/hooks/useSettingsEntitlements/index.ts';
 import {
   SETTINGS_KEYS,
@@ -12,7 +14,7 @@ import { useLocaleFormat } from '@/shared/hooks/useLocaleFormat/index.ts';
 import { Crown } from '@/shared/icons/index.ts';
 import { notify } from '@/shared/notify/index.ts';
 
-import { retryPastDuePayment } from './retry-payment-api.ts';
+import { type PaymentRetry, retryPastDuePayment } from './retry-payment-api.ts';
 
 const B = SETTINGS_KEYS.panels.billing.page;
 
@@ -66,15 +68,37 @@ export function BillingDmsHero() {
   );
 }
 
-/** "Retry payment" beside a past-due notice — a fixture until the route exists (D32). */
+/** Opens Stripe's hosted invoice page in a new tab — or here when the tab is blocked. */
+function openNextAction(url: string) {
+  const opened = globalThis.open(url, '_blank');
+  if (opened) opened.opener = null;
+  else globalThis.location.assign(url);
+}
+
+/**
+ * "Retry payment" beside a past-due notice (B7): charges the open invoice again and says how
+ * it went — paid, refused (the server's reason), or the card's 3-D Secure page to confirm on.
+ */
 export function BillingRetryPayment({ subscriptionId }: { subscriptionId: string }) {
   const { t } = useTranslation(SETTINGS_NS);
+  const queryClient = useQueryClient();
   const [busy, setBusy] = useState(false);
+  const report = (result: PaymentRetry) => {
+    if (result.status === 'paid') {
+      notify.success(t(B.retryPaid));
+    } else if (result.status === 'failed') {
+      notify.error(result.failureMessage ?? t(B.retryFailed));
+    } else {
+      notify.info(t(B.retryConfirm));
+      if (result.nextActionUrl) openNextAction(result.nextActionUrl);
+    }
+  };
   const retry = async () => {
     setBusy(true);
     try {
-      await retryPastDuePayment(subscriptionId);
-      notify.info(t(B.retrySent));
+      report(await retryPastDuePayment(subscriptionId));
+      // The status moves when Stripe's event lands (seconds): re-read the subscription.
+      void queryClient.invalidateQueries({ queryKey: billingQueryKeys.all });
     } catch (error) {
       notify.error(mapFrontendError(error));
     } finally {

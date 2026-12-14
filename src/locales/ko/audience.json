@@ -258,7 +258,6 @@
     "tagged_other": "Tagged {{count}} people as {{tag}}",
     "untagged_other": "Removed {{tag}} from {{count}} people",
     "typeTag": "Type a tag first",
-    "deleting_other": "Deleting {{count}} people…",
     "deleted_other": "Deleted {{count}} people",
     "exporting": "Preparing your file…",
     "exported_other": "{{count}} contacts exported as a CSV file",
@@ -369,9 +368,7 @@
     "deleteBody": "The people stay in your audience. Draft broadcasts that use this segment will ask you to pick another audience.",
     "keep": "Keep",
     "viewerSave": "Viewers can use segments but not create them",
-    "seedEmail": "Gave email",
-    "seedVip": "VIP tag",
-    "seedNoFlow": "Not in a flow"
+    "unsupported": "사용자 이름 필터는 아직 세그먼트로 저장할 수 없습니다. 먼저 다른 규칙을 추가하세요."
   },
   "select": {
     "select": "Select",

@@ -1,7 +1,32 @@
+import { API_BASE_PATH } from '@/core/config/constants.ts';
+import { apiClient } from '@/core/http/fetch-client.ts';
 import i18n from '@/lib/i18n/i18n.ts';
+import { fetchAllPages } from '@/shared/api/fetch-all-pages.ts';
+import { AppError } from '@/shared/errors/AppError.ts';
 
 import { AUDIENCE_KEYS, AUDIENCE_NS } from '../audience.constants.ts';
-import type { AudienceRule } from './audience-filters.ts';
+import {
+  type AutomationName,
+  listAutomationNames,
+  listContactProperties,
+} from './audience-api.ts';
+import {
+  type AudienceCount,
+  audienceCountSchema,
+  type ContactProperty,
+  segmentSchema,
+  type SegmentWire,
+} from './audience-contracts.ts';
+import {
+  type AudienceRule,
+  type Condition,
+  conditionOf,
+  type PropertyOperator,
+  upsertRule,
+  WHEN_PRESETS,
+} from './audience-filters.ts';
+
+const APP_API = `${API_BASE_PATH}/app`;
 
 /** A saved audience filter (audience.md › Segment dropdown). */
 export interface AudienceSegment {
@@ -10,92 +35,403 @@ export interface AudienceSegment {
   rules: AudienceRule[];
 }
 
-/** The segments each account holds in this session (the fixture's store). */
-const store = new Map<string, AudienceSegment[]>();
-let nextId = 1;
+/** meepzo-be's lookback for a `first_seen_within_days` window. */
+const LOOKBACK_MAX_DAYS = 365;
 
-/** The prototype's three saved segments, named in the current language. */
-function seed(): AudienceSegment[] {
-  const name = (key: string) => i18n.t(key, { ns: AUDIENCE_NS });
-  return [
-    {
-      id: 'seg_email',
-      name: name(AUDIENCE_KEYS.segments.seedEmail),
-      rules: [{ kind: 'email', value: 'has' }],
-    },
-    {
-      id: 'seg_vip',
-      name: name(AUDIENCE_KEYS.segments.seedVip),
-      rules: [{ kind: 'tags', match: 'any', values: ['vip'] }],
-    },
-    {
-      id: 'seg_no_flow',
-      name: name(AUDIENCE_KEYS.segments.seedNoFlow),
-      rules: [{ kind: 'inFlow', value: 'no' }],
-    },
-  ];
-}
+/** The days a rule whose condition carries none comes back with (the design's default). */
+const DEFAULT_DAYS = 7;
 
-function segmentsOf(accountId: string): AudienceSegment[] {
-  const current = store.get(accountId);
-  if (current) return current;
-  const seeded = seed();
-  store.set(accountId, seeded);
-  return seeded;
-}
-
-/*
- * REPLACE_WITH_API: meepzo-be stores segments as condition trees
- * (GET/POST/PATCH/DELETE /api/v1/app/segments, `serializeSegment`), which the
- * broadcast editor already lists. The audience page keeps its own filter
- * rules, so until the rules ↔ conditions mapping lands these four calls work
- * on an in-session fixture store seeded with the prototype's segments.
+/**
+ * One rule as a segment condition (`/app/segments` stores condition trees,
+ * `serializeSegment`). The rules the contacts list reads as flat filters take
+ * their condition twins here; `null` for an incomplete rule, and for the two
+ * meepzo-be cannot say yet (a username, "any automation").
  */
-
-/** The account's segments. REPLACE_WITH_API: GET /api/v1/app/segments?channel_account_id= */
-export function listAudienceSegments(accountId: string): Promise<AudienceSegment[]> {
-  return Promise.resolve([...segmentsOf(accountId)]);
+function segmentCondition(rule: AudienceRule): Condition | null {
+  switch (rule.kind) {
+    case 'email':
+      return { field: 'has_email', value: rule.value === 'has' };
+    case 'phone':
+      return { field: 'has_phone', value: rule.value === 'has' };
+    case 'followsYou':
+      return { field: 'follows_account', value: rule.value === 'yes' };
+    case 'youFollow':
+      return { field: 'followed_by_account', value: rule.value === 'yes' };
+    case 'inFlow':
+      return { field: 'in_automation', value: rule.value === 'yes' };
+    case 'followers':
+      return rule.compare === 'more'
+        ? { field: 'followers', min: rule.value + 1 }
+        : { field: 'followers', max: Math.max(0, rule.value - 1) };
+    case 'tags':
+      return rule.values.length > 0
+        ? { field: 'tags', match: rule.match, values: [...rule.values] }
+        : null;
+    case 'sourceAutomation':
+      return rule.automationId
+        ? { field: 'came_in', via: 'first_automation', value: rule.automationId }
+        : null;
+    case 'firstSeen':
+      return {
+        field: 'active',
+        first_seen_within_days: Math.min(LOOKBACK_MAX_DAYS, Math.max(1, rule.days)),
+      };
+    // REPLACE_WITH_API: meepzo-be has no username condition; a segment cannot keep it.
+    case 'username':
+      return null;
+    default:
+      return conditionOf(rule);
+  }
 }
 
-/** Saves the rules as a segment. REPLACE_WITH_API: POST /api/v1/app/segments */
-export function saveAudienceSegment(
+/** The rules as a segment's condition tree, or `null` when none of them has a condition. */
+function conditionsOf(rules: readonly AudienceRule[]) {
+  const items = rules.flatMap((rule) => {
+    const condition = segmentCondition(rule);
+    return condition ? [condition] : [];
+  });
+  return items.length > 0 ? { op: 'and' as const, items } : null;
+}
+
+/** What a reverse mapping needs to name what a condition only ids. */
+interface RuleContext {
+  automations: readonly AutomationName[];
+  properties: readonly ContactProperty[];
+}
+
+const isRecord = (value: unknown): value is Record<string, unknown> =>
+  typeof value === 'object' && value !== null && !Array.isArray(value);
+
+/** An engagement rule of `kind` over `days`, at the editor's defaults otherwise. */
+function engagementRule(
+  kind: 'engMessage' | 'engComment' | 'engClick' | 'engForm' | 'engAuto',
+  days: number,
+  extra: { automationId?: string; automationName?: string; post?: string } = {},
+): AudienceRule {
+  const custom = !(WHEN_PRESETS as readonly number[]).includes(days);
+  return {
+    kind,
+    days,
+    ...(custom ? { custom: true } : {}),
+    automationId: '',
+    post: '',
+    ...extra,
+  };
+}
+
+const PROPERTY_OPERATORS: Partial<Record<string, PropertyOperator>> = {
+  contains: 'contains',
+  is: 'is',
+  greater_than: 'more',
+  less_than: 'less',
+  equals: 'equals',
+  after: 'after',
+  before: 'before',
+  is_set: 'set',
+  is_not_set: 'empty',
+  is_any_of: 'is',
+};
+
+/** A `property` condition as a rule, or `null` when the rules cannot say it. */
+function propertyRule(
+  condition: Record<string, unknown>,
+  context: RuleContext,
+): AudienceRule | null {
+  const property = context.properties.find((one) => one.id === condition.property_id);
+  const operator = PROPERTY_OPERATORS[String(condition.operator)];
+  if (!property || !operator) return null;
+  const base = {
+    kind: `prop-${property.id}` as const,
+    propertyId: property.id,
+    label: property.label,
+    type: property.type,
+    operator,
+  };
+  if (operator === 'set' || operator === 'empty') return { ...base, value: '' };
+  if (property.type === 'yes_no') {
+    return typeof condition.value === 'boolean'
+      ? { ...base, value: condition.value ? 'yes' : 'no' }
+      : null;
+  }
+  if (property.type === 'one_of') {
+    const values = condition.values;
+    return condition.operator === 'is_any_of' &&
+      Array.isArray(values) &&
+      values.length === 1 &&
+      typeof values[0] === 'string'
+      ? { ...base, value: values[0] }
+      : null;
+  }
+  const value = condition.value;
+  return typeof value === 'string' || typeof value === 'number'
+    ? { ...base, value: String(value) }
+    : null;
+}
+
+/** An automation's name, when the account still has it. */
+function automationName(context: RuleContext, id: string): string | undefined {
+  return context.automations.find((automation) => automation.id === id)?.name;
+}
+
+/** `days` when it is a whole number of days, else `null`. */
+const daysOf = (value: unknown): number | null =>
+  typeof value === 'number' && Number.isInteger(value) && value > 0 ? value : null;
+
+/** The engagement "Filled a form" group: has an email or a phone. */
+function isFormGroup(condition: Record<string, unknown>): boolean {
+  const items = condition.items;
+  if (condition.op !== 'or' || !Array.isArray(items) || items.length !== 2) return false;
+  const fields = items.map((item) =>
+    isRecord(item) && item.value === true ? item.field : null,
+  );
+  return fields.includes('has_email') && fields.includes('has_phone');
+}
+
+/** A rule-of-yes/no from a `{ field, value: boolean }` condition. */
+function flagRule(field: string, value: boolean): AudienceRule | null {
+  switch (field) {
+    case 'has_email':
+      return { kind: 'email', value: value ? 'has' : 'none' };
+    case 'has_phone':
+      return { kind: 'phone', value: value ? 'has' : 'none' };
+    case 'follows_account':
+      return { kind: 'followsYou', value: value ? 'yes' : 'no' };
+    case 'followed_by_account':
+      return { kind: 'youFollow', value: value ? 'yes' : 'no' };
+    case 'in_automation':
+      return { kind: 'inFlow', value: value ? 'yes' : 'no' };
+    default:
+      return null;
+  }
+}
+
+/** A `followers` condition with one bound as a rule. */
+function followersRule(condition: Record<string, unknown>): AudienceRule | null {
+  const { min, max } = condition;
+  if (typeof min === 'number' && max === undefined) {
+    return { kind: 'followers', compare: 'more', value: Math.max(0, min - 1) };
+  }
+  if (typeof max === 'number' && min === undefined) {
+    return { kind: 'followers', compare: 'less', value: max + 1 };
+  }
+  return null;
+}
+
+/** An `active` condition with one window as a rule. */
+function activeRule(condition: Record<string, unknown>): AudienceRule | null {
+  if (condition.last_message_within_hours !== undefined) return null;
+  const firstSeen = daysOf(condition.first_seen_within_days);
+  if (firstSeen !== null && condition.last_message_within_days === undefined) {
+    return { kind: 'firstSeen', days: firstSeen };
+  }
+  const lastMessage = daysOf(condition.last_message_within_days);
+  return lastMessage !== null && condition.first_seen_within_days === undefined
+    ? engagementRule('engMessage', lastMessage)
+    : null;
+}
+
+/** A `clicked_link` condition (clicked, any or one automation) as a rule. */
+function clickedRule(
+  condition: Record<string, unknown>,
+  context: RuleContext,
+): AudienceRule | null {
+  if (condition.state !== 'clicked' || condition.broadcast_id !== undefined) return null;
+  const days = daysOf(condition.within_days) ?? 90;
+  const id = typeof condition.automation_id === 'string' ? condition.automation_id : '';
+  return engagementRule('engClick', days, {
+    automationId: id,
+    ...(id ? { automationName: automationName(context, id) } : {}),
+  });
+}
+
+/** A `commented` condition (a post or any, over days) as a rule. */
+function commentedRule(condition: Record<string, unknown>): AudienceRule | null {
+  if (condition.keyword !== undefined || condition.at_least !== undefined) return null;
+  const days = daysOf(condition.days);
+  if (days === null || typeof condition.post !== 'string') return null;
+  return engagementRule('engComment', days, {
+    post: condition.post === 'any' ? '' : condition.post,
+  });
+}
+
+/** Named-field conditions as rules (`tags`, `came_in`, `automation`). */
+function namedRule(
+  condition: Record<string, unknown>,
+  context: RuleContext,
+): AudienceRule | null {
+  const { field } = condition;
+  if (field === 'tags') {
+    const match = condition.match;
+    const values = condition.values;
+    return (match === 'any' || match === 'all' || match === 'none') &&
+      Array.isArray(values) &&
+      values.every((value) => typeof value === 'string')
+      ? { kind: 'tags', match, values: values as string[] }
+      : null;
+  }
+  if (field === 'came_in') {
+    if (condition.via !== 'first_automation' || typeof condition.value !== 'string')
+      return null;
+    const name = automationName(context, condition.value);
+    return {
+      kind: 'sourceAutomation',
+      automationId: condition.value,
+      ...(name ? { automationName: name } : {}),
+    };
+  }
+  if (field === 'automation') {
+    if (condition.state !== 'ran' || typeof condition.automation_id !== 'string')
+      return null;
+    const id = condition.automation_id;
+    return engagementRule('engAuto', DEFAULT_DAYS, {
+      automationId: id,
+      automationName: automationName(context, id),
+    });
+  }
+  return null;
+}
+
+/** One condition (or the form group) as a rule, or `null` when the rules cannot say it. */
+function ruleOf(
+  condition: Record<string, unknown>,
+  context: RuleContext,
+): AudienceRule | null {
+  if (isFormGroup(condition)) return engagementRule('engForm', DEFAULT_DAYS);
+  const { field } = condition;
+  if (typeof field !== 'string') return null;
+  if (typeof condition.value === 'boolean' && Object.keys(condition).length === 2) {
+    const rule = flagRule(field, condition.value);
+    if (rule) return rule;
+  }
+  switch (field) {
+    case 'followers':
+      return followersRule(condition);
+    case 'active':
+      return activeRule(condition);
+    case 'clicked_link':
+      return clickedRule(condition, context);
+    case 'commented':
+      return commentedRule(condition);
+    case 'property':
+      return propertyRule(condition, context);
+    default:
+      return namedRule(condition, context);
+  }
+}
+
+/**
+ * A segment's tree as the audience's rules, or `null` when the rules cannot
+ * say all of it (an `or` at the top, two of one kind, a condition the filter
+ * has no rule for — a segment made for broadcasts).
+ */
+function rulesOf(segment: SegmentWire, context: RuleContext): AudienceRule[] | null {
+  const { op, items } = segment.conditions;
+  if (op !== 'and' && items.length > 1) return null;
+  let rules: AudienceRule[] = [];
+  for (const item of items) {
+    const rule = ruleOf(item, context);
+    if (!rule || rules.some((one) => one.kind === rule.kind)) return null;
+    rules = upsertRule(rules, rule);
+  }
+  return rules;
+}
+
+/** Which names the segments' conditions need: automations, custom properties. */
+function contextNeeds(segments: readonly SegmentWire[]) {
+  const text = JSON.stringify(segments.map((segment) => segment.conditions));
+  return {
+    automations: /"(automation_id|via)"/.test(text),
+    properties: text.includes('"property_id"'),
+  };
+}
+
+/**
+ * The account's segments the filter can open (`GET /app/segments`, every
+ * page), as rules. A segment whose conditions the filter has no rules for (one
+ * made in the broadcast editor) is left out here; broadcasts still list it.
+ */
+export async function listAudienceSegments(
+  accountId: string,
+): Promise<AudienceSegment[]> {
+  const params = new URLSearchParams({ channel_account_id: accountId });
+  const wire = await fetchAllPages(
+    `${APP_API}/segments?${params.toString()}`,
+    segmentSchema,
+    'segments',
+  );
+  const needs = contextNeeds(wire);
+  const [automations, properties] = await Promise.all([
+    needs.automations ? listAutomationNames(accountId) : [],
+    needs.properties ? listContactProperties(accountId) : [],
+  ]);
+  return wire.flatMap((segment) => {
+    const rules = rulesOf(segment, { automations, properties });
+    return rules ? [{ id: segment.id, name: segment.name, rules }] : [];
+  });
+}
+
+/**
+ * Saves the rules as a segment (`POST /app/segments`). Rules with no condition
+ * (a username) are not kept; a filter of only those cannot be saved.
+ */
+export async function saveAudienceSegment(
   accountId: string,
   name: string,
   rules: readonly AudienceRule[],
+  idempotencyKey: string,
 ): Promise<AudienceSegment> {
-  const segment = { id: `seg_${String(nextId++)}`, name, rules: [...rules] };
-  store.set(accountId, [...segmentsOf(accountId), segment]);
-  return Promise.resolve(segment);
+  const conditions = conditionsOf(rules);
+  if (!conditions) {
+    throw new AppError(
+      i18n.t(AUDIENCE_KEYS.segments.unsupported, { ns: AUDIENCE_NS }),
+      400,
+      'audience_segment_unsupported',
+    );
+  }
+  const res = await apiClient.post<unknown>(
+    `${APP_API}/segments`,
+    { channel_account_id: accountId, name, conditions },
+    { idempotencyKey },
+  );
+  const saved = segmentSchema.parse(res.data);
+  return { id: saved.id, name: saved.name, rules: [...rules] };
 }
 
-/** Renames one. REPLACE_WITH_API: PATCH /api/v1/app/segments/{id} { name } */
-export function renameAudienceSegment(
+/** Renames one (`PATCH /app/segments/{segment_id}`). */
+export async function renameAudienceSegment(id: string, name: string): Promise<void> {
+  await apiClient.patch(`${APP_API}/segments/${encodeURIComponent(id)}`, { name });
+}
+
+/** Deletes one (`DELETE /app/segments/{segment_id}`); its people stay. */
+export async function deleteAudienceSegment(id: string): Promise<void> {
+  await apiClient.delete(`${APP_API}/segments/${encodeURIComponent(id)}`);
+}
+
+/**
+ * How many people a saved segment holds (`POST /app/segments/audience-count`).
+ * A count past meepzo-be's two seconds answers `is_counting` — ask again with
+ * a fresh key.
+ */
+export async function countAudienceSegment(
   accountId: string,
-  id: string,
-  name: string,
-): Promise<AudienceSegment | null> {
-  let renamed: AudienceSegment | null = null;
-  store.set(
-    accountId,
-    segmentsOf(accountId).map((segment) => {
-      if (segment.id !== id) return segment;
-      renamed = { ...segment, name };
-      return renamed;
-    }),
+  segmentId: string,
+  idempotencyKey: string,
+): Promise<AudienceCount> {
+  const res = await apiClient.post<unknown>(
+    `${APP_API}/segments/audience-count`,
+    { channel_account_id: accountId, segment_id: segmentId },
+    { idempotencyKey },
   );
-  return Promise.resolve(renamed);
+  return audienceCountSchema.parse(res.data);
 }
 
-/** Deletes one. REPLACE_WITH_API: DELETE /api/v1/app/segments/{id} */
-export function deleteAudienceSegment(accountId: string, id: string): Promise<void> {
-  store.set(
-    accountId,
-    segmentsOf(accountId).filter((segment) => segment.id !== id),
-  );
-  return Promise.resolve();
+/** A rule's identity for comparing filters: its condition, else the rule itself. */
+function ruleKey(rule: AudienceRule): string {
+  const condition = segmentCondition(rule);
+  return condition ? `c:${JSON.stringify(condition)}` : `r:${JSON.stringify(rule)}`;
 }
 
-/** Pure: two rule sets mean the same filter (order aside). */
+/** Pure: two rule sets mean the same filter (order and display-only fields aside). */
 export function sameRules(
   left: readonly AudienceRule[],
   right: readonly AudienceRule[],
@@ -103,7 +439,7 @@ export function sameRules(
   if (left.length !== right.length) return false;
   const key = (rules: readonly AudienceRule[]) =>
     rules
-      .map((rule) => JSON.stringify(rule))
+      .map(ruleKey)
       .sort((first, second) => first.localeCompare(second))
       .join('|');
   return key(left) === key(right);

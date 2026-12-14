@@ -42,8 +42,8 @@ const SWIPE_TAKE_KEY = {
 /**
  * The conversation list (inbox.md › Conversation list): newest message first,
  * a load-more for older pages, an empty state per filter, and on phones the
- * swipe tiles — Take / Take over / Unassign me and Mark read (mark unread is
- * hidden until meepzo-be has it, D32).
+ * swipe tiles — Take / Take over / Unassign me and Mark read (mark unread lives
+ * in the thread's ⋯ menu only).
  */
 export function ConversationList({
   search,

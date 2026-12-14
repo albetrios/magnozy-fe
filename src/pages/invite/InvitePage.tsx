@@ -163,13 +163,16 @@ export function InvitePage() {
     accept,
     decline,
     openWorkspace: () => {
-      // The preview carries no slug yet (D33 request): the resolver opens it.
+      // The preview's slug (B14) opens the workspace; without one the resolver does.
       notify.success(
         t(AUTH_KEYS.invite.toast.opened, {
           workspace: preview.data?.workspaceName ?? '',
         }),
       );
-      void navigate({ to: '/', replace: true });
+      const slug = preview.data?.workspaceSlug;
+      void navigate(
+        slug ? { ...organizationHome(slug), replace: true } : { to: '/', replace: true },
+      );
     },
     signIn: () => {
       stashInviteToken(invitationId, token);

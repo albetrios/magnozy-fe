@@ -36,6 +36,7 @@ import {
   automationKeys,
   getAccountFollowers,
   listAutomations,
+  listAutomationSuggestions,
   listHealthProblems,
 } from '../../shared/automation-api.ts';
 import { automationHrefs } from '../../shared/automation-hrefs.ts';
@@ -98,6 +99,12 @@ export function AutomationsHome({ account, base, access }: AutomationsHomeProps)
     queryFn: () => getAccountFollowers(account.id),
     notifyOnError: false,
     staleTime: 5 * 60_000,
+  });
+  // "Worth adding next" reads meepzo-be's suggestions; a failed read just shows no ideas.
+  const suggestions = useAppQuery({
+    queryKey: automationKeys.suggestions(account.id),
+    queryFn: () => listAutomationSuggestions(account.id),
+    notifyOnError: false,
   });
 
   const rows = list.data ?? [];
@@ -206,7 +213,7 @@ export function AutomationsHome({ account, base, access }: AutomationsHomeProps)
       </ListState>
       {list.status === 'success' && rows.length > 0 && !search.q ? (
         <WorthAddingNext
-          ideas={ideasFor(rows)}
+          ideas={ideasFor(suggestions.data ?? [])}
           handle={handle}
           onPick={(trigger) => go(automationHrefs.draft(base, trigger))}
         />

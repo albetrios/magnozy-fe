@@ -43,13 +43,14 @@ import {
   atHandle,
   ERROR_STATUS,
   handleInitials,
+  type ReplySettings,
 } from './connected-accounts-api.ts';
 import {
   useAccountAutomationCounts,
   useAccountDetail,
   useDisconnectAccount,
   usePauseAccount,
-  useSaveMarkSeen,
+  useSaveReplySettings,
   useStartReconnect,
 } from './useConnectedAccounts.ts';
 
@@ -345,12 +346,12 @@ function RepliesSection({
   canManage: boolean;
 }) {
   const { t } = useTranslation(SETTINGS_NS);
-  const saveMarkSeen = useSaveMarkSeen();
-  // REPLACE_WITH_API: PATCH /api/v1/app/social/instagram/accounts/:id/settings
-  // { is_hand_over_enabled, is_quiet_hours_enabled } — meepzo-be has neither field
-  // (instagram-account-settings.dto.ts); kept on this page only, defaults from the md.
-  const [handOver, setHandOver] = useState(true);
-  const [quietHours, setQuietHours] = useState(false);
+  const save = useSaveReplySettings();
+  const saveSetting = (settings: Partial<ReplySettings>) =>
+    save.mutate(
+      { id: account.id, settings },
+      { onSuccess: () => notify.success(t(D.saved)) },
+    );
   return (
     <SettingsPageSection title={t(D.replies)} data-testid="connected-detail-replies">
       <SettingsRows>
@@ -360,13 +361,8 @@ function RepliesSection({
           title={t(D.markSeen)}
           sub={t(D.markSeenSub)}
           checked={account.markSeen}
-          disabled={!canManage || saveMarkSeen.isPending}
-          onChange={(enabled) =>
-            saveMarkSeen.mutate(
-              { id: account.id, enabled },
-              { onSuccess: () => notify.success(t(D.saved)) },
-            )
-          }
+          disabled={!canManage || save.isPending}
+          onChange={(markSeen) => saveSetting({ markSeen })}
           testId="connected-detail-mark-seen"
         />
         <SwitchRow
@@ -374,9 +370,9 @@ function RepliesSection({
           tone={0}
           title={t(D.handOver)}
           sub={t(D.handOverSub)}
-          checked={handOver}
-          disabled={!canManage}
-          onChange={setHandOver}
+          checked={account.handOver}
+          disabled={!canManage || save.isPending}
+          onChange={(handOver) => saveSetting({ handOver })}
           testId="connected-detail-hand-over"
         />
         <SwitchRow
@@ -384,9 +380,9 @@ function RepliesSection({
           tone={4}
           title={t(D.quietHours)}
           sub={t(D.quietHoursSub)}
-          checked={quietHours}
-          disabled={!canManage}
-          onChange={setQuietHours}
+          checked={account.quietHours}
+          disabled={!canManage || save.isPending}
+          onChange={(quietHours) => saveSetting({ quietHours })}
           testId="connected-detail-quiet-hours"
         />
       </SettingsRows>

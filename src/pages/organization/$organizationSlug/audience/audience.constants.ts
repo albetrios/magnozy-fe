@@ -284,9 +284,7 @@ export const AUDIENCE_KEYS = {
     deleteBody: 'segments.deleteBody',
     keep: 'segments.keep',
     viewerSave: 'segments.viewerSave',
-    seedEmail: 'segments.seedEmail',
-    seedVip: 'segments.seedVip',
-    seedNoFlow: 'segments.seedNoFlow',
+    unsupported: 'segments.unsupported',
   },
   select: {
     select: 'select.select',
@@ -303,7 +301,6 @@ export const AUDIENCE_KEYS = {
     tagged: 'toast.tagged',
     untagged: 'toast.untagged',
     typeTag: 'toast.typeTag',
-    deleting: 'toast.deleting',
     deleted: 'toast.deleted',
     exporting: 'toast.exporting',
     exported: 'toast.exported',

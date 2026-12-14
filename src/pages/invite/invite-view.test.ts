@@ -8,6 +8,7 @@ import { inviteViewOf } from './invite-view.ts';
 const preview = (overrides: Partial<InvitationPreview> = {}): InvitationPreview => ({
   state: 'valid',
   workspaceName: 'Studio Collective',
+  workspaceSlug: 'studio-collective',
   roleName: 'Editor',
   inviterFirstName: 'Jane',
   signedIn: true,

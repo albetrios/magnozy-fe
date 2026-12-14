@@ -72,6 +72,7 @@ import { InvitePage } from './InvitePage.tsx';
 const validPreview = {
   state: 'valid',
   workspaceName: 'Studio Collective',
+  workspaceSlug: 'studio-collective',
   roleName: 'Editor',
   inviterFirstName: 'Jane',
   signedIn: true,
@@ -100,6 +101,28 @@ describe('InvitePage', () => {
     ).toBeInTheDocument();
     expect(fetchPreviewMock).toHaveBeenCalledWith('inv_test', 'test-token');
     expect(acceptMock).not.toHaveBeenCalled();
+  });
+
+  it("opens an accepted invitation's workspace by the preview's slug", async () => {
+    fetchPreviewMock.mockResolvedValue({ ...validPreview, state: 'accepted' });
+    renderWithProviders(<InvitePage />);
+    await userEvent.click(await screen.findByTestId('accept-invite-primary'));
+    expect(navigateMock).toHaveBeenCalledWith({
+      to: '/organization/$organizationSlug',
+      params: { organizationSlug: 'studio-collective' },
+      replace: true,
+    });
+  });
+
+  it('hands an accepted invitation without a slug to the resolver', async () => {
+    fetchPreviewMock.mockResolvedValue({
+      ...validPreview,
+      state: 'accepted',
+      workspaceSlug: null,
+    });
+    renderWithProviders(<InvitePage />);
+    await userEvent.click(await screen.findByTestId('accept-invite-primary'));
+    expect(navigateMock).toHaveBeenCalledWith({ to: '/', replace: true });
   });
 
   it('accepts once, opens the workspace and says so', async () => {

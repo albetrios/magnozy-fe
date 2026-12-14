@@ -42,10 +42,10 @@ export function useRevokeTrustedDevice() {
   });
 }
 
-/** Mutation that revokes every listed trusted device, then refreshes the list. */
+/** Mutation that revokes every trusted device (this browser's too), then refreshes the list. */
 export function useRevokeAllTrustedDevices() {
   return useAppMutation({
-    mutationFn: (ids: readonly string[]) => api.revokeAllTrustedDevices(ids),
+    mutationFn: () => api.revokeAllTrustedDevices(),
     invalidateKeys: [trustedDevicesKey],
   });
 }

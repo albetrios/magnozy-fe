@@ -46,4 +46,33 @@ describe('useDeferredDeletion (D34)', () => {
     });
     expect(commit).not.toHaveBeenCalled();
   });
+
+  it('starts a bulk delete at once and keeps the rows hidden (B17)', async () => {
+    const start = vi.fn(async () => ({ id: 'cbac_1' }));
+    const restore = vi.fn(async () => undefined);
+    const { result } = renderHook(() => useDeferredDeletion());
+    await act(async () => {
+      await result.current.startUndoable({
+        ids: ['ct_1'],
+        startedMessage: 'Deleted',
+        start,
+        restore,
+      });
+    });
+    expect(start).toHaveBeenCalledTimes(1);
+    expect(result.current.hidden.has('ct_1')).toBe(true);
+  });
+
+  it('shows the rows again when the bulk delete fails to start', async () => {
+    const { result } = renderHook(() => useDeferredDeletion());
+    await act(async () => {
+      await result.current.startUndoable({
+        ids: ['ct_1'],
+        startedMessage: 'Deleted',
+        start: () => Promise.reject(new Error('nope')),
+        restore: vi.fn(),
+      });
+    });
+    expect(result.current.hidden.has('ct_1')).toBe(false);
+  });
 });

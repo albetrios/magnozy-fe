@@ -53,10 +53,13 @@ describe('security-api', () => {
     expect(device && trustedDeviceLabel(device)).toBe('Chrome · macOS');
   });
 
-  it('revokes every device in turn', async () => {
+  it('revokes every device with one call to the bulk route', async () => {
     deleteMock.mockResolvedValue({});
-    await revokeAllTrustedDevices(['a', 'b']);
-    expect(deleteMock).toHaveBeenCalledTimes(2);
+    await revokeAllTrustedDevices();
+    expect(deleteMock).toHaveBeenCalledOnce();
+    expect(deleteMock).toHaveBeenCalledWith(
+      expect.stringMatching(/\/auth\/me\/trusted-devices$/),
+    );
   });
 
   it('regenerates recovery codes with an empty body', async () => {

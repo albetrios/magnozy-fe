@@ -31,7 +31,7 @@ page renders the full-bleed `StatusLayout` frame (logo + theme toggle) on the ro
 4. **Decline** → `declineInvitation` → `/login` with "Invitation declined".
 5. A failed write toasts the mapped error and re-reads the preview, so the card switches to the
    matching state.
-6. **Accepted** → "Go to workspace" hands off to `/` (the preview has no slug yet — D33 request).
+6. **Accepted** → "Go to workspace" opens `/organization/<slug>` from the preview's `organization.slug` (B14); without one it hands off to `/`.
    **Wrong account** → `logout()` (to `/login`). **Signed out** → `/login?redirect=/invite/<id>`.
 
 ## Gotcha — the `aliveRef` is set on every mount

@@ -25,6 +25,8 @@ const row: AutomationRow = {
   hasWindow: false,
   runsStarted: 0,
   tappedPercent: null,
+  followersCount: 0,
+  messagesCount: 0,
   lastTriggeredAt: null,
   updatedAt: '2026-12-12T00:00:00Z',
   createdAt: '2026-12-12T00:00:00Z',

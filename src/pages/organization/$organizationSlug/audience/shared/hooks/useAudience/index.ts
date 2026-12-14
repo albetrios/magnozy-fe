@@ -1,6 +1,7 @@
 export {
   propertyKeyOf,
   propertyOptionsOf,
+  useAccountMedia,
   useAutomationNames,
   useBulkDelete,
   useBulkTag,
@@ -13,6 +14,7 @@ export {
   useDeleteTag,
   useExportContacts,
   useMergeTag,
+  useRestoreBulkDeletion,
   useUpdateContact,
   useUpdateTag,
 } from './useAudience.ts';

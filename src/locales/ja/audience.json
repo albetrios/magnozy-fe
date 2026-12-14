@@ -258,7 +258,6 @@
     "tagged_other": "Tagged {{count}} people as {{tag}}",
     "untagged_other": "Removed {{tag}} from {{count}} people",
     "typeTag": "Type a tag first",
-    "deleting_other": "Deleting {{count}} people…",
     "deleted_other": "Deleted {{count}} people",
     "exporting": "Preparing your file…",
     "exported_other": "{{count}} contacts exported as a CSV file",
@@ -369,9 +368,7 @@
     "deleteBody": "The people stay in your audience. Draft broadcasts that use this segment will ask you to pick another audience.",
     "keep": "Keep",
     "viewerSave": "Viewers can use segments but not create them",
-    "seedEmail": "Gave email",
-    "seedVip": "VIP tag",
-    "seedNoFlow": "Not in a flow"
+    "unsupported": "ユーザー名のフィルターはまだセグメントとして保存できません。先に別のルールを追加してください。"
   },
   "select": {
     "select": "Select",

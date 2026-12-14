@@ -4,6 +4,7 @@ import { useTranslation } from 'react-i18next';
 import { cn } from '@/lib/utils.ts';
 import { Input } from '@/shared/components/ui/input.tsx';
 import { Label } from '@/shared/components/ui/label.tsx';
+import { useLocaleFormat } from '@/shared/hooks/useLocaleFormat/index.ts';
 
 import {
   AUDIENCE_KEYS,
@@ -11,7 +12,11 @@ import {
   audienceRuleTestId,
 } from '../../audience.constants.ts';
 import type { AutomationName } from '../../shared/audience-api.ts';
-import type { ContactProperty, ContactTag } from '../../shared/audience-contracts.ts';
+import type {
+  ContactProperty,
+  ContactTag,
+  InstagramMedia,
+} from '../../shared/audience-contracts.ts';
 import {
   type AudienceRule,
   AUTOMATION_ENGAGEMENTS,
@@ -144,19 +149,81 @@ function AutomationSelect({
   );
 }
 
+/** How much of a caption a post option shows. */
+const CAPTION_CHARACTERS = 60;
+
+/** A post's option label: its caption's start, else "Post · <date>". */
+function mediaLabel(
+  media: InstagramMedia,
+  postLabel: string,
+  formatDate: (iso: string) => string,
+): string {
+  const caption = media.caption?.trim().replace(/\s+/g, ' ') ?? '';
+  if (caption) {
+    return caption.length > CAPTION_CHARACTERS
+      ? `${caption.slice(0, CAPTION_CHARACTERS - 1)}…`
+      : caption;
+  }
+  return media.published_at
+    ? `${postLabel} · ${formatDate(media.published_at)}`
+    : postLabel;
+}
+
+/** The post select: "Any post or reel", then the account's latest posts and reels. */
+function PostSelect({
+  value,
+  media,
+  onChange,
+  testId,
+}: {
+  value: string;
+  media: readonly InstagramMedia[];
+  onChange: (media: InstagramMedia | null) => void;
+  testId: string;
+}) {
+  const { t } = useTranslation(AUDIENCE_NS);
+  const { formatDate } = useLocaleFormat();
+  return (
+    <Field id="audience-rule-post" label={t(FIELDS.post)}>
+      <select
+        id="audience-rule-post"
+        value={value}
+        data-slot="select"
+        data-testid={testId}
+        onChange={(event) =>
+          onChange(
+            media.find((one) => one.instagram_media_id === event.target.value) ?? null,
+          )
+        }
+        className={SELECT_CLASS}
+      >
+        <option value="">{t(FIELDS.anyPost)}</option>
+        {media.map((one) => (
+          <option key={one.instagram_media_id} value={one.instagram_media_id}>
+            {mediaLabel(one, t(FIELDS.post), formatDate)}
+          </option>
+        ))}
+      </select>
+    </Field>
+  );
+}
+
 /** An engagement rule: the "When" chips, a days field for Custom, then its picker. */
 function EngagementEditor({
   rule,
   automations,
+  media,
   onChange,
   prefix,
 }: {
   rule: Extract<AudienceRule, { kind: EngagementKind }>;
   automations: readonly AutomationName[];
+  media: readonly InstagramMedia[];
   onChange: (rule: AudienceRule) => void;
   prefix: string;
 }) {
   const { t } = useTranslation(AUDIENCE_NS);
+  const { formatDate } = useLocaleFormat();
   const preset =
     !rule.custom && (WHEN_PRESETS as readonly number[]).includes(rule.days)
       ? String(rule.days)
@@ -231,19 +298,18 @@ function EngagementEditor({
         />
       ) : null}
       {rule.kind === 'engComment' ? (
-        <Field id="audience-rule-post" label={t(FIELDS.post)}>
-          {/* REPLACE_WITH_API: GET /api/v1/app/social/instagram/media — the account's posts and reels. */}
-          <select
-            id="audience-rule-post"
-            value=""
-            data-slot="select"
-            data-testid={`${prefix}-post`}
-            onChange={() => undefined}
-            className={SELECT_CLASS}
-          >
-            <option value="">{t(FIELDS.anyPost)}</option>
-          </select>
-        </Field>
+        <PostSelect
+          value={rule.post ?? ''}
+          media={media}
+          testId={`${prefix}-post`}
+          onChange={(picked) =>
+            onChange({
+              ...rule,
+              post: picked?.instagram_media_id ?? '',
+              postName: picked ? mediaLabel(picked, t(FIELDS.post), formatDate) : '',
+            })
+          }
+        />
       ) : null}
     </div>
   );
@@ -362,12 +428,15 @@ export function RuleEditor({
   rule,
   tags,
   automations = [],
+  media = [],
   properties = [],
   onChange,
 }: {
   rule: AudienceRule;
   tags: readonly ContactTag[];
   automations?: readonly AutomationName[];
+  /** The account's latest posts and reels (the "Commented" rule's post picker). */
+  media?: readonly InstagramMedia[];
   properties?: readonly ContactProperty[];
   onChange: (rule: AudienceRule) => void;
 }) {
@@ -392,6 +461,7 @@ export function RuleEditor({
       <EngagementEditor
         rule={rule}
         automations={automations}
+        media={media}
         onChange={onChange}
         prefix={prefix}
       />

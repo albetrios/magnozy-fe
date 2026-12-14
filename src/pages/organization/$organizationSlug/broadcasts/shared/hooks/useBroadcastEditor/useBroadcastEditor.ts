@@ -129,13 +129,13 @@ export function useSaveBroadcast(accountId: string | null, original: Broadcast |
   });
 }
 
-/** Copy a sent or cancelled broadcast into a new draft (fixture: REPLACE_WITH_API). */
+/** Copy a broadcast into a new draft, named "Copy of …" in the current language. */
 export function useDuplicateBroadcast() {
   const organizationId = useOrganizationId();
   return useAppMutation({
     mutationFn: (broadcast: Broadcast, action) =>
       api.duplicateBroadcast(
-        broadcast,
+        broadcast.id,
         t(BROADCASTS_KEYS.editor.copyName, { name: broadcast.name }),
         action.idempotencyKey,
       ),
