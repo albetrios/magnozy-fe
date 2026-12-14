@@ -8,6 +8,7 @@ import {
   type EditorMessage,
   isLinkValid,
   missingParts,
+  savedPictureUploadId,
   sendPlanOf,
   storedMessageCount,
   valuesOf,
@@ -135,6 +136,19 @@ describe('broadcast-editor-model', () => {
       const errors = editorErrors(values, NOW);
       expect(errors.message).toBe('tooMany');
       expect(canSaveDraft(errors)).toBe(false);
+    });
+  });
+
+  describe('savedPictureUploadId', () => {
+    it('reads the upload of a saved image message only', () => {
+      expect(
+        savedPictureUploadId({ kind: 'image', wait_minutes: 0, upload_id: 'upl_1' }),
+      ).toBe('upl_1');
+      expect(savedPictureUploadId({ kind: 'image', wait_minutes: 0 })).toBeNull();
+      expect(
+        savedPictureUploadId({ kind: 'text', wait_minutes: 0, text: 'Hi' }),
+      ).toBeNull();
+      expect(savedPictureUploadId(null)).toBeNull();
     });
   });
 });

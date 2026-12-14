@@ -15,9 +15,23 @@ import {
   BROADCASTS_NS,
   BROADCASTS_TEST_IDS,
 } from '../../../broadcasts.constants.ts';
-import type { EditorMessage } from '../../broadcast-editor-model.ts';
+import {
+  type EditorMessage,
+  savedPictureUploadId,
+} from '../../broadcast-editor-model.ts';
+import { SavedPicture } from './SavedPicture.tsx';
 
 const KEYS = BROADCASTS_KEYS.editor;
+
+/** A bubble's saved picture (a kept image message), or its text — a kept message's kind. */
+function BubbleBody({ message }: { message: EditorMessage }) {
+  const pictureId = savedPictureUploadId(message.original);
+  if (pictureId) return <SavedPicture uploadId={pictureId} className="w-full" />;
+  const text = message.original
+    ? message.original.kind
+    : message.text.trim() && message.text;
+  return text ? <p className="px-3 py-2 whitespace-pre-wrap">{text}</p> : null;
+}
 
 /**
  * Keys for read-only rows from their content: the content itself, numbered
@@ -156,11 +170,7 @@ export function EditorPreview({
                       className="aspect-[4/3] w-full object-cover"
                     />
                   ) : null}
-                  {message.original || message.text.trim() ? (
-                    <p className="px-3 py-2 whitespace-pre-wrap">
-                      {message.original ? message.original.kind : message.text}
-                    </p>
-                  ) : null}
+                  <BubbleBody message={message} />
                   {linkRows(message).map(({ key, button }) => (
                     <span
                       key={key}

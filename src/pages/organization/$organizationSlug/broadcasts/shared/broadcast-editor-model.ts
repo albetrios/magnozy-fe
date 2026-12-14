@@ -55,8 +55,8 @@ export interface EditorMessage {
   original: BroadcastMessage | null;
   /**
    * A picture over the text, saved as a `kind: 'image'` message just before it. A reopened
-   * draft holds its picture as an `original` image message instead, unpreviewed until meepzo-be's
-   * `GET /uploads/{upload_id}` answers a `download_url` to show it with.
+   * draft holds its picture as an `original` image message instead, shown through its upload's
+   * `download_url` (`SavedPicture`).
    */
   image?: EditorImage | null;
 }
@@ -140,6 +140,13 @@ export function valuesOf(broadcast: Broadcast, name = broadcast.name): EditorVal
     date: scheduled?.date ?? '',
     time: scheduled?.time ?? blank.time,
   };
+}
+
+/** The upload a saved `kind: 'image'` message carries, or `null` for any other message. */
+export function savedPictureUploadId(message: BroadcastMessage | null): string | null {
+  if (message?.kind !== 'image') return null;
+  const uploadId: unknown = message.upload_id;
+  return typeof uploadId === 'string' && uploadId !== '' ? uploadId : null;
 }
 
 /** Whether a card holds anything to send: a kept message, text or a picture. */

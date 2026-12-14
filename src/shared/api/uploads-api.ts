@@ -298,3 +298,17 @@ function toMultipart(fields: Record<string, string>, file: File): FormData {
   form.append('file', file);
   return form;
 }
+
+/** `GET /uploads/{upload_id}` — only the signed read link the screens show a picture with. */
+const uploadReadWire = z.object({ download_url: z.string().nullable() });
+
+/**
+ * A short-lived (15-minute) signed link to read one upload's bytes (`GET /uploads/{upload_id}`),
+ * or `null` when meepzo-be issues none (the upload is not stored yet, or was removed).
+ */
+export async function getUploadDownloadUrl(uploadId: string): Promise<string | null> {
+  const res = await apiClient.get<unknown>(
+    `${UPLOADS_API}/${encodeURIComponent(uploadId)}`,
+  );
+  return uploadReadWire.parse(res.data).download_url;
+}

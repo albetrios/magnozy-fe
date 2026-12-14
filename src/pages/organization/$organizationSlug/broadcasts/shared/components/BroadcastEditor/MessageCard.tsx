@@ -27,8 +27,10 @@ import {
   LINKS_MAX,
   MESSAGE_MAX_CHARACTERS,
   MESSAGE_WAITS,
+  savedPictureUploadId,
 } from '../../broadcast-editor-model.ts';
-import type { LinkButton } from '../../broadcasts-contracts.ts';
+import type { BroadcastMessage, LinkButton } from '../../broadcasts-contracts.ts';
+import { SavedPicture } from './SavedPicture.tsx';
 import { useRowKeys } from './use-row-keys.ts';
 
 const KEYS = BROADCASTS_KEYS.editor.messages;
@@ -317,6 +319,16 @@ function MessageTools({
   );
 }
 
+/** A message of another kind the broadcast holds: its saved picture, else its kind. */
+function SavedOriginal({ original }: { original: BroadcastMessage }) {
+  const uploadId = savedPictureUploadId(original);
+  return uploadId ? (
+    <SavedPicture uploadId={uploadId} className="w-40 rounded-xl" />
+  ) : (
+    <p className="text-caption text-muted-foreground">{original.kind}</p>
+  );
+}
+
 /**
  * One text message (broadcast-editor.md › Step 2): its wait after the one
  * before (messages 2–3), the text (Instagram's 1,000 characters), its link
@@ -411,7 +423,7 @@ export function MessageCard({
         )}
       </div>
       {message.original ? (
-        <p className="text-caption text-muted-foreground">{message.original.kind}</p>
+        <SavedOriginal original={message.original} />
       ) : (
         <>
           {message.image ? (

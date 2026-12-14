@@ -440,6 +440,8 @@ export const BROADCASTS_TEST_IDS = {
   editorClose: 'broadcast-editor-close',
   editorMode: 'broadcast-editor-mode',
   editorPreview: 'broadcast-editor-preview',
+  savedPicture: 'broadcast-saved-picture',
+  savedPicturePlaceholder: 'broadcast-saved-picture-placeholder',
   audienceCount: 'broadcast-editor-audience-count',
   skipInAutomation: 'broadcast-editor-skip',
   addMessage: 'broadcast-editor-add-message',

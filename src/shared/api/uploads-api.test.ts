@@ -1,14 +1,14 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
-const { postMock } = vi.hoisted(() => ({ postMock: vi.fn() }));
+const { postMock, getMock } = vi.hoisted(() => ({ postMock: vi.fn(), getMock: vi.fn() }));
 vi.mock('@/core/http/fetch-client.ts', () => ({
-  apiClient: { post: postMock },
+  apiClient: { post: postMock, get: getMock },
 }));
 
 import { clearAccessToken, setAccessToken } from '@/shared/auth/token.ts';
 import { FRONTEND_ERROR_CODES } from '@/shared/errors/frontend-error-codes.ts';
 
-import { messageMediaProblem, uploadFile } from './uploads-api.ts';
+import { getUploadDownloadUrl, messageMediaProblem, uploadFile } from './uploads-api.ts';
 
 const PRESIGN = {
   id: 'upl_x',
@@ -460,5 +460,26 @@ describe('messageMediaProblem', () => {
       reason: 'size',
       maxBytes: 8 * MB,
     });
+  });
+});
+
+describe('getUploadDownloadUrl', () => {
+  beforeEach(() => {
+    getMock.mockReset();
+  });
+
+  it('reads the signed read link of one upload', async () => {
+    getMock.mockResolvedValue({
+      data: { id: 'upl_1', download_url: 'https://files.example.com/upl_1?sig=x' },
+    });
+    await expect(getUploadDownloadUrl('upl_1')).resolves.toBe(
+      'https://files.example.com/upl_1?sig=x',
+    );
+    expect(getMock).toHaveBeenCalledWith(expect.stringMatching(/\/uploads\/upl_1$/));
+  });
+
+  it('answers null when meepzo-be issues no link', async () => {
+    getMock.mockResolvedValue({ data: { id: 'upl_1', download_url: null } });
+    await expect(getUploadDownloadUrl('upl_1')).resolves.toBeNull();
   });
 });
