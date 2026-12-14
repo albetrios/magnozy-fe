@@ -3897,7 +3897,15 @@ export interface operations {
             path?: never;
             cookie?: never;
         };
-        requestBody?: never;
+        requestBody: {
+            content: {
+                "application/json": {
+                    broadcast_name?: string;
+                    channel_account_id: string;
+                    current_text?: string;
+                };
+            };
+        };
         responses: {
             200: {
                 headers: {
@@ -3936,7 +3944,17 @@ export interface operations {
             path?: never;
             cookie?: never;
         };
-        requestBody?: never;
+        requestBody: {
+            content: {
+                "application/json": {
+                    context?: string;
+                    /** @enum {string} */
+                    target: "keywords" | "replies" | "hello" | "follow" | "message" | "tags";
+                    /** @enum {string} */
+                    trigger_type: "comment" | "live_comment" | "story_reply" | "story_mention" | "story_repost" | "mention" | "dm_keyword" | "first_message" | "shared_post" | "starter_question" | "ref_link" | "default_reply" | "ad_comment" | "ad_message" | "tag_added" | "tag_removed";
+                };
+            };
+        };
         responses: {
             200: {
                 headers: {
