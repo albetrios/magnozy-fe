@@ -130,31 +130,3 @@ export async function listAccountTags(channelAccountId: string): Promise<Account
   );
   return accountTagWire.array().parse(res.data);
 }
-
-/** What the builder's AI buttons write. */
-export type AiTarget = 'keywords' | 'replies' | 'hello' | 'follow' | 'message' | 'tags';
-
-/** The fixture's answers per target (English demo copy until the AI route exists). */
-const AI_FIXTURE: Record<AiTarget, readonly string[]> = {
-  keywords: ['link', 'price', 'info', 'details', 'send'],
-  replies: ['Sent you a DM 💌', 'Check your messages 👀', 'It’s in your inbox ✨'],
-  hello: [
-    'Hey {name}! Thanks for reaching out 👋 Tap below and I’ll send it right over ✨',
-  ],
-  follow: ['Follow us first to unlock the link 👀 Then tap “I’m following”.'],
-  message: ['Here’s the link you asked for 🎁 Tap the button below to open it.'],
-  tags: ['lead', 'interested', 'vip'],
-};
-
-/**
- * The AI buttons' suggestions: words, reply lines, tags (several) or a message (one). A
- * frontend fixture after a short "writing" pause — meepzo-be has no AI route yet.
- *
- * // REPLACE_WITH_API: POST /api/v1/app/ai/suggestions { target, trigger_type, context }
- */
-export async function suggestWithAi(target: AiTarget): Promise<readonly string[]> {
-  await new Promise((resolve) => setTimeout(resolve, AI_FIXTURE_DELAY_MS));
-  return AI_FIXTURE[target];
-}
-
-const AI_FIXTURE_DELAY_MS = 700;
