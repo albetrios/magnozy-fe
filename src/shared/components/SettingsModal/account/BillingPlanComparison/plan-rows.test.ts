@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 
 import { SEEDED_PLANS, subscriptionFixture } from './billing-plan.fixtures.ts';
-import { previewPlanChange } from './plan-change-preview.ts';
+import { firstPlanPreview, toPlanChangePreview } from './plan-change-preview.ts';
 import { sortPlansForComparison } from './plan-comparison.ts';
 import {
   optionStatus,
@@ -164,14 +164,26 @@ describe('planTags and planSticker', () => {
   });
 });
 
-describe('previewPlanChange', () => {
-  it('charges a first plan its price today, and leaves a change to the next invoice', () => {
-    expect(previewPlanChange({ subscription: null, periodCents: 3000 })).toEqual({
-      creditCents: null,
-      dueTodayCents: 3000,
+describe('plan change preview', () => {
+  it('charges a first plan its price today', () => {
+    expect(firstPlanPreview(3000)).toEqual({ dueTodayCents: 3000 });
+  });
+
+  it("reads meepzo-be's preview: an amount due now, or the next invoice when it is zero", () => {
+    const base = {
+      planId: 'pln_growth',
+      billingCycle: 'yearly' as const,
+      currency: 'usd',
+      direction: 'up' as const,
+      takesEffect: 'now' as const,
+      takesEffectAt: '2026-11-01T00:00:00.000Z',
+      recurringCents: 30000,
+    };
+    expect(toPlanChangePreview({ ...base, amountDueNowCents: 21250 })).toEqual({
+      dueTodayCents: 21250,
     });
-    expect(
-      previewPlanChange({ subscription: subscriptionFixture(), periodCents: 3000 }),
-    ).toEqual({ creditCents: null, dueTodayCents: null });
+    expect(toPlanChangePreview({ ...base, amountDueNowCents: 0 })).toEqual({
+      dueTodayCents: null,
+    });
   });
 });

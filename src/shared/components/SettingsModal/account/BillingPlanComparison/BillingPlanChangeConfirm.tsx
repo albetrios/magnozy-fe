@@ -16,13 +16,15 @@ import {
   SETTINGS_KEYS,
   SETTINGS_NS,
 } from '@/shared/components/SettingsModal/settings.constants.ts';
+import { Skeleton } from '@/shared/components/ui/skeleton.tsx';
 import { useLocaleFormat } from '@/shared/hooks/useLocaleFormat/index.ts';
 import { AlertCircle, TriangleAlert } from '@/shared/icons/index.ts';
 
 import { BILLING_PLAN_KEYS, BILLING_PLAN_NS } from './billing-plan.constants.ts';
-import { previewPlanChange } from './plan-change-preview.ts';
+import type { PlanChangePreview } from './plan-change-preview.ts';
 import { seatsOverLimit, wholeAmountOptions } from './plan-comparison.ts';
 import { type PlanMoveKind, planOptions, planSticker } from './plan-rows.ts';
+import { usePlanChangePreview } from './usePlanChangePreview.ts';
 
 const B = SETTINGS_KEYS.panels.billing.page;
 
@@ -112,6 +114,51 @@ function confirmCopy({
   return { title, primary, body };
 }
 
+/** The "Due today" value: the amount, "On your next invoice", or a placeholder while it loads. */
+function DueToday({
+  preview,
+  refused,
+  money,
+}: {
+  preview: PlanChangePreview | null;
+  refused: boolean;
+  money: (cents: number) => string;
+}) {
+  const { t } = useTranslation(SETTINGS_NS);
+  if (refused) return <>—</>;
+  if (preview === null) {
+    return (
+      <Skeleton
+        aria-label={t(B.dueLoading)}
+        role="status"
+        className="inline-block h-4 w-16 align-middle"
+        data-testid="plan-change-due-loading"
+      />
+    );
+  }
+  return (
+    <>
+      {preview.dueTodayCents === null ? t(B.dueProrated) : money(preview.dueTodayCents)}
+    </>
+  );
+}
+
+/** The danger line above the buttons: the move was refused, or the last try did not go through. */
+function FailedLine({ failed, refused }: { failed: boolean; refused: boolean }) {
+  const { t } = useTranslation(SETTINGS_NS);
+  if (!failed && !refused) return null;
+  return (
+    <p
+      role="alert"
+      className="text-destructive mt-3 flex items-center gap-2 text-[0.84375rem] font-semibold"
+      data-testid="plan-change-failed"
+    >
+      <AlertCircle aria-hidden className="size-4 shrink-0" />
+      {t(refused ? B.changeRefused : B.paymentFailed)}
+    </p>
+  );
+}
+
 /** Props of {@link BillingPlanChangeConfirm}. */
 export interface BillingPlanChangeConfirmProps {
   /** The move being confirmed; `null` closes the confirm. */
@@ -130,9 +177,9 @@ export interface BillingPlanChangeConfirmProps {
 
 /**
  * The plan confirm (md:settings-billing.md "Popups"): the plan's sticker, "Upgrade to Creator?",
- * what is paid today and after, then the summary box — New price, Credit for unused time (when
- * known), Due today, Charged to, Renews on — and "Not now" / the green primary. Centred card on
- * a desktop, a sheet on a phone; it cannot be dismissed while the move runs.
+ * what is paid today and after, then the summary box — New price, Due today (meepzo-be's change
+ * preview for a live subscription), Charged to, Renews on — and "Not now" / the green primary.
+ * Centred card on a desktop, a sheet on a phone; it cannot be dismissed while the move runs.
  */
 export function BillingPlanChangeConfirm({
   move,
@@ -150,13 +197,15 @@ export function BillingPlanChangeConfirm({
   const option = target
     ? planOptions(target).find((candidate) => candidate.cycle === move?.cycle)
     : undefined;
+  const previewState = usePlanChangePreview({ subscription, option: option ?? null });
   if (!move || !target || !option) return null;
 
   const money = (cents: number) =>
     formatCurrency(cents, target.currency, wholeAmountOptions(cents));
   const yearly = option.cycle === 'yearly';
   const price = money(option.periodCents);
-  const preview = previewPlanChange({ subscription, periodCents: option.periodCents });
+  const preview = previewState.status === 'ready' ? previewState.preview : null;
+  const refused = previewState.status === 'refused';
   const sticker = planSticker(rank);
 
   const { title, primary, body } = confirmCopy({
@@ -165,7 +214,7 @@ export function BillingPlanChangeConfirm({
     yearly,
     planName: target.name,
     price,
-    today: preview.dueTodayCents === null ? null : money(preview.dueTodayCents),
+    today: preview?.dueTodayCents == null ? null : money(preview.dueTodayCents),
   });
   const renewsOn = subscription
     ? subscription.currentPeriodEnd
@@ -187,6 +236,7 @@ export function BillingPlanChangeConfirm({
       body={body}
       secondaryLabel={t(B.dlgNotNow)}
       primaryLabel={primary}
+      primaryEnabled={!refused}
       success
       onPrimary={async () => {
         const done = await onConfirm();
@@ -199,15 +249,9 @@ export function BillingPlanChangeConfirm({
         <SummaryRow label={t(B.rowNewPrice)}>
           {t(yearly ? B.priceYear : B.priceMonth, { price })}
         </SummaryRow>
-        {preview.creditCents ? (
-          <SummaryRow
-            label={t(B.rowCredit)}
-          >{`−${money(preview.creditCents)}`}</SummaryRow>
-        ) : null}
+        {/* "Credit for unused time" is deferred: meepzo-be's preview does not send one. */}
         <SummaryRow label={t(B.rowDueToday)}>
-          {preview.dueTodayCents === null
-            ? t(B.dueProrated)
-            : money(preview.dueTodayCents)}
+          <DueToday preview={preview} refused={refused} money={money} />
         </SummaryRow>
         <SummaryRow label={t(B.rowChargedTo)}>
           <span dir="auto">
@@ -217,16 +261,7 @@ export function BillingPlanChangeConfirm({
         <SummaryRow label={t(B.rowRenewsOn)}>{formatDate(renewsOn, day)}</SummaryRow>
       </BillingSummary>
       <SeatWarning subscription={subscription} target={target} />
-      {failed ? (
-        <p
-          role="alert"
-          className="text-destructive mt-3 flex items-center gap-2 text-[0.84375rem] font-semibold"
-          data-testid="plan-change-failed"
-        >
-          <AlertCircle aria-hidden className="size-4 shrink-0" />
-          {t(B.paymentFailed)}
-        </p>
-      ) : null}
+      <FailedLine failed={failed} refused={refused} />
     </SettingsConfirm>
   );
 }

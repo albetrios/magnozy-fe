@@ -114,6 +114,18 @@ vi.mock('@/shared/hooks/useBillingPaymentMethods/index.ts', () => ({
 
 vi.mock('@/shared/api/billing-api.ts', () => ({
   getSubscriptionPaymentSetup: getPaymentSetupMock,
+  // meepzo-be's change preview: a move between paid plans charges nothing at once.
+  previewSubscriptionPlanChange: () =>
+    Promise.resolve({
+      planId: 'pln_plus',
+      billingCycle: 'monthly',
+      currency: 'usd',
+      direction: 'down',
+      takesEffect: 'period_end',
+      takesEffectAt: '2026-12-01T00:00:00.000Z',
+      amountDueNowCents: 0,
+      recurringCents: 2900,
+    }),
 }));
 
 import { AccountBillingPanel } from './AccountBillingPanel.tsx';
@@ -359,8 +371,10 @@ describe('AccountBillingPanel', () => {
     await user.click(option('pln_plus'));
     const confirm = await screen.findByTestId('plan-change-confirm');
     expect(confirm).toHaveAccessibleName('Switch to Plus?');
-    expect(within(confirm).getByTestId('plan-change-summary')).toHaveTextContent(
-      'Due todayOn your next invoice',
+    await waitFor(() =>
+      expect(within(confirm).getByTestId('plan-change-summary')).toHaveTextContent(
+        'Due todayOn your next invoice',
+      ),
     );
     expect(within(confirm).getByTestId('plan-change-summary')).toHaveTextContent(
       'The card you add next',

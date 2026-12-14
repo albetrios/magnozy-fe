@@ -929,7 +929,9 @@
         "priceYear": "{{price}} a year",
         "dueProrated": "On your next invoice",
         "chargedNoCard": "The card you add next",
-        "paymentFailed": "Payment didn't go through. Try another card."
+        "paymentFailed": "Payment didn't go through. Try another card.",
+        "changeRefused": "This plan change isn't available for your workspace. Pick another plan.",
+        "dueLoading": "Working out today's charge"
       }
     },
     "auditLog": {

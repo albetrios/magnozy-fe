@@ -1,29 +1,32 @@
-import type { BillingSubscription } from '@/shared/api/billing-contracts.ts';
+import type { BillingChangePlanPreview } from '@/shared/api/billing-contracts.ts';
 
 /** What a plan move charges, as the confirm's summary shows it. */
 export interface PlanChangePreview {
-  /** Credit for the unused part of the current period; `null` when unknown (row hidden). */
-  creditCents: number | null;
-  /** What is charged today; `null` when the provider works it out on the next invoice. */
+  /**
+   * What is charged today; `null` when nothing is charged at once — the provider prorates a
+   * move up on the next invoice, and a move down waits for the period's end.
+   */
   dueTodayCents: number | null;
 }
 
 /**
- * The money lines of the plan confirm ("Credit for unused time", "Due today"). meepzo-be has no
- * preview route, so this is a frontend fixture: a first plan charges its price today, and a
- * change between paid plans is prorated by the provider on the next invoice — the honest answer
- * without the provider's own numbers. Nothing here charges anything; the move itself still goes
- * through the subscription routes.
- *
- * REPLACE_WITH_API: GET /api/v1/billing/subscriptions/:id/change-preview?plan_id=&billing_cycle=
+ * A first plan (no subscription yet, so nothing for meepzo-be to preview): its price is charged
+ * today. Nothing here charges anything; the move itself goes through the subscription routes.
  */
-export function previewPlanChange({
-  subscription,
-  periodCents,
-}: {
-  subscription: BillingSubscription | null;
-  periodCents: number;
-}): PlanChangePreview {
-  if (subscription === null) return { creditCents: null, dueTodayCents: periodCents };
-  return { creditCents: null, dueTodayCents: null };
+export function firstPlanPreview(periodCents: number): PlanChangePreview {
+  return { dueTodayCents: periodCents };
+}
+
+/**
+ * The confirm's money lines from meepzo-be's change preview
+ * (`GET /billing/subscriptions/:id/change-plan/preview`). meepzo-be sends no "credit for unused
+ * time", so the confirm hides that row (deferred); a zero due-now amount reads "On your next
+ * invoice".
+ */
+export function toPlanChangePreview(
+  preview: BillingChangePlanPreview,
+): PlanChangePreview {
+  return {
+    dueTodayCents: preview.amountDueNowCents > 0 ? preview.amountDueNowCents : null,
+  };
 }

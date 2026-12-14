@@ -4,6 +4,7 @@ import { API_BASE_PATH } from '@/core/config/constants.ts';
 import { apiClient } from '@/core/http/fetch-client.ts';
 import { parseListTolerant } from '@/lib/parse-list-tolerant.ts';
 import type {
+  BillingChangePlanPreview,
   BillingCycle,
   BillingInvoice,
   BillingPaymentMethod,
@@ -13,6 +14,7 @@ import type {
   BillingSubscriptionStatus,
 } from '@/shared/api/billing-contracts.ts';
 import {
+  billingChangePlanPreviewWireSchema,
   billingInvoiceWireSchema,
   billingPaymentMethodWireSchema,
   billingPaymentSetupWireSchema,
@@ -221,6 +223,36 @@ export async function changeSubscriptionPlan(input: {
       : { plan_id: input.planId },
   );
   return toBillingSubscription(billingSubscriptionWireSchema.parse(res.data));
+}
+
+/**
+ * What moving a subscription to `planId` on `billingCycle` would charge, without making the move.
+ * A `422` (the move is refused: same plan, a plan that cannot be bought, …) and a `404` reject
+ * as `HttpError`s.
+ */
+export async function previewSubscriptionPlanChange(input: {
+  subscriptionId: string;
+  planId: string;
+  billingCycle: BillingCycle;
+}): Promise<BillingChangePlanPreview> {
+  const query = new URLSearchParams({
+    plan_id: input.planId,
+    billing_cycle: input.billingCycle,
+  });
+  const res = await apiClient.get<unknown>(
+    `${BILLING_API}/subscriptions/${encodeURIComponent(input.subscriptionId)}/change-plan/preview?${query.toString()}`,
+  );
+  const w = billingChangePlanPreviewWireSchema.parse(res.data);
+  return {
+    planId: w.plan_id,
+    billingCycle: w.billing_cycle,
+    currency: w.currency.toLowerCase(),
+    direction: w.direction,
+    takesEffect: w.takes_effect,
+    takesEffectAt: w.takes_effect_at,
+    amountDueNowCents: parseMoneyToCents(w.amount_due_now),
+    recurringCents: parseMoneyToCents(w.recurring_amount),
+  };
 }
 
 /** Cancels an organization subscription and returns its updated state. */

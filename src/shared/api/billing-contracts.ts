@@ -1,5 +1,7 @@
 import { z } from 'zod';
 
+import type { ApiData } from '@/core/http/api.ts';
+import { wireSchema } from '@/core/http/wire-schema.ts';
 import { isoDateString, publicId } from '@/core/types/wire.ts';
 
 /** Subscription lifecycle status (normalized from meepzo-be uppercase wire values). */
@@ -111,6 +113,40 @@ export const billingSubscriptionWireSchema = z.object({
   created_at: isoDateString,
   updated_at: isoDateString,
 });
+
+type ApiChangePlanPreview = NonNullable<
+  ApiData<'/billing/subscriptions/{subscription_id}/change-plan/preview', 'get'>
+>;
+
+/**
+ * `GET /billing/subscriptions/:id/change-plan/preview` — what a plan or cycle move would do,
+ * computed without making it. Both amounts are two-place decimal strings in the workspace
+ * currency's major unit (`"12.50"`), never cents.
+ */
+export const billingChangePlanPreviewWireSchema = wireSchema<ApiChangePlanPreview>()(
+  z.object({
+    plan_id: z.string(),
+    billing_cycle: z.enum(['monthly', 'yearly']),
+    currency: z.enum(['INR', 'USD']),
+    direction: z.enum(['up', 'down', 'release']),
+    takes_effect: z.enum(['now', 'period_end']),
+    takes_effect_at: isoDateString,
+    amount_due_now: z.string(),
+    recurring_amount: z.string(),
+  }),
+);
+
+/** A plan move's preview as the confirm uses it, amounts in the currency's minor unit. */
+export type BillingChangePlanPreview = {
+  planId: string;
+  billingCycle: BillingCycle;
+  currency: string;
+  direction: 'up' | 'down' | 'release';
+  takesEffect: 'now' | 'period_end';
+  takesEffectAt: string;
+  amountDueNowCents: number;
+  recurringCents: number;
+};
 
 /** Validates the Stripe client-secret response used to confirm a card or payment. */
 export const billingPaymentSetupWireSchema = z.object({

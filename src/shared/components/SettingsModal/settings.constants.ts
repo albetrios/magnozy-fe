@@ -983,6 +983,8 @@ export const SETTINGS_KEYS = {
         dueProrated: 'panels.billing.page.dueProrated',
         chargedNoCard: 'panels.billing.page.chargedNoCard',
         paymentFailed: 'panels.billing.page.paymentFailed',
+        changeRefused: 'panels.billing.page.changeRefused',
+        dueLoading: 'panels.billing.page.dueLoading',
       },
       title: 'panels.billing.title',
       description: 'panels.billing.description',

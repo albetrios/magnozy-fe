@@ -19,6 +19,7 @@ import {
   listBillingInvoices,
   listBillingPaymentMethods,
   listBillingPlans,
+  previewSubscriptionPlanChange,
 } from './billing-api.ts';
 
 const TS = '2026-01-01T00:00:00.000Z';
@@ -201,6 +202,39 @@ describe('billing-api', () => {
       { plan_id: PLN_PRO },
     );
     expect(sub.planId).toBe(PLN_PRO);
+  });
+
+  it('previews a plan change, amounts from major-unit strings to cents', async () => {
+    getMock.mockResolvedValue({
+      data: {
+        plan_id: PLN_PRO,
+        billing_cycle: 'yearly',
+        currency: 'USD',
+        direction: 'up',
+        takes_effect: 'now',
+        takes_effect_at: TS,
+        amount_due_now: '412.35',
+        recurring_amount: '990.00',
+      },
+    });
+    const preview = await previewSubscriptionPlanChange({
+      subscriptionId: SUB_ID,
+      planId: PLN_PRO,
+      billingCycle: 'yearly',
+    });
+    expect(getMock).toHaveBeenCalledWith(
+      `/api/v1/billing/subscriptions/${SUB_ID}/change-plan/preview?plan_id=${PLN_PRO}&billing_cycle=yearly`,
+    );
+    expect(preview).toEqual({
+      planId: PLN_PRO,
+      billingCycle: 'yearly',
+      currency: 'usd',
+      direction: 'up',
+      takesEffect: 'now',
+      takesEffectAt: TS,
+      amountDueNowCents: 41235,
+      recurringCents: 99000,
+    });
   });
 
   it('reads payment setup client_secret', async () => {
