@@ -34,7 +34,7 @@ import {
 import {
   type AutomationSummary,
   automationSummaryOf,
-} from '../../shared/automation-summary.fixture.ts';
+} from '../../shared/automation-summary.ts';
 import { StatusPill } from '../../shared/components/StatusPill/index.ts';
 import { triggerLook } from '../../shared/trigger-catalog.ts';
 

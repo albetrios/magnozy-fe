@@ -37,7 +37,7 @@ describe('listAutomationSuggestions', () => {
 });
 
 describe('automationRowWire', () => {
-  it('maps the row counts (B9)', () => {
+  it('maps the row counts (B9) and summary', () => {
     const row = toAutomationRow(
       automationRowWire.parse({
         id: 'aut_1',
@@ -55,6 +55,12 @@ describe('automationRowWire', () => {
         tapped_percent: null,
         followers_count: 7,
         messages_count: 52,
+        summary: {
+          keywords: ['guide'],
+          first_message: 'Here is the guide.',
+          first_button_title: 'Get the guide',
+          message_count: 2,
+        },
         last_triggered_at: null,
         updated_at: '2026-12-01T00:00:00.000Z',
         created_at: '2026-12-01T00:00:00.000Z',
@@ -62,5 +68,11 @@ describe('automationRowWire', () => {
     );
     expect(row.followersCount).toBe(7);
     expect(row.messagesCount).toBe(52);
+    expect(row).toMatchObject({
+      keywords: ['guide'],
+      firstMessage: 'Here is the guide.',
+      firstButtonTitle: 'Get the guide',
+      messageCount: 2,
+    });
   });
 });

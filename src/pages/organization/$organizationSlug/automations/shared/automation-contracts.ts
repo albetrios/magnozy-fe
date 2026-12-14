@@ -54,6 +54,14 @@ export const automationRowWire = wireSchema<ApiAutomationRow>()(
     // The two list-only totals (meepzo-be B9).
     followers_count: z.number(),
     messages_count: z.number(),
+    // What the row says (meepzo-be 5-D1, D15): keywords as saved, the first message's text
+    // and first button, and how many messages the list holds (the hello counted).
+    summary: z.object({
+      keywords: z.array(z.string()),
+      first_message: z.string().nullable(),
+      first_button_title: z.string().nullable(),
+      message_count: z.number(),
+    }),
     updated_at: isoDateString,
     created_at: isoDateString,
   }),
@@ -76,6 +84,14 @@ export interface AutomationRow {
   followersCount: number;
   /** Direct messages it sent, all time (public replies and follow checks excluded). */
   messagesCount: number;
+  /** The keywords as saved; `[]` for a way to start without keywords. */
+  keywords: string[];
+  /** The first message's text; `null` when it has none. */
+  firstMessage: string | null;
+  /** That message's first button title; `null` when it has none. */
+  firstButtonTitle: string | null;
+  /** The messages in its list, the hello counted; `0` for a draft without any. */
+  messageCount: number;
   lastTriggeredAt: string | null;
   updatedAt: string;
   createdAt: string;
@@ -96,6 +112,10 @@ export function toAutomationRow(row: z.output<typeof automationRowWire>): Automa
     tappedPercent: row.tapped_percent,
     followersCount: row.followers_count,
     messagesCount: row.messages_count,
+    keywords: row.summary.keywords,
+    firstMessage: row.summary.first_message,
+    firstButtonTitle: row.summary.first_button_title,
+    messageCount: row.summary.message_count,
     lastTriggeredAt: row.last_triggered_at,
     updatedAt: row.updated_at,
     createdAt: row.created_at,

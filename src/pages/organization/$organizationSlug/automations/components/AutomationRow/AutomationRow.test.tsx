@@ -20,6 +20,10 @@ const row: Row = {
   tappedPercent: 51,
   followersCount: 0,
   messagesCount: 0,
+  keywords: [],
+  firstMessage: null,
+  firstButtonTitle: null,
+  messageCount: 0,
   lastTriggeredAt: null,
   updatedAt: '2026-12-01T00:00:00Z',
   createdAt: '2026-12-01T00:00:00Z',
@@ -62,6 +66,37 @@ describe('AutomationRow', () => {
       />,
     );
     expect(await screen.findByText('+19')).toBeInTheDocument();
+  });
+
+  it('shows the keywords, first button and first message the row summary says', async () => {
+    renderWithProviders(
+      <AutomationRow
+        row={{
+          ...row,
+          keywords: ['guide', 'price'],
+          firstMessage: 'Here is the guide.',
+          firstButtonTitle: 'Get the guide',
+          messageCount: 3,
+        }}
+        index={0}
+        swipe={false}
+        {...handlers()}
+      />,
+    );
+    expect(await screen.findByText('“guide” or “price”')).toBeInTheDocument();
+    expect(screen.getByText('Get the guide')).toBeInTheDocument();
+    expect(
+      screen.getByRole('button', {
+        name: 'First message: Here is the guide. (+2 more)',
+      }),
+    ).toBeInTheDocument();
+  });
+
+  it('says there is no message yet when the row has none', async () => {
+    renderWithProviders(
+      <AutomationRow row={row} index={0} swipe={false} {...handlers()} />,
+    );
+    expect(await screen.findByText('No message yet')).toBeInTheDocument();
   });
 
   it('renders the swipe actions on narrow touch screens', async () => {
