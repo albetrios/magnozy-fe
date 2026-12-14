@@ -175,7 +175,9 @@ test.describe('Auth workflow (UI)', () => {
     // A new account meets the onboarding card, which lands in the workspace it made.
     await expect(page).toHaveURL(/\/onboarding/);
     const { slug } = await completeOnboardingWizard(page);
-    await expect(page).toHaveURL(new RegExp(`/organization/${slug}/automations`));
+    await expect(page).toHaveURL((url) =>
+      url.href.includes(`/organization/${slug}/automations`),
+    );
     await expect(page.getByTestId('automations-page')).toBeVisible({ timeout: 15000 });
   });
 
@@ -213,15 +215,21 @@ test.describe('Org switch workflow (UI)', () => {
     await page.getByTestId('create-organization-dialog-slug').fill(slug);
     await page.getByTestId('create-organization-dialog-submit').click();
     // The new organization's home lands its owner on Automations.
-    await expect(page).toHaveURL(new RegExp(`/organization/${slug}/automations`), {
-      timeout: 15000,
-    });
+    await expect(page).toHaveURL(
+      (url) => url.href.includes(`/organization/${slug}/automations`),
+      {
+        timeout: 15000,
+      },
+    );
     await expect(page.getByTestId('automations-page')).toBeVisible({ timeout: 15000 });
 
     await selectOrganizationInSwitcher(page, first ?? '');
-    await expect(page).toHaveURL(new RegExp(`/organization/${first}/automations`), {
-      timeout: 15000,
-    });
+    await expect(page).toHaveURL(
+      (url) => url.href.includes(`/organization/${first}/automations`),
+      {
+        timeout: 15000,
+      },
+    );
     await expect(page.getByTestId('automations-page')).toBeVisible({ timeout: 15000 });
   });
 });

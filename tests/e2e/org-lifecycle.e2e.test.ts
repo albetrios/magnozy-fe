@@ -55,7 +55,7 @@ test.describe('Organization lifecycle — rename, role change, removal', () => {
     await page.getByTestId('org-general-save').click();
 
     // The slug is immutable from this panel; the URL must keep it.
-    await expect(page).toHaveURL(new RegExp(`/organization/${slug}/`));
+    await expect(page).toHaveURL((url) => url.href.includes(`/organization/${slug}/`));
     // Leave once the save has landed — an Escape while it is in flight meets the
     // form still dirty and asks "Discard unsaved changes?".
     await expect(
@@ -67,7 +67,9 @@ test.describe('Organization lifecycle — rename, role change, removal', () => {
     await expect(page.getByTestId('identity-button')).toContainText(renamed, {
       timeout: 15_000,
     });
-    await expect(page).toHaveURL(new RegExp(`/organization/${slug}/automations`));
+    await expect(page).toHaveURL((url) =>
+      url.href.includes(`/organization/${slug}/automations`),
+    );
   });
 
   test('an active organization cannot be talked into its own suspended page', async ({
@@ -84,15 +86,21 @@ test.describe('Organization lifecycle — rename, role change, removal', () => {
 
     // The old `…/suspended` URL now redirects to `…/paused` (D10): try both.
     await page.goto(`/organization/${slug}/suspended`);
-    await expect(page).toHaveURL(new RegExp(`/organization/${slug}/automations`), {
-      timeout: 15_000,
-    });
+    await expect(page).toHaveURL(
+      (url) => url.href.includes(`/organization/${slug}/automations`),
+      {
+        timeout: 15_000,
+      },
+    );
     await page.goto(`/organization/${slug}/paused`);
 
     // Sent back to the organization's home, which lands its owner on Automations.
-    await expect(page).toHaveURL(new RegExp(`/organization/${slug}/automations`), {
-      timeout: 15_000,
-    });
+    await expect(page).toHaveURL(
+      (url) => url.href.includes(`/organization/${slug}/automations`),
+      {
+        timeout: 15_000,
+      },
+    );
     await expect(page.getByTestId('automations-page')).toBeVisible({ timeout: 15_000 });
     await expect(page.getByTestId('suspended-page')).toHaveCount(0);
   });

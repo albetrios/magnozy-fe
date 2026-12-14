@@ -818,9 +818,17 @@ describe('app-splash', () => {
     function animationOf(selector: string): string {
       // The rule whose whole selector is this one — not a compound one that ends in it
       // (`.app-splash-static #app-splash .app-splash-typing {` is the reduced-motion pin).
-      const start = html.search(
-        new RegExp(`(?<=\\n\\s*)${selector.replaceAll('.', '\\.')} \\{`),
-      );
+      // Found by plain search (semgrep detect-non-literal-regexp): the first `<selector> {`
+      // with only indentation before it on its line.
+      let start = -1;
+      const rule = `${selector} {`;
+      for (let at = html.indexOf(rule); at !== -1; at = html.indexOf(rule, at + 1)) {
+        const lineStart = html.lastIndexOf('\n', at - 1);
+        if (lineStart !== -1 && html.slice(lineStart + 1, at).trim() === '') {
+          start = at;
+          break;
+        }
+      }
       expect(start, `${selector} is styled in index.html`).toBeGreaterThan(-1);
       const body = html.slice(start, html.indexOf('}', start));
       const at = body.indexOf('animation:');

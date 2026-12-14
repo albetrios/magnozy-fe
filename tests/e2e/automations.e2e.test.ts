@@ -58,7 +58,9 @@ test.describe('Automations', () => {
     await clickTestId(page, 'automations-new');
 
     // The start picker: a bottom sheet over the list, on screen (not below the fold).
-    await expect(page).toHaveURL(new RegExp(`/organization/${slug}/automations/create`));
+    await expect(page).toHaveURL((url) =>
+      url.href.includes(`/organization/${slug}/automations/create`),
+    );
     const picker = page.getByTestId('new-automation-sheet');
     await expect(picker).toBeVisible();
     await expect(picker).toBeInViewport();
@@ -94,7 +96,7 @@ test.describe('Automations', () => {
 
     // Back on the list: the automation is live, there and on meepzo-be.
     await expect(page).toHaveURL(
-      new RegExp(`/organization/${slug}/automations(?:[?#]|$)`),
+      (url) => url.pathname === `/organization/${slug}/automations`,
       {
         timeout: 15000,
       },

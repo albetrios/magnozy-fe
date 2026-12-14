@@ -407,9 +407,12 @@ test.describe('Splash — frames, slot, offline hold, reduced motion', () => {
     // then the cross-fade lands on the owner's Automations.
     await page.addInitScript(TRACE_FRAMES);
     await page.goto(`/organization/${slug}`);
-    await expect(page).toHaveURL(new RegExp(`/organization/${slug}/automations$`), {
-      timeout: 30_000,
-    });
+    await expect(page).toHaveURL(
+      (url) => url.pathname === `/organization/${slug}/automations`,
+      {
+        timeout: 30_000,
+      },
+    );
     await expect(byTestId(page, 'automations-page')).toBeVisible({ timeout: 30_000 });
 
     const trace = await splashFrames(page);

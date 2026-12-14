@@ -233,9 +233,12 @@ test.describe('Visual Regression — paused workspace', () => {
         name: ORGANIZATION_NAME,
       });
       await navigateInApp(page, `/organization/${slug}`);
-      await expect(page).toHaveURL(new RegExp(`/organization/${slug}/paused(?:[?#]|$)`), {
-        timeout: 15_000,
-      });
+      await expect(page).toHaveURL(
+        (url) => url.pathname === `/organization/${slug}/paused`,
+        {
+          timeout: 15_000,
+        },
+      );
       await expect(page.getByTestId('suspended-page')).toBeVisible({ timeout: 15_000 });
       await settled(page);
       await expectScheme(page, scheme);

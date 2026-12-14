@@ -13,9 +13,12 @@ import { gotoApp } from '@/tests/utils/e2e-hybrid.ts';
 
 /** The sign-in error page for `reason`, with its way back to /login. */
 async function expectSignInErrorPage(page: Page, reason: string): Promise<void> {
-  await expect(page).toHaveURL(new RegExp(`/auth/callback-error\\?reason=${reason}`), {
-    timeout: 20_000,
-  });
+  await expect(page).toHaveURL(
+    (url) => url.href.includes(`/auth/callback-error?reason=${reason}`),
+    {
+      timeout: 20_000,
+    },
+  );
   await expect(page.getByTestId('callback-error-page')).toBeVisible();
   await expect(
     page.getByRole('heading', { level: 1, name: "Couldn't complete sign-in" }),

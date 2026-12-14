@@ -38,17 +38,23 @@ test.describe('Organization switching (identity menu)', () => {
 
     await selectOrganizationInSwitcher(page, first.slug);
     // Landed: Automations of the organization switched to — and the menu is gone.
-    await expect(page).toHaveURL(new RegExp(`/organization/${first.slug}/automations`), {
-      timeout: 15000,
-    });
+    await expect(page).toHaveURL(
+      (url) => url.href.includes(`/organization/${first.slug}/automations`),
+      {
+        timeout: 15000,
+      },
+    );
     await expect(page.getByTestId('automations-page')).toBeVisible({ timeout: 15000 });
     await expect(page.getByTestId('identity-menu')).toHaveCount(0);
     await expect(page.getByTestId('identity-button')).toContainText(first.name);
 
     await selectOrganizationInSwitcher(page, second.slug);
-    await expect(page).toHaveURL(new RegExp(`/organization/${second.slug}/automations`), {
-      timeout: 15000,
-    });
+    await expect(page).toHaveURL(
+      (url) => url.href.includes(`/organization/${second.slug}/automations`),
+      {
+        timeout: 15000,
+      },
+    );
     await expect(page.getByTestId('automations-page')).toBeVisible({ timeout: 15000 });
   });
 
@@ -66,9 +72,12 @@ test.describe('Organization switching (identity menu)', () => {
     const first = await createTeamOrgAndOpenHome(page);
     const second = await createTeamOrgAndOpenHome(page);
     await selectOrganizationInSwitcher(page, first.slug);
-    await expect(page).toHaveURL(new RegExp(`/organization/${first.slug}/automations`), {
-      timeout: 15000,
-    });
+    await expect(page).toHaveURL(
+      (url) => url.href.includes(`/organization/${first.slug}/automations`),
+      {
+        timeout: 15000,
+      },
+    );
     await expect(page.getByTestId('automations-page')).toBeVisible({ timeout: 15000 });
 
     // Tab two opens the second organization: its switch moves the session to it.
@@ -110,7 +119,9 @@ test.describe('Organization switching (identity menu)', () => {
     });
     await expect.poll(() => claims.length, { timeout: 10000 }).toBeGreaterThan(0);
     expect(claims.filter((claim) => claim !== ownOrganization)).toEqual([]);
-    await expect(page).toHaveURL(new RegExp(`/organization/${first.slug}/`));
+    await expect(page).toHaveURL((url) =>
+      url.href.includes(`/organization/${first.slug}/`),
+    );
     await otherTab.close();
   });
 
@@ -132,9 +143,12 @@ test.describe('Organization switching (identity menu)', () => {
     await expect(page.getByTestId('organization-page')).toBeVisible({ timeout: 15000 });
 
     await page.getByTestId(`organization-picker-option-${team.slug}`).click();
-    await expect(page).toHaveURL(new RegExp(`/organization/${team.slug}/automations`), {
-      timeout: 15000,
-    });
+    await expect(page).toHaveURL(
+      (url) => url.href.includes(`/organization/${team.slug}/automations`),
+      {
+        timeout: 15000,
+      },
+    );
     await expect(page.getByTestId('automations-page')).toBeVisible({ timeout: 15000 });
   });
 });

@@ -43,7 +43,9 @@ test.describe('Product journeys', () => {
     const { slug } = await completeOnboardingWizard(page, {
       workspaceName: 'Journey Studio',
     });
-    await expect(page).toHaveURL(new RegExp(`/organization/${slug}/automations`));
+    await expect(page).toHaveURL((url) =>
+      url.href.includes(`/organization/${slug}/automations`),
+    );
     await expect(page.getByTestId('automations-page')).toBeVisible({ timeout: 15000 });
     await expect(page.getByTestId('identity-button')).toContainText('Journey Studio');
   });
@@ -82,9 +84,12 @@ test.describe('Product journeys', () => {
       await expect.poll(() => page.url()).not.toContain(invitationToken);
       await clickTestId(page, 'accept-invite-primary');
       // Into the workspace joined, on its Automations.
-      await expect(page).toHaveURL(new RegExp(`/organization/${orgSlug}/automations`), {
-        timeout: 20000,
-      });
+      await expect(page).toHaveURL(
+        (url) => url.href.includes(`/organization/${orgSlug}/automations`),
+        {
+          timeout: 20000,
+        },
+      );
       await expect(page.getByTestId('app-layout')).toBeVisible();
     } finally {
       await ownerApi.dispose();
@@ -109,7 +114,9 @@ test.describe('Product journeys', () => {
         (await pollInvitationTokenFromMailOutbox(inviteeEmail));
 
       await gotoApp(page, `/accept-invite/${invitation.invitationId}?token=${token}`);
-      await expect(page).toHaveURL(new RegExp(`/invite/${invitation.invitationId}`));
+      await expect(page).toHaveURL((url) =>
+        url.href.includes(`/invite/${invitation.invitationId}`),
+      );
       await expect(page.getByTestId('accept-invite-card')).toHaveAttribute(
         'data-view',
         'signedOut',
@@ -172,9 +179,12 @@ test.describe('Product journeys', () => {
     // The organization's home runs the status guard before it picks a page.
     await navigateAuthenticated(page, `/organization/${slug}`);
     // The blocked page lives at `…/paused` now (D10).
-    await expect(page).toHaveURL(new RegExp(`/organization/${slug}/paused`), {
-      timeout: 15000,
-    });
+    await expect(page).toHaveURL(
+      (url) => url.href.includes(`/organization/${slug}/paused`),
+      {
+        timeout: 15000,
+      },
+    );
     await expect(page.getByTestId('suspended-page')).toBeVisible({ timeout: 10000 });
     await expect(page.getByTestId('suspended-switch-organization')).toBeVisible();
   });
