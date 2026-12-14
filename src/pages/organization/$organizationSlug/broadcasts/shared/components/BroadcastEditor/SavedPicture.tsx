@@ -46,8 +46,7 @@ export function SavedPicture({
     );
   }
   return (
-    <span
-      role="img"
+    <output
       aria-label={label}
       aria-busy={link.isPending || undefined}
       data-testid={BROADCASTS_TEST_IDS.savedPicturePlaceholder}
@@ -57,6 +56,6 @@ export function SavedPicture({
       )}
     >
       <ImageIcon aria-hidden className="size-6" />
-    </span>
+    </output>
   );
 }
