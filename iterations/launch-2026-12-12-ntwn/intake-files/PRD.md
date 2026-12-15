@@ -1,7 +1,7 @@
-# PRD: meepzo (v4 "Conversations")
+# PRD: magnozy (v4 "Conversations")
 
-- Product: **meepzo**, Instagram DM automation for creators and small businesses
-- Source design: prototype "Meepzo v4 Conversations" (`index.html` + `support.js`)
+- Product: **magnozy**, Instagram DM automation for creators and small businesses
+- Source design: prototype "Magnozy v4 Conversations" (`index.html` + `support.js`)
 - Date: 12 Dec 2026 · Status: design complete, ready for implementation planning
 
 ## 1. Who uses it
@@ -20,7 +20,7 @@
 - Once an automation stops working (post deleted, account disconnected, messages refused), nobody notices until followers complain.
 - Collected leads (emails, phones, tags) end up scattered, with no simple way to message a segment later.
 
-**meepzo's answer:** plain-language automations ("when they comment *link* on this reel → send the guide"), a health system that surfaces problems with a one-click fix, an inbox where people take over from automations, an audience built from every conversation, and broadcasts to tagged segments, all within Meta's rules.
+**magnozy's answer:** plain-language automations ("when they comment *link* on this reel → send the guide"), a health system that surfaces problems with a one-click fix, an inbox where people take over from automations, an audience built from every conversation, and broadcasts to tagged segments, all within Meta's rules.
 
 ## 3. Goals and success metrics
 

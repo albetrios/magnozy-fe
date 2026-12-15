@@ -53,7 +53,7 @@ All routes are defined in `src/app/routes/routeTree.tsx` and are lazy-loaded. Be
 | **System**                                                       |                                                                                                                                                                                                                                                       |                                                                                                                                                |
 | `/*` (no match)                                                  | 404                                                                                                                                                                                                                                                   | —                                                                                                                                              |
 
-> **API:** The FE always calls meepzo-be over HTTP. In development, Vite proxies `/api` to `DEV_API_URL` (default `http://localhost:3000`).
+> **API:** The FE always calls magnozy-be over HTTP. In development, Vite proxies `/api` to `DEV_API_URL` (default `http://localhost:3000`).
 
 **Auth and tenancy (used by multiple routes):**
 
@@ -61,7 +61,7 @@ All routes are defined in `src/app/routes/routeTree.tsx` and are lazy-loaded. Be
 - Logout: `POST /auth/logout`.
 - Tenancy: the **active org comes from `GET /auth/me/context`** (the JWT `org` claim). It drives the `/` resolver (TEAM → `/organization/$organizationSlug`, Automations; PERSONAL or none → the `/workspaces` picker) and the organization switcher. In the **team space** the `$organizationSlug` in the URL still drives the membership/status guard + switch-on-navigation; there is no personal space any more . See `docs/reference/routing-and-tenancy.md`.
 
-To ensure **all backend routes exposed via MCP are live** in the frontend: use the backend MCP (meepzo-be-api) to list routes, then add a frontend route and page for any backend resource that doesn’t have a path above.
+To ensure **all backend routes exposed via MCP are live** in the frontend: use the backend MCP (magnozy-be-api) to list routes, then add a frontend route and page for any backend resource that doesn’t have a path above.
 
 ---
 

@@ -82,7 +82,7 @@ function pickerColumnsOf(t: TFunction, properties: readonly ContactProperty[]) {
 }
 
 /**
- * "N people" once every row is loaded, else "About N people" from meepzo-be's
+ * "N people" once every row is loaded, else "About N people" from magnozy-be's
  * estimate (or the rows loaded); nothing for an empty list.
  */
 function countLabelOf(

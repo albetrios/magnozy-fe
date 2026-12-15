@@ -1,6 +1,6 @@
-# Design → meepzo-fe process
+# Design → magnozy-fe process
 
-How a Claude Design drop becomes a faithful meepzo-fe implementation — in two
+How a Claude Design drop becomes a faithful magnozy-fe implementation — in two
 phases, **planning** (no code; it ends in your approval) and **kickoff** (the
 approved plan built one ledger row at a time) — and how every iteration after
 the first costs a fraction of the first.
@@ -84,11 +84,11 @@ are `package.json` and `CHANGELOG.md`.
 
 ## Prompts go to two different apps — don't mix them up
 
-| Prompt                                                                                                                                         | Paste it to                          | You get back                         |
-| ---------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------ | ------------------------------------ |
-| Extract prompts (`design-brief`, `extract-screens`, `schema-routes`, `design-overview`, `auth-public-routes-brief`, `extract-system-surfaces`) | **Claude Design**                    | the drop — `.md` files               |
-| [`iteration-planning-prompt.md`](../prompts/iteration-planning-prompt.md)                                                                      | **Claude Code** (here, in meepzo-fe) | the plan — `KICKOFF.md`              |
-| [`kickoff-iteration-prompt.md`](../prompts/kickoff-iteration-prompt.md)                                                                        | **Claude Code** (here, in meepzo-fe) | the implementation and `AS-BUILT.md` |
+| Prompt                                                                                                                                         | Paste it to                           | You get back                         |
+| ---------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------- | ------------------------------------ |
+| Extract prompts (`design-brief`, `extract-screens`, `schema-routes`, `design-overview`, `auth-public-routes-brief`, `extract-system-surfaces`) | **Claude Design**                     | the drop — `.md` files               |
+| [`iteration-planning-prompt.md`](../prompts/iteration-planning-prompt.md)                                                                      | **Claude Code** (here, in magnozy-fe) | the plan — `KICKOFF.md`              |
+| [`kickoff-iteration-prompt.md`](../prompts/kickoff-iteration-prompt.md)                                                                        | **Claude Code** (here, in magnozy-fe) | the implementation and `AS-BUILT.md` |
 
 The extract prompts **produce** the drop; save it, with the prototype export, in
 one folder and place it with `pnpm iteration:intake` (`--mode overlay` when only
@@ -121,7 +121,7 @@ not what exists.
 
 ## Do this before your next iteration
 
-Put meepzo-fe's constraints **into the Claude Design project** as standing
+Put magnozy-fe's constraints **into the Claude Design project** as standing
 instructions — semantic token names not hex, shadcn component names, icon names
 from the barrel, verbatim copy, separate desktop/mobile columns. Today those are
 translated on every port; stated once in the project, output arrives already

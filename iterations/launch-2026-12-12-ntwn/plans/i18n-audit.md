@@ -1,4 +1,4 @@
-# i18n audit (meepzo-fe) — hardcoded strings + orphan en keys
+# i18n audit (magnozy-fe) — hardcoded strings + orphan en keys
 
 Scope: `git diff --name-only cd238f5..HEAD` (src/**/*.ts(x), no tests, no `_to_delete/`, no `src/pages/onboarding/`) = 634 files, HEAD 59c60b4. Scanned with the TypeScript AST (JSX text, copy attributes, notify/toast args, copy-named object properties, ternaries in JSX), then each hit checked for whether it renders.
 

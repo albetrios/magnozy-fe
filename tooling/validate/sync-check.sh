@@ -9,7 +9,7 @@
 # `pnpm docs:staleness` scan.
 #
 #   pnpm sync:check          the CI-safe deterministic set
-#   pnpm sync:check:local    + contracts:drift, api:types:check (need the sibling meepzo-be checkout)
+#   pnpm sync:check:local    + contracts:drift, api:types:check (need the sibling magnozy-be checkout)
 #
 # NOT included: the advisory `docs:staleness` semantic scan (allowed to have
 # false positives → canary issue, never a hard gate).

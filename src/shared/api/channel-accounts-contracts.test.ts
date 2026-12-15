@@ -24,7 +24,7 @@ describe('channel account contract', () => {
     });
   });
 
-  it('drops the at sign meepzo-be stores in the display name', () => {
+  it('drops the at sign magnozy-be stores in the display name', () => {
     const row = channelAccountWire.parse({
       id: 'cha_1',
       display_name: '@nora.studio',

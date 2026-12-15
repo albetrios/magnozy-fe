@@ -5,7 +5,7 @@ trigger: agent-os/rules/**
 triggerNote: Eight surfaces; regenerate the tree last
 ---
 
-# Agent-os authoring (meepzo-fe)
+# Agent-os authoring (magnozy-fe)
 
 Adding a skill touches **eight** surfaces. Miss one and `pnpm agent-os:check` or
 `pnpm sync:check` fails — usually with a message about a count or a path, not
@@ -20,7 +20,7 @@ Command: `/fe-agent-os-sync` · Related: `fe-documentation-maintenance` ·
 ---
 
 **Naming:** every agent-os item this repo owns (skill folder, agent file, command file,
-rule file) starts with `fe-`, so names stay unique when meepzo-be (`be-`) is loaded in the
+rule file) starts with `fe-`, so names stay unique when magnozy-be (`be-`) is loaded in the
 same session. Vendored skills keep their upstream names. `pnpm agent-os:check` enforces
 both (`name-prefix`), and a skill's frontmatter `name` must equal its folder.
 

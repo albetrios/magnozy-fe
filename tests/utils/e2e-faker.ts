@@ -1,6 +1,6 @@
 import { faker } from '@faker-js/faker';
 
-/** Shared disposable domain — meepzo-be mail_outbox + email-code E2E accept it. */
+/** Shared disposable domain — magnozy-be mail_outbox + email-code E2E accept it. */
 export const E2E_EMAIL_DOMAIN = 'acme.test';
 
 function slugifySegment(value: string): string {
@@ -28,7 +28,7 @@ export function e2eDisplayName(): string {
 
 /**
  * Organization / workspace name for onboarding or create-org dialogs. The onboarding derives the
- * organization's slug from it, and slugs are unique across meepzo-be, so a bare company name repeated by
+ * organization's slug from it, and slugs are unique across magnozy-be, so a bare company name repeated by
  * an earlier run answers `409 organization_slug_exists` — the suffix keeps every run's name new.
  */
 export function e2eOrganizationName(): string {

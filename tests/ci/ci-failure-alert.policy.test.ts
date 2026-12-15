@@ -17,7 +17,7 @@ import { jobBlocks } from '@/tests/utils/workflow-jobs.ts';
 // Every scheduled check, and post-merge CI, opens (or comments on) one `ci-failure` issue per
 // check when it fails and closes it on the next green run, through the
 // `.github/actions/ci-failure-issue` action — so an open issue means the check is red right now.
-// The action is a true copy of meepzo-be's (tests/ci/mirrored-files.policy.test.ts); meepzo-be
+// The action is a true copy of magnozy-be's (tests/ci/mirrored-files.policy.test.ts); magnozy-be
 // pins the action itself in src/tests/unit/ci/ci-failure-issue.policy.unit.test.ts, and the case
 // below runs it here too for the one rule both repositories met first: an issue tracks main.
 

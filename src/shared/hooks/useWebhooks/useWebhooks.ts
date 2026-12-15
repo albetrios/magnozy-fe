@@ -95,7 +95,7 @@ export function useUpdateWebhook() {
  * happen. The row renders the real outcome instead; the toast here is reserved for the
  * mutation genuinely failing (a 403 without `webhook:manage`, or the strict rate limit).
  *
- * meepzo-be records every test in the delivery history, so the attempts list is invalidated
+ * magnozy-be records every test in the delivery history, so the attempts list is invalidated
  * too — open it after a test and the attempt is there.
  */
 export function useTestWebhook() {

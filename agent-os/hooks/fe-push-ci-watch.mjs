@@ -1,6 +1,6 @@
 #!/usr/bin/env node
-// Claude Code PostToolUse hook for meepzo-fe (Bash `git push*`, registered with `asyncRewake`;
-// meepzo-be's fe-push-ci-watch.mjs): after a push from the CLI it watches the pushed commit's GitHub
+// Claude Code PostToolUse hook for magnozy-fe (Bash `git push*`, registered with `asyncRewake`;
+// magnozy-be's fe-push-ci-watch.mjs): after a push from the CLI it watches the pushed commit's GitHub
 // Actions runs in the background and wakes the model when one fails, so a red CI is triaged at once
 // and nobody polls. It needs an authenticated `gh` (a local CLI session); without one, or on any
 // error, it exits 0 silently.

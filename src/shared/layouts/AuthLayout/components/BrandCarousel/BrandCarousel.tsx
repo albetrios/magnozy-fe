@@ -20,7 +20,7 @@ import {
 
 const KEYS = AUTH_KEYS.brand;
 
-/** One scene: the trigger chip, the visitor's bubble, meepzo's reply, the extras. */
+/** One scene: the trigger chip, the visitor's bubble, magnozy's reply, the extras. */
 function Scene({ scene, index, on }: { scene: BrandScene; index: number; on: boolean }) {
   const { t } = useTranslation(AUTH_NS);
   const copy = KEYS.scenes[scene.id];

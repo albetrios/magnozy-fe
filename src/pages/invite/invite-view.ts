@@ -32,7 +32,7 @@ export function inviteViewOf({
   error: unknown;
 }): InviteView {
   // No token, an unknown id or a wrong token: the design shows the "revoked" copy. A
-  // malformed id (meepzo-be answers 400: not "an entity prefix and 21 characters") is an
+  // malformed id (magnozy-be answers 400: not "an entity prefix and 21 characters") is an
   // unknown one too — a retry can never succeed, so it is not "Something went wrong".
   if (!hasToken) return 'revoked';
   if (error) {

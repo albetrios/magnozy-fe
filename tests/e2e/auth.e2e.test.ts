@@ -43,12 +43,12 @@ test.describe('Authentication', () => {
   });
 
   test(
-    'email-code sign-in through meepzo-be: a new user onboards, a returning one lands home',
+    'email-code sign-in through magnozy-be: a new user onboards, a returning one lands home',
     { tag: '@smoke' },
     async ({ page, browser }) => {
       test.skip(
         !(await verifyDatabaseConnection()),
-        'DATABASE_URL must reach meepzo-be Postgres (auth.mail_outbox)',
+        'DATABASE_URL must reach magnozy-be Postgres (auth.mail_outbox)',
       );
       // Two sign-ins and the onboarding card in one test.
       test.slow();

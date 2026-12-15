@@ -1,13 +1,13 @@
 import type { APIResponse } from '@playwright/test';
 import { expect } from '@playwright/test';
 
-/** Status codes that may clear after brief backoff when meepzo-be is under parallel E2E load. */
+/** Status codes that may clear after brief backoff when magnozy-be is under parallel E2E load. */
 export const TRANSIENT_API_STATUSES = [429, 502, 503] as const;
 
-/** meepzo-be's readiness probe — the one `global-setup.ts` gates the run on. */
+/** magnozy-be's readiness probe — the one `global-setup.ts` gates the run on. */
 const BACKEND_READY_URL = 'http://localhost:3000/readyz';
 
-/** How long a restart of meepzo-be may take before the request gives up. */
+/** How long a restart of magnozy-be may take before the request gives up. */
 const BACKEND_RESTART_BUDGET_MS = 30_000;
 
 function sleep(ms: number): Promise<void> {
@@ -15,7 +15,7 @@ function sleep(ms: number): Promise<void> {
 }
 
 /**
- * A 502 or 503 through the dev proxy means meepzo-be did not answer — locally,
+ * A 502 or 503 through the dev proxy means magnozy-be did not answer — locally,
  * usually `tsx watch` restarting it after a source edit, which takes longer than
  * the short backoff. Waits until its readiness probe answers again (or the
  * budget runs out) so the retry lands on a running server.
@@ -41,7 +41,7 @@ export type ApiRetryOptions = {
 };
 
 /**
- * Re-runs an API request when meepzo-be returns a transient status (429/502/503).
+ * Re-runs an API request when magnozy-be returns a transient status (429/502/503).
  * Use for contract assertions that must not flake under parallel Playwright workers.
  */
 export async function withApiRetry(

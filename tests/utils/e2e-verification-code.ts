@@ -8,7 +8,7 @@ import type { APIResponse } from '@playwright/test';
 type JsonResponse = Pick<APIResponse, 'json'>;
 
 /**
- * The code meepzo-be echoes on `send-code` when it runs in its local/TEST mode
+ * The code magnozy-be echoes on `send-code` when it runs in its local/TEST mode
  * (`debug_verification_code` — the same field the sign-in form prefills from), or
  * `null` on a backend that does not echo.
  *
@@ -30,7 +30,7 @@ export async function echoedVerificationCode(
 }
 
 /**
- * The invitation accept token meepzo-be echoes on the invite answer
+ * The invitation accept token magnozy-be echoes on the invite answer
  * (`POST /tenancy/organization/memberships` → `data.results[0].debug_invitation_token` — the
  * line of the one address the E2E helpers invite)
  * when `MEMBERSHIP_INVITATION_TOKEN_ECHO_ENABLED` is on — local and development only —

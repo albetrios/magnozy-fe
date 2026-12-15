@@ -8,7 +8,7 @@ import { renderWithProviders } from '@/tests/utils/renderWithProviders.tsx';
 
 import { ApiKeyCreateDialog } from './ApiKeyCreateDialog.tsx';
 
-// The permission picker now reads meepzo-be's catalog (`GET /tenancy/permissions`) intersected
+// The permission picker now reads magnozy-be's catalog (`GET /tenancy/permissions`) intersected
 // with what the caller holds, instead of a hardcoded client list. Stub the hook so these
 // tests stay about the dialog rather than the fetch.
 const { useAssignablePermissionsMock } = vi.hoisted(() => ({
@@ -124,7 +124,7 @@ describe('ApiKeyCreateDialog', () => {
   });
 
   it('omits the expiry entirely for a key that never expires', async () => {
-    // meepzo-be caps `expires_in_days` at 365, so "never" cannot be expressed as
+    // magnozy-be caps `expires_in_days` at 365, so "never" cannot be expressed as
     // a bigger number — the field has to be absent.
     const user = await open();
 
@@ -166,7 +166,7 @@ describe('ApiKeyCreateDialog', () => {
   });
 
   it('reveals the secret once and holds Done until it is acknowledged', async () => {
-    // meepzo-be stores only a hash. A secret dismissed by a stray keypress is
+    // magnozy-be stores only a hash. A secret dismissed by a stray keypress is
     // gone, and the key has to be rotated — so the gate is not decoration.
     createSucceeds();
     const user = await open();
@@ -209,7 +209,7 @@ describe('ApiKeyCreateDialog', () => {
   });
 
   it('asks for a recent confirmation on the step-up 403, not as a form error', async () => {
-    // meepzo-be creates a key only after a recent strong re-sign-in on this session.
+    // magnozy-be creates a key only after a recent strong re-sign-in on this session.
     createMutateAsync.mockRejectedValueOnce(
       new HttpError('Forbidden', 403, '/api/v1/tenancy/organization/api-keys', 'POST', {
         error: {

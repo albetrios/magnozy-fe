@@ -1,13 +1,13 @@
 {
-  "contract": "meepzo-fe design handoff",
+  "contract": "magnozy-fe design handoff",
   "version": "1.0.0",
-  "purpose": "A portable request/response contract for handing any product design to meepzo-fe's theming system. Send `request` to the design source; it returns `response`; meepzo-fe applies it. Works for any project, not just this one — the enums below are meepzo-fe's vocabulary, so swapping the `vocabulary` block retargets the contract at a different design system.",
+  "purpose": "A portable request/response contract for handing any product design to magnozy-fe's theming system. Send `request` to the design source; it returns `response`; magnozy-fe applies it. Works for any project, not just this one — the enums below are magnozy-fe's vocabulary, so swapping the `vocabulary` block retargets the contract at a different design system.",
   "status": "PROPOSED — no importer exists yet. See `gaps` at the bottom.",
 
   "howItWorks": {
     "twoDeliveryModes": {
       "axes": {
-        "what": "The design is expressed purely as selections from meepzo-fe's 18 orthogonal design axes, plus one seed hue.",
+        "what": "The design is expressed purely as selections from magnozy-fe's 18 orthogonal design axes, plus one seed hue.",
         "cost": "Zero CSS. No new files. Applied at runtime by the existing generated-look engine (`customTheme`).",
         "useWhen": "Most cases. The design is a coherent look/feel rather than a locked corporate palette.",
         "limitation": "You get a generated palette derived from the seed hue and harmony rule — not exact brand hexes."
@@ -27,7 +27,7 @@
       "Return ONE JSON object matching `response.schema` below. No prose outside it.",
       "Every axis value MUST come from `vocabulary` — these are enums, not free text. An unlisted value is rejected by the consumer.",
       "All colors MUST be OKLCH: `oklch(L C H)` with L in 0..1, C in 0..0.4, H in 0..360. No hex, rgb, or hsl in token values.",
-      "Provide BOTH `light` and `dark`. A design that only works in one mode is incomplete — meepzo-fe ships a mode toggle.",
+      "Provide BOTH `light` and `dark`. A design that only works in one mode is incomplete — magnozy-fe ships a mode toggle.",
       "Every foreground/background text pair MUST meet WCAG AA 4.5:1. State the computed ratio for each in `accessibility.verifiedPairs`. If a brand color fails, keep it for non-text tokens (ring, chart) and darken/lighten the text variant — do not silently ship a failing pair.",
       "Do not invent token names. Use only the names in `vocabulary.semanticTokens`.",
       "If you cannot satisfy a constraint, say so explicitly in `notes` rather than approximating."
@@ -59,7 +59,7 @@
   },
 
   "vocabulary": {
-    "_note": "meepzo-fe's real catalogs, read from src/shared/theme/presets.ts. Replace this block to retarget another design system.",
+    "_note": "magnozy-fe's real catalogs, read from src/shared/theme/presets.ts. Replace this block to retarget another design system.",
     "axes": {
       "accentColor": {
         "options": [
@@ -320,7 +320,7 @@
 
   "gaps": {
     "_honest": "What does not exist yet.",
-    "noImporter": "Nothing in meepzo-fe reads this JSON. Applying a response is currently manual (the 4 steps above). A `pnpm theme:import <file.json>` script would close this — it would need to write the CSS block, patch the two registries, and run the validators.",
+    "noImporter": "Nothing in magnozy-fe reads this JSON. Applying a response is currently manual (the 4 steps above). A `pnpm theme:import <file.json>` script would close this — it would need to write the CSS block, patch the two registries, and run the validators.",
     "noSchemaValidation": "There is no JSON Schema file enforcing this shape at runtime. The `response.schema` block above is descriptive, not executable.",
     "axesNotRoundTripped": "The generated-look axes are settable in the UI but there is no export path that emits this JSON from a live theme, so design↔code sync is one-way today.",
     "contrastNotAutomated": "AA ratios are verified by hand (OKLCH→sRGB→WCAG). Worth a test that fails the build on a sub-4.5:1 text pair in any registered preset."

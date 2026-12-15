@@ -3,13 +3,13 @@ import { z } from 'zod';
 import { isoDateString } from '@/core/types/wire.ts';
 
 /**
- * Active-session contracts (meepzo-be `/auth/me/sessions`) for the Security →
- * Sessions panel. meepzo-be #795 enriched the row with `device` / `browser` /
+ * Active-session contracts (magnozy-be `/auth/me/sessions`) for the Security →
+ * Sessions panel. magnozy-be #795 enriched the row with `device` / `browser` /
  * `is_current` alongside `ip_address` / `user_agent`; there is no `location`
  * (geo-locate `ip_address` client-side if a region is ever needed). Revoking the
  * current session returns 409 — log out instead (handled in the panel).
  *
- * `device` and `browser` are NULLABLE. meepzo-be derives them with a dependency-free
+ * `device` and `browser` are NULLABLE. magnozy-be derives them with a dependency-free
  * heuristic (`parseUserAgent`) that recognises seven device families and five
  * browsers and returns null for everything else — a mobile app, an API client,
  * curl, a headless run, or a request with no `User-Agent` at all. Demanding a

@@ -8,18 +8,18 @@ import { FRONTEND_ERROR_CODES } from '@/shared/errors/frontend-error-codes.ts';
 
 const UPLOADS_API = `${API_BASE_PATH}/uploads`;
 
-/** What meepzo-be accepts for an image upload; SVG is rejected server-side, so never offer it. */
+/** What magnozy-be accepts for an image upload; SVG is rejected server-side, so never offer it. */
 export const UPLOAD_IMAGE_CONTENT_TYPES = [
   'image/png',
   'image/jpeg',
   'image/webp',
 ] as const;
 
-/** One of the content types meepzo-be accepts for an image upload. */
+/** One of the content types magnozy-be accepts for an image upload. */
 export type UploadImageContentType = (typeof UPLOAD_IMAGE_CONTENT_TYPES)[number];
 
 /**
- * Per-purpose size ceilings, mirroring meepzo-be's `upload.constants.ts`. An
+ * Per-purpose size ceilings, mirroring magnozy-be's `upload.constants.ts`. An
  * `organization-file` is an organization's own document — a photo, a report, a bill — and
  * its 10 MB is the one limit the organization screens apply everywhere.
  */
@@ -33,7 +33,7 @@ export const UPLOAD_MAX_BYTES = {
 
 type UploadPurpose = keyof typeof UPLOAD_MAX_BYTES;
 
-/** Who owns each purpose's object; meepzo-be refuses any other `{ purpose, for }` pair. */
+/** Who owns each purpose's object; magnozy-be refuses any other `{ purpose, for }` pair. */
 const UPLOAD_PURPOSE_OWNER: Readonly<Record<UploadPurpose, 'organization' | 'user'>> = {
   'organization-logo': 'organization',
   avatar: 'user',
@@ -43,7 +43,7 @@ const UPLOAD_PURPOSE_OWNER: Readonly<Record<UploadPurpose, 'organization' | 'use
 
 /**
  * What an Instagram message can carry (`message-media`), each with its byte cap — mirroring
- * meepzo-be's `upload.constants.ts`: png and jpeg pictures up to 8 MB; voice notes (aac, m4a,
+ * magnozy-be's `upload.constants.ts`: png and jpeg pictures up to 8 MB; voice notes (aac, m4a,
  * wav, and Meta's mp4 audio) and pdfs up to 25 MB. No webp, gif or SVG.
  */
 export const MESSAGE_MEDIA_MAX_BYTES_BY_TYPE = {
@@ -67,7 +67,7 @@ export const MESSAGE_IMAGE_CONTENT_TYPES = [
 ] as const satisfies readonly MessageMediaContentType[];
 
 /**
- * Why meepzo-be would refuse `file` as `message-media` — `type` (not a type Instagram takes) or
+ * Why magnozy-be would refuse `file` as `message-media` — `type` (not a type Instagram takes) or
  * `size` (over that type's cap, given in `maxBytes`) — or `null` when it can go.
  */
 export function messageMediaProblem(
@@ -85,7 +85,7 @@ const presignWire = z.object({
   key: z.string(),
   upload_method: z.enum(['PUT', 'POST']),
   fields: z.record(z.string(), z.string()).optional(),
-  /** A PUT's signed request headers (meepzo-be sends them beside `upload_method: 'PUT'`). */
+  /** A PUT's signed request headers (magnozy-be sends them beside `upload_method: 'PUT'`). */
   headers: z.record(z.string(), z.string()).optional(),
 });
 
@@ -94,7 +94,7 @@ const confirmWire = z.object({
   status: z.string(),
 });
 
-/** A file name meepzo-be will accept: no separators, no traversal, no control characters. */
+/** A file name magnozy-be will accept: no separators, no traversal, no control characters. */
 function assertSafeFileName(fileName: string): void {
   // Character-code comparison rather than a regex: a control-character class in a literal is
   // both unreadable and flagged by `no-control-regex`, and this says the same thing plainly.
@@ -140,7 +140,7 @@ function assertSafeFileName(fileName: string): void {
  *   workspace switch has moved the token's `org` claim by the time the bytes are stored, it
  *   stops with `WORKSPACE_SWITCHED` ("not saved because you switched organization") instead.
  *
- * @param input - The file, its meepzo-be purpose (an organization-owned purpose also needs
+ * @param input - The file, its magnozy-be purpose (an organization-owned purpose also needs
  *   `organizationId`), an optional `onProgress` that receives the storage write's
  *   progress as a fraction from 0 to 1, and an optional `signal` that cancels it.
  */
@@ -200,7 +200,7 @@ export async function uploadFile(input: {
  * Write the bytes to the presigned destination.
  *
  * @remarks
- * A PUT carries exactly the headers meepzo-be signed into its URL (`headers` — the content
+ * A PUT carries exactly the headers magnozy-be signed into its URL (`headers` — the content
  * type and the server-side-encryption header; without the latter S3 answers
  * `SignatureDoesNotMatch`), falling back to the content type alone; a POST carries none. Either
  * way `withCredentials` stays off, so neither a token nor a cookie of ours reaches the storage
@@ -304,7 +304,7 @@ const uploadReadWire = z.object({ download_url: z.string().nullable() });
 
 /**
  * A short-lived (15-minute) signed link to read one upload's bytes (`GET /uploads/{upload_id}`),
- * or `null` when meepzo-be issues none (the upload is not stored yet, or was removed).
+ * or `null` when magnozy-be issues none (the upload is not stored yet, or was removed).
  */
 export async function getUploadDownloadUrl(uploadId: string): Promise<string | null> {
   const res = await apiClient.get<unknown>(

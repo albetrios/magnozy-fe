@@ -127,7 +127,7 @@ const HOOK_STOPLIST = new Set([
   'useMediaQuery',
   'useDebounce',
   // framer-motion / react-spring / motion — match use<X> but are external libs,
-  // referenced by design skills (emil-design-eng et al.), not meepzo-fe exports.
+  // referenced by design skills (emil-design-eng et al.), not magnozy-fe exports.
   'useSpring',
   'useSprings',
   'useInView',
@@ -188,7 +188,7 @@ function walk(dir, filter, out = []) {
 
 /**
  * Vendored skills (recorded in agent-os/skills-lock.json) are external — they
- * reference other libraries' paths/symbols and are not meepzo-fe's to keep in
+ * reference other libraries' paths/symbols and are not magnozy-fe's to keep in
  * sync. Excluding their directories keeps the scanner about OUR docs↔code.
  */
 function vendoredSkillDirs() {

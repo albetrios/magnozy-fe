@@ -1,4 +1,4 @@
-# Requirement Format for Meepzo Frontend
+# Requirement Format for Magnozy Frontend
 
 Use this format when you want to request a new feature, page, or change. Filling it out helps the AI implement exactly what you need without back-and-forth.
 

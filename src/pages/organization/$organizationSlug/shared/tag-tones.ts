@@ -7,7 +7,7 @@ import type { Tone } from '@/shared/api/app/app-schema.ts';
  * island so its child islands (audience, inbox, broadcasts) share it.
  */
 
-/** meepzo-be's tag colours (`CONTACT_TAG_COLORS`). */
+/** magnozy-be's tag colours (`CONTACT_TAG_COLORS`). */
 export const TAG_COLORS = [
   'gray',
   'red',
@@ -28,7 +28,7 @@ export type TagColor = (typeof TAG_COLORS)[number];
 export type ColoredTag = { tag: string; color?: TagColor | null };
 
 /**
- * meepzo-be's ten tag colours onto the palette's tones (the swatches of
+ * magnozy-be's ten tag colours onto the palette's tones (the swatches of
  * Manage tags). The palette has no red or pink of its own: red and pink both
  * read as blush, blue and indigo as sky and lavender.
  */
@@ -47,7 +47,7 @@ export const TAG_TONES: Record<TagColor, Tone> = {
 
 /**
  * The design's five tag swatches (audience.md › Manage tags: lilac, mint,
- * butter, blush, sky) as meepzo-be colours.
+ * butter, blush, sky) as magnozy-be colours.
  */
 export const TAG_SWATCHES: readonly TagColor[] = [
   'indigo',
@@ -58,7 +58,7 @@ export const TAG_SWATCHES: readonly TagColor[] = [
 ];
 
 /**
- * A tag with no colour picked (none, or meepzo-be's default grey) takes one of
+ * A tag with no colour picked (none, or magnozy-be's default grey) takes one of
  * the swatches by its name, so every tag reads in a colour (the prototype
  * gives each tag its own) and the same one everywhere.
  */

@@ -9,7 +9,7 @@ green `main` to a live production frontend:
 
 1. **Readiness review and plan** — the skill's step 1 (`/fe-prod-readiness` runs its review
    pipeline). Present the plan and wait for the user's go. `review` stops here.
-2. **Backend first** — when this release calls anything new in the API, the meepzo-be release
+2. **Backend first** — when this release calls anything new in the API, the magnozy-be release
    (**`/be-release`** in that repository) must be live before step 3.
 3. **Release PR** — `gh workflow run post-merge-ci.yml -f release_pr=true -f skip_deploy=true`, then
    wait for `chore(main): release X.Y.Z`.

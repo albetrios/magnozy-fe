@@ -33,7 +33,7 @@ export const ACTIVE_PLAN_ACCESS: PlanAccess = { state: 'active', graceEndsAt: nu
  *
  * @remarks
  * Absent (an older backend) or a value this app cannot read (a state added later) is
- * {@link ACTIVE_PLAN_ACCESS}, never an error: the notice it drives is advice, and meepzo-be
+ * {@link ACTIVE_PLAN_ACCESS}, never an error: the notice it drives is advice, and magnozy-be
  * refuses the write either way. It lives here, not in `me-context.ts`, because me/context is
  * parsed on first paint and only the organization shell's notice needs this schema.
  */

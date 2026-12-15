@@ -34,7 +34,7 @@ describe('hasPermission', () => {
   });
 
   // super_admin is a platform-admin role (the admin console), not an organization
-  // capability: meepzo-be's requireOrganizationPermission has no global-role branch, so a
+  // capability: magnozy-be's requireOrganizationPermission has no global-role branch, so a
   // bypass here would only unlock controls the API answers with 403.
   it('super_admin is still governed by org permissions', () => {
     expect(hasPermission(ctx({ role: 'super_admin' }), 'organization:delete')).toBe(

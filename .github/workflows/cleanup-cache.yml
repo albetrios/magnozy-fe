@@ -3,7 +3,7 @@ name: Cleanup caches
 # Keeps the repository's GitHub Actions cache footprint well below the 10 GB
 # repo cap. When the cap is hit, GitHub silently stops scheduling workflow
 # runs (no banner, no error, just zero new runs and HTTP 500 on dispatch),
-# which has bitten meepzo-be before.
+# which has bitten magnozy-be before.
 #
 # Triggers:
 #   - pull_request closed (merged or not)          -> drop every cache scoped

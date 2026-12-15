@@ -1,18 +1,18 @@
-# Ditto intake — meepzo-fe appendix
+# Ditto intake — magnozy-fe appendix
 
 **The checklist itself is project-agnostic:**
 [design-intake-checklist.md](design-intake-checklist.md) — Part A (what to
 extract), Part B (the RED / AMBER / GREEN scoreboard), Part C (what silently
 breaks fidelity).
 
-Use it for any project. This file holds only the meepzo-fe-specific rules that
+Use it for any project. This file holds only the magnozy-fe-specific rules that
 layer on top — keep project constraints here, never in the checklist.
 
 ---
 
-## Where meepzo-fe constrains the answer
+## Where magnozy-fe constrains the answer
 
-| Global section  | meepzo-fe rule                                                                                                                                                   |
+| Global section  | magnozy-fe rule                                                                                                                                                  |
 | --------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | A3 tables/cards | shadcn primitives only — see `agent-os/skills/shadcn/SKILL.md`. Do not hand-roll a table.                                                                        |
 | A5 popup shape  | Dialog and Sheet both exist as shadcn primitives. Sheet is the bottom-sheet/drawer shape.                                                                        |
@@ -34,7 +34,7 @@ folder rather than A12 alone:
 A `tokens` preset must be registered in **four** places or it fails to paint,
 flashes on load, or is unreachable from the picker. The list is in the README.
 
-## meepzo-fe DONE gate
+## magnozy-fe DONE gate
 
 Replace the global "comparative DONE" with these concrete commands:
 
@@ -57,7 +57,7 @@ this repo. Measured from the session transcript: **13 of 34 user turns** were
 repeat requests to match the source HTML. The words "wizard", "step", "sheet",
 "popup", "mobile", "responsive" and "dry run" appear **zero times** in the
 416-line plan at
-[`../plans/2026-07-20-meepzo-fe-claude-theme-and-app-plan.md`](../plans/2026-07-20-meepzo-fe-claude-theme-and-app-plan.md).
+[`../plans/2026-07-20-magnozy-fe-claude-theme-and-app-plan.md`](../plans/2026-07-20-magnozy-fe-claude-theme-and-app-plan.md).
 
 That plan also scoped the legacy HTML to Part I (theme tokens) while treating a
 different codebase as the source for Part II (screens) — so "screens come from

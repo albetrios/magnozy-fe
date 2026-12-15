@@ -40,7 +40,7 @@ function toDefaults(values?: Partial<ProfileInput>): ProfileInput {
 }
 
 /**
- * "About you" profile form: name and job title — the fields meepzo-be
+ * "About you" profile form: name and job title — the fields magnozy-be
  * `PATCH /users/me` persists. Validates with {@link profileSchema}; saving is
  * confirmed via a dialog, then written through {@link authApi.updateProfile}.
  * On success the app shell name (avatar/greeting) updates immediately and

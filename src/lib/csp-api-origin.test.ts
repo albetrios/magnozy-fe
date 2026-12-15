@@ -67,14 +67,14 @@ describe('buildContentSecurityPolicy', () => {
 
   it('names the build’s own bucket and Sentry ingest — no other bucket or project (F-7)', () => {
     const named = buildContentSecurityPolicy('https://api.example.com', undefined, {
-      storedFilesOrigin: 'https://meepzo-files.s3.ap-south-1.amazonaws.com/',
+      storedFilesOrigin: 'https://magnozy-files.s3.ap-south-1.amazonaws.com/',
       sentryDsn: 'https://publickey@o42.ingest.us.sentry.io/7',
     });
     expect(named).toContain(
-      "img-src 'self' data: blob: https://meepzo-files.s3.ap-south-1.amazonaws.com;",
+      "img-src 'self' data: blob: https://magnozy-files.s3.ap-south-1.amazonaws.com;",
     );
     expect(named).toMatch(
-      /connect-src [^;]*https:\/\/meepzo-files\.s3\.ap-south-1\.amazonaws\.com/,
+      /connect-src [^;]*https:\/\/magnozy-files\.s3\.ap-south-1\.amazonaws\.com/,
     );
     expect(named).toMatch(/connect-src [^;]*https:\/\/o42\.ingest\.us\.sentry\.io/);
     expect(named).not.toContain('*.amazonaws.com');

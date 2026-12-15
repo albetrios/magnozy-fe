@@ -14,7 +14,7 @@ List page:
 
 | Region | Contains | Desktop | Mobile | Notes |
 | ------ | -------- | ------- | ------ | ----- |
-| Settings header | eyebrow "Workspace settings · {Workspace}", H1 "Connected accounts", desc | as settings-members.md | sticky 56px bar; H1 32px | desc "The Instagram accounts meepzo answers for in {Workspace}, and the ad accounts you allowed." |
+| Settings header | eyebrow "Workspace settings · {Workspace}", H1 "Connected accounts", desc | as settings-members.md | sticky 56px bar; H1 32px | desc "The Instagram accounts magnozy answers for in {Workspace}, and the ad accounts you allowed." |
 | Instagram accounts | section: H2, desc, action "Connect more accounts" (right), Meta check line, rows (business headers + account rows + "Ready to add"), note | card `var(--card)` 1px `var(--line)` radius 24px padding 24px; action 40px `var(--pri)` fill, plus 16px | padding 16px radius 20px; action full width above rows | desc single business: "{Business} on Meta · Connected by {Name} · {D Mon}"; grouped (≥2 businesses): "Each one answers with its own automations." |
 | Meta check line | status icon 14px + text + "Refresh" link | `role="status"` aria-live polite; 13px muted lh 1.45, margin-top 10px; Refresh 32px 600 13px | same | Refresh hidden while checking |
 | Ad accounts | section: H2 "Ad accounts", desc, then either ad rows + "Manage ad access on Meta" link, or an "Allow ads access" card | same card | same | depends on ads permission |
@@ -44,7 +44,7 @@ Primitive: list
 | Mobile behaviour  | collapse; tile 40px; buttons wrap under text with 52px indent |
 | Pagination        | none |
 
-Account status chip (24px, padding 0 10px, radius 999px, 12px/700, `#1E1730` text, 1px rgba(30,23,48,.16)): priority order — business expired → "Stopped" `#FFC2D4`, sub "Reconnect {Business} to keep replying"; no longer shared by Meta → "No longer shared" `#FFE58A`, sub "Meta no longer shares it with meepzo, so it can't reply", button "Share it on Meta" (admin); token needs reconnect → "Needs attention" `#FFE58A`; paused → "Paused" `#FFE58A`; else "Connected" `#B4EBCB`, sub "{Display name} · {12,345 followers} · {N} automations" (followers only when insights allowed; en-US grouping; "1 automation").
+Account status chip (24px, padding 0 10px, radius 999px, 12px/700, `#1E1730` text, 1px rgba(30,23,48,.16)): priority order — business expired → "Stopped" `#FFC2D4`, sub "Reconnect {Business} to keep replying"; no longer shared by Meta → "No longer shared" `#FFE58A`, sub "Meta no longer shares it with magnozy, so it can't reply", button "Share it on Meta" (admin); token needs reconnect → "Needs attention" `#FFE58A`; paused → "Paused" `#FFE58A`; else "Connected" `#B4EBCB`, sub "{Display name} · {12,345 followers} · {N} automations" (followers only when insights allowed; en-US grouping; "1 automation").
 Business chip: "Connected" `#B4EBCB` or "Needs reconnect" `#FFE58A` (+ admin "Reconnect" button); no chip when no accounts added (+ admin "Pick accounts").
 "Ready to add" row (Meta newly shared an account): caption "Ready to add" (DM Mono 10.5px uppercase) · avatar · "{@handle}" · sub "{Display} · {880 followers} · Newly shared on Meta" · admin "Add" → toast "{@handle} added. It answers with its own automations.".
 Wrong-business warning (inside a business row, `role="alert"`): padding 12px 14px, radius 14px, `var(--line2)` bg, 1.5px `#D9A400` border, text 600 13.5px "You picked a different Meta business. Reconnect with {Business}, or use Share more on Meta to add another business." + "Try again" (primary) + "Share more on Meta".
@@ -58,8 +58,8 @@ Menus ("…" button 40×40 radius 12px, 1px `var(--line)`, dots 18px, aria "More
 
 | Order | Field | Type | Label | Placeholder | Help | Required | Validation |
 | ----- | ----- | ---- | ----- | ----------- | ---- | -------- | ---------- |
-| 1 | Mark chats as read (detail) | switch (`role="switch"`, aria-checked, aria-label = title) | Mark chats as read | — | When meepzo answers, the chat shows as read in Instagram. | — | default on; saves instantly |
-| 2 | Hand over to the Inbox (detail) | switch | Hand over to the Inbox | — | When someone asks for a person, meepzo stops and the chat lands in the Inbox. | — | default on |
+| 1 | Mark chats as read (detail) | switch (`role="switch"`, aria-checked, aria-label = title) | Mark chats as read | — | When magnozy answers, the chat shows as read in Instagram. | — | default on; saves instantly |
+| 2 | Hand over to the Inbox (detail) | switch | Hand over to the Inbox | — | When someone asks for a person, magnozy stops and the chat lands in the Inbox. | — | default on |
 | 3 | Quiet hours (detail) | switch | Quiet hours | — | No opening messages between 10 pm and 8 am. Replies to comments still go out. | — | default off; window fixed 22:00–08:00 workspace time (not editable in prototype) |
 
 Switch: hit area 40×40 (mobile 52×44, whole row clickable); track 36×20 radius 999px, on `var(--switch-on)` `#17A566`, off `var(--faint)`; knob 16px white, left 2px→18px, shadow 0 1px 2px rgba(0,0,0,.25); transition .15s ease.
@@ -150,7 +150,7 @@ Reduced-motion: switches change instantly (assumed).
 | Instagram accounts | check line "Checking with Meta…" (refresh icon), last known list stays visible | business with no accounts: "Meta business · No accounts added yet" + "Pick accounts"; zero accounts overall not reachable (last-account guard) | check failed: "Couldn't check with Meta. Showing the last known list." (alert icon) + Refresh |
 | Check result | — | "Up to date with Meta" | changes: "1 new account shared · 1 account no longer shared" (parts joined " · ") |
 | Ad accounts (no ads permission) | "Opening Meta…" | dashed card (1.5px, radius 16px, padding 16px, 600 14px) "Allow ads access to start automations from your ads" + "Allow ads access" (admin) | n/a |
-| Ad accounts (permission granted) | n/a | dashed box "No ad accounts are shared with meepzo right now." (link hidden) | n/a |
+| Ad accounts (permission granted) | n/a | dashed box "No ad accounts are shared with magnozy right now." (link hidden) | n/a |
 | Detail status | — | — | bad: "Needs reconnecting" / "Meta asked us to log in again. Nothing sends until you reconnect." tag "Action needed" |
 | Detail paused | — | — | "Paused" / "Automations on this account don't reply while it's paused." |
 | Detail healthy | — | — | "Connected" / "Synced 2m ago · {live} of {N} automations live" tag "Healthy" |
@@ -163,7 +163,7 @@ Reduced-motion: switches change instantly (assumed).
 | nav.label | Connected accounts |
 | nav.aria.bad | Connected accounts, one needs attention |
 | title | Connected accounts |
-| desc | The Instagram accounts meepzo answers for in {Workspace}, and the ad accounts you allowed. |
+| desc | The Instagram accounts magnozy answers for in {Workspace}, and the ad accounts you allowed. |
 | ig.title | Instagram accounts |
 | ig.desc.grouped.admin | Each one answers with its own automations. |
 | ig.desc.grouped.member | Only owners and admins can add or remove accounts. |
@@ -179,7 +179,7 @@ Reduced-motion: switches change instantly (assumed).
 | chip.* | Connected · Needs attention · No longer shared · Paused · Stopped · Needs reconnect · Active · Disabled |
 | row.sub | {Display} · {N followers} · {N automations} |
 | row.sub.stopped | Reconnect {Business} to keep replying |
-| row.sub.unshared | Meta no longer shares it with meepzo, so it can't reply |
+| row.sub.unshared | Meta no longer shares it with magnozy, so it can't reply |
 | row.shareOnMeta | Share it on Meta |
 | biz.sub | Meta business · Connected by {Name} · {D Mon} |
 | biz.sub.none | Meta business · No accounts added yet |
@@ -204,7 +204,7 @@ Reduced-motion: switches change instantly (assumed).
 | ads.going | Opening Meta… |
 | ads.note.member | Ask an Admin to allow ads access. |
 | ads.link | Manage ad access on Meta |
-| ads.empty | No ad accounts are shared with meepzo right now. |
+| ads.empty | No ad accounts are shared with magnozy right now. |
 | ads.used | Used in 1 automation / Used in {N} automations / Not used yet |
 | toast.ads.go | Opening Meta to allow ads access… |
 | toast.ads.done | Back from Meta. Ads access allowed: {N} ad accounts found. |

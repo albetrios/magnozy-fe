@@ -106,7 +106,7 @@ describe('fetch-client', () => {
     });
   });
 
-  describe('meepzo-be { data, meta } envelope', () => {
+  describe('magnozy-be { data, meta } envelope', () => {
     it('unwraps the envelope to the payload and surfaces meta.request_id', async () => {
       fetchMock.mockResolvedValueOnce(
         new Response(
@@ -273,7 +273,7 @@ describe('fetch-client', () => {
     const bearerOf = (call: unknown[]): string | null =>
       ((call[1] as RequestInit).headers as Headers).get('Authorization');
 
-    // meepzo-be keeps ONE live access token per session: every refresh and every workspace
+    // magnozy-be keeps ONE live access token per session: every refresh and every workspace
     // switch retires the token before it. A 401 is therefore about the token a request carried,
     // and that token may have been replaced while the request was in flight.
     it('a 401 for a token replaced mid-flight replays with the current token, without a refresh', async () => {

@@ -3,7 +3,7 @@ import { z } from 'zod';
 import { RECIPIENT_FILTERS, type RecipientFilter } from '../broadcasts.search.ts';
 
 /**
- * A recipient's state in the report: meepzo-be shows its stored `unknown` (Meta
+ * A recipient's state in the report: magnozy-be shows its stored `unknown` (Meta
  * did not confirm) as `sent`; `unknown` here only catches a value it adds later.
  */
 const RECIPIENT_STATUSES = ['waiting', 'sent', 'skipped', 'failed', 'unknown'] as const;

@@ -2,7 +2,7 @@
  * `pnpm iteration:diff` — the summary of two iterations' `intake-files/` (files, screens via
  * `_index.md` Slugs, PRD / schema-routes / prototype, and the schema-routes entities, fields,
  * enums, routes and operations), the refusal when either side has no `intake-files/`, and the
- * missing-Baseline prompt. The same JSON shape as meepzo-be's.
+ * missing-Baseline prompt. The same JSON shape as magnozy-be's.
  */
 import { afterEach, describe, expect, it } from 'vitest';
 import {

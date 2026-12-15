@@ -1,7 +1,7 @@
 # Screen: Sign-in failed
 
 - Route: /auth/callback-error
-- Purpose: Shown when Google (or another identity provider) returns to meepzo cancelled or with an error.
+- Purpose: Shown when Google (or another identity provider) returns to magnozy cancelled or with an error.
 - Entry points: OAuth callback with `error` param, user cancelled on the provider's consent screen, or state mismatch.
 - Exit points: "Back to sign in" → /login.
 - Access: Public.
@@ -13,7 +13,7 @@
 | Region | Contains | Desktop | Mobile | Notes |
 | ------ | -------- | ------- | ------ | ----- |
 | Page background | Fixed full-viewport layer, z-index 100, scrolls vertically | radial-gradient(700px 420px at 100% 0%, rgba(180,235,203,.5), transparent 62%), radial-gradient(640px 420px at 0% 100%, rgba(255,194,212,.42), transparent 60%), var(--paper) | Same | — |
-| Top bar | Logo (34px tile + "meepzo" 21px) left; Light/Dark toggle right | padding 20px 24px 0 | Same | Toggle spec in sign-in.md |
+| Top bar | Logo (34px tile + "magnozy" 21px) left; Light/Dark toggle right | padding 20px 24px 0 | Same | Toggle spec in sign-in.md |
 | Content | Icon tile, h1, body, button | Centred both axes, padding 28px 20px 56px; column max-width 400px, text-align center | Full width minus 40px | `fw-rise` 350ms on mount |
 
 Content anatomy: tile 62×62, radius 20px, bg var(--blush) #FFC2D4, rotate −6deg, glyph "!" Bricolage 800 30px #7A1639 → h1 margin-top 22px, Bricolage 800 30px, line-height 1.06, letter-spacing −.04em → body 15px/1.5 var(--muted), margin-top 10px → primary button margin-top 24px.

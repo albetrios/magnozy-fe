@@ -5,7 +5,7 @@
 #
 # Usage:  bash tooling/setup/agent/install-semgrep.sh
 # Version: SEMGREP_VERSION in tool-versions.sh — the version CI's Semgrep image runs. Installs when
-# missing or different, through uv, else pipx, else pip --user (as meepzo-be's installer).
+# missing or different, through uv, else pipx, else pip --user (as magnozy-be's installer).
 #
 # BEST-EFFORT: never fails the setup chain over an optional tool.
 set -uo pipefail

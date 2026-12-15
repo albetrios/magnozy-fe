@@ -1,4 +1,4 @@
-# Meepzo launch — missing and incomplete items (frontend + backend)
+# Magnozy launch — missing and incomplete items (frontend + backend)
 
 Source: the final side-by-side review of 431 screen states (build 9abf69f, 13 Dec 2026, after twelve fix rounds; 0 fail), viewer: https://claude.ai/artifact/9FGbQkVnnGKt9pQqEkDhgM. Every screen in the prototype is built; no prototype screen, popup, menu or dropdown is missing outright. What remains is listed below.
 
@@ -20,8 +20,8 @@ Source: the final side-by-side review of 431 screen states (build 9abf69f, 13 De
 
 ### Missing buttons and interactions
 
-- **"Open chat" on broadcast report recipients** — shown for replied recipients using a mock `conversation_id`, so clicking it opens an inbox "not found" until meepzo-be sends real ids (backend B21/B53).
-- **Followers line on the onboarding Done row and account list** — hidden until meepzo-be sends `followers_count` (B50).
+- **"Open chat" on broadcast report recipients** — shown for replied recipients using a mock `conversation_id`, so clicking it opens an inbox "not found" until magnozy-be sends real ids (backend B21/B53).
+- **Followers line on the onboarding Done row and account list** — hidden until magnozy-be sends `followers_count` (B50).
 - **Unlink Google** — built, but not verifiable here (needs a real Google sign-in).
 - **Stripe add-card** — built against Stripe Elements; not verifiable without Stripe test keys.
 
@@ -38,13 +38,13 @@ Source: the final side-by-side review of 431 screen states (build 9abf69f, 13 De
 - connect-instagram · other-stage · desktop — not captured: prototype demo stage (callback opened in another browser); no app equivalent
 - settings-billing · add-card · desktop — Stripe add-card flow not run in capture (no card added, no 'Visa ending 4242 added' toast)
 - settings-billing · add-card · phone — Stripe add-card flow not run in capture; built-only
-- settings-connected-accounts · disconnect-business-confirm · desktop — needs backend: meepzo-be exposes no Meta business name for the title
+- settings-connected-accounts · disconnect-business-confirm · desktop — needs backend: magnozy-be exposes no Meta business name for the title
 - shell · prototype-screens-gallery · desktop — Prototype-only design tool ('All the other screens' gallery); not an app screen, not captured in the build
 - shell · prototype-screens-gallery · phone — Prototype-only design tool ('All the other screens' gallery); not an app screen, not captured in the build
 
 ## Backend (for later development — nothing implemented)
 
-The full specification — routes, request formats, response formats, functionality and the frontend integration point for each — is in **`2026-12-13_backend-api-requirements_v4.md`** (53 items, B1–B53, every route checked against meepzo-be's source; meepzo-be was not changed). Summary of the frontend integration points still on mock data or reduced until the backend lands:
+The full specification — routes, request formats, response formats, functionality and the frontend integration point for each — is in **`2026-12-13_backend-api-requirements_v4.md`** (53 items, B1–B53, every route checked against magnozy-be's source; magnozy-be was not changed). Summary of the frontend integration points still on mock data or reduced until the backend lands:
 
 | Frontend place            | Needs (backend item)                                                              | Until then                               |
 | ------------------------- | --------------------------------------------------------------------------------- | ---------------------------------------- |

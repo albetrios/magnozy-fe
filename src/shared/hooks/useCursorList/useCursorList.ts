@@ -72,7 +72,7 @@ function sameFirstPage(cached: ListPage<unknown> | undefined, fresh: ListPage<un
 }
 
 /**
- * Wraps `useInfiniteQuery` for a meepzo-be keyset list: seeds `after` from the
+ * Wraps `useInfiniteQuery` for a magnozy-be keyset list: seeds `after` from the
  * previous page's forward cursor and exposes a {@link CursorListResult}. Keyset
  * pagination is forward-only, so this surfaces `fetchNextPage`/`hasNextPage`
  * (a `Load more` affordance) rather than jump-to-page controls.
@@ -102,7 +102,7 @@ function sameFirstPage(cached: ListPage<unknown> | undefined, fresh: ListPage<un
  * of it, so the pages after it no longer start where they did) are the loaded
  * pages read again; a keyset cursor cannot re-seat them any other way. Deeper
  * pages refresh with a write's invalidation, a retry or a new view. There is
- * no `maxPages` cap: meepzo-be's keyset lists only page forward, and TanStack
+ * no `maxPages` cap: magnozy-be's keyset lists only page forward, and TanStack
  * drops the FIRST page past the cap, which nothing could then load back.
  */
 export function useCursorList<T, TPage extends ListPage<T> = ListPage<T>>(args: {

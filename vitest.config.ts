@@ -5,7 +5,7 @@ import path from 'path';
 import { defineConfig } from 'vitest/config';
 
 import { i18nBuild } from './plugins/i18n-build.ts';
-import { meepzoFeTestEnv } from './plugins/test-env.ts';
+import { magnozyFeTestEnv } from './plugins/test-env.ts';
 
 /** The app's projects (unit, security, ci-policy) run in jsdom through the one setup file. */
 const APP_TEST_SETUP = {
@@ -21,7 +21,7 @@ export default defineConfig({
   plugins: [
     react(),
     i18nBuild({ modeFlag: 'multi', localeFlag: 'en-US' }),
-    meepzoFeTestEnv(),
+    magnozyFeTestEnv(),
   ],
   // Hermetic env, half one: point Vite/Vitest env loading at an empty dir so NO .env files
   // load — not even `.env.local` (which Vite loads in every mode). The runner keeps Vitest's
@@ -56,7 +56,7 @@ export default defineConfig({
     // plugins/test-env.ts strips ambient `VITE_*` out of `process.env` — so the suite
     // runs on schema defaults on every machine and on CI. i18n build vars
     // are injected by the i18n-build plugin's `test.env` (see plugins/i18n-build.ts).
-    // Projects (meepzo-be pattern): `unit` = colocated src suites; `security` =
+    // Projects (magnozy-be pattern): `unit` = colocated src suites; `security` =
     // cross-cutting invariants under tests/security (token storage, redirect
     // safety, header tripwires); `tooling` = the tooling scripts' own tests. `pnpm test`
     // runs all; `pnpm test:unit` / `pnpm test:security` / `pnpm test:github-scripts`
@@ -83,7 +83,7 @@ export default defineConfig({
         test: {
           ...APP_TEST_SETUP,
           name: 'ci-policy',
-          // Release/CI-flow invariants (meepzo-be src/tests/unit/ci pattern):
+          // Release/CI-flow invariants (magnozy-be src/tests/unit/ci pattern):
           // workflow YAML wiring, release-please manifest shape, Dependabot
           // flow rules. Guards against silent drift like a renamed workflow
           // killing a workflow_run trigger.

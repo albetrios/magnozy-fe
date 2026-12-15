@@ -21,7 +21,7 @@ import {
 const INVITATION_ID = `inv_${'a'.repeat(21)}`;
 const ORGANIZATION_ID = `org_${'b'.repeat(21)}`;
 
-/** One invitation as meepzo-be answers `GET /users/me/membership-invitations`. */
+/** One invitation as magnozy-be answers `GET /users/me/membership-invitations`. */
 const wireInvitation = {
   id: INVITATION_ID,
   organization: {
@@ -42,7 +42,7 @@ afterEach(() => {
 });
 
 describe('my pending invitations', () => {
-  it('reads them from meepzo-be — the organization, the roles, who invited and the expiry', async () => {
+  it('reads them from magnozy-be — the organization, the roles, who invited and the expiry', async () => {
     vi.mocked(apiClient.get).mockResolvedValue({
       data: [wireInvitation],
       meta: { pagination: { has_more: false, next: null } },

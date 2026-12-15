@@ -1,6 +1,6 @@
 // Shared by fe-guardrails.mjs (the push review gate) and fe-push-ci-watch.mjs: the directory a
 // `git push` command runs in — its `git -C <dir>`, else its last `cd <dir>`, else the session's
-// working directory — so a hook judges only pushes in its own repository (as meepzo-be's
+// working directory — so a hook judges only pushes in its own repository (as magnozy-be's
 // _be-push-target.mjs does); _fe-hook.mjs's isInsideRepository tells whether it is this one.
 import { resolve } from 'node:path';
 

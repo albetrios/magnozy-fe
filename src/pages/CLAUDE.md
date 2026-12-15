@@ -1,4 +1,4 @@
-# Routes and page islands — meepzo-fe
+# Routes and page islands — magnozy-fe
 
 Claude Code loads this file when it works in `src/pages/`. It holds sections moved out of the root [`CLAUDE.md`](../../CLAUDE.md), which keeps a pointer to each; the root rules apply here too.
 

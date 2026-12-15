@@ -1,5 +1,5 @@
 /**
- * The skill routing map, built once (as in meepzo-be's generate-docs.ts): a row per chain in
+ * The skill routing map, built once (as in magnozy-be's generate-docs.ts): a row per chain in
  * `agent-os/skills/chains.json` that has a `trigger`, then a row per skill whose own `trigger`
  * frontmatter (with its `triggerNote`) is not a chain's trigger. `pnpm agent-os:generate` renders
  * the rows into the "By file pattern" table of `agent-os/docs/skill-triggers.md` (between its

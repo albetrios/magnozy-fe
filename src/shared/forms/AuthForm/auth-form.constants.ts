@@ -38,7 +38,7 @@ export const AUTH_FORM_TEST_IDS = {
 } as const;
 
 /**
- * The resend wait when `send-code` does not name one. meepzo-be answers
+ * The resend wait when `send-code` does not name one. magnozy-be answers
  * `resend_after_seconds` (60 s today) and that value wins (D39); this is only the
  * fallback for a response without it, kept equal to the server's.
  */

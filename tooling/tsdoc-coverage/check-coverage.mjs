@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /**
- * TSDoc coverage gate. Plain-Node port of meepzo-be's
+ * TSDoc coverage gate. Plain-Node port of magnozy-be's
  * tooling/tsdoc-coverage/check-coverage.ts (no tsx runner, no @microsoft/tsdoc
  * dependency — `@internal` detection is a line scan).
  *

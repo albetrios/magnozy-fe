@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /**
- * `pnpm test:affected [--base <ref>]` — behind `/fe-validate --affected` (meepzo-be's preview):
+ * `pnpm test:affected [--base <ref>]` — behind `/fe-validate --affected` (magnozy-be's preview):
  * what `git push` will run for the commits it pushes (the steps of `.husky/pre-push`, each with why
  * it runs or not), then the tests `pnpm test:select` picks for them, with why each was picked.
  *
@@ -23,7 +23,7 @@ import { ALWAYS_RUN_REASON, selectTests } from './test-selection.mjs';
  * changes only a workflow runs the ones that name it; `agent-os/` counts because the hook tests
  * (`tests/ci`) spawn the hooks, so a hooks-only push runs them; a changed test selects itself.
  * The same rule as
- * meepzo-be's `tooling/validate/pre-push-steps.ts`, on this repository's paths (its tests live
+ * magnozy-be's `tooling/validate/pre-push-steps.ts`, on this repository's paths (its tests live
  * under `src/` and `tests/`).
  */
 export const UNIT_RELEVANT =
@@ -34,7 +34,7 @@ export const UNIT_RELEVANT =
  * agent-os sources and their generator. The generate check ran only in CI until the planted-bug
  * drill (20 Oct 2026) showed a hook timeout edited in `agent-os/hooks/hooks.json` reach the PR with
  * the generated platform settings left behind; the integrity evals ran only in CI until
- * meepzo-be#130 reached its PR with two edited skills left unlocked (meepzo-be's
+ * magnozy-be#130 reached its PR with two edited skills left unlocked (magnozy-be's
  * `AGENT_OS_GENERATED_RELEVANT`, the same paths).
  */
 export const AGENT_OS_GENERATED_RELEVANT = /^(agent-os\/|tooling\/agent-os\/)/;
@@ -103,10 +103,10 @@ export function pushSteps(changedFiles) {
           ? `${semgrep.length} source file(s) under src/ or plugins/`
           : 'no source file under src/ or plugins/',
     },
-    always('pnpm contracts:drift', 'always (skips without the meepzo-be checkout)'),
+    always('pnpm contracts:drift', 'always (skips without the magnozy-be checkout)'),
     always(
       'pnpm api:types:check',
-      'always (skips without the meepzo-be OpenAPI document)',
+      'always (skips without the magnozy-be OpenAPI document)',
     ),
     {
       command: 'pnpm sonar:scan',

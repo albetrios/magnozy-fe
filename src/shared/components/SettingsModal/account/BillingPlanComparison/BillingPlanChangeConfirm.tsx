@@ -174,7 +174,7 @@ export interface BillingPlanChangeConfirmProps {
 
 /**
  * The plan confirm (md:settings-billing.md "Popups"): the plan's sticker, "Upgrade to Creator?",
- * what is paid today and after, then the summary box — New price, Due today (meepzo-be's change
+ * what is paid today and after, then the summary box — New price, Due today (magnozy-be's change
  * preview for a live subscription), Charged to, Renews on — and "Not now" / the green primary.
  * Centred card on a desktop, a sheet on a phone; it cannot be dismissed while the move runs.
  */
@@ -246,7 +246,7 @@ export function BillingPlanChangeConfirm({
         <SummaryRow label={t(B.rowNewPrice)}>
           {t(yearly ? B.priceYear : B.priceMonth, { price })}
         </SummaryRow>
-        {/* "Credit for unused time" is deferred: meepzo-be's preview does not send one. */}
+        {/* "Credit for unused time" is deferred: magnozy-be's preview does not send one. */}
         <SummaryRow label={t(B.rowDueToday)}>
           <DueToday preview={preview} refused={refused} money={money} />
         </SummaryRow>

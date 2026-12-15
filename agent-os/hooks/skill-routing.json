@@ -259,7 +259,7 @@
     {
       "globs": ["tests/e2e/**"],
       "skills": ["fe-playwright-e2e"],
-      "note": "Playwright E2E (local-only; needs meepzo-be on :3000)"
+      "note": "Playwright E2E (local-only; needs magnozy-be on :3000)"
     },
     {
       "globs": [
@@ -302,7 +302,7 @@
     {
       "globs": ["tests/e2e/visual.e2e.test.ts", "tests/e2e/*-snapshots/**"],
       "skills": ["fe-visual-regression"],
-      "note": "Screenshot baselines (needs meepzo-be up; local-only lane)"
+      "note": "Screenshot baselines (needs magnozy-be up; local-only lane)"
     }
   ]
 }

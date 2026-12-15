@@ -1,8 +1,8 @@
 /**
- * The app's one look — the launch's Meepzo Aubergine Pastel — and how it reaches
+ * The app's one look — the launch's Magnozy Aubergine Pastel — and how it reaches
  * `<html>`.
  *
- * The look is the `[data-theme='meepzo-aubergine-pastel']` blocks in
+ * The look is the `[data-theme='magnozy-aubergine-pastel']` blocks in
  * `src/index.css` over the base `@theme` tokens, composed with `.dark` for the
  * mode. There is nothing to pick any more (the design has no theme studio):
  * the named presets, the generated looks and their seeds, and the per-axis
@@ -13,7 +13,7 @@
  */
 
 /** The one look: its `data-theme` id (`src/index.css`, `public/theme-init.js`). */
-export const THEME_ID = 'meepzo-aubergine-pastel';
+export const THEME_ID = 'magnozy-aubergine-pastel';
 
 /**
  * Put the look on `<html>`. `theme-init.js` already did before first paint;

@@ -229,7 +229,7 @@ Rendered inside any room; scope them to the room's own container in a spec.
 
 ## Boot splash (launch L-52)
 
-The HTML `#app-splash` (no test id of its own — `role="status"`, "Loading Meepzo") and the
+The HTML `#app-splash` (no test id of its own — `role="status"`, "Loading Magnozy") and the
 greeting block the React slot renders into it. Gone once the splash exits.
 
 | Test ID                                   | Element                                                               | Source                             |

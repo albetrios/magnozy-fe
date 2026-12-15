@@ -195,7 +195,7 @@ describe('MfaForm', () => {
   describe('single-flight — one gesture spends one MFA token', () => {
     /**
      * The MFA session token is single use. Every duplicate verify below spends a
-     * token meepzo-be has already burned, so the second request does not merely
+     * token magnozy-be has already burned, so the second request does not merely
      * waste a round trip — it fails the sign-in the first request just won.
      */
     function deferredVerify() {

@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /**
- * Differential ("patch") coverage gate. Plain-Node port of meepzo-be's
+ * Differential ("patch") coverage gate. Plain-Node port of magnozy-be's
  * tooling/ci/check-patch-coverage.mjs, adapted to this repo's coverage scope.
  *
  * Computes the line-coverage percentage of the lines a change *added or

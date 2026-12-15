@@ -20,7 +20,7 @@ export type TeamOrg = { id: string; slug: string | null; name?: string };
 
 /**
  * A personal workspace has no billing of its own, and a read never leaks
- * another organization's. meepzo-be's billing reads are open to both kinds of
+ * another organization's. magnozy-be's billing reads are open to both kinds of
  * workspace (`docs/routes.txt`: `both`): the subscriptions list answers with an
  * empty page, the rest (invoices, payment methods) with 422 "create a team
  * organization".
@@ -91,7 +91,7 @@ async function resolveMemberRoleId(
   return memberRole.id;
 }
 
-/** A `sub_` public id: the prefix and 21 characters of [a-z0-9], as meepzo-be mints them. */
+/** A `sub_` public id: the prefix and 21 characters of [a-z0-9], as magnozy-be mints them. */
 function subscriptionPublicId(): string {
   const alphabet = 'abcdefghijklmnopqrstuvwxyz0123456789';
   const bytes = crypto.getRandomValues(new Uint8Array(21));
@@ -102,7 +102,7 @@ function subscriptionPublicId(): string {
  * Gives the organization `slug` room to invite: an ACTIVE subscription, with no payment provider, on the
  * cheapest active plan with more than one seat. A new organization is on Free, whose one seat its owner
  * holds, so every invite would answer `409 seat_limit_reached`; a paid plan needs Stripe, which no
- * local or CI stack here has. Written straight to meepzo-be Postgres (DATABASE_URL); an organization
+ * local or CI stack here has. Written straight to magnozy-be Postgres (DATABASE_URL); an organization
  * that already has a live subscription keeps it. Throws when no seat could be granted.
  */
 export async function grantInvitableSeats(slug: string): Promise<void> {
@@ -148,7 +148,7 @@ export async function grantInvitableSeats(slug: string): Promise<void> {
 
 /**
  * The membership id of the one address an invite sent (`data.results[0]`), failing loudly when
- * meepzo-be did not invite it (`already_member`, `already_invited`, `invalid_email`).
+ * magnozy-be did not invite it (`already_member`, `already_invited`, `invalid_email`).
  */
 export async function invitedMembershipId(
   response: Pick<APIResponse, 'json'>,
@@ -182,7 +182,7 @@ export async function onlyPendingInvitationId(
 
 /**
  * Creates a pending member invitation in a new team org, with seats granted first.
- * `invitationToken` is the accept token meepzo-be echoes on the answer, or `null`
+ * `invitationToken` is the accept token magnozy-be echoes on the answer, or `null`
  * where it does not echo — then read it from the email (`pollInvitationTokenFromMailOutbox`).
  */
 export async function createTeamInvitation(

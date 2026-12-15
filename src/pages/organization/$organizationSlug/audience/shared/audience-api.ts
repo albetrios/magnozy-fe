@@ -40,7 +40,7 @@ function selectionBody(selection: ContactSelection) {
     : { filter: selection.filter };
 }
 
-/** One contacts page, with meepzo-be's estimated total on the first page. */
+/** One contacts page, with magnozy-be's estimated total on the first page. */
 export interface ContactPage extends ListPage<Contact> {
   /** `meta.pagination.estimated_total` — the first page only, else `null`. */
   estimatedTotal: number | null;
@@ -97,7 +97,7 @@ export async function updateContact(
   return contactDetailSchema.parse(res.data);
 }
 
-/** Erase one contact. meepzo-be cannot undo it, so callers wait out the undo window (D34). */
+/** Erase one contact. magnozy-be cannot undo it, so callers wait out the undo window (D34). */
 export async function deleteContact(contactId: string): Promise<void> {
   await apiClient.delete(`${APP_API}/contacts/${encodeURIComponent(contactId)}`);
 }
@@ -119,7 +119,7 @@ export async function bulkTag(
 }
 
 /**
- * Start erasing many contacts. meepzo-be waits out a 10-second grace before it
+ * Start erasing many contacts. magnozy-be waits out a 10-second grace before it
  * erases anything (`restore_until`); {@link restoreBulkDeletion} undoes it
  * inside that window.
  */

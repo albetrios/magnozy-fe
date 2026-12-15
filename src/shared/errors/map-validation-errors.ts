@@ -3,7 +3,7 @@ import type { FieldValues, Path, UseFormSetError } from 'react-hook-form';
 import { ValidationError } from '@/shared/errors/AppError.ts';
 import { isHttpError } from '@/shared/errors/HttpError.ts';
 
-/** Read per-field validation messages from a meepzo-be error body. */
+/** Read per-field validation messages from a magnozy-be error body. */
 function readFieldErrors(data: unknown): Record<string, string[]> | null {
   if (!data || typeof data !== 'object') return null;
   const body = data as {
@@ -31,7 +31,7 @@ function readFieldErrors(data: unknown): Record<string, string[]> | null {
   return Object.keys(out).length > 0 ? out : null;
 }
 
-/** meepzo-be's request-part prefixes on a validation field (`querystring.limit`, `body.items/0/rate`). */
+/** magnozy-be's request-part prefixes on a validation field (`querystring.limit`, `body.items/0/rate`). */
 const REQUEST_PART_PREFIX = /^(?:body|querystring|params|headers)\./;
 
 /**
@@ -52,7 +52,7 @@ export function formFieldOf(serverField: string): string {
     .join('.');
 }
 
-/** One entry of meepzo-be's validation list (`error.errors[]`), as the wire names its field. */
+/** One entry of magnozy-be's validation list (`error.errors[]`), as the wire names its field. */
 export interface ValidationEntry {
   /** The field as sent — `body.items/0/rate`, `min_price`; {@link formFieldOf} names it for a form. */
   field: string;
@@ -67,7 +67,7 @@ function isValidationEntry(entry: unknown): entry is ValidationEntry {
 }
 
 /**
- * meepzo-be's validation list — `error.errors[]` of `400 { error: { type: 'validation_error',
+ * magnozy-be's validation list — `error.errors[]` of `400 { error: { type: 'validation_error',
  * errors: [{ field, message }] } }` — as sent: the entries themselves (fields not renamed),
  * anything that is not a `{ field, message }` pair skipped; empty when the body has no list.
  * For a screen that reads or rewords the server's entries; a form takes them through
@@ -80,7 +80,7 @@ export function readValidationEntries(data: unknown): ValidationEntry[] {
 }
 
 /**
- * meepzo-be's validation answer ({@link readValidationEntries}) as form fields and their
+ * magnozy-be's validation answer ({@link readValidationEntries}) as form fields and their
  * messages (first message per field kept).
  */
 function readValidationList(data: unknown): Record<string, string[]> | null {
@@ -109,7 +109,7 @@ function applyFields<T extends FieldValues>(
 }
 
 /**
- * Map a validation failure onto react-hook-form field errors: meepzo-be's `400` with its
+ * Map a validation failure onto react-hook-form field errors: magnozy-be's `400` with its
  * `errors[]` list (fields named as the form names them, {@link formFieldOf}), a `422` with a
  * field map, or a client {@link ValidationError}. Returns `true` when at least one field error
  * was applied.

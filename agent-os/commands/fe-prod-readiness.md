@@ -29,4 +29,4 @@ it, per the pipeline's `handoff` map: `fe-dependency-auditor → fe-dependency-m
 `fe-production-hardening-reviewer → fe-code-quality-security`. Produce one report: satisfied items,
 then the findings by severity — `critical` and `major` block the release, `minor` and `nit` are the
 optional improvements. This is review-only: do not edit files. It is step 1 of **`/fe-release`**
-(skill **fe-path-to-production**); meepzo-be runs the same sweep as **`/be-prod-readiness`**.
+(skill **fe-path-to-production**); magnozy-be runs the same sweep as **`/be-prod-readiness`**.

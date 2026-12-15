@@ -1,7 +1,7 @@
 import { z } from 'zod';
 
 /**
- * Organization-scoped permission codes, mirroring meepzo-be's permission catalog
+ * Organization-scoped permission codes, mirroring magnozy-be's permission catalog
  * (`GET /tenancy/permissions`, by category — every `*.permissions.ts` under its `src/domains/`):
  * the platform's codes (`organization:update`, `role:read`, …) and the app's per-resource
  * codes (`contact:read`, `automation:create`, …).

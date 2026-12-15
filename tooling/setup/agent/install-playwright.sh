@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Ensure Playwright browsers are available for the E2E lane in a cloud session.
 #
-# This is meepzo-fe's counterpart to meepzo-be's Docker step: the heavy, optional,
+# This is magnozy-fe's counterpart to magnozy-be's Docker step: the heavy, optional,
 # frontend-specific dependency that a session may or may not need.
 #
 # Two things matter on cloud images:
@@ -13,7 +13,7 @@
 #     asks Playwright which build directories the pin needs and downloads only
 #     when one of them is missing, never a pointless ~150 MB re-download.
 #  2. Downloading browsers must never fail the bring-up. E2E additionally needs
-#     meepzo-be on :3000, which cloud sessions do not have, so the suite is
+#     magnozy-be on :3000, which cloud sessions do not have, so the suite is
 #     opt-in anyway (tests/e2e/global-setup.ts fails fast when it is down).
 #
 # Usage:  bash tooling/setup/agent/install-playwright.sh

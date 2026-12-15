@@ -124,14 +124,14 @@ if (platformConfig.e2eHooks) {
   // dynamic import() needed (they emitted INEFFECTIVE_DYNAMIC_IMPORT warnings).
   Object.assign(
     globalThis as typeof globalThis & {
-      __meepzoFeRouter?: typeof router;
-      __meepzoFeEstablishSession?: (accessToken: string) => Promise<void>;
-      __meepzoFePeekTurnstileToken?: () => string | undefined;
+      __magnozyFeRouter?: typeof router;
+      __magnozyFeEstablishSession?: (accessToken: string) => Promise<void>;
+      __magnozyFePeekTurnstileToken?: () => string | undefined;
     },
     {
-      __meepzoFeRouter: router,
-      __meepzoFeEstablishSession: establishSession,
-      __meepzoFePeekTurnstileToken: peekTurnstileToken,
+      __magnozyFeRouter: router,
+      __magnozyFeEstablishSession: establishSession,
+      __magnozyFePeekTurnstileToken: peekTurnstileToken,
     },
   );
 }
@@ -182,7 +182,7 @@ initObservabilityWhenIdle();
 // Follow another tab's answer when this one is shown again, and drop the launch's stored answer.
 startConsentFollow();
 
-// A role downgraded or a membership ended elsewhere: on meepzo-be's first 403 that questions the
+// A role downgraded or a membership ended elsewhere: on magnozy-be's first 403 that questions the
 // caller's access to the organization, read the access again and, when it changed, drop that organization's
 // cache and run the guards again — never the old role's records from cache.
 startOrganizationAccessFollow({ revalidate: () => router.invalidate() });

@@ -58,8 +58,8 @@ interface Target {
 /**
  * The automation status writes the list and the builder share: go live / resume, pause,
  * delete (+ Undo → restore), duplicate. A status change is locked for 10s per automation on
- * this screen (the prototype's `lockSet`), and meepzo-be's own `automation_recently_changed`
- * answers the same toast. No Undo on a status change: meepzo-be refuses a second change
+ * this screen (the prototype's `lockSet`), and magnozy-be's own `automation_recently_changed`
+ * answers the same toast. No Undo on a status change: magnozy-be refuses a second change
  * inside those 10s, so an Undo inside the 7s window could never land (D-row in the report).
  */
 export function useAutomationStatusActions() {
@@ -100,7 +100,7 @@ export function useAutomationStatusActions() {
         return { kind: 'locked' };
       }
       const problems = readinessProblems(error)?.map((problem) =>
-        // meepzo-be's plan refusal names the step by its internal key ("reply_like_person"):
+        // magnozy-be's plan refusal names the step by its internal key ("reply_like_person"):
         // say it in the screen's own words instead.
         problem.code === PLAN_LACKS_FEATURE
           ? { ...problem, message: t(KEYS.toast.planLacksFeature) }

@@ -1,8 +1,8 @@
 #!/usr/bin/env node
-// Claude Code PostToolUse (Edit | Write) and Stop hook for meepzo-fe; Codex Stop hook.
+// Claude Code PostToolUse (Edit | Write) and Stop hook for magnozy-fe; Codex Stop hook.
 //
 // One process per edit (it replaced three bash hooks: format-edits.sh, skill-reminder.sh and
-// stop-gate-reminder.sh), as meepzo-be's fe-edit-hooks.mjs. The skill reminders come from the
+// stop-gate-reminder.sh), as magnozy-be's fe-edit-hooks.mjs. The skill reminders come from the
 // generated routing map (skill-routing.json):
 //
 // - PostToolUse queues the edited file for formatting and adds, as additionalContext (a
@@ -17,7 +17,7 @@
 // fixes or import reordering. ESLint and Biome still run at pre-commit and in CI.
 //
 // Only files in this repository are judged: a session that holds several repositories runs every
-// repository's hooks (tooling/agent-os/session-hooks.ts), and meepzo-be formats with Biome. Fails
+// repository's hooks (tooling/agent-os/session-hooks.ts), and magnozy-be formats with Biome. Fails
 // open: any error exits 0 with no output — a hook must never block or fail an edit.
 import { spawnSync } from 'node:child_process';
 import { appendFileSync, existsSync, mkdirSync, readFileSync, rmSync } from 'node:fs';

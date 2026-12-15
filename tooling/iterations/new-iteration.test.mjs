@@ -1,7 +1,7 @@
 /**
  * `pnpm iteration:new` — names (digit-free topic, single launch, launch first), Baseline `none` in
  * each repository (every iteration starts from scratch; nothing is suggested), the README-only folder, the `--both` sibling README, and the id
- * retry on a collision. The same behaviour as meepzo-be's generator.
+ * retry on a collision. The same behaviour as magnozy-be's generator.
  */
 import { afterEach, describe, expect, it } from 'vitest';
 import { existsSync, readFileSync, readdirSync, writeFileSync, mkdirSync } from 'node:fs';

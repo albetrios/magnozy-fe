@@ -8,7 +8,7 @@ import { isHttpError } from '@/shared/errors/HttpError.ts';
 import { useOrganizationStore } from '@/shared/store/useOrganizationStore/index.ts';
 
 /**
- * The slice of `GET /billing/entitlements` Settings reads (meepzo-be
+ * The slice of `GET /billing/entitlements` Settings reads (magnozy-be
  * `entitlement.routes.ts:33`): the plan's name, its feature switches and the DMs used
  * this month. `audit_log` is the Studio switch that opens the Audit log (D22, L49).
  */

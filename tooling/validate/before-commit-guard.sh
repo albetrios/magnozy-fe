@@ -46,8 +46,8 @@ step_6() {
 
 # ── 7. Gitleaks secret scan on staged files (mandatory) ──
 # A commit without the scan could carry a secret into history, so a missing gitleaks stops the
-# commit (as in meepzo-be). Cloud sessions install it in setup and self-heal it at session start.
-# The flags are meepzo-be's, exactly: --redact keeps a found secret out of the log.
+# commit (as in magnozy-be). Cloud sessions install it in setup and self-heal it at session start.
+# The flags are magnozy-be's, exactly: --redact keeps a found secret out of the log.
 step_7() {
   node tooling/ci/require-tool.mjs gitleaks block "the staged secrets scan" || return 1
   gitleaks protect --staged --redact --verbose --config .gitleaks.toml
@@ -132,7 +132,7 @@ run_serial() {
 # All at once; prints each step's output in order. Returns 1 when a step failed, 2 when the
 # runner itself broke (the caller then runs the steps one by one).
 run_parallel() {
-  logs=$(mktemp -d "${TMPDIR:-/tmp}/meepzo-fe-guard.XXXXXX" 2>/dev/null) || return 2
+  logs=$(mktemp -d "${TMPDIR:-/tmp}/magnozy-fe-guard.XXXXXX" 2>/dev/null) || return 2
   for step in $READ_ONLY_STEPS; do
     (
       set +e

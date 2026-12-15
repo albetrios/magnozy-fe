@@ -49,7 +49,7 @@ export function useBroadcastList(
 }
 
 /**
- * How many broadcasts each status holds — meepzo-be's estimated total of a
+ * How many broadcasts each status holds — magnozy-be's estimated total of a
  * one-row page per status (the status menu's count pills). `null` until read.
  */
 export function useStatusCounts(

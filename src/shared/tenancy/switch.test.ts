@@ -117,7 +117,7 @@ afterEach(() => {
 
 describe('tenancy/switch', () => {
   /*
-   * meepzo-be keeps one live access token per session: a refresh and a switch each retire the
+   * magnozy-be keeps one live access token per session: a refresh and a switch each retire the
    * token before them. A switch sent while a refresh was in flight could be answered first, and
    * the refresh's answer then put its own token — minted for the workspace being left — back.
    */
@@ -187,7 +187,7 @@ describe('tenancy/switch', () => {
 
   it('skips the POST when the caller has no personal organization (would 404)', async () => {
     // Personal orgs enabled for the deployment, but this user has none provisioned
-    // (meepzo-be provisions best-effort) → me/context reports `personalOrganizationId:
+    // (magnozy-be provisions best-effort) → me/context reports `personalOrganizationId:
     // null`. Firing switch-to-personal here would 404 on the server, so short-circuit.
     queryClient.setQueryData(meContextQueryKey, {
       ...structuredClone(BASE_CTX),

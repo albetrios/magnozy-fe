@@ -85,7 +85,7 @@ type DeleteReasonOf<P extends ApiPath> = [DeleteQueryOf<P>] extends [never]
 
 /**
  * A delete takes the record's delete `reason` and an optional `note` beside its params — the
- * routes' `?reason=&note=` (meepzo-be D83 #171 documents them; before it the document omitted
+ * routes' `?reason=&note=` (magnozy-be D83 #171 documents them; before it the document omitted
  * them, api-integration §9 M4). `reason` is typed by the route's own values, so a made-up one
  * does not compile.
  */
@@ -150,7 +150,7 @@ function optionsOf(init: LooseInit): RequestOptions | undefined {
 }
 
 /**
- * meepzo-be's API, typed from its OpenAPI document (`openapi-types.d.ts`). Each method takes a
+ * magnozy-be's API, typed from its OpenAPI document (`openapi-types.d.ts`). Each method takes a
  * path as the API spells it (`'/tenancy/organization/roles/{role_id}'`) and checks its path parameters, query and
  * body against the document; the answer's `data` is typed as the document types it.
  *

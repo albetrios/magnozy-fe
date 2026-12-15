@@ -31,7 +31,7 @@ describe('theme-init.js drift', () => {
 
   it('puts the one look on <html> before anything can throw', () => {
     // Before the `try`: a storage error must not cost the page its look.
-    const look = source.indexOf("root.dataset.theme = 'meepzo-aubergine-pastel'");
+    const look = source.indexOf("root.dataset.theme = 'magnozy-aubergine-pastel'");
     expect(look).toBeGreaterThan(-1);
     expect(look).toBeLessThan(source.indexOf('try {'));
   });

@@ -12,7 +12,7 @@ const NEUTRAL: RoleChipSpec = { icon: Tag, tone: 'bg-muted text-muted-foreground
 /**
  * The role chip's colour and icon (D43): Owner lilac + crown, Admin sky +
  * shield, Editor butter + tag (the md), Viewer mint + target; a custom role is
- * neutral. Matched on the role's name — meepzo-be sends `role_name` only.
+ * neutral. Matched on the role's name — magnozy-be sends `role_name` only.
  */
 const ROLE_CHIPS: Readonly<Record<string, RoleChipSpec>> = {
   owner: { icon: Crown, tone: 'bg-tone-lavender text-tone-lavender-foreground' },

@@ -8,7 +8,7 @@ import type {
 } from './broadcasts-contracts.ts';
 
 /**
- * The statuses each filter asks meepzo-be for. "Scheduled" also holds the
+ * The statuses each filter asks magnozy-be for. "Scheduled" also holds the
  * broadcasts waiting for chats to open (both go out later); "Sent" is `done`
  * (D35).
  */
@@ -76,7 +76,7 @@ export function hasReport(status: BroadcastStatus): boolean {
 }
 
 /**
- * Whether the editor may open a broadcast. meepzo-be edits drafts only
+ * Whether the editor may open a broadcast. magnozy-be edits drafts only
  * (`409 broadcast_not_draft`); a scheduled one opens too, and its Save draft
  * takes it off the schedule (cancel, then a fresh draft — broadcast-editor.md).
  */
@@ -85,7 +85,7 @@ export function isEditable(status: BroadcastStatus): boolean {
 }
 
 /**
- * "Whole audience" as a condition tree. meepzo-be has no "everyone" audience
+ * "Whole audience" as a condition tree. magnozy-be has no "everyone" audience
  * and refuses an empty tree (BC12: `items` min 1), so the editor sends the
  * one condition every contact meets: first seen after the epoch.
  */

@@ -5,7 +5,7 @@ trigger: src/app/routes/routeTree.tsx, src/app/guards/**, src/shared/tenancy/**
 triggerNote: Organization-scoped routes, guard chains, gatewayFromManifest, session context
 ---
 
-# Routing & tenancy (meepzo-fe)
+# Routing & tenancy (magnozy-fe)
 
 Use this skill whenever you touch **organization-scoped URLs**, **route guard chains**,
 **security gateway** wiring, **session context**, or the **settings hash modal**.

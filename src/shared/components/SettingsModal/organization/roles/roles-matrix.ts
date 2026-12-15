@@ -21,7 +21,7 @@ const O: readonly RoleKey[] = ['owner'];
 
 /**
  * The fixed four-role matrix (D17), as the drop states it. Read-only product copy: the
- * roles are system roles meepzo-be seeds, and custom roles are off.
+ * roles are system roles magnozy-be seeds, and custom roles are off.
  */
 export const ROLE_MATRIX: readonly RolePermissionGroup[] = [
   {

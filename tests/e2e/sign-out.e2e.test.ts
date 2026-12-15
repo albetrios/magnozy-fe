@@ -87,7 +87,7 @@ test.describe('Signing out goes straight to the login screen', () => {
   test.beforeEach(async () => {
     expect(
       await verifyDatabaseConnection(),
-      'DATABASE_URL must reach meepzo-be Postgres (auth.mail_outbox)',
+      'DATABASE_URL must reach magnozy-be Postgres (auth.mail_outbox)',
     ).toBe(true);
   });
 
@@ -218,7 +218,7 @@ test.describe('Signing out goes straight to the login screen', () => {
     await revoke;
     await expect(page).toHaveURL(/\/login/, { timeout: 15_000 });
     await expectLoginFormReady(page);
-    // The revoke is not owed any more: it reached meepzo-be (as the page left, or at this load).
+    // The revoke is not owed any more: it reached magnozy-be (as the page left, or at this load).
     await expect
       .poll(() => page.evaluate((key) => localStorage.getItem(key), REVOKE_PENDING_KEY), {
         timeout: 15_000,

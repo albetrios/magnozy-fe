@@ -5,9 +5,9 @@ trigger: src/core/config/env-schema.ts, src/core/config/client-env-schema.ts, .e
 triggerNote: If an env key changed
 ---
 
-# Env schema add (meepzo-fe)
+# Env schema add (magnozy-fe)
 
-Use this skill whenever you **add, rename, or remove** an environment variable in meepzo-fe.
+Use this skill whenever you **add, rename, or remove** an environment variable in magnozy-fe.
 
 Adding a key is **two aligned decisions**: its **classification** (GitHub Secret vs Variable) and — wherever a workflow consumes it — its **access context** (`secrets.NAME` vs `vars.NAME`).
 
@@ -117,7 +117,7 @@ goes there, because a test of the rule alone cannot tell whether the validator e
    `env-schema.test.ts` (production pins the safe value). Doc/URL/tuning-only keys are exempt
    (the test is "does the wrong value weaken a security/behaviour guard"). Two deploy
    environments only: `development`, `production` (`local`/`test` modes are not deploy targets —
-   no `envProfile` gates them). This mirrors meepzo-be's Category-B `.refine()` rule.
+   no `envProfile` gates them). This mirrors magnozy-be's Category-B `.refine()` rule.
 4. **Template** — add to `.env.example` under correct half + sub-section; use `# OPTIONAL — <condition>` when conditionally required.
 5. **Sync** — run `pnpm tool:sync-env-example --fix` then `pnpm tool:sync-env-example`.
 6. **Types** — extend `src/vite-env.d.ts` for new `VITE_*` keys if needed.

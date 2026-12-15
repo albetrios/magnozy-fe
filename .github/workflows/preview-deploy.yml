@@ -8,7 +8,7 @@ name: Preview deploy
 #   - it publishes the `preview-dist` artifact the unprivileged build uploaded, with netlify-cli
 #     installed by exact version (NETLIFY_CLI_VERSION below, --ignore-scripts, before any secret
 #     is in reach), never the PR's node_modules;
-#   - the deploy is always `--alias pr-<number>` (pr-<number>--meepzo-fe.netlify.app), never
+#   - the deploy is always `--alias pr-<number>` (pr-<number>--magnozy-fe.netlify.app), never
 #     --prod, the number read from the GitHub API (the pull request whose head is the build's
 #     commit), never from the artifact.
 # The development environment it reads its Netlify secrets from allows the main branch only

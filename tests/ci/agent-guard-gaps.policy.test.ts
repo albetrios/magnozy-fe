@@ -5,7 +5,7 @@ import { join } from 'node:path';
 
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 
-// The guard gaps meepzo-be closed in agent-os/evals/guard-eval.ts, closed here too: fe-guardrails.mjs
+// The guard gaps magnozy-be closed in agent-os/evals/guard-eval.ts, closed here too: fe-guardrails.mjs
 // sees Read, Grep and MultiEdit (its matcher used to route only Bash|Edit|Write), denies reading
 // the gitignored env files, lets `gh pr create` through (no hook asks), and the reminders reach
 // the model as PostToolUse additionalContext once per turn instead of plain Stop output.
@@ -41,7 +41,7 @@ afterEach(() => {
 
 /**
  * Runs one hook and returns its result; throws when the hook process did not run to the end. Every
- * hook here exits 0 on every path, so a missing answer would otherwise read as "silent": meepzo-be's
+ * hook here exits 0 on every path, so a missing answer would otherwise read as "silent": magnozy-be's
  * PR-request test failed once under heavy load (20 Oct 2026) with an empty decision and no other trace.
  */
 function runHook(script: string, payload: unknown) {
@@ -103,7 +103,7 @@ describe('fe-guardrails: every destructive shell shape', () => {
 
 // A prompt to drive a PR names this repository's babysit skill — fe-pr-babysit, the fe- prefixed
 // name, since there is no bare `babysit` or `steward` skill — without a build verb, while an
-// ordinary prompt still produces nothing. meepzo-be pins the same for be-pr-babysit.
+// ordinary prompt still produces nothing. magnozy-be pins the same for be-pr-babysit.
 describe('fe-prompt-skill-router.mjs routes a PR to drive to fe-pr-babysit', () => {
   it('names fe-pr-babysit for babysit / make it green / fix CI, and stays silent otherwise', () => {
     const context = (text: string) =>
@@ -144,7 +144,7 @@ describe('agent-os guard gaps', () => {
 
   it.each([
     ['Read', { file_path: '.env.local' }],
-    ['Read', { file_path: '/workspace/meepzo-fe/.env.production' }],
+    ['Read', { file_path: '/workspace/magnozy-fe/.env.production' }],
     ['Grep', { pattern: 'VITE_', path: '.env.development' }],
     ['Bash', { command: 'cat .env.local' }],
     ['Bash', { command: 'grep VITE_ .env.production | head' }],

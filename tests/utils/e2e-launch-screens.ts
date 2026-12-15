@@ -63,7 +63,7 @@ export async function signUpAndOpenOnboarding(
 /**
  * A brand-new user who owns a brand-new team organization, signed in: the page holds the
  * organization-scoped session but has not entered the organization yet. `name` names the
- * organization — a screenshot needs the same name every run. Skips when the live meepzo-be has
+ * organization — a screenshot needs the same name every run. Skips when the live magnozy-be has
  * team organizations off.
  */
 export async function signInAsNewOrganizationOwner(
@@ -78,7 +78,7 @@ export async function signInAsNewOrganizationOwner(
   const { flags } = await probeLiveDeployment(page.request, accessToken);
   test.skip(
     !flags.teamOrganizations,
-    'team organizations are off on this meepzo-be (TEAM_ORGANIZATION_ENABLED=false)',
+    'team organizations are off on this magnozy-be (TEAM_ORGANIZATION_ENABLED=false)',
   );
   const { createStatus, org, teamToken } = await createTeamOrganization(
     page.request,
@@ -108,7 +108,7 @@ export async function openNewOrganizationOnAutomations(
 
 /**
  * The section is on screen at its URL and has settled in a new organization's state (no
- * account connected). The local meepzo-be is shared by every run on the machine and caps
+ * account connected). The local magnozy-be is shared by every run on the machine and caps
  * requests per IP, so a list can come back as its error state ("Try again"): that is pressed
  * until the list loads — the shot is of the settled screen, never of a transient refusal.
  */
@@ -154,7 +154,7 @@ function eachObject(
   for (const child of Object.values(record)) eachObject(child, visit);
 }
 
-/** Rewrites every JSON answer from meepzo-be through `visit` on its way into the page. */
+/** Rewrites every JSON answer from magnozy-be through `visit` on its way into the page. */
 async function rewriteApiAnswers(
   page: Page,
   visit: (record: Record<string, unknown>) => void,
@@ -181,7 +181,7 @@ async function rewriteApiAnswers(
 
 /**
  * Makes every team organization read as paused (SUSPENDED) to the app: every API answer that
- * names one is rewritten on its way in. meepzo-be has no local way to lapse a subscription, and
+ * names one is rewritten on its way in. magnozy-be has no local way to lapse a subscription, and
  * the paused screen is the app's own rendering of that status — so the shot needs only the
  * status, not a real lapse. Call it before the session reaches the page
  * ({@link signInAsNewOrganizationOwner}), so the app never holds the organization as active.
@@ -194,7 +194,7 @@ export async function readTeamOrganizationsAsPaused(page: Page): Promise<void> {
 
 /**
  * Makes the signed-in user read as not yet onboarded (`onboarding_completed: false` in
- * me/context), so `/onboarding` shows the wizard: an account meepzo-be makes through the
+ * me/context), so `/onboarding` shows the wizard: an account magnozy-be makes through the
  * email-code API arrives already onboarded. The wizard greets the user by first name, else by
  * their (per-run) address, so the user also reads as `firstName` — a screenshot needs the same
  * greeting, and the same line wrap, every run. Call it before the session reaches the page.

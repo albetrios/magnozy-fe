@@ -1,7 +1,7 @@
 /**
- * meepzo-be's API (OpenAPI 9.5.1) as TypeScript types — generated, never edited.
+ * magnozy-be's API (OpenAPI 9.5.1) as TypeScript types — generated, never edited.
  *
- * Written by `pnpm api:types` (tooling/codegen/api-types.mjs) from meepzo-be's OpenAPI
+ * Written by `pnpm api:types` (tooling/codegen/api-types.mjs) from magnozy-be's OpenAPI
  * document; `pnpm api:types:check` fails when it drifts. Read through `src/core/http/api.ts`.
  */
 /** Every route, keyed by its full path (`/api/v1/...`), with each method's operation. */

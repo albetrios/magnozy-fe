@@ -55,7 +55,7 @@ export async function clickTestId(page: Page, testId: string): Promise<void> {
 /**
  * Types a 6-character email sign-in code into TotpCodeInput (alphanumeric); the sixth
  * character submits. Uses the hidden `input-otp` input — `keyboard.type` on the
- * container is flaky in WebKit/Firefox. meepzo-be's local echo prefills the field
+ * container is flaky in WebKit/Firefox. magnozy-be's local echo prefills the field
  * (`debug_verification_code`), and a full field takes no more keys, so it is cleared
  * first and gets the code this caller holds.
  */
@@ -132,7 +132,7 @@ export async function gotoApp(
 
 /**
  * Client-side navigation without reload — keeps in-memory access token after API login.
- * Requires dev hook `__meepzoFeRouter` from `main.tsx`.
+ * Requires dev hook `__magnozyFeRouter` from `main.tsx`.
  */
 export async function navigateAuthenticated(
   page: Page,
@@ -142,10 +142,10 @@ export async function navigateAuthenticated(
   await page.evaluate(async (to) => {
     const router = (
       globalThis as typeof globalThis & {
-        __meepzoFeRouter?: { navigate: (opts: { to: string }) => Promise<void> | void };
+        __magnozyFeRouter?: { navigate: (opts: { to: string }) => Promise<void> | void };
       }
-    ).__meepzoFeRouter;
-    if (!router) throw new Error('__meepzoFeRouter is not exposed (dev-only)');
+    ).__magnozyFeRouter;
+    if (!router) throw new Error('__magnozyFeRouter is not exposed (dev-only)');
     await router.navigate({ to });
   }, path);
   const timeout = opts?.timeout ?? 15000;
@@ -203,9 +203,9 @@ export async function waitForAuthCaptchaReady(page: Page): Promise<void> {
         if (!widget) return true;
         const peek = (
           globalThis as typeof globalThis & {
-            __meepzoFePeekTurnstileToken?: () => string | undefined;
+            __magnozyFePeekTurnstileToken?: () => string | undefined;
           }
-        ).__meepzoFePeekTurnstileToken;
+        ).__magnozyFePeekTurnstileToken;
         return typeof peek === 'function' && Boolean(peek());
       },
       { timeout: 15_000 },

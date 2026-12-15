@@ -363,7 +363,7 @@ export function AccountBillingPanel() {
 
         Billing is an ACCOUNT section, so a personal workspace reaches it; but
         `subscription:read` is granted to TEAM owners only
-        (meepzo-be `ownerPermissionCodesForOrganizationType`). `useSubscription` is
+        (magnozy-be `ownerPermissionCodesForOrganizationType`). `useSubscription` is
         gated on that permission, so in a personal workspace the query never runs
         and sits at pending + idle forever. With the subscription boundary on the
         outside and no `idle` branch, that rendered NOTHING — the plans list

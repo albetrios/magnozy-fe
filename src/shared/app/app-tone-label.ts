@@ -44,7 +44,7 @@ export function toneForLabel(label: string): Tone {
 }
 
 /**
- * A tone meepzo-be served (a member's, a role's): it when the palette has it, else the label's
+ * A tone magnozy-be served (a member's, a role's): it when the palette has it, else the label's
  * own hashed tone — a tone a newer backend adds never breaks a row.
  */
 export function servedTone(tone: string, label: string): Tone {

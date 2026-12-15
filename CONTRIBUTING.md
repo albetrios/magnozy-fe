@@ -1,4 +1,4 @@
-# Contributing to Meepzo Frontend
+# Contributing to Magnozy Frontend
 
 This document is for **humans** working on the project. It explains how the repo is organized, what documentation exists, how AI assistance is configured, and what you can expect to happen automatically.
 
@@ -6,15 +6,15 @@ This document is for **humans** working on the project. It explains how the repo
 
 ## Documentation You Need
 
-| Document                                                    | Purpose                                                                                                                                              |
-| ----------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------- |
-| **README.md**                                               | Quick start, scripts, code structure, third-party libs, env vars, architecture, how to request changes from AI.                                      |
-| **CLAUDE.md**                                               | Single source of truth for conventions: architecture, route marker, imports, state, styling, auth, testing. Read before making changes.              |
-| **CONTRIBUTING.md** (this file)                             | For humans: where things live, what runs automatically, how to work with the codebase and with AI.                                                   |
-| **docs/getting-started/requirement-format.md**              | Standard format for writing feature requirements (template + field guide). Use so the AI can implement in one pass.                                  |
-| **docs/getting-started/requirements/sample-requirement.md** | Filled example of the requirement format (Notifications page).                                                                                       |
-| **.env.example**                                            | Reference for all environment variables (the only committed env file); `pnpm setup:local` scaffolds the gitignored `.env.local` from it.             |
-| **agent-os/docs/cursor-mcp-setup.md**                       | **Onboarding (Cursor users):** Set up MCP locally (Context7, shadcn, Tailwind, meepzo-be-api). Required for AI assistance with docs and backend API. |
+| Document                                                    | Purpose                                                                                                                                               |
+| ----------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **README.md**                                               | Quick start, scripts, code structure, third-party libs, env vars, architecture, how to request changes from AI.                                       |
+| **CLAUDE.md**                                               | Single source of truth for conventions: architecture, route marker, imports, state, styling, auth, testing. Read before making changes.               |
+| **CONTRIBUTING.md** (this file)                             | For humans: where things live, what runs automatically, how to work with the codebase and with AI.                                                    |
+| **docs/getting-started/requirement-format.md**              | Standard format for writing feature requirements (template + field guide). Use so the AI can implement in one pass.                                   |
+| **docs/getting-started/requirements/sample-requirement.md** | Filled example of the requirement format (Notifications page).                                                                                        |
+| **.env.example**                                            | Reference for all environment variables (the only committed env file); `pnpm setup:local` scaffolds the gitignored `.env.local` from it.              |
+| **agent-os/docs/cursor-mcp-setup.md**                       | **Onboarding (Cursor users):** Set up MCP locally (Context7, shadcn, Tailwind, magnozy-be-api). Required for AI assistance with docs and backend API. |
 
 ---
 
@@ -133,13 +133,13 @@ If you prefer to do it yourself or verify after AI:
 
 Full matrix: **[docs/reference/testing.md](docs/reference/testing.md)** and **[tests/README.md](tests/README.md)**.
 
-| Kind                                 | Command                 |
-| ------------------------------------ | ----------------------- |
-| Unit + security (Vitest)             | `pnpm test`             |
-| E2E (Playwright, meepzo-be required) | `pnpm test:e2e`         |
-| Visual regression                    | `pnpm test:visual`      |
-| Patch coverage (PR)                  | `pnpm coverage:patch`   |
-| Test ID contracts                    | `pnpm validate:testids` |
+| Kind                                  | Command                 |
+| ------------------------------------- | ----------------------- |
+| Unit + security (Vitest)              | `pnpm test`             |
+| E2E (Playwright, magnozy-be required) | `pnpm test:e2e`         |
+| Visual regression                     | `pnpm test:visual`      |
+| Patch coverage (PR)                   | `pnpm coverage:patch`   |
+| Test ID contracts                     | `pnpm validate:testids` |
 
 - Tests are **colocated** under `src/` (`*.test.ts(x)`); strict colocation is `pnpm validate:structure`.
 - **E2E** uses hybrid selectors — `data-testid` for actions, `getByRole`/`getByLabel` for a11y guards (`agent-os/skills/fe-playwright-e2e/SKILL.md`, `tests/utils/e2e-hybrid.ts`).
@@ -160,11 +160,11 @@ Full matrix: **[docs/reference/testing.md](docs/reference/testing.md)** and **[t
 
 [Husky](.husky/) runs checks locally. Fix failures rather than skipping hooks (`--no-verify`).
 
-| Hook           | What runs                                                                                                                                                                                    |
-| -------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| **pre-commit** | before-commit-guard (env docs, public assets), lint-staged (biome check → eslint --fix → prettier), gitleaks scan, conflict-marker + large-file guards                                       |
-| **commit-msg** | commitlint (Conventional Commits, lower-case subject)                                                                                                                                        |
-| **pre-push**   | biome check, type-check, build, changed-markdown lint, unit tests (when relevant), API contract drift vs meepzo-be, SonarQube gate on deployed-surface changes (no bypass — fix, don't skip) |
+| Hook           | What runs                                                                                                                                                                                     |
+| -------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **pre-commit** | before-commit-guard (env docs, public assets), lint-staged (biome check → eslint --fix → prettier), gitleaks scan, conflict-marker + large-file guards                                        |
+| **commit-msg** | commitlint (Conventional Commits, lower-case subject)                                                                                                                                         |
+| **pre-push**   | biome check, type-check, build, changed-markdown lint, unit tests (when relevant), API contract drift vs magnozy-be, SonarQube gate on deployed-surface changes (no bypass — fix, don't skip) |
 
 **Full local gate:** `pnpm quality` = `pnpm health` (every phase: format, lint, biome, docs, types, tests, build, size, env, public, tsdoc, structure) + the local SonarQube gate ([docs/reference/quality/sonarqube-local.md](docs/reference/quality/sonarqube-local.md)). CI mirrors these as parallel lanes behind a single required `quality-gate` check.
 

@@ -5,7 +5,7 @@ export type CaptchaProvider = 'disabled' | 'dev' | 'turnstile';
 /**
  * Whether auth continue actions must pass a captcha gate before proceeding.
  * Env-driven only — disabled when `VITE_CAPTCHA_DISABLED=true` (tests inject this
- * via the `meepzoFeTestEnv` Vitest plugin). No build-mode sniffing.
+ * via the `magnozyFeTestEnv` Vitest plugin). No build-mode sniffing.
  */
 export function isCaptchaEnabled(): boolean {
   return !platformConfig.captchaDisabled;

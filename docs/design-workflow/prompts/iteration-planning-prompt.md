@@ -6,7 +6,7 @@
 > plan waiting for your approval. The build is
 > [`kickoff-iteration-prompt.md`](kickoff-iteration-prompt.md).
 
-**Paste this to Claude Code (here, in meepzo-fe)** once the drop is in the
+**Paste this to Claude Code (here, in magnozy-fe)** once the drop is in the
 iteration's `intake-files/` — `pnpm iteration:intake <iteration> <folder>` with
 `--mode full` (the whole drop), `overlay` (only the changed files) or `brief`
 (only a `BRIEF.md`, e.g. "implement these kinds of screens"). Set `ITERATION`
@@ -100,6 +100,6 @@ and stop. When I approve: `pnpm iteration:status <iteration> approved`.
 
 - **Preset only:** set Build to "just the preset"; the ledger then covers only
   the preset rows.
-- **Other projects:** the same prompt works — drop the meepzo-fe specifics (the
+- **Other projects:** the same prompt works — drop the magnozy-fe specifics (the
   intake commands, four registration points, the exact gate commands) and keep
   the shape.

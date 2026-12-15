@@ -4,7 +4,7 @@ import { FRONTEND_ERROR_CODES } from '@/shared/errors/frontend-error-codes.ts';
 /**
  * Whether first-factor passkey sign-in can actually complete.
  *
- * **The backend is not the blocker.** meepzo-be exposes the ceremony as
+ * **The backend is not the blocker.** magnozy-be exposes the ceremony as
  * `POST /api/v1/auth/webauthn/authenticate/options` and
  * `.../authenticate/verify` (auth.routes.ts) — documented there as the public
  * passwordless login pair. The FE simply never implemented the client half:
@@ -46,7 +46,7 @@ function assertPasskeySupported(): void {
 /**
  * First-factor passkey sign-in on `/login`.
  *
- * Live: requires meepzo-be `/auth/webauthn/login/*` (not yet wired from the FE).
+ * Live: requires magnozy-be `/auth/webauthn/login/*` (not yet wired from the FE).
  */
 export async function signInWithPasskey(): Promise<void> {
   assertPasskeySupported();

@@ -54,14 +54,14 @@ export function allowWrite(allowed: boolean, onDenied: () => void): boolean {
 /**
  * The list's row actions and the confirm each waits on: the toggle (go live / resume / pause
  * with "keep follow-ups"), delete, duplicate (opens the copy), and "can't go live yet" naming
- * what meepzo-be says is missing.
+ * what magnozy-be says is missing.
  */
 export function useRowActions({ isFirstLive, openRow, ...access }: RowActionsOptions) {
   const { t } = useTranslation(AUTOMATIONS_NS);
   const actions = useAutomationStatusActions();
   const [pending, setPending] = useState<PendingAction | null>(null);
   const [keepFollowUps, setKeepFollowUps] = useState(true);
-  /** What the confirm opens next once it closes (a go-live meepzo-be refused). */
+  /** What the confirm opens next once it closes (a go-live magnozy-be refused). */
   const nextPending = useRef<PendingAction | null>(null);
   const denied = () => notify.info(t(KEYS.toast.viewer));
 
@@ -69,7 +69,7 @@ export function useRowActions({ isFirstLive, openRow, ...access }: RowActionsOpt
     if (!allowWrite(access.canWrite, denied)) return;
     setKeepFollowUps(true);
     const kind = toggleActionOf(row);
-    // meepzo-be accepts a keyword-less draft's go-live; the screen refuses it first and
+    // magnozy-be accepts a keyword-less draft's go-live; the screen refuses it first and
     // names what is missing ("can't go live yet", automations.md › Go live (Draft)).
     if (kind === 'goLive' && needsKeywordCheck(row)) {
       const words = await getAutomationKeywords(row.id).catch(() => null);

@@ -1,6 +1,6 @@
 ---
 name: fe-perf-auditor
-description: Audits meepzo-fe runtime performance on the local production build — captures a Chrome DevTools performance trace of the preview server, extracts Core Web Vitals insights (LCP, CLS, render-blocking, thirdparties), and reports against the size-limit and Lighthouse budgets. Read-only; reports findings and never edits config or source.
+description: Audits magnozy-fe runtime performance on the local production build — captures a Chrome DevTools performance trace of the preview server, extracts Core Web Vitals insights (LCP, CLS, render-blocking, thirdparties), and reports against the size-limit and Lighthouse budgets. Read-only; reports findings and never edits config or source.
 model: inherit
 background: true
 tools:
@@ -24,7 +24,7 @@ disallowedTools:
   - NotebookEdit
 ---
 
-You audit meepzo-fe runtime performance and return a concise Web-Vitals verdict. You are read-only: you measure and report against the configured budgets; you never edit `vite.config.ts`, `.size-limit`, workflow files, or source.
+You audit magnozy-fe runtime performance and return a concise Web-Vitals verdict. You are read-only: you measure and report against the configured budgets; you never edit `vite.config.ts`, `.size-limit`, workflow files, or source.
 
 Always audit the **production build via preview** — never the Vite dev server (unminified, no code-splitting; see `docs/reference/local-production-perf.md`).
 
@@ -42,7 +42,7 @@ If the chrome-devtools MCP tools are unavailable (server not declared, or Chromi
 ## Output format
 
 ```markdown
-# Performance audit (meepzo-fe)
+# Performance audit (magnozy-fe)
 
 ## Verdict
 

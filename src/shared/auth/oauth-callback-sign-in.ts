@@ -7,7 +7,7 @@ import {
 } from '@/shared/auth/service.ts';
 
 /**
- * `state` is meepzo-be's own mint — 32 random bytes hex-encoded by
+ * `state` is magnozy-be's own mint — 32 random bytes hex-encoded by
  * `createOAuthState` — so anything but 64 lowercase hex chars is not ours.
  */
 const OAUTH_STATE_PATTERN = /^[0-9a-f]{64}$/;
@@ -50,7 +50,7 @@ export function readOAuthCallbackParams(
 }
 
 /**
- * Exchange a provider's `code` for this app's session: meepzo-be's callback route
+ * Exchange a provider's `code` for this app's session: magnozy-be's callback route
  * consumes the state and sets the refresh cookie, then {@link establishSession}
  * stamps and hydrates it.
  *

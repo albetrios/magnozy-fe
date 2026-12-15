@@ -6,10 +6,10 @@ import pg from 'pg';
 import { requireDatabaseUrl } from './e2e-session.ts';
 
 /*
- * meepzo-be offers every notification kind by email only (`NOTIFICATION_KINDS`, all
+ * magnozy-be offers every notification kind by email only (`NOTIFICATION_KINDS`, all
  * `EMAIL_ONLY_CHANNELS`, IN_APP off by default): a decline, a role change or a removal mails the
  * person and writes no inbox item. So the in-app notification center is exercised on rows written
- * the way meepzo-be's own notification seed writes them, and the events themselves are checked in
+ * the way magnozy-be's own notification seed writes them, and the events themselves are checked in
  * the mail outbox.
  */
 
@@ -47,7 +47,7 @@ export async function seedUnreadNotification(
   }
 }
 
-/** Waits for an email to `address` whose subject is `subject` (meepzo-be's mail outbox). */
+/** Waits for an email to `address` whose subject is `subject` (magnozy-be's mail outbox). */
 export async function expectMailTo(address: string, subject: string): Promise<void> {
   const client = new pg.Client({ connectionString: requireDatabaseUrl() });
   await client.connect();

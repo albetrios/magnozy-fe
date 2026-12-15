@@ -29,7 +29,7 @@ describe('parseDeploymentFlagsFromUserWire', () => {
     ).toEqual({ personalOrganizations: true, teamOrganizations: false });
   });
 
-  it('accepts singular personal_organization from live meepzo-be wire', () => {
+  it('accepts singular personal_organization from live magnozy-be wire', () => {
     expect(
       parseDeploymentFlagsFromUserWire({
         ...BASE_USER,

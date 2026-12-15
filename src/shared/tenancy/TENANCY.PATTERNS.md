@@ -44,7 +44,7 @@ instead of scattered boolean checks.
 
 **Idiom:** `switchToPersonal` gates on `meContext.personalOrganizationId`, not the
 "personal orgs enabled" flag.
-**Why:** meepzo-be provisions the personal org best-effort, so a user can be
+**Why:** magnozy-be provisions the personal org best-effort, so a user can be
 flag-on-but-org-missing; gating on the flag fires a switch that is _guaranteed_ to 404.
 **Applies to:** any action whose success depends on a resource the server may not
 have provisioned yet — gate on the resource's id.

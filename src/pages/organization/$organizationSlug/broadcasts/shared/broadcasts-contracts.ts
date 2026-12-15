@@ -2,7 +2,7 @@ import { z } from 'zod';
 
 import { TAG_COLORS } from '../../shared/tag-tones.ts';
 
-/** meepzo-be's broadcast statuses (`BROADCAST_STATUSES`, BC9). */
+/** magnozy-be's broadcast statuses (`BROADCAST_STATUSES`, BC9). */
 const BROADCAST_STATUSES = [
   'draft',
   'scheduled',
@@ -23,7 +23,7 @@ export type BroadcastMode = 'now' | 'scheduled' | 'when_chat_opens';
 /** The most messages one broadcast holds (BC8). */
 export const BROADCAST_MESSAGES_MAX = 3;
 
-/** The longest name meepzo-be keeps (`BROADCAST_NAME_MAX_LENGTH`). */
+/** The longest name magnozy-be keeps (`BROADCAST_NAME_MAX_LENGTH`). */
 export const BROADCAST_NAME_MAX_CHARACTERS = 255;
 
 /** A link button on a text message (`linkButtonSchema`). */

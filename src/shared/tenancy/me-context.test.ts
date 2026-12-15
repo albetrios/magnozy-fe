@@ -76,7 +76,7 @@ describe('meContextWire', () => {
     );
   });
 
-  it('parses live meepzo-be singular personal_organization capability flag', () => {
+  it('parses live magnozy-be singular personal_organization capability flag', () => {
     const live = {
       ...WIRE,
       user: {

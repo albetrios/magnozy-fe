@@ -1,5 +1,5 @@
 ---
-description: Tailwind CSS v4 styling conventions and design token usage for meepzo-fe
+description: Tailwind CSS v4 styling conventions and design token usage for magnozy-fe
 globs: src/**/*.{tsx,css}
 alwaysApply: false
 ---

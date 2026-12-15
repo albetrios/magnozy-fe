@@ -18,7 +18,7 @@ describe('SetupCompanion', () => {
     expect(trackStateOf(3, 'first')).toBe('current');
   });
 
-  it('lists what meepzo can do on step 1', async () => {
+  it('lists what magnozy can do on step 1', async () => {
     renderWithProviders(
       <SetupCompanion
         step="connect"

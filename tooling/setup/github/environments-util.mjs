@@ -1,6 +1,6 @@
 /**
  * Compare committed `.github/environments/*.json` protection vs GitHub API state.
- * Port of meepzo-be tooling/setup/github/environments-util.ts (plain Node).
+ * Port of magnozy-be tooling/setup/github/environments-util.ts (plain Node).
  */
 import { readFileSync, readdirSync } from 'node:fs';
 import { join, resolve } from 'node:path';

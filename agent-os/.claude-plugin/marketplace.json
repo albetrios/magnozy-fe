@@ -1,15 +1,15 @@
 {
   "$schema": "https://anthropic.com/claude-code/marketplace.schema.json",
-  "name": "meepzo-fe",
-  "owner": { "name": "meepzo-fe" },
+  "name": "magnozy-fe",
+  "owner": { "name": "magnozy-fe" },
   "metadata": {
-    "description": "meepzo-fe single-source agent tooling (fe-agentforge): skills, agents, workflow commands, and the requirement to production-ready build pipeline."
+    "description": "magnozy-fe single-source agent tooling (fe-agentforge): skills, agents, workflow commands, and the requirement to production-ready build pipeline."
   },
   "plugins": [
     {
       "name": "fe-agentforge",
       "source": "./",
-      "description": "Single-source, multi-runtime agent tooling for meepzo-fe, driven from agent-os/."
+      "description": "Single-source, multi-runtime agent tooling for magnozy-fe, driven from agent-os/."
     }
   ]
 }

@@ -145,7 +145,7 @@ test.describe('Cold load — one continuous screen', () => {
     test.setTimeout(120_000);
     expect(
       await verifyDatabaseConnection(),
-      'DATABASE_URL must reach meepzo-be Postgres (auth.mail_outbox)',
+      'DATABASE_URL must reach magnozy-be Postgres (auth.mail_outbox)',
     ).toBe(true);
     await registerNewUserAndGoToDashboard(page);
 
@@ -164,7 +164,7 @@ test.describe('Cold load — one continuous screen', () => {
     test.setTimeout(120_000);
     expect(
       await verifyDatabaseConnection(),
-      'DATABASE_URL must reach meepzo-be Postgres (auth.mail_outbox)',
+      'DATABASE_URL must reach magnozy-be Postgres (auth.mail_outbox)',
     ).toBe(true);
     await registerNewUserAndGoToDashboard(page);
 
@@ -399,7 +399,7 @@ test.describe('Splash — frames, slot, offline hold, reduced motion', () => {
     test.setTimeout(180_000);
     expect(
       await verifyDatabaseConnection(),
-      'DATABASE_URL must reach meepzo-be Postgres (auth.mail_outbox)',
+      'DATABASE_URL must reach magnozy-be Postgres (auth.mail_outbox)',
     ).toBe(true);
     const slug = await signInToNewTeamOrganization(page);
 

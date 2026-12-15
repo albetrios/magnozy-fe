@@ -14,7 +14,7 @@ import { FRONTEND_ERROR_CODES } from '@/shared/errors/frontend-error-codes.ts';
 
 import { listPasskeys, registerPasskey, removePasskey } from './passkeys-api.ts';
 
-/** One row exactly as meepzo-be `serializeWebauthnCredential` emits it. */
+/** One row exactly as magnozy-be `serializeWebauthnCredential` emits it. */
 const CREDENTIAL_WIRE = {
   id: 'wac_abcdefghijklmnopqrstu',
   device_type: 'multiDevice',
@@ -26,12 +26,12 @@ const CREDENTIAL_WIRE = {
 
 const CHALLENGE_TOKEN = 'c'.repeat(64);
 
-/** `POST …/register/options` as meepzo-be answers it: `{ options, challenge_token }`. */
+/** `POST …/register/options` as magnozy-be answers it: `{ options, challenge_token }`. */
 const OPTIONS_WIRE = {
   challenge_token: CHALLENGE_TOKEN,
   options: {
     challenge: 'Y2hhbGxlbmdl',
-    rp: { id: 'localhost', name: 'Meepzo' },
+    rp: { id: 'localhost', name: 'Magnozy' },
     user: { id: 'dXNlcg', name: 'u@example.com', displayName: 'U' },
     pubKeyCredParams: [{ type: 'public-key', alg: -7 }],
     timeout: 60000,

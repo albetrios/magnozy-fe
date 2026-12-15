@@ -46,7 +46,7 @@ tenant's record volume). Internal DB ids never appear in URLs.
   onboarded: an active TEAM → `/organization/$organizationSlug` (the organization's home, which
   redirects to the Dashboard), else the `/organization` picker. Personal workspaces have no
   team organization, so a PERSONAL active org lands on the picker too: its list and "Create
-  organization" lead into one. Which org is active after a sign-in is meepzo-be's login
+  organization" lead into one. Which org is active after a sign-in is magnozy-be's login
   default: the organization the person pinned (Settings › Account, or the account menu's
   "Opens at sign-in"), else the one they last switched to (every
   `/auth/switch-to-organization` remembers it), else their newest, and the personal workspace
@@ -159,7 +159,7 @@ Implemented chain for `/organization/acme/…` (shell guards on `$organizationSl
    it, so a store written first fetched the new organization's keys with the old organization's token; a failed
    or superseded switch leaves the store where it was (a superseded one 404s)
    Membership is read from the cached list, so a membership revoked since can still pass it; the
-   switch then gets meepzo-be's 403, which the guard answers with the same **404**, dropping the
+   switch then gets magnozy-be's 403, which the guard answers with the same **404**, dropping the
    stale list (a 403 with reason `mfa_required` is not a membership answer and propagates)
 4. `gatewayFromManifest(manifest)` (`core/security/gateway.ts`) — on the **leaf** route:
    session → module (`requireModuleGate`) → permission (`requirePermissionGate`,

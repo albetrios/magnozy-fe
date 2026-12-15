@@ -3,11 +3,11 @@ name: fe-safe-bulk-edits
 description: Apply many mechanical edits without silent misses — each replacement matches exactly once, JSON key order kept, staging atomic. Use for sweeps, renames, codemods or bulk locale and config edits.
 ---
 
-# Safe bulk edits (meepzo-fe)
+# Safe bulk edits (magnozy-fe)
 
 A 70-site sweep applied by hand or by a loose `sed` fails in the worst possible
 way: **quietly**, on the two sites that did not match, leaving the diff looking
-complete. These techniques come from a real meepzo-fe sweep that touched 72 call
+complete. These techniques come from a real magnozy-fe sweep that touched 72 call
 sites and 33 JSON files in one change.
 
 Related: `fe-pre-pr-sweep` (what to sweep for) · `fe-i18n-constants` (locale packs) ·

@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Make the SonarQube gate's Docker images pullable in Claude Code on the web (cloud agent)
-# sessions, where Docker Hub's blob CDN is blocked. Mirrors meepzo-be's
-# tooling/setup/agent/install-docker-images.sh, without its Postgres/Redis images (meepzo-fe
+# sessions, where Docker Hub's blob CDN is blocked. Mirrors magnozy-be's
+# tooling/setup/agent/install-docker-images.sh, without its Postgres/Redis images (magnozy-fe
 # runs no database).
 #
 # On the cloud image the Docker registry *manifest* host (registry-1.docker.io) is reachable,
@@ -14,7 +14,7 @@
 # (ensure-docker-daemon.sh) and (c) best-effort pre-pulls the SonarQube server and scanner the
 # pre-push gate runs, so the cached Setup filesystem (including /var/lib/docker) already holds them.
 # Run by bootstrap.sh in the Setup script only (--install-only, step 4): in a session, a restart to
-# apply the mirror would take meepzo-be's Postgres and Redis down with it.
+# apply the mirror would take magnozy-be's Postgres and Redis down with it.
 #
 # Idempotent and best-effort: never hard-fails the setup chain. Diagnostics → stderr.
 set -uo pipefail

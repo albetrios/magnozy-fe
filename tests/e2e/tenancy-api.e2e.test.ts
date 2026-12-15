@@ -15,7 +15,7 @@ import {
 } from '@/tests/utils/e2e-tenancy.ts';
 
 /**
- * Tenancy contract e2e against meepzo-be on :3000.
+ * Tenancy contract e2e against magnozy-be on :3000.
  */
 const API = '/api/v1';
 
@@ -38,7 +38,7 @@ test.afterAll(async () => {
   await api?.dispose();
 });
 
-test.describe('meepzo-be — organization lifecycle', () => {
+test.describe('magnozy-be — organization lifecycle', () => {
   test.describe.configure({ mode: 'serial' });
 
   test('[+] create a TEAM organization (with X-Idempotency-Key)', async () => {
@@ -151,7 +151,7 @@ test.describe('meepzo-be — organization lifecycle', () => {
   });
 });
 
-test.describe('meepzo-be — roles, members & permission catalog', () => {
+test.describe('magnozy-be — roles, members & permission catalog', () => {
   test.describe.configure({ mode: 'serial' });
 
   test('[+] permission catalog lists the org permission codes', async () => {
@@ -190,7 +190,7 @@ test.describe('meepzo-be — roles, members & permission catalog', () => {
     expect(keys.status()).toBe(200);
   });
 
-  // Custom roles are off in meepzo-be (`TENANCY_CUSTOM_ROLES_ENABLED`): every member holds one of
+  // Custom roles are off in magnozy-be (`TENANCY_CUSTOM_ROLES_ENABLED`): every member holds one of
   // the preset roles, and a role write answers 403 `custom_roles_off` after the permission check.
   test('[-] creating a custom role in a team is refused while custom roles are off', async () => {
     const token = await sessionToken();
@@ -224,7 +224,7 @@ test.describe('meepzo-be — roles, members & permission catalog', () => {
  * 422, a personal workspace holds no members or roles — and to no organization at all in a
  * team-only deployment — a 403, "Organization context required".
  */
-test.describe('meepzo-be — guards for a session outside any organization', () => {
+test.describe('magnozy-be — guards for a session outside any organization', () => {
   test.describe.configure({ mode: 'serial' });
 
   let refused = 422;
@@ -256,7 +256,7 @@ test.describe('meepzo-be — guards for a session outside any organization', () 
   });
 });
 
-test.describe('meepzo-be — tenancy auth guards (401)', () => {
+test.describe('magnozy-be — tenancy auth guards (401)', () => {
   // Every tenancy surface rejects an unauthenticated caller before any body or
   // membership check — no org data leaks to anonymous requests.
   test('[-] create organization without auth → 401', async () => {

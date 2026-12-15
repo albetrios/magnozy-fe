@@ -17,7 +17,7 @@ import {
 import { verifyDatabaseConnection } from '@/tests/utils/e2e-session.ts';
 
 /**
- * End-to-end route matrix against live meepzo-be (:3000) + FE dev/preview.
+ * End-to-end route matrix against live magnozy-be (:3000) + FE dev/preview.
  * Run across Chromium, Firefox, and WebKit via `pnpm test:e2e:integration:cross-browser`.
  */
 test.describe('Live routes integration', () => {
@@ -112,7 +112,7 @@ test.describe('Live routes integration', () => {
     test.beforeEach(async () => {
       test.skip(
         !(await verifyDatabaseConnection()),
-        'DATABASE_URL must reach meepzo-be Postgres (auth.mail_outbox)',
+        'DATABASE_URL must reach magnozy-be Postgres (auth.mail_outbox)',
       );
     });
 

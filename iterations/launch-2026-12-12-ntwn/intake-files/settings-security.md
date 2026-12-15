@@ -152,7 +152,7 @@ Reduced-motion: all settings animations disabled (sheet, push/pop, scroll-linked
 | settings.close | "Close settings" |
 | title | "Security" |
 | desc | "How you sign in, and the extra checks that protect your account." |
-| signin | "Sign-in methods" · "meepzo never uses passwords. Sign in with an email code, Google or a passkey." · "Email code" · "A 6-digit code sent to {email}" · "Always on" · "Google" · "Linked to {email}" / "Not linked" · "Linked" · "Link" / "Unlink" |
+| signin | "Sign-in methods" · "magnozy never uses passwords. Sign in with an email code, Google or a passkey." · "Email code" · "A 6-digit code sent to {email}" · "Always on" · "Google" · "Linked to {email}" / "Not linked" · "Linked" · "Link" / "Unlink" |
 | passkeys | "Passkeys" · "Sign in with your fingerprint, face or device PIN. Name each one so you can tell them apart." · "Add a passkey" · "Added {D Mon YYYY}" · "Remove" |
 | twofa | "Two-factor authentication" · "Ask for a code from your authenticator app after you sign in." · "On" / "Off" · "Regenerate recovery codes" · "Recovery codes are shown once. Lost them? Regenerate a new set." |
 | trusted | "Trusted devices" · "Devices where you ticked “Trust this device for 30 days”. They skip the two-factor code until the date shown." · "Revoke all" · "{device} · {browser}" · "Trusted until {D Mon YYYY}" · "Revoke" |

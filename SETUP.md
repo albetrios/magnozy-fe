@@ -1,9 +1,9 @@
 # Setup — from clone to running
 
-End-to-end guide for **meepzo-fe**. Two paths:
+End-to-end guide for **magnozy-fe**. Two paths:
 
-- **[Local development](#local-development)** — **meepzo-be** on `:3000` (Vite proxies `/api`). One command: `pnpm setup:local`.
-- **[Deploy](#deploy)** — hosted providers (Sentry, PostHog, Stripe, Turnstile) are provisioned from a separate infrastructure repository; meepzo-fe consumes the resulting `.env.<environment>` values and pushes them to GitHub Environments with `pnpm github:sync`.
+- **[Local development](#local-development)** — **magnozy-be** on `:3000` (Vite proxies `/api`). One command: `pnpm setup:local`.
+- **[Deploy](#deploy)** — hosted providers (Sentry, PostHog, Stripe, Turnstile) are provisioned from a separate infrastructure repository; magnozy-fe consumes the resulting `.env.<environment>` values and pushes them to GitHub Environments with `pnpm github:sync`.
 
 **Related:** [README.md](README.md) · [CLAUDE.md](CLAUDE.md) · [docs/getting-started/setup.md](docs/getting-started/setup.md) · [docs/README.md](docs/README.md)
 
@@ -13,7 +13,7 @@ End-to-end guide for **meepzo-fe**. Two paths:
 
 ```bash
 git clone <repo-url>
-cd meepzo-fe
+cd magnozy-fe
 pnpm setup:local
 ```
 

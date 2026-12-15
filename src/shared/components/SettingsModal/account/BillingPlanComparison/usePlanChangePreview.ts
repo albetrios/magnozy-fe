@@ -19,12 +19,12 @@ import type { PlanOption } from './plan-rows.ts';
 export type PlanChangePreviewState =
   | { status: 'ready'; preview: PlanChangePreview }
   | { status: 'loading' }
-  /** meepzo-be refused the move (`422`): the confirm says so and cannot run it. */
+  /** magnozy-be refused the move (`422`): the confirm says so and cannot run it. */
   | { status: 'refused' };
 
 /**
  * The money lines of the plan confirm. A first plan (no subscription) is charged its price today,
- * worked out here; a move of a live subscription asks meepzo-be's change preview. A preview that
+ * worked out here; a move of a live subscription asks magnozy-be's change preview. A preview that
  * fails for any other reason falls back to "On your next invoice" — the move itself still answers
  * with its own error if it cannot be made.
  */

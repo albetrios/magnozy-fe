@@ -117,7 +117,7 @@ describe('requirePermission', () => {
     await expect(requirePermission('membership:update')).resolves.toBeUndefined();
   });
 
-  // super_admin is a platform-admin role, not an organization capability: meepzo-be grants it
+  // super_admin is a platform-admin role, not an organization capability: magnozy-be grants it
   // nothing org-scoped, so letting it through here would only reach a 403.
   it('throws for super_admin without the org permission', async () => {
     setAuth({

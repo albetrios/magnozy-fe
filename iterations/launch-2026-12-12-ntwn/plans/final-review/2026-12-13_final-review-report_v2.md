@@ -1,4 +1,4 @@
-# Meepzo launch — final side-by-side review
+# Magnozy launch — final side-by-side review
 
 Interactive viewer (original left, built right, every state): https://claude.ai/artifact/9FGbQkVnnGKt9pQqEkDhgM
 
@@ -52,12 +52,12 @@ Pass = matches the design (test data and logged decisions allowed). Fail = a vis
 
 ### app-loading
 
-| State      | Viewport | Status | Differences / reason                                                                                                                                                                             | Pair image                             |
-| ---------- | -------- | ------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | -------------------------------------- |
-| default    | desktop  | Pass   | FIXED (D185): wordmark now plain bold 'meepzo' text matching the prototype; logo row, loader tile, headline and sub at the prototype's position (tile tilt and dot shading are animation frames) | `app-loading__default__desktop.png`    |
-| default    | phone    | Pass   | FIXED (D185): wordmark now plain bold 'meepzo' text matching the prototype; layout matches (tile tilt/dot shading are animation frames)                                                          | `app-loading__default__phone.png`      |
-| entry-only | desktop  | Pass   | —                                                                                                                                                                                                | `app-loading__entry-only__desktop.png` |
-| entry-only | phone    | Pass   | —                                                                                                                                                                                                | `app-loading__entry-only__phone.png`   |
+| State      | Viewport | Status | Differences / reason                                                                                                                                                                              | Pair image                             |
+| ---------- | -------- | ------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------- |
+| default    | desktop  | Pass   | FIXED (D185): wordmark now plain bold 'magnozy' text matching the prototype; logo row, loader tile, headline and sub at the prototype's position (tile tilt and dot shading are animation frames) | `app-loading__default__desktop.png`    |
+| default    | phone    | Pass   | FIXED (D185): wordmark now plain bold 'magnozy' text matching the prototype; layout matches (tile tilt/dot shading are animation frames)                                                          | `app-loading__default__phone.png`      |
+| entry-only | desktop  | Pass   | —                                                                                                                                                                                                 | `app-loading__entry-only__desktop.png` |
+| entry-only | phone    | Pass   | —                                                                                                                                                                                                 | `app-loading__entry-only__phone.png`   |
 
 ### audience
 
@@ -199,16 +199,16 @@ Pass = matches the design (test data and logged decisions allowed). Fail = a vis
 
 ### broadcast-report
 
-| State               | Viewport | Status  | Differences / reason                                                                                                                                                                              | Pair image                                           |
-| ------------------- | -------- | ------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------- |
-| filter-menu         | desktop  | Pending | needs backend data: 'Open chat' on recipient rows needs conversation_id in GET /broadcasts/{id}/recipients from meepzo-be; otherwise matches                                                      | `broadcast-report__filter-menu__desktop.png`         |
-| filter-replied      | desktop  | Pending | needs backend data: 'Open chat' on recipient rows needs conversation_id in GET /broadcasts/{id}/recipients from meepzo-be; otherwise matches (built-only state, otherwise sensible)               | `broadcast-report__filter-replied__desktop.png`      |
-| scrolled-recipients | desktop  | Pending | needs backend data: 'Open chat' on recipient rows needs conversation_id in GET /broadcasts/{id}/recipients from meepzo-be; otherwise matches; list not scrolled in the capture (capture artefact) | `broadcast-report__scrolled-recipients__desktop.png` |
-| scrolled-recipients | phone    | Pass    | —                                                                                                                                                                                                 | `broadcast-report__scrolled-recipients__phone.png`   |
-| sending             | desktop  | Pending | needs backend data: 'Open chat' on recipient rows needs conversation_id in GET /broadcasts/{id}/recipients from meepzo-be; otherwise matches                                                      | `broadcast-report__sending__desktop.png`             |
-| sending             | phone    | Pass    | —                                                                                                                                                                                                 | `broadcast-report__sending__phone.png`               |
-| sent                | desktop  | Pending | needs backend data: 'Open chat' on recipient rows needs conversation_id in GET /broadcasts/{id}/recipients from meepzo-be; otherwise matches                                                      | `broadcast-report__sent__desktop.png`                |
-| sent                | phone    | Pending | 'Open chat' on the recipient row still missing                                                                                                                                                    | `broadcast-report__sent__phone.png`                  |
+| State               | Viewport | Status  | Differences / reason                                                                                                                                                                               | Pair image                                           |
+| ------------------- | -------- | ------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------- |
+| filter-menu         | desktop  | Pending | needs backend data: 'Open chat' on recipient rows needs conversation_id in GET /broadcasts/{id}/recipients from magnozy-be; otherwise matches                                                      | `broadcast-report__filter-menu__desktop.png`         |
+| filter-replied      | desktop  | Pending | needs backend data: 'Open chat' on recipient rows needs conversation_id in GET /broadcasts/{id}/recipients from magnozy-be; otherwise matches (built-only state, otherwise sensible)               | `broadcast-report__filter-replied__desktop.png`      |
+| scrolled-recipients | desktop  | Pending | needs backend data: 'Open chat' on recipient rows needs conversation_id in GET /broadcasts/{id}/recipients from magnozy-be; otherwise matches; list not scrolled in the capture (capture artefact) | `broadcast-report__scrolled-recipients__desktop.png` |
+| scrolled-recipients | phone    | Pass    | —                                                                                                                                                                                                  | `broadcast-report__scrolled-recipients__phone.png`   |
+| sending             | desktop  | Pending | needs backend data: 'Open chat' on recipient rows needs conversation_id in GET /broadcasts/{id}/recipients from magnozy-be; otherwise matches                                                      | `broadcast-report__sending__desktop.png`             |
+| sending             | phone    | Pass    | —                                                                                                                                                                                                  | `broadcast-report__sending__phone.png`               |
+| sent                | desktop  | Pending | needs backend data: 'Open chat' on recipient rows needs conversation_id in GET /broadcasts/{id}/recipients from magnozy-be; otherwise matches                                                      | `broadcast-report__sent__desktop.png`                |
+| sent                | phone    | Pending | 'Open chat' on the recipient row still missing                                                                                                                                                     | `broadcast-report__sent__phone.png`                  |
 
 ### broadcasts
 

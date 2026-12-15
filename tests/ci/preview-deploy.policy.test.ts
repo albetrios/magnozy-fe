@@ -8,7 +8,7 @@ import { jobBlock, jobBlocks } from '@/tests/utils/workflow-jobs.ts';
 // H-1: no pull request reaches a deploy secret. The development environment (an account-wide
 // Netlify token for the site production also serves, and the release PAT) allows the main branch
 // only; the PR preview builds in a job that holds nothing and publishes from a workflow_run job
-// that runs main's copy of its file and none of the PR's code. meepzo-be pins the same split in
+// that runs main's copy of its file and none of the PR's code. magnozy-be pins the same split in
 // src/tests/unit/ci/preview-deploy.policy.unit.test.ts where it has the same task.
 
 const WORKFLOWS_DIR = join(process.cwd(), '.github/workflows');

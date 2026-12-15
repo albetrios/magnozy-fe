@@ -4,7 +4,7 @@ globs: src/core/config/env-schema.ts, .env.example
 alwaysApply: false
 ---
 
-## Env Schema Add (meepzo-fe)
+## Env Schema Add (magnozy-fe)
 
 **One behavior = one env variable.** `platform-config.ts` reads each key 1:1 — no umbrella,
 alias, or `A || B` logic. Never add a second key that drives a behavior another key already

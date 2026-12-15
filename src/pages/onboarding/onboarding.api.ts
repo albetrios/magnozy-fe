@@ -1,6 +1,6 @@
 import { api, type ApiInit } from '@/core/http/api.ts';
 
-/** The body `POST /app/automations` takes (meepzo-be `createAutomationDto`). */
+/** The body `POST /app/automations` takes (magnozy-be `createAutomationDto`). */
 export type CreateAutomationBody = NonNullable<
   ApiInit<'/app/automations', 'post'>['body']
 >;
@@ -16,7 +16,7 @@ export async function createOnboardingAutomation(
 ): Promise<{ id: string; name: string }> {
   const res = await api.post('/app/automations', { body, idempotencyKey });
   const id = res.data?.id;
-  if (!id) throw new Error('meepzo-be answered no automation id');
+  if (!id) throw new Error('magnozy-be answered no automation id');
   return { id, name: res.data?.name ?? body.name };
 }
 

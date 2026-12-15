@@ -1,7 +1,7 @@
 # Dependabot version updates. CI failure triage: .github/workflows/dependabot-ci-triage.yml
 #
 # npm PRs are grouped by risk to reduce lockfile-conflict cascades (same shape
-# as meepzo-be):
+# as magnozy-be):
 #   - `npm-non-major` (patch + minor, prod + dev) — auto-merged after approval via
 #     .github/workflows/dependabot-auto-merge.yml.
 #   - `npm-major` (major, prod + dev) — manual review + merge.

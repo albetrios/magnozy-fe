@@ -29,7 +29,7 @@ const LINK_CLASS =
  * The line under the email step — "By continuing you agree to our Terms and
  * Privacy policy." — whose two links open the legal text in place: a centred
  * dialog from 640px, a bottom sheet below (D50, ResponsiveDialog), with the
- * "meepzo legal" kicker, the last-updated line and a full-width Done.
+ * "magnozy legal" kicker, the last-updated line and a full-width Done.
  */
 export function AuthLegalNotice() {
   const { t } = useTranslation(AUTH_NS);

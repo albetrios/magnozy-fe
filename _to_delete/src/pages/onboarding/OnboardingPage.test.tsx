@@ -654,7 +654,7 @@ describe('OnboardingPage', () => {
   });
 
   // Regression: personal orgs are *enabled* for the deployment, but this user has
-  // none provisioned (meepzo-be provisions best-effort, so it can be missing).
+  // none provisioned (magnozy-be provisions best-effort, so it can be missing).
   // me/context reports `personalOrganizationId: null` — finishing onboarding must
   // NOT fire `switch-to-personal` (it would 404 and trap the user), and should
   // still land on the `/` resolver.

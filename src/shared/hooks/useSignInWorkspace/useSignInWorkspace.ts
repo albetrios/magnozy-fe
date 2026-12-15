@@ -37,7 +37,7 @@ const keys = LAYOUT_KEYS.app.signInWorkspace;
  *
  * @remarks
  * - A pin that is not among the person's organizations (the list moved first) reads as automatic, as
- *   meepzo-be itself treats it.
+ *   magnozy-be itself treats it.
  * - The change shows at once; a toast names the result. A failed save puts the previous choice
  *   back and says why.
  */

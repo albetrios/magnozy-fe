@@ -1,5 +1,5 @@
 {
-  "_comment": "Tier-2 trigger evals for meepzo-fe: changed file → skill(s) skill-triggers.md must surface. Add a case when wiring a new file-pattern route.",
+  "_comment": "Tier-2 trigger evals for magnozy-fe: changed file → skill(s) skill-triggers.md must surface. Add a case when wiring a new file-pattern route.",
   "cases": [
     {
       "file": "src/pages/login/login.route.tsx",

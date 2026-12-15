@@ -4,14 +4,14 @@ import type { Tone, Weekday } from '@/shared/api/app/app-schema.ts';
 /**
  * Organization domain types and runtime form schemas.
  *
- * The domain shapes of meepzo-be's memberships, invitations, roles and API keys. The wire
+ * The domain shapes of magnozy-be's memberships, invitations, roles and API keys. The wire
  * schemas and their mapping live in `@/shared/api/organization-api.ts`.
  */
 
 export type MembershipStatus = 'active' | 'invited' | 'suspended';
 
 /**
- * A membership of the active organization as meepzo-be keeps it — who the person is, their
+ * A membership of the active organization as magnozy-be keeps it — who the person is, their
  * roles (main first), their hours and commission, and the live
  * invitation of an invited row. The staff profile lives on the membership: there is no other
  * record of a member's organization details.
@@ -26,7 +26,7 @@ export type Member = {
   status: MembershipStatus;
   /** Every role the member holds, the main role first (1–10 role ids). */
   roleIds: string[];
-  /** The main role — `roleIds[0]`, or `''` for a row meepzo-be sent with none. */
+  /** The main role — `roleIds[0]`, or `''` for a row magnozy-be sent with none. */
   roleId: string;
   /** Whether this membership is the organization owner's — never edited, removed or suspended from here. */
   isOwner: boolean;
@@ -71,19 +71,19 @@ export type MemberChange = Partial<
     | 'commissionPercent'
   >
 > & {
-  /** The edited row's `updatedAt` — meepzo-be answers `409 record_changed` when it moved since. */
+  /** The edited row's `updatedAt` — magnozy-be answers `409 record_changed` when it moved since. */
   expectedUpdatedAt?: string;
 };
 
 /**
- * A new member: the invite's email and role. meepzo-be takes no staff profile fields on invite —
+ * A new member: the invite's email and role. magnozy-be takes no staff profile fields on invite —
  * they are set with `PATCH` once the person has joined.
  */
 export type MemberInvite = {
   email: string;
-  /** Exactly one role id while custom roles are off (meepzo-be refuses a second with 403). */
+  /** Exactly one role id while custom roles are off (magnozy-be refuses a second with 403). */
   roleIds: string[];
-  /** How long the link stays valid — meepzo-be's default when omitted (7 days). */
+  /** How long the link stays valid — magnozy-be's default when omitted (7 days). */
   expiresInDays?: number;
 };
 
@@ -127,7 +127,7 @@ export type RoleSummary = {
   updatedAt: string;
 };
 
-/** The name meepzo-be gives the organization owner's preset role (preset names are fixed). */
+/** The name magnozy-be gives the organization owner's preset role (preset names are fixed). */
 const OWNER_ROLE_NAME = 'Owner';
 
 /** Whether a role is the owner's preset — never given by an invite or an edit (one owner per organization). */

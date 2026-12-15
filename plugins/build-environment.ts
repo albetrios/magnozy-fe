@@ -47,11 +47,11 @@ function isBuildEnvironment(value: string): value is BuildEnvironment {
  * `.env.production` (then `.env.production.local`) over it — two environments mixed key by
  * key. Instead the build reads ONE file: `.env.<environment>` for the environment
  * {@link BUILD_ENVIRONMENT_VARIABLE} names, or — when nothing chose one — `.env.local`, the
- * same default meepzo-be takes for an unset `NODE_ENV`. Its keys go into `processEnv` (a
+ * same default magnozy-be takes for an unset `NODE_ENV`. Its keys go into `processEnv` (a
  * variable already set in the shell keeps its value, as it would over Vite's own files) and
  * this returns `false`, so Vite reads no env file and takes every value from `processEnv`.
  *
- * Unlike meepzo-be, `.env.local` is never laid over a chosen deploy environment: a build
+ * Unlike magnozy-be, `.env.local` is never laid over a chosen deploy environment: a build
  * bakes its env into the bundle that ships, so a machine-local override would ship with it.
  *
  * `VITE_APP_ENV` follows the environment read: filled in when its file leaves it out, refused
@@ -100,7 +100,7 @@ export function applyBuildEnvironment({
     if (processEnv[key] === undefined) processEnv[key] = value;
   }
   // The bundle reports the environment it was built for — as the deploy workflow derives
-  // VITE_APP_ENV from the resolved environment (and meepzo-be's NODE_ENV names the file it
+  // VITE_APP_ENV from the resolved environment (and magnozy-be's NODE_ENV names the file it
   // reads). Filled in when the file leaves it out; a file or shell naming ANOTHER environment
   // is a mistake, refused before anything is built.
   const identity = processEnv[IDENTITY_VARIABLE];

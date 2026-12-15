@@ -11,7 +11,7 @@ fonts/brand. Craft is elevated inside those rails, never around them.
 ## 1. Point of view
 
 This product is a **quiet, neutral control surface.** It wears one look — the
-launch's Meepzo Aubergine Pastel (`meepzo-aubergine-pastel`) — in light or dark: aubergine
+launch's Magnozy Aubergine Pastel (`magnozy-aubergine-pastel`) — in light or dark: aubergine
 and content-first, so the chrome recedes and data and actions lead. The mode is the
 user's; the look is not (the Appearance studio that varied it is retired).
 
@@ -345,7 +345,7 @@ Motion is **subtle, fast, and purposeful** — it orients, it doesn't perform.
 The neutral foundation exists so the app could flex without breaking — and it
 did, through an Appearance studio and a Shuffle that rolled whole looks. Both are
 retired: the design has no theme studio, so the app wears one look,
-`meepzo-aubergine-pastel`, and the user picks only the mode (Light · Dark · System),
+`magnozy-aubergine-pastel`, and the user picks only the mode (Light · Dark · System),
 from the Account menu's pills or the Appearance drawer's Mode card. The drawer
 keeps the device's language, text direction, date-time and number preferences.
 

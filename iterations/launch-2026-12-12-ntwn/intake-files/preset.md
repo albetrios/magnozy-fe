@@ -1,8 +1,8 @@
-# Preset: meepzo Aubergine Pastel
+# Preset: magnozy Aubergine Pastel
 
-- Id: meepzo-aubergine-pastel
+- Id: magnozy-aubergine-pastel
 - Scope: accent-only
-- Rationale: meepzo is a friendly Instagram DM-automation tool for creators and small shops; a deep aubergine primary (`#2A1F4D`) gives calm, high-contrast actions while a pastel family (lilac, mint, butter, blush, sky) carries the playful, social tone of the product in tiles, tags and status chips. Bold grotesk headings and crisp ink borders keep busy lists of automations, conversations and contacts precise and scannable.
+- Rationale: magnozy is a friendly Instagram DM-automation tool for creators and small shops; a deep aubergine primary (`#2A1F4D`) gives calm, high-contrast actions while a pastel family (lilac, mint, butter, blush, sky) carries the playful, social tone of the product in tiles, tags and status chips. Bold grotesk headings and crisp ink borders keep busy lists of automations, conversations and contacts precise and scannable.
 
 ## Axes
 

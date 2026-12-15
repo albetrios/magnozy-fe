@@ -2,7 +2,7 @@
 name: fe-visual-regression
 description: The Playwright screenshot-baseline lane — when to add a snapshot, how to update baselines safely, the route × theme-axis matrix. Use when a visual test fails, or for snapshot and baseline work.
 trigger: tests/e2e/visual.e2e.test.ts, tests/e2e/*-snapshots/**
-triggerNote: Screenshot baselines (needs meepzo-be up; local-only lane)
+triggerNote: Screenshot baselines (needs magnozy-be up; local-only lane)
 ---
 
 # Visual regression (Playwright screenshot baselines)
@@ -20,7 +20,7 @@ extreme values are pinned as pixels.
   `*-chromium-linux.png` for a Linux machine or cloud container. Make a Linux set from a
   checkout whose `node_modules` is a real folder — a git worktree's symlinked one makes Vite
   refuse the font files (`/@fs/` 403), and the shots fall back to system fonts. The suite
-  needs meepzo-be on `:3000` (Playwright `global-setup` enforces it — env
+  needs magnozy-be on `:3000` (Playwright `global-setup` enforces it — env
   steps in `agent-os/skills/fe-playwright-e2e/SKILL.md`). CI never runs it; do not
   wire it into a workflow without a Docker-pinned runner and a fresh baseline set.
 - **Determinism is non-negotiable.** Every test inherits
@@ -38,7 +38,7 @@ extreme values are pinned as pixels.
 ## Commands
 
 ```bash
-pnpm test:visual          # run the lane (requires meepzo-be up)
+pnpm test:visual          # run the lane (requires magnozy-be up)
 pnpm test:visual:update   # re-record baselines — ONLY after reviewing diffs
 ```
 
@@ -67,7 +67,7 @@ each cell must earn its maintenance cost:
    its screens in that one page — Automations (the home, D69) at desktop 1440 and phone 375,
    Broadcasts, Audience, the Settings sheet, the workspace picker, the forbidden page
    (`automations-<desktop|phone>-<scheme>.png`, `<screen>-<scheme>.png`). One sign-up per
-   screen would spend meepzo-be's per-IP auth caps. Mask what is per run — the avatar
+   screen would spend magnozy-be's per-IP auth caps. Mask what is per run — the avatar
    (`user-menu-trigger`) and any `<time>`. States the local stack cannot reach for real
    (a paused workspace, a not-yet-onboarded user) are read from rewritten API answers
    (`readTeamOrganizationsAsPaused`, `readUserAsNeedingOnboarding`); record new PNGs on each
@@ -87,6 +87,6 @@ conventions stay `fe-playwright-e2e` (hybrid selectors); test ids come from
 
 ## Definition of done
 
-- `pnpm test:visual` green locally with meepzo-be up.
+- `pnpm test:visual` green locally with magnozy-be up.
 - New/updated PNGs reviewed and committed with the UI change.
 - New snapshot names follow `<route>-<variant>.png`; no budget raised.

@@ -13,7 +13,7 @@ export { echoedVerificationCode } from './e2e-verification-code.ts';
 
 const API = API_BASE_PATH;
 
-/** Public auth POST headers — resolved in global-setup from live meepzo-be captcha policy. */
+/** Public auth POST headers — resolved in global-setup from live magnozy-be captcha policy. */
 export function e2eAuthHeaders(): Record<string, string> {
   return loadCachedE2eAuthHeaders();
 }
@@ -29,7 +29,7 @@ export function requireDatabaseUrl(): string {
   const dbUrl = databaseUrl();
   if (!dbUrl) {
     throw new Error(
-      'DATABASE_URL (or E2E_DATABASE_URL) is required for email-code E2E — set it to meepzo-be Postgres (auth.mail_outbox).',
+      'DATABASE_URL (or E2E_DATABASE_URL) is required for email-code E2E — set it to magnozy-be Postgres (auth.mail_outbox).',
     );
   }
   return dbUrl;
@@ -129,7 +129,7 @@ export async function pollInvitationTokenFromMailOutbox(email: string): Promise<
 }
 
 /**
- * Creates a session via passwordless email send-code + login against meepzo-be on :3000.
+ * Creates a session via passwordless email send-code + login against magnozy-be on :3000.
  * Takes the code from the send-code echo when the backend provides one; otherwise
  * reads it from auth.mail_outbox, which needs DATABASE_URL. Returns the code it signed
  * in with: a running mail worker scrubs the outbox row once it is sent, so a caller

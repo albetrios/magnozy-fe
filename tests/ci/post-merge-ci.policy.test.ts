@@ -77,7 +77,7 @@ describe('post-merge CI policy (single trunk)', () => {
   it('persists a tracked ci-failure issue on post-merge failure (not just a run ::error)', () => {
     const notifyBlock = jobBlock(workflow, 'notify-failure');
     expect(notifyBlock).not.toBe('');
-    // widened perms + the ci-failure-issue action (a true copy of meepzo-be's): one labelled
+    // widened perms + the ci-failure-issue action (a true copy of magnozy-be's): one labelled
     // issue per title, repeats as comments, and the next green run closes it.
     expect(notifyBlock).toContain('issues: write');
     expect(notifyBlock).toContain('uses: ./.github/actions/ci-failure-issue');
@@ -89,7 +89,7 @@ describe('post-merge CI policy (single trunk)', () => {
 
   it('closes the ci-failure issue on a green run that skips release-please (an ordinary merge)', () => {
     // release-please runs on demand only; a close gated on its success never fired (#151 stayed
-    // open through three green deploys). Same shape as meepzo-be: no failure, no cancellation.
+    // open through three green deploys). Same shape as magnozy-be: no failure, no cancellation.
     // Compared without whitespace: an expression reads the same with or without spaces around
     // its operators, so a literal match let `result=='success'` through.
     const resolveBlock = jobBlock(workflow, 'resolve-success').replace(/\s+/g, '');

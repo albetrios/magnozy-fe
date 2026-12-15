@@ -4,7 +4,7 @@ import { apiClient } from '@/core/http/fetch-client.ts';
 import { parseListTolerant } from '@/lib/parse-list-tolerant.ts';
 
 /**
- * Server-side list query params — meepzo-be's `listSearchSortSchema` (search `q` +
+ * Server-side list query params — magnozy-be's `listSearchSortSchema` (search `q` +
  * `sort`/`order` + keyset cursor). Sent verbatim on the querystring; omit a key
  * to fall back to the server default (no filter, `created_at` ascending, first
  * page). Unlike {@link import('./fetch-all-pages.ts').fetchAllPages}, this fetches
@@ -33,11 +33,11 @@ export interface ListPage<T> {
   hasMore: boolean;
 }
 
-/** Default page size — mirrors meepzo-be's cursor DTO default. */
+/** Default page size — mirrors magnozy-be's cursor DTO default. */
 const DEFAULT_LIMIT = 25;
 
 /**
- * Fetch ONE page of a cursor-paginated meepzo-be list, forwarding server-side
+ * Fetch ONE page of a cursor-paginated magnozy-be list, forwarding server-side
  * `q`/`sort`/`order` and the keyset `after` cursor. Rows are parsed tolerantly
  * (a malformed row is dropped, not fatal); the forward cursor comes from
  * `meta.pagination.{next,has_more}`. Callers accumulate pages via

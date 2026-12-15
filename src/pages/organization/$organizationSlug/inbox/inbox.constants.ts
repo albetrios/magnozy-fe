@@ -181,7 +181,7 @@ export function inboxConversationTestId(id: string): string {
   return `inbox-convo-${id}`;
 }
 
-/** How often the inbox asks meepzo-be what changed (ms) while the tab is visible. */
+/** How often the inbox asks magnozy-be what changed (ms) while the tab is visible. */
 export const INBOX_CHANGES_POLL_MS = 15_000;
 
 /** The composer's tallest height (D37): 140px, then it scrolls. */

@@ -12,12 +12,12 @@
 src/lib/product-identity.ts
 
 # WebAuthn relying-party name asserted in a fixture. The real value is minted by
-# meepzo-be, not the frontend, so it tracks the backend's configured RP name and
+# magnozy-be, not the frontend, so it tracks the backend's configured RP name and
 # must not be rewritten by `pnpm rebrand`. See docs/getting-started/new-project.md
 # ("what a rebrand does not cover").
 src/shared/api/passkeys-api.test.ts
 
 # TOTP `otpauth://` issuer in a mocked MFA-enrolment response. Same reason as
-# above: the issuer is set by meepzo-be when it mints the URI, so the fixture
+# above: the issuer is set by magnozy-be when it mints the URI, so the fixture
 # mirrors the backend's value rather than this repo's product name.
 src/shared/components/SettingsModal/account/AccountSecurityPanel.test.tsx

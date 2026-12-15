@@ -28,7 +28,7 @@ const CODE_LENGTH = 6;
 
 /**
  * Change email (D57; md:settings-account.md:208): the new address and "Send code",
- * then the 6-digit code from the new inbox. meepzo-be confirms with a code, not a
+ * then the 6-digit code from the new inbox. magnozy-be confirms with a code, not a
  * link (`auth.routes.ts:580–620`), so the second step asks for it. Opening it shows
  * "Confirm it's you" first (prototype order, D54), then the new-address card; the
  * request still runs through `useStepUpGuard` in case that step-up has gone stale.

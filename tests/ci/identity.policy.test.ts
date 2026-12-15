@@ -44,8 +44,8 @@ import {
  *
  * Two failures already caught here, both of the same shape — a guard that looked
  * green while shipping stale branding:
- *   1. `setup.config.json` said `albetrios/meepzo-fe` while `catalog-info.yaml`
- *      said `core/meepzo-fe` — two identity sources disagreeing.
+ *   1. `setup.config.json` said `albetrios/magnozy-fe` while `catalog-info.yaml`
+ *      said `core/magnozy-fe` — two identity sources disagreeing.
  *   2. The locale transform covered `brand.name` but not `footerCopyright` or the
  *      onboarding question, leaving 22 stale user-visible strings after a rename.
  * The completeness invariant below is the generic answer to (2).
@@ -226,7 +226,7 @@ describe('product identity', () => {
       ]);
 
     it('reaches prose that no structural transform can anchor', () => {
-      // "meepzo-fe is trunk-based" has nothing to hook, so a rename must sweep text
+      // "magnozy-fe is trunk-based" has nothing to hook, so a rename must sweep text
       // files too. Without this pass a derived product keeps ~200 stale mentions.
       const plan = rename();
       expect(plan.length).toBeGreaterThan(100);
@@ -266,11 +266,11 @@ describe('product identity', () => {
       );
       expect(drift?.next).toContain('../zzslug-be');
       expect(drift?.next).toContain('ZZSLUG_BE_DIR');
-      expect(drift?.next).not.toContain('MEEPZO_BE_DIR');
+      expect(drift?.next).not.toContain('MAGNOZY_BE_DIR');
     });
 
     it('derives the backend env-var name from the backend slug', () => {
-      expect(backendDirEnvVar('meepzo-be')).toBe('MEEPZO_BE_DIR');
+      expect(backendDirEnvVar('magnozy-be')).toBe('MAGNOZY_BE_DIR');
       expect(backendDirEnvVar('acme-be')).toBe('ACME_BE_DIR');
     });
 

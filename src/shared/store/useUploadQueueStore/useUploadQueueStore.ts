@@ -209,7 +209,7 @@ async function runRow(id: string): Promise<void> {
  * it is mounted once by the app shell. That is also why the writes do not go through
  * `useAppMutation` — a component-scoped mutation dies with its component (house rule 10).
  * Rows hold view state only; the `File` and the caller's callback stay in a module map.
- * Uploads use meepzo-be's generic `organization-file` flow (`uploadFile`), at most
+ * Uploads use magnozy-be's generic `organization-file` flow (`uploadFile`), at most
  * {@link UPLOAD_CONCURRENCY} at a time. Screens call it through `useUploadQueue`, which
  * applies the size limit.
  */

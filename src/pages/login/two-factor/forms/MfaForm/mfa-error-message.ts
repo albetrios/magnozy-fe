@@ -5,7 +5,7 @@ import { mapFrontendError } from '@/shared/errors/map-frontend-error.ts';
 
 /**
  * The line under a refused second factor (two-factor.md): a wrong code or a wrong
- * recovery code in its own words, and meepzo-be's lockout (`429 mfa_locked`, 10
+ * recovery code in its own words, and magnozy-be's lockout (`429 mfa_locked`, 10
  * wrong codes in 15 minutes) with the minutes it names (D40). Anything else falls
  * back to the shared mapping.
  */

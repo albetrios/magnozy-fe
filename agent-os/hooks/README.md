@@ -1,9 +1,9 @@
 # `agent-os/hooks/`
 
-meepzo-fe's **own, self-contained** agent hook suite — Node scripts that
+magnozy-fe's **own, self-contained** agent hook suite — Node scripts that
 fire on Claude Code (and Cursor) events. Exposed at `.claude/hooks/` via symlink.
 Fully independent: nothing here reaches into a sibling repo's paths, commands,
-skills, or services — every gate, command, and skill reference is meepzo-fe's own.
+skills, or services — every gate, command, and skill reference is magnozy-fe's own.
 
 **One runtime.** Every hook is a Node `.mjs` script run as `node agent-os/hooks/<script>`;
 none needs bash or `jq`. The jobs every hook shares live once, in
@@ -33,7 +33,7 @@ Drift gate: `pnpm agent-os:generate:check`.
 
 | Hook                         | Event (Claude)                                                      | What it does                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                          |
 | ---------------------------- | ------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `fe-session-start.mjs`       | SessionStart · startup\|resume                                      | Verify/switch Node, install deps (web), launch the bring-up (web: `tooling/setup/agent/bootstrap.sh`, detached, once, as meepzo-be's hook launches its own — it leaves `pnpm dev` running on :5173; `Frontend:` banner line, log `/tmp/agent-stack/bootstrap-frontend.log`), scaffold default MCP pair, inject skill map (startup only; a resume gets the summary)                                                                                                                                                                                                                                                    |
+| `fe-session-start.mjs`       | SessionStart · startup\|resume                                      | Verify/switch Node, install deps (web), launch the bring-up (web: `tooling/setup/agent/bootstrap.sh`, detached, once, as magnozy-be's hook launches its own — it leaves `pnpm dev` running on :5173; `Frontend:` banner line, log `/tmp/agent-stack/bootstrap-frontend.log`), scaffold default MCP pair, inject skill map (startup only; a resume gets the summary)                                                                                                                                                                                                                                                   |
 | `fe-prompt-skill-router.mjs` | UserPromptSubmit                                                    | On a build/change prompt, inject the FE skill chain (conservative), and on a PR to drive ("babysit", "make it green", "fix CI") name `fe-pr-babysit`; a new prompt resets the once-per-turn reminders (`_fe-turn-once.mjs`)                                                                                                                                                                                                                                                                                                                                                                                           |
 | `fe-guard-edits.mjs`         | PreToolUse · Edit\|Write\|MultiEdit                                 | **Deny** `../` imports, direct `lucide-react`, raw palette classes, generated files                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                   |
 | `fe-guardrails.mjs`          | PreToolUse · Bash\|Read\|Grep\|Edit\|Write\|MultiEdit               | **Deny** reading or writing `.env*` (not `.env.example`), skipping the git hooks (`--no-verify`, `git commit -n`, `HUSKY=0`), destructive shell (`rm -rf`, force-push, fork bomb) + secret content (MultiEdit `edits[]` too); **fails closed** (an error, an unreadable payload or a rule module it cannot load blocks the call); warn on vendored paths and on a `git push` of auth, token, CSP, routeTree or guard changes while `/fe-pre-merge-review` has no clean record for HEAD (`pnpm agent-os:review-clean`; only pushes in this repository, `git -C` and `cd` followed; the warning fails open); never asks |
@@ -59,14 +59,14 @@ The file→skill map these hooks consult lives in
   (machine-local permission overrides — gitignored).
 - **Cursor**: `.cursor/hooks.json` → `agent-os/platforms/cursor/hooks.json` (generated).
 - **Codex**: `.codex/hooks.json` and `.codex/config.toml` → `agent-os/platforms/codex/` (generated).
-- **Claude Code, several repositories in one session**: a web session that holds meepzo-fe and
-  meepzo-be runs from their parent (`/home/user`) and takes hooks only from
+- **Claude Code, several repositories in one session**: a web session that holds magnozy-fe and
+  magnozy-be runs from their parent (`/home/user`) and takes hooks only from
   `/home/user/.claude/settings.json`. `pnpm agent-os:session-hooks`
   ([`tooling/agent-os/session-hooks.ts`](../../tooling/agent-os/session-hooks.ts), run by the cloud
   bootstrap's agent tools, `install-agent-tools.sh`) writes every repository's hooks there with absolute paths and
   `CLAUDE_PROJECT_DIR="<repository>"` in front of each command, and registers each repository's
   codegraph server at user level (`~/.claude.json`); it is a no-op in a single-repository checkout. Canary: the SessionStart context names the root the hooks ran from
-  (`meepzo-fe session ready (hooks from …)`), and each run adds a `fe-session-start` row to the
+  (`magnozy-fe session ready (hooks from …)`), and each run adds a `fe-session-start` row to the
   gitignored `agent-os/hooks/.telemetry.log`.
 
 To change wiring, edit `hooks.json` then run `pnpm agent-os:generate`.
@@ -75,7 +75,7 @@ To change wiring, edit `hooks.json` then run `pnpm agent-os:generate`.
 
 Every hook records one line per run — `timestamp,hook-id,event,fired|silent` — to the
 gitignored `agent-os/hooks/.telemetry.log` via the shared helper
-[`_fe-telemetry.mjs`](_fe-telemetry.mjs) (meepzo-be's `_be-telemetry.mjs`, same format).
+[`_fe-telemetry.mjs`](_fe-telemetry.mjs) (magnozy-be's `_be-telemetry.mjs`, same format).
 A run is **fired** when the hook actually acts (blocks or asks, adds context, warns, wakes the
 model); **silent** when it no-ops. A hook with more than two outcomes still writes only `fired`
 or `silent` and names the outcome in an optional 5th column (`fe-push-ci-watch`: `not-a-push`,
@@ -116,7 +116,7 @@ never fired across 50+ runs), with its top silent reasons, in the session briefi
   relative path against the root first). The secret and destructive-shell blocks cover every
   path. Pinned by `tests/ci/agent-hooks-repository-scope.policy.test.ts`.
 - **One rule set.** The destructive-shell patterns, the secret env paths and the edit rules
-  (`editRuleViolations`, R1–R4 — the shape of meepzo-be's `_be-guard-rules.mjs`) live once, in
+  (`editRuleViolations`, R1–R4 — the shape of magnozy-be's `_be-guard-rules.mjs`) live once, in
   `_fe-guard-rules.mjs`; the Claude guardrail (`fe-guardrails.mjs`), the edit guard
   (`fe-guard-edits.mjs`) and the Cursor mirror (`fe-cursor-shell-guard.mjs`) import it, so the
   platforms cannot drift apart.

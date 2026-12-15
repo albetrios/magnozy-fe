@@ -87,7 +87,7 @@ export const envSchemaBase = z.object({
   // the real value lives in GitHub repository secrets (gh secret set --repo).
   RELEASE_PLEASE_TOKEN: z.string().min(1).optional(),
   CONTEXT7_API_KEY: z.string().min(1).optional(),
-  // The hosted-deploy marker (meepzo-be's A-4): set by the deploy workflows only, never in a file.
+  // The hosted-deploy marker (magnozy-be's A-4): set by the deploy workflows only, never in a file.
   HOSTED_DEPLOYMENT: booleanString('false'),
 
   // --- Local tooling only (never bundled / never set in CI) ---
@@ -120,7 +120,7 @@ export const envFieldDescriptions: Readonly<Record<string, string>> = {
     'i18n build mode: single (inline one locale into JS) or multi (lazy JSON per locale).',
   BUILD_I18N_LOCALE: 'Primary i18n build locale, BCP-47 (e.g. en-US).',
   STORED_FILES_ORIGIN:
-    "Origin of meepzo-be's file store, its S3 bucket (e.g. https://<bucket>.s3.<region>.amazonaws.com). Build-time CSP only: uploads go to it (connect-src) and stored images load from it (img-src). Required in production; empty elsewhere allows any https://*.amazonaws.com bucket.",
+    "Origin of magnozy-be's file store, its S3 bucket (e.g. https://<bucket>.s3.<region>.amazonaws.com). Build-time CSP only: uploads go to it (connect-src) and stored images load from it (img-src). Required in production; empty elsewhere allows any https://*.amazonaws.com bucket.",
   VITE_APP_ENV:
     'Reported environment: local (default) | development | production. The env vocabulary, not the Vite mode; reported-only (Sentry/PostHog tag), never branched on.',
   VITE_APP_VERSION:
@@ -164,7 +164,7 @@ export const envFieldDescriptions: Readonly<Record<string, string>> = {
     'Auto-start Google OAuth on /login; requires VITE_AUTH_OAUTH_GOOGLE not false (default false).',
   VITE_AUTH_PASSKEY: 'Enable passkey/WebAuthn auth on /login (default true).',
   VITE_CAPTCHA_DISABLED:
-    '"true" disables the Turnstile CAPTCHA (local dev; pair with the meepzo-be test secret).',
+    '"true" disables the Turnstile CAPTCHA (local dev; pair with the magnozy-be test secret).',
   VITE_TURNSTILE_SITE_KEY:
     'Cloudflare Turnstile site key; required in production unless VITE_CAPTCHA_DISABLED is true.',
   VITE_DEBUG_LOGGING:
@@ -181,7 +181,7 @@ export const envFieldDescriptions: Readonly<Record<string, string>> = {
   NETLIFY_AUTH_TOKEN: 'Netlify CLI deploy token (CI only).',
   NETLIFY_SITE_ID: 'Netlify site ID (deploy target).',
   RELEASE_PLEASE_TOKEN:
-    'GitHub Actions PAT (environment secret on `development`) for release-please, dependabot-auto-merge, and the weekly PAT canary — all three jobs select `environment: development` to read it. Managed deploy secret on `development`: meepzo-infra (`pnpm setup:infra`) writes it into `.env.development` and `pnpm github:sync` pushes it; CI only — never bundled or read locally.',
+    'GitHub Actions PAT (environment secret on `development`) for release-please, dependabot-auto-merge, and the weekly PAT canary — all three jobs select `environment: development` to read it. Managed deploy secret on `development`: magnozy-infra (`pnpm setup:infra`) writes it into `.env.development` and `pnpm github:sync` pushes it; CI only — never bundled or read locally.',
   CONTEXT7_API_KEY:
     'Context7 docs-MCP API key; consumed by .mcp.json for the docs MCP (local tooling).',
   HOSTED_DEPLOYMENT:
@@ -209,7 +209,7 @@ export type DeployEnvironment = 'development' | 'production';
  * developer machine (`.env.local`) — validated by `validate:client-env` like the
  * others, but NOT a deploy target (no GitHub environment, absent from
  * `branchEnvironmentMap` and the environment-drift check). One `.env.<env>` file
- * per name (`.env.local` / `.env.development` / `.env.production`), mirroring meepzo-be.
+ * per name (`.env.local` / `.env.development` / `.env.production`), mirroring magnozy-be.
  */
 export type AppEnvironment = 'local' | DeployEnvironment;
 
@@ -437,12 +437,12 @@ export const envProfiles: Readonly<Record<AppEnvironment, EnvProfile>> = {
       VITE_VERSION_CHECK: 'false',
       // Multi-locale so Appearance → Language works locally; prod defaults single.
       BUILD_I18N_MODE: 'multi',
-      // Team-only deployment (D44): meepzo-be no longer sends the deployment flags on
+      // Team-only deployment (D44): magnozy-be no longer sends the deployment flags on
       // me/context, so the front end states the mode itself.
       VITE_TEAM_ORGANIZATIONS: 'true',
       VITE_PERSONAL_ORGANIZATIONS: 'false',
       // Turnstile on, with Cloudflare's public always-pass TEST site key — it pairs with
-      // meepzo-be's local test secret, so the real sign-in flow runs on localhost and in a
+      // magnozy-be's local test secret, so the real sign-in flow runs on localhost and in a
       // cloud session with no secret to hand over. Deploys use their own real key.
       VITE_CAPTCHA_DISABLED: 'false',
       VITE_TURNSTILE_SITE_KEY: '1x00000000000000000000AA',
@@ -534,7 +534,7 @@ export const envProfiles: Readonly<Record<AppEnvironment, EnvProfile>> = {
 };
 
 /**
- * The hosted-deploy marker, mirroring meepzo-be's `HOSTED_DEPLOYMENT` (A-4). Every workflow that
+ * The hosted-deploy marker, mirroring magnozy-be's `HOSTED_DEPLOYMENT` (A-4). Every workflow that
  * builds a hosted bundle — the governed Netlify deploy and the PR preview build — sets it `true`
  * for its client-env check and build; local machines and CI runners (the e2e and Lighthouse
  * builds) never do. It is never written in an env file.

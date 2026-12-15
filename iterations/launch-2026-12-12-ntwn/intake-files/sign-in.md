@@ -12,8 +12,8 @@
 
 | Region | Contains | Desktop | Mobile | Notes |
 | ------ | -------- | ------- | ------ | ----- |
-| Brand panel (`aside`, aria-label "What meepzo does") | Logo, headline, scene carousel, carousel controls, 4 feature rows, trust line | Left. `flex:0 0 46%`, max-width 720px, margin 16px 0 16px 16px, radius 32px, bg #1E1730, text #fff, padding 36px 40px, full height minus 32px | Hidden (`display:none` below 900px) | Logo in the panel; the form column's logo is `visibility:hidden` at ≥ 900px so it is not shown twice |
-| Form column top bar | Logo (34×34 tile, radius 11px, gradient #CDBDFF→#FFC2D4, rotate −5deg, Lucide `zap` 18px; wordmark "meepzo" Bricolage 800 21px, letter-spacing −.03em) left; theme toggle right | Padding 20px 24px 0. Logo hidden (panel shows it) | Logo visible | Theme toggle: pill bg var(--line2), border 1px var(--line), radius 20px, padding 4px, gap 2px; two 32×32 buttons (radius 10px). Active: bg var(--card), color var(--ink), shadow 0 1px 3px rgba(0,0,0,.15). Inactive: transparent, color var(--faint). Tooltips "Light mode" / "Dark mode" |
+| Brand panel (`aside`, aria-label "What magnozy does") | Logo, headline, scene carousel, carousel controls, 4 feature rows, trust line | Left. `flex:0 0 46%`, max-width 720px, margin 16px 0 16px 16px, radius 32px, bg #1E1730, text #fff, padding 36px 40px, full height minus 32px | Hidden (`display:none` below 900px) | Logo in the panel; the form column's logo is `visibility:hidden` at ≥ 900px so it is not shown twice |
+| Form column top bar | Logo (34×34 tile, radius 11px, gradient #CDBDFF→#FFC2D4, rotate −5deg, Lucide `zap` 18px; wordmark "magnozy" Bricolage 800 21px, letter-spacing −.03em) left; theme toggle right | Padding 20px 24px 0. Logo hidden (panel shows it) | Logo visible | Theme toggle: pill bg var(--line2), border 1px var(--line), radius 20px, padding 4px, gap 2px; two 32×32 buttons (radius 10px). Active: bg var(--card), color var(--ink), shadow 0 1px 3px rgba(0,0,0,.15). Inactive: transparent, color var(--faint). Tooltips "Light mode" / "Dark mode" |
 | Form column body | One of three steps: Email, Code, Signing-in | Centered vertically and horizontally, padding 24px 24px 48px, column width 100% max 410px | Same, full width minus 48px | Steps swap in place with `fw-rise` 350ms |
 | Legal dialog | Terms or Privacy text | Centered dialog | Bottom sheet | Opens from footer links |
 
@@ -22,11 +22,11 @@
 | Element | Spec |
 | ------- | ---- |
 | Headline (h2) | "Every comment, story and DM, answered." Bricolage 800, clamp(32px, 3.3vw, 48px), line-height 1.06, letter-spacing −.04em, #fff. Words wrapped in highlight marks: "comment" bg #CDBDFF, "story" bg #FFC2D4 rotated 1.2deg, "DM" bg #B4EBCB (mark text #1E1730). |
-| Scene stage | `role="group"`, aria-roledescription "carousel", aria-label "What meepzo does". Scenes absolutely stacked. |
-| Scene anatomy | Trigger chip (DM Mono caps, Lucide icon 14px + label) → "them" bubble (max-width 78%, padding 8px 16px, radius 20px 20px 20px 6px, Bricolage 600 18px) → "meepzo replies" bubble (right-aligned, max 82%, padding 12px 16px, radius 20px 20px 6px 20px, bg #fff, text #1E1730, 14px/500; eyebrow "meepzo replies"; optional product row; optional button chip bg #FFE58A) → optional "got" chip. |
+| Scene stage | `role="group"`, aria-roledescription "carousel", aria-label "What magnozy does". Scenes absolutely stacked. |
+| Scene anatomy | Trigger chip (DM Mono caps, Lucide icon 14px + label) → "them" bubble (max-width 78%, padding 8px 16px, radius 20px 20px 20px 6px, Bricolage 600 18px) → "magnozy replies" bubble (right-aligned, max 82%, padding 12px 16px, radius 20px 20px 6px 20px, bg #fff, text #1E1730, 14px/500; eyebrow "magnozy replies"; optional product row; optional button chip bg #FFE58A) → optional "got" chip. |
 | Controls | 4 dot buttons (24×24 hit area; inner dot 8×8 rgba(255,255,255,.38); active dot 20×8 #CDBDFF; width/bg transition 250ms) + pause/play icon button. |
 | Features (`ul`, 2×2 grid) | Tile 32×32 radius 10px + text 14px/600: clock #CDBDFF "Replies in seconds, 24/7"; mail #FFE58A "Collect emails & phones"; inbox #B4EBCB "Shared team inbox"; heart #FFC2D4 "Feels human: reply like a person". |
-| Trust line | Instagram glyph 16px + DM Mono 11px "Official Meta API · meepzo never sees your Instagram password · Disconnect anytime". |
+| Trust line | Instagram glyph 16px + DM Mono 11px "Official Meta API · magnozy never sees your Instagram password · Disconnect anytime". |
 
 ## Data display
 
@@ -86,7 +86,7 @@ Code box style: flex 1, height 60px, radius 15px, Bricolage 800 26px, centred. E
 | Multi-step | no |
 | Initial focus | Close button; Tab is trapped between first and last focusable; focus returns to the link on close |
 
-Terms body: "Using meepzo." You use meepzo to answer comments, story replies and DMs on Instagram accounts you manage. / "Your content." Messages and contacts stay yours. You can export or delete them at any time. / "Fair use." Follow Instagram's rules. We may pause automations that send spam.
+Terms body: "Using magnozy." You use magnozy to answer comments, story replies and DMs on Instagram accounts you manage. / "Your content." Messages and contacts stay yours. You can export or delete them at any time. / "Fair use." Follow Instagram's rules. We may pause automations that send spam.
 Privacy body: "What we keep." Your email, your workspace, and the conversations your automations handle. / "What we never see." Your Instagram or Meta password. You log in with Meta directly. / "Your choice." Disconnect an account or delete your data from Settings whenever you like.
 
 ## Multi-step flow
@@ -163,7 +163,7 @@ Reduced-motion: carousel starts paused; all animations and transitions shortened
 
 | Key | Exact string |
 | --- | ------------ |
-| title | Welcome to meepzo |
+| title | Welcome to magnozy |
 | subtitle | Sign in, or create your account in a minute. No password needed. |
 | google | Continue with Google |
 | passkey | Continue with a passkey |

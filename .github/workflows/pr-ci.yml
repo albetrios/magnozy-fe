@@ -1,11 +1,11 @@
 name: PR CI
 
-# Fast merge gate (~3–5 min target). Mirrors meepzo-be pr-ci.yml shape: path-filtered
+# Fast merge gate (~3–5 min target). Mirrors magnozy-be pr-ci.yml shape: path-filtered
 # parallel lanes, a reusable Vitest workflow, security scans, and a single
 # aggregate `quality-gate` required check (branch protection: .github/rulesets/).
-# Playwright E2E needs a live meepzo-be: no PR lane — e2e-backend.yml runs it on main and nightly.
+# Playwright E2E needs a live magnozy-be: no PR lane — e2e-backend.yml runs it on main and nightly.
 #
-# Frontend-specific lanes replace meepzo-be's domain/OpenAPI/Postgres/RLS/Docker gates.
+# Frontend-specific lanes replace magnozy-be's domain/OpenAPI/Postgres/RLS/Docker gates.
 # Post-merge deploy/release/SBOM: post-merge-ci.yml (Netlify, not Railway).
 
 on:
@@ -387,7 +387,7 @@ jobs:
       # An advisory with a published fix is fixed (an `overrides` entry in
       # pnpm-workspace.yaml, or a bump). One with NO fixed version is accepted in
       # `auditConfig.ignoreGhsas` there — one entry per GHSA, with its Package:,
-      # Path:, No fix: and Remove when: comment — the same rule as meepzo-be.
+      # Path:, No fix: and Remove when: comment — the same rule as magnozy-be.
       # `bulk-audit.mjs` reads that list (the one `pnpm audit` honours): it still
       # reports each accepted advisory, and fails once a fix is published for it,
       # so an acceptance cannot outlive its reason.
@@ -586,7 +586,7 @@ jobs:
       - name: Run actionlint
         uses: rhysd/actionlint@914e7df21a07ef503a81201c76d2b11c789d3fca # v1.7.12
 
-  # Workflow injection scan (meepzo-be's lane): template injection (a `${{ }}` expanded into a
+  # Workflow injection scan (magnozy-be's lane): template injection (a `${{ }}` expanded into a
   # script), dangerous triggers, GITHUB_ENV writes, broad permissions, and unpinned actions in the
   # workflows AND the composite actions (tests/ci/github-actions-hardening covers the workflows
   # only). High findings fail the job; a meant one carries `# zizmor: ignore[<audit>]` with its
@@ -607,7 +607,7 @@ jobs:
         with:
           python-version: '3.11'
 
-      # CI-only, so the pin lives here (1.30.1, released 2026-09-09, as meepzo-be); bump it by hand.
+      # CI-only, so the pin lives here (1.30.1, released 2026-09-09, as magnozy-be); bump it by hand.
       - name: Install zizmor
         run: pip install "zizmor==1.30.1"
 
@@ -616,7 +616,7 @@ jobs:
 
   iteration-freeze:
     name: Iteration freeze
-    # Merge-time half of the iteration lifecycle (meepzo-be's lane): every iteration this PR changes
+    # Merge-time half of the iteration lifecycle (magnozy-be's lane): every iteration this PR changes
     # merges frozen, and a merged frozen iteration takes no edit but a hash-keeping --compact
     # (tooling/iterations/iteration-freeze.mjs). Skipped — a pass — when no iteration changed; an
     # iteration-only PR counts as docs-only, and this lane runs anyway.
@@ -660,7 +660,7 @@ jobs:
     # Advisory, NOT in the Quality gate: starts with the run, watches its lanes, and the moment one
     # fails posts a red `Early failure alert` commit status on the PR head (the lane's name and a
     # link). Every lane still runs to the end, and `Quality gate` still decides the merge
-    # (tooling/ci/early-failure-alert.mjs, the same script as meepzo-be). Posts nothing when every
+    # (tooling/ci/early-failure-alert.mjs, the same script as magnozy-be). Posts nothing when every
     # lane passes; `Quality gate` clears a red alert an earlier attempt left once every lane passes.
     runs-on: ubuntu-latest
     timeout-minutes: 45

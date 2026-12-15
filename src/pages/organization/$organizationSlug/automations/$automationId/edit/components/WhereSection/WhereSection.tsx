@@ -25,7 +25,7 @@ export interface WhereSectionProps {
 
 /**
  * "Someone comments on" (post comments): Any post / Next post / Date range / One post tiles,
- * the post range or the post picker (a frontend fixture until meepzo-be serves the media
+ * the post range or the post picker (a frontend fixture until magnozy-be serves the media
  * library — its ID can still be pasted). "Hide their comment once the DM is sent" sits after the
  * keywords, in its own card (KeywordsSection).
  */

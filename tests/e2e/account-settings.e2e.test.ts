@@ -22,7 +22,7 @@ test.describe('Account settings', () => {
   test.beforeEach(async ({ page }) => {
     test.skip(
       !(await verifyDatabaseConnection()),
-      'DATABASE_URL must reach meepzo-be Postgres (mail_outbox)',
+      'DATABASE_URL must reach magnozy-be Postgres (mail_outbox)',
     );
     await registerNewUserAndGoToDashboard(page);
   });
@@ -57,7 +57,7 @@ test.describe('Account settings', () => {
       // The hero follows the saved name.
       await expect(page.getByTestId('profile-hero')).toContainText(name);
 
-      // A cold load reads the profile back from meepzo-be.
+      // A cold load reads the profile back from magnozy-be.
       await page.reload();
       await expect(page.getByTestId('profile-name')).toHaveValue(name, {
         timeout: 30000,
@@ -159,7 +159,7 @@ test.describe('Account settings — search', () => {
   }) => {
     test.skip(
       !(await verifyDatabaseConnection()),
-      'DATABASE_URL must reach meepzo-be Postgres (mail_outbox)',
+      'DATABASE_URL must reach magnozy-be Postgres (mail_outbox)',
     );
     await registerNewUserAndGoToDashboard(page);
     await openSettingsHash(page, 'account', 'profile');
@@ -199,7 +199,7 @@ test.describe('Account settings — profile identity', () => {
   }) => {
     test.skip(
       !(await verifyDatabaseConnection()),
-      'DATABASE_URL must reach meepzo-be Postgres (mail_outbox)',
+      'DATABASE_URL must reach magnozy-be Postgres (mail_outbox)',
     );
     const { email } = await authenticateViaEmailCodeAndLand(page);
 

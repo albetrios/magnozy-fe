@@ -1,10 +1,10 @@
 #!/usr/bin/env node
-// Claude Code PreToolUse hook (Edit | Write | MultiEdit) for meepzo-fe.
+// Claude Code PreToolUse hook (Edit | Write | MultiEdit) for magnozy-fe.
 //
 // BLOCKS edits that introduce a hard-rule violation documented in CLAUDE.md and already enforced
 // by ESLint / validators / CI — moving enforcement left from "you find out at lint/CI" to an
 // instant denial at the keystroke. The rules (R1 generated file, R2 `../` import under src/, R3
-// direct lucide-react import, R4 raw palette class) live in _fe-guard-rules.mjs, as meepzo-be's
+// direct lucide-react import, R4 raw palette class) live in _fe-guard-rules.mjs, as magnozy-be's
 // edit rules live in its _be-guard-rules.mjs.
 //
 // Judges only files in this repository: a session that holds several repositories runs every

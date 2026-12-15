@@ -11,7 +11,7 @@ export const changeEmailSchema = z.object({
 });
 
 /**
- * Ask to move the sign-in address (meepzo-be `POST /auth/me/email-change`,
+ * Ask to move the sign-in address (magnozy-be `POST /auth/me/email-change`,
  * auth.routes.ts:580): a 6-digit code goes to the new address. Needs a strong recent
  * step-up — the caller runs it through `useStepUpGuard`.
  */

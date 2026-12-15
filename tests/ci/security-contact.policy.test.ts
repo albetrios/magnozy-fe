@@ -15,7 +15,7 @@ import {
  * SECURITY.md gives. An address on a name reserved for documentation (RFC 2606 / RFC 6761)
  * reaches nobody, so a report sent there is lost. The address is `project.securityContact` in
  * tooling/setup/setup.config.json; the files are derived from it (`pnpm identity:sync`).
- * meepzo-be pins the same contract in src/tests/unit/ci/security-contact.policy.unit.test.ts.
+ * magnozy-be pins the same contract in src/tests/unit/ci/security-contact.policy.unit.test.ts.
  */
 const CONTACT_FILES = ['SECURITY.md', 'CODE_OF_CONDUCT.md'];
 /** Every `local@domain` token in a Markdown file, without the punctuation that ends a sentence. */

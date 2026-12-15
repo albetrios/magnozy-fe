@@ -101,7 +101,7 @@ export const DEFAULT_SETTINGS: SettingsSectionRef = {
  * **personal** workspace keeps hiding the team-management sections (D61) but keeps
  * Billing and API keys: both were "You" sections before the launch moved them to the
  * workspace scope (D22), and a personal workspace still has a plan and keys of its own
- * (meepzo-be's subscription and api-key routes are organization-scope `both`).
+ * (magnozy-be's subscription and api-key routes are organization-scope `both`).
  *
  * Permission gating (settings-permissions.ts) still applies on top.
  */

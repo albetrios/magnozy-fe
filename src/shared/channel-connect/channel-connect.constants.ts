@@ -3,10 +3,10 @@ import { I18N_NAMESPACES } from '@/lib/i18n/namespaces.ts';
 /** The connect sheet's copy (`connect.json`, registered by the lead). */
 export const CONNECT_NS = I18N_NAMESPACES.connect;
 
-/** The provider meepzo-be connects Instagram through (`CHANNEL_CONNECTION_PROVIDERS`). */
+/** The provider magnozy-be connects Instagram through (`CHANNEL_CONNECTION_PROVIDERS`). */
 export const CONNECT_PROVIDER = 'meta';
 
-/** meepzo-be adds at most this many accounts per pick (`CHANNEL_ACCOUNT_PICK_MAX`). */
+/** magnozy-be adds at most this many accounts per pick (`CHANNEL_ACCOUNT_PICK_MAX`). */
 export const PICK_MAX = 10;
 
 /**
@@ -41,7 +41,7 @@ export const CONNECT_TEST_IDS = {
 export const CONNECT_KEYS = {
   aria: 'aria',
   close: 'close',
-  /** Meta's answer opened in a browser that is not signed in to meepzo (connect-instagram.md:96). */
+  /** Meta's answer opened in a browser that is not signed in to magnozy (connect-instagram.md:96). */
   otherBrowser: {
     title: 'otherBrowser.title',
     body: 'otherBrowser.body',

@@ -17,7 +17,7 @@ Use this skill when the user's request is **vague**, **feature-sized**, or **mul
 
 ## Reference documents
 
-- **Format spec + template:** `docs/getting-started/requirement-format.md` (in repo: `meepzo-fe/docs/getting-started/requirement-format.md`)
+- **Format spec + template:** `docs/getting-started/requirement-format.md` (in repo: `magnozy-fe/docs/getting-started/requirement-format.md`)
 - **Filled example:** `docs/getting-started/requirements/sample-requirement.md`
 
 When asking the user for requirements, point them to `docs/getting-started/requirement-format.md` and `docs/getting-started/requirements/sample-requirement.md`.

@@ -3,10 +3,10 @@ name: fe-pre-pr-sweep
 description: Catch what PR review finds — half-converted sweeps, incomplete deletions, ungated races, eager dynamic imports, stale artifacts, drifted PR bodies. Use before pushing or opening a pull request.
 ---
 
-# Pre-PR sweep (meepzo-fe)
+# Pre-PR sweep (magnozy-fe)
 
 Every item below is a defect class that **survived local gates and was caught by a
-human reviewer** on a real meepzo-fe PR. They are cheap to find deliberately and
+human reviewer** on a real magnozy-fe PR. They are cheap to find deliberately and
 expensive to find in review. Run this after implementation, before opening the PR.
 
 This is a **detection checklist**: each item is a symptom plus the command that

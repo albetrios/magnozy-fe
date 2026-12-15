@@ -31,7 +31,7 @@ const YOUR_PLAN_KEYS = BILLING_PLAN_KEYS.yourPlan;
 
 /**
  * "9 of 15 seats used" (or "9 seats used · no limit"), from the subscription's own counts;
- * `null` when meepzo-be sends none.
+ * `null` when magnozy-be sends none.
  */
 function seatsUsedLabel(
   subscription: BillingSubscription,

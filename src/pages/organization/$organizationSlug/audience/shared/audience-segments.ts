@@ -36,7 +36,7 @@ export interface AudienceSegment {
   rules: AudienceRule[];
 }
 
-/** meepzo-be's lookback for a `first_seen_within_days` window. */
+/** magnozy-be's lookback for a `first_seen_within_days` window. */
 const LOOKBACK_MAX_DAYS = 365;
 
 /** The days a rule whose condition carries none comes back with (the design's default). */
@@ -425,7 +425,7 @@ export async function deleteAudienceSegment(id: string): Promise<void> {
 
 /**
  * How many people a saved segment holds (`POST /app/segments/audience-count`).
- * A count past meepzo-be's two seconds answers `is_counting` — ask again with
+ * A count past magnozy-be's two seconds answers `is_counting` — ask again with
  * a fresh key.
  */
 export async function countAudienceSegment(

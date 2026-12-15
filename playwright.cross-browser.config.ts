@@ -2,7 +2,7 @@ import { defineConfig, devices } from '@playwright/test';
 
 /**
  * Cross-browser smoke against the production build (preview).
- * Does not require meepzo-be — static shell + version-check UX only.
+ * Does not require magnozy-be — static shell + version-check UX only.
  *
  *   pnpm build && pnpm preview --port 4173 --strictPort
  *   pnpm test:cross-browser

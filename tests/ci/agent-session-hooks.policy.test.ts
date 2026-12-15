@@ -15,7 +15,7 @@ import { afterEach, describe, expect, it } from 'vitest';
 
 // A session that holds both repos takes its hooks from the parent directory's
 // .claude/settings.json; tooling/agent-os/session-hooks.ts writes every repo's hooks there.
-// Mirrors meepzo-be src/tests/unit/tooling/agent-session-hooks.unit.test.ts.
+// Mirrors magnozy-be src/tests/unit/tooling/agent-session-hooks.unit.test.ts.
 
 const SCRIPT = join(process.cwd(), 'tooling', 'agent-os', 'session-hooks.ts');
 const TSX = join(process.cwd(), 'node_modules', '.bin', 'tsx');
@@ -69,7 +69,7 @@ const commandsOf = (settings: Settings) =>
     groups.flatMap((group) => group.hooks.map((hook) => hook.command)),
   );
 
-// The other repository of the session (meepzo-be's names): it still runs a bash hook, so the
+// The other repository of the session (magnozy-be's names): it still runs a bash hook, so the
 // script keeps replacing `bash` commands as well as `node` ones.
 const OTHER_SETTINGS = JSON.stringify({
   permissions: { allow: ['Bash(pnpm test*)'] },
@@ -102,7 +102,7 @@ const REAL_MCP = readFileSync(join(process.cwd(), '.mcp.default.json'), 'utf8');
 const REAL_ENVIRONMENT =
   (JSON.parse(REAL_SETTINGS) as { env?: Record<string, string> }).env ?? {};
 
-/** The other repository's servers, as meepzo-be declares them: codegraph from the PATH. */
+/** The other repository's servers, as magnozy-be declares them: codegraph from the PATH. */
 const OTHER_MCP = JSON.stringify({
   mcpServers: {
     'be-codegraph': { type: 'stdio', command: 'codegraph', args: ['serve', '--mcp'] },

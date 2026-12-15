@@ -6,7 +6,7 @@ import {
 } from '@/tests/utils/e2e-verification-code.ts';
 
 // Every browser spec signs in through `createSessionViaEmailCode`, and that now
-// takes the code from meepzo-be's `send-code` echo before it falls back to polling
+// takes the code from magnozy-be's `send-code` echo before it falls back to polling
 // `auth.mail_outbox`. The echo path is what runs locally, so the FALLBACK half —
 // "no echo → null → go and poll" — is the one no local E2E run can exercise. A
 // helper that threw there, or returned `''`, would red the whole suite on the
@@ -14,7 +14,7 @@ import {
 const respond = (body: unknown) => ({ json: () => Promise.resolve(body) });
 
 describe('E2E sign-in code: echo first, outbox as the fallback', () => {
-  it('returns the code meepzo-be echoes in its local/TEST mode', async () => {
+  it('returns the code magnozy-be echoes in its local/TEST mode', async () => {
     const response = respond({
       data: {
         message: 'sent',
@@ -46,10 +46,10 @@ describe('E2E sign-in code: echo first, outbox as the fallback', () => {
   });
 });
 
-// The invite journeys take the accept token the same way: meepzo-be's add-member
+// The invite journeys take the accept token the same way: magnozy-be's add-member
 // echo first, the emailed link in `auth.mail_outbox` as the fallback.
 describe('E2E invitation token: echo first, outbox as the fallback', () => {
-  it('returns the token meepzo-be echoes on the add-member answer', async () => {
+  it('returns the token magnozy-be echoes on the add-member answer', async () => {
     const response = respond({
       data: {
         results: [

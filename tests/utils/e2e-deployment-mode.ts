@@ -68,9 +68,9 @@ export interface ProbedDeployment {
 }
 
 /**
- * Resolve deployment mode from a live meepzo-be session (via me/context).
+ * Resolve deployment mode from a live magnozy-be session (via me/context).
  *
- * meepzo-be stopped sending the deployment flags on me/context (`user.capabilities`
+ * magnozy-be stopped sending the deployment flags on me/context (`user.capabilities`
  * went in 2026-10), so the wire alone now always reads as the defaults. Without
  * them the probe reads the deployment from what it did to this fresh account: it
  * got a personal workspace only if the deployment has them. Team organizations
@@ -99,7 +99,7 @@ export async function probeLiveDeployment(
   };
 }
 
-/** Skip the current test when the live meepzo-be deployment is not the required mode. */
+/** Skip the current test when the live magnozy-be deployment is not the required mode. */
 export function skipUnlessDeploymentMode(
   live: ProbedDeployment | null,
   required: DeploymentMode,
@@ -107,7 +107,7 @@ export function skipUnlessDeploymentMode(
   if (!live) {
     test.skip(
       true,
-      'could not probe live deployment mode (DATABASE_URL / meepzo-be required)',
+      'could not probe live deployment mode (DATABASE_URL / magnozy-be required)',
     );
     return;
   }

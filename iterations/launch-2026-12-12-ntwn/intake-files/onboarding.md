@@ -12,7 +12,7 @@
 
 | Region | Contains | Desktop | Mobile | Notes |
 | ------ | -------- | ------- | ------ | ----- |
-| Brand panel (aria-label "Setup progress") | Headline, 4-step track, "What meepzo can do with access" card (step 1) or "Your setup so far" card (steps 2–4), trust line | Left, 46% (max 720px), bg #1E1730, radius 32px, padding 36px 40px; body margin-top 56px | Hidden < 900px | Headline "Let's get you live in 2 minutes" ("live" marked #FFE58A), clamp(28px, 2.6vw, 38px) |
+| Brand panel (aria-label "Setup progress") | Headline, 4-step track, "What magnozy can do with access" card (step 1) or "Your setup so far" card (steps 2–4), trust line | Left, 46% (max 720px), bg #1E1730, radius 32px, padding 36px 40px; body margin-top 56px | Hidden < 900px | Headline "Let's get you live in 2 minutes" ("live" marked #FFE58A), clamp(28px, 2.6vw, 38px) |
 | Top bar | Logo + step band "Step N of 4 · {label}" (below logo, shown < 900px), theme toggle | padding 20px 24px 0 | Logo + band visible | — |
 | Onboarding card | Progress bar, header row (Back, kicker, Skip), scrolling body, sticky action bar | Centred, max-width 460px, height min(640px, 100dvh − 150px), min-height 520px, bg var(--card), border 1px var(--line), radius 28px, shadow 0 24px 60px var(--shadow), overflow hidden | Height 100dvh − 120px, radius 24px; action bar sticky at the bottom with top border var(--line2) and safe-area padding | Same size on every step |
 | Progress bar (`role="progressbar"`, aria-label "Setup progress", 0–4) | 4px track var(--line2); fill var(--grad) width (track+1)×25%, radius 0 4px 4px 0 | width transition 350ms | Same | Account creation counts as step 1 done, so first screen shows 50% |
@@ -22,7 +22,7 @@
 ### Brand panel track
 
 Steps: "Create account" (`user`), "Connect Instagram" (`instagram`), "Choose your goal" (`target`), "First automation live" (`zap`). State per step: done (Lucide `check`, sub "Done"), current (sub "Now", or "Now · workspace first" on the workspace step, `aria-current="step"`), next (no sub). Current index: card step 1 → 2nd item; steps 2–3 → 3rd item; step 4 → 4th item.
-Access card (step 1): "What meepzo can do with access" — ✓ "Read comments and DMs to reply", ✓ "Send the replies you set up", ✗ "Never posts on your feed", ✗ "Never sees your password" (screen-reader prefixes "Can: " / "Can't: "). Footer "Needs a Professional (Business or Creator) Instagram account." + link "How to switch" (aria-expanded) revealing ordered list: "In the Instagram app, open your profile and tap the menu." / "Tap Account type and tools, then Switch to professional account." / "Pick Creator or Business, then come back and connect."
+Access card (step 1): "What magnozy can do with access" — ✓ "Read comments and DMs to reply", ✓ "Send the replies you set up", ✗ "Never posts on your feed", ✗ "Never sees your password" (screen-reader prefixes "Can: " / "Can't: "). Footer "Needs a Professional (Business or Creator) Instagram account." + link "How to switch" (aria-expanded) revealing ordered list: "In the Instagram app, open your profile and tap the menu." / "Tap Account type and tools, then Switch to professional account." / "Pick Creator or Business, then come back and connect."
 Setup card (steps 2–4): "Your setup so far" — avatar 44px (connected account bg + initials, or gradient #CDBDFF→#FFC2D4 with first initial) + handle ("Instagram not connected" if skipped) + sub ("Connected" / "{n} accounts connected" / "Connect it any time from the top bar"); line "Workspace: {name}" (Lucide `building`; "not named yet" before step 2) on steps 1–3; goal chip (h28, radius 14px, goal colour) after a goal is picked; on step 4 a mini automation preview (trigger chip, "them" bubble #CDBDFF, reply bubble).
 
 ## Data display
@@ -48,7 +48,7 @@ Primitive: cards (goal options) — see step 3.
 | 2 | Why do I need this? | link (aria-expanded) | "Why do I need this?" | — | Reveals paragraph | — | — |
 | 3 | Use a different account | link | "Use a different account" | — | Toast "On Instagram's login page, tap “Switch accounts” to pick another one" then starts connect | — | — |
 
-Content: Instagram tile 58×58 (white, 1.5px var(--hard) border, rotate −6deg) → h1 "Connect your Instagram, {firstName}" (Bricolage 800, clamp(26px, 4vw, 32px)) → body → 3 promises (tile 30×30): `lock` #CDBDFF "We never post or DM without an automation you switched on"; `eye` #B4EBCB "You choose which accounts meepzo can see"; `clock` #FFE58A "About a minute on Instagram, then straight back here" → permissions box "Instagram will ask you to let meepzo": "See the Instagram accounts in this portfolio", "Read and reply to messages and story replies", "Read and reply to comments on your posts" → CTA (min-height 52px, bg #FFE58A, 1.5px var(--hard) border, radius 14px, shadow 2px 2px 0 var(--hard)). While redirecting: spinner + "Taking you to Instagram…" (aria-disabled true).
+Content: Instagram tile 58×58 (white, 1.5px var(--hard) border, rotate −6deg) → h1 "Connect your Instagram, {firstName}" (Bricolage 800, clamp(26px, 4vw, 32px)) → body → 3 promises (tile 30×30): `lock` #CDBDFF "We never post or DM without an automation you switched on"; `eye` #B4EBCB "You choose which accounts magnozy can see"; `clock` #FFE58A "About a minute on Instagram, then straight back here" → permissions box "Instagram will ask you to let magnozy": "See the Instagram accounts in this portfolio", "Read and reply to messages and story replies", "Read and reply to comments on your posts" → CTA (min-height 52px, bg #FFE58A, 1.5px var(--hard) border, radius 14px, shadow 2px 2px 0 var(--hard)). While redirecting: spinner + "Taking you to Instagram…" (aria-disabled true).
 Connecting runs the Connect Instagram flow inline in this card (see connect-instagram.md; inline variant: "Back" instead of "Back to accounts", "Continue" instead of build button, auto-continue after 1500ms when exactly the early-shared account was added, cancelled by hovering/focusing the result).
 "Skip for now" → step 2 with workspace "{firstName}'s workspace".
 
@@ -192,16 +192,16 @@ Reduced-motion: card/step animations off; confetti replaced by a single 48px "�
 | band | Step {n} of 4 · {label} |
 | skip | Skip for now |
 | h1Connect | Connect your Instagram, {firstName} |
-| bodyConnect | meepzo answers comments, story replies and DMs for a professional Instagram account. You'll go to Instagram to log in, then come straight back here to choose which accounts to connect. |
-| permsHead | Instagram will ask you to let meepzo |
+| bodyConnect | magnozy answers comments, story replies and DMs for a professional Instagram account. You'll go to Instagram to log in, then come straight back here to choose which accounts to connect. |
+| permsHead | Instagram will ask you to let magnozy |
 | cta | Continue to Instagram |
 | ctaBusy | Taking you to Instagram… |
 | why | Why do I need this? |
-| whyBody | meepzo replies from your Instagram account, so Instagram asks for your OK first. On Instagram you pick the account and what meepzo may do, then come straight back here. Disconnect any time in Settings. |
+| whyBody | magnozy replies from your Instagram account, so Instagram asks for your OK first. On Instagram you pick the account and what magnozy may do, then come straight back here. Disconnect any time in Settings. |
 | other | Use a different account |
 | h1Ws | Your workspace: {name} |
 | continue | Continue |
-| h1Goal | What should meepzo do first? |
+| h1Goal | What should magnozy do first? |
 | goalSub | Pick one and we'll set up your first automation for it. You can add more later. |
 | goalToast | Pick a goal, or use Skip |
 | h1First | Your first automation is ready |
@@ -210,7 +210,7 @@ Reduced-motion: card/step animations off; confetti replaced by a single 48px "�
 | liveToast | “{name}” is live 🎉 |
 | welcomeToast | Welcome to {workspace}, {firstName} |
 | panelHead | Let's get you live in 2 minutes |
-| trust | Official Meta API · meepzo never sees your Instagram password · Disconnect anytime |
+| trust | Official Meta API · magnozy never sees your Instagram password · Disconnect anytime |
 
 ## Notes
 

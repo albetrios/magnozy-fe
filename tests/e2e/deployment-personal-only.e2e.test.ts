@@ -15,7 +15,7 @@ import {
 import { bearerHeaders, expectNoPersonalBilling } from '@/tests/utils/e2e-tenancy.ts';
 
 /**
- * Personal-only deployment contract (meepzo-be env):
+ * Personal-only deployment contract (magnozy-be env):
  * `PERSONAL_ORGANIZATION_ENABLED=true`, `TEAM_ORGANIZATION_ENABLED=false`.
  *
  * Skips automatically when the live server is not in this mode.

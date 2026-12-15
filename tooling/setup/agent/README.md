@@ -1,7 +1,7 @@
 # `tooling/setup/agent/` — cloud-agent bring-up
 
 One command makes a fresh cloud session behave like a local checkout, the same entry point
-meepzo-be's `bootstrap.sh` is for the backend — everything else runs inside it:
+magnozy-be's `bootstrap.sh` is for the backend — everything else runs inside it:
 
 ```bash
 bash tooling/setup/agent/bootstrap.sh                 # the session: setup → the dev server live
@@ -10,7 +10,7 @@ bash tooling/setup/agent/bootstrap.sh --install-only  # the environment Setup sc
 
 A session's run (the session-start hook launches it detached) ends with the dev server on :5173
 **left running**, then starts the agent's tools and SonarQube in the background. `--install-only`
-(the same switch meepzo-be's `bootstrap.sh` takes) installs Docker's SonarQube images and the
+(the same switch magnozy-be's `bootstrap.sh` takes) installs Docker's SonarQube images and the
 agent's tools inline instead, and starts no server: a cached Setup script must terminate. Any other
 option is refused.
 
@@ -19,31 +19,31 @@ desktop), **Cursor** cloud agents, **Codex**, CI, or a plain shell. The only
 harness hook is `$CLAUDE_ENV_FILE` — written when the variable exists so the
 session inherits the pinned Node on `PATH`, and a no-op everywhere else.
 
-This mirrors `meepzo-be`'s `tooling/setup/agent/` layout so both repos are brought
-up the same way. Where they differ, the difference is the stack: meepzo-be needs
-Docker, Postgres, Redis, migrations and seed; meepzo-fe needs Playwright browsers
+This mirrors `magnozy-be`'s `tooling/setup/agent/` layout so both repos are brought
+up the same way. Where they differ, the difference is the stack: magnozy-be needs
+Docker, Postgres, Redis, migrations and seed; magnozy-fe needs Playwright browsers
 and a dev server that serves the app shell.
 
 ## Files
 
-| File                       | Role                                                                                              |
-| -------------------------- | ------------------------------------------------------------------------------------------------- |
-| `bootstrap.sh`             | Orchestrator — the one entry point: runs the steps, logs progress, enforces the hard gates        |
-| `install-agent-tools.sh`   | The agent's own tools, every installer below but Node and Docker (same step as meepzo-be's)       |
-| `stack-lock.lib.sh`        | The bring-up lock, so two runs never race (same script as meepzo-be)                              |
-| `lib.sh`                   | Shared helpers (logging, arch detection, apt, download, PATH persistence)                         |
-| `tool-versions.sh`         | The pinned tool versions and checksums (gitleaks, semgrep), read by the installers and CI         |
-| `install-node.sh`          | Pinned Node from `.nvmrc` into `/opt/node<major>`, linked into `~/.local/bin`                     |
-| `install-apt-tools.sh`     | `jq`, `ripgrep`, `shellcheck`, `librsvg2-bin`, `xz-utils`                                         |
-| `install-gh.sh`            | GitHub CLI from the official `cli/cli` release                                                    |
-| `install-semgrep.sh`       | Semgrep at the pin, for `pnpm security:semgrep:push` (a warning when missing)                     |
-| `install-gitleaks.sh`      | Secret scanner used by `.husky/pre-commit` (mandatory there) and the CI gitleaks lane             |
-| `install-docker-images.sh` | Docker Hub mirror (`mirror.gcr.io`) + pre-pull of the SonarQube gate images                       |
-| `ensure-docker-daemon.sh`  | Starts or restarts `dockerd` (same script as meepzo-be); used by step 4 and `pnpm sonar:scan`     |
-| `install-headroom.sh`      | `uv`/`uvx` — the prerequisite for the `headroom` MCP server                                       |
-| `install-playwright.sh`    | E2E browsers; downloads only when the build the pinned `@playwright/test` needs is missing        |
-| `healthcheck.sh`           | Probes the dev server for the real app shell                                                      |
-| `start-sonarqube.sh`       | SonarQube for the pre-push gate, once no bring-up holds the stack lock (same script as meepzo-be) |
+| File                       | Role                                                                                               |
+| -------------------------- | -------------------------------------------------------------------------------------------------- |
+| `bootstrap.sh`             | Orchestrator — the one entry point: runs the steps, logs progress, enforces the hard gates         |
+| `install-agent-tools.sh`   | The agent's own tools, every installer below but Node and Docker (same step as magnozy-be's)       |
+| `stack-lock.lib.sh`        | The bring-up lock, so two runs never race (same script as magnozy-be)                              |
+| `lib.sh`                   | Shared helpers (logging, arch detection, apt, download, PATH persistence)                          |
+| `tool-versions.sh`         | The pinned tool versions and checksums (gitleaks, semgrep), read by the installers and CI          |
+| `install-node.sh`          | Pinned Node from `.nvmrc` into `/opt/node<major>`, linked into `~/.local/bin`                      |
+| `install-apt-tools.sh`     | `jq`, `ripgrep`, `shellcheck`, `librsvg2-bin`, `xz-utils`                                          |
+| `install-gh.sh`            | GitHub CLI from the official `cli/cli` release                                                     |
+| `install-semgrep.sh`       | Semgrep at the pin, for `pnpm security:semgrep:push` (a warning when missing)                      |
+| `install-gitleaks.sh`      | Secret scanner used by `.husky/pre-commit` (mandatory there) and the CI gitleaks lane              |
+| `install-docker-images.sh` | Docker Hub mirror (`mirror.gcr.io`) + pre-pull of the SonarQube gate images                        |
+| `ensure-docker-daemon.sh`  | Starts or restarts `dockerd` (same script as magnozy-be); used by step 4 and `pnpm sonar:scan`     |
+| `install-headroom.sh`      | `uv`/`uvx` — the prerequisite for the `headroom` MCP server                                        |
+| `install-playwright.sh`    | E2E browsers; downloads only when the build the pinned `@playwright/test` needs is missing         |
+| `healthcheck.sh`           | Probes the dev server for the real app shell                                                       |
+| `start-sonarqube.sh`       | SonarQube for the pre-push gate, once no bring-up holds the stack lock (same script as magnozy-be) |
 
 Each `install-*.sh` runs standalone as well as under `bootstrap.sh`, which reaches every one of them,
 directly or through `install-agent-tools.sh` (pinned by `tests/ci/agent-session-start.policy.test.ts`).
@@ -66,7 +66,7 @@ Best-effort steps log `•` and continue: a locked-down network should not cost
 you a whole session over an optional linter.
 
 Docker is touched only by the Setup script: in a session, `install-docker-images.sh` restarting the
-daemon to apply the registry mirror would take meepzo-be's Postgres and Redis down with it.
+daemon to apply the registry mirror would take magnozy-be's Postgres and Redis down with it.
 
 ## Environment variables
 
@@ -79,16 +79,16 @@ daemon to apply the registry mirror would take meepzo-be's Postgres and Redis do
 
 ## The session's `.env.local`
 
-A meepzo-fe cloud session is **frontend only**: no meepzo-be, so type-check, lint, unit tests,
+A magnozy-fe cloud session is **frontend only**: no magnozy-be, so type-check, lint, unit tests,
 build and size all run, while sign-in, E2E and the signed-in screenshots need a Mac (or a session
-that also brings up meepzo-be). Step 7 writes `.env.local` with nothing to hand over:
+that also brings up magnozy-be). Step 7 writes `.env.local` with nothing to hand over:
 
-| Source                                                                | Keys                                                                                                                                                                                                                                                                                                                               |
-| --------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `envProfiles.local.defaults` (`env-schema.ts`)                        | `VITE_APP_ENV=local`, `DEV_API_URL=http://localhost:3000`, diagnostics + E2E hooks on, version check off, `BUILD_I18N_MODE=multi`, team-only (`VITE_TEAM_ORGANIZATIONS=true`, `VITE_PERSONAL_ORGANIZATIONS=false`), Turnstile on with Cloudflare's public always-pass **test** site key (pairs with meepzo-be's local test secret) |
-| `bootstrap.sh` (cloud only)                                           | `VITE_AUTH_OAUTH_GOOGLE=false`, `VITE_AUTH_OAUTH_GITHUB=false` — no provider sign-in can complete in a cloud session                                                                                                                                                                                                               |
-| Schema defaults                                                       | Everything else (`VITE_AUTH_EMAIL`, `VITE_AUTH_PASSKEY`, layout, Sentry sample rates, all modules on)                                                                                                                                                                                                                              |
-| The environment's **variables** (optional, `setup:local` copies them) | `VITE_STRIPE_PUBLISHABLE_KEY` (a `pk_test_…` key, only to exercise billing), `VITE_POSTHOG_KEY` / `VITE_POSTHOG_HOST` (blank = analytics off). `VITE_SENTRY_DSN` stays blank (Sentry off).                                                                                                                                         |
+| Source                                                                | Keys                                                                                                                                                                                                                                                                                                                                |
+| --------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `envProfiles.local.defaults` (`env-schema.ts`)                        | `VITE_APP_ENV=local`, `DEV_API_URL=http://localhost:3000`, diagnostics + E2E hooks on, version check off, `BUILD_I18N_MODE=multi`, team-only (`VITE_TEAM_ORGANIZATIONS=true`, `VITE_PERSONAL_ORGANIZATIONS=false`), Turnstile on with Cloudflare's public always-pass **test** site key (pairs with magnozy-be's local test secret) |
+| `bootstrap.sh` (cloud only)                                           | `VITE_AUTH_OAUTH_GOOGLE=false`, `VITE_AUTH_OAUTH_GITHUB=false` — no provider sign-in can complete in a cloud session                                                                                                                                                                                                                |
+| Schema defaults                                                       | Everything else (`VITE_AUTH_EMAIL`, `VITE_AUTH_PASSKEY`, layout, Sentry sample rates, all modules on)                                                                                                                                                                                                                               |
+| The environment's **variables** (optional, `setup:local` copies them) | `VITE_STRIPE_PUBLISHABLE_KEY` (a `pk_test_…` key, only to exercise billing), `VITE_POSTHOG_KEY` / `VITE_POSTHOG_HOST` (blank = analytics off). `VITE_SENTRY_DSN` stays blank (Sentry off).                                                                                                                                          |
 
 Never set in a cloud session: `SENTRY_AUTH_TOKEN` / `SENTRY_ORG` / `SENTRY_PROJECT`, `NETLIFY_*` and
 `RELEASE_PLEASE_TOKEN` (CI only), `SONAR_*` (the Docker gate is skipped), a **real** Turnstile key,
@@ -134,7 +134,7 @@ Two deliberate divergences from the Mac list:
   pre-push gate; in a cloud session that gate is skipped and the daemon is
   usually unavailable anyway.
 - **codegraph** needs no installer: `@colbymchenry/codegraph` is a
-  devDependency, so `pnpm exec codegraph` works after step 2. On meepzo-be it is a
+  devDependency, so `pnpm exec codegraph` works after step 2. On magnozy-be it is a
   standalone CLI and does have one.
 
 ## Relationship to the other setup entry points
@@ -143,7 +143,7 @@ Two deliberate divergences from the Mac list:
 | ------------------------------------- | --------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------- |
 | `pnpm setup:local`                    | Developer on macOS/Linux                                                                            | 5 phases, ends by starting `pnpm dev`                                                    |
 | `tooling/setup/agent/bootstrap.sh`    | Cloud agent session                                                                                 | This directory — the one entry point; a session's run leaves the dev server running      |
-| `bootstrap.sh --install-only`         | Environment **Setup script** and Cursor's `install` (`agent-os/cloud-environment/environment.json`) | The installs only, no server — the same line meepzo-be's Setup script runs               |
+| `bootstrap.sh --install-only`         | Environment **Setup script** and Cursor's `install` (`agent-os/cloud-environment/environment.json`) | The installs only, no server — the same line magnozy-be's Setup script runs              |
 | `agent-os/hooks/fe-session-start.mjs` | Every interactive session                                                                           | Fast path — switches Node, installs deps if missing; on the web, launches `bootstrap.sh` |
 
 A cached **Setup script** must terminate, which is why `bootstrap.sh` passes
@@ -151,24 +151,24 @@ A cached **Setup script** must terminate, which is why `bootstrap.sh` passes
 outside the repositories, so it names each one by path — in a session that holds both:
 
 ```bash
-bash /home/user/meepzo-be/tooling/setup/agent/bootstrap.sh --install-only
-bash /home/user/meepzo-fe/tooling/setup/agent/bootstrap.sh --install-only
+bash /home/user/magnozy-be/tooling/setup/agent/bootstrap.sh --install-only
+bash /home/user/magnozy-fe/tooling/setup/agent/bootstrap.sh --install-only
 ```
 
-In a web session the session-start hook launches `bootstrap.sh` detached — as meepzo-be's hook
-launches its own — so the app is up beside meepzo-be's live stack without anyone asking. It
+In a web session the session-start hook launches `bootstrap.sh` detached — as magnozy-be's hook
+launches its own — so the app is up beside magnozy-be's live stack without anyone asking. It
 launches it once: a dev server already serving the app shell (a resumed session), or a bring-up
 holding the lock (`stack-lock.lib.sh`, in `/tmp/agent-stack/frontend/`), is left alone, and a
 bring-up that finds the shell already served keeps that server instead of starting a second one.
-The logs sit in `/tmp/agent-stack/` (`$AGENT_STACK_DIR`, the directory meepzo-be's bring-up uses):
+The logs sit in `/tmp/agent-stack/` (`$AGENT_STACK_DIR`, the directory magnozy-be's bring-up uses):
 `bootstrap-frontend.log` (the bring-up), `frontend.log` (Vite) and `agent-tools-frontend.log`. Stop
 the dev server with `pkill -s "$(cat /tmp/agent-stack/frontend.pid)"` — the pid is its session's,
 so Vite, which pnpm runs in another process group, stops with it.
 
 Once the dev server is live, `bootstrap.sh` launches `start-sonarqube.sh`, detached. The script
-waits until no bring-up holds meepzo-be's agent-stack lock (its migrations and seed) and Docker
+waits until no bring-up holds magnozy-be's agent-stack lock (its migrations and seed) and Docker
 answers, then starts this repository's SonarQube, so the first push finds the pre-push gate's server
 up instead of waiting about two minutes for it. It first checks the lock after 30 seconds, so a
-check at once cannot miss a meepzo-be bring-up that is just starting. Its log is
+check at once cannot miss a magnozy-be bring-up that is just starting. Its log is
 `/tmp/agent-stack/sonarqube-frontend.log`; `SONAR=0` in the environment skips it, and the gate still
 starts SonarQube itself whenever it is not up.

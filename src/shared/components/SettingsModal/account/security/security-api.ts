@@ -5,7 +5,7 @@ import { apiClient } from '@/core/http/fetch-client.ts';
 
 const ME_API = `${API_BASE_PATH}/auth/me`;
 
-/** One row of `GET /auth/me/auth-methods` (meepzo-be auth.serializer.ts:21). */
+/** One row of `GET /auth/me/auth-methods` (magnozy-be auth.serializer.ts:21). */
 const authMethodWire = z.object({
   id: z.string(),
   method_type: z.string(),
@@ -25,7 +25,7 @@ export interface SignInMethod {
   linkedAt: string | null;
 }
 
-/** The OAuth `method_type` (meepzo-be auth-method.constants.ts:25). */
+/** The OAuth `method_type` (magnozy-be auth-method.constants.ts:25). */
 const OAUTH_METHOD_TYPE = 'OAUTH';
 
 /** The signed-in person's sign-in ways. */

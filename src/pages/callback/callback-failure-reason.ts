@@ -23,7 +23,7 @@ export function hasProviderAnswer(search: string = window.location.search): bool
 
 /**
  * Map a failed hand-off to its reason. The URL wins (the provider's denial, or
- * meepzo-be's Apple form_post redirect `reason=oauth_cancelled|oauth_expired`),
+ * magnozy-be's Apple form_post redirect `reason=oauth_cancelled|oauth_expired`),
  * then the API refusal (`oauth_expired` = the state was missing, spent, expired
  * or not this browser's); everything else is `server_error`.
  */

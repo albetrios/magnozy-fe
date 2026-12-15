@@ -19,7 +19,7 @@ import {
   removeThrowawayRepositories,
 } from '../../tooling/ci/throwaway-repository.mjs';
 
-// The push CI watch (agent-os/hooks/fe-push-ci-watch.mjs, meepzo-be's): a failed run of the pushed
+// The push CI watch (agent-os/hooks/fe-push-ci-watch.mjs, magnozy-be's): a failed run of the pushed
 // commit exits 2 (asyncRewake wakes the model) and asks for fe-ci-investigator; a green commit, no
 // authenticated gh, or a push in another repository exits 0.
 

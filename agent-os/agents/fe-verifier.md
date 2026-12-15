@@ -1,6 +1,6 @@
 ---
 name: fe-verifier
-description: Skeptical independent validator for meepzo-fe. Use after a task is marked done to confirm the implementation works — runs health/tests, checks edge cases, and reports pass vs incomplete. Use before claiming a feature complete.
+description: Skeptical independent validator for magnozy-fe. Use after a task is marked done to confirm the implementation works — runs health/tests, checks edge cases, and reports pass vs incomplete. Use before claiming a feature complete.
 model: inherit
 tools:
   - Read

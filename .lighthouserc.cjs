@@ -3,7 +3,7 @@ module.exports = {
     collect: {
       // Every route a signed-OUT visitor can reach. They need no backend, which
       // is what lets them be audited here at all — the Playwright E2E suite is
-      // local-only because it needs meepzo-be on :3000 (CLAUDE.md). `/mfa` and
+      // local-only because it needs magnozy-be on :3000 (CLAUDE.md). `/mfa` and
       // `/callback/:provider` render their own guest state without a session.
       url: [
         'http://localhost:5173/',

@@ -1,7 +1,7 @@
 /**
  * TanStack Query keys for the notifications domain (inbox + unread badge).
  *
- * Notifications are tenant-scoped on meepzo-be — a notification belongs to a
+ * Notifications are tenant-scoped on magnozy-be — a notification belongs to a
  * `(user, organization)` pair, so the same endpoint returns different rows per
  * active org. The inbox + unread count therefore carry the active organization
  * id so switching orgs cannot surface the previous tenant's notifications.

@@ -27,7 +27,7 @@ test.describe('Organization switching (identity menu)', () => {
   test.beforeEach(async () => {
     test.skip(
       !(await verifyDatabaseConnection()),
-      'DATABASE_URL must reach meepzo-be Postgres (auth.mail_outbox)',
+      'DATABASE_URL must reach magnozy-be Postgres (auth.mail_outbox)',
     );
   });
 
@@ -59,7 +59,7 @@ test.describe('Organization switching (identity menu)', () => {
   });
 
   /*
-   * meepzo-be keeps one live access token per session, scoped to the organization the session was last
+   * magnozy-be keeps one live access token per session, scoped to the organization the session was last
    * switched to. A second tab opening another organization retires the first tab's token; the first
    * tab's refresh then answers with a token for the OTHER organization. Carried, it would read and
    * write that organization's records under this tab's screen — so the tab switches back first.

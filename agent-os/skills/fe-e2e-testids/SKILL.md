@@ -7,7 +7,7 @@ triggerNote: Hybrid selectors — data-testid for actions
 
 # E2E Test IDs (`data-testid`)
 
-Single source of truth for **Playwright-ready selectors** in meepzo-fe. Use **`data-testid`** (not HTML `id`) on every element you expect to target in E2E or component tests.
+Single source of truth for **Playwright-ready selectors** in magnozy-fe. Use **`data-testid`** (not HTML `id`) on every element you expect to target in E2E or component tests.
 
 ## Triggers
 

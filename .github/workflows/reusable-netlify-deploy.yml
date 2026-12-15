@@ -2,15 +2,15 @@ name: Reusable — Netlify deploy
 
 # Builds dist/ on GitHub Actions and publishes to Netlify. Deploy-per-purpose:
 # the GitHub Environment (not a branch) selects the target and its secrets.
-#   production   → production deploy (--prod, meepzo-fe.netlify.app)
-#   <any other>  → alias deploy      (--alias <env>, <env>--meepzo-fe.netlify.app —
-#                                     development → development--meepzo-fe.netlify.app)
+#   production   → production deploy (--prod, magnozy-fe.netlify.app)
+#   <any other>  → alias deploy      (--alias <env>, <env>--magnozy-fe.netlify.app —
+#                                     development → development--magnozy-fe.netlify.app)
 # Adding a new environment = a new GitHub Environment + a deploy-<env> job in
 # post-merge-ci.yml; this reusable needs no change (it derives the alias from the
 # environment name). Point a new env's NETLIFY_SITE_ID at a separate site if you
-# want it off the shared "meepzo-fe" project.
+# want it off the shared "magnozy-fe" project.
 #
-# Two ways in (parity with meepzo-be's reusable-railway-deploy.yml):
+# Two ways in (parity with magnozy-be's reusable-railway-deploy.yml):
 #   - workflow_call  — post-merge-ci passes github_environment (+ optional ref).
 #   - workflow_dispatch — deploy on demand: pick the `target` environment and an
 #     optional `ref` (a tag vX.Y.Z) to rebuild+republish for rollback, without
@@ -84,7 +84,7 @@ jobs:
           # `github.event_name` LEAKS into a called reusable as the CALLER's
           # event (e.g. 'workflow_dispatch' when post-merge-ci was itself
           # dispatched), so only trust `target` when it is actually set —
-          # otherwise fall back to the workflow_call inputs. Same guard meepzo-be
+          # otherwise fall back to the workflow_call inputs. Same guard magnozy-be
           # documents in reusable-railway-deploy.yml.
           EVENT_NAME: ${{ github.event_name }}
           TARGET_INPUT: ${{ inputs.target }}
@@ -120,7 +120,7 @@ jobs:
     timeout-minutes: 25
     environment: ${{ needs.resolve-environment.outputs.environment }}
     env:
-      # The hosted-deploy marker (meepzo-be's A-4): this job builds a hosted bundle, so
+      # The hosted-deploy marker (magnozy-be's A-4): this job builds a hosted bundle, so
       # validate:client-env refuses every test-only switch (VITE_TEST_MODE, VITE_E2E_HOOKS,
       # VITE_DEVTOOLS, VITE_DEBUG_LOGGING) for development and production alike.
       HOSTED_DEPLOYMENT: 'true'
@@ -259,13 +259,13 @@ jobs:
       # production bundle is never published without a verifiable provenance
       # attestation (fail-closed). Production only — the development alias is not
       # a release surface. Verify later with:
-      #   gh attestation verify meepzo-fe-dist.tgz --repo albetrios/meepzo-fe
+      #   gh attestation verify magnozy-fe-dist.tgz --repo albetrios/magnozy-fe
       # The one exception: ARTIFACT_ATTESTATIONS=disabled, for a private repository on a
       # plan without attestations (they need GitHub Enterprise Cloud) — the run then
-      # warns instead (meepzo-infra's `pnpm setup:infra:deploy` sets it from the plan).
+      # warns instead (magnozy-infra's `pnpm setup:infra:deploy` sets it from the plan).
       - name: Package dist for provenance
         if: needs.resolve-environment.outputs.environment == 'production'
-        run: tar -czf meepzo-fe-dist.tgz -C dist .
+        run: tar -czf magnozy-fe-dist.tgz -C dist .
 
       - name: Artifact attestations disabled
         if: needs.resolve-environment.outputs.environment == 'production' && vars.ARTIFACT_ATTESTATIONS == 'disabled'
@@ -275,7 +275,7 @@ jobs:
         if: needs.resolve-environment.outputs.environment == 'production' && vars.ARTIFACT_ATTESTATIONS != 'disabled'
         uses: actions/attest-build-provenance@4d101475d8b20a2381f78447822ac1eab6504dd8 # v4.2.2
         with:
-          subject-path: meepzo-fe-dist.tgz
+          subject-path: magnozy-fe-dist.tgz
 
       # Signed with cosign, which works on any plan (the GitHub attestation above needs
       # Enterprise Cloud on a private repository): the production bundle and its CycloneDX
@@ -291,7 +291,7 @@ jobs:
         with:
           path: .
           format: cyclonedx-json
-          output-file: meepzo-fe-sbom.cyclonedx.json
+          output-file: magnozy-fe-sbom.cyclonedx.json
           upload-artifact: false
 
       - name: Install cosign
@@ -302,7 +302,7 @@ jobs:
         if: needs.resolve-environment.outputs.environment == 'production'
         run: |
           set -euo pipefail
-          for subject in meepzo-fe-dist.tgz meepzo-fe-sbom.cyclonedx.json; do
+          for subject in magnozy-fe-dist.tgz magnozy-fe-sbom.cyclonedx.json; do
             cosign sign-blob --yes --bundle "${subject}.sigstore.json" "${subject}"
           done
 
@@ -312,7 +312,7 @@ jobs:
           SIGNER: ^${{ github.server_url }}/${{ github.repository }}/\.github/workflows/reusable-netlify-deploy\.yml@
         run: |
           set -euo pipefail
-          for subject in meepzo-fe-dist.tgz meepzo-fe-sbom.cyclonedx.json; do
+          for subject in magnozy-fe-dist.tgz magnozy-fe-sbom.cyclonedx.json; do
             cosign verify-blob --bundle "${subject}.sigstore.json" \
               --certificate-identity-regexp "${SIGNER}" \
               --certificate-oidc-issuer https://token.actions.githubusercontent.com \
@@ -320,7 +320,7 @@ jobs:
           done
           rm -rf dist-verified
           mkdir dist-verified
-          tar -xzf meepzo-fe-dist.tgz -C dist-verified
+          tar -xzf magnozy-fe-dist.tgz -C dist-verified
 
       - name: Upload the production signatures
         if: needs.resolve-environment.outputs.environment == 'production'
@@ -328,10 +328,10 @@ jobs:
         with:
           name: production-signatures
           path: |
-            meepzo-fe-dist.tgz
-            meepzo-fe-dist.tgz.sigstore.json
-            meepzo-fe-sbom.cyclonedx.json
-            meepzo-fe-sbom.cyclonedx.json.sigstore.json
+            magnozy-fe-dist.tgz
+            magnozy-fe-dist.tgz.sigstore.json
+            magnozy-fe-sbom.cyclonedx.json
+            magnozy-fe-sbom.cyclonedx.json.sigstore.json
           if-no-files-found: error
           retention-days: 90
 
@@ -351,8 +351,8 @@ jobs:
           GITHUB_ENVIRONMENT: ${{ needs.resolve-environment.outputs.environment }}
         run: |
           # Deploy target — no hardcoded alias:
-          #   production   → --prod (the live site, meepzo-fe.netlify.app)
-          #   <any other>  → --alias <env-name>  (development → development--meepzo-fe.netlify.app,
+          #   production   → --prod (the live site, magnozy-fe.netlify.app)
+          #   <any other>  → --alias <env-name>  (development → development--magnozy-fe.netlify.app,
           #                                        staging → staging--…, …)
           # A new GitHub Environment deploys to its own alias with zero rewiring.
           # Production publishes dist-verified/ — the bytes whose signature was just verified.

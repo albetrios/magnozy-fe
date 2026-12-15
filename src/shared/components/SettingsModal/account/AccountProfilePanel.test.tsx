@@ -233,7 +233,7 @@ describe('AccountProfilePanel — avatar', () => {
     expect(screen.getByTestId('user-avatar-upload')).toHaveTextContent(/replace/i);
   });
 
-  // meepzo-be rejects SVG outright. Catching it here saves a presign round trip to be told no.
+  // magnozy-be rejects SVG outright. Catching it here saves a presign round trip to be told no.
   it('refuses an SVG before it reaches the API', () => {
     renderQ(<AccountProfilePanel />);
 

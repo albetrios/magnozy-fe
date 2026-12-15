@@ -70,7 +70,7 @@ describe('WebhookFormDialog — create', () => {
     await renderForm(null);
     expect(screen.getByTestId('webhook-event-membership.created')).toBeInTheDocument();
     expect(screen.getByTestId('webhook-event-subscription.updated')).toBeInTheDocument();
-    // The name the old client-side list offered and meepzo-be never dispatches.
+    // The name the old client-side list offered and magnozy-be never dispatches.
     expect(screen.queryByTestId('webhook-event-member.created')).not.toBeInTheDocument();
   });
 
@@ -88,7 +88,7 @@ describe('WebhookFormDialog — create', () => {
     );
   });
 
-  // meepzo-be's `httpsUrl` rejects any other scheme. Catching it here turns a round-trip 400
+  // magnozy-be's `httpsUrl` rejects any other scheme. Catching it here turns a round-trip 400
   // into a message on the field.
   it('refuses a non-HTTPS URL before it reaches the API', async () => {
     const user = userEvent.setup();

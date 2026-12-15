@@ -41,7 +41,7 @@ via a direct `#settings/organization/branches` hash):
 Verify: type-check, validate:i18n, validate:testids, SettingsModal suite (144).
 
 **Deferred (NOT removed):** server-side member/role/api-key pagination is _current
-client-side working code_, held until meepzo-be's memberships DTO accepts `sort`/`order`.
+client-side working code_, held until magnozy-be's memberships DTO accepts `sort`/`order`.
 Not legacy to delete — left as-is.
 
 ## Category 3 — Legacy backward-compat shims (runtime)

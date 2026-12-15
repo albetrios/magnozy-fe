@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// Claude Code UserPromptSubmit hook for meepzo-fe.
+// Claude Code UserPromptSubmit hook for magnozy-fe.
 //
 // When a prompt describes a build/change task, inject the relevant skill chain — plus the
 // "consult fe-skill-registry FIRST" rule — as additionalContext. This operationalizes CLAUDE.md's
@@ -85,7 +85,7 @@ if (hints.length > 0) {
   addModelContext({
     event: 'UserPromptSubmit',
     context: [
-      '🧭 meepzo-fe skill routing — consult agent-os/skills/fe-skill-registry/SKILL.md FIRST, then run:',
+      '🧭 magnozy-fe skill routing — consult agent-os/skills/fe-skill-registry/SKILL.md FIRST, then run:',
       ...hints.map((hint) => `  • ${hint}`),
       'Full map: agent-os/docs/skill-triggers.md · Done = pnpm health green.',
     ].join('\n'),

@@ -36,7 +36,7 @@ export const ERRORS_KEYS = {
   },
   /**
    * The four-mood status layout (launch D4): 404, 403, something went wrong,
-   * workspace paused — the ghost code, the "You asked" bubble, meepzo's reply.
+   * workspace paused — the ghost code, the "You asked" bubble, magnozy's reply.
    */
   status: {
     askEyebrow: 'status.askEyebrow',
@@ -119,7 +119,7 @@ export const ERRORS_KEYS = {
      * names a user id and an ISO time.
      */
     recordChanged: 'api.recordChanged',
-    /** meepzo-be's `error.reason` codes said in our own words (D83 #170 and the tenancy guards). */
+    /** magnozy-be's `error.reason` codes said in our own words (D83 #170 and the tenancy guards). */
     reasons: {
       missingPermission: 'api.reasons.missingPermission',
       ownerMembershipFixed: 'api.reasons.ownerMembershipFixed',

@@ -44,7 +44,7 @@ function Row({ ok, text, rule = false }: { ok: boolean; text: string; rule?: boo
 }
 
 /**
- * "Connected to {business}" and "What meepzo can do" (connect-instagram.md › Choose header):
+ * "Connected to {business}" and "What magnozy can do" (connect-instagram.md › Choose header):
  * three required permissions with green checks, then "Follower and post numbers" — checked
  * when insights were allowed, an empty dot when not, left out when unknown.
  */

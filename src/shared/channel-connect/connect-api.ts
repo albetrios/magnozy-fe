@@ -52,7 +52,7 @@ export async function startConnect(): Promise<string> {
     body: {},
   });
   const url = res.data?.login_url;
-  if (!url) throw new Error('meepzo-be answered no login address');
+  if (!url) throw new Error('magnozy-be answered no login address');
   return url;
 }
 

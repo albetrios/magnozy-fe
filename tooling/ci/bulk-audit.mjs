@@ -20,7 +20,7 @@
  *
  * Accepted advisories. An advisory with NO fixed version published is listed in
  * `auditConfig.ignoreGhsas` in `pnpm-workspace.yaml` — the list `pnpm audit`
- * itself honours, and the only one this script reads (meepzo-be keeps the same
+ * itself honours, and the only one this script reads (magnozy-be keeps the same
  * rule). Each entry carries a comment naming `Package:`, `Path:`, `No fix:` and
  * `Remove when:`; an entry without them, or with a malformed id, fails the run.
  * An accepted advisory is still REPORTED ("accepted (no fix published)") but does

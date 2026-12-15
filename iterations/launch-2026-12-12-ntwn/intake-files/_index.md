@@ -2,7 +2,7 @@
 
 | Slug | Route | Purpose (one line) |
 | ---- | ----- | ------------------ |
-| sign-in | /login | Sign in with an emailed 6-digit code or with Google. A carousel on the left shows what meepzo does. |
+| sign-in | /login | Sign in with an emailed 6-digit code or with Google. A carousel on the left shows what magnozy does. |
 | two-factor | /login/two-factor | Second sign-in step for accounts with 2FA: an authenticator code or a recovery code, with an option to trust this device. |
 | sign-in-error | /auth/callback-error | Shown when the Google sign-in callback comes back with an error. Lets the user try again. |
 | workspace-invitation | /invite/:inviteToken | Accept or decline an invitation to join a workspace. Covers the valid, accepted, expired, revoked, wrong-account and signed-out states. |
@@ -18,7 +18,7 @@
 | automation-builder | /organization/:organizationSlug/automations/:automationId/edit | Step-by-step editor: trigger and keywords, messages, links, follow gate and data capture, with a live phone preview and test run, ending in Go live. |
 | connect-instagram | /organization/:organizationSlug/connect | Connect an Instagram professional account to the workspace through Meta login, or reconnect one. |
 | inbox | /organization/:organizationSlug/inbox | Read and reply to conversations that automations started or that need a person, with filters and search. |
-| audience | /organization/:organizationSlug/audience | Table of contacts meepzo has collected, with search, filter rules, columns, tags, custom properties and bulk select. |
+| audience | /organization/:organizationSlug/audience | Table of contacts magnozy has collected, with search, filter rules, columns, tags, custom properties and bulk select. |
 | contact-detail | /organization/:organizationSlug/audience/:contactId | Side drawer with one contact's details: tags, captured email and phone, properties, notes and automation history. |
 | broadcasts | /organization/:organizationSlug/broadcasts | List of one-off messages sent to an audience segment, by status: sending, scheduled, draft, sent or cancelled. |
 | broadcast-editor | /organization/:organizationSlug/broadcasts/create | Create or edit a broadcast: who gets it, the message and links, and when it is sent. |

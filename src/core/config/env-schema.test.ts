@@ -116,7 +116,7 @@ describe('envProfiles forbidden keys', () => {
           'VITE_API_BASE_URL',
         ]);
       }
-      for (const base of ['https://api.meepzo.com', 'https://localhost.meepzo.com']) {
+      for (const base of ['https://api.magnozy.com', 'https://localhost.magnozy.com']) {
         expect(forbiddenHits(environment, { VITE_API_BASE_URL: base }), base).toEqual([]);
       }
     }
@@ -154,17 +154,17 @@ describe('envProfiles required keys', () => {
     );
     expect(production?.level).toBe('error');
     expect(
-      production?.satisfiedBy?.('https://meepzo-files.s3.ap-south-1.amazonaws.com'),
+      production?.satisfiedBy?.('https://magnozy-files.s3.ap-south-1.amazonaws.com'),
     ).toBe(true);
-    expect(production?.satisfiedBy?.('https://meepzo-files.s3.amazonaws.com/')).toBe(
+    expect(production?.satisfiedBy?.('https://magnozy-files.s3.amazonaws.com/')).toBe(
       true,
     );
     for (const wrong of [
       'https://*.amazonaws.com',
       // eslint-disable-next-line sonarjs/no-clear-text-protocols -- asserting http:// is rejected
-      'http://meepzo-files.s3.amazonaws.com',
-      'https://meepzo-files.s3.amazonaws.com/uploads',
-      'meepzo-files',
+      'http://magnozy-files.s3.amazonaws.com',
+      'https://magnozy-files.s3.amazonaws.com/uploads',
+      'magnozy-files',
     ]) {
       expect(production?.satisfiedBy?.(wrong), wrong).toBe(false);
     }
@@ -302,7 +302,7 @@ describe('envProfiles defaults (per-environment starting values)', () => {
   });
 });
 
-// meepzo-be's A-4: test-only switches are refused on every hosted deploy — the deploy workflows
+// magnozy-be's A-4: test-only switches are refused on every hosted deploy — the deploy workflows
 // set HOSTED_DEPLOYMENT=true — and stay allowed on local machines and CI runners.
 describe('hostedDeploymentRefusals (the hosted-deploy marker)', () => {
   const hosted = (env: Record<string, string>) => (key: string) =>
@@ -320,7 +320,7 @@ describe('hostedDeploymentRefusals (the hosted-deploy marker)', () => {
     },
   );
 
-  it('names the test-only switches meepzo-be refuses the counterparts of', () => {
+  it('names the test-only switches magnozy-be refuses the counterparts of', () => {
     expect(Object.keys(HOSTED_DEPLOYMENT_REFUSED_SWITCHES).sort()).toEqual([
       'VITE_DEBUG_LOGGING',
       'VITE_DEVTOOLS',
@@ -431,13 +431,13 @@ describe('envFieldDescriptions', () => {
 });
 
 describe('VITE_APP_ENV enum (reported environment identity)', () => {
-  it('accepts `local` (developer machine — mirrors meepzo-be NODE_ENV=local)', () => {
+  it('accepts `local` (developer machine — mirrors magnozy-be NODE_ENV=local)', () => {
     const parsed = clientEnvSchema.safeParse({ VITE_APP_ENV: 'local' });
     expect(parsed.success).toBe(true);
     expect(parsed.success && parsed.data.VITE_APP_ENV).toBe('local');
   });
 
-  it('defaults to local when unset (mirrors meepzo-be NODE_ENV=local)', () => {
+  it('defaults to local when unset (mirrors magnozy-be NODE_ENV=local)', () => {
     const parsed = clientEnvSchema.safeParse({});
     expect(parsed.success).toBe(true);
     expect(parsed.success && parsed.data.VITE_APP_ENV).toBe('local');

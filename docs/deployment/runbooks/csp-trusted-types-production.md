@@ -1,7 +1,7 @@
 # Runbook — CSP, Trusted Types, and config.js SRI (production)
 
 Operational checklist for promoting security headers beyond the defaults built
-into meepzo-fe. Source of truth for policy strings:
+into magnozy-fe. Source of truth for policy strings:
 [`src/lib/csp-api-origin.ts`](../../../src/lib/csp-api-origin.ts). Narrative:
 [`docs/reference/security-model.md`](../../reference/security-model.md).
 

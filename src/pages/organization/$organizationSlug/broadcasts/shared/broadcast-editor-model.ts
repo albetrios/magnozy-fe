@@ -157,7 +157,7 @@ function hasContent(message: EditorMessage): boolean {
 }
 
 /**
- * The messages meepzo-be stores for one card: its picture (a `kind: 'image'` message with the
+ * The messages magnozy-be stores for one card: its picture (a `kind: 'image'` message with the
  * card's wait), then its text right after it (no wait of its own); empty link buttons are left
  * out. A picture not uploaded yet is left out.
  */
@@ -188,7 +188,7 @@ function messagesOf(message: EditorMessage, index: number): BroadcastMessage[] {
   return out;
 }
 
-/** How many messages meepzo-be would store — a card with a picture and text is two. */
+/** How many messages magnozy-be would store — a card with a picture and text is two. */
 export function storedMessageCount(values: Pick<EditorValues, 'messages'>): number {
   return values.messages.filter(hasContent).reduce((count, message) => {
     if (message.original) return count + 1;

@@ -2,7 +2,7 @@
 # Fast gate before push — full suite runs in CI (.github/workflows/pr-ci.yml).
 
 # Branch-name policy — short-lived branches follow <type>/<description>
-# (parity with meepzo-be). The trunk and a detached HEAD are exempt. The trunk is
+# (parity with magnozy-be). The trunk and a detached HEAD are exempt. The trunk is
 # resolved from tooling/setup/setup.config.json (git.defaultBranch), never
 # hardcoded, so a renamed trunk stays exempt automatically. Claude Code web
 # session branches (claude/*) are allowlisted as a FALLBACK — the cloud git proxy
@@ -77,7 +77,7 @@ else
 fi
 
 # The agent-os integrity evals (skills lock provenance, names, triggers), run on the same pushed
-# files. meepzo-be#130 reached its PR with two edited skills left unlocked; CI caught it.
+# files. magnozy-be#130 reached its PR with two edited skills left unlocked; CI caught it.
 if step_runs 'pnpm agent-os:check'; then
   pnpm agent-os:check
 else
@@ -89,11 +89,11 @@ fi
 pnpm security:semgrep:push --base "$PUSH_BASE"
 
 # API contract drift — every endpoint this app references must exist in
-# meepzo-be's committed route catalog (skips with a notice when the sibling
-# meepzo-be checkout is absent). Catches endpoint typos before they ship.
+# magnozy-be's committed route catalog (skips with a notice when the sibling
+# magnozy-be checkout is absent). Catches endpoint typos before they ship.
 pnpm contracts:drift
 
-# API types — src/core/http/openapi-types.d.ts must match meepzo-be's OpenAPI document
+# API types — src/core/http/openapi-types.d.ts must match magnozy-be's OpenAPI document
 # (`pnpm docs:generate` there; skips with a notice when the document is absent).
 pnpm api:types:check
 

@@ -234,7 +234,7 @@ describe('useLeaveOrganization', () => {
     expect(notifySuccess).not.toHaveBeenCalled();
   });
 
-  it('keeps the session when meepzo-be refuses — the owner must transfer first', async () => {
+  it('keeps the session when magnozy-be refuses — the owner must transfer first', async () => {
     leaveOrganization.mockRejectedValue(new Error('owner cannot leave'));
     const { result } = renderHook(() => useLeaveOrganization(), { wrapper });
     await expect(result.current.mutateAsync()).rejects.toThrow('owner cannot leave');

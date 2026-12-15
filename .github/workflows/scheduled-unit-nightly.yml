@@ -3,7 +3,7 @@ name: Nightly unit suite
 # The full sharded Vitest suite on main every night (reusable-vitest-unit-only.yml, the same
 # workflow as the PR gate). Two jobs in one: a main that went red without a PR (a merge of two
 # green PRs, a dependency resolved differently) shows within a day, since post-merge-ci.yml does
-# not re-run the tests; it also compares the files kept as true copies with meepzo-be's main (the
+# not re-run the tests; it also compares the files kept as true copies with magnozy-be's main (the
 # mirrored-files job); and its shards save the main-branch Vitest cache that every PR's shards
 # restore — a PR-scoped cache is dropped when the PR's run ends (cleanup-cache.yml), so main's is
 # the only one that lasts. Scheduled, so a failure is a red run on the Actions tab; trigger on
@@ -65,7 +65,7 @@ jobs:
   # that they match; a PR that edits a copy cannot be told apart from one whose sibling PR is still
   # open. Comparing the two mains each night catches a copy changed on one side only within a day.
   mirrored-files:
-    name: Mirrored files match meepzo-be main
+    name: Mirrored files match magnozy-be main
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
@@ -75,10 +75,10 @@ jobs:
           fetch-depth: 1
           persist-credentials: false
 
-      - name: Checkout meepzo-be main
+      - name: Checkout magnozy-be main
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
-          repository: ${{ github.repository_owner }}/meepzo-be
+          repository: ${{ github.repository_owner }}/magnozy-be
           ref: main
           path: .mirror-sibling
           fetch-depth: 1
@@ -131,7 +131,7 @@ jobs:
       - name: Open or update ci-failure issue
         # A red scheduled run is invisible unless someone opens the Actions tab; one issue per
         # check sends a real notification, collects repeats as comments, and closes on the next
-        # green run (the ci-failure-issue action, a true copy of meepzo-be's).
+        # green run (the ci-failure-issue action, a true copy of magnozy-be's).
         uses: ./.github/actions/ci-failure-issue
         with:
           mode: open
@@ -139,6 +139,6 @@ jobs:
           body: |
             The nightly sharded unit suite on main failed — main is red without a PR (two green PRs that
             conflict, or a dependency resolved differently). Read the failed shard. If the failed job is
-            "Mirrored files match meepzo-be main", a true copy (tests/ci/mirrored-files.policy.test.ts)
+            "Mirrored files match magnozy-be main", a true copy (tests/ci/mirrored-files.policy.test.ts)
             changed on one side only: copy the change across in a sibling PR. The next green night
             closes this issue.

@@ -93,7 +93,7 @@ afterEach(() => {
   window.history.pushState({}, '', '/callback/google');
 });
 
-/** A well-formed `state` — meepzo-be mints 32 random bytes hex-encoded (64 hex chars). */
+/** A well-formed `state` — magnozy-be mints 32 random bytes hex-encoded (64 hex chars). */
 const TEST_STATE = 'deadbeef'.repeat(8);
 
 /** Arrange the provider param + the code/state the provider redirect carries. */
@@ -367,7 +367,7 @@ describe('CallbackPage failure reporting (CB-1)', () => {
   it('forwards a Meta connect answer to the sheet this tab stashed', async () => {
     routeParamsHolder.value = { provider: 'meta' };
     window.sessionStorage.setItem(
-      'meepzo-channel-connect-return',
+      'magnozy-channel-connect-return',
       JSON.stringify({
         organizationSlug: 'acme',
         returnTo: '/organization/acme/connect?stage=grant',
@@ -394,7 +394,7 @@ describe('CallbackPage failure reporting (CB-1)', () => {
       'Instagram said yes. Sign in to finish connecting.',
     );
     expect(screen.getByTestId('callback-other-browser-sign-in')).toHaveTextContent(
-      'Sign in to meepzo',
+      'Sign in to magnozy',
     );
     expect(navigateMock).not.toHaveBeenCalled();
   });

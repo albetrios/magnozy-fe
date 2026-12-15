@@ -126,7 +126,7 @@ describe('AccountSessionsPanel', () => {
     await waitFor(() => expect(revokeMutateAsync).toHaveBeenCalledWith('ses_other'));
   });
 
-  // A session meepzo-be could not label: `parseUserAgent` knows seven device
+  // A session magnozy-be could not label: `parseUserAgent` knows seven device
   // families and five browsers and returns null for anything else — a mobile
   // app, an API client, curl, a headless run. The wire schema used to demand
   // strings, and `parseListTolerant` drops what it rejects, so the row never
@@ -159,13 +159,13 @@ describe('AccountSessionsPanel', () => {
     await waitFor(() => expect(revokeMutateAsync).toHaveBeenCalledWith('ses_cli'));
   });
 
-  // meepzo-be gates DELETE /auth/me/sessions/:session_id behind a STRONG recent
+  // magnozy-be gates DELETE /auth/me/sessions/:session_id behind a STRONG recent
   // step-up (sec-A7). Without the guard the 403 was swallowed whole:
   // `useAppMutation` suppresses the toast for a step-up error — on the
   // documented assumption that the caller opens the dialog — and rolled the
   // optimistic removal back, so the row reappeared unchanged with nothing on
   // screen to explain it. A spinner, then the session exactly as it was.
-  it('opens re-authentication when meepzo-be demands a step-up, then retries', async () => {
+  it('opens re-authentication when magnozy-be demands a step-up, then retries', async () => {
     const stepUp = new HttpError(
       'Recent step-up authentication is required',
       403,
@@ -188,7 +188,7 @@ describe('AccountSessionsPanel', () => {
     // The confirm stays open (busy) under the prompt, so its overlay blocks pointer
     // events on the page; the stub is clicked directly.
     // Revoking is destructive, so the bootstrap email code must not be offered —
-    // meepzo-be would reject that window anyway.
+    // magnozy-be would reject that window anyway.
     expect(prompt).toHaveAttribute('data-allow-email', 'false');
 
     fireEvent.click(prompt);

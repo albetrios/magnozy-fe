@@ -120,16 +120,16 @@ export function isPropertyRule(
 const DEFAULT_FOLLOWERS = 1000;
 const DEFAULT_DAYS = 7;
 
-/** meepzo-be's list cap on tags in one filter (`CONTACT_LIST_TAGS_FILTER_MAX_COUNT`). */
+/** magnozy-be's list cap on tags in one filter (`CONTACT_LIST_TAGS_FILTER_MAX_COUNT`). */
 export const TAGS_FILTER_MAX = 10;
 
-/** meepzo-be's search floor: a `q` under 3 characters is not sent (it answers 400). */
+/** magnozy-be's search floor: a `q` under 3 characters is not sent (it answers 400). */
 const SEARCH_MIN_CHARACTERS = 3;
 
-/** meepzo-be's longest username value (Instagram's handle limit, `SEGMENT_USERNAME_MAX_LENGTH`). */
+/** magnozy-be's longest username value (Instagram's handle limit, `SEGMENT_USERNAME_MAX_LENGTH`). */
 const USERNAME_MAX_CHARACTERS = 30;
 
-/** meepzo-be's lookbacks: a year for activity, 90 days for link clicks. */
+/** magnozy-be's lookbacks: a year for activity, 90 days for link clicks. */
 const LOOKBACK_MAX_DAYS = 365;
 const CLICK_LOOKBACK_MAX_DAYS = 90;
 
@@ -195,12 +195,12 @@ export function upsertRule(
 
 const flag = (value: YesNo): string => (value === 'yes' ? 'true' : 'false');
 
-/** One condition of meepzo-be's audience tree (the list's `conditions` JSON). */
+/** One condition of magnozy-be's audience tree (the list's `conditions` JSON). */
 export type Condition = Record<string, unknown>;
 
 const clampDays = (days: number, max: number) => Math.min(max, Math.max(1, days));
 
-/** An engagement rule as a condition, or `null` where meepzo-be has none yet. */
+/** An engagement rule as a condition, or `null` where magnozy-be has none yet. */
 function engagementCondition(
   rule: Extract<AudienceRule, { kind: EngagementKind }>,
 ): Condition | null {
@@ -274,7 +274,7 @@ function propertyCondition(
   return { ...base, operator: PROPERTY_OPERATORS[rule.operator], value };
 }
 
-/** A username rule's handle as meepzo-be reads it — trimmed, no leading `@` — or `null` when unsendable. */
+/** A username rule's handle as magnozy-be reads it — trimmed, no leading `@` — or `null` when unsendable. */
 function usernameValue(rule: Extract<AudienceRule, { kind: 'username' }>): string | null {
   const value = rule.value.trim().replace(/^@/, '');
   return value.length > 0 && value.length <= USERNAME_MAX_CHARACTERS ? value : null;
@@ -300,7 +300,7 @@ export function conditionOf(rule: AudienceRule): Condition | null {
   return null;
 }
 
-/** The rules meepzo-be reads as a condition tree, as the `conditions` param. */
+/** The rules magnozy-be reads as a condition tree, as the `conditions` param. */
 function conditionsQuery(rules: readonly AudienceRule[]): Record<string, string> {
   const items: Condition[] = [];
   for (const rule of rules) {

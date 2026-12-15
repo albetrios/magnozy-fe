@@ -1,6 +1,6 @@
 /**
  * Sync committed branch rulesets in `.github/rulesets/*.json` to GitHub via `gh`.
- * Plain-Node port of meepzo-be's tooling/setup/github/rulesets.ts (this repo has no tsx).
+ * Plain-Node port of magnozy-be's tooling/setup/github/rulesets.ts (this repo has no tsx).
  *
  * The committed JSON files are the source of truth. This script is idempotent:
  *   - If a ruleset with the same `name` does not exist on the repo, it is POSTed.

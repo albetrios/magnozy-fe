@@ -28,7 +28,7 @@ const BROADCAST = { icon: Megaphone, tone: 4 };
 const OTHER = { icon: Settings, tone: 4 };
 
 /**
- * meepzo-be's audit `action` codes (recordScopedAuditEvent call sites) onto the SR's
+ * magnozy-be's audit `action` codes (recordScopedAuditEvent call sites) onto the SR's
  * audit_action wording (schema-routes.md:1043–1051). Anything else falls back by family.
  */
 const ACTIONS: Readonly<Record<string, AuditLook>> = {

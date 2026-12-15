@@ -4,7 +4,7 @@ SonarQube runs **locally** (Docker) and is enforced as a **pre-push gate**: when
 that touch deployed-surface code (`src/` runtime), the hook scans the project and **blocks the
 push if SonarQube reports any unresolved issue or hotspot**. PR CI runs the same gate in its
 `SonarQube` lane (inside the `Quality gate`, when `src/`, the Sonar config or the gate changes), on
-the same Community Build — no hosted SonarQube. Same setup as meepzo-be (`../meepzo-be`), ported
+the same Community Build — no hosted SonarQube. Same setup as magnozy-be (`../magnozy-be`), ported
 for this repo.
 
 ## TL;DR
@@ -33,11 +33,11 @@ stored in `.env.local` as `SONAR_ADMIN_PASSWORD` / `SONAR_TOKEN` (gitignored —
 forbidden-secret validator `pnpm validate:client-env` never reads `.env.local`, so these `SONAR_*`
 keys never trip it there; in `.env.development` or `.env.production` they fail it).
 
-### Sharing port 9000 with meepzo-be
+### Sharing port 9000 with magnozy-be
 
-Both repos use `localhost:9000`. If meepzo-be's SonarQube is already running, the gate **reuses it**
-(one server, two projects — `meepzo-fe` appears next to `meepzo-be` in the same UI). For the gate to
-mint a `meepzo-fe` token there, copy `SONAR_ADMIN_PASSWORD` from `meepzo-be/.env.local` into this
+Both repos use `localhost:9000`. If magnozy-be's SonarQube is already running, the gate **reuses it**
+(one server, two projects — `magnozy-fe` appears next to `magnozy-be` in the same UI). For the gate to
+mint a `magnozy-fe` token there, copy `SONAR_ADMIN_PASSWORD` from `magnozy-be/.env.local` into this
 repo's `.env.local`. The server publishes its port on the host's loopback only (`127.0.0.1`), so the
 scanner container runs on the host network and targets the host port (`localhost:9001`): it reaches
 whichever server owns it.
@@ -50,7 +50,7 @@ only tests, scripts, docs, or config skip the scan (Sonar excludes those anyway 
 [Scope](#what-sonarqube-analyzes)).
 
 The gate ([`tooling/sonar/sonar-gate.mjs`](../../../tooling/sonar/sonar-gate.mjs), a plain-Node
-port of meepzo-be's `tooling/sonar/sonar-gate.mjs`):
+port of magnozy-be's `tooling/sonar/sonar-gate.mjs`):
 
 1. **Auto-starts** the SonarQube container if it is not already up, and waits for it to be ready.
 2. **Provisions a token** on first run (changes the default `admin/admin` password to a generated
@@ -89,12 +89,12 @@ So a clean gate means **zero issues in the code that ships to production**.
   disk under 10% free, so `docker-compose.sonar.yml` keeps the index on a 2 GB tmpfs; it is rebuilt
   from the database at every start.
 - **"admin password is unknown"** — the instance was provisioned outside this flow (e.g. it is
-  meepzo-be's server). Copy `SONAR_ADMIN_PASSWORD` from `meepzo-be/.env.local`, or run
+  magnozy-be's server). Copy `SONAR_ADMIN_PASSWORD` from `magnozy-be/.env.local`, or run
   `pnpm sonar:reset` to start fresh.
-- **Server swapped under stored credentials** (meepzo-be's instance went away and the gate booted a
+- **Server swapped under stored credentials** (magnozy-be's instance went away and the gate booted a
   fresh one while `.env.local` still held the old password) — the gate self-heals: a 401 during
   token minting triggers re-provisioning from the fresh instance's `admin/admin` default.
-- **Port 9000 already in use when `sonar:up` fails** — meepzo-be's server owns the port; that is
-  fine, see [Sharing port 9000](#sharing-port-9000-with-meepzo-be).
+- **Port 9000 already in use when `sonar:up` fails** — magnozy-be's server owns the port; that is
+  fine, see [Sharing port 9000](#sharing-port-9000-with-magnozy-be).
 - **Server slow / stuck after an upgrade** — `pnpm sonar:reset`.
 - **Gate is red** — fix the reported issues, then re-push. There is no per-gate bypass.

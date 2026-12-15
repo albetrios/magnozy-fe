@@ -1,6 +1,6 @@
 # Requirement: Unified auth (login + signup) — email OTP & phone OTP
 
-Cross-repo requirement for **meepzo-be** and **meepzo-fe**. Copy sections into tickets as needed.
+Cross-repo requirement for **magnozy-be** and **magnozy-fe**. Copy sections into tickets as needed.
 
 ---
 
@@ -10,16 +10,16 @@ Cross-repo requirement for **meepzo-be** and **meepzo-fe**. Copy sections into t
 
 One public auth entry (`/login`) where **sign-in and sign-up are the same UX**. The user enters email or phone → receives a 6-digit OTP → verifies. The backend decides whether the identifier is new or existing and responds uniformly on **send** (no account enumeration). On **verify**, existing users get a session; new users are **auto-provisioned** (account + personal org) and the FE routes to onboarding.
 
-Rename legacy **magic-link** HTTP routes to **email-otp**. Add parallel **phone-otp** routes (today: no phone routes in meepzo-be; FE phone panel incorrectly calls email OTP with a phone string).
+Rename legacy **magic-link** HTTP routes to **email-otp**. Add parallel **phone-otp** routes (today: no phone routes in magnozy-be; FE phone panel incorrectly calls email OTP with a phone string).
 
 Removed legacy routes **`/register`**, **`/forgot-password`**, **`/reset-password`**, and **`/verify-email`** — unified auth is **`/login`** only.
 
 ### Where
 
-| Repo          | Surface                                                                                       |
-| ------------- | --------------------------------------------------------------------------------------------- |
-| **meepzo-be** | `auth.routes.ts`, email/phone OTP services, DTOs, mail/SMS outbox, `docs/routes.txt`, OpenAPI |
-| **meepzo-fe** | `/login` (`AuthForm`), `API_ENDPOINTS`, `auth-api.ts`, integration tests, docs                |
+| Repo           | Surface                                                                                       |
+| -------------- | --------------------------------------------------------------------------------------------- |
+| **magnozy-be** | `auth.routes.ts`, email/phone OTP services, DTOs, mail/SMS outbox, `docs/routes.txt`, OpenAPI |
+| **magnozy-fe** | `/login` (`AuthForm`), `API_ENDPOINTS`, `auth-api.ts`, integration tests, docs                |
 
 ### Unified login + signup — product rules
 
@@ -60,7 +60,7 @@ Removed legacy routes **`/register`**, **`/forgot-password`**, **`/reset-passwor
 
 **Optional (1 release):** keep `/auth/magic-link/*` as aliases forwarding to email-otp handlers.
 
-**Phone (net-new in meepzo-be):** mirror email-otp semantics (uniform send, auto-signup on verify, MFA branch, rate limits, CAPTCHA policy TBD for SMS cost).
+**Phone (net-new in magnozy-be):** mirror email-otp semantics (uniform send, auto-signup on verify, MFA branch, rate limits, CAPTCHA policy TBD for SMS cost).
 
 ### B. Verify-only (existing account, no login)
 
@@ -75,7 +75,7 @@ Do **not** use family B endpoints on `/login` OTP verify step.
 
 ---
 
-## Backend (meepzo-be) acceptance criteria
+## Backend (magnozy-be) acceptance criteria
 
 ### Email OTP rename
 
@@ -110,7 +110,7 @@ Do **not** use family B endpoints on `/login` OTP verify step.
 
 ---
 
-## Frontend (meepzo-fe) acceptance criteria
+## Frontend (magnozy-fe) acceptance criteria
 
 ### Already done
 
@@ -124,12 +124,12 @@ Do **not** use family B endpoints on `/login` OTP verify step.
 ### After BE email-otp rename
 
 - [ ] Update `API_ENDPOINTS.AUTH.EMAIL_OTP_SEND|VERIFY` to `/auth/email-otp/send|verify`.
-- [ ] `pnpm contracts:drift` passes against updated `meepzo-be/docs/routes.txt`.
+- [ ] `pnpm contracts:drift` passes against updated `magnozy-be/docs/routes.txt`.
 - [ ] Integration tests use `tests/utils/auth-api-paths.ts`.
 
 ### Phone OTP (out of FE scope)
 
-Phone sign-in is **not** exposed in meepzo-fe. If meepzo-be ships `phone-otp` routes later, reintroduce UI behind a new product decision — do not reuse the removed `AuthPhonePanel` without a fresh requirement.
+Phone sign-in is **not** exposed in magnozy-fe. If magnozy-be ships `phone-otp` routes later, reintroduce UI behind a new product decision — do not reuse the removed `AuthPhonePanel` without a fresh requirement.
 
 ### Docs
 
@@ -154,9 +154,9 @@ RESEND_VERIFICATION: '/auth/email/resend-verification',
 
 ## Cross-repo rollout order
 
-1. **meepzo-be:** email-otp rename (+ optional magic-link aliases) → regenerate catalog.
-2. **meepzo-fe:** flip email OTP paths → contract drift + integration e2e.
-3. **meepzo-be:** _(optional future)_ phone-otp routes + SMS pipeline — no FE UI until a new requirement.
+1. **magnozy-be:** email-otp rename (+ optional magic-link aliases) → regenerate catalog.
+2. **magnozy-fe:** flip email OTP paths → contract drift + integration e2e.
+3. **magnozy-be:** _(optional future)_ phone-otp routes + SMS pipeline — no FE UI until a new requirement.
 4. **Both:** remove deprecated magic-link aliases; legacy `/verify-email` route removed (OTP via `/login` + banner).
 
 ---
@@ -164,14 +164,14 @@ RESEND_VERIFICATION: '/auth/email/resend-verification',
 ## Verification
 
 ```bash
-# meepzo-be
+# magnozy-be
 pnpm routes:catalog
 pnpm test -- email-otp phone-otp magic-link
 
-# meepzo-fe (../meepzo-be present)
+# magnozy-fe (../magnozy-be present)
 pnpm contracts:drift
 pnpm vitest run src/shared/forms/AuthForm src/shared/api/auth-api.test.ts
-# Requires meepzo-be on :3000
+# Requires magnozy-be on :3000
 pnpm test:e2e -- tests/e2e/auth-api.e2e.test.ts
 ```
 

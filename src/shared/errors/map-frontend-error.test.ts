@@ -147,7 +147,7 @@ describe('mapFrontendError', () => {
     expect(mapFrontendError(err)).toBe(message);
   });
 
-  it('maps meepzo-be invalid verification code detail to localized message', () => {
+  it('maps magnozy-be invalid verification code detail to localized message', () => {
     expect(
       resolveKnownFrontendError(new Error('errors:invalidOrExpiredVerificationCode')),
     ).toBe(i18n.t(AUTH_KEYS.login.errors.invalidVerificationCode, { ns: AUTH_NS }));

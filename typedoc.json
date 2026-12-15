@@ -1,6 +1,6 @@
 {
   "$schema": "https://typedoc.org/schema.json",
-  "name": "meepzo-fe API Reference",
+  "name": "magnozy-fe API Reference",
   "entryPoints": ["src/core", "src/lib", "src/shared"],
   "entryPointStrategy": "expand",
   "tsconfig": "tsconfig.app.json",

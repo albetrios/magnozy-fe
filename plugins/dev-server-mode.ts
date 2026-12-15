@@ -7,7 +7,7 @@ import type { ConfigEnv, Plugin } from 'vite';
  * `.env.<mode>.local`, the later file winning, so under `development` the gitignored
  * `.env.development` — the development DEPLOY-env file `pnpm github:sync` pushes from —
  * overrides `.env.local` key by key. A dev server then called the hosted API instead of
- * meepzo-be on :3000. No env file is named after this mode, so the dev server reads
+ * magnozy-be on :3000. No env file is named after this mode, so the dev server reads
  * `.env.local` only, which is the `local` environment's file. (Vite 8 forbids a mode named
  * `local`; the environment identity is `VITE_APP_ENV`, never the mode.)
  */
@@ -45,7 +45,7 @@ export function assertDevServerMode({
  */
 export function devServerMode(): Plugin {
   return {
-    name: 'meepzo-fe-dev-server-mode',
+    name: 'magnozy-fe-dev-server-mode',
     config(_config, env) {
       assertDevServerMode(env);
     },

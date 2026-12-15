@@ -169,7 +169,7 @@ describe('plan change preview', () => {
     expect(firstPlanPreview(3000)).toEqual({ dueTodayCents: 3000 });
   });
 
-  it("reads meepzo-be's preview: an amount due now, or the next invoice when it is zero", () => {
+  it("reads magnozy-be's preview: an amount due now, or the next invoice when it is zero", () => {
     const base = {
       planId: 'pln_growth',
       billingCycle: 'yearly' as const,

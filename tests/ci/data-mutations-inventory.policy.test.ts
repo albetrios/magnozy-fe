@@ -8,7 +8,7 @@ import { describe, expect, it } from 'vitest';
 // docs/reference/data-mutations.md carries a "current inventory" table naming
 // every write hook and its optimistic/non-optimistic classification. That table
 // drifted: it listed `useCreateInvitation`, `useRevokeInvitation`, and
-// `useResendInvitation`, none of which exist — meepzo-be models an invite as an
+// `useResendInvitation`, none of which exist — magnozy-be models an invite as an
 // `invited` membership, so the real hooks are `useInviteMember` (create) and
 // `useRemoveMember` (revoke), and there is no resend hook. The weekly advisory
 // `docs:staleness` canary caught it after the fact.

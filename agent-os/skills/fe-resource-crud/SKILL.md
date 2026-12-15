@@ -5,7 +5,7 @@ trigger: "**/*.resource.ts, **/*ListPage.tsx, **/dialogs/**"
 triggerNote: Resource manifest, list page, URL-driven dialogs
 ---
 
-# Resource CRUD (meepzo-fe)
+# Resource CRUD (magnozy-fe)
 
 Use this skill when adding a **backend resource** with list + create/edit/show flows.
 

@@ -3,9 +3,9 @@ name: fe-review-response
 description: Work a code review to completion — a resolution matrix, every finding verified against the code, not the review's own labels. Use with a review report, a PR review thread or a list of findings.
 ---
 
-# Review response (meepzo-fe)
+# Review response (magnozy-fe)
 
-A review document is **evidence, not truth**. On meepzo-fe #217 the re-review's own
+A review document is **evidence, not truth**. On magnozy-fe #217 the re-review's own
 resolution matrix marked three findings resolved that were not:
 
 | Finding | Review said | Reality |

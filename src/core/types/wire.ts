@@ -3,9 +3,9 @@ import { z } from 'zod';
 import { PUBLIC_ID } from '@/lib/routes/search-params.ts';
 
 /**
- * Shared Zod helpers for meepzo-be wire shapes.
+ * Shared Zod helpers for magnozy-be wire shapes.
  *
- * meepzo-be public ids are `<prefix>_<21 lowercase alphanumerics>`, where the
+ * magnozy-be public ids are `<prefix>_<21 lowercase alphanumerics>`, where the
  * prefix is 2–5 lowercase letters (e.g. `org_`, `usr_`, `mem_`, `inv_`, `rol_`,
  * `key_`, `sub_`, `pln_`, `am_`, `whk_`). Timestamps are ISO-8601 strings and
  * money is a decimal string (`"19.00"`).
@@ -34,7 +34,7 @@ export function publicId(prefix: string) {
 /** Generic public-id guard accepting any valid 2–5 char prefix. */
 export const anyPublicIdSchema = z.string().regex(PUBLIC_ID, 'invalid public id');
 
-/** ISO-8601 timestamp string (meepzo-be returns dates as ISO strings, never epochs). */
+/** ISO-8601 timestamp string (magnozy-be returns dates as ISO strings, never epochs). */
 export const isoDateString = z
   .string()
   .refine((v) => !Number.isNaN(Date.parse(v)), 'invalid ISO-8601 date');
@@ -46,7 +46,7 @@ export const isoDateString = z
 const DECIMAL_RE = /^\d+(\.\d{1,2})?$/;
 
 /**
- * Convert a meepzo-be decimal-string amount (e.g. `"19.00"`) to integer cents for
+ * Convert a magnozy-be decimal-string amount (e.g. `"19.00"`) to integer cents for
  * safe UI math.
  *
  * @throws if `value` is not a numeric string with 0–2 decimal places.

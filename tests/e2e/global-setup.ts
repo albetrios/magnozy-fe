@@ -7,10 +7,10 @@ import {
 } from '@/tests/utils/e2e-captcha.ts';
 
 /**
- * Fail fast when meepzo-be is not running. All E2E specs require GET /readyz on :3000.
+ * Fail fast when magnozy-be is not running. All E2E specs require GET /readyz on :3000.
  * Auto-detects Postgres for mail_outbox reads when DATABASE_URL is unset.
  */
-const MEEPZO_BE_READY_URL = 'http://localhost:3000/readyz';
+const MAGNOZY_BE_READY_URL = 'http://localhost:3000/readyz';
 
 /**
  * Local-compose fallbacks, derived from {@link PRODUCT_NAMESPACE} rather than hardcoded.
@@ -46,18 +46,18 @@ async function detectDatabaseUrl(): Promise<string | undefined> {
 
 export default async function globalSetup(): Promise<void> {
   try {
-    const res = await fetch(MEEPZO_BE_READY_URL, {
+    const res = await fetch(MAGNOZY_BE_READY_URL, {
       signal: AbortSignal.timeout(10_000),
     });
     if (!res.ok) {
-      throw new Error(`GET ${MEEPZO_BE_READY_URL} returned ${res.status}`);
+      throw new Error(`GET ${MAGNOZY_BE_READY_URL} returned ${res.status}`);
     }
   } catch (cause) {
     const detail = cause instanceof Error ? cause.message : String(cause);
     throw new Error(
       [
-        'E2E requires meepzo-be on http://localhost:3000 (GET /readyz must succeed).',
-        'Start meepzo-be, then run pnpm test:e2e.',
+        'E2E requires magnozy-be on http://localhost:3000 (GET /readyz must succeed).',
+        'Start magnozy-be, then run pnpm test:e2e.',
         `Probe failed: ${detail}`,
       ].join('\n'),
       { cause },
@@ -113,13 +113,13 @@ export default async function globalSetup(): Promise<void> {
     throw new Error(
       [
         'E2E auth probe: POST /auth/email/send-code returned 429 (rate limited).',
-        'Restart meepzo-be after pulling latest (development/test lift strict public auth caps),',
+        'Restart magnozy-be after pulling latest (development/test lift strict public auth caps),',
         'or wait ~60s and flush Redis rate-limit keys: redis-cli FLUSHDB',
-        'CI runs meepzo-be with NODE_ENV=test.',
+        'CI runs magnozy-be with NODE_ENV=test.',
       ].join(' '),
     );
   }
-  // meepzo-be returns a uniform 200 for this endpoint (201 was the pre-uniform-200
+  // magnozy-be returns a uniform 200 for this endpoint (201 was the pre-uniform-200
   // contract). Pinned to 200 so a drift back to 201 fails loudly instead of
   // silently passing.
   if (sendCodeProbe.status !== 200) {

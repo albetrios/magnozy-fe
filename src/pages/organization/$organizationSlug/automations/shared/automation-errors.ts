@@ -1,7 +1,7 @@
 import { isHttpError } from '@/shared/errors/HttpError.ts';
 
 /*
- * The automation routes' refusals the screens answer in their own words (meepzo-be
+ * The automation routes' refusals the screens answer in their own words (magnozy-be
  * automation.routes.ts): a status change inside 10s, and a go-live with content problems.
  */
 
@@ -30,7 +30,7 @@ export function recentlyChangedSeconds(error: unknown): number | null {
 export interface ReadinessProblem {
   field: string;
   message: string;
-  /** meepzo-be's sub-code, when it sent one (`plan_lacks_feature` names an internal step key). */
+  /** magnozy-be's sub-code, when it sent one (`plan_lacks_feature` names an internal step key). */
   code?: string;
 }
 

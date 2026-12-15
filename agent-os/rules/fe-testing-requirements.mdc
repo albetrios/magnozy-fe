@@ -49,7 +49,7 @@ All Playwright specs use **`*.e2e.test.ts`** — one suite, one command (`pnpm t
 - **`<name>.e2e.test.ts`** — browser UI flows
 - **`<name>-api.e2e.test.ts`** — HTTP contract checks via `playwright.request` → `:3000`
 
-Server-dependent E2E specs require **meepzo-be** on `:3000`. `tests/e2e/global-setup.ts` probes `GET /readyz` and fails the run if meepzo-be is down — no skip path. CI does **not** boot meepzo-be — these server-dependent specs run locally only (CLAUDE.md: Playwright E2E is local-only).
+Server-dependent E2E specs require **magnozy-be** on `:3000`. `tests/e2e/global-setup.ts` probes `GET /readyz` and fails the run if magnozy-be is down — no skip path. CI does **not** boot magnozy-be — these server-dependent specs run locally only (CLAUDE.md: Playwright E2E is local-only).
 
 Vitest excludes `tests/e2e`. **Never** use `.spec.ts`, or the words "real"/"live", in test file names.
 

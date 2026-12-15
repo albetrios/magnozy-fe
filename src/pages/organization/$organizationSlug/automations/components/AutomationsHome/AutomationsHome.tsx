@@ -101,7 +101,7 @@ export function AutomationsHome({ account, base, access }: AutomationsHomeProps)
     notifyOnError: false,
     staleTime: 5 * 60_000,
   });
-  // "Worth adding next" reads meepzo-be's suggestions; a failed read just shows no ideas.
+  // "Worth adding next" reads magnozy-be's suggestions; a failed read just shows no ideas.
   const suggestions = useAppQuery({
     queryKey: automationKeys.suggestions(account.id),
     queryFn: () => listAutomationSuggestions(account.id),
@@ -232,7 +232,7 @@ export function AutomationsHome({ account, base, access }: AutomationsHomeProps)
 
 /** Where the getting-started card's "hidden" choice is kept, per account. */
 const gettingStartedKey = (accountId: string) =>
-  `meepzo.gettingStarted.hidden.${accountId}`;
+  `magnozy.gettingStarted.hidden.${accountId}`;
 
 function readHidden(accountId: string): boolean {
   try {
@@ -244,7 +244,7 @@ function readHidden(accountId: string): boolean {
 
 /**
  * The getting-started card, right after onboarding until hidden (automations.md › Getting
- * started card). Its steps read meepzo-be's onboarding checklist; a personal organization has
+ * started card). Its steps read magnozy-be's onboarding checklist; a personal organization has
  * none, so the card stays hidden there.
  */
 function GettingStartedSlot({

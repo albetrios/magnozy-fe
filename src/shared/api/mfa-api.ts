@@ -13,7 +13,7 @@ export interface MfaConfirmation {
   recoveryCodes: string[];
 }
 
-// meepzo-be names the QR URI `provisioning_uri`; accept the older `otpauth_uri`
+// magnozy-be names the QR URI `provisioning_uri`; accept the older `otpauth_uri`
 // alias too so a version skew never breaks enrollment mid-ceremony.
 const enrollWireSchema = z.object({
   secret: z.string(),
@@ -46,7 +46,7 @@ export async function confirmMfaEnrollment(code: string): Promise<MfaConfirmatio
 }
 
 /**
- * Disable MFA. meepzo-be has no collection DELETE — each enrolled method is
+ * Disable MFA. magnozy-be has no collection DELETE — each enrolled method is
  * removed by id (`DELETE /auth/me/mfa/:mfa_method_id`, STRONG step-up gated),
  * so list first and delete every enrolled method.
  */

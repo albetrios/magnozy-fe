@@ -7,10 +7,10 @@
  * would not). The page reads it back on return and drops it once it accepts.
  *
  * Every storage call is guarded: a blocked or full storage just means the token is not carried —
- * the signed-in invitee can still accept without it (meepzo-be D84).
+ * the signed-in invitee can still accept without it (magnozy-be D84).
  */
 
-const STASH_KEY = 'meepzo:accept-invite-token';
+const STASH_KEY = 'magnozy:accept-invite-token';
 
 /** The `?token=` an invite link carries, from a parsed search object; `''` without one. */
 export function inviteTokenOf(search: unknown): string {

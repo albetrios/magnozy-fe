@@ -8,7 +8,7 @@
  *     E2E_HOOKS, VERSION_CHECK, TEST_MODE), which only the build's own env sets and are
  *     ignored here (`BUILD_ONLY_CONFIG_KEYS`).
  *   - Auth surface (OAuth buttons, email OTP, passkey) is env-only — never fetch
- *     provider lists from meepzo-be.
+ *     provider lists from magnozy-be.
  *   - Session/org context still comes from GET /auth/me/context after login.
  *
  * Deploy hardening: serve this file with Subresource Integrity when promoted to

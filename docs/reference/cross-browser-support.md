@@ -6,8 +6,8 @@ version-update notification, toast dismiss, PWA manifest, and local production p
 **Automated gate (static preview):** `pnpm test:cross-browser` (Chromium + Firefox + WebKit against `pnpm preview`).  
 **CI:** `.github/workflows/cross-browser.yml` — weekly + `workflow_dispatch`.
 
-**Live integration (meepzo-be + DATABASE_URL):** `pnpm test:e2e:integration:cross-browser` runs `routes-integration` + `org-switching` on all three engines.  
-**CI:** not run on CI — meepzo-be is never booted on CI runners, so this integration lane is local-only.
+**Live integration (magnozy-be + DATABASE_URL):** `pnpm test:e2e:integration:cross-browser` runs `routes-integration` + `org-switching` on all three engines.  
+**CI:** not run on CI — magnozy-be is never booted on CI runners, so this integration lane is local-only.
 
 ---
 
@@ -52,11 +52,11 @@ version check fires 2s after bootstrap and the splash never leaves before 2,050m
 while the splash is up reloads the tab at once, with no toast (`check.ts` → `safeToReload`). The spec
 then re-checks the way the app does when a tab comes back into view (`visibilitychange`).
 
-Live integration (requires meepzo-be on `:3000` and `DATABASE_URL`):
+Live integration (requires magnozy-be on `:3000` and `DATABASE_URL`):
 
 ```bash
 pnpm build
-DATABASE_URL=postgresql://meepzo:meepzo@localhost:5432/meepzo pnpm test:e2e:integration:cross-browser
+DATABASE_URL=postgresql://magnozy:magnozy@localhost:5432/magnozy pnpm test:e2e:integration:cross-browser
 ```
 
 Optional HTTPS local QA (closer to Netlify):

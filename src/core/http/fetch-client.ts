@@ -37,7 +37,7 @@ const defaultConfig: HttpClientConfig = {
 };
 
 // ------------------------------------------------------------------
-// Response envelope — meepzo-be wraps every success as { data, meta }
+// Response envelope — magnozy-be wraps every success as { data, meta }
 // ------------------------------------------------------------------
 /** Cursor-pagination block carried on list responses (inside `meta.pagination`). */
 interface PaginationMeta {
@@ -46,7 +46,7 @@ interface PaginationMeta {
   has_more: boolean;
   estimated_total?: number;
 }
-/** The `meta` object returned alongside every meepzo-be success response. */
+/** The `meta` object returned alongside every magnozy-be success response. */
 export interface ResponseMeta {
   request_id?: string;
   pagination?: PaginationMeta;
@@ -58,7 +58,7 @@ export interface HttpResponse<T> {
 }
 
 /**
- * meepzo-be envelopes every success body as `{ data, meta }`. Detect that shape
+ * magnozy-be envelopes every success body as `{ data, meta }`. Detect that shape
  * so we can unwrap to the payload; anything else passes through untouched
  * (defensive — e.g. a non-enveloped legacy or third-party response).
  */
@@ -101,13 +101,13 @@ function buildHeaders(
   headers.set('Content-Type', 'application/json');
   headers.set('X-Requested-With', 'XMLHttpRequest');
   headers.set('X-Request-ID', generateRequestId());
-  // The app's language, not the browser's: meepzo-be words its error `detail` and
+  // The app's language, not the browser's: magnozy-be words its error `detail` and
   // validation messages in it (en and es; any other falls back to English).
   const language = i18n.language || i18n.resolvedLanguage;
   if (language && !headers.has('Accept-Language'))
     headers.set('Accept-Language', language);
   if (idempotencyKey) {
-    // meepzo-be requires `X-Idempotency-Key` (min 16 chars) on its write routes.
+    // magnozy-be requires `X-Idempotency-Key` (min 16 chars) on its write routes.
     headers.set('X-Idempotency-Key', idempotencyKey);
   }
 
@@ -264,7 +264,7 @@ function parseRetryAfterMs(response: Response): number | null {
 
 /**
  * Backoff before retrying a 5xx or a dropped connection. A 5xx can say when to come back —
- * meepzo-be's 503s carry `Retry-After` (the overload guard and the pooled-connection deadline) — so
+ * magnozy-be's 503s carry `Retry-After` (the overload guard and the pooled-connection deadline) — so
  * the wait is never shorter than that; a `Retry-After` beyond the cap surfaces the error instead.
  */
 function backoffDelay(attempt: number, response?: Response): number | null {
@@ -352,7 +352,7 @@ async function doRefreshAndReplay<T>(
   return replay();
 }
 
-/** Parse a 2xx body: empty → undefined; JSON → unwrap the meepzo-be envelope. */
+/** Parse a 2xx body: empty → undefined; JSON → unwrap the magnozy-be envelope. */
 async function parseJsonBody<T>(
   response: Response,
   url: string,
@@ -384,7 +384,7 @@ async function parseJsonBody<T>(
       text.slice(0, 200),
     );
   }
-  // meepzo-be wraps every success as { data, meta }: unwrap to the payload and
+  // magnozy-be wraps every success as { data, meta }: unwrap to the payload and
   // surface meta (request_id, pagination). Non-enveloped bodies pass through.
   if (isEnvelope(parsed)) {
     return { data: parsed.data as T, meta: parsed.meta };
@@ -435,7 +435,7 @@ const WRITE_METHODS = new Set(['POST', 'PUT', 'PATCH', 'DELETE']);
 
 /**
  * Asked before a write leaves: a refusal `reason` keeps it here, thrown as a `403` whose
- * `error.reason` is that reason, as meepzo-be would refuse it; `null` sends it. The View-as
+ * `error.reason` is that reason, as magnozy-be would refuse it; `null` sends it. The View-as
  * preview could hold writes this way.
  */
 export type WriteHold = (write: { method: string; path: string }) => string | null;
@@ -456,7 +456,7 @@ export function setWriteHold(hold: WriteHold | null): () => void {
 
 /**
  * Per-call options. `idempotencyKey` is the caller's key for ONE user action: pass the same key
- * when the user retries that action, so meepzo-be replays its first answer instead of acting twice
+ * when the user retries that action, so magnozy-be replays its first answer instead of acting twice
  * (a create that landed but lost its response is not made again). Omitted, the call mints its own.
  * `signal` cancels the request (G-4) — the fetch in flight, a retry's wait and any replay: the
  * call then rejects with the signal's reason, never retried and never a status-0 error.
@@ -533,7 +533,7 @@ async function request<T>(
   }
 
   /**
-   * A 401 is about the token the request carried. meepzo-be keeps one live access token per
+   * A 401 is about the token the request carried. magnozy-be keeps one live access token per
    * session, so every refresh, workspace switch or other tab's refresh retires the token before it
    * — and a request can be rejected for a token replaced while it was in flight. Then it is replayed
    * with the current token and nothing rotates again (another rotation would retire tokens other

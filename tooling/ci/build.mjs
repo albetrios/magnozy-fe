@@ -20,7 +20,7 @@
  *
  * Nothing is asked in CI or when stdin or stdout is not a terminal (`pnpm health`, the
  * pre-push hook, Playwright's webServer, report scripts): the build then reads `.env.local`
- * alone — the `local` default, as meepzo-be reads an unset `NODE_ENV` — or, with no
+ * alone — the `local` default, as magnozy-be reads an unset `NODE_ENV` — or, with no
  * `.env.local` (CI), Vite's default files, as before this script existed.
  */
 import { spawnSync } from 'node:child_process';

@@ -4,7 +4,7 @@ import type { ApiData } from '@/core/http/api.ts';
 import { wireSchema } from '@/core/http/wire-schema.ts';
 import { isoDateString, publicId } from '@/core/types/wire.ts';
 
-/** Subscription lifecycle status (normalized from meepzo-be uppercase wire values). */
+/** Subscription lifecycle status (normalized from magnozy-be uppercase wire values). */
 
 export type BillingSubscriptionStatus =
   | 'active'
@@ -20,7 +20,7 @@ export type BillingSubscriptionStatus =
 export type BillingCycle = 'monthly' | 'yearly';
 
 /**
- * A plan's capability map as meepzo-be sends it (`billing.plans.features`): a key
+ * A plan's capability map as magnozy-be sends it (`billing.plans.features`): a key
  * per capability, a boolean toggle or a number/text value. Open by design — the
  * keys the UI knows are listed in the billing plan comparison's feature catalog.
  */
@@ -62,13 +62,13 @@ export type BillingSubscription = {
   canceledAt: string | null;
   provider: string | null;
   seatsTotal: number | null;
-  /** `null` when meepzo-be sends no seat counts (the launch serializer dropped them). */
+  /** `null` when magnozy-be sends no seat counts (the launch serializer dropped them). */
   seatsUsed: number | null;
   createdAt: string;
   updatedAt: string;
 };
 
-/** Wire schemas — mirror meepzo-be billing serializers. */
+/** Wire schemas — mirror magnozy-be billing serializers. */
 export const billingPlanWireSchema = z.object({
   id: publicId('pln'),
   name: z.string(),
@@ -88,13 +88,13 @@ export const billingPlanWireSchema = z.object({
       z.record(z.string(), z.union([z.boolean(), z.number(), z.string()])),
     ]),
   ),
-  // meepzo-be no longer sends a plan's seat limit; a missing one reads as "no limit".
+  // magnozy-be no longer sends a plan's seat limit; a missing one reads as "no limit".
   limits: z.object({ seats: z.number().int().positive().nullable() }).optional(),
   created_at: isoDateString,
   updated_at: isoDateString,
 });
 
-/** Validates a subscription as meepzo-be sends it (snake_case, public ids). */
+/** Validates a subscription as magnozy-be sends it (snake_case, public ids). */
 export const billingSubscriptionWireSchema = z.object({
   id: publicId('sub'),
   plan_id: publicId('pln').nullable(),
@@ -106,7 +106,7 @@ export const billingSubscriptionWireSchema = z.object({
   cancel_at_period_end: z.boolean(),
   canceled_at: isoDateString.nullable(),
   provider: z.string().nullable(),
-  // Optional: meepzo-be's launch serializer no longer sends seat counts (plans have
+  // Optional: magnozy-be's launch serializer no longer sends seat counts (plans have
   // unlimited seats); requiring them dropped every subscription row as malformed.
   seats_total: z.number().int().positive().nullable().optional(),
   seats_used: z.number().int().nonnegative().optional(),
@@ -177,7 +177,7 @@ export type BillingPaymentMethod = {
   isDefault: boolean;
 };
 
-/** Validates one invoice row as meepzo-be sends it (snake_case, amounts as strings). */
+/** Validates one invoice row as magnozy-be sends it (snake_case, amounts as strings). */
 export const billingInvoiceWireSchema = z.object({
   id: z.string(),
   invoice_number: z.string().nullable(),
@@ -191,7 +191,7 @@ export const billingInvoiceWireSchema = z.object({
   invoice_pdf: z.string().nullable(),
 });
 
-/** Validates one saved payment card as meepzo-be sends it. */
+/** Validates one saved payment card as magnozy-be sends it. */
 export const billingPaymentMethodWireSchema = z.object({
   id: z.string(),
   brand: z.string(),

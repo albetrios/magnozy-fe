@@ -17,7 +17,7 @@ const OFFLINE_MESSAGE_KEY = 'splash.offline.message';
  * auto-dismisses when it returns. The design's notice pill (`shell.md:63`, the
  * shape it gives every system notice): the ink pill, 44px, centred at the
  * bottom — above the phone tab bar — with a red status dot and the splash's
- * own offline line, "Can’t reach Meepzo · check the internet connection".
+ * own offline line, "Can’t reach Magnozy · check the internet connection".
  * Uses role="alert" and aria-live for screen reader announcement.
  *
  * Not while the boot splash covers the page: offline at mount, the splash holds

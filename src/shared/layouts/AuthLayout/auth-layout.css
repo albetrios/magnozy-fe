@@ -11,7 +11,7 @@
    (H:117 "always dark plum"), so its colours are the light preset's values,
    pinned here rather than read from tokens that flip with the mode:
    ink #1E1730, lilac #CDBDFF, blush #FFC2D4, mint #B4EBCB, butter #FFE58A and
-   their tag inks — the same OKLCH numbers as `[data-theme='meepzo-aubergine-pastel']`
+   their tag inks — the same OKLCH numbers as `[data-theme='magnozy-aubergine-pastel']`
    in src/index.css. */
 
 .auth-layout {

@@ -24,7 +24,7 @@ export function usePasskeys() {
 
 /**
  * Register a new passkey, then refresh the list. The optional name is stored by
- * meepzo-be; without it the server names it from the browser text.
+ * magnozy-be; without it the server names it from the browser text.
  */
 export function useRegisterPasskey() {
   return useAppMutation({

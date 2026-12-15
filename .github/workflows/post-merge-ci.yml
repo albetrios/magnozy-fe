@@ -272,7 +272,7 @@ jobs:
 
       # Artifact attestations need GitHub Enterprise Cloud on a private repository; on any
       # other plan GitHub refuses to store them and the step fails. There, set the repository
-      # variable ARTIFACT_ATTESTATIONS=disabled (meepzo-infra's `pnpm setup:infra:deploy`
+      # variable ARTIFACT_ATTESTATIONS=disabled (magnozy-infra's `pnpm setup:infra:deploy`
       # sets it from the plan) to skip them with this warning instead.
       - name: Artifact attestations disabled
         if: vars.ARTIFACT_ATTESTATIONS == 'disabled'
@@ -403,7 +403,7 @@ jobs:
 
       # A run-scoped ::error annotation dies with the run. One tracked `ci-failure` issue keeps a
       # broken release/deploy visible until it is fixed: repeats become comments, and the next
-      # green post-merge run closes it (the ci-failure-issue action, a true copy of meepzo-be's).
+      # green post-merge run closes it (the ci-failure-issue action, a true copy of magnozy-be's).
       - name: Open or update the ci-failure issue
         uses: ./.github/actions/ci-failure-issue
         with:
@@ -420,7 +420,7 @@ jobs:
   resolve-success:
     name: Close ci-failure issue
     needs: [release-please, deploy-development]
-    # The negation of `notify-failure`, plus a cancellation guard (meepzo-be's shape): a cancelled
+    # The negation of `notify-failure`, plus a cancellation guard (magnozy-be's shape): a cancelled
     # run proves nothing, so it never closes the issue; `skipped` is healthy. release-please runs on
     # demand only, so an ordinary merge skips it, and requiring its success left issue #151 open
     # through three green deploys.

@@ -1,7 +1,7 @@
-# Pull request review (meepzo-fe)
+# Pull request review (magnozy-fe)
 
 **Authors:** use [`.github/PULL_REQUEST_TEMPLATE.md`](../../.github/PULL_REQUEST_TEMPLATE.md) and run `pnpm health` (or wait for CI).
-**Reviewers (human and agent):** use this doc as the shared rubric. Severity labels match [fe-engineering-principles](../../agent-os/rules/fe-engineering-principles.mdc) PR review mode. Structure mirrors meepzo-be's `docs/process/pr-review.md`.
+**Reviewers (human and agent):** use this doc as the shared rubric. Severity labels match [fe-engineering-principles](../../agent-os/rules/fe-engineering-principles.mdc) PR review mode. Structure mirrors magnozy-be's `docs/process/pr-review.md`.
 
 ---
 
@@ -102,12 +102,12 @@ Check only what the PR touches.
 
 ### Tests
 
-| Check       | What to look for                                                                       | Typical severity |
-| ----------- | -------------------------------------------------------------------------------------- | ---------------- |
-| Coverage    | New units have colocated `*.test.ts(x)`; changed lines ≥ 90% (`pnpm coverage:patch`)   | Major            |
-| Test ids    | Actions carry `data-testid` (`pnpm validate:testids`); a11y guards use roles/labels    | Major            |
-| E2E         | New flows get `tests/e2e/*.e2e.test.ts` when they matter (local-only, needs meepzo-be) | Nit              |
-| Determinism | No flaky timers/network without mocks (`vi.mock`, fake timers)                         | Major            |
+| Check       | What to look for                                                                        | Typical severity |
+| ----------- | --------------------------------------------------------------------------------------- | ---------------- |
+| Coverage    | New units have colocated `*.test.ts(x)`; changed lines ≥ 90% (`pnpm coverage:patch`)    | Major            |
+| Test ids    | Actions carry `data-testid` (`pnpm validate:testids`); a11y guards use roles/labels     | Major            |
+| E2E         | New flows get `tests/e2e/*.e2e.test.ts` when they matter (local-only, needs magnozy-be) | Nit              |
+| Determinism | No flaky timers/network without mocks (`vi.mock`, fake timers)                          | Major            |
 
 ### Environment and config
 

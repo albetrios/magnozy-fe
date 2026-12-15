@@ -4,17 +4,17 @@ import { useCallback } from 'react';
 import { isAiWriterUnavailable } from '@/shared/api/ai-writer-api.ts';
 
 /**
- * The session's "AI writer is not there" mark: set by the first call meepzo-be refuses as off,
+ * The session's "AI writer is not there" mark: set by the first call magnozy-be refuses as off,
  * not allowed or personal-organization; cleared with the cache (sign-out, workspace switch).
  */
 const AI_WRITER_UNAVAILABLE_KEY = ['ai-writer', 'unavailable'] as const;
 
 /** What {@link useAiWriter} gives an AI control. */
 export interface AiWriter {
-  /** Whether the AI controls show: `false` once meepzo-be said the writer is not there. */
+  /** Whether the AI controls show: `false` once magnozy-be said the writer is not there. */
   available: boolean;
   /**
-   * Runs one AI call. Answers its result, or `null` when meepzo-be said the writer is not
+   * Runs one AI call. Answers its result, or `null` when magnozy-be said the writer is not
    * there (the controls then hide, with no toast); any other failure is thrown.
    */
   write: <T>(call: () => Promise<T>) => Promise<T | null>;

@@ -28,7 +28,7 @@ before-commit guard blocks it locally via `pnpm run validate:lockfile`.
    `pnpm.overrides` field in `package.json`), then `pnpm install`. This is how a
    CVE in a nested package is resolved without waiting on the parent.
 3. **Audit triage:** `pnpm deps:audit` (all) and `pnpm deps:audit:prod`
-   (shipped). Fix high/critical. **The rule (same as meepzo-be): a fix exists →
+   (shipped). Fix high/critical. **The rule (same as magnozy-be): a fix exists →
    an `overrides` entry or a bump; NO fixed version published → its GHSA in
    `auditConfig.ignoreGhsas` in `pnpm-workspace.yaml`, under a comment naming
    `Package:`, `Path:`, `No fix:` and `Remove when:`, plus its row in the

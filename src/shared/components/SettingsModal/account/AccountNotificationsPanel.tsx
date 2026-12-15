@@ -29,7 +29,7 @@ const K = SETTINGS_KEYS.panels.notifications;
 /**
  * Settings › Notifications (L42; H:7599–7603): one Email matrix, eight rows in the drop's
  * order, each switch saving as it flips ("{Kind} by Email"); a failed save moves the
- * switch back with "Couldn't save. Try again". Rows map onto meepzo-be's kinds in
+ * switch back with "Couldn't save. Try again". Rows map onto magnozy-be's kinds in
  * `notification-kinds.ts`; billing email is locked on by the server. Descriptions hide
  * below 900px (md).
  */

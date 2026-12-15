@@ -88,7 +88,7 @@ describe('updateWebhook', () => {
     expect(result.url).toBe('https://moved.test/hook');
   });
 
-  // meepzo-be keeps the existing signing secret only while the field is ABSENT. Sending one —
+  // magnozy-be keeps the existing signing secret only while the field is ABSENT. Sending one —
   // even an empty string — rotates the key and breaks the receiver's signature check.
   it('never sends a secret, so an edit cannot rotate the signing key', async () => {
     patchMock.mockResolvedValue({ data: WIRE });
@@ -223,7 +223,7 @@ describe('listWebhookDeliveryAttempts', () => {
 });
 
 describe('listWebhookEventCatalog', () => {
-  it('returns the catalog meepzo-be dispatches', async () => {
+  it('returns the catalog magnozy-be dispatches', async () => {
     getMock.mockResolvedValue({
       data: [
         { event: 'membership.created', description: 'When a membership is created' },

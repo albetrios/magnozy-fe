@@ -525,7 +525,7 @@ export function AuthEmailPanel({
         await authApi.emailVerificationCodeSend(value);
       captureAnalyticsEvent(ANALYTICS_EVENTS.authEmailCodeSent, { step: 'verify' });
       setSubmittedEmail(value);
-      // Local/TEST_MODE convenience: meepzo-be echoes the freshly issued code only when
+      // Local/TEST_MODE convenience: magnozy-be echoes the freshly issued code only when
       // its TEST_MODE is on (never in production), so its presence is the gate — prefill
       // the verify step when it's there, otherwise start empty for normal manual entry.
       setVerificationCode(debug_verification_code ?? '');

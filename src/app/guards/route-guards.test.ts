@@ -263,7 +263,7 @@ describe('requireOrganizationContext', () => {
     });
   });
 
-  describe('when meepzo-be refuses the switch', () => {
+  describe('when magnozy-be refuses the switch', () => {
     const refusal = (reason?: string) =>
       new HttpError('Forbidden', 403, '/api/v1/auth/switch-to-organization', 'POST', {
         error: reason ? { reason } : {},

@@ -47,7 +47,7 @@ function Caption({ message }: { message: Message }) {
       case 'automation':
         return {
           icon: <Zap aria-hidden />,
-          // No name from meepzo-be: say what sent it, without a dangling colon.
+          // No name from magnozy-be: say what sent it, without a dangling colon.
           text: message.automation?.name
             ? t(INBOX_KEYS.message.automation, { name: message.automation.name })
             : t(INBOX_KEYS.message.automationUnnamed),

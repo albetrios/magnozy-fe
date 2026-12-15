@@ -23,7 +23,7 @@ The split is the dependency rule at work: core may import this folder (runtime t
 | `idle-timeout.ts` (+ .test)           | Idle timer: warn, then sign out. Wall-clock anchored, shared across tabs, and deaf to activity while warning      |
 | `session-lifetime.ts` (+ .test)       | Absolute session cap, plus `hasSessionHint()` — a boot-time guess at which chunks to warm, never an authorization |
 | `oauth-callback-sign-in.ts` (+ .test) | The OAuth hand-off's code exchange, started at boot by `main.tsx` and taken once by the callback page             |
-| `auth-channel.ts` (+ .test)           | Cross-tab logout broadcast (`BroadcastChannel('meepzo-auth')`) — only logout, never the token                     |
+| `auth-channel.ts` (+ .test)           | Cross-tab logout broadcast (`BroadcastChannel('magnozy-auth')`) — only logout, never the token                    |
 | `types.ts`                            | `AuthUser`, `AuthTokenResponse`, schemas — single source of truth for auth shapes                                 |
 
 The current-session state itself (the `user` + `isAuthenticated`) lives in `src/shared/store/useAuthStore/`.
@@ -35,11 +35,11 @@ The current-session state itself (the `user` + `isAuthenticated`) lives in `src/
 - A module-level single-flight promise dedupes concurrent callers — the proactive
   `refresh-timer`, any number of simultaneous 401s in `core/http/fetch-client.ts`, and the
   boot `silentRefresh()` all await the **same** in-flight request.
-- A `navigator.locks` Web Lock (`meepzo-auth:refresh`) serializes refreshes **across tabs**
+- A `navigator.locks` Web Lock (`magnozy-auth:refresh`) serializes refreshes **across tabs**
   (falls back to in-tab dedupe where Web Locks is unavailable).
 - Why it matters: the backend rotates refresh sessions with reuse-detection — two parallel
   refreshes look like token theft and kill the whole session. Never add a second caller.
-- meepzo-be keeps **one live access token per session**: a refresh, a workspace switch
+- magnozy-be keeps **one live access token per session**: a refresh, a workspace switch
   (`shared/tenancy/switch.ts`) or another tab's refresh retires the token before it. So a
   refresh that waited for the lock while a newer token arrived **does not rotate again** (it
   would retire the token the app now carries), and the 401 handler replays a request whose
@@ -55,7 +55,7 @@ The current-session state itself (the `user` + `isAuthenticated`) lives in `src/
   holds the URL's placeholder. And a workspace switch waits for a refresh already in flight
   (`settleInFlightRefresh`), so the refresh's later answer cannot put the left workspace back.
 - A refresh the server **refused** (401/403) means the session is gone: the fetch client hands
-  the refusal to `endRefusedSession()`. A refusal whose `error.reason` is meepzo-be's own clock —
+  the refusal to `endRefusedSession()`. A refusal whose `error.reason` is magnozy-be's own clock —
   `idle_timeout` (30 minutes idle) or `session_expired` (the 12-hour cap) — is a deliberate end:
   `logout({ reason })`, so auto-Google sign-in does not sign the user straight back in (a boot
   refused that way suppresses it too). Any other refusal is a dead session: `forceLogout()`,
@@ -63,7 +63,7 @@ The current-session state itself (the `user` + `isAuthenticated`) lives in `src/
   hard-redirects to `/login`.
 - A refresh that got **no usable answer** — offline, timed out (`HTTP.REFRESH_TIMEOUT`, 5 s),
   throttled (429) or a server fault (5xx) — says nothing about the session. It is retried
-  **once** after 600 ms, inside meepzo-be's 10-second grace for the just-superseded refresh
+  **once** after 600 ms, inside magnozy-be's 10-second grace for the just-superseded refresh
   secret (a lost answer may already have rotated the cookie); a second retry could land outside
   that grace and read as a replay, which revokes every session of the user. If the retry is
   unanswered too, `isRefreshUnanswered()` is true and the 401 handler fails the request as
@@ -112,7 +112,7 @@ anybody out.
 safe.** Awaiting the revoke first left the user on the app they had just asked
 to leave whenever `/auth/logout` was slow. Three things make the instant
 redirect correct rather than merely faster: the bearer is read **before**
-`forceLogout()` clears it; `meepzo:logout-pending` is written **before**
+`forceLogout()` clears it; `magnozy:logout-pending` is written **before**
 the redirect, so the `/login` bootstrap refuses to restore the session it would
 otherwise silently refresh back into; and the request goes out with
 `keepalive`, the one kind a browser finishes across the document unload that
@@ -122,7 +122,7 @@ response rarely arrives before the page is gone.
 
 **A revoke that cannot reach the server is finished at the next boot.** The
 commonest moment for an idle sign-out is a laptop waking past its deadline with
-Wi-Fi not back yet. `logout()` then records a `meepzo:logout-pending` flag (a
+Wi-Fi not back yet. `logout()` then records a `magnozy:logout-pending` flag (a
 boolean, never a token), and `startAuthBootstrap()` checks it before anything
 else: it settles the boot as a guest **at once** — the login screen never waits
 for the server — and finishes the revoke behind it: it mints a token from the
@@ -169,7 +169,7 @@ session would sign the user back in without a click. A dead session
    the deadline is signed out at once; one that wakes inside the warning window
    is warned with the **remaining** grace. `onWarn` receives `logoutAt`, the one
    source of truth the dialog's countdown reads.
-3. **Activity is shared across tabs** (`storageKey`, `meepzo:last-activity` — a
+3. **Activity is shared across tabs** (`storageKey`, `magnozy:last-activity` — a
    timestamp). The session is one per browser but the timer is one per tab:
    unshared, a background tab counts itself idle and signs the user out of the
    tab they are working in. `onActive` now fires **only** for activity in another

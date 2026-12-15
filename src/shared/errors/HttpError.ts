@@ -13,7 +13,7 @@ export class HttpError extends Error {
   declare public readonly data: unknown;
   /**
    * The `Retry-After` the server sent, in whole seconds — set on a refusal that named a wait
-   * (a 429's rate limit, a 503). The header is the only place meepzo-be puts it, so a screen
+   * (a 429's rate limit, a 503). The header is the only place magnozy-be puts it, so a screen
    * reads it here rather than from the body.
    */
   public readonly retryAfterSeconds: number | undefined;
@@ -44,7 +44,7 @@ export function isHttpError(error: unknown): error is HttpError {
 }
 
 /**
- * The refusal's machine reason — meepzo-be's `error.reason` (`code_wrong`,
+ * The refusal's machine reason — magnozy-be's `error.reason` (`code_wrong`,
  * `code_expired`, `mfa_locked`, …) — or `undefined` when the error carries none.
  * The one reader of it: screens branch on the reason, never on English `detail`.
  */

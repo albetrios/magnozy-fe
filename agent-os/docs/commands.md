@@ -53,13 +53,13 @@ Granular procedures live in **skills** (invoked by name); these commands are **w
 
 **PR lifecycle**
 
-| Command                           | Purpose                                                                                                                                                                                                                                                                                                                                    |
-| --------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| `/fe-open-pr [title]`             | Push the branch + open a PR to **`main`** (explicit PR opt-in).                                                                                                                                                                                                                                                                            |
-| `/fe-watch-pr <n>`                | Triage CI + review comments until both required contexts — **`Quality gate`** + **`Checks`** — are green; then /fe-merge-pr.                                                                                                                                                                                                               |
-| `/fe-merge-pr <n>`                | Turn on GitHub auto-merge (`gh pr merge --auto --squash`): GitHub merges when every required check passes; never around a red one.                                                                                                                                                                                                         |
-| `/fe-ship [title]`                | Full flow: pre-merge-review (a critical or major finding stops the push) → open-pr → merge-pr (auto-merge on) → watch-pr.                                                                                                                                                                                                                  |
-| `/fe-release [review \| release]` | Take `main` to production (skill **fe-path-to-production**): readiness plan the user approves → Release PR (release-please on demand) → merge → the production deploy the user approves in GitHub → live. meepzo-be first (`/be-release`) when the API changed. See [trunk-based-workflow.md](../../docs/process/trunk-based-workflow.md). |
+| Command                           | Purpose                                                                                                                                                                                                                                                                                                                                     |
+| --------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `/fe-open-pr [title]`             | Push the branch + open a PR to **`main`** (explicit PR opt-in).                                                                                                                                                                                                                                                                             |
+| `/fe-watch-pr <n>`                | Triage CI + review comments until both required contexts — **`Quality gate`** + **`Checks`** — are green; then /fe-merge-pr.                                                                                                                                                                                                                |
+| `/fe-merge-pr <n>`                | Turn on GitHub auto-merge (`gh pr merge --auto --squash`): GitHub merges when every required check passes; never around a red one.                                                                                                                                                                                                          |
+| `/fe-ship [title]`                | Full flow: pre-merge-review (a critical or major finding stops the push) → open-pr → merge-pr (auto-merge on) → watch-pr.                                                                                                                                                                                                                   |
+| `/fe-release [review \| release]` | Take `main` to production (skill **fe-path-to-production**): readiness plan the user approves → Release PR (release-please on demand) → merge → the production deploy the user approves in GitHub → live. magnozy-be first (`/be-release`) when the API changed. See [trunk-based-workflow.md](../../docs/process/trunk-based-workflow.md). |
 
 **Maintenance**
 
@@ -69,15 +69,15 @@ Granular procedures live in **skills** (invoked by name); these commands are **w
 
 **Backend-only (stub)**
 
-| Command               | Purpose                                                     |
-| --------------------- | ----------------------------------------------------------- |
-| `/fe-worker-complete` | Stub — points to meepzo-be; no worker runtime in meepzo-fe. |
+| Command               | Purpose                                                       |
+| --------------------- | ------------------------------------------------------------- |
+| `/fe-worker-complete` | Stub — points to magnozy-be; no worker runtime in magnozy-fe. |
 
-## Not imported from meepzo-be
+## Not imported from magnozy-be
 
-These meepzo-be commands are **backend-specific** and intentionally omitted:
+These magnozy-be commands are **backend-specific** and intentionally omitted:
 
-| meepzo-be command     | Reason                         |
+| magnozy-be command    | Reason                         |
 | --------------------- | ------------------------------ |
 | `/be-new-domain`      | Drizzle domain scaffold — N/A  |
 | `/be-schema-complete` | Schema → migration → RLS chain |

@@ -100,7 +100,7 @@ describe('useRowActions', () => {
     expect(result.current.pending?.kind).toBe('notReady');
   });
 
-  it("opens can't go live yet after meepzo-be refuses, once the confirm has closed", async () => {
+  it("opens can't go live yet after magnozy-be refuses, once the confirm has closed", async () => {
     const { HttpError } = await import('@/shared/errors/HttpError.ts');
     goLiveCall.mockRejectedValueOnce(
       new HttpError('not ready', 409, '/app/automations/aut_1/go-live', 'POST', {

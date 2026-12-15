@@ -26,7 +26,7 @@ import {
  * `api`). The builder's content writes live in its own island (`$automationId/edit/`).
  */
 
-/** The list's server sort (meepzo-be `AUTOMATION_SORT_FIELDS`) and its order. */
+/** The list's server sort (magnozy-be `AUTOMATION_SORT_FIELDS`) and its order. */
 export type AutomationSort = 'created_at' | 'name' | 'last_triggered_at';
 
 /** Cache keys of the automations family. Mutations invalidate `automationKeys.all`. */
@@ -42,7 +42,7 @@ export const automationKeys = {
   checklist: (accountId: string) => ['automations', 'checklist', accountId] as const,
 };
 
-/** meepzo-be's 404 reason for a team-only read on a personal organization. */
+/** magnozy-be's 404 reason for a team-only read on a personal organization. */
 const TEAM_ORGANIZATION_REQUIRED = 'team_organization_required';
 
 /**
@@ -91,7 +91,7 @@ const automationWordsWire = z.object({ keywords: z.array(z.string()) });
 
 /**
  * The words a draft listens for (`GET /app/automations/{id}`): the list rows carry none, and
- * meepzo-be accepts a keyword-less draft's go-live, so the list asks before it offers one.
+ * magnozy-be accepts a keyword-less draft's go-live, so the list asks before it offers one.
  */
 export async function getAutomationKeywords(automationId: string): Promise<string[]> {
   const res = await api.get('/app/automations/{automation_id}', {
@@ -183,7 +183,7 @@ export async function getAccountFollowers(accountId: string): Promise<number | n
 
 /**
  * The ways to start no live automation of the account uses yet (`GET /app/automations/
- * suggestions`, meepzo-be B19), in meepzo-be's trigger order; a type this frontend does not
+ * suggestions`, magnozy-be B19), in magnozy-be's trigger order; a type this frontend does not
  * know is dropped.
  */
 export async function listAutomationSuggestions(

@@ -2,7 +2,7 @@
  * `pnpm seed:demo` — a dev-only demo workspace, so the whole app works with realistic data and no
  * real Instagram connection.
  *
- * Writes straight into meepzo-be's LOCAL Postgres (the backend's own dev database) after meepzo-be's
+ * Writes straight into magnozy-be's LOCAL Postgres (the backend's own dev database) after magnozy-be's
  * `pnpm db:seed:full` and `BULK_PROFILE=demo BULK_ORGS=3 pnpm db:seed:bulk` have run. It takes the bulk
  * organization that has the stand-in Instagram account and makes it the demo workspace:
  *
@@ -27,8 +27,8 @@ import pg from 'pg';
 
 import { isMain, parseCommandLine } from '../ci/script.mjs';
 
-/** meepzo-be's docker-compose Postgres (container `meepzo-pg`). */
-export const DEFAULT_DATABASE_URL = 'postgresql://meepzo:meepzo@localhost:5432/meepzo';
+/** magnozy-be's docker-compose Postgres (container `magnozy-pg`). */
+export const DEFAULT_DATABASE_URL = 'postgresql://magnozy:magnozy@localhost:5432/magnozy';
 
 const LOCAL_HOSTS = new Set(['localhost', '127.0.0.1', '[::1]', '::1']);
 
@@ -424,7 +424,7 @@ export async function seedDemo(client) {
     );
     if (!demoUser)
       throw new Error(
-        `seed:demo: ${DEMO_EMAIL} not found — run meepzo-be's pnpm db:seed:full first.`,
+        `seed:demo: ${DEMO_EMAIL} not found — run magnozy-be's pnpm db:seed:full first.`,
       );
 
     const org =
@@ -442,7 +442,7 @@ export async function seedDemo(client) {
       ));
     if (!org) {
       throw new Error(
-        "seed:demo: no bulk organization with an Instagram account — run meepzo-be's BULK_PROFILE=demo BULK_ORGS=3 pnpm db:seed:bulk first.",
+        "seed:demo: no bulk organization with an Instagram account — run magnozy-be's BULK_PROFILE=demo BULK_ORGS=3 pnpm db:seed:bulk first.",
       );
     }
     const slugTaken = await one(

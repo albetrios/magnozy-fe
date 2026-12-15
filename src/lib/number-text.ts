@@ -11,14 +11,14 @@ import { evaluateAmountExpression, isAmountExpression } from './amount-expressio
 export const MONEY_SCALE = 100;
 
 /**
- * Rupees as meepzo-be sends them (a JSON number with two places) → whole paise, the unit the
+ * Rupees as magnozy-be sends them (a JSON number with two places) → whole paise, the unit the
  * money formatter and the number fields work in; rounded, so `0.1 + 0.2` rupees is 30 paise.
  */
 export function paiseOfRupees(rupees: number): number {
   return Math.round(rupees * MONEY_SCALE);
 }
 
-/** Whole paise from a money field → rupees with two places, as meepzo-be takes them. */
+/** Whole paise from a money field → rupees with two places, as magnozy-be takes them. */
 export function rupeesOfPaise(paise: number): number {
   return Math.round(paise) / MONEY_SCALE;
 }

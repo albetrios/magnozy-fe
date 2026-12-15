@@ -24,7 +24,7 @@ allowBuilds:
   unix-dgram: false
 
 # Advisories accepted because NO fixed version is published — the same rule as
-# meepzo-be. A fix exists → an override below (or a bump), never an entry here.
+# magnozy-be. A fix exists → an override below (or a bump), never an entry here.
 # One entry per GHSA, under a comment naming its Package:, Path:, No fix: and
 # Remove when: (`pnpm deps:audit` refuses an entry without them). `pnpm audit`
 # honours this list; `tooling/ci/bulk-audit.mjs` reads it too, still REPORTS each
@@ -87,7 +87,7 @@ overrides:
   serialize-javascript: '>=7.1.3 <8'
   # Across the parent's cap: micromark-extension-math (markdownlint-cli2, dev only) declares
   # katex ^0.16, and GHSA-238p-pmpm-9mq7 is fixed only in 0.18.2 — confined to that parent, as
-  # in meepzo-be. Remove when micromark-extension-math allows katex 0.18.
+  # in magnozy-be. Remove when micromark-extension-math allows katex 0.18.
   'micromark-extension-math>katex': '>=0.18.2 <1'
 
 peerDependencyRules:

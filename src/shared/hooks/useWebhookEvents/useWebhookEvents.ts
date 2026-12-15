@@ -6,7 +6,7 @@ import { useAppQuery } from '@/shared/hooks/useAppQuery/index.ts';
  * Query key for the dispatchable-event catalog.
  *
  * @remarks
- * Deliberately NOT org-scoped. The catalog is platform reference data — meepzo-be serves the
+ * Deliberately NOT org-scoped. The catalog is platform reference data — magnozy-be serves the
  * same list to every tenant from a static array — so scoping it per organization would
  * refetch identical rows on every workspace switch.
  */
@@ -24,11 +24,11 @@ export interface WebhookEventCatalog {
 }
 
 /**
- * The event types a webhook may subscribe to, read from meepzo-be rather than hardcoded.
+ * The event types a webhook may subscribe to, read from magnozy-be rather than hardcoded.
  *
  * @remarks
  * The list this replaces (`member.created`, `member.removed`, `role.changed`,
- * `billing.updated`) shared **no** entries with the catalog meepzo-be dispatches, and
+ * `billing.updated`) shared **no** entries with the catalog magnozy-be dispatches, and
  * `CreateWebhookDto` validates `events` only as an array of strings — never against the
  * catalog. So every webhook created through the old checklist was accepted by the API and
  * then never fired. Reading the catalog is what makes the subscription real.

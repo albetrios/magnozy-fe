@@ -9,7 +9,7 @@ With `--affected`: run `pnpm test:affected` (the base is the upstream, else `ori
 run for the pushed commits, each with why it runs or not, and the tests `pnpm test:select` picks,
 each with why. Change nothing, then stop.
 
-Without an argument, run the meepzo-fe local validate gate in order:
+Without an argument, run the magnozy-fe local validate gate in order:
 
 1. `pnpm lint`
 2. `pnpm type-check`

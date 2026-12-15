@@ -44,7 +44,7 @@ describe('a finding blocks', () => {
     expect(quietly(() => reportEarlyCheck({ check: 'x', findings: [] }))).toBe(0);
   });
 
-  it('names the false-positive log, the one meepzo-be keeps', () => {
+  it('names the false-positive log, the one magnozy-be keeps', () => {
     expect(EARLY_CHECKS_FALSE_POSITIVE_LOG).toBe('agent-os/evals/false-positives.md');
   });
 });
@@ -94,7 +94,7 @@ describe('the commit checks', () => {
 
 describe('Semgrep at push', () => {
   it('scans every app source file, Vite plugin, test and tooling script, as the PR Semgrep lane does', () => {
-    // A test file the push step skipped failed PR SAST in meepzo-be (albetrios/meepzo-be#124).
+    // A test file the push step skipped failed PR SAST in magnozy-be (albetrios/magnozy-be#124).
     expect(
       pushSemgrepTargets([
         'src/shared/auth/service.ts',
@@ -119,7 +119,7 @@ describe('Semgrep at push', () => {
       'src/pages/login/LoginPage.test.tsx',
       'tests/ci/e2e-backend.policy.test.ts',
       'tests/e2e/auth.e2e.test.ts',
-      // The PR's Semgrep lane scans tooling/ too (meepzo-be's push step covers its tooling/).
+      // The PR's Semgrep lane scans tooling/ too (magnozy-be's push step covers its tooling/).
       'tooling/ci/affected.mjs',
     ]);
   });

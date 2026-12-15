@@ -15,9 +15,9 @@ const SPECS = join('tests', 'e2e');
 /** A service container takes no `-c` flags and `max_connections` needs a restart: the image default. */
 const SERVICE_POSTGRES_MAX_CONNECTIONS = 100;
 /**
- * meepzo-be's defaults in `src/shared/config/env-schema.ts` (`DATABASE_POOL_MAX` 70,
+ * magnozy-be's defaults in `src/shared/config/env-schema.ts` (`DATABASE_POOL_MAX` 70,
  * `DATABASE_MAINTENANCE_POOL_MAX` 10, `POSTGRES_RESERVED_CONNECTIONS` 10), which the image's boot
- * here never overrides. meepzo-be's `ci-boot-connection-budget.policy.unit.test.ts` reads them from
+ * here never overrides. magnozy-be's `ci-boot-connection-budget.policy.unit.test.ts` reads them from
  * the schema; this repository cannot import it, so a change there is mirrored here.
  */
 const BACKEND_DEFAULTS = {
@@ -26,7 +26,7 @@ const BACKEND_DEFAULTS = {
   POSTGRES_RESERVED_CONNECTIONS: 10,
 } as const;
 /**
- * What meepzo-be's connection budget assumes with no process count: one API plus one worker
+ * What magnozy-be's connection budget assumes with no process count: one API plus one worker
  * (`assert-connection-budget.ts`).
  */
 const INFERRED_LOCAL_PROCESS_COUNT = 2;
@@ -41,7 +41,7 @@ function step(name: string): string {
 
 /**
  * A value a boot states — `KEY=n` on a `docker run`. Literal patterns, one per key, as
- * meepzo-be's test reads them: its static security scan refuses a RegExp built from a variable.
+ * magnozy-be's test reads them: its static security scan refuses a RegExp built from a variable.
  */
 const STATED = {
   DEPLOYMENT_TOTAL_REPLICA_COUNT: /DEPLOYMENT_TOTAL_REPLICA_COUNT=(\d+)/,
@@ -109,7 +109,7 @@ describe('E2E against the backend image', () => {
     }
   });
 
-  it('runs the backend image by the digest meepzo-be signed, never by tag (H-12)', () => {
+  it('runs the backend image by the digest magnozy-be signed, never by tag (H-12)', () => {
     const resolve = WORKFLOW.indexOf(
       '- name: Resolve the backend image to a signed digest',
     );
@@ -117,7 +117,7 @@ describe('E2E against the backend image', () => {
     expect(resolve).toBeGreaterThan(-1);
     expect(resolve).toBeLessThan(pull);
     const step = WORKFLOW.slice(resolve, pull);
-    // meepzo-be's own signing identity: its image build on main or a release tag.
+    // magnozy-be's own signing identity: its image build on main or a release tag.
     expect(step).toContain(
       // biome-ignore lint/suspicious/noTemplateCurlyInString: shell expansion, asserted verbatim
       'identity="^https://github\\.com/${BACKEND_REPOSITORY}/\\.github/workflows/reusable-docker-build-trivy\\.yml@refs/(heads/main|tags/v.+)$"',
@@ -134,14 +134,14 @@ describe('E2E against the backend image', () => {
   });
 
   it("boots the backend's latest image, never the shared development environment", () => {
-    // The name meepzo-be pushes: ghcr.io/<owner>/<repository>/<image>. Without the repository
+    // The name magnozy-be pushes: ghcr.io/<owner>/<repository>/<image>. Without the repository
     // segment the pull fails with "manifest unknown" before the backend boots.
     expect(WORKFLOW).toContain(
       // biome-ignore lint/suspicious/noTemplateCurlyInString: GitHub Actions expression syntax, asserted verbatim
-      'BACKEND_IMAGE_REPOSITORY: ghcr.io/${{ github.repository_owner }}/meepzo-be/meepzo-be-api',
+      'BACKEND_IMAGE_REPOSITORY: ghcr.io/${{ github.repository_owner }}/magnozy-be/magnozy-be-api',
     );
     expect(WORKFLOW).toContain('packages: read');
-    // meepzo-be's one database step, compiled (create, migrate, permissions and plans).
+    // magnozy-be's one database step, compiled (create, migrate, permissions and plans).
     expect(WORKFLOW).toContain('node dist/src/scripts/ops/db-prepare.js --seed minimal');
     expect(WORKFLOW).toContain('postgres:');
     expect(WORKFLOW).toContain('redis:');
@@ -153,7 +153,7 @@ describe('E2E against the backend image', () => {
     expect(WORKFLOW).toContain('-e DEPLOYMENT_TOTAL_REPLICA_COUNT=1');
   });
 
-  // OPS-01: the string above is pinned; this checks the sum. meepzo-be's #82 raised the pool to 70,
+  // OPS-01: the string above is pinned; this checks the sum. magnozy-be's #82 raised the pool to 70,
   // and every boot that stated no count asked 2 × (70 + 10) = 160 of the service's 90 and exited.
   it('boots the backend within the service Postgres connection budget, by arithmetic', () => {
     const boot = step(BOOT_STEP);
@@ -167,7 +167,7 @@ describe('E2E against the backend image', () => {
   });
 
   it("runs the app and the backend in the variables' organization mode", () => {
-    // meepzo-be no longer sends deployment flags, so the app's mode is VITE_PERSONAL_ORGANIZATIONS
+    // magnozy-be no longer sends deployment flags, so the app's mode is VITE_PERSONAL_ORGANIZATIONS
     // / VITE_TEAM_ORGANIZATIONS alone. Before this the job set neither: the app and the backend
     // each ran their default, and the team-only specs never ran. It reads development's
     // variables and boots the backend in the same mode. On a pull request the development

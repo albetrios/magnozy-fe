@@ -1,4 +1,4 @@
-# Cloud sessions — skills, MCPs, and subagents (meepzo-fe)
+# Cloud sessions — skills, MCPs, and subagents (magnozy-fe)
 
 What a remote/cloud session uses. Local human setup stays in
 [docs/getting-started/setup.md](../../docs/getting-started/setup.md); on-demand
@@ -24,7 +24,7 @@ start. Each server gets 3 minutes to start: `agent-os/platforms/claude/settings.
 default is 30 s, and on a freshly booted container codegraph and headroom started about 55 s
 after launch; the first reply still waits at most 5 s for MCP servers.
 
-On-demand servers (`chrome-devtools`, `fe-context7`, `meepzo-be-api`, `fe-semgrep`,
+On-demand servers (`chrome-devtools`, `fe-context7`, `magnozy-be-api`, `fe-semgrep`,
 `shadcn`, `fe-sonarqube`, `tailwindcss`): `pnpm mcp:setup <name>`. `chrome-devtools`
 reuses the Playwright Chromium (install once with
 `pnpm exec playwright install --with-deps chromium`; the launcher

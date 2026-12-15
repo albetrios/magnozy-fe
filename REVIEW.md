@@ -1,10 +1,10 @@
-# Code-review instructions for meepzo-fe
+# Code-review instructions for magnozy-fe
 
 Highest-priority instructions for any agent reviewing a diff or PR in this repo
 (`/code-review`, `/fe-pre-merge-review`, `/fe-prod-readiness`, `/review`, and review subagents).
 These tune _review judgment_; the mechanical rules themselves live in `CLAUDE.md` and are enforced
 by gates — do not re-litigate what a gate already proves. The same ladder and format as
-meepzo-be's `REVIEW.md`, so one report can hold findings from both repositories.
+magnozy-be's `REVIEW.md`, so one report can hold findings from both repositories.
 
 ## Severity definitions
 

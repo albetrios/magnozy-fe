@@ -24,15 +24,15 @@ Not a sign-in (D7). The connect sheet stashed where the answer belongs, so the p
 `code` / `state` / `error` there (`takeConnectReturn`). When this browser never started a
 connect — nothing stashed and Meta sent a `code` — it shows
 `components/OtherBrowserConnect/` instead: "Instagram said yes. Sign in to finish connecting."
-with Sign in to meepzo (`/login`; connect-instagram.md:96, D186;
-`data-testid="callback-other-browser"`). A grant is never saved without a meepzo session
+with Sign in to magnozy (`/login`; connect-instagram.md:96, D186;
+`data-testid="callback-other-browser"`). A grant is never saved without a magnozy session
 (decided: no sessionless save), so the person signs in here and starts Connect Instagram again;
 Meta remembers the grant, so the second pass is quick.
 
 ## Backend contract
 
 The provider redirects the browser here with `code`+`state`. The page forwards
-both to meepzo-be's `GET /auth/oauth/:provider/callback` (an XHR that carries the
+both to magnozy-be's `GET /auth/oauth/:provider/callback` (an XHR that carries the
 `oauth_nonce` cookie set at start), and the backend consumes the CSRF state,
 exchanges the code, sets the refresh-session cookie on that response, and
 returns the access token (or the MFA-required branch). Register
@@ -73,7 +73,7 @@ When the provider completes on HTTP redirects — a returning user with one
 signed-in account — the whole sign-in collapses into the landing entry. A
 provider page the user actually clicks through (an account chooser, a
 first-time consent) is the provider's own entry; no page code can remove
-another origin's history entry. meepzo-be keeps that page rare by not forcing a
+another origin's history entry. magnozy-be keeps that page rare by not forcing a
 prompt: it sends neither `prompt=consent` nor `access_type=offline`.
 
 Everything after the landing pushes, so Back moves between organizations as

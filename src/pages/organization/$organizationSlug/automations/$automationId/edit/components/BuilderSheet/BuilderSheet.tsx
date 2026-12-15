@@ -78,7 +78,7 @@ export function BuilderSheet(props: BuilderSheetProps) {
   const [copyAsk, setCopyAsk] = useState(false);
   // The footer hint turns red only after a save or go-live was tried (prototype).
   const [tried, setTried] = useState(false);
-  // "Has the window ended" is judged against when the sheet opened; meepzo-be checks again on go-live.
+  // "Has the window ended" is judged against when the sheet opened; magnozy-be checks again on go-live.
   const [openedAt] = useState(Date.now);
 
   const { save, saving } = useBuilderSave({

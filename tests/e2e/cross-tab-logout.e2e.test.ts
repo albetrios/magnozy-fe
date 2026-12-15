@@ -12,7 +12,7 @@ test.describe('Cross-tab logout', () => {
   test.beforeEach(async () => {
     expect(
       await verifyDatabaseConnection(),
-      'DATABASE_URL must reach meepzo-be Postgres (auth.mail_outbox)',
+      'DATABASE_URL must reach magnozy-be Postgres (auth.mail_outbox)',
     ).toBe(true);
   });
 

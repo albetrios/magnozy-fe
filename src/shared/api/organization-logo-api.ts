@@ -9,7 +9,7 @@ const ORG_API = `${API_BASE_PATH}/tenancy/organization`;
  * Replace the active organization's logo.
  *
  * @remarks
- * Two steps, because meepzo-be separates storage from attachment: the bytes go through the
+ * Two steps, because magnozy-be separates storage from attachment: the bytes go through the
  * uploads flow (presign → storage → confirm), then `PUT /tenancy/organization/logo` binds the
  * resulting key to the organization. The key must be the **final** one confirm promoted, not
  * the `pending/` path the presigned URL points at, and the route re-checks that it lives under

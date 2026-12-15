@@ -65,7 +65,7 @@ describe('AuthLayout', () => {
     // looked up among hidden nodes; from 900px it is this named landmark.
     expect(getComputedStyle(panel).display).toBe('none');
     expect(panel).toBe(within(layout).getByRole('complementary', { hidden: true }));
-    expect(panel).toHaveAttribute('aria-label', 'What meepzo does');
+    expect(panel).toHaveAttribute('aria-label', 'What magnozy does');
     expect(within(panel).getByTestId('brand-carousel')).toBeInTheDocument();
     expect(within(panel).getAllByTestId('brand-carousel-dot')).toHaveLength(4);
     // The column's logo (hidden by CSS while the panel draws it).

@@ -114,7 +114,7 @@ vi.mock('@/shared/hooks/useBillingPaymentMethods/index.ts', () => ({
 
 vi.mock('@/shared/api/billing-api.ts', () => ({
   getSubscriptionPaymentSetup: getPaymentSetupMock,
-  // meepzo-be's change preview: a move between paid plans charges nothing at once.
+  // magnozy-be's change preview: a move between paid plans charges nothing at once.
   previewSubscriptionPlanChange: () =>
     Promise.resolve({
       planId: 'pln_plus',

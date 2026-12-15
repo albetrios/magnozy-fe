@@ -82,7 +82,7 @@ describe('cellNumber and clampNumber', () => {
   });
 });
 
-describe('paiseOfRupees / rupeesOfPaise — meepzo-be’s rupees and the fields’ paise', () => {
+describe('paiseOfRupees / rupeesOfPaise — magnozy-be’s rupees and the fields’ paise', () => {
   it('turns two-place rupees into whole paise, rounding the float', () => {
     expect(paiseOfRupees(4800.5)).toBe(480050);
     expect(paiseOfRupees(0.1 + 0.2)).toBe(30);

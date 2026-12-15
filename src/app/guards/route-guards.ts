@@ -128,7 +128,7 @@ function tokenCarries(organizationId: string): boolean {
  * same 404 a non-member slug gets.
  *
  * The slug resolved from a CACHED membership list, so a membership revoked
- * since that list was fetched still passes it — and meepzo-be then refuses the
+ * since that list was fetched still passes it — and magnozy-be then refuses the
  * switch with a 403. Re-thrown as-is, that 403 rendered an error page naming an
  * organization the user no longer belongs to, and the stale list kept offering it in
  * the switcher. Instead: drop the stale list and 404. The store stays on the

@@ -47,7 +47,7 @@ interface HookManifestEntry {
   /**
    * `if`: permission rules (`Edit(**)`, `Write(**)`), one handler each — Claude Code spawns the
    * hook only for a tool call that matches one. An `Edit(…)` rule matches Edit calls only, a
-   * `Write(…)` rule Write calls only (checked on Claude Code 2.1.302, as in meepzo-be).
+   * `Write(…)` rule Write calls only (checked on Claude Code 2.1.302, as in magnozy-be).
    * `asyncRewake`: the hook runs in the background and wakes the model when it exits 2;
    * `timeout`: seconds before Claude Code stops it.
    */

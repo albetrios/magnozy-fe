@@ -94,7 +94,7 @@ interface ReasonFieldErrors {
   note?: string;
 }
 
-/** Field names meepzo-be can return for the two values: the request's and the entity's. */
+/** Field names magnozy-be can return for the two values: the request's and the entity's. */
 const FIELD_OF: Readonly<Record<string, keyof ReasonFieldErrors>> = {
   reason: 'reason',
   deleteReason: 'reason',

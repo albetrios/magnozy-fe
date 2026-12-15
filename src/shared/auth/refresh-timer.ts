@@ -29,7 +29,7 @@ let refreshTimerId: ReturnType<typeof setTimeout> | null = null;
  * Aborts the deferred `visibilitychange` listener the timer installs when it
  * fires against a hidden tab. Cancelling the timer id alone left that listener
  * on `document` forever: after logout, the next time the user focused the tab it
- * ran a refresh for a session that no longer exists — and meepzo-be rotates
+ * ran a refresh for a session that no longer exists — and magnozy-be rotates
  * refresh sessions with **reuse detection**, so that request is not a harmless
  * 401, it is a session-killer. Worse, one listener was added per login/logout
  * cycle and none were ever removed (X-7).

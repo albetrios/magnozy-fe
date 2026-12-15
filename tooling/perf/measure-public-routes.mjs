@@ -26,13 +26,13 @@
  *
  * Only PUBLIC routes are listed: they need no backend, which is what lets this
  * run anywhere the E2E suite cannot (CLAUDE.md — Playwright E2E is local-only
- * because it needs meepzo-be on :3000).
+ * because it needs magnozy-be on :3000).
  *
  * Usage:
  *   pnpm perf:routes            measure and assert against the budgets
  *   pnpm perf:routes --update   re-pin budgets to what was just measured
  *   pnpm perf:routes --json     machine-readable output
- *   pnpm perf:routes --authed   ALSO report signed-in routes (needs meepzo-be)
+ *   pnpm perf:routes --authed   ALSO report signed-in routes (needs magnozy-be)
  *
  * `--authed` is report-only and opt-in. Those routes need a running backend and
  * a seeded fixture user, which is the same reason the E2E suite is local-only —
@@ -65,7 +65,7 @@ const AUTHED = commandLine.authed === true;
 const API_ORIGIN = process.env.PERF_API_ORIGIN ?? 'http://localhost:3001';
 const FIXTURE_EMAIL = process.env.PERF_FIXTURE_EMAIL ?? 'demo@example.com';
 /*
- * The dev-server port, deliberately — NOT an arbitrary free one. meepzo-be checks
+ * The dev-server port, deliberately — NOT an arbitrary free one. magnozy-be checks
  * `Origin` on the refresh path, and an origin it does not allow is rejected
  * with 403 before the session is ever restored, so the authed routes measure a
  * signed-out page. 5173 is the origin a local backend already allows.
@@ -118,12 +118,12 @@ const CONTENT_TYPES = {
 };
 
 /**
- * Serve `dist/` and proxy `/api` to meepzo-be from ONE origin.
+ * Serve `dist/` and proxy `/api` to magnozy-be from ONE origin.
  *
  * `pnpm preview` cannot do the authed half: it serves a production build whose
  * API base points at the deployed API, and the dev server's proxy is not part
  * of a preview. Pointing the build straight at `http://localhost:3001` does not
- * work either — meepzo-be sends `Cross-Origin-Resource-Policy: same-origin`, so
+ * work either — magnozy-be sends `Cross-Origin-Resource-Policy: same-origin`, so
  * the browser discards the response even though CORS passes.
  *
  * Same origin removes both problems, and it is also closer to how the app is
@@ -149,7 +149,7 @@ function startStaticProxy(port) {
         const headersOut = Object.fromEntries(upstream.headers);
         /*
          * `Object.fromEntries` folds repeated headers into ONE comma-joined
-         * value. meepzo-be sets two cookies on sign-in (`session_id` and
+         * value. magnozy-be sets two cookies on sign-in (`session_id` and
          * `csrf_token`), so folding them hands the browser a single malformed
          * cookie and it stores neither. The next `/auth/refresh` then answers
          * `401 Missing session cookie` and every "signed-in" measurement is
@@ -349,7 +349,7 @@ async function signInFixture(browser) {
   }
   if (!code) {
     throw new Error(
-      'backend returned no debug_verification_code — --authed needs meepzo-be in TEST_MODE ' +
+      'backend returned no debug_verification_code — --authed needs magnozy-be in TEST_MODE ' +
         `(tried ${SEND_CODE_ATTEMPTS}x across the resend cooldown)`,
     );
   }
@@ -427,7 +427,7 @@ async function main() {
     }
 
     if (AUTHED) {
-      log('\n[perf:routes] signed-in routes (report only — needs meepzo-be):');
+      log('\n[perf:routes] signed-in routes (report only — needs magnozy-be):');
       const storageState = await signInFixture(browser);
       for (const [label, route] of Object.entries(budgets.authedRoutes ?? {})) {
         const measured = await measureRoute(browser, route.url, storageState);

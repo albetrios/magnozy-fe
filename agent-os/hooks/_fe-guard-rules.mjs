@@ -1,7 +1,7 @@
-// The one copy of meepzo-fe's guard rules: the shell and secret-file rules, shared by the Claude
+// The one copy of magnozy-fe's guard rules: the shell and secret-file rules, shared by the Claude
 // guardrail (fe-guardrails.mjs) and its Cursor mirror (fe-cursor-shell-guard.mjs), so the two
 // platforms can never block different commands, and the edit rules the edit guard
-// (fe-guard-edits.mjs) enforces — the shape of meepzo-be's _be-guard-rules.mjs.
+// (fe-guard-edits.mjs) enforces — the shape of magnozy-be's _be-guard-rules.mjs.
 
 /**
  * A gitignored env file that holds real values: `.env`, `.env.local`, `.env.<environment>`, … —
@@ -91,7 +91,7 @@ const RAW_PALETTE_CLASS =
  * - R3 a direct `lucide-react` import in app code (use @/shared/icons)
  * - R4 a raw Tailwind palette class in app code (use semantic tokens)
  *
- * They are meepzo-fe's conventions, so they judge only files in this repository
+ * They are magnozy-fe's conventions, so they judge only files in this repository
  * (`inRepository`); a session holding several repositories runs every repository's hooks on every
  * edit (tooling/agent-os/session-hooks.ts).
  */

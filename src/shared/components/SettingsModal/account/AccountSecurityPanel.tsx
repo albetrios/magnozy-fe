@@ -83,7 +83,7 @@ import { useAuthStore } from '@/shared/store/useAuthStore/index.ts';
 const S = SETTINGS_KEYS.security;
 const P = SETTINGS_KEYS.security.page;
 const GOOGLE = 'google';
-/** The drop's passkey-name field (H:7583); meepzo-be takes up to 100 (webauthn.dto.ts:77). */
+/** The drop's passkey-name field (H:7583); magnozy-be takes up to 100 (webauthn.dto.ts:77). */
 const PASSKEY_NAME_MAX = 40;
 const ACTION_CLASS = 'min-h-10 rounded-md';
 const DANGER_ACTION_CLASS =

@@ -5,7 +5,7 @@ import { join } from 'node:path';
 
 import { applyDotenvFile } from './load-env-files.mjs';
 
-const PREFIX = 'MEEPZO_PROBE_';
+const PREFIX = 'MAGNOZY_PROBE_';
 
 /** Runs `body` with a temp `.env.local`, clearing the probe keys afterwards. */
 function withEnvFile(body) {

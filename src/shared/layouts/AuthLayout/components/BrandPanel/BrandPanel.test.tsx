@@ -15,11 +15,11 @@ import {
 describe('BrandPanel', () => {
   it('is a named aside holding the logo, its body and the trust line', async () => {
     render(
-      <BrandPanel label="What meepzo does">
+      <BrandPanel label="What magnozy does">
         <p>Story body</p>
       </BrandPanel>,
     );
-    const panel = await screen.findByRole('complementary', { name: 'What meepzo does' });
+    const panel = await screen.findByRole('complementary', { name: 'What magnozy does' });
     expect(panel).toHaveAttribute('data-testid', 'brand-panel');
     expect(screen.getByText('Story body')).toBeInTheDocument();
     expect(screen.getByRole('img', { name: PRODUCT_NAME })).toBeInTheDocument();
@@ -56,7 +56,7 @@ describe('BrandPanel', () => {
 
   it('has no accessibility violations', async () => {
     const { container } = render(
-      <BrandPanel label="What meepzo does">
+      <BrandPanel label="What magnozy does">
         <BrandHeadline>Story</BrandHeadline>
       </BrandPanel>,
     );

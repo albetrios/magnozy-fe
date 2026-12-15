@@ -65,7 +65,7 @@ export interface ConnectFlowOptions {
   returnTo: () => ConnectReturn;
   /**
    * Runs before Meta's login address is asked for. Onboarding creates and activates its
-   * workspace here: meepzo-be connects for the active team organization only.
+   * workspace here: magnozy-be connects for the active team organization only.
    */
   prepare?: () => Promise<void>;
   /**

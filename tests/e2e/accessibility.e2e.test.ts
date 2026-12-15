@@ -109,7 +109,7 @@ test.describe('Accessibility', () => {
       // The signed-in "revoked" card (an unknown invitation): scanned for a member.
       test.skip(
         !(await verifyDatabaseConnection()),
-        'DATABASE_URL must reach meepzo-be Postgres (mail_outbox)',
+        'DATABASE_URL must reach magnozy-be Postgres (mail_outbox)',
       );
       await registerNewUserAndGoToDashboard(page);
       await navigateInApp(page, '/invite/inv_expired');
@@ -190,7 +190,7 @@ for (const scheme of ['light', 'dark'] as const) {
     test.beforeEach(async ({ page }) => {
       test.skip(
         !(await verifyDatabaseConnection()),
-        'DATABASE_URL must reach meepzo-be Postgres (auth.mail_outbox)',
+        'DATABASE_URL must reach magnozy-be Postgres (auth.mail_outbox)',
       );
       if (scheme === 'dark') await seedDarkMode(page);
     });

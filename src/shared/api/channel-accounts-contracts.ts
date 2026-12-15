@@ -8,7 +8,7 @@ type ApiChannelAccount = NonNullable<
 >[number];
 
 /**
- * One row of `GET /app/social/channel-accounts` (meepzo-be `ChannelAccountSummaryOutput`,
+ * One row of `GET /app/social/channel-accounts` (magnozy-be `ChannelAccountSummaryOutput`,
  * channel-account.types.ts). The route lists the accounts that are not revoked, oldest first.
  * Checked against the OpenAPI types at compile time (`wireSchema`).
  */
@@ -32,13 +32,13 @@ export interface ChannelAccount {
   pictureUrl: string | null;
 }
 
-/** Maps a channel account row from meepzo-be to the UI shape, stripping the leading `@` from the handle. */
+/** Maps a channel account row from magnozy-be to the UI shape, stripping the leading `@` from the handle. */
 export function toChannelAccount(
   row: z.output<typeof channelAccountWire>,
 ): ChannelAccount {
   return {
     id: row.id,
-    // meepzo-be stores an Instagram account's display name as `@username`; the screens hold
+    // magnozy-be stores an Instagram account's display name as `@username`; the screens hold
     // the bare handle and add the `@` themselves (`atHandle`).
     handle: row.display_name.replace(/^@/, ''),
     status: row.connection_status,

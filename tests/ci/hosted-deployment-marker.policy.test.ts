@@ -6,11 +6,11 @@ import { describe, expect, it } from 'vitest';
 import { jobBlock } from '@/tests/utils/workflow-jobs.ts';
 
 /**
- * The hosted-deploy marker, meepzo-be's A-4 on this repository's builds. `validate:client-env`
+ * The hosted-deploy marker, magnozy-be's A-4 on this repository's builds. `validate:client-env`
  * refuses every test-only switch when HOSTED_DEPLOYMENT is true (hostedDeploymentRefusals in
  * src/core/config/env-schema.ts), so the marker must reach every job that builds a hosted bundle,
  * before its client-env check, and nothing else: the e2e and Lighthouse builds on CI runners turn
- * VITE_E2E_HOOKS on, and a marker there would refuse them. meepzo-be pins its own in
+ * VITE_E2E_HOOKS on, and a marker there would refuse them. magnozy-be pins its own in
  * src/tests/unit/ci/hosted-deployment-marker.policy.unit.test.ts.
  */
 

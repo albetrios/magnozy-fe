@@ -33,7 +33,7 @@ function failedCommand(command: string) {
 /**
  * Locks in the gate-failure hint: a failed gate gets its fix hint and records `fired`; any other
  * failed command stays quiet and records `silent`. The planted-bug drill (20 Oct 2026) swapped the
- * two statuses in meepzo-be's twin and no test noticed.
+ * two statuses in magnozy-be's twin and no test noticed.
  */
 describe('fe-gate-failure-hint.mjs', () => {
   it('hints the fix for a failed gate and records fired', () => {

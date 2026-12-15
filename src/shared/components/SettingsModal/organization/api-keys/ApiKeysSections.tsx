@@ -61,7 +61,7 @@ interface ShownSecret {
  * Create key → re-auth → the secret) and the "API keys" list, oldest first, each with
  * Rotate (confirm → re-auth → the new secret) and Revoke (confirm). The secret dialog
  * shows the key once and cannot be dismissed by overlay or Esc (D64) — "Copy and close".
- * A key carries every permission its creator may delegate (meepzo-be wants ≥1 scope).
+ * A key carries every permission its creator may delegate (magnozy-be wants ≥1 scope).
  */
 export function ApiKeysSections() {
   const canManage = useCan({ permission: 'api-key:manage' });

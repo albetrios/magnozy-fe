@@ -78,7 +78,7 @@ describe('the client-env check gates what a deploy carries', () => {
     expect(output).not.toContain('VITE_CAPTCHA_DISABLED=');
   });
 
-  // New env files start as a copy of `.env.example` (meepzo-infra's export, `pnpm setup:local`),
+  // New env files start as a copy of `.env.example` (magnozy-infra's export, `pnpm setup:local`),
   // so a value there lands in deploy files. That is how production came to hold the dev proxy's
   // `http://localhost:3000`.
   it('.env.example seeds nothing a deploy refuses', () => {

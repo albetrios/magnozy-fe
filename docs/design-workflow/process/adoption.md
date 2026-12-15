@@ -51,7 +51,7 @@ iteration.
 1. **Never build from a description of a source when the source is on disk.**
    Read the file. This is the single most expensive mistake available — it
    produced the wrong wizard _and_ the wrong API contract in this repo's history.
-2. **Never infer an API contract.** Read meepzo-be's routes and serializers.
+2. **Never infer an API contract.** Read magnozy-be's routes and serializers.
 3. **The prototype outranks the spec.** A spec is someone's reading of the
    prototype; the prototype is the truth. When they disagree, prototype wins —
    and say so.
@@ -96,7 +96,7 @@ For **any** layout or shell you restyle or replace:
 
 1. **Build the new design in place of the old one** — edit the surface's file,
    or add the new file and delete the old one together with everything only it
-   used (loaders, store fields, i18n keys, tests). In meepzo-fe the app shell
+   used (loaders, store fields, i18n keys, tests). In magnozy-fe the app shell
    is `src/shared/layouts/AppLayout/AppLayoutSectionBar.tsx`.
 2. **Relocate, never delete, the platform surfaces** — sign-out, the settings
    entry, the switcher… each keeps a home in the new design.

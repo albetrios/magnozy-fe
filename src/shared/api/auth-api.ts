@@ -36,7 +36,7 @@ function mergeAuthHeaders(
  * Raw fetch with timeout and credentials for auth endpoints.
  * Does not use apiClient to avoid interceptor recursion.
  *
- * `captcha: false` sends no `X-Captcha-Token` at all, for a route meepzo-be does not
+ * `captcha: false` sends no `X-Captcha-Token` at all, for a route magnozy-be does not
  * captcha-gate. It also leaves the single-use background Turnstile token unspent for
  * the flow that does need it.
  */
@@ -62,7 +62,7 @@ async function authFetch(
   }
 }
 
-/** Unwrap the meepzo-be `{ data, meta }` envelope; pass a bare body through. */
+/** Unwrap the magnozy-be `{ data, meta }` envelope; pass a bare body through. */
 function unwrapEnvelope(json: unknown): unknown {
   if (json && typeof json === 'object' && 'data' in json) {
     return (json as { data: unknown }).data;
@@ -70,7 +70,7 @@ function unwrapEnvelope(json: unknown): unknown {
   return json;
 }
 
-/** Human error message from the meepzo-be error envelope or a bare `{ message }`. */
+/** Human error message from the magnozy-be error envelope or a bare `{ message }`. */
 function errorMessage(json: unknown, fallback: string): string {
   const j = json as
     { error?: { detail?: string; reason?: string }; message?: string } | null | undefined;
@@ -100,7 +100,7 @@ function throwOnNotOk(
 }
 
 /**
- * Extract the access token from a token response. Tolerant of the meepzo-be shape
+ * Extract the access token from a token response. Tolerant of the magnozy-be shape
  * (`{ data: { access_token } }`, snake_case + enveloped) and a bare
  * `{ accessToken }`; surfaces the MFA-required branch as a clear error.
  */
@@ -153,7 +153,7 @@ export type OAuthLinkedResponse = { linked: true };
 
 /**
  * Whether a callback body is link mode's answer — `{ data: <auth method> }`
- * (meepzo-be `AuthSerializer.authMethod`: an `id` and no access token).
+ * (magnozy-be `AuthSerializer.authMethod`: an `id` and no access token).
  */
 function isLinkedAuthMethod(json: unknown): boolean {
   if (typeof json !== 'object' || json === null || !('data' in json)) return false;
@@ -178,7 +178,7 @@ export const authApi = {
       : { totp_code: data.code };
     const response = await authFetch(`${authBase()}${API_ENDPOINTS.AUTH.MFA_LOGIN}`, {
       method: 'POST',
-      // An empty token (a reloaded 2FA screen) is left out so meepzo-be reads the
+      // An empty token (a reloaded 2FA screen) is left out so magnozy-be reads the
       // httpOnly `mfa_challenge` cookie instead (B16).
       body: JSON.stringify({
         ...(mfaSessionToken ? { mfa_session_token: mfaSessionToken } : {}),
@@ -229,7 +229,7 @@ export const authApi = {
     },
     token: string,
   ): Promise<void> => {
-    // meepzo-be `PATCH /users/me` expects snake_case keys and models the display
+    // magnozy-be `PATCH /users/me` expects snake_case keys and models the display
     // name as first_name + last_name (there is no single `name` column). Explicit
     // firstName/lastName map 1:1; a single-field `name` is split on the first space.
     const body: {
@@ -267,7 +267,7 @@ export const authApi = {
   },
 
   /**
-   * Permanently delete the caller's account (meepzo-be `DELETE /users/me`). The
+   * Permanently delete the caller's account (magnozy-be `DELETE /users/me`). The
    * caller is responsible for tearing down the local session afterward
    * (`forceLogout`) — the refresh cookie/session is invalidated server-side.
    */
@@ -306,7 +306,7 @@ export const authApi = {
   /** List configured social providers — removed; login UI is env-only. */
 
   /**
-   * Ask meepzo-be for the provider's authorize URL. Not captcha-gated: the provider
+   * Ask magnozy-be for the provider's authorize URL. Not captcha-gated: the provider
    * authenticates the user itself, so the request carries no `X-Captcha-Token`.
    */
   oauthStart: async (provider: string): Promise<string> => {
@@ -336,7 +336,7 @@ export const authApi = {
 
   /**
    * Forward the provider's `code`+`state` (landed on the SPA's /callback page)
-   * to meepzo-be's callback route. The backend consumes the CSRF state (bound to
+   * to magnozy-be's callback route. The backend consumes the CSRF state (bound to
    * the `oauth_nonce` cookie this XHR carries), exchanges the code, and sets
    * the refresh-session cookie on this response. Throws {@link MfaRequiredError}
    * when the account needs a second factor.
@@ -388,7 +388,7 @@ export const authApi = {
         `Could not send the verification code (${response.status})`,
       );
     }
-    // Carries `debug_verification_code` only under meepzo-be's local/TEST_MODE echo;
+    // Carries `debug_verification_code` only under magnozy-be's local/TEST_MODE echo;
     // parse-tolerantly so a normal (code-less) response still resolves to `{}`.
     const parsed = emailVerificationCodeSendResponseSchema.safeParse(
       unwrapEnvelope(json),

@@ -1,7 +1,7 @@
 # Production readiness review — 2026-09-24
 
 > Point-in-time snapshot of what is still pending after a production-readiness pass over `main` at
-> `6e055a9`. The backend half is meepzo-be's review of the same date, in its `docs/reviews/`
+> `6e055a9`. The backend half is magnozy-be's review of the same date, in its `docs/reviews/`
 > folder. Add a new dated file for the next review rather than rewriting this one.
 >
 > **Security and privacy findings are not listed here.** This repository is public, so 6 of them are
@@ -21,14 +21,14 @@
 
 ## Blockers
 
-- [ ] **Sessions on the hosted development site don't survive a reload** (shared with meepzo-be).
+- [ ] **Sessions on the hosted development site don't survive a reload** (shared with magnozy-be).
   - **Problem:** the hosted development frontend and API are served from different sites, and the API's
     session cookie is `SameSite=strict` by default. The refresh cookie is then neither stored nor sent,
     so a reload, or the 15-minute access-token expiry, signs the user out. Safari and iOS would block the
     cookie even with `SameSite=None`. _(From config and code; not tested with a sign-in.)_
   - **Fix (frontend half):** serve the frontend from the same site as the API. The intended development
     host is already in the API's allowed origins but has no valid certificate on Netlify: fix the
-    certificate and use that host. Keep production same-site as well. meepzo-be's review covers the
+    certificate and use that host. Keep production same-site as well. magnozy-be's review covers the
     backend half.
 - [ ] **The CSP blocks remote images and uploads.**
   - **Problem:** the CSP only allows images from the app itself (`img-src 'self' data: blob:`) and has
@@ -79,7 +79,7 @@
       `runbook-local-to-production.md` and `README.md`.
 - [ ] **A latent CORS break.** Sentry's `tracePropagationTargets` matched `https://api.*`; it is now
       derived from the API URL (`sentryTracePropagationTargets`). Still to do: allow the `sentry-trace`
-      and `baggage` headers in meepzo-be's CORS.
+      and `baggage` headers in magnozy-be's CORS.
 - [ ] **Nice to have:**
   - The offline page is never served (the cache key in `sw.ts`).
   - The security headers are set in both `netlify.toml` and `public/_headers`.

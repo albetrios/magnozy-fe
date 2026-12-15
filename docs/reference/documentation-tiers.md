@@ -4,7 +4,7 @@ Every subsystem gets an **`<AREA>.OVERVIEW.md`** — that is mandatory and
 validator-enforced (`pnpm validate:structure` for route islands). For a **complex
 subsystem** whose behaviour is not obvious from the file list alone, three
 _optional_ companion tiers add narrative depth next to the code, mirroring
-meepzo-be's OVERVIEW / PATTERNS / FLOWS / POLICIES model.
+magnozy-be's OVERVIEW / PATTERNS / FLOWS / POLICIES model.
 
 Use them additively — start with OVERVIEW, add a tier only when it earns its
 keep. Most areas need only OVERVIEW.

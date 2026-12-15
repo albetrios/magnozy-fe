@@ -1,4 +1,4 @@
-# Constants & i18n — Meepzo Frontend
+# Constants & i18n — Magnozy Frontend
 
 How static values and user-facing copy are organized. Roll out **one route island or module at a time** — never a repo-wide sweep in a single change.
 

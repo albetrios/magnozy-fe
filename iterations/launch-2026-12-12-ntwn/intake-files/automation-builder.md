@@ -1,7 +1,7 @@
 # Screen: Automation builder
 
 - Route: /organization/:organizationSlug/automations/:automationId/edit (also opened right after create from ORG/automations/create)
-- Purpose: Edit one automation: what starts it, which words match, what meepzo replies in public and in DM, optional follow gate / email / phone collection / tags / schedule, with a live phone preview and a go-live switch.
+- Purpose: Edit one automation: what starts it, which words match, what magnozy replies in public and in DM, optional follow gate / email / phone collection / tags / schedule, with a live phone preview and a go-live switch.
 - Entry points: Row click on Automations; New automation sheet (template or blank); "Edit it first" in Onboarding; Duplicate; problem fix buttons ("Choose another post"); "Open in editor" from the can't-go-live dialog.
 - Exit points: Close (×, "Close" button, Esc) → ORG/automations. Go live → stays, status becomes Live, confetti on the first ever live. Save → toast, stays.
 - Access: Owner/Admin/Editor edit. Viewer opens read-only (all inputs disabled, footer shows only "Close"; write attempts toast "Viewers can look at automations and audience, but not change anything.") (assumed — prototype gates via `canWrite`). Plan-gated features (Reply like a person, Ask for their email, Ask for their phone number) show a "Creator" pill and "On the Creator plan. Upgrade in Billing to switch it on." on the Free plan.
@@ -27,7 +27,7 @@
 | 1 | "This automation starts when" (Lucide `play`) | always | Trigger card: tile + title (e.g. "They comment on a post or reel" / "They send a keyword" / "They reply to your story") + sub ("Any post, your next one, or one you pick." / "A word or phrase they send you.") + "Change" (re-opens the New automation picker on the trigger step). "Also start from" chips with `+`: e.g. "Story reply", "DM" (dashed when not added) — adds extra ways in ("{n} ways in" chip on the list) |
 | 2 | "Someone comments on" (Instagram glyph, info tip) | comments | Segmented cards (min 100×88, radius 16px, selected = var(--pri-soft) + 2px var(--pri) + check badge): "Any post" (`menu`), "Next post" (`arrow-right`), "Date range" (`clock`), "One post" (`image`) → post picker. Validation: "One post"/"Next post from" without a post → section shows "Pick a post" and go-live blocked |
 | 2b | "Which story?" | stories | "Any story" / "A specific story" + story picker (tooltip "Which story") |
-| 3 | "Their comment says" / "Someone sends you" / per-trigger keyword title | keyword triggers | Help: "Add the words people use. meepzo also catches close spellings and words that mean the same." Keyword chips (pill, trigger colour, × "Remove keyword"); input placeholder "Type a word, then press Enter" (or per type), "Enter" key hint, AI button (Lucide `sparkles`, tooltip "Suggest trigger words with AI"); "OFTEN USED" suggestions (5 picked once per session from comments: link, price, info, guide, yes, start · stories: yes, me, send, want, info, link · DMs: pricing, info, help, start, book, link; used ones show "✓" and stay in place); "Try it" row: avatar + input "Try it: type what someone might send" (aria-label "Try a message") shows match / no match inline |
+| 3 | "Their comment says" / "Someone sends you" / per-trigger keyword title | keyword triggers | Help: "Add the words people use. magnozy also catches close spellings and words that mean the same." Keyword chips (pill, trigger colour, × "Remove keyword"); input placeholder "Type a word, then press Enter" (or per type), "Enter" key hint, AI button (Lucide `sparkles`, tooltip "Suggest trigger words with AI"); "OFTEN USED" suggestions (5 picked once per session from comments: link, price, info, guide, yes, start · stories: yes, me, send, want, info, link · DMs: pricing, info, help, start, book, link; used ones show "✓" and stay in place); "Try it" row: avatar + input "Try it: type what someone might send" (aria-label "Try a message") shows match / no match inline |
 | 3b | Comment options | comments | Switch rows: "Hide their comment once the DM is sent"; note "Only a person's first comment on each post counts." |
 | 4 | "Only between these dates" (Lucide `clock`, info) | always | Switch (aria-label "Run it for a set window, like a launch or a sale. While this is off, it answers all the time."). On: range picker ("Pick the first and last day"), "Starts on", "Ends on", "What the dates apply to". List chip "Only between dates" |
 | 5 | "Reply under their comment" | comments | Switch. On: reply lines list (input "Add a reply, press Enter"; "One of these is picked at random each time."), AI "Write the reply lines with AI"; sub-switch "@mention the commenter in the reply" ("On. Replies start with their @username, like “@sunny.reads It's in your messages now”."); sub-switch "Reply like a person" (Creator plan) — needs ≥ 3 lines |
@@ -181,7 +181,7 @@ Reduced-motion: no sheet slide, no bubble animation, confetti → single "🎉" 
 | change | Change |
 | scopeTitle | Someone comments on |
 | scopeOpts | Any post · Next post · Date range · One post |
-| kwHelp | Add the words people use. meepzo also catches close spellings and words that mean the same. |
+| kwHelp | Add the words people use. magnozy also catches close spellings and words that mean the same. |
 | oftenUsed | Often used |
 | tryIt | Try it: type what someone might send |
 | hide | Hide their comment once the DM is sent |
@@ -216,6 +216,6 @@ Reduced-motion: no sheet slide, no bubble animation, confetti → single "🎉" 
 
 ## Notes
 
-- Prototype stores automations in localStorage (`meepzo_state_v4c`); production persists via API.
+- Prototype stores automations in localStorage (`magnozy_state_v4c`); production persists via API.
 - `wizardStep` / step dots ("Where should it run?", "Trigger keywords", "The DM we send", "Fine-tune it") are legacy code not shown in the current UI — do not build a wizard.
 - Exact placeholder for the name field, preview dry-run timings and the dirty-changes guard could not be confirmed and are marked assumed.

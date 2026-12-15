@@ -8,7 +8,7 @@ import type { MyOrganizationSummary } from '@/shared/tenancy/my-organization-sum
 
 import { useSignInWorkspace } from './useSignInWorkspace.ts';
 
-/** meepzo-be's copy of the pinned organization (`GET` / `PATCH /users/me/settings`). */
+/** magnozy-be's copy of the pinned organization (`GET` / `PATCH /users/me/settings`). */
 const server = vi.hoisted(() => ({
   pinned: null as string | null,
   fetchSignInWorkspace: vi.fn(),

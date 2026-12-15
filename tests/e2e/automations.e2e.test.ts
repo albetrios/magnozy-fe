@@ -9,11 +9,11 @@ import { requireDatabaseUrl } from '@/tests/utils/e2e-session.ts';
 /**
  * Automations (L24–L26): the list is the workspace home; New automation opens the start picker
  * sheet, a pick opens the builder, and Go live — after its confirm (D6) — puts the automation
- * live on meepzo-be. The workspace's Instagram account is seeded in meepzo-be's Postgres
+ * live on magnozy-be. The workspace's Instagram account is seeded in magnozy-be's Postgres
  * (`seedInstagramAccount`): connecting for real needs Meta's login.
  */
 
-/** The automation's status as meepzo-be stores it. */
+/** The automation's status as magnozy-be stores it. */
 async function storedStatus(name: string, accountId: string): Promise<string | null> {
   const client = new pg.Client({ connectionString: requireDatabaseUrl() });
   await client.connect();
@@ -94,7 +94,7 @@ test.describe('Automations', () => {
     await expect(confirm).toBeVisible();
     await clickTestId(page, 'builder-golive-confirm');
 
-    // Back on the list: the automation is live, there and on meepzo-be.
+    // Back on the list: the automation is live, there and on magnozy-be.
     await expect(page).toHaveURL(
       (url) => url.pathname === `/organization/${slug}/automations`,
       {

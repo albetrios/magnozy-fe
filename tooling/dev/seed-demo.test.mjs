@@ -28,7 +28,7 @@ describe('resolveDatabaseUrl', () => {
 
   it('refuses a database that is not on this machine', () => {
     expect(() =>
-      resolveDatabaseUrl({ DATABASE_URL: 'postgresql://a:b@db.example.com:5432/meepzo' }),
+      resolveDatabaseUrl({ DATABASE_URL: 'postgresql://a:b@db.example.com:5432/magnozy' }),
     ).toThrow(/refusing a non-local database/);
   });
 

@@ -1,5 +1,5 @@
 ---
-description: Patterns for creating React components, forms, and page modules in meepzo-fe
+description: Patterns for creating React components, forms, and page modules in magnozy-fe
 globs: src/**/*.tsx
 alwaysApply: false
 ---

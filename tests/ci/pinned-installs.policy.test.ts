@@ -6,7 +6,7 @@ import { describe, expect, it } from 'vitest';
 // H-12: every tool CI or a cloud session installs is a pinned version, and a downloaded binary is
 // checked against a pinned SHA-256 (tooling/setup/agent/tool-versions.sh). A moving tag
 // (`:latest`, `@latest`, a `0.15.x` range) or a package with no version installs whatever its
-// registry serves that day, inside a job that may hold deploy secrets. meepzo-be pins its own in
+// registry serves that day, inside a job that may hold deploy secrets. magnozy-be pins its own in
 // src/tests/unit/ci/pinned-installs.policy.unit.test.ts.
 
 /** Every file under `directory`, recursively. */
@@ -82,14 +82,14 @@ function unpinnedInstall(line: string): string {
 
 /**
  * Files exempt from the line check, with the reason. ensure-docker-daemon.sh is a byte-identical
- * copy of meepzo-be's (tests/ci/mirrored-files.policy.test.ts): its probe image
+ * copy of magnozy-be's (tests/ci/mirrored-files.policy.test.ts): its probe image
  * (`hello-world:latest`, run only to see that the daemon can start a container) is pinned in both
  * repositories in one change.
  */
 const LINE_CHECK_EXEMPT = new Map([
   [
     'tooling/setup/agent/ensure-docker-daemon.sh',
-    'mirrored from meepzo-be; pinned together',
+    'mirrored from magnozy-be; pinned together',
   ],
 ]);
 

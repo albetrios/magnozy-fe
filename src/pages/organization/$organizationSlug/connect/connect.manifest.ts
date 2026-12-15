@@ -4,7 +4,7 @@ import type { PageManifest } from '@/lib/routes/page-manifest.ts';
 
 /**
  * Connect Instagram — leaf island (`/organization/$organizationSlug/connect`). A URL-driven
- * bottom sheet (D7); Owners and Admins only (`channel-account:manage`, meepzo-be routes 1–3).
+ * bottom sheet (D7); Owners and Admins only (`channel-account:manage`, magnozy-be routes 1–3).
  */
 export const manifest = {
   segment: 'connect',

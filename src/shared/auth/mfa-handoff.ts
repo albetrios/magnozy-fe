@@ -8,7 +8,7 @@
  * access-token storage rule in `token.ts` (tokens live in memory only).
  *
  * The `/login` → `/login/two-factor` step is a SPA route change (`navigate({ to: '/login/two-factor' })`),
- * so the value survives it. A full page reload drops it; meepzo-be then still holds the
+ * so the value survives it. A full page reload drops it; magnozy-be then still holds the
  * ticket in the httpOnly `mfa_challenge` cookie (path `/api/v1/auth/mfa`), so
  * {@link readMfaChallenge} tells whether a step is pending, and `POST /auth/mfa/login`
  * without `mfa_session_token` finishes it from the cookie.
@@ -50,7 +50,7 @@ export interface MfaChallenge {
   expiresAt: string;
 }
 
-/** meepzo-be's reason when no live ticket backs the `mfa_challenge` cookie. */
+/** magnozy-be's reason when no live ticket backs the `mfa_challenge` cookie. */
 const MFA_CHALLENGE_NOT_FOUND = 'mfa_challenge_not_found';
 
 /**

@@ -40,7 +40,7 @@ const K = SETTINGS_KEYS.panels.notifications;
 const copy = (key: string, values?: Record<string, unknown>) =>
   i18n.t(key, { ns: SETTINGS_NS, lng: 'en', ...values });
 
-/** Server truth: every kind on, billing locked on by meepzo-be. */
+/** Server truth: every kind on, billing locked on by magnozy-be. */
 const KINDS: EmailKinds = {
   automation_problem: { enabled: true, locked: false },
   contact_details_left: { enabled: true, locked: false },

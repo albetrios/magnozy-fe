@@ -11,9 +11,9 @@ import {
   userDeploymentFlagsWire,
 } from './deployment-mode.ts';
 
-// ── Wire schemas (snake_case — mirror the meepzo-be serializers) ──────────────
+// ── Wire schemas (snake_case — mirror the magnozy-be serializers) ──────────────
 
-// meepzo-be #795 removed the per-org `capabilities` object. The app gates UI by
+// magnozy-be #795 removed the per-org `capabilities` object. The app gates UI by
 // `my_permissions` (RBAC) + an explicit team-org guard (useCan teamOrganizationOnly).
 export const organizationWire = z.object({
   id: publicId('org'),

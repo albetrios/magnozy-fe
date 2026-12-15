@@ -7,7 +7,7 @@
  * least one — so every Sonar finding on the deployed-app surface must be cleared before code is
  * pushed. Exits 0 when the project is clean.
  *
- * Plain-Node port of meepzo-be's tooling/sonar/sonar-gate.ts (this repo has no tsx runner).
+ * Plain-Node port of magnozy-be's tooling/sonar/sonar-gate.ts (this repo has no tsx runner).
  * Run directly with `pnpm sonar:scan`. See docs/reference/quality/sonarqube-local.md.
  */
 import { spawnSync } from 'node:child_process';
@@ -19,20 +19,20 @@ import { parse } from 'dotenv';
 import { requireTool } from '../ci/require-tool.mjs';
 import { isMain } from '../ci/script.mjs';
 
-const PROJECT_KEY = 'meepzo-fe';
+const PROJECT_KEY = 'magnozy-fe';
 const COMPOSE_FILE = 'docker-compose.sonar.yml';
 const DOCKER_DAEMON_SCRIPT = 'tooling/setup/agent/ensure-docker-daemon.sh';
-// The single gitignored local env file (`.env.local`, mirroring meepzo-be) — holds
+// The single gitignored local env file (`.env.local`, mirroring magnozy-be) — holds
 // behavior flags and machine secrets (SONAR_* are auto-managed here and skipped by
 // the client-env forbidden guard).
 const ENV_LOCAL = '.env.local';
-const TOKEN_NAME = 'meepzo-fe-local-gate';
+const TOKEN_NAME = 'magnozy-fe-local-gate';
 const ADMIN_LOGIN = 'admin';
 const SERVER_READY_TIMEOUT_MS = 240_000;
 const CE_TIMEOUT_MS = 240_000;
 const POLL_INTERVAL_MS = 4_000;
 // Match docker-compose.sonar.yml host port (9001). Override via SONAR_HOST_URL
-// when reusing meepzo-be's server on :9000.
+// when reusing magnozy-be's server on :9000.
 const SONAR_URL =
   process.env.SONAR_HOST_URL ?? readEnvLocal().SONAR_HOST_URL ?? 'http://localhost:9001';
 
@@ -115,7 +115,7 @@ function dockerCompose(args, extraEnv = {}) {
  * Starts the Docker daemon when it is not reachable, so the pre-push gate never stops on "is
  * Docker running?" in a cloud session that has not started it yet. Linux only, through
  * `tooling/setup/agent/ensure-docker-daemon.sh` (passwordless sudo, restricted-network fallback;
- * the same script as meepzo-be). Elsewhere Docker Desktop or OrbStack owns the daemon.
+ * the same script as magnozy-be). Elsewhere Docker Desktop or OrbStack owns the daemon.
  */
 function ensureDockerDaemon() {
   if (!requireTool({ name: 'docker', mode: 'block', purpose: 'the SonarQube gate' })) {
@@ -195,7 +195,7 @@ async function ensureToken() {
     if (!defaultValid) {
       die(
         'SonarQube admin password is unknown (not the default and not in .env.local).\n' +
-          "  If meepzo-be's SonarQube owns port 9000, copy SONAR_ADMIN_PASSWORD from meepzo-be/.env.local\n" +
+          "  If magnozy-be's SonarQube owns port 9000, copy SONAR_ADMIN_PASSWORD from magnozy-be/.env.local\n" +
           "  into this repo's .env.local. Otherwise reset the instance with `pnpm sonar:reset`.",
       );
     }
@@ -221,7 +221,7 @@ async function ensureToken() {
     form: { name: TOKEN_NAME },
   });
   if (generated.status === 401) {
-    // Stored credentials belong to a previous server (e.g. meepzo-be's instance
+    // Stored credentials belong to a previous server (e.g. magnozy-be's instance
     // owned port 9000 before; this is a fresh container with admin/admin).
     // Re-provision from the default instead of dying.
     log('Stored admin password rejected — re-provisioning against a fresh instance…');

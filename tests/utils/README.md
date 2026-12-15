@@ -63,7 +63,7 @@ Faker-backed disposable data for Playwright/API E2E (emails stay on `@acme.test`
 
 ### `e2e-auth.ts`
 
-Requires **meepzo-be** on `:3000` — Vite proxies `/api` in dev.
+Requires **magnozy-be** on `:3000` — Vite proxies `/api` in dev.
 
 | Helper                                     | Purpose                                                                                                                                             |
 | ------------------------------------------ | --------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -110,7 +110,7 @@ The organization shell has no sidebar, bell or header theme toggle: the Account 
 
 ### `global-setup.ts`
 
-Playwright runs `tests/e2e/global-setup.ts` before any spec — probes `GET http://localhost:3000/readyz` and fails if meepzo-be is not running.
+Playwright runs `tests/e2e/global-setup.ts` before any spec — probes `GET http://localhost:3000/readyz` and fails if magnozy-be is not running.
 
 ### `axe-for-dialog.ts` (unit dialog a11y)
 

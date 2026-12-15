@@ -153,7 +153,7 @@ A connected Instagram professional account. Read by every ORG screen (the accoun
 | id | string (uuid) | yes | no | generated | | yes | |
 | workspaceId | string (uuid) | yes | no | | → Workspace | no | |
 | businessId | string (uuid) | yes | no | | → MetaBusiness | no | |
-| igUserId | string (text) | yes | no | | unique across meepzo (one workspace per IG account) | yes | |
+| igUserId | string (text) | yes | no | | unique across magnozy (one workspace per IG account) | yes | |
 | handle | string (text) | yes | no | from Meta | `^@[a-z0-9._]{1,30}$` | yes | "@nora.atelier" |
 | displayName | string (text) | yes | no | from Meta | ≤ 64 chars | yes | |
 | followers | number (int, ≥0) | yes | no | 0 | | yes (synced) | |
@@ -215,7 +215,7 @@ A trigger-to-reply automation for one Instagram account. Read by automations and
 | scope | enum: post_scope \| null | no | yes | `ANY` for comment and story triggers | null for DM, tag and follow triggers | no | |
 | mediaId | string (uuid) \| null | no | yes | null | → Media; required when scope = `SINGLE` or `FROM_ONWARDS` | no | `postId` |
 | mentionSources | array<enum: mention_source> (max 2) | no | no | [`caption`, `comment`] | ≥ 1 when sub = `atmention` | no | `menSrc` |
-| refName | string (text) \| null | no | yes | null | `^[a-z0-9-]{1,30}$`; required for `ref` | no | "name-it" link name → `https://meepzo.app/l/<refName>` |
+| refName | string (text) \| null | no | yes | null | `^[a-z0-9-]{1,30}$`; required for `ref` | no | "name-it" link name → `https://magnozy.app/l/<refName>` |
 | tagId | string (uuid) \| null | no | yes | null | → Tag; required for `tagadd`/`tagremove` | no | |
 | tags | array<string (uuid)> (max 20) | yes | no | [] | → Tag; added to the contact on run | no | |
 | status | enum: automation_status | yes | no | `draft` | | no | |
@@ -441,7 +441,7 @@ Derived/display-only values (never stored): the price shown = Plan price by cycl
 | last4 | string (text) | yes | no | | `^[0-9]{4}$` | yes | |
 | expMonth / expYear | number (int, ≥0) | yes | no | | 1–12 / ≥ the current year | yes | Shown as "08/28" |
 
-Derived/display-only values (never stored): "Expired" badge = exp < the current month. Card details are collected by the payment processor, never by meepzo (PCI).
+Derived/display-only values (never stored): "Expired" badge = exp < the current month. Card details are collected by the payment processor, never by magnozy (PCI).
 
 ## Entity: Invoice
 
@@ -928,9 +928,9 @@ Derived/display-only values (never stored): n/a, as there are no computed fields
 | ------------- | ------------------- | ------------------ |
 | in | n/a: their bubble | From the contact |
 | out | n/a: your bubble | Sent by a team member |
-| auto | meepzo replies | Sent by an automation |
+| auto | magnozy replies | Sent by an automation |
 | bc | Broadcast | Sent by a broadcast |
-| app | n/a: app notice | Sent by meepzo itself |
+| app | n/a: app notice | Sent by magnozy itself |
 | sys | n/a: event row | System event (comment, public reply, hidden comment…) |
 
 ## Enum: timeline_kind

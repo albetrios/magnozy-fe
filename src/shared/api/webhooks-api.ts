@@ -37,7 +37,7 @@ export async function createWebhook(input: CreateWebhookInput): Promise<Webhook>
  * Change a webhook's URL and/or subscribed events.
  *
  * @remarks
- * Sends only `url` and `events`. `secret` is deliberately omitted — meepzo-be leaves the
+ * Sends only `url` and `events`. `secret` is deliberately omitted — magnozy-be leaves the
  * existing signing secret in place when the field is absent, so editing a webhook can never
  * rotate the key out from under the receiver. `is_enabled` is likewise untouched.
  *
@@ -71,7 +71,7 @@ export async function deleteWebhook(id: string): Promise<void> {
  * comes back as `success: false` with the status code, and a transport failure as
  * `success: false` with a null status code and the error text in `responseBody`. Callers
  * must branch on `success` rather than treating a resolved promise as a delivered event.
- * meepzo-be also records the attempt in the delivery history, so a test shows up there too.
+ * magnozy-be also records the attempt in the delivery history, so a test shows up there too.
  *
  * @param id - Public id (`whk_…`) of the webhook to test.
  * @returns The delivery outcome.
@@ -107,7 +107,7 @@ export async function listWebhookDeliveryAttempts(
 }
 
 /**
- * The catalog of event types meepzo-be can dispatch (`GET /notify/webhook-events`).
+ * The catalog of event types magnozy-be can dispatch (`GET /notify/webhook-events`).
  *
  * @remarks
  * Reference data, not org-scoped: the same list for every tenant. It is the only honest

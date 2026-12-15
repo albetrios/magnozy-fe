@@ -31,7 +31,7 @@ test.describe('Product journeys', () => {
   test.beforeEach(async () => {
     test.skip(
       !(await verifyDatabaseConnection()),
-      'DATABASE_URL must reach meepzo-be Postgres (auth.mail_outbox)',
+      'DATABASE_URL must reach magnozy-be Postgres (auth.mail_outbox)',
     );
   });
 
@@ -139,7 +139,7 @@ test.describe('Product journeys', () => {
   });
 
   /**
-   * A member of a SUSPENDED organization is held on its blocked page. meepzo-be
+   * A member of a SUSPENDED organization is held on its blocked page. magnozy-be
    * suspends an organization itself (a lapsed plan, an admin) — nothing a local run
    * can trigger — so the three answers that carry the status (the workspace list the
    * org guard resolves the slug from, the switch into it, and me/context) say what

@@ -1,6 +1,6 @@
 # Local Development Setup
 
-Step-by-step guide to set up and run `meepzo-fe` on your local machine (macOS and Windows).
+Step-by-step guide to set up and run `magnozy-fe` on your local machine (macOS and Windows).
 
 **Quick reference:** For the canonical setup (Node **24** LTS, pnpm, env vars), see **[docs/getting-started/setup.md](setup.md)**. This file adds detailed, platform-specific steps (Homebrew, Windows, etc.).
 
@@ -15,7 +15,7 @@ Already have **Git** installed? Just run these commands to get up and running in
 ```bash
 # Clone
 git clone <repo-url>
-cd meepzo-fe
+cd magnozy-fe
 
 # Install every external tool in one shot — bootstraps Homebrew + Node 24, then
 # gitleaks, gh, jq, uv, ripgrep, shellcheck, librsvg, and a headless Docker runtime.
@@ -43,7 +43,7 @@ corepack enable
 
 # Clone, install, and run
 git clone <repo-url>
-cd meepzo-fe
+cd magnozy-fe
 pnpm install
 pnpm dev
 # → App running at http://localhost:5173
@@ -385,7 +385,7 @@ semgrep --version
 ```bash
 # Clone the repository
 git clone <repo-url>
-cd meepzo-fe
+cd magnozy-fe
 
 # Install all dependencies (also sets up Husky git hooks automatically)
 pnpm install
@@ -399,7 +399,7 @@ pnpm install
 ```powershell
 # Clone the repository
 git clone <repo-url>
-cd meepzo-fe
+cd magnozy-fe
 
 # Install all dependencies (also sets up Husky git hooks automatically)
 pnpm install
@@ -450,7 +450,7 @@ The app works without a backend:
 - Silent auth refresh fails gracefully (logged as "No active session")
 - Redirects to `/login` automatically
 - All UI, animations, and theme toggling work
-- API-dependent features error or show empty states until meepzo-be is running on `:3000`
+- API-dependent features error or show empty states until magnozy-be is running on `:3000`
 
 ---
 

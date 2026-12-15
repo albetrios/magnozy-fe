@@ -35,9 +35,9 @@ describe('invite-token-stash', () => {
   });
 
   it('reads a malformed stash as none', () => {
-    sessionStorage.setItem('meepzo:accept-invite-token', '{not json');
+    sessionStorage.setItem('magnozy:accept-invite-token', '{not json');
     expect(readStashedInviteToken('inv_a')).toBe('');
-    sessionStorage.setItem('meepzo:accept-invite-token', JSON.stringify({ token: 1 }));
+    sessionStorage.setItem('magnozy:accept-invite-token', JSON.stringify({ token: 1 }));
     expect(readStashedInviteToken('inv_a')).toBe('');
   });
 

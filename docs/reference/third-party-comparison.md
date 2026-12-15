@@ -1,4 +1,4 @@
-# Third-party dependency comparison — meepzo-fe
+# Third-party dependency comparison — magnozy-fe
 
 Verdict summary for major libraries used in this repo. Full stack list: [tools-and-usage.md](./tools-and-usage.md).
 
@@ -43,15 +43,15 @@ Verdict summary for major libraries used in this repo. Full stack list: [tools-a
 
 ## Skipped (not needed today)
 
-| Library                 | Why skip                                                          |
-| ----------------------- | ----------------------------------------------------------------- |
-| MSW                     | Not used — **meepzo-be** for dev/E2E; unit tests use `vi.mock()`. |
-| nuqs                    | Router search params cover URL-synced tables.                     |
-| axios / ky              | Intentional `fetch` client + 401 refresh queue.                   |
-| react-i18n              | English-in-code until product requires UI localization.           |
-| Storybook               | Heavy; optional for design system later.                          |
-| @tanstack/react-virtual | Add when tables exceed ~1k visible rows.                          |
+| Library                 | Why skip                                                           |
+| ----------------------- | ------------------------------------------------------------------ |
+| MSW                     | Not used — **magnozy-be** for dev/E2E; unit tests use `vi.mock()`. |
+| nuqs                    | Router search params cover URL-synced tables.                      |
+| axios / ky              | Intentional `fetch` client + 401 refresh queue.                    |
+| react-i18n              | English-in-code until product requires UI localization.            |
+| Storybook               | Heavy; optional for design system later.                           |
+| @tanstack/react-virtual | Add when tables exceed ~1k visible rows.                           |
 
 ## API in dev and tests
 
-The FE always calls **meepzo-be** over HTTP. Local dev: Vite proxies `/api` → `DEV_API_URL` (default `:3000`). E2E and manual QA require meepzo-be (`/readyz`). Unit tests stub modules with `vi.mock()` — no HTTP server, no MSW.
+The FE always calls **magnozy-be** over HTTP. Local dev: Vite proxies `/api` → `DEV_API_URL` (default `:3000`). E2E and manual QA require magnozy-be (`/readyz`). Unit tests stub modules with `vi.mock()` — no HTTP server, no MSW.

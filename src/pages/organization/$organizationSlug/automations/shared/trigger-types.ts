@@ -4,7 +4,7 @@
  * `automation-contracts.ts` brought every automation schema into the entry chunk.
  */
 
-/** The 16 ways to start (meepzo-be `AUTOMATION_TRIGGER_TYPES`). */
+/** The 16 ways to start (magnozy-be `AUTOMATION_TRIGGER_TYPES`). */
 export const TRIGGER_TYPES = [
   'comment',
   'live_comment',
@@ -23,5 +23,5 @@ export const TRIGGER_TYPES = [
   'tag_added',
   'tag_removed',
 ] as const;
-/** One of the automation trigger types meepzo-be supports. */
+/** One of the automation trigger types magnozy-be supports. */
 export type TriggerType = (typeof TRIGGER_TYPES)[number];

@@ -10,7 +10,7 @@
 | Branch | claude/charming-ramanujan-zvzey1 |
 | Baseline | none |
 | Status | frozen |
-| Summary | Meepzo v4 launch — Instagram DM automation product: auth, onboarding, shell, automations + builder, inbox, audience, broadcasts, 13 settings screens and system pages (34 screens) |
+| Summary | Magnozy v4 launch — Instagram DM automation product: auth, onboarding, shell, automations + builder, inbox, audience, broadcasts, 13 settings screens and system pages (34 screens) |
 | Drop placed | 2026-12-12 |
 | Drop source | /tmp/claude-0/s/075195943859/scratchpad/drop |
 | Intake mode | full |

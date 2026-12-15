@@ -1,6 +1,6 @@
 #!/usr/bin/env tsx
 /**
- * agent-os integrity evals — Tier 1 (meepzo-fe, deterministic).
+ * agent-os integrity evals — Tier 1 (magnozy-fe, deterministic).
  *
  * The agent-os/ bundle (skills, rules, agents, docs, hooks) is a large,
  * cross-referenced surface that silently drifts: stale counts, dead path
@@ -216,7 +216,7 @@ for (const file of agentFiles) {
 // ── Agent model: every agent on the session's model and effort, and only documented flags ──
 // Per-job routing (Opus for judgment calls, Sonnet for the auditors, Haiku for the scanners) is
 // set aside for now (18 Oct 2026): every agent is `model: inherit` and sets no `effort`, so it
-// runs on the model and effort of the session that starts it, as in meepzo-be. Claude Code
+// runs on the model and effort of the session that starts it, as in magnozy-be. Claude Code
 // silently ignores a frontmatter field it does not recognize, so these are validated here.
 for (const file of agentFiles) {
   const text = readText(join(agentOsDirectory, 'agents', file));
@@ -609,7 +609,7 @@ if (existsSync(commandsDirectory)) {
 }
 
 // ── Repo name prefix: every agent-os item this repo owns starts with `fe-` ──
-// meepzo-fe and meepzo-be (`be-`) are often loaded in one session, where a shared name lets
+// magnozy-fe and magnozy-be (`be-`) are often loaded in one session, where a shared name lets
 // one repo's skill, agent, command, rule or hook hide the other's. Vendored skills keep their
 // upstream names: every skills-lock.json entry, plus the Vercel skills installed outside it.
 const repositoryPrefix = 'fe-';
@@ -746,7 +746,7 @@ const checkLabels: Record<string, string> = {
   'selector-fixtures': 'Test selection fixtures',
 };
 
-console.log('\nagent-os integrity evals (Tier 1 — meepzo-fe)\n');
+console.log('\nagent-os integrity evals (Tier 1 — magnozy-fe)\n');
 console.log(
   `  skills (SKILL.md): ${skillsWithManifest.length}   skill dirs: ${skillDirectoryNames.length}   agents: ${agentFiles.length}   selector fixtures: ${selectorFixtures.fixtures} (${selectorFixtures.unreachable} unreachable tests always run)\n`,
 );

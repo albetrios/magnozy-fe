@@ -1,5 +1,5 @@
 # Opens or updates a ci-failure issue when PR CI fails on a Dependabot pull request, and closes it
-# when that pull request's PR CI is green again — through the ci-failure-issue action, a true copy of meepzo-be's,
+# when that pull request's PR CI is green again — through the ci-failure-issue action, a true copy of magnozy-be's,
 # the one way every workflow here reports a failure.
 # Low-risk (npm-non-major) Dependabot PRs auto-merge after approval
 # (dependabot-auto-merge.yml); majors / security / github-actions are manual.

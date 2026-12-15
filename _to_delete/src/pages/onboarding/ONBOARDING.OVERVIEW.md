@@ -27,7 +27,7 @@ invitations**: inviting is Settings › Members'. Team size and use case are not
 
 Step UIs live in `components/` (folder-per-unit): `WelcomeStep` (the pitch — names creating
 the organization only when that step follows), `ProfileStep` ("Your name": **first name + last
-name** — maps 1:1 to meepzo-be `first_name` / `last_name`), `WorkspaceStep` ("Workspace name": org
+name** — maps 1:1 to magnozy-be `first_name` / `last_name`), `WorkspaceStep` ("Workspace name": org
 name + live `{{productDomain}}/<slug>` preview, work-email-domain prefill), `DoneStep` (a drawer
 step's peek tiles: the name, and the workspace name when it was asked), plus `StepIndicator` (the
 drawer's 24px step circles — four at most).
@@ -81,7 +81,7 @@ resolved target via `resolveRootTarget(post-switch context)` — no bounce throu
 resolver (which would re-fetch `me/context` and add a second redirect, flashing `/login` /
 `/onboarding` in between). The personal switch is gated on the concrete `personalOrganizationId`
 so a personal-enabled-but-unprovisioned user never fires a 404-ing `switch-to-personal`
-(meepzo-be self-heals the missing personal org; the FE stays defensive). Modes: **team-only**
+(magnozy-be self-heals the missing personal org; the FE stays defensive). Modes: **team-only**
 creates + lands on the workspace's home (the Dashboard); **personal-only** /
 **personal-and-team** land on the `/organization` picker — a personal workspace is not a destination;
 a genuinely workspace-less state defers to `/` rather than self-looping.

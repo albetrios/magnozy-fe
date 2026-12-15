@@ -15,7 +15,7 @@ import { BulkTagDialog } from '../BulkTagDialog/index.ts';
 
 /**
  * The bulk bar's two dialogs: Tag (add or remove one tag on the selection)
- * and the delete confirm. meepzo-be holds a bulk delete for 10 seconds, so it
+ * and the delete confirm. magnozy-be holds a bulk delete for 10 seconds, so it
  * starts at once and the toast's Undo restores it (B17).
  */
 export function BulkDialogs({

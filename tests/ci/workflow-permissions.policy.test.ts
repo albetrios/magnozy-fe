@@ -6,7 +6,7 @@ import { describe, expect, it } from 'vitest';
 // H-14: least privilege for the run's GITHUB_TOKEN. Every workflow states a top-level
 // `permissions:` block (without one the token gets the repository's default, which may be
 // read-write everywhere), and that block grants no write scope: a job that needs to write states
-// it in its own `permissions:`, so the grant reaches that job alone. meepzo-be pins the same in
+// it in its own `permissions:`, so the grant reaches that job alone. magnozy-be pins the same in
 // src/tests/unit/ci/workflow-permissions.policy.unit.test.ts.
 
 const WORKFLOWS_DIR = join(process.cwd(), '.github/workflows');

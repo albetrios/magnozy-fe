@@ -212,7 +212,7 @@ describe('AuthEmailPanel', () => {
   });
 
   // QA-01: the input took letters, but its name said "6-digit".
-  it('names the code boxes and takes digits only, as meepzo-be issues them', async () => {
+  it('names the code boxes and takes digits only, as magnozy-be issues them', async () => {
     const user = userEvent.setup();
     const router = createTestRouter();
     render(<RouterProvider router={router} />);
@@ -225,7 +225,7 @@ describe('AuthEmailPanel', () => {
     expect(codeInput).toBe(screen.getByTestId('auth-email-code'));
     expect(codeInput).toHaveAttribute('inputmode', 'numeric');
 
-    // meepzo-be's sign-in code is six digits (`^\d{6}$`).
+    // magnozy-be's sign-in code is six digits (`^\d{6}$`).
     await user.type(codeInput, '482913');
     await waitFor(() =>
       expect(emailLogin).toHaveBeenCalledWith({

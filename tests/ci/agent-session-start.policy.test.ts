@@ -67,7 +67,7 @@ describe('agent-os/hooks/fe-session-start.mjs', () => {
     expect(startup).toContain(map);
 
     const resume = context('resume');
-    expect(resume).toContain('meepzo-fe session ready');
+    expect(resume).toContain('magnozy-fe session ready');
     expect(resume).not.toContain(map);
     expect(resume).toContain('already earlier in this conversation');
     expect(resume.length).toBeLessThan(startup.length / 10);
@@ -79,7 +79,7 @@ describe('agent-os/hooks/fe-session-start.mjs', () => {
     );
   });
 
-  it('a web session launches bootstrap.sh once, detached, as meepzo-be launches its own', () => {
+  it('a web session launches bootstrap.sh once, detached, as magnozy-be launches its own', () => {
     const hook = readFileSync(HOOK, 'utf8');
     expect(hook).toContain(
       "if (!isRemote) return 'on demand (local session) — pnpm dev';",
@@ -133,7 +133,7 @@ describe('agent-os/hooks/fe-session-start.mjs', () => {
       `start_detached agent-tools-frontend bash "\${AGENT_DIR}/install-agent-tools.sh"`,
     );
     expect(tools).toBeGreaterThan(healthcheck);
-    // The shared script waits for meepzo-be's bring-up lock to clear and Docker to answer, so
+    // The shared script waits for magnozy-be's bring-up lock to clear and Docker to answer, so
     // SonarQube's boot never competes with the migrations and the seed.
     expect(
       bootstrap.indexOf(
@@ -151,7 +151,7 @@ describe('agent-os/hooks/fe-session-start.mjs', () => {
     );
   });
 
-  it('bootstrap.sh holds its own lock, apart from the one meepzo-be holds', () => {
+  it('bootstrap.sh holds its own lock, apart from the one magnozy-be holds', () => {
     const bootstrap = readFileSync(
       join(process.cwd(), 'tooling', 'setup', 'agent', 'bootstrap.sh'),
       'utf8',
@@ -162,7 +162,7 @@ describe('agent-os/hooks/fe-session-start.mjs', () => {
       `if lock_holder="$(stack_lock_holder "\${LOCK_PARENT}")"; then`,
     );
     expect(bootstrap).toContain(`stack_lock_write "\${LOCK_PARENT}"`);
-    // start-sonarqube.sh waits on meepzo-be's lock alone: the frontend's never holds it up.
+    // start-sonarqube.sh waits on magnozy-be's lock alone: the frontend's never holds it up.
     expect(bootstrap).not.toContain(`"\${STACK_DIR}/lock"`);
   });
 
@@ -241,7 +241,7 @@ describe('agent-os/hooks/fe-session-start.mjs', () => {
     }
   });
 
-  it('bootstrap.sh takes --install-only, the switch meepzo-be uses, and refuses any other option', () => {
+  it('bootstrap.sh takes --install-only, the switch magnozy-be uses, and refuses any other option', () => {
     const bootstrap = readFileSync(
       join(process.cwd(), 'tooling', 'setup', 'agent', 'bootstrap.sh'),
       'utf8',
@@ -259,13 +259,13 @@ describe('agent-os/hooks/fe-session-start.mjs', () => {
     expect(setupOnly).toContain('exit 0\nfi');
     expect(setupOnly).toContain(`bash "\${AGENT_DIR}/install-agent-tools.sh"`);
     // Docker is touched only there: in a session, a restart to apply the registry mirror would
-    // take meepzo-be's Postgres and Redis down with it.
+    // take magnozy-be's Postgres and Redis down with it.
     expect(setupOnly).toContain(`bash "\${AGENT_DIR}/install-docker-images.sh"`);
     expect(bootstrap.match(/install-docker-images\.sh"/g)).toHaveLength(1);
   });
 
-  it("the cached install calls bootstrap.sh --install-only itself, as meepzo-be's does", () => {
-    // One entry point, at the path meepzo-be uses: Cursor's install runs the same line as the
+  it("the cached install calls bootstrap.sh --install-only itself, as magnozy-be's does", () => {
+    // One entry point, at the path magnozy-be uses: Cursor's install runs the same line as the
     // environment's Setup script, and no wrapper stands in front of it (a wrapper called without
     // the flag once ran a session's bring-up inside the cached install).
     const environment = JSON.parse(
@@ -286,7 +286,7 @@ describe('agent-os/hooks/fe-session-start.mjs', () => {
       'utf8',
     );
     expect(guide).toContain(
-      'bash /home/user/meepzo-fe/tooling/setup/agent/bootstrap.sh --install-only',
+      'bash /home/user/magnozy-fe/tooling/setup/agent/bootstrap.sh --install-only',
     );
   });
 });

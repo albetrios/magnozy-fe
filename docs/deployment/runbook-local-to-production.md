@@ -1,7 +1,7 @@
 # Runbook: Local Development to Production
 
 > **Single-trunk model.** "Development" here means your **local machine**, not a branch.
-> meepzo-fe is trunk-based: feature branches squash-merge to `main`; a
+> magnozy-fe is trunk-based: feature branches squash-merge to `main`; a
 > release ships by merging the standing release-please Release PR (then approving the
 > one production gate). See [../process/trunk-based-workflow.md](../process/trunk-based-workflow.md).
 > This runbook covers the local → validate → build → deploy path.
@@ -42,7 +42,7 @@ flowchart TB
 
    ```bash
    git clone <repo-url>
-   cd meepzo-fe
+   cd magnozy-fe
    pnpm install
    cp .env.example .env
    ```

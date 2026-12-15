@@ -30,7 +30,7 @@ function buildQuery(params?: ListParams): string {
 
 /**
  * REST adapter for the {@link DataProvider} contract. Wraps `apiClient`
- * (`@/core/http/fetch-client`), which already unwraps the meepzo-be `{ data, meta }`
+ * (`@/core/http/fetch-client`), which already unwraps the magnozy-be `{ data, meta }`
  * envelope — so `res.data` is the payload and list totals come from
  * `res.meta.pagination` (falling back to the page length).
  */

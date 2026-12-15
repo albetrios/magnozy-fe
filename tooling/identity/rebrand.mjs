@@ -11,7 +11,7 @@
  *       --owner @acme/frontend --apply
  *   pnpm identity:sync                                re-derive files, no rename
  *
- * The sibling backend is renamed too (`meepzo-be` -> `<product>-be`), on the
+ * The sibling backend is renamed too (`magnozy-be` -> `<product>-be`), on the
  * assumption a derived product forks the backend as well. That means the renamed
  * repo expects a sibling checkout under the NEW name — `contracts:drift` resolves
  * `../<backendName>/docs/routes.txt`. Keep a differently-named backend with
@@ -74,7 +74,7 @@ const kebab = (value) =>
 
 /**
  * Default repo/package name for a product, preserving the current suffix
- * convention (`meepzo-fe` → `acme-portal-fe`).
+ * convention (`magnozy-fe` → `acme-portal-fe`).
  */
 function defaultRepoName(productName, currentName) {
   const slug = kebab(productName);
@@ -281,7 +281,7 @@ See docs/getting-started/new-project.md.`);
   }
 
   // Repo-wide prose rename. Structural transforms cannot reach sentences like
-  // "meepzo-fe is trunk-based" — there is no anchor to hook — so this pass replaces
+  // "magnozy-fe is trunk-based" — there is no anchor to hook — so this pass replaces
   // the old name everywhere, skipping CHANGELOG history and generated artifacts.
   // Not run for `--sync`: no rename happened, so there is no old name to replace.
   // Deliberately NOT named after the imported rename helper: a local binding of that
@@ -291,8 +291,8 @@ See docs/getting-started/new-project.md.`);
   let proseFilesChanged = 0;
   let proseOccurrences = 0;
   if (!sync) {
-    // Only UNAMBIGUOUS tokens are swept: the slug (`meepzo-fe`), the display name
-    // ("Meepzo Frontend") and — only when it is a distinctive, invented word (see
+    // Only UNAMBIGUOUS tokens are swept: the slug (`magnozy-fe`), the display name
+    // ("Magnozy Frontend") and — only when it is a distinctive, invented word (see
     // isDistinctiveWord) — the bare product word and namespace.
     //
     // "Core" is ordinary English, and sweeping it corrupted meaning across
@@ -304,7 +304,7 @@ See docs/getting-started/new-project.md.`);
     // match case-INSENSITIVELY and preserve capitalisation, UPPER_SNAKE matches
     // suffixed forms, camelCase matches identifier prefixes.
     const plan = planRename(ROOT, [
-      // Case-insensitive, so sentence-capitalised "Meepzo-fe uses PostHog…" in prose
+      // Case-insensitive, so sentence-capitalised "Magnozy-fe uses PostHog…" in prose
       // is caught. Three such lines survived a rename before this was fixed.
       [current.name, next.name],
       [current.backendName, next.backendName],
@@ -319,9 +319,9 @@ See docs/getting-started/new-project.md.`);
       ...(isDistinctiveWord(current.namespace)
         ? [[current.namespace, next.namespace]]
         : []),
-      // UPPER_SNAKE: one pair covers MEEPZO_BE_DIR and MEEPZO_BE_READY_URL.
+      // UPPER_SNAKE: one pair covers MAGNOZY_BE_DIR and MAGNOZY_BE_READY_URL.
       [kebabToUpperSnake(current.backendName), kebabToUpperSnake(next.backendName)],
-      // camelCase: meepzoFeTestEnv, __meepzoFeRouter, __meepzoFeEstablishSession.
+      // camelCase: magnozyFeTestEnv, __magnozyFeRouter, __magnozyFeEstablishSession.
       [kebabToCamel(current.name), kebabToCamel(next.name)],
       // Namespaced runtime keys, one explicit pair each. App code derives these
       // from PRODUCT_NAMESPACE; these pairs catch the remaining LITERALS in docs,

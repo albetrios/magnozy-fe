@@ -11,7 +11,7 @@ export interface IdentityAccount {
 }
 
 /**
- * Pure: a workspace account as the menu shows it. meepzo-be's account summary carries one name,
+ * Pure: a workspace account as the menu shows it. magnozy-be's account summary carries one name,
  * `display_name` (the Instagram username), so the name and the handle are the same string.
  */
 export function toIdentityAccount(account: ChannelAccount): IdentityAccount {

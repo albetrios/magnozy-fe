@@ -11,7 +11,7 @@ search live in the URL (`status`, `q`). Sending and Sent cards open the
 report; the list polls every 5 seconds while one sends. Sent and Cancelled
 cards also offer Duplicate (a new draft, `POST …/broadcasts/{broadcast_id}/duplicate`).
 
-Statuses come from meepzo-be (`draft`, `scheduled`, `sending`,
+Statuses come from magnozy-be (`draft`, `scheduled`, `sending`,
 `waiting_for_chats`, `done`, `cancelled`): `done` reads "Sent" and
 `waiting_for_chats` "Waiting for chats" (D35); the Scheduled filter holds both
 the scheduled and the waiting ones.
@@ -29,7 +29,7 @@ the scheduled and the waiting ones.
 | `components/BroadcastsEmpty/`            | None yet, empty status, no match.                               |
 | `components/BroadcastConfirms/`          | Cancel and Delete confirms.                                     |
 | `shared/broadcasts-contracts.ts`         | Zod schemas for broadcasts, segments, tags, counts.             |
-| `shared/broadcasts-api.ts`               | meepzo-be calls (list, CRUD, send, cancel, segments, count).    |
+| `shared/broadcasts-api.ts`               | magnozy-be calls (list, CRUD, send, cancel, segments, count).   |
 | `shared/broadcast-status.ts`             | Filters, tones, actions, the audience trees.                    |
 | `shared/broadcasts-query-keys.ts`        | Query keys (organization, then account).                        |
 | `shared/broadcasts-links.ts`             | Hrefs to the list, editor and report.                           |

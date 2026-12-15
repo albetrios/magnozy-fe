@@ -1,13 +1,13 @@
 /**
  * The one way FE tooling runs `git`: {@link git}, {@link tryGit} and {@link resolveBase}, each
- * detached from the repository its parent was pinned to (meepzo-be's
+ * detached from the repository its parent was pinned to (magnozy-be's
  * `tooling/setup/common/git-environment.ts`).
  *
  * Git exports these variables into every hook it runs, and the hook's whole process tree inherits
  * them. They outrank `cwd`, so `spawnSync('git', […], { cwd })` run from inside a hook acts on the
  * hook's repository instead: a throwaway repository's `git init`, `git config` or `git update-ref`
  * rewrites the developer's own repository (19 Oct 2026: a linked worktree's pre-push set
- * `core.bare`, an identity and `origin/main` on meepzo-be's shared repository).
+ * `core.bare`, an identity and `origin/main` on magnozy-be's shared repository).
  * `tests/ci/git-hook-environment.policy.test.ts` holds every throwaway repository to the one
  * fixture built on {@link git} (`throwaway-repository.mjs`), and every `git` child process under
  * `tooling/` to {@link git} / {@link tryGit}.

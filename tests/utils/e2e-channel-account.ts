@@ -5,8 +5,8 @@ import pg from 'pg';
 import { requireDatabaseUrl } from './e2e-session.ts';
 
 /**
- * A connected Instagram account for an E2E workspace, written straight into meepzo-be's
- * Postgres — the shape meepzo-be's own demo seeders leave (`channel-connection`,
+ * A connected Instagram account for an E2E workspace, written straight into magnozy-be's
+ * Postgres — the shape magnozy-be's own demo seeders leave (`channel-connection`,
  * `channel-account` and `instagram-account` bulk seeds): a `connected` Meta connection with the
  * three required permissions, a `connected` channel account through it, and its Instagram
  * extension.

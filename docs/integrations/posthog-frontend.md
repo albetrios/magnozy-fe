@@ -1,6 +1,6 @@
 # PostHog — React frontend product analytics
 
-Meepzo-fe uses **PostHog** for consent-gated product analytics and
+Magnozy-fe uses **PostHog** for consent-gated product analytics and
 Core Web Vitals (feature flags are planned — see [Feature flags](#feature-flags)).
 **Sentry** owns error/reliability observability — see
 [sentry-frontend.md](./sentry-frontend.md).
@@ -15,7 +15,7 @@ PostHog runs only when **all** of the following are true:
 
 1. This browser's **standing** answer allows Analytics (`hasAnalyticsConsent()` — Accept all or
    Analytics on, from the cookie card, "Privacy choices" or Settings › Account › Privacy; kept in the
-   `meepzo-consent-preferences` cookie for a year, to the current policy version) and the browser
+   `magnozy-consent-preferences` cookie for a year, to the current policy version) and the browser
    does not send Global Privacy Control — iteration `change-cookie-consent-2026-10-13-fmal`
 2. **`VITE_POSTHOG_KEY`** is set at build time (or `window.__CONFIG__.POSTHOG_KEY`)
 3. Boot completes — `initPostHog(router)` runs from `main.tsx` after splash + idle

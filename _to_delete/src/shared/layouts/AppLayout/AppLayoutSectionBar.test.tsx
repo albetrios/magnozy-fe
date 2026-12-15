@@ -102,7 +102,7 @@ describe('SectionBarShell — header', () => {
     const tabs = await within(await header()).findAllByRole('link');
     expect(tabs.map((tab) => tab.dataset.testid)).toEqual(['nav-dashboard']);
     expect(
-      within(await header()).getByRole('img', { name: /meepzo/i }),
+      within(await header()).getByRole('img', { name: /magnozy/i }),
     ).toBeInTheDocument();
     expect(screen.getByTestId('all-sections-trigger')).toHaveAttribute(
       'aria-haspopup',

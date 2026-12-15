@@ -26,7 +26,7 @@ const APP_API = `${API_BASE_PATH}/app`;
 /** One list page (broadcasts.md: load more after 20). */
 const BROADCASTS_PAGE_SIZE = 20;
 
-/** One broadcasts page, with meepzo-be's estimated total on the first page. */
+/** One broadcasts page, with magnozy-be's estimated total on the first page. */
 export interface BroadcastPage extends ListPage<Broadcast> {
   estimatedTotal: number | null;
 }
@@ -181,7 +181,7 @@ export async function countAudience(
 /**
  * Copy a broadcast into a new draft on the same account: its audience
  * (the live segment, else its conditions), messages and automation setting,
- * with no schedule and its numbers at 0. `name` is the copy's name (meepzo-be
+ * with no schedule and its numbers at 0. `name` is the copy's name (magnozy-be
  * names it "<name> (copy)" without one). `404 broadcast_not_found` when the
  * source is gone, `404 instagram_not_connected` when its account is.
  */

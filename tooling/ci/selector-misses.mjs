@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 /**
  * `pnpm test:selector-misses --base <ref> --results <dir>` — after the merged unit shards of a PR
- * (meepzo-be's detector): the failed test files that `pnpm test:select` would have skipped for
+ * (magnozy-be's detector): the failed test files that `pnpm test:select` would have skipped for
  * this branch's changes. Each one is a selector miss — or a flake — and becomes a fixture in
  * `tooling/ci/selector-fixtures.json`, so the selection includes it next time.
  *

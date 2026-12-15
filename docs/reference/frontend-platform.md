@@ -52,7 +52,7 @@ skips for verification.
 ## Configuration
 
 Platform behavior is driven by validated env → `platformConfig` (not runtime config
-APIs from meepzo-be).
+APIs from magnozy-be).
 
 ```text
 src/core/config/env-schema.ts     — Zod schema + envSchemaKeys (script-safe)
@@ -169,10 +169,10 @@ write path for API calls.
   surface via `QueryBoundary` / `RetryError` on read paths.
 - Below that, `apiClient` retries idempotent requests (GET, HEAD, OPTIONS, PUT,
   DELETE) after a dropped connection or a 5xx, with exponential backoff (1 s, 2 s,
-  4 s) that never undercuts a 5xx `Retry-After`: meepzo-be's 503s send 1 s (overload
+  4 s) that never undercuts a 5xx `Retry-After`: magnozy-be's 503s send 1 s (overload
   guard) or 5 s (pooled-connection deadline). A `Retry-After` beyond
   `HTTP.MAX_RETRY_AFTER_MS` (5 s) surfaces the error instead, as a 429's does. The error
-  keeps the header's seconds on `HttpError.retryAfterSeconds` (meepzo-be sends the wait only
+  keeps the header's seconds on `HttpError.retryAfterSeconds` (magnozy-be sends the wait only
   there); `getRateLimitRetryAfterSeconds` and `RateLimitNotice` count down from it.
 - Users should not lose in-progress **local** drafts: onboarding uses
   `useUnsavedChangesGuard` + persisted `useOnboardingStore`; settings panels
@@ -240,7 +240,7 @@ Production only (`startVersionCheck()` in `main.tsx`):
 ### Critical updates
 
 Most releases wait for a safe moment (above). A release that open tabs must not keep
-running — a security fix, a meepzo-be change an older bundle would break on — is
+running — a security fix, a magnozy-be change an older bundle would break on — is
 **critical**, and every older tab is made to take it within a minute.
 
 - **Marking one:** set `MINIMUM_SUPPORTED_VERSION`

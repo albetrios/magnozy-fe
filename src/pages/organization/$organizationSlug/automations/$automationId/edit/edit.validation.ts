@@ -160,7 +160,7 @@ function optionalStepIssues(values: BuilderValues): BuilderIssue[] {
 
 /**
  * Pure: every reason the automation cannot go live yet, in editor order; the footer hint shows
- * the first. meepzo-be checks again on go-live (`409 automation_not_ready`).
+ * the first. magnozy-be checks again on go-live (`409 automation_not_ready`).
  */
 export function goLiveIssues(values: BuilderValues, now: number): BuilderIssue[] {
   const issues: BuilderIssue[] = [];

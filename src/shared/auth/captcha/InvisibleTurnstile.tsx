@@ -129,7 +129,7 @@ export function InvisibleTurnstile(): ReactElement | null {
       })
       .catch(() => {
         // Network/load failure: leave the token unset. The auth request will surface the
-        // captcha error from meepzo-be rather than this widget failing silently on its own.
+        // captcha error from magnozy-be rather than this widget failing silently on its own.
       });
 
     return () => {

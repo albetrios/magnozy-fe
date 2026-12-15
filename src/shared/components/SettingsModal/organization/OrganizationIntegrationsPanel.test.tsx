@@ -102,7 +102,7 @@ async function renderPanel() {
   await screen.findByTestId('settings-organization-integrations');
 }
 
-// The API-key create dialog now sources its scope list from meepzo-be's permission catalog.
+// The API-key create dialog now sources its scope list from magnozy-be's permission catalog.
 // Stub the hook so this suite stays about the panel, not that fetch.
 const { useAssignablePermissionsMock } = vi.hoisted(() => ({
   useAssignablePermissionsMock: vi.fn(() => ({
@@ -151,7 +151,7 @@ function setCanManage(value: boolean) {
   });
   useOrganizationStore.setState({
     organizationType: value ? 'TEAM' : 'PERSONAL',
-    // Each resource is gated on the permission meepzo-be enforces for it: `api-key:manage` for
+    // Each resource is gated on the permission magnozy-be enforces for it: `api-key:manage` for
     // the key controls, `webhook:read` to see the Webhooks sub-section and `webhook:manage`
     // for its controls. The panel used to gate all of them on `role:manage`, a code none of
     // those routes checks.
@@ -166,7 +166,7 @@ beforeEach(() => {
   deleteWebhookMutateAsync.mockResolvedValue(undefined);
   useApiKeysMock.mockReturnValue(apiKeysResult({ rows: [KEY] }));
   useWebhooksMock.mockReturnValue({ data: [WEBHOOK], isLoading: false, isError: false });
-  // The checklist reads the real catalog now. These are meepzo-be's actual event names — the
+  // The checklist reads the real catalog now. These are magnozy-be's actual event names — the
   // four this UI used to hardcode (`member.created`, `role.changed`, …) are not among them.
   useWebhookEventsMock.mockReturnValue({
     rows: [
@@ -365,7 +365,7 @@ describe('OrganizationIntegrationsPanel — webhooks', () => {
       }),
       expect.anything(),
     );
-    // Never a secret: meepzo-be keeps the existing signing key only while the field is absent,
+    // Never a secret: magnozy-be keeps the existing signing key only while the field is absent,
     // so sending one here would silently break the receiver's signature check.
     const [vars] = updateWebhookMutate.mock.calls[0] as [
       { input: Record<string, unknown> },
@@ -397,7 +397,7 @@ describe('OrganizationIntegrationsPanel — webhooks', () => {
     expect(testWebhookMutate).toHaveBeenCalledWith('whk_1', expect.anything());
   });
 
-  // A refused delivery resolves — meepzo-be answers `success: false` with the status it got.
+  // A refused delivery resolves — magnozy-be answers `success: false` with the status it got.
   // Reporting that as "sent" would hide the breakage the button exists to reveal.
   it('reports a refused test delivery as a failure, not a success', async () => {
     setCanManage(true);

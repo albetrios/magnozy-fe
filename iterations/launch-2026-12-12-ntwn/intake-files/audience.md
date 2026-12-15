@@ -141,7 +141,7 @@ Reduced-motion: animations removed; sheets appear in place.
 | Export | toast "Preparing your file…" | 0 rows → CSV with header only | "Export cancelled" / "A save is already open. Try again in a moment." / "Export isn't available in this view" |
 | Permission | — | — | Viewer actions toast as in Access |
 
-CSV: filename `meepzo-audience.csv`; header `username,email,phone,tags,automation,last seen`; every value double-quoted; tags space-separated.
+CSV: filename `magnozy-audience.csv`; header `username,email,phone,tags,automation,last seen`; every value double-quoted; tags space-separated.
 
 ## Copy
 

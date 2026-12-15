@@ -44,7 +44,7 @@ type TeamContext = {
 
 /** Why a subscription spec skips: no paid plan carries a Stripe sandbox price. */
 const NO_PAID_SUBSCRIPTION =
-  'no paid plan with a Stripe sandbox price — run `pnpm db:seed:stripe-catalog` in meepzo-be';
+  'no paid plan with a Stripe sandbox price — run `pnpm db:seed:stripe-catalog` in magnozy-be';
 
 /** Why an invoices / payment-methods spec skips: the panel shows them only with Stripe. */
 const NO_STRIPE_KEY =
@@ -81,9 +81,9 @@ async function setUpTeamBilling(
 
     let subscribed = false;
     if (opts.withSubscription) {
-      // Free is the tier an organization with no subscription is on: meepzo-be refuses a
+      // Free is the tier an organization with no subscription is on: magnozy-be refuses a
       // subscription to it (it has no provider price). The cheapest paid plan — priced in the
-      // Stripe sandbox by meepzo-be's `pnpm db:seed:stripe-catalog` — is subscribed to, and
+      // Stripe sandbox by magnozy-be's `pnpm db:seed:stripe-catalog` — is subscribed to, and
       // waits for its first payment.
       const paidPlan = plans
         .filter((p) => Number(p.price_monthly) > 0)
@@ -118,7 +118,7 @@ test.describe('Billing & subscription', () => {
   test.beforeEach(async () => {
     test.skip(
       !(await verifyDatabaseConnection()),
-      'DATABASE_URL must reach meepzo-be Postgres (mail_outbox + billing seed)',
+      'DATABASE_URL must reach magnozy-be Postgres (mail_outbox + billing seed)',
     );
   });
 

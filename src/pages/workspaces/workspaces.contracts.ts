@@ -33,7 +33,7 @@ export interface WorkspaceCard {
   name: string;
   slug: string;
   logoColor: LogoColor;
-  /** The caller's main role in it; `null` when meepzo-be sends none. */
+  /** The caller's main role in it; `null` when magnozy-be sends none. */
   roleName: string | null;
   liveAutomations: number;
 }

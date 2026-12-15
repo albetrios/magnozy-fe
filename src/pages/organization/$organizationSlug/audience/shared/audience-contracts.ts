@@ -3,7 +3,7 @@ import { z } from 'zod';
 import { TAG_COLORS, type TagColor } from '../../shared/tag-tones.ts';
 
 /**
- * The audience's wire shapes — meepzo-be `contact`, `contact-tag`,
+ * The audience's wire shapes — magnozy-be `contact`, `contact-tag`,
  * `contact-property`, `contact-export` and `channel-account`
  * (`/api/v1/app/…`). Field names stay snake_case as the API sends them.
  */
@@ -65,7 +65,7 @@ export const contactDetailSchema = contactSchema.extend({
 /** One contact's detail. */
 export type ContactDetail = z.infer<typeof contactDetailSchema>;
 
-/** One tag colour (meepzo-be `CONTACT_TAG_COLORS`, kept with the tag tones). */
+/** One tag colour (magnozy-be `CONTACT_TAG_COLORS`, kept with the tag tones). */
 export type { TagColor };
 
 /**
@@ -88,7 +88,7 @@ export const contactTagSchema = z.object({
 /** One tag with its count. */
 export type ContactTag = z.infer<typeof contactTagSchema>;
 
-/** meepzo-be's custom property types (`CONTACT_PROPERTY_TYPES`). */
+/** magnozy-be's custom property types (`CONTACT_PROPERTY_TYPES`). */
 export const PROPERTY_TYPES = ['text', 'number', 'yes_no', 'date', 'one_of'] as const;
 
 /** One property type. */
@@ -136,11 +136,11 @@ export const bulkDeletionStartedSchema = z.object({
 /** One started bulk delete. */
 export type BulkDeletionStarted = z.infer<typeof bulkDeletionStartedSchema>;
 
-/** One condition of meepzo-be's audience tree (`{ field, … }`), read loosely. */
+/** One condition of magnozy-be's audience tree (`{ field, … }`), read loosely. */
 const segmentConditionSchema = z.record(z.string(), z.unknown());
 
 /**
- * meepzo-be's audience tree: a group `{ op, items }` whose items are
+ * magnozy-be's audience tree: a group `{ op, items }` whose items are
  * conditions or groups of conditions (at most two levels).
  */
 const segmentConditionsSchema = z.object({
@@ -160,7 +160,7 @@ export type SegmentWire = z.infer<typeof segmentSchema>;
 
 /**
  * An audience count (`POST /app/segments/audience-count`): `matched` is
- * `null` while meepzo-be still counts in the background (`is_counting`).
+ * `null` while magnozy-be still counts in the background (`is_counting`).
  */
 export const audienceCountSchema = z.object({
   matched: z.number().nullable(),
@@ -184,13 +184,13 @@ export const instagramMediaSchema = z.object({
 /** One post or reel. */
 export type InstagramMedia = z.infer<typeof instagramMediaSchema>;
 
-/** meepzo-be's tag length (`CONTACT_TAG_MAX_LENGTH`). */
+/** magnozy-be's tag length (`CONTACT_TAG_MAX_LENGTH`). */
 export const TAG_MAX_CHARACTERS = 50;
 
-/** meepzo-be's note length (contact PATCH `note`). */
+/** magnozy-be's note length (contact PATCH `note`). */
 export const NOTE_MAX_CHARACTERS = 2000;
 
-/** meepzo-be's property label length (`CONTACT_PROPERTY_LABEL_MAX_LENGTH`). */
+/** magnozy-be's property label length (`CONTACT_PROPERTY_LABEL_MAX_LENGTH`). */
 export const PROPERTY_LABEL_MAX_CHARACTERS = 50;
 
 /** The create-property form: a label, a type, and (for one-of) comma-separated options. */

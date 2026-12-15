@@ -5,7 +5,7 @@ trigger: "**/useLocaleStore/**, public/locale-init.js, src/locales/**"
 triggerNote: And BUILD_I18N_MODE
 ---
 
-# Locale preferences runtime (meepzo-fe)
+# Locale preferences runtime (magnozy-fe)
 
 Preferences are **device-local** (no backend sync) and live in
 `src/shared/store/useLocaleStore/`. This skill covers the runtime around them —

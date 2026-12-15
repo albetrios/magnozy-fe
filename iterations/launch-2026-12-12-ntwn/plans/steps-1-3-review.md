@@ -2,7 +2,7 @@
 
 MODE initial (Baseline `none`) · Intake mode full · gate ✓ (41 files, hash `3a9da73aadfa`) · 2026-12-12.
 Evidence notation: `H:<line>` = `intake-files/index.html`, `css <n>` = the n-th style block rule cited by the reader,
-`md:<file>:<line>`, `SR:` = `schema-routes.md`, `BE:` = meepzo-be (`albetrios/meepzo-be`, read at HEAD), `FE:` = this repo.
+`md:<file>:<line>`, `SR:` = `schema-routes.md`, `BE:` = magnozy-be (`albetrios/magnozy-be`, read at HEAD), `FE:` = this repo.
 The full evidence (≈1,000 table rows) is in [`reading/`](reading/): A foundation · B auth + system · C product · D settings.
 
 ## Step 1 — Coverage matrix (summary)
@@ -11,7 +11,7 @@ The full evidence (≈1,000 table rows) is in [`reading/`](reading/): A foundati
 | ------------------------------------------------------ | ----------------------------------- | ---------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------- | ---------- |
 | PRD.md                                                 | yes                                 | product rules                                                                      | plans, roles, permission matrix, nav, gates                                                                                                                      | A                     | §2, §3, §6 |
 | _index.md                                              | yes                                 | screen index                                                                       | 34 slugs → routes (no extras; brief's "37" was wrong)                                                                                                            | A                     | §4         |
-| preset.md                                              | yes                                 | theme                                                                              | `meepzo-aubergine-pastel`, fonts, radius, motion                                                                                                                 | A                     | §3 Theme   |
+| preset.md                                              | yes                                 | theme                                                                              | `magnozy-aubergine-pastel`, fonts, radius, motion                                                                                                                | A                     | §3 Theme   |
 | shell.md                                               | yes                                 | layout                                                                             | top bar, dock, identity/You menus                                                                                                                                | A                     | §3 Shell   |
 | schema-routes.md                                       | yes                                 | contract                                                                           | entities, routes, enums                                                                                                                                          | A (+B/C/D per screen) | §4, §5     |
 | support.js                                             | yes                                 | **generated runtime engine** ("GENERATED from dc-runtime", support.js:1) — ignored | —                                                                                                                                                                | A                     | §7         |
@@ -21,7 +21,7 @@ The full evidence (≈1,000 table rows) is in [`reading/`](reading/): A foundati
 | 13 settings mds                                        | yes                                 | screen                                                                             | settings-profile … settings-connected-accounts                                                                                                                   | D                     | §6         |
 
 Data-dc-script globals **to honour**: Esc layer order, focus manager, toast 2200 ms (7000 ms with Undo), dock compacts on scroll,
-current Instagram account remembered per device. `LS_KEY "meepzo_state_v4c"` state = prototype-only (server state goes to TanStack Query).
+current Instagram account remembered per device. `LS_KEY "magnozy_state_v4c"` state = prototype-only (server state goes to TanStack Query).
 
 ## Step 2 — Delta
 
@@ -32,7 +32,7 @@ current Instagram account remembered per device. `LS_KEY "meepzo_state_v4c"` sta
 
 | #   | Fact                       | md says                                                   | Prototype says                                                                              | Winner             | Action                                                                                                  |
 | --- | -------------------------- | --------------------------------------------------------- | ------------------------------------------------------------------------------------------- | ------------------ | ------------------------------------------------------------------------------------------------------- |
-| R1  | Theme tokens               | preset.md                                                 | H:254–255                                                                                   | match (3 dp OKLCH) | new preset **replaces** `meepzo-zinc-pastel` (single-look repo)                                         |
+| R1  | Theme tokens               | preset.md                                                 | H:254–255                                                                                   | match (3 dp OKLCH) | new preset **replaces** `magnozy-zinc-pastel` (single-look repo)                                        |
 | R2  | Radius scale               | 14/18 (preset.md)                                         | 12/20/24 (H:1111, H:1051)                                                                   | prototype          | map to radius axis steps                                                                                |
 | R3  | Fonts                      | Bricolage Grotesque / Hanken Grotesk / DM Mono via Google | —                                                                                           | project rule       | self-host via fontsource (CSP `font-src 'self'`); replaces Inter/JetBrains Mono — dep + lockfile commit |
 | R4  | Contrast                   | md states ratios                                          | computed in code                                                                            | recompute          | AA fails: light `faint` 4.12, `line` border 1.30/1.48, paused dot 1.68                                  |
@@ -60,7 +60,7 @@ launch 1400/3200, send 1400, skeleton 2400, 800/900/1200/2600.
 Dead CSS (never ported): `[data-fw-topname]`, `[data-fw-orgchev]`, dock ≤560 rules, notice meter (H:2961), automation group headers + type line,
 flowcard rules, cdpanel (css 204), report (css 147/149), settings ≤899 chip nav, inline centred settings frame, `stitem="channel"/"connect"`.
 
-## Contract gaps vs meepzo-be (→ fixtures-first `REPLACE_WITH_API`, or a sibling BE request)
+## Contract gaps vs magnozy-be (→ fixtures-first `REPLACE_WITH_API`, or a sibling BE request)
 
 | Missing endpoint                                                                                                                                                                                                                                                                        | Shape mismatch                                                                                                                                                                                                                                                                                                                                                                            |
 | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -68,8 +68,8 @@ flowcard rules, cdpanel (css 204), report (css 147/149), settings ≤899 chip na
 
 ## Findings outside the drop
 
-- `fe-iteration-planning` Step 5.3's "four registration points" are stale: the repo ships one look (`THEME_ID 'meepzo-zinc-pastel'`). The plan replaces that look rather than adding a preset.
-- Route renames (`/mfa`, `/accept-invite`, `/organization`, `suspended`, `/unauthorized`) need redirects; the invite email link is built by meepzo-be.
+- `fe-iteration-planning` Step 5.3's "four registration points" are stale: the repo ships one look (`THEME_ID 'magnozy-zinc-pastel'`). The plan replaces that look rather than adding a preset.
+- Route renames (`/mfa`, `/accept-invite`, `/organization`, `suspended`, `/unauthorized`) need redirects; the invite email link is built by magnozy-be.
 
 ## Questions for Step 4
 

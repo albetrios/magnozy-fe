@@ -66,7 +66,7 @@ async function freshTotp(secret: string, used: Set<string>): Promise<string> {
  * Request a fresh email verification code and wait for it to differ from the
  * last one seen. Retries through the per-email issue window (local caps vary).
  *
- * The code comes from the send-code response when meepzo-be echoes it (its
+ * The code comes from the send-code response when magnozy-be echoes it (its
  * local/TEST mode — `debug_verification_code`, the field the sign-in form
  * prefills from). Polling `mail_outbox` for it instead is a second system with
  * its own lag, and under a long suite that lag was the whole 90s: this helper
@@ -111,7 +111,7 @@ test.describe.serial('MFA — TOTP enrollment and challenge login', () => {
   test.beforeAll(async ({ playwright }) => {
     test.skip(
       !(await verifyDatabaseConnection()),
-      'DATABASE_URL must reach meepzo-be Postgres (auth.mail_outbox)',
+      'DATABASE_URL must reach magnozy-be Postgres (auth.mail_outbox)',
     );
     requireDatabaseUrl();
     api = await playwright.request.newContext({ baseURL: HOST });

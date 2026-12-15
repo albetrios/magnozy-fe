@@ -41,7 +41,7 @@ first as nearly free, which is the opposite of the number worth knowing.
 ### Why public routes only
 
 They need no backend. The Playwright E2E suite is local-only because it needs
-meepzo-be on `:3000` (see `CLAUDE.md`); guest routes render against nothing, so
+magnozy-be on `:3000` (see `CLAUDE.md`); guest routes render against nothing, so
 this harness runs anywhere — including CI.
 
 ### The two numbers

@@ -65,7 +65,7 @@ export function BrandPanel({
   label,
   children,
 }: {
-  /** The aside's name: "What meepzo does" / "Setup progress". */
+  /** The aside's name: "What magnozy does" / "Setup progress". */
   label: string;
   children: ReactNode;
 }) {

@@ -4,7 +4,7 @@ import { API_BASE_PATH } from '@/core/config/constants.ts';
 import { apiClient } from '@/core/http/fetch-client.ts';
 
 /**
- * The team inbox's badge counts (`GET /app/social/instagram/conversations/counts`, meepzo-be
+ * The team inbox's badge counts (`GET /app/social/instagram/conversations/counts`, magnozy-be
  * instagram-conversation.routes.ts): unread, mine, unassigned and waiting_on_us, for the whole
  * workspace. Read by the inbox's filter chips and the shell's Inbox nav badge.
  */

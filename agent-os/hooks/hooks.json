@@ -1,5 +1,5 @@
 {
-  "description": "Single source of truth for meepzo-fe agent hook wiring. tooling/agent-os/generate.ts derives agent-os/platforms/claude/settings.json (hooks block), agent-os/platforms/cursor/hooks.json, and agent-os/platforms/codex/hooks.json from this manifest + agent-os/platforms/targets.json. Tool dirs (.claude/, .cursor/, .codex/) symlink into agent-os/platforms/ — edit here only. Every hook is a Node script (node agent-os/hooks/<script>) on the shared _fe-hook.mjs helper. Every hook FAILS OPEN except fe-guardrails (the destructive-command and secret guard), which fails CLOSED: an error in it blocks the call (H-6).",
+  "description": "Single source of truth for magnozy-fe agent hook wiring. tooling/agent-os/generate.ts derives agent-os/platforms/claude/settings.json (hooks block), agent-os/platforms/cursor/hooks.json, and agent-os/platforms/codex/hooks.json from this manifest + agent-os/platforms/targets.json. Tool dirs (.claude/, .cursor/, .codex/) symlink into agent-os/platforms/ — edit here only. Every hook is a Node script (node agent-os/hooks/<script>) on the shared _fe-hook.mjs helper. Every hook FAILS OPEN except fe-guardrails (the destructive-command and secret guard), which fails CLOSED: an error in it blocks the call (H-6).",
   "hooks": [
     {
       "id": "fe-session-start",
@@ -11,7 +11,7 @@
       "codex": {
         "event": "SessionStart",
         "matcher": "startup|resume",
-        "statusMessage": "Loading meepzo-fe session context"
+        "statusMessage": "Loading magnozy-fe session context"
       }
     },
     {
@@ -22,7 +22,7 @@
       },
       "codex": {
         "event": "UserPromptSubmit",
-        "statusMessage": "Checking meepzo-fe skill routing"
+        "statusMessage": "Checking magnozy-fe skill routing"
       }
     },
     {
@@ -43,7 +43,7 @@
       "codex": {
         "event": "PreToolUse",
         "matcher": "^Bash$",
-        "statusMessage": "Checking meepzo-fe shell guardrails"
+        "statusMessage": "Checking magnozy-fe shell guardrails"
       }
     },
     {
@@ -63,7 +63,7 @@
       },
       "codex": {
         "event": "Stop",
-        "statusMessage": "Checking meepzo-fe completion gates"
+        "statusMessage": "Checking magnozy-fe completion gates"
       }
     },
     {

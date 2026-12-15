@@ -26,10 +26,10 @@ flowchart LR
 
 `main` drives both GitHub environments by **purpose**, not by branch:
 
-| Trigger                        | GitHub Environment | Deploy target                                                      |
-| ------------------------------ | ------------------ | ------------------------------------------------------------------ |
-| every push to `main`           | `development`      | Netlify `--alias development` (development--meepzo-fe.netlify.app) |
-| a release (`vX.Y.Z`) on `main` | `production`       | Netlify `--prod` (meepzo-fe.netlify.app)                           |
+| Trigger                        | GitHub Environment | Deploy target                                                       |
+| ------------------------------ | ------------------ | ------------------------------------------------------------------- |
+| every push to `main`           | `development`      | Netlify `--alias development` (development--magnozy-fe.netlify.app) |
+| a release (`vX.Y.Z`) on `main` | `production`       | Netlify `--prod` (magnozy-fe.netlify.app)                           |
 
 Hotfixes are fix-forward on `main` (a `fix:` PR → next patch release) — no release
 branches. Canonical manifest: [`tooling/setup/setup.config.json`](../../tooling/setup/setup.config.json).
@@ -57,9 +57,9 @@ required PR checks — post-merge does **not** re-run the test suite).
 provenance) need **GitHub Enterprise Cloud** on a private repository — on any other plan
 GitHub refuses to store them and the job fails. There, set the repository variable
 `ARTIFACT_ATTESTATIONS=disabled`: the attest steps are skipped with a warning (the SBOM
-files are unaffected). meepzo-infra's `pnpm setup:infra:deploy` sets it from the
+files are unaffected). magnozy-infra's `pnpm setup:infra:deploy` sets it from the
 organization's plan; by hand:
-`gh variable set ARTIFACT_ATTESTATIONS --body disabled --repo albetrios/meepzo-fe`.
+`gh variable set ARTIFACT_ATTESTATIONS --body disabled --repo albetrios/magnozy-fe`.
 Delete the variable after upgrading the plan.
 
 **Code scanning** (CodeQL, and the Trivy IaC SARIF for the Security tab) needs **GitHub Code
@@ -67,12 +67,12 @@ Security** on a private repository — without it GitHub refuses every upload an
 There, set the repository variable `CODE_SCANNING=disabled`: CodeQL still analyzes and any
 result fails its job (printed in the log, not the Security tab), Trivy's blocking table scan
 still runs, and the uploads are skipped with a warning. By hand:
-`gh variable set CODE_SCANNING --body disabled --repo albetrios/meepzo-fe`.
+`gh variable set CODE_SCANNING --body disabled --repo albetrios/magnozy-fe`.
 Delete the variable after enabling Code Security.
 
 **cosign signatures** work on any plan. A production deploy
 ([reusable-netlify-deploy.yml](../../.github/workflows/reusable-netlify-deploy.yml)) signs the
-bundle (`meepzo-fe-dist.tgz`) and its CycloneDX SBOM keyless with `cosign sign-blob`, verifies
+bundle (`magnozy-fe-dist.tgz`) and its CycloneDX SBOM keyless with `cosign sign-blob`, verifies
 both with `cosign verify-blob` against that workflow and the GitHub OIDC issuer, and publishes only
 the verified bytes (unpacked from the signed tarball). The four files are kept 90 days as the
 `production-signatures` artifact, for verifying a release later with the same command. Keyless

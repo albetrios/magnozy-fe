@@ -1,4 +1,4 @@
-# Meepzo launch — missing and incomplete items (frontend + backend)
+# Magnozy launch — missing and incomplete items (frontend + backend)
 
 Source: the final side-by-side review of 432 screen states (build d3bd544, 13 Dec 2026, after nine fix rounds; 0 fail), viewer: https://claude.ai/artifact/9FGbQkVnnGKt9pQqEkDhgM. Every screen in the prototype is built; no prototype screen, popup, menu or dropdown is missing outright. What remains is listed below.
 
@@ -20,8 +20,8 @@ Source: the final side-by-side review of 432 screen states (build d3bd544, 13 De
 
 ### Missing buttons and interactions
 
-- **"Open chat" on broadcast report recipients** — hidden until meepzo-be sends `conversation_id` (backend B21/B53).
-- **Followers line on the onboarding Done row and account list** — hidden until meepzo-be sends `followers_count` (B50).
+- **"Open chat" on broadcast report recipients** — hidden until magnozy-be sends `conversation_id` (backend B21/B53).
+- **Followers line on the onboarding Done row and account list** — hidden until magnozy-be sends `followers_count` (B50).
 - **Unlink Google** — built, but not verifiable here (needs a real Google sign-in).
 - **Stripe add-card** — built against Stripe Elements; not verifiable without Stripe test keys.
 
@@ -38,12 +38,12 @@ Source: the final side-by-side review of 432 screen states (build d3bd544, 13 De
 - automations · health-filter-stopped · desktop — needs test data: no stopped automation seeded (built empty state is sensible)
 - automations · notice-workspace-setup · desktop — needs test data: a non-admin member in an account-less workspace; built shows the admin 'Connect Instagram' empty state
 - broadcast-editor · schedule-confirm · desktop — prototype capture never reached the confirm (shows the 'Pick a time in the future' error); built confirm matches the confirm pattern
-- broadcast-report · filter-menu · desktop — needs backend data: 'Open chat' on recipient rows needs conversation_id in GET /broadcasts/{id}/recipients from meepzo-be; otherwise matches
-- broadcast-report · filter-replied · desktop — needs backend data: 'Open chat' on recipient rows needs conversation_id in GET /broadcasts/{id}/recipients from meepzo-be; otherwise matches (built-only state, otherwise sensible)
-- broadcast-report · scrolled-recipients · desktop — needs backend data: 'Open chat' on recipient rows needs conversation_id in GET /broadcasts/{id}/recipients from meepzo-be; otherwise matches; list not scrolled in the capture (capture artefact)
-- broadcast-report · sending · desktop — needs backend data: 'Open chat' on recipient rows needs conversation_id in GET /broadcasts/{id}/recipients from meepzo-be; otherwise matches
-- broadcast-report · sent · desktop — needs backend data: 'Open chat' on recipient rows needs conversation_id in GET /broadcasts/{id}/recipients from meepzo-be; otherwise matches
-- broadcast-report · sent · phone — needs backend data: conversation_id from meepzo-be for the recipient row's Open chat; the 12px hairline-to-tiles gap is fixed and nothing else differs
+- broadcast-report · filter-menu · desktop — needs backend data: 'Open chat' on recipient rows needs conversation_id in GET /broadcasts/{id}/recipients from magnozy-be; otherwise matches
+- broadcast-report · filter-replied · desktop — needs backend data: 'Open chat' on recipient rows needs conversation_id in GET /broadcasts/{id}/recipients from magnozy-be; otherwise matches (built-only state, otherwise sensible)
+- broadcast-report · scrolled-recipients · desktop — needs backend data: 'Open chat' on recipient rows needs conversation_id in GET /broadcasts/{id}/recipients from magnozy-be; otherwise matches; list not scrolled in the capture (capture artefact)
+- broadcast-report · sending · desktop — needs backend data: 'Open chat' on recipient rows needs conversation_id in GET /broadcasts/{id}/recipients from magnozy-be; otherwise matches
+- broadcast-report · sent · desktop — needs backend data: 'Open chat' on recipient rows needs conversation_id in GET /broadcasts/{id}/recipients from magnozy-be; otherwise matches
+- broadcast-report · sent · phone — needs backend data: conversation_id from magnozy-be for the recipient row's Open chat; the 12px hairline-to-tiles gap is fixed and nothing else differs
 - broadcasts · empty · desktop — needs a connected Instagram account with zero broadcasts; capture account shows 'Connect Instagram first'
 - broadcasts · empty · phone — same: needs a connected account with zero broadcasts
 - connect-instagram · meta-login-step-1 · desktop — not captured: prototype-only simulated Meta login; the app redirects to facebook.com
@@ -60,7 +60,7 @@ Source: the final side-by-side review of 432 screen states (build d3bd544, 13 De
 - settings-billing · add-card · desktop — Stripe add-card flow not run in capture (no card added, no 'Visa ending 4242 added' toast)
 - settings-billing · add-card · phone — Stripe add-card flow not run in capture; built-only
 - settings-billing · remove-card-confirm · desktop — needs a paid plan with a single card on file (test has two cards, so the ordinary 'Remove Visa ending 4242?' dialog shows)
-- settings-connected-accounts · disconnect-business-confirm · desktop — needs backend: meepzo-be exposes no Meta business name for the title
+- settings-connected-accounts · disconnect-business-confirm · desktop — needs backend: magnozy-be exposes no Meta business name for the title
 - settings-members · filter-admins · desktop — capture still clicks Editor and no admin member is seeded
 - settings-members · filter-admins · phone — capture still clicks Editor and no admin member is seeded; built-only
 - settings-security · unlink-google-confirm · desktop — not captured: a linked Google sign-in needs real Google OAuth (mock gap, failures.json)
@@ -72,7 +72,7 @@ Source: the final side-by-side review of 432 screen states (build d3bd544, 13 De
 
 ## Backend (for later development — nothing implemented)
 
-The full specification — routes, request formats, response formats, functionality and the frontend integration point for each — is in **`2026-12-13_backend-api-requirements_v4.md`** (53 items, B1–B53, every route checked against meepzo-be's source; meepzo-be was not changed). Summary of the frontend integration points still on mock data or reduced until the backend lands:
+The full specification — routes, request formats, response formats, functionality and the frontend integration point for each — is in **`2026-12-13_backend-api-requirements_v4.md`** (53 items, B1–B53, every route checked against magnozy-be's source; magnozy-be was not changed). Summary of the frontend integration points still on mock data or reduced until the backend lands:
 
 | Frontend place            | Needs (backend item)                                                              | Until then                               |
 | ------------------------- | --------------------------------------------------------------------------------- | ---------------------------------------- |

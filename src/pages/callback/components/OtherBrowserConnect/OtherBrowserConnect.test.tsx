@@ -13,7 +13,7 @@ describe('OtherBrowserConnect', () => {
     });
     expect(heading).toHaveFocus();
     expect(screen.getByText(/choose Connect Instagram again/)).toBeInTheDocument();
-    expect(screen.getByRole('link', { name: 'Sign in to meepzo' })).toHaveAttribute(
+    expect(screen.getByRole('link', { name: 'Sign in to magnozy' })).toHaveAttribute(
       'href',
       '/login',
     );

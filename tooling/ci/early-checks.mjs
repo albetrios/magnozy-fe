@@ -4,7 +4,7 @@
  * live CSP and HSTS check after each Netlify deploy (`pnpm deploy:probe-live`) — report their
  * findings one way, and a finding blocks. A finding the user judges wrong goes into
  * {@link EARLY_CHECKS_FALSE_POSITIVE_LOG}, so the rule gets fixed rather than worked around. The
- * same rule and log as meepzo-be's `src/scripts/tooling/early-checks.util.ts`.
+ * same rule and log as magnozy-be's `src/scripts/tooling/early-checks.util.ts`.
  *
  * Usage (the commit checks, from `tooling/validate/before-commit-guard.sh`):
  *   node tooling/ci/early-checks.mjs audit        # pnpm deps:audit:prod on a staged lockfile

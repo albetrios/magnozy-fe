@@ -23,7 +23,7 @@ test.describe('Edge cases — settings hash modal', () => {
   test.beforeEach(async () => {
     test.skip(
       !(await verifyDatabaseConnection()),
-      'DATABASE_URL must reach meepzo-be Postgres (auth.mail_outbox)',
+      'DATABASE_URL must reach magnozy-be Postgres (auth.mail_outbox)',
     );
   });
 
@@ -157,7 +157,7 @@ test.describe('Edge cases — auth email flow', () => {
   }) => {
     test.skip(
       !(await verifyDatabaseConnection()),
-      'DATABASE_URL must reach meepzo-be Postgres (auth.mail_outbox)',
+      'DATABASE_URL must reach magnozy-be Postgres (auth.mail_outbox)',
     );
 
     const email = uniqueE2eEmail('change-email');
@@ -176,7 +176,7 @@ test.describe('Edge cases — billing Stripe return', () => {
   test.beforeEach(async () => {
     test.skip(
       !(await verifyDatabaseConnection()),
-      'DATABASE_URL must reach meepzo-be Postgres (auth.mail_outbox)',
+      'DATABASE_URL must reach magnozy-be Postgres (auth.mail_outbox)',
     );
   });
 

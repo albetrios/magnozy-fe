@@ -1,16 +1,16 @@
 import { z } from 'zod';
 
-/** How the report was written — meepzo-be `USER_BUG_REPORT_INPUT_METHODS`. */
+/** How the report was written — magnozy-be `USER_BUG_REPORT_INPUT_METHODS`. */
 const BUG_REPORT_INPUT_METHODS = ['typed', 'voice', 'mixed'] as const;
 
 /** One of {@link BUG_REPORT_INPUT_METHODS}. */
 export type BugReportInputMethod = (typeof BUG_REPORT_INPUT_METHODS)[number];
 
-/** Longest description meepzo-be accepts (after trimming) — the textbox's `maxLength`. */
+/** Longest description magnozy-be accepts (after trimming) — the textbox's `maxLength`. */
 export const BUG_REPORT_DESCRIPTION_MAX_LENGTH = 5000;
 
 /**
- * The body of `POST /api/v1/users/me/bug-reports`. There is no name, email or user id: meepzo-be
+ * The body of `POST /api/v1/users/me/bug-reports`. There is no name, email or user id: magnozy-be
  * stamps the reporter from the signed-in session (its body is strict and refuses them).
  */
 export const createBugReportRequestSchema = z.object({
@@ -23,7 +23,7 @@ export const createBugReportRequestSchema = z.object({
 /** The request body the panel sends. */
 export type CreateBugReportRequest = z.infer<typeof createBugReportRequestSchema>;
 
-/** The stored report meepzo-be answers with (`UserBugReport`). */
+/** The stored report magnozy-be answers with (`UserBugReport`). */
 export const bugReportSchema = z.object({
   id: z.string(),
   description: z.string(),
@@ -36,5 +36,5 @@ export const bugReportSchema = z.object({
   created_at: z.string(),
 });
 
-/** A stored bug report, as meepzo-be returns it. */
+/** A stored bug report, as magnozy-be returns it. */
 export type BugReport = z.infer<typeof bugReportSchema>;

@@ -26,7 +26,7 @@ How to choose the skill for a task: the decision tree, then the task table. The 
 - ...add tests/write tests/coverage -> **fe-test-generation**
 - ...E2E test ids / data-testid / Playwright selectors -> **fe-e2e-testids**
 - ...write/refactor Playwright E2E specs -> **fe-playwright-e2e**
-- ...visual regression / screenshot baselines / snapshot diff -> **fe-visual-regression** (local-only; needs meepzo-be)
+- ...visual regression / screenshot baselines / snapshot diff -> **fe-visual-regression** (local-only; needs magnozy-be)
 - ...debug a bug / test failure / unexpected behavior (before any fix) -> **systematic-debugging** (root cause first)
 - ...route island / self-contained path / nested sub-route folder -> **fe-route-island**
 - ...plan a design iteration from its `intake-files/` ("plan iteration <name>", "iteration planning", "plan from legacy") -> **fe-iteration-planning** (no code: KICKOFF.md + ordered ledger, then stop for approval)
@@ -46,7 +46,7 @@ How to choose the skill for a task: the decision tree, then the task table. The 
 - ...add / rename / remove an agent-os skill or rule -> **fe-agent-os-authoring**
 - ...handed a review report / PR review threads to address -> **fe-review-response** (verify each claim)
 - ...babysit a PR / make it green / fix CI on a PR / get it merge-ready -> **fe-pr-babysit** (`/fe-watch-pr`)
-- ...release / deploy to production / go live / "ready for production" -> **fe-path-to-production** (`/fe-release`; meepzo-be first when the API changed)
+- ...release / deploy to production / go live / "ready for production" -> **fe-path-to-production** (`/fe-release`; magnozy-be first when the API changed)
 - ...recommend extensions, IDE setup, productivity, workspace settings -> **fe-extension-settings-recommendations**
 - ...add/change docs, where to document, keep README/CLAUDE in sync -> **fe-documentation-maintenance**
 - ...run a full project health check / verify everything works after major changes -> **fe-project-health-check**
@@ -83,7 +83,7 @@ For each common task, the skills below are required/auto-invoked. `fe-auto-imple
 | **Adding / changing an agent-os skill or rule**                             | **fe-agent-os-authoring** → fe-documentation-maintenance → `/fe-agent-os-sync`                                                                                                                                      |
 | **Addressing a code review / review report**                                | **fe-review-response** → (the skill each finding names) → fe-pre-pr-sweep → fe-documentation-maintenance                                                                                                            |
 | **Driving a PR to green / merge (CI, threads, conflicts)**                  | **fe-pr-babysit** → fe-ci-investigator (each red check) → fe-review-response (threads) → `/fe-merge-pr` (asked)                                                                                                     |
-| **Releasing to production (readiness plan → Release PR → approved deploy)** | **fe-path-to-production** (`/fe-release`) → `/fe-prod-readiness` (step 1) → fe-ci-investigator (a failed deploy step) — meepzo-be `/be-release` first when the API changed                                          |
+| **Releasing to production (readiness plan → Release PR → approved deploy)** | **fe-path-to-production** (`/fe-release`) → `/fe-prod-readiness` (step 1) → fe-ci-investigator (a failed deploy step) — magnozy-be `/be-release` first when the API changed                                         |
 | **New / changed UI component**                                              | shadcn (add/compose) → frontend-design (craft) → ui-ux-pro-max (guidance, advisory) → web-design-guidelines (a11y) → composition-patterns (API) → fe-test-generation → fe-lint-guard                                |
 | **Design decision (style/palette/font/chart)**                              | ui-ux-pro-max (query DB, advisory) → frontend-design (direction) → shadcn (tokens/components) — never override neutral tokens/brand without user ask                                                                |
 | **Add/choose a shadcn component or run the CLI**                            | shadcn (single skill: CLI + critical rules + 20 allowed sources)                                                                                                                                                    |

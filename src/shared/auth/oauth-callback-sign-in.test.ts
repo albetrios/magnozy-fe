@@ -88,7 +88,10 @@ describe('startOAuthCallbackSignIn', () => {
   it.each([
     ['the login screen', at('/login')],
     ['a redirect with no code', at('/callback/google', `?state=${STATE}`)],
-    ['a state meepzo-be did not mint', at('/callback/google', `?code=${CODE}&state=xyz`)],
+    [
+      'a state magnozy-be did not mint',
+      at('/callback/google', `?code=${CODE}&state=xyz`),
+    ],
     ['a provider that is not a slug', at('/callback/Google%20Inc')],
     ['a deeper path', at('/callback/google/extra')],
   ])('starts nothing on %s', async (_case, location) => {

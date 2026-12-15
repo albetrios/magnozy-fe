@@ -4,7 +4,7 @@ import { apiClient } from '@/core/http/fetch-client.ts';
 import { parseListTolerant } from '@/lib/parse-list-tolerant.ts';
 
 /**
- * Backend cursor-list contract (meepzo-be `cursorPaginationSchema`): request
+ * Backend cursor-list contract (magnozy-be `cursorPaginationSchema`): request
  * `?limit=<=100&after=<opaque cursor>` and read the next cursor from
  * `meta.pagination.next` / `has_more`. The backend defaults to **25** rows when
  * no `limit` is sent — so a single un-paged fetch silently truncates large lists.

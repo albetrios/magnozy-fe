@@ -133,7 +133,7 @@ export const ONBOARDING_TIMING_MS = {
   renameFocus: 40,
 } as const;
 
-/** The workspace name's hard cap in the wizard (meepzo-be allows 255). */
+/** The workspace name's hard cap in the wizard (magnozy-be allows 255). */
 export const WORKSPACE_NAME_MAX = 40;
 
 // ── Test IDs ─────────────────────────────────────────────────────────────────

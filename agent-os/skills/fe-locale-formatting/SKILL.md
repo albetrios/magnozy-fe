@@ -5,7 +5,7 @@ trigger: src/lib/i18n/format.ts, **/useLocaleFormat/**, **/*.constants.ts
 triggerNote: And any date, number or money render; constants only when they hold dates or numbers
 ---
 
-# Locale formatting (meepzo-fe)
+# Locale formatting (magnozy-fe)
 
 Every user-visible date, time, number and money value must route through
 `useLocaleFormat()` (or `format*Value` in `src/lib/i18n/format.ts`) so the user's

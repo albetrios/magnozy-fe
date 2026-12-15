@@ -110,7 +110,7 @@ describe('BillingPlanChangeConfirm', () => {
     expect(summary()).toHaveTextContent('Charged toVisa ending 4242');
     expect(summary()).toHaveTextContent('Renews on');
     expect(summary()).not.toHaveTextContent('Credit for unused time');
-    // A first plan has nothing for meepzo-be to preview.
+    // A first plan has nothing for magnozy-be to preview.
     expect(previewSubscriptionPlanChange).not.toHaveBeenCalled();
     expect(within(dialog()).getByTestId('plan-change-confirm-confirm')).toHaveTextContent(
       'Upgrade',
@@ -162,7 +162,7 @@ describe('BillingPlanChangeConfirm', () => {
     expect(summary()).not.toHaveTextContent('Credit for unused time');
   });
 
-  it('a move meepzo-be refuses (422) says so and cannot be confirmed', async () => {
+  it('a move magnozy-be refuses (422) says so and cannot be confirmed', async () => {
     vi.mocked(previewSubscriptionPlanChange).mockRejectedValue(
       new HttpError('Unprocessable', 422, '/preview', 'GET', undefined),
     );

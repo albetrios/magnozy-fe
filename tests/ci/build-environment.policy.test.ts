@@ -27,19 +27,19 @@ const ROOT = process.cwd();
  * `.env.local` and lays `.env.production` over it. `pnpm build` asks which environment to
  * build with (`tooling/ci/build.mjs`) and passes `BUILD_ENVIRONMENT`; `vite.config.ts` then
  * reads `.env.<environment>` ALONE (`plugins/build-environment.ts`). With nothing chosen it
- * reads `.env.local` alone — meepzo-be's default for an unset `NODE_ENV` — and only where
+ * reads `.env.local` alone — magnozy-be's default for an unset `NODE_ENV` — and only where
  * there is no `.env.local` (CI, deploys) do Vite's own files load. These checks pin that one
  * file is read, that the shell still wins, and that CI and deploys are unchanged.
  *
  * The probe keys carry their own prefix so the runner's real env can never answer for a file.
  */
-const PREFIX = 'MEEPZO_PROBE_';
+const PREFIX = 'MAGNOZY_PROBE_';
 
 describe('build environment', () => {
   let root = '';
 
   beforeAll(() => {
-    root = mkdtempSync(join(tmpdir(), 'meepzo-build-environment-'));
+    root = mkdtempSync(join(tmpdir(), 'magnozy-build-environment-'));
     writeFileSync(
       join(root, '.env.local'),
       `${PREFIX}API_BASE_URL=\n${PREFIX}LOCAL_ONLY=local\n${PREFIX}FROM_SHELL=local\n`,
@@ -97,7 +97,7 @@ describe('build environment', () => {
         },
       }),
     ).toThrow('VITE_APP_ENV=development — it must be production');
-    const mislabelled = mkdtempSync(join(tmpdir(), 'meepzo-build-environment-label-'));
+    const mislabelled = mkdtempSync(join(tmpdir(), 'magnozy-build-environment-label-'));
     try {
       writeFileSync(join(mislabelled, '.env.production'), 'VITE_APP_ENV=local\n');
       expect(() =>
@@ -136,7 +136,7 @@ describe('build environment', () => {
     }
   });
 
-  it('unchosen, a build reads .env.local alone (the local default, as in meepzo-be)', () => {
+  it('unchosen, a build reads .env.local alone (the local default, as in magnozy-be)', () => {
     for (const chosen of [undefined, '']) {
       const processEnv: NodeJS.ProcessEnv =
         chosen === undefined ? {} : { [BUILD_ENVIRONMENT_VARIABLE]: chosen };
@@ -148,7 +148,7 @@ describe('build environment', () => {
   });
 
   it("unchosen without a .env.local (CI, deploys), Vite's own files load as before", () => {
-    const ci = mkdtempSync(join(tmpdir(), 'meepzo-build-environment-ci-'));
+    const ci = mkdtempSync(join(tmpdir(), 'magnozy-build-environment-ci-'));
     try {
       writeFileSync(
         join(ci, '.env.production.local'),
@@ -229,7 +229,7 @@ describe('build environment', () => {
         processEnv: { [BUILD_ENVIRONMENT_VARIABLE]: 'staging' },
       }),
     ).toThrow('"staging" is not an environment');
-    const empty = mkdtempSync(join(tmpdir(), 'meepzo-build-environment-empty-'));
+    const empty = mkdtempSync(join(tmpdir(), 'magnozy-build-environment-empty-'));
     try {
       expect(() =>
         applyBuildEnvironment({

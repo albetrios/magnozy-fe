@@ -6,7 +6,7 @@ import { parseListTolerant } from '@/lib/parse-list-tolerant.ts';
 import { HttpError } from '@/shared/errors/HttpError.ts';
 
 /**
- * Step-up (re-authentication) API. meepzo-be gates sensitive credential
+ * Step-up (re-authentication) API. magnozy-be gates sensitive credential
  * mutations — MFA enrollment, passkey registration, and the destructive
  * revoke/delete family — behind a short "recent step-up" window:
  *
@@ -62,11 +62,11 @@ export async function stepUpWithTotp(code: string): Promise<void> {
   await apiClient.post<unknown>(`${AUTH_API}/me/mfa/verify`, { code }, CREDENTIAL_CHECK);
 }
 
-/** meepzo-be's `reason` on the "recent step-up required" 403 (the strong-step-up 403 has none). */
+/** magnozy-be's `reason` on the "recent step-up required" 403 (the strong-step-up 403 has none). */
 const RECENT_STEP_UP_REQUIRED_REASON = 'recent_step_up_required';
 
 /**
- * The `detail` of meepzo-be's two step-up 403s, in each locale it serves (en, es):
+ * The `detail` of magnozy-be's two step-up 403s, in each locale it serves (en, es):
  * `errors:recentStepUpRequired` ("Recent step-up authentication is required…") and
  * `errors:strongStepUpRequired` ("This action needs a recent confirmation…" — API key creation,
  * revokes), which carries no `reason`, so its wording is the only signal.
@@ -74,7 +74,7 @@ const RECENT_STEP_UP_REQUIRED_REASON = 'recent_step_up_required';
 const STEP_UP_REQUIRED_DETAIL = /step-?up|recent confirmation|confirmación reciente/i;
 
 /**
- * Whether an error is one of meepzo-be's "recent step-up required" 403s — the
+ * Whether an error is one of magnozy-be's "recent step-up required" 403s — the
  * signal to open the StepUpDialog and retry the original action.
  */
 export function isStepUpRequiredError(error: unknown): boolean {

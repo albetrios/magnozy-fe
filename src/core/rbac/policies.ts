@@ -23,7 +23,7 @@ export interface AccessContext {
  * Every role — `super_admin` included — is governed by the explicit permission
  * set granted in the active organization. There is deliberately no global-role
  * bypass here: `super_admin` is a **platform-admin role** (the admin console,
- * `requireRole` on `/users/*`, `/audit/logs`, `/mcp`), and meepzo-be grants it
+ * `requireRole` on `/users/*`, `/audit/logs`, `/mcp`), and magnozy-be grants it
  * nothing inside an organization — `requireOrganizationPermission` resolves a
  * strict role→membership join with no global-role branch, and the tenancy RLS
  * policies never honour `app.global_admin`. A bypass here would only unlock

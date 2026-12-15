@@ -5,7 +5,7 @@ import { apiClient } from '@/core/http/fetch-client.ts';
 
 const ORG_API = `${API_BASE_PATH}/tenancy/organization`;
 
-/** The drop's name cap (H:7673, md:settings-general); meepzo-be allows more. */
+/** The drop's name cap (H:7673, md:settings-general); magnozy-be allows more. */
 export const WORKSPACE_NAME_MAX = 40;
 
 /**

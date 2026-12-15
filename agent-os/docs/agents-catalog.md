@@ -1,4 +1,4 @@
-# Agents catalog (meepzo-fe)
+# Agents catalog (magnozy-fe)
 
 The autonomous agents defined under [`agent-os/agents/`](../agents/) and shared
 across Cursor and Claude Code via the `.cursor/agents/` and `.claude/agents/`
@@ -8,19 +8,19 @@ symlinks. Agents are read-only validators/investigators — for task instruction
 
 ## Catalog (11 agents)
 
-| Agent                              | Purpose                                                                                                                                              | Tools (read-only)                            |
-| ---------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------- |
-| `fe-ci-investigator`               | Diagnoses a single failing PR CI check and returns a short root-cause summary with a fix plan.                                                       | Read, Grep, Glob, Bash                       |
-| `fe-verifier`                      | Skeptical independent validator — runs health/tests, checks edge cases, reports pass vs incomplete after a task is marked done.                      | Read, Grep, Glob, Bash                       |
-| `fe-docs-auditor`                  | Audits `docs/` for index completeness, naming, Mermaid, and cross-links after large doc changes.                                                     | Read, Grep, Glob, Bash                       |
-| `fe-dependency-auditor`            | Runs `pnpm deps:audit` + lockfile/license/bundle-impact analysis and returns a prioritized fix plan.                                                 | Read, Grep, Glob, Bash                       |
-| `fe-bundle-size-reviewer`          | Reviews build output for bundle-size regressions, broken code-splitting, and heavy first-paint imports against size budgets.                         | Read, Grep, Glob, Bash                       |
-| `fe-perf-auditor`                  | Traces the local production preview with the chrome-devtools MCP — Core Web Vitals (LCP/CLS/TBT) insights, throttled re-run, budget verdict.         | Read, Grep, Glob, Bash + chrome-devtools MCP |
-| `fe-a11y-auditor`                  | Whole-page accessibility audit — axe E2E lane when meepzo-be is up, static ARIA/focus/label sweep otherwise; complements vitest-axe component tests. | Read, Grep, Glob, Bash                       |
-| `fe-i18n-auditor`                  | i18n audit — hardcoded user-facing strings bypassing react-i18next, locale key parity across `src/locales/*`, dead keys, namespace drift.            | Read, Grep, Glob, Bash                       |
-| `fe-changelog-reviewer`            | Read-only changelog audit — CHANGELOG.md vs git log + merged PR titles; flags missing entries, wrong version bumps, stale `[Unreleased]`.            | Read, Bash                                   |
-| `fe-tsdoc-coverage-reviewer`       | Runs `pnpm tsdoc:check` and lists public exports missing TSDoc summaries against the raise-only budget, ranked by blast radius.                      | Read, Grep, Glob, Bash                       |
-| `fe-production-hardening-reviewer` | Client-security hardening sweep — CSP header/meta parity, token-in-memory discipline, single refresh path, cross-tab logout, env allowlist.          | Read, Grep, Glob, Bash                       |
+| Agent                              | Purpose                                                                                                                                               | Tools (read-only)                            |
+| ---------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------- |
+| `fe-ci-investigator`               | Diagnoses a single failing PR CI check and returns a short root-cause summary with a fix plan.                                                        | Read, Grep, Glob, Bash                       |
+| `fe-verifier`                      | Skeptical independent validator — runs health/tests, checks edge cases, reports pass vs incomplete after a task is marked done.                       | Read, Grep, Glob, Bash                       |
+| `fe-docs-auditor`                  | Audits `docs/` for index completeness, naming, Mermaid, and cross-links after large doc changes.                                                      | Read, Grep, Glob, Bash                       |
+| `fe-dependency-auditor`            | Runs `pnpm deps:audit` + lockfile/license/bundle-impact analysis and returns a prioritized fix plan.                                                  | Read, Grep, Glob, Bash                       |
+| `fe-bundle-size-reviewer`          | Reviews build output for bundle-size regressions, broken code-splitting, and heavy first-paint imports against size budgets.                          | Read, Grep, Glob, Bash                       |
+| `fe-perf-auditor`                  | Traces the local production preview with the chrome-devtools MCP — Core Web Vitals (LCP/CLS/TBT) insights, throttled re-run, budget verdict.          | Read, Grep, Glob, Bash + chrome-devtools MCP |
+| `fe-a11y-auditor`                  | Whole-page accessibility audit — axe E2E lane when magnozy-be is up, static ARIA/focus/label sweep otherwise; complements vitest-axe component tests. | Read, Grep, Glob, Bash                       |
+| `fe-i18n-auditor`                  | i18n audit — hardcoded user-facing strings bypassing react-i18next, locale key parity across `src/locales/*`, dead keys, namespace drift.             | Read, Grep, Glob, Bash                       |
+| `fe-changelog-reviewer`            | Read-only changelog audit — CHANGELOG.md vs git log + merged PR titles; flags missing entries, wrong version bumps, stale `[Unreleased]`.             | Read, Bash                                   |
+| `fe-tsdoc-coverage-reviewer`       | Runs `pnpm tsdoc:check` and lists public exports missing TSDoc summaries against the raise-only budget, ranked by blast radius.                       | Read, Grep, Glob, Bash                       |
+| `fe-production-hardening-reviewer` | Client-security hardening sweep — CSP header/meta parity, token-in-memory discipline, single refresh path, cross-tab logout, env allowlist.           | Read, Grep, Glob, Bash                       |
 
 ## When to use which
 

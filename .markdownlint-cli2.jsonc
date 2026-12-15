@@ -1,4 +1,4 @@
-// markdownlint-cli2 configuration (same shape as meepzo-be's).
+// markdownlint-cli2 configuration (same shape as magnozy-be's).
 //
 // `config` references the rule set in `.markdownlint.json` (kept separate so
 // editors / DavidAnson.vscode-markdownlint pick it up automatically).
@@ -27,10 +27,10 @@
     // Design iterations: intake-files/ holds the received files exactly as
     // delivered (never edited), and each iteration's README.md is the field table
     // the `pnpm iteration:*` commands write, kept byte-identical in format with
-    // meepzo-be's — a markdownlint/Prettier rewrite would change both.
+    // magnozy-be's — a markdownlint/Prettier rewrite would change both.
     "iterations/*/intake-files/**",
     "iterations/*/README.md",
-    // The templates `pnpm iteration:new` fills, byte-identical to meepzo-be's
+    // The templates `pnpm iteration:new` fills, byte-identical to magnozy-be's
     // tooling/iterations/templates/ so `--both` writes the same files from either repo.
     "tooling/iterations/templates/**",
     ".claude/**",

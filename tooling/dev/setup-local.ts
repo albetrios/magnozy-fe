@@ -1,11 +1,11 @@
 #!/usr/bin/env tsx
 /**
- * `pnpm setup:local` — one-command local bootstrap for meepzo-fe.
+ * `pnpm setup:local` — one-command local bootstrap for magnozy-fe.
  *
  * Idempotent: preflight (+ macOS external tools) → dependencies → env (.env.local) → MCP (full set) → optional dev.
  *
  * `.env.local` is the gitignored local env file (NODE_ENV=local; one `.env.<mode>`
- * per environment, mirroring meepzo-be); it holds behavior flags + machine secrets.
+ * per environment, mirroring magnozy-be); it holds behavior flags + machine secrets.
  * Deploys use GitHub Environments.
  *
  * Usage:
@@ -104,7 +104,7 @@ function logBanner(): void {
   const line = '═'.repeat(BANNER_WIDTH);
   process.stdout.write(`\n╔${line}╗\n`);
   process.stdout.write(
-    bannerRow('meepzo-fe — local bootstrap (pnpm setup:local)', ANSI.bold),
+    bannerRow('magnozy-fe — local bootstrap (pnpm setup:local)', ANSI.bold),
   );
   process.stdout.write(bannerRow('deps + .env.local + MCP + dev in one command'));
   process.stdout.write(`╚${line}╝\n`);

@@ -5,7 +5,7 @@
 # Why this exists: the cloud image ships Node 20/21/22 (under /opt/nodeXX) and
 # NO working version manager — `fnm` is absent and the `nvm` shell function is
 # non-functional (`nvm ls` reports N/A, there is no ~/.nvm/versions tree).
-# meepzo-fe sets `engineStrict: true` (pnpm-workspace.yaml) with
+# magnozy-fe sets `engineStrict: true` (pnpm-workspace.yaml) with
 # `engines.node >= 24.15`, so `pnpm install` HARD FAILS on the image default.
 # Probing for a version manager silently falls back to Node 22 and the whole
 # install aborts.

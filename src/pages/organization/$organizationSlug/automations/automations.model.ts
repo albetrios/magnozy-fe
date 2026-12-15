@@ -131,7 +131,7 @@ const IDEA_TRIGGERS = [
 ] as const satisfies readonly TriggerType[];
 
 /**
- * Pure: up to three of the ways to start meepzo-be suggests (no live automation of the account
+ * Pure: up to three of the ways to start magnozy-be suggests (no live automation of the account
  * uses them — `GET /app/automations/suggestions`), in this list's priority order.
  */
 export function ideasFor(suggested: readonly TriggerType[], max = 3): TriggerType[] {

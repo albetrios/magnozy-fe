@@ -9,10 +9,10 @@
  *   - Fallback: `.env.local` when primary missing (never in production)
  *
  * One `.env.<NODE_ENV>` file per environment (`.env.local` locally, mirroring
- * meepzo-be). Deploys inject env from GitHub Environments (process.env), not files.
+ * magnozy-be). Deploys inject env from GitHub Environments (process.env), not files.
  * Empty values (`KEY=`) are stripped so optional Zod fields see `undefined` — only when the
  * value IN EFFECT is empty: a value the shell already set (a cloud environment's Variables)
- * survives a blank placeholder in `.env.local`. Same rule as meepzo-be's loader.
+ * survives a blank placeholder in `.env.local`. Same rule as magnozy-be's loader.
  */
 import { config } from 'dotenv';
 import { existsSync } from 'node:fs';

@@ -55,7 +55,7 @@ For this process:
 | "What changed" notes in the changed specs (and `Preset: unchanged` when so)     | Claude Design           | **Yes** for `full` / `overlay` — the designer's stated delta |
 | A `BRIEF.md` from `tooling/iterations/templates/BRIEF.md`                       | you / Product           | **Yes** for `brief` — what changes, why, acceptance criteria |
 | The Baseline's `AS-BUILT.md` › Standing deviations                              | an earlier run          | **Yes** — where the build already differs from the design    |
-| The existing meepzo-fe implementation of the Baseline                           | an earlier run          | **Yes** — there must be something to update                  |
+| The existing magnozy-fe implementation of the Baseline                          | an earlier run          | **Yes** — there must be something to update                  |
 | Visual-regression baselines from earlier iterations                             | an earlier run, step 6b | Recommended — catches ripple                                 |
 
 The **preset never re-enters** unless the drop changes it — the diff says so.
@@ -65,7 +65,7 @@ The **preset never re-enters** unless the drop changes it — the diff says so.
 ## ==== STEP 1 — Open, record the Baseline you named, place the drop ====
 
 ```bash
-pnpm iteration:new feat pharmacy-returns                          # or change / fix; --both when meepzo-be changes too
+pnpm iteration:new feat pharmacy-returns                          # or change / fix; --both when magnozy-be changes too
 pnpm iteration:baseline <iteration> <baseline>                    # the earlier iteration you named (iteration:new wrote none)
 pnpm iteration:intake <iteration> <drop-folder>                   # the whole drop (--mode full)
 pnpm iteration:intake <iteration> <drop-folder> --mode overlay    # only the changed files
@@ -79,7 +79,7 @@ Baseline's own gate must pass. A single file works as the source, such as the
 `BRIEF.md` itself.
 
 `--both` sends `PRD.md` and `schema-routes.md` (and `BRIEF.md` in brief mode) to
-the same-named meepzo-be iteration, which builds its snapshot on its own
+the same-named magnozy-be iteration, which builds its snapshot on its own
 Baseline (`none` unless you name one there too).
 
 Planning Step 0 confirms the iteration with you and never asks about the

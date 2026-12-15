@@ -1,6 +1,6 @@
 # Trunk-Based Workflow
 
-Trunk-based branch naming, PR flow, and release process for meepzo-fe. For setup see
+Trunk-based branch naming, PR flow, and release process for magnozy-fe. For setup see
 [setup.md](../getting-started/setup.md) and
 [netlify-cli-setup.md](../deployment/netlify-cli-setup.md). For CI/CD and deployment, see
 [cicd-and-netlify.md](../deployment/cicd-and-netlify.md).
@@ -9,7 +9,7 @@ Trunk-based branch naming, PR flow, and release process for meepzo-fe. For setup
 
 ## One long-lived branch: `main`
 
-meepzo-fe is **trunk-based** — there is a single long-lived branch, `main`, and short-lived
+magnozy-fe is **trunk-based** — there is a single long-lived branch, `main`, and short-lived
 working branches off it. Unfinished or risky work ships **behind a feature flag, never behind
 a long-lived branch**.
 
@@ -18,9 +18,9 @@ a long-lived branch**.
 | **main** | `production` (releases) | The trunk. Every PR merges here; releases cut from it. |
 
 `main` also drives the `development` environment — **every src-path push to `main` deploys the
-development alias** (`development--meepzo-fe.netlify.app`; post-merge CI's deploy job is
+development alias** (`development--magnozy-fe.netlify.app`; post-merge CI's deploy job is
 path-filtered, so docs-only pushes skip it), keeping the alias on trunk HEAD. Production
-(`meepzo-fe.netlify.app`) serves the latest **release tag** only.
+(`magnozy-fe.netlify.app`) serves the latest **release tag** only.
 
 ---
 
@@ -57,7 +57,7 @@ boots on a platform-generated `claude/<slug>` that carries no meaning; rename it
 refuse every form of branch **delete** (403), so a `claude/*` branch that has already been pushed
 cannot be removed from inside the session. One-off bypass of the name check:
 `SKIP_BRANCH_CHECK=1 git push`. Enforced by [`.husky/pre-push`](../../.husky/pre-push) and the
-[`fe-git-branch-naming`](../../agent-os/rules/fe-git-branch-naming.mdc) rule (parity with meepzo-be).
+[`fe-git-branch-naming`](../../agent-os/rules/fe-git-branch-naming.mdc) rule (parity with magnozy-be).
 
 Hotfixes are **fix-forward on `main`** (no release branches) — see below.
 

@@ -1,13 +1,13 @@
 #!/usr/bin/env node
-// Claude Code SessionStart hook for meepzo-fe (self-contained — no other repo).
+// Claude Code SessionStart hook for magnozy-fe (self-contained — no other repo).
 //
 // Three jobs:
 //   1. (web) Make the env usable: verify Node, switch to a new-enough Node when needed (pinned for
 //      the session via $CLAUDE_ENV_FILE), and install deps so `pnpm health` / tests / linters
 //      work. The installers stay what they are — pnpm, corepack and
 //      tooling/setup/agent/install-gitleaks.sh, spawned from here.
-//   2. (web) Launch the bring-up (`tooling/setup/agent/bootstrap.sh`, as meepzo-be's hook launches
-//      its own) detached, so the dev server (Vite :5173) comes up beside meepzo-be's live stack
+//   2. (web) Launch the bring-up (`tooling/setup/agent/bootstrap.sh`, as magnozy-be's hook launches
+//      its own) detached, so the dev server (Vite :5173) comes up beside magnozy-be's live stack
 //      without anyone asking.
 //   3. Inject session context: the agent-os skill-routing map plus a short env/commands summary,
 //      as SessionStart additionalContext.
@@ -262,11 +262,11 @@ async function devServerServes() {
 /**
  * The bring-up (web): `bootstrap.sh` (Node → dependencies → .env.local → the dev server on :5173,
  * kept running → the agent tools and SonarQube in the background) launched detached in its own
- * session, as meepzo-be's hook launches its own, so the session starts at once and the app comes
- * up beside meepzo-be's live stack. Never launches twice: a dev server already serving the app
+ * session, as magnozy-be's hook launches its own, so the session starts at once and the app comes
+ * up beside magnozy-be's live stack. Never launches twice: a dev server already serving the app
  * shell (a resumed session) or a bring-up holding the lock (stack-lock.lib.sh's stack_lock_holder,
  * which treats a lock whose run is gone as stale) is left alone. Its log goes in the stack
- * directory meepzo-be's bring-up uses (`$AGENT_STACK_DIR`, default /tmp/agent-stack), and only
+ * directory magnozy-be's bring-up uses (`$AGENT_STACK_DIR`, default /tmp/agent-stack), and only
  * into one this user owns. Local sessions are untouched.
  */
 async function frontendStatus() {
@@ -322,7 +322,7 @@ function routingMapSection(source) {
 }
 
 /**
- * Hook health from telemetry (meepzo-be's `hookHealth`): names any hook whose last `fired` row is
+ * Hook health from telemetry (magnozy-be's `hookHealth`): names any hook whose last `fired` row is
  * older than 30 days, or that never fired across 50+ runs, with why it stayed quiet (the detail
  * column, e.g. `not-a-push 519, no-gh 18`), so a dead hook and a too-narrow trigger read
  * differently. Empty when telemetry is absent.
@@ -384,10 +384,10 @@ async function sessionContext(source) {
     ? ''
     : `  (switch to Node >=${requiredMajor} from .nvmrc, then pnpm install)`;
   return [
-    `meepzo-fe session ready (hooks from ${repositoryRoot}) — environment provisioned: ${provisioned}.`,
+    `magnozy-fe session ready (hooks from ${repositoryRoot}) — environment provisioned: ${provisioned}.`,
     `- Node ${node.version} (need >=${requiredMajor}) · deps ${dependencies} · gh ${githubCli} · mcp ${mcp} · gitleaks ${gitleaks}${nodeNote}${health}`,
     `- Frontend: ${frontend}`,
-    '- Dev: pnpm dev (Vite :5173) + meepzo-be on :3000. Bootstrap: pnpm setup:local. Gates: pnpm health (all phases) · pnpm tsc · pnpm lint · pnpm validate:tokens · pnpm validate:structure · pnpm validate:testids · pnpm validate:theme-axis · pnpm test',
+    '- Dev: pnpm dev (Vite :5173) + magnozy-be on :3000. Bootstrap: pnpm setup:local. Gates: pnpm health (all phases) · pnpm tsc · pnpm lint · pnpm validate:tokens · pnpm validate:structure · pnpm validate:testids · pnpm validate:theme-axis · pnpm test',
     '- Skill-first: consult agent-os/skills/fe-skill-registry/SKILL.md, then the listed skill(s) for the files you change.',
     '',
     routingMapSection(source),

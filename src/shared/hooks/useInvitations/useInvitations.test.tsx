@@ -110,7 +110,7 @@ describe('useResendInvitation', () => {
     expect(notifySuccess).toHaveBeenCalledWith(expect.stringContaining('late@x.test'));
   });
 
-  it("surfaces meepzo-be's refusal as an error toast, never a success", async () => {
+  it("surfaces magnozy-be's refusal as an error toast, never a success", async () => {
     resendInvitation.mockRejectedValue(new Error('rate limited'));
     const { result } = renderHook(() => useResendInvitation(), { wrapper });
 

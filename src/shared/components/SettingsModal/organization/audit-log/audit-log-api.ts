@@ -33,7 +33,7 @@ function nameOf(metadata: unknown): string | null {
   return null;
 }
 
-/** One page, newest first (keyset `after`); `audit-log:read` on meepzo-be. */
+/** One page, newest first (keyset `after`); `audit-log:read` on magnozy-be. */
 export async function listAuditLog(after?: string): Promise<ListPage<AuditEntry>> {
   const page = await fetchListPage(
     `${API_BASE_PATH}/tenancy/organization/audit-logs`,

@@ -15,7 +15,7 @@ import {
 /**
  * Accepted advisories — `auditConfig.ignoreGhsas` in `pnpm-workspace.yaml`.
  *
- * The rule (shared with meepzo-be): an advisory with a published fix is fixed — an
+ * The rule (shared with magnozy-be): an advisory with a published fix is fixed — an
  * `overrides` entry or a bump. Only an advisory with NO fixed version may be accepted,
  * and only with a comment naming its package, path, why there is no fix, and when to
  * remove it. `pnpm audit` honours the list, and `tooling/ci/bulk-audit.mjs` (the gate

@@ -15,7 +15,7 @@ import { broadcastsQueryKeys } from '../../broadcasts-query-keys.ts';
 const t = (key: string, options?: Record<string, unknown>) =>
   i18n.t(key, { ns: BROADCASTS_NS, ...options });
 
-/** How soon a count still running in meepzo-be's background is asked again. */
+/** How soon a count still running in magnozy-be's background is asked again. */
 const COUNT_RETRY_MS = 1500;
 
 /**
@@ -109,7 +109,7 @@ export interface EditorSave {
 /**
  * Save the editor. A new broadcast is created once (a retry after a failed
  * send updates the draft it already made); a draft is updated; a scheduled
- * or waiting one — which meepzo-be no longer edits — is cancelled and its
+ * or waiting one — which magnozy-be no longer edits — is cancelled and its
  * values saved as a fresh draft ("Save draft takes it off the schedule"). A picked picture
  * is uploaded first and saved as an image message before its text.
  * Then, to send, the draft goes out now, at its time, or when chats open.

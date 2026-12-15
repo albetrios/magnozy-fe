@@ -117,7 +117,7 @@ export function useBulkTag(accountId: string | null) {
 }
 
 /**
- * Start erasing the selected contacts. meepzo-be holds the erase for a
+ * Start erasing the selected contacts. magnozy-be holds the erase for a
  * 10-second grace (`restore_until`), so the caller offers Undo
  * ({@link useRestoreBulkDeletion}) at once; the toast is the caller's.
  */
@@ -168,7 +168,7 @@ async function waitForExport(exportId: string): Promise<api.ContactExportReady> 
 
 /**
  * Export the selection, or every match of the filters, as a CSV file
- * (meepzo-be builds it in the background; audience.md's sync CSV is the
+ * (magnozy-be builds it in the background; audience.md's sync CSV is the
  * prototype's). A loading toast stays up until the file's link is ready.
  */
 export function useExportContacts(accountId: string | null) {

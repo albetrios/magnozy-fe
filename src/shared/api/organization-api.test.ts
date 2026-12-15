@@ -51,7 +51,7 @@ const MEM = 'mem_abcdefghij0123456789x';
 const MEMBERSHIPS = '/api/v1/tenancy/organization/memberships';
 const ROLES = '/api/v1/tenancy/organization/roles';
 
-/** A membership as meepzo-be serializes it. */
+/** A membership as magnozy-be serializes it. */
 const WIRE_MEMBER = {
   id: MEM,
   user_id: USR,
@@ -523,7 +523,7 @@ describe('organization-api api-keys (live)', () => {
   });
 
   it('createApiKey OMITS expires_in_days for a key that never expires', async () => {
-    // meepzo-be caps the field at 365, so "never" cannot be a larger number.
+    // magnozy-be caps the field at 365, so "never" cannot be a larger number.
     postMock.mockResolvedValue({
       data: { api_key: KEY_WIRE, raw_key: 'core_live_abcd_secret' },
     });
@@ -594,7 +594,7 @@ describe('organization-api permissions', () => {
 describe('organization-api permission catalog', () => {
   beforeEach(() => vi.resetAllMocks());
 
-  it('reads the catalog meepzo-be enforces', async () => {
+  it('reads the catalog magnozy-be enforces', async () => {
     getMock.mockResolvedValue({
       data: [
         { code: 'organization:read', name: 'View Organization', category: 'tenancy' },

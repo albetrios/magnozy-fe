@@ -20,7 +20,7 @@ const { fetchPagesMock, updateMock, uploadLogoMock, removeLogoMock } = vi.hoiste
   uploadLogoMock: vi.fn(),
   removeLogoMock: vi.fn(),
 }));
-// The logo goes through meepzo-be's storage flow now (presign → storage → confirm → attach),
+// The logo goes through magnozy-be's storage flow now (presign → storage → confirm → attach),
 // not a `logoUrl` field on the rename PATCH — which the client silently dropped.
 vi.mock('@/shared/api/organization-logo-api.ts', () => ({
   uploadOrganizationLogo: uploadLogoMock,
@@ -126,9 +126,9 @@ describe('OrganizationGeneralPanel', () => {
     expect(updateMock).not.toHaveBeenCalled();
   });
 
-  // meepzo-be refuses anything outside png/jpeg/webp — SVG included — so the client refuses it
+  // magnozy-be refuses anything outside png/jpeg/webp — SVG included — so the client refuses it
   // first rather than spending a presign round trip to be told no.
-  it('refuses a content type meepzo-be would reject, without calling the API', async () => {
+  it('refuses a content type magnozy-be would reject, without calling the API', async () => {
     const user = userEvent.setup();
     renderWithProviders(<OrganizationGeneralPanel />);
     await screen.findByTestId('org-logo-upload');

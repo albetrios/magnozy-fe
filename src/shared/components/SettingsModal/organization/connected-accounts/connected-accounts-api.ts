@@ -5,7 +5,7 @@ import { apiClient } from '@/core/http/fetch-client.ts';
 
 const SOCIAL_API = `${API_BASE_PATH}/app/social`;
 
-/** One account under a connection (meepzo-be channel-connection.types.ts:11). */
+/** One account under a connection (magnozy-be channel-connection.types.ts:11). */
 const connectionAccountWire = z.object({
   id: z.string(),
   display_name: z.string(),
@@ -56,7 +56,7 @@ const accountWire = z.object({
       username: z.string().nullable(),
       followers_count: z.number(),
       profile_picture_url: z.string().nullable().optional(),
-      /** When meepzo-be last refreshed the profile from Instagram; `null` before the first sync. */
+      /** When magnozy-be last refreshed the profile from Instagram; `null` before the first sync. */
       profile_synced_at: z.string().nullable().optional(),
       settings: z
         .object({
@@ -380,7 +380,7 @@ export interface AccountAutomationCounts {
 
 /**
  * One account's automation counts: the live total from the page meta, and the full total from
- * `estimated_total` — or, since meepzo-be does not send one for this route, by counting the rows
+ * `estimated_total` — or, since magnozy-be does not send one for this route, by counting the rows
  * of one full page when it is the last (`has_more: false`).
  */
 export async function getAccountAutomationCounts(

@@ -94,7 +94,7 @@ describe('billing-api', () => {
   });
 
   it('flattens grouped switches and has_ flags, and reads no seat limit as none', async () => {
-    // meepzo-be's plan answer: no `limits`, flags at the top and a `feature_switches` group.
+    // magnozy-be's plan answer: no `limits`, flags at the top and a `feature_switches` group.
     const withoutLimits: Partial<typeof PLAN_WIRE> = { ...PLAN_WIRE };
     delete withoutLimits.limits;
     getMock.mockResolvedValue({
@@ -154,7 +154,7 @@ describe('billing-api', () => {
     expect(sub?.status).toBe('active');
   });
 
-  // Regression: meepzo-be's launch serializer sends no seat counts; requiring them dropped
+  // Regression: magnozy-be's launch serializer sends no seat counts; requiring them dropped
   // every subscription as malformed, and the billing panel showed Free over a paid plan.
   it('keeps a subscription that carries no seat counts', async () => {
     const withoutSeats: Record<string, unknown> = { ...SUB_WIRE, status: 'ACTIVE' };

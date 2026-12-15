@@ -21,7 +21,7 @@ const signInWorkspaceOf = (data: unknown): string | null =>
 
 /**
  * The organization pinned to open at sign-in (`GET /users/me/settings` › `default_organization_id`), or
- * `null` for the automatic default — the organization used last. meepzo-be also answers `null` while a
+ * `null` for the automatic default — the organization used last. magnozy-be also answers `null` while a
  * pinned organization is no longer one the person actively belongs to.
  */
 export async function fetchSignInWorkspace(): Promise<string | null> {
@@ -31,7 +31,7 @@ export async function fetchSignInWorkspace(): Promise<string | null> {
 
 /**
  * Pin an organization to open at sign-in, or `null` to go back to the organization used last
- * (`PATCH /users/me/settings`). Answers what meepzo-be saved. An organization the person does not
+ * (`PATCH /users/me/settings`). Answers what magnozy-be saved. An organization the person does not
  * actively belong to is a `422` with `reason: default_organization_unavailable`.
  */
 export async function saveSignInWorkspace(

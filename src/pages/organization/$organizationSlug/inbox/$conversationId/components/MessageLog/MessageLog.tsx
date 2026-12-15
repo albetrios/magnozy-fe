@@ -43,7 +43,7 @@ export function MessageLog({
   const retry = useRetryReply(conversationId);
   const react = useReactToMessage(conversationId);
   const canWrite = useCan({ permission: 'contact:update' });
-  // meepzo-be stores no reaction: the hearts given here live for the session.
+  // magnozy-be stores no reaction: the hearts given here live for the session.
   const [loved, setLoved] = useState<ReadonlySet<string>>(new Set());
   const toggleLove = (message: Message, next: boolean) => {
     const apply = (on: boolean) =>

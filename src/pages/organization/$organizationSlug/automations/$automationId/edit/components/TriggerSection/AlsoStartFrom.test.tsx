@@ -59,7 +59,7 @@ describe('AlsoStartFrom', () => {
 });
 
 describe('also-start model', () => {
-  it("follows meepzo-be's ways per start", () => {
+  it("follows magnozy-be's ways per start", () => {
     expect(moreWaysFor('comment')).toEqual(['story_reply', 'dm']);
     expect(moreWaysFor('story_reply')).toEqual(['dm']);
     expect(moreWaysFor('dm_keyword')).toEqual(['story_reply']);

@@ -45,7 +45,7 @@ export interface TriggerMeta {
   hasKeywords: boolean;
 }
 
-/** The 16 ways to start (meepzo-be `AUTOMATION_TRIGGER_TYPES`), with their family and icon. */
+/** The 16 ways to start (magnozy-be `AUTOMATION_TRIGGER_TYPES`), with their family and icon. */
 export const TRIGGER_META: Record<TriggerType, TriggerMeta> = {
   comment: { family: 'comments', icon: ImageIcon, hasKeywords: true },
   mention: { family: 'comments', icon: Hash, hasKeywords: true },

@@ -143,7 +143,7 @@ describe('useThemeStore — persistence and the studio’s retirement (v9)', () 
     expect(useThemeStore.getState().theme).toBe('dark');
     const root = document.documentElement;
     expect(root).toHaveClass('dark');
-    expect(root.dataset.theme).toBe('meepzo-aubergine-pastel');
+    expect(root.dataset.theme).toBe('magnozy-aubergine-pastel');
     // None of the look's axes reached the page.
     for (const axis of ['base', 'menu', 'iconColor', 'shape', 'elevation', 'focus']) {
       expect(root.dataset, axis).not.toHaveProperty(axis);
@@ -173,7 +173,7 @@ describe('useThemeStore — persistence and the studio’s retirement (v9)', () 
 
     apply?.({ ...useThemeStore.getState(), theme: 'light' });
 
-    expect(document.documentElement.dataset.theme).toBe('meepzo-aubergine-pastel');
+    expect(document.documentElement.dataset.theme).toBe('magnozy-aubergine-pastel');
   });
 });
 

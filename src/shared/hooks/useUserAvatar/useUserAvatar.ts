@@ -20,7 +20,7 @@ const AVATAR_DEPENDENT_KEYS = [meContextQueryKey];
  * One mutation covers presign → storage write → confirm → attach, so `isPending` spans the
  * whole wait rather than going quiet during the part that takes longest.
  *
- * A failure at any step leaves the previous avatar in place — meepzo-be only rewrites the user
+ * A failure at any step leaves the previous avatar in place — magnozy-be only rewrites the user
  * row once the object is confirmed in storage — so there is nothing to roll back.
  */
 export function useUploadUserAvatar() {

@@ -46,8 +46,8 @@ const SETUP_CONFIG = 'tooling/setup/setup.config.json';
 
 /**
  * @typedef {object} Identity
- * @property {string} name            Repo + package name (`meepzo-fe`).
- * @property {string} displayName     Human repo label ("Meepzo Frontend").
+ * @property {string} name            Repo + package name (`magnozy-fe`).
+ * @property {string} displayName     Human repo label ("Magnozy Frontend").
  * @property {string} organization    Owning organization slug.
  * @property {string} productName     User-visible product name ("Core").
  * @property {string} productDescription  One-line product description.
@@ -55,12 +55,12 @@ const SETUP_CONFIG = 'tooling/setup/setup.config.json';
  * @property {string} backgroundColor PWA splash background colour.
  * @property {string} codeowner       Default CODEOWNERS handle (`@user` or `@org/team`).
  * @property {string} securityContact Private security-report mailbox (SECURITY.md, CODE_OF_CONDUCT.md).
- * @property {string} backendName     Sibling backend repo (`meepzo-be`).
+ * @property {string} backendName     Sibling backend repo (`magnozy-be`).
  * @property {string} namespace       Prefix for storage keys / channel names (`core`).
  * @property {string} repository      GitHub `owner/repo` slug.
  */
 
-/** `meepzo-be` → `MEEPZO_BE_DIR` — the env var that relocates the sibling checkout. */
+/** `magnozy-be` → `MAGNOZY_BE_DIR` — the env var that relocates the sibling checkout. */
 export function backendDirEnvVar(backendName) {
   return `${backendName.toUpperCase().replace(/-/g, '_')}_DIR`;
 }
@@ -500,10 +500,10 @@ const esc = (value) => value.replace(/[$()*+.?[\\\]^{|}]/g, '\\$&');
 /**
  * Case-INSENSITIVE slug matcher.
  *
- * Prose capitalises at the start of a sentence — "Meepzo-fe uses PostHog for…" — and
+ * Prose capitalises at the start of a sentence — "Magnozy-fe uses PostHog for…" — and
  * a case-sensitive sweep walks straight past it. Three such occurrences survived a
  * full rename (two integration docs plus an `errorHandler.ts` docstring saying
- * "Meepzo-be error envelope") and were reported as clean, because the audit was
+ * "Magnozy-be error envelope") and were reported as clean, because the audit was
  * case-sensitive too.
  */
 export function slugWordCI(value) {
@@ -511,8 +511,8 @@ export function slugWordCI(value) {
 }
 
 /**
- * Match an UPPER_SNAKE token plus anything suffixed onto it: `MEEPZO_BE` hits both
- * `MEEPZO_BE_DIR` and `MEEPZO_BE_READY_URL`, which a whole-word matcher misses because
+ * Match an UPPER_SNAKE token plus anything suffixed onto it: `MAGNOZY_BE` hits both
+ * `MAGNOZY_BE_DIR` and `MAGNOZY_BE_READY_URL`, which a whole-word matcher misses because
  * `_` is a word character.
  */
 export function upperSnakePrefix(value) {
@@ -528,7 +528,7 @@ export function camelPrefix(value) {
   // Only the FIRST character is case-flexible: `[cC]oreFe`. A blanket /i flag would
   // make the `[A-Z]` lookahead case-insensitive too, so a longer all-lowercase word
   // beginning with the slug would match.
-  // PascalCase type aliases (`type MeepzoFeRouter`) live in tests/utils/e2e-auth.ts.
+  // PascalCase type aliases (`type MagnozyFeRouter`) live in tests/utils/e2e-auth.ts.
   //
   // The lookahead only refuses a following LOWERCASE letter or digit, so a bare token
   // at the end of an identifier (`'acmeFe'` in a string) matches too. It used to
@@ -602,7 +602,7 @@ export const NAMESPACE_KEY_SUFFIXES = [
 
 /**
  * Namespaced **storage keys**, which use a COLON rather than a hyphen
- * (`meepzo:last-activity`). {@link NAMESPACE_KEY_SUFFIXES} only ever builds the
+ * (`magnozy:last-activity`). {@link NAMESPACE_KEY_SUFFIXES} only ever builds the
  * `<namespace>-<suffix>` shape, so these were missed entirely by a rename: app code
  * derives them from `PRODUCT_NAMESPACE`, but the LITERALS in docs and in test
  * fixtures did not follow, leaving a suite that cleared and asserted keys the app
@@ -657,7 +657,7 @@ export function patternFor(from) {
   if (/^[a-z]+[A-Z]/.test(from)) return { regex: camelPrefix(from), preserveCase: true };
   if (from.includes('-')) return { regex: slugWordCI(from), preserveCase: true };
   // Multi-word display name — case-insensitive, because prose lowercases the
-  // second word: "Meepzo Frontend project architecture" never matched "Meepzo Frontend".
+  // second word: "Magnozy Frontend project architecture" never matched "Magnozy Frontend".
   if (from.includes(' ')) {
     return {
       regex: new RegExp(`(?<![\\w-])${esc(from)}(?![\\w-])`, 'gi'),
@@ -734,7 +734,7 @@ function unmaskProtected(text) {
  * Rewrite every occurrence of a name across the repo.
  *
  * This is the prose half of a rename — the part no structural transform can cover,
- * because "meepzo-fe is trunk-based" has no anchor to hook. It is deliberately
+ * because "magnozy-fe is trunk-based" has no anchor to hook. It is deliberately
  * old-value-anchored (unlike the surface transforms), which is why it lives here
  * rather than in {@link derivedSurfaces}: it can only run when the previous name is
  * known, i.e. during an actual rename.
@@ -852,7 +852,7 @@ export function findIncompleteTransforms(identity, root = ROOT) {
  * The sweep only ever edited file CONTENTS, so a derived product kept files literally
  * named after the previous product. That produced a specific, repeatable failure: the
  * committed project tree and a TSDoc citation both said `<backend>-sample-responses.json`
- * while the file on disk still said `meepzo-be-…`, so `tool:project-structure-tree:check`
+ * while the file on disk still said `magnozy-be-…`, so `tool:project-structure-tree:check`
  * — a pre-commit step and a `sync:check` member — went red on every adoption.
  *
  * @returns {Array<{ from: string, to: string }>} pending renames (empty when in sync).

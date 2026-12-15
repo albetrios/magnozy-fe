@@ -1,4 +1,4 @@
-# agent-os evals (meepzo-fe)
+# agent-os evals (magnozy-fe)
 
 Two-tier integrity gates for the shared `agent-os/` bundle.
 

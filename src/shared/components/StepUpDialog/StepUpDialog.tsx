@@ -46,7 +46,7 @@ export interface StepUpDialogProps {
   onVerified: () => void;
   /**
    * Whether the bootstrap email-code factor may be offered. Destructive
-   * mutations (revoke/delete) need a STRONG window meepzo-be only grants for
+   * mutations (revoke/delete) need a STRONG window magnozy-be only grants for
    * password/TOTP — pass `false` there so the dialog never offers a factor the
    * backend would reject.
    */
@@ -59,7 +59,7 @@ export interface StepUpDialogProps {
 }
 
 /**
- * Which factor to ask for: MFA accounts must verify TOTP (meepzo-be rejects
+ * Which factor to ask for: MFA accounts must verify TOTP (magnozy-be rejects
  * their password/email step-up); password accounts re-enter their password;
  * passwordless-no-MFA accounts use the bootstrap email code where allowed.
  */
@@ -161,13 +161,13 @@ function StepUpFactorFields({
 }
 
 /**
- * Re-authentication card for meepzo-be's "recent step-up" gate on sensitive
+ * Re-authentication card for magnozy-be's "recent step-up" gate on sensitive
  * credential mutations (MFA enrollment, passkey registration, revokes): the design's
  * "Confirm it's you" confirm card (shield sticker, "…before you {action}",
  * md:settings-account.md:74), with the code entered in the same card (D54). Picks
  * the right factor for the account, verifies it, then hands control back via
  * `onVerified` so the caller retries the original action. It holds every exit while
- * the factor is being verified. There is no "Use a passkey" choice: meepzo-be has no
+ * the factor is being verified. There is no "Use a passkey" choice: magnozy-be has no
  * passkey step-up (only password, TOTP and the emailed code).
  */
 export function StepUpDialog({
@@ -218,7 +218,7 @@ export function StepUpDialog({
   const factor = resolveFactor(mfaEnabled, hasPassword, allowEmailCode);
   const passwordlessDeadEnd = factor === 'password' && !hasPassword && factorResolved;
 
-  /** Seconds until meepzo-be takes a new code after a "too soon" refusal; `null` when not waiting. */
+  /** Seconds until magnozy-be takes a new code after a "too soon" refusal; `null` when not waiting. */
   const [waitSeconds, setWaitSeconds] = useState<number | null>(null);
 
   const sendEmailCode = useCallback(() => {

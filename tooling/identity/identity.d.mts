@@ -6,9 +6,9 @@
 
 /** The product identity block from `tooling/setup/setup.config.json` → `project.*`. */
 export interface Identity {
-  /** Repo + package name (`meepzo-fe`). */
+  /** Repo + package name (`magnozy-fe`). */
   name: string;
-  /** Human repo label ("Meepzo Frontend"). */
+  /** Human repo label ("Magnozy Frontend"). */
   displayName: string;
   /** Owning organization slug. */
   organization: string;
@@ -26,7 +26,7 @@ export interface Identity {
   securityContact: string;
   /** GitHub `owner/repo` slug. */
   repository: string;
-  /** Sibling backend repo this app calls (`meepzo-be`) — renamed with the product. */
+  /** Sibling backend repo this app calls (`magnozy-be`) — renamed with the product. */
   backendName: string;
   /** Prefix for storage keys / channel names (`core`). */
   namespace: string;
@@ -65,7 +65,7 @@ export function renderProductIdentityModule(identity: Identity): string;
 /** Every file whose content is derived from the identity block. */
 export function derivedSurfaces(identity: Identity, root?: string): DerivedSurface[];
 
-/** `meepzo-be` → `MEEPZO_BE_DIR` — the env var that relocates the sibling checkout. */
+/** `magnozy-be` → `MAGNOZY_BE_DIR` — the env var that relocates the sibling checkout. */
 export function backendDirEnvVar(backendName: string): string;
 
 /** Case-insensitive slug matcher — catches a sentence-capitalised slug. */
@@ -92,7 +92,7 @@ export function patternFor(from: string): { regex: RegExp; preserveCase: boolean
 /** Match a name as a whole word, bounded by ASCII word characters only. */
 export function wholeWord(value: string): RegExp;
 
-/** Match a hyphenated slug, treating `-` as a boundary (`meepzo-fe-dist` matches). */
+/** Match a hyphenated slug, treating `-` as a boundary (`magnozy-fe-dist` matches). */
 export function slugWord(value: string): RegExp;
 
 /** Every text file eligible for a repo-wide rename (history/generated excluded). */

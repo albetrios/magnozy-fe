@@ -10,7 +10,7 @@ export interface PlanChangePreview {
 }
 
 /**
- * A first plan (no subscription yet, so nothing for meepzo-be to preview): its price is charged
+ * A first plan (no subscription yet, so nothing for magnozy-be to preview): its price is charged
  * today. Nothing here charges anything; the move itself goes through the subscription routes.
  */
 export function firstPlanPreview(periodCents: number): PlanChangePreview {
@@ -18,8 +18,8 @@ export function firstPlanPreview(periodCents: number): PlanChangePreview {
 }
 
 /**
- * The confirm's money lines from meepzo-be's change preview
- * (`GET /billing/subscriptions/:id/change-plan/preview`). meepzo-be sends no "credit for unused
+ * The confirm's money lines from magnozy-be's change preview
+ * (`GET /billing/subscriptions/:id/change-plan/preview`). magnozy-be sends no "credit for unused
  * time", so the confirm hides that row (deferred); a zero due-now amount reads "On your next
  * invoice".
  */

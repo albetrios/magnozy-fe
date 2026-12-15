@@ -33,7 +33,7 @@ function isClose(word: string, keyword: string): boolean {
 
 /**
  * Pure: the keyword a tried message would start the automation with — `null` when none. A
- * preview of meepzo-be's matching (contains / exact / similar); the server decides for real.
+ * preview of magnozy-be's matching (contains / exact / similar); the server decides for real.
  */
 export function tryMatch(
   text: string,

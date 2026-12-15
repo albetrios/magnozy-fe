@@ -562,7 +562,7 @@ describe('auth/service', () => {
       }
     });
 
-    // meepzo-be keeps one live access token per session: a refresh retires the token before it.
+    // magnozy-be keeps one live access token per session: a refresh retires the token before it.
     // A refresh asked for before a newer token arrived (a workspace switch, a sign-in) must not
     // rotate again once it gets the lock — it would retire the token the app now carries.
     it('skips the rotation when a newer token arrived while it waited for the lock', async () => {
@@ -664,7 +664,7 @@ describe('auth/service', () => {
     });
 
     it('sends the current access token as the Authorization bearer', async () => {
-      // Regression: meepzo-be revokes the session BY the bearer token and 401s
+      // Regression: magnozy-be revokes the session BY the bearer token and 401s
       // without one. logout() used to omit the header, so the server session
       // and refresh cookie survived and the /login bootstrap silently signed
       // the user straight back in — "Log out" was a visible no-op.
@@ -1059,7 +1059,7 @@ describe('auth/service', () => {
     });
   });
 
-  describe('a refresh meepzo-be refuses', () => {
+  describe('a refresh magnozy-be refuses', () => {
     /** Refuse the next refresh with `reason`, answer the revoke, and hand back the refusal. */
     async function refusedWith(reason: string | undefined) {
       fetchMock.mockImplementation((url: string) =>

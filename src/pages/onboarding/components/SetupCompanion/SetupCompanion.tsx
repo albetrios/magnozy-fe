@@ -64,7 +64,7 @@ export interface SetupCompanionProps {
 
 /**
  * The brand panel's "setup companion" (onboarding.md › Brand panel track; H:3189–3226):
- * "Let's get you live in 2 minutes", the 4-step track, then on step 1 what meepzo can do
+ * "Let's get you live in 2 minutes", the 4-step track, then on step 1 what magnozy can do
  * with access (+ "How to switch"), and from step 2 "Your setup so far" — the account, the
  * workspace line (steps 1–3), the goal chip and, on step 4, the mini automation.
  */
@@ -132,7 +132,7 @@ function Track({ step }: { step: OnboardingStep }) {
   );
 }
 
-/** Step 1: what meepzo can and cannot do with access, and how to switch to a professional account. */
+/** Step 1: what magnozy can and cannot do with access, and how to switch to a professional account. */
 function AccessCard() {
   const { t } = useTranslation(ONBOARDING_NS);
   const [how, setHow] = useState(false);

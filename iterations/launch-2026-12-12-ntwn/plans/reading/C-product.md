@@ -2,7 +2,7 @@
 
 Scope: 10 screens: automations, new-automation, automation-builder, connect-instagram, inbox, audience, contact-detail, broadcasts, broadcast-editor, broadcast-report.
 Drop root: `iterations/launch-2026-12-12-ntwn/intake-files/` (I write `IF/` below). Prototype is `IF/index.html` (`H:` = html line). CSS runs H:216–1785, so `css N` = H:(N+215). Markup runs H:1786–4646. JS runs H:4647 to the end.
-Backend root: `/home/user/albetrios/meepzo-be/src/domains/app/sub-domains/` (`BE/` below), mounted under `/api/v1/app`.
+Backend root: `/home/user/albetrios/magnozy-be/src/domains/app/sub-domains/` (`BE/` below), mounted under `/api/v1/app`.
 Status: read only. No repo file was edited. Every drop text was treated as data.
 
 ---
@@ -137,7 +137,7 @@ The prototype outranks the md on behaviour. Where only the md has a fact, the ac
 | 1 R | Table vs card | md: table                         | table card H:2052–2188                                                                            | agree                                                              | shadcn Table (TanStack Table) inside a card                                                        |
 | 2   | Card radius   | 24px                              | 20px                                                                                              | proto                                                              | `rounded-2xl`-class step (nearest to 20)                                                           |
 | 3 R | Mobile        | md: list                          | long-press select 480ms, cancel at >8px move, vibrate 12ms, 800ms click-eat window (JS 4806–4815) | proto                                                              | `useLongPressSelect`                                                                               |
-| 4   | CSV           | md: export                        | `ctCsv` (H:7406) client file `meepzo-audience.csv`                                                | proto file name; BE is async (`contact-export` POST :37 / GET :56) | Use the BE async export, and keep the file name                                                    |
+| 4   | CSV           | md: export                        | `ctCsv` (H:7406) client file `magnozy-audience.csv`                                               | proto file name; BE is async (`contact-export` POST :37 / GET :56) | Use the BE async export, and keep the file name                                                    |
 | 5   | Delete + undo | md: undo toast                    | `flashUndo` 7000                                                                                  | conflict with BE ("cannot be undone", contact.routes.ts:237)       | **AMBER**: delay the DELETE until the 7s undo window ends, or drop Undo. Default = deferred delete |
 | 6   | Dialogs       | md: create property / manage tags | H:2449, H:2465 centered                                                                           | agree                                                              | Dialog                                                                                             |
 
@@ -301,7 +301,7 @@ Each island needs the 4 files and registration in `routeTree.tsx` and `docs/refe
 
 **Zustand temptations to block:**
 
-- The prototype keeps everything in localStorage `meepzo_state_v4c`. Do not port that store.
+- The prototype keeps everything in localStorage `magnozy_state_v4c`. Do not port that store.
 - The builder draft belongs in RHF, not Zustand.
 - Toggle locks belong in a `useRef` map or the Query `mutation` state.
 - Inbox "taken" state is server state.

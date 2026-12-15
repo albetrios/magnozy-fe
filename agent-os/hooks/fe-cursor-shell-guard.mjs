@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// Cursor `beforeShellExecution` guardrail for meepzo-fe (Cursor agent hooks, beta).
+// Cursor `beforeShellExecution` guardrail for magnozy-fe (Cursor agent hooks, beta).
 //
 // Blocks the same destructive shell commands, and the same git-hook skips, as the Claude PreToolUse guardrail
 // (fe-guardrails.mjs). Cursor cannot block file writes, so secret/protected-path
@@ -40,7 +40,7 @@ if (typeof command !== 'string' || !command) allow();
 const why = destructiveShellReason(command);
 if (why) {
   deny(
-    `Blocked by meepzo-fe guardrail: ${why}. Command: "${command.slice(0, 160)}". If you truly intend this, run it yourself in a terminal.`,
+    `Blocked by magnozy-fe guardrail: ${why}. Command: "${command.slice(0, 160)}". If you truly intend this, run it yourself in a terminal.`,
   );
 }
 allow();

@@ -1,4 +1,4 @@
-# HTTP, environment, new deployments and the PWA — meepzo-fe
+# HTTP, environment, new deployments and the PWA — magnozy-fe
 
 Claude Code loads this file when it works in `src/core/`. It holds sections moved out of the root [`CLAUDE.md`](../../CLAUDE.md), which keeps a pointer to each; the root rules apply here too.
 
@@ -12,7 +12,7 @@ Claude Code loads this file when it works in `src/core/`. It holds sections move
   and the `version.json` poll. `tests/ci/eslint-raw-fetch.policy.test.ts` pins the rule and
   fails when an exempt file stops calling `fetch`.
 - The fetch client is the reactive auth layer: Bearer attach, single-flight 401 refresh
-  (concurrent 401s share ONE refresh) + replay. meepzo-be keeps ONE live access token per
+  (concurrent 401s share ONE refresh) + replay. magnozy-be keeps ONE live access token per
   session — every refresh, workspace switch or other tab's refresh retires the one before it —
   so a 401 for a token replaced while the request was in flight is replayed with the current
   token, no new refresh — unless that token names **another organization** (a workspace switch):
@@ -21,7 +21,7 @@ Claude Code loads this file when it works in `src/core/`. It holds sections move
   you switched workspace.", never "Your session has expired");
   a refresh that waited for the lock while a newer token arrived does
   not rotate again. Only a refused refresh, or a token still rejected after two refreshes,
-  means the session is dead → `forceLogout()` — except a refresh meepzo-be refuses at its own
+  means the session is dead → `forceLogout()` — except a refresh magnozy-be refuses at its own
   clocks (`error.reason` `idle_timeout` / `session_expired`): that end is deliberate,
   `logout({ reason })` (`endRefusedSession`). A caller's `signal` (`RequestOptions.signal`,
   `api.*` init) cancels a request — the fetch, a retry's wait, a replay — and it rejects with
@@ -44,14 +44,14 @@ Claude Code loads this file when it works in `src/core/`. It holds sections move
 
 Two **deploy** environments — **development** and **production** — each configured in its
 own gitignored file, plus a **`local`** developer environment (`.env.local`, the default —
-mirroring meepzo-be's `NODE_ENV=local`). **One `.env.<environment>` file per environment.**
+mirroring magnozy-be's `NODE_ENV=local`). **One `.env.<environment>` file per environment.**
 `.env.example` is the **only committed** file. Deploys inject env from **GitHub
 Environments** (never from files). No shared `.env`, no `.env.staging`. `pnpm setup:local`
 scaffolds `.env.local`; `pnpm dev` loads it.
 
 The **environment identity is an env variable, not the Vite mode**: `VITE_APP_ENV` is exactly
 `local | development | production` — three environments, no `test` (an out-of-enum value fails
-loudly at load in `env.config.ts`), and the **default is `local`** — mirroring meepzo-be's
+loudly at load in `env.config.ts`), and the **default is `local`** — mirroring magnozy-be's
 `NODE_ENV=local` so both repos share one env vocabulary. It is decoupled from Vite's `mode`
 because **Vite 8 forbids a mode literally named `local`**; Vite's mode is a mechanism detail
 (dev → `dev-server`, build → `production`, Vitest → its default `test` mode). The dev server
@@ -59,10 +59,10 @@ never runs in Vite's default `development` mode, where `.env.development` would 
 `.env.local`: `pnpm dev` passes `--mode dev-server`, and `vite.config.ts` refuses any other
 mode. A build is mode `production`; in a terminal `pnpm build` asks which `.env.<environment>` to
 build with and reads that file alone (`--env <environment>` skips the question). Unasked —
-pipes, scripts, `pnpm health` — it reads `.env.local` alone, meepzo-be's `local` default; only
+pipes, scripts, `pnpm health` — it reads `.env.local` alone, magnozy-be's `local` default; only
 CI (no `.env.local`) keeps Vite's default files. `pnpm build --defaults` reads no env file and
 drops the shell's `VITE_*` — the schema defaults, as CI's Build verify lane builds; the pre-push
-hook builds that way, so its bundle-size budget measures the bundle CI measures. Unlike meepzo-be,
+hook builds that way, so its bundle-size budget measures the bundle CI measures. Unlike magnozy-be,
 `.env.local` is never layered over a deploy environment's file: a build ships what it reads.
 `local` is not a deploy target (`DeployEnvironment` stays `development | production`,
 while `AppEnvironment` adds `local` for its load-time contract). A **test run is not its own
@@ -101,7 +101,7 @@ read via `platformConfig.testMode`), the single home for any test-only behavior.
 - **Strict allowed values per environment.** `envProfiles.<env>.allowed` in `env-schema.ts`
   declares the permitted value set per key; `pnpm validate:client-env` **hard-fails** on
   a value out of range (e.g. production requires the diagnostics flags off, version-check on).
-- **Hosted deploys refuse test-only switches** (meepzo-be's A-4). Every workflow that builds a
+- **Hosted deploys refuse test-only switches** (magnozy-be's A-4). Every workflow that builds a
   hosted bundle (`reusable-netlify-deploy.yml`, the preview build) sets `HOSTED_DEPLOYMENT=true`;
   with it, `pnpm validate:client-env` refuses `VITE_TEST_MODE`, `VITE_E2E_HOOKS`, `VITE_DEVTOOLS`
   and `VITE_DEBUG_LOGGING` on, in development and production alike (`hostedDeploymentRefusals`).

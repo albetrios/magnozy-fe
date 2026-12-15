@@ -301,7 +301,7 @@ describe('StepUpDialog', () => {
 
   it('waits out a "too soon" refusal, says so, then sends the code itself', async () => {
     // A fresh email-code session: the sign-in code went out under 60s ago, so
-    // meepzo-be answers 429 code_resend_too_soon with a Retry-After.
+    // magnozy-be answers 429 code_resend_too_soon with a Retry-After.
     sendCode
       .mockRejectedValueOnce(
         new HttpError('too soon', 429, '/auth/email/send-code', 'POST', {}, 2),

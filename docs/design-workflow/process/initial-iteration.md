@@ -34,16 +34,16 @@ For this process:
 `pnpm iteration:intake` places the drop and refuses it while anything required
 is missing. Steps 1–2 produce these; put them all, flat, in one folder.
 
-| File                                                           | Source                                                                                                                                                       | Required?                                            |
-| -------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------ | ---------------------------------------------------- |
-| `PRD.md`                                                       | Product — the brief the design is built from                                                                                                                 | **Yes** — what the product is                        |
-| `<prototype>.html` + every `*.js` it loads                     | Claude Design — the prototype export                                                                                                                         | **Yes** — it **outranks the md** for behaviour       |
-| `preset.md`                                                    | Claude Design — [`design-brief-prompt.md`](../prompts/design-brief-prompt.md)                                                                                | **Yes** — theme first                                |
-| `shell.md`, `_index.md`, one `<slug>.md` per Slug in the index | Claude Design — [`extract-screens-prompt.md`](../prompts/extract-screens-prompt.md)                                                                          | **Yes** — the frame and the screens to build         |
-| `schema-routes.md`                                             | Claude Design — [`schema-routes-prompt.md`](../prompts/schema-routes-prompt.md)                                                                              | **Yes** — entities and routes; shared with meepzo-be |
-| `_patterns.md`, `_report.md` (`_`-prefixed shared files)       | Claude Design                                                                                                                                                | Optional                                             |
-| `design-brief*.md`, auth and system-surface `.md`              | [`auth-public-routes-brief.md`](../prompts/auth-public-routes-brief.md), [`extract-system-surfaces-prompt.md`](../prompts/extract-system-surfaces-prompt.md) | Optional                                             |
-| `preset.json`, `design-overview.md`                            | [`design-overview-prompt.md`](../prompts/design-overview-prompt.md)                                                                                          | Optional                                             |
+| File                                                           | Source                                                                                                                                                       | Required?                                             |
+| -------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------ | ----------------------------------------------------- |
+| `PRD.md`                                                       | Product — the brief the design is built from                                                                                                                 | **Yes** — what the product is                         |
+| `<prototype>.html` + every `*.js` it loads                     | Claude Design — the prototype export                                                                                                                         | **Yes** — it **outranks the md** for behaviour        |
+| `preset.md`                                                    | Claude Design — [`design-brief-prompt.md`](../prompts/design-brief-prompt.md)                                                                                | **Yes** — theme first                                 |
+| `shell.md`, `_index.md`, one `<slug>.md` per Slug in the index | Claude Design — [`extract-screens-prompt.md`](../prompts/extract-screens-prompt.md)                                                                          | **Yes** — the frame and the screens to build          |
+| `schema-routes.md`                                             | Claude Design — [`schema-routes-prompt.md`](../prompts/schema-routes-prompt.md)                                                                              | **Yes** — entities and routes; shared with magnozy-be |
+| `_patterns.md`, `_report.md` (`_`-prefixed shared files)       | Claude Design                                                                                                                                                | Optional                                              |
+| `design-brief*.md`, auth and system-surface `.md`              | [`auth-public-routes-brief.md`](../prompts/auth-public-routes-brief.md), [`extract-system-surfaces-prompt.md`](../prompts/extract-system-surfaces-prompt.md) | Optional                                              |
+| `preset.json`, `design-overview.md`                            | [`design-overview-prompt.md`](../prompts/design-overview-prompt.md)                                                                                          | Optional                                              |
 
 Any other file is reported as an extra, and a `<slug>.md` that `_index.md`
 doesn't list is a warning — both are findings for planning. Quick check:
@@ -62,7 +62,7 @@ In Claude Design, build the requirement. It generates the prototype:
 <name>.html   +   support.js
 ```
 
-Nothing to do in meepzo-fe yet. This is design work, and it should stay yours.
+Nothing to do in magnozy-fe yet. This is design work, and it should stay yours.
 
 ## ==== STEP 2 — Extract ====
 
@@ -80,7 +80,7 @@ Paste these prompts into Claude Design, in this order. Save every returned file
 ## ==== STEP 3 — Open the iteration and place the drop ====
 
 ```bash
-pnpm iteration:new launch                                  # --both opens it in meepzo-be too
+pnpm iteration:new launch                                  # --both opens it in magnozy-be too
 pnpm iteration:intake <iteration> <drop-folder>            # --both copies PRD.md + schema-routes.md there
 ```
 

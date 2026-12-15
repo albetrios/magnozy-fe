@@ -59,7 +59,7 @@ describe('useUploadUserAvatar', () => {
     );
   });
 
-  // meepzo-be only rewrites the user row once the object is confirmed in storage, so a failure
+  // magnozy-be only rewrites the user row once the object is confirmed in storage, so a failure
   // anywhere in the flow leaves the previous avatar intact — the UI must report it, not
   // pretend the change landed.
   it('surfaces a failed upload rather than reporting success', async () => {

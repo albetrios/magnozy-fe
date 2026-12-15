@@ -10,7 +10,7 @@ obtain a real access token, then redirects to `/` with "Welcome back".
 Screen (two-factor.md): Back to sign in, the butter lock tile, six code boxes (the shared
 `TotpCodeInput` `boxes` layout) or the recovery field (uppercased, grouped in fours, sent
 without dashes), "Trust this device for 30 days" (default on, sent as `trust_device`), Verify &
-continue, and the mode link. Refusals read meepzo-be's reasons (`forms/MfaForm/mfa-error-message.ts`):
+continue, and the mode link. Refusals read magnozy-be's reasons (`forms/MfaForm/mfa-error-message.ts`):
 `mfa_code_wrong`, `mfa_locked` (with the minutes from `Retry-After`, D40); `mfa_session_invalid`
 sends the person back to `/login` with "Your sign-in timed out. Start again."
 
@@ -43,7 +43,7 @@ Two standing rules from `agent-os/rules/fe-resilient-interactions.mdc` apply her
 both are covered by regression tests that fail if the guard is removed:
 
 - **Single-flight (rule 1).** The MFA session token is **single use**, so a duplicate
-  verify spends a token meepzo-be has already burned and fails the sign-in the first
+  verify spends a token magnozy-be has already burned and fails the sign-in the first
   request just won. `disabled={pending}` is only the affordance; `verifyingRef` is the
   guarantee — it latches synchronously, so a double-click or a second `onComplete`
   from the code boxes inside the same frame never reaches the API. The latch is

@@ -1,4 +1,4 @@
-# Agent platform access (meepzo-fe)
+# Agent platform access (magnozy-fe)
 
 All project agents, skills, rules, hooks, and MCP templates live under [`agent-os/`](../). Tool directories (`.cursor/`, `.claude/`, `.codex/`) contain **symlinks only** plus gitignored personal files.
 
@@ -42,7 +42,7 @@ Any other `pnpm` script (`deploy`, `rebrand`, `github:*`, `setup:*`, `env:*`, â€
 GitHub MCP write is the permission mode's call. In a session that holds several repositories,
 `pnpm agent-os:session-hooks` merges each repository's rules into the session root's
 `.claude/settings.json`, because a repository's own settings contribute no permission rules there
-(the same as meepzo-be): `allow` and `deny` beside the root's own rules, `ask` rebuilt from the
+(the same as magnozy-be): `allow` and `deny` beside the root's own rules, `ask` rebuilt from the
 repositories on every run (an ask outranks every allow, so a dropped one would keep prompting).
 Both repositories declare the same asks (a push, a merge), so the rebuilt list is those plus the
 root's hand-added ones.

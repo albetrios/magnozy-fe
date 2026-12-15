@@ -47,7 +47,7 @@ test.describe('OAuth callback error handling', () => {
   }) => {
     const forgedState = 'a'.repeat(64); // matches the 64-hex shape, minted by no one
     await gotoApp(page, `/callback/google?code=forged-code-123&state=${forgedState}`);
-    // meepzo-be refuses a state it never minted as invalid_state.
+    // magnozy-be refuses a state it never minted as invalid_state.
     await expectSignInErrorPage(page, 'invalid_state');
   });
 

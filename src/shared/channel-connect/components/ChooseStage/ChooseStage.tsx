@@ -44,7 +44,7 @@ const asReasons = (value: unknown): [string, string][] =>
       )
     : [];
 
-/** "Instagram shared **{n} accounts** with meepzo · **{k} ready to add**" (green when > 0). */
+/** "Instagram shared **{n} accounts** with magnozy · **{k} ready to add**" (green when > 0). */
 function CountLine({ shared, ready }: { shared: number; ready: number }) {
   const { t } = useTranslation(CONNECT_NS);
   const parts = KEYS.choose.countParts;
@@ -133,7 +133,7 @@ function FooterSummary({ empty, count }: { empty: boolean; count: number }) {
 
 /**
  * Choose (connect-instagram.md › Choose stage): the Instagram tile beside "Back from
- * Instagram", the count line, what meepzo can do, then every shared account — the free ones
+ * Instagram", the count line, what magnozy can do, then every shared account — the free ones
  * ticked; up to 10 are added at once, the rest right after (no new Meta login). The footer
  * sticks to the sheet's bottom.
  */

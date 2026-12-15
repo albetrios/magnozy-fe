@@ -12,7 +12,7 @@ Use this as the **operational checklist** when triaging versions and security re
 
 ## Dependabot
 
-Weekly npm updates are configured in [`.github/dependabot.yml`](../../.github/dependabot.yml), grouped **by risk** (same shape as meepzo-be):
+Weekly npm updates are configured in [`.github/dependabot.yml`](../../.github/dependabot.yml), grouped **by risk** (same shape as magnozy-be):
 
 | Group              | Contents                       | Merge path                                                                                                                                                                                                                                                                                                                                   |
 | ------------------ | ------------------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -152,7 +152,7 @@ The `Security audit` lane runs both, in this order:
 
 ### Accepted risk — no fixed version published
 
-One rule, shared with meepzo-be: an advisory with a published fix is **fixed** — an
+One rule, shared with magnozy-be: an advisory with a published fix is **fixed** — an
 `overrides` entry in `pnpm-workspace.yaml`, or a bump. Only an advisory with **no fixed
 version** is accepted, in `auditConfig.ignoreGhsas` in the same file: one entry per GHSA,
 under a comment naming its `Package:`, `Path:`, `No fix:` and `Remove when:`. That is the
@@ -191,7 +191,7 @@ accepted one that now has a fix.
 ### Advisory floors — undici, body-parser, fast-uri, hono, fastify, serialize-javascript, katex (2026-10-24) — ADOPTED
 
 - **What:** `overrides` floors in `pnpm-workspace.yaml` for the advisories published between
-  15 and 22 October (the same undici, body-parser and fast-uri advisories reached meepzo-be):
+  15 and 22 October (the same undici, body-parser and fast-uri advisories reached magnozy-be):
   - `undici@7` **^7.30.1** (was `^7.28.0`) — HIGH GHSA-xjj6-f33q-929c, moderate
     GHSA-4qv8-2p9j-2685 / GHSA-f72v-6w45-q472, through `@upstash/context7-mcp` and `shadcn` →
     `@dotenvx/dotenvx`.
@@ -205,7 +205,7 @@ accepted one that now has a fix.
   - `serialize-javascript` **>=7.1.3 <8** — low GHSA-m5mm-p8h7-m29v, through
     `@rollup/plugin-terser` ← `workbox-build` (`^7.0.3`).
   - `micromark-extension-math>katex` **>=0.18.2 <1** — low GHSA-238p-pmpm-9mq7. The parent caps
-    `^0.16` and no 0.16 fix exists, so the jump is confined to it, as in meepzo-be.
+    `^0.16` and no 0.16 fix exists, so the jump is confined to it, as in magnozy-be.
 - **Accepted list:** `braces` removed (see the accepted-risk table); `node-forge` stays.
 - **Result:** `pnpm deps:audit` reports only the accepted `node-forge`; `pnpm deps:audit:prod`
   reports 0 advisories; `pnpm audit` shows none beyond the one ignored.
@@ -334,7 +334,7 @@ accepted one that now has a fix.
   which this repo never targeted.
 - Verified by the full `Quality gate` (1651 unit tests, build + preload/size budget,
   lint/biome/tsc, security lanes). **E2E was not run** — that lane is local-only and
-  needs meepzo-be on `:3000`.
+  needs magnozy-be on `:3000`.
 
 ### React 19 + React Compiler (2026-06-12) — ADOPTED
 

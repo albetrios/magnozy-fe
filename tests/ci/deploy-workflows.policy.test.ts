@@ -18,10 +18,10 @@ const DEPLOY_CREDENTIALS = new Set([
 ]);
 
 describe('deploy workflows policy', () => {
-  // meepzo-be's Railway deploy mirrored the whole GitHub Environment into the services, so CI-only
+  // magnozy-be's Railway deploy mirrored the whole GitHub Environment into the services, so CI-only
   // credentials (RELEASE_PLEASE_TOKEN, the Postman and Scalar keys) reached production's runtime
   // variables. Here every secret is named: the build reads VITE_* (public by design) and the deploy
-  // its own credentials, never the environment wholesale. meepzo-be pins its side in
+  // its own credentials, never the environment wholesale. magnozy-be pins its side in
   // railway-variables-push.policy.unit.test.ts.
   it('names every secret the deploy reads, and never mirrors the GitHub Environment', () => {
     for (const name of readdirSync(join(process.cwd(), '.github/workflows'))) {
@@ -57,7 +57,7 @@ describe('deploy workflows policy', () => {
   it('reusable-netlify-deploy.yml attests build provenance for the production bundle', () => {
     const reusable = workflow('reusable-netlify-deploy.yml');
     // The provenance attestation over the shipped bundle, wired into the deploy
-    // that builds it — the frontend analog of meepzo-be's release attestation.
+    // that builds it — the frontend analog of magnozy-be's release attestation.
     expect(reusable).toContain('actions/attest-build-provenance@');
     // Attestation needs OIDC + write scope on the deploy job.
     expect(reusable).toContain('id-token: write');
@@ -83,7 +83,7 @@ describe('deploy workflows policy', () => {
     const sign = step('Sign the production bundle and its SBOM (keyless)');
     expect(sign).toContain(production);
     expect(sign).toContain(
-      'for subject in meepzo-fe-dist.tgz meepzo-fe-sbom.cyclonedx.json',
+      'for subject in magnozy-fe-dist.tgz magnozy-fe-sbom.cyclonedx.json',
     );
     expect(sign).toContain(
       'cosign sign-blob --yes --bundle "${subject}.sigstore.json" "${subject}"',
@@ -97,7 +97,7 @@ describe('deploy workflows policy', () => {
     expect(verify).toContain(
       '--certificate-oidc-issuer https://token.actions.githubusercontent.com',
     );
-    expect(verify).toContain('tar -xzf meepzo-fe-dist.tgz -C dist-verified');
+    expect(verify).toContain('tar -xzf magnozy-fe-dist.tgz -C dist-verified');
     // Sign → verify → deploy, in that order, and production publishes the verified copy.
     const order = [
       'Sign the production bundle',

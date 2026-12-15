@@ -19,7 +19,7 @@ interface PendingStepUp {
 }
 
 /**
- * Guard for step-up-gated mutations. Wrap the call: on meepzo-be's
+ * Guard for step-up-gated mutations. Wrap the call: on magnozy-be's
  * "recent step-up required" 403 it opens {@link StepUpDialog} and re-runs the
  * action after verification; any other error goes to `options.onError`.
  *

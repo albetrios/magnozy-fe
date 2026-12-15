@@ -51,7 +51,7 @@ describe('isOtherBrowserGrant', () => {
 
   it('is false once this tab stashed where the answer belongs', () => {
     window.sessionStorage.setItem(
-      'meepzo-channel-connect-return',
+      'magnozy-channel-connect-return',
       stash('/organization/acme/connect'),
     );
     expect(isOtherBrowserGrant('?code=c&state=s')).toBe(false);

@@ -271,7 +271,7 @@ describe('content security policy (meta ↔ canonical header parity)', () => {
 
   it('stays in parity when the build names its API, Sentry ingest and file store (F-7)', () => {
     const named: CspNamedOrigins = {
-      storedFilesOrigin: 'https://meepzo-files.s3.ap-south-1.amazonaws.com',
+      storedFilesOrigin: 'https://magnozy-files.s3.ap-south-1.amazonaws.com',
       sentryDsn: 'https://k@o42.ingest.us.sentry.io/7',
     };
     const header = parseDirectives(

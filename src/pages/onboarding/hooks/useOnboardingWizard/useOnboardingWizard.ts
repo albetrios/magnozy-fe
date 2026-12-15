@@ -78,7 +78,7 @@ type Exit = 'live' | 'edit' | 'skip';
 
 /**
  * The onboarding wizard's state and writes (L18). The workspace is created the first time
- * it is needed — before Meta's login (meepzo-be connects for the active team organization
+ * it is needed — before Meta's login (magnozy-be connects for the active team organization
  * only) or at step 2's Continue — and never twice (`createdOrganizationId`). Every exit
  * stamps onboarding complete BEFORE navigating, because the workspace guards send a user
  * who is not onboarded straight back here.

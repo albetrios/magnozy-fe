@@ -5,7 +5,7 @@ alwaysApply: true
 
 # PR Review Prevention — Ship It Right The First Time
 
-Each line below exists because a real meepzo-fe PR shipped without it and a human
+Each line below exists because a real magnozy-fe PR shipped without it and a human
 reviewer had to catch it. Treat them as part of "done", not as review feedback.
 
 This rule is always loaded, so it stays **short**: one sentence per

@@ -42,7 +42,7 @@ src/
 ### `app` — the organization shell's layer
 
 Code calls the organization shell's section model and app-wide helpers **`app`** (also the word
-meepzo-be uses for its `app` schema). So: the i18n namespace `app` (`APP_NS`, `APP_KEYS`), the
+magnozy-be uses for its `app` schema). So: the i18n namespace `app` (`APP_NS`, `APP_KEYS`), the
 helpers `useAppClock` · `appToday` · `formatAppPhone`, and the folders `src/shared/app/` and
 `src/shared/api/app/`. `src/shared/app/` is not `src/app/` (the application shell).
 
@@ -352,7 +352,7 @@ Auth infrastructure (token storage, refresh timer, idle timeout, login/logout se
 | Unit (component, hook, form, util, store) | Colocated `<Name>.test.{ts,tsx}` next to source |
 | Full-stack UI + API (Playwright) | `tests/e2e/<name>.e2e.test.ts` or `<name>-api.e2e.test.ts` |
 
-**`tests/e2e/`** — all Playwright specs use **`*.e2e.test.ts`**. UI flows: `<name>.e2e.test.ts`; HTTP contracts: `<name>-api.e2e.test.ts`. Requires **meepzo-be** on `:3000` (global-setup fails if down). Vitest excludes `tests/e2e`. Colocated unit tests keep plain `<Name>.test.{ts,tsx}`. Never use `.spec.ts`, or the words "real"/"live", in test file names.
+**`tests/e2e/`** — all Playwright specs use **`*.e2e.test.ts`**. UI flows: `<name>.e2e.test.ts`; HTTP contracts: `<name>-api.e2e.test.ts`. Requires **magnozy-be** on `:3000` (global-setup fails if down). Vitest excludes `tests/e2e`. Colocated unit tests keep plain `<Name>.test.{ts,tsx}`. Never use `.spec.ts`, or the words "real"/"live", in test file names.
 
 **Strict test colocation (validator-enforced):** every component — including each island's `<Page>Page.tsx`/`<Page>Layout.tsx` and the flat-group files in the `SettingsModal` tree — and every hook ships a colocated `*.test.ts(x)`. `pnpm validate:structure` FAILS any unit folder, island top-level UI, or flat-group component without one. The only exemptions are the declarative role files below, barrels, and entry docs.
 

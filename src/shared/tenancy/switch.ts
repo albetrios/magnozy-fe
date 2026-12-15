@@ -131,7 +131,7 @@ async function liveSwitch(
  * background refetch, instead of forcing a cold reload every time. Access is
  * still re-validated on entry: the org guard awaits this switch before the
  * route renders AND before the org store names the organization, so no cached
- * view shows until meepzo-be has accepted it and no key of the new
+ * view shows until magnozy-be has accepted it and no key of the new
  * organization exists while the token still carries the old one; a membership
  * revoked since the cached list was fetched is refused here and answered with
  * the non-member 404 (`switchOrNotFound` in route-guards.ts). What the
@@ -161,7 +161,7 @@ export async function switchToOrganization(
 export async function switchToPersonal(): Promise<MeContext | undefined> {
   // `POST /auth/switch-to-personal` resolves the personal org from the token and
   // 404s when the caller has none — a real, reachable state even when personal
-  // orgs are *enabled* for the deployment: meepzo-be provisions the personal org
+  // orgs are *enabled* for the deployment: magnozy-be provisions the personal org
   // best-effort at first verification, so a failed/skipped provision leaves the
   // user permanently flag-on-but-org-missing. me/context models exactly this as
   // `personalOrganizationId: null`. Gate on that concrete id (not the deployment

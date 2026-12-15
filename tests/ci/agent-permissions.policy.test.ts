@@ -6,7 +6,7 @@ import { describe, expect, it } from 'vitest';
 // The agent permission rules: named scripts, `pnpm exec` of a named dev binary and the chain's
 // local git commands run without a prompt, GitHub stays read-only without one, the destructive
 // commands are denied outright, and the two that publish — `git push` and a merge — ask (H-6).
-// No hook asks; every other call is the permission mode's to decide. meepzo-be pins its own in
+// No hook asks; every other call is the permission mode's to decide. magnozy-be pins its own in
 // src/tests/unit/tooling/agent-permissions.policy.unit.test.ts.
 
 const permissions = (
@@ -60,7 +60,7 @@ describe('Claude Code permission rules', () => {
     expect(covered('pnpm exec playwright test')).toBe(true);
   });
 
-  it('asks before a push or a merge, the same as meepzo-be (H-6)', () => {
+  it('asks before a push or a merge, the same as magnozy-be (H-6)', () => {
     // One policy for both repositories: a session that holds both merges their rules, and an ask
     // outranks every allow (`Bash(gh pr*)` reads PRs without a prompt; a merge asks).
     expect(permissions.ask).toEqual([

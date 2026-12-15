@@ -104,11 +104,11 @@ async function shoot(
   });
 }
 
-/** Skips a test that signs someone up when meepzo-be's Postgres (the mail outbox) is out of reach. */
+/** Skips a test that signs someone up when magnozy-be's Postgres (the mail outbox) is out of reach. */
 async function skipWithoutDatabase(): Promise<void> {
   test.skip(
     !(await verifyDatabaseConnection()),
-    'DATABASE_URL must reach meepzo-be Postgres (auth.mail_outbox)',
+    'DATABASE_URL must reach magnozy-be Postgres (auth.mail_outbox)',
   );
 }
 
@@ -249,7 +249,7 @@ test.describe('Visual Regression — paused workspace', () => {
 
 /**
  * The organization: one new owner and one new organization per scheme, walked screen by screen
- * in one page — a sign-up per screen would spend meepzo-be's per-IP auth caps (send-code,
+ * in one page — a sign-up per screen would spend magnozy-be's per-IP auth caps (send-code,
  * refresh) and 429 the run. Serial, so the screens share the session in order.
  */
 for (const scheme of SCHEMES) {

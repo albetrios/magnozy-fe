@@ -1,6 +1,6 @@
 # Sentry — React frontend observability
 
-Meepzo-fe ships a **production-only** Sentry integration for errors, performance,
+Magnozy-fe ships a **production-only** Sentry integration for errors, performance,
 session replay, profiling and logs. PostHog owns product analytics;
 Sentry owns reliability observability.
 
@@ -157,11 +157,11 @@ Use this table when configuring Sentry dashboards, alerts, and sampling.
 
 **Sampling (production defaults in `sentry.ts`):**
 
-| Setting                    | Value                                                                                                               | Sentry UI                                                |
-| -------------------------- | ------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------- |
-| `tracesSampleRate`         | `0.1` (10%)                                                                                                         | Performance → Transactions                               |
-| `profileSessionSampleRate` | `1.0` of sessions, `profileLifecycle: 'trace'` (profiles while a trace is active)                                   | Performance → Profiles                                   |
-| `tracePropagationTargets`  | same-origin `/api/` and the exact `VITE_API_BASE_URL` origin — never another host (`sentryTracePropagationTargets`) | Distributed traces to meepzo-be when BE also uses Sentry |
+| Setting                    | Value                                                                                                               | Sentry UI                                                 |
+| -------------------------- | ------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------- |
+| `tracesSampleRate`         | `0.1` (10%)                                                                                                         | Performance → Transactions                                |
+| `profileSessionSampleRate` | `1.0` of sessions, `profileLifecycle: 'trace'` (profiles while a trace is active)                                   | Performance → Profiles                                    |
+| `tracePropagationTargets`  | same-origin `/api/` and the exact `VITE_API_BASE_URL` origin — never another host (`sentryTracePropagationTargets`) | Distributed traces to magnozy-be when BE also uses Sentry |
 
 ### Session Replay (production)
 
@@ -188,7 +188,7 @@ gone). Useful for correlating warnings with errors in the same trace.
 
 Sentry's `feedbackIntegration` is **not** used. "Report a bug" is the app's own widget
 (`shared/components/BugReport/`, iteration `feat-bug-report-2026-10-13-dgnx`): one textbox with
-the browser's native speech-to-text, sent to meepzo-be (`POST /api/v1/users/me/bug-reports`),
+the browser's native speech-to-text, sent to magnozy-be (`POST /api/v1/users/me/bug-reports`),
 which stamps the signed-in person from the session and keeps the report in Postgres. A test in
 `app/observability/sentry.test.ts` pins that the SDK's widget is never injected.
 

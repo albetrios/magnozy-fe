@@ -19,7 +19,7 @@ import {
   removeThrowawayRepositories,
 } from '../../tooling/ci/throwaway-repository.mjs';
 
-// The turn-end test hook (agent-os/hooks/fe-turn-end-tests.mjs, meepzo-be's): off by switch, it runs
+// The turn-end test hook (agent-os/hooks/fe-turn-end-tests.mjs, magnozy-be's): off by switch, it runs
 // only the tests the selection picks for the change itself (not the always-run set), a failure
 // exits 2 (asyncRewake wakes the model with the failing tests), a selection of everything wakes it
 // once per reason with a heads-up, a passed tree is not run again, and a live run's lock makes the

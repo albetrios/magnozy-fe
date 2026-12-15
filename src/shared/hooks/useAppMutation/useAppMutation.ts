@@ -68,7 +68,7 @@ export interface WriteReportOptions {
 /**
  * The user action a write belongs to, handed to `mutationFn` as its second argument. Its
  * `idempotencyKey` is the same for every attempt at the same write — the same variables, until
- * one succeeds — so a "Retry save" after a dropped answer replays meepzo-be's first answer
+ * one succeeds — so a "Retry save" after a dropped answer replays magnozy-be's first answer
  * instead of acting twice; different variables are a different action with a new key.
  */
 export interface MutationAction {
@@ -240,7 +240,7 @@ export function useAppMutation<
   const inFlightRef = useRef(new Map<string, Promise<TData>>());
   /**
    * The idempotency key of each write not yet done, keyed by its variables: every attempt at the
-   * same write sends the same key until one succeeds (meepzo-be releases a key on an error answer,
+   * same write sends the same key until one succeeds (magnozy-be releases a key on an error answer,
    * so a retry after a refusal runs again). Variables with no stable text form get a key per call.
    */
   const actionKeysRef = useRef(new Map<string, string>());

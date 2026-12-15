@@ -6,14 +6,14 @@ import { join } from 'node:path';
 import { afterEach, describe, expect, it } from 'vitest';
 
 // A session that holds both repos runs both repos' hooks on every edit
-// (tooling/agent-os/session-hooks.ts). meepzo-fe's convention rules and its Prettier pass must
-// then leave meepzo-be's files alone, while the secret guard still covers every path.
-// meepzo-be pins the same rules in agent-os/evals/guard-eval.ts ("repository scope" cases).
+// (tooling/agent-os/session-hooks.ts). magnozy-fe's convention rules and its Prettier pass must
+// then leave magnozy-be's files alone, while the secret guard still covers every path.
+// magnozy-be pins the same rules in agent-os/evals/guard-eval.ts ("repository scope" cases).
 
 const REPOSITORY_ROOT = process.cwd();
 const HOOKS = join(REPOSITORY_ROOT, 'agent-os', 'hooks');
 /** A file in the other repository of the session — outside this repository's root. */
-const SIBLING = join(REPOSITORY_ROOT, '..', 'meepzo-be-scope-test');
+const SIBLING = join(REPOSITORY_ROOT, '..', 'magnozy-be-scope-test');
 const FAKE_ACCESS_KEY = ['AKIA', 'ABCDEFGHIJKLMNOP'].join('');
 const RAW_PALETTE = ['bg', 'red', '500'].join('-');
 

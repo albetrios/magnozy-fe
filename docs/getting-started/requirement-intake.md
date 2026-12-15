@@ -1,4 +1,4 @@
-# Requirement Intake (meepzo-fe)
+# Requirement Intake (magnozy-fe)
 
 Use this when submitting a new requirement so the AI can implement it fully without back-and-forth. This doc describes the intake flow; the actual template and example are in [requirement-format.md](requirement-format.md) and [requirements/sample-requirement.md](requirements/sample-requirement.md).
 

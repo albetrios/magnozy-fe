@@ -1,4 +1,4 @@
-# Meepzo launch — missing and incomplete items (frontend + backend)
+# Magnozy launch — missing and incomplete items (frontend + backend)
 
 Source: the final side-by-side review of 432 screen states (build b2df5a9, 13 Dec 2026), viewer: https://claude.ai/artifact/9FGbQkVnnGKt9pQqEkDhgM. Every screen in the prototype is built; no prototype screen, popup, menu or dropdown is missing outright. What remains is listed below.
 
@@ -20,8 +20,8 @@ Source: the final side-by-side review of 432 screen states (build b2df5a9, 13 De
 
 ### Missing buttons and interactions
 
-- **"Open chat" on broadcast report recipients** — hidden until meepzo-be sends `conversation_id` (backend B21/B53).
-- **Followers line on the onboarding Done row and account list** — hidden until meepzo-be sends `followers_count` (B50).
+- **"Open chat" on broadcast report recipients** — hidden until magnozy-be sends `conversation_id` (backend B21/B53).
+- **Followers line on the onboarding Done row and account list** — hidden until magnozy-be sends `followers_count` (B50).
 - **Focus returns to the first code box after a wrong code** (sign-in, two-factor) — the boxes clear but no box is focused.
 - **Unlink Google** — built, but not verifiable here (needs a real Google sign-in).
 - **Stripe add-card** — built; not verifiable here without Stripe test keys.
@@ -89,7 +89,7 @@ Source: the final side-by-side review of 432 screen states (build b2df5a9, 13 De
 
 #### connect-instagram
 
-- **intro · desktop** (minor) — Heading says 'Add another Instagram account' but the body is the first-connect variant: subtitle 'Connect the Instagram accounts you want meepzo to answer for…', card title 'Share accounts from Meta' + 'Meta will ask you to let meepzo' list, no 'N accounts connected · no limit on your plan' line; prototype add-another uses 'Share more accounts from Meta, or pick one you shared before.' / 'Share mo
+- **intro · desktop** (minor) — Heading says 'Add another Instagram account' but the body is the first-connect variant: subtitle 'Connect the Instagram accounts you want magnozy to answer for…', card title 'Share accounts from Meta' + 'Meta will ask you to let magnozy' list, no 'N accounts connected · no limit on your plan' line; prototype add-another uses 'Share more accounts from Meta, or pick one you shared before.' / 'Share mo
 - **intro · phone** (minor) — Same heading/body variant mismatch as desktop
 - **intro-redirecting · desktop** (minor) — Busy 'Taking you to Meta…' button loses the focus outline the prototype keeps on it; Same heading/body variant mismatch as intro
 
@@ -230,7 +230,7 @@ Source: the final side-by-side review of 432 screen states (build b2df5a9, 13 De
 
 ## Backend (for later development — nothing implemented)
 
-The full specification — routes, request formats, response formats, functionality and the frontend integration point for each — is in **`2026-12-13_backend-api-requirements_v4.md`** (53 items, B1–B53, every route checked against meepzo-be's source; meepzo-be was not changed). Summary of the frontend integration points still on mock data or reduced until the backend lands:
+The full specification — routes, request formats, response formats, functionality and the frontend integration point for each — is in **`2026-12-13_backend-api-requirements_v4.md`** (53 items, B1–B53, every route checked against magnozy-be's source; magnozy-be was not changed). Summary of the frontend integration points still on mock data or reduced until the backend lands:
 
 | Frontend place            | Needs (backend item)                                                              | Until then                               |
 | ------------------------- | --------------------------------------------------------------------------------- | ---------------------------------------- |

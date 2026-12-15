@@ -1,4 +1,4 @@
-# Architecture (meepzo-fe)
+# Architecture (magnozy-fe)
 
 A condensed map of how the frontend is layered, for agents and humans who need
 the shape of the system before touching code. The authoritative, detailed

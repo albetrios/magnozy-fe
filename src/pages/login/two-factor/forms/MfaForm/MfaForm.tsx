@@ -67,7 +67,7 @@ export function MfaForm() {
    * Synchronous single-flight latch (house rule 1). `isSubmitting` only flips on
    * the next render, so a double-click — or a second `onComplete` from the code
    * boxes — slips through in the frame before it lands. The MFA session token is
-   * SINGLE USE: the second request spends a token meepzo-be has already burned, so
+   * SINGLE USE: the second request spends a token magnozy-be has already burned, so
    * a duplicate does not just waste a round trip, it fails the login outright.
    */
   const verifyingRef = useRef(false);
@@ -124,7 +124,7 @@ export function MfaForm() {
   const { mfaToken, redirectTarget } = pendingSecondFactor(
     location.state as LocationState | undefined,
   );
-  // A reloaded tab has no hand-off: ask meepzo-be whether the httpOnly `mfa_challenge`
+  // A reloaded tab has no hand-off: ask magnozy-be whether the httpOnly `mfa_challenge`
   // cookie still holds a pending challenge (B16). If it does, verify without a token.
   const cookieChallenge = useQuery({
     queryKey: ['auth', 'mfa-challenge'],

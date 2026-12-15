@@ -1,7 +1,7 @@
 # Screen: Settings — Profile
 
 - Route: /organization/:organizationSlug/settings/profile
-- Purpose: Edit how you appear in meepzo: photo, name and what you do.
+- Purpose: Edit how you appear in magnozy: photo, name and what you do.
 - Entry points: User avatar menu → "Profile"; Settings sidebar "Profile" (default tab when Settings opens); deep link.
 - Exit points: Other settings tabs; close Settings → page underneath; "Change it in Account" hint points to Account.
 - Access: Any signed-in user, all roles (personal settings; same for Owner/Admin/Editor/Viewer).
@@ -125,7 +125,7 @@ Reduced-motion: all settings animations disabled (sheet, push/pop, scroll-linked
 | settings.search | "Search settings" |
 | settings.close | "Close settings" |
 | title | "Profile" |
-| desc | "How you appear in meepzo. People in your workspace can see this." |
+| desc | "How you appear in magnozy. People in your workspace can see this." |
 | eyebrow | "YOUR SETTINGS" |
 | card.namePh | "Your name" (when empty) · "Add what you do" |
 | photo | "Upload photo" · "Replace photo" · "Remove" · "PNG, JPEG or WebP, up to 2 MB. Without a photo, your initial shows on a coloured tile." |

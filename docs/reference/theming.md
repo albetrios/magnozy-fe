@@ -41,8 +41,8 @@ The app's extra semantic tokens — `success` / `warning` / `info` (+ foreground
 
 ## The one look, and the mode
 
-The app wears **one look** — the launch's **Meepzo Aubergine Pastel** — in two modes. The
-look is the `[data-theme='meepzo-aubergine-pastel']` blocks in `src/index.css` over the base
+The app wears **one look** — the launch's **Magnozy Aubergine Pastel** — in two modes. The
+look is the `[data-theme='magnozy-aubergine-pastel']` blocks in `src/index.css` over the base
 `@theme` tokens; the mode is the `.dark` class. They are independent: the mode is the
 user's (Light · Dark · System, from the Account menu's pills, the Appearance drawer's
 Mode card and the signed-out header's toggle), the look is not.
@@ -54,7 +54,7 @@ fonts, radius, shape language, type scale, density, menu style, icon weight, col
 library, content width — were retired with it. The Appearance drawer keeps the mode
 and the device's language, text direction, date-time and number preferences.
 
-- **`src/shared/theme/presets.ts`** — `THEME_ID` (`meepzo-aubergine-pastel`) and
+- **`src/shared/theme/presets.ts`** — `THEME_ID` (`magnozy-aubergine-pastel`) and
   `applyTheme()`, which puts `data-theme` on `<html>`.
 - **`src/shared/store/useThemeStore/`** — the mode alone, persisted on the device
   (`theme-preference`). Persist **v8** retires the studio: the migration keeps the mode
@@ -83,7 +83,7 @@ until a reload. The splash paints from `index.html`'s zero-specificity `:where(h
 fallbacks (the look's own values) and the stylesheet's blocks once it has loaded.
 `src/lib/i18n/locale-init.drift.test.ts` pins both halves of the boot script's contract.
 
-## The look: Meepzo Aubergine Pastel
+## The look: Magnozy Aubergine Pastel
 
 A fresh install starts in **light** mode. Toasts are not part of the look: every toast
 is the design's bar, bottom-centre (`shared/notify/ToastBar.tsx`).
@@ -96,7 +96,7 @@ Inside it, `[data-surface='light-pinned']` keeps a panel on the light ramp in da
 (the bulk-actions bar, the photo viewer and its captions), with primary one step softer.
 
 Tokens the organization shell adds — all base-level (light values in `@theme`, dark in
-`.dark`; the Meepzo block sets its own neutral steps):
+`.dark`; the Magnozy block sets its own neutral steps):
 
 | Group         | Tokens                                                                                                                                                                                                                                     | Use                                                                                                                                                                                                                                                                     |
 | ------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -160,7 +160,7 @@ Nothing sets these at runtime any more; each renders at its default.
 
 | Axis         | Implemented as                            | The launch's value                                                                          |
 | ------------ | ----------------------------------------- | ------------------------------------------------------------------------------------------- |
-| Look         | `data-theme` (`theme-init.js`, store)     | `meepzo-aubergine-pastel`                                                                   |
+| Look         | `data-theme` (`theme-init.js`, store)     | `magnozy-aubergine-pastel`                                                                  |
 | Mode         | `.dark` class / store `theme`             | the user's: light (default), dark or system                                                 |
 | Radius       | `--radius-*` (`rounded-xs` … `4xl`)       | sm 10 · md 12 · lg 16 · xl 20 · 2xl 24 · 3xl 28 (px); xs, 2xl–4xl derive from `--radius-lg` |
 | Shape        | `[data-shape]` blocks                     | uniform (no attribute)                                                                      |

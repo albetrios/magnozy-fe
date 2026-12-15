@@ -59,7 +59,7 @@ function normalizeSubscriptionStatus(value: string): BillingSubscriptionStatus {
 }
 
 /**
- * One flat capability map from meepzo-be's plan `features`: a group (`feature_switches`) is merged
+ * One flat capability map from magnozy-be's plan `features`: a group (`feature_switches`) is merged
  * in by its own keys, and a top-level flag drops its `has_` prefix (`has_priority_support` →
  * `priority_support`), the key the plan comparison reads.
  */
@@ -208,7 +208,7 @@ export async function createSubscription(input: {
 
 /**
  * Moves a subscription to another plan (or the same plan on the other cycle) and returns
- * its updated state. `billing_cycle` is sent for "Switch billing"; a meepzo-be that does not
+ * its updated state. `billing_cycle` is sent for "Switch billing"; a magnozy-be that does not
  * read it yet keeps the current cycle (backend request B: change-plan accepts the cycle).
  */
 export async function changeSubscriptionPlan(input: {

@@ -25,7 +25,7 @@ import { createTeamInvitation } from '@/tests/utils/e2e-tenancy.ts';
  * one seat, its owner's, so `createTeamInvitation` first grants the organization seats
  * (`grantInvitableSeats`); a `409 seat_limit_reached` after that fails the test.
  *
- * Local only: it needs meepzo-be on :3000 with team organizations on, and DATABASE_URL for the
+ * Local only: it needs magnozy-be on :3000 with team organizations on, and DATABASE_URL for the
  * sign-in codes.
  */
 
@@ -71,7 +71,7 @@ test.describe('Invitations for the person signing in', () => {
   test.beforeEach(async ({ playwright }) => {
     test.skip(
       !(await verifyDatabaseConnection()),
-      'DATABASE_URL must reach meepzo-be Postgres (auth.mail_outbox)',
+      'DATABASE_URL must reach magnozy-be Postgres (auth.mail_outbox)',
     );
     api = await playwright.request.newContext({ baseURL: 'http://localhost:3000' });
   });
@@ -122,7 +122,7 @@ test.describe('Invitations for the person signing in', () => {
     // Nothing left to answer: on to onboarding, as anyone without an organization.
     await expect(page).toHaveURL(/\/onboarding/, { timeout: 20_000 });
 
-    // meepzo-be tells the inviter by email (every notification kind is email only).
+    // magnozy-be tells the inviter by email (every notification kind is email only).
     await expectMailTo(invitation.inviterEmail, 'Invitation declined');
   });
 

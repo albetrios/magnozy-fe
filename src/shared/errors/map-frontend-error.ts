@@ -21,7 +21,7 @@ const BE_ERROR_DETAIL_TO_AUTH_KEY: Record<string, string> = {
 };
 
 const CODE_TO_AUTH_KEY: Record<string, string> = {
-  // A refused 6-digit email code (sign-in, step-up, email change) — meepzo-be's reasons.
+  // A refused 6-digit email code (sign-in, step-up, email change) — magnozy-be's reasons.
   code_wrong: AUTH_KEYS.auth.email.codeWrong,
   code_expired: AUTH_KEYS.auth.email.codeExpired,
   code_used_up: AUTH_KEYS.auth.email.codeUsedUp,
@@ -56,13 +56,13 @@ const CODE_TO_AUTH_KEY: Record<string, string> = {
 };
 
 /**
- * meepzo-be's `error.reason` on the `403` that refuses an organization write while the organization's plan
+ * magnozy-be's `error.reason` on the `403` that refuses an organization write while the organization's plan
  * is not active (`plan_access.state` `read_only`).
  */
 export const ORGANIZATION_READ_ONLY_REASON = 'organization_read_only';
 
 /**
- * meepzo-be `error.reason` codes said in our own words (the `errors` namespace) instead of the
+ * magnozy-be `error.reason` codes said in our own words (the `errors` namespace) instead of the
  * server's English `detail`.
  */
 const REASON_TO_ERRORS_KEY: Record<string, string> = {

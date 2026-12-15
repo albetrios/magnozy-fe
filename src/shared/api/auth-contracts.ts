@@ -4,7 +4,7 @@ import { AUTH_KEYS } from '@/shared/auth/auth-shell.constants.ts';
 
 const v = AUTH_KEYS.validation;
 
-/** A recovery code as meepzo-be issues it: 12 base32 characters, no separators. */
+/** A recovery code as magnozy-be issues it: 12 base32 characters, no separators. */
 const MFA_RECOVERY_CODE_LENGTH = 12;
 
 /**
@@ -19,7 +19,7 @@ export function formatRecoveryCode(raw: string): string {
   return clean.match(/.{1,4}/g)?.join('-') ?? '';
 }
 
-/** The recovery code as meepzo-be reads it — the groups' dashes removed. */
+/** The recovery code as magnozy-be reads it — the groups' dashes removed. */
 export function recoveryCodeValue(display: string): string {
   return display.replace(/-/g, '');
 }
@@ -54,7 +54,7 @@ export type EmailVerificationCodeInput = { email: string; code: string };
  * Successful `POST /auth/email/send-code` response body (the `{ data }` envelope).
  *
  * `debug_verification_code` is a **local/TEST_MODE-only** echo of the freshly issued
- * code, present only when meepzo-be runs with `TEST_MODE` on (its `.refine()` forbids
+ * code, present only when magnozy-be runs with `TEST_MODE` on (its `.refine()` forbids
  * that in production). Its mere presence is the gate: the SPA prefills the verify
  * step when it is there and does nothing when it is absent — so no client-side flag
  * is needed, and the field never reaches a real (mail-delivered / production) response.

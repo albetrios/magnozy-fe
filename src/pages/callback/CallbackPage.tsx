@@ -78,7 +78,7 @@ function forwardMetaAnswer(
  * Provider-specific OAuth landing page (`/callback/$provider`, e.g.
  * `/callback/google`). Each provider registers its own URL, so the path itself
  * names the provider that is returning — the route guard has already validated
- * the slug. The page forwards `code`+`state` to meepzo-be's callback route, which
+ * the slug. The page forwards `code`+`state` to magnozy-be's callback route, which
  * consumes the CSRF state, exchanges the code, and sets the refresh-session
  * cookie on that XHR response. Without `code`+`state` (direct visit, provider
  * denial) it falls back to `silentRefresh()` so an already-signed-in visitor

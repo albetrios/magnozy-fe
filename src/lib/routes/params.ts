@@ -53,7 +53,7 @@ export const OAUTH_PROVIDER_SLUG_PATTERN = /^[a-z][a-z0-9-]{0,31}$/;
 /**
  * OAuth provider slug as it appears in the provider-specific callback URL
  * (`/callback/google`, `/callback/github`): lowercase kebab, ≤ 32 chars.
- * Format-only gate — whether the provider is actually wired is meepzo-be's
+ * Format-only gate — whether the provider is actually wired is magnozy-be's
  * decision (its callback route 501s on an unknown provider).
  */
 const oauthProviderParamSchema = z

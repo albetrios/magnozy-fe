@@ -1,6 +1,6 @@
 {
   "$schema": "https://context7.com/schema.json",
-  "description": "Context7 library IDs for meepzo-fe dependencies. Use in prompts: 'use context7 /library/id' or 'use context7' for auto-matching.",
+  "description": "Context7 library IDs for magnozy-fe dependencies. Use in prompts: 'use context7 /library/id' or 'use context7' for auto-matching.",
   "libraries": [
     {
       "id": "/shadcn-ui/ui",

@@ -1,4 +1,4 @@
-# Testing — full matrix (meepzo-fe)
+# Testing — full matrix (magnozy-fe)
 
 Single reference for **every test kind** in this repo: where it lives, how to run it, and which skill/doc governs it.
 
@@ -10,7 +10,7 @@ Single reference for **every test kind** in this repo: where it lives, how to ru
 | **Security tripwires** | Vitest        | `tests/security/`                   | `*.security.test.ts`       | `pnpm test:security`       | None                                                |
 | **CI-flow policy**     | Vitest        | `tests/ci/`                         | `*.policy.test.ts`         | `pnpm test:ci-policy`      | None — reads workflow/config files                  |
 | **Tooling scripts**    | Vitest (Node) | Beside each script under `tooling/` | `*.test.mjs` / `*.test.ts` | `pnpm test:github-scripts` | None — runs the scripts, throwaway git repositories |
-| **E2E**                | Playwright    | `tests/e2e/`                        | `*.e2e.test.ts`            | `pnpm test:e2e`            | **meepzo-be** on `:3000` (**required**)             |
+| **E2E**                | Playwright    | `tests/e2e/`                        | `*.e2e.test.ts`            | `pnpm test:e2e`            | **magnozy-be** on `:3000` (**required**)            |
 
 **Never** use `.spec.ts` or the words `real`/`live` in test file names.
 
@@ -29,7 +29,7 @@ Details: `agent-os/rules/fe-testing-requirements.mdc`, `agent-os/skills/fe-test-
 
 All specs live in `tests/e2e/*.e2e.test.ts`. One command: `pnpm test:e2e`.
 
-**Prerequisite:** **meepzo-be** running on `:3000` (`GET /readyz` must succeed). `tests/e2e/global-setup.ts` fails fast if meepzo-be is down — there is no skip path.
+**Prerequisite:** **magnozy-be** running on `:3000` (`GET /readyz` must succeed). `tests/e2e/global-setup.ts` fails fast if magnozy-be is down — there is no skip path.
 
 ### Local run — required env & steps (authoritative)
 
@@ -38,7 +38,7 @@ Run the suites this way; do not improvise other env. **All values live in each r
 ad-hoc shell prefix. `pnpm dev` / `pnpm test:e2e` then work with no extra flags. CI does the
 equivalent with `NODE_ENV=test`.
 
-**1. meepzo-be `.env.local`** (in the meepzo-be repo) — required to boot against local Docker
+**1. magnozy-be `.env.local`** (in the magnozy-be repo) — required to boot against local Docker
 Postgres/Redis and to survive a loopback test flood:
 
 | Key                                                           | Value    | Why                                                                                                                                                                                                                   |
@@ -49,31 +49,31 @@ Postgres/Redis and to survive a loopback test flood:
 | `PERSONAL_ORGANIZATION_ENABLED` / `TEAM_ORGANIZATION_ENABLED` | per mode | Pick the deployment mode to exercise (see the matrix below). At least one must be `true`.                                                                                                                             |
 | `S3_*` (bucket, region, both keys)                            | set      | Specs that upload files use the real bucket; its CORS must admit the origin under test. `pnpm setup:local` fills the keys from `.env.development`.                                                                    |
 
-**2. meepzo-fe `.env.local`** (this repo):
+**2. magnozy-fe `.env.local`** (this repo):
 
 | Key                       | Value                      | Why                                                                                                 |
 | ------------------------- | -------------------------- | --------------------------------------------------------------------------------------------------- |
-| `DEV_API_URL`             | `http://localhost:3000`    | Vite proxies `/api` → local meepzo-be.                                                              |
+| `DEV_API_URL`             | `http://localhost:3000`    | Vite proxies `/api` → local magnozy-be.                                                             |
 | `VITE_TURNSTILE_SITE_KEY` | `1x00000000000000000000AA` | Cloudflare always-pass **test** key (already shipped). Do **not** set `VITE_CAPTCHA_DISABLED=true`. |
 
 **3. Run:**
 
 ```bash
-# terminal 1 — meepzo-be repo (values above are in its .env.local)
+# terminal 1 — magnozy-be repo (values above are in its .env.local)
 pnpm dev                       # boots on :3000; wait for GET /readyz → 200
 
-# terminal 2 — meepzo-fe repo
-pnpm test:e2e                  # full Playwright suite (Chrome) against live meepzo-be
+# terminal 2 — magnozy-fe repo
+pnpm test:e2e                  # full Playwright suite (Chrome) against live magnozy-be
 ```
 
-The suite boots its own dev server on `:5180`. When meepzo-be's `ALLOWED_ORIGINS` admits only
+The suite boots its own dev server on `:5180`. When magnozy-be's `ALLOWED_ORIGINS` admits only
 `:3000` and `:5173` (refresh and writes from `:5180` then answer 403), run it against the dev
 server that is already up instead — `E2E_BASE_URL=http://localhost:5173 pnpm test:e2e` skips the
 config's `webServer` and re-points the shared storage state (cookie consent answered) at that
 origin.
 
-To swap deployment mode: change the two `*_ORGANIZATION_ENABLED` values in meepzo-be's
-`.env.local`, restart meepzo-be (env loads once at boot), and re-run. The
+To swap deployment mode: change the two `*_ORGANIZATION_ENABLED` values in magnozy-be's
+`.env.local`, restart magnozy-be (env loads once at boot), and re-run. The
 `deployment-*.e2e.test.ts` specs auto-skip unless `me/context` matches their required pair.
 
 #### Why these live in `.env.local` — not a shell prefix (agent-friendly)
@@ -85,7 +85,7 @@ the repo owner maintains. Putting them there — instead of prefixing the boot c
 
 - An automated agent's safety classifier **blocks a command that disables named safety guards
   inline** (`*_ENFORCED=false pnpm dev` reads as "disarm TLS/RLS"), and it will **not** self-add
-  a permission rule to tunnel around that. So an agent cannot boot meepzo-be by passing those
+  a permission rule to tunnel around that. So an agent cannot boot magnozy-be by passing those
   flags on the command line, and shouldn't be asked to.
 - With the flags already in `.env.local`, the agent (and CI, and you) boot with a **plain
   `pnpm dev`** — no bypass flags in the command, nothing for the classifier to flag, no
@@ -98,7 +98,7 @@ needs to pass or approve them per run. Note `env-schema.ts` still pins
 `RATE_LIMIT_RELAXED_CAPS=false` (and the DB guards enforced) for **production**, so this only
 loosens local Docker.
 
-**CAPTCHA (manual dev + E2E):** meepzo-fe mounts invisible Cloudflare Turnstile when `VITE_TURNSTILE_SITE_KEY` is set (`.env.local` ships the always-pass test key `1x00000000000000000000AA`; do **not** set `VITE_CAPTCHA_DISABLED=true`). Pair with meepzo-be `CAPTCHA_PROVIDER=turnstile` and the matching test secret. Auth buttons wait for a Turnstile token before POST (`useTurnstileReady`). `global-setup` probes meepzo-be and caches working auth headers for E2E (typically `X-Captcha-Bypass: true` in local/test `NODE_ENV`).
+**CAPTCHA (manual dev + E2E):** magnozy-fe mounts invisible Cloudflare Turnstile when `VITE_TURNSTILE_SITE_KEY` is set (`.env.local` ships the always-pass test key `1x00000000000000000000AA`; do **not** set `VITE_CAPTCHA_DISABLED=true`). Pair with magnozy-be `CAPTCHA_PROVIDER=turnstile` and the matching test secret. Auth buttons wait for a Turnstile token before POST (`useTurnstileReady`). `global-setup` probes magnozy-be and caches working auth headers for E2E (typically `X-Captcha-Bypass: true` in local/test `NODE_ENV`).
 
 | Spec                                          | What it covers                                                                                                                                                                                                                                                                                                                                                                                                                     |
 | --------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -118,9 +118,9 @@ loosens local Docker.
 | `boot-splash.e2e.test.ts`                     | Cold load is one continuous screen: the splash fades **exactly once** and the page is **never blank** behind it (`/auth/refresh` held open 1.5 s so the invariant bites on localhost)                                                                                                                                                                                                                                              |
 | `consent-card.e2e.test.ts`                    | The cookie card (claude.com's model): Customize · Reject all · Accept all, the Customize categories, Escape rejects, "Privacy choices" reopens it, Global Privacy Control never asked, an old-policy answer asked again, **signing out keeps the answer**; placement — bottom-start corner, ≤ 456px, RTL mirror, one-row buttons on phones, rides above the mobile tab bar (runs with an _undecided_ storage state)                |
 
-**Deployment-mode matrix:** `deployment-personal-only.e2e.test.ts`, `deployment-team-only.e2e.test.ts`, and `deployment-personal-and-team.e2e.test.ts` each probe the live deployment and **skip** unless meepzo-be matches the required env pair. me/context no longer carries the flags, so the probe (`probeLiveDeployment`) reads them from a fresh account — a personal workspace only where personal organizations are on — and assumes team organizations on (personal-only is not detected). Restart meepzo-be with the matching `PERSONAL_ORGANIZATION_ENABLED` / `TEAM_ORGANIZATION_ENABLED` values to exercise personal-only or team-only locally; default dev (both `true`) runs the dual suite only.
+**Deployment-mode matrix:** `deployment-personal-only.e2e.test.ts`, `deployment-team-only.e2e.test.ts`, and `deployment-personal-and-team.e2e.test.ts` each probe the live deployment and **skip** unless magnozy-be matches the required env pair. me/context no longer carries the flags, so the probe (`probeLiveDeployment`) reads them from a fresh account — a personal workspace only where personal organizations are on — and assumes team organizations on (personal-only is not detected). Restart magnozy-be with the matching `PERSONAL_ORGANIZATION_ENABLED` / `TEAM_ORGANIZATION_ENABLED` values to exercise personal-only or team-only locally; default dev (both `true`) runs the dual suite only.
 
-**Local:** Vite serves the FE on `:5173` and proxies `/api` → `http://localhost:3000`. Start meepzo-be, then `pnpm test:e2e`.
+**Local:** Vite serves the FE on `:5173` and proxies `/api` → `http://localhost:3000`. Start magnozy-be, then `pnpm test:e2e`.
 
 **CI:** `.github/workflows/e2e-backend.yml`; on a pull request only Dependabot's, when it changes a dependency (`package.json`, `pnpm-lock.yaml`, `pnpm-workspace.yaml`), with the @smoke set — so a bump that breaks the app is red on its own PR. It boots Postgres and Redis, then
 the backend's latest GHCR image (migrate, reference seed, API with the backend's CI test env), and
@@ -160,14 +160,14 @@ Helpers: `tests/utils/e2e-auth.ts`, `tests/utils/axe-for-dialog.ts`, `tests/util
 | `pnpm test:security`                      | `tests/security/`                                            |
 | `pnpm test:e2e`                           | All Playwright specs in `tests/e2e/`                         |
 | `pnpm test:e2e:integration`               | Routes integration + org-switching only                      |
-| `pnpm test:e2e:integration:cross-browser` | Same, on Chromium + Firefox + WebKit (live meepzo-be)        |
+| `pnpm test:e2e:integration:cross-browser` | Same, on Chromium + Firefox + WebKit (live magnozy-be)       |
 | `pnpm test:visual`                        | Screenshot regression (`visual.e2e.test.ts`)                 |
 | `pnpm coverage:patch`                     | Changed-lines ≥ 90% (PR CI)                                  |
 | `pnpm test:select [--why\|--run]`         | The Vitest files a change can affect, and why                |
 | `pnpm test:affected [--base <ref>]`       | What `git push` will run, and the tests picked, and why      |
 | `pnpm test:pre-push [--base <ref>]`       | Pre-push's Vitest step: the files `pnpm test:select` picks   |
 
-Contract drift (scheduled CI): `pnpm contracts:drift` vs `meepzo-be/docs/routes.txt`.
+Contract drift (scheduled CI): `pnpm contracts:drift` vs `magnozy-be/docs/routes.txt`.
 
 ## Test selection (`pnpm test:select`)
 
@@ -276,7 +276,7 @@ The report is `reports/mutation/mutation-report.html` (the CI run uploads it as 
 
 ## Cross-browser smoke (production build)
 
-Playwright runs **Chromium, Firefox, and WebKit** against `pnpm preview` (static shell — no meepzo-be):
+Playwright runs **Chromium, Firefox, and WebKit** against `pnpm preview` (static shell — no magnozy-be):
 
 ```bash
 pnpm build && pnpm test:cross-browser
@@ -285,14 +285,14 @@ pnpm build && pnpm test:cross-browser
 Covers login shell, PWA manifest assets, version-update toast, and toast dismiss.  
 CI: `.github/workflows/cross-browser.yml` (weekly).
 
-## Cross-browser live integration (meepzo-be required)
+## Cross-browser live integration (magnozy-be required)
 
 **Chromium, Firefox, and WebKit** against the live FE ↔ BE stack (`routes-integration` + `org-switching`):
 
 ```bash
-# meepzo-be on :3000, DATABASE_URL for email codes
+# magnozy-be on :3000, DATABASE_URL for email codes
 pnpm build   # CI uses preview; local dev can use `pnpm dev` via config reuseExistingServer
-DATABASE_URL=postgresql://meepzo:meepzo@localhost:5432/meepzo pnpm test:e2e:integration:cross-browser
+DATABASE_URL=postgresql://magnozy:magnozy@localhost:5432/magnozy pnpm test:e2e:integration:cross-browser
 ```
 
 CI: the cross-browser runs are local-only; `e2e-backend.yml` covers Chromium against the backend image.  

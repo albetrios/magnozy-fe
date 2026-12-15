@@ -4,7 +4,7 @@ globs: src/app/routes/routeTree.tsx, src/app/guards/**/*.ts, src/shared/tenancy/
 alwaysApply: false
 ---
 
-## Routing & tenancy (meepzo-fe)
+## Routing & tenancy (magnozy-fe)
 
 When you change any matched file:
 

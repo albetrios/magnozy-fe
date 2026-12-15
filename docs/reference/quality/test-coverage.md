@@ -1,4 +1,4 @@
-# Test coverage (meepzo-fe)
+# Test coverage (magnozy-fe)
 
 How coverage is measured, gated, and ratcheted in this repo. For the **full test
 matrix** see [`docs/reference/testing.md`](../testing.md); for layout and naming
@@ -10,7 +10,7 @@ rules see [`tests/README.md`](../../../tests/README.md) and
 | Tool       | Scope                                                                                      |
 | ---------- | ------------------------------------------------------------------------------------------ |
 | Vitest     | Unit/component — colocated `src/**/*.test.{ts,tsx}`                                        |
-| Playwright | E2E — `tests/e2e/*.e2e.test.ts` (requires meepzo-be on `:3000`)                            |
+| Playwright | E2E — `tests/e2e/*.e2e.test.ts` (requires magnozy-be on `:3000`)                           |
 | Stryker    | Mutation testing (scheduled) — [testing.md](../testing.md#mutation-testing-stryker-weekly) |
 
 Vitest runs two projects: **`unit`** (colocated `src` suites) and **`security`**
@@ -65,7 +65,7 @@ Both run in `pnpm health` and PR CI (`static-sync` job).
 
 ## E2E (Playwright)
 
-Requires **meepzo-be** on `:3000` — verified in `tests/e2e/global-setup.ts` before any spec runs. Hybrid selectors: **`agent-os/skills/fe-playwright-e2e/SKILL.md`**, helpers in
+Requires **magnozy-be** on `:3000` — verified in `tests/e2e/global-setup.ts` before any spec runs. Hybrid selectors: **`agent-os/skills/fe-playwright-e2e/SKILL.md`**, helpers in
 `tests/utils/e2e-hybrid.ts`. Inventory: `docs/reference/e2e-testids-inventory.md`.
 
 ## Accessibility in tests

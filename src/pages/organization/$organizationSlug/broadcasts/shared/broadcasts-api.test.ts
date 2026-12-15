@@ -97,7 +97,7 @@ describe('duplicateBroadcast', () => {
 });
 
 describe('audience catalogs', () => {
-  it('lists the saved segments as meepzo-be answers them, empty included', async () => {
+  it('lists the saved segments as magnozy-be answers them, empty included', async () => {
     getMock.mockResolvedValue({ data: [] });
     await expect(listSegments('cha_1')).resolves.toEqual([]);
     expect(getMock).toHaveBeenCalledWith(

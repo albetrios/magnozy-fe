@@ -28,7 +28,7 @@ describe('onboarding-flow', () => {
     expect(savedWorkspaceName('x'.repeat(50), 'Nora')).toHaveLength(40);
   });
 
-  it('normalizes the Instagram handle meepzo-be stores', () => {
+  it('normalizes the Instagram handle magnozy-be stores', () => {
     expect(instagramHandleOf('@Nora.Makes')).toBe('nora.makes');
     expect(instagramHandleOf('not a handle')).toBeNull();
     expect(instagramHandleOf('@')).toBeNull();

@@ -1,6 +1,6 @@
 # CI/CD and Netlify Deployment
 
-Single reference for how Meepzo Frontend is built, tested, and deployed. **Build runs only on GitHub Actions**; Netlify receives the pre-built `dist/` (no build on Netlify). See [deployment-and-pre-launch.md](deployment-and-pre-launch.md) for other static hosts.
+Single reference for how Magnozy Frontend is built, tested, and deployed. **Build runs only on GitHub Actions**; Netlify receives the pre-built `dist/` (no build on Netlify). See [deployment-and-pre-launch.md](deployment-and-pre-launch.md) for other static hosts.
 
 ```mermaid
 flowchart LR
@@ -255,14 +255,14 @@ Both run `pnpm build` then `netlify deploy --no-build` (with or without `--prod`
 | **Release deploy** (`.github/workflows/release-deploy.yml`)                                           | `release: published` + manual `{tag}` | Production deploy (`--prod`) pinned to the release **tag** (never a moving branch SHA). Re-deploy any tag: `gh workflow run release-deploy.yml --ref main -f tag=vX.Y.Z`.                                                                                                                                                                                                                                                                      |
 | **Rollback deploy** (`.github/workflows/rollback-deploy.yml`)                                         | Manual `workflow_dispatch`            | Instant production rollback — restores a previous immutable Netlify deploy (no rebuild), in the same `production` environment.                                                                                                                                                                                                                                                                                                                 |
 | **Preview build** (`.github/workflows/preview.yml`)                                                   | PR to `main` (src-path-filtered)      | Builds the PR's `dist/` with **no secret and no environment** (client env from repository variables: `PREVIEW_VITE_*` and repository-level copies of the deploy Variables) and uploads it as the `preview-dist` artifact. Skipped for fork/Dependabot PRs, and when `PREVIEW_VITE_API_BASE_URL` is unset.                                                                                                                                      |
-| **Preview deploy** (`.github/workflows/preview-deploy.yml`)                                           | `workflow_run` of Preview build       | Runs main's copy and none of the PR's code: publishes the artifact with netlify-cli installed by exact version to the PR alias (`pr-<n>--meepzo-fe.netlify.app`, never `--prod`), upserts a sticky PR comment, and tears the alias down when the PR closes. Reads the Netlify secrets from `development`, which allows `main` only (H-1). Advisory — not a required check.                                                                     |
+| **Preview deploy** (`.github/workflows/preview-deploy.yml`)                                           | `workflow_run` of Preview build       | Runs main's copy and none of the PR's code: publishes the artifact with netlify-cli installed by exact version to the PR alias (`pr-<n>--magnozy-fe.netlify.app`, never `--prod`), upserts a sticky PR comment, and tears the alias down when the PR closes. Reads the Netlify secrets from `development`, which allows `main` only (H-1). Advisory — not a required check.                                                                    |
 | **PR Governance** (`.github/workflows/pr-governance.yml`)                                             | PR opened/edited/synchronize/reopened | Single `Checks` job (the second required context): validates the conventional-commits PR title, syncs the size label, guards `.env` files, and auto-applies path labels.                                                                                                                                                                                                                                                                       |
 | **Release-flow guards** (`.github/workflows/scheduled-release-guards.yml`)                            | Weekly (Mon) schedule + manual        | Weekly GitHub environment protection + ruleset drift check (committed `.github/environments/*.json` + `.github/rulesets/*.json` vs GitHub — the Netlify deploy pre-flight refuses to deploy on drift). (The branch-ancestry canary is gone — single trunk.)                                                                                                                                                                                    |
 | **Dependabot auto-merge** (`.github/workflows/dependabot-approval.yml` → `dependabot-auto-merge.yml`) | PR review submitted → `workflow_run`  | Approval-triggered squash auto-merge for the low-risk `npm-non-major` Dependabot group only. The review run holds nothing; main's `dependabot-auto-merge.yml` checks again from the API that the PR is Dependabot's, in the group, approved at its head by an `OWNER` / `MEMBER` / `COLLABORATOR` (H-3) and green on its @smoke e2e, then arms the merge with the PAT (`--match-head-commit`).                                                 |
 
 **Build runs only on GitHub.** Netlify never runs a build; it only serves the uploaded `dist/` (every `main` src push → development alias via post-merge CI; a published release → production via `release-deploy.yml`, pinned to the tag). Netlify is the current deploy target of record.
 
-**Only the E2E workflow boots meepzo-be.** `e2e-backend.yml` runs Playwright against the
+**Only the E2E workflow boots magnozy-be.** `e2e-backend.yml` runs Playwright against the
 backend's latest GHCR image (the @smoke set on `main`, the full suite nightly; see
 `docs/reference/testing.md`). Every other CI and CD job needs only the deployed backend URL
 (`VITE_API_BASE_URL` secret per environment) — never a full backend.
@@ -284,12 +284,12 @@ actual shell script in `tests/ci/quality-gate.policy.test.ts`.
 
 Single trunk (`main`) drives both GitHub Environments by **purpose**, not by branch:
 
-| Trigger                        | GitHub Environment | Release channel                  | Netlify deploy                                        |
-| ------------------------------ | ------------------ | -------------------------------- | ----------------------------------------------------- |
-| every push to `main`           | `development`      | —                                | Alias deploy: `development--meepzo-fe.netlify.app`    |
-| a release (`vX.Y.Z`) on `main` | `production`       | Stable releases (`CHANGELOG.md`) | Production deploy (`--prod`): `meepzo-fe.netlify.app` |
+| Trigger                        | GitHub Environment | Release channel                  | Netlify deploy                                         |
+| ------------------------------ | ------------------ | -------------------------------- | ------------------------------------------------------ |
+| every push to `main`           | `development`      | —                                | Alias deploy: `development--magnozy-fe.netlify.app`    |
+| a release (`vX.Y.Z`) on `main` | `production`       | Stable releases (`CHANGELOG.md`) | Production deploy (`--prod`): `magnozy-fe.netlify.app` |
 
-**One Netlify project (`meepzo-fe`) serves both** on the same site via deploy contexts. Both GitHub Environments carry the same `NETLIFY_SITE_ID`; only `VITE_API_BASE_URL` differs.
+**One Netlify project (`magnozy-fe`) serves both** on the same site via deploy contexts. Both GitHub Environments carry the same `NETLIFY_SITE_ID`; only `VITE_API_BASE_URL` differs.
 
 - Feature PRs target **`main`** and squash-merge. Ship by merging the standing release-please Release PR (opened or refreshed on demand: `gh workflow run post-merge-ci.yml -f release_pr=true -f skip_deploy=true`).
 - PR CI (`pr-ci.yml`), PR Governance (`pr-governance.yml`), and Preview build (`preview.yml`) run on PRs to `main`; Preview deploy (`preview-deploy.yml`) follows each Preview build from `main`.

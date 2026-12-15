@@ -49,12 +49,12 @@ export interface WebhookFormDialogProps {
  *
  * @remarks
  * The event checklist comes from `GET /notify/webhook-events`, never a client-side list.
- * That is load-bearing rather than tidy: meepzo-be's `CreateWebhookDto` validates `events`
+ * That is load-bearing rather than tidy: magnozy-be's `CreateWebhookDto` validates `events`
  * only as an array of strings, so a stale client list produces webhooks the API accepts and
  * then never delivers. The checklist is disabled while the catalog is loading and renders a
  * retry when it fails, so a webhook can never be saved against an empty guess.
  *
- * Editing sends only `url` and `events`. Omitting `secret` tells meepzo-be to keep the existing
+ * Editing sends only `url` and `events`. Omitting `secret` tells magnozy-be to keep the existing
  * signing key, so an edit never silently breaks a receiver's signature verification.
  *
  * @param props - Open state, the close handler, and the webhook to edit (or `null`).

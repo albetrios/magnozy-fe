@@ -1,27 +1,27 @@
-# Cloud agent instructions (meepzo-fe)
+# Cloud agent instructions (magnozy-fe)
 
 Read this on **remote / cloud** sessions (Cursor Cloud Agents, Claude Code on
 the web) before tasks that need a browser or a live backend.
 
 Canonical config: [`agent-os/cloud-environment/`](./) (`environment.json`, Cursor's) and the
 bring-up scripts in [`tooling/setup/agent/`](../../tooling/setup/agent/README.md), which mirror
-meepzo-be's layout and run under any agent harness. The one entry point is
-[`bootstrap.sh`](../../tooling/setup/agent/bootstrap.sh), as in meepzo-be: everything else runs
+magnozy-be's layout and run under any agent harness. The one entry point is
+[`bootstrap.sh`](../../tooling/setup/agent/bootstrap.sh), as in magnozy-be: everything else runs
 inside it.
 **Skills, MCPs, subagents:** [`skills-and-mcps.md`](skills-and-mcps.md).
 
-meepzo-fe is a Vite SPA — there is **no** Postgres, Redis, Docker, or worker to
+magnozy-fe is a Vite SPA — there is **no** Postgres, Redis, Docker, or worker to
 bring up. The cached `bootstrap.sh --install-only` gives you everything the static and unit lanes
 need, and a web session's start brings the dev server up; only end-to-end browser tests need
 more.
 
 ## When to run bring-up
 
-| Task needs                                                                        | Run bring-up?                                                                        |
-| --------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------ |
-| Lint, `type-check`, unit tests (`pnpm test`), `pnpm agent-os:check`, `pnpm build` | No — runs cold after `bootstrap.sh --install-only`                                   |
-| Playwright e2e (`pnpm test:e2e`)                                                  | Yes — install browsers **and** run meepzo-be on `:3000`                              |
-| `pnpm dev` preview against a real backend                                         | No on the web — a session's start keeps it on `:5173`; it needs meepzo-be on `:3000` |
+| Task needs                                                                        | Run bring-up?                                                                         |
+| --------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------- |
+| Lint, `type-check`, unit tests (`pnpm test`), `pnpm agent-os:check`, `pnpm build` | No — runs cold after `bootstrap.sh --install-only`                                    |
+| Playwright e2e (`pnpm test:e2e`)                                                  | Yes — install browsers **and** run magnozy-be on `:3000`                              |
+| `pnpm dev` preview against a real backend                                         | No on the web — a session's start keeps it on `:5173`; it needs magnozy-be on `:3000` |
 
 Everything in the "No" row runs on schema defaults: in `test` mode Vite loads no
 env files, so the suite is hermetic on a fresh checkout.
@@ -29,12 +29,12 @@ env files, so the suite is hermetic on a fresh checkout.
 ## What `bootstrap.sh` does (idempotent)
 
 [`tooling/setup/agent/bootstrap.sh`](../../tooling/setup/agent/bootstrap.sh) is the same entry
-point meepzo-be has, at the same path, so both repos are brought up the same way: the
+point magnozy-be has, at the same path, so both repos are brought up the same way: the
 environment's Setup script and Cursor's `install` call it with `--install-only`, a web session's
 start hook calls it without, and it runs by hand or from any agent harness (Claude Code, Cursor,
 Codex).
 
-In a session — the session-start hook launches it detached, as meepzo-be's hook launches its
+In a session — the session-start hook launches it detached, as magnozy-be's hook launches its
 own — four steps, in order:
 
 1. **Node runtime** —
@@ -53,13 +53,13 @@ own — four steps, in order:
    (`24` or `24.21`) would be resolved from `nodejs.org/dist/index.json` at
    install time rather than hardcoded — either way the pin stays authoritative.
 2. `corepack enable` + `pnpm install --frozen-lockfile` — only when Node or the lockfile changed
-   since it last succeeded here (a stamp in `node_modules/.agent-stamps/`, as meepzo-be keeps).
+   since it last succeeded here (a stamp in `node_modules/.agent-stamps/`, as magnozy-be keeps).
 3. `pnpm setup:local --only-env` — scaffolds `.env.local` (schema defaults; no
    secrets), with the Google / GitHub sign-in buttons off. The `--only-env` flag is required: a
    bare `pnpm setup:local` runs through to phase 5/5 and spawns a long-lived `pnpm dev`, which
    would hang this script.
 4. **Dev server** — `pnpm dev` on :5173 in its own session, health checked (it serves the real
-   app shell), then **left running**, as meepzo-be leaves its API running. One already serving
+   app shell), then **left running**, as magnozy-be leaves its API running. One already serving
    the shell (a resumed session) is kept, never joined by a second.
 
 Then, in the background — the app needs none of them, so they never hold the dev server up — the
@@ -68,11 +68,11 @@ SonarQube for the pre-push gate ([`start-sonarqube.sh`](../../tooling/setup/agen
 A lock in `/tmp/agent-stack/frontend/` keeps two bring-ups from racing.
 
 The environment's Setup script runs the same script with `--install-only` (the switch
-meepzo-be's `bootstrap.sh` takes): steps 1–3, then
+magnozy-be's `bootstrap.sh` takes): steps 1–3, then
 
 4. **Docker** with the SonarQube images the pre-push gate runs (`install-docker-images.sh`: the
    `mirror.gcr.io` Docker Hub mirror, `dockerd`, pre-pull) — only here, never in a session, where
-   a restart to apply the mirror would take meepzo-be's Postgres and Redis down with it.
+   a restart to apply the mirror would take magnozy-be's Postgres and Redis down with it.
 5. **The agent's tools**, inline
    ([`install-agent-tools.sh`](../../tooling/setup/agent/install-agent-tools.sh)):
    - the distro CLI tools — `jq`, `ripgrep`, `shellcheck`, `rsvg-convert`, `xz`;
@@ -99,11 +99,11 @@ bash tooling/setup/agent/bootstrap.sh --install-only   # the Setup script, and C
 ```
 
 The environment's Setup script runs outside the repositories, so it names each one by path — for
-a session that holds both, one line per repository, meepzo-be's first:
+a session that holds both, one line per repository, magnozy-be's first:
 
 ```bash
-bash /home/user/meepzo-be/tooling/setup/agent/bootstrap.sh --install-only
-bash /home/user/meepzo-fe/tooling/setup/agent/bootstrap.sh --install-only
+bash /home/user/magnozy-be/tooling/setup/agent/bootstrap.sh --install-only
+bash /home/user/magnozy-fe/tooling/setup/agent/bootstrap.sh --install-only
 ```
 
 The tool installs are best-effort and log `•` without aborting; Node, the dependency install, the
@@ -115,7 +115,7 @@ Full reference — every step, env var, and network host:
 ## Environment variables (cloud)
 
 A cloud session runs as **`local`** — the `.env.local` from step 3 — on **development** values for
-everything except the API it talks to (meepzo-be does the same with everything except its
+everything except the API it talks to (magnozy-be does the same with everything except its
 database and Redis; see its `docs/integrations/claude-code-web-environment.md`):
 
 - Never set `VITE_APP_ENV` or `BUILD_ENVIRONMENT`: the session is `local`.
@@ -124,23 +124,23 @@ database and Redis; see its `docs/integrations/claude-code-web-environment.md`):
   over `.env.local`, and Node tooling (`tooling/load-env-files.mjs`) no longer lets a blank `KEY=`
   placeholder in `.env.local` delete them.
 - Leave `VITE_API_BASE_URL` blank and `DEV_API_URL` at `http://localhost:3000`: the API is the
-  meepzo-be running in the session, on its own Postgres + Redis — the frontend's equivalent of
+  magnozy-be running in the session, on its own Postgres + Redis — the frontend's equivalent of
   "everything except the database and Redis".
 - `pnpm dev` reads `.env.local` only; a `pnpm build` in the session is not asked and reads it too.
   Source maps never upload unless a build passes `--sentry`.
 
 ## On-demand: Playwright e2e
 
-E2E is local/backend-coupled — CI never boots meepzo-be, and neither does the
+E2E is local/backend-coupled — CI never boots magnozy-be, and neither does the
 cached install. When a task needs it:
 
 ```bash
 pnpm exec playwright install --with-deps chromium   # browsers + OS deps
-# start meepzo-be on :3000 in a sibling checkout, then:
+# start magnozy-be on :3000 in a sibling checkout, then:
 pnpm test:e2e
 ```
 
-`tests/e2e/global-setup.ts` fails fast if meepzo-be is not reachable on `:3000`.
+`tests/e2e/global-setup.ts` fails fast if magnozy-be is not reachable on `:3000`.
 
 ## MCP default pair
 

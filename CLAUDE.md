@@ -1,4 +1,4 @@
-# CLAUDE.md — Meepzo Frontend Project Conventions
+# CLAUDE.md — Magnozy Frontend Project Conventions
 
 This document is the single source of truth for understanding and working in this codebase. Read it before making any changes.
 
@@ -27,11 +27,11 @@ pnpm quality      # health + local SonarQube gate (Docker)
 - **Engineering principles:** `agent-os/rules/fe-engineering-principles.mdc` (auto-applied in Cursor; the same rules bind every agent). First among them — **reuse before you create**: use the helper, hook, component, service or env var that already does the job, and create something new only when nothing fits; if an existing one is close but not right, improve it (or say in the PR why new is better) **in the same PR**, never leaving old and new side by side.
 - **Index by use case:** docs/README.md
 - **Code review (severity ladder, findings format):** REVIEW.md — every reviewer, `/fe-pre-merge-review` and `/fe-prod-readiness` report in it
-- **Derive a NEW product from this repo:** docs/getting-started/new-project.md — fork path, `pnpm rebrand` (a **total** rename, prose included; `meepzo-be` and `CHANGELOG.md` excluded), `previousNames` guard, upstream sync
+- **Derive a NEW product from this repo:** docs/getting-started/new-project.md — fork path, `pnpm rebrand` (a **total** rename, prose included; `magnozy-be` and `CHANGELOG.md` excluded), `previousNames` guard, upstream sync
 - **Local setup:** docs/getting-started/setup.md
 - **Requirement intake (format, types, skills, rules):** docs/getting-started/requirement-intake.md — template: docs/getting-started/requirement-format.md, example: docs/getting-started/requirements/sample-requirement.md
 - **Deploy / CI-CD:** docs/deployment/cicd-and-netlify.md, docs/deployment/deployment-and-pre-launch.md; **release + versioning:** docs/process/release-versioning.md
-- **Path to production (gate):** docs/deployment/path-to-production.md — agents run it as `/fe-release` (skill `fe-path-to-production`), after meepzo-be's `/be-release` when the API changed
+- **Path to production (gate):** docs/deployment/path-to-production.md — agents run it as `/fe-release` (skill `fe-path-to-production`), after magnozy-be's `/be-release` when the API changed
 - **Netlify CLI setup:** docs/deployment/netlify-cli-setup.md
 - **Credentials / env:** docs/integrations/credentials-and-env.md; **env runbook:** docs/deployment/runbooks/environment-variables.md; Sentry: docs/integrations/sentry-sourcemaps.md
 - **Cursor ↔ backend API (MCP):** agent-os/docs/cursor-backend-mcp.md
@@ -49,14 +49,14 @@ A design change from Claude Design is an **iteration**: `iterations/<type>-<topi
 
 Every agent-os item this repo owns (skill folder, agent file, command file, rule file, hook
 script and hook id) starts with `fe-`, and a hook helper with `_fe-`, so names stay unique when
-meepzo-fe and meepzo-be (whose items start with `be-`) are loaded in one session. Skills installed from upstream keep their upstream names: every
+magnozy-fe and magnozy-be (whose items start with `be-`) are loaded in one session. Skills installed from upstream keep their upstream names: every
 `agent-os/skills-lock.json` entry, plus the three Vercel skills (`composition-patterns`,
 `react-best-practices`, `web-design-guidelines`). A skill's frontmatter `name` always equals its
 folder name. `pnpm agent-os:check` enforces both.
 
 ## Same task, same pattern in both repositories
 
-meepzo-fe and meepzo-be share many tasks: CI actions, pre-push test selection, session hooks, agent-os tooling, failure issues. A task both repositories have uses **the same pattern in both**: the same rule shape, comment wording, test shape and PR title. The two differ only where a repository needs a different step (its own paths, language or file layout), and the PR says what differs and why. Before finishing a change here, check whether meepzo-be has the same task; if it does, make the same change there in a sibling PR. The files kept byte-identical in both are listed in [`tests/ci/mirrored-files.policy.test.ts`](tests/ci/mirrored-files.policy.test.ts); everything else that shares a shape is a parallel implementation that follows this rule.
+magnozy-fe and magnozy-be share many tasks: CI actions, pre-push test selection, session hooks, agent-os tooling, failure issues. A task both repositories have uses **the same pattern in both**: the same rule shape, comment wording, test shape and PR title. The two differ only where a repository needs a different step (its own paths, language or file layout), and the PR says what differs and why. Before finishing a change here, check whether magnozy-be has the same task; if it does, make the same change there in a sibling PR. The files kept byte-identical in both are listed in [`tests/ci/mirrored-files.policy.test.ts`](tests/ci/mirrored-files.policy.test.ts); everything else that shares a shape is a parallel implementation that follows this rule.
 
 ## Architecture Overview
 
@@ -177,7 +177,7 @@ import { User } from './contracts';
 
 ## Testing
 
-Colocated unit tests (`src/**/*.test.{ts,tsx}`), `tests/` for helpers, security, CI policy and Playwright E2E (needs meepzo-be on `:3000`; CI runs it against the backend's image in `e2e-backend.yml`). The matrix and conventions: **[`tests/CLAUDE.md`](tests/CLAUDE.md)**.
+Colocated unit tests (`src/**/*.test.{ts,tsx}`), `tests/` for helpers, security, CI policy and Playwright E2E (needs magnozy-be on `:3000`; CI runs it against the backend's image in `e2e-backend.yml`). The matrix and conventions: **[`tests/CLAUDE.md`](tests/CLAUDE.md)**.
 
 ## Git branch naming
 

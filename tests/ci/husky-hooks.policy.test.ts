@@ -14,7 +14,7 @@ describe('husky hooks policy', () => {
 
   it('pre-push enforces the <type>/<description> branch-name policy', () => {
     // The conventional-type prefixes a branch must start with, plus the
-    // claude/* web-session allowlist (parity with meepzo-be).
+    // claude/* web-session allowlist (parity with magnozy-be).
     expect(prePush).toMatch(
       /\^\(claude\/\.\+\|\(feat\|feature\|fix\|hotfix\|chore\|ci\|docs\|refactor\|test\|perf\|build\|style\|revert\)/,
     );

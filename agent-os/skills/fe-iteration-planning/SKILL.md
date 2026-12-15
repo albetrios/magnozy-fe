@@ -71,10 +71,10 @@ When the README's Process is `lite` (a `fix` opened with `pnpm iteration:new fix
    `planning → implementing` and builds the rows. If the fix turns out bigger than a fix (a new
    screen, a new route), stop and say so — it becomes a `change` with the full procedure.
 
-## Under `--both`: one shared plan, meepzo-be owns the contract
+## Under `--both`: one shared plan, magnozy-be owns the contract
 
 When the iteration exists in both repositories (opened with `--both`), there is one plan of the
-contract, and it is meepzo-be's: its `plans/routes-final.md`, `route-changes.md`,
+contract, and it is magnozy-be's: its `plans/routes-final.md`, `route-changes.md`,
 `db-changes.md`, `worker-changes.md` and the decisions behind them. This plan links to them and
 adds only the frontend's part — screens, states, copy, stores, islands — never a second copy of a
 route, a field or a rule. A contract change the frontend needs (a field, a filter, an error state)
@@ -231,7 +231,7 @@ reconciliation rows and the questions they raise for Step 4.
 
 Score every screen in scope on the intake checklist's Part B scoreboard — A1–A12
 per screen ([`design-intake-checklist.md`](../../../docs/design-workflow/prompts/design-intake-checklist.md)),
-with the meepzo-fe rules layered on top
+with the magnozy-fe rules layered on top
 ([`ditto-intake-checklist.md`](../../../docs/design-workflow/prompts/ditto-intake-checklist.md)).
 
 - **RED** — unknown popup shape, unknown mobile behaviour, unknown conditional
@@ -381,7 +381,7 @@ the rules a plan most often gets wrong:
   namespaces need a dev-server restart); settings stays the `#settings/*` hash
   modal — never a route.
 - **HTTP.** `apiClient` from `core/http`; org context comes from the URL/token,
-  never a header; **never infer an API contract** — read meepzo-be's routes and
+  never a header; **never infer an API contract** — read magnozy-be's routes and
   serializers (under `--both`, its plan of the same iteration — linked, never copied), or plan
   fixtures-first with `REPLACE_WITH_API` markers.
 
@@ -426,6 +426,6 @@ the rules a plan most often gets wrong:
 - `fe-design-ditto` — builds each screen faithfully to the source
 - [`iteration-planning-prompt.md`](../../../docs/design-workflow/prompts/iteration-planning-prompt.md) — the paste prompt for this skill
 - [`design-intake-checklist.md`](../../../docs/design-workflow/prompts/design-intake-checklist.md) — the portable checklist (Part B = the scoreboard)
-- [`ditto-intake-checklist.md`](../../../docs/design-workflow/prompts/ditto-intake-checklist.md) — the RED/AMBER gate's meepzo-fe rules
+- [`ditto-intake-checklist.md`](../../../docs/design-workflow/prompts/ditto-intake-checklist.md) — the RED/AMBER gate's magnozy-fe rules
 - [`docs/design-workflow/process/`](../../../docs/design-workflow/process/README.md) — the two-phase flow, initial and incremental pages
 - [`iterations/README.md`](../../../iterations/README.md) — the iteration rules and commands; `iterations/launch-2026-09-30-jxmr/KICKOFF.md` is the reference example of a complete plan

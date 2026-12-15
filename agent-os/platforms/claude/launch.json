@@ -2,13 +2,13 @@
   "version": "0.0.1",
   "configurations": [
     {
-      "name": "meepzo-fe-preview",
+      "name": "magnozy-fe-preview",
       "runtimeExecutable": "pnpm",
       "runtimeArgs": ["dev", "--port", "5173", "--strictPort"],
       "port": 5173
     },
     {
-      "name": "meepzo-fe-prod-preview",
+      "name": "magnozy-fe-prod-preview",
       "runtimeExecutable": "pnpm",
       "runtimeArgs": ["preview", "--port", "4173", "--strictPort"],
       "port": 4173

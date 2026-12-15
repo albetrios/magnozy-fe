@@ -23,7 +23,7 @@ import type { ConfirmReasonConfig, ReasonConfirmProps } from './ReasonConfirm.ts
 
 const RECORD = 'Priya Shah · #2363';
 
-/** A meepzo-be request error, as `apiClient` raises it. */
+/** A magnozy-be request error, as `apiClient` raises it. */
 function apiError(
   status: 409 | 422,
   code: string,

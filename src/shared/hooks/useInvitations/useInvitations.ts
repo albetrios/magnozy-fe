@@ -10,11 +10,11 @@ import {
 import { useOrganizationStore } from '@/shared/store/useOrganizationStore/index.ts';
 
 /**
- * Invite a member by email. meepzo-be models an invitation as an invited membership
+ * Invite a member by email. magnozy-be models an invitation as an invited membership
  * (`POST /tenancy/organization/memberships`), so the new invitee lands in the members list —
  * invalidate that, not a separate invitations list. Resend and cancel act on that invited
  * membership (below). One idempotency key per invite: a "Retry" after a dropped answer replays
- * meepzo-be's first answer instead of inviting twice.
+ * magnozy-be's first answer instead of inviting twice.
  */
 export function useInviteMember(options?: WriteReportOptions) {
   const orgId = useOrganizationStore((s) => s.organizationId);
@@ -41,7 +41,7 @@ export function useInviteMember(options?: WriteReportOptions) {
  *
  * @remarks
  * A refusal (already accepted, rate-limited) surfaces through the mutation's default error
- * toast, with meepzo-be's own reason.
+ * toast, with magnozy-be's own reason.
  */
 export function useResendInvitation() {
   const orgId = useOrganizationStore((s) => s.organizationId);
@@ -58,7 +58,7 @@ export function useResendInvitation() {
 }
 
 /**
- * Cancel an invited member's invitation — by the membership id. meepzo-be ends the invited
+ * Cancel an invited member's invitation — by the membership id. magnozy-be ends the invited
  * membership with it, so the row leaves the list: optimistically here, then for real on refresh.
  *
  * @remarks

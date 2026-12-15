@@ -57,7 +57,7 @@ variables verbatim. Full key catalog (kind, default, description):
 | `VITE_SUPPORT_EMAIL`                   | optional             | optional             |
 | `FORCE_JAVASCRIPT_ACTIONS_TO_NODE24`   | repo-level, optional | repo-level, optional |
 
-"Refused on": both deploy workflows set the hosted-deploy marker `HOSTED_DEPLOYMENT=true` (meepzo-be's
+"Refused on": both deploy workflows set the hosted-deploy marker `HOSTED_DEPLOYMENT=true` (magnozy-be's
 A-4), and with it `pnpm validate:client-env` refuses `VITE_TEST_MODE`, `VITE_E2E_HOOKS`, `VITE_DEVTOOLS`
 and `VITE_DEBUG_LOGGING` on, whatever the profile allows — set them `false` (or leave them unset) in
 `.env.development` too. An unset variable falls back to the runtime schema default at build time; `VITE_APP_ENV`
@@ -86,14 +86,14 @@ jobs therefore declare `environment: development`, and all three run on `main`
 (a push, a schedule, a `workflow_run`):
 
 It is a **managed deploy secret on `development`** (listed in that environment's
-`deploySecrets`): meepzo-infra's `pnpm setup:infra` writes it into `.env.development`
+`deploySecrets`): magnozy-infra's `pnpm setup:infra` writes it into `.env.development`
 (from its `GITHUB_TOKEN`) and `pnpm github:sync` pushes it like every other deploy value.
 Because it is managed, a sync from a `.env.development` **without** the key deletes the
 remote secret — keep the line in the file. To set it by hand instead (it then needs the line
 in `.env.development` too, or the next sync removes it):
 
 ```bash
-gh secret set RELEASE_PLEASE_TOKEN --env development --repo albetrios/meepzo-fe
+gh secret set RELEASE_PLEASE_TOKEN --env development --repo albetrios/magnozy-fe
 ```
 
 The token needs Contents + Pull requests + Workflows (read/write) on this repo.
@@ -124,7 +124,7 @@ The token needs Contents + Pull requests + Workflows (read/write) on this repo.
 
 A job a pull request starts selects no environment, so it sees **repository-level**
 variables only. Two kinds, both public values (a browser sees them in the bundle) and
-both **hand-managed** (`gh variable set <NAME> --repo albetrios/meepzo-fe --body …`):
+both **hand-managed** (`gh variable set <NAME> --repo albetrios/magnozy-fe --body …`):
 
 | Variable                                                                                                             | Read by                          | Value                                                 |
 | -------------------------------------------------------------------------------------------------------------------- | -------------------------------- | ----------------------------------------------------- |

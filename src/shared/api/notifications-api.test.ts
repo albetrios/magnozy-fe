@@ -20,7 +20,7 @@ import {
 } from './notifications-api.ts';
 
 const NTF = `ntf_${'0'.repeat(20)}1`;
-// meepzo-be wire since #964: canonical dotted `type`, `message`, `action_url`.
+// magnozy-be wire since #964: canonical dotted `type`, `message`, `action_url`.
 const WIRE = {
   id: NTF,
   type: 'membership.invite_accepted',
@@ -63,7 +63,7 @@ describe('notifications-api', () => {
   });
 
   it('buckets an unknown dotted type by prefix instead of dropping the row', async () => {
-    // Forward-compat: a type meepzo-fe doesn't know yet must still reach the bell.
+    // Forward-compat: a type magnozy-fe doesn't know yet must still reach the bell.
     getMock.mockResolvedValue({
       data: [{ ...WIRE, type: 'billing.refund_issued' }],
     });
@@ -96,7 +96,7 @@ describe('notifications-api', () => {
 });
 
 describe('notification preferences', () => {
-  it('maps the meepzo-be wire shape (notification_type/IN_APP/is_enabled) to the domain', async () => {
+  it('maps the magnozy-be wire shape (notification_type/IN_APP/is_enabled) to the domain', async () => {
     getMock.mockResolvedValue({
       data: [{ notification_type: 'member', channel: 'IN_APP', is_enabled: true }],
     });

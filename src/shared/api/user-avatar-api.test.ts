@@ -51,7 +51,7 @@ describe('uploadUserAvatar', () => {
     expect(Object.keys(body)).toEqual(['avatar_key']);
   });
 
-  // meepzo-be refuses any key outside `avatars/`, and the service additionally checks it sits
+  // magnozy-be refuses any key outside `avatars/`, and the service additionally checks it sits
   // under THIS user's prefix — so the key must be the one confirm returned, never composed.
   it('forwards the confirmed key verbatim', async () => {
     uploadFileMock.mockResolvedValue({ key: AVATAR_KEY });

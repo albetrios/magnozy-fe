@@ -3,7 +3,7 @@
  * `continue-on-error`, a `--report-only` flag, or a package script whose command ends by
  * swallowing its own exit code. A check is warn-only only when it is listed here with the reason
  * it does not block; `tests/ci/warn-only.policy.test.ts` fails on one that is not listed, and on a
- * listed one that no longer exists. The same registry as meepzo-be's `tooling/validate/warn-only.ts`.
+ * listed one that no longer exists. The same registry as magnozy-be's `tooling/validate/warn-only.ts`.
  */
 
 /** How a check is kept from blocking. */

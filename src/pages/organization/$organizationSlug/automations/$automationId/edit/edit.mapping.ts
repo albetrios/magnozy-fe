@@ -290,7 +290,7 @@ export function toWriteBody(
     public_reply_texts: values.publicReplies,
     is_public_reply_mention_enabled: values.mentionOn,
     is_reply_like_person_enabled: values.humanOn,
-    // The API types steps by its own union; the shape above follows meepzo-be's `automation-steps.dto.ts`.
+    // The API types steps by its own union; the shape above follows magnozy-be's `automation-steps.dto.ts`.
     steps: steps as AutomationWriteBody['steps'],
   };
 }

@@ -1,7 +1,7 @@
 import type { AppIcon } from '@/shared/icons/index.ts';
 import { Crown, Eye, ShieldCheck, Tag } from '@/shared/icons/index.ts';
 
-/** The four fixed roles (D17), by the system role name meepzo-be gives them. */
+/** The four fixed roles (D17), by the system role name magnozy-be gives them. */
 export type RoleKey = 'owner' | 'admin' | 'editor' | 'viewer';
 
 /** A role's chip: its icon and pastel index (H:7530 ROLE_I / ROLE_IC). */

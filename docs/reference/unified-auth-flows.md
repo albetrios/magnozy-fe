@@ -1,6 +1,6 @@
 # Unified auth flows (login + signup)
 
-How sign-in and sign-up work in meepzo-fe today and which backend routes they target. **Requirement spec for BE changes:** [unified-auth-otp-requirement.md](../getting-started/requirements/unified-auth-otp-requirement.md).
+How sign-in and sign-up work in magnozy-fe today and which backend routes they target. **Requirement spec for BE changes:** [unified-auth-otp-requirement.md](../getting-started/requirements/unified-auth-otp-requirement.md).
 
 ---
 
@@ -22,14 +22,14 @@ Implementation: [`src/shared/forms/AuthForm/`](../../src/shared/forms/AuthForm/)
 
 ## Methods on `/login`
 
-| Method          | Env flag(s)                                                                 | FE surface                        | Backend (target)                                           | Login + signup unified?            |
-| --------------- | --------------------------------------------------------------------------- | --------------------------------- | ---------------------------------------------------------- | ---------------------------------- |
-| **Email OTP**   | `VITE_AUTH_EMAIL`                                                           | Default panel — email → code      | `POST /auth/email/send-code`, `POST /auth/email/login`     | Yes — auto-signup on unknown email |
-| **Google**      | `VITE_AUTH_OAUTH_GOOGLE`                                                    | OAuth button → `/callback/google` | `GET /auth/oauth/google`, callback                         | Yes — OAuth creates/links user     |
-| **GitHub**      | `VITE_AUTH_OAUTH_GITHUB`                                                    | OAuth button → `/callback/github` | `GET /auth/oauth/github`, callback                         | Yes                                |
-| **Apple**       | `VITE_AUTH_OAUTH_APPLE`                                                     | OAuth button → `/callback/apple`  | `GET /auth/oauth/apple`, callback _(when meepzo-be wired)_ | Yes                                |
-| **Passkey**     | `VITE_AUTH_PASSKEY`                                                         | Passkey button                    | WebAuthn routes (501 until wired)                          | Yes                                |
-| **Auto Google** | `VITE_AUTH_OAUTH_AUTO_GOOGLE` (requires `VITE_AUTH_OAUTH_GOOGLE` not false) | Delayed redirect unless cancelled | Same as Google OAuth                                       | Yes                                |
+| Method          | Env flag(s)                                                                 | FE surface                        | Backend (target)                                            | Login + signup unified?            |
+| --------------- | --------------------------------------------------------------------------- | --------------------------------- | ----------------------------------------------------------- | ---------------------------------- |
+| **Email OTP**   | `VITE_AUTH_EMAIL`                                                           | Default panel — email → code      | `POST /auth/email/send-code`, `POST /auth/email/login`      | Yes — auto-signup on unknown email |
+| **Google**      | `VITE_AUTH_OAUTH_GOOGLE`                                                    | OAuth button → `/callback/google` | `GET /auth/oauth/google`, callback                          | Yes — OAuth creates/links user     |
+| **GitHub**      | `VITE_AUTH_OAUTH_GITHUB`                                                    | OAuth button → `/callback/github` | `GET /auth/oauth/github`, callback                          | Yes                                |
+| **Apple**       | `VITE_AUTH_OAUTH_APPLE`                                                     | OAuth button → `/callback/apple`  | `GET /auth/oauth/apple`, callback _(when magnozy-be wired)_ | Yes                                |
+| **Passkey**     | `VITE_AUTH_PASSKEY`                                                         | Passkey button                    | WebAuthn routes (501 until wired)                           | Yes                                |
+| **Auto Google** | `VITE_AUTH_OAUTH_AUTO_GOOGLE` (requires `VITE_AUTH_OAUTH_GOOGLE` not false) | Delayed redirect unless cancelled | Same as Google OAuth                                        | Yes                                |
 
 Email/password tabs are **not** on the unified screen — the app is OTP + OAuth + passkey only.
 
@@ -92,7 +92,7 @@ Cross-method state lives in [`auth-form-pending.ts`](../../src/shared/forms/Auth
 sequenceDiagram
   participant U as User
   participant FE as /login AuthForm
-  participant BE as meepzo-be
+  participant BE as magnozy-be
   participant OB as /onboarding
 
   U->>FE: Enter email
@@ -114,7 +114,7 @@ sequenceDiagram
 **FE API today**
 
 - Email: `authApi.emailVerificationCodeSend(email)` / `authApi.emailLogin({ email, code })`
-  - `emailVerificationCodeSend` returns the parsed response body; under meepzo-be’s
+  - `emailVerificationCodeSend` returns the parsed response body; under magnozy-be’s
     local `TEST_MODE` it carries `debug_verification_code`, which the verify step
     auto-fills (dev convenience — the field never exists in a production response).
 
@@ -135,7 +135,7 @@ Constants: [`src/core/config/constants.ts`](../../src/core/config/constants.ts) 
 
 ## Environment toggles
 
-OAuth provider buttons are **env-only** — the FE does not call `GET /auth/oauth/providers` or any public config API. Operators align FE `VITE_AUTH_OAUTH_*` with meepzo-be OAuth credential env.
+OAuth provider buttons are **env-only** — the FE does not call `GET /auth/oauth/providers` or any public config API. Operators align FE `VITE_AUTH_OAUTH_*` with magnozy-be OAuth credential env.
 
 See [credentials-and-env.md](../integrations/credentials-and-env.md) and the [environment-variables runbook](../deployment/runbooks/environment-variables.md) — `VITE_AUTH_EMAIL`, `VITE_AUTH_OAUTH_GOOGLE`, `VITE_AUTH_OAUTH_GITHUB`, `VITE_AUTH_OAUTH_APPLE`, `VITE_AUTH_PASSKEY`, `VITE_AUTH_OAUTH_AUTO_GOOGLE`.
 
@@ -145,10 +145,10 @@ Resolved in [`auth-methods.ts`](../../src/core/config/auth-methods.ts) via `enab
 
 ## Contract drift
 
-FE endpoint paths must match `meepzo-be/docs/routes.txt`. Run:
+FE endpoint paths must match `magnozy-be/docs/routes.txt`. Run:
 
 ```bash
 pnpm contracts:drift
 ```
 
-When meepzo-be changes auth routes, update `API_ENDPOINTS` and re-run drift + integration e2e.
+When magnozy-be changes auth routes, update `API_ENDPOINTS` and re-run drift + integration e2e.

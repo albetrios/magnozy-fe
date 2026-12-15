@@ -23,7 +23,7 @@ import { verifyDatabaseConnection } from '@/tests/utils/e2e-session.ts';
  * way); these tests start with no answer.
  */
 const UNDECIDED = { cookies: [], origins: [] };
-const CONSENT_COOKIE = 'meepzo-consent-preferences';
+const CONSENT_COOKIE = 'magnozy-consent-preferences';
 
 interface Box {
   x: number;
@@ -279,13 +279,13 @@ test.describe('Cookie card', () => {
     ]);
     await page.addInitScript(() => {
       localStorage.setItem(
-        'meepzo-consent',
+        'magnozy-consent',
         JSON.stringify({ state: { analyticsConsent: 'granted' }, version: 1 }),
       );
     });
     await openLogin(page);
     await expect(byTestId(page, 'consent-banner')).toBeVisible({ timeout: 15_000 });
-    expect(await page.evaluate(() => localStorage.getItem('meepzo-consent'))).toBeNull();
+    expect(await page.evaluate(() => localStorage.getItem('magnozy-consent'))).toBeNull();
   });
 
   test('signing out keeps this browser’s answer — the card does not come back', async ({
@@ -295,14 +295,14 @@ test.describe('Cookie card', () => {
     test.setTimeout(120_000);
     expect(
       await verifyDatabaseConnection(),
-      'DATABASE_URL must reach meepzo-be Postgres (auth.mail_outbox)',
+      'DATABASE_URL must reach magnozy-be Postgres (auth.mail_outbox)',
     ).toBe(true);
     await page.setViewportSize({ width: 1440, height: 900 });
     keepConsentCardForTheTest(page);
     await registerNewUserAndGoToDashboard(page);
 
     // Answered while signed in: kept in the cookie, and sent to the account as a receipt
-    // (meepzo-be audits it) — with the policy version it answers.
+    // (magnozy-be audits it) — with the policy version it answers.
     const receipt = page.waitForResponse(
       (response) =>
         response.url().includes('/users/me/settings') &&
@@ -329,7 +329,7 @@ test.describe('Cookie card', () => {
     test.setTimeout(120_000);
     expect(
       await verifyDatabaseConnection(),
-      'DATABASE_URL must reach meepzo-be Postgres (auth.mail_outbox)',
+      'DATABASE_URL must reach magnozy-be Postgres (auth.mail_outbox)',
     ).toBe(true);
     await page.setViewportSize({ width: 390, height: 844 });
     // The whole sign-up runs with the card still up — including the onboarding wizard, whose

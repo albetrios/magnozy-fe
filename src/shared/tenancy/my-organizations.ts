@@ -36,7 +36,7 @@ export type CreateOrganizationInput = z.infer<typeof createOrganizationSchema>;
 /**
  * Rename-only. The logo is NOT settable here: `updateOrganization` forwards `name` and
  * nothing else, so a `logoUrl` accepted by this schema was silently dropped and the caller
- * still got a success. The logo goes through `useOrganizationLogo` and meepzo-be's own
+ * still got a success. The logo goes through `useOrganizationLogo` and magnozy-be's own
  * `PUT`/`DELETE /tenancy/organization/logo`; keeping the field out means that mistake cannot
  * be made again.
  */
@@ -48,7 +48,7 @@ export type UpdateOrganizationInput = z.infer<typeof updateOrganizationSchema>;
 
 const BASE = API_BASE_PATH;
 
-/** Raw wire shape of one organization row (snake_case from meepzo-be). */
+/** Raw wire shape of one organization row (snake_case from magnozy-be). */
 const organizationWireRow = z.object({
   id: z.string(),
   name: z.string(),
@@ -73,13 +73,13 @@ function mapOrganizationWire(raw: unknown): Organization {
   return toOrganization(organizationWireRow.parse(raw));
 }
 
-/** Creates an organization for the signed-in user, letting meepzo-be pick a free slug when none was chosen. */
+/** Creates an organization for the signed-in user, letting magnozy-be pick a free slug when none was chosen. */
 export async function createOrganization(
   input: CreateOrganizationInput,
 ): Promise<Organization> {
   const payload = createOrganizationSchema.parse(input);
   const requestedSlug = payload.slug?.trim();
-  // No slug asked for: meepzo-be makes one from the name and moves to a suffixed candidate when
+  // No slug asked for: magnozy-be makes one from the name and moves to a suffixed candidate when
   // it is taken (TN7). A slug derived here was sent as if chosen, so a second "Nora's workspace"
   // got 409 organization_slug_exists and onboarding could not go on.
   const res = await apiClient.post<unknown>(`${BASE}/tenancy/organizations`, {
@@ -90,7 +90,7 @@ export async function createOrganization(
 }
 
 /**
- * Rename the ACTIVE organization. There is no organization id to pass: meepzo-be resolves
+ * Rename the ACTIVE organization. There is no organization id to pass: magnozy-be resolves
  * the target from the signed `org` claim in the access token (`PATCH /tenancy/organization`),
  * so a parameter here could only suggest a choice the server never offers.
  */

@@ -22,7 +22,7 @@ There is no shared index file — `pnpm iteration:list` is the index.
 Examples: `launch-2026-09-30-jxmr`, `feat-pharmacy-returns-2026-10-06-kqzx`. There is only ever one
 launch. The date is a value (when the iteration was opened) and the only part that carries digits.
 
-The same name is used in meepzo-fe and meepzo-be. Create the folder only in the repository the
+The same name is used in magnozy-fe and magnozy-be. Create the folder only in the repository the
 change touches; `pnpm iteration:new <type> <topic> --both` creates it in both.
 
 ## The folder
@@ -43,7 +43,7 @@ change touches; `pnpm iteration:new <type> <topic> --both` creates it in both.
 - **Standing deviations** (in `AS-BUILT.md`) is the complete list of where the code differs from the
   design: the Baseline's list is copied, what this iteration resolved is removed, and its new
   deviations are added — item · design says · built as · since iteration · decision.
-- `schema-routes.md` (and `PRD.md`) is the same file, byte-for-byte, in the same-named meepzo-be
+- `schema-routes.md` (and `PRD.md`) is the same file, byte-for-byte, in the same-named magnozy-be
   iteration — `pnpm iteration:list` shows its fingerprint in both repositories.
 
 ## Intake modes
@@ -127,7 +127,7 @@ Below the table, a `## History` list records every Status and Baseline change, o
 `- <date> · <from> → <to> · <reason or —> · <git user.name>` (a Baseline change reads
 `Baseline <from> → <to>`). The commands write every table value and the History — never edit those
 by hand — except **Summary**, the one line you write yourself after `pnpm iteration:new`. The README
-template (`tooling/iterations/templates/README.md`) is byte-identical to meepzo-be's.
+template (`tooling/iterations/templates/README.md`) is byte-identical to magnozy-be's.
 
 ## Mode and Baseline
 

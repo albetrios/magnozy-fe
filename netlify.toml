@@ -1,6 +1,6 @@
-# Netlify config for Meepzo Frontend — deploy-time only (headers, redirects).
+# Netlify config for Magnozy Frontend — deploy-time only (headers, redirects).
 #
-# meepzo-fe never builds ON Netlify. GitHub Actions runs `pnpm build` — the env it bakes is
+# magnozy-fe never builds ON Netlify. GitHub Actions runs `pnpm build` — the env it bakes is
 # validated there, production's bytes are attested, and the one build that uploads source maps
 # to Sentry is the one that ships — then uploads dist/ with `netlify deploy --no-build`. So:
 #   - `ignore` exits 0, which cancels any build Netlify's Git integration starts;
@@ -10,7 +10,7 @@
 
 [build]
   ignore = "exit 0"
-  command = "echo 'meepzo-fe does not build on Netlify: run pnpm build, then netlify deploy --no-build (docs/deployment/cicd-and-netlify.md).' >&2; exit 1"
+  command = "echo 'magnozy-fe does not build on Netlify: run pnpm build, then netlify deploy --no-build (docs/deployment/cicd-and-netlify.md).' >&2; exit 1"
   publish = "dist"
 
 # A MISSING content-hashed asset is a stale chunk from a superseded deploy — never

@@ -76,10 +76,10 @@ else
   exit 1
 fi
 
-# One headroom for the whole session, registered at user level. A session that holds meepzo-fe
-# and meepzo-be runs from their parent directory, where neither repository's .mcp.json is read
+# One headroom for the whole session, registered at user level. A session that holds magnozy-fe
+# and magnozy-be runs from their parent directory, where neither repository's .mcp.json is read
 # (tooling/agent-os/session-hooks.ts registers each repository's codegraph at user level too), and
-# headroom keeps no repository state. meepzo-be registers its pip-installed headroom with
+# headroom keeps no repository state. magnozy-be registers its pip-installed headroom with
 # `headroom mcp install`; under uvx that command would register uv's cache path, which a cache
 # clean removes, so this registers fe-headroom's own uvx command. An existing one is kept.
 if ! have claude; then

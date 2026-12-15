@@ -214,7 +214,7 @@ export const AUTOMATIONS_TEST_IDS = {
 
 /**
  * The list's timings (KICKOFF §6, automations.md › Motion). A status change is locked for
- * 10s per automation (`lockSet`, H:7401 — meepzo-be refuses one inside 10s too:
+ * 10s per automation (`lockSet`, H:7401 — magnozy-be refuses one inside 10s too:
  * `automation_recently_changed`); rows rise 40ms apart.
  */
 export const AUTOMATIONS_TIMING_MS = {

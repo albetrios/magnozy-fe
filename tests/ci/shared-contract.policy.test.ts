@@ -4,18 +4,18 @@ import { describe, expect, it } from 'vitest';
 
 import { UNIT_RELEVANT } from '../../tooling/ci/affected.mjs';
 
-// The rules this repository shares with meepzo-be, from the one contract both keep
+// The rules this repository shares with magnozy-be, from the one contract both keep
 // (agent-os/shared-contract.json, a true copy there; CLAUDE.md → Same task, same pattern in both
 // repositories). A CI run checks out one repository, so each checks its own code against the
 // contract; the mirror test keeps the two copies equal in a session that holds both. Changing a
-// shared rule means changing the contract, in both. meepzo-be's twin:
+// shared rule means changing the contract, in both. magnozy-be's twin:
 // src/tests/unit/ci/shared-contract.policy.unit.test.ts.
 
 /** This repository's side of the contract: its agent-os prefix, its name, the other's, its mirror test. */
 const SIDE = {
   prefix: 'fe-',
-  repository: 'meepzo-fe',
-  otherRepository: 'meepzo-be',
+  repository: 'magnozy-fe',
+  otherRepository: 'magnozy-be',
   mirrorTest: 'tests/ci/mirrored-files.policy.test.ts',
 } as const;
 

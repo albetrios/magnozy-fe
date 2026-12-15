@@ -38,7 +38,7 @@ Primitive: list (desktop rows) / cards (mobile)
 | Mobile behaviour  | collapse to cards; preview 2-line clamp 14px; name 15.5px; time 12.5px; press bg `var(--line2)`; focus ring `0 0 0 2px var(--card), 0 0 0 4px var(--pri-deep)` |
 | Pagination        | none — all conversations rendered (assumed — not in prototype: infinite scroll page size 30) |
 
-Preview prefix rules: last message `out` by You → "You: "; `out` by teammate → "{FirstName}: "; `auto` or `bc` → "meepzo: "; `app` → "You: "; incoming → none. Voice message preview "Voice message".
+Preview prefix rules: last message `out` by You → "You: "; `out` by teammate → "{FirstName}: "; `auto` or `bc` → "magnozy: "; `app` → "You: "; incoming → none. Voice message preview "Voice message".
 
 Message kinds in the thread:
 | dir/kind | Rendering |

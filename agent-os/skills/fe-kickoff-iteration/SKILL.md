@@ -24,8 +24,8 @@ Eligible = Status `approved` (not yet `implementing`), and Baseline `none` (from
 scratch, the default) or an iteration the user named that is `done` or `frozen` —
 a build never starts on an unbuilt Baseline. A **lite** fix (README Process `lite`) is
 eligible in `planning` once the user gave the go on its `KICKOFF.md` (fe-iteration-planning ›
-Lite mode). **Under `--both`** (the same-named iteration exists in meepzo-be) it is eligible only
-once meepzo-be's `plans/routes-final.md` carries its `**Route review final — <date>.**` line
+Lite mode). **Under `--both`** (the same-named iteration exists in magnozy-be) it is eligible only
+once magnozy-be's `plans/routes-final.md` carries its `**Route review final — <date>.**` line
 under the title: every sub-domain is confirmed, so the frontend builds on final routes — without
 waiting for the backend's plan approval or build. No line yet → not eligible (Why: "route review
 not final"). If the line disappears during the build (a sub-domain reopened), stop before the next

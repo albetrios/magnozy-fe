@@ -9,7 +9,7 @@ import { BILLING_PLAN_KEYS } from './billing-plan.constants.ts';
 const FEATURE_KEYS = BILLING_PLAN_KEYS.features;
 
 /**
- * A capability the comparison knows how to name: the wire key meepzo-be sends in a
+ * A capability the comparison knows how to name: the wire key magnozy-be sends in a
  * plan's `features` map, and the i18n keys of its label and one-line explanation.
  */
 export interface PlanFeatureDefinition {
@@ -19,7 +19,7 @@ export interface PlanFeatureDefinition {
 }
 
 /**
- * The capabilities the comparison shows, in display order. meepzo-be's `features`
+ * The capabilities the comparison shows, in display order. magnozy-be's `features`
  * map is open (`plan.types.ts`: "only the seed and the frontend agree on keys"), so a
  * key missing here is skipped rather than shown raw — adding one is a row here plus
  * its two strings in every locale.
@@ -92,7 +92,7 @@ export function isFreePlan(plan: BillingPlan): boolean {
 
 /**
  * The plan a workspace without a paid subscription is on: the cheapest active plan, when it
- * costs nothing — meepzo-be's own reading (it holds such a workspace to that plan's seats,
+ * costs nothing — magnozy-be's own reading (it holds such a workspace to that plan's seats,
  * `findFreePlanSeatCeiling`). `null` when the cheapest plan has a price.
  */
 export function freePlanOf(sorted: readonly BillingPlan[]): BillingPlan | null {
@@ -127,7 +127,7 @@ export function nextPlanUp({
 }
 
 /**
- * How many taken seats a plan cannot hold — an upper bound on the members meepzo-be suspends,
+ * How many taken seats a plan cannot hold — an upper bound on the members magnozy-be suspends,
  * the most recently joined first and never an owner (`suspendExcessActiveMembersToFitCeiling`).
  * `seats_used` counts pending invitations too and the suspension only active members, so the
  * confirm says "up to". `0` when the plan has no limit or room for everyone.

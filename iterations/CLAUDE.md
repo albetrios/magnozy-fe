@@ -1,4 +1,4 @@
-# Design iterations — meepzo-fe
+# Design iterations — magnozy-fe
 
 Claude Code loads this file when it works in `iterations/`. It holds sections moved out of the root [`CLAUDE.md`](../CLAUDE.md), which keeps a pointer to each; the root rules apply here too.
 
@@ -58,12 +58,12 @@ no `ready-for-approval` or `approved`, and no drop needed.
   append the README's History; PR CI's Iteration freeze lane (`pnpm iteration:freeze-check`) fails a
   PR that changes an iteration not `frozen`, or edits a merged frozen one (a `--compact` excepted). Never edit `intake-files/` or a README's values by hand (Summary
   excepted); `pnpm iteration:list` is the index.
-- **One shared plan under `--both`.** meepzo-be's `plans/` own the contract (`routes-final.md`,
+- **One shared plan under `--both`.** magnozy-be's `plans/` own the contract (`routes-final.md`,
   routes, tables, background work); the frontend's plan links to them and adds only its screens. A
   contract change the frontend needs is a request decided there. The frontend kicks off as soon as
-  meepzo-be's `plans/routes-final.md` carries its **Route review final** line (every sub-domain
+  magnozy-be's `plans/routes-final.md` carries its **Route review final** line (every sub-domain
   confirmed), without waiting for the backend's plan approval.
-- **Both repos.** meepzo-be uses the same names, commands and README template (`--both` opens and
+- **Both repos.** magnozy-be uses the same names, commands and README template (`--both` opens and
   fills the same-named folder there, in the same Intake mode, from scratch too unless the user names a
   Baseline there; `PRD.md` and `schema-routes.md` — and `BRIEF.md` in brief mode — stay
   byte-identical).

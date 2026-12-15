@@ -10,7 +10,7 @@ const { listWebhookEventCatalog } = vi.hoisted(() => ({
 }));
 vi.mock('@/shared/api/webhooks-api.ts', () => ({ listWebhookEventCatalog }));
 
-/** meepzo-be's real catalog — note that none of these match the four names this UI hardcoded. */
+/** magnozy-be's real catalog — note that none of these match the four names this UI hardcoded. */
 const CATALOG = [
   { event: 'organization.created', description: 'When an organization is created' },
   { event: 'membership.created', description: 'When a membership is created' },
@@ -30,7 +30,7 @@ beforeEach(() => {
 });
 
 describe('useWebhookEvents', () => {
-  it('returns the catalog meepzo-be dispatches', async () => {
+  it('returns the catalog magnozy-be dispatches', async () => {
     listWebhookEventCatalog.mockResolvedValue(CATALOG);
 
     const { result } = renderHook(() => useWebhookEvents(), { wrapper });

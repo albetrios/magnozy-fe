@@ -13,7 +13,7 @@ const KEYS = AUDIENCE_KEYS.contact.note;
 /**
  * The private note (contact-detail.md › Private note): it saves itself once
  * typing rests (600ms) and when the field loses focus — at most 2,000
- * characters (meepzo-be's limit); an empty note clears it. Read-only for
+ * characters (magnozy-be's limit); an empty note clears it. Read-only for
  * viewers.
  */
 export function ContactNote({

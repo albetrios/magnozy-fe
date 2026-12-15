@@ -1,4 +1,4 @@
-# Meepzo launch — final side-by-side review
+# Magnozy launch — final side-by-side review
 
 Interactive viewer (original left, built right, every state): https://claude.ai/artifact/9FGbQkVnnGKt9pQqEkDhgM
 
@@ -52,12 +52,12 @@ Pass = matches the design (test data and logged decisions allowed). Fail = a vis
 
 ### app-loading
 
-| State      | Viewport | Status | Differences / reason                                                                                                                                                                             | Pair image                             |
-| ---------- | -------- | ------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | -------------------------------------- |
-| default    | desktop  | Pass   | FIXED (D185): wordmark now plain bold 'meepzo' text matching the prototype; logo row, loader tile, headline and sub at the prototype's position (tile tilt and dot shading are animation frames) | `app-loading__default__desktop.png`    |
-| default    | phone    | Pass   | FIXED (D185): wordmark now plain bold 'meepzo' text matching the prototype; layout matches (tile tilt/dot shading are animation frames)                                                          | `app-loading__default__phone.png`      |
-| entry-only | desktop  | Pass   | —                                                                                                                                                                                                | `app-loading__entry-only__desktop.png` |
-| entry-only | phone    | Pass   | —                                                                                                                                                                                                | `app-loading__entry-only__phone.png`   |
+| State      | Viewport | Status | Differences / reason                                                                                                                                                                              | Pair image                             |
+| ---------- | -------- | ------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------- |
+| default    | desktop  | Pass   | FIXED (D185): wordmark now plain bold 'magnozy' text matching the prototype; logo row, loader tile, headline and sub at the prototype's position (tile tilt and dot shading are animation frames) | `app-loading__default__desktop.png`    |
+| default    | phone    | Pass   | FIXED (D185): wordmark now plain bold 'magnozy' text matching the prototype; layout matches (tile tilt/dot shading are animation frames)                                                          | `app-loading__default__phone.png`      |
+| entry-only | desktop  | Pass   | —                                                                                                                                                                                                 | `app-loading__entry-only__desktop.png` |
+| entry-only | phone    | Pass   | —                                                                                                                                                                                                 | `app-loading__entry-only__phone.png`   |
 
 ### audience
 

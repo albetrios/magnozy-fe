@@ -48,7 +48,7 @@ const contextArb: fc.Arbitrary<AccessContext> = fc.record({
 
 describe('rbac policies — property based', () => {
   // No role is exempt — super_admin included. It is a platform-admin role for the admin
-  // console; meepzo-be grants it nothing inside an organization, so the client must not
+  // console; magnozy-be grants it nothing inside an organization, so the client must not
   // pretend otherwise (it would only surface controls the API answers with 403).
   it('a grant is exactly explicit set membership for EVERY role (deny by default)', () => {
     fc.assert(

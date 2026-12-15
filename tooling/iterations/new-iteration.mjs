@@ -11,7 +11,7 @@
  * suggests a Baseline, and one is recorded (`pnpm iteration:baseline`) only when the user names an
  * earlier iteration. An iteration starts with its README only; `pnpm iteration:intake` writes its
  * snapshot into `intake-files/`. `--both` opens the same folder in the sibling repository
- * (meepzo-be), from scratch too. The model: iterations/README.md.
+ * (magnozy-be), from scratch too. The model: iterations/README.md.
  */
 import { randomInt } from 'node:crypto';
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
@@ -50,7 +50,7 @@ const USAGE = `Usage:
   pnpm iteration:new launch
   pnpm iteration:new <feat|change|fix> <topic> [--both] [--sibling <path>] [--lite] [--dry-run]
 
-  --both            also open the folder in the sibling repository (meepzo-be)
+  --both            also open the folder in the sibling repository (magnozy-be)
   --sibling <path>  sibling repository path (default: ../<package name with -fe → -be>)
   --lite            a fix only: planned in one step, Process lite (planning → implementing → done → frozen)
   --dry-run         print what would be created; write nothing`;
@@ -149,7 +149,7 @@ export function renderTemplate({ template, values }) {
   });
 }
 
-/** Reads the README template (byte-identical to meepzo-be's). */
+/** Reads the README template (byte-identical to magnozy-be's). */
 export function readReadmeTemplate() {
   return readFileSync(join(TEMPLATES_DIRECTORY, 'README.md'), 'utf-8');
 }

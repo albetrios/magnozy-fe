@@ -1,6 +1,6 @@
 /**
  * The one way an FE tooling script reads its command line and knows it is the entry module
- * (meepzo-be's tooling scripts, on this repository's plain-Node shape).
+ * (magnozy-be's tooling scripts, on this repository's plain-Node shape).
  *
  * {@link parseCommandLine} reads every command line with node:util `parseArgs` — `--name value`,
  * `--name=value`, `-h`, `--` — strictly: an unknown option, a value option without its value, or

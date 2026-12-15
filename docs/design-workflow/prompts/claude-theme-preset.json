@@ -2,7 +2,7 @@
   "$schema": "https://json.schemastore.org/base.json",
   "name": "claude",
   "label": "Claude",
-  "description": "Anthropic terracotta accent preset for meepzo-fe. Accent-only: it overrides brand/accent/chart tokens and inherits every surface, radius, and typography token from the base @theme palette.",
+  "description": "Anthropic terracotta accent preset for magnozy-fe. Accent-only: it overrides brand/accent/chart tokens and inherits every surface, radius, and typography token from the base @theme palette.",
   "brandSource": {
     "hex": "#c96442",
     "name": "Anthropic terracotta",

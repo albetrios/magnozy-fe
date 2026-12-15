@@ -16,13 +16,13 @@ import {
 } from '@/shared/errors/HttpError.ts';
 
 /**
- * The `error.reason`s of a meepzo-be 403 that question the caller's access to the active
+ * The `error.reason`s of a magnozy-be 403 that question the caller's access to the active
  * organization itself: a permission the member's role does not hold (any more), or no
  * membership at all. A step-up, an MFA policy or a read-only plan is not one.
  */
 const ORGANIZATION_ACCESS_REFUSALS = new Set(['missing_permission', 'not_a_member']);
 
-/** Whether meepzo-be refused this read or write for the caller's access to the organization. */
+/** Whether magnozy-be refused this read or write for the caller's access to the organization. */
 export function isOrganizationAccessRefusal(error: unknown): error is HttpError {
   return (
     isHttpError(error) &&
@@ -36,7 +36,7 @@ type OrganizationAccessRefusedListener = (error: HttpError) => void;
 let accessRefusedListener: OrganizationAccessRefusedListener | null = null;
 
 /**
- * Hear every query or mutation meepzo-be refuses with an organization-access 403
+ * Hear every query or mutation magnozy-be refuses with an organization-access 403
  * ({@link isOrganizationAccessRefusal}) — the one listener, set by the tenancy layer, which
  * the kernel may not import (`shared/tenancy/organization-access.ts`).
  *

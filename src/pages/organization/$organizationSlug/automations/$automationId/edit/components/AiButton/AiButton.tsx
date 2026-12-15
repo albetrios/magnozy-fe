@@ -25,9 +25,9 @@ export interface AiButtonProps {
 
 /**
  * The 32×32 lilac AI button (Lucide `sparkles`, automation-builder.md › Interactive states):
- * asks meepzo-be's AI writer for suggestions for the automation's way to start (its name as
+ * asks magnozy-be's AI writer for suggestions for the automation's way to start (its name as
  * context), shows a spinner while it writes, then hands them to its section. Hidden once
- * meepzo-be says the writer is off, not allowed or on a personal organization.
+ * magnozy-be says the writer is off, not allowed or on a personal organization.
  */
 export function AiButton({ target, onSuggest, disabled }: AiButtonProps) {
   const { t } = useTranslation(BUILDER_NS);

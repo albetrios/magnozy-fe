@@ -498,7 +498,7 @@ describe('OrganizationMembersPanel — waiting to join', () => {
     );
   });
 
-  // meepzo-be sends a lapsed invitation again with a fresh link (T11) — so the row
+  // magnozy-be sends a lapsed invitation again with a fresh link (T11) — so the row
   // must not claim the old link still works.
   it('says an invitation has expired, and still offers Send again and Cancel', () => {
     useMembersMock.mockReturnValue(listResult({ rows: [OWNER, LAPSED] }));
@@ -554,7 +554,7 @@ describe('OrganizationMembersPanel — waiting to join', () => {
     expect(screen.getByTestId('members-cancel-invite-confirm')).toBeInTheDocument();
   });
 
-  // Each control on its own meepzo-be code.
+  // Each control on its own magnozy-be code.
   it('with membership:update alone, an invited row offers Send again — never Cancel', () => {
     setPermissions(['membership:update']);
     renderPanel();

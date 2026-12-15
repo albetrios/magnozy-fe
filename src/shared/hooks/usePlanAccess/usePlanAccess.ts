@@ -3,7 +3,7 @@ import { parsePlanAccess, type PlanAccess } from '@/shared/tenancy/plan-access.t
 
 /**
  * The active organization's plan access (`active_organization.plan_access` on `GET /auth/me/context`):
- * `active`, `grace` (records turn read-only at `graceEndsAt`) or `read_only` (meepzo-be refuses
+ * `active`, `grace` (records turn read-only at `graceEndsAt`) or `read_only` (magnozy-be refuses
  * every organization write with `403 organization_read_only`).
  *
  * @remarks

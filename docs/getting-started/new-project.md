@@ -29,7 +29,7 @@ The choice matters for exactly one reason: **whether you can pull future platfor
 Clone + rename keeps full history and a working `upstream` remote:
 
 ```bash
-git clone https://github.com/albetrios/meepzo-fe.git acme-portal-fe
+git clone https://github.com/albetrios/magnozy-fe.git acme-portal-fe
 cd acme-portal-fe
 git remote rename origin upstream
 git remote add origin https://github.com/<your-org>/acme-portal-fe.git
@@ -45,9 +45,9 @@ git remote add origin https://github.com/<your-org>/acme-portal-fe.git
 
 > **The cost, stated plainly.** Because prose diverges from upstream, `git merge upstream/main` will conflict across the renamed doc files on every platform update. That is the price of a clean repo, and it was chosen deliberately. If you would rather keep clean merges, don't run the prose pass — but then expect the old name to stay visible in your docs.
 
-**What "everywhere" means precisely.** The sweep always replaces the unambiguous tokens — the slug (`meepzo-fe`) and the display name (`Meepzo Frontend`). The **bare product word and namespace** (`Meepzo`, `meepzo`) are replaced — and recorded in `previousNames` — **only when they are distinctive, invented words** (`isDistinctiveWord()` in `tooling/identity/identity.mjs`). A common word is never swept: when the product was named `Core`, a blanket replace rewrote "Core Philosophy", "Core Concepts" and — worst — "Core Layer", which names the `src/core/` architecture layer. But skipping an invented name is just as wrong: it left "Organizations · <OldProduct>" in docs after a rename, invisible to every gate. If your new name is also an everyday word, add it to `COMMON_WORD_PRODUCT_NAMES` before renaming **away** from it later. User-visible branding never depended on this pass; it comes from the 19 structural surfaces and the `{{productName}}` / `{{productDomain}}` i18n variables.
+**What "everywhere" means precisely.** The sweep always replaces the unambiguous tokens — the slug (`magnozy-fe`) and the display name (`Magnozy Frontend`). The **bare product word and namespace** (`Magnozy`, `magnozy`) are replaced — and recorded in `previousNames` — **only when they are distinctive, invented words** (`isDistinctiveWord()` in `tooling/identity/identity.mjs`). A common word is never swept: when the product was named `Core`, a blanket replace rewrote "Core Philosophy", "Core Concepts" and — worst — "Core Layer", which names the `src/core/` architecture layer. But skipping an invented name is just as wrong: it left "Organizations · <OldProduct>" in docs after a rename, invisible to every gate. If your new name is also an everyday word, add it to `COMMON_WORD_PRODUCT_NAMES` before renaming **away** from it later. User-visible branding never depended on this pass; it comes from the 19 structural surfaces and the `{{productName}}` / `{{productDomain}}` i18n variables.
 
-**The backend is renamed too.** `meepzo-be` becomes `<your-slug>-be`, on the assumption you fork the backend alongside the frontend — this repo names it in ~450 places (the `{ data, meta }` envelope comments, the E2E readiness probe, and `contracts:drift`). **After renaming, your backend checkout must sit next to this repo under the new name**, because `pnpm contracts:drift` resolves `../<backendName>/docs/routes.txt`; override the location with `$<SLUG>_BE_DIR`. To keep pointing at a differently-named backend, pass `--backend <repo-name>`.
+**The backend is renamed too.** `magnozy-be` becomes `<your-slug>-be`, on the assumption you fork the backend alongside the frontend — this repo names it in ~450 places (the `{ data, meta }` envelope comments, the E2E readiness probe, and `contracts:drift`). **After renaming, your backend checkout must sit next to this repo under the new name**, because `pnpm contracts:drift` resolves `../<backendName>/docs/routes.txt`; override the location with `$<SLUG>_BE_DIR`. To keep pointing at a differently-named backend, pass `--backend <repo-name>`.
 
 Three things are **not** renamed, for reasons that are not branding:
 
@@ -108,13 +108,13 @@ Two surfaces are **not** in that list, because the brand was moved out of them e
 
 ### What it does not cover
 
-| Not covered                                                     | Why                                                                                                         | What to do                                                                                                                              |
-| --------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------- |
-| **PWA PNG icons** (`public/pwa-192x192.png`, `pwa-512x512.png`) | Binary; needs `rsvg-convert`                                                                                | Replace the artwork in `public/app-icon.svg`, then run the two commands the script prints                                               |
-| **GitHub repo settings, Environments, secrets**                 | Needs credentials                                                                                           | Rename the repo, set description + homepage, then `pnpm github:sync`                                                                    |
-| **Netlify site, Sentry + PostHog projects**                     | Needs credentials                                                                                           | Create each, then set `NETLIFY_SITE_ID` / `SENTRY_*` / `VITE_POSTHOG_*` in GitHub Environments — never in a committed file              |
-| **`CHANGELOG.md` and git history**                              | It is the upstream platform's real release history                                                          | Leave it. Your product's history starts from your first release                                                                         |
-| **The backend's own branding**                                  | `meepzo-be` also carries the product name (for example the WebAuthn relying-party name and the TOTP issuer) | Rebrand the `meepzo-be` repo separately — a full product rename is a two-repo exercise. Only its _name_ follows this rename (see above) |
+| Not covered                                                     | Why                                                                                                          | What to do                                                                                                                               |
+| --------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------ | ---------------------------------------------------------------------------------------------------------------------------------------- |
+| **PWA PNG icons** (`public/pwa-192x192.png`, `pwa-512x512.png`) | Binary; needs `rsvg-convert`                                                                                 | Replace the artwork in `public/app-icon.svg`, then run the two commands the script prints                                                |
+| **GitHub repo settings, Environments, secrets**                 | Needs credentials                                                                                            | Rename the repo, set description + homepage, then `pnpm github:sync`                                                                     |
+| **Netlify site, Sentry + PostHog projects**                     | Needs credentials                                                                                            | Create each, then set `NETLIFY_SITE_ID` / `SENTRY_*` / `VITE_POSTHOG_*` in GitHub Environments — never in a committed file               |
+| **`CHANGELOG.md` and git history**                              | It is the upstream platform's real release history                                                           | Leave it. Your product's history starts from your first release                                                                          |
+| **The backend's own branding**                                  | `magnozy-be` also carries the product name (for example the WebAuthn relying-party name and the TOTP issuer) | Rebrand the `magnozy-be` repo separately — a full product rename is a two-repo exercise. Only its _name_ follows this rename (see above) |
 
 ---
 
@@ -131,7 +131,7 @@ pnpm install && pnpm agent-os:lock && pnpm health && pnpm validate:identity
 1. **Drift** — a derived file no longer matching `setup.config.json`. Fix with `pnpm identity:sync`.
 2. **A hardcoded brand literal** — the product or package name written as a string literal in `src/**` or `index.html`. Fix by importing from `@/lib/product-identity.ts`, or — if the occurrence genuinely is not branding — add the path with a reason to `tooling/validate/identity-allowlist.txt`.
 
-That second check exists because this repo already proved the failure mode: before it landed, `setup.config.json` said the repository was `albetrios/meepzo-fe` while `catalog-info.yaml` said `core/meepzo-fe` — two identity sources silently disagreeing, with only one product in existence.
+That second check exists because this repo already proved the failure mode: before it landed, `setup.config.json` said the repository was `albetrios/magnozy-fe` while `catalog-info.yaml` said `core/magnozy-fe` — two identity sources silently disagreeing, with only one product in existence.
 
 ---
 

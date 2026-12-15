@@ -34,7 +34,7 @@ describe('createOrganization', () => {
     expect(result).toEqual({ ...created, status: 'active', logoUrl: null });
   });
 
-  it('leaves the slug to meepzo-be when none is asked for', async () => {
+  it('leaves the slug to magnozy-be when none is asked for', async () => {
     const created = { id: 'org-4', name: 'My New Org', slug: 'my-new-org' };
     vi.mocked(apiClient.post).mockResolvedValue({ data: created });
 

@@ -6,7 +6,7 @@
  * preview renders {@link planEnvironmentSyncPreview} so it can never disagree with
  * what the sync actually does.
  *
- * Adapted from meepzo-be's name-based classifier to meepzo-fe's ALLOWLIST model: a key
+ * Adapted from magnozy-be's name-based classifier to magnozy-fe's ALLOWLIST model: a key
  * is a Secret iff it is in `deploySecrets`, a Variable iff in `deployVariables`
  * (both from `setup.config.json`, aligned to the deploy workflow's `secrets.*` /
  * `vars.*` reads). Keys in neither list are UNMANAGED and never touched, so a

@@ -101,7 +101,7 @@ export function StatusAction({
 /**
  * One status mood (page-not-found.md, no-access.md, something-went-wrong.md,
  * workspace-paused.md): the outlined ghost code behind, the "You asked" bubble in
- * the mood's pastel, meepzo's ink reply card — icon tile, eyebrow, the page's one
+ * the mood's pastel, magnozy's ink reply card — icon tile, eyebrow, the page's one
  * `h1` (focused on arrival, X13), the line — then the actions, right-aligned and
  * wrapping. Rises in over 350ms.
  */

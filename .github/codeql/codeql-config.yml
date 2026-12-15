@@ -1,8 +1,8 @@
-# CodeQL analysis configuration for meepzo-fe.
+# CodeQL analysis configuration for magnozy-fe.
 # Security-focused query suite (complements the Semgrep SAST lane in ci.yml);
 # quality queries are intentionally omitted because Biome + ESLint + SonarQube
 # already cover maintainability, keeping CodeQL findings high-signal.
-name: meepzo-fe CodeQL config
+name: magnozy-fe CodeQL config
 
 queries:
   - uses: security-extended
@@ -43,7 +43,7 @@ paths-ignore:
   # built or deployed, so outside the deployed surface this config scopes to.
   - iterations/**
 
-# No query-filters yet: meepzo-be suppresses three verified architectural false
+# No query-filters yet: magnozy-be suppresses three verified architectural false
 # positives (rate limiting, password-hash KDF, logger redaction) that are
 # server-side concerns. Add an exclude here only with the same standard of
 # proof — a verified, documented architectural false positive for THIS app.

@@ -443,7 +443,7 @@ manualFiltering`. The URL state plumbing already exists — wire it through.
 Webhooks/Notifications`). One bad record no longer blanks a whole table.
   Test: `parse-list-tolerant.test.ts`.
 - **5.1 — FIXED (cursor-follow), with a documented ceiling.** Read the backend
-  contract from `../meepzo-be`: every org list uses `cursorPaginationSchema`
+  contract from `../magnozy-be`: every org list uses `cursorPaginationSchema`
   (`?after=<opaque cursor>&limit=<=100`, **default 25**) and is `.strict()` with
   **no server-side sort/filter**. So the FE was **silently truncating to the
   first 25 rows** (a real correctness bug, not just scale). New
@@ -454,7 +454,7 @@ Webhooks/Notifications`). One bad record no longer blanks a whole table.
   exactly as-is (the backend can't take over sort/filter), so the O(n)-in-browser
   ceiling remains a **backend limitation** (no server sort/filter) — true
   windowed pagination would require adding those server-side. **Not changed:**
-  `listInvitations` (no list route/DTO found in meepzo-be — needs verification
+  `listInvitations` (no list route/DTO found in magnozy-be — needs verification
   before paging), `listMyOrganizations` (different mapper, small N), `sessions`
   (returns all, not cursor-paged).
 

@@ -149,7 +149,7 @@ def main() -> None:
     e2e = count_in(ROOT / "tests/e2e")
     ui_n = count_in(ROOT / "src/shared/components/ui", lambda n: n.endswith(".tsx"))
 
-    header = f"""# meepzo-fe — Project File Tree
+    header = f"""# magnozy-fe — Project File Tree
 Generated: auto (python3 tooling/reports/generate-project-tree.py)
 Regenerate: python3 tooling/reports/generate-project-tree.py (gitignored — generated, never committed)
 
@@ -200,7 +200,7 @@ Tests:
 
 """
 
-    content = header + "meepzo-fe/\n" + "\n".join(body) + footer
+    content = header + "magnozy-fe/\n" + "\n".join(body) + footer
     rel = OUT.relative_to(ROOT)
 
     # --check: build the tree without writing it, and fail when the generator cannot list the

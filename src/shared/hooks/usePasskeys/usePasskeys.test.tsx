@@ -57,7 +57,7 @@ describe('useRegisterPasskey', () => {
     expect(registerMock).toHaveBeenCalledWith('Work laptop');
   });
 
-  it('registers without a name, leaving meepzo-be to name it from the browser text', async () => {
+  it('registers without a name, leaving magnozy-be to name it from the browser text', async () => {
     const { result } = renderHook(() => useRegisterPasskey(), { wrapper });
     await result.current.mutateAsync(undefined);
     expect(registerMock).toHaveBeenCalledOnce();

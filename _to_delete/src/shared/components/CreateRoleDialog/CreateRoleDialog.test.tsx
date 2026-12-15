@@ -19,7 +19,7 @@ vi.mock('@/shared/hooks/useRoles/index.ts', () => ({
   useUpdateRole: () => ({ mutateAsync: updateRoleMutate, isPending: false }),
   useRolePermissions: useRolePermissionsMock,
 }));
-// The permission picker now reads meepzo-be's catalog (`GET /tenancy/permissions`) intersected
+// The permission picker now reads magnozy-be's catalog (`GET /tenancy/permissions`) intersected
 // with what the caller holds, instead of a hardcoded client list. Stub the hook so these
 // tests stay about the dialog rather than the fetch.
 const { useAssignablePermissionsMock } = vi.hoisted(() => ({

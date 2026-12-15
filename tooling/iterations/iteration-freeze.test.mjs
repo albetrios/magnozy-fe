@@ -2,7 +2,7 @@
  * The merge-time freeze check (`iteration-freeze.mjs`, `pnpm iteration:freeze-check`): every
  * iteration a branch changes merges frozen, a merged frozen iteration takes only a hash-keeping
  * `--compact`, a merged iteration is never removed, and git that cannot name the changes fails
- * closed. The same rules as meepzo-be's.
+ * closed. The same rules as magnozy-be's.
  */
 import { afterEach, describe, expect, it } from 'vitest';
 import { rmSync } from 'node:fs';

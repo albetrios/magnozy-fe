@@ -14,7 +14,7 @@ import {
 import { bearerHeaders, createTeamOrganization } from '@/tests/utils/e2e-tenancy.ts';
 
 /**
- * Team-only deployment contract (meepzo-be env):
+ * Team-only deployment contract (magnozy-be env):
  * `PERSONAL_ORGANIZATION_ENABLED=false`, `TEAM_ORGANIZATION_ENABLED=true`.
  *
  * Skips automatically when the live server is not in this mode.

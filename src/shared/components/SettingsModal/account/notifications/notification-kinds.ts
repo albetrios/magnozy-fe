@@ -20,7 +20,7 @@ export const EMAIL_ROWS = [
 export type EmailRow = (typeof EMAIL_ROWS)[number];
 
 /**
- * UI row → meepzo-be kinds (notification.constants.ts:144–231). "Automation stopped" and
+ * UI row → magnozy-be kinds (notification.constants.ts:144–231). "Automation stopped" and
  * "Automation error" are one kind, `automation_problem`, so the two switches move
  * together; "New message in inbox" also carries the reply-window-closing kind, which
  * the drop has no row for.
@@ -53,7 +53,7 @@ export interface EmailKindState {
   locked: boolean;
 }
 /**
- * Each notification kind's email switch state (enabled, locked), keyed by meepzo-be kind.
+ * Each notification kind's email switch state (enabled, locked), keyed by magnozy-be kind.
  */
 export type EmailKinds = Record<string, EmailKindState>;
 

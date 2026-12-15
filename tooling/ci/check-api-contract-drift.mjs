@@ -3,8 +3,8 @@
  * API contract-drift gate (v1: path-level).
  *
  * Verifies that every backend endpoint this frontend references exists in
- * meepzo-be's committed route catalog (`../meepzo-be/docs/routes.txt` — generated
- * by `pnpm routes:catalog` over there and kept fresh by meepzo-be's own CI
+ * magnozy-be's committed route catalog (`../magnozy-be/docs/routes.txt` — generated
+ * by `pnpm routes:catalog` over there and kept fresh by magnozy-be's own CI
  * check), so endpoint typos and renames are caught BEFORE the auth module
  * wires real requests.
  *
@@ -19,8 +19,8 @@
  * ahead of the backend live in tooling/ci/contract-drift-allowlist.json with
  * a reason — same no-silent-suppressions policy as knip.jsonc.
  *
- * This gate is LOCAL-ONLY by design: it needs the sibling meepzo-be checkout.
- * When ../meepzo-be (or $MEEPZO_BE_DIR) is absent — e.g. on CI runners — it skips
+ * This gate is LOCAL-ONLY by design: it needs the sibling magnozy-be checkout.
+ * When ../magnozy-be (or $MAGNOZY_BE_DIR) is absent — e.g. on CI runners — it skips
  * with a notice and exit 0. The pre-push hook runs it on every push.
  *
  * Usage: pnpm contracts:drift
@@ -29,8 +29,8 @@ import { existsSync, readFileSync, readdirSync, statSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 
 const REPO_ROOT = resolve(process.cwd());
-const MEEPZO_BE_DIR = process.env.MEEPZO_BE_DIR ?? resolve(REPO_ROOT, '../meepzo-be');
-const ROUTES_FILE = join(MEEPZO_BE_DIR, 'docs/routes.txt');
+const MAGNOZY_BE_DIR = process.env.MAGNOZY_BE_DIR ?? resolve(REPO_ROOT, '../magnozy-be');
+const ROUTES_FILE = join(MAGNOZY_BE_DIR, 'docs/routes.txt');
 const ALLOWLIST_FILE = resolve(REPO_ROOT, 'tooling/ci/contract-drift-allowlist.json');
 const CONSTANTS_FILE = resolve(REPO_ROOT, 'src/core/config/constants.ts');
 const API_BASE_PATH = '/api/v1';
@@ -145,8 +145,8 @@ function main() {
   if (!existsSync(ROUTES_FILE)) {
     const required = process.env.CONTRACT_DRIFT_REQUIRED === '1';
     const message =
-      `contracts:drift — ${required ? 'FAILED' : 'skipping'}: meepzo-be route catalog not found at ${ROUTES_FILE}` +
-      ' (set MEEPZO_BE_DIR or clone meepzo-be next to this repo).';
+      `contracts:drift — ${required ? 'FAILED' : 'skipping'}: magnozy-be route catalog not found at ${ROUTES_FILE}` +
+      ' (set MAGNOZY_BE_DIR or clone magnozy-be next to this repo).';
     if (required) {
       console.error(message);
       process.exit(1);
@@ -188,12 +188,12 @@ function main() {
   }
 
   if (missing.length > 0) {
-    console.error('\ncontracts:drift FAILED — endpoints with no meepzo-be route:');
+    console.error('\ncontracts:drift FAILED — endpoints with no magnozy-be route:');
     for (const entry of missing) {
       console.error(`  ${entry.path}  (referenced from ${entry.source})`);
     }
     console.error(
-      '\nFix the path (see ../meepzo-be/docs/routes.txt), or add an allowlist entry with a reason.',
+      '\nFix the path (see ../magnozy-be/docs/routes.txt), or add an allowlist entry with a reason.',
     );
     process.exit(1);
   }
@@ -201,7 +201,7 @@ function main() {
     console.error('\ncontracts:drift FAILED — stale allowlist entries (see above).');
     process.exit(1);
   }
-  console.log('contracts:drift OK — every referenced endpoint exists in meepzo-be.');
+  console.log('contracts:drift OK — every referenced endpoint exists in magnozy-be.');
 }
 
 main();

@@ -2,7 +2,7 @@
 
 The start picker (iteration `launch-2026-12-12-ntwn`, ledger row L25) as a 900px bottom sheet
 over the automations list: seven places (keys 1–7), ready-made and from-scratch rows, and a
-search over every way to start. "New follower" is hidden (D11: meepzo-be has no such trigger).
+search over every way to start. "New follower" is hidden (D11: magnozy-be has no such trigger).
 
 ## Files
 

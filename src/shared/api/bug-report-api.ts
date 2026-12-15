@@ -12,7 +12,7 @@ const BUG_REPORTS_PATH = `${API_BASE_PATH}/users/me/bug-reports`;
 
 /**
  * File a bug report for the signed-in person (`POST /users/me/bug-reports`). The body carries what
- * they wrote and where they were; who they are travels in the session, and meepzo-be stamps it.
+ * they wrote and where they were; who they are travels in the session, and magnozy-be stamps it.
  * `idempotencyKey` is the send's one key (`useAppMutation`), kept across its retries, so a send
  * whose answer was lost never files twice.
  */

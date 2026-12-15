@@ -4,7 +4,7 @@ argument-hint: (no arguments)
 allowed-tools: Bash(pnpm health*), Bash(pnpm lint*), Bash(pnpm type-check*), Bash(pnpm validate*), Bash(pnpm test*), Bash(pnpm build*)
 ---
 
-Run the local PR gate. meepzo-fe has no `pnpm ci:local` — use **`pnpm health`**
+Run the local PR gate. magnozy-fe has no `pnpm ci:local` — use **`pnpm health`**
 (`tooling/validate/health-check.sh`), which mirrors the main pre-merge checks:
 format, lint, biome, docs lint, type-check, tests, build, bundle size, env
 example, public assets, TSDoc budget, and route-island structure.

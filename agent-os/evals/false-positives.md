@@ -1,7 +1,7 @@
 # False positives
 
 The pre-merge review and the early checks block on a finding. When the user says a finding is
-wrong, add a row here and fix the rule; never edit a row afterwards. The same log as meepzo-be's.
+wrong, add a row here and fix the rule; never edit a row afterwards. The same log as magnozy-be's.
 
 ## Review findings
 

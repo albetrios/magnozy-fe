@@ -3,7 +3,7 @@ import { z } from 'zod';
 import { TAG_COLORS } from '../../shared/tag-tones.ts';
 
 /**
- * The team inbox's wire shapes — meepzo-be `instagram-conversation` and
+ * The team inbox's wire shapes — magnozy-be `instagram-conversation` and
  * `instagram-conversation-message` (`/api/v1/app/social/instagram/conversations…`).
  * Field names stay snake_case as the API sends them; nothing is renamed on the way in.
  */
@@ -121,7 +121,7 @@ export const messageSchema = z.object({
 /** One message. */
 export type Message = z.infer<typeof messageSchema>;
 
-/** meepzo-be's reply text limit (`INSTAGRAM_TEXT_MAX_CHARACTERS`, the composer's maxLength). */
+/** magnozy-be's reply text limit (`INSTAGRAM_TEXT_MAX_CHARACTERS`, the composer's maxLength). */
 export const REPLY_MAX_CHARACTERS = 1000;
 
 /** The composer's form: the reply text, 1–1,000 characters after trimming. */

@@ -97,10 +97,10 @@ const STRIPE_ORIGINS = [
 const POSTHOG_ASSETS_ORIGIN = 'https://us-assets.i.posthog.com';
 
 /**
- * Where meepzo-be's stored files live: its S3 bucket, `<bucket>.s3[.<region>].amazonaws.com`.
+ * Where magnozy-be's stored files live: its S3 bucket, `<bucket>.s3[.<region>].amazonaws.com`.
  * The browser sends every upload's bytes there itself — the presigned POST or PUT (`connect-src`;
  * the API never sees them) — and reads them back from there — `file_url` on an uploaded photo or
- * report file (meepzo-be D86), the signed avatar and organization logo (`img-src`). A build names
+ * report file (magnozy-be D86), the signed avatar and organization logo (`img-src`). A build names
  * the bucket exactly ({@link CspNamedOrigins.storedFilesOrigin}, `STORED_FILES_ORIGIN` —
  * required in production by `validate:client-env`, F-7); without it (local, an unconfigured
  * development deploy) the allowance falls back to AWS's host suffix (CSP3: `*.` matches any number
@@ -113,7 +113,7 @@ const STORED_FILE_FALLBACK = 'https://*.amazonaws.com';
  * The third-party hosts a build names exactly instead of by wildcard (F-7), from its env.
  */
 export interface CspNamedOrigins {
-  /** `STORED_FILES_ORIGIN` — meepzo-be's file store; unset: any `https://*.amazonaws.com`. */
+  /** `STORED_FILES_ORIGIN` — magnozy-be's file store; unset: any `https://*.amazonaws.com`. */
   storedFilesOrigin?: string;
   /** `VITE_SENTRY_DSN` — its host is the one Sentry ingest the app reports to; unset: none. */
   sentryDsn?: string;

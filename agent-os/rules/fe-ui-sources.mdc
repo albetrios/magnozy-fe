@@ -9,7 +9,7 @@ Use **only** components, blocks, or templates from these sources. Do not use oth
 
 ## Single shadcn skill — read it for all shadcn work
 
-The repo has **one canonical shadcn skill** at **`agent-os/skills/shadcn/SKILL.md`** (installed via `pnpm dlx skills add shadcn/ui`). **Read and follow it for all shadcn work** — both _how_ to add/fix/style/compose components (CLI + Critical Rules) **and** _where_ a block comes from (its **"Project rules — meepzo-fe"** section folds in the selection workflow + the 20 allowed sources below). The former `shadcn-component-selection` skill is merged into it. Selection in short: on first build pick the single best source and implement; when the user wants options, present best 3 with links and ask.
+The repo has **one canonical shadcn skill** at **`agent-os/skills/shadcn/SKILL.md`** (installed via `pnpm dlx skills add shadcn/ui`). **Read and follow it for all shadcn work** — both _how_ to add/fix/style/compose components (CLI + Critical Rules) **and** _where_ a block comes from (its **"Project rules — magnozy-fe"** section folds in the selection workflow + the 20 allowed sources below). The former `shadcn-component-selection` skill is merged into it. Selection in short: on first build pick the single best source and implement; when the user wants options, present best 3 with links and ask.
 
 - **CLI-first**: use the project runner — `pnpm dlx shadcn@latest <info|search|docs|view|add> …`. Check installed components (`pnpm dlx shadcn@latest info`) and search registries before writing custom markup. Add via `pnpm dlx shadcn@latest add <name|url>`; review and fix imports/icons afterward.
 - **Project context** (from `shadcn info`): style `new-york`, base `radix`, icons `lucide`, Tailwind v4 (`src/index.css`), UI alias `@/shared/components/ui`.
@@ -43,6 +43,6 @@ The repo has **one canonical shadcn skill** at **`agent-os/skills/shadcn/SKILL.m
 ## Rule
 
 - Prefer copying or adapting from these sources over writing net-new components.
-- For all shadcn work (add/fix/style/compose/CLI **and** choosing a component), read **`agent-os/skills/shadcn/SKILL.md`** and follow its workflow, Critical Rules, and "Project rules — meepzo-fe" section.
+- For all shadcn work (add/fix/style/compose/CLI **and** choosing a component), read **`agent-os/skills/shadcn/SKILL.md`** and follow its workflow, Critical Rules, and "Project rules — magnozy-fe" section.
 - When in doubt which component to use: on first build pick the single best and implement; if the user wants options, present best 3 with direct links and ask.
 - If you need a detail (e.g. "sidebar with icons only"), ask the user.

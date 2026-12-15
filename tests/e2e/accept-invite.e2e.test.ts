@@ -23,7 +23,7 @@ test.describe('Workspace invitation', () => {
     // The single-use token never stays in the address bar.
     await expect.poll(() => page.url()).not.toContain('tok_e2e_guest');
 
-    // meepzo-be does not know the invitation: the card says it was withdrawn.
+    // magnozy-be does not know the invitation: the card says it was withdrawn.
     const card = page.getByTestId('accept-invite-card');
     await expect(card).toHaveAttribute('data-view', 'revoked', { timeout: 15000 });
     await expect(
@@ -64,7 +64,7 @@ test.describe('Workspace invitation', () => {
   }) => {
     test.skip(
       !(await verifyDatabaseConnection()),
-      'DATABASE_URL must reach meepzo-be Postgres (mail_outbox)',
+      'DATABASE_URL must reach magnozy-be Postgres (mail_outbox)',
     );
     await registerNewUserAndGoToDashboard(page);
 

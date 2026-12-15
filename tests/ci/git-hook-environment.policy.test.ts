@@ -17,7 +17,7 @@ import {
 
 // Git exports GIT_DIR and friends into every hook it runs, and they outrank `cwd`. A test or
 // fixture that builds a throwaway repository runs inside the pre-push hook too, and there its
-// `git init` / `git config` / `git update-ref` rewrite the developer's own repository (meepzo-be,
+// `git init` / `git config` / `git update-ref` rewrite the developer's own repository (magnozy-be,
 // 19 Oct 2026: a linked worktree's pre-push set core.bare, an identity and origin/main on the
 // shared repository). Every throwaway repository under tooling/ and tests/ is built by one
 // fixture, tooling/ci/throwaway-repository.mjs, whose git calls strip them.

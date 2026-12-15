@@ -14,7 +14,7 @@ import type { PageManifest } from '@/lib/routes/page-manifest.ts';
 export const manifest = {
   segment: '<page-name>',
   path: '/<path>',
-  title: '<Page title>', // document title: "<Page title> · Meepzo"
+  title: '<Page title>', // document title: "<Page title> · Magnozy"
   testId: '<page-name>-page',
   permission: 'resource:read', // or null
   kind: 'leaf', // or 'layout' + children: ['<sub-a>']

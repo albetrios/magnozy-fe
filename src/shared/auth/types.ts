@@ -1,7 +1,7 @@
 import { z } from 'zod';
 
 /**
- * Global (platform-wide) role, as defined by meepzo-be.
+ * Global (platform-wide) role, as defined by magnozy-be.
  *
  * - `super_admin`: platform staff (admin console — out of scope for the non-admin organization
  *   app, but modelled for completeness). The API issues this and `user`, and nothing else: an

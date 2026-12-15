@@ -399,7 +399,7 @@ describe('uploadFile', () => {
   });
 
   // An organization's photos, reports and bills belong to the organization, not to whoever uploaded
-  // them — meepzo-be refuses `organization-file` with `for: user`.
+  // them — magnozy-be refuses `organization-file` with `for: user`.
   it('scopes an organization file to the organization', async () => {
     confirmsAs('UPLOADED');
 
@@ -478,7 +478,7 @@ describe('getUploadDownloadUrl', () => {
     expect(getMock).toHaveBeenCalledWith(expect.stringMatching(/\/uploads\/upl_1$/));
   });
 
-  it('answers null when meepzo-be issues no link', async () => {
+  it('answers null when magnozy-be issues no link', async () => {
     getMock.mockResolvedValue({ data: { id: 'upl_1', download_url: null } });
     await expect(getUploadDownloadUrl('upl_1')).resolves.toBeNull();
   });

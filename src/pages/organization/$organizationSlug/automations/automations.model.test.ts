@@ -112,7 +112,7 @@ describe('ideasFor', () => {
     ).toEqual(['default_reply', 'story_mention', 'ref_link']);
   });
 
-  it('suggests nothing when meepzo-be suggests nothing', () => {
+  it('suggests nothing when magnozy-be suggests nothing', () => {
     expect(ideasFor([])).toEqual([]);
   });
 });

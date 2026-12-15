@@ -322,7 +322,7 @@ export function AuthForm() {
       /*
        * No captcha here, by design: the provider (Google, GitHub, …) authenticates
        * the user itself, so a Turnstile challenge in front of the redirect only
-       * slowed the click down. meepzo-be does not gate `GET /auth/oauth/:provider`
+       * slowed the click down. magnozy-be does not gate `GET /auth/oauth/:provider`
        * on one either; the email flow keeps its captcha.
        */
       captureAnalyticsEvent(ANALYTICS_EVENTS.authOauthStarted, { provider });

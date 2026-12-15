@@ -1,5 +1,5 @@
 /**
- * The test selection's fixtures, checked by `pnpm agent-os:check` (meepzo-be's
+ * The test selection's fixtures, checked by `pnpm agent-os:check` (magnozy-be's
  * `selector-fixtures.check.ts`, on this repository's shape):
  *
  * - **One per page**, generated from `src/pages/`: for every route island (a folder with a

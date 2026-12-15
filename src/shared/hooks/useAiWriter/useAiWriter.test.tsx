@@ -29,7 +29,7 @@ describe('useAiWriter', () => {
     expect(first.result.current.available).toBe(true);
   });
 
-  it('hides every AI control once meepzo-be says the writer is off', async () => {
+  it('hides every AI control once magnozy-be says the writer is off', async () => {
     const { first, second } = setup();
     let text: string | null = 'unset';
     await act(async () => {

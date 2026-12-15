@@ -721,8 +721,8 @@ function PendingInvites({
   const { formatDate } = useLocaleFormat();
   const resend = useResendInvitation();
   const revoke = useRevokeInvitation();
-  // Each its own meepzo-be code: resending is `membership:update` (an expired link too —
-  // meepzo-be sends a fresh one), cancelling is `membership:delete`.
+  // Each its own magnozy-be code: resending is `membership:update` (an expired link too —
+  // magnozy-be sends a fresh one), cancelling is `membership:delete`.
   const canResend = useCan({ permission: 'membership:update' });
   const canCancel = useCan({
     permission: 'membership:delete',
@@ -730,7 +730,7 @@ function PendingInvites({
   });
   const [cancelling, setCancelling] = useState<Member | null>(null);
 
-  /** An expired link says so — a resend sends a fresh one (meepzo-be T11). */
+  /** An expired link says so — a resend sends a fresh one (magnozy-be T11). */
   const inviteExpiryText = (invitation: NonNullable<Member['invitation']>) =>
     isInvitationExpired(invitation)
       ? t(SETTINGS_KEYS.panels.members.inviteExpired)

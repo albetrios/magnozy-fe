@@ -54,7 +54,7 @@ export async function hideDevtools(page: Page): Promise<void> {
  * Every request goes through `page.request`, the app's own origin and its `/api` proxy, so the
  * refresh cookie lands in the browser context and a cold `page.goto` (a deep link) restores the
  * session. The page takes the token already scoped to the organization, so the guards meet a
- * provisioned owner. Skips when the live meepzo-be has team organizations turned off — there is
+ * provisioned owner. Skips when the live magnozy-be has team organizations turned off — there is
  * no organization to open then. `email` signs in a given address instead of a fresh one —
  * someone a spec has already invited elsewhere, say. `name` names the organization (a random
  * one otherwise) — a screenshot needs the same name every run.
@@ -74,7 +74,7 @@ export async function openNewOrganization(
   const { flags } = await probeLiveDeployment(page.request, accessToken);
   test.skip(
     !flags.teamOrganizations,
-    'team organizations are off on this meepzo-be (TEAM_ORGANIZATION_ENABLED=false)',
+    'team organizations are off on this magnozy-be (TEAM_ORGANIZATION_ENABLED=false)',
   );
   const { createStatus, org, teamToken } = await createTeamOrganization(
     page.request,

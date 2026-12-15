@@ -31,7 +31,7 @@ i18n.use(initReactI18next).init({
     // productDomain follows the namespace for the same reason: a hardcoded
     // `core.app` in 11 locales survived a rename because it was lowercase.
     // productWordmark is the name as the launch copy writes it in a sentence —
-    // lower case, like the drawn wordmark (`brand-wordmark.ts`): "meepzo replies".
+    // lower case, like the drawn wordmark (`brand-wordmark.ts`): "magnozy replies".
     defaultVariables: {
       productName: PRODUCT_NAME,
       productWordmark: PRODUCT_NAME.toLowerCase(),

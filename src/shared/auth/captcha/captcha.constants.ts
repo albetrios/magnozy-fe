@@ -1,4 +1,4 @@
-/** Header the meepzo-be Turnstile pre-handler reads (`CR-6`). */
+/** Header the magnozy-be Turnstile pre-handler reads (`CR-6`). */
 export const CAPTCHA_TOKEN_HEADER = 'X-Captcha-Token';
 
 /** Placeholder token from the dev captcha checkbox widget when Turnstile is disabled. */
@@ -21,5 +21,5 @@ export const CAPTCHA_CHALLENGE_WAIT_MS = 120_000;
  */
 export const TURNSTILE_DUMMY_TOKEN = 'XXXX.DUMMY.TOKEN.XXXX';
 
-/** Default bypass header name — must match meepzo-be `CAPTCHA_BYPASS_HEADER` in local/test. */
+/** Default bypass header name — must match magnozy-be `CAPTCHA_BYPASS_HEADER` in local/test. */
 export const DEFAULT_CAPTCHA_BYPASS_HEADER = 'X-Captcha-Bypass';

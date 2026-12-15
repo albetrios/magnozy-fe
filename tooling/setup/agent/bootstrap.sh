@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# The one cloud-agent setup script for meepzo-fe, as meepzo-be's bootstrap.sh is for the backend:
+# The one cloud-agent setup script for magnozy-fe, as magnozy-be's bootstrap.sh is for the backend:
 # install everything, then bring the app up — the dev server serving the app shell, left running.
 #
 #   bash tooling/setup/agent/bootstrap.sh                 # the session: setup → the dev server live
@@ -19,11 +19,11 @@
 # The Setup script's steps (--install-only): 1 Node, 2 Dependencies, 3 Environment, 4 Docker + the
 # SonarQube gate images, 5 the agent tools (inline). A cached Setup script must terminate, so it
 # starts no server; Docker is touched only here, never in a session, where a restart to apply the
-# registry mirror would take meepzo-be's Postgres and Redis down with it.
+# registry mirror would take magnozy-be's Postgres and Redis down with it.
 #
 # A lock (stack-lock.lib.sh, in $AGENT_STACK_DIR/frontend) keeps two bring-ups from racing; a
 # re-run is safe (a dev server already serving the app shell is kept). The logs sit in the
-# directory meepzo-be's bring-up uses ($AGENT_STACK_DIR, default /tmp/agent-stack):
+# directory magnozy-be's bring-up uses ($AGENT_STACK_DIR, default /tmp/agent-stack):
 # bootstrap-frontend.log (this script, when the hook launches it), frontend.log (Vite),
 # agent-tools-frontend.log and sonarqube-frontend.log.
 #
@@ -56,7 +56,7 @@ live=1
 cd "$(dirname "${BASH_SOURCE[0]}")/../../.." || exit 1
 readonly AGENT_DIR="tooling/setup/agent"
 readonly STACK_DIR="${AGENT_STACK_DIR:-/tmp/agent-stack}"
-# The lock's parent: meepzo-be's bring-up holds $STACK_DIR/lock, so this one is apart from it.
+# The lock's parent: magnozy-be's bring-up holds $STACK_DIR/lock, so this one is apart from it.
 readonly LOCK_PARENT="${STACK_DIR}/frontend"
 readonly STAMP_DIR="node_modules/.agent-stamps"
 readonly DEV_SERVER_PORT=5173
@@ -112,7 +112,7 @@ if [ "${live}" = 1 ]; then
   trap 'rm -f "${LOCK_PARENT}/lock/pid" "${LOCK_PARENT}/lock/boot_id"; rmdir "${LOCK_PARENT}/lock" 2>/dev/null' EXIT
 fi
 
-echo "meepzo-fe cloud bring-up — $(date -u '+%Y-%m-%d %H:%M:%SZ')$([ "${install_only}" = 1 ] && echo ' (install only)')"
+echo "magnozy-fe cloud bring-up — $(date -u '+%Y-%m-%d %H:%M:%SZ')$([ "${install_only}" = 1 ] && echo ' (install only)')"
 
 # 1) Node runtime ------------------------------------------------------------
 step "[1/${TOTAL}] Node runtime"
@@ -173,7 +173,7 @@ esac
 
 # 2) Dependencies (HARD GATE) ------------------------------------------------
 # Only when what it depends on changed since it last succeeded here (the cached Setup script, or an
-# earlier bring-up in this container): the hash of Node and the lockfile, as meepzo-be stamps its
+# earlier bring-up in this container): the hash of Node and the lockfile, as magnozy-be stamps its
 # own install.
 step "[2/${TOTAL}] Dependencies (pnpm install --frozen-lockfile)"
 hash_of() { "$@" 2>/dev/null | { sha256sum 2>/dev/null || shasum -a 256; } | cut -d' ' -f1; }
@@ -267,7 +267,7 @@ else
   start_detached agent-tools-frontend bash "${AGENT_DIR}/install-agent-tools.sh"
   agent_tools_note="installing in the background"
 fi
-# start-sonarqube.sh waits until meepzo-be's bring-up no longer holds its lock and Docker answers,
+# start-sonarqube.sh waits until magnozy-be's bring-up no longer holds its lock and Docker answers,
 # so SonarQube's two-minute boot never competes with the backend's migrations and seed, and the
 # first push finds the pre-push gate's server up instead of booting it.
 start_detached sonarqube-frontend bash "${AGENT_DIR}/start-sonarqube.sh"
@@ -276,4 +276,4 @@ echo "✓ dev server live in $(elapsed) — http://localhost:${DEV_SERVER_PORT}"
 echo "  Agent tools  ${agent_tools_note} (log: ${STACK_DIR}/agent-tools-frontend.log)"
 echo "  SonarQube    starting in the background for the pre-push gate (log: ${STACK_DIR}/sonarqube-frontend.log)"
 echo "  Logs         ${STACK_DIR}/{bootstrap-frontend,frontend}.log · stop Vite: pkill -s \"\$(cat ${STACK_DIR}/frontend.pid)\""
-echo "  Gates        pnpm health. E2E also needs meepzo-be on :3000."
+echo "  Gates        pnpm health. E2E also needs magnozy-be on :3000."

@@ -12,7 +12,7 @@ export const ONBOARDING_STEPS = ['connect', 'workspace', 'goal', 'first'] as con
 /** One step of the onboarding flow, in order. */
 export type OnboardingStep = (typeof ONBOARDING_STEPS)[number];
 
-/** The four goals the goal step offers; meepzo-be stores the same values on `PATCH /users/me`. */
+/** The four goals the goal step offers; magnozy-be stores the same values on `PATCH /users/me`. */
 export const ONBOARDING_GOALS = ['comments', 'email', 'sell', 'support'] as const;
 
 /** A goal the user can pick on the onboarding goal step. */
@@ -20,7 +20,7 @@ export type OnboardingGoal = (typeof ONBOARDING_GOALS)[number];
 
 /** The Instagram account the connect step added (none when it was skipped). */
 export interface OnboardingConnection {
-  /** meepzo-be's channel account id (`cha_…`), when the pick answered one. */
+  /** magnozy-be's channel account id (`cha_…`), when the pick answered one. */
   channelAccountId: string | null;
   /** "@handle" as shown. */
   handle: string;

@@ -1,11 +1,11 @@
 ---
 name: fe-pwa-manifest
-description: PWA web manifest, app icon, and install-surface sync for meepzo-fe. Use when changing manifest.webmanifest, app-icon.svg, theme_color, PWA icons, favicon, or APP_MANIFEST_* constants.
+description: PWA web manifest, app icon, and install-surface sync for magnozy-fe. Use when changing manifest.webmanifest, app-icon.svg, theme_color, PWA icons, favicon, or APP_MANIFEST_* constants.
 trigger: src/core/config/app-manifest.ts, public/manifest.webmanifest, public/app-icon.svg
 triggerNote: The PWA install surface
 ---
 
-# PWA manifest and app icon (meepzo-fe)
+# PWA manifest and app icon (magnozy-fe)
 
 Use when touching **install metadata**, **browser chrome colors**, **favicon**, or
 **PWA icons**. Keeps `public/manifest.webmanifest` aligned with the default theme

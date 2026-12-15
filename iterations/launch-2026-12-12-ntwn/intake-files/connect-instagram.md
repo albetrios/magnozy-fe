@@ -1,7 +1,7 @@
 # Screen: Connect Instagram
 
 - Route: ORG/connect (sheet over the current page; ORG = /organization/:organizationSlug). Meta's OAuth callback returns to ORG/connect?stage=back (assumed).
-- Purpose: Connect one or more Instagram professional accounts to the workspace through Meta's login, then choose which shared accounts meepzo may answer for.
+- Purpose: Connect one or more Instagram professional accounts to the workspace through Meta's login, then choose which shared accounts magnozy may answer for.
 - Entry points: Identity menu "Connect an account" / "Connected accounts" › add; "Fix" on an account that needs reconnecting; Settings › Connected accounts; builder/list prompts when no account is connected; inline inside Onboarding step 1.
 - Exit points: Done → stays on the underlying page. "Build its first automation" / "Start with {handle}" / "Open" → ORG/automations with that account selected. Close/Esc → underlying page.
 - Access: Owner and Admin only (`isAdmin`). Editor/Viewer see a locked item in the identity menu; clicking shows toast "Only owners and admins can connect accounts in {workspace}. Ask one of them." Direct URL for Editor/Viewer → /organization/:organizationSlug/forbidden (assumed).
@@ -15,7 +15,7 @@
 | Backdrop | Dim layer | Fixed inset 0, z-index 70, rgba(20,12,40,.52), backdrop blur 4px, `fw-fade` 200ms; click closes when closable | Same | Not closable while redirecting or in "back" stage |
 | Sheet (`role="dialog"`, aria-modal, aria-label "Connect Instagram") | Grab handle, close button, stage content (vertically centred) | Bottom sheet anchored to the bottom centre: width 100%, max-width 560px, min-height min(620px, 88dvh), max-height 88dvh, radius 28px 28px 0 0, padding 44px 28px (28px + safe area), shadow 0 −24px 70px rgba(20,12,40,.34), slides up 340ms cubic-bezier(.2,.8,.2,1); scrolls inside | Full-screen sheet: height 100dvh, no max-width, padding 44px 18px (20px + safe area) | Grab handle 42×4px, radius 3px, var(--faint) 50%, top 9px |
 | Close button | Lucide `x` | Absolute top 18px right 18px, 40×40, border 1px var(--line), radius 12px, var(--muted); tooltip "Close" | 44×44 | Shown only when closable (intro, choose, done, error) |
-| Full-page redirect stage | Instagram/Meta simulated page | Fixed inset 0, z-index 70, `role="dialog"`, bg radial var(--pri-soft) + var(--paper), content max-width 620px, card max-width 460px | Same, full width minus 40px | In production this is Meta's own page; meepzo only redirects |
+| Full-page redirect stage | Instagram/Meta simulated page | Fixed inset 0, z-index 70, `role="dialog"`, bg radial var(--pri-soft) + var(--paper), content max-width 620px, card max-width 460px | Same, full width minus 40px | In production this is Meta's own page; magnozy only redirects |
 
 ## Data display
 
@@ -41,19 +41,19 @@ Row states: ready = bg var(--card), border 1.5px solid var(--line), reason "Read
 | 1 | Continue to Meta | CTA | "Continue to Meta" (Instagram glyph in white 24px tile) | — | "You'll go to Meta, tick the accounts you want, and come straight back." | — | n/a |
 | 2 | Different login | link | "Use a different Facebook or Instagram login" | — | Toast "Meta will ask you to log in first, so you can use a different Facebook or Instagram login", then continues | — | — |
 
-Intro anatomy: header tile 52×52 (white, 1.5px var(--hard) border, rotate −6deg) + kicker "Connect Instagram" + h2 "Add another Instagram account" + lead ("Connect the Instagram accounts you want meepzo to answer for. It takes about a minute." when none shared before; "Share more accounts from Meta, or pick one you shared before." otherwise) → box with plus tile + title ("Share accounts from Meta" / "Share more accounts from Meta") + line + (first time only) permissions list "Meta will ask you to let meepzo": "See the Instagram accounts in this portfolio" / "Read and reply to messages and story replies" / "Read and reply to comments on your posts" + CTA → footer link + count "{n} accounts connected · no limit on your plan" (DM Mono) → note "Nothing is posted or sent until you switch an automation on."
+Intro anatomy: header tile 52×52 (white, 1.5px var(--hard) border, rotate −6deg) + kicker "Connect Instagram" + h2 "Add another Instagram account" + lead ("Connect the Instagram accounts you want magnozy to answer for. It takes about a minute." when none shared before; "Share more accounts from Meta, or pick one you shared before." otherwise) → box with plus tile + title ("Share accounts from Meta" / "Share more accounts from Meta") + line + (first time only) permissions list "Meta will ask you to let magnozy": "See the Instagram accounts in this portfolio" / "Read and reply to messages and story replies" / "Read and reply to comments on your posts" + CTA → footer link + count "{n} accounts connected · no limit on your plan" (DM Mono) → note "Nothing is posted or sent until you switch an automation on."
 
 ### Choose stage
 
 | Order | Field | Type | Label | Placeholder | Help | Required | Validation |
 | ----- | ----- | ---- | ----- | ----------- | ---- | -------- | ---------- |
 | 1 | Select all / none | link | "Select all" / "Select none" (shown when > 1 pickable) | — | — | — | — |
-| 2 | accounts[] | checkbox rows (group aria-label "Instagram accounts shared with meepzo") | handle | — | "Add up to 10 at a time. Add more anytime, no new Meta login." | ≥ 1 | Default: every pickable row ticked. > 10 ticked → note "You ticked {n}. The first 10 are added now. Add the other {n−10} right after, no new Meta login." Only first 10 are added; the rest listed as "Over 10 at a time. Add it next" |
+| 2 | accounts[] | checkbox rows (group aria-label "Instagram accounts shared with magnozy") | handle | — | "Add up to 10 at a time. Add more anytime, no new Meta login." | ≥ 1 | Default: every pickable row ticked. > 10 ticked → note "You ticked {n}. The first 10 are added now. Add the other {n−10} right after, no new Meta login." Only first 10 are added; the rest listed as "Over 10 at a time. Add it next" |
 | 3 | Add | CTA (sticky footer) | "Add {n} account(s)" (max 10) / "Add accounts" when 0 | — | Summary left: "{n} selected" / "None selected" / "Nothing to connect yet" | — | Disabled look at 0 (opacity .45, not-allowed, no shadow, aria-disabled) |
 | 4 | Back | quiet link | "Back" (or "Cancel" for early-shared list) | — | — | — | Returns to intro |
 | 5 | Share more on Meta | link | "Share more on Meta" | — | — | — | Re-opens Meta |
 
-Choose header: kicker "Back from Instagram" (or "Instagram accounts") with Instagram glyph; h2 "Choose accounts" (or "Pick from accounts you already shared"); count line "Instagram shared **{n} accounts** with meepzo · **{k} ready to add**" ("none ready to add" in ink). Permissions summary (when shared > 0): "Connected to {business}", "What meepzo can do": ✓ "Read your profile and posts", ✓ "Reply to comments", ✓ "Send and read messages", optional "Follower and post numbers" (✓ when insights allowed, else empty dot).
+Choose header: kicker "Back from Instagram" (or "Instagram accounts") with Instagram glyph; h2 "Choose accounts" (or "Pick from accounts you already shared"); count line "Instagram shared **{n} accounts** with magnozy · **{k} ready to add**" ("none ready to add" in ink). Permissions summary (when shared > 0): "Connected to {business}", "What magnozy can do": ✓ "Read your profile and posts", ✓ "Reply to comments", ✓ "Send and read messages", optional "Follower and post numbers" (✓ when insights allowed, else empty dot).
 Empty: nothing shared → "No Instagram accounts were shared" / "Meta sent you back without an Instagram account. It is usually one of these:" 1 **It's a Personal account.** Switch it to Professional in Instagram: Settings, Account type and tools. 2 **It's in a different business.** Pick that business portfolio on Meta's screen. 3 **It wasn't ticked on Meta's screen.** Tick it there next time. CTA "Try again". All shared already present → "Nothing new to add" / "Every account you shared is already in a workspace, or no longer shared. Share more on Meta to add another." CTA "Share more on Meta".
 
 - Error display: dedicated error stage (below).
@@ -93,7 +93,7 @@ Empty: nothing shared → "No Instagram accounts were shared" / "Meta sent you b
   - Several shared → choose.
   - Reconnect of an existing business → done "Reconnected {business}" / "{n} accounts are working again."
   - Meta cancelled → error `cancel`; no professional account → `noacct`; messages permission off → `msgs`; required permission off → `perm`; login > 10 min → `expired`; the only account belongs to another workspace → `oneelse` (retry label "Try another account"); all already connected → `nonew`.
-  - Opened in another browser → page "Instagram said yes. Choose accounts in meepzo." then choose.
+  - Opened in another browser → page "Instagram said yes. Choose accounts in magnozy." then choose.
 - Progress indicator: back-stage checklist (states wait = dashed circle / active = spinner / done = green check). Meta page steps "Step N of 3" with dots (active 14×6, others 6×6).
 - Navigation: Back / Cancel / Close as above; not skippable.
 - Per-step validation: Add needs ≥ 1 ticked.
@@ -109,10 +109,10 @@ Empty: nothing shared → "No Instagram accounts were shared" / "Meta sent you b
 | error cancel | "Back from Instagram" / "You came back without connecting" / "You left Instagram before tapping Allow, so nothing was added. Try again?" Fix: Tap Try again · Log in on Instagram · Tap Allow on the last screen |
 | error noacct | "No account found" / "No Instagram professional account in that portfolio" / "You came back from Instagram, but Nora Side Projects has no Instagram professional account, so there was nothing to connect." Fix: In Instagram, switch the account to a professional account (Creator or Business) · In Meta Business settings, add that account to the business portfolio · Come back here and tap Try again |
 | error expired | "Timed out" / "That login ran out of time" / "Instagram only holds a login open for 10 minutes, so when you came back nothing was connected." Fix: Tap Try again · Finish the Instagram steps in one go |
-| error perm | "Permission missing" / "meepzo needs these to work: Reply to comments" / "You came back from Meta with Reply to comments switched off, so nothing was connected." Fix: Tap Try again · On Meta's screen, leave every required permission switched on · Tap Allow |
+| error perm | "Permission missing" / "magnozy needs these to work: Reply to comments" / "You came back from Meta with Reply to comments switched off, so nothing was connected." Fix: Tap Try again · On Meta's screen, leave every required permission switched on · Tap Allow |
 | error oneelse | "Already connected" / "@nora.atelier is connected in another workspace. Disconnect it there first." / "Meta shared one account, and it already answers in Studio Collective. An account answers in one workspace at a time." Fix: Open Studio Collective and disconnect @nora.atelier there · Or tap Try another account and share a different one on Meta |
-| error nonew | "Nothing new" / "Every account is already connected" / "You came back from Instagram, but all the accounts in this portfolio are already in meepzo." Fix: Add the account to your business portfolio in Meta Business settings · Come back here and tap Try again |
-| error msgs | "Permission missing" / "meepzo can't reply without message access" / "You came back from Instagram with Allow access to messages switched off, so nothing was connected." Fix: Tap Try again · On Instagram's last screen, leave Allow access to messages switched on · Tap Allow |
+| error nonew | "Nothing new" / "Every account is already connected" / "You came back from Instagram, but all the accounts in this portfolio are already in magnozy." Fix: Add the account to your business portfolio in Meta Business settings · Come back here and tap Try again |
+| error msgs | "Permission missing" / "magnozy can't reply without message access" / "You came back from Instagram with Allow access to messages switched off, so nothing was connected." Fix: Tap Try again · On Instagram's last screen, leave Allow access to messages switched on · Tap Allow |
 | error footer | "How to fix it" heading; buttons "Try again" (or "Try another account") · "Back to accounts" ("Back" in onboarding); note "Nothing was changed on your Instagram accounts." |
 
 Error tile: 52×52 radius 17px var(--blush) rotate −5deg (Lucide `triangle-alert`). Error container `role="alert"`.

@@ -81,7 +81,7 @@ describe('deploy env sync policy', () => {
   });
 
   it('deployed and preview builds receive the organization mode', () => {
-    // meepzo-be serves no deployment flags, so these two decide the mode; a build without them
+    // magnozy-be serves no deployment flags, so these two decide the mode; a build without them
     // falls back to both kinds (hybrid) whatever the backend runs.
     const config = JSON.parse(
       readFileSync(join(process.cwd(), 'tooling/setup/setup.config.json'), 'utf8'),

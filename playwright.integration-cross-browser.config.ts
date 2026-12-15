@@ -2,7 +2,7 @@ import { defineConfig, devices } from '@playwright/test';
 
 /**
  * Live FE ↔ BE integration across Chromium, Firefox, and WebKit.
- * Requires meepzo-be on :3000, DATABASE_URL for email-code flows, and the same
+ * Requires magnozy-be on :3000, DATABASE_URL for email-code flows, and the same
  * webServer as `playwright.config.ts` (dev locally, preview in CI).
  *
  *   DATABASE_URL=postgresql://… pnpm test:e2e:integration:cross-browser

@@ -4,11 +4,11 @@ import type { ApiData } from '@/core/http/api.ts';
 import { wireSchema } from '@/core/http/wire-schema.ts';
 
 /**
- * meepzo-be's AI writer (`POST /app/ai/suggestions`, `POST /app/ai/broadcast-message`,
+ * magnozy-be's AI writer (`POST /app/ai/suggestions`, `POST /app/ai/broadcast-message`,
  * ai-writer.dto.ts). Checked against the OpenAPI types at compile time (`wireSchema`).
  */
 
-/** What the automation builder's AI buttons write (meepzo-be `AI_WRITER_TARGETS`). */
+/** What the automation builder's AI buttons write (magnozy-be `AI_WRITER_TARGETS`). */
 export type AiWriterTarget =
   'keywords' | 'replies' | 'hello' | 'follow' | 'message' | 'tags';
 

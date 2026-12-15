@@ -11,7 +11,7 @@
  */
 
 /** User-visible product name — document titles, PWA manifest, layout brand. */
-export const PRODUCT_NAME = 'Meepzo';
+export const PRODUCT_NAME = 'Magnozy';
 
 /** One-line product description — `<meta name="description">` and the manifest. */
 export const PRODUCT_DESCRIPTION = 'One workspace for your team — members, roles, billing and notifications in one app.';
@@ -28,4 +28,4 @@ export const PRODUCT_BACKGROUND_COLOR = '#ffffff';
  * Derive these — never hardcode `'core-…'`, or a renamed product ships the
  * previous brand in devtools and in downloaded files.
  */
-export const PRODUCT_NAMESPACE = 'meepzo';
+export const PRODUCT_NAMESPACE = 'magnozy';

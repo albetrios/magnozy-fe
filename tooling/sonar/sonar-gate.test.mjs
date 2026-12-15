@@ -6,7 +6,7 @@ import { formatFindings } from './sonar-gate.mjs';
 // rule, file and line. It used to print only the hotspot count, so a push stopped on "1 security
 // hotspot(s) to review" with nothing to say which one.
 
-const dashboard = 'http://localhost:9001/dashboard?id=meepzo-fe';
+const dashboard = 'http://localhost:9001/dashboard?id=magnozy-fe';
 
 describe('sonar gate report', () => {
   it('lists each hotspot with its rule, file and line', () => {
@@ -15,14 +15,14 @@ describe('sonar gate report', () => {
       hotspots: [
         {
           ruleKey: 'javascript:S5852',
-          component: 'meepzo-fe:src/lib/parse.ts',
+          component: 'magnozy-fe:src/lib/parse.ts',
           line: 42,
           message: 'Make sure the regex used here cannot lead to denial of service.',
           vulnerabilityProbability: 'MEDIUM',
         },
         {
           ruleKey: 'javascript:S4790',
-          component: 'meepzo-fe:src/lib/hash.ts',
+          component: 'magnozy-fe:src/lib/hash.ts',
           message:
             'Make sure this weak hash algorithm is not used in a sensitive context.',
         },
@@ -43,7 +43,7 @@ describe('sonar gate report', () => {
         {
           rule: 'typescript:S1854',
           severity: 'MAJOR',
-          component: 'meepzo-fe:src/app/main.ts',
+          component: 'magnozy-fe:src/app/main.ts',
           line: 7,
           message: 'Remove this useless assignment.',
         },
@@ -59,7 +59,7 @@ describe('sonar gate report', () => {
   it('counts what it does not list', () => {
     const hotspots = Array.from({ length: 53 }, (_, index) => ({
       ruleKey: 'javascript:S2245',
-      component: `meepzo-fe:src/file-${String(index)}.ts`,
+      component: `magnozy-fe:src/file-${String(index)}.ts`,
       line: 1,
       message: 'pseudorandom',
     }));

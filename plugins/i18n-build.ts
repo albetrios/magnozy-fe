@@ -11,8 +11,8 @@ import {
 } from '../src/lib/i18n/build-config.ts';
 import { I18N_NAMESPACES, type I18nNamespace } from '../src/lib/i18n/namespaces.ts';
 
-const VIRTUAL_ID = '\0virtual:meepzo-fe-i18n-resources';
-const NAMESPACE_PREFIX = '\0virtual:meepzo-fe-i18n-namespace/';
+const VIRTUAL_ID = '\0virtual:magnozy-fe-i18n-resources';
+const NAMESPACE_PREFIX = '\0virtual:magnozy-fe-i18n-namespace/';
 const RESOURCES_ENTRY = '@/lib/i18n/i18n-resources.ts';
 const MULTI_RESOURCES = resolve(process.cwd(), 'src/lib/i18n/i18n-resources.multi.ts');
 
@@ -134,7 +134,7 @@ export function i18nBuild(options: I18nBuildPluginOptions = {}): Plugin {
   const uiLocale = uiLocaleFromBcp47(bcp47);
 
   return {
-    name: 'meepzo-fe-i18n-build',
+    name: 'magnozy-fe-i18n-build',
     config() {
       return {
         define: {

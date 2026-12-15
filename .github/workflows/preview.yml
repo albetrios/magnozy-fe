@@ -65,7 +65,7 @@ jobs:
     env:
       # vars.* is readable in a step `if:`, but one flag keeps the gates below alike.
       HAS_PREVIEW_CONFIG: ${{ vars.PREVIEW_VITE_API_BASE_URL != '' }}
-      # The hosted-deploy marker (meepzo-be's A-4): a preview is a hosted deploy, so
+      # The hosted-deploy marker (magnozy-be's A-4): a preview is a hosted deploy, so
       # validate:client-env refuses every test-only switch for this build.
       HOSTED_DEPLOYMENT: 'true'
     steps:

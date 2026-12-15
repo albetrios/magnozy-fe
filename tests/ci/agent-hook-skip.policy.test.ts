@@ -11,7 +11,7 @@ import {
 
 // Agents never skip the git hooks: fe-guardrails.mjs (Claude PreToolUse) and fe-cursor-shell-guard.mjs
 // (Cursor beforeShellExecution) deny `--no-verify` on commit or push, `git commit -n` and
-// HUSKY=0. The same cases as meepzo-be's agent-os/evals/guard-eval.ts.
+// HUSKY=0. The same cases as magnozy-be's agent-os/evals/guard-eval.ts.
 
 const HOOKS = join(process.cwd(), 'agent-os', 'hooks');
 

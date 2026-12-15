@@ -72,7 +72,7 @@ describe('AutomationsHome', () => {
     expect(await screen.findByTestId('automations-row-aut_1')).toBeInTheDocument();
   });
 
-  it('offers the ways to start meepzo-be suggests', async () => {
+  it('offers the ways to start magnozy-be suggests', async () => {
     renderWithProviders(
       <AutomationsHome
         account={{

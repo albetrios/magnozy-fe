@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /**
- * The live CSP and HSTS check of a Netlify deploy, from outside (meepzo-be's
+ * The live CSP and HSTS check of a Netlify deploy, from outside (magnozy-be's
  * `pnpm ops:probe-live-api`, on this repository's surface): the headers the deployed site actually
  * serves on `/` and `/login`, not the ones the build meant to write. Runs after every deploy
  * (reusable-netlify-deploy.yml, preview-deploy.yml); a finding fails the step

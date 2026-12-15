@@ -1,7 +1,7 @@
-# Runbook: environment variables (meepzo-fe)
+# Runbook: environment variables (magnozy-fe)
 
 Canonical reference for every workflow that touches environment variables in
-**meepzo-fe** — local bootstrap, Netlify/GitHub sync, adding keys, and troubleshooting.
+**magnozy-fe** — local bootstrap, Netlify/GitHub sync, adding keys, and troubleshooting.
 
 Related: [`docs/integrations/credentials-and-env.md`](../../integrations/credentials-and-env.md),
 [`docs/reference/frontend-platform.md`](../../reference/frontend-platform.md).
@@ -64,7 +64,7 @@ loads in every mode, so the mode decides whether a deploy-env file lands on top 
 | `pnpm dev`                                 | `dev-server` | `.env.local` only — no file is named after this mode                                                                                 |
 | `pnpm build` in a terminal                 | `production` | asks which environment, listing every `.env.local` / `.env.development` / `.env.production` present; reads the chosen file **alone** |
 | `pnpm build --env <environment>`           | `production` | `.env.<environment>` alone, no question (`BUILD_ENVIRONMENT=<environment>` from the shell does the same)                             |
-| `pnpm build` in a pipe, a script or a hook | `production` | not asked: `.env.local` alone — the `local` default, as in meepzo-be                                                                 |
+| `pnpm build` in a pipe, a script or a hook | `production` | not asked: `.env.local` alone — the `local` default, as in magnozy-be                                                                |
 | `pnpm build` in CI (no `.env.local`)       | `production` | Vite's own files, unchanged: the deploy's materialized `.env.production.local`                                                       |
 | `pnpm test` (Vitest)                       | `test`       | none — `envDir` is the empty `tooling/test/empty-env/`                                                                               |
 
@@ -91,12 +91,12 @@ key by key. A build therefore reads **one** env file (`plugins/build-environment
 `tests/ci/build-environment.policy.test.ts`): in a terminal, `pnpm build` (`tooling/ci/build.mjs`)
 asks which environment whenever an env file is present and passes the answer as
 `BUILD_ENVIRONMENT`; when nothing chose one — a pipe, a script, `pnpm health`, the pre-push hook —
-it reads `.env.local`, the same `local` default meepzo-be takes for an unset `NODE_ENV`. A shell
+it reads `.env.local`, the same `local` default magnozy-be takes for an unset `NODE_ENV`. A shell
 variable still beats the file. Only where there is no `.env.local` (CI, deploys) do Vite's own
 files load, exactly as before. `pnpm build:bundle` is the bare chain (`tsc -b`, `vite build`,
 `strip-sourcemaps`) for callers that must never stop to ask.
 
-One deliberate difference from meepzo-be: meepzo-be lays `.env.local` over a deploy
+One deliberate difference from magnozy-be: magnozy-be lays `.env.local` over a deploy
 environment's file as a machine-local override (safe there — `.env.local` never exists in a
 deployed container). A FE build bakes its env into the bundle that ships, so a chosen
 environment's file is read alone and `.env.local` never rides along.
@@ -106,7 +106,7 @@ because an env file holds `SENTRY_AUTH_TOKEN` ([sentry-sourcemaps.md](../../inte
 
 **Not env:** live session and organization context from **`GET /auth/me/context`**.
 
-**Also not fetched at boot:** login auth surface (OAuth buttons, email OTP, passkey). Set matching `VITE_AUTH_*` on meepzo-fe and credential env on meepzo-be — no `GET /auth/oauth/providers`.
+**Also not fetched at boot:** login auth surface (OAuth buttons, email OTP, passkey). Set matching `VITE_AUTH_*` on magnozy-fe and credential env on magnozy-be — no `GET /auth/oauth/providers`.
 
 ### Local-only keys and what a deploy refuses
 
@@ -206,9 +206,9 @@ build's env file. A deployed `config.js` may override it as `SUPPORT_EMAIL`.
 
 ### Deployment mode (`VITE_PERSONAL_ORGANIZATIONS`, `VITE_TEAM_ORGANIZATIONS`)
 
-Tri-state (`true` / `false` / unset). meepzo-be serves no deployment flags, so these decide the
+Tri-state (`true` / `false` / unset). magnozy-be serves no deployment flags, so these decide the
 mode; unset, the client assumes both kinds (hybrid). Set them to match the backend's
-`PERSONAL_ORGANIZATION_ENABLED` / `TEAM_ORGANIZATION_ENABLED` — Meepzo is team-only:
+`PERSONAL_ORGANIZATION_ENABLED` / `TEAM_ORGANIZATION_ENABLED` — Magnozy is team-only:
 
 - `VITE_PERSONAL_ORGANIZATIONS=false`
 - `VITE_TEAM_ORGANIZATIONS=true`
@@ -238,7 +238,7 @@ declares the permitted value set per key per environment. `pnpm validate:client-
 out of range — e.g. `VITE_DEBUG_LOGGING=true` in production is rejected. Development permits
 either boolean (typos still rejected) for a build on a developer's machine.
 
-**Hosted deploys refuse every test-only switch** (meepzo-be's A-4). The workflows that build a
+**Hosted deploys refuse every test-only switch** (magnozy-be's A-4). The workflows that build a
 hosted bundle — `reusable-netlify-deploy.yml` (development and production) and the PR preview build
 (`preview.yml`) — set `HOSTED_DEPLOYMENT=true`, and with it `pnpm validate:client-env` refuses
 `VITE_TEST_MODE`, `VITE_E2E_HOOKS`, `VITE_DEVTOOLS` and `VITE_DEBUG_LOGGING` on, whatever the
@@ -254,7 +254,7 @@ test-runner env is injected by Vite plugins via `test.env` —
 
 ## 3. Build-time deploy (GitHub Actions → Netlify)
 
-meepzo-fe **builds in GitHub Actions**, not on Netlify. All `VITE_*` values are
+magnozy-fe **builds in GitHub Actions**, not on Netlify. All `VITE_*` values are
 **baked into the bundle at build time** from GitHub Environment Secrets/Variables
 (via `pnpm github:sync` → `.env.<environment>` → GHA workflow env).
 
@@ -293,7 +293,7 @@ Follow **`agent-os/skills/fe-env-schema-add/SKILL.md`** end-to-end:
 | Symptom                                             | Check                                                                                                                                                                                |
 | --------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
 | OAuth button missing                                | `VITE_AUTH_OAUTH_<PROVIDER>` not `false`; no backend provider fetch                                                                                                                  |
-| OAuth click fails                                   | meepzo-be may lack provider credentials — fix both sides                                                                                                                             |
+| OAuth click fails                                   | magnozy-be may lack provider credentials — fix both sides                                                                                                                            |
 | Module route 404                                    | Key in `VITE_DISABLED_MODULES` or manifest `module` mismatch                                                                                                                         |
 | Production boot error on CAPTCHA                    | Set `VITE_TURNSTILE_SITE_KEY` or `VITE_CAPTCHA_DISABLED=true`                                                                                                                        |
 | `validate:client-env` warns on `CSP_REPORT_URI`     | Expected with no CSP collector. Set it to start the violation stream the [Trusted Types runbook](./csp-trusted-types-production.md) needs, or leave it — `warn` never fails the gate |

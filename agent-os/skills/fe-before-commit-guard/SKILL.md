@@ -19,7 +19,7 @@ The pre-commit hook (`.husky/pre-commit`) is a one-liner: it runs
 `./tooling/validate/before-commit-guard.sh`, which owns **all** labeled steps
 under `set -e` — so any failing step reliably blocks the commit (the previous
 split hook/script layout let a mid-hook failure fall through). Same pattern as
-meepzo-be's `pnpm guard:pre-commit` runner.
+magnozy-be's `pnpm guard:pre-commit` runner.
 
 ### Inside before-commit-guard.sh (steps 1–10)
 
@@ -38,7 +38,7 @@ cache (about 60 s).
 4. **validate:vite-env** — env/mode-sniffing gate: no `import.meta.env.DEV/PROD/MODE` or `platformConfig.environment === '<name>'` / `.MODE ===` outside the config-kernel allowlist. Behavior must be driven by named `platformConfig` flags.
 5. **type-check** — `tsc --noEmit --incremental` for the full project (only what changed since the last run is rechecked).
 6. **validate:lockfile** — _only when the commit stages `package.json`, `pnpm-lock.yaml` or `pnpm-workspace.yaml`_ — runs `pnpm install --frozen-lockfile` (the exact check CI runs) to prove the lockfile is in sync. Catches a dependency or `overrides` change that forgot to regenerate the lockfile before it can reach main.
-7. **Gitleaks** — `gitleaks protect --staged --redact --verbose --config .gitleaks.toml` secret/API-key scan (meepzo-be's flags, exactly; `--redact` keeps a found secret out of the log). Mandatory: without gitleaks the commit fails through the shared tool check (`tooling/ci/require-tool.mjs`), which names the installer — `bash tooling/setup/agent/install-gitleaks.sh`, the pinned version from `tooling/setup/agent/tool-versions.sh` (on macOS it says `brew install gitleaks`).
+7. **Gitleaks** — `gitleaks protect --staged --redact --verbose --config .gitleaks.toml` secret/API-key scan (magnozy-be's flags, exactly; `--redact` keeps a found secret out of the log). Mandatory: without gitleaks the commit fails through the shared tool check (`tooling/ci/require-tool.mjs`), which names the installer — `bash tooling/setup/agent/install-gitleaks.sh`, the pinned version from `tooling/setup/agent/tool-versions.sh` (on macOS it says `brew install gitleaks`).
 8. **Secret and state files guard** — reject committing a gitignored file that holds secrets or machine state: any `.env*` except `.env.example`, `.sentryclirc` (the Sentry CLI token), `tests/e2e/.e2e-auth-headers.json` and `.netlify/state.json`. The one list is `tooling/validate/never-committed.mjs`, which the pr-governance CI guard reads too (pinned by `never-committed.test.mjs`).
 9. **Merge conflict markers** — reject staged files containing `<<<<<<< ` / `>>>>>>> ` / bare `=======` lines (anchored so doc banner lines pass).
 10. **Large staged files** — reject staged blobs > 3MB, measured with `git cat-file -s :<path>` (the staged content, not the working tree — rename/partial-stage safe). `iterations/` is exempt: it holds design-tool exports, and a prototype bundle routinely exceeds 3MB. Lives in `tooling/validate/large-staged-files.sh`, pinned by `large-staged-files.test.mjs`.

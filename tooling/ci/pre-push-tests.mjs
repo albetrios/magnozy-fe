@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 /**
  * `pnpm test:pre-push [--base <ref>]` — the Vitest run `.husky/pre-push` makes for the pushed
- * commits (meepzo-be's `tooling/vitest/pre-push-tests.ts`, on this repository's shape).
+ * commits (magnozy-be's `tooling/vitest/pre-push-tests.ts`, on this repository's shape).
  *
  * The test files `pnpm test:select` picks for the pushed changes, always-run files included, in one
  * Vitest process. A change on the escalation list (dependencies, configs, plugins, locales, the

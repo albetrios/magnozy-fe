@@ -51,7 +51,7 @@ describe('mfa-api', () => {
   });
 
   it('disables by listing enrolled methods and deleting each by id', async () => {
-    // meepzo-be has no collection DELETE — each method is removed by id.
+    // magnozy-be has no collection DELETE — each method is removed by id.
     getMock.mockResolvedValue({ data: [{ id: 'mfa_1' }, { id: 'mfa_2' }] });
     deleteMock.mockResolvedValue({ data: null });
     await disableMfa();

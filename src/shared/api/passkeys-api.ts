@@ -9,7 +9,7 @@ import { type Passkey, passkeySchema } from './passkey-contracts.ts';
 
 const WEBAUTHN_API = `${API_BASE_PATH}/auth/me/webauthn`;
 
-/** One row of `GET /auth/me/webauthn/credentials` (meepzo-be `serializeWebauthnCredential`). */
+/** One row of `GET /auth/me/webauthn/credentials` (magnozy-be `serializeWebauthnCredential`). */
 const credentialWireSchema = z.object({
   id: z.string(),
   /** The owner's name for it, or the server's default from the browser text (PK1/PK2). */
@@ -124,7 +124,7 @@ export async function listPasskeys(): Promise<Passkey[]> {
  * Resolves once the server has stored the credential; the caller refetches the
  * list for the row itself (verify answers only `{ verified, credential_id }`).
  * An optional `name` (1–100 characters after trimming) names the passkey;
- * without it meepzo-be names it from the browser text.
+ * without it magnozy-be names it from the browser text.
  */
 export async function registerPasskey(name?: string): Promise<void> {
   const optionsRes = await apiClient.post<unknown>(

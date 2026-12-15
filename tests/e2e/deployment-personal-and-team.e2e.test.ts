@@ -65,7 +65,7 @@ test.describe('deployment — personal-and-team', () => {
   test('user can create a TEAM organization alongside the personal workspace', async () => {
     const { accessToken } = await createSessionViaEmailCode(api);
     // The personal workspace is named by me/context; the organizations list is the team chooser,
-    // which meepzo-be never puts the personal organization in.
+    // which magnozy-be never puts the personal organization in.
     const personal = await fetchMeContextWire(api, accessToken);
     expect(personal.user.personal_organization_id).toBeTruthy();
     const before = await fetchMyOrganizationsWire(api, accessToken);

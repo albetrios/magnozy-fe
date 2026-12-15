@@ -72,11 +72,11 @@ function keywordsOf(name: string): string[] {
 
 /**
  * The row summary of one automation. The followers gained are the row's own
- * `followers_count` (meepzo-be B9).
+ * `followers_count` (magnozy-be B9).
  *
  * REPLACE_WITH_API: GET /api/v1/app/automations — the list rows carry no keywords, first
  * message, first button or flow message count yet (D111; B9 added only the all-time
- * `followers_count` and `messages_count`). Until meepzo-be adds `summary: { keywords,
+ * `followers_count` and `messages_count`). Until magnozy-be adds `summary: { keywords,
  * first_message, first_button_title, message_count }` to each row, this derives a stable
  * sample from the row's id and name. Drafts without a message say so.
  */

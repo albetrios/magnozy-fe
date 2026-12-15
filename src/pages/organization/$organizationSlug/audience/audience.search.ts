@@ -5,7 +5,7 @@ import { z } from 'zod';
  * module on the first paint, and importing the list from there brought that whole module
  * into the entry chunk with it.
  */
-/** The list's sort choices (meepzo-be `CONTACT_SORT_FIELDS`). */
+/** The list's sort choices (magnozy-be `CONTACT_SORT_FIELDS`). */
 const AUDIENCE_SORTS = ['recent', 'newest', 'username'] as const;
 
 /** One sort. */

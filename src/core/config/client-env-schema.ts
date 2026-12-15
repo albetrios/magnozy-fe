@@ -49,7 +49,7 @@ export const clientEnvSchema = z.object({
   // test-only behavior. Read via `platformConfig.testMode`; never mode-sniffed in app code.
   VITE_TEST_MODE: z.string().optional(),
   // Reported environment identity: exactly `local | development | production` (no 'staging',
-  // no 'test'). This is the app's environment vocabulary, mirroring meepzo-be's `NODE_ENV`, and
+  // no 'test'). This is the app's environment vocabulary, mirroring magnozy-be's `NODE_ENV`, and
   // is DECOUPLED from the Vite build mode — Vite 8 forbids a mode literally named `local`, so
   // the environment name is carried by this env variable (default `local`), not by the Vite
   // MODE constant. `development` / `production` are the two DEPLOY targets (DeployEnvironment);

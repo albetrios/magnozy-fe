@@ -19,7 +19,7 @@ The user normally gives a direct task, not the whole form. Build the document fo
 
 - **Placement** — ★ new page vs extend existing · ★ URL path (`/organization/$organizationSlug/...`) · ★ layout shell (AuthLayout · AppLayout · hash modal `#settings/...`)
 - **Route island** — ★ `kind: 'leaf' | 'layout'` · ★ protected vs public · ★ RBAC permission code(s) · nested children (if layout)
-- **Data / API** — ★ HTTP via meepzo-be · endpoint(s) and Zod shape in `<page>.contracts.ts` · TanStack Query hook placement
+- **Data / API** — ★ HTTP via magnozy-be · endpoint(s) and Zod shape in `<page>.contracts.ts` · TanStack Query hook placement
 - **UI / Behavior** — shadcn components (see `agent-os/skills/shadcn/SKILL.md`) · forms (react-hook-form + Zod) · empty/loading/error states · `data-testid` naming
 - **Tests** — unit/component (colocated `*.test.tsx`) · page integration (`__tests__/integration/`) · E2E (`tests/e2e/*.e2e.test.ts`) when user-facing flow warrants it
 - **Non-functionals** — a11y (vitest-axe) · bundle/preload (no static imports of heavy deferred modules) · semantic tokens only

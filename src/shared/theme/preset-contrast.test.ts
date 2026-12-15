@@ -5,7 +5,7 @@ import { fileURLToPath } from 'node:url';
 import { describe, expect, it } from 'vitest';
 
 /**
- * WCAG contrast of the meepzo-aubergine-pastel preset, recomputed from the shipped
+ * WCAG contrast of the magnozy-aubergine-pastel preset, recomputed from the shipped
  * stylesheet — the design's ratios are not trusted, they are re-derived (launch
  * KICKOFF §3.1, D21). Method of `preset.md:114`: OKLCH → OKLab → linear sRGB → clipped
  * 8-bit sRGB → WCAG relative luminance.
@@ -42,7 +42,7 @@ function block(selector: string): Map<string, string> {
   return tokens;
 }
 
-const PRESET = "[data-theme='meepzo-aubergine-pastel']";
+const PRESET = "[data-theme='magnozy-aubergine-pastel']";
 const scopes = {
   theme: block('@theme'),
   dark: block('.dark'),
@@ -137,7 +137,7 @@ const TONES = [
   'slate',
 ];
 
-describe('meepzo-aubergine-pastel — text contrast (WCAG 1.4.3)', () => {
+describe('magnozy-aubergine-pastel — text contrast (WCAG 1.4.3)', () => {
   const pairs: ReadonlyArray<readonly [fg: string, bg: string]> = [
     ['primary-foreground', 'primary'],
     ['foreground', 'background'],
@@ -225,7 +225,7 @@ describe('meepzo-aubergine-pastel — text contrast (WCAG 1.4.3)', () => {
   });
 });
 
-describe('meepzo-aubergine-pastel — non-text contrast (WCAG 1.4.11)', () => {
+describe('magnozy-aubergine-pastel — non-text contrast (WCAG 1.4.11)', () => {
   const pairs: ReadonlyArray<readonly [fg: string, bg: string]> = [
     ['ring', 'background'],
     ['ring', 'canvas'],

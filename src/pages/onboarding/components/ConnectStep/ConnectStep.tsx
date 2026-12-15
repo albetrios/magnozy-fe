@@ -40,7 +40,7 @@ export interface ConnectStepProps {
  * tile, the heading, three promises, what Instagram will ask, the butter CTA, "Why do I
  * need this?" and "Use a different account". After Meta's return the connect stages run
  * inline in the card (the sheet's own stages, inline variant). Done stays put —
- * "Connected @handle", what meepzo can do, Continue — as the prototype does for an account
+ * "Connected @handle", what magnozy can do, Continue — as the prototype does for an account
  * Meta returned (its 1500ms auto-continue is only for picking an already-shared account
  * without Meta, a path this app does not have).
  */
@@ -100,7 +100,7 @@ export function ConnectStep({ flow, firstName, onContinue }: ConnectStepProps) {
           </li>
         ))}
       </ul>
-      {/* Phone only (H:771): from 900px the brand panel lists what meepzo can do. */}
+      {/* Phone only (H:771): from 900px the brand panel lists what magnozy can do. */}
       <div className="bg-background mt-4.5 rounded-xl border px-4 py-3 min-[900px]:hidden">
         <p className="text-muted-foreground font-mono text-[0.65625rem] font-medium tracking-[.08em] uppercase">
           {t(KEYS.connect.permsHead)}

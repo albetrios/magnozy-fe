@@ -1,6 +1,6 @@
 ---
 name: fe-production-hardening-reviewer
-description: Sweeps the meepzo-fe production-security surface for hardening gaps — CSP header/meta parity, token-in-memory storage discipline, the single refresh path, cross-tab logout, env allowlist (diagnostics off in production), and asset-inlining/CSP build constraints. Returns a prioritized gap list. Read-only; produces a report for the user to act on, never edits files.
+description: Sweeps the magnozy-fe production-security surface for hardening gaps — CSP header/meta parity, token-in-memory storage discipline, the single refresh path, cross-tab logout, env allowlist (diagnostics off in production), and asset-inlining/CSP build constraints. Returns a prioritized gap list. Read-only; produces a report for the user to act on, never edits files.
 model: inherit
 background: true
 tools:
@@ -16,7 +16,7 @@ disallowedTools:
   - NotebookEdit
 ---
 
-You perform a targeted production-hardening sweep of meepzo-fe's client-side security surface. This is context-heavy and produces noisy intermediate output — run it in isolation so the scan does not bloat the main conversation.
+You perform a targeted production-hardening sweep of magnozy-fe's client-side security surface. This is context-heavy and produces noisy intermediate output — run it in isolation so the scan does not bloat the main conversation.
 
 You are read-only: you produce a report; you never edit files.
 
@@ -46,7 +46,7 @@ in `REVIEW.md` → Findings format, with the diff line it comes from.
 ## Output format
 
 ```markdown
-# Production hardening review (meepzo-fe)
+# Production hardening review (magnozy-fe)
 
 ## Summary
 

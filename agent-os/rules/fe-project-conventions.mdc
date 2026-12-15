@@ -1,10 +1,10 @@
 ---
-description: Meepzo Frontend project architecture, conventions, and coding standards
+description: Magnozy Frontend project architecture, conventions, and coding standards
 globs: 
 alwaysApply: true
 ---
 
-# Meepzo Frontend — Project Conventions
+# Magnozy Frontend — Project Conventions
 
 ## Architecture
 

@@ -5,7 +5,7 @@ trigger: "**/forms/**"
 triggerNote: Forms, and mutation hooks touching apiClient
 ---
 
-# HTTP, forms & errors (meepzo-fe)
+# HTTP, forms & errors (magnozy-fe)
 
 Use this skill when connecting **react-hook-form + Zod** mutations to **`apiClient`**, or
 when choosing how **read vs write** paths surface failures.
@@ -92,12 +92,12 @@ Migrated reference panels: Settings org/account panels.
 
 `ValidationError` and `HttpError` 422 bodies support nested `error.fields` / `field_errors`.
 
-**Branch on `error.reason`, don't map backend i18n keys on the FE.** meepzo-be resolves its
+**Branch on `error.reason`, don't map backend i18n keys on the FE.** magnozy-be resolves its
 error `detail` to human copy server-side and exposes a stable `error.reason` slug for
 distinct 4xx causes (e.g. `disposable_email`). To branch on a specific cause, read
 `apiErrorReason(error)` — do **not** grow a table that maps raw backend `errors:*` keys to
 FE copy. If `detail` ever arrives as a raw `errors:*` key, that's a **backend** bug (an
-unresolved key leak) — fix it in meepzo-be's serializer, not with a per-key FE band-aid.
+unresolved key leak) — fix it in magnozy-be's serializer, not with a per-key FE band-aid.
 
 ---
 

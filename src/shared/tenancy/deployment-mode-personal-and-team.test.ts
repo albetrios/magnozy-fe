@@ -102,7 +102,7 @@ describe('deployment-mode — personal-and-team', () => {
     });
   });
 
-  // L18: meepzo-be connects Instagram for the active TEAM only, so onboarding no longer
+  // L18: magnozy-be connects Instagram for the active TEAM only, so onboarding no longer
   // skips the workspace for a personal-only user: it creates (then activates) a team.
   it('gives a personal-only user a new team workspace, and an invitee the team they joined', () => {
     // The caller's ORGANIZATIONS come from `GET /users/me/organizations`, not me/context.

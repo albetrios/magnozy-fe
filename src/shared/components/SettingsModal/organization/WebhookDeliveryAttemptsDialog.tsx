@@ -33,7 +33,7 @@ export interface WebhookDeliveryAttemptsDialogProps {
  * Integrations. The list scrolls with the drawer's body.
  *
  * @remarks
- * Read-only and gated on `webhook:read`, which is the permission meepzo-be enforces on
+ * Read-only and gated on `webhook:read`, which is the permission magnozy-be enforces on
  * `GET /notify/webhooks/:id/delivery-attempts`. Test deliveries are recorded like any other
  * attempt, so firing a test and reopening this list shows the result.
  *

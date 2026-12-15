@@ -1,7 +1,7 @@
 name: Lighthouse CI
 
 # Weekly performance/a11y/best-practices budget over the built app — the
-# frontend analog of meepzo-be's scheduled k6 SLO lane. Budgets and asserted
+# frontend analog of magnozy-be's scheduled k6 SLO lane. Budgets and asserted
 # categories live in .lighthouserc.cjs (perf ≥ 0.9 warn, a11y = 1.0 error,
 # best-practices ≥ 0.95 warn). Scheduled and non-blocking for PRs; a failing
 # run means a budget regressed on main.
@@ -46,7 +46,7 @@ jobs:
       # port with --strictPort, so it fails hard rather than falling back if the
       # port is still held. The two steps are sequential and this one exits
       # first, but the default exists for the LOCAL `--authed` run, where 5173 is
-      # the origin meepzo-be's CSRF check allows. CI measures public routes only,
+      # the origin magnozy-be's CSRF check allows. CI measures public routes only,
       # where the origin does not matter — so there is nothing to trade here.
       - run: pnpm perf:routes
         env:
@@ -108,7 +108,7 @@ jobs:
       - name: Open or update ci-failure issue
         # A red scheduled run is invisible unless someone opens the Actions tab; one issue per
         # check sends a real notification, collects repeats as comments, and closes on the next
-        # green run (the ci-failure-issue action, a true copy of meepzo-be's).
+        # green run (the ci-failure-issue action, a true copy of magnozy-be's).
         uses: ./.github/actions/ci-failure-issue
         with:
           mode: open

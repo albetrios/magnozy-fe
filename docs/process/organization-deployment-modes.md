@@ -1,15 +1,15 @@
 # Organization deployment modes — plan
 
-How meepzo-fe should adapt signup, sign-in, onboarding, routing, and the org
+How magnozy-fe should adapt signup, sign-in, onboarding, routing, and the org
 switcher when the backend deployment toggles **personal** and **team**
 organizations independently.
 
-> **Status:** Implemented (Phases 0–5). meepzo-be does **not** serve the deployment flags — `GET /auth/me/context`
+> **Status:** Implemented (Phases 0–5). magnozy-be does **not** serve the deployment flags — `GET /auth/me/context`
 > and `GET /users/me` carry no `capabilities` — so the build decides: `VITE_PERSONAL_ORGANIZATIONS` /
 > `VITE_TEAM_ORGANIZATIONS`, set to match the backend's `PERSONAL_ORGANIZATION_ENABLED` /
 > `TEAM_ORGANIZATION_ENABLED`. Unset, the client assumes both kinds (hybrid). Deployed and preview builds
 > take them from the GitHub Environment's variables (`reusable-netlify-deploy.yml`; `preview.yml` from their
-> repository-level copies, since a pull-request job selects no environment); Meepzo
+> repository-level copies, since a pull-request job selects no environment); Magnozy
 > runs team-only (`false` / `true`).
 >
 > **Implemented naming:** the proposed `capabilities` API shipped as
@@ -27,7 +27,7 @@ other is not wired yet.
 
 | Shape                                               | Example fields                                                                                                                        | FE status                                                                                                                                                                                             |
 | --------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| **Per-org capabilities** (on each `Organization`)   | `can_invite_members`, `can_manage_members`, `can_manage_billing`, …                                                                   | **Removed from FE** (meepzo-be #795). Team-only UI is gated by `organization.type === 'TEAM'` via `useCan({ teamOrganizationOnly: true })` + `my_permissions` — not by probing org capability flags.  |
+| **Per-org capabilities** (on each `Organization`)   | `can_invite_members`, `can_manage_members`, `can_manage_billing`, …                                                                   | **Removed from FE** (magnozy-be #795). Team-only UI is gated by `organization.type === 'TEAM'` via `useCan({ teamOrganizationOnly: true })` + `my_permissions` — not by probing org capability flags. |
 | **Deployment flags** (deployment-wide, not per org) | `personal_organizations`, `team_organizations` on the user; backend env `PERSONAL_ORGANIZATION_ENABLED` / `TEAM_ORGANIZATION_ENABLED` | **Wired** in `src/shared/tenancy/deployment-mode.ts` + `me-context.ts`. Parsed from nested `user.capabilities` with top-level fallback. Per-org `active_organization.capabilities` is **not** parsed. |
 
 **Do not** reintroduce per-org `capabilities` parsing. **Do** add a small
@@ -38,7 +38,7 @@ exposes them as).
 
 ## Backend switches
 
-| Env (meepzo-be)                 | Intended wire signal                                            | When off                                                                                   |
+| Env (magnozy-be)                | Intended wire signal                                            | When off                                                                                   |
 | ------------------------------- | --------------------------------------------------------------- | ------------------------------------------------------------------------------------------ |
 | `PERSONAL_ORGANIZATION_ENABLED` | `personal_organizations: false` (or equivalent top-level field) | No auto-provisioned personal org; no `switch-to-personal`; `personal_organization_id` null |
 | `TEAM_ORGANIZATION_ENABLED`     | `team_organizations: false` (or equivalent)                     | No `POST /tenancy/organizations`; hide create-team UI; team routes 422 on personal org     |
@@ -46,7 +46,7 @@ exposes them as).
 Both flags may be `true` (default product), or exactly one may be `true`. Both
 `false` is invalid for a usable deployment.
 
-**Phase 0 (before coding):** confirm with meepzo-be whether deployment flags still
+**Phase 0 (before coding):** confirm with magnozy-be whether deployment flags still
 live under `user.capabilities` or moved to top-level fields on `GET /auth/me/context`
 — then lock the Zod wire schema. There is **no** frontend public config API for
 deployment or auth toggles.
@@ -84,13 +84,13 @@ export function useDeploymentCapabilities(): DeploymentCapabilities;
 **Data sources (priority):**
 
 1. **`GET /auth/me/context`** — parse deployment flags from whatever shape
-   meepzo-be exposes on `user` (nested or top-level — confirm in Phase 0).
+   magnozy-be exposes on `user` (nested or top-level — confirm in Phase 0).
 2. **`GET /users/me`** — fallback: `personal_organization_id` +
    deployment booleans if present on profile.
-3. **Build-time values** — `VITE_PERSONAL_ORGANIZATIONS` / `VITE_TEAM_ORGANIZATIONS`. While meepzo-be serves no
+3. **Build-time values** — `VITE_PERSONAL_ORGANIZATIONS` / `VITE_TEAM_ORGANIZATIONS`. While magnozy-be serves no
    flags (sources 1 and 2 find none), these are what decides the mode, in every environment.
 
-**E2E matrix:** run Playwright with meepzo-be toggling `PERSONAL_ORGANIZATION_ENABLED` /
+**E2E matrix:** run Playwright with magnozy-be toggling `PERSONAL_ORGANIZATION_ENABLED` /
 `TEAM_ORGANIZATION_ENABLED` (scheduled workflow) or unit-test `deployment-mode.ts` with
 fixture `me/context` payloads in colocated Vitest suites.
 
@@ -106,12 +106,12 @@ OAuth providers). These are **deployment-level and env-only** on the frontend.
 | Email OTP    | `VITE_AUTH_EMAIL`             | Hide email panel when `false`                                                    |
 | OAuth Google | `VITE_AUTH_OAUTH_GOOGLE`      | Hide Google button; `/callback` still handles returns for enabled providers only |
 | OAuth GitHub | `VITE_AUTH_OAUTH_GITHUB`      | Hide GitHub button                                                               |
-| OAuth Apple  | `VITE_AUTH_OAUTH_APPLE`       | Hide Apple button (FE may ship before meepzo-be credentials exist)               |
+| OAuth Apple  | `VITE_AUTH_OAUTH_APPLE`       | Hide Apple button (FE may ship before magnozy-be credentials exist)              |
 | Passkey      | `VITE_AUTH_PASSKEY`           | Hide passkey button                                                              |
 | Auto Google  | `VITE_AUTH_OAUTH_AUTO_GOOGLE` | Delayed Google redirect when Google OAuth enabled                                |
 
 **Implemented:** `src/core/config/auth-methods.ts` + `useAuthMethods()`. Auth layouts
-read one hook and render only enabled options. No runtime fetch from meepzo-be for
+read one hook and render only enabled options. No runtime fetch from magnozy-be for
 provider lists. Disabled methods omit UI; misconfiguration shows an empty state on
 `/login` with support guidance.
 
@@ -130,15 +130,15 @@ provider lists. Disabled methods omit UI; misconfiguration shows an empty state 
 
 ### Personal only (`personal-only`)
 
-| Area                 | Behavior                                                                                                                                                                                                                                                                                                                                                                                    |
-| -------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| **Signup / sign-in** | Standard auth; backend auto-provisions one PERSONAL org on account completion                                                                                                                                                                                                                                                                                                               |
-| **Post-auth**        | Fresh user (`onboarding_completed: false`) → `/onboarding`; once onboarded → the `/organization` picker (the personal org is active, and it has no team organization)                                                                                                                                                                                                                       |
-| **Onboarding**       | Runs; shows **welcome / profile / questions** only — skips **workspace** + **invite** steps (no team to create)                                                                                                                                                                                                                                                                             |
-| **Org switcher**     | **Hidden** — not in AppLayout, not in build-time chrome. User has one implicit workspace                                                                                                                                                                                                                                                                                                    |
-| **Create org**       | **Hidden** — no `CreateOrganizationDialog`, no `/create-organization` nav                                                                                                                                                                                                                                                                                                                   |
-| **URLs**             | No team space: a `/organization/$slug` route redirects to the picker                                                                                                                                                                                                                                                                                                                        |
-| **Settings**         | Billing under Account (`#settings/account/billing`). Of the Organization group only **Integrations** is shown — the api-key routes are organization-scope `both` on meepzo-be and a personal owner holds `api-key:*`; the panel's webhooks half gates itself on `webhook:read`, which a personal owner does not hold. General / Members / Roles hidden via `sectionsForOrgType('PERSONAL')` |
+| Area                 | Behavior                                                                                                                                                                                                                                                                                                                                                                                     |
+| -------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **Signup / sign-in** | Standard auth; backend auto-provisions one PERSONAL org on account completion                                                                                                                                                                                                                                                                                                                |
+| **Post-auth**        | Fresh user (`onboarding_completed: false`) → `/onboarding`; once onboarded → the `/organization` picker (the personal org is active, and it has no team organization)                                                                                                                                                                                                                        |
+| **Onboarding**       | Runs; shows **welcome / profile / questions** only — skips **workspace** + **invite** steps (no team to create)                                                                                                                                                                                                                                                                              |
+| **Org switcher**     | **Hidden** — not in AppLayout, not in build-time chrome. User has one implicit workspace                                                                                                                                                                                                                                                                                                     |
+| **Create org**       | **Hidden** — no `CreateOrganizationDialog`, no `/create-organization` nav                                                                                                                                                                                                                                                                                                                    |
+| **URLs**             | No team space: a `/organization/$slug` route redirects to the picker                                                                                                                                                                                                                                                                                                                         |
+| **Settings**         | Billing under Account (`#settings/account/billing`). Of the Organization group only **Integrations** is shown — the api-key routes are organization-scope `both` on magnozy-be and a personal owner holds `api-key:*`; the panel's webhooks half gates itself on `webhook:read`, which a personal owner does not hold. General / Members / Roles hidden via `sectionsForOrgType('PERSONAL')` |
 
 ### Team only (`team-only`)
 
@@ -196,11 +196,11 @@ Implement via `useOnboardingStore` step list derived from `deploymentMode` +
 
 | Flag                | Runtime (API)                        | Build-time (optional override)                                       |
 | ------------------- | ------------------------------------ | -------------------------------------------------------------------- |
-| Org mode            | Not served by meepzo-be today        | `VITE_PERSONAL_ORGANIZATIONS` / `VITE_TEAM_ORGANIZATIONS` — set both |
+| Org mode            | Not served by magnozy-be today       | `VITE_PERSONAL_ORGANIZATIONS` / `VITE_TEAM_ORGANIZATIONS` — set both |
 | Auth methods        | **Not from API** — env-only on FE    | `VITE_AUTH_*` per method / OAuth provider                            |
 | Org switcher chrome | Hidden at runtime when personal-only | Tree-shaking not required — conditional render is enough             |
 
-One bundle per environment: until meepzo-be serves the capabilities, the mode is a build-time
+One bundle per environment: until magnozy-be serves the capabilities, the mode is a build-time
 setting, so each environment's two variables must match its backend's toggles.
 
 ---
@@ -209,7 +209,7 @@ setting, so each environment's two variables must match its backend's toggles.
 
 ### Phase 1 — Deployment plumbing
 
-- Confirm wire shape with meepzo-be (Phase 0)
+- Confirm wire shape with magnozy-be (Phase 0)
 - Extend `meContextWire` / `MeContext` with deployment flags + `personalOrganizationId` (not per-org capabilities)
 - Add `deployment-mode.ts` + `useDeploymentFlags()` / `useDeploymentMode()` (`src/shared/hooks/useDeploymentFlags/`)
 - Mock fixtures for three modes
@@ -236,7 +236,7 @@ setting, so each environment's two variables must match its backend's toggles.
 ### Phase 5 — E2E matrix (FE-XX)
 
 - Playwright tagged tests: `@personal-only`, `@team-only`, `@both`
-- meepzo-be env toggles per mode (`PERSONAL_ORGANIZATION_ENABLED`, `TEAM_ORGANIZATION_ENABLED`)
+- magnozy-be env toggles per mode (`PERSONAL_ORGANIZATION_ENABLED`, `TEAM_ORGANIZATION_ENABLED`)
 
 ---
 
@@ -260,9 +260,9 @@ setting, so each environment's two variables must match its backend's toggles.
 
 ## Acceptance criteria (when implemented)
 
-1. With meepzo-be `personal_organizations: true`, `team_organizations: false` — no
+1. With magnozy-be `personal_organizations: true`, `team_organizations: false` — no
    org switcher, no create-team, onboarding skips workspace, `/` → the `/organization` picker.
-2. With meepzo-be `personal_organizations: false`, `team_organizations: true` — no
+2. With magnozy-be `personal_organizations: false`, `team_organizations: true` — no
    personal section, onboarding requires workspace create, `/` with no org →
    `/onboarding`.
 3. With both `true` — current dual-URL behavior preserved; personal auto-created

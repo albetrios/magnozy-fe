@@ -8,12 +8,12 @@ afterEach(() => {
 
 describe('the one look', () => {
   it('is the launch’s aubergine pastel look', () => {
-    expect(THEME_ID).toBe('meepzo-aubergine-pastel');
+    expect(THEME_ID).toBe('magnozy-aubergine-pastel');
   });
 
   it('applyTheme paints it through its attribute on <html>', () => {
     applyTheme();
-    expect(document.documentElement.dataset.theme).toBe('meepzo-aubergine-pastel');
+    expect(document.documentElement.dataset.theme).toBe('magnozy-aubergine-pastel');
   });
 
   it('applyTheme sets nothing inline — the stylesheet owns every token', () => {

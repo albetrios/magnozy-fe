@@ -93,7 +93,7 @@ three moments from an init script: the destination's element entering the DOM,
 the splash starting to fade (`.app-splash-exiting`), and the splash node being
 removed.
 
-Reference run (2026-09-20, production build on localhost, meepzo-be on `:3000`,
+Reference run (2026-09-20, production build on localhost, magnozy-be on `:3000`,
 median of 5):
 
 | Path                        | Destination in DOM | Splash gone       |

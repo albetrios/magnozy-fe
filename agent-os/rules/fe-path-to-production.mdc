@@ -12,7 +12,7 @@ a **pre-production review** or whether it is **ready for production**:
 1. **Read** `agent-os/skills/fe-path-to-production/SKILL.md` and follow it (command: `/fe-release`).
 2. Run its step 1 readiness review (`/fe-prod-readiness`) and **produce the plan**.
 3. **Ask the user to review the plan** and confirm before any production action.
-4. When the release calls anything new in the API, the meepzo-be release
+4. When the release calls anything new in the API, the magnozy-be release
    (**be-path-to-production**) must be live first.
 5. Then the release: the Release PR, its merge, the production deploy the user approves in GitHub,
    and the live check. Never approve a production deployment yourself.

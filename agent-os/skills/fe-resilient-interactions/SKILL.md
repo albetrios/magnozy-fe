@@ -912,7 +912,7 @@ wherever you tear down.
 The refresh timer deferred its work when the tab was hidden by adding a `visibilitychange`
 listener. `cancelTokenRefresh()` — which is what logout calls — cleared the timer id and nothing
 else, so after logout the listener was still there: the next time the user focused the tab it ran a
-refresh for a session that no longer exists. meepzo-be rotates refresh sessions with **reuse
+refresh for a session that no longer exists. magnozy-be rotates refresh sessions with **reuse
 detection**, so that is not a harmless 401 — it is a session-killer. And one listener was added per
 login/logout cycle, none ever removed (X-7).
 

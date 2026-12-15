@@ -4,7 +4,7 @@ import { expectApiStatus } from '@/tests/utils/e2e-api-retry.ts';
 import { createSessionViaEmailCode } from '@/tests/utils/e2e-session.ts';
 
 /**
- * Session-lifecycle & health contract e2e against meepzo-be on :3000.
+ * Session-lifecycle & health contract e2e against magnozy-be on :3000.
  */
 const API = '/api/v1';
 
@@ -21,7 +21,7 @@ test.afterAll(async () => {
   await api?.dispose();
 });
 
-test.describe('meepzo-be — health & session lifecycle', () => {
+test.describe('magnozy-be — health & session lifecycle', () => {
   test.describe.configure({ mode: 'serial' });
 
   test('[+] /livez and /readyz report healthy', async () => {

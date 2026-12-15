@@ -20,11 +20,11 @@ export interface DeletionInput {
   commit: () => Promise<unknown>;
 }
 
-/** One bulk deletion meepzo-be holds for its own grace window (B17). */
+/** One bulk deletion magnozy-be holds for its own grace window (B17). */
 export interface UndoableDeletionInput {
   /** The contacts it erases — hidden from the table unless it fails or is undone. */
   ids: readonly string[];
-  /** The toast with Undo once meepzo-be has taken the delete. */
+  /** The toast with Undo once magnozy-be has taken the delete. */
   startedMessage: string;
   /** Starts the delete; resolves with the deletion's id. */
   start: () => Promise<{ id: string }>;
@@ -33,7 +33,7 @@ export interface UndoableDeletionInput {
 }
 
 /**
- * D34: meepzo-be cannot undo a contact delete, so the DELETE waits out the
+ * D34: magnozy-be cannot undo a contact delete, so the DELETE waits out the
  * 7,000ms Undo toast (`UNDO_TOAST_DURATION_MS`). The rows leave the table at
  * once and come back on Undo or a failed erase. The page owns the timers: it
  * outlives the contact drawer, and leaving the page cancels what is still
@@ -90,7 +90,7 @@ export function useDeferredDeletion() {
   );
 
   /**
-   * B17: a bulk delete starts at once — meepzo-be erases nothing for 10
+   * B17: a bulk delete starts at once — magnozy-be erases nothing for 10
    * seconds — and the Undo toast restores it inside that window. A restore
    * that comes too late raises the mutation's own error toast and the rows
    * stay gone.

@@ -14,14 +14,14 @@ const AVATAR_API = `${API_BASE_PATH}/users/me/avatar`;
  *
  * The attach body is **`{ avatar_key }`**, not the `{ key }` the organization-logo route
  * takes, and `UploadAvatarDto` is `.strict()` — sending `key` is a 400 on the unrecognised
- * field *and* a 400 on the missing one. meepzo-be additionally refuses any key that does not
+ * field *and* a 400 on the missing one. magnozy-be additionally refuses any key that does not
  * start with `avatars/`, and the service checks the key sits under **this** user's prefix,
  * so the key handed over must be the one confirm returned rather than anything composed
  * here.
  *
  * A failure at any step leaves the previous avatar in place, so there is nothing to undo.
  *
- * @param file - The chosen image. Callers screen type and size first; meepzo-be re-checks.
+ * @param file - The chosen image. Callers screen type and size first; magnozy-be re-checks.
  *
  * @example
  * await uploadUserAvatar(file);

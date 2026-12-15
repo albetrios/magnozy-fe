@@ -31,7 +31,7 @@ function plan(overrides: Partial<BillingPlan> & Pick<BillingPlan, 'id'>): Billin
   };
 }
 
-/** The four tiers meepzo-be seeds (`plan.reference.seed.ts`). */
+/** The four tiers magnozy-be seeds (`plan.reference.seed.ts`). */
 const FREE = plan({
   id: 'pln_free',
   name: 'Free',

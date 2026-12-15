@@ -3,7 +3,7 @@ name: fe-rtl-logical-css
 description: Keep the app mirror-correct under RTL — logical Tailwind properties, rtl variants for motion, the validate:logical gate. Use when adding or restyling a component, or when RTL renders half-flipped.
 ---
 
-# RTL & logical CSS (meepzo-fe)
+# RTL & logical CSS (magnozy-fe)
 
 `dir` is set on `<html>` and users can switch to Arabic or force RTL from the
 in-app Appearance panel, so **every** surface must mirror — not just auth. A
@@ -50,7 +50,7 @@ vendored `ui/calendar.tsx` nav chevrons.
 
 ## Where RTL actually breaks
 
-These were real meepzo-fe bugs — all of the same shape, an icon positioned
+These were real magnozy-fe bugs — all of the same shape, an icon positioned
 physically inside a container whose padding is logical:
 
 | Pattern | Symptom |

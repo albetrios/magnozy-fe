@@ -1,14 +1,14 @@
 ---
 name: fe-path-to-production
-description: Take main to production: readiness plan, Release PR, the deploy the user approves, live check, rollback; after meepzo-be. Use to release, deploy, go live. Command /fe-release.
+description: Take main to production: readiness plan, Release PR, the deploy the user approves, live check, rollback; after magnozy-be. Use to release, deploy, go live. Command /fe-release.
 trigger: docs/deployment/path-to-production.md
 triggerNote: Or the user asks to release / deploy to production / path to production — the readiness plan the user approves, then the Release PR, the approved deploy and the live check
 ---
 
-# Path to production (meepzo-fe)
+# Path to production (magnozy-fe)
 
 One procedure from a green `main` to a live production frontend. Command:
-**`/fe-release`** (`review` stops after step 1, `release` skips it). meepzo-be runs the same steps
+**`/fe-release`** (`review` stops after step 1, `release` skips it). magnozy-be runs the same steps
 for the API: skill **be-path-to-production**, command **`/be-release`**.
 
 **Gate doc:** [docs/deployment/path-to-production.md](../../../docs/deployment/path-to-production.md)
@@ -16,8 +16,8 @@ for the API: skill **be-path-to-production**, command **`/be-release`**.
 
 ## The order between the two repositories
 
-The frontend goes **after** meepzo-be whenever this release calls anything new in the API (a
-parameter, a field, a route). meepzo-be's query DTOs are `.strict()`, so a frontend that sends a
+The frontend goes **after** magnozy-be whenever this release calls anything new in the API (a
+parameter, a field, a route). magnozy-be's query DTOs are `.strict()`, so a frontend that sends a
 parameter the live backend does not know gets a 400 on every such read (24 Oct:
 `exclude_appointment_id` would have broken every Reschedule grid against backend v9.3.0). Before
 step 2, check what the release sends that the live backend may not know: the
@@ -54,7 +54,7 @@ release?" Wait for the answer.
 An ordinary merge to `main` deploys development only; it never opens a Release PR. Ask for one:
 
 ```bash
-gh workflow run post-merge-ci.yml -R albetrios/meepzo-fe -f release_pr=true -f skip_deploy=true
+gh workflow run post-merge-ci.yml -R albetrios/magnozy-fe -f release_pr=true -f skip_deploy=true
 ```
 
 (Or Actions → **Post-merge CI** → Run workflow → tick `release_pr`.) release-please opens
@@ -95,7 +95,7 @@ A green run means live.
 - **A secret the step names**: the owner replaces it in GitHub → Settings → Environments →
   production. Rotating a development secret means rotating production's too.
 - Re-run on the same run: **Re-run failed jobs**; the approval prompt appears again. Or redeploy a
-  tag: `gh workflow run release-deploy.yml -R albetrios/meepzo-fe -f tag=vX.Y.Z`.
+  tag: `gh workflow run release-deploy.yml -R albetrios/magnozy-fe -f tag=vX.Y.Z`.
 
 ## Rollback
 
@@ -109,10 +109,10 @@ production deploy.
   `main` to production.
 - **fe-code-quality-security**, **fe-bundle-performance**, **fe-dependency-management** — what the
   step 1 findings hand off to.
-- **be-path-to-production** (meepzo-be) — the backend half; same steps, same order rules.
+- **be-path-to-production** (magnozy-be) — the backend half; same steps, same order rules.
 
 ## Maintaining this skill
 
 A change to `post-merge-ci.yml`, `release-deploy.yml` or `rollback-deploy.yml` (inputs, job names, the
-approval) goes into steps 2–5 and the rollback, here and in meepzo-be's **be-path-to-production**,
+approval) goes into steps 2–5 and the rollback, here and in magnozy-be's **be-path-to-production**,
 so both stay one procedure.

@@ -24,7 +24,7 @@ describe('rate-limit helpers', () => {
   });
 
   it('reads the Retry-After seconds the fetch client keeps on the error', () => {
-    // meepzo-be names the wait in the `Retry-After` header only — the body carries none.
+    // magnozy-be names the wait in the `Retry-After` header only — the body carries none.
     const err = new HttpError('HTTP 429', 429, '/x', 'GET', undefined, 15);
     expect(getRateLimitRetryAfterSeconds(err)).toBe(15);
   });

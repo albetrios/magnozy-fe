@@ -18,7 +18,7 @@ const TITLE_CLASS =
   'font-heading leading-[1.05] font-extrabold tracking-[-0.04em] text-balance';
 
 /**
- * Welcome copy for the unified auth entry (sign-in.md): "Welcome to meepzo" at
+ * Welcome copy for the unified auth entry (sign-in.md): "Welcome to magnozy" at
  * clamp(30px, 4vw, 40px) over a 15px muted line. The code step leads with the
  * lavender mail tile (58px, −6°) and "Check your email" at clamp(30px, 4.6vw, 38px).
  */

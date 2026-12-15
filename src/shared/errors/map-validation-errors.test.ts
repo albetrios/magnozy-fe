@@ -40,7 +40,7 @@ describe('mapValidationErrors', () => {
     });
   });
 
-  it("maps meepzo-be's 400 errors[] onto the form's fields", () => {
+  it("maps magnozy-be's 400 errors[] onto the form's fields", () => {
     const setError = vi.fn();
     const err = new HttpError('HTTP 400', 400, '/x', 'POST', {
       error: {

@@ -35,7 +35,7 @@ Where a bare `/` lands, decided from the JWT-backed session context.
      org, a PERSONAL active org, a `personal-only` deployment — → `/organization`
      (the picker): personal workspaces have no organization, and the picker's list
      and "Create organization" lead into one.
-   - **Which org is active after a sign-in** is decided by meepzo-be, not here: the login
+   - **Which org is active after a sign-in** is decided by magnozy-be, not here: the login
      token names the organization the person pinned (Settings › Account › "Workspace at sign-in", or the
      account menu's "Opens at sign-in" — `useSignInWorkspace`, `PATCH /users/me/settings`), else
      the organization they last switched to (each `/auth/switch-to-organization` remembers it), else

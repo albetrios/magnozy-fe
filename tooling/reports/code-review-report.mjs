@@ -85,7 +85,7 @@ const archOk = !(coreImportsPages || sharedImportsPages) && appOnlyLazy;
 const report = `# Full Code Review Report
 
 **Date:** ${today}
-**Scope:** Meepzo Frontend (\`src/\`) — security, performance, code quality, readability, maintainability, scalability
+**Scope:** Magnozy Frontend (\`src/\`) — security, performance, code quality, readability, maintainability, scalability
 **Method:** Automated checks (lint, type-check, format, build, size, test, coverage), grep/dependency analysis.
 
 ---

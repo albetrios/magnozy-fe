@@ -31,7 +31,7 @@ async function registerNewUserOnPersonalWorkspace(page: Page): Promise<void> {
   const { flags } = await probeLiveDeployment(page.request, accessToken);
   test.skip(
     !flags.personalOrganizations,
-    'personal workspaces are off on this meepzo-be (the deployment flag)',
+    'personal workspaces are off on this magnozy-be (the deployment flag)',
   );
   await navigateInApp(page, '/');
   await expect(page).toHaveURL(new RegExp(`/onboarding|${LANDED_URL.source}`), {

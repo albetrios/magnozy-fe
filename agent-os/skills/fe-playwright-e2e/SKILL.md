@@ -2,7 +2,7 @@
 name: fe-playwright-e2e
 description: Write and refactor Playwright E2E specs using the hybrid selector strategy — data-testid for actions, getByRole/getByLabel for a11y guards. Use when adding or updating tests/e2e/*.e2e.test.ts.
 trigger: tests/e2e/**
-triggerNote: Playwright E2E (local-only; needs meepzo-be on :3000)
+triggerNote: Playwright E2E (local-only; needs magnozy-be on :3000)
 ---
 
 # Playwright E2E (hybrid selectors)
@@ -15,19 +15,19 @@ Before `pnpm test:e2e`, the environment must be set up per **`docs/reference/tes
 E2E → "Local run — required env & steps"**. Do not improvise other env or a plain `.env`.
 All values live in each repo's **`.env.local`** (gitignored dev file, `NODE_ENV=local`):
 
-- **meepzo-be `.env.local`**: `RATE_LIMIT_RELAXED_CAPS=true` (else public-auth caps at
+- **magnozy-be `.env.local`**: `RATE_LIMIT_RELAXED_CAPS=true` (else public-auth caps at
   5 req/min per IP → `429 send-code failed` floods the suite), `DATABASE_TLS_ENFORCED=false`,
   `DATABASE_RLS_SAFETY_ENFORCED=false` (local Docker Postgres), and the
   `PERSONAL_ORGANIZATION_ENABLED` / `TEAM_ORGANIZATION_ENABLED` pair for the mode under test.
-- **meepzo-fe `.env.local`**: `DEV_API_URL=http://localhost:3000`, test Turnstile key
+- **magnozy-fe `.env.local`**: `DEV_API_URL=http://localhost:3000`, test Turnstile key
   `VITE_TURNSTILE_SITE_KEY=1x00000000000000000000AA` (do **not** set `VITE_CAPTCHA_DISABLED`).
 
-Then: boot meepzo-be (`pnpm dev`, wait for `GET /readyz` → 200), and run `pnpm test:e2e` from
-meepzo-fe. The suite boots its own dev server on `:5180`; when meepzo-be's `ALLOWED_ORIGINS`
+Then: boot magnozy-be (`pnpm dev`, wait for `GET /readyz` → 200), and run `pnpm test:e2e` from
+magnozy-fe. The suite boots its own dev server on `:5180`; when magnozy-be's `ALLOWED_ORIGINS`
 admits only `:5173`, run against the dev server already up there instead —
 `E2E_BASE_URL=http://localhost:5173 pnpm test:e2e` (no `webServer`; the storage state follows the
 origin). `deployment-*.e2e.test.ts` auto-skip unless `me/context` matches their mode pair —
-swap the two `*_ORGANIZATION_ENABLED` values in meepzo-be's `.env.local` and restart to
+swap the two `*_ORGANIZATION_ENABLED` values in magnozy-be's `.env.local` and restart to
 exercise personal-only / team-only. CI does the equivalent with `NODE_ENV=test`.
 
 **Why the env goes in `.env.local` and not a shell prefix:** the DB/rate-limit toggles are
@@ -63,7 +63,7 @@ test('logs in', async ({ page }) => {
 
 **Helpers:** `tests/utils/e2e-hybrid.ts` — `AUTH_LABELS`, `LAYOUT_LABELS`, `expect*FormReady`, `expectHybridVisible`.
 
-**Auth flows:** `tests/utils/e2e-auth.ts` — `registerNewUserAndGoToDashboard`, `authenticateViaSignup`, `completeOnboardingWizard`, `navigateInApp` (client-side nav; avoids cold-load auth race — see `__meepzoFeRouter` in `src/main.tsx` dev hook). **All E2E requires meepzo-be** — `tests/e2e/global-setup.ts` fails fast when `/readyz` is down.
+**Auth flows:** `tests/utils/e2e-auth.ts` — `registerNewUserAndGoToDashboard`, `authenticateViaSignup`, `completeOnboardingWizard`, `navigateInApp` (client-side nav; avoids cold-load auth race — see `__magnozyFeRouter` in `src/main.tsx` dev hook). **All E2E requires magnozy-be** — `tests/e2e/global-setup.ts` fails fast when `/readyz` is down.
 
 **The organization shell:** the section bar has no sidebar, bell or header theme toggle — the
 Account menu (`openAccountMenu`, `openNotificationCenter`, `chooseThemeMode` in `e2e-hybrid.ts`)
@@ -210,7 +210,7 @@ URL without the hash. And after `Escape` on a Radix menu, wait for it to be gone
 (`expect(option).toBeHidden()`) before clicking the trigger again — a click that lands
 mid-close is swallowed.
 
-**Take the sign-in code from the response, not from a second system.** meepzo-be echoes the
+**Take the sign-in code from the response, not from a second system.** magnozy-be echoes the
 freshly issued code on `send-code` in its local/TEST mode (`debug_verification_code` — the
 field the sign-in form itself prefills from). `echoedVerificationCode(response)` in
 `tests/utils/e2e-session.ts` returns it, or `null` on a backend that does not echo;

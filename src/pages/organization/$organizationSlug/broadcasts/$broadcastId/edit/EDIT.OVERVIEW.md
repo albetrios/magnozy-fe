@@ -2,7 +2,7 @@
 
 Route: `/organization/$organizationSlug/broadcasts/$broadcastId/edit` — the
 editor sheet over the list for a draft, scheduled or waiting broadcast.
-meepzo-be edits drafts only, so saving a scheduled one cancels it and keeps
+magnozy-be edits drafts only, so saving a scheduled one cancels it and keeps
 its values as a fresh draft ("Save draft takes it off the schedule").
 
 | Path               | What                                                                   |

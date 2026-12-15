@@ -39,7 +39,7 @@ async function recheckAccess(
   const [context, memberships] = await Promise.all([
     // Seeds me/context and the store — the permissions every gated control reads.
     hydrateSessionContext().catch((error: unknown) => {
-      // meepzo-be refuses me/context for an organization the caller no longer belongs to.
+      // magnozy-be refuses me/context for an organization the caller no longer belongs to.
       if (isClientRefusal(error)) return null;
       throw error;
     }),
@@ -60,7 +60,7 @@ async function recheckAccess(
 }
 
 /**
- * Follow meepzo-be's word on the caller's access to the active organization.
+ * Follow magnozy-be's word on the caller's access to the active organization.
  *
  * @remarks
  * A role downgraded or a membership ended elsewhere leaves this tab with a permission set and a

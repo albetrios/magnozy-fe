@@ -9,7 +9,7 @@ open conversation is the child route `$conversationId/` in the right pane. Below
 768px it is one pane — the list, then the conversation as a full-screen layer.
 
 URL state (`inbox.search.ts`): `filter` (`all` · `unassigned` · `mine` · `unread`)
-and `q` (sent to meepzo-be from 2 characters). Both follow the pane, so back
+and `q` (sent to magnozy-be from 2 characters). Both follow the pane, so back
 returns to the same list. The list polls `GET …/conversations/changes` every 15s
 and refreshes what moved. "Mark as unread" (the thread's ⋯ menu) calls
 `POST …/conversations/{id}/unread`; the list's swipe tiles do not offer it.

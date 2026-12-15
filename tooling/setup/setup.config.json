@@ -1,16 +1,16 @@
 {
   "project": {
-    "name": "meepzo-fe",
-    "displayName": "Meepzo Frontend",
+    "name": "magnozy-fe",
+    "displayName": "Magnozy Frontend",
     "organization": "albetrios",
-    "productName": "Meepzo",
+    "productName": "Magnozy",
     "productDescription": "One workspace for your team — members, roles, billing and notifications in one app.",
     "themeColor": "#18181b",
     "backgroundColor": "#ffffff",
     "codeowner": "@nikunjmavani",
     "securityContact": "nikunj.mavani@albetrios.com",
-    "backendName": "meepzo-be",
-    "namespace": "meepzo",
+    "backendName": "magnozy-be",
+    "namespace": "magnozy",
     "previousNames": [
       "core-fe",
       "core-be",
@@ -21,7 +21,11 @@
       "clinozy-fe",
       "clinozy-be",
       "Clinozy",
-      "clinozy"
+      "clinozy",
+      "meepzo-fe",
+      "meepzo-be",
+      "Meepzo",
+      "meepzo"
     ]
   },
   "git": {
@@ -130,7 +134,7 @@
     },
     "github": {
       "enabled": true,
-      "repository": "albetrios/meepzo-fe"
+      "repository": "albetrios/magnozy-fe"
     }
   }
 }

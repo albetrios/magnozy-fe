@@ -18,7 +18,7 @@ import {
 
 const CONVERSATIONS_API = `${API_BASE_PATH}/app/social/instagram/conversations`;
 
-/** meepzo-be's search floor: a `q` under 2 characters is not sent (it would answer 400). */
+/** magnozy-be's search floor: a `q` under 2 characters is not sent (it would answer 400). */
 const SEARCH_MIN_CHARACTERS = 2;
 
 /** One list page size — the md's assumed 30. */
@@ -102,7 +102,7 @@ export async function markConversationRead(id: string): Promise<Conversation> {
 
 /**
  * Hearts one of her messages, or takes the heart back (`POST …/messages/{id}/reactions`; Meta's
- * reaction set is `love` only). Sent to Meta only — meepzo-be stores nothing, so the log keeps
+ * reaction set is `love` only). Sent to Meta only — magnozy-be stores nothing, so the log keeps
  * the heart locally for the session.
  */
 export async function reactToMessage(
@@ -189,7 +189,7 @@ export async function markConversationUnread(id: string): Promise<Conversation> 
  * as a `message-media` upload (presign → storage → confirm), then
  * `POST …/conversations/{id}/messages { upload_id }` sends it. `idempotencyKey` is the user's one
  * action, so a retried send never posts the file twice; a retry uploads the file again (an
- * unsent upload is cleaned up by meepzo-be).
+ * unsent upload is cleaned up by magnozy-be).
  */
 export async function sendAttachment(input: {
   conversationId: string;

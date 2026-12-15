@@ -5,7 +5,7 @@ import { describe, expect, it } from 'vitest';
 // The local Docker stack (docker-compose*.yml). H-8: a published port binds the host's loopback
 // only — published on every interface, the SonarQube server (admin / admin until the gate changes
 // it) answered anyone on the network. H-12: every image is pinned by digest, which, unlike a tag,
-// cannot be re-pointed at other bytes. meepzo-be pins its own compose files the same way.
+// cannot be re-pointed at other bytes. magnozy-be pins its own compose files the same way.
 
 const composeFiles = readdirSync('.').filter((file) =>
   /^(?:docker-)?compose(?:\.[\w-]+)?\.ya?ml$/.test(file),

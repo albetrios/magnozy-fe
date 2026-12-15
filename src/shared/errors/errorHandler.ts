@@ -96,7 +96,7 @@ function sanitizeServerMessage(message: string, status: number): string {
   return message;
 }
 
-/** Meepzo-be error envelope fields read from an HttpError response body. */
+/** Magnozy-be error envelope fields read from an HttpError response body. */
 interface ApiErrorEnvelope {
   /** Machine-readable code for branching (e.g. 'invalid_credentials'). */
   reason?: string;
@@ -121,7 +121,7 @@ function readEnvelope(data: unknown): ApiErrorEnvelope {
 }
 
 /**
- * The machine-readable error `reason` code (meepzo-be error envelope) for
+ * The machine-readable error `reason` code (magnozy-be error envelope) for
  * branching logic — e.g. mapping a specific failure to a field error. Returns
  * `undefined` when absent or the error is not an HTTP error.
  */
@@ -131,7 +131,7 @@ export function apiErrorReason(error: unknown): string | undefined {
 
 /**
  * Map any thrown value to ONE user-facing message — the single source of error
- * wording for `notify` and inline form errors. Prefers the meepzo-be human
+ * wording for `notify` and inline form errors. Prefers the magnozy-be human
  * `error.detail`, then a bare `message`, then a status-based fallback; server
  * strings are sanitized so internals (SQL / stack / paths) never leak.
  */

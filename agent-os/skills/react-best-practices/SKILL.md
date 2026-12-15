@@ -20,7 +20,7 @@ Reference these guidelines when:
 - Reviewing code for performance issues
 - Refactoring React code or optimizing bundle size
 
-**This repo (meepzo-fe):** Prioritize `async-*`, `bundle-*`, `client-*`, and `rerender-*` rules. The `server-*` category targets Next.js server rendering and does not apply here — use lazy routes (`route.tsx` + `routeTree.tsx`) and TanStack Query instead (see `agent-os/rules/fe-component-patterns.mdc`).
+**This repo (magnozy-fe):** Prioritize `async-*`, `bundle-*`, `client-*`, and `rerender-*` rules. The `server-*` category targets Next.js server rendering and does not apply here — use lazy routes (`route.tsx` + `routeTree.tsx`) and TanStack Query instead (see `agent-os/rules/fe-component-patterns.mdc`).
 
 ## Rule Categories by Priority
 

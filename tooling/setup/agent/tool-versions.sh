@@ -8,7 +8,7 @@
 #
 # Format: plain KEY=value lines only — no quotes, no spaces, no expansions — so bash can
 # `source` the file and GitHub Actions can append it to $GITHUB_ENV unchanged. The same layout
-# and versions as meepzo-be's tooling/setup/agent/tool-versions.sh.
+# and versions as magnozy-be's tooling/setup/agent/tool-versions.sh.
 #
 # Bump: change a version and its checksums together, open a PR — CI installs and runs the new
 # version before it lands. Rollback: revert the line. Trial without a commit: set the KEY (and

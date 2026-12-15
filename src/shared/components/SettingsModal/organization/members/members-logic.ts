@@ -1,6 +1,6 @@
 import type { RoleKey } from '@/shared/components/SettingsModal/account/account-roles.ts';
 
-/** meepzo-be's cap on one invite (membership.constants.ts:64). */
+/** magnozy-be's cap on one invite (membership.constants.ts:64). */
 const INVITE_EMAILS_MAX = 20;
 
 /** The drop's address shape (H:7699): something@something.tld, no spaces, a 2+ letter tld. */

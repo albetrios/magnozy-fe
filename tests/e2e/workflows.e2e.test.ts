@@ -23,7 +23,7 @@ import {
 import { bearerHeaders, createTeamOrganization } from '@/tests/utils/e2e-tenancy.ts';
 
 /**
- * End-to-end workflows spanning UI + API against live meepzo-be.
+ * End-to-end workflows spanning UI + API against live magnozy-be.
  */
 const API = '/api/v1';
 const HOST = 'http://localhost:3000';
@@ -41,7 +41,7 @@ test.afterAll(async () => {
 
 test.describe('Auth workflow (API)', () => {
   test('send-code → mail_outbox → login → me/context → logout revokes token', async () => {
-    // One send-code per address: meepzo-be refuses a second within its resend cooldown
+    // One send-code per address: magnozy-be refuses a second within its resend cooldown
     // (429 `code_resend_too_soon`), so the helper's own send (checked 200) is the one.
     const email = uniqueE2eEmail('workflow');
     const { accessToken, code } = await createSessionViaEmailCode(api, email);
@@ -71,7 +71,7 @@ test.describe('Auth workflow (API)', () => {
     ).toBe(401);
   });
 
-  // `BAD000` is not six digits, so meepzo-be refuses it as a malformed body (400) before any
+  // `BAD000` is not six digits, so magnozy-be refuses it as a malformed body (400) before any
   // code is compared; a well-formed wrong code would be 401 `code_wrong`.
   test('bad verification code returns 400 without minting a session', async () => {
     const email = uniqueE2eEmail('bad-code');

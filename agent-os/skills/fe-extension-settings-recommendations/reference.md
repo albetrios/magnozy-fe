@@ -2,7 +2,7 @@
 
 Use this list when recommending extensions. Only suggest extensions that are **missing** from `.vscode/extensions.json` and that add clear value for the project stack.
 
-## Project stack (meepzo-fe)
+## Project stack (magnozy-fe)
 
 React 19, TypeScript, Vite, Tailwind CSS v4, Vitest, Playwright, ESLint (flat config), Prettier, Zod, TanStack Query, react-hook-form, Zustand, shadcn/ui.
 

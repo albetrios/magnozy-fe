@@ -173,7 +173,7 @@ Reduced-motion: all animations 0.01ms; swipe snaps instantly; banner hides insta
 | Account not connected | n/a | Workspace notice "This workspace is still being set up" / "Automations start replying once an admin connects an account." | n/a |
 | Plan lapsed | Notice "Your {plan} plan has lapsed" / "Automations are paused. Update your card, or move to Free, to switch them back on." + "Update card" | — | — |
 
-Hero copy: "{n} automations" (mark) + "are answering for you." / "is answering for you." (1) / "are live yet." (0, with "No automations") + "{runs} runs" (mark, "1 run") + "so far." Sub: "{handle} has {followers} followers. Each card shows what people send and what meepzo sends back." (without insights: "Each card shows what someone sends {handle} and what meepzo sends back.")
+Hero copy: "{n} automations" (mark) + "are answering for you." / "is answering for you." (1) / "are live yet." (0, with "No automations") + "{runs} runs" (mark, "1 run") + "so far." Sub: "{handle} has {followers} followers. Each card shows what people send and what magnozy sends back." (without insights: "Each card shows what someone sends {handle} and what magnozy sends back.")
 
 ## Keyboard + focus
 
@@ -188,13 +188,13 @@ Hero copy: "{n} automations" (mark) + "are answering for you." / "is answering f
 | problemsTitle | {n} automations need you / 1 automation needs you |
 | problem1 | Messages failing: 12 in the last 24 h — Instagram turned these replies down during a short outage. Retrying sends them again. — Retry failed |
 | problem2 | The post this automation listens to was deleted — Nobody gets a reply until you choose another post. — Choose another post |
-| problem3 | Instagram account needs reconnecting — Instagram signed meepzo out of @nora.studio. Reconnect to keep replying. — Reconnect |
-| bizBanner | Side Project needs reconnecting — Meta signed meepzo out of Side Project, so {handles} stopped replying. Reconnect once to fix every account in it. — Reconnect |
+| problem3 | Instagram account needs reconnecting — Instagram signed magnozy out of @nora.studio. Reconnect to keep replying. — Reconnect |
+| bizBanner | Side Project needs reconnecting — Meta signed magnozy out of Side Project, so {handles} stopped replying. Reconnect once to fix every account in it. — Reconnect |
 | search | Search automations |
 | new | New automation |
 | ideasHead | Worth adding next |
 | statsLabels | runs · followers · tapped |
-| sends | meepzo sends |
+| sends | magnozy sends |
 
 ## Notes
 

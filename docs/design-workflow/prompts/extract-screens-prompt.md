@@ -3,7 +3,7 @@
 Produces the screen part of a design drop: `shell.md`, `_index.md` (the screen
 index, one row per Slug) and one `<slug>.md` per screen. Save them into the drop
 folder and place it with `pnpm iteration:intake <iteration> <drop-folder>` —
-meepzo-fe requires exactly these files. (The theme preset comes from the
+magnozy-fe requires exactly these files. (The theme preset comes from the
 separate `design-brief-prompt.md` as `preset.md`; do **not** produce a preset
 here.)
 
@@ -62,7 +62,7 @@ _index.md         ← every screen: Slug, route, one-line purpose (PART 2)
 ```
 
 `_index.md` lists every screen exactly once, and every row has its `<slug>.md` —
-meepzo-fe checks the pair when the drop is placed. Output each file in its own
+magnozy-fe checks the pair when the drop is placed. Output each file in its own
 fenced block, prefixed with its filename:
 
 ````markdown

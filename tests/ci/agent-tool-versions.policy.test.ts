@@ -3,7 +3,7 @@ import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 
 // One pin for every tool version: tooling/setup/agent/tool-versions.sh. The cloud installer and CI
-// read it, so a bump is one line and CI runs the new version before it lands. meepzo-be pins the
+// read it, so a bump is one line and CI runs the new version before it lands. magnozy-be pins the
 // same file in src/tests/unit/tooling/agent-tool-versions.policy.unit.test.ts.
 
 const PIN_FILE = 'tooling/setup/agent/tool-versions.sh';

@@ -3,10 +3,10 @@ import { z } from 'zod';
 import { isoDateString, publicId } from '@/core/types/wire.ts';
 
 /**
- * Notification domain contracts (meepzo-be `/notify/notifications` +
+ * Notification domain contracts (magnozy-be `/notify/notifications` +
  * `/users/me/notification-preferences`).
  *
- * meepzo-be keys everything by a **canonical dotted `type`** (e.g.
+ * magnozy-be keys everything by a **canonical dotted `type`** (e.g.
  * `billing.payment_failed` — enum-validated at the edge since #964). The UI
  * models a coarser 4-**category** view (bell glyph + the preferences grid), so
  * this module owns the two-way mapping: wire `type` → UI `category` on read,
@@ -23,10 +23,10 @@ export const notificationCategorySchema = z.enum([
 export type NotificationCategory = z.infer<typeof notificationCategorySchema>;
 
 /**
- * Canonical meepzo-be notification types per UI category — mirror of meepzo-be's
+ * Canonical magnozy-be notification types per UI category — mirror of magnozy-be's
  * `NOTIFICATION_TYPES` (`shared/constants/notification.constants.ts`), grouped.
  * A preference toggle for a category fans out to ALL its types; keep in sync
- * when meepzo-be grows the vocabulary.
+ * when magnozy-be grows the vocabulary.
  */
 const NOTIFICATION_TYPES_BY_CATEGORY: Record<NotificationCategory, readonly string[]> = {
   system: ['system.welcome', 'system.maintenance', 'webhook.delivery_failed'],
@@ -70,7 +70,7 @@ export type Notification = {
 };
 
 /**
- * meepzo-be wire shape (snake_case). `type` is the canonical dotted vocabulary;
+ * magnozy-be wire shape (snake_case). `type` is the canonical dotted vocabulary;
  * `message`/`action_url`/`action_label` are the body/link fields.
  */
 export const notificationWireSchema = z.object({
@@ -85,7 +85,7 @@ export const notificationWireSchema = z.object({
   read_at: isoDateString.nullable().optional(),
   created_at: isoDateString,
 });
-/** One notification as meepzo-be sends it, before mapping to the UI shape. */
+/** One notification as magnozy-be sends it, before mapping to the UI shape. */
 export type NotificationWire = z.infer<typeof notificationWireSchema>;
 
 /** Map a wire notification to the UI domain shape. */
@@ -107,7 +107,7 @@ export const unreadCountWireSchema = z.object({
   count: z.number().int().nonnegative(),
 });
 
-/** Delivery channels the UI models. "desktop" is web push (meepzo-be `WEB_PUSH`). */
+/** Delivery channels the UI models. "desktop" is web push (magnozy-be `WEB_PUSH`). */
 
 type NotificationChannel = 'email' | 'inApp' | 'desktop';
 
@@ -120,7 +120,7 @@ export type NotificationPreference = {
 };
 
 /**
- * Wire form — meepzo-be `PUT/GET /users/me/notification-preferences`. A row is
+ * Wire form — magnozy-be `PUT/GET /users/me/notification-preferences`. A row is
  * `{ notification_type, channel, is_enabled }` keyed by `(type, channel)`;
  * the PUT replaces the whole set. `notification_type` is enum-validated against
  * the canonical vocabulary (#964) and `channel` is UPPERCASE — so the UI's
@@ -132,10 +132,10 @@ export const notificationPreferenceWireSchema = z.object({
   channel: z.enum(['EMAIL', 'SMS', 'WEB_PUSH', 'IN_APP']),
   is_enabled: z.boolean(),
 });
-/** One notification preference row as meepzo-be sends it: type, channel and whether it is enabled. */
+/** One notification preference row as magnozy-be sends it: type, channel and whether it is enabled. */
 export type NotificationPreferenceWire = z.infer<typeof notificationPreferenceWireSchema>;
 
-/** UI channel → meepzo-be channel. SMS has no UI equivalent (send/receive skip it). */
+/** UI channel → magnozy-be channel. SMS has no UI equivalent (send/receive skip it). */
 const CHANNEL_TO_WIRE: Record<
   NotificationChannel,
   NotificationPreferenceWire['channel']

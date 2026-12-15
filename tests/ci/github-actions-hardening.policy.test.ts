@@ -159,7 +159,7 @@ describe('github actions hardening policy', () => {
 
   it('reads every synced key from the context its classification names', () => {
     // A Variable read through `secrets.*` (or a Secret through `vars.*`) is an empty string, not an
-    // error: meepzo-be's test-result email read TEST_RESULT_EMAIL_TO, a Variable, through
+    // error: magnozy-be's test-result email read TEST_RESULT_EMAIL_TO, a Variable, through
     // `secrets.*` and never sent.
     const { secrets, variables } = syncedKeys();
     expect(secrets.size + variables.size).toBeGreaterThan(0);
@@ -181,7 +181,7 @@ describe('github actions hardening policy', () => {
   });
 
   it("never gates a step on an env value that only the step's own env: sets", () => {
-    // A step's `env:` is not visible to its `if:`, so such a gate reads empty: meepzo-be's
+    // A step's `env:` is not visible to its `if:`, so such a gate reads empty: magnozy-be's
     // per-shard test-result email gated on `env.RESEND_API_KEY != ''` from its own `env:` and
     // never sent.
     const selfGated = workflows.flatMap((workflow) =>

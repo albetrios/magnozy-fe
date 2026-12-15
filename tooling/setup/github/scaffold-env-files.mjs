@@ -3,7 +3,7 @@
  * secret keys (blank, to fill in) plus its `envProfiles.<env>.defaults` from
  * `src/core/config/env-schema.ts` — `VITE_APP_ENV=<env>` and the diagnostics flags. That
  * matches `pnpm setup:local`, which writes `envProfiles.local.defaults` into `.env.local`,
- * and meepzo-be, whose scaffolded `.env.<env>` carries `NODE_ENV=<env>`. An existing file is
+ * and magnozy-be, whose scaffolded `.env.<env>` carries `NODE_ENV=<env>`. An existing file is
  * never touched.
  */
 import { existsSync, writeFileSync } from 'node:fs';

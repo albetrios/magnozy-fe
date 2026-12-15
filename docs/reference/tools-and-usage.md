@@ -25,7 +25,7 @@ Single reference table for every dependency: whether it's used and where.
 | `react-error-boundary`             | Yes   | `App.tsx` — ErrorBoundary with FallbackComponent and onReset.                                                                                                                          |
 | `react-hook-form`                  | Yes   | LoginForm, the platform forms; useForm, FormProvider, Controller, etc.                                                                                                                 |
 | `react-i18next`                    | Yes   | Client UI copy — `useTranslation`, `Trans`; bootstrap in `lib/i18n/i18n.ts`, locales in `src/locales/en/`.                                                                             |
-| `i18next`                          | Yes   | Core i18n engine (pairs with react-i18next; aligned with meepzo-be).                                                                                                                   |
+| `i18next`                          | Yes   | Core i18n engine (pairs with react-i18next; aligned with magnozy-be).                                                                                                                  |
 | `@tanstack/react-router`           | Yes   | Typed routes, `beforeLoad` guards, search params, lazy route modules (`route.tsx`).                                                                                                    |
 | `sonner`                           | Yes   | Deferred `shared/notify/notify-runtime.tsx` renderer; the root-mounted `AppToaster` and `notify` bridge provide immediate feedback and stable IDs.                                     |
 | `tailwind-merge`                   | Yes   | `lib/utils.ts` — `twMerge` inside `cn()` for Tailwind class merging.                                                                                                                   |
@@ -80,7 +80,7 @@ Single reference table for every dependency: whether it's used and where.
 
 ## Quality gates — Biome + SonarQube (local)
 
-Two quality layers sit on top of ESLint/Prettier, mirroring meepzo-be:
+Two quality layers sit on top of ESLint/Prettier, mirroring magnozy-be:
 
 - **Biome** (`pnpm biome:check` / `pnpm biome:fix`) — a second, fast lint lane (`biome.json`).
   Lint-only: the formatter is disabled because Prettier owns formatting via
@@ -91,7 +91,7 @@ Two quality layers sit on top of ESLint/Prettier, mirroring meepzo-be:
   [quality/sonarqube-local.md](quality/sonarqube-local.md). Orchestrator: `pnpm quality`
   (= `pnpm health` + Sonar gate).
 
-Further gates, all mirroring meepzo-be:
+Further gates, all mirroring magnozy-be:
 
 - **Markdownlint** (`pnpm docs:lint`, `docs:lint:fix`, `docs:lint:changed`) — `.markdownlint-cli2.jsonc`
   owns globs/ignores; rule set in `.markdownlint.json` (emphasis = underscore to match Prettier,
@@ -127,15 +127,15 @@ Further gates, all mirroring meepzo-be:
 - **Icon barrel** (`@/shared/icons`) — every app icon import flows through one file (eslint
   `no-restricted-imports`), so swapping the icon library is a one-file change.
 - **Contract drift** (`pnpm contracts:drift`) — every backend endpoint this app references
-  (API_ENDPOINTS + `apiClient` calls) must exist in meepzo-be's committed route catalog
-  (`../meepzo-be/docs/routes.txt`); intentional fe-ahead endpoints live in
+  (API_ENDPOINTS + `apiClient` calls) must exist in magnozy-be's committed route catalog
+  (`../magnozy-be/docs/routes.txt`); intentional fe-ahead endpoints live in
   `tooling/ci/contract-drift-allowlist.json` with reasons, and stale entries fail the gate.
   Local-only (needs the sibling checkout); runs in pre-push.
 - **API types** (`pnpm api:types`, `pnpm api:types:check`) — `src/core/http/openapi-types.d.ts` is
-  meepzo-be's API as TypeScript types, generated from its OpenAPI document
-  (`tooling/codegen/api-types.mjs`; `pnpm docs:generate` in meepzo-be writes the document). The
+  magnozy-be's API as TypeScript types, generated from its OpenAPI document
+  (`tooling/codegen/api-types.mjs`; `pnpm docs:generate` in magnozy-be writes the document). The
   generator drops the document's prose, shares its one error body, and applies the corrections
-  reported to meepzo-be (the error `reason`; defaulted query parameters optional). Typed calls go
+  reported to magnozy-be (the error `reason`; defaulted query parameters optional). Typed calls go
   through `src/core/http/api.ts` (`api.get('/users/me')`), which checks every
   path, path parameter, query and body against the types; a feature's Zod wire schema is checked
   against the response type with `wireSchema<…>()` (`src/core/http/wire-schema.ts`). The check is
@@ -162,10 +162,10 @@ Further gates, all mirroring meepzo-be:
 
 The official **shadcn skill** is vendored at **`agent-os/skills/shadcn/`** (installed via `pnpm dlx skills add shadcn/ui`; the equivalent `npx skills add https://github.com/shadcn/ui --skill shadcn` resolves to the same `skills.sh/shadcn/ui` source and installs the identical files to the same path).
 
-- **One skill for everything shadcn:** _how_ to add/fix/style/compose (CLI + Critical Rules in `SKILL.md` + `rules/`) **and** _where_ a block comes from (its "Project rules — meepzo-fe" section folds in the 20 allowed sources + selection workflow). The former shadcn-component-selection skill was merged into `agent-os/skills/shadcn/` and removed.
+- **One skill for everything shadcn:** _how_ to add/fix/style/compose (CLI + Critical Rules in `SKILL.md` + `rules/`) **and** _where_ a block comes from (its "Project rules — magnozy-fe" section folds in the 20 allowed sources + selection workflow). The former shadcn-component-selection skill was merged into `agent-os/skills/shadcn/` and removed.
 - **Use the project runner:** `pnpm dlx shadcn@latest <info|search|docs|view|add> …`.
 - **Always-applied policy:** `agent-os/rules/fe-ui-sources.mdc`. **Router:** `agent-os/rules/fe-skill-router.mdc` (rule 13).
-- **Updating:** re-running `skills add` overwrites `agent-os/skills/shadcn/`; the local "Project rules — meepzo-fe" block at the end of its `SKILL.md` must be re-appended (the same policy is preserved in `fe-ui-sources.mdc`, which is always applied).
+- **Updating:** re-running `skills add` overwrites `agent-os/skills/shadcn/`; the local "Project rules — magnozy-fe" block at the end of its `SKILL.md` must be re-appended (the same policy is preserved in `fe-ui-sources.mdc`, which is always applied).
 
 ## Agent skills — frontend-design
 
@@ -192,7 +192,7 @@ Meta-skill for discovering/installing skills, vendored at **`agent-os/skills/fin
 | `ui-ux-pro-max`   | `nextlevelbuilder/ui-ux-pro-max-skill` | Advisory design-intelligence DB (styles, palettes, font pairings, UX/stack/chart guidelines); query via `python3 agent-os/skills/ui-ux-pro-max/scripts/search.py …`. Local-only scripts; does not override project tokens/brand |
 | `find-skills`     | `vercel-labs/skills`                   | Discover/install new skills from the ecosystem                                                                                                                                                                                  |
 
-Run `npx skills check` / `npx skills update` to update them; re-append the local "Project rules — meepzo-fe" block to `shadcn/SKILL.md` after updating it.
+Run `npx skills check` / `npx skills update` to update them; re-append the local "Project rules — magnozy-fe" block to `shadcn/SKILL.md` after updating it.
 
 > **`ui-ux-pro-max` safety:** the installer's Gen heuristic flags it "High Risk", but its bundled Python (`scripts/*.py`, `data/_sync_all.py`) is a local BM25 search + CSV/markdown generator — **no** network/subprocess/eval/exec (reviewed). Requires `python3`. Treat its output as advisory; `--persist` writes `design-system/` files only when explicitly requested.
 

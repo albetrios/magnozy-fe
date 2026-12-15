@@ -41,7 +41,7 @@ const personalOnlyCtx = {
 // the user's PERSONAL org — organization settings must still be hidden.
 //
 // `api-key:read` is in this list deliberately. A personal owner really does hold
-// it (meepzo-be grants the whole tenancy set to every owner), and `integrations`
+// it (magnozy-be grants the whole tenancy set to every owner), and `integrations`
 // is gated on exactly that code — so a context without it made the assertion
 // below pass for the wrong reason: the item was filtered by permission, never by
 // org type. Same for `subscription:manage` and Billing. The team-management
@@ -90,7 +90,7 @@ describe('visibleSettingsNavGroups', () => {
   });
 
   // API keys moved to the Workspace scope (D22) but stay reachable from a personal
-  // workspace (meepzo-be's api-key routes are organization-scope `both` and every
+  // workspace (magnozy-be's api-key routes are organization-scope `both` and every
   // owner holds `api-key:*`) — without claiming that workspace has team settings.
   it('offers API keys in a personal workspace, with no team-management section', () => {
     const groups = visibleSettingsNavGroups(personalWorkspaceInTeamDeploymentCtx);

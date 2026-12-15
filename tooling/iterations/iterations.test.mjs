@@ -1,7 +1,7 @@
 /**
  * The shared design-iteration model (`iterations.mjs`): names, the README table and History, the
  * Status lifecycle, the frontend's mandatory set by Intake mode, the Intake hash, the Baseline
- * suggestion, the sibling repository and the command line. The same rules as meepzo-be's
+ * suggestion, the sibling repository and the command line. The same rules as magnozy-be's
  * `iteration.util.ts`.
  */
 import { afterEach, describe, expect, it } from 'vitest';

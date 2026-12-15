@@ -47,7 +47,7 @@ export interface InviteMemberDialogProps {
 /**
  * Drawer + form for inviting a new member to the active organization — a child
  * drawer stacked on Settings › Members, whose Back returns there. Roles
- * come from the organization's real role set (meepzo-be's invite requires
+ * come from the organization's real role set (magnozy-be's invite requires
  * `role_ids`), every role but the owner's; an organization without one shows a
  * "create a role first" hint instead of an unusable form. Gated by the caller
  * (render only when the user holds `membership:create` and `role:read`).

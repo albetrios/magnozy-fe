@@ -1,9 +1,9 @@
 /**
  * Deployment-mode flags — **not** per-org capabilities (those were removed in
- * meepzo-be #795). These two booleans describe what the **deployment** supports:
+ * magnozy-be #795). These two booleans describe what the **deployment** supports:
  * personal workspaces and/or team organizations.
  *
- * **Phase 0 wire (locked from `docs/reference/api/meepzo-be-sample-responses.json`):**
+ * **Phase 0 wire (locked from `docs/reference/api/magnozy-be-sample-responses.json`):**
  * `GET /auth/me/context` → `user.capabilities.personal_organizations` and
  * `user.capabilities.team_organizations`, plus `user.personal_organization_id`.
  * Per-org `active_organization.capabilities` may still appear on the wire but
@@ -24,7 +24,7 @@ export const userDeploymentFlagsWire = z
   .object({
     /** Plural — documented wire shape in sample responses. */
     personal_organizations: z.boolean().optional(),
-    /** Singular — live meepzo-be serializer alias (2026-06). */
+    /** Singular — live magnozy-be serializer alias (2026-06). */
     personal_organization: z.boolean().optional(),
     team_organizations: z.boolean().optional(),
   })
@@ -39,7 +39,7 @@ export const DEFAULT_DEPLOYMENT_FLAGS: DeploymentFlags = {
 type DeploymentFlagsUserWire = {
   capabilities?: {
     personal_organizations?: boolean;
-    /** Live meepzo-be alias — maps to personalOrganizations. */
+    /** Live magnozy-be alias — maps to personalOrganizations. */
     personal_organization?: boolean;
     team_organizations?: boolean;
   };

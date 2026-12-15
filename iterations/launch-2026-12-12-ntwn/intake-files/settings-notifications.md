@@ -1,7 +1,7 @@
 # Screen: Settings — Email notifications
 
 - Route: /organization/:organizationSlug/settings/notifications
-- Purpose: Choose which kinds of updates meepzo emails you.
+- Purpose: Choose which kinds of updates magnozy emails you.
 - Entry points: User avatar menu → "Email notifications"; Settings sidebar "Email notifications" (value "{N} on"); deep link.
 - Exit points: Other tabs; close Settings.
 - Access: Any signed-in user (personal). Assumed — not in prototype: "Billing" emails only sent to Owner/Admin even if switched on.

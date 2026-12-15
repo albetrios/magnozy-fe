@@ -11,12 +11,12 @@ import {
   BROADCASTS_TEST_IDS,
 } from '../../../broadcasts.constants.ts';
 
-/** meepzo-be's read link lives 15 minutes; ask again before it lapses. */
+/** magnozy-be's read link lives 15 minutes; ask again before it lapses. */
 const DOWNLOAD_URL_STALE_MS = 10 * 60_000;
 
 /**
  * A saved broadcast picture, read through its upload's signed link (`GET /uploads/{upload_id}`
- * `download_url`). While it loads, when meepzo-be issues no link, or when the read fails, a
+ * `download_url`). While it loads, when magnozy-be issues no link, or when the read fails, a
  * picture placeholder stands in.
  */
 export function SavedPicture({

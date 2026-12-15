@@ -65,7 +65,7 @@ async function sendCodeAcceptsHeaders(
       body: JSON.stringify({ email: probeEmail() }),
       signal: AbortSignal.timeout(10_000),
     });
-    // meepzo-be answers send-code with a uniform 200 (201 was the pre-uniform-200
+    // magnozy-be answers send-code with a uniform 200 (201 was the pre-uniform-200
     // contract), so 200 is the signal that this header set passed the captcha gate.
     return res.status === 200;
   } catch {
@@ -74,7 +74,7 @@ async function sendCodeAcceptsHeaders(
 }
 
 /**
- * Probes meepzo-be public auth to find captcha headers that pass `captchaPreHandler`.
+ * Probes magnozy-be public auth to find captcha headers that pass `captchaPreHandler`.
  * Order: bypass only → Turnstile dummy → dev token → bypass + dummy.
  */
 export async function probeE2eAuthHeaders(
@@ -98,7 +98,7 @@ export async function probeE2eAuthHeaders(
     [
       'E2E captcha probe: no header set succeeded on POST /auth/email/send-code.',
       'Using bypass + dev token fallback.',
-      'Local fix: set meepzo-be CAPTCHA_BYPASS_HEADER=X-Captcha-Bypass (non-production NODE_ENV),',
+      'Local fix: set magnozy-be CAPTCHA_BYPASS_HEADER=X-Captcha-Bypass (non-production NODE_ENV),',
       'or CAPTCHA_PROVIDER=disabled, or align Turnstile test keys on both repos.',
     ].join(' '),
   );
@@ -109,7 +109,7 @@ const captchaRouteInstalled = new WeakSet<Page>();
 
 /**
  * Adds probed captcha headers to browser-initiated POST /api/v1/auth/* calls so UI login
- * flows work when meepzo-be enforces Turnstile (without waiting on the invisible widget).
+ * flows work when magnozy-be enforces Turnstile (without waiting on the invisible widget).
  */
 export async function installE2eCaptchaHeadersOnAuthApi(page: Page): Promise<void> {
   if (captchaRouteInstalled.has(page)) return;

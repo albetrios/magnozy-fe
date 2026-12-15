@@ -55,7 +55,7 @@ export function OnboardingPage() {
       returnTo: onboardingStageHref('grant', search.redirect),
       kind: 'connect',
     }),
-    // meepzo-be connects for the active team workspace only: make it before Meta's login.
+    // magnozy-be connects for the active team workspace only: make it before Meta's login.
     prepare: async () => {
       await wizard.ensureWorkspace(wizard.defaultName(wizard.firstName));
     },

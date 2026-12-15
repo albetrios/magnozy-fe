@@ -35,7 +35,7 @@ export function useRoles(params: RolesListParams = {}): CursorListResult<RoleSum
   // from every member row regardless of whether it will render a role picker, so without this
   // guard the seeded **Viewer** role — which holds `organization:read` + `membership:read` and
   // nothing else — fired a guaranteed 403 every time it opened Settings → Members. The failure
-  // was invisible in the UI (`notifyOnError: false`) but meepzo-be writes a permission-deny audit
+  // was invisible in the UI (`notifyOnError: false`) but magnozy-be writes a permission-deny audit
   // row on every denial, so it was a request worth not making.
   const canReadRoles = useCan({ permission: 'role:read' });
   return useCursorList<RoleSummary>({
@@ -109,7 +109,7 @@ export function useUpdateRole(options?: WriteReportOptions) {
 /**
  * Replace one role's codes with a whole new set (`PUT …/roles/:id/permissions`) — Roles & access'
  * boxes and switches. The role's codes change on screen at once and come back as they were when
- * meepzo-be refuses (a code the caller lacks, a locked role); the roles refresh after.
+ * magnozy-be refuses (a code the caller lacks, a locked role); the roles refresh after.
  */
 export function useReplaceRolePermissions(roleId: string | undefined) {
   const orgId = useOrganizationStore((s) => s.organizationId);

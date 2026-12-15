@@ -2,7 +2,7 @@ name: Reusable — Vitest unit (no browser)
 
 # PR gate and nightly main run: the full Vitest suite (`pnpm test:ci`) with coverage ratchet
 # thresholds, in shards. Intentionally NOT `vitest --changed` — the full suite is the
-# authoritative merge gate (mirrors meepzo-be reusable-vitest-unit-only.yml).
+# authoritative merge gate (mirrors magnozy-be reusable-vitest-unit-only.yml).
 #
 # Shards: the repository variable VITEST_SHARDS (default 4 while the runners are the public
 # repository's 4-vCPU ones; 6 on 2-vCPU private runners). Each shard runs `--shard=<i>/<n>` with

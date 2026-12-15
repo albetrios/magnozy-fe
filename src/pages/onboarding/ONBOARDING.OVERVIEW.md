@@ -12,18 +12,18 @@ steps: **Connect Instagram → Your workspace → Goal → First automation**.
 ## Flow
 
 1. **Connect** — the promise screen, then the connect stages inline in the card (the shared
-   `@/shared/channel-connect/` flow, `inline` variant; `?stage=` in this URL). meepzo-be connects
+   `@/shared/channel-connect/` flow, `inline` variant; `?stage=` in this URL). magnozy-be connects
    for the active team workspace only, so the workspace is created (default name
    "{firstName}'s workspace") and activated in the flow's `prepare`, right before Meta's login.
    Meta's return lands on `/onboarding?stage=grant` (the callback page forwards the
    `connect-return` stash); the grant waits (`ready`) until that workspace is active again. Done
-   stays on "Connected @handle" with what meepzo can do and Continue (no auto-continue).
+   stays on "Connected @handle" with what magnozy can do and Continue (no auto-continue).
    Skip moves on without an account.
 2. **Workspace** — "Your workspace: {name}", named after the handle (or the first name); the pencil
    renames it (40 characters, Enter / Save, Esc cancels). Continue creates the workspace if it is
    not made yet, or renames it (`PATCH /tenancy/organization`). An invitee who belongs to one team
    already sees that workspace, without rename.
-3. **Goal** — four goals in a radio group (2 columns, 1 at ≤ 380px). The goal is UI only: meepzo-be
+3. **Goal** — four goals in a radio group (2 columns, 1 at ≤ 380px). The goal is UI only: magnozy-be
    has no matching values yet, so `PATCH /users/me` sends `goal: null` (D13).
 4. **First automation** — the goal's template. Go live creates the automation
    (`POST /app/automations`, one idempotency key per workspace and goal) and goes live; Edit it

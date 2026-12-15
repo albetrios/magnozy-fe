@@ -16,7 +16,7 @@ function planFixture(
   };
 }
 
-/** meepzo-be's seeded catalog (`plan.reference.seed.ts`), deliberately out of price order. */
+/** magnozy-be's seeded catalog (`plan.reference.seed.ts`), deliberately out of price order. */
 export const SEEDED_PLANS: readonly BillingPlan[] = [
   planFixture({
     id: 'pln_pro',

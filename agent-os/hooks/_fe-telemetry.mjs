@@ -1,4 +1,4 @@
-// Shared telemetry for every hook (meepzo-be's _be-telemetry.mjs). Appends one CSV line —
+// Shared telemetry for every hook (magnozy-be's _be-telemetry.mjs). Appends one CSV line —
 // timestamp,hook-id,event,fired|silent and an optional fifth detail column (the outcome of a hook
 // with more than two, such as `no-gh`) — to the gitignored agent-os/hooks/.telemetry.log, so
 // `pnpm agent-os:hooks:report` can show which hooks fire, how often, what they flagged, and why a

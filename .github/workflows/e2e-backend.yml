@@ -16,7 +16,7 @@ name: E2E against the backend image
 # environment's VITE_PERSONAL_ORGANIZATIONS / VITE_TEAM_ORGANIZATIONS (on a pull request, the
 # repository-level copies, as preview.yml does; only variables, the backend stays this job's own
 # container), builds the app with them, and boots
-# the backend in the same mode. meepzo-be no longer sends deployment flags, so without this the
+# the backend in the same mode. magnozy-be no longer sends deployment flags, so without this the
 # app and the backend could each run a different mode, and the team-only specs never ran.
 #
 # Pulling the image needs read access for this repository on the backend's GHCR package (package
@@ -71,18 +71,18 @@ jobs:
       # The organization mode the deployed app is built with; empty when a variable is unset.
       VITE_PERSONAL_ORGANIZATIONS: ${{ vars.VITE_PERSONAL_ORGANIZATIONS }}
       VITE_TEAM_ORGANIZATIONS: ${{ vars.VITE_TEAM_ORGANIZATIONS }}
-      # meepzo-be pushes ghcr.io/<owner>/<repository>/<image> (reusable-docker-build-trivy.yml:
+      # magnozy-be pushes ghcr.io/<owner>/<repository>/<image> (reusable-docker-build-trivy.yml:
       # "ghcr.io/${repository_lowercase}/${API_IMAGE}"), so the repository is part of the name.
-      BACKEND_IMAGE_REPOSITORY: ghcr.io/${{ github.repository_owner }}/meepzo-be/meepzo-be-api
-      # The tag that follows meepzo-be's main. Never run by tag (H-12): the step "Resolve the
-      # backend image to a signed digest" checks meepzo-be's cosign signature and sets
+      BACKEND_IMAGE_REPOSITORY: ghcr.io/${{ github.repository_owner }}/magnozy-be/magnozy-be-api
+      # The tag that follows magnozy-be's main. Never run by tag (H-12): the step "Resolve the
+      # backend image to a signed digest" checks magnozy-be's cosign signature and sets
       # BACKEND_IMAGE to <repository>@sha256:<digest>, which every later step runs.
       BACKEND_IMAGE_CHANNEL: latest
       SUITE: ${{ github.event_name == 'schedule' && 'full' || inputs.suite || 'smoke' }}
       # The services below, for the backend container and the suite's email-code helpers (they
       # read the verification codes from auth.mail_outbox).
-      DATABASE_URL: postgresql://meepzo:meepzo@localhost:5432/meepzo
-      DATABASE_MAINTENANCE_URL: postgresql://meepzo:meepzo@localhost:5432/meepzo
+      DATABASE_URL: postgresql://magnozy:magnozy@localhost:5432/magnozy
+      DATABASE_MAINTENANCE_URL: postgresql://magnozy:magnozy@localhost:5432/magnozy
       REDIS_URL: redis://localhost:6379
       E2E_BASE_URL: http://localhost:5180
     services:
@@ -91,11 +91,11 @@ jobs:
         ports:
           - 5432:5432
         env:
-          POSTGRES_USER: meepzo
-          POSTGRES_PASSWORD: meepzo
-          POSTGRES_DB: meepzo
+          POSTGRES_USER: magnozy
+          POSTGRES_PASSWORD: magnozy
+          POSTGRES_DB: magnozy
         options: >-
-          --health-cmd="pg_isready -U meepzo -d meepzo"
+          --health-cmd="pg_isready -U magnozy -d magnozy"
           --health-interval=5s
           --health-timeout=5s
           --health-retries=20
@@ -131,12 +131,12 @@ jobs:
       - name: Install Cosign
         uses: sigstore/cosign-installer@6f9f17788090df1f26f669e9d70d6ae9567deba6 # v4.1.2
 
-      # The image meepzo-be's main build signed (keyless, its reusable-docker-build-trivy.yml on
+      # The image magnozy-be's main build signed (keyless, its reusable-docker-build-trivy.yml on
       # main or a release tag — the identity its own release-deploy.yml verifies), run by digest:
       # a re-pointed tag, or an image nobody signed, stops here.
       - name: Resolve the backend image to a signed digest
         env:
-          BACKEND_REPOSITORY: ${{ github.repository_owner }}/meepzo-be
+          BACKEND_REPOSITORY: ${{ github.repository_owner }}/magnozy-be
         run: |
           set -euo pipefail
           identity="^https://github\.com/${BACKEND_REPOSITORY}/\.github/workflows/reusable-docker-build-trivy\.yml@refs/(heads/main|tags/v.+)$"
@@ -149,7 +149,7 @@ jobs:
             exit 1
           fi
           echo "BACKEND_IMAGE=${BACKEND_IMAGE_REPOSITORY}@${digest}" >> "$GITHUB_ENV"
-          echo "::notice title=Backend image::${BACKEND_IMAGE_REPOSITORY}@${digest} (signed by meepzo-be's main build)"
+          echo "::notice title=Backend image::${BACKEND_IMAGE_REPOSITORY}@${digest} (signed by magnozy-be's main build)"
 
       - name: Migrate, seed the reference data and boot the backend
         run: |
@@ -180,7 +180,7 @@ jobs:
           # The backend's one database step, compiled: create if missing, migrate, then permissions
           # and plans — what organization provisioning needs; the suite creates its own organizations and users.
           # (The full demo seed needs dev dependencies the image does not have.) An image built
-          # before meepzo-be's db-prepare.js (albetrios/meepzo-be#98) runs its migration runner
+          # before magnozy-be's db-prepare.js (albetrios/magnozy-be#98) runs its migration runner
           # and minimal seed instead — drop that branch once the latest image carries it.
           docker run --rm --network host "${backend_env[@]}" "$BACKEND_IMAGE" sh -c '
             if [ -f dist/src/scripts/ops/db-prepare.js ]; then
@@ -294,5 +294,5 @@ jobs:
           body: |
             The Playwright suite failed against the backend's latest image (after one retry). The
             report is the run's `e2e-backend-*-report` artifact. Reproduce locally: start
-            meepzo-be (`pnpm dev` with Postgres and Redis), then `pnpm test:e2e --grep @smoke` (or
+            magnozy-be (`pnpm dev` with Postgres and Redis), then `pnpm test:e2e --grep @smoke` (or
             the whole `pnpm test:e2e`). The next green run closes this issue.

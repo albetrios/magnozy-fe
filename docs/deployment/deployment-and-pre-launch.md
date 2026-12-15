@@ -1,6 +1,6 @@
 # Full Deployment and Pre-Launch Checklist
 
-This guide covers building, configuring, and deploying Meepzo Frontend to production. If you need details (e.g. API URL, hosting choice), see [What we need from you](#what-we-need-from-you) at the end.
+This guide covers building, configuring, and deploying Magnozy Frontend to production. If you need details (e.g. API URL, hosting choice), see [What we need from you](#what-we-need-from-you) at the end.
 
 ```mermaid
 flowchart LR
@@ -54,13 +54,13 @@ Single trunk (`main`) drives both GitHub environments by **purpose**, not by bra
 
 - **After merge to `main`**
   - **Post-merge CI** (`.github/workflows/post-merge-ci.yml`) runs on push to `main`:
-    - Every push → GitHub environment **`development`** → Netlify **alias** deploy (`development--meepzo-fe.netlify.app`, ungated).
+    - Every push → GitHub environment **`development`** → Netlify **alias** deploy (`development--magnozy-fe.netlify.app`, ungated).
     - Runs single-channel **release-please** on demand — when a Release PR merges, or when dispatched with `gh workflow run post-merge-ci.yml -f release_pr=true -f skip_deploy=true` to open or refresh the one standing `chore(main): release X.Y.Z` Release PR (an ordinary merge no longer refreshes it).
     - Does **not** re-run tests — pr-ci already gated the SHA.
 
 - **Shipping to production (a release)**
   - Merge the standing release-please **Release PR** by hand (squash) — this is the ship button.
-  - It creates a **tagged GitHub Release**, bumps the version, updates `CHANGELOG.md`, and attaches the SBOM. Publishing the release then triggers **`release-deploy.yml`**, which deploys that **tag** to production (Netlify `--prod`, `meepzo-fe.netlify.app`).
+  - It creates a **tagged GitHub Release**, bumps the version, updates `CHANGELOG.md`, and attaches the SBOM. Publishing the release then triggers **`release-deploy.yml`**, which deploys that **tag** to production (Netlify `--prod`, `magnozy-fe.netlify.app`).
 
 ### Hotfix flow (patch an already-released version)
 
@@ -231,8 +231,8 @@ On **push to `main`**, **Post-merge CI** (`.github/workflows/post-merge-ci.yml`)
    - `.github/release-please/config.json` + `manifest.json` → stable releases (`CHANGELOG.md`).
    - Calculates the next version from conventional commits into one standing `chore(main): release X.Y.Z` Release PR, opened or refreshed on demand (`gh workflow run post-merge-ci.yml -f release_pr=true -f skip_deploy=true`); merging it by hand (squash) creates a tag + GitHub Release. Release PRs are **not** auto-merged (release on cadence).
 2. Deploys via the reusable Netlify workflow, split by purpose:
-   - **Every push to `main`** → GitHub environment **`development`** → **alias** deploy (`development--meepzo-fe.netlify.app`, ungated).
-   - **A release** (release-please tag) → GitHub environment **`production`** → `--prod` deploy (`meepzo-fe.netlify.app`), via `release-deploy.yml` when the release is published.
+   - **Every push to `main`** → GitHub environment **`development`** → **alias** deploy (`development--magnozy-fe.netlify.app`, ungated).
+   - **A release** (release-please tag) → GitHub environment **`production`** → `--prod` deploy (`magnozy-fe.netlify.app`), via `release-deploy.yml` when the release is published.
    - Builds with `pnpm build`, deploys when `VITE_API_BASE_URL`, `NETLIFY_AUTH_TOKEN`, and `NETLIFY_SITE_ID` are set on that environment.
    - Post-deploy smoke checks `version.json` and `/login`; then `pnpm deploy:probe-live` checks the
      headers the deploy actually serves on `/` and `/login` — a CSP header with `frame-ancestors

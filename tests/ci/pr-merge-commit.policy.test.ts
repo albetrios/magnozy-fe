@@ -10,8 +10,8 @@ import { jobBlocks } from '@/tests/utils/workflow-jobs.ts';
 // On a `pull_request` event GitHub builds a test merge of the PR into main
 // (`refs/pull/<n>/merge`) and sets `github.sha` to it; a checkout with no `ref:` takes
 // that commit. With strict up-to-date off (`.github/rulesets/main.json`), the head of a
-// branch behind main is a tree that never lands, so no lane may test it. meepzo-be's DB
-// matrix did (it was passed `pull_request.head.sha`): meepzo-be#134's head re-ran a hang
+// branch behind main is a tree that never lands, so no lane may test it. magnozy-be's DB
+// matrix did (it was passed `pull_request.head.sha`): magnozy-be#134's head re-ran a hang
 // main had already fixed, and its Quality gate went red although the PR merged with main
 // held the fix. Every lane here takes the default ref; this pins it.
 //
@@ -22,7 +22,7 @@ import { jobBlocks } from '@/tests/utils/workflow-jobs.ts';
 //      (`inputs.merge_commit_sha || github.sha`);
 //   2. a reusable call that passes `merge_commit_sha` passes `github.sha`.
 // The head stays readable for what is not a test: the commit status the early failure
-// alert posts, the preview comment, the docs lane's changed-file list. meepzo-be pins
+// alert posts, the preview comment, the docs lane's changed-file list. magnozy-be pins
 // the same in src/tests/unit/ci/pr-merge-commit.policy.unit.test.ts.
 
 const WORKFLOWS_DIR = join(process.cwd(), '.github/workflows');

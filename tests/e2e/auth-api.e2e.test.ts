@@ -13,7 +13,7 @@ import {
 } from '@/tests/utils/e2e-session.ts';
 
 /**
- * Auth API contracts against meepzo-be on http://localhost:3000.
+ * Auth API contracts against magnozy-be on http://localhost:3000.
  */
 const HOST = 'http://localhost:3000';
 
@@ -27,7 +27,7 @@ test.afterAll(async () => {
   await api?.dispose();
 });
 
-test.describe('meepzo-be server — auth & tenancy contracts', () => {
+test.describe('magnozy-be server — auth & tenancy contracts', () => {
   test.describe.configure({ mode: 'serial' });
 
   /** Whether a new account gets a personal workspace here — a team-only deployment gives none. */
@@ -87,7 +87,7 @@ test.describe('meepzo-be server — auth & tenancy contracts', () => {
   });
 
   // The workspace list lives at /users/me/organizations (me/context carries none). It is the
-  // team chooser: meepzo-be never lists the personal organization there (me/context names it).
+  // team chooser: magnozy-be never lists the personal organization there (me/context names it).
   test('[+] list my organizations leaves the personal org out', async () => {
     test.skip(!personalWorkspaces, 'personal workspaces are off on this deployment');
     const { accessToken } = await createSessionViaEmailCode(api);
@@ -175,7 +175,7 @@ test.describe('meepzo-be server — auth & tenancy contracts', () => {
   });
 
   test('[+] oauth providers lists exactly the configured social logins', async () => {
-    // meepzo-be lists only the providers it has keys for (AT14): none in CI and local E2E. So the
+    // magnozy-be lists only the providers it has keys for (AT14): none in CI and local E2E. So the
     // contract checked is that the list and the sign-in start agree — a listed provider starts
     // (200), an unlisted one reads as unknown (404) — not that Google is configured.
     const res = await api.get('/api/v1/auth/oauth/providers');
@@ -192,7 +192,7 @@ test.describe('meepzo-be server — auth & tenancy contracts', () => {
   });
 
   test('[+] email send-code responds uniformly (no account enumeration)', async () => {
-    // A code was just sent to the known address (its sign-in), so it is inside meepzo-be's
+    // A code was just sent to the known address (its sign-in), so it is inside magnozy-be's
     // per-address resend cooldown. The unknown address is put in the same place (one send),
     // then both are compared inside the cooldown and again once it has passed.
     test.slow();

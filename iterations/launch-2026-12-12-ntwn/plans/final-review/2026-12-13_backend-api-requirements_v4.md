@@ -1,10 +1,10 @@
-# Meepzo launch UI — backend API requirements (for later development) — v4
+# Magnozy launch UI — backend API requirements (for later development) — v4
 
-> v4 (2026-12-13): adds B49–B53 from fix round 4. v3 added B40–B48 from fix round 2. v2 added B20–B39 from the side-by-side review; B1–B19 unchanged. meepzo-be was not modified; every item is documentation only.
+> v4 (2026-12-13): adds B49–B53 from fix round 4. v3 added B40–B48 from fix round 2. v2 added B20–B39 from the side-by-side review; B1–B19 unchanged. magnozy-be was not modified; every item is documentation only.
 
-**For:** meepzo-be developer · **From:** meepzo-fe launch build (`launch-2026-12-12-ntwn`) · **Date:** 2026-12-13
+**For:** magnozy-be developer · **From:** magnozy-fe launch build (`launch-2026-12-12-ntwn`) · **Date:** 2026-12-13
 
-**Nothing in meepzo-be was changed.** This document only describes what the frontend needs. Where
+**Nothing in magnozy-be was changed.** This document only describes what the frontend needs. Where
 the backend does not serve something yet, the frontend runs a stand-in (marked `REPLACE_WITH_API`
 in its code) or hides the control. When an item ships, the frontend swaps the stand-in for the real
 call; the **Frontend integration point** line says exactly where.
@@ -17,7 +17,7 @@ Conventions used below (same as the existing API):
 - Errors: the existing error envelope (`{ "error": { "code", "message", "details?" } }`); validation
   errors carry `details[].field` so the frontend maps them onto form fields.
 - Mutations accept the existing `Idempotency-Key` header.
-- Paths and line numbers in **Today** refer to meepzo-be `src/` at commit `72f4263`.
+- Paths and line numbers in **Today** refer to magnozy-be `src/` at commit `72f4263`.
 
 ## Priority overview
 
@@ -302,7 +302,7 @@ broadcast_cancelled | plan_feature_off | contact_deleted | in_automation`.
 
 ## New in v2 — found in the side-by-side pass (B20–B39)
 
-Every item below already has a frontend fixture or an optional field marked `REPLACE_WITH_API`, so the screen works on mock data today. None is implemented in meepzo-be; meepzo-be was not changed.
+Every item below already has a frontend fixture or an optional field marked `REPLACE_WITH_API`, so the screen works on mock data today. None is implemented in magnozy-be; magnozy-be was not changed.
 
 | #   | Priority | Item                                                                                   | Screen                    |
 | --- | -------- | -------------------------------------------------------------------------------------- | ------------------------- |
@@ -404,7 +404,7 @@ Every item below already has a frontend fixture or an optional field marked `REP
 
 ### B35. Extra triggers
 
-- `PATCH /api/v1/app/automations/{id}` accepts `{"extra_triggers":["story_reply","dm_keyword"]}` and echoes it. meepzo-be runs one trigger per automation today, so the chips are not saved.
+- `PATCH /api/v1/app/automations/{id}` accepts `{"extra_triggers":["story_reply","dm_keyword"]}` and echoes it. magnozy-be runs one trigger per automation today, so the chips are not saved.
 
 ### B36. `{name}` token
 
@@ -513,7 +513,7 @@ Every item below already has a frontend fixture or an optional field marked `REP
 
 ## Already adapted by the frontend (no work needed)
 
-| Area             | Design                 | meepzo-be                                     |
+| Area             | Design                 | magnozy-be                                    |
 | ---------------- | ---------------------- | --------------------------------------------- |
 | Profile name     | one `name`, title ≤ 60 | `first_name` / `last_name`, `job_title` ≤ 150 |
 | Theme            | `theme` enum           | `is_dark_mode_enabled`                        |

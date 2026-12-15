@@ -7,7 +7,7 @@ import type { PageManifest } from '@/lib/routes/page-manifest.ts';
  * (`/organization/$organizationSlug/broadcasts/$broadcastId/edit`). The
  * editor sheet on a draft or scheduled broadcast. Read with
  * `automation:read` so viewers get the design's toast and the list; the
- * editor needs `automation:update` (meepzo-be enforces it).
+ * editor needs `automation:update` (magnozy-be enforces it).
  */
 export const manifest = {
   segment: 'edit',

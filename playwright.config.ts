@@ -6,7 +6,7 @@ const E2E_PORT = 5180;
 
 /**
  * `E2E_BASE_URL` runs the suite against a server that is already up — e.g. the dev
- * server on :5173, when meepzo-be's `ALLOWED_ORIGINS` only accepts that origin and
+ * server on :5173, when magnozy-be's `ALLOWED_ORIGINS` only accepts that origin and
  * :5180 would get 403s — and skips this config's own `webServer`. Unset, the suite
  * boots its own on :5180 as before.
  */
@@ -53,7 +53,7 @@ export default defineConfig({
   fullyParallel: true,
   forbidOnly: !!process.env.CI,
   retries: process.env.CI ? 2 : 1,
-  // Parallel local runs share one meepzo-be on loopback; default to 1 worker (override with PLAYWRIGHT_WORKERS).
+  // Parallel local runs share one magnozy-be on loopback; default to 1 worker (override with PLAYWRIGHT_WORKERS).
   workers: process.env.CI ? 1 : Number(process.env.PLAYWRIGHT_WORKERS ?? 1),
   timeout: 60_000,
   outputDir: './test-results/artifacts',

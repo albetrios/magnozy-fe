@@ -5,7 +5,7 @@
       "source": "freshtechbro/claudedesignskills",
       "sourceType": "github",
       "skillPath": "agent-os/skills/animejs/SKILL.md",
-      "computedHash": "4864502a775cb17bdf37fae0d30f64c371ea364642ad827e6b1d18d8473a6208"
+      "computedHash": "e42513788fd8bc98b7001c965fed3d470fca5bb93e478afbc611c0afb6588445"
     },
     "emil-design-eng": {
       "source": "emilkowalski/skill",
@@ -41,7 +41,7 @@
       "source": "shadcn/ui",
       "sourceType": "github",
       "skillPath": "agent-os/skills/shadcn/SKILL.md",
-      "computedHash": "6cbd37e86da2da1f09d5336ad08ce0dbed914fc819b73542cf1d43193fe983a7"
+      "computedHash": "a06238bc589c61a4bcac5afc302008074a6e850bf35b13fb7e43f858fb9609b3"
     },
     "systematic-debugging": {
       "source": "obra/superpowers",

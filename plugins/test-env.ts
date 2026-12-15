@@ -45,15 +45,15 @@ export function stripAmbientViteEnv(env: NodeJS.ProcessEnv = process.env): strin
  * depends on who is running it is the failure mode being closed; to change what
  * a test sees, change the schema default or the test, not the shell.
  */
-export function meepzoFeTestEnv(): Plugin {
+export function magnozyFeTestEnv(): Plugin {
   return {
-    name: 'meepzo-fe-test-env',
+    name: 'magnozy-fe-test-env',
     config() {
       const stripped = stripAmbientViteEnv();
       if (stripped.length > 0) {
         // One line, so an ignored `VITE_X=y pnpm test` is never a silent mystery.
         console.info(
-          `meepzo-fe-test-env: ignored ${stripped.length} ambient VITE_* var(s) to keep the suite hermetic — ${stripped.join(', ')}`,
+          `magnozy-fe-test-env: ignored ${stripped.length} ambient VITE_* var(s) to keep the suite hermetic — ${stripped.join(', ')}`,
         );
       }
       return {

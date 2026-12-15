@@ -1,9 +1,9 @@
 # Production readiness — go / no-go
 
 **Status (2026-10-17): No-go for paying customers.** The app runs in production
-(`meepzo-fe.netlify.app`, deployed by GitHub Actions on a release), and every screen is
-wired to meepzo-be.
-The backend's side of the same list lives in meepzo-be's
+(`magnozy-fe.netlify.app`, deployed by GitHub Actions on a release), and every screen is
+wired to magnozy-be.
+The backend's side of the same list lives in magnozy-be's
 `docs/deployment/launch-checklist.md`.
 
 This is the single source of truth for "can we ship?". It complements the
@@ -30,16 +30,16 @@ The frontend **shell** is solid:
 
 ### A. Backend & infrastructure
 
-- [x] **meepzo-be deployed** — Railway, production released from a tagged release with a manual
-      approval (meepzo-be `release-deploy.yml`).
-- [ ] **Settle the open backend requests** — meepzo-be issue #34 (the open API requests the frontend depends on).
+- [x] **magnozy-be deployed** — Railway, production released from a tagged release with a manual
+      approval (magnozy-be `release-deploy.yml`).
+- [ ] **Settle the open backend requests** — magnozy-be issue #34 (the open API requests the frontend depends on).
 - [ ] **Confirm the auth contract** (not re-verified 2026-10-17): HttpOnly refresh cookie
       (`SameSite=Lax`+), refresh-session rotation with reuse-detection, `X-Requested-With`
       rejection, CORS for the frontend origin.
 - [ ] **Production env / secrets** (not re-verified 2026-10-17) — `VITE_API_BASE_URL` (HTTPS),
       `VITE_SENTRY_DSN`, `VITE_POSTHOG_KEY`/`HOST`, `CSP_REPORT_URI`,
       `VITE_PRIVACY_POLICY_URL`, and `config.js` runtime injection per environment.
-- [x] **Git remote + CI/CD** — `albetrios/meepzo-fe`; rulesets as code (`pnpm github:sync`).
+- [x] **Git remote + CI/CD** — `albetrios/magnozy-fe`; rulesets as code (`pnpm github:sync`).
 - [ ] **Custom domain, DNS / TLS.** Only `*.netlify.app` is configured; `netlify.toml` and
       `_headers` carry the security headers.
 - [ ] **SRI for `config.js`** — deploy entrypoint must hash the generated file and inject
@@ -47,7 +47,7 @@ The frontend **shell** is solid:
 
 ### B. Verify against a real environment
 
-- [ ] Staging smoke against deployed meepzo-be + Netlify preview/production.
+- [ ] Staging smoke against deployed magnozy-be + Netlify preview/production.
 - [ ] Lighthouse budgets against real endpoints.
 - [ ] Cross-browser E2E — the main suite is Chromium-only (2 cross-browser specs exist);
       validate Safari/Firefox on the screens customers use most.
@@ -69,7 +69,7 @@ The frontend **shell** is solid:
 
 - [x] **Cookie consent** — PostHog and Sentry replay / profiling gated behind `ConsentBanner` + `useConsentStore` (claude.com's model: Customize · Reject all · Accept all, Necessary / Analytics); the answer is this browser's, kept in a one-year first-party cookie with its policy version, never cleared by signing out, Global Privacy Control honored, changed from "Privacy choices" or Settings › Account › Privacy; signed-in answers go to the account as a receipt.
 - [x] **robots.txt** — `Disallow: /` (auth-gated admin app). A marketing site needs its own host.
-- [x] **HTTP-only frontend** — always `apiClient` / `authFetch` → meepzo-be.
+- [x] **HTTP-only frontend** — always `apiClient` / `authFetch` → magnozy-be.
 - [x] **404 without a console error** (2026-10-17) — the root route hands the router its lazy
       `NotFoundPage` itself, so an unknown or inaccessible organization slug no longer suspends it
       cold through `use()`.

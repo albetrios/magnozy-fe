@@ -10,7 +10,7 @@ export const API_BASE_PATH = '/api/v1';
 
 /**
  * Backend endpoint paths, relative to `API_BASE_PATH`. Kept in lock step with
- * meepzo-be's committed route catalog (`../meepzo-be/docs/routes.txt`) — verified
+ * magnozy-be's committed route catalog (`../magnozy-be/docs/routes.txt`) — verified
  * by `pnpm contracts:drift` (tooling/ci/check-api-contract-drift.mjs).
  */
 export const API_ENDPOINTS = {

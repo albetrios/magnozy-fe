@@ -1,15 +1,15 @@
 # Connecting Cursor to the Backend MCP
 
-When the backend (meepzo-be) runs with **`ENABLE_MCP_SERVER=true`**, it exposes a Model Context Protocol (MCP) endpoint. You can connect Cursor (in this frontend repo) to it so the AI can discover and call backend APIs without separate API documentation.
+When the backend (magnozy-be) runs with **`ENABLE_MCP_SERVER=true`**, it exposes a Model Context Protocol (MCP) endpoint. You can connect Cursor (in this frontend repo) to it so the AI can discover and call backend APIs without separate API documentation.
 
 ```mermaid
 sequenceDiagram
   participant You
-  participant Backend as Backend (meepzo-be)
+  participant Backend as Backend (magnozy-be)
   participant Cursor
   You->>Backend: ENABLE_MCP_SERVER=true, pnpm dev
   Backend->>Backend: Expose /api/v1/mcp
-  You->>Cursor: Add meepzo-be-api to agent-os/mcp/mcp.json
+  You->>Cursor: Add magnozy-be-api to agent-os/mcp/mcp.json
   You->>Cursor: Reload Cursor
   Cursor->>Backend: List resources, call_api
   Backend->>Cursor: OpenAPI, routes, responses
@@ -20,7 +20,7 @@ sequenceDiagram
 
 ## Steps (in the frontend repo)
 
-1. **Start the backend** with MCP enabled (in the meepzo-be repo):
+1. **Start the backend** with MCP enabled (in the magnozy-be repo):
 
    ```env
    ENABLE_MCP_SERVER=true
@@ -32,23 +32,23 @@ sequenceDiagram
 
    Ensure **CORS** allows your frontend origin: set `ALLOWED_ORIGINS` in backend `.env` (e.g. `http://localhost:5173` for Vite).
 
-2. **In this repo (meepzo-fe)**, create or edit **`agent-os/mcp/mcp.json`** at the project root and add:
+2. **In this repo (magnozy-fe)**, create or edit **`agent-os/mcp/mcp.json`** at the project root and add:
 
    ```json
    {
      "mcpServers": {
-       "meepzo-be-api": {
+       "magnozy-be-api": {
          "url": "http://localhost:3000/api/v1/mcp"
        }
      }
    }
    ```
 
-   If you already have other MCP servers, add the `"meepzo-be-api"` entry inside `mcpServers`. Use a different port if your backend runs elsewhere (e.g. `http://localhost:4000/api/v1/mcp`).
+   If you already have other MCP servers, add the `"magnozy-be-api"` entry inside `mcpServers`. Use a different port if your backend runs elsewhere (e.g. `http://localhost:4000/api/v1/mcp`).
 
 3. **Reload Cursor** (or restart) so it picks up the new MCP server.
 
-4. In this project, Cursor can now use the **meepzo-be-api** server: list resources (`meepzo-be://openapi`, `meepzo-be://routes`) and the **call_api** tool to call the backend API. No separate API doc is required in the frontend.
+4. In this project, Cursor can now use the **magnozy-be-api** server: list resources (`magnozy-be://openapi`, `magnozy-be://routes`) and the **call_api** tool to call the backend API. No separate API doc is required in the frontend.
 
 ---
 
@@ -71,4 +71,4 @@ A visit to `/callback/<provider>` without `code` + `state` asks `/auth/refresh` 
 
 - Set in backend `.env`: `ENABLE_MCP_SERVER=true`
 - Backend MCP endpoint: **`POST {API_BASE}/api/v1/mcp`** (e.g. `http://localhost:3000/api/v1/mcp`)
-- Backend docs: see meepzo-be repo `agent-os/docs/cursor-backend-mcp.md` (this repo) and meepzo-be MCP docs for full details.
+- Backend docs: see magnozy-be repo `agent-os/docs/cursor-backend-mcp.md` (this repo) and magnozy-be MCP docs for full details.

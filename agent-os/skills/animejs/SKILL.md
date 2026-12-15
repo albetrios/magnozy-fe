@@ -541,4 +541,4 @@ anime({
 - **review-animations** — PR review of motion code only
 - **frontend-design** — Visual craft within React/shadcn guardrails
 
-**Anime.js in meepzo-fe:** Use for object tweens and timelines (e.g. `useOnboardingStepMotion`). Do not add Framer Motion — removed to avoid conflicting motion stacks.
+**Anime.js in magnozy-fe:** Use for object tweens and timelines (e.g. `useOnboardingStepMotion`). Do not add Framer Motion — removed to avoid conflicting motion stacks.

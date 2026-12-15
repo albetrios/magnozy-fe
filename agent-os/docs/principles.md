@@ -1,4 +1,4 @@
-# Engineering principles (meepzo-fe)
+# Engineering principles (magnozy-fe)
 
 The condensed working agreement for any change in this repo. The always-applied
 source of truth is [`agent-os/rules/fe-engineering-principles.mdc`](../rules/fe-engineering-principles.mdc);

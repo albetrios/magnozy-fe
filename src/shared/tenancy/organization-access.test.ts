@@ -78,7 +78,7 @@ const BOTH_ORGANIZATIONS = [
   summary(OTHER_ORGANIZATION, 'other'),
 ];
 
-/** A read of the organization that meepzo-be refuses with a 403 of this reason. */
+/** A read of the organization that magnozy-be refuses with a 403 of this reason. */
 function refusedRead(reason: string): void {
   void queryClient
     .fetchQuery({

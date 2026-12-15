@@ -1,6 +1,6 @@
 /**
  * Test selection behind `pnpm test:select` — which Vitest files a set of changed files can affect
- * (meepzo-be's `tooling/vitest/test-selection.util.ts`, on this repository's simpler shape).
+ * (magnozy-be's `tooling/vitest/test-selection.util.ts`, on this repository's simpler shape).
  *
  * Three ways a test is selected, each recorded in `why`:
  *

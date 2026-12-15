@@ -1,4 +1,4 @@
-/** The first-name token meepzo-be fills in when it sends (the prototype's `{name}`). */
+/** The first-name token magnozy-be fills in when it sends (the prototype's `{name}`). */
 const NAME_TOKEN = '{name}';
 
 /**

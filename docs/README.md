@@ -78,16 +78,16 @@ flowchart TB
 
 ## Integrations (credentials & tools)
 
-| Doc                                                                                             | Purpose                                                                                                     |
-| ----------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------- |
-| [credentials-and-env.md](integrations/credentials-and-env.md)                                   | Where to get credentials and env vars (API, Sentry, PostHog, Netlify, GitHub Secrets)                       |
-| [../deployment/runbooks/environment-variables.md](deployment/runbooks/environment-variables.md) | Canonical env runbook — schema, auth switches, module keys, `config.js`                                     |
-| [sentry-sourcemaps.md](integrations/sentry-sourcemaps.md)                                       | Sentry source map upload (Vite plugin)                                                                      |
-| [sentry-frontend.md](integrations/sentry-frontend.md)                                           | Sentry React SDK — errors, replay, performance, logs (full data catalog)                                    |
-| [posthog-frontend.md](integrations/posthog-frontend.md)                                         | PostHog product analytics — events, funnels, flags, Web Vitals (full event catalog)                         |
-| [cursor-mcp-setup.md](../agent-os/docs/cursor-mcp-setup.md)                                     | **Local setup:** Cursor MCP servers (Context7, shadcn, Tailwind, meepzo-be-api) — required for Cursor users |
-| [cursor-agent-environments.md](../agent-os/docs/cursor-agent-environments.md)                   | Multi-root workspaces and Cursor agent environments (meepzo-fe + meepzo-be)                                 |
-| [cursor-backend-mcp.md](../agent-os/docs/cursor-backend-mcp.md)                                 | Connect Cursor to the backend MCP for API discovery                                                         |
+| Doc                                                                                             | Purpose                                                                                                      |
+| ----------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------ |
+| [credentials-and-env.md](integrations/credentials-and-env.md)                                   | Where to get credentials and env vars (API, Sentry, PostHog, Netlify, GitHub Secrets)                        |
+| [../deployment/runbooks/environment-variables.md](deployment/runbooks/environment-variables.md) | Canonical env runbook — schema, auth switches, module keys, `config.js`                                      |
+| [sentry-sourcemaps.md](integrations/sentry-sourcemaps.md)                                       | Sentry source map upload (Vite plugin)                                                                       |
+| [sentry-frontend.md](integrations/sentry-frontend.md)                                           | Sentry React SDK — errors, replay, performance, logs (full data catalog)                                     |
+| [posthog-frontend.md](integrations/posthog-frontend.md)                                         | PostHog product analytics — events, funnels, flags, Web Vitals (full event catalog)                          |
+| [cursor-mcp-setup.md](../agent-os/docs/cursor-mcp-setup.md)                                     | **Local setup:** Cursor MCP servers (Context7, shadcn, Tailwind, magnozy-be-api) — required for Cursor users |
+| [cursor-agent-environments.md](../agent-os/docs/cursor-agent-environments.md)                   | Multi-root workspaces and Cursor agent environments (magnozy-fe + magnozy-be)                                |
+| [cursor-backend-mcp.md](../agent-os/docs/cursor-backend-mcp.md)                                 | Connect Cursor to the backend MCP for API discovery                                                          |
 
 ---
 
@@ -130,7 +130,7 @@ flowchart TB
 | [quality/test-coverage.md](reference/quality/test-coverage.md)               | **Test coverage** — runners, global ratchet thresholds, patch coverage, strict colocation                        |
 | [security-model.md](reference/security-model.md)                             | **Frontend security model** — threats covered, CSP delivery, accepted risks, backend's half                      |
 | [branch-governance.md](reference/branch-governance.md)                       | **Branch governance mode** — personal ↔ team review posture, one switch keeps ruleset + prod env consistent      |
-| [backend-list-pagination-spec.md](reference/backend-list-pagination-spec.md) | **Backend pagination spec** — meepzo-be cursor for invoices + server-side sort/filter; FE follow-ups             |
+| [backend-list-pagination-spec.md](reference/backend-list-pagination-spec.md) | **Backend pagination spec** — magnozy-be cursor for invoices + server-side sort/filter; FE follow-ups            |
 | [third-party-comparison.md](reference/third-party-comparison.md)             | Keep/swap verdicts for major dependencies (charts, analytics, routing)                                           |
 | [ui-components-sourcing.md](reference/ui-components-sourcing.md)             | shadcn-first UI workflow (`pnpm dlx shadcn@latest add`, research sites)                                          |
 | [design.md](reference/design.md)                                             | **Design language** — aesthetic POV, typography, colour, motion, themeability principles                         |

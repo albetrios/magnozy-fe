@@ -1,7 +1,7 @@
 import type { AlsoStartFrom } from '../../edit.contracts.ts';
 
 /**
- * The other ways in each start allows (meepzo-be `AUTOMATION_ALSO_START_FROM_BY_TRIGGER_TYPE`,
+ * The other ways in each start allows (magnozy-be `AUTOMATION_ALSO_START_FROM_BY_TRIGGER_TYPE`,
  * checked at go-live): a comment also from a story reply and a DM, and a story reply and a DM
  * keyword from each other.
  */

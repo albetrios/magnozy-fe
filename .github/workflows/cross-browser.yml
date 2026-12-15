@@ -81,7 +81,7 @@ jobs:
       - name: Open or update ci-failure issue
         # A red scheduled run is invisible unless someone opens the Actions tab; one issue per
         # check sends a real notification, collects repeats as comments, and closes on the next
-        # green run (the ci-failure-issue action, a true copy of meepzo-be's).
+        # green run (the ci-failure-issue action, a true copy of magnozy-be's).
         uses: ./.github/actions/ci-failure-issue
         with:
           mode: open

@@ -1,4 +1,4 @@
-# GitHub automation (meepzo-fe)
+# GitHub automation (magnozy-fe)
 
 Single trunk: _main_. Every push to `main` deploys the `development` alias; a published release deploys `production` (`release-deploy.yml`, pinned to the tag).
 
@@ -17,7 +17,7 @@ Workflow _file names_ describe _what_ runs; the YAML `name:` field is what appea
 
 **Publishing a release deploys production** — merging the release-please Release PR is the ship button. Re-deploy a tag (a failed release deploy, or roll forward/back): `gh workflow run release-deploy.yml --ref main -f tag=vX.Y.Z`. The `production` environment's required reviewer is enforced only where GitHub's plan supports it (Enterprise, for a private repository), so on other plans there is no approval step.
 
-Playwright E2E is local-only (`pnpm test:e2e` against a live meepzo-be on `:3000`) — CI never boots the backend; deploys only need the backend URL (`VITE_API_BASE_URL`).
+Playwright E2E is local-only (`pnpm test:e2e` against a live magnozy-be on `:3000`) — CI never boots the backend; deploys only need the backend URL (`VITE_API_BASE_URL`).
 
 ## Reusable workflows
 

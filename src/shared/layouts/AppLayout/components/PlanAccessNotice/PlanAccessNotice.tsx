@@ -29,7 +29,7 @@ export function PlanAccessNotice({ index = 0 }: { index?: number }) {
   const { state, graceEndsAt } = usePlanAccess();
   // "Your Creator plan has lapsed" (H:8088) when the plan's name is known.
   const planName = useSettingsEntitlements().data?.plan?.name;
-  // The plan is changed only by a member meepzo-be lets manage the subscription — the gate the
+  // The plan is changed only by a member magnozy-be lets manage the subscription — the gate the
   // billing panel puts on its plan buttons — and only where billing is switched on.
   const canChoosePlan =
     useCan({ permission: 'subscription:manage', teamOrganizationOnly: true }) &&

@@ -1,6 +1,6 @@
 /**
  * The merge-time freeze check behind `pnpm iteration:freeze-check` (PR CI's Iteration freeze lane;
- * meepzo-be's `iteration-freeze.util.ts`).
+ * magnozy-be's `iteration-freeze.util.ts`).
  *
  * Every iteration a branch changes merges `frozen`, and a merged frozen iteration is never edited —
  * a correction is a new `fix` iteration. The one change a merged frozen iteration may take is

@@ -1,6 +1,6 @@
 #!/usr/bin/env tsx
 /**
- * agent-os hooks telemetry report (meepzo-be's tooling/agent-os/hooks-telemetry.ts) — aggregates
+ * agent-os hooks telemetry report (magnozy-be's tooling/agent-os/hooks-telemetry.ts) — aggregates
  * agent-os/hooks/.telemetry.log (written by _fe-telemetry.mjs) into a per-hook summary: total
  * runs, fired vs silent, silent ratio, last-fired timestamp, and why a quiet hook stayed quiet
  * (the detail column of its silent rows: `not-a-push`, `no-gh`, …).

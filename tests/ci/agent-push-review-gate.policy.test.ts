@@ -11,7 +11,7 @@ import {
   removeThrowawayRepositories,
 } from '../../tooling/ci/throwaway-repository.mjs';
 
-// The push review gate (agent-os/hooks/fe-guardrails.mjs, meepzo-be's): an agent push of auth,
+// The push review gate (agent-os/hooks/fe-guardrails.mjs, magnozy-be's): an agent push of auth,
 // token, CSP, routeTree or guard changes warns until /fe-pre-merge-review records a clean result
 // for HEAD (`pnpm agent-os:review-clean`), and never asks the user; other pushes, and pushes in
 // another repository, go through silently.

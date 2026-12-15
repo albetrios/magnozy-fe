@@ -4,7 +4,7 @@ import { z } from 'zod';
  * Editable profile fields. The source of truth for the "About you" form; the TS
  * type is inferred so the form, API payload, and completeness meter stay aligned.
  *
- * Only the fields meepzo-be `PATCH /users/me` actually persists live here: `name`
+ * Only the fields magnozy-be `PATCH /users/me` actually persists live here: `name`
  * → `first_name` + `last_name`, `jobTitle` → `job_title` (snake_case, mapped in
  * `authApi.updateProfile`). Bio / location / timezone are intentionally absent —
  * the backend has no column for them, so a form that showed them would silently

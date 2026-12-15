@@ -1,6 +1,6 @@
 # Tooling
 
-Project scripts and automation — mirrors the **meepzo-be** `tooling/` layout. Run from repo root via `pnpm` (prefer `pnpm <script>` over direct paths).
+Project scripts and automation — mirrors the **magnozy-be** `tooling/` layout. Run from repo root via `pnpm` (prefer `pnpm <script>` over direct paths).
 
 ## Layout
 
@@ -59,7 +59,7 @@ One way for each job a script does, each pinned by a `tests/ci` policy:
 
 ## MCP templates (root + mirrors)
 
-Committed templates live at the repo root (same as meepzo-be); `agent-os/mcp/` mirrors them:
+Committed templates live at the repo root (same as magnozy-be); `agent-os/mcp/` mirrors them:
 
 | File                | Purpose                                                            |
 | ------------------- | ------------------------------------------------------------------ |

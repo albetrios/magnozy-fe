@@ -9,7 +9,7 @@ hooks in `src/index.css`**. Use this when context is fresh or after a long break
 **one axis at a time**, same method we used for **corner radius + shape**.
 
 > **Status (2026-10, L-65): the Appearance studio is retired.** The app wears one look,
-> `meepzo-aubergine-pastel`, in light or dark; nothing varies the axes at runtime any more, and
+> `magnozy-aubergine-pastel`, in light or dark; nothing varies the axes at runtime any more, and
 > each renders at the launch's default (`docs/reference/theming.md` → _The axes, at the
 > launch's defaults_). The procedure still applies — a surface that bypasses a token is
 > wrong under the one look too — but an axis's other values can only be previewed by
@@ -240,7 +240,7 @@ Manual: set the hook across **all its values** on:
 | `data-slot="kbd"`              | keyboard-hint `<kbd>`                                              | radius + shape axes                         |
 | `data-floating` on a `surface` | a non-modal surface pinned over the page (consent card)            | default lift; `[data-elevation]` still wins |
 | `data-slot="menu-item"`        | notification rows, command items                                   | focus + shape axes                          |
-| `data-surface="light-pinned"`  | panels that stay light in dark mode (bulk bar, photo viewer)       | the Meepzo preset's dark block              |
+| `data-surface="light-pinned"`  | panels that stay light in dark mode (bulk bar, photo viewer)       | the Magnozy preset's dark block             |
 
 ---
 

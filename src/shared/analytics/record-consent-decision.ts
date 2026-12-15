@@ -15,7 +15,7 @@ export type ConsentDecisionSource = 'consent_banner' | 'settings';
 
 /**
  * Send the answer to the signed-in person's account as a receipt (`PATCH /users/me/settings`,
- * with the policy version it answers); meepzo-be audits it as the proof of consent (its CC2).
+ * with the policy version it answers); magnozy-be audits it as the proof of consent (its CC2).
  * Never read back: this browser's cookie decides what runs.
  */
 async function saveConsentReceipt(analytics: boolean): Promise<void> {

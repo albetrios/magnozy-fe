@@ -4,7 +4,7 @@ import { API_BASE_PATH } from '@/core/config/constants.ts';
 import { apiClient } from '@/core/http/fetch-client.ts';
 
 /**
- * `meta.totals` of `GET /app/automations` (meepzo-be automation.types.ts `AutomationPageOutput`,
+ * `meta.totals` of `GET /app/automations` (magnozy-be automation.types.ts `AutomationPageOutput`,
  * AU10): the account's live automations and all-time runs started, whatever the page's filters.
  */
 const automationTotalsMetaSchema = z.object({

@@ -31,7 +31,7 @@ test.describe('Organization lifecycle — rename, role change, removal', () => {
   test.beforeEach(async () => {
     test.skip(
       !(await verifyDatabaseConnection()),
-      'DATABASE_URL must reach meepzo-be Postgres (auth.mail_outbox)',
+      'DATABASE_URL must reach magnozy-be Postgres (auth.mail_outbox)',
     );
   });
 
@@ -138,7 +138,7 @@ test.describe('Organization lifecycle — rename, role change, removal', () => {
       });
 
       // Accept via API as the invitee. The invite answers one line per address: its membership
-      // id, and the raw token where meepzo-be echoes it (elsewhere it is read from the email).
+      // id, and the raw token where magnozy-be echoes it (elsewhere it is read from the email).
       // The invitation id is the invitee's one pending invitation.
       const membershipId = await invitedMembershipId(invited);
       const invitationToken =
@@ -151,7 +151,7 @@ test.describe('Organization lifecycle — rename, role change, removal', () => {
         `${API}/tenancy/membership-invitations/${invitationId}/accept`,
         {
           // An accept is a write that requires its idempotency key (the `I` column of
-          // docs/routes.txt); without one meepzo-be answers 422.
+          // docs/routes.txt); without one magnozy-be answers 422.
           headers: bearerHeaders(invitee.accessToken, true),
           data: { token: invitationToken },
         },
@@ -182,7 +182,7 @@ test.describe('Organization lifecycle — rename, role change, removal', () => {
         'aria-pressed',
         'true',
       );
-      // Read back from meepzo-be: a fresh load shows Admin.
+      // Read back from magnozy-be: a fresh load shows Admin.
       await page.reload();
       await expect(page.getByTestId('settings-section-org-members')).toBeVisible({
         timeout: 15_000,

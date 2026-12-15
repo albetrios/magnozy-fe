@@ -148,7 +148,7 @@ function AddedList({
 }
 
 /**
- * Done (connect-instagram.md › Done stage): the ringed hero, title and sub, what meepzo can
+ * Done (connect-instagram.md › Done stage): the ringed hero, title and sub, what magnozy can
  * do, the added accounts (each with Open), the muted "Not added" box, then the butter build
  * button with "Done" — or onboarding's one "Continue".
  */

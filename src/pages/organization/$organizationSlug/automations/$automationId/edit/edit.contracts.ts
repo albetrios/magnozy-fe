@@ -9,9 +9,9 @@ import {
   TRIGGER_TYPES,
 } from '../../shared/automation-contracts.ts';
 
-/** meepzo-be limits the builder checks before a write (`automation.constants.ts`). */
+/** magnozy-be limits the builder checks before a write (`automation.constants.ts`). */
 export const BUILDER_LIMITS = {
-  /** The design's name length (meepzo-be allows 255). */
+  /** The design's name length (magnozy-be allows 255). */
   name: 80,
   keywords: 50,
   keyword: 100,
@@ -38,7 +38,7 @@ export const BUILDER_LIMITS = {
 /** A link must be a full `https://` address (D36). */
 export const HTTPS_URL = /^https:\/\/\S+$/;
 
-/** The waits a message cycles through (Right away / 1m / 5m / 1h / 23h — meepzo-be caps at 23h). */
+/** The waits a message cycles through (Right away / 1m / 5m / 1h / 23h — magnozy-be caps at 23h). */
 export const MESSAGE_WAITS = [0, 1, 5, 60, 1380] as const;
 
 /**
@@ -47,7 +47,7 @@ export const MESSAGE_WAITS = [0, 1, 5, 60, 1380] as const;
  */
 export const TARGET_SCOPES = ['any', 'next', 'between', 'specific'] as const;
 
-/** The other events an automation may also start from (meepzo-be `AUTOMATION_ALSO_START_FROM_VALUES`). */
+/** The other events an automation may also start from (magnozy-be `AUTOMATION_ALSO_START_FROM_VALUES`). */
 const ALSO_START_FROM = ['story_reply', 'dm'] as const;
 
 /** One "Also start from" way in. */
@@ -82,7 +82,7 @@ const builderMessage = z.discriminatedUnion('kind', [
   z.object({
     kind: z.literal('kept'),
     id: z.string(),
-    /** The message as meepzo-be holds it (a picture, file, cards…), written back as is. */
+    /** The message as magnozy-be holds it (a picture, file, cards…), written back as is. */
     raw: z.record(z.string(), z.unknown()),
     label: z.string(),
   }),
@@ -192,13 +192,13 @@ export const automationDetailWire = wireSchema<ApiAutomation>()(
   }),
 );
 /**
- * The `steps` object on its own: the API types it as an empty record (meepzo-be's step union is
+ * The `steps` object on its own: the API types it as an empty record (magnozy-be's step union is
  * not in the OpenAPI document), so it is read apart from the wire schema and mapped field by field.
  */
 export const automationStepsWire = z.object({ steps: z.record(z.string(), z.unknown()) });
 
 /**
- * An automation as meepzo-be returns it: the parsed wire record plus its untyped `steps`
+ * An automation as magnozy-be returns it: the parsed wire record plus its untyped `steps`
  * map.
  */
 export type AutomationDetailWire = z.output<typeof automationDetailWire> & {
@@ -211,7 +211,7 @@ export interface AutomationDetail {
   status: (typeof AUTOMATION_STATUSES)[number];
   channelAccountId: string;
   health: (typeof HEALTH_STATUSES)[number] | null;
-  /** Parts meepzo-be switched off because the plan lacks them (`pro_parts_off`). */
+  /** Parts magnozy-be switched off because the plan lacks them (`pro_parts_off`). */
   proPartsOff: string[];
   updatedAt: string;
   /** The saved `steps`, kept so parts the builder does not edit are written back as they were. */
@@ -219,7 +219,7 @@ export interface AutomationDetail {
   values: BuilderValues;
 }
 
-/** The writable body meepzo-be takes on create and update. */
+/** The writable body magnozy-be takes on create and update. */
 export type AutomationWriteBody = NonNullable<
   ApiInit<'/app/automations/{automation_id}', 'patch'>['body']
 >;

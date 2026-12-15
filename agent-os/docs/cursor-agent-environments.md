@@ -1,10 +1,10 @@
 # Cursor agent environments (multi-repo)
 
-When you work on **Meepzo** together with **meepzo-be** (or other repos), configure Cursor so agents can see every repository and optional MCP servers in one place.
+When you work on **Magnozy** together with **magnozy-be** (or other repos), configure Cursor so agents can see every repository and optional MCP servers in one place.
 
 ## Multi-root workspace (VS Code / Cursor)
 
-1. **File → Add Folder to Workspace…** and add `meepzo-fe` and `meepzo-be` (or clone paths on your machine).
+1. **File → Add Folder to Workspace…** and add `magnozy-fe` and `magnozy-be` (or clone paths on your machine).
 2. **File → Save Workspace As…** — save a `*.code-workspace` file (optional; you can keep an untitled multi-root window).
 3. Open the workspace file in Cursor when starting work on full-stack features.
 
@@ -21,7 +21,7 @@ Use the official docs for **environment configuration as code** when wiring CI-s
 
 ## MCP with backend
 
-For API discovery from the frontend repo alone, use [cursor-backend-mcp.md](./cursor-backend-mcp.md) and [cursor-mcp-setup.md](./cursor-mcp-setup.md). Multi-root is complementary: you can point MCP at a local backend **or** open `meepzo-be` in the same workspace for direct file reads.
+For API discovery from the frontend repo alone, use [cursor-backend-mcp.md](./cursor-backend-mcp.md) and [cursor-mcp-setup.md](./cursor-mcp-setup.md). Multi-root is complementary: you can point MCP at a local backend **or** open `magnozy-be` in the same workspace for direct file reads.
 
 ## Parallel work
 

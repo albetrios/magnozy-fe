@@ -9,7 +9,7 @@ import {
 } from '@/tests/utils/e2e-tenancy.ts';
 
 /**
- * Billing contract e2e against meepzo-be on :3000.
+ * Billing contract e2e against magnozy-be on :3000.
  */
 const API = '/api/v1';
 
@@ -21,7 +21,7 @@ async function sessionToken(): Promise<string> {
 
 /**
  * Asserts a subscription create's answer and returns whether the plan was refused. A configured
- * payment provider bills a plan only through the plan's provider price; meepzo-be refuses a plan
+ * payment provider bills a plan only through the plan's provider price; magnozy-be refuses a plan
  * without one with 422 before any provider call. The seeded plans carry no Stripe price, so a
  * stack with Stripe keys is refused; anything else is created (200) or already there (409).
  */
@@ -66,7 +66,7 @@ test.afterAll(async () => {
   await api?.dispose();
 });
 
-test.describe('meepzo-be — billing', () => {
+test.describe('magnozy-be — billing', () => {
   test.describe.configure({ mode: 'serial' });
 
   test('[+] GET /billing/plans is public and returns a plan list envelope', async () => {
@@ -295,7 +295,7 @@ test.describe('meepzo-be — billing', () => {
     expect(res.status()).toBe(401);
   });
 
-  // A personal-org token must never read billing data. meepzo-be gates these two
+  // A personal-org token must never read billing data. magnozy-be gates these two
   // with 422 ("create a team organization"); the subscriptions list above answers
   // with an empty page — `expectNoPersonalBilling` holds either way.
   test('[-] GET /billing/invoices on a personal org is gated (no 200 leak)', async () => {

@@ -23,7 +23,7 @@ import { Copy, Plus } from '@/shared/icons/index.ts';
 import { notify } from '@/shared/notify/index.ts';
 
 /**
- * Lifetimes offered for a new key. meepzo-be caps `expires_in_days` at 365, so
+ * Lifetimes offered for a new key. magnozy-be caps `expires_in_days` at 365, so
  * `NEVER_EXPIRES` omits the field entirely rather than sending a larger number
  * the server would reject.
  */
@@ -56,7 +56,7 @@ interface SecretRevealProps {
 }
 
 /**
- * The one and only sight of a new key's secret. meepzo-be stores a hash, so this
+ * The one and only sight of a new key's secret. magnozy-be stores a hash, so this
  * screen is the whole of the user's chance to keep it — hence the copy action,
  * the explicit acknowledgement, and a Done that stays disabled until then. Done
  * closes the body, as the recovery codes' does: the drawer shows no footer here,
@@ -135,11 +135,11 @@ function SecretReveal({
  * Two phases in one drawer, because they are one task: the form, then the
  * secret. The secret phase cannot be dismissed by the ×, Esc or the backdrop
  * and its Done button stays disabled until the acknowledgement is ticked —
- * meepzo-be stores only a hash, so a secret dismissed by a stray keypress is
+ * magnozy-be stores only a hash, so a secret dismissed by a stray keypress is
  * gone for good and the key has to be rotated. Same shape as the recovery-code
  * reveal. While the create runs, the drawer holds every exit.
  *
- * Scopes are permission codes. meepzo-be refuses any the caller does not hold
+ * Scopes are permission codes. magnozy-be refuses any the caller does not hold
  * themselves, so the picker offers the same assignable set the role editor uses
  * and requires at least one — an empty `scopes` array is a 400.
  */
@@ -147,11 +147,11 @@ export function ApiKeyCreateDialog() {
   const { t } = useTranslation(SETTINGS_NS);
   const integrations = SETTINGS_KEYS.panels.integrations;
   const create = useCreateApiKey();
-  // meepzo-be wants a recent strong re-sign-in on this session before it creates a key (a passkey,
+  // magnozy-be wants a recent strong re-sign-in on this session before it creates a key (a passkey,
   // the 2FA code, or the email code without settled 2FA) and answers 403 without one: the guard
   // opens the step-up dialog and runs the create again once it is confirmed.
   const { guard, isGuarding, stepUpDialog } = useStepUpGuard();
-  // Same catalog the role builder uses: what meepzo-be knows, narrowed to what this caller may
+  // Same catalog the role builder uses: what magnozy-be knows, narrowed to what this caller may
   // actually delegate. An API key cannot carry a scope its creator does not hold.
   const assignable = useAssignablePermissions();
 

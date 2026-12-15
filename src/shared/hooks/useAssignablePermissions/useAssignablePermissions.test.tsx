@@ -35,7 +35,7 @@ beforeEach(() => {
 });
 
 describe('useAssignablePermissions', () => {
-  // meepzo-be's `assertCallerCanGrantPermissionCodes` refuses any code the caller does not hold,
+  // magnozy-be's `assertCallerCanGrantPermissionCodes` refuses any code the caller does not hold,
   // so offering the whole catalog would present grants that error on submit. This is the
   // intersection that keeps the picker honest.
   it('offers only the catalog codes the caller actually holds', async () => {

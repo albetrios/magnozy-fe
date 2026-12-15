@@ -255,7 +255,7 @@ function isOnboardingDirty(input: {
  *
  * Gate the personal switch on the concrete `personalOrganizationId`, not the
  * deployment flag: personal orgs can be *enabled* yet unprovisioned for a user
- * (meepzo-be self-heals this, but the FE stays defensive), in which case
+ * (magnozy-be self-heals this, but the FE stays defensive), in which case
  * `switch-to-personal` would 404 and trap onboarding. No workspace → return
  * `undefined` and let the caller defer to the `/` resolver.
  */

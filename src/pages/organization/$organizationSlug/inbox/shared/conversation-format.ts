@@ -25,7 +25,7 @@ function kindLabel(kind: string | null, t: TFunction): string {
 
 /**
  * A row's preview line (inbox.md › preview prefix rules): the team's own
- * replies read "You: …", the automations' and broadcasts' "meepzo: …", the
+ * replies read "You: …", the automations' and broadcasts' "magnozy: …", the
  * contact's stand alone; a message with no text names its kind.
  */
 export function previewText(conversation: Conversation, t: TFunction): string {

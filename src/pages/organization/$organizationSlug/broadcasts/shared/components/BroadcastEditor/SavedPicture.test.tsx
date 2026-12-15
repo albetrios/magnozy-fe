@@ -24,7 +24,7 @@ describe('SavedPicture', () => {
     expect(getUrlMock).toHaveBeenCalledWith('upl_1');
   });
 
-  it('keeps the placeholder when meepzo-be issues no link', async () => {
+  it('keeps the placeholder when magnozy-be issues no link', async () => {
     getUrlMock.mockResolvedValue(null);
     renderWithProviders(<SavedPicture uploadId="upl_1" />);
     const placeholder = await screen.findByTestId('broadcast-saved-picture-placeholder');

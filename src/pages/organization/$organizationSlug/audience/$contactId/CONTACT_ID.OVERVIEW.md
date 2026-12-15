@@ -9,7 +9,7 @@ to the table with its search; a contact that is gone closes it with a toast.
 Writers change tags, custom properties, the note (autosave, at most 2,000
 characters) and the automations switch; viewers read. "Delete contact" (needs
 `contact:delete`) confirms, closes the drawer and hands the erase to the
-audience page, which holds it behind the 7,000ms Undo toast (D34) — meepzo-be
+audience page, which holds it behind the 7,000ms Undo toast (D34) — magnozy-be
 cannot undo a delete.
 
 ## Files

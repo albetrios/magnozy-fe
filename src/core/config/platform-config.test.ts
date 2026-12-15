@@ -91,9 +91,9 @@ describe('platform-config', () => {
     expect(unset.supportEmail).toBeUndefined();
 
     const set = resolvePlatformConfig(
-      (key) => (key === 'SUPPORT_EMAIL' ? 'help@meepzo.com' : undefined),
+      (key) => (key === 'SUPPORT_EMAIL' ? 'help@magnozy.com' : undefined),
       { VITE_APP_ENV: 'production' },
     );
-    expect(set.supportEmail).toBe('help@meepzo.com');
+    expect(set.supportEmail).toBe('help@magnozy.com');
   });
 });

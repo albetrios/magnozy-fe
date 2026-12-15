@@ -36,7 +36,7 @@ export default defineConfig(({ command, mode }) => {
   // `development`, `.env.development` would override it — the `devServerMode()` plugin below
   // refuses that. A build is mode `production` and reads ONE env file (envDir false, its values
   // in process.env): the environment `pnpm build` asked for (BUILD_ENVIRONMENT), else
-  // `.env.local` — meepzo-be's default for an unset NODE_ENV. With neither (CI, deploys) Vite's
+  // `.env.local` — magnozy-be's default for an unset NODE_ENV. With neither (CI, deploys) Vite's
   // own files load; deploys materialize `.env.production.local`.
   //
   // Source maps go to Sentry only when a build asks for it: the deploy workflow sets

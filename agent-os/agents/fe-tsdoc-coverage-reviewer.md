@@ -33,7 +33,7 @@ Conventions you audit against: public exports carry a TSDoc summary; the budget 
 ## Output format
 
 ```markdown
-# TSDoc coverage review (meepzo-fe)
+# TSDoc coverage review (magnozy-fe)
 
 ## Budget status
 

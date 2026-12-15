@@ -158,7 +158,7 @@ const INVITED = {
   status: 'invited',
   joinedAt: '', // never joined
 };
-/** An invited row as meepzo-be reports it: the membership plus its live invitation. */
+/** An invited row as magnozy-be reports it: the membership plus its live invitation. */
 const PENDING_INVITE = {
   ...INVITED,
   invitation: { id: 'inv_aaaaaaaaaaaaaaaaaaaaa', expiresAt: '2099-01-01T00:00:00.000Z' },
@@ -432,7 +432,7 @@ describe('OrganizationMembersPanel', () => {
   });
 
   it('hides suspend/reactivate for an invited (never-joined) member', async () => {
-    // meepzo-be rejects flipping a never-joined membership to active, so the FE
+    // magnozy-be rejects flipping a never-joined membership to active, so the FE
     // must not offer it — invited members get role-change + the invitation's actions.
     useMembersMock.mockReturnValue(membersQueryResult({ rows: [PENDING_INVITE] }));
     setCanManage(true);
@@ -666,7 +666,7 @@ describe('OrganizationMembersPanel — pending invitations', () => {
   });
 
   it('says an invitation has expired, and still offers resend and cancel', async () => {
-    // meepzo-be sends a lapsed invitation again with a fresh link (T11).
+    // magnozy-be sends a lapsed invitation again with a fresh link (T11).
     useMembersMock.mockReturnValue(membersQueryResult({ rows: [EXPIRED_INVITE] }));
     setPermissions(MANAGES_EVERYTHING);
     const user = userEvent.setup();

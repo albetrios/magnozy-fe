@@ -17,7 +17,7 @@
  * Baseline, if the user named one, and exits 2; an iteration from scratch (Baseline `none`) has
  * nothing to compare, and nothing is suggested.
  *
- * meepzo-be's `tooling/iterations/iteration-diff.util.ts` prints the same summary and JSON shape.
+ * magnozy-be's `tooling/iterations/iteration-diff.util.ts` prints the same summary and JSON shape.
  */
 import { copyFileSync, existsSync, mkdirSync, mkdtempSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';

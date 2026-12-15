@@ -361,7 +361,7 @@ function BugReportPanel({ onClose }: { onClose: () => void }) {
  * Report a bug — our own, in place of Sentry's feedback widget (iteration
  * feat-bug-report-2026-10-13-dgnx): a round bug button in the bottom-end corner — icon only, named
  * by its aria-label and a tooltip (D18) — that unfolds into a non-modal panel with one textbox and
- * a native voice button. The report goes to meepzo-be
+ * a native voice button. The report goes to magnozy-be
  * (`POST /users/me/bug-reports`), which stamps the signed-in person from the session.
  *
  * @remarks Placement lives in `index.css` (`[data-slot='feedback-trigger']`): above the phone tab

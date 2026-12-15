@@ -19,7 +19,7 @@ A framework for building ui, components and design systems. Components are added
 
 The JSON above contains the project config and installed components. Use `npx shadcn@latest docs <component>` to get documentation and example URLs for any component.
 
-## Project rules — meepzo-fe
+## Project rules — magnozy-fe
 
 Project-specific policy that **overrides** anything else in this skill (referenced by
 `CLAUDE.md` and `agent-os/rules/fe-ui-sources.mdc`; the former `shadcn-component-selection`

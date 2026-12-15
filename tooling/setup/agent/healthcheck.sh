@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
-# Verify the meepzo-fe dev server actually serves the app shell.
+# Verify the magnozy-fe dev server actually serves the app shell.
 #
-# This is the frontend counterpart to meepzo-be's /livez + /readyz probe. A
+# This is the frontend counterpart to magnozy-be's /livez + /readyz probe. A
 # frontend has no health endpoint, so the equivalent proof that "this session
 # matches local" is: Vite boots, and GET / returns the HTML shell containing the
 # React mount point and the module entry that Vite rewrites at request time.
@@ -50,7 +50,7 @@ while [ "${SECONDS}" -lt "${deadline}" ]; do
       log "healthy after ${attempt} attempt(s) — app shell served at ${url}"
       exit 0
     fi
-    last_status="200 but the response is not the meepzo-fe app shell"
+    last_status="200 but the response is not the magnozy-fe app shell"
   }
   sleep "${interval}"
 done

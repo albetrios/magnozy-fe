@@ -3,7 +3,7 @@ import { z } from 'zod';
 import { isoDateString, publicId } from '@/core/types/wire.ts';
 
 /**
- * Outbound webhook contracts (meepzo-be `/notify/webhooks`) for the Integrations
+ * Outbound webhook contracts (magnozy-be `/notify/webhooks`) for the Integrations
  * panel. Create body is `{ url, events[], secret?, is_enabled? }` (no
  * description); the secret is write-only (never returned). Mirrors the
  * established wire→domain mapper pattern.
@@ -20,7 +20,7 @@ export const webhookWireSchema = z.object({
   id: publicId('whk'),
   url: z.string(),
   events: z.array(z.string()),
-  // meepzo-be uses `is_enabled`; tolerate `active` from older shapes.
+  // magnozy-be uses `is_enabled`; tolerate `active` from older shapes.
   is_enabled: z.boolean().optional(),
   active: z.boolean().optional(),
   created_at: isoDateString,
@@ -38,7 +38,7 @@ export function toWebhook(wire: WebhookWire): Webhook {
 }
 
 /**
- * meepzo-be's `httpsUrl` validator rejects any scheme but `https://` and caps the URL at
+ * magnozy-be's `httpsUrl` validator rejects any scheme but `https://` and caps the URL at
  * 2 KB. Mirroring both here turns a round-trip 400 into an inline message on the field.
  */
 const webhookUrl = z
@@ -64,7 +64,7 @@ export type CreateWebhookInput = z.infer<typeof createWebhookSchema>;
  * Edit input for `PATCH /notify/webhooks/:id`.
  *
  * @remarks
- * meepzo-be's `UpdateWebhookDto` makes every field optional so a caller can change the URL,
+ * magnozy-be's `UpdateWebhookDto` makes every field optional so a caller can change the URL,
  * the events or the enabled flag independently — and, critically, **omitting `secret` leaves
  * the existing secret untouched**. This form never sends one, so editing a webhook cannot
  * silently rotate the signing key out from under the receiver.
@@ -81,7 +81,7 @@ export type UpdateWebhookInput = z.infer<typeof updateWebhookSchema>;
  *
  * @remarks
  * This replaces a hardcoded four-name list that shared **no** values with the catalog
- * meepzo-be actually dispatches. Since `CreateWebhookDto` validates `events` only as
+ * magnozy-be actually dispatches. Since `CreateWebhookDto` validates `events` only as
  * `array(string)` — never against the catalog — those names were accepted on create and
  * then never fired. Sourcing the checklist from the API is what makes a new webhook
  * subscribe to something real.
@@ -98,7 +98,7 @@ export type WebhookDeliveryAttempt = {
   eventType: string;
   eventKey: string | null;
   /**
-   * Delivery outcome as meepzo-be records it on
+   * Delivery outcome as magnozy-be records it on
    * `notify.webhook_delivery_attempts.status`. Known values: `PENDING`, `SENT`,
    * `FAILED`.
    *

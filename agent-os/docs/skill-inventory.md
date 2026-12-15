@@ -1,4 +1,4 @@
-# Skill inventory — per-skill notes (meepzo-fe)
+# Skill inventory — per-skill notes (magnozy-fe)
 
 Moved out of `agent-os/skills/fe-skill-registry/SKILL.md` so the registry stays short. It holds what the
 skills' own files do not: install sources, safety notes, project usage and a broad skills-by-area table.
@@ -278,7 +278,7 @@ python3 agent-os/skills/ui-ux-pro-max/scripts/search.py "<query>" --stack shadcn
 ### 4d. impeccable (installed — product UI redesign)
 
 **Path:** `agent-os/skills/impeccable/SKILL.md` (pbakaus/impeccable)
-**Purpose:** Full product-register redesign: audit, polish, reshape dashboards/admin/settings with dense, intentional layout — **within** meepzo-fe guardrails.
+**Purpose:** Full product-register redesign: audit, polish, reshape dashboards/admin/settings with dense, intentional layout — **within** magnozy-fe guardrails.
 
 **Trigger keywords:** "impeccable", "redesign", "audit UI", "polish dashboard", "product register", "reshape", "critique UI"
 
@@ -548,7 +548,7 @@ python3 agent-os/skills/ui-ux-pro-max/scripts/search.py "<query>" --stack shadcn
 
 **Path:** `agent-os/skills/fe-pr-babysit/SKILL.md`
 
-**Purpose:** Keep a PR merge-ready — resolve conflicts, fix CI, work the review threads — until both required contexts (`Quality gate`, `Checks`) are green, then merge on the user's go-ahead. meepzo-fe's babysit skill (meepzo-be's is be-pr-babysit); there is no bare `babysit` or `steward` skill.
+**Purpose:** Keep a PR merge-ready — resolve conflicts, fix CI, work the review threads — until both required contexts (`Quality gate`, `Checks`) are green, then merge on the user's go-ahead. magnozy-fe's babysit skill (magnozy-be's is be-pr-babysit); there is no bare `babysit` or `steward` skill.
 
 **Trigger keywords:** "babysit the PR", "make it green", "fix CI", "CI is red", "watch the PR", "merge-ready", "merge when green"
 
@@ -626,7 +626,7 @@ python3 agent-os/skills/ui-ux-pro-max/scripts/search.py "<query>" --stack shadcn
 - Spec: `tests/e2e/visual.e2e.test.ts` (+ committed `*-snapshots/` PNGs)
 - Commands: `pnpm test:visual`, `pnpm test:visual:update`
 
-**Auto-invocation:** When a visual test fails, when adding a route/theme axis worth pinning, or on `tests/e2e/visual.e2e.test.ts` / snapshot edits. Local-only (needs meepzo-be on `:3000`; darwin-pinned baselines).
+**Auto-invocation:** When a visual test fails, when adding a route/theme axis worth pinning, or on `tests/e2e/visual.e2e.test.ts` / snapshot edits. Local-only (needs magnozy-be on `:3000`; darwin-pinned baselines).
 
 ---
 
@@ -736,7 +736,7 @@ python3 agent-os/skills/ui-ux-pro-max/scripts/search.py "<query>" --stack shadcn
 ### 8. shadcn (single canonical skill)
 
 **Path:** `agent-os/skills/shadcn/SKILL.md` (installed via `pnpm dlx skills add shadcn/ui`)
-**Purpose:** The one skill for **all** shadcn/ui work — _how_ to add/fix/debug/style/compose components (CLI + Critical Rules) **and** _where_ a block comes from (its "Project rules — meepzo-fe" section folds in the 20 allowed sources + selection workflow). The former `shadcn-component-selection` skill is merged into `agent-os/skills/shadcn/SKILL.md`.
+**Purpose:** The one skill for **all** shadcn/ui work — _how_ to add/fix/debug/style/compose components (CLI + Critical Rules) **and** _where_ a block comes from (its "Project rules — magnozy-fe" section folds in the 20 allowed sources + selection workflow). The former `shadcn-component-selection` skill is merged into `agent-os/skills/shadcn/SKILL.md`.
 
 **Trigger keywords:** "add/fix/style a shadcn component", "shadcn CLI", "components.json", "preset", "which component for", "pick a component", "use shadcn components only", "best component for [X]", "login form", "sidebar", "data table", "block"
 

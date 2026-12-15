@@ -4,8 +4,8 @@ import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
 
 // Locks the setup surface after the local-provisioning tooling was removed:
-// meepzo-fe is provisioned externally and consumes the resulting
-// `.env.<environment>` values, mirroring meepzo-be. `pnpm setup:local` (local dev
+// magnozy-fe is provisioned externally and consumes the resulting
+// `.env.<environment>` values, mirroring magnozy-be. `pnpm setup:local` (local dev
 // bootstrap) and `pnpm setup:mac-tools` (macOS external-tool installer) stay; the
 // Netlify/GitHub provisioning orchestrator under `tooling/setup/live/` and its
 // tracked `config.setup.env` input are gone.
@@ -13,7 +13,7 @@ import { describe, expect, it } from 'vitest';
 // Guards two regressions:
 //  1. a `setup:*` provisioning entry point creeping back into package.json;
 //  2. docs or runtime output pointing at a command that no longer exists —
-//     the failure mode meepzo-be hit in #951, where `env-add.ts` printed a
+//     the failure mode magnozy-be hit in #951, where `env-add.ts` printed a
 //     "Next steps" list naming two commands that had never/no longer existed.
 
 const packageJson = JSON.parse(

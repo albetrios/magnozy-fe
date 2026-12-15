@@ -13,7 +13,7 @@ import {
  * Network-fault resilience — connectivity loss surfaces the global
  * OfflineIndicator (and recovers), and a failing /version.json poll endpoint
  * never takes the app down. No API server required, except for the cold-boot
- * block at the end, which signs a real user in through meepzo-be.
+ * block at the end, which signs a real user in through magnozy-be.
  */
 test.describe('Network resilience', () => {
   test('offline banner appears on connectivity loss and clears on recovery', async ({

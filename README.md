@@ -1,4 +1,4 @@
-# Meepzo Frontend
+# Magnozy Frontend
 
 A multi-tenant SaaS platform frontend — sign-in, onboarding, organizations and their members, roles, billing, notifications and an organization Dashboard — in one app. Built with **React 19 + TypeScript + Vite**; mirrors backend guarantees for security, multi-tenancy, RBAC, clean architecture, testability, observability, performance, and accessibility.
 
@@ -84,7 +84,7 @@ The app uses a **page-first** architecture with a strict one-way dependency rule
 ### Top-level layout
 
 ```text
-meepzo-fe/
+magnozy-fe/
 ├── .env.example             # Env reference — the only committed env file (see Environment Variables)
 ├── public/                  # Static assets
 ├── src/
@@ -246,7 +246,7 @@ UI components are **shadcn/ui** style: Radix primitives + Tailwind + `cva` in `s
 ## Environment Variables
 
 Env files live at **project root** for clear paths — one `.env.<NODE_ENV>` per environment
-(mirrors meepzo-be). `.env.example` is the **only committed** file; every other `.env*` is
+(mirrors magnozy-be). `.env.example` is the **only committed** file; every other `.env*` is
 gitignored. Deploys inject env from **GitHub Environments** (never from files). Your local dev
 file is **`.env.local`** (behavior flags + machine secrets), scaffolded by `pnpm setup:local`
 and loaded by `pnpm dev` in `local` mode.

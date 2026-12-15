@@ -4,7 +4,7 @@
  *
  * `null`: no release is critical, and every new deploy reaches open tabs through
  * the ordinary "Update available" path. Set to a release version when one must
- * not stay in use (a security fix, a meepzo-be change old tabs would break on):
+ * not stay in use (a security fix, a magnozy-be change old tabs would break on):
  * every tab running an older version then counts down from a notice and reloads,
  * whatever the user is doing.
  *

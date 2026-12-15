@@ -123,7 +123,7 @@ describe('initSentry', () => {
     expect(out.urls).toEqual(['https://app.x.dev/o/acme/contacts']);
   });
 
-  it('sends trace headers to meepzo-be alone — its exact origin and same-origin /api (F-6)', async () => {
+  it('sends trace headers to magnozy-be alone — its exact origin and same-origin /api (F-6)', async () => {
     config.sentryDsn = 'https://key@sentry.example/1';
     await initSentry(ROUTER);
     expect(initConfig().tracePropagationTargets).toEqual(
@@ -132,16 +132,16 @@ describe('initSentry', () => {
 
     const matches = (targets: RegExp[], url: string) =>
       targets.some((target) => target.test(url));
-    const deployed = sentryTracePropagationTargets('https://api.meepzo.example/');
-    expect(matches(deployed, 'https://api.meepzo.example/api/v1/app/contacts')).toBe(
+    const deployed = sentryTracePropagationTargets('https://api.magnozy.example/');
+    expect(matches(deployed, 'https://api.magnozy.example/api/v1/app/contacts')).toBe(
       true,
     );
     expect(matches(deployed, '/api/v1/auth/me/context')).toBe(true);
     // Any other host — another `api.` subdomain, a look-alike, a page naming the origin.
     expect(matches(deployed, 'https://api.stripe.com/v1/tokens')).toBe(false);
     expect(matches(deployed, 'https://api.pwnedpasswords.com/range/ABCDE')).toBe(false);
-    expect(matches(deployed, 'https://api.meepzo.example.evil.dev/api/v1')).toBe(false);
-    expect(matches(deployed, 'https://evil.dev/?u=https://api.meepzo.example/')).toBe(
+    expect(matches(deployed, 'https://api.magnozy.example.evil.dev/api/v1')).toBe(false);
+    expect(matches(deployed, 'https://evil.dev/?u=https://api.magnozy.example/')).toBe(
       false,
     );
     expect(matches(deployed, 'http://localhost:4000/anything')).toBe(false);

@@ -5,7 +5,7 @@
 > <iteration>" triggers it directly. It builds an **approved** plan; planning is
 > [`iteration-planning-prompt.md`](iteration-planning-prompt.md).
 
-**Paste this to Claude Code (here, in meepzo-fe)** once the iteration's
+**Paste this to Claude Code (here, in magnozy-fe)** once the iteration's
 `KICKOFF.md` is approved (README Status `approved`). Set `ITERATION` and
 `Build`; the mode comes from the iteration's README.
 
@@ -101,7 +101,7 @@ edited (a correction is a new `fix` iteration). Never push, open a PR or merge.
 
 - **Never build from a description of a source when the source is on disk.**
   Read the file in `intake-files/`.
-- **Never infer an API contract.** Read meepzo-be's actual routes and serializers.
+- **Never infer an API contract.** Read magnozy-be's actual routes and serializers.
 - Project rules override the source's implementation: shadcn primitives,
   semantic tokens only, icons from `@/shared/icons`, i18n keys for every string,
   route-island structure.
@@ -120,5 +120,5 @@ One ledger row at a time. After each, show me the comparison and the
 - **Resuming a paused build:** say "continue kickoff <iteration>" — re-read
   `KICKOFF.md`, `AS-BUILT.md` and the ledger, then continue from the first open
   row.
-- **Other projects:** the same prompt works — drop the meepzo-fe specifics (hash
+- **Other projects:** the same prompt works — drop the magnozy-fe specifics (hash
   modal, four registration points, the exact gate commands) and keep the shape.

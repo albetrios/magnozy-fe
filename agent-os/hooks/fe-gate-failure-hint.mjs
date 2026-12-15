@@ -1,7 +1,7 @@
 #!/usr/bin/env node
-// Claude Code PostToolUseFailure hook (Bash) for meepzo-fe.
+// Claude Code PostToolUseFailure hook (Bash) for magnozy-fe.
 //
-// When a known meepzo-fe gate fails, inject a concise hint with the fix command + owning skill —
+// When a known magnozy-fe gate fails, inject a concise hint with the fix command + owning skill —
 // turning a raw non-zero exit into a fix path. The one non-gate rule is the pnpm flag pnpm 12
 // rejects outright (`-s`), so the next try is right. Scoped to those: an ordinary failed command
 // (a grep with no match, a test mid-TDD) produces no output, so this never nags.
@@ -68,7 +68,7 @@ if (hints.length > 0) {
   addModelContext({
     event: 'PostToolUseFailure',
     context: [
-      '⚡ meepzo-fe command failed — likely fix:',
+      '⚡ magnozy-fe command failed — likely fix:',
       ...hints.map((hint) => `  • ${hint}`),
       'Skill map: agent-os/docs/skill-triggers.md',
     ].join('\n'),

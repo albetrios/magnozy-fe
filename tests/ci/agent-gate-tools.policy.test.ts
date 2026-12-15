@@ -16,7 +16,7 @@ import { describe, expect, it } from 'vitest';
 
 // The tools the git hooks' gates need are always there in a cloud session: the staged gitleaks
 // scan is mandatory (it used to skip when gitleaks was missing), and the pre-push SonarQube gate
-// starts Docker itself and finds its images already cached. meepzo-be pins the same in
+// starts Docker itself and finds its images already cached. magnozy-be pins the same in
 // src/tests/unit/tooling/agent-sonar-docker.policy.unit.test.ts.
 
 const guard = readFileSync('tooling/validate/before-commit-guard.sh', 'utf8');
@@ -62,7 +62,7 @@ describe('git-hook gate tools', () => {
     }
   });
 
-  it("runs the staged scan with meepzo-be's flags, exactly", () => {
+  it("runs the staged scan with magnozy-be's flags, exactly", () => {
     expect(secretsStep).toContain(
       'gitleaks protect --staged --redact --verbose --config .gitleaks.toml\n',
     );
@@ -196,7 +196,7 @@ describe('git-hook gate tools', () => {
   });
 
   it('the Docker start never runs a second dockerd beside one still starting or stopping', () => {
-    // The same script as meepzo-be's: a dockerd still alive has not failed, and a second one
+    // The same script as magnozy-be's: a dockerd still alive has not failed, and a second one
     // stops on its pid file while the first, answering later, was recorded as the fallback.
     const daemonScript = readFileSync(
       'tooling/setup/agent/ensure-docker-daemon.sh',

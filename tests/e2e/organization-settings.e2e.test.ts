@@ -19,7 +19,7 @@ test.describe('Workspace settings', () => {
   test.beforeEach(async () => {
     test.skip(
       !(await verifyDatabaseConnection()),
-      'DATABASE_URL must reach meepzo-be Postgres (mail_outbox)',
+      'DATABASE_URL must reach magnozy-be Postgres (mail_outbox)',
     );
   });
 
@@ -56,7 +56,7 @@ test.describe('Workspace settings', () => {
    * The invite card sends the address a person typed, key by key (not `fill()`, which sets
    * the property in one shot and would hide a per-keystroke reset), with the role picked.
    * Asserting on the REQUEST keeps this about the card: a fresh workspace may sit on a
-   * one-seat plan, where meepzo-be answers 409 `seat_limit_reached` — a plan verdict.
+   * one-seat plan, where magnozy-be answers 409 `seat_limit_reached` — a plan verdict.
    */
   test('the invite card sends the recipient a user typed', async ({ page }) => {
     await openNewOrganization(page);
@@ -105,8 +105,8 @@ test.describe('Workspace settings', () => {
   });
 
   /**
-   * An API key round trip: create, the step-up re-sign-in meepzo-be asks for (a fresh code is
-   * emailed to this passwordless owner; meepzo-be echoes it on the send in TEST_MODE, else it
+   * An API key round trip: create, the step-up re-sign-in magnozy-be asks for (a fresh code is
+   * emailed to this passwordless owner; magnozy-be echoes it on the send in TEST_MODE, else it
    * is the newest in the outbox), the secret shown once, then the key in the list.
    */
   test('an API key can be created, revealed once, and then listed', async ({ page }) => {
@@ -130,7 +130,7 @@ test.describe('Workspace settings', () => {
     await expect(page.getByTestId('step-up-dialog')).toBeVisible({ timeout: 15000 });
     let sent = await stepUpCodeSent;
     if (sent.status() === 429) {
-      // The sign-in code went to this address moments ago, and meepzo-be sends one code a
+      // The sign-in code went to this address moments ago, and magnozy-be sends one code a
       // minute per address. The step-up card sends again by itself when the wait ends
       // (StepUpDialog's automatic re-send), so wait for that send's 200 — pressing Resend as
       // well would ask too soon and be refused. Resend is pressed only if no send arrives.

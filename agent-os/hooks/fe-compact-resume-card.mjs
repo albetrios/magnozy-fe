@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// Claude Code SessionStart hook (matcher `compact`) for meepzo-fe.
+// Claude Code SessionStart hook (matcher `compact`) for magnozy-fe.
 //
 // Right after the conversation is compacted, re-inject a small, high-signal "resume card" so the
 // essentials survive: current branch + uncommitted-change count, and a pointer to the agent-os

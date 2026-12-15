@@ -22,15 +22,15 @@ import {
 } from '@/tests/utils/e2e-session.ts';
 import { createTeamOrganization } from '@/tests/utils/e2e-tenancy.ts';
 
-type MeepzoFeRouter = {
+type MagnozyFeRouter = {
   navigate: (opts: { to: string }) => Promise<void> | void;
 };
 
-type MeepzoFeEstablishSession = (accessToken: string) => Promise<void>;
+type MagnozyFeEstablishSession = (accessToken: string) => Promise<void>;
 
 declare global {
-  var __meepzoFeRouter: MeepzoFeRouter | undefined;
-  var __meepzoFeEstablishSession: MeepzoFeEstablishSession | undefined;
+  var __magnozyFeRouter: MagnozyFeRouter | undefined;
+  var __magnozyFeEstablishSession: MagnozyFeEstablishSession | undefined;
   /** Set by {@link asTheSessionsOnlyRefresher} while it holds the page's refresh lock. */
   var __playwrightReleaseRefreshLock: (() => void) | undefined;
 }
@@ -42,8 +42,8 @@ declare global {
  */
 export async function navigateInApp(page: Page, path: string): Promise<void> {
   await page.evaluate(async (to) => {
-    const r = globalThis.__meepzoFeRouter;
-    if (!r) throw new Error('__meepzoFeRouter is not exposed (dev-only)');
+    const r = globalThis.__magnozyFeRouter;
+    if (!r) throw new Error('__magnozyFeRouter is not exposed (dev-only)');
     await r.navigate({ to });
   }, path);
 }
@@ -81,7 +81,7 @@ async function answerConsentCardWhenItBlocks(page: Page): Promise<void> {
 
 /**
  * Hands the page a session's access token through the dev-only
- * `__meepzoFeEstablishSession` hook (`src/main.tsx`): the app holds it in
+ * `__magnozyFeEstablishSession` hook (`src/main.tsx`): the app holds it in
  * memory, hydrates `me/context` with it and schedules its own refresh, as a
  * sign-in does.
  */
@@ -90,20 +90,20 @@ export async function establishSessionInPage(
   accessToken: string,
 ): Promise<void> {
   await answerConsentCardWhenItBlocks(page);
-  await page.waitForFunction(() => globalThis.__meepzoFeEstablishSession != null, null, {
+  await page.waitForFunction(() => globalThis.__magnozyFeEstablishSession != null, null, {
     timeout: 10_000,
   });
   await page.evaluate(async (token) => {
-    const establish = globalThis.__meepzoFeEstablishSession;
+    const establish = globalThis.__magnozyFeEstablishSession;
     if (!establish)
-      throw new Error('__meepzoFeEstablishSession is not exposed (dev-only)');
+      throw new Error('__magnozyFeEstablishSession is not exposed (dev-only)');
     await establish(token);
   }, accessToken);
 }
 
 /**
- * Creates a session via meepzo-be email send-code + login (proxied through the Vite dev server).
- * Returns the email used. Requires meepzo-be on :3000 and DATABASE_URL for code retrieval.
+ * Creates a session via magnozy-be email send-code + login (proxied through the Vite dev server).
+ * Returns the email used. Requires magnozy-be on :3000 and DATABASE_URL for code retrieval.
  */
 export async function authenticateViaEmailCode(
   page: Page,
@@ -227,7 +227,7 @@ export async function completeOnboardingWizard(
 }
 
 /**
- * Presses Continue on the sign-in form and returns the send-code answer. meepzo-be sends one
+ * Presses Continue on the sign-in form and returns the send-code answer. magnozy-be sends one
  * code a minute per address (429 `code_resend_too_soon`); the form says so ("A code was just
  * sent…") and stays on the email step. A sign-in that follows another for the same address
  * (a returning user, a step-up) waits that minute out and presses Continue again, as a person
@@ -262,7 +262,7 @@ export async function requestSignInCode(page: Page): Promise<Response> {
 
 /**
  * Signs in through the unified `/login` email-code UI and lands on onboarding, the
- * organization picker or a page inside an organization. Requires meepzo-be on :3000 (Vite proxies
+ * organization picker or a page inside an organization. Requires magnozy-be on :3000 (Vite proxies
  * `/api` in dev) and DATABASE_URL for code retrieval.
  */
 export async function loginViaEmailCodeUI(
@@ -274,7 +274,7 @@ export async function loginViaEmailCodeUI(
   await gotoApp(page, '/login');
   await installE2eCaptchaHeadersOnAuthApi(page);
   await fillTestId(page, 'auth-email', email);
-  // The form's own send-code answer carries the code where meepzo-be echoes it; the
+  // The form's own send-code answer carries the code where magnozy-be echoes it; the
   // outbox is the fallback (the mail worker scrubs a row's HTML once it is sent).
   const sent = await requestSignInCode(page);
   await expect(page.getByTestId('auth-email-verify-panel')).toBeVisible({
@@ -379,7 +379,7 @@ const AUTH_REFRESH_LOCK = `${PRODUCT_NAMESPACE}-auth:refresh`;
  * Runs `work` holding the page's own refresh lock, the way a second tab of the
  * app would.
  *
- * `page.request` shares the page's session, and meepzo-be keeps ONE live access
+ * `page.request` shares the page's session, and magnozy-be keeps ONE live access
  * token per session: a refresh retires the token before it. So a refresh from
  * here retires the page's token, the page's next call answers 401, and the page
  * refreshes in turn — which retired THIS token whenever it landed between the
@@ -424,7 +424,7 @@ async function asTheSessionsOnlyRefresher<T>(
  * of scope, D44). A cookie-authenticated refresh mints the token, sent with the
  * app's own origin as the app sends it, while the helper holds the app's refresh
  * lock ({@link asTheSessionsOnlyRefresher}); the session stays in the workspace
- * it was in, and so does the page. Skips the test when the live meepzo-be has
+ * it was in, and so does the page. Skips the test when the live magnozy-be has
  * team organizations turned off.
  */
 export async function createTeamOrgViaApi(
@@ -443,7 +443,7 @@ export async function createTeamOrgViaApi(
     const { flags } = await probeLiveDeployment(page.request, data.access_token);
     test.skip(
       !flags.teamOrganizations,
-      'team organizations are off on this meepzo-be (TEAM_ORGANIZATION_ENABLED=false)',
+      'team organizations are off on this magnozy-be (TEAM_ORGANIZATION_ENABLED=false)',
     );
 
     const { createStatus, org } = await createTeamOrganization(
@@ -455,7 +455,7 @@ export async function createTeamOrgViaApi(
 
     // The refresh above retired the page's token. Hand the page the live one
     // while the lock is still held, so the page never refreshes to recover: a
-    // second rotation on every create, against meepzo-be's cap of 30 refreshes
+    // second rotation on every create, against magnozy-be's cap of 30 refreshes
     // a minute per IP. Nothing switched, so the page keeps its workspace.
     await establishSessionInPage(page, data.access_token);
     return { slug: org?.slug ?? '', name: org?.name ?? '' };

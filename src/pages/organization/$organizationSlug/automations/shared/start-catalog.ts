@@ -154,9 +154,9 @@ const scratch = (
 });
 
 /**
- * Every way to start, in the sheet's order. "New follower" is left out: meepzo-be has no
+ * Every way to start, in the sheet's order. "New follower" is left out: magnozy-be has no
  * such trigger type (D11, hidden this launch; requested in D33). The collab row starts a
- * comment automation — meepzo-be has no collab trigger, and collab posts you own work like
+ * comment automation — magnozy-be has no collab trigger, and collab posts you own work like
  * any post (note.collabs).
  */
 export const START_OPTIONS: readonly StartOption[] = [

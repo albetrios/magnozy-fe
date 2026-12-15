@@ -141,7 +141,7 @@ export function KeywordsSection({
       onHover={onHover}
     >
       {/* The prototype's step is the keyword card alone: no words already answers any message
-          (meepzo-be, D176). The switch shows only for an automation saved as "answer any
+          (magnozy-be, D176). The switch shows only for an automation saved as "answer any
           message", so it can be turned back to words. */}
       {anything ? (
         <SwitchRow

@@ -160,7 +160,7 @@ export function CreateRoleDialog({
   // The roles list omits permissions, so an edit must fetch the role's real
   // grants to pre-fill — otherwise saving would wipe them.
   const rolePermissions = useRolePermissions(role?.id);
-  // The catalog meepzo-be enforces, narrowed to what this caller may actually grant —
+  // The catalog magnozy-be enforces, narrowed to what this caller may actually grant —
   // `assertCallerCanGrantPermissionCodes` refuses anything else.
   const assignable = useAssignablePermissions();
   // The name takes focus on open, as it did when this was a dialog.

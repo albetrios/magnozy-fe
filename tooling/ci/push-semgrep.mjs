@@ -1,11 +1,11 @@
 #!/usr/bin/env node
 /**
  * Semgrep at push on every changed app source, test and tooling file (`src/`, `plugins/`, `tests/`,
- * `tooling/`) — an early check in `.husky/pre-push`. The PR's Semgrep lane scans everything (meepzo-be's
+ * `tooling/`) — an early check in `.husky/pre-push`. The PR's Semgrep lane scans everything (magnozy-be's
  * `pnpm security:semgrep:push`, on this repository's surface). It covered only the auth runtime, the
  * HTTP client and the CSP builders until the planted-bug drill (20 Oct 2026) showed a hole outside
- * them reach the PR. Test files are scanned too, as the PR's lane scans them: in meepzo-be a
- * test's `new RegExp(...)` passed the push step and failed PR SAST (albetrios/meepzo-be#124).
+ * them reach the PR. Test files are scanned too, as the PR's lane scans them: in magnozy-be a
+ * test's `new RegExp(...)` passed the push step and failed PR SAST (albetrios/magnozy-be#124).
  *
  * Usage:
  *   pnpm security:semgrep:push                # files changed since the upstream (or origin/<trunk>)

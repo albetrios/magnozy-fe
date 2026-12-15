@@ -17,11 +17,11 @@ import { bearerHeaders, createTeamInvitation } from '@/tests/utils/e2e-tenancy.t
 const API = '/api/v1';
 
 /**
- * A declined invitation, made the way meepzo-be makes one: an organization's owner invites
- * someone (`createTeamInvitation` grants the seat first) and they decline. meepzo-be offers every
+ * A declined invitation, made the way magnozy-be makes one: an organization's owner invites
+ * someone (`createTeamInvitation` grants the seat first) and they decline. magnozy-be offers every
  * notification kind by email only (IN_APP off, `NOTIFICATION_KINDS`), so the owner is told by
  * email and the bell stays at zero. The inbox itself is then driven by an unread item written
- * the way meepzo-be's notification seed writes one (`seedUnreadNotification`).
+ * the way magnozy-be's notification seed writes one (`seedUnreadNotification`).
  */
 test.describe('Notifications (a declined invitation)', () => {
   test('the owner is mailed the decline; an unread item is counted on the bell and listed', async ({
@@ -30,7 +30,7 @@ test.describe('Notifications (a declined invitation)', () => {
   }) => {
     test.skip(
       !(await verifyDatabaseConnection()),
-      'DATABASE_URL must reach meepzo-be Postgres (mail_outbox)',
+      'DATABASE_URL must reach magnozy-be Postgres (mail_outbox)',
     );
     const api = await playwright.request.newContext({ baseURL: 'http://localhost:3000' });
     try {
@@ -50,7 +50,7 @@ test.describe('Notifications (a declined invitation)', () => {
       await expectMailTo(owner.email, 'Invitation declined');
 
       // The owner is signed in already (above): the page takes that session. A second email-code
-      // sign-in within a minute would get no new code (meepzo-be's per-address resend cooldown).
+      // sign-in within a minute would get no new code (magnozy-be's per-address resend cooldown).
       await gotoApp(page, '/login');
       await establishSessionInPage(page, teamToken);
       await navigateInApp(page, `/organization/${orgSlug}`);
@@ -59,7 +59,7 @@ test.describe('Notifications (a declined invitation)', () => {
       await expect(page.getByTestId('notification-bell')).toBeVisible();
       await expect(page.getByTestId('notification-badge')).toHaveCount(0);
 
-      // One unread item: the bell before You carries its count (D2), and says so. meepzo-be
+      // One unread item: the bell before You carries its count (D2), and says so. magnozy-be
       // caches the unread count (Redis, per user) and a row written in SQL does not clear it:
       // mark-all-read (nothing to mark) clears it first, as any real write would.
       const cleared = await api.post(`${API}/notify/notifications/mark-all-read`, {
@@ -98,7 +98,7 @@ test.describe('Notification center (empty inbox)', () => {
   test.beforeEach(async ({ page }) => {
     test.skip(
       !(await verifyDatabaseConnection()),
-      'DATABASE_URL must reach meepzo-be Postgres (mail_outbox)',
+      'DATABASE_URL must reach magnozy-be Postgres (mail_outbox)',
     );
     await registerNewUserAndGoToDashboard(page);
   });

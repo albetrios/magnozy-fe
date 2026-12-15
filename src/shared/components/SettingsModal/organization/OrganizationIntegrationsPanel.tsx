@@ -44,7 +44,7 @@ import { WebhookDeliveryAttemptsDialog } from './WebhookDeliveryAttemptsDialog.t
 import { WebhookFormDialog } from './WebhookFormDialog.tsx';
 
 /**
- * Write access to webhooks — `webhook:manage`, the permission meepzo-be enforces on
+ * Write access to webhooks — `webhook:manage`, the permission magnozy-be enforces on
  * `POST`/`DELETE /notify/webhooks`. Webhooks are a team surface, so the org-type guard stays.
  */
 function useCanManageWebhooks(): boolean {
@@ -96,7 +96,7 @@ function WebhooksSection() {
     setFormOpen(true);
   }
 
-  // A refused delivery is NOT a failed request — meepzo-be resolves with `success: false` and
+  // A refused delivery is NOT a failed request — magnozy-be resolves with `success: false` and
   // the status it got back. Reporting "sent" for a 500 would hide the very breakage this
   // button exists to reveal.
   function runTest(hook: Webhook) {
@@ -274,7 +274,7 @@ function WebhooksSection() {
 /**
  * Integrations panel — API keys (create/revoke) + outbound webhooks (create/delete).
  *
- * Each resource is gated on the permission meepzo-be enforces for it: `api-key:manage` and
+ * Each resource is gated on the permission magnozy-be enforces for it: `api-key:manage` and
  * `webhook:manage` respectively. One shared `role:manage` flag used to gate both, which failed
  * in each direction — it showed controls to a caller the API answers with 403, and hid them
  * from a caller who held the right code but not `role:manage`. Both combinations are reachable,

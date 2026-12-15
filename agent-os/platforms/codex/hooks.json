@@ -7,7 +7,7 @@
           {
             "type": "command",
             "command": "CLAUDE_PROJECT_DIR=\"$(git rev-parse --show-toplevel)\" node \"$(git rev-parse --show-toplevel)/agent-os/hooks/fe-session-start.mjs\"",
-            "statusMessage": "Loading meepzo-fe session context"
+            "statusMessage": "Loading magnozy-fe session context"
           }
         ]
       }
@@ -18,7 +18,7 @@
           {
             "type": "command",
             "command": "CLAUDE_PROJECT_DIR=\"$(git rev-parse --show-toplevel)\" node \"$(git rev-parse --show-toplevel)/agent-os/hooks/fe-prompt-skill-router.mjs\"",
-            "statusMessage": "Checking meepzo-fe skill routing"
+            "statusMessage": "Checking magnozy-fe skill routing"
           }
         ]
       }
@@ -30,7 +30,7 @@
           {
             "type": "command",
             "command": "CLAUDE_PROJECT_DIR=\"$(git rev-parse --show-toplevel)\" node \"$(git rev-parse --show-toplevel)/agent-os/hooks/fe-guardrails.mjs\"",
-            "statusMessage": "Checking meepzo-fe shell guardrails"
+            "statusMessage": "Checking magnozy-fe shell guardrails"
           }
         ]
       }
@@ -41,7 +41,7 @@
           {
             "type": "command",
             "command": "CLAUDE_PROJECT_DIR=\"$(git rev-parse --show-toplevel)\" node \"$(git rev-parse --show-toplevel)/agent-os/hooks/fe-edit-hooks.mjs\"",
-            "statusMessage": "Checking meepzo-fe completion gates"
+            "statusMessage": "Checking magnozy-fe completion gates"
           }
         ]
       }

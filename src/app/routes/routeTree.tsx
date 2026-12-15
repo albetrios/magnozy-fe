@@ -574,7 +574,7 @@ const inviteRoute = createRoute({
     // Public (workspace-invitation.md): a guest sees "Sign in to continue" on
     // the card instead of a bounce, so nothing here requires a session. It only
     // waits for the boot to settle, so the preview goes out with the bearer
-    // when there is one — that is how meepzo-be tells signed-in from signed-out
+    // when there is one — that is how magnozy-be tells signed-in from signed-out
     // and the right account from the wrong one.
     await awaitAuthBootstrap();
   },

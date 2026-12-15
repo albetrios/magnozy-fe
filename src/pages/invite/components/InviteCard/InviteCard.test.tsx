@@ -72,7 +72,7 @@ describe('InviteCard', () => {
     expect(screen.getByTestId('accept-invite-decline')).toBeDisabled();
   });
 
-  it('drops the inviter when meepzo-be knows no name (D42)', async () => {
+  it('drops the inviter when magnozy-be knows no name (D42)', async () => {
     renderWithProviders(
       <InviteCard
         view="valid"

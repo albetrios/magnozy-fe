@@ -3,7 +3,7 @@
  * and its History, the Status lifecycle, the intake modes, the snapshot's required set and its
  * Intake hash, the from-scratch default and the sibling repository. The rules: iterations/README.md.
  *
- * meepzo-be's `tooling/iterations/iteration.util.ts` implements the same rules, and the README
+ * magnozy-be's `tooling/iterations/iteration.util.ts` implements the same rules, and the README
  * template is byte-identical to its own, so an iteration reads the same in both repositories.
  */
 import { createHash } from 'node:crypto';
@@ -27,7 +27,7 @@ export const ITERATION_STATUSES = [
 /**
  * How an iteration is run: `full`, the whole planning procedure with its approval; or `lite`, for a
  * small fix — planned in one step and moved `planning → implementing → done → frozen` (as in
- * meepzo-be).
+ * magnozy-be).
  */
 export const ITERATION_PROCESSES = ['full', 'lite'];
 
@@ -612,7 +612,7 @@ export function schemaRoutesHash(path) {
     .slice(0, FINGERPRINT_LENGTH);
 }
 
-/** Code-unit order: the same on every machine and in meepzo-be, unlike `localeCompare`. */
+/** Code-unit order: the same on every machine and in magnozy-be, unlike `localeCompare`. */
 function byCodeUnit(left, right) {
   if (left < right) return -1;
   return left > right ? 1 : 0;
@@ -829,6 +829,6 @@ export const SIBLING_OPTIONS = Object.freeze({
 export const SIBLING_MESSAGES = Object.freeze({
   needsValue: (option) =>
     option === '--sibling'
-      ? '--sibling needs a path, e.g. --sibling ../meepzo-be'
+      ? '--sibling needs a path, e.g. --sibling ../magnozy-be'
       : undefined,
 });

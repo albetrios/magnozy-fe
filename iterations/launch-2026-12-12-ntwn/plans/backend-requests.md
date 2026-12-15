@@ -1,12 +1,12 @@
 # Backend requests — launch-2026-12-12-ntwn
 
-Contract requests from this iteration to meepzo-be: KICKOFF §4.3 and decisions D11, D12, D13,
+Contract requests from this iteration to magnozy-be: KICKOFF §4.3 and decisions D11, D12, D13,
 D32, D33 and D34. **A document only** (D74): nothing here is posted, filed or committed to
-meepzo-be. The contract is the backend's; until meepzo-be serves an item, the frontend runs the
+magnozy-be. The contract is the backend's; until magnozy-be serves an item, the frontend runs the
 interim behaviour named in its row and never infers a contract.
 
-Evidence was read on 2026-12-12 from the meepzo-be clone at commit `72f4263` (read-only).
-Paths are relative to meepzo-be `src/`; route lines point at the route's path string. `SR:` is
+Evidence was read on 2026-12-12 from the magnozy-be clone at commit `72f4263` (read-only).
+Paths are relative to magnozy-be `src/`; route lines point at the route's path string. `SR:` is
 `intake-files/schema-routes.md`, `H:` is `intake-files/index.html`; other design files are named
 under `intake-files/`. Sources: `plans/reading/A-foundation.md` §6, `B-auth-system.md` §6,
 `C-product.md` §6, `D-settings.md` §5.
@@ -54,7 +54,7 @@ Interim kinds:
 - **Frontend needs:** `POST /api/v1/app/contact-tags` with `name` and a colour, answering the new
   tag (audience tag manager, "Create tag" in the tag picker). Also: the design's tag has a
   `colorIndex` into 5 pastel colours and an `icon`; the backend has 10 named colours and no icon.
-- **Evidence:** SR:1274, SR:1327 (`createTag`). meepzo-be serves list
+- **Evidence:** SR:1274, SR:1327 (`createTag`). magnozy-be serves list
   (`domains/app/sub-domains/contact/contact.routes.ts:138`), merge, patch and delete
   (`contact-tag/contact-tag.routes.ts:31`, `:51`, `:71`); no create.
   Colours: `contact-tag/contact-tag.constants.ts:5` (`CONTACT_TAG_COLORS`).
@@ -96,7 +96,7 @@ Interim kinds:
   (`GET …/:channel_connection_id/ads`) documents `ads_read` as optional and answers empty without
   it, but nothing requests or drops it.
 - **Interim:** fixture — `REPLACE_WITH_API: setAdsAccess` (re-consent route to be named by
-  meepzo-be).
+  magnozy-be).
 
 ### R6 — Automation suggestions per account
 
@@ -204,7 +204,7 @@ Interim kinds:
   set. `domains/user/user.constants.ts:30` (`USER_GOALS = capture_leads, drive_sales,
 grow_community`), used by `PATCH /users/me` (`domains/user/user.routes.ts:212`,
   `user.dto.ts:64`).
-- **Interim:** null (D13) — the four goals are built; `goal: null` is sent until meepzo-be adds
+- **Interim:** null (D13) — the four goals are built; `goal: null` is sent until magnozy-be adds
   the values.
 
 ### R17 — A new-follower trigger type
@@ -234,13 +234,13 @@ grow_community`), used by `PATCH /users/me` (`domains/user/user.routes.ts:212`,
 - **Frontend needs:** nothing in code — the UI renders the price the API returns.
 - **Evidence:** `intake-files/PRD.md:65`, SR:432 (Studio ₹6,499 / ₹5,199);
   `domains/billing/sub-domains/plan/seed/plan.reference.seed.ts:145` seeds ₹6,799 / ₹64,788.
-- **Interim:** render the API price (D12, open). The owner settles the seed in meepzo-be.
+- **Interim:** render the API price (D12, open). The owner settles the seed in magnozy-be.
 
 ### R20 — Meta redirect URI points at `/callback/meta`
 
 - **Frontend needs:** the Instagram connect OAuth round trip returns to the SPA at `/callback/meta`,
   which forwards `code`/`state` to the Connect sheet (L30).
-- **Evidence:** meepzo-be `.env.example` still has `META_REDIRECT_URI=…/auth/meta/callback`.
+- **Evidence:** magnozy-be `.env.example` still has `META_REDIRECT_URI=…/auth/meta/callback`.
 - **Interim:** none — a deployment must set `META_REDIRECT_URI=https://<app>/callback/meta`.
 
 ### R21 — Follower and message counts on automation rows
@@ -259,13 +259,13 @@ The shell's Inbox badge should count the current Instagram account. `GET /app/so
 
 ### R24 — The four onboarding goals
 
-The design's goal step offers comments, email, sell and support. meepzo-be's profile goal enum has none of them, so onboarding sends `goal: null`. Ask: add the four values.
+The design's goal step offers comments, email, sell and support. magnozy-be's profile goal enum has none of them, so onboarding sends `goal: null`. Ask: add the four values.
 
 ## 3. Field mismatches the frontend adapts to (no request)
 
 From KICKOFF §4.3; listed so they are not filed by mistake.
 
-| Area                 | Design                        | meepzo-be                                                               |
+| Area                 | Design                        | magnozy-be                                                              |
 | -------------------- | ----------------------------- | ----------------------------------------------------------------------- |
 | Profile name         | one `name`, `title` ≤60       | `first_name` / `last_name`, `job_title` ≤150 (`user.dto.ts:58`)         |
 | Theme                | enum `theme`                  | boolean `is_dark_mode_enabled` (`PATCH /users/me/settings`)             |

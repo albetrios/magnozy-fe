@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// Claude Code Stop hook for meepzo-fe, registered with `asyncRewake` (meepzo-be's
+// Claude Code Stop hook for magnozy-fe, registered with `asyncRewake` (magnozy-be's
 // fe-turn-end-tests.mjs): at turn end, in the background, it runs the tests the uncommitted changes
 // affect — `pnpm test:select`, the tests it picks for the change itself (`--changed-only`: the
 // always-run security and scanner sets stay with the push, a page change's full selection takes

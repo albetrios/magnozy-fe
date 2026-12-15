@@ -24,7 +24,7 @@ sequenceDiagram
 ## 1. Get your Sentry org and project slugs
 
 - **Org slug:** In Sentry, open your organization. The URL is like `https://sentry.io/organizations/<org-slug>/`. Use that `<org-slug>` (e.g. `my-company`).
-- **Project slug:** Open your project. The URL is like `https://sentry.io/organizations/<org-slug>/projects/<project-slug>/`. Use that `<project-slug>` (e.g. `meepzo-fe`).
+- **Project slug:** Open your project. The URL is like `https://sentry.io/organizations/<org-slug>/projects/<project-slug>/`. Use that `<project-slug>` (e.g. `magnozy-fe`).
 
 You can also find them under **Settings → Organization → General** (org) and **Project Settings → General** (project).
 
@@ -35,7 +35,7 @@ You can also find them under **Settings → Organization → General** (org) and
 1. In Sentry, go to **Settings** (gear icon) → **Developer Settings** → **Organization Auth Tokens**  
    Direct link: `https://sentry.io/settings/<org-slug>/auth-tokens/`
 2. Click **Create New Token**.
-3. Give it a name (e.g. `meepzo-fe source map upload`).
+3. Give it a name (e.g. `magnozy-fe source map upload`).
 4. Copy the token **immediately** — Sentry shows it only once.  
    Use it as `SENTRY_AUTH_TOKEN`.
 

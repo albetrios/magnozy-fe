@@ -14,7 +14,7 @@ URL state (`audience.search.ts`): `q` (sent from 3 characters), `tag`, `sort`
 at, so a shared link reopens the same slice; the table loads more in place.
 Page state: the filter rules, the column set and the selection (the table's
 own). Deleting one contact waits out the 7,000ms Undo toast before the erase
-goes (D34); a bulk delete starts at once — meepzo-be holds it for 10 seconds —
+goes (D34); a bulk delete starts at once — magnozy-be holds it for 10 seconds —
 and Undo restores it (B17). Segments are `/app/segments` condition trees, read
 back as rules (one the filter cannot say is left out); their counts are
 `/app/segments/audience-count`.
@@ -52,7 +52,7 @@ back as rules (one the filter cannot say is left out); their counts are
 
 ## Fixtures
 
-None. A username rule reads meepzo-be's `username` list filter (contains) or the
+None. A username rule reads magnozy-be's `username` list filter (contains) or the
 `username` condition (`is`), and "Any automation" is the `automation` condition
 without an `automation_id`; segments keep both.
 

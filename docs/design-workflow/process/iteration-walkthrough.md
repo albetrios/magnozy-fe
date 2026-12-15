@@ -312,7 +312,7 @@ side without `intake-files/`.
 ## Two repositories
 
 ```text
- meepzo-fe/iterations/feat-…-kqzx/            meepzo-be/iterations/feat-…-kqzx/   (same name)
+ magnozy-fe/iterations/feat-…-kqzx/            magnozy-be/iterations/feat-…-kqzx/   (same name)
  ├── README.md         FE's own Baseline        ├── README.md         BE's own Baseline
  ├── intake-files/     the full FE snapshot     ├── intake-files/     PRD.md + schema-routes.md (+ …)
  ├── plans/            decisions.md             ├── plans/            decisions, coverage, …
@@ -374,9 +374,9 @@ commands, the statuses and the shape of every output are the real ones.
         Iteration: feat-team-invites-2026-10-06-kqzx
         Baseline:  none (from scratch — only when the user names an earlier iteration:
                    pnpm iteration:baseline feat-…-kqzx <baseline>)
-                   meepzo-be: none
-        Files:  meepzo-fe/iterations/feat-…-kqzx/README.md
-                meepzo-be/iterations/feat-…-kqzx/README.md
+                   magnozy-be: none
+        Files:  magnozy-fe/iterations/feat-…-kqzx/README.md
+                magnozy-be/iterations/feat-…-kqzx/README.md
  STATE  Status planning · Baseline none · Drop placed — · Intake mode — · Intake hash —
  YOU    write the Summary row: "Bulk invites: CSV upload, resend, an invites list"
  YOU    "build this on the launch"   ← you name the Baseline; nothing would have suggested it
@@ -384,22 +384,22 @@ commands, the statuses and the shape of every output are the real ones.
  STATE  History  - 2026-10-06 · Baseline none → launch-2026-09-30-jxmr · — · Nikunj Mavani
 
  ─────────────────────────────────────────────────────────────────────────────────── INTAKE
- YOU    export the FULL drop from Claude Design → ~/Downloads/meepzo-invites-drop/
-          PRD.md · schema-routes.md · Meepzo.dc.html · support.js · preset.md · shell.md
+ YOU    export the FULL drop from Claude Design → ~/Downloads/magnozy-invites-drop/
+          PRD.md · schema-routes.md · Magnozy.dc.html · support.js · preset.md · shell.md
           _index.md (13 Slugs, new: invites) · 13 × <slug>.md · _patterns.md · _report.md
           · design-brief-preset.md   (members.md and invites.md open with "What changed")
- YOU    pnpm iteration:intake feat-…-kqzx ~/Downloads/meepzo-invites-drop --both
+ YOU    pnpm iteration:intake feat-…-kqzx ~/Downloads/magnozy-invites-drop --both
  CMD    Placed.
-        Drop: ~/Downloads/meepzo-invites-drop · --mode full
-        This repository (meepzo-fe/iterations/feat-…-kqzx/intake-files) — Status planning:
+        Drop: ~/Downloads/magnozy-invites-drop · --mode full
+        This repository (magnozy-fe/iterations/feat-…-kqzx/intake-files) — Status planning:
           23 new, 0 replaced, 0 removed, 0 unchanged
           Intake note: 23 received · Intake hash: 9c41d07e5b2a
-        Sibling repository (meepzo-be/iterations/feat-…-kqzx/intake-files) — Status planning:
+        Sibling repository (magnozy-be/iterations/feat-…-kqzx/intake-files) — Status planning:
           2 new, 0 replaced, 0 removed, 0 unchanged
           Intake note: 2 received · Intake hash: 4e0a6b1f93c2
         Next: say "plan iteration feat-…-kqzx" — planning runs the gate first: …
- STATE  Drop placed 2026-10-06 · Drop source ~/Downloads/meepzo-invites-drop · Intake mode full
-        Intake note 23 received · Schema-routes 3b7c1e09a2f4 (the same in meepzo-be)
+ STATE  Drop placed 2026-10-06 · Drop source ~/Downloads/magnozy-invites-drop · Intake mode full
+        Intake note 23 received · Schema-routes 3b7c1e09a2f4 (the same in magnozy-be)
         Intake hash 9c41d07e5b2a
 
  ───────────────────────────────────────────────────────────────────────────────── PLANNING
@@ -419,7 +419,7 @@ commands, the statuses and the shape of every output are the real ones.
  Step 1 reads all 23 files in full → coverage matrix, 23 rows
  Step 2 pnpm iteration:diff launch-2026-09-30-jxmr feat-…-kqzx      (abridged)
           Files       + invites.md
-                      ~ PRD.md · _index.md · members.md · schema-routes.md · Meepzo.dc.html
+                      ~ PRD.md · _index.md · members.md · schema-routes.md · Magnozy.dc.html
           Screens     + invites   ~ members
           PRD.md changed · schema-routes.md changed · prototype changed
           Entities    + MemberInvite   ~ Member
@@ -535,7 +535,7 @@ Its README:
 | Status | frozen |
 | Summary | Bulk invites: CSV upload, resend, an invites list |
 | Drop placed | 2026-10-06 |
-| Drop source | ~/Downloads/meepzo-invites-drop |
+| Drop source | ~/Downloads/magnozy-invites-drop |
 | Intake mode | full |
 | Intake note | 23 received |
 | Schema-routes | 3b7c1e09a2f4 |
@@ -558,17 +558,17 @@ hash, and everything after the intake is identical.
 
 ```text
  YOU    pnpm iteration:baseline feat-…-kqzx launch-2026-09-30-jxmr   ← first: an overlay builds on it
-        (meepzo-be records the Baseline you name for its same-named iteration the same way)
- YOU    ls ~/Downloads/meepzo-invites-changes/
-          Meepzo.dc.html · PRD.md · _index.md · members.md · invites.md · schema-routes.md
- YOU    pnpm iteration:intake feat-…-kqzx ~/Downloads/meepzo-invites-changes --mode overlay --both
+        (magnozy-be records the Baseline you name for its same-named iteration the same way)
+ YOU    ls ~/Downloads/magnozy-invites-changes/
+          Magnozy.dc.html · PRD.md · _index.md · members.md · invites.md · schema-routes.md
+ YOU    pnpm iteration:intake feat-…-kqzx ~/Downloads/magnozy-invites-changes --mode overlay --both
  CMD    Placed.
-        Drop: ~/Downloads/meepzo-invites-changes · --mode overlay on launch-2026-09-30-jxmr
-        This repository (meepzo-fe/iterations/feat-…-kqzx/intake-files) — Status planning:
+        Drop: ~/Downloads/magnozy-invites-changes · --mode overlay on launch-2026-09-30-jxmr
+        This repository (magnozy-fe/iterations/feat-…-kqzx/intake-files) — Status planning:
           23 new, 0 replaced, 0 removed, 0 unchanged
-          Intake note: 6 received (_index.md, Meepzo.dc.html, members.md, PRD.md, invites.md,
+          Intake note: 6 received (_index.md, Magnozy.dc.html, members.md, PRD.md, invites.md,
           schema-routes.md) · 17 carried forward from launch-2026-09-30-jxmr · Intake hash: 9c41d07e5b2a
-        Sibling repository (meepzo-be/iterations/feat-…-kqzx/intake-files) — Status planning:
+        Sibling repository (magnozy-be/iterations/feat-…-kqzx/intake-files) — Status planning:
           2 new, 0 replaced, 0 removed, 0 unchanged
           Intake note: 2 received (PRD.md, schema-routes.md) · 0 carried forward from
           launch-2026-09-30-jxmr · Intake hash: 4e0a6b1f93c2
@@ -604,7 +604,7 @@ It starts from scratch, the default: no Baseline is asked for, suggested or used
  YOU    pnpm iteration:intake change-…-wvbn ~/Desktop/BRIEF.md --mode brief
  CMD    Placed.
         Drop: ~/Desktop/BRIEF.md · --mode brief
-        This repository (meepzo-fe/iterations/change-…-wvbn/intake-files) — Status planning:
+        This repository (magnozy-fe/iterations/change-…-wvbn/intake-files) — Status planning:
           1 new, 0 replaced, 0 removed, 0 unchanged
           Intake note: 1 received (BRIEF.md) · from scratch · Intake hash: 7f2d915ce04b
         (a BRIEF.md missing a section, or any other file beside it, stops it with nothing written)

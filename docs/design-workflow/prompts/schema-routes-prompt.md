@@ -208,7 +208,7 @@ marked n/a: M. Gaps I could not resolve: <list, or none>.`
    delivered, and records the file's fingerprint and the Intake hash of the
    resolved snapshot in the README. When the backend changes
    too, add `--both`: `PRD.md` and `schema-routes.md` also go, byte-for-byte,
-   into the same-named meepzo-be iteration (open it in both with
+   into the same-named magnozy-be iteration (open it in both with
    `pnpm iteration:new … --both`) — the backend builds its contracts from them.
 3. Say **"plan iteration <iteration>"**.
 

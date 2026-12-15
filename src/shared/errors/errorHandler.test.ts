@@ -100,7 +100,7 @@ describe('mapApiError', () => {
   });
 });
 
-describe('mapApiError / apiErrorReason (meepzo-be envelope)', () => {
+describe('mapApiError / apiErrorReason (magnozy-be envelope)', () => {
   it('prefers the human error.detail from the envelope', () => {
     const err = new HttpError('HTTP 422', 422, '/x', 'POST', {
       error: { reason: 'validation_failed', detail: 'Email already in use' },

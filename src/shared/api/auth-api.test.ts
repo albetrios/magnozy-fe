@@ -65,7 +65,7 @@ describe('authApi.mfaVerify second factor', () => {
   });
 
   it('sends recovery_code when falling back to a recovery code', async () => {
-    // Shown in groups of four; meepzo-be reads the 12 characters without separators.
+    // Shown in groups of four; magnozy-be reads the 12 characters without separators.
     expect(
       await captureMfaBody({ code: 'ABCD-EFGH-2345', useRecoveryCode: true }),
     ).toEqual({
@@ -155,7 +155,7 @@ describe('authApi.emailVerificationCodeSend', () => {
     vi.unstubAllGlobals();
   });
 
-  it('surfaces debug_verification_code when meepzo-be echoes it (TEST_MODE)', async () => {
+  it('surfaces debug_verification_code when magnozy-be echoes it (TEST_MODE)', async () => {
     vi.stubGlobal(
       'fetch',
       vi.fn(
@@ -212,7 +212,7 @@ describe('authApi.oauthStart redirect URL', () => {
     vi.unstubAllGlobals();
   });
 
-  it('returns redirect_url from the meepzo-be OAuth start envelope', async () => {
+  it('returns redirect_url from the magnozy-be OAuth start envelope', async () => {
     vi.stubGlobal(
       'fetch',
       vi.fn(

@@ -4,7 +4,7 @@ import type { ApiData } from '@/core/http/api.ts';
 import { wireSchema } from '@/core/http/wire-schema.ts';
 
 /*
- * `POST /tenancy/membership-invitations/:id/preview` (meepzo-be route 118): what
+ * `POST /tenancy/membership-invitations/:id/preview` (magnozy-be route 118): what
  * the invitation page shows to whoever holds the emailed token. Public, with an
  * optional bearer — `signed_in` and `email_matches` say who is looking.
  * `organization.slug` (B14) lets "Go to workspace" open it directly.
@@ -16,7 +16,7 @@ type ApiInvitationPreview = NonNullable<
 const INVITATION_STATES = ['valid', 'accepted', 'expired', 'revoked'] as const;
 
 /**
- * Zod schema for the invitation preview meepzo-be returns to the token holder, checked
+ * Zod schema for the invitation preview magnozy-be returns to the token holder, checked
  * against the generated API type.
  */
 export const invitationPreviewWire = wireSchema<ApiInvitationPreview>()(
@@ -45,7 +45,7 @@ export interface InvitationPreview {
   /** The workspace's slug, to open it directly; `null` when the preview names none. */
   workspaceSlug: string | null;
   roleName: string;
-  /** Who invited them; `null` when meepzo-be knows no name (D42). */
+  /** Who invited them; `null` when magnozy-be knows no name (D42). */
   inviterFirstName: string | null;
   signedIn: boolean;
   /** Whether the signed-in, verified email is the invited one; `null` when signed out. */

@@ -1,4 +1,4 @@
-# Credentials and Environment Variables (meepzo-fe)
+# Credentials and Environment Variables (magnozy-fe)
 
 Where to get credentials and environment variables for this frontend repo. Never commit secrets; use the gitignored `.env.local` locally or GitHub Environments for deploys.
 
@@ -22,10 +22,10 @@ flowchart LR
 
 ## Required (build / runtime)
 
-| Variable                  | Where to get it                                     | Notes                                                                                                                                                     |
-| ------------------------- | --------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `VITE_API_BASE_URL`       | Your backend API base URL                           | e.g. `https://your-api-domain.com`. App uses path `/api/v1`. Empty = same-origin.                                                                         |
-| `VITE_TURNSTILE_SITE_KEY` | Cloudflare dashboard → Turnstile → your site widget | Required in production unless `VITE_CAPTCHA_DISABLED=true`. Local always-pass test key: `1x00000000000000000000AA` (pair with the meepzo-be test secret). |
+| Variable                  | Where to get it                                     | Notes                                                                                                                                                      |
+| ------------------------- | --------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `VITE_API_BASE_URL`       | Your backend API base URL                           | e.g. `https://your-api-domain.com`. App uses path `/api/v1`. Empty = same-origin.                                                                          |
+| `VITE_TURNSTILE_SITE_KEY` | Cloudflare dashboard → Turnstile → your site widget | Required in production unless `VITE_CAPTCHA_DISABLED=true`. Local always-pass test key: `1x00000000000000000000AA` (pair with the magnozy-be test secret). |
 
 ---
 
@@ -73,7 +73,7 @@ the current default. **Full steps:** [sentry-sourcemaps.md](sentry-sourcemaps.md
 
 ## Platform auth & modules (env-only)
 
-Login UI auth surface is **env-only** — no backend config API. Set per-method booleans on meepzo-fe and matching credentials on meepzo-be.
+Login UI auth surface is **env-only** — no backend config API. Set per-method booleans on magnozy-fe and matching credentials on magnozy-be.
 
 | Variable                                        | Purpose                                                   |
 | ----------------------------------------------- | --------------------------------------------------------- |
@@ -94,21 +94,21 @@ For deploy via GitHub Actions, set `VITE_API_BASE_URL`, `NETLIFY_AUTH_TOKEN`, `N
 
 ## Local development
 
-- Use **`.env.local`** at project root (gitignored — your local dev file, one `.env.<NODE_ENV>` per environment mirroring meepzo-be). **`pnpm setup:local`** scaffolds it from `.env.example` and injects localhost defaults (including `VITE_APP_ENV=local`); `pnpm dev` loads it. The `local` environment is set by `VITE_APP_ENV`, not the Vite mode (Vite 8 forbids a mode named `local`).
+- Use **`.env.local`** at project root (gitignored — your local dev file, one `.env.<NODE_ENV>` per environment mirroring magnozy-be). **`pnpm setup:local`** scaffolds it from `.env.example` and injects localhost defaults (including `VITE_APP_ENV=local`); `pnpm dev` loads it. The `local` environment is set by `VITE_APP_ENV`, not the Vite mode (Vite 8 forbids a mode named `local`).
 - It holds **both** behavior flags and machine secrets (SONAR_*, tokens). Deploys never read it — they inject env from GitHub Environments.
 - For local backend: `DEV_API_URL` (default `http://localhost:3000`) — Vite proxies `/api` in development (keep `VITE_API_BASE_URL` empty so the proxy is used).
 - **MCP:** set `CONTEXT7_API_KEY` in `.env.local` for the Context7 MCP (`${CONTEXT7_API_KEY}` in `.mcp.json`).
 
 ### Auth method toggles (build-time, env-only)
 
-Auth surface is **never** fetched from meepzo-be at boot — set `VITE_AUTH_*` on meepzo-fe and matching OAuth credentials on meepzo-be. See [environment-variables runbook](../deployment/runbooks/environment-variables.md).
+Auth surface is **never** fetched from magnozy-be at boot — set `VITE_AUTH_*` on magnozy-fe and matching OAuth credentials on magnozy-be. See [environment-variables runbook](../deployment/runbooks/environment-variables.md).
 
 | Variable                      | Values                         | Purpose                                                                                                                     |
 | ----------------------------- | ------------------------------ | --------------------------------------------------------------------------------------------------------------------------- |
 | `VITE_AUTH_EMAIL`             | `true` / `false`               | Hide email OTP sign-in when `false`.                                                                                        |
-| `VITE_AUTH_OAUTH_GOOGLE`      | `true` / `false` (default on)  | Show/hide Google OAuth button. Requires `oauth.google` + meepzo-be `OAUTH_GOOGLE_*` for click to succeed.                   |
+| `VITE_AUTH_OAUTH_GOOGLE`      | `true` / `false` (default on)  | Show/hide Google OAuth button. Requires `oauth.google` + magnozy-be `OAUTH_GOOGLE_*` for click to succeed.                  |
 | `VITE_AUTH_OAUTH_GITHUB`      | `true` / `false` (default on)  | Show/hide GitHub OAuth button.                                                                                              |
-| `VITE_AUTH_OAUTH_APPLE`       | `true` / `false` (default off) | Show/hide Apple OAuth button (FE may ship before meepzo-be `OAUTH_APPLE_*`).                                                |
+| `VITE_AUTH_OAUTH_APPLE`       | `true` / `false` (default off) | Show/hide Apple OAuth button (FE may ship before magnozy-be `OAUTH_APPLE_*`).                                               |
 | `VITE_AUTH_OAUTH_AUTO_GOOGLE` | `true` / `false` (default off) | When `true` (and Google OAuth on), `/login` auto-starts Google sign-in after ~800ms; user can choose **Use email instead**. |
 | `VITE_AUTH_PASSKEY`           | `true` / `false`               | Hide passkey sign-in when `false`.                                                                                          |
 

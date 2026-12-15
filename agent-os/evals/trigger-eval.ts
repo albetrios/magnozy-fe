@@ -1,6 +1,6 @@
 #!/usr/bin/env tsx
 /**
- * agent-os trigger evals — Tier 2 (meepzo-fe).
+ * agent-os trigger evals — Tier 2 (magnozy-fe).
  *
  * Converts the globs in docs/skill-triggers.md to matchers, resolves each
  * cases/triggers.json file against them, and reports expected skills the map
@@ -93,7 +93,7 @@ const cases = (
   ) as { cases: Array<{ file: string; expectSkills: string[]; why?: string }> }
 ).cases;
 
-console.log('\nagent-os trigger evals (Tier 2 — meepzo-fe)\n');
+console.log('\nagent-os trigger evals (Tier 2 — magnozy-fe)\n');
 
 let unmet = 0;
 for (const testCase of cases) {

@@ -11,7 +11,7 @@ import type {
 /**
  * Permission gating for settings sections. Route guards never see hash state,
  * so the modal enforces RBAC itself — reusing `core/rbac` policies, never
- * forking them. Every workspace section is gated on the permission meepzo-be
+ * forking them. Every workspace section is gated on the permission magnozy-be
  * enforces for reading it; the "You" sections need only a signed-in user.
  */
 const ORGANIZATION_SECTION_PERMISSION: Record<

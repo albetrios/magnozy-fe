@@ -19,7 +19,7 @@ function segmentsKey(organizationId: string | null, accountId: string | null) {
   return [...audienceQueryKeys.account(organizationId, accountId), 'segments'] as const;
 }
 
-/** How soon a count still running in meepzo-be's background is asked again. */
+/** How soon a count still running in magnozy-be's background is asked again. */
 const COUNT_RETRY_MS = 1500;
 
 /** The account's saved segments. */
@@ -33,7 +33,7 @@ export function useAudienceSegments(accountId: string | null) {
 }
 
 /**
- * How many people each rule set holds — meepzo-be's estimated total of the
+ * How many people each rule set holds — magnozy-be's estimated total of the
  * contacts list under those rules (the segment menu's counts; `[]` is All).
  */
 export function useRuleCounts(

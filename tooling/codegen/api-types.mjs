@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 /**
- * Generates `src/core/http/openapi-types.d.ts` — meepzo-be's API as TypeScript types — from the
- * OpenAPI document meepzo-be builds from its routes (`pnpm docs:generate` there writes
+ * Generates `src/core/http/openapi-types.d.ts` — magnozy-be's API as TypeScript types — from the
+ * OpenAPI document magnozy-be builds from its routes (`pnpm docs:generate` there writes
  * `docs/openapi/openapi.json`, gitignored; a running backend also serves it at
  * `/reference/openapi.json`). The types are the wire truth: `src/core/http/api.ts` checks every
  * path, path parameter, query and body against them, and each feature's Zod wire schema is checked
@@ -15,7 +15,7 @@
  *   - the error responses, identical across all operations, become one shared
  *     `components.responses.ApiError`.
  *
- * Then two corrections, each one of the mismatches reported to meepzo-be
+ * Then two corrections, each one of the mismatches reported to magnozy-be
  * and removable once the
  * document is fixed:
  *
@@ -30,9 +30,9 @@
  *   pnpm api:types          write the module
  *   pnpm api:types:check    exit 1 when the module drifted from the document
  *
- * Source: `--source <file>` or `$MEEPZO_BE_DIR/docs/openapi/openapi.json` (default
- * `../meepzo-be`). Like `contracts:drift`, the check needs the sibling checkout: without the
- * document it prints a notice and exits 0 (CI runners have no meepzo-be).
+ * Source: `--source <file>` or `$MAGNOZY_BE_DIR/docs/openapi/openapi.json` (default
+ * `../magnozy-be`). Like `contracts:drift`, the check needs the sibling checkout: without the
+ * document it prints a notice and exits 0 (CI runners have no magnozy-be).
  */
 import { existsSync, readFileSync, writeFileSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
@@ -60,11 +60,11 @@ const HTTP_METHODS = [
 /** The options `pnpm api:types` takes. */
 const API_TYPES_OPTIONS = { source: { type: 'string' }, check: { type: 'boolean' } };
 
-/** The document's path, from `--source` in `args` (after the script) or the sibling meepzo-be checkout. */
+/** The document's path, from `--source` in `args` (after the script) or the sibling magnozy-be checkout. */
 export function resolveSource(args, env) {
   const { source } = parseCommandLine(args, { options: API_TYPES_OPTIONS }).values;
   if (source) return resolve(source);
-  const backendDir = env.MEEPZO_BE_DIR ?? resolve(ROOT, '../meepzo-be');
+  const backendDir = env.MAGNOZY_BE_DIR ?? resolve(ROOT, '../magnozy-be');
   return join(backendDir, 'docs/openapi/openapi.json');
 }
 
@@ -204,9 +204,9 @@ export function renderModule(generated, document) {
     );
   const version = document.info?.version ?? 'unknown';
   return `/**
- * meepzo-be's API (OpenAPI ${version}) as TypeScript types — generated, never edited.
+ * magnozy-be's API (OpenAPI ${version}) as TypeScript types — generated, never edited.
  *
- * Written by \`pnpm api:types\` (tooling/codegen/api-types.mjs) from meepzo-be's OpenAPI
+ * Written by \`pnpm api:types\` (tooling/codegen/api-types.mjs) from magnozy-be's OpenAPI
  * document; \`pnpm api:types:check\` fails when it drifts. Read through \`src/core/http/api.ts\`.
  */
 ${body}`;
@@ -226,7 +226,7 @@ async function main() {
       .check === true;
   const source = resolveSource(process.argv.slice(2), process.env);
   if (!existsSync(source)) {
-    const message = `api:types — no OpenAPI document at ${source} (run \`pnpm docs:generate\` in meepzo-be, or pass --source).`;
+    const message = `api:types — no OpenAPI document at ${source} (run \`pnpm docs:generate\` in magnozy-be, or pass --source).`;
     if (check) {
       console.log(`${message} Skipping.`);
       return;

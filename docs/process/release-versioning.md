@@ -1,6 +1,6 @@
 # Release versioning (conventional commits → release-please)
 
-How version numbers are chosen in **meepzo-fe**. You do not set versions by hand —
+How version numbers are chosen in **magnozy-fe**. You do not set versions by hand —
 conventional-commit prefixes drive release-please on the single trunk (`main`).
 
 Branch flow: [trunk-based-workflow.md](trunk-based-workflow.md). CI/deploy: [cicd-and-netlify.md](../deployment/cicd-and-netlify.md).
@@ -38,13 +38,13 @@ One config, one manifest, one changelog — all on `main`:
    [release-deploy.yml](../../.github/workflows/release-deploy.yml), which deploys that
    **tag** to production (Netlify `--prod`).
 3. Meanwhile every `main` push already deploys the **development alias**
-   (`development--meepzo-fe.netlify.app`) — no release needed.
+   (`development--magnozy-fe.netlify.app`) — no release needed.
 
 `chore`/`docs`/`ci`/etc. commits do not bump the version, so they never open a release.
 
 ## Critical releases (forced update)
 
-A release that open tabs must not keep running — a security fix, or a meepzo-be change
+A release that open tabs must not keep running — a security fix, or a magnozy-be change
 an older bundle would break on — is marked **critical** in the PR that carries the fix:
 set `MINIMUM_SUPPORTED_VERSION` in
 [`src/core/version/minimum-version.constants.ts`](../../src/core/version/minimum-version.constants.ts)

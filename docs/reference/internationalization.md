@@ -1,6 +1,6 @@
-# Internationalization (i18n) — Meepzo Frontend
+# Internationalization (i18n) — Magnozy Frontend
 
-Client-side copy uses **react-i18next** (aligned with meepzo-be's i18next). Backend API messages are still displayed as returned — no client translation layer for API errors.
+Client-side copy uses **react-i18next** (aligned with magnozy-be's i18next). Backend API messages are still displayed as returned — no client translation layer for API errors.
 
 ```mermaid
 flowchart LR

@@ -6,7 +6,7 @@ description: Build a screen faithfully (ditto) from an iteration's markdown spec
 # Design ditto (build faithfully from `iterations/<iteration>/intake-files/`)
 
 For when "close enough" is a failure. The designer's drop lands in an
-iteration's `intake-files/` and meepzo-fe must match it — not be inspired by it.
+iteration's `intake-files/` and magnozy-fe must match it — not be inspired by it.
 
 **The one-line rule: read every source file before building anything.** Every expensive failure in this repo's ditto work came from building
 against a summary of the source instead of the source.
@@ -123,7 +123,7 @@ cross-screen consistency (shared components described differently), and every
 
 Score every screen on the Part B scoreboard of
 [the intake checklist](../../../docs/design-workflow/prompts/design-intake-checklist.md),
-with [the meepzo-fe rules](../../../docs/design-workflow/prompts/ditto-intake-checklist.md)
+with [the magnozy-fe rules](../../../docs/design-workflow/prompts/ditto-intake-checklist.md)
 layered on top:
 
 | 🔴 RED — do not build | Why it blocks |
@@ -186,7 +186,7 @@ hand-rolled markup specifies *appearance and behaviour*, not what to import:
 The header/nav frame is **shared by every page**, including platform surfaces
 the design source has never seen. Treat it differently from screens.
 
-**One design per surface — a new design replaces the old one.** meepzo-fe has
+**One design per surface — a new design replaces the old one.** magnozy-fe has
 exactly one app shell, the top bar
 (`src/shared/layouts/AppLayout/AppLayoutTopBar.tsx`, mounted by
 `AppLayout.tsx`). A ditto shell is built in its place: edit it, or write the new
@@ -316,7 +316,7 @@ Each produced a real rebuild in this repo.
 - `fe-kickoff-iteration` — drives this skill once per ledger row of an approved `KICKOFF.md`
 - `fe-iteration-planning` — writes that `KICKOFF.md`
 - [`design-intake-checklist.md`](../../../docs/design-workflow/prompts/design-intake-checklist.md) — the portable checklist (Part B = the scoreboard)
-- [`ditto-intake-checklist.md`](../../../docs/design-workflow/prompts/ditto-intake-checklist.md) — the gate's meepzo-fe rules
+- [`ditto-intake-checklist.md`](../../../docs/design-workflow/prompts/ditto-intake-checklist.md) — the gate's magnozy-fe rules
 - [`extract-screens-prompt.md`](../../../docs/design-workflow/prompts/extract-screens-prompt.md) — generates the iteration specs
 - [`design-handoff.contract.json`](../../../docs/design-workflow/prompts/design-handoff.contract.json) — preset mapping
 - `frontend-design` — craft, once fidelity is met

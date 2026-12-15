@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # The agent's own tools, apart from the app: the distro CLI tools, gh, gitleaks, semgrep, headroom +
 # the default MCP pair + the CodeGraph index + the session hooks, and the Playwright browsers —
-# meepzo-be's install-agent-tools.sh is the same step for the backend.
+# magnozy-be's install-agent-tools.sh is the same step for the backend.
 #
 #   bash tooling/setup/agent/install-agent-tools.sh
 #
@@ -91,7 +91,7 @@ browsers_path="${PLAYWRIGHT_BROWSERS_PATH:-${HOME}/.cache/ms-playwright}"
 if bash "${AGENT_DIR}/install-playwright.sh"; then
   ok "chromium for the pinned @playwright/test available in ${browsers_path}"
 else
-  skip "no chromium build for the pinned @playwright/test — E2E unavailable (also needs meepzo-be on :3000)"
+  skip "no chromium build for the pinned @playwright/test — E2E unavailable (also needs magnozy-be on :3000)"
 fi
 
 exit "${gitleaks_missing}"

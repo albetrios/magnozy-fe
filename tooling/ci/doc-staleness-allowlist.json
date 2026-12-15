@@ -1,5 +1,5 @@
 {
-  "_comment": "Intentional doc references the staleness scanner (pnpm docs:staleness) should NOT flag. Paths resolve against GIT-TRACKED files (deterministic across machines + CI), so `paths` = tokens with no tracked file/dir on purpose: illustrative example paths, cross-repo (meepzo-be) paths, and gitignored per-developer local files (mcp.json, settings.local.json). `symbols` = identifiers that intentionally do not exist as a src/ export yet (planned APIs, prose examples). Each entry needs a reason; the scanner is advisory (weekly sync-drift canary) so this list absorbs deliberate references, not real drift. Keep it shrinking toward zero.",
+  "_comment": "Intentional doc references the staleness scanner (pnpm docs:staleness) should NOT flag. Paths resolve against GIT-TRACKED files (deterministic across machines + CI), so `paths` = tokens with no tracked file/dir on purpose: illustrative example paths, cross-repo (magnozy-be) paths, and gitignored per-developer local files (mcp.json, settings.local.json). `symbols` = identifiers that intentionally do not exist as a src/ export yet (planned APIs, prose examples). Each entry needs a reason; the scanner is advisory (weekly sync-drift canary) so this list absorbs deliberate references, not real drift. Keep it shrinking toward zero.",
   "paths": [
     {
       "value": "docs/american-spelling-organization",
@@ -19,15 +19,15 @@
     },
     {
       "value": "docs/routes.txt",
-      "reason": "meepzo-be path listed in a cross-repo requirement table (unified-auth-otp-requirement.md)."
+      "reason": "magnozy-be path listed in a cross-repo requirement table (unified-auth-otp-requirement.md)."
     },
     {
       "value": "src/shared/utils/http/response.util.ts",
-      "reason": "meepzo-be path referenced in backend-list-pagination-spec.md (backend conventions)."
+      "reason": "magnozy-be path referenced in backend-list-pagination-spec.md (backend conventions)."
     },
     {
       "value": "src/infrastructure/payment/stripe.client.ts",
-      "reason": "meepzo-be path referenced in backend-list-pagination-spec.md (backend conventions)."
+      "reason": "magnozy-be path referenced in backend-list-pagination-spec.md (backend conventions)."
     },
     {
       "value": "src/pages/notifications",
@@ -47,11 +47,11 @@
     },
     {
       "value": "docs/integrations/claude-code-web-environment.md",
-      "reason": "meepzo-be path, named as \"its docs/integrations/claude-code-web-environment.md\" in agent-os/cloud-environment/agents-cloud.md (cross-repo)."
+      "reason": "magnozy-be path, named as \"its docs/integrations/claude-code-web-environment.md\" in agent-os/cloud-environment/agents-cloud.md (cross-repo)."
     },
     {
       "value": "docs/deployment/launch-checklist.md",
-      "reason": "meepzo-be path, named as meepzo-be's launch checklist in docs/deployment/production-readiness.md (cross-repo)."
+      "reason": "magnozy-be path, named as magnozy-be's launch checklist in docs/deployment/production-readiness.md (cross-repo)."
     },
     {
       "value": "agent-os/hooks/.telemetry.log",

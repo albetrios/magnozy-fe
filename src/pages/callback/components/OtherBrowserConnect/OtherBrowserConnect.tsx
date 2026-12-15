@@ -14,9 +14,9 @@ import { CALLBACK_TEST_IDS } from '../../callback.constants.ts';
 /**
  * Meta said yes, but this browser never started a connect (connect-instagram.md:96, the
  * prototype's "other" stage): the user finished Meta's steps in another browser or app.
- * Nothing is saved without a meepzo session (decided: no sessionless save), so the card asks
+ * Nothing is saved without a magnozy session (decided: no sessionless save), so the card asks
  * the person to sign in here and start Connect Instagram again — Meta remembers the grant, so
- * the second pass is quick. One card — the green check, what happened, "Sign in to meepzo".
+ * the second pass is quick. One card — the green check, what happened, "Sign in to magnozy".
  */
 export function OtherBrowserConnect() {
   const { t } = useTranslation(CONNECT_NS);

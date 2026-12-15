@@ -5,7 +5,7 @@ trigger: src/core/config/env-schema.ts, **/platform-config.ts, **/build-env.ts, 
 triggerNote: Env schema, Vite env reads, knip, the validators; which env file each command reads; governance mode — use github:tool:governance-mode, never hand-edit review fields
 ---
 
-# Platform hygiene (meepzo-fe)
+# Platform hygiene (magnozy-fe)
 
 Use this skill when changing **how config enters the app**, **env validation**, or
 **dead-code / deploy gates**. For **adding/removing env keys**, chain **`fe-env-schema-add`**
@@ -42,11 +42,11 @@ local work. Each command therefore reads **one** file:
 | --- | --- | --- |
 | `pnpm dev` | `.env.local` only (mode `dev-server`; any other dev-server mode is refused) | `plugins/dev-server-mode.ts` (`tests/ci/dev-server-env.policy.test.ts`) |
 | `pnpm build` in a terminal / `--env <env>` / `BUILD_ENVIRONMENT` | the chosen `.env.<env>` alone; `VITE_APP_ENV` filled from the choice, a mismatch refused | `tooling/ci/build.mjs`, `plugins/build-environment.ts` (`tests/ci/build-environment.policy.test.ts`) |
-| `pnpm build` unasked (scripts, hooks, `pnpm health`) | `.env.local` alone — meepzo-be's `local` default | same |
+| `pnpm build` unasked (scripts, hooks, `pnpm health`) | `.env.local` alone — magnozy-be's `local` default | same |
 | CI / deploy build (no `.env.local`) | Vite's own files: the materialized `.env.production.local` | same |
 | Vitest | none (`envDir` = `tooling/test/empty-env/`) | `tests/ci/env-hermetic.policy.test.ts` |
 
-Never layer `.env.local` over a deploy environment's file (meepzo-be does, safely — its
+Never layer `.env.local` over a deploy environment's file (magnozy-be does, safely — its
 `.env.local` never reaches a container; a FE build ships what it reads). Source maps go to
 Sentry only on request (`SENTRY_UPLOAD_SOURCEMAPS=true` from the deploy, or `--sentry`), read
 from the process env before any file loads (`tests/ci/sentry-upload.policy.test.ts`). Netlify

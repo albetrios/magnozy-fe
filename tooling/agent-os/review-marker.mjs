@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 /**
  * `pnpm agent-os:review-clean [--note "<summary>"]` — records that `/fe-pre-merge-review` found no
- * critical or major finding on HEAD (meepzo-be's review marker). The push review gate
+ * critical or major finding on HEAD (magnozy-be's review marker). The push review gate
  * (`agent-os/hooks/fe-guardrails.mjs`) reads it: a `git push` of auth, token, CSP, routeTree or guard
  * changes warns the agent to run the review unless HEAD has this record.
  *

@@ -16,7 +16,7 @@ import { afterEach, describe, expect, it } from 'vitest';
 // The SessionStart hook's PATH switch never reaches a session that loads no hooks
 // (one that holds both repos), so install-node.sh links the pinned toolchain into
 // ~/.local/bin, which the cloud image puts ahead of its own /opt/node22/bin.
-// Mirrors meepzo-be src/tests/unit/tooling/agent-install-node.unit.test.ts.
+// Mirrors magnozy-be src/tests/unit/tooling/agent-install-node.unit.test.ts.
 
 const PINNED_VERSION = readFileSync(join(process.cwd(), '.nvmrc'), 'utf8').trim();
 const PINNED_MAJOR = PINNED_VERSION.split('.')[0] ?? '';

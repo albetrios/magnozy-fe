@@ -373,7 +373,7 @@ function lapsedSessionReason(): 'idle_timeout' | 'session_expired' | null {
 }
 
 /**
- * Say that a session ended by a clock — the app's or meepzo-be's — before this boot could restore
+ * Say that a session ended by a clock — the app's or magnozy-be's — before this boot could restore
  * it: the `session_ended` event, and no auto-Google sign-in to undo it.
  */
 function noteSessionEndedAtBoot(reason: 'idle_timeout' | 'session_expired'): void {
@@ -441,7 +441,7 @@ export async function refreshAccessToken(): Promise<void> {
  * Resolves once the refresh in flight, if any, has settled — whatever its outcome.
  *
  * @remarks
- * meepzo-be keeps one live access token per session, and a refresh and a workspace switch each
+ * magnozy-be keeps one live access token per session, and a refresh and a workspace switch each
  * retire the token before them. A switch sent while a refresh is in flight can be answered first;
  * the refresh's answer would then put its own token back, minted for the workspace being left.
  * `shared/tenancy/switch.ts` waits on this before it sends the switch. A failed refresh is the
@@ -454,7 +454,7 @@ export async function settleInFlightRefresh(): Promise<void> {
 }
 
 /**
- * The refresh itself, behind the cross-tab Web Lock. meepzo-be keeps one live access token per
+ * The refresh itself, behind the cross-tab Web Lock. magnozy-be keeps one live access token per
  * session and a refresh retires the one before it, so a refresh that waited for the lock while a
  * newer token arrived (a workspace switch, a sign-in) does not rotate again: that would retire the
  * token the app now carries and the requests in flight with it.
@@ -487,7 +487,7 @@ async function runExclusiveRefresh({
  * The refreshed token, on the organization this tab shows.
  *
  * @remarks
- * meepzo-be keeps one live access token per session, scoped to the organization the session was
+ * magnozy-be keeps one live access token per session, scoped to the organization the session was
  * last switched to. Another tab's switch — or a switch of this tab whose answer never arrived —
  * makes the refresh answer with a token for that other organization. Carried here, it would read
  * and write the other organization's records under this tab's screen, so the tab switches back
@@ -547,7 +547,7 @@ async function onThisTabsOrganization({
  * session left to revoke; see {@link finishPendingRevoke}.
  */
 class RefreshRejectedError extends Error {
-  /** The refusal's `error.reason`, when meepzo-be gave one ({@link serverSessionEndOf}). */
+  /** The refusal's `error.reason`, when magnozy-be gave one ({@link serverSessionEndOf}). */
   readonly reason: string | undefined;
 
   constructor(message: string, reason: string | undefined) {
@@ -557,7 +557,7 @@ class RefreshRejectedError extends Error {
 }
 
 /**
- * The session end a refused refresh names, if it names one: meepzo-be refuses `/auth/refresh`
+ * The session end a refused refresh names, if it names one: magnozy-be refuses `/auth/refresh`
  * with a `401` whose `error.reason` is `idle_timeout` past its idle limit (30 minutes) and
  * `session_expired` past its absolute cap (12 hours) — the server's own clocks, the same two
  * ends the app's clocks keep (E-2). Anything else is `null`: a dead session.
@@ -599,7 +599,7 @@ class RefreshUnansweredError extends Error {}
  *
  * @remarks
  * The 401 handler in `core/http/fetch-client.ts` asks this before signing anyone out: such a
- * failure — already retried once inside meepzo-be's refresh grace — fails the request as
+ * failure — already retried once inside magnozy-be's refresh grace — fails the request as
  * unreachable and keeps the session; only a refused refresh ends it.
  */
 export function isRefreshUnanswered(error: unknown): boolean {
@@ -612,7 +612,7 @@ const REFRESH_RETRY_DELAY_MS = 600;
 /**
  * One refresh, retried ONCE when it got no usable answer. Once only: a request that timed out may
  * already have rotated the refresh cookie on the server without the new one reaching the browser,
- * and meepzo-be accepts the superseded secret for 10 seconds only (`REFRESH_TOKEN_REUSE_GRACE_MS`)
+ * and magnozy-be accepts the superseded secret for 10 seconds only (`REFRESH_TOKEN_REUSE_GRACE_MS`)
  * — the retry lands well inside that (`HTTP.REFRESH_TIMEOUT` + this delay), where a second retry
  * could land outside it and read as a replay, which revokes every session of the user.
  *
@@ -797,7 +797,7 @@ export function isRevokePending(): boolean {
  * treats this resolving as the bonus, not the guarantee.
  *
  * Takes the token explicitly because the instant path reads it before `forceLogout()` wipes
- * it: meepzo-be identifies the session to revoke BY the bearer token and 401s without one — expired
+ * it: magnozy-be identifies the session to revoke BY the bearer token and 401s without one — expired
  * is fine, absent is not. Without it the refresh cookie survives and the `/login` bootstrap signs
  * the user straight back in.
  */

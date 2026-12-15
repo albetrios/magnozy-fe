@@ -19,7 +19,7 @@ describe('StatusMood', () => {
     expect(heading).toHaveAttribute('tabindex', '-1');
     expect(heading).toHaveFocus();
     expect(screen.getByText('You asked')).toBeInTheDocument();
-    expect(screen.getByText('meepzo replies')).toBeInTheDocument();
+    expect(screen.getByText('magnozy replies')).toBeInTheDocument();
   });
 
   it('each mood has its pastel', () => {

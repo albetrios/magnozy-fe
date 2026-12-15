@@ -11,7 +11,7 @@ import {
 } from '../../tooling/ci/early-failure-alert.mjs';
 
 // The early failure alert posts a red commit status the moment any PR CI lane fails, while every
-// lane still finishes and `Quality gate` decides the merge. meepzo-be runs the same script
+// lane still finishes and `Quality gate` decides the merge. magnozy-be runs the same script
 // (src/tests/unit/ci/early-failure-alert.unit.test.ts).
 
 const prCi = readFileSync('.github/workflows/pr-ci.yml', 'utf8');

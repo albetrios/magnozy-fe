@@ -16,7 +16,7 @@ export interface AssignablePermissions {
  * caller's own permission set.
  *
  * @remarks
- * Two separate reasons for the intersection, and both matter. meepzo-be's
+ * Two separate reasons for the intersection, and both matter. magnozy-be's
  * `assertCallerCanGrantPermissionCodes` refuses any code the caller does not personally hold,
  * so offering the full catalog would present grants that error on submit. And the set must be
  * the **literal** `my_permissions` from the active organization, never `hasPermission()` —
@@ -24,7 +24,7 @@ export interface AssignablePermissions {
  * optimism this replaces.
  *
  * The catalog itself is reference data: cached org-independently with a long `staleTime`, and
- * served from a 304 on refetch (meepzo-be sends an ETag).
+ * served from a 304 on refetch (magnozy-be sends an ETag).
  */
 export function useAssignablePermissions(): AssignablePermissions {
   const held = useOrganizationStore((s) => s.permissions);

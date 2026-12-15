@@ -436,7 +436,7 @@ slot coverage, breakpoints) read the file and assert on it
 
 **Do not pin per-test timeouts below the suite floor.** `vitest.config.ts` owns
 `testTimeout`. Per-test pins written when the default was lower silently become
-*reductions* when the floor rises — on meepzo-fe, 19 pins of `15_000`/`20_000`
+*reductions* when the floor rises — on magnozy-fe, 19 pins of `15_000`/`20_000`
 turned into reductions once the floor moved to `30_000`, causing the very flakes
 they were added to prevent.
 

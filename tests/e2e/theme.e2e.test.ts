@@ -19,7 +19,7 @@ test.describe('Theme mode', () => {
   test.beforeEach(async ({ page }) => {
     test.skip(
       !(await verifyDatabaseConnection()),
-      'DATABASE_URL must reach meepzo-be Postgres (mail_outbox)',
+      'DATABASE_URL must reach magnozy-be Postgres (mail_outbox)',
     );
     await registerNewUserAndGoToDashboard(page);
   });

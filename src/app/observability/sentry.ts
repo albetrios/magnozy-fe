@@ -62,7 +62,7 @@ function sessionReplayIntegration(Sentry: SentryModule) {
 const escapeForPattern = (text: string) => text.replace(/[.*+?^${}()|[\]\\/]/g, '\\$&');
 
 /**
- * Where Sentry may send trace headers (`sentry-trace`, `baggage`): meepzo-be alone — a
+ * Where Sentry may send trace headers (`sentry-trace`, `baggage`): magnozy-be alone — a
  * same-origin `/api/` path (the dev proxy, a same-origin deploy) and the configured API origin,
  * matched exactly up to its first `/`. Never another host: a third-party API would learn the
  * trace and release, and a CORS preflight it never expected would fail.
@@ -96,7 +96,7 @@ function buildIntegrations(
     Sentry.extraErrorDataIntegration({ depth: 5 }),
     Sentry.consoleLoggingIntegration({ levels: ['warn', 'error'] }),
     // No feedbackIntegration: "Report a bug" is our own widget (shared/components/BugReport), which
-    // files to meepzo-be with the signed-in person (iteration feat-bug-report-2026-10-13-dgnx).
+    // files to magnozy-be with the signed-in person (iteration feat-bug-report-2026-10-13-dgnx).
   ];
 
   // Session recording and profiling only while Analytics is allowed (the cookie answer); error reports

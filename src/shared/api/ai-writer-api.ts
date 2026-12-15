@@ -13,10 +13,10 @@ import {
 
 const AI_API = `${API_BASE_PATH}/app/ai`;
 
-/** meepzo-be's 404 reason while the AI writer is off (`AI_WRITER_PROVIDER=off`). */
+/** magnozy-be's 404 reason while the AI writer is off (`AI_WRITER_PROVIDER=off`). */
 const AI_WRITER_DISABLED = 'ai_writer_disabled';
 
-/** meepzo-be's 422 reason for a team-only write on a personal organization. */
+/** magnozy-be's 422 reason for a team-only write on a personal organization. */
 const TEAM_ORGANIZATION_REQUIRED = 'team_organization_required';
 
 /** `text` cut to `max` characters, or `undefined` when blank (the routes take no empty field). */

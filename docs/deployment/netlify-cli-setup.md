@@ -30,7 +30,7 @@ Run from the **project root**.
 **Option A — With browser (no token)**
 
 ```bash
-cd /path/to/meepzo-fe
+cd /path/to/magnozy-fe
 pnpm install
 pnpm exec netlify login
 pnpm exec netlify link --id e158779a-5efb-4f3b-9b0f-8399d3335066
@@ -39,7 +39,7 @@ pnpm exec netlify link --id e158779a-5efb-4f3b-9b0f-8399d3335066
 **Option B — No browser (use token)**
 
 ```bash
-cd /path/to/meepzo-fe
+cd /path/to/magnozy-fe
 pnpm install
 export NETLIFY_AUTH_TOKEN="your-token-from-netlify-applications"
 pnpm exec netlify link --id e158779a-5efb-4f3b-9b0f-8399d3335066 --auth "$NETLIFY_AUTH_TOKEN"
@@ -68,7 +68,7 @@ So that **every push to `main`** builds and deploys on Netlify **without running
 1. Open [Netlify](https://app.netlify.com) → your site (e.g. cheerful-kelpie-70a569).
 2. **Site configuration** (or **Site settings**) → **Build & deploy** → **Continuous deployment**.
 3. Click **Link repository** (or **Manage repository** → **Link repository**).
-4. Choose **GitHub** and authorize if asked, then select this repo (`meepzo-fe` or your org/repo name).
+4. Choose **GitHub** and authorize if asked, then select this repo (`magnozy-fe` or your org/repo name).
 5. Set **Production branch** to `main` (or your default branch).
 6. **Save**. Env vars are already set via CLI; if you added the site from scratch in Netlify, set them under **Environment variables** (same values as in step 3).
 

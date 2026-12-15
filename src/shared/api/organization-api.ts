@@ -49,7 +49,7 @@ export function toOrganizationPermissions(codes: string[]): OrganizationPermissi
  *
  * @remarks
  * Reads `me/context` rather than a dedicated endpoint, so it shares that request's
- * cache. Codes meepzo-be returns that are not in the client's union are dropped by
+ * cache. Codes magnozy-be returns that are not in the client's union are dropped by
  * `toOrganizationPermissions` — a newer backend never breaks an older client.
  *
  * @returns The granted codes, or an empty list outside an organization.
@@ -71,12 +71,12 @@ const acceptedInvitationWire = wireSchema<ApiAcceptedInvitation>()(
 
 /**
  * Accept an invitation (`POST /tenancy/membership-invitations/:id/accept`) — with the token from
- * its link, or, from the app's invitations list, without one: meepzo-be lets the signed-in
+ * its link, or, from the app's invitations list, without one: magnozy-be lets the signed-in
  * owner of the invited, verified email accept on their own. The answer names the
  * organization only — the caller reads its slug from the switch that follows.
  *
  * @remarks
- * A 401 here is meepzo-be refusing the invitation for this account, not an expired session, so
+ * A 401 here is magnozy-be refusing the invitation for this account, not an expired session, so
  * the refresh-and-replay is skipped.
  *
  * @returns The joined organization's id.
@@ -199,8 +199,8 @@ function listSortOf(sort: string | undefined): 'name' | 'created_at' | undefined
 /**
  * Change a member (`PATCH /tenancy/organization/memberships/:id`, `membership:update`): any of
  * status, roles, phone, tone, working days, hours and commission. With
- * `expectedUpdatedAt`, meepzo-be answers `409 record_changed` when the row moved since it was
- * read. meepzo-be refuses the owner's roles and status (transfer ownership first) and the
+ * `expectedUpdatedAt`, magnozy-be answers `409 record_changed` when the row moved since it was
+ * read. magnozy-be refuses the owner's roles and status (transfer ownership first) and the
  * caller's own status.
  */
 export async function updateMember({
@@ -267,7 +267,7 @@ export async function restoreMember(
 /**
  * Leave the active organization — the caller's own membership, revoked
  * (`POST /organization/leave`, 204). Self-service: no permission code needed;
- * meepzo-be refuses the owner, who must transfer ownership first.
+ * magnozy-be refuses the owner, who must transfer ownership first.
  */
 export async function leaveOrganization(): Promise<void> {
   await apiClient.post<unknown>(`${ORG_API}/leave`, {});
@@ -295,7 +295,7 @@ const INVITE_REFUSAL_KEY = {
   invalid_email: ERRORS_KEYS.api.reasons.invalidInviteEmail,
 } as const;
 
-/** The one address an invite sent, as meepzo-be answered it. */
+/** The one address an invite sent, as magnozy-be answered it. */
 export interface SentInvite {
   email: string;
   membershipId: string;
@@ -303,11 +303,11 @@ export interface SentInvite {
 
 /**
  * Invite a member by email (`POST /tenancy/organization/memberships`, `membership:create`,
- * team organizations only). meepzo-be takes a list — `emails` (1–20) with one role in `role_ids` —
+ * team organizations only). magnozy-be takes a list — `emails` (1–20) with one role in `role_ids` —
  * and answers one line per address (`results[]`: `invited`, `already_member`, `already_invited`
  * or `invalid_email`) with `200`; the staff profile fields are not taken on invite (they stay on
  * `PATCH`). The app invites one address at a time, so a line that is not `invited` is thrown as an
- * `Error` whose message is an `errors` key, which `mapApiError` translates. meepzo-be still refuses
+ * `Error` whose message is an `errors` key, which `mapApiError` translates. magnozy-be still refuses
  * a role carrying a code the inviter lacks (403) and a full plan (`409 seat_limit_reached`).
  */
 export async function inviteMember({
@@ -351,8 +351,8 @@ const resentInvitationWire = wireSchema<ApiResentInvitation>()(
 
 /**
  * Send an invited member's link again (`POST …/memberships/:id/invitation/resend`,
- * `membership:update`): a fresh link and meepzo-be's default expiry (7 days) — an expired
- * invitation too. meepzo-be rate-limits the route strictly.
+ * `membership:update`): a fresh link and magnozy-be's default expiry (7 days) — an expired
+ * invitation too. magnozy-be rate-limits the route strictly.
  */
 export async function resendInvitation(
   membershipId: string,
@@ -368,7 +368,7 @@ export async function resendInvitation(
 
 /**
  * Cancel an invited member's invitation (`DELETE …/memberships/:id/invitation`,
- * `membership:delete`): meepzo-be revokes the link and ends the invited membership in one step,
+ * `membership:delete`): magnozy-be revokes the link and ends the invited membership in one step,
  * so the row leaves the members list and the invitee's link says it was revoked.
  */
 export async function revokeInvitation(membershipId: string): Promise<{ id: string }> {
@@ -440,7 +440,7 @@ export async function listRoles(
   };
 }
 
-/** meepzo-be's largest page — the roles are read whole. */
+/** magnozy-be's largest page — the roles are read whole. */
 const ROLES_PAGE_SIZE = 100;
 
 /**
@@ -472,7 +472,7 @@ export interface RoleCreateInput {
 /**
  * Create a custom role in one call (`POST /tenancy/organization/roles`, `role:create`, team
  * organizations only): name, description, tone and its codes — `permission_codes`, plus a source
- * role's with `copy_from_role_id`. meepzo-be refuses a code the caller does not hold (403) and a
+ * role's with `copy_from_role_id`. magnozy-be refuses a code the caller does not hold (403) and a
  * name already taken (409). The stored set is read back: it is what the cache should believe.
  */
 export async function createRole({
@@ -514,7 +514,7 @@ export interface RoleUpdateInput {
  * — its whole code set (`PUT …/roles/:id/permissions`, a full replace).
  *
  * @remarks
- * The two writes are separate on meepzo-be, so an edit can half-apply: renamed, but not
+ * The two writes are separate on magnozy-be, so an edit can half-apply: renamed, but not
  * re-permissioned (a code the caller lacks, a locked role). Nothing can be rolled back (the old
  * name is gone), so the failure surfaces and the mutation hooks refresh the roles either way.
  */
@@ -557,7 +557,7 @@ export async function updateRole({
 }
 
 /**
- * Replace a role's codes with this set (`PUT …/roles/:id/permissions`, `role:update`). meepzo-be
+ * Replace a role's codes with this set (`PUT …/roles/:id/permissions`, `role:update`). magnozy-be
  * refuses a code the caller lacks, a locked role's and the owner's role's.
  */
 export async function replaceRolePermissions(
@@ -572,7 +572,7 @@ export async function replaceRolePermissions(
 }
 
 /**
- * Delete a custom role (`DELETE …/roles/:id?reason=`, `role:delete`). meepzo-be refuses a preset
+ * Delete a custom role (`DELETE …/roles/:id?reason=`, `role:delete`). magnozy-be refuses a preset
  * (`is_system`), so the caller offers it only for the organization's own roles.
  */
 export async function deleteRole({
@@ -647,13 +647,13 @@ const permissionCatalogWire = z.object({
 /** One assignable permission, as the role builder and API-key scope picker render it. */
 export interface PermissionCatalogEntry {
   code: OrganizationPermission;
-  /** Human label supplied by meepzo-be (e.g. "Manage API Keys") — no client i18n key needed. */
+  /** Human label supplied by magnozy-be (e.g. "Manage API Keys") — no client i18n key needed. */
   name: string;
   category: string;
 }
 
 /**
- * The permission catalog meepzo-be actually enforces (`GET /tenancy/permissions`, auth-only).
+ * The permission catalog magnozy-be actually enforces (`GET /tenancy/permissions`, auth-only).
  *
  * Replaces a hardcoded client list that had drifted to 11 of the backend's codes, silently
  * making the missing ones — both webhook codes among them — undelegatable through the roles
@@ -672,7 +672,7 @@ export async function listPermissionCatalog(): Promise<PermissionCatalogEntry[]>
 // ── API keys ──
 
 /**
- * One API-key row as meepzo-be serializes it
+ * One API-key row as magnozy-be serializes it
  * (`organization-api-key.serializer.ts`). The masked prefix is `key_prefix` on
  * the wire — this schema asked for `prefix`, so the first organization to own a
  * key got a parse failure instead of a list. An empty organization parsed fine,
@@ -714,7 +714,7 @@ export async function listApiKeys(
  * `scopes` is REQUIRED and the body is `.strict()` server-side, so a request
  * without it is rejected 400 before it reaches the handler — which is what the
  * earlier shape of this fetcher did, and why nothing ever called it. The scopes
- * are permission codes, and meepzo-be additionally refuses any the caller does not
+ * are permission codes, and magnozy-be additionally refuses any the caller does not
  * hold themselves (`assertCallerCanGrantPermissionCodes`).
  *
  * `expires_in_days` is a NUMBER of days (1–365) or omitted for a key that never

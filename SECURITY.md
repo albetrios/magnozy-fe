@@ -75,7 +75,7 @@ This policy applies to **security vulnerabilities in the source code of this rep
 **Out of scope** includes, without limitation:
 
 - Issues in third-party dependencies reported by external researchers (report to the upstream project or advisory database). Maintainers still track and remediate dependency advisories internally through Dependabot and CI audit gates.
-- The backend API (report against the `meepzo-be` repository instead).
+- The backend API (report against the `magnozy-be` repository instead).
 - Social engineering or physical security.
 - Deployments, configurations, or integrations outside this repository's maintainers' control.
 

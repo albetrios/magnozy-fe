@@ -16,7 +16,7 @@ expect.extend(matchers);
 // file, never the real agent-os/hooks/.telemetry.log (agent-os/hooks/_fe-telemetry.mjs).
 process.env.HOOK_TELEMETRY_LOG ??= join(
   tmpdir(),
-  `meepzo-fe-test-telemetry-${process.pid}.log`,
+  `magnozy-fe-test-telemetry-${process.pid}.log`,
 );
 
 // How long `findBy*` / `waitFor` wait before failing. Testing Library's 1s default is tight for a

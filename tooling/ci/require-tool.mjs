@@ -1,5 +1,5 @@
 /**
- * The one way a gate checks for a tool it needs: {@link requireTool} (meepzo-be's
+ * The one way a gate checks for a tool it needs: {@link requireTool} (magnozy-be's
  * `tooling/setup/common/require-tool.ts`, on this repository's plain-Node shape).
  *
  * Before this, each gate checked in its own way and said something different when the tool was

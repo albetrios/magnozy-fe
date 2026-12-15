@@ -13,7 +13,7 @@ export type SortDirection = 'asc' | 'desc';
 export const RECORD_ID = /^[\da-f]{8}-[\da-f]{4}-[\da-f]{4}-[\da-f]{4}-[\da-f]{12}$/i;
 
 /**
- * A meepzo-be public id — `<prefix>_<21 lowercase alphanumerics>`, the prefix 2–5 letters
+ * A magnozy-be public id — `<prefix>_<21 lowercase alphanumerics>`, the prefix 2–5 letters
  * (`mem_…`, `lead_…`): a record of a room on the API, in the URL or on the wire.
  */
 export const PUBLIC_ID = /^[a-z]{2,5}_[a-z0-9]{21}$/;

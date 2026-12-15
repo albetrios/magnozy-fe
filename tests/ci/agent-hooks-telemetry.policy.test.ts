@@ -12,7 +12,7 @@ import { join } from 'node:path';
 
 import { afterEach, describe, expect, it } from 'vitest';
 
-// The hooks report (tooling/agent-os/hooks-telemetry.ts, meepzo-be's): only a `fired` row counts
+// The hooks report (tooling/agent-os/hooks-telemetry.ts, magnozy-be's): only a `fired` row counts
 // as a fire, a pruning candidate is listed with why it stayed quiet (the detail column of its
 // silent rows), and an id hooks.json no longer declares is listed apart as retired.
 

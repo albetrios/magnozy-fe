@@ -1,10 +1,10 @@
-# CI, branches and merging — meepzo-fe
+# CI, branches and merging — magnozy-fe
 
 Claude Code loads this file when it works in `.github/`. It holds sections moved out of the root [`CLAUDE.md`](../CLAUDE.md), which keeps a pointer to each; the root rules apply here too.
 
 ## Quality gates
 
-**Quality gates (mirrors meepzo-be):** Biome is a second lint lane (`biome.json`; formatter
+**Quality gates (mirrors magnozy-be):** Biome is a second lint lane (`biome.json`; formatter
 disabled — Prettier + `prettier-plugin-tailwindcss` own formatting). SonarQube runs locally in
 Docker and is enforced by `.husky/pre-push` on deployed-surface changes (`pnpm sonar:scan`;
 no per-gate bypass — a red gate must be fixed, not skipped) — see docs/reference/quality/sonarqube-local.md.
@@ -25,7 +25,7 @@ dependency-review/actionlint/zizmor (workflow injection + action pins)/SonarQube
 behind the aggregate `Quality gate` required check (`Checks` is the second required
 context; branch protection as code:
 `.github/rulesets/`, `pnpm github:sync`; personal↔team review posture via
-`pnpm github:tool:governance-mode` — see docs/reference/branch-governance.md). Playwright E2E needs meepzo-be on
+`pnpm github:tool:governance-mode` — see docs/reference/branch-governance.md). Playwright E2E needs magnozy-be on
 `:3000`: locally a running backend; in CI `e2e-backend.yml` boots the backend's latest GHCR image
 (the @smoke set on main and on a Dependabot PR that changes a dependency, the full suite nightly) — no other PR lane. CodeQL, Stryker mutation tests, Lighthouse
 budgets, cache cleanup, release-flow guards (environment-drift canary),

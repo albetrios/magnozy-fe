@@ -7,7 +7,7 @@ import { isoDateString } from '@/core/types/wire.ts';
 import { TRIGGER_TYPES, type TriggerType } from './trigger-types.ts';
 
 /*
- * The automations family's wire shapes (meepzo-be `app/automation`, `app/health-problem`,
+ * The automations family's wire shapes (magnozy-be `app/automation`, `app/health-problem`,
  * `app/channel-account`), read by the list (`automations/`), the picker (`create/`) and the
  * builder (`$automationId/edit/`). Each schema is checked against the OpenAPI types at compile
  * time (`wireSchema`); the parse is where presence is enforced.
@@ -17,11 +17,11 @@ import { TRIGGER_TYPES, type TriggerType } from './trigger-types.ts';
 // without bringing this file's schemas into the entry chunk.
 export { TRIGGER_TYPES, type TriggerType } from './trigger-types.ts';
 
-/** An automation's stored status (meepzo-be `AUTOMATION_STATUSES`). */
+/** An automation's stored status (magnozy-be `AUTOMATION_STATUSES`). */
 export const AUTOMATION_STATUSES = ['draft', 'live', 'paused'] as const;
 type AutomationStatus = (typeof AUTOMATION_STATUSES)[number];
 
-/** A live automation's health (meepzo-be `AUTOMATION_HEALTH_STATUSES`). */
+/** A live automation's health (magnozy-be `AUTOMATION_HEALTH_STATUSES`). */
 export const HEALTH_STATUSES = ['healthy', 'degraded', 'stopped'] as const;
 type HealthStatus = (typeof HEALTH_STATUSES)[number];
 
@@ -51,10 +51,10 @@ export const automationRowWire = wireSchema<ApiAutomationRow>()(
     runs_started: z.number(),
     tapped_percent: z.number().nullable(),
     last_triggered_at: isoDateString.nullable(),
-    // The two list-only totals (meepzo-be B9).
+    // The two list-only totals (magnozy-be B9).
     followers_count: z.number(),
     messages_count: z.number(),
-    // What the row says (meepzo-be 5-D1, D15): keywords as saved, the first message's text
+    // What the row says (magnozy-be 5-D1, D15): keywords as saved, the first message's text
     // and first button, and how many messages the list holds (the hello counted).
     summary: z.object({
       keywords: z.array(z.string()),
@@ -74,7 +74,7 @@ export interface AutomationRow {
   status: AutomationStatus;
   triggerType: TriggerType;
   answersAnything: boolean;
-  /** `null` unless live (meepzo-be reads health for live automations only). */
+  /** `null` unless live (magnozy-be reads health for live automations only). */
   health: HealthStatus | null;
   stoppedReason: string | null;
   hasWindow: boolean;
@@ -123,9 +123,9 @@ export function toAutomationRow(row: z.output<typeof automationRowWire>): Automa
 }
 
 /**
- * One row of `GET /app/automations/suggestions` (meepzo-be B19, 12-D5): a way to start with no
+ * One row of `GET /app/automations/suggestions` (magnozy-be B19, 12-D5): a way to start with no
  * live automation on the account. Plain Zod until `openapi-types.d.ts` carries the route; an
- * unknown trigger type reads `null` (meepzo-be may add one before this frontend does).
+ * unknown trigger type reads `null` (magnozy-be may add one before this frontend does).
  */
 export const automationSuggestionWire = z.object({
   trigger_type: z.enum(TRIGGER_TYPES).nullable().catch(null),
@@ -160,7 +160,7 @@ export const healthProblemWire = wireSchema<ApiHealthProblem>()(
   }),
 );
 
-/** The problem kinds the list knows how to word and fix (meepzo-be `HEALTH_PROBLEM_KIND_SUBJECTS`). */
+/** The problem kinds the list knows how to word and fix (magnozy-be `HEALTH_PROBLEM_KIND_SUBJECTS`). */
 const KNOWN_PROBLEM_KINDS = [
   'token_expiring',
   'token_expired',

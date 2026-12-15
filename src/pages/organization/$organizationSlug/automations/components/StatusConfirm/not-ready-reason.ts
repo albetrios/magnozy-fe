@@ -6,7 +6,7 @@ function withoutFullStop(line: string): string {
 }
 
 /**
- * Pure: the "can't go live yet" reason — meepzo-be's problems in one sentence. A missing
+ * Pure: the "can't go live yet" reason — magnozy-be's problems in one sentence. A missing
  * keyword reads as the prototype says it ("Add at least one keyword"), and each message
  * drops its own full stop so the body's "{{reason}}." never doubles it.
  */

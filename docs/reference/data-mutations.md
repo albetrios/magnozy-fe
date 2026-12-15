@@ -1,6 +1,6 @@
 # Data Mutations — Optimistic Updates & Write UX
 
-How write mutations behave in meepzo-fe: when a mutation patches the cache
+How write mutations behave in magnozy-fe: when a mutation patches the cache
 **optimistically** (instant UI, auto-rollback) versus when it stays
 **non-optimistic** (waits on the server and must show an **in-progress** state).
 
@@ -212,9 +212,9 @@ behind the undo toast by their panels (see above), which is why all three take a
 **Non-optimistic** (must show in-progress) — creates + shapes we can't safely patch:
 
 - **Creates:** `useInviteMember`, `useCreateRole`, `useCreateApiKey`, `useCreateWebhook`, `useRegisterPasskey`
-- `useResendInvitation` (meepzo-be sets the new expiry), `useMarkAllNotificationsRead`, `useUpdateNotificationPreferences`, `useUpdateOrganization`, billing/MFA
+- `useResendInvitation` (magnozy-be sets the new expiry), `useMarkAllNotificationsRead`, `useUpdateNotificationPreferences`, `useUpdateOrganization`, billing/MFA
 
-> **Invitations ride on memberships.** meepzo-be has no invitation list: an invite is
+> **Invitations ride on memberships.** magnozy-be has no invitation list: an invite is
 > created as an `INVITED` membership (`POST .../memberships`), so `useInviteMember` (a
 > create — hence non-optimistic) refreshes the members list, and each invited row
 > carries its live invitation (`invitation: { id, expires_at }`). Resend and cancel act

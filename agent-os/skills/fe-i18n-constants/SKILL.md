@@ -165,7 +165,7 @@ Each wave = one PR, behavior-neutral, `pnpm health` green.
 
 ## Review-caught rules (do these before the PR, not after)
 
-These are the i18n findings a human reviewer raised on shipped meepzo-fe PRs. See
+These are the i18n findings a human reviewer raised on shipped magnozy-fe PRs. See
 `agent-os/skills/fe-pre-pr-sweep/SKILL.md` for the full pre-PR sweep.
 
 **Never half-convert a component.** Keying an `aria-label` while the `title` three

@@ -100,7 +100,7 @@ Add a tier only when it earns its keep — most areas need only OVERVIEW.
 ## The PR description is a maintained document
 
 A body written when the PR opened describes the **first commit**, not the branch.
-On meepzo-fe #217 it still claimed "110 files" (actual: 211), "layout shells are
+On magnozy-fe #217 it still claimed "110 files" (actual: 211), "layout shells are
 eager" (a later commit made them lazy), a stale test count, and omitted whole
 workstreams added since — a security pin, two new CI gates, three new components.
 

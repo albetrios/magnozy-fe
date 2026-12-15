@@ -18,20 +18,20 @@ const ROOT = process.cwd();
  * `.env.development` / `.env.production` are the deploy-env files `pnpm github:sync` pushes
  * from. Vite loads `.env.<mode>` AFTER `.env.local`, so a dev server in Vite's default
  * `development` mode let `.env.development` override `.env.local` key by key — on
- * 2026-10-03 the local login page called the hosted development API instead of meepzo-be.
+ * 2026-10-03 the local login page called the hosted development API instead of magnozy-be.
  * `pnpm dev` therefore runs in its own mode, which no env file is named after, and
  * `vite.config.ts` refuses to serve in any other.
  *
  * The probe keys carry their own prefix so the runner's `process.env` (which `loadEnv`
  * also reads) can never answer for a file.
  */
-const PREFIX = 'MEEPZO_PROBE_';
+const PREFIX = 'MAGNOZY_PROBE_';
 
 describe('dev server env precedence', () => {
   let envDir = '';
 
   beforeAll(() => {
-    envDir = mkdtempSync(join(tmpdir(), 'meepzo-dev-server-env-'));
+    envDir = mkdtempSync(join(tmpdir(), 'magnozy-dev-server-env-'));
     // `.env.local` leaves the API base empty: same-origin, through the Vite proxy.
     writeFileSync(
       join(envDir, '.env.local'),

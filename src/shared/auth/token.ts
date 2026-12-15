@@ -58,7 +58,7 @@ export function getTokenExpiry(): number | null {
 }
 
 /**
- * The organization an access token is scoped to — meepzo-be's signed `org` claim (an
+ * The organization an access token is scoped to — magnozy-be's signed `org` claim (an
  * organization public id) — or `null` when it names none or cannot be read.
  *
  * @remarks

@@ -71,7 +71,7 @@ function declaredWarnOnlyChecks(): string[] {
 
 /**
  * Locks in one place that decides warn-only versus blocking (`tooling/validate/warn-only.ts`, as
- * in meepzo-be): every `continue-on-error` step, `--report-only` flag and exit-swallowing script
+ * in magnozy-be): every `continue-on-error` step, `--report-only` flag and exit-swallowing script
  * is listed there with its reason, and nothing listed is gone.
  */
 describe('warn-only checks', () => {

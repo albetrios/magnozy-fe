@@ -16,9 +16,9 @@ import { I18N_NAMESPACES } from '../../src/lib/i18n/namespaces.ts';
  */
 const POLICY_CACHE_DIR = resolve('node_modules/.vite/i18n-build-policy');
 
-const RESOURCE_ID = '\0virtual:meepzo-fe-i18n-resources';
+const RESOURCE_ID = '\0virtual:magnozy-fe-i18n-resources';
 const NAMESPACE_ID = (namespace: string) =>
-  `\0virtual:meepzo-fe-i18n-namespace/${namespace}`;
+  `\0virtual:magnozy-fe-i18n-namespace/${namespace}`;
 
 describe('production i18n resource boundaries', () => {
   it.each([

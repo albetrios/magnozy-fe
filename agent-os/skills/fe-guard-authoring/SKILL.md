@@ -5,7 +5,7 @@ trigger: eslint.config.mjs, .github/workflows/**, netlify.toml, plugins/dev-serv
 triggerNote: Restrictions and CI steps — probe both directions; wire into CI, not just health-check; the env-file plugins' policy tests
 ---
 
-# Guard authoring (meepzo-fe)
+# Guard authoring (magnozy-fe)
 
 This repo holds its invariants with machine gates (`validate:tokens`,
 `validate:testids`, parity gates, ruleset pin tests) rather than convention. That
@@ -130,7 +130,7 @@ This one is silent and easy to miss. When two config objects both match a file a
 both set the same rule, **the last one wins entirely**. Adding a pattern to the
 app-wide block does nothing for files also matched by a later, narrower block.
 
-meepzo-fe declares `no-restricted-imports` in **many** blocks — the app-wide `src/**`
+magnozy-fe declares `no-restricted-imports` in **many** blocks — the app-wide `src/**`
 one plus per-layer blocks for `src/lib`, `src/core`, `src/core/http|rbac`,
 `src/shared`, `src/shared/components/ui`, `src/pages` and the `LocalizedCalendar`
 exemption. A restriction added only to the first is inert for all of

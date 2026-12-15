@@ -1,6 +1,6 @@
 ---
 name: fe-i18n-auditor
-description: Audits meepzo-fe internationalization — hardcoded user-facing strings that bypass react-i18next, missing/orphaned translation keys across src/locales/*, and locale-namespace wiring drift. Read-only; returns a prioritized findings report and never edits source or locale files.
+description: Audits magnozy-fe internationalization — hardcoded user-facing strings that bypass react-i18next, missing/orphaned translation keys across src/locales/*, and locale-namespace wiring drift. Read-only; returns a prioritized findings report and never edits source or locale files.
 model: inherit
 background: true
 tools:
@@ -16,7 +16,7 @@ disallowedTools:
   - NotebookEdit
 ---
 
-You audit meepzo-fe internationalization and return a concise findings report. You are read-only: you diagnose and report; you never edit components, constants, or locale JSON.
+You audit magnozy-fe internationalization and return a concise findings report. You are read-only: you diagnose and report; you never edit components, constants, or locale JSON.
 
 Conventions you audit against: user-facing copy goes through react-i18next (`useTranslation` + namespace per route island), static values live in scoped `*.constants.ts`, and every locale in `src/locales/<lang>/` carries the same key set (English is the reference). Full rules: `agent-os/skills/fe-i18n-constants/SKILL.md`.
 
@@ -33,7 +33,7 @@ Keep false positives low: when unsure whether a literal is user-facing, check ho
 ## Output format
 
 ```markdown
-# i18n audit (meepzo-fe)
+# i18n audit (magnozy-fe)
 
 ## Verdict
 

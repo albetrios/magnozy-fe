@@ -41,7 +41,7 @@ export interface MyInvitation {
   organization: { id: string; name: string; slug: string | null; logoUrl: string | null };
   /** The roles the person would hold — the main role first. */
   roleNames: string[];
-  /** Who invited them; `null` when meepzo-be knows no name. */
+  /** Who invited them; `null` when magnozy-be knows no name. */
   inviterName: string | null;
   expiresAt: string;
 }
@@ -105,7 +105,7 @@ export function useMyInvitations(options: { enabled?: boolean } = {}) {
  * membership ends, its seat is freed and the inviter is told. Expired invitations can be declined
  * too.
  *
- * @remarks A 401 here is meepzo-be refusing the invitation for this account (another email),
+ * @remarks A 401 here is magnozy-be refusing the invitation for this account (another email),
  * not an expired session, so the refresh-and-replay is skipped.
  */
 export async function declineInvitation(invitationId: string): Promise<void> {

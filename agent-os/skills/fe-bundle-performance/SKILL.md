@@ -163,7 +163,7 @@ const Shell = lazy(() => sidebarImport.then((m) => ({ default: m.SidebarShell })
 ```
 
 A top-level dynamic import executes at **module evaluation**, so loading the
-parent fetches every variant even though one renders. This shipped on meepzo-fe and
+parent fetches every variant even though one renders. This shipped on magnozy-fe and
 `pnpm build:check` did **not** catch it — that tripwires the static preload graph,
 not runtime fetches.
 

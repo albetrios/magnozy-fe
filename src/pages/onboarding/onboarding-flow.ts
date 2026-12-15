@@ -66,7 +66,7 @@ export function savedWorkspaceName(draft: string, previous: string): string {
 }
 
 /**
- * Pure: the `instagram_handle` meepzo-be stores — lower case, no "@", letters, digits,
+ * Pure: the `instagram_handle` magnozy-be stores — lower case, no "@", letters, digits,
  * `.` and `_`, 1–30 (`chk_users_instagram_handle`); `null` when the handle is not one.
  */
 export function instagramHandleOf(handle: string): string | null {
@@ -86,7 +86,7 @@ export interface TemplateCopy {
  * Pure: the first automation's create body for a goal. Only what go-live checks is
  * written: one plain text message (a comment start needs no hello then), the email ask
  * for the email goal, the trigger words. The template's link buttons are not written —
- * meepzo-be needs a real `https://` address for each, which the user has not given yet
+ * magnozy-be needs a real `https://` address for each, which the user has not given yet
  * ("Edit it first" is where they add one).
  */
 export function templateBodyOf(
@@ -108,7 +108,7 @@ export function templateBodyOf(
     target_scope: 'any',
     keywords: anyMessage ? [] : copy.words,
     keyword_match: anyMessage ? 'any' : 'contains',
-    // The API types `steps` by its own union; the shape follows meepzo-be's `automation-steps.dto.ts`.
+    // The API types `steps` by its own union; the shape follows magnozy-be's `automation-steps.dto.ts`.
     steps: steps as unknown as CreateAutomationBody['steps'],
   } as CreateAutomationBody;
 }

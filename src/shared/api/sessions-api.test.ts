@@ -42,13 +42,13 @@ describe('sessions-api', () => {
     ]);
   });
 
-  // meepzo-be types `device` / `browser` as `string | null` — `parseUserAgent`
+  // magnozy-be types `device` / `browser` as `string | null` — `parseUserAgent`
   // returns null for any agent outside its seven device and five browser
   // matchers (a mobile app, an API client, curl, a headless run, or no
   // User-Agent at all). `parseListTolerant` DROPS a row the schema rejects, so
   // a schema that demanded strings made those sessions invisible in Settings →
   // Sessions, and therefore impossible to sign out.
-  it('keeps a session whose user agent meepzo-be could not parse', async () => {
+  it('keeps a session whose user agent magnozy-be could not parse', async () => {
     getMock.mockResolvedValue({
       data: [{ ...WIRE, id: 'ses_cli', device: null, browser: null, user_agent: null }],
     });

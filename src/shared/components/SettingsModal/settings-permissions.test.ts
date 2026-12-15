@@ -65,7 +65,7 @@ describe('canViewSettingsSection', () => {
   it('api-keys is reachable via api-key:read, and not via webhook:read', () => {
     // Regression: the old Integrations section was gated on `webhook:read`, so the
     // whole section (incl. API-key management the user IS entitled to) was unreachable
-    // for everyone — meepzo-be granted that code to no role at all. The section is now
+    // for everyone — magnozy-be granted that code to no role at all. The section is now
     // the workspace's `api-keys` (D22); its gate stays on `api-key:read`, because
     // holding one of the two codes is not holding the other. Webhooks ride below it
     // on their own check (D16, INTEGRATIONS_WEBHOOKS_CHECK).
@@ -83,7 +83,7 @@ describe('canViewSettingsSection', () => {
     ).toBe(false);
   });
 
-  it('gates the new workspace sections on the code meepzo-be reads them with', () => {
+  it('gates the new workspace sections on the code magnozy-be reads them with', () => {
     expect(
       canViewSettingsSection(
         { scope: 'organization', section: 'audit-log' },
