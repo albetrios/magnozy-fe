@@ -54,7 +54,7 @@ Single trunk (`main`) drives both GitHub environments by **purpose**, not by bra
 
 - **After merge to `main`**
   - **Post-merge CI** (`.github/workflows/post-merge-ci.yml`) runs on push to `main`:
-    - Every push → GitHub environment **`development`** → Netlify **alias** deploy (`development--magnozy-fe.netlify.app`, ungated).
+    - Every push → GitHub environment **`development`** → Netlify deploy to its own site (`development--app.magnozy.com`, ungated).
     - Runs single-channel **release-please** on demand — when a Release PR merges, or when dispatched with `gh workflow run post-merge-ci.yml -f release_pr=true -f skip_deploy=true` to open or refresh the one standing `chore(main): release X.Y.Z` Release PR (an ordinary merge no longer refreshes it).
     - Does **not** re-run tests — pr-ci already gated the SHA.
 
@@ -231,7 +231,7 @@ On **push to `main`**, **Post-merge CI** (`.github/workflows/post-merge-ci.yml`)
    - `.github/release-please/config.json` + `manifest.json` → stable releases (`CHANGELOG.md`).
    - Calculates the next version from conventional commits into one standing `chore(main): release X.Y.Z` Release PR, opened or refreshed on demand (`gh workflow run post-merge-ci.yml -f release_pr=true -f skip_deploy=true`); merging it by hand (squash) creates a tag + GitHub Release. Release PRs are **not** auto-merged (release on cadence).
 2. Deploys via the reusable Netlify workflow, split by purpose:
-   - **Every push to `main`** → GitHub environment **`development`** → **alias** deploy (`development--magnozy-fe.netlify.app`, ungated).
+   - **Every push to `main`** → GitHub environment **`development`** → deploy to its own Netlify site (`development--app.magnozy.com`, ungated).
    - **A release** (release-please tag) → GitHub environment **`production`** → `--prod` deploy (`magnozy-fe.netlify.app`), via `release-deploy.yml` when the release is published.
    - Builds with `pnpm build`, deploys when `VITE_API_BASE_URL`, `NETLIFY_AUTH_TOKEN`, and `NETLIFY_SITE_ID` are set on that environment.
    - Post-deploy smoke checks `version.json` and `/login`; then `pnpm deploy:probe-live` checks the

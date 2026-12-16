@@ -5,6 +5,9 @@ name: Reusable — Netlify deploy
 #   production   → production deploy (--prod, magnozy-fe.netlify.app)
 #   <any other>  → alias deploy      (--alias <env>, <env>--magnozy-fe.netlify.app —
 #                                     development → development--magnozy-fe.netlify.app)
+#                  or, with the environment variable NETLIFY_DEPLOY_PRODUCTION=true, the
+#                  production deploy of that environment's own site (NETLIFY_SITE_ID) — how an
+#                  environment gets a custom domain (Netlify serves one only on --prod deploys).
 # Adding a new environment = a new GitHub Environment + a deploy-<env> job in
 # post-merge-ci.yml; this reusable needs no change (it derives the alias from the
 # environment name). Point a new env's NETLIFY_SITE_ID at a separate site if you
@@ -349,16 +352,22 @@ jobs:
           NETLIFY_AUTH_TOKEN: ${{ secrets.NETLIFY_AUTH_TOKEN }}
           NETLIFY_SITE_ID: ${{ secrets.NETLIFY_SITE_ID }}
           GITHUB_ENVIRONMENT: ${{ needs.resolve-environment.outputs.environment }}
+          NETLIFY_DEPLOY_PRODUCTION: ${{ vars.NETLIFY_DEPLOY_PRODUCTION }}
         run: |
           # Deploy target — no hardcoded alias:
           #   production   → --prod (the live site, magnozy-fe.netlify.app)
           #   <any other>  → --alias <env-name>  (development → development--magnozy-fe.netlify.app,
           #                                        staging → staging--…, …)
+          #                  or --prod on the environment's own site when NETLIFY_DEPLOY_PRODUCTION
+          #                  is true (its NETLIFY_SITE_ID names that site, e.g. development--app.…).
           # A new GitHub Environment deploys to its own alias with zero rewiring.
           # Production publishes dist-verified/ — the bytes whose signature was just verified.
           if [ "$GITHUB_ENVIRONMENT" = "production" ]; then
             DEPLOY_FLAGS="--prod"
             DEPLOY_DIR="dist-verified"
+          elif [ "$NETLIFY_DEPLOY_PRODUCTION" = "true" ]; then
+            DEPLOY_FLAGS="--prod"
+            DEPLOY_DIR="dist"
           else
             DEPLOY_FLAGS="--alias $GITHUB_ENVIRONMENT"
             DEPLOY_DIR="dist"

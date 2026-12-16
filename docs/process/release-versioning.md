@@ -38,7 +38,7 @@ One config, one manifest, one changelog — all on `main`:
    [release-deploy.yml](../../.github/workflows/release-deploy.yml), which deploys that
    **tag** to production (Netlify `--prod`).
 3. Meanwhile every `main` push already deploys the **development alias**
-   (`development--magnozy-fe.netlify.app`) — no release needed.
+   (`development--app.magnozy.com`) — no release needed.
 
 `chore`/`docs`/`ci`/etc. commits do not bump the version, so they never open a release.
 
