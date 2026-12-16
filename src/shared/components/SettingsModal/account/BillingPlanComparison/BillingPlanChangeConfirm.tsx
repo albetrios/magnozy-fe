@@ -1,3 +1,4 @@
+import type { TFunction } from 'i18next';
 import { useTranslation } from 'react-i18next';
 
 import type {
@@ -88,7 +89,7 @@ function confirmCopy({
   price,
   today,
 }: {
-  t: (key: string, values?: Record<string, unknown>) => string;
+  t: TFunction<typeof SETTINGS_NS>;
   move: PlanMoveKind;
   yearly: boolean;
   planName: string;

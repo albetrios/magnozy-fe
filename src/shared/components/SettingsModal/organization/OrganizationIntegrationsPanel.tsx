@@ -1,3 +1,4 @@
+import type { TFunction } from 'i18next';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
@@ -61,7 +62,7 @@ function useCanManageWebhooks(): boolean {
  */
 function describeTestResult(
   result: WebhookTestResult,
-  translate: (key: string, options?: Record<string, unknown>) => string,
+  translate: TFunction<typeof SETTINGS_NS>,
 ): string {
   const integrations = SETTINGS_KEYS.panels.integrations;
   if (result.success) {
