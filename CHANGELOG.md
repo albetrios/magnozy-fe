@@ -1,5 +1,19 @@
 # Changelog
 
+## [1.20.0](https://github.com/albetrios/magnozy-fe/compare/v1.19.0...v1.20.0) (2026-12-16)
+
+
+### Added
+
+* **launch:** ship the launch UI redesign ([#13](https://github.com/albetrios/magnozy-fe/issues/13)) ([3fa340a](https://github.com/albetrios/magnozy-fe/commit/3fa340a41bff338c574cb5a79d64068c80f5e820))
+
+
+### Fixed
+
+* **auth:** remove the password sign-in meepzo-be no longer serves ([472c262](https://github.com/albetrios/magnozy-fe/commit/472c262f25892e47f2e10f647b90ab5235b5388e))
+* **ci:** read the never-committed list as a stream and report a crash apart from a finding ([#15](https://github.com/albetrios/magnozy-fe/issues/15)) ([ef86905](https://github.com/albetrios/magnozy-fe/commit/ef869051bdf70559d74ff999fc417d5ca5d38509))
+* **e2e:** sync the frontend and specs with meepzo-be ([#8](https://github.com/albetrios/magnozy-fe/issues/8)) ([23b009b](https://github.com/albetrios/magnozy-fe/commit/23b009bd1b2760f784474cee490091d723401548))
+
 ## [1.19.0](https://github.com/albetrios/clinozy-fe/compare/v1.18.1...v1.19.0) (2026-10-25)
 
 ### Added
