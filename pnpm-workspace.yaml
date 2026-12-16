@@ -31,17 +31,9 @@ allowBuilds:
 # accepted advisory, and FAILS once the package's newest release is outside the
 # vulnerable range — so an entry cannot outlive its reason. The accepted-risk
 # table in docs/reference/dependency-upgrades.md lists the same ids.
-auditConfig:
-  ignoreGhsas:
-    # Package: node-forge <=1.4.0 (high) — RSA PKCS#1 v1.5 signature verification
-    #   accepts extra nested DigestAlgorithm elements.
-    # Path: netlify-cli → @netlify/dev / @netlify/images → ipx@3 → listhen, which
-    #   only CREATES the self-signed certificate for `netlify dev` (dev CLI only).
-    # No fix: 1.4.0 is the newest release, and listhen 1.10.1 (its newest)
-    #   declares ^1.4.0 — nothing to override or bump to.
-    # Remove when: node-forge publishes a release above 1.4.0, or @netlify/images
-    #   moves to ipx 4 (which drops listhen).
-    - GHSA-86w9-cpqp-85rv
+# auditConfig.ignoreGhsas: none accepted today — every advisory has a fix, pinned below.
+# To accept one with no fix published, add the block list back under its four labelled
+# comment lines (Package:, Path:, No fix:, Remove when:); tooling/ci/bulk-audit.mjs enforces them.
 
 # Transitive pins: patched floors for advisories upstream has not picked up yet.
 # Prefer bounded ranges (>=x.y.z <nextMajor) so patches flow while the known-CVE
