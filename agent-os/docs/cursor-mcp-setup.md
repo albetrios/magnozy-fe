@@ -30,9 +30,10 @@ flowchart LR
 ## MCPs used in this repo
 
 magnozy-fe maintains **its own** MCP set — chosen for frontend work, independent of
-any other repo. The committed template is `.mcp.example.json`; the
-real, gitignored config is `.mcp.json` (the `.mcp.json` and
-`.cursor/mcp.json` symlinks point into it).
+any other repo. The committed template is `.mcp.example.json` (also
+reachable as `.cursor/mcp.example.json`, a symlink into `agent-os/mcp/`); the
+real, gitignored config is `.mcp.json`, which `pnpm mcp:setup` scaffolds at the
+repository root.
 
 | MCP                 | Why it's here (frontend)                                                                                                                                                                                        | How it runs                                  |
 | ------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------- |

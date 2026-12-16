@@ -179,11 +179,11 @@ Vitest globs cover both `src/**/*.test.{ts,tsx}` and `src/**/__tests__/**/*.test
 
 ## Examples
 
-| Island                   | Path                                                  | Notes                                        |
-| ------------------------ | ----------------------------------------------------- | -------------------------------------------- |
-| Organization hub         | `src/pages/organization/`                             | Layout — picker + `$organizationSlug/` child |
-| Dashboard (a leaf page)  | `src/pages/organization/$organizationSlug/dashboard/` | Leaf under the org layout                    |
-| Organizations (resource) | `src/pages/organization/`                             | Resource — list + URL-driven dialogs         |
+| Island                   | Path                                                | Notes                                        |
+| ------------------------ | --------------------------------------------------- | -------------------------------------------- |
+| Organization hub         | `src/pages/organization/`                           | Layout — picker + `$organizationSlug/` child |
+| Connect (a leaf page)    | `src/pages/organization/$organizationSlug/connect/` | Leaf under the org layout                    |
+| Organizations (resource) | `src/pages/organization/`                           | Resource — list + URL-driven dialogs         |
 
 ---
 

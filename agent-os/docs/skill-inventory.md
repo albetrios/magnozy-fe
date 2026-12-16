@@ -291,7 +291,7 @@ python3 agent-os/skills/ui-ux-pro-max/scripts/search.py "<query>" --stack shadcn
 ### 4e. animejs (installed — motion implementation)
 
 **Path:** `agent-os/skills/animejs/SKILL.md`
-**Purpose:** Anime.js v4 timelines, object tweens, stagger — **this repo's animation library** (`useOnboardingStepMotion` on the onboarding steps).
+**Purpose:** Anime.js v4 timelines, object tweens, stagger. **Not a dependency today** — the launch redesign (#13) moved the app's motion to CSS keyframes with the shared curves and durations in `src/lib/animations/` (`motion-curves.ts`, `motion-durations.ts`); add `animejs` before reaching for this skill.
 
 **Trigger keywords:** "anime.js", "count up", "timeline animation", "stagger animation"
 
@@ -575,7 +575,7 @@ python3 agent-os/skills/ui-ux-pro-max/scripts/search.py "<query>" --stack shadcn
 - Skill: `agent-os/skills/fe-route-island/SKILL.md`
 - Reference: `docs/reference/route-island-structure.md`
 - Template: `docs/getting-started/route-island-template.md`
-- Examples: `src/pages/organization/$organizationSlug/today/`, `src/pages/login/`
+- Examples: `src/pages/organization/$organizationSlug/inbox/`, `src/pages/login/`
 
 ---
 
