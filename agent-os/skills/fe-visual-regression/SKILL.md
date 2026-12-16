@@ -9,8 +9,10 @@ triggerNote: Screenshot baselines (needs magnozy-be up; local-only lane)
 
 Pixel-level regression net for the theming system. One spec —
 [`tests/e2e/visual.e2e.test.ts`](../../../tests/e2e/visual.e2e.test.ts) — asserts
-`toHaveScreenshot` baselines committed under
-`tests/e2e/visual.e2e.test.ts-snapshots/`. This is the **assertable counterpart of
+`toHaveScreenshot` baselines, which Playwright keeps in a `-snapshots/` folder beside the
+spec. None are committed right now: the magnozy rebrand deleted the old brand's set (they
+render the logo — `staleBaselines` in `tooling/identity/identity.mjs`), so the first
+`pnpm test:visual:update` against a running magnozy-be recreates them. This is the **assertable counterpart of
 the `fe-theme-axis-audit` playbook**: an axis audited once stays audited, because its
 extreme values are pinned as pixels.
 
@@ -43,7 +45,7 @@ pnpm test:visual:update   # re-record baselines — ONLY after reviewing diffs
 ```
 
 `test:visual:update` re-records **every** snapshot the run touches; review
-`git diff --stat tests/e2e/visual.e2e.test.ts-snapshots/` afterwards and revert
+`git diff --stat -- tests/e2e/` afterwards and revert
 any PNG you did not intend to change. Commit baseline updates in the same commit
 as the UI change that caused them, never separately.
 

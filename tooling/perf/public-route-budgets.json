@@ -5,57 +5,57 @@
       "url": "/",
       "firstPaintJsKb": 239.9,
       "totalJsKb": 336.2,
-      "cssKb": 42.0
+      "cssKb": 49.2
     },
     "/login": {
       "url": "/login",
       "firstPaintJsKb": 238.3,
       "totalJsKb": 336.2,
-      "cssKb": 42.0
+      "cssKb": 49.2
     },
     "/mfa": {
       "url": "/mfa",
       "firstPaintJsKb": 236.7,
       "totalJsKb": 338.1,
-      "cssKb": 42.0
+      "cssKb": 49.2
     },
     "/unauthorized": {
       "url": "/unauthorized",
       "firstPaintJsKb": 239.9,
       "totalJsKb": 338.8,
-      "cssKb": 42.0
+      "cssKb": 49.2
     },
     "/accept-invite/$id": {
       "url": "/accept-invite/inv_budgetprobe000000000",
       "firstPaintJsKb": 239.9,
-      "totalJsKb": 336.2,
-      "cssKb": 42.0
+      "totalJsKb": 348.9,
+      "cssKb": 49.2
     },
     "/callback/$provider": {
       "url": "/callback/google",
       "firstPaintJsKb": 235.4,
       "totalJsKb": 350.4,
-      "cssKb": 42.0
+      "cssKb": 49.2
     },
     "/not-found": {
       "url": "/no-such-route-budget-probe",
       "firstPaintJsKb": 237.8,
       "totalJsKb": 337.3,
-      "cssKb": 42.0
+      "cssKb": 49.2
     }
   },
   "authedRoutes": {
-    "/organization/:slug/today": {
-      "url": "/organization/demo-org/today"
+    "/organization/:slug/inbox": {
+      "url": "/organization/demo-org/inbox"
     },
     "#settings/account/profile": {
-      "url": "/organization/demo-org/today#settings/account/profile"
+      "url": "/organization/demo-org/inbox#settings/account/profile"
     },
     "#settings/account/billing": {
-      "url": "/organization/demo-org/today#settings/account/billing"
+      "url": "/organization/demo-org/inbox#settings/account/billing"
     },
     "#settings/organization/members": {
-      "url": "/organization/demo-org/today#settings/organization/members"
+      "url": "/organization/demo-org/inbox#settings/organization/members"
     }
   }
 }

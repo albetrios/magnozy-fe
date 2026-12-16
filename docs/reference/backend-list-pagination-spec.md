@@ -27,8 +27,8 @@ lists and paginated, sorted, and filtered in the browser:
   **no cursor exposed**, so a customer with >24 invoices silently cannot see the
   rest.
 
-The frontend is already shaped for the fix: `useDataTableUrlState` keeps
-`q` / `role` / `sort` / `page` / `size` in the URL, and `fetch-all-pages` already
+The frontend is already shaped for the fix: each list page keeps its search,
+filters and sort in the URL (its `<page>.search.ts` schema), and `fetch-all-pages` already
 reads `meta.pagination.{has_more,next}`. The missing half is server-side.
 
 ## Current magnozy-be state (verified)

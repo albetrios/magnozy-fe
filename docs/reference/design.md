@@ -231,9 +231,9 @@ Motion is **subtle, fast, and purposeful** — it orients, it doesn't perform.
   for reduced motion first.
 - **Tabs keep their place.** A tab drawn bolder when current keeps its bold width
   (`WeightStableLabel`), so switching tabs never moves its neighbours.
-- **Product motion.** Prefer **Anime.js** for intentional numeric or timeline
-  motion (`useOnboardingStepMotion` on the onboarding steps). Avoid stacking Framer-style page
-  fades on content shells.
+- **Product motion.** Motion is CSS: keyframes with the shared curves and durations
+  in `src/lib/animations/` (`motion-curves.ts`, `motion-durations.ts`). Avoid stacking
+  Framer-style page fades on content shells.
 - **High-impact moments over confetti.** One well-orchestrated reveal on
   navigation reads as more polished than scattered micro-interactions. Prefer a
   single staggered entrance to many competing animations.

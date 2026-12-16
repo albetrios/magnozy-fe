@@ -86,7 +86,8 @@ const config = [
            *   in docs, agent-os skills, tooling fixtures and E2E specs would be emitted.
            * - Primitives no screen composes are removed (knip's pass), not left to ship.
            * - One-off styles live in the lazy stylesheet of their own feature.
-           * - `pnpm perf:routes`' `cssKb` keeps its own pin; it only ever comes down.
+           * - `pnpm perf:routes`' `cssKb` keeps its own pin, re-pinned only with a row in
+           *   tests/performance/README.md → Re-pins.
            *
            * 37.6 kB from the v4 launch (iterations/launch-2026-12-12-ntwn, decision D154): the
            * new default look replaced the old one and measured 37.4 kB with no unused source
