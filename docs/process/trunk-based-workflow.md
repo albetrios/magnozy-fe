@@ -18,7 +18,7 @@ a long-lived branch**.
 | **main** | `production` (releases) | The trunk. Every PR merges here; releases cut from it. |
 
 `main` also drives the `development` environment — **every src-path push to `main` deploys the
-development alias** (`development--magnozy-fe.netlify.app`; post-merge CI's deploy job is
+development alias** (`development--app.magnozy.com`; post-merge CI's deploy job is
 path-filtered, so docs-only pushes skip it), keeping the alias on trunk HEAD. Production
 (`magnozy-fe.netlify.app`) serves the latest **release tag** only.
 
