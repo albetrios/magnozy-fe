@@ -239,8 +239,8 @@ describe('this repo', () => {
   const { entries, problems } = readAcceptedAdvisories(read('pnpm-workspace.yaml'));
 
   it('keeps pnpm-workspace.yaml within the policy', () => {
+    // An empty list is the goal: every accepted advisory leaves once a fix is published.
     expect(problems).toEqual([]);
-    expect(entries.length).toBeGreaterThan(0);
   });
 
   it('documents exactly the accepted advisories in the accepted-risk table', () => {
