@@ -61,10 +61,10 @@ describe('AuthLayout', () => {
     // The brand panel names itself and carries the story carousel.
     const panel = getByTestId('brand-panel');
     expect(panel.tagName).toBe('ASIDE');
-    // auth-layout.css hides the panel below 900px (jsdom has no width), so it is
-    // looked up among hidden nodes; from 900px it is this named landmark.
-    expect(getComputedStyle(panel).display).toBe('none');
-    expect(panel).toBe(within(layout).getByRole('complementary', { hidden: true }));
+    // auth-layout.css shows the panel from 900px; jsdom (>= 31 evaluates media
+    // queries) lays out a 1024px window, so here it is this named, visible landmark.
+    expect(getComputedStyle(panel).display).toBe('flex');
+    expect(panel).toBe(within(layout).getByRole('complementary'));
     expect(panel).toHaveAttribute('aria-label', 'What magnozy does');
     expect(within(panel).getByTestId('brand-carousel')).toBeInTheDocument();
     expect(within(panel).getAllByTestId('brand-carousel-dot')).toHaveLength(4);

@@ -5,8 +5,7 @@ import { SETTINGS_NS } from '@/shared/components/SettingsModal/settings.constant
 
 import { cardName } from './card-name.ts';
 
-const t = (key: string, values?: Record<string, unknown>) =>
-  i18n.t(key, { ns: SETTINGS_NS, lng: 'en', ...values });
+const t = i18n.getFixedT('en', SETTINGS_NS);
 
 describe('cardName', () => {
   it('writes the brand as a word with the last four digits', () => {

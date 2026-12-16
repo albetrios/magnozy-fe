@@ -95,7 +95,7 @@ export function BuilderSheet(props: BuilderSheetProps) {
   const view = useBuilderView(bodyRef, values.triggerType);
   const issues = goLiveIssues(values, openedAt);
   const first = issues[0];
-  const issueText = first ? t(KEYS.issue(first.key), first.params) : null;
+  const issueText = first ? t(KEYS.issue(first.key), first.params ?? {}) : null;
   const goLive = useGoLive({
     detail,
     name: values.name,
