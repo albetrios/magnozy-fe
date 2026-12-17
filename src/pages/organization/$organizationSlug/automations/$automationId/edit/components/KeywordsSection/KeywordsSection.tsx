@@ -187,15 +187,14 @@ export function KeywordsSection({
         </div>
       )}
       {trigger === 'comment' ? (
-        <div data-slot="card" className="bg-card rounded-lg border px-3 py-3">
-          <SwitchRow
-            label={t(KEYS.where.hide)}
-            help={t(KEYS.where.firstOnly)}
-            checked={hide}
-            onCheckedChange={setHide}
-            testId="builder-hide-comment"
-          />
-        </div>
+        <SwitchRow
+          boxed
+          label={t(KEYS.where.hide)}
+          help={t(KEYS.where.firstOnly)}
+          checked={hide}
+          onCheckedChange={setHide}
+          testId="builder-hide-comment"
+        />
       ) : null}
       {extra}
     </SectionShell>

@@ -1,5 +1,6 @@
 import { type ReactNode, useId } from 'react';
 
+import { cn } from '@/lib/utils.ts';
 import { Switch } from '@/shared/components/ui/switch.tsx';
 
 /**
@@ -16,6 +17,11 @@ export interface SwitchRowProps {
   badge?: ReactNode;
   disabled?: boolean;
   testId?: string;
+  /**
+   * Drawn as the prototype's option row (`data-fw-optrow`): its own bordered card, a 12.5px
+   * bold label and the help beside the switch.
+   */
+  boxed?: boolean;
 }
 
 /** A labelled switch row (the builder's on / off options). */
@@ -27,17 +33,37 @@ export function SwitchRow({
   badge,
   disabled,
   testId,
+  boxed,
 }: SwitchRowProps) {
   const id = useId();
   return (
-    <div className="flex items-start gap-3">
+    <div
+      data-slot={boxed ? 'card' : undefined}
+      className={cn(
+        'flex items-start gap-3',
+        boxed && 'bg-card items-center gap-3.5 rounded-lg border-[1.5px] px-3 py-2',
+      )}
+    >
       <div className="min-w-0 flex-1">
-        <label htmlFor={id} className="flex items-center gap-2 text-sm font-semibold">
+        <label
+          htmlFor={id}
+          className={cn(
+            'flex items-center gap-2 font-semibold',
+            boxed ? 'text-[0.78125rem] leading-[1.4] font-bold' : 'text-sm',
+          )}
+        >
           {label}
           {badge}
         </label>
         {help ? (
-          <p className="text-muted-foreground mt-0.5 text-[0.78125rem]">{help}</p>
+          <p
+            className={cn(
+              'text-muted-foreground text-[0.78125rem]',
+              boxed ? 'mt-px leading-[1.4]' : 'mt-0.5',
+            )}
+          >
+            {help}
+          </p>
         ) : null}
       </div>
       <Switch
@@ -46,7 +72,7 @@ export function SwitchRow({
         onCheckedChange={onCheckedChange}
         disabled={disabled}
         data-testid={testId}
-        className="mt-0.5"
+        className={boxed ? undefined : 'mt-0.5'}
       />
     </div>
   );

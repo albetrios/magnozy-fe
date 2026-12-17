@@ -71,7 +71,8 @@ export function ChipInput(props: ChipInputProps) {
     <div
       className={cn(
         'flex flex-wrap items-center gap-1.5',
-        props.bare ? 'p-0' : 'border-input bg-background rounded-xl border-[1.5px] p-1.5',
+        // The prototype's tag box (`data-fw-tagbox`): 1px line, 12px corners, 40px tall.
+        props.bare ? 'p-0' : 'bg-card min-h-10 gap-1 rounded-md border px-1 py-0.75',
       )}
     >
       {value.map((chip) => (
@@ -112,7 +113,8 @@ export function ChipInput(props: ChipInputProps) {
       {props.enterHint ? (
         <kbd
           aria-hidden
-          className="text-muted-foreground me-1 rounded-sm border px-1.5 py-0.5 font-mono text-[0.625rem]"
+          // The prototype's key cap: a thicker bottom edge.
+          className="text-muted-foreground me-1 rounded-xs border border-b-[2.5px] px-2 font-mono text-[0.625rem] leading-4.5 whitespace-nowrap"
         >
           {props.enterHint}
         </kbd>

@@ -105,13 +105,11 @@ export function TagsSection({ onHover }: { onHover?: SectionHover }) {
       title={t(KEYS.tags.title)}
       hint={t(KEYS.tags.hint)}
       action={toggle}
+      on={open}
       onHover={onHover}
     >
       {open ? (
-        <div
-          data-slot="card"
-          className="bg-card flex flex-col gap-3 rounded-lg border p-3"
-        >
+        <>
           <ChipInput
             value={tags}
             onChange={setTags}
@@ -126,8 +124,10 @@ export function TagsSection({ onHover }: { onHover?: SectionHover }) {
             trailing={<AiButton target="tags" onSuggest={add} />}
           />
           <YourTags tags={tags} onAdd={(tag) => add([tag])} />
-          <p className="text-muted-foreground text-[0.78125rem]">{t(KEYS.tags.help)}</p>
-        </div>
+          <p className="text-muted-foreground text-[0.78125rem] leading-[1.4]">
+            {t(KEYS.tags.help)}
+          </p>
+        </>
       ) : null}
     </SectionShell>
   );

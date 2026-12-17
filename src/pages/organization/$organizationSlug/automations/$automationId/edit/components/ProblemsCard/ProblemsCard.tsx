@@ -74,7 +74,7 @@ export function ProblemsCard({
       data-testid={IDS.problems}
       data-slot="card"
       aria-label={t(KEYS.problemsTitle)}
-      className="border-tone-butter-edge bg-card mb-8 rounded-lg border-[1.5px] p-4"
+      className="border-tone-butter-edge bg-card mb-4 rounded-lg border-[1.5px] p-4"
     >
       <h3 className="mb-2 flex items-center gap-2 text-sm font-bold">
         <Info aria-hidden className="size-4" />

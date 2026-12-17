@@ -171,9 +171,11 @@ export const BUILDER_KEYS = {
     'note',
   ]),
   collect: group('collect', [
-    'title',
     'email',
     'phone',
+    'emailLabel',
+    'phoneLabel',
+    'tip',
     'help',
     'placeholder',
     'order',

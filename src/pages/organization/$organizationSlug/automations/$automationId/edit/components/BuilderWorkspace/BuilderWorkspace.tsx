@@ -118,7 +118,7 @@ export function BuilderWorkspace({
         <div
           ref={bodyRef}
           hidden={!showEdit}
-          className="min-h-0 flex-1 overflow-x-hidden overflow-y-auto overscroll-contain px-4 pt-6 pb-16 md:px-6 md:pt-8"
+          className="min-h-0 flex-1 overflow-x-hidden overflow-y-auto overscroll-contain px-4 pt-4 pb-16 md:px-6"
         >
           {children}
         </div>

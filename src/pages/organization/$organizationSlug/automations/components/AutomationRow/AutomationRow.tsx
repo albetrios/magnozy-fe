@@ -239,7 +239,8 @@ export function AutomationRow({
               title={t(KEYS.row.moreTip)}
               data-testid={IDS.rowMenu}
               data-slot="icon-button"
-              className="text-muted-foreground hover:bg-foreground/8 hover:text-foreground data-[state=open]:text-foreground flex size-10 items-center justify-center rounded-lg max-[999px]:opacity-100! [@media(hover:hover)]:opacity-0 [@media(hover:hover)]:group-hover/row:opacity-100 [@media(hover:hover)]:group-has-[:focus-visible]/row:opacity-100 [@media(hover:hover)]:data-[state=open]:opacity-100"
+              // Always shown, as in the prototype's list (`data-fw-amore`).
+              className="text-foreground hover:bg-foreground/8 flex size-10 items-center justify-center rounded-lg"
             >
               <MoreHorizontal className="size-4.5" aria-hidden />
             </button>

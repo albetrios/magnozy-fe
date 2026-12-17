@@ -254,9 +254,11 @@
     "note": "The next message only goes out once they follow you."
   },
   "collect": {
-    "title": "Ask for their email or phone",
     "email": "Ask for their email",
     "phone": "Ask for their phone number",
+    "emailLabel": "Domanda email",
+    "phoneLabel": "Domanda telefono",
+    "tip": "Rispondono prima che parta il messaggio e la risposta viene salvata nel contatto.",
     "help": "One wording is picked each time. They answer in the chat before your messages go out, and the answer is saved to the contact.",
     "placeholder": "Add another way to ask, press Enter",
     "order": "Email is asked first, then phone.",
