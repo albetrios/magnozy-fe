@@ -50,9 +50,7 @@ function mediaKindOf(media: z.output<typeof pickableMediaWire>): MediaKind {
 }
 
 /** Pure: one media wire row as a picker item. */
-export function pickableFromWire(
-  media: z.output<typeof pickableMediaWire>,
-): PickableMedia {
+function pickableFromWire(media: z.output<typeof pickableMediaWire>): PickableMedia {
   return {
     id: media.instagram_media_id,
     kind: mediaKindOf(media),
@@ -69,9 +67,7 @@ export function pickableFromWire(
 }
 
 /** Pure: one live story wire row as a picker item. */
-export function pickableStoryFromWire(
-  story: z.output<typeof pickableStoryWire>,
-): PickableMedia {
+function pickableStoryFromWire(story: z.output<typeof pickableStoryWire>): PickableMedia {
   return {
     id: story.instagram_story_id,
     kind: 'story',
