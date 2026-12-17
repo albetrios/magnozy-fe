@@ -433,5 +433,22 @@
     "message": "Write this message with AI",
     "tags": "Suggest tags with AI",
     "writing": "Writing…"
+  },
+  "picker": {
+    "selected": "已选择",
+    "all": "所有帖子和 Reels · 最新优先",
+    "allStories": "当前快拍 · 最新优先",
+    "pickStory": "选择快拍",
+    "story": "快拍 {{n}}",
+    "unloaded": "已选帖子",
+    "loading": "正在加载更多",
+    "empty": "还没有帖子或 Reels。",
+    "emptyStories": "当前没有快拍。快拍会在这里显示 24 小时。",
+    "retry": "无法加载帖子。重试",
+    "view": "在 Instagram 上查看",
+    "details": "{{label}} 的详情",
+    "likes_other": "{{count}} 次赞",
+    "comments_other": "{{count}} 条评论",
+    "noCaption": "无说明"
   }
 }

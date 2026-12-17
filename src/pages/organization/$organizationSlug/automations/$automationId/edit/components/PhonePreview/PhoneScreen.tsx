@@ -4,6 +4,7 @@ import { BUILDER_KEYS as KEYS, BUILDER_NS } from '../../edit.constants.ts';
 import type { BuilderValues } from '../../edit.contracts.ts';
 import type { DryStage, PreviewSurface, SourceKind } from '../../edit.preview.ts';
 import type { BuilderStep } from '../../edit.rail.ts';
+import { usePickedMedia } from '../../hooks/usePickableMedia/index.ts';
 import { dmBubbles, openingWords, revealOf } from './preview-bubbles.ts';
 import { DmScreen, InboxScreen, PostScreen, StoryScreen } from './PreviewScreens.tsx';
 
@@ -38,6 +39,16 @@ function postLabelOf(values: BuilderValues, t: (key: string) => string): string 
   return values.targetMediaId || t(KEYS.preview.pickPost);
 }
 
+/** The picked post or story behind the source screen (`null` until loaded or when none). */
+function usePickedSource(kind: SourceKind, values: BuilderValues) {
+  const specific = values.targetScope === 'specific';
+  const isPost = kind === 'post';
+  return {
+    post: usePickedMedia('media', specific && isPost ? values.targetMediaId : ''),
+    story: usePickedMedia('stories', specific && !isPost ? values.targetStoryId : ''),
+  };
+}
+
 /** The source screen: the post with their comment, or the story with their reply. */
 function SourceScreen({
   kind,
@@ -48,9 +59,11 @@ function SourceScreen({
   focus,
 }: SourceScreenProps) {
   const { t } = useTranslation(BUILDER_NS);
+  const { post, story } = usePickedSource(kind, values);
   if (kind !== 'post') {
     return (
       <StoryScreen
+        picture={story?.picture ?? null}
         handle={name}
         words={words ?? t(KEYS.preview.sampleStoryReply)}
         focus={focus}
@@ -63,8 +76,9 @@ function SourceScreen({
     : t(KEYS.preview.sampleComment);
   return (
     <PostScreen
+      picture={post?.picture ?? null}
       handle={name}
-      postLabel={postLabelOf(values, t)}
+      postLabel={post?.caption?.split('\n')[0] ?? postLabelOf(values, t)}
       focus={focus}
       comment={showComment ? comment : null}
       reply={values.publicReplyOn ? (values.publicReplies[0] ?? null) : null}

@@ -433,5 +433,26 @@
     "message": "Write this message with AI",
     "tags": "Suggest tags with AI",
     "writing": "Writing…"
+  },
+  "picker": {
+    "selected": "Selezionato",
+    "all": "Tutti i post e i reel · i più recenti prima",
+    "allStories": "Storie attive · le più recenti prima",
+    "pickStory": "Scegli la storia",
+    "story": "Storia {{n}}",
+    "unloaded": "Post scelto",
+    "loading": "Caricamento in corso",
+    "empty": "Ancora nessun post o reel.",
+    "emptyStories": "Nessuna storia attiva al momento. Le storie restano qui per 24 ore.",
+    "retry": "Impossibile caricare i post. Riprova",
+    "view": "Vedi su Instagram",
+    "details": "Dettagli di {{label}}",
+    "likes_one": "{{count}} Mi piace",
+    "likes_many": "{{count}} Mi piace",
+    "likes_other": "{{count}} Mi piace",
+    "comments_one": "{{count}} commento",
+    "comments_many": "{{count}} commenti",
+    "comments_other": "{{count}} commenti",
+    "noCaption": "Nessuna didascalia"
   }
 }

@@ -433,5 +433,26 @@
     "message": "Write this message with AI",
     "tags": "Suggest tags with AI",
     "writing": "Writing…"
+  },
+  "picker": {
+    "selected": "Sélectionné",
+    "all": "Toutes les publications et reels · les plus récents d'abord",
+    "allStories": "Stories en cours · les plus récentes d'abord",
+    "pickStory": "Choisir la story",
+    "story": "Story {{n}}",
+    "unloaded": "Publication choisie",
+    "loading": "Chargement de la suite",
+    "empty": "Aucune publication ni reel pour l'instant.",
+    "emptyStories": "Aucune story en cours. Les stories s'affichent ici pendant 24 heures.",
+    "retry": "Impossible de charger les publications. Réessayer",
+    "view": "Voir sur Instagram",
+    "details": "Détails de {{label}}",
+    "likes_one": "{{count}} j'aime",
+    "likes_many": "{{count}} j'aime",
+    "likes_other": "{{count}} j'aime",
+    "comments_one": "{{count}} commentaire",
+    "comments_many": "{{count}} commentaires",
+    "comments_other": "{{count}} commentaires",
+    "noCaption": "Aucune légende"
   }
 }

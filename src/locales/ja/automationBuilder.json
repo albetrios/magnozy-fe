@@ -433,5 +433,22 @@
     "message": "Write this message with AI",
     "tags": "Suggest tags with AI",
     "writing": "Writing…"
+  },
+  "picker": {
+    "selected": "選択中",
+    "all": "すべての投稿とリール · 新しい順",
+    "allStories": "公開中のストーリーズ · 新しい順",
+    "pickStory": "ストーリーズを選択",
+    "story": "ストーリーズ {{n}}",
+    "unloaded": "選択した投稿",
+    "loading": "さらに読み込み中",
+    "empty": "まだ投稿やリールはありません。",
+    "emptyStories": "公開中のストーリーズはありません。ストーリーズはここに24時間表示されます。",
+    "retry": "投稿を読み込めませんでした。再試行",
+    "view": "Instagramで見る",
+    "details": "{{label}}の詳細",
+    "likes_other": "いいね！{{count}}件",
+    "comments_other": "コメント{{count}}件",
+    "noCaption": "キャプションなし"
   }
 }

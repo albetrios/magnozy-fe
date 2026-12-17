@@ -433,5 +433,24 @@
     "message": "Write this message with AI",
     "tags": "Suggest tags with AI",
     "writing": "Writing…"
+  },
+  "picker": {
+    "selected": "Selected",
+    "all": "All posts and reels · newest first",
+    "allStories": "Live stories · newest first",
+    "pickStory": "Pick the story",
+    "story": "Story {{n}}",
+    "unloaded": "Picked post",
+    "loading": "Loading more",
+    "empty": "No posts or reels yet.",
+    "emptyStories": "No live stories right now. Stories show here for 24 hours.",
+    "retry": "Couldn't load posts. Try again",
+    "view": "View on Instagram",
+    "details": "Details of {{label}}",
+    "likes_one": "{{count}} like",
+    "likes_other": "{{count}} likes",
+    "comments_one": "{{count}} comment",
+    "comments_other": "{{count}} comments",
+    "noCaption": "No caption"
   }
 }

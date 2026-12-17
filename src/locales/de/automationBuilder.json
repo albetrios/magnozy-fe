@@ -433,5 +433,24 @@
     "message": "Write this message with AI",
     "tags": "Suggest tags with AI",
     "writing": "Writing…"
+  },
+  "picker": {
+    "selected": "Ausgewählt",
+    "all": "Alle Beiträge und Reels · neueste zuerst",
+    "allStories": "Aktive Storys · neueste zuerst",
+    "pickStory": "Story auswählen",
+    "story": "Story {{n}}",
+    "unloaded": "Ausgewählter Beitrag",
+    "loading": "Weitere werden geladen",
+    "empty": "Noch keine Beiträge oder Reels.",
+    "emptyStories": "Gerade keine aktiven Storys. Storys erscheinen hier 24 Stunden lang.",
+    "retry": "Beiträge konnten nicht geladen werden. Erneut versuchen",
+    "view": "Auf Instagram ansehen",
+    "details": "Details zu {{label}}",
+    "likes_one": "{{count}} Like",
+    "likes_other": "{{count}} Likes",
+    "comments_one": "{{count}} Kommentar",
+    "comments_other": "{{count}} Kommentare",
+    "noCaption": "Keine Bildunterschrift"
   }
 }

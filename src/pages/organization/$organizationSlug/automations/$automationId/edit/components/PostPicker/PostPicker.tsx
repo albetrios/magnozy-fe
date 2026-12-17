@@ -1,18 +1,23 @@
-import { Fragment, useId, useState } from 'react';
+import { Fragment, useId, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
 import { cn } from '@/lib/utils.ts';
-import { useAppQuery } from '@/shared/hooks/useAppQuery/index.ts';
-import { useChannelAccounts } from '@/shared/hooks/useChannelAccounts/index.ts';
-import { Check, Copy, ImageIcon, Play } from '@/shared/icons/index.ts';
+import { Spinner } from '@/shared/components/ui/spinner.tsx';
+import { useLoadMoreSentinel } from '@/shared/hooks/useLoadMoreSentinel/index.ts';
+import { Copy, ImageIcon, Play } from '@/shared/icons/index.ts';
 
-import { listPickableMedia, type MediaKind, type PickableMedia } from '../../edit.api.ts';
+import type { MediaKind, PickableMedia } from '../../edit.api.ts';
 import {
   BUILDER_KEYS as KEYS,
   BUILDER_NS,
   BUILDER_TEST_IDS as IDS,
 } from '../../edit.constants.ts';
-import { tileGradient } from '../../edit.tiles.ts';
+import {
+  type MediaSource,
+  usePickableMedia,
+} from '../../hooks/usePickableMedia/index.ts';
+import { mediaLabel, pickedMedia } from './media-picker.model.ts';
+import { MediaTile } from './MediaTile.tsx';
 
 type Filter = 'all' | MediaKind;
 
@@ -23,42 +28,37 @@ const FILTERS: readonly { value: Filter; key: string; icon: typeof Play | null }
   { value: 'photo', key: KEYS.whereFilter.photos, icon: ImageIcon },
 ];
 
-const KIND_ICON: Record<MediaKind, typeof Play> = {
-  reel: Play,
-  carousel: Copy,
-  photo: ImageIcon,
-};
-
-/** Props for the post picker: the picked post's ID and its change handler. */
+/** Props for the media picker: the picked post's or story's ID and its change handler. */
 export interface PostPickerProps {
   value: string;
   onChange: (mediaId: string) => void;
-}
-
-/** Pure: a tile's label — "Reel 2" for reels, "Post 3" otherwise. */
-function mediaLabelKey(media: PickableMedia) {
-  return KEYS.whereMedia(media.kind === 'reel' ? 'reel' : 'post');
+  /** Posts and reels (default), or live stories. */
+  source?: MediaSource;
 }
 
 /**
- * "Pick the post or reel" (the prototype's One post grid): All / Reels / Carousels / Photos
- * and a grid of the account's recent posts; the picked one is ringed with a check.
+ * "Pick the post or reel" / "Pick the story": the picked one on top, a divider, then every
+ * post newest first (the picked one marked there too), 20 at a time with more loaded as the
+ * list nears its end. Each tile shows the real picture; hover, focus or (i) opens the full post.
  */
-export function PostPicker({ value, onChange }: PostPickerProps) {
+export function PostPicker({ value, onChange, source = 'media' }: PostPickerProps) {
   const { t } = useTranslation(BUILDER_NS);
-  const accountId = useChannelAccounts().current?.id ?? null;
   const [filter, setFilter] = useState<Filter>('all');
   const filterName = useId();
   const postName = useId();
-  const query = useAppQuery({
-    queryKey: ['automations', 'media', accountId],
-    queryFn: () => listPickableMedia(accountId ?? ''),
-    enabled: accountId !== null,
-    notifyOnError: false,
-  });
-  const media = (query.data ?? []).filter(
-    (item) => filter === 'all' || item.kind === filter,
-  );
+  const sentinel = useRef<HTMLDivElement>(null);
+  const list = usePickableMedia(source);
+  useLoadMoreSentinel(sentinel, list);
+  const stories = source === 'stories';
+  const shown = list.rows.filter((item) => filter === 'all' || item.kind === filter);
+  const picked = pickedMedia(list.rows, value);
+  const labelOf = (item: PickableMedia) =>
+    mediaLabel(item, list.rows, {
+      post: (n) => t(KEYS.whereMedia('post'), { n }),
+      reel: (n) => t(KEYS.whereMedia('reel'), { n }),
+      story: (n) => t(KEYS.picker.story, { n }),
+      unloaded: () => t(KEYS.picker.unloaded),
+    });
 
   return (
     <div
@@ -66,90 +66,100 @@ export function PostPicker({ value, onChange }: PostPickerProps) {
       data-slot="card"
       className="bg-card flex flex-col gap-3 rounded-lg border p-3"
     >
-      <p className="text-muted-foreground font-mono text-[0.6875rem] tracking-[.08em] uppercase">
-        {t(KEYS.where.pick)}
-      </p>
-      <div
-        role="radiogroup"
-        aria-label={t(KEYS.whereFilter.aria)}
-        className="flex flex-wrap gap-1.5"
-      >
-        {FILTERS.map(({ value: option, key, icon: Icon }) => (
-          <Fragment key={option}>
-            <input
-              id={`${filterName}-${option}`}
-              type="radio"
-              name={filterName}
-              value={option}
-              checked={filter === option}
-              onChange={() => setFilter(option)}
-              className="sr-only"
+      {picked ? (
+        <div className="flex flex-col gap-2" data-testid={IDS.postPicked}>
+          <p className="text-muted-foreground font-mono text-[0.6875rem] tracking-[.08em] uppercase">
+            {t(KEYS.picker.selected)}
+          </p>
+          <div className="grid grid-cols-[repeat(auto-fill,minmax(4rem,4.5rem))] gap-2">
+            <MediaTile
+              media={picked}
+              label={labelOf(picked)}
+              name={`${postName}-picked`}
+              picked
+              onPick={() => onChange(picked.id)}
+              testId={IDS.postTile('picked')}
             />
-            <label
-              htmlFor={`${filterName}-${option}`}
-              data-slot="pill"
-              className={cn(
-                '[:focus-visible+&]:outline-ring [:focus-visible+&]:outline-2 [:focus-visible+&]:outline-offset-2',
-                'relative inline-flex cursor-pointer items-center gap-1.5 rounded-full border px-3 py-1 text-[0.8125rem] font-semibold',
-                filter === option
-                  ? 'bg-primary text-primary-foreground border-primary'
-                  : 'hover:bg-muted',
-              )}
-            >
-              {Icon ? <Icon aria-hidden className="size-3.5" /> : null}
-              {t(key)}
-            </label>
-          </Fragment>
-        ))}
-      </div>
-      <div
-        role="radiogroup"
-        aria-label={t(KEYS.where.pick)}
-        className="grid grid-cols-[repeat(auto-fill,minmax(4rem,4.5rem))] gap-2"
-      >
-        {media.map((item, index) => {
-          const Icon = KIND_ICON[item.kind];
-          const picked = item.id === value;
-          const label = t(mediaLabelKey(item), { n: item.position });
-          return (
-            <Fragment key={item.id}>
+          </div>
+          <hr className="border-border mt-1" />
+        </div>
+      ) : null}
+      <p className="text-muted-foreground font-mono text-[0.6875rem] tracking-[.08em] uppercase">
+        {t(stories ? KEYS.picker.allStories : KEYS.picker.all)}
+      </p>
+      {stories ? null : (
+        <div
+          role="radiogroup"
+          aria-label={t(KEYS.whereFilter.aria)}
+          className="flex flex-wrap gap-1.5"
+        >
+          {FILTERS.map(({ value: option, key, icon: Icon }) => (
+            <Fragment key={option}>
               <input
-                id={`${postName}-${item.id}`}
+                id={`${filterName}-${option}`}
                 type="radio"
-                name={postName}
-                value={item.id}
-                checked={picked}
-                aria-label={label}
-                onChange={() => onChange(item.id)}
+                name={filterName}
+                value={option}
+                checked={filter === option}
+                onChange={() => setFilter(option)}
                 className="sr-only"
               />
               <label
-                data-testid={IDS.postTile(String(item.position))}
-                htmlFor={`${postName}-${item.id}`}
+                htmlFor={`${filterName}-${option}`}
+                data-slot="pill"
                 className={cn(
                   '[:focus-visible+&]:outline-ring [:focus-visible+&]:outline-2 [:focus-visible+&]:outline-offset-2',
-                  'text-background relative flex aspect-square cursor-pointer flex-col justify-between rounded-xl bg-linear-to-br p-1.5 text-start',
-                  tileGradient(index),
-                  picked && 'ring-primary ring-offset-card ring-2 ring-offset-2',
+                  'relative inline-flex cursor-pointer items-center gap-1.5 rounded-full border px-3 py-1 text-[0.8125rem] font-semibold',
+                  filter === option
+                    ? 'bg-primary text-primary-foreground border-primary'
+                    : 'hover:bg-muted',
                 )}
               >
-                {/* The check badge leads: it is absolute, so the order does not move it. */}
-                {picked ? (
-                  <span
-                    aria-hidden
-                    data-slot="pill"
-                    className="bg-primary text-primary-foreground absolute end-1 top-1 flex size-5 items-center justify-center rounded-full"
-                  >
-                    <Check className="size-3" />
-                  </span>
-                ) : null}
-                <Icon aria-hidden className="size-3.5" />
-                <span className="font-mono text-[0.625rem]">{label}</span>
+                {Icon ? <Icon aria-hidden className="size-3.5" /> : null}
+                {t(key)}
               </label>
             </Fragment>
-          );
-        })}
+          ))}
+        </div>
+      )}
+      <div
+        role="radiogroup"
+        aria-label={t(stories ? KEYS.picker.pickStory : KEYS.where.pick)}
+        className="grid max-h-72 grid-cols-[repeat(auto-fill,minmax(4rem,4.5rem))] gap-2 overflow-y-auto p-0.5"
+      >
+        {shown.map((item, index) => (
+          <MediaTile
+            key={item.id}
+            media={item}
+            label={labelOf(item)}
+            name={postName}
+            picked={item.id === value}
+            onPick={() => onChange(item.id)}
+            testId={IDS.postTile(String(index + 1))}
+          />
+        ))}
+        {list.hasNextPage ? (
+          <div ref={sentinel} className="col-span-full flex justify-center py-2">
+            {list.isFetchingNextPage ? (
+              <Spinner aria-label={t(KEYS.picker.loading)} />
+            ) : null}
+          </div>
+        ) : null}
       </div>
+      {list.isSuccess && list.rows.length === 0 ? (
+        <p className="text-muted-foreground text-[0.8125rem]">
+          {t(stories ? KEYS.picker.emptyStories : KEYS.picker.empty)}
+        </p>
+      ) : null}
+      {list.isError ? (
+        <button
+          type="button"
+          onClick={list.refetch}
+          className="text-primary self-start text-[0.8125rem] font-semibold"
+        >
+          {t(KEYS.picker.retry)}
+        </button>
+      ) : null}
     </div>
   );
 }

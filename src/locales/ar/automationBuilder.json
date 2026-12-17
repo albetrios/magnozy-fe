@@ -433,5 +433,32 @@
     "message": "Write this message with AI",
     "tags": "Suggest tags with AI",
     "writing": "Writing…"
+  },
+  "picker": {
+    "selected": "المحدد",
+    "all": "كل المنشورات والريلز · الأحدث أولًا",
+    "allStories": "القصص الحالية · الأحدث أولًا",
+    "pickStory": "اختر القصة",
+    "story": "القصة {{n}}",
+    "unloaded": "المنشور المختار",
+    "loading": "جارٍ تحميل المزيد",
+    "empty": "لا توجد منشورات أو ريلز بعد.",
+    "emptyStories": "لا توجد قصص حالية الآن. تظهر القصص هنا لمدة 24 ساعة.",
+    "retry": "تعذّر تحميل المنشورات. أعد المحاولة",
+    "view": "عرض على Instagram",
+    "details": "تفاصيل {{label}}",
+    "likes_zero": "{{count}} إعجاب",
+    "likes_one": "{{count}} إعجاب",
+    "likes_two": "{{count}} إعجاب",
+    "likes_few": "{{count}} إعجاب",
+    "likes_many": "{{count}} إعجاب",
+    "likes_other": "{{count}} إعجاب",
+    "comments_zero": "{{count}} تعليقات",
+    "comments_one": "{{count}} تعليق",
+    "comments_two": "{{count}} تعليقات",
+    "comments_few": "{{count}} تعليقات",
+    "comments_many": "{{count}} تعليقات",
+    "comments_other": "{{count}} تعليقات",
+    "noCaption": "لا يوجد وصف"
   }
 }
