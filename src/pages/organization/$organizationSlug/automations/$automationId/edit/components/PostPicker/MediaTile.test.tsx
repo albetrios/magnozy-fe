@@ -83,6 +83,22 @@ describe('MediaTile', () => {
     expect(screen.queryByTestId('builder-media-details')).not.toBeInTheDocument();
   });
 
+  it('marks the picked post with its border only — no tick', async () => {
+    renderWithProviders(
+      <MediaTile
+        media={mediaFixture()}
+        label="Reel 1"
+        name="post"
+        picked
+        onPick={vi.fn()}
+        testId="tile"
+      />,
+    );
+    const tile = await screen.findByTestId('tile');
+    expect(tile).toHaveClass('ring-2', 'rounded-md');
+    expect(tile.querySelector('.lucide-check')).toBeNull();
+  });
+
   it('labels each tile with its kind', async () => {
     renderWithProviders(
       <MediaTile

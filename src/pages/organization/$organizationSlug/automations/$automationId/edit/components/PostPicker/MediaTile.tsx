@@ -14,7 +14,7 @@ import {
 } from '@/shared/components/ui/popover.tsx';
 import { useCanHover } from '@/shared/hooks/useCanHover/index.ts';
 import { useLocaleFormat } from '@/shared/hooks/useLocaleFormat/index.ts';
-import { Check, Info } from '@/shared/icons/index.ts';
+import { Info } from '@/shared/icons/index.ts';
 
 import type { PickableMedia } from '../../../../shared/account-media.ts';
 import {
@@ -41,7 +41,7 @@ export interface MediaTileProps {
 
 /**
  * One post, reel or story in the picker: its real picture in the post's own shape (a reel
- * tall, a photo 4:5), its kind and its date, ringed with a check when picked. Resting the
+ * tall, a photo 4:5), its kind and its date, ringed when picked. Resting the
  * pointer on it (not scrolling past) or keyboard focus opens the full post (picture, caption,
  * counts, "View on Instagram"); on a touch screen the (i) button does.
  */
@@ -66,7 +66,7 @@ export function MediaTile({
       htmlFor={inputId}
       className={cn(
         '[:focus-visible+&]:outline-ring [:focus-visible+&]:outline-2 [:focus-visible+&]:outline-offset-2',
-        'relative block h-28 cursor-pointer overflow-hidden rounded-xl',
+        'relative block h-28 cursor-pointer overflow-hidden rounded-md',
         postAspectClass(media),
         picked && 'ring-primary ring-offset-card ring-2 ring-offset-2',
       )}
@@ -76,15 +76,6 @@ export function MediaTile({
         kind={postMediaKindOf(media)}
         className="absolute start-1 bottom-1 z-[1]"
       />
-      {picked ? (
-        <span
-          aria-hidden
-          data-slot="pill"
-          className="bg-primary text-primary-foreground absolute end-1 top-1 z-[1] flex size-5 items-center justify-center rounded-full"
-        >
-          <Check className="size-3" />
-        </span>
-      ) : null}
       <MediaPicture media={media} className="size-full" />
     </label>
   );
