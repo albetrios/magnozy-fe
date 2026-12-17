@@ -1,6 +1,7 @@
 import type * as React from 'react';
 
 import { cn } from '@/lib/utils.ts';
+import { useEnterAnimationProps } from '@/shared/components/LazyOverlay/index.ts';
 import { SURFACE_CLOSE_CLASS } from '@/shared/components/ui/dialog.tsx';
 import {
   Drawer,
@@ -83,6 +84,9 @@ function BottomSheetContent({
     onOpenAutoFocus: onOpenAutoFocus ?? focusDesignInitial,
     onCloseAutoFocus,
   });
+  // A lazy sheet whose placeholder already slid in does not slide in again.
+  const replayed = Boolean(useEnterAnimationProps().style);
+  const slideIn = animated && !replayed;
   return (
     <DrawerContent
       {...focusReturn}
@@ -94,7 +98,7 @@ function BottomSheetContent({
         'data-has-close:[&_[data-slot=bottom-sheet-header]]:pe-16',
         'bg-card text-card-foreground mx-auto w-full overflow-clip border-0 shadow-(--elevation-sheet)',
         'data-[vaul-drawer-direction=bottom]:mt-0 data-[vaul-drawer-direction=bottom]:max-h-[88dvh] data-[vaul-drawer-direction=bottom]:rounded-t-3xl data-[vaul-drawer-direction=bottom]:border-t-0',
-        animated &&
+        slideIn &&
           'data-[state=open]:animate-sheet-slide-vaul! max-md:data-[state=open]:animate-phone-sheet-slide-vaul!',
         BOTTOM_SHEET_WIDTH[size],
         fullScreenOnPhone &&

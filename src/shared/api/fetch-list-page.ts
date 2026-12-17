@@ -33,8 +33,11 @@ export interface ListPage<T> {
   hasMore: boolean;
 }
 
-/** Default page size — mirrors magnozy-be's cursor DTO default. */
-const DEFAULT_LIMIT = 25;
+/**
+ * The one page size for every cursor list in the app (fix-design-ditto, D5): 20 rows per
+ * request, the next 20 loaded when the reader nears the end.
+ */
+export const LIST_PAGE_SIZE = 20;
 
 /**
  * Fetch ONE page of a cursor-paginated magnozy-be list, forwarding server-side
@@ -55,7 +58,7 @@ export async function fetchListPage<T>(
   params: ListPageParams = {},
 ): Promise<ListPage<T>> {
   const query = new URLSearchParams();
-  query.set('limit', String(params.limit ?? DEFAULT_LIMIT));
+  query.set('limit', String(params.limit ?? LIST_PAGE_SIZE));
   if (params.q) query.set('q', params.q);
   if (params.sort) query.set('sort', params.sort);
   if (params.order) query.set('order', params.order);
