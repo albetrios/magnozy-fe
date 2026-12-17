@@ -17,6 +17,15 @@ export interface LoadMorePaging {
 export function useLoadMoreSentinel(
   sentinelRef: RefObject<HTMLElement | null>,
   { hasNextPage, isFetchingNextPage, fetchNextPage }: LoadMorePaging,
+  {
+    rootRef,
+    rootMargin,
+  }: {
+    /** The list's own scroller, when it scrolls inside the page (default: the viewport). */
+    rootRef?: RefObject<HTMLElement | null>;
+    /** How far before the end to start the next page, e.g. `'0px 0px 240px 0px'`. */
+    rootMargin?: string;
+  } = {},
 ): void {
   const loadMore = useEffectEvent(() => {
     if (hasNextPage && !isFetchingNextPage) fetchNextPage?.();
@@ -25,10 +34,13 @@ export function useLoadMoreSentinel(
     const sentinel = sentinelRef.current;
     if (!(sentinel && hasNextPage) || isFetchingNextPage) return undefined;
     if (typeof IntersectionObserver === 'undefined') return undefined;
-    const observer = new IntersectionObserver((entries) => {
-      if (entries.some((entry) => entry.isIntersecting)) loadMore();
-    });
+    const observer = new IntersectionObserver(
+      (entries) => {
+        if (entries.some((entry) => entry.isIntersecting)) loadMore();
+      },
+      { root: rootRef?.current ?? null, ...(rootMargin ? { rootMargin } : {}) },
+    );
     observer.observe(sentinel);
     return () => observer.disconnect();
-  }, [hasNextPage, isFetchingNextPage, sentinelRef]);
+  }, [hasNextPage, isFetchingNextPage, sentinelRef, rootRef, rootMargin]);
 }

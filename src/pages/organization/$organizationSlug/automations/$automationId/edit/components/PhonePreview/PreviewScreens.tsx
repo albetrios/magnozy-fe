@@ -1,4 +1,3 @@
-import { type SyntheticEvent, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { z } from 'zod';
 
@@ -23,11 +22,10 @@ import {
 import type { PickableMedia } from '../../../../shared/account-media.ts';
 import {
   MediaKindBadge,
+  postAspectClass,
   type PostMediaKind,
   postMediaKindOf,
   PostPlayer,
-  type PreviewFrame,
-  previewFrameOf,
 } from '../../../../shared/components/PostMedia/index.ts';
 import { BUILDER_KEYS as KEYS, BUILDER_NS } from '../../edit.constants.ts';
 import type { BuilderStep } from '../../edit.rail.ts';
@@ -90,30 +88,6 @@ function PostPlayerSlot({
   );
 }
 
-/** The media box's shape per frame (Instagram: reels 9:16, feed posts 4:5 … 1.91:1). */
-const FRAME_CLASS: Record<PreviewFrame, string> = {
-  tall: 'aspect-9/16',
-  portrait: 'aspect-4/5',
-  square: 'aspect-square',
-  landscape: 'aspect-[1.91/1]',
-};
-
-/**
- * The picked post's picture's width ÷ height, read when it loads (`null` until then, and
- * again for a different picture).
- */
-function usePictureRatio(picture: string | null) {
-  const [loaded, setLoaded] = useState<{ src: string; ratio: number } | null>(null);
-  const ratio = loaded && loaded.src === picture ? loaded.ratio : null;
-  const onLoad = (event: SyntheticEvent<HTMLImageElement>) => {
-    const image = event.currentTarget;
-    if (picture && image.naturalHeight > 0) {
-      setLoaded({ src: picture, ratio: image.naturalWidth / image.naturalHeight });
-    }
-  };
-  return { ratio, onLoad };
-}
-
 /** A carousel's page dots under its media (the first page on show), as Instagram draws them. */
 function CarouselDots() {
   return (
@@ -129,7 +103,10 @@ function CarouselDots() {
   );
 }
 
-/** The post's media: framed by its kind and shape, its kind badge, the "where" mark and Play. */
+/**
+ * The post's media in the shape Instagram gives its kind (`postAspectClass`, as the picker and
+ * the list draw it), its kind badge, the "where" mark and Play.
+ */
 function PostMediaBox({
   picture,
   media,
@@ -142,15 +119,14 @@ function PostMediaBox({
   focus: BuilderStep | null;
 }) {
   const { t } = useTranslation(BUILDER_NS);
-  const { ratio, onLoad } = usePictureRatio(picture);
-  const frame = previewFrameOf(picture ? kind : null, ratio);
+  // Before a post is picked and loaded, the placeholder stays square, as in the prototype.
+  const shape = picture && media ? postAspectClass(media) : 'aspect-square';
   return (
     <div
       data-slot="preview-media"
-      data-frame={frame}
       className={cn(
         'from-mark-messenger to-count-unread relative flex items-center justify-center overflow-hidden bg-linear-to-br p-1',
-        FRAME_CLASS[frame],
+        shape,
       )}
     >
       {picture ? (
@@ -159,7 +135,6 @@ function PostMediaBox({
           alt=""
           referrerPolicy="no-referrer"
           data-testid="builder-preview-picture"
-          onLoad={onLoad}
           className="absolute inset-0 size-full object-cover"
         />
       ) : null}

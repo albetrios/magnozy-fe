@@ -5,14 +5,21 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { type LoadMorePaging, useLoadMoreSentinel } from './useLoadMoreSentinel.ts';
 
 /** The observers the hook made, each with the callback it reports through. */
-const observers: { callback: IntersectionObserverCallback; disconnected: boolean }[] = [];
+const observers: {
+  callback: IntersectionObserverCallback;
+  options: IntersectionObserverInit | undefined;
+  disconnected: boolean;
+}[] = [];
 const original = globalThis.IntersectionObserver;
 
 beforeEach(() => {
   observers.length = 0;
   globalThis.IntersectionObserver = class {
-    constructor(callback: IntersectionObserverCallback) {
-      observers.push({ callback, disconnected: false });
+    constructor(
+      callback: IntersectionObserverCallback,
+      options?: IntersectionObserverInit,
+    ) {
+      observers.push({ callback, options, disconnected: false });
     }
     observe() {}
     unobserve() {}
@@ -77,5 +84,27 @@ describe('useLoadMoreSentinel (D7)', () => {
       <List hasNextPage isFetchingNextPage={false} fetchNextPage={fetchNextPage} />,
     );
     expect(observers).toHaveLength(2);
+  });
+
+  it('watches inside the list’s own scroller, ahead of the end, when given one', () => {
+    function ScrollerList() {
+      const sentinel = useRef<HTMLDivElement>(null);
+      const scroller = useRef<HTMLDivElement>(null);
+      useLoadMoreSentinel(
+        sentinel,
+        { hasNextPage: true, isFetchingNextPage: false, fetchNextPage: vi.fn() },
+        { rootRef: scroller, rootMargin: '0px 0px 256px 0px' },
+      );
+      return (
+        <div ref={scroller} data-testid="scroller">
+          <div ref={sentinel} />
+        </div>
+      );
+    }
+    const { getByTestId } = render(<ScrollerList />);
+    expect(observers.at(-1)?.options).toEqual({
+      root: getByTestId('scroller'),
+      rootMargin: '0px 0px 256px 0px',
+    });
   });
 });

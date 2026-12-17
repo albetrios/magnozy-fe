@@ -81,11 +81,11 @@ describe('PostScreen', () => {
       />,
     );
     const box = mediaBox(await screen.findByTestId('builder-preview-picture'));
-    expect(box).toHaveAttribute('data-frame', 'tall');
+    expect(box).toHaveClass('aspect-[9/16]');
     expect(box?.querySelector('[data-kind="reel"]')).not.toBeNull();
   });
 
-  it('frames a carousel at its picture’s shape and shows its page dots', async () => {
+  it('frames a carousel portrait (4:5) and shows its page dots', async () => {
     renderWithProviders(
       <PostScreen
         picture="https://cdn.example/p.jpg"
@@ -96,16 +96,13 @@ describe('PostScreen', () => {
         reply={null}
       />,
     );
-    const image = await screen.findByTestId('builder-preview-picture');
-    expect(mediaBox(image)).toHaveAttribute('data-frame', 'square');
-    Object.defineProperty(image, 'naturalWidth', { value: 1080 });
-    Object.defineProperty(image, 'naturalHeight', { value: 1350 });
-    fireEvent.load(image);
-    expect(mediaBox(image)).toHaveAttribute('data-frame', 'portrait');
+    const box = mediaBox(await screen.findByTestId('builder-preview-picture'));
+    expect(box).toHaveClass('aspect-[4/5]');
+    expect(box?.querySelector('[data-kind="carousel"]')).not.toBeNull();
     expect(screen.getByTestId('builder-preview-carousel-dots')).toBeInTheDocument();
   });
 
-  it('frames a landscape photo at 1.91:1, with no kind badge', async () => {
+  it('frames a photo portrait (4:5), with no kind badge or dots', async () => {
     renderWithProviders(
       <PostScreen
         picture="https://cdn.example/p.jpg"
@@ -116,12 +113,10 @@ describe('PostScreen', () => {
         reply={null}
       />,
     );
-    const image = await screen.findByTestId('builder-preview-picture');
-    Object.defineProperty(image, 'naturalWidth', { value: 1920 });
-    Object.defineProperty(image, 'naturalHeight', { value: 1080 });
-    fireEvent.load(image);
-    expect(mediaBox(image)).toHaveAttribute('data-frame', 'landscape');
-    expect(mediaBox(image)?.querySelector('[data-kind]')).toBeNull();
+    const box = mediaBox(await screen.findByTestId('builder-preview-picture'));
+    expect(box).toHaveClass('aspect-[4/5]');
+    expect(box?.querySelector('[data-kind]')).toBeNull();
+    expect(screen.queryByTestId('builder-preview-carousel-dots')).not.toBeInTheDocument();
   });
 
   it('keeps the placeholder when no post is picked', () => {

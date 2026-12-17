@@ -1,9 +1,8 @@
 export { MediaKindBadge } from './MediaKindBadge.tsx';
 export {
   isPlayable,
+  postAspectClass,
   type PostMediaKind,
   postMediaKindOf,
-  type PreviewFrame,
-  previewFrameOf,
 } from './post-media.model.ts';
 export { PostPlayer, type PostPlayerProps } from './PostPlayer.tsx';

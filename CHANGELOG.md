@@ -1,5 +1,17 @@
 # Changelog
 
+## [1.21.0](https://github.com/albetrios/magnozy-fe/compare/v1.20.1...v1.21.0) (2026-12-17)
+
+
+### Added
+
+* **automations:** show post thumbnails and play reels ([#41](https://github.com/albetrios/magnozy-fe/issues/41)) ([76621e1](https://github.com/albetrios/magnozy-fe/commit/76621e1b4dea19e04a4ea101b4757dc1127c28f8))
+
+
+### Fixed
+
+* **e2e:** make the nightly full suite pass against the backend image ([#39](https://github.com/albetrios/magnozy-fe/issues/39)) ([677ecae](https://github.com/albetrios/magnozy-fe/commit/677ecae8530b93530b8dd2f3ea410727860302e4))
+
 ## [1.20.1](https://github.com/albetrios/magnozy-fe/compare/v1.20.0...v1.20.1) (2026-12-17)
 
 

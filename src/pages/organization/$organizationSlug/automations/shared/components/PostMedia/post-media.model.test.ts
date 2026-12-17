@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { isPlayable, postMediaKindOf, previewFrameOf } from './post-media.model.ts';
+import { isPlayable, postAspectClass, postMediaKindOf } from './post-media.model.ts';
 
 describe('postMediaKindOf', () => {
   it.each([
@@ -23,21 +23,12 @@ describe('isPlayable', () => {
   });
 });
 
-describe('previewFrameOf', () => {
-  it('frames reels and stories full height, whatever the picture', () => {
-    expect(previewFrameOf('reel', 1)).toBe('tall');
-    expect(previewFrameOf('story', null)).toBe('tall');
-  });
-
-  it('keeps a feed post square until its picture has loaded', () => {
-    expect(previewFrameOf('photo', null)).toBe('square');
-    expect(previewFrameOf('carousel', Number.NaN)).toBe('square');
-    expect(previewFrameOf(null, 0)).toBe('square');
-  });
-
-  it('follows the picture: portrait 4:5, square, landscape 1.91:1', () => {
-    expect(previewFrameOf('photo', 1080 / 1350)).toBe('portrait');
-    expect(previewFrameOf('carousel', 1)).toBe('square');
-    expect(previewFrameOf('video', 1920 / 1080)).toBe('landscape');
+describe('postAspectClass', () => {
+  it('draws reels, stories and videos tall, photos and carousels 4:5', () => {
+    expect(postAspectClass({ kind: 'reel', isVideo: true })).toBe('aspect-[9/16]');
+    expect(postAspectClass({ kind: 'story', isVideo: false })).toBe('aspect-[9/16]');
+    expect(postAspectClass({ kind: 'photo', isVideo: true })).toBe('aspect-[9/16]');
+    expect(postAspectClass({ kind: 'photo', isVideo: false })).toBe('aspect-[4/5]');
+    expect(postAspectClass({ kind: 'carousel', isVideo: false })).toBe('aspect-[4/5]');
   });
 });
