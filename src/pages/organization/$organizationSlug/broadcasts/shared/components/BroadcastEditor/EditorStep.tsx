@@ -74,20 +74,22 @@ export function EditorStep({
         <div className="flex flex-col gap-0.5 pt-1">
           <h3
             id={`${id}-title`}
-            className="font-heading flex items-center gap-2 text-base font-bold"
+            className="flex items-center gap-2 text-[0.90625rem] leading-[1.3] font-bold"
           >
             {title}
             {badge ? (
               <span
                 data-slot="pill"
-                className="bg-muted text-muted-foreground rounded-full px-2 py-0.5 font-mono text-xs font-medium uppercase"
+                className="bg-tone-lavender text-tone-lavender-foreground rounded-full px-2 font-mono text-[0.59375rem] leading-4.5 font-medium tracking-[0.06em] whitespace-nowrap uppercase"
               >
                 {badge}
               </span>
             ) : null}
           </h3>
           {description ? (
-            <p className="text-caption text-muted-foreground">{description}</p>
+            <p className="text-detail text-muted-foreground leading-[1.4]">
+              {description}
+            </p>
           ) : null}
         </div>
         {error ? (

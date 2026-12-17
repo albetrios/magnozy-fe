@@ -40,7 +40,7 @@ export function ChoiceCards<T extends string>({
     <div
       role="radiogroup"
       aria-label={label}
-      className="grid grid-cols-[repeat(auto-fill,minmax(min(100%,12.5rem),1fr))] gap-2.5"
+      className="grid grid-cols-[repeat(auto-fill,minmax(min(100%,14.375rem),1fr))] gap-2.5"
     >
       {choices.map((choice) => {
         const Icon = choice.icon;
@@ -62,24 +62,24 @@ export function ChoiceCards<T extends string>({
               htmlFor={id}
               data-picked={picked}
               className={cn(
-                'border-border bg-card flex min-h-15 w-full cursor-pointer items-center gap-3 rounded-lg border-[1.5px] p-3 leading-normal transition-colors duration-150',
+                'border-border bg-card flex min-h-15 w-full cursor-pointer items-center gap-3 rounded-lg border-[1.5px] px-3 py-2 leading-normal transition-colors duration-150',
                 'peer-focus-visible:border-foreground',
-                picked && 'border-foreground bg-tone-lavender/45',
+                picked && 'border-ring bg-tone-lavender/45',
               )}
             >
               <span
                 aria-hidden
                 className={cn(
-                  'text-foreground grid size-9 flex-none place-items-center rounded-md',
+                  'text-foreground grid size-8.5 flex-none place-items-center rounded-md',
                   TONE_CLASSES[choice.tone ?? 'lavender'].bg,
                 )}
               >
                 <Icon className="size-4" />
               </span>
               <span className="flex min-w-0 flex-col">
-                <span className="text-sm font-semibold">{choice.label}</span>
+                <span className="text-sm font-bold">{choice.label}</span>
                 {choice.hint ? (
-                  <span className="text-caption text-muted-foreground font-normal">
+                  <span className="text-detail text-muted-foreground font-normal">
                     {choice.hint}
                   </span>
                 ) : null}

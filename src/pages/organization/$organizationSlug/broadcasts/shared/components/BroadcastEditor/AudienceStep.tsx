@@ -193,9 +193,9 @@ function SegmentRow({
       <Label
         htmlFor={id}
         className={cn(
-          'border-border bg-card flex min-h-11 w-full cursor-pointer items-center gap-2.5 rounded-xl border-[1.5px] px-3 py-2 transition-colors duration-150',
+          'border-border bg-card flex min-h-11 w-full cursor-pointer items-center gap-2.5 rounded-md border-[1.5px] px-3 py-2 transition-colors duration-150',
           'peer-focus-visible:outline-ring peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2',
-          picked && 'border-brand bg-brand/10',
+          picked && 'border-ring bg-tone-lavender/45',
         )}
       >
         <span className="min-w-0 flex-1 text-sm font-bold [overflow-wrap:anywhere]">

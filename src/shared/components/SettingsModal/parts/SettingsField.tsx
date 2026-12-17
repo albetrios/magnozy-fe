@@ -23,7 +23,9 @@ export function SettingsField({
   children: ReactNode;
 }) {
   return (
-    <div className="flex flex-col gap-1.5">
+    // A text field in a settings panel is 40px tall on desktop and 46px on phones (the
+    // design's `[data-fw-stpanel] input` and its field style).
+    <div className="flex flex-col gap-1.5 [&_[data-slot=input]]:min-h-10 max-md:[&_[data-slot=input]]:min-h-11.5">
       <Label htmlFor={htmlFor} className="text-[0.84375rem] font-semibold">
         {label}
       </Label>

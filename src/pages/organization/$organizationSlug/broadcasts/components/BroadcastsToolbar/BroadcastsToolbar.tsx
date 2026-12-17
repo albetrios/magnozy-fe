@@ -112,7 +112,7 @@ export function BroadcastsToolbar({
       role="toolbar"
       aria-label={t(BROADCASTS_KEYS.filter.label)}
       data-testid={BROADCASTS_TEST_IDS.toolbar}
-      className="flex flex-wrap items-center gap-2 pt-4 pb-3"
+      className="-mx-2 my-2.5 flex flex-wrap items-center gap-3 p-2 max-sm:gap-2"
     >
       <div className="flex items-center">
         <DropdownMenu>

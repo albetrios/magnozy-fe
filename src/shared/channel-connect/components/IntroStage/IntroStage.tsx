@@ -52,18 +52,20 @@ export function IntroStage({
       />
       <div
         data-slot="card"
-        className="bg-tone-lavender-tint flex flex-col gap-3 rounded-2xl border p-3.5"
+        className="bg-tone-lavender-tint border-hard flex flex-col gap-3.5 rounded-xl border-[1.5px] p-4.5"
       >
         <div className="flex items-start gap-3">
           <span
             aria-hidden
-            className="bg-tone-lavender text-tone-lavender-foreground flex size-8 flex-none items-center justify-center rounded-lg"
+            className="bg-tone-lavender text-tone-lavender-foreground flex size-9 flex-none -rotate-4 items-center justify-center rounded-md"
           >
             <Plus className="size-4.5" />
           </span>
           <div className="min-w-0">
-            <p className="text-[0.90625rem] font-bold">{t(KEYS.intro.boxTitleMore)}</p>
-            <p className="text-muted-foreground text-[0.8125rem]">
+            <p className="text-[0.96875rem] leading-[1.3] font-extrabold">
+              {t(KEYS.intro.boxTitleMore)}
+            </p>
+            <p className="text-muted-foreground mt-0.75 text-[0.84375rem] leading-[1.45]">
               {t(KEYS.intro.boxLine)}
             </p>
           </div>
@@ -92,18 +94,21 @@ export function IntroStage({
           {going ? t(KEYS.intro.going) : t(KEYS.intro.cta)}
         </button>
       </div>
-      <button
-        type="button"
-        data-testid={IDS.differentLogin}
-        disabled={going}
-        onClick={onDifferentLogin}
-        className={cn(CONNECT_LINK_CLASS, 'self-start')}
-      >
-        {t(KEYS.intro.differentLogin)}
-      </button>
-      <p className="text-muted-foreground font-mono text-[0.71875rem]">
-        {t(KEYS.intro.count, { count: connectedCount })}
-      </p>
+      {/* The design's foot row: the different-login link, and the account count at its end. */}
+      <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2">
+        <button
+          type="button"
+          data-testid={IDS.differentLogin}
+          disabled={going}
+          onClick={onDifferentLogin}
+          className={cn(CONNECT_LINK_CLASS, 'self-start')}
+        >
+          {t(KEYS.intro.differentLogin)}
+        </button>
+        <p className="text-muted-foreground font-mono text-[0.71875rem]">
+          {t(KEYS.intro.count, { count: connectedCount })}
+        </p>
+      </div>
       <p className="text-muted-foreground text-center text-[0.78125rem]">
         {t(KEYS.intro.note)}
       </p>

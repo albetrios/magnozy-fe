@@ -99,7 +99,7 @@ function ReportMeta({
           ago: ago(broadcast.finished_at ?? broadcast.started_at ?? broadcast.updated_at),
         });
   return (
-    <p className="text-caption text-muted-foreground flex flex-wrap items-center gap-2">
+    <p className="text-body text-muted-foreground flex flex-wrap items-center gap-x-2.5 gap-y-1.5">
       <BroadcastStatusChip status={broadcast.status} />
       {/* "{when} · From @x" wraps as one unit, so the dot never leads a line. */}
       <span>
@@ -200,7 +200,7 @@ export function ReportSheet({
         // One height while loading and loaded, so nothing jumps when the report arrives.
         className="flex h-[92dvh] flex-col data-[vaul-drawer-direction=bottom]:max-h-[92dvh] md:h-[min(92dvh,56.25rem)]"
       >
-        <BottomSheetHeader className="max-md:border-border items-start max-md:border-b md:px-6">
+        <BottomSheetHeader className="border-border items-start border-b pb-4 md:px-6">
           <div className="flex min-w-0 flex-1 flex-col gap-1.5">
             <BottomSheetTitle className="truncate text-xl font-extrabold">
               {name || t(BROADCASTS_KEYS.title)}
@@ -223,7 +223,7 @@ export function ReportSheet({
         </BottomSheetHeader>
         <BottomSheetBody
           className={cn(
-            'flex flex-col gap-4 max-md:pt-3 md:px-6',
+            'flex flex-col gap-4 pt-4.5 max-md:pt-3 md:px-6',
             broadcast && waited && CONTENT_FADE_IN_CLASS,
           )}
         >
