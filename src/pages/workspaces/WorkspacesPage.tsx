@@ -140,7 +140,7 @@ function WorkspaceList({ invited }: Readonly<{ invited: boolean }>) {
           onChange={(event) => setQuery(event.target.value)}
           aria-label={t(AUTH_KEYS.organizationPicker.search)}
           placeholder={t(AUTH_KEYS.organizationPicker.search)}
-          className="h-11 rounded-md border-[1.5px] ps-9.5"
+          className="h-11 rounded-md ps-9.5"
           data-testid="organization-picker-search"
         />
       </div>
@@ -205,9 +205,9 @@ export function WorkspacesPage() {
     <StatusLayout testId="organization-page" controls={<PublicThemeToggle />}>
       <div
         data-slot="card"
-        className="bg-card border-border animate-rise flex w-full max-w-110 flex-col gap-5 rounded-4xl border p-7"
+        className="bg-card border-border animate-rise flex w-full max-w-110 flex-col gap-5 rounded-4xl border px-7 pt-8 pb-7 [--elevation-card:var(--elevation-panel)]"
       >
-        <header className="flex flex-col gap-1.5">
+        <header className="flex flex-col gap-2">
           <h1 className="font-heading text-[26px] leading-[1.06] font-extrabold tracking-[-0.04em] md:text-3xl">
             {t(
               onlyInvited
@@ -215,7 +215,7 @@ export function WorkspacesPage() {
                 : AUTH_KEYS.organizationPicker.heading,
             )}
           </h1>
-          <p className="text-muted-foreground text-sm leading-normal">
+          <p className="text-muted-foreground text-[0.9375rem] leading-normal">
             {t(
               onlyInvited
                 ? AUTH_KEYS.organizationPicker.invitedSubheading
@@ -242,7 +242,7 @@ export function WorkspacesPage() {
 
         <Button
           variant="outline"
-          className="min-h-12 w-full rounded-lg border-[1.5px]"
+          className="min-h-11 w-full rounded-md text-sm font-semibold"
           onClick={() => setCreateOpen(true)}
           data-testid="organization-picker-create"
         >

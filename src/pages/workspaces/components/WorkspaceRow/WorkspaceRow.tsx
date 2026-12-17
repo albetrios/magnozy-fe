@@ -91,7 +91,7 @@ export function WorkspaceRow({
           <span dir="auto" className="w-full truncate text-[15px] font-bold">
             {workspace.name}
           </span>
-          <span className="text-muted-foreground flex flex-wrap items-center gap-2 text-xs">
+          <span className="text-muted-foreground flex flex-wrap items-center gap-2 text-[0.8125rem]">
             {t(AUTH_KEYS.organizationPicker.liveAutomations, {
               count: workspace.liveAutomations,
             })}
