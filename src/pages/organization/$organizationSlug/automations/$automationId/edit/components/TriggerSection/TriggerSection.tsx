@@ -85,7 +85,7 @@ export function TriggerSection({ handle, onHover }: TriggerSectionProps) {
             data-slot="pill"
             aria-label={t(KEYS.trigger.changeAria)}
             onClick={() => setPicking(true)}
-            className="hover:bg-muted rounded-full border px-3 py-1.5 text-[0.8125rem] font-semibold"
+            className="hover:bg-muted h-8 rounded-full border px-3 text-[0.8125rem] font-semibold"
           >
             {t(KEYS.trigger.change)}
           </button>

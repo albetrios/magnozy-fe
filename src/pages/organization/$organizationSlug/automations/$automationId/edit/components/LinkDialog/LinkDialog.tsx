@@ -71,7 +71,7 @@ export function LinkDialog({ initial, open, onOpenChange, onSave }: LinkDialogPr
                   aria-invalid={shownIssue !== null}
                   aria-describedby={shownIssue ? errorId : undefined}
                   data-testid="builder-link-title"
-                  className="h-11 rounded-xl"
+                  className="h-11 rounded-md"
                 />
               )}
             </Field>
@@ -87,7 +87,7 @@ export function LinkDialog({ initial, open, onOpenChange, onSave }: LinkDialogPr
                   aria-invalid={shownIssue !== null}
                   aria-describedby={shownIssue ? errorId : undefined}
                   data-testid="builder-link-url"
-                  className="h-11 rounded-xl"
+                  className="h-11 rounded-md"
                 />
               )}
             </Field>

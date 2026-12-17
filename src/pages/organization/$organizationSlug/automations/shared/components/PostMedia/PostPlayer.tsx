@@ -54,7 +54,7 @@ function PlayerMedia({ media, testId }: { media: PickableMedia; testId: string }
           alt=""
           referrerPolicy="no-referrer"
           data-testid={`${testId}-picture`}
-          className="bg-muted aspect-square w-60 rounded-md object-cover"
+          className="bg-muted h-auto max-h-[60vh] w-60 rounded-md object-contain"
         />
       ) : null}
       {isPlayable(media) ? (

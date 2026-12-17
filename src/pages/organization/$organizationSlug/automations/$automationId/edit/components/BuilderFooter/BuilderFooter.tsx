@@ -73,7 +73,7 @@ function FooterGoLive({ saving, onGoLive }: { saving: boolean; onGoLive: () => v
       disabled={saving}
       data-testid={IDS.goLiveFooter}
       onClick={onGoLive}
-      className="bg-success text-success-foreground hover:bg-success/90 min-h-12 rounded-xl max-md:flex-1 md:hidden"
+      className="bg-success text-success-foreground hover:bg-success/90 min-h-11 rounded-md px-5 text-sm font-bold max-md:flex-1 md:hidden"
     >
       <Zap aria-hidden />
       {t(KEYS.footer.goLive)}
@@ -121,7 +121,7 @@ export function BuilderFooter({
         variant="outline"
         data-testid={IDS.footerClose}
         onClick={onClose}
-        className="min-h-12 rounded-xl"
+        className="min-h-11 rounded-md px-4 text-sm font-bold"
       >
         {t(KEYS.footer.close)}
       </Button>
@@ -143,7 +143,10 @@ export function BuilderFooter({
           aria-busy={saving}
           aria-disabled={nameMissing || undefined}
           onClick={onSave}
-          className={cn('min-h-12 rounded-xl max-md:flex-1', muted)}
+          className={cn(
+            'min-h-11 rounded-md px-5 text-sm font-bold max-md:flex-1',
+            muted,
+          )}
         >
           {saving ? t(KEYS.footer.saving) : saveLabel}
         </Button>

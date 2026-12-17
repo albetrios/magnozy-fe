@@ -41,7 +41,7 @@ export interface MessageCardProps {
 }
 
 const ICON_BUTTON =
-  'text-foreground-soft hover:text-foreground hover:bg-muted flex size-7 flex-none items-center justify-center rounded-md disabled:opacity-40';
+  'text-foreground-soft hover:text-foreground hover:bg-muted flex size-8 flex-none items-center justify-center rounded-sm disabled:opacity-40';
 
 /**
  * One text message (automation-builder.md row 10): the number, "TEXT", the wait chip and the
@@ -84,7 +84,7 @@ export function MessageCard({
         <button
           type="button"
           data-slot="pill"
-          className="hover:bg-muted inline-flex flex-none items-center gap-1 rounded-full border px-2.5 py-0.5 text-[0.78125rem] font-semibold whitespace-nowrap"
+          className="hover:bg-muted inline-flex h-8 flex-none items-center gap-1 rounded-full border px-2 text-[0.8125rem] font-semibold whitespace-nowrap"
           aria-label={t(KEYS.messages.wait, { value: wait })}
           onClick={onCycleWait}
           data-testid={`builder-message-wait-${index}`}
