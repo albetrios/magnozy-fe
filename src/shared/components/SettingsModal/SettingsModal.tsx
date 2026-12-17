@@ -427,7 +427,7 @@ function SettingsPageBar({
         onClick={onBack}
         aria-label={t(SETTINGS_KEYS.frame.back)}
         data-testid="settings-back"
-        className="text-accent-foreground size-11 rounded-lg md:h-10 md:w-auto md:gap-1 md:ps-1 md:pe-2.5 md:text-[0.9375rem] md:font-bold"
+        className="text-accent-foreground size-11 rounded-md md:h-10 md:w-auto md:gap-1 md:ps-1 md:pe-2.5 md:text-[0.9375rem] md:font-bold"
       >
         <ChevronLeft className="size-5.5 rtl:rotate-180" aria-hidden />
         <span aria-hidden="true" className="hidden md:inline">
@@ -451,7 +451,7 @@ function SettingsPageBar({
         onClick={onClose}
         aria-label={t(SETTINGS_KEYS.frame.close)}
         data-testid="settings-page-close"
-        className="bg-card text-muted-foreground size-11 rounded-lg md:size-10"
+        className="bg-card text-muted-foreground size-11 rounded-md md:size-10"
       >
         <X className="size-5.5" aria-hidden />
       </Button>

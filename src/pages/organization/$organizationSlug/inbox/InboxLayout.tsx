@@ -71,7 +71,7 @@ export function InboxLayout() {
       />
       <div
         data-slot="inbox-card"
-        className="md:bg-card md:border-border mb-4 grid min-h-0 flex-1 md:min-h-[28.75rem] md:grid-cols-[minmax(0,22.5rem)_1fr] md:overflow-hidden md:rounded-3xl md:border"
+        className="md:bg-card md:border-border mb-4 grid min-h-0 flex-1 md:min-h-[28.75rem] md:grid-cols-[minmax(0,22.5rem)_1fr] md:overflow-hidden md:rounded-2xl md:border"
       >
         <ConversationList
           search={search}

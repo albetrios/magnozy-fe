@@ -155,6 +155,33 @@ Map the preset md onto the handoff contract
   `src/shared/theme/presets.ts`, `PRESET_PRIMARY` in `public/theme-init.js`.
 - Fonts must be **self-hosted** — CSP is `font-src 'self'`; a CDN link is blocked.
 
+#### Corner radius — per element, from the prototype
+
+Read each element's **own** radius in the prototype (its inline `border-radius` or its
+`data-fw-*` rule) and cite the line (`H:<line>`) in a comment. Never apply a role guess
+("cards are 20") over it: the launch prototype draws list and empty-state cards at 24
+and Settings sections at 20. Map the pixel value to the nearest named step:
+
+| Prototype px | Step | Typical element |
+| ------------ | ---- | --------------- |
+| 6–8 | `rounded-xs` | skeleton bar |
+| 9–11 | `rounded-sm` | small control, nav icon tile |
+| 12–14 | `rounded-md` | input, icon button, close/back, 44–56px tile |
+| 16–18 | `rounded-lg` | popover, hover card, nested card, plan option, connect row |
+| 20–22 | `rounded-xl` | card, Settings section, menu |
+| 24 | `rounded-2xl` | dialog, list/empty card, auth card |
+| 28 | `rounded-3xl` | bottom-sheet top corners, onboarding card — nothing else |
+| 32 | `rounded-4xl` | a phone/device frame only |
+| 999 | `rounded-full` + `data-slot="pill"` | chip, badge, person avatar |
+
+- A tie (14px) goes **down** to `md`, so it matches the inputs beside it.
+- One control kind takes one step per surface (the close and back buttons match).
+- A nested surface is never rounder than its parent.
+- A skeleton takes the radius of what it stands in for: a text bar `xs`, a field `md`,
+  a person avatar round, a media tile its tile's step.
+- `3xl`/`4xl` on anything but a sheet top, the onboarding card or a device frame is a
+  bug: the prototype draws no other 28 or 32.
+
 Then build each screen in this order — it front-loads the expensive decisions:
 
 1. **Interaction shell** — sheet/dialog/drawer, plus its mobile variant.
@@ -299,6 +326,7 @@ Each produced a real rebuild in this repo.
 | 10 | Shipped a brand colour failing AA for text | Step 4 — recompute ratios |
 | 11 | Adopted a design's shell and lost the org switcher / settings entry | Step 4b slotting table |
 | 12 | Kept the old shell beside the new one as a preview variant; the default drifted and dead shells piled up | Step 4b — one design per surface |
+| 13 | Corners too round: cards at 28–32px, popovers 12, skeletons 12, mismatched close/back buttons — every class a valid named step, so no gate caught it | Step 4 Corner radius map — the element's own prototype value, cited by `H:` line |
 
 ## Anti-patterns
 

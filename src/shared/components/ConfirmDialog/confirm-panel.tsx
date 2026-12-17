@@ -225,7 +225,7 @@ function ConfirmEndPanel({
           onOpenAutoFocus={onOpenAutoFocus}
           onCloseAutoFocus={onCloseAutoFocus}
           data-slot="alert-dialog-content"
-          className="bg-card text-card-foreground animate-dialog-pop fixed inset-0 z-50 m-auto flex h-fit max-h-[calc(100dvh-2.5rem)] w-[min(28.125rem,calc(100vw-2.5rem))] flex-col overflow-y-auto rounded-3xl outline-none"
+          className="bg-card text-card-foreground animate-dialog-pop fixed inset-0 z-50 m-auto flex h-fit max-h-[calc(100dvh-2.5rem)] w-[min(28.125rem,calc(100vw-2.5rem))] flex-col overflow-y-auto rounded-2xl outline-none"
         >
           <ConfirmHeader
             layout="panel"

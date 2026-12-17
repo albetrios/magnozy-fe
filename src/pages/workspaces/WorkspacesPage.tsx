@@ -205,7 +205,7 @@ export function WorkspacesPage() {
     <StatusLayout testId="organization-page" controls={<PublicThemeToggle />}>
       <div
         data-slot="card"
-        className="bg-card border-border animate-rise flex w-full max-w-110 flex-col gap-5 rounded-4xl border px-7 pt-8 pb-7 [--elevation-card:var(--elevation-panel)]"
+        className="bg-card border-border animate-rise flex w-full max-w-110 flex-col gap-5 rounded-2xl border px-7 pt-8 pb-7 [--elevation-card:var(--elevation-panel)]"
       >
         <header className="flex flex-col gap-2">
           <h1 className="font-heading text-[26px] leading-[1.06] font-extrabold tracking-[-0.04em] md:text-3xl">

@@ -98,8 +98,12 @@ on its surface, in both modes.
 - **Spacing scale.** Use Tailwind's spacing steps; compose rhythm from a small
   set (e.g. 2 / 3 / 4 / 6 / 8). Generous, consistent negative space is the
   cheapest way to look considered. Density is intentional, never accidental.
-- **Radius scale.** `--radius-sm` `0.25rem` · `md` `0.375` · `lg` `0.5` · `xl`
-  `0.75`. Controls and inputs sit around `md`/`lg`; cards and popovers at `lg`.
+- **Radius scale.** `xs` 6px · `sm` 10 · `md` 12 · `lg` 16 · `xl` 20 · `2xl` 24 ·
+  `3xl` 28 · `4xl` 32 (`src/index.css`, at the default Corner radius). Inputs and
+  buttons `md`/`lg`, popovers `lg`, cards `xl` or `2xl` as the prototype draws each
+  one, dialogs `2xl`, bottom-sheet tops `3xl`. Which step an element takes comes
+  from the prototype, element by element — the map is in
+  `agent-os/skills/fe-design-ditto/SKILL.md` → Corner radius.
   The whole scale derives from one base, so a theme can go sharp or soft in one
   move while keeping the _relationship_ between elements.
 - **Surfaces & elevation.** Depth is communicated with `card`/`popover` surfaces,

@@ -222,7 +222,7 @@ export function ContactPage() {
           event.preventDefault();
           if (event.currentTarget instanceof HTMLElement) event.currentTarget.focus();
         }}
-        className="sm:max-w-115 md:inset-y-4 md:end-4 md:h-auto md:w-[calc(100%-2rem)] md:overflow-hidden md:rounded-3xl md:border"
+        className="sm:max-w-115 md:inset-y-4 md:end-4 md:h-auto md:w-[calc(100%-2rem)] md:overflow-hidden md:rounded-2xl md:border"
       >
         {/* A hairline under the header on both frames (prototype `data-fw-dethead`). */}
         <ResponsiveDrawerHeader className="border-border border-b">

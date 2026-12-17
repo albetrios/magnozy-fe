@@ -31,7 +31,7 @@ export function OtherBrowserConnect() {
     <div
       data-testid={CALLBACK_TEST_IDS.otherBrowser}
       data-slot="card"
-      className="bg-card animate-rise w-full max-w-110 rounded-3xl border px-6 pt-7 pb-6 text-center shadow-(--elevation-dialog)"
+      className="bg-card animate-rise w-full max-w-110 rounded-2xl border px-6 pt-7 pb-6 text-center shadow-(--elevation-dialog)"
     >
       <span
         aria-hidden="true"

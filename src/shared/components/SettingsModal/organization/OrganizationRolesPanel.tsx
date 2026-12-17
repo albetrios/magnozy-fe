@@ -138,7 +138,7 @@ export function OrganizationRolesPanel() {
                 onClick={() => setPicked(key)}
                 data-testid={`roles-card-${key}`}
                 className={cn(
-                  'flex flex-col items-start overflow-hidden rounded-2xl border-[1.5px] p-3 text-start transition-colors',
+                  'flex flex-col items-start overflow-hidden rounded-lg border-[1.5px] p-3 text-start transition-colors',
                   on
                     ? cn(
                         'border-foreground bg-foreground text-background',

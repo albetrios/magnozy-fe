@@ -12,13 +12,13 @@ import { Skeleton } from '@/shared/components/ui/skeleton.tsx';
 const BAR_WIDTHS = ['w-[64%]', 'w-[48%]', 'w-[60%]'] as const;
 
 /**
- * What a skeleton stands in for: a text run becomes a 0.72em `rounded-md` bar,
- * an input a 36px `rounded-lg` bar. An avatar stays a round 32px
+ * What a skeleton stands in for: a text run becomes a 0.72em `rounded-xs` bar (the prototype skeleton: 8px),
+ * an input a 36px `rounded-md` bar. An avatar stays a round 32px
  * disc — drawn beside the `<Skeleton>` below, whose slot the Sharp shape squares.
  */
 const SHAPES = {
-  text: 'h-[0.72em] rounded-md',
-  field: 'h-9 w-full rounded-lg',
+  text: 'h-[0.72em] rounded-xs',
+  field: 'h-9 w-full rounded-md',
 } as const;
 
 /** The shimmer's stagger: rows sweep 0 / 90 / 180ms apart, cycled (`skeleton-sheen.css`). */
