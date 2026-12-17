@@ -47,11 +47,10 @@ export function HelloButtonRow({
         data-testid={`builder-hello-button-${index}`}
         className="bg-background min-h-10 min-w-0 flex-[1_1_9.375rem] text-center font-bold max-md:col-span-2 max-md:row-start-1"
       />
-      <div
-        role="group"
+      <fieldset
         data-slot="card"
         aria-label={t(KEYS.hello.action)}
-        className="bg-card flex flex-none gap-0.5 rounded-md border-[1.5px] p-1 max-md:col-start-1 max-md:row-start-2"
+        className="bg-card m-0 flex min-w-0 flex-none gap-0.5 rounded-md border-[1.5px] p-1 max-md:col-start-1 max-md:row-start-2"
       >
         {ACTIONS.map((action) => {
           const Icon = action === 'next' ? ArrowRight : LinkIcon;
@@ -76,7 +75,7 @@ export function HelloButtonRow({
             </button>
           );
         })}
-      </div>
+      </fieldset>
       {button.action === 'link' ? (
         <Input
           type="url"

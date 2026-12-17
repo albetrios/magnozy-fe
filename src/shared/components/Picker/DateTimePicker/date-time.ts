@@ -4,5 +4,8 @@ export function splitDateTime(value: string): {
   time: string | null;
 } {
   const [date, time] = value.split('T');
-  return { date: date || null, time: time ? time.slice(0, 5) : null };
+  return {
+    date: date === undefined || date === '' ? null : date,
+    time: time ? time.slice(0, 5) : null,
+  };
 }
