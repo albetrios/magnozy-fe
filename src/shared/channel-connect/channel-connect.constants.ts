@@ -60,6 +60,10 @@ export const CONNECT_KEYS = {
     leadMore: 'intro.leadMore',
     boxTitleMore: 'intro.boxTitleMore',
     count: 'intro.count',
+    titleFirst: 'intro.titleFirst',
+    leadFirst: 'intro.leadFirst',
+    boxTitleFirst: 'intro.boxTitleFirst',
+    countNone: 'intro.countNone',
   },
   summary: {
     connectedTo: 'summary.connectedTo',

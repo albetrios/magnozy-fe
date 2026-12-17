@@ -20,7 +20,11 @@
     "boxTitleMore": "Share more accounts from Meta",
     "count_one": "{{count}} account connected · no limit on your plan",
     "count_many": "{{count}} accounts connected · no limit on your plan",
-    "count_other": "{{count}} accounts connected · no limit on your plan"
+    "count_other": "{{count}} accounts connected · no limit on your plan",
+    "titleFirst": "Connect your first Instagram account",
+    "leadFirst": "Connect the Instagram accounts you want {{productWordmark}} to answer for. It takes about a minute.",
+    "boxTitleFirst": "Share accounts from Meta",
+    "countNone": "No accounts connected yet"
   },
   "grant": {
     "kicker": "Back from Instagram",

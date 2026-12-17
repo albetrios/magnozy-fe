@@ -20,7 +20,11 @@ import { InstagramGlyph, Plus } from '@/shared/icons/index.ts';
  */
 export interface IntroStageProps {
   going: boolean;
-  /** Accounts already in the workspace — the count line under the different-login link. */
+  /**
+   * Live accounts already in the workspace — the copy and the count line under the
+   * different-login link. Left out while the account list loads: today's add-another copy
+   * shows, with no count line.
+   */
   connectedCount?: number;
   onStart: () => void;
   onDifferentLogin: () => void;
@@ -30,23 +34,27 @@ export interface IntroStageProps {
  * Intro (connect-instagram.md › Intro stage): the white Instagram tile beside the kicker,
  * title and lead; a box with the plus tile, its line and the butter "Continue to Meta"
  * (spinner while leaving); then the different-login link, the account count, and the note.
- * The sheet is always "Add another Instagram account" (first connect is onboarding's own
- * step), so its heading, lead and box all speak the add-another copy (H:6744).
+ * A workspace with no live account yet reads the first-account copy (title, the spec's
+ * first-time lead and box title, "No accounts connected yet" — Lane 2 bug #1, D5); with one
+ * or more it reads the add-another copy and "N accounts connected · no limit on your plan"
+ * (H:6744; no plan caps accounts, D4). While the count is unknown the add-another copy shows
+ * without a count line (D7).
  */
 export function IntroStage({
   going,
-  connectedCount = 0,
+  connectedCount,
   onStart,
   onDifferentLogin,
 }: IntroStageProps) {
   const { t } = useTranslation(CONNECT_NS);
+  const first = connectedCount === 0;
   return (
     <div className="flex flex-col gap-4" data-testid={IDS.stage('intro')}>
       <StageHeader
         layout="row"
         kicker={t(KEYS.intro.kicker)}
-        title={t(KEYS.intro.title)}
-        lead={t(KEYS.intro.leadMore)}
+        title={t(first ? KEYS.intro.titleFirst : KEYS.intro.title)}
+        lead={t(first ? KEYS.intro.leadFirst : KEYS.intro.leadMore)}
         icon={<InstagramGlyph className="text-mark-instagram" />}
         tint="bg-card border-hard border-[1.5px] [&_svg]:size-7.5"
       />
@@ -63,7 +71,7 @@ export function IntroStage({
           </span>
           <div className="min-w-0">
             <p className="text-[0.96875rem] leading-[1.3] font-extrabold">
-              {t(KEYS.intro.boxTitleMore)}
+              {t(first ? KEYS.intro.boxTitleFirst : KEYS.intro.boxTitleMore)}
             </p>
             <p className="text-muted-foreground mt-0.75 text-[0.84375rem] leading-[1.45]">
               {t(KEYS.intro.boxLine)}
@@ -105,9 +113,13 @@ export function IntroStage({
         >
           {t(KEYS.intro.differentLogin)}
         </button>
-        <p className="text-muted-foreground font-mono text-[0.71875rem]">
-          {t(KEYS.intro.count, { count: connectedCount })}
-        </p>
+        {connectedCount === undefined ? null : (
+          <p className="text-muted-foreground font-mono text-[0.71875rem]">
+            {first
+              ? t(KEYS.intro.countNone)
+              : t(KEYS.intro.count, { count: connectedCount })}
+          </p>
+        )}
       </div>
       <p className="text-muted-foreground text-center text-[0.78125rem]">
         {t(KEYS.intro.note)}
