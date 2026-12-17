@@ -115,7 +115,7 @@ const STORED_FILE_FALLBACK = 'https://*.amazonaws.com';
  * is served from `scontent-*.cdninstagram.com` or `scontent.*.fbcdn.net`. Images only — no
  * script, frame or connect source is widened.
  */
-export const INSTAGRAM_MEDIA_IMG_SRC = [
+const INSTAGRAM_MEDIA_IMG_SRC = [
   'https://*.cdninstagram.com',
   'https://*.fbcdn.net',
 ] as const;
