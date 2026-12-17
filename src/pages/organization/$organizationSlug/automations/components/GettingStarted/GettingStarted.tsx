@@ -38,7 +38,7 @@ export function GettingStarted({ done, onStep, onTour, onHide }: GettingStartedP
       data-testid={IDS.gettingStarted}
       aria-labelledby={IDS.gettingStarted}
       data-slot="card"
-      className="bg-card border-foreground/80 mb-4 flex flex-col gap-3.5 rounded-3xl border-[1.5px] p-4"
+      className="bg-card border-foreground/80 mb-4 flex flex-col gap-3.5 rounded-2xl border-[1.5px] p-4"
     >
       {/* On a phone "Show me around" drops to its own full-width row under the title. */}
       <div className="flex flex-wrap items-center gap-3">

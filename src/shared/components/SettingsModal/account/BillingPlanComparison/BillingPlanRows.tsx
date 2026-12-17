@@ -108,7 +108,7 @@ function PlanRow({
     <li
       data-slot="card"
       className={cn(
-        'bg-card flex flex-wrap items-center gap-x-5.5 gap-y-4 rounded-3xl border-[1.5px] px-5.5 py-5 max-md:rounded-2xl max-md:px-4 max-md:py-3',
+        'bg-card flex flex-wrap items-center gap-x-5.5 gap-y-4 rounded-xl border-[1.5px] px-5.5 py-5 max-md:rounded-2xl max-md:px-4 max-md:py-3',
         isCurrent ? 'border-foreground' : 'border-border',
       )}
       data-testid={`billing-plan-row-${plan.id}`}
@@ -117,7 +117,7 @@ function PlanRow({
       <span
         aria-hidden="true"
         className={cn(
-          'inline-flex size-14 shrink-0 items-center justify-center rounded-2xl max-md:size-10.5 max-md:rounded-xl',
+          'inline-flex size-14 shrink-0 items-center justify-center rounded-md max-md:size-10.5 max-md:rounded-md',
           rank % 2 === 0 ? '-rotate-5' : 'rotate-4',
           settingsTileTone(sticker.tone),
         )}
@@ -181,7 +181,7 @@ function PlanRow({
               onClick={() => onPick(plan, option)}
               data-testid={`billing-plan-option-${plan.id}-${option.cycle}`}
               className={cn(
-                'focus-visible:outline-primary flex min-h-16.5 min-w-41 flex-col items-start justify-center rounded-2xl border px-4 py-2 text-start transition-[border-color,background-color] duration-150 focus-visible:outline-2 focus-visible:outline-offset-2 disabled:cursor-default max-md:min-h-13 max-md:min-w-0 max-md:flex-[1_1_8.125rem]',
+                'focus-visible:outline-primary flex min-h-16.5 min-w-41 flex-col items-start justify-center rounded-lg border px-4 py-2 text-start transition-[border-color,background-color] duration-150 focus-visible:outline-2 focus-visible:outline-offset-2 disabled:cursor-default max-md:min-h-13 max-md:min-w-0 max-md:flex-[1_1_8.125rem]',
                 selected
                   ? // The design's current price: lilac fill, purple edge and ink.
                     'border-accent-foreground bg-accent text-accent-foreground cursor-default'

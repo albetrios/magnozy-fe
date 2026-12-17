@@ -301,7 +301,7 @@ describe('ConsentBanner', () => {
       const card = screen.getByTestId('consent-banner');
       expect(card).toHaveAttribute('data-slot', 'surface');
       expect(card).toHaveAttribute('data-floating');
-      expect(cardClasses()).toContain('rounded-3xl');
+      expect(cardClasses()).toContain('rounded-2xl');
       expect(cardClasses().filter((c) => c.includes('shadow'))).toEqual([]);
     });
 

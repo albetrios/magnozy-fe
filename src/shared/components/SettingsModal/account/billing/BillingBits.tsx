@@ -43,7 +43,7 @@ export function BillingDmsHero() {
   if (!data) return null;
   return (
     <section
-      className="bg-foreground to-tone-lavender-dot/45 text-background relative flex flex-wrap items-center gap-x-8 gap-y-2 overflow-hidden rounded-3xl bg-linear-to-r from-transparent from-35% px-7 py-5 max-md:rounded-2xl max-md:bg-linear-to-br max-md:px-4 max-md:py-4"
+      className="bg-foreground to-tone-lavender-dot/45 text-background relative flex flex-wrap items-center gap-x-8 gap-y-2 overflow-hidden rounded-xl bg-linear-to-r from-transparent from-35% px-7 py-5 max-md:rounded-xl max-md:bg-linear-to-br max-md:px-4 max-md:py-4"
       data-testid="billing-dms-hero"
     >
       <div>
@@ -217,7 +217,7 @@ export function BillingEmpty({
 }) {
   return (
     <div
-      className="text-muted-foreground flex items-center gap-3.5 rounded-2xl border-[1.5px] border-dashed p-5"
+      className="text-muted-foreground flex items-center gap-3.5 rounded-xl border-[1.5px] border-dashed p-5"
       data-testid={testId}
     >
       {icon ? (

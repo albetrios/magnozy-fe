@@ -129,7 +129,7 @@ export function BillingInvoicesTable({ enabled = true }: { enabled?: boolean }) 
             invoices.length > 0 ? (
               <ul
                 data-slot="card"
-                className="bg-card divide-y rounded-2xl border"
+                className="bg-card divide-y rounded-xl border"
                 data-testid="billing-invoices-table"
               >
                 {[...invoices]

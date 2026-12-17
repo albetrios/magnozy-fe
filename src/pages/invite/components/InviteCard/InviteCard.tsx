@@ -298,7 +298,7 @@ export function InviteCard({
       data-view={view}
       data-testid={ACCEPT_INVITE_TEST_IDS.card}
       aria-live="polite"
-      className="bg-card border-border animate-rise flex w-full max-w-110 flex-col items-center rounded-4xl border px-7 pt-8 pb-7 text-center [--elevation-card:var(--elevation-panel)]"
+      className="bg-card border-border animate-rise flex w-full max-w-110 flex-col items-center rounded-2xl border px-7 pt-8 pb-7 text-center [--elevation-card:var(--elevation-panel)]"
     >
       {content}
     </div>

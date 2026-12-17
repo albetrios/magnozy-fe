@@ -60,7 +60,7 @@ export function ListSkeleton({ label }: { label: string }) {
         <div
           key={row.name}
           data-slot="card"
-          className="bg-card flex flex-col gap-4 rounded-3xl border p-4"
+          className="bg-card flex flex-col gap-4 rounded-2xl border p-4"
         >
           <div className="flex items-center gap-3">
             <Bar className="size-11 rounded-lg" />
@@ -103,7 +103,7 @@ export function ListEmpty({ variant, title, body, action }: ListEmptyProps) {
     <div
       data-testid={IDS.empty}
       data-slot="card"
-      className="bg-card flex min-h-80 flex-col items-center justify-center gap-2 rounded-3xl border border-dashed px-6 py-14 text-center"
+      className="bg-card flex min-h-80 flex-col items-center justify-center gap-2 rounded-2xl border border-dashed px-6 py-14 text-center"
     >
       <span
         aria-hidden

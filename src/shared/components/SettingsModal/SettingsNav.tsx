@@ -130,7 +130,7 @@ export function SettingsNav({
           onClick={onClose}
           aria-label={t(SETTINGS_KEYS.frame.close)}
           data-testid="settings-list-close"
-          className="text-foreground size-11 rounded-lg max-md:-me-1 min-[56.25rem]:hidden"
+          className="text-foreground size-11 rounded-md max-md:-me-1 min-[56.25rem]:hidden"
         >
           <X className="size-6" aria-hidden />
         </Button>
@@ -152,7 +152,7 @@ export function SettingsNav({
             className={cn(
               'border-border bg-card text-foreground placeholder:text-muted-foreground focus-visible:border-primary w-full rounded-md border ps-9 pe-3 text-sm outline-none',
               'min-[56.25rem]:min-h-10',
-              'max-[56.25rem]:min-h-12 max-[56.25rem]:rounded-lg max-md:text-base',
+              'max-[56.25rem]:min-h-12 max-[56.25rem]:rounded-md max-md:text-base',
             )}
           />
         </div>
@@ -198,7 +198,7 @@ export function SettingsNav({
             <ul
               className={cn(
                 'flex flex-col gap-px',
-                'max-md:border-border max-md:bg-card max-md:gap-0 max-md:overflow-hidden max-md:rounded-2xl max-md:border',
+                'max-md:border-border max-md:bg-card max-md:gap-0 max-md:overflow-hidden max-md:rounded-xl max-md:border',
               )}
             >
               {group.items.map((item) => {

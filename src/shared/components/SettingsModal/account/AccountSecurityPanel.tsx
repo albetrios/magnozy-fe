@@ -664,7 +664,7 @@ function RecoveryCodesDialog({
       <ResponsiveDialogContent
         role="alertdialog"
         data-testid="mfa-recovery-dialog"
-        className="sm:max-w-112.5 sm:rounded-3xl sm:p-7 [&>[data-slot=dialog-close]]:hidden"
+        className="sm:max-w-112.5 sm:p-7 [&>[data-slot=dialog-close]]:hidden"
         onEscapeKeyDown={(event) => event.preventDefault()}
         onInteractOutside={(event) => event.preventDefault()}
       >

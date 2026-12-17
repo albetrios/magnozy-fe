@@ -30,7 +30,7 @@ describe('SkeletonRows', () => {
       'bg-muted-strong',
       'animate-none',
       'h-[0.72em]',
-      'rounded-md',
+      'rounded-xs',
     );
     expect(bar).not.toHaveClass('animate-pulse');
   });
@@ -99,12 +99,12 @@ describe('SkeletonBar', () => {
     expect(container.firstChild).toHaveAttribute('data-sweep', '1');
   });
 
-  it('turns an input into a 36px rounded-lg bar', () => {
+  it('turns an input into a 36px rounded-md bar (the input radius)', () => {
     const { container } = render(<SkeletonBar shape="field" />);
     expect(container.firstChild).toHaveClass(
       'h-9',
       'w-full',
-      'rounded-lg',
+      'rounded-md',
       'bg-muted-strong',
     );
   });

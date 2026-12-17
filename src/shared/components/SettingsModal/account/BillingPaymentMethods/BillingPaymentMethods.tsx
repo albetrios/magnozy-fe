@@ -73,7 +73,7 @@ function PaymentMethodRow({
   return (
     <li
       data-slot="card"
-      className="bg-card flex flex-wrap items-center gap-x-4 gap-y-3 rounded-2xl border px-6 py-4 max-md:px-3 max-md:py-2"
+      className="bg-card flex flex-wrap items-center gap-x-4 gap-y-3 rounded-xl border px-6 py-4 max-md:px-3 max-md:py-2"
       data-testid={`billing-payment-method-${method.id}`}
     >
       <span
