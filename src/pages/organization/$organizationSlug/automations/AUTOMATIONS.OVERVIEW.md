@@ -21,9 +21,23 @@ rows. Iteration `launch-2026-12-12-ntwn`, ledger row L24.
 `GET /app/automations?channel_account_id=` (all pages; status, health and search filter on the
 client so the counts stay exact), `GET /app/health/problems?state=open`,
 `GET /app/social/channel-accounts?channel=instagram`. Writes: go-live, pause (keep / cancel),
-delete + Undo (restore, 7s), duplicate, failed-messages retry.
+delete + Undo (restore, 7s), duplicate, failed-messages retry, and "Answer missed comments".
+
+**Answer missed comments** (row ⋯ menu, live `comment` / `ad_comment` automations only —
+`canAnswerMissedComments`): magnozy-be reads the last 1–7 days (7 by default, Instagram's
+messaging window) of comments on the automation's posts again and sends the opening DM to each
+matching commenter it has not answered yet, once per person — comments left before it went live
+included. The list rows carry no `open_backfill`, so the action first reads
+`GET /app/automations/{id}` and, when a read is already queued or reading (going live queues a
+7-day one itself), toasts that a check is running instead of opening the confirm. The confirm
+(`StatusConfirm`, kind `answerMissed`) picks the days and posts
+`POST /app/automations/{id}/backfills` with an `X-Idempotency-Key`; each refusal
+(`plan_lacks_feature`, `channel_lacks_feature`, `permission_not_granted`, `automation_not_live`,
+`automation_backfill_not_supported`, `automation_backfill_in_progress`) toasts in the list's own
+words (`toast.backfillRefused.*`).
 
 ## Access
 
-Every member reads. Create / update / delete follow `automation:*`; a viewer's write attempt
+Every member reads. Create / update / delete follow `automation:*` ("Answer missed comments"
+needs `automation:update`); a viewer's write attempt
 toasts "Viewers can look at automations…". Connect needs `channel-account:manage`.

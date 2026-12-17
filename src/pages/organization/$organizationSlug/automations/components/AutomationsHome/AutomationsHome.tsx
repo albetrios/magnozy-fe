@@ -214,6 +214,7 @@ export function AutomationsHome({ account, base, access }: AutomationsHomeProps)
                 onOpen={() => openRow(row)}
                 onToggle={() => void rowActions.askToggle(row)}
                 onDuplicate={() => rowActions.duplicate(row)}
+                onAnswerMissed={() => void rowActions.askAnswerMissed(row)}
                 onDelete={() => rowActions.askDelete(row)}
               />
             </li>
@@ -237,6 +238,8 @@ export function AutomationsHome({ account, base, access }: AutomationsHomeProps)
         pending={rowActions.pending}
         keepFollowUps={rowActions.keepFollowUps}
         onKeepFollowUps={rowActions.setKeepFollowUps}
+        answerMissedDays={rowActions.answerMissedDays}
+        onAnswerMissedDays={rowActions.setAnswerMissedDays}
         onClose={rowActions.close}
         onConfirm={rowActions.confirm}
       />

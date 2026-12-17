@@ -241,3 +241,85 @@ export function toOnboardingChecklist(
     firstBroadcastSent: row.first_broadcast_sent,
   };
 }
+
+/**
+ * The ways to start whose past comments magnozy-be can read again (`POST …/backfills`):
+ * a post's comments and an ad's comments — never a Live's (`live_comment`).
+ */
+export const BACKFILL_TRIGGER_TYPES = [
+  'comment',
+  'ad_comment',
+] as const satisfies readonly TriggerType[];
+
+/** A past-comments read's state (magnozy-be `AUTOMATION_BACKFILL_STATUSES`). */
+const BACKFILL_STATUSES = ['queued', 'reading', 'done', 'failed'] as const;
+
+type ApiAutomationBackfill = NonNullable<
+  ApiData<'/app/automations/{automation_id}/backfills', 'post'>
+>;
+
+/** One past-comments read (`POST /app/automations/{id}/backfills`, the automation's `open_backfill`). */
+export const automationBackfillWire = wireSchema<ApiAutomationBackfill>()(
+  z.object({
+    id: z.string(),
+    days: z.number(),
+    status: z.enum(BACKFILL_STATUSES),
+    posts_read: z.number(),
+    found: z.number(),
+    matched: z.number(),
+    queued_count: z.number(),
+    fail_reason: z.enum(['meta_error', 'plan_feature_off']).nullable(),
+    requested_by_user_id: z.string().nullable(),
+    started_at: isoDateString.nullable(),
+    done_at: isoDateString.nullable(),
+    created_at: isoDateString,
+  }),
+);
+
+/** A past-comments read as the list uses it. */
+export interface AutomationBackfill {
+  id: string;
+  days: number;
+  status: (typeof BACKFILL_STATUSES)[number];
+  /** Posts read, comments found, comments that matched, and opening DMs queued. */
+  postsRead: number;
+  found: number;
+  matched: number;
+  queuedCount: number;
+  failReason: 'meta_error' | 'plan_feature_off' | null;
+  /** `true` for the read magnozy-be queues itself on go-live (no user asked for it). */
+  automatic: boolean;
+  startedAt: string | null;
+  doneAt: string | null;
+  createdAt: string;
+}
+
+/** Maps a past-comments read from the wire shape. */
+export function toAutomationBackfill(
+  row: z.output<typeof automationBackfillWire>,
+): AutomationBackfill {
+  return {
+    id: row.id,
+    days: row.days,
+    status: row.status,
+    postsRead: row.posts_read,
+    found: row.found,
+    matched: row.matched,
+    queuedCount: row.queued_count,
+    failReason: row.fail_reason,
+    automatic: row.requested_by_user_id === null,
+    startedAt: row.started_at,
+    doneAt: row.done_at,
+    createdAt: row.created_at,
+  };
+}
+
+type ApiAutomation = NonNullable<ApiData<'/app/automations/{automation_id}', 'get'>>;
+
+/**
+ * The automation's open past-comments read (`GET /app/automations/{id}` › `open_backfill`): the
+ * list rows do not carry it. Optional until that field is live everywhere.
+ */
+export const automationOpenBackfillWire = wireSchema<ApiAutomation>()(
+  z.object({ open_backfill: automationBackfillWire.nullable().optional() }),
+);

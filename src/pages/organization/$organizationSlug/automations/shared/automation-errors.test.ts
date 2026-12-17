@@ -3,6 +3,8 @@ import { describe, expect, it } from 'vitest';
 import { HttpError } from '@/shared/errors/HttpError.ts';
 
 import {
+  BACKFILL_REFUSALS,
+  backfillRefusalOf,
   PLAN_LACKS_FEATURE,
   readinessProblems,
   recentlyChangedSeconds,
@@ -56,5 +58,16 @@ describe('automation errors', () => {
         code: 'plan_lacks_feature',
       },
     ]);
+  });
+});
+
+describe('backfillRefusalOf', () => {
+  it.each(BACKFILL_REFUSALS)('reads %s', (reason) => {
+    expect(backfillRefusalOf(refusal({ error: { reason } }))).toBe(reason);
+  });
+
+  it('answers null for any other error', () => {
+    expect(backfillRefusalOf(refusal({ error: { reason: 'other' } }))).toBeNull();
+    expect(backfillRefusalOf(new Error('offline'))).toBeNull();
   });
 });
