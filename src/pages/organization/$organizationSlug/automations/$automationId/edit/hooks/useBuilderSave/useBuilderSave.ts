@@ -3,21 +3,63 @@ import { useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
 import { notifyError } from '@/shared/errors/errorHandler.ts';
-import { isHttpError } from '@/shared/errors/HttpError.ts';
+import { apiErrorReasonOf, isHttpError } from '@/shared/errors/HttpError.ts';
 import { notify } from '@/shared/notify/index.ts';
+import { useAuthStore } from '@/shared/store/useAuthStore/index.ts';
 
 import { automationKeys } from '../../../../shared/automation-api.ts';
-import { createAutomation, updateAutomation } from '../../edit.api.ts';
+import { createAutomation, getAutomation, updateAutomation } from '../../edit.api.ts';
 import { BUILDER_KEYS as KEYS, BUILDER_NS } from '../../edit.constants.ts';
 import type { AutomationDetail, BuilderValues } from '../../edit.contracts.ts';
 import { toWriteBody } from '../../edit.mapping.ts';
 
 /** Pure: whether a write failed because someone else saved first (`409 record_changed`). */
 export function isRecordChanged(error: unknown): boolean {
-  if (!isHttpError(error) || error.status !== 409) return false;
-  const body = error.data as { error?: { reason?: unknown } } | undefined;
-  return body?.error?.reason === 'record_changed';
+  return (
+    isHttpError(error) &&
+    error.status === 409 &&
+    apiErrorReasonOf(error) === 'record_changed'
+  );
 }
+
+/**
+ * Pure: whether a write got no HTTP answer at all — the connection dropped or the request timed
+ * out after the fetch client's own retries (its status 0). The server may have saved it anyway.
+ */
+export function gotNoAnswer(error: unknown): boolean {
+  return isHttpError(error) && error.status === 0;
+}
+
+/**
+ * Whose save a `409 record_changed` met: this tab's own save whose answer was lost, the same
+ * person's save in another tab or device, or someone else's.
+ */
+export type ConflictKind = 'ownLostSave' | 'ownElsewhere' | 'someoneElse';
+
+/**
+ * Pure: whose save the newer version is. It is this tab's own lost save only when the signed-in
+ * person saved it last **and** this tab sent a save that got no answer from the version it
+ * still holds; the same person without such a save saved it elsewhere.
+ */
+export function conflictKindOf({
+  updatedByUserId,
+  signedInUserId,
+  hadUnansweredSave,
+}: {
+  updatedByUserId: string | null;
+  signedInUserId: string | null;
+  hadUnansweredSave: boolean;
+}): ConflictKind {
+  if (signedInUserId === null || updatedByUserId !== signedInUserId) return 'someoneElse';
+  return hadUnansweredSave ? 'ownLostSave' : 'ownElsewhere';
+}
+
+/**
+ * The saves this tab sent that got no answer: automation id → the `updated_at` the save was sent
+ * with. Module scope, so it is one per browser tab and outlives one opening of the builder; the
+ * automation's next successful save clears it.
+ */
+const unansweredSaves = new Map<string, string>();
 
 /** Pure: the toast after a save, by the automation's status. */
 export function savedToastKey(status: AutomationDetail['status']): string {
@@ -43,8 +85,15 @@ export interface BuilderSaveOptions {
 /**
  * The builder's Save (L26). A fresh draft's first Save creates it (`POST`, one idempotency key
  * per draft, so a retried click never makes two); later Saves `PATCH` with
- * `expected_updated_at`. A name is needed to save; someone else's newer save answers the
- * conflict toast.
+ * `expected_updated_at`. A name is needed to save.
+ *
+ * @remarks
+ * A `409 record_changed` re-reads the automation and says whose save is newer (#15): this tab's
+ * own save whose answer was lost (it got no answer from the version the tab holds, and the
+ * signed-in person saved last) is saved over once with the fresh `updated_at`, so the person
+ * sees their save go through; the same person's save elsewhere says so; anyone else's keeps the
+ * conflict toast. Never more than one automatic re-save per Save, and nobody else's work, nor
+ * the person's other tab, is overwritten.
  */
 export function useBuilderSave({
   detail,
@@ -55,6 +104,66 @@ export function useBuilderSave({
   const queryClient = useQueryClient();
   const draftKey = useRef(crypto.randomUUID());
   const [saving, setSaving] = useState(false);
+
+  /** Create the draft, or update `base` from the version it holds. */
+  const write = (values: BuilderValues, base: AutomationDetail | null) => {
+    const body = toWriteBody(values, base?.steps ?? {});
+    return base
+      ? updateAutomation(base.id, body, base.updatedAt)
+      : createAutomation(channelAccountId ?? '', body, draftKey.current);
+  };
+
+  const finish = (saved: AutomationDetail, quiet: boolean) => {
+    unansweredSaves.delete(saved.id);
+    queryClient.setQueryData(automationKeys.one(saved.id), saved);
+    void queryClient.invalidateQueries({ queryKey: [...automationKeys.all, 'list'] });
+    if (!quiet) notify.success(t(savedToastKey(saved.status)));
+    onSaved(saved, detail === null, quiet);
+    return saved;
+  };
+
+  /** A failed write: remembered when it got no answer, then told to the person. */
+  const report = (error: unknown, base: AutomationDetail | null) => {
+    if (base && gotNoAnswer(error)) unansweredSaves.set(base.id, base.updatedAt);
+    if (isRecordChanged(error)) notify.error(t(KEYS.toast.conflict));
+    else notifyError(error);
+  };
+
+  /**
+   * A `409 record_changed` on `base`: read the automation again and act on whose save it was.
+   * The one automatic re-save goes through `report` on failure, never back here.
+   */
+  const resolveConflict = async (
+    values: BuilderValues,
+    base: AutomationDetail,
+    quiet: boolean,
+  ): Promise<AutomationDetail | null> => {
+    let fresh: AutomationDetail;
+    try {
+      fresh = await getAutomation(base.id);
+    } catch {
+      notify.error(t(KEYS.toast.conflict));
+      return null;
+    }
+    const kind = conflictKindOf({
+      updatedByUserId: fresh.updatedByUserId,
+      signedInUserId: useAuthStore.getState().user?.id ?? null,
+      hadUnansweredSave: unansweredSaves.get(base.id) === base.updatedAt,
+    });
+    if (kind !== 'ownLostSave') {
+      notify.error(
+        t(kind === 'ownElsewhere' ? KEYS.toast.conflictOwn : KEYS.toast.conflict),
+      );
+      return null;
+    }
+    queryClient.setQueryData(automationKeys.one(fresh.id), fresh);
+    try {
+      return finish(await write(values, fresh), quiet);
+    } catch (error) {
+      report(error, fresh);
+      return null;
+    }
+  };
 
   const save = async (
     values: BuilderValues,
@@ -67,18 +176,12 @@ export function useBuilderSave({
     if (saving) return null;
     setSaving(true);
     try {
-      const body = toWriteBody(values, detail?.steps ?? {});
-      const saved = detail
-        ? await updateAutomation(detail.id, body, detail.updatedAt)
-        : await createAutomation(channelAccountId ?? '', body, draftKey.current);
-      queryClient.setQueryData(automationKeys.one(saved.id), saved);
-      void queryClient.invalidateQueries({ queryKey: [...automationKeys.all, 'list'] });
-      if (!quiet) notify.success(t(savedToastKey(saved.status)));
-      onSaved(saved, detail === null, quiet);
-      return saved;
+      return finish(await write(values, detail), quiet);
     } catch (error) {
-      if (isRecordChanged(error)) notify.error(t(KEYS.toast.conflict));
-      else notifyError(error);
+      if (detail && isRecordChanged(error)) {
+        return await resolveConflict(values, detail, quiet);
+      }
+      report(error, detail);
       return null;
     } finally {
       setSaving(false);

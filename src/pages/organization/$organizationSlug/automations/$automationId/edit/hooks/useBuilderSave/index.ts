@@ -1,5 +1,8 @@
 export {
   type BuilderSaveOptions,
+  type ConflictKind,
+  conflictKindOf,
+  gotNoAnswer,
   isRecordChanged,
   savedToastKey,
   useBuilderSave,

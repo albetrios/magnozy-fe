@@ -55,6 +55,7 @@
     "savedPaused": "Changes saved. It stays paused until you resume it.",
     "needName": "Name your automation to save it",
     "conflict": "Someone else changed this automation. Reload to see their changes",
+    "conflictOwn": "You saved this automation in another tab or device. Reload to see the latest.",
     "copyDiscarded": "Copy discarded",
     "viewer": "Viewers can look at automations and audience, but not change anything.",
     "duplicateWord": "That word is already in the list",

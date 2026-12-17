@@ -49,6 +49,7 @@ export const BUILDER_KEYS = {
     'savedPaused',
     'needName',
     'conflict',
+    'conflictOwn',
     'copyDiscarded',
     'viewer',
     'duplicateWord',

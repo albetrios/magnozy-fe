@@ -18,3 +18,6 @@ over the list (full screen below 768px) with the header, the jump rail of the tr
 - `edit.search.ts` — `start`, `copy`.
 - `edit.seed.ts` — the prefilled copy of a fresh draft.
 - `components/`, `hooks/` — the sheet, its sections and the save hook.
+- `hooks/useBuilderSave/` — Save. A `409 record_changed` reads the automation again and checks who
+  saved it last (`updated_by_user_id`): this tab's own save whose answer was lost is saved again
+  once; the same person in another tab or device, or someone else, gets its own toast.
