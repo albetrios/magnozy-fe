@@ -17,3 +17,11 @@ export function postMediaKindOf(
 export function isPlayable(media: Pick<PickableMedia, 'kind' | 'isVideo'>): boolean {
   return media.isVideo || media.kind === 'reel';
 }
+
+/**
+ * Pure: the post's shape as Instagram shows it — reels, stories and videos tall (9:16), photos
+ * and carousels portrait (4:5). Literal classes, so Tailwind sees each.
+ */
+export function postAspectClass(media: Pick<PickableMedia, 'kind' | 'isVideo'>): string {
+  return media.kind === 'story' || isPlayable(media) ? 'aspect-[9/16]' : 'aspect-[4/5]';
+}

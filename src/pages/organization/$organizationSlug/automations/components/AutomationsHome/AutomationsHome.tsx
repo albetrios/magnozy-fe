@@ -117,7 +117,9 @@ export function AutomationsHome({ account, base, access }: AutomationsHomeProps)
   const hero = heroNumbers(rows);
   const shown = filterRows(rows, search);
   const shownWindow = useShownWindow(shown.length, JSON.stringify(search));
-  const previews = useMediaPreviews(rows.some((row) => row.postId !== null));
+  const previews = useMediaPreviews(
+    rows.flatMap((row) => (row.postId === null ? [] : [row.postId])),
+  );
   const empty = emptyReason(rows.length, shown.length, search);
 
   const go = (href: string) => void navigate({ href });

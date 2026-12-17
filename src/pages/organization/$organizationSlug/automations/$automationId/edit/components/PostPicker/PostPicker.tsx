@@ -7,6 +7,7 @@ import { useLoadMoreSentinel } from '@/shared/hooks/useLoadMoreSentinel/index.ts
 import { Copy, ImageIcon, Play } from '@/shared/icons/index.ts';
 
 import type { MediaKind, PickableMedia } from '../../../../shared/account-media.ts';
+import { useIsScrolling } from '../../../../shared/hooks/useIsScrolling/index.ts';
 import {
   type MediaSource,
   usePickableMedia,
@@ -38,8 +39,9 @@ export interface PostPickerProps {
 
 /**
  * "Pick the post or reel" / "Pick the story": the picked one on top, a divider, then every
- * post newest first (the picked one marked there too), 20 at a time with more loaded as the
- * list nears its end. Each tile shows the real picture; hover, focus or (i) opens the full post.
+ * post newest first (the picked one marked there too), 20 at a time with the next page loaded
+ * two rows before the end. Each tile shows the real picture in the post's own shape, its kind
+ * and its date; resting the pointer (not scrolling past), focus or (i) opens the full post.
  */
 export function PostPicker({ value, onChange, source = 'media' }: PostPickerProps) {
   const { t } = useTranslation(BUILDER_NS);
@@ -47,8 +49,14 @@ export function PostPicker({ value, onChange, source = 'media' }: PostPickerProp
   const filterName = useId();
   const postName = useId();
   const sentinel = useRef<HTMLDivElement>(null);
+  const scroller = useRef<HTMLDivElement>(null);
   const list = usePickableMedia(source);
-  useLoadMoreSentinel(sentinel, list);
+  // The next page starts two rows before the end, so scrolling runs on to the bottom.
+  useLoadMoreSentinel(sentinel, list, {
+    rootRef: scroller,
+    rootMargin: '0px 0px 256px 0px',
+  });
+  const scrolling = useIsScrolling();
   const stories = source === 'stories';
   const shown = list.rows.filter((item) => filter === 'all' || item.kind === filter);
   const picked = pickedMedia(list.rows, value);
@@ -71,7 +79,7 @@ export function PostPicker({ value, onChange, source = 'media' }: PostPickerProp
           <p className="text-muted-foreground font-mono text-[0.6875rem] tracking-[.08em] uppercase">
             {t(KEYS.picker.selected)}
           </p>
-          <div className="grid grid-cols-[repeat(auto-fill,minmax(4rem,4.5rem))] gap-2 p-1.5">
+          <div className="flex flex-wrap items-start gap-2 p-1.5">
             <MediaTile
               media={picked}
               label={labelOf(picked)}
@@ -125,7 +133,8 @@ export function PostPicker({ value, onChange, source = 'media' }: PostPickerProp
       <div
         role="radiogroup"
         aria-label={t(stories ? KEYS.picker.pickStory : KEYS.where.pick)}
-        className="grid max-h-72 grid-cols-[repeat(auto-fill,minmax(4rem,4.5rem))] gap-2 overflow-y-auto p-1.5"
+        ref={scroller}
+        className="flex max-h-[26rem] flex-wrap content-start items-start gap-2 overflow-y-auto overscroll-contain p-1.5"
       >
         {shown.map((item, index) => (
           <MediaTile
@@ -136,12 +145,20 @@ export function PostPicker({ value, onChange, source = 'media' }: PostPickerProp
             picked={item.id === value}
             onPick={() => onChange(item.id)}
             testId={IDS.postTile(String(index + 1))}
+            scrolling={scrolling}
           />
         ))}
         {list.hasNextPage ? (
-          <div ref={sentinel} className="col-span-full flex justify-center py-2">
+          <div
+            ref={sentinel}
+            data-testid={IDS.postPickerMore}
+            className="text-muted-foreground flex min-h-10 basis-full items-center justify-center gap-2 py-2 text-[0.75rem]"
+          >
             {list.isFetchingNextPage ? (
-              <Spinner aria-label={t(KEYS.picker.loading)} />
+              <>
+                <Spinner aria-hidden />
+                {t(KEYS.picker.loading)}
+              </>
             ) : null}
           </div>
         ) : null}

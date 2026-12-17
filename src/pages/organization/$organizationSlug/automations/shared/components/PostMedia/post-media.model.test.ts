@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { isPlayable, postMediaKindOf } from './post-media.model.ts';
+import { isPlayable, postAspectClass, postMediaKindOf } from './post-media.model.ts';
 
 describe('postMediaKindOf', () => {
   it.each([
@@ -20,5 +20,15 @@ describe('isPlayable', () => {
     expect(isPlayable({ kind: 'photo', isVideo: true })).toBe(true);
     expect(isPlayable({ kind: 'photo', isVideo: false })).toBe(false);
     expect(isPlayable({ kind: 'carousel', isVideo: false })).toBe(false);
+  });
+});
+
+describe('postAspectClass', () => {
+  it('draws reels, stories and videos tall, photos and carousels 4:5', () => {
+    expect(postAspectClass({ kind: 'reel', isVideo: true })).toBe('aspect-[9/16]');
+    expect(postAspectClass({ kind: 'story', isVideo: false })).toBe('aspect-[9/16]');
+    expect(postAspectClass({ kind: 'photo', isVideo: true })).toBe('aspect-[9/16]');
+    expect(postAspectClass({ kind: 'photo', isVideo: false })).toBe('aspect-[4/5]');
+    expect(postAspectClass({ kind: 'carousel', isVideo: false })).toBe('aspect-[4/5]');
   });
 });

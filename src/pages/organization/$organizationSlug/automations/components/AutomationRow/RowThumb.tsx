@@ -12,9 +12,11 @@ import { AUTOMATIONS_TEST_IDS as IDS } from '../../automations.constants.ts';
 import type { PickableMedia } from '../../shared/account-media.ts';
 import {
   MediaKindBadge,
+  postAspectClass,
   postMediaKindOf,
   PostPlayer,
 } from '../../shared/components/PostMedia/index.ts';
+import { useIsScrolling } from '../../shared/hooks/useIsScrolling/index.ts';
 
 /** Props for {@link RowThumb}. */
 export interface RowThumbProps {
@@ -28,12 +30,14 @@ export interface RowThumbProps {
 
 /**
  * The row's thumbnail: the post's picture (its `thumbnail_url`) when it listens to one post,
- * else the way-to-start icon. Hovering the picture shows it large with its kind; its play
+ * else the way-to-start icon, shaped as the post (a reel tall). Resting the pointer on the picture
+ * (not scrolling past it) shows it large with its kind; its play
  * button opens a popover that plays the reel (or shows the photo) with "Open on Instagram".
  * It sits above the row's stretched "open" button.
  */
 export function RowThumb({ rowId, media, icon: Icon, toneClassName }: RowThumbProps) {
   const canHover = useCanHover();
+  const scrolling = useIsScrolling();
   const [failed, setFailed] = useState(false);
   const [hovered, setHovered] = useState(false);
   const [playing, setPlaying] = useState(false);
@@ -42,7 +46,8 @@ export function RowThumb({ rowId, media, icon: Icon, toneClassName }: RowThumbPr
   const tile = (
     <span
       className={cn(
-        'text-foreground relative flex size-11 -rotate-3 items-center justify-center overflow-hidden rounded-md',
+        'text-foreground relative flex h-11 -rotate-3 items-center justify-center overflow-hidden rounded-md',
+        picture && media ? postAspectClass(media) : 'w-11',
         toneClassName,
       )}
     >
@@ -79,8 +84,9 @@ export function RowThumb({ rowId, media, icon: Icon, toneClassName }: RowThumbPr
   return (
     <div className="relative z-10">
       <HoverCard
-        open={hovered && !playing}
-        onOpenChange={setHovered}
+        // A scroll hides the preview at once; a new one opens only once the pointer rests.
+        open={hovered && !playing && !scrolling}
+        onOpenChange={(open) => setHovered(open && !scrolling)}
         openDelay={250}
         closeDelay={100}
       >
@@ -91,7 +97,10 @@ export function RowThumb({ rowId, media, icon: Icon, toneClassName }: RowThumbPr
             alt=""
             referrerPolicy="no-referrer"
             data-testid={IDS.rowPicturePreview(rowId)}
-            className="bg-muted aspect-square w-56 rounded-md object-cover"
+            className={cn(
+              'bg-muted h-72 rounded-md object-cover',
+              postAspectClass(media),
+            )}
           />
           <MediaKindBadge
             kind={postMediaKindOf(media)}

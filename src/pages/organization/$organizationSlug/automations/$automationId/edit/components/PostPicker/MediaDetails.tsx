@@ -1,11 +1,13 @@
 import { useTranslation } from 'react-i18next';
 
+import { cn } from '@/lib/utils.ts';
 import { useLocaleFormat } from '@/shared/hooks/useLocaleFormat/index.ts';
 import { ExternalLink, Heart, MessageCircle } from '@/shared/icons/index.ts';
 
 import type { PickableMedia } from '../../../../shared/account-media.ts';
 import {
   MediaKindBadge,
+  postAspectClass,
   postMediaKindOf,
 } from '../../../../shared/components/PostMedia/index.ts';
 import { BUILDER_KEYS as KEYS, BUILDER_NS } from '../../edit.constants.ts';
@@ -25,7 +27,10 @@ export function MediaDetails({ media, label }: { media: PickableMedia; label: st
           playsInline
           preload="none"
           data-testid="builder-media-video"
-          className="bg-muted aspect-square w-full rounded-md object-contain"
+          className={cn(
+            'bg-muted mx-auto h-80 rounded-md object-cover',
+            postAspectClass(media),
+          )}
         >
           {/* Meta serves no caption file for a reel; its caption text shows with the post. */}
           <track kind="captions" />
@@ -33,7 +38,7 @@ export function MediaDetails({ media, label }: { media: PickableMedia; label: st
       ) : (
         <MediaPicture
           media={media}
-          className="aspect-square w-full rounded-md"
+          className={cn('mx-auto h-80 rounded-md', postAspectClass(media))}
           iconClassName="size-6"
         />
       )}
