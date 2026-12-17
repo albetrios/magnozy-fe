@@ -239,11 +239,13 @@ test.describe('Billing & subscription', () => {
     await openSettingsHash(page, 'organization', 'billing');
     await expect(planRows(page)).toBeVisible({ timeout: 15000 });
 
-    // A subscribed plan says when it renews; a price press on another plan opens its confirm,
-    // whose button changes the subscription. Depending on the Stripe config that lands as a
-    // trial, an active switch, or the in-app payment step — each moves the "Current plan" mark.
-    await expect(page.getByTestId('billing-notice')).toBeVisible();
+    // The subscribed plan carries the "Current plan" mark (the top notice shows only for a trial
+    // or a payment that needs action; an active plan's renewal date sits in the payment card).
+    // A price press on another plan opens its confirm, whose button changes the subscription.
+    // Depending on the Stripe config that lands as a trial, an active switch, or the in-app
+    // payment step — each moves the "Current plan" mark.
     const current = page.getByTestId('billing-plan-current');
+    await expect(current).toBeVisible();
     const beforeRow = await current
       .locator('xpath=ancestor::*[starts-with(@data-testid,"billing-plan-row-")]')
       .getAttribute('data-testid');
