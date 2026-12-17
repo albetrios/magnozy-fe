@@ -35,6 +35,54 @@ beforeEach(() => {
 });
 
 describe('MediaTile', () => {
+  it('shapes a reel tall and a photo 4:5, and shows the post date', async () => {
+    renderWithProviders(
+      <>
+        <MediaTile
+          media={mediaFixture()}
+          label="Reel 1"
+          name="post"
+          picked={false}
+          onPick={vi.fn()}
+          testId="reel"
+        />
+        <MediaTile
+          media={mediaFixture({ id: 'media_2', kind: 'photo', isVideo: false })}
+          label="Post 1"
+          name="post"
+          picked={false}
+          onPick={vi.fn()}
+          testId="photo"
+        />
+      </>,
+    );
+    expect(await screen.findByTestId('reel')).toHaveClass('aspect-[9/16]');
+    expect(screen.getByTestId('photo')).toHaveClass('aspect-[4/5]');
+    expect(screen.getByTestId('reel-date')).toHaveAttribute(
+      'dateTime',
+      '2026-10-03T10:00:00Z',
+    );
+    expect(screen.getByTestId('reel-date')).toHaveTextContent(/3/);
+  });
+
+  it('keeps the hover card shut while the list scrolls', async () => {
+    hover.current = true;
+    renderWithProviders(
+      <MediaTile
+        media={mediaFixture()}
+        label="Reel 1"
+        name="post"
+        picked={false}
+        onPick={vi.fn()}
+        testId="tile"
+        scrolling
+      />,
+    );
+    fireEvent.pointerEnter(await screen.findByTestId('tile'), { pointerType: 'mouse' });
+    await new Promise((resolve) => setTimeout(resolve, 400));
+    expect(screen.queryByTestId('builder-media-details')).not.toBeInTheDocument();
+  });
+
   it('labels each tile with its kind', async () => {
     renderWithProviders(
       <MediaTile

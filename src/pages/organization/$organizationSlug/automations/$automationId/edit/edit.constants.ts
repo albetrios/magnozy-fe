@@ -296,6 +296,7 @@ export const BUILDER_TEST_IDS = {
   postPicker: 'builder-post-picker',
   postTile: (id: string) => `builder-post-tile-${id}`,
   postPicked: 'builder-post-picked',
+  postPickerMore: 'builder-post-picker-more',
   dryChip: 'builder-dry-chip',
   also: (trigger: string) => `builder-also-${trigger}`,
   tryIt: 'builder-try-it',

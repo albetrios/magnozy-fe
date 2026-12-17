@@ -12,7 +12,7 @@ import { ExternalLink, Maximize, Play } from '@/shared/icons/index.ts';
 import type { PickableMedia } from '../../account-media.ts';
 import { AUTOMATIONS_NS, POST_MEDIA_KEYS as KEYS } from '../../automations-i18n.ts';
 import { MediaKindBadge } from './MediaKindBadge.tsx';
-import { isPlayable, postMediaKindOf } from './post-media.model.ts';
+import { isPlayable, postAspectClass, postMediaKindOf } from './post-media.model.ts';
 
 /** Props for {@link PostPlayer}. */
 export interface PostPlayerProps {
@@ -54,7 +54,7 @@ function PlayerMedia({ media, testId }: { media: PickableMedia; testId: string }
           alt=""
           referrerPolicy="no-referrer"
           data-testid={`${testId}-picture`}
-          className="bg-muted aspect-square w-60 rounded-md object-cover"
+          className={cn('bg-muted w-60 rounded-md object-cover', postAspectClass(media))}
         />
       ) : null}
       {isPlayable(media) ? (
@@ -88,10 +88,10 @@ export function PostPlayer({
         data-slot="pill"
         className={cn(
           'bg-foreground/60 text-background hover:bg-foreground/80 focus-visible:outline-ring flex items-center justify-center rounded-full transition-[background-color,transform] hover:scale-110 focus-visible:outline-2 focus-visible:outline-offset-2',
-          size === 'sm' ? 'size-6' : 'size-12',
+          size === 'sm' ? 'size-5' : 'size-12',
         )}
       >
-        <Icon aria-hidden className={size === 'sm' ? 'size-3' : 'size-5'} />
+        <Icon aria-hidden className={size === 'sm' ? 'size-2.5' : 'size-5'} />
       </PopoverTrigger>
       <PopoverContent
         side="right"
