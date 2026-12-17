@@ -2,6 +2,8 @@ import type { ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 
 import { cn } from '@/lib/utils.ts';
+import { OptionSelect } from '@/shared/components/OptionSelect/index.ts';
+import { DatePicker } from '@/shared/components/Picker/index.ts';
 import { Input } from '@/shared/components/ui/input.tsx';
 import { Label } from '@/shared/components/ui/label.tsx';
 import { useLocaleFormat } from '@/shared/hooks/useLocaleFormat/index.ts';
@@ -85,9 +87,8 @@ function TagPicker({
   );
 }
 
-/** The 44px native select the rule fields use. */
-const SELECT_CLASS =
-  'border-input bg-background h-11 w-full max-w-80 rounded-xl border px-3 text-sm';
+/** The 44px dropdown the rule fields use. */
+const SELECT_CLASS = 'h-11 max-w-80';
 
 /** A labelled field of a rule (a select, a number, a text). */
 function Field({
@@ -128,23 +129,18 @@ function AutomationSelect({
   const { t } = useTranslation(AUDIENCE_NS);
   return (
     <Field id={id} label={label}>
-      <select
+      <OptionSelect
         id={id}
         value={value}
-        data-slot="select"
-        data-testid={testId}
-        onChange={(event) =>
-          onChange(automations.find((one) => one.id === event.target.value) ?? null)
-        }
+        emptyLabel={t(FIELDS.anyAutomation)}
+        options={automations.map((automation) => ({
+          value: automation.id,
+          label: automation.name,
+        }))}
+        onChange={(next) => onChange(automations.find((one) => one.id === next) ?? null)}
+        testId={testId}
         className={SELECT_CLASS}
-      >
-        <option value="">{t(FIELDS.anyAutomation)}</option>
-        {automations.map((automation) => (
-          <option key={automation.id} value={automation.id}>
-            {automation.name}
-          </option>
-        ))}
-      </select>
+      />
     </Field>
   );
 }
@@ -185,25 +181,20 @@ function PostSelect({
   const { formatDate } = useLocaleFormat();
   return (
     <Field id="audience-rule-post" label={t(FIELDS.post)}>
-      <select
+      <OptionSelect
         id="audience-rule-post"
         value={value}
-        data-slot="select"
-        data-testid={testId}
-        onChange={(event) =>
-          onChange(
-            media.find((one) => one.instagram_media_id === event.target.value) ?? null,
-          )
+        emptyLabel={t(FIELDS.anyPost)}
+        options={media.map((one) => ({
+          value: one.instagram_media_id,
+          label: mediaLabel(one, t(FIELDS.post), formatDate),
+        }))}
+        onChange={(next) =>
+          onChange(media.find((one) => one.instagram_media_id === next) ?? null)
         }
+        testId={testId}
         className={SELECT_CLASS}
-      >
-        <option value="">{t(FIELDS.anyPost)}</option>
-        {media.map((one) => (
-          <option key={one.instagram_media_id} value={one.instagram_media_id}>
-            {mediaLabel(one, t(FIELDS.post), formatDate)}
-          </option>
-        ))}
-      </select>
+      />
     </Field>
   );
 }
@@ -316,12 +307,6 @@ function EngagementEditor({
 }
 
 /** The operators a custom property's type offers, in the design's order. */
-/** The value field's input type per property type (choices and the rest type text). */
-const INPUT_TYPE: Partial<Record<ContactProperty['type'], 'date' | 'number'>> = {
-  date: 'date',
-  number: 'number',
-};
-
 const PROPERTY_OPERATORS: Record<ContactProperty['type'], PropertyOperator[]> = {
   text: ['contains', 'is', 'set', 'empty'],
   number: ['more', 'less', 'equals', 'set', 'empty'],
@@ -372,21 +357,15 @@ function PropertyEditor({
     const options = properties.find((one) => one.id === rule.propertyId)?.options ?? [];
     return (
       <Field id="audience-rule-option" label={t(FIELDS.listIs, { name: rule.label })}>
-        <select
+        <OptionSelect
           id="audience-rule-option"
           value={rule.value}
-          data-slot="select"
-          data-testid={`${prefix}-value`}
-          onChange={(event) => onChange({ ...rule, value: event.target.value })}
+          emptyLabel={t(FIELDS.pickOption)}
+          options={options}
+          onChange={(value) => onChange({ ...rule, value })}
+          testId={`${prefix}-value`}
           className={SELECT_CLASS}
-        >
-          <option value="">{t(FIELDS.pickOption)}</option>
-          {options.map((option) => (
-            <option key={option.value} value={option.value}>
-              {option.label}
-            </option>
-          ))}
-        </select>
+        />
       </Field>
     );
   }
@@ -408,18 +387,48 @@ function PropertyEditor({
           id="audience-rule-value"
           label={rule.type === 'date' ? t(FIELDS.date) : t(FIELDS.propValue)}
         >
-          <Input
-            id="audience-rule-value"
-            type={INPUT_TYPE[rule.type] ?? 'text'}
-            placeholder={rule.type === 'number' ? '0' : t(FIELDS.propValuePlaceholder)}
-            data-testid={`${prefix}-value`}
-            defaultValue={rule.value}
-            onChange={(event) => onChange({ ...rule, value: event.target.value })}
-            className="max-w-80"
-          />
+          <RuleValueInput rule={rule} prefix={prefix} onChange={onChange} />
         </Field>
       ) : null}
     </div>
+  );
+}
+
+/** The value field of a property rule: a date picker for dates, else a text or number field. */
+function RuleValueInput({
+  rule,
+  prefix,
+  onChange,
+}: {
+  rule: Extract<AudienceRule, { kind: `prop-${string}` }>;
+  prefix: string;
+  onChange: (rule: AudienceRule) => void;
+}) {
+  const { t } = useTranslation(AUDIENCE_NS);
+  if (rule.type === 'date') {
+    return (
+      <DatePicker
+        id="audience-rule-value"
+        value={rule.value || null}
+        onChange={(date) => onChange({ ...rule, value: date ?? '' })}
+        label={rule.label}
+        past={3650}
+        future={3650}
+        testId={`${prefix}-value`}
+        className="max-w-80"
+      />
+    );
+  }
+  return (
+    <Input
+      id="audience-rule-value"
+      type={rule.type === 'number' ? 'number' : 'text'}
+      placeholder={rule.type === 'number' ? '0' : t(FIELDS.propValuePlaceholder)}
+      data-testid={`${prefix}-value`}
+      defaultValue={rule.value}
+      onChange={(event) => onChange({ ...rule, value: event.target.value })}
+      className="max-w-80"
+    />
   );
 }
 

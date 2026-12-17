@@ -2,6 +2,7 @@ import { zodResolver } from '@hookform/resolvers/zod';
 import { useForm, useWatch } from 'react-hook-form';
 import { useTranslation } from 'react-i18next';
 
+import { OptionSelect } from '@/shared/components/OptionSelect/index.ts';
 import {
   ResponsiveDialog,
   ResponsiveDialogBody,
@@ -103,26 +104,19 @@ export function CreatePropertyDialog({
             </div>
             <div className="flex flex-col gap-1.5">
               <Label htmlFor="audience-property-type">{t(KEYS.type)}</Label>
-              <select
+              <OptionSelect
                 id="audience-property-type"
                 value={type}
-                data-slot="select"
-                data-testid={AUDIENCE_TEST_IDS.propertyType}
-                onChange={(event) =>
-                  form.setValue('type', event.target.value as PropertyType, {
-                    shouldValidate: false,
-                  })
+                options={PROPERTY_TYPES.map((value) => ({
+                  value,
+                  label: t(KEYS.types[value]),
+                }))}
+                onChange={(value) =>
+                  form.setValue('type', value as PropertyType, { shouldValidate: false })
                 }
-                // `!` on phones: the theme's unlayered native-select rule (13.5px) outranks a
-                // plain utility, so the 16px the prototype shows needs the important flag.
-                className="border-input bg-background h-11 w-full rounded-xl border px-3 text-sm max-sm:h-12 max-sm:text-base!"
-              >
-                {PROPERTY_TYPES.map((value) => (
-                  <option key={value} value={value}>
-                    {t(KEYS.types[value])}
-                  </option>
-                ))}
-              </select>
+                testId={AUDIENCE_TEST_IDS.propertyType}
+                className="h-11 max-sm:h-12 max-sm:text-base"
+              />
             </div>
             {type === 'one_of' ? (
               <div className="flex flex-col gap-1.5">

@@ -1,6 +1,11 @@
 export { CalendarPicker, type CalendarPickerProps } from './CalendarPicker/index.ts';
 export { DatePicker, type DatePickerProps } from './DatePicker/index.ts';
 export {
+  DateTimePicker,
+  type DateTimePickerProps,
+  splitDateTime,
+} from './DateTimePicker/index.ts';
+export {
   PICKER_KEYS,
   PICKER_NS,
   PICKER_PAGE_SIZE,

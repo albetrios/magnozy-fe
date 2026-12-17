@@ -1,8 +1,7 @@
-import { useFormContext } from 'react-hook-form';
 import { useTranslation } from 'react-i18next';
 
 import { cn } from '@/lib/utils.ts';
-import { Input } from '@/shared/components/ui/input.tsx';
+import { DateTimePicker } from '@/shared/components/Picker/index.ts';
 import { Clock } from '@/shared/icons/index.ts';
 
 import {
@@ -10,7 +9,6 @@ import {
   BUILDER_NS,
   BUILDER_TEST_IDS as IDS,
 } from '../../edit.constants.ts';
-import type { BuilderValues } from '../../edit.contracts.ts';
 import { windowIssue } from '../../edit.validation.ts';
 import { useBuilderField } from '../../hooks/useBuilderField/index.ts';
 import { Field } from '../Field/index.ts';
@@ -34,10 +32,9 @@ export interface WindowSectionProps {
  */
 export function WindowSection({ now, inline = false }: WindowSectionProps) {
   const { t } = useTranslation(BUILDER_NS);
-  const { register } = useFormContext<BuilderValues>();
   const [windowOn, setWindowOn] = useBuilderField('windowOn');
-  const [windowStart] = useBuilderField('windowStart');
-  const [windowEnd] = useBuilderField('windowEnd');
+  const [windowStart, setWindowStart] = useBuilderField('windowStart');
+  const [windowEnd, setWindowEnd] = useBuilderField('windowEnd');
   const issue = windowIssue({ windowOn, windowStart, windowEnd }, now);
 
   return (
@@ -75,29 +72,31 @@ export function WindowSection({ now, inline = false }: WindowSectionProps) {
         </div>
       </div>
       {windowOn ? (
-        <div className="grid gap-3 sm:grid-cols-2">
+        <div className="grid gap-3">
           <Field label={t(KEYS.window.starts)}>
             {(id) => (
-              <Input
+              <DateTimePicker
                 id={id}
-                type="datetime-local"
-                {...register('windowStart')}
-                data-testid="builder-window-start"
+                value={windowStart}
+                onChange={setWindowStart}
+                invalid={Boolean(issue)}
+                testId="builder-window-start"
               />
             )}
           </Field>
           <Field label={t(KEYS.window.ends)}>
             {(id) => (
-              <Input
+              <DateTimePicker
                 id={id}
-                type="datetime-local"
-                {...register('windowEnd')}
-                data-testid="builder-window-end"
+                value={windowEnd}
+                onChange={setWindowEnd}
+                invalid={Boolean(issue)}
+                testId="builder-window-end"
               />
             )}
           </Field>
           {issue ? (
-            <output className="text-destructive block text-[0.8125rem] sm:col-span-2">
+            <output className="text-destructive block text-[0.8125rem]">
               {t(KEYS.issue(issue))}
             </output>
           ) : null}
