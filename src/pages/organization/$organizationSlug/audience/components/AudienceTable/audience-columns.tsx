@@ -187,8 +187,12 @@ export function audienceColumns(context: ColumnContext): AudienceColumn[] {
       id: 'lastActivity',
       header: t(COLUMNS.lastActivity),
       accessorFn: (contact) => contact.last_message_received_at,
-      cell: ({ row }) =>
-        context.formatRelativeTime(row.original.last_message_received_at),
+      // Prototype `FW_TIME_STYLE`: a quiet 12px time.
+      cell: ({ row }) => (
+        <span className="text-muted-foreground text-xs">
+          {context.formatRelativeTime(row.original.last_message_received_at)}
+        </span>
+      ),
       meta: {
         label: t(COLUMNS.lastActivity),
         track: '136px',

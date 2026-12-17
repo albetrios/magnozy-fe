@@ -222,7 +222,7 @@ export function ContactPage() {
           event.preventDefault();
           if (event.currentTarget instanceof HTMLElement) event.currentTarget.focus();
         }}
-        className="sm:max-w-115 md:inset-y-4 md:end-4 md:h-auto md:w-[calc(100%-2rem)] md:rounded-3xl md:border"
+        className="sm:max-w-115 md:inset-y-4 md:end-4 md:h-auto md:w-[calc(100%-2rem)] md:overflow-hidden md:rounded-3xl md:border"
       >
         {/* A hairline under the header on both frames (prototype `data-fw-dethead`). */}
         <ResponsiveDrawerHeader className="border-border border-b">
@@ -236,7 +236,8 @@ export function ContactPage() {
         </ResponsiveDrawerHeader>
         <ResponsiveDrawerBody
           className={cn(
-            'pb-6 max-md:pt-4',
+            // The prototype's paper body (`data-fw-cdbody`) under white section cards.
+            'bg-background p-4 pb-6',
             contact && waitedForContact && CONTENT_FADE_IN_CLASS,
           )}
         >

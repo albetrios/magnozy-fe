@@ -64,7 +64,7 @@ export function MessageLog({
   const newestId = messages.at(-1)?.id;
   const lastSeenId = [...messages]
     .reverse()
-    .find((message) => message.sender_type === 'team_member' && message.seen_at)?.id;
+    .find((message) => message.sender_type !== 'contact' && message.seen_at)?.id;
 
   useLayoutEffect(() => {
     const element = scroller.current;

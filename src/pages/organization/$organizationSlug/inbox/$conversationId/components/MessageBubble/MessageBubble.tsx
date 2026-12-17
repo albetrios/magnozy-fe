@@ -15,6 +15,7 @@ import {
   Megaphone,
   Mic,
   Smartphone,
+  Target,
   User,
   Zap,
 } from '@/shared/icons/index.ts';
@@ -69,7 +70,7 @@ function Caption({ message }: { message: Message }) {
   return (
     <span
       className={cn(
-        'text-caption text-muted-foreground flex items-center gap-1 self-end [&_svg]:size-3.5',
+        'text-caption text-muted-foreground flex items-center gap-1 self-end font-bold [&_svg]:size-3',
         (message.sender_type === 'automation' || message.sender_type === 'broadcast') &&
           'text-tone-lavender-foreground',
       )}
@@ -130,6 +131,15 @@ function Status({
   retrying: boolean;
 }) {
   const { t } = useTranslation(INBOX_NS);
+  // "Seen" sits under the newest seen outgoing message, whoever sent it (prototype `lastSeen`).
+  if (isLastSeen && message.seen_at && message.send_status !== 'failed') {
+    return (
+      <span className="text-link flex items-center gap-1 font-semibold">
+        <Eye className="size-3" aria-hidden />
+        {t(INBOX_KEYS.message.seen)}
+      </span>
+    );
+  }
   if (message.sender_type !== 'team_member' || !message.send_status) return null;
   if (message.send_status === 'failed') {
     return (
@@ -153,22 +163,14 @@ function Status({
   }
   if (message.send_status === 'sending') {
     return (
-      <span className="flex items-center gap-1">
+      <span className="flex items-center gap-1 font-semibold">
         <Clock className="size-3" aria-hidden />
         {t(INBOX_KEYS.message.sending)}
       </span>
     );
   }
-  if (isLastSeen && message.seen_at) {
-    return (
-      <span className="flex items-center gap-1">
-        <Eye className="size-3" aria-hidden />
-        {t(INBOX_KEYS.message.seen)}
-      </span>
-    );
-  }
   return (
-    <span className="flex items-center gap-1">
+    <span className="flex items-center gap-1 font-semibold">
       <Check className="size-3" aria-hidden />
       {t(INBOX_KEYS.message.sent)}
     </span>
@@ -186,12 +188,21 @@ function Body({ message }: { message: Message }) {
     );
   }
   if (message.kind === 'button_tap' && message.tap) {
+    // Prototype `data-fw-tapchip`: target icon, the bold label, then where it was tapped.
     return (
       <span
         data-slot="tap-chip"
-        className="border-border bg-card rounded-2xl border-[1.5px] border-dashed px-3 py-2 text-sm font-bold"
+        className="border-border bg-card flex max-w-[min(88%,28.75rem)] flex-wrap items-center gap-1.75 rounded-xl border-[1.5px] border-dashed px-3 py-2 text-[0.8125rem] leading-[1.35] font-bold"
       >
-        {t(INBOX_KEYS.message.tapped, { label: message.tap.title ?? '' })}
+        <Target aria-hidden className="text-link size-3.25 flex-none" />
+        <span className="break-words">
+          {t(INBOX_KEYS.message.tapped, { label: message.tap.title ?? '' })}
+        </span>
+        {message.tap.source === 'starter' ? null : (
+          <span className="text-muted-foreground font-medium">
+            {t(INBOX_KEYS.message.tappedWhere)}
+          </span>
+        )}
       </span>
     );
   }
@@ -266,13 +277,13 @@ export function MessageBubble({
             aria-label={t(loved ? INBOX_KEYS.message.unlove : INBOX_KEYS.message.love)}
             data-testid={INBOX_TEST_IDS.react}
             onClick={() => onReact(message, !loved)}
-            // The design's heart: hidden until the message is hovered (or the
-            // button focused or pressed) where there is hover; on touch always
-            // shown, and on phones a 32px bordered disc under the bubble.
+            // The design's heart (`data-fw-reactbtn`): a 32px bordered disc,
+            // hidden until the message is hovered (or the button focused or
+            // pressed) where there is hover; on touch and phones always shown.
             className={cn(
-              'hover:text-destructive -m-1 inline-flex size-6 items-center justify-center rounded-md transition-opacity',
+              'border-border bg-card hover:text-destructive inline-flex size-8 items-center justify-center rounded-4xl border transition-opacity',
               'opacity-0 group-hover/message:opacity-100 focus-visible:opacity-100 aria-pressed:opacity-100 [@media(hover:none)]:opacity-100',
-              'max-md:border-border max-md:bg-card max-md:m-0 max-md:size-8 max-md:rounded-4xl max-md:border max-md:opacity-100',
+              'max-md:opacity-100',
               loved && 'text-destructive',
             )}
           >

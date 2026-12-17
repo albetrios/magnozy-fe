@@ -41,7 +41,7 @@ export function ContactProperties({
             size="sm"
             data-testid={CONTACT_TEST_IDS.newProperty}
             onClick={onCreate}
-            className="h-auto gap-1 p-0 font-bold"
+            className="text-link hover:text-link h-auto gap-1 p-0 font-bold"
           >
             <Plus aria-hidden className="size-3.5" />
             {t(AUDIENCE_KEYS.contact.properties.newProperty)}
@@ -60,7 +60,7 @@ export function ContactProperties({
               key={property.id}
               className="border-border flex flex-wrap items-center justify-between gap-2 border-t py-2 first:border-t-0"
             >
-              <span className="text-muted-foreground text-body">{property.label}</span>
+              <span className="text-body font-semibold">{property.label}</span>
               <PropertyField
                 property={property}
                 value={values[property.key]}
