@@ -1,18 +1,35 @@
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { act, renderHook } from '@testing-library/react';
 import type { ReactNode } from 'react';
-import { describe, expect, it, vi } from 'vitest';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import type { AutomationRow } from '../../shared/automation-contracts.ts';
-import { allowWrite, needsKeywordCheck, useRowActions } from './useRowActions.ts';
+import {
+  allowWrite,
+  answerMissedRefusalKey,
+  needsKeywordCheck,
+  useRowActions,
+} from './useRowActions.ts';
 
 const keywords = vi.hoisted(() => vi.fn());
 const goLiveCall = vi.hoisted(() => vi.fn());
+const openBackfill = vi.hoisted(() => vi.fn());
+const startBackfill = vi.hoisted(() => vi.fn());
 vi.mock('../../shared/automation-api.ts', async (importOriginal) => ({
   ...(await importOriginal<object>()),
   getAutomationKeywords: keywords,
   goLiveAutomation: goLiveCall,
+  getOpenAutomationBackfill: openBackfill,
+  startAutomationBackfill: startBackfill,
 }));
+
+const toast = vi.hoisted(() => ({
+  info: vi.fn(),
+  success: vi.fn(),
+  error: vi.fn(),
+  undo: vi.fn(),
+}));
+vi.mock('@/shared/notify/index.ts', () => ({ notify: toast }));
 
 const row: AutomationRow = {
   id: 'aut_1',
@@ -31,6 +48,7 @@ const row: AutomationRow = {
   firstMessage: null,
   firstButtonTitle: null,
   messageCount: 0,
+  postId: null,
   lastTriggeredAt: null,
   updatedAt: '2026-12-12T00:00:00Z',
   createdAt: '2026-12-12T00:00:00Z',
@@ -150,5 +168,106 @@ describe('useRowActions', () => {
     );
     act(() => result.current.askDelete(row));
     expect(result.current.pending).toBeNull();
+  });
+});
+
+const writer = {
+  canCreate: true,
+  canWrite: true,
+  canDelete: true,
+  isFirstLive: false,
+  openRow: vi.fn(),
+};
+
+const backfillRefusal = async (reason: string, status: number) => {
+  const { HttpError } = await import('@/shared/errors/HttpError.ts');
+  return new HttpError('refused', status, '/app/automations/aut_1/backfills', 'POST', {
+    error: { reason },
+  });
+};
+
+describe('answerMissedRefusalKey', () => {
+  it.each([
+    ['plan_lacks_feature', 403],
+    ['channel_lacks_feature', 422],
+    ['permission_not_granted', 409],
+    ['automation_not_live', 409],
+    ['automation_backfill_not_supported', 422],
+    ['automation_backfill_in_progress', 409],
+  ])("words %s in the list's own copy", async (reason, status) => {
+    expect(answerMissedRefusalKey(await backfillRefusal(reason, status))).toBe(
+      `toast.backfillRefused.${reason}`,
+    );
+  });
+
+  it('leaves any other error to the shared handler', () => {
+    expect(answerMissedRefusalKey(new Error('offline'))).toBeNull();
+  });
+});
+
+describe('useRowActions › Answer missed comments', () => {
+  beforeEach(() => {
+    openBackfill.mockReset().mockResolvedValue(null);
+    startBackfill.mockReset();
+    for (const call of Object.values(toast)) call.mockReset();
+  });
+
+  it('opens the confirm at 7 days and asks magnozy-be for the days picked', async () => {
+    startBackfill.mockResolvedValue({ id: 'abf_1' });
+    const { result } = renderHook(() => useRowActions(writer), {
+      wrapper: createQueryWrapper(),
+    });
+    await act(() => result.current.askAnswerMissed(row));
+    expect(result.current.pending?.kind).toBe('answerMissed');
+    expect(result.current.answerMissedDays).toBe(7);
+    act(() => result.current.setAnswerMissedDays(3));
+    await act(() => result.current.confirm());
+    expect(startBackfill).toHaveBeenCalledWith('aut_1', 3, expect.any(String));
+    expect(toast.success).toHaveBeenCalledWith(
+      'Checking past comments — replies go out over the next few minutes.',
+    );
+  });
+
+  it('says a check is already running instead of opening the confirm', async () => {
+    openBackfill.mockResolvedValue({ id: 'abf_1', status: 'reading', automatic: true });
+    const { result } = renderHook(() => useRowActions(writer), {
+      wrapper: createQueryWrapper(),
+    });
+    await act(() => result.current.askAnswerMissed(row));
+    expect(result.current.pending).toBeNull();
+    expect(toast.info).toHaveBeenCalledWith(
+      'Already checking past comments for this automation — replies go out over the next few minutes.',
+    );
+  });
+
+  it("words a refusal in the list's own copy", async () => {
+    startBackfill.mockRejectedValue(await backfillRefusal('automation_not_live', 409));
+    const { result } = renderHook(() => useRowActions(writer), {
+      wrapper: createQueryWrapper(),
+    });
+    await act(() => result.current.askAnswerMissed(row));
+    await act(() => result.current.confirm());
+    expect(toast.error).toHaveBeenCalledWith(
+      'Only a live automation can answer missed comments. Go live first, then try again.',
+    );
+    expect(toast.success).not.toHaveBeenCalled();
+  });
+
+  it('gives a viewer the viewer toast and a non-comment automation nothing', async () => {
+    const { result } = renderHook(() => useRowActions({ ...writer, canWrite: false }), {
+      wrapper: createQueryWrapper(),
+    });
+    await act(() => result.current.askAnswerMissed(row));
+    expect(result.current.pending).toBeNull();
+    expect(toast.info).toHaveBeenCalledWith(
+      'Viewers can look at automations and audience, but not change anything.',
+    );
+    toast.info.mockReset();
+    await act(() =>
+      result.current.askAnswerMissed({ ...row, triggerType: 'live_comment' }),
+    );
+    expect(result.current.pending).toBeNull();
+    expect(toast.info).not.toHaveBeenCalled();
+    expect(openBackfill).not.toHaveBeenCalled();
   });
 });

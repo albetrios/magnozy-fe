@@ -3,6 +3,7 @@ import type {
   ProblemKind,
   TriggerType,
 } from './shared/automation-contracts.ts';
+import type { BackfillRefusal } from './shared/automation-errors.ts';
 
 /** The automations family's copy: its own namespace, loaded with the list route. */
 export { AUTOMATIONS_NS } from './shared/automations-i18n.ts';
@@ -71,6 +72,7 @@ export const AUTOMATIONS_KEYS = {
     resume: 'menu.resume',
     pause: 'menu.pause',
     duplicate: 'menu.duplicate',
+    answerMissed: 'menu.answerMissed',
     delete: 'menu.delete',
   },
   confirm: {
@@ -104,6 +106,14 @@ export const AUTOMATIONS_KEYS = {
       cancel: 'confirm.notReady.cancel',
       noKeywords: 'confirm.notReady.noKeywords',
     },
+    answerMissed: {
+      title: 'confirm.answerMissed.title',
+      body: 'confirm.answerMissed.body',
+      days: 'confirm.answerMissed.days',
+      limit: 'confirm.answerMissed.limit',
+      action: 'confirm.answerMissed.action',
+      cancel: 'confirm.answerMissed.cancel',
+    },
   },
   toast: {
     live: 'toast.live',
@@ -118,6 +128,8 @@ export const AUTOMATIONS_KEYS = {
     viewer: 'toast.viewer',
     problemsHidden: 'toast.problemsHidden',
     planLacksFeature: 'toast.planLacksFeature',
+    backfillStarted: 'toast.backfillStarted',
+    backfillRefused: (reason: BackfillRefusal) => `toast.backfillRefused.${reason}`,
   },
   problems: {
     region: 'problems.region',
@@ -195,6 +207,9 @@ export const AUTOMATIONS_TEST_IDS = {
   rowMenu: 'automations-row-menu',
   rowToggle: 'automations-row-toggle',
   rowDuplicate: 'automations-row-duplicate',
+  rowAnswerMissed: 'automations-row-answer-missed',
+  answerMissedDays: 'automations-answer-missed-days',
+  answerMissedDay: (day: number) => `automations-answer-missed-days-${day}`,
   rowDelete: 'automations-row-delete',
   swipeToggle: 'automations-swipe-toggle',
   swipeDelete: 'automations-swipe-delete',
@@ -226,3 +241,9 @@ export const AUTOMATIONS_TIMING_MS = {
   toggleLock: 10_000,
   rowStagger: 40,
 } as const;
+
+/**
+ * How far back "Answer missed comments" may read (magnozy-be `days`, 1–7): Instagram lets a
+ * business message a commenter for 7 days, so 7 is the most and the default.
+ */
+export const ANSWER_MISSED_DAYS = { min: 1, max: 7, default: 7 } as const;

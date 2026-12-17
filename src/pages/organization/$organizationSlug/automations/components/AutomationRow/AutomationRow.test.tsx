@@ -1,4 +1,5 @@
 import { fireEvent, screen } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
 import { describe, expect, it, vi } from 'vitest';
 
 import { renderWithProviders } from '@/tests/utils/renderWithProviders.tsx';
@@ -175,4 +176,49 @@ describe('AutomationRow', () => {
     renderWithProviders(<AutomationRow row={row} index={0} swipe {...handlers()} />);
     expect(await screen.findByTestId('automations-swipe-delete')).toBeInTheDocument();
   });
+
+  it('offers Answer missed comments on a live comment automation', async () => {
+    const user = userEvent.setup();
+    const onAnswerMissed = vi.fn();
+    renderWithProviders(
+      <AutomationRow
+        row={row}
+        index={0}
+        swipe={false}
+        {...handlers()}
+        onAnswerMissed={onAnswerMissed}
+      />,
+    );
+    await user.click(await screen.findByTestId('automations-row-menu'));
+    await user.click(
+      await screen.findByRole('menuitem', { name: 'Answer missed comments' }),
+    );
+    expect(onAnswerMissed).toHaveBeenCalled();
+  });
+
+  it.each([
+    { status: 'draft', triggerType: 'comment' },
+    { status: 'paused', triggerType: 'ad_comment' },
+    { status: 'live', triggerType: 'live_comment' },
+    { status: 'live', triggerType: 'story_reply' },
+  ] as const)(
+    'leaves Answer missed comments out of a $status $triggerType automation',
+    async (over) => {
+      const user = userEvent.setup();
+      renderWithProviders(
+        <AutomationRow
+          row={{ ...row, ...over }}
+          index={0}
+          swipe={false}
+          {...handlers()}
+          onAnswerMissed={vi.fn()}
+        />,
+      );
+      await user.click(await screen.findByTestId('automations-row-menu'));
+      expect(await screen.findByTestId('automations-row-duplicate')).toBeInTheDocument();
+      expect(
+        screen.queryByTestId('automations-row-answer-missed'),
+      ).not.toBeInTheDocument();
+    },
+  );
 });

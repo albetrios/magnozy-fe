@@ -1,19 +1,31 @@
 import { useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
+import { notifyError } from '@/shared/errors/errorHandler.ts';
 import { notify } from '@/shared/notify/index.ts';
 
-import { AUTOMATIONS_KEYS as KEYS, AUTOMATIONS_NS } from '../../automations.constants.ts';
-import { toggleActionOf } from '../../automations.model.ts';
-import { getAutomationKeywords } from '../../shared/automation-api.ts';
+import {
+  ANSWER_MISSED_DAYS,
+  AUTOMATIONS_KEYS as KEYS,
+  AUTOMATIONS_NS,
+} from '../../automations.constants.ts';
+import { canAnswerMissedComments, toggleActionOf } from '../../automations.model.ts';
+import {
+  getAutomationKeywords,
+  getOpenAutomationBackfill,
+  startAutomationBackfill,
+} from '../../shared/automation-api.ts';
 import type { AutomationRow as Row } from '../../shared/automation-contracts.ts';
-import type { ReadinessProblem } from '../../shared/automation-errors.ts';
+import {
+  backfillRefusalOf,
+  type ReadinessProblem,
+} from '../../shared/automation-errors.ts';
 import { useAutomationStatusActions } from '../../shared/hooks/useAutomationStatusActions/index.ts';
 import { TRIGGER_META } from '../../shared/trigger-catalog.ts';
 
 /** The confirm a row action is waiting on. */
 export type PendingAction =
-  | { kind: 'goLive' | 'resume' | 'pause' | 'delete'; row: Row }
+  | { kind: 'goLive' | 'resume' | 'pause' | 'delete' | 'answerMissed'; row: Row }
   | { kind: 'notReady'; row: Row; problems: ReadinessProblem[] };
 
 /** What the caller may do with automation rows: create, write and delete. */
@@ -52,15 +64,28 @@ export function allowWrite(allowed: boolean, onDenied: () => void): boolean {
 }
 
 /**
+ * Pure: the toast for a refused "Answer missed comments" — magnozy-be's reason in the list's
+ * words, or `null` for an error the shared handler words.
+ */
+export function answerMissedRefusalKey(error: unknown): string | null {
+  const refusal = backfillRefusalOf(error);
+  return refusal ? KEYS.toast.backfillRefused(refusal) : null;
+}
+
+/**
  * The list's row actions and the confirm each waits on: the toggle (go live / resume / pause
- * with "keep follow-ups"), delete, duplicate (opens the copy), and "can't go live yet" naming
- * what magnozy-be says is missing.
+ * with "keep follow-ups"), delete, duplicate (opens the copy), "can't go live yet" naming
+ * what magnozy-be says is missing, and "Answer missed comments" (a past-comments read of
+ * 1–7 days on a live comment or ad-comment automation).
  */
 export function useRowActions({ isFirstLive, openRow, ...access }: RowActionsOptions) {
   const { t } = useTranslation(AUTOMATIONS_NS);
   const actions = useAutomationStatusActions();
   const [pending, setPending] = useState<PendingAction | null>(null);
   const [keepFollowUps, setKeepFollowUps] = useState(true);
+  const [answerMissedDays, setAnswerMissedDays] = useState<number>(
+    ANSWER_MISSED_DAYS.default,
+  );
   /** What the confirm opens next once it closes (a go-live magnozy-be refused). */
   const nextPending = useRef<PendingAction | null>(null);
   const denied = () => notify.info(t(KEYS.toast.viewer));
@@ -89,6 +114,31 @@ export function useRowActions({ isFirstLive, openRow, ...access }: RowActionsOpt
     if (allowWrite(access.canDelete, denied)) setPending({ kind: 'delete', row });
   };
 
+  const askAnswerMissed = async (row: Row) => {
+    if (!(canAnswerMissedComments(row) && allowWrite(access.canWrite, denied))) return;
+    // The list rows do not carry `open_backfill`: a read already queued or reading (the one
+    // magnozy-be queues on go-live included) is said here rather than refused after confirm.
+    const open = await getOpenAutomationBackfill(row.id).catch(() => null);
+    if (open) {
+      notify.info(t(KEYS.toast.backfillRefused('automation_backfill_in_progress')));
+      return;
+    }
+    setAnswerMissedDays(ANSWER_MISSED_DAYS.default);
+    setPending({ kind: 'answerMissed', row });
+  };
+
+  const answerMissed = async (row: Row) => {
+    try {
+      await startAutomationBackfill(row.id, answerMissedDays, crypto.randomUUID());
+    } catch (error) {
+      const key = answerMissedRefusalKey(error);
+      if (key) notify.error(t(key));
+      else notifyError(error);
+      return;
+    }
+    notify.success(t(KEYS.toast.backfillStarted));
+  };
+
   const duplicate = (row: Row) => {
     if (!allowWrite(access.canCreate, denied)) return;
     void actions.duplicate(row).then((copyId) => {
@@ -109,6 +159,9 @@ export function useRowActions({ isFirstLive, openRow, ...access }: RowActionsOpt
       case 'notReady':
         openRow(row);
         return;
+      case 'answerMissed':
+        await answerMissed(row);
+        return;
       default: {
         const outcome = await actions.goLive(row, {
           resume: pending.kind === 'resume',
@@ -127,6 +180,8 @@ export function useRowActions({ isFirstLive, openRow, ...access }: RowActionsOpt
     pending,
     keepFollowUps,
     setKeepFollowUps,
+    answerMissedDays,
+    setAnswerMissedDays,
     close: () => {
       setPending(nextPending.current);
       nextPending.current = null;
@@ -134,6 +189,7 @@ export function useRowActions({ isFirstLive, openRow, ...access }: RowActionsOpt
     confirm,
     askToggle,
     askDelete,
+    askAnswerMissed,
     duplicate,
   };
 }

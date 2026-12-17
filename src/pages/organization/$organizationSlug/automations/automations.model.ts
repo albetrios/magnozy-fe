@@ -2,6 +2,7 @@ import type { AutomationsSearch, SortValue, StatusFilter } from './automations.s
 import type { AutomationSort } from './shared/automation-api.ts';
 import {
   type AutomationRow,
+  BACKFILL_TRIGGER_TYPES,
   displayStatusOf,
   type TriggerType,
 } from './shared/automation-contracts.ts';
@@ -81,6 +82,20 @@ export type ToggleAction = 'goLive' | 'resume' | 'pause';
 export function toggleActionOf(row: Pick<AutomationRow, 'status'>): ToggleAction {
   if (row.status === 'live') return 'pause';
   return row.status === 'paused' ? 'resume' : 'goLive';
+}
+
+/**
+ * Pure: whether the row offers "Answer missed comments" — a live automation that starts on a
+ * post's or an ad's comments (magnozy-be refuses any other: `automation_not_live`,
+ * `automation_backfill_not_supported`).
+ */
+export function canAnswerMissedComments(
+  row: Pick<AutomationRow, 'status' | 'triggerType'>,
+): boolean {
+  return (
+    row.status === 'live' &&
+    (BACKFILL_TRIGGER_TYPES as readonly TriggerType[]).includes(row.triggerType)
+  );
 }
 
 /** Pure: the whole tapped percent a row shows — only a live row that has run, else `null`. */
