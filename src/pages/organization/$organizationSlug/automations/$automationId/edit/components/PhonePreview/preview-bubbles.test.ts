@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 
 import { testValues } from '../BuilderSections/builder-test-values.ts';
-import { dmBubbles, openingWords } from './preview-bubbles.ts';
+import { dmBubbles, openingWords, stepOfBubble } from './preview-bubbles.ts';
 
 describe('preview bubbles', () => {
   it('builds the thread from the switched-on parts', () => {
@@ -23,5 +23,13 @@ describe('preview bubbles', () => {
     });
     expect(openingWords(values)).toBe('price');
     expect(dmBubbles(values, 'price')[0]).toMatchObject({ from: 'them', text: 'price' });
+  });
+
+  it('maps every bubble to the builder section it comes from', () => {
+    expect(stepOfBubble('opening')).toBe('keywords');
+    expect(stepOfBubble('hello-tap')).toBe('hello');
+    expect(stepOfBubble('follow')).toBe('follow');
+    expect(stepOfBubble('phone')).toBe('collect');
+    expect(stepOfBubble('msg_x')).toBe('messages');
   });
 });

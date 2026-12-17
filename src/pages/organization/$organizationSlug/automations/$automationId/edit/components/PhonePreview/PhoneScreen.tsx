@@ -128,6 +128,7 @@ export function PhoneScreen({
       bubbles={reveal.thread ? dmBubbles(values, opening) : []}
       typing={reveal.typing}
       done={reveal.done}
+      focus={focus}
     />
   );
 }

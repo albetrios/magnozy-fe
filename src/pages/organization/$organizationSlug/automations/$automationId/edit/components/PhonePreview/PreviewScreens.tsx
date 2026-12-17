@@ -28,7 +28,7 @@ import {
   PREVIEW_FOCUS_MARK,
   tileGradient,
 } from '../../edit.tiles.ts';
-import type { Bubble } from './preview-bubbles.ts';
+import { type Bubble, stepOfBubble } from './preview-bubbles.ts';
 
 /** The avatar disc of an account in the phone (its first letter). */
 function Avatar({ name, className }: { name: string; className?: string }) {
@@ -86,6 +86,7 @@ export function PostScreen({
       >
         {/* The dashed frame marks the media only while "Someone comments on" is in view (H:827). */}
         <span
+          data-part="where"
           data-current={focus === 'where' || undefined}
           className={cn(
             'text-background flex size-full items-center justify-center rounded-sm border border-dashed border-transparent font-mono text-[0.75rem]',
@@ -112,6 +113,7 @@ export function PostScreen({
         {comment ? (
           <div
             data-testid="builder-preview-comment"
+            data-part="keywords"
             data-current={focus === 'keywords' || undefined}
             className={cn(
               'relative mt-2 flex gap-2',
@@ -144,6 +146,7 @@ export function PostScreen({
               'relative ms-8.5 mt-2 flex gap-2',
               focus === 'publicReply' && PREVIEW_FOCUS_MARK,
             )}
+            data-part="publicReply"
             data-current={focus === 'publicReply' || undefined}
             data-testid="builder-preview-public-reply"
           >
@@ -186,6 +189,7 @@ export function StoryScreen({
       className="bg-tone-blush text-tone-blush-foreground flex aspect-9/14 flex-col justify-between rounded-lg p-3 text-[0.8125rem]"
     >
       <div
+        data-part="story"
         data-current={focus === 'story' || undefined}
         className={cn(
           'flex items-center gap-2 rounded-lg border border-dashed border-transparent p-1 font-semibold',
@@ -311,6 +315,8 @@ export interface DmScreenProps {
   bubbles: readonly Bubble[];
   typing: boolean;
   done: boolean;
+  /** The section in view: its bubbles (or the tags chip) carry the dashed mark. */
+  focus?: BuilderStep | null;
 }
 
 /** The DM thread's chrome: back, the person, "Active now" and the call button. */
@@ -362,7 +368,8 @@ function DmBubbles({
   bubbles,
   typing,
   done,
-}: Pick<DmScreenProps, 'bubbles' | 'typing' | 'done'>) {
+  focus,
+}: Pick<DmScreenProps, 'bubbles' | 'typing' | 'done' | 'focus'>) {
   const { t } = useTranslation(BUILDER_NS);
   if (bubbles.length === 0) {
     return (
@@ -373,37 +380,43 @@ function DmBubbles({
   }
   return (
     <ol className="flex flex-col gap-2" aria-live="polite">
-      {bubbles.map((bubble) => (
-        <li
-          key={bubble.id}
-          className={cn(
-            'flex max-w-[85%] flex-col gap-1',
-            // The thread is the person's phone: the business writes on the left, they reply on the right.
-            bubble.from === 'them' ? 'items-end self-end' : 'self-start',
-          )}
-        >
-          <p
-            data-slot="chat-bubble"
+      {bubbles.map((bubble) => {
+        const marked = focus != null && stepOfBubble(bubble.id) === focus;
+        return (
+          <li
+            key={bubble.id}
+            data-part={stepOfBubble(bubble.id)}
+            data-current={marked || undefined}
             className={cn(
-              'rounded-2xl px-3 py-2 whitespace-pre-line',
-              bubble.from === 'them'
-                ? 'bg-brand-mark-strong/70 text-primary-foreground'
-                : 'bg-muted',
+              'relative flex max-w-[85%] flex-col gap-1',
+              marked && PREVIEW_FOCUS_MARK,
+              // The thread is the person's phone: the business writes on the left, they reply on the right.
+              bubble.from === 'them' ? 'items-end self-end' : 'self-start',
             )}
           >
-            {bubble.text}
-          </p>
-          {bubble.buttons.map((button) => (
-            <span
-              key={button}
-              data-slot="chat-button"
-              className="bg-background w-full rounded-lg border px-3 py-1.5 text-center font-semibold"
+            <p
+              data-slot="chat-bubble"
+              className={cn(
+                'rounded-2xl px-3 py-2 whitespace-pre-line',
+                bubble.from === 'them'
+                  ? 'bg-brand-mark-strong/70 text-primary-foreground'
+                  : 'bg-muted',
+              )}
             >
-              {button}
-            </span>
-          ))}
-        </li>
-      ))}
+              {bubble.text}
+            </p>
+            {bubble.buttons.map((button) => (
+              <span
+                key={button}
+                data-slot="chat-button"
+                className="bg-background w-full rounded-lg border px-3 py-1.5 text-center font-semibold"
+              >
+                {button}
+              </span>
+            ))}
+          </li>
+        );
+      })}
       {typing ? (
         <li className="text-muted-foreground self-end text-[0.6875rem]">
           {t(KEYS.preview.typing)}
@@ -425,7 +438,15 @@ function DmBubbles({
  * The DM thread the automation sends, in Instagram's chrome: the header, "Today 9:41", what
  * started it, the bubbles, the private "Tagged …" chip and the "Message…" composer.
  */
-export function DmScreen({ name, context, tags, bubbles, typing, done }: DmScreenProps) {
+export function DmScreen({
+  name,
+  context,
+  tags,
+  bubbles,
+  typing,
+  done,
+  focus = null,
+}: DmScreenProps) {
   const { t } = useTranslation(BUILDER_NS);
   return (
     <div
@@ -441,12 +462,17 @@ export function DmScreen({ name, context, tags, bubbles, typing, done }: DmScree
           {t(context === 'post' ? KEYS.preview.commentedOn : KEYS.preview.repliedTo)}
         </p>
       ) : null}
-      <DmBubbles bubbles={bubbles} typing={typing} done={done} />
+      <DmBubbles bubbles={bubbles} typing={typing} done={done} focus={focus} />
       {tags.length > 0 && bubbles.length > 0 ? (
         <p
           data-slot="pill"
           data-testid="builder-preview-tagged"
-          className="bg-tone-butter text-tone-butter-foreground flex items-center gap-1 self-center rounded-full px-2.5 py-1 text-[0.6875rem] font-semibold"
+          data-part="tags"
+          data-current={focus === 'tags' || undefined}
+          className={cn(
+            'bg-tone-butter text-tone-butter-foreground relative flex items-center gap-1 self-center rounded-full px-2.5 py-1 text-[0.6875rem] font-semibold',
+            focus === 'tags' && PREVIEW_FOCUS_MARK,
+          )}
         >
           <Tag className="size-3" aria-hidden />
           {t(KEYS.preview.tagged, { tags: tags.join(', ') })}

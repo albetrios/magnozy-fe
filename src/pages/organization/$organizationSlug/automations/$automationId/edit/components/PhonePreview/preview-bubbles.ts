@@ -1,6 +1,6 @@
 import type { BuilderValues } from '../../edit.contracts.ts';
 import type { DryStage } from '../../edit.preview.ts';
-import { railSteps } from '../../edit.rail.ts';
+import { type BuilderStep, railSteps } from '../../edit.rail.ts';
 
 /** One chat bubble of the DM screen. */
 export interface Bubble {
@@ -63,6 +63,23 @@ export function dmBubbles(values: BuilderValues, opening: string | null): Bubble
     }
   }
   return bubbles;
+}
+
+const STEP_OF_BUBBLE: Readonly<Record<string, BuilderStep>> = {
+  opening: 'keywords',
+  hello: 'hello',
+  'hello-tap': 'hello',
+  follow: 'follow',
+  email: 'collect',
+  phone: 'collect',
+};
+
+/**
+ * Pure: the builder section a DM bubble belongs to, so the phone can mark it while that section
+ * is in view (prototype `pvCur`). Any other id is one of the text messages.
+ */
+export function stepOfBubble(id: string): BuilderStep {
+  return STEP_OF_BUBBLE[id] ?? 'messages';
 }
 
 /** Pure: which parts a dry-run frame reveals (all of them when not playing). */
