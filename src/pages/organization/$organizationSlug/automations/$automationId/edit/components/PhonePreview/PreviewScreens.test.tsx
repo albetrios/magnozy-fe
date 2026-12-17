@@ -1,4 +1,4 @@
-import { screen } from '@testing-library/react';
+import { fireEvent, screen } from '@testing-library/react';
 import { describe, expect, it } from 'vitest';
 
 import { renderWithProviders } from '@/tests/utils/renderWithProviders.tsx';
@@ -22,21 +22,36 @@ describe('PostScreen', () => {
     );
   });
 
-  it('links the play button to the post on Instagram, in a new tab', async () => {
+  it('plays the picked reel in a popover, with a link to Instagram', async () => {
     renderWithProviders(
       <PostScreen
         picture="https://cdn.example/p.jpg"
-        permalink="https://www.instagram.com/reel/abc/"
+        media={{
+          id: '1',
+          kind: 'reel',
+          picture: 'https://cdn.example/p.jpg',
+          caption: null,
+          videoUrl: 'https://cdn.example/p.mp4',
+          permalink: 'https://www.instagram.com/reel/abc/',
+          publishedAt: null,
+          likes: null,
+          comments: null,
+          isVideo: true,
+        }}
         handle="studio"
         postLabel="Reel 1"
         comment={null}
         reply={null}
       />,
     );
-    const link = await screen.findByTestId('builder-preview-post-link');
-    expect(link).toHaveAttribute('href', 'https://www.instagram.com/reel/abc/');
-    expect(link).toHaveAttribute('target', '_blank');
-    expect(link).toHaveAttribute('rel', 'noopener noreferrer');
+    fireEvent.click(await screen.findByTestId('builder-preview-player'));
+    expect(await screen.findByTestId('builder-preview-player-video')).toHaveAttribute(
+      'src',
+      'https://cdn.example/p.mp4',
+    );
+    const open = screen.getByTestId('builder-preview-player-open');
+    expect(open).toHaveAttribute('href', 'https://www.instagram.com/reel/abc/');
+    expect(open).toHaveAttribute('rel', 'noopener noreferrer');
   });
 
   it('keeps the placeholder when no post is picked', () => {
@@ -44,7 +59,7 @@ describe('PostScreen', () => {
       <PostScreen handle="studio" postLabel="Any post" comment={null} reply={null} />,
     );
     expect(screen.queryByTestId('builder-preview-picture')).not.toBeInTheDocument();
-    expect(screen.queryByTestId('builder-preview-post-link')).not.toBeInTheDocument();
+    expect(screen.queryByTestId('builder-preview-player')).not.toBeInTheDocument();
   });
 });
 

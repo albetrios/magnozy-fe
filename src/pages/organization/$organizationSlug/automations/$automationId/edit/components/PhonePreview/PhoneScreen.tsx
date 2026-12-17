@@ -77,7 +77,7 @@ function SourceScreen({
   return (
     <PostScreen
       picture={post?.picture ?? null}
-      permalink={post?.permalink}
+      media={post}
       handle={name}
       postLabel={post?.caption?.split('\n')[0] ?? postLabelOf(values, t)}
       focus={focus}

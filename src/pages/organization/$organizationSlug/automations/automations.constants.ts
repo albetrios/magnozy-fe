@@ -37,7 +37,6 @@ export const AUTOMATIONS_KEYS = {
   },
   row: {
     openLabel: 'row.openLabel',
-    openPost: 'row.openPost',
     moreAria: 'row.moreAria',
     moreTip: 'row.moreTip',
     menuLabel: 'row.menuLabel',
@@ -191,8 +190,8 @@ export const AUTOMATIONS_TEST_IDS = {
   loadMore: 'automations-load-more',
   row: (id: string) => `automations-row-${id}`,
   rowPicture: (id: string) => `automations-row-picture-${id}`,
-  rowPostLink: (id: string) => `automations-row-post-link-${id}`,
   rowPicturePreview: (id: string) => `automations-row-picture-preview-${id}`,
+  rowPlayer: (id: string) => `automations-row-player-${id}`,
   rowMenu: 'automations-row-menu',
   rowToggle: 'automations-row-toggle',
   rowDuplicate: 'automations-row-duplicate',

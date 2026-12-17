@@ -12,3 +12,15 @@ export const TRIGGER_COPY_KEYS = {
   where: (type: string) => `trigger.${type}.where`,
   caption: (type: string) => `trigger.${type}.caption`,
 } as const;
+
+/** The post popover's copy (`automations.json › postMedia`) — the list row and the builder. */
+export const POST_MEDIA_KEYS = {
+  kind: (kind: 'reel' | 'video' | 'carousel' | 'photo' | 'story') =>
+    `postMedia.kind.${kind}`,
+  play: 'postMedia.play',
+  view: 'postMedia.view',
+  playTip: 'postMedia.playTip',
+  viewTip: 'postMedia.viewTip',
+  open: 'postMedia.open',
+  noVideo: 'postMedia.noVideo',
+} as const;

@@ -15,6 +15,7 @@ const item = (id: string, kind: PickableMedia['kind']): PickableMedia => ({
   kind,
   picture: `https://cdn.example/${id}.jpg`,
   caption: `Caption ${id}`,
+  videoUrl: null,
   permalink: `https://www.instagram.com/p/${id}/`,
   publishedAt: '2026-12-01T10:00:00Z',
   likes: 12,

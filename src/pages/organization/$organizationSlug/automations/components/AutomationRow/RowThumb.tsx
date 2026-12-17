@@ -1,5 +1,4 @@
 import { type ComponentType, useState } from 'react';
-import { useTranslation } from 'react-i18next';
 
 import { cn } from '@/lib/utils.ts';
 import {
@@ -8,14 +7,14 @@ import {
   HoverCardTrigger,
 } from '@/shared/components/ui/hover-card.tsx';
 import { useCanHover } from '@/shared/hooks/useCanHover/index.ts';
-import { ExternalLink, Play } from '@/shared/icons/index.ts';
 
-import {
-  AUTOMATIONS_KEYS as KEYS,
-  AUTOMATIONS_NS,
-  AUTOMATIONS_TEST_IDS as IDS,
-} from '../../automations.constants.ts';
+import { AUTOMATIONS_TEST_IDS as IDS } from '../../automations.constants.ts';
 import type { PickableMedia } from '../../shared/account-media.ts';
+import {
+  MediaKindBadge,
+  postMediaKindOf,
+  PostPlayer,
+} from '../../shared/components/PostMedia/index.ts';
 
 /** Props for {@link RowThumb}. */
 export interface RowThumbProps {
@@ -29,16 +28,16 @@ export interface RowThumbProps {
 
 /**
  * The row's thumbnail: the post's picture (its `thumbnail_url`) when it listens to one post,
- * else the way-to-start icon. Hovering the picture shows it large; its play button opens the
- * post on Instagram in a new tab. It sits above the row's stretched "open" button.
+ * else the way-to-start icon. Hovering the picture shows it large with its kind; its play
+ * button opens a popover that plays the reel (or shows the photo) with "Open on Instagram".
+ * It sits above the row's stretched "open" button.
  */
 export function RowThumb({ rowId, media, icon: Icon, toneClassName }: RowThumbProps) {
-  const { t } = useTranslation(AUTOMATIONS_NS);
   const canHover = useCanHover();
   const [failed, setFailed] = useState(false);
+  const [hovered, setHovered] = useState(false);
+  const [playing, setPlaying] = useState(false);
   const picture = failed ? null : (media?.picture ?? null);
-  const permalink = media?.permalink ?? null;
-  const LinkIcon = media?.isVideo || media?.kind === 'reel' ? Play : ExternalLink;
 
   const tile = (
     <span
@@ -60,46 +59,46 @@ export function RowThumb({ rowId, media, icon: Icon, toneClassName }: RowThumbPr
       ) : (
         <Icon aria-hidden className="size-4.5" />
       )}
-      {picture && permalink ? (
-        <a
-          href={permalink}
-          target="_blank"
-          rel="noopener noreferrer"
-          aria-label={t(KEYS.row.openPost)}
-          title={t(KEYS.row.openPost)}
-          data-testid={IDS.rowPostLink(rowId)}
-          className="bg-foreground/0 hover:bg-foreground/30 focus-visible:outline-ring absolute inset-0 flex items-center justify-center transition-colors focus-visible:outline-2"
-        >
-          <span
-            data-slot="pill"
-            className="bg-foreground/60 text-background flex size-5 items-center justify-center rounded-full"
-          >
-            <LinkIcon aria-hidden className="size-3" />
-          </span>
-        </a>
+      {picture && media ? (
+        <span className="absolute inset-0 flex items-center justify-center">
+          <PostPlayer
+            media={media}
+            testId={IDS.rowPlayer(rowId)}
+            onOpenChange={(open) => {
+              setPlaying(open);
+              if (open) setHovered(false);
+            }}
+          />
+        </span>
       ) : null}
     </span>
   );
 
-  if (!picture) return <span aria-hidden>{tile}</span>;
+  if (!(picture && media)) return <span aria-hidden>{tile}</span>;
+  if (!canHover) return <div className="relative z-10">{tile}</div>;
   return (
     <div className="relative z-10">
-      {canHover ? (
-        <HoverCard openDelay={200} closeDelay={100}>
-          <HoverCardTrigger asChild>{tile}</HoverCardTrigger>
-          <HoverCardContent side="right" align="start" className="w-auto p-2">
-            <img
-              src={picture}
-              alt=""
-              referrerPolicy="no-referrer"
-              data-testid={IDS.rowPicturePreview(rowId)}
-              className="bg-muted aspect-square w-56 rounded-md object-cover"
-            />
-          </HoverCardContent>
-        </HoverCard>
-      ) : (
-        tile
-      )}
+      <HoverCard
+        open={hovered && !playing}
+        onOpenChange={setHovered}
+        openDelay={250}
+        closeDelay={100}
+      >
+        <HoverCardTrigger asChild>{tile}</HoverCardTrigger>
+        <HoverCardContent side="right" align="start" className="relative w-auto p-2">
+          <img
+            src={picture}
+            alt=""
+            referrerPolicy="no-referrer"
+            data-testid={IDS.rowPicturePreview(rowId)}
+            className="bg-muted aspect-square w-56 rounded-md object-cover"
+          />
+          <MediaKindBadge
+            kind={postMediaKindOf(media)}
+            className="absolute start-4 top-4"
+          />
+        </HoverCardContent>
+      </HoverCard>
     </div>
   );
 }

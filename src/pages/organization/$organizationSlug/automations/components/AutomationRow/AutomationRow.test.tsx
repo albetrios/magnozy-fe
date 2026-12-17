@@ -36,6 +36,7 @@ const post: PickableMedia = {
   kind: 'reel',
   picture: 'https://cdn.example/p.jpg',
   caption: null,
+  videoUrl: 'https://cdn.example/p.mp4',
   permalink: 'https://www.instagram.com/reel/abc/',
   publishedAt: null,
   likes: null,
@@ -140,10 +141,16 @@ describe('AutomationRow', () => {
     expect(
       await screen.findByTestId(`automations-row-picture-${row.id}`),
     ).toHaveAttribute('src', 'https://cdn.example/p.jpg');
-    const link = screen.getByTestId(`automations-row-post-link-${row.id}`);
-    expect(link).toHaveAttribute('href', 'https://www.instagram.com/reel/abc/');
-    expect(link).toHaveAttribute('target', '_blank');
-    expect(link).toHaveAccessibleName('Open the post on Instagram');
+    const play = screen.getByTestId(`automations-row-player-${row.id}`);
+    expect(play).toHaveAccessibleName('Play the video');
+    fireEvent.click(play);
+    expect(
+      await screen.findByTestId(`automations-row-player-${row.id}-video`),
+    ).toHaveAttribute('src', 'https://cdn.example/p.mp4');
+    const open = screen.getByTestId(`automations-row-player-${row.id}-open`);
+    expect(open).toHaveAttribute('href', 'https://www.instagram.com/reel/abc/');
+    expect(open).toHaveAttribute('target', '_blank');
+    expect(screen.getByText('Reel')).toBeInTheDocument();
   });
 
   it('keeps the way-to-start icon, with no link, when the post is not loaded', async () => {
@@ -160,7 +167,7 @@ describe('AutomationRow', () => {
       screen.queryByTestId(`automations-row-picture-${row.id}`),
     ).not.toBeInTheDocument();
     expect(
-      screen.queryByTestId(`automations-row-post-link-${row.id}`),
+      screen.queryByTestId(`automations-row-player-${row.id}`),
     ).not.toBeInTheDocument();
   });
 

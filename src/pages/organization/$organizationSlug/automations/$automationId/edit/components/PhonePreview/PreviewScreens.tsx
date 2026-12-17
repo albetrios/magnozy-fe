@@ -13,13 +13,14 @@ import {
   MoreHorizontal,
   PenLine,
   Phone,
-  Play,
   Search,
   Send,
   Tag,
   Video,
 } from '@/shared/icons/index.ts';
 
+import type { PickableMedia } from '../../../../shared/account-media.ts';
+import { PostPlayer } from '../../../../shared/components/PostMedia/index.ts';
 import { BUILDER_KEYS as KEYS, BUILDER_NS } from '../../edit.constants.ts';
 import type { BuilderStep } from '../../edit.rail.ts';
 import {
@@ -54,8 +55,8 @@ function Avatar({ name, className }: { name: string; className?: string }) {
 export interface PostScreenProps {
   /** The picked post's picture, when one is picked and loaded; the gradient otherwise. */
   picture?: string | null;
-  /** The picked post on instagram.com: its play button opens it in a new tab. */
-  permalink?: string | null;
+  /** The picked post: its play button plays it (or shows it large) in a popover. */
+  media?: PickableMedia | null;
   handle: string;
   postLabel: string;
   /** Their comment as shown — the keyword in quotes, or the sample line. */
@@ -65,36 +66,26 @@ export interface PostScreenProps {
   focus?: BuilderStep | null;
 }
 
-/** The play button over the picked post (once its picture shows): opens it on Instagram in a new tab. */
-function PostLink({
+/** The play button over the picked post, once its picture shows (plays it in a popover). */
+function PostPlayerSlot({
   picture,
-  permalink,
+  media,
 }: {
   picture: string | null;
-  permalink: string | null | undefined;
+  media: PickableMedia | null | undefined;
 }) {
-  const { t } = useTranslation(BUILDER_NS);
-  if (!picture || !permalink) return null;
+  if (!(picture && media)) return null;
   return (
-    <a
-      href={permalink}
-      target="_blank"
-      rel="noopener noreferrer"
-      aria-label={t(KEYS.picker.view)}
-      title={t(KEYS.picker.view)}
-      data-testid="builder-preview-post-link"
-      data-slot="pill"
-      className="bg-foreground/60 text-background hover:bg-foreground/75 focus-visible:outline-ring absolute inset-0 m-auto flex size-12 items-center justify-center rounded-full transition-colors focus-visible:outline-2"
-    >
-      <Play aria-hidden className="size-5" />
-    </a>
+    <span className="absolute inset-0 flex items-center justify-center">
+      <PostPlayer media={media} size="lg" testId="builder-preview-player" />
+    </span>
   );
 }
 
 /** The source screen of comment triggers: the post, their comment and your public reply. */
 export function PostScreen({
   picture = null,
-  permalink,
+  media,
   handle,
   postLabel,
   comment,
@@ -138,7 +129,7 @@ export function PostScreen({
         >
           {picture ? null : t(KEYS.preview.yourPost)}
         </span>
-        <PostLink picture={picture} permalink={permalink} />
+        <PostPlayerSlot picture={picture} media={media} />
       </div>
       <div className="flex items-center gap-3.5 px-3 py-2" aria-hidden>
         <Heart className="size-5" />

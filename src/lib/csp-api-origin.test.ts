@@ -106,12 +106,15 @@ describe('buildContentSecurityPolicy', () => {
     expect(policy).not.toMatch(/(?:script|frame|default)-src[^;]*amazonaws/);
   });
 
-  it("shows Instagram's post thumbnails from its CDN — in img-src only", () => {
+  it("shows Instagram's post thumbnails and plays its reels from its CDN — img-src and media-src only", () => {
+    expect(policy).toContain(
+      "media-src 'self' https://*.cdninstagram.com https://*.fbcdn.net",
+    );
     expect(policy).toMatch(
       /img-src [^;]*https:\/\/\*\.cdninstagram\.com https:\/\/\*\.fbcdn\.net/,
     );
     expect(policy).not.toMatch(
-      /(?:script|frame|default|connect)-src[^;]*(?:cdninstagram|fbcdn)/,
+      /(?:script|frame|default|connect|font)-src[^;]*(?:cdninstagram|fbcdn)/,
     );
   });
 
