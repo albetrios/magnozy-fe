@@ -114,7 +114,9 @@ const STORED_FILE_FALLBACK = 'https://*.amazonaws.com';
  * reel's `media_url` from Meta (the automation post picker, the builder's phone preview, the
  * automation list's thumbnail and its reel player) are served from `scontent-*.cdninstagram.com`
  * or `scontent.*.fbcdn.net`. Pictures and video only — no script, frame or connect source is
- * widened.
+ * widened. The wildcards stay whole: CSP allows `*` only as a host's leftmost label, so
+ * `scontent*.fbcdn.net` cannot be written, and Meta's edge hosts (`scontent-iad3-1.xx…`) are
+ * too many to list.
  */
 const INSTAGRAM_MEDIA_SRC = [
   'https://*.cdninstagram.com',
