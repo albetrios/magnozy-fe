@@ -3,6 +3,7 @@ import { useTranslation } from 'react-i18next';
 
 import { cn } from '@/lib/utils.ts';
 import { EmptyState } from '@/shared/components/EmptyState/index.ts';
+import { LoadMoreRow } from '@/shared/components/LoadMoreRow/index.ts';
 import { RetryError } from '@/shared/components/RetryError/index.ts';
 import { SkeletonRows } from '@/shared/components/SkeletonRows/index.ts';
 import { SwipeRow } from '@/shared/components/SwipeRow/index.ts';
@@ -164,16 +165,13 @@ export function ConversationList({
           );
         })}
         {list.hasNextPage ? (
-          <li className="flex justify-center p-3">
-            <Button
-              type="button"
-              variant="ghost"
-              onClick={list.fetchNextPage}
-              isLoading={list.isFetchingNextPage}
-              data-testid={INBOX_TEST_IDS.loadMore}
-            >
-              {t(INBOX_KEYS.list.loadMore)}
-            </Button>
+          <li>
+            <LoadMoreRow
+              paging={list}
+              label={t(INBOX_KEYS.list.loadMore)}
+              testId={INBOX_TEST_IDS.loadMore}
+              className="p-3"
+            />
           </li>
         ) : null}
       </ul>

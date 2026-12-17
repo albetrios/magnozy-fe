@@ -2,7 +2,7 @@ import { API_BASE_PATH } from '@/core/config/constants.ts';
 import { apiClient } from '@/core/http/fetch-client.ts';
 import { parseListTolerant } from '@/lib/parse-list-tolerant.ts';
 import { fetchAllPages } from '@/shared/api/fetch-all-pages.ts';
-import type { ListPage } from '@/shared/api/fetch-list-page.ts';
+import { LIST_PAGE_SIZE, type ListPage } from '@/shared/api/fetch-list-page.ts';
 import { uploadFile } from '@/shared/api/uploads-api.ts';
 
 import { type Recipient, recipientSchema } from './broadcast-recipients.ts';
@@ -24,7 +24,7 @@ import {
 const APP_API = `${API_BASE_PATH}/app`;
 
 /** One list page (broadcasts.md: load more after 20). */
-const BROADCASTS_PAGE_SIZE = 20;
+const BROADCASTS_PAGE_SIZE = LIST_PAGE_SIZE;
 
 /** One broadcasts page, with magnozy-be's estimated total on the first page. */
 export interface BroadcastPage extends ListPage<Broadcast> {

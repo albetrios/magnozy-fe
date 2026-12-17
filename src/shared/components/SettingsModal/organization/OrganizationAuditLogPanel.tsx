@@ -2,6 +2,7 @@ import { useNavigate } from '@tanstack/react-router';
 import { Trans, useTranslation } from 'react-i18next';
 
 import { FormattedDate } from '@/shared/components/FormattedDate/index.ts';
+import { LoadMoreRow } from '@/shared/components/LoadMoreRow/index.ts';
 import { PanelSkeleton } from '@/shared/components/PanelSkeleton/index.ts';
 import { RetryError } from '@/shared/components/RetryError/index.ts';
 import {
@@ -129,19 +130,12 @@ function RecentChanges() {
           })}
         </SettingsRows>
       ) : null}
-      {log.hasNextPage ? (
-        <div className="mt-3 flex justify-center">
-          <Button
-            variant="outline"
-            className="rounded-md"
-            onClick={() => log.fetchNextPage()}
-            isLoading={log.isFetchingNextPage}
-            data-testid="audit-log-load-more"
-          >
-            {t(L.loadMore)}
-          </Button>
-        </div>
-      ) : null}
+      <LoadMoreRow
+        paging={log}
+        label={t(L.loadMore)}
+        testId="audit-log-load-more"
+        className="mt-3"
+      />
     </SettingsPageSection>
   );
 }

@@ -1,6 +1,6 @@
 import { act, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import i18n from '@/lib/i18n/i18n.ts';
 import {
@@ -189,6 +189,10 @@ beforeEach(() => {
 });
 
 describe('OrganizationIntegrationsPanel — API keys', () => {
+  afterEach(() => {
+    vi.unstubAllGlobals();
+  });
+
   it('shows an empty state when there are no keys', async () => {
     useApiKeysMock.mockReturnValue(apiKeysResult({ rows: [] }));
     await renderPanel();
@@ -237,7 +241,8 @@ describe('OrganizationIntegrationsPanel — API keys', () => {
     expect(screen.queryByTestId('apikeys-sort')).not.toBeInTheDocument();
   });
 
-  it('loads the next page when Load more is clicked', async () => {
+  it('loads the next page from the Load more button where the scroll cannot be watched when Load more is clicked', async () => {
+    vi.stubGlobal('IntersectionObserver', undefined);
     const fetchNextPage = vi.fn();
     useApiKeysMock.mockReturnValue(
       apiKeysResult({ rows: [KEY], hasNextPage: true, fetchNextPage }),

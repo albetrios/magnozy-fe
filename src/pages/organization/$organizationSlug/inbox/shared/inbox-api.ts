@@ -1,6 +1,10 @@
 import { API_BASE_PATH } from '@/core/config/constants.ts';
 import { apiClient } from '@/core/http/fetch-client.ts';
-import { fetchListPage, type ListPage } from '@/shared/api/fetch-list-page.ts';
+import {
+  fetchListPage,
+  LIST_PAGE_SIZE,
+  type ListPage,
+} from '@/shared/api/fetch-list-page.ts';
 import { uploadFile } from '@/shared/api/uploads-api.ts';
 
 import type { InboxFilter } from '../inbox.search.ts';
@@ -21,8 +25,8 @@ const CONVERSATIONS_API = `${API_BASE_PATH}/app/social/instagram/conversations`;
 /** magnozy-be's search floor: a `q` under 2 characters is not sent (it would answer 400). */
 const SEARCH_MIN_CHARACTERS = 2;
 
-/** One list page size — the md's assumed 30. */
-const PAGE_SIZE = 30;
+/** One list page size: the shared 20 every list loads (fix-design-ditto row 9). */
+const PAGE_SIZE = LIST_PAGE_SIZE;
 
 /** The list query for a filter (inbox.md: All / Unassigned / Mine / Unread). */
 function filterQuery(filter: InboxFilter): string {

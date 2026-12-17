@@ -1,6 +1,6 @@
 import { render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { axe } from 'vitest-axe';
 
 import i18n from '@/lib/i18n/i18n.ts';
@@ -91,6 +91,10 @@ beforeEach(() => {
 });
 
 describe('OrganizationAuditLogPanel', () => {
+  afterEach(() => {
+    vi.unstubAllGlobals();
+  });
+
   it('shows a skeleton while the plan loads', () => {
     useEntitlementsMock.mockReturnValue({ data: undefined, isPending: true });
     render(<OrganizationAuditLogPanel />);
@@ -153,7 +157,8 @@ describe('OrganizationAuditLogPanel', () => {
     expect(refetch).toHaveBeenCalled();
   });
 
-  it('loads the next page', async () => {
+  it('loads the next page from the Load more button where the scroll cannot be watched', async () => {
+    vi.stubGlobal('IntersectionObserver', undefined);
     useEntitlementsMock.mockReturnValue(STUDIO);
     const fetchNextPage = vi.fn();
     useCursorListMock.mockReturnValue(

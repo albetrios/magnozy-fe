@@ -6,6 +6,7 @@ import {
   atHandle,
   type ChannelAccount,
 } from '@/shared/api/channel-accounts-contracts.ts';
+import { LoadMoreRow } from '@/shared/components/LoadMoreRow/index.ts';
 import { settingsHash } from '@/shared/components/SettingsModal/settings-hash-grammar.ts';
 import { useAppQuery } from '@/shared/hooks/useAppQuery/index.ts';
 import { useMediaQuery } from '@/shared/hooks/useMediaQuery/index.ts';
@@ -32,6 +33,7 @@ import {
 } from '../../automations.search.ts';
 import { useProblemFix } from '../../hooks/useProblemFix/index.ts';
 import { type RowActionsAccess, useRowActions } from '../../hooks/useRowActions/index.ts';
+import { useShownWindow } from '../../hooks/useShownWindow/index.ts';
 import {
   automationKeys,
   getAccountFollowers,
@@ -114,6 +116,7 @@ export function AutomationsHome({ account, base, access }: AutomationsHomeProps)
   const counts = statusCounts(rows);
   const hero = heroNumbers(rows);
   const shown = filterRows(rows, search);
+  const shownWindow = useShownWindow(shown.length, JSON.stringify(search));
   const pictures = useMediaPictures(rows.some((row) => row.postId !== null));
   const empty = emptyReason(rows.length, shown.length, search);
 
@@ -199,7 +202,7 @@ export function AutomationsHome({ account, base, access }: AutomationsHomeProps)
         }
       >
         <ul data-testid={IDS.list} className="flex flex-col gap-3">
-          {shown.map((row, index) => (
+          {shown.slice(0, shownWindow.count).map((row, index) => (
             <li key={row.id}>
               <AutomationRow
                 row={row}
@@ -214,6 +217,12 @@ export function AutomationsHome({ account, base, access }: AutomationsHomeProps)
             </li>
           ))}
         </ul>
+        <LoadMoreRow
+          paging={shownWindow.paging}
+          label={t(KEYS.list.loadMore)}
+          testId={IDS.loadMore}
+          className="pt-3"
+        />
       </ListState>
       {list.status === 'success' && rows.length > 0 && !search.q ? (
         <WorthAddingNext

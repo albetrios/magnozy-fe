@@ -8,6 +8,7 @@ import {
   type Member,
   type RoleSummary,
 } from '@/shared/api/organization-contracts.ts';
+import { LoadMoreRow } from '@/shared/components/LoadMoreRow/index.ts';
 import { PanelSkeleton } from '@/shared/components/PanelSkeleton/index.ts';
 import { RetryError } from '@/shared/components/RetryError/index.ts';
 import {
@@ -162,17 +163,7 @@ export function OrganizationMembersPanel() {
                 ) : null
               }
             />
-            {list.hasNextPage ? (
-              <Button
-                variant="outline"
-                className="self-center rounded-md"
-                onClick={() => list.fetchNextPage()}
-                isLoading={list.isFetchingNextPage}
-                data-testid="members-load-more"
-              >
-                {t(M.loadMore)}
-              </Button>
-            ) : null}
+            <LoadMoreRow paging={list} label={t(M.loadMore)} testId="members-load-more" />
           </>
         ) : null}
       </SettingsPageBody>
