@@ -17,4 +17,27 @@ describe('HelloSection', () => {
     fireEvent.click(await screen.findByTestId('builder-hello-add'));
     expect(await screen.findByTestId('builder-hello-url-1')).toBeInTheDocument();
   });
+
+  it('renames a button, switches it to the next step, and removes it', async () => {
+    renderWithProviders(
+      <BuilderTestForm values={testValues('comment', { helloOn: true })}>
+        <HelloSection />
+      </BuilderTestForm>,
+    );
+    fireEvent.click(await screen.findByTestId('builder-hello-add'));
+    const title = await screen.findByTestId('builder-hello-button-1');
+    fireEvent.change(title, { target: { value: 'Shop now' } });
+    expect(title).toHaveValue('Shop now');
+
+    const next = screen.getByTestId('builder-hello-action-1-next');
+    fireEvent.click(next);
+    expect(next).toHaveAttribute('aria-pressed', 'true');
+    expect(screen.queryByTestId('builder-hello-url-1')).not.toBeInTheDocument();
+
+    const removes = screen.getAllByRole('button', { name: /remove/i });
+    const last = removes.at(-1);
+    if (!last) throw new Error('no remove button');
+    fireEvent.click(last);
+    expect(screen.queryByTestId('builder-hello-button-1')).not.toBeInTheDocument();
+  });
 });
