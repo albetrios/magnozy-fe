@@ -37,7 +37,7 @@ export function HeaderStatusButtons({
         onClick={onPause}
         aria-label={t(KEYS.header.pauseAria)}
         data-testid={IDS.pause}
-        className="rounded-xl max-md:size-11 max-md:px-0"
+        className="h-10 rounded-md px-3 text-[0.84375rem] font-semibold max-md:size-11 max-md:px-0"
       >
         <PauseGlyph aria-hidden />
         <span className="max-md:sr-only">{t(KEYS.header.pause)}</span>
@@ -51,7 +51,7 @@ export function HeaderStatusButtons({
       onClick={onGoLive}
       title={t(KEYS.header.goLiveTip)}
       data-testid={IDS.goLive}
-      className="bg-success text-success-foreground hover:bg-success/90 rounded-xl max-md:hidden"
+      className="bg-success text-success-foreground hover:bg-success/90 h-10 rounded-md px-3 text-[0.84375rem] font-semibold max-md:hidden"
     >
       <Play aria-hidden />
       {t(KEYS.header.goLive)}

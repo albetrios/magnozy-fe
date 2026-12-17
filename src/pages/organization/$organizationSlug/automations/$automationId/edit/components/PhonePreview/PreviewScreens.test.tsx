@@ -54,6 +54,71 @@ describe('PostScreen', () => {
     expect(open).toHaveAttribute('rel', 'noopener noreferrer');
   });
 
+  const picked = (kind: 'reel' | 'carousel' | 'photo') => ({
+    id: '1',
+    kind,
+    picture: 'https://cdn.example/p.jpg',
+    caption: null,
+    videoUrl: null,
+    permalink: null,
+    publishedAt: null,
+    likes: null,
+    comments: null,
+    isVideo: kind === 'reel',
+  });
+  const mediaBox = (picture: HTMLElement) =>
+    picture.closest('[data-slot="preview-media"]');
+
+  it('frames a reel full height (9:16) and names its kind', async () => {
+    renderWithProviders(
+      <PostScreen
+        picture="https://cdn.example/p.jpg"
+        media={picked('reel')}
+        handle="studio"
+        postLabel="Reel"
+        comment={null}
+        reply={null}
+      />,
+    );
+    const box = mediaBox(await screen.findByTestId('builder-preview-picture'));
+    expect(box).toHaveClass('aspect-[9/16]');
+    expect(box?.querySelector('[data-kind="reel"]')).not.toBeNull();
+  });
+
+  it('frames a carousel portrait (4:5) and shows its page dots', async () => {
+    renderWithProviders(
+      <PostScreen
+        picture="https://cdn.example/p.jpg"
+        media={picked('carousel')}
+        handle="studio"
+        postLabel="Carousel"
+        comment={null}
+        reply={null}
+      />,
+    );
+    const box = mediaBox(await screen.findByTestId('builder-preview-picture'));
+    expect(box).toHaveClass('aspect-[4/5]');
+    expect(box?.querySelector('[data-kind="carousel"]')).not.toBeNull();
+    expect(screen.getByTestId('builder-preview-carousel-dots')).toBeInTheDocument();
+  });
+
+  it('frames a photo portrait (4:5), with no kind badge or dots', async () => {
+    renderWithProviders(
+      <PostScreen
+        picture="https://cdn.example/p.jpg"
+        media={picked('photo')}
+        handle="studio"
+        postLabel="Photo"
+        comment={null}
+        reply={null}
+      />,
+    );
+    const box = mediaBox(await screen.findByTestId('builder-preview-picture'));
+    expect(box).toHaveClass('aspect-[4/5]');
+    expect(box?.querySelector('[data-kind]')).toBeNull();
+    expect(screen.queryByTestId('builder-preview-carousel-dots')).not.toBeInTheDocument();
+  });
+
   it('keeps the placeholder when no post is picked', () => {
     renderWithProviders(
       <PostScreen handle="studio" postLabel="Any post" comment={null} reply={null} />,

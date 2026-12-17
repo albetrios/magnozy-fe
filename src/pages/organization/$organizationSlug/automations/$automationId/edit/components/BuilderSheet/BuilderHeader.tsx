@@ -94,7 +94,7 @@ export function BuilderHeader({
         title={t(KEYS.header.close)}
         data-testid={IDS.close}
         data-slot="icon-button"
-        className="text-muted-foreground hover:bg-muted flex size-10 flex-none items-center justify-center rounded-xl border max-md:size-11"
+        className="text-muted-foreground hover:bg-muted flex size-10 flex-none items-center justify-center rounded-md border max-md:size-11"
       >
         <X aria-hidden className="size-4.5" />
       </button>

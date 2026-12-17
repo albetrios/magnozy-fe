@@ -18,7 +18,7 @@ export interface HelloToolbarProps {
 }
 
 const TOOL =
-  'flex size-8 flex-none items-center justify-center rounded-lg border bg-card hover:bg-muted disabled:opacity-50';
+  'flex size-8 flex-none items-center justify-center rounded-sm border bg-card hover:bg-muted disabled:opacity-50';
 
 /**
  * The hello composer's toolbar (automation-builder.md row 6): "MESSAGE", the version chip A

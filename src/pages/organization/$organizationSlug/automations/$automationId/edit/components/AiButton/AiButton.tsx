@@ -60,7 +60,7 @@ export function AiButton({ target, onSuggest, disabled }: AiButtonProps) {
       aria-busy={busy}
       disabled={disabled || busy}
       onClick={() => void run()}
-      className="bg-tone-lavender text-tone-lavender-foreground border-tone-lavender-foreground/20 flex size-8 flex-none items-center justify-center rounded-lg border hover:brightness-95 disabled:opacity-60"
+      className="from-tone-lavender to-tone-blush text-foreground border-foreground/20 flex size-8 flex-none items-center justify-center rounded-sm border bg-linear-to-br hover:brightness-95 disabled:opacity-60"
     >
       {busy ? (
         <Spinner className="size-4" />

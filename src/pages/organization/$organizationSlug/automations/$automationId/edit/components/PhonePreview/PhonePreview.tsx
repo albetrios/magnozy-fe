@@ -64,7 +64,7 @@ function PreviewBar({ dryRun }: { dryRun: DryRun }) {
         data-testid={IDS.dryRun}
         aria-label={t(playing ? KEYS.preview.stopAria : KEYS.preview.playAria)}
         onClick={playing ? dryRun.stop : dryRun.play}
-        className="absolute end-0 rounded-xl"
+        className="absolute end-0 rounded-sm"
       >
         {playing ? <PauseGlyph aria-hidden /> : <Play aria-hidden />}
         {t(playing ? KEYS.preview.stop : KEYS.preview.play)}
@@ -95,7 +95,7 @@ function SurfaceTabs({ surfaces, kind, current, onSurface }: SurfaceTabsProps) {
       role="tablist"
       aria-label={t(KEYS.preview.tabsAria)}
       data-slot="segmented"
-      className="bg-card flex gap-1 self-center rounded-xl border p-1"
+      className="bg-card flex gap-0.5 self-center rounded-md border p-1"
     >
       {surfaces.map((tab) => (
         <button
@@ -107,7 +107,7 @@ function SurfaceTabs({ surfaces, kind, current, onSurface }: SurfaceTabsProps) {
           data-testid={IDS.previewTab(tab)}
           onClick={() => onSurface(tab)}
           className={cn(
-            'rounded-lg px-3.5 py-1.5 text-[0.8125rem] font-semibold',
+            'rounded-sm px-4 py-2 text-[0.8125rem] leading-4 font-semibold',
             current === tab
               ? 'bg-primary text-primary-foreground'
               : 'text-muted-foreground hover:text-foreground',
@@ -160,7 +160,7 @@ export function PhonePreview({
   return (
     <aside
       aria-label={t(KEYS.preview.eyebrow)}
-      className={cn('flex min-h-0 flex-col gap-3', className)}
+      className={cn('flex min-h-0 flex-col gap-3.5', className)}
     >
       <PreviewBar dryRun={dryRun} />
       <SurfaceTabs

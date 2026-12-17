@@ -11,25 +11,51 @@ import {
 } from '../../edit.constants.ts';
 import { dryChipKey, type DryStage, type SourceKind } from '../../edit.preview.ts';
 
-/** The status bar: the time, the Dynamic-Island pill, signal and battery. */
+/**
+ * The side keys, placed as on the prototype's body (H:9231–9235): silent switch and the two
+ * volume keys on the start edge, power and the camera-control key on the end edge.
+ */
+const SIDE_KEYS = [
+  'start-[-2.5px] top-[17%] h-[4.4%]',
+  'start-[-2.5px] top-[25%] h-[8%]',
+  'start-[-2.5px] top-[35%] h-[8%]',
+  'end-[-2.5px] top-[27%] h-[12.5%]',
+  'end-[-2.5px] top-[58%] h-[6%] opacity-80',
+] as const;
+
+/** The status bar over the screen: the time, signal, Wi-Fi and battery (H:9239–9244). */
 function StatusBar() {
   const { t } = useTranslation(BUILDER_NS);
   return (
     <div
       aria-hidden
-      className="relative flex h-11 flex-none items-center justify-between px-6 text-[0.8125rem] font-semibold"
+      className="pointer-events-none absolute inset-x-0 top-0 z-20 flex h-12 items-center justify-between px-7 pt-1"
     >
-      <span>{t(KEYS.preview.clock)}</span>
-      <span
-        data-slot="pill"
-        className="bg-foreground absolute start-1/2 top-2 h-6.5 w-24 -translate-x-1/2 rounded-full rtl:translate-x-1/2"
-      />
-      <span className="flex items-end gap-0.5">
-        <span className="bg-foreground h-1.5 w-0.75 rounded-xs" />
-        <span className="bg-foreground h-2 w-0.75 rounded-xs" />
-        <span className="bg-foreground h-2.5 w-0.75 rounded-xs" />
-        <span className="border-foreground ms-1.5 flex h-3 w-5.5 items-center rounded-xs border-[1.5px] p-px">
-          <span className="bg-foreground h-full w-3/4 rounded-xs" />
+      <span className="text-[0.8125rem] font-bold tracking-[-0.01em]">
+        {t(KEYS.preview.clock)}
+      </span>
+      <span className="inline-flex items-center gap-1.25">
+        <svg aria-hidden viewBox="0 0 18 12" className="h-2.75 w-4 fill-current">
+          <rect x="0" y="8" width="3" height="4" rx=".8" />
+          <rect x="5" y="5.5" width="3" height="6.5" rx=".8" />
+          <rect x="10" y="3" width="3" height="9" rx=".8" />
+          <rect x="15" y="0" width="3" height="12" rx=".8" />
+        </svg>
+        <svg
+          aria-hidden
+          viewBox="0 0 16 12"
+          className="h-2.75 w-3.75 fill-none stroke-current stroke-2"
+          strokeLinecap="round"
+        >
+          <path d="M1.5 4.3a9.3 9.3 0 0 1 13 0" />
+          <path d="M4 6.9a5.7 5.7 0 0 1 8 0" />
+          <circle cx="8" cy="9.9" r=".9" className="fill-current stroke-none" />
+        </svg>
+        <span className="inline-flex items-center gap-px">
+          <span className="inline-block h-2.75 w-5.75 rounded-xs border-[1.2px] border-current p-0.5 opacity-95">
+            <span className="block h-full w-[78%] rounded-xs bg-current" />
+          </span>
+          <span className="h-1 w-0.5 rounded-e-xs bg-current opacity-60" />
         </span>
       </span>
     </div>
@@ -44,9 +70,11 @@ export interface PhoneFrameProps {
 }
 
 /**
- * The phone mockup (automation-builder.md › Preview: 290px wide, 9:41 status bar, Dynamic
- * Island, home indicator). During a dry run a chip under the island names the step (the
- * prototype's "② Comment detected"), except on the notification frame.
+ * The phone mockup, a ditto of the prototype's (`[data-fw-phone]`, H:9229–9300): a 300 × 624
+ * body — as tall as the window allows, never over 624px — with a titanium rim, a black bezel,
+ * the side keys, the status bar and Dynamic Island over the screen and the home indicator.
+ * During a dry run a chip under the island names the step (the prototype's "② Comment
+ * detected"), except on the notification frame.
  */
 export function PhoneFrame({ stage, kind, children }: PhoneFrameProps) {
   const { t } = useTranslation(BUILDER_NS);
@@ -54,35 +82,60 @@ export function PhoneFrame({ stage, kind, children }: PhoneFrameProps) {
   return (
     <div
       data-slot="phone"
-      className="bg-background border-foreground relative mx-auto flex min-h-0 w-full max-w-72.5 flex-1 flex-col overflow-hidden rounded-4xl border-[9px] shadow-(--elevation-card) max-md:min-h-150 max-md:flex-none"
+      className="relative mx-auto aspect-[300/624] h-[min(39rem,calc(100dvh-11rem))] max-w-full flex-none"
     >
-      <StatusBar />
-      {showChip ? (
-        <output
-          data-testid={IDS.dryChip}
-          className={cn(
-            'bg-background absolute start-1/2 top-12 z-10 flex -translate-x-1/2 items-center gap-2 rounded-lg border-[1.5px] px-3 py-2 text-[0.75rem] font-semibold whitespace-nowrap rtl:translate-x-1/2',
-            stage === 'complete' ? 'border-success' : 'border-primary',
-          )}
-        >
-          {stage === 'complete' ? (
+      {SIDE_KEYS.map((place) => (
+        <span
+          key={place}
+          aria-hidden
+          className={cn('phone-key absolute w-0.75', place)}
+        />
+      ))}
+      <div className="phone-rim absolute inset-0 p-1">
+        <div className="phone-bezel size-full p-1">
+          <div
+            data-slot="phone-screen"
+            className="phone-screen bg-card text-foreground relative flex size-full flex-col overflow-hidden"
+          >
+            <StatusBar />
             <span
               aria-hidden
               data-slot="pill"
-              className="bg-success size-2.25 rounded-full"
+              className="bg-phone-bezel absolute start-1/2 top-2.5 z-20 h-6.5 w-[31%] -translate-x-1/2 rounded-full rtl:translate-x-1/2"
+            >
+              <span className="bg-night absolute end-2.25 top-1/2 size-2.25 -translate-y-1/2 rounded-full" />
+            </span>
+            {showChip ? (
+              <output
+                data-testid={IDS.dryChip}
+                className={cn(
+                  'bg-background absolute start-1/2 top-12 z-10 flex -translate-x-1/2 items-center gap-2 rounded-lg border-[1.5px] px-3 py-2 text-[0.75rem] font-semibold whitespace-nowrap rtl:translate-x-1/2',
+                  stage === 'complete' ? 'border-success' : 'border-primary',
+                )}
+              >
+                {stage === 'complete' ? (
+                  <span
+                    aria-hidden
+                    data-slot="pill"
+                    className="bg-success size-2.25 rounded-full"
+                  />
+                ) : (
+                  <Spinner className="text-primary size-3.5" />
+                )}
+                {t(dryChipKey(stage, kind))}
+              </output>
+            ) : null}
+            <div className="min-h-0 flex-1 overflow-y-auto px-3 pt-12.5 pb-4">
+              {children}
+            </div>
+            <span
+              aria-hidden
+              data-slot="pill"
+              className="bg-foreground pointer-events-none absolute start-1/2 bottom-1.75 z-20 h-1.25 w-[36%] -translate-x-1/2 rounded-full opacity-85 rtl:translate-x-1/2"
             />
-          ) : (
-            <Spinner className="text-primary size-3.5" />
-          )}
-          {t(dryChipKey(stage, kind))}
-        </output>
-      ) : null}
-      <div className="min-h-0 flex-1 overflow-y-auto px-3 pb-3">{children}</div>
-      <span
-        aria-hidden
-        data-slot="pill"
-        className="bg-foreground mx-auto mb-2 h-1.25 w-28 flex-none rounded-full"
-      />
+          </div>
+        </div>
+      </div>
     </div>
   );
 }

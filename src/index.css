@@ -223,6 +223,12 @@
   /* The builder phone preview's mock Instagram artwork: the post-tile / inbox-avatar
      gradient stops (prototype TILE_GRADS, H:5019) and Instagram's link blue (#3897f0). */
   --color-instagram-blue: #3897f0;
+  /* The phone mockup's hardware (prototype H:9230): titanium rim stops and the bezel. */
+  --color-phone-titanium-light: #a39d96;
+  --color-phone-titanium-mid: #8d8780;
+  --color-phone-titanium-dark: #5a5652;
+  --color-phone-titanium-shine: #c9c2ba;
+  --color-phone-bezel: #050506;
   --color-tile-violet: #8b6bff;
   --color-tile-orchid: #c56bff;
   --color-tile-pink: #ff6bb3;
@@ -2071,4 +2077,40 @@ html[data-theme='magnozy-aubergine-pastel']
       ),
       var(--color-background);
   }
+}
+
+/* ── The builder's phone mockup (prototype H:9230–9247, `[data-fw-phone]`) ──
+   Hardware, not a themed surface: a titanium rim, a black bezel and the screen,
+   each with the device's own elliptical corners (13.5% / 6.5% of a 300 × 624
+   body), so the Corner radius axis deliberately does not reach them. */
+@utility phone-rim {
+  border-radius: 13.5% / 6.5%;
+  background: linear-gradient(
+    140deg,
+    var(--color-phone-titanium-light) 0%,
+    var(--color-phone-titanium-dark) 22%,
+    var(--color-phone-titanium-shine) 48%,
+    var(--color-phone-titanium-dark) 74%,
+    var(--color-phone-titanium-mid) 100%
+  );
+  box-shadow:
+    0 30px 60px -14px oklch(0.17 0.05 295 / 0.5),
+    0 0 0 0.5px oklch(0 0 0 / 0.5);
+}
+@utility phone-bezel {
+  border-radius: 12.8% / 6.2%;
+  background: var(--color-phone-bezel);
+  box-shadow: inset 0 0 0 1px oklch(1 0 0 / 0.07);
+}
+@utility phone-screen {
+  border-radius: 11.6% / 5.6%;
+}
+@utility phone-key {
+  border-radius: 2px;
+  background: linear-gradient(
+    90deg,
+    var(--color-phone-titanium-dark),
+    var(--color-phone-titanium-mid) 45%,
+    var(--color-phone-titanium-dark)
+  );
 }

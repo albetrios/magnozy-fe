@@ -62,7 +62,7 @@ export function AlsoStartFrom({ trigger }: AlsoStartFromProps) {
               'inline-flex h-8 items-center gap-1.5 rounded-full border ps-1 pe-2.5 text-[0.8125rem] font-semibold transition-colors',
               on
                 ? 'border-primary bg-tone-lavender/60 text-foreground'
-                : 'text-foreground hover:bg-muted',
+                : 'text-foreground hover:bg-muted border-dashed',
             )}
           >
             {look ? (

@@ -20,7 +20,13 @@ import {
 } from '@/shared/icons/index.ts';
 
 import type { PickableMedia } from '../../../../shared/account-media.ts';
-import { PostPlayer } from '../../../../shared/components/PostMedia/index.ts';
+import {
+  MediaKindBadge,
+  postAspectClass,
+  type PostMediaKind,
+  postMediaKindOf,
+  PostPlayer,
+} from '../../../../shared/components/PostMedia/index.ts';
 import { BUILDER_KEYS as KEYS, BUILDER_NS } from '../../edit.constants.ts';
 import type { BuilderStep } from '../../edit.rail.ts';
 import {
@@ -82,6 +88,76 @@ function PostPlayerSlot({
   );
 }
 
+/** A carousel's page dots under its media (the first page on show), as Instagram draws them. */
+function CarouselDots() {
+  return (
+    <span
+      aria-hidden
+      data-testid="builder-preview-carousel-dots"
+      className="absolute start-1/2 flex -translate-x-1/2 items-center gap-1 rtl:translate-x-1/2"
+    >
+      <span className="bg-instagram-blue size-1.5 rounded-full" />
+      <span className="bg-muted-foreground/40 size-1.5 rounded-full" />
+      <span className="bg-muted-foreground/40 size-1.5 rounded-full" />
+    </span>
+  );
+}
+
+/**
+ * The post's media in the shape Instagram gives its kind (`postAspectClass`, as the picker and
+ * the list draw it), its kind badge, the "where" mark and Play.
+ */
+function PostMediaBox({
+  picture,
+  media,
+  kind,
+  focus,
+}: {
+  picture: string | null;
+  media: PickableMedia | null | undefined;
+  kind: PostMediaKind | null;
+  focus: BuilderStep | null;
+}) {
+  const { t } = useTranslation(BUILDER_NS);
+  // Before a post is picked and loaded, the placeholder stays square, as in the prototype.
+  const shape = picture && media ? postAspectClass(media) : 'aspect-square';
+  return (
+    <div
+      data-slot="preview-media"
+      className={cn(
+        'from-mark-messenger to-count-unread relative flex items-center justify-center overflow-hidden bg-linear-to-br p-1',
+        shape,
+      )}
+    >
+      {picture ? (
+        <img
+          src={picture}
+          alt=""
+          referrerPolicy="no-referrer"
+          data-testid="builder-preview-picture"
+          className="absolute inset-0 size-full object-cover"
+        />
+      ) : null}
+      {picture && kind && kind !== 'photo' ? (
+        <MediaKindBadge kind={kind} className="absolute end-2 top-2 z-[1]" />
+      ) : null}
+      {/* The dashed frame marks the media only while "Someone comments on" is in view (H:827). */}
+      <span
+        data-part="where"
+        data-current={focus === 'where' || undefined}
+        className={cn(
+          'text-background flex size-full items-center justify-center rounded-sm border border-dashed border-transparent font-mono text-[0.75rem]',
+          'relative',
+          focus === 'where' && 'border-background/80 bg-background/8',
+        )}
+      >
+        {picture ? null : t(KEYS.preview.yourPost)}
+      </span>
+      <PostPlayerSlot picture={picture} media={media} />
+    </div>
+  );
+}
+
 /** The source screen of comment triggers: the post, their comment and your public reply. */
 export function PostScreen({
   picture = null,
@@ -94,6 +170,7 @@ export function PostScreen({
 }: PostScreenProps) {
   const { t } = useTranslation(BUILDER_NS);
   const commenter = t(KEYS.preview.commenter);
+  const kind = media ? postMediaKindOf(media) : null;
   return (
     <div className="-mx-3 flex flex-col text-[0.8125rem]">
       <div className="flex items-center gap-2 px-3 py-2">
@@ -104,37 +181,12 @@ export function PostScreen({
         </div>
         <MoreHorizontal aria-hidden className="size-4.5" />
       </div>
-      <div
-        data-slot="preview-media"
-        className="from-mark-messenger to-count-unread relative flex aspect-square items-center justify-center bg-linear-to-br p-1"
-      >
-        {picture ? (
-          <img
-            src={picture}
-            alt=""
-            referrerPolicy="no-referrer"
-            data-testid="builder-preview-picture"
-            className="absolute inset-0 size-full object-cover"
-          />
-        ) : null}
-        {/* The dashed frame marks the media only while "Someone comments on" is in view (H:827). */}
-        <span
-          data-part="where"
-          data-current={focus === 'where' || undefined}
-          className={cn(
-            'text-background flex size-full items-center justify-center rounded-sm border border-dashed border-transparent font-mono text-[0.75rem]',
-            'relative',
-            focus === 'where' && 'border-background/80 bg-background/8',
-          )}
-        >
-          {picture ? null : t(KEYS.preview.yourPost)}
-        </span>
-        <PostPlayerSlot picture={picture} media={media} />
-      </div>
-      <div className="flex items-center gap-3.5 px-3 py-2" aria-hidden>
+      <PostMediaBox picture={picture} media={media} kind={kind} focus={focus} />
+      <div className="relative flex items-center gap-3.5 px-3 py-2" aria-hidden>
         <Heart className="size-5" />
         <MessageCircle className="size-5 -scale-x-100" />
         <Send className="size-5" />
+        {picture && kind === 'carousel' ? <CarouselDots /> : null}
         <Bookmark className="ms-auto size-5" />
       </div>
       <div className="flex flex-col px-3 pb-3 text-[0.78125rem]">

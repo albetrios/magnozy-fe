@@ -51,8 +51,8 @@ function OftenUsed({
             onClick={() => onAdd(word)}
             data-slot="pill"
             className={cn(
-              'inline-flex items-center gap-1 rounded-full border px-2.5 py-1 text-[0.78125rem] font-semibold',
-              isUsed ? 'text-muted-foreground border-dashed' : 'hover:bg-muted',
+              'inline-flex h-8 items-center gap-1 rounded-full border border-dashed px-3 text-[0.8125rem] font-semibold',
+              isUsed ? 'text-muted-foreground' : 'hover:bg-muted',
             )}
           >
             {isUsed ? (

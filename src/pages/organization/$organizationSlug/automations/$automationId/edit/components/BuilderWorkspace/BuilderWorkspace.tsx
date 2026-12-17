@@ -67,8 +67,9 @@ export function BuilderWorkspace({
       dryRun={dryRun}
       focus={focus}
       className={cn(
-        'bg-tone-lavender/30 w-full flex-none p-4',
-        wide && 'border-e pt-8 md:w-84 min-[56.25rem]:w-95 min-[62.5rem]:w-117',
+        'bg-tone-lavender/30 w-full flex-none justify-center-safe p-5',
+        wide &&
+          'border-e p-6 md:w-84 min-[56.25rem]:w-95 min-[62.5rem]:w-117 min-[62.5rem]:px-15',
         // Below 768 the preview pane scrolls a full-height phone (the prototype), not a squeezed one.
         !wide && 'min-h-0 flex-1 overflow-y-auto overscroll-contain',
       )}

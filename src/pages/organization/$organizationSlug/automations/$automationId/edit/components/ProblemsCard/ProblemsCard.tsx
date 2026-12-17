@@ -100,7 +100,7 @@ export function ProblemsCard({
                 disabled={busyId === problem.id}
                 aria-busy={busyId === problem.id}
                 onClick={() => void fix(problem)}
-                className="flex-none rounded-xl max-sm:w-fit"
+                className="h-10 flex-none rounded-md max-sm:w-fit"
               >
                 {tList(LIST_KEYS.problems.fix(problem.kind))}
               </Button>
