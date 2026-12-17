@@ -16,4 +16,4 @@
 | Intake mode | brief |
 | Intake note | 1 received (BRIEF.md) · from scratch |
 | Schema-routes | — |
-| Intake hash | 6355125d7573 |
+| Intake hash | 0f890a34cd64 |
