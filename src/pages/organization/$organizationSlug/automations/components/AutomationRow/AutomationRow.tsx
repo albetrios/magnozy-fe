@@ -123,7 +123,7 @@ export function AutomationRow({
       data-testid={IDS.row(row.id)}
       data-status={status}
       className={cn(
-        'group/row bg-card text-foreground relative grid min-h-18 items-center gap-x-4.5 rounded-2xl border px-4 py-3 transition-[border-color,box-shadow] duration-150',
+        'group/row bg-card text-foreground relative grid min-h-18 items-center gap-x-4.5 rounded-xl border px-4 py-3 transition-[border-color,box-shadow] duration-150',
         'grid-cols-[2.75rem_minmax(12.5rem,1fr)_minmax(0,1.25fr)_10rem_6rem_2.5rem] [grid-template-areas:"thumb_name_sum_stats_status_more"]',
         'max-[1180px]:grid-cols-[2.75rem_minmax(10rem,1fr)_minmax(0,1fr)_8.75rem_6rem_2.5rem] max-[1180px]:gap-x-3.5',
         'max-[999px]:grid-cols-[2.75rem_minmax(0,1fr)_auto_2.5rem] max-[999px]:gap-x-3 max-[999px]:gap-y-2.5 max-[999px]:p-3 max-[999px]:[grid-template-areas:"thumb_name_status_more""stats_stats_stats_stats""sum_sum_sum_sum"]',
@@ -139,7 +139,7 @@ export function AutomationRow({
         <span
           aria-hidden
           className={cn(
-            'text-foreground flex size-11 -rotate-3 items-center justify-center rounded-lg',
+            'text-foreground flex size-11 -rotate-3 items-center justify-center rounded-md',
             TONE_CLASSES[tone].bg,
           )}
         >
@@ -262,7 +262,7 @@ export function AutomationRow({
 
   return (
     <SwipeRow
-      className="rounded-2xl"
+      className="rounded-xl"
       actions={
         <>
           <button
@@ -285,7 +285,7 @@ export function AutomationRow({
             tabIndex={-1}
             onClick={onDelete}
             data-testid={IDS.swipeDelete}
-            className="bg-destructive-tint text-destructive flex w-21 flex-col items-center justify-center gap-1 rounded-e-2xl text-xs font-bold"
+            className="bg-destructive-tint text-destructive flex w-21 flex-col items-center justify-center gap-1 rounded-e-xl text-xs font-bold"
           >
             <Trash aria-hidden className="size-4.5" />
             {t(KEYS.menu.delete)}
@@ -358,9 +358,8 @@ function RowSummary({
   return (
     <div className="flex min-w-0 flex-wrap items-center gap-x-2.5 gap-y-1.5 [grid-area:sum] min-[1000px]:flex-nowrap">
       <span
-        data-slot="pill"
         className={cn(
-          'border-foreground/15 min-w-0 shrink truncate rounded-full border px-3 py-1 text-[0.84375rem] font-semibold',
+          'border-foreground/15 min-w-0 shrink truncate rounded-md rounded-es-xs border px-3 py-1 text-[0.84375rem] font-semibold',
           TONE_CLASSES[tone].bg,
           'text-foreground',
         )}

@@ -110,7 +110,7 @@ export function TagsSection({ onHover }: { onHover?: SectionHover }) {
       {open ? (
         <div
           data-slot="card"
-          className="bg-card flex flex-col gap-3 rounded-2xl border p-3"
+          className="bg-card flex flex-col gap-3 rounded-lg border p-3"
         >
           <ChipInput
             value={tags}

@@ -112,7 +112,7 @@ export function AudienceToolbar({
           aria-label={t(AUDIENCE_KEYS.toolbar.search)}
           title={t(AUDIENCE_KEYS.toolbar.searchHint)}
           data-testid={AUDIENCE_TEST_IDS.search}
-          className="min-h-11 rounded-xl ps-9 pe-9"
+          className="min-h-11 rounded-md ps-9 pe-9"
         />
         {draft ? (
           <Button

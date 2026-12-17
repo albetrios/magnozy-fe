@@ -66,11 +66,12 @@ export function BuilderHeader({
           {...register('name')}
           data-testid={IDS.name}
           readOnly={readOnly}
-          data-slot="input"
+          // Its own slot, not `input`: the design's name field keeps its 10px corner on every shape.
+          data-slot="builder-name"
           aria-label={t(KEYS.header.nameAria)}
           placeholder={t(KEYS.header.namePlaceholder)}
           maxLength={BUILDER_LIMITS.name}
-          className="font-heading placeholder:text-muted-foreground/70 hover:bg-muted focus:border-primary focus:bg-card min-w-0 truncate rounded-lg border-[1.5px] border-transparent bg-transparent px-1 text-[1.375rem] leading-tight font-extrabold tracking-tight outline-none focus:shadow-[0_0_0_3px_var(--color-accent)] max-md:text-lg"
+          className="font-heading placeholder:text-muted-foreground/70 hover:bg-muted focus:border-primary focus:bg-card min-h-9.75 min-w-0 truncate rounded-sm border-[1.5px] border-transparent bg-transparent px-2 text-[1.375rem] leading-tight font-extrabold tracking-tight outline-none focus:shadow-[0_0_0_3px_var(--color-accent)] max-md:text-lg"
         />
         <div className="flex items-center gap-2 px-1 empty:hidden">
           {status ? <StatusPill status={status} /> : null}

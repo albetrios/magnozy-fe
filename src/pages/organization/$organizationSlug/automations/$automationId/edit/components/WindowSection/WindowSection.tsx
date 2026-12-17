@@ -48,7 +48,7 @@ export function WindowSection({ now, inline = false }: WindowSectionProps) {
         'flex flex-col gap-3',
         inline
           ? 'border-border mt-1 border-t border-dashed pt-2'
-          : 'bg-card mt-4 rounded-2xl border p-3',
+          : 'bg-card mt-4 rounded-lg border p-3',
       )}
     >
       <div className={cn('flex gap-3', inline ? 'items-center' : 'items-start')}>

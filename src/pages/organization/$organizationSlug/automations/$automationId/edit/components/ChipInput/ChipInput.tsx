@@ -77,9 +77,8 @@ export function ChipInput(props: ChipInputProps) {
       {value.map((chip) => (
         <span
           key={chip}
-          data-slot="pill"
           className={cn(
-            'bg-muted inline-flex max-w-full items-center gap-1 rounded-full py-0.5 ps-2.5 pe-0.5 text-[0.8125rem] font-semibold',
+            'bg-muted inline-flex max-w-full items-center gap-1 rounded-lg rounded-es-xs py-0.5 ps-2.5 pe-0.5 text-[0.8125rem] font-semibold',
             props.chipClassName,
           )}
         >

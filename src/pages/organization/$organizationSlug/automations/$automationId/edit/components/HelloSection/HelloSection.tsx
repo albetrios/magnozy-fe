@@ -77,7 +77,7 @@ export function HelloSection({ onHover }: { onHover?: SectionHover }) {
         <>
           <div
             data-slot="card"
-            className="bg-card flex flex-col gap-2 rounded-2xl border p-3"
+            className="bg-card flex flex-col gap-2 rounded-lg border p-3"
           >
             <HelloToolbar
               text={text}
