@@ -16,7 +16,7 @@ const listPickableMediaPage = vi.hoisted(() =>
     hasMore: false,
   })),
 );
-vi.mock('../../edit.api.ts', () => ({
+vi.mock('../../account-media.ts', () => ({
   listPickableMediaPage,
   listPickableStoriesPage: vi.fn(),
 }));

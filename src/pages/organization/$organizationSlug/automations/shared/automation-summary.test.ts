@@ -8,6 +8,7 @@ const base = {
   firstMessage: 'Here is the guide.',
   firstButtonTitle: 'Get the guide',
   messageCount: 3,
+  postId: null,
   followersCount: 0,
 } as const;
 

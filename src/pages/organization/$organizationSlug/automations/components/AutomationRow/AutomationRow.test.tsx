@@ -24,6 +24,7 @@ const row: Row = {
   firstMessage: null,
   firstButtonTitle: null,
   messageCount: 0,
+  postId: null,
   lastTriggeredAt: null,
   updatedAt: '2026-12-01T00:00:00Z',
   createdAt: '2026-12-01T00:00:00Z',
@@ -97,6 +98,22 @@ describe('AutomationRow', () => {
       <AutomationRow row={row} index={0} swipe={false} {...handlers()} />,
     );
     expect(await screen.findByText('No message yet')).toBeInTheDocument();
+  });
+
+  it("shows the post's picture in the tile when it listens to one post", async () => {
+    const on = handlers();
+    renderWithProviders(
+      <AutomationRow
+        row={{ ...row, postId: '17890001' }}
+        picture="https://cdn.example/p.jpg"
+        index={0}
+        swipe={false}
+        {...on}
+      />,
+    );
+    expect(
+      await screen.findByTestId(`automations-row-picture-${row.id}`),
+    ).toHaveAttribute('src', 'https://cdn.example/p.jpg');
   });
 
   it('renders the swipe actions on narrow touch screens', async () => {

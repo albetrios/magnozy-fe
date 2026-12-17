@@ -63,6 +63,7 @@ describe('automationRowWire', () => {
           first_button_title: 'Get the guide',
           message_count: 2,
         },
+        target_instagram_media_id: '17890001',
         last_triggered_at: null,
         updated_at: '2026-12-01T00:00:00.000Z',
         created_at: '2026-12-01T00:00:00.000Z',
@@ -75,6 +76,7 @@ describe('automationRowWire', () => {
       firstMessage: 'Here is the guide.',
       firstButtonTitle: 'Get the guide',
       messageCount: 2,
+      postId: '17890001',
     });
   });
 });

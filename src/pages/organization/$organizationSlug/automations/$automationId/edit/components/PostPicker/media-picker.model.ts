@@ -1,4 +1,4 @@
-import type { PickableMedia } from '../../edit.api.ts';
+import type { PickableMedia } from '../../../../shared/account-media.ts';
 
 /**
  * Pure: the picked item for the top of the picker — the loaded row, or (when the post is

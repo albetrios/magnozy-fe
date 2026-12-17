@@ -1,5 +1,5 @@
 /**
- * magnozy-be's API (OpenAPI 9.5.1) as TypeScript types — generated, never edited.
+ * magnozy-be's API (OpenAPI 9.6.0) as TypeScript types — generated, never edited.
  *
  * Written by `pnpm api:types` (tooling/codegen/api-types.mjs) from magnozy-be's OpenAPI
  * document; `pnpm api:types:check` fails when it drifts. Read through `src/core/http/api.ts`.
@@ -4247,6 +4247,7 @@ export interface operations {
                                 message_count?: number;
                             };
                             tapped_percent?: number | null;
+                            target_instagram_media_id?: string | null;
                             /** @enum {string} */
                             trigger_type?: "comment" | "live_comment" | "story_reply" | "story_mention" | "story_repost" | "mention" | "dm_keyword" | "first_message" | "shared_post" | "starter_question" | "ref_link" | "default_reply" | "ad_comment" | "ad_message" | "tag_added" | "tag_removed";
                             /** Format: date-time */

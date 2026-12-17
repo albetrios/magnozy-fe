@@ -3,7 +3,7 @@ import { useTranslation } from 'react-i18next';
 import { useLocaleFormat } from '@/shared/hooks/useLocaleFormat/index.ts';
 import { ExternalLink, Heart, MessageCircle } from '@/shared/icons/index.ts';
 
-import type { PickableMedia } from '../../edit.api.ts';
+import type { PickableMedia } from '../../../../shared/account-media.ts';
 import { BUILDER_KEYS as KEYS, BUILDER_NS } from '../../edit.constants.ts';
 import { MediaPicture } from './MediaPicture.tsx';
 

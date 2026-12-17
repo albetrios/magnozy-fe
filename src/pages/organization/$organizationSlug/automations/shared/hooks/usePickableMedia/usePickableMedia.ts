@@ -5,7 +5,7 @@ import {
   listPickableMediaPage,
   listPickableStoriesPage,
   type PickableMedia,
-} from '../../edit.api.ts';
+} from '../../account-media.ts';
 
 /** What a media picker lists: the account's posts and reels, or its live stories. */
 export type MediaSource = 'media' | 'stories';
@@ -38,4 +38,15 @@ export function usePickedMedia(
   const list = usePickableMedia(source, mediaId !== '');
   if (!mediaId) return null;
   return list.rows.find((row) => row.id === mediaId) ?? null;
+}
+
+/**
+ * Pictures of the account's recent posts by ID, for the automation list's thumbnails — read
+ * only when a row listens to one post (the first page, 20 newest; older posts keep the icon).
+ */
+export function useMediaPictures(needed: boolean): ReadonlyMap<string, string> {
+  const list = usePickableMedia('media', needed);
+  const pictures = new Map<string, string>();
+  for (const row of list.rows) if (row.picture) pictures.set(row.id, row.picture);
+  return pictures;
 }

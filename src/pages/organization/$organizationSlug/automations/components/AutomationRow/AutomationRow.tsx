@@ -70,6 +70,8 @@ export interface AutomationRowProps {
   onToggle: () => void;
   onDuplicate: () => void;
   onDelete: () => void;
+  /** The picture of the post it listens to, when known; the way-to-start icon otherwise. */
+  picture?: string | null;
 }
 
 /** Pure: the sign a gained-followers count prints with (`+` when above zero). */
@@ -90,6 +92,7 @@ export function AutomationRow({
   onToggle,
   onDuplicate,
   onDelete,
+  picture = null,
 }: AutomationRowProps) {
   const { t } = useTranslation(AUTOMATIONS_NS);
   const { formatNumber } = useLocaleFormat();
@@ -139,11 +142,22 @@ export function AutomationRow({
         <span
           aria-hidden
           className={cn(
-            'text-foreground flex size-11 -rotate-3 items-center justify-center rounded-md',
+            'text-foreground relative flex size-11 -rotate-3 items-center justify-center overflow-hidden rounded-md',
             TONE_CLASSES[tone].bg,
           )}
         >
-          <TriggerIcon className="size-4.5" />
+          {picture ? (
+            <img
+              src={picture}
+              alt=""
+              loading="lazy"
+              referrerPolicy="no-referrer"
+              data-testid={IDS.rowPicture(row.id)}
+              className="absolute inset-0 size-full object-cover"
+            />
+          ) : (
+            <TriggerIcon className="size-4.5" />
+          )}
         </span>
       </div>
 

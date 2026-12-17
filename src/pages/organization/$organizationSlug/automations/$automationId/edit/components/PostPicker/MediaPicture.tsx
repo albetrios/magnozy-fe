@@ -3,7 +3,7 @@ import { useState } from 'react';
 import { cn } from '@/lib/utils.ts';
 import { Copy, ImageIcon, Play } from '@/shared/icons/index.ts';
 
-import type { PickableMedia } from '../../edit.api.ts';
+import type { PickableMedia } from '../../../../shared/account-media.ts';
 
 const KIND_ICON = {
   reel: Play,

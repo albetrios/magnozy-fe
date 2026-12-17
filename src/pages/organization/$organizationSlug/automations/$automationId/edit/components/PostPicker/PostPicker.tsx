@@ -6,16 +6,16 @@ import { Spinner } from '@/shared/components/ui/spinner.tsx';
 import { useLoadMoreSentinel } from '@/shared/hooks/useLoadMoreSentinel/index.ts';
 import { Copy, ImageIcon, Play } from '@/shared/icons/index.ts';
 
-import type { MediaKind, PickableMedia } from '../../edit.api.ts';
+import type { MediaKind, PickableMedia } from '../../../../shared/account-media.ts';
+import {
+  type MediaSource,
+  usePickableMedia,
+} from '../../../../shared/hooks/usePickableMedia/index.ts';
 import {
   BUILDER_KEYS as KEYS,
   BUILDER_NS,
   BUILDER_TEST_IDS as IDS,
 } from '../../edit.constants.ts';
-import {
-  type MediaSource,
-  usePickableMedia,
-} from '../../hooks/usePickableMedia/index.ts';
 import { mediaLabel, pickedMedia } from './media-picker.model.ts';
 import { MediaTile } from './MediaTile.tsx';
 

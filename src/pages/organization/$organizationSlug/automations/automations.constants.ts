@@ -187,6 +187,7 @@ export const AUTOMATIONS_TEST_IDS = {
   sort: 'automations-sort',
   list: 'automations-list',
   row: (id: string) => `automations-row-${id}`,
+  rowPicture: (id: string) => `automations-row-picture-${id}`,
   rowMenu: 'automations-row-menu',
   rowToggle: 'automations-row-toggle',
   rowDuplicate: 'automations-row-duplicate',

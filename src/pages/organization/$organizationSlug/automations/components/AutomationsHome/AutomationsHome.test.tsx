@@ -25,6 +25,7 @@ const row: AutomationRow = {
   firstMessage: null,
   firstButtonTitle: null,
   messageCount: 0,
+  postId: null,
   lastTriggeredAt: null,
   updatedAt: '2026-12-12T00:00:00Z',
   createdAt: '2026-12-12T00:00:00Z',

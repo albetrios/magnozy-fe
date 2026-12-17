@@ -1,10 +1,10 @@
 import { useTranslation } from 'react-i18next';
 
+import { usePickedMedia } from '../../../../shared/hooks/usePickableMedia/index.ts';
 import { BUILDER_KEYS as KEYS, BUILDER_NS } from '../../edit.constants.ts';
 import type { BuilderValues } from '../../edit.contracts.ts';
 import type { DryStage, PreviewSurface, SourceKind } from '../../edit.preview.ts';
 import type { BuilderStep } from '../../edit.rail.ts';
-import { usePickedMedia } from '../../hooks/usePickableMedia/index.ts';
 import { dmBubbles, openingWords, revealOf } from './preview-bubbles.ts';
 import { DmScreen, InboxScreen, PostScreen, StoryScreen } from './PreviewScreens.tsx';
 

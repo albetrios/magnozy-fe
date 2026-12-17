@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import type { PickableMedia } from '../../edit.api.ts';
+import type { PickableMedia } from '../../../../shared/account-media.ts';
 import { mediaLabel, pickedMedia } from './media-picker.model.ts';
 
 const item = (id: string, kind: PickableMedia['kind']): PickableMedia => ({

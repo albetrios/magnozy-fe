@@ -15,7 +15,7 @@ import {
 import { useCanHover } from '@/shared/hooks/useCanHover/index.ts';
 import { Check, Info, Play } from '@/shared/icons/index.ts';
 
-import type { PickableMedia } from '../../edit.api.ts';
+import type { PickableMedia } from '../../../../shared/account-media.ts';
 import { BUILDER_KEYS as KEYS, BUILDER_NS } from '../../edit.constants.ts';
 import { MediaDetails } from './MediaDetails.tsx';
 import { MediaPicture } from './MediaPicture.tsx';

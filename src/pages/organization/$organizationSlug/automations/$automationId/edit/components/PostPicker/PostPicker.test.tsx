@@ -3,7 +3,7 @@ import { describe, expect, it, vi } from 'vitest';
 
 import { renderWithProviders } from '@/tests/utils/renderWithProviders.tsx';
 
-import type { PickableMedia } from '../../edit.api.ts';
+import type { PickableMedia } from '../../../../shared/account-media.ts';
 import { PostPicker } from './PostPicker.tsx';
 
 vi.mock('@/shared/hooks/useChannelAccounts/index.ts', () => ({
@@ -22,7 +22,7 @@ const item = (id: string, kind: PickableMedia['kind']): PickableMedia => ({
   isVideo: kind === 'reel',
 });
 
-vi.mock('../../edit.api.ts', () => ({
+vi.mock('../../../../shared/account-media.ts', () => ({
   listPickableMediaPage: vi.fn(async () => ({
     rows: [
       item('17890001', 'carousel'),
