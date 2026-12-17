@@ -152,22 +152,27 @@ function LoadingSheet({
       >
         <BottomSheetTitle className="sr-only">{t(KEYS.aria)}</BottomSheetTitle>
         {missing ? (
-          <EmptyState
-            variant="compact"
-            tone={SECTION_TONES.automations}
-            icon={<AutomationsIcon />}
-            title={t(KEYS.load.missing)}
-            testId={BUILDER_TEST_IDS.missing}
-            action={
-              <EmptyStateAction
-                icon={<ArrowLeft className="size-3.5" />}
-                onClick={onClose}
-                data-testid={BUILDER_TEST_IDS.missingBack}
-              >
-                {t(ERRORS_KEYS.status.backToAutomations, { ns: ERRORS_NS })}
-              </EmptyStateAction>
-            }
-          />
+          // Announced like the retry it replaces: the sheet opened with only its hidden title.
+          <div role="alert">
+            <EmptyState
+              variant="compact"
+              tone={SECTION_TONES.automations}
+              icon={<AutomationsIcon />}
+              title={t(KEYS.load.missing)}
+              testId={BUILDER_TEST_IDS.missing}
+              action={
+                <EmptyStateAction
+                  icon={
+                    <ArrowLeft aria-hidden="true" className="size-3.5 rtl:-scale-x-100" />
+                  }
+                  onClick={onClose}
+                  data-testid={BUILDER_TEST_IDS.missingBack}
+                >
+                  {t(ERRORS_KEYS.status.backToAutomations, { ns: ERRORS_NS })}
+                </EmptyStateAction>
+              }
+            />
+          </div>
         ) : null}
         {failed && !missing ? (
           <RetryError

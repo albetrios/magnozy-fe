@@ -58,6 +58,7 @@ describe('EditPage on an automation that is gone (#16)', () => {
     expect(missing).toHaveTextContent(
       'This automation was deleted or is not in this team.',
     );
+    expect(screen.getByRole('alert')).toContainElement(missing);
     expect(screen.queryByTestId('retry-button')).not.toBeInTheDocument();
     expect(screen.queryByText("Couldn't load this automation.")).not.toBeInTheDocument();
 
