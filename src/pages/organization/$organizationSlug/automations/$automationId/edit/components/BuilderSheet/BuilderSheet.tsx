@@ -2,6 +2,7 @@ import { useRef, useState } from 'react';
 import { FormProvider, useForm, useWatch } from 'react-hook-form';
 import { useTranslation } from 'react-i18next';
 
+import { cn } from '@/lib/utils.ts';
 import {
   BottomSheet,
   BottomSheetContent,
@@ -60,6 +61,8 @@ export interface BuilderSheetProps {
   onClose: () => void;
   onSaved: (detail: AutomationDetail, created: boolean) => void;
   onDiscardCopy: () => void;
+  /** Extra classes on the form — `CONTENT_FADE_IN_CLASS` when it replaced the loading sheet. */
+  bodyClassName?: string;
 }
 
 /**
@@ -138,7 +141,7 @@ export function BuilderSheet(props: BuilderSheetProps) {
               sheet (header off the top, a blank band under the footer). */}
           <BottomSheetTitle className="sr-only">{t(KEYS.aria)}</BottomSheetTitle>
           <form
-            className="flex min-h-0 flex-1 flex-col"
+            className={cn('flex min-h-0 flex-1 flex-col', props.bodyClassName)}
             onSubmit={form.handleSubmit((submitted) => void save(submitted))}
           >
             <BuilderWorkspace

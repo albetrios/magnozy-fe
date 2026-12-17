@@ -3,8 +3,10 @@ import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
 import { atHandle } from '@/shared/api/channel-accounts-contracts.ts';
+import { PlaceholderPrecededContext } from '@/shared/components/LazyOverlay/lazy-surface-context.ts';
 import { isNotFound } from '@/shared/errors/HttpError.ts';
 import { useChannelAccounts } from '@/shared/hooks/useChannelAccounts/index.ts';
+import { CONTENT_FADE_IN_CLASS } from '@/shared/hooks/useShowAfter/index.ts';
 import { notify } from '@/shared/notify/index.ts';
 
 import { BROADCASTS_KEYS, BROADCASTS_NS } from '../../broadcasts.constants.ts';
@@ -12,7 +14,10 @@ import { valuesOf } from '../../shared/broadcast-editor-model.ts';
 import { hasReport, isEditable } from '../../shared/broadcast-status.ts';
 import type { Broadcast } from '../../shared/broadcasts-contracts.ts';
 import { broadcastReportHref, broadcastsHref } from '../../shared/broadcasts-links.ts';
-import { BroadcastEditor } from '../../shared/components/BroadcastEditor/index.ts';
+import {
+  BroadcastEditor,
+  EditorLoadingSheet,
+} from '../../shared/components/BroadcastEditor/index.ts';
 import { useBroadcast } from '../../shared/hooks/useBroadcasts/index.ts';
 import { useEditorAccess } from '../../shared/hooks/useEditorAccess/index.ts';
 
@@ -20,9 +25,11 @@ import { useEditorAccess } from '../../shared/hooks/useEditorAccess/index.ts';
 function LoadedEditor({
   broadcast,
   onClose,
+  fadeIn,
 }: {
   broadcast: Broadcast;
   onClose: () => void;
+  fadeIn: boolean;
 }) {
   const account = useChannelAccounts();
   const [initial] = useState(() => valuesOf(broadcast));
@@ -34,6 +41,7 @@ function LoadedEditor({
       accountId={broadcast.channel_account_id}
       handle={atHandle(account.current) ?? ''}
       onClose={onClose}
+      bodyClassName={fadeIn ? CONTENT_FADE_IN_CLASS : undefined}
     />
   );
 }
@@ -52,6 +60,8 @@ export function EditPage() {
   const { canWrite, close, organizationSlug, searchString } = useEditorAccess();
   const query = useBroadcast(broadcastId);
   const broadcast = query.data;
+  // Not in the cache on arrival: the loading sheet opens first and the editor takes it over.
+  const [loadingShown] = useState(() => query.data === undefined);
   const missing = query.isError && isNotFound(query.error);
   const locked = broadcast !== undefined && !isEditable(broadcast.status);
 
@@ -69,6 +79,15 @@ export function EditPage() {
     if (query.isError && !missing) notify.error(t(BROADCASTS_KEYS.editor.loadError));
   }, [query.isError, missing, t]);
 
-  if (!(canWrite && broadcast) || locked) return null;
-  return <LoadedEditor broadcast={broadcast} onClose={close} />;
+  if (!canWrite || locked || missing) return null;
+  if (!broadcast) {
+    return query.isError ? null : (
+      <EditorLoadingSheet testId="broadcast-edit" onClose={close} />
+    );
+  }
+  return (
+    <PlaceholderPrecededContext value={loadingShown}>
+      <LoadedEditor broadcast={broadcast} onClose={close} fadeIn={loadingShown} />
+    </PlaceholderPrecededContext>
+  );
 }

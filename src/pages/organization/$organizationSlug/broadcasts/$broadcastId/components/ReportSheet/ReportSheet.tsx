@@ -1,6 +1,8 @@
+import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
 import { formatAgo } from '@/lib/i18n/format-ago.ts';
+import { cn } from '@/lib/utils.ts';
 import {
   BottomSheet,
   BottomSheetBody,
@@ -13,6 +15,10 @@ import { RetryError } from '@/shared/components/RetryError/index.ts';
 import { SkeletonRows } from '@/shared/components/SkeletonRows/index.ts';
 import { Button } from '@/shared/components/ui/button.tsx';
 import { useLocaleFormat } from '@/shared/hooks/useLocaleFormat/index.ts';
+import {
+  CONTENT_FADE_IN_CLASS,
+  useShowAfter,
+} from '@/shared/hooks/useShowAfter/index.ts';
 import { X } from '@/shared/icons/index.ts';
 
 import {
@@ -168,6 +174,9 @@ export function ReportSheet({
   const { t } = useTranslation(BROADCASTS_NS);
   const rows = recipients ?? [];
   const name = broadcast?.name ?? '';
+  // A fast load never draws the skeleton; a slow one fades the report in where it stood.
+  const showSkeleton = useShowAfter();
+  const [waited] = useState(() => broadcast === undefined);
 
   return (
     <BottomSheet
@@ -188,7 +197,8 @@ export function ReportSheet({
         data-testid={testId}
         // Phones: up to 92dvh, as desktop, so the sheet starts where the prototype's does
         // (the shared 88dvh cap set it ~30px lower).
-        className="flex flex-col data-[vaul-drawer-direction=bottom]:max-h-[92dvh] md:h-[min(92dvh,56.25rem)]"
+        // One height while loading and loaded, so nothing jumps when the report arrives.
+        className="flex h-[92dvh] flex-col data-[vaul-drawer-direction=bottom]:max-h-[92dvh] md:h-[min(92dvh,56.25rem)]"
       >
         <BottomSheetHeader className="max-md:border-border items-start max-md:border-b md:px-6">
           <div className="flex min-w-0 flex-1 flex-col gap-1.5">
@@ -211,7 +221,12 @@ export function ReportSheet({
             <X aria-hidden />
           </Button>
         </BottomSheetHeader>
-        <BottomSheetBody className="flex flex-col gap-4 max-md:pt-3 md:px-6">
+        <BottomSheetBody
+          className={cn(
+            'flex flex-col gap-4 max-md:pt-3 md:px-6',
+            broadcast && waited && CONTENT_FADE_IN_CLASS,
+          )}
+        >
           {broadcast ? (
             <>
               {broadcast.status === 'sending' ? (
@@ -236,9 +251,8 @@ export function ReportSheet({
                 onOpenChat={onOpenChat}
               />
             </>
-          ) : (
-            <PanelSkeleton />
-          )}
+          ) : null}
+          {!broadcast && showSkeleton ? <PanelSkeleton /> : null}
         </BottomSheetBody>
       </BottomSheetContent>
     </BottomSheet>

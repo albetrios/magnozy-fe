@@ -34,6 +34,7 @@ import { AudienceStep } from './AudienceStep.tsx';
 import { errorMessages, footerHint, missingTooltip } from './editor-copy.ts';
 import { EditorFooter } from './EditorFooter.tsx';
 import { EditorHeader, type EditorMode, EditorModeSwitch } from './EditorHeader.tsx';
+import { EDITOR_SHEET_CLASS } from './EditorLoadingSheet.tsx';
 import { EditorPreview } from './EditorPreview.tsx';
 import { MessagesStep } from './MessagesStep.tsx';
 import { SendConfirm } from './SendConfirm.tsx';
@@ -98,9 +99,12 @@ export function BroadcastEditor({
   handle,
   onClose,
   testId,
+  bodyClassName,
 }: {
   /** The route's page root id (its manifest's `testId`). */
   testId: string;
+  /** Extra classes on the body — `CONTENT_FADE_IN_CLASS` when it replaced `EditorLoadingSheet`. */
+  bodyClassName?: string;
   /** The broadcast being edited; `null` for a new one. */
   original: Broadcast | null;
   initial: EditorValues;
@@ -201,10 +205,10 @@ export function BroadcastEditor({
           (event.currentTarget as HTMLElement | null)?.focus({ preventScroll: true });
         }}
         data-testid={testId}
-        className="flex flex-col md:h-[min(92dvh,56.25rem)] md:data-[vaul-drawer-direction=bottom]:max-h-[92dvh]"
+        className={EDITOR_SHEET_CLASS}
       >
         <EditorModeSwitch mode={mode} onChange={setMode} />
-        <div className="flex min-h-0 flex-1">
+        <div className={cn('flex min-h-0 flex-1', bodyClassName)}>
           <EditorPreview
             messages={values.messages}
             className={cn(

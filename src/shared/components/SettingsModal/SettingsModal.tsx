@@ -20,6 +20,7 @@ import {
   BottomSheetContent,
   BottomSheetTitle,
 } from '@/shared/components/BottomSheet/index.ts';
+import { useEnterAnimationProps } from '@/shared/components/LazyOverlay/lazy-surface-context.ts';
 import { PanelSkeleton } from '@/shared/components/PanelSkeleton/index.ts';
 import { Button } from '@/shared/components/ui/button.tsx';
 import { SectionErrorBoundary } from '@/shared/components/WidgetErrorBoundary/index.ts';
@@ -230,6 +231,7 @@ function focusSheetOnOpen(event: Event) {
 
 function SettingsModalBody() {
   const { t } = useTranslation(SETTINGS_NS);
+  const enterAnimation = useEnterAnimationProps();
   const { active, readyGroups, contextReady } = useSettingsSection();
   const decorations = useSettingsNavDecorations(readyGroups);
   const isDirty = useSettingsDirty()?.isDirty ?? false;
@@ -308,6 +310,8 @@ function SettingsModalBody() {
           aria-describedby={undefined}
           data-testid="settings-modal"
           data-stview={view}
+          // Its placeholder already slid up: no second entrance, on any viewport.
+          style={enterAnimation.style}
           onOpenAutoFocus={focusSheetOnOpen}
           overlayClassName="backdrop-blur-xs"
           className={cn(

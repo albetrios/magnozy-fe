@@ -64,6 +64,7 @@ function BottomSheetContent({
   closeLabel,
   onOpenAutoFocus,
   onCloseAutoFocus,
+  overlayClassName,
   children,
   ...props
 }: React.ComponentProps<typeof DrawerContent> & {
@@ -92,6 +93,11 @@ function BottomSheetContent({
       {...focusReturn}
       showHandle={false}
       animated={false}
+      // The scrim is already up under the placeholder: it does not fade in a second time.
+      overlayClassName={cn(
+        replayed && 'data-[state=open]:animate-none!',
+        overlayClassName,
+      )}
       data-size={size}
       data-has-close={closeLabel ? '' : undefined}
       className={cn(
@@ -100,6 +106,8 @@ function BottomSheetContent({
         'data-[vaul-drawer-direction=bottom]:mt-0 data-[vaul-drawer-direction=bottom]:max-h-[88dvh] data-[vaul-drawer-direction=bottom]:rounded-t-3xl data-[vaul-drawer-direction=bottom]:border-t-0',
         slideIn &&
           'data-[state=open]:animate-sheet-slide-vaul! max-md:data-[state=open]:animate-phone-sheet-slide-vaul!',
+        // vaul's own `slideFromBottom` would play instead: the frame is already on screen.
+        replayed && 'data-[state=open]:animate-none!',
         BOTTOM_SHEET_WIDTH[size],
         fullScreenOnPhone &&
           'max-sm:data-[vaul-drawer-direction=bottom]:h-dvh max-sm:data-[vaul-drawer-direction=bottom]:max-h-dvh max-sm:data-[vaul-drawer-direction=bottom]:rounded-none',

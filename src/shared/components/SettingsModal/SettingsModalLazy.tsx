@@ -81,7 +81,12 @@ export function SettingsModalLazy() {
             void navigate({ to: '.', hash: '', search: (prev) => prev, replace: true })
           }
           pending={
-            <LazyOverlaySkeleton className="max-w-md p-6">
+            // The settings sheet's own frame (`SettingsModal`: wide, 88dvh, top radius 28; the
+            // whole screen at ≤767px), so the real sheet takes it over without a jump.
+            <LazyOverlaySkeleton
+              sheet
+              className="animate-sheet-slide h-[88dvh] max-w-[65rem] rounded-none rounded-t-3xl border-0 p-6 max-[56.25rem]:h-dvh max-[56.25rem]:max-w-none max-md:rounded-none"
+            >
               <h2 className="text-lg font-semibold">{t(ERRORS_KEYS.widget.settings)}</h2>
             </LazyOverlaySkeleton>
           }
