@@ -34,6 +34,20 @@ function otherPlanOption(page: Page) {
     .first();
 }
 
+/**
+ * A paid price on another plan's row — what an upgrade presses. Free is left out: on a paid plan
+ * its price opens the cancel confirm, not the change confirm; the current plan's other cycle is
+ * left out too, since it keeps the "Current plan" mark on the same row.
+ */
+function otherPaidPlanOption(page: Page) {
+  return planRows(page)
+    .locator('[data-testid^="billing-plan-row-"]')
+    .filter({ hasNot: page.getByTestId('billing-plan-current') })
+    .locator('[data-testid^="billing-plan-option-"]')
+    .filter({ hasNotText: /\$0(?![\d.,])/ })
+    .first();
+}
+
 type TeamContext = {
   slug: string;
   subscribed: boolean;
@@ -239,16 +253,18 @@ test.describe('Billing & subscription', () => {
     await openSettingsHash(page, 'organization', 'billing');
     await expect(planRows(page)).toBeVisible({ timeout: 15000 });
 
-    // A subscribed plan says when it renews; a price press on another plan opens its confirm,
-    // whose button changes the subscription. Depending on the Stripe config that lands as a
-    // trial, an active switch, or the in-app payment step — each moves the "Current plan" mark.
-    await expect(page.getByTestId('billing-notice')).toBeVisible();
+    // The subscribed plan carries the "Current plan" mark (the top notice shows only for a trial
+    // or a payment that needs action; an active plan's renewal date sits in the payment card).
+    // A price press on another plan opens its confirm, whose button changes the subscription.
+    // Depending on the Stripe config that lands as a trial, an active switch, or the in-app
+    // payment step — each moves the "Current plan" mark.
     const current = page.getByTestId('billing-plan-current');
+    await expect(current).toBeVisible();
     const beforeRow = await current
       .locator('xpath=ancestor::*[starts-with(@data-testid,"billing-plan-row-")]')
       .getAttribute('data-testid');
-    const option = otherPlanOption(page);
-    test.skip((await option.count()) === 0, 'no other plan seeded to switch to');
+    const option = otherPaidPlanOption(page);
+    test.skip((await option.count()) === 0, 'no other paid plan seeded to switch to');
     await option.click();
     const confirm = page.getByTestId('plan-change-confirm');
     await expect(confirm).toBeVisible();
