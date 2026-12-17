@@ -42,7 +42,7 @@ const ICON_OF: Record<
 
 /**
  * The confirm every row action waits on (automations.md › Confirms): go live, resume, pause
- * (red, with "Keep sending follow-ups already on the way" in its own box, on by default →
+ * (red, with "Keep follow-ups already on the way — they wait and go out when it’s on again" in its own box, on by default →
  * `mode: keep`), delete (red, Undo afterwards) and "can't go live yet" (opens the editor).
  */
 export function StatusConfirm({

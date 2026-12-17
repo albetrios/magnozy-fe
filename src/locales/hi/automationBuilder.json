@@ -423,7 +423,7 @@
   "pause": {
     "title": "Pause “{{name}}”?",
     "body": "It stops answering new comments and messages straight away. Some people are part-way through it and have follow-up messages on the way.",
-    "keep": "Keep sending follow-ups already on the way",
+    "keep": "Keep follow-ups already on the way — they wait and go out when it’s on again",
     "action": "Pause",
     "cancel": "Cancel"
   },
