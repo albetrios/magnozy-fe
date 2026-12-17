@@ -1,6 +1,6 @@
 export {
   type MediaSource,
-  useMediaPictures,
+  useMediaPreviews,
   usePickableMedia,
   usePickedMedia,
 } from './usePickableMedia.ts';

@@ -22,11 +22,29 @@ describe('PostScreen', () => {
     );
   });
 
+  it('links the play button to the post on Instagram, in a new tab', async () => {
+    renderWithProviders(
+      <PostScreen
+        picture="https://cdn.example/p.jpg"
+        permalink="https://www.instagram.com/reel/abc/"
+        handle="studio"
+        postLabel="Reel 1"
+        comment={null}
+        reply={null}
+      />,
+    );
+    const link = await screen.findByTestId('builder-preview-post-link');
+    expect(link).toHaveAttribute('href', 'https://www.instagram.com/reel/abc/');
+    expect(link).toHaveAttribute('target', '_blank');
+    expect(link).toHaveAttribute('rel', 'noopener noreferrer');
+  });
+
   it('keeps the placeholder when no post is picked', () => {
     renderWithProviders(
       <PostScreen handle="studio" postLabel="Any post" comment={null} reply={null} />,
     );
     expect(screen.queryByTestId('builder-preview-picture')).not.toBeInTheDocument();
+    expect(screen.queryByTestId('builder-preview-post-link')).not.toBeInTheDocument();
   });
 });
 

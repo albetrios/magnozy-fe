@@ -50,6 +50,7 @@
   },
   "row": {
     "openLabel": "Edit automation: {{name}}",
+    "openPost": "Open the post on Instagram",
     "moreAria": "More actions for {{name}}",
     "moreTip": "More actions",
     "menuLabel": "Actions for {{name}}",

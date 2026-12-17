@@ -13,6 +13,7 @@ import {
   MoreHorizontal,
   PenLine,
   Phone,
+  Play,
   Search,
   Send,
   Tag,
@@ -53,6 +54,8 @@ function Avatar({ name, className }: { name: string; className?: string }) {
 export interface PostScreenProps {
   /** The picked post's picture, when one is picked and loaded; the gradient otherwise. */
   picture?: string | null;
+  /** The picked post on instagram.com: its play button opens it in a new tab. */
+  permalink?: string | null;
   handle: string;
   postLabel: string;
   /** Their comment as shown — the keyword in quotes, or the sample line. */
@@ -62,9 +65,36 @@ export interface PostScreenProps {
   focus?: BuilderStep | null;
 }
 
+/** The play button over the picked post (once its picture shows): opens it on Instagram in a new tab. */
+function PostLink({
+  picture,
+  permalink,
+}: {
+  picture: string | null;
+  permalink: string | null | undefined;
+}) {
+  const { t } = useTranslation(BUILDER_NS);
+  if (!picture || !permalink) return null;
+  return (
+    <a
+      href={permalink}
+      target="_blank"
+      rel="noopener noreferrer"
+      aria-label={t(KEYS.picker.view)}
+      title={t(KEYS.picker.view)}
+      data-testid="builder-preview-post-link"
+      data-slot="pill"
+      className="bg-foreground/60 text-background hover:bg-foreground/75 focus-visible:outline-ring absolute inset-0 m-auto flex size-12 items-center justify-center rounded-full transition-colors focus-visible:outline-2"
+    >
+      <Play aria-hidden className="size-5" />
+    </a>
+  );
+}
+
 /** The source screen of comment triggers: the post, their comment and your public reply. */
 export function PostScreen({
   picture = null,
+  permalink,
   handle,
   postLabel,
   comment,
@@ -108,6 +138,7 @@ export function PostScreen({
         >
           {picture ? null : t(KEYS.preview.yourPost)}
         </span>
+        <PostLink picture={picture} permalink={permalink} />
       </div>
       <div className="flex items-center gap-3.5 px-3 py-2" aria-hidden>
         <Heart className="size-5" />

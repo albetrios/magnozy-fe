@@ -146,7 +146,7 @@ describe('content security policy (index.html meta)', () => {
     ],
     [
       'img-src file-store placeholder (STORED_FILES_ORIGIN, injected at build — F-7)',
-      /img-src 'self' data: blob:<!-- CSP_STORED_FILE_SRC -->;/,
+      /img-src 'self' data: blob:<!-- CSP_STORED_FILE_SRC --> https:\/\/\*\.cdninstagram\.com https:\/\/\*\.fbcdn\.net;/,
     ],
   ])('keeps %s', (_name, pattern) => {
     expect(indexHtml).toMatch(pattern);

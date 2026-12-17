@@ -71,7 +71,7 @@ describe('buildContentSecurityPolicy', () => {
       sentryDsn: 'https://publickey@o42.ingest.us.sentry.io/7',
     });
     expect(named).toContain(
-      "img-src 'self' data: blob: https://magnozy-files.s3.ap-south-1.amazonaws.com;",
+      "img-src 'self' data: blob: https://magnozy-files.s3.ap-south-1.amazonaws.com https://*.cdninstagram.com https://*.fbcdn.net;",
     );
     expect(named).toMatch(
       /connect-src [^;]*https:\/\/magnozy-files\.s3\.ap-south-1\.amazonaws\.com/,
@@ -104,6 +104,15 @@ describe('buildContentSecurityPolicy', () => {
     expect(policy).toContain("img-src 'self' data: blob: https://*.amazonaws.com");
     expect(policy).toMatch(/connect-src [^;]*https:\/\/\*\.amazonaws\.com/);
     expect(policy).not.toMatch(/(?:script|frame|default)-src[^;]*amazonaws/);
+  });
+
+  it("shows Instagram's post thumbnails from its CDN — in img-src only", () => {
+    expect(policy).toMatch(
+      /img-src [^;]*https:\/\/\*\.cdninstagram\.com https:\/\/\*\.fbcdn\.net/,
+    );
+    expect(policy).not.toMatch(
+      /(?:script|frame|default|connect)-src[^;]*(?:cdninstagram|fbcdn)/,
+    );
   });
 
   it('adds the API origin to connect-src', () => {
