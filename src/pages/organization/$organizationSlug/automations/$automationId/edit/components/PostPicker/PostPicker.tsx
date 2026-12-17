@@ -71,7 +71,7 @@ export function PostPicker({ value, onChange, source = 'media' }: PostPickerProp
           <p className="text-muted-foreground font-mono text-[0.6875rem] tracking-[.08em] uppercase">
             {t(KEYS.picker.selected)}
           </p>
-          <div className="grid grid-cols-[repeat(auto-fill,minmax(4rem,4.5rem))] gap-2">
+          <div className="grid grid-cols-[repeat(auto-fill,minmax(4rem,4.5rem))] gap-2 p-1.5">
             <MediaTile
               media={picked}
               label={labelOf(picked)}
@@ -125,7 +125,7 @@ export function PostPicker({ value, onChange, source = 'media' }: PostPickerProp
       <div
         role="radiogroup"
         aria-label={t(stories ? KEYS.picker.pickStory : KEYS.where.pick)}
-        className="grid max-h-72 grid-cols-[repeat(auto-fill,minmax(4rem,4.5rem))] gap-2 overflow-y-auto p-0.5"
+        className="grid max-h-72 grid-cols-[repeat(auto-fill,minmax(4rem,4.5rem))] gap-2 overflow-y-auto p-1.5"
       >
         {shown.map((item, index) => (
           <MediaTile

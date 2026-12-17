@@ -41,12 +41,11 @@ export function usePickedMedia(
 }
 
 /**
- * Pictures of the account's recent posts by ID, for the automation list's thumbnails — read
- * only when a row listens to one post (the first page, 20 newest; older posts keep the icon).
+ * The account's recent posts by ID (picture, permalink, video or not), for the automation
+ * list's thumbnails — read only when a row listens to one post (the first page, 20 newest;
+ * older posts keep the icon).
  */
-export function useMediaPictures(needed: boolean): ReadonlyMap<string, string> {
+export function useMediaPreviews(needed: boolean): ReadonlyMap<string, PickableMedia> {
   const list = usePickableMedia('media', needed);
-  const pictures = new Map<string, string>();
-  for (const row of list.rows) if (row.picture) pictures.set(row.id, row.picture);
-  return pictures;
+  return new Map(list.rows.map((row) => [row.id, row]));
 }

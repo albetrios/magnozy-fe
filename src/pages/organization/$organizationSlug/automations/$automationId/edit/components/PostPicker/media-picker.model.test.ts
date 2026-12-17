@@ -8,6 +8,7 @@ const item = (id: string, kind: PickableMedia['kind']): PickableMedia => ({
   kind,
   picture: `https://cdn.example/${id}.jpg`,
   caption: null,
+  videoUrl: null,
   permalink: null,
   publishedAt: null,
   likes: null,

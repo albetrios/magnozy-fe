@@ -55,6 +55,12 @@ describe('listPickableMediaPage', () => {
       ['13', 'photo', 'https://cdn/13.jpg'],
       ['14', 'photo', null],
     ]);
+    expect(page.rows.map((row) => row.videoUrl)).toEqual([
+      'https://cdn/11.mp4',
+      null,
+      null,
+      null,
+    ]);
     expect(page.rows[2]).toMatchObject({
       permalink: 'https://www.instagram.com/p/13/',
       likes: 4,

@@ -587,5 +587,20 @@
         "short": "A tag is removed from them. Start when a tag comes off"
       }
     }
+  },
+  "postMedia": {
+    "kind": {
+      "reel": "Reel",
+      "video": "Video",
+      "carousel": "Carousel",
+      "photo": "Photo",
+      "story": "Story"
+    },
+    "play": "Play the video",
+    "view": "See the post",
+    "playTip": "Play here",
+    "viewTip": "See it larger",
+    "open": "Open on Instagram",
+    "noVideo": "This video can't play here — open it on Instagram."
   }
 }

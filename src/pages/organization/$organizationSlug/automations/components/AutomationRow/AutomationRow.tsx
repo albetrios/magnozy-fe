@@ -27,6 +27,7 @@ import {
   AUTOMATIONS_TEST_IDS as IDS,
 } from '../../automations.constants.ts';
 import { agoOf, tappedPercentOf, toggleActionOf } from '../../automations.model.ts';
+import type { PickableMedia } from '../../shared/account-media.ts';
 import {
   type AutomationRow as Row,
   displayStatusOf,
@@ -37,6 +38,7 @@ import {
 } from '../../shared/automation-summary.ts';
 import { StatusPill } from '../../shared/components/StatusPill/index.ts';
 import { TRIGGER_META, triggerLook } from '../../shared/trigger-catalog.ts';
+import { RowThumb } from './RowThumb.tsx';
 
 /**
  * Rise delays, 40ms apart (automations.md › Motion, H:6967) — literal classes so Tailwind
@@ -70,8 +72,8 @@ export interface AutomationRowProps {
   onToggle: () => void;
   onDuplicate: () => void;
   onDelete: () => void;
-  /** The picture of the post it listens to, when known; the way-to-start icon otherwise. */
-  picture?: string | null;
+  /** The post it listens to, when loaded (picture, link); the way-to-start icon otherwise. */
+  media?: PickableMedia | null;
 }
 
 /** Pure: the sign a gained-followers count prints with (`+` when above zero). */
@@ -92,7 +94,7 @@ export function AutomationRow({
   onToggle,
   onDuplicate,
   onDelete,
-  picture = null,
+  media = null,
 }: AutomationRowProps) {
   const { t } = useTranslation(AUTOMATIONS_NS);
   const { formatNumber } = useLocaleFormat();
@@ -139,26 +141,12 @@ export function AutomationRow({
       )}
     >
       <div className="flex items-center justify-center [grid-area:thumb]">
-        <span
-          aria-hidden
-          className={cn(
-            'text-foreground relative flex size-11 -rotate-3 items-center justify-center overflow-hidden rounded-md',
-            TONE_CLASSES[tone].bg,
-          )}
-        >
-          {picture ? (
-            <img
-              src={picture}
-              alt=""
-              loading="lazy"
-              referrerPolicy="no-referrer"
-              data-testid={IDS.rowPicture(row.id)}
-              className="absolute inset-0 size-full object-cover"
-            />
-          ) : (
-            <TriggerIcon className="size-4.5" />
-          )}
-        </span>
+        <RowThumb
+          rowId={row.id}
+          media={media}
+          icon={TriggerIcon}
+          toneClassName={TONE_CLASSES[tone].bg}
+        />
       </div>
 
       <div className="min-w-0 [grid-area:name]">

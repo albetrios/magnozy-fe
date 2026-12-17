@@ -13,6 +13,8 @@ export interface PickableMedia {
   /** The picture to show: the thumbnail, else the media link (a video's frame or the photo). */
   picture: string | null;
   caption: string | null;
+  /** The video file (a reel's or video post's `media_url`), played in the post popover; else `null`. */
+  videoUrl: string | null;
   /** The post on instagram.com, for "View on Instagram". */
   permalink: string | null;
   publishedAt: string | null;
@@ -58,6 +60,7 @@ function pickableFromWire(media: z.output<typeof pickableMediaWire>): PickableMe
       media.thumbnail_url ??
       (media.media_type === 'video' ? null : (media.media_url ?? null)),
     caption: media.caption ?? null,
+    videoUrl: media.media_type === 'video' ? (media.media_url ?? null) : null,
     permalink: media.permalink ?? null,
     publishedAt: media.published_at ?? null,
     likes: media.like_count ?? null,
@@ -75,6 +78,7 @@ function pickableStoryFromWire(story: z.output<typeof pickableStoryWire>): Picka
       story.thumbnail_url ??
       (story.media_type === 'video' ? null : (story.media_url ?? null)),
     caption: null,
+    videoUrl: story.media_type === 'video' ? (story.media_url ?? null) : null,
     permalink: story.permalink ?? null,
     publishedAt: story.published_at ?? null,
     likes: null,

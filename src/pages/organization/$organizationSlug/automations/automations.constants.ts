@@ -190,6 +190,8 @@ export const AUTOMATIONS_TEST_IDS = {
   loadMore: 'automations-load-more',
   row: (id: string) => `automations-row-${id}`,
   rowPicture: (id: string) => `automations-row-picture-${id}`,
+  rowPicturePreview: (id: string) => `automations-row-picture-preview-${id}`,
+  rowPlayer: (id: string) => `automations-row-player-${id}`,
   rowMenu: 'automations-row-menu',
   rowToggle: 'automations-row-toggle',
   rowDuplicate: 'automations-row-duplicate',

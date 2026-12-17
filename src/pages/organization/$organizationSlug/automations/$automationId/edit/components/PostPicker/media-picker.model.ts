@@ -16,6 +16,7 @@ export function pickedMedia(
       kind: 'photo',
       picture: null,
       caption: null,
+      videoUrl: null,
       permalink: null,
       publishedAt: null,
       likes: null,

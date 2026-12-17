@@ -13,9 +13,13 @@ import {
   PopoverTrigger,
 } from '@/shared/components/ui/popover.tsx';
 import { useCanHover } from '@/shared/hooks/useCanHover/index.ts';
-import { Check, Info, Play } from '@/shared/icons/index.ts';
+import { Check, Info } from '@/shared/icons/index.ts';
 
 import type { PickableMedia } from '../../../../shared/account-media.ts';
+import {
+  MediaKindBadge,
+  postMediaKindOf,
+} from '../../../../shared/components/PostMedia/index.ts';
 import { BUILDER_KEYS as KEYS, BUILDER_NS } from '../../edit.constants.ts';
 import { MediaDetails } from './MediaDetails.tsx';
 import { MediaPicture } from './MediaPicture.tsx';
@@ -60,17 +64,15 @@ export function MediaTile({
       )}
     >
       {/* Absolute badges first: the picture is not positioned, so they still paint over it. */}
-      {media.isVideo || media.kind === 'reel' ? (
-        <Play
-          aria-hidden
-          className="text-background absolute start-1.5 top-1.5 size-3.5 drop-shadow"
-        />
-      ) : null}
+      <MediaKindBadge
+        kind={postMediaKindOf(media)}
+        className="absolute start-1 bottom-1 z-[1]"
+      />
       {picked ? (
         <span
           aria-hidden
           data-slot="pill"
-          className="bg-primary text-primary-foreground absolute end-1 top-1 flex size-5 items-center justify-center rounded-full"
+          className="bg-primary text-primary-foreground absolute end-1 top-1 z-[1] flex size-5 items-center justify-center rounded-full"
         >
           <Check className="size-3" />
         </span>

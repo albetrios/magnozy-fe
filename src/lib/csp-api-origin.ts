@@ -110,6 +110,18 @@ const POSTHOG_ASSETS_ORIGIN = 'https://us-assets.i.posthog.com';
 const STORED_FILE_FALLBACK = 'https://*.amazonaws.com';
 
 /**
+ * Instagram's media CDN (`img-src` and `media-src` only): a post's `thumbnail_url` and a
+ * reel's `media_url` from Meta (the automation post picker, the builder's phone preview, the
+ * automation list's thumbnail and its reel player) are served from `scontent-*.cdninstagram.com`
+ * or `scontent.*.fbcdn.net`. Pictures and video only — no script, frame or connect source is
+ * widened.
+ */
+const INSTAGRAM_MEDIA_SRC = [
+  'https://*.cdninstagram.com',
+  'https://*.fbcdn.net',
+] as const;
+
+/**
  * The third-party hosts a build names exactly instead of by wildcard (F-7), from its env.
  */
 export interface CspNamedOrigins {
@@ -178,7 +190,8 @@ export function buildContentSecurityPolicy(
     `script-src 'self' ${TURNSTILE_ORIGIN} ${STRIPE_ORIGINS[0]}`,
     "style-src 'self' 'unsafe-inline'",
     `connect-src ${connectSrc.join(' ')}`,
-    `img-src 'self' data: blob: ${storedFiles.join(' ')}`,
+    `img-src 'self' data: blob: ${[...storedFiles, ...INSTAGRAM_MEDIA_SRC].join(' ')}`,
+    `media-src 'self' ${INSTAGRAM_MEDIA_SRC.join(' ')}`,
     "font-src 'self'",
     // Cloudflare Turnstile runs its challenge in a Web Worker created from a `blob:` URL.
     // With `worker-src 'self'` the browser blocks that worker and the challenge cannot

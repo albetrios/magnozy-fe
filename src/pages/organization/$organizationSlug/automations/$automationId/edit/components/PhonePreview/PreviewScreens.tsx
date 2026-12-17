@@ -19,6 +19,8 @@ import {
   Video,
 } from '@/shared/icons/index.ts';
 
+import type { PickableMedia } from '../../../../shared/account-media.ts';
+import { PostPlayer } from '../../../../shared/components/PostMedia/index.ts';
 import { BUILDER_KEYS as KEYS, BUILDER_NS } from '../../edit.constants.ts';
 import type { BuilderStep } from '../../edit.rail.ts';
 import {
@@ -53,6 +55,8 @@ function Avatar({ name, className }: { name: string; className?: string }) {
 export interface PostScreenProps {
   /** The picked post's picture, when one is picked and loaded; the gradient otherwise. */
   picture?: string | null;
+  /** The picked post: its play button plays it (or shows it large) in a popover. */
+  media?: PickableMedia | null;
   handle: string;
   postLabel: string;
   /** Their comment as shown — the keyword in quotes, or the sample line. */
@@ -62,9 +66,26 @@ export interface PostScreenProps {
   focus?: BuilderStep | null;
 }
 
+/** The play button over the picked post, once its picture shows (plays it in a popover). */
+function PostPlayerSlot({
+  picture,
+  media,
+}: {
+  picture: string | null;
+  media: PickableMedia | null | undefined;
+}) {
+  if (!(picture && media)) return null;
+  return (
+    <span className="absolute inset-0 flex items-center justify-center">
+      <PostPlayer media={media} size="lg" testId="builder-preview-player" />
+    </span>
+  );
+}
+
 /** The source screen of comment triggers: the post, their comment and your public reply. */
 export function PostScreen({
   picture = null,
+  media,
   handle,
   postLabel,
   comment,
@@ -108,6 +129,7 @@ export function PostScreen({
         >
           {picture ? null : t(KEYS.preview.yourPost)}
         </span>
+        <PostPlayerSlot picture={picture} media={media} />
       </div>
       <div className="flex items-center gap-3.5 px-3 py-2" aria-hidden>
         <Heart className="size-5" />

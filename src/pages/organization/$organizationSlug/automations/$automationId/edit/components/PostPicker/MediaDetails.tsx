@@ -4,6 +4,10 @@ import { useLocaleFormat } from '@/shared/hooks/useLocaleFormat/index.ts';
 import { ExternalLink, Heart, MessageCircle } from '@/shared/icons/index.ts';
 
 import type { PickableMedia } from '../../../../shared/account-media.ts';
+import {
+  MediaKindBadge,
+  postMediaKindOf,
+} from '../../../../shared/components/PostMedia/index.ts';
 import { BUILDER_KEYS as KEYS, BUILDER_NS } from '../../edit.constants.ts';
 import { MediaPicture } from './MediaPicture.tsx';
 
@@ -13,14 +17,32 @@ export function MediaDetails({ media, label }: { media: PickableMedia; label: st
   const { formatDate } = useLocaleFormat();
   return (
     <div className="flex w-64 flex-col gap-2.5" data-testid="builder-media-details">
-      <MediaPicture
-        media={media}
-        className="aspect-square w-full rounded-md"
-        iconClassName="size-6"
-      />
+      {media.videoUrl ? (
+        <video
+          src={media.videoUrl}
+          poster={media.picture ?? undefined}
+          controls
+          playsInline
+          preload="none"
+          data-testid="builder-media-video"
+          className="bg-muted aspect-square w-full rounded-md object-contain"
+        >
+          {/* Meta serves no caption file for a reel; its caption text shows with the post. */}
+          <track kind="captions" />
+        </video>
+      ) : (
+        <MediaPicture
+          media={media}
+          className="aspect-square w-full rounded-md"
+          iconClassName="size-6"
+        />
+      )}
       <div className="flex items-center justify-between gap-2">
-        <span className="font-mono text-[0.6875rem] tracking-[.06em] uppercase">
-          {label}
+        <span className="flex items-center gap-1.5">
+          <MediaKindBadge kind={postMediaKindOf(media)} />
+          <span className="font-mono text-[0.6875rem] tracking-[.06em] uppercase">
+            {label}
+          </span>
         </span>
         {media.publishedAt ? (
           <time

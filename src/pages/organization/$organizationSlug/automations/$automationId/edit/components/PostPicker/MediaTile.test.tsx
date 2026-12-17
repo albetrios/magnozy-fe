@@ -20,6 +20,7 @@ function mediaFixture(overrides: Partial<PickableMedia> = {}): PickableMedia {
     kind: 'reel',
     picture: 'https://cdn.example.test/reel.jpg',
     caption: 'Summer drop',
+    videoUrl: null,
     permalink: 'https://www.instagram.com/reel/abc/',
     publishedAt: '2026-10-03T10:00:00Z',
     likes: 12,
@@ -34,6 +35,33 @@ beforeEach(() => {
 });
 
 describe('MediaTile', () => {
+  it('labels each tile with its kind', async () => {
+    renderWithProviders(
+      <MediaTile
+        media={mediaFixture({ kind: 'carousel', isVideo: false })}
+        label="Post 1"
+        name="post"
+        picked={false}
+        onPick={vi.fn()}
+        testId="tile"
+      />,
+    );
+    expect(await screen.findByTestId('tile')).toHaveTextContent('Carousel');
+  });
+
+  it('plays a video in the details popover', async () => {
+    renderWithProviders(
+      <MediaDetails
+        media={mediaFixture({ videoUrl: 'https://cdn.example.test/reel.mp4' })}
+        label="Reel 1"
+      />,
+    );
+    expect(await screen.findByTestId('builder-media-video')).toHaveAttribute(
+      'src',
+      'https://cdn.example.test/reel.mp4',
+    );
+  });
+
   it('opens the full post from the (i) button on a touch screen', async () => {
     const user = userEvent.setup();
     const onPick = vi.fn();
@@ -108,6 +136,7 @@ describe('MediaDetails', () => {
         media={mediaFixture({
           picture: null,
           caption: null,
+          videoUrl: null,
           permalink: null,
           publishedAt: null,
           likes: null,

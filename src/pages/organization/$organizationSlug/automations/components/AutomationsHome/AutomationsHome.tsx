@@ -43,7 +43,7 @@ import {
   listHealthProblems,
 } from '../../shared/automation-api.ts';
 import { automationHrefs } from '../../shared/automation-hrefs.ts';
-import { useMediaPictures } from '../../shared/hooks/usePickableMedia/index.ts';
+import { useMediaPreviews } from '../../shared/hooks/usePickableMedia/index.ts';
 import { AutomationRow } from '../AutomationRow/index.ts';
 import { AutomationsHero } from '../AutomationsHero/index.ts';
 import { ControlRail } from '../ControlRail/index.ts';
@@ -117,7 +117,7 @@ export function AutomationsHome({ account, base, access }: AutomationsHomeProps)
   const hero = heroNumbers(rows);
   const shown = filterRows(rows, search);
   const shownWindow = useShownWindow(shown.length, JSON.stringify(search));
-  const pictures = useMediaPictures(rows.some((row) => row.postId !== null));
+  const previews = useMediaPreviews(rows.some((row) => row.postId !== null));
   const empty = emptyReason(rows.length, shown.length, search);
 
   const go = (href: string) => void navigate({ href });
@@ -206,7 +206,7 @@ export function AutomationsHome({ account, base, access }: AutomationsHomeProps)
             <li key={row.id}>
               <AutomationRow
                 row={row}
-                picture={row.postId ? (pictures.get(row.postId) ?? null) : null}
+                media={row.postId ? (previews.get(row.postId) ?? null) : null}
                 index={index}
                 swipe={swipe}
                 onOpen={() => openRow(row)}

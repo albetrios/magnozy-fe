@@ -207,7 +207,10 @@ not fail) on a deploy environment that leaves it unset. Steps:
    wildcard — in production and warns in development); without it (local, an unconfigured
    development deploy) the allowance falls back to AWS's host suffix `https://*.amazonaws.com`.
    Sentry's `connect-src` entry is likewise the DSN's own ingest host, not every
-   `*.sentry.io` project — a `window.__CONFIG__` DSN on another host is refused. No script,
+   `*.sentry.io` project — a `window.__CONFIG__` DSN on another host is refused. `img-src`
+   and `media-src` also allow Instagram's media CDN (`https://*.cdninstagram.com`,
+   `https://*.fbcdn.net`, `INSTAGRAM_MEDIA_SRC`) so a post's `thumbnail_url` shows and a reel
+   plays in the automation builder and list — pictures and video only. No script,
    frame or default source is widened. A stored file opened in its own tab sits outside this
    policy. Trusted Types stays report-only (`require-trusted-types-for 'script'` in a
    `Content-Security-Policy-Report-Only` header) until a collector shows a clean stream —

@@ -4,6 +4,7 @@ import { describe, expect, it, vi } from 'vitest';
 import { renderWithProviders } from '@/tests/utils/renderWithProviders.tsx';
 
 import { toggleActionOf } from '../../automations.model.ts';
+import type { PickableMedia } from '../../shared/account-media.ts';
 import type { AutomationRow as Row } from '../../shared/automation-contracts.ts';
 import { AutomationRow } from './AutomationRow.tsx';
 
@@ -28,6 +29,19 @@ const row: Row = {
   lastTriggeredAt: null,
   updatedAt: '2026-12-01T00:00:00Z',
   createdAt: '2026-12-01T00:00:00Z',
+};
+
+const post: PickableMedia = {
+  id: '17890001',
+  kind: 'reel',
+  picture: 'https://cdn.example/p.jpg',
+  caption: null,
+  videoUrl: 'https://cdn.example/p.mp4',
+  permalink: 'https://www.instagram.com/reel/abc/',
+  publishedAt: null,
+  likes: null,
+  comments: null,
+  isVideo: true,
 };
 
 const handlers = () => ({
@@ -118,7 +132,7 @@ describe('AutomationRow', () => {
     renderWithProviders(
       <AutomationRow
         row={{ ...row, postId: '17890001' }}
-        picture="https://cdn.example/p.jpg"
+        media={post}
         index={0}
         swipe={false}
         {...on}
@@ -127,6 +141,34 @@ describe('AutomationRow', () => {
     expect(
       await screen.findByTestId(`automations-row-picture-${row.id}`),
     ).toHaveAttribute('src', 'https://cdn.example/p.jpg');
+    const play = screen.getByTestId(`automations-row-player-${row.id}`);
+    expect(play).toHaveAccessibleName('Play the video');
+    fireEvent.click(play);
+    expect(
+      await screen.findByTestId(`automations-row-player-${row.id}-video`),
+    ).toHaveAttribute('src', 'https://cdn.example/p.mp4');
+    const open = screen.getByTestId(`automations-row-player-${row.id}-open`);
+    expect(open).toHaveAttribute('href', 'https://www.instagram.com/reel/abc/');
+    expect(open).toHaveAttribute('target', '_blank');
+    expect(screen.getByText('Reel')).toBeInTheDocument();
+  });
+
+  it('keeps the way-to-start icon, with no link, when the post is not loaded', async () => {
+    renderWithProviders(
+      <AutomationRow
+        row={{ ...row, postId: '17890001' }}
+        index={0}
+        swipe={false}
+        {...handlers()}
+      />,
+    );
+    await screen.findByTestId(`automations-row-${row.id}`);
+    expect(
+      screen.queryByTestId(`automations-row-picture-${row.id}`),
+    ).not.toBeInTheDocument();
+    expect(
+      screen.queryByTestId(`automations-row-player-${row.id}`),
+    ).not.toBeInTheDocument();
   });
 
   it('renders the swipe actions on narrow touch screens', async () => {
