@@ -1,0 +1,9 @@
+# Backend requests — fix-lane-three-and-five-edge-cases-2026-12-17-oqfe
+
+The contract is owned by magnozy-be's sibling iteration ([routes-final.md](https://github.com/albetrios/magnozy-be/blob/claude/affectionate-cori-hbxeie/iterations/fix-lane-three-and-five-edge-cases-2026-12-17-oqfe/plans/routes-final.md), Route review final 2026-12-17). No new request: everything this iteration needs is already in that plan.
+
+| #   | Need                                                                                                                 | Backend row           | Route                                                                                                                               | Status                |
+| --- | -------------------------------------------------------------------------------------------------------------------- | --------------------- | ----------------------------------------------------------------------------------------------------------------------------------- | --------------------- |
+| BR1 | A wrong / expired code answers 400 (with its reason code), a 2FA method that is gone answers 404 — never 401         | R5 (§ 5, AM1–AM2)     | `POST /api/v1/auth/me/mfa/enroll/confirm`, `DELETE /api/v1/auth/me/mfa/:mfa_method_id`, `POST /api/v1/auth/me/email-change/confirm` | planned in magnozy-be |
+| BR2 | An empty / invisible-only reply answers its own 400; a too-long one the byte message; the limit is 1,000 UTF-8 bytes | R3, R9 (§ 3, IM1–IM2) | `POST /api/v1/app/social/instagram/conversations/:instagram_conversation_id/messages`                                               | planned in magnozy-be |
+| BR3 | The pause "keep" text says waiting messages wait                                                                     | R7 (§ 2, AU4)         | `POST /api/v1/app/automations/:automation_id/pause`                                                                                 | planned in magnozy-be |
