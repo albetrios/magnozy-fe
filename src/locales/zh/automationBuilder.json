@@ -72,7 +72,8 @@
   },
   "load": {
     "error": "Couldn't load this automation.",
-    "loading": "Loading the automation"
+    "loading": "Loading the automation",
+    "missing": "This automation was deleted or is not in this team."
   },
   "viewer": {
     "banner": "You can look at this automation, but Viewers can't change it."

@@ -58,7 +58,7 @@ export const BUILDER_KEYS = {
     'nameAlready',
   ]),
   copyGuard: group('copyGuard', ['title', 'body', 'keep', 'cancel', 'discard']),
-  load: group('load', ['error', 'loading']),
+  load: group('load', ['error', 'loading', 'missing']),
   viewerBanner: 'viewer.banner',
   issue: (key: string) => `issue.${key}`,
   trigger: group('trigger', ['title', 'change', 'changeAria']),
@@ -281,6 +281,9 @@ export const BUILDER_KEYS = {
 /** Stable selectors of the builder (C-product §3.3). */
 export const BUILDER_TEST_IDS = {
   sheet: 'builder-sheet',
+  /** The not-found state of a deleted or other-team automation, and its way back. */
+  missing: 'builder-missing',
+  missingBack: 'builder-missing-back',
   name: 'builder-name',
   close: 'builder-close',
   footerClose: 'builder-footer-close',

@@ -7,7 +7,8 @@ over the list (full screen below 768px) with the header, the jump rail of the tr
 ## Files
 
 - `edit.route.tsx` / `edit.manifest.ts` — lazy route, leaf, `automation:read` (Viewers read-only, D8).
-- `EditPage.tsx` — loads the automation (or seeds a `new` draft from `?start=`), wires close / saved.
+- `EditPage.tsx` — loads the automation (or seeds a `new` draft from `?start=`), wires close / saved;
+  a 404 (deleted, or in another team) shows the not-found state with only "Back to automations".
 - `edit.contracts.ts` — the form values (`builderValuesSchema`), the detail wire schema, limits.
 - `edit.mapping.ts` — wire ⇄ form values; `toWriteBody` keeps saved parts the builder does not edit.
 - `edit.validation.ts` — go-live problems (incl. the 4 date-window rules) and the https link rule (D36).
