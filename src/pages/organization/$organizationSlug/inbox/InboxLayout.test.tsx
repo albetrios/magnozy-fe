@@ -41,6 +41,13 @@ describe('InboxLayout', () => {
     expect(await screen.findByTestId('inbox-pick-conversation')).toBeInTheDocument();
   });
 
+  it('never lets the chat column squeeze the list (#54)', async () => {
+    const { container } = renderWithProviders(<InboxLayout />);
+    await screen.findByTestId('inbox-page');
+    const card = container.querySelector('[data-slot="inbox-card"]');
+    expect(card?.className).toContain('md:grid-cols-[minmax(0,22.5rem)_minmax(0,1fr)]');
+  });
+
   it('shows the search field with its label', async () => {
     renderWithProviders(<InboxLayout />);
     expect(await screen.findByTestId('inbox-search')).toHaveAttribute('type', 'search');

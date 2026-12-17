@@ -22,11 +22,12 @@ and refreshes what moved. "Mark as unread" (the thread's ⋯ menu) calls
 | `inbox.manifest.ts`             | Manifest — `kind: 'layout'`, `contact:read`, nav section `inbox`.  |
 | `inbox.constants.ts`            | Namespace, key paths, test ids, poll interval, composer height.    |
 | `inbox.search.ts`               | `filter` / `q` search schema, `validateInboxSearch`.               |
-| `InboxLayout.tsx`               | Tools bar + two-pane card; mounts the changes poll.                |
+| `InboxLayout.tsx`               | Tools bar + two-pane card (chat column `minmax(0,1fr)`); the poll. |
 | `components/InboxToolbar/`      | Filter menu with counts, clear filter, search.                     |
 | `components/ConversationList/`  | Rows, load more, empty per filter, phone swipe (Take / Mark read). |
 | `components/ConversationRow/`   | One row: avatar, handle, unread dot, time, preview, assignee.      |
 | `shared/inbox-contracts.ts`     | Zod wire shapes (conversation, counts, message, reply form).       |
+| `shared/reply-text.ts`          | The reply's UTF-8 byte length and blank check, as magnozy-be's.    |
 | `shared/inbox-api.ts`           | Fetchers over `apiClient` (family-private).                        |
 | `shared/inbox-query-keys.ts`    | Org-scoped query keys.                                             |
 | `shared/hooks/useInbox/`        | Queries and writes (take, release, read, send, retry), polling.    |

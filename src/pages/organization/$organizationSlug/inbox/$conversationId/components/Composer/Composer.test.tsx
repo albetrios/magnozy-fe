@@ -3,7 +3,7 @@ import { describe, expect, it, vi } from 'vitest';
 
 import { renderWithProviders } from '@/tests/utils/renderWithProviders.tsx';
 
-import { conversationFixture } from '../../../shared/inbox.fixtures.ts';
+import { conversationFixture, messageFixture } from '../../../shared/inbox.fixtures.ts';
 import { Composer } from './Composer.tsx';
 
 const can = vi.hoisted(() => ({ value: true }));
@@ -13,19 +13,33 @@ vi.mock('@/shared/tenancy/my-organization-summaries.ts', () => ({
   useMyOrganizationSummaries: () => ({ data: [] }),
 }));
 const notifyError = vi.hoisted(() => vi.fn());
+const notifyInfo = vi.hoisted(() => vi.fn());
 vi.mock('@/shared/notify/index.ts', () => ({
-  notify: { error: notifyError, info: vi.fn(), success: vi.fn() },
+  notify: { error: notifyError, info: notifyInfo, success: vi.fn() },
 }));
 vi.mock('../../../shared/inbox-api.ts', () => ({
   sendReply: vi.fn(),
   sendAttachment: vi.fn(),
 }));
 
-const { sendAttachment } = await import('../../../shared/inbox-api.ts');
+const { sendAttachment, sendReply } = await import('../../../shared/inbox-api.ts');
 
 /** Picks `file` in one of the attach menu's hidden pickers. */
 function pickFile(testId: string, file: File) {
   fireEvent.change(screen.getByTestId(testId), { target: { files: [file] } });
+}
+
+/** A conversation whose reply window is open, with no closing time. */
+const openConversation = () =>
+  conversationFixture({ window: { is_open: true, ends_at: null } });
+
+/** Renders a writer's composer on an open conversation and types `text` in the reply. */
+async function typeReply(text: string) {
+  can.value = true;
+  renderWithProviders(<Composer conversation={openConversation()} />);
+  const field = await screen.findByTestId('inbox-composer');
+  fireEvent.change(field, { target: { value: text } });
+  return field;
 }
 
 describe('Composer', () => {
@@ -43,6 +57,92 @@ describe('Composer', () => {
     can.value = true;
     renderWithProviders(<Composer conversation={conversationFixture()} />);
     expect((await screen.findByTestId('inbox-composer')).className).toContain('max-h-35');
+  });
+
+  it('wraps a long link or word inside the field, never widening it (#54)', async () => {
+    can.value = true;
+    renderWithProviders(<Composer conversation={conversationFixture()} />);
+    const field = await screen.findByTestId('inbox-composer');
+    expect(field.className).toContain('wrap-anywhere');
+    expect(field.className).toContain('min-w-0');
+  });
+
+  it('counts bytes, not characters — no maxLength on the field (#55)', async () => {
+    const field = await typeReply('a'.repeat(1001));
+    expect(field).not.toHaveAttribute('maxlength');
+    expect(field).toHaveValue('a'.repeat(1001));
+  });
+
+  it('stays quiet while more than 100 bytes are left', async () => {
+    await typeReply('a'.repeat(899));
+    expect(screen.getByTestId('inbox-composer-room-left')).toBeEmptyDOMElement();
+  });
+
+  it('shows the room left once 100 or fewer bytes remain', async () => {
+    const field = await typeReply('a'.repeat(950));
+    const roomLeft = screen.getByTestId('inbox-composer-room-left');
+    expect(roomLeft).toHaveTextContent('50 left');
+    expect(roomLeft).toHaveAttribute('aria-live', 'polite');
+    expect(roomLeft).toHaveAttribute('data-tone', 'near');
+    expect(field).toHaveAttribute('aria-describedby', roomLeft.id);
+    expect(screen.getByTestId('inbox-send')).not.toHaveAttribute('aria-disabled');
+  });
+
+  it('counts a Gujarati letter as three — 330 of them leave 10', async () => {
+    await typeReply('ક'.repeat(330));
+    const roomLeft = screen.getByTestId('inbox-composer-room-left');
+    expect(roomLeft).toHaveTextContent('10 left');
+    expect(roomLeft).toHaveAttribute('data-tone', 'low');
+  });
+
+  it('holds Send back over the limit with "too long" — 338 × ક', async () => {
+    vi.mocked(sendReply).mockReset();
+    notifyInfo.mockReset();
+    const field = await typeReply('ક'.repeat(338));
+    expect(screen.getByTestId('inbox-composer-room-left')).toHaveTextContent(
+      'Too long — shorten it to send',
+    );
+    expect(field).toHaveAttribute('aria-invalid', 'true');
+    const send = screen.getByTestId('inbox-send');
+    expect(send).toHaveAttribute('aria-disabled', 'true');
+    fireEvent.click(send);
+    await waitFor(() =>
+      expect(notifyInfo).toHaveBeenCalledWith('Too long — shorten it to send'),
+    );
+    notifyInfo.mockReset();
+    fireEvent.keyDown(field, { key: 'Enter' });
+    await waitFor(() =>
+      expect(notifyInfo).toHaveBeenCalledWith('Too long — shorten it to send'),
+    );
+    expect(sendReply).not.toHaveBeenCalled();
+  });
+
+  it('sends a reply that fits — 333 × ક (999 bytes)', async () => {
+    vi.mocked(sendReply).mockReset();
+    vi.mocked(sendReply).mockResolvedValue(
+      messageFixture({ sender_type: 'team_member', send_status: 'sent' }),
+    );
+    const field = await typeReply('ક'.repeat(333));
+    expect(screen.getByTestId('inbox-send')).not.toHaveAttribute('aria-disabled');
+    fireEvent.keyDown(field, { key: 'Enter' });
+    await waitFor(() =>
+      expect(sendReply).toHaveBeenCalledWith(
+        'igc_1',
+        'ક'.repeat(333),
+        expect.any(String),
+      ),
+    );
+  });
+
+  it('reads an invisible-only reply as empty (D9)', async () => {
+    vi.mocked(sendReply).mockReset();
+    notifyInfo.mockReset();
+    await typeReply('\u200B\u200B');
+    const send = screen.getByTestId('inbox-send');
+    expect(send).toHaveAttribute('aria-disabled', 'true');
+    fireEvent.click(send);
+    await waitFor(() => expect(notifyInfo).toHaveBeenCalledWith('Write a message first'));
+    expect(sendReply).not.toHaveBeenCalled();
   });
 
   it('shows a read-only note to a viewer', async () => {

@@ -213,7 +213,7 @@ function Body({ message }: { message: Message }) {
         <p
           dir="auto"
           className={cn(
-            'max-w-[min(82%,26.25rem)] px-3 py-2 text-sm leading-relaxed break-words whitespace-pre-wrap',
+            'max-w-[min(82%,26.25rem)] px-3 py-2 text-sm leading-relaxed wrap-anywhere whitespace-pre-wrap',
             BUBBLE[message.sender_type],
           )}
         >
