@@ -5,11 +5,16 @@ import { AUTH_KEYS, AUTH_NS } from '@/shared/auth/auth-shell.constants.ts';
 import { CreateOrganizationDialog } from '@/shared/components/CreateOrganizationDialog/index.ts';
 import { EmptyState } from '@/shared/components/EmptyState/index.ts';
 import { PublicThemeToggle } from '@/shared/components/PublicFrame/index.ts';
+import { RateLimitNotice } from '@/shared/components/RateLimitNotice/RateLimitNotice.tsx';
 import { SkeletonBar } from '@/shared/components/SkeletonRows/index.ts';
 import { StatusLayout } from '@/shared/components/StatusLayout/index.ts';
 import { Button } from '@/shared/components/ui/button.tsx';
 import { Input } from '@/shared/components/ui/input.tsx';
 import { SectionErrorBoundary } from '@/shared/components/WidgetErrorBoundary/index.ts';
+import {
+  getRateLimitRetryAfterSeconds,
+  isRateLimitError,
+} from '@/shared/errors/rate-limit.ts';
 import { useSignInWorkspace } from '@/shared/hooks/useSignInWorkspace/index.ts';
 import { Plus, Search } from '@/shared/icons/index.ts';
 import { useOrganizationStore } from '@/shared/store/useOrganizationStore/index.ts';
@@ -33,6 +38,9 @@ function moveBetweenRows(event: KeyboardEvent<HTMLAnchorElement>) {
   links[(next + links.length) % links.length]?.focus();
 }
 
+/** How long a 429 without a retry delay waits before the list loads again. */
+const RATE_LIMIT_WAIT_SECONDS = 5;
+
 /**
  * The rows, the search over them and their empty / error states. Split out so
  * the boundary wraps a real unit: a throw in a row takes the list, not the
@@ -41,7 +49,7 @@ function moveBetweenRows(event: KeyboardEvent<HTMLAnchorElement>) {
  */
 function WorkspaceList({ invited }: Readonly<{ invited: boolean }>) {
   const { t } = useTranslation(AUTH_NS);
-  const { data, isLoading, isError, refetch } = useWorkspaceCards();
+  const { data, isLoading, isError, error, refetch } = useWorkspaceCards();
   const activeId = useOrganizationStore((state) => state.organizationId);
   const [query, setQuery] = useState('');
   const searchRef = useRef<HTMLInputElement>(null);
@@ -57,6 +65,16 @@ function WorkspaceList({ invited }: Readonly<{ invited: boolean }>) {
     if (hasWorkspaces) searchRef.current?.focus({ preventScroll: true });
   }, [hasWorkspaces]);
 
+  // A 429 loads the list again once the server's wait is over (fix-design-ditto R5).
+  const waitSeconds = isRateLimitError(error)
+    ? (getRateLimitRetryAfterSeconds(error) ?? RATE_LIMIT_WAIT_SECONDS)
+    : 0;
+  useEffect(() => {
+    if (waitSeconds === 0) return;
+    const id = window.setTimeout(() => void refetch(), waitSeconds * 1000);
+    return () => window.clearTimeout(id);
+  }, [error, waitSeconds, refetch]);
+
   if (isLoading) {
     return (
       <div className="flex flex-col gap-2" data-testid="organization-picker-loading">
@@ -65,6 +83,10 @@ function WorkspaceList({ invited }: Readonly<{ invited: boolean }>) {
         <SkeletonBar shape="field" className="h-16" />
       </div>
     );
+  }
+
+  if (isError && isRateLimitError(error)) {
+    return <RateLimitNotice error={error} />;
   }
 
   if (isError) {
