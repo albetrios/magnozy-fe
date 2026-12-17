@@ -9,7 +9,7 @@
 | Opened | 2026-12-17 |
 | Branch | claude/confident-lovelace-nirtsw |
 | Baseline | none |
-| Status | implementing |
+| Status | done |
 | Summary | Lane 4 of the 16 Dec edge-case bug run, website side: a link to a deleted or other-team automation says so with "Back to automations" instead of "Try again" (#16), and a Save refused because this tab's own earlier save lost its answer is saved again once instead of blaming someone else, with accurate copy when the same person saved elsewhere (#15). |
 | Drop placed | 2026-12-17 |
 | Drop source | /tmp/claude-0/s/321341139472/scratchpad/fe-brief |
@@ -23,3 +23,4 @@
 - 2026-12-17 · planning → ready-for-approval · — · Claude
 - 2026-12-17 · ready-for-approval → approved · — · Claude
 - 2026-12-17 · approved → implementing · — · Claude
+- 2026-12-17 · implementing → done · — · rimeet-mavani-albetrios
