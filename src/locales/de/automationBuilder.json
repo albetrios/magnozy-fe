@@ -254,9 +254,11 @@
     "note": "The next message only goes out once they follow you."
   },
   "collect": {
-    "title": "Ask for their email or phone",
     "email": "Ask for their email",
     "phone": "Ask for their phone number",
+    "emailLabel": "E-Mail-Frage",
+    "phoneLabel": "Telefon-Frage",
+    "tip": "Sie antworten, bevor die Nachricht rausgeht, und die Antwort wird beim Kontakt gespeichert.",
     "help": "One wording is picked each time. They answer in the chat before your messages go out, and the answer is saved to the contact.",
     "placeholder": "Add another way to ask, press Enter",
     "order": "Email is asked first, then phone.",
@@ -433,5 +435,24 @@
     "message": "Write this message with AI",
     "tags": "Suggest tags with AI",
     "writing": "Writing…"
+  },
+  "picker": {
+    "selected": "Ausgewählt",
+    "all": "Alle Beiträge und Reels · neueste zuerst",
+    "allStories": "Aktive Storys · neueste zuerst",
+    "pickStory": "Story auswählen",
+    "story": "Story {{n}}",
+    "unloaded": "Ausgewählter Beitrag",
+    "loading": "Weitere werden geladen",
+    "empty": "Noch keine Beiträge oder Reels.",
+    "emptyStories": "Gerade keine aktiven Storys. Storys erscheinen hier 24 Stunden lang.",
+    "retry": "Beiträge konnten nicht geladen werden. Erneut versuchen",
+    "view": "Auf Instagram ansehen",
+    "details": "Details zu {{label}}",
+    "likes_one": "{{count}} Like",
+    "likes_other": "{{count}} Likes",
+    "comments_one": "{{count}} Kommentar",
+    "comments_other": "{{count}} Kommentare",
+    "noCaption": "Keine Bildunterschrift"
   }
 }

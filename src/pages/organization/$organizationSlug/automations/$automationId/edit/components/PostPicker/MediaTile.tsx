@@ -1,0 +1,127 @@
+import { useState } from 'react';
+import { useTranslation } from 'react-i18next';
+
+import { cn } from '@/lib/utils.ts';
+import {
+  HoverCard,
+  HoverCardContent,
+  HoverCardTrigger,
+} from '@/shared/components/ui/hover-card.tsx';
+import {
+  Popover,
+  PopoverContent,
+  PopoverTrigger,
+} from '@/shared/components/ui/popover.tsx';
+import { useCanHover } from '@/shared/hooks/useCanHover/index.ts';
+import { Check, Info, Play } from '@/shared/icons/index.ts';
+
+import type { PickableMedia } from '../../../../shared/account-media.ts';
+import { BUILDER_KEYS as KEYS, BUILDER_NS } from '../../edit.constants.ts';
+import { MediaDetails } from './MediaDetails.tsx';
+import { MediaPicture } from './MediaPicture.tsx';
+
+/** Props for {@link MediaTile}. */
+export interface MediaTileProps {
+  media: PickableMedia;
+  label: string;
+  /** The radio group's name (one per grid). */
+  name: string;
+  picked: boolean;
+  onPick: () => void;
+  testId: string;
+}
+
+/**
+ * One post, reel or story in the picker: its real picture, ringed with a check when picked.
+ * Hover or keyboard focus opens the full post (picture, caption, counts, "View on Instagram");
+ * on a touch screen the (i) button does.
+ */
+export function MediaTile({
+  media,
+  label,
+  name,
+  picked,
+  onPick,
+  testId,
+}: MediaTileProps) {
+  const { t } = useTranslation(BUILDER_NS);
+  const canHover = useCanHover();
+  const [focused, setFocused] = useState(false);
+  const [hovered, setHovered] = useState(false);
+  const inputId = `${name}-${media.id}`;
+  const tile = (
+    <label
+      data-testid={testId}
+      htmlFor={inputId}
+      className={cn(
+        '[:focus-visible+&]:outline-ring [:focus-visible+&]:outline-2 [:focus-visible+&]:outline-offset-2',
+        'relative block aspect-square cursor-pointer overflow-hidden rounded-xl',
+        picked && 'ring-primary ring-offset-card ring-2 ring-offset-2',
+      )}
+    >
+      {/* Absolute badges first: the picture is not positioned, so they still paint over it. */}
+      {media.isVideo || media.kind === 'reel' ? (
+        <Play
+          aria-hidden
+          className="text-background absolute start-1.5 top-1.5 size-3.5 drop-shadow"
+        />
+      ) : null}
+      {picked ? (
+        <span
+          aria-hidden
+          data-slot="pill"
+          className="bg-primary text-primary-foreground absolute end-1 top-1 flex size-5 items-center justify-center rounded-full"
+        >
+          <Check className="size-3" />
+        </span>
+      ) : null}
+      <MediaPicture media={media} className="size-full" />
+    </label>
+  );
+  return (
+    <div className="relative">
+      <input
+        id={inputId}
+        type="radio"
+        name={name}
+        value={media.id}
+        checked={picked}
+        aria-label={label}
+        onChange={onPick}
+        onFocus={(event) => setFocused(event.currentTarget.matches(':focus-visible'))}
+        onBlur={() => setFocused(false)}
+        className="sr-only"
+      />
+      {canHover ? (
+        <HoverCard
+          open={hovered || focused}
+          onOpenChange={setHovered}
+          openDelay={250}
+          closeDelay={100}
+        >
+          <HoverCardTrigger asChild>{tile}</HoverCardTrigger>
+          <HoverCardContent side="top" className="w-auto p-3">
+            <MediaDetails media={media} label={label} />
+          </HoverCardContent>
+        </HoverCard>
+      ) : (
+        <>
+          {tile}
+          <Popover>
+            <PopoverTrigger
+              aria-label={t(KEYS.picker.details, { label })}
+              data-testid={`${testId}-info`}
+              data-slot="pill"
+              className="bg-background/90 text-foreground border-border absolute end-1 bottom-1 flex size-6 items-center justify-center rounded-full border"
+            >
+              <Info aria-hidden className="size-3.5" />
+            </PopoverTrigger>
+            <PopoverContent side="top" className="w-auto p-3">
+              <MediaDetails media={media} label={label} />
+            </PopoverContent>
+          </Popover>
+        </>
+      )}
+    </div>
+  );
+}

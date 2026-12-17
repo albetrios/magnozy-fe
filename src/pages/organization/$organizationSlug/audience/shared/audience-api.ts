@@ -1,7 +1,7 @@
 import { API_BASE_PATH } from '@/core/config/constants.ts';
 import { apiClient } from '@/core/http/fetch-client.ts';
 import { parseListTolerant } from '@/lib/parse-list-tolerant.ts';
-import type { ListPage } from '@/shared/api/fetch-list-page.ts';
+import { LIST_PAGE_SIZE, type ListPage } from '@/shared/api/fetch-list-page.ts';
 
 import {
   bulkActionResultSchema,
@@ -25,8 +25,8 @@ import {
 
 const APP_API = `${API_BASE_PATH}/app`;
 
-/** One list page — the most `GET /app/contacts` gives (`limit` 1–100). */
-const PAGE_SIZE = 100;
+/** One list page: the shared 20 every list loads (fix-design-ditto row 9). */
+const PAGE_SIZE = LIST_PAGE_SIZE;
 
 /** A filter body the bulk, delete and export calls take: the list's own flat filters. */
 type ContactFilterBody = Record<string, string>;

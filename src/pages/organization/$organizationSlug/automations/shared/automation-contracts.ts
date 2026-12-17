@@ -62,6 +62,9 @@ export const automationRowWire = wireSchema<ApiAutomationRow>()(
       first_button_title: z.string().nullable(),
       message_count: z.number(),
     }),
+    // The post or reel it listens to (magnozy-be fix-design-ditto BR1); optional until that
+    // release is live everywhere.
+    target_instagram_media_id: z.string().nullable().optional(),
     updated_at: isoDateString,
     created_at: isoDateString,
   }),
@@ -92,6 +95,8 @@ export interface AutomationRow {
   firstButtonTitle: string | null;
   /** The messages in its list, the hello counted; `0` for a draft without any. */
   messageCount: number;
+  /** The post or reel it listens to, for the row's picture; `null` when it is any post. */
+  postId: string | null;
   lastTriggeredAt: string | null;
   updatedAt: string;
   createdAt: string;
@@ -116,6 +121,7 @@ export function toAutomationRow(row: z.output<typeof automationRowWire>): Automa
     firstMessage: row.summary.first_message,
     firstButtonTitle: row.summary.first_button_title,
     messageCount: row.summary.message_count,
+    postId: row.target_instagram_media_id ?? null,
     lastTriggeredAt: row.last_triggered_at,
     updatedAt: row.updated_at,
     createdAt: row.created_at,

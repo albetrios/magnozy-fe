@@ -3,7 +3,7 @@ import { useTranslation } from 'react-i18next';
 
 import { TONE_CLASSES } from '@/shared/app/app-tones.ts';
 import { Spinner } from '@/shared/components/ui/spinner.tsx';
-import { InstagramMark, Zap } from '@/shared/icons/index.ts';
+import { InstagramGlyph, Zap } from '@/shared/icons/index.ts';
 import type { OnboardingGoal } from '@/shared/store/useOnboardingStore/index.ts';
 
 import { asList } from '../../hooks/useOnboardingWizard/index.ts';
@@ -106,7 +106,7 @@ export function FirstAutomationStep({
           </span>
         </div>
         <p className="text-muted-foreground mt-3 flex items-center gap-1.5 text-[0.78125rem]">
-          <InstagramMark aria-hidden className="text-mark-instagram size-3.5" />
+          <InstagramGlyph aria-hidden className="text-mark-instagram size-3.5" />
           {words.length > 0
             ? t(KEYS.first.on, { handle: account, words: words.join(', ') })
             : t(KEYS.first.onAny, { handle: account })}

@@ -90,8 +90,7 @@ function TryIt({ keywords }: { keywords: readonly string[] }) {
           aria-label={t(KEYS.keywords.tryAria)}
           aria-describedby={said ? resultId : undefined}
           data-testid={IDS.tryIt}
-          data-slot="input"
-          className="border-input bg-background min-w-0 flex-1 rounded-lg border px-2.5 py-1.5 text-sm outline-none"
+          className="border-input bg-background min-w-0 flex-1 rounded-sm rounded-es-xs border px-2.5 py-1.5 text-sm outline-none"
         />
       </div>
       {said.trim() ? (
@@ -154,7 +153,7 @@ export function KeywordsSection({
       {anything ? null : (
         <div
           data-slot="card"
-          className="bg-card flex flex-col gap-3 overflow-hidden rounded-2xl border p-3"
+          className="bg-card flex flex-col gap-3 overflow-hidden rounded-lg border p-3"
         >
           <ChipInput
             bare
@@ -188,15 +187,14 @@ export function KeywordsSection({
         </div>
       )}
       {trigger === 'comment' ? (
-        <div data-slot="card" className="bg-card rounded-2xl border px-3 py-3">
-          <SwitchRow
-            label={t(KEYS.where.hide)}
-            help={t(KEYS.where.firstOnly)}
-            checked={hide}
-            onCheckedChange={setHide}
-            testId="builder-hide-comment"
-          />
-        </div>
+        <SwitchRow
+          boxed
+          label={t(KEYS.where.hide)}
+          help={t(KEYS.where.firstOnly)}
+          checked={hide}
+          onCheckedChange={setHide}
+          testId="builder-hide-comment"
+        />
       ) : null}
       {extra}
     </SectionShell>

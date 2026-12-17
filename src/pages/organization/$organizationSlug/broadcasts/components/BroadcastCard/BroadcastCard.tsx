@@ -128,11 +128,11 @@ function SentStats({ broadcast }: { broadcast: Broadcast }) {
     { key: 'tapped', label: t(KEYS.stats.tapped), value: broadcast.numbers.taps },
   ];
   return (
-    <dl className="grid grid-cols-[repeat(3,4rem)] gap-1">
+    <dl className="grid grid-cols-[repeat(3,4rem)] gap-x-3 gap-y-0.5">
       {stats.map((stat) => (
         <div key={stat.key} className="flex flex-col-reverse">
           <dt className="text-caption text-muted-foreground">{stat.label}</dt>
-          <dd className="font-mono text-base font-semibold">
+          <dd className="font-heading text-base leading-[1.1] font-extrabold tracking-[-0.02em]">
             {formatNumber(stat.value)}
           </dd>
         </div>

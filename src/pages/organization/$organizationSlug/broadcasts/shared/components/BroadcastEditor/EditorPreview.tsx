@@ -81,7 +81,7 @@ export function EditorPreview({
       aria-label={t(KEYS.live)}
       data-testid={BROADCASTS_TEST_IDS.editorPreview}
       className={cn(
-        'from-accent to-background flex flex-col items-center gap-3 overflow-y-auto bg-linear-to-b px-6 pt-10 pb-6',
+        'from-accent to-background flex flex-col items-center gap-3.5 overflow-y-auto bg-linear-to-b px-6 pt-6 pb-6',
         className,
       )}
     >
@@ -89,16 +89,19 @@ export function EditorPreview({
         <span aria-hidden className="bg-success size-1.5 rounded-full" />
         {t(KEYS.live)}
       </span>
-      <span
-        data-slot="pill"
-        className="bg-night text-night-foreground rounded-lg px-3.5 py-1.5 text-[0.8125rem] font-semibold"
-      >
-        {t(KEYS.dm)}
+      {/* The design's one-tab switcher: the dark tab inside a card-coloured frame. */}
+      <span data-slot="card" className="bg-card border-border flex rounded-md border p-1">
+        <span
+          data-slot="pill"
+          className="bg-night text-night-foreground rounded-sm px-3.5 py-1.5 text-[0.8125rem] font-semibold"
+        >
+          {t(KEYS.dm)}
+        </span>
       </span>
       {/* The phone: a night bezel around the screen (status bar, chat head, log, composer). */}
       <div
         data-slot="phone"
-        className="bg-night border-border-strong relative mt-2 flex aspect-[9/19] w-full max-w-75 flex-none flex-col rounded-4xl border p-2 shadow-(--elevation-hard)"
+        className="bg-night border-border-strong relative flex aspect-[9/19] w-full max-w-72.5 flex-none flex-col rounded-4xl border p-2 shadow-(--elevation-hard)"
       >
         {/* The bezel's side buttons: silent switch and volume on the start edge, power on the end. */}
         <span

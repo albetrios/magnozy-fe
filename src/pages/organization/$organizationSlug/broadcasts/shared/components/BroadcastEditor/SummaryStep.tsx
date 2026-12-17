@@ -66,7 +66,7 @@ export function SummaryStep({
     >
       <dl
         data-slot="summary-card"
-        className="border-border bg-card flex flex-col gap-1.5 rounded-2xl border p-3 text-sm"
+        className="border-border bg-card flex flex-col gap-1.75 rounded-lg border-[1.5px] p-3 text-[0.84375rem]"
       >
         {rows.map((row) => (
           <div key={row.key} className="flex gap-3">
@@ -87,13 +87,12 @@ export function SummaryStep({
             <li
               key={note}
               data-slot="summary-note"
-              className="text-foreground bg-muted flex items-start gap-2.5 rounded-xl px-3 py-2 text-[0.8125rem] leading-[1.45]"
+              className="text-foreground bg-muted flex items-start gap-2.5 rounded-lg px-3 py-2 text-[0.8125rem] leading-[1.45]"
             >
               <span
                 aria-hidden
-                data-slot="pill"
                 className={cn(
-                  'flex size-6 flex-none items-center justify-center rounded-full',
+                  'flex size-7 flex-none items-center justify-center rounded-md',
                   look.disc,
                 )}
               >

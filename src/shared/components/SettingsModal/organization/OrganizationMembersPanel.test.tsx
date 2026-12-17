@@ -1,6 +1,6 @@
 import { fireEvent, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { axe } from 'vitest-axe';
 
 import type { OrganizationPermission } from '@/core/rbac/policies.ts';
@@ -194,6 +194,10 @@ beforeEach(() => {
 });
 
 describe('OrganizationMembersPanel — states', () => {
+  afterEach(() => {
+    vi.unstubAllGlobals();
+  });
+
   it('shows a skeleton while the list loads, and nothing else', () => {
     useMembersMock.mockReturnValue(
       listResult({ rows: [], isPending: true, isSuccess: false }),
@@ -217,7 +221,8 @@ describe('OrganizationMembersPanel — states', () => {
     expect(screen.queryByTestId('members-list')).not.toBeInTheDocument();
   });
 
-  it('loads the next page when Show more is clicked', async () => {
+  it('loads the next page from the Load more button where the scroll cannot be watched when Show more is clicked', async () => {
+    vi.stubGlobal('IntersectionObserver', undefined);
     const fetchNextPage = vi.fn();
     useMembersMock.mockReturnValue(listResult({ hasNextPage: true, fetchNextPage }));
     const user = userEvent.setup();

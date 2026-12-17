@@ -35,7 +35,7 @@ export function StageHeader({
     <span
       aria-hidden
       className={cn(
-        'flex size-13 flex-none -rotate-6 items-center justify-center rounded-2xl [&_svg]:size-6',
+        'flex size-13 flex-none -rotate-6 items-center justify-center rounded-lg [&_svg]:size-6',
         tint,
         layout === 'center' && 'mx-auto',
       )}

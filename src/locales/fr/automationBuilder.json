@@ -254,9 +254,11 @@
     "note": "The next message only goes out once they follow you."
   },
   "collect": {
-    "title": "Ask for their email or phone",
     "email": "Ask for their email",
     "phone": "Ask for their phone number",
+    "emailLabel": "Question e-mail",
+    "phoneLabel": "Question téléphone",
+    "tip": "La personne répond avant l’envoi du message, et la réponse est enregistrée sur le contact.",
     "help": "One wording is picked each time. They answer in the chat before your messages go out, and the answer is saved to the contact.",
     "placeholder": "Add another way to ask, press Enter",
     "order": "Email is asked first, then phone.",
@@ -433,5 +435,26 @@
     "message": "Write this message with AI",
     "tags": "Suggest tags with AI",
     "writing": "Writing…"
+  },
+  "picker": {
+    "selected": "Sélectionné",
+    "all": "Toutes les publications et reels · les plus récents d'abord",
+    "allStories": "Stories en cours · les plus récentes d'abord",
+    "pickStory": "Choisir la story",
+    "story": "Story {{n}}",
+    "unloaded": "Publication choisie",
+    "loading": "Chargement de la suite",
+    "empty": "Aucune publication ni reel pour l'instant.",
+    "emptyStories": "Aucune story en cours. Les stories s'affichent ici pendant 24 heures.",
+    "retry": "Impossible de charger les publications. Réessayer",
+    "view": "Voir sur Instagram",
+    "details": "Détails de {{label}}",
+    "likes_one": "{{count}} j'aime",
+    "likes_many": "{{count}} j'aime",
+    "likes_other": "{{count}} j'aime",
+    "comments_one": "{{count}} commentaire",
+    "comments_many": "{{count}} commentaires",
+    "comments_other": "{{count}} commentaires",
+    "noCaption": "Aucune légende"
   }
 }

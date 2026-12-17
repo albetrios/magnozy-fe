@@ -4,7 +4,7 @@ import { z } from 'zod';
 const { getMock } = vi.hoisted(() => ({ getMock: vi.fn() }));
 vi.mock('@/core/http/fetch-client.ts', () => ({ apiClient: { get: getMock } }));
 
-import { fetchListPage } from './fetch-list-page.ts';
+import { fetchListPage, LIST_PAGE_SIZE } from './fetch-list-page.ts';
 
 const row = z.object({ id: z.string() });
 
@@ -27,7 +27,7 @@ describe('fetchListPage', () => {
       hasMore: true,
     });
     expect(getMock).toHaveBeenCalledTimes(1);
-    expect(getMock.mock.calls[0]?.[0]).toContain('limit=25');
+    expect(getMock.mock.calls[0]?.[0]).toContain(`limit=${LIST_PAGE_SIZE}`);
     expect(getMock.mock.calls[0]?.[0]).not.toContain('after=');
   });
 

@@ -9,7 +9,6 @@ import { BUILDER_KEYS as KEYS, BUILDER_NS } from '../../edit.constants.ts';
 import { BUILDER_LIMITS, type BuilderValues } from '../../edit.contracts.ts';
 import { useBuilderField } from '../../hooks/useBuilderField/index.ts';
 import { AiButton } from '../AiButton/index.ts';
-import { Field } from '../Field/index.ts';
 import { type SectionHover, SectionShell } from '../SectionShell/index.ts';
 
 /**
@@ -32,20 +31,15 @@ export function FollowSection({ onHover }: { onHover?: SectionHover }) {
     <SectionShell
       step="follow"
       title={t(KEYS.follow.title)}
-      help={on ? t(KEYS.follow.note) : undefined}
+      hint={t(KEYS.follow.note)}
       action={toggle}
+      on={on}
       onHover={onHover}
     >
       {on ? (
         <>
-          <div className="flex items-start gap-2">
-            <Textarea
-              {...register('followText')}
-              aria-label={t(KEYS.follow.title)}
-              maxLength={BUILDER_LIMITS.buttonText}
-              placeholder={t(KEYS.follow.placeholder)}
-              data-testid="builder-follow-text"
-            />
+          {/* The AI button sits above the request, at the row's end, as in the prototype. */}
+          <div className="flex justify-end">
             <AiButton
               target="follow"
               onSuggest={(lines) => {
@@ -53,27 +47,30 @@ export function FollowSection({ onHover }: { onHover?: SectionHover }) {
               }}
             />
           </div>
-          <div className="grid gap-3 sm:grid-cols-2">
-            <Field label={t(KEYS.follow.visit)}>
-              {(id) => (
-                <Input
-                  id={id}
-                  {...register('followVisit')}
-                  maxLength={BUILDER_LIMITS.buttonTitle}
-                  data-testid="builder-follow-visit"
-                />
-              )}
-            </Field>
-            <Field label={t(KEYS.follow.confirm)}>
-              {(id) => (
-                <Input
-                  id={id}
-                  {...register('followConfirm')}
-                  maxLength={BUILDER_LIMITS.buttonTitle}
-                  data-testid="builder-follow-confirm"
-                />
-              )}
-            </Field>
+          <Textarea
+            {...register('followText')}
+            aria-label={t(KEYS.follow.title)}
+            maxLength={BUILDER_LIMITS.buttonText}
+            placeholder={t(KEYS.follow.placeholder)}
+            data-testid="builder-follow-text"
+          />
+          <div className="flex flex-wrap gap-2">
+            <Input
+              {...register('followVisit')}
+              aria-label={t(KEYS.follow.visit)}
+              placeholder={t(KEYS.follow.visit)}
+              maxLength={BUILDER_LIMITS.buttonTitle}
+              className="min-w-0 flex-[1_1_8rem] font-semibold"
+              data-testid="builder-follow-visit"
+            />
+            <Input
+              {...register('followConfirm')}
+              aria-label={t(KEYS.follow.confirm)}
+              placeholder={t(KEYS.follow.confirm)}
+              maxLength={BUILDER_LIMITS.buttonTitle}
+              className="min-w-0 flex-[1_1_8rem] font-semibold"
+              data-testid="builder-follow-confirm"
+            />
           </div>
         </>
       ) : null}

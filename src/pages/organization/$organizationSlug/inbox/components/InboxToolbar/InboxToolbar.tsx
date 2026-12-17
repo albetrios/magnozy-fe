@@ -191,7 +191,7 @@ export function InboxToolbar({
           placeholder={t(INBOX_KEYS.toolbar.searchPlaceholder)}
           aria-label={t(INBOX_KEYS.toolbar.searchLabel)}
           data-testid={INBOX_TEST_IDS.search}
-          className="min-h-11 rounded-xl ps-9 pe-9 max-md:min-h-12 max-md:rounded-2xl [&::-webkit-search-cancel-button]:appearance-none"
+          className="min-h-11 rounded-md ps-9 pe-9 max-md:min-h-12 [&::-webkit-search-cancel-button]:appearance-none"
         />
         {draft ? (
           <Button

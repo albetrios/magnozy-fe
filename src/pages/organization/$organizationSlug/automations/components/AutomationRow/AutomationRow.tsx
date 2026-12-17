@@ -36,7 +36,7 @@ import {
   automationSummaryOf,
 } from '../../shared/automation-summary.ts';
 import { StatusPill } from '../../shared/components/StatusPill/index.ts';
-import { triggerLook } from '../../shared/trigger-catalog.ts';
+import { TRIGGER_META, triggerLook } from '../../shared/trigger-catalog.ts';
 
 /**
  * Rise delays, 40ms apart (automations.md › Motion, H:6967) — literal classes so Tailwind
@@ -70,6 +70,8 @@ export interface AutomationRowProps {
   onToggle: () => void;
   onDuplicate: () => void;
   onDelete: () => void;
+  /** The picture of the post it listens to, when known; the way-to-start icon otherwise. */
+  picture?: string | null;
 }
 
 /** Pure: the sign a gained-followers count prints with (`+` when above zero). */
@@ -90,6 +92,7 @@ export function AutomationRow({
   onToggle,
   onDuplicate,
   onDelete,
+  picture = null,
 }: AutomationRowProps) {
   const { t } = useTranslation(AUTOMATIONS_NS);
   const { formatNumber } = useLocaleFormat();
@@ -123,7 +126,7 @@ export function AutomationRow({
       data-testid={IDS.row(row.id)}
       data-status={status}
       className={cn(
-        'group/row bg-card text-foreground relative grid min-h-18 items-center gap-x-4.5 rounded-2xl border px-4 py-3 transition-[border-color,box-shadow] duration-150',
+        'group/row bg-card text-foreground relative grid min-h-18 items-center gap-x-4.5 rounded-xl border px-4 py-3 transition-[border-color,box-shadow] duration-150',
         'grid-cols-[2.75rem_minmax(12.5rem,1fr)_minmax(0,1.25fr)_10rem_6rem_2.5rem] [grid-template-areas:"thumb_name_sum_stats_status_more"]',
         'max-[1180px]:grid-cols-[2.75rem_minmax(10rem,1fr)_minmax(0,1fr)_8.75rem_6rem_2.5rem] max-[1180px]:gap-x-3.5',
         'max-[999px]:grid-cols-[2.75rem_minmax(0,1fr)_auto_2.5rem] max-[999px]:gap-x-3 max-[999px]:gap-y-2.5 max-[999px]:p-3 max-[999px]:[grid-template-areas:"thumb_name_status_more""stats_stats_stats_stats""sum_sum_sum_sum"]',
@@ -139,11 +142,22 @@ export function AutomationRow({
         <span
           aria-hidden
           className={cn(
-            'text-foreground flex size-11 -rotate-3 items-center justify-center rounded-lg',
+            'text-foreground relative flex size-11 -rotate-3 items-center justify-center overflow-hidden rounded-md',
             TONE_CLASSES[tone].bg,
           )}
         >
-          <TriggerIcon className="size-4.5" />
+          {picture ? (
+            <img
+              src={picture}
+              alt=""
+              loading="lazy"
+              referrerPolicy="no-referrer"
+              data-testid={IDS.rowPicture(row.id)}
+              className="absolute inset-0 size-full object-cover"
+            />
+          ) : (
+            <TriggerIcon className="size-4.5" />
+          )}
         </span>
       </div>
 
@@ -225,7 +239,8 @@ export function AutomationRow({
               title={t(KEYS.row.moreTip)}
               data-testid={IDS.rowMenu}
               data-slot="icon-button"
-              className="text-muted-foreground hover:bg-foreground/8 hover:text-foreground data-[state=open]:text-foreground flex size-10 items-center justify-center rounded-lg max-[999px]:opacity-100! [@media(hover:hover)]:opacity-0 [@media(hover:hover)]:group-hover/row:opacity-100 [@media(hover:hover)]:group-has-[:focus-visible]/row:opacity-100 [@media(hover:hover)]:data-[state=open]:opacity-100"
+              // Always shown, as in the prototype's list (`data-fw-amore`).
+              className="text-foreground hover:bg-foreground/8 flex size-10 items-center justify-center rounded-lg"
             >
               <MoreHorizontal className="size-4.5" aria-hidden />
             </button>
@@ -262,7 +277,7 @@ export function AutomationRow({
 
   return (
     <SwipeRow
-      className="rounded-2xl"
+      className="rounded-xl"
       actions={
         <>
           <button
@@ -285,7 +300,7 @@ export function AutomationRow({
             tabIndex={-1}
             onClick={onDelete}
             data-testid={IDS.swipeDelete}
-            className="bg-destructive-tint text-destructive flex w-21 flex-col items-center justify-center gap-1 rounded-e-2xl text-xs font-bold"
+            className="bg-destructive-tint text-destructive flex w-21 flex-col items-center justify-center gap-1 rounded-e-xl text-xs font-bold"
           >
             <Trash aria-hidden className="size-4.5" />
             {t(KEYS.menu.delete)}
@@ -335,7 +350,10 @@ function RowSummary({
   summary: AutomationSummary;
 }) {
   const { t } = useTranslation(AUTOMATIONS_NS);
-  let words = t(KEYS.row.theirWords);
+  // A way to start without keywords (a tag, an ad tap, the fallback) names what starts it.
+  let words = TRIGGER_META[row.triggerType].hasKeywords
+    ? t(KEYS.row.theirWords)
+    : t(KEYS.trigger.caption(row.triggerType));
   if (row.answersAnything) words = t(KEYS.row.anything);
   else if (summary.keywords.length > 0) {
     words = summary.keywords
@@ -358,9 +376,8 @@ function RowSummary({
   return (
     <div className="flex min-w-0 flex-wrap items-center gap-x-2.5 gap-y-1.5 [grid-area:sum] min-[1000px]:flex-nowrap">
       <span
-        data-slot="pill"
         className={cn(
-          'border-foreground/15 min-w-0 shrink truncate rounded-full border px-3 py-1 text-[0.84375rem] font-semibold',
+          'border-foreground/15 min-w-0 shrink truncate rounded-md rounded-es-xs border px-3 py-1 text-[0.84375rem] font-semibold',
           TONE_CLASSES[tone].bg,
           'text-foreground',
         )}

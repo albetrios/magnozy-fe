@@ -2,6 +2,7 @@ import { useRef, useState } from 'react';
 import { FormProvider, useForm, useWatch } from 'react-hook-form';
 import { useTranslation } from 'react-i18next';
 
+import { cn } from '@/lib/utils.ts';
 import {
   BottomSheet,
   BottomSheetContent,
@@ -60,6 +61,8 @@ export interface BuilderSheetProps {
   onClose: () => void;
   onSaved: (detail: AutomationDetail, created: boolean) => void;
   onDiscardCopy: () => void;
+  /** Extra classes on the form — `CONTENT_FADE_IN_CLASS` when it replaced the loading sheet. */
+  bodyClassName?: string;
 }
 
 /**
@@ -138,7 +141,7 @@ export function BuilderSheet(props: BuilderSheetProps) {
               sheet (header off the top, a blank band under the footer). */}
           <BottomSheetTitle className="sr-only">{t(KEYS.aria)}</BottomSheetTitle>
           <form
-            className="flex min-h-0 flex-1 flex-col"
+            className={cn('flex min-h-0 flex-1 flex-col', props.bodyClassName)}
             onSubmit={form.handleSubmit((submitted) => void save(submitted))}
           >
             <BuilderWorkspace
@@ -149,7 +152,7 @@ export function BuilderSheet(props: BuilderSheetProps) {
               dryRun={view.dryRun}
               focus={view.focus}
               header={
-                <div className="flex-none px-4 pt-3 md:px-6">
+                <div className="border-border flex-none border-b px-4 pt-3 pb-3 md:px-6 md:pt-1">
                   <BuilderHeader
                     status={status}
                     degraded={detail?.status === 'live' && detail.health === 'degraded'}
@@ -168,8 +171,7 @@ export function BuilderSheet(props: BuilderSheetProps) {
                   />
                   {canWrite ? null : <ViewerBanner />}
                   {/* The prototype hides its step rail (`[data-fw-steps]{display:none}`): the
-                      header ends at a rule, the timeline is the navigation. */}
-                  <div className="border-border mt-4 border-b md:mt-5" />
+                      header ends at a full-width rule, the timeline is the navigation. */}
                 </div>
               }
               footer={

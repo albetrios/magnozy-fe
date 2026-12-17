@@ -254,9 +254,11 @@
     "note": "The next message only goes out once they follow you."
   },
   "collect": {
-    "title": "Ask for their email or phone",
     "email": "Ask for their email",
     "phone": "Ask for their phone number",
+    "emailLabel": "メールの質問",
+    "phoneLabel": "電話番号の質問",
+    "tip": "メッセージが送られる前に答えてもらい、答えは連絡先に保存されます。",
     "help": "One wording is picked each time. They answer in the chat before your messages go out, and the answer is saved to the contact.",
     "placeholder": "Add another way to ask, press Enter",
     "order": "Email is asked first, then phone.",
@@ -433,5 +435,22 @@
     "message": "Write this message with AI",
     "tags": "Suggest tags with AI",
     "writing": "Writing…"
+  },
+  "picker": {
+    "selected": "選択中",
+    "all": "すべての投稿とリール · 新しい順",
+    "allStories": "公開中のストーリーズ · 新しい順",
+    "pickStory": "ストーリーズを選択",
+    "story": "ストーリーズ {{n}}",
+    "unloaded": "選択した投稿",
+    "loading": "さらに読み込み中",
+    "empty": "まだ投稿やリールはありません。",
+    "emptyStories": "公開中のストーリーズはありません。ストーリーズはここに24時間表示されます。",
+    "retry": "投稿を読み込めませんでした。再試行",
+    "view": "Instagramで見る",
+    "details": "{{label}}の詳細",
+    "likes_other": "いいね！{{count}}件",
+    "comments_other": "コメント{{count}}件",
+    "noCaption": "キャプションなし"
   }
 }

@@ -59,4 +59,24 @@ describe('PhoneScreen chrome', () => {
     expect(screen.getByText('Commented on your post')).toBeInTheDocument();
     expect(screen.getByText('Message…')).toBeInTheDocument();
   });
+
+  it.each(['hello', 'messages', 'tags'] as const)(
+    'marks the %s part of the DM thread while that section is in view',
+    async (step) => {
+      const { container } = renderWithProviders(
+        <PhoneScreen
+          screen="dm"
+          kind="post"
+          values={{ ...testValues('comment', { helloOn: true }), tags: ['vip'] }}
+          handle="studio"
+          stage={null}
+          focus={step}
+        />,
+      );
+      await screen.findByText('Active now');
+      const marked = container.querySelectorAll('[data-current]');
+      expect(marked.length).toBeGreaterThan(0);
+      for (const part of marked) expect(part).toHaveAttribute('data-part', step);
+    },
+  );
 });

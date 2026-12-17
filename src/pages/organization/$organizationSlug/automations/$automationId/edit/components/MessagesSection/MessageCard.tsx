@@ -67,7 +67,7 @@ export function MessageCard({
     <div
       data-slot="message-card"
       data-testid={`builder-message-${index}`}
-      className="bg-card flex flex-col gap-2 rounded-2xl border p-3"
+      className="bg-card flex flex-col gap-2 rounded-lg border p-3"
     >
       <div className="flex items-center gap-1.5 max-sm:gap-1">
         <span

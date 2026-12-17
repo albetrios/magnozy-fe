@@ -5,7 +5,7 @@ import { TONE_CLASSES } from '@/shared/app/app-tones.ts';
 import { ConnectStages } from '@/shared/channel-connect/ConnectStages.tsx';
 import type { ConnectFlow } from '@/shared/channel-connect/useConnectFlow/index.ts';
 import { Spinner } from '@/shared/components/ui/spinner.tsx';
-import { Check, Clock, Eye, InstagramMark, Lock } from '@/shared/icons/index.ts';
+import { Check, Clock, Eye, InstagramGlyph, Lock } from '@/shared/icons/index.ts';
 import { notify } from '@/shared/notify/index.ts';
 import type { OnboardingConnection } from '@/shared/store/useOnboardingStore/index.ts';
 
@@ -76,7 +76,7 @@ export function ConnectStep({ flow, firstName, onContinue }: ConnectStepProps) {
         data-slot="tile"
         className="bg-card text-mark-instagram border-hard flex size-14.5 flex-none -rotate-6 items-center justify-center rounded-xl border-[1.5px] [&_svg]:size-7.5"
       >
-        <InstagramMark />
+        <InstagramGlyph />
       </span>
       <h1
         id="onboarding-step-heading"
@@ -138,9 +138,10 @@ export function ConnectStep({ flow, firstName, onContinue }: ConnectStepProps) {
           ) : (
             <span
               aria-hidden
-              className="bg-background text-mark-instagram flex size-6 items-center justify-center rounded-sm [&_svg]:size-4"
+              data-slot="tile"
+              className="bg-card text-mark-instagram flex size-6 items-center justify-center rounded-xs [&_svg]:size-4"
             >
-              <InstagramMark />
+              <InstagramGlyph />
             </span>
           )}
           <span aria-live="polite">

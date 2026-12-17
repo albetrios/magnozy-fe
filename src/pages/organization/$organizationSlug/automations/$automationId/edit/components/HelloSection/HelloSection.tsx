@@ -2,7 +2,6 @@ import { useState } from 'react';
 import { useFormContext, useWatch } from 'react-hook-form';
 import { useTranslation } from 'react-i18next';
 
-import { Button } from '@/shared/components/ui/button.tsx';
 import { Switch } from '@/shared/components/ui/switch.tsx';
 import { Textarea } from '@/shared/components/ui/textarea.tsx';
 import { Plus } from '@/shared/icons/index.ts';
@@ -71,52 +70,56 @@ export function HelloSection({ onHover }: { onHover?: SectionHover }) {
       step="hello"
       title={t(KEYS.hello.title)}
       action={toggle}
+      on={on}
       onHover={onHover}
     >
       {on ? (
-        <>
-          <div
-            data-slot="card"
-            className="bg-card flex flex-col gap-2 rounded-2xl border p-3"
-          >
+        // One box, as in the prototype (`data-fw-hellobox`): the toolbar, the message, then the
+        // buttons under a divider.
+        <div
+          data-slot="card"
+          className="bg-card flex flex-col overflow-hidden rounded-lg border-[1.5px]"
+        >
+          <div className="px-3 py-2">
             <HelloToolbar
               text={text}
               onText={(next) => setValue('helloText', next, DIRTY)}
             />
-            <Textarea
-              {...register('helloText')}
-              aria-label={t(KEYS.hello.message)}
-              maxLength={BUILDER_LIMITS.buttonText}
-              placeholder={t(KEYS.hello.placeholder)}
-              data-testid="builder-hello-text"
-            />
           </div>
-          <p className="text-muted-foreground font-mono text-[0.6875rem] tracking-[.08em] uppercase">
-            {t(KEYS.hello.buttons)}
-          </p>
-          {buttons.map((button, index) => (
-            <HelloButtonRow
-              key={rowKeys[index]}
-              index={index}
-              button={button}
-              onChange={(next) => change(index, next)}
-              onRemove={buttons.length > 1 ? () => remove(index) : undefined}
-            />
-          ))}
-          {buttons.length < BUILDER_LIMITS.helloButtons ? (
-            <Button
-              type="button"
-              variant="ghost"
-              size="sm"
-              className="self-start"
-              onClick={add}
-              data-testid="builder-hello-add"
-            >
-              <Plus aria-hidden />
-              {t(KEYS.hello.add)}
-            </Button>
-          ) : null}
-        </>
+          <Textarea
+            {...register('helloText')}
+            aria-label={t(KEYS.hello.message)}
+            maxLength={BUILDER_LIMITS.buttonText}
+            placeholder={t(KEYS.hello.placeholder)}
+            data-testid="builder-hello-text"
+            className="rounded-none border-0 bg-transparent px-3 py-2 text-[0.90625rem] leading-normal shadow-none"
+          />
+          <div className="flex flex-col gap-1.75 border-t p-3">
+            <p className="text-muted-foreground font-mono text-[0.65625rem] font-medium tracking-[.08em] uppercase">
+              {t(KEYS.hello.buttons)}
+            </p>
+            {buttons.map((button, index) => (
+              <HelloButtonRow
+                key={rowKeys[index]}
+                index={index}
+                button={button}
+                onChange={(next) => change(index, next)}
+                onRemove={buttons.length > 1 ? () => remove(index) : undefined}
+              />
+            ))}
+            {buttons.length < BUILDER_LIMITS.helloButtons ? (
+              <button
+                type="button"
+                className="hover:border-foreground flex min-h-8 items-center gap-1 self-start rounded-sm border-[1.5px] border-dashed px-3 text-[0.8125rem] font-semibold hover:border-solid"
+                onClick={add}
+                data-testid="builder-hello-add"
+              >
+                <Plus aria-hidden className="size-3.5" />
+                {t(KEYS.hello.add)}
+              </button>
+            ) : null}
+          </div>
+        </div>
       ) : null}
     </SectionShell>
   );

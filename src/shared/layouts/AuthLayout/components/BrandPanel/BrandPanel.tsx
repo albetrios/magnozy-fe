@@ -3,7 +3,7 @@ import { useTranslation } from 'react-i18next';
 
 import { AUTH_KEYS, AUTH_NS } from '@/shared/auth/auth-shell.constants.ts';
 import { PublicLogo } from '@/shared/components/PublicFrame/PublicLogo.tsx';
-import { InstagramMark } from '@/shared/icons/index.ts';
+import { InstagramGlyph } from '@/shared/icons/index.ts';
 
 import { AUTH_LAYOUT_TEST_IDS } from '../../auth-layout.constants.ts';
 import type { BrandTone } from '../BrandCarousel/brand-carousel-model.ts';
@@ -83,7 +83,7 @@ export function BrandPanel({
       {children}
       <div className="auth-brand-trust">
         <span aria-hidden="true" className="auth-brand-glyph">
-          <InstagramMark />
+          <InstagramGlyph />
         </span>
         <span>{t(AUTH_KEYS.brand.trust)}</span>
       </div>

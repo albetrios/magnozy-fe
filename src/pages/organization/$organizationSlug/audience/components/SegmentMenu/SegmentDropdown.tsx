@@ -115,7 +115,7 @@ function SegmentTrigger({
       // Radix's trigger props (open state, handlers) pass through.
       {...props}
       className={cn(
-        'bg-card min-h-11 gap-2 rounded-xl ps-3.5 pe-2.5 text-[0.84375rem] font-semibold max-md:flex-1 max-md:justify-start md:min-w-62 md:justify-start data-[state=open]:[&>svg]:rotate-180',
+        'bg-card min-h-11 gap-2 rounded-xl ps-3.5 pe-2.5 text-[0.84375rem] font-semibold max-md:justify-start md:min-w-62 md:justify-start data-[state=open]:[&>svg]:rotate-180',
         on && [
           TINT[tone],
           'border-foreground rounded-e-none border-[1.5px] border-e-0 font-bold',
@@ -172,7 +172,7 @@ export function SegmentDropdown({
   const label = picked?.name ?? customLabel;
   const hasActions = onSave !== null || onRename !== null || onDelete !== null;
   return (
-    <div className="flex items-center max-md:flex-1 md:min-w-0">
+    <div className="flex items-center md:min-w-0">
       <DropdownMenu>
         <DropdownMenuTrigger asChild>
           <SegmentTrigger

@@ -2,6 +2,7 @@ import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { describe, expect, it, vi } from 'vitest';
 
+import { PlaceholderPrecededContext } from '@/shared/components/LazyOverlay/lazy-surface-context.ts';
 import { Button } from '@/shared/components/ui/button.tsx';
 
 import {
@@ -104,5 +105,20 @@ describe('BottomSheet (launch §3.5)', () => {
     expect(screen.getByRole('dialog', { name: 'New automation' })).toBeInTheDocument();
     await userEvent.keyboard('{Escape}');
     expect(onOpenChange).toHaveBeenCalledWith(false);
+  });
+
+  it('does not slide in again when a loading placeholder already showed it', () => {
+    render(
+      <PlaceholderPrecededContext value>
+        <BottomSheet open>
+          <BottomSheetContent aria-describedby={undefined} data-testid="replayed-sheet">
+            <BottomSheetTitle>Builder</BottomSheetTitle>
+          </BottomSheetContent>
+        </BottomSheet>
+      </PlaceholderPrecededContext>,
+    );
+    expect(screen.getByTestId('replayed-sheet').className).not.toContain(
+      'animate-sheet-slide',
+    );
   });
 });

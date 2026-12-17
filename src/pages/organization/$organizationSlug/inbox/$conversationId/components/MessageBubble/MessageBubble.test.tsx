@@ -46,4 +46,37 @@ describe('MessageBubble', () => {
     await screen.findByText('Hello there');
     expect(screen.queryByTestId('inbox-retry')).not.toBeInTheDocument();
   });
+
+  it('marks the newest seen automation message "Seen"', async () => {
+    renderWithProviders(
+      <MessageBubble
+        message={messageFixture({
+          sender_type: 'automation',
+          automation: { id: 'au_1', name: 'Welcome' },
+          seen_at: '2026-12-12T10:01:00Z',
+        })}
+        isLastSeen
+        onRetry={vi.fn()}
+        retrying={false}
+      />,
+    );
+    expect(await screen.findByText('Seen')).toBeInTheDocument();
+  });
+
+  it('says where a button tap happened', async () => {
+    renderWithProviders(
+      <MessageBubble
+        message={messageFixture({
+          kind: 'button_tap',
+          text: null,
+          tap: { source: 'button', title: 'Get the checklist' },
+        })}
+        isLastSeen={false}
+        onRetry={vi.fn()}
+        retrying={false}
+      />,
+    );
+    expect(await screen.findByText('Tapped “Get the checklist”')).toBeInTheDocument();
+    expect(screen.getByText('on the message above')).toBeInTheDocument();
+  });
 });

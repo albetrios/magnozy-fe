@@ -108,7 +108,7 @@ function ReachTile({
   );
 }
 
-/** Phone: the email and phone tiles. */
+/** Phone: the email and phone tiles (both mint when shared, prototype `data-fw-audmico`). */
 function ReachTiles({ contact, t }: { contact: Contact; t: TFunction }) {
   return (
     <div className="flex items-center gap-1 md:hidden">
@@ -122,7 +122,7 @@ function ReachTiles({ contact, t }: { contact: Contact; t: TFunction }) {
         shared={Boolean(contact.phone)}
         label={t(contact.phone ? CELLS.phoneShared : CELLS.phoneNotShared)}
         icon={Phone}
-        tone="bg-tone-sky text-tone-sky-foreground"
+        tone="bg-tone-mint text-tone-mint-foreground"
       />
     </div>
   );
@@ -143,20 +143,25 @@ export function InfoCell({ contact, t }: { contact: Contact; t: TFunction }) {
 /** Email and phone, one line each, or "Not shared". */
 function InfoLines({ contact, t }: { contact: Contact; t: TFunction }) {
   if (!(contact.email || contact.phone)) return <Faint text={t(CELLS.notShared)} />;
+  // Prototype `data-fw-reach`: both lines whenever one is shared, the missing one "Not shared".
+  const lines = [
+    { key: 'email', icon: Mail, value: contact.email },
+    { key: 'phone', icon: Phone, value: contact.phone },
+  ];
   return (
-    <div className="text-caption flex min-w-0 flex-col">
-      {contact.email ? (
-        <span className="flex items-center gap-1.5 truncate">
-          <Mail aria-hidden className="size-3.5 flex-none" />
-          <span className="truncate">{contact.email}</span>
+    <div className="text-body flex min-w-0 flex-col gap-0.75">
+      {lines.map(({ key, icon: Icon, value }) => (
+        <span
+          key={key}
+          className={cn(
+            'flex min-w-0 items-center gap-1.75',
+            !value && 'text-muted-foreground',
+          )}
+        >
+          <Icon aria-hidden className="text-muted-foreground size-3.25 flex-none" />
+          <span className="truncate">{value ?? t(CELLS.notShared)}</span>
         </span>
-      ) : null}
-      {contact.phone ? (
-        <span className="flex items-center gap-1.5 truncate">
-          <Phone aria-hidden className="size-3.5 flex-none" />
-          <span className="truncate">{contact.phone}</span>
-        </span>
-      ) : null}
+      ))}
     </div>
   );
 }

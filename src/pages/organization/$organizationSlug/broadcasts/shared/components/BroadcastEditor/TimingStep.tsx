@@ -1,6 +1,7 @@
 import { useTranslation } from 'react-i18next';
 
-import { Input } from '@/shared/components/ui/input.tsx';
+import { OptionSelect } from '@/shared/components/OptionSelect/index.ts';
+import { DatePicker, TimePicker } from '@/shared/components/Picker/index.ts';
 import { Label } from '@/shared/components/ui/label.tsx';
 import { Calendar, Clock, Send } from '@/shared/icons/index.ts';
 
@@ -17,7 +18,6 @@ import {
 } from '../../broadcast-editor-model.ts';
 import { ChoiceCards } from './ChoiceCards.tsx';
 import { EditorStep, EditorStepError } from './EditorStep.tsx';
-import { SELECT_CLASS } from './MessageCard.tsx';
 
 const KEYS = BROADCASTS_KEYS.editor.timing;
 
@@ -85,25 +85,29 @@ export function TimingStep({
         <div className="grid grid-cols-2 gap-3">
           <div className="flex min-w-0 flex-col gap-1.5">
             <Label htmlFor="broadcast-date">{t(KEYS.date)}</Label>
-            <Input
+            <DatePicker
               id="broadcast-date"
-              type="date"
+              value={values.date || null}
               min={today}
-              value={values.date}
-              onChange={(event) => onChange({ date: event.target.value })}
-              data-testid={BROADCASTS_TEST_IDS.date}
-              className="min-h-11 w-full rounded-xl"
+              today={today}
+              future={365}
+              size="md"
+              label={t(KEYS.date)}
+              onChange={(date) => onChange({ date: date ?? '' })}
+              testId={BROADCASTS_TEST_IDS.date}
             />
           </div>
           <div className="flex min-w-0 flex-col gap-1.5">
             <Label htmlFor="broadcast-time">{t(KEYS.time)}</Label>
-            <Input
+            <TimePicker
               id="broadcast-time"
-              type="time"
-              value={values.time}
-              onChange={(event) => onChange({ time: event.target.value })}
-              data-testid={BROADCASTS_TEST_IDS.time}
-              className="min-h-11 w-full rounded-xl"
+              value={values.time || null}
+              from="00:00"
+              to="23:45"
+              step={15}
+              label={t(KEYS.time)}
+              onChange={(time) => onChange({ time })}
+              testId={BROADCASTS_TEST_IDS.time}
             />
           </div>
         </div>
@@ -111,20 +115,17 @@ export function TimingStep({
       {values.timing === 'open' ? (
         <div className="flex flex-col gap-1.5">
           <Label htmlFor="broadcast-days">{t(KEYS.days)}</Label>
-          <select
+          <OptionSelect
             id="broadcast-days"
-            value={values.days}
-            onChange={(event) => onChange({ days: Number(event.target.value) })}
-            data-testid={BROADCASTS_TEST_IDS.days}
-            data-slot="select"
-            className={`${SELECT_CLASS} w-fit`}
-          >
-            {OPEN_WAIT_DAYS.map((days) => (
-              <option key={days} value={days}>
-                {t(KEYS.day, { count: days })}
-              </option>
-            ))}
-          </select>
+            value={String(values.days)}
+            options={OPEN_WAIT_DAYS.map((days) => ({
+              value: String(days),
+              label: t(KEYS.day, { count: days }),
+            }))}
+            onChange={(days) => onChange({ days: Number(days) })}
+            testId={BROADCASTS_TEST_IDS.days}
+            className="w-fit min-w-40"
+          />
         </div>
       ) : null}
       {/* The design puts the step's error under the date and time. */}

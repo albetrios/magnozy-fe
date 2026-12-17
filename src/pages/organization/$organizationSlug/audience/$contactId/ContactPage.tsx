@@ -2,6 +2,7 @@ import { useParams, useRouter } from '@tanstack/react-router';
 import { useEffect, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
+import { cn } from '@/lib/utils.ts';
 import { PanelSkeleton } from '@/shared/components/PanelSkeleton/index.ts';
 import {
   ResponsiveDrawer,
@@ -16,6 +17,10 @@ import { Switch } from '@/shared/components/ui/switch.tsx';
 import { isNotFound } from '@/shared/errors/HttpError.ts';
 import { useCan } from '@/shared/hooks/useCan/index.ts';
 import { useChannelAccounts } from '@/shared/hooks/useChannelAccounts/index.ts';
+import {
+  CONTENT_FADE_IN_CLASS,
+  useShowAfter,
+} from '@/shared/hooks/useShowAfter/index.ts';
 import { Lock } from '@/shared/icons/index.ts';
 import { notify } from '@/shared/notify/index.ts';
 
@@ -183,7 +188,11 @@ export function ContactPage() {
   }, [missing, params.organizationSlug, router, search, t]);
 
   const handle = contact ? handleOf(contact) : '';
-  let body = <PanelSkeleton />;
+  // A fast load never draws the skeleton; a slow one draws it after 200ms, and the contact
+  // then fades in where it stood (the drawer itself never re-opens).
+  const showSkeleton = useShowAfter();
+  const [waitedForContact] = useState(() => contact === undefined);
+  let body = showSkeleton ? <PanelSkeleton /> : null;
   if (contact) body = <ContactBody contact={contact} onClose={close} />;
   else if (query.isError && !missing) {
     body = (
@@ -213,7 +222,7 @@ export function ContactPage() {
           event.preventDefault();
           if (event.currentTarget instanceof HTMLElement) event.currentTarget.focus();
         }}
-        className="sm:max-w-115 md:inset-y-4 md:end-4 md:h-auto md:w-[calc(100%-2rem)] md:rounded-3xl md:border"
+        className="sm:max-w-115 md:inset-y-4 md:end-4 md:h-auto md:w-[calc(100%-2rem)] md:overflow-hidden md:rounded-3xl md:border"
       >
         {/* A hairline under the header on both frames (prototype `data-fw-dethead`). */}
         <ResponsiveDrawerHeader className="border-border border-b">
@@ -225,7 +234,15 @@ export function ContactPage() {
             </ResponsiveDrawerTitle>
           )}
         </ResponsiveDrawerHeader>
-        <ResponsiveDrawerBody className="pb-6 max-md:pt-4">{body}</ResponsiveDrawerBody>
+        <ResponsiveDrawerBody
+          className={cn(
+            // The prototype's paper body (`data-fw-cdbody`) under white section cards.
+            'bg-background p-4 pb-6',
+            contact && waitedForContact && CONTENT_FADE_IN_CLASS,
+          )}
+        >
+          {body}
+        </ResponsiveDrawerBody>
       </ResponsiveDrawerContent>
     </ResponsiveDrawer>
   );

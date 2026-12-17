@@ -93,6 +93,7 @@ export const INBOX_KEYS = {
     removed: 'message.removed',
     edited: 'message.edited',
     tapped: 'message.tapped',
+    tappedWhere: 'message.tappedWhere',
     media: 'message.media',
     audio: 'message.audio',
     file: 'message.file',

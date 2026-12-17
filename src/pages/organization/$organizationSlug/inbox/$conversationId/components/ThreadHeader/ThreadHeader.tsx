@@ -81,7 +81,8 @@ export function ThreadHeader({
     <div className="border-border flex min-h-16 flex-none items-center gap-3 border-b px-4 py-3 max-md:gap-2 max-md:p-2">
       <Button
         type="button"
-        variant="outline"
+        // Prototype phone back (`data-fw-ibback`): a bare 44px chevron, no border.
+        variant="ghost"
         size="icon-lg"
         aria-label={t(INBOX_KEYS.thread.back)}
         data-testid={INBOX_TEST_IDS.back}

@@ -138,6 +138,7 @@ export const AUTOMATIONS_KEYS = {
   list: {
     loading: 'list.loading',
     error: 'list.error',
+    loadMore: 'list.loadMore',
     noAccountTitle: 'list.noAccount.title',
     noAccountBody: 'list.noAccount.body',
     noAccountAdminBody: 'list.noAccount.adminBody',
@@ -186,7 +187,9 @@ export const AUTOMATIONS_TEST_IDS = {
   healthFilter: 'automations-health-filter',
   sort: 'automations-sort',
   list: 'automations-list',
+  loadMore: 'automations-load-more',
   row: (id: string) => `automations-row-${id}`,
+  rowPicture: (id: string) => `automations-row-picture-${id}`,
   rowMenu: 'automations-row-menu',
   rowToggle: 'automations-row-toggle',
   rowDuplicate: 'automations-row-duplicate',

@@ -266,15 +266,17 @@ function MetaCheckLine({
   return (
     <output
       aria-live="polite"
-      className="text-muted-foreground mt-2.5 flex flex-wrap items-center gap-1.5 text-[0.8125rem] leading-snug"
+      className="text-muted-foreground mt-2.5 flex flex-wrap items-center gap-x-3 gap-y-1 text-[0.8125rem] leading-snug"
       data-testid="connected-meta-check"
     >
-      <Icon className="size-3.5" aria-hidden />
-      {line}
+      <span className="inline-flex min-w-0 items-center gap-1.5">
+        <Icon className="size-3.5 flex-none" aria-hidden />
+        {line}
+      </span>
       {isFetching ? null : (
         <Button
           variant="link"
-          className="h-8 px-1 text-[0.8125rem] font-semibold"
+          className="text-link hover:text-link-hover h-8 px-0.5 text-[0.8125rem] font-semibold underline decoration-[1.5px] underline-offset-3 hover:decoration-2"
           onClick={onRefresh}
           data-testid="connected-meta-refresh"
         >
@@ -398,15 +400,22 @@ function BusinessBlock({
   );
 }
 
-/** The avatar: initials on the account's tone with the Instagram badge (md: 18px badge). */
+/**
+ * The avatar: initials on the account's tone with the Instagram badge — the design's
+ * `fwAcctAv` (40px, upright, 16px initials) with an 18px badge 3px past its corner.
+ */
 function AccountAvatar({ name, index }: { name: string; index: number }) {
   return (
     <span className="relative shrink-0">
-      <SettingsTile index={index} initials={handleInitials(name)} />
+      <SettingsTile
+        index={index}
+        initials={handleInitials(name)}
+        className="size-10 rotate-0 text-base"
+      />
       <span
         aria-hidden="true"
         data-slot="pill"
-        className="bg-card absolute -end-1 -bottom-1 inline-flex size-4.5 items-center justify-center rounded-full border"
+        className="bg-card absolute -end-0.75 -bottom-0.75 inline-flex size-4.5 items-center justify-center rounded-full"
       >
         <InstagramGlyph className="size-3" />
       </span>

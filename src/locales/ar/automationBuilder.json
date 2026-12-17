@@ -254,9 +254,11 @@
     "note": "The next message only goes out once they follow you."
   },
   "collect": {
-    "title": "Ask for their email or phone",
     "email": "Ask for their email",
     "phone": "Ask for their phone number",
+    "emailLabel": "سؤال البريد الإلكتروني",
+    "phoneLabel": "سؤال رقم الهاتف",
+    "tip": "يجيبون قبل إرسال الرسالة، ويُحفظ الجواب في جهة الاتصال.",
     "help": "One wording is picked each time. They answer in the chat before your messages go out, and the answer is saved to the contact.",
     "placeholder": "Add another way to ask, press Enter",
     "order": "Email is asked first, then phone.",
@@ -433,5 +435,32 @@
     "message": "Write this message with AI",
     "tags": "Suggest tags with AI",
     "writing": "Writing…"
+  },
+  "picker": {
+    "selected": "المحدد",
+    "all": "كل المنشورات والريلز · الأحدث أولًا",
+    "allStories": "القصص الحالية · الأحدث أولًا",
+    "pickStory": "اختر القصة",
+    "story": "القصة {{n}}",
+    "unloaded": "المنشور المختار",
+    "loading": "جارٍ تحميل المزيد",
+    "empty": "لا توجد منشورات أو ريلز بعد.",
+    "emptyStories": "لا توجد قصص حالية الآن. تظهر القصص هنا لمدة 24 ساعة.",
+    "retry": "تعذّر تحميل المنشورات. أعد المحاولة",
+    "view": "عرض على Instagram",
+    "details": "تفاصيل {{label}}",
+    "likes_zero": "{{count}} إعجاب",
+    "likes_one": "{{count}} إعجاب",
+    "likes_two": "{{count}} إعجاب",
+    "likes_few": "{{count}} إعجاب",
+    "likes_many": "{{count}} إعجاب",
+    "likes_other": "{{count}} إعجاب",
+    "comments_zero": "{{count}} تعليقات",
+    "comments_one": "{{count}} تعليق",
+    "comments_two": "{{count}} تعليقات",
+    "comments_few": "{{count}} تعليقات",
+    "comments_many": "{{count}} تعليقات",
+    "comments_other": "{{count}} تعليقات",
+    "noCaption": "لا يوجد وصف"
   }
 }

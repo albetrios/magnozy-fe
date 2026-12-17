@@ -87,10 +87,10 @@ export function AudienceToolbar({
       data-testid={AUDIENCE_TEST_IDS.toolbar}
       className={cn('flex flex-wrap items-center gap-2 pt-4 pb-3', className)}
     >
-      {/* On a phone the segment takes the row's slack and keeps its full name: when it no longer
-          fits beside the tools, Export and ⋯ wrap to the next row, right-aligned (prototype
-          [data-fw-audright]). */}
-      <div className="flex max-md:flex-1 md:min-w-0">{segment}</div>
+      {/* On a phone the segment sizes to its name, the filter beside it (prototype
+          `data-fw-audbar`): when it no longer fits beside the tools, Export and ⋯ wrap to the
+          next row, right-aligned (prototype [data-fw-audright]). */}
+      <div className="flex md:min-w-0">{segment}</div>
       {/* A tag from the URL (a contact's tag chip) shows as its own clearable filter. */}
       {search.tag ? (
         <TagMenu tag={search.tag} tags={tags} onChange={(tag) => onChange({ tag })} />
@@ -112,7 +112,7 @@ export function AudienceToolbar({
           aria-label={t(AUDIENCE_KEYS.toolbar.search)}
           title={t(AUDIENCE_KEYS.toolbar.searchHint)}
           data-testid={AUDIENCE_TEST_IDS.search}
-          className="min-h-11 rounded-xl ps-9 pe-9"
+          className="min-h-11 rounded-md ps-9 pe-9"
         />
         {draft ? (
           <Button

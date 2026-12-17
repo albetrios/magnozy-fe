@@ -206,6 +206,7 @@
   "list": {
     "loading": "Loading automations",
     "error": "Couldn't load automations.",
+    "loadMore": "Load more",
     "noAccount": {
       "title": "This workspace is still being set up",
       "body": "Automations start replying once an admin connects an account.",

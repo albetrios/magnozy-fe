@@ -197,7 +197,10 @@ export function SettingsTag({
   /** A tone class pair from {@link SETTINGS_TILE_TONES}; muted when absent. */
   tone?: string;
   icon?: AppIcon;
-  /** A status dot before the label (connection chips, H:7802). */
+  /**
+   * A status dot before the label: a connection chip (H:7802), drawn as the design's status
+   * chip (`fwStatusChip`: 24px, 12px/700, a hairline border) rather than a small tag.
+   */
   dot?: boolean;
   children: ReactNode;
 }) {
@@ -205,13 +208,16 @@ export function SettingsTag({
     <span
       data-slot="pill"
       className={cn(
-        'inline-flex h-5 items-center gap-1 rounded-full px-2 text-[0.71875rem] font-bold whitespace-nowrap',
+        'inline-flex items-center rounded-full font-bold whitespace-nowrap',
+        dot
+          ? 'border-foreground/16 h-6 gap-1.5 border px-2.5 text-xs'
+          : 'h-5 gap-1 px-2 text-[0.71875rem]',
         tone ?? 'bg-muted text-muted-foreground',
       )}
     >
       {Icon ? <Icon className="size-2.75" aria-hidden /> : null}
       {dot ? (
-        <span aria-hidden="true" className="size-1.5 rounded-full bg-current" />
+        <span aria-hidden="true" className="size-2 rounded-full bg-current" />
       ) : null}
       {children}
     </span>

@@ -332,7 +332,7 @@ export function Composer({ conversation }: { conversation: Conversation }) {
           aria-label={placeholder}
           data-testid={INBOX_TEST_IDS.composer}
           className={cn(
-            'min-h-11.5 flex-1 resize-none rounded-xl text-base md:min-h-20 md:resize-y',
+            'min-h-11.5 flex-1 resize-none rounded-xl text-base md:min-h-15.5 md:resize-y',
             COMPOSER_MAX_HEIGHT_CLASS,
           )}
         />

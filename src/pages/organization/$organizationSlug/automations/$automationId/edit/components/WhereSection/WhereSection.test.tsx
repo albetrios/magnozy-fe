@@ -16,4 +16,16 @@ describe('WhereSection', () => {
     fireEvent.click(await screen.findByTestId('builder-scope-specific'));
     expect(await screen.findByTestId('builder-post-id')).toBeInTheDocument();
   });
+
+  it('asks for the start and end with date-and-time pickers for Between', async () => {
+    renderWithProviders(
+      <BuilderTestForm>
+        <WhereSection />
+      </BuilderTestForm>,
+    );
+    fireEvent.click(await screen.findByTestId('builder-scope-between'));
+    expect(await screen.findByTestId('builder-target-starts-date')).toBeInTheDocument();
+    expect(screen.getByTestId('builder-target-ends-date')).toBeInTheDocument();
+    expect(screen.getByTestId('builder-target-starts-time')).toBeDisabled();
+  });
 });

@@ -79,6 +79,7 @@
     "removed": "Message removed",
     "edited": "Edited",
     "tapped": "Tapped “{{label}}”",
+    "tappedWhere": "on the message above",
     "media": "Photo or video",
     "audio": "Voice message",
     "file": "File",

@@ -65,54 +65,6 @@ export async function updateAutomation(
   return detailOf(res.data);
 }
 
-/** The kind of a post in the post picker. */
-export type MediaKind = 'reel' | 'carousel' | 'photo';
-
-/** One post or reel the post picker offers. */
-export interface PickableMedia {
-  id: string;
-  kind: MediaKind;
-  /** 1-based position, newest first — the tile's "Post 3" / "Reel 5" label. */
-  position: number;
-}
-
-/** How many recent posts and reels the picker shows (the prototype's grid, two rows of 12). */
-const PICKABLE_MEDIA_LIMIT = 24;
-
-const pickableMediaWire = z.object({
-  instagram_media_id: z.string(),
-  kind: z.enum(['post', 'reel', 'ad_post']),
-  media_type: z.enum(['image', 'video', 'carousel_album']).nullable(),
-});
-
-/** Pure: the picker's kind of one post — reels as reels, albums as carousels, else photos. */
-function mediaKindOf(media: z.output<typeof pickableMediaWire>): MediaKind {
-  if (media.kind === 'reel') return 'reel';
-  return media.media_type === 'carousel_album' ? 'carousel' : 'photo';
-}
-
-/**
- * The account's recent posts and reels for "One post" (`GET /app/social/instagram/accounts/
- * {channel_account_id}/media`, newest first, one page); the post's ID can still be pasted under
- * the grid.
- */
-export async function listPickableMedia(
-  channelAccountId: string,
-): Promise<PickableMedia[]> {
-  const res = await api.get('/app/social/instagram/accounts/{channel_account_id}/media', {
-    params: { channel_account_id: channelAccountId },
-    query: { limit: PICKABLE_MEDIA_LIMIT },
-  });
-  return pickableMediaWire
-    .array()
-    .parse(res.data)
-    .map((media, index) => ({
-      id: media.instagram_media_id,
-      kind: mediaKindOf(media),
-      position: index + 1,
-    }));
-}
-
 /** One of the account's tags with how many contacts carry it ("YOUR TAGS"). */
 export interface AccountTag {
   name: string;

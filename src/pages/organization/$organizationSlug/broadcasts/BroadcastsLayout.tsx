@@ -4,9 +4,9 @@ import { useTranslation } from 'react-i18next';
 
 import { atHandle } from '@/shared/api/channel-accounts-contracts.ts';
 import { EmptyState } from '@/shared/components/EmptyState/index.ts';
+import { LoadMoreRow } from '@/shared/components/LoadMoreRow/index.ts';
 import { RetryError } from '@/shared/components/RetryError/index.ts';
 import { SkeletonRows } from '@/shared/components/SkeletonRows/index.ts';
-import { Button } from '@/shared/components/ui/button.tsx';
 import { useCan } from '@/shared/hooks/useCan/index.ts';
 import { useChannelAccounts } from '@/shared/hooks/useChannelAccounts/index.ts';
 import { InstagramGlyph } from '@/shared/icons/index.ts';
@@ -150,19 +150,12 @@ export function BroadcastsLayout() {
             />
           ))}
         </ul>
-        {list.hasNextPage ? (
-          <div className="flex justify-center pt-3">
-            <Button
-              type="button"
-              variant="outline"
-              data-testid={BROADCASTS_TEST_IDS.loadMore}
-              isLoading={list.isFetchingNextPage}
-              onClick={list.fetchNextPage}
-            >
-              {t(BROADCASTS_KEYS.loadMore)}
-            </Button>
-          </div>
-        ) : null}
+        <LoadMoreRow
+          paging={list}
+          label={t(BROADCASTS_KEYS.loadMore)}
+          testId={BROADCASTS_TEST_IDS.loadMore}
+          className="pt-3"
+        />
       </>
     );
   };

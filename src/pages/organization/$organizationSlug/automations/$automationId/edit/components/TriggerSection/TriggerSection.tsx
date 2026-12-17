@@ -60,7 +60,7 @@ export function TriggerSection({ handle, onHover }: TriggerSectionProps) {
       title={t(KEYS.trigger.title)}
       onHover={onHover}
     >
-      <div data-slot="card" className="bg-card flex flex-col rounded-2xl border p-3">
+      <div data-slot="card" className="bg-card flex flex-col rounded-lg border p-3">
         <div className="flex items-center gap-3">
           <span
             aria-hidden

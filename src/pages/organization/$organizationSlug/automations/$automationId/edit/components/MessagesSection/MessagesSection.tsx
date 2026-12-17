@@ -2,7 +2,6 @@ import { useState } from 'react';
 import { useFieldArray, useFormContext } from 'react-hook-form';
 import { useTranslation } from 'react-i18next';
 
-import { Button } from '@/shared/components/ui/button.tsx';
 import { Plus } from '@/shared/icons/index.ts';
 
 import { BUILDER_KEYS as KEYS, BUILDER_NS } from '../../edit.constants.ts';
@@ -95,19 +94,18 @@ export function MessagesSection({ onHover }: { onHover?: SectionHover }) {
         ),
       )}
       {fields.length < BUILDER_LIMITS.messages ? (
-        <Button
+        // The prototype's dashed full-width adder (`data-fw-addmsg`).
+        <button
           type="button"
-          variant="outline"
-          size="sm"
-          className="self-start"
+          className="text-muted-foreground hover:border-foreground hover:text-foreground flex min-h-10 w-full items-center gap-2 rounded-md border-[1.5px] border-dashed px-3 text-start text-[0.84375rem] font-semibold"
           data-testid="builder-message-add"
           onClick={() =>
             append({ kind: 'text', id: messageId(), text: '', links: [], waitMinutes: 0 })
           }
         >
-          <Plus aria-hidden />
+          <Plus aria-hidden className="size-4" />
           {t(KEYS.messages.add, { n: fields.length + 1 })}
-        </Button>
+        </button>
       ) : null}
       {target ? (
         <LinkDialog

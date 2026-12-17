@@ -9,6 +9,7 @@ import {
   BottomSheetHeader,
   BottomSheetTitle,
 } from '@/shared/components/BottomSheet/index.ts';
+import { useEnterAnimationProps } from '@/shared/components/LazyOverlay/index.ts';
 import { Sheet, SheetContent, SheetTitle } from '@/shared/components/ui/sheet.tsx';
 import {
   type OverlayAutoFocusHandlers,
@@ -96,6 +97,8 @@ function ResponsiveDrawerContent({
   // sheet's BottomSheetContent does the same).
   const focusReturn = useOverlayOpenerReturn({ onOpenAutoFocus, onCloseAutoFocus });
   const full = use(ResponsiveDrawerFull);
+  // A lazy drawer whose placeholder already slid in does not slide in again.
+  const enter = useEnterAnimationProps();
   if (frame === 'drawer') {
     return (
       <SheetContent
@@ -107,6 +110,7 @@ function ResponsiveDrawerContent({
           className,
         )}
         {...props}
+        style={{ ...props.style, ...enter.style }}
       >
         {children}
       </SheetContent>

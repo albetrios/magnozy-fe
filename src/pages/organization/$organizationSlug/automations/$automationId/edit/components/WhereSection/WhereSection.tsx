@@ -1,6 +1,7 @@
 import { useFormContext } from 'react-hook-form';
 import { useTranslation } from 'react-i18next';
 
+import { DateTimePicker } from '@/shared/components/Picker/index.ts';
 import { Input } from '@/shared/components/ui/input.tsx';
 import { ArrowRight, Clock, Menu, Target } from '@/shared/icons/index.ts';
 
@@ -34,6 +35,8 @@ export function WhereSection({ onHover }: WhereSectionProps) {
   const { register } = useFormContext<BuilderValues>();
   const [scope, setScope] = useBuilderField('targetScope');
   const [mediaId, setMediaId] = useBuilderField('targetMediaId');
+  const [startsAt, setStartsAt] = useBuilderField('targetStartsAt');
+  const [endsAt, setEndsAt] = useBuilderField('targetEndsAt');
   const tiles: ScopeTile<TargetScope>[] = [
     {
       value: 'any',
@@ -84,15 +87,25 @@ export function WhereSection({ onHover }: WhereSectionProps) {
         </Field>
       ) : null}
       {scope === 'between' ? (
-        <div className="grid gap-3 sm:grid-cols-2">
+        <div className="grid gap-3">
           <Field label={t(KEYS.where.from)}>
             {(id) => (
-              <Input id={id} type="datetime-local" {...register('targetStartsAt')} />
+              <DateTimePicker
+                id={id}
+                value={startsAt}
+                onChange={setStartsAt}
+                testId="builder-target-starts"
+              />
             )}
           </Field>
           <Field label={t(KEYS.where.to)}>
             {(id) => (
-              <Input id={id} type="datetime-local" {...register('targetEndsAt')} />
+              <DateTimePicker
+                id={id}
+                value={endsAt}
+                onChange={setEndsAt}
+                testId="builder-target-ends"
+              />
             )}
           </Field>
         </div>

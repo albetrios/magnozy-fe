@@ -32,41 +32,52 @@ export function PublicReplySection({ onHover }: { onHover?: SectionHover }) {
   return (
     <SectionShell
       step="publicReply"
-
       title={t(KEYS.publicReply.title)}
-      help={on ? t(KEYS.publicReply.random) : undefined}
       action={toggle}
+      on={on}
       onHover={onHover}
     >
       {on ? (
         <>
-          <ChipInput
-            value={replies}
-            onChange={setReplies}
-            label={t(KEYS.publicReply.title)}
-            placeholder={t(KEYS.publicReply.placeholder)}
-            removeLabel={() => t(KEYS.publicReply.remove)}
-            max={BUILDER_LIMITS.publicReplies}
-            maxLength={BUILDER_LIMITS.publicReply}
-            onDuplicate={() => notify.info(t(KEYS.toast.duplicateWord))}
-            testId="builder-public-replies"
-            enterHint={t(KEYS.keywords.enter)}
-            trailing={
-              <AiButton
-                target="replies"
-                onSuggest={(lines) =>
-                  setReplies(mergeChips(replies, lines, BUILDER_LIMITS.publicReplies))
-                }
-              />
-            }
-          />
+          <div
+            data-slot="card"
+            className="bg-card focus-within:border-primary rounded-lg border-[1.5px] p-2"
+          >
+            <ChipInput
+              bare
+              chipClassName="bg-background min-h-8 rounded-sm border ps-3 pe-1"
+              value={replies}
+              onChange={setReplies}
+              label={t(KEYS.publicReply.title)}
+              placeholder={t(KEYS.publicReply.placeholder)}
+              removeLabel={() => t(KEYS.publicReply.remove)}
+              max={BUILDER_LIMITS.publicReplies}
+              maxLength={BUILDER_LIMITS.publicReply}
+              onDuplicate={() => notify.info(t(KEYS.toast.duplicateWord))}
+              testId="builder-public-replies"
+              enterHint={t(KEYS.keywords.enter)}
+              trailing={
+                <AiButton
+                  target="replies"
+                  onSuggest={(lines) =>
+                    setReplies(mergeChips(replies, lines, BUILDER_LIMITS.publicReplies))
+                  }
+                />
+              }
+            />
+          </div>
+          <p className="text-muted-foreground text-[0.78125rem] leading-[1.4]">
+            {t(KEYS.publicReply.random)}
+          </p>
           <SwitchRow
+            boxed
             label={t(KEYS.publicReply.mention)}
             checked={mention}
             onCheckedChange={setMention}
             testId="builder-mention"
           />
           <SwitchRow
+            boxed
             label={t(KEYS.publicReply.human)}
             checked={human}
             onCheckedChange={setHuman}

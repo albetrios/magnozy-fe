@@ -7,6 +7,7 @@ import {
   MESSAGE_IMAGE_CONTENT_TYPES,
   messageMediaProblem,
 } from '@/shared/api/uploads-api.ts';
+import { OptionSelect } from '@/shared/components/OptionSelect/index.ts';
 import { Button } from '@/shared/components/ui/button.tsx';
 import { Input } from '@/shared/components/ui/input.tsx';
 import { Textarea } from '@/shared/components/ui/textarea.tsx';
@@ -48,10 +49,6 @@ function pictureProblem(file: File) {
   }
   return messageMediaProblem(file);
 }
-
-/** The native select's look (the design system has no select primitive). */
-export const SELECT_CLASS =
-  'border-input bg-background h-11 rounded-xl border px-3 text-sm';
 
 /** One link button's two fields and its remove. */
 function LinkRow({
@@ -380,22 +377,17 @@ export function MessageCard({
           {t(KEYS.text)}
         </span>
         {index > 0 ? (
-          <select
+          <OptionSelect
             aria-label={t(KEYS.wait)}
-            value={message.waitMinutes}
-            onChange={(event) =>
-              onChange({ ...message, waitMinutes: Number(event.target.value) })
-            }
-            data-testid={editorMessageTestId('wait', index)}
-            data-slot="select"
-            className={`${SELECT_CLASS} ms-auto h-9`}
-          >
-            {MESSAGE_WAITS.map((wait) => (
-              <option key={wait.minutes} value={wait.minutes}>
-                {t(KEYS.waits[wait.key])}
-              </option>
-            ))}
-          </select>
+            value={String(message.waitMinutes)}
+            options={MESSAGE_WAITS.map((wait) => ({
+              value: String(wait.minutes),
+              label: t(KEYS.waits[wait.key]),
+            }))}
+            onChange={(minutes) => onChange({ ...message, waitMinutes: Number(minutes) })}
+            testId={editorMessageTestId('wait', index)}
+            className="ms-auto h-9 w-fit"
+          />
         ) : null}
         {canRemove ? (
           <Button

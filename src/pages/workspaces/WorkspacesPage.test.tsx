@@ -5,6 +5,7 @@ import { axe } from 'vitest-axe';
 
 import { queryClient } from '@/core/http/queryClient.ts';
 import { fetchAllPages } from '@/shared/api/fetch-all-pages.ts';
+import { HttpError } from '@/shared/errors/HttpError.ts';
 import type { UseSignInWorkspaceResult } from '@/shared/hooks/useSignInWorkspace/index.ts';
 import { useOrganizationStore } from '@/shared/store/useOrganizationStore/index.ts';
 import type * as MyInvitationsModule from '@/shared/tenancy/my-invitations.ts';
@@ -108,6 +109,16 @@ describe('WorkspacesPage', () => {
       await screen.findByTestId('organization-picker-option-acme'),
     ).toBeInTheDocument();
     expect(screen.getAllByTestId(/^organization-picker-option-/)).toHaveLength(1);
+  });
+
+  it('shows the too-many-requests notice for a 429, not the error card', async () => {
+    fetchPagesMock.mockRejectedValue(
+      new HttpError('slow down', 429, '/api/v1/tenancy/organizations', 'GET'),
+    );
+    renderWithProviders(<WorkspacesPage />);
+
+    expect(await screen.findByTestId('rate-limit-notice')).toBeInTheDocument();
+    expect(screen.queryByTestId('organization-picker-error')).not.toBeInTheDocument();
   });
 
   it('shows an error state with a retry when the fetch fails', async () => {

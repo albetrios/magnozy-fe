@@ -1,7 +1,11 @@
 import { z } from 'zod';
 
 import { API_BASE_PATH } from '@/core/config/constants.ts';
-import { fetchListPage, type ListPage } from '@/shared/api/fetch-list-page.ts';
+import {
+  fetchListPage,
+  LIST_PAGE_SIZE,
+  type ListPage,
+} from '@/shared/api/fetch-list-page.ts';
 
 /** One row of `GET /tenancy/organization/audit-logs` (audit.serializer.ts:130–145). */
 const auditRowWire = z.object({
@@ -23,7 +27,7 @@ export interface AuditEntry {
 }
 
 /** A page size of 50, as the md's Load more (md:settings-audit-log.md:35). */
-const AUDIT_PAGE_SIZE = 50;
+const AUDIT_PAGE_SIZE = LIST_PAGE_SIZE;
 
 function nameOf(metadata: unknown): string | null {
   if (metadata && typeof metadata === 'object' && 'name' in metadata) {

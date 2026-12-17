@@ -75,8 +75,18 @@ export interface LazyOverlayProps {
 const SCRIM_CLASS =
   'bg-overlay/50 fixed inset-0 z-50 flex items-center justify-center p-4';
 
-function OverlayScrim({ children }: { children: ReactNode }) {
-  return <div className={SCRIM_CLASS}>{children}</div>;
+/** A bottom sheet's scrim: the panel rests on the bottom edge, as the sheet that replaces it does. */
+const SHEET_SCRIM_CLASS =
+  'bg-overlay/50 fixed inset-0 z-50 flex items-end justify-center backdrop-blur-xs';
+
+function OverlayScrim({
+  children,
+  sheet = false,
+}: {
+  children: ReactNode;
+  sheet?: boolean;
+}) {
+  return <div className={sheet ? SHEET_SCRIM_CLASS : SCRIM_CLASS}>{children}</div>;
 }
 
 /**
@@ -451,15 +461,21 @@ export function LazyOverlay({
 export function LazyOverlaySkeleton({
   className,
   testId,
+  sheet = false,
   children,
 }: {
   className?: string;
   testId?: string;
+  /**
+   * The overlay is a bottom sheet: the placeholder sits on the bottom edge at the sheet's own
+   * size (pass it in `className`), so the sheet that replaces it changes nothing on screen.
+   */
+  sheet?: boolean;
   children?: ReactNode;
 }) {
   const { t } = useTranslation(LOCALE_NS);
   return (
-    <OverlayScrim>
+    <OverlayScrim sheet={sheet}>
       {/* `<output>` carries an implicit role="status", so the live region is the
           element itself. `block` is explicit because <output> is inline by
           default and would ignore the width. */}
@@ -467,7 +483,10 @@ export function LazyOverlaySkeleton({
         aria-busy="true"
         data-testid={testId ?? 'lazy-overlay-pending'}
         data-slot="surface"
-        className={`bg-background block w-full overflow-hidden rounded-xl border ${className ?? 'max-w-lg'}`}
+        className={cn(
+          'bg-background block w-full overflow-hidden rounded-xl border',
+          className ?? 'max-w-lg',
+        )}
       >
         <span className="sr-only">{t(LOCALE_KEYS.loading)}</span>
         {children}

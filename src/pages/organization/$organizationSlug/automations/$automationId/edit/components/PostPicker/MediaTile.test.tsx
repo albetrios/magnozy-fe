@@ -1,0 +1,133 @@
+import { fireEvent, screen } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
+
+import { renderWithProviders } from '@/tests/utils/renderWithProviders.tsx';
+
+import type { PickableMedia } from '../../../../shared/account-media.ts';
+import { MediaDetails } from './MediaDetails.tsx';
+import { MediaTile } from './MediaTile.tsx';
+
+const hover = vi.hoisted(() => ({ current: false }));
+
+vi.mock('@/shared/hooks/useCanHover/index.ts', () => ({
+  useCanHover: () => hover.current,
+}));
+
+function mediaFixture(overrides: Partial<PickableMedia> = {}): PickableMedia {
+  return {
+    id: 'media_1',
+    kind: 'reel',
+    picture: 'https://cdn.example.test/reel.jpg',
+    caption: 'Summer drop',
+    permalink: 'https://www.instagram.com/reel/abc/',
+    publishedAt: '2026-10-03T10:00:00Z',
+    likes: 12,
+    comments: 1,
+    isVideo: true,
+    ...overrides,
+  };
+}
+
+beforeEach(() => {
+  hover.current = false;
+});
+
+describe('MediaTile', () => {
+  it('opens the full post from the (i) button on a touch screen', async () => {
+    const user = userEvent.setup();
+    const onPick = vi.fn();
+    renderWithProviders(
+      <MediaTile
+        media={mediaFixture()}
+        label="Reel 1"
+        name="post"
+        picked
+        onPick={onPick}
+        testId="tile"
+      />,
+    );
+    await user.click(await screen.findByTestId('tile-info'));
+    const details = await screen.findByTestId('builder-media-details');
+    expect(details).toHaveTextContent('Summer drop');
+    expect(details).toHaveTextContent('12 likes');
+    expect(screen.getByTestId('builder-media-view')).toHaveAttribute(
+      'href',
+      'https://www.instagram.com/reel/abc/',
+    );
+    expect(details.querySelector('time')).toHaveAttribute(
+      'dateTime',
+      '2026-10-03T10:00:00Z',
+    );
+  });
+
+  it('opens the full post on keyboard focus where the pointer can hover', async () => {
+    hover.current = true;
+    const onPick = vi.fn();
+    renderWithProviders(
+      <MediaTile
+        media={mediaFixture({ kind: 'photo', isVideo: false })}
+        label="Post 1"
+        name="post"
+        picked={false}
+        onPick={onPick}
+        testId="tile"
+      />,
+    );
+    const radio = await screen.findByRole('radio', { name: 'Post 1' });
+    fireEvent.click(radio);
+    expect(onPick).toHaveBeenCalled();
+    fireEvent.focus(radio);
+    fireEvent.blur(radio);
+    expect(screen.queryByTestId('tile-info')).not.toBeInTheDocument();
+  });
+
+  it('falls back to the kind’s icon when the picture fails to load', async () => {
+    renderWithProviders(
+      <MediaTile
+        media={mediaFixture()}
+        label="Reel 1"
+        name="post"
+        picked={false}
+        onPick={() => {}}
+        testId="tile"
+      />,
+    );
+    const tile = await screen.findByTestId('tile');
+    const image = tile.querySelector('img');
+    if (!image) throw new Error('no picture');
+    fireEvent.error(image);
+    expect(tile.querySelector('img')).toBeNull();
+  });
+});
+
+describe('MediaDetails', () => {
+  it('says "No caption" and leaves out counts, date and link Meta did not give', async () => {
+    renderWithProviders(
+      <MediaDetails
+        media={mediaFixture({
+          picture: null,
+          caption: null,
+          permalink: null,
+          publishedAt: null,
+          likes: null,
+          comments: null,
+        })}
+        label="Post 1"
+      />,
+    );
+    const details = await screen.findByTestId('builder-media-details');
+    expect(details).toHaveTextContent('No caption');
+    expect(details.querySelector('time')).toBeNull();
+    expect(screen.queryByTestId('builder-media-view')).not.toBeInTheDocument();
+  });
+
+  it('shows only the count Meta gave', async () => {
+    renderWithProviders(
+      <MediaDetails media={mediaFixture({ likes: null, comments: 3 })} label="Post 1" />,
+    );
+    const details = await screen.findByTestId('builder-media-details');
+    expect(details).not.toHaveTextContent('like');
+    expect(details).toHaveTextContent('3 comments');
+  });
+});

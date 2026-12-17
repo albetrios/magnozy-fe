@@ -1,15 +1,12 @@
 import { useTranslation } from 'react-i18next';
 
-import { SkeletonBar } from '@/shared/components/SkeletonRows/index.ts';
+import { Spinner } from '@/shared/components/ui/spinner.tsx';
 
 import { TABLE_KEYS, TABLE_NS, TABLE_TEST_IDS } from './data-table.constants.ts';
 
-/** Placeholder rows under the list while the next page loads (keys). */
-const LOADING_ROWS = ['first', 'second', 'third'] as const;
-
 /**
- * What follows the last row (D7; H:6168): three placeholder rows and a
- * "Loading more <records>" status while the next page loads, then — once
+ * What follows the last row (D7; H:6168): the spinner row every list ends in
+ * (fix-design-ditto D5) with a "Loading more <records>" status while the next page loads, then — once
  * there is no next page — "All <records> loaded" between two hairlines.
  */
 export function DataTableTail({
@@ -48,16 +45,12 @@ export function DataTableTail({
             <output className="sr-only">
               {t(TABLE_KEYS.length.loadingMore, { records: recordsLabel ?? '' })}
             </output>
-            {LOADING_ROWS.map((item) => (
-              <div
-                key={item}
-                aria-hidden="true"
-                className="border-b-muted flex h-14 items-center gap-3 border-b px-(--table-pad-x)"
-              >
-                <SkeletonBar shape="avatar" />
-                <SkeletonBar className="w-3/5" />
-              </div>
-            ))}
+            <div
+              aria-hidden="true"
+              className="flex min-h-10 items-center justify-center py-2"
+            >
+              <Spinner />
+            </div>
           </div>
         </div>
       ) : (

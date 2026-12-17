@@ -1,5 +1,6 @@
 import { useTranslation } from 'react-i18next';
 
+import { DatePicker } from '@/shared/components/Picker/index.ts';
 import { Input } from '@/shared/components/ui/input.tsx';
 
 import { AUDIENCE_KEYS, AUDIENCE_NS } from '../../../audience.constants.ts';
@@ -71,19 +72,32 @@ export function PropertyField({
     if (text === '') onSave(null);
     else onSave(property.type === 'number' ? Number(text) : text);
   };
+  if (property.type === 'date') {
+    return (
+      <DatePicker
+        value={fieldText(value) || null}
+        onChange={(date) => onSave(date)}
+        label={property.label}
+        placeholder={t(KEYS.notSet)}
+        past={3650}
+        future={3650}
+        clearable
+        disabled={!canWrite}
+        testId={testId}
+        className="w-44 max-w-[55%]"
+      />
+    );
+  }
   return (
     <Input
       key={fieldText(value)}
-      type={property.type === 'text' ? 'text' : property.type}
+      type={property.type === 'number' ? 'number' : 'text'}
       defaultValue={fieldText(value)}
       readOnly={!canWrite}
       aria-label={property.label}
       placeholder={t(KEYS.notSet)}
       data-testid={testId}
       onBlur={(event) => commit(event.target.value)}
-      onChange={(event) => {
-        if (property.type === 'date') commit(event.target.value);
-      }}
       className="h-9 w-44 max-w-[55%]"
     />
   );

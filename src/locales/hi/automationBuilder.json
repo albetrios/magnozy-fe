@@ -254,9 +254,11 @@
     "note": "The next message only goes out once they follow you."
   },
   "collect": {
-    "title": "Ask for their email or phone",
     "email": "Ask for their email",
     "phone": "Ask for their phone number",
+    "emailLabel": "ईमेल सवाल",
+    "phoneLabel": "फ़ोन सवाल",
+    "tip": "संदेश जाने से पहले वे जवाब देते हैं, और जवाब संपर्क में सेव हो जाता है।",
     "help": "One wording is picked each time. They answer in the chat before your messages go out, and the answer is saved to the contact.",
     "placeholder": "Add another way to ask, press Enter",
     "order": "Email is asked first, then phone.",
@@ -433,5 +435,24 @@
     "message": "Write this message with AI",
     "tags": "Suggest tags with AI",
     "writing": "Writing…"
+  },
+  "picker": {
+    "selected": "चुना गया",
+    "all": "सभी पोस्ट और रील · नई पहले",
+    "allStories": "लाइव स्टोरी · नई पहले",
+    "pickStory": "स्टोरी चुनें",
+    "story": "स्टोरी {{n}}",
+    "unloaded": "चुनी गई पोस्ट",
+    "loading": "और लोड हो रहे हैं",
+    "empty": "अभी कोई पोस्ट या रील नहीं है।",
+    "emptyStories": "अभी कोई लाइव स्टोरी नहीं है। स्टोरी यहाँ 24 घंटे दिखती हैं।",
+    "retry": "पोस्ट लोड नहीं हो सकीं। फिर से कोशिश करें",
+    "view": "Instagram पर देखें",
+    "details": "{{label}} का विवरण",
+    "likes_one": "{{count}} लाइक",
+    "likes_other": "{{count}} लाइक",
+    "comments_one": "{{count}} कमेंट",
+    "comments_other": "{{count}} कमेंट",
+    "noCaption": "कोई कैप्शन नहीं"
   }
 }

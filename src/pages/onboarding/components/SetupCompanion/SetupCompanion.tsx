@@ -6,7 +6,6 @@ import {
   Building,
   Check,
   InstagramGlyph,
-  InstagramMark,
   Target,
   User,
   X,
@@ -200,7 +199,7 @@ function SetupCard({
         <span className="min-w-0 flex-1">
           <span className="auth-setup-handle">
             <span aria-hidden="true" className="auth-brand-glyph">
-              <InstagramMark />
+              <InstagramGlyph />
             </span>
             <span className="truncate">
               {connection?.handle ?? t(KEYS.panel.setup.notConnected)}

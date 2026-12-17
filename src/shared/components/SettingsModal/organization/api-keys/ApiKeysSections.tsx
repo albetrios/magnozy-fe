@@ -4,6 +4,7 @@ import { useTranslation } from 'react-i18next';
 import { copySensitiveText } from '@/lib/sensitive-clipboard.ts';
 import { cn } from '@/lib/utils.ts';
 import type { ApiKey, ApiKeyWithSecret } from '@/shared/api/organization-contracts.ts';
+import { LoadMoreRow } from '@/shared/components/LoadMoreRow/index.ts';
 import { PanelSkeleton } from '@/shared/components/PanelSkeleton/index.ts';
 import { RetryError } from '@/shared/components/RetryError/index.ts';
 import {
@@ -279,19 +280,12 @@ function KeysListSection({
           ))}
         </SettingsRows>
       ) : null}
-      {keys.hasNextPage ? (
-        <div className="mt-3 flex justify-center">
-          <Button
-            variant="outline"
-            className="rounded-md"
-            onClick={keys.fetchNextPage}
-            disabled={keys.isFetchingNextPage}
-            data-testid="apikeys-load-more"
-          >
-            {t(SETTINGS_KEYS.panels.integrations.loadMore)}
-          </Button>
-        </div>
-      ) : null}
+      <LoadMoreRow
+        paging={keys}
+        label={t(SETTINGS_KEYS.panels.integrations.loadMore)}
+        testId="apikeys-load-more"
+        className="mt-3"
+      />
       <SettingsNote>{canManage ? t(K.roleNote) : t(K.readOnly)}</SettingsNote>
       <SettingsConfirm
         open={dialog?.kind === 'rotate'}

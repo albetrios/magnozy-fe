@@ -72,16 +72,16 @@ function RecipientRow({
         tone={toneForLabel(handle)}
         size="card"
         src={recipient.profile_picture_url}
-        // A rounded tile, not a disc (the design's `[data-fw-av]` radius 30%); 40px on phones.
-        className="[&_[data-slot=avatar-fallback]]:rounded-lg [&_[data-slot=avatar]]:rounded-lg max-md:[&_[data-slot=avatar]]:size-10"
+        // A rounded tile, not a disc (the design's `[data-fw-av]` radius 30%), 40px as in the design.
+        className="[&_[data-slot=avatar-fallback]]:rounded-lg [&_[data-slot=avatar]]:size-10 [&_[data-slot=avatar]]:rounded-lg"
       />
       <div className="flex min-w-0 flex-1 flex-col gap-1">
         <span className="truncate text-sm font-bold">{handle}</span>
         <span className="flex flex-wrap items-center gap-2">
           <TonePill
             tone={OUTCOME_TONES[outcome]}
-            size="sm"
-            dot={outcome !== 'failed'}
+            size="md"
+            dot={outcome === 'waiting' ? 'ring' : outcome !== 'failed'}
             icon={
               outcome === 'failed' ? (
                 <AlertCircle aria-hidden className="size-3" />
@@ -134,7 +134,7 @@ export function RecipientList({
     <ul
       aria-label={t(KEYS.recipients)}
       data-testid={BROADCASTS_TEST_IDS.recipients}
-      className={cn('border-border overflow-hidden rounded-2xl border')}
+      className={cn('border-border overflow-hidden rounded-lg border')}
     >
       {recipients.map((recipient) => (
         <RecipientRow key={recipient.id} recipient={recipient} onOpenChat={onOpenChat} />

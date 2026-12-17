@@ -1,3 +1,4 @@
+import { useEffect, useRef } from 'react';
 import { useFormContext, useWatch } from 'react-hook-form';
 import { useTranslation } from 'react-i18next';
 
@@ -141,6 +142,20 @@ export function PhonePreview({
     ? surface
     : (surfaces[0] ?? 'dm');
   if (dryRun.stage) screen = surfaceOfStage(dryRun.stage);
+  const marked = previewFocusOf(focus, values.triggerType, dryRun.playing);
+  const phoneRef = useRef<HTMLDivElement>(null);
+  // The marked part scrolls into view inside the phone (H:9294 `pvCur`), smoothly unless the
+  // reader asked for less motion; `nearest` keeps the sheet itself where it is.
+  useEffect(() => {
+    const part = phoneRef.current?.querySelector<HTMLElement>('[data-current]');
+    if (!part?.scrollIntoView) return;
+    const still = globalThis.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+    part.scrollIntoView({
+      block: 'nearest',
+      inline: 'nearest',
+      behavior: still ? 'auto' : 'smooth',
+    });
+  }, [marked, screen]);
 
   return (
     <aside
@@ -154,16 +169,18 @@ export function PhonePreview({
         current={screen}
         onSurface={onSurface}
       />
-      <PhoneFrame stage={dryRun.stage} kind={kind}>
-        <PhoneScreen
-          screen={screen}
-          kind={kind}
-          values={values}
-          handle={handle}
-          stage={dryRun.stage}
-          focus={previewFocusOf(focus, values.triggerType, dryRun.playing)}
-        />
-      </PhoneFrame>
+      <div ref={phoneRef} className="contents">
+        <PhoneFrame stage={dryRun.stage} kind={kind}>
+          <PhoneScreen
+            screen={screen}
+            kind={kind}
+            values={values}
+            handle={handle}
+            stage={dryRun.stage}
+            focus={marked}
+          />
+        </PhoneFrame>
+      </div>
     </aside>
   );
 }

@@ -84,7 +84,7 @@ export function EditorHeader({
         aria-hidden="true"
         className={cn(
           // Phones show the name alone (broadcast-editor.md › Mobile).
-          'grid size-12 flex-none place-items-center rounded-2xl max-md:hidden',
+          'grid size-12 flex-none -rotate-5 place-items-center rounded-lg max-md:hidden',
           TONE_CLASSES.mint.surface,
         )}
       >
@@ -103,7 +103,7 @@ export function EditorHeader({
           data-testid={BROADCASTS_TEST_IDS.editorName}
           data-slot="inline-name"
           className={cn(
-            'font-heading placeholder:text-muted-foreground min-h-11 w-full rounded-xl border-[1.5px] border-transparent bg-transparent px-2 text-lg font-extrabold tracking-tight outline-none md:rounded-sm md:text-2xl',
+            'font-heading placeholder:text-muted-foreground/70 md:hover:bg-muted min-h-11 w-full rounded-xl border-[1.5px] border-transparent bg-transparent px-2 text-lg leading-tight font-extrabold tracking-tight outline-none md:rounded-sm md:text-[1.375rem]',
             'focus-visible:border-brand',
             // Desktop (prototype): a 10px-radius box; focused, the deep-purple border on
             // the card and the D174 ring. `focus:`, not `focus-visible:` — a failed Send
