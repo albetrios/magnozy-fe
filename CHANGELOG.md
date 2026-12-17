@@ -1,5 +1,15 @@
 # Changelog
 
+## [1.20.1](https://github.com/albetrios/magnozy-fe/compare/v1.20.0...v1.20.1) (2026-12-17)
+
+
+### Fixed
+
+* **deps:** drop the node-forge acceptance now that it left the tree ([#34](https://github.com/albetrios/magnozy-fe/issues/34)) ([eb60d6b](https://github.com/albetrios/magnozy-fe/commit/eb60d6bbea67002fc088c8ea3f9de6fd71ed8f06))
+* **deps:** lift transitive packages past their open advisories ([#31](https://github.com/albetrios/magnozy-fe/issues/31)) ([89a1da9](https://github.com/albetrios/magnozy-fe/commit/89a1da94536edf69ec9c37f20657a0bbd5c5173e))
+* **design:** match magnozy-fe to the v4 prototype (fix-design-ditto) ([#38](https://github.com/albetrios/magnozy-fe/issues/38)) ([674b57d](https://github.com/albetrios/magnozy-fe/commit/674b57dbc6f9a3537e72f34e6fe0ad07fb263e72))
+* re-pin the outgrown public-route budgets and clear docs drift ([#35](https://github.com/albetrios/magnozy-fe/issues/35)) ([c938bfb](https://github.com/albetrios/magnozy-fe/commit/c938bfbc0dc5fbaee76680c3cf2215cf15202dae))
+
 ## [1.20.0](https://github.com/albetrios/magnozy-fe/compare/v1.19.0...v1.20.0) (2026-12-16)
 
 
