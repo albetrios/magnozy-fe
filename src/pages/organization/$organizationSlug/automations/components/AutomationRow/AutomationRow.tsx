@@ -36,7 +36,7 @@ import {
   automationSummaryOf,
 } from '../../shared/automation-summary.ts';
 import { StatusPill } from '../../shared/components/StatusPill/index.ts';
-import { triggerLook } from '../../shared/trigger-catalog.ts';
+import { TRIGGER_META, triggerLook } from '../../shared/trigger-catalog.ts';
 
 /**
  * Rise delays, 40ms apart (automations.md › Motion, H:6967) — literal classes so Tailwind
@@ -349,7 +349,10 @@ function RowSummary({
   summary: AutomationSummary;
 }) {
   const { t } = useTranslation(AUTOMATIONS_NS);
-  let words = t(KEYS.row.theirWords);
+  // A way to start without keywords (a tag, an ad tap, the fallback) names what starts it.
+  let words = TRIGGER_META[row.triggerType].hasKeywords
+    ? t(KEYS.row.theirWords)
+    : t(KEYS.trigger.caption(row.triggerType));
   if (row.answersAnything) words = t(KEYS.row.anything);
   else if (summary.keywords.length > 0) {
     words = summary.keywords

@@ -100,6 +100,19 @@ describe('AutomationRow', () => {
     expect(await screen.findByText('No message yet')).toBeInTheDocument();
   });
 
+  it('names what starts an automation that reads no keywords', async () => {
+    renderWithProviders(
+      <AutomationRow
+        row={{ ...row, triggerType: 'tag_added' }}
+        index={0}
+        swipe={false}
+        {...handlers()}
+      />,
+    );
+    expect(await screen.findByText('Tag added')).toBeInTheDocument();
+    expect(screen.queryByText('Their words')).not.toBeInTheDocument();
+  });
+
   it("shows the post's picture in the tile when it listens to one post", async () => {
     const on = handlers();
     renderWithProviders(
