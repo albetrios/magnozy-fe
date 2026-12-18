@@ -2,15 +2,20 @@ import { useNavigate, useParams, useSearch } from '@tanstack/react-router';
 import { useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
+import { ERRORS_KEYS, ERRORS_NS } from '@/lib/i18n/errors.constants.ts';
+import { APP_SECTION_ICONS } from '@/shared/app/app-section-icons.ts';
+import { SECTION_TONES } from '@/shared/app/app-tones.ts';
 import {
   BottomSheet,
   BottomSheetContent,
   BottomSheetTitle,
 } from '@/shared/components/BottomSheet/index.ts';
+import { EmptyState, EmptyStateAction } from '@/shared/components/EmptyState/index.ts';
 import { PlaceholderPrecededContext } from '@/shared/components/LazyOverlay/lazy-surface-context.ts';
 import { RetryError } from '@/shared/components/RetryError/index.ts';
 import { SkeletonRows } from '@/shared/components/SkeletonRows/index.ts';
 import { notifyError } from '@/shared/errors/errorHandler.ts';
+import { isNotFound } from '@/shared/errors/HttpError.ts';
 import { useAppQuery } from '@/shared/hooks/useAppQuery/index.ts';
 import { useCan } from '@/shared/hooks/useCan/index.ts';
 import { useChannelAccounts } from '@/shared/hooks/useChannelAccounts/index.ts';
@@ -18,6 +23,7 @@ import {
   CONTENT_FADE_IN_CLASS,
   useShowAfter,
 } from '@/shared/hooks/useShowAfter/index.ts';
+import { ArrowLeft } from '@/shared/icons/index.ts';
 import { notify } from '@/shared/notify/index.ts';
 import { useOrganizationStore } from '@/shared/store/useOrganizationStore/index.ts';
 
@@ -83,6 +89,7 @@ export function EditPage() {
     return (
       <LoadingSheet
         failed={query.isError}
+        missing={query.isError && isNotFound(query.error)}
         retrying={query.isFetching}
         onRetry={() => void query.refetch()}
         onClose={backToList}
@@ -109,13 +116,24 @@ export function EditPage() {
   );
 }
 
+/** The automations section's own glyph, drawn on the not-found state's tile. */
+const AutomationsIcon = APP_SECTION_ICONS.automations;
+
+/**
+ * The builder's frame while the automation loads: empty, then the skeleton on a slow load, the
+ * retry on a failure — or, when magnozy-be answers 404 (deleted, or in another team), the
+ * not-found state with only the way back, since asking again can never find it.
+ */
 function LoadingSheet({
   failed,
+  missing,
   retrying,
   onRetry,
   onClose,
 }: {
   failed: boolean;
+  /** The automation does not exist for this team (a 404): no retry, only "Back to automations". */
+  missing: boolean;
   retrying: boolean;
   onRetry: () => void;
   onClose: () => void;
@@ -133,7 +151,30 @@ function LoadingSheet({
         className="h-[min(92dvh,56.25rem)] overflow-clip p-6 max-md:h-dvh max-md:max-h-dvh! max-md:rounded-none! md:data-[vaul-drawer-direction=bottom]:max-h-[92dvh]"
       >
         <BottomSheetTitle className="sr-only">{t(KEYS.aria)}</BottomSheetTitle>
-        {failed ? (
+        {missing ? (
+          // Announced like the retry it replaces: the sheet opened with only its hidden title.
+          <div role="alert" className="my-auto">
+            <EmptyState
+              variant="compact"
+              tone={SECTION_TONES.automations}
+              icon={<AutomationsIcon />}
+              title={t(KEYS.load.missing)}
+              testId={BUILDER_TEST_IDS.missing}
+              action={
+                <EmptyStateAction
+                  icon={
+                    <ArrowLeft aria-hidden="true" className="size-3.5 rtl:-scale-x-100" />
+                  }
+                  onClick={onClose}
+                  data-testid={BUILDER_TEST_IDS.missingBack}
+                >
+                  {t(ERRORS_KEYS.status.backToAutomations, { ns: ERRORS_NS })}
+                </EmptyStateAction>
+              }
+            />
+          </div>
+        ) : null}
+        {failed && !missing ? (
           <RetryError
             message={t(KEYS.load.error)}
             onRetry={onRetry}

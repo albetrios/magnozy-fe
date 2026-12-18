@@ -176,6 +176,7 @@ export function detailFromWire(wire: AutomationDetailWire): AutomationDetail {
     health: wire.health?.status ?? null,
     proPartsOff: wire.pro_parts_off ?? [],
     updatedAt: wire.updated_at,
+    updatedByUserId: wire.updated_by_user_id,
     steps,
     values: {
       name: wire.name,

@@ -7,7 +7,8 @@ over the list (full screen below 768px) with the header, the jump rail of the tr
 ## Files
 
 - `edit.route.tsx` / `edit.manifest.ts` — lazy route, leaf, `automation:read` (Viewers read-only, D8).
-- `EditPage.tsx` — loads the automation (or seeds a `new` draft from `?start=`), wires close / saved.
+- `EditPage.tsx` — loads the automation (or seeds a `new` draft from `?start=`), wires close / saved;
+  a 404 (deleted, or in another team) shows the not-found state with only "Back to automations".
 - `edit.contracts.ts` — the form values (`builderValuesSchema`), the detail wire schema, limits.
 - `edit.mapping.ts` — wire ⇄ form values; `toWriteBody` keeps saved parts the builder does not edit.
 - `edit.validation.ts` — go-live problems (incl. the 4 date-window rules) and the https link rule (D36).
@@ -17,3 +18,6 @@ over the list (full screen below 768px) with the header, the jump rail of the tr
 - `edit.search.ts` — `start`, `copy`.
 - `edit.seed.ts` — the prefilled copy of a fresh draft.
 - `components/`, `hooks/` — the sheet, its sections and the save hook.
+- `hooks/useBuilderSave/` — Save. A `409 record_changed` reads the automation again and checks who
+  saved it last (`updated_by_user_id`): this tab's own save whose answer was lost is saved again
+  once; the same person in another tab or device, or someone else, gets its own toast.

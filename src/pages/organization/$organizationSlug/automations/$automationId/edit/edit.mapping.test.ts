@@ -22,6 +22,34 @@ const copy = {
   starterQuestions: ['Prices?', 'Shipping?'],
 };
 
+/** A saved automation as magnozy-be answers it, its sections empty. */
+const wire = {
+  id: 'aut_1',
+  name: 'A',
+  status: 'draft' as const,
+  trigger_type: 'comment' as const,
+  channel_account_id: 'cha_1',
+  keyword_match: 'similar' as const,
+  keywords: [],
+  target_scope: 'any' as const,
+  target_instagram_media_id: null,
+  target_instagram_story_id: null,
+  target_starts_at: null,
+  target_ends_at: null,
+  active_starts_at: null,
+  active_ends_at: null,
+  starter_questions: [],
+  ref_code: null,
+  is_public_reply_enabled: false,
+  public_reply_texts: [],
+  is_public_reply_mention_enabled: false,
+  is_reply_like_person_enabled: false,
+  is_hide_comment_after_direct_message_enabled: false,
+  updated_at: '2026-12-01T00:00:00Z',
+  updated_by_user_id: null,
+  steps: {},
+};
+
 describe('edit mapping', () => {
   it('round-trips datetime-local values', () => {
     const iso = fromLocalInput('2026-12-13T10:00');
@@ -84,34 +112,16 @@ describe('edit mapping', () => {
   });
 
   it('reads "Also start from" from the record, none when it is absent', () => {
-    const wire = {
-      id: 'aut_1',
-      name: 'A',
-      status: 'draft' as const,
-      trigger_type: 'comment' as const,
-      channel_account_id: 'cha_1',
-      keyword_match: 'similar' as const,
-      keywords: [],
-      target_scope: 'any' as const,
-      target_instagram_media_id: null,
-      target_instagram_story_id: null,
-      target_starts_at: null,
-      target_ends_at: null,
-      active_starts_at: null,
-      active_ends_at: null,
-      starter_questions: [],
-      ref_code: null,
-      is_public_reply_enabled: false,
-      public_reply_texts: [],
-      is_public_reply_mention_enabled: false,
-      is_reply_like_person_enabled: false,
-      is_hide_comment_after_direct_message_enabled: false,
-      updated_at: '2026-12-01T00:00:00Z',
-      steps: {},
-    };
     expect(detailFromWire(wire).values.alsoStartFrom).toEqual([]);
     expect(
       detailFromWire({ ...wire, also_start_from: ['dm'] }).values.alsoStartFrom,
     ).toEqual(['dm']);
+  });
+
+  it('reads who saved the automation last, none when no person did', () => {
+    expect(detailFromWire(wire).updatedByUserId).toBeNull();
+    expect(
+      detailFromWire({ ...wire, updated_by_user_id: 'usr_nora' }).updatedByUserId,
+    ).toBe('usr_nora');
   });
 });

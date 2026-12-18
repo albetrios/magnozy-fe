@@ -42,6 +42,7 @@ const wire = {
   is_hide_comment_after_direct_message_enabled: false,
   health: { status: 'healthy' as const },
   updated_at: '2026-12-01T00:00:00Z',
+  updated_by_user_id: 'usr_nora',
   steps: {
     hello: {
       on: true,
