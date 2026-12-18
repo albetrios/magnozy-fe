@@ -189,6 +189,11 @@ export const automationDetailWire = wireSchema<ApiAutomation>()(
       .optional(),
     pro_parts_off: z.array(z.string()).optional(),
     updated_at: z.string(),
+    /** The public id of the person who saved it last; `null` when no person did. */
+    updated_by_user_id: z
+      .string()
+      .nullish()
+      .transform((value) => value ?? null),
   }),
 );
 /**
@@ -214,6 +219,11 @@ export interface AutomationDetail {
   /** Parts magnozy-be switched off because the plan lacks them (`pro_parts_off`). */
   proPartsOff: string[];
   updatedAt: string;
+  /**
+   * Who saved it last (`updated_by_user_id`, a public user id) — tells this person's own save,
+   * made here or elsewhere, from someone else's when a save is refused as `record_changed`.
+   */
+  updatedByUserId: string | null;
   /** The saved `steps`, kept so parts the builder does not edit are written back as they were. */
   steps: Record<string, unknown>;
   values: BuilderValues;
