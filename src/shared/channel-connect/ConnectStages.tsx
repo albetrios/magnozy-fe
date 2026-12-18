@@ -23,7 +23,10 @@ export interface ConnectStagesProps {
   onDifferentLogin: () => void;
   onOpen: () => void;
   onClose: () => void;
-  /** Accounts already in the workspace (the intro's copy and count line). */
+  /**
+   * Live accounts already in the workspace (the intro's copy and count line); left out while
+   * the account list is still loading, so the intro never shows a count it does not know.
+   */
   connectedCount?: number;
   /**
    * Onboarding's inline variant (L18): "Continue" on Done, "Back" on the error stage, and
@@ -50,7 +53,7 @@ export function ConnectStages({
   onDifferentLogin,
   onOpen,
   onClose,
-  connectedCount = 0,
+  connectedCount,
   inline,
 }: ConnectStagesProps) {
   const { t } = useTranslation(CONNECT_NS);
