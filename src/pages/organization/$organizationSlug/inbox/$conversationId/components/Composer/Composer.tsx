@@ -1,9 +1,10 @@
 import { zodResolver } from '@hookform/resolvers/zod';
-import { type ChangeEvent, type KeyboardEvent, useRef } from 'react';
+import { type ChangeEvent, type KeyboardEvent, useId, useRef } from 'react';
 import { useForm, useWatch } from 'react-hook-form';
 import { useTranslation } from 'react-i18next';
 
 import { formatAgo } from '@/lib/i18n/format-ago.ts';
+import { utf8ByteLength } from '@/lib/utf8-byte-length.ts';
 import { cn } from '@/lib/utils.ts';
 import {
   MESSAGE_IMAGE_CONTENT_TYPES,
@@ -25,6 +26,7 @@ import {
   TooltipTrigger,
 } from '@/shared/components/ui/tooltip.tsx';
 import { useCan } from '@/shared/hooks/useCan/index.ts';
+import { useDebouncedValue } from '@/shared/hooks/useDebouncedValue/index.ts';
 import { resetFormInPlace } from '@/shared/hooks/useEditingRecord/index.ts';
 import { useLocaleFormat } from '@/shared/hooks/useLocaleFormat/index.ts';
 import { useNow } from '@/shared/hooks/useNow/index.ts';
@@ -43,6 +45,9 @@ import { useMyOrganizationSummaries } from '@/shared/tenancy/my-organization-sum
 
 import {
   COMPOSER_MAX_HEIGHT_CLASS,
+  COMPOSER_ROOM_ANNOUNCE_MS,
+  COMPOSER_ROOM_LEFT_FROM_BYTES,
+  COMPOSER_ROOM_LOW_BYTES,
   INBOX_KEYS,
   INBOX_NS,
   INBOX_TEST_IDS,
@@ -51,10 +56,11 @@ import { displayHandle } from '../../../shared/conversation-format.ts';
 import { useSendAttachment, useSendReply } from '../../../shared/hooks/useInbox/index.ts';
 import {
   type Conversation,
-  REPLY_MAX_CHARACTERS,
+  REPLY_MAX_BYTES,
   type ReplyForm,
   replyFormSchema,
 } from '../../../shared/inbox-contracts.ts';
+import { isBlankText } from '../../../shared/reply-text.ts';
 
 const MINUTE_MS = 60_000;
 const DAY_MS = 24 * 60 * MINUTE_MS;
@@ -245,11 +251,71 @@ function AttachMenu({
   );
 }
 
+/** How close the reply is to magnozy-be's limit: near it, nearly at it, or over it. */
+type RoomTone = 'near' | 'low' | 'over';
+
+// Warning is a pastel fill + ink pair in the look, so its single-colour use is the ink.
+const ROOM_TONE_CLASS: Record<RoomTone, string> = {
+  near: 'text-muted-foreground',
+  low: 'text-warning-foreground',
+  over: 'text-destructive',
+};
+
+function roomTone(bytesLeft: number): RoomTone {
+  if (bytesLeft < 0) return 'over';
+  if (bytesLeft <= COMPOSER_ROOM_LOW_BYTES) return 'low';
+  return 'near';
+}
+
+/**
+ * The room left in the reply (D8), counted in UTF-8 bytes like magnozy-be but never called
+ * that: silent until 100 or fewer remain, then "40 left" (the warning tone from 20), and
+ * "Too long — shorten it to send" once the reply is over the limit. The field points at the
+ * visible line, which is not live: near the limit every keystroke changes it. A hidden polite
+ * twin says it once typing pauses for a second, so a screen reader hears it without losing
+ * its place or a queue of counts.
+ */
+function RoomLeft({ id, bytesLeft }: { id: string; bytesLeft: number }) {
+  const { t } = useTranslation(INBOX_NS);
+  const { formatNumber } = useLocaleFormat();
+  const tone = roomTone(bytesLeft);
+  let text = '';
+  if (tone === 'over') text = t(INBOX_KEYS.composer.tooLong);
+  else if (bytesLeft <= COMPOSER_ROOM_LEFT_FROM_BYTES) {
+    text = t(INBOX_KEYS.composer.roomLeft, { left: formatNumber(bytesLeft) });
+  }
+  const announced = useDebouncedValue(text, COMPOSER_ROOM_ANNOUNCE_MS);
+  return (
+    <>
+      <p
+        id={id}
+        data-testid={INBOX_TEST_IDS.roomLeft}
+        data-tone={text ? tone : undefined}
+        className={cn(
+          'text-caption text-end font-semibold not-empty:mt-1.5',
+          ROOM_TONE_CLASS[tone],
+        )}
+      >
+        {text}
+      </p>
+      <output
+        aria-live="polite"
+        className="sr-only"
+        data-testid={INBOX_TEST_IDS.roomLeftLive}
+      >
+        {announced}
+      </output>
+    </>
+  );
+}
+
 /**
  * The composer (inbox.md › Footer): the 24-hour reply-window line, then the
  * paperclip, the reply and Send. Enter sends, Shift+Enter breaks the line; the field grows to
- * 140px (D37) and then scrolls. A closed window disables it (dimmed, grey);
- * a Viewer gets a read-only note instead.
+ * 140px (D37) and then scrolls, and a long link or word wraps inside it (D10). The reply is
+ * counted like magnozy-be counts it — UTF-8 bytes, 1,000 at most (D8): the room left shows near
+ * the limit, and over it (or blank, D9) Send is held back with the reason. A closed window
+ * disables it (dimmed, grey); a Viewer gets a read-only note instead.
  */
 export function Composer({ conversation }: { conversation: Conversation }) {
   const { t } = useTranslation(INBOX_NS);
@@ -266,6 +332,7 @@ export function Composer({ conversation }: { conversation: Conversation }) {
     defaultValues: { text: '' },
   });
   const draft = useWatch({ control: form.control, name: 'text' });
+  const roomLeftId = useId();
   const endsAt = conversation.window.ends_at;
   const closed =
     !conversation.window.is_open ||
@@ -292,8 +359,9 @@ export function Composer({ conversation }: { conversation: Conversation }) {
       await send.mutateAsync(text);
       resetFormInPlace(form, { text: '' });
     },
-    () => {
-      notify.info(t(INBOX_KEYS.toast.empty));
+    (errors) => {
+      const overLimit = errors.text?.message === INBOX_KEYS.composer.tooLong;
+      notify.info(t(overLimit ? INBOX_KEYS.composer.tooLong : INBOX_KEYS.toast.empty));
       form.setFocus('text');
     },
   );
@@ -305,7 +373,15 @@ export function Composer({ conversation }: { conversation: Conversation }) {
     }
   };
 
-  const empty = draft.trim() === '';
+  // A blank draft (only spaces or invisible characters) is held as blank, never as too
+  // long: 400 zero-width spaces fill the bytes but Send says "write a message first", so
+  // the room line stays at the full limit rather than saying it is over.
+  const blank = isBlankText(draft);
+  const bytesLeft = blank
+    ? REPLY_MAX_BYTES
+    : REPLY_MAX_BYTES - utf8ByteLength(draft.trim());
+  const tooLong = bytesLeft < 0;
+  const held = blank || tooLong;
   const placeholder = t(
     closed ? INBOX_KEYS.composer.placeholderClosed : INBOX_KEYS.composer.placeholder,
     { handle },
@@ -325,32 +401,36 @@ export function Composer({ conversation }: { conversation: Conversation }) {
         <Textarea
           {...form.register('text')}
           rows={2}
-          maxLength={REPLY_MAX_CHARACTERS}
           disabled={closed}
           onKeyDown={onKeyDown}
           placeholder={placeholder}
           aria-label={placeholder}
+          aria-invalid={tooLong || undefined}
+          aria-describedby={roomLeftId}
           data-testid={INBOX_TEST_IDS.composer}
+          // `min-w-0` + wrap anywhere: a long link or word wraps here instead of widening
+          // the field past its column (#54, D10).
           className={cn(
-            'min-h-11.5 flex-1 resize-none rounded-xl text-base md:min-h-15.5 md:resize-y',
+            'min-h-11.5 min-w-0 flex-1 resize-none rounded-xl text-base wrap-anywhere md:min-h-15.5 md:resize-y',
             COMPOSER_MAX_HEIGHT_CLASS,
           )}
         />
         <Button
           type="submit"
           disabled={closed}
-          aria-disabled={empty || undefined}
+          aria-disabled={held || undefined}
           isLoading={send.isPending}
           data-testid={INBOX_TEST_IDS.send}
           className={cn(
             'min-h-11.5 gap-1.5 rounded-xl max-md:size-11.5 max-md:px-0',
-            empty && 'bg-muted text-muted-foreground hover:bg-muted cursor-not-allowed',
+            held && 'bg-muted text-muted-foreground hover:bg-muted cursor-not-allowed',
           )}
         >
           {send.isPending ? null : <Send className="size-4" aria-hidden />}
           <span className="max-md:sr-only">{t(INBOX_KEYS.composer.send)}</span>
         </Button>
       </div>
+      <RoomLeft id={roomLeftId} bytesLeft={bytesLeft} />
     </form>
   );
 }

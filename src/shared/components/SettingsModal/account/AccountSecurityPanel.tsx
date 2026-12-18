@@ -2,7 +2,11 @@ import { type ReactNode, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
 import { copySensitiveText } from '@/lib/sensitive-clipboard.ts';
-import type { MfaEnrollment } from '@/shared/api/mfa-api.ts';
+import {
+  MFA_CODE_WRONG_REASON,
+  MFA_ENROLL_EXPIRED_REASON,
+  type MfaEnrollment,
+} from '@/shared/api/mfa-api.ts';
 import type { Passkey } from '@/shared/api/passkey-contracts.ts';
 import { QrCode } from '@/shared/components/QrCode/index.ts';
 import { RecoveryCodesPanel } from '@/shared/components/RecoveryCodesPanel/index.ts';
@@ -53,6 +57,8 @@ import { TotpCodeInput } from '@/shared/components/TotpCodeInput/index.ts';
 import { Button } from '@/shared/components/ui/button.tsx';
 import { Input } from '@/shared/components/ui/input.tsx';
 import { SectionErrorBoundary } from '@/shared/components/WidgetErrorBoundary/index.ts';
+import { mapApiError } from '@/shared/errors/errorHandler.ts';
+import { apiErrorReasonOf } from '@/shared/errors/HttpError.ts';
 import { mapFrontendError } from '@/shared/errors/map-frontend-error.ts';
 import { useLocaleFormat } from '@/shared/hooks/useLocaleFormat/index.ts';
 import { useMeContext } from '@/shared/hooks/useMeContext/index.ts';
@@ -425,13 +431,33 @@ function TwoFactorSection() {
   const [shown, setShown] = useState<ShownCodes | null>(null);
 
   // D9: re-authenticate first (the bootstrap email code is allowed — it is how a
-  // passwordless account enrolls its first second factor), then QR + code.
-  const turnOn = () =>
-    void guard(async () => setEnrollment(await begin.mutateAsync()), {
-      onError: () => notify.error(t(S.mfa.errors.setupFailed)),
-      stepUpAction: t(SETTINGS_KEYS.security.stepUp.actions.turnOnTwoFactor),
-    });
+  // passwordless account enrolls its first second factor), then QR + code. Also the
+  // way back to the start when the staged set-up is spent (#5): a new secret and QR.
+  // Resolves `began` only once a new set-up is in the dialog, `failed` when it could not
+  // start (offline, a 5xx) and `pending` while it waits on a step-up — so a restart never
+  // says "scan the new QR" over the spent one, nor "could not start" while the step-up is
+  // still open. A restart says its failure under the code box, so only Turn on toasts it.
+  const beginSetUp = async ({ toastFailure = true } = {}): Promise<SetUpOutcome> => {
+    let outcome: SetUpOutcome = 'pending';
+    await guard(
+      async () => {
+        setEnrollment(await begin.mutateAsync());
+        outcome = 'began';
+      },
+      {
+        onError: () => {
+          outcome = 'failed';
+          if (toastFailure) notify.error(t(S.mfa.errors.setupFailed));
+        },
+        stepUpAction: t(SETTINGS_KEYS.security.stepUp.actions.turnOnTwoFactor),
+      },
+    );
+    return outcome;
+  };
 
+  // No `onError`: `useDisableMfa` toasts a refusal itself, and a second toast here said
+  // it twice. A method already gone is no refusal — the hook says two-factor was
+  // already off and refreshes the status (#5).
   const turnOff = () =>
     guard(
       async () => {
@@ -440,7 +466,6 @@ function TwoFactorSection() {
       },
       {
         allowEmailCode: false,
-        onError: reportError,
         stepUpAction: t(SETTINGS_KEYS.security.stepUp.actions.turnOffTwoFactor),
       },
     );
@@ -478,7 +503,9 @@ function TwoFactorSection() {
                   checked={on}
                   aria-label={t(S.mfa.title)}
                   disabled={isGuarding || begin.isPending}
-                  onCheckedChange={(next) => (next ? turnOn() : setDialog('off'))}
+                  onCheckedChange={(next) =>
+                    next ? void beginSetUp() : setDialog('off')
+                  }
                   data-testid="mfa-switch"
                 />
                 {on ? (
@@ -502,6 +529,7 @@ function TwoFactorSection() {
       <MfaScanDialog
         enrollment={enrollment}
         onClose={() => setEnrollment(null)}
+        onRestart={() => beginSetUp({ toastFailure: false })}
         onEnabled={(codes) => {
           setEnrollment(null);
           setShown({ codes, fresh: true });
@@ -538,36 +566,96 @@ function TwoFactorSection() {
   );
 }
 
+/**
+ * The line said under the code box as the set-up starts again, for the enrol confirm's
+ * refusals that spend the staged secret (#5); `undefined` for any other reason. A switch,
+ * not an object lookup: the reason is the server's, and `constructor` or `__proto__`
+ * would find a plain object's inherited members.
+ */
+function restartLineOf(reason: string | undefined): string | undefined {
+  switch (reason) {
+    case MFA_CODE_WRONG_REASON:
+      return S.mfa.errors.invalidCode;
+    case MFA_ENROLL_EXPIRED_REASON:
+      return S.mfa.errors.setupExpired;
+    default:
+      return undefined;
+  }
+}
+
+/**
+ * How a set-up start ended: a new set-up is here, it could not start, or it waits on a
+ * step-up the person has not finished yet.
+ */
+type SetUpOutcome = 'began' | 'failed' | 'pending';
+
+/** A restart (#5) waiting on its new set-up: the enrollment the code spent, and its line. */
+interface PendingRestart {
+  spent: MfaEnrollment | null;
+  line: string;
+}
+
 /** Step two of D9: the QR, the copyable key and the 6-digit code with the existing parts. */
 function MfaScanDialog({
   enrollment,
   onClose,
+  onRestart,
   onEnabled,
 }: {
   enrollment: MfaEnrollment | null;
   onClose: () => void;
+  /**
+   * Start the set-up again — a new secret and QR in this dialog. Resolves `began` once
+   * they are here, `failed` when the restart could not start and `pending` while it waits
+   * on a step-up.
+   */
+  onRestart: () => Promise<SetUpOutcome>;
   onEnabled: (codes: string[]) => void;
 }) {
   const { t } = useTranslation(SETTINGS_NS);
   const confirm = useConfirmMfaEnrollment();
   const [code, setCode] = useState('');
   const [error, setError] = useState<string | null>(null);
+  const [restart, setRestart] = useState<PendingRestart | null>(null);
+  // The restart's line shows only under a NEW set-up — at once, or after a step-up the
+  // restart needed — never over the spent secret's QR.
+  const restarted =
+    restart !== null && enrollment !== null && enrollment !== restart.spent;
+  const shownError = restarted ? t(restart.line) : error;
 
   const close = () => {
     setCode('');
     setError(null);
+    setRestart(null);
     onClose();
   };
 
+  /**
+   * A refused code (#5) is magnozy-be's `400` with its reason — never `401`, so the person
+   * stays signed in. Each staged secret takes ONE try: a wrong code (`mfa_code_wrong`)
+   * spends it, and `mfa_enroll_expired` says it is spent or past its 10 minutes. Typing
+   * again cannot work after either, so both take the dialog back to its start — the box
+   * cleared, a new secret and QR, their own line under it. If no new set-up arrives
+   * (offline, a 5xx, a cancelled step-up), "Could not start setup" says so instead.
+   * Anything else is said as itself through the shared mapping, never as a wrong code.
+   */
   const submit = async (value = code) => {
     if (value.length < 6) return;
     setError(null);
+    setRestart(null);
     try {
       const result = await confirm.mutateAsync(value);
       setCode('');
       onEnabled(result.recoveryCodes);
-    } catch {
-      setError(t(S.mfa.errors.invalidCode));
+    } catch (failure) {
+      const restartLine = restartLineOf(apiErrorReasonOf(failure));
+      if (restartLine === undefined) {
+        setError(mapApiError(failure));
+        return;
+      }
+      setCode('');
+      setRestart({ spent: enrollment, line: restartLine });
+      if ((await onRestart()) === 'failed') setError(t(S.mfa.errors.setupFailed));
     }
   };
 
@@ -633,14 +721,14 @@ function MfaScanDialog({
         <SettingsField
           label={t(S.mfa.codeLabel)}
           htmlFor="mfa-code"
-          error={error ?? undefined}
+          error={shownError ?? undefined}
         >
           <TotpCodeInput
             id="mfa-code"
             value={code}
             onChange={setCode}
             onComplete={(value) => void submit(value)}
-            invalid={error !== null}
+            invalid={shownError !== null}
             testId="mfa-code"
             aria-label={t(S.mfa.codeAria)}
           />

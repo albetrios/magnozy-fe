@@ -90,7 +90,7 @@
     "windowShort": "The date window must last at least 1 hour",
     "windowEnded": "The date window has already ended",
     "message": "Write a DM message",
-    "messageLong": "Message {{n}} can be up to 1000 characters",
+    "messageLong": "Message {{n}} is too long — shorten it",
     "messageButtons": "Message {{n}} can be up to 640 characters when it has buttons",
     "commentPlain": "Comment replies can only send one plain message unless Say hello is on.",
     "hello": "Write the hello message",
@@ -425,7 +425,7 @@
   "pause": {
     "title": "Pause “{{name}}”?",
     "body": "It stops answering new comments and messages straight away. Some people are part-way through it and have follow-up messages on the way.",
-    "keep": "Keep sending follow-ups already on the way",
+    "keep": "Keep follow-ups already on the way — they wait and go out when it’s on again",
     "action": "Pause",
     "cancel": "Cancel"
   },

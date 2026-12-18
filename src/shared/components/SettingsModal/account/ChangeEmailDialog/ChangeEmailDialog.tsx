@@ -76,6 +76,9 @@ export function ChangeEmailDialog({
       },
     );
 
+  // A refused code is magnozy-be's `400` (`code_wrong`, `code_expired`, `code_used_up`) —
+  // never a `401`, so the person stays signed in and one wrong code is one try (#5). Said
+  // under the code box through the shared reason mapping; the card stays open.
   const confirm = async () => {
     try {
       await confirmEmailChange(code);

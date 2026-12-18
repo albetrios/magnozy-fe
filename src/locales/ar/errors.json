@@ -120,7 +120,8 @@
       "mfa": {
         "disableFailed": "تعذّر تعطيل المصادقة الثنائية",
         "enableSuccess": "تم تفعيل المصادقة الثنائية",
-        "disableSuccess": "تم تعطيل المصادقة الثنائية"
+        "disableSuccess": "تم تعطيل المصادقة الثنائية",
+        "alreadyOff": "كانت المصادقة الثنائية معطّلة بالفعل"
       },
       "members": {
         "updateRoleFailed": "تعذّر تحديث الدور",

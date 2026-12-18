@@ -19,6 +19,19 @@ describe('MessageBubble', () => {
     expect(await screen.findByText('Hello there')).toBeInTheDocument();
   });
 
+  it('wraps a long link or word anywhere inside its bubble (#54)', async () => {
+    const word = 'a'.repeat(338);
+    renderWithProviders(
+      <MessageBubble
+        message={messageFixture({ text: word })}
+        isLastSeen={false}
+        onRetry={vi.fn()}
+        retrying={false}
+      />,
+    );
+    expect((await screen.findByText(word)).className).toContain('wrap-anywhere');
+  });
+
   it('offers retry on a failed team reply', async () => {
     const onRetry = vi.fn();
     const failed = messageFixture({ sender_type: 'team_member', send_status: 'failed' });

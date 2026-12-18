@@ -1,3 +1,5 @@
+import { utf8ByteLength } from '@/lib/utf8-byte-length.ts';
+
 import { COMMENT_TRIGGERS, TRIGGER_META } from '../../shared/trigger-catalog.ts';
 import {
   BUILDER_LIMITS as LIMITS,
@@ -93,10 +95,15 @@ function messageIssues(values: BuilderValues): BuilderIssue[] {
   values.messages.forEach((message, index) => {
     if (message.kind !== 'text') return;
     const n = index + 1;
-    const max = message.links.length > 0 ? LIMITS.buttonText : LIMITS.messageText;
-    if (message.text.length > max) {
+    // magnozy-be's two units (`automation.validator.ts`): with buttons, characters
+    // against 640; without, UTF-8 bytes against 1,000 — a Gujarati letter is three.
+    const withButtons = message.links.length > 0;
+    const tooLong = withButtons
+      ? message.text.length > LIMITS.buttonText
+      : utf8ByteLength(message.text) > LIMITS.messageText;
+    if (tooLong) {
       issues.push({
-        key: message.links.length > 0 ? 'messageButtons' : 'messageLong',
+        key: withButtons ? 'messageButtons' : 'messageLong',
         params: { n },
         step: 'messages',
       });

@@ -61,7 +61,7 @@ const DAY_CHOICES = Array.from(
 
 /**
  * The confirm every row action waits on (automations.md › Confirms): go live, resume, pause
- * (red, with "Keep sending follow-ups already on the way" in its own box, on by default →
+ * (red, with "Keep follow-ups already on the way — they wait and go out when it’s on again" in its own box, on by default →
  * `mode: keep`), delete (red, Undo afterwards), "can't go live yet" (opens the editor) and
  * "Answer missed comments" (how many days back, 1–7, 7 by default).
  */

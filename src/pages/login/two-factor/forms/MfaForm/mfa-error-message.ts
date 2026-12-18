@@ -1,4 +1,5 @@
 import i18n from '@/lib/i18n/i18n.ts';
+import { MFA_CODE_WRONG_REASON } from '@/shared/api/mfa-api.ts';
 import { AUTH_KEYS, AUTH_NS } from '@/shared/auth/auth-shell.constants.ts';
 import { apiErrorReasonOf, isHttpError } from '@/shared/errors/HttpError.ts';
 import { mapFrontendError } from '@/shared/errors/map-frontend-error.ts';
@@ -13,7 +14,7 @@ export function mfaErrorMessage(error: unknown, recovery: boolean): string {
   const reason = apiErrorReasonOf(error);
   const t = (key: string, options?: Record<string, unknown>) =>
     i18n.t(key, { ns: AUTH_NS, ...options });
-  if (reason === 'mfa_code_wrong') {
+  if (reason === MFA_CODE_WRONG_REASON) {
     return t(recovery ? AUTH_KEYS.mfa.errors.recoveryWrong : AUTH_KEYS.mfa.errors.wrong);
   }
   if (reason === 'mfa_locked') {

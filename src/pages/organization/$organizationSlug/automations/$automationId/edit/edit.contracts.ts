@@ -22,7 +22,13 @@ export const BUILDER_LIMITS = {
   /** "Reply like a person" needs at least this many public reply lines. */
   humanReplies: 3,
   messages: 10,
+  /**
+   * A text message without buttons, in UTF-8 bytes (`AUTOMATION_MESSAGE_TEXT_MAX_BYTES`) — a
+   * Gujarati letter takes 3. Also the field's `maxLength` in characters, which never blocks
+   * what the server takes: a character is at least one byte.
+   */
   messageText: 1000,
+  /** A text message with buttons, in characters (`AUTOMATION_BUTTON_TEXT_MAX_LENGTH`). */
   buttonText: 640,
   buttonTitle: 20,
   helloButtons: 3,

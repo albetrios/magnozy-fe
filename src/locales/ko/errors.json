@@ -120,7 +120,8 @@
       "mfa": {
         "disableFailed": "2단계 인증을 비활성화할 수 없습니다",
         "enableSuccess": "2단계 인증이 활성화됨",
-        "disableSuccess": "2단계 인증이 비활성화됨"
+        "disableSuccess": "2단계 인증이 비활성화됨",
+        "alreadyOff": "2단계 인증이 이미 비활성화되어 있었습니다"
       },
       "members": {
         "updateRoleFailed": "역할을 업데이트할 수 없습니다",

@@ -120,7 +120,8 @@
       "mfa": {
         "disableFailed": "Zwei-Faktor-Authentifizierung konnte nicht deaktiviert werden",
         "enableSuccess": "Zwei-Faktor-Authentifizierung aktiviert",
-        "disableSuccess": "Zwei-Faktor-Authentifizierung deaktiviert"
+        "disableSuccess": "Zwei-Faktor-Authentifizierung deaktiviert",
+        "alreadyOff": "Zwei-Faktor-Authentifizierung war bereits deaktiviert"
       },
       "members": {
         "updateRoleFailed": "Rolle konnte nicht aktualisiert werden",

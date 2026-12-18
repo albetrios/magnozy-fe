@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
+import { MFA_CODE_WRONG_REASON } from '@/shared/api/mfa-api.ts';
 import { HttpError } from '@/shared/errors/HttpError.ts';
 
 import { mfaErrorMessage } from './mfa-error-message.ts';
@@ -21,6 +22,13 @@ describe('mfaErrorMessage', () => {
     );
     expect(mfaErrorMessage(refusal(401, 'mfa_code_wrong'), true)).toBe(
       "That recovery code isn't right. Try another.",
+    );
+  });
+
+  it("reads the wrong-code reason from mfa-api, magnozy-be's `mfa_code_wrong`", () => {
+    expect(MFA_CODE_WRONG_REASON).toBe('mfa_code_wrong');
+    expect(mfaErrorMessage(refusal(401, MFA_CODE_WRONG_REASON), false)).toBe(
+      "That code isn't right. Try again.",
     );
   });
 

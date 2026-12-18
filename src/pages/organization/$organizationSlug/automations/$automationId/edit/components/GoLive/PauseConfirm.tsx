@@ -22,7 +22,7 @@ export interface PauseConfirmProps {
 
 /**
  * The header Pause's confirm (automation-builder.md › Success: "the same Pause dialog as the
- * list"): "Keep sending follow-ups already on the way", on by default → `mode: keep`.
+ * list"): "Keep follow-ups already on the way — they wait and go out when it’s on again", on by default → `mode: keep`.
  */
 export function PauseConfirm({ open, name, onOpenChange, onConfirm }: PauseConfirmProps) {
   const { t } = useTranslation(BUILDER_NS);

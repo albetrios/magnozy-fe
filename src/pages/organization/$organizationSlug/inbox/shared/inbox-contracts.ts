@@ -1,6 +1,10 @@
 import { z } from 'zod';
 
+import { utf8ByteLength } from '@/lib/utf8-byte-length.ts';
+
 import { TAG_COLORS } from '../../shared/tag-tones.ts';
+import { INBOX_KEYS } from '../inbox.constants.ts';
+import { isBlankText } from './reply-text.ts';
 
 /**
  * The team inbox's wire shapes — magnozy-be `instagram-conversation` and
@@ -121,12 +125,29 @@ export const messageSchema = z.object({
 /** One message. */
 export type Message = z.infer<typeof messageSchema>;
 
-/** magnozy-be's reply text limit (`INSTAGRAM_TEXT_MAX_CHARACTERS`, the composer's maxLength). */
-export const REPLY_MAX_CHARACTERS = 1000;
+/**
+ * magnozy-be's reply text limit in UTF-8 bytes (`AUTOMATION_MESSAGE_TEXT_MAX_BYTES`, Instagram's
+ * DM text limit): a Latin letter takes 1, a Gujarati or Hindi letter 3, most emoji 4 — so it is
+ * never a `maxLength` in characters (D8).
+ */
+export const REPLY_MAX_BYTES = 1000;
 
-/** The composer's form: the reply text, 1–1,000 characters after trimming. */
+/**
+ * The composer's form: the reply text, trimmed. Blank — only whitespace and invisible characters
+ * such as U+200B — is empty ("Write a message first", D9); more than {@link REPLY_MAX_BYTES} UTF-8
+ * bytes is too long (D8). Each message is the copy key the composer shows.
+ */
 export const replyFormSchema = z.object({
-  text: z.string().trim().min(1).max(REPLY_MAX_CHARACTERS),
+  text: z
+    .string()
+    .trim()
+    .refine((text) => !isBlankText(text), {
+      message: INBOX_KEYS.toast.empty,
+      abort: true,
+    })
+    .refine((text) => utf8ByteLength(text) <= REPLY_MAX_BYTES, {
+      message: INBOX_KEYS.composer.tooLong,
+    }),
 });
 
 /** The composer's values. */

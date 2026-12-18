@@ -36,8 +36,8 @@ export interface GoLiveOptions {
 /**
  * Go live from the builder (D6): the header button (footer ≤767) names the first problem and
  * jumps to it, else asks to confirm; confirming saves unsaved edits, goes live, plays the
- * confetti, then returns to the list. Pause asks first, with "Keep sending follow-ups already on
- * the way" (`keep`, on by default).
+ * confetti, then returns to the list. Pause asks first, with "Keep follow-ups already on the way"
+ * (`keep`, on by default: they wait while paused and go out once it is on again).
  */
 export function useGoLive(options: GoLiveOptions) {
   const { t } = useTranslation(BUILDER_NS);
@@ -80,7 +80,7 @@ export function useGoLive(options: GoLiveOptions) {
     if (created) options.onCreated(saved);
   };
 
-  /** Pause after its confirm (the list's dialog): `keep` sends follow-ups already on the way. */
+  /** Pause after its confirm (the list's dialog): `keep` holds follow-ups already on the way until it is on again. */
   const pause = async (mode: PauseMode) => {
     if (!options.detail) return;
     await actions.pause({ id: options.detail.id, name: options.name }, mode);
