@@ -130,6 +130,7 @@ export const SETTINGS_KEYS = {
       errors: {
         setupFailed: 'security.mfa.errors.setupFailed',
         invalidCode: 'security.mfa.errors.invalidCode',
+        setupExpired: 'security.mfa.errors.setupExpired',
       },
     },
     passkeys: {

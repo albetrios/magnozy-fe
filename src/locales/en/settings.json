@@ -69,7 +69,8 @@
       "scanHint": "Open Google Authenticator, 1Password, or another TOTP app and scan this code.",
       "errors": {
         "setupFailed": "Could not start setup. Please try again.",
-        "invalidCode": "That code didn’t match. Enter the current 6-digit code."
+        "invalidCode": "That code didn’t match. Scan the new QR code and try again.",
+        "setupExpired": "This setup expired, so here is a new QR code. Scan it, then enter the 6-digit code it shows."
       }
     },
     "passkeys": {

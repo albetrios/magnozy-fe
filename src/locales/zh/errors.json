@@ -120,7 +120,8 @@
       "mfa": {
         "disableFailed": "无法关闭双因素认证",
         "enableSuccess": "双因素认证已启用",
-        "disableSuccess": "双因素认证已关闭"
+        "disableSuccess": "双因素认证已关闭",
+        "alreadyOff": "双因素认证此前已关闭"
       },
       "members": {
         "updateRoleFailed": "无法更新角色",

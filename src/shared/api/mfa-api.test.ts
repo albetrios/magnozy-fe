@@ -1,5 +1,7 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
+import { HttpError } from '@/shared/errors/HttpError.ts';
+
 const { getMock, postMock, deleteMock } = vi.hoisted(() => ({
   getMock: vi.fn(),
   postMock: vi.fn(),
@@ -54,12 +56,51 @@ describe('mfa-api', () => {
     // magnozy-be has no collection DELETE — each method is removed by id.
     getMock.mockResolvedValue({ data: [{ id: 'mfa_1' }, { id: 'mfa_2' }] });
     deleteMock.mockResolvedValue({ data: null });
-    await disableMfa();
+    await expect(disableMfa()).resolves.toBe('disabled');
     expect(deleteMock).toHaveBeenCalledWith(
       expect.stringContaining('/auth/me/mfa/mfa_1'),
     );
     expect(deleteMock).toHaveBeenCalledWith(
       expect.stringContaining('/auth/me/mfa/mfa_2'),
     );
+  });
+
+  // #5: magnozy-be answers 404 for a method that is gone (another tab or device removed
+  // it since the list was read). The goal holds — it is off — so it is no failure.
+  const gone = (id: string) =>
+    new HttpError('Not found', 404, `/api/v1/auth/me/mfa/${id}`, 'DELETE', {
+      error: { reason: 'not_found' },
+    });
+
+  it('says two-factor was already off when every method is gone (404)', async () => {
+    getMock.mockResolvedValue({ data: [{ id: 'mfa_1' }] });
+    deleteMock.mockRejectedValue(gone('mfa_1'));
+    await expect(disableMfa()).resolves.toBe('alreadyOff');
+    expect(deleteMock).toHaveBeenCalledTimes(1);
+  });
+
+  it('keeps removing past a gone method and reports what it removed', async () => {
+    getMock.mockResolvedValue({ data: [{ id: 'mfa_1' }, { id: 'mfa_2' }] });
+    deleteMock.mockRejectedValueOnce(gone('mfa_1')).mockResolvedValueOnce({ data: null });
+    await expect(disableMfa()).resolves.toBe('disabled');
+    expect(deleteMock).toHaveBeenCalledTimes(2);
+  });
+
+  it('says two-factor was already off when no method is listed', async () => {
+    getMock.mockResolvedValue({ data: [] });
+    await expect(disableMfa()).resolves.toBe('alreadyOff');
+    expect(deleteMock).not.toHaveBeenCalled();
+  });
+
+  it('still fails on any other refusal', async () => {
+    const refused = new HttpError(
+      'Bad request',
+      400,
+      '/api/v1/auth/me/mfa/am_1',
+      'DELETE',
+    );
+    getMock.mockResolvedValue({ data: [{ id: 'am_1' }] });
+    deleteMock.mockRejectedValue(refused);
+    await expect(disableMfa()).rejects.toBe(refused);
   });
 });

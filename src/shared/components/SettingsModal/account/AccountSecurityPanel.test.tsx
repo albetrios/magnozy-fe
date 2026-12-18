@@ -287,15 +287,67 @@ describe('AccountSecurityPanel', () => {
     );
   });
 
-  it('says a wrong code is wrong and keeps the dialog open', async () => {
-    confirmMutateAsync.mockRejectedValueOnce(new Error('invalid'));
-    const user = userEvent.setup();
+  /** A refused enrol confirm as magnozy-be answers it (#5): 400 with its reason, never 401. */
+  const codeRefused = (reason: string) =>
+    new HttpError('Bad request', 400, '/api/v1/auth/me/mfa/enroll/confirm', 'POST', {
+      error: { code: 'VALIDATION_ERROR', reason },
+    });
+
+  /** Switch → set-up dialog → six digits typed (the box submits itself). */
+  async function typeSetupCode(user: ReturnType<typeof userEvent.setup>) {
     await renderPanel();
     await user.click(screen.getByTestId('mfa-switch'));
     await screen.findByTestId('mfa-setup-dialog');
     await user.type(screen.getByTestId('mfa-code'), '000000');
-    expect(await screen.findByText(copy(S.mfa.errors.invalidCode))).toBeInTheDocument();
-    expect(screen.getByTestId('mfa-setup-dialog')).toBeInTheDocument();
+  }
+
+  // Each staged secret takes ONE try — a wrong code spends it, and `mfa_enroll_expired`
+  // says it is spent or past its 10 minutes. Retyping cannot work after either, so the
+  // dialog goes back to its start at once: box cleared, its own line, a new secret and QR.
+  it.each([
+    ['a wrong code', 'mfa_code_wrong', S.mfa.errors.invalidCode],
+    ['an expired set-up', 'mfa_enroll_expired', S.mfa.errors.setupExpired],
+  ])(
+    'after %s: says why, shows a new QR at once, then turns on with the new secret',
+    async (_case, reason, line) => {
+      confirmMutateAsync.mockRejectedValueOnce(codeRefused(reason));
+      beginMutateAsync
+        .mockResolvedValueOnce({ secret: 'OLDSECRET', otpauthUri: 'otpauth://totp/old' })
+        .mockResolvedValueOnce({ secret: 'NEWSECRET', otpauthUri: 'otpauth://totp/new' });
+      const user = userEvent.setup();
+      await typeSetupCode(user);
+
+      const dialog = screen.getByTestId('mfa-setup-dialog');
+      await waitFor(() =>
+        expect(within(dialog).getByTestId('mfa-secret')).toHaveTextContent('NEWSECRET'),
+      );
+      expect(beginMutateAsync).toHaveBeenCalledTimes(2);
+      expect(within(dialog).getByRole('alert')).toHaveTextContent(copy(line));
+      // Said once, in place: no toast on top, the box empty, the old code never sent again.
+      expect(notifyMock.error).not.toHaveBeenCalled();
+      expect(screen.getByTestId('mfa-code')).toHaveValue('');
+      expect(confirmMutateAsync).toHaveBeenCalledTimes(1);
+
+      await user.type(screen.getByTestId('mfa-code'), '123456');
+      await waitFor(() => expect(confirmMutateAsync).toHaveBeenLastCalledWith('123456'));
+      expect(confirmMutateAsync).toHaveBeenCalledTimes(2);
+      expect(await screen.findByTestId('mfa-recovery-dialog')).toBeInTheDocument();
+    },
+  );
+
+  it('never calls a server failure a wrong code', async () => {
+    confirmMutateAsync.mockRejectedValueOnce(
+      new HttpError('Unavailable', 503, '/api/v1/auth/me/mfa/enroll/confirm', 'POST'),
+    );
+    const user = userEvent.setup();
+    await typeSetupCode(user);
+    const alert = await within(screen.getByTestId('mfa-setup-dialog')).findByRole(
+      'alert',
+    );
+    expect(alert).not.toHaveTextContent(copy(S.mfa.errors.invalidCode));
+    expect(alert.textContent).not.toBe('');
+    // Not a spent set-up: the same QR stays, nothing starts again.
+    expect(beginMutateAsync).toHaveBeenCalledTimes(1);
   });
 
   it('cancels enrollment without confirming anything', async () => {
@@ -319,6 +371,24 @@ describe('AccountSecurityPanel', () => {
     expect(disableMutateAsync).not.toHaveBeenCalled();
     await user.click(screen.getByTestId('mfa-disable-confirm-confirm'));
     await waitFor(() => expect(disableMutateAsync).toHaveBeenCalledTimes(1));
+    await waitFor(() =>
+      expect(screen.queryByTestId('mfa-disable-confirm')).not.toBeInTheDocument(),
+    );
+  });
+
+  it("leaves a failed turn-off to the hook's one toast and keeps the confirm open", async () => {
+    useMfaStatusMock.mockReturnValue({ ...querySuccess(true), refetch: refetchMfa });
+    disableMutateAsync.mockRejectedValueOnce(
+      new HttpError('Bad request', 400, '/api/v1/auth/me/mfa/am_1', 'DELETE'),
+    );
+    const user = userEvent.setup();
+    await renderPanel();
+    await user.click(screen.getByTestId('mfa-switch'));
+    await user.click(screen.getByTestId('mfa-disable-confirm-confirm'));
+    await waitFor(() => expect(disableMutateAsync).toHaveBeenCalledTimes(1));
+    // `useDisableMfa` toasts the refusal itself; the panel adding its own said it twice.
+    expect(notifyMock.error).not.toHaveBeenCalled();
+    expect(screen.getByTestId('mfa-disable-confirm')).toBeInTheDocument();
   });
 
   it('regenerates recovery codes and shows the new set', async () => {

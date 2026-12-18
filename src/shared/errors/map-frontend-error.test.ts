@@ -80,6 +80,23 @@ describe('mapFrontendError', () => {
     );
   });
 
+  // The email-change confirm refuses a code with 400 now (#5; it was 401, which signed the
+  // person out): the reasons it shares with the sign-in keep the sign-in's words.
+  it.each([
+    ['code_wrong', AUTH_KEYS.auth.email.codeWrong],
+    ['code_expired', AUTH_KEYS.auth.email.codeExpired],
+    ['code_used_up', AUTH_KEYS.auth.email.codeUsedUp],
+  ])('says a 400 %s from the email-change confirm in the shared words', (reason, key) => {
+    const error = new HttpError(
+      'Bad request',
+      400,
+      '/api/v1/auth/me/email-change/confirm',
+      'POST',
+      { error: { code: 'VALIDATION_ERROR', reason, detail: 'server words' } },
+    );
+    expect(mapFrontendError(error)).toBe(i18n.t(key, { ns: AUTH_NS }));
+  });
+
   it('says a stale save (record_changed) in our own words, not the server’s detail', () => {
     const err = new HttpError('HTTP 409', 409, '/app/contacts/contact_x', 'PATCH', {
       error: {

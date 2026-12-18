@@ -33,7 +33,12 @@ export function useBeginMfaEnrollment() {
   });
 }
 
-/** Confirm enrollment with a TOTP code; refreshes status on success. */
+/**
+ * Confirm enrollment with a TOTP code; refreshes status on success. No error toast:
+ * the set-up dialog says a refused code under the code box itself (#5) — a toast on
+ * top would say it twice. Like every write, a refused code is never sent again on
+ * its own (mutations do not retry).
+ */
 export function useConfirmMfaEnrollment() {
   return useAppMutation({
     mutationFn: (code: string) => api.confirmMfaEnrollment(code),
@@ -41,16 +46,24 @@ export function useConfirmMfaEnrollment() {
     successMessage: i18n.t(ERRORS_KEYS.frontend.hooks.mfa.enableSuccess, {
       ns: ERRORS_NS,
     }),
+    notifyOnError: false,
   });
 }
 
-/** Disable MFA; refreshes status on success. */
+/**
+ * Disable MFA; refreshes status on success. Found already off (every method gone,
+ * #5) it says so instead of "disabled" — the status refresh shows Off either way.
+ */
 export function useDisableMfa() {
   return useAppMutation({
     mutationFn: () => api.disableMfa(),
     invalidateKeys: [mfaQueryKey],
-    successMessage: i18n.t(ERRORS_KEYS.frontend.hooks.mfa.disableSuccess, {
-      ns: ERRORS_NS,
-    }),
+    successMessage: (outcome) =>
+      i18n.t(
+        outcome === 'alreadyOff'
+          ? ERRORS_KEYS.frontend.hooks.mfa.alreadyOff
+          : ERRORS_KEYS.frontend.hooks.mfa.disableSuccess,
+        { ns: ERRORS_NS },
+      ),
   });
 }

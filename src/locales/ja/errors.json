@@ -120,7 +120,8 @@
       "mfa": {
         "disableFailed": "二要素認証を無効にできませんでした",
         "enableSuccess": "二要素認証を有効にしました",
-        "disableSuccess": "二要素認証を無効にしました"
+        "disableSuccess": "二要素認証を無効にしました",
+        "alreadyOff": "二要素認証はすでに無効になっていました"
       },
       "members": {
         "updateRoleFailed": "ロールを更新できませんでした",

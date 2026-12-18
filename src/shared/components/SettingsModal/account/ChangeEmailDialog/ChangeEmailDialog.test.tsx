@@ -9,6 +9,7 @@ import {
   SETTINGS_NS,
 } from '@/shared/components/SettingsModal/settings.constants.ts';
 import type * as StepUpModule from '@/shared/components/StepUpDialog/index.ts';
+import { HttpError } from '@/shared/errors/HttpError.ts';
 import { meContextQueryKey } from '@/shared/tenancy/me-context.ts';
 import { axeForDialog } from '@/tests/utils/axe-for-dialog.ts';
 import { renderWithProviders } from '@/tests/utils/renderWithProviders.tsx';
@@ -133,6 +134,31 @@ describe('ChangeEmailDialog', () => {
     expect(invalidate).toHaveBeenCalledWith({ queryKey: meContextQueryKey });
     invalidate.mockRestore();
   });
+
+  /** A refused confirm as magnozy-be answers it (#5): 400 with its reason, never 401. */
+  const codeRefused = (reason: string) =>
+    new HttpError('Bad request', 400, '/api/v1/auth/me/email-change/confirm', 'POST', {
+      error: { code: 'VALIDATION_ERROR', reason, tries_left: 4 },
+    });
+
+  it.each(['code_wrong', 'code_expired', 'code_used_up'])(
+    'says a refused code (400 %s) under the box and keeps the code step open',
+    async (reason) => {
+      confirmMock.mockRejectedValueOnce(codeRefused(reason));
+      const user = userEvent.setup();
+      await renderDialog();
+      await reachCodeStep(user);
+      await user.type(screen.getByTestId('change-email-code'), '000000');
+      await user.click(screen.getByTestId('change-email-confirm'));
+      // The shared reason mapping's line (stubbed here; its own suite pins the words).
+      expect(await screen.findByRole('alert')).toHaveTextContent('That did not work.');
+      // One request — never sent again on its own — and the card stays open.
+      expect(confirmMock).toHaveBeenCalledOnce();
+      expect(screen.getByTestId('change-email-code')).toBeInTheDocument();
+      expect(onOpenChange).not.toHaveBeenCalledWith(false);
+      expect(cancelMock).not.toHaveBeenCalled();
+    },
+  );
 
   it('cancels the pending change when closed on the code step', async () => {
     const user = userEvent.setup();

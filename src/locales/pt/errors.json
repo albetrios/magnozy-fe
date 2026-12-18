@@ -120,7 +120,8 @@
       "mfa": {
         "disableFailed": "Não foi possível desativar a autenticação de dois fatores",
         "enableSuccess": "Autenticação de dois fatores ativada",
-        "disableSuccess": "Autenticação de dois fatores desativada"
+        "disableSuccess": "Autenticação de dois fatores desativada",
+        "alreadyOff": "A autenticação de dois fatores já estava desativada"
       },
       "members": {
         "updateRoleFailed": "Não foi possível atualizar a função",

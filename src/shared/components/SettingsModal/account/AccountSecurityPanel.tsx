@@ -2,7 +2,11 @@ import { type ReactNode, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
 import { copySensitiveText } from '@/lib/sensitive-clipboard.ts';
-import type { MfaEnrollment } from '@/shared/api/mfa-api.ts';
+import {
+  MFA_CODE_WRONG_REASON,
+  MFA_ENROLL_EXPIRED_REASON,
+  type MfaEnrollment,
+} from '@/shared/api/mfa-api.ts';
 import type { Passkey } from '@/shared/api/passkey-contracts.ts';
 import { QrCode } from '@/shared/components/QrCode/index.ts';
 import { RecoveryCodesPanel } from '@/shared/components/RecoveryCodesPanel/index.ts';
@@ -53,6 +57,8 @@ import { TotpCodeInput } from '@/shared/components/TotpCodeInput/index.ts';
 import { Button } from '@/shared/components/ui/button.tsx';
 import { Input } from '@/shared/components/ui/input.tsx';
 import { SectionErrorBoundary } from '@/shared/components/WidgetErrorBoundary/index.ts';
+import { mapApiError } from '@/shared/errors/errorHandler.ts';
+import { apiErrorReasonOf } from '@/shared/errors/HttpError.ts';
 import { mapFrontendError } from '@/shared/errors/map-frontend-error.ts';
 import { useLocaleFormat } from '@/shared/hooks/useLocaleFormat/index.ts';
 import { useMeContext } from '@/shared/hooks/useMeContext/index.ts';
@@ -425,13 +431,17 @@ function TwoFactorSection() {
   const [shown, setShown] = useState<ShownCodes | null>(null);
 
   // D9: re-authenticate first (the bootstrap email code is allowed — it is how a
-  // passwordless account enrolls its first second factor), then QR + code.
-  const turnOn = () =>
-    void guard(async () => setEnrollment(await begin.mutateAsync()), {
+  // passwordless account enrolls its first second factor), then QR + code. Also the
+  // way back to the start when the staged set-up is spent (#5): a new secret and QR.
+  const beginSetUp = () =>
+    guard(async () => setEnrollment(await begin.mutateAsync()), {
       onError: () => notify.error(t(S.mfa.errors.setupFailed)),
       stepUpAction: t(SETTINGS_KEYS.security.stepUp.actions.turnOnTwoFactor),
     });
 
+  // No `onError`: `useDisableMfa` toasts a refusal itself, and a second toast here said
+  // it twice. A method already gone is no refusal — the hook says two-factor was
+  // already off and refreshes the status (#5).
   const turnOff = () =>
     guard(
       async () => {
@@ -440,7 +450,6 @@ function TwoFactorSection() {
       },
       {
         allowEmailCode: false,
-        onError: reportError,
         stepUpAction: t(SETTINGS_KEYS.security.stepUp.actions.turnOffTwoFactor),
       },
     );
@@ -478,7 +487,9 @@ function TwoFactorSection() {
                   checked={on}
                   aria-label={t(S.mfa.title)}
                   disabled={isGuarding || begin.isPending}
-                  onCheckedChange={(next) => (next ? turnOn() : setDialog('off'))}
+                  onCheckedChange={(next) =>
+                    next ? void beginSetUp() : setDialog('off')
+                  }
                   data-testid="mfa-switch"
                 />
                 {on ? (
@@ -502,6 +513,7 @@ function TwoFactorSection() {
       <MfaScanDialog
         enrollment={enrollment}
         onClose={() => setEnrollment(null)}
+        onRestart={beginSetUp}
         onEnabled={(codes) => {
           setEnrollment(null);
           setShown({ codes, fresh: true });
@@ -538,14 +550,26 @@ function TwoFactorSection() {
   );
 }
 
+/**
+ * The enrol confirm's refusals that spend the staged secret (#5), each with the line said
+ * under the code box as the set-up starts again.
+ */
+const RESTART_LINE_BY_REASON: Readonly<Record<string, string>> = {
+  [MFA_CODE_WRONG_REASON]: S.mfa.errors.invalidCode,
+  [MFA_ENROLL_EXPIRED_REASON]: S.mfa.errors.setupExpired,
+};
+
 /** Step two of D9: the QR, the copyable key and the 6-digit code with the existing parts. */
 function MfaScanDialog({
   enrollment,
   onClose,
+  onRestart,
   onEnabled,
 }: {
   enrollment: MfaEnrollment | null;
   onClose: () => void;
+  /** Start the set-up again — a new secret and QR in this dialog. */
+  onRestart: () => Promise<void>;
   onEnabled: (codes: string[]) => void;
 }) {
   const { t } = useTranslation(SETTINGS_NS);
@@ -559,6 +583,14 @@ function MfaScanDialog({
     onClose();
   };
 
+  /**
+   * A refused code (#5) is magnozy-be's `400` with its reason — never `401`, so the person
+   * stays signed in. Each staged secret takes ONE try: a wrong code (`mfa_code_wrong`)
+   * spends it, and `mfa_enroll_expired` says it is spent or past its 10 minutes. Typing
+   * again cannot work after either, so both take the dialog back to its start — the box
+   * cleared, their own line under it, a new secret and QR at once. Anything else (offline,
+   * a server error) is said as itself through the shared mapping, never as a wrong code.
+   */
   const submit = async (value = code) => {
     if (value.length < 6) return;
     setError(null);
@@ -566,8 +598,15 @@ function MfaScanDialog({
       const result = await confirm.mutateAsync(value);
       setCode('');
       onEnabled(result.recoveryCodes);
-    } catch {
-      setError(t(S.mfa.errors.invalidCode));
+    } catch (failure) {
+      const restartLine = RESTART_LINE_BY_REASON[apiErrorReasonOf(failure) ?? ''];
+      if (restartLine === undefined) {
+        setError(mapApiError(failure));
+        return;
+      }
+      setCode('');
+      setError(t(restartLine));
+      await onRestart();
     }
   };
 
