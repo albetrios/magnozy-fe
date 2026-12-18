@@ -433,25 +433,26 @@ function TwoFactorSection() {
   // D9: re-authenticate first (the bootstrap email code is allowed — it is how a
   // passwordless account enrolls its first second factor), then QR + code. Also the
   // way back to the start when the staged set-up is spent (#5): a new secret and QR.
-  // Resolves `true` only once a new set-up is in the dialog — `false` when it failed
-  // (offline, a 5xx) or waits on a step-up — so a restart never says "scan the new QR"
-  // over the spent one. A restart says its failure under the code box, so only Turn on
-  // toasts it.
-  const beginSetUp = async ({ toastFailure = true } = {}): Promise<boolean> => {
-    let began = false;
+  // Resolves `began` only once a new set-up is in the dialog, `failed` when it could not
+  // start (offline, a 5xx) and `pending` while it waits on a step-up — so a restart never
+  // says "scan the new QR" over the spent one, nor "could not start" while the step-up is
+  // still open. A restart says its failure under the code box, so only Turn on toasts it.
+  const beginSetUp = async ({ toastFailure = true } = {}): Promise<SetUpOutcome> => {
+    let outcome: SetUpOutcome = 'pending';
     await guard(
       async () => {
         setEnrollment(await begin.mutateAsync());
-        began = true;
+        outcome = 'began';
       },
       {
-        onError: toastFailure
-          ? () => notify.error(t(S.mfa.errors.setupFailed))
-          : undefined,
+        onError: () => {
+          outcome = 'failed';
+          if (toastFailure) notify.error(t(S.mfa.errors.setupFailed));
+        },
         stepUpAction: t(SETTINGS_KEYS.security.stepUp.actions.turnOnTwoFactor),
       },
     );
-    return began;
+    return outcome;
   };
 
   // No `onError`: `useDisableMfa` toasts a refusal itself, and a second toast here said
@@ -582,6 +583,12 @@ function restartLineOf(reason: string | undefined): string | undefined {
   }
 }
 
+/**
+ * How a set-up start ended: a new set-up is here, it could not start, or it waits on a
+ * step-up the person has not finished yet.
+ */
+type SetUpOutcome = 'began' | 'failed' | 'pending';
+
 /** A restart (#5) waiting on its new set-up: the enrollment the code spent, and its line. */
 interface PendingRestart {
   spent: MfaEnrollment | null;
@@ -598,10 +605,11 @@ function MfaScanDialog({
   enrollment: MfaEnrollment | null;
   onClose: () => void;
   /**
-   * Start the set-up again — a new secret and QR in this dialog. Resolves `true` once
-   * they are here; `false` when the restart failed or waits on a step-up.
+   * Start the set-up again — a new secret and QR in this dialog. Resolves `began` once
+   * they are here, `failed` when the restart could not start and `pending` while it waits
+   * on a step-up.
    */
-  onRestart: () => Promise<boolean>;
+  onRestart: () => Promise<SetUpOutcome>;
   onEnabled: (codes: string[]) => void;
 }) {
   const { t } = useTranslation(SETTINGS_NS);
@@ -647,7 +655,7 @@ function MfaScanDialog({
       }
       setCode('');
       setRestart({ spent: enrollment, line: restartLine });
-      if (!(await onRestart())) setError(t(S.mfa.errors.setupFailed));
+      if ((await onRestart()) === 'failed') setError(t(S.mfa.errors.setupFailed));
     }
   };
 

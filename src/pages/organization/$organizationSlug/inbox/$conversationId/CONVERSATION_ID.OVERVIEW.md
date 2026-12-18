@@ -10,19 +10,19 @@ of the composer.
 
 ## Files
 
-| File                          | Responsibility                                                                 |
-| ----------------------------- | ------------------------------------------------------------------------------ |
-| `conversation-id.route.tsx`   | Route marker — exports `Component` rendering `ConversationPage`.               |
-| `conversation-id.manifest.ts` | Manifest — `kind: 'leaf'`, `contact:read`.                                     |
-| `ConversationPage.tsx`        | Loads the conversation, marks it read once, lays out the three parts.          |
-| `components/ThreadHeader/`    | Back, avatar, handle, who holds it, View in Audience, Take / Unassign.         |
-| `components/MessageLog/`      | `role="log"`, oldest first, older pages on demand, scrolls to newest.          |
-| `components/MessageBubble/`   | One message: caption, context card, file, text, status + Retry.                |
-| `components/Composer/`        | Reply window line, textarea (140px, D37, wraps long words), Send; Enter sends. |
+| File                          | Responsibility                                                                     |
+| ----------------------------- | ---------------------------------------------------------------------------------- |
+| `conversation-id.route.tsx`   | Route marker — exports `Component` rendering `ConversationPage`.                   |
+| `conversation-id.manifest.ts` | Manifest — `kind: 'leaf'`, `contact:read`.                                         |
+| `ConversationPage.tsx`        | Loads the conversation, marks it read once, lays out the three parts.              |
+| `components/ThreadHeader/`    | Back, avatar, handle, who holds it, View in Audience, Take / Unassign.             |
+| `components/MessageLog/`      | `role="log"`, oldest first, older pages on demand, scrolls to newest.              |
+| `components/MessageBubble/`   | One message: caption, context card, file, text, status + Retry.                    |
+| `components/Composer/`        | Reply window line, textarea (max 140px, D37, wraps long words), Send; Enter sends. |
 
 Data comes from the inbox family's shared folder (its api module and the useInbox hook).
-The composer counts a reply in UTF-8 bytes like magnozy-be (1,000, D8): the room left shows
-from 100, and Send is held back over the limit or on a blank reply (D9). The visible count is
+The composer counts a reply in UTF-8 bytes like magnozy-be (1,000, `fix-lane-three-and-five-edge-cases-2026-12-17-oqfe` D8): the room left shows
+from 100, and Send is held back over the limit or on a blank reply (`fix-lane-three-and-five-edge-cases-2026-12-17-oqfe` D9). The visible count is
 not live; a hidden polite twin says it once typing pauses for a second.
 
 ## Test ids

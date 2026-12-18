@@ -192,10 +192,10 @@ export const INBOX_CHANGES_POLL_MS = 15_000;
 /** The composer's tallest height (D37): 140px, then it scrolls. */
 export const COMPOSER_MAX_HEIGHT_CLASS = 'max-h-35';
 
-/** The composer shows the room left once this many UTF-8 bytes or fewer remain (D8). */
+/** The composer shows the room left once this many UTF-8 bytes or fewer remain (fix-lane-three-and-five-edge-cases-2026-12-17-oqfe D8). */
 export const COMPOSER_ROOM_LEFT_FROM_BYTES = 100;
 
-/** At this many UTF-8 bytes left or fewer, the room-left line takes the warning tone (D8). */
+/** At this many UTF-8 bytes left or fewer, the room-left line takes the warning tone (fix-lane-three-and-five-edge-cases-2026-12-17-oqfe D8). */
 export const COMPOSER_ROOM_LOW_BYTES = 20;
 
 /**

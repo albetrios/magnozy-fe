@@ -80,7 +80,7 @@ export function useGoLive(options: GoLiveOptions) {
     if (created) options.onCreated(saved);
   };
 
-  /** Pause after its confirm (the list's dialog): `keep` sends follow-ups already on the way. */
+  /** Pause after its confirm (the list's dialog): `keep` holds follow-ups already on the way until it is on again. */
   const pause = async (mode: PauseMode) => {
     if (!options.detail) return;
     await actions.pause({ id: options.detail.id, name: options.name }, mode);

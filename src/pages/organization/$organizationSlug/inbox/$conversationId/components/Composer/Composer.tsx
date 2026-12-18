@@ -373,10 +373,15 @@ export function Composer({ conversation }: { conversation: Conversation }) {
     }
   };
 
-  const bytesLeft = REPLY_MAX_BYTES - utf8ByteLength(draft.trim());
+  // A blank draft (only spaces or invisible characters) is held as blank, never as too
+  // long: 400 zero-width spaces fill the bytes but Send says "write a message first", so
+  // the room line stays at the full limit rather than saying it is over.
+  const blank = isBlankText(draft);
+  const bytesLeft = blank
+    ? REPLY_MAX_BYTES
+    : REPLY_MAX_BYTES - utf8ByteLength(draft.trim());
   const tooLong = bytesLeft < 0;
-  // Held back: blank (only spaces or invisible characters) or over the limit.
-  const held = isBlankText(draft) || tooLong;
+  const held = blank || tooLong;
   const placeholder = t(
     closed ? INBOX_KEYS.composer.placeholderClosed : INBOX_KEYS.composer.placeholder,
     { handle },

@@ -177,6 +177,21 @@ describe('Composer', () => {
     expect(sendReply).not.toHaveBeenCalled();
   });
 
+  // 400 zero-width spaces are 1,200 bytes, yet still blank: Send says "write a message
+  // first", so the room line must not say "too long" beside it.
+  it('reads a long invisible-only reply as empty, never as too long', async () => {
+    vi.mocked(sendReply).mockReset();
+    notifyInfo.mockReset();
+    const field = await typeReply('\u200B'.repeat(400));
+    expect(screen.getByTestId('inbox-composer-room-left')).toBeEmptyDOMElement();
+    expect(field).not.toHaveAttribute('aria-invalid');
+    const send = screen.getByTestId('inbox-send');
+    expect(send).toHaveAttribute('aria-disabled', 'true');
+    fireEvent.click(send);
+    await waitFor(() => expect(notifyInfo).toHaveBeenCalledWith('Write a message first'));
+    expect(sendReply).not.toHaveBeenCalled();
+  });
+
   it('shows a read-only note to a viewer', async () => {
     can.value = false;
     const { container } = renderWithProviders(

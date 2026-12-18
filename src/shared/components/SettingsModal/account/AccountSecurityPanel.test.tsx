@@ -368,12 +368,11 @@ describe('AccountSecurityPanel', () => {
     await typeSetupCode(user);
 
     const dialog = screen.getByTestId('mfa-setup-dialog');
-    // Waiting on the step-up: still the spent QR, so no "scan the new QR" yet.
+    // Waiting on the step-up: still the spent QR, so no "scan the new QR" yet — and no
+    // "could not start setup" either, since the set-up has not failed.
     const prompt = await screen.findByTestId('stub-step-up');
     expect(within(dialog).getByTestId('mfa-secret')).toHaveTextContent('OLDSECRET');
-    expect(within(dialog).getByRole('alert')).not.toHaveTextContent(
-      copy(S.mfa.errors.invalidCode),
-    );
+    expect(within(dialog).queryByRole('alert')).toBeNull();
 
     // The set-up dialog's overlay blocks pointer events on the page; click the stub directly.
     fireEvent.click(prompt);

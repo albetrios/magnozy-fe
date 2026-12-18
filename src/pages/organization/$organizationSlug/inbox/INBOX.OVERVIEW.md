@@ -16,24 +16,24 @@ and refreshes what moved. "Mark as unread" (the thread's ⋯ menu) calls
 
 ## Files
 
-| File                            | Responsibility                                                     |
-| ------------------------------- | ------------------------------------------------------------------ |
-| `inbox.route.tsx`               | Route marker — exports `Component` rendering `InboxLayout`.        |
-| `inbox.manifest.ts`             | Manifest — `kind: 'layout'`, `contact:read`, nav section `inbox`.  |
-| `inbox.constants.ts`            | Namespace, key paths, test ids, poll interval, composer height.    |
-| `inbox.search.ts`               | `filter` / `q` search schema, `validateInboxSearch`.               |
-| `InboxLayout.tsx`               | Tools bar + two-pane card (chat column `minmax(0,1fr)`); the poll. |
-| `components/InboxToolbar/`      | Filter menu with counts, clear filter, search.                     |
-| `components/ConversationList/`  | Rows, load more, empty per filter, phone swipe (Take / Mark read). |
-| `components/ConversationRow/`   | One row: avatar, handle, unread dot, time, preview, assignee.      |
-| `shared/inbox-contracts.ts`     | Zod wire shapes (conversation, counts, message, reply form).       |
-| `shared/reply-text.ts`          | The reply's blank check, as magnozy-be's (bytes: `@/lib`).         |
-| `shared/inbox-api.ts`           | Fetchers over `apiClient` (family-private).                        |
-| `shared/inbox-query-keys.ts`    | Org-scoped query keys.                                             |
-| `shared/hooks/useInbox/`        | Queries and writes (take, release, read, send, retry), polling.    |
-| `shared/hooks/useInboxSearch/`  | Reads and replaces the URL search.                                 |
-| `shared/conversation-format.ts` | Assignment, preview prefix and handle helpers.                     |
-| `shared/inbox-links.ts`         | Hrefs for the list, a conversation and the contact over Audience.  |
+| File                            | Responsibility                                                                                           |
+| ------------------------------- | -------------------------------------------------------------------------------------------------------- |
+| `inbox.route.tsx`               | Route marker — exports `Component` rendering `InboxLayout`.                                              |
+| `inbox.manifest.ts`             | Manifest — `kind: 'layout'`, `contact:read`, nav section `inbox`.                                        |
+| `inbox.constants.ts`            | Namespace, key paths, test ids, poll interval, composer height, room-left thresholds and announce delay. |
+| `inbox.search.ts`               | `filter` / `q` search schema, `validateInboxSearch`.                                                     |
+| `InboxLayout.tsx`               | Tools bar + two-pane card (chat column `minmax(0,1fr)`); the poll.                                       |
+| `components/InboxToolbar/`      | Filter menu with counts, clear filter, search.                                                           |
+| `components/ConversationList/`  | Rows, load more, empty per filter, phone swipe (Take / Mark read).                                       |
+| `components/ConversationRow/`   | One row: avatar, handle, unread dot, time, preview, assignee.                                            |
+| `shared/inbox-contracts.ts`     | Zod wire shapes (conversation, counts, message, reply form).                                             |
+| `shared/reply-text.ts`          | The reply's blank check, as magnozy-be's; the byte count is `src/lib/utf8-byte-length.ts`.               |
+| `shared/inbox-api.ts`           | Fetchers over `apiClient` (family-private).                                                              |
+| `shared/inbox-query-keys.ts`    | Org-scoped query keys.                                                                                   |
+| `shared/hooks/useInbox/`        | Queries and writes (take, release, read, send, retry), polling.                                          |
+| `shared/hooks/useInboxSearch/`  | Reads and replaces the URL search.                                                                       |
+| `shared/conversation-format.ts` | Assignment, preview prefix and handle helpers.                                                           |
+| `shared/inbox-links.ts`         | Hrefs for the list, a conversation and the contact over Audience.                                        |
 
 ## Test ids
 
