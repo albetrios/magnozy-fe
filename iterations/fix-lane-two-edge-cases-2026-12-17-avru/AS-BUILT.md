@@ -15,13 +15,24 @@ What was actually built, ledger row by ledger row, against the approved plan in
 | #   | Ledger row | Revised row | Decision |
 | --- | ---------- | ----------- | -------- |
 
+## Acceptance (BRIEF.md)
+
+| Criterion                                                                                                                                                                            | Met | Evidence                                                                                                                                                                                                                                                                                                                                                                                                                                                                                   |
+| ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | --- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| #1 — 0 live accounts: "Connect your first Instagram account" and "No accounts connected yet"; 1+: "Add another Instagram account" and "N accounts connected · no limit on your plan" | yes | `IntroStage.test.tsx` › "speaks the first-account copy when the workspace has no account (bug #1)", "speaks the add-another copy with the account count", "keeps the add-another copy and shows no count while the count is unknown"; `ConnectPage.test.tsx` › "reads the first-account copy once the list holds no live account (bug #1)", "counts the live accounts with the add-another copy" (1 live + 1 revoked → 1), "shows no count and no first-account copy while the list loads" |
+| #2 — a 4xx invite link asks once and shows the invalid-link state; a 5xx is still retried                                                                                            | yes | `useInvitationPreview.test.tsx` › "asks once when the server answers 400 / 404 (bug #2)", "retries a server failure as the app does" (503 → 3 calls); the invalid-link (revoked) state for a refused preview: `InvitePage.test.tsx` › "shows an unknown id or wrong token as revoked"                                                                                                                                                                                                      |
+
+Verification: `pnpm health` — all 15 phases green (lint, Biome, docs lint, type check, unit tests, build, bundle size, env, public assets, TSDoc budget, Knip, design tokens, route-island structure, agent-os wiring); `pnpm validate:tokens`, `validate:theme-axis`, `validate:structure`, `validate:testids`, `type-check`, `lint` green. The visual baseline lane (`pnpm test:visual`) is not reached: the Connect sheet's intro has no baseline, and the invite error shot (`/invite/inv_missing`) is decided without a request, so neither fix can move a baseline — PR CI runs the lane against magnozy-be's image.
+
 ## Summary
 
 - **Planned, not built** (deferred, user OK): —
 - **Built, not planned:** —
-- **Follow-ups for the next iteration:** —
+- **Follow-ups for the next iteration:** translate the `connect` namespace (English in every locale today, D8); bring the spec's first-time permissions list into the Connect sheet if the design wants it there as well as in onboarding (D6). magnozy-be's Lane 2 iteration adds a 409 `email_code_already_added` on `POST /auth/me/auth-methods` and a 409 `webhook_url_in_use` on `POST /notify/webhooks`; the webhook form already shows the server's message (`mapApiError`), so neither needs a website change here.
 
 ## Standing deviations
 
-| Item | Design says | Built as | Since iteration | Decision |
-| ---- | ----------- | -------- | --------------- | -------- |
+| Item                              | Design says                                         | Built as                                                                       | Since iteration | Decision                 |
+| --------------------------------- | --------------------------------------------------- | ------------------------------------------------------------------------------ | --------------- | ------------------------ |
+| Connect sheet title at 0 accounts | The spec's fixed h2 "Add another Instagram account" | "Connect your first Instagram account" while the workspace has no live account | #1              | [D5](plans/decisions.md) |
+| Connect sheet permissions list    | The spec's first-time permissions list in the box   | Not shown on the Connect sheet (onboarding's connect step shows it)            | #1              | [D6](plans/decisions.md) |
