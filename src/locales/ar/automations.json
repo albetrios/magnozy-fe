@@ -116,6 +116,7 @@
     "resume": "Resume",
     "pause": "Pause",
     "duplicate": "Duplicate",
+    "answerMissed": "Answer missed comments",
     "delete": "Delete"
   },
   "confirm": {
@@ -148,6 +149,14 @@
       "action": "Open in editor",
       "cancel": "Not now",
       "noKeywords": "It has no words to listen for yet"
+    },
+    "answerMissed": {
+      "title": "Answer missed comments on “{{name}}”?",
+      "body": "We look back over the comments on this automation's posts and send the first message to everyone whose comment matches and who hasn't had a reply yet — once per person.",
+      "days": "How many days back",
+      "limit": "Instagram lets you message someone for up to 7 days after they comment.",
+      "action": "Answer missed comments",
+      "cancel": "Not now"
     }
   },
   "toast": {
@@ -167,7 +176,16 @@
     "locked_other": "You just changed this automation. Try again in {{count}} seconds.",
     "viewer": "Viewers can look at automations and audience, but not change anything.",
     "problemsHidden": "Hidden. Problems still show on each card and in the editor.",
-    "planLacksFeature": "One of this automation's steps needs a higher plan. Upgrade in Billing, or turn that step off."
+    "planLacksFeature": "One of this automation's steps needs a higher plan. Upgrade in Billing, or turn that step off.",
+    "backfillStarted": "Checking past comments — replies go out over the next few minutes.",
+    "backfillRefused": {
+      "plan_lacks_feature": "Answering missed comments needs a higher plan. Upgrade in Billing.",
+      "channel_lacks_feature": "This Instagram account can't answer past comments yet.",
+      "permission_not_granted": "Instagram hasn't allowed us to read this account's comments. Reconnect the account and allow comments.",
+      "automation_not_live": "Only a live automation can answer missed comments. Go live first, then try again.",
+      "automation_backfill_not_supported": "Only post-comment and ad-comment automations can answer missed comments.",
+      "automation_backfill_in_progress": "Already checking past comments for this automation — replies go out over the next few minutes."
+    }
   },
   "problems": {
     "region": "Automation problems",

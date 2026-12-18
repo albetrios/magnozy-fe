@@ -3,9 +3,18 @@ import { useTranslation } from 'react-i18next';
 
 import { ConfirmDialog } from '@/shared/components/ConfirmDialog/index.ts';
 import { Checkbox } from '@/shared/components/ui/checkbox.tsx';
-import { AlertCircle, type AppIcon, PauseGlyph, Zap } from '@/shared/icons/index.ts';
+import { ToggleGroup, ToggleGroupItem } from '@/shared/components/ui/toggle-group.tsx';
+import { useLocaleFormat } from '@/shared/hooks/useLocaleFormat/index.ts';
+import {
+  AlertCircle,
+  type AppIcon,
+  MessageSquareReply,
+  PauseGlyph,
+  Zap,
+} from '@/shared/icons/index.ts';
 
 import {
+  ANSWER_MISSED_DAYS,
   AUTOMATIONS_KEYS as KEYS,
   AUTOMATIONS_NS,
   AUTOMATIONS_TEST_IDS as IDS,
@@ -15,12 +24,15 @@ import { notReadyReason } from './not-ready-reason.ts';
 
 /**
  * Props for the confirm a row action waits on: the pending action, the keep-follow-ups
- * choice and its close and confirm handlers.
+ * choice, the "Answer missed comments" days and its close and confirm handlers.
  */
 export interface StatusConfirmProps {
   pending: PendingAction | null;
   keepFollowUps: boolean;
   onKeepFollowUps: (keep: boolean) => void;
+  /** How many days "Answer missed comments" reads back (1–7). */
+  answerMissedDays: number;
+  onAnswerMissedDays: (days: number) => void;
   onClose: () => void;
   onConfirm: () => Promise<void>;
 }
@@ -38,22 +50,34 @@ const ICON_OF: Record<
   notReady: { icon: Zap, tone: 'butter' },
   pause: { icon: PauseGlyph, tone: 'blush' },
   delete: { icon: AlertCircle, tone: 'blush' },
+  answerMissed: { icon: MessageSquareReply, tone: 'butter' },
 };
+
+/** The day choices "Answer missed comments" offers, 1 to 7. */
+const DAY_CHOICES = Array.from(
+  { length: ANSWER_MISSED_DAYS.max - ANSWER_MISSED_DAYS.min + 1 },
+  (_, index) => ANSWER_MISSED_DAYS.min + index,
+);
 
 /**
  * The confirm every row action waits on (automations.md › Confirms): go live, resume, pause
  * (red, with "Keep follow-ups already on the way — they wait and go out when it’s on again" in its own box, on by default →
- * `mode: keep`), delete (red, Undo afterwards) and "can't go live yet" (opens the editor).
+ * `mode: keep`), delete (red, Undo afterwards), "can't go live yet" (opens the editor) and
+ * "Answer missed comments" (how many days back, 1–7, 7 by default).
  */
 export function StatusConfirm({
   pending,
   keepFollowUps,
   onKeepFollowUps,
+  answerMissedDays,
+  onAnswerMissedDays,
   onClose,
   onConfirm,
 }: StatusConfirmProps) {
   const { t } = useTranslation(AUTOMATIONS_NS);
+  const { formatNumber } = useLocaleFormat();
   const keepId = useId();
+  const daysId = useId();
   const kind = pending?.kind ?? 'goLive';
   const name = pending?.row.name ?? '';
   const copy = KEYS.confirm[kind];
@@ -79,6 +103,38 @@ export function StatusConfirm({
           />
           <label htmlFor={keepId}>{t(KEYS.confirm.pause.keep)}</label>
         </span>
+      </>
+    );
+  } else if (pending?.kind === 'answerMissed') {
+    description = (
+      <>
+        {t(KEYS.confirm.answerMissed.body)}
+        <span className="text-foreground mt-3.5 block text-sm font-semibold" id={daysId}>
+          {t(KEYS.confirm.answerMissed.days)}
+        </span>
+        <ToggleGroup
+          type="single"
+          spacing={1}
+          value={String(answerMissedDays)}
+          aria-labelledby={daysId}
+          data-testid={IDS.answerMissedDays}
+          onValueChange={(next) => {
+            if (next) onAnswerMissedDays(Number(next));
+          }}
+          className="mt-2 grid w-full grid-cols-7 gap-1"
+        >
+          {DAY_CHOICES.map((day) => (
+            <ToggleGroupItem
+              key={day}
+              value={String(day)}
+              data-testid={IDS.answerMissedDay(day)}
+              className="bg-background hover:bg-muted hover:text-foreground data-[state=on]:border-primary data-[state=on]:bg-primary data-[state=on]:text-primary-foreground h-9 w-full min-w-0 rounded-md border px-0 text-sm tabular-nums"
+            >
+              {formatNumber(day)}
+            </ToggleGroupItem>
+          ))}
+        </ToggleGroup>
+        <span className="mt-2 block text-xs">{t(KEYS.confirm.answerMissed.limit)}</span>
       </>
     );
   }

@@ -7,6 +7,9 @@ import { fetchAllPages } from '@/shared/api/fetch-all-pages.ts';
 import { apiErrorReasonOf } from '@/shared/errors/HttpError.ts';
 
 import {
+  type AutomationBackfill,
+  automationBackfillWire,
+  automationOpenBackfillWire,
   type AutomationRow,
   automationRowWire,
   automationSuggestionWire,
@@ -15,6 +18,7 @@ import {
   type OnboardingChecklist,
   onboardingChecklistWire,
   type PauseMode,
+  toAutomationBackfill,
   toAutomationRow,
   toHealthProblem,
   toOnboardingChecklist,
@@ -163,6 +167,38 @@ export async function retryFailedMessages(
     body: {},
     idempotencyKey,
   });
+}
+
+/**
+ * `POST /app/automations/{id}/backfills` — "Answer missed comments": magnozy-be reads the last
+ * `days` (1–7) of comments on the automation's posts again and sends the opening DM to each
+ * matching commenter it has not answered yet (once per person).
+ */
+export async function startAutomationBackfill(
+  automationId: string,
+  days: number,
+  idempotencyKey: string,
+): Promise<AutomationBackfill> {
+  const res = await api.post('/app/automations/{automation_id}/backfills', {
+    params: { automation_id: automationId },
+    body: { days },
+    idempotencyKey,
+  });
+  return toAutomationBackfill(automationBackfillWire.parse(res.data));
+}
+
+/**
+ * The automation's queued or reading past-comments read (`GET /app/automations/{id}` ›
+ * `open_backfill`), or `null` — the list rows do not carry it, so the row asks before it offers one.
+ */
+export async function getOpenAutomationBackfill(
+  automationId: string,
+): Promise<AutomationBackfill | null> {
+  const res = await api.get('/app/automations/{automation_id}', {
+    params: { automation_id: automationId },
+  });
+  const open = automationOpenBackfillWire.parse(res.data).open_backfill;
+  return open ? toAutomationBackfill(open) : null;
 }
 
 /** The Instagram part of `GET /app/social/channel-accounts/{id}` the hero reads. */
