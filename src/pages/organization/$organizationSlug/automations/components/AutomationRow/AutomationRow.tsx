@@ -12,9 +12,11 @@ import {
 } from '@/shared/components/ui/dropdown-menu.tsx';
 import { useLocaleFormat } from '@/shared/hooks/useLocaleFormat/index.ts';
 import {
+  type AppIcon,
   ArrowRight,
   Copy,
   Info,
+  MessageSquareReply,
   MoreHorizontal,
   PauseGlyph,
   Play,
@@ -26,7 +28,12 @@ import {
   AUTOMATIONS_NS,
   AUTOMATIONS_TEST_IDS as IDS,
 } from '../../automations.constants.ts';
-import { agoOf, tappedPercentOf, toggleActionOf } from '../../automations.model.ts';
+import {
+  agoOf,
+  canAnswerMissedComments,
+  tappedPercentOf,
+  toggleActionOf,
+} from '../../automations.model.ts';
 import type { PickableMedia } from '../../shared/account-media.ts';
 import {
   type AutomationRow as Row,
@@ -61,7 +68,7 @@ const STAGGER = [
 
 /**
  * Props for one automation row: the row, its position, swipe mode and its open, toggle,
- * duplicate and delete handlers.
+ * duplicate, answer-missed-comments and delete handlers.
  */
 export interface AutomationRowProps {
   row: Row;
@@ -71,6 +78,8 @@ export interface AutomationRowProps {
   onOpen: () => void;
   onToggle: () => void;
   onDuplicate: () => void;
+  /** "Answer missed comments" — offered on a live comment or ad-comment automation only. */
+  onAnswerMissed?: () => void;
   onDelete: () => void;
   /** The post it listens to, when loaded (picture, link); the way-to-start icon otherwise. */
   media?: PickableMedia | null;
@@ -93,6 +102,7 @@ export function AutomationRow({
   onOpen,
   onToggle,
   onDuplicate,
+  onAnswerMissed,
   onDelete,
   media = null,
 }: AutomationRowProps) {
@@ -219,44 +229,15 @@ export function AutomationRow({
       />
 
       <div className="relative z-10 [grid-area:more]">
-        <DropdownMenu>
-          <DropdownMenuTrigger asChild>
-            <button
-              type="button"
-              aria-label={t(KEYS.row.moreAria, { name: row.name })}
-              title={t(KEYS.row.moreTip)}
-              data-testid={IDS.rowMenu}
-              data-slot="icon-button"
-              // Always shown, as in the prototype's list (`data-fw-amore`).
-              className="text-foreground hover:bg-foreground/8 flex size-10 items-center justify-center rounded-lg"
-            >
-              <MoreHorizontal className="size-4.5" aria-hidden />
-            </button>
-          </DropdownMenuTrigger>
-          <DropdownMenuContent
-            align="end"
-            aria-label={t(KEYS.row.menuLabel, { name: row.name })}
-            className="w-50 rounded-xl p-1"
-          >
-            <DropdownMenuItem data-testid={IDS.rowToggle} onSelect={onToggle}>
-              <ToggleIcon aria-hidden />
-              {toggleLabel}
-            </DropdownMenuItem>
-            <DropdownMenuItem data-testid={IDS.rowDuplicate} onSelect={onDuplicate}>
-              <Copy aria-hidden />
-              {t(KEYS.menu.duplicate)}
-            </DropdownMenuItem>
-            <DropdownMenuSeparator />
-            <DropdownMenuItem
-              variant="destructive"
-              data-testid={IDS.rowDelete}
-              onSelect={onDelete}
-            >
-              <Trash aria-hidden />
-              {t(KEYS.menu.delete)}
-            </DropdownMenuItem>
-          </DropdownMenuContent>
-        </DropdownMenu>
+        <RowMenu
+          row={row}
+          toggleIcon={ToggleIcon}
+          toggleLabel={toggleLabel}
+          onToggle={onToggle}
+          onDuplicate={onDuplicate}
+          onAnswerMissed={onAnswerMissed}
+          onDelete={onDelete}
+        />
       </div>
     </div>
   );
@@ -298,6 +279,71 @@ export function AutomationRow({
     >
       {card}
     </SwipeRow>
+  );
+}
+
+/**
+ * The row's ⋯ menu: the toggle, duplicate, "Answer missed comments" (a live comment or
+ * ad-comment automation only) and delete.
+ */
+function RowMenu({
+  row,
+  toggleIcon: ToggleIcon,
+  toggleLabel,
+  onToggle,
+  onDuplicate,
+  onAnswerMissed,
+  onDelete,
+}: Pick<
+  AutomationRowProps,
+  'row' | 'onToggle' | 'onDuplicate' | 'onAnswerMissed' | 'onDelete'
+> & { toggleIcon: AppIcon; toggleLabel: string }) {
+  const { t } = useTranslation(AUTOMATIONS_NS);
+  return (
+    <DropdownMenu>
+      <DropdownMenuTrigger asChild>
+        <button
+          type="button"
+          aria-label={t(KEYS.row.moreAria, { name: row.name })}
+          title={t(KEYS.row.moreTip)}
+          data-testid={IDS.rowMenu}
+          data-slot="icon-button"
+          // Always shown, as in the prototype's list (`data-fw-amore`).
+          className="text-foreground hover:bg-foreground/8 flex size-10 items-center justify-center rounded-lg"
+        >
+          <MoreHorizontal className="size-4.5" aria-hidden />
+        </button>
+      </DropdownMenuTrigger>
+      <DropdownMenuContent
+        align="end"
+        aria-label={t(KEYS.row.menuLabel, { name: row.name })}
+        className="w-50 rounded-xl p-1"
+      >
+        <DropdownMenuItem data-testid={IDS.rowToggle} onSelect={onToggle}>
+          <ToggleIcon aria-hidden />
+          {toggleLabel}
+        </DropdownMenuItem>
+        <DropdownMenuItem data-testid={IDS.rowDuplicate} onSelect={onDuplicate}>
+          <Copy aria-hidden />
+          {t(KEYS.menu.duplicate)}
+        </DropdownMenuItem>
+        {onAnswerMissed && canAnswerMissedComments(row) ? (
+          <DropdownMenuItem data-testid={IDS.rowAnswerMissed} onSelect={onAnswerMissed}>
+            <MessageSquareReply aria-hidden />
+            {t(KEYS.menu.answerMissed)}
+          </DropdownMenuItem>
+        ) : null}
+        <DropdownMenuSeparator />
+        <DropdownMenuItem
+          variant="destructive"
+          data-testid={IDS.rowDelete}
+          onSelect={onDelete}
+        >
+          <Trash aria-hidden />
+          {t(KEYS.menu.delete)}
+        </DropdownMenuItem>
+      </DropdownMenuContent>
+    </DropdownMenu>
   );
 }
 

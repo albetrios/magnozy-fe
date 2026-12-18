@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 
 import {
   agoOf,
+  canAnswerMissedComments,
   emptyReason,
   filterRows,
   heroNumbers,
@@ -114,5 +115,16 @@ describe('ideasFor', () => {
 
   it('suggests nothing when magnozy-be suggests nothing', () => {
     expect(ideasFor([])).toEqual([]);
+  });
+});
+
+describe('canAnswerMissedComments', () => {
+  it('offers it on live comment and ad-comment automations only', () => {
+    expect(canAnswerMissedComments(row({}))).toBe(true);
+    expect(canAnswerMissedComments(row({ triggerType: 'ad_comment' }))).toBe(true);
+    expect(canAnswerMissedComments(row({ triggerType: 'live_comment' }))).toBe(false);
+    expect(canAnswerMissedComments(row({ triggerType: 'dm_keyword' }))).toBe(false);
+    expect(canAnswerMissedComments(row({ status: 'draft' }))).toBe(false);
+    expect(canAnswerMissedComments(row({ status: 'paused' }))).toBe(false);
   });
 });

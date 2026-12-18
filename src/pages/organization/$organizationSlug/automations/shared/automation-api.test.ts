@@ -1,11 +1,16 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
-const { get } = vi.hoisted(() => ({ get: vi.fn() }));
-vi.mock('@/core/http/fetch-client.ts', () => ({ apiClient: { get } }));
+const { get, post } = vi.hoisted(() => ({ get: vi.fn(), post: vi.fn() }));
+vi.mock('@/core/http/fetch-client.ts', () => ({ apiClient: { get, post } }));
 
 import { HttpError } from '@/shared/errors/HttpError.ts';
 
-import { getOnboardingChecklist, listAutomationSuggestions } from './automation-api.ts';
+import {
+  getOnboardingChecklist,
+  getOpenAutomationBackfill,
+  listAutomationSuggestions,
+  startAutomationBackfill,
+} from './automation-api.ts';
 import { automationRowWire, toAutomationRow } from './automation-contracts.ts';
 
 describe('listAutomationSuggestions', () => {
@@ -120,5 +125,65 @@ describe('getOnboardingChecklist', () => {
       throw new HttpError('Boom', 500, '/x', 'GET', {});
     });
     await expect(getOnboardingChecklist()).rejects.toThrow('Boom');
+  });
+});
+
+const backfillWire = {
+  id: 'abf_1',
+  automation_id: 'aut_1',
+  days: 3,
+  status: 'queued',
+  posts_read: 0,
+  found: 0,
+  matched: 0,
+  queued_count: 0,
+  fail_reason: null,
+  requested_by_user_id: 'usr_1',
+  started_at: null,
+  done_at: null,
+  created_at: '2026-12-17T10:00:00.000Z',
+  updated_at: '2026-12-17T10:00:00.000Z',
+};
+
+describe('startAutomationBackfill', () => {
+  beforeEach(() => post.mockReset());
+
+  it('asks for a read of the chosen days with an idempotency key', async () => {
+    post.mockResolvedValue({ data: backfillWire });
+    await expect(startAutomationBackfill('aut_1', 3, 'key-1')).resolves.toMatchObject({
+      id: 'abf_1',
+      days: 3,
+      status: 'queued',
+      automatic: false,
+    });
+    const [path, body, options] = post.mock.calls[0] ?? [];
+    expect(path).toMatch(/\/app\/automations\/aut_1\/backfills$/);
+    expect(body).toEqual({ days: 3 });
+    expect(options).toEqual({ idempotencyKey: 'key-1' });
+  });
+});
+
+describe('getOpenAutomationBackfill', () => {
+  beforeEach(() => get.mockReset());
+
+  it('reads the open read off the automation, the automatic go-live one included', async () => {
+    get.mockResolvedValue({
+      data: {
+        id: 'aut_1',
+        open_backfill: { ...backfillWire, days: 7, requested_by_user_id: null },
+      },
+    });
+    await expect(getOpenAutomationBackfill('aut_1')).resolves.toMatchObject({
+      days: 7,
+      automatic: true,
+    });
+    expect(get.mock.calls[0]?.[0]).toMatch(/\/app\/automations\/aut_1$/);
+  });
+
+  it('answers null when none is open or magnozy-be does not send the field yet', async () => {
+    get.mockResolvedValueOnce({ data: { id: 'aut_1', open_backfill: null } });
+    await expect(getOpenAutomationBackfill('aut_1')).resolves.toBeNull();
+    get.mockResolvedValueOnce({ data: { id: 'aut_1' } });
+    await expect(getOpenAutomationBackfill('aut_1')).resolves.toBeNull();
   });
 });

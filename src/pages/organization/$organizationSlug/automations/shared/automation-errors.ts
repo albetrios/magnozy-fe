@@ -2,7 +2,8 @@ import { isHttpError } from '@/shared/errors/HttpError.ts';
 
 /*
  * The automation routes' refusals the screens answer in their own words (magnozy-be
- * automation.routes.ts): a status change inside 10s, and a go-live with content problems.
+ * automation.routes.ts): a status change inside 10s, a go-live with content problems, and a
+ * refused past-comments read ("Answer missed comments").
  */
 
 interface ErrorBody {
@@ -58,4 +59,23 @@ export function readinessProblems(error: unknown): ReadinessProblem[] | null {
     ];
   });
   return problems.length > 0 ? problems : null;
+}
+
+/** Why magnozy-be refused a past-comments read (`POST …/backfills`), as the list words it. */
+export const BACKFILL_REFUSALS = [
+  'plan_lacks_feature',
+  'channel_lacks_feature',
+  'permission_not_granted',
+  'automation_not_live',
+  'automation_backfill_not_supported',
+  'automation_backfill_in_progress',
+] as const;
+
+/** One of {@link BACKFILL_REFUSALS}. */
+export type BackfillRefusal = (typeof BACKFILL_REFUSALS)[number];
+
+/** The refusal of a past-comments read, or `null` for any other error. */
+export function backfillRefusalOf(error: unknown): BackfillRefusal | null {
+  const { reason } = bodyOf(error);
+  return BACKFILL_REFUSALS.find((refusal) => refusal === reason) ?? null;
 }
