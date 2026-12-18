@@ -42,11 +42,12 @@ export function ConnectPage() {
     returnTo: () => connectReturnOf(slug, search.from),
   });
   const channelAccounts = useChannelAccounts();
-  // Unknown until the list loads, so the intro never reads "first account" for a workspace
-  // that has some (D7).
-  const connectedCount = channelAccounts.isLoading
-    ? undefined
-    : channelAccounts.accounts.filter((account) => account.status !== 'revoked').length;
+  // Unknown until the list loads — or when it failed to load — so the intro never reads
+  // "first account" for a workspace that has some (D7).
+  const connectedCount =
+    channelAccounts.isLoading || channelAccounts.isError
+      ? undefined
+      : channelAccounts.accounts.filter((account) => account.status !== 'revoked').length;
   // No close while the intro is on its way to Meta ("Taking you to Meta…"), as the design.
   const closable = CLOSABLE.has(flow.stage) && !flow.going;
   const home = `/organization/${slug}/automations`;

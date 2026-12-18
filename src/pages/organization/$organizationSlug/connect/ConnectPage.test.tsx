@@ -12,21 +12,21 @@ vi.mock('@tanstack/react-router', async (importOriginal) => ({
 }));
 
 const channelAccounts = vi.hoisted(() => ({
-  state: { accounts: [] as { status: string }[], isLoading: false },
+  state: { accounts: [] as { status: string }[], isLoading: false, isError: false },
 }));
 vi.mock('@/shared/hooks/useChannelAccounts/index.ts', () => ({
   useChannelAccounts: () => ({
     accounts: channelAccounts.state.accounts,
     current: null,
     isLoading: channelAccounts.state.isLoading,
-    isError: false,
+    isError: channelAccounts.state.isError,
     refetch: vi.fn(),
   }),
 }));
 
 describe('ConnectPage', () => {
   beforeEach(() => {
-    channelAccounts.state = { accounts: [], isLoading: false };
+    channelAccounts.state = { accounts: [], isLoading: false, isError: false };
   });
 
   it('opens on the intro stage with its close button', async () => {
@@ -37,7 +37,11 @@ describe('ConnectPage', () => {
   });
 
   it('reads the first-account copy once the list holds no live account (bug #1)', async () => {
-    channelAccounts.state = { accounts: [{ status: 'revoked' }], isLoading: false };
+    channelAccounts.state = {
+      accounts: [{ status: 'revoked' }],
+      isLoading: false,
+      isError: false,
+    };
     renderWithProviders(<ConnectPage />);
     expect(
       await screen.findByText('Connect your first Instagram account'),
@@ -49,6 +53,7 @@ describe('ConnectPage', () => {
     channelAccounts.state = {
       accounts: [{ status: 'active' }, { status: 'revoked' }],
       isLoading: false,
+      isError: false,
     };
     renderWithProviders(<ConnectPage />);
     expect(await screen.findByText('Add another Instagram account')).toBeInTheDocument();
@@ -56,9 +61,19 @@ describe('ConnectPage', () => {
   });
 
   it('shows no count and no first-account copy while the list loads', async () => {
-    channelAccounts.state = { accounts: [], isLoading: true };
+    channelAccounts.state = { accounts: [], isLoading: true, isError: false };
     renderWithProviders(<ConnectPage />);
     expect(await screen.findByText('Add another Instagram account')).toBeInTheDocument();
+    expect(screen.queryByText(/connected/)).not.toBeInTheDocument();
+  });
+
+  it('shows no count and no first-account copy when the list failed to load', async () => {
+    channelAccounts.state = { accounts: [], isLoading: false, isError: true };
+    renderWithProviders(<ConnectPage />);
+    expect(await screen.findByText('Add another Instagram account')).toBeInTheDocument();
+    expect(
+      screen.queryByText('Connect your first Instagram account'),
+    ).not.toBeInTheDocument();
     expect(screen.queryByText(/connected/)).not.toBeInTheDocument();
   });
 });
