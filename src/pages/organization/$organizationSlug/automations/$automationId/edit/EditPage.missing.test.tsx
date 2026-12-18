@@ -64,6 +64,10 @@ describe('EditPage on an automation that is gone (#16)', () => {
 
     const back = screen.getByTestId('builder-missing-back');
     expect(back).toHaveTextContent('Back to automations');
+    // The arrow is decoration, and points back in a right-to-left language too.
+    const arrow = back.querySelector('svg');
+    expect(arrow).toHaveAttribute('aria-hidden', 'true');
+    expect(arrow).toHaveClass('rtl:-scale-x-100');
     fireEvent.click(back);
     expect(navigate).toHaveBeenCalledWith({ href: '/organization/acme/automations' });
   });
@@ -76,9 +80,12 @@ describe('EditPage on an automation that is gone (#16)', () => {
     expect(getAutomation).toHaveBeenCalledTimes(1);
   });
 
-  it('keeps "Try again" for a failure that may pass (a 500)', async () => {
+  it.each([
+    { failure: 'a 500', status: 500 },
+    { failure: 'no connection', status: 0 },
+  ])('keeps "Try again" for a failure that may pass ($failure)', async ({ status }) => {
     getAutomation.mockRejectedValue(
-      new HttpError('Server error', 500, '/app/automations/aut_gone', 'GET'),
+      new HttpError('Request failed', status, '/app/automations/aut_gone', 'GET'),
     );
     renderWithProviders(<EditPage />);
 

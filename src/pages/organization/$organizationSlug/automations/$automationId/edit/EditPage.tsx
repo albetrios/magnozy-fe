@@ -153,7 +153,7 @@ function LoadingSheet({
         <BottomSheetTitle className="sr-only">{t(KEYS.aria)}</BottomSheetTitle>
         {missing ? (
           // Announced like the retry it replaces: the sheet opened with only its hidden title.
-          <div role="alert">
+          <div role="alert" className="my-auto">
             <EmptyState
               variant="compact"
               tone={SECTION_TONES.automations}

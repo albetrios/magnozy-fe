@@ -190,7 +190,10 @@ export const automationDetailWire = wireSchema<ApiAutomation>()(
     pro_parts_off: z.array(z.string()).optional(),
     updated_at: z.string(),
     /** The public id of the person who saved it last; `null` when no person did. */
-    updated_by_user_id: z.string().nullable(),
+    updated_by_user_id: z
+      .string()
+      .nullish()
+      .transform((value) => value ?? null),
   }),
 );
 /**

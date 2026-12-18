@@ -38,8 +38,9 @@ export type ConflictKind = 'ownLostSave' | 'ownElsewhere' | 'someoneElse';
 
 /**
  * Pure: whose save the newer version is. It is this tab's own lost save only when the signed-in
- * person saved it last **and** this tab sent a save that got no answer from the version it
- * still holds; the same person without such a save saved it elsewhere.
+ * person saved it last **and** the newer version holds exactly what this tab's unanswered save
+ * sent from the version it still holds ({@link holdsUnansweredSave}); the same person otherwise
+ * saved it elsewhere (or the save never landed), which overwrites nothing.
  */
 export function conflictKindOf({
   updatedByUserId,
@@ -54,12 +55,37 @@ export function conflictKindOf({
   return hadUnansweredSave ? 'ownLostSave' : 'ownElsewhere';
 }
 
+/** One save this tab sent that got no answer: the version it was sent from and its values. */
+interface UnansweredSave {
+  updatedAt: string;
+  values: BuilderValues;
+}
+
 /**
- * The saves this tab sent that got no answer: automation id → the `updated_at` the save was sent
- * with. Module scope, so it is one per browser tab and outlives one opening of the builder; the
- * automation's next successful save clears it.
+ * The saves this tab sent that got no answer, by automation id. Module scope, so it is one per
+ * browser tab and outlives one opening of the builder; the automation's next successful save
+ * clears it.
  */
-const unansweredSaves = new Map<string, string>();
+const unansweredSaves = new Map<string, UnansweredSave>();
+
+/**
+ * Pure: whether `fresh` holds exactly what an unanswered save sent — both write bodies built
+ * against `fresh`'s own steps, so generated message ids and the kept versions compare equal. A
+ * save that never reached the server (offline, a refresh with no answer) leaves `fresh` different
+ * and is not taken for this tab's own.
+ */
+export function holdsUnansweredSave({
+  sent,
+  fresh,
+}: {
+  sent: BuilderValues;
+  fresh: AutomationDetail;
+}): boolean {
+  return (
+    JSON.stringify(toWriteBody(sent, fresh.steps)) ===
+    JSON.stringify(toWriteBody(fresh.values, fresh.steps))
+  );
+}
 
 /** Pure: the toast after a save, by the automation's status. */
 export function savedToastKey(status: AutomationDetail['status']): string {
@@ -89,8 +115,9 @@ export interface BuilderSaveOptions {
  *
  * @remarks
  * A `409 record_changed` re-reads the automation and says whose save is newer (#15): this tab's
- * own save whose answer was lost (it got no answer from the version the tab holds, and the
- * signed-in person saved last) is saved over once with the fresh `updated_at`, so the person
+ * own save whose answer was lost (it got no answer from the version the tab holds, the
+ * signed-in person saved last, and the fresh version holds exactly what it sent) is saved over
+ * once with the fresh `updated_at`, so the person
  * sees their save go through; the same person's save elsewhere says so; anyone else's keeps the
  * conflict toast. Never more than one automatic re-save per Save, and nobody else's work, nor
  * the person's other tab, is overwritten.
@@ -122,9 +149,15 @@ export function useBuilderSave({
     return saved;
   };
 
-  /** A failed write: remembered when it got no answer, then told to the person. */
-  const report = (error: unknown, base: AutomationDetail | null) => {
-    if (base && gotNoAnswer(error)) unansweredSaves.set(base.id, base.updatedAt);
+  /** A failed write: remembered (with what it sent) when it got no answer, then told. */
+  const report = (
+    error: unknown,
+    base: AutomationDetail | null,
+    values: BuilderValues,
+  ) => {
+    if (base && gotNoAnswer(error)) {
+      unansweredSaves.set(base.id, { updatedAt: base.updatedAt, values });
+    }
     if (isRecordChanged(error)) notify.error(t(KEYS.toast.conflict));
     else notifyError(error);
   };
@@ -145,10 +178,13 @@ export function useBuilderSave({
       notify.error(t(KEYS.toast.conflict));
       return null;
     }
+    const lost = unansweredSaves.get(base.id);
     const kind = conflictKindOf({
       updatedByUserId: fresh.updatedByUserId,
       signedInUserId: useAuthStore.getState().user?.id ?? null,
-      hadUnansweredSave: unansweredSaves.get(base.id) === base.updatedAt,
+      hadUnansweredSave:
+        lost?.updatedAt === base.updatedAt &&
+        holdsUnansweredSave({ sent: lost.values, fresh }),
     });
     if (kind !== 'ownLostSave') {
       notify.error(
@@ -160,7 +196,7 @@ export function useBuilderSave({
     try {
       return finish(await write(values, fresh), quiet);
     } catch (error) {
-      report(error, fresh);
+      report(error, fresh, values);
       return null;
     }
   };
@@ -181,7 +217,7 @@ export function useBuilderSave({
       if (detail && isRecordChanged(error)) {
         return await resolveConflict(values, detail, quiet);
       }
-      report(error, detail);
+      report(error, detail, values);
       return null;
     } finally {
       setSaving(false);

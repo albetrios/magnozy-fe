@@ -33,12 +33,12 @@ const ME = 'usr_nora';
 const SOMEONE_ELSE = 'usr_omar';
 const CONFLICT = 'Someone else changed this automation. Reload to see their changes';
 const CONFLICT_OWN =
-  'You saved this automation in another tab or device. Reload to see the latest.';
+  'This automation changed since you opened it, in another tab or device of yours or by an automatic update. Reload to see the latest.';
 const SAVED_DRAFT = 'Draft saved. Go live from the top when you are ready.';
 
-/** One automation as the builder holds it: `id`, the version it holds and who saved it. */
-function automation(id: string, updatedAt: string, updatedBy: string | null) {
-  return detailFromWire({
+/** One automation as the API sends it: `id`, the version and who saved it. */
+function wireOf(id: string, updatedAt: string, updatedBy: string | null) {
+  return {
     id,
     name: 'Price list',
     status: 'draft',
@@ -63,7 +63,12 @@ function automation(id: string, updatedAt: string, updatedBy: string | null) {
     updated_at: updatedAt,
     updated_by_user_id: updatedBy,
     steps: {},
-  });
+  } satisfies Parameters<typeof detailFromWire>[0];
+}
+
+/** One automation as the builder holds it: `id`, the version it holds and who saved it. */
+function automation(id: string, updatedAt: string, updatedBy: string | null) {
+  return detailFromWire(wireOf(id, updatedAt, updatedBy));
 }
 
 const noAnswer = () =>
@@ -165,6 +170,26 @@ describe('useBuilderSave on a 409 record_changed (#15)', () => {
     expect(notifyError).toHaveBeenCalledTimes(1);
     expect(onSaved).toHaveBeenCalledWith(saved, false, false);
     expect(queryClient.getQueryData(automationKeys.one('aut_lost'))).toStrictEqual(saved);
+  });
+
+  it('overwrites nothing when the unanswered save never landed and the same person saved elsewhere', async () => {
+    const held = automation('aut_offline', 'v1', ME);
+    const elsewhere = detailFromWire({
+      ...wireOf('aut_offline', 'v2', ME),
+      name: 'Price list (phone)',
+    });
+    api.updateAutomation
+      .mockRejectedValueOnce(noAnswer()) // sent offline: it never reached the server
+      .mockRejectedValueOnce(refused('record_changed'));
+    api.getAutomation.mockResolvedValueOnce(elsewhere);
+    const { save } = renderSave(held);
+
+    await save();
+    await save();
+
+    expect(notify.error).toHaveBeenCalledWith(CONFLICT_OWN);
+    expect(sentVersions()).toEqual(['v1', 'v1']);
+    expect(notify.success).not.toHaveBeenCalled();
   });
 
   it('says so, and overwrites nothing, when the same person saved it elsewhere', async () => {
