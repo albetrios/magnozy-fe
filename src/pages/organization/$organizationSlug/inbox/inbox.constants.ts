@@ -176,6 +176,7 @@ export const INBOX_TEST_IDS = {
   loadOlder: 'inbox-load-older',
   composer: 'inbox-composer',
   roomLeft: 'inbox-composer-room-left',
+  roomLeftLive: 'inbox-composer-room-left-live',
   send: 'inbox-send',
   retry: 'inbox-retry',
 } as const;
@@ -196,3 +197,9 @@ export const COMPOSER_ROOM_LEFT_FROM_BYTES = 100;
 
 /** At this many UTF-8 bytes left or fewer, the room-left line takes the warning tone (D8). */
 export const COMPOSER_ROOM_LOW_BYTES = 20;
+
+/**
+ * How long typing must pause before a screen reader hears the room left (ms) — near the limit
+ * every keystroke changes it, and each change would queue an announcement.
+ */
+export const COMPOSER_ROOM_ANNOUNCE_MS = 1_000;

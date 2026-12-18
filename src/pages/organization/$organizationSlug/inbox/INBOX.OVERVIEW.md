@@ -27,7 +27,7 @@ and refreshes what moved. "Mark as unread" (the thread's ⋯ menu) calls
 | `components/ConversationList/`  | Rows, load more, empty per filter, phone swipe (Take / Mark read). |
 | `components/ConversationRow/`   | One row: avatar, handle, unread dot, time, preview, assignee.      |
 | `shared/inbox-contracts.ts`     | Zod wire shapes (conversation, counts, message, reply form).       |
-| `shared/reply-text.ts`          | The reply's UTF-8 byte length and blank check, as magnozy-be's.    |
+| `shared/reply-text.ts`          | The reply's blank check, as magnozy-be's (bytes: `@/lib`).         |
 | `shared/inbox-api.ts`           | Fetchers over `apiClient` (family-private).                        |
 | `shared/inbox-query-keys.ts`    | Org-scoped query keys.                                             |
 | `shared/hooks/useInbox/`        | Queries and writes (take, release, read, send, retry), polling.    |

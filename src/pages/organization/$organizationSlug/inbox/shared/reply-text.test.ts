@@ -1,30 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { isBlankText, utf8ByteLength } from './reply-text.ts';
-
-describe('utf8ByteLength', () => {
-  it('counts a Latin letter as one byte', () => {
-    expect(utf8ByteLength('')).toBe(0);
-    expect(utf8ByteLength('hello')).toBe(5);
-  });
-
-  it('counts a Gujarati letter as three bytes', () => {
-    expect(utf8ByteLength('ક')).toBe(3);
-    expect(utf8ByteLength('ક'.repeat(333))).toBe(999);
-    expect(utf8ByteLength('ક'.repeat(338))).toBe(1014);
-  });
-
-  it('counts an emoji as four bytes and a joined emoji by its parts', () => {
-    expect(utf8ByteLength('😀')).toBe(4);
-    // 👩 (4) + zero-width joiner (3) + 💻 (4).
-    expect(utf8ByteLength('👩‍💻')).toBe(11);
-  });
-
-  it('tells 1,000 bytes from 1,001', () => {
-    expect(utf8ByteLength('a'.repeat(1000))).toBe(1000);
-    expect(utf8ByteLength('a'.repeat(1001))).toBe(1001);
-  });
-});
+import { isBlankText } from './reply-text.ts';
 
 describe('isBlankText', () => {
   it('reads empty text and plain whitespace as blank', () => {
@@ -44,5 +20,12 @@ describe('isBlankText', () => {
     expect(isBlankText('\u200Bk\u200B')).toBe(false);
     expect(isBlankText('ક')).toBe(false);
     expect(isBlankText('👩‍💻')).toBe(false);
+  });
+
+  // magnozy-be's `isBlankText` never calls a NUL blank — `hasNulCharacter` refuses it on
+  // its own. Here a lone U+0000 is a control character like any other: blank.
+  it('reads U+0000 as blank, unlike magnozy-be, which refuses it on its own', () => {
+    expect(isBlankText('\u0000')).toBe(true);
+    expect(isBlankText(' \u0000 ')).toBe(true);
   });
 });

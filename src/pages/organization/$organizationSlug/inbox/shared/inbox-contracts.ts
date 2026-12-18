@@ -1,8 +1,10 @@
 import { z } from 'zod';
 
+import { utf8ByteLength } from '@/lib/utf8-byte-length.ts';
+
 import { TAG_COLORS } from '../../shared/tag-tones.ts';
 import { INBOX_KEYS } from '../inbox.constants.ts';
-import { isBlankText, utf8ByteLength } from './reply-text.ts';
+import { isBlankText } from './reply-text.ts';
 
 /**
  * The team inbox's wire shapes — magnozy-be `instagram-conversation` and

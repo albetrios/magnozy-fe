@@ -433,11 +433,26 @@ function TwoFactorSection() {
   // D9: re-authenticate first (the bootstrap email code is allowed — it is how a
   // passwordless account enrolls its first second factor), then QR + code. Also the
   // way back to the start when the staged set-up is spent (#5): a new secret and QR.
-  const beginSetUp = () =>
-    guard(async () => setEnrollment(await begin.mutateAsync()), {
-      onError: () => notify.error(t(S.mfa.errors.setupFailed)),
-      stepUpAction: t(SETTINGS_KEYS.security.stepUp.actions.turnOnTwoFactor),
-    });
+  // Resolves `true` only once a new set-up is in the dialog — `false` when it failed
+  // (offline, a 5xx) or waits on a step-up — so a restart never says "scan the new QR"
+  // over the spent one. A restart says its failure under the code box, so only Turn on
+  // toasts it.
+  const beginSetUp = async ({ toastFailure = true } = {}): Promise<boolean> => {
+    let began = false;
+    await guard(
+      async () => {
+        setEnrollment(await begin.mutateAsync());
+        began = true;
+      },
+      {
+        onError: toastFailure
+          ? () => notify.error(t(S.mfa.errors.setupFailed))
+          : undefined,
+        stepUpAction: t(SETTINGS_KEYS.security.stepUp.actions.turnOnTwoFactor),
+      },
+    );
+    return began;
+  };
 
   // No `onError`: `useDisableMfa` toasts a refusal itself, and a second toast here said
   // it twice. A method already gone is no refusal — the hook says two-factor was
@@ -513,7 +528,7 @@ function TwoFactorSection() {
       <MfaScanDialog
         enrollment={enrollment}
         onClose={() => setEnrollment(null)}
-        onRestart={beginSetUp}
+        onRestart={() => beginSetUp({ toastFailure: false })}
         onEnabled={(codes) => {
           setEnrollment(null);
           setShown({ codes, fresh: true });
@@ -551,13 +566,27 @@ function TwoFactorSection() {
 }
 
 /**
- * The enrol confirm's refusals that spend the staged secret (#5), each with the line said
- * under the code box as the set-up starts again.
+ * The line said under the code box as the set-up starts again, for the enrol confirm's
+ * refusals that spend the staged secret (#5); `undefined` for any other reason. A switch,
+ * not an object lookup: the reason is the server's, and `constructor` or `__proto__`
+ * would find a plain object's inherited members.
  */
-const RESTART_LINE_BY_REASON: Readonly<Record<string, string>> = {
-  [MFA_CODE_WRONG_REASON]: S.mfa.errors.invalidCode,
-  [MFA_ENROLL_EXPIRED_REASON]: S.mfa.errors.setupExpired,
-};
+function restartLineOf(reason: string | undefined): string | undefined {
+  switch (reason) {
+    case MFA_CODE_WRONG_REASON:
+      return S.mfa.errors.invalidCode;
+    case MFA_ENROLL_EXPIRED_REASON:
+      return S.mfa.errors.setupExpired;
+    default:
+      return undefined;
+  }
+}
+
+/** A restart (#5) waiting on its new set-up: the enrollment the code spent, and its line. */
+interface PendingRestart {
+  spent: MfaEnrollment | null;
+  line: string;
+}
 
 /** Step two of D9: the QR, the copyable key and the 6-digit code with the existing parts. */
 function MfaScanDialog({
@@ -568,18 +597,28 @@ function MfaScanDialog({
 }: {
   enrollment: MfaEnrollment | null;
   onClose: () => void;
-  /** Start the set-up again — a new secret and QR in this dialog. */
-  onRestart: () => Promise<void>;
+  /**
+   * Start the set-up again — a new secret and QR in this dialog. Resolves `true` once
+   * they are here; `false` when the restart failed or waits on a step-up.
+   */
+  onRestart: () => Promise<boolean>;
   onEnabled: (codes: string[]) => void;
 }) {
   const { t } = useTranslation(SETTINGS_NS);
   const confirm = useConfirmMfaEnrollment();
   const [code, setCode] = useState('');
   const [error, setError] = useState<string | null>(null);
+  const [restart, setRestart] = useState<PendingRestart | null>(null);
+  // The restart's line shows only under a NEW set-up — at once, or after a step-up the
+  // restart needed — never over the spent secret's QR.
+  const restarted =
+    restart !== null && enrollment !== null && enrollment !== restart.spent;
+  const shownError = restarted ? t(restart.line) : error;
 
   const close = () => {
     setCode('');
     setError(null);
+    setRestart(null);
     onClose();
   };
 
@@ -588,25 +627,27 @@ function MfaScanDialog({
    * stays signed in. Each staged secret takes ONE try: a wrong code (`mfa_code_wrong`)
    * spends it, and `mfa_enroll_expired` says it is spent or past its 10 minutes. Typing
    * again cannot work after either, so both take the dialog back to its start — the box
-   * cleared, their own line under it, a new secret and QR at once. Anything else (offline,
-   * a server error) is said as itself through the shared mapping, never as a wrong code.
+   * cleared, a new secret and QR, their own line under it. If no new set-up arrives
+   * (offline, a 5xx, a cancelled step-up), "Could not start setup" says so instead.
+   * Anything else is said as itself through the shared mapping, never as a wrong code.
    */
   const submit = async (value = code) => {
     if (value.length < 6) return;
     setError(null);
+    setRestart(null);
     try {
       const result = await confirm.mutateAsync(value);
       setCode('');
       onEnabled(result.recoveryCodes);
     } catch (failure) {
-      const restartLine = RESTART_LINE_BY_REASON[apiErrorReasonOf(failure) ?? ''];
+      const restartLine = restartLineOf(apiErrorReasonOf(failure));
       if (restartLine === undefined) {
         setError(mapApiError(failure));
         return;
       }
       setCode('');
-      setError(t(restartLine));
-      await onRestart();
+      setRestart({ spent: enrollment, line: restartLine });
+      if (!(await onRestart())) setError(t(S.mfa.errors.setupFailed));
     }
   };
 
@@ -672,14 +713,14 @@ function MfaScanDialog({
         <SettingsField
           label={t(S.mfa.codeLabel)}
           htmlFor="mfa-code"
-          error={error ?? undefined}
+          error={shownError ?? undefined}
         >
           <TotpCodeInput
             id="mfa-code"
             value={code}
             onChange={setCode}
             onComplete={(value) => void submit(value)}
-            invalid={error !== null}
+            invalid={shownError !== null}
             testId="mfa-code"
             aria-label={t(S.mfa.codeAria)}
           />

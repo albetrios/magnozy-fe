@@ -88,7 +88,7 @@
     "windowShort": "The date window must last at least 1 hour",
     "windowEnded": "The date window has already ended",
     "message": "Write a DM message",
-    "messageLong": "Message {{n}} can be up to 1000 characters",
+    "messageLong": "Message {{n}} is too long — shorten it",
     "messageButtons": "Message {{n}} can be up to 640 characters when it has buttons",
     "commentPlain": "Comment replies can only send one plain message unless Say hello is on.",
     "hello": "Write the hello message",

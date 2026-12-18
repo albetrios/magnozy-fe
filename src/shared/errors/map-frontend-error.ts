@@ -82,6 +82,18 @@ const REASON_TO_ERRORS_KEY: Record<string, string> = {
   [ORGANIZATION_READ_ONLY_REASON]: ERRORS_KEYS.api.reasons.organizationReadOnly,
 };
 
+/**
+ * The key `table` holds for `name` as its OWN entry, or `undefined`. `name` is the server's (a
+ * reason, a detail), so a plain lookup would find an inherited member for `constructor`,
+ * `__proto__` or `toString` and hand a function or an object on as a key.
+ */
+function ownKey(
+  table: Readonly<Record<string, string>>,
+  name: string,
+): string | undefined {
+  return Object.hasOwn(table, name) ? table[name] : undefined;
+}
+
 function translateKey(key: string): string {
   if (key.startsWith('frontend.')) {
     return tErrors(key);
@@ -90,7 +102,7 @@ function translateKey(key: string): string {
 }
 
 function resolveByCode(code: string): string | undefined {
-  const authKey = CODE_TO_AUTH_KEY[code];
+  const authKey = ownKey(CODE_TO_AUTH_KEY, code);
   return authKey ? translateKey(authKey) : undefined;
 }
 
@@ -115,7 +127,7 @@ function resolveI18nKeyMessage(message: string): string | undefined {
 }
 
 function resolveBeErrorDetail(message: string): string | undefined {
-  const authKey = BE_ERROR_DETAIL_TO_AUTH_KEY[message];
+  const authKey = ownKey(BE_ERROR_DETAIL_TO_AUTH_KEY, message);
   return authKey ? translateKey(authKey) : undefined;
 }
 
@@ -132,7 +144,7 @@ function resolveHttpReason(error: unknown): string | undefined {
   const body = error.data as { error?: { detail?: string } } | null | undefined;
   const reason = apiErrorReasonOf(error);
   if (reason) {
-    const errorsKey = REASON_TO_ERRORS_KEY[reason];
+    const errorsKey = ownKey(REASON_TO_ERRORS_KEY, reason);
     if (errorsKey) return tErrors(errorsKey);
     const fromReason = resolveByCode(reason);
     if (fromReason) return fromReason;

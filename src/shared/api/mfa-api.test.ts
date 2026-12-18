@@ -65,6 +65,16 @@ describe('mfa-api', () => {
     );
   });
 
+  it('encodes a method id in the DELETE path', async () => {
+    // An id is opaque: a `/` or `..` in it must never reach another path.
+    getMock.mockResolvedValue({ data: [{ id: '../mfa/a/b' }] });
+    deleteMock.mockResolvedValue({ data: null });
+    await disableMfa();
+    expect(deleteMock).toHaveBeenCalledWith(
+      expect.stringMatching(/\/auth\/me\/mfa\/\.\.%2Fmfa%2Fa%2Fb$/),
+    );
+  });
+
   // #5: magnozy-be answers 404 for a method that is gone (another tab or device removed
   // it since the list was read). The goal holds — it is off — so it is no failure.
   const gone = (id: string) =>

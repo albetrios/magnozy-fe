@@ -103,4 +103,33 @@ describe('goLiveIssues', () => {
     );
     expect(issues.map((issue) => issue.key)).toContain('commentPlain');
   });
+
+  // magnozy-be counts a text message without buttons in UTF-8 bytes (1,000) and one with
+  // buttons in characters (640) — a Gujarati letter is one character but three bytes.
+  describe('message text length, in the units magnozy-be counts', () => {
+    const textMessage = (text: string, withButton = false): BuilderValues['messages'] => [
+      {
+        kind: 'text',
+        id: 'm',
+        text,
+        links: withButton ? [{ title: 'Go', url: 'https://a.com' }] : [],
+        waitMinutes: 0,
+      },
+    ];
+    const keysFor = (messages: BuilderValues['messages']) =>
+      goLiveIssues(values({ messages }), NOW).map((issue) => issue.key);
+
+    it('refuses 400 × ક without buttons — 1,200 bytes', () => {
+      expect(keysFor(textMessage('ક'.repeat(400)))).toContain('messageLong');
+    });
+
+    it('passes 333 × ક without buttons — 999 bytes', () => {
+      expect(keysFor(textMessage('ક'.repeat(333)))).not.toContain('messageLong');
+    });
+
+    it('still counts characters with a button — 640 passes, 641 does not', () => {
+      expect(keysFor(textMessage('ક'.repeat(640), true))).not.toContain('messageButtons');
+      expect(keysFor(textMessage('ક'.repeat(641), true))).toContain('messageButtons');
+    });
+  });
 });

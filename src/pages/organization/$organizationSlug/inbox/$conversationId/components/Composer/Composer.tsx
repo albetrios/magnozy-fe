@@ -4,6 +4,7 @@ import { useForm, useWatch } from 'react-hook-form';
 import { useTranslation } from 'react-i18next';
 
 import { formatAgo } from '@/lib/i18n/format-ago.ts';
+import { utf8ByteLength } from '@/lib/utf8-byte-length.ts';
 import { cn } from '@/lib/utils.ts';
 import {
   MESSAGE_IMAGE_CONTENT_TYPES,
@@ -25,6 +26,7 @@ import {
   TooltipTrigger,
 } from '@/shared/components/ui/tooltip.tsx';
 import { useCan } from '@/shared/hooks/useCan/index.ts';
+import { useDebouncedValue } from '@/shared/hooks/useDebouncedValue/index.ts';
 import { resetFormInPlace } from '@/shared/hooks/useEditingRecord/index.ts';
 import { useLocaleFormat } from '@/shared/hooks/useLocaleFormat/index.ts';
 import { useNow } from '@/shared/hooks/useNow/index.ts';
@@ -43,6 +45,7 @@ import { useMyOrganizationSummaries } from '@/shared/tenancy/my-organization-sum
 
 import {
   COMPOSER_MAX_HEIGHT_CLASS,
+  COMPOSER_ROOM_ANNOUNCE_MS,
   COMPOSER_ROOM_LEFT_FROM_BYTES,
   COMPOSER_ROOM_LOW_BYTES,
   INBOX_KEYS,
@@ -57,7 +60,7 @@ import {
   type ReplyForm,
   replyFormSchema,
 } from '../../../shared/inbox-contracts.ts';
-import { isBlankText, utf8ByteLength } from '../../../shared/reply-text.ts';
+import { isBlankText } from '../../../shared/reply-text.ts';
 
 const MINUTE_MS = 60_000;
 const DAY_MS = 24 * 60 * MINUTE_MS;
@@ -267,8 +270,10 @@ function roomTone(bytesLeft: number): RoomTone {
 /**
  * The room left in the reply (D8), counted in UTF-8 bytes like magnozy-be but never called
  * that: silent until 100 or fewer remain, then "40 left" (the warning tone from 20), and
- * "Too long — shorten it to send" once the reply is over the limit. A polite live region the
- * field points at, so a screen reader hears it without losing its place.
+ * "Too long — shorten it to send" once the reply is over the limit. The field points at the
+ * visible line, which is not live: near the limit every keystroke changes it. A hidden polite
+ * twin says it once typing pauses for a second, so a screen reader hears it without losing
+ * its place or a queue of counts.
  */
 function RoomLeft({ id, bytesLeft }: { id: string; bytesLeft: number }) {
   const { t } = useTranslation(INBOX_NS);
@@ -279,19 +284,28 @@ function RoomLeft({ id, bytesLeft }: { id: string; bytesLeft: number }) {
   else if (bytesLeft <= COMPOSER_ROOM_LEFT_FROM_BYTES) {
     text = t(INBOX_KEYS.composer.roomLeft, { left: formatNumber(bytesLeft) });
   }
+  const announced = useDebouncedValue(text, COMPOSER_ROOM_ANNOUNCE_MS);
   return (
-    <p
-      id={id}
-      aria-live="polite"
-      data-testid={INBOX_TEST_IDS.roomLeft}
-      data-tone={text ? tone : undefined}
-      className={cn(
-        'text-caption text-end font-semibold not-empty:mt-1.5',
-        ROOM_TONE_CLASS[tone],
-      )}
-    >
-      {text}
-    </p>
+    <>
+      <p
+        id={id}
+        data-testid={INBOX_TEST_IDS.roomLeft}
+        data-tone={text ? tone : undefined}
+        className={cn(
+          'text-caption text-end font-semibold not-empty:mt-1.5',
+          ROOM_TONE_CLASS[tone],
+        )}
+      >
+        {text}
+      </p>
+      <output
+        aria-live="polite"
+        className="sr-only"
+        data-testid={INBOX_TEST_IDS.roomLeftLive}
+      >
+        {announced}
+      </output>
+    </>
   );
 }
 

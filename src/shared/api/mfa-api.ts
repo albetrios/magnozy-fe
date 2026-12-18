@@ -78,7 +78,7 @@ export async function disableMfa(): Promise<MfaDisableOutcome> {
   let removed = 0;
   for (const method of methods) {
     try {
-      await apiClient.delete<unknown>(`${MFA_API}/${method.id}`);
+      await apiClient.delete<unknown>(`${MFA_API}/${encodeURIComponent(method.id)}`);
       removed += 1;
     } catch (error) {
       if (!isNotFound(error)) throw error;

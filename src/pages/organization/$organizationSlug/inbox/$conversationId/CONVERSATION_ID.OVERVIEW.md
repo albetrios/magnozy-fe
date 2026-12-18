@@ -22,10 +22,11 @@ of the composer.
 
 Data comes from the inbox family's shared folder (its api module and the useInbox hook).
 The composer counts a reply in UTF-8 bytes like magnozy-be (1,000, D8): the room left shows
-from 100, and Send is held back over the limit or on a blank reply (D9).
+from 100, and Send is held back over the limit or on a blank reply (D9). The visible count is
+not live; a hidden polite twin says it once typing pauses for a second.
 
 ## Test ids
 
 `inbox-thread`, `inbox-back`, `inbox-view-audience`, `inbox-take`, `inbox-release`,
 `inbox-more`, `inbox-log`, `inbox-load-older`, `inbox-composer`, `inbox-composer-room-left`,
-`inbox-send`, `inbox-retry`.
+`inbox-composer-room-left-live`, `inbox-send`, `inbox-retry`.

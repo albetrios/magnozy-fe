@@ -8,6 +8,7 @@ import {
   SETTINGS_KEYS,
   SETTINGS_NS,
 } from '@/shared/components/SettingsModal/settings.constants.ts';
+import { mapApiError } from '@/shared/errors/errorHandler.ts';
 import { HttpError } from '@/shared/errors/HttpError.ts';
 import { renderWithProviders } from '@/tests/utils/renderWithProviders.tsx';
 
@@ -332,6 +333,73 @@ describe('AccountSecurityPanel', () => {
       await waitFor(() => expect(confirmMutateAsync).toHaveBeenLastCalledWith('123456'));
       expect(confirmMutateAsync).toHaveBeenCalledTimes(2);
       expect(await screen.findByTestId('mfa-recovery-dialog')).toBeInTheDocument();
+    },
+  );
+
+  // The restart's line promises a new QR — so it shows only once one is there. A restart
+  // that fails (offline, a 5xx) keeps the spent QR, and says the set-up could not start.
+  it('says "could not start setup", not "scan the new QR", when the restart fails', async () => {
+    confirmMutateAsync.mockRejectedValueOnce(codeRefused('mfa_code_wrong'));
+    beginMutateAsync
+      .mockResolvedValueOnce({ secret: 'OLDSECRET', otpauthUri: 'otpauth://totp/old' })
+      .mockRejectedValueOnce(
+        new HttpError('Unavailable', 503, '/api/v1/auth/me/mfa/enroll', 'POST'),
+      );
+    const user = userEvent.setup();
+    await typeSetupCode(user);
+
+    const dialog = screen.getByTestId('mfa-setup-dialog');
+    await waitFor(() => expect(beginMutateAsync).toHaveBeenCalledTimes(2));
+    const alert = await within(dialog).findByRole('alert');
+    await waitFor(() => expect(alert).toHaveTextContent(copy(S.mfa.errors.setupFailed)));
+    expect(alert).not.toHaveTextContent(copy(S.mfa.errors.invalidCode));
+    expect(within(dialog).getByTestId('mfa-secret')).toHaveTextContent('OLDSECRET');
+    // Said once, under the box — no toast on top.
+    expect(notifyMock.error).not.toHaveBeenCalled();
+  });
+
+  it('shows the restart line once a step-up the restart needed brings the new QR', async () => {
+    confirmMutateAsync.mockRejectedValueOnce(codeRefused('mfa_code_wrong'));
+    beginMutateAsync
+      .mockResolvedValueOnce({ secret: 'OLDSECRET', otpauthUri: 'otpauth://totp/old' })
+      .mockRejectedValueOnce(stepUpError('/api/v1/auth/me/mfa/enroll', 'POST'))
+      .mockResolvedValueOnce({ secret: 'NEWSECRET', otpauthUri: 'otpauth://totp/new' });
+    const user = userEvent.setup();
+    await typeSetupCode(user);
+
+    const dialog = screen.getByTestId('mfa-setup-dialog');
+    // Waiting on the step-up: still the spent QR, so no "scan the new QR" yet.
+    const prompt = await screen.findByTestId('stub-step-up');
+    expect(within(dialog).getByTestId('mfa-secret')).toHaveTextContent('OLDSECRET');
+    expect(within(dialog).getByRole('alert')).not.toHaveTextContent(
+      copy(S.mfa.errors.invalidCode),
+    );
+
+    // The set-up dialog's overlay blocks pointer events on the page; click the stub directly.
+    fireEvent.click(prompt);
+    await waitFor(() =>
+      expect(within(dialog).getByTestId('mfa-secret')).toHaveTextContent('NEWSECRET'),
+    );
+    expect(within(dialog).getByRole('alert')).toHaveTextContent(
+      copy(S.mfa.errors.invalidCode),
+    );
+  });
+
+  // The reason is the server's: a name a plain object inherits is no restart reason.
+  it.each(['constructor', '__proto__', 'toString'])(
+    'reads reason %s like any other refusal — no restart',
+    async (reason) => {
+      const refused = codeRefused(reason);
+      confirmMutateAsync.mockRejectedValueOnce(refused);
+      const user = userEvent.setup();
+      await typeSetupCode(user);
+      const alert = await within(screen.getByTestId('mfa-setup-dialog')).findByRole(
+        'alert',
+      );
+      expect(alert).toHaveTextContent(mapApiError(refused));
+      expect(alert).not.toHaveTextContent(copy(S.mfa.errors.invalidCode));
+      expect(beginMutateAsync).toHaveBeenCalledTimes(1);
+      expect(screen.getByTestId('mfa-code')).toHaveValue('000000');
     },
   );
 

@@ -1,4 +1,4 @@
-import { fireEvent, screen, waitFor } from '@testing-library/react';
+import { act, fireEvent, screen, waitFor } from '@testing-library/react';
 import { describe, expect, it, vi } from 'vitest';
 
 import { renderWithProviders } from '@/tests/utils/renderWithProviders.tsx';
@@ -82,10 +82,42 @@ describe('Composer', () => {
     const field = await typeReply('a'.repeat(950));
     const roomLeft = screen.getByTestId('inbox-composer-room-left');
     expect(roomLeft).toHaveTextContent('50 left');
-    expect(roomLeft).toHaveAttribute('aria-live', 'polite');
     expect(roomLeft).toHaveAttribute('data-tone', 'near');
     expect(field).toHaveAttribute('aria-describedby', roomLeft.id);
     expect(screen.getByTestId('inbox-send')).not.toHaveAttribute('aria-disabled');
+  });
+
+  // Near the limit every keystroke changes the count: a live visible line would queue one
+  // announcement per key. The field points at the visible line; a hidden polite twin says
+  // the count once typing pauses for a second.
+  it('says the room left once typing pauses, never per keystroke', async () => {
+    const field = await typeReply('');
+    const roomLeft = screen.getByTestId('inbox-composer-room-left');
+    const live = screen.getByTestId('inbox-composer-room-left-live');
+    expect(roomLeft).not.toHaveAttribute('aria-live');
+    expect(field).toHaveAttribute('aria-describedby', roomLeft.id);
+    expect(live).toHaveAttribute('aria-live', 'polite');
+    expect(live).toHaveClass('sr-only');
+
+    vi.useFakeTimers();
+    try {
+      fireEvent.change(field, { target: { value: 'a'.repeat(950) } });
+      expect(roomLeft).toHaveTextContent('50 left');
+      act(() => vi.advanceTimersByTime(999));
+      expect(live).toBeEmptyDOMElement();
+      act(() => vi.advanceTimersByTime(1));
+      expect(live).toHaveTextContent('50 left');
+
+      fireEvent.change(field, { target: { value: 'a'.repeat(951) } });
+      fireEvent.change(field, { target: { value: 'a'.repeat(952) } });
+      expect(roomLeft).toHaveTextContent('48 left');
+      act(() => vi.advanceTimersByTime(999));
+      expect(live).toHaveTextContent('50 left');
+      act(() => vi.advanceTimersByTime(1));
+      expect(live).toHaveTextContent('48 left');
+    } finally {
+      vi.useRealTimers();
+    }
   });
 
   it('counts a Gujarati letter as three — 330 of them leave 10', async () => {
