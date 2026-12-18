@@ -18,7 +18,11 @@
     "note": "Nothing is posted or sent until you switch an automation on.",
     "leadMore": "Share more accounts from Meta, or pick one you shared before.",
     "boxTitleMore": "Share more accounts from Meta",
-    "count_other": "{{count}} accounts connected · no limit on your plan"
+    "count_other": "{{count}} accounts connected · no limit on your plan",
+    "titleFirst": "Connect your first Instagram account",
+    "leadFirst": "Connect the Instagram accounts you want {{productWordmark}} to answer for. It takes about a minute.",
+    "boxTitleFirst": "Share accounts from Meta",
+    "countNone": "No accounts connected yet"
   },
   "grant": {
     "kicker": "Back from Instagram",
