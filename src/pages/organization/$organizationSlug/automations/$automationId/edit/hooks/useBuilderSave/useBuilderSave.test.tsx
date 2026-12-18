@@ -12,6 +12,7 @@ import { detailFromWire } from '../../edit.mapping.ts';
 import {
   conflictKindOf,
   gotNoAnswer,
+  holdsUnansweredSave,
   isRecordChanged,
   savedToastKey,
   useBuilderSave,
@@ -116,6 +117,18 @@ describe('useBuilderSave helpers', () => {
     expect(gotNoAnswer(new HttpError('Server error', 500, '/x', 'PATCH'))).toBe(false);
     expect(gotNoAnswer(refused('record_changed'))).toBe(false);
     expect(gotNoAnswer(new TypeError('Failed to fetch'))).toBe(false);
+  });
+
+  it('takes a fresh version for an unanswered save only when it holds what the save sent', () => {
+    const sent = automation('aut_x', 'v1', ME);
+    expect(
+      holdsUnansweredSave({ sent: sent.values, fresh: automation('aut_x', 'v2', ME) }),
+    ).toBe(true);
+    const changed = detailFromWire({
+      ...wireOf('aut_x', 'v2', ME),
+      name: 'Price list (phone)',
+    });
+    expect(holdsUnansweredSave({ sent: sent.values, fresh: changed })).toBe(false);
   });
 
   it("names whose save the newer version is — this tab's lost one only with both facts", () => {
