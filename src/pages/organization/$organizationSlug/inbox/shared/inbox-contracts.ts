@@ -57,7 +57,8 @@ export const conversationSchema = z.object({
     /**
      * Which window sets `ends_at` (contract C5): `ad` — the 7 days after her message from a
      * Click-to-Message ad; `standard` — 24 hours after her last message. Absent or unknown → the
-     * composer reads the kind from the end itself (`replyWindowOf`).
+     * composer reads the kind from the end itself; an end more than a day ahead is the ad window
+     * even under `standard`, which a server from before C5 sends for every chat (`replyWindowOf`).
      */
     kind: z.enum(['standard', 'ad']).optional().catch(undefined),
   }),

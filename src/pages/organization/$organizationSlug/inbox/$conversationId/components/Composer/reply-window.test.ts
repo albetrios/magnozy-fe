@@ -40,7 +40,7 @@ describe('replyWindowOf — the server names the window (window.kind, contract C
     });
   });
 
-  it('takes `standard` as the 24-hour window, however far the end reads', () => {
+  it('takes `standard` as the 24-hour window when its end is within a day', () => {
     const sent = NOW - MINUTE;
     expect(
       replyWindowOf({
@@ -54,6 +54,35 @@ describe('replyWindowOf — the server names the window (window.kind, contract C
       endsAt: sent + STANDARD_REPLY_WINDOW_MS,
       startedAt: sent,
     });
+  });
+
+  it('reads an end ~6 days away as the ad window even when it says `standard` (a server before C5)', () => {
+    // A server before C5 sends `standard` for every chat; a standard window never ends more than a
+    // day ahead, so this end is her ad window: 6 days left, started a day ago.
+    const adSent = NOW - 24 * 60 * MINUTE;
+    expect(
+      replyWindowOf({
+        endsAt: iso(adSent + AD_REPLY_WINDOW_MS),
+        kind: 'standard',
+        lastMessage: ourReply(NOW - MINUTE),
+        now: NOW,
+      }),
+    ).toEqual({
+      kind: 'ad',
+      endsAt: adSent + AD_REPLY_WINDOW_MS,
+      startedAt: adSent,
+    });
+  });
+
+  it('keeps `standard` for an end just past a day when the clock slack covers it', () => {
+    const sent = NOW + 4 * MINUTE; // this device's clock 4 minutes behind the server's
+    const window = replyWindowOf({
+      endsAt: iso(sent + STANDARD_REPLY_WINDOW_MS),
+      kind: 'standard',
+      lastMessage: herMessage(sent),
+      now: NOW,
+    });
+    expect(window?.kind).toBe('standard');
   });
 
   it('without a kind (an older server) the same chat falls back to reading the end', () => {

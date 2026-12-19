@@ -30,13 +30,14 @@ export interface ReplyWindow {
 }
 
 /**
- * Which window `ends_at` closes (Round 2 #21, D16, D29). magnozy-be ends it at the later of her
- * last message + 24 h and her ad message + 7 days (each less 15 minutes) and names which one in
- * `window.kind` (contract C5), which decides. Without it (an older server) the kind is read from the
- * end: one further ahead than a standard window reaches from now — or from her own last message,
- * when the last message is hers — is the ad window. The start is the end less that window, so
- * "ago" is her message's age (never `ends − 24 h`, 15 minutes off). `null` when the end is
- * unreadable.
+ * Which window `ends_at` closes (Round 2 #21, D16, D29, D31). magnozy-be ends it at the later of
+ * her last message + 24 h and her ad message + 7 days (each less 15 minutes) and names which one in
+ * `window.kind` (contract C5): `ad` decides. An end further ahead than a standard window reaches from
+ * now is the ad window whatever the kind says — a standard window never ends more than a day ahead,
+ * and a server from before C5 sends `standard` for every chat. Without a kind, an end further than
+ * that from her own last message, when the last message is hers, is the ad window too. The start is
+ * the end less that window, so "ago" is her message's age (never `ends − 24 h`, 15 minutes off).
+ * `null` when the end is unreadable.
  */
 export function replyWindowOf({
   endsAt,
@@ -55,9 +56,9 @@ export function replyWindowOf({
   const herLast =
     lastMessage?.sender_type === 'contact' ? Date.parse(lastMessage.at) : Number.NaN;
   const isAd =
-    kind === undefined
-      ? ends - now > reach || (!Number.isNaN(herLast) && ends - herLast > reach)
-      : kind === 'ad';
+    kind === 'ad' ||
+    ends - now > reach ||
+    (kind === undefined && !Number.isNaN(herLast) && ends - herLast > reach);
   return {
     kind: isAd ? 'ad' : 'standard',
     endsAt: ends,
