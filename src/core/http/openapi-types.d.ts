@@ -13552,7 +13552,7 @@ export interface operations {
                                 ends_at?: string | null;
                                 is_open?: boolean;
                                 /** @enum {string} */
-                                kind?: "standard";
+                                kind?: "standard" | "ad";
                             };
                         }[];
                         meta?: {
@@ -13629,7 +13629,7 @@ export interface operations {
                                 ends_at?: string | null;
                                 is_open?: boolean;
                                 /** @enum {string} */
-                                kind?: "standard";
+                                kind?: "standard" | "ad";
                             };
                         };
                         meta?: {
@@ -13716,7 +13716,7 @@ export interface operations {
                                 ends_at?: string | null;
                                 is_open?: boolean;
                                 /** @enum {string} */
-                                kind?: "standard";
+                                kind?: "standard" | "ad";
                             };
                         };
                         meta?: {
@@ -14219,7 +14219,7 @@ export interface operations {
                                 ends_at?: string | null;
                                 is_open?: boolean;
                                 /** @enum {string} */
-                                kind?: "standard";
+                                kind?: "standard" | "ad";
                             };
                         };
                         meta?: {
@@ -14302,7 +14302,7 @@ export interface operations {
                                 ends_at?: string | null;
                                 is_open?: boolean;
                                 /** @enum {string} */
-                                kind?: "standard";
+                                kind?: "standard" | "ad";
                             };
                         };
                         meta?: {
@@ -14385,7 +14385,7 @@ export interface operations {
                                 ends_at?: string | null;
                                 is_open?: boolean;
                                 /** @enum {string} */
-                                kind?: "standard";
+                                kind?: "standard" | "ad";
                             };
                         };
                         meta?: {
@@ -14513,7 +14513,7 @@ export interface operations {
                                 ends_at?: string | null;
                                 is_open?: boolean;
                                 /** @enum {string} */
-                                kind?: "standard";
+                                kind?: "standard" | "ad";
                             };
                         };
                         meta?: {
@@ -14589,7 +14589,7 @@ export interface operations {
                                 ends_at?: string | null;
                                 is_open?: boolean;
                                 /** @enum {string} */
-                                kind?: "standard";
+                                kind?: "standard" | "ad";
                             };
                         }[];
                         meta?: {
@@ -18774,6 +18774,7 @@ export interface operations {
                 content: {
                     "application/json": {
                         data?: {
+                            can_manage?: boolean;
                             /** Format: date-time */
                             created_at?: string;
                             /** Format: date-time */
@@ -18837,6 +18838,7 @@ export interface operations {
                     "application/json": {
                         data?: {
                             api_key?: {
+                                can_manage?: boolean;
                                 /** Format: date-time */
                                 created_at?: string;
                                 /** Format: date-time */
@@ -18891,6 +18893,7 @@ export interface operations {
                 content: {
                     "application/json": {
                         data?: {
+                            can_manage?: boolean;
                             /** Format: date-time */
                             created_at?: string;
                             /** Format: date-time */
@@ -18979,6 +18982,7 @@ export interface operations {
                 content: {
                     "application/json": {
                         data?: {
+                            can_manage?: boolean;
                             /** Format: date-time */
                             created_at?: string;
                             /** Format: date-time */
@@ -19035,6 +19039,7 @@ export interface operations {
                     "application/json": {
                         data?: {
                             api_key?: {
+                                can_manage?: boolean;
                                 /** Format: date-time */
                                 created_at?: string;
                                 /** Format: date-time */
