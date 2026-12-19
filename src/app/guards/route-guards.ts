@@ -9,9 +9,7 @@ import {
 } from '@/lib/routes/index.ts';
 import { parseOrganizationSlugParam } from '@/lib/routes/params.ts';
 import { getAccessToken, organizationClaimOf } from '@/shared/auth/token.ts';
-import { apiErrorReason } from '@/shared/errors/errorHandler.ts';
-import { isHttpError } from '@/shared/errors/HttpError.ts';
-import { ORGANIZATION_MFA_REQUIRED_REASON } from '@/shared/errors/map-frontend-error.ts';
+import { isHttpError, isOrganizationMfaRequired } from '@/shared/errors/HttpError.ts';
 import { useOnboardingStore } from '@/shared/store/useOnboardingStore/index.ts';
 import { useOrganizationStore } from '@/shared/store/useOrganizationStore/index.ts';
 import { mergeDeploymentFlags } from '@/shared/tenancy/deployment-mode.ts';
@@ -143,9 +141,7 @@ async function switchOrNotFound(organizationId: string): Promise<void> {
     await switchToOrganization(organizationId);
   } catch (error) {
     const membershipRefused =
-      isHttpError(error) &&
-      error.status === 403 &&
-      apiErrorReason(error) !== ORGANIZATION_MFA_REQUIRED_REASON;
+      isHttpError(error) && error.status === 403 && !isOrganizationMfaRequired(error);
     if (!membershipRefused) throw error;
     invalidateMyOrganizationSummaries();
     throw notFound();

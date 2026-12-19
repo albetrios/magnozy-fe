@@ -73,14 +73,6 @@ export const API_KEY_EXPIRED_REASON = 'api_key_expired';
  */
 export const API_KEY_CREATOR_OUTRANKS_CALLER_REASON = 'api_key_creator_outranks_caller';
 
-/**
- * magnozy-be's `reason` on the 403 that refuses an organization whose security policy requires
- * two-factor authentication to a session that has not proved it (`switch-to-organization`, any
- * route of that organization — contract C4, Round 2 #28). Not a refusal of membership: setting up
- * 2FA (or signing in with it) on this session opens the organization.
- */
-export const ORGANIZATION_MFA_REQUIRED_REASON = 'mfa_required';
-
 /** magnozy-be's `reason` on the STRONG step-up 403 (contract C1): no strong window on this session. */
 export const STRONG_STEP_UP_REQUIRED_REASON = 'strong_step_up_required';
 

@@ -14,9 +14,7 @@ import {
   StatusLayout,
   StatusMood,
 } from '@/shared/components/StatusLayout/index.ts';
-import { apiErrorReason } from '@/shared/errors/errorHandler.ts';
-import { isHttpError } from '@/shared/errors/HttpError.ts';
-import { ORGANIZATION_MFA_REQUIRED_REASON } from '@/shared/errors/map-frontend-error.ts';
+import { isOrganizationMfaRequired } from '@/shared/errors/HttpError.ts';
 import {
   getRateLimitRetryAfterSeconds,
   isRateLimitError,
@@ -77,7 +75,7 @@ export function RouteErrorBoundary({ error, reset }: Readonly<ErrorComponentProp
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [error, waitSeconds]);
 
-  if (isTwoFactorRequired(error)) {
+  if (isOrganizationMfaRequired(error)) {
     return (
       <StatusLayout testId="route-error-layout" controls={<PublicThemeToggle />}>
         <Suspense fallback={null}>
@@ -105,14 +103,5 @@ export function RouteErrorBoundary({ error, reset }: Readonly<ErrorComponentProp
         <RateLimitNotice error={error} className="mt-6 w-full max-w-[540px]" />
       ) : null}
     </StatusLayout>
-  );
-}
-
-/** magnozy-be's 403 for a workspace that requires two-factor authentication this session lacks. */
-function isTwoFactorRequired(error: unknown): boolean {
-  return (
-    isHttpError(error) &&
-    error.status === 403 &&
-    apiErrorReason(error) === ORGANIZATION_MFA_REQUIRED_REASON
   );
 }

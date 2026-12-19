@@ -10,6 +10,7 @@ import { authApi } from '@/shared/api/auth-api.ts';
 import { isSafeRedirectPath } from '@/shared/auth/redirect-safety.ts';
 import { getAccessToken } from '@/shared/auth/token.ts';
 import { reportError } from '@/shared/errors/errorHandler.ts';
+import { isOrganizationMfaRequired } from '@/shared/errors/HttpError.ts';
 import { mapFrontendError } from '@/shared/errors/map-frontend-error.ts';
 import { useMeContext } from '@/shared/hooks/useMeContext/index.ts';
 import { notify } from '@/shared/notify/index.ts';
@@ -74,6 +75,20 @@ export function firstNameOf(context: MeContext | undefined): string {
   return context?.user.email.split('@')[0] ?? '';
 }
 
+/**
+ * Pure: where the wizard lands when the team an invitee joined is closed by its 2FA rule (#28) —
+ * the team's own URL, whose route screen says why and how in; `/` when it has no slug.
+ */
+export function closedTeamLandingOf(team: OrganizationSummary): {
+  workspace: WizardWorkspace;
+  href: string;
+} {
+  return {
+    workspace: { id: team.id, slug: team.slug ?? '', name: team.name },
+    href: team.slug ? `/organization/${team.slug}` : '/',
+  };
+}
+
 type Exit = 'live' | 'edit' | 'skip';
 
 /**
@@ -128,19 +143,6 @@ export function useOnboardingWizard() {
   const [switchedFor, setSwitchedFor] = useState<string | null>(null);
   const activeReady =
     contextReady && (!target || activeId === target || switchedFor === target);
-  useEffect(() => {
-    if (!contextReady || !target || activeId === target) return;
-    let alive = true;
-    switchToOrganization(target)
-      .catch((error: unknown) => reportError(error, { scope: 'onboarding.activate' }))
-      .finally(() => {
-        if (alive) setSwitchedFor(target);
-      });
-    return () => {
-      alive = false;
-    };
-  }, [contextReady, activeId, target]);
-
   /** Create (once) and activate the wizard's workspace. */
   const ensureWorkspace = async (name: string): Promise<WizardWorkspace> => {
     const state = useOnboardingStore.getState();
@@ -156,7 +158,16 @@ export function useOnboardingWizard() {
       };
     }
     if (joined) {
-      if (activeId !== joined.id) await switchToOrganization(joined.id);
+      if (activeId !== joined.id) {
+        try {
+          await switchToOrganization(joined.id);
+        } catch (error) {
+          if (!isOrganizationMfaRequired(error)) throw error;
+          await landOnClosedTeam(joined);
+          // The tab has left for the team's 2FA screen: nothing of the step may run after this.
+          return new Promise<never>(() => undefined);
+        }
+      }
       return { id: joined.id, slug: joined.slug ?? '', name: joined.name };
     }
     const organization = await createOrganization({ name });
@@ -247,12 +258,69 @@ export function useOnboardingWizard() {
     });
     const refreshed = await hydrateSessionContext();
     if (refreshed.activeOrganization?.id !== workspace.id) {
-      await switchToOrganization(workspace.id);
+      await switchToOrganization(workspace.id).catch((error: unknown) => {
+        // A team whose 2FA rule closes it to this session (#28): land all the same — its route
+        // says why and opens it once 2FA is set up. Anything else is a failed finish.
+        if (!isOrganizationMfaRequired(error)) throw error;
+      });
     }
     state.complete();
     state.setLanding(landing);
     await navigate({ href, replace: true });
   };
+
+  /**
+   * The team an invitee joined answered the switch with its 2FA rule (403 `mfa_required`, Round 2
+   * #28): a person without 2FA now signs in (contract C4), and every step here needs that team —
+   * Meta connects for it, the workspace and the first automation are its. So the wizard stops:
+   * onboarding is stamped complete (as Skip does) and the tab lands on the team, whose route
+   * screen says why it is closed and opens it once 2FA is set up. One landing, however many
+   * switches meet the rule; a failed landing can be tried again.
+   */
+  const closedTeamLanding = useRef<Promise<void> | null>(null);
+  const landOnClosedTeam = (team: OrganizationSummary): Promise<void> => {
+    if (!closedTeamLanding.current) {
+      const landing = closedTeamLandingOf(team);
+      closedTeamLanding.current = finish(
+        landing.workspace,
+        { kind: 'quiet' },
+        landing.href,
+      ).catch((error: unknown) => {
+        closedTeamLanding.current = null;
+        throw error;
+      });
+    }
+    return closedTeamLanding.current;
+  };
+
+  useEffect(() => {
+    if (!contextReady || !target || activeId === target) return;
+    let alive = true;
+    switchToOrganization(target).then(
+      () => {
+        if (alive) setSwitchedFor(target);
+      },
+      async (error: unknown) => {
+        if (joined && target === joined.id && isOrganizationMfaRequired(error)) {
+          try {
+            await landOnClosedTeam(joined);
+            return;
+          } catch (landingError) {
+            reportError(landingError, { scope: 'onboarding.closed-team' });
+            notify.error(t(KEYS.finishFailed), { id: 'onboarding-finish' });
+          }
+        } else {
+          reportError(error, { scope: 'onboarding.activate' });
+        }
+        if (alive) setSwitchedFor(target);
+      },
+    );
+    return () => {
+      alive = false;
+    };
+    // `joined` and `landOnClosedTeam` follow `target` and the context; a new switch only for those.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [contextReady, activeId, target]);
 
   /** The channel account the first automation runs on: the connected one, else the first. */
   const accountId = async (): Promise<string | null> => {
