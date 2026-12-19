@@ -150,6 +150,8 @@
     "duplicated": "Copy created as a draft",
     "deleted": "Automation deleted",
     "restored": "Automation restored",
+    "restoredLive": "Automation restored and live again",
+    "restoredPaused": "Automation restored — it’s paused. Turn it on when you’re ready.",
     "locked_one": "You just changed this automation. Try again in {{count}} second.",
     "locked_many": "You just changed this automation. Try again in {{count}} seconds.",
     "locked_other": "You just changed this automation. Try again in {{count}} seconds.",

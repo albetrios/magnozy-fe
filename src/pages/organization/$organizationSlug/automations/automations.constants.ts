@@ -124,6 +124,8 @@ export const AUTOMATIONS_KEYS = {
     duplicated: 'toast.duplicated',
     deleted: 'toast.deleted',
     restored: 'toast.restored',
+    restoredLive: 'toast.restoredLive',
+    restoredPaused: 'toast.restoredPaused',
     locked: 'toast.locked',
     viewer: 'toast.viewer',
     problemsHidden: 'toast.problemsHidden',

@@ -1,8 +1,37 @@
-import { describe, expect, it } from 'vitest';
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
+import { act, renderHook } from '@testing-library/react';
+import { createElement, type ReactNode } from 'react';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import automationsEnglish from '@/locales/en/automations.json';
 
-import { lockSecondsLeft } from './useAutomationStatusActions.ts';
+import {
+  lockSecondsLeft,
+  useAutomationStatusActions,
+} from './useAutomationStatusActions.ts';
+
+const api = vi.hoisted(() => ({
+  deleteAutomation: vi.fn(),
+  restoreAutomation: vi.fn(),
+  goLiveAutomation: vi.fn(),
+}));
+vi.mock('../../automation-api.ts', async (importOriginal) => ({
+  ...(await importOriginal<object>()),
+  ...api,
+}));
+
+const toast = vi.hoisted(() => ({
+  info: vi.fn(),
+  success: vi.fn(),
+  warning: vi.fn(),
+  error: vi.fn(),
+  undo: vi.fn(),
+}));
+vi.mock('@/shared/notify/index.ts', () => ({ notify: toast }));
+
+function queryWrapper({ children }: { children: ReactNode }) {
+  return createElement(QueryClientProvider, { client: new QueryClient() }, children);
+}
 
 describe('lockSecondsLeft', () => {
   it('is 0 with no lock', () => {
@@ -30,5 +59,61 @@ describe('pause "keep" copy (#48)', () => {
     expect(automationsEnglish.confirm.pause.keep).toMatch(
       /wait and go out when it’s on again/,
     );
+  });
+});
+
+describe('Undo after a delete (Round 2 #18)', () => {
+  beforeEach(() => {
+    for (const call of [...Object.values(api), ...Object.values(toast)]) call.mockReset();
+    api.deleteAutomation.mockResolvedValue(undefined);
+    api.restoreAutomation.mockResolvedValue(undefined);
+  });
+
+  /** Delete, then press the toast's Undo and let the restore settle. */
+  async function deleteThenUndo(status: string) {
+    const { result } = renderHook(() => useAutomationStatusActions(), {
+      wrapper: queryWrapper,
+    });
+    await act(() =>
+      result.current.remove({ id: 'aut_1', name: 'Send the guide', status }),
+    );
+    expect(toast.undo).toHaveBeenCalledWith('Automation deleted', expect.anything());
+    const [, { onUndo }] = toast.undo.mock.calls[0] as [string, { onUndo: () => void }];
+    await act(async () => {
+      onUndo();
+      await Promise.resolve();
+    });
+  }
+
+  it('puts a live automation back live — magnozy-be restores it paused', async () => {
+    api.goLiveAutomation.mockResolvedValue(undefined);
+    await deleteThenUndo('live');
+    expect(api.restoreAutomation).toHaveBeenCalledWith('aut_1', expect.any(String));
+    expect(api.goLiveAutomation).toHaveBeenCalledWith('aut_1');
+    expect(api.restoreAutomation.mock.invocationCallOrder[0]).toBeLessThan(
+      api.goLiveAutomation.mock.invocationCallOrder[0] ?? 0,
+    );
+    expect(toast.success).toHaveBeenCalledWith('Automation restored and live again');
+  });
+
+  it('says it is paused when going live again is refused', async () => {
+    api.goLiveAutomation.mockRejectedValue(new Error('not ready'));
+    await deleteThenUndo('live');
+    expect(toast.warning).toHaveBeenCalledWith(
+      'Automation restored — it’s paused. Turn it on when you’re ready.',
+    );
+    expect(toast.success).not.toHaveBeenCalled();
+  });
+
+  it('only restores a paused or draft automation', async () => {
+    await deleteThenUndo('paused');
+    expect(api.goLiveAutomation).not.toHaveBeenCalled();
+    expect(toast.success).toHaveBeenCalledWith('Automation restored');
+  });
+
+  it('does not go live when the restore fails', async () => {
+    api.restoreAutomation.mockRejectedValue(new Error('gone'));
+    await deleteThenUndo('live');
+    expect(api.goLiveAutomation).not.toHaveBeenCalled();
   });
 });
