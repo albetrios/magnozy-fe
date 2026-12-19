@@ -55,11 +55,7 @@ import {
   INBOX_TEST_IDS,
 } from '../../../inbox.constants.ts';
 import { displayHandle } from '../../../shared/conversation-format.ts';
-import {
-  useMessages,
-  useSendAttachment,
-  useSendReply,
-} from '../../../shared/hooks/useInbox/index.ts';
+import { useSendAttachment, useSendReply } from '../../../shared/hooks/useInbox/index.ts';
 import {
   type Conversation,
   REPLY_MAX_BYTES,
@@ -67,7 +63,7 @@ import {
   replyFormSchema,
 } from '../../../shared/inbox-contracts.ts';
 import { isBlankText } from '../../../shared/reply-text.ts';
-import { herLastMessageAtOf, replyWindowOf } from './reply-window.ts';
+import { replyWindowOf } from './reply-window.ts';
 
 const MINUTE_MS = 60_000;
 
@@ -110,12 +106,11 @@ function ReplyWindowLine({
   const { formatNumber } = useLocaleFormat();
   const clock = useAppClock();
   const endsAt = conversation.window.ends_at;
-  // The thread's own messages (the log's query, shared): her last one when ours came after it.
-  const loaded = useMessages(conversation.id).rows;
   const replyWindow = endsAt
     ? replyWindowOf({
         endsAt,
-        herLastAt: herLastMessageAtOf({ lastMessage: conversation.last_message, loaded }),
+        kind: conversation.window.kind,
+        lastMessage: conversation.last_message,
         now: now.getTime(),
       })
     : null;

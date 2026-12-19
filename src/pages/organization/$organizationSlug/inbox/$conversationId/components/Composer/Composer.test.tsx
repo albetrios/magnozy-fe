@@ -1,7 +1,6 @@
 import { act, fireEvent, screen, waitFor } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
-import { useOrganizationStore } from '@/shared/store/useOrganizationStore/index.ts';
 import { renderWithProviders } from '@/tests/utils/renderWithProviders.tsx';
 
 import { conversationFixture, messageFixture } from '../../../shared/inbox.fixtures.ts';
@@ -22,11 +21,9 @@ vi.mock('@/shared/notify/index.ts', () => ({
 vi.mock('../../../shared/inbox-api.ts', () => ({
   sendReply: vi.fn(),
   sendAttachment: vi.fn(),
-  listMessages: vi.fn(async () => ({ rows: [], next: null, hasMore: false })),
 }));
 
-const { listMessages, sendAttachment, sendReply } =
-  await import('../../../shared/inbox-api.ts');
+const { sendAttachment, sendReply } = await import('../../../shared/inbox-api.ts');
 
 /** Picks `file` in one of the attach menu's hidden pickers. */
 function pickFile(testId: string, file: File) {
@@ -53,13 +50,18 @@ describe('Composer', () => {
     const iso = (ms: number) => new Date(ms).toISOString();
     afterEach(() => {
       vi.useRealTimers();
-      useOrganizationStore.setState({ organizationId: null, organizationSlug: null });
     });
 
     function renderLine(
       endsAt: number,
       lastAt: number,
-      lastFrom: 'contact' | 'team_member' = 'contact',
+      {
+        lastFrom = 'contact',
+        kind,
+      }: {
+        lastFrom?: 'contact' | 'team_member';
+        kind?: 'standard' | 'ad';
+      } = {},
     ) {
       vi.useFakeTimers({ toFake: ['Date'] });
       vi.setSystemTime(NOW);
@@ -73,7 +75,7 @@ describe('Composer', () => {
               preview: 'hi',
               at: iso(lastAt),
             },
-            window: { is_open: true, ends_at: iso(endsAt) },
+            window: { is_open: true, ends_at: iso(endsAt), kind },
           })}
         />,
       );
@@ -96,30 +98,13 @@ describe('Composer', () => {
       expect(line).toHaveTextContent('24h from their last message (1m ago)');
     });
 
-    it('still names the ad window in its last day when our reply came after hers', async () => {
-      // Her message from the ad 6.5 days ago is on the thread's loaded page; ours is the last.
+    it('names the ad window in its last day after our reply when the server says so (C5)', async () => {
+      // Her message from the ad 6.5 days ago, our reply the last: only `window.kind` can tell.
       const adMessage = NOW - 6.5 * 24 * 60 * 60_000;
-      useOrganizationStore.setState({
-        organizationId: 'org_1',
-        organizationSlug: 'acme',
+      renderLine(adMessage + AD_REPLY_WINDOW_MS, NOW - 60_000, {
+        lastFrom: 'team_member',
+        kind: 'ad',
       });
-      vi.mocked(listMessages).mockResolvedValueOnce({
-        rows: [
-          messageFixture({
-            id: 'igm_2',
-            sender_type: 'team_member',
-            sent_at: iso(NOW - 60_000),
-          }),
-          messageFixture({
-            id: 'igm_1',
-            sender_type: 'contact',
-            sent_at: iso(adMessage),
-          }),
-        ],
-        next: null,
-        hasMore: false,
-      });
-      renderLine(adMessage + AD_REPLY_WINDOW_MS, NOW - 60_000, 'team_member');
       const line = await screen.findByText(/7 days from their message from your ad/);
       expect(line).toHaveTextContent('11h 45m left');
       expect(line).not.toHaveTextContent('24h from their last message');
