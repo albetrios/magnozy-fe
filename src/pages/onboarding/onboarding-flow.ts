@@ -163,12 +163,29 @@ export function heroTextOf(
   return (firstName.charAt(0) || '·').toUpperCase();
 }
 
-/** Pure: a track item's state for the card step. */
-export function trackStateOf(
-  index: number,
-  step: OnboardingStep,
-): 'done' | 'current' | 'next' {
+/** A brand panel track item's state: `skipped` is Connect Instagram passed with no account. */
+export type TrackState = 'done' | 'skipped' | 'current' | 'next';
+
+/** The track item Connect Instagram sits at (`trackIndexOf('connect')`). */
+const CONNECT_TRACK_INDEX = 1;
+
+/**
+ * Pure: a track item's state for the card step. A step behind the current one is
+ * done, except Connect Instagram left with no account connected ("Skip for now"):
+ * that one is skipped, so the track never ticks an Instagram the setup card calls
+ * "not connected". A skipped goal stays done — it runs on the comments template.
+ */
+export function trackStateOf({
+  index,
+  step,
+  connected,
+}: {
+  index: number;
+  step: OnboardingStep;
+  connected: boolean;
+}): TrackState {
   const current = trackIndexOf(step);
-  if (index < current) return 'done';
+  if (index < current)
+    return index === CONNECT_TRACK_INDEX && !connected ? 'skipped' : 'done';
   return index === current ? 'current' : 'next';
 }
