@@ -39,7 +39,7 @@ export const LINKS_MAX = 3;
 export const MESSAGE_TEXT_MAX_BYTES = 1000;
 
 /** The longest text of a message with link buttons, in characters (Instagram's button template). */
-export const MESSAGE_BUTTONS_TEXT_MAX_CHARACTERS = 640;
+const MESSAGE_BUTTONS_TEXT_MAX_CHARACTERS = 640;
 
 /** The furthest ahead a send may be scheduled (BC10). */
 const SCHEDULE_MAX_DAYS = 30;

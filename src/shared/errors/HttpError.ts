@@ -86,7 +86,7 @@ export function isNotFound(error: unknown): boolean {
  * route of that organization — contract C4, Round 2 #28). Not a refusal of membership: setting up
  * 2FA (or signing in with it) on this session opens the organization.
  */
-export const ORGANIZATION_MFA_REQUIRED_REASON = 'mfa_required';
+const ORGANIZATION_MFA_REQUIRED_REASON = 'mfa_required';
 
 /** Whether the error is that 403: the organization's 2FA rule, not a refusal of membership. */
 export function isOrganizationMfaRequired(error: unknown): boolean {
