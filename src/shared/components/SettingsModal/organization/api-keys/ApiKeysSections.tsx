@@ -279,7 +279,6 @@ function KeysListSection({
         onRotated(next);
       },
       {
-        allowEmailCode: false,
         onError: (error) => {
           reportError(error);
           // Expired since the list was read (C3): the server's line, then the list again.

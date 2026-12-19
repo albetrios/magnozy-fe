@@ -5,8 +5,6 @@ import { isStepUpRequiredError } from '@/shared/api/step-up-api.ts';
 import { StepUpDialog } from './StepUpDialog.tsx';
 
 interface GuardOptions {
-  /** Offer the bootstrap email-code factor (false for destructive mutations). */
-  allowEmailCode?: boolean;
   /** Non-step-up errors land here (step-up 403s never do — they open the dialog). */
   onError?: (error: unknown) => void;
   /** Finishes the card's "…before you {action}" ("create an API key"). */
@@ -71,7 +69,6 @@ export function useStepUpGuard() {
       onOpenChange={(open) => {
         if (!open) setPending(null);
       }}
-      allowEmailCode={pending.options?.allowEmailCode ?? true}
       action={pending.options?.stepUpAction}
       onVerified={() => {
         const { action, options } = pending;

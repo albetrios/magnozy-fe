@@ -209,7 +209,6 @@ function SignInMethodsSection() {
         notify.success(t(P.unlinked, { provider }));
       },
       {
-        allowEmailCode: false,
         onError: reportError,
         stepUpAction: t(SETTINGS_KEYS.security.stepUp.actions.unlinkGoogle),
       },
@@ -312,7 +311,6 @@ function PasskeysSection() {
         setRemoving(null);
       },
       {
-        allowEmailCode: false,
         onError: reportError,
         stepUpAction: t(SETTINGS_KEYS.security.stepUp.actions.removePasskey),
       },
@@ -430,8 +428,8 @@ function TwoFactorSection() {
   const [dialog, setDialog] = useState<TwoFactorDialog>(null);
   const [shown, setShown] = useState<ShownCodes | null>(null);
 
-  // D9: re-authenticate first (the bootstrap email code is allowed — it is how a
-  // passwordless account enrolls its first second factor), then QR + code. Also the
+  // D9: re-authenticate first (the emailed code — how an account without 2FA enrolls
+  // its first second factor), then QR + code. Also the
   // way back to the start when the staged set-up is spent (#5): a new secret and QR.
   // Resolves `began` only once a new set-up is in the dialog, `failed` when it could not
   // start (offline, a 5xx) and `pending` while it waits on a step-up — so a restart never
@@ -465,7 +463,6 @@ function TwoFactorSection() {
         setDialog(null);
       },
       {
-        allowEmailCode: false,
         stepUpAction: t(SETTINGS_KEYS.security.stepUp.actions.turnOffTwoFactor),
       },
     );
@@ -478,7 +475,6 @@ function TwoFactorSection() {
         setShown({ codes, fresh: false });
       },
       {
-        allowEmailCode: false,
         onError: reportError,
         stepUpAction: t(SETTINGS_KEYS.security.stepUp.actions.regenerateCodes),
       },
@@ -796,7 +792,6 @@ function TrustedDevicesSection() {
         notify.success(t(P.revoked, { name: nameOf(device) }));
       },
       {
-        allowEmailCode: false,
         onError: reportError,
         stepUpAction: t(SETTINGS_KEYS.security.stepUp.actions.revokeDevice),
       },
@@ -810,7 +805,6 @@ function TrustedDevicesSection() {
         notify.success(t(P.revokeAllDone));
       },
       {
-        allowEmailCode: false,
         onError: reportError,
         stepUpAction: t(SETTINGS_KEYS.security.stepUp.actions.revokeDevices),
       },

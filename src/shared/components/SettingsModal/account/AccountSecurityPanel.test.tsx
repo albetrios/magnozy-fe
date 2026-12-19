@@ -83,19 +83,8 @@ vi.mock('@/shared/notify/index.ts', () => ({ notify: notifyMock }));
 // The re-auth dialog has its own suite — stub it to a button that verifies, so
 // this one exercises the guard wiring rather than the dialog's internals.
 vi.mock('@/shared/components/StepUpDialog/StepUpDialog.tsx', () => ({
-  StepUpDialog: ({
-    onVerified,
-    allowEmailCode,
-  }: {
-    onVerified: () => void;
-    allowEmailCode?: boolean;
-  }) => (
-    <button
-      type="button"
-      data-testid="stub-step-up"
-      data-allow-email={String(allowEmailCode)}
-      onClick={onVerified}
-    >
+  StepUpDialog: ({ onVerified }: { onVerified: () => void }) => (
+    <button type="button" data-testid="stub-step-up" onClick={onVerified}>
       verify
     </button>
   ),
@@ -537,8 +526,8 @@ describe('AccountSecurityPanel', () => {
     await waitFor(() => expect(removePasskeyMutate).toHaveBeenCalledWith('pk_1'));
   });
 
-  // Removing a credential is a strong step-up action: no bootstrap email code.
-  it('steps up before removing a passkey, without the email code, then retries', async () => {
+  // Removing a credential is a strong step-up action (the emailed code is strong without 2FA).
+  it('steps up before removing a passkey, then retries', async () => {
     removePasskeyMutate
       .mockRejectedValueOnce(stepUpError('/api/v1/auth/me/passkeys/pk_1'))
       .mockResolvedValueOnce(undefined);
@@ -548,7 +537,6 @@ describe('AccountSecurityPanel', () => {
     await user.click(screen.getByTestId('passkey-remove-confirm-confirm'));
 
     const prompt = await screen.findByTestId('stub-step-up');
-    expect(prompt).toHaveAttribute('data-allow-email', 'false');
     // The confirm stays open (busy) under the prompt, so its overlay blocks pointer
     // events on the page; the stub is clicked directly.
     fireEvent.click(prompt);

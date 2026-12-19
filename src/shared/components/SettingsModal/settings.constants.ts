@@ -69,7 +69,6 @@ export const SETTINGS_KEYS = {
     stepUp: {
       title: 'security.stepUp.title',
       description: 'security.stepUp.description',
-      passwordLabel: 'security.stepUp.passwordLabel',
       totpLabel: 'security.stepUp.totpLabel',
       emailCodeLabel: 'security.stepUp.emailCodeLabel',
       resend: 'security.stepUp.resend',
@@ -78,10 +77,8 @@ export const SETTINGS_KEYS = {
       invalid: 'security.stepUp.invalid',
       sendFailed: 'security.stepUp.sendFailed',
       sendWait: 'security.stepUp.sendWait',
-      passwordRequired: 'security.stepUp.passwordRequired',
       bodyEmail: 'security.stepUp.bodyEmail',
       bodyTotp: 'security.stepUp.bodyTotp',
-      bodyPassword: 'security.stepUp.bodyPassword',
       actionDefault: 'security.stepUp.actionDefault',
       cancel: 'security.stepUp.cancel',
       checked: 'security.stepUp.checked',

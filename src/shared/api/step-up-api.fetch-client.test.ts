@@ -11,14 +11,11 @@ vi.mock('@/shared/auth/service.ts', () => ({
   isRefreshUnanswered: vi.fn(),
   refreshAccessToken: vi.fn(),
 }));
+import { API_BASE_PATH } from '@/core/config/constants.ts';
+import { apiClient } from '@/core/http/fetch-client.ts';
 import { forceLogout, refreshAccessToken } from '@/shared/auth/service.ts';
 
-import {
-  listAuthMethods,
-  stepUpWithEmailCode,
-  stepUpWithPassword,
-  stepUpWithTotp,
-} from './step-up-api.ts';
+import { stepUpWithEmailCode, stepUpWithTotp } from './step-up-api.ts';
 
 function makeJwt(payload: Record<string, unknown>): string {
   const encode = (obj: Record<string, unknown>) =>
@@ -41,7 +38,6 @@ const wrongCredential = () =>
 
 const HELPERS = [
   ['email code', () => stepUpWithEmailCode('XXXXXX')],
-  ['password', () => stepUpWithPassword('wrong-password')],
   ['TOTP', () => stepUpWithTotp('000000')],
 ] as const;
 
@@ -93,7 +89,8 @@ describe('step-up helpers over the real fetch client', () => {
       .mockResolvedValueOnce(json(401, { error: { code: 'UNAUTHORIZED' } }))
       .mockResolvedValueOnce(json(200, { data: [] }));
 
-    await expect(listAuthMethods()).resolves.toEqual([]);
+    const res = await apiClient.get<unknown>(`${API_BASE_PATH}/auth/me/auth-methods`);
+    expect(res.data).toEqual({ data: [] });
 
     expect(refreshAccessToken).toHaveBeenCalledTimes(1);
     expect(fetchMock).toHaveBeenCalledTimes(2);

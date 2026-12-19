@@ -2,52 +2,17 @@ import { describe, expect, it, vi } from 'vitest';
 
 import { HttpError } from '@/shared/errors/HttpError.ts';
 
-const { getMock, postMock } = vi.hoisted(() => ({
-  getMock: vi.fn(),
-  postMock: vi.fn(),
-}));
-vi.mock('@/core/http/fetch-client.ts', () => ({
-  apiClient: { get: getMock, post: postMock },
-}));
+const { postMock } = vi.hoisted(() => ({ postMock: vi.fn() }));
+vi.mock('@/core/http/fetch-client.ts', () => ({ apiClient: { post: postMock } }));
 
 import {
   isStepUpRequiredError,
-  listAuthMethods,
   stepUpWithEmailCode,
-  stepUpWithPassword,
   stepUpWithTotp,
 } from './step-up-api.ts';
 
 describe('step-up-api', () => {
-  it('lists auth methods as {id, methodType}', async () => {
-    getMock.mockResolvedValue({
-      data: [
-        { id: 'am_1', method_type: 'PASSWORD', provider: null },
-        { id: 'am_2', method_type: 'OAUTH', provider: 'google' },
-      ],
-    });
-    await expect(listAuthMethods()).resolves.toEqual([
-      { id: 'am_1', methodType: 'PASSWORD' },
-      { id: 'am_2', methodType: 'OAUTH' },
-    ]);
-    expect(getMock).toHaveBeenCalledWith(
-      expect.stringContaining('/auth/me/auth-methods'),
-    );
-  });
-
-  it('steps up with a password via POST /auth/step-up', async () => {
-    postMock.mockResolvedValue({ data: null });
-    await stepUpWithPassword('hunter2');
-    expect(postMock).toHaveBeenCalledWith(
-      expect.stringContaining('/auth/step-up'),
-      {
-        password: 'hunter2',
-      },
-      { skip401: true },
-    );
-  });
-
-  it('steps up with a bootstrap email code via POST /auth/step-up', async () => {
+  it('steps up with the emailed code via POST /auth/step-up', async () => {
     postMock.mockResolvedValue({ data: null });
     await stepUpWithEmailCode('A1B2C3');
     expect(postMock).toHaveBeenCalledWith(

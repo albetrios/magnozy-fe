@@ -78,7 +78,6 @@ export function AccountPanel() {
         forceLogout({ reason: 'logout' });
       },
       {
-        allowEmailCode: false,
         onError: (error) => notify.error(mapFrontendError(error)),
         stepUpAction: t(SETTINGS_KEYS.security.stepUp.actions.deleteAccount),
       },

@@ -1,8 +1,5 @@
-import { z } from 'zod';
-
 import { API_BASE_PATH } from '@/core/config/constants.ts';
 import { apiClient } from '@/core/http/fetch-client.ts';
-import { parseListTolerant } from '@/lib/parse-list-tolerant.ts';
 import { HttpError } from '@/shared/errors/HttpError.ts';
 
 /**
@@ -10,15 +7,17 @@ import { HttpError } from '@/shared/errors/HttpError.ts';
  * mutations — MFA enrollment, passkey registration, and the destructive
  * revoke/delete family — behind a short "recent step-up" window:
  *
- * - `POST /auth/step-up { password }` — password re-verification.
- * - `POST /auth/step-up { code }` — **bootstrap-only** 6-char email
- *   verification code, accepted only for passwordless accounts with no MFA.
- *   The window it opens can enroll a first factor but never satisfies the
- *   STRONG gate on destructive mutations.
+ * - `POST /auth/step-up { code }` — the 6-character emailed code (sent with
+ *   `POST /auth/email/send-code`). For a person without settled 2FA it opens a
+ *   STRONG window: it can revoke sessions, rotate API keys and remove a sign-in
+ *   way (Round 2 #26). A person with settled 2FA is refused (`mfa_step_up_required`).
  * - `POST /auth/me/mfa/verify { code }` — TOTP verification; the step-up path
- *   for MFA-enabled accounts (their password/email factors are rejected).
+ *   for 2FA accounts. An app added under 72 hours ago opens only a weak window
+ *   (magnozy-be's `email_code_step_up_required`, Round 2 #27).
  *
- * All three answer a wrong password/code with **401** — a verdict on the
+ * There is no password factor: sign-in is by emailed code, and magnozy-be has none.
+ *
+ * Both answer a wrong password/code with **401** — a verdict on the
  * credential, not on the access token — so they are sent with `skip401`.
  * Without it the fetch client's reactive auth layer read the 401 as an expired
  * token: it refreshed, replayed the same wrong code, refreshed again, and after
@@ -30,29 +29,7 @@ const AUTH_API = `${API_BASE_PATH}/auth`;
 /** A credential check's 401 is the answer, never a cue to refresh and replay. */
 const CREDENTIAL_CHECK = { skip401: true } as const;
 
-const authMethodWire = z.object({ id: z.string(), method_type: z.string() });
-
-/** One row of `GET /auth/me/auth-methods` (id + type; rest is UI-irrelevant). */
-export interface AuthMethodSummary {
-  id: string;
-  methodType: string;
-}
-
-/** The signed-in user's auth methods — drives which step-up factor to ask for. */
-export async function listAuthMethods(): Promise<AuthMethodSummary[]> {
-  const res = await apiClient.get<unknown>(`${AUTH_API}/me/auth-methods`);
-  return parseListTolerant(authMethodWire, res.data, 'auth methods').map((row) => ({
-    id: row.id,
-    methodType: row.method_type,
-  }));
-}
-
-/** Open a step-up window by re-verifying the account password. */
-export async function stepUpWithPassword(password: string): Promise<void> {
-  await apiClient.post<unknown>(`${AUTH_API}/step-up`, { password }, CREDENTIAL_CHECK);
-}
-
-/** Open a bootstrap step-up window with an emailed 6-char verification code. */
+/** Open a step-up window with the emailed 6-character code (strong without settled 2FA). */
 export async function stepUpWithEmailCode(code: string): Promise<void> {
   await apiClient.post<unknown>(`${AUTH_API}/step-up`, { code }, CREDENTIAL_CHECK);
 }
