@@ -42,13 +42,18 @@ What was actually built, ledger row by ledger row, against the approved plan in
     - MAJOR — an invitee whose joined team requires 2FA lands on that team's 2FA screen with onboarding complete, never a stalled wizard (`31baf89`, D25);
     - the 2FA screen's chunk loads again after a failed load (`useRetryableLazy`), its sign-out reports a failure and frees the button, and Set up keeps the page's search (`d22bdf5`, D26);
     - the step-up refusal's reason read through `apiErrorReasonOf` (`529b743`, D27);
-    - #21: a 5-minute clock slack, and the window's kind taken from the server's `window.kind` (C5, BR6), today's inference kept only when the server sends none (`672699b`, `8a43b08`, D28, D29);
+    - #21: a 5-minute clock slack, and the window's kind taken from the server's `window.kind` (C5, BR6), the end read when the server sends none (`672699b`, `8a43b08`, D28, D29);
     - the first paint trimmed from 250.81 to 250.22–250.24 kB — the step-up and API-key refusal lines into `settings`, #5's Back record into the Settings chunk, the 2FA screen's namespace load into its own chunk (`343deca`, `b999e40`, `15e32dd`, D30);
     - the two exports those fixes left unused (`ORGANIZATION_MFA_REQUIRED_REASON`, `MESSAGE_BUTTONS_TEXT_MAX_CHARACTERS`, found by knip in `pnpm health`) kept private to their modules (`adc093d`).
+  - The lead's verification of those fixes, one commit each:
+    - MAJOR — every key this run added or moved translated in the 10 other locales (the higher-role key line had gone back to English with `343deca`), with the parts two sentences are built from: the step-up actions and bodies, the window line's today and tomorrow — 36 keys (`75c162d`, D31);
+    - MAJOR — #21 with a server from before C5: an end more than a day ahead is the ad window even under `standard`, which that server sends for every chat (`7d4b1fa`, D32);
+    - #5's Back record starts at the Settings modal's own mount too, for when the warm-up failed and Retry loaded the chunk (`4b73b01`, D33);
+    - a test for the landing on a 2FA-closed team failing: reported, one toast, the wizard usable, the next step lands (`1f3bca2`, D34).
 - **Follow-ups for the next iteration:**
   - BR5: the automation list rows carry `target_scope` (magnozy-be), so a "from this post" automation reads right (D15, Standing deviations).
   - First paint: the limit is 250.3 kB with about 60 B to spare; the next change that adds to the entry chunk takes something off first (D24, D30).
-  - Translate what is still English in the 10 non-English packs: the `connect`, `onboarding`, `automations`, `broadcasts` and `inbox` namespaces, the English parts of `settings`, and the `errors` › `status` block.
+  - Translate what is still English in the 10 non-English packs (this run's own keys are translated, D31): the `connect`, `onboarding`, `automations`, `broadcasts` and `inbox` namespaces, the English parts of `settings`, and the `errors` › `status` block; and a check that flags a new key left identical to English (none exists — `validate:i18n-parity` compares keys only).
   - The invitation accept's warning for a team with the 2FA rule could name the rule instead of "opening the workspace failed" (D23; not a dead end — the team then shows the 2FA screen).
   - A Playwright E2E for #28 (a person without 2FA opening a team with the rule on) and for #21's ad window (C5) once magnozy-be's C4 and C5 are on `main`.
   - `src/app/routes/routeTree.test.tsx` › "resolves when the signed-in shell is warmed directly" timed out (10 s) inside the large parallel `vitest related` runs and passed alone every time — a load flake this run's code does not reach.
