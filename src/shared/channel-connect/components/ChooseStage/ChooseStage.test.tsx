@@ -1,6 +1,9 @@
-import { fireEvent, screen } from '@testing-library/react';
-import { describe, expect, it, vi } from 'vitest';
+import { fireEvent, screen, within } from '@testing-library/react';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 
+import { i18n } from '@/lib/i18n/index.ts';
+import { ensureLocale } from '@/lib/i18n/load-namespace.ts';
+import { DEFAULT_LOCALE, I18N_LOCALES } from '@/lib/i18n/locales.ts';
 import type { SharedAccount } from '@/shared/channel-connect/connect-api.ts';
 import { renderWithProviders } from '@/tests/utils/renderWithProviders.tsx';
 
@@ -30,5 +33,33 @@ describe('ChooseStage', () => {
     fireEvent.click(screen.getByTestId('connect-account-2'));
     fireEvent.click(screen.getByTestId('connect-add'));
     expect(onAdd).toHaveBeenCalledWith(['1']);
+  });
+
+  describe('nothing shared', () => {
+    afterEach(async () => {
+      await i18n.changeLanguage(DEFAULT_LOCALE);
+    });
+
+    // Round 2 #4: only English held the `[bold part, rest]` pairs, so the other
+    // ten languages showed the box with no reasons at all.
+    it.each(I18N_LOCALES)('lists the three reasons in %s', async (locale) => {
+      await ensureLocale(locale);
+      await i18n.changeLanguage(locale);
+      renderWithProviders(
+        <ChooseStage
+          accounts={[]}
+          onAdd={vi.fn()}
+          onBack={vi.fn()}
+          onShareMore={vi.fn()}
+        />,
+      );
+      const reasons = within(
+        await screen.findByTestId('connect-choose-empty'),
+      ).getAllByRole('listitem');
+      expect(reasons).toHaveLength(3);
+      for (const reason of reasons) {
+        expect(reason.querySelector('strong')?.textContent).toBeTruthy();
+      }
+    });
   });
 });

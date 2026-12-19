@@ -58,9 +58,9 @@
     "emptyTitle": "No Instagram accounts were shared",
     "emptyBody": "Instagram came back without any accounts. That usually means one of these:",
     "emptyReasons": [
-      "The account is a personal account, not Creator or Business",
-      "It isn't in the business portfolio you picked on Meta",
-      "You unticked it on Meta's account screen"
+      ["这是个人账户。", "在 Instagram 中改为专业账户：设置 > 账户类型和工具。"],
+      ["它属于另一个商务资产组合。", "在 Meta 的页面上选择那个商务资产组合。"],
+      ["在 Meta 的页面上没有勾选它。", "下次在那里勾选它。"]
     ],
     "emptyFooter": "Nothing to connect yet",
     "nonewTitle": "Nothing new to add",

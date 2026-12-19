@@ -64,9 +64,12 @@
     "emptyTitle": "No Instagram accounts were shared",
     "emptyBody": "Instagram came back without any accounts. That usually means one of these:",
     "emptyReasons": [
-      "The account is a personal account, not Creator or Business",
-      "It isn't in the business portfolio you picked on Meta",
-      "You unticked it on Meta's account screen"
+      [
+        "É uma conta pessoal.",
+        "Mude-a para profissional no Instagram: Configurações, Tipo de conta e ferramentas."
+      ],
+      ["Está em outra empresa.", "Escolha esse portfólio empresarial na tela da Meta."],
+      ["Ela não foi marcada na tela da Meta.", "Marque-a lá da próxima vez."]
     ],
     "emptyFooter": "Nothing to connect yet",
     "nonewTitle": "Nothing new to add",

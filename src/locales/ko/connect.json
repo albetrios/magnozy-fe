@@ -58,9 +58,15 @@
     "emptyTitle": "No Instagram accounts were shared",
     "emptyBody": "Instagram came back without any accounts. That usually means one of these:",
     "emptyReasons": [
-      "The account is a personal account, not Creator or Business",
-      "It isn't in the business portfolio you picked on Meta",
-      "You unticked it on Meta's account screen"
+      [
+        "개인 계정입니다.",
+        "Instagram에서 프로페셔널 계정으로 전환하세요: 설정, 계정 유형 및 도구."
+      ],
+      [
+        "다른 비즈니스에 속해 있습니다.",
+        "Meta 화면에서 해당 비즈니스 포트폴리오를 선택하세요."
+      ],
+      ["Meta 화면에서 선택되지 않았습니다.", "다음에는 그곳에서 선택하세요."]
     ],
     "emptyFooter": "Nothing to connect yet",
     "nonewTitle": "Nothing new to add",
