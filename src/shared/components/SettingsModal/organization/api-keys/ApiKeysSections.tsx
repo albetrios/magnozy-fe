@@ -321,7 +321,7 @@ function KeysListSection({
           }
           notify.error(t(staleLine));
           setDialog(null);
-          void keys.refetch();
+          Promise.resolve(keys.refetch()).catch(() => undefined);
         },
         stepUpAction: t(SETTINGS_KEYS.security.stepUp.actions.rotateKey),
       },
@@ -342,7 +342,7 @@ function KeysListSection({
         throw error;
       }
       notify.error(t(staleLine));
-      void keys.refetch();
+      Promise.resolve(keys.refetch()).catch(() => undefined);
     }
     setDialog(null);
   };
