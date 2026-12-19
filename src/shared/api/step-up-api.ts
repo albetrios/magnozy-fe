@@ -1,6 +1,6 @@
 import { API_BASE_PATH } from '@/core/config/constants.ts';
 import { apiClient } from '@/core/http/fetch-client.ts';
-import { HttpError } from '@/shared/errors/HttpError.ts';
+import { apiErrorReasonOf, HttpError } from '@/shared/errors/HttpError.ts';
 import {
   EMAIL_CODE_STEP_UP_REQUIRED_REASON,
   STRONG_STEP_UP_REQUIRED_REASON,
@@ -62,11 +62,9 @@ const STEP_UP_REQUIRED_REASONS: ReadonlySet<string> = new Set([
 const STEP_UP_REQUIRED_DETAIL =
   /step-?up|recent confirmation|fresh confirmation|confirmación reciente/i;
 
-/** The 403's error body, when it is one. */
-function stepUpRefusalBody(error: unknown) {
-  if (!(error instanceof HttpError) || error.status !== 403) return undefined;
-  return (error.data as { error?: { detail?: string; reason?: string } } | undefined)
-    ?.error;
+/** A 403 — the only status magnozy-be's step-up refusals use. */
+function isForbidden(error: unknown): error is HttpError {
+  return error instanceof HttpError && error.status === 403;
 }
 
 /**
@@ -74,11 +72,14 @@ function stepUpRefusalBody(error: unknown) {
  * and retry the original action. The `reason` decides; the wording is the fallback.
  */
 export function isStepUpRequiredError(error: unknown): boolean {
-  if (!(error instanceof HttpError) || error.status !== 403) return false;
-  const body = stepUpRefusalBody(error);
-  if (body?.reason !== undefined && STEP_UP_REQUIRED_REASONS.has(body.reason))
-    return true;
-  return STEP_UP_REQUIRED_DETAIL.test(body?.detail ?? error.message);
+  if (!isForbidden(error)) return false;
+  const reason = apiErrorReasonOf(error);
+  if (reason !== undefined && STEP_UP_REQUIRED_REASONS.has(reason)) return true;
+  const detail = (error.data as { error?: { detail?: unknown } } | undefined)?.error
+    ?.detail;
+  return STEP_UP_REQUIRED_DETAIL.test(
+    typeof detail === 'string' ? detail : error.message,
+  );
 }
 
 /**
@@ -86,7 +87,8 @@ export function isStepUpRequiredError(error: unknown): boolean {
  * {@link EMAIL_CODE_STEP_UP_REQUIRED_REASON}; `undefined` when any factor of the account will do.
  */
 export function stepUpFactorRequiredBy(error: unknown): 'email' | undefined {
-  return stepUpRefusalBody(error)?.reason === EMAIL_CODE_STEP_UP_REQUIRED_REASON
+  return isForbidden(error) &&
+    apiErrorReasonOf(error) === EMAIL_CODE_STEP_UP_REQUIRED_REASON
     ? 'email'
     : undefined;
 }

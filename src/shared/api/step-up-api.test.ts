@@ -110,5 +110,22 @@ describe('the strong step-up reasons (contract C1, Round 2 #27)', () => {
     expect(stepUpFactorRequiredBy(refusal('strong_step_up_required'))).toBeUndefined();
     expect(stepUpFactorRequiredBy(refusal('recent_step_up_required'))).toBeUndefined();
     expect(stepUpFactorRequiredBy(new Error('boom'))).toBeUndefined();
+    // Only a 403 asks for a step-up at all.
+    expect(
+      stepUpFactorRequiredBy(refusal('email_code_step_up_required', 409)),
+    ).toBeUndefined();
+  });
+
+  it('an unknown reason still falls back to the wording', () => {
+    expect(isStepUpRequiredError(refusal('a_reason_this_build_does_not_know'))).toBe(
+      true,
+    );
+    expect(
+      isStepUpRequiredError(
+        new HttpError('Forbidden', 403, '/x', 'POST', {
+          error: { reason: 'missing_permission', detail: 'You cannot do that' },
+        }),
+      ),
+    ).toBe(false);
   });
 });
