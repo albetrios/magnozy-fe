@@ -160,7 +160,9 @@ Implemented chain for `/organization/acme/…` (shell guards on `$organizationSl
    or superseded switch leaves the store where it was (a superseded one 404s)
    Membership is read from the cached list, so a membership revoked since can still pass it; the
    switch then gets magnozy-be's 403, which the guard answers with the same **404**, dropping the
-   stale list (a 403 with reason `mfa_required` is not a membership answer and propagates)
+   stale list (a 403 with reason `mfa_required` is not a membership answer and propagates: the
+   route's error boundary shows the workspace's 2FA rule, opens Settings → Security to set it up
+   and opens the workspace again once it is on — or, with 2FA already on, signs in again with it)
 4. `gatewayFromManifest(manifest)` (`core/security/gateway.ts`) — on the **leaf** route:
    session → module (`requireModuleGate`) → permission (`requirePermissionGate`,
    `manifest.permission`) → else **403** `/unauthorized`

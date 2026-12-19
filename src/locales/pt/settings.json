@@ -46,6 +46,14 @@
     "loadFailed": "Não foi possível carregar suas configurações de segurança. Tente novamente.",
     "heading": "Segurança",
     "description": "Autenticação de dois fatores e passkeys.",
+    "teamTwoFactor": {
+      "ask": "“abra este espaço de trabalho”",
+      "title": "Este espaço de trabalho exige autenticação de dois fatores",
+      "body": "O proprietário pede que todos usem a autenticação de dois fatores. Configure-a em Configurações → Segurança — o espaço de trabalho abre assim que você terminar.",
+      "bodyEnabled": "O proprietário pede que todos usem a autenticação de dois fatores. A sua está ativada, mas este login não a usou — entre novamente com seu código para abrir o espaço de trabalho.",
+      "setUp": "Configurar a autenticação de dois fatores",
+      "signInAgain": "Entrar novamente"
+    },
     "mfa": {
       "title": "Autenticação de dois fatores",
       "description": "Exigir um código do autenticador ao entrar.",

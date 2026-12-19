@@ -109,12 +109,18 @@ export function StatusMood({
   mood,
   actions,
   testId,
+  copy,
   headingLevel = 1,
   className,
 }: {
   mood: StatusMoodName;
   actions?: ReactNode;
   testId?: string;
+  /**
+   * Words for one case of the mood, already translated, in place of its own — for a screen
+   * whose copy loads with its lazy chunk instead of the first-paint `errors` namespace.
+   */
+  copy?: { ask: string; title: string; body: string };
   /** 1 on a full page; 2 inside a shell (a route's own error). */
   headingLevel?: 1 | 2;
   className?: string;
@@ -151,7 +157,7 @@ export function StatusMood({
             {t(ERRORS_KEYS.status.askEyebrow)}
           </div>
           <div className="font-heading text-[19px] leading-[1.2] font-semibold">
-            {t(spec.keys.ask)}
+            {copy?.ask ?? t(spec.keys.ask)}
           </div>
         </div>
         <div className="bg-foreground text-background max-w-[92%] self-end rounded-2xl rounded-ee-sm p-5 shadow-(--elevation-dock)">
@@ -174,10 +180,10 @@ export function StatusMood({
             tabIndex={-1}
             className="font-heading mt-3.5 text-[clamp(26px,4.4vw,34px)] leading-[1.06] font-extrabold tracking-[-0.04em] outline-none"
           >
-            {t(spec.keys.title)}
+            {copy?.title ?? t(spec.keys.title)}
           </Heading>
           <p className="mt-2.5 text-[15px] leading-normal opacity-82">
-            {t(spec.keys.body)}
+            {copy?.body ?? t(spec.keys.body)}
           </p>
         </div>
         {actions ? (

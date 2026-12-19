@@ -46,6 +46,14 @@
     "loadFailed": "Non siamo riusciti a caricare le impostazioni di sicurezza. Riprova.",
     "heading": "Sicurezza",
     "description": "Autenticazione a due fattori e passkey.",
+    "teamTwoFactor": {
+      "ask": "“apri quest’area di lavoro”",
+      "title": "Quest’area di lavoro richiede l’autenticazione a due fattori",
+      "body": "Il proprietario chiede a tutti di usare l’autenticazione a due fattori. Attivala in Impostazioni → Sicurezza: l’area di lavoro si apre appena hai finito.",
+      "bodyEnabled": "Il proprietario chiede a tutti di usare l’autenticazione a due fattori. La tua è attiva, ma questo accesso non l’ha usata: accedi di nuovo con il tuo codice per aprire l’area di lavoro.",
+      "setUp": "Configura l’autenticazione a due fattori",
+      "signInAgain": "Accedi di nuovo"
+    },
     "mfa": {
       "title": "Autenticazione a due fattori",
       "description": "Richiedi un codice autenticatore all'accesso.",

@@ -66,6 +66,19 @@ export const SETTINGS_KEYS = {
     loadFailed: 'security.loadFailed',
     heading: 'security.heading',
     description: 'security.description',
+    /**
+     * The route screen for a workspace whose owner requires two-factor authentication this
+     * session has not proved (403 `mfa_required`, Round 2 #28) — lazy, so its copy is here,
+     * not in the first-paint `errors` namespace.
+     */
+    teamTwoFactor: {
+      ask: 'security.teamTwoFactor.ask',
+      title: 'security.teamTwoFactor.title',
+      body: 'security.teamTwoFactor.body',
+      bodyEnabled: 'security.teamTwoFactor.bodyEnabled',
+      setUp: 'security.teamTwoFactor.setUp',
+      signInAgain: 'security.teamTwoFactor.signInAgain',
+    },
     stepUp: {
       title: 'security.stepUp.title',
       description: 'security.stepUp.description',

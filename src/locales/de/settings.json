@@ -45,6 +45,14 @@
     "loadFailed": "Ihre Sicherheitseinstellungen konnten nicht geladen werden. Bitte erneut versuchen.",
     "heading": "Sicherheit",
     "description": "Zwei-Faktor-Authentifizierung und Passkeys.",
+    "teamTwoFactor": {
+      "ask": "„öffne diesen Arbeitsbereich“",
+      "title": "Dieser Arbeitsbereich erfordert Zwei-Faktor-Authentifizierung",
+      "body": "Der Inhaber verlangt von allen die Zwei-Faktor-Authentifizierung. Richten Sie sie unter Einstellungen → Sicherheit ein – der Arbeitsbereich öffnet sich, sobald Sie fertig sind.",
+      "bodyEnabled": "Der Inhaber verlangt von allen die Zwei-Faktor-Authentifizierung. Ihre ist aktiv, aber diese Anmeldung hat sie übersprungen – melden Sie sich erneut mit Ihrem Code an, um den Arbeitsbereich zu öffnen.",
+      "setUp": "Zwei-Faktor-Authentifizierung einrichten",
+      "signInAgain": "Erneut anmelden"
+    },
     "mfa": {
       "title": "Zwei-Faktor-Authentifizierung",
       "description": "Bei der Anmeldung einen Authenticator-Code verlangen.",

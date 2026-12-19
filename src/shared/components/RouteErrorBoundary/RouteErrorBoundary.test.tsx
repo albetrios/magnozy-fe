@@ -1,12 +1,48 @@
+import { waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { describe, expect, it, vi } from 'vitest';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { axe } from 'vitest-axe';
 
+import type * as MfaApi from '@/shared/api/mfa-api.ts';
+import type * as AuthService from '@/shared/auth/service.ts';
 import { HttpError } from '@/shared/errors/HttpError.ts';
 import { useAuthStore } from '@/shared/store/useAuthStore/index.ts';
 import { renderWithProviders } from '@/tests/utils/renderWithProviders.tsx';
 
 import { RouteErrorBoundary } from './RouteErrorBoundary.tsx';
+
+const { logoutMock, getMfaStatusMock } = vi.hoisted(() => ({
+  logoutMock: vi.fn(() => Promise.resolve()),
+  getMfaStatusMock: vi.fn(() => Promise.resolve(false)),
+}));
+
+vi.mock('@/shared/auth/service.ts', async (importOriginal) => ({
+  ...(await importOriginal<typeof AuthService>()),
+  logout: logoutMock,
+}));
+
+// The 2FA read itself (`GET /auth/me/mfa`); the hook and its cache are the real ones.
+vi.mock('@/shared/api/mfa-api.ts', async (importOriginal) => ({
+  ...(await importOriginal<typeof MfaApi>()),
+  getMfaStatus: getMfaStatusMock,
+}));
+
+beforeEach(() => {
+  logoutMock.mockClear();
+  getMfaStatusMock.mockReset();
+  getMfaStatusMock.mockResolvedValue(false);
+});
+
+/** magnozy-be's answer for a workspace whose owner requires 2FA this session has not proved (C4). */
+function twoFactorRequired(): HttpError {
+  return new HttpError('Forbidden', 403, '/api/v1/auth/switch-to-organization', 'POST', {
+    error: {
+      code: 'FORBIDDEN',
+      reason: 'mfa_required',
+      detail: 'This organization requires two-factor authentication.',
+    },
+  });
+}
 
 function renderBoundary(error: unknown, reset = vi.fn()) {
   return {
@@ -78,5 +114,69 @@ describe('RouteErrorBoundary', () => {
     await vi.advanceTimersByTimeAsync(2100);
     expect(reset).toHaveBeenCalledTimes(1);
     vi.useRealTimers();
+  });
+
+  describe('a workspace that requires two-factor authentication (403 mfa_required, #28)', () => {
+    it('says so and opens Settings → Security, never the generic failure', async () => {
+      const user = userEvent.setup();
+      const { findByTestId, getByRole, queryByTestId, router } =
+        renderBoundary(twoFactorRequired());
+      // A 403 — the no-access mood, in this screen's own words.
+      expect(await findByTestId('route-error-two-factor')).toHaveAttribute(
+        'data-mood',
+        'noAccess',
+      );
+      expect(
+        getByRole('heading', { name: 'This workspace needs two-factor authentication' }),
+      ).toBeInTheDocument();
+      expect(queryByTestId('route-error-boundary')).not.toBeInTheDocument();
+      expect(queryByTestId('route-error-two-factor-sign-in')).not.toBeInTheDocument();
+      await user.click(await findByTestId('route-error-two-factor-set-up'));
+      await waitFor(() =>
+        expect(router.state.location.hash).toBe('settings/account/security'),
+      );
+    });
+
+    it('opens the workspace again as soon as 2FA is set up', async () => {
+      const { reset, findByTestId, queryClient } = renderBoundary(twoFactorRequired());
+      await findByTestId('route-error-two-factor-set-up');
+      await waitFor(() => expect(getMfaStatusMock).toHaveBeenCalledTimes(1));
+      expect(reset).not.toHaveBeenCalled();
+      // Confirming the new app refreshes the 2FA read (`useConfirmMfaEnrollment`'s invalidation).
+      getMfaStatusMock.mockResolvedValue(true);
+      await queryClient.invalidateQueries({ queryKey: ['auth', 'mfa'] });
+      await waitFor(() => expect(reset).toHaveBeenCalledTimes(1));
+    });
+
+    it('with 2FA already on, offers to sign in again with it — nothing in Settings proves it', async () => {
+      getMfaStatusMock.mockResolvedValue(true);
+      const user = userEvent.setup();
+      const { reset, findByTestId, getByText, queryByTestId } =
+        renderBoundary(twoFactorRequired());
+      await user.click(await findByTestId('route-error-two-factor-sign-in'));
+      expect(logoutMock).toHaveBeenCalledTimes(1);
+      expect(getByText(/Yours is on, but this sign-in skipped it/)).toBeInTheDocument();
+      expect(queryByTestId('route-error-two-factor-set-up')).not.toBeInTheDocument();
+      // On from the first read: nothing was just set up, so the route is not asked again.
+      expect(reset).not.toHaveBeenCalled();
+    });
+
+    it('another 403 stays the generic failure', async () => {
+      const refused = new HttpError('Forbidden', 403, '/api/v1/app/automations', 'GET', {
+        error: { reason: 'missing_permission' },
+      });
+      const { findByTestId, queryByTestId } = renderBoundary(refused);
+      expect(await findByTestId('route-error-boundary')).toHaveAttribute(
+        'data-mood',
+        'error',
+      );
+      expect(queryByTestId('route-error-two-factor')).not.toBeInTheDocument();
+    });
+
+    it('has no a11y violations', async () => {
+      const { container, findByTestId } = renderBoundary(twoFactorRequired());
+      await findByTestId('route-error-two-factor');
+      expect(await axe(container)).toHaveNoViolations();
+    });
   });
 });

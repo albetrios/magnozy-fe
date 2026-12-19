@@ -46,6 +46,14 @@
     "loadFailed": "Impossible de charger vos paramètres de sécurité. Veuillez réessayer.",
     "heading": "Sécurité",
     "description": "Authentification à deux facteurs et clés d'accès.",
+    "teamTwoFactor": {
+      "ask": "« ouvre cet espace de travail »",
+      "title": "Cet espace de travail exige l’authentification à deux facteurs",
+      "body": "Son propriétaire demande à chacun d’utiliser l’authentification à deux facteurs. Activez-la dans Paramètres → Sécurité : l’espace de travail s’ouvre dès que vous avez terminé.",
+      "bodyEnabled": "Son propriétaire demande à chacun d’utiliser l’authentification à deux facteurs. La vôtre est activée, mais cette connexion ne l’a pas utilisée : reconnectez-vous avec votre code pour ouvrir l’espace de travail.",
+      "setUp": "Configurer l’authentification à deux facteurs",
+      "signInAgain": "Se reconnecter"
+    },
     "mfa": {
       "title": "Authentification à deux facteurs",
       "description": "Exiger un code d'authentificateur à la connexion.",

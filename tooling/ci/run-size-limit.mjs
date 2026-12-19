@@ -65,8 +65,18 @@ const config = [
      *   group beside `vendor`, `zod` and `query`.
      * - A dependency bump that moves the entry by a few hundred bytes is library code, not
      *   app code: attribute it before touching the limit.
+     *
+     * 251 kB (iterations/fix-lane-seven-edge-cases-2026-12-19-lsvq, decision D23): main measured
+     * 249.92 kB, 80 B under. Built side by side with `pnpm build --defaults` and read per module
+     * through `pnpm build:analyze`, the iteration adds 0.89 kB of app code: Settings' close
+     * remembering the entries this tab showed, so Back never leaves the page (Round 2 #5,
+     * `settings-return.ts` + `SettingsModalLazy`, 0.27 kB, measured by taking it out); the
+     * server's new refusals said in our words — expired key, key made by a higher role, the
+     * strong step-up and its email-code case (#22, #27, #29: `errors` copy, the reason table,
+     * `can_manage`, 0.39 kB); the route's answer to the team 2FA rule (#28: the refusal check and
+     * the lazy loader, 0.23 kB — the screen and its copy load on demand). Measured 250.81 kB.
      */
-    limit: '250 kB',
+    limit: '251 kB',
     gzip: true,
   },
   ...(cssPaths.length

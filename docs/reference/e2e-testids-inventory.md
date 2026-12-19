@@ -203,6 +203,8 @@ See grep in `src/` or sections above for: `onboarding-*`, `accept-invite-*`, `or
 | `not-found-page`               | 404                                                                        |
 | `unauthorized-page`            | 403                                                                        |
 | `route-error-boundary`         | Error boundary (route and global)                                          |
+| `route-error-two-factor`       | A workspace that requires 2FA this session lacks (403 `mfa_required`)      |
+| `route-error-two-factor-*`     | Its way in: `-set-up` (Settings → Security), `-sign-in` (sign in again)    |
 | `fallback-illustration`        | The status pages' empty-state art (`FallbackState`, `RouteErrorBoundary/`) |
 | `fallback-emblem`              | A public status page's emblem (`data-emblem`: missing · locked · broken)   |
 | `not-found-back`               | The 404's "Go back", shown when the tab has a page to return to            |
