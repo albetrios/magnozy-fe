@@ -135,6 +135,7 @@
       "actionDefault": "continue",
       "cancel": "Cancel",
       "checked": "Code checked",
+      "refusedAgain": "Cette action nécessite une confirmation récente : une clé d'accès, votre code d'authentification à deux facteurs, ou un code par e-mail si vous n'avez pas d'application d'authentification ou l'avez ajoutée il y a moins de 3 jours.",
       "actions": {
         "linkGoogle": "link Google",
         "unlinkGoogle": "unlink Google",
@@ -680,6 +681,7 @@
         "expiresOn": "expires {{date}}",
         "expiredOn": "expired {{date}}",
         "expiredNote": "An expired key can't be rotated. Create a new key, then revoke the old one.",
+        "expiredRefused": "Cette clé API a expiré. Créez plutôt une nouvelle clé.",
         "creatorOutranks": "Made by someone with a higher role — ask them to change it.",
         "rotate": "Rotate",
         "rotateAria": "Rotate {{name}}",

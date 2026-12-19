@@ -96,6 +96,7 @@ export const SETTINGS_KEYS = {
       actionDefault: 'security.stepUp.actionDefault',
       cancel: 'security.stepUp.cancel',
       checked: 'security.stepUp.checked',
+      refusedAgain: 'security.stepUp.refusedAgain',
       actions: {
         linkGoogle: 'security.stepUp.actions.linkGoogle',
         unlinkGoogle: 'security.stepUp.actions.unlinkGoogle',
@@ -725,6 +726,7 @@ export const SETTINGS_KEYS = {
         expiresOn: 'panels.integrations.page.expiresOn',
         expiredOn: 'panels.integrations.page.expiredOn',
         expiredNote: 'panels.integrations.page.expiredNote',
+        expiredRefused: 'panels.integrations.page.expiredRefused',
         creatorOutranks: 'panels.integrations.page.creatorOutranks',
         rotate: 'panels.integrations.page.rotate',
         rotateAria: 'panels.integrations.page.rotateAria',

@@ -62,28 +62,6 @@ const CODE_TO_AUTH_KEY: Record<string, string> = {
 export const ORGANIZATION_READ_ONLY_REASON = 'organization_read_only';
 
 /**
- * magnozy-be's refusal to rotate an API key whose `expires_at` has passed (409, Round 2 #22): an
- * expired key is replaced by a new one, never rotated back to life; it stays listed and revocable.
- */
-export const API_KEY_EXPIRED_REASON = 'api_key_expired';
-
-/**
- * magnozy-be's refusal to change an API key whose creator holds a permission the caller does not
- * (403, contract C2, Round 2 #29).
- */
-export const API_KEY_CREATOR_OUTRANKS_CALLER_REASON = 'api_key_creator_outranks_caller';
-
-/** magnozy-be's `reason` on the STRONG step-up 403 (contract C1): no strong window on this session. */
-export const STRONG_STEP_UP_REQUIRED_REASON = 'strong_step_up_required';
-
-/**
- * magnozy-be's `reason` on the STRONG step-up 403 when this session's window came from a 2FA app
- * added under 72 hours ago (contract C1, Round 2 #27): that code is not strong yet, so only the
- * emailed code (or a settled passkey) passes — the step-up card asks for the emailed code.
- */
-export const EMAIL_CODE_STEP_UP_REQUIRED_REASON = 'email_code_step_up_required';
-
-/**
  * magnozy-be `error.reason` codes said in our own words (the `errors` namespace) instead of the
  * server's English `detail`.
  */
@@ -102,14 +80,6 @@ const REASON_TO_ERRORS_KEY: Record<string, string> = {
   // An organization write refused because the organization's plan is not active (403). Any other 403 keeps
   // the server's detail or the generic permission message.
   [ORGANIZATION_READ_ONLY_REASON]: ERRORS_KEYS.api.reasons.organizationReadOnly,
-  // An expired API key is replaced, never rotated (409, Round 2 #22).
-  [API_KEY_EXPIRED_REASON]: ERRORS_KEYS.api.reasons.apiKeyExpired,
-  [API_KEY_CREATOR_OUTRANKS_CALLER_REASON]:
-    ERRORS_KEYS.api.reasons.apiKeyCreatorOutranksCaller,
-  // Said only when a re-run is refused again for the check just made (Round 2 #27); a first
-  // refusal opens the step-up card instead.
-  [STRONG_STEP_UP_REQUIRED_REASON]: ERRORS_KEYS.api.reasons.strongStepUpRequired,
-  [EMAIL_CODE_STEP_UP_REQUIRED_REASON]: ERRORS_KEYS.api.reasons.strongStepUpRequired,
 };
 
 /**

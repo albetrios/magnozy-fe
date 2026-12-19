@@ -129,6 +129,7 @@
       "actionDefault": "continue",
       "cancel": "Cancel",
       "checked": "Code checked",
+      "refusedAgain": "此操作需要重新确认：通行密钥、双因素认证码，或在你没有身份验证应用或添加不足 3 天时使用邮件验证码。",
       "actions": {
         "linkGoogle": "link Google",
         "unlinkGoogle": "unlink Google",
@@ -650,6 +651,7 @@
         "expiresOn": "expires {{date}}",
         "expiredOn": "expired {{date}}",
         "expiredNote": "An expired key can't be rotated. Create a new key, then revoke the old one.",
+        "expiredRefused": "此 API 密钥已过期。请改为创建新密钥。",
         "creatorOutranks": "Made by someone with a higher role — ask them to change it.",
         "rotate": "Rotate",
         "rotateAria": "Rotate {{name}}",

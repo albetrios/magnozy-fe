@@ -116,7 +116,7 @@ describe('useRevokeApiKey', () => {
     expect(notifySuccess).toHaveBeenCalledTimes(1);
   });
 
-  it('restores the key on error', async () => {
+  it('restores the key on error, leaving the words to its caller', async () => {
     seedPage(client, [{ id: 'key_1' }, { id: 'key_2' }]);
     revokeApiKey.mockRejectedValue(new Error('nope'));
     const { result } = renderHook(() => useRevokeApiKey(), { wrapper });
@@ -125,6 +125,7 @@ describe('useRevokeApiKey', () => {
 
     await waitFor(() => expect(result.current.isError).toBe(true));
     expect(ids(client)).toEqual(['key_1', 'key_2']);
-    expect(notifyError).toHaveBeenCalledTimes(1);
+    // The API-keys panel says it (a key out of reach in its own words — Round 2 #29).
+    expect(notifyError).not.toHaveBeenCalled();
   });
 });

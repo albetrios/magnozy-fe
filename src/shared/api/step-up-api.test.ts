@@ -7,7 +7,6 @@ vi.mock('@/core/http/fetch-client.ts', () => ({ apiClient: { post: postMock } })
 
 import {
   isStepUpRequiredError,
-  stepUpFactorRequiredBy,
   stepUpWithEmailCode,
   stepUpWithTotp,
 } from './step-up-api.ts';
@@ -103,17 +102,6 @@ describe('the strong step-up reasons (contract C1, Round 2 #27)', () => {
     expect(isStepUpRequiredError(refusal('strong_step_up_required'))).toBe(true);
     expect(isStepUpRequiredError(refusal('email_code_step_up_required'))).toBe(true);
     expect(isStepUpRequiredError(refusal('strong_step_up_required', 409))).toBe(false);
-  });
-
-  it('names the emailed code only for email_code_step_up_required', () => {
-    expect(stepUpFactorRequiredBy(refusal('email_code_step_up_required'))).toBe('email');
-    expect(stepUpFactorRequiredBy(refusal('strong_step_up_required'))).toBeUndefined();
-    expect(stepUpFactorRequiredBy(refusal('recent_step_up_required'))).toBeUndefined();
-    expect(stepUpFactorRequiredBy(new Error('boom'))).toBeUndefined();
-    // Only a 403 asks for a step-up at all.
-    expect(
-      stepUpFactorRequiredBy(refusal('email_code_step_up_required', 409)),
-    ).toBeUndefined();
   });
 
   it('an unknown reason still falls back to the wording', () => {

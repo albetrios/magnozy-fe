@@ -1,10 +1,16 @@
 import { useCallback, useRef, useState } from 'react';
+import { useTranslation } from 'react-i18next';
 
 import {
+  EMAIL_CODE_STEP_UP_REQUIRED_REASON,
   isStepUpRequiredError,
-  stepUpFactorRequiredBy,
 } from '@/shared/api/step-up-api.ts';
-import { notifyError } from '@/shared/errors/errorHandler.ts';
+import {
+  SETTINGS_KEYS,
+  SETTINGS_NS,
+} from '@/shared/components/SettingsModal/settings.constants.ts';
+import { apiErrorReasonOf, isHttpError } from '@/shared/errors/HttpError.ts';
+import { notify } from '@/shared/notify/index.ts';
 
 import { StepUpDialog, type StepUpFactor } from './StepUpDialog.tsx';
 
@@ -23,6 +29,18 @@ interface PendingStepUp {
 }
 
 /**
+ * The factor a step-up 403 asks for, when it names one: `email` for
+ * {@link EMAIL_CODE_STEP_UP_REQUIRED_REASON}; `undefined` when any factor of the account will do.
+ */
+export function stepUpFactorRequiredBy(error: unknown): 'email' | undefined {
+  return isHttpError(error) &&
+    error.status === 403 &&
+    apiErrorReasonOf(error) === EMAIL_CODE_STEP_UP_REQUIRED_REASON
+    ? 'email'
+    : undefined;
+}
+
+/**
  * Whether a step-up refusal of the re-run, after the card checked `verifiedWith`, asks for that
  * same check again — the box would only come back (Round 2 #27). A refusal that names another
  * factor (`email` after a new app's code) is a new ask, not a loop.
@@ -38,8 +56,9 @@ function isRefusedAgain(error: unknown, verifiedWith: StepUpFactor | null): bool
  * it opens {@link StepUpDialog} — on the emailed code when the refusal asks for it
  * (`email_code_step_up_required`, C1) — and re-runs the action after verification;
  * any other error goes to `options.onError`. A re-run refused again for the check
- * just made goes there too (a toast when there is none), never the same box again
- * (Round 2 #27).
+ * just made is said in a toast of its own (the caller's error path has no words for
+ * it), never the same box again (Round 2 #27). Every caller sits in Settings, whose
+ * copy (`settings`) is loaded.
  *
  * **`guard` RETURNS its promise**, settling only when the action does. It used
  * to return `void`, so a caller like `ConfirmDialog` — which does
@@ -54,6 +73,7 @@ function isRefusedAgain(error: unknown, verifiedWith: StepUpFactor | null): bool
  * ```
  */
 export function useStepUpGuard() {
+  const { t } = useTranslation(SETTINGS_NS);
   const [pending, setPending] = useState<PendingStepUp | null>(null);
   const [isGuarding, setIsGuarding] = useState(false);
   // Synchronous twin of `isGuarding` — a second click in the same frame lands
@@ -78,15 +98,20 @@ export function useStepUpGuard() {
           setPending({ action, options, factor: stepUpFactorRequiredBy(error) });
           return;
         }
-        // A step-up refusal reaches here only as a loop: mutations never toast it, so say it.
-        if (options?.onError) options.onError(error);
-        else if (isStepUpRequiredError(error)) notifyError(error);
+        if (isStepUpRequiredError(error)) {
+          // Only a loop reaches here — mutations never toast a step-up refusal — so say it.
+          notify.error(t(SETTINGS_KEYS.security.stepUp.refusedAgain), {
+            id: 'step-up-refused-again',
+          });
+          return;
+        }
+        options?.onError?.(error);
       } finally {
         guardingRef.current = false;
         setIsGuarding(false);
       }
     },
-    [],
+    [t],
   );
 
   const guard = useCallback(

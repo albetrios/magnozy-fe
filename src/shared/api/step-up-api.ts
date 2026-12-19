@@ -1,10 +1,6 @@
 import { API_BASE_PATH } from '@/core/config/constants.ts';
 import { apiClient } from '@/core/http/fetch-client.ts';
 import { apiErrorReasonOf, HttpError } from '@/shared/errors/HttpError.ts';
-import {
-  EMAIL_CODE_STEP_UP_REQUIRED_REASON,
-  STRONG_STEP_UP_REQUIRED_REASON,
-} from '@/shared/errors/map-frontend-error.ts';
 
 /**
  * Step-up (re-authentication) API. magnozy-be gates sensitive credential
@@ -43,13 +39,21 @@ export async function stepUpWithTotp(code: string): Promise<void> {
   await apiClient.post<unknown>(`${AUTH_API}/me/mfa/verify`, { code }, CREDENTIAL_CHECK);
 }
 
-/** magnozy-be's `reason` on the "recent step-up required" 403 (the weaker gate). */
-const RECENT_STEP_UP_REQUIRED_REASON = 'recent_step_up_required';
+/**
+ * magnozy-be's `reason` on the STRONG step-up 403 when this session's window came from a 2FA app
+ * added under 72 hours ago (contract C1, Round 2 #27): that code is not strong yet, so only the
+ * emailed code (or a settled passkey) passes — the step-up card asks for the emailed code.
+ */
+export const EMAIL_CODE_STEP_UP_REQUIRED_REASON = 'email_code_step_up_required';
 
-/** The reasons that mean "confirm it's you, then try again". */
+/**
+ * The reasons that mean "confirm it's you, then try again": the "recent step-up required" 403 (the
+ * weaker gate), the STRONG one (contract C1: no strong window on this session) and
+ * {@link EMAIL_CODE_STEP_UP_REQUIRED_REASON}.
+ */
 const STEP_UP_REQUIRED_REASONS: ReadonlySet<string> = new Set([
-  RECENT_STEP_UP_REQUIRED_REASON,
-  STRONG_STEP_UP_REQUIRED_REASON,
+  'recent_step_up_required',
+  'strong_step_up_required',
   EMAIL_CODE_STEP_UP_REQUIRED_REASON,
 ]);
 
@@ -80,15 +84,4 @@ export function isStepUpRequiredError(error: unknown): boolean {
   return STEP_UP_REQUIRED_DETAIL.test(
     typeof detail === 'string' ? detail : error.message,
   );
-}
-
-/**
- * The factor a step-up 403 asks for, when it names one: `email` for
- * {@link EMAIL_CODE_STEP_UP_REQUIRED_REASON}; `undefined` when any factor of the account will do.
- */
-export function stepUpFactorRequiredBy(error: unknown): 'email' | undefined {
-  return isForbidden(error) &&
-    apiErrorReasonOf(error) === EMAIL_CODE_STEP_UP_REQUIRED_REASON
-    ? 'email'
-    : undefined;
 }

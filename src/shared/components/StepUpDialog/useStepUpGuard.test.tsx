@@ -5,15 +5,19 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 import type * as StepUpApi from '@/shared/api/step-up-api.ts';
 import { HttpError } from '@/shared/errors/HttpError.ts';
 
-const { isStepUpRequiredError, notifyError } = vi.hoisted(() => ({
+const { isStepUpRequiredError, notifyErrorMock } = vi.hoisted(() => ({
   isStepUpRequiredError: vi.fn(),
-  notifyError: vi.fn(),
+  notifyErrorMock: vi.fn(),
 }));
 vi.mock('@/shared/api/step-up-api.ts', async (importOriginal) => ({
   ...(await importOriginal<typeof StepUpApi>()),
   isStepUpRequiredError,
 }));
-vi.mock('@/shared/errors/errorHandler.ts', () => ({ notifyError }));
+vi.mock('@/shared/notify/index.ts', () => ({ notify: { error: notifyErrorMock } }));
+
+/** The loop's line (`settings:security.stepUp.refusedAgain`, English). */
+const REFUSED_AGAIN =
+  'This action needs a fresh confirmation: a passkey, your 2FA code, or an email code if you have no 2FA app or added it less than 3 days ago.';
 // The dialog has its own suite — stub it to a button that verifies the factor it was asked
 // for (the authenticator code when none was named).
 vi.mock('./StepUpDialog.tsx', () => ({
@@ -49,7 +53,7 @@ const strongRefusal = (reason: string) =>
     },
   });
 
-import { useStepUpGuard } from './useStepUpGuard.tsx';
+import { stepUpFactorRequiredBy, useStepUpGuard } from './useStepUpGuard.tsx';
 
 function Harness({
   action,
@@ -238,7 +242,7 @@ describe('useStepUpGuard', () => {
       expect(onError).not.toHaveBeenCalled();
     });
 
-    it('never opens the same box again: a re-run refused for the check just made fails', async () => {
+    it('never opens the same box again: a re-run refused for the check just made says why', async () => {
       const refusal = strongRefusal('strong_step_up_required');
       const action = vi.fn().mockRejectedValue(refusal);
       const onError = vi.fn();
@@ -248,12 +252,18 @@ describe('useStepUpGuard', () => {
       await user.click(screen.getByTestId('run'));
       await user.click(await screen.findByTestId('stub-step-up'));
 
-      await waitFor(() => expect(onError).toHaveBeenCalledWith(refusal));
+      await waitFor(() =>
+        expect(notifyErrorMock).toHaveBeenCalledWith(REFUSED_AGAIN, {
+          id: 'step-up-refused-again',
+        }),
+      );
+      // The caller's error path has no words for it: the guard says it, once.
+      expect(onError).not.toHaveBeenCalled();
       expect(action).toHaveBeenCalledTimes(2);
       expect(screen.queryByTestId('stub-step-up')).not.toBeInTheDocument();
     });
 
-    it('says it in a toast when the caller has no error path of its own', async () => {
+    it('says it the same way when the caller has no error path of its own', async () => {
       const refusal = strongRefusal('email_code_step_up_required');
       const action = vi.fn().mockRejectedValue(refusal);
       const user = userEvent.setup();
@@ -264,8 +274,35 @@ describe('useStepUpGuard', () => {
       expect(stub).toHaveAttribute('data-required-factor', 'email');
       await user.click(stub);
 
-      await waitFor(() => expect(notifyError).toHaveBeenCalledWith(refusal));
+      await waitFor(() =>
+        expect(notifyErrorMock).toHaveBeenCalledWith(REFUSED_AGAIN, {
+          id: 'step-up-refused-again',
+        }),
+      );
       expect(screen.queryByTestId('stub-step-up')).not.toBeInTheDocument();
     });
+  });
+});
+
+describe('stepUpFactorRequiredBy', () => {
+  it('names the emailed code only for a 403 email_code_step_up_required', () => {
+    expect(stepUpFactorRequiredBy(strongRefusal('email_code_step_up_required'))).toBe(
+      'email',
+    );
+    expect(
+      stepUpFactorRequiredBy(strongRefusal('strong_step_up_required')),
+    ).toBeUndefined();
+    expect(
+      stepUpFactorRequiredBy(strongRefusal('recent_step_up_required')),
+    ).toBeUndefined();
+    expect(stepUpFactorRequiredBy(new Error('boom'))).toBeUndefined();
+    // Only a 403 asks for a step-up at all.
+    expect(
+      stepUpFactorRequiredBy(
+        new HttpError('Conflict', 409, '/x', 'DELETE', {
+          error: { reason: 'email_code_step_up_required' },
+        }),
+      ),
+    ).toBeUndefined();
   });
 });

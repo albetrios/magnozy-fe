@@ -32,12 +32,9 @@ import {
 import { useStepUpGuard } from '@/shared/components/StepUpDialog/index.ts';
 import { Button } from '@/shared/components/ui/button.tsx';
 import { Input } from '@/shared/components/ui/input.tsx';
+import { notifyError } from '@/shared/errors/errorHandler.ts';
 import { apiErrorReasonOf } from '@/shared/errors/HttpError.ts';
-import {
-  API_KEY_CREATOR_OUTRANKS_CALLER_REASON,
-  API_KEY_EXPIRED_REASON,
-  mapFrontendError,
-} from '@/shared/errors/map-frontend-error.ts';
+import { mapFrontendError } from '@/shared/errors/map-frontend-error.ts';
 import {
   useApiKeys,
   useCreateApiKey,
@@ -60,12 +57,26 @@ const NAME_MAX = 60;
 const reportError = (error: unknown) => notify.error(mapFrontendError(error));
 
 /**
- * The refusals that mean the row was read before it changed: the key expired (C3) or its
- * creator outranks the caller (C2) — the list is read again so the row says so.
+ * magnozy-be's refusal to rotate an API key whose `expires_at` has passed (409, contract C3,
+ * Round 2 #22): an expired key is replaced by a new one, never rotated back to life; it stays
+ * listed and revocable.
  */
-const STALE_ROW_REASONS: ReadonlySet<string | undefined> = new Set([
-  API_KEY_EXPIRED_REASON,
-  API_KEY_CREATOR_OUTRANKS_CALLER_REASON,
+const API_KEY_EXPIRED_REASON = 'api_key_expired';
+
+/**
+ * magnozy-be's refusal to change an API key whose creator holds a permission the caller does not
+ * (403, contract C2, Round 2 #29).
+ */
+const API_KEY_CREATOR_OUTRANKS_CALLER_REASON = 'api_key_creator_outranks_caller';
+
+/**
+ * The refusals that mean the row was read before it changed — the key expired (C3) or its creator
+ * outranks the caller (C2) — with the line each says; the list is then read again so the row says
+ * so too. The panel says them itself: they are this panel's words, kept off the first paint.
+ */
+const STALE_ROW_LINES: ReadonlyMap<string | undefined, string> = new Map([
+  [API_KEY_EXPIRED_REASON, K.expiredRefused],
+  [API_KEY_CREATOR_OUTRANKS_CALLER_REASON, K.creatorOutranks],
 ]);
 
 interface ShownSecret {
@@ -301,13 +312,16 @@ function KeysListSection({
       },
       {
         onError: (error) => {
-          reportError(error);
-          // Expired (C3) or out of reach (C2) since the list was read: the server's line, then
-          // the list again.
-          if (STALE_ROW_REASONS.has(apiErrorReasonOf(error))) {
-            setDialog(null);
-            void keys.refetch();
+          // Expired (C3) or out of reach (C2) since the list was read: its line, then the list
+          // again.
+          const staleLine = STALE_ROW_LINES.get(apiErrorReasonOf(error));
+          if (!staleLine) {
+            reportError(error);
+            return;
           }
+          notify.error(t(staleLine));
+          setDialog(null);
+          void keys.refetch();
         },
         stepUpAction: t(SETTINGS_KEYS.security.stepUp.actions.rotateKey),
       },
@@ -320,8 +334,14 @@ function KeysListSection({
     try {
       await revoke.mutateAsync(target.id);
     } catch (error) {
-      // Out of reach since the list was read (C2): the mutation said why; read the list again.
-      if (!STALE_ROW_REASONS.has(apiErrorReasonOf(error))) throw error;
+      // The revoke says its own failures (`useRevokeApiKey` toasts none). Out of reach since the
+      // list was read (C2): its line, then the list again; anything else keeps the confirm open.
+      const staleLine = STALE_ROW_LINES.get(apiErrorReasonOf(error));
+      if (!staleLine) {
+        notifyError(error);
+        throw error;
+      }
+      notify.error(t(staleLine));
       void keys.refetch();
     }
     setDialog(null);

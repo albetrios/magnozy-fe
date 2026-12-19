@@ -144,6 +144,7 @@
       "actionDefault": "continue",
       "cancel": "Cancel",
       "checked": "Code checked",
+      "refusedAgain": "يحتاج هذا الإجراء إلى تأكيد جديد: مفتاح مرور، أو رمز المصادقة الثنائية، أو رمز عبر البريد الإلكتروني إذا لم يكن لديك تطبيق مصادقة أو أضفته قبل أقل من 3 أيام.",
       "actions": {
         "linkGoogle": "link Google",
         "unlinkGoogle": "unlink Google",
@@ -725,6 +726,7 @@
         "expiresOn": "expires {{date}}",
         "expiredOn": "expired {{date}}",
         "expiredNote": "An expired key can't be rotated. Create a new key, then revoke the old one.",
+        "expiredRefused": "انتهت صلاحية مفتاح API هذا. أنشئ مفتاحًا جديدًا بدلًا منه.",
         "creatorOutranks": "Made by someone with a higher role — ask them to change it.",
         "rotate": "Rotate",
         "rotateAria": "Rotate {{name}}",

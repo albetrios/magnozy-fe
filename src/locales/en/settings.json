@@ -131,6 +131,7 @@
       "actionDefault": "continue",
       "cancel": "Cancel",
       "checked": "Code checked",
+      "refusedAgain": "This action needs a fresh confirmation: a passkey, your 2FA code, or an email code if you have no 2FA app or added it less than 3 days ago.",
       "actions": {
         "linkGoogle": "link Google",
         "unlinkGoogle": "unlink Google",
@@ -663,6 +664,7 @@
         "expiresOn": "expires {{date}}",
         "expiredOn": "expired {{date}}",
         "expiredNote": "An expired key can't be rotated. Create a new key, then revoke the old one.",
+        "expiredRefused": "This key has expired. Create a new key instead.",
         "creatorOutranks": "Made by someone with a higher role — ask them to change it.",
         "rotate": "Rotate",
         "rotateAria": "Rotate {{name}}",

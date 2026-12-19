@@ -241,9 +241,7 @@ describe('ApiKeysSections', () => {
       await user.click(screen.getByTestId('apikey-rotate-key_1'));
       await user.click(await screen.findByTestId('apikey-rotate-confirm-confirm'));
       await waitFor(() =>
-        expect(notifyErrorMock).toHaveBeenCalledWith(
-          'This key has expired. Create a new key instead.',
-        ),
+        expect(notifyErrorMock).toHaveBeenCalledWith(copy(K.expiredRefused)),
       );
       expect(refetch).toHaveBeenCalled();
       await waitFor(() =>
@@ -281,9 +279,41 @@ describe('ApiKeysSections', () => {
       await user.click(screen.getByTestId('apikey-revoke-key_1'));
       await user.click(await screen.findByTestId('apikey-revoke-confirm-confirm'));
       await waitFor(() => expect(refetch).toHaveBeenCalled());
+      expect(notifyErrorMock).toHaveBeenCalledWith(copy(K.creatorOutranks));
       await waitFor(() =>
         expect(screen.queryByTestId('apikey-revoke-confirm')).not.toBeInTheDocument(),
       );
+    });
+
+    it('says the same line when a rotate is refused for a key now out of reach', async () => {
+      const user = userEvent.setup();
+      const refetch = vi.fn();
+      useApiKeysMock.mockReturnValue(keysResult({ refetch }));
+      rotateMutateAsync.mockRejectedValue(
+        new HttpError('Forbidden', 403, '/rotate', 'POST', {
+          error: { code: 'forbidden', reason: 'api_key_creator_outranks_caller' },
+        }),
+      );
+      await renderSections();
+      await user.click(screen.getByTestId('apikey-rotate-key_1'));
+      await user.click(await screen.findByTestId('apikey-rotate-confirm-confirm'));
+      await waitFor(() =>
+        expect(notifyErrorMock).toHaveBeenCalledWith(copy(K.creatorOutranks)),
+      );
+      expect(refetch).toHaveBeenCalled();
+    });
+
+    it('any other revoke failure is said and keeps the confirm open', async () => {
+      const user = userEvent.setup();
+      revokeMutateAsync.mockRejectedValue(
+        new HttpError('Server error', 500, '/api-keys/key_1', 'DELETE'),
+      );
+      useApiKeysMock.mockReturnValue(keysResult({}));
+      await renderSections();
+      await user.click(screen.getByTestId('apikey-revoke-key_1'));
+      await user.click(await screen.findByTestId('apikey-revoke-confirm-confirm'));
+      await waitFor(() => expect(notifyErrorMock).toHaveBeenCalledTimes(1));
+      expect(screen.getByTestId('apikey-revoke-confirm')).toBeInTheDocument();
     });
   });
 });
