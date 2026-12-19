@@ -138,8 +138,8 @@
     "duplicated": "Copy created as a draft",
     "deleted": "Automation deleted",
     "restored": "Automation restored",
-    "restoredLive": "Automation restored and live again",
-    "restoredPaused": "Automation restored — it’s paused. Turn it on when you’re ready.",
+    "restoredLive": "자동화가 복원되어 다시 켜졌습니다",
+    "restoredPaused": "자동화가 복원되었습니다 — 일시 중지 상태입니다. 준비되면 켜세요.",
     "locked_other": "You just changed this automation. Try again in {{count}} seconds.",
     "viewer": "Viewers can look at automations and audience, but not change anything.",
     "problemsHidden": "Hidden. Problems still show on each card and in the editor.",
@@ -337,8 +337,8 @@
   "trigger": {
     "comment": {
       "where": "Comments on any post",
-      "whereYourPost": "Comments on your post",
-      "whereYourReel": "Comments on your reel",
+      "whereYourPost": "내 게시물의 댓글",
+      "whereYourReel": "내 릴스의 댓글",
       "caption": "They comment"
     },
     "mention": {

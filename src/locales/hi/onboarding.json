@@ -118,7 +118,7 @@
       "first": "First automation live"
     },
     "done": "Done",
-    "skipped": "Skipped",
+    "skipped": "छोड़ा गया",
     "now": "Now",
     "nowWorkspace": "Now · workspace first",
     "access": {
