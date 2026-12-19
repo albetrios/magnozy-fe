@@ -335,6 +335,8 @@
   "trigger": {
     "comment": {
       "where": "Comments on any post",
+      "whereYourPost": "Comments on your post",
+      "whereYourReel": "Comments on your reel",
       "caption": "They comment"
     },
     "mention": {

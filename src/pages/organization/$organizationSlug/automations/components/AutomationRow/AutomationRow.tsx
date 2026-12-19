@@ -85,6 +85,17 @@ export interface AutomationRowProps {
   media?: PickableMedia | null;
 }
 
+/**
+ * Pure: the meta line's "where" key (automations.md › Data display, H:42). A comment
+ * automation on one post says "Comments on your post" ("…reel" when its preview is a
+ * reel); every other row names its way to start.
+ */
+const whereKeyOf = (row: Row, media: PickableMedia | null) => {
+  if (row.triggerType !== 'comment' || !row.postId)
+    return KEYS.trigger.where(row.triggerType);
+  return media?.kind === 'reel' ? KEYS.trigger.whereYourReel : KEYS.trigger.whereYourPost;
+};
+
 /** Pure: the sign a gained-followers count prints with (`+` when above zero). */
 const signOf = (value: number) => (value > 0 ? '+' : '');
 
@@ -170,7 +181,7 @@ export function AutomationRow({
         </button>
         <div className="text-muted-foreground mt-0.5 flex min-w-0 flex-wrap items-center gap-x-2 gap-y-1 text-xs">
           <span className="truncate">
-            {t(KEYS.trigger.where(row.triggerType))} ·{' '}
+            {t(whereKeyOf(row, media))} ·{' '}
             {t(KEYS.row.updated, {
               ago: t(KEYS.row.ago(ago.unit), {
                 count: ago.value,
