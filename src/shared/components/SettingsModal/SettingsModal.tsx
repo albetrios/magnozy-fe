@@ -57,7 +57,7 @@ import {
   resolveSettingsSection,
   type SettingsResolveContext,
 } from './settings-resolve.ts';
-import { closesByGoingBack } from './settings-return.ts';
+import { closesByGoingBack, trackSettingsReturn } from './settings-return.ts';
 import { SettingsSectionContext } from './settings-section-context.ts';
 import type { SettingsSectionRef } from './settings-sections.ts';
 import { SettingsNav } from './SettingsNav.tsx';
@@ -242,6 +242,11 @@ function SettingsModalBody() {
   });
   const navigate = useNavigate();
   const router = useRouter();
+  // The root's warm-up starts the Back record (`SettingsModalLazy`); when the warm-up failed and
+  // Retry loaded this chunk, the modal's own mount starts it. Once per history (Round 2 #5).
+  useLayoutEffect(() => {
+    trackSettingsReturn(router.history);
+  }, [router]);
   const hash = useRouterState({ select: (s) => s.location.hash });
   // `#settings` alone opens the list first on narrow screens; a deep link opens its
   // page (H:6377 vs H:6625). Read once, at open.

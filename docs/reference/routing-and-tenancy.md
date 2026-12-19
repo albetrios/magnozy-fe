@@ -215,7 +215,8 @@ hash onto the page it is on. A pasted link, a bookmark or an entry from before a
 something else (or nothing this tab saw) before it, so closing clears the hash in place
 instead. Each entry is recorded by TanStack's `__TSR_index` (`settings-return.ts`, in the
 Settings chunk, off the first paint): the root-mounted `SettingsModalLazy`'s warm-up starts the
-record on the router history as soon as that chunk is in, while the startup splash still holds.
+record on the router history as soon as that chunk is in, while the startup splash still holds;
+when that warm-up failed and the overlay's Retry loaded the chunk, the modal's own mount starts it.
 
 **The UI is a drawer** — the shared `RecordDrawer` at 1040px from `md`
 (`min(1040px, 100vw − 56px)`), the full screen below, where the section switch (the

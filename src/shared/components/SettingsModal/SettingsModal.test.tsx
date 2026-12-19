@@ -701,6 +701,24 @@ describe('SettingsModal', () => {
     expect(back).not.toHaveBeenCalled();
   });
 
+  // The review's case: the root's warm-up failed, so nothing started the Back record, and the
+  // overlay's Retry loaded the modal — its own mount starts the record.
+  it('starts the Back record itself, so the next in-app open closes by going back', async () => {
+    const { router } = renderWithProviders(<SettingsModal />, {
+      initialEntries: ['/#settings/account/profile'],
+    });
+    const back = vi.spyOn(router.history, 'back');
+    // Opened from a link: nothing before it, so × clears the hash in place.
+    fireEvent.click(await screen.findByTestId('settings-close'));
+    await waitFor(() => expect(router.state.location.hash).toBe(''));
+    expect(back).not.toHaveBeenCalled();
+
+    // Opened again from the page: the entry before is this page without Settings.
+    await act(() => router.navigate({ to: '/', hash: 'settings/account/profile' }));
+    fireEvent.click(await screen.findByTestId('settings-close'));
+    expect(back).toHaveBeenCalledTimes(1);
+  });
+
   it('closes by clearing the hash in place when there is nothing to go back to', async () => {
     const { router } = renderWithProviders(<SettingsModal />, {
       initialEntries: ['/#settings/account/profile'],
