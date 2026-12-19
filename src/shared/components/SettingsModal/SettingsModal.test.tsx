@@ -12,6 +12,7 @@ import { axeForDialog } from '@/tests/utils/axe-for-dialog.ts';
 import { renderWithProviders } from '@/tests/utils/renderWithProviders.tsx';
 
 import { SETTINGS_KEYS, SETTINGS_NS } from './settings.constants.ts';
+import { recordHistoryEntry } from './settings-return.ts';
 import { SettingsModal } from './SettingsModal.tsx';
 
 /** The copy as the bundle renders it — never the English literal. */
@@ -655,13 +656,49 @@ describe('SettingsModal', () => {
     await waitFor(() => expect(router.state.location.hash).toBe(''));
   });
 
-  it('closes by going back when Settings was opened over another page', async () => {
+  it('closes by going back when an in-app opener put Settings over this page', async () => {
+    const { router } = renderWithProviders(<SettingsModal />, {
+      initialEntries: ['/', '/#settings/account/profile'],
+    });
+    // What the root-mounted SettingsModalLazy recorded when the page was shown.
+    recordHistoryEntry(router.history, {
+      pathname: '/',
+      searchStr: '',
+      hash: '',
+      state: { __TSR_index: 0 },
+    });
+    const back = vi.spyOn(router.history, 'back');
+    fireEvent.click(await screen.findByTestId('settings-close'));
+    expect(back).toHaveBeenCalledTimes(1);
+  });
+
+  // Round 2 #5: a pasted link opened Settings over Automations after an Inbox
+  // chat; × went Back to the chat.
+  it('stays on its page when the entry before is another page (a pasted link)', async () => {
+    const { router } = renderWithProviders(<SettingsModal />, {
+      initialEntries: ['/?chat=open', '/#settings/account/appearance'],
+    });
+    recordHistoryEntry(router.history, {
+      pathname: '/',
+      searchStr: '?chat=open',
+      hash: '',
+      state: { __TSR_index: 0 },
+    });
+    const back = vi.spyOn(router.history, 'back');
+    fireEvent.click(await screen.findByTestId('settings-close'));
+    await waitFor(() => expect(router.state.location.hash).toBe(''));
+    expect(router.state.location.searchStr).toBe('');
+    expect(back).not.toHaveBeenCalled();
+  });
+
+  it('stays on its page when the entry before was never seen (a reload, a bookmark)', async () => {
     const { router } = renderWithProviders(<SettingsModal />, {
       initialEntries: ['/', '/#settings/account/profile'],
     });
     const back = vi.spyOn(router.history, 'back');
     fireEvent.click(await screen.findByTestId('settings-close'));
-    expect(back).toHaveBeenCalledTimes(1);
+    await waitFor(() => expect(router.state.location.hash).toBe(''));
+    expect(back).not.toHaveBeenCalled();
   });
 
   it('closes by clearing the hash in place when there is nothing to go back to', async () => {

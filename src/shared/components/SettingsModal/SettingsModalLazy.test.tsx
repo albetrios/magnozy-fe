@@ -22,25 +22,37 @@ vi.mock('./SettingsModal.tsx', async () => {
 vi.mock('@/shared/errors/errorHandler.ts', () => ({ reportError: reportErrorMock }));
 
 const navigateMock = vi.fn();
-const routerState = { hash: '', pathname: '/dashboard' };
+const routerState = { hash: '', pathname: '/dashboard', index: 0 };
+const testRouter = { history: {} };
 const authState = { isAuthenticated: true, isLoading: false };
 vi.mock('@tanstack/react-router', async (importOriginal) => ({
   ...(await importOriginal<Record<string, unknown>>()),
   Outlet: () => <div data-testid="route-outlet" />,
   useNavigate: () => navigateMock,
+  useRouter: () => testRouter,
   useRouterState: ({ select }: { select: (s: unknown) => unknown }) =>
-    select({ location: { hash: routerState.hash, pathname: routerState.pathname } }),
+    select({
+      location: {
+        hash: routerState.hash,
+        pathname: routerState.pathname,
+        searchStr: '',
+        state: { __TSR_index: routerState.index },
+      },
+    }),
 }));
 vi.mock('@/shared/store/useAuthStore/index.ts', () => ({
   useAuthStore: (selector: (s: typeof authState) => unknown) => selector(authState),
 }));
 
+import { closesByGoingBack } from './settings-return.ts';
 import { SettingsModalLazy } from './SettingsModalLazy.tsx';
 
 describe('SettingsModalLazy', () => {
   beforeEach(() => {
     routerState.hash = '';
     routerState.pathname = '/dashboard';
+    routerState.index = 0;
+    testRouter.history = {};
     authState.isAuthenticated = true;
     authState.isLoading = false;
     navigateMock.mockReset();
@@ -133,5 +145,18 @@ describe('SettingsModalLazy', () => {
     expect(screen.getByTestId('route-outlet')).toBeInTheDocument();
     expect(screen.queryByTestId('settings-modal-stub')).not.toBeInTheDocument();
     expect(navigateMock).not.toHaveBeenCalled();
+  });
+
+  it('records the page each entry shows, so closing Settings knows where Back goes', () => {
+    routerState.index = 3;
+    render(<SettingsModalLazy />);
+    const settingsOver = (pathname: string) => ({
+      pathname,
+      searchStr: '',
+      hash: 'settings/account/profile',
+      state: { __TSR_index: 4 },
+    });
+    expect(closesByGoingBack(testRouter.history, settingsOver('/dashboard'))).toBe(true);
+    expect(closesByGoingBack(testRouter.history, settingsOver('/inbox'))).toBe(false);
   });
 });

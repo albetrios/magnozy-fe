@@ -207,6 +207,13 @@ because the Settings drawer must overlay **any** page — including deep organiz
 without unmounting it (a path change re-runs route matching; a hash change does not).
 Copy-link reproduces page + drawer, refresh survives, back/Esc closes.
 
+**Closing stays on the page.** × and Esc go Back only when the entry before is this same
+page (path + search) without Settings — what an in-app opener leaves, since it pushes the
+hash onto the page it is on. A pasted link, a bookmark or an entry from before a reload has
+something else (or nothing this tab saw) before it, so closing clears the hash in place
+instead. The root-mounted `SettingsModalLazy` records each entry by TanStack's `__TSR_index`
+(`settings-return.ts`).
+
 **The UI is a drawer** — the shared `RecordDrawer` at 1040px from `md`
 (`min(1040px, 100vw − 56px)`), the full screen below, where the section switch (the
 `Picker`) stands in for the rail. Its header reads "Settings" under the floating ×; there is no

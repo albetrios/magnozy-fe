@@ -1,4 +1,4 @@
-import { Outlet, useNavigate, useRouterState } from '@tanstack/react-router';
+import { Outlet, useNavigate, useRouter, useRouterState } from '@tanstack/react-router';
 import { useLayoutEffect } from 'react';
 import { useTranslation } from 'react-i18next';
 
@@ -16,6 +16,7 @@ import { useAuthStore } from '@/shared/store/useAuthStore/index.ts';
 import { useLocaleStore } from '@/shared/store/useLocaleStore/index.ts';
 
 import { isSettingsHash } from './settings-hash-grammar.ts';
+import { recordHistoryEntry } from './settings-return.ts';
 import { isSettingsPathAllowed } from './settings-route-policy.ts';
 
 const loadSettingsSurface = onceAsync(async () => {
@@ -39,12 +40,20 @@ export function SettingsModalLazy() {
   const { t } = useTranslation(ERRORS_NS);
   const hash = useRouterState({ select: (s) => s.location.hash });
   const pathname = useRouterState({ select: (s) => s.location.pathname });
+  const location = useRouterState({ select: (s) => s.location });
+  const router = useRouter();
   const navigate = useNavigate();
   const isAuthenticated = useAuthStore((s) => s.isAuthenticated);
   const isAuthLoading = useAuthStore((s) => s.isLoading);
   const hasSettingsHash = isSettingsHash(hash);
   const pathAllowed = isSettingsPathAllowed(pathname);
   const enabled = pathAllowed && !isAuthLoading && isAuthenticated;
+
+  // Every entry this tab shows, so closing Settings knows whether Back stays on
+  // its page (`settings-return.ts`).
+  useLayoutEffect(() => {
+    recordHistoryEntry(router.history, location);
+  }, [router, location]);
 
   useLayoutEffect(() => {
     if (!enabled) return;
