@@ -34,6 +34,7 @@ import { Button } from '@/shared/components/ui/button.tsx';
 import { Input } from '@/shared/components/ui/input.tsx';
 import { apiErrorReasonOf } from '@/shared/errors/HttpError.ts';
 import {
+  API_KEY_CREATOR_OUTRANKS_CALLER_REASON,
   API_KEY_EXPIRED_REASON,
   mapFrontendError,
 } from '@/shared/errors/map-frontend-error.ts';
@@ -57,6 +58,15 @@ const DANGER_ACTION_CLASS =
 const NAME_MAX = 60;
 
 const reportError = (error: unknown) => notify.error(mapFrontendError(error));
+
+/**
+ * The refusals that mean the row was read before it changed: the key expired (C3) or its
+ * creator outranks the caller (C2) — the list is read again so the row says so.
+ */
+const STALE_ROW_REASONS: ReadonlySet<string | undefined> = new Set([
+  API_KEY_EXPIRED_REASON,
+  API_KEY_CREATOR_OUTRANKS_CALLER_REASON,
+]);
 
 interface ShownSecret {
   key: ApiKeyWithSecret;
@@ -182,7 +192,8 @@ function CreateKeySection({ onCreated }: { onCreated: (key: ApiKeyWithSecret) =>
 
 /**
  * A key row's actions: Rotate and Revoke — an expired key only Revoke, since magnozy-be refuses
- * to rotate it (C3, Round 2 #22).
+ * to rotate it (C3, Round 2 #22); a key whose creator outranks the caller neither, with who can
+ * change it instead (`canManage: false`, C2, Round 2 #29).
  */
 function KeyRowActions({
   apiKey,
@@ -196,6 +207,16 @@ function KeyRowActions({
   onPick: (kind: 'rotate' | 'revoke') => void;
 }) {
   const { t } = useTranslation(SETTINGS_NS);
+  if (apiKey.canManage === false) {
+    return (
+      <span
+        className="text-muted-foreground max-w-48 text-end text-xs"
+        data-testid={`apikey-locked-${apiKey.id}`}
+      >
+        {t(K.creatorOutranks)}
+      </span>
+    );
+  }
   return (
     <>
       {expired ? null : (
@@ -281,8 +302,9 @@ function KeysListSection({
       {
         onError: (error) => {
           reportError(error);
-          // Expired since the list was read (C3): the server's line, then the list again.
-          if (apiErrorReasonOf(error) === API_KEY_EXPIRED_REASON) {
+          // Expired (C3) or out of reach (C2) since the list was read: the server's line, then
+          // the list again.
+          if (STALE_ROW_REASONS.has(apiErrorReasonOf(error))) {
             setDialog(null);
             void keys.refetch();
           }
@@ -295,7 +317,13 @@ function KeysListSection({
   const runRevoke = async () => {
     if (dialog?.kind !== 'revoke') return;
     const target = dialog.key;
-    await revoke.mutateAsync(target.id);
+    try {
+      await revoke.mutateAsync(target.id);
+    } catch (error) {
+      // Out of reach since the list was read (C2): the mutation said why; read the list again.
+      if (!STALE_ROW_REASONS.has(apiErrorReasonOf(error))) throw error;
+      void keys.refetch();
+    }
     setDialog(null);
   };
 

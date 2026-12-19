@@ -712,6 +712,7 @@ export const SETTINGS_KEYS = {
         expiresOn: 'panels.integrations.page.expiresOn',
         expiredOn: 'panels.integrations.page.expiredOn',
         expiredNote: 'panels.integrations.page.expiredNote',
+        creatorOutranks: 'panels.integrations.page.creatorOutranks',
         rotate: 'panels.integrations.page.rotate',
         rotateAria: 'panels.integrations.page.rotateAria',
         rotateTitle: 'panels.integrations.page.rotateTitle',

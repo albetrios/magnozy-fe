@@ -73,6 +73,7 @@
       "invalidInviteEmail": "Saisissez une adresse e-mail valide et permanente.",
       "organizationReadOnly": "Lecture seule — l’abonnement de cet espace de travail n’est pas actif. Choisissez un abonnement pour apporter des modifications.",
       "apiKeyExpired": "Cette clé API a expiré. Créez plutôt une nouvelle clé.",
+      "apiKeyCreatorOutranksCaller": "Cette clé API a été créée par quelqu'un ayant un rôle plus élevé. Demandez-lui de la modifier.",
       "strongStepUpRequired": "Cette action nécessite une confirmation récente : une clé d'accès, votre code d'authentification à deux facteurs, ou un code par e-mail si vous n'avez pas d'application d'authentification ou l'avez ajoutée il y a moins de 3 jours."
     }
   },

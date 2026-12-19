@@ -67,6 +67,12 @@ export const ORGANIZATION_READ_ONLY_REASON = 'organization_read_only';
  */
 export const API_KEY_EXPIRED_REASON = 'api_key_expired';
 
+/**
+ * magnozy-be's refusal to change an API key whose creator holds a permission the caller does not
+ * (403, contract C2, Round 2 #29).
+ */
+export const API_KEY_CREATOR_OUTRANKS_CALLER_REASON = 'api_key_creator_outranks_caller';
+
 /** magnozy-be's `reason` on the STRONG step-up 403 (contract C1): no strong window on this session. */
 export const STRONG_STEP_UP_REQUIRED_REASON = 'strong_step_up_required';
 
@@ -98,6 +104,8 @@ const REASON_TO_ERRORS_KEY: Record<string, string> = {
   [ORGANIZATION_READ_ONLY_REASON]: ERRORS_KEYS.api.reasons.organizationReadOnly,
   // An expired API key is replaced, never rotated (409, Round 2 #22).
   [API_KEY_EXPIRED_REASON]: ERRORS_KEYS.api.reasons.apiKeyExpired,
+  [API_KEY_CREATOR_OUTRANKS_CALLER_REASON]:
+    ERRORS_KEYS.api.reasons.apiKeyCreatorOutranksCaller,
   // Said only when a re-run is refused again for the check just made (Round 2 #27); a first
   // refusal opens the step-up card instead.
   [STRONG_STEP_UP_REQUIRED_REASON]: ERRORS_KEYS.api.reasons.strongStepUpRequired,

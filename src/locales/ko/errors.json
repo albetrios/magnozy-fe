@@ -73,6 +73,7 @@
       "invalidInviteEmail": "유효한 영구 이메일 주소를 입력하세요.",
       "organizationReadOnly": "읽기 전용 — 이 워크스페이스의 요금제가 활성 상태가 아닙니다. 변경하려면 요금제를 선택하세요.",
       "apiKeyExpired": "이 API 키는 만료되었습니다. 대신 새 키를 만드세요.",
+      "apiKeyCreatorOutranksCaller": "이 API 키는 더 높은 역할을 가진 사람이 만들었습니다. 그 사람에게 변경을 요청하세요.",
       "strongStepUpRequired": "이 작업에는 새로운 확인이 필요합니다: 패스키, 2단계 인증 코드, 또는 인증 앱이 없거나 추가한 지 3일이 안 되었다면 이메일 코드."
     }
   },

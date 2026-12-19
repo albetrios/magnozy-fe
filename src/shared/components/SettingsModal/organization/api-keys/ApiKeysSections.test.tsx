@@ -251,4 +251,39 @@ describe('ApiKeysSections', () => {
       );
     });
   });
+
+  describe('a key the person cannot manage (Round 2 #29, C2)', () => {
+    const OWNERS = { ...KEY, id: 'key_owner', name: 'Owner key', canManage: false };
+
+    it('offers neither Rotate nor Revoke on that row, and says who can change it', async () => {
+      useApiKeysMock.mockReturnValue(keysResult({ rows: [KEY, OWNERS] }));
+      await renderSections();
+      expect(screen.queryByTestId('apikey-rotate-key_owner')).not.toBeInTheDocument();
+      expect(screen.queryByTestId('apikey-revoke-key_owner')).not.toBeInTheDocument();
+      expect(screen.getByTestId('apikey-locked-key_owner')).toHaveTextContent(
+        copy(K.creatorOutranks),
+      );
+      // Its own key keeps both.
+      expect(screen.getByTestId('apikey-rotate-key_1')).toBeInTheDocument();
+      expect(screen.getByTestId('apikey-revoke-key_1')).toBeInTheDocument();
+    });
+
+    it("says the server's refusal and reads the list again when a revoke is refused", async () => {
+      const user = userEvent.setup();
+      const refetch = vi.fn();
+      useApiKeysMock.mockReturnValue(keysResult({ refetch }));
+      revokeMutateAsync.mockRejectedValue(
+        new HttpError('Forbidden', 403, '/api-keys/key_1', 'DELETE', {
+          error: { code: 'forbidden', reason: 'api_key_creator_outranks_caller' },
+        }),
+      );
+      await renderSections();
+      await user.click(screen.getByTestId('apikey-revoke-key_1'));
+      await user.click(await screen.findByTestId('apikey-revoke-confirm-confirm'));
+      await waitFor(() => expect(refetch).toHaveBeenCalled());
+      await waitFor(() =>
+        expect(screen.queryByTestId('apikey-revoke-confirm')).not.toBeInTheDocument(),
+      );
+    });
+  });
 });

@@ -686,6 +686,8 @@ const apiKeyWire = z.object({
   created_at: isoDateString,
   last_used_at: isoDateString.nullable().optional(),
   expires_at: isoDateString.nullable().optional(),
+  /** Whether the caller may change the key (contract C2); a server without it → `true`. */
+  can_manage: z.boolean().optional(),
 });
 type ApiKeyWire = z.infer<typeof apiKeyWire>;
 
@@ -697,6 +699,7 @@ function toApiKey(w: ApiKeyWire): ApiKey {
     createdAt: w.created_at,
     lastUsedAt: w.last_used_at ?? undefined,
     expiresAt: w.expires_at ?? undefined,
+    canManage: w.can_manage ?? true,
   };
 }
 

@@ -148,6 +148,12 @@ export type ApiKey = {
   createdAt: string;
   lastUsedAt?: string;
   expiresAt?: string;
+  /**
+   * Whether the caller may rotate, rename or revoke it (magnozy-be's `can_manage`, contract C2):
+   * `false` when its creator holds a permission the caller does not (Round 2 #29). Missing reads
+   * as `true`.
+   */
+  canManage?: boolean;
 };
 
 /**

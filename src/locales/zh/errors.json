@@ -73,6 +73,7 @@
       "invalidInviteEmail": "请输入有效且长期使用的电子邮件地址。",
       "organizationReadOnly": "只读——此工作区的方案未激活。请选择方案以进行更改。",
       "apiKeyExpired": "此 API 密钥已过期。请改为创建新密钥。",
+      "apiKeyCreatorOutranksCaller": "此 API 密钥由角色更高的人创建。请让对方进行更改。",
       "strongStepUpRequired": "此操作需要重新确认：通行密钥、双因素认证码，或在你没有身份验证应用或添加不足 3 天时使用邮件验证码。"
     }
   },

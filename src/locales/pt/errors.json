@@ -73,6 +73,7 @@
       "invalidInviteEmail": "Insira um endereço de e-mail válido e permanente.",
       "organizationReadOnly": "Somente leitura — o plano deste espaço de trabalho não está ativo. Escolha um plano para fazer alterações.",
       "apiKeyExpired": "Esta chave de API expirou. Crie uma nova chave em vez disso.",
+      "apiKeyCreatorOutranksCaller": "Esta chave de API foi criada por alguém com uma função superior. Peça a essa pessoa para alterá-la.",
       "strongStepUpRequired": "Esta ação precisa de uma confirmação recente: uma passkey, seu código de autenticação de dois fatores ou um código por e-mail se você não tem um app autenticador ou o adicionou há menos de 3 dias."
     }
   },

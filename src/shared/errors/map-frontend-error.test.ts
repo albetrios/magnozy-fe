@@ -150,6 +150,11 @@ describe('mapFrontendError', () => {
     [409, 'api_key_expired', 'This key has expired. Create a new key instead.'],
     [
       403,
+      'api_key_creator_outranks_caller',
+      'This key was made by someone with a higher role. Ask them to change it.',
+    ],
+    [
+      403,
       'email_code_step_up_required',
       'This action needs a fresh confirmation: a passkey, your 2FA code, or an email code if you have no 2FA app or added it less than 3 days ago.',
     ],
