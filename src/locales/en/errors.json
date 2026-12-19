@@ -72,7 +72,8 @@
       "alreadyInvited": "This person already has a pending invitation. Resend it from the members list.",
       "invalidInviteEmail": "Enter a valid, permanent email address.",
       "organizationReadOnly": "Read-only — this workspace's plan isn't active. Choose a plan to make changes.",
-      "apiKeyExpired": "This key has expired. Create a new key instead."
+      "apiKeyExpired": "This key has expired. Create a new key instead.",
+      "strongStepUpRequired": "This action needs a fresh confirmation: a passkey, your 2FA code, or an email code if you have no 2FA app or added it less than 3 days ago."
     }
   },
   "frontend": {

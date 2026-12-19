@@ -67,6 +67,16 @@ export const ORGANIZATION_READ_ONLY_REASON = 'organization_read_only';
  */
 export const API_KEY_EXPIRED_REASON = 'api_key_expired';
 
+/** magnozy-be's `reason` on the STRONG step-up 403 (contract C1): no strong window on this session. */
+export const STRONG_STEP_UP_REQUIRED_REASON = 'strong_step_up_required';
+
+/**
+ * magnozy-be's `reason` on the STRONG step-up 403 when this session's window came from a 2FA app
+ * added under 72 hours ago (contract C1, Round 2 #27): that code is not strong yet, so only the
+ * emailed code (or a settled passkey) passes — the step-up card asks for the emailed code.
+ */
+export const EMAIL_CODE_STEP_UP_REQUIRED_REASON = 'email_code_step_up_required';
+
 /**
  * magnozy-be `error.reason` codes said in our own words (the `errors` namespace) instead of the
  * server's English `detail`.
@@ -88,6 +98,10 @@ const REASON_TO_ERRORS_KEY: Record<string, string> = {
   [ORGANIZATION_READ_ONLY_REASON]: ERRORS_KEYS.api.reasons.organizationReadOnly,
   // An expired API key is replaced, never rotated (409, Round 2 #22).
   [API_KEY_EXPIRED_REASON]: ERRORS_KEYS.api.reasons.apiKeyExpired,
+  // Said only when a re-run is refused again for the check just made (Round 2 #27); a first
+  // refusal opens the step-up card instead.
+  [STRONG_STEP_UP_REQUIRED_REASON]: ERRORS_KEYS.api.reasons.strongStepUpRequired,
+  [EMAIL_CODE_STEP_UP_REQUIRED_REASON]: ERRORS_KEYS.api.reasons.strongStepUpRequired,
 };
 
 /**

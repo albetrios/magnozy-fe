@@ -149,6 +149,11 @@ describe('mapFrontendError', () => {
     [409, 'membership_already_exists', 'This person is already in the workspace.'],
     [409, 'api_key_expired', 'This key has expired. Create a new key instead.'],
     [
+      403,
+      'email_code_step_up_required',
+      'This action needs a fresh confirmation: a passkey, your 2FA code, or an email code if you have no 2FA app or added it less than 3 days ago.',
+    ],
+    [
       409,
       'organization_slug_exists',
       'That workspace URL is already taken. Choose another one.',

@@ -78,6 +78,7 @@ export const SETTINGS_KEYS = {
       sendFailed: 'security.stepUp.sendFailed',
       sendWait: 'security.stepUp.sendWait',
       bodyEmail: 'security.stepUp.bodyEmail',
+      bodyEmailNewApp: 'security.stepUp.bodyEmailNewApp',
       bodyTotp: 'security.stepUp.bodyTotp',
       actionDefault: 'security.stepUp.actionDefault',
       cancel: 'security.stepUp.cancel',

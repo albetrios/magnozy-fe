@@ -135,6 +135,27 @@ describe('StepUpDialog', () => {
     expect(onVerified).toHaveBeenCalledTimes(1);
   });
 
+  it('asks a 2FA person for the emailed code when the server names it, and says why (Round 2 #27)', async () => {
+    useMfaStatusMock.mockReturnValue({ data: true, isPending: false });
+    stepUpWithEmailCode.mockResolvedValue(undefined);
+    const user = userEvent.setup();
+    const { onVerified } = renderDialog({
+      requiredFactor: 'email',
+      action: 'sign out a device',
+    });
+
+    await waitFor(() => expect(sendCode).toHaveBeenCalledWith('you@acme.test'));
+    expect(screen.getByTestId('step-up-dialog')).toHaveTextContent(
+      'Your authenticator app was added less than 3 days ago, so enter the 6-digit code we email to you@acme.test before you sign out a device.',
+    );
+    await user.type(screen.getByTestId('step-up-code'), '123456');
+    await user.click(screen.getByTestId('step-up-submit'));
+
+    await waitFor(() => expect(stepUpWithEmailCode).toHaveBeenCalledWith('123456'));
+    expect(stepUpWithTotp).not.toHaveBeenCalled();
+    expect(onVerified).toHaveBeenCalledWith('email');
+  });
+
   it('shows an inline error and keeps the dialog open when verification fails', async () => {
     stepUpWithEmailCode.mockRejectedValue(new Error('401'));
     const user = userEvent.setup();

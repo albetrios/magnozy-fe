@@ -72,7 +72,8 @@
       "alreadyInvited": "Questa persona ha già un invito in sospeso. Invialo di nuovo dall'elenco dei membri.",
       "invalidInviteEmail": "Inserisci un indirizzo email valido e permanente.",
       "organizationReadOnly": "Sola lettura: il piano di questo spazio di lavoro non è attivo. Scegli un piano per apportare modifiche.",
-      "apiKeyExpired": "Questa chiave API è scaduta. Crea invece una nuova chiave."
+      "apiKeyExpired": "Questa chiave API è scaduta. Crea invece una nuova chiave.",
+      "strongStepUpRequired": "Questa azione richiede una conferma recente: una passkey, il tuo codice di autenticazione a due fattori o un codice via email se non hai un'app di autenticazione o l'hai aggiunta meno di 3 giorni fa."
     }
   },
   "frontend": {

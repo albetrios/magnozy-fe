@@ -1,6 +1,10 @@
 import { API_BASE_PATH } from '@/core/config/constants.ts';
 import { apiClient } from '@/core/http/fetch-client.ts';
 import { HttpError } from '@/shared/errors/HttpError.ts';
+import {
+  EMAIL_CODE_STEP_UP_REQUIRED_REASON,
+  STRONG_STEP_UP_REQUIRED_REASON,
+} from '@/shared/errors/map-frontend-error.ts';
 
 /**
  * Step-up (re-authentication) API. magnozy-be gates sensitive credential
@@ -39,26 +43,50 @@ export async function stepUpWithTotp(code: string): Promise<void> {
   await apiClient.post<unknown>(`${AUTH_API}/me/mfa/verify`, { code }, CREDENTIAL_CHECK);
 }
 
-/** magnozy-be's `reason` on the "recent step-up required" 403 (the strong-step-up 403 has none). */
+/** magnozy-be's `reason` on the "recent step-up required" 403 (the weaker gate). */
 const RECENT_STEP_UP_REQUIRED_REASON = 'recent_step_up_required';
 
-/**
- * The `detail` of magnozy-be's two step-up 403s, in each locale it serves (en, es):
- * `errors:recentStepUpRequired` ("Recent step-up authentication is required…") and
- * `errors:strongStepUpRequired` ("This action needs a recent confirmation…" — API key creation,
- * revokes), which carries no `reason`, so its wording is the only signal.
- */
-const STEP_UP_REQUIRED_DETAIL = /step-?up|recent confirmation|confirmación reciente/i;
+/** The reasons that mean "confirm it's you, then try again". */
+const STEP_UP_REQUIRED_REASONS: ReadonlySet<string> = new Set([
+  RECENT_STEP_UP_REQUIRED_REASON,
+  STRONG_STEP_UP_REQUIRED_REASON,
+  EMAIL_CODE_STEP_UP_REQUIRED_REASON,
+]);
 
 /**
- * Whether an error is one of magnozy-be's "recent step-up required" 403s — the
- * signal to open the StepUpDialog and retry the original action.
+ * The `detail` of magnozy-be's step-up 403s, in each locale it serves (en, es):
+ * `errors:recentStepUpRequired` ("Recent step-up authentication is required…") and
+ * `errors:strongStepUpRequired` ("This action needs a … confirmation…") — the fallback for a
+ * server that sends no `reason` on them (before contract C1).
+ */
+const STEP_UP_REQUIRED_DETAIL =
+  /step-?up|recent confirmation|fresh confirmation|confirmación reciente/i;
+
+/** The 403's error body, when it is one. */
+function stepUpRefusalBody(error: unknown) {
+  if (!(error instanceof HttpError) || error.status !== 403) return undefined;
+  return (error.data as { error?: { detail?: string; reason?: string } } | undefined)
+    ?.error;
+}
+
+/**
+ * Whether an error is one of magnozy-be's step-up 403s — the signal to open the StepUpDialog
+ * and retry the original action. The `reason` decides; the wording is the fallback.
  */
 export function isStepUpRequiredError(error: unknown): boolean {
   if (!(error instanceof HttpError) || error.status !== 403) return false;
-  const body = (
-    error.data as { error?: { detail?: string; reason?: string } } | undefined
-  )?.error;
-  if (body?.reason === RECENT_STEP_UP_REQUIRED_REASON) return true;
+  const body = stepUpRefusalBody(error);
+  if (body?.reason !== undefined && STEP_UP_REQUIRED_REASONS.has(body.reason))
+    return true;
   return STEP_UP_REQUIRED_DETAIL.test(body?.detail ?? error.message);
+}
+
+/**
+ * The factor a step-up 403 asks for, when it names one: `email` for
+ * {@link EMAIL_CODE_STEP_UP_REQUIRED_REASON}; `undefined` when any factor of the account will do.
+ */
+export function stepUpFactorRequiredBy(error: unknown): 'email' | undefined {
+  return stepUpRefusalBody(error)?.reason === EMAIL_CODE_STEP_UP_REQUIRED_REASON
+    ? 'email'
+    : undefined;
 }

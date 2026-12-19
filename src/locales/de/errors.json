@@ -72,7 +72,8 @@
       "alreadyInvited": "Diese Person hat bereits eine offene Einladung. Sende sie über die Mitgliederliste erneut.",
       "invalidInviteEmail": "Gib eine gültige, dauerhafte E-Mail-Adresse ein.",
       "organizationReadOnly": "Schreibgeschützt — der Tarif dieses Arbeitsbereichs ist nicht aktiv. Wählen Sie einen Tarif, um Änderungen vorzunehmen.",
-      "apiKeyExpired": "Dieser API-Schlüssel ist abgelaufen. Erstellen Sie stattdessen einen neuen Schlüssel."
+      "apiKeyExpired": "Dieser API-Schlüssel ist abgelaufen. Erstellen Sie stattdessen einen neuen Schlüssel.",
+      "strongStepUpRequired": "Diese Aktion braucht eine frische Bestätigung: einen Passkey, Ihren Zwei-Faktor-Code oder einen Code per E-Mail, wenn Sie keine Authentifizierungs-App haben oder sie vor weniger als 3 Tagen hinzugefügt haben."
     }
   },
   "frontend": {

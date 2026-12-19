@@ -72,7 +72,8 @@
       "alreadyInvited": "Esta persona ya tiene una invitación pendiente. Reenvíala desde la lista de miembros.",
       "invalidInviteEmail": "Introduce una dirección de correo válida y permanente.",
       "organizationReadOnly": "Solo lectura: el plan de este espacio de trabajo no está activo. Elige un plan para hacer cambios.",
-      "apiKeyExpired": "Esta clave API ha caducado. Crea una clave nueva en su lugar."
+      "apiKeyExpired": "Esta clave API ha caducado. Crea una clave nueva en su lugar.",
+      "strongStepUpRequired": "Esta acción necesita una confirmación reciente: una llave de acceso, tu código de autenticación en dos pasos o un código por correo si no tienes app de autenticación o la añadiste hace menos de 3 días."
     }
   },
   "frontend": {

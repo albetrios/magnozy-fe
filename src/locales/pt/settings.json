@@ -122,6 +122,7 @@
       "sendWait_many": "A code went to this address a moment ago. We’ll send a fresh one in {{count}} seconds.",
       "sendWait_other": "A code went to this address a moment ago. We’ll send a fresh one in {{count}} seconds.",
       "bodyEmail": "Enter the code we email to {{email}} before you {{action}}.",
+      "bodyEmailNewApp": "Your authenticator app was added less than 3 days ago, so enter the 6-digit code we email to {{email}} before you {{action}}.",
       "bodyTotp": "Enter the 6-digit code from your authenticator app before you {{action}}.",
       "actionDefault": "continue",
       "cancel": "Cancel",

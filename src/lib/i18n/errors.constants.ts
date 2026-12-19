@@ -135,6 +135,7 @@ export const ERRORS_KEYS = {
       invalidInviteEmail: 'api.reasons.invalidInviteEmail',
       organizationReadOnly: 'api.reasons.organizationReadOnly',
       apiKeyExpired: 'api.reasons.apiKeyExpired',
+      strongStepUpRequired: 'api.reasons.strongStepUpRequired',
     },
   },
   frontend: {

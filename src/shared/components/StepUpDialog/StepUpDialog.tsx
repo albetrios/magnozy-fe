@@ -30,13 +30,19 @@ import { ShieldCheck } from '@/shared/icons/index.ts';
 import { notify } from '@/shared/notify/index.ts';
 import { useAuthStore } from '@/shared/store/useAuthStore/index.ts';
 
-type StepUpFactor = 'totp' | 'email';
+/** The check the card asks for: the authenticator code, or the emailed code. */
+export type StepUpFactor = 'totp' | 'email';
 
 export interface StepUpDialogProps {
   open: boolean;
   onOpenChange: (open: boolean) => void;
-  /** Called after the step-up window opens — re-run the gated action here. */
-  onVerified: () => void;
+  /** Called with the factor checked after the step-up window opens — re-run the gated action here. */
+  onVerified: (factor: StepUpFactor) => void;
+  /**
+   * The factor magnozy-be asked for: `email` when this session's 2FA app is under 3 days old
+   * (`email_code_step_up_required`, contract C1) — the app's code is not enough yet.
+   */
+  requiredFactor?: 'email';
   /**
    * What the person is about to do, finishing "…before you {action}" ("create an API
    * key", md:settings-account.md:74). Defaults to "continue".
@@ -51,7 +57,8 @@ export interface StepUpDialogProps {
  * without settled 2FA (sessions, API keys, sign-in ways). There is no password: sign-in is by
  * email code, and magnozy-be has no password step-up.
  */
-function resolveFactor(mfaEnabled: boolean): StepUpFactor {
+function resolveFactor(mfaEnabled: boolean, requiredFactor?: 'email'): StepUpFactor {
+  if (requiredFactor) return requiredFactor;
   return mfaEnabled ? 'totp' : 'email';
 }
 
@@ -131,6 +138,7 @@ export function StepUpDialog({
   open,
   onOpenChange,
   onVerified,
+  requiredFactor,
   action,
 }: StepUpDialogProps) {
   const { t } = useTranslation(SETTINGS_NS);
@@ -161,9 +169,9 @@ export function StepUpDialog({
   /** The form the footer's Verify submits — Enter in the field verifies too. */
   const formId = `step-up-form-${useId().replace(/:/g, '')}`;
 
-  /** The 2FA read answered — until then the factor is a guess, not a decision. */
-  const factorResolved = !mfaStatus.isPending;
-  const factor = resolveFactor(mfaEnabled);
+  /** The 2FA read answered (or the server named the factor) — until then the factor is a guess. */
+  const factorResolved = requiredFactor !== undefined || !mfaStatus.isPending;
+  const factor = resolveFactor(mfaEnabled, requiredFactor);
 
   /** Seconds until magnozy-be takes a new code after a "too soon" refusal; `null` when not waiting. */
   const [waitSeconds, setWaitSeconds] = useState<number | null>(null);
@@ -239,7 +247,7 @@ export function StepUpDialog({
       else await stepUpWithEmailCode(code);
       handleOpenChange(false);
       notify.success(t(keys.checked));
-      onVerified();
+      onVerified(factor);
     } catch {
       setError(t(keys.invalid));
     } finally {
@@ -251,10 +259,11 @@ export function StepUpDialog({
   const submitDisabled = submitting || !factorResolved || code.length < 6;
 
   const doing = action ?? t(keys.actionDefault);
-  const body =
-    factor === 'totp'
-      ? t(keys.bodyTotp, { action: doing })
-      : t(keys.bodyEmail, { email, action: doing });
+  let body = t(keys.bodyEmail, { email, action: doing });
+  if (factor === 'totp') body = t(keys.bodyTotp, { action: doing });
+  // Why the emailed code when the person has an app: it is under 3 days old (C1).
+  else if (requiredFactor === 'email')
+    body = t(keys.bodyEmailNewApp, { email, action: doing });
 
   return (
     <ResponsiveDialog
