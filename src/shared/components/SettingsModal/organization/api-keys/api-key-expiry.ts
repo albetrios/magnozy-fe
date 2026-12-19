@@ -23,3 +23,11 @@ export function expiryDays(choice: ExpiryChoice): number | null {
 export function oldestFirst<T extends { createdAt: string }>(rows: readonly T[]): T[] {
   return [...rows].sort((a, b) => a.createdAt.localeCompare(b.createdAt));
 }
+
+/**
+ * Whether a key's expiry has passed at `now` (epoch ms) — magnozy-be then refuses to rotate it
+ * (`api_key_expired`, Round 2 #22), so its row says "expired" and offers only Revoke.
+ */
+export function isApiKeyExpired(key: { expiresAt?: string }, now: number): boolean {
+  return key.expiresAt !== undefined && Date.parse(key.expiresAt) <= now;
+}

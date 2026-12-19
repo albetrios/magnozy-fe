@@ -71,7 +71,8 @@
       "disposableEmail": "Usa una dirección de correo permanente: no se aceptan las desechables.",
       "alreadyInvited": "Esta persona ya tiene una invitación pendiente. Reenvíala desde la lista de miembros.",
       "invalidInviteEmail": "Introduce una dirección de correo válida y permanente.",
-      "organizationReadOnly": "Solo lectura: el plan de este espacio de trabajo no está activo. Elige un plan para hacer cambios."
+      "organizationReadOnly": "Solo lectura: el plan de este espacio de trabajo no está activo. Elige un plan para hacer cambios.",
+      "apiKeyExpired": "Esta clave API ha caducado. Crea una clave nueva en su lugar."
     }
   },
   "frontend": {

@@ -71,7 +71,8 @@
       "disposableEmail": "Usa un indirizzo email permanente: quelli usa e getta non sono accettati.",
       "alreadyInvited": "Questa persona ha già un invito in sospeso. Invialo di nuovo dall'elenco dei membri.",
       "invalidInviteEmail": "Inserisci un indirizzo email valido e permanente.",
-      "organizationReadOnly": "Sola lettura: il piano di questo spazio di lavoro non è attivo. Scegli un piano per apportare modifiche."
+      "organizationReadOnly": "Sola lettura: il piano di questo spazio di lavoro non è attivo. Scegli un piano per apportare modifiche.",
+      "apiKeyExpired": "Questa chiave API è scaduta. Crea invece una nuova chiave."
     }
   },
   "frontend": {

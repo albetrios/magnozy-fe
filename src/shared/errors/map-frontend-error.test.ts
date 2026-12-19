@@ -147,6 +147,7 @@ describe('mapFrontendError', () => {
       'Your plan has no free seat. Add a seat in Settings › Billing, then invite again.',
     ],
     [409, 'membership_already_exists', 'This person is already in the workspace.'],
+    [409, 'api_key_expired', 'This key has expired. Create a new key instead.'],
     [
       409,
       'organization_slug_exists',

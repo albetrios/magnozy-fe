@@ -134,6 +134,7 @@ export const ERRORS_KEYS = {
       alreadyInvited: 'api.reasons.alreadyInvited',
       invalidInviteEmail: 'api.reasons.invalidInviteEmail',
       organizationReadOnly: 'api.reasons.organizationReadOnly',
+      apiKeyExpired: 'api.reasons.apiKeyExpired',
     },
   },
   frontend: {

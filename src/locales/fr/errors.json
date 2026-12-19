@@ -71,7 +71,8 @@
       "disposableEmail": "Utilisez une adresse e-mail permanente — les adresses jetables ne sont pas acceptées.",
       "alreadyInvited": "Cette personne a déjà une invitation en attente. Renvoyez-la depuis la liste des membres.",
       "invalidInviteEmail": "Saisissez une adresse e-mail valide et permanente.",
-      "organizationReadOnly": "Lecture seule — l’abonnement de cet espace de travail n’est pas actif. Choisissez un abonnement pour apporter des modifications."
+      "organizationReadOnly": "Lecture seule — l’abonnement de cet espace de travail n’est pas actif. Choisissez un abonnement pour apporter des modifications.",
+      "apiKeyExpired": "Cette clé API a expiré. Créez plutôt une nouvelle clé."
     }
   },
   "frontend": {

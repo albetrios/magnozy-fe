@@ -71,7 +71,8 @@
       "disposableEmail": "请使用长期有效的邮箱地址——不接受一次性邮箱。",
       "alreadyInvited": "此人已有待处理的邀请。请从成员列表重新发送。",
       "invalidInviteEmail": "请输入有效且长期使用的电子邮件地址。",
-      "organizationReadOnly": "只读——此工作区的方案未激活。请选择方案以进行更改。"
+      "organizationReadOnly": "只读——此工作区的方案未激活。请选择方案以进行更改。",
+      "apiKeyExpired": "此 API 密钥已过期。请改为创建新密钥。"
     }
   },
   "frontend": {

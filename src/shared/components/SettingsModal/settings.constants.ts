@@ -712,6 +712,8 @@ export const SETTINGS_KEYS = {
         rowSub: 'panels.integrations.page.rowSub',
         neverExpires: 'panels.integrations.page.neverExpires',
         expiresOn: 'panels.integrations.page.expiresOn',
+        expiredOn: 'panels.integrations.page.expiredOn',
+        expiredNote: 'panels.integrations.page.expiredNote',
         rotate: 'panels.integrations.page.rotate',
         rotateAria: 'panels.integrations.page.rotateAria',
         rotateTitle: 'panels.integrations.page.rotateTitle',

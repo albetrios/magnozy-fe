@@ -752,6 +752,7 @@ export async function revokeApiKey(keyId: string): Promise<{ id: string }> {
 /**
  * Rotate an API key (`POST …/api-keys/:id/rotate`, `api-key:manage` + a strong recent
  * step-up): a new secret, shown once; the old one stops at once; name, scopes and expiry stay.
+ * An expired key is refused (409 `api_key_expired`, Round 2 #22).
  */
 export async function rotateApiKey(keyId: string): Promise<ApiKeyWithSecret> {
   const res = await apiClient.post<unknown>(

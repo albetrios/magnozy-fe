@@ -62,6 +62,12 @@ const CODE_TO_AUTH_KEY: Record<string, string> = {
 export const ORGANIZATION_READ_ONLY_REASON = 'organization_read_only';
 
 /**
+ * magnozy-be's refusal to rotate an API key whose `expires_at` has passed (409, Round 2 #22): an
+ * expired key is replaced by a new one, never rotated back to life; it stays listed and revocable.
+ */
+export const API_KEY_EXPIRED_REASON = 'api_key_expired';
+
+/**
  * magnozy-be `error.reason` codes said in our own words (the `errors` namespace) instead of the
  * server's English `detail`.
  */
@@ -80,6 +86,8 @@ const REASON_TO_ERRORS_KEY: Record<string, string> = {
   // An organization write refused because the organization's plan is not active (403). Any other 403 keeps
   // the server's detail or the generic permission message.
   [ORGANIZATION_READ_ONLY_REASON]: ERRORS_KEYS.api.reasons.organizationReadOnly,
+  // An expired API key is replaced, never rotated (409, Round 2 #22).
+  [API_KEY_EXPIRED_REASON]: ERRORS_KEYS.api.reasons.apiKeyExpired,
 };
 
 /**

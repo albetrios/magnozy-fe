@@ -71,7 +71,8 @@
       "disposableEmail": "영구적인 이메일 주소를 사용하세요. 일회용 주소는 허용되지 않습니다.",
       "alreadyInvited": "이 사람에게 이미 대기 중인 초대가 있습니다. 멤버 목록에서 다시 보내세요.",
       "invalidInviteEmail": "유효한 영구 이메일 주소를 입력하세요.",
-      "organizationReadOnly": "읽기 전용 — 이 워크스페이스의 요금제가 활성 상태가 아닙니다. 변경하려면 요금제를 선택하세요."
+      "organizationReadOnly": "읽기 전용 — 이 워크스페이스의 요금제가 활성 상태가 아닙니다. 변경하려면 요금제를 선택하세요.",
+      "apiKeyExpired": "이 API 키는 만료되었습니다. 대신 새 키를 만드세요."
     }
   },
   "frontend": {

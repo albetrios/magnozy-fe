@@ -8,6 +8,7 @@ import {
   SETTINGS_KEYS,
   SETTINGS_NS,
 } from '@/shared/components/SettingsModal/settings.constants.ts';
+import { HttpError } from '@/shared/errors/HttpError.ts';
 import { useAuthStore } from '@/shared/store/useAuthStore/index.ts';
 import { useOrganizationStore } from '@/shared/store/useOrganizationStore/index.ts';
 import { renderWithProviders } from '@/tests/utils/renderWithProviders.tsx';
@@ -25,6 +26,7 @@ const {
   rotateMutateAsync,
   copyMock,
   notifySuccessMock,
+  notifyErrorMock,
 } = vi.hoisted(() => ({
   useApiKeysMock: vi.fn(),
   createMutateAsync: vi.fn(),
@@ -32,6 +34,7 @@ const {
   rotateMutateAsync: vi.fn(),
   copyMock: vi.fn(),
   notifySuccessMock: vi.fn(),
+  notifyErrorMock: vi.fn(),
 }));
 
 vi.mock('@/shared/hooks/useApiKeys/index.ts', () => ({
@@ -49,7 +52,7 @@ vi.mock('@/shared/hooks/useAssignablePermissions/index.ts', () => ({
 }));
 vi.mock('@/lib/sensitive-clipboard.ts', () => ({ copySensitiveText: copyMock }));
 vi.mock('@/shared/notify/index.ts', () => ({
-  notify: { success: notifySuccessMock, error: vi.fn(), info: vi.fn() },
+  notify: { success: notifySuccessMock, error: notifyErrorMock, info: vi.fn() },
 }));
 
 import { ApiKeysSections } from './ApiKeysSections.tsx';
@@ -196,5 +199,56 @@ describe('ApiKeysSections', () => {
     await waitFor(() =>
       expect(screen.queryByTestId('apikey-revoke-confirm')).not.toBeInTheDocument(),
     );
+  });
+  describe('an expired key (Round 2 #22, C3)', () => {
+    const EXPIRED = {
+      ...KEY,
+      id: 'key_old',
+      name: 'Old key',
+      expiresAt: '2020-01-01T00:00:00.000Z',
+    };
+    const LIVE = { ...KEY, expiresAt: '2999-01-01T00:00:00.000Z' };
+
+    it('says it expired and offers only Revoke', async () => {
+      useApiKeysMock.mockReturnValue(keysResult({ rows: [LIVE, EXPIRED] }));
+      await renderSections();
+      const [live, expired] = screen.getAllByTestId('apikey-row');
+      expect(expired).toHaveTextContent(/expired Jan 1, 2020|expired 1 Jan 2020/);
+      expect(screen.queryByTestId('apikey-rotate-key_old')).not.toBeInTheDocument();
+      expect(screen.getByTestId('apikey-revoke-key_old')).toBeInTheDocument();
+      expect(live).toHaveTextContent('expires');
+      expect(screen.getByTestId('apikey-rotate-key_1')).toBeInTheDocument();
+      expect(screen.getByTestId('apikeys-expired-note')).toHaveTextContent(
+        copy(K.expiredNote),
+      );
+    });
+
+    it("shows the server's line and reads the list again when a rotate is refused as expired", async () => {
+      const user = userEvent.setup();
+      const refetch = vi.fn();
+      useApiKeysMock.mockReturnValue(keysResult({ rows: [LIVE], refetch }));
+      rotateMutateAsync.mockRejectedValue(
+        new HttpError('Conflict', 409, '/rotate', 'POST', {
+          error: {
+            code: 'conflict',
+            reason: 'api_key_expired',
+            detail: 'This key has expired. Create a new key instead.',
+          },
+        }),
+      );
+      await renderSections();
+      expect(screen.queryByTestId('apikeys-expired-note')).not.toBeInTheDocument();
+      await user.click(screen.getByTestId('apikey-rotate-key_1'));
+      await user.click(await screen.findByTestId('apikey-rotate-confirm-confirm'));
+      await waitFor(() =>
+        expect(notifyErrorMock).toHaveBeenCalledWith(
+          'This key has expired. Create a new key instead.',
+        ),
+      );
+      expect(refetch).toHaveBeenCalled();
+      await waitFor(() =>
+        expect(screen.queryByTestId('apikey-rotate-confirm')).not.toBeInTheDocument(),
+      );
+    });
   });
 });

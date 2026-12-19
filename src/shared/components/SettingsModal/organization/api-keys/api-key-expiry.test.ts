@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { expiryDays, oldestFirst } from './api-key-expiry.ts';
+import { expiryDays, isApiKeyExpired, oldestFirst } from './api-key-expiry.ts';
 
 describe('api-key-expiry', () => {
   it('maps chips to days', () => {
@@ -16,5 +16,13 @@ describe('api-key-expiry', () => {
       '2026-11-01',
       '2026-12-02',
     ]);
+  });
+
+  it('reads a key as expired once its expiry is reached, never one without (Round 2 #22)', () => {
+    const now = Date.parse('2026-12-19T12:00:00Z');
+    expect(isApiKeyExpired({ expiresAt: '2026-12-19T12:00:00Z' }, now)).toBe(true);
+    expect(isApiKeyExpired({ expiresAt: '2026-12-01T00:00:00Z' }, now)).toBe(true);
+    expect(isApiKeyExpired({ expiresAt: '2026-12-19T12:00:01Z' }, now)).toBe(false);
+    expect(isApiKeyExpired({}, now)).toBe(false);
   });
 });

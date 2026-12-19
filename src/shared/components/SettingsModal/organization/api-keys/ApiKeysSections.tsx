@@ -11,6 +11,7 @@ import {
   EXPIRY_CHOICES,
   type ExpiryChoice,
   expiryDays,
+  isApiKeyExpired,
   oldestFirst,
 } from '@/shared/components/SettingsModal/organization/api-keys/api-key-expiry.ts';
 import {
@@ -31,7 +32,11 @@ import {
 import { useStepUpGuard } from '@/shared/components/StepUpDialog/index.ts';
 import { Button } from '@/shared/components/ui/button.tsx';
 import { Input } from '@/shared/components/ui/input.tsx';
-import { mapFrontendError } from '@/shared/errors/map-frontend-error.ts';
+import { apiErrorReasonOf } from '@/shared/errors/HttpError.ts';
+import {
+  API_KEY_EXPIRED_REASON,
+  mapFrontendError,
+} from '@/shared/errors/map-frontend-error.ts';
 import {
   useApiKeys,
   useCreateApiKey,
@@ -41,6 +46,7 @@ import {
 import { useAssignablePermissions } from '@/shared/hooks/useAssignablePermissions/index.ts';
 import { useCan } from '@/shared/hooks/useCan/index.ts';
 import { useLocaleFormat } from '@/shared/hooks/useLocaleFormat/index.ts';
+import { useNow } from '@/shared/hooks/useNow/index.ts';
 import { Check, Key } from '@/shared/icons/index.ts';
 import { notify } from '@/shared/notify/index.ts';
 
@@ -174,6 +180,68 @@ function CreateKeySection({ onCreated }: { onCreated: (key: ApiKeyWithSecret) =>
   );
 }
 
+/**
+ * A key row's actions: Rotate and Revoke — an expired key only Revoke, since magnozy-be refuses
+ * to rotate it (C3, Round 2 #22).
+ */
+function KeyRowActions({
+  apiKey,
+  expired,
+  disabled,
+  onPick,
+}: {
+  apiKey: ApiKey;
+  expired: boolean;
+  disabled: boolean;
+  onPick: (kind: 'rotate' | 'revoke') => void;
+}) {
+  const { t } = useTranslation(SETTINGS_NS);
+  return (
+    <>
+      {expired ? null : (
+        <Button
+          variant="outline"
+          className={ACTION_CLASS}
+          aria-label={t(K.rotateAria, { name: apiKey.name })}
+          onClick={() => onPick('rotate')}
+          disabled={disabled}
+          data-testid={`apikey-rotate-${apiKey.id}`}
+        >
+          {t(K.rotate)}
+        </Button>
+      )}
+      <Button
+        variant="outline"
+        className={DANGER_ACTION_CLASS}
+        aria-label={t(K.revokeAria, { name: apiKey.name })}
+        onClick={() => onPick('revoke')}
+        data-testid={`apikey-revoke-${apiKey.id}`}
+      >
+        {t(K.revoke)}
+      </Button>
+    </>
+  );
+}
+
+/** The notes under the key list: what a key can do (or who may change keys), and why an expired key has no Rotate. */
+function KeysListNotes({
+  canManage,
+  anyExpired,
+}: {
+  canManage: boolean;
+  anyExpired: boolean;
+}) {
+  const { t } = useTranslation(SETTINGS_NS);
+  return (
+    <>
+      <SettingsNote>{canManage ? t(K.roleNote) : t(K.readOnly)}</SettingsNote>
+      {canManage && anyExpired ? (
+        <SettingsNote data-testid="apikeys-expired-note">{t(K.expiredNote)}</SettingsNote>
+      ) : null}
+    </>
+  );
+}
+
 function KeysListSection({
   canManage,
   onRotated,
@@ -190,8 +258,16 @@ function KeysListSection({
   const [dialog, setDialog] = useState<{ kind: 'rotate' | 'revoke'; key: ApiKey } | null>(
     null,
   );
+  const now = useNow().getTime();
   const rows = oldestFirst(keys.rows);
   const day = (iso: string) => formatDate(iso, { dateStyle: 'medium' });
+  const expiry = (key: ApiKey) => {
+    if (!key.expiresAt) return t(K.neverExpires);
+    const date = day(key.expiresAt);
+    return isApiKeyExpired(key, now)
+      ? t(K.expiredOn, { date })
+      : t(K.expiresOn, { date });
+  };
 
   const runRotate = async () => {
     if (dialog?.kind !== 'rotate') return;
@@ -204,7 +280,14 @@ function KeysListSection({
       },
       {
         allowEmailCode: false,
-        onError: reportError,
+        onError: (error) => {
+          reportError(error);
+          // Expired since the list was read (C3): the server's line, then the list again.
+          if (apiErrorReasonOf(error) === API_KEY_EXPIRED_REASON) {
+            setDialog(null);
+            void keys.refetch();
+          }
+        },
         stepUpAction: t(SETTINGS_KEYS.security.stepUp.actions.rotateKey),
       },
     );
@@ -245,35 +328,18 @@ function KeysListSection({
                   {t(K.rowSub, {
                     prefix: key.prefix,
                     added: day(key.createdAt),
-                    expiry: key.expiresAt
-                      ? t(K.expiresOn, { date: day(key.expiresAt) })
-                      : t(K.neverExpires),
+                    expiry: expiry(key),
                   })}
                 </span>
               }
               actions={
                 canManage ? (
-                  <>
-                    <Button
-                      variant="outline"
-                      className={ACTION_CLASS}
-                      aria-label={t(K.rotateAria, { name: key.name })}
-                      onClick={() => setDialog({ kind: 'rotate', key })}
-                      disabled={isSteppingUp}
-                      data-testid={`apikey-rotate-${key.id}`}
-                    >
-                      {t(K.rotate)}
-                    </Button>
-                    <Button
-                      variant="outline"
-                      className={DANGER_ACTION_CLASS}
-                      aria-label={t(K.revokeAria, { name: key.name })}
-                      onClick={() => setDialog({ kind: 'revoke', key })}
-                      data-testid={`apikey-revoke-${key.id}`}
-                    >
-                      {t(K.revoke)}
-                    </Button>
-                  </>
+                  <KeyRowActions
+                    apiKey={key}
+                    expired={isApiKeyExpired(key, now)}
+                    disabled={isSteppingUp}
+                    onPick={(kind) => setDialog({ kind, key })}
+                  />
                 ) : null
               }
             />
@@ -286,7 +352,10 @@ function KeysListSection({
         testId="apikeys-load-more"
         className="mt-3"
       />
-      <SettingsNote>{canManage ? t(K.roleNote) : t(K.readOnly)}</SettingsNote>
+      <KeysListNotes
+        canManage={canManage}
+        anyExpired={rows.some((key) => isApiKeyExpired(key, now))}
+      />
       <SettingsConfirm
         open={dialog?.kind === 'rotate'}
         onOpenChange={(open) => !open && setDialog(null)}

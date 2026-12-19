@@ -71,7 +71,8 @@
       "disposableEmail": "Use um endereço de e-mail permanente — endereços descartáveis não são aceitos.",
       "alreadyInvited": "Esta pessoa já tem um convite pendente. Reenvie-o pela lista de membros.",
       "invalidInviteEmail": "Insira um endereço de e-mail válido e permanente.",
-      "organizationReadOnly": "Somente leitura — o plano deste espaço de trabalho não está ativo. Escolha um plano para fazer alterações."
+      "organizationReadOnly": "Somente leitura — o plano deste espaço de trabalho não está ativo. Escolha um plano para fazer alterações.",
+      "apiKeyExpired": "Esta chave de API expirou. Crie uma nova chave em vez disso."
     }
   },
   "frontend": {

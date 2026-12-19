@@ -657,6 +657,8 @@
         "rowSub": "{{prefix}}… · added {{added}} · {{expiry}}",
         "neverExpires": "never expires",
         "expiresOn": "expires {{date}}",
+        "expiredOn": "expired {{date}}",
+        "expiredNote": "An expired key can't be rotated. Create a new key, then revoke the old one.",
         "rotate": "Rotate",
         "rotateAria": "Rotate {{name}}",
         "rotateTitle": "Rotate {{name}}?",
