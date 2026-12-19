@@ -1,5 +1,7 @@
 import { describe, expect, it } from 'vitest';
 
+import { HttpError } from '@/shared/errors/HttpError.ts';
+
 import {
   blankValues,
   canSaveDraft,
@@ -7,6 +9,9 @@ import {
   editorErrors,
   type EditorMessage,
   isLinkValid,
+  isMessageTooLong,
+  MESSAGE_TEXT_MAX_BYTES,
+  messageCardErrorsOf,
   missingParts,
   savedPictureUploadId,
   sendPlanOf,
@@ -136,6 +141,93 @@ describe('broadcast-editor-model', () => {
       const errors = editorErrors(values, NOW);
       expect(errors.message).toBe('tooMany');
       expect(canSaveDraft(errors)).toBe(false);
+    });
+  });
+
+  describe('message length (Round 2 #1)', () => {
+    const card = (overrides: Partial<EditorMessage> = {}): EditorMessage => ({
+      text: 'Hi',
+      buttons: [],
+      waitMinutes: 0,
+      original: null,
+      ...overrides,
+    });
+    // 'ક' is one Gujarati letter, three UTF-8 bytes.
+    const gujarati = (letters: number) => 'ક'.repeat(letters);
+    const link = { title: 'Shop', url: 'https://example.com' };
+
+    it('counts text without buttons in UTF-8 bytes, as the server does', () => {
+      expect(isMessageTooLong(card({ text: gujarati(419) }))).toBe(true);
+      expect(isMessageTooLong(card({ text: gujarati(333) }))).toBe(false);
+      expect(isMessageTooLong(card({ text: 'a'.repeat(MESSAGE_TEXT_MAX_BYTES) }))).toBe(
+        false,
+      );
+      expect(
+        isMessageTooLong(card({ text: 'a'.repeat(MESSAGE_TEXT_MAX_BYTES + 1) })),
+      ).toBe(true);
+    });
+
+    it('counts text with link buttons in characters against 640', () => {
+      expect(isMessageTooLong(card({ text: gujarati(640), buttons: [link] }))).toBe(
+        false,
+      );
+      expect(isMessageTooLong(card({ text: 'a'.repeat(641), buttons: [link] }))).toBe(
+        true,
+      );
+      // An empty button row is not sent, so the byte rule applies.
+      expect(
+        isMessageTooLong(
+          card({ text: gujarati(419), buttons: [{ title: '', url: '' }] }),
+        ),
+      ).toBe(true);
+    });
+
+    it('never checks a kept message of another kind', () => {
+      const original = { kind: 'image' as const, wait_minutes: 0, upload_id: 'upl_1' };
+      expect(isMessageTooLong(card({ text: gujarati(419), original }))).toBe(false);
+    });
+
+    it('blocks the draft and names the messages part', () => {
+      const values = {
+        ...blankValues(),
+        name: 'A',
+        messages: [card({ text: gujarati(419) })],
+      };
+      const errors = editorErrors(values, NOW);
+      expect(errors.messageLength).toBe('tooLong');
+      expect(canSaveDraft(errors)).toBe(false);
+      expect(missingParts(errors)).toEqual(['message']);
+    });
+
+    it("puts the server's refusal under the card that holds the stored message", () => {
+      const picture = {
+        url: 'blob:hero',
+        name: 'hero.png',
+        file: null,
+        uploadId: 'upl_1',
+      };
+      const values = {
+        messages: [card({ text: 'Hi', image: picture }), card({ text: 'Long' })],
+      };
+      const refusal = (field: string, status = 400) =>
+        new HttpError('Bad Request', status, '/broadcasts', 'POST', {
+          error: { errors: [{ field, message: 'Write a shorter text.' }] },
+        });
+      // Card 1 is stored messages 0 (picture) and 1 (text); card 2 is stored message 2.
+      expect(messageCardErrorsOf(refusal('body.messages.1.text'), values)).toEqual(
+        new Map([[0, 'Write a shorter text.']]),
+      );
+      expect(messageCardErrorsOf(refusal('body.messages.2.text'), values)).toEqual(
+        new Map([[1, 'Write a shorter text.']]),
+      );
+      expect(messageCardErrorsOf(refusal('messages/2/text'), values)).toEqual(
+        new Map([[1, 'Write a shorter text.']]),
+      );
+      expect(messageCardErrorsOf(refusal('body.name'), values).size).toBe(0);
+      expect(messageCardErrorsOf(refusal('body.messages.2.text', 409), values).size).toBe(
+        0,
+      );
+      expect(messageCardErrorsOf(new Error('offline'), values).size).toBe(0);
     });
   });
 

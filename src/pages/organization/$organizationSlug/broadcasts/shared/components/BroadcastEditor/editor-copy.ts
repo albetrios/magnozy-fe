@@ -12,6 +12,7 @@ export function errorMessages(t: TFunction, errors: EditorErrors): string[] {
   if (errors.name) messages.push(t(KEYS.errors.name));
   if (errors.audience) messages.push(t(KEYS.errors[errors.audience]));
   if (errors.message) messages.push(t(KEYS.errors[errors.message]));
+  if (errors.messageLength) messages.push(t(KEYS.errors.tooLong));
   if (errors.link) messages.push(t(KEYS.errors.link));
   if (errors.when) messages.push(t(KEYS.errors[errors.when]));
   return messages;

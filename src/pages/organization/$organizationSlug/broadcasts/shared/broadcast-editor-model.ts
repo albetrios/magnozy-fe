@@ -1,3 +1,7 @@
+import { utf8ByteLength } from '@/lib/utf8-byte-length.ts';
+import { isHttpError } from '@/shared/errors/HttpError.ts';
+import { readValidationEntries } from '@/shared/errors/map-validation-errors.ts';
+
 import { audienceOf, tagsTree, WHOLE_AUDIENCE } from './broadcast-status.ts';
 import type { BroadcastDraft, SendPlan } from './broadcasts-api.ts';
 import {
@@ -27,8 +31,15 @@ export const OPEN_WAIT_DAYS = [1, 2, 3, 4, 5, 6, 7] as const;
 /** The most link buttons one text message carries (Instagram's button template). */
 export const LINKS_MAX = 3;
 
-/** The longest text message Instagram sends. */
-export const MESSAGE_MAX_CHARACTERS = 1000;
+/**
+ * The longest text message without link buttons, in UTF-8 bytes — magnozy-be's unit
+ * (`automation.validator.ts`): a Latin letter is one, a Gujarati or Hindi letter three. Also
+ * the text box's `maxLength` in characters, which never blocks what the server takes.
+ */
+export const MESSAGE_TEXT_MAX_BYTES = 1000;
+
+/** The longest text of a message with link buttons, in characters (Instagram's button template). */
+export const MESSAGE_BUTTONS_TEXT_MAX_CHARACTERS = 640;
 
 /** The furthest ahead a send may be scheduled (BC10). */
 const SCHEDULE_MAX_DAYS = 30;
@@ -169,9 +180,7 @@ function messagesOf(message: EditorMessage, index: number): BroadcastMessage[] {
   if (uploadId) out.push({ kind: 'image', wait_minutes: wait, upload_id: uploadId });
   const text = message.text.trim();
   if (text === '') return out;
-  const buttons = message.buttons.filter(
-    (button) => button.title.trim() || button.url.trim(),
-  );
+  const buttons = sentButtons(message);
   out.push({
     kind: 'text',
     wait_minutes: out.length > 0 ? 0 : wait,
@@ -186,6 +195,24 @@ function messagesOf(message: EditorMessage, index: number): BroadcastMessage[] {
       : {}),
   });
   return out;
+}
+
+/** The link buttons a card sends — a button with neither text nor address is left out. */
+const sentButtons = (message: EditorMessage) =>
+  message.buttons.filter((button) => button.title.trim() || button.url.trim());
+
+/**
+ * Whether a card's text is longer than magnozy-be takes, in its two units (as the automation
+ * builder counts): with link buttons, characters against 640; without, UTF-8 bytes against
+ * 1,000 — a Gujarati text of 419 letters ran to 1,139 bytes (Round 2 #1). A kept message is
+ * never checked.
+ */
+export function isMessageTooLong(message: EditorMessage): boolean {
+  if (message.original) return false;
+  const text = message.text.trim();
+  return sentButtons(message).length > 0
+    ? text.length > MESSAGE_BUTTONS_TEXT_MAX_CHARACTERS
+    : utf8ByteLength(text) > MESSAGE_TEXT_MAX_BYTES;
 }
 
 /** How many messages magnozy-be would store — a card with a picture and text is two. */
@@ -261,6 +288,8 @@ export interface EditorErrors {
   audience?: 'tags' | 'segment';
   /** No first message, or more messages than a broadcast holds (a picture counts as one). */
   message?: 'message' | 'tooMany';
+  /** A message's text is longer than magnozy-be takes ({@link isMessageTooLong}). */
+  messageLength?: 'tooLong';
   link?: 'link';
   when?: 'when' | 'past' | 'tooFar';
 }
@@ -288,6 +317,7 @@ export function editorErrors(values: EditorValues, now: number): EditorErrors {
   } else if (storedMessageCount(values) > BROADCAST_MESSAGES_MAX) {
     errors.message = 'tooMany';
   }
+  if (values.messages.some(isMessageTooLong)) errors.messageLength = 'tooLong';
   const links = values.messages.flatMap((message) =>
     message.buttons.filter((button) => button.title.trim() || button.url.trim()),
   );
@@ -297,10 +327,16 @@ export function editorErrors(values: EditorValues, now: number): EditorErrors {
   return errors;
 }
 
-/** Whether the errors leave a draft savable (a name, links that are whole, at most 3 messages). */
+/**
+ * Whether the errors leave a draft savable: a name, links that are whole, at most 3 messages,
+ * none too long — what magnozy-be refuses on a draft too.
+ */
 export function canSaveDraft(errors: EditorErrors): boolean {
   return (
-    errors.name === undefined && errors.link === undefined && errors.message !== 'tooMany'
+    errors.name === undefined &&
+    errors.link === undefined &&
+    errors.message !== 'tooMany' &&
+    errors.messageLength === undefined
   );
 }
 
@@ -311,7 +347,41 @@ export function missingParts(
   const parts: ('name' | 'audience' | 'message' | 'when')[] = [];
   if (errors.name) parts.push('name');
   if (errors.audience) parts.push('audience');
-  if (errors.message || errors.link) parts.push('message');
+  if (errors.message || errors.messageLength || errors.link) parts.push('message');
   if (errors.when) parts.push('when');
   return parts;
+}
+
+/** A validation field naming a stored message: `body.messages.2.text`, `body.messages/2/text`. */
+const STORED_MESSAGE_FIELD = /^(?:body\.)?messages[./](\d+)(?:[./]|$)/;
+
+/** The card (its place in `values.messages`) that holds stored message `stored`, or `null`. */
+function cardOfStoredMessage(values: Pick<EditorValues, 'messages'>, stored: number) {
+  let count = 0;
+  for (const [index, message] of values.messages.entries()) {
+    if (!hasContent(message)) continue;
+    count += storedMessageCount({ messages: [message] });
+    if (stored < count) return index;
+  }
+  return null;
+}
+
+/**
+ * magnozy-be's refusal of a save, per card: a `400` whose `errors[]` names
+ * `body.messages.N.…` puts the server's line under the card that holds stored message N (a
+ * card with a picture and text is two stored messages). Empty for any other error.
+ */
+export function messageCardErrorsOf(
+  error: unknown,
+  values: Pick<EditorValues, 'messages'>,
+): Map<number, string> {
+  const byCard = new Map<number, string>();
+  if (!isHttpError(error) || error.status !== 400) return byCard;
+  for (const { field, message } of readValidationEntries(error.data)) {
+    const stored = STORED_MESSAGE_FIELD.exec(field)?.[1];
+    if (stored === undefined) continue;
+    const card = cardOfStoredMessage(values, Number(stored));
+    if (card !== null && !byCard.has(card)) byCard.set(card, message);
+  }
+  return byCard;
 }

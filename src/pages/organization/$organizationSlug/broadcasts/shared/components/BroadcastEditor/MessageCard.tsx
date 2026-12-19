@@ -1,4 +1,4 @@
-import { useRef, useState } from 'react';
+import { useId, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
 import { cn } from '@/lib/utils.ts';
@@ -25,8 +25,9 @@ import {
 } from '../../../broadcasts.constants.ts';
 import {
   type EditorMessage,
+  isMessageTooLong,
   LINKS_MAX,
-  MESSAGE_MAX_CHARACTERS,
+  MESSAGE_TEXT_MAX_BYTES,
   MESSAGE_WAITS,
   savedPictureUploadId,
 } from '../../broadcast-editor-model.ts';
@@ -327,8 +328,56 @@ function SavedOriginal({ original }: { original: BroadcastMessage }) {
 }
 
 /**
+ * A card's text box and, under it, why it cannot be saved: "Too long — shorten it to save"
+ * past magnozy-be's length, else the server's own line from the last refused save.
+ */
+function MessageText({
+  message,
+  index,
+  serverError,
+  onChange,
+}: {
+  message: EditorMessage;
+  index: number;
+  serverError: string | null;
+  onChange: (next: EditorMessage) => void;
+}) {
+  const { t } = useTranslation(BROADCASTS_NS);
+  const errorId = useId();
+  const error = isMessageTooLong(message) ? t(KEYS.tooLong) : serverError;
+  return (
+    <>
+      <Textarea
+        value={message.text}
+        onChange={(event) => onChange({ ...message, text: event.target.value })}
+        placeholder={t(KEYS.placeholder)}
+        aria-label={t(KEYS.label, { number: index + 1 })}
+        aria-invalid={error ? true : undefined}
+        aria-describedby={error ? errorId : undefined}
+        maxLength={MESSAGE_TEXT_MAX_BYTES}
+        rows={4}
+        data-testid={editorMessageTestId('text', index)}
+        // A flat writing area inside the card; the card shows the focus.
+        className="min-h-24 resize-y rounded-xl border-0 bg-transparent px-1 shadow-none"
+      />
+      {error ? (
+        <p
+          id={errorId}
+          data-testid={editorMessageTestId('error', index)}
+          className="text-destructive px-1 text-xs font-medium"
+        >
+          {error}
+        </p>
+      ) : null}
+    </>
+  );
+}
+
+/**
  * One text message (broadcast-editor.md › Step 2): its wait after the one
- * before (messages 2–3), the text (Instagram's 1,000 characters), its link
+ * before (messages 2–3), the text (1,000 UTF-8 bytes, 640 characters with link buttons —
+ * "Too long — shorten it to save" past them, and magnozy-be's own line when it refused the
+ * save), its link
  * buttons (https only) and remove. A message of another kind the broadcast
  * already holds shows read-only and is kept as it is.
  */
@@ -337,6 +386,7 @@ export function MessageCard({
   index,
   aiContext,
   canRemove,
+  serverError = null,
   onChange,
   onRemove,
 }: {
@@ -344,6 +394,8 @@ export function MessageCard({
   index: number;
   aiContext: MessageAiContext;
   canRemove: boolean;
+  /** magnozy-be's refusal of this message on the last save, until the card changes. */
+  serverError?: string | null;
   onChange: (next: EditorMessage) => void;
   onRemove: () => void;
 }) {
@@ -437,16 +489,11 @@ export function MessageCard({
               </Button>
             </div>
           ) : null}
-          <Textarea
-            value={message.text}
-            onChange={(event) => onChange({ ...message, text: event.target.value })}
-            placeholder={t(KEYS.placeholder)}
-            aria-label={t(KEYS.label, { number })}
-            maxLength={MESSAGE_MAX_CHARACTERS}
-            rows={4}
-            data-testid={editorMessageTestId('text', index)}
-            // A flat writing area inside the card; the card shows the focus.
-            className="min-h-24 resize-y rounded-xl border-0 bg-transparent px-1 shadow-none"
+          <MessageText
+            message={message}
+            index={index}
+            serverError={serverError}
+            onChange={onChange}
           />
           {message.buttons.map((button, at) => (
             <LinkRow

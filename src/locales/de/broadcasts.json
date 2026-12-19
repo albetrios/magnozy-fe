@@ -144,6 +144,7 @@
       "label": "Message {{number}}",
       "text": "Text",
       "placeholder": "Write the DM people receive. Keep it warm, and say what happens next.",
+      "tooLong": "Too long — shorten it to save.",
       "remove": "Remove message {{number}}",
       "wait": "Wait before it",
       "waits": {
@@ -336,6 +337,7 @@
       "segment": "Pick a segment, or send to your whole audience.",
       "message": "Write the first message.",
       "tooMany": "A broadcast holds 3 messages, and a picture counts as one. Remove a message or a picture.",
+      "tooLong": "A message is too long. Shorten it to save.",
       "link": "Each link button needs text and a full https:// web address.",
       "when": "Pick a date and a time.",
       "past": "Pick a time in the future.",

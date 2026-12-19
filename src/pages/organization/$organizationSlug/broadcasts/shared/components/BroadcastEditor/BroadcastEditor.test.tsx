@@ -1,6 +1,7 @@
 import { act, fireEvent, screen } from '@testing-library/react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
+import { HttpError } from '@/shared/errors/HttpError.ts';
 import type * as NotifyModule from '@/shared/notify/index.ts';
 import { useOrganizationStore } from '@/shared/store/useOrganizationStore/index.ts';
 import { renderWithProviders } from '@/tests/utils/renderWithProviders.tsx';
@@ -97,6 +98,65 @@ describe('BroadcastEditor', () => {
     renderEditor();
     fireEvent.click(await screen.findByTestId('broadcast-editor-audience-tags'));
     expect(await screen.findByTestId('broadcast-editor-tag-vip')).toBeInTheDocument();
+  });
+
+  describe('a message too long for the server (Round 2 #1)', () => {
+    // 419 Gujarati letters: under 1,000 characters, 1,257 UTF-8 bytes.
+    const longGujarati = 'ક'.repeat(419);
+
+    async function fillNamedDraft(text: string) {
+      fireEvent.change(await screen.findByTestId('broadcast-editor-name'), {
+        target: { value: 'Spring' },
+      });
+      fireEvent.change(screen.getByTestId('broadcast-editor-message-text-0'), {
+        target: { value: text },
+      });
+    }
+
+    it('says so under the card and keeps the draft from saving', async () => {
+      toast.error.mockClear();
+      renderEditor();
+      await fillNamedDraft(longGujarati);
+      expect(screen.getByTestId('broadcast-editor-message-error-0')).toHaveTextContent(
+        'Too long — shorten it to save.',
+      );
+      expect(screen.getByTestId('broadcast-editor-message-text-0')).toHaveAttribute(
+        'aria-invalid',
+        'true',
+      );
+      fireEvent.click(screen.getByTestId('broadcast-editor-save-draft'));
+      expect(api.createBroadcast).not.toHaveBeenCalled();
+      expect(toast.error).toHaveBeenCalledWith(
+        'A message is too long. Shorten it to save.',
+      );
+    });
+
+    it("shows the server's refusal under the card it names, until the card changes", async () => {
+      api.createBroadcast.mockRejectedValueOnce(
+        new HttpError('Bad Request', 400, '/broadcasts', 'POST', {
+          error: {
+            errors: [
+              {
+                field: 'body.messages.0.text',
+                message: 'Write a text of the allowed length.',
+              },
+            ],
+          },
+        }),
+      );
+      renderEditor();
+      await fillNamedDraft('Hello');
+      await act(async () => {
+        fireEvent.click(screen.getByTestId('broadcast-editor-save-draft'));
+      });
+      expect(
+        await screen.findByTestId('broadcast-editor-message-error-0'),
+      ).toHaveTextContent('Write a text of the allowed length.');
+      fireEvent.change(screen.getByTestId('broadcast-editor-message-text-0'), {
+        target: { value: 'Hello again' },
+      });
+      expect(screen.queryByTestId('broadcast-editor-message-error-0')).toBeNull();
+    });
   });
 
   it('holds at most 3 messages', async () => {
