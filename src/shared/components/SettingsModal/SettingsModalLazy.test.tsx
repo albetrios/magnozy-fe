@@ -1,13 +1,15 @@
 import { render, screen, waitFor } from '@testing-library/react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
+import type * as SettingsReturn from './settings-return.ts';
+
 // Stub the heavy modal: this suite tests the lazy SHELL (hash gating + chunk
 // mounting), not the panels — SettingsModal.test.tsx covers those.
 const { transport, reportErrorMock } = vi.hoisted(() => ({
   transport: { failuresLeft: 1, throwOnRender: false },
   reportErrorMock: vi.fn(),
 }));
-vi.mock('./SettingsModal.tsx', async () => {
+vi.mock('./settings-surface.ts', async () => {
   if (transport.failuresLeft > 0) {
     transport.failuresLeft -= 1;
     throw new Error('Settings chunk unavailable');
@@ -17,6 +19,10 @@ vi.mock('./SettingsModal.tsx', async () => {
       if (transport.throwOnRender) throw new Error('Settings render failed');
       return <div data-testid="settings-modal-stub" />;
     },
+    // The real Back record: the warm-up starts it on the router's history.
+    trackSettingsReturn: (
+      await vi.importActual<typeof SettingsReturn>('./settings-return.ts')
+    ).trackSettingsReturn,
   };
 });
 vi.mock('@/shared/errors/errorHandler.ts', () => ({ reportError: reportErrorMock }));

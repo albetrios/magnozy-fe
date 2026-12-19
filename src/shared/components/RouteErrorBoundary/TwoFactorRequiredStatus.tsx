@@ -32,7 +32,8 @@ import { useMfaStatus } from '@/shared/hooks/useMfa/index.ts';
  * - Until the 2FA read answers (or when it fails) the set-up path shows: it is the common case and
  *   never strands anyone, since Settings → Security says what is on.
  * - The no-access mood (it is a 403, "let me in") in this screen's own words, which live in the
- *   `settings` namespace: the caller loads it with this chunk, off the first paint.
+ *   `settings` namespace: `loadTwoFactorRequiredScreen` loads it with this chunk, off the first
+ *   paint.
  */
 export function TwoFactorRequiredStatus({ onRetry }: Readonly<{ onRetry: () => void }>) {
   const { t } = useTranslation(SETTINGS_NS);

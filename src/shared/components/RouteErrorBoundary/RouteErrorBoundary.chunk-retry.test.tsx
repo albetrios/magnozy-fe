@@ -1,16 +1,16 @@
 import userEvent from '@testing-library/user-event';
+import { useState } from 'react';
+import { ErrorBoundary } from 'react-error-boundary';
 import { describe, expect, it, vi } from 'vitest';
 
 import type * as LoadNamespace from '@/lib/i18n/load-namespace.ts';
 import { I18N_NAMESPACES } from '@/lib/i18n/namespaces.ts';
-import type * as ErrorHandler from '@/shared/errors/errorHandler.ts';
 import { HttpError } from '@/shared/errors/HttpError.ts';
 import { renderWithProviders } from '@/tests/utils/renderWithProviders.tsx';
 
 import { RouteErrorBoundary } from './RouteErrorBoundary.tsx';
 
-const { reportErrorMock, failNextSettingsLoad } = vi.hoisted(() => ({
-  reportErrorMock: vi.fn(),
+const { failNextSettingsLoad } = vi.hoisted(() => ({
   failNextSettingsLoad: { current: false },
 }));
 
@@ -29,45 +29,54 @@ vi.mock('@/lib/i18n/load-namespace.ts', async (importOriginal) => {
     },
   };
 });
-vi.mock('@/shared/errors/errorHandler.ts', async (importOriginal) => ({
-  ...(await importOriginal<typeof ErrorHandler>()),
-  reportError: reportErrorMock,
-}));
 vi.mock('@/shared/api/mfa-api.ts', async (importOriginal) => ({
   ...(await importOriginal<Record<string, unknown>>()),
   getMfaStatus: () => Promise.resolve(false),
 }));
 
-describe('RouteErrorBoundary — the 2FA screen fails to load (#28)', () => {
-  it('shows the error mood, and its Reload fetches the screen again', async () => {
-    failNextSettingsLoad.current = true;
-    const reset = vi.fn();
-    const user = userEvent.setup();
-    const forbidden = new HttpError('Forbidden', 403, '/api/v1/x', 'POST', {
-      error: { reason: 'mfa_required' },
-    });
-    const { findByTestId } = renderWithProviders(
+const forbidden = new HttpError('Forbidden', 403, '/api/v1/x', 'POST', {
+  error: { reason: 'mfa_required' },
+});
+
+/** The parent route's boundary: its Reload runs the route — and this boundary — again. */
+function ParentRoute() {
+  const [run, setRun] = useState(0);
+  return (
+    <ErrorBoundary
+      fallbackRender={({ resetErrorBoundary }) => (
+        <button
+          type="button"
+          data-testid="parent-reload"
+          onClick={() => {
+            setRun((n) => n + 1);
+            resetErrorBoundary();
+          }}
+        >
+          Reload
+        </button>
+      )}
+    >
       <RouteErrorBoundary
+        key={run}
         error={forbidden}
-        reset={reset}
+        reset={vi.fn()}
         info={{ componentStack: '' }}
-      />,
-    );
+      />
+    </ErrorBoundary>
+  );
+}
 
-    expect(await findByTestId('route-error-boundary')).toHaveAttribute(
-      'data-mood',
-      'error',
-    );
-    expect(reportErrorMock).toHaveBeenCalledWith(expect.any(Error), {
-      scope: 'route-error.two-factor-screen',
-    });
+describe('RouteErrorBoundary — the 2FA screen fails to load (#28)', () => {
+  it('goes on to the parent boundary, and the boundary run again fetches the screen', async () => {
+    failNextSettingsLoad.current = true;
+    const user = userEvent.setup();
+    const { findByTestId } = renderWithProviders(<ParentRoute />);
 
-    await user.click(await findByTestId('route-error-retry'));
+    await user.click(await findByTestId('parent-reload'));
+    // A fresh `lazy()`, not the failure replayed for the page's life (SHELL-3).
     expect(await findByTestId('route-error-two-factor')).toHaveAttribute(
       'data-mood',
       'noAccess',
     );
-    // The screen came back without asking the route again.
-    expect(reset).not.toHaveBeenCalled();
   });
 });

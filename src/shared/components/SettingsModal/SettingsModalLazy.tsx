@@ -20,7 +20,7 @@ import { isSettingsPathAllowed } from './settings-route-policy.ts';
 
 const loadSettingsSurface = onceAsync(async () => {
   const locale = useLocaleStore.getState().locale;
-  const [, , , , module, settingsReturn] = await Promise.all([
+  const [, , , , surface] = await Promise.all([
     ensureNamespace(locale, I18N_NAMESPACES.auth),
     ensureNamespace(locale, I18N_NAMESPACES.settings),
     // Account › Privacy draws the cookie card's category rows, whose copy is `consent`.
@@ -29,14 +29,11 @@ const loadSettingsSurface = onceAsync(async () => {
     // copy, which otherwise loads only with the org shell — and Settings also
     // opens over the organization picker.
     ensureNamespace(locale, I18N_NAMESPACES.app),
-    import('./SettingsModal.tsx'),
-    // The modal's own Back record (Round 2 #5), which the modal imports too: one chunk, off
-    // the first paint.
-    import('./settings-return.ts'),
+    import('./settings-surface.ts'),
   ]);
   return {
-    default: module.SettingsModal,
-    trackSettingsReturn: settingsReturn.trackSettingsReturn,
+    default: surface.SettingsModal,
+    trackSettingsReturn: surface.trackSettingsReturn,
   };
 });
 
