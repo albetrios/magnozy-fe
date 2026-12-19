@@ -14,6 +14,7 @@ import {
   StatusHomeAction,
   StatusMood,
 } from '@/shared/components/StatusLayout/index.ts';
+import { reportError } from '@/shared/errors/errorHandler.ts';
 import { useMfaStatus } from '@/shared/hooks/useMfa/index.ts';
 
 /**
@@ -57,17 +58,28 @@ export function TwoFactorRequiredStatus({ onRetry }: Readonly<{ onRetry: () => v
   }, [enabled, onRetry]);
 
   const openSecurity = () => {
-    void navigate({ to: '.', hash: settingsHash('account', 'security') });
+    // The page keeps its search: closing Settings comes back to exactly where it opened.
+    void navigate({
+      to: '.',
+      hash: settingsHash('account', 'security'),
+      search: (prev) => prev,
+    });
   };
 
   const signInAgain = () => {
     if (signOutRef.current) return;
     signOutRef.current = true;
     setSigningOut(true);
-    void logout().finally(() => {
-      signOutRef.current = false;
-      setSigningOut(false);
-    });
+    void logout()
+      // `logout()` clears local state in a `finally`, so this is where even that threw:
+      // report it; the button comes back for another try.
+      .catch((error: unknown) =>
+        reportError(error, { scope: 'route-error.two-factor-sign-out' }),
+      )
+      .finally(() => {
+        signOutRef.current = false;
+        setSigningOut(false);
+      });
   };
 
   return (

@@ -1,11 +1,12 @@
 import { type ErrorComponentProps, useRouter } from '@tanstack/react-router';
-import { lazy, Suspense, useEffect } from 'react';
+import { Suspense, useEffect } from 'react';
+import { ErrorBoundary } from 'react-error-boundary';
 import { useTranslation } from 'react-i18next';
 
 import { ERRORS_KEYS, ERRORS_NS } from '@/lib/i18n/errors.constants.ts';
 import { ensureNamespace } from '@/lib/i18n/load-namespace.ts';
 import { I18N_NAMESPACES } from '@/lib/i18n/namespaces.ts';
-import { onceAsync } from '@/lib/lazy-module.ts';
+import { onceAsync, useRetryableLazy } from '@/lib/lazy-module.ts';
 import { PublicThemeToggle } from '@/shared/components/PublicFrame/PublicThemeToggle.tsx';
 import { RateLimitNotice } from '@/shared/components/RateLimitNotice/RateLimitNotice.tsx';
 import {
@@ -14,6 +15,7 @@ import {
   StatusLayout,
   StatusMood,
 } from '@/shared/components/StatusLayout/index.ts';
+import { reportError } from '@/shared/errors/errorHandler.ts';
 import { isOrganizationMfaRequired } from '@/shared/errors/HttpError.ts';
 import {
   getRateLimitRetryAfterSeconds,
@@ -33,7 +35,6 @@ const loadTwoFactorRequiredStatus = onceAsync(async () => {
   ]);
   return { default: module.TwoFactorRequiredStatus };
 });
-const TwoFactorRequiredStatus = lazy(() => loadTwoFactorRequiredStatus());
 
 /** How long a 429 without a retry delay waits before the route loads again. */
 const DEFAULT_WAIT_SECONDS = 5;
@@ -53,12 +54,16 @@ const DEFAULT_WAIT_SECONDS = 5;
  * server's retry delay (5 s when it sends none) and the route loads again on its own.
  *
  * Neither is a 403 `mfa_required` (Round 2 #28): the workspace requires two-factor
- * authentication this session has not proved, so {@link TwoFactorRequiredStatus} says so and
- * offers the way in — set it up, or sign in again with it — instead of a Reload that asks again.
+ * authentication this session has not proved, so the 2FA screen (`TwoFactorRequiredStatus`,
+ * fetched on demand) says so and offers the way in — set it up, or sign in again with it —
+ * instead of a Reload that asks again. A screen chunk that fails to load shows the error mood,
+ * whose Reload fetches it again.
  */
 export function RouteErrorBoundary({ error, reset }: Readonly<ErrorComponentProps>) {
-  const { t } = useTranslation(ERRORS_NS);
   const router = useRouter();
+  // A fresh `lazy()` per attempt: React caches a rejected one for good (SHELL-3).
+  const { Component: TwoFactorRequiredStatus, retry: retryTwoFactorScreen } =
+    useRetryableLazy(loadTwoFactorRequiredStatus);
   const rateLimited = isRateLimitError(error);
   const retry = () => {
     void router.invalidate();
@@ -78,30 +83,48 @@ export function RouteErrorBoundary({ error, reset }: Readonly<ErrorComponentProp
   if (isOrganizationMfaRequired(error)) {
     return (
       <StatusLayout testId="route-error-layout" controls={<PublicThemeToggle />}>
-        <Suspense fallback={null}>
-          <TwoFactorRequiredStatus onRetry={retry} />
-        </Suspense>
+        <ErrorBoundary
+          onReset={retryTwoFactorScreen}
+          onError={(chunkError) =>
+            reportError(chunkError, { scope: 'route-error.two-factor-screen' })
+          }
+          fallbackRender={({ resetErrorBoundary }) => (
+            <RouteErrorMood onRetry={resetErrorBoundary} />
+          )}
+        >
+          <Suspense fallback={null}>
+            <TwoFactorRequiredStatus onRetry={retry} />
+          </Suspense>
+        </ErrorBoundary>
       </StatusLayout>
     );
   }
 
   return (
     <StatusLayout testId="route-error-layout" controls={<PublicThemeToggle />}>
-      <StatusMood
-        mood="error"
-        testId="route-error-boundary"
-        actions={
-          <>
-            <StatusHomeAction variant="secondary" testId="route-error-home" />
-            <StatusAction data-testid="route-error-retry" onClick={retry}>
-              {t(ERRORS_KEYS.status.error.reload)}
-            </StatusAction>
-          </>
-        }
-      />
+      <RouteErrorMood onRetry={retry} />
       {rateLimited ? (
         <RateLimitNotice error={error} className="mt-6 w-full max-w-[540px]" />
       ) : null}
     </StatusLayout>
+  );
+}
+
+/** The error mood in our own words: the way back, then Reload. */
+function RouteErrorMood({ onRetry }: Readonly<{ onRetry: () => void }>) {
+  const { t } = useTranslation(ERRORS_NS);
+  return (
+    <StatusMood
+      mood="error"
+      testId="route-error-boundary"
+      actions={
+        <>
+          <StatusHomeAction variant="secondary" testId="route-error-home" />
+          <StatusAction data-testid="route-error-retry" onClick={onRetry}>
+            {t(ERRORS_KEYS.status.error.reload)}
+          </StatusAction>
+        </>
+      }
+    />
   );
 }

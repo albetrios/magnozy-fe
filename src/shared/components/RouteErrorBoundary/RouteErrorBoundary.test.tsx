@@ -5,20 +5,27 @@ import { axe } from 'vitest-axe';
 
 import type * as MfaApi from '@/shared/api/mfa-api.ts';
 import type * as AuthService from '@/shared/auth/service.ts';
+import type * as ErrorHandler from '@/shared/errors/errorHandler.ts';
 import { HttpError } from '@/shared/errors/HttpError.ts';
 import { useAuthStore } from '@/shared/store/useAuthStore/index.ts';
 import { renderWithProviders } from '@/tests/utils/renderWithProviders.tsx';
 
 import { RouteErrorBoundary } from './RouteErrorBoundary.tsx';
 
-const { logoutMock, getMfaStatusMock } = vi.hoisted(() => ({
+const { logoutMock, getMfaStatusMock, reportErrorMock } = vi.hoisted(() => ({
   logoutMock: vi.fn(() => Promise.resolve()),
   getMfaStatusMock: vi.fn(() => Promise.resolve(false)),
+  reportErrorMock: vi.fn(),
 }));
 
 vi.mock('@/shared/auth/service.ts', async (importOriginal) => ({
   ...(await importOriginal<typeof AuthService>()),
   logout: logoutMock,
+}));
+
+vi.mock('@/shared/errors/errorHandler.ts', async (importOriginal) => ({
+  ...(await importOriginal<typeof ErrorHandler>()),
+  reportError: reportErrorMock,
 }));
 
 // The 2FA read itself (`GET /auth/me/mfa`); the hook and its cache are the real ones.
@@ -28,7 +35,9 @@ vi.mock('@/shared/api/mfa-api.ts', async (importOriginal) => ({
 }));
 
 beforeEach(() => {
-  logoutMock.mockClear();
+  logoutMock.mockReset();
+  logoutMock.mockResolvedValue(undefined);
+  reportErrorMock.mockReset();
   getMfaStatusMock.mockReset();
   getMfaStatusMock.mockResolvedValue(false);
 });
@@ -44,7 +53,7 @@ function twoFactorRequired(): HttpError {
   });
 }
 
-function renderBoundary(error: unknown, reset = vi.fn()) {
+function renderBoundary(error: unknown, reset = vi.fn(), initialEntries = ['/']) {
   return {
     reset,
     ...renderWithProviders(
@@ -53,6 +62,7 @@ function renderBoundary(error: unknown, reset = vi.fn()) {
         reset={reset}
         info={{ componentStack: '' }}
       />,
+      { initialEntries },
     ),
   };
 }
@@ -119,8 +129,11 @@ describe('RouteErrorBoundary', () => {
   describe('a workspace that requires two-factor authentication (403 mfa_required, #28)', () => {
     it('says so and opens Settings → Security, never the generic failure', async () => {
       const user = userEvent.setup();
-      const { findByTestId, getByRole, queryByTestId, router } =
-        renderBoundary(twoFactorRequired());
+      const { findByTestId, getByRole, queryByTestId, router } = renderBoundary(
+        twoFactorRequired(),
+        vi.fn(),
+        ['/?view=team'],
+      );
       // A 403 — the no-access mood, in this screen's own words.
       expect(await findByTestId('route-error-two-factor')).toHaveAttribute(
         'data-mood',
@@ -135,6 +148,8 @@ describe('RouteErrorBoundary', () => {
       await waitFor(() =>
         expect(router.state.location.hash).toBe('settings/account/security'),
       );
+      // Over the same page: closing Settings comes back to exactly where it opened.
+      expect(router.state.location.searchStr).toBe('?view=team');
     });
 
     it('opens the workspace again as soon as 2FA is set up', async () => {
@@ -159,6 +174,22 @@ describe('RouteErrorBoundary', () => {
       expect(queryByTestId('route-error-two-factor-set-up')).not.toBeInTheDocument();
       // On from the first read: nothing was just set up, so the route is not asked again.
       expect(reset).not.toHaveBeenCalled();
+    });
+
+    it('a sign-out that throws is reported and the button comes back', async () => {
+      getMfaStatusMock.mockResolvedValue(true);
+      const failure = new Error('storage unavailable');
+      logoutMock.mockRejectedValueOnce(failure);
+      const user = userEvent.setup();
+      const { findByTestId } = renderBoundary(twoFactorRequired());
+      const signIn = await findByTestId('route-error-two-factor-sign-in');
+      await user.click(signIn);
+      await waitFor(() =>
+        expect(reportErrorMock).toHaveBeenCalledWith(failure, {
+          scope: 'route-error.two-factor-sign-out',
+        }),
+      );
+      await waitFor(() => expect(signIn).toBeEnabled());
     });
 
     it('another 403 stays the generic failure', async () => {
