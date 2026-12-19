@@ -1,10 +1,11 @@
 import { act, fireEvent, screen, waitFor } from '@testing-library/react';
-import { describe, expect, it, vi } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import { renderWithProviders } from '@/tests/utils/renderWithProviders.tsx';
 
 import { conversationFixture, messageFixture } from '../../../shared/inbox.fixtures.ts';
 import { Composer } from './Composer.tsx';
+import { AD_REPLY_WINDOW_MS, STANDARD_REPLY_WINDOW_MS } from './reply-window.ts';
 
 const can = vi.hoisted(() => ({ value: true }));
 
@@ -43,6 +44,51 @@ async function typeReply(text: string) {
 }
 
 describe('Composer', () => {
+  describe('the reply-window line (Round 2 #21)', () => {
+    // 07:21:57Z — 12:51 pm on 19 Dec in the organization's zone (Asia/Kolkata).
+    const NOW = Date.parse('2026-12-19T07:21:57Z');
+    const iso = (ms: number) => new Date(ms).toISOString();
+    afterEach(() => {
+      vi.useRealTimers();
+    });
+
+    function renderLine(endsAt: number, herLastAt: number) {
+      vi.useFakeTimers({ toFake: ['Date'] });
+      vi.setSystemTime(NOW);
+      can.value = true;
+      renderWithProviders(
+        <Composer
+          conversation={conversationFixture({
+            last_message: {
+              sender_type: 'contact',
+              kind: 'text',
+              preview: 'hi',
+              at: iso(herLastAt),
+            },
+            window: { is_open: true, ends_at: iso(endsAt) },
+          })}
+        />,
+      );
+    }
+
+    it('names the ad window and its close date for a chat from an ad', async () => {
+      renderLine(NOW + AD_REPLY_WINDOW_MS, NOW);
+      const line = await screen.findByText(/left · closes/);
+      expect(line).toHaveTextContent('167h 45m left');
+      expect(line).toHaveTextContent(/closes (Dec 26|26 Dec)/);
+      expect(line).toHaveTextContent('7 days from their message from your ad (Just now)');
+      expect(line).not.toHaveTextContent('tomorrow');
+    });
+
+    it("takes a normal chat's ago from her last message, not from the end less 24 h", async () => {
+      const sent = NOW - 60_000;
+      renderLine(sent + STANDARD_REPLY_WINDOW_MS, sent);
+      const line = await screen.findByText(/left · closes/);
+      expect(line).toHaveTextContent('closes tomorrow');
+      expect(line).toHaveTextContent('24h from their last message (1m ago)');
+    });
+  });
+
   it('renders the reply field and send button for a writer', async () => {
     can.value = true;
     renderWithProviders(<Composer conversation={conversationFixture()} />);

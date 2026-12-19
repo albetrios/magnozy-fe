@@ -116,6 +116,8 @@ export const INBOX_KEYS = {
     windowClosed: 'composer.windowClosed',
     viewer: 'composer.viewer',
     windowOpenLong: 'composer.windowOpenLong',
+    windowOpenAd: 'composer.windowOpenAd',
+    windowTipAd: 'composer.windowTipAd',
     today: 'composer.today',
     tomorrow: 'composer.tomorrow',
     roomLeft: 'composer.roomLeft',

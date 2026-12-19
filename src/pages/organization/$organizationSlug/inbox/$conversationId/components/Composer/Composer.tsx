@@ -6,6 +6,7 @@ import { useTranslation } from 'react-i18next';
 import { formatAgo } from '@/lib/i18n/format-ago.ts';
 import { utf8ByteLength } from '@/lib/utf8-byte-length.ts';
 import { cn } from '@/lib/utils.ts';
+import { civilDayReading } from '@/shared/api/app/app-time.ts';
 import {
   MESSAGE_IMAGE_CONTENT_TYPES,
   MESSAGE_MEDIA_MAX_BYTES_BY_TYPE,
@@ -25,6 +26,7 @@ import {
   TooltipProvider,
   TooltipTrigger,
 } from '@/shared/components/ui/tooltip.tsx';
+import { type AppClock, useAppClock } from '@/shared/hooks/useAppClock/index.ts';
 import { useCan } from '@/shared/hooks/useCan/index.ts';
 import { useDebouncedValue } from '@/shared/hooks/useDebouncedValue/index.ts';
 import { resetFormInPlace } from '@/shared/hooks/useEditingRecord/index.ts';
@@ -61,9 +63,9 @@ import {
   replyFormSchema,
 } from '../../../shared/inbox-contracts.ts';
 import { isBlankText } from '../../../shared/reply-text.ts';
+import { replyWindowOf } from './reply-window.ts';
 
 const MINUTE_MS = 60_000;
-const DAY_MS = 24 * 60 * MINUTE_MS;
 
 /** "3h 12m" until the window closes. */
 function timeLeft(endsAt: string, now: Date): string {
@@ -74,33 +76,62 @@ function timeLeft(endsAt: string, now: Date): string {
   return `${Math.floor(minutes / 60)}h ${minutes % 60}m`;
 }
 
-/** The 24-hour line over the composer; its tooltip explains the rule. */
+/**
+ * The close day's word when the window closes today or tomorrow (the app clock's day — the
+ * viewer's zone, else the organization's), else `null`: the line then names the date.
+ */
+function closeDayKey(clock: AppClock, endsAt: string, now: Date) {
+  const reading = civilDayReading(clock.dayOf(now.toISOString()), clock.dayOf(endsAt));
+  if (reading === 'today') return INBOX_KEYS.composer.today;
+  if (reading === 'tomorrow') return INBOX_KEYS.composer.tomorrow;
+  return null;
+}
+
+/**
+ * The reply-window line over the composer; its tooltip explains the rule. It tells the window
+ * the server's `ends_at` closes ({@link replyWindowOf}, Round 2 #21): the close day (today,
+ * tomorrow or the date), "24h from their last message" — or "7 days from their message from your
+ * ad" for a chat from an ad — and how long ago that message came.
+ */
 function ReplyWindowLine({
   closed,
-  endsAt,
+  conversation,
   now,
 }: {
   closed: boolean;
-  endsAt: string | null;
+  conversation: Conversation;
   now: Date;
 }) {
   const { t } = useTranslation(INBOX_NS);
-  const { formatDate, formatNumber } = useLocaleFormat();
-  // "23h 52m left · closes tomorrow 7:09 AM · 24h from their last message (8m ago)".
+  const { formatNumber } = useLocaleFormat();
+  const clock = useAppClock();
+  const endsAt = conversation.window.ends_at;
+  const replyWindow = endsAt
+    ? replyWindowOf({
+        endsAt,
+        lastMessage: conversation.last_message,
+        now: now.getTime(),
+      })
+    : null;
+  const ad = replyWindow?.kind === 'ad';
+  // "23h 52m left · closes tomorrow 7:09 am · 24h from their last message (8m ago)"; from an ad:
+  // "167h 44m left · closes 26 Dec 12:51 pm · 7 days from their message from your ad (Just now)".
   let openText = '';
-  if (endsAt) {
-    const ends = new Date(endsAt);
-    const sameDay = ends.toDateString() === now.toDateString();
-    openText = t(INBOX_KEYS.composer.windowOpenLong, {
-      time: timeLeft(endsAt, now),
-      day: t(sameDay ? INBOX_KEYS.composer.today : INBOX_KEYS.composer.tomorrow),
-      clock: formatDate(ends, { hour: 'numeric', minute: '2-digit' }),
-      ago: formatAgo(
-        new Date(ends.getTime() - DAY_MS).toISOString(),
-        formatNumber,
-        now.getTime(),
-      ),
-    });
+  if (endsAt && replyWindow) {
+    const dayKey = closeDayKey(clock, endsAt, now);
+    openText = t(
+      ad ? INBOX_KEYS.composer.windowOpenAd : INBOX_KEYS.composer.windowOpenLong,
+      {
+        time: timeLeft(endsAt, now),
+        day: dayKey ? t(dayKey) : clock.date(clock.dayOf(endsAt)),
+        clock: clock.time(endsAt),
+        ago: formatAgo(
+          new Date(replyWindow.startedAt).toISOString(),
+          formatNumber,
+          now.getTime(),
+        ),
+      },
+    );
   }
   // The app root mounts no TooltipProvider — each surface brings its own.
   return (
@@ -127,7 +158,7 @@ function ReplyWindowLine({
           </button>
         </TooltipTrigger>
         <TooltipContent className="max-w-72">
-          {t(INBOX_KEYS.composer.windowTip)}
+          {t(ad ? INBOX_KEYS.composer.windowTipAd : INBOX_KEYS.composer.windowTip)}
         </TooltipContent>
       </Tooltip>
     </TooltipProvider>
@@ -392,7 +423,7 @@ export function Composer({ conversation }: { conversation: Conversation }) {
       onSubmit={(event) => void submit(event)}
       className="border-border bg-card flex-none border-t px-4 py-3 pb-[calc(0.75rem+env(safe-area-inset-bottom))]"
     >
-      <ReplyWindowLine closed={closed} endsAt={endsAt} now={now} />
+      <ReplyWindowLine closed={closed} conversation={conversation} now={now} />
       <div
         data-closed={closed || undefined}
         className="flex items-end gap-2 data-closed:opacity-50 data-closed:grayscale"
