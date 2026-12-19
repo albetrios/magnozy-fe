@@ -23,7 +23,31 @@ vi.mock('@/shared/errors/errorHandler.ts', () => ({ reportError: reportErrorMock
 
 const navigateMock = vi.fn();
 const routerState = { hash: '', pathname: '/dashboard', index: 0 };
-const testRouter = { history: {} };
+
+/** A router history standing on `pathname` (entry `index`); `go` moves it and tells its listeners. */
+function historyAt(pathname: string, index: number) {
+  type At = {
+    pathname: string;
+    search: string;
+    hash: string;
+    state: { __TSR_index: number };
+  };
+  const listeners = new Set<(change: { location: At }) => void>();
+  const history = {
+    location: { pathname, search: '', hash: '', state: { __TSR_index: index } } as At,
+    subscribe: (listener: (change: { location: At }) => void) => {
+      listeners.add(listener);
+      return () => listeners.delete(listener);
+    },
+    go: (next: At) => {
+      history.location = next;
+      for (const listener of listeners) listener({ location: next });
+    },
+    isWatched: () => listeners.size > 0,
+  };
+  return history;
+}
+const testRouter = { history: historyAt('/dashboard', 0) };
 const authState = { isAuthenticated: true, isLoading: false };
 vi.mock('@tanstack/react-router', async (importOriginal) => ({
   ...(await importOriginal<Record<string, unknown>>()),
@@ -35,7 +59,6 @@ vi.mock('@tanstack/react-router', async (importOriginal) => ({
       location: {
         hash: routerState.hash,
         pathname: routerState.pathname,
-        searchStr: '',
         state: { __TSR_index: routerState.index },
       },
     }),
@@ -52,7 +75,7 @@ describe('SettingsModalLazy', () => {
     routerState.hash = '';
     routerState.pathname = '/dashboard';
     routerState.index = 0;
-    testRouter.history = {};
+    testRouter.history = historyAt('/dashboard', 0);
     authState.isAuthenticated = true;
     authState.isLoading = false;
     navigateMock.mockReset();
@@ -147,16 +170,20 @@ describe('SettingsModalLazy', () => {
     expect(navigateMock).not.toHaveBeenCalled();
   });
 
-  it('records the page each entry shows, so closing Settings knows where Back goes', () => {
-    routerState.index = 3;
+  it('starts the Back record once the warm-up brings the Settings chunk in', async () => {
+    transport.failuresLeft = 0;
+    const history = historyAt('/dashboard', 3);
+    testRouter.history = history;
     render(<SettingsModalLazy />);
-    const settingsOver = (pathname: string) => ({
-      pathname,
-      searchStr: '',
-      hash: 'settings/account/profile',
+    const settingsOver = {
+      pathname: '/dashboard',
+      search: '',
+      hash: '#settings/account/profile',
       state: { __TSR_index: 4 },
-    });
-    expect(closesByGoingBack(testRouter.history, settingsOver('/dashboard'))).toBe(true);
-    expect(closesByGoingBack(testRouter.history, settingsOver('/inbox'))).toBe(false);
+    };
+    await waitFor(() => expect(history.isWatched()).toBe(true));
+    // Recording from the warm-up on: an in-app opener's Settings closes by going Back.
+    history.go(settingsOver);
+    expect(closesByGoingBack(history)).toBe(true);
   });
 });

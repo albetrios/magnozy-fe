@@ -259,7 +259,7 @@ function SettingsModalBody() {
   // opener); a pasted link or bookmark clears the hash in place instead, so
   // closing never leaves the page Settings was opened on (Round 2 #5).
   const close = useCallback(() => {
-    if (closesByGoingBack(router.history, router.state.location)) {
+    if (closesByGoingBack(router.history)) {
       router.history.back();
     } else {
       void navigate({ to: '.', hash: '', search: (prev) => prev, replace: true });

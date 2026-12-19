@@ -213,8 +213,9 @@ Copy-link reproduces page + drawer, refresh survives, back/Esc closes.
 page (path + search) without Settings — what an in-app opener leaves, since it pushes the
 hash onto the page it is on. A pasted link, a bookmark or an entry from before a reload has
 something else (or nothing this tab saw) before it, so closing clears the hash in place
-instead. The root-mounted `SettingsModalLazy` records each entry by TanStack's `__TSR_index`
-(`settings-return.ts`).
+instead. Each entry is recorded by TanStack's `__TSR_index` (`settings-return.ts`, in the
+Settings chunk, off the first paint): the root-mounted `SettingsModalLazy`'s warm-up starts the
+record on the router history as soon as that chunk is in, while the startup splash still holds.
 
 **The UI is a drawer** — the shared `RecordDrawer` at 1040px from `md`
 (`min(1040px, 100vw − 56px)`), the full screen below, where the section switch (the

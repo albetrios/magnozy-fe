@@ -660,10 +660,10 @@ describe('SettingsModal', () => {
     const { router } = renderWithProviders(<SettingsModal />, {
       initialEntries: ['/', '/#settings/account/profile'],
     });
-    // What the root-mounted SettingsModalLazy recorded when the page was shown.
+    // What the Back record (started by the root's Settings warm-up) saw when the page was shown.
     recordHistoryEntry(router.history, {
       pathname: '/',
-      searchStr: '',
+      search: '',
       hash: '',
       state: { __TSR_index: 0 },
     });
@@ -680,7 +680,7 @@ describe('SettingsModal', () => {
     });
     recordHistoryEntry(router.history, {
       pathname: '/',
-      searchStr: '?chat=open',
+      search: '?chat=open',
       hash: '',
       state: { __TSR_index: 0 },
     });
