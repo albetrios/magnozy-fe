@@ -104,6 +104,43 @@ describe('useOnboardingWizard — a joined team closed by its 2FA rule (#28)', (
     expect(reportErrorMock).not.toHaveBeenCalled();
   });
 
+  it('when landing on the team fails, it says so and the wizard carries on (and can land later)', async () => {
+    switchMock.mockRejectedValue(twoFactorRule());
+    const landingFailure = new HttpError(
+      'Server error',
+      500,
+      '/api/v1/auth/onboarding',
+      'POST',
+    );
+    completeOnboardingMock.mockRejectedValueOnce(landingFailure);
+    const { result } = renderHook(() => useOnboardingWizard());
+
+    // Reported, said once ("couldn't finish"), and the wizard is usable — not a dead spinner.
+    await waitFor(() => expect(result.current.activeReady).toBe(true));
+    expect(reportErrorMock).toHaveBeenCalledWith(landingFailure, {
+      scope: 'onboarding.closed-team',
+    });
+    expect(notifyErrorMock).toHaveBeenCalledTimes(1);
+    expect(notifyErrorMock).toHaveBeenCalledWith(expect.any(String), {
+      id: 'onboarding-finish',
+    });
+    expect(navigateMock).not.toHaveBeenCalled();
+    expect(useOnboardingStore.getState().completed).toBe(false);
+
+    // The failed landing is not remembered: the next step that meets the rule lands.
+    void act(() => {
+      void result.current.exit('skip');
+    });
+    await waitFor(() =>
+      expect(navigateMock).toHaveBeenCalledWith({
+        href: '/organization/acme',
+        replace: true,
+      }),
+    );
+    expect(completeOnboardingMock).toHaveBeenCalledTimes(2);
+    expect(useOnboardingStore.getState().completed).toBe(true);
+  });
+
   it('a step that switches into the team (ensureWorkspace) lands there instead of failing', async () => {
     // The wizard's own switch went through; the step's switch meets the rule.
     switchMock.mockResolvedValueOnce(undefined).mockRejectedValue(twoFactorRule());
