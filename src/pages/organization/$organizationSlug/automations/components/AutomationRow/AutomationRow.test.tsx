@@ -200,7 +200,9 @@ describe('AutomationRow', () => {
           {...handlers()}
         />,
       );
-      expect(await screen.findByText(new RegExp(`^${line} ·`))).toBeInTheDocument();
+      expect(
+        await screen.findByText((text) => text.startsWith(`${line} ·`)),
+      ).toBeInTheDocument();
     },
   );
 
