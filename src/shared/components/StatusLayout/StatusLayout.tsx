@@ -92,7 +92,7 @@ export function StatusAction({
     >
       <Slot.Slottable>{children}</Slot.Slottable>
       {variant === 'primary' && trailingIcon ? (
-        <ArrowRight aria-hidden="true" className="size-4" />
+        <ArrowRight aria-hidden="true" className="size-4 rtl:-scale-x-100" />
       ) : null}
     </Comp>
   );

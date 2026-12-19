@@ -421,7 +421,10 @@ function RowSummary({
       {/* Phones stack the chip, then "→ reply (i)" on its own line (H:289 phone row). */}
       <span aria-hidden className="hidden h-0 basis-full max-md:block" />
       <span className="flex min-w-0 items-center gap-x-2.5">
-        <ArrowRight aria-hidden className="text-muted-foreground size-3.5 shrink-0" />
+        <ArrowRight
+          aria-hidden
+          className="text-muted-foreground size-3.5 shrink-0 rtl:-scale-x-100"
+        />
         <span
           className={cn(
             'min-w-0 shrink truncate text-sm font-semibold',
