@@ -174,6 +174,21 @@ function Attachment({ message, paint }: { message: Message; paint: string }) {
 }
 
 /**
+ * Keys for sent titles, which may repeat: the title, with how many times it came before
+ * (`Shop`, `Shop#1`) — stable, since what was sent never reorders.
+ */
+function keyedTitles(
+  items: readonly { title: string }[],
+): { key: string; title: string }[] {
+  const seen = new Map<string, number>();
+  return items.map(({ title }) => {
+    const count = seen.get(title) ?? 0;
+    seen.set(title, count + 1);
+    return { key: count === 0 ? title : `${title}#${count}`, title };
+  });
+}
+
+/**
  * What the account sent beyond the text (`sent_content`), as the phone preview draws it: each
  * button a full-width outlined row under the bubble, quick replies as pills.
  */
@@ -185,11 +200,9 @@ function SentContent({ message }: { message: Message }) {
   if (buttons.length === 0 && quickReplies.length === 0) return null;
   return (
     <>
-      {buttons.map((button, index) => (
+      {keyedTitles(buttons).map((button) => (
         <span
-          // Titles may repeat; the order is the identity Meta shows them in.
-          // biome-ignore lint/suspicious/noArrayIndexKey: sent buttons never reorder
-          key={index}
+          key={button.key}
           data-slot="chat-button"
           className="bg-background w-full rounded-lg border px-3 py-1.5 text-center text-[0.8125rem] font-semibold"
         >
@@ -198,10 +211,9 @@ function SentContent({ message }: { message: Message }) {
       ))}
       {quickReplies.length > 0 ? (
         <span className="flex flex-wrap justify-end gap-1.5">
-          {quickReplies.map((reply, index) => (
+          {keyedTitles(quickReplies).map((reply) => (
             <span
-              // biome-ignore lint/suspicious/noArrayIndexKey: sent quick replies never reorder
-              key={index}
+              key={reply.key}
               data-slot="pill"
               className="border-brand-mark-strong/50 text-foreground rounded-full border px-3 py-1 text-[0.75rem] font-semibold"
             >
