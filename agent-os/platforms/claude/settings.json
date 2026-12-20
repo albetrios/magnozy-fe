@@ -56,6 +56,7 @@
       "Bash(gh pr*)",
       "Bash(gh issue*)",
       "Bash(gh run *)",
+      "Bash(gh api *)",
       "mcp__fe-context7__*",
       "mcp__shadcn__*",
       "mcp__tailwindcss__*",
@@ -75,6 +76,7 @@
       "Bash(git push)",
       "Bash(git push *)",
       "Bash(gh pr merge*)",
+      "Bash(gh api *merge*)",
       "mcp__github__merge_pull_request"
     ],
     "deny": [
