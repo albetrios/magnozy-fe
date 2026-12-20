@@ -73,6 +73,28 @@ describe('agent-os/hooks/fe-session-start.mjs', () => {
     expect(resume.length).toBeLessThan(startup.length / 10);
   });
 
+  it('a session on an agent branch is told to rename it before the first push', () => {
+    const rename =
+      'rename it with `git branch -m <type>/<short-description>` before the first push';
+    expect(context('startup')).not.toContain(rename);
+    const git = (args: string[]) =>
+      // eslint-disable-next-line sonarjs/no-os-command-from-path -- fixed 'git' binary, no user input
+      spawnSync('git', args, {
+        cwd: root,
+        encoding: 'utf8',
+        env: { PATH: process.env.PATH ?? '', HOME: root },
+      });
+    for (const branch of ['claude/session-request-wx3euu', 'codex/fix-login']) {
+      git(['init', '-q', '-b', branch]);
+      git(['symbolic-ref', 'HEAD', `refs/heads/${branch}`]);
+      expect(context('startup')).toContain(
+        `- This session is on ${branch}: ${rename} — pre-push, the guard hook and GitHub refuse claude/* and codex/*.`,
+      );
+    }
+    git(['symbolic-ref', 'HEAD', 'refs/heads/fix/y']);
+    expect(context('resume')).not.toContain(rename);
+  });
+
   it('a local session leaves the dev server to the developer', () => {
     expect(context('startup')).toContain(
       '- Frontend: on demand (local session) — pnpm dev',
