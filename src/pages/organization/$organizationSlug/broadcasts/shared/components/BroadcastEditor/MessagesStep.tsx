@@ -41,9 +41,12 @@ export function MessagesStep({
   messages,
   aiContext,
   onChange,
+  cardErrors = [],
   error,
 }: {
   messages: readonly EditorMessage[];
+  /** magnozy-be's refusal of each card's message, by place (`null` where none). */
+  cardErrors?: readonly (string | null)[];
   /** What each message's AI tool writes for. */
   aiContext: MessageAiContext;
   onChange: (next: EditorMessage[]) => void;
@@ -109,6 +112,7 @@ export function MessagesStep({
           index={index}
           aiContext={aiContext}
           canRemove={messages.length > 1}
+          serverError={cardErrors[index] ?? null}
           onChange={(next) =>
             onChange(messages.map((current, place) => (place === index ? next : current)))
           }

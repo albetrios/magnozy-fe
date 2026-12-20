@@ -85,6 +85,17 @@ export interface AutomationRowProps {
   media?: PickableMedia | null;
 }
 
+/**
+ * Pure: the meta line's "where" key (automations.md › Data display, H:42). A comment
+ * automation on one post says "Comments on your post" ("…reel" when its preview is a
+ * reel); every other row names its way to start.
+ */
+const whereKeyOf = (row: Row, media: PickableMedia | null) => {
+  if (row.triggerType !== 'comment' || !row.postId)
+    return KEYS.trigger.where(row.triggerType);
+  return media?.kind === 'reel' ? KEYS.trigger.whereYourReel : KEYS.trigger.whereYourPost;
+};
+
 /** Pure: the sign a gained-followers count prints with (`+` when above zero). */
 const signOf = (value: number) => (value > 0 ? '+' : '');
 
@@ -170,7 +181,7 @@ export function AutomationRow({
         </button>
         <div className="text-muted-foreground mt-0.5 flex min-w-0 flex-wrap items-center gap-x-2 gap-y-1 text-xs">
           <span className="truncate">
-            {t(KEYS.trigger.where(row.triggerType))} ·{' '}
+            {t(whereKeyOf(row, media))} ·{' '}
             {t(KEYS.row.updated, {
               ago: t(KEYS.row.ago(ago.unit), {
                 count: ago.value,
@@ -421,7 +432,10 @@ function RowSummary({
       {/* Phones stack the chip, then "→ reply (i)" on its own line (H:289 phone row). */}
       <span aria-hidden className="hidden h-0 basis-full max-md:block" />
       <span className="flex min-w-0 items-center gap-x-2.5">
-        <ArrowRight aria-hidden className="text-muted-foreground size-3.5 shrink-0" />
+        <ArrowRight
+          aria-hidden
+          className="text-muted-foreground size-3.5 shrink-0 rtl:-scale-x-100"
+        />
         <span
           className={cn(
             'min-w-0 shrink truncate text-sm font-semibold',

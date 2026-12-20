@@ -12,6 +12,7 @@ import { axeForDialog } from '@/tests/utils/axe-for-dialog.ts';
 import { renderWithProviders } from '@/tests/utils/renderWithProviders.tsx';
 
 import { SETTINGS_KEYS, SETTINGS_NS } from './settings.constants.ts';
+import { recordHistoryEntry } from './settings-return.ts';
 import { SettingsModal } from './SettingsModal.tsx';
 
 /** The copy as the bundle renders it — never the English literal. */
@@ -655,11 +656,65 @@ describe('SettingsModal', () => {
     await waitFor(() => expect(router.state.location.hash).toBe(''));
   });
 
-  it('closes by going back when Settings was opened over another page', async () => {
+  it('closes by going back when an in-app opener put Settings over this page', async () => {
+    const { router } = renderWithProviders(<SettingsModal />, {
+      initialEntries: ['/', '/#settings/account/profile'],
+    });
+    // What the Back record (started by the root's Settings warm-up) saw when the page was shown.
+    recordHistoryEntry(router.history, {
+      pathname: '/',
+      search: '',
+      hash: '',
+      state: { __TSR_index: 0 },
+    });
+    const back = vi.spyOn(router.history, 'back');
+    fireEvent.click(await screen.findByTestId('settings-close'));
+    expect(back).toHaveBeenCalledTimes(1);
+  });
+
+  // Round 2 #5: a pasted link opened Settings over Automations after an Inbox
+  // chat; × went Back to the chat.
+  it('stays on its page when the entry before is another page (a pasted link)', async () => {
+    const { router } = renderWithProviders(<SettingsModal />, {
+      initialEntries: ['/?chat=open', '/#settings/account/appearance'],
+    });
+    recordHistoryEntry(router.history, {
+      pathname: '/',
+      search: '?chat=open',
+      hash: '',
+      state: { __TSR_index: 0 },
+    });
+    const back = vi.spyOn(router.history, 'back');
+    fireEvent.click(await screen.findByTestId('settings-close'));
+    await waitFor(() => expect(router.state.location.hash).toBe(''));
+    expect(router.state.location.searchStr).toBe('');
+    expect(back).not.toHaveBeenCalled();
+  });
+
+  it('stays on its page when the entry before was never seen (a reload, a bookmark)', async () => {
     const { router } = renderWithProviders(<SettingsModal />, {
       initialEntries: ['/', '/#settings/account/profile'],
     });
     const back = vi.spyOn(router.history, 'back');
+    fireEvent.click(await screen.findByTestId('settings-close'));
+    await waitFor(() => expect(router.state.location.hash).toBe(''));
+    expect(back).not.toHaveBeenCalled();
+  });
+
+  // The review's case: the root's warm-up failed, so nothing started the Back record, and the
+  // overlay's Retry loaded the modal — its own mount starts the record.
+  it('starts the Back record itself, so the next in-app open closes by going back', async () => {
+    const { router } = renderWithProviders(<SettingsModal />, {
+      initialEntries: ['/#settings/account/profile'],
+    });
+    const back = vi.spyOn(router.history, 'back');
+    // Opened from a link: nothing before it, so × clears the hash in place.
+    fireEvent.click(await screen.findByTestId('settings-close'));
+    await waitFor(() => expect(router.state.location.hash).toBe(''));
+    expect(back).not.toHaveBeenCalled();
+
+    // Opened again from the page: the entry before is this page without Settings.
+    await act(() => router.navigate({ to: '/', hash: 'settings/account/profile' }));
     fireEvent.click(await screen.findByTestId('settings-close'));
     expect(back).toHaveBeenCalledTimes(1);
   });

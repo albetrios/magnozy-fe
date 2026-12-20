@@ -89,7 +89,7 @@ export function ThreadHeader({
         onClick={onBack}
         className="size-11 flex-none md:hidden"
       >
-        <ChevronLeft className="size-4.5" aria-hidden />
+        <ChevronLeft className="size-4.5 rtl:-scale-x-100" aria-hidden />
       </Button>
       <PersonAvatar
         initials={personInitials(handle.replace(/^@/, '') || '?')}

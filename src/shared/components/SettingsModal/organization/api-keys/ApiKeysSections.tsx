@@ -11,6 +11,7 @@ import {
   EXPIRY_CHOICES,
   type ExpiryChoice,
   expiryDays,
+  isApiKeyExpired,
   oldestFirst,
 } from '@/shared/components/SettingsModal/organization/api-keys/api-key-expiry.ts';
 import {
@@ -31,6 +32,8 @@ import {
 import { useStepUpGuard } from '@/shared/components/StepUpDialog/index.ts';
 import { Button } from '@/shared/components/ui/button.tsx';
 import { Input } from '@/shared/components/ui/input.tsx';
+import { notifyError } from '@/shared/errors/errorHandler.ts';
+import { apiErrorReasonOf } from '@/shared/errors/HttpError.ts';
 import { mapFrontendError } from '@/shared/errors/map-frontend-error.ts';
 import {
   useApiKeys,
@@ -41,6 +44,7 @@ import {
 import { useAssignablePermissions } from '@/shared/hooks/useAssignablePermissions/index.ts';
 import { useCan } from '@/shared/hooks/useCan/index.ts';
 import { useLocaleFormat } from '@/shared/hooks/useLocaleFormat/index.ts';
+import { useNow } from '@/shared/hooks/useNow/index.ts';
 import { Check, Key } from '@/shared/icons/index.ts';
 import { notify } from '@/shared/notify/index.ts';
 
@@ -51,6 +55,29 @@ const DANGER_ACTION_CLASS =
 const NAME_MAX = 60;
 
 const reportError = (error: unknown) => notify.error(mapFrontendError(error));
+
+/**
+ * magnozy-be's refusal to rotate an API key whose `expires_at` has passed (409, contract C3,
+ * Round 2 #22): an expired key is replaced by a new one, never rotated back to life; it stays
+ * listed and revocable.
+ */
+const API_KEY_EXPIRED_REASON = 'api_key_expired';
+
+/**
+ * magnozy-be's refusal to change an API key whose creator holds a permission the caller does not
+ * (403, contract C2, Round 2 #29).
+ */
+const API_KEY_CREATOR_OUTRANKS_CALLER_REASON = 'api_key_creator_outranks_caller';
+
+/**
+ * The refusals that mean the row was read before it changed — the key expired (C3) or its creator
+ * outranks the caller (C2) — with the line each says; the list is then read again so the row says
+ * so too. The panel says them itself: they are this panel's words, kept off the first paint.
+ */
+const STALE_ROW_LINES: ReadonlyMap<string | undefined, string> = new Map([
+  [API_KEY_EXPIRED_REASON, K.expiredRefused],
+  [API_KEY_CREATOR_OUTRANKS_CALLER_REASON, K.creatorOutranks],
+]);
 
 interface ShownSecret {
   key: ApiKeyWithSecret;
@@ -174,6 +201,79 @@ function CreateKeySection({ onCreated }: { onCreated: (key: ApiKeyWithSecret) =>
   );
 }
 
+/**
+ * A key row's actions: Rotate and Revoke — an expired key only Revoke, since magnozy-be refuses
+ * to rotate it (C3, Round 2 #22); a key whose creator outranks the caller neither, with who can
+ * change it instead (`canManage: false`, C2, Round 2 #29).
+ */
+function KeyRowActions({
+  apiKey,
+  expired,
+  disabled,
+  onPick,
+}: {
+  apiKey: ApiKey;
+  expired: boolean;
+  disabled: boolean;
+  onPick: (kind: 'rotate' | 'revoke') => void;
+}) {
+  const { t } = useTranslation(SETTINGS_NS);
+  if (apiKey.canManage === false) {
+    return (
+      <span
+        className="text-muted-foreground max-w-48 text-end text-xs"
+        data-testid={`apikey-locked-${apiKey.id}`}
+      >
+        {t(K.creatorOutranks)}
+      </span>
+    );
+  }
+  return (
+    <>
+      {expired ? null : (
+        <Button
+          variant="outline"
+          className={ACTION_CLASS}
+          aria-label={t(K.rotateAria, { name: apiKey.name })}
+          onClick={() => onPick('rotate')}
+          disabled={disabled}
+          data-testid={`apikey-rotate-${apiKey.id}`}
+        >
+          {t(K.rotate)}
+        </Button>
+      )}
+      <Button
+        variant="outline"
+        className={DANGER_ACTION_CLASS}
+        aria-label={t(K.revokeAria, { name: apiKey.name })}
+        onClick={() => onPick('revoke')}
+        data-testid={`apikey-revoke-${apiKey.id}`}
+      >
+        {t(K.revoke)}
+      </Button>
+    </>
+  );
+}
+
+/** The notes under the key list: what a key can do (or who may change keys), and why an expired key has no Rotate. */
+function KeysListNotes({
+  canManage,
+  anyExpired,
+}: {
+  canManage: boolean;
+  anyExpired: boolean;
+}) {
+  const { t } = useTranslation(SETTINGS_NS);
+  return (
+    <>
+      <SettingsNote>{canManage ? t(K.roleNote) : t(K.readOnly)}</SettingsNote>
+      {canManage && anyExpired ? (
+        <SettingsNote data-testid="apikeys-expired-note">{t(K.expiredNote)}</SettingsNote>
+      ) : null}
+    </>
+  );
+}
+
 function KeysListSection({
   canManage,
   onRotated,
@@ -190,8 +290,16 @@ function KeysListSection({
   const [dialog, setDialog] = useState<{ kind: 'rotate' | 'revoke'; key: ApiKey } | null>(
     null,
   );
+  const now = useNow().getTime();
   const rows = oldestFirst(keys.rows);
   const day = (iso: string) => formatDate(iso, { dateStyle: 'medium' });
+  const expiry = (key: ApiKey) => {
+    if (!key.expiresAt) return t(K.neverExpires);
+    const date = day(key.expiresAt);
+    return isApiKeyExpired(key, now)
+      ? t(K.expiredOn, { date })
+      : t(K.expiresOn, { date });
+  };
 
   const runRotate = async () => {
     if (dialog?.kind !== 'rotate') return;
@@ -203,8 +311,18 @@ function KeysListSection({
         onRotated(next);
       },
       {
-        allowEmailCode: false,
-        onError: reportError,
+        onError: (error) => {
+          // Expired (C3) or out of reach (C2) since the list was read: its line, then the list
+          // again.
+          const staleLine = STALE_ROW_LINES.get(apiErrorReasonOf(error));
+          if (!staleLine) {
+            reportError(error);
+            return;
+          }
+          notify.error(t(staleLine));
+          setDialog(null);
+          Promise.resolve(keys.refetch()).catch(() => undefined);
+        },
         stepUpAction: t(SETTINGS_KEYS.security.stepUp.actions.rotateKey),
       },
     );
@@ -213,7 +331,19 @@ function KeysListSection({
   const runRevoke = async () => {
     if (dialog?.kind !== 'revoke') return;
     const target = dialog.key;
-    await revoke.mutateAsync(target.id);
+    try {
+      await revoke.mutateAsync(target.id);
+    } catch (error) {
+      // The revoke says its own failures (`useRevokeApiKey` toasts none). Out of reach since the
+      // list was read (C2): its line, then the list again; anything else keeps the confirm open.
+      const staleLine = STALE_ROW_LINES.get(apiErrorReasonOf(error));
+      if (!staleLine) {
+        notifyError(error);
+        throw error;
+      }
+      notify.error(t(staleLine));
+      Promise.resolve(keys.refetch()).catch(() => undefined);
+    }
     setDialog(null);
   };
 
@@ -245,35 +375,18 @@ function KeysListSection({
                   {t(K.rowSub, {
                     prefix: key.prefix,
                     added: day(key.createdAt),
-                    expiry: key.expiresAt
-                      ? t(K.expiresOn, { date: day(key.expiresAt) })
-                      : t(K.neverExpires),
+                    expiry: expiry(key),
                   })}
                 </span>
               }
               actions={
                 canManage ? (
-                  <>
-                    <Button
-                      variant="outline"
-                      className={ACTION_CLASS}
-                      aria-label={t(K.rotateAria, { name: key.name })}
-                      onClick={() => setDialog({ kind: 'rotate', key })}
-                      disabled={isSteppingUp}
-                      data-testid={`apikey-rotate-${key.id}`}
-                    >
-                      {t(K.rotate)}
-                    </Button>
-                    <Button
-                      variant="outline"
-                      className={DANGER_ACTION_CLASS}
-                      aria-label={t(K.revokeAria, { name: key.name })}
-                      onClick={() => setDialog({ kind: 'revoke', key })}
-                      data-testid={`apikey-revoke-${key.id}`}
-                    >
-                      {t(K.revoke)}
-                    </Button>
-                  </>
+                  <KeyRowActions
+                    apiKey={key}
+                    expired={isApiKeyExpired(key, now)}
+                    disabled={isSteppingUp}
+                    onPick={(kind) => setDialog({ kind, key })}
+                  />
                 ) : null
               }
             />
@@ -286,7 +399,10 @@ function KeysListSection({
         testId="apikeys-load-more"
         className="mt-3"
       />
-      <SettingsNote>{canManage ? t(K.roleNote) : t(K.readOnly)}</SettingsNote>
+      <KeysListNotes
+        canManage={canManage}
+        anyExpired={rows.some((key) => isApiKeyExpired(key, now))}
+      />
       <SettingsConfirm
         open={dialog?.kind === 'rotate'}
         onOpenChange={(open) => !open && setDialog(null)}

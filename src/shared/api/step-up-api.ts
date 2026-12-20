@@ -1,24 +1,23 @@
-import { z } from 'zod';
-
 import { API_BASE_PATH } from '@/core/config/constants.ts';
 import { apiClient } from '@/core/http/fetch-client.ts';
-import { parseListTolerant } from '@/lib/parse-list-tolerant.ts';
-import { HttpError } from '@/shared/errors/HttpError.ts';
+import { apiErrorReasonOf, HttpError } from '@/shared/errors/HttpError.ts';
 
 /**
  * Step-up (re-authentication) API. magnozy-be gates sensitive credential
  * mutations — MFA enrollment, passkey registration, and the destructive
  * revoke/delete family — behind a short "recent step-up" window:
  *
- * - `POST /auth/step-up { password }` — password re-verification.
- * - `POST /auth/step-up { code }` — **bootstrap-only** 6-char email
- *   verification code, accepted only for passwordless accounts with no MFA.
- *   The window it opens can enroll a first factor but never satisfies the
- *   STRONG gate on destructive mutations.
+ * - `POST /auth/step-up { code }` — the 6-character emailed code (sent with
+ *   `POST /auth/email/send-code`). For a person without settled 2FA it opens a
+ *   STRONG window: it can revoke sessions, rotate API keys and remove a sign-in
+ *   way (Round 2 #26). A person with settled 2FA is refused (`mfa_step_up_required`).
  * - `POST /auth/me/mfa/verify { code }` — TOTP verification; the step-up path
- *   for MFA-enabled accounts (their password/email factors are rejected).
+ *   for 2FA accounts. An app added under 72 hours ago opens only a weak window
+ *   (magnozy-be's `email_code_step_up_required`, Round 2 #27).
  *
- * All three answer a wrong password/code with **401** — a verdict on the
+ * There is no password factor: sign-in is by emailed code, and magnozy-be has none.
+ *
+ * Both answer a wrong password/code with **401** — a verdict on the
  * credential, not on the access token — so they are sent with `skip401`.
  * Without it the fetch client's reactive auth layer read the 401 as an expired
  * token: it refreshed, replayed the same wrong code, refreshed again, and after
@@ -30,29 +29,7 @@ const AUTH_API = `${API_BASE_PATH}/auth`;
 /** A credential check's 401 is the answer, never a cue to refresh and replay. */
 const CREDENTIAL_CHECK = { skip401: true } as const;
 
-const authMethodWire = z.object({ id: z.string(), method_type: z.string() });
-
-/** One row of `GET /auth/me/auth-methods` (id + type; rest is UI-irrelevant). */
-export interface AuthMethodSummary {
-  id: string;
-  methodType: string;
-}
-
-/** The signed-in user's auth methods — drives which step-up factor to ask for. */
-export async function listAuthMethods(): Promise<AuthMethodSummary[]> {
-  const res = await apiClient.get<unknown>(`${AUTH_API}/me/auth-methods`);
-  return parseListTolerant(authMethodWire, res.data, 'auth methods').map((row) => ({
-    id: row.id,
-    methodType: row.method_type,
-  }));
-}
-
-/** Open a step-up window by re-verifying the account password. */
-export async function stepUpWithPassword(password: string): Promise<void> {
-  await apiClient.post<unknown>(`${AUTH_API}/step-up`, { password }, CREDENTIAL_CHECK);
-}
-
-/** Open a bootstrap step-up window with an emailed 6-char verification code. */
+/** Open a step-up window with the emailed 6-character code (strong without settled 2FA). */
 export async function stepUpWithEmailCode(code: string): Promise<void> {
   await apiClient.post<unknown>(`${AUTH_API}/step-up`, { code }, CREDENTIAL_CHECK);
 }
@@ -62,26 +39,49 @@ export async function stepUpWithTotp(code: string): Promise<void> {
   await apiClient.post<unknown>(`${AUTH_API}/me/mfa/verify`, { code }, CREDENTIAL_CHECK);
 }
 
-/** magnozy-be's `reason` on the "recent step-up required" 403 (the strong-step-up 403 has none). */
-const RECENT_STEP_UP_REQUIRED_REASON = 'recent_step_up_required';
-
 /**
- * The `detail` of magnozy-be's two step-up 403s, in each locale it serves (en, es):
- * `errors:recentStepUpRequired` ("Recent step-up authentication is required…") and
- * `errors:strongStepUpRequired` ("This action needs a recent confirmation…" — API key creation,
- * revokes), which carries no `reason`, so its wording is the only signal.
+ * magnozy-be's `reason` on the STRONG step-up 403 when this session's window came from a 2FA app
+ * added under 72 hours ago (contract C1, Round 2 #27): that code is not strong yet, so only the
+ * emailed code (or a settled passkey) passes — the step-up card asks for the emailed code.
  */
-const STEP_UP_REQUIRED_DETAIL = /step-?up|recent confirmation|confirmación reciente/i;
+export const EMAIL_CODE_STEP_UP_REQUIRED_REASON = 'email_code_step_up_required';
 
 /**
- * Whether an error is one of magnozy-be's "recent step-up required" 403s — the
- * signal to open the StepUpDialog and retry the original action.
+ * The reasons that mean "confirm it's you, then try again": the "recent step-up required" 403 (the
+ * weaker gate), the STRONG one (contract C1: no strong window on this session) and
+ * {@link EMAIL_CODE_STEP_UP_REQUIRED_REASON}.
+ */
+const STEP_UP_REQUIRED_REASONS: ReadonlySet<string> = new Set([
+  'recent_step_up_required',
+  'strong_step_up_required',
+  EMAIL_CODE_STEP_UP_REQUIRED_REASON,
+]);
+
+/**
+ * The `detail` of magnozy-be's step-up 403s, in each locale it serves (en, es):
+ * `errors:recentStepUpRequired` ("Recent step-up authentication is required…") and
+ * `errors:strongStepUpRequired` ("This action needs a … confirmation…") — the fallback for a
+ * server that sends no `reason` on them (before contract C1).
+ */
+const STEP_UP_REQUIRED_DETAIL =
+  /step-?up|recent confirmation|fresh confirmation|confirmación reciente/i;
+
+/** A 403 — the only status magnozy-be's step-up refusals use. */
+function isForbidden(error: unknown): error is HttpError {
+  return error instanceof HttpError && error.status === 403;
+}
+
+/**
+ * Whether an error is one of magnozy-be's step-up 403s — the signal to open the StepUpDialog
+ * and retry the original action. The `reason` decides; the wording is the fallback.
  */
 export function isStepUpRequiredError(error: unknown): boolean {
-  if (!(error instanceof HttpError) || error.status !== 403) return false;
-  const body = (
-    error.data as { error?: { detail?: string; reason?: string } } | undefined
-  )?.error;
-  if (body?.reason === RECENT_STEP_UP_REQUIRED_REASON) return true;
-  return STEP_UP_REQUIRED_DETAIL.test(body?.detail ?? error.message);
+  if (!isForbidden(error)) return false;
+  const reason = apiErrorReasonOf(error);
+  if (reason !== undefined && STEP_UP_REQUIRED_REASONS.has(reason)) return true;
+  const detail = (error.data as { error?: { detail?: unknown } } | undefined)?.error
+    ?.detail;
+  return STEP_UP_REQUIRED_DETAIL.test(
+    typeof detail === 'string' ? detail : error.message,
+  );
 }

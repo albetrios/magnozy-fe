@@ -598,7 +598,6 @@ function DeleteSection({ workspace }: { workspace: string }) {
         void navigate({ to: '/' });
       },
       {
-        allowEmailCode: false,
         onError: reportError,
         stepUpAction: t(SETTINGS_KEYS.security.stepUp.actions.deleteWorkspace),
       },

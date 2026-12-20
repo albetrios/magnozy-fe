@@ -160,7 +160,9 @@ Implemented chain for `/organization/acme/…` (shell guards on `$organizationSl
    or superseded switch leaves the store where it was (a superseded one 404s)
    Membership is read from the cached list, so a membership revoked since can still pass it; the
    switch then gets magnozy-be's 403, which the guard answers with the same **404**, dropping the
-   stale list (a 403 with reason `mfa_required` is not a membership answer and propagates)
+   stale list (a 403 with reason `mfa_required` is not a membership answer and propagates: the
+   route's error boundary shows the workspace's 2FA rule, opens Settings → Security to set it up
+   and opens the workspace again once it is on — or, with 2FA already on, signs in again with it)
 4. `gatewayFromManifest(manifest)` (`core/security/gateway.ts`) — on the **leaf** route:
    session → module (`requireModuleGate`) → permission (`requirePermissionGate`,
    `manifest.permission`) → else **403** `/unauthorized`
@@ -206,6 +208,15 @@ Hash state (`#settings/<scope>/<section>`) replaces the current `/settings/*` ch
 because the Settings drawer must overlay **any** page — including deep organization URLs —
 without unmounting it (a path change re-runs route matching; a hash change does not).
 Copy-link reproduces page + drawer, refresh survives, back/Esc closes.
+
+**Closing stays on the page.** × and Esc go Back only when the entry before is this same
+page (path + search) without Settings — what an in-app opener leaves, since it pushes the
+hash onto the page it is on. A pasted link, a bookmark or an entry from before a reload has
+something else (or nothing this tab saw) before it, so closing clears the hash in place
+instead. Each entry is recorded by TanStack's `__TSR_index` (`settings-return.ts`, in the
+Settings chunk, off the first paint): the root-mounted `SettingsModalLazy`'s warm-up starts the
+record on the router history as soon as that chunk is in, while the startup splash still holds;
+when that warm-up failed and the overlay's Retry loaded the chunk, the modal's own mount starts it.
 
 **The UI is a drawer** — the shared `RecordDrawer` at 1040px from `md`
 (`min(1040px, 100vw − 56px)`), the full screen below, where the section switch (the

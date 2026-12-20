@@ -66,10 +66,22 @@ export const SETTINGS_KEYS = {
     loadFailed: 'security.loadFailed',
     heading: 'security.heading',
     description: 'security.description',
+    /**
+     * The route screen for a workspace whose owner requires two-factor authentication this
+     * session has not proved (403 `mfa_required`, Round 2 #28) — lazy, so its copy is here,
+     * not in the first-paint `errors` namespace.
+     */
+    teamTwoFactor: {
+      ask: 'security.teamTwoFactor.ask',
+      title: 'security.teamTwoFactor.title',
+      body: 'security.teamTwoFactor.body',
+      bodyEnabled: 'security.teamTwoFactor.bodyEnabled',
+      setUp: 'security.teamTwoFactor.setUp',
+      signInAgain: 'security.teamTwoFactor.signInAgain',
+    },
     stepUp: {
       title: 'security.stepUp.title',
       description: 'security.stepUp.description',
-      passwordLabel: 'security.stepUp.passwordLabel',
       totpLabel: 'security.stepUp.totpLabel',
       emailCodeLabel: 'security.stepUp.emailCodeLabel',
       resend: 'security.stepUp.resend',
@@ -78,13 +90,13 @@ export const SETTINGS_KEYS = {
       invalid: 'security.stepUp.invalid',
       sendFailed: 'security.stepUp.sendFailed',
       sendWait: 'security.stepUp.sendWait',
-      passwordRequired: 'security.stepUp.passwordRequired',
       bodyEmail: 'security.stepUp.bodyEmail',
+      bodyEmailNewApp: 'security.stepUp.bodyEmailNewApp',
       bodyTotp: 'security.stepUp.bodyTotp',
-      bodyPassword: 'security.stepUp.bodyPassword',
       actionDefault: 'security.stepUp.actionDefault',
       cancel: 'security.stepUp.cancel',
       checked: 'security.stepUp.checked',
+      refusedAgain: 'security.stepUp.refusedAgain',
       actions: {
         linkGoogle: 'security.stepUp.actions.linkGoogle',
         unlinkGoogle: 'security.stepUp.actions.unlinkGoogle',
@@ -712,6 +724,10 @@ export const SETTINGS_KEYS = {
         rowSub: 'panels.integrations.page.rowSub',
         neverExpires: 'panels.integrations.page.neverExpires',
         expiresOn: 'panels.integrations.page.expiresOn',
+        expiredOn: 'panels.integrations.page.expiredOn',
+        expiredNote: 'panels.integrations.page.expiredNote',
+        expiredRefused: 'panels.integrations.page.expiredRefused',
+        creatorOutranks: 'panels.integrations.page.creatorOutranks',
         rotate: 'panels.integrations.page.rotate',
         rotateAria: 'panels.integrations.page.rotateAria',
         rotateTitle: 'panels.integrations.page.rotateTitle',

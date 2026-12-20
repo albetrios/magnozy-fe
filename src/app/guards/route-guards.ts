@@ -9,8 +9,7 @@ import {
 } from '@/lib/routes/index.ts';
 import { parseOrganizationSlugParam } from '@/lib/routes/params.ts';
 import { getAccessToken, organizationClaimOf } from '@/shared/auth/token.ts';
-import { apiErrorReason } from '@/shared/errors/errorHandler.ts';
-import { isHttpError } from '@/shared/errors/HttpError.ts';
+import { isHttpError, isOrganizationMfaRequired } from '@/shared/errors/HttpError.ts';
 import { useOnboardingStore } from '@/shared/store/useOnboardingStore/index.ts';
 import { useOrganizationStore } from '@/shared/store/useOrganizationStore/index.ts';
 import { mergeDeploymentFlags } from '@/shared/tenancy/deployment-mode.ts';
@@ -134,16 +133,15 @@ function tokenCarries(organizationId: string): boolean {
  * the switcher. Instead: drop the stale list and 404. The store stays on the
  * organization the token still carries — the guard writes it only once a switch
  * lands. A 403 with reason `mfa_required` is not a refusal of membership and
- * keeps propagating, as does any other failure.
+ * keeps propagating, as does any other failure: the route's error boundary
+ * answers it with the set-up-2FA screen (Round 2 #28).
  */
 async function switchOrNotFound(organizationId: string): Promise<void> {
   try {
     await switchToOrganization(organizationId);
   } catch (error) {
     const membershipRefused =
-      isHttpError(error) &&
-      error.status === 403 &&
-      apiErrorReason(error) !== 'mfa_required';
+      isHttpError(error) && error.status === 403 && !isOrganizationMfaRequired(error);
     if (!membershipRefused) throw error;
     invalidateMyOrganizationSummaries();
     throw notFound();

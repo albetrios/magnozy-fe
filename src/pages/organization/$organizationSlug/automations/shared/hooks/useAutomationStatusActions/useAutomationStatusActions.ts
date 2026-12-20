@@ -53,6 +53,8 @@ export type StatusOutcome =
 interface Target {
   id: string;
   name: string;
+  /** The status it had before the action (`live`, `paused`, `draft`…), when known. */
+  status?: string;
 }
 
 /**
@@ -150,6 +152,38 @@ export function useAutomationStatusActions() {
     [isLocked, refresh, settle, t],
   );
 
+  /**
+   * Undo of a delete: restore, then a live one goes live again. magnozy-be brings a live
+   * automation back paused and starts no status lock on the restore, so "undo, then go live"
+   * is never refused for timing (L-D16); a go-live refused for another reason (a readiness
+   * problem, the plan) leaves it paused, and the toast says so (Round 2 #18).
+   */
+  const undoRemove = useCallback(
+    async (target: Target, restoreKey: string) => {
+      try {
+        await restoreAutomation(target.id, restoreKey);
+      } catch (error) {
+        notifyError(error);
+        return;
+      }
+      if (target.status !== 'live') {
+        refresh();
+        notify.success(t(KEYS.toast.restored));
+        return;
+      }
+      try {
+        await goLiveAutomation(target.id);
+        locks.current.set(target.id, Date.now());
+        notify.success(t(KEYS.toast.restoredLive));
+      } catch {
+        notify.warning(t(KEYS.toast.restoredPaused));
+      } finally {
+        refresh();
+      }
+    },
+    [refresh, t],
+  );
+
   const remove = useCallback(
     async (target: Target): Promise<boolean> => {
       try {
@@ -162,19 +196,11 @@ export function useAutomationStatusActions() {
       const restoreKey = crypto.randomUUID();
       notify.undo(t(KEYS.toast.deleted), {
         id: `automation-deleted-${target.id}`,
-        onUndo: () => {
-          restoreAutomation(target.id, restoreKey).then(
-            () => {
-              refresh();
-              notify.success(t(KEYS.toast.restored));
-            },
-            (error: unknown) => notifyError(error),
-          );
-        },
+        onUndo: () => void undoRemove(target, restoreKey),
       });
       return true;
     },
-    [refresh, t],
+    [refresh, t, undoRemove],
   );
 
   const duplicate = useCallback(

@@ -500,6 +500,22 @@ describe('organization-api api-keys (live)', () => {
     expect(key?.expiresAt).toBeUndefined();
   });
 
+  it('reads can_manage, a server without it counting as manageable (Round 2 #29, C2)', async () => {
+    getMock.mockResolvedValue({
+      data: [
+        { ...KEY_WIRE, id: 'key_mine', can_manage: true },
+        { ...KEY_WIRE, id: 'key_owner', can_manage: false },
+        KEY_WIRE,
+      ],
+    });
+    const rows = (await listApiKeys()).rows;
+    expect(rows.map((key) => [key.id, key.canManage])).toEqual([
+      ['key_mine', true],
+      ['key_owner', false],
+      ['key_1', true],
+    ]);
+  });
+
   it('createApiKey sends scopes and a NUMBER of days, and unwraps raw_key', async () => {
     // Three corrections in one call, all of which the old shape got wrong:
     // `scopes` is REQUIRED and the body is `.strict()` server-side;

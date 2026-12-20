@@ -118,6 +118,7 @@
       "first": "First automation live"
     },
     "done": "Done",
+    "skipped": "Saltato",
     "now": "Now",
     "nowWorkspace": "Now · workspace first",
     "access": {

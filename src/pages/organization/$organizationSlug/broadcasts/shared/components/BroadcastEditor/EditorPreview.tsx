@@ -137,7 +137,7 @@ export function EditorPreview({
             </span>
           </div>
           <div className="border-border flex items-center gap-2 border-b px-3 py-2">
-            <ChevronLeft aria-hidden className="size-4 flex-none" />
+            <ChevronLeft aria-hidden className="size-4 flex-none rtl:-scale-x-100" />
             <span
               aria-hidden
               data-slot="pill"

@@ -138,6 +138,8 @@
     "duplicated": "Copy created as a draft",
     "deleted": "Automation deleted",
     "restored": "Automation restored",
+    "restoredLive": "オートメーションを復元し、再びオンにしました",
+    "restoredPaused": "オートメーションを復元しました — 一時停止中です。準備ができたらオンにしてください。",
     "locked_other": "You just changed this automation. Try again in {{count}} seconds.",
     "viewer": "Viewers can look at automations and audience, but not change anything.",
     "problemsHidden": "Hidden. Problems still show on each card and in the editor.",
@@ -335,6 +337,8 @@
   "trigger": {
     "comment": {
       "where": "Comments on any post",
+      "whereYourPost": "あなたの投稿へのコメント",
+      "whereYourReel": "あなたのリールへのコメント",
       "caption": "They comment"
     },
     "mention": {

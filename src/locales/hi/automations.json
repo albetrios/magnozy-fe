@@ -144,6 +144,8 @@
     "duplicated": "Copy created as a draft",
     "deleted": "Automation deleted",
     "restored": "Automation restored",
+    "restoredLive": "ऑटोमेशन बहाल हुआ और फिर से चालू है",
+    "restoredPaused": "ऑटोमेशन बहाल हुआ — यह रुका हुआ है। तैयार होने पर इसे चालू करें।",
     "locked_one": "You just changed this automation. Try again in {{count}} second.",
     "locked_other": "You just changed this automation. Try again in {{count}} seconds.",
     "viewer": "Viewers can look at automations and audience, but not change anything.",
@@ -343,6 +345,8 @@
   "trigger": {
     "comment": {
       "where": "Comments on any post",
+      "whereYourPost": "आपकी पोस्ट पर कमेंट",
+      "whereYourReel": "आपकी रील पर कमेंट",
       "caption": "They comment"
     },
     "mention": {

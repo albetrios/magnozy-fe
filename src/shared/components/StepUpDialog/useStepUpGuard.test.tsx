@@ -2,49 +2,70 @@ import { render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
-const { isStepUpRequiredError } = vi.hoisted(() => ({
+import type * as StepUpApi from '@/shared/api/step-up-api.ts';
+import { HttpError } from '@/shared/errors/HttpError.ts';
+
+const { isStepUpRequiredError, notifyErrorMock } = vi.hoisted(() => ({
   isStepUpRequiredError: vi.fn(),
+  notifyErrorMock: vi.fn(),
 }));
-vi.mock('@/shared/api/step-up-api.ts', () => ({ isStepUpRequiredError }));
-// The dialog has its own suite — stub it to a button that fires onVerified.
+vi.mock('@/shared/api/step-up-api.ts', async (importOriginal) => ({
+  ...(await importOriginal<typeof StepUpApi>()),
+  isStepUpRequiredError,
+}));
+vi.mock('@/shared/notify/index.ts', () => ({ notify: { error: notifyErrorMock } }));
+
+/** The loop's line (`settings:security.stepUp.refusedAgain`, English). */
+const REFUSED_AGAIN =
+  'This action needs a fresh confirmation: a passkey, your 2FA code, or an email code if you have no 2FA app or added it less than 3 days ago.';
+// The dialog has its own suite — stub it to a button that verifies the factor it was asked
+// for (the authenticator code when none was named).
 vi.mock('./StepUpDialog.tsx', () => ({
   StepUpDialog: ({
     onVerified,
-    allowEmailCode,
+    requiredFactor,
   }: {
-    onVerified: () => void;
-    allowEmailCode?: boolean;
+    onVerified: (factor: 'totp' | 'email') => void;
+    requiredFactor?: 'email';
   }) => (
     <button
       type="button"
       data-testid="stub-step-up"
-      data-allow-email={String(allowEmailCode)}
-      onClick={onVerified}
+      data-required-factor={requiredFactor ?? 'any'}
+      onClick={() => onVerified(requiredFactor ?? 'totp')}
     >
       verify
     </button>
   ),
 }));
 
-import { useStepUpGuard } from './useStepUpGuard.tsx';
+const actualStepUpApi = await vi.importActual<typeof StepUpApi>(
+  '@/shared/api/step-up-api.ts',
+);
+
+/** magnozy-be's strong step-up 403 with its C1 reason. */
+const strongRefusal = (reason: string) =>
+  new HttpError('Forbidden', 403, '/auth/me/sessions/ses_1', 'DELETE', {
+    error: {
+      code: 'forbidden',
+      reason,
+      detail: 'This action needs a fresh confirmation.',
+    },
+  });
+
+import { stepUpFactorRequiredBy, useStepUpGuard } from './useStepUpGuard.tsx';
 
 function Harness({
   action,
-  allowEmailCode,
   onError,
 }: {
   action: () => Promise<unknown>;
-  allowEmailCode?: boolean;
   onError?: (error: unknown) => void;
 }) {
   const { guard, stepUpDialog } = useStepUpGuard();
   return (
     <div>
-      <button
-        type="button"
-        data-testid="run"
-        onClick={() => guard(action, { allowEmailCode, onError })}
-      >
+      <button type="button" data-testid="run" onClick={() => guard(action, { onError })}>
         run
       </button>
       {stepUpDialog}
@@ -62,11 +83,10 @@ describe('useStepUpGuard', () => {
       .mockRejectedValueOnce(new Error('step-up required'))
       .mockResolvedValueOnce('ok');
     const user = userEvent.setup();
-    render(<Harness action={action} allowEmailCode={false} />);
+    render(<Harness action={action} />);
 
     await user.click(screen.getByTestId('run'));
     const stub = await screen.findByTestId('stub-step-up');
-    expect(stub).toHaveAttribute('data-allow-email', 'false');
 
     await user.click(stub);
     await waitFor(() => expect(action).toHaveBeenCalledTimes(2));
@@ -187,5 +207,102 @@ describe('useStepUpGuard', () => {
 
     await waitFor(() => expect(action).toHaveBeenCalledTimes(1));
     release(undefined);
+  });
+
+  describe('a 2FA app under 3 days old (Round 2 #27, contract C1)', () => {
+    beforeEach(() => {
+      isStepUpRequiredError.mockImplementation(actualStepUpApi.isStepUpRequiredError);
+    });
+
+    it("asks for the emailed code once the app's code is not enough, then re-runs", async () => {
+      const action = vi
+        .fn()
+        .mockRejectedValueOnce(strongRefusal('strong_step_up_required'))
+        .mockRejectedValueOnce(strongRefusal('email_code_step_up_required'))
+        .mockResolvedValueOnce('ok');
+      const onError = vi.fn();
+      const user = userEvent.setup();
+      render(<Harness action={action} onError={onError} />);
+
+      await user.click(screen.getByTestId('run'));
+      const first = await screen.findByTestId('stub-step-up');
+      expect(first).toHaveAttribute('data-required-factor', 'any');
+      await user.click(first);
+
+      await waitFor(() =>
+        expect(screen.getByTestId('stub-step-up')).toHaveAttribute(
+          'data-required-factor',
+          'email',
+        ),
+      );
+      await user.click(screen.getByTestId('stub-step-up'));
+
+      await waitFor(() => expect(action).toHaveBeenCalledTimes(3));
+      expect(screen.queryByTestId('stub-step-up')).not.toBeInTheDocument();
+      expect(onError).not.toHaveBeenCalled();
+    });
+
+    it('never opens the same box again: a re-run refused for the check just made says why', async () => {
+      const refusal = strongRefusal('strong_step_up_required');
+      const action = vi.fn().mockRejectedValue(refusal);
+      const onError = vi.fn();
+      const user = userEvent.setup();
+      render(<Harness action={action} onError={onError} />);
+
+      await user.click(screen.getByTestId('run'));
+      await user.click(await screen.findByTestId('stub-step-up'));
+
+      await waitFor(() =>
+        expect(notifyErrorMock).toHaveBeenCalledWith(REFUSED_AGAIN, {
+          id: 'step-up-refused-again',
+        }),
+      );
+      // The caller's error path has no words for it: the guard says it, once.
+      expect(onError).not.toHaveBeenCalled();
+      expect(action).toHaveBeenCalledTimes(2);
+      expect(screen.queryByTestId('stub-step-up')).not.toBeInTheDocument();
+    });
+
+    it('says it the same way when the caller has no error path of its own', async () => {
+      const refusal = strongRefusal('email_code_step_up_required');
+      const action = vi.fn().mockRejectedValue(refusal);
+      const user = userEvent.setup();
+      render(<Harness action={action} />);
+
+      await user.click(screen.getByTestId('run'));
+      const stub = await screen.findByTestId('stub-step-up');
+      expect(stub).toHaveAttribute('data-required-factor', 'email');
+      await user.click(stub);
+
+      await waitFor(() =>
+        expect(notifyErrorMock).toHaveBeenCalledWith(REFUSED_AGAIN, {
+          id: 'step-up-refused-again',
+        }),
+      );
+      expect(screen.queryByTestId('stub-step-up')).not.toBeInTheDocument();
+    });
+  });
+});
+
+describe('stepUpFactorRequiredBy', () => {
+  it('names the emailed code only for a 403 email_code_step_up_required', () => {
+    expect(stepUpFactorRequiredBy(strongRefusal('email_code_step_up_required'))).toBe(
+      'email',
+    );
+    expect(
+      stepUpFactorRequiredBy(strongRefusal('strong_step_up_required')),
+    ).toBeUndefined();
+    expect(
+      stepUpFactorRequiredBy(strongRefusal('recent_step_up_required')),
+    ).toBeUndefined();
+    expect(stepUpFactorRequiredBy(new Error('boom'))).toBeUndefined();
+    // Only a 403 asks for a step-up at all.
+    expect(
+      stepUpFactorRequiredBy(
+        new HttpError('Conflict', 409, '/x', 'DELETE', {
+          error: { reason: 'email_code_step_up_required' },
+        }),
+      ),
+    ).toBeUndefined();
   });
 });

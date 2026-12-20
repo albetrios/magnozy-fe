@@ -172,6 +172,52 @@ describe('AutomationRow', () => {
     ).not.toBeInTheDocument();
   });
 
+  // Round 2 #20: every comment row said "Comments on any post", one post or not.
+  it.each([
+    { what: 'any post', postId: null, media: null, line: 'Comments on any post' },
+    {
+      what: 'one post',
+      postId: '17890001',
+      media: { ...post, kind: 'post' as const },
+      line: 'Comments on your post',
+    },
+    { what: 'one reel', postId: '17890001', media: post, line: 'Comments on your reel' },
+    {
+      what: 'one post not loaded',
+      postId: '17890001',
+      media: null,
+      line: 'Comments on your post',
+    },
+  ])(
+    'names the post a comment automation listens to ($what)',
+    async ({ postId, media, line }) => {
+      renderWithProviders(
+        <AutomationRow
+          row={{ ...row, postId }}
+          media={media}
+          index={0}
+          swipe={false}
+          {...handlers()}
+        />,
+      );
+      expect(
+        await screen.findByText((text) => text.startsWith(`${line} ·`)),
+      ).toBeInTheDocument();
+    },
+  );
+
+  it('keeps the way to start for a row that is not a comment automation', async () => {
+    renderWithProviders(
+      <AutomationRow
+        row={{ ...row, triggerType: 'story_reply', postId: '17890001' }}
+        index={0}
+        swipe={false}
+        {...handlers()}
+      />,
+    );
+    expect(await screen.findByText(/^Replies to your story ·/)).toBeInTheDocument();
+  });
+
   it('renders the swipe actions on narrow touch screens', async () => {
     renderWithProviders(<AutomationRow row={row} index={0} swipe {...handlers()} />);
     expect(await screen.findByTestId('automations-swipe-delete')).toBeInTheDocument();

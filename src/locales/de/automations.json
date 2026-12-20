@@ -144,6 +144,8 @@
     "duplicated": "Copy created as a draft",
     "deleted": "Automation deleted",
     "restored": "Automation restored",
+    "restoredLive": "Automation wiederhergestellt und wieder live",
+    "restoredPaused": "Automation wiederhergestellt — sie ist pausiert. Schalten Sie sie ein, wenn Sie so weit sind.",
     "locked_one": "You just changed this automation. Try again in {{count}} second.",
     "locked_other": "You just changed this automation. Try again in {{count}} seconds.",
     "viewer": "Viewers can look at automations and audience, but not change anything.",
@@ -343,6 +345,8 @@
   "trigger": {
     "comment": {
       "where": "Comments on any post",
+      "whereYourPost": "Kommentare zu Ihrem Beitrag",
+      "whereYourReel": "Kommentare zu Ihrem Reel",
       "caption": "They comment"
     },
     "mention": {

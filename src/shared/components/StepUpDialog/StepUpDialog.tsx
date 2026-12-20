@@ -3,12 +3,7 @@ import { useTranslation } from 'react-i18next';
 
 import { cn } from '@/lib/utils.ts';
 import { authApi } from '@/shared/api/auth-api.ts';
-import {
-  listAuthMethods,
-  stepUpWithEmailCode,
-  stepUpWithPassword,
-  stepUpWithTotp,
-} from '@/shared/api/step-up-api.ts';
+import { stepUpWithEmailCode, stepUpWithTotp } from '@/shared/api/step-up-api.ts';
 import {
   ResponsiveDialog,
   ResponsiveDialogBody,
@@ -28,29 +23,26 @@ import {
 import { SkeletonBar } from '@/shared/components/SkeletonRows/index.ts';
 import { TotpCodeInput } from '@/shared/components/TotpCodeInput/index.ts';
 import { Button } from '@/shared/components/ui/button.tsx';
-import { Input } from '@/shared/components/ui/input.tsx';
 import { getRateLimitRetryAfterSeconds } from '@/shared/errors/rate-limit.ts';
 import { FormError } from '@/shared/forms/FormError/index.ts';
-import { useAppQuery } from '@/shared/hooks/useAppQuery/index.ts';
 import { useMfaStatus } from '@/shared/hooks/useMfa/index.ts';
 import { ShieldCheck } from '@/shared/icons/index.ts';
 import { notify } from '@/shared/notify/index.ts';
 import { useAuthStore } from '@/shared/store/useAuthStore/index.ts';
 
-type StepUpFactor = 'password' | 'totp' | 'email';
+/** The check the card asks for: the authenticator code, or the emailed code. */
+export type StepUpFactor = 'totp' | 'email';
 
 export interface StepUpDialogProps {
   open: boolean;
   onOpenChange: (open: boolean) => void;
-  /** Called after the step-up window opens — re-run the gated action here. */
-  onVerified: () => void;
+  /** Called with the factor checked after the step-up window opens — re-run the gated action here. */
+  onVerified: (factor: StepUpFactor) => void;
   /**
-   * Whether the bootstrap email-code factor may be offered. Destructive
-   * mutations (revoke/delete) need a STRONG window magnozy-be only grants for
-   * password/TOTP — pass `false` there so the dialog never offers a factor the
-   * backend would reject.
+   * The factor magnozy-be asked for: `email` when this session's 2FA app is under 3 days old
+   * (`email_code_step_up_required`, contract C1) — the app's code is not enough yet.
    */
-  allowEmailCode?: boolean;
+  requiredFactor?: 'email';
   /**
    * What the person is about to do, finishing "…before you {action}" ("create an API
    * key", md:settings-account.md:74). Defaults to "continue".
@@ -59,38 +51,29 @@ export interface StepUpDialogProps {
 }
 
 /**
- * Which factor to ask for: MFA accounts must verify TOTP (magnozy-be rejects
- * their password/email step-up); password accounts re-enter their password;
- * passwordless-no-MFA accounts use the bootstrap email code where allowed.
+ * Which factor to ask for (Round 2 #26, D18): a person with 2FA verifies their authenticator
+ * code (magnozy-be refuses their emailed code with `mfa_step_up_required`); everyone else gets
+ * the emailed code, for every action — magnozy-be takes it as the STRONG check for a person
+ * without settled 2FA (sessions, API keys, sign-in ways). There is no password: sign-in is by
+ * email code, and magnozy-be has no password step-up.
  */
-function resolveFactor(
-  mfaEnabled: boolean,
-  hasPassword: boolean,
-  allowEmailCode: boolean,
-): StepUpFactor {
-  if (mfaEnabled) return 'totp';
-  if (hasPassword) return 'password';
-  return allowEmailCode ? 'email' : 'password';
+function resolveFactor(mfaEnabled: boolean, requiredFactor?: 'email'): StepUpFactor {
+  if (requiredFactor) return requiredFactor;
+  return mfaEnabled ? 'totp' : 'email';
 }
 
-/** The input block for the active factor (password / TOTP / email code). */
+/** The input block for the active factor (TOTP / email code). */
 function StepUpFactorFields({
   factor,
-  password,
-  onPasswordChange,
   code,
   onCodeChange,
-  showPasswordHint,
   codeSent,
   isSending,
   onResend,
 }: {
   factor: StepUpFactor;
-  password: string;
-  onPasswordChange: (value: string) => void;
   code: string;
   onCodeChange: (value: string) => void;
-  showPasswordHint: boolean;
   /** A send succeeded (the resend link's `data-code-sent`). */
   codeSent: boolean;
   /** A send is in flight — the link must not fire a second email. */
@@ -99,26 +82,6 @@ function StepUpFactorFields({
 }) {
   const { t } = useTranslation(SETTINGS_NS);
   const keys = SETTINGS_KEYS.security.stepUp;
-
-  if (factor === 'password') {
-    return (
-      <SettingsField
-        label={t(keys.passwordLabel)}
-        htmlFor="step-up-password"
-        hint={showPasswordHint ? t(keys.passwordRequired) : undefined}
-      >
-        <Input
-          id="step-up-password"
-          type="password"
-          autoCapitalize="none"
-          autoComplete="current-password"
-          value={password}
-          onChange={(event) => onPasswordChange(event.target.value)}
-          data-testid="step-up-password"
-        />
-      </SettingsField>
-    );
-  }
 
   if (factor === 'totp') {
     return (
@@ -165,16 +128,17 @@ function StepUpFactorFields({
  * credential mutations (MFA enrollment, passkey registration, revokes): the design's
  * "Confirm it's you" confirm card (shield sticker, "…before you {action}",
  * md:settings-account.md:74), with the code entered in the same card (D54). Picks
- * the right factor for the account, verifies it, then hands control back via
- * `onVerified` so the caller retries the original action. It holds every exit while
- * the factor is being verified. There is no "Use a passkey" choice: magnozy-be has no
- * passkey step-up (only password, TOTP and the emailed code).
+ * the factor for the account ({@link resolveFactor}: the authenticator code with 2FA,
+ * else the emailed code), verifies it, then hands control back via `onVerified` so the
+ * caller retries the original action. It holds every exit while the factor is being
+ * verified. A passkey re-sign-in is not offered here: the emailed code already serves
+ * every person without settled 2FA (Round 2 #26, D18).
  */
 export function StepUpDialog({
   open,
   onOpenChange,
   onVerified,
-  allowEmailCode = true,
+  requiredFactor,
   action,
 }: StepUpDialogProps) {
   const { t } = useTranslation(SETTINGS_NS);
@@ -186,14 +150,7 @@ export function StepUpDialog({
   // the TOTP input under their cursor (SET-9).
   const mfaStatus = useMfaStatus();
   const mfaEnabled = mfaStatus.data ?? false;
-  const methods = useAppQuery({
-    queryKey: ['auth', 'auth-methods'],
-    queryFn: listAuthMethods,
-    enabled: open,
-    staleTime: 60_000,
-  });
 
-  const [password, setPassword] = useState('');
   const [code, setCode] = useState('');
   const [error, setError] = useState<string | null>(null);
   const [submitting, setSubmitting] = useState(false);
@@ -212,11 +169,9 @@ export function StepUpDialog({
   /** The form the footer's Verify submits — Enter in the field verifies too. */
   const formId = `step-up-form-${useId().replace(/:/g, '')}`;
 
-  const hasPassword = (methods.data ?? []).some((m) => m.methodType === 'PASSWORD');
-  /** Both reads answered — until then the factor is a guess, not a decision. */
-  const factorResolved = !(mfaStatus.isPending || methods.isPending);
-  const factor = resolveFactor(mfaEnabled, hasPassword, allowEmailCode);
-  const passwordlessDeadEnd = factor === 'password' && !hasPassword && factorResolved;
+  /** The 2FA read answered (or the server named the factor) — until then the factor is a guess. */
+  const factorResolved = requiredFactor !== undefined || !mfaStatus.isPending;
+  const factor = resolveFactor(mfaEnabled, requiredFactor);
 
   /** Seconds until magnozy-be takes a new code after a "too soon" refusal; `null` when not waiting. */
   const [waitSeconds, setWaitSeconds] = useState<number | null>(null);
@@ -264,7 +219,7 @@ export function StepUpDialog({
       sentForOpen.current = false;
       return;
     }
-    // Gated on BOTH reads: sending on a half-known account is the email the
+    // Gated on the 2FA read: sending on a half-known account is the email the
     // user should never have received.
     if (factor === 'email' && !sentForOpen.current && factorResolved) {
       sentForOpen.current = true;
@@ -275,7 +230,6 @@ export function StepUpDialog({
   function handleOpenChange(next: boolean) {
     if (!next) {
       setWaitSeconds(null);
-      setPassword('');
       setCode('');
       setError(null);
       setCodeSent(false);
@@ -289,12 +243,11 @@ export function StepUpDialog({
     setError(null);
     setSubmitting(true);
     try {
-      if (factor === 'password') await stepUpWithPassword(password);
-      else if (factor === 'totp') await stepUpWithTotp(code);
+      if (factor === 'totp') await stepUpWithTotp(code);
       else await stepUpWithEmailCode(code);
       handleOpenChange(false);
       notify.success(t(keys.checked));
-      onVerified();
+      onVerified(factor);
     } catch {
       setError(t(keys.invalid));
     } finally {
@@ -303,15 +256,14 @@ export function StepUpDialog({
     }
   }
 
-  const submitDisabled =
-    submitting ||
-    !factorResolved ||
-    (factor === 'password' ? password.length === 0 : code.length < 6);
+  const submitDisabled = submitting || !factorResolved || code.length < 6;
 
   const doing = action ?? t(keys.actionDefault);
   let body = t(keys.bodyEmail, { email, action: doing });
   if (factor === 'totp') body = t(keys.bodyTotp, { action: doing });
-  else if (factor === 'password') body = t(keys.bodyPassword, { action: doing });
+  // Why the emailed code when the person has an app: it is under 3 days old (C1).
+  else if (requiredFactor === 'email')
+    body = t(keys.bodyEmailNewApp, { email, action: doing });
 
   return (
     <ResponsiveDialog
@@ -353,11 +305,8 @@ export function StepUpDialog({
             {factorResolved ? (
               <StepUpFactorFields
                 factor={factor}
-                password={password}
-                onPasswordChange={setPassword}
                 code={code}
                 onCodeChange={setCode}
-                showPasswordHint={passwordlessDeadEnd}
                 codeSent={codeSent}
                 isSending={isSending}
                 onResend={sendEmailCode}

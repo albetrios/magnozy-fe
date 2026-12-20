@@ -18,8 +18,10 @@ import {
   canSaveDraft,
   type EditorErrors,
   editorErrors,
+  type EditorMessage,
   type EditorValues,
   localDateTime,
+  messageCardErrorsOf,
 } from '../../broadcast-editor-model.ts';
 import { tagsTree, WHOLE_AUDIENCE } from '../../broadcast-status.ts';
 import { type AudienceSelection, segmentSelection } from '../../broadcasts-api.ts';
@@ -70,6 +72,7 @@ function shownErrors(
   }
   if (touched('messages')) {
     if (errors.message) shown.message = errors.message;
+    if (errors.messageLength) shown.messageLength = errors.messageLength;
     if (errors.link) shown.link = errors.link;
   }
   if (errors.when && touched('timing', 'date', 'time')) shown.when = errors.when;
@@ -79,9 +82,48 @@ function shownErrors(
 /** The step an error belongs to — the one a failed submit scrolls to. */
 function stepOf(errors: EditorErrors): string | null {
   if (errors.audience) return 'broadcast-audience';
-  if (errors.message || errors.link) return 'broadcast-messages';
+  if (errors.message || errors.messageLength || errors.link) return 'broadcast-messages';
   if (errors.when) return 'broadcast-timing';
   return null;
+}
+
+/** A server refusal shown under a card, with the card as it was when refused. */
+interface CardRefusal {
+  message: string;
+  card: EditorMessage;
+}
+
+/** Whether a card still holds what the server refused (its line clears once it changes). */
+const sameCard = (left: EditorMessage | undefined, right: EditorMessage) =>
+  left !== undefined &&
+  left.text === right.text &&
+  left.waitMinutes === right.waitMinutes &&
+  left.image?.url === right.image?.url &&
+  JSON.stringify(left.buttons) === JSON.stringify(right.buttons);
+
+/**
+ * magnozy-be's refusal of a save, per card: it names the stored message it refused
+ * (`body.messages.N.text`), so its line goes under that card — not only the toast's "fix the
+ * problems listed" (Round 2 #1) — until the card changes.
+ */
+function useCardRefusals() {
+  const [refusals, setRefusals] = useState<ReadonlyMap<number, CardRefusal>>(new Map());
+  return {
+    record: (error: unknown, values: EditorValues) => {
+      const byCard = [...messageCardErrorsOf(error, values)].flatMap(
+        ([index, message]) => {
+          const card = values.messages[index];
+          return card ? [[index, { message, card }] as const] : [];
+        },
+      );
+      setRefusals(new Map(byCard));
+    },
+    errorsOf: (messages: readonly EditorMessage[]) =>
+      messages.map((card, index) => {
+        const refusal = refusals.get(index);
+        return refusal && sameCard(card, refusal.card) ? refusal.message : null;
+      }),
+  };
 }
 
 /**
@@ -123,6 +165,7 @@ export function BroadcastEditor({
   const [mode, setMode] = useState<EditorMode>('edit');
   const [confirming, setConfirming] = useState(false);
   const [closing, setClosing] = useState(false);
+  const refusals = useCardRefusals();
   const segments = useSegments(accountId).data ?? [];
   const tags = useContactTags(accountId).data ?? [];
   const selection = useMemo(
@@ -162,7 +205,12 @@ export function BroadcastEditor({
       document.getElementById(stepOf(failing) ?? '')?.scrollIntoView({ block: 'start' });
   };
   const run = async (intent: 'draft' | 'send') => {
-    await save.mutateAsync({ values, intent });
+    try {
+      await save.mutateAsync({ values, intent });
+    } catch (error) {
+      refusals.record(error, values);
+      throw error;
+    }
     setClosing(true);
   };
   const idleHint = footerHint({
@@ -180,6 +228,7 @@ export function BroadcastEditor({
     else
       fail({
         ...(errors.name ? { name: errors.name } : {}),
+        ...(errors.messageLength ? { messageLength: errors.messageLength } : {}),
         ...(errors.link ? { link: errors.link } : {}),
       });
   };
@@ -246,7 +295,12 @@ export function BroadcastEditor({
                 messages={values.messages}
                 aiContext={{ accountId, broadcastName: values.name }}
                 onChange={(messages) => change({ messages })}
-                error={sectionError({ message: shown.message, link: shown.link })}
+                cardErrors={refusals.errorsOf(values.messages)}
+                error={sectionError({
+                  message: shown.message,
+                  messageLength: shown.messageLength,
+                  link: shown.link,
+                })}
               />
               <TimingStep
                 values={values}

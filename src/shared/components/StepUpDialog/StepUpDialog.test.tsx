@@ -7,24 +7,15 @@ import { useAuthStore } from '@/shared/store/useAuthStore/index.ts';
 import { axeForDialog } from '@/tests/utils/axe-for-dialog.ts';
 import { renderWithProviders } from '@/tests/utils/renderWithProviders.tsx';
 
-const {
-  listAuthMethods,
-  stepUpWithPassword,
-  stepUpWithEmailCode,
-  stepUpWithTotp,
-  sendCode,
-  useMfaStatusMock,
-} = vi.hoisted(() => ({
-  listAuthMethods: vi.fn(),
-  stepUpWithPassword: vi.fn(),
-  stepUpWithEmailCode: vi.fn(),
-  stepUpWithTotp: vi.fn(),
-  sendCode: vi.fn(),
-  useMfaStatusMock: vi.fn(),
-}));
+const { stepUpWithEmailCode, stepUpWithTotp, sendCode, useMfaStatusMock } = vi.hoisted(
+  () => ({
+    stepUpWithEmailCode: vi.fn(),
+    stepUpWithTotp: vi.fn(),
+    sendCode: vi.fn(),
+    useMfaStatusMock: vi.fn(),
+  }),
+);
 vi.mock('@/shared/api/step-up-api.ts', () => ({
-  listAuthMethods,
-  stepUpWithPassword,
   stepUpWithEmailCode,
   stepUpWithTotp,
   isStepUpRequiredError: vi.fn(),
@@ -54,19 +45,17 @@ beforeEach(() => {
     isAuthenticated: true,
   });
   useMfaStatusMock.mockReturnValue({ data: false, isPending: false });
-  listAuthMethods.mockResolvedValue([]);
   sendCode.mockResolvedValue({});
 });
 
 describe('StepUpDialog', () => {
   it('is the centred “Confirm it’s you” card: named, Cancel closes, Verify in its footer', async () => {
-    listAuthMethods.mockResolvedValue([{ id: 'am_1', methodType: 'PASSWORD' }]);
     const onOpenChange = vi.fn();
     renderDialog({ onOpenChange });
 
     const card = await screen.findByTestId('step-up-dialog');
     expect(screen.getByRole('alertdialog', { name: 'Confirm it’s you' })).toBe(card);
-    await screen.findByTestId('step-up-password');
+    await screen.findByTestId('step-up-code');
     expect(screen.getByTestId('step-up-submit')).toHaveTextContent('Verify');
     expect(screen.getByTestId('step-up-submit')).toHaveAttribute('type', 'submit');
     expect(await axeForDialog(card)).toHaveNoViolations();
@@ -78,14 +67,14 @@ describe('StepUpDialog', () => {
   });
 
   it('verifies on Enter in the factor’s field — the footer button submits its form', async () => {
-    listAuthMethods.mockResolvedValue([{ id: 'am_1', methodType: 'PASSWORD' }]);
-    stepUpWithPassword.mockResolvedValue(undefined);
+    useMfaStatusMock.mockReturnValue({ data: true, isPending: false });
+    stepUpWithTotp.mockResolvedValue(undefined);
     const user = userEvent.setup();
     const { onVerified } = renderDialog();
 
-    await user.type(await screen.findByTestId('step-up-password'), 'hunter2{Enter}');
+    await user.type(await screen.findByTestId('step-up-code'), '123456{Enter}');
 
-    await waitFor(() => expect(stepUpWithPassword).toHaveBeenCalledWith('hunter2'));
+    await waitFor(() => expect(stepUpWithTotp).toHaveBeenCalledWith('123456'));
     expect(onVerified).toHaveBeenCalledTimes(1);
   });
 
@@ -98,7 +87,7 @@ describe('StepUpDialog', () => {
     expect(loading.querySelector('.animate-pulse')).toBeNull();
   });
 
-  it('passwordless-no-MFA: auto-sends the email code and verifies with it', async () => {
+  it('without 2FA: auto-sends the email code and verifies with it', async () => {
     stepUpWithEmailCode.mockResolvedValue(undefined);
     const user = userEvent.setup();
     const { onVerified } = renderDialog();
@@ -119,20 +108,19 @@ describe('StepUpDialog', () => {
     expect(onVerified).toHaveBeenCalledTimes(1);
   });
 
-  it('password account: asks for the password and verifies with it', async () => {
-    listAuthMethods.mockResolvedValue([{ id: 'am_1', methodType: 'PASSWORD' }]);
-    stepUpWithPassword.mockResolvedValue(undefined);
-    const user = userEvent.setup();
-    const { onVerified } = renderDialog();
+  it.each(['sign out a device', 'delete the workspace', 'remove two-step verification'])(
+    'without 2FA, asks for the emailed code — never a password — to %s (Round 2 #26)',
+    async (action) => {
+      renderDialog({ action });
 
-    const field = await screen.findByTestId('step-up-password');
-    await user.type(field, 'hunter2');
-    await user.click(screen.getByTestId('step-up-submit'));
-
-    await waitFor(() => expect(stepUpWithPassword).toHaveBeenCalledWith('hunter2'));
-    expect(onVerified).toHaveBeenCalledTimes(1);
-    expect(sendCode).not.toHaveBeenCalled();
-  });
+      expect(await screen.findByTestId('step-up-code')).toBeInTheDocument();
+      expect(screen.queryByLabelText(/password/i)).not.toBeInTheDocument();
+      expect(screen.getByTestId('step-up-dialog')).toHaveTextContent(
+        `Enter the 6-digit code we email to you@acme.test before you ${action}.`,
+      );
+      await waitFor(() => expect(sendCode).toHaveBeenCalledWith('you@acme.test'));
+    },
+  );
 
   it('MFA account: verifies a TOTP code via /auth/me/mfa/verify', async () => {
     useMfaStatusMock.mockReturnValue({ data: true, isPending: false });
@@ -147,11 +135,25 @@ describe('StepUpDialog', () => {
     expect(onVerified).toHaveBeenCalledTimes(1);
   });
 
-  it('never offers the email code for destructive actions (allowEmailCode=false)', async () => {
-    renderDialog({ allowEmailCode: false });
-    expect(await screen.findByTestId('step-up-password')).toBeInTheDocument();
-    await waitFor(() => expect(listAuthMethods).toHaveBeenCalled());
-    expect(sendCode).not.toHaveBeenCalled();
+  it('asks a 2FA person for the emailed code when the server names it, and says why (Round 2 #27)', async () => {
+    useMfaStatusMock.mockReturnValue({ data: true, isPending: false });
+    stepUpWithEmailCode.mockResolvedValue(undefined);
+    const user = userEvent.setup();
+    const { onVerified } = renderDialog({
+      requiredFactor: 'email',
+      action: 'sign out a device',
+    });
+
+    await waitFor(() => expect(sendCode).toHaveBeenCalledWith('you@acme.test'));
+    expect(screen.getByTestId('step-up-dialog')).toHaveTextContent(
+      'Your authenticator app was added less than 3 days ago, so enter the 6-digit code we email to you@acme.test before you sign out a device.',
+    );
+    await user.type(screen.getByTestId('step-up-code'), '123456');
+    await user.click(screen.getByTestId('step-up-submit'));
+
+    await waitFor(() => expect(stepUpWithEmailCode).toHaveBeenCalledWith('123456'));
+    expect(stepUpWithTotp).not.toHaveBeenCalled();
+    expect(onVerified).toHaveBeenCalledWith('email');
   });
 
   it('shows an inline error and keeps the dialog open when verification fails', async () => {
@@ -167,7 +169,7 @@ describe('StepUpDialog', () => {
     expect(onVerified).not.toHaveBeenCalled();
   });
 
-  // ── SET-9: no factor is chosen until BOTH reads have answered ─────────────
+  // ── SET-9: no factor is chosen until the 2FA read has answered ────────────
 
   it('sends no email while the MFA status is still loading', async () => {
     // Regression: `data ?? false` read as "no second factor", so an MFA user
@@ -178,7 +180,6 @@ describe('StepUpDialog', () => {
 
     expect(await screen.findByTestId('step-up-loading')).toBeInTheDocument();
     expect(screen.queryByTestId('step-up-code')).not.toBeInTheDocument();
-    expect(screen.queryByTestId('step-up-password')).not.toBeInTheDocument();
     expect(sendCode).not.toHaveBeenCalled();
     expect(screen.getByTestId('step-up-submit')).toBeDisabled();
   });

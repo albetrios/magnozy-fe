@@ -686,6 +686,8 @@ const apiKeyWire = z.object({
   created_at: isoDateString,
   last_used_at: isoDateString.nullable().optional(),
   expires_at: isoDateString.nullable().optional(),
+  /** Whether the caller may change the key (contract C2); a server without it → `true`. */
+  can_manage: z.boolean().optional(),
 });
 type ApiKeyWire = z.infer<typeof apiKeyWire>;
 
@@ -697,6 +699,7 @@ function toApiKey(w: ApiKeyWire): ApiKey {
     createdAt: w.created_at,
     lastUsedAt: w.last_used_at ?? undefined,
     expiresAt: w.expires_at ?? undefined,
+    canManage: w.can_manage ?? true,
   };
 }
 
@@ -752,6 +755,7 @@ export async function revokeApiKey(keyId: string): Promise<{ id: string }> {
 /**
  * Rotate an API key (`POST …/api-keys/:id/rotate`, `api-key:manage` + a strong recent
  * step-up): a new secret, shown once; the old one stops at once; name, scopes and expiry stay.
+ * An expired key is refused (409 `api_key_expired`, Round 2 #22).
  */
 export async function rotateApiKey(keyId: string): Promise<ApiKeyWithSecret> {
   const res = await apiClient.post<unknown>(

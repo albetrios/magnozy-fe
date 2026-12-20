@@ -70,7 +70,11 @@ export function useRenameApiKey() {
   });
 }
 
-/** Revoke (delete) an API key — optimistically drops it from the list. */
+/**
+ * Revoke (delete) an API key — optimistically drops it from the list. Its one caller, the API-keys
+ * panel (`ApiKeysSections`), says its failures: a refusal for a key out of reach has the panel's
+ * own words.
+ */
 export function useRevokeApiKey() {
   const orgId = useOrganizationStore((s) => s.organizationId);
   return useAppMutation({
@@ -83,6 +87,7 @@ export function useRevokeApiKey() {
     successMessage: i18n.t(ERRORS_KEYS.frontend.hooks.apiKeys.revokeSuccess, {
       ns: ERRORS_NS,
     }),
+    notifyOnError: false,
   });
 }
 

@@ -1,7 +1,12 @@
 import { describe, expect, it } from 'vitest';
 
 import { INBOX_KEYS } from '../inbox.constants.ts';
-import { REPLY_MAX_BYTES, replyFormSchema } from './inbox-contracts.ts';
+import { conversationFixture } from './inbox.fixtures.ts';
+import {
+  conversationSchema,
+  REPLY_MAX_BYTES,
+  replyFormSchema,
+} from './inbox-contracts.ts';
 
 /** The first issue's message of a failed parse, or `null` when the text passes. */
 function problemOf(text: string): string | null {
@@ -43,5 +48,24 @@ describe('replyFormSchema', () => {
 
   it('passes a short emoji reply', () => {
     expect(problemOf('👩‍💻 on it')).toBeNull();
+  });
+});
+
+describe("the conversation's window.kind (contract C5, Round 2 #21)", () => {
+  const kindOf = (window: Record<string, unknown>) =>
+    conversationSchema.parse({ ...conversationFixture(), window }).window.kind;
+
+  it('reads both kinds the server names', () => {
+    expect(kindOf({ is_open: true, ends_at: '2026-12-20T10:00:00Z', kind: 'ad' })).toBe(
+      'ad',
+    );
+    expect(
+      kindOf({ is_open: true, ends_at: '2026-12-20T10:00:00Z', kind: 'standard' }),
+    ).toBe('standard');
+  });
+
+  it('leaves an absent or unknown kind unset, never failing the conversation', () => {
+    expect(kindOf({ is_open: false, ends_at: null })).toBeUndefined();
+    expect(kindOf({ is_open: true, ends_at: null, kind: 'story' })).toBeUndefined();
   });
 });

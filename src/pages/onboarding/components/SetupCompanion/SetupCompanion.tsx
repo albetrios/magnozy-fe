@@ -32,6 +32,7 @@ import {
   DEFAULT_GOAL,
   GOAL_LOOKS,
   heroTextOf,
+  type TrackState,
   trackStateOf,
 } from '../../onboarding-flow.ts';
 
@@ -82,7 +83,7 @@ export function SetupCompanion({
         <BrandMark tone="butter">{t(KEYS.panel.headMark)}</BrandMark>
         {t(KEYS.panel.headAfter)}
       </BrandHeadline>
-      <Track step={step} />
+      <Track step={step} connected={connection !== null} />
       {step === 'connect' ? (
         <AccessCard />
       ) : (
@@ -98,18 +99,19 @@ export function SetupCompanion({
   );
 }
 
-/** The 4-step track: done (check), current (glow), next. */
-function Track({ step }: { step: OnboardingStep }) {
+/** The 4-step track: done (check), skipped (its own icon, "Skipped"), current (glow), next. */
+function Track({ step, connected }: { step: OnboardingStep; connected: boolean }) {
   const { t } = useTranslation(ONBOARDING_NS);
-  const subOf = (state: 'done' | 'current' | 'next') => {
+  const subOf = (state: TrackState) => {
     if (state === 'done') return t(KEYS.panel.done);
+    if (state === 'skipped') return t(KEYS.panel.skipped);
     if (state === 'next') return '';
     return step === 'workspace' ? t(KEYS.panel.nowWorkspace) : t(KEYS.panel.now);
   };
   return (
     <ol className="auth-track" aria-label={t(KEYS.panel.trackAria)}>
       {TRACK.map(({ id, icon: Icon }, index) => {
-        const state = trackStateOf(index, step);
+        const state = trackStateOf({ index, step, connected });
         const sub = subOf(state);
         return (
           <li

@@ -90,6 +90,7 @@ export const ONBOARDING_KEYS = {
       first: 'panel.track.first',
     },
     done: 'panel.done',
+    skipped: 'panel.skipped',
     now: 'panel.now',
     nowWorkspace: 'panel.nowWorkspace',
     access: {

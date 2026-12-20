@@ -10,6 +10,7 @@ import {
 } from '@/shared/components/SettingsModal/settings.constants.ts';
 import type * as StepUpModule from '@/shared/components/StepUpDialog/index.ts';
 import { HttpError } from '@/shared/errors/HttpError.ts';
+import type * as MapFrontendError from '@/shared/errors/map-frontend-error.ts';
 import { meContextQueryKey } from '@/shared/tenancy/me-context.ts';
 import { axeForDialog } from '@/tests/utils/axe-for-dialog.ts';
 import { renderWithProviders } from '@/tests/utils/renderWithProviders.tsx';
@@ -38,7 +39,8 @@ vi.mock('./change-email-api.ts', async (importOriginal) => ({
 vi.mock('@/shared/notify/index.ts', () => ({
   notify: { success: notifySuccessMock, error: vi.fn(), info: vi.fn() },
 }));
-vi.mock('@/shared/errors/map-frontend-error.ts', () => ({
+vi.mock('@/shared/errors/map-frontend-error.ts', async (importOriginal) => ({
+  ...(await importOriginal<typeof MapFrontendError>()),
   mapFrontendError: () => 'That did not work.',
 }));
 // The re-auth card has its own suite: a stub that verifies on one click.

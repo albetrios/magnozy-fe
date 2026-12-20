@@ -2,52 +2,17 @@ import { describe, expect, it, vi } from 'vitest';
 
 import { HttpError } from '@/shared/errors/HttpError.ts';
 
-const { getMock, postMock } = vi.hoisted(() => ({
-  getMock: vi.fn(),
-  postMock: vi.fn(),
-}));
-vi.mock('@/core/http/fetch-client.ts', () => ({
-  apiClient: { get: getMock, post: postMock },
-}));
+const { postMock } = vi.hoisted(() => ({ postMock: vi.fn() }));
+vi.mock('@/core/http/fetch-client.ts', () => ({ apiClient: { post: postMock } }));
 
 import {
   isStepUpRequiredError,
-  listAuthMethods,
   stepUpWithEmailCode,
-  stepUpWithPassword,
   stepUpWithTotp,
 } from './step-up-api.ts';
 
 describe('step-up-api', () => {
-  it('lists auth methods as {id, methodType}', async () => {
-    getMock.mockResolvedValue({
-      data: [
-        { id: 'am_1', method_type: 'PASSWORD', provider: null },
-        { id: 'am_2', method_type: 'OAUTH', provider: 'google' },
-      ],
-    });
-    await expect(listAuthMethods()).resolves.toEqual([
-      { id: 'am_1', methodType: 'PASSWORD' },
-      { id: 'am_2', methodType: 'OAUTH' },
-    ]);
-    expect(getMock).toHaveBeenCalledWith(
-      expect.stringContaining('/auth/me/auth-methods'),
-    );
-  });
-
-  it('steps up with a password via POST /auth/step-up', async () => {
-    postMock.mockResolvedValue({ data: null });
-    await stepUpWithPassword('hunter2');
-    expect(postMock).toHaveBeenCalledWith(
-      expect.stringContaining('/auth/step-up'),
-      {
-        password: 'hunter2',
-      },
-      { skip401: true },
-    );
-  });
-
-  it('steps up with a bootstrap email code via POST /auth/step-up', async () => {
+  it('steps up with the emailed code via POST /auth/step-up', async () => {
     postMock.mockResolvedValue({ data: null });
     await stepUpWithEmailCode('A1B2C3');
     expect(postMock).toHaveBeenCalledWith(
@@ -119,5 +84,36 @@ describe('isStepUpRequiredError', () => {
       isStepUpRequiredError(new HttpError('Nope', 401, '/x', 'POST', stepUpBody)),
     ).toBe(false);
     expect(isStepUpRequiredError(new Error('boom'))).toBe(false);
+  });
+});
+
+describe('the strong step-up reasons (contract C1, Round 2 #27)', () => {
+  const refusal = (reason: string, status = 403) =>
+    new HttpError('Forbidden', status, '/x', 'DELETE', {
+      error: {
+        code: 'forbidden',
+        reason,
+        detail:
+          'This action needs a fresh confirmation: a passkey, your 2FA code, or an email code if you have no 2FA app or added it less than 3 days ago.',
+      },
+    });
+
+  it('reads both strong reasons as a step-up refusal', () => {
+    expect(isStepUpRequiredError(refusal('strong_step_up_required'))).toBe(true);
+    expect(isStepUpRequiredError(refusal('email_code_step_up_required'))).toBe(true);
+    expect(isStepUpRequiredError(refusal('strong_step_up_required', 409))).toBe(false);
+  });
+
+  it('an unknown reason still falls back to the wording', () => {
+    expect(isStepUpRequiredError(refusal('a_reason_this_build_does_not_know'))).toBe(
+      true,
+    );
+    expect(
+      isStepUpRequiredError(
+        new HttpError('Forbidden', 403, '/x', 'POST', {
+          error: { reason: 'missing_permission', detail: 'You cannot do that' },
+        }),
+      ),
+    ).toBe(false);
   });
 });

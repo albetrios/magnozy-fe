@@ -68,7 +68,6 @@ export function AccountSessionsPanel() {
         setToRevoke(null);
       },
       {
-        allowEmailCode: false,
         stepUpAction: t(SETTINGS_KEYS.security.stepUp.actions.signOutOne),
       },
     );
@@ -82,7 +81,6 @@ export function AccountSessionsPanel() {
         notify.success(t(K.othersDone));
       },
       {
-        allowEmailCode: false,
         onError: (error) => notify.error(mapFrontendError(error)),
         stepUpAction: t(SETTINGS_KEYS.security.stepUp.actions.signOutOthers),
       },

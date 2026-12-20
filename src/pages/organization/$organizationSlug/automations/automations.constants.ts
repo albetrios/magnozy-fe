@@ -124,6 +124,8 @@ export const AUTOMATIONS_KEYS = {
     duplicated: 'toast.duplicated',
     deleted: 'toast.deleted',
     restored: 'toast.restored',
+    restoredLive: 'toast.restoredLive',
+    restoredPaused: 'toast.restoredPaused',
     locked: 'toast.locked',
     viewer: 'toast.viewer',
     problemsHidden: 'toast.problemsHidden',
@@ -184,6 +186,9 @@ export const AUTOMATIONS_KEYS = {
   },
   trigger: {
     where: (type: TriggerType) => `trigger.${type}.where`,
+    /** A comment automation on one post: "Comments on your post" / "…reel". */
+    whereYourPost: 'trigger.comment.whereYourPost',
+    whereYourReel: 'trigger.comment.whereYourReel',
     caption: (type: TriggerType) => `trigger.${type}.caption`,
   },
 } as const;

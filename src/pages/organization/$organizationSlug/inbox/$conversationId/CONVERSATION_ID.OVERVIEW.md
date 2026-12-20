@@ -10,15 +10,15 @@ of the composer.
 
 ## Files
 
-| File                          | Responsibility                                                                     |
-| ----------------------------- | ---------------------------------------------------------------------------------- |
-| `conversation-id.route.tsx`   | Route marker — exports `Component` rendering `ConversationPage`.                   |
-| `conversation-id.manifest.ts` | Manifest — `kind: 'leaf'`, `contact:read`.                                         |
-| `ConversationPage.tsx`        | Loads the conversation, marks it read once, lays out the three parts.              |
-| `components/ThreadHeader/`    | Back, avatar, handle, who holds it, View in Audience, Take / Unassign.             |
-| `components/MessageLog/`      | `role="log"`, oldest first, older pages on demand, scrolls to newest.              |
-| `components/MessageBubble/`   | One message: caption, context card, file, text, status + Retry.                    |
-| `components/Composer/`        | Reply window line, textarea (max 140px, D37, wraps long words), Send; Enter sends. |
+| File                          | Responsibility                                                                                                                                                                                                                        |
+| ----------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `conversation-id.route.tsx`   | Route marker — exports `Component` rendering `ConversationPage`.                                                                                                                                                                      |
+| `conversation-id.manifest.ts` | Manifest — `kind: 'leaf'`, `contact:read`.                                                                                                                                                                                            |
+| `ConversationPage.tsx`        | Loads the conversation, marks it read once, lays out the three parts.                                                                                                                                                                 |
+| `components/ThreadHeader/`    | Back, avatar, handle, who holds it, View in Audience, Take / Unassign.                                                                                                                                                                |
+| `components/MessageLog/`      | `role="log"`, oldest first, older pages on demand, scrolls to newest.                                                                                                                                                                 |
+| `components/MessageBubble/`   | One message: caption, context card, file, text, status + Retry.                                                                                                                                                                       |
+| `components/Composer/`        | Reply window line (`components/Composer/reply-window.ts`: the 24-hour or the 7-day ad window the server's `ends_at` closes, named by its `window.kind`, Round 2 #21), textarea (max 140px, D37, wraps long words), Send; Enter sends. |
 
 Data comes from the inbox family's shared folder (its api module and the useInbox hook).
 The composer counts a reply in UTF-8 bytes like magnozy-be (1,000, `fix-lane-three-and-five-edge-cases-2026-12-17-oqfe` D8): the room left shows

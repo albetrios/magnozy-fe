@@ -150,6 +150,8 @@
     "duplicated": "Copy created as a draft",
     "deleted": "Automation deleted",
     "restored": "Automation restored",
+    "restoredLive": "Automatización restaurada y activa de nuevo",
+    "restoredPaused": "Automatización restaurada — está en pausa. Actívala cuando quieras.",
     "locked_one": "You just changed this automation. Try again in {{count}} second.",
     "locked_many": "You just changed this automation. Try again in {{count}} seconds.",
     "locked_other": "You just changed this automation. Try again in {{count}} seconds.",
@@ -351,6 +353,8 @@
   "trigger": {
     "comment": {
       "where": "Comments on any post",
+      "whereYourPost": "Comentarios en tu publicación",
+      "whereYourReel": "Comentarios en tu reel",
       "caption": "They comment"
     },
     "mention": {

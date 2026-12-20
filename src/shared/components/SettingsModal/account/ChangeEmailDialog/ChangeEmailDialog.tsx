@@ -70,7 +70,6 @@ export function ChangeEmailDialog({
         setStep('code');
       },
       {
-        allowEmailCode: true,
         onError: (e) => setError(mapFrontendError(e)),
         stepUpAction: t(SETTINGS_KEYS.security.stepUp.actions.changeEmail),
       },
@@ -98,7 +97,6 @@ export function ChangeEmailDialog({
       <StepUpDialog
         open={open && !verified}
         onOpenChange={(next) => !next && close(false)}
-        allowEmailCode
         action={t(SETTINGS_KEYS.security.stepUp.actions.changeEmail)}
         onVerified={() => setVerified(true)}
       />

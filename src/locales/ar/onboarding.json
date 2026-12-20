@@ -118,6 +118,7 @@
       "first": "First automation live"
     },
     "done": "Done",
+    "skipped": "تم التخطي",
     "now": "Now",
     "nowWorkspace": "Now · workspace first",
     "access": {

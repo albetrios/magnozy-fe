@@ -168,6 +168,8 @@
     "duplicated": "Copy created as a draft",
     "deleted": "Automation deleted",
     "restored": "Automation restored",
+    "restoredLive": "تمت استعادة الأتمتة وعادت مفعّلة",
+    "restoredPaused": "تمت استعادة الأتمتة — إنها متوقفة مؤقتًا. شغّلها عندما تكون جاهزًا.",
     "locked_zero": "You just changed this automation. Try again in {{count}} seconds.",
     "locked_one": "You just changed this automation. Try again in {{count}} second.",
     "locked_two": "You just changed this automation. Try again in {{count}} seconds.",
@@ -375,6 +377,8 @@
   "trigger": {
     "comment": {
       "where": "Comments on any post",
+      "whereYourPost": "تعليقات على منشورك",
+      "whereYourReel": "تعليقات على مقطع Reel الخاص بك",
       "caption": "They comment"
     },
     "mention": {

@@ -138,6 +138,8 @@
     "duplicated": "Copy created as a draft",
     "deleted": "Automation deleted",
     "restored": "Automation restored",
+    "restoredLive": "自动化已恢复并重新开启",
+    "restoredPaused": "自动化已恢复 — 目前处于暂停状态。准备好后再开启。",
     "locked_other": "You just changed this automation. Try again in {{count}} seconds.",
     "viewer": "Viewers can look at automations and audience, but not change anything.",
     "problemsHidden": "Hidden. Problems still show on each card and in the editor.",
@@ -335,6 +337,8 @@
   "trigger": {
     "comment": {
       "where": "Comments on any post",
+      "whereYourPost": "您的帖子下的评论",
+      "whereYourReel": "您的 Reel 下的评论",
       "caption": "They comment"
     },
     "mention": {

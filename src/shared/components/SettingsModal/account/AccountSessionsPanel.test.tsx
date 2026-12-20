@@ -26,19 +26,8 @@ vi.mock('@/shared/hooks/useMeContext/index.ts', () => ({
 // The re-auth dialog has its own suite — stub it to a button that verifies, so
 // this one exercises the guard wiring rather than the dialog's internals.
 vi.mock('@/shared/components/StepUpDialog/StepUpDialog.tsx', () => ({
-  StepUpDialog: ({
-    onVerified,
-    allowEmailCode,
-  }: {
-    onVerified: () => void;
-    allowEmailCode?: boolean;
-  }) => (
-    <button
-      type="button"
-      data-testid="stub-step-up"
-      data-allow-email={String(allowEmailCode)}
-      onClick={onVerified}
-    >
+  StepUpDialog: ({ onVerified }: { onVerified: () => void }) => (
+    <button type="button" data-testid="stub-step-up" onClick={onVerified}>
       verify
     </button>
   ),
@@ -187,9 +176,6 @@ describe('AccountSessionsPanel', () => {
     const prompt = await screen.findByTestId('stub-step-up');
     // The confirm stays open (busy) under the prompt, so its overlay blocks pointer
     // events on the page; the stub is clicked directly.
-    // Revoking is destructive, so the bootstrap email code must not be offered —
-    // magnozy-be would reject that window anyway.
-    expect(prompt).toHaveAttribute('data-allow-email', 'false');
 
     fireEvent.click(prompt);
     // Re-run after verification, against the id captured before the confirm
@@ -241,7 +227,6 @@ describe('AccountSessionsPanel', () => {
     await user.click(screen.getByTestId('sessions-sign-out-others'));
     await user.click(screen.getByTestId('sessions-others-confirm-confirm'));
     const prompt = await screen.findByTestId('stub-step-up');
-    expect(prompt).toHaveAttribute('data-allow-email', 'false');
     fireEvent.click(prompt);
     await waitFor(() => expect(revokeOthersMutateAsync).toHaveBeenCalledTimes(2));
   });

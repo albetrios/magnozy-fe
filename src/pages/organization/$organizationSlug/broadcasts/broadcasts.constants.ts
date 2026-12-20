@@ -144,6 +144,7 @@ export const BROADCASTS_KEYS = {
       label: 'editor.messages.label',
       text: 'editor.messages.text',
       placeholder: 'editor.messages.placeholder',
+      tooLong: 'editor.messages.tooLong',
       remove: 'editor.messages.remove',
       wait: 'editor.messages.wait',
       waits: {
@@ -327,6 +328,7 @@ export const BROADCASTS_KEYS = {
       segment: 'editor.errors.segment',
       message: 'editor.errors.message',
       tooMany: 'editor.errors.tooMany',
+      tooLong: 'editor.errors.tooLong',
       link: 'editor.errors.link',
       when: 'editor.errors.when',
       past: 'editor.errors.past',
