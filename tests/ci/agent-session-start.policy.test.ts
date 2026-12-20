@@ -15,6 +15,8 @@ import { join } from 'node:path';
 
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 
+import { createThrowawayRepository } from '../../tooling/ci/throwaway-repository.mjs';
+
 // fe-session-start.mjs runs on startup and resume only, and puts the 16 KB skill-routing map
 // in on startup: a resumed conversation already holds it.
 
@@ -77,21 +79,16 @@ describe('agent-os/hooks/fe-session-start.mjs', () => {
     const rename =
       'rename it with `git branch -m <type>/<short-description>` before the first push';
     expect(context('startup')).not.toContain(rename);
-    const git = (args: string[]) =>
-      // eslint-disable-next-line sonarjs/no-os-command-from-path -- fixed 'git' binary, no user input
-      spawnSync('git', args, {
-        cwd: root,
-        encoding: 'utf8',
-        env: { PATH: process.env.PATH ?? '', HOME: root },
-      });
+    // The session's repository, built by the one throwaway-repository fixture; HEAD then names
+    // each branch under test.
+    const repository = createThrowawayRepository({ directory: root });
     for (const branch of ['claude/session-request-wx3euu', 'codex/fix-login']) {
-      git(['init', '-q', '-b', branch]);
-      git(['symbolic-ref', 'HEAD', `refs/heads/${branch}`]);
+      repository.git(['symbolic-ref', 'HEAD', `refs/heads/${branch}`]);
       expect(context('startup')).toContain(
         `- This session is on ${branch}: ${rename} — pre-push, the guard hook and GitHub refuse claude/* and codex/*.`,
       );
     }
-    git(['symbolic-ref', 'HEAD', 'refs/heads/fix/y']);
+    repository.git(['symbolic-ref', 'HEAD', 'refs/heads/fix/y']);
     expect(context('resume')).not.toContain(rename);
   });
 
