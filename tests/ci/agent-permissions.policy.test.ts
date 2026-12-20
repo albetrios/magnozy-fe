@@ -5,7 +5,7 @@ import { describe, expect, it } from 'vitest';
 
 // The agent permission rules: named scripts, `pnpm exec` of a named dev binary and the chain's
 // local git commands run without a prompt, GitHub stays read-only without one, the destructive
-// commands are denied outright, and the two that publish — `git push` and a merge — ask (H-6).
+// commands are denied outright, a merge asks and a push runs, with every force push denied (H-6).
 // No hook asks; every other call is the permission mode's to decide. magnozy-be pins its own in
 // src/tests/unit/tooling/agent-permissions.policy.unit.test.ts.
 
@@ -60,18 +60,26 @@ describe('Claude Code permission rules', () => {
     expect(covered('pnpm exec playwright test')).toBe(true);
   });
 
-  it('asks before a push or a merge, the same as magnozy-be (H-6)', () => {
+  it('asks before a merge, runs a push, denies a force push, the same as magnozy-be (H-6)', () => {
     // One policy for both repositories: a session that holds both merges their rules, and an ask
-    // outranks every allow (`Bash(gh pr*)` and `Bash(gh api *)` run without a prompt; a merge asks).
+    // outranks every allow (`Bash(gh pr*)`, `Bash(gh api *)` and a push run without a prompt; a merge asks).
     expect(permissions.ask).toEqual([
-      'Bash(git push)',
-      'Bash(git push *)',
       'Bash(gh pr merge*)',
       'Bash(gh api *merge*)',
       'mcp__github__merge_pull_request',
     ]);
-    expect(permissions.allow.filter((rule) => rule.startsWith('Bash(git push'))).toEqual(
-      [],
+    expect(permissions.allow).toEqual(
+      expect.arrayContaining(['Bash(git push)', 'Bash(git push *)']),
+    );
+    // A push is allowed, so every way to force one is denied, wherever the flag sits.
+    expect(permissions.deny).toEqual(
+      expect.arrayContaining([
+        'Bash(git push --force *)',
+        'Bash(git push -f *)',
+        'Bash(git push * --force*)',
+        'Bash(git push * -f*)',
+        'Bash(git push * +*)',
+      ]),
     );
   });
 
