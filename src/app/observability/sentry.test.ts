@@ -244,6 +244,23 @@ describe('initSentry', () => {
     expect(beforeSend({ breadcrumbs: [] }, overloaded)).toBeNull();
   });
 
+  it("ignores Cloudflare Turnstile's own console lines — the widget's error-callback drives the UI (A6)", async () => {
+    config.sentryDsn = 'https://key@sentry.example/1';
+    await initSentry(ROUTER);
+    const patterns = initConfig().ignoreErrors as RegExp[];
+    const ignored = (message: string) =>
+      patterns.some((pattern) => pattern.test(message));
+
+    expect(ignored('[Cloudflare Turnstile] Error: 110200.')).toBe(true);
+    expect(ignored('[Cloudflare Turnstile] Error: 300030.')).toBe(true);
+    expect(
+      ignored(
+        '[Cloudflare Turnstile] Ignored message from unexpected source for event: food.',
+      ),
+    ).toBe(true);
+    expect(ignored('TypeError: Turnstile is not defined')).toBe(false);
+  });
+
   it('beforeSend strips the query from an httpClient 5xx event and its breadcrumbs (SEC-01)', async () => {
     config.sentryDsn = 'https://key@sentry.example/1';
     await initSentry(ROUTER);

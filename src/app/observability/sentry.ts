@@ -225,6 +225,12 @@ export async function initSentry(router: AnyRouter): Promise<void> {
       /^\[Mutation Error\]/,
       /^\[HTTP\] Retry attempt/,
       /^\[vite\]/,
+      // Cloudflare Turnstile's own console lines (api.js): 110200 a host off the
+      // widget's domain list (preview deploys), 300030 a hung widget, and its
+      // "Ignored message from unexpected source" postMessage chatter. The widget's
+      // `error-callback` already clears the token and re-shows the challenge
+      // (InvisibleTurnstile), and the gated request surfaces magnozy-be's captcha error.
+      /^\[Cloudflare Turnstile\]/,
     ],
 
     beforeSend(event, hint) {
