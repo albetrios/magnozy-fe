@@ -244,6 +244,14 @@ describe('initSentry', () => {
     expect(beforeSend({ breadcrumbs: [] }, overloaded)).toBeNull();
   });
 
+  it('observes crash and intervention reports only — never deprecations (A9)', async () => {
+    config.sentryDsn = 'https://key@sentry.example/1';
+    await initSentry(ROUTER);
+    expect(Sentry.reportingObserverIntegration).toHaveBeenCalledWith({
+      types: ['crash', 'intervention'],
+    });
+  });
+
   it("ignores Cloudflare Turnstile's own console lines — the widget's error-callback drives the UI (A6)", async () => {
     config.sentryDsn = 'https://key@sentry.example/1';
     await initSentry(ROUTER);

@@ -108,7 +108,10 @@ function buildIntegrations(
       failedRequestStatusCodes: SENTRY_FAILED_REQUEST_STATUS_CODES,
     }),
     Sentry.captureConsoleIntegration({ levels: ['error', 'warn'] }),
-    Sentry.reportingObserverIntegration(),
+    // Crashes and interventions only: a deprecation report names an API some script
+    // (often a browser extension or vendor SDK) still calls — `StorageType.persistent` —
+    // never a defect of ours to fix from an issue.
+    Sentry.reportingObserverIntegration({ types: ['crash', 'intervention'] }),
     Sentry.extraErrorDataIntegration({ depth: 5 }),
     Sentry.consoleLoggingIntegration({ levels: ['warn', 'error'] }),
     // No feedbackIntegration: "Report a bug" is our own widget (shared/components/BugReport), which

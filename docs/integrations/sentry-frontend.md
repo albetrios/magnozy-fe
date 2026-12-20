@@ -128,7 +128,7 @@ Use this table when configuring Sentry dashboards, alerts, and sampling.
 | Poor Core Web Vitals         | `performance.ts`                                   | Warning-level message when rating = `poor`                 |
 | HTTP client failures         | `httpClientIntegration`                            | 5xx responses except 503 (backend overload, BE-reported)   |
 | Console                      | `captureConsoleIntegration`                        | `error` and `warn` levels; Turnstile's own lines ignored   |
-| Reporting API                | `reportingObserverIntegration`                     | Deprecation / crash reports from browser                   |
+| Reporting API                | `reportingObserverIntegration`                     | Crash / intervention reports (deprecations not observed)   |
 
 **User context:** `user.id` only (no email/name). Set on init + auth store subscribe.
 
