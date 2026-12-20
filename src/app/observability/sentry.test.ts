@@ -17,7 +17,11 @@ import {
   resetConsentForTests,
 } from '@/tests/utils/consent-cookie.ts';
 
-import { initSentry, sentryTracePropagationTargets } from './sentry.ts';
+import {
+  initSentry,
+  SENTRY_FAILED_REQUEST_STATUS_CODES,
+  sentryTracePropagationTargets,
+} from './sentry.ts';
 
 vi.mock('@sentry/react', () => ({
   init: vi.fn(),
@@ -218,6 +222,28 @@ describe('initSentry', () => {
     expect(sent.breadcrumbs[1]?.message).toBe('/dashboard');
   });
 
+  it('reports every 5xx response but 503 — the backend reports its own overload (A5)', async () => {
+    config.sentryDsn = 'https://key@sentry.example/1';
+    await initSentry(ROUTER);
+
+    expect(Sentry.httpClientIntegration).toHaveBeenCalledWith({
+      failedRequestStatusCodes: SENTRY_FAILED_REQUEST_STATUS_CODES,
+    });
+    const reported = (status: number) =>
+      SENTRY_FAILED_REQUEST_STATUS_CODES.some(
+        ([low, high]) => status >= low && status <= high,
+      );
+    expect([500, 502, 504, 599].every(reported)).toBe(true);
+    expect(reported(503)).toBe(false);
+    expect(reported(429)).toBe(false);
+
+    const { beforeSend } = initConfig();
+    const overloaded = {
+      originalException: new HttpError('unavailable', 503, '/api/v1/x', 'GET'),
+    };
+    expect(beforeSend({ breadcrumbs: [] }, overloaded)).toBeNull();
+  });
+
   it('beforeSend strips the query from an httpClient 5xx event and its breadcrumbs (SEC-01)', async () => {
     config.sentryDsn = 'https://key@sentry.example/1';
     await initSentry(ROUTER);
@@ -259,16 +285,16 @@ describe('initSentry', () => {
           url: 'https://api.x.dev/api/v1/app/contacts?q=Priya&limit=8',
           queryKey: 'app,contacts',
           method: 'GET',
-          status: 503,
+          status: 500,
         },
         contexts: {
           HttpError: {
             url: 'https://api.x.dev/api/v1/app/contacts?q=Priya',
-            status: 503,
+            status: 500,
           },
         },
       },
-      { originalException: new HttpError('Internal error', 503, '/x', 'GET') },
+      { originalException: new HttpError('Internal error', 500, '/x', 'GET') },
     ) as { extra: { url: string } };
 
     expect(JSON.stringify(sent)).not.toContain('Priya');
