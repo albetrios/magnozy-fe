@@ -167,4 +167,127 @@ describe('MessageBubble', () => {
     expect(await screen.findByText('Shop now')).toBeInTheDocument();
     expect(screen.getByText('Later')).toBeInTheDocument();
   });
+
+  it('shows the story she answered as its tall frame, and her photo inline', async () => {
+    renderWithProviders(
+      <ol>
+        <MessageBubble
+          message={messageFixture({
+            id: 'igcm_story',
+            kind: 'story_reply',
+            text: 'Love it',
+            attachments: [
+              { type: 'story_mention', url: 'https://cdn.example/story.jpg' },
+            ],
+          })}
+          isLastSeen={false}
+          onRetry={vi.fn()}
+          retrying={false}
+        />
+        <MessageBubble
+          message={messageFixture({
+            id: 'igcm_photo',
+            kind: 'image',
+            text: null,
+            attachments: [{ type: 'image', url: 'https://cdn.example/photo.jpg' }],
+          })}
+          isLastSeen={false}
+          onRetry={vi.fn()}
+          retrying={false}
+        />
+      </ol>,
+    );
+    expect(await screen.findByText('Replied to your story')).toBeInTheDocument();
+    const pictures = screen
+      .getAllByRole('button', { name: 'Photo or video' })
+      .map((thumb) => thumb.querySelector('img')?.getAttribute('src'));
+    expect(pictures).toEqual([
+      'https://cdn.example/story.jpg',
+      'https://cdn.example/photo.jpg',
+    ]);
+  });
+
+  it.each([
+    ['an unsent message', messageFixture({ is_unsent: true }), 'Message removed'],
+    [
+      'a tap',
+      messageFixture({ text: null, tap: { source: 'button', title: 'Shop now' } }),
+      'Shop now',
+    ],
+    [
+      'a voice note',
+      messageFixture({ text: null, attachments: [{ type: 'audio', url: null }] }),
+      'Voice message',
+    ],
+    [
+      'a file',
+      messageFixture({ text: null, attachments: [{ type: 'file', url: null }] }),
+      'File',
+    ],
+    [
+      'a photo',
+      messageFixture({ text: null, attachments: [{ type: 'image', url: null }] }),
+      'Photo or video',
+    ],
+  ])('quotes %s by what it carried', async (_name, quoted, line) => {
+    renderWithProviders(
+      <MessageBubble
+        message={messageFixture({
+          sender_type: 'team_member',
+          send_status: 'sent',
+          text: 'Here you go',
+          reply_to_message_id: 'igcm_quoted',
+        })}
+        quoted={{ ...quoted, id: 'igcm_quoted' }}
+        isLastSeen={false}
+        onRetry={vi.fn()}
+        retrying={false}
+      />,
+    );
+    expect(await screen.findByText('Replied to their message')).toBeInTheDocument();
+    expect(screen.getByText(line)).toBeInTheDocument();
+  });
+
+  it('marks only the newest reply "Sent"', async () => {
+    const reply = messageFixture({ sender_type: 'team_member', send_status: 'sent' });
+    const { unmount } = renderWithProviders(
+      <MessageBubble
+        message={reply}
+        isLastSeen={false}
+        onRetry={vi.fn()}
+        retrying={false}
+      />,
+    );
+    await screen.findByText(reply.text ?? '');
+    expect(screen.queryByText('Sent')).not.toBeInTheDocument();
+    unmount();
+    renderWithProviders(
+      <MessageBubble
+        message={reply}
+        isNewest
+        isLastSeen={false}
+        onRetry={vi.fn()}
+        retrying={false}
+      />,
+    );
+    expect(await screen.findByText('Sent')).toBeInTheDocument();
+  });
+
+  it('hearts one of her messages and shows the heart under it', async () => {
+    const onReact = vi.fn();
+    const message = messageFixture();
+    renderWithProviders(
+      <MessageBubble
+        message={message}
+        loved
+        onReact={onReact}
+        isLastSeen={false}
+        onRetry={vi.fn()}
+        retrying={false}
+      />,
+    );
+    fireEvent.click(await screen.findByTestId('inbox-message-react'));
+    expect(onReact).toHaveBeenCalledWith(message, false);
+    expect(screen.getByText('❤️')).toBeInTheDocument();
+  });
 });

@@ -50,4 +50,30 @@ describe('MessageMedia', () => {
       'https://cdn.example/a.jpg',
     );
   });
+
+  it('plays a video on a tap and pauses it on the next', async () => {
+    renderWithProviders(
+      <MessageMedia type="ig_reel" url="https://cdn.example/reel.mp4" shape="post" />,
+    );
+    const thumb = await screen.findByRole('button', { name: 'Photo or video' });
+    expect(thumb).toHaveAttribute('aria-pressed', 'false');
+    fireEvent.click(thumb);
+    expect(thumb).toHaveAttribute('aria-pressed', 'true');
+    fireEvent.click(thumb);
+    expect(thumb).toHaveAttribute('aria-pressed', 'false');
+  });
+
+  it('tries a story link that will not load as a picture as a video', async () => {
+    renderWithProviders(
+      <MessageMedia type="story_mention" url="https://cdn.example/story" shape="story" />,
+    );
+    const thumb = await screen.findByRole('button', { name: 'Photo or video' });
+    const img = thumb.querySelector('img');
+    expect(img).not.toBeNull();
+    if (img) fireEvent.error(img);
+    expect(thumb.querySelector('video')).toHaveAttribute(
+      'src',
+      'https://cdn.example/story',
+    );
+  });
 });

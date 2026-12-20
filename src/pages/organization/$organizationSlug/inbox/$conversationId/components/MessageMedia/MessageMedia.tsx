@@ -84,7 +84,11 @@ export function MessageMedia({
         onError={() => setFailed(true)}
         ref={(element) => {
           if (!element || variant === 'preview') return;
-          if (playing) void element.play().catch(() => {});
+          // `play()` may refuse (autoplay rules) or, in older engines, return nothing.
+          if (playing)
+            void Promise.resolve()
+              .then(() => element.play())
+              .catch(() => {});
           else element.pause();
         }}
         className="size-full object-cover"
