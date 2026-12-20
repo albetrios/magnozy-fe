@@ -1,5 +1,22 @@
 # Changelog
 
+## [1.22.0](https://github.com/albetrios/magnozy-fe/compare/v1.21.0...v1.22.0) (2026-12-20)
+
+
+### Added
+
+* **automations:** answer missed comments from the automation menu ([#47](https://github.com/albetrios/magnozy-fe/issues/47)) ([4536e29](https://github.com/albetrios/magnozy-fe/commit/4536e29cf0e6264945744df20b4fd9ddbaabd7aa))
+* **automations:** post shapes, dates and older-post thumbnails ([#44](https://github.com/albetrios/magnozy-fe/issues/44)) ([959dfb0](https://github.com/albetrios/magnozy-fe/commit/959dfb0d25cf058dccbcf289473661d1795706c6))
+
+
+### Fixed
+
+* **automations:** match the builder popup to the v4 prototype ([#46](https://github.com/albetrios/magnozy-fe/issues/46)) ([0d2ce09](https://github.com/albetrios/magnozy-fe/commit/0d2ce095c40e32f48660d9981f355dbed7a63aed))
+* **connect:** first-account copy and a one-call broken invite link (Lane 2) ([#48](https://github.com/albetrios/magnozy-fe/issues/48)) ([88cf6e2](https://github.com/albetrios/magnozy-fe/commit/88cf6e217318ecfe7bd14d4dbfe1ecb92d568bc5))
+* **lane-four:** say a deleted automation is gone; a lost save is not someone else's (bugs 15, 16) ([#49](https://github.com/albetrios/magnozy-fe/issues/49)) ([4a615e7](https://github.com/albetrios/magnozy-fe/commit/4a615e716792cf513fe669b180739c66be06199c))
+* **lane-seven:** skipped steps say Skipped, the reply window names its real end, keys you cannot manage say why, a 2FA team never says Something went wrong ([#54](https://github.com/albetrios/magnozy-fe/issues/54)) ([9c6069b](https://github.com/albetrios/magnozy-fe/commit/9c6069bf0d5eb443870650134f6fa25ff9ea5381))
+* **lane-three-and-five:** a wrong code keeps you signed in; replies count bytes and wrap ([#51](https://github.com/albetrios/magnozy-fe/issues/51)) ([2978f7c](https://github.com/albetrios/magnozy-fe/commit/2978f7c68a7f66d04ea5833d847d0180a54c739c))
+
 ## [1.21.0](https://github.com/albetrios/magnozy-fe/compare/v1.20.1...v1.21.0) (2026-12-17)
 
 
