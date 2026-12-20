@@ -254,7 +254,12 @@ describe('StepUpDialog', () => {
 
     // Still the auto-send only: a send was already in flight.
     expect(sendCode).toHaveBeenCalledTimes(1);
-    expect(screen.getByTestId('step-up-resend')).toHaveAttribute('aria-busy', 'true');
+    // The auto-send's busy render is queued on React's scheduler, outside the
+    // act() above, so a loaded runner can read it a tick late: wait for it.
+    await waitFor(() =>
+      expect(screen.getByTestId('step-up-resend')).toHaveAttribute('aria-busy', 'true'),
+    );
+    expect(sendCode).toHaveBeenCalledTimes(1);
 
     await act(async () => release?.({}));
   });
