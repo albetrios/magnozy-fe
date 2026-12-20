@@ -1,5 +1,6 @@
 export {
   conversationHandle,
+  type SendReplyVars,
   useConversation,
   useConversationContact,
   useConversations,

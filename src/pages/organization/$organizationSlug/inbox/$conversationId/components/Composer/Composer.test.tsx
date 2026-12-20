@@ -234,6 +234,24 @@ describe('Composer', () => {
     );
   });
 
+  it('clears the field the moment Send is pressed, before the server answers', async () => {
+    vi.mocked(sendReply).mockReset();
+    // Never answers: the field must not wait for it.
+    vi.mocked(sendReply).mockReturnValue(new Promise(() => undefined));
+    const field = await typeReply('On my way');
+    fireEvent.keyDown(field, { key: 'Enter' });
+    await waitFor(() => expect(field).toHaveValue(''));
+    expect(sendReply).toHaveBeenCalledWith('igc_1', 'On my way', expect.any(String));
+  });
+
+  it('puts the text back when the send is refused', async () => {
+    vi.mocked(sendReply).mockReset();
+    vi.mocked(sendReply).mockRejectedValue(new Error('refused'));
+    const field = await typeReply('On my way');
+    fireEvent.keyDown(field, { key: 'Enter' });
+    await waitFor(() => expect(field).toHaveValue('On my way'));
+  });
+
   it('reads an invisible-only reply as empty (D9)', async () => {
     vi.mocked(sendReply).mockReset();
     notifyInfo.mockReset();

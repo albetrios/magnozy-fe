@@ -1,7 +1,8 @@
-import { useQueryClient } from '@tanstack/react-query';
+import { type InfiniteData, useQueryClient } from '@tanstack/react-query';
 import { useEffect, useRef } from 'react';
 
 import i18n from '@/lib/i18n/i18n.ts';
+import type { ListPage } from '@/shared/api/fetch-list-page.ts';
 import { useAppMutation } from '@/shared/hooks/useAppMutation/index.ts';
 import { useAppQuery } from '@/shared/hooks/useAppQuery/index.ts';
 import { useCursorList } from '@/shared/hooks/useCursorList/index.ts';
@@ -145,16 +146,83 @@ export function useMarkConversationRead() {
   });
 }
 
-/** Send a team reply; the answer is the saved reply (sent, or failed with Retry). */
+/** One reply the composer sends: its text and the id of the bubble shown while it goes. */
+export interface SendReplyVars {
+  text: string;
+  /** The temporary bubble's id (`pending_…`), unique per press of Send. */
+  pendingId: string;
+}
+
+/** The bubble a reply shows the moment Send is pressed, before magnozy-be answers. */
+function pendingReply(vars: SendReplyVars): Message {
+  return {
+    id: vars.pendingId,
+    sender_type: 'team_member',
+    kind: 'text',
+    text: vars.text,
+    attachments: [],
+    reply_to_message_id: null,
+    reaction: null,
+    automation: null,
+    broadcast: null,
+    sent_by: null,
+    send_status: 'sending',
+    failure_reason: null,
+    is_edited: false,
+    is_unsent: false,
+    tap: null,
+    sent_content: null,
+    seen_at: null,
+    sent_at: new Date().toISOString(),
+  };
+}
+
+/**
+ * Send a team reply. The bubble shows at once ("Sending…") in the first, newest page of the
+ * cached messages; magnozy-be's answer replaces it in place (sent, or failed with Retry), and a
+ * refused request takes it away again — no refetch of the whole message log either way.
+ */
 export function useSendReply(conversation: Conversation) {
   const organizationId = useOrganizationId();
+  const queryClient = useQueryClient();
+  const messagesKey = inboxQueryKeys.messages(organizationId, conversation.id);
+  const patchNewestPage = (update: (rows: Message[]) => Message[]) =>
+    queryClient.setQueryData<InfiniteData<ListPage<Message>, string | undefined>>(
+      messagesKey,
+      (old) =>
+        old && old.pages.length > 0
+          ? {
+              ...old,
+              pages: old.pages.map((page, index) =>
+                index === 0 ? { ...page, rows: update(page.rows) } : page,
+              ),
+            }
+          : old,
+    );
   return useAppMutation({
-    mutationFn: (text: string, action) =>
-      api.sendReply(conversation.id, text, action.idempotencyKey),
-    invalidateKeys: [
-      ...useConversationWriteKeys(),
-      inboxQueryKeys.messages(organizationId, conversation.id),
-    ],
+    mutationFn: async (vars: SendReplyVars, action) => {
+      // A refetch still in flight would answer without the new bubble.
+      await queryClient.cancelQueries({ queryKey: messagesKey });
+      patchNewestPage((rows) => [pendingReply(vars), ...rows]);
+      try {
+        const message = await api.sendReply(
+          conversation.id,
+          vars.text,
+          action.idempotencyKey,
+        );
+        // A poll that landed meanwhile may already carry the saved row: keep one copy.
+        patchNewestPage((rows) => [
+          message,
+          ...rows.filter((row) => row.id !== vars.pendingId && row.id !== message.id),
+        ]);
+        return message;
+      } catch (error) {
+        patchNewestPage((rows) => rows.filter((row) => row.id !== vars.pendingId));
+        throw error;
+      }
+    },
+    // The lists and counts move with a reply; the message log was patched above.
+    invalidateKeys: useConversationWriteKeys(),
     // A reply Meta refused still answers 200 (saved `failed`): the log shows
     // "Not sent" + Retry under it, so only a reply that went is confirmed.
     onSuccess: (message) => {

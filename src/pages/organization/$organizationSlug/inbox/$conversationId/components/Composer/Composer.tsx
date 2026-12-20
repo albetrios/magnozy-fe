@@ -55,7 +55,11 @@ import {
   INBOX_TEST_IDS,
 } from '../../../inbox.constants.ts';
 import { displayHandle } from '../../../shared/conversation-format.ts';
-import { useSendAttachment, useSendReply } from '../../../shared/hooks/useInbox/index.ts';
+import {
+  type SendReplyVars,
+  useSendAttachment,
+  useSendReply,
+} from '../../../shared/hooks/useInbox/index.ts';
 import {
   type Conversation,
   REPLY_MAX_BYTES,
@@ -388,8 +392,13 @@ export function Composer({ conversation }: { conversation: Conversation }) {
         notify.info(t(INBOX_KEYS.toast.closed));
         return;
       }
-      await send.mutateAsync(text);
+      // The bubble shows at once and the field clears for the next message; a request
+      // refused outright puts the text back, unless something new was typed meanwhile.
       resetFormInPlace(form, { text: '' });
+      const vars: SendReplyVars = { text, pendingId: `pending_${crypto.randomUUID()}` };
+      void send.mutateAsync(vars).catch(() => {
+        if (form.getValues('text') === '') resetFormInPlace(form, { text });
+      });
     },
     (errors) => {
       const overLimit = errors.text?.message === INBOX_KEYS.composer.tooLong;
@@ -451,14 +460,13 @@ export function Composer({ conversation }: { conversation: Conversation }) {
           type="submit"
           disabled={closed}
           aria-disabled={held || undefined}
-          isLoading={send.isPending}
           data-testid={INBOX_TEST_IDS.send}
           className={cn(
             'min-h-11.5 gap-1.5 rounded-xl max-md:size-11.5 max-md:px-0',
             held && 'bg-muted text-muted-foreground hover:bg-muted cursor-not-allowed',
           )}
         >
-          {send.isPending ? null : <Send className="size-4" aria-hidden />}
+          <Send className="size-4" aria-hidden />
           <span className="max-md:sr-only">{t(INBOX_KEYS.composer.send)}</span>
         </Button>
       </div>

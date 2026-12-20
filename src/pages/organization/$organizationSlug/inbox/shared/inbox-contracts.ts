@@ -110,7 +110,19 @@ export const messageSchema = z.object({
   sender_type: senderTypeSchema,
   kind: z.string(),
   text: z.string().nullable(),
-  attachments: z.array(z.object({ type: z.string(), url: z.string().nullable() })),
+  attachments: z.array(
+    z.object({
+      type: z.string(),
+      url: z.string().nullable(),
+      /**
+       * A shared post's caption (Meta's `ig_post` `title`) — proposed magnozy-be field; absent
+       * from a server that does not keep it yet, so the card shows the picture alone.
+       */
+      caption: z.string().nullable().optional().catch(null),
+    }),
+  ),
+  /** `igcm_…` of the message this one answers (Instagram's swipe-to-reply), or null. */
+  reply_to_message_id: z.string().nullable().optional().catch(null),
   reaction: z.object({ emoji: z.string() }).nullable(),
   automation: z.object({ id: z.string(), name: z.string() }).nullable(),
   broadcast: z.object({ id: z.string(), name: z.string() }).nullable(),
@@ -125,6 +137,19 @@ export const messageSchema = z.object({
       title: z.string().nullable(),
     })
     .nullable(),
+  /**
+   * What the account sent beyond the text (`sent_content`, magnozy-be IX1–IX2): the buttons and
+   * quick replies the bubble carries, drawn as the automation preview draws them. Absent or
+   * malformed → none shown.
+   */
+  sent_content: z
+    .object({
+      buttons: z.array(z.object({ title: z.string() })).optional(),
+      quick_replies: z.array(z.object({ title: z.string() })).optional(),
+    })
+    .nullable()
+    .optional()
+    .catch(null),
   seen_at: z.string().nullable(),
   sent_at: z.string(),
 });

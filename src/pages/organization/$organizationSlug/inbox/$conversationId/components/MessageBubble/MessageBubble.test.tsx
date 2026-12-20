@@ -89,7 +89,82 @@ describe('MessageBubble', () => {
         retrying={false}
       />,
     );
-    expect(await screen.findByText('Tapped “Get the checklist”')).toBeInTheDocument();
-    expect(screen.getByText('on the message above')).toBeInTheDocument();
+    expect(await screen.findByText('Tapped a button')).toBeInTheDocument();
+    expect(screen.getByText('Get the checklist')).toBeInTheDocument();
+  });
+
+  it('quotes the message a reply answers, as Instagram does', async () => {
+    renderWithProviders(
+      <MessageBubble
+        message={messageFixture({
+          text: 'Yes please',
+          reply_to_message_id: 'igcm_quoted',
+        })}
+        quoted={messageFixture({
+          id: 'igcm_quoted',
+          sender_type: 'team_member',
+          text: 'Want the guide?',
+        })}
+        isLastSeen={false}
+        onRetry={vi.fn()}
+        retrying={false}
+      />,
+    );
+    expect(await screen.findByText('Replied to you')).toBeInTheDocument();
+    expect(screen.getByText('Want the guide?')).toBeInTheDocument();
+  });
+
+  it('says "An earlier message" when the quoted one is not loaded', async () => {
+    renderWithProviders(
+      <MessageBubble
+        message={messageFixture({ text: 'Yes please', reply_to_message_id: 'igcm_old' })}
+        isLastSeen={false}
+        onRetry={vi.fn()}
+        retrying={false}
+      />,
+    );
+    expect(await screen.findByText('An earlier message')).toBeInTheDocument();
+  });
+
+  it('shows a shared post with its caption', async () => {
+    renderWithProviders(
+      <MessageBubble
+        message={messageFixture({
+          kind: 'shared_post',
+          text: null,
+          attachments: [
+            {
+              type: 'share',
+              url: 'https://cdn.example/post.jpg',
+              caption: 'Summer drop',
+            },
+          ],
+        })}
+        isLastSeen={false}
+        onRetry={vi.fn()}
+        retrying={false}
+      />,
+    );
+    expect(await screen.findByText('Summer drop')).toBeInTheDocument();
+  });
+
+  it('draws the buttons and quick replies the account sent', async () => {
+    renderWithProviders(
+      <MessageBubble
+        message={messageFixture({
+          sender_type: 'automation',
+          text: 'Pick one',
+          sent_content: {
+            buttons: [{ title: 'Shop now' }],
+            quick_replies: [{ title: 'Later' }],
+          },
+        })}
+        isLastSeen={false}
+        onRetry={vi.fn()}
+        retrying={false}
+      />,
+    );
+    expect(await screen.findByText('Shop now')).toBeInTheDocument();
+    expect(screen.getByText('Later')).toBeInTheDocument();
   });
 });
