@@ -1,6 +1,6 @@
+import type { ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 
-import { formatAgo } from '@/lib/i18n/format-ago.ts';
 import { cn } from '@/lib/utils.ts';
 import { Button } from '@/shared/components/ui/button.tsx';
 import { useLocaleFormat } from '@/shared/hooks/useLocaleFormat/index.ts';
@@ -11,29 +11,50 @@ import {
   Eye,
   FileIcon,
   Heart,
-  ImageIcon,
   Megaphone,
   Mic,
   Smartphone,
-  Target,
   User,
   Zap,
 } from '@/shared/icons/index.ts';
 
 import { INBOX_KEYS, INBOX_NS, INBOX_TEST_IDS } from '../../../inbox.constants.ts';
 import type { Message } from '../../../shared/inbox-contracts.ts';
+import { MessageMedia } from '../MessageMedia/index.ts';
 
-/** The bubble's paint and corner per author (inbox.md › Message kinds). */
-const BUBBLE = {
-  contact:
-    'bg-card border-border border text-foreground rounded-2xl rounded-es-sm self-start',
-  team_member: 'bg-foreground text-background rounded-2xl rounded-ee-sm self-end',
-  instagram_app: 'bg-foreground text-background rounded-2xl rounded-ee-sm self-end',
-  automation: 'bg-tone-lavender text-foreground rounded-2xl rounded-ee-sm self-end',
-  broadcast: 'bg-tone-lavender text-foreground rounded-2xl rounded-ee-sm self-end',
-} as const;
+/**
+ * The bubble's paint, as the automation builder's phone preview draws a DM (`DmBubbles`):
+ * the contact in Instagram's grey on the start side, everything the account sends in the
+ * preview's purple on the end side — whoever sent it (teammate, automation, broadcast, the app).
+ */
+const BUBBLE_INCOMING = 'bg-muted text-foreground';
+const BUBBLE_OUTGOING = 'bg-brand-mark-strong/70 text-primary-foreground';
 
-/** The caption over an outgoing message: who or what sent it. */
+/** The bubble's corners: a run of messages from one side tucks the joined corners in. */
+function corners({
+  incoming,
+  joinsPrevious,
+  joinsNext,
+}: {
+  incoming: boolean;
+  joinsPrevious: boolean;
+  joinsNext: boolean;
+}): string {
+  if (incoming) {
+    return cn(
+      'rounded-2xl',
+      joinsPrevious && 'rounded-ss-md',
+      joinsNext && 'rounded-es-md',
+    );
+  }
+  return cn(
+    'rounded-2xl',
+    joinsPrevious && 'rounded-se-md',
+    joinsNext && 'rounded-ee-md',
+  );
+}
+
+/** The title over an outgoing run: who or what sent it (our label on Instagram's look). */
 function Caption({ message }: { message: Message }) {
   const { t } = useTranslation(INBOX_NS);
   const line = (() => {
@@ -68,20 +89,14 @@ function Caption({ message }: { message: Message }) {
   })();
   if (!line) return null;
   return (
-    <span
-      className={cn(
-        'text-caption text-muted-foreground flex items-center gap-1 self-end font-bold [&_svg]:size-3',
-        (message.sender_type === 'automation' || message.sender_type === 'broadcast') &&
-          'text-tone-lavender-foreground',
-      )}
-    >
+    <span className="text-muted-foreground flex items-center gap-1 px-1 text-[0.6875rem] font-semibold [&_svg]:size-3">
       {line.icon}
       <span>{line.text}</span>
     </span>
   );
 }
 
-/** The context card some kinds carry above the bubble (story reply, mention, shared post). */
+/** The context line some kinds carry above the bubble, as Instagram writes it. */
 const CONTEXT_KEYS: Partial<Record<string, string>> = {
   story_reply: INBOX_KEYS.message.storyReply,
   story_mention: INBOX_KEYS.message.storyMention,
@@ -89,52 +104,205 @@ const CONTEXT_KEYS: Partial<Record<string, string>> = {
   referral: INBOX_KEYS.message.referral,
 };
 
-/** A file the message carries: the image itself while Meta's link lives, else a labelled tile. */
-function Attachment({ message }: { message: Message }) {
+/** The tap's context line by where it was tapped. */
+const TAP_KEYS = {
+  button: INBOX_KEYS.message.tapButton,
+  quick_reply: INBOX_KEYS.message.tapQuickReply,
+  starter: INBOX_KEYS.message.tapStarter,
+} as const;
+
+/** Kinds whose picture shows as a story frame (tall) rather than a photo. */
+const STORY_KINDS = new Set(['story_reply', 'story_mention']);
+
+/**
+ * What the message carries, drawn as Instagram draws it in a DM: her photo or video, the story
+ * she answered or mentioned you in (a tall frame), the post or reel she shared (a card with its
+ * caption) — each with a hover preview, videos playing — else a voice or file tile in the
+ * bubble's paint.
+ */
+function Attachment({ message, paint }: { message: Message; paint: string }) {
   const { t } = useTranslation(INBOX_NS);
   const first = message.attachments[0];
-  if (message.kind === 'image' && first?.url) {
+  if (!first) return null;
+  if (message.kind === 'shared_post') {
     return (
-      <img
-        src={first.url}
-        alt={t(INBOX_KEYS.message.media)}
-        loading="lazy"
-        className="aspect-[4/3] w-55 max-w-full rounded-2xl object-cover"
-      />
+      <span
+        data-slot="shared-post"
+        className="bg-card border-border flex w-60 max-w-full flex-col overflow-hidden rounded-2xl border"
+      >
+        <MessageMedia
+          type={first.type}
+          url={first.url}
+          shape="post"
+          caption={first.caption}
+        />
+        {first.caption ? (
+          <span className="px-3 py-2">
+            <span
+              dir="auto"
+              className="line-clamp-2 text-[0.8125rem] leading-snug wrap-anywhere"
+            >
+              {first.caption}
+            </span>
+          </span>
+        ) : null}
+      </span>
     );
   }
+  if (STORY_KINDS.has(message.kind)) {
+    return <MessageMedia type={first.type} url={first.url} shape="story" />;
+  }
+  if (first.type === 'image' || first.type === 'video') {
+    return <MessageMedia type={first.type} url={first.url} shape="photo" />;
+  }
   const tile = {
-    image: { icon: <ImageIcon aria-hidden />, label: t(INBOX_KEYS.message.media) },
-    video: { icon: <ImageIcon aria-hidden />, label: t(INBOX_KEYS.message.media) },
     audio: { icon: <Mic aria-hidden />, label: t(INBOX_KEYS.message.audio) },
     file: { icon: <FileIcon aria-hidden />, label: t(INBOX_KEYS.message.file) },
-  }[message.kind as 'image' | 'video' | 'audio' | 'file'];
+  }[first.type as 'audio' | 'file'];
   if (!tile) return null;
   return (
-    <span className="bg-muted text-foreground text-caption flex items-center gap-2 rounded-2xl px-3 py-2 font-semibold [&_svg]:size-4">
+    <span
+      className={cn(
+        'flex items-center gap-2 rounded-2xl px-3 py-2 text-[0.8125rem] font-semibold [&_svg]:size-4',
+        paint,
+      )}
+    >
       {tile.icon}
       {tile.label}
     </span>
   );
 }
 
-/** A team reply's status line: Sending… / Sent / Not sent + Retry / Seen. */
+/**
+ * Keys for sent titles, which may repeat: the title, with how many times it came before
+ * (`Shop`, `Shop#1`) — stable, since what was sent never reorders.
+ */
+function keyedTitles(
+  items: readonly { title: string }[],
+): { key: string; title: string }[] {
+  const seen = new Map<string, number>();
+  return items.map(({ title }) => {
+    const count = seen.get(title) ?? 0;
+    seen.set(title, count + 1);
+    return { key: count === 0 ? title : `${title}#${count}`, title };
+  });
+}
+
+/**
+ * What the account sent beyond the text (`sent_content`), as the phone preview draws it: each
+ * button a full-width outlined row under the bubble, quick replies as pills.
+ */
+function SentContent({ message }: { message: Message }) {
+  const content = message.sent_content;
+  if (!content) return null;
+  const buttons = content.buttons ?? [];
+  const quickReplies = content.quick_replies ?? [];
+  if (buttons.length === 0 && quickReplies.length === 0) return null;
+  return (
+    <>
+      {keyedTitles(buttons).map((button) => (
+        <span
+          key={button.key}
+          data-slot="chat-button"
+          className="bg-background w-full rounded-lg border px-3 py-1.5 text-center text-[0.8125rem] font-semibold"
+        >
+          {button.title}
+        </span>
+      ))}
+      {quickReplies.length > 0 ? (
+        <span className="flex flex-wrap justify-end gap-1.5">
+          {keyedTitles(quickReplies).map((reply) => (
+            <span
+              key={reply.key}
+              data-slot="pill"
+              className="border-brand-mark-strong/50 text-foreground rounded-full border px-3 py-1 text-[0.75rem] font-semibold"
+            >
+              {reply.title}
+            </span>
+          ))}
+        </span>
+      ) : null}
+    </>
+  );
+}
+
+/** The short line a quoted message shows: its text, else what it carried. */
+function quotedText({
+  quoted,
+  t,
+}: {
+  quoted: Message | null | undefined;
+  t: (key: string) => string;
+}): string {
+  if (!quoted) return t(INBOX_KEYS.message.quotedMissing);
+  if (quoted.is_unsent) return t(INBOX_KEYS.message.removed);
+  if (quoted.text) return quoted.text;
+  if (quoted.tap?.title) return quoted.tap.title;
+  const first = quoted.attachments[0];
+  if (first?.type === 'audio') return t(INBOX_KEYS.message.audio);
+  if (first?.type === 'file') return t(INBOX_KEYS.message.file);
+  return t(INBOX_KEYS.message.media);
+}
+
+/**
+ * The message this one answers, as Instagram draws a swipe-reply: "Replied to you" and the
+ * quoted message as a faded bubble above, with a bar on the side it hangs from.
+ */
+function QuotedReply({
+  quoted,
+  incoming,
+}: {
+  quoted: Message | null | undefined;
+  incoming: boolean;
+}) {
+  const { t } = useTranslation(INBOX_NS);
+  return (
+    <>
+      <span className="text-muted-foreground px-1 text-[0.6875rem]">
+        {t(incoming ? INBOX_KEYS.message.repliedToYou : INBOX_KEYS.message.youReplied)}
+      </span>
+      <span
+        data-slot="quoted-reply"
+        className={cn(
+          'flex max-w-full items-stretch gap-1.5',
+          !incoming && 'flex-row-reverse',
+        )}
+      >
+        <span
+          aria-hidden
+          data-slot="pill"
+          className="bg-border w-0.5 flex-none rounded-full"
+        />
+        <span
+          dir="auto"
+          className="bg-muted/70 text-muted-foreground line-clamp-2 rounded-2xl px-3 py-1.5 text-[0.8125rem] leading-snug wrap-anywhere"
+        >
+          {quotedText({ quoted, t })}
+        </span>
+      </span>
+    </>
+  );
+}
+
+/** A team reply's status line: Sending… / Not sent + Retry / Seen / Sent (the last one only). */
 function Status({
   message,
   isLastSeen,
+  isNewest,
   onRetry,
   retrying,
 }: {
   message: Message;
   isLastSeen: boolean;
+  isNewest: boolean;
   onRetry: (message: Message) => void;
   retrying: boolean;
 }) {
   const { t } = useTranslation(INBOX_NS);
-  // "Seen" sits under the newest seen outgoing message, whoever sent it (prototype `lastSeen`).
+  // "Seen" sits under the newest seen outgoing message, whoever sent it (as on Instagram).
   if (isLastSeen && message.seen_at && message.send_status !== 'failed') {
     return (
-      <span className="text-link flex items-center gap-1 font-semibold">
+      <span className="flex items-center gap-1 font-semibold">
         <Eye className="size-3" aria-hidden />
         {t(INBOX_KEYS.message.seen)}
       </span>
@@ -169,6 +337,8 @@ function Status({
       </span>
     );
   }
+  // Instagram marks only the newest of your messages; older "Sent" lines are noise.
+  if (!isNewest) return null;
   return (
     <span className="flex items-center gap-1 font-semibold">
       <Check className="size-3" aria-hidden />
@@ -177,57 +347,158 @@ function Status({
   );
 }
 
-/** The message itself: removed, a tap chip, or its file and text bubble. */
-function Body({ message }: { message: Message }) {
+/** The emoji under a bubble — hers, or the team's heart. */
+function ReactionBadge({
+  reaction,
+  incoming,
+}: {
+  reaction: string | null;
+  incoming: boolean;
+}) {
+  if (!reaction) return null;
+  return (
+    <span
+      aria-hidden
+      data-slot="pill"
+      className={cn(
+        'bg-background border-border absolute -bottom-3 rounded-full border px-1 text-[0.6875rem] leading-4.5 shadow-xs',
+        incoming ? 'end-2' : 'start-2',
+      )}
+    >
+      {reaction}
+    </span>
+  );
+}
+
+/** What a message shows: "Message removed", or its picture, its bubble and the buttons it sent. */
+function MessageBody({
+  message,
+  text,
+  reaction,
+  sentAt,
+  joinsPrevious,
+  joinsNext,
+}: {
+  message: Message;
+  text: string | null;
+  reaction: string | null;
+  sentAt: string;
+  joinsPrevious: boolean;
+  joinsNext: boolean;
+}) {
   const { t } = useTranslation(INBOX_NS);
+  const incoming = message.sender_type === 'contact';
+  const paint = incoming ? BUBBLE_INCOMING : BUBBLE_OUTGOING;
+  const failed = message.send_status === 'failed';
   if (message.is_unsent) {
     return (
-      <span className="border-border text-muted-foreground rounded-2xl border-[1.5px] border-dashed px-3 py-2 text-sm italic">
+      <span className="text-muted-foreground px-1 text-[0.8125rem] italic">
         {t(INBOX_KEYS.message.removed)}
-      </span>
-    );
-  }
-  if (message.kind === 'button_tap' && message.tap) {
-    // Prototype `data-fw-tapchip`: target icon, the bold label, then where it was tapped.
-    return (
-      <span
-        data-slot="tap-chip"
-        className="border-border bg-card flex max-w-[min(88%,28.75rem)] flex-wrap items-center gap-1.75 rounded-xl border-[1.5px] border-dashed px-3 py-2 text-[0.8125rem] leading-[1.35] font-bold"
-      >
-        <Target aria-hidden className="text-link size-3.25 flex-none" />
-        <span className="break-words">
-          {t(INBOX_KEYS.message.tapped, { label: message.tap.title ?? '' })}
-        </span>
-        {message.tap.source === 'starter' ? null : (
-          <span className="text-muted-foreground font-medium">
-            {t(INBOX_KEYS.message.tappedWhere)}
-          </span>
-        )}
       </span>
     );
   }
   return (
     <>
-      <Attachment message={message} />
-      {message.text ? (
+      <Attachment message={message} paint={paint} />
+      {text ? (
         <p
           dir="auto"
+          data-slot="chat-bubble"
+          title={sentAt}
           className={cn(
-            'max-w-[min(82%,26.25rem)] px-3 py-2 text-sm leading-relaxed wrap-anywhere whitespace-pre-wrap',
-            BUBBLE[message.sender_type],
+            'relative px-3 py-2 text-sm leading-snug wrap-anywhere whitespace-pre-wrap',
+            paint,
+            corners({ incoming, joinsPrevious, joinsNext }),
+            failed && 'opacity-60',
           )}
         >
-          {message.text}
+          {text}
+          <ReactionBadge reaction={reaction} incoming={incoming} />
         </p>
       ) : null}
+      <SentContent message={message} />
     </>
   );
 }
 
+/** The heart beside one of her messages: hidden until hovered where there is hover. */
+function ReactButton({
+  message,
+  loved,
+  onReact,
+}: {
+  message: Message;
+  loved: boolean;
+  onReact: (message: Message, loved: boolean) => void;
+}) {
+  const { t } = useTranslation(INBOX_NS);
+  return (
+    <button
+      type="button"
+      data-slot="react-button"
+      aria-pressed={loved}
+      aria-label={t(loved ? INBOX_KEYS.message.unlove : INBOX_KEYS.message.love)}
+      data-testid={INBOX_TEST_IDS.react}
+      onClick={() => onReact(message, !loved)}
+      // Hidden until the message is hovered (or the button focused or pressed) where
+      // there is hover; on touch and phones always shown.
+      className={cn(
+        'text-muted-foreground hover:text-destructive inline-flex size-7 flex-none items-center justify-center rounded-4xl transition-opacity',
+        'opacity-0 group-hover/message:opacity-100 focus-visible:opacity-100 aria-pressed:opacity-100 [@media(hover:none)]:opacity-100',
+        'max-md:opacity-100',
+        loved && 'text-destructive',
+      )}
+    >
+      <Heart className={cn('size-3.5', loved && 'fill-current')} aria-hidden />
+    </button>
+  );
+}
+
+/** The line under a message: "Edited" and the reply's status; the time for screen readers. */
+function MetaLine({
+  message,
+  sentAt,
+  status,
+  showsStatus,
+}: {
+  message: Message;
+  sentAt: string;
+  status: ReactNode;
+  showsStatus: boolean;
+}) {
+  const { t } = useTranslation(INBOX_NS);
+  const time = (
+    <time dateTime={message.sent_at} className="sr-only">
+      {sentAt}
+    </time>
+  );
+  if (!showsStatus) return time;
+  return (
+    <span className="text-muted-foreground flex flex-wrap items-center gap-2 px-1 text-[0.6875rem]">
+      {time}
+      {message.is_edited ? (
+        <span className="font-semibold">{t(INBOX_KEYS.message.edited)}</span>
+      ) : null}
+      {status}
+    </span>
+  );
+}
+
+/** The small line over a bubble that says what it is ("Replied to your story", "Tapped a button"). */
+function ContextLine({ contextKey }: { contextKey: string | undefined }) {
+  const { t } = useTranslation(INBOX_NS);
+  if (!contextKey) return null;
+  return (
+    <span className="text-muted-foreground px-1 text-[0.6875rem]">{t(contextKey)}</span>
+  );
+}
+
 /**
- * One message in the log: who sent it, the context card, the file, the
- * text in its bubble — or a tap chip — then the meta line (time, edited,
- * the reply's status). Incoming sit at the start, outgoing at the end.
+ * One message in the log, drawn like the automation builder's phone preview: Instagram's
+ * bubbles (grey from her, purple from the account), the context line above ("Replied to your
+ * story"), the picture she answered or shared, the buttons the account sent — plus our own
+ * title over outgoing runs (teammate, automation, broadcast, app) and the reply's status.
+ * Incoming sit at the start, outgoing at the end; the log draws the centred time lines.
  */
 export function MessageBubble({
   message,
@@ -236,6 +507,10 @@ export function MessageBubble({
   retrying,
   loved = false,
   onReact,
+  joinsPrevious = false,
+  joinsNext = false,
+  isNewest = false,
+  quoted,
 }: {
   message: Message;
   /** The newest seen team reply carries "Seen". */
@@ -246,60 +521,77 @@ export function MessageBubble({
   loved?: boolean;
   /** Heart / un-heart one of her messages; absent without write access. */
   onReact?: (message: Message, loved: boolean) => void;
+  /** The message before is from the same sender, close in time: no title, tucked corner. */
+  joinsPrevious?: boolean;
+  /** The message after is from the same sender, close in time: tucked corner. */
+  joinsNext?: boolean;
+  /** The newest message of the log (it alone carries a plain "Sent"). */
+  isNewest?: boolean;
+  /** The message this one answers, when it is in the loaded log (`reply_to_message_id`). */
+  quoted?: Message | null;
 }) {
-  const { t } = useTranslation(INBOX_NS);
-  const { formatNumber } = useLocaleFormat();
+  const { formatDate } = useLocaleFormat();
   const incoming = message.sender_type === 'contact';
-  const context = CONTEXT_KEYS[message.kind];
+  const tap = message.kind === 'button_tap' ? message.tap : null;
+  const contextKey = tap ? TAP_KEYS[tap.source] : CONTEXT_KEYS[message.kind];
   const canReact = incoming && !message.is_unsent && onReact !== undefined;
+  const text = tap ? (tap.title ?? '') : message.text;
+  const reaction = message.reaction?.emoji ?? (loved ? '❤️' : null);
+  const sentAt = formatDate(message.sent_at, { dateStyle: 'medium', timeStyle: 'short' });
+
+  const status = (
+    <Status
+      message={message}
+      isLastSeen={isLastSeen}
+      isNewest={isNewest}
+      onRetry={onRetry}
+      retrying={retrying}
+    />
+  );
   return (
     <li
       data-sender={message.sender_type}
       className={cn(
-        'group/message flex flex-col gap-1',
-        incoming ? 'items-start' : 'items-end',
+        // A phone's chat width (Instagram on a 390px screen): the log reads as people see it.
+        'group/message flex max-w-[min(80%,17.5rem)] flex-col gap-1',
+        incoming ? 'items-start self-start' : 'items-end self-end',
+        joinsPrevious ? '-mt-1.5' : 'mt-1',
+        reaction && 'mb-2',
       )}
     >
-      <Caption message={message} />
-      {context ? (
-        <span className="bg-muted text-muted-foreground text-caption max-w-[min(82%,22.5rem)] rounded-xl px-3 py-2 font-semibold">
-          {t(context)}
-        </span>
+      {joinsPrevious ? null : <Caption message={message} />}
+      <ContextLine contextKey={contextKey} />
+      {message.reply_to_message_id && !message.is_unsent ? (
+        <QuotedReply quoted={quoted} incoming={incoming} />
       ) : null}
-      <Body message={message} />
-      <span className="text-muted-foreground text-micro flex flex-wrap items-center gap-2">
-        <time dateTime={message.sent_at}>{formatAgo(message.sent_at, formatNumber)}</time>
+      <div className={cn('flex items-center gap-1.5', !incoming && 'flex-row-reverse')}>
+        <div
+          className={cn(
+            'flex min-w-0 flex-col gap-1',
+            incoming ? 'items-start' : 'items-end',
+          )}
+        >
+          <MessageBody
+            message={message}
+            text={text}
+            reaction={reaction}
+            sentAt={sentAt}
+            joinsPrevious={joinsPrevious}
+            joinsNext={joinsNext}
+          />
+        </div>
         {canReact ? (
-          <button
-            type="button"
-            data-slot="react-button"
-            aria-pressed={loved}
-            aria-label={t(loved ? INBOX_KEYS.message.unlove : INBOX_KEYS.message.love)}
-            data-testid={INBOX_TEST_IDS.react}
-            onClick={() => onReact(message, !loved)}
-            // The design's heart (`data-fw-reactbtn`): a 32px bordered disc,
-            // hidden until the message is hovered (or the button focused or
-            // pressed) where there is hover; on touch and phones always shown.
-            className={cn(
-              'border-border bg-card hover:text-destructive inline-flex size-8 items-center justify-center rounded-4xl border transition-opacity',
-              'opacity-0 group-hover/message:opacity-100 focus-visible:opacity-100 aria-pressed:opacity-100 [@media(hover:none)]:opacity-100',
-              'max-md:opacity-100',
-              loved && 'text-destructive',
-            )}
-          >
-            <Heart className={cn('size-3.5', loved && 'fill-current')} aria-hidden />
-          </button>
+          <ReactButton message={message} loved={loved} onReact={onReact} />
         ) : null}
-        {message.is_edited ? (
-          <span className="font-semibold">{t(INBOX_KEYS.message.edited)}</span>
-        ) : null}
-        <Status
-          message={message}
-          isLastSeen={isLastSeen}
-          onRetry={onRetry}
-          retrying={retrying}
-        />
-      </span>
+      </div>
+      <MetaLine
+        message={message}
+        sentAt={sentAt}
+        status={status}
+        showsStatus={
+          message.is_edited || (!incoming && message.send_status !== null) || isLastSeen
+        }
+      />
     </li>
   );
 }

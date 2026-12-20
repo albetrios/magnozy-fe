@@ -1,4 +1,4 @@
-import { useLayoutEffect, useMemo, useRef, useState } from 'react';
+import { Fragment, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
 import { formatAgo } from '@/lib/i18n/format-ago.ts';
@@ -17,6 +17,47 @@ import {
 } from '../../../shared/hooks/useInbox/index.ts';
 import type { Message } from '../../../shared/inbox-contracts.ts';
 import { MessageBubble } from '../MessageBubble/index.ts';
+
+/** A gap this long between two messages opens a new centred time line, as Instagram does. */
+const TIME_BLOCK_GAP_MILLISECONDS = 60 * 60 * 1000;
+
+/** Whether `message` opens a time block: the first message, or an hour or more after the last. */
+function startsTimeBlock(previous: Message | undefined, message: Message): boolean {
+  if (!previous) return true;
+  return (
+    Date.parse(message.sent_at) - Date.parse(previous.sent_at) >=
+    TIME_BLOCK_GAP_MILLISECONDS
+  );
+}
+
+/** Two messages from one side (same sender kind and person) run together in one group. */
+function sameRun(previous: Message | undefined, message: Message): boolean {
+  if (!previous) return false;
+  return (
+    previous.sender_type === message.sender_type &&
+    previous.sent_by?.member_id === message.sent_by?.member_id &&
+    previous.automation?.id === message.automation?.id &&
+    previous.broadcast?.id === message.broadcast?.id
+  );
+}
+
+/** The time line's label, like the phone preview's "Today 9:41": weekday and time, or the date. */
+function timeLineLabel({
+  iso,
+  formatDate,
+}: {
+  iso: string;
+  formatDate: (iso: string, options?: Intl.DateTimeFormatOptions) => string;
+}): string {
+  const age = Math.abs(Date.now() - Date.parse(iso));
+  const withinWeek = age < 6 * 24 * 60 * 60 * 1000;
+  return formatDate(
+    iso,
+    withinWeek
+      ? { weekday: 'short', hour: 'numeric', minute: '2-digit' }
+      : { day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit' },
+  );
+}
 
 /**
  * The message log (`role="log"`): oldest at the top, so the API's newest-first
@@ -38,7 +79,7 @@ export function MessageLog({
   windowEndedAt?: string | null;
 }) {
   const { t } = useTranslation(INBOX_NS);
-  const { formatNumber } = useLocaleFormat();
+  const { formatNumber, formatDate } = useLocaleFormat();
   const list = useMessages(conversationId);
   const retry = useRetryReply(conversationId);
   const react = useReactToMessage(conversationId);
@@ -62,6 +103,10 @@ export function MessageLog({
     [list.rows],
   );
   const newestId = messages.at(-1)?.id;
+  const byId = useMemo(
+    () => new Map(list.rows.map((message) => [message.id, message])),
+    [list.rows],
+  );
   const lastSeenId = [...messages]
     .reverse()
     .find((message) => message.sender_type !== 'contact' && message.seen_at)?.id;
@@ -100,18 +145,44 @@ export function MessageLog({
             </Button>
           </div>
         ) : null}
-        <ol className="flex flex-col gap-2.5">
-          {messages.map((message) => (
-            <MessageBubble
-              key={message.id}
-              message={message}
-              isLastSeen={message.id === lastSeenId}
-              onRetry={(failed) => retry.mutate(failed.id)}
-              retrying={retry.isPending && retry.variables === message.id}
-              loved={loved.has(message.id)}
-              onReact={canWrite ? toggleLove : undefined}
-            />
-          ))}
+        <ol className="flex flex-col gap-2">
+          {messages.map((message, index) => {
+            const previous = messages[index - 1];
+            const next = messages[index + 1];
+            const timeLine = startsTimeBlock(previous, message);
+            return (
+              <Fragment key={message.id}>
+                {timeLine ? (
+                  <li
+                    data-slot="time-line"
+                    className="text-muted-foreground mt-3 self-center text-[0.6875rem] first:mt-0"
+                  >
+                    {timeLineLabel({ iso: message.sent_at, formatDate })}
+                  </li>
+                ) : null}
+                <MessageBubble
+                  message={message}
+                  isLastSeen={message.id === lastSeenId}
+                  isNewest={message.id === newestId}
+                  quoted={
+                    message.reply_to_message_id
+                      ? byId.get(message.reply_to_message_id)
+                      : undefined
+                  }
+                  joinsPrevious={!timeLine && sameRun(previous, message)}
+                  joinsNext={
+                    next !== undefined &&
+                    !startsTimeBlock(message, next) &&
+                    sameRun(message, next)
+                  }
+                  onRetry={(failed) => retry.mutate(failed.id)}
+                  retrying={retry.isPending && retry.variables === message.id}
+                  loved={loved.has(message.id)}
+                  onReact={canWrite ? toggleLove : undefined}
+                />
+              </Fragment>
+            );
+          })}
           {windowClosed ? (
             <li
               data-slot="window-closed"
@@ -146,7 +217,8 @@ export function MessageLog({
       role="log"
       aria-label={t(INBOX_KEYS.thread.logAria, { handle })}
       data-testid={INBOX_TEST_IDS.log}
-      className="bg-background min-h-0 flex-1 overflow-y-auto overscroll-contain p-4"
+      data-slot="message-log"
+      className="bg-card min-h-0 flex-1 overflow-y-auto overscroll-contain p-4"
     >
       {content()}
     </div>
