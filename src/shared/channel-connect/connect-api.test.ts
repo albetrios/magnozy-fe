@@ -1,6 +1,6 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
-import { finishConnect } from './connect-api.ts';
+import { finishConnect, pickAccounts } from './connect-api.ts';
 
 const postMock = vi.fn();
 
@@ -68,5 +68,23 @@ describe('finishConnect', () => {
       accounts: [],
       businessName: null,
     });
+  });
+});
+
+describe('pickAccounts', () => {
+  beforeEach(() => {
+    postMock.mockReset();
+    postMock.mockResolvedValue({ data: { results: [] } });
+  });
+
+  it('keys the pick by the Meta login, so a new login is never answered from the old one (bug 7)', async () => {
+    await pickAccounts({ connectionId: 'chc_1', ids: ['2', '1'], loginState: 'first' });
+    await pickAccounts({ connectionId: 'chc_1', ids: ['1', '2'], loginState: 'first' });
+    await pickAccounts({ connectionId: 'chc_1', ids: ['1', '2'], loginState: 'second' });
+    const keys = postMock.mock.calls.map(
+      (call) => (call[1] as { idempotencyKey: string }).idempotencyKey,
+    );
+    expect(keys[0]).toBe(keys[1]);
+    expect(keys[2]).not.toBe(keys[0]);
   });
 });

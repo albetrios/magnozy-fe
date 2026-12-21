@@ -58,6 +58,6 @@ n/a — no new route or screen. Touched: `src/shared/channel-connect/connect-mod
 | #   | Work item                                                                                      | Kind   | Depends on | Skill/driver                              | Acceptance         | Assignee | Status |
 | --- | ---------------------------------------------------------------------------------------------- | ------ | ---------- | ----------------------------------------- | ------------------ | -------- | ------ |
 | 1   | Bug 7: `afterGrant` shows the free accounts even when the answer is `reconnected` + test       | global | —          | fe-kickoff-iteration · fe-test-generation | W-AC1              | Claude   | done   |
-| 2   | Bug 7: the pick's repeat key carries the Meta login (`pickAccounts`, `useConnectFlow`) + tests | global | —          | fe-http-forms-errors · fe-test-generation | W-AC2              | Claude   | open   |
+| 2   | Bug 7: the pick's repeat key carries the Meta login (`pickAccounts`, `useConnectFlow`) + tests | global | —          | fe-http-forms-errors · fe-test-generation | W-AC2              | Claude   | done   |
 | 3   | Static gates and the selected tests                                                            | gate   | 1, 2       | fe-kickoff-iteration                      | all green          | Claude   | open   |
 | 4   | Acceptance against W-AC1/W-AC2, AS-BUILT summary, done                                         | verify | 3          | fe-kickoff-iteration                      | W-AC1, W-AC2 shown | Claude   | open   |
