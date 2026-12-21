@@ -66,6 +66,20 @@ describe('BroadcastCard', () => {
     expect(screen.getByText('5 of 10 sent')).toBeInTheDocument();
   });
 
+  it('says no "To N people" before the send has built its audience', () => {
+    renderCard({ status: 'scheduled', scheduled_at: '2026-12-12T04:30:00.000Z' });
+    expect(screen.queryByText(/^To \d/)).not.toBeInTheDocument();
+  });
+
+  it('says who it went to once the send started', () => {
+    renderCard({
+      status: 'done',
+      started_at: '2026-12-12T04:30:00.000Z',
+      numbers: { matched: 4, sent: 4, skipped: 0, failed: 0, replies: 0, taps: 0 },
+    });
+    expect(screen.getByText('To 4 people')).toBeInTheDocument();
+  });
+
   it('gives viewers no actions', () => {
     renderCard({ status: 'draft' }, false);
     expect(screen.queryByTestId('broadcast-edit-bc_1')).not.toBeInTheDocument();
