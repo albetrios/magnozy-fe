@@ -1,7 +1,7 @@
 import { QueryClient } from '@tanstack/react-query';
 import { screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { useOrganizationStore } from '@/shared/store/useOrganizationStore/index.ts';
 import { renderWithProviders } from '@/tests/utils/renderWithProviders.tsx';
@@ -40,6 +40,7 @@ function renderMenu(
   rules: readonly AudienceRule[],
   onRulesChange = vi.fn(),
   queryClient?: QueryClient,
+  anchor = 0,
 ) {
   return renderWithProviders(
     <SegmentMenu
@@ -47,7 +48,7 @@ function renderMenu(
       search={SEARCH}
       rules={rules}
       onRulesChange={onRulesChange}
-      anchor={0}
+      anchor={anchor}
       canWrite
     />,
     queryClient ? { queryClient } : {},
@@ -90,7 +91,49 @@ describe('SegmentMenu', () => {
       undefined,
     );
     await userEvent.click(option);
-    expect(onRulesChange).toHaveBeenCalledWith(GAVE_EMAIL);
+    expect(onRulesChange).toHaveBeenCalledWith(GAVE_EMAIL, expect.any(Number));
+  });
+
+  describe('a page left open for hours', () => {
+    const NEW_THIS_WEEK: AudienceRule[] = [{ kind: 'firstSeen', days: 7 }];
+    /** Now, 10:00:42; the page's rules last changed at 04:00. */
+    const NOW = Date.parse('2026-12-21T10:00:42.000Z');
+    const PAGE_ANCHOR = Date.parse('2026-12-21T04:00:00.000Z');
+    const OPENED_AT = Date.parse('2026-12-21T10:00:00.000Z');
+
+    beforeEach(() => {
+      vi.useFakeTimers({ toFake: ['Date'] });
+      vi.setSystemTime(NOW);
+      listAudienceSegments.mockResolvedValue([
+        { id: 'seg_new', name: 'New this week', rules: NEW_THIS_WEEK },
+      ]);
+    });
+    afterEach(() => {
+      vi.useRealTimers();
+    });
+
+    it('counts a segment from the menu’s opening, and the pick applies that time (#50)', async () => {
+      const onRulesChange = vi.fn();
+      renderMenu([], onRulesChange, undefined, PAGE_ANCHOR);
+      await userEvent.click(await screen.findByTestId('audience-segment'));
+      const option = await screen.findByRole('menuitemradio', { name: /New this week/ });
+      await vi.waitFor(() =>
+        expect(listContacts).toHaveBeenCalledWith(
+          'cha_1',
+          contactListQuery(SEARCH, NEW_THIS_WEEK, OPENED_AT),
+          undefined,
+        ),
+      );
+      // Not from the page's last rule change, six hours back.
+      expect(listContacts).not.toHaveBeenCalledWith(
+        'cha_1',
+        contactListQuery(SEARCH, NEW_THIS_WEEK, PAGE_ANCHOR),
+        undefined,
+      );
+      await userEvent.click(option);
+      // The list the pick opens counts back from the same time as its number.
+      expect(onRulesChange).toHaveBeenCalledWith(NEW_THIS_WEEK, OPENED_AT);
+    });
   });
 
   it('shows the same number on the trigger once the segment is picked', async () => {

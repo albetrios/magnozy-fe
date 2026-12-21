@@ -194,12 +194,12 @@ export function AudienceLayout() {
   const accountId = account.current?.id ?? null;
 
   const [rules, setRules] = useState<AudienceRule[]>([]);
-  // The "last N days" rule counts back from when the rules last changed, so
-  // the query (and its cache key) holds still between renders.
+  // The "last N days" rule counts back from when the rules last changed (a picked
+  // segment: from when the menu counted it), so the query holds still between renders.
   const [anchor, setAnchor] = useState(() => Date.now());
-  const applyRules = useCallback((next: AudienceRule[]) => {
+  const applyRules = useCallback((next: AudienceRule[], at = Date.now()) => {
     setRules(next);
-    setAnchor(Date.now());
+    setAnchor(at);
   }, []);
   const [filterOpen, setFilterOpen] = useState(false);
   const [editing, setEditing] = useState<RuleKind | null>(null);

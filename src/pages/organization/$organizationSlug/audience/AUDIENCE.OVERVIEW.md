@@ -34,12 +34,15 @@ own). Deleting one contact waits out the 7,000ms Undo toast before the erase
 goes (D34); a bulk delete starts at once — magnozy-be holds it for 10 seconds —
 and Undo restores it (B17); the contacts are read again on the queued-job
 schedule below once those 10 seconds end
-(`useBulkDelete` → `readAfterJob(accountId, BULK_DELETE_GRACE_MS)`). Segments are `/app/segments` condition trees, read
-back as rules (one the filter cannot say is left out). The Segments menu counts
+(`useBulkDelete` → `readAfterJob(accountId, BULK_DELETE_GRACE_MS)`). Segments
+are `/app/segments` condition trees, read back as rules (one the filter cannot
+say is left out). The Segments menu counts
 All, Custom filter and each segment with the contacts list's own count for those
 rules, without the search or the URL tag — so with no search or URL tag active,
 a segment's number is the list it opens (#50). The saved segments are counted
-only while the menu is open. A queued job — a bulk tag, a tag rename, merge or
+only while the menu is open, back from the minute it opened, and picking one
+applies that same time to its "last N days" rules, so the list it opens is the
+one counted however long the page has been open. A queued job — a bulk tag, a tag rename, merge or
 delete, and a bulk contact delete once its 10-second grace ends — is read again
 at 1.5, 3, 6 and 12 seconds: the tags and the list's first page, the pages after
 it only if that page moved (`pollFirstPages`; 2 requests a round while the first
