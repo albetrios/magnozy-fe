@@ -156,6 +156,20 @@ export function useMarkConversationRead() {
   });
 }
 
+/**
+ * "Sent to @handle" — only for a message that went. One Meta refused still answers 200 (saved
+ * `failed`): the log shows "Not sent" + Retry under it, so no toast confirms it (#63).
+ */
+function notifySentUnlessFailed(message: Message, conversation: Conversation) {
+  if (message.send_status === 'failed') return;
+  notify.success(
+    i18n.t(INBOX_KEYS.toast.sent, {
+      ns: INBOX_NS,
+      handle: conversationHandle(conversation),
+    }),
+  );
+}
+
 /** One reply the composer sends: its text and the id of the bubble shown while it goes. */
 export interface SendReplyVars {
   text: string;
@@ -233,17 +247,7 @@ export function useSendReply(conversation: Conversation) {
     },
     // The lists and counts move with a reply; the message log was patched above.
     invalidateKeys: useConversationWriteKeys(),
-    // A reply Meta refused still answers 200 (saved `failed`): the log shows
-    // "Not sent" + Retry under it, so only a reply that went is confirmed.
-    onSuccess: (message) => {
-      if (message.send_status === 'failed') return;
-      notify.success(
-        i18n.t(INBOX_KEYS.toast.sent, {
-          ns: INBOX_NS,
-          handle: conversationHandle(conversation),
-        }),
-      );
-    },
+    onSuccess: (message) => notifySentUnlessFailed(message, conversation),
   });
 }
 
@@ -315,7 +319,10 @@ export function useMarkConversationUnread() {
   });
 }
 
-/** Send a picture, voice note or pdf (a `message-media` upload, then the message). */
+/**
+ * Send a picture, voice note or pdf (a `message-media` upload, then the message); confirmed like
+ * a text reply — no "Sent" for one Instagram refused (#63).
+ */
 export function useSendAttachment(conversation: Conversation) {
   const organizationId = useOrganizationId();
   return useAppMutation({
@@ -326,11 +333,11 @@ export function useSendAttachment(conversation: Conversation) {
         file,
         idempotencyKey: action.idempotencyKey,
       }),
-    invalidateKeys: [inboxQueryKeys.messages(organizationId, conversation.id)],
-    successMessage: () =>
-      i18n.t(INBOX_KEYS.toast.sent, {
-        ns: INBOX_NS,
-        handle: conversationHandle(conversation),
-      }),
+    // The log shows the message (sent, or "Not sent" + Retry); the lists and counts move with it.
+    invalidateKeys: [
+      ...useConversationWriteKeys(),
+      inboxQueryKeys.messages(organizationId, conversation.id),
+    ],
+    onSuccess: (message) => notifySentUnlessFailed(message, conversation),
   });
 }

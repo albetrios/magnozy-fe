@@ -16,6 +16,9 @@ and refreshes what moved. "Mark as unread" (the thread's ⋯ menu) calls
 "Take over" on a chat a teammate holds assigns it to me (`PATCH …/conversations/{id}`
 with my membership id, route 159 — `take` would answer 409); a free chat, or one the
 Instagram app holds, is taken (`POST …/take`). No confirm step (lane 9, #60).
+A reply or a file (picture, voice note, pdf) is confirmed with "Sent" only when
+Instagram took it; a refused one is saved `failed` and shows "Not sent" + Retry in
+the log, and the lists and counts move either way (lane 9, #63).
 
 ## Files
 
