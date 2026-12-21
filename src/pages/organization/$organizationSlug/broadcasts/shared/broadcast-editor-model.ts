@@ -2,7 +2,7 @@ import { utf8ByteLength } from '@/lib/utf8-byte-length.ts';
 import { isHttpError } from '@/shared/errors/HttpError.ts';
 import { readValidationEntries } from '@/shared/errors/map-validation-errors.ts';
 
-import { audienceOf, tagsTree, WHOLE_AUDIENCE } from './broadcast-status.ts';
+import { audienceOf, tagsTree, waitDaysOf, WHOLE_AUDIENCE } from './broadcast-status.ts';
 import type { BroadcastDraft, SendPlan } from './broadcasts-api.ts';
 import {
   type Broadcast,
@@ -150,6 +150,16 @@ function audienceValuesOf(
   }
 }
 
+/**
+ * The days a "when their chat opens" broadcast was saved with (at most 7); the default for any
+ * other timing, or when it names no end (#71).
+ */
+function openWaitDaysOf(broadcast: Broadcast, timing: TimingChoice, fallback: number) {
+  const waited = waitDaysOf(broadcast);
+  if (timing !== 'open' || waited === 0) return fallback;
+  return Math.min(Math.max(...OPEN_WAIT_DAYS), waited);
+}
+
 /** The editor's values for a saved broadcast (its own name, or "Copy of …"). */
 export function valuesOf(broadcast: Broadcast, name = broadcast.name): EditorValues {
   const messages = broadcast.messages.map<EditorMessage>((message) =>
@@ -177,6 +187,7 @@ export function valuesOf(broadcast: Broadcast, name = broadcast.name): EditorVal
     timing,
     date: scheduled?.date ?? '',
     time: scheduled?.time ?? blank.time,
+    days: openWaitDaysOf(broadcast, timing, blank.days),
   };
 }
 

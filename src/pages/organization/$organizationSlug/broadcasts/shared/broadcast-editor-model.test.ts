@@ -91,6 +91,33 @@ describe('broadcast-editor-model', () => {
     });
   });
 
+  describe('the days a waiting broadcast was saved with (#71)', () => {
+    const waiting = (days: number) =>
+      broadcastFixture({
+        status: 'waiting_for_chats',
+        started_at: '2026-12-10T09:00:00.000Z',
+        ends_at: new Date(
+          new Date('2026-12-10T09:00:00.000Z').getTime() + days * 86_400_000,
+        ).toISOString(),
+      });
+
+    it('keeps 7 days as 7, and any other count as it was', () => {
+      expect(valuesOf(waiting(7))).toMatchObject({ timing: 'open', days: 7 });
+      expect(valuesOf(waiting(5)).days).toBe(5);
+      expect(sendPlanOf(valuesOf(waiting(7)))).toEqual({
+        mode: 'when_chat_opens',
+        open_wait_days: 7,
+      });
+    });
+
+    it('keeps the default for any other timing, or a wait with no end', () => {
+      const blankDays = blankValues().days;
+      expect(valuesOf(broadcastFixture({ status: 'draft' })).days).toBe(blankDays);
+      expect(valuesOf({ ...waiting(7), ends_at: null }).days).toBe(blankDays);
+      expect(valuesOf(waiting(12)).days).toBe(7);
+    });
+  });
+
   describe('a stored audience the cards cannot draw (#66)', () => {
     // A deleted segment's two rules, kept on the copy.
     const rules = {
