@@ -71,6 +71,11 @@ describe('BroadcastCard', () => {
     expect(screen.queryByText(/^To \d/)).not.toBeInTheDocument();
   });
 
+  it('says no "To 0 people" while a send is still building its audience', () => {
+    renderCard({ status: 'sending', started_at: '2026-12-12T04:30:00.000Z' });
+    expect(screen.queryByText(/^To \d/)).not.toBeInTheDocument();
+  });
+
   it('says who it went to once the send started', () => {
     renderCard({
       status: 'done',

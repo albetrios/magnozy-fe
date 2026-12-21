@@ -67,17 +67,36 @@ describe('SendConfirm', () => {
     );
   });
 
-  it('says nothing goes out while the account is paused', () => {
-    current.value = { ...account, isPaused: true };
-    const paused =
-      '@sunny is paused, so nothing goes out until you resume it in Settings › Connected accounts.';
-    expect(renderConfirm(count)).toHaveTextContent(paused);
+  it("says who outside the window won't get a send at a set time either", () => {
+    const dialog = renderConfirm(count, {
+      timing: 'scheduled',
+      date: '2026-12-24',
+      time: '10:00',
+    });
+    expect(dialog).toHaveTextContent(
+      /Spring goes to 4 people on .+\. You can cancel it until then\. 3 people are outside the 24-hour window and won't get it\. To reach them, pick “When their chat opens”\./,
+    );
   });
 
-  it('adds the pause to a scheduled send too', () => {
+  it('says nothing about the window when it waits for chats to open', () => {
+    expect(renderConfirm(count, { timing: 'open' })).not.toHaveTextContent(
+      'outside the 24-hour window',
+    );
+  });
+
+  it('says first that nothing goes out while the account is paused, and drops "gets it now"', () => {
+    current.value = { ...account, isPaused: true };
+    const dialog = renderConfirm(count);
+    expect(dialog).toHaveTextContent(
+      "@sunny is paused, so nothing goes out until you resume it in Settings › Connected accounts. 3 people are outside the 24-hour window and won't get it.",
+    );
+    expect(dialog).not.toHaveTextContent('gets it now');
+  });
+
+  it('puts the pause before a scheduled body too', () => {
     current.value = { ...account, isPaused: true };
     expect(renderConfirm(count, { timing: 'open' })).toHaveTextContent(
-      '@sunny is paused, so nothing goes out',
+      /@sunny is paused, so nothing goes out until you resume it in Settings › Connected accounts\. Spring goes out whenever a chat opens/,
     );
   });
 
