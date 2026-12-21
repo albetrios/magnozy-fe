@@ -119,15 +119,21 @@ describe('useAudience › reads after a queued tag job (#55)', () => {
     vi.useRealTimers();
   });
 
-  /** A client whose reads (its invalidations of the tags) the test counts. */
+  /** The full reads (the answer's and the last round's) invalidate the lists too. */
+  const LISTS_KEY = JSON.stringify(audienceQueryKeys.lists('org_1', 'cha_a'));
+
+  /**
+   * A client whose reads (its invalidations of the tags) the test counts, and of them
+   * the full reads (of the lists too).
+   */
   function watchedClient() {
     const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
     const invalidate = vi.spyOn(client, 'invalidateQueries');
-    const reads = () =>
+    const countOf = (key: string) => () =>
       invalidate.mock.calls.filter(
-        ([filters]) => JSON.stringify(filters?.queryKey) === TAGS_KEY,
+        ([filters]) => JSON.stringify(filters?.queryKey) === key,
       ).length;
-    return { client, reads };
+    return { client, reads: countOf(TAGS_KEY), fullReads: countOf(LISTS_KEY) };
   }
 
   /** Reads so far after `ms` more milliseconds. */
@@ -223,9 +229,9 @@ describe('useAudience › reads after a queued tag job (#55)', () => {
     expect(tagReadsOf('cha_b')).toBe(0);
   });
 
-  it('shares one set of rounds between two jobs a second apart, timed from the later', async () => {
+  it('keeps the first job’s earlier rounds and runs the second’s from its own start', async () => {
     api.bulkTag.mockResolvedValue(4);
-    const { client, reads } = watchedClient();
+    const { client, reads, fullReads } = watchedClient();
     const { result } = renderHook(() => useBulkTag(), { wrapper: wrapperOf(client) });
     const tagOne = (tag: string) =>
       act(async () => {
@@ -239,21 +245,26 @@ describe('useAudience › reads after a queued tag job (#55)', () => {
     await tagOne('vip');
     expect(await readsAfter(1000, reads)).toBe(1);
     await tagOne('gold');
-    // The two answers, then the rounds at 1.5, 3, 6, 12 and 24 s after the second job.
     expect(reads()).toBe(2);
-    expect(await readsAfter(1499, reads)).toBe(2);
-    expect(await readsAfter(1, reads)).toBe(3);
-    expect(await readsAfter(60_000, reads)).toBe(2 + 5);
+    // 1.5 s: the first job's round, due before the second's first.
+    expect(await readsAfter(500, reads)).toBe(3);
+    // 2.5, 4, 7 and 13 s: the second job's rounds; the first's later ones are gone.
+    expect(await readsAfter(1000, reads)).toBe(4);
+    expect(await readsAfter(11_500, reads)).toBe(7);
+    // One full read, at 25 s (the second job's), not one at 24 s as well.
+    expect(await readsAfter(10_999, fullReads)).toBe(2);
+    expect(await readsAfter(1, fullReads)).toBe(3);
+    expect(await readsAfter(60_000, reads)).toBe(8);
   });
 
-  it('keeps a bulk delete’s rounds after its undo window when a tag job joins them', async () => {
+  it('reads a tag job joining a pending bulk delete at once, and in full after its grace', async () => {
     api.bulkDelete.mockResolvedValue({
       id: 'cbd_1',
       matched_count: 2,
       restore_until: '2026-12-21T10:00:10.000Z',
     });
     api.bulkTag.mockResolvedValue(1);
-    const { client, reads } = watchedClient();
+    const { client, reads, fullReads } = watchedClient();
     const { result } = renderHook(
       () => ({ remove: useBulkDelete(), tag: useBulkTag() }),
       { wrapper: wrapperOf(client) },
@@ -274,10 +285,52 @@ describe('useAudience › reads after a queued tag job (#55)', () => {
       });
     });
     expect(reads()).toBe(2);
-    // Still the delete's first round, at 11.5 s, then one set of rounds.
-    expect(await readsAfter(10_499, reads)).toBe(2);
+    // The tag job's first round at 2.5 s, not after the delete's 10-second grace.
+    expect(await readsAfter(1499, reads)).toBe(2);
     expect(await readsAfter(1, reads)).toBe(3);
-    expect(await readsAfter(60_000, reads)).toBe(2 + 5);
+    // Its other rounds at 4, 7 and 13 s; its own full read (25 s) waits for the delete's.
+    expect(await readsAfter(10_500, reads)).toBe(6);
+    expect(await readsAfter(20_999, fullReads)).toBe(2);
+    // 34 s: the delete's full read, 24 s after its grace ended.
+    expect(await readsAfter(1, fullReads)).toBe(3);
+    expect(await readsAfter(60_000, reads)).toBe(7);
+  });
+
+  it('keeps a tag job’s rounds when a bulk delete joins them, and moves only the full read', async () => {
+    api.bulkTag.mockResolvedValue(1);
+    api.bulkDelete.mockResolvedValue({
+      id: 'cbd_1',
+      matched_count: 2,
+      restore_until: '2026-12-21T10:00:11.000Z',
+    });
+    const { client, reads, fullReads } = watchedClient();
+    const { result } = renderHook(
+      () => ({ remove: useBulkDelete(), tag: useBulkTag() }),
+      { wrapper: wrapperOf(client) },
+    );
+    await act(async () => {
+      await result.current.tag.mutateAsync({
+        accountId: 'cha_a',
+        action: 'add_tag',
+        tag: 'vip',
+        selection: { contactIds: ['ct_2'] },
+      });
+    });
+    await act(async () => {
+      await vi.advanceTimersByTimeAsync(1000);
+      await result.current.remove.mutateAsync({
+        accountId: 'cha_a',
+        selection: { contactIds: ['ct_1'] },
+      });
+    });
+    // 1.5, 3, 6 and 12 s: the tag job's rounds, all due before the delete's first (12.5 s).
+    expect(await readsAfter(11_000, reads)).toBe(2 + 4);
+    // 12.5, 14, 17 and 23 s: the delete's.
+    expect(await readsAfter(11_000, reads)).toBe(2 + 8);
+    // No full read at 24 s; the one at 35 s.
+    expect(await readsAfter(11_999, fullReads)).toBe(2);
+    expect(await readsAfter(1, fullReads)).toBe(3);
+    expect(await readsAfter(60_000, reads)).toBe(2 + 9);
   });
 
   it('reads once for a colour-only change', async () => {
