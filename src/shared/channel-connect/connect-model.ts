@@ -57,16 +57,17 @@ export type AfterGrant =
   | { next: 'choose' }
   | { next: 'connecting'; ids: string[] };
 
-/** Pure: the next stage after the callback (one free account skips Choose). */
+/** Pure: the next stage after the callback (one free account skips Choose; free accounts come before `reconnected`). */
 export function afterGrant(result: ConnectResult): AfterGrant {
   if (result.outcome === 'cancelled') return { next: 'error', kind: 'cancel' };
   if (result.outcome === 'no_accounts_shared') return { next: 'error', kind: 'noacct' };
-  if (result.outcome === 'reconnected')
-    return { next: 'reconnected', count: result.reconnectedCount };
+  // Free accounts win over `reconnected`: an account added back after a disconnect is free again.
   const free = result.accounts.filter((account) => account.state === 'free');
   if (free.length === 1 && free[0])
     return { next: 'connecting', ids: [free[0].providerAccountId] };
   if (free.length > 1) return { next: 'choose' };
+  if (result.outcome === 'reconnected')
+    return { next: 'reconnected', count: result.reconnectedCount };
   const only = result.accounts[0];
   if (result.accounts.length === 1 && only?.state === 'connected_elsewhere') {
     return {
