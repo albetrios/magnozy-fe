@@ -1,9 +1,9 @@
 import { useQueryClient } from '@tanstack/react-query';
 import { useRef, useState } from 'react';
-import type { UseFormSetError } from 'react-hook-form';
+import type { FieldPath, UseFormSetError } from 'react-hook-form';
 import { useTranslation } from 'react-i18next';
 
-import { notifyError } from '@/shared/errors/errorHandler.ts';
+import { mapApiError, notifyError } from '@/shared/errors/errorHandler.ts';
 import { apiErrorReasonOf, isHttpError } from '@/shared/errors/HttpError.ts';
 import { mapValidationErrors } from '@/shared/errors/map-validation-errors.ts';
 import { notify } from '@/shared/notify/index.ts';
@@ -12,7 +12,11 @@ import { useAuthStore } from '@/shared/store/useAuthStore/index.ts';
 import { automationKeys } from '../../../../shared/automation-api.ts';
 import { createAutomation, getAutomation, updateAutomation } from '../../edit.api.ts';
 import { BUILDER_KEYS as KEYS, BUILDER_NS } from '../../edit.constants.ts';
-import type { AutomationDetail, BuilderValues } from '../../edit.contracts.ts';
+import type {
+  AutomationDetail,
+  AutomationWriteBody,
+  BuilderValues,
+} from '../../edit.contracts.ts';
 import { toWriteBody } from '../../edit.mapping.ts';
 import { type BuilderStep, railSteps } from '../../edit.rail.ts';
 
@@ -95,18 +99,29 @@ export function holdsUnansweredSave({
  * registered input whose wire name `mapValidationErrors` maps onto it as it is (`body.ref_code`
  * → `refCode`, the link name).
  */
-const FIELD_ERROR_STEPS: ReadonlyMap<string, BuilderStep> = new Map([
-  ['refCode', 'refCode'],
+const FIELD_ERROR_STEPS: readonly {
+  field: FieldPath<BuilderValues>;
+  step: BuilderStep;
+}[] = [{ field: 'refCode', step: 'refCode' }];
+
+/**
+ * The refusals that are about one field, by `error.reason`: another automation of the account
+ * holds the link name (`409 automation_ref_code_exists`, its message naming that automation).
+ */
+const FIELD_OF_REASON: ReadonlyMap<string, FieldPath<BuilderValues>> = new Map([
+  ['automation_ref_code_exists', 'refCode'],
 ]);
 
 /**
- * Sets a refused save's field errors under the fields the builder shows for `values`' trigger,
- * through the one `mapValidationErrors` (#42, D12), focusing the first; `false` when none of
- * them is named, so the caller toasts the error instead.
+ * Sets a refused save's field errors under the fields the builder shows for `values`' trigger
+ * — a validation answer through the one `mapValidationErrors` (#42, D12), a refusal about one
+ * field (`FIELD_OF_REASON`) with the server's message — and returns the first such field, or
+ * `null` when none is shown, so the caller toasts the error instead.
  *
  * @remarks
  * A field the builder does not show takes no error: unseen, it would tell the person nothing,
- * and an error on a field with no input would hold every later Save.
+ * and an error on a field with no input would hold every later Save. Focus is the caller's: a
+ * Save focuses the field at once, go-live's quiet save once its confirm has closed.
  */
 export function showFieldErrors({
   error,
@@ -116,16 +131,25 @@ export function showFieldErrors({
   error: unknown;
   values: BuilderValues;
   setError: UseFormSetError<BuilderValues>;
-}): boolean {
+}): FieldPath<BuilderValues> | null {
   const steps = railSteps(values.triggerType);
-  let shown = false;
+  /** The builder's field by that name when its section is on the rail, else `null`. */
+  const shownField = (name: string | undefined) =>
+    FIELD_ERROR_STEPS.find((entry) => entry.field === name && steps.includes(entry.step))
+      ?.field ?? null;
+  let first: FieldPath<BuilderValues> | null = null;
   mapValidationErrors<BuilderValues>(error, (name, fieldError) => {
-    const step = FIELD_ERROR_STEPS.get(name);
-    if (!(step && steps.includes(step))) return;
-    setError(name, fieldError, { shouldFocus: !shown });
-    shown = true;
+    const field = shownField(name);
+    if (field === null) return;
+    setError(field, fieldError);
+    first ??= field;
   });
-  return shown;
+  if (first !== null) return first;
+  const reasonField = shownField(FIELD_OF_REASON.get(apiErrorReasonOf(error) ?? ''));
+  if (reasonField !== null) {
+    setError(reasonField, { type: 'server', message: mapApiError(error) });
+  }
+  return reasonField;
 }
 
 /** Pure: the toast after a save, by the automation's status. */
@@ -143,19 +167,24 @@ export interface BuilderSaveOptions {
   detail: AutomationDetail | null;
   channelAccountId: string | null;
   /**
-   * After a save: the form resets to what was saved; a first save moves to the new id — except
-   * a quiet save (before going live), which stays put.
+   * After a save: the form resets to what was saved; a save from a fresh draft (`created`: the
+   * page has not opened a saved automation yet) moves to its id — except a quiet save (before
+   * going live), which stays put.
    */
   onSaved: (detail: AutomationDetail, created: boolean, quiet: boolean) => void;
   /** The form's `setError`: a refused save's field errors go under their fields. */
   setFieldError: UseFormSetError<BuilderValues>;
+  /** Focus the first refused field; `quiet` for go-live's save, under its confirm. */
+  focusField: (name: FieldPath<BuilderValues>, quiet: boolean) => void;
 }
 
 /**
  * The builder's Save (L26). A fresh draft's first Save creates it (`POST`, one idempotency key
  * per draft, so a retried click never makes two); every later Save — the ones made before the
  * page opens the saved draft included — `PATCH`es it with `expected_updated_at`, never a second
- * create with the first one's key (#38). A name is needed to save.
+ * create with the first one's key (#38). A first create that got no answer may still have made
+ * the draft: the next Save sends that exact body again under its key (the server replays the
+ * draft, or makes it), then updates it to the current values. A name is needed to save.
  *
  * @remarks
  * A `409 record_changed` re-reads the automation and says whose save is newer (#15): this tab's
@@ -171,6 +200,7 @@ export function useBuilderSave({
   channelAccountId,
   onSaved,
   setFieldError,
+  focusField,
 }: BuilderSaveOptions) {
   const { t } = useTranslation(BUILDER_NS);
   const queryClient = useQueryClient();
@@ -178,24 +208,55 @@ export function useBuilderSave({
   // The draft this sheet's first Save created, as last saved: `detail` stays `null` until the
   // page opens the saved draft, and a Save before that updates it (D11, #38).
   const createdRef = useRef<AutomationDetail | null>(null);
+  // The exact body of a create that got no answer: the key may already hold it, so it is the
+  // only body that key is sent with again — any other answers `422 idempotency_key_reuse`.
+  const lostCreateRef = useRef<AutomationWriteBody | null>(null);
   const [saving, setSaving] = useState(false);
 
-  /** Create the draft, or update `base` from the version it holds. */
-  const write = (values: BuilderValues, base: AutomationDetail | null) => {
-    const body = toWriteBody(values, base?.steps ?? {});
-    return base
-      ? updateAutomation(base.id, body, base.updatedAt)
-      : createAutomation(channelAccountId ?? '', body, draftKey.current);
+  /** `POST` the draft with its key; a body that got no answer is remembered as sent. */
+  const create = async (body: AutomationWriteBody) => {
+    try {
+      const created = await createAutomation(
+        channelAccountId ?? '',
+        body,
+        draftKey.current,
+      );
+      lostCreateRef.current = null;
+      return created;
+    } catch (error) {
+      // Any answer frees the key (magnozy-be keeps only a success under it); no answer may not.
+      lostCreateRef.current = gotNoAnswer(error) ? body : null;
+      throw error;
+    }
   };
 
-  /** A landed write; `created` when it was the draft's first (`POST`). */
-  const finish = (saved: AutomationDetail, quiet: boolean, created = false) => {
+  /**
+   * Create the draft — a lost create first sent again as it was, then updated to `values` — or
+   * update `base` from the version it holds.
+   */
+  const write = async (values: BuilderValues, base: AutomationDetail | null) => {
+    if (base) {
+      return updateAutomation(base.id, toWriteBody(values, base.steps), base.updatedAt);
+    }
+    const lost = lostCreateRef.current;
+    if (lost === null) return create(toWriteBody(values, {}));
+    const created = await create(lost);
+    createdRef.current = created;
+    return updateAutomation(
+      created.id,
+      toWriteBody(values, created.steps),
+      created.updatedAt,
+    );
+  };
+
+  /** A landed write. */
+  const finish = (saved: AutomationDetail, quiet: boolean) => {
     unansweredSaves.delete(saved.id);
     if (detail === null) createdRef.current = saved;
     queryClient.setQueryData(automationKeys.one(saved.id), saved);
     void queryClient.invalidateQueries({ queryKey: [...automationKeys.all, 'list'] });
     if (!quiet) notify.success(t(savedToastKey(saved.status)));
-    onSaved(saved, created, quiet);
+    onSaved(saved, detail === null, quiet);
     return saved;
   };
 
@@ -207,13 +268,18 @@ export function useBuilderSave({
     error: unknown,
     base: AutomationDetail | null,
     values: BuilderValues,
+    quiet: boolean,
   ) => {
     if (base && gotNoAnswer(error)) {
       unansweredSaves.set(base.id, { updatedAt: base.updatedAt, values });
     }
-    if (isRecordChanged(error)) notify.error(t(KEYS.toast.conflict));
-    else if (!showFieldErrors({ error, values, setError: setFieldError }))
-      notifyError(error);
+    if (isRecordChanged(error)) {
+      notify.error(t(KEYS.toast.conflict));
+      return;
+    }
+    const field = showFieldErrors({ error, values, setError: setFieldError });
+    if (field === null) notifyError(error);
+    else focusField(field, quiet);
   };
 
   /**
@@ -250,7 +316,7 @@ export function useBuilderSave({
     try {
       return finish(await write(values, fresh), quiet);
     } catch (error) {
-      report(error, fresh, values);
+      report(error, fresh, values, quiet);
       return null;
     }
   };
@@ -267,12 +333,12 @@ export function useBuilderSave({
     setSaving(true);
     const base = detail ?? createdRef.current;
     try {
-      return finish(await write(values, base), quiet, base === null);
+      return finish(await write(values, base), quiet);
     } catch (error) {
       if (base && isRecordChanged(error)) {
         return await resolveConflict(values, base, quiet);
       }
-      report(error, base, values);
+      report(error, base, values, quiet);
       return null;
     } finally {
       setSaving(false);

@@ -10,11 +10,12 @@ import { type SectionHover, SectionShell } from '../SectionShell/index.ts';
 
 /**
  * The ref link / QR code name (Ref URL trigger): letters, digits and dashes, up to 64. A name
- * the server refuses shows its message under the field (#42).
+ * the server refuses (its pattern, or taken by another automation) shows its message under the
+ * field until the name changes (#42).
  */
 export function RefCodeSection({ onHover }: { onHover?: SectionHover }) {
   const { t } = useTranslation(BUILDER_NS);
-  const { register } = useFormContext<BuilderValues>();
+  const { register, clearErrors } = useFormContext<BuilderValues>();
   const { errors } = useFormState<BuilderValues>({ name: 'refCode' });
   return (
     <SectionShell step="refCode" title={t(KEYS.refCode.title)} onHover={onHover}>
@@ -27,7 +28,9 @@ export function RefCodeSection({ onHover }: { onHover?: SectionHover }) {
         {(id, errorId) => (
           <Input
             id={id}
-            {...register('refCode')}
+            // The server's message goes as the name changes — a Save re-checks it anyway, and
+            // go-live's quiet save leaves no submit to re-check it on.
+            {...register('refCode', { onChange: () => clearErrors('refCode') })}
             aria-invalid={errorId ? true : undefined}
             aria-describedby={errorId}
             maxLength={BUILDER_LIMITS.refCode}

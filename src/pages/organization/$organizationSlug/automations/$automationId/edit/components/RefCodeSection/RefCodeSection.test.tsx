@@ -1,4 +1,4 @@
-import { act, screen } from '@testing-library/react';
+import { act, fireEvent, screen, waitFor } from '@testing-library/react';
 import { useEffect } from 'react';
 import { useFormContext } from 'react-hook-form';
 import { describe, expect, it } from 'vitest';
@@ -52,5 +52,30 @@ describe('RefCodeSection', () => {
     expect(message).toHaveTextContent(LINK_NAME_RULE);
     expect(input).toHaveAttribute('aria-invalid', 'true');
     expect(input).toHaveAttribute('aria-describedby', message.id);
+  });
+
+  it("drops the server's message once the link name changes (#42)", async () => {
+    let refuse = () => {};
+    renderWithProviders(
+      <BuilderTestForm>
+        <RefCodeSection />
+        <ErrorSetter
+          onReady={(set) => {
+            refuse = set;
+          }}
+        />
+      </BuilderTestForm>,
+    );
+    const input = await screen.findByTestId('builder-ref-code');
+    act(() => refuse());
+    expect(await screen.findByTestId('builder-ref-code-error')).toBeInTheDocument();
+
+    fireEvent.change(input, { target: { value: 'summer-sale' } });
+
+    await waitFor(() =>
+      expect(screen.queryByTestId('builder-ref-code-error')).not.toBeInTheDocument(),
+    );
+    expect(input).not.toHaveAttribute('aria-invalid', 'true');
+    expect(input).not.toHaveAttribute('aria-describedby');
   });
 });

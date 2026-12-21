@@ -22,8 +22,12 @@ over the list (full screen below 768px) with the header, the jump rail of the tr
   saved it last (`updated_by_user_id`): this tab's own save whose answer was lost is saved again
   once; the same person in another tab or device, or someone else, gets its own toast. The first
   Save of a new draft creates it and every later Save updates it (no second create with the first
-  key); the reset before the page opens the saved draft is flushed, so the unsaved-changes guard
-  sees a clean form. A server field error on a field the builder shows (`body.ref_code` → the
-  link-name field) is put under that field through `mapValidationErrors`; any other error toasts.
-- `components/TriggerSection/change-start.model.ts` — what "Change" keeps: the target, its dates and
-  the keywords only when the new start can use them (scope back to `any` otherwise).
+  key); a create that got no answer is sent again exactly as it was, with its key, then updated to
+  the edits. The move to the saved draft skips the unsaved-changes guard (the form is reset clean)
+  and gives way to an exit asked while saving. A server field error on a field the builder shows
+  (`body.ref_code`, or `409 automation_ref_code_exists` → the link-name field) is put under that
+  field through `mapValidationErrors` and focused — after go-live's confirm has closed — and
+  editing the field clears it; any other error toasts.
+- `components/TriggerSection/change-start.model.ts` — what "Change" keeps: the target, its dates, the
+  keywords and the link name only when the new start can use them (scope back to `any` otherwise);
+  the hello switch stays as it is.

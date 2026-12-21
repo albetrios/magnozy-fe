@@ -1,5 +1,7 @@
 import { type ReactNode, useId } from 'react';
 
+import { drawerFieldErrorId } from '@/shared/components/DrawerField/index.ts';
+
 /**
  * Props for the builder's labelled `Field`: the label, optional help, the field's error and a
  * render function for the control.
@@ -20,11 +22,12 @@ export interface FieldProps {
 
 /**
  * A labelled builder control: the label above, the control, then an optional help line and
- * the field's error.
+ * the field's error. The error is read through the control it describes, which a refused save
+ * focuses — no live region on top, so it is announced once.
  */
 export function Field({ label, help, error, errorTestId, children }: FieldProps) {
   const id = useId();
-  const errorId = error ? `${id}-error` : undefined;
+  const errorId = error ? drawerFieldErrorId(id) : undefined;
   return (
     <div className="flex flex-col gap-1">
       <label htmlFor={id} className="text-[0.8125rem] font-semibold">
@@ -35,7 +38,6 @@ export function Field({ label, help, error, errorTestId, children }: FieldProps)
       {error ? (
         <p
           id={errorId}
-          role="alert"
           data-testid={errorTestId}
           className="text-destructive text-[0.78125rem]"
         >

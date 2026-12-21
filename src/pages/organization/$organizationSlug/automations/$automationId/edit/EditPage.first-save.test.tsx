@@ -1,5 +1,5 @@
-import { fireEvent, screen, waitFor } from '@testing-library/react';
-import { describe, expect, it, vi } from 'vitest';
+import { act, fireEvent, screen, waitFor } from '@testing-library/react';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { renderWithProviders } from '@/tests/utils/renderWithProviders.tsx';
 
@@ -7,16 +7,17 @@ import { detailFromWire } from './edit.mapping.ts';
 
 /**
  * The router as the guard meets it: `useBlocker` hands over the guard's `shouldBlockFn`, and a
- * navigation asks it at once — before React renders again — as the router's history does.
+ * navigation asks it at once — before React renders again — unless it skips the blockers, as
+ * the router's history does.
  */
 const router = vi.hoisted(() => ({
   shouldBlock: (): boolean => false,
   blockedOnNavigate: [] as boolean[],
   navigate: vi.fn(),
 }));
-router.navigate.mockImplementation(() => {
-  router.blockedOnNavigate.push(router.shouldBlock());
-});
+const navigateAsTheRouterDoes = (options: { ignoreBlocker?: boolean }) => {
+  router.blockedOnNavigate.push(options.ignoreBlocker ? false : router.shouldBlock());
+};
 vi.mock('@tanstack/react-router', async (importOriginal) => ({
   ...(await importOriginal<object>()),
   useNavigate: () => router.navigate,
@@ -66,14 +67,30 @@ vi.mock('./edit.api.ts', async (importOriginal) => ({
 
 const { EditPage } = await import('./EditPage.tsx');
 
+/** The last place the page navigated to. */
+const lastHref = () =>
+  (router.navigate.mock.calls.at(-1)?.[0] as { href?: string } | undefined)?.href;
+
+/** Opens the fresh draft and names it, so it has unsaved changes. */
+async function openNamedDraft() {
+  renderWithProviders(<EditPage />);
+  fireEvent.change(await screen.findByTestId('builder-name'), {
+    target: { value: 'Price list' },
+  });
+  expect(router.shouldBlock()).toBe(true);
+}
+
 describe('EditPage, the first Save of a fresh draft (#38)', () => {
+  beforeEach(() => {
+    router.navigate.mockReset();
+    router.navigate.mockImplementation(navigateAsTheRouterDoes);
+    router.blockedOnNavigate = [];
+    createAutomation.mockReset();
+  });
+
   it('opens the saved draft without asking "Discard changes?"', async () => {
     createAutomation.mockResolvedValueOnce(saved);
-    renderWithProviders(<EditPage />);
-    fireEvent.change(await screen.findByTestId('builder-name'), {
-      target: { value: 'Price list' },
-    });
-    expect(router.shouldBlock()).toBe(true);
+    await openNamedDraft();
     fireEvent.click(screen.getByTestId('builder-save'));
 
     await waitFor(() =>
@@ -84,5 +101,28 @@ describe('EditPage, the first Save of a fresh draft (#38)', () => {
     expect(createAutomation).toHaveBeenCalledTimes(1);
     expect(router.blockedOnNavigate).toEqual([false]);
     expect(screen.queryByText('Discard changes?')).not.toBeInTheDocument();
+  });
+
+  it('lets a close asked while "Saving…" go ahead once the create lands', async () => {
+    let land: (detail: typeof saved) => void = () => {};
+    createAutomation.mockReturnValueOnce(
+      new Promise((resolve) => {
+        land = resolve;
+      }),
+    );
+    await openNamedDraft();
+    fireEvent.click(screen.getByTestId('builder-save'));
+    fireEvent.click(screen.getByTestId('builder-close'));
+    expect(await screen.findByText('Discard changes?')).toBeInTheDocument();
+
+    await act(async () => {
+      land(saved);
+      await Promise.resolve();
+    });
+
+    await waitFor(() => expect(lastHref()).toMatch(/\/automations$/));
+    expect(router.navigate).not.toHaveBeenCalledWith(
+      expect.objectContaining({ href: expect.stringMatching(/\/aut_new\/edit$/) }),
+    );
   });
 });
