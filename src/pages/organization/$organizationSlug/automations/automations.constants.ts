@@ -130,6 +130,8 @@ export const AUTOMATIONS_KEYS = {
     viewer: 'toast.viewer',
     problemsHidden: 'toast.problemsHidden',
     planLacksFeature: 'toast.planLacksFeature',
+    notOffered: 'toast.notOffered',
+    notOfferedUnnamed: 'toast.notOfferedUnnamed',
     backfillStarted: 'toast.backfillStarted',
     backfillRefused: (reason: BackfillRefusal) => `toast.backfillRefused.${reason}`,
   },

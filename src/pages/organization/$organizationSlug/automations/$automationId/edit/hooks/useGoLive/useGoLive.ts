@@ -66,7 +66,7 @@ export function useGoLive(options: GoLiveOptions) {
       .getQueriesData({ queryKey: [...automationKeys.all, 'list'] })
       .map(([, rows]) => rows);
     const outcome = await actions.goLive(
-      { id: saved.id, name: options.name },
+      { id: saved.id, name: options.name, triggerType: saved.values.triggerType },
       { resume: saved.status === 'paused', first: isFirstLiveOf(lists) },
     );
     setAsking(false);

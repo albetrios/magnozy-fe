@@ -73,6 +73,13 @@ describe('goLiveIssues', () => {
   it('passes a complete comment automation', () => {
     expect(goLiveIssues(values(), NOW)).toEqual([]);
   });
+  it('stops an @mention automation first — it waits on Meta (bug 49)', () => {
+    const issues = goLiveIssues(values({ triggerType: 'mention' }), NOW);
+    expect(issues[0]).toEqual({ key: 'notOffered', step: 'trigger' });
+    expect(goLiveIssues(values(), NOW).some((issue) => issue.key === 'notOffered')).toBe(
+      false,
+    );
+  });
   it('asks for a name first', () => {
     expect(goLiveIssues(values({ name: ' ' }), NOW)[0]?.key).toBe('name');
   });
