@@ -292,6 +292,7 @@ export const BROADCASTS_KEYS = {
       toNoTags: 'editor.summary.toNoTags',
       toSegment: 'editor.summary.toSegment',
       toNoSegment: 'editor.summary.toNoSegment',
+      toSaved: 'editor.summary.toSaved',
       people: 'editor.summary.people',
       peopleUnknown: 'editor.summary.peopleUnknown',
       messageCount: 'editor.summary.messageCount',

@@ -42,6 +42,7 @@ export function toLine(
       ? t(KEYS.toSegment, { name: segment.name, people })
       : t(KEYS.toNoSegment);
   }
+  if (values.audience === 'saved') return t(KEYS.toSaved, { people });
   return t(KEYS.toWhole, { people });
 }
 

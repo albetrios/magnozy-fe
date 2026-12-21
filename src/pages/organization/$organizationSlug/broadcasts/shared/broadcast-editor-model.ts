@@ -2,17 +2,21 @@ import { utf8ByteLength } from '@/lib/utf8-byte-length.ts';
 import { isHttpError } from '@/shared/errors/HttpError.ts';
 import { readValidationEntries } from '@/shared/errors/map-validation-errors.ts';
 
-import { audienceOf, tagsTree, WHOLE_AUDIENCE } from './broadcast-status.ts';
+import { audienceOf, tagsTree, waitDaysOf, WHOLE_AUDIENCE } from './broadcast-status.ts';
 import type { BroadcastDraft, SendPlan } from './broadcasts-api.ts';
 import {
   type Broadcast,
   BROADCAST_MESSAGES_MAX,
   type BroadcastMessage,
+  type ConditionTree,
   type LinkButton,
 } from './broadcasts-contracts.ts';
 
-/** Who gets it (broadcast-editor.md › Step 1). */
-export type AudienceChoice = 'whole' | 'segment' | 'tags';
+/**
+ * Who gets it (broadcast-editor.md › Step 1). `saved` is a stored audience the other three
+ * cannot draw — a deleted segment's rules kept on a copy, or any other tree — sent back as it is.
+ */
+export type AudienceChoice = 'whole' | 'segment' | 'tags' | 'saved';
 
 /** When it goes out (› Step 3). */
 export type TimingChoice = 'now' | 'scheduled' | 'open';
@@ -66,8 +70,8 @@ export interface EditorMessage {
   original: BroadcastMessage | null;
   /**
    * A picture over the text, saved as a `kind: 'image'` message just before it. A reopened
-   * draft holds its picture as an `original` image message instead, shown through its upload's
-   * `download_url` (`SavedPicture`).
+   * Picture + Text card holds its saved upload with no local `url`, shown through the upload's
+   * `download_url` (`SavedPicture`); any other saved picture stays an `original` image message.
    */
   image?: EditorImage | null;
 }
@@ -78,6 +82,8 @@ export interface EditorValues {
   audience: AudienceChoice;
   segmentId: string;
   tags: string[];
+  /** The stored audience tree the `saved` choice sends back untouched; `null` when there is none. */
+  savedConditions: ConditionTree | null;
   skipInAutomation: boolean;
   messages: EditorMessage[];
   timing: TimingChoice;
@@ -100,6 +106,7 @@ export function blankValues(): EditorValues {
     audience: 'whole',
     segmentId: '',
     tags: [],
+    savedConditions: null,
     skipInAutomation: true,
     messages: [blankMessage()],
     timing: 'now',
@@ -119,19 +126,95 @@ export function localDateTime(iso: string): { date: string; time: string } {
   };
 }
 
+/**
+ * The editor's audience for a saved broadcast. A tree no card draws is kept as the `saved`
+ * choice; no audience at all opens on the segment card with nothing picked, so Save asks for one
+ * — never "Whole audience" by default (#66).
+ */
+function audienceValuesOf(
+  broadcast: Broadcast,
+): Pick<EditorValues, 'audience' | 'segmentId' | 'tags' | 'savedConditions'> {
+  const audience = audienceOf(broadcast);
+  const none = { segmentId: '', tags: [], savedConditions: null };
+  switch (audience.kind) {
+    case 'whole':
+      return { ...none, audience: 'whole' };
+    case 'segment':
+      return { ...none, audience: 'segment', segmentId: audience.segmentId };
+    case 'tags':
+      return { ...none, audience: 'tags', tags: audience.tags };
+    case 'custom':
+      return { ...none, audience: 'saved', savedConditions: broadcast.conditions };
+    default:
+      return { ...none, audience: 'segment' };
+  }
+}
+
+/**
+ * The days a "when their chat opens" broadcast was saved with (at most 7); the default for any
+ * other timing, or when it names no end (#71).
+ */
+function openWaitDaysOf(broadcast: Broadcast, timing: TimingChoice, fallback: number) {
+  const waited = waitDaysOf(broadcast);
+  if (timing !== 'open' || waited === 0) return fallback;
+  return Math.min(Math.max(...OPEN_WAIT_DAYS), waited);
+}
+
+/**
+ * The upload of a picture as one Picture + Text card saves it — an image message with its upload
+ * and nothing else (no `versions`, no `condition`) — else `null`.
+ */
+function cardPictureUploadId(message: BroadcastMessage): string | null {
+  const uploadId = savedPictureUploadId(message);
+  if (uploadId === null) return null;
+  return message.versions === undefined && message.condition === undefined
+    ? uploadId
+    : null;
+}
+
+/**
+ * The editor's cards for stored messages. A picture saved from one Picture + Text card is two
+ * stored messages — the picture with the card's wait, then its text with none — and reopens as
+ * that one card again (#75); every other message is a card of its own, as stored.
+ */
+function cardsOf(stored: readonly BroadcastMessage[]): EditorMessage[] {
+  const cards: EditorMessage[] = [];
+  for (let at = 0; at < stored.length; at += 1) {
+    const message = stored[at];
+    if (!message) continue;
+    const next = stored[at + 1];
+    const uploadId = cardPictureUploadId(message);
+    if (uploadId !== null && next?.kind === 'text' && next.wait_minutes === 0) {
+      cards.push({
+        text: next.text ?? '',
+        buttons: next.buttons ?? [],
+        waitMinutes: message.wait_minutes,
+        original: null,
+        image: { url: '', name: '', file: null, uploadId },
+      });
+      at += 1;
+    } else if (message.kind === 'text') {
+      cards.push({
+        text: message.text ?? '',
+        buttons: message.buttons ?? [],
+        waitMinutes: message.wait_minutes,
+        original: null,
+      });
+    } else {
+      cards.push({
+        text: '',
+        buttons: [],
+        waitMinutes: message.wait_minutes,
+        original: message,
+      });
+    }
+  }
+  return cards;
+}
+
 /** The editor's values for a saved broadcast (its own name, or "Copy of …"). */
 export function valuesOf(broadcast: Broadcast, name = broadcast.name): EditorValues {
-  const audience = audienceOf(broadcast);
-  const messages = broadcast.messages.map<EditorMessage>((message) =>
-    message.kind === 'text'
-      ? {
-          text: message.text ?? '',
-          buttons: message.buttons ?? [],
-          waitMinutes: message.wait_minutes,
-          original: null,
-        }
-      : { text: '', buttons: [], waitMinutes: message.wait_minutes, original: message },
-  );
+  const messages = cardsOf(broadcast.messages);
   const blank = blankValues();
   const scheduled = broadcast.scheduled_at ? localDateTime(broadcast.scheduled_at) : null;
   let timing: TimingChoice = 'now';
@@ -140,16 +223,14 @@ export function valuesOf(broadcast: Broadcast, name = broadcast.name): EditorVal
   return {
     ...blank,
     name,
-    audience:
-      audience.kind === 'segment' || audience.kind === 'tags' ? audience.kind : 'whole',
-    segmentId: audience.kind === 'segment' ? audience.segmentId : '',
-    tags: audience.kind === 'tags' ? audience.tags : [],
+    ...audienceValuesOf(broadcast),
     skipInAutomation: broadcast.skip_in_automation,
     messages:
       messages.length > 0 ? messages.slice(0, BROADCAST_MESSAGES_MAX) : blank.messages,
     timing,
     date: scheduled?.date ?? '',
     time: scheduled?.time ?? blank.time,
+    days: openWaitDaysOf(broadcast, timing, blank.days),
   };
 }
 
@@ -236,6 +317,8 @@ export function draftOf(values: EditorValues): BroadcastDraft {
     conditions = null;
   } else if (values.audience === 'tags') {
     conditions = values.tags.length > 0 ? tagsTree(values.tags) : null;
+  } else if (values.audience === 'saved') {
+    conditions = values.savedConditions;
   }
   return {
     name: values.name.trim(),

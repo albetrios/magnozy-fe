@@ -32,7 +32,7 @@ import {
   savedPictureUploadId,
 } from '../../broadcast-editor-model.ts';
 import type { BroadcastMessage, LinkButton } from '../../broadcasts-contracts.ts';
-import { SavedPicture } from './SavedPicture.tsx';
+import { CardPicture, SavedPicture } from './SavedPicture.tsx';
 import { useRowKeys } from './use-row-keys.ts';
 
 const KEYS = BROADCASTS_KEYS.editor.messages;
@@ -472,10 +472,10 @@ export function MessageCard({
         <>
           {message.image ? (
             <div className="relative w-fit">
-              <img
-                src={message.image.url}
+              <CardPicture
+                image={message.image}
                 alt={message.image.name}
-                className="aspect-[4/3] w-40 rounded-xl object-cover"
+                className="w-40 rounded-xl"
               />
               <Button
                 type="button"

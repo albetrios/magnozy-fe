@@ -25,7 +25,7 @@ import {
 } from '../../broadcast-editor-model.ts';
 import { tagsTree, WHOLE_AUDIENCE } from '../../broadcast-status.ts';
 import { type AudienceSelection, segmentSelection } from '../../broadcasts-api.ts';
-import type { Broadcast } from '../../broadcasts-contracts.ts';
+import type { AudienceCount, Broadcast, Segment } from '../../broadcasts-contracts.ts';
 import {
   useAudienceCount,
   useSaveBroadcast,
@@ -47,14 +47,58 @@ import { TimingStep } from './TimingStep.tsx';
 const WHOLE_SELECTION: AudienceSelection = { conditions: WHOLE_AUDIENCE };
 
 /** The audience to count for the values, or `null` while nothing is picked. */
-function selectionOf(
-  audience: EditorValues['audience'],
-  segmentId: string,
-  tags: readonly string[],
-): AudienceSelection | null {
+function selectionOf({
+  audience,
+  segmentId,
+  tags,
+  savedConditions,
+}: Pick<
+  EditorValues,
+  'audience' | 'segmentId' | 'tags' | 'savedConditions'
+>): AudienceSelection | null {
   if (audience === 'segment') return segmentId ? segmentSelection(segmentId) : null;
   if (audience === 'tags') return tags.length > 0 ? { conditions: tagsTree(tags) } : null;
+  if (audience === 'saved')
+    return savedConditions ? { conditions: savedConditions } : null;
   return { conditions: WHOLE_AUDIENCE };
+}
+
+/** The people a count holds once it is done, else `null`. */
+const matchedOf = (count: AudienceCount | undefined) =>
+  count && !count.is_counting ? count.matched : null;
+
+/**
+ * The audience counts the editor shows: the picked audience's (`count`), and the whole audience's,
+ * the saved audience's and each segment's for their cards. The saved card's is the same query as
+ * `count` while it is picked.
+ */
+function useEditorCounts(
+  accountId: string | null,
+  values: EditorValues,
+  segments: readonly Segment[],
+) {
+  const { audience, segmentId, tags, savedConditions } = values;
+  const selection = useMemo(
+    () => selectionOf({ audience, segmentId, tags, savedConditions }),
+    [audience, segmentId, tags, savedConditions],
+  );
+  const savedSelection = useMemo(
+    () => selectionOf({ audience: 'saved', segmentId: '', tags: [], savedConditions }),
+    [savedConditions],
+  );
+  const count = useAudienceCount(accountId, selection).data;
+  const wholeCount = useAudienceCount(accountId, WHOLE_SELECTION).data;
+  const savedCount = useAudienceCount(accountId, savedSelection).data;
+  const segmentCounts = useSegmentCounts(
+    accountId,
+    segments.map((segment) => segment.id),
+  );
+  return {
+    count,
+    wholeCount: matchedOf(wholeCount),
+    savedCount: matchedOf(savedCount),
+    segmentCounts,
+  };
 }
 
 /**
@@ -168,15 +212,10 @@ export function BroadcastEditor({
   const refusals = useCardRefusals();
   const segments = useSegments(accountId).data ?? [];
   const tags = useContactTags(accountId).data ?? [];
-  const selection = useMemo(
-    () => selectionOf(values.audience, values.segmentId, values.tags),
-    [values.audience, values.segmentId, values.tags],
-  );
-  const count = useAudienceCount(accountId, selection).data;
-  const wholeCount = useAudienceCount(accountId, WHOLE_SELECTION).data;
-  const segmentCounts = useSegmentCounts(
+  const { count, wholeCount, savedCount, segmentCounts } = useEditorCounts(
     accountId,
-    segments.map((segment) => segment.id),
+    values,
+    segments,
   );
   const save = useSaveBroadcast(accountId, original);
   const guard = useUnsavedChangesGuard({ when: isDirty && !closing });
@@ -284,9 +323,8 @@ export function BroadcastEditor({
                 tags={tags}
                 segments={segments}
                 segmentCounts={segmentCounts}
-                wholeCount={
-                  wholeCount && !wholeCount.is_counting ? wholeCount.matched : null
-                }
+                wholeCount={wholeCount}
+                savedCount={savedCount}
                 count={count}
                 handle={handle}
                 error={sectionError({ audience: shown.audience })}

@@ -10,6 +10,7 @@ import {
   BROADCASTS_NS,
   BROADCASTS_TEST_IDS,
 } from '../../../broadcasts.constants.ts';
+import type { EditorMessage } from '../../broadcast-editor-model.ts';
 
 /** magnozy-be's read link lives 15 minutes; ask again before it lapses. */
 const DOWNLOAD_URL_STALE_MS = 10 * 60_000;
@@ -57,5 +58,30 @@ export function SavedPicture({
     >
       <ImageIcon aria-hidden className="size-6" />
     </output>
+  );
+}
+
+/**
+ * A card's picture: the file picked on this device (its local `url`), or — on a reopened
+ * Picture + Text card, which has no local `url` — its saved upload ({@link SavedPicture}).
+ */
+export function CardPicture({
+  image,
+  alt,
+  className,
+}: {
+  image: NonNullable<EditorMessage['image']>;
+  alt: string;
+  className?: string;
+}) {
+  if (image.url === '' && image.uploadId) {
+    return <SavedPicture uploadId={image.uploadId} className={className} />;
+  }
+  return (
+    <img
+      src={image.url}
+      alt={alt}
+      className={cn('aspect-[4/3] object-cover', className)}
+    />
   );
 }
