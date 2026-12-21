@@ -218,6 +218,8 @@ export function AudienceLayout() {
       applyRules([]);
       setFilterOpen(false);
       setEditing(null);
+      setTagsOpen(false);
+      setPropertyOpen(false);
       setSavingSegment(false);
       setTagging(null);
       setDeleting(null);
