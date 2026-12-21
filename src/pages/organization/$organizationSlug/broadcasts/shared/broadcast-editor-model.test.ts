@@ -205,6 +205,62 @@ describe('broadcast-editor-model', () => {
       ]);
     });
 
+    it('reopens a saved picture and its text as one card, and saves them back the same (#75)', () => {
+      const stored = [
+        { kind: 'text', wait_minutes: 0, text: 'Hello' },
+        { kind: 'image', wait_minutes: 60, upload_id: 'upl_1' },
+        {
+          kind: 'text',
+          wait_minutes: 0,
+          text: 'Hi',
+          buttons: [{ title: 'Shop', url: 'https://shop.example.com' }],
+        },
+      ];
+      const values = valuesOf(
+        broadcastFixture({ messages: stored, conditions: WHOLE_AUDIENCE }),
+      );
+      expect(values.messages).toEqual([
+        { text: 'Hello', buttons: [], waitMinutes: 0, original: null },
+        {
+          text: 'Hi',
+          buttons: [{ title: 'Shop', url: 'https://shop.example.com' }],
+          waitMinutes: 60,
+          original: null,
+          image: { url: '', name: '', file: null, uploadId: 'upl_1' },
+        },
+      ]);
+      expect(editorErrors({ ...values, name: 'A' }, NOW)).toEqual({});
+      expect(draftOf(values).messages).toEqual(stored);
+    });
+
+    it.each([
+      [
+        'a text that waits after the picture',
+        [
+          { kind: 'image', wait_minutes: 0, upload_id: 'upl_1' },
+          { kind: 'text', wait_minutes: 5, text: 'Hi' },
+        ],
+      ],
+      [
+        'a picture with versions',
+        [
+          {
+            kind: 'image',
+            wait_minutes: 0,
+            upload_id: 'upl_1',
+            versions: [{ upload_id: 'upl_2' }],
+          },
+          { kind: 'text', wait_minutes: 0, text: 'Hi' },
+        ],
+      ],
+      ['a picture alone', [{ kind: 'image', wait_minutes: 0, upload_id: 'upl_1' }]],
+    ])('keeps %s as stored', (_shape, stored) => {
+      const values = valuesOf(broadcastFixture({ messages: stored }));
+      expect(values.messages).toHaveLength(stored.length);
+      expect(values.messages[0]?.original).toEqual(stored[0]);
+      expect(draftOf(values).messages).toEqual(stored);
+    });
+
     it('refuses more than 3 stored messages, a picture counting as one', () => {
       const values = {
         ...blankValues(),

@@ -70,8 +70,8 @@ export interface EditorMessage {
   original: BroadcastMessage | null;
   /**
    * A picture over the text, saved as a `kind: 'image'` message just before it. A reopened
-   * draft holds its picture as an `original` image message instead, shown through its upload's
-   * `download_url` (`SavedPicture`).
+   * Picture + Text card holds its saved upload with no local `url`, shown through the upload's
+   * `download_url` (`SavedPicture`); any other saved picture stays an `original` image message.
    */
   image?: EditorImage | null;
 }
@@ -160,18 +160,61 @@ function openWaitDaysOf(broadcast: Broadcast, timing: TimingChoice, fallback: nu
   return Math.min(Math.max(...OPEN_WAIT_DAYS), waited);
 }
 
+/**
+ * The upload of a picture as one Picture + Text card saves it — an image message with its upload
+ * and nothing else (no `versions`, no `condition`) — else `null`.
+ */
+function cardPictureUploadId(message: BroadcastMessage): string | null {
+  const uploadId = savedPictureUploadId(message);
+  if (uploadId === null) return null;
+  return message.versions === undefined && message.condition === undefined
+    ? uploadId
+    : null;
+}
+
+/**
+ * The editor's cards for stored messages. A picture saved from one Picture + Text card is two
+ * stored messages — the picture with the card's wait, then its text with none — and reopens as
+ * that one card again (#75); every other message is a card of its own, as stored.
+ */
+function cardsOf(stored: readonly BroadcastMessage[]): EditorMessage[] {
+  const cards: EditorMessage[] = [];
+  for (let at = 0; at < stored.length; at += 1) {
+    const message = stored[at];
+    if (!message) continue;
+    const next = stored[at + 1];
+    const uploadId = cardPictureUploadId(message);
+    if (uploadId !== null && next?.kind === 'text' && next.wait_minutes === 0) {
+      cards.push({
+        text: next.text ?? '',
+        buttons: next.buttons ?? [],
+        waitMinutes: message.wait_minutes,
+        original: null,
+        image: { url: '', name: '', file: null, uploadId },
+      });
+      at += 1;
+    } else if (message.kind === 'text') {
+      cards.push({
+        text: message.text ?? '',
+        buttons: message.buttons ?? [],
+        waitMinutes: message.wait_minutes,
+        original: null,
+      });
+    } else {
+      cards.push({
+        text: '',
+        buttons: [],
+        waitMinutes: message.wait_minutes,
+        original: message,
+      });
+    }
+  }
+  return cards;
+}
+
 /** The editor's values for a saved broadcast (its own name, or "Copy of …"). */
 export function valuesOf(broadcast: Broadcast, name = broadcast.name): EditorValues {
-  const messages = broadcast.messages.map<EditorMessage>((message) =>
-    message.kind === 'text'
-      ? {
-          text: message.text ?? '',
-          buttons: message.buttons ?? [],
-          waitMinutes: message.wait_minutes,
-          original: null,
-        }
-      : { text: '', buttons: [], waitMinutes: message.wait_minutes, original: message },
-  );
+  const messages = cardsOf(broadcast.messages);
   const blank = blankValues();
   const scheduled = broadcast.scheduled_at ? localDateTime(broadcast.scheduled_at) : null;
   let timing: TimingChoice = 'now';

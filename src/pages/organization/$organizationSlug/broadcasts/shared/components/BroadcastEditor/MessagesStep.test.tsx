@@ -5,7 +5,12 @@ import { describe, expect, it, vi } from 'vitest';
 import { HttpError } from '@/shared/errors/HttpError.ts';
 import { renderWithProviders } from '@/tests/utils/renderWithProviders.tsx';
 
-import { blankMessage, type EditorMessage } from '../../broadcast-editor-model.ts';
+import {
+  blankMessage,
+  type EditorMessage,
+  valuesOf,
+} from '../../broadcast-editor-model.ts';
+import { broadcastFixture } from '../../broadcasts.fixtures.ts';
 import { EditorPreview } from './EditorPreview.tsx';
 import { MessagesStep } from './MessagesStep.tsx';
 
@@ -13,6 +18,11 @@ const writeMock = vi.hoisted(() => vi.fn(async (_input: unknown) => 'Written for
 vi.mock('@/shared/api/ai-writer-api.ts', async (importOriginal) => ({
   ...(await importOriginal<object>()),
   writeBroadcastMessage: writeMock,
+}));
+const { getUrlMock } = vi.hoisted(() => ({ getUrlMock: vi.fn() }));
+vi.mock('@/shared/api/uploads-api.ts', async (importOriginal) => ({
+  ...(await importOriginal<object>()),
+  getUploadDownloadUrl: getUrlMock,
 }));
 const notifyError = vi.hoisted(() => vi.fn());
 vi.mock('@/shared/notify/index.ts', () => ({
@@ -131,6 +141,29 @@ describe('MessagesStep', () => {
       target: { files: [new File(['bytes'], 'hero.png', { type: 'image/png' })] },
     });
     expect(await screen.findByAltText('hero.png')).toHaveAttribute('src', 'blob:hero');
+  });
+
+  it('reopens a saved picture + text as one card with its saved picture (#75)', async () => {
+    getUrlMock.mockResolvedValue('https://files.example.com/upl_1?sig=x');
+    const { messages } = valuesOf(
+      broadcastFixture({
+        messages: [
+          { kind: 'image', wait_minutes: 0, upload_id: 'upl_1' },
+          { kind: 'text', wait_minutes: 0, text: 'Hi' },
+        ],
+      }),
+    );
+    renderWithProviders(<Harness initial={messages} />);
+    // The card and the preview each show the saved picture.
+    await waitFor(() =>
+      expect(screen.getAllByTestId('broadcast-saved-picture')).toHaveLength(2),
+    );
+    expect(getUrlMock).toHaveBeenCalledWith('upl_1');
+    expect(
+      (screen.getByTestId('broadcast-editor-message-text-0') as HTMLTextAreaElement)
+        .value,
+    ).toBe('Hi');
+    expect(screen.queryByTestId('broadcast-editor-message-text-1')).toBeNull();
   });
 
   it('says a picture Instagram refuses, and keeps the card as it was', async () => {
