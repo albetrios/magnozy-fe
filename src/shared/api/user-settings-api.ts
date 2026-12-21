@@ -4,29 +4,44 @@ import { api } from '@/core/http/api.ts';
 
 /** TanStack Query keys for the signed-in person's own settings. */
 export const userSettingsQueryKeys = {
-  /** The organization pinned to open at sign-in — `null` for the organization used last. */
-  signInWorkspace: () => ['account', 'settings', 'sign-in-workspace'] as const,
+  /**
+   * `GET /users/me/settings` — the one read of the person's own settings, shared by everything that
+   * reads a field of it (the organization that opens at sign-in, the account's theme), so a screen that
+   * needs both sends one request.
+   */
+  settings: () => ['account', 'settings'] as const,
 };
 
-/**
- * The one field of `/users/me/settings` this module reads. A backend that predates it answers
- * without the field, which reads as automatic.
- */
-const signInWorkspaceWire = z.object({
+/** The fields of `/users/me/settings` the website reads. */
+export interface UserSettings {
+  /** The organization pinned to open at sign-in — `null` for the organization used last. */
+  signInWorkspaceId: string | null;
+  /** The account's Light (`false`) or Dark (`true`) — `null` when the answer has no such field. */
+  isDarkModeEnabled: boolean | null;
+}
+
+/** A backend that predates a field answers without it, which reads as `null`. */
+const userSettingsWire = z.object({
   default_organization_id: z.string().nullable().optional(),
+  is_dark_mode_enabled: z.boolean().nullable().optional(),
 });
 
 const signInWorkspaceOf = (data: unknown): string | null =>
-  signInWorkspaceWire.parse(data).default_organization_id ?? null;
+  userSettingsWire.parse(data).default_organization_id ?? null;
 
 /**
- * The organization pinned to open at sign-in (`GET /users/me/settings` › `default_organization_id`), or
- * `null` for the automatic default — the organization used last. magnozy-be also answers `null` while a
- * pinned organization is no longer one the person actively belongs to.
+ * The signed-in person's settings (`GET /users/me/settings`): the organization pinned to open at
+ * sign-in — `null` for the automatic default, the organization used last; magnozy-be also answers
+ * `null` while a pinned organization is no longer one the person actively belongs to — and the
+ * account's Light or Dark (`is_dark_mode_enabled`).
  */
-export async function fetchSignInWorkspace(): Promise<string | null> {
+export async function fetchUserSettings(): Promise<UserSettings> {
   const response = await api.get('/users/me/settings');
-  return signInWorkspaceOf(response.data);
+  const wire = userSettingsWire.parse(response.data);
+  return {
+    signInWorkspaceId: wire.default_organization_id ?? null,
+    isDarkModeEnabled: wire.is_dark_mode_enabled ?? null,
+  };
 }
 
 /**

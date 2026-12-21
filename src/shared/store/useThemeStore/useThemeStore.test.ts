@@ -1,6 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 
-import { useThemeStore } from './useThemeStore.ts';
+import { accountModeToFollow, useThemeStore } from './useThemeStore.ts';
 
 /** A v7 save from the retired studio: a generated look, every orthogonal axis set. */
 const STUDIO_SAVE = {
@@ -36,7 +36,7 @@ const STUDIO_SAVE = {
 };
 
 beforeEach(() => {
-  useThemeStore.setState({ theme: 'light', reduceMotion: false });
+  useThemeStore.setState({ theme: 'light', reduceMotion: false, accountDarkMode: null });
   const root = document.documentElement;
   root.classList.remove('dark');
   delete root.dataset.theme;
@@ -104,11 +104,12 @@ describe('useThemeStore — the mode over the one look', () => {
 });
 
 describe('useThemeStore — persistence and the studio’s retirement (v9)', () => {
-  it('persists the mode and the Reduce motion switch, nothing else', () => {
+  it('persists the mode, the Reduce motion switch and the account’s last mode, nothing else', () => {
     const partialize = useThemeStore.persist.getOptions().partialize;
     expect(partialize?.(useThemeStore.getState())).toEqual({
       theme: 'light',
       reduceMotion: false,
+      accountDarkMode: null,
     });
   });
 
@@ -151,7 +152,10 @@ describe('useThemeStore — persistence and the studio’s retirement (v9)', () 
     expect(root.getAttribute('style') ?? '').toBe('');
 
     const stored = JSON.parse(localStorage.getItem('theme-preference') ?? '{}');
-    expect(stored).toEqual({ state: { theme: 'dark', reduceMotion: false }, version: 9 });
+    expect(stored).toEqual({
+      state: { theme: 'dark', reduceMotion: false, accountDarkMode: null },
+      version: 9,
+    });
     expect(localStorage.getItem('theme-boot-vars')).toBeNull();
   });
 
@@ -198,5 +202,92 @@ describe('useThemeStore — Reduce motion (D62)', () => {
     await useThemeStore.persist.rehydrate();
     expect(useThemeStore.getState().reduceMotion).toBe(true);
     expect(document.documentElement).toHaveAttribute('data-reduce-motion');
+  });
+});
+
+describe('useThemeStore — the account’s Light or Dark at a session start (#34)', () => {
+  it('a new device takes the account’s Dark', () => {
+    useThemeStore.getState().syncAccountDarkMode(true);
+
+    expect(useThemeStore.getState().theme).toBe('dark');
+    expect(useThemeStore.getState().accountDarkMode).toBe(true);
+    expect(document.documentElement).toHaveClass('dark');
+  });
+
+  it('a device set to System keeps the system theme, and remembers the account’s', () => {
+    useThemeStore.setState({ theme: 'system' });
+
+    useThemeStore.getState().syncAccountDarkMode(true);
+
+    expect(useThemeStore.getState().theme).toBe('system');
+    expect(useThemeStore.getState().accountDarkMode).toBe(true);
+  });
+
+  it('an answer without the field changes nothing', () => {
+    useThemeStore.setState({ theme: 'dark', accountDarkMode: false });
+
+    useThemeStore.getState().syncAccountDarkMode(null);
+
+    expect(useThemeStore.getState().theme).toBe('dark');
+    expect(useThemeStore.getState().accountDarkMode).toBe(false);
+  });
+
+  it('follows a pick saved on another device, both ways', () => {
+    useThemeStore.getState().syncAccountDarkMode(true);
+    expect(useThemeStore.getState().theme).toBe('dark');
+
+    useThemeStore.getState().syncAccountDarkMode(false);
+    expect(useThemeStore.getState().theme).toBe('light');
+    expect(document.documentElement).not.toHaveClass('dark');
+  });
+
+  it('does not undo a mode picked here when the account has not changed', () => {
+    useThemeStore.getState().syncAccountDarkMode(true);
+    // The Account menu's Light, which saves nothing to the account.
+    useThemeStore.getState().setTheme('light');
+
+    useThemeStore.getState().syncAccountDarkMode(true);
+
+    expect(useThemeStore.getState().theme).toBe('light');
+  });
+
+  it('the account’s last mode is persisted, and a stored v9 save without it reads as never read', async () => {
+    localStorage.setItem(
+      'theme-preference',
+      JSON.stringify({ state: { theme: 'dark', accountDarkMode: true }, version: 9 }),
+    );
+    await useThemeStore.persist.rehydrate();
+    expect(useThemeStore.getState().accountDarkMode).toBe(true);
+
+    localStorage.setItem(
+      'theme-preference',
+      JSON.stringify({ state: { theme: 'dark', accountDarkMode: 'yes' }, version: 9 }),
+    );
+    await useThemeStore.persist.rehydrate();
+    expect(useThemeStore.getState().accountDarkMode).toBeNull();
+  });
+});
+
+describe('accountModeToFollow', () => {
+  it.each([
+    // theme, last read, answer, expected
+    ['light', null, true, 'dark'],
+    ['dark', null, false, null],
+    ['light', null, false, null],
+    ['light', false, true, 'dark'],
+    ['dark', true, false, 'light'],
+    ['dark', true, true, null],
+    ['light', true, true, null],
+    ['system', null, true, null],
+    ['system', false, true, null],
+    ['dark', false, null, null],
+  ] as const)('%s, last read %s, account %s → %s', (theme, last, answer, expected) => {
+    expect(
+      accountModeToFollow({
+        theme,
+        accountDarkMode: last,
+        isDarkModeEnabled: answer,
+      }),
+    ).toBe(expected);
   });
 });

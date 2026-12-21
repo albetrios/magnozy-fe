@@ -19,6 +19,15 @@ interface ThemeStore {
    */
   reduceMotion: boolean;
   setReduceMotion: (reduceMotion: boolean) => void;
+  /**
+   * The account's Light (`false`) or Dark (`true`) as this device last read it
+   * (`GET /users/me/settings` › `is_dark_mode_enabled`), or `null` when it never
+   * has — what tells a pick made on another device from the one this device
+   * already followed.
+   */
+  accountDarkMode: boolean | null;
+  /** Follow the account's Light or Dark at a session start — {@link accountModeToFollow}. */
+  syncAccountDarkMode: (isDarkModeEnabled: boolean | null) => void;
 }
 
 /**
@@ -58,6 +67,46 @@ function readReduceMotion(persisted: unknown): boolean {
   );
 }
 
+/** The persisted account value, or `null` for anything that is not a boolean. */
+function readAccountDarkMode(persisted: unknown): boolean | null {
+  const value =
+    persisted && typeof persisted === 'object'
+      ? (persisted as { accountDarkMode?: unknown }).accountDarkMode
+      : undefined;
+  return typeof value === 'boolean' ? value : null;
+}
+
+/**
+ * The mode this device takes from the account's Light or Dark at a session
+ * start (#34, D9), or `null` to keep its own.
+ *
+ * @remarks
+ * - **System stays per device** — it has nothing to save, so the account never
+ *   overrides it; nor does an answer without the field (`null`).
+ * - **Only a change is followed.** The account's value is taken when it differs
+ *   from the one this device last read: a pick saved on another device reaches
+ *   this one, and a mode picked here and not saved (the Account menu, ⌘K) is not
+ *   undone at every load.
+ * - **A device that never read it follows only Dark**: magnozy-be answers
+ *   `false` for an account that never picked, so Light there may be no pick at all.
+ */
+export function accountModeToFollow({
+  theme,
+  accountDarkMode,
+  isDarkModeEnabled,
+}: {
+  theme: Mode;
+  accountDarkMode: boolean | null;
+  isDarkModeEnabled: boolean | null;
+}): Mode | null {
+  if (isDarkModeEnabled === null || theme === 'system') return null;
+  const changed =
+    accountDarkMode === null ? isDarkModeEnabled : isDarkModeEnabled !== accountDarkMode;
+  if (!changed) return null;
+  const mode: Mode = isDarkModeEnabled ? 'dark' : 'light';
+  return mode === theme ? null : mode;
+}
+
 function applyReduceMotion(reduceMotion: boolean) {
   const root = document.documentElement;
   if (reduceMotion) root.setAttribute('data-reduce-motion', '');
@@ -78,11 +127,13 @@ function applyMode(theme: Mode) {
 /**
  * The mode — light, dark or the OS's — over the app's one look. Persisted on
  * the device (`theme-preference`); `public/theme-init.js` applies the same mode
- * and look before first paint, so the boot never flashes the other one.
+ * and look before first paint, so the boot never flashes the other one. A
+ * session start follows the account's Light or Dark once
+ * (`account-theme-follow.ts` → {@link accountModeToFollow}).
  */
 export const useThemeStore = create<ThemeStore>()(
   persist(
-    (set) => ({
+    (set, get) => ({
       theme: 'light',
       setTheme: (theme) => {
         applyMode(theme);
@@ -92,6 +143,14 @@ export const useThemeStore = create<ThemeStore>()(
       setReduceMotion: (reduceMotion) => {
         applyReduceMotion(reduceMotion);
         set({ reduceMotion });
+      },
+      accountDarkMode: null,
+      syncAccountDarkMode: (isDarkModeEnabled) => {
+        if (isDarkModeEnabled === null) return;
+        const { theme, accountDarkMode } = get();
+        const mode = accountModeToFollow({ theme, accountDarkMode, isDarkModeEnabled });
+        if (mode) applyMode(mode);
+        set({ accountDarkMode: isDarkModeEnabled, ...(mode ? { theme: mode } : {}) });
       },
     }),
     {
@@ -116,8 +175,13 @@ export const useThemeStore = create<ThemeStore>()(
         ...current,
         theme: readMode(persisted),
         reduceMotion: readReduceMotion(persisted),
+        accountDarkMode: readAccountDarkMode(persisted),
       }),
-      partialize: (state) => ({ theme: state.theme, reduceMotion: state.reduceMotion }),
+      partialize: (state) => ({
+        theme: state.theme,
+        reduceMotion: state.reduceMotion,
+        accountDarkMode: state.accountDarkMode,
+      }),
       onRehydrateStorage: () => (state) => {
         applyMode(state?.theme ?? 'light');
         applyReduceMotion(state?.reduceMotion ?? false);

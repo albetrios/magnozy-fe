@@ -4,13 +4,26 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { MEDIA_QUERIES } from '@/shared/hooks/useMediaQuery/index.ts';
 
-const { useNotificationsMock, useUnreadCountMock, markReadMutate, markAllMutate } =
-  vi.hoisted(() => ({
-    useNotificationsMock: vi.fn(),
-    useUnreadCountMock: vi.fn(),
-    markReadMutate: vi.fn(),
-    markAllMutate: vi.fn(),
-  }));
+const {
+  useNotificationsMock,
+  useUnreadCountMock,
+  markReadMutate,
+  markAllMutate,
+  navigateMock,
+  useParamsMock,
+} = vi.hoisted(() => ({
+  useNotificationsMock: vi.fn(),
+  useUnreadCountMock: vi.fn(),
+  markReadMutate: vi.fn(),
+  markAllMutate: vi.fn(),
+  navigateMock: vi.fn(),
+  useParamsMock: vi.fn(),
+}));
+vi.mock('@tanstack/react-router', async (importOriginal) => ({
+  ...(await importOriginal<Record<string, unknown>>()),
+  useNavigate: () => navigateMock,
+  useParams: useParamsMock,
+}));
 vi.mock('@/shared/hooks/useNotifications/index.ts', () => ({
   useNotifications: useNotificationsMock,
   useUnreadCount: useUnreadCountMock,
@@ -38,7 +51,21 @@ beforeEach(() => {
     isError: false,
   });
   useUnreadCountMock.mockReturnValue({ data: 3 });
+  useParamsMock.mockReturnValue({ organizationSlug: 'acme' });
 });
+
+/** Open the bell on a single notice and click it. */
+async function clickNotice(notice: Partial<typeof ITEM> & { href: string | null }) {
+  useNotificationsMock.mockReturnValue({
+    data: [{ ...ITEM, ...notice }],
+    isLoading: false,
+    isError: false,
+  });
+  const user = userEvent.setup();
+  render(<NotificationCenter />);
+  await user.click(screen.getByTestId('notification-bell'));
+  await user.click(await screen.findByTestId('notification-ntf_x'));
+}
 
 describe('NotificationCenter', () => {
   it('shows the bell with an unread badge', () => {
@@ -96,6 +123,55 @@ describe('NotificationCenter', () => {
     await waitFor(() => expect(markReadMutate).toHaveBeenCalledTimes(1));
     await new Promise((resolve) => setTimeout(resolve, 50));
     expect(markReadMutate).toHaveBeenCalledTimes(1);
+  });
+
+  it('opens a team link in the app: marks read, closes the bell, opens the page (#32)', async () => {
+    await clickNotice({
+      href: `${window.location.origin}/organization/acme/automations/aut_k3m9x2p7q4w8z1r5t6y0u`,
+    });
+
+    expect(markReadMutate).toHaveBeenCalledWith('ntf_x', expect.anything());
+    expect(navigateMock).toHaveBeenCalledWith({
+      href: '/organization/acme/automations/aut_k3m9x2p7q4w8z1r5t6y0u',
+    });
+    await waitFor(() =>
+      expect(screen.queryByTestId('notifications-list')).not.toBeInTheDocument(),
+    );
+  });
+
+  it('opens Settings on the panel a settings link names', async () => {
+    await clickNotice({
+      href: `${window.location.origin}/organization/acme/automations#settings/organization/connected-accounts`,
+    });
+
+    expect(navigateMock).toHaveBeenCalledWith({
+      href: '/organization/acme/automations#settings/organization/connected-accounts',
+    });
+  });
+
+  it('opens a stored bare path in the open team (#30)', async () => {
+    await clickNotice({ href: '/health' });
+
+    expect(navigateMock).toHaveBeenCalledWith({ href: '/organization/acme/automations' });
+  });
+
+  it('opens a read notice’s page without marking it read again', async () => {
+    await clickNotice({ isRead: true, href: '/contacts' });
+
+    expect(markReadMutate).not.toHaveBeenCalled();
+    expect(navigateMock).toHaveBeenCalledWith({ href: '/organization/acme/audience' });
+  });
+
+  it.each([
+    ['without a link', null],
+    ['linking to another origin', 'https://elsewhere.test/organization/acme/automations'],
+    ['linking to a script', 'javascript:alert(1)'],
+  ])('only marks a notice read %s, and keeps the bell open', async (_case, href) => {
+    await clickNotice({ href });
+
+    expect(markReadMutate).toHaveBeenCalledWith('ntf_x', expect.anything());
+    expect(navigateMock).not.toHaveBeenCalled();
+    expect(screen.getByTestId('notifications-list')).toBeInTheDocument();
   });
 
   it('marks all read', async () => {

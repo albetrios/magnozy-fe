@@ -1,4 +1,4 @@
-import { useNavigate } from '@tanstack/react-router';
+import { useNavigate, useParams } from '@tanstack/react-router';
 import { useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
@@ -22,6 +22,8 @@ import {
 import { Bell, Settings } from '@/shared/icons/index.ts';
 import { LAYOUT_KEYS, LAYOUT_NS } from '@/shared/layouts/layout.constants.ts';
 import { NOTIFICATION_CATEGORY_LOOK } from '@/shared/notifications/category-look.ts';
+
+import { notificationLinkTarget } from './notification-link.ts';
 
 /** Mark-all-read header action — hidden entirely when the inbox is empty. */
 function MarkAllReadButton({
@@ -201,8 +203,10 @@ function NotificationInbox({
  * Notification center — the 44px bell before You (D2) with its pink unread
  * count, opening the inbox as a popover from `md` and a bottom sheet on a
  * phone ({@link ResponsivePopover}). Each row carries a category glyph
- * (tinted while unread), title, body, and locale-formatted time; unread rows
- * mark themselves read on click. Data: useNotifications.
+ * (tinted while unread), title, body, and locale-formatted time. A click marks
+ * an unread row read and, when the notice links to a page of this website,
+ * closes the bell and opens that page ({@link notificationLinkTarget}, D8); a
+ * notice without one only marks read. Data: useNotifications.
  */
 export function NotificationCenter({
   open: openProp,
@@ -220,6 +224,7 @@ export function NotificationCenter({
     onOpenChange?.(next);
   };
   const navigate = useNavigate();
+  const { organizationSlug } = useParams({ strict: false });
   const {
     data: items,
     isLoading,
@@ -238,12 +243,24 @@ export function NotificationCenter({
   // synchronously (agent-os/rules/fe-resilient-interactions.mdc section 1).
   const markingRef = useRef(new Set<string>());
 
-  function handleItemClick(item: Notification) {
+  function markItemRead(item: Notification) {
     if (item.isRead || markingRef.current.has(item.id)) return;
     markingRef.current.add(item.id);
     markRead.mutate(item.id, {
       onSettled: () => markingRef.current.delete(item.id),
     });
+  }
+
+  function handleItemClick(item: Notification) {
+    markItemRead(item);
+    const target = notificationLinkTarget({
+      href: item.href,
+      origin: window.location.origin,
+      organizationSlug: organizationSlug ?? null,
+    });
+    if (target === null) return;
+    setOpen(false);
+    void navigate({ href: target });
   }
 
   const label =

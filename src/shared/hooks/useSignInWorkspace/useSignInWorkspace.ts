@@ -3,8 +3,9 @@ import { useCallback } from 'react';
 
 import i18n from '@/lib/i18n/i18n.ts';
 import {
-  fetchSignInWorkspace,
+  fetchUserSettings,
   saveSignInWorkspace,
+  type UserSettings,
   userSettingsQueryKeys,
 } from '@/shared/api/user-settings-api.ts';
 import { reportError } from '@/shared/errors/errorHandler.ts';
@@ -30,10 +31,15 @@ export interface UseSignInWorkspaceResult {
 
 const keys = LAYOUT_KEYS.app.signInWorkspace;
 
+/** The pinned organization, read from the settings every reader of `/users/me/settings` shares. */
+const selectPinned = (settings: UserSettings): string | null =>
+  settings.signInWorkspaceId;
+
 /**
  * The organization that opens at sign-in: automatic — the
  * organization used last — unless the person pins one. Shared by Settings › Account and the account
- * menu, under one query key, so a change in either shows in both.
+ * menu, under the one `/users/me/settings` query key (the account's theme reads it too), so a change
+ * in either shows in both and the settings are fetched once.
  *
  * @remarks
  * - A pin that is not among the person's organizations (the list moved first) reads as automatic, as
@@ -43,9 +49,20 @@ const keys = LAYOUT_KEYS.app.signInWorkspace;
  */
 export function useSignInWorkspace(): UseSignInWorkspaceResult {
   const queryClient = useQueryClient();
-  const queryKey = userSettingsQueryKeys.signInWorkspace();
+  const queryKey = userSettingsQueryKeys.settings();
   const summaries = useMyOrganizationSummaries();
-  const pinned = useQuery({ queryKey, queryFn: fetchSignInWorkspace, staleTime: 60_000 });
+  const pinned = useQuery({
+    queryKey,
+    queryFn: fetchUserSettings,
+    staleTime: 60_000,
+    select: selectPinned,
+  });
+  // Only the pin changes here; every other field of the settings stays as read.
+  const setPinned = (organizationId: string | null) =>
+    queryClient.setQueryData<UserSettings>(queryKey, (current) => ({
+      signInWorkspaceId: organizationId,
+      isDarkModeEnabled: current?.isDarkModeEnabled ?? null,
+    }));
 
   const organizations = (summaries.data ?? []).filter(
     (organization) => organization.type === 'TEAM',
@@ -55,12 +72,13 @@ export function useSignInWorkspace(): UseSignInWorkspaceResult {
     mutationFn: saveSignInWorkspace,
     onMutate: async (next: string | null) => {
       await queryClient.cancelQueries({ queryKey });
-      const previous = queryClient.getQueryData<string | null>(queryKey) ?? null;
-      queryClient.setQueryData<string | null>(queryKey, next);
+      const previous =
+        queryClient.getQueryData<UserSettings>(queryKey)?.signInWorkspaceId ?? null;
+      setPinned(next);
       return { previous };
     },
     onSuccess: (saved) => {
-      queryClient.setQueryData<string | null>(queryKey, saved);
+      setPinned(saved);
       const name = organizations.find((organization) => organization.id === saved)?.name;
       notify.success(
         name
@@ -69,7 +87,7 @@ export function useSignInWorkspace(): UseSignInWorkspaceResult {
       );
     },
     onError: (error, _next, context) => {
-      queryClient.setQueryData<string | null>(queryKey, context?.previous ?? null);
+      setPinned(context?.previous ?? null);
       reportError(error, { scope: 'sign-in-workspace-save' });
       notify.error(mapFrontendError(error));
     },
