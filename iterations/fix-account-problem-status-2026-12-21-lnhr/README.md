@@ -9,7 +9,7 @@
 | Opened | 2026-12-21 |
 | Branch | fix/account-problem-status |
 | Baseline | none |
-| Status | implementing |
+| Status | done |
 | Summary | Bugs 11 and 12 (QA round 2): the Automations page shows the business's own problems (login ending or ended, permission missing), and the account page says Needs attention while sending is stopped. |
 | Drop placed | 2026-12-21 |
 | Drop source | /tmp/claude-0/s/301780019718/scratchpad/drop/BRIEF.md |
@@ -23,3 +23,4 @@
 - 2026-12-21 · planning → ready-for-approval · — · Claude
 - 2026-12-21 · ready-for-approval → approved · — · Claude
 - 2026-12-21 · approved → implementing · — · Claude
+- 2026-12-21 · implementing → done · — · Claude
