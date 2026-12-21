@@ -1,5 +1,5 @@
 /**
- * magnozy-be's API (OpenAPI 9.7.0) as TypeScript types — generated, never edited.
+ * magnozy-be's API (OpenAPI 9.8.0) as TypeScript types — generated, never edited.
  *
  * Written by `pnpm api:types` (tooling/codegen/api-types.mjs) from magnozy-be's OpenAPI
  * document; `pnpm api:types:check` fails when it drifts. Read through `src/core/http/api.ts`.
@@ -19867,7 +19867,7 @@ export interface operations {
                     /** Format: date-time */
                     muted_until?: string | null;
                     /** @enum {string} */
-                    notification_type: "system.welcome" | "system.maintenance" | "security.alert" | "billing.usage_threshold" | "billing.payment_succeeded" | "billing.payment_failed" | "membership.invite_accepted" | "membership.invite_declined" | "subscription.updated" | "webhook.delivery_failed" | "instagram.reconnect_required" | "automation.stopped" | "contact.details_left" | "membership.role_changed" | "membership.removed" | "report.weekly_summary" | "broadcast.done" | "automation.backfill_done" | "billing.trial_ending" | "billing.plan_choice_required" | "instagram.conversation_new_message" | "instagram.conversation_window_closing" | "automation.delivery_failing" | "automation.delivery_stopped" | "instagram.token_expiring" | "instagram.permission_missing" | "instagram.insights_refused" | "instagram.webhooks_silent" | "instagram.conversation_routing" | "automation.post_unavailable" | "broadcast.stopped";
+                    notification_type: "system.welcome" | "system.maintenance" | "security.alert" | "billing.usage_threshold" | "billing.payment_succeeded" | "billing.payment_failed" | "membership.invite_accepted" | "membership.invite_declined" | "subscription.updated" | "webhook.delivery_failed" | "instagram.reconnect_required" | "automation.stopped" | "contact.details_left" | "membership.role_changed" | "membership.removed" | "report.weekly_summary" | "broadcast.done" | "automation.backfill_done" | "billing.trial_ending" | "billing.plan_choice_required" | "instagram.conversation_window_closing" | "automation.delivery_failing" | "automation.delivery_stopped" | "instagram.token_expiring" | "instagram.permission_missing" | "instagram.insights_refused" | "instagram.webhooks_silent" | "instagram.conversation_routing" | "automation.post_unavailable" | "broadcast.stopped";
                 };
             };
         };
@@ -21801,7 +21801,7 @@ export interface operations {
                                     is_locked?: boolean;
                                 }[];
                                 /** @enum {string} */
-                                kind?: "automation_problem" | "contact_details_left" | "team_change" | "billing" | "weekly_summary" | "broadcast_or_past_comments_done" | "instagram_conversation_new_message" | "instagram_conversation_window_closing";
+                                kind?: "automation_problem" | "contact_details_left" | "team_change" | "billing" | "weekly_summary" | "broadcast_or_past_comments_done" | "instagram_conversation_window_closing";
                                 types?: string[];
                             }[];
                         };
@@ -21835,7 +21835,7 @@ export interface operations {
                         channel: "EMAIL" | "IN_APP" | "WEB_PUSH";
                         is_enabled: boolean;
                         /** @enum {string} */
-                        kind: "automation_problem" | "contact_details_left" | "team_change" | "billing" | "weekly_summary" | "broadcast_or_past_comments_done" | "instagram_conversation_new_message" | "instagram_conversation_window_closing" | "direct_message_limit";
+                        kind: "automation_problem" | "contact_details_left" | "team_change" | "billing" | "weekly_summary" | "broadcast_or_past_comments_done" | "instagram_conversation_window_closing" | "direct_message_limit" | "instagram_conversation_new_message";
                     }[];
                 };
             };
@@ -21858,7 +21858,7 @@ export interface operations {
                                     is_locked?: boolean;
                                 }[];
                                 /** @enum {string} */
-                                kind?: "automation_problem" | "contact_details_left" | "team_change" | "billing" | "weekly_summary" | "broadcast_or_past_comments_done" | "instagram_conversation_new_message" | "instagram_conversation_window_closing";
+                                kind?: "automation_problem" | "contact_details_left" | "team_change" | "billing" | "weekly_summary" | "broadcast_or_past_comments_done" | "instagram_conversation_window_closing";
                                 types?: string[];
                             }[];
                         };
