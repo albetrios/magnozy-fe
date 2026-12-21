@@ -21,6 +21,8 @@ function Saved() {
         targetScope: values.targetScope,
         targetStoryId: values.targetStoryId,
         keywords: values.keywords,
+        refCode: values.refCode,
+        helloOn: values.helloOn,
         messages: values.messages.length,
       })}
     </output>
@@ -38,7 +40,7 @@ describe('TriggerSection', () => {
     expect(await screen.findByTestId('new-automation-sheet')).toBeInTheDocument();
   });
 
-  it('clears what the new start cannot use on Change, keeping the name and the messages (#48)', async () => {
+  it('clears what the new start cannot use on Change, keeping the name, the messages and the hello (#48)', async () => {
     renderWithProviders(
       <BuilderTestForm
         values={testValues('story_reply', {
@@ -46,6 +48,8 @@ describe('TriggerSection', () => {
           targetScope: 'specific',
           targetStoryId: '1789',
           keywords: ['sale'],
+          // Off, while the new start's own seed has it on: Change leaves it as it is (#35's).
+          helloOn: false,
         })}
       >
         <TriggerSection handle="nora" />
@@ -60,6 +64,8 @@ describe('TriggerSection', () => {
       targetScope: 'any',
       targetStoryId: '',
       keywords: [],
+      refCode: '',
+      helloOn: false,
       messages: 1,
     });
   });

@@ -9,6 +9,7 @@ const CLEARED_TARGET = {
   targetStoryId: '',
   targetStartsAt: '',
   targetEndsAt: '',
+  refCode: '',
 };
 
 describe('startBoundValuesFor', () => {
@@ -61,5 +62,14 @@ describe('startBoundValuesFor', () => {
       ...CLEARED_TARGET,
       keywords: ['price'],
     });
+  });
+
+  it('drops the link name for a start that is no link, and keeps it on a link', () => {
+    const link = testValues('ref_link', { refCode: 'summer-sale' });
+    expect(startBoundValuesFor(link, 'dm_keyword')).toEqual({
+      ...CLEARED_TARGET,
+      keywords: [],
+    });
+    expect(startBoundValuesFor(link, 'ref_link').refCode).toBe('summer-sale');
   });
 });
