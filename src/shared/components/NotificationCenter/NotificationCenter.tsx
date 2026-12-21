@@ -1,5 +1,5 @@
-import { useNavigate, useParams } from '@tanstack/react-router';
-import { useRef, useState } from 'react';
+import { Link, useNavigate, useParams } from '@tanstack/react-router';
+import { type MouseEvent, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
 import { cn } from '@/lib/utils.ts';
@@ -23,7 +23,11 @@ import { Bell, Settings } from '@/shared/icons/index.ts';
 import { LAYOUT_KEYS, LAYOUT_NS } from '@/shared/layouts/layout.constants.ts';
 import { NOTIFICATION_CATEGORY_LOOK } from '@/shared/notifications/category-look.ts';
 
-import { notificationLinkTarget } from './notification-link.ts';
+import {
+  type NotificationLinkTarget,
+  notificationLinkTarget,
+  pageLinkLocation,
+} from './notification-link.ts';
 
 /** Mark-all-read header action — hidden entirely when the inbox is empty. */
 function MarkAllReadButton({
@@ -67,65 +71,113 @@ function UnreadBadge({ unread }: { unread: number }) {
   );
 }
 
+const ROW_CLASS =
+  'hover:bg-muted flex w-full min-w-0 items-start gap-2.5 rounded-lg px-2.5 py-2 text-start transition-colors duration-120';
+
+/** A click that opens a new tab or window — a modifier key, or not the main button. */
+function opensElsewhere(event: MouseEvent<HTMLAnchorElement>): boolean {
+  return (
+    event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey
+  );
+}
+
+/** A row's insides: the category tile, the title with its unread dot, the body and when. */
+function NotificationRowContent({ item }: { item: Notification }) {
+  const clock = useAppClock();
+  const look = NOTIFICATION_CATEGORY_LOOK[item.category];
+  return (
+    <>
+      <span
+        className={cn(
+          'mt-0.5 flex size-7 shrink-0 items-center justify-center rounded-lg',
+          TONE_CLASSES[look.tone].surface,
+        )}
+        aria-hidden="true"
+      >
+        <look.icon className="size-3.5" />
+      </span>
+      <span className="flex min-w-0 flex-1 flex-col gap-0.5">
+        <span className="flex min-w-0 items-center gap-2">
+          <span
+            dir="auto"
+            className={cn(
+              'text-body min-w-0 flex-1 truncate leading-[1.35]',
+              item.isRead ? 'font-medium' : 'font-semibold',
+            )}
+          >
+            {item.title}
+          </span>
+          {item.isRead ? null : (
+            <span
+              className="bg-success size-1.5 shrink-0 rounded-full"
+              aria-hidden="true"
+            />
+          )}
+        </span>
+        <span className="text-caption text-muted-foreground line-clamp-2 leading-[1.4]">
+          {item.body}
+        </span>
+        <span className="text-micro text-muted-foreground tabular-nums">
+          <time dateTime={item.createdAt}>{clock.moment(item.createdAt)}</time>
+        </span>
+      </span>
+    </>
+  );
+}
+
+/** What a row does when it is clicked. */
+interface RowActions {
+  /** A row that opens a page (a link): the click, or a middle click. */
+  onFollow: (item: Notification, event: MouseEvent<HTMLAnchorElement>) => void;
+  /** Any other row: what it opens — Settings over this page, or nothing. */
+  onSelect: (item: Notification, target: NotificationLinkTarget | null) => void;
+}
+
 /**
  * One inbox row, as an All sections row (`shell.md:43`): the category's 28px
  * tone tile, the title 13px (600 while unread, with the green unread dot), the
  * body 11.5px muted, and when — by the rooms' one time rule ("10:30 am",
- * "Yesterday 4:10 pm", "24 Sep").
+ * "Yesterday 4:10 pm", "24 Sep"). A notice that opens a page is a router link
+ * (a new tab works too); any other is a button.
  */
 function NotificationRow({
   item,
-  onClick,
-}: {
-  item: Notification;
-  onClick: (item: Notification) => void;
-}) {
-  const clock = useAppClock();
-  const look = NOTIFICATION_CATEGORY_LOOK[item.category];
+  organizationSlug,
+  onFollow,
+  onSelect,
+}: RowActions & { item: Notification; organizationSlug: string | null }) {
+  const target = notificationLinkTarget({
+    href: item.href,
+    origin: window.location.origin,
+    organizationSlug,
+  });
+  const testId = `notification-${item.id}`;
   return (
     <li>
-      <button
-        type="button"
-        data-slot="menu-item"
-        onClick={() => onClick(item)}
-        className="hover:bg-muted flex w-full min-w-0 items-start gap-2.5 rounded-lg px-2.5 py-2 text-start transition-colors duration-120"
-        data-testid={`notification-${item.id}`}
-      >
-        <span
-          className={cn(
-            'mt-0.5 flex size-7 shrink-0 items-center justify-center rounded-lg',
-            TONE_CLASSES[look.tone].surface,
-          )}
-          aria-hidden="true"
+      {target?.kind === 'page' ? (
+        <Link
+          {...pageLinkLocation(target.href)}
+          data-slot="menu-item"
+          onClick={(event) => onFollow(item, event)}
+          onAuxClick={(event) => {
+            if (event.button === 1) onFollow(item, event);
+          }}
+          className={ROW_CLASS}
+          data-testid={testId}
         >
-          <look.icon className="size-3.5" />
-        </span>
-        <span className="flex min-w-0 flex-1 flex-col gap-0.5">
-          <span className="flex min-w-0 items-center gap-2">
-            <span
-              dir="auto"
-              className={cn(
-                'text-body min-w-0 flex-1 truncate leading-[1.35]',
-                item.isRead ? 'font-medium' : 'font-semibold',
-              )}
-            >
-              {item.title}
-            </span>
-            {item.isRead ? null : (
-              <span
-                className="bg-success size-1.5 shrink-0 rounded-full"
-                aria-hidden="true"
-              />
-            )}
-          </span>
-          <span className="text-caption text-muted-foreground line-clamp-2 leading-[1.4]">
-            {item.body}
-          </span>
-          <span className="text-micro text-muted-foreground tabular-nums">
-            <time dateTime={item.createdAt}>{clock.moment(item.createdAt)}</time>
-          </span>
-        </span>
-      </button>
+          <NotificationRowContent item={item} />
+        </Link>
+      ) : (
+        <button
+          type="button"
+          data-slot="menu-item"
+          onClick={() => onSelect(item, target)}
+          className={ROW_CLASS}
+          data-testid={testId}
+        >
+          <NotificationRowContent item={item} />
+        </button>
+      )}
     </li>
   );
 }
@@ -137,14 +189,16 @@ function NotificationInbox({
   isError,
   isFetching,
   onRetry,
-  onItemClick,
+  organizationSlug,
+  rowActions,
 }: {
   items: Notification[] | undefined;
   isLoading: boolean;
   isError: boolean;
   isFetching: boolean;
   onRetry: () => void;
-  onItemClick: (item: Notification) => void;
+  organizationSlug: string | null;
+  rowActions: RowActions;
 }) {
   const { t } = useTranslation(LAYOUT_NS);
   return (
@@ -191,7 +245,12 @@ function NotificationInbox({
       {items && items.length > 0 ? (
         <ul className="flex flex-col gap-0.5 p-1.5" data-testid="notifications-list">
           {items.map((item) => (
-            <NotificationRow key={item.id} item={item} onClick={onItemClick} />
+            <NotificationRow
+              key={item.id}
+              item={item}
+              organizationSlug={organizationSlug}
+              {...rowActions}
+            />
           ))}
         </ul>
       ) : null}
@@ -204,9 +263,10 @@ function NotificationInbox({
  * count, opening the inbox as a popover from `md` and a bottom sheet on a
  * phone ({@link ResponsivePopover}). Each row carries a category glyph
  * (tinted while unread), title, body, and locale-formatted time. A click marks
- * an unread row read and, when the notice links to a page of this website,
- * closes the bell and opens that page ({@link notificationLinkTarget}, D8); a
- * notice without one only marks read. Data: useNotifications.
+ * an unread row read and opens what the notice links to
+ * ({@link notificationLinkTarget}, D8): a page of this website as a router link
+ * (the bell closes; a new tab leaves it open), or Settings on one panel over
+ * this page; a notice without either only marks read. Data: useNotifications.
  */
 export function NotificationCenter({
   open: openProp,
@@ -251,16 +311,19 @@ export function NotificationCenter({
     });
   }
 
-  function handleItemClick(item: Notification) {
+  /** A notice that opens a page: its link navigates; this closes the bell, unless it opens elsewhere. */
+  function followItem(item: Notification, event: MouseEvent<HTMLAnchorElement>) {
     markItemRead(item);
-    const target = notificationLinkTarget({
-      href: item.href,
-      origin: window.location.origin,
-      organizationSlug: organizationSlug ?? null,
-    });
-    if (target === null) return;
+    if (opensElsewhere(event)) return;
     setOpen(false);
-    void navigate({ href: target });
+  }
+
+  /** Any other notice: Settings over this page (as the footer opens it), or only marked read. */
+  function selectItem(item: Notification, target: NotificationLinkTarget | null) {
+    markItemRead(item);
+    if (target?.kind !== 'settings') return;
+    setOpen(false);
+    void navigate({ to: '.', hash: target.hash });
   }
 
   const label =
@@ -315,7 +378,8 @@ export function NotificationCenter({
         onRetry={() => {
           void refetch();
         }}
-        onItemClick={handleItemClick}
+        organizationSlug={organizationSlug ?? null}
+        rowActions={{ onFollow: followItem, onSelect: selectItem }}
       />
 
       {items && items.length > 0 ? (

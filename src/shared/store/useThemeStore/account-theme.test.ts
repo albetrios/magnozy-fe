@@ -3,13 +3,15 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import type * as UserSettingsApiModule from '@/shared/api/user-settings-api.ts';
 
-const { fetchUserSettingsMock, platformOverrides } = vi.hoisted(() => ({
+const { fetchUserSettingsMock, saveDarkModeMock, platformOverrides } = vi.hoisted(() => ({
   fetchUserSettingsMock: vi.fn(),
+  saveDarkModeMock: vi.fn(),
   platformOverrides: { themeLock: false },
 }));
 vi.mock('@/shared/api/user-settings-api.ts', async (importOriginal) => ({
   ...(await importOriginal<typeof UserSettingsApiModule>()),
   fetchUserSettings: fetchUserSettingsMock,
+  saveDarkMode: saveDarkModeMock,
 }));
 vi.mock('@/core/config/env.ts', async (importOriginal) => {
   const actual = await importOriginal<{ platformConfig: Record<string, unknown> }>();
@@ -26,9 +28,10 @@ vi.mock('@/core/config/env.ts', async (importOriginal) => {
 
 import { queryClient } from '@/core/http/queryClient.ts';
 import { userSettingsQueryKeys } from '@/shared/api/user-settings-api.ts';
+import { HttpError } from '@/shared/errors/HttpError.ts';
 import { useAuthStore } from '@/shared/store/useAuthStore/index.ts';
 
-import { startAccountThemeFollow } from './account-theme-follow.ts';
+import { saveAccountTheme, startAccountThemeFollow } from './account-theme.ts';
 import { useThemeStore } from './useThemeStore.ts';
 
 const ADA = { id: 'usr_ada', email: 'ada@example.test', role: 'user' };
@@ -44,8 +47,17 @@ function accountSays(isDarkModeEnabled: boolean | null) {
   fetchUserSettingsMock.mockResolvedValue({ signInWorkspaceId: null, isDarkModeEnabled });
 }
 
+/** A load that restores the same session: the follow starts again, the user already set. */
+function reload(): void {
+  stop();
+  queryClient.clear();
+  stop = startAccountThemeFollow();
+}
+
 beforeEach(() => {
   fetchUserSettingsMock.mockReset();
+  saveDarkModeMock.mockReset();
+  saveDarkModeMock.mockResolvedValue(undefined);
   platformOverrides.themeLock = false;
   queryClient.clear();
   useAuthStore.getState().clearAuth();
@@ -99,7 +111,12 @@ describe('startAccountThemeFollow', () => {
     accountSays(false);
     stop = startAccountThemeFollow();
     signIn(ADA);
-    await waitFor(() => expect(useThemeStore.getState().accountDarkMode).toBe(false));
+    await waitFor(() =>
+      expect(useThemeStore.getState().accountDarkMode).toEqual({
+        userId: 'usr_ada',
+        value: false,
+      }),
+    );
 
     useAuthStore.getState().clearAuth();
     queryClient.clear();
@@ -130,7 +147,12 @@ describe('startAccountThemeFollow', () => {
 
     signIn(ADA);
 
-    await waitFor(() => expect(useThemeStore.getState().accountDarkMode).toBe(true));
+    await waitFor(() =>
+      expect(useThemeStore.getState().accountDarkMode).toEqual({
+        userId: 'usr_ada',
+        value: true,
+      }),
+    );
     expect(useThemeStore.getState().theme).toBe('system');
   });
 
@@ -150,14 +172,24 @@ describe('startAccountThemeFollow', () => {
   });
 
   it('keeps this device’s mode when the read fails', async () => {
-    fetchUserSettingsMock.mockRejectedValue(new Error('offline'));
+    // A 4xx is never retried (queryClient.ts), so the read settles at once.
+    fetchUserSettingsMock.mockRejectedValue(
+      new HttpError('Not found', 404, '/api/v1/users/me/settings', 'GET'),
+    );
+    useThemeStore.setState({ theme: 'dark' });
     stop = startAccountThemeFollow();
 
     signIn(ADA);
 
-    await waitFor(() => expect(fetchUserSettingsMock).toHaveBeenCalled());
-    await Promise.resolve();
-    expect(useThemeStore.getState().theme).toBe('light');
+    await waitFor(() =>
+      expect(queryClient.getQueryState(userSettingsQueryKeys.settings())?.status).toBe(
+        'error',
+      ),
+    );
+    await new Promise((resolve) => setTimeout(resolve, 0));
+    expect(fetchUserSettingsMock).toHaveBeenCalledTimes(1);
+    expect(useThemeStore.getState().theme).toBe('dark');
+    expect(useThemeStore.getState().accountDarkMode).toBeNull();
   });
 
   it('drops an answer that lands after a sign-out', async () => {
@@ -190,6 +222,87 @@ describe('startAccountThemeFollow', () => {
 
     await Promise.resolve();
     expect(fetchUserSettingsMock).not.toHaveBeenCalled();
+    expect(useThemeStore.getState().theme).toBe('light');
+  });
+});
+
+describe('saveAccountTheme', () => {
+  it('saves Light or Dark to the account, and System not at all', async () => {
+    signIn(ADA);
+
+    await saveAccountTheme('dark');
+    await saveAccountTheme('system');
+
+    expect(saveDarkModeMock).toHaveBeenCalledTimes(1);
+    expect(saveDarkModeMock).toHaveBeenCalledWith(true);
+  });
+
+  it('a save is what this device last knew, in the store and the shared settings read', async () => {
+    signIn(ADA);
+    queryClient.setQueryData(userSettingsQueryKeys.settings(), {
+      signInWorkspaceId: 'org_acme',
+      isDarkModeEnabled: false,
+    });
+
+    await saveAccountTheme('dark');
+
+    expect(useThemeStore.getState().accountDarkMode).toEqual({
+      userId: 'usr_ada',
+      value: true,
+    });
+    expect(queryClient.getQueryData(userSettingsQueryKeys.settings())).toEqual({
+      signInWorkspaceId: 'org_acme',
+      isDarkModeEnabled: true,
+    });
+  });
+
+  it('records nothing when the save fails', async () => {
+    signIn(ADA);
+    saveDarkModeMock.mockRejectedValue(new Error('offline'));
+
+    await expect(saveAccountTheme('dark')).rejects.toThrow('offline');
+
+    expect(useThemeStore.getState().accountDarkMode).toBeNull();
+  });
+
+  it('A reads Light, saves Dark, device B saves Light → A’s next load is Light', async () => {
+    accountSays(false);
+    stop = startAccountThemeFollow();
+    signIn(ADA);
+    await waitFor(() =>
+      expect(useThemeStore.getState().accountDarkMode?.value).toBe(false),
+    );
+
+    useThemeStore.getState().setTheme('dark');
+    await saveAccountTheme('dark');
+    // Device B saves Light; A loads again.
+    accountSays(false);
+    reload();
+
+    await waitFor(() => expect(useThemeStore.getState().theme).toBe('light'));
+    expect(document.documentElement).not.toHaveClass('dark');
+  });
+
+  it('A saves Dark, then picks Light from the You menu → a reload keeps Light', async () => {
+    accountSays(false);
+    stop = startAccountThemeFollow();
+    signIn(ADA);
+    await waitFor(() =>
+      expect(useThemeStore.getState().accountDarkMode?.value).toBe(false),
+    );
+
+    useThemeStore.getState().setTheme('dark');
+    await saveAccountTheme('dark');
+    // The You menu saves nothing to the account.
+    useThemeStore.getState().setTheme('light');
+    accountSays(true);
+    reload();
+
+    await waitFor(() => expect(fetchUserSettingsMock).toHaveBeenCalledTimes(2));
+    await waitFor(() =>
+      expect(queryClient.getQueryData(userSettingsQueryKeys.settings())).toBeDefined(),
+    );
+    await new Promise((resolve) => setTimeout(resolve, 0));
     expect(useThemeStore.getState().theme).toBe('light');
   });
 });

@@ -2,11 +2,13 @@ import { platformConfig } from '@/core/config/env.ts';
 import { queryClient } from '@/core/http/queryClient.ts';
 import {
   fetchUserSettings,
+  saveDarkMode,
+  type UserSettings,
   userSettingsQueryKeys,
 } from '@/shared/api/user-settings-api.ts';
 import { useAuthStore } from '@/shared/store/useAuthStore/index.ts';
 
-import { useThemeStore } from './useThemeStore.ts';
+import { type ThemeMode, useThemeStore } from './useThemeStore.ts';
 
 /**
  * Bring the account's Light or Dark to this device whenever a signed-in session
@@ -41,10 +43,36 @@ export function startAccountThemeFollow(): () => void {
       })
       .then((settings) => {
         if (followedUserId !== userId) return;
-        useThemeStore.getState().syncAccountDarkMode(settings.isDarkModeEnabled);
+        useThemeStore
+          .getState()
+          .syncAccountDarkMode({ userId, isDarkModeEnabled: settings.isDarkModeEnabled });
       })
       .catch(() => undefined);
   };
   follow(useAuthStore.getState().user?.id ?? null);
   return useAuthStore.subscribe((state) => follow(state.user?.id ?? null));
+}
+
+/**
+ * Save a Light or Dark picked in Settings › Appearance to the account
+ * (`saveDarkMode`); System saves nothing — it stays on the device.
+ *
+ * @remarks
+ * Once saved, the value is what this device last knew of the account
+ * (`noteAccountDarkMode`) and what the shared settings read holds, so the next
+ * session start neither reads this device's own save as a pick made elsewhere
+ * nor misses a later pick saved on another device.
+ *
+ * @throws Whatever the save throws; nothing is recorded then.
+ */
+export async function saveAccountTheme(theme: ThemeMode): Promise<void> {
+  if (theme === 'system') return;
+  const enabled = theme === 'dark';
+  await saveDarkMode(enabled);
+  const userId = useAuthStore.getState().user?.id;
+  if (userId) useThemeStore.getState().noteAccountDarkMode({ userId, value: enabled });
+  queryClient.setQueryData<UserSettings>(
+    userSettingsQueryKeys.settings(),
+    (settings) => settings && { ...settings, isDarkModeEnabled: enabled },
+  );
 }
