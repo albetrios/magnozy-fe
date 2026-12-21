@@ -36,6 +36,16 @@ describe('usePickedMedia', () => {
     expect(await screen.findByText('https://cdn.example/42.jpg')).toBeInTheDocument();
   });
 
+  it('reads older pages until a picked post far down the account is found', async () => {
+    listPickableMediaPage.mockReset();
+    listPickableMediaPage.mockImplementation(async (_account, after) =>
+      pageFrom(after ? Number(after.replace('after_', '')) : 0),
+    );
+    renderWithProviders(<Probe id="150" />);
+    expect(await screen.findByText('https://cdn.example/150.jpg')).toBeInTheDocument();
+    expect(listPickableMediaPage).toHaveBeenCalledTimes(8);
+  });
+
   it('reads nothing when nothing is picked', async () => {
     listPickableMediaPage.mockClear();
     renderWithProviders(<Probe id="" />);

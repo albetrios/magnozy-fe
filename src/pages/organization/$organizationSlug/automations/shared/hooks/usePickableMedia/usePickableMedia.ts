@@ -30,20 +30,24 @@ export function usePickableMedia(source: MediaSource, enabled = true) {
 }
 
 /**
- * The picked post or story for the phone preview, from the picker's pages (no extra
- * request); `null` until it is loaded, or when nothing is picked.
+ * The picked post or story for the phone preview and the picker's "Selected" tile; `null`
+ * while it is being looked for, or when nothing is picked. Reads older pages until it is found
+ * (see {@link useMediaLookup}), so a post far down the account still shows.
  */
 export function usePickedMedia(
   source: MediaSource,
   mediaId: string,
 ): PickableMedia | null {
-  const list = usePickableMedia(source, mediaId !== '');
+  const found = useMediaLookup(source, mediaId ? [mediaId] : []);
   if (!mediaId) return null;
-  return list.rows.find((row) => row.id === mediaId) ?? null;
+  return found.get(mediaId) ?? null;
 }
 
-/** The most posts the automation list reads (5 pages of 20) to find its automations' posts. */
-export const MEDIA_PREVIEW_ROW_LIMIT = 100;
+/**
+ * The most posts read (newest first) to find a picked post or an automation's post; an older
+ * post keeps the plain icon. 500 covers every account seen so far (the largest has 161 posts).
+ */
+export const MEDIA_PREVIEW_ROW_LIMIT = 500;
 
 /**
  * The automations' posts by ID (picture, permalink, video), for the automation list's
@@ -54,7 +58,19 @@ export const MEDIA_PREVIEW_ROW_LIMIT = 100;
 export function useMediaPreviews(
   postIds: readonly string[],
 ): ReadonlyMap<string, PickableMedia> {
-  const list = usePickableMedia('media', postIds.length > 0);
+  return useMediaLookup('media', postIds);
+}
+
+/**
+ * Media by ID from one source's pages: reads page after page, newest first, until every ID is
+ * found, the account has no more, a read fails or {@link MEDIA_PREVIEW_ROW_LIMIT} posts are
+ * loaded. Shares the picker's query, so pages read here also fill the picker.
+ */
+function useMediaLookup(
+  source: MediaSource,
+  postIds: readonly string[],
+): ReadonlyMap<string, PickableMedia> {
+  const list = usePickableMedia(source, postIds.length > 0);
   const previews = new Map(list.rows.map((row) => [row.id, row]));
   const { fetchNextPage } = list;
   const readMore =
