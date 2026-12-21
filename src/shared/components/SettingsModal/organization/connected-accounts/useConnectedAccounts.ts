@@ -1,5 +1,6 @@
 import { useQuery } from '@tanstack/react-query';
 
+import { channelAccountQueryKeys } from '@/shared/api/channel-accounts-query-keys.ts';
 import { useAppMutation } from '@/shared/hooks/useAppMutation/index.ts';
 import { useAppQuery } from '@/shared/hooks/useAppQuery/index.ts';
 import { useOrganizationStore } from '@/shared/store/useOrganizationStore/index.ts';
@@ -93,14 +94,16 @@ function useInvalidateAll() {
 
 /**
  * Mutation that pauses or resumes a channel account, then refreshes every
- * connected-accounts query.
+ * connected-accounts query and the shell's account list — the broadcasts page
+ * and its send confirm read the pause from that list (D9).
  */
 export function usePauseAccount() {
+  const organizationId = useOrganizationId();
   const invalidateKeys = useInvalidateAll();
   return useAppMutation({
     mutationFn: ({ id, pause }: { id: string; pause: boolean }) =>
       pause ? api.pauseAccount(id) : api.resumeAccount(id),
-    invalidateKeys,
+    invalidateKeys: [...invalidateKeys, channelAccountQueryKeys.list(organizationId)],
   });
 }
 

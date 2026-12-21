@@ -14,6 +14,7 @@ const workspace: WorkspaceCard = {
   logoColor: 'peach',
   roleName: 'Editor',
   liveAutomations: 12,
+  paused: false,
 };
 
 describe('WorkspaceRow', () => {
@@ -33,6 +34,42 @@ describe('WorkspaceRow', () => {
     expect(link).toHaveTextContent('Studio Collective');
     expect(link).toHaveTextContent('12 live automations');
     expect(link).toHaveTextContent('Editor');
+  });
+
+  // #77: a paused team is tagged in the list, so opening it is no surprise.
+  it('tags a paused team "Paused" on a pill — and no other team', async () => {
+    const { unmount } = renderWithProviders(
+      <ul>
+        <WorkspaceRow
+          workspace={workspace}
+          index={0}
+          isActive={false}
+          defaultChoice={null}
+        />
+      </ul>,
+    );
+    await screen.findByTestId('organization-picker-option-studio');
+    expect(
+      screen.queryByTestId('organization-picker-paused-studio'),
+    ).not.toBeInTheDocument();
+    unmount();
+
+    renderWithProviders(
+      <ul>
+        <WorkspaceRow
+          workspace={{ ...workspace, paused: true }}
+          index={0}
+          isActive={false}
+          defaultChoice={null}
+        />
+      </ul>,
+    );
+    const pill = await screen.findByTestId('organization-picker-paused-studio');
+    expect(pill).toHaveTextContent('Paused');
+    expect(pill).toHaveAttribute('data-slot', 'pill');
+    expect(screen.getByTestId('organization-picker-option-studio')).toContainElement(
+      pill,
+    );
   });
 
   it('says one live automation in the singular', async () => {

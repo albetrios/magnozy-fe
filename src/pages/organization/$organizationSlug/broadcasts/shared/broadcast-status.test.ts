@@ -5,6 +5,7 @@ import {
   audienceOf,
   hasReport,
   isEditable,
+  isLive,
   isWholeAudience,
   stickerToneOf,
   tagsOfTree,
@@ -60,5 +61,26 @@ describe('broadcast-status', () => {
         updated_at: '2026-12-01T10:00:00.000Z',
       }),
     ).toBe(3);
+  });
+});
+
+describe('isLive', () => {
+  const now = new Date('2026-12-21T12:00:00.000Z');
+  const at = (offsetSeconds: number) =>
+    new Date(now.getTime() + offsetSeconds * 1000).toISOString();
+
+  it.each([
+    ['draft', null, false],
+    ['scheduled', at(59), true],
+    ['scheduled', at(60), true],
+    ['scheduled', at(61), false],
+    ['scheduled', at(-30), true],
+    ['scheduled', null, false],
+    ['sending', null, true],
+    ['waiting_for_chats', null, true],
+    ['done', null, false],
+    ['cancelled', at(-30), false],
+  ] as const)('%s scheduled at %s → %s', (status, scheduledAt, live) => {
+    expect(isLive({ status, scheduled_at: scheduledAt }, now)).toBe(live);
   });
 });

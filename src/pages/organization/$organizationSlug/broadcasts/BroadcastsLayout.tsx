@@ -2,14 +2,16 @@ import { Outlet, useParams, useRouter } from '@tanstack/react-router';
 import { useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
+import { cn } from '@/lib/utils.ts';
 import { atHandle } from '@/shared/api/channel-accounts-contracts.ts';
+import { TONE_CLASSES } from '@/shared/app/app-tones.ts';
 import { EmptyState } from '@/shared/components/EmptyState/index.ts';
 import { LoadMoreRow } from '@/shared/components/LoadMoreRow/index.ts';
 import { RetryError } from '@/shared/components/RetryError/index.ts';
 import { SkeletonRows } from '@/shared/components/SkeletonRows/index.ts';
 import { useCan } from '@/shared/hooks/useCan/index.ts';
 import { useChannelAccounts } from '@/shared/hooks/useChannelAccounts/index.ts';
-import { InstagramGlyph } from '@/shared/icons/index.ts';
+import { InstagramGlyph, Pause } from '@/shared/icons/index.ts';
 
 import {
   BROADCASTS_KEYS,
@@ -32,6 +34,7 @@ import {
 import { useDuplicateBroadcast } from './shared/hooks/useBroadcastEditor/index.ts';
 import {
   useBroadcastList,
+  useBroadcastsLive,
   useBroadcastTotals,
   useCancelBroadcast,
   useDeleteBroadcast,
@@ -73,9 +76,11 @@ export function BroadcastsLayout() {
   const account = useChannelAccounts();
   const accountId = account.current?.id ?? null;
   const query = useMemo(() => listQueryOf(search), [search]);
-  const list = useBroadcastList(accountId, query);
-  const totals = useBroadcastTotals(accountId);
-  const statusCounts = useStatusCounts(accountId);
+  // A paused account holds its sends, so nothing on the way settles: no polling until resumed.
+  const live = useBroadcastsLive(accountId, account.current?.isPaused ?? false);
+  const list = useBroadcastList(accountId, query, live);
+  const totals = useBroadcastTotals(accountId, live);
+  const statusCounts = useStatusCounts(accountId, live);
   const segments = useSegments(accountId).data ?? [];
   const cancel = useCancelBroadcast();
   const remove = useDeleteBroadcast();
@@ -172,6 +177,27 @@ export function BroadcastsLayout() {
           handle={atHandle(account.current)}
           canWrite={canWrite}
         />
+        {/* A paused account sends nothing (D9): say so before anyone schedules or sends. */}
+        {account.current?.isPaused ? (
+          <p
+            data-testid={BROADCASTS_TEST_IDS.paused}
+            className={cn(
+              'text-caption mt-2 flex items-center gap-2 rounded-xl px-3 py-2',
+              TONE_CLASSES.blush.surface,
+            )}
+          >
+            <Pause aria-hidden className="size-4 flex-none" />
+            {/* Only a writer can resume it, so only a writer is told how (D9). */}
+            {t(
+              canWrite
+                ? BROADCASTS_KEYS.paused.notice
+                : BROADCASTS_KEYS.paused.noticeViewer,
+              {
+                handle: atHandle(account.current),
+              },
+            )}
+          </p>
+        ) : null}
         <BroadcastsToolbar
           search={search}
           onChange={setSearch}
@@ -184,7 +210,8 @@ export function BroadcastsLayout() {
       </div>
       <Outlet />
       <BroadcastConfirms
-        cancelling={cancelling}
+        // The row as the list now has it: a scheduled one may start sending while it is open.
+        cancelling={list.rows.find((row) => row.id === cancelling?.id) ?? cancelling}
         onCancellingChange={setCancelling}
         onCancel={(broadcast) => cancel.mutateAsync(broadcast)}
         deleting={deleting}

@@ -6,6 +6,7 @@ import {
   isClientRefusal,
   isHttpError,
   isNotFound,
+  isRecordChanged,
   isUnauthorized,
 } from './HttpError.ts';
 
@@ -82,5 +83,17 @@ describe('apiErrorReasonOf', () => {
   it('is undefined without a reason or for a non-HTTP error', () => {
     expect(apiErrorReasonOf(new HttpError('x', 500, '/u', 'GET', {}))).toBeUndefined();
     expect(apiErrorReasonOf(new Error('x'))).toBeUndefined();
+  });
+});
+
+describe('isRecordChanged', () => {
+  const refused = (status: number, reason: string) =>
+    new HttpError('Conflict', status, '/app/x', 'PATCH', { error: { reason } });
+
+  it('spots a record_changed conflict, and only that reason', () => {
+    expect(isRecordChanged(refused(409, 'record_changed'))).toBe(true);
+    expect(isRecordChanged(refused(409, 'name_taken'))).toBe(false);
+    expect(isRecordChanged(refused(400, 'record_changed'))).toBe(false);
+    expect(isRecordChanged(new Error('x'))).toBe(false);
   });
 });

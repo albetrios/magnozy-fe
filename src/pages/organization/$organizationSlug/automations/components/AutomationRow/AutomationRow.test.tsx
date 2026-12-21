@@ -139,9 +139,14 @@ describe('AutomationRow', () => {
         {...on}
       />,
     );
-    expect(
-      await screen.findByTestId(`automations-row-picture-${row.id}`),
-    ).toHaveAttribute('src', 'https://cdn.example/p.jpg');
+    const picture = await screen.findByTestId(`automations-row-picture-${row.id}`);
+    expect(picture).toHaveAttribute('src', 'https://cdn.example/p.jpg');
+    // A reel sits whole in a square, fit and centred — never a tall box, never cropped.
+    expect(picture).toHaveClass('object-contain');
+    expect(picture.closest('[data-slot="post-frame"]')).toHaveClass(
+      'aspect-square',
+      'size-11',
+    );
     const play = screen.getByTestId(`automations-row-player-${row.id}`);
     expect(play).toHaveAccessibleName('Play the video');
     fireEvent.click(play);

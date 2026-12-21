@@ -253,6 +253,7 @@ greeting block the React slot renders into it. Gone once the splash exits.
 | `organization-picker-option-<slug>`                            | Picker card per organization                                  | `pages/organization/OrganizationPickerPage.tsx`                    |
 | `organization-picker-create`                                   | Picker create-organization button                             | `pages/organization/OrganizationPickerPage.tsx`                    |
 | `organization-picker-default-<slug>`                           | The star that makes a workspace open at sign-in               | `pages/organization/OrganizationPickerPage.tsx`                    |
+| `organization-picker-paused-<slug>`                            | "Paused" on a paused team's row (#77)                         | `pages/workspaces/components/WorkspaceRow/`                        |
 | `organization-picker-default-badge-<slug>`                     | "Default" on the workspace that opens at sign-in              | `pages/organization/OrganizationPickerPage.tsx`                    |
 | `organization-picker-default-hint`                             | The hint under the list about the star                        | `pages/organization/OrganizationPickerPage.tsx`                    |
 | `organization-picker-invitations`                              | Picker's pending-invitations section (D84)                    | `pages/organization/components/InvitationList/`                    |

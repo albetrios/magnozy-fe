@@ -14,4 +14,10 @@ describe('audience tags', () => {
     expect(normalizeTag('sale ,, 2026')).toBe('sale 2026');
     expect(normalizeTag('sale 2026')).toBe(normalizeTag('sale  2026'));
   });
+
+  it('squeezes every run of inner spaces to one', () => {
+    expect(normalizeTag('Sale,  2026')).toBe('sale 2026');
+    expect(normalizeTag('Sale  2026')).toBe('sale 2026');
+    expect(normalizeTag('Sale\t\u00A02026')).toBe('sale 2026');
+  });
 });

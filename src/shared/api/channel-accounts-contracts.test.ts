@@ -21,7 +21,25 @@ describe('channel account contract', () => {
       status: 'error',
       connectionId: 'chc_1',
       pictureUrl: 'https://cdn.example/p.jpg',
+      isPaused: false,
     });
+  });
+
+  it('carries a pause, and reads a row without one as not paused', () => {
+    const base = {
+      id: 'cha_1',
+      display_name: 'nora.studio',
+      connection_status: 'connected',
+      channel_connection_id: 'chc_1',
+      profile_picture_url: null,
+    };
+    expect(
+      toChannelAccount(channelAccountWire.parse({ ...base, is_paused: true })).isPaused,
+    ).toBe(true);
+    expect(
+      toChannelAccount(channelAccountWire.parse({ ...base, is_paused: false })).isPaused,
+    ).toBe(false);
+    expect(toChannelAccount(channelAccountWire.parse(base)).isPaused).toBe(false);
   });
 
   it('drops the at sign magnozy-be stores in the display name', () => {

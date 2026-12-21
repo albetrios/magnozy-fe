@@ -19,6 +19,7 @@ export const channelAccountWire = wireSchema<ApiChannelAccount>()(
     connection_status: z.enum(['connected', 'error', 'revoked']),
     channel_connection_id: z.string(),
     profile_picture_url: z.string().nullable(),
+    is_paused: z.boolean().optional(),
   }),
 );
 
@@ -30,6 +31,8 @@ export interface ChannelAccount {
   status: 'connected' | 'error' | 'revoked';
   connectionId: string;
   pictureUrl: string | null;
+  /** Paused in Settings: nothing sends from it (broadcasts included) until it is resumed. */
+  isPaused: boolean;
 }
 
 /** Maps a channel account row from magnozy-be to the UI shape, stripping the leading `@` from the handle. */
@@ -44,6 +47,7 @@ export function toChannelAccount(
     status: row.connection_status,
     connectionId: row.channel_connection_id,
     pictureUrl: row.profile_picture_url,
+    isPaused: row.is_paused ?? false,
   };
 }
 

@@ -12,9 +12,33 @@ const KIND_ICON = {
   story: ImageIcon,
 } as const;
 
+/** A quiet neutral tile with the kind's icon — for a post Meta gives no picture for. */
+export function MediaPictureFallback({
+  media,
+  className,
+  iconClassName,
+}: {
+  media: PickableMedia | null;
+  className?: string;
+  iconClassName?: string;
+}) {
+  const Icon = media ? KIND_ICON[media.kind] : ImageIcon;
+  return (
+    <span
+      aria-hidden
+      className={cn(
+        'bg-muted text-muted-foreground flex items-center justify-center',
+        className,
+      )}
+    >
+      <Icon className={cn('size-4', iconClassName)} />
+    </span>
+  );
+}
+
 /**
- * A post's real picture (its thumbnail), or a quiet neutral tile with the kind's icon when
- * Meta gives none or the picture fails to load — never a colour gradient.
+ * A post's real picture (its thumbnail), or {@link MediaPictureFallback} when Meta gives none
+ * or the picture fails to load — never a colour gradient.
  */
 export function MediaPicture({
   media,
@@ -26,7 +50,6 @@ export function MediaPicture({
   iconClassName?: string;
 }) {
   const [failed, setFailed] = useState(false);
-  const Icon = media ? KIND_ICON[media.kind] : ImageIcon;
   if (media?.picture && !failed) {
     return (
       <img
@@ -41,14 +64,10 @@ export function MediaPicture({
     );
   }
   return (
-    <span
-      aria-hidden
-      className={cn(
-        'bg-muted text-muted-foreground flex items-center justify-center',
-        className,
-      )}
-    >
-      <Icon className={cn('size-4', iconClassName)} />
-    </span>
+    <MediaPictureFallback
+      media={media}
+      className={className}
+      iconClassName={iconClassName}
+    />
   );
 }
