@@ -62,6 +62,7 @@ import {
   useCreateProperty,
   useExportContacts,
 } from './shared/hooks/useAudience/index.ts';
+import { useAudienceAccountSwitch } from './shared/hooks/useAudienceAccountSwitch/index.ts';
 import { AudienceActionsProvider } from './shared/hooks/useAudienceActions/index.ts';
 import { useAudienceSearch } from './shared/hooks/useAudienceSearch/index.ts';
 import { useAudienceSegments } from './shared/hooks/useAudienceSegments/index.ts';
@@ -210,20 +211,6 @@ export function AudienceLayout() {
   const [savingSegment, setSavingSegment] = useState(false);
   const [tagging, setTagging] = useState<readonly Contact[] | null>(null);
   const [deleting, setDeleting] = useState<readonly Contact[] | null>(null);
-  // Another Instagram account starts unfiltered (#54): adjust the state while
-  // rendering (no effect chain, the subtree stays mounted) — the rules go, the
-  // "last N days" clock restarts, the filter, an unsaved segment and the tag
-  // and delete dialogs close.
-  const [seenAccountId, setSeenAccountId] = useState(accountId);
-  if (accountId !== seenAccountId) {
-    setSeenAccountId(accountId);
-    applyRules([]);
-    setFilterOpen(false);
-    setEditing(null);
-    setSavingSegment(false);
-    setTagging(null);
-    setDeleting(null);
-  }
 
   const query = useMemo(
     () => contactListQuery(search, rules, anchor),
@@ -260,6 +247,20 @@ export function AudienceLayout() {
   );
   const filtered = rules.length > 0 || search.q !== '' || search.tag !== '';
   const phoneSelect = usePhoneSelection(rows);
+  // Another Instagram account starts unfiltered (#54): no rule, search, tag or page of
+  // the last one, the "last N days" clock restarted, nothing picked, no dialog open.
+  useAudienceAccountSwitch({
+    accountId,
+    onSwitch: () => {
+      applyRules([]);
+      setFilterOpen(false);
+      setEditing(null);
+      setSavingSegment(false);
+      setTagging(null);
+      setDeleting(null);
+      phoneSelect.close();
+    },
+  });
 
   const openContact = (contact: Contact) => {
     if (phoneSelect.active) {
@@ -287,6 +288,8 @@ export function AudienceLayout() {
     if (status) return status;
     return (
       <AudienceTable
+        // One table per account: its selection never carries another account's contacts.
+        key={accountId}
         contacts={rows}
         properties={properties}
         tagTones={tagTones}
@@ -405,6 +408,7 @@ export function AudienceLayout() {
         <PhoneSelectHeader
           label={list.isPending ? null : (countLabel ?? null)}
           selection={phoneSelect}
+          selectable={[canWrite, canDelete, canExport].some(Boolean)}
         />
         <PhoneSelectProvider value={phoneSelect}>
           <div className="flex min-h-0 flex-1 flex-col">{renderBody()}</div>

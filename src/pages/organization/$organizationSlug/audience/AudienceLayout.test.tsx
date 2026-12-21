@@ -21,6 +21,10 @@ const { listChannelAccounts, notifyInfo, startContactExport } = vi.hoisted(() =>
 }));
 
 vi.mock('@/shared/api/channel-accounts-api.ts', () => ({ listChannelAccounts }));
+// Desktop: the table's own row selection shows (phones use Select mode instead).
+vi.mock('@/shared/hooks/useViewportTier/index.ts', () => ({
+  useViewportTier: () => 'desktop',
+}));
 vi.mock('@/shared/notify/index.ts', async (importOriginal) => {
   const actual = await importOriginal<typeof Notify>();
   return { ...actual, notify: { ...actual.notify, info: notifyInfo } };
@@ -98,14 +102,15 @@ describe('AudienceLayout', () => {
     expect(notifyInfo).not.toHaveBeenCalled();
   });
 
-  it('starts another account with no filters (#54)', async () => {
+  it('starts another account with no filters, search, tag, page or picks (#54)', async () => {
     const account = { status: 'connected', pictureUrl: null };
     listChannelAccounts.mockResolvedValue([
       { ...account, id: 'cha_1', handle: 'Sunny Studio', connectionId: 'chc_1' },
       { ...account, id: 'cha_2', handle: 'Moon Studio', connectionId: 'chc_2' },
     ]);
     useChannelAccountStore.setState({ accountIdByOrganization: { org_1: 'cha_1' } });
-    renderWithProviders(<AudienceLayout />);
+    // A shared link: the first account keeps its search and tag.
+    renderWithProviders(<AudienceLayout />, { initialEntries: ['/?q=sunny&tag=vip'] });
     await screen.findByText('@sunny');
     fireEvent.click(screen.getByTestId('audience-filter'));
     fireEvent.click(await screen.findByTestId('audience-rule-email'));
@@ -113,22 +118,39 @@ describe('AudienceLayout', () => {
     await vi.waitFor(() =>
       expect(vi.mocked(listContacts)).toHaveBeenLastCalledWith(
         'cha_1',
-        expect.objectContaining({ has_email: 'true' }),
+        expect.objectContaining({ q: 'sunny', has_email: 'true' }),
         undefined,
       ),
     );
+    // A row picked in the table and a card picked in Select mode.
+    fireEvent.click(screen.getByTestId('audience-table-select-row'));
+    expect(await screen.findByTestId('audience-table-bulk-bar')).toBeInTheDocument();
+    fireEvent.click(screen.getByTestId('audience-select-toggle'));
+    expect(await screen.findByTestId('audience-select-bar')).toBeInTheDocument();
 
     act(() => useChannelAccountStore.getState().selectAccount('org_1', 'cha_2'));
 
     await vi.waitFor(() =>
       expect(vi.mocked(listContacts)).toHaveBeenLastCalledWith(
         'cha_2',
-        // The order alone: no rule, no `conditions`.
+        // The order alone: no search, no tag, no rule, no `conditions`.
         { order: 'desc', sort: 'last_message_received_at' },
         undefined,
       ),
     );
     expect(screen.queryByTestId('audience-rule-email-chip')).not.toBeInTheDocument();
     expect(screen.queryByTestId('audience-rule-email')).not.toBeInTheDocument();
+    expect(screen.getByTestId('audience-search')).toHaveValue('');
+    // Nothing of the last account's contacts stays picked for a bulk action.
+    expect(screen.queryByTestId('audience-table-bulk-bar')).not.toBeInTheDocument();
+    expect(screen.queryByTestId('audience-select-bar')).not.toBeInTheDocument();
+  });
+
+  it('gives a Viewer no checkboxes and no Select toggle (#53)', async () => {
+    useOrganizationStore.setState({ permissions: ['contact:read'] });
+    renderWithProviders(<AudienceLayout />);
+    await screen.findByText('@sunny');
+    expect(screen.queryByTestId('audience-table-select-row')).not.toBeInTheDocument();
+    expect(screen.queryByTestId('audience-select-toggle')).not.toBeInTheDocument();
   });
 });

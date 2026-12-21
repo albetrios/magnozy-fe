@@ -13,7 +13,10 @@ vi.mock('@/shared/hooks/useViewportTier/index.ts', () => ({
   useViewportTier: () => 'desktop',
 }));
 
-function renderTable(onOpen = vi.fn(), { canExport = true } = {}) {
+function renderTable(
+  onOpen = vi.fn(),
+  { canWrite = true, canDelete = true, canExport = true } = {},
+) {
   renderWithProviders(
     <AudienceTable
       contacts={[contactFixture()]}
@@ -21,8 +24,8 @@ function renderTable(onOpen = vi.fn(), { canExport = true } = {}) {
       tagTones={new Map()}
       visibility={defaultVisibility()}
       activeId={undefined}
-      canWrite
-      canDelete
+      canWrite={canWrite}
+      canDelete={canDelete}
       canExport={canExport}
       onOpen={onOpen}
       onBulkTag={vi.fn()}
@@ -77,5 +80,18 @@ describe('AudienceTable', () => {
     await screen.findByText('@sunny');
     await user.click(screen.getByTestId('audience-table-select-row'));
     expect(await screen.findByTestId('audience-table-bulk-export')).toBeInTheDocument();
+  });
+
+  it('offers no selection to a member with no bulk action (a Viewer)', async () => {
+    renderTable(vi.fn(), { canWrite: false, canDelete: false, canExport: false });
+    await screen.findByText('@sunny');
+    expect(screen.queryByTestId('audience-table-select-row')).not.toBeInTheDocument();
+    expect(screen.queryByRole('checkbox')).not.toBeInTheDocument();
+  });
+
+  it('offers the selection for one allowed bulk action (Export alone)', async () => {
+    renderTable(vi.fn(), { canWrite: false, canDelete: false, canExport: true });
+    await screen.findByText('@sunny');
+    expect(screen.getByTestId('audience-table-select-row')).toBeInTheDocument();
   });
 });

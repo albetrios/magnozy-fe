@@ -28,7 +28,7 @@ describe('PhoneSelect', () => {
     const { result } = renderHook(() => usePhoneSelection(ROWS));
     const onTag = vi.fn();
     const { rerender } = renderWithProviders(
-      <PhoneSelectHeader label="2 people" selection={result.current} />,
+      <PhoneSelectHeader label="2 people" selection={result.current} selectable />,
     );
     fireEvent.click(await screen.findByTestId('audience-select-toggle'));
     expect(result.current.active).toBe(true);
@@ -71,5 +71,18 @@ describe('PhoneSelect', () => {
     expect(bar).toHaveTextContent('Tag');
     expect(screen.queryByRole('button', { name: /Export/ })).not.toBeInTheDocument();
     expect(screen.getByRole('button', { name: /Delete/ })).toBeInTheDocument();
+  });
+
+  it('shows no Select toggle to a member with no bar action (a Viewer)', async () => {
+    const { result } = renderHook(() => usePhoneSelection(ROWS));
+    renderWithProviders(
+      <PhoneSelectHeader
+        label="2 people"
+        selection={result.current}
+        selectable={false}
+      />,
+    );
+    expect(await screen.findByText('2 people')).toBeInTheDocument();
+    expect(screen.queryByTestId('audience-select-toggle')).not.toBeInTheDocument();
   });
 });
