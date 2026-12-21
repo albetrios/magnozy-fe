@@ -1,7 +1,8 @@
+import { billingQueryKeys } from '@/shared/api/billing-query-keys.ts';
 import { useAppQuery } from '@/shared/hooks/useAppQuery/index.ts';
 import { useChannelAccounts } from '@/shared/hooks/useChannelAccounts/index.ts';
+import { useOrganizationStore } from '@/shared/store/useOrganizationStore/index.ts';
 
-import { automationKeys } from '../../../../shared/automation-api.ts';
 import { listPlanLockedFeatures } from '../../edit.api.ts';
 import type { PlanLockableFeature } from '../../edit.contracts.ts';
 
@@ -10,6 +11,19 @@ const NO_LOCKS: ReadonlySet<PlanLockableFeature> = new Set();
 
 /** How long one answer stands: a plan changes rarely, and go-live checks again anyway. */
 const PLAN_LOCKS_STALE_MS = 60_000;
+
+/**
+ * The query key, under the workspace's billing key as `settingsEntitlementsKey` is: a plan
+ * change invalidates `billingQueryKeys.all`, so "Upgrade in Billing" unlocks the builder
+ * without a reload (it stays mounted under the Settings modal).
+ */
+export function planLocksKey(organizationId: string | null, channelAccountId: string) {
+  return [
+    ...billingQueryKeys.org(organizationId),
+    'channel-account-capabilities',
+    channelAccountId,
+  ] as const;
+}
 
 /** The locked parts as a set (a stable `select`, so it runs only when the answer changes). */
 function toLockSet(locked: PlanLockableFeature[]): ReadonlySet<PlanLockableFeature> {
@@ -24,9 +38,10 @@ function toLockSet(locked: PlanLockableFeature[]): ReadonlySet<PlanLockableFeatu
  * before and magnozy-be still refuses at go-live, in words.
  */
 export function usePlanLocks(): ReadonlySet<PlanLockableFeature> {
+  const organizationId = useOrganizationStore((state) => state.organizationId);
   const accountId = useChannelAccounts().current?.id ?? null;
   const query = useAppQuery({
-    queryKey: automationKeys.capabilities(accountId ?? ''),
+    queryKey: planLocksKey(organizationId, accountId ?? ''),
     queryFn: () => listPlanLockedFeatures(accountId ?? ''),
     enabled: accountId !== null,
     staleTime: PLAN_LOCKS_STALE_MS,

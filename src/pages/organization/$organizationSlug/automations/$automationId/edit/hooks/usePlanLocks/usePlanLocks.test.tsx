@@ -1,9 +1,11 @@
-import { screen, waitFor } from '@testing-library/react';
-import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { act, screen, waitFor } from '@testing-library/react';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
+import { billingQueryKeys } from '@/shared/api/billing-query-keys.ts';
+import { useOrganizationStore } from '@/shared/store/useOrganizationStore/index.ts';
 import { renderWithProviders } from '@/tests/utils/renderWithProviders.tsx';
 
-import { usePlanLocks } from './usePlanLocks.ts';
+import { planLocksKey, usePlanLocks } from './usePlanLocks.ts';
 
 const { account, listPlanLockedFeatures } = vi.hoisted(() => ({
   account: { current: { id: 'cha_1' } as { id: string } | null },
@@ -25,6 +27,29 @@ describe('usePlanLocks (#39)', () => {
   beforeEach(() => {
     account.current = { id: 'cha_1' };
     listPlanLockedFeatures.mockReset();
+    useOrganizationStore.setState({ organizationId: 'org_1' });
+  });
+
+  afterEach(() => {
+    useOrganizationStore.setState({ organizationId: null });
+  });
+
+  it("is keyed under the workspace's billing key", () => {
+    expect(planLocksKey('org_1', 'cha_1').slice(0, 3)).toEqual(
+      billingQueryKeys.org('org_1'),
+    );
+  });
+
+  it('reads the lock again when billing changes — an upgrade unlocks without a reload', async () => {
+    listPlanLockedFeatures.mockResolvedValue(['email_ask']);
+    const { queryClient } = renderWithProviders(<Probe />);
+    expect(await screen.findByText('email_ask')).toBeInTheDocument();
+    listPlanLockedFeatures.mockResolvedValue([]);
+    await act(async () => {
+      await queryClient.invalidateQueries({ queryKey: billingQueryKeys.all });
+    });
+    expect(await screen.findByText('none')).toBeInTheDocument();
+    expect(listPlanLockedFeatures).toHaveBeenCalledTimes(2);
   });
 
   it("locks the parts the account's plan lacks", async () => {
