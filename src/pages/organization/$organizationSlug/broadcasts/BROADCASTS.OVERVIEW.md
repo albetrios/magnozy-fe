@@ -9,9 +9,9 @@ sticker, the name, the status chip, the reach, the audience and timing line,
 the live progress while sending and the three numbers once sent. Status and
 search live in the URL (`status`, `q`). Sending and Sent cards open the
 report. The list, the hero and the status counts read again every 5 seconds
-while a broadcast is live (`isLive`: sending, waiting for chats, or scheduled
-to start within the minute), so a finished send or a started schedule shows
-without a reload. Sent and Cancelled cards also offer Duplicate (a new draft,
+while a broadcast is live (`useBroadcastsLive` over the broadcasts on their
+way, `isLive`: sending, waiting for chats, or scheduled to start within the
+minute), so a finished send or a started schedule shows without a reload. Sent and Cancelled cards also offer Duplicate (a new draft,
 `POST …/broadcasts/{broadcast_id}/duplicate`).
 
 Statuses come from magnozy-be (`draft`, `scheduled`, `sending`,

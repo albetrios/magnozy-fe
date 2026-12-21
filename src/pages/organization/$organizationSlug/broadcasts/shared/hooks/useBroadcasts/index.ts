@@ -1,9 +1,9 @@
 export {
   BROADCAST_POLL_MS,
-  isLive,
   useBroadcast,
   useBroadcastList,
   useBroadcastRecipients,
+  useBroadcastsLive,
   useBroadcastTotals,
   useCancelBroadcast,
   useContactTags,

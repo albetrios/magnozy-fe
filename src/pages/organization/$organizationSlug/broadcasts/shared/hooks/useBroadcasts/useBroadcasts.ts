@@ -1,5 +1,5 @@
 import { useQueries } from '@tanstack/react-query';
-import { useMemo, useState } from 'react';
+import { useMemo } from 'react';
 
 import i18n from '@/lib/i18n/i18n.ts';
 import { isHttpError } from '@/shared/errors/HttpError.ts';
@@ -12,7 +12,7 @@ import { useOrganizationId } from '@/shared/store/useOrganizationStore/index.ts'
 
 import { BROADCASTS_KEYS, BROADCASTS_NS } from '../../../broadcasts.constants.ts';
 import { BROADCAST_FILTERS, type BroadcastFilter } from '../../../broadcasts.search.ts';
-import { FILTER_STATUSES, ON_THE_WAY_STATUSES } from '../../broadcast-status.ts';
+import { FILTER_STATUSES, isLive, ON_THE_WAY_STATUSES } from '../../broadcast-status.ts';
 import * as api from '../../broadcasts-api.ts';
 import type { Broadcast } from '../../broadcasts-contracts.ts';
 import { broadcastsQueryKeys } from '../../broadcasts-query-keys.ts';
@@ -23,92 +23,72 @@ const t = (key: string, options?: Record<string, unknown>) =>
 /** How often a list or report with a broadcast on its way reads again. */
 export const BROADCAST_POLL_MS = 5000;
 
-/** How soon a scheduled broadcast is due for it to count as live: within the minute. */
-const DUE_SOON_MS = 60_000;
-
-/**
- * Whether a broadcast is live at `now`: going out (`sending`), waiting for chats to open
- * (`waiting_for_chats`), or `scheduled` to start within the minute. The broadcasts page
- * reads again while one is, so a send that finishes or a schedule that starts shows
- * without a reload.
- */
-export function isLive(
-  row: Pick<Broadcast, 'status' | 'scheduled_at'>,
-  now: Date,
-): boolean {
-  if (row.status === 'sending' || row.status === 'waiting_for_chats') return true;
-  if (row.status !== 'scheduled' || row.scheduled_at === null) return false;
-  return Date.parse(row.scheduled_at) <= now.getTime() + DUE_SOON_MS;
-}
-
-/** Whether any of the rows is live at `now` (see {@link isLive}). */
-function anyLive(rows: readonly Broadcast[], now: Date): boolean {
-  return rows.some((row) => isLive(row, now));
-}
-
-/** What the hero reads: every broadcast on its way, and the sent ones. */
-const HERO_QUERY: Record<string, string> = {
-  status: [...ON_THE_WAY_STATUSES, 'done'].join(','),
+/** What the live check reads: the broadcasts on their way, and only those. */
+const ON_THE_WAY_QUERY: Record<string, string> = {
+  status: ON_THE_WAY_STATUSES.join(','),
 };
 
+/** Whether any of the rows is live at `now` (see {@link isLive}). */
+function anyLive(rows: readonly Broadcast[] | undefined, now: Date): boolean {
+  return (rows ?? []).some((row) => isLive(row, now));
+}
+
 /**
- * The hero's read (up to 100 rows). It holds every broadcast on its way whatever the list
- * filters, so the list and the status counts read it too, to tell whether one is live;
- * `poll` makes this read itself poll.
+ * Whether one of the account's broadcasts is live ({@link isLive}) at the clock `useNow`
+ * keeps. The list, the hero and the status counts poll while it is, whatever the list
+ * filters, so a send that finishes or a schedule that starts shows without a reload.
+ *
+ * @remarks
+ * It reads the broadcasts on their way only, so sent ones never crowd out a long-scheduled
+ * one. That read holds up to 100, newest first: past 100 on their way at once, the older
+ * ones go unseen. It polls itself while one is live, so it sees the last one settle.
  */
-function useHeroRead(accountId: string | null, poll: boolean) {
+export function useBroadcastsLive(accountId: string | null): boolean {
   const organizationId = useOrganizationId();
-  return useAppQuery({
+  const now = useNow();
+  const onTheWay = useAppQuery({
     queryKey: [
-      ...broadcastsQueryKeys.list(organizationId, accountId, HERO_QUERY),
-      'totals',
+      ...broadcastsQueryKeys.list(organizationId, accountId, ON_THE_WAY_QUERY),
+      'live',
     ],
-    queryFn: () => api.listBroadcasts(accountId ?? '', HERO_QUERY, undefined, 100),
+    queryFn: () => api.listBroadcasts(accountId ?? '', ON_THE_WAY_QUERY, undefined, 100),
     enabled: organizationId !== null && accountId !== null,
     notifyOnError: false,
-    refetchInterval: poll ? BROADCAST_POLL_MS : false,
+    refetchInterval: (query) =>
+      anyLive(query.state.data?.rows, now) ? BROADCAST_POLL_MS : false,
   });
+  return anyLive(onTheWay.data?.rows, now);
 }
 
-/** Whether a broadcast the hero reads is live at `now`. */
-function useHeroLive(accountId: string | null, now: Date): boolean {
-  return anyLive(useHeroRead(accountId, false).data?.rows ?? [], now);
-}
-
-/** One account's broadcasts, filtered by status and name; polls while one is live. */
+/**
+ * One account's broadcasts, filtered by status and name; polls while a broadcast is
+ * `live` ({@link useBroadcastsLive}).
+ */
 export function useBroadcastList(
   accountId: string | null,
   query: Record<string, string>,
+  live: boolean,
 ) {
   const organizationId = useOrganizationId();
-  const now = useNow();
-  const heroLive = useHeroLive(accountId, now);
-  // Polling follows the loaded rows: on while any of them is live — the list's own, or the
-  // hero's, which hold every broadcast on its way whatever the list filters — so the
-  // progress bars fill and a finished send settles; off once none is. Adjusted while rendering.
-  const [polling, setPolling] = useState(false);
-  const list = useCursorList<Broadcast, api.BroadcastPage>({
+  return useCursorList<Broadcast, api.BroadcastPage>({
     queryKey: broadcastsQueryKeys.list(organizationId, accountId, query),
     queryFn: (after) => api.listBroadcasts(accountId ?? '', query, after),
     enabled: organizationId !== null && accountId !== null,
     notifyOnError: false,
-    ...(polling ? { refetchInterval: BROADCAST_POLL_MS } : {}),
+    ...(live ? { refetchInterval: BROADCAST_POLL_MS } : {}),
   });
-  const live = heroLive || anyLive(list.rows, now);
-  if (live !== polling) setPolling(live);
-  return list;
 }
 
 /**
  * How many broadcasts each status holds — magnozy-be's estimated total of a
  * one-row page per status (the status menu's count pills). `null` until read.
- * Polls while a broadcast is live.
+ * Polls while a broadcast is `live` ({@link useBroadcastsLive}).
  */
 export function useStatusCounts(
   accountId: string | null,
+  live: boolean,
 ): Record<BroadcastFilter, number | null> {
   const organizationId = useOrganizationId();
-  const live = useHeroLive(accountId, useNow());
   const results = useQueries({
     queries: BROADCAST_FILTERS.map((status) => {
       const query: Record<string, string> =
@@ -135,14 +115,24 @@ export function useStatusCounts(
 
 /**
  * The hero's numbers: broadcasts on their way, and people reached so far. Polls while
- * a broadcast is live.
+ * a broadcast is `live` ({@link useBroadcastsLive}).
  */
-export function useBroadcastTotals(accountId: string | null): {
+export function useBroadcastTotals(
+  accountId: string | null,
+  live: boolean,
+): {
   onTheWay: number;
   reached: number;
 } {
-  const live = useHeroLive(accountId, useNow());
-  const totals = useHeroRead(accountId, live);
+  const organizationId = useOrganizationId();
+  const query = { status: [...ON_THE_WAY_STATUSES, 'done'].join(',') };
+  const totals = useAppQuery({
+    queryKey: [...broadcastsQueryKeys.list(organizationId, accountId, query), 'totals'],
+    queryFn: () => api.listBroadcasts(accountId ?? '', query, undefined, 100),
+    enabled: organizationId !== null && accountId !== null,
+    notifyOnError: false,
+    refetchInterval: live ? BROADCAST_POLL_MS : false,
+  });
   return useMemo(() => {
     const rows = totals.data?.rows ?? [];
     return {

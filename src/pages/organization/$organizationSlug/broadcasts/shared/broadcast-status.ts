@@ -75,6 +75,26 @@ export function hasReport(status: BroadcastStatus): boolean {
   return status === 'sending' || status === 'done';
 }
 
+/** How soon a scheduled broadcast is due for it to count as live: within the minute. */
+const DUE_SOON_MS = 60_000;
+
+/**
+ * Whether a broadcast is live at `now`: going out (`sending`), waiting for chats to open
+ * (`waiting_for_chats`), or `scheduled` to start within the minute. The broadcasts page
+ * reads again while one is, so a send that finishes or a schedule that starts shows
+ * without a reload.
+ */
+export function isLive(
+  broadcast: Pick<Broadcast, 'status' | 'scheduled_at'>,
+  now: Date,
+): boolean {
+  if (broadcast.status === 'sending' || broadcast.status === 'waiting_for_chats') {
+    return true;
+  }
+  if (broadcast.status !== 'scheduled' || broadcast.scheduled_at === null) return false;
+  return Date.parse(broadcast.scheduled_at) <= now.getTime() + DUE_SOON_MS;
+}
+
 /**
  * Whether the editor may open a broadcast. magnozy-be edits drafts only
  * (`409 broadcast_not_draft`); a scheduled one opens too, and its Save draft
