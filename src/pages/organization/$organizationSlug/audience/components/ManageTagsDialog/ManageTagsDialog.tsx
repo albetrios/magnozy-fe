@@ -75,9 +75,9 @@ export function ManageTagsDialog({
 }) {
   const { t } = useTranslation(AUDIENCE_NS);
   const [deleting, setDeleting] = useState<ContactTag | null>(null);
-  const update = useUpdateTag(accountId);
-  const merge = useMergeTag(accountId);
-  const remove = useDeleteTag(accountId);
+  const update = useUpdateTag();
+  const merge = useMergeTag();
+  const remove = useDeleteTag();
 
   return (
     <>
@@ -111,9 +111,10 @@ export function ManageTagsDialog({
                     canWrite={canWrite}
                     actions={{
                       onRecolour: (target, color) =>
-                        update.mutate({ tag: target, color }),
-                      onRename: (target, name) => update.mutate({ tag: target, name }),
-                      onMerge: (from, into) => merge.mutate({ from, into }),
+                        update.mutate({ accountId, tag: target, color }),
+                      onRename: (target, name) =>
+                        update.mutate({ accountId, tag: target, name }),
+                      onMerge: (from, into) => merge.mutate({ accountId, from, into }),
                       onDelete: setDeleting,
                     }}
                   />
@@ -136,7 +137,7 @@ export function ManageTagsDialog({
         cancelLabel={t(AUDIENCE_KEYS.confirm.keep)}
         destructive
         onConfirm={async () => {
-          if (deleting) await remove.mutateAsync(deleting);
+          if (deleting) await remove.mutateAsync({ accountId, tag: deleting });
           setDeleting(null);
         }}
       />

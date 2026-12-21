@@ -78,8 +78,7 @@ export function useContactProperties(accountId: string | null) {
 }
 
 /** The keys every contact write refreshes: the lists, the tags, the open contacts. */
-function useContactWriteKeys(accountId: string | null) {
-  const organizationId = useOrganizationId();
+function contactWriteKeysOf(organizationId: string | null, accountId: string | null) {
   return [
     audienceQueryKeys.lists(organizationId, accountId),
     audienceQueryKeys.tags(organizationId, accountId),
@@ -87,30 +86,48 @@ function useContactWriteKeys(accountId: string | null) {
   ];
 }
 
+/** {@link contactWriteKeysOf} for the account on screen. */
+function useContactWriteKeys(accountId: string | null) {
+  return contactWriteKeysOf(useOrganizationId(), accountId);
+}
+
+/**
+ * A queued-job write's variables name the account it was started on (#55). The
+ * reads after it go to that account: TanStack hands a pending write the latest
+ * render's options, so an account taken from the hook would be the one on
+ * screen when the answer lands, and the account the job runs on never read again.
+ */
+type OnAccount<TVars> = TVars & { accountId: string | null };
+
 /** When a queued job's reads run again: 1.5, 3, 6, 12 and 24 seconds after it starts. */
 const QUEUED_JOB_REFRESH_MS = [1500, 3000, 6000, 12_000, 24_000] as const;
 
 /**
- * `refreshAfterQueuedJob(startAfterMs)`: read the contacts again a few times over
- * the next half minute (#55). magnozy-be answers a tag rename, merge, delete or
- * bulk tag before its background job has moved the contacts (there is no
- * job-status route), so the one refresh on the answer still shows "0 people" or
- * the old name. The first four rounds read the tags and the list's first page —
- * the pages after it only when that page moved ({@link pollFirstPages}) — so a
- * list scrolled K pages deep costs 2 requests a round, not K + 1 plus the Segments
- * menu's counts (one list request per rule set): five full rounds ran past
- * magnozy-be's 100 requests a minute. The last round reads every contact write
- * key: every loaded page, the counts, the open contacts. No cleanup on unmount:
- * the query client outlives the page, and a read with no one watching only marks
- * the query stale.
+ * The reads after a queued-job write, for the account it names. `readNow(accountId)`
+ * is the answer's own: every contact write key. `readAfterJob(accountId, startAfterMs)`
+ * reads the contacts again a few times over the next half minute (#55). magnozy-be
+ * answers a tag rename, merge, delete or bulk tag before its background job has
+ * moved the contacts (there is no job-status route), so the one read on the answer
+ * still shows "0 people" or the old name. The first four rounds read the tags and
+ * the list's first page — the pages after it only when that page moved
+ * ({@link pollFirstPages}) — so a list scrolled K pages deep costs 2 requests a
+ * round, not K + 1 plus the Segments menu's counts (one list request per rule
+ * set): five full rounds ran past magnozy-be's 100 requests a minute. The last
+ * round reads every contact write key: every loaded page, the counts, the open
+ * contacts. No cleanup on unmount: the query client outlives the page, and a read
+ * with no one watching only marks the query stale.
  */
-function useRefreshAfterQueuedJob(accountId: string | null) {
+function useQueuedJobReads() {
   const organizationId = useOrganizationId();
   const queryClient = useQueryClient();
-  const keys = useContactWriteKeys(accountId);
-  const listsKey = audienceQueryKeys.lists(organizationId, accountId);
-  const tagsKey = audienceQueryKeys.tags(organizationId, accountId);
-  return (startAfterMs = 0) => {
+  const readNow = (accountId: string | null) => {
+    for (const queryKey of contactWriteKeysOf(organizationId, accountId)) {
+      void queryClient.invalidateQueries({ queryKey });
+    }
+  };
+  const readAfterJob = (accountId: string | null, startAfterMs = 0) => {
+    const listsKey = audienceQueryKeys.lists(organizationId, accountId);
+    const tagsKey = audienceQueryKeys.tags(organizationId, accountId);
     QUEUED_JOB_REFRESH_MS.forEach((delay, round) => {
       const last = round === QUEUED_JOB_REFRESH_MS.length - 1;
       setTimeout(() => {
@@ -119,32 +136,32 @@ function useRefreshAfterQueuedJob(accountId: string | null) {
           pollFirstPages(queryClient, listsKey);
           return;
         }
-        for (const queryKey of keys) void queryClient.invalidateQueries({ queryKey });
+        readNow(accountId);
       }, startAfterMs + delay);
     });
   };
+  return { readNow, readAfterJob };
 }
 
 /** Add or remove one tag on the selected contacts (a queued job, read again after it). */
-export function useBulkTag(accountId: string | null) {
-  const refreshAfterQueuedJob = useRefreshAfterQueuedJob(accountId);
+export function useBulkTag() {
+  const reads = useQueuedJobReads();
   return useAppMutation({
     mutationFn: (
-      vars: {
+      vars: OnAccount<{
         action: 'add_tag' | 'remove_tag';
         tag: string;
         selection: api.ContactSelection;
-      },
+      }>,
       action,
     ) =>
       api.bulkTag(
-        accountId ?? '',
+        vars.accountId ?? '',
         vars.action,
         vars.tag,
         vars.selection,
         action.idempotencyKey,
       ),
-    invalidateKeys: useContactWriteKeys(accountId),
     successMessage: (count, vars) =>
       t(
         vars.action === 'add_tag'
@@ -155,7 +172,10 @@ export function useBulkTag(accountId: string | null) {
           tag: vars.tag,
         },
       ),
-    onSuccess: () => refreshAfterQueuedJob(),
+    onSuccess: (_count, vars) => {
+      reads.readNow(vars.accountId);
+      reads.readAfterJob(vars.accountId);
+    },
   });
 }
 
@@ -165,15 +185,17 @@ export function useBulkTag(accountId: string | null) {
  * ({@link useRestoreBulkDeletion}) at once; the toast is the caller's. The
  * reads after the job start when that grace ends ({@link BULK_DELETE_GRACE_MS}).
  */
-export function useBulkDelete(accountId: string | null) {
-  const refreshAfterQueuedJob = useRefreshAfterQueuedJob(accountId);
+export function useBulkDelete() {
+  const reads = useQueuedJobReads();
   return useAppMutation({
-    mutationFn: (selection: api.ContactSelection, action) =>
-      api.bulkDelete(accountId ?? '', selection, action.idempotencyKey),
-    invalidateKeys: useContactWriteKeys(accountId),
-    // From the end of the undo window, timed by its length (not `restore_until`
-    // against this device's clock).
-    onSuccess: () => refreshAfterQueuedJob(BULK_DELETE_GRACE_MS),
+    mutationFn: (vars: OnAccount<{ selection: api.ContactSelection }>, action) =>
+      api.bulkDelete(vars.accountId ?? '', vars.selection, action.idempotencyKey),
+    onSuccess: (_deletion, vars) => {
+      reads.readNow(vars.accountId);
+      // From the end of the undo window, timed by its length (not `restore_until`
+      // against this device's clock).
+      reads.readAfterJob(vars.accountId, BULK_DELETE_GRACE_MS);
+    },
   });
 }
 
@@ -249,47 +271,53 @@ export function useExportContacts(accountId: string | null) {
 }
 
 /** Rename or recolour one tag (a rename is a queued job, read again after it). */
-export function useUpdateTag(accountId: string | null) {
-  const refreshAfterQueuedJob = useRefreshAfterQueuedJob(accountId);
+export function useUpdateTag() {
+  const reads = useQueuedJobReads();
   return useAppMutation({
-    mutationFn: (vars: { tag: ContactTag; name?: string; color?: TagColor }) =>
+    mutationFn: (vars: OnAccount<{ tag: ContactTag; name?: string; color?: TagColor }>) =>
       api.updateContactTag(vars.tag.id, {
         ...(vars.name ? { name: vars.name } : {}),
         ...(vars.color ? { color: vars.color } : {}),
       }),
-    invalidateKeys: useContactWriteKeys(accountId),
     successMessage: (_data, vars) =>
       vars.name
         ? t(AUDIENCE_KEYS.toast.renamed, { from: vars.tag.tag, to: vars.name })
         : t(AUDIENCE_KEYS.toast.recoloured, { tag: vars.tag.tag }),
     // A new name is a queued job on the contacts; a colour alone is not.
     onSuccess: (_data, vars) => {
-      if (vars.name) refreshAfterQueuedJob();
+      reads.readNow(vars.accountId);
+      if (vars.name) reads.readAfterJob(vars.accountId);
     },
   });
 }
 
 /** Merge one tag into another (a queued job, read again after it). */
-export function useMergeTag(accountId: string | null) {
-  const refreshAfterQueuedJob = useRefreshAfterQueuedJob(accountId);
+export function useMergeTag() {
+  const reads = useQueuedJobReads();
   return useAppMutation({
-    mutationFn: (vars: { from: ContactTag; into: ContactTag }) =>
+    mutationFn: (vars: OnAccount<{ from: ContactTag; into: ContactTag }>) =>
       api.mergeContactTags([vars.from.id], vars.into.id),
-    invalidateKeys: useContactWriteKeys(accountId),
     successMessage: (_data, vars) =>
       t(AUDIENCE_KEYS.toast.merged, { from: vars.from.tag, to: vars.into.tag }),
-    onSuccess: () => refreshAfterQueuedJob(),
+    onSuccess: (_data, vars) => {
+      reads.readNow(vars.accountId);
+      reads.readAfterJob(vars.accountId);
+    },
   });
 }
 
 /** Delete one tag; it comes off every contact (a queued job, read again after it). */
-export function useDeleteTag(accountId: string | null) {
-  const refreshAfterQueuedJob = useRefreshAfterQueuedJob(accountId);
+export function useDeleteTag() {
+  const reads = useQueuedJobReads();
   return useAppMutation({
-    mutationFn: (tag: ContactTag) => api.deleteContactTag(tag.id),
-    invalidateKeys: useContactWriteKeys(accountId),
-    successMessage: (_data, tag) => t(AUDIENCE_KEYS.toast.tagDeleted, { tag: tag.tag }),
-    onSuccess: () => refreshAfterQueuedJob(),
+    mutationFn: (vars: OnAccount<{ tag: ContactTag }>) =>
+      api.deleteContactTag(vars.tag.id),
+    successMessage: (_data, vars) =>
+      t(AUDIENCE_KEYS.toast.tagDeleted, { tag: vars.tag.tag }),
+    onSuccess: (_data, vars) => {
+      reads.readNow(vars.accountId);
+      reads.readAfterJob(vars.accountId);
+    },
   });
 }
 
