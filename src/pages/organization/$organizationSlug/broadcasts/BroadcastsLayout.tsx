@@ -76,7 +76,8 @@ export function BroadcastsLayout() {
   const account = useChannelAccounts();
   const accountId = account.current?.id ?? null;
   const query = useMemo(() => listQueryOf(search), [search]);
-  const live = useBroadcastsLive(accountId);
+  // A paused account holds its sends, so nothing on the way settles: no polling until resumed.
+  const live = useBroadcastsLive(accountId, account.current?.isPaused ?? false);
   const list = useBroadcastList(accountId, query, live);
   const totals = useBroadcastTotals(accountId, live);
   const statusCounts = useStatusCounts(accountId, live);
@@ -186,7 +187,15 @@ export function BroadcastsLayout() {
             )}
           >
             <Pause aria-hidden className="size-4 flex-none" />
-            {t(BROADCASTS_KEYS.paused.notice, { handle: atHandle(account.current) })}
+            {/* Only a writer can resume it, so only a writer is told how (D9). */}
+            {t(
+              canWrite
+                ? BROADCASTS_KEYS.paused.notice
+                : BROADCASTS_KEYS.paused.noticeViewer,
+              {
+                handle: atHandle(account.current),
+              },
+            )}
           </p>
         ) : null}
         <BroadcastsToolbar
@@ -201,7 +210,8 @@ export function BroadcastsLayout() {
       </div>
       <Outlet />
       <BroadcastConfirms
-        cancelling={cancelling}
+        // The row as the list now has it: a scheduled one may start sending while it is open.
+        cancelling={list.rows.find((row) => row.id === cancelling?.id) ?? cancelling}
         onCancellingChange={setCancelling}
         onCancel={(broadcast) => cancel.mutateAsync(broadcast)}
         deleting={deleting}

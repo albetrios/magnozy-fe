@@ -22,6 +22,7 @@ export const BROADCASTS_KEYS = {
   viewerNoEdit: 'viewerNoEdit',
   paused: {
     notice: 'paused.notice',
+    noticeViewer: 'paused.noticeViewer',
     confirm: 'paused.confirm',
   },
   new: 'new',
