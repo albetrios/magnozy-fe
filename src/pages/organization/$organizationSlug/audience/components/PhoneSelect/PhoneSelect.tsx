@@ -54,14 +54,20 @@ export function PhoneSelectBox({ id }: { id: string }) {
   );
 }
 
-/** "{N} people" with the Select / Done toggle (phones). */
+/**
+ * "{N} people" with the Select / Done toggle (phones) — the toggle only for a member allowed
+ * at least one of the bar's actions.
+ */
 export function PhoneSelectHeader({
   label,
   selection,
+  selectable,
 }: {
   /** `null` while there are no cards: nothing shows. */
   label: string | null;
   selection: PhoneSelectionState;
+  /** Tag, Export or Delete is allowed: without one there is nothing to select for. */
+  selectable: boolean;
 }) {
   const { t } = useTranslation(AUDIENCE_NS);
   if (label === null) return null;
@@ -69,21 +75,23 @@ export function PhoneSelectHeader({
   return (
     <div className="flex items-center justify-between gap-2 px-1 pb-3 md:hidden">
       <p className="text-muted-foreground text-sm font-semibold">{label}</p>
-      <Button
-        type="button"
-        size="sm"
-        variant={active ? 'default' : 'outline'}
-        aria-pressed={active}
-        data-testid={AUDIENCE_TEST_IDS.selectToggle}
-        className={cn(
-          // Prototype: a 44px card button with the ink edge and the hard shadow.
-          'border-hard min-h-11 rounded-xl border-[1.5px] px-4 font-bold shadow-(--elevation-hard)',
-          active ? 'bg-night text-night-foreground' : 'bg-card',
-        )}
-        onClick={onToggle}
-      >
-        {t(active ? AUDIENCE_KEYS.select.done : AUDIENCE_KEYS.select.select)}
-      </Button>
+      {selectable ? (
+        <Button
+          type="button"
+          size="sm"
+          variant={active ? 'default' : 'outline'}
+          aria-pressed={active}
+          data-testid={AUDIENCE_TEST_IDS.selectToggle}
+          className={cn(
+            // Prototype: a 44px card button with the ink edge and the hard shadow.
+            'border-hard min-h-11 rounded-xl border-[1.5px] px-4 font-bold shadow-(--elevation-hard)',
+            active ? 'bg-night text-night-foreground' : 'bg-card',
+          )}
+          onClick={onToggle}
+        >
+          {t(active ? AUDIENCE_KEYS.select.done : AUDIENCE_KEYS.select.select)}
+        </Button>
+      ) : null}
     </div>
   );
 }

@@ -11,7 +11,9 @@ connected one.
 
 Export is for Owners and Admins (`contact:export`, magnozy-be's rule): for anyone
 else the toolbar's Export and the ⋯ menu's Export explain it in an info toast, and
-the bulk bar and the phone selection bar leave Export out (lane 9, #53).
+the bulk bar and the phone selection bar leave Export out (lane 9, #53). A member
+allowed no bulk action at all (a Viewer: no tag, export or delete) gets no row
+checkboxes and no phone Select toggle — nothing to select for.
 
 Another Instagram account starts unfiltered: switching the account clears the
 filter rules, the URL's `q`, `tag` and `page`, the table's selection and the phone

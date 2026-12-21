@@ -408,6 +408,7 @@ export function AudienceLayout() {
         <PhoneSelectHeader
           label={list.isPending ? null : (countLabel ?? null)}
           selection={phoneSelect}
+          selectable={[canWrite, canDelete, canExport].some(Boolean)}
         />
         <PhoneSelectProvider value={phoneSelect}>
           <div className="flex min-h-0 flex-1 flex-col">{renderBody()}</div>

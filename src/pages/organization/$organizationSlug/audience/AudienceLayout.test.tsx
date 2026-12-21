@@ -145,4 +145,12 @@ describe('AudienceLayout', () => {
     expect(screen.queryByTestId('audience-table-bulk-bar')).not.toBeInTheDocument();
     expect(screen.queryByTestId('audience-select-bar')).not.toBeInTheDocument();
   });
+
+  it('gives a Viewer no checkboxes and no Select toggle (#53)', async () => {
+    useOrganizationStore.setState({ permissions: ['contact:read'] });
+    renderWithProviders(<AudienceLayout />);
+    await screen.findByText('@sunny');
+    expect(screen.queryByTestId('audience-table-select-row')).not.toBeInTheDocument();
+    expect(screen.queryByTestId('audience-select-toggle')).not.toBeInTheDocument();
+  });
 });

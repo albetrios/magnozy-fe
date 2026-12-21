@@ -104,9 +104,10 @@ const PHONE_CARD_GRID =
 
 /**
  * The audience table (audience.md › Data display) on the shared DataTable:
- * the column set the picker chose, row click opening the contact, and — for
- * writers — the selection with its bulk bar (Tag, Export, Delete). The
- * selection is the table's own state; below 768px rows fold into cards.
+ * the column set the picker chose, row click opening the contact, and — for a
+ * member allowed at least one bulk action — the selection with its bulk bar (Tag,
+ * Export, Delete). The selection is the table's own state; below 768px rows fold
+ * into cards.
  */
 export function AudienceTable({
   contacts,
@@ -240,7 +241,8 @@ export function AudienceTable({
       tableId={AUDIENCE_TABLE_ID}
       label={t(AUDIENCE_KEYS.title)}
       recordsLabel={t(AUDIENCE_KEYS.records)}
-      selectable
+      // Nothing to do with a selection (a Viewer): no checkboxes, no empty bulk bar.
+      selectable={bulkActions.length > 0}
       bulkActions={bulkActions}
       bulkVariant="floating"
       bulkSlot={bulkSlot}
