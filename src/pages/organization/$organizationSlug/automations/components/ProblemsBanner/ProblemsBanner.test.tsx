@@ -40,6 +40,7 @@ describe('ProblemsBanner', () => {
         problems={[]}
         handle="nora"
         canFix
+        canReconnect
         busyId={null}
         onFix={vi.fn()}
         onHide={vi.fn()}
@@ -55,6 +56,7 @@ describe('ProblemsBanner', () => {
         problems={[problem]}
         handle="nora"
         canFix
+        canReconnect
         busyId={null}
         onFix={onFix}
         onHide={vi.fn()}
@@ -70,6 +72,7 @@ describe('ProblemsBanner', () => {
         problems={[problem]}
         handle="nora"
         canFix={false}
+        canReconnect={false}
         busyId={null}
         onFix={vi.fn()}
         onHide={vi.fn()}
@@ -94,6 +97,7 @@ describe('ProblemsBanner', () => {
         problems={[business]}
         handle="@nora"
         canFix
+        canReconnect
         busyId={null}
         onFix={onFix}
         onHide={vi.fn()}
@@ -103,5 +107,63 @@ describe('ProblemsBanner', () => {
     expect(screen.queryByTestId('automations-banner-problems')).not.toBeInTheDocument();
     fireEvent.click(screen.getByTestId('automations-problem-fix-hlpr_2'));
     expect(onFix).toHaveBeenCalledWith(business);
+  });
+
+  describe('an Editor, who edits automations but cannot manage accounts (bug 14)', () => {
+    const accountProblem: HealthProblem = {
+      id: 'hlpr_3',
+      kind: 'token_expired',
+      automation: { id: 'aut_1', name: 'Send the guide' },
+      channelConnectionId: null,
+    };
+    const business: HealthProblem = {
+      id: 'hlpr_2',
+      kind: 'token_expired',
+      automation: null,
+      channelConnectionId: 'chc_1',
+    };
+    const renderAsEditor = (problems: HealthProblem[]) =>
+      renderWithProviders(
+        <ProblemsBanner
+          problems={problems}
+          handle="@nora"
+          canFix
+          canReconnect={false}
+          busyId={null}
+          onFix={vi.fn()}
+          onHide={vi.fn()}
+        />,
+      );
+
+    it('sees "Ask an Admin to reconnect." in place of Reconnect in the strip', async () => {
+      renderAsEditor([accountProblem]);
+      expect(
+        await screen.findByTestId('automations-problem-ask-admin-hlpr_3'),
+      ).toHaveTextContent('Ask an Admin to reconnect.');
+      expect(
+        screen.queryByTestId('automations-problem-fix-hlpr_3'),
+      ).not.toBeInTheDocument();
+    });
+
+    it('sees the note on the business reconnect card too', async () => {
+      renderAsEditor([business]);
+      await screen.findByTestId('automations-banner-business-reconnect');
+      expect(
+        screen.getByTestId('automations-problem-ask-admin-hlpr_2'),
+      ).toBeInTheDocument();
+      expect(
+        screen.queryByTestId('automations-problem-fix-hlpr_2'),
+      ).not.toBeInTheDocument();
+    });
+
+    it('keeps every other fix button', async () => {
+      renderAsEditor([problem]);
+      expect(
+        await screen.findByTestId('automations-problem-fix-hlpr_1'),
+      ).toBeInTheDocument();
+      expect(
+        screen.queryByTestId('automations-problem-ask-admin-hlpr_1'),
+      ).not.toBeInTheDocument();
+    });
   });
 });

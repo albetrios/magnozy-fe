@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 
 import {
+  isUntestedTrigger,
   placeOfTrigger,
   PLACES,
   scratchSeed,
@@ -17,6 +18,14 @@ describe('start catalog', () => {
 
   it('hides the New follower start (D11)', () => {
     expect(startOptionOf('new_follower')).toBeNull();
+  });
+
+  it('keeps @mention in the list but never starts it — it waits on Meta (bug 49)', () => {
+    expect(isUntestedTrigger('mention')).toBe(true);
+    expect(isUntestedTrigger('comment')).toBe(false);
+    expect(START_OPTIONS.some((option) => option.id === 'mention')).toBe(true);
+    expect(startOptionOf('mention')).toBeNull();
+    expect(placeOfTrigger('mention')).toBe('post');
   });
 
   it('turns follow on outside DMs and hello off for welcomes', () => {

@@ -151,6 +151,8 @@
     "viewer": "Viewers can look at automations and audience, but not change anything.",
     "problemsHidden": "Hidden. Problems still show on each card and in the editor.",
     "planLacksFeature": "One of this automation's steps needs a higher plan. Upgrade in Billing, or turn that step off.",
+    "notOffered": "{{start}} is waiting on Meta's approval and can't go live yet.",
+    "notOfferedUnnamed": "This way to start is waiting on Meta's approval and can't go live yet.",
     "backfillStarted": "Checking past comments — replies go out over the next few minutes.",
     "backfillRefused": {
       "plan_lacks_feature": "Answering missed comments needs a higher plan. Upgrade in Billing.",
@@ -229,7 +231,8 @@
         "fix": "Reconnect"
       }
     },
-    "account": "This account"
+    "account": "This account",
+    "askAdmin": "Ask an Admin to reconnect."
   },
   "list": {
     "loading": "Loading automations",
@@ -425,6 +428,8 @@
     "recipes": "Ready-made automations",
     "scratch": "Start from scratch",
     "top": "Most used",
+    "comingSoon": "Coming soon",
+    "notReady": "Waiting on Meta's approval — not ready to go live yet.",
     "emptyTitle": "Nothing matches",
     "emptyBody": "Nothing starts an automation with “{{query}}”. Try a shorter word.",
     "switched": "Start changed. Your messages are kept.",
