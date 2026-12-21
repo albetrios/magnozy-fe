@@ -33,11 +33,14 @@ What was actually built, ledger row by ledger row, against the approved plan in
 
 ## Summary
 
-- **Planned, not built** (deferred, user OK): —
-- **Built, not planned:** —
-- **Follow-ups for the next iteration:** —
+- **Planned, not built** (deferred, user OK): — every row F1–F13 is built; what D29 leaves out on purpose stays out (a suspended member's held chats, per-chat drafts, merging tags that differ only in spaces, who may export).
+- **Built, not planned:** the API types regenerated with magnozy-be main's notification kinds as well (`3d914ed`, PR 92 on main); `pollFirstPages` on the shared `useCursorList` (#16); `usePauseCountsPoll` on the shared `useConversationCounts` (#16); `audience-bulk-actions.ts`, the one can-select rule (#16); refused-send text kept per chat (`refused-replies.ts`, #15); property keys that avoid magnozy-be's reserved and secret names (#18); the inbox polls in `docs/reference/scheduled-jobs.md`.
+- **Follow-ups for the next iteration:** translate the `audience` namespace in the 10 other locales (D26); `useRestoreBulkDeletion` still takes its refresh keys from the current render (an undo during an account switch, not a finding); the Viewer's take toast in the inbox has no stable id (a nit); `AudienceLayout` is 266 lines (max-lines warning, was 248 on main) — split it when it is next touched.
 
 ## Standing deviations
 
-| Item | Design says | Built as | Since iteration | Decision |
-| ---- | ----------- | -------- | --------------- | -------- |
+| Item                                            | Design says                                                        | Built as                                                                                                                                                                 | Since iteration                          | Decision      |
+| ----------------------------------------------- | ------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ---------------------------------------- | ------------- |
+| Queued-job re-reads (#55, BRIEF item 6)         | the tags and the list are read again on each round of the schedule | rounds 1–4 read the tags and the first page of each mounted list; the last round reads every loaded page and the counts; overlapping jobs share one schedule per account | fix-lane-nine-edge-cases-2026-12-21-xshh | D18, D34, D35 |
+| Inbox counts freshness (#62, AC12)              | read again every 15 seconds and on window focus                    | every 15 s and on focus on every page; on the inbox page the counts' own poll pauses while the changes poll (also 15 s) keeps them fresh                                 | fix-lane-nine-edge-cases-2026-12-21-xshh | D24, D34      |
+| Take over while my membership loads (#60, AC10) | my id unknown → take                                               | nothing is offered or sent until the id is known                                                                                                                         | fix-lane-nine-edge-cases-2026-12-21-xshh | D22, D35      |
