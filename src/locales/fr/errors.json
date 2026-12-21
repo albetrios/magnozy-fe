@@ -97,9 +97,7 @@
       "copySuccess": "ID du compte copié",
       "accountDeletionPending": "Compte supprimé. Déconnexion…",
       "avatarInvalidType": "Veuillez choisir un fichier image.",
-      "avatarTooLarge": "L'avatar doit faire moins de 2 Mo.",
-      "avatarUpdated": "Avatar mis à jour.",
-      "avatarRemoved": "Avatar supprimé."
+      "avatarTooLarge": "L'avatar doit faire moins de 2 Mo."
     },
     "upload": {
       "storageUnreachable": "Impossible d'envoyer le fichier vers le stockage. Vérifiez votre connexion et réessayez ; si le problème persiste, contactez le support.",
