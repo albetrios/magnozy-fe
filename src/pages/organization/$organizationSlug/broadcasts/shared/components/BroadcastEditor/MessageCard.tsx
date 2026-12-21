@@ -474,7 +474,8 @@ export function MessageCard({
             <div className="relative w-fit">
               <CardPicture
                 image={message.image}
-                alt={message.image.name}
+                // A reopened card's picture has no file name: it says "Picture".
+                alt={message.image.name || t(KEYS.picture)}
                 className="w-40 rounded-xl"
               />
               <Button

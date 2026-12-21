@@ -7,12 +7,13 @@ import { useOrganizationStore } from '@/shared/store/useOrganizationStore/index.
 import { renderWithProviders } from '@/tests/utils/renderWithProviders.tsx';
 
 import { blankValues, valuesOf } from '../../broadcast-editor-model.ts';
-import { broadcastFixture } from '../../broadcasts.fixtures.ts';
-import type { Broadcast } from '../../broadcasts-contracts.ts';
+import { broadcastFixture, segmentFixture } from '../../broadcasts.fixtures.ts';
+import type { Broadcast, Segment } from '../../broadcasts-contracts.ts';
 import { BroadcastEditor } from './BroadcastEditor.tsx';
 
 const api = vi.hoisted(() => ({
-  listSegments: vi.fn(async () => []),
+  listSegments: vi.fn(async (): Promise<Segment[]> => []),
+  segmentSelection: (segmentId: string) => ({ segment_id: segmentId }),
   listContactTags: vi.fn(async () => [{ tag: 'vip', contact_count: 3 }]),
   countAudience: vi.fn(async () => ({
     matched: 4,
@@ -217,7 +218,30 @@ describe('BroadcastEditor', () => {
       );
     });
 
-    it('asks for a segment when the broadcast has none, with no saved card', async () => {
+    it('keeps offering the saved audience after switching away, and saves it again', async () => {
+      api.listSegments.mockResolvedValueOnce([segmentFixture()]);
+      api.updateBroadcast.mockReset();
+      api.updateBroadcast.mockResolvedValue(broadcastFixture({ conditions: rules }));
+      renderSaved(broadcastFixture({ name: 'Copy of Spring', conditions: rules }));
+      fireEvent.click(await screen.findByTestId('broadcast-editor-audience-whole'));
+      fireEvent.click(screen.getByTestId('broadcast-editor-audience-segment'));
+      expect(await screen.findByTestId('broadcast-editor-segment-seg_1')).toBeVisible();
+      const saved = screen.getByTestId('broadcast-editor-audience-saved');
+      expect(saved).not.toBeChecked();
+      fireEvent.click(saved);
+      await act(async () => {
+        fireEvent.click(screen.getByTestId('broadcast-editor-save-draft'));
+      });
+      expect(api.updateBroadcast).toHaveBeenCalledWith(
+        'bc_1',
+        expect.objectContaining({ segment_id: null, conditions: rules }),
+        '2026-12-01T10:00:00.000Z',
+      );
+    });
+
+    it('asks for a segment when the broadcast has none, and saves no audience', async () => {
+      api.updateBroadcast.mockReset();
+      api.updateBroadcast.mockResolvedValue(broadcastFixture());
       renderSaved(broadcastFixture({ segment_id: null, conditions: null }));
       expect(
         await screen.findByTestId('broadcast-editor-audience-segment'),
@@ -226,6 +250,14 @@ describe('BroadcastEditor', () => {
         'Pick a segment to see who.',
       );
       expect(screen.queryByTestId('broadcast-editor-audience-saved')).toBeNull();
+      await act(async () => {
+        fireEvent.click(screen.getByTestId('broadcast-editor-save-draft'));
+      });
+      expect(api.updateBroadcast).toHaveBeenCalledWith(
+        'bc_1',
+        expect.objectContaining({ segment_id: null, conditions: null }),
+        '2026-12-01T10:00:00.000Z',
+      );
     });
   });
 });

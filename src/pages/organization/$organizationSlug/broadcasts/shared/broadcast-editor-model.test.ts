@@ -163,6 +163,57 @@ describe('broadcast-editor-model', () => {
         valuesOf(broadcastFixture({ conditions: tagsTree(['vip']) })).savedConditions,
       ).toBeNull();
     });
+
+    it.each([
+      [
+        'a first-seen rule with an end',
+        {
+          op: 'and' as const,
+          items: [
+            {
+              field: 'first_seen',
+              from: '1970-01-01T00:00:00.000Z',
+              to: '2026-01-01T00:00:00.000Z',
+            },
+          ],
+        },
+      ],
+      [
+        'a tags rule with one more key',
+        {
+          op: 'and' as const,
+          items: [{ field: 'tags', match: 'any', values: ['vip'], negate: true }],
+        },
+      ],
+    ])('keeps %s as saved, not on a card that would drop a key', (_rule, tree) => {
+      const values = valuesOf(broadcastFixture({ conditions: tree }));
+      expect(values).toMatchObject({
+        audience: 'saved',
+        savedConditions: tree,
+        tags: [],
+      });
+      expect(draftOf(values).conditions).toEqual(tree);
+    });
+
+    it('sends only the picked card after switching, and the rules again on switching back', () => {
+      const values = valuesOf(broadcastFixture({ conditions: rules }));
+      expect(draftOf({ ...values, audience: 'whole' })).toMatchObject({
+        segment_id: null,
+        conditions: WHOLE_AUDIENCE,
+      });
+      expect(draftOf({ ...values, audience: 'tags', tags: ['vip'] }).conditions).toEqual(
+        tagsTree(['vip']),
+      );
+      expect(
+        draftOf({ ...values, audience: 'segment', segmentId: 'seg_1' }),
+      ).toMatchObject({ segment_id: 'seg_1', conditions: null });
+      expect(draftOf({ ...values, audience: 'saved' }).conditions).toEqual(rules);
+    });
+
+    it('sends no audience at all for a broadcast that had none', () => {
+      const values = valuesOf(broadcastFixture({ segment_id: null, conditions: null }));
+      expect(draftOf(values)).toMatchObject({ segment_id: null, conditions: null });
+    });
   });
 
   describe('pictures', () => {

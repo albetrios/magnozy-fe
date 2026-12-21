@@ -18,13 +18,15 @@ const DOWNLOAD_URL_STALE_MS = 10 * 60_000;
 /**
  * A saved broadcast picture, read through its upload's signed link (`GET /uploads/{upload_id}`
  * `download_url`). While it loads, when magnozy-be issues no link, or when the read fails, a
- * picture placeholder stands in.
+ * picture placeholder stands in. Its `alt` is "Picture" unless given (`""` where it is decoration).
  */
 export function SavedPicture({
   uploadId,
+  alt,
   className,
 }: {
   uploadId: string;
+  alt?: string;
   className?: string;
 }) {
   const { t } = useTranslation(BROADCASTS_NS);
@@ -40,7 +42,7 @@ export function SavedPicture({
     return (
       <img
         src={link.data}
-        alt={label}
+        alt={alt ?? label}
         data-testid={BROADCASTS_TEST_IDS.savedPicture}
         className={cn('aspect-[4/3] object-cover', className)}
       />
@@ -75,7 +77,7 @@ export function CardPicture({
   className?: string;
 }) {
   if (image.url === '' && image.uploadId) {
-    return <SavedPicture uploadId={image.uploadId} className={className} />;
+    return <SavedPicture uploadId={image.uploadId} alt={alt} className={className} />;
   }
   return (
     <img

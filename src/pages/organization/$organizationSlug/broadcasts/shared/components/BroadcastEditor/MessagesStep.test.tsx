@@ -159,6 +159,10 @@ describe('MessagesStep', () => {
       expect(screen.getAllByTestId('broadcast-saved-picture')).toHaveLength(2),
     );
     expect(getUrlMock).toHaveBeenCalledWith('upl_1');
+    // The card names its picture; the preview's bubble keeps it as decoration.
+    expect(
+      screen.getAllByTestId('broadcast-saved-picture').map((picture) => picture.alt),
+    ).toEqual(['Picture', '']);
     expect(
       (screen.getByTestId('broadcast-editor-message-text-0') as HTMLTextAreaElement)
         .value,

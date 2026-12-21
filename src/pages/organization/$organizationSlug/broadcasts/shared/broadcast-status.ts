@@ -94,18 +94,32 @@ export const WHOLE_AUDIENCE: ConditionTree = {
   items: [{ field: 'first_seen', from: '1970-01-01T00:00:00.000Z' }],
 };
 
-/** Whether a tree is {@link WHOLE_AUDIENCE}. */
+/**
+ * Whether a condition holds exactly these keys: one more (a `to` on `first_seen`, say) makes it
+ * a rule the editor's cards cannot draw, kept as a saved audience (#66 review).
+ */
+function hasExactlyKeys(condition: object, keys: readonly string[]): boolean {
+  const own = Object.entries(condition).filter(([, value]) => value !== undefined);
+  return own.length === keys.length && own.every(([key]) => keys.includes(key));
+}
+
+/** Whether a tree is {@link WHOLE_AUDIENCE} — its one condition and nothing more. */
 export function isWholeAudience(tree: ConditionTree | null): boolean {
   if (tree?.items.length !== 1) return false;
   const only = tree.items[0];
-  return only?.field === 'first_seen' && only.from === WHOLE_AUDIENCE.items[0]?.from;
+  return (
+    only?.field === 'first_seen' &&
+    only.from === WHOLE_AUDIENCE.items[0]?.from &&
+    hasExactlyKeys(only, ['field', 'from'])
+  );
 }
 
-/** The tags of a "Pick tags" tree (one `tags` · `any` condition), else `null`. */
+/** The tags of a "Pick tags" tree (one `tags` · `any` condition and nothing more), else `null`. */
 export function tagsOfTree(tree: ConditionTree | null): string[] | null {
   if (tree?.items.length !== 1) return null;
   const only = tree.items[0];
   if (only?.field !== 'tags' || only.match !== 'any') return null;
+  if (!hasExactlyKeys(only, ['field', 'match', 'values'])) return null;
   return only.values ?? null;
 }
 

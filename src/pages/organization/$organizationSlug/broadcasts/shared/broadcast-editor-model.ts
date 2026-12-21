@@ -178,38 +178,30 @@ function cardPictureUploadId(message: BroadcastMessage): string | null {
  * that one card again (#75); every other message is a card of its own, as stored.
  */
 function cardsOf(stored: readonly BroadcastMessage[]): EditorMessage[] {
-  const cards: EditorMessage[] = [];
-  for (let at = 0; at < stored.length; at += 1) {
-    const message = stored[at];
-    if (!message) continue;
-    const next = stored[at + 1];
-    const uploadId = cardPictureUploadId(message);
-    if (uploadId !== null && next?.kind === 'text' && next.wait_minutes === 0) {
-      cards.push({
-        text: next.text ?? '',
-        buttons: next.buttons ?? [],
-        waitMinutes: message.wait_minutes,
-        original: null,
-        image: { url: '', name: '', file: null, uploadId },
-      });
-      at += 1;
-    } else if (message.kind === 'text') {
-      cards.push({
+  const [message, next] = stored;
+  if (message === undefined) return [];
+  const uploadId = cardPictureUploadId(message);
+  if (uploadId !== null && next?.kind === 'text' && next.wait_minutes === 0) {
+    const card: EditorMessage = {
+      ...cardOf(next),
+      waitMinutes: message.wait_minutes,
+      image: { url: '', name: '', file: null, uploadId },
+    };
+    return [card, ...cardsOf(stored.slice(2))];
+  }
+  return [cardOf(message), ...cardsOf(stored.slice(1))];
+}
+
+/** One stored message as its own card: a text to edit, or another kind kept as it is. */
+function cardOf(message: BroadcastMessage): EditorMessage {
+  return message.kind === 'text'
+    ? {
         text: message.text ?? '',
         buttons: message.buttons ?? [],
         waitMinutes: message.wait_minutes,
         original: null,
-      });
-    } else {
-      cards.push({
-        text: '',
-        buttons: [],
-        waitMinutes: message.wait_minutes,
-        original: message,
-      });
-    }
-  }
-  return cards;
+      }
+    : { text: '', buttons: [], waitMinutes: message.wait_minutes, original: message };
 }
 
 /** The editor's values for a saved broadcast (its own name, or "Copy of …"). */
