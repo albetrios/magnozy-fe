@@ -32,17 +32,23 @@ at, so a shared link reopens the same slice; the table loads more in place.
 Page state: the filter rules, the column set and the selection (the table's
 own). Deleting one contact waits out the 7,000ms Undo toast before the erase
 goes (D34); a bulk delete starts at once — magnozy-be holds it for 10 seconds —
-and Undo restores it (B17). Segments are `/app/segments` condition trees, read
+and Undo restores it (B17); the contacts are read again on the queued-job
+schedule below once those 10 seconds end
+(`useBulkDelete` → `readAfterJob(accountId, BULK_DELETE_GRACE_MS)`). Segments are `/app/segments` condition trees, read
 back as rules (one the filter cannot say is left out). The Segments menu counts
 All, Custom filter and each segment with the contacts list's own count for those
 rules, without the search or the URL tag — so with no search or URL tag active,
 a segment's number is the list it opens (#50). The saved segments are counted
-only while the menu is open. A queued tag job (a bulk tag, rename, merge or
-delete) is read again at 1.5, 3, 6 and 12 seconds — the tags and the list's
-first page, the pages after it only if that page moved (`pollFirstPages`) — and
-in full at 24 seconds: every loaded page, the counts, the open contacts (#55).
-Each of those writes names its account in its variables, so the answer's read
-and the rounds go to the account the job runs on, even after a switch.
+only while the menu is open. A queued job — a bulk tag, a tag rename, merge or
+delete, and a bulk contact delete once its 10-second grace ends — is read again
+at 1.5, 3, 6 and 12 seconds: the tags and the list's first page, the pages after
+it only if that page moved (`pollFirstPages`; 2 requests a round while the first
+page keeps its rows, K + 1 for K loaded pages when it moved). At 24 seconds it is
+read in full: every loaded page, the counts, the open contacts (#55). An account
+has one schedule at a time: a new job restarts the rounds from the later of its
+start and theirs, so overlapping jobs share one set. Each of those writes names
+its account in its variables, so the answer's read and the rounds go to the
+account the job runs on, even after a switch.
 
 ## Files
 

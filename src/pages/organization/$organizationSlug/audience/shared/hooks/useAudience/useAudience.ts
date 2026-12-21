@@ -1,4 +1,4 @@
-import { useQueryClient } from '@tanstack/react-query';
+import { type QueryClient, useQueryClient } from '@tanstack/react-query';
 
 import i18n from '@/lib/i18n/i18n.ts';
 import { useAppMutation } from '@/shared/hooks/useAppMutation/index.ts';
@@ -102,6 +102,15 @@ type OnAccount<TVars> = TVars & { accountId: string | null };
 /** When a queued job's reads run again: 1.5, 3, 6, 12 and 24 seconds after it starts. */
 const QUEUED_JOB_REFRESH_MS = [1500, 3000, 6000, 12_000, 24_000] as const;
 
+/** One account's pending rounds: when they start, and their timers. */
+interface PendingRounds {
+  startsAt: number;
+  timers: ReturnType<typeof setTimeout>[];
+}
+
+/** Per query client, each account's pending rounds, by the account's lists key. */
+const pendingRoundsOf = new WeakMap<QueryClient, Map<string, PendingRounds>>();
+
 /**
  * The reads after a queued-job write, for the account it names. `readNow(accountId)`
  * is the answer's own: every contact write key. `readAfterJob(accountId, startAfterMs)`
@@ -111,11 +120,15 @@ const QUEUED_JOB_REFRESH_MS = [1500, 3000, 6000, 12_000, 24_000] as const;
  * still shows "0 people" or the old name. The first four rounds read the tags and
  * the list's first page — the pages after it only when that page moved
  * ({@link pollFirstPages}) — so a list scrolled K pages deep costs 2 requests a
- * round, not K + 1 plus the Segments menu's counts (one list request per rule
- * set): five full rounds ran past magnozy-be's 100 requests a minute. The last
- * round reads every contact write key: every loaded page, the counts, the open
- * contacts. No cleanup on unmount: the query client outlives the page, and a read
- * with no one watching only marks the query stale.
+ * round while its first page keeps its rows (K + 1 when it moved), not K + 1
+ * plus the Segments menu's counts (one list request per rule set) every round:
+ * five full rounds ran past magnozy-be's 100 requests a minute. The last round
+ * reads every contact write key: every loaded page, the counts, the open
+ * contacts. An account has one schedule at a time: a new job clears the pending
+ * rounds and starts them again, from the later of its own start and theirs (a
+ * bulk delete's rounds wait out its undo window), so jobs that overlap share one
+ * set of rounds instead of five each. No cleanup on unmount: the query client
+ * outlives the page, and a read with no one watching only marks the query stale.
  */
 function useQueuedJobReads() {
   const organizationId = useOrganizationId();
@@ -128,17 +141,29 @@ function useQueuedJobReads() {
   const readAfterJob = (accountId: string | null, startAfterMs = 0) => {
     const listsKey = audienceQueryKeys.lists(organizationId, accountId);
     const tagsKey = audienceQueryKeys.tags(organizationId, accountId);
-    QUEUED_JOB_REFRESH_MS.forEach((delay, round) => {
-      const last = round === QUEUED_JOB_REFRESH_MS.length - 1;
-      setTimeout(() => {
-        if (!last) {
-          void queryClient.invalidateQueries({ queryKey: tagsKey });
-          pollFirstPages(queryClient, listsKey);
-          return;
-        }
-        readNow(accountId);
-      }, startAfterMs + delay);
-    });
+    const schedules =
+      pendingRoundsOf.get(queryClient) ?? new Map<string, PendingRounds>();
+    pendingRoundsOf.set(queryClient, schedules);
+    const scheduleId = JSON.stringify(listsKey);
+    const pending = schedules.get(scheduleId);
+    for (const timer of pending?.timers ?? []) clearTimeout(timer);
+    const now = Date.now();
+    const startsAt = Math.max(now + startAfterMs, pending?.startsAt ?? 0);
+    const timers = QUEUED_JOB_REFRESH_MS.map((delay, round) =>
+      setTimeout(
+        () => {
+          if (round < QUEUED_JOB_REFRESH_MS.length - 1) {
+            void queryClient.invalidateQueries({ queryKey: tagsKey });
+            pollFirstPages(queryClient, listsKey);
+            return;
+          }
+          schedules.delete(scheduleId);
+          readNow(accountId);
+        },
+        startsAt - now + delay,
+      ),
+    );
+    schedules.set(scheduleId, { startsAt, timers });
   };
   return { readNow, readAfterJob };
 }
