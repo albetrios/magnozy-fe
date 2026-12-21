@@ -34,6 +34,7 @@ import {
 import { useDuplicateBroadcast } from './shared/hooks/useBroadcastEditor/index.ts';
 import {
   useBroadcastList,
+  useBroadcastsLive,
   useBroadcastTotals,
   useCancelBroadcast,
   useDeleteBroadcast,
@@ -75,9 +76,10 @@ export function BroadcastsLayout() {
   const account = useChannelAccounts();
   const accountId = account.current?.id ?? null;
   const query = useMemo(() => listQueryOf(search), [search]);
-  const list = useBroadcastList(accountId, query);
-  const totals = useBroadcastTotals(accountId);
-  const statusCounts = useStatusCounts(accountId);
+  const live = useBroadcastsLive(accountId);
+  const list = useBroadcastList(accountId, query, live);
+  const totals = useBroadcastTotals(accountId, live);
+  const statusCounts = useStatusCounts(accountId, live);
   const segments = useSegments(accountId).data ?? [];
   const cancel = useCancelBroadcast();
   const remove = useDeleteBroadcast();

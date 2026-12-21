@@ -1,7 +1,8 @@
-import { useQueries } from '@tanstack/react-query';
+import { useQueries, useQueryClient } from '@tanstack/react-query';
 import { useRef } from 'react';
 
 import i18n from '@/lib/i18n/i18n.ts';
+import { isRecordChanged } from '@/shared/errors/HttpError.ts';
 import { useAppMutation } from '@/shared/hooks/useAppMutation/index.ts';
 import { useAppQuery } from '@/shared/hooks/useAppQuery/index.ts';
 import { useOrganizationId } from '@/shared/store/useOrganizationStore/index.ts';
@@ -117,10 +118,12 @@ export interface EditorSave {
  * @remarks
  * An update sends the `updated_at` it builds on — the one the editor opened with, then the one
  * each save answers — so a save another tab made meanwhile answers `409 record_changed` (the
- * `api.recordChanged` toast) instead of being overwritten. A refused save keeps that base.
+ * `api.recordChanged` toast) instead of being overwritten. A refused save keeps that base and
+ * marks the broadcast's cached read stale, so the next opening starts from what was saved.
  */
 export function useSaveBroadcast(accountId: string | null, original: Broadcast | null) {
   const organizationId = useOrganizationId();
+  const queryClient = useQueryClient();
   /** The draft this editor saves over and the `updated_at` that save expects. */
   const base = useRef<{ id: string; updatedAt: string } | null>(
     original?.status === 'draft'
@@ -138,9 +141,22 @@ export function useSaveBroadcast(accountId: string | null, original: Broadcast |
       const draft = draftOf(
         await withUploadedPictures(values, organizationId ?? '', uploaded.current),
       );
-      let saved = base.current
-        ? await api.updateBroadcast(base.current.id, draft, base.current.updatedAt)
-        : await api.createBroadcast(accountId ?? '', draft, action.idempotencyKey);
+      let saved: Broadcast;
+      if (base.current) {
+        const { id, updatedAt } = base.current;
+        saved = await api
+          .updateBroadcast(id, draft, updatedAt)
+          .catch((error: unknown) => {
+            if (isRecordChanged(error)) {
+              void queryClient.invalidateQueries({
+                queryKey: broadcastsQueryKeys.one(organizationId, id),
+              });
+            }
+            throw error;
+          });
+      } else {
+        saved = await api.createBroadcast(accountId ?? '', draft, action.idempotencyKey);
+      }
       base.current = { id: saved.id, updatedAt: saved.updated_at };
       if (intent === 'send') {
         saved = await api.sendBroadcast(
