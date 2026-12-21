@@ -69,6 +69,7 @@ import {
   useMyOrganizationSummaries,
 } from '@/shared/tenancy/my-organization-summaries.ts';
 import { invalidateSessionContext } from '@/shared/tenancy/session-context.ts';
+import { renewSessionAfterLeaving } from '@/shared/tenancy/switch.ts';
 
 const G = SETTINGS_KEYS.panels.general;
 const MAX_LOGO_BYTES = UPLOAD_MAX_BYTES['organization-logo'];
@@ -592,10 +593,11 @@ function DeleteSection({ workspace }: { workspace: string }) {
     await guard(
       async () => {
         await deleteWorkspace();
+        // The token still names the deleted workspace (`me/context` would 404 on `/`).
+        await renewSessionAfterLeaving();
         setOpen(false);
+        await navigate({ to: '/' });
         notify.success(t(G.deleted, { workspace }));
-        invalidateSessionContext();
-        void navigate({ to: '/' });
       },
       {
         onError: reportError,
@@ -658,8 +660,8 @@ function LeaveSection({ workspace }: { workspace: string }) {
     try {
       await leave.mutateAsync();
       setOpen(false);
+      await navigate({ to: '/' });
       notify.success(t(G.left, { workspace }));
-      void navigate({ to: '/' });
     } catch (error) {
       reportError(error);
       throw error;

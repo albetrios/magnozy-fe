@@ -19,7 +19,7 @@ import {
   type EditorMessage,
   savedPictureUploadId,
 } from '../../broadcast-editor-model.ts';
-import { SavedPicture } from './SavedPicture.tsx';
+import { CardPicture, SavedPicture } from './SavedPicture.tsx';
 
 const KEYS = BROADCASTS_KEYS.editor;
 
@@ -167,11 +167,7 @@ export function EditorPreview({
                   className="bg-muted flex max-w-[85%] flex-col overflow-hidden rounded-2xl"
                 >
                   {message.image ? (
-                    <img
-                      src={message.image.url}
-                      alt=""
-                      className="aspect-[4/3] w-full object-cover"
-                    />
+                    <CardPicture image={message.image} alt="" className="w-full" />
                   ) : null}
                   <BubbleBody message={message} />
                   {linkRows(message).map(({ key, button }) => (

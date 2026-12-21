@@ -50,3 +50,13 @@ export function useChannelAccounts(): ChannelAccounts {
     refetch: () => void query.refetch(),
   };
 }
+
+/**
+ * One of the workspace's accounts by id — the one a broadcast sends from, which need not be
+ * the device's current pick (an edit link opened on another account); `null` while the list
+ * loads, or when the account is not listed (revoked).
+ */
+export function useChannelAccount(accountId: string | null): ChannelAccount | null {
+  const { accounts } = useChannelAccounts();
+  return accounts.find((account) => account.id === accountId) ?? null;
+}

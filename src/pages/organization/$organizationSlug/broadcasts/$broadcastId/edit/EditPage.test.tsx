@@ -1,14 +1,27 @@
 import type * as TanstackRouter from '@tanstack/react-router';
-import { screen, waitFor } from '@testing-library/react';
+import { fireEvent, screen, waitFor } from '@testing-library/react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { useOrganizationStore } from '@/shared/store/useOrganizationStore/index.ts';
 import { renderWithProviders } from '@/tests/utils/renderWithProviders.tsx';
 
+import { WHOLE_AUDIENCE } from '../../shared/broadcast-status.ts';
 import { broadcastFixture } from '../../shared/broadcasts.fixtures.ts';
 import { EditPage } from './EditPage.tsx';
 
-const { getBroadcast } = vi.hoisted(() => ({ getBroadcast: vi.fn() }));
+const { getBroadcast, listChannelAccounts } = vi.hoisted(() => ({
+  getBroadcast: vi.fn(),
+  listChannelAccounts: vi.fn(),
+}));
+
+const sunny = {
+  id: 'cha_1',
+  handle: 'sunny',
+  status: 'connected',
+  connectionId: 'chc_1',
+  pictureUrl: null,
+  isPaused: false,
+};
 
 vi.mock('@tanstack/react-router', async (importOriginal) => {
   const actual = await importOriginal<typeof TanstackRouter>();
@@ -25,17 +38,7 @@ vi.mock('../../shared/hooks/useEditorAccess/index.ts', () => ({
     searchString: '',
   }),
 }));
-vi.mock('@/shared/api/channel-accounts-api.ts', () => ({
-  listChannelAccounts: vi.fn(async () => [
-    {
-      id: 'cha_1',
-      handle: 'sunny',
-      status: 'connected',
-      connectionId: 'chc_1',
-      pictureUrl: null,
-    },
-  ]),
-}));
+vi.mock('@/shared/api/channel-accounts-api.ts', () => ({ listChannelAccounts }));
 vi.mock('../../shared/broadcasts-api.ts', () => ({
   getBroadcast,
   listSegments: vi.fn(async () => []),
@@ -52,12 +55,30 @@ describe('EditPage', () => {
   beforeEach(() => {
     useOrganizationStore.setState({ organizationId: 'org_1', organizationSlug: 'acme' });
     getBroadcast.mockReset();
+    listChannelAccounts.mockResolvedValue([sunny]);
   });
 
   it('opens the editor on the draft’s values', async () => {
     getBroadcast.mockResolvedValue(broadcastFixture({ name: 'Spring drop' }));
     renderWithProviders(<EditPage />);
     expect(await screen.findByTestId('broadcast-editor-name')).toHaveValue('Spring drop');
+  });
+
+  it("names and checks the broadcast's own account, not the shell's current one", async () => {
+    // The shell's pick is @sunny (the first account); the link opens @moon's paused broadcast.
+    listChannelAccounts.mockResolvedValue([
+      sunny,
+      { ...sunny, id: 'cha_2', handle: 'moon', connectionId: 'chc_2', isPaused: true },
+    ]);
+    getBroadcast.mockResolvedValue(
+      broadcastFixture({ channel_account_id: 'cha_2', conditions: WHOLE_AUDIENCE }),
+    );
+    renderWithProviders(<EditPage />);
+    expect(await screen.findByText('Sends from @moon')).toBeInTheDocument();
+    fireEvent.click(screen.getByTestId('broadcast-editor-submit'));
+    expect(await screen.findByTestId('broadcast-editor-send-dialog')).toHaveTextContent(
+      '@moon is paused, so nothing goes out',
+    );
   });
 
   it('does not open a sent broadcast', async () => {

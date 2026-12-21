@@ -33,8 +33,47 @@ vi.mock('@/shared/tenancy/my-organizations.ts', async (importOriginal) => {
 // Only the paginated fetch is stubbed: the list goes through the same fetcher
 // and cache the switcher reads.
 vi.mock('@/shared/api/fetch-all-pages.ts', () => ({ fetchAllPages: fetchPagesMock }));
+const { notifySuccessMock } = vi.hoisted(() => ({ notifySuccessMock: vi.fn() }));
 vi.mock('@/shared/notify/index.ts', () => ({
-  notify: { success: vi.fn(), error: vi.fn() },
+  notify: { success: notifySuccessMock, error: vi.fn() },
+}));
+
+// Leave and Delete: the write, the session moved onto the next workspace, the navigation
+// to `/` — each stubbed so the order between them can be read back.
+const {
+  navigateMock,
+  useMeContextMock,
+  leaveMock,
+  deleteWorkspaceMock,
+  renewSessionAfterLeavingMock,
+} = vi.hoisted(() => ({
+  navigateMock: vi.fn(),
+  useMeContextMock: vi.fn(),
+  leaveMock: vi.fn(),
+  deleteWorkspaceMock: vi.fn(),
+  renewSessionAfterLeavingMock: vi.fn(),
+}));
+vi.mock('@tanstack/react-router', async (importOriginal) => ({
+  ...(await importOriginal<Record<string, unknown>>()),
+  useNavigate: () => navigateMock,
+}));
+vi.mock('@/shared/hooks/useMeContext/index.ts', () => ({
+  useMeContext: useMeContextMock,
+}));
+vi.mock('@/shared/api/organization-api.ts', async (importOriginal) => ({
+  ...(await importOriginal<Record<string, unknown>>()),
+  leaveOrganization: leaveMock,
+}));
+vi.mock(
+  '@/shared/components/SettingsModal/organization/general/general-api.ts',
+  async (importOriginal) => ({
+    ...(await importOriginal<Record<string, unknown>>()),
+    deleteWorkspace: deleteWorkspaceMock,
+  }),
+);
+vi.mock('@/shared/tenancy/switch.ts', async (importOriginal) => ({
+  ...(await importOriginal<Record<string, unknown>>()),
+  renewSessionAfterLeaving: renewSessionAfterLeavingMock,
 }));
 
 import { OrganizationGeneralPanel } from './OrganizationGeneralPanel.tsx';
@@ -69,8 +108,20 @@ function setCanManage(value: boolean) {
   });
 }
 
+/** The signed-in person holds `role` in the active workspace. */
+function signedInAs(role: string) {
+  useMeContextMock.mockReturnValue({
+    data: {
+      user: { id: 'usr_me' },
+      myRoles: [{ id: 'rol_1', name: role, tone: 'sky', isSystem: true }],
+    },
+  });
+}
+
 beforeEach(() => {
   vi.resetAllMocks();
+  useMeContextMock.mockReturnValue({ data: undefined });
+  navigateMock.mockResolvedValue(undefined);
   fetchPagesMock.mockResolvedValue([orgRow()]);
   updateMock.mockResolvedValue({
     id: ACME_ID,
@@ -194,5 +245,74 @@ describe('OrganizationGeneralPanel', () => {
       finishUpload?.();
     });
     await waitFor(() => expect(upload).not.toBeDisabled());
+  });
+
+  // ── #76: Leave / Delete land on the next workspace, never a 404 ──────────
+
+  /** Whether each stub first ran after the one before it. */
+  const ranInOrder = (...mocks: { mock: { invocationCallOrder: number[] } }[]) => {
+    const steps = mocks.map((mock) => mock.mock.invocationCallOrder[0] ?? Number.NaN);
+    return steps.every((step, index) => index === 0 || step > (steps[index - 1] ?? step));
+  };
+
+  it('leaves, moves the session on, closes the confirm, lands on / and only then toasts', async () => {
+    signedInAs('Editor');
+    leaveMock.mockResolvedValue(undefined);
+    renewSessionAfterLeavingMock.mockResolvedValue(undefined);
+    const user = userEvent.setup();
+    renderWithProviders(<OrganizationGeneralPanel />);
+    await user.click(await screen.findByTestId('org-leave-open'));
+    await user.click(await screen.findByTestId('org-leave-confirm-confirm'));
+
+    await waitFor(() => expect(notifySuccessMock).toHaveBeenCalledTimes(1));
+    expect(navigateMock).toHaveBeenCalledWith({ to: '/' });
+    expect(screen.queryByTestId('org-leave-confirm')).not.toBeInTheDocument();
+    expect(
+      ranInOrder(
+        leaveMock,
+        renewSessionAfterLeavingMock,
+        navigateMock,
+        notifySuccessMock,
+      ),
+    ).toBe(true);
+  });
+
+  it('deletes, moves the session on, closes the confirm, lands on / and only then toasts', async () => {
+    signedInAs('Owner');
+    deleteWorkspaceMock.mockResolvedValue(undefined);
+    renewSessionAfterLeavingMock.mockResolvedValue(undefined);
+    const user = userEvent.setup();
+    renderWithProviders(<OrganizationGeneralPanel />);
+    await user.click(await screen.findByTestId('org-delete-open'));
+    await user.click(await screen.findByTestId('org-delete-confirm-confirm'));
+
+    await waitFor(() => expect(notifySuccessMock).toHaveBeenCalledTimes(1));
+    expect(navigateMock).toHaveBeenCalledWith({ to: '/' });
+    expect(screen.queryByTestId('org-delete-confirm')).not.toBeInTheDocument();
+    expect(
+      ranInOrder(
+        deleteWorkspaceMock,
+        renewSessionAfterLeavingMock,
+        navigateMock,
+        notifySuccessMock,
+      ),
+    ).toBe(true);
+  });
+
+  // A renewal that fails hands the tab to a full load of `/` and never settles
+  // (`renewSessionAfterLeaving`): nothing of the panel's may run after it.
+  it('neither closes, navigates nor toasts while the tab leaves for a full load', async () => {
+    signedInAs('Owner');
+    deleteWorkspaceMock.mockResolvedValue(undefined);
+    renewSessionAfterLeavingMock.mockReturnValue(new Promise<never>(() => undefined));
+    const user = userEvent.setup();
+    renderWithProviders(<OrganizationGeneralPanel />);
+    await user.click(await screen.findByTestId('org-delete-open'));
+    await user.click(await screen.findByTestId('org-delete-confirm-confirm'));
+
+    await waitFor(() => expect(renewSessionAfterLeavingMock).toHaveBeenCalledTimes(1));
+    expect(navigateMock).not.toHaveBeenCalled();
+    expect(notifySuccessMock).not.toHaveBeenCalled();
+    expect(screen.getByTestId('org-delete-confirm')).toBeInTheDocument();
   });
 });

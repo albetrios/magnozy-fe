@@ -22,4 +22,22 @@ describe('BroadcastConfirms', () => {
     fireEvent.click(screen.getByTestId('confirm-accept'));
     await waitFor(() => expect(onDelete).toHaveBeenCalledWith(draft));
   });
+
+  it.each([
+    ['sending', 'People who already got it keep it. Nobody else gets it.'],
+    ['waiting_for_chats', 'People who already got it keep it. Nobody else gets it.'],
+    ['scheduled', "It won't go out. You can't restart a cancelled broadcast."],
+  ] as const)('says what cancelling a %s broadcast does', (status, body) => {
+    render(
+      <BroadcastConfirms
+        cancelling={broadcastFixture({ status })}
+        onCancellingChange={vi.fn()}
+        onCancel={vi.fn()}
+        deleting={null}
+        onDeletingChange={vi.fn()}
+        onDelete={vi.fn()}
+      />,
+    );
+    expect(screen.getByTestId('broadcasts-cancel-dialog')).toHaveTextContent(body);
+  });
 });

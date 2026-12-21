@@ -8,6 +8,11 @@ Route: `/organization/$organizationSlug/paused` (D10; the old `suspended` URL re
 is wired) and, for someone holding `subscription:manage`, "Open billing" (the Settings modal's
 billing section, D47).
 
+The organization shell renders it too, as its error screen, when the server refuses a member's
+switch into a team their own list marks paused (`ORGANIZATION_PAUSED`, #77). That page gets
+`canBill={false}`: the switch never landed, so the permissions loaded are still the previous
+team's, and "Open billing" stays hidden whatever they say.
+
 Guarded by `requireSuspendedOrgStatus`, the inverse of the guard that sends users
 here: an organization that is **not** suspended is redirected to its home
 rather than shown this page. The route stays outside `requireOrgStatus` so a
@@ -16,9 +21,9 @@ that exemption from meaning "unguarded in both directions".
 
 ## Files
 
-| File                  | Responsibility                                             |
-| --------------------- | ---------------------------------------------------------- |
-| `paused.route.tsx`    | Route marker — exports `Component` rendering `PausedPage`. |
-| `paused.manifest.ts`  | Manifest — `kind: 'leaf'`, no permission.                  |
-| `paused.constants.ts` | The support address (D46) and the test ids.                |
-| `PausedPage.tsx`      | Blocked-state UI. Owns `data-testid="suspended-page"`.     |
+| File                  | Responsibility                                                               |
+| --------------------- | ---------------------------------------------------------------------------- |
+| `paused.route.tsx`    | Route marker — exports `Component` rendering `PausedPage` (props forwarded). |
+| `paused.manifest.ts`  | Manifest — `kind: 'leaf'`, no permission.                                    |
+| `paused.constants.ts` | The support address (D46) and the test ids.                                  |
+| `PausedPage.tsx`      | Blocked-state UI. Owns `data-testid="suspended-page"`.                       |

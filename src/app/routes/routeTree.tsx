@@ -2,6 +2,7 @@ import {
   createRootRoute,
   createRoute,
   createRouter,
+  type ErrorComponentProps,
   HeadContent,
   lazyRouteComponent,
   notFound,
@@ -85,6 +86,8 @@ import { RouteErrorBoundary } from '@/shared/components/RouteErrorBoundary/index
 import { RouteProgressBar } from '@/shared/components/RouteProgressBar/index.ts';
 import { SettingsModalLazy } from '@/shared/components/SettingsModal/index.ts';
 import { SectionErrorBoundary } from '@/shared/components/WidgetErrorBoundary/index.ts';
+import { AppError } from '@/shared/errors/AppError.ts';
+import { FRONTEND_ERROR_CODES } from '@/shared/errors/frontend-error-codes.ts';
 import { AppToaster } from '@/shared/notify/index.ts';
 import { useAuthStore } from '@/shared/store/useAuthStore/index.ts';
 import { useOrganizationStore } from '@/shared/store/useOrganizationStore/index.ts';
@@ -658,7 +661,8 @@ const workspacesRoute = createRoute({
 // ── Organization shell (/organization/$organizationSlug) ──
 // The URL is the single source of truth for organization context: the guard
 // chain validates the param, confirms membership (404 otherwise), syncs the
-// derived store, and refetches per-organization permissions on change.
+// derived store, and refetches per-organization permissions on change. A
+// member refused a paused team sees its paused page (the error component).
 const organizationShellRoute = createRoute({
   getParentRoute: () => rootRoute,
   path: '/organization/$organizationSlug',
@@ -686,7 +690,16 @@ const organizationShellRoute = createRoute({
       </Suspense>
     );
   },
-  errorComponent: RouteErrorBoundary,
+  // A switch into a team the person's own list marks paused, refused (`requireOrganizationContext`),
+  // is that team's paused page — without "Open billing": the switch never landed, so the
+  // permissions loaded are still the previous team's. Anything else is the route error screen
+  // every other route shows.
+  errorComponent: function OrganizationShellError(props: Readonly<ErrorComponentProps>) {
+    const paused =
+      props.error instanceof AppError &&
+      props.error.code === FRONTEND_ERROR_CODES.ORGANIZATION_PAUSED;
+    return paused ? <PausedPage canBill={false} /> : <RouteErrorBoundary {...props} />;
+  },
 });
 
 // Runs the standard leaf gateway (session → module → permission), then the
@@ -748,8 +761,11 @@ const organizationForbiddenRoute = createRoute({
 });
 
 // ── Organization home ──
-// The org index and an unknown in-org path land on Automations (D69). The leaf
-// pattern: gateway (session → module → permission), then the org status guard.
+// The org index lands on Automations (D69); an unknown in-org path is a 404 in
+// place. The leaf pattern: the org status guard, then the gateway (session →
+// module → permission) — a paused team goes to its paused page before any
+// permission is asked: its Owner keeps only `organization:read`/`update`, so a
+// permission check first answered them with the no-access page.
 const organizationIndexRoute = createRoute({
   getParentRoute: () => organizationShellRoute,
   path: '/',
@@ -790,8 +806,8 @@ const organizationAutomationsRoute = createRoute({
   staticData: { manifest: automationsManifest },
   beforeLoad: async ({ params, preload, location }) => {
     if (preload) return;
-    await gatewayFromManifest(automationsManifest)(toGateContext(location, params));
     requireOrgStatus({ params });
+    await gatewayFromManifest(automationsManifest)(toGateContext(location, params));
   },
   validateSearch: validateAutomationsSearch,
   component: AutomationsPage,
@@ -860,8 +876,8 @@ const organizationConnectRoute = createRoute({
   staticData: { manifest: connectManifest },
   beforeLoad: async ({ params, preload, location }) => {
     if (preload) return;
-    await gatewayFromManifest(connectManifest)(toGateContext(location, params));
     requireOrgStatus({ params });
+    await gatewayFromManifest(connectManifest)(toGateContext(location, params));
   },
   validateSearch: validateConnectSearch,
   component: ConnectPage,
@@ -876,8 +892,8 @@ const organizationInboxRoute = createRoute({
   staticData: { manifest: inboxManifest },
   beforeLoad: async ({ params, preload, location }) => {
     if (preload) return;
-    await gatewayFromManifest(inboxManifest)(toGateContext(location, params));
     requireOrgStatus({ params });
+    await gatewayFromManifest(inboxManifest)(toGateContext(location, params));
   },
   validateSearch: validateInboxSearch,
   component: InboxPage,
@@ -891,8 +907,8 @@ const inboxConversationRoute = createRoute({
   staticData: { manifest: inboxConversationManifest },
   beforeLoad: async ({ params, preload, location }) => {
     if (preload) return;
-    await gatewayFromManifest(inboxConversationManifest)(toGateContext(location, params));
     requireOrgStatus({ params });
+    await gatewayFromManifest(inboxConversationManifest)(toGateContext(location, params));
   },
   validateSearch: validateInboxSearch,
   component: InboxConversationPage,
@@ -906,8 +922,8 @@ const organizationAudienceRoute = createRoute({
   staticData: { manifest: audienceManifest },
   beforeLoad: async ({ params, preload, location }) => {
     if (preload) return;
-    await gatewayFromManifest(audienceManifest)(toGateContext(location, params));
     requireOrgStatus({ params });
+    await gatewayFromManifest(audienceManifest)(toGateContext(location, params));
   },
   validateSearch: validateAudienceSearch,
   component: AudiencePage,
@@ -921,8 +937,8 @@ const audienceContactRoute = createRoute({
   staticData: { manifest: audienceContactManifest },
   beforeLoad: async ({ params, preload, location }) => {
     if (preload) return;
-    await gatewayFromManifest(audienceContactManifest)(toGateContext(location, params));
     requireOrgStatus({ params });
+    await gatewayFromManifest(audienceContactManifest)(toGateContext(location, params));
   },
   validateSearch: validateAudienceSearch,
   component: AudienceContactPage,
@@ -936,8 +952,8 @@ const organizationBroadcastsRoute = createRoute({
   staticData: { manifest: broadcastsManifest },
   beforeLoad: async ({ params, preload, location }) => {
     if (preload) return;
-    await gatewayFromManifest(broadcastsManifest)(toGateContext(location, params));
     requireOrgStatus({ params });
+    await gatewayFromManifest(broadcastsManifest)(toGateContext(location, params));
   },
   validateSearch: validateBroadcastsSearch,
   component: BroadcastsPage,
@@ -951,8 +967,8 @@ const broadcastCreateRoute = createRoute({
   staticData: { manifest: broadcastCreateManifest },
   beforeLoad: async ({ params, preload, location }) => {
     if (preload) return;
-    await gatewayFromManifest(broadcastCreateManifest)(toGateContext(location, params));
     requireOrgStatus({ params });
+    await gatewayFromManifest(broadcastCreateManifest)(toGateContext(location, params));
   },
   validateSearch: validateBroadcastsSearch,
   component: BroadcastCreatePage,
@@ -966,8 +982,8 @@ const broadcastRoute = createRoute({
   staticData: { manifest: broadcastManifest },
   beforeLoad: async ({ params, preload, location }) => {
     if (preload) return;
-    await gatewayFromManifest(broadcastManifest)(toGateContext(location, params));
     requireOrgStatus({ params });
+    await gatewayFromManifest(broadcastManifest)(toGateContext(location, params));
   },
   validateSearch: validateBroadcastsSearch,
   component: BroadcastPage,
@@ -981,8 +997,8 @@ const broadcastEditRoute = createRoute({
   staticData: { manifest: broadcastEditManifest },
   beforeLoad: async ({ params, preload, location }) => {
     if (preload) return;
-    await gatewayFromManifest(broadcastEditManifest)(toGateContext(location, params));
     requireOrgStatus({ params });
+    await gatewayFromManifest(broadcastEditManifest)(toGateContext(location, params));
   },
   validateSearch: validateBroadcastsSearch,
   component: BroadcastEditPage,
