@@ -38,6 +38,16 @@ export function gotNoAnswer(error: unknown): boolean {
 }
 
 /**
+ * Pure: whether the server is still running an earlier request sent with the same idempotency key
+ * (`409`, code `conflict_in_flight`): that request has not answered yet and may still land.
+ */
+export function isStillInFlight(error: unknown): boolean {
+  if (!isHttpError(error) || error.status !== 409) return false;
+  const body = error.data as { error?: { code?: unknown } } | null | undefined;
+  return body?.error?.code === 'conflict_in_flight';
+}
+
+/**
  * Whose save a `409 record_changed` met: this tab's own save whose answer was lost, the same
  * person's save in another tab or device, or someone else's.
  */
@@ -208,8 +218,9 @@ export function useBuilderSave({
   // The draft this sheet's first Save created, as last saved: `detail` stays `null` until the
   // page opens the saved draft, and a Save before that updates it (D11, #38).
   const createdRef = useRef<AutomationDetail | null>(null);
-  // The exact body of a create that got no answer: the key may already hold it, so it is the
-  // only body that key is sent with again — any other answers `422 idempotency_key_reuse`.
+  // The exact body of a create that got no answer, or that the server still runs: the key may
+  // already hold it, so it is the only body that key is sent with again — any other answers
+  // `422 idempotency_key_reuse`.
   const lostCreateRef = useRef<AutomationWriteBody | null>(null);
   const [saving, setSaving] = useState(false);
 
@@ -224,8 +235,10 @@ export function useBuilderSave({
       lostCreateRef.current = null;
       return created;
     } catch (error) {
-      // Any answer frees the key (magnozy-be keeps only a success under it); no answer may not.
-      lostCreateRef.current = gotNoAnswer(error) ? body : null;
+      // Any answer frees the key (magnozy-be keeps only a success under it), except "still in
+      // flight": the first create still runs under the key, so its body is the one to send again,
+      // as after no answer at all.
+      lostCreateRef.current = gotNoAnswer(error) || isStillInFlight(error) ? body : null;
       throw error;
     }
   };

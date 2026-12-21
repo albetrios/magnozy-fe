@@ -14,6 +14,7 @@ import {
   gotNoAnswer,
   holdsUnansweredSave,
   isRecordChanged,
+  isStillInFlight,
   savedToastKey,
   showFieldErrors,
   useBuilderSave,
@@ -80,6 +81,15 @@ const noAnswer = () =>
   new HttpError('Network error', 0, '/app/automations/aut', 'PATCH', undefined);
 const refused = (reason: string) =>
   new HttpError('Conflict', 409, '/app/automations/aut', 'PATCH', { error: { reason } });
+/** magnozy-be's answer while a request with the same idempotency key still runs. */
+const stillInFlight = () =>
+  new HttpError('Conflict', 409, '/app/automations', 'POST', {
+    error: {
+      type: 'request_error',
+      code: 'conflict_in_flight',
+      detail: 'A request with this idempotency key is still in flight',
+    },
+  });
 const LINK_NAME_RULE = 'Use 1 to 64 letters, digits, "_", "=" or "-".';
 /** magnozy-be's `400` validation answer naming `fields` (wire names). */
 const invalid = (...fields: string[]) =>
@@ -137,6 +147,13 @@ describe('useBuilderSave helpers', () => {
     expect(gotNoAnswer(new HttpError('Server error', 500, '/x', 'PATCH'))).toBe(false);
     expect(gotNoAnswer(refused('record_changed'))).toBe(false);
     expect(gotNoAnswer(new TypeError('Failed to fetch'))).toBe(false);
+  });
+
+  it('tells a request the server still runs under its key from other conflicts', () => {
+    expect(isStillInFlight(stillInFlight())).toBe(true);
+    expect(isStillInFlight(refused('record_changed'))).toBe(false);
+    expect(isStillInFlight(noAnswer())).toBe(false);
+    expect(isStillInFlight(new Error('x'))).toBe(false);
   });
 
   it('takes a fresh version for an unanswered save only when it holds what the save sent', () => {
@@ -394,6 +411,30 @@ describe('useBuilderSave on a fresh draft (#38)', () => {
     });
     expect(sentVersions()).toEqual(['v1']);
     expect(onSaved).toHaveBeenCalledWith(updated, true, false);
+  });
+
+  it('keeps the lost create while the server still runs it, and sends that body again', async () => {
+    const created = automation('aut_new', 'v1', ME);
+    const updated = automation('aut_new', 'v2', ME);
+    api.createAutomation
+      .mockRejectedValueOnce(noAnswer())
+      .mockRejectedValueOnce(stillInFlight())
+      .mockResolvedValueOnce(created);
+    api.updateAutomation.mockResolvedValueOnce(updated);
+    const { result } = renderBuilderSave(null);
+
+    await act(() => result.current.save(created.values));
+    await act(() => result.current.save({ ...created.values, name: 'Price list 2' }));
+    await act(() => result.current.save({ ...created.values, name: 'Price list 3' }));
+
+    const [first, inFlight, replay] = api.createAutomation.mock.calls;
+    expect(inFlight?.[1]).toEqual(first?.[1]);
+    expect(replay?.[1]).toEqual(first?.[1]);
+    expect(replay?.[2]).toBe(first?.[2]);
+    expect(api.updateAutomation).toHaveBeenCalledTimes(1);
+    expect(api.updateAutomation.mock.calls[0]?.[1]).toMatchObject({
+      name: 'Price list 3',
+    });
   });
 
   it('creates from the edits once the server answered the create, even with an error', async () => {

@@ -22,8 +22,8 @@ over the list (full screen below 768px) with the header, the jump rail of the tr
   saved it last (`updated_by_user_id`): this tab's own save whose answer was lost is saved again
   once; the same person in another tab or device, or someone else, gets its own toast. The first
   Save of a new draft creates it and every later Save updates it (no second create with the first
-  key); a create that got no answer is sent again exactly as it was, with its key, then updated to
-  the edits. The move to the saved draft skips the unsaved-changes guard (the form is reset clean)
+  key); a create that got no answer, or that the server still runs (`409 conflict_in_flight`), is
+  sent again exactly as it was, with its key, then updated to the edits. The move to the saved draft skips the unsaved-changes guard (the form is reset clean)
   and gives way to an exit asked while saving. A server field error on a field the builder shows
   (`body.ref_code`, or `409 automation_ref_code_exists` → the link-name field) is put under that
   field through `mapValidationErrors` and focused — after go-live's confirm has closed — and
