@@ -122,25 +122,28 @@ export function ConversationList({
                 className="max-md:rounded-2xl"
                 actions={
                   <>
-                    <button
-                      type="button"
-                      tabIndex={-1}
-                      className={cn(
-                        SWIPE_TILE,
-                        'bg-tone-lavender text-tone-lavender-foreground',
-                      )}
-                      onClick={() => {
-                        if (!canWrite) {
-                          notify.info(t(INBOX_KEYS.toast.viewerTake));
-                          return;
-                        }
-                        if (assignment === 'me') release.mutate(conversation);
-                        else take.mutate(conversation);
-                      }}
-                    >
-                      {assignment === 'me' ? <X aria-hidden /> : <User aria-hidden />}
-                      <span>{takeLabel}</span>
-                    </button>
+                    {/* Take or Take over depends on who I am (#60): not offered while that loads. */}
+                    {myMembershipId === undefined ? null : (
+                      <button
+                        type="button"
+                        tabIndex={-1}
+                        className={cn(
+                          SWIPE_TILE,
+                          'bg-tone-lavender text-tone-lavender-foreground',
+                        )}
+                        onClick={() => {
+                          if (!canWrite) {
+                            notify.info(t(INBOX_KEYS.toast.viewerTake));
+                            return;
+                          }
+                          if (assignment === 'me') release.mutate(conversation);
+                          else take.mutate(conversation);
+                        }}
+                      >
+                        {assignment === 'me' ? <X aria-hidden /> : <User aria-hidden />}
+                        <span>{takeLabel}</span>
+                      </button>
+                    )}
                     <button
                       type="button"
                       tabIndex={-1}

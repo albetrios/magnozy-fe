@@ -1,6 +1,7 @@
 import { type InfiniteData, useQueryClient } from '@tanstack/react-query';
 import { useEffect, useRef } from 'react';
 
+import { ERRORS_KEYS } from '@/lib/i18n/errors.constants.ts';
 import i18n from '@/lib/i18n/i18n.ts';
 import { INBOX_CHANGES_POLL_MS } from '@/shared/api/conversation-counts-api.ts';
 import type { ListPage } from '@/shared/api/fetch-list-page.ts';
@@ -119,15 +120,19 @@ function useConversationWriteKeys() {
 /**
  * Take a conversation (the automations wait while the caller holds it). "Take over" on a chat a
  * teammate holds assigns it to the caller (`PATCH`, route 159) — `take` refuses that one with a
- * 409 (#60); a free chat, or one the Instagram app holds, is taken. No confirm step.
+ * 409 (#60); a free chat, or one the Instagram app holds, is taken. No confirm step. Which one
+ * depends on who the caller is: while the membership id still loads nothing is sent (the
+ * thread header and the swipe offer neither until it is known).
  */
 export function useTakeConversation() {
   const myMembershipId = useMyMembershipId();
   return useAppMutation({
-    mutationFn: (conversation: Conversation) =>
-      myMembershipId && assignmentOf(conversation, myMembershipId) === 'teammate'
+    mutationFn: async (conversation: Conversation) => {
+      if (myMembershipId === undefined) throw new Error(ERRORS_KEYS.api.unexpected);
+      return myMembershipId && assignmentOf(conversation, myMembershipId) === 'teammate'
         ? api.assignConversation(conversation.id, myMembershipId)
-        : api.takeConversation(conversation.id),
+        : api.takeConversation(conversation.id);
+    },
     invalidateKeys: useConversationWriteKeys(),
     successMessage: (_data, conversation) =>
       i18n.t(INBOX_KEYS.toast.take, {
