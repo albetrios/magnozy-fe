@@ -76,8 +76,14 @@ const config = [
      * record itself loads with the Settings chunk; 211 B); `can_manage` on the API-key contract
      * (#29, 70 B); the "Skipped" step word (#3, 23 B). The new refusals' words (#22, #27, #29)
      * live in the lazy `settings` namespace. Measured 250.22–250.24 kB across rebuilds.
+     *
+     * 250.7 kB (the npm-non-major dependency group of 2026-12-20, library code only): built side
+     * by side with `pnpm build --defaults`, main measured 250,227 B and the bump 250,610 B
+     * (+383 B gzipped), all of it in the `boot` chunk (`vendor`, `zod` and `query` byte-identical).
+     * i18next 27.2.11 → 27.2.12 adds a format/nesting splitter (+341 B: the bump with i18next held
+     * at 27.2.11 measured 250,249 B); the other 20 bumps add about 22 B.
      */
-    limit: '250.3 kB',
+    limit: '250.7 kB',
     gzip: true,
   },
   ...(cssPaths.length
