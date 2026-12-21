@@ -1,25 +1,50 @@
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
-import { renderHook, waitFor } from '@testing-library/react';
+import { act, renderHook, waitFor } from '@testing-library/react';
 import type { ReactNode } from 'react';
-import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { useOrganizationStore } from '@/shared/store/useOrganizationStore/index.ts';
 
 import { contactFixture } from '../../audience.fixtures.ts';
-import { propertyKeyOf, propertyOptionsOf, useContacts } from './useAudience.ts';
+import { audienceQueryKeys } from '../../audience-query-keys.ts';
+import {
+  useBulkDelete,
+  useBulkTag,
+  useContacts,
+  useCreateProperty,
+  useDeleteTag,
+  useMergeTag,
+  useUpdateTag,
+} from './useAudience.ts';
 
-const { listContacts } = vi.hoisted(() => ({ listContacts: vi.fn() }));
-vi.mock('../../audience-api.ts', () => ({ listContacts }));
+const api = vi.hoisted(() => ({
+  listContacts: vi.fn(),
+  createContactProperty: vi.fn(),
+  bulkTag: vi.fn(),
+  bulkDelete: vi.fn(),
+  updateContactTag: vi.fn(),
+  mergeContactTags: vi.fn(),
+  deleteContactTag: vi.fn(),
+}));
+const { listContacts, createContactProperty } = api;
+vi.mock('../../audience-api.ts', () => api);
 
 function wrapper({ children }: { children: ReactNode }) {
   const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
   return <QueryClientProvider client={client}>{children}</QueryClientProvider>;
 }
 
+/** A wrapper over a client the test seeds. */
+function wrapperOf(client: QueryClient) {
+  return function Wrapper({ children }: { children: ReactNode }) {
+    return <QueryClientProvider client={client}>{children}</QueryClientProvider>;
+  };
+}
+
 describe('useAudience', () => {
   beforeEach(() => {
     useOrganizationStore.setState({ organizationId: 'org_1', organizationSlug: 'acme' });
-    listContacts.mockReset();
+    for (const fn of Object.values(api)) fn.mockReset();
   });
 
   it('starts the list at the URL’s page cursor', async () => {
@@ -39,12 +64,143 @@ describe('useAudience', () => {
     expect(listContacts).toHaveBeenCalledWith('cha_a', { has_email: 'true' }, 'c1');
   });
 
-  it('derives a property key and options', () => {
-    expect(propertyKeyOf('Plan interest!')).toBe('plan_interest');
-    expect(propertyKeyOf('42')).toBe('property');
-    expect(propertyOptionsOf('Starter, Pro, , pro')).toEqual([
-      { value: 'starter', label: 'Starter' },
-      { value: 'pro', label: 'Pro' },
+  it('numbers a key the account already has and sends options for any language (#51)', async () => {
+    const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
+    client.setQueryData(audienceQueryKeys.properties('org_1', 'cha_a'), [
+      { id: 'cpr_1', key: 'property', label: 'સ્તર', type: 'text', options: null },
     ]);
+    createContactProperty.mockResolvedValue({
+      id: 'cpr_2',
+      key: 'property_2',
+      label: 'શહેર',
+      type: 'one_of',
+      options: null,
+    });
+    const { result } = renderHook(() => useCreateProperty('cha_a'), {
+      wrapper: wrapperOf(client),
+    });
+    await act(async () => {
+      await result.current.mutateAsync({
+        label: 'શહેર',
+        type: 'one_of',
+        options: 'Gold, ચાંદી, સોનું',
+      });
+    });
+    expect(createContactProperty).toHaveBeenCalledWith({
+      channelAccountId: 'cha_a',
+      key: 'property_2',
+      label: 'શહેર',
+      type: 'one_of',
+      options: [
+        { value: 'gold', label: 'Gold' },
+        { value: 'option_2', label: 'ચાંદી' },
+        { value: 'option_3', label: 'સોનું' },
+      ],
+    });
+  });
+});
+
+describe('useAudience › reads after a queued tag job (#55)', () => {
+  const TAG = { id: 'ctg_1', tag: 'vip', color: 'mint', count: 3 } as never;
+  const OTHER = { id: 'ctg_2', tag: 'gold', color: 'orange', count: 1 } as never;
+  /** The three write keys (lists, tags, contacts) per read. */
+  const KEYS_PER_READ = 3;
+
+  beforeEach(() => {
+    useOrganizationStore.setState({ organizationId: 'org_1', organizationSlug: 'acme' });
+    for (const fn of Object.values(api)) fn.mockReset();
+    vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout', 'Date'] });
+    vi.setSystemTime(new Date('2026-12-21T10:00:00.000Z'));
+  });
+
+  afterEach(() => {
+    vi.useRealTimers();
+  });
+
+  /** A client whose invalidations the test counts. */
+  function watchedClient() {
+    const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
+    const invalidate = vi.spyOn(client, 'invalidateQueries');
+    return { client, reads: () => invalidate.mock.calls.length / KEYS_PER_READ };
+  }
+
+  /** Reads so far after `ms` more milliseconds. */
+  async function readsAfter(ms: number, reads: () => number) {
+    await act(async () => {
+      await vi.advanceTimersByTimeAsync(ms);
+    });
+    return reads();
+  }
+
+  it('reads again at 1.5, 3, 6, 12 and 24 seconds after a bulk tag', async () => {
+    api.bulkTag.mockResolvedValue(4);
+    const { client, reads } = watchedClient();
+    const { result } = renderHook(() => useBulkTag('cha_a'), {
+      wrapper: wrapperOf(client),
+    });
+    await act(async () => {
+      await result.current.mutateAsync({
+        action: 'add_tag',
+        tag: 'vip',
+        selection: { contactIds: ['ct_1'] },
+      });
+    });
+    expect(reads()).toBe(1);
+    expect(await readsAfter(1499, reads)).toBe(1);
+    expect(await readsAfter(1, reads)).toBe(2);
+    expect(await readsAfter(1500, reads)).toBe(3);
+    expect(await readsAfter(3000, reads)).toBe(4);
+    expect(await readsAfter(6000, reads)).toBe(5);
+    expect(await readsAfter(12_000, reads)).toBe(6);
+    expect(await readsAfter(60_000, reads)).toBe(6);
+  });
+
+  it('reads again after a rename, a merge and a delete', async () => {
+    const { client, reads } = watchedClient();
+    const { result } = renderHook(
+      () => ({
+        update: useUpdateTag('cha_a'),
+        merge: useMergeTag('cha_a'),
+        remove: useDeleteTag('cha_a'),
+      }),
+      { wrapper: wrapperOf(client) },
+    );
+    await act(async () => {
+      await result.current.update.mutateAsync({ tag: TAG, name: 'very important' });
+      await result.current.merge.mutateAsync({ from: TAG, into: OTHER });
+      await result.current.remove.mutateAsync(OTHER);
+    });
+    expect(reads()).toBe(3);
+    expect(await readsAfter(30_000, reads)).toBe(3 + 3 * 5);
+  });
+
+  it('reads once for a colour-only change', async () => {
+    const { client, reads } = watchedClient();
+    const { result } = renderHook(() => useUpdateTag('cha_a'), {
+      wrapper: wrapperOf(client),
+    });
+    await act(async () => {
+      await result.current.mutateAsync({ tag: TAG, color: 'orange' });
+    });
+    expect(await readsAfter(30_000, reads)).toBe(1);
+  });
+
+  it('starts a bulk delete’s reads when its undo window ends', async () => {
+    api.bulkDelete.mockResolvedValue({
+      id: 'cbd_1',
+      matched_count: 2,
+      restore_until: '2026-12-21T10:00:10.000Z',
+    });
+    const { client, reads } = watchedClient();
+    const { result } = renderHook(() => useBulkDelete('cha_a'), {
+      wrapper: wrapperOf(client),
+    });
+    await act(async () => {
+      await result.current.mutateAsync({ contactIds: ['ct_1', 'ct_2'] });
+    });
+    expect(reads()).toBe(1);
+    expect(await readsAfter(11_499, reads)).toBe(1);
+    expect(await readsAfter(1, reads)).toBe(2);
+    expect(await readsAfter(30_000, reads)).toBe(6);
   });
 });

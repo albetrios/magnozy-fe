@@ -9,7 +9,8 @@ mounted; the contact opens as the child route `$contactId/`, a drawer over the
 table. The account is this device's pick for the workspace (D26), else the first
 connected one.
 
-URL state (`audience.search.ts`): `q` (sent from 3 characters), `tag`, `sort`
+URL state (`audience.search.ts`): `q` (sent from 3 characters, a leading `@`
+not counted — magnozy-be drops it, #57), `tag`, `sort`
 (`recent` · `newest` · `username`) and `page` — the keyset cursor the list starts
 at, so a shared link reopens the same slice; the table loads more in place.
 Page state: the filter rules, the column set and the selection (the table's
@@ -43,6 +44,7 @@ opens (#50).
 | `shared/audience-filters.ts`        | Rules → list query params.                                      |
 | `shared/audience-rule-label.ts`     | A rule's chip label.                                            |
 | `shared/audience-tags.ts`           | Tag normalising (tag colours: `../shared/tag-tones.ts`, D121).  |
+| `shared/audience-properties.ts`     | A property's key and option values from labels in any language. |
 | `shared/audience-query-keys.ts`     | Org- and account-scoped query keys.                             |
 | `shared/audience-links.ts`          | Hrefs for the table, a contact and its chat.                    |
 | `shared/components/TagChip/`        | A tag in its tone.                                              |
@@ -55,7 +57,10 @@ opens (#50).
 
 None. A username rule reads magnozy-be's `username` list filter (contains) or the
 `username` condition (`is`), and "Any automation" is the `automation` condition
-without an `automation_id`; segments keep both.
+without an `automation_id`; segments keep both. "Triggered an automation" is that
+condition's `ran` state and "Gave email or phone" its `gave_details` state, both
+with the rule's `days` (C1, #52); one saved without `days`, or the old has-email
+or has-phone group, reads back as 365 days (every stored run).
 
 ## Test ids
 

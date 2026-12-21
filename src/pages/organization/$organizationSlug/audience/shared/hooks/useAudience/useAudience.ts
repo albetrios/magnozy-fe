@@ -11,10 +11,12 @@ import { AUDIENCE_KEYS, AUDIENCE_NS } from '../../../audience.constants.ts';
 import * as api from '../../audience-api.ts';
 import type {
   Contact,
+  ContactProperty,
   ContactTag,
   PropertyType,
   TagColor,
 } from '../../audience-contracts.ts';
+import { propertyKeyOf, propertyOptionsOf } from '../../audience-properties.ts';
 import { audienceQueryKeys } from '../../audience-query-keys.ts';
 
 const t = (key: string, options?: Record<string, unknown>) =>
@@ -84,8 +86,32 @@ function useContactWriteKeys(accountId: string | null) {
   ];
 }
 
-/** Add or remove one tag on the selected contacts (a queued job). */
+/** When a queued job's reads run again: 1.5, 3, 6, 12 and 24 seconds after it starts. */
+const QUEUED_JOB_REFRESH_MS = [1500, 3000, 6000, 12_000, 24_000] as const;
+
+/**
+ * `refreshAfterQueuedJob(startAfterMs)`: read the contact write keys again a few
+ * times over the next half minute (#55). magnozy-be answers a tag rename, merge,
+ * delete or bulk tag before its background job has moved the contacts (there is
+ * no job-status route), so the one refresh on the answer still shows "0 people"
+ * or the old name. No cleanup on unmount: the query client outlives the page,
+ * and a read with no one watching only marks the query stale.
+ */
+function useRefreshAfterQueuedJob(accountId: string | null) {
+  const queryClient = useQueryClient();
+  const keys = useContactWriteKeys(accountId);
+  return (startAfterMs = 0) => {
+    for (const delay of QUEUED_JOB_REFRESH_MS) {
+      setTimeout(() => {
+        for (const queryKey of keys) void queryClient.invalidateQueries({ queryKey });
+      }, startAfterMs + delay);
+    }
+  };
+}
+
+/** Add or remove one tag on the selected contacts (a queued job, read again after it). */
 export function useBulkTag(accountId: string | null) {
+  const refreshAfterQueuedJob = useRefreshAfterQueuedJob(accountId);
   return useAppMutation({
     mutationFn: (
       vars: {
@@ -113,19 +139,24 @@ export function useBulkTag(accountId: string | null) {
           tag: vars.tag,
         },
       ),
+    onSuccess: () => refreshAfterQueuedJob(),
   });
 }
 
 /**
  * Start erasing the selected contacts. magnozy-be holds the erase for a
  * 10-second grace (`restore_until`), so the caller offers Undo
- * ({@link useRestoreBulkDeletion}) at once; the toast is the caller's.
+ * ({@link useRestoreBulkDeletion}) at once; the toast is the caller's. The
+ * reads after the job start when that grace ends.
  */
 export function useBulkDelete(accountId: string | null) {
+  const refreshAfterQueuedJob = useRefreshAfterQueuedJob(accountId);
   return useAppMutation({
     mutationFn: (selection: api.ContactSelection, action) =>
       api.bulkDelete(accountId ?? '', selection, action.idempotencyKey),
     invalidateKeys: useContactWriteKeys(accountId),
+    onSuccess: (started) =>
+      refreshAfterQueuedJob(Math.max(0, Date.parse(started.restore_until) - Date.now())),
   });
 }
 
@@ -200,8 +231,9 @@ export function useExportContacts(accountId: string | null) {
   });
 }
 
-/** Rename or recolour one tag. */
+/** Rename or recolour one tag (a rename is a queued job, read again after it). */
 export function useUpdateTag(accountId: string | null) {
+  const refreshAfterQueuedJob = useRefreshAfterQueuedJob(accountId);
   return useAppMutation({
     mutationFn: (vars: { tag: ContactTag; name?: string; color?: TagColor }) =>
       api.updateContactTag(vars.tag.id, {
@@ -213,73 +245,55 @@ export function useUpdateTag(accountId: string | null) {
       vars.name
         ? t(AUDIENCE_KEYS.toast.renamed, { from: vars.tag.tag, to: vars.name })
         : t(AUDIENCE_KEYS.toast.recoloured, { tag: vars.tag.tag }),
+    // A new name is a queued job on the contacts; a colour alone is not.
+    onSuccess: (_data, vars) => {
+      if (vars.name) refreshAfterQueuedJob();
+    },
   });
 }
 
-/** Merge one tag into another. */
+/** Merge one tag into another (a queued job, read again after it). */
 export function useMergeTag(accountId: string | null) {
+  const refreshAfterQueuedJob = useRefreshAfterQueuedJob(accountId);
   return useAppMutation({
     mutationFn: (vars: { from: ContactTag; into: ContactTag }) =>
       api.mergeContactTags([vars.from.id], vars.into.id),
     invalidateKeys: useContactWriteKeys(accountId),
     successMessage: (_data, vars) =>
       t(AUDIENCE_KEYS.toast.merged, { from: vars.from.tag, to: vars.into.tag }),
+    onSuccess: () => refreshAfterQueuedJob(),
   });
 }
 
-/** Delete one tag (it comes off every contact). */
+/** Delete one tag; it comes off every contact (a queued job, read again after it). */
 export function useDeleteTag(accountId: string | null) {
+  const refreshAfterQueuedJob = useRefreshAfterQueuedJob(accountId);
   return useAppMutation({
     mutationFn: (tag: ContactTag) => api.deleteContactTag(tag.id),
     invalidateKeys: useContactWriteKeys(accountId),
     successMessage: (_data, tag) => t(AUDIENCE_KEYS.toast.tagDeleted, { tag: tag.tag }),
+    onSuccess: () => refreshAfterQueuedJob(),
   });
-}
-
-/** `text` with every run of other characters as one `_`, no `_` at either end. */
-function snake(text: string): string {
-  const words = text
-    .toLowerCase()
-    .split(/[^a-z0-9]/)
-    .filter(Boolean);
-  return words.join('_');
-}
-
-/** A label as a property key: lowercase letters, digits and `_`, starting with a letter. */
-export function propertyKeyOf(label: string): string {
-  const slug = snake(label.normalize('NFKD'));
-  const start = slug.search(/[a-z]/);
-  const key = start === -1 ? '' : slug.slice(start).slice(0, 40);
-  return key.endsWith('_') ? key.slice(0, -1) || 'property' : key || 'property';
-}
-
-/** A comma-separated options line as `one_of` options (value = its key form). */
-export function propertyOptionsOf(line: string): { value: string; label: string }[] {
-  const seen = new Set<string>();
-  const options: { value: string; label: string }[] = [];
-  for (const part of line.split(',')) {
-    const label = part.trim();
-    const value = snake(label).slice(0, 40);
-    if (!value || seen.has(value)) continue;
-    seen.add(value);
-    options.push({ value, label: label.slice(0, 50) });
-  }
-  return options;
 }
 
 /** Create a custom property; it becomes a column, switched on. */
 export function useCreateProperty(accountId: string | null) {
   const organizationId = useOrganizationId();
+  const queryClient = useQueryClient();
+  const propertiesKey = audienceQueryKeys.properties(organizationId, accountId);
   return useAppMutation({
-    mutationFn: (vars: { label: string; type: PropertyType; options: string }) =>
-      api.createContactProperty({
+    mutationFn: (vars: { label: string; type: PropertyType; options: string }) => {
+      // The account's keys (at most 20, read by the page): a second `property` becomes `property_2`.
+      const cached = queryClient.getQueryData<ContactProperty[]>(propertiesKey) ?? [];
+      return api.createContactProperty({
         channelAccountId: accountId ?? '',
-        key: propertyKeyOf(vars.label),
+        key: propertyKeyOf(vars.label, new Set(cached.map((property) => property.key))),
         label: vars.label,
         type: vars.type,
         options: vars.type === 'one_of' ? propertyOptionsOf(vars.options) : undefined,
-      }),
-    invalidateKeys: [audienceQueryKeys.properties(organizationId, accountId)],
+      });
+    },
+    invalidateKeys: [propertiesKey],
     successMessage: (property) =>
       t(AUDIENCE_KEYS.toast.created, { name: property.label }),
   });
