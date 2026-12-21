@@ -9,6 +9,7 @@ import {
 import { LoadMoreRow } from '@/shared/components/LoadMoreRow/index.ts';
 import { settingsHash } from '@/shared/components/SettingsModal/settings-hash-grammar.ts';
 import { useAppQuery } from '@/shared/hooks/useAppQuery/index.ts';
+import { useCan } from '@/shared/hooks/useCan/index.ts';
 import { useMediaQuery } from '@/shared/hooks/useMediaQuery/index.ts';
 import { useMembers } from '@/shared/hooks/useMembers/index.ts';
 import { notify } from '@/shared/notify/index.ts';
@@ -86,6 +87,7 @@ export function AutomationsHome({ account, base, access }: AutomationsHomeProps)
   const swipe = useMediaQuery(SWIPE_QUERY, false);
   const [problemsHidden, setProblemsHidden] = useState(false);
   const handle = atHandle(account) ?? account.handle;
+  const canReconnect = useCan({ permission: 'channel-account:manage' });
 
   const list = useAppQuery({
     queryKey: automationKeys.list(account.id, SERVER_SORT[sort]),
@@ -170,6 +172,7 @@ export function AutomationsHome({ account, base, access }: AutomationsHomeProps)
           problems={problems}
           handle={account.handle}
           canFix={access.canWrite}
+          canReconnect={canReconnect}
           busyId={problemFix.busyId}
           onFix={(problem) => void problemFix.fix(problem)}
           onHide={() => {

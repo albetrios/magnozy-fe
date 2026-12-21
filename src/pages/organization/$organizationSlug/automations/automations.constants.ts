@@ -142,6 +142,7 @@ export const AUTOMATIONS_KEYS = {
     detail: (kind: ProblemKind) => `problems.kind.${kind}.detail`,
     fix: (kind: ProblemKind) => `problems.kind.${kind}.fix`,
     account: 'problems.account',
+    askAdmin: 'problems.askAdmin',
     business: {
       region: 'problems.business.region',
       title: 'problems.business.title',
@@ -223,6 +224,7 @@ export const AUTOMATIONS_TEST_IDS = {
   problemsHide: 'automations-banner-problems-hide',
   businessReconnect: 'automations-banner-business-reconnect',
   problemFix: (id: string) => `automations-problem-fix-${id}`,
+  problemAskAdmin: (id: string) => `automations-problem-ask-admin-${id}`,
   skeleton: 'automations-skeleton',
   empty: 'automations-empty',
   emptyNew: 'automations-empty-new',

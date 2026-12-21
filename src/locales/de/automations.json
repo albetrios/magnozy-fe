@@ -229,7 +229,8 @@
         "fix": "Reconnect"
       }
     },
-    "account": "This account"
+    "account": "This account",
+    "askAdmin": "Ask an Admin to reconnect."
   },
   "list": {
     "loading": "Loading automations",

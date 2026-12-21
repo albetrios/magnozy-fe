@@ -4,4 +4,8 @@ export {
   type ProblemFix,
   problemFix,
 } from './problem-look.ts';
-export { ProblemsBanner, type ProblemsBannerProps } from './ProblemsBanner.tsx';
+export {
+  AskAdminNote,
+  ProblemsBanner,
+  type ProblemsBannerProps,
+} from './ProblemsBanner.tsx';

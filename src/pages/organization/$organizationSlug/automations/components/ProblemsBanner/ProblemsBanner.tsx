@@ -22,6 +22,11 @@ export interface ProblemsBannerProps {
   handle: string;
   /** Owner/Admin/Editor see fix buttons (`canFix = canWrite`). */
   canFix: boolean;
+  /**
+   * Owner/Admin may reconnect (`channel-account:manage`); without it a Reconnect fix shows
+   * "Ask an Admin to reconnect." in the button's place (bug 14).
+   */
+  canReconnect: boolean;
   /** The problem being fixed right now (its button spins and locks). */
   busyId: string | null;
   onFix: (problem: HealthProblem) => void;
@@ -62,6 +67,7 @@ function BusinessReconnectCard({
   problem,
   handle,
   canFix,
+  canReconnect,
   busyId,
   onFix,
 }: Omit<ProblemsBannerProps, 'problems' | 'onHide'> & { problem: HealthProblem }) {
@@ -89,7 +95,8 @@ function BusinessReconnectCard({
           </p>
         </div>
       </div>
-      {canFix ? (
+      {canFix && !canReconnect ? <AskAdminNote problemId={problem.id} /> : null}
+      {canFix && canReconnect ? (
         <Button
           type="button"
           size="sm"
@@ -107,10 +114,26 @@ function BusinessReconnectCard({
   );
 }
 
+/**
+ * Shown in a Reconnect button's place to a member who can edit automations but not manage
+ * connected accounts (an Editor): reconnecting needs an Owner or Admin (bug 14).
+ */
+export function AskAdminNote({ problemId }: { problemId: string }) {
+  const { t } = useTranslation(AUTOMATIONS_NS);
+  return (
+    <p
+      data-testid={IDS.problemAskAdmin(problemId)}
+      className="text-muted-foreground flex-none text-[0.8125rem] max-sm:w-full"
+    >
+      {t(KEYS.problems.askAdmin)}
+    </p>
+  );
+}
+
 /** The butter strip of automation (and other account) problems, with its × to hide it. */
 function ProblemsStrip(props: ProblemsBannerProps) {
   const { t } = useTranslation(AUTOMATIONS_NS);
-  const { problems, handle, canFix, busyId } = props;
+  const { problems, handle, canFix, canReconnect, busyId } = props;
   return (
     <section
       aria-label={t(KEYS.problems.region)}
@@ -169,7 +192,10 @@ function ProblemsStrip(props: ProblemsBannerProps) {
                   {t(KEYS.problems.detail(problem.kind), { handle })}
                 </p>
               </div>
-              {canFix ? (
+              {canFix && !canReconnect && problemFix(problem.kind) === 'reconnect' ? (
+                <AskAdminNote problemId={problem.id} />
+              ) : null}
+              {canFix && (canReconnect || problemFix(problem.kind) !== 'reconnect') ? (
                 <Button
                   type="button"
                   size="sm"
