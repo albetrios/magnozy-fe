@@ -8,6 +8,7 @@ import type { ReactNode } from 'react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import type { ListPage } from '@/shared/api/fetch-list-page.ts';
+import { notify } from '@/shared/notify/index.ts';
 import { useOrganizationStore } from '@/shared/store/useOrganizationStore/index.ts';
 
 import { conversationFixture, messageFixture } from '../../inbox.fixtures.ts';
@@ -16,21 +17,28 @@ import { inboxQueryKeys } from '../../inbox-query-keys.ts';
 import {
   conversationHandle,
   useConversations,
+  useSendAttachment,
   useSendReply,
   useTakeConversation,
 } from './useInbox.ts';
 
-const { assignConversation, listConversations, sendReply, takeConversation } = vi.hoisted(
-  () => ({
-    assignConversation: vi.fn(),
-    listConversations: vi.fn(),
-    sendReply: vi.fn(),
-    takeConversation: vi.fn(),
-  }),
-);
+const {
+  assignConversation,
+  listConversations,
+  sendAttachment,
+  sendReply,
+  takeConversation,
+} = vi.hoisted(() => ({
+  assignConversation: vi.fn(),
+  listConversations: vi.fn(),
+  sendAttachment: vi.fn(),
+  sendReply: vi.fn(),
+  takeConversation: vi.fn(),
+}));
 vi.mock('../../inbox-api.ts', () => ({
   assignConversation,
   listConversations,
+  sendAttachment,
   sendReply,
   takeConversation,
 }));
@@ -115,6 +123,51 @@ describe('useInbox', () => {
       await takeOn(conversationFixture({ taken_by: 'instagram_app' }));
       expect(takeConversation).toHaveBeenCalledWith('igc_1');
       expect(assignConversation).not.toHaveBeenCalled();
+    });
+  });
+
+  describe('useSendAttachment — "Sent" only for a file that went (#63)', () => {
+    const conversation = conversationFixture();
+    const photo = new File(['bytes'], 'photo.jpg', { type: 'image/jpeg' });
+
+    async function send(answer: Message) {
+      sendAttachment.mockReset().mockResolvedValue(answer);
+      vi.mocked(notify.success).mockClear();
+      const client = new QueryClient({
+        defaultOptions: { queries: { retry: false }, mutations: { retry: false } },
+      });
+      const invalidate = vi.spyOn(client, 'invalidateQueries');
+      const { result } = renderHook(() => useSendAttachment(conversation), {
+        wrapper: ({ children }: { children: ReactNode }) => (
+          <QueryClientProvider client={client}>{children}</QueryClientProvider>
+        ),
+      });
+      await act(() => result.current.mutateAsync(photo));
+      const invalidated = invalidate.mock.calls.map(([filters]) => filters?.queryKey);
+      return { invalidated };
+    }
+
+    it('confirms a file Instagram took', async () => {
+      await send(messageFixture({ kind: 'image', send_status: 'sent' }));
+      expect(notify.success).toHaveBeenCalledWith(expect.stringContaining('@sunny'));
+    });
+
+    it('shows no "Sent" for a file Instagram refused (saved failed)', async () => {
+      await send(messageFixture({ kind: 'image', send_status: 'failed' }));
+      expect(notify.success).not.toHaveBeenCalled();
+    });
+
+    it('moves the lists, the counts and the log either way', async () => {
+      const { invalidated } = await send(
+        messageFixture({ kind: 'image', send_status: 'failed' }),
+      );
+      expect(invalidated).toEqual(
+        expect.arrayContaining([
+          inboxQueryKeys.lists('org_1'),
+          inboxQueryKeys.counts('org_1'),
+          inboxQueryKeys.messages('org_1', conversation.id),
+        ]),
+      );
     });
   });
 

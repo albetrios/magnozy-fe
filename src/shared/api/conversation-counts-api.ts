@@ -15,6 +15,12 @@ const conversationCountsSchema = z.object({
   waiting_on_us: z.number(),
 });
 
+/**
+ * How often the inbox asks magnozy-be what changed, and the badge counts are read again (ms),
+ * while the tab is visible — one poll for the inbox and its counts (#62).
+ */
+export const INBOX_CHANGES_POLL_MS = 15_000;
+
 /** The badge counts. */
 export type ConversationCounts = z.infer<typeof conversationCountsSchema>;
 
