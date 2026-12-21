@@ -6,8 +6,9 @@ import { publicId } from '@/core/types/wire.ts';
  * One row of `GET /users/me/organizations` as the workspace cards read it — the
  * fields the shared summary (`shared/tenancy/me-context.ts` → `organizationWire`)
  * drops: the logo colour, the caller's role and the live automations count
- * (D44). Lenient where the card can do without: a missing colour reads slate,
- * a missing count zero.
+ * (D44) — plus the team's status, for the "Paused" tag (#77). Lenient where the
+ * card can do without: a missing colour reads slate, a missing count zero, a
+ * missing or unknown status active.
  */
 const LOGO_COLORS = ['sky', 'lavender', 'sage', 'peach', 'slate'] as const;
 
@@ -22,6 +23,7 @@ export const workspaceCardWire = z.object({
   logo_color: z.enum(LOGO_COLORS).catch('slate'),
   role: z.object({ name: z.string() }).nullable().catch(null),
   live_automations_count: z.number().int().nonnegative().catch(0),
+  status: z.enum(['ACTIVE', 'SUSPENDED', 'ARCHIVED']).catch('ACTIVE'),
 });
 
 /** One of the workspace logo colours. */
@@ -36,4 +38,6 @@ export interface WorkspaceCard {
   /** The caller's main role in it; `null` when magnozy-be sends none. */
   roleName: string | null;
   liveAutomations: number;
+  /** The team is paused (SUSPENDED); ARCHIVED and ACTIVE are not. */
+  paused: boolean;
 }

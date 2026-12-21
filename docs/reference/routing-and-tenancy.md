@@ -26,7 +26,7 @@ tenant's record volume). Internal DB ids never appear in URLs.
 /organization                                                    organization picker
 /organization/$organizationSlug                                   the organization's home → redirects to /dashboard
 /organization/$organizationSlug/dashboard                         the Dashboard (an empty state today)
-/organization/$organizationSlug/suspended                         blocked-state page (status guard target)
+/organization/$organizationSlug/paused                            blocked-state page (status guard target; the old `suspended` URL redirects here)
 ```
 
 - **Do not use:** `/o/…`, `/org/…`, `/app/…`, session-based organization, query-param organization.
@@ -61,7 +61,7 @@ tenant's record volume). Internal DB ids never appear in URLs.
 "sub-pages" segment and the mirror must be literal. "Everything between two `*.route.tsx` files
 belongs to the parent" still holds.
 
-> **Built today:** the Dashboard (`dashboard/`) and `suspended/` exist under
+> **Built today:** the Dashboard (`dashboard/`) and `paused/` exist under
 > `$organizationSlug/`. The `members/`, `billing/` and `reports/` islands below are **shapes** (planned,
 > not on disk) — scaffold them against these rules when requirements land.
 
@@ -97,7 +97,7 @@ src/pages/
         │           ├── INVOICE_ID.OVERVIEW.md
         │           ├── invoice-id.route.tsx  invoice-id.manifest.ts  InvoiceDetailPage.tsx
         ├── reports/                             4-file island
-        └── suspended/                           4-file island (status-guard target)
+        └── paused/                              4-file island (status-guard target)
 ```
 
 ### Naming rules (validator-enforced)
@@ -162,12 +162,20 @@ Implemented chain for `/organization/acme/…` (shell guards on `$organizationSl
    switch then gets magnozy-be's 403, which the guard answers with the same **404**, dropping the
    stale list (a 403 with reason `mfa_required` is not a membership answer and propagates: the
    route's error boundary shows the workspace's 2FA rule, opens Settings → Security to set it up
-   and opens the workspace again once it is on — or, with 2FA already on, signs in again with it)
-4. `gatewayFromManifest(manifest)` (`core/security/gateway.ts`) — on the **leaf** route:
-   session → module (`requireModuleGate`) → permission (`requirePermissionGate`,
+   and opens the workspace again once it is on — or, with 2FA already on, signs in again with it).
+   magnozy-be refuses a member's switch into a **paused** (SUSPENDED) team with the same reason-less
+   403: when the person's own list marks the team SUSPENDED (ARCHIVED reads active), the guard
+   throws `ORGANIZATION_PAUSED` instead of the 404, and the shell's error component renders the
+   paused page — without "Open billing", because the switch never landed and the permissions loaded
+   are still the previous team's
+4. `requireOrgStatus` (`app/guards/org-gates.ts` → `requireActiveOrganization`) — runs **first** on
+   the leaf, before the gateway: active / subscription valid → else `…/paused` (which runs the
+   inverse, `requireSuspendedOrgStatus`, so neither can loop). Status before permission: a paused
+   team's Owner holds only `organization:read` / `update`, so a permission check first answered
+   them with the no-access page instead of the paused one
+5. `gatewayFromManifest(manifest)` (`core/security/gateway.ts`) — on the **leaf** route, after the
+   status guard: session → module (`requireModuleGate`) → permission (`requirePermissionGate`,
    `manifest.permission`) → else **403** `/unauthorized`
-5. `requireOrgStatus` (`app/guards/route-guards.ts`) — runs **after** the gateway on the leaf:
-   active / subscription valid → else `…/suspended`
 6. **Resource scope is NOT a frontend guard** — the route loader's data fetch _is_ the check:
    the API returns the resource scoped to the organization (and parent resource), and a
    standardized error mapping turns API 404/403 into the NotFound/Unauthorized islands.

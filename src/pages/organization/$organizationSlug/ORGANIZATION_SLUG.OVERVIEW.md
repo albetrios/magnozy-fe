@@ -19,9 +19,12 @@ permissions on change. Spec: `docs/reference/routing-and-tenancy.md`.
 
 Shell: preload bail-out → `requireAuth` → `requireTeamDeployment` →
 `requireProvisionedWorkspace` → `resolveActiveOrg` (URL → store context sync;
-malformed/unknown/non-member → 404). Leaves then run `gatewayFromManifest(manifest)`
-(session → module → permission) followed by `requireOrgStatus` (suspended → `paused/`);
-the `paused` leaf runs the gateway but intentionally skips `requireOrgStatus`, so the
+malformed/unknown/non-member → 404; a refused switch into a team the person's own list
+marks paused → the shell's error component renders the paused page, without "Open billing").
+Leaves then run `requireOrgStatus` (suspended → `paused/`) followed by
+`gatewayFromManifest(manifest)` (session → module → permission) — status first, so a paused
+team's Owner, who keeps only `organization:read` / `update`, lands on the paused page, not the
+no-access one; the `paused` leaf runs the gateway but intentionally skips `requireOrgStatus`, so the
 blocked state renders without a redirect loop. The `forbidden` leaf runs the gateway only. See `app/guards/GUARDS.OVERVIEW.md`.
 
 ## Children (direct nesting — no sub-pages bucket)

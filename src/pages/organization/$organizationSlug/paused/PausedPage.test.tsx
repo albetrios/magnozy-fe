@@ -47,6 +47,16 @@ describe('PausedPage', () => {
     expect(billing.getAttribute('href')).toContain('#settings/organization/billing');
   });
 
+  // #77: the organization shell draws this page for a switch the server refused, while the
+  // permissions loaded are still the previous team's — they must not offer this team's billing.
+  it('never shows "Open billing" with canBill off, whatever the permissions say', async () => {
+    canBill.value = true;
+    renderWithProviders(<PausedPage canBill={false} />);
+    await screen.findByTestId('suspended-page');
+    expect(screen.queryByTestId('paused-open-billing')).not.toBeInTheDocument();
+    expect(screen.getByTestId('suspended-switch-organization')).toBeInTheDocument();
+  });
+
   it('keeps "Contact support" with no support address and says so in a toast (D46)', async () => {
     const user = userEvent.setup();
     renderWithProviders(<PausedPage />);

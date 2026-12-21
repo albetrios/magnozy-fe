@@ -21,6 +21,7 @@ export async function fetchWorkspaceCards(): Promise<WorkspaceCard[]> {
             logoColor: row.logo_color,
             roleName: row.role?.name ?? null,
             liveAutomations: row.live_automations_count,
+            paused: row.status === 'SUSPENDED',
           },
         ],
   );

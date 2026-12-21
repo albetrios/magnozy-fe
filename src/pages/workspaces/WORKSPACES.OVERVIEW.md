@@ -22,7 +22,8 @@ opens at sign-in and which to open now.
 "Choose a workspace", the invitations, a search over the names (trimmed, case-insensitive, on
 every keystroke; focused on arrival), the rows and "Create workspace". A row is the 46px initials
 tile in the workspace's `logo_color` (tilted −5° / 4° on alternate rows), the name (one line,
-ellipsis), "{n} live automations" (D44) and the role chip (shared `RoleChip`, D43). Picking a row
+ellipsis), "{n} live automations" (D44), the role chip (shared `RoleChip`, D43) and, on a team
+paused by magnozy-be (`status` SUSPENDED; ARCHIVED is not), a "Paused" pill (#77). Picking a row
 opens the workspace's Automations with "Opened {name}"; ArrowUp / ArrowDown move between rows.
 The rows come from `GET /users/me/organizations` through this island's own fetch
 (`workspaces.api.ts`), because the shared summary drops the colour, role and count; its cache key
@@ -39,11 +40,12 @@ says so. The row's link covers the whole row (`after:` layer); only the star sit
 | ---------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `workspaces.route.tsx`       | Route marker — exports `Component` rendering `WorkspacesPage`.                                                                                                                                                   |
 | `workspaces.manifest.ts`     | Manifest — `kind: 'leaf'`, `children: []`, `permission: null` (bespoke guards in routeTree).                                                                                                                     |
-| `workspaces.contracts.ts`    | Wire schema of a `GET /users/me/organizations` row as a card (logo colour, role, live automations).                                                                                                              |
+| `workspaces.contracts.ts`    | Wire schema of a `GET /users/me/organizations` row as a card (logo colour, role, live automations, status → `paused`).                                                                                           |
+| `workspaces.constants.ts`    | The island's test ids (`WORKSPACES_TEST_IDS`).                                                                                                                                                                   |
 | `workspaces.api.ts`          | `fetchWorkspaceCards` — every page, rows without a slug left out.                                                                                                                                                |
 | `workspaces-filter.ts`       | `filterWorkspaces` — the search match.                                                                                                                                                                           |
 | `hooks/useWorkspaceCards/`   | The cards query (no toast; the list shows its own error card).                                                                                                                                                   |
-| `components/WorkspaceRow/`   | One row: tile, name, live automations, role chip, star, chevron.                                                                                                                                                 |
+| `components/WorkspaceRow/`   | One row: tile, name, live automations, role chip, "Paused" pill, star, chevron.                                                                                                                                  |
 | `WorkspacesPage.tsx`         | The card on the status frame: title, invitations, search + rows (`WorkspaceList`, with loading, empty, no-match and error states), Create workspace (the create drawer). Owns `data-testid="organization-page"`. |
 | `components/InvitationList/` | The pending invitations: a row per invitation — workspace, roles · inviter, expiry, Accept / Decline (confirm) — and the accept / decline flow (`acceptInvitationAndOpenWorkspace`, `declineInvitation`).        |
 
