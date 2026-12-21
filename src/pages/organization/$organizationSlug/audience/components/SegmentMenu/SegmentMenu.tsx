@@ -15,7 +15,6 @@ import {
   useRenameSegment,
   useRuleCounts,
   useSaveSegment,
-  useSegmentCounts,
 } from '../../shared/hooks/useAudienceSegments/index.ts';
 import { ALL_SEGMENT, SegmentDropdown, type SegmentOption } from './SegmentDropdown.tsx';
 import { SegmentNameDialog } from './SegmentNameDialog.tsx';
@@ -30,16 +29,19 @@ function useSegmentOptions(
   const { t } = useTranslation(AUDIENCE_NS);
   const segmentsQuery = useAudienceSegments(accountId);
   const segments = useMemo(() => segmentsQuery.data ?? [], [segmentsQuery.data]);
-  const ruleSets = useMemo(() => [[], rules], [rules]);
+  // All, the current rules, then each saved segment's rules: every number is the count of
+  // the list that choice opens (a segment's pick sets the rules to its rules).
+  const ruleSets = useMemo(
+    () => [[], rules, ...segments.map((segment) => segment.rules)],
+    [rules, segments],
+  );
   const counts = useRuleCounts(accountId, search, ruleSets, anchor);
-  const segmentIds = useMemo(() => segments.map((segment) => segment.id), [segments]);
-  const segmentCounts = useSegmentCounts(accountId, segmentIds);
   const options: SegmentOption[] = [
     { id: ALL_SEGMENT, name: t(AUDIENCE_KEYS.segments.all), count: counts[0] ?? null },
     ...segments.map((segment, index) => ({
       id: segment.id,
       name: segment.name,
-      count: segmentCounts[index] ?? null,
+      count: counts[index + 2] ?? null,
     })),
   ];
   const active = segments.find((segment) => sameRules(segment.rules, rules)) ?? null;

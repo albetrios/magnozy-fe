@@ -11,8 +11,6 @@ import {
   listContactProperties,
 } from './audience-api.ts';
 import {
-  type AudienceCount,
-  audienceCountSchema,
   type ContactProperty,
   segmentSchema,
   type SegmentWire,
@@ -421,24 +419,6 @@ export async function renameAudienceSegment(id: string, name: string): Promise<v
 /** Deletes one (`DELETE /app/segments/{segment_id}`); its people stay. */
 export async function deleteAudienceSegment(id: string): Promise<void> {
   await apiClient.delete(`${APP_API}/segments/${encodeURIComponent(id)}`);
-}
-
-/**
- * How many people a saved segment holds (`POST /app/segments/audience-count`).
- * A count past magnozy-be's two seconds answers `is_counting` — ask again with
- * a fresh key.
- */
-export async function countAudienceSegment(
-  accountId: string,
-  segmentId: string,
-  idempotencyKey: string,
-): Promise<AudienceCount> {
-  const res = await apiClient.post<unknown>(
-    `${APP_API}/segments/audience-count`,
-    { channel_account_id: accountId, segment_id: segmentId },
-    { idempotencyKey },
-  );
-  return audienceCountSchema.parse(res.data);
 }
 
 /** A rule's identity for comparing filters: its condition, else the rule itself. */

@@ -159,18 +159,6 @@ export const segmentSchema = z.object({
 export type SegmentWire = z.infer<typeof segmentSchema>;
 
 /**
- * An audience count (`POST /app/segments/audience-count`): `matched` is
- * `null` while magnozy-be still counts in the background (`is_counting`).
- */
-export const audienceCountSchema = z.object({
-  matched: z.number().nullable(),
-  is_counting: z.boolean(),
-});
-
-/** One audience count. */
-export type AudienceCount = z.infer<typeof audienceCountSchema>;
-
-/**
  * One of the account's posts or reels (`GET /app/social/instagram/accounts/{id}/media`)
  * — the fields the engagement rule's post picker reads.
  */

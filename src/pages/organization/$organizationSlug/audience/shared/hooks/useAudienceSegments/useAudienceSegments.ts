@@ -43,9 +43,6 @@ function distinctByQueryKey<Entry>(
   return { distinct, slots };
 }
 
-/** How soon a count still running in magnozy-be's background is asked again. */
-const COUNT_RETRY_MS = 1500;
-
 /** The account's saved segments. */
 export function useAudienceSegments(accountId: string | null) {
   const organizationId = useOrganizationId();
@@ -58,7 +55,8 @@ export function useAudienceSegments(accountId: string | null) {
 
 /**
  * How many people each rule set holds — magnozy-be's estimated total of the
- * contacts list under those rules (the segment menu's counts; `[]` is All).
+ * contacts list under those rules (the segment menu's counts: `[]` is All, a
+ * saved segment counts its own rules, so its number is the list it opens).
  */
 export function useRuleCounts(
   accountId: string | null,
@@ -85,35 +83,6 @@ export function useRuleCounts(
   return slots.map((slot) => {
     const data = results[slot]?.data;
     return data ? (data.estimatedTotal ?? data.rows.length) : null;
-  });
-}
-
-/**
- * How many people each saved segment holds — one audience count per segment
- * (`POST /segments/audience-count`; `null` until counted).
- */
-export function useSegmentCounts(
-  accountId: string | null,
-  segmentIds: readonly string[],
-): (number | null)[] {
-  const organizationId = useOrganizationId();
-  const countKey = (segmentId: string) =>
-    [...segmentsKey(organizationId, accountId), 'audience-count', segmentId] as const;
-  const { distinct, slots } = distinctByQueryKey(segmentIds, countKey);
-  const results = useQueries({
-    queries: distinct.map((segmentId) => ({
-      queryKey: countKey(segmentId),
-      queryFn: () =>
-        segments.countAudienceSegment(accountId ?? '', segmentId, crypto.randomUUID()),
-      enabled: organizationId !== null && accountId !== null,
-      staleTime: 60_000,
-      refetchInterval: (query: { state: { data?: { is_counting: boolean } } }) =>
-        query.state.data?.is_counting ? COUNT_RETRY_MS : false,
-    })),
-  });
-  return slots.map((slot) => {
-    const data = results[slot]?.data;
-    return data && !data.is_counting ? data.matched : null;
   });
 }
 

@@ -12,7 +12,6 @@ vi.mock('@/core/http/fetch-client.ts', () => ({
 
 import type { AudienceRule } from './audience-filters.ts';
 import {
-  countAudienceSegment,
   deleteAudienceSegment,
   listAudienceSegments,
   renameAudienceSegment,
@@ -182,12 +181,10 @@ describe('saveAudienceSegment', () => {
   });
 });
 
-describe('rename, delete and count', () => {
+describe('rename and delete', () => {
   it('calls the segment routes', async () => {
-    postMock.mockResolvedValue({ data: { matched: 4, is_counting: false } });
     await renameAudienceSegment('seg_1', 'Warm');
     await deleteAudienceSegment('seg_1');
-    const count = await countAudienceSegment('cha_1', 'seg_1', 'key_3');
     expect(patchMock).toHaveBeenCalledWith(
       expect.stringContaining('/app/segments/seg_1'),
       {
@@ -197,12 +194,6 @@ describe('rename, delete and count', () => {
     expect(deleteMock).toHaveBeenCalledWith(
       expect.stringContaining('/app/segments/seg_1'),
     );
-    expect(postMock).toHaveBeenCalledWith(
-      expect.stringContaining('/app/segments/audience-count'),
-      { channel_account_id: 'cha_1', segment_id: 'seg_1' },
-      { idempotencyKey: 'key_3' },
-    );
-    expect(count.matched).toBe(4);
   });
 });
 

@@ -16,8 +16,9 @@ Page state: the filter rules, the column set and the selection (the table's
 own). Deleting one contact waits out the 7,000ms Undo toast before the erase
 goes (D34); a bulk delete starts at once — magnozy-be holds it for 10 seconds —
 and Undo restores it (B17). Segments are `/app/segments` condition trees, read
-back as rules (one the filter cannot say is left out); their counts are
-`/app/segments/audience-count`.
+back as rules (one the filter cannot say is left out); the menu counts each one
+with the contacts list's own count for its rules, so the number is the list it
+opens (#50).
 
 ## Files
 
