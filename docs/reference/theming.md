@@ -61,7 +61,13 @@ and the device's language, text direction, date-time and number preferences.
   and drops every field an earlier build saved (preset, generated look and seed, base
   colour, menu, icon axes, content width), so no old value can reach the page; a mode
   outside the three falls back to light. It also clears the old `theme-boot-vars`
-  snapshot.
+  snapshot. Settings › Appearance saves Light or Dark to the account
+  (`is_dark_mode_enabled`), and every signed-in session start — a sign-in, or a load
+  restoring one — brings it back to the device once (`account-theme-follow.ts`, #34):
+  a device on System keeps the system theme, and only a value that changed since the
+  device last read it (`accountDarkMode`, persisted beside the mode) is followed, so a
+  mode picked from the Account menu is not undone at every load. A theme-locked
+  deployment reads nothing.
 - **`public/theme-init.js`** — before first paint it sets `data-theme` (ahead of its
   `try`, so a storage error cannot cost the page its look) and `.dark` from the saved
   mode.

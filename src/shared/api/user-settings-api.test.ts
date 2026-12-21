@@ -6,28 +6,50 @@ const { getMock, patchMock } = vi.hoisted(() => ({
 }));
 vi.mock('@/core/http/api.ts', () => ({ api: { get: getMock, patch: patchMock } }));
 
-import { fetchSignInWorkspace, saveSignInWorkspace } from './user-settings-api.ts';
+import { fetchUserSettings, saveSignInWorkspace } from './user-settings-api.ts';
 
 beforeEach(() => {
   vi.resetAllMocks();
 });
 
-describe('fetchSignInWorkspace', () => {
-  it('reads the pinned organization from GET /users/me/settings', async () => {
+describe('fetchUserSettings', () => {
+  it('reads the pinned organization and the account’s theme from GET /users/me/settings', async () => {
     getMock.mockResolvedValue({
-      data: { language: 'en', default_organization_id: 'org_acmetenant0000000001' },
+      data: {
+        language: 'en',
+        default_organization_id: 'org_acmetenant0000000001',
+        is_dark_mode_enabled: true,
+      },
     });
 
-    await expect(fetchSignInWorkspace()).resolves.toBe('org_acmetenant0000000001');
+    await expect(fetchUserSettings()).resolves.toEqual({
+      signInWorkspaceId: 'org_acmetenant0000000001',
+      isDarkModeEnabled: true,
+    });
     expect(getMock).toHaveBeenCalledWith('/users/me/settings');
   });
 
-  it('reads null, and a backend that predates the field, as automatic', async () => {
-    getMock.mockResolvedValueOnce({ data: { default_organization_id: null } });
-    await expect(fetchSignInWorkspace()).resolves.toBeNull();
+  it('reads Light as false', async () => {
+    getMock.mockResolvedValue({ data: { is_dark_mode_enabled: false } });
+    await expect(fetchUserSettings()).resolves.toMatchObject({
+      isDarkModeEnabled: false,
+    });
+  });
+
+  it('reads null, and a backend that predates a field, as null', async () => {
+    getMock.mockResolvedValueOnce({
+      data: { default_organization_id: null, is_dark_mode_enabled: null },
+    });
+    await expect(fetchUserSettings()).resolves.toEqual({
+      signInWorkspaceId: null,
+      isDarkModeEnabled: null,
+    });
 
     getMock.mockResolvedValueOnce({ data: { language: 'en' } });
-    await expect(fetchSignInWorkspace()).resolves.toBeNull();
+    await expect(fetchUserSettings()).resolves.toEqual({
+      signInWorkspaceId: null,
+      isDarkModeEnabled: null,
+    });
   });
 });
 
