@@ -1,5 +1,25 @@
 # Changelog
 
+## [1.23.0](https://github.com/albetrios/magnozy-fe/compare/v1.22.0...v1.23.0) (2026-12-21)
+
+
+### Added
+
+* **inbox:** an instagram-style chat window and an instant send ([#58](https://github.com/albetrios/magnozy-fe/issues/58)) ([3efb90e](https://github.com/albetrios/magnozy-fe/commit/3efb90eaa00f1bbd9b1fa39a35f3117748c89950))
+
+
+### Fixed
+
+* **observability:** stop Sentry noise and fix the issues it surfaced ([#66](https://github.com/albetrios/magnozy-fe/issues/66)) ([bf99d80](https://github.com/albetrios/magnozy-fe/commit/bf99d80dcb6a7e8c95162c05f89c1a07b656ce4c))
+* **settings:** remove the new Instagram message email setting ([#73](https://github.com/albetrios/magnozy-fe/issues/73)) ([16e5374](https://github.com/albetrios/magnozy-fe/commit/16e5374d215c55466c45b8d83a45425783dc59be))
+* **settings:** show one toast when the profile photo changes ([#75](https://github.com/albetrios/magnozy-fe/issues/75)) ([fbfd9a9](https://github.com/albetrios/magnozy-fe/commit/fbfd9a9544e5d4532023c7602689736f19f1925e))
+
+
+### Performance
+
+* **routes:** warm the page a returning visit's URL names, and its accounts read ([#70](https://github.com/albetrios/magnozy-fe/issues/70)) ([10987ba](https://github.com/albetrios/magnozy-fe/commit/10987ba73aaadbbf50e7489378330a809a022597))
+* **splash:** land the wordmark at 1,200ms, so a ready page stops waiting on it ([#72](https://github.com/albetrios/magnozy-fe/issues/72)) ([e1a984a](https://github.com/albetrios/magnozy-fe/commit/e1a984a795f68e665764a849fb3ca88543c7c16b))
+
 ## [1.22.0](https://github.com/albetrios/magnozy-fe/compare/v1.21.0...v1.22.0) (2026-12-20)
 
 
