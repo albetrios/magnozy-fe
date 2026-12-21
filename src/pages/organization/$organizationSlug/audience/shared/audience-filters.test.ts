@@ -70,6 +70,16 @@ describe('audience filters', () => {
     ).toEqual({});
   });
 
+  it('searches an @handle once 3 characters follow the @ (#57, C2)', () => {
+    const searchOf = (q: string) => contactFilterQuery({ q, tag: '' }, [], NOW).q;
+    expect(searchOf('@handle')).toBe('@handle');
+    expect(searchOf('  @abc ')).toBe('@abc');
+    expect(searchOf('abc')).toBe('abc');
+    expect(searchOf('@ab')).toBeUndefined();
+    expect(searchOf('ab')).toBeUndefined();
+    expect(searchOf('@')).toBeUndefined();
+  });
+
   it('sends an exact username as a condition', () => {
     const query = contactFilterQuery(
       { q: '', tag: '' },

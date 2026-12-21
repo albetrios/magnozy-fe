@@ -123,7 +123,10 @@ const DEFAULT_DAYS = 7;
 /** magnozy-be's list cap on tags in one filter (`CONTACT_LIST_TAGS_FILTER_MAX_COUNT`). */
 export const TAGS_FILTER_MAX = 10;
 
-/** magnozy-be's search floor: a `q` under 3 characters is not sent (it answers 400). */
+/**
+ * magnozy-be's search floor: a `q` under 3 characters is not sent (it answers 400).
+ * A leading `@` does not count — magnozy-be drops it (C2), so `@ab` asks nothing.
+ */
 const SEARCH_MIN_CHARACTERS = 3;
 
 /** magnozy-be's longest username value (Instagram's handle limit, `SEGMENT_USERNAME_MAX_LENGTH`). */
@@ -376,7 +379,8 @@ export function contactFilterQuery(
 ): Record<string, string> {
   const query: Record<string, string> = {};
   const term = input.q.trim();
-  if (term.length >= SEARCH_MIN_CHARACTERS) query.q = term;
+  // Sent as typed: magnozy-be drops a leading `@` itself (C2, #57).
+  if (term.replace(/^@/, '').length >= SEARCH_MIN_CHARACTERS) query.q = term;
   const tagsRule = rules.find((rule) => rule.kind === 'tags');
   const withUrlTag = input.tag
     ? upsertRule(rules, {

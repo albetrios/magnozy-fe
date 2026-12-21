@@ -9,7 +9,8 @@ mounted; the contact opens as the child route `$contactId/`, a drawer over the
 table. The account is this device's pick for the workspace (D26), else the first
 connected one.
 
-URL state (`audience.search.ts`): `q` (sent from 3 characters), `tag`, `sort`
+URL state (`audience.search.ts`): `q` (sent from 3 characters, a leading `@`
+not counted — magnozy-be drops it, #57), `tag`, `sort`
 (`recent` · `newest` · `username`) and `page` — the keyset cursor the list starts
 at, so a shared link reopens the same slice; the table loads more in place.
 Page state: the filter rules, the column set and the selection (the table's
