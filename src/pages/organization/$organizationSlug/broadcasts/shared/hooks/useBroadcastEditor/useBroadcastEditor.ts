@@ -113,11 +113,19 @@ export interface EditorSave {
  * values saved as a fresh draft ("Save draft takes it off the schedule"). A picked picture
  * is uploaded first and saved as an image message before its text.
  * Then, to send, the draft goes out now, at its time, or when chats open.
+ *
+ * @remarks
+ * An update sends the `updated_at` it builds on — the one the editor opened with, then the one
+ * each save answers — so a save another tab made meanwhile answers `409 record_changed` (the
+ * `api.recordChanged` toast) instead of being overwritten. A refused save keeps that base.
  */
 export function useSaveBroadcast(accountId: string | null, original: Broadcast | null) {
   const organizationId = useOrganizationId();
-  const draftId = useRef<string | null>(
-    original?.status === 'draft' ? original.id : null,
+  /** The draft this editor saves over and the `updated_at` that save expects. */
+  const base = useRef<{ id: string; updatedAt: string } | null>(
+    original?.status === 'draft'
+      ? { id: original.id, updatedAt: original.updated_at }
+      : null,
   );
   const offSchedule = useRef(false);
   const uploaded = useRef(new Map<File, string>());
@@ -130,13 +138,10 @@ export function useSaveBroadcast(accountId: string | null, original: Broadcast |
       const draft = draftOf(
         await withUploadedPictures(values, organizationId ?? '', uploaded.current),
       );
-      let saved: Broadcast;
-      if (draftId.current) {
-        saved = await api.updateBroadcast(draftId.current, draft);
-      } else {
-        saved = await api.createBroadcast(accountId ?? '', draft, action.idempotencyKey);
-        draftId.current = saved.id;
-      }
+      let saved = base.current
+        ? await api.updateBroadcast(base.current.id, draft, base.current.updatedAt)
+        : await api.createBroadcast(accountId ?? '', draft, action.idempotencyKey);
+      base.current = { id: saved.id, updatedAt: saved.updated_at };
       if (intent === 'send') {
         saved = await api.sendBroadcast(
           saved.id,

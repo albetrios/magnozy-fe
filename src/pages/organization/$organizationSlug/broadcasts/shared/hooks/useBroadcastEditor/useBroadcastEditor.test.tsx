@@ -3,6 +3,9 @@ import { act, renderHook } from '@testing-library/react';
 import type { ReactNode } from 'react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
+import { ERRORS_KEYS, ERRORS_NS } from '@/lib/i18n/errors.constants.ts';
+import i18n from '@/lib/i18n/i18n.ts';
+import { HttpError } from '@/shared/errors/HttpError.ts';
 import { useOrganizationStore } from '@/shared/store/useOrganizationStore/index.ts';
 
 import { blankValues } from '../../broadcast-editor-model.ts';
@@ -17,6 +20,8 @@ const api = vi.hoisted(() => ({
   uploadMessagePicture: vi.fn(),
 }));
 vi.mock('../../broadcasts-api.ts', () => api);
+const notifyMock = vi.hoisted(() => ({ success: vi.fn(), error: vi.fn() }));
+vi.mock('@/shared/notify/index.ts', () => ({ notify: notifyMock }));
 
 function wrapper({ children }: { children: ReactNode }) {
   const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
@@ -33,6 +38,7 @@ describe('useSaveBroadcast', () => {
   beforeEach(() => {
     useOrganizationStore.setState({ organizationId: 'org_1', organizationSlug: 'acme' });
     for (const fn of Object.values(api)) fn.mockReset();
+    for (const fn of Object.values(notifyMock)) fn.mockReset();
     api.createBroadcast.mockResolvedValue(broadcastFixture({ id: 'bc_new' }));
     api.updateBroadcast.mockResolvedValue(broadcastFixture({ id: 'bc_new' }));
     api.sendBroadcast.mockResolvedValue(
@@ -50,7 +56,11 @@ describe('useSaveBroadcast', () => {
       await result.current.mutateAsync({ values, intent: 'send' });
     });
     expect(api.createBroadcast).toHaveBeenCalledTimes(1);
-    expect(api.updateBroadcast).toHaveBeenCalledWith('bc_new', expect.any(Object));
+    expect(api.updateBroadcast).toHaveBeenCalledWith(
+      'bc_new',
+      expect.any(Object),
+      broadcastFixture().updated_at,
+    );
     expect(api.sendBroadcast).toHaveBeenLastCalledWith(
       'bc_new',
       { mode: 'now' },
@@ -107,6 +117,66 @@ describe('useSaveBroadcast', () => {
         ],
       }),
       expect.any(String),
+    );
+  });
+
+  it('updates a draft from the updated_at it opened with, then from each save’s', async () => {
+    const opened = broadcastFixture({
+      id: 'bc_1',
+      updated_at: '2026-12-01T10:00:00.000Z',
+    });
+    api.updateBroadcast.mockResolvedValueOnce(
+      broadcastFixture({ id: 'bc_1', updated_at: '2026-12-01T10:05:00.000Z' }),
+    );
+    const { result } = renderHook(() => useSaveBroadcast('cha_1', opened), { wrapper });
+    await act(async () => {
+      await result.current.mutateAsync({ values, intent: 'draft' });
+    });
+    await act(async () => {
+      await result.current.mutateAsync({
+        values: { ...values, name: 'Spring again' },
+        intent: 'draft',
+      });
+    });
+    expect(api.updateBroadcast).toHaveBeenNthCalledWith(
+      1,
+      'bc_1',
+      expect.any(Object),
+      '2026-12-01T10:00:00.000Z',
+    );
+    expect(api.updateBroadcast).toHaveBeenNthCalledWith(
+      2,
+      'bc_1',
+      expect.any(Object),
+      '2026-12-01T10:05:00.000Z',
+    );
+  });
+
+  it('says a stale save was refused (409 record_changed), sends nothing and keeps the base', async () => {
+    const opened = broadcastFixture({
+      id: 'bc_1',
+      updated_at: '2026-12-01T10:00:00.000Z',
+    });
+    api.updateBroadcast.mockRejectedValueOnce(
+      new HttpError('HTTP 409', 409, '/app/broadcasts/bc_1', 'PATCH', {
+        error: { reason: 'record_changed', detail: 'server words' },
+      }),
+    );
+    const { result } = renderHook(() => useSaveBroadcast('cha_1', opened), { wrapper });
+    await act(async () => {
+      await result.current.mutateAsync({ values, intent: 'send' }).catch(() => undefined);
+    });
+    expect(notifyMock.error).toHaveBeenCalledWith(
+      i18n.t(ERRORS_KEYS.api.recordChanged, { ns: ERRORS_NS }),
+    );
+    expect(api.sendBroadcast).not.toHaveBeenCalled();
+    await act(async () => {
+      await result.current.mutateAsync({ values, intent: 'draft' });
+    });
+    expect(api.updateBroadcast).toHaveBeenLastCalledWith(
+      'bc_1',
+      expect.any(Object),
+      '2026-12-01T10:00:00.000Z',
     );
   });
 });

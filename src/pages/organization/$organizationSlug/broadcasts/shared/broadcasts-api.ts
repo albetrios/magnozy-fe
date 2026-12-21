@@ -85,14 +85,18 @@ export async function createBroadcast(
   return broadcastSchema.parse(res.data);
 }
 
-/** Change a draft. */
+/**
+ * Change a draft, with `expected_updated_at`, so a change someone else saved meanwhile answers
+ * `409 record_changed` instead of being overwritten.
+ */
 export async function updateBroadcast(
   broadcastId: string,
   draft: Partial<BroadcastDraft>,
+  expectedUpdatedAt: string,
 ): Promise<Broadcast> {
   const res = await apiClient.patch<unknown>(
     `${APP_API}/broadcasts/${encodeURIComponent(broadcastId)}`,
-    draft,
+    { ...draft, expected_updated_at: expectedUpdatedAt },
   );
   return broadcastSchema.parse(res.data);
 }
