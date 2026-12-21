@@ -57,17 +57,21 @@ export function useAudienceSegments(accountId: string | null) {
  * How many people each rule set holds — magnozy-be's estimated total of the
  * contacts list under those rules (the segment menu's counts: `[]` is All, a
  * saved segment counts its own rules, so its number is the list it opens).
+ * Each distinct rule set is one list request; with `enabled` off nothing is
+ * asked, a count already cached is still read, and an invalidated one only goes
+ * stale until it is enabled again.
  */
 export function useRuleCounts(
   accountId: string | null,
   search: AudienceSearch,
   ruleSets: readonly (readonly AudienceRule[])[],
   anchor: number,
+  enabled = true,
 ): (number | null)[] {
   const organizationId = useOrganizationId();
   const base = { q: '', tag: '', sort: search.sort };
   const countKey = (query: Record<string, string>) =>
-    [...audienceQueryKeys.lists(organizationId, accountId), 'count', query] as const;
+    audienceQueryKeys.count(organizationId, accountId, query);
   const { distinct, slots } = distinctByQueryKey(
     ruleSets.map((rules) => contactListQuery(base, rules, anchor)),
     countKey,
@@ -76,7 +80,7 @@ export function useRuleCounts(
     queries: distinct.map((query) => ({
       queryKey: countKey(query),
       queryFn: () => listContacts(accountId ?? '', query, undefined),
-      enabled: organizationId !== null && accountId !== null,
+      enabled: enabled && organizationId !== null && accountId !== null,
       staleTime: 60_000,
     })),
   });

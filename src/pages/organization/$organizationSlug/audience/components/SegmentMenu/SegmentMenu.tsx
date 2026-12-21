@@ -19,32 +19,40 @@ import {
 import { ALL_SEGMENT, SegmentDropdown, type SegmentOption } from './SegmentDropdown.tsx';
 import { SegmentNameDialog } from './SegmentNameDialog.tsx';
 
-/** The dropdown's options (All + segments, with counts) and which one the rules match. */
+/**
+ * The dropdown's options (All + segments, with counts) and which one the rules
+ * match. Every number is the count of the list that choice opens (a segment's
+ * pick sets the rules to its rules). All and the current rules are always
+ * counted; the saved segments only while the menu is `open` — each is one list
+ * request, and every contact write would ask them all again.
+ */
 function useSegmentOptions(
   accountId: string | null,
   search: AudienceSearch,
   rules: readonly AudienceRule[],
   anchor: number,
+  open: boolean,
 ) {
   const { t } = useTranslation(AUDIENCE_NS);
   const segmentsQuery = useAudienceSegments(accountId);
   const segments = useMemo(() => segmentsQuery.data ?? [], [segmentsQuery.data]);
-  // All, the current rules, then each saved segment's rules: every number is the count of
-  // the list that choice opens (a segment's pick sets the rules to its rules).
-  const ruleSets = useMemo(
-    () => [[], rules, ...segments.map((segment) => segment.rules)],
-    [rules, segments],
-  );
+  const ruleSets = useMemo(() => [[], rules], [rules]);
   const counts = useRuleCounts(accountId, search, ruleSets, anchor);
+  const segmentRuleSets = useMemo(
+    () => segments.map((segment) => segment.rules),
+    [segments],
+  );
+  const segmentCounts = useRuleCounts(accountId, search, segmentRuleSets, anchor, open);
+  const active = segments.find((segment) => sameRules(segment.rules, rules)) ?? null;
   const options: SegmentOption[] = [
     { id: ALL_SEGMENT, name: t(AUDIENCE_KEYS.segments.all), count: counts[0] ?? null },
     ...segments.map((segment, index) => ({
       id: segment.id,
       name: segment.name,
-      count: counts[index + 2] ?? null,
+      // The picked segment is the current rules: their count, even with the menu shut.
+      count: (segment === active ? counts[1] : segmentCounts[index]) ?? null,
     })),
   ];
-  const active = segments.find((segment) => sameRules(segment.rules, rules)) ?? null;
   const custom = active === null && rules.length > 0;
   const value = custom ? '' : (active?.id ?? ALL_SEGMENT);
   const customCount = custom ? (counts[1] ?? null) : null;
@@ -78,11 +86,13 @@ export function SegmentMenu({
   onSaveOpenChange?: (open: boolean) => void;
 }) {
   const { t } = useTranslation(AUDIENCE_NS);
+  const [menuOpen, setMenuOpen] = useState(false);
   const { segments, options, active, custom, value, customCount } = useSegmentOptions(
     accountId,
     search,
     rules,
     anchor,
+    menuOpen,
   );
   const save = useSaveSegment(accountId);
   const rename = useRenameSegment(accountId);
@@ -115,6 +125,7 @@ export function SegmentMenu({
             : { label: t(AUDIENCE_KEYS.segments.clear), onClick: () => onRulesChange([]) }
         }
         options={options}
+        onOpenChange={setMenuOpen}
         value={value}
         customLabel={t(AUDIENCE_KEYS.segments.custom)}
         customCount={customCount}

@@ -1,4 +1,4 @@
-import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
+import { QueryClient, QueryClientProvider, useQuery } from '@tanstack/react-query';
 import { act, renderHook, waitFor } from '@testing-library/react';
 import type { ReactNode } from 'react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
@@ -202,5 +202,64 @@ describe('useAudience › reads after a queued tag job (#55)', () => {
     expect(await readsAfter(11_499, reads)).toBe(1);
     expect(await readsAfter(1, reads)).toBe(2);
     expect(await readsAfter(30_000, reads)).toBe(6);
+  });
+
+  it('times a bulk delete’s window by its length, not this device’s clock', async () => {
+    // This device runs 5 minutes slow: `restore_until` looks 5 min 10 s away.
+    vi.setSystemTime(new Date('2026-12-21T09:55:00.000Z'));
+    api.bulkDelete.mockResolvedValue({
+      id: 'cbd_1',
+      matched_count: 2,
+      restore_until: '2026-12-21T10:00:10.000Z',
+    });
+    const { client, reads } = watchedClient();
+    const { result } = renderHook(() => useBulkDelete('cha_a'), {
+      wrapper: wrapperOf(client),
+    });
+    await act(async () => {
+      await result.current.mutateAsync({ contactIds: ['ct_1'] });
+    });
+    expect(await readsAfter(11_500, reads)).toBe(2);
+    expect(await readsAfter(30_000, reads)).toBe(6);
+  });
+
+  it('reads the Segments menu’s counts again on the last round only', async () => {
+    api.mergeContactTags.mockResolvedValue(undefined);
+    const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
+    const fetches = { page: 0, count: 0 };
+    const { result } = renderHook(
+      () => {
+        // A loaded list page and one menu count, both on screen.
+        useQuery({
+          queryKey: audienceQueryKeys.list('org_1', 'cha_a', {}, ''),
+          queryFn: () => ++fetches.page,
+        });
+        useQuery({
+          queryKey: audienceQueryKeys.count('org_1', 'cha_a', {}),
+          queryFn: () => ++fetches.count,
+        });
+        return useMergeTag('cha_a');
+      },
+      { wrapper: wrapperOf(client) },
+    );
+    await act(async () => {
+      await vi.advanceTimersByTimeAsync(0);
+    });
+    expect(fetches).toEqual({ page: 1, count: 1 });
+    await act(async () => {
+      await result.current.mutateAsync({ from: TAG, into: OTHER });
+    });
+    // The answer's own refresh reaches both.
+    expect(fetches).toEqual({ page: 2, count: 2 });
+    await act(async () => {
+      await vi.advanceTimersByTimeAsync(12_000);
+    });
+    // 1.5, 3, 6 and 12 s: the list page again, the count not.
+    expect(fetches).toEqual({ page: 6, count: 2 });
+    await act(async () => {
+      await vi.advanceTimersByTimeAsync(12_000);
+    });
+    // 24 s, the last round: the count once.
+    expect(fetches).toEqual({ page: 7, count: 3 });
   });
 });

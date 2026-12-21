@@ -1,4 +1,4 @@
-import { useQueryClient } from '@tanstack/react-query';
+import { partialMatchKey, type Query, useQueryClient } from '@tanstack/react-query';
 
 import i18n from '@/lib/i18n/i18n.ts';
 import { useAppMutation } from '@/shared/hooks/useAppMutation/index.ts';
@@ -9,12 +9,13 @@ import { useOrganizationId } from '@/shared/store/useOrganizationStore/index.ts'
 
 import { AUDIENCE_KEYS, AUDIENCE_NS } from '../../../audience.constants.ts';
 import * as api from '../../audience-api.ts';
-import type {
-  Contact,
-  ContactProperty,
-  ContactTag,
-  PropertyType,
-  TagColor,
+import {
+  BULK_DELETE_GRACE_MS,
+  type Contact,
+  type ContactProperty,
+  type ContactTag,
+  type PropertyType,
+  type TagColor,
 } from '../../audience-contracts.ts';
 import { propertyKeyOf, propertyOptionsOf } from '../../audience-properties.ts';
 import { audienceQueryKeys } from '../../audience-query-keys.ts';
@@ -98,14 +99,24 @@ const QUEUED_JOB_REFRESH_MS = [1500, 3000, 6000, 12_000, 24_000] as const;
  * and a read with no one watching only marks the query stale.
  */
 function useRefreshAfterQueuedJob(accountId: string | null) {
+  const organizationId = useOrganizationId();
   const queryClient = useQueryClient();
   const keys = useContactWriteKeys(accountId);
+  // The Segments menu's counts are one list request per rule set: they are read
+  // again on the last round only, not five times over.
+  const countsKey = audienceQueryKeys.counts(organizationId, accountId);
+  const isNotCount = (query: Query) => !partialMatchKey(query.queryKey, countsKey);
   return (startAfterMs = 0) => {
-    for (const delay of QUEUED_JOB_REFRESH_MS) {
+    QUEUED_JOB_REFRESH_MS.forEach((delay, round) => {
+      const last = round === QUEUED_JOB_REFRESH_MS.length - 1;
       setTimeout(() => {
-        for (const queryKey of keys) void queryClient.invalidateQueries({ queryKey });
+        for (const queryKey of keys) {
+          void queryClient.invalidateQueries(
+            last ? { queryKey } : { queryKey, predicate: isNotCount },
+          );
+        }
       }, startAfterMs + delay);
-    }
+    });
   };
 }
 
@@ -147,7 +158,7 @@ export function useBulkTag(accountId: string | null) {
  * Start erasing the selected contacts. magnozy-be holds the erase for a
  * 10-second grace (`restore_until`), so the caller offers Undo
  * ({@link useRestoreBulkDeletion}) at once; the toast is the caller's. The
- * reads after the job start when that grace ends.
+ * reads after the job start when that grace ends ({@link BULK_DELETE_GRACE_MS}).
  */
 export function useBulkDelete(accountId: string | null) {
   const refreshAfterQueuedJob = useRefreshAfterQueuedJob(accountId);
@@ -155,8 +166,9 @@ export function useBulkDelete(accountId: string | null) {
     mutationFn: (selection: api.ContactSelection, action) =>
       api.bulkDelete(accountId ?? '', selection, action.idempotencyKey),
     invalidateKeys: useContactWriteKeys(accountId),
-    onSuccess: (started) =>
-      refreshAfterQueuedJob(Math.max(0, Date.parse(started.restore_until) - Date.now())),
+    // From the end of the undo window, timed by its length (not `restore_until`
+    // against this device's clock).
+    onSuccess: () => refreshAfterQueuedJob(BULK_DELETE_GRACE_MS),
   });
 }
 

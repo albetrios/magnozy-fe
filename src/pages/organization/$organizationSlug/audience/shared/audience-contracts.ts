@@ -137,6 +137,14 @@ export const bulkDeletionStartedSchema = z.object({
 /** One started bulk delete. */
 export type BulkDeletionStarted = z.infer<typeof bulkDeletionStartedSchema>;
 
+/**
+ * magnozy-be's bulk-delete undo window (`CONTACT_BULK_DELETE_GRACE_SECONDS`):
+ * `restore_until` is the delete's start plus this. The answer carries no other
+ * server time, so the website waits this long rather than comparing
+ * `restore_until` with its own clock, which may be minutes off.
+ */
+export const BULK_DELETE_GRACE_MS = 10_000;
+
 /** One condition of magnozy-be's audience tree (`{ field, … }`), read loosely. */
 const segmentConditionSchema = z.record(z.string(), z.unknown());
 

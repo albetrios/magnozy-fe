@@ -1,3 +1,4 @@
+import { QueryClient } from '@tanstack/react-query';
 import { screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
@@ -6,6 +7,7 @@ import { useOrganizationStore } from '@/shared/store/useOrganizationStore/index.
 import { renderWithProviders } from '@/tests/utils/renderWithProviders.tsx';
 
 import { type AudienceRule, contactListQuery } from '../../shared/audience-filters.ts';
+import { audienceQueryKeys } from '../../shared/audience-query-keys.ts';
 import type * as AudienceSegments from '../../shared/audience-segments.ts';
 import { SegmentMenu } from './SegmentMenu.tsx';
 
@@ -34,7 +36,11 @@ function answerByRules() {
   );
 }
 
-function renderMenu(rules: readonly AudienceRule[], onRulesChange = vi.fn()) {
+function renderMenu(
+  rules: readonly AudienceRule[],
+  onRulesChange = vi.fn(),
+  queryClient?: QueryClient,
+) {
   return renderWithProviders(
     <SegmentMenu
       accountId="cha_1"
@@ -44,8 +50,16 @@ function renderMenu(rules: readonly AudienceRule[], onRulesChange = vi.fn()) {
       anchor={0}
       canWrite
     />,
+    queryClient ? { queryClient } : {},
   );
 }
+
+/** Whether the list was asked for the saved segment's count. */
+const askedForSegment = () =>
+  listContacts.mock.calls.some(
+    ([, query]) =>
+      JSON.stringify(query) === JSON.stringify(contactListQuery(SEARCH, GAVE_EMAIL, 0)),
+  );
 
 describe('SegmentMenu', () => {
   beforeEach(() => {
@@ -61,7 +75,11 @@ describe('SegmentMenu', () => {
   it('counts a saved segment with the list it opens (#50)', async () => {
     const onRulesChange = vi.fn();
     renderMenu([], onRulesChange);
-    await userEvent.click(await screen.findByTestId('audience-segment'));
+    const trigger = await screen.findByTestId('audience-segment');
+    await vi.waitFor(() => expect(trigger).toHaveTextContent('30'));
+    // A shut menu asks only All (and the current rules, here the same): no segment count.
+    expect(askedForSegment()).toBe(false);
+    await userEvent.click(trigger);
     const option = await screen.findByRole('menuitemradio', { name: /Gave email/ });
     await vi.waitFor(() => expect(option).toHaveTextContent('12'));
     expect(screen.getByRole('menuitemradio', { name: /All/ })).toHaveTextContent('30');
@@ -82,5 +100,25 @@ describe('SegmentMenu', () => {
     await vi.waitFor(() => expect(trigger).toHaveTextContent('12'));
     // All, the current rules and the segment: two distinct rule sets, two list counts.
     expect(listContacts).toHaveBeenCalledTimes(2);
+  });
+
+  it('asks no segment count while the menu is shut, even after a contact write', async () => {
+    const queryClient = new QueryClient({
+      defaultOptions: { queries: { retry: false, gcTime: 0 } },
+    });
+    renderMenu([], vi.fn(), queryClient);
+    const trigger = await screen.findByTestId('audience-segment');
+    await vi.waitFor(() => expect(trigger).toHaveTextContent('30'));
+    const before = listContacts.mock.calls.length;
+    await queryClient.invalidateQueries({
+      queryKey: audienceQueryKeys.lists('org_1', 'cha_1'),
+    });
+    // The contact write reads All again; the shut menu's segment count only goes stale.
+    expect(listContacts.mock.calls).toHaveLength(before + 1);
+    expect(askedForSegment()).toBe(false);
+    await userEvent.click(trigger);
+    const option = await screen.findByRole('menuitemradio', { name: /Gave email/ });
+    await vi.waitFor(() => expect(option).toHaveTextContent('12'));
+    expect(askedForSegment()).toBe(true);
   });
 });
