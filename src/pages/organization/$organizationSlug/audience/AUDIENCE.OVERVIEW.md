@@ -17,9 +17,12 @@ checkboxes and no phone Select toggle — nothing to select for.
 
 Another Instagram account starts unfiltered: switching the account clears the
 filter rules, the URL's `q`, `tag` and `page`, the table's selection and the phone
-picks, restarts the "last N days" clock and closes the filter popover, an unsaved
-segment and the tag and delete dialogs (`useAudienceAccountSwitch`; lane 9, #54).
-The first account a page resolves keeps the URL, so a shared link keeps its filter.
+picks (`usePhoneSelection`), restarts the "last N days" clock and closes the filter
+popover, an unsaved segment and the tag and delete dialogs
+(`useAudienceAccountSwitch`; lane 9, #54). The page reads its search from that hook:
+until the URL has caught up it hands back the search without the left account's
+`q`, `tag` and `page`, so no read of the new account carries them. The first
+account a page resolves keeps the URL, so a shared link keeps its filter.
 
 URL state (`audience.search.ts`): `q` (sent from 3 characters, a leading `@`
 not counted — magnozy-be drops it, #57), `tag`, `sort`
