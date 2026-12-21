@@ -299,3 +299,43 @@ describe('useBuilderSave on a 409 record_changed (#15)', () => {
     expect(notify.error).not.toHaveBeenCalled();
   });
 });
+
+describe('useBuilderSave on a fresh draft (#38)', () => {
+  beforeEach(() => {
+    vi.resetAllMocks();
+  });
+
+  it('creates it once; every later Save updates that draft, never a second create', async () => {
+    const created = automation('aut_new', 'v1', ME);
+    const updated = automation('aut_new', 'v2', ME);
+    api.createAutomation.mockResolvedValueOnce(created);
+    api.updateAutomation.mockResolvedValueOnce(updated).mockResolvedValueOnce(updated);
+    const onSaved = vi.fn();
+    const queryClient = new QueryClient();
+    // The page has not opened the saved draft yet: `detail` stays `null`.
+    const { result } = renderHook(
+      () => useBuilderSave({ detail: null, channelAccountId: 'cha_1', onSaved }),
+      {
+        wrapper: ({ children }: { children: ReactNode }) => (
+          <QueryClientProvider client={queryClient}>{children}</QueryClientProvider>
+        ),
+      },
+    );
+
+    await act(() => result.current.save(created.values));
+    await act(() => result.current.save({ ...created.values, name: 'Price list 2' }));
+    await act(() => result.current.save({ ...created.values, name: 'Price list 3' }));
+
+    expect(api.createAutomation).toHaveBeenCalledTimes(1);
+    expect(api.updateAutomation.mock.calls.map((call: unknown[]) => call[0])).toEqual([
+      'aut_new',
+      'aut_new',
+    ]);
+    expect(sentVersions()).toEqual(['v1', 'v2']);
+    expect(onSaved.mock.calls.map((call: unknown[]) => call[1])).toEqual([
+      true,
+      false,
+      false,
+    ]);
+  });
+});

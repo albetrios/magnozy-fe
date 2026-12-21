@@ -110,8 +110,9 @@ export interface BuilderSaveOptions {
 
 /**
  * The builder's Save (L26). A fresh draft's first Save creates it (`POST`, one idempotency key
- * per draft, so a retried click never makes two); later Saves `PATCH` with
- * `expected_updated_at`. A name is needed to save.
+ * per draft, so a retried click never makes two); every later Save — the ones made before the
+ * page opens the saved draft included — `PATCH`es it with `expected_updated_at`, never a second
+ * create with the first one's key (#38). A name is needed to save.
  *
  * @remarks
  * A `409 record_changed` re-reads the automation and says whose save is newer (#15): this tab's
@@ -130,6 +131,9 @@ export function useBuilderSave({
   const { t } = useTranslation(BUILDER_NS);
   const queryClient = useQueryClient();
   const draftKey = useRef(crypto.randomUUID());
+  // The draft this sheet's first Save created, as last saved: `detail` stays `null` until the
+  // page opens the saved draft, and a Save before that updates it (D11, #38).
+  const createdRef = useRef<AutomationDetail | null>(null);
   const [saving, setSaving] = useState(false);
 
   /** Create the draft, or update `base` from the version it holds. */
@@ -140,12 +144,14 @@ export function useBuilderSave({
       : createAutomation(channelAccountId ?? '', body, draftKey.current);
   };
 
-  const finish = (saved: AutomationDetail, quiet: boolean) => {
+  /** A landed write; `created` when it was the draft's first (`POST`). */
+  const finish = (saved: AutomationDetail, quiet: boolean, created = false) => {
     unansweredSaves.delete(saved.id);
+    if (detail === null) createdRef.current = saved;
     queryClient.setQueryData(automationKeys.one(saved.id), saved);
     void queryClient.invalidateQueries({ queryKey: [...automationKeys.all, 'list'] });
     if (!quiet) notify.success(t(savedToastKey(saved.status)));
-    onSaved(saved, detail === null, quiet);
+    onSaved(saved, created, quiet);
     return saved;
   };
 
@@ -211,13 +217,14 @@ export function useBuilderSave({
     }
     if (saving) return null;
     setSaving(true);
+    const base = detail ?? createdRef.current;
     try {
-      return finish(await write(values, detail), quiet);
+      return finish(await write(values, base), quiet, base === null);
     } catch (error) {
-      if (detail && isRecordChanged(error)) {
-        return await resolveConflict(values, detail, quiet);
+      if (base && isRecordChanged(error)) {
+        return await resolveConflict(values, base, quiet);
       }
-      report(error, detail, values);
+      report(error, base, values);
       return null;
     } finally {
       setSaving(false);

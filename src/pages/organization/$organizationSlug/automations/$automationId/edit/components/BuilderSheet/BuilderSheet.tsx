@@ -1,4 +1,5 @@
 import { useRef, useState } from 'react';
+import { flushSync } from 'react-dom';
 import { FormProvider, useForm, useWatch } from 'react-hook-form';
 import { useTranslation } from 'react-i18next';
 
@@ -88,7 +89,10 @@ export function BuilderSheet(props: BuilderSheetProps) {
     detail,
     channelAccountId: props.channelAccountId,
     onSaved: (saved, created, quiet) => {
-      resetFormInPlace(form, saved.values);
+      // Rendered clean before anything moves on: the unsaved-changes guard judges the move to
+      // the saved draft by the form it last rendered, and a reset not rendered yet still reads
+      // dirty — "Discard changes?" over a Save that landed (D11, #38).
+      flushSync(() => resetFormInPlace(form, saved.values));
       if (!quiet) props.onSaved(saved, created);
     },
   });
