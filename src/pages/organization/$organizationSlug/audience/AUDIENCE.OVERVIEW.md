@@ -14,8 +14,10 @@ else the toolbar's Export and the ⋯ menu's Export explain it in an info toast,
 the bulk bar and the phone selection bar leave Export out (lane 9, #53).
 
 Another Instagram account starts unfiltered: switching the account clears the
-filter rules, restarts the "last N days" clock and closes the filter popover, an
-unsaved segment and the tag and delete dialogs (lane 9, #54).
+filter rules, the URL's `q`, `tag` and `page`, the table's selection and the phone
+picks, restarts the "last N days" clock and closes the filter popover, an unsaved
+segment and the tag and delete dialogs (`useAudienceAccountSwitch`; lane 9, #54).
+The first account a page resolves keeps the URL, so a shared link keeps its filter.
 
 URL state (`audience.search.ts`): `q` (sent from 3 characters, a leading `@`
 not counted — magnozy-be drops it, #57), `tag`, `sort`
@@ -31,35 +33,36 @@ opens (#50).
 
 ## Files
 
-| File                                | Responsibility                                                  |
-| ----------------------------------- | --------------------------------------------------------------- |
-| `audience.route.tsx`                | Route marker — exports `Component` rendering `AudienceLayout`.  |
-| `audience.manifest.ts`              | Manifest — `kind: 'layout'`, `contact:read`, nav `audience`.    |
-| `audience.constants.ts`             | Namespace, key paths, test ids.                                 |
-| `audience.search.ts`                | `q` / `tag` / `sort` / `page` schema, `validateAudienceSearch`. |
-| `AudienceLayout.tsx`                | Tools, rules, table, dialogs; lends deletions to the drawer.    |
-| `components/AudienceToolbar/`       | Tag menu, sort, filter and columns slots, search, export, ⋯.    |
-| `components/FilterPopover/`         | The rule list and each rule's fields (two levels).              |
-| `components/ActiveRules/`           | The rule chips, Clear all.                                      |
-| `components/ColumnsPicker/`         | Tick to show a column; Reset.                                   |
-| `components/AudienceTable/`         | Columns and the shared DataTable with its bulk bar.             |
-| `components/BulkTagDialog/`         | Add or remove one tag on the selection.                         |
-| `components/ManageTagsDialog/`      | Colour, rename, merge, delete; add a tag (fixture).             |
-| `components/CreatePropertyDialog/`  | Name, type, options of a custom property.                       |
-| `shared/components/ChoiceChips/`    | One-of-many chips (a radio group).                              |
-| `shared/audience-contracts.ts`      | Zod wire shapes and forms.                                      |
-| `shared/audience-api.ts`            | Fetchers over `apiClient` (family-private).                     |
-| `shared/audience-filters.ts`        | Rules → list query params.                                      |
-| `shared/audience-rule-label.ts`     | A rule's chip label.                                            |
-| `shared/audience-tags.ts`           | Tag normalising (tag colours: `../shared/tag-tones.ts`, D121).  |
-| `shared/audience-properties.ts`     | A property's key and option values from labels in any language. |
-| `shared/audience-query-keys.ts`     | Org- and account-scoped query keys.                             |
-| `shared/audience-links.ts`          | Hrefs for the table, a contact and its chat.                    |
-| `shared/components/TagChip/`        | A tag in its tone.                                              |
-| `shared/hooks/useAudience/`         | Queries and writes (bulk, export, tags, properties).            |
-| `shared/hooks/useAudienceSearch/`   | Reads and replaces the URL search.                              |
-| `shared/hooks/useDeferredDeletion/` | Hide now; erase after the Undo window (D34) or restore (B17).   |
-| `shared/hooks/useAudienceActions/`  | Context: the page's deletions and account for the drawer.       |
+| File                                     | Responsibility                                                  |
+| ---------------------------------------- | --------------------------------------------------------------- |
+| `audience.route.tsx`                     | Route marker — exports `Component` rendering `AudienceLayout`.  |
+| `audience.manifest.ts`                   | Manifest — `kind: 'layout'`, `contact:read`, nav `audience`.    |
+| `audience.constants.ts`                  | Namespace, key paths, test ids.                                 |
+| `audience.search.ts`                     | `q` / `tag` / `sort` / `page` schema, `validateAudienceSearch`. |
+| `AudienceLayout.tsx`                     | Tools, rules, table, dialogs; lends deletions to the drawer.    |
+| `components/AudienceToolbar/`            | Tag menu, sort, filter and columns slots, search, export, ⋯.    |
+| `components/FilterPopover/`              | The rule list and each rule's fields (two levels).              |
+| `components/ActiveRules/`                | The rule chips, Clear all.                                      |
+| `components/ColumnsPicker/`              | Tick to show a column; Reset.                                   |
+| `components/AudienceTable/`              | Columns and the shared DataTable with its bulk bar.             |
+| `components/BulkTagDialog/`              | Add or remove one tag on the selection.                         |
+| `components/ManageTagsDialog/`           | Colour, rename, merge, delete; add a tag (fixture).             |
+| `components/CreatePropertyDialog/`       | Name, type, options of a custom property.                       |
+| `shared/components/ChoiceChips/`         | One-of-many chips (a radio group).                              |
+| `shared/audience-contracts.ts`           | Zod wire shapes and forms.                                      |
+| `shared/audience-api.ts`                 | Fetchers over `apiClient` (family-private).                     |
+| `shared/audience-filters.ts`             | Rules → list query params.                                      |
+| `shared/audience-rule-label.ts`          | A rule's chip label.                                            |
+| `shared/audience-tags.ts`                | Tag normalising (tag colours: `../shared/tag-tones.ts`, D121).  |
+| `shared/audience-properties.ts`          | A property's key and option values from labels in any language. |
+| `shared/audience-query-keys.ts`          | Org- and account-scoped query keys.                             |
+| `shared/audience-links.ts`               | Hrefs for the table, a contact and its chat.                    |
+| `shared/components/TagChip/`             | A tag in its tone.                                              |
+| `shared/hooks/useAudience/`              | Queries and writes (bulk, export, tags, properties).            |
+| `shared/hooks/useAudienceSearch/`        | Reads and replaces the URL search.                              |
+| `shared/hooks/useAudienceAccountSwitch/` | Another account starts unfiltered (#54).                        |
+| `shared/hooks/useDeferredDeletion/`      | Hide now; erase after the Undo window (D34) or restore (B17).   |
+| `shared/hooks/useAudienceActions/`       | Context: the page's deletions and account for the drawer.       |
 
 ## Fixtures
 
