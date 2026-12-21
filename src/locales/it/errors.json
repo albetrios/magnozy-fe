@@ -90,7 +90,11 @@
       "createSuccess": "Creato {{name}}",
       "createdSwitchFailed": "{{name}} è stata creata, ma non siamo riusciti ad aprirla. Selezionala dal selettore di organizzazioni.",
       "logoUpdated": "Logo aggiornato.",
-      "logoRemoved": "Logo rimosso."
+      "logoRemoved": "Logo rimosso.",
+      "slugFormat": "Usa lettere e numeri, con un solo trattino tra loro.",
+      "nameRequired": "Il nome dell'organizzazione è obbligatorio",
+      "nameTooLong": "Il nome dell'organizzazione non può superare i 100 caratteri",
+      "slugTooLong": "L'URL dello spazio di lavoro non può superare i 50 caratteri"
     },
     "account": {
       "copyFailed": "Impossibile copiare negli appunti",

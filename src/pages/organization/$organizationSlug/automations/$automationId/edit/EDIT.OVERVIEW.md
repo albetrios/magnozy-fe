@@ -13,7 +13,8 @@ over the list (full screen below 768px) with the header, the jump rail of the tr
 - `edit.mapping.ts` — wire ⇄ form values; `toWriteBody` keeps saved parts the builder does not edit.
 - `edit.validation.ts` — go-live problems (incl. the 4 date-window rules) and the https link rule (D36).
 - `edit.rail.ts` — `railSteps(trigger)`, the per-trigger step list (D38).
-- `edit.api.ts` — get / create (first Save) / update (`expected_updated_at`).
+- `edit.api.ts` — get / create (first Save) / update (`expected_updated_at`); the parts the
+  account's plan leaves off (`listPlanLockedFeatures`, the channel account's capabilities read).
 - `edit.constants.ts` — keys, test ids, timings (hover 130, spy lock 800, dry run 2100/2300/1900).
 - `edit.search.ts` — `start`, `copy`.
 - `edit.seed.ts` — the prefilled copy of a fresh draft.
@@ -21,3 +22,7 @@ over the list (full screen below 768px) with the header, the jump rail of the tr
 - `hooks/useBuilderSave/` — Save. A `409 record_changed` reads the automation again and checks who
   saved it last (`updated_by_user_id`): this tab's own save whose answer was lost is saved again
   once; the same person in another tab or device, or someone else, gets its own toast.
+- `hooks/usePlanLocks/` — the parts the account's plan leaves off (`email_ask`, `phone_ask`,
+  `reply_like_person` answered `plan_lacks_feature`, lane eleven #39): each shows the "Creator" pill
+  (`components/CreatorPill/`) and the upgrade note, and its switch can be turned off but not on.
+  Nothing is locked while the read loads or after it failed; go-live still refuses in words.

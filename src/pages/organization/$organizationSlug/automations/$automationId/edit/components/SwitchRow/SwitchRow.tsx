@@ -11,9 +11,9 @@ export interface SwitchRowProps {
   label: string;
   checked: boolean;
   onCheckedChange: (checked: boolean) => void;
-  /** A line under the label. */
+  /** A line under the label — also the switch's description for screen readers. */
   help?: ReactNode;
-  /** A pill after the label ("Creator"). */
+  /** A pill after the label ("Creator"); drawn in the label but kept out of the switch's name. */
   badge?: ReactNode;
   disabled?: boolean;
   testId?: string;
@@ -36,6 +36,7 @@ export function SwitchRow({
   boxed,
 }: SwitchRowProps) {
   const id = useId();
+  const helpId = useId();
   return (
     <div
       data-slot={boxed ? 'card' : undefined}
@@ -57,6 +58,7 @@ export function SwitchRow({
         </label>
         {help ? (
           <p
+            id={helpId}
             className={cn(
               'text-muted-foreground text-[0.78125rem]',
               boxed ? 'mt-px leading-[1.4]' : 'mt-0.5',
@@ -71,6 +73,9 @@ export function SwitchRow({
         checked={checked}
         onCheckedChange={onCheckedChange}
         disabled={disabled}
+        // The name is the label alone: a badge beside it ("Creator") is not part of it.
+        aria-label={label}
+        aria-describedby={help ? helpId : undefined}
         data-testid={testId}
         className={boxed ? undefined : 'mt-0.5'}
       />

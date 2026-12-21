@@ -13,4 +13,19 @@ describe('settings entitlements', () => {
     expect(hasPlanSwitch(value, 'missing')).toBe(false);
     expect(hasPlanSwitch(null, 'audit_log')).toBe(false);
   });
+
+  it.each([
+    [{ used: 3, resets_on: '2027-02-28', starts_on: '2027-02-14' }, '2027-02-14'],
+    [{ used: 3, resets_on: '2027-02-28' }, undefined],
+  ])(
+    "reads the DMs count's first day when magnozy-be sends it (#23)",
+    (directMessages, startsOn) => {
+      const value = settingsEntitlementsSchema.parse({
+        features: null,
+        limits: { direct_messages: directMessages },
+        plan: { id: 'pln', name: 'Creator' },
+      });
+      expect(value.limits?.direct_messages?.starts_on).toBe(startsOn);
+    },
+  );
 });

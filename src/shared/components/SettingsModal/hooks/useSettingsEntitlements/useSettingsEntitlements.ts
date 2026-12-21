@@ -11,6 +11,8 @@ import { useOrganizationStore } from '@/shared/store/useOrganizationStore/index.
  * The slice of `GET /billing/entitlements` Settings reads (magnozy-be
  * `entitlement.routes.ts:33`): the plan's name, its feature switches and the DMs used
  * this month. `audit_log` is the Studio switch that opens the Audit log (D22, L49).
+ * `direct_messages.starts_on` is the count's real first day (magnozy-be lane eleven, #23):
+ * optional, so an answer from a server without it still reads.
  */
 export const settingsEntitlementsSchema = z.object({
   features: z
@@ -20,7 +22,13 @@ export const settingsEntitlementsSchema = z.object({
     .nullable(),
   limits: z
     .object({
-      direct_messages: z.object({ used: z.number(), resets_on: z.string() }).optional(),
+      direct_messages: z
+        .object({
+          used: z.number(),
+          resets_on: z.string(),
+          starts_on: z.string().optional(),
+        })
+        .optional(),
     })
     .partial()
     .optional(),
