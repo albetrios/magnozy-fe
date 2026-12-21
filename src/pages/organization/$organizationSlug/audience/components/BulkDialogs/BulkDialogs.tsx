@@ -38,8 +38,8 @@ export function BulkDialogs({
   startDeletion: (input: UndoableDeletionInput) => void;
 }) {
   const { t } = useTranslation(AUDIENCE_NS);
-  const bulkTag = useBulkTag(accountId);
-  const bulkDelete = useBulkDelete(accountId);
+  const bulkTag = useBulkTag();
+  const bulkDelete = useBulkDelete();
   const restore = useRestoreBulkDeletion(accountId);
   return (
     <>
@@ -54,7 +54,7 @@ export function BulkDialogs({
         onSubmit={(action, tag) => {
           const contactIds = (tagging ?? []).map((contact) => contact.id);
           bulkTag.mutate(
-            { action, tag, selection: { contactIds } },
+            { accountId, action, tag, selection: { contactIds } },
             { onSuccess: () => onTaggingChange(null) },
           );
         }}
@@ -78,7 +78,7 @@ export function BulkDialogs({
           startDeletion({
             ids: contactIds,
             startedMessage: t(AUDIENCE_KEYS.toast.deleted, { count }),
-            start: () => bulkDelete.mutateAsync({ contactIds }),
+            start: () => bulkDelete.mutateAsync({ accountId, selection: { contactIds } }),
             restore: (deletionId) => restore.mutateAsync(deletionId),
           });
         }}

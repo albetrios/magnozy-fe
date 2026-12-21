@@ -250,7 +250,7 @@ export function AudienceLayout() {
     [t, properties, columnOrder],
   );
   const exporter = useExportContacts(accountId);
-  const quickTag = useBulkTag(accountId);
+  const quickTag = useBulkTag();
   const createProperty = useCreateProperty(accountId);
   const deletion = useDeferredDeletion();
   const rows = useMemo(
@@ -302,6 +302,7 @@ export function AudienceLayout() {
         quickTags={tags}
         onQuickTag={(contacts, tag, action) =>
           quickTag.mutate({
+            accountId,
             action,
             tag,
             selection: { contactIds: contacts.map((contact) => contact.id) },

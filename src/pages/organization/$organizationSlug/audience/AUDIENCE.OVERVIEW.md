@@ -41,6 +41,8 @@ only while the menu is open. A queued tag job (a bulk tag, rename, merge or
 delete) is read again at 1.5, 3, 6 and 12 seconds — the tags and the list's
 first page, the pages after it only if that page moved (`pollFirstPages`) — and
 in full at 24 seconds: every loaded page, the counts, the open contacts (#55).
+Each of those writes names its account in its variables, so the answer's read
+and the rounds go to the account the job runs on, even after a switch.
 
 ## Files
 
