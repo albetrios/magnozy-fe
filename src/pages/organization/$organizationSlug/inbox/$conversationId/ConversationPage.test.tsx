@@ -124,4 +124,29 @@ describe('ConversationPage', () => {
     await vi.waitFor(() => expect(markConversationRead).toHaveBeenCalledTimes(2));
     expect(markConversationRead).toHaveBeenLastCalledWith('igc_1');
   });
+
+  it('sends the mark for a new message while the one before is still in flight (#61)', async () => {
+    server.unread = 2;
+    // The first mark hangs: magnozy-be has not answered when the next message arrives.
+    let answerFirst: (value: ReturnType<typeof conversationFixture>) => void = () => {};
+    vi.mocked(markConversationRead).mockImplementationOnce(
+      () =>
+        new Promise((resolve) => {
+          answerFirst = resolve;
+        }),
+    );
+    const page = renderAt('igc_1');
+    await vi.waitFor(() => expect(markConversationRead).toHaveBeenCalledTimes(1));
+
+    server.unread = 3;
+    server.lastAt = '2026-12-12T10:05:00Z';
+    await page.refresh();
+    // Its own write, not joined to the first: magnozy-be may have applied that one before
+    // the new message landed.
+    await vi.waitFor(() => expect(markConversationRead).toHaveBeenCalledTimes(2));
+    expect(markConversationRead).toHaveBeenLastCalledWith('igc_1');
+    await act(async () => {
+      answerFirst(conversationFixture({ id: 'igc_1' }));
+    });
+  });
 });

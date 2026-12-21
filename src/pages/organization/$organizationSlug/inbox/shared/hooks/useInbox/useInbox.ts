@@ -150,10 +150,21 @@ export function useReleaseConversation() {
   });
 }
 
-/** Mark one read for the team — silent: on open, and the phone's swipe (inbox.md › Row click). */
+/** One mark-read: the chat, and the time of the last message it marks read. */
+interface MarkReadVars {
+  id: string;
+  /** The chat's `last_message.at` when marked — only to tell one mark from the next. */
+  at: string;
+}
+
+/**
+ * Mark one read for the team — silent: on open, and the phone's swipe (inbox.md › Row click).
+ * Each last message is its own write (#61): a mark for a newer message is sent even while the
+ * one before is still in flight, never joined to it (useAppMutation joins equal variables).
+ */
 export function useMarkConversationRead() {
   return useAppMutation({
-    mutationFn: (id: string) => api.markConversationRead(id),
+    mutationFn: (vars: MarkReadVars) => api.markConversationRead(vars.id),
     invalidateKeys: useConversationWriteKeys(),
     // Opening a chat is not an action the user asked to hear about.
     notifyOnError: false,

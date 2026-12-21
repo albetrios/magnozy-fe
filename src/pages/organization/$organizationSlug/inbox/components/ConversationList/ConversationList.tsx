@@ -145,7 +145,12 @@ export function ConversationList({
                       type="button"
                       tabIndex={-1}
                       className={cn(SWIPE_TILE, 'bg-tone-mint text-tone-mint-foreground')}
-                      onClick={() => markRead.mutate(conversation.id)}
+                      onClick={() =>
+                        markRead.mutate({
+                          id: conversation.id,
+                          at: conversation.last_message.at,
+                        })
+                      }
                     >
                       <Check aria-hidden />
                       <span>{t(INBOX_KEYS.swipe.markRead)}</span>

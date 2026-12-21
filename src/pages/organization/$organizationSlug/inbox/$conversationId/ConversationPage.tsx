@@ -41,11 +41,12 @@ export function ConversationPage() {
   useEffect(() => {
     // Keyed on the chat AND its last message (#61): a new message in the open chat
     // marks it read again, the same message never twice — a failed mark keeps
-    // its key, so no retry storm.
+    // its key, so no retry storm. The message's time goes with the mark, so a
+    // mark for a newer message is its own write, not joined to one in flight.
     const markKey = `${conversationId}|${lastMessageAt}`;
     if (unread === 0 || markedFor.current === markKey) return;
     markedFor.current = markKey;
-    markRead.mutate(conversationId);
+    markRead.mutate({ id: conversationId, at: lastMessageAt });
   }, [conversationId, lastMessageAt, markRead, unread]);
 
   const backToList = () => {
