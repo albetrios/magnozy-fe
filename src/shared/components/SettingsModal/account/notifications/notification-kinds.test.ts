@@ -9,7 +9,7 @@ import {
 } from './notification-kinds.ts';
 
 describe('notification-kinds', () => {
-  it('maps all eight rows onto the eight backend kinds', () => {
+  it('maps all eight rows onto the seven backend kinds', () => {
     expect(EMAIL_ROWS).toHaveLength(8);
     const kinds = new Set(EMAIL_ROWS.flatMap((row) => ROW_KINDS[row]));
     expect([...kinds].sort()).toEqual(
@@ -18,7 +18,6 @@ describe('notification-kinds', () => {
         'billing',
         'broadcast_or_past_comments_done',
         'contact_details_left',
-        'instagram_conversation_new_message',
         'instagram_conversation_window_closing',
         'team_change',
         'weekly_summary',
@@ -38,9 +37,8 @@ describe('notification-kinds', () => {
     expect(rowState(next, 'stopped').enabled).toBe(false);
   });
 
-  it('writes both inbox kinds', () => {
+  it('writes only the window-closing kind for the inbox row', () => {
     expect(rowItems('inbox', true).map((item) => item.kind)).toEqual([
-      'instagram_conversation_new_message',
       'instagram_conversation_window_closing',
     ]);
   });
