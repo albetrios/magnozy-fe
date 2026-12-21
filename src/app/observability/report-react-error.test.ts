@@ -44,4 +44,16 @@ describe('reportReactError', () => {
       componentStack: 'at App',
     });
   });
+
+  it('tags the report with the active organization', async () => {
+    config.sentryDsn = 'https://key@sentry.example/1';
+    useOrganizationStore.getState().setOrganization('org_abc', 'acme');
+    reportReactError(new Error('boom'), {});
+    await vi.waitFor(() => expect(Sentry.captureReactException).toHaveBeenCalledTimes(1));
+    expect(scope.setTag).toHaveBeenCalledWith('organization_id', 'org_abc');
+    expect(scope.setTag).toHaveBeenCalledWith('organization_slug', 'acme');
+    expect(Sentry.captureReactException).toHaveBeenCalledWith(expect.any(Error), {
+      componentStack: '',
+    });
+  });
 });
