@@ -1,6 +1,7 @@
 import { z } from 'zod';
 
 import { TAG_COLORS, type TagColor } from '../../shared/tag-tones.ts';
+import { propertyOptionsOf } from './audience-properties.ts';
 
 /**
  * The audience's wire shapes — magnozy-be `contact`, `contact-tag`,
@@ -189,9 +190,8 @@ export const propertyFormSchema = z
     options: z.string(),
   })
   .refine(
-    (value) =>
-      value.type !== 'one_of' ||
-      value.options.split(',').filter((option) => option.trim()).length >= 2,
+    // The options that will really be saved (each label once), not the raw comma parts.
+    (value) => value.type !== 'one_of' || propertyOptionsOf(value.options).length >= 2,
     { path: ['options'], message: 'options' },
   );
 

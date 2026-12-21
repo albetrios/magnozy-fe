@@ -11,10 +11,12 @@ import { AUDIENCE_KEYS, AUDIENCE_NS } from '../../../audience.constants.ts';
 import * as api from '../../audience-api.ts';
 import type {
   Contact,
+  ContactProperty,
   ContactTag,
   PropertyType,
   TagColor,
 } from '../../audience-contracts.ts';
+import { propertyKeyOf, propertyOptionsOf } from '../../audience-properties.ts';
 import { audienceQueryKeys } from '../../audience-query-keys.ts';
 
 const t = (key: string, options?: Record<string, unknown>) =>
@@ -236,50 +238,24 @@ export function useDeleteTag(accountId: string | null) {
   });
 }
 
-/** `text` with every run of other characters as one `_`, no `_` at either end. */
-function snake(text: string): string {
-  const words = text
-    .toLowerCase()
-    .split(/[^a-z0-9]/)
-    .filter(Boolean);
-  return words.join('_');
-}
-
-/** A label as a property key: lowercase letters, digits and `_`, starting with a letter. */
-export function propertyKeyOf(label: string): string {
-  const slug = snake(label.normalize('NFKD'));
-  const start = slug.search(/[a-z]/);
-  const key = start === -1 ? '' : slug.slice(start).slice(0, 40);
-  return key.endsWith('_') ? key.slice(0, -1) || 'property' : key || 'property';
-}
-
-/** A comma-separated options line as `one_of` options (value = its key form). */
-export function propertyOptionsOf(line: string): { value: string; label: string }[] {
-  const seen = new Set<string>();
-  const options: { value: string; label: string }[] = [];
-  for (const part of line.split(',')) {
-    const label = part.trim();
-    const value = snake(label).slice(0, 40);
-    if (!value || seen.has(value)) continue;
-    seen.add(value);
-    options.push({ value, label: label.slice(0, 50) });
-  }
-  return options;
-}
-
 /** Create a custom property; it becomes a column, switched on. */
 export function useCreateProperty(accountId: string | null) {
   const organizationId = useOrganizationId();
+  const queryClient = useQueryClient();
+  const propertiesKey = audienceQueryKeys.properties(organizationId, accountId);
   return useAppMutation({
-    mutationFn: (vars: { label: string; type: PropertyType; options: string }) =>
-      api.createContactProperty({
+    mutationFn: (vars: { label: string; type: PropertyType; options: string }) => {
+      // The account's keys (at most 20, read by the page): a second `property` becomes `property_2`.
+      const cached = queryClient.getQueryData<ContactProperty[]>(propertiesKey) ?? [];
+      return api.createContactProperty({
         channelAccountId: accountId ?? '',
-        key: propertyKeyOf(vars.label),
+        key: propertyKeyOf(vars.label, new Set(cached.map((property) => property.key))),
         label: vars.label,
         type: vars.type,
         options: vars.type === 'one_of' ? propertyOptionsOf(vars.options) : undefined,
-      }),
-    invalidateKeys: [audienceQueryKeys.properties(organizationId, accountId)],
+      });
+    },
+    invalidateKeys: [propertiesKey],
     successMessage: (property) =>
       t(AUDIENCE_KEYS.toast.created, { name: property.label }),
   });
