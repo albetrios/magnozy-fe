@@ -1,4 +1,4 @@
-import { act, fireEvent, screen } from '@testing-library/react';
+import { act, fireEvent, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
@@ -10,9 +10,10 @@ import { useOrganizationStore } from '@/shared/store/useOrganizationStore/index.
 import { renderWithProviders } from '@/tests/utils/renderWithProviders.tsx';
 
 import { AudienceLayout } from './AudienceLayout.tsx';
-import { contactFixture } from './shared/audience.fixtures.ts';
-import { listContacts } from './shared/audience-api.ts';
+import { contactFixture, tagFixture } from './shared/audience.fixtures.ts';
+import { listContacts, listContactTags } from './shared/audience-api.ts';
 import type * as AudienceSegments from './shared/audience-segments.ts';
+import { listAudienceSegments } from './shared/audience-segments.ts';
 
 const { listChannelAccounts, notifyInfo, startContactExport } = vi.hoisted(() => ({
   listChannelAccounts: vi.fn(),
@@ -52,6 +53,8 @@ describe('AudienceLayout', () => {
   beforeEach(() => {
     notifyInfo.mockClear();
     startContactExport.mockClear();
+    vi.mocked(listContactTags).mockResolvedValue([]);
+    vi.mocked(listAudienceSegments).mockResolvedValue([]);
     useAuthStore.setState({ user: USER });
     useOrganizationStore.setState({
       organizationId: 'org_1',
@@ -192,6 +195,66 @@ describe('AudienceLayout', () => {
     act(() => useChannelAccountStore.getState().selectAccount('org_1', 'cha_3'));
     await vi.waitFor(() =>
       expect(screen.queryByTestId('audience-property-dialog')).not.toBeInTheDocument(),
+    );
+  });
+
+  it('drops a tag or segment delete, or a segment rename, asked on the last account (#54)', async () => {
+    const account = { status: 'connected', pictureUrl: null };
+    listChannelAccounts.mockResolvedValue(
+      ['cha_1', 'cha_2', 'cha_3', 'cha_4'].map((id, index) => ({
+        ...account,
+        id,
+        handle: `Studio ${index + 1}`,
+        connectionId: `chc_${index + 1}`,
+      })),
+    );
+    vi.mocked(listContactTags).mockResolvedValue([tagFixture({ tag: 'vip' })]);
+    vi.mocked(listAudienceSegments).mockResolvedValue([
+      { id: 'seg_phone', name: 'Has phone', rules: [{ kind: 'phone', value: 'has' }] },
+    ]);
+    useChannelAccountStore.setState({ accountIdByOrganization: { org_1: 'cha_1' } });
+    const user = userEvent.setup();
+    renderWithProviders(<AudienceLayout />);
+    await screen.findByText('@sunny');
+    const switchTo = (accountId: string) =>
+      act(() => useChannelAccountStore.getState().selectAccount('org_1', accountId));
+    /** Pick the saved segment, then one of its ⋯ actions. */
+    const segmentAction = async (testId: string) => {
+      await user.click(screen.getByTestId('audience-segment'));
+      await user.click(await screen.findByRole('menuitemradio', { name: /Has phone/ }));
+      await user.click(screen.getByTestId('audience-segment'));
+      await user.click(await screen.findByTestId(testId));
+    };
+
+    // Manage tags → Delete on a tag: its confirm, then a switch.
+    await user.click(screen.getByTestId('audience-more'));
+    await user.click(await screen.findByTestId('audience-manage-tags'));
+    const tagsDialog = await screen.findByTestId('audience-tags-dialog');
+    await user.click(await within(tagsDialog).findByRole('button', { name: 'Delete' }));
+    expect(await screen.findByText('Delete the tag vip?')).toBeInTheDocument();
+    switchTo('cha_2');
+    await vi.waitFor(() =>
+      expect(screen.queryByText('Delete the tag vip?')).not.toBeInTheDocument(),
+    );
+
+    // A segment's Rename, then a switch.
+    await segmentAction('audience-segment-rename');
+    expect(
+      await screen.findByRole('dialog', { name: 'Rename segment' }),
+    ).toBeInTheDocument();
+    switchTo('cha_3');
+    await vi.waitFor(() =>
+      expect(
+        screen.queryByRole('dialog', { name: 'Rename segment' }),
+      ).not.toBeInTheDocument(),
+    );
+
+    // A segment's Delete confirm, then a switch.
+    await segmentAction('audience-segment-delete');
+    expect(await screen.findByText('Delete Has phone?')).toBeInTheDocument();
+    switchTo('cha_4');
+    await vi.waitFor(() =>
+      expect(screen.queryByText('Delete Has phone?')).not.toBeInTheDocument(),
     );
   });
 
