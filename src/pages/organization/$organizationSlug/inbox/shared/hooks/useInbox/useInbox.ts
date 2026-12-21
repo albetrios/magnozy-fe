@@ -6,6 +6,7 @@ import { INBOX_CHANGES_POLL_MS } from '@/shared/api/conversation-counts-api.ts';
 import type { ListPage } from '@/shared/api/fetch-list-page.ts';
 import { useAppMutation } from '@/shared/hooks/useAppMutation/index.ts';
 import { useAppQuery } from '@/shared/hooks/useAppQuery/index.ts';
+import { usePauseCountsPoll } from '@/shared/hooks/useConversationCounts/index.ts';
 import { useCursorList } from '@/shared/hooks/useCursorList/index.ts';
 import { useMyMembershipId } from '@/shared/hooks/useMyMembership/index.ts';
 import { notify } from '@/shared/notify/index.ts';
@@ -40,11 +41,13 @@ export function useConversations(filter: InboxFilter, q: string) {
 /**
  * Polls `GET …/conversations/changes` while the inbox is open (KICKOFF §5) and
  * refreshes what moved: the lists, the counts, and each changed conversation
- * and its messages. A cursor older than 24 hours asks for a full reload.
+ * and its messages. A cursor older than 24 hours asks for a full reload. The
+ * counts' own poll pauses meanwhile: this one reads them when they moved (#62).
  */
 export function useInboxChangesPolling() {
   const organizationId = useOrganizationId();
   const queryClient = useQueryClient();
+  usePauseCountsPoll();
   const since = useRef(new Date().toISOString());
   const changes = useAppQuery({
     queryKey: [...inboxQueryKeys.all(organizationId), 'changes'],

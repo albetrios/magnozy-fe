@@ -1,1 +1,1 @@
-export { useConversationCounts } from './useConversationCounts.ts';
+export { useConversationCounts, usePauseCountsPoll } from './useConversationCounts.ts';
