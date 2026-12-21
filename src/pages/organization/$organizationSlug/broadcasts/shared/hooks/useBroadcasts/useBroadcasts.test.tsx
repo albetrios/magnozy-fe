@@ -78,16 +78,16 @@ function reads() {
 }
 
 /** The broadcasts page's reads, with the list filtered by `listQuery`. */
-function renderPage(listQuery: Record<string, string>) {
+function renderPage(listQuery: Record<string, string>, isPaused = false) {
   return renderHook(
-    () => {
-      const live = useBroadcastsLive('cha_1');
+    ({ paused }) => {
+      const live = useBroadcastsLive('cha_1', paused);
       useBroadcastList('cha_1', listQuery, live);
       useBroadcastTotals('cha_1', live);
       useStatusCounts('cha_1', live);
       return live;
     },
-    { wrapper: makeWrapper() },
+    { wrapper: makeWrapper(), initialProps: { paused: isPaused } },
   );
 }
 
@@ -227,6 +227,24 @@ describe('polling while a broadcast is live', () => {
     // Another minute and it is 30 seconds away: live, so the reads start.
     await wait(60_000);
     await waitFor(() => expect(result.current).toBe(true));
+    await wait(BROADCAST_POLL_MS);
+    await waitFor(() =>
+      expect(reads()).toEqual({ live: 2, hero: 2, list: 2, counts: 12 }),
+    );
+  });
+
+  it('does not read again while the account is paused, and reads again once resumed', async () => {
+    broadcasts = [broadcastFixture({ id: 'going', status: 'sending' })];
+    const { result, rerender } = renderPage({}, true);
+    await waitFor(() =>
+      expect(reads()).toEqual({ live: 1, hero: 1, list: 1, counts: 6 }),
+    );
+    await wait(BROADCAST_POLL_MS * 3);
+    expect(result.current).toBe(false);
+    expect(reads()).toEqual({ live: 1, hero: 1, list: 1, counts: 6 });
+
+    rerender({ paused: false });
+    expect(result.current).toBe(true);
     await wait(BROADCAST_POLL_MS);
     await waitFor(() =>
       expect(reads()).toEqual({ live: 2, hero: 2, list: 2, counts: 12 }),

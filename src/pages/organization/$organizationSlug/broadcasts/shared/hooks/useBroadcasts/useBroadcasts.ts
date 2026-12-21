@@ -42,8 +42,12 @@ function anyLive(rows: readonly Broadcast[] | undefined, now: Date): boolean {
  * It reads the broadcasts on their way only, so sent ones never crowd out a long-scheduled
  * one. That read holds up to 100, newest first: past 100 on their way at once, the older
  * ones go unseen. It polls itself while one is live, so it sees the last one settle.
+ *
+ * A paused account (`isPaused`) holds every send, so nothing it has on the way settles: it
+ * is never live and nothing polls until it is resumed — which refreshes the account list,
+ * and with it this answer.
  */
-export function useBroadcastsLive(accountId: string | null): boolean {
+export function useBroadcastsLive(accountId: string | null, isPaused: boolean): boolean {
   const organizationId = useOrganizationId();
   const now = useNow();
   const onTheWay = useAppQuery({
@@ -55,9 +59,9 @@ export function useBroadcastsLive(accountId: string | null): boolean {
     enabled: organizationId !== null && accountId !== null,
     notifyOnError: false,
     refetchInterval: (query) =>
-      anyLive(query.state.data?.rows, now) ? BROADCAST_POLL_MS : false,
+      !isPaused && anyLive(query.state.data?.rows, now) ? BROADCAST_POLL_MS : false,
   });
-  return anyLive(onTheWay.data?.rows, now);
+  return !isPaused && anyLive(onTheWay.data?.rows, now);
 }
 
 /**

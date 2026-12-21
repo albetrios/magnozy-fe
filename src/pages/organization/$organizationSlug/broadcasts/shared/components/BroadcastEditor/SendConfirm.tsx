@@ -3,7 +3,7 @@ import { useTranslation } from 'react-i18next';
 
 import { atHandle } from '@/shared/api/channel-accounts-contracts.ts';
 import { ConfirmDialog } from '@/shared/components/ConfirmDialog/index.ts';
-import { useChannelAccounts } from '@/shared/hooks/useChannelAccounts/index.ts';
+import { useChannelAccount } from '@/shared/hooks/useChannelAccounts/index.ts';
 import { useLocaleFormat } from '@/shared/hooks/useLocaleFormat/index.ts';
 import { Clock, Send } from '@/shared/icons/index.ts';
 
@@ -14,6 +14,7 @@ import {
 } from '../../../broadcasts.constants.ts';
 import { type EditorValues, scheduledAt } from '../../broadcast-editor-model.ts';
 import type { AudienceCount } from '../../broadcasts-contracts.ts';
+import { outsideOf } from './editor-summary.ts';
 import { useSummaryFormat } from './use-summary-format.ts';
 
 const KEYS = BROADCASTS_KEYS.editor.confirm;
@@ -25,20 +26,10 @@ const KEYS = BROADCASTS_KEYS.editor.confirm;
  */
 function usePausedNote(accountId: string | null): string | null {
   const { t } = useTranslation(BROADCASTS_NS);
-  const account = useChannelAccounts().accounts.find((row) => row.id === accountId);
+  const account = useChannelAccount(accountId);
   return account?.isPaused
     ? t(BROADCASTS_KEYS.paused.confirm, { handle: atHandle(account) })
     : null;
-}
-
-/**
- * How many counted people are outside the 24-hour window: in the audience, but
- * not reachable now. A send now or at a set time queues only open chats, so
- * they won't get it (#67); "When their chat opens" waits for them instead.
- */
-function outsideOf(count: AudienceCount | undefined): number {
-  const matched = count?.matched ?? 0;
-  return Math.max(0, matched - (count?.can_receive_now ?? matched));
 }
 
 /** "{name} goes to {N} people on {date}" once the count is known, else without the count. */

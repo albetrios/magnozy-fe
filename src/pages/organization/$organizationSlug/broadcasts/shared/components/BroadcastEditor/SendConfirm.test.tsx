@@ -1,27 +1,22 @@
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { render, screen } from '@testing-library/react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import type { ChannelAccount } from '@/shared/api/channel-accounts-contracts.ts';
+import { channelAccountQueryKeys } from '@/shared/api/channel-accounts-query-keys.ts';
+import { useOrganizationStore } from '@/shared/store/useOrganizationStore/index.ts';
 
 import { blankValues, type EditorValues } from '../../broadcast-editor-model.ts';
 import type { AudienceCount } from '../../broadcasts-contracts.ts';
 import { SendConfirm } from './SendConfirm.tsx';
 
-// `value` is the broadcast's account; `other` the shell's current pick when it differs.
+// `value` is the broadcast's account; `other`, listed first, the shell's current pick.
 const current = vi.hoisted(() => ({
   value: null as ChannelAccount | null,
   other: null as ChannelAccount | null,
 }));
-
-vi.mock('@/shared/hooks/useChannelAccounts/index.ts', () => ({
-  useChannelAccounts: () => ({
-    accounts: [current.other, current.value].filter((row) => row !== null),
-    current: current.other ?? current.value,
-    isLoading: false,
-    isError: false,
-    refetch: vi.fn(),
-  }),
-}));
+const { listChannelAccounts } = vi.hoisted(() => ({ listChannelAccounts: vi.fn() }));
+vi.mock('@/shared/api/channel-accounts-api.ts', () => ({ listChannelAccounts }));
 
 const account: ChannelAccount = {
   id: 'cha_1',
@@ -40,21 +35,29 @@ const count: AudienceCount = {
 };
 
 function renderConfirm(audience: AudienceCount, values: Partial<EditorValues> = {}) {
+  // The shell's account list, already read (as the organization shell prefetches it).
+  const accounts = [current.other, current.value].filter((row) => row !== null);
+  listChannelAccounts.mockResolvedValue(accounts);
+  const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
+  client.setQueryData(channelAccountQueryKeys.list('org_1'), accounts);
   render(
-    <SendConfirm
-      open
-      onOpenChange={vi.fn()}
-      values={{ ...blankValues(), name: 'Spring', ...values }}
-      count={audience}
-      accountId="cha_1"
-      onConfirm={vi.fn(async () => undefined)}
-    />,
+    <QueryClientProvider client={client}>
+      <SendConfirm
+        open
+        onOpenChange={vi.fn()}
+        values={{ ...blankValues(), name: 'Spring', ...values }}
+        count={audience}
+        accountId="cha_1"
+        onConfirm={vi.fn(async () => undefined)}
+      />
+    </QueryClientProvider>,
   );
   return screen.getByTestId('broadcast-editor-send-dialog');
 }
 
 describe('SendConfirm', () => {
   beforeEach(() => {
+    useOrganizationStore.setState({ organizationId: 'org_1', organizationSlug: 'acme' });
     current.value = account;
     current.other = null;
   });

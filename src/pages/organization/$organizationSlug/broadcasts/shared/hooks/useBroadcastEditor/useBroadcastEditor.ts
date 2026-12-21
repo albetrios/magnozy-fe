@@ -130,12 +130,16 @@ export function useSaveBroadcast(accountId: string | null, original: Broadcast |
       ? { id: original.id, updatedAt: original.updated_at }
       : null,
   );
+  // What the editor opened: after a 409 the page re-reads the broadcast and passes the new row
+  // in, and a draft someone else scheduled meanwhile must not be taken off their schedule here.
+  const opened = useRef(original);
   const offSchedule = useRef(false);
   const uploaded = useRef(new Map<File, string>());
   return useAppMutation({
     mutationFn: async ({ values, intent }: EditorSave, action) => {
-      if (original && original.status !== 'draft' && !offSchedule.current) {
-        await api.cancelBroadcast(original.id, `${action.idempotencyKey}-cancel`);
+      const openedWith = opened.current;
+      if (openedWith && openedWith.status !== 'draft' && !offSchedule.current) {
+        await api.cancelBroadcast(openedWith.id, `${action.idempotencyKey}-cancel`);
         offSchedule.current = true;
       }
       const draft = draftOf(

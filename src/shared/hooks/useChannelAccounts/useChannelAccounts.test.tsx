@@ -7,7 +7,11 @@ import type { ChannelAccount } from '@/shared/api/channel-accounts-contracts.ts'
 import { useChannelAccountStore } from '@/shared/store/useChannelAccountStore/index.ts';
 import { useOrganizationStore } from '@/shared/store/useOrganizationStore/index.ts';
 
-import { pickCurrentAccount, useChannelAccounts } from './useChannelAccounts.ts';
+import {
+  pickCurrentAccount,
+  useChannelAccount,
+  useChannelAccounts,
+} from './useChannelAccounts.ts';
 
 const { listChannelAccounts } = vi.hoisted(() => ({ listChannelAccounts: vi.fn() }));
 vi.mock('@/shared/api/channel-accounts-api.ts', () => ({ listChannelAccounts }));
@@ -75,5 +79,34 @@ describe('useChannelAccounts', () => {
     listChannelAccounts.mockRejectedValue(new Error('boom'));
     const { result } = renderHook(() => useChannelAccounts(), { wrapper });
     await waitFor(() => expect(result.current.isError).toBe(true));
+  });
+});
+
+describe('useChannelAccount', () => {
+  beforeEach(() => {
+    useOrganizationStore.setState({ organizationId: 'org_1', organizationSlug: 'acme' });
+    useChannelAccountStore.setState({ accountIdByOrganization: {} });
+    listChannelAccounts.mockReset();
+  });
+
+  it('answers the account with that id, whichever one the device picked', async () => {
+    listChannelAccounts.mockResolvedValue([account('cha_a'), account('cha_b')]);
+    const { result } = renderHook(() => useChannelAccount('cha_b'), { wrapper });
+    await waitFor(() => expect(result.current?.id).toBe('cha_b'));
+  });
+
+  it('answers null for an id the list does not hold, or none', async () => {
+    listChannelAccounts.mockResolvedValue([account('cha_a')]);
+    const { result } = renderHook(
+      () => ({
+        listed: useChannelAccounts().accounts.length,
+        gone: useChannelAccount('cha_gone'),
+        none: useChannelAccount(null),
+      }),
+      { wrapper },
+    );
+    await waitFor(() => expect(result.current.listed).toBe(1));
+    expect(result.current.gone).toBeNull();
+    expect(result.current.none).toBeNull();
   });
 });

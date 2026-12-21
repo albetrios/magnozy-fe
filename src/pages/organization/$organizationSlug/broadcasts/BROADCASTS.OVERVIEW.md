@@ -3,8 +3,10 @@
 Route: `/organization/$organizationSlug/broadcasts`. Every role reads the list
 (`automation:read`); writers (`automation:update`) create, edit, cancel and
 delete. Viewers see a read-only banner and no actions. While the active
-account is paused, a note under the hero says no broadcast goes out from it,
-and the send confirm adds the same (D9).
+account is paused, a note under the hero says no broadcast goes out from it
+(writers are also told to resume it in Settings), and nothing polls. The send
+confirm says so too while the broadcast's own account (the editor's
+`accountId`, not the device's current pick) is paused (D9).
 
 The active Instagram account's broadcasts, one card each: a tilted status
 sticker, the name, the status chip, the reach, the audience and timing line,
@@ -13,7 +15,9 @@ search live in the URL (`status`, `q`). Sending and Sent cards open the
 report. The list, the hero and the status counts read again every 5 seconds
 while a broadcast is live (`useBroadcastsLive` over the broadcasts on their
 way, `isLive`: sending, waiting for chats, or scheduled to start within the
-minute), so a finished send or a started schedule shows without a reload. Sent and Cancelled cards also offer Duplicate (a new draft,
+minute; never while the account is paused), so a finished send or a started
+schedule shows without a reload. The cancel confirm words its body from the
+row as the list has it now. Sent and Cancelled cards also offer Duplicate (a new draft,
 `POST …/broadcasts/{broadcast_id}/duplicate`).
 
 Statuses come from magnozy-be (`draft`, `scheduled`, `sending`,

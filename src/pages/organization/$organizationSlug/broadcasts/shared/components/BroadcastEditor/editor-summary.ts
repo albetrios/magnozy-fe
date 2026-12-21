@@ -60,6 +60,16 @@ export function whenLine(
   return t(KEYS.whenNow);
 }
 
+/**
+ * How many counted people are outside the 24-hour window: in the audience, but not reachable
+ * now. A send now or at a set time queues only open chats, so they won't get it (#67); "When
+ * their chat opens" waits for them instead. 0 while the count is unknown.
+ */
+export function outsideOf(count: AudienceCount | undefined): number {
+  const matched = count?.matched ?? 0;
+  return Math.max(0, matched - (count?.can_receive_now ?? matched));
+}
+
 /** The notes under the summary: the 24-hour window, recent broadcasts, automations. */
 export function notesOf(
   t: TFunction,
@@ -79,7 +89,7 @@ export function notesOf(
       }),
     );
   } else if (matched !== null && open !== null) {
-    const outside = Math.max(0, matched - open);
+    const outside = outsideOf(count);
     notes.push(
       outside === 0
         ? t(KEYS.allInside)

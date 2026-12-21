@@ -211,4 +211,37 @@ describe('useSaveBroadcast', () => {
       '2026-12-01T10:00:00.000Z',
     );
   });
+
+  it('keeps off the schedule a draft someone else scheduled after a 409 re-read', async () => {
+    const opened = broadcastFixture({ id: 'bc_1', status: 'draft' });
+    api.updateBroadcast.mockRejectedValueOnce(
+      new HttpError('HTTP 409', 409, '/app/broadcasts/bc_1', 'PATCH', {
+        error: { reason: 'record_changed', detail: 'server words' },
+      }),
+    );
+    const { result, rerender } = renderHook(
+      ({ original }) => useSaveBroadcast('cha_1', original),
+      { wrapper, initialProps: { original: opened } },
+    );
+    await act(async () => {
+      await result.current
+        .mutateAsync({ values, intent: 'draft' })
+        .catch(() => undefined);
+    });
+    // The page re-reads it: another editor scheduled it meanwhile.
+    rerender({
+      original: broadcastFixture({
+        id: 'bc_1',
+        status: 'scheduled',
+        updated_at: '2026-12-02T10:00:00.000Z',
+      }),
+    });
+    await act(async () => {
+      await result.current
+        .mutateAsync({ values, intent: 'draft' })
+        .catch(() => undefined);
+    });
+    expect(api.cancelBroadcast).not.toHaveBeenCalled();
+    expect(api.createBroadcast).not.toHaveBeenCalled();
+  });
 });
