@@ -109,8 +109,10 @@ describe('AudienceLayout', () => {
       { ...account, id: 'cha_2', handle: 'Moon Studio', connectionId: 'chc_2' },
     ]);
     useChannelAccountStore.setState({ accountIdByOrganization: { org_1: 'cha_1' } });
-    // A shared link: the first account keeps its search and tag.
-    renderWithProviders(<AudienceLayout />, { initialEntries: ['/?q=sunny&tag=vip'] });
+    // A shared link: the first account keeps its search, tag and page cursor.
+    renderWithProviders(<AudienceLayout />, {
+      initialEntries: ['/?q=sunny&tag=vip&page=cur_9'],
+    });
     await screen.findByText('@sunny');
     fireEvent.click(screen.getByTestId('audience-filter'));
     fireEvent.click(await screen.findByTestId('audience-rule-email'));
@@ -118,8 +120,8 @@ describe('AudienceLayout', () => {
     await vi.waitFor(() =>
       expect(vi.mocked(listContacts)).toHaveBeenLastCalledWith(
         'cha_1',
-        expect.objectContaining({ q: 'sunny', has_email: 'true' }),
-        undefined,
+        expect.objectContaining({ q: 'sunny', tags: 'vip', has_email: 'true' }),
+        'cur_9',
       ),
     );
     // A row picked in the table and a card picked in Select mode.
@@ -138,6 +140,17 @@ describe('AudienceLayout', () => {
         undefined,
       ),
     );
+    // Not one read of the new account carries the last one's search, tag or cursor —
+    // not even the read of the switch render, before the URL catches up.
+    const newAccountReads = vi
+      .mocked(listContacts)
+      .mock.calls.filter(([accountId]) => accountId === 'cha_2');
+    expect(newAccountReads.length).toBeGreaterThan(0);
+    for (const [, query, after] of newAccountReads) {
+      expect(query).not.toHaveProperty('q');
+      expect(query).not.toHaveProperty('tags');
+      expect(after).toBeUndefined();
+    }
     expect(screen.queryByTestId('audience-rule-email-chip')).not.toBeInTheDocument();
     expect(screen.queryByTestId('audience-rule-email')).not.toBeInTheDocument();
     expect(screen.getByTestId('audience-search')).toHaveValue('');

@@ -64,7 +64,6 @@ import {
 } from './shared/hooks/useAudience/index.ts';
 import { useAudienceAccountSwitch } from './shared/hooks/useAudienceAccountSwitch/index.ts';
 import { AudienceActionsProvider } from './shared/hooks/useAudienceActions/index.ts';
-import { useAudienceSearch } from './shared/hooks/useAudienceSearch/index.ts';
 import { useAudienceSegments } from './shared/hooks/useAudienceSegments/index.ts';
 import { useDeferredDeletion } from './shared/hooks/useDeferredDeletion/index.ts';
 
@@ -187,7 +186,6 @@ export function AudienceLayout() {
   const params: Record<string, string | undefined> = useParams({ strict: false });
   const organizationSlug = params.organizationSlug ?? '';
   const router = useRouter();
-  const { search, setSearch } = useAudienceSearch();
   const canWrite = useCan({ permission: 'contact:update' });
   const canDelete = useCan({ permission: 'contact:delete' });
   const canExport = useCan({ permission: 'contact:export' });
@@ -211,6 +209,19 @@ export function AudienceLayout() {
   const [savingSegment, setSavingSegment] = useState(false);
   const [tagging, setTagging] = useState<readonly Contact[] | null>(null);
   const [deleting, setDeleting] = useState<readonly Contact[] | null>(null);
+  // Another Instagram account starts unfiltered (#54): no rule, search, tag or page of
+  // the last one (not even in its first read), the "last N days" clock restarted, no dialog open.
+  const { search, setSearch } = useAudienceAccountSwitch({
+    accountId,
+    onSwitch: () => {
+      applyRules([]);
+      setFilterOpen(false);
+      setEditing(null);
+      setSavingSegment(false);
+      setTagging(null);
+      setDeleting(null);
+    },
+  });
 
   const query = useMemo(
     () => contactListQuery(search, rules, anchor),
@@ -246,21 +257,7 @@ export function AudienceLayout() {
     [list.rows, deletion.hidden],
   );
   const filtered = rules.length > 0 || search.q !== '' || search.tag !== '';
-  const phoneSelect = usePhoneSelection(rows);
-  // Another Instagram account starts unfiltered (#54): no rule, search, tag or page of
-  // the last one, the "last N days" clock restarted, nothing picked, no dialog open.
-  useAudienceAccountSwitch({
-    accountId,
-    onSwitch: () => {
-      applyRules([]);
-      setFilterOpen(false);
-      setEditing(null);
-      setSavingSegment(false);
-      setTagging(null);
-      setDeleting(null);
-      phoneSelect.close();
-    },
-  });
+  const phoneSelect = usePhoneSelection(rows, accountId);
 
   const openContact = (contact: Contact) => {
     if (phoneSelect.active) {
