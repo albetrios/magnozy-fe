@@ -21,11 +21,21 @@ What was actually built, ledger row by ledger row, against the approved plan in
 
 ## Summary
 
-- **Planned, not built** (deferred, user OK): —
-- **Built, not planned:** —
-- **Follow-ups for the next iteration:** —
+- **Planned, not built** (deferred, user OK): none — all six rows are done.
+- **Built, not planned:**
+  - The review fixes (two major, nine minor, four nits): `62c5141`, `2c85f8d`, `f7b25de` (rows 2–4), `d49f26b`, `21eb3ee` (rows 5–6) — D22–D27.
+  - The shared `ConfirmDialog` / `ConfirmPanel` gained an optional `takeFocusOnClose` (row 4, D24); `Field` an error line from the shared `drawerFieldErrorId`.
+  - `saveDarkMode` moved into `src/shared/api/user-settings-api.ts`, the one client module for `/users/me/settings`; `appearance-api.ts` removed (row 6, D26).
+  - A lost create is resent with its own body and key (row 3, D23) — a pre-existing path the review found.
+- **Follow-ups for the next iteration:**
+  - Only Settings › Appearance saves the theme to the account; the You menu, ⌘K and the Appearance drawer change it on this device only (why D19 follows only a changed value).
+  - The story / post id and date-window field errors are spelled differently on the wire (`target_instagram_story_id` …) and still show as a toast (D17).
+  - A notice's `actionLabel` is not shown (no design).
+  - First paint: 250.16 of 250.7 kB — about 0.5 kB left.
 
 ## Standing deviations
 
-| Item | Design says | Built as | Since iteration | Decision |
-| ---- | ----------- | -------- | --------------- | -------- |
+| Item                                     | Design says                                                                                            | Built as                                                                                                                                                    | Since iteration                           | Decision                                             |
+| ---------------------------------------- | ------------------------------------------------------------------------------------------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------- | ---------------------------------------------------- |
+| The account's theme on a device (#34)    | BRIEF: on a signed-in start the account's value sets Dark / Light unless the device follows the system | the device follows the account's value only when it changed since this device (for this person) last read it; a device that never read it follows only Dark | fix-lane-eight-edge-cases-2026-12-21-vkzv | [D19](plans/decisions.md), [D26](plans/decisions.md) |
+| Server field errors in the builder (#42) | BRIEF: the server's field errors under their fields                                                    | only fields the builder shows for the start take an error (the link name today); others toast                                                               | fix-lane-eight-edge-cases-2026-12-21-vkzv | [D17](plans/decisions.md)                            |

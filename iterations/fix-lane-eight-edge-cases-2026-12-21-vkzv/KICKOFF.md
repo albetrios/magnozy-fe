@@ -79,4 +79,4 @@ Every new string is an i18n key in all locales.
 | 4   | #42 — the server's field errors under their fields            | behaviour | 3 (same hook) | fe-http-forms-errors         | BRIEF AC 5   | Claude   | done   |
 | 5   | #32 #30 — a bell notice opens its page                        | behaviour | BR1 (C1)      | fe-routing-tenancy           | BRIEF AC 1   | Claude   | done   |
 | 6   | #34 — the theme follows the account                           | behaviour | —             | fe-kickoff-iteration         | BRIEF AC 2   | Claude   | done   |
-| 7   | Acceptance: `plans/acceptance.md`, the test report, the close | verify    | 1–6           | fe-kickoff-iteration › Close | BRIEF AC 1–6 | Claude   | open   |
+| 7   | Acceptance: `plans/acceptance.md`, the test report, the close | verify    | 1–6           | fe-kickoff-iteration › Close | BRIEF AC 1–6 | Claude   | done   |
