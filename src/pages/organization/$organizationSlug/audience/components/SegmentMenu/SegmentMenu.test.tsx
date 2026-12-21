@@ -7,6 +7,7 @@ import { notify } from '@/shared/notify/index.ts';
 import { useOrganizationStore } from '@/shared/store/useOrganizationStore/index.ts';
 import { renderWithProviders } from '@/tests/utils/renderWithProviders.tsx';
 
+import type { ContactPage } from '../../shared/audience-api.ts';
 import { type AudienceRule, contactListQuery } from '../../shared/audience-filters.ts';
 import { audienceQueryKeys } from '../../shared/audience-query-keys.ts';
 import type * as AudienceSegments from '../../shared/audience-segments.ts';
@@ -134,6 +135,49 @@ describe('SegmentMenu', () => {
       await userEvent.click(option);
       // The list the pick opens counts back from the same time as its number.
       expect(onRulesChange).toHaveBeenCalledWith(NEW_THIS_WEEK, OPENED_AT);
+    });
+
+    it('keeps a segment’s number on a reopen in a new minute until the new count answers', async () => {
+      const reopenedQuery = contactListQuery(
+        SEARCH,
+        NEW_THIS_WEEK,
+        Date.parse('2026-12-21T10:01:00.000Z'),
+      );
+      // The count from the new minute answers only when the test says so.
+      const reopenedCount = Promise.withResolvers<ContactPage>();
+      listContacts.mockImplementation(
+        (_account: string, query: Record<string, string>) =>
+          JSON.stringify(query) === JSON.stringify(reopenedQuery)
+            ? reopenedCount.promise
+            : Promise.resolve({
+                rows: [],
+                next: null,
+                hasMore: false,
+                estimatedTotal: 7,
+              }),
+      );
+      renderMenu([], vi.fn(), undefined, PAGE_ANCHOR);
+      const trigger = await screen.findByTestId('audience-segment');
+      await userEvent.click(trigger);
+      const option = await screen.findByRole('menuitemradio', { name: /New this week/ });
+      await vi.waitFor(() => expect(option).toHaveTextContent('7'));
+      await userEvent.keyboard('{Escape}');
+      await vi.waitFor(() =>
+        expect(screen.queryByRole('menuitemradio', { name: /New this week/ })).toBeNull(),
+      );
+
+      vi.setSystemTime(Date.parse('2026-12-21T10:01:30.000Z'));
+      await userEvent.click(trigger);
+      await vi.waitFor(() =>
+        expect(listContacts).toHaveBeenCalledWith('cha_1', reopenedQuery, undefined),
+      );
+      const reopened = await screen.findByRole('menuitemradio', {
+        name: /New this week/,
+      });
+      expect(reopened).toHaveTextContent('7');
+
+      reopenedCount.resolve({ rows: [], next: null, hasMore: false, estimatedTotal: 9 });
+      await vi.waitFor(() => expect(reopened).toHaveTextContent('9'));
     });
   });
 
