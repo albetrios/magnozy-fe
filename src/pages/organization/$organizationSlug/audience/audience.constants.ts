@@ -441,6 +441,12 @@ export const AUDIENCE_TEST_IDS = {
   rulesSaveSegment: 'audience-rules-save-segment',
 } as const;
 
+/** Stable ids for the info toasts a member can ask for again and again: a repeat replaces, never stacks. */
+export const AUDIENCE_TOAST_IDS = {
+  exportOwnersOnly: 'audience-export-owners-only',
+  viewerSave: 'audience-segment-viewer-save',
+} as const;
+
 /** The DataTable's id prefix: rows are `audience-table-row`, the bar `audience-table-bulk-…`. */
 export const AUDIENCE_TABLE_ID = 'audience';
 

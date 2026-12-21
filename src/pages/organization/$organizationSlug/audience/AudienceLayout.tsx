@@ -14,7 +14,12 @@ import { InstagramGlyph } from '@/shared/icons/index.ts';
 import { notify } from '@/shared/notify/index.ts';
 
 import { tagToneMap } from '../shared/tag-tones.ts';
-import { AUDIENCE_KEYS, AUDIENCE_NS, AUDIENCE_TEST_IDS } from './audience.constants.ts';
+import {
+  AUDIENCE_KEYS,
+  AUDIENCE_NS,
+  AUDIENCE_TEST_IDS,
+  AUDIENCE_TOAST_IDS,
+} from './audience.constants.ts';
 import { audienceSearchString } from './audience.search.ts';
 import { ActiveRules } from './components/ActiveRules/index.ts';
 import { AudienceEmpty } from './components/AudienceEmpty/index.ts';
@@ -157,6 +162,13 @@ function FirstPageLink({ onClick }: { onClick: () => void }) {
   );
 }
 
+/** Export is for Owners and Admins (#53): anyone else is told so, in one toast however often asked. */
+function explainExportOwnersOnly(t: TFunction) {
+  notify.info(t(AUDIENCE_KEYS.toast.exportOwnersOnly), {
+    id: AUDIENCE_TOAST_IDS.exportOwnersOnly,
+  });
+}
+
 /** No automations yet (a stable empty list). */
 const NO_AUTOMATIONS: readonly AutomationName[] = [];
 
@@ -194,12 +206,12 @@ export function AudienceLayout() {
   const accountId = account.current?.id ?? null;
 
   const [rules, setRules] = useState<AudienceRule[]>([]);
-  // The "last N days" rule counts back from when the rules last changed, so
-  // the query (and its cache key) holds still between renders.
+  // The "last N days" rule counts back from when the rules last changed (a picked
+  // segment: from when the menu counted it), so the query holds still between renders.
   const [anchor, setAnchor] = useState(() => Date.now());
-  const applyRules = useCallback((next: AudienceRule[]) => {
+  const applyRules = useCallback((next: AudienceRule[], at = Date.now()) => {
     setRules(next);
-    setAnchor(Date.now());
+    setAnchor(at);
   }, []);
   const [filterOpen, setFilterOpen] = useState(false);
   const [editing, setEditing] = useState<RuleKind | null>(null);
@@ -218,6 +230,8 @@ export function AudienceLayout() {
       applyRules([]);
       setFilterOpen(false);
       setEditing(null);
+      setTagsOpen(false);
+      setPropertyOpen(false);
       setSavingSegment(false);
       setTagging(null);
       setDeleting(null);
@@ -338,7 +352,7 @@ export function AudienceLayout() {
           onExport={() => {
             // Only owners and admins export contacts (magnozy-be's rule): say so, never fail silently.
             if (canExport) exporter.mutate({ filter: filterQuery });
-            else notify.info(t(AUDIENCE_KEYS.toast.exportOwnersOnly));
+            else explainExportOwnersOnly(t);
           }}
           onManageTags={() => setTagsOpen(true)}
           onCreateProperty={() => setPropertyOpen(true)}

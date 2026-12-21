@@ -1,4 +1,5 @@
 import { act, fireEvent, screen } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import type { AuthUser } from '@/shared/auth/types.ts';
@@ -87,6 +88,10 @@ describe('AudienceLayout', () => {
     fireEvent.click(await screen.findByTestId('audience-export'));
     expect(notifyInfo).toHaveBeenCalledWith(
       'Only owners and admins can export contacts.',
+      {
+        // One toast however often it is tapped: a repeat replaces it.
+        id: 'audience-export-owners-only',
+      },
     );
     expect(startContactExport).not.toHaveBeenCalled();
   });
@@ -157,6 +162,37 @@ describe('AudienceLayout', () => {
     // Nothing of the last account's contacts stays picked for a bulk action.
     expect(screen.queryByTestId('audience-table-bulk-bar')).not.toBeInTheDocument();
     expect(screen.queryByTestId('audience-select-bar')).not.toBeInTheDocument();
+  });
+
+  it('closes the Manage tags and New property dialogs when the account changes (#54)', async () => {
+    const account = { status: 'connected', pictureUrl: null };
+    listChannelAccounts.mockResolvedValue([
+      { ...account, id: 'cha_1', handle: 'Sunny Studio', connectionId: 'chc_1' },
+      { ...account, id: 'cha_2', handle: 'Moon Studio', connectionId: 'chc_2' },
+      { ...account, id: 'cha_3', handle: 'Star Studio', connectionId: 'chc_3' },
+    ]);
+    useChannelAccountStore.setState({ accountIdByOrganization: { org_1: 'cha_1' } });
+    const user = userEvent.setup();
+    renderWithProviders(<AudienceLayout />);
+    await screen.findByText('@sunny');
+    const openFromMore = async (item: string) => {
+      await user.click(screen.getByTestId('audience-more'));
+      await user.click(await screen.findByTestId(item));
+    };
+
+    await openFromMore('audience-manage-tags');
+    expect(await screen.findByTestId('audience-tags-dialog')).toBeInTheDocument();
+    act(() => useChannelAccountStore.getState().selectAccount('org_1', 'cha_2'));
+    await vi.waitFor(() =>
+      expect(screen.queryByTestId('audience-tags-dialog')).not.toBeInTheDocument(),
+    );
+
+    await openFromMore('audience-create-property');
+    expect(await screen.findByTestId('audience-property-dialog')).toBeInTheDocument();
+    act(() => useChannelAccountStore.getState().selectAccount('org_1', 'cha_3'));
+    await vi.waitFor(() =>
+      expect(screen.queryByTestId('audience-property-dialog')).not.toBeInTheDocument(),
+    );
   });
 
   it('gives a Viewer no checkboxes and no Select toggle (#53)', async () => {
