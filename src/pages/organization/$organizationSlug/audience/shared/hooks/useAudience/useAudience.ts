@@ -1,9 +1,9 @@
-import { partialMatchKey, type Query, useQueryClient } from '@tanstack/react-query';
+import { useQueryClient } from '@tanstack/react-query';
 
 import i18n from '@/lib/i18n/i18n.ts';
 import { useAppMutation } from '@/shared/hooks/useAppMutation/index.ts';
 import { useAppQuery } from '@/shared/hooks/useAppQuery/index.ts';
-import { useCursorList } from '@/shared/hooks/useCursorList/index.ts';
+import { pollFirstPages, useCursorList } from '@/shared/hooks/useCursorList/index.ts';
 import { notify } from '@/shared/notify/index.ts';
 import { useOrganizationId } from '@/shared/store/useOrganizationStore/index.ts';
 
@@ -91,30 +91,35 @@ function useContactWriteKeys(accountId: string | null) {
 const QUEUED_JOB_REFRESH_MS = [1500, 3000, 6000, 12_000, 24_000] as const;
 
 /**
- * `refreshAfterQueuedJob(startAfterMs)`: read the contact write keys again a few
- * times over the next half minute (#55). magnozy-be answers a tag rename, merge,
- * delete or bulk tag before its background job has moved the contacts (there is
- * no job-status route), so the one refresh on the answer still shows "0 people"
- * or the old name. No cleanup on unmount: the query client outlives the page,
- * and a read with no one watching only marks the query stale.
+ * `refreshAfterQueuedJob(startAfterMs)`: read the contacts again a few times over
+ * the next half minute (#55). magnozy-be answers a tag rename, merge, delete or
+ * bulk tag before its background job has moved the contacts (there is no
+ * job-status route), so the one refresh on the answer still shows "0 people" or
+ * the old name. The first four rounds read the tags and the list's first page —
+ * the pages after it only when that page moved ({@link pollFirstPages}) — so a
+ * list scrolled K pages deep costs 2 requests a round, not K + 1 plus the Segments
+ * menu's counts (one list request per rule set): five full rounds ran past
+ * magnozy-be's 100 requests a minute. The last round reads every contact write
+ * key: every loaded page, the counts, the open contacts. No cleanup on unmount:
+ * the query client outlives the page, and a read with no one watching only marks
+ * the query stale.
  */
 function useRefreshAfterQueuedJob(accountId: string | null) {
   const organizationId = useOrganizationId();
   const queryClient = useQueryClient();
   const keys = useContactWriteKeys(accountId);
-  // The Segments menu's counts are one list request per rule set: they are read
-  // again on the last round only, not five times over.
-  const countsKey = audienceQueryKeys.counts(organizationId, accountId);
-  const isNotCount = (query: Query) => !partialMatchKey(query.queryKey, countsKey);
+  const listsKey = audienceQueryKeys.lists(organizationId, accountId);
+  const tagsKey = audienceQueryKeys.tags(organizationId, accountId);
   return (startAfterMs = 0) => {
     QUEUED_JOB_REFRESH_MS.forEach((delay, round) => {
       const last = round === QUEUED_JOB_REFRESH_MS.length - 1;
       setTimeout(() => {
-        for (const queryKey of keys) {
-          void queryClient.invalidateQueries(
-            last ? { queryKey } : { queryKey, predicate: isNotCount },
-          );
+        if (!last) {
+          void queryClient.invalidateQueries({ queryKey: tagsKey });
+          pollFirstPages(queryClient, listsKey);
+          return;
         }
+        for (const queryKey of keys) void queryClient.invalidateQueries({ queryKey });
       }, startAfterMs + delay);
     });
   };

@@ -11,6 +11,7 @@ import {
   useBulkDelete,
   useBulkTag,
   useContacts,
+  useContactTags,
   useCreateProperty,
   useDeleteTag,
   useMergeTag,
@@ -19,6 +20,7 @@ import {
 
 const api = vi.hoisted(() => ({
   listContacts: vi.fn(),
+  listContactTags: vi.fn(),
   createContactProperty: vi.fn(),
   bulkTag: vi.fn(),
   bulkDelete: vi.fn(),
@@ -103,8 +105,8 @@ describe('useAudience', () => {
 describe('useAudience › reads after a queued tag job (#55)', () => {
   const TAG = { id: 'ctg_1', tag: 'vip', color: 'mint', count: 3 } as never;
   const OTHER = { id: 'ctg_2', tag: 'gold', color: 'orange', count: 1 } as never;
-  /** The three write keys (lists, tags, contacts) per read. */
-  const KEYS_PER_READ = 3;
+  /** Every read — the answer's and each round's — reads the tags again. */
+  const TAGS_KEY = JSON.stringify(audienceQueryKeys.tags('org_1', 'cha_a'));
 
   beforeEach(() => {
     useOrganizationStore.setState({ organizationId: 'org_1', organizationSlug: 'acme' });
@@ -117,11 +119,15 @@ describe('useAudience › reads after a queued tag job (#55)', () => {
     vi.useRealTimers();
   });
 
-  /** A client whose invalidations the test counts. */
+  /** A client whose reads (its invalidations of the tags) the test counts. */
   function watchedClient() {
     const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
     const invalidate = vi.spyOn(client, 'invalidateQueries');
-    return { client, reads: () => invalidate.mock.calls.length / KEYS_PER_READ };
+    const reads = () =>
+      invalidate.mock.calls.filter(
+        ([filters]) => JSON.stringify(filters?.queryKey) === TAGS_KEY,
+      ).length;
+    return { client, reads };
   }
 
   /** Reads so far after `ms` more milliseconds. */
@@ -227,13 +233,14 @@ describe('useAudience › reads after a queued tag job (#55)', () => {
     api.mergeContactTags.mockResolvedValue(undefined);
     const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
     const fetches = { page: 0, count: 0 };
+    listContacts.mockImplementation(async () => {
+      fetches.page += 1;
+      return { rows: [contactFixture()], next: null, hasMore: false, estimatedTotal: 1 };
+    });
     const { result } = renderHook(
       () => {
         // A loaded list page and one menu count, both on screen.
-        useQuery({
-          queryKey: audienceQueryKeys.list('org_1', 'cha_a', {}, ''),
-          queryFn: () => ++fetches.page,
-        });
+        useContacts('cha_a', {}, '');
         useQuery({
           queryKey: audienceQueryKeys.count('org_1', 'cha_a', {}),
           queryFn: () => ++fetches.count,
@@ -261,5 +268,85 @@ describe('useAudience › reads after a queued tag job (#55)', () => {
     });
     // 24 s, the last round: the count once.
     expect(fetches).toEqual({ page: 7, count: 3 });
+  });
+
+  it('reads the first page and the tags on rounds 1 to 4, every loaded page on the last', async () => {
+    api.bulkTag.mockResolvedValue(4);
+    // Three pages loaded; the first stays as it was, so the pages after it still follow on.
+    const pages = new Map<string | undefined, object>([
+      [
+        undefined,
+        { rows: [contactFixture({ id: 'ct_1' })], next: 'cur_2', hasMore: true },
+      ],
+      ['cur_2', { rows: [contactFixture({ id: 'ct_2' })], next: 'cur_3', hasMore: true }],
+      ['cur_3', { rows: [contactFixture({ id: 'ct_3' })], next: null, hasMore: false }],
+    ]);
+    listContacts.mockImplementation(
+      async (_account: string, _query: object, after?: string) => ({
+        estimatedTotal: 3,
+        ...pages.get(after),
+      }),
+    );
+    api.listContactTags.mockResolvedValue([]);
+    const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
+    const counts = vi.fn(async () => 3);
+    const { result } = renderHook(
+      () => {
+        useQuery({
+          queryKey: audienceQueryKeys.count('org_1', 'cha_a', {}),
+          queryFn: counts,
+        });
+        useContactTags('cha_a');
+        return { list: useContacts('cha_a', {}, ''), bulkTag: useBulkTag('cha_a') };
+      },
+      { wrapper: wrapperOf(client) },
+    );
+    const settle = () =>
+      act(async () => {
+        await vi.advanceTimersByTimeAsync(0);
+      });
+    await settle();
+    for (const loaded of [2, 3]) {
+      act(() => result.current.list.fetchNextPage());
+      await settle();
+      expect(result.current.list.rows).toHaveLength(loaded);
+    }
+    await act(async () => {
+      await result.current.bulkTag.mutateAsync({
+        action: 'add_tag',
+        tag: 'vip',
+        selection: { contactIds: ['ct_1'] },
+      });
+    });
+    await settle();
+    listContacts.mockClear();
+    api.listContactTags.mockClear();
+    counts.mockClear();
+    const requests = () => ({
+      pages: listContacts.mock.calls.map(([, , after]) => after ?? 'first'),
+      tags: api.listContactTags.mock.calls.length,
+      counts: counts.mock.calls.length,
+    });
+
+    await act(async () => {
+      await vi.advanceTimersByTimeAsync(12_000);
+    });
+    // 1.5, 3, 6 and 12 s: the first page and the tags, 2 requests a round.
+    expect(requests()).toEqual({
+      pages: ['first', 'first', 'first', 'first'],
+      tags: 4,
+      counts: 0,
+    });
+
+    await act(async () => {
+      await vi.advanceTimersByTimeAsync(12_000);
+    });
+    // 24 s, the last round: every loaded page, the tags and the count.
+    expect(requests()).toEqual({
+      pages: ['first', 'first', 'first', 'first', 'first', 'cur_2', 'cur_3'],
+      tags: 5,
+      counts: 1,
+    });
+    expect(result.current.list.rows).toHaveLength(3);
   });
 });
