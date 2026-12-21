@@ -6,11 +6,13 @@ import type { ListPage } from '@/shared/api/fetch-list-page.ts';
 import { useAppMutation } from '@/shared/hooks/useAppMutation/index.ts';
 import { useAppQuery } from '@/shared/hooks/useAppQuery/index.ts';
 import { useCursorList } from '@/shared/hooks/useCursorList/index.ts';
+import { useMyMembershipId } from '@/shared/hooks/useMyMembership/index.ts';
 import { notify } from '@/shared/notify/index.ts';
 import { useOrganizationId } from '@/shared/store/useOrganizationStore/index.ts';
 
 import { INBOX_CHANGES_POLL_MS, INBOX_KEYS, INBOX_NS } from '../../../inbox.constants.ts';
 import type { InboxFilter } from '../../../inbox.search.ts';
+import { assignmentOf } from '../../conversation-format.ts';
 import * as api from '../../inbox-api.ts';
 import type { Conversation, Message } from '../../inbox-contracts.ts';
 import { inboxQueryKeys } from '../../inbox-query-keys.ts';
@@ -110,10 +112,18 @@ function useConversationWriteKeys() {
   ];
 }
 
-/** Take a conversation (the automations wait while the caller holds it). */
+/**
+ * Take a conversation (the automations wait while the caller holds it). "Take over" on a chat a
+ * teammate holds assigns it to the caller (`PATCH`, route 159) — `take` refuses that one with a
+ * 409 (#60); a free chat, or one the Instagram app holds, is taken. No confirm step.
+ */
 export function useTakeConversation() {
+  const myMembershipId = useMyMembershipId();
   return useAppMutation({
-    mutationFn: (conversation: Conversation) => api.takeConversation(conversation.id),
+    mutationFn: (conversation: Conversation) =>
+      myMembershipId && assignmentOf(conversation, myMembershipId) === 'teammate'
+        ? api.assignConversation(conversation.id, myMembershipId)
+        : api.takeConversation(conversation.id),
     invalidateKeys: useConversationWriteKeys(),
     successMessage: (_data, conversation) =>
       i18n.t(INBOX_KEYS.toast.take, {

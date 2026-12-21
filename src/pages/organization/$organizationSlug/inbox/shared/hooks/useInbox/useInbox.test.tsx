@@ -13,13 +13,30 @@ import { useOrganizationStore } from '@/shared/store/useOrganizationStore/index.
 import { conversationFixture, messageFixture } from '../../inbox.fixtures.ts';
 import type { Message } from '../../inbox-contracts.ts';
 import { inboxQueryKeys } from '../../inbox-query-keys.ts';
-import { conversationHandle, useConversations, useSendReply } from './useInbox.ts';
+import {
+  conversationHandle,
+  useConversations,
+  useSendReply,
+  useTakeConversation,
+} from './useInbox.ts';
 
-const { listConversations, sendReply } = vi.hoisted(() => ({
-  listConversations: vi.fn(),
-  sendReply: vi.fn(),
+const { assignConversation, listConversations, sendReply, takeConversation } = vi.hoisted(
+  () => ({
+    assignConversation: vi.fn(),
+    listConversations: vi.fn(),
+    sendReply: vi.fn(),
+    takeConversation: vi.fn(),
+  }),
+);
+vi.mock('../../inbox-api.ts', () => ({
+  assignConversation,
+  listConversations,
+  sendReply,
+  takeConversation,
 }));
-vi.mock('../../inbox-api.ts', () => ({ listConversations, sendReply }));
+vi.mock('@/shared/hooks/useMyMembership/index.ts', () => ({
+  useMyMembershipId: () => 'mem_me',
+}));
 vi.mock('@/shared/notify/index.ts', () => ({
   notify: { success: vi.fn(), info: vi.fn(), error: vi.fn() },
   notifyError: vi.fn(),
@@ -67,6 +84,38 @@ describe('useInbox', () => {
     const { result } = renderHook(() => useConversations('mine', ''), { wrapper });
     await waitFor(() => expect(result.current.rows).toHaveLength(1));
     expect(listConversations).toHaveBeenCalledWith('mine', '', undefined);
+  });
+
+  describe('useTakeConversation — Take over assigns, Take takes (#60)', () => {
+    beforeEach(() => {
+      assignConversation.mockReset().mockResolvedValue(conversationFixture());
+      takeConversation.mockReset().mockResolvedValue(conversationFixture());
+    });
+
+    async function takeOn(conversation: ReturnType<typeof conversationFixture>) {
+      const { result } = renderHook(() => useTakeConversation(), { wrapper });
+      await act(() => result.current.mutateAsync(conversation));
+    }
+
+    it('assigns a chat a teammate holds to me, never with take', async () => {
+      await takeOn(
+        conversationFixture({ taken_by: 'team_member', taken_by_member_id: 'mem_x' }),
+      );
+      expect(assignConversation).toHaveBeenCalledWith('igc_1', 'mem_me');
+      expect(takeConversation).not.toHaveBeenCalled();
+    });
+
+    it('takes a chat nobody holds', async () => {
+      await takeOn(conversationFixture());
+      expect(takeConversation).toHaveBeenCalledWith('igc_1');
+      expect(assignConversation).not.toHaveBeenCalled();
+    });
+
+    it('takes a chat the Instagram app holds', async () => {
+      await takeOn(conversationFixture({ taken_by: 'instagram_app' }));
+      expect(takeConversation).toHaveBeenCalledWith('igc_1');
+      expect(assignConversation).not.toHaveBeenCalled();
+    });
   });
 
   describe('useSendReply — the bubble shows before the server answers', () => {

@@ -13,6 +13,9 @@ and `q` (sent to magnozy-be from 2 characters). Both follow the pane, so back
 returns to the same list. The list polls `GET …/conversations/changes` every 15s
 and refreshes what moved. "Mark as unread" (the thread's ⋯ menu) calls
 `POST …/conversations/{id}/unread`; the list's swipe tiles do not offer it.
+"Take over" on a chat a teammate holds assigns it to me (`PATCH …/conversations/{id}`
+with my membership id, route 159 — `take` would answer 409); a free chat, or one the
+Instagram app holds, is taken (`POST …/take`). No confirm step (lane 9, #60).
 
 ## Files
 
@@ -30,7 +33,7 @@ and refreshes what moved. "Mark as unread" (the thread's ⋯ menu) calls
 | `shared/reply-text.ts`          | The reply's blank check, as magnozy-be's; the byte count is `src/lib/utf8-byte-length.ts`.               |
 | `shared/inbox-api.ts`           | Fetchers over `apiClient` (family-private).                                                              |
 | `shared/inbox-query-keys.ts`    | Org-scoped query keys.                                                                                   |
-| `shared/hooks/useInbox/`        | Queries and writes (take, release, read, send, retry), polling.                                          |
+| `shared/hooks/useInbox/`        | Queries and writes (take / take over, release, read, send, retry), polling.                              |
 | `shared/hooks/useInboxSearch/`  | Reads and replaces the URL search.                                                                       |
 | `shared/conversation-format.ts` | Assignment, preview prefix and handle helpers.                                                           |
 | `shared/inbox-links.ts`         | Hrefs for the list, a conversation and the contact over Audience.                                        |
