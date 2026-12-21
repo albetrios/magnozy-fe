@@ -3,6 +3,7 @@ export {
   useBroadcast,
   useBroadcastList,
   useBroadcastRecipients,
+  useBroadcastsLive,
   useBroadcastTotals,
   useCancelBroadcast,
   useContactTags,

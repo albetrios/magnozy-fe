@@ -91,6 +91,131 @@ describe('broadcast-editor-model', () => {
     });
   });
 
+  describe('the days a waiting broadcast was saved with (#71)', () => {
+    const waiting = (days: number) =>
+      broadcastFixture({
+        status: 'waiting_for_chats',
+        started_at: '2026-12-10T09:00:00.000Z',
+        ends_at: new Date(
+          new Date('2026-12-10T09:00:00.000Z').getTime() + days * 86_400_000,
+        ).toISOString(),
+      });
+
+    it('keeps 7 days as 7, and any other count as it was', () => {
+      expect(valuesOf(waiting(7))).toMatchObject({ timing: 'open', days: 7 });
+      expect(valuesOf(waiting(5)).days).toBe(5);
+      expect(sendPlanOf(valuesOf(waiting(7)))).toEqual({
+        mode: 'when_chat_opens',
+        open_wait_days: 7,
+      });
+    });
+
+    it('keeps the default for any other timing, or a wait with no end', () => {
+      const blankDays = blankValues().days;
+      expect(valuesOf(broadcastFixture({ status: 'draft' })).days).toBe(blankDays);
+      expect(valuesOf({ ...waiting(7), ends_at: null }).days).toBe(blankDays);
+      expect(valuesOf(waiting(12)).days).toBe(7);
+    });
+  });
+
+  describe('a stored audience the cards cannot draw (#66)', () => {
+    // A deleted segment's two rules, kept on the copy.
+    const rules = {
+      op: 'and' as const,
+      items: [
+        { field: 'tags', match: 'all', values: ['vip', 'spring'] },
+        { field: 'last_seen', from: '2026-11-01T00:00:00.000Z' },
+      ],
+    };
+
+    it('keeps the tree as the saved choice and sends it back untouched', () => {
+      const values = valuesOf(broadcastFixture({ conditions: rules }), 'Copy of Spring');
+      expect(values).toMatchObject({
+        audience: 'saved',
+        savedConditions: rules,
+        segmentId: '',
+        tags: [],
+      });
+      expect(editorErrors(values, NOW).audience).toBeUndefined();
+      expect(draftOf(values)).toMatchObject({ segment_id: null, conditions: rules });
+    });
+
+    it('asks for a segment when the broadcast has no audience', () => {
+      const values = valuesOf(broadcastFixture({ segment_id: null, conditions: null }));
+      expect(values).toMatchObject({
+        audience: 'segment',
+        segmentId: '',
+        savedConditions: null,
+      });
+      expect(editorErrors(values, NOW).audience).toBe('segment');
+    });
+
+    it('keeps the whole audience, a segment and a tags rule on their own cards', () => {
+      expect(valuesOf(broadcastFixture({ conditions: WHOLE_AUDIENCE })).audience).toBe(
+        'whole',
+      );
+      expect(valuesOf(broadcastFixture({ segment_id: 'seg_1' }))).toMatchObject({
+        audience: 'segment',
+        segmentId: 'seg_1',
+        savedConditions: null,
+      });
+      expect(
+        valuesOf(broadcastFixture({ conditions: tagsTree(['vip']) })).savedConditions,
+      ).toBeNull();
+    });
+
+    it.each([
+      [
+        'a first-seen rule with an end',
+        {
+          op: 'and' as const,
+          items: [
+            {
+              field: 'first_seen',
+              from: '1970-01-01T00:00:00.000Z',
+              to: '2026-01-01T00:00:00.000Z',
+            },
+          ],
+        },
+      ],
+      [
+        'a tags rule with one more key',
+        {
+          op: 'and' as const,
+          items: [{ field: 'tags', match: 'any', values: ['vip'], negate: true }],
+        },
+      ],
+    ])('keeps %s as saved, not on a card that would drop a key', (_rule, tree) => {
+      const values = valuesOf(broadcastFixture({ conditions: tree }));
+      expect(values).toMatchObject({
+        audience: 'saved',
+        savedConditions: tree,
+        tags: [],
+      });
+      expect(draftOf(values).conditions).toEqual(tree);
+    });
+
+    it('sends only the picked card after switching, and the rules again on switching back', () => {
+      const values = valuesOf(broadcastFixture({ conditions: rules }));
+      expect(draftOf({ ...values, audience: 'whole' })).toMatchObject({
+        segment_id: null,
+        conditions: WHOLE_AUDIENCE,
+      });
+      expect(draftOf({ ...values, audience: 'tags', tags: ['vip'] }).conditions).toEqual(
+        tagsTree(['vip']),
+      );
+      expect(
+        draftOf({ ...values, audience: 'segment', segmentId: 'seg_1' }),
+      ).toMatchObject({ segment_id: 'seg_1', conditions: null });
+      expect(draftOf({ ...values, audience: 'saved' }).conditions).toEqual(rules);
+    });
+
+    it('sends no audience at all for a broadcast that had none', () => {
+      const values = valuesOf(broadcastFixture({ segment_id: null, conditions: null }));
+      expect(draftOf(values)).toMatchObject({ segment_id: null, conditions: null });
+    });
+  });
+
   describe('pictures', () => {
     const picture = (uploadId: string | null) => ({
       url: 'blob:hero',
@@ -129,6 +254,62 @@ describe('broadcast-editor-model', () => {
       expect(draftOf(values).messages).toEqual([
         { kind: 'image', wait_minutes: 0, upload_id: 'upl_1' },
       ]);
+    });
+
+    it('reopens a saved picture and its text as one card, and saves them back the same (#75)', () => {
+      const stored = [
+        { kind: 'text', wait_minutes: 0, text: 'Hello' },
+        { kind: 'image', wait_minutes: 60, upload_id: 'upl_1' },
+        {
+          kind: 'text',
+          wait_minutes: 0,
+          text: 'Hi',
+          buttons: [{ title: 'Shop', url: 'https://shop.example.com' }],
+        },
+      ];
+      const values = valuesOf(
+        broadcastFixture({ messages: stored, conditions: WHOLE_AUDIENCE }),
+      );
+      expect(values.messages).toEqual([
+        { text: 'Hello', buttons: [], waitMinutes: 0, original: null },
+        {
+          text: 'Hi',
+          buttons: [{ title: 'Shop', url: 'https://shop.example.com' }],
+          waitMinutes: 60,
+          original: null,
+          image: { url: '', name: '', file: null, uploadId: 'upl_1' },
+        },
+      ]);
+      expect(editorErrors({ ...values, name: 'A' }, NOW)).toEqual({});
+      expect(draftOf(values).messages).toEqual(stored);
+    });
+
+    it.each([
+      [
+        'a text that waits after the picture',
+        [
+          { kind: 'image', wait_minutes: 0, upload_id: 'upl_1' },
+          { kind: 'text', wait_minutes: 5, text: 'Hi' },
+        ],
+      ],
+      [
+        'a picture with versions',
+        [
+          {
+            kind: 'image',
+            wait_minutes: 0,
+            upload_id: 'upl_1',
+            versions: [{ upload_id: 'upl_2' }],
+          },
+          { kind: 'text', wait_minutes: 0, text: 'Hi' },
+        ],
+      ],
+      ['a picture alone', [{ kind: 'image', wait_minutes: 0, upload_id: 'upl_1' }]],
+    ])('keeps %s as stored', (_shape, stored) => {
+      const values = valuesOf(broadcastFixture({ messages: stored }));
+      expect(values.messages).toHaveLength(stored.length);
+      expect(values.messages[0]?.original).toEqual(stored[0]);
+      expect(draftOf(values).messages).toEqual(stored);
     });
 
     it('refuses more than 3 stored messages, a picture counting as one', () => {

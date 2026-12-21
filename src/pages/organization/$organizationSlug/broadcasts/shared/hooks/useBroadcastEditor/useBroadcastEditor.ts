@@ -1,7 +1,8 @@
-import { useQueries } from '@tanstack/react-query';
+import { useQueries, useQueryClient } from '@tanstack/react-query';
 import { useRef } from 'react';
 
 import i18n from '@/lib/i18n/i18n.ts';
+import { isRecordChanged } from '@/shared/errors/HttpError.ts';
 import { useAppMutation } from '@/shared/hooks/useAppMutation/index.ts';
 import { useAppQuery } from '@/shared/hooks/useAppQuery/index.ts';
 import { useOrganizationId } from '@/shared/store/useOrganizationStore/index.ts';
@@ -113,30 +114,54 @@ export interface EditorSave {
  * values saved as a fresh draft ("Save draft takes it off the schedule"). A picked picture
  * is uploaded first and saved as an image message before its text.
  * Then, to send, the draft goes out now, at its time, or when chats open.
+ *
+ * @remarks
+ * An update sends the `updated_at` it builds on — the one the editor opened with, then the one
+ * each save answers — so a save another tab made meanwhile answers `409 record_changed` (the
+ * `api.recordChanged` toast) instead of being overwritten. A refused save keeps that base and
+ * marks the broadcast's cached read stale, so the next opening starts from what was saved.
  */
 export function useSaveBroadcast(accountId: string | null, original: Broadcast | null) {
   const organizationId = useOrganizationId();
-  const draftId = useRef<string | null>(
-    original?.status === 'draft' ? original.id : null,
+  const queryClient = useQueryClient();
+  /** The draft this editor saves over and the `updated_at` that save expects. */
+  const base = useRef<{ id: string; updatedAt: string } | null>(
+    original?.status === 'draft'
+      ? { id: original.id, updatedAt: original.updated_at }
+      : null,
   );
+  // What the editor opened: after a 409 the page re-reads the broadcast and passes the new row
+  // in, and a draft someone else scheduled meanwhile must not be taken off their schedule here.
+  const opened = useRef(original);
   const offSchedule = useRef(false);
   const uploaded = useRef(new Map<File, string>());
   return useAppMutation({
     mutationFn: async ({ values, intent }: EditorSave, action) => {
-      if (original && original.status !== 'draft' && !offSchedule.current) {
-        await api.cancelBroadcast(original.id, `${action.idempotencyKey}-cancel`);
+      const openedWith = opened.current;
+      if (openedWith && openedWith.status !== 'draft' && !offSchedule.current) {
+        await api.cancelBroadcast(openedWith.id, `${action.idempotencyKey}-cancel`);
         offSchedule.current = true;
       }
       const draft = draftOf(
         await withUploadedPictures(values, organizationId ?? '', uploaded.current),
       );
       let saved: Broadcast;
-      if (draftId.current) {
-        saved = await api.updateBroadcast(draftId.current, draft);
+      if (base.current) {
+        const { id, updatedAt } = base.current;
+        saved = await api
+          .updateBroadcast(id, draft, updatedAt)
+          .catch((error: unknown) => {
+            if (isRecordChanged(error)) {
+              void queryClient.invalidateQueries({
+                queryKey: broadcastsQueryKeys.one(organizationId, id),
+              });
+            }
+            throw error;
+          });
       } else {
         saved = await api.createBroadcast(accountId ?? '', draft, action.idempotencyKey);
-        draftId.current = saved.id;
       }
+      base.current = { id: saved.id, updatedAt: saved.updated_at };
       if (intent === 'send') {
         saved = await api.sendBroadcast(
           saved.id,

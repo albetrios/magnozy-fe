@@ -50,8 +50,8 @@ Organization context travels in the **URL path** — there is no `X-Organization
 4. **Tenancy guards (team org)** — in order where applicable:
    - `requireAuth`
    - `requireProvisionedWorkspace`
-   - `requireOrganizationContext($organizationSlug)` — syncs store from URL; unknown org → **404**
-   - `requireActiveOrganization` — suspended → `…/suspended`
+   - `requireOrganizationContext($organizationSlug)` — syncs store from URL; unknown org → **404**; a refused switch into a paused team → the paused page (`ORGANIZATION_PAUSED`, drawn by the shell's error component, no billing)
+   - `requireActiveOrganization` (`requireOrgStatus`) — suspended → `…/paused`; runs **before** the gateway, so a paused team's Owner (only `organization:read` / `update`) reaches the paused page, not the no-access one
    - `gatewayFromManifest(manifest)` — session + permission + disabled module
 5. **No personal space** — personal workspaces are off (D44): the retired `/dashboard` redirects to `/`, and a personal or missing workspace lands on the `/organization` picker (`GUARDS.OVERVIEW.md`).
 6. **Do not** call `requireFeature()` when manifest has `module` — prefer `gatewayFromManifest`.

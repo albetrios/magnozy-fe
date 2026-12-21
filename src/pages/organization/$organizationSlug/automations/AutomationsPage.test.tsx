@@ -10,6 +10,7 @@ const account: ChannelAccount = {
   status: 'connected',
   connectionId: 'chc_1',
   pictureUrl: null,
+  isPaused: false,
 };
 const current = vi.hoisted(() => ({ value: null as ChannelAccount | null }));
 

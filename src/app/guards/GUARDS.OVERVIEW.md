@@ -9,23 +9,38 @@ Platform overview: [`docs/reference/frontend-platform.md`](../../../docs/referen
 
 ## Guard chain for `/organization/$organizationSlug/*`
 
-| #   | Guard                                           | Lives in                   | Failure                                                                                                                                                                  |
-| --- | ----------------------------------------------- | -------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| 1   | `requireAuth`                                   | `core/rbac/guards.ts`      | redirect `/login`                                                                                                                                                        |
-| 2   | `requireProvisionedWorkspace`                   | `route-guards.ts`          | not onboarded → `/onboarding`, carrying the deep link; membership is step 3's (personal-only deployments are sent to the picker before this, by `requireTeamDeployment`) |
-| 3   | `requireOrganizationContext($organizationSlug)` | `route-guards.ts`          | malformed param / unknown org / non-member → **404** (existence never leaked)                                                                                            |
-| 4   | `requireActiveOrganization`                     | `route-guards.ts`          | slug not synced for URL → **404** (fail closed); suspended → `…/suspended` (which runs the INVERSE guard, not this one, so neither can loop)                             |
-| 5   | `gatewayFromManifest(manifest)`                 | `core/security/gateway.ts` | L1 session + L5 `manifest.permission` + L6b `manifest.module` → `/unauthorized` or `notFound` per `onDeny`                                                               |
-| 6   | Resource scope                                  | route **loader** fetch     | NOT a guard: the API returns the resource scoped to the organization; 404/403 map to the NotFound/Unauthorized islands. One fetch, no waterfall.                         |
+| #   | Guard                                            | Lives in                   | Failure                                                                                                                                                                                                                                                                                  |
+| --- | ------------------------------------------------ | -------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 1   | `requireAuth`                                    | `core/rbac/guards.ts`      | redirect `/login`                                                                                                                                                                                                                                                                        |
+| 2   | `requireProvisionedWorkspace`                    | `route-guards.ts`          | not onboarded → `/onboarding`, carrying the deep link; membership is step 3's (personal-only deployments are sent to the picker before this, by `requireTeamDeployment`)                                                                                                                 |
+| 3   | `requireOrganizationContext($organizationSlug)`  | `route-guards.ts`          | malformed param / unknown org / non-member → **404** (existence never leaked); a refused switch into a team the person's own list, fetched afresh, marks SUSPENDED or ARCHIVED → `ORGANIZATION_PAUSED`, which the shell's error component renders as the paused page (no "Open billing") |
+| 4   | `requireActiveOrganization` (`requireOrgStatus`) | `route-guards.ts`          | slug not synced for URL → **404** (fail closed); suspended → `…/paused` (which runs the INVERSE guard, not this one, so neither can loop). Runs **before** step 5                                                                                                                        |
+| 5   | `gatewayFromManifest(manifest)`                  | `core/security/gateway.ts` | L1 session + L5 `manifest.permission` + L6b `manifest.module` → `/unauthorized` or `notFound` per `onDeny`                                                                                                                                                                               |
+| 6   | Resource scope                                   | route **loader** fetch     | NOT a guard: the API returns the resource scoped to the organization; 404/403 map to the NotFound/Unauthorized islands. One fetch, no waterfall.                                                                                                                                         |
 
 `requireFeature(moduleKey)` in `core/security/gates/require-module.ts` is a synchronous
 helper for ad-hoc loaders; routes with a manifest should use step 5 instead.
 
-Every organization page (Automations, `paused`) runs `gatewayFromManifest(manifest)`
-then `requireOrgStatus` (or its inverse for `paused`) in `routeTree.tsx`. The org home
+Every organization page that checks status (Automations, Connect, Inbox and a conversation,
+Audience and a contact, Broadcasts and a broadcast's create / detail / edit) runs `requireOrgStatus`, then
+`gatewayFromManifest(manifest)` in `routeTree.tsx` — status before permission, because a
+paused team's Owner keeps only `organization:read` / `update`, and a permission check first
+answered them with the no-access page instead of the paused one. `paused` runs the gateway, then
+the inverse, `requireSuspendedOrgStatus` (it asks no permission). The org home
 (`…/$organizationSlug`, the index) runs `requireOrgStatus`, then redirects to Automations
 (`…/$organizationSlug/automations`); an unknown in-org path renders the 404 in place (D48),
 so nothing can loop.
+
+A member's switch into a paused team is refused by magnozy-be (a reason-less 403), so step 3
+never syncs the team: when the person's own organization list, fetched afresh, marks it SUSPENDED
+or ARCHIVED (magnozy-be closes both alike; `toOrganizationStatus` in the organization store is the
+one mapper the guard, the store and the workspace list share), the guard throws `ORGANIZATION_PAUSED`
+(`shared/errors/frontend-error-codes.ts`) and the `$organizationSlug` shell's error component
+renders `PausedPage` with `canBill={false}` — the permissions loaded are still the previous
+team's. Every other refusal stays the 404. The cached list cannot decide either case: it is served
+as-is for the whole session, so a team paused since it was fetched still reads active there. For
+the same reason step 3 stores the status me/context reports once it names the team (the switch
+answered it, or it is already the token's), and the list's only otherwise.
 
 ## Where `/` goes
 
@@ -74,7 +89,7 @@ an already-signed-in user.
   `requireAuth`). All three manifests declare `permission: null` — their access rule is
   session + workspace state, or for accept-invite the single-use invitation token plus the
   session's email, not a permission, so the gateway would be a no-op.
-- **Suspended leaf:** `…/suspended` runs `gatewayFromManifest(manifest)` and then
+- **Paused leaf:** `…/paused` (formerly `…/suspended`, which redirects there) runs `gatewayFromManifest(manifest)` and then
   `requireSuspendedOrgStatus` — the **inverse** of `requireOrgStatus`, not that guard.
   It intentionally skips `requireOrgStatus` (the blocked state must render for a
   suspended organization without redirect-looping into itself) but is NOT unguarded:

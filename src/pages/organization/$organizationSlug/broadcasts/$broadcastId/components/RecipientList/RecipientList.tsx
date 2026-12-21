@@ -61,10 +61,12 @@ function RecipientRow({
   if (outcome === 'skipped' || outcome === 'failed') {
     chip = t(KEYS.outcomes[outcome], { reason });
   }
-  const when =
-    outcome === 'waiting' || recipient.sent_at === null
-      ? t(KEYS.outcomes.queue)
-      : formatAgo(recipient.sent_at, formatNumber);
+  // "In the queue" only while it waits (D13); a skipped or failed row was never sent, so no time.
+  let when: string | null = null;
+  if (outcome === 'waiting') when = t(KEYS.outcomes.queue);
+  else if (outcome !== 'skipped' && outcome !== 'failed' && recipient.sent_at !== null) {
+    when = formatAgo(recipient.sent_at, formatNumber);
+  }
   return (
     <li className="border-border flex items-center gap-3 border-t px-4 py-3 first:border-t-0">
       <PersonAvatar
@@ -90,7 +92,9 @@ function RecipientRow({
           >
             {chip}
           </TonePill>
-          <span className="text-caption text-muted-foreground">{when}</span>
+          {when === null ? null : (
+            <span className="text-caption text-muted-foreground">{when}</span>
+          )}
         </span>
       </div>
       {recipient.replied ? (
