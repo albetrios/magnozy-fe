@@ -25,6 +25,9 @@ Data comes from the inbox family's shared folder (its api module and the useInbo
 The composer counts a reply in UTF-8 bytes like magnozy-be (1,000, `fix-lane-three-and-five-edge-cases-2026-12-17-oqfe` D8): the room left shows
 from 100, and Send is held back over the limit or on a blank reply (`fix-lane-three-and-five-edge-cases-2026-12-17-oqfe` D9). The visible count is
 not live; a hidden polite twin says it once typing pauses for a second.
+A refused send's text goes back to its own chat's box, also when another chat was
+opened before the answer: `components/Composer/refused-replies.ts` keeps it per
+conversation until that chat's composer opens again (lane 9, #59; drafts are not kept).
 
 ## Test ids
 
