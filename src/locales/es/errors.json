@@ -90,7 +90,8 @@
       "createSuccess": "Se creó {{name}}",
       "createdSwitchFailed": "Se creó {{name}}, pero no pudimos abrirla. Selecciónala en el selector de organizaciones.",
       "logoUpdated": "Logotipo actualizado.",
-      "logoRemoved": "Logotipo eliminado."
+      "logoRemoved": "Logotipo eliminado.",
+      "slugFormat": "Usa letras y números, con un solo guion entre ellos."
     },
     "account": {
       "copyFailed": "No se pudo copiar al portapapeles",

@@ -12,6 +12,8 @@ import { apiClient } from '@/core/http/fetch-client.ts';
 
 import {
   createOrganization,
+  createOrganizationSchema,
+  ORGANIZATION_SLUG_PATTERN,
   organizationSchema,
   updateOrganization,
   updateOrganizationSchema,
@@ -54,6 +56,33 @@ describe('createOrganization', () => {
     vi.mocked(apiClient.post).mockResolvedValue({ data: { id: 'org-5' } });
 
     await expect(createOrganization({ name: 'Bad' })).rejects.toThrow();
+  });
+});
+
+describe('the workspace URL rule (#81)', () => {
+  it("is magnozy-be's SLUG_REGEX, character for character", () => {
+    // magnozy-be `src/shared/constants/index.ts` SLUG_REGEX — the server refuses a create whose
+    // slug breaks it (400 `body.slug`). Change both together, never one.
+    expect(ORGANIZATION_SLUG_PATTERN.source).toBe('^[a-z0-9]+(?:-[a-z0-9]+)*$');
+    expect(ORGANIZATION_SLUG_PATTERN.flags).toBe('');
+  });
+
+  it.each(['-shop-', 'shop-', '-shop', 'a--b', 'a b', 'shöp'])('refuses %s', (slug) => {
+    const result = createOrganizationSchema.safeParse({ name: 'Shop', slug });
+    expect(result.success).toBe(false);
+  });
+
+  it.each([
+    ['my-shop', 'my-shop'],
+    ['shop2', 'shop2'],
+    ['  My-Shop ', 'my-shop'],
+    ['', ''],
+  ])('takes %j as %j', (slug, parsed) => {
+    expect(createOrganizationSchema.parse({ name: 'Shop', slug }).slug).toBe(parsed);
+  });
+
+  it('leaves the URL out when none is given', () => {
+    expect(createOrganizationSchema.parse({ name: 'Shop' }).slug).toBeUndefined();
   });
 });
 

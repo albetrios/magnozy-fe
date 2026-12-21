@@ -90,7 +90,8 @@
       "createSuccess": "Creato {{name}}",
       "createdSwitchFailed": "{{name}} è stata creata, ma non siamo riusciti ad aprirla. Selezionala dal selettore di organizzazioni.",
       "logoUpdated": "Logo aggiornato.",
-      "logoRemoved": "Logo rimosso."
+      "logoRemoved": "Logo rimosso.",
+      "slugFormat": "Usa lettere e numeri, con un solo trattino tra loro."
     },
     "account": {
       "copyFailed": "Impossibile copiare negli appunti",

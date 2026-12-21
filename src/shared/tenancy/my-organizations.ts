@@ -2,6 +2,7 @@ import { z } from 'zod';
 
 import { API_BASE_PATH } from '@/core/config/constants.ts';
 import { apiClient } from '@/core/http/fetch-client.ts';
+import { ERRORS_KEYS } from '@/lib/i18n/errors.constants.ts';
 
 /** Validates an organization in the UI shape, defaulting status and logo. */
 export const organizationSchema = z.object({
@@ -15,6 +16,15 @@ export const organizationSchema = z.object({
 /** An organization the user belongs to, as the switcher and tenancy runtime use it. */
 export type Organization = z.infer<typeof organizationSchema>;
 
+/**
+ * The workspace URL rule — magnozy-be's `SLUG_REGEX` (`src/shared/constants/index.ts`), kept
+ * exactly the same and pinned by `my-organizations.test.ts`: letters and digits, with single
+ * dashes between them — never a dash at the start or the end, never two in a row. The server
+ * refuses anything else with a 400, so the form says so first (#81).
+ */
+// eslint-disable-next-line security/detect-unsafe-regex -- `-` and `[a-z0-9]` are disjoint, so every run has one split: linear, no backtracking
+export const ORGANIZATION_SLUG_PATTERN = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
+
 /** Validates the create-organization form's name and optional slug, with separate length and charset messages. */
 export const createOrganizationSchema = z.object({
   name: z.string().trim().min(1, 'Organization name is required').max(100),
@@ -22,11 +32,16 @@ export const createOrganizationSchema = z.object({
   // answered a 60-character all-lowercase slug with "Lowercase letters,
   // numbers, and hyphens only", which is not what was wrong with it. That
   // misdirection was invisible while the field rendered no message at all.
+  // Typed capitals are lowered first (the server takes only lower case), and an empty
+  // URL stays allowed: magnozy-be then makes one from the name.
   slug: z
     .string()
     .trim()
+    .toLowerCase()
     .max(50, 'Workspace URL cannot be longer than 50 characters')
-    .regex(/^[a-z0-9-]*$/, 'Lowercase letters, numbers, and hyphens only')
+    .refine((slug) => slug === '' || ORGANIZATION_SLUG_PATTERN.test(slug), {
+      message: ERRORS_KEYS.frontend.organization.slugFormat,
+    })
     .optional(),
 });
 

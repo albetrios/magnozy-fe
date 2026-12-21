@@ -153,6 +153,8 @@ export const ERRORS_KEYS = {
       logoUpdated: 'frontend.organization.logoUpdated',
       logoRemoved: 'frontend.organization.logoRemoved',
       formCheck: 'frontend.organization.formCheck',
+      /** The workspace URL breaks magnozy-be's slug rule (`ORGANIZATION_SLUG_PATTERN`, #81). */
+      slugFormat: 'frontend.organization.slugFormat',
     },
     account: {
       copyFailed: 'frontend.account.copyFailed',

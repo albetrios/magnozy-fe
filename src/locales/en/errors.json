@@ -90,7 +90,8 @@
       "createSuccess": "Created {{name}}",
       "createdSwitchFailed": "{{name}} was created, but we couldn't open it. Pick it from the organization switcher.",
       "logoUpdated": "Logo updated.",
-      "logoRemoved": "Logo removed."
+      "logoRemoved": "Logo removed.",
+      "slugFormat": "Use letters and numbers, with single dashes between them."
     },
     "account": {
       "copyFailed": "Could not copy to clipboard",
