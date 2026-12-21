@@ -19,7 +19,8 @@ What was actually built, ledger row by ledger row, against the approved plan in
 
 - **Planned, not built** (deferred, user OK): —
 - **Built, not planned:** —
-- **Follow-ups for the next iteration:** —
+- **Not capturable:** a live 375px / 1440px walk of the Connect flow after a re-add — no fake Meta and no Instagram accounts locally ([D9](plans/decisions.md)); the proof is the two colocated tests that fail on `main` and pass now (W-AC1, W-AC2).
+- **Follow-ups for the next iteration:** — (the two complexity warnings in `ConnectStages.tsx` and `useConnectFlow.ts` predate this iteration).
 
 ## Standing deviations
 
