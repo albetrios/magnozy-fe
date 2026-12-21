@@ -122,7 +122,8 @@ function BarAction({
 
 /**
  * The floating bar while Select mode is on (phones): "Tap people to select"
- * or "{N} selected", Select all / none, × to leave, then Tag, Export, Delete.
+ * or "{N} selected", Select all / none, × to leave, then Tag, Export, Delete —
+ * each only for a member allowed to do it (Export: Owner and Admin).
  * It hides the dock (`data-hide-dock`) while it shows.
  */
 export function PhoneSelectBar({
@@ -130,6 +131,7 @@ export function PhoneSelectBar({
   total,
   canTag,
   canDelete,
+  canExport,
   onTag,
   onExport,
   onDelete,
@@ -138,6 +140,8 @@ export function PhoneSelectBar({
   total: number;
   canTag: boolean;
   canDelete: boolean;
+  /** `contact:export` (Owner and Admin): without it the bar offers no Export. */
+  canExport: boolean;
   onTag: (contacts: readonly Contact[]) => void;
   onExport: (contacts: readonly Contact[]) => void;
   onDelete: (contacts: readonly Contact[]) => void;
@@ -191,12 +195,14 @@ export function PhoneSelectBar({
             onClick={() => onTag(picked)}
           />
         ) : null}
-        <BarAction
-          label={t(AUDIENCE_KEYS.bulk.export)}
-          icon={Download}
-          disabled={none}
-          onClick={() => onExport(picked)}
-        />
+        {canExport ? (
+          <BarAction
+            label={t(AUDIENCE_KEYS.bulk.export)}
+            icon={Download}
+            disabled={none}
+            onClick={() => onExport(picked)}
+          />
+        ) : null}
         {canDelete ? (
           <BarAction
             label={t(AUDIENCE_KEYS.bulk.delete)}

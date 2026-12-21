@@ -9,6 +9,10 @@ mounted; the contact opens as the child route `$contactId/`, a drawer over the
 table. The account is this device's pick for the workspace (D26), else the first
 connected one.
 
+Export is for Owners and Admins (`contact:export`, magnozy-be's rule): for anyone
+else the toolbar's Export and the ⋯ menu's Export explain it in an info toast, and
+the bulk bar and the phone selection bar leave Export out (lane 9, #53).
+
 URL state (`audience.search.ts`): `q` (sent from 3 characters), `tag`, `sort`
 (`recent` · `newest` · `username`) and `page` — the keyset cursor the list starts
 at, so a shared link reopens the same slice; the table loads more in place.

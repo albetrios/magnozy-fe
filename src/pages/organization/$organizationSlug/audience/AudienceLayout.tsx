@@ -11,6 +11,7 @@ import { Button } from '@/shared/components/ui/button.tsx';
 import { useCan } from '@/shared/hooks/useCan/index.ts';
 import { useChannelAccounts } from '@/shared/hooks/useChannelAccounts/index.ts';
 import { InstagramGlyph } from '@/shared/icons/index.ts';
+import { notify } from '@/shared/notify/index.ts';
 
 import { tagToneMap } from '../shared/tag-tones.ts';
 import { AUDIENCE_KEYS, AUDIENCE_NS, AUDIENCE_TEST_IDS } from './audience.constants.ts';
@@ -280,6 +281,7 @@ export function AudienceLayout() {
         activeId={params.contactId}
         canWrite={canWrite}
         canDelete={canDelete}
+        canExport={canExport}
         onOpen={openContact}
         onBulkTag={setTagging}
         quickTags={tags}
@@ -318,7 +320,9 @@ export function AudienceLayout() {
           canWrite={canWrite}
           exporting={exporter.isPending}
           onExport={() => {
+            // Only owners and admins export contacts (magnozy-be's rule): say so, never fail silently.
             if (canExport) exporter.mutate({ filter: filterQuery });
+            else notify.info(t(AUDIENCE_KEYS.toast.exportOwnersOnly));
           }}
           onManageTags={() => setTagsOpen(true)}
           onCreateProperty={() => setPropertyOpen(true)}
@@ -397,6 +401,7 @@ export function AudienceLayout() {
         total={rows.length}
         canTag={canWrite}
         canDelete={canDelete}
+        canExport={canExport}
         onTag={setTagging}
         onExport={(contacts) =>
           exporter.mutate({ contactIds: contacts.map((contact) => contact.id) })

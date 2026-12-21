@@ -39,6 +39,7 @@ describe('PhoneSelect', () => {
         total={2}
         canTag
         canDelete
+        canExport
         onTag={onTag}
         onExport={vi.fn()}
         onDelete={vi.fn()}
@@ -49,5 +50,26 @@ describe('PhoneSelect', () => {
     expect(bar).toHaveAttribute('data-hide-dock');
     fireEvent.click(screen.getByRole('button', { name: /Tag/ }));
     expect(onTag).toHaveBeenCalledWith([ROWS[1]]);
+  });
+
+  it('hides Export for a member who may not export (#53)', async () => {
+    const { result } = renderHook(() => usePhoneSelection(ROWS));
+    act(() => result.current.toggleMode());
+    renderWithProviders(
+      <PhoneSelectBar
+        selection={result.current}
+        total={2}
+        canTag
+        canDelete
+        canExport={false}
+        onTag={vi.fn()}
+        onExport={vi.fn()}
+        onDelete={vi.fn()}
+      />,
+    );
+    const bar = await screen.findByTestId('audience-select-bar');
+    expect(bar).toHaveTextContent('Tag');
+    expect(screen.queryByRole('button', { name: /Export/ })).not.toBeInTheDocument();
+    expect(screen.getByRole('button', { name: /Delete/ })).toBeInTheDocument();
   });
 });
