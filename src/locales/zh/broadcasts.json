@@ -289,7 +289,7 @@
       "whenNow": "Right after you send it",
       "whenPick": "Pick a date and a time",
       "whenOpen_other": "When their chat opens, for up to {{count}} days",
-      "outside_other": "{{formattedCount}} people are outside Instagram's 24-hour window. They get it only after messaging you again.",
+      "outside_other": "{{formattedCount}} people are outside the 24-hour window and won't get it. To reach them, pick “When their chat opens”.",
       "allInside": "Everyone in this audience wrote to you in the last 24 hours, so Instagram delivers to all of them.",
       "openNote_other": "{{formattedCount}} people can get it, each one when they next message you within {{days}} days. Nothing reaches people who stay quiet.",
       "recent": "Anyone who got a broadcast in the last 24 hours is skipped.",
@@ -328,7 +328,7 @@
     "confirm": {
       "sendTitle": "Send it now?",
       "sendBody_other": "{{formattedCount}} people get it now.",
-      "sendOutside_other": "{{formattedCount}} people outside Instagram's 24-hour window get it only after messaging you again.",
+      "sendOutside_other": "{{formattedCount}} people are outside the 24-hour window and won't get it. To reach them, pick “When their chat opens”.",
       "scheduleTitle": "Schedule this broadcast?",
       "scheduleBody": "{{name}} goes out on {{date}}. You can cancel it until then.",
       "scheduleReach_other": "{{name}} goes to {{formattedCount}} people on {{date}}. You can cancel it until then.",
