@@ -53,8 +53,9 @@ export function ProblemsCard({
   const navigate = useNavigate();
   const slug = useOrganizationStore((state) => state.organizationSlug);
   const query = useAppQuery({
-    queryKey: automationKeys.problems(channelAccountId ?? ''),
-    queryFn: () => listHealthProblems(channelAccountId ?? ''),
+    queryKey: automationKeys.problems(channelAccountId ?? '', null),
+    queryFn: () =>
+      listHealthProblems({ accountId: channelAccountId ?? '', connectionId: null }),
     enabled: channelAccountId !== null && automation?.status === 'live',
     notifyOnError: false,
   });

@@ -2,6 +2,7 @@ import { useQueryClient } from '@tanstack/react-query';
 import { type ReactNode, useId, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
+import { addCivilMonths, localDateOf } from '@/shared/api/app/app-time.ts';
 import { billingQueryKeys } from '@/shared/api/billing-query-keys.ts';
 import { useSettingsEntitlements } from '@/shared/components/SettingsModal/hooks/useSettingsEntitlements/index.ts';
 import {
@@ -18,16 +19,15 @@ import { type PaymentRetry, retryPastDuePayment } from './retry-payment-api.ts';
 
 const B = SETTINGS_KEYS.panels.billing.page;
 
-/** The day this month's count started: a month before it starts again. */
-function periodStart(resetsOn: string): string {
-  const reset = new Date(resetsOn);
-  const start = new Date(reset);
-  start.setDate(1);
-  start.setMonth(reset.getMonth() - 1);
-  // The 31st has no twin in a shorter month: the month's last day stands in.
-  const lastDay = new Date(start.getFullYear(), start.getMonth() + 1, 0).getDate();
-  start.setDate(Math.min(reset.getDate(), lastDay));
-  return start.toISOString();
+/**
+ * The day the DMs count started, as a calendar day: `starts_on` when magnozy-be sends it (the
+ * count's real start — a trial's first day, a billing period anchored on the 29th–31st), else a
+ * month before `resets_on`, the 31st held to a shorter month's last day. Both are `YYYY-MM-DD`;
+ * the result is a local-midnight `Date` for `formatDate(…, { civilDay: true })`, so every
+ * viewer reads the same day whatever their time zone (#23: an instant read "30 Nov" west of UTC).
+ */
+function countStartDay(dms: { resets_on: string; starts_on?: string }): Date {
+  return localDateOf(dms.starts_on ?? addCivilMonths(dms.resets_on, -1));
 }
 
 /**
@@ -57,10 +57,11 @@ export function BillingDmsHero() {
       <p className="text-background/80 min-w-0 flex-[1_1_21.25rem] text-[0.875rem] leading-[1.55]">
         {dms?.resets_on
           ? t(B.heroSub, {
-              date: formatDate(periodStart(dms.resets_on), {
-                day: 'numeric',
-                month: 'short',
-              }),
+              date: formatDate(
+                countStartDay(dms),
+                { day: 'numeric', month: 'short' },
+                { civilDay: true },
+              ),
             })
           : t(B.unlimited)}
       </p>

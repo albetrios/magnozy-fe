@@ -26,6 +26,8 @@ export interface SectionShellProps {
   title: string;
   /** A small mono chip after the title ("ALWAYS SENT" on the messages, prototype `mainTag`). */
   tag?: string;
+  /** A pill after the title and its tag ("Creator" on a part the plan leaves off), as `SwitchRow`'s. */
+  badge?: ReactNode;
   /** The (i) hint after the title: a tooltip that explains the step (prototype `data-fw-tip`). */
   hint?: string;
   help?: ReactNode;
@@ -62,6 +64,7 @@ export function SectionShell({
   icon,
   title,
   tag,
+  badge,
   hint,
   help,
   action,
@@ -123,6 +126,7 @@ export function SectionShell({
                 {tag}
               </span>
             ) : null}
+            {badge}
             {hint ? <SectionHint text={hint} /> : null}
           </div>
           {action}
