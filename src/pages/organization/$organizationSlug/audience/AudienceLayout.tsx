@@ -210,6 +210,20 @@ export function AudienceLayout() {
   const [savingSegment, setSavingSegment] = useState(false);
   const [tagging, setTagging] = useState<readonly Contact[] | null>(null);
   const [deleting, setDeleting] = useState<readonly Contact[] | null>(null);
+  // Another Instagram account starts unfiltered (#54): adjust the state while
+  // rendering (no effect chain, the subtree stays mounted) — the rules go, the
+  // "last N days" clock restarts, the filter, an unsaved segment and the tag
+  // and delete dialogs close.
+  const [seenAccountId, setSeenAccountId] = useState(accountId);
+  if (accountId !== seenAccountId) {
+    setSeenAccountId(accountId);
+    applyRules([]);
+    setFilterOpen(false);
+    setEditing(null);
+    setSavingSegment(false);
+    setTagging(null);
+    setDeleting(null);
+  }
 
   const query = useMemo(
     () => contactListQuery(search, rules, anchor),

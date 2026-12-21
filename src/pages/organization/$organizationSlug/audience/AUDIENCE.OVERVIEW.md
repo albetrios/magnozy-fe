@@ -13,6 +13,10 @@ Export is for Owners and Admins (`contact:export`, magnozy-be's rule): for anyon
 else the toolbar's Export and the ⋯ menu's Export explain it in an info toast, and
 the bulk bar and the phone selection bar leave Export out (lane 9, #53).
 
+Another Instagram account starts unfiltered: switching the account clears the
+filter rules, restarts the "last N days" clock and closes the filter popover, an
+unsaved segment and the tag and delete dialogs (lane 9, #54).
+
 URL state (`audience.search.ts`): `q` (sent from 3 characters), `tag`, `sort`
 (`recent` · `newest` · `username`) and `page` — the keyset cursor the list starts
 at, so a shared link reopens the same slice; the table loads more in place.

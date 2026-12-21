@@ -1,14 +1,16 @@
-import { fireEvent, screen } from '@testing-library/react';
+import { act, fireEvent, screen } from '@testing-library/react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import type { AuthUser } from '@/shared/auth/types.ts';
 import type * as Notify from '@/shared/notify/index.ts';
 import { useAuthStore } from '@/shared/store/useAuthStore/index.ts';
+import { useChannelAccountStore } from '@/shared/store/useChannelAccountStore/index.ts';
 import { useOrganizationStore } from '@/shared/store/useOrganizationStore/index.ts';
 import { renderWithProviders } from '@/tests/utils/renderWithProviders.tsx';
 
 import { AudienceLayout } from './AudienceLayout.tsx';
 import { contactFixture } from './shared/audience.fixtures.ts';
+import { listContacts } from './shared/audience-api.ts';
 import type * as AudienceSegments from './shared/audience-segments.ts';
 
 const { listChannelAccounts, notifyInfo, startContactExport } = vi.hoisted(() => ({
@@ -94,5 +96,39 @@ describe('AudienceLayout', () => {
     fireEvent.click(screen.getByTestId('audience-export'));
     await vi.waitFor(() => expect(startContactExport).toHaveBeenCalledTimes(1));
     expect(notifyInfo).not.toHaveBeenCalled();
+  });
+
+  it('starts another account with no filters (#54)', async () => {
+    const account = { status: 'connected', pictureUrl: null };
+    listChannelAccounts.mockResolvedValue([
+      { ...account, id: 'cha_1', handle: 'Sunny Studio', connectionId: 'chc_1' },
+      { ...account, id: 'cha_2', handle: 'Moon Studio', connectionId: 'chc_2' },
+    ]);
+    useChannelAccountStore.setState({ accountIdByOrganization: { org_1: 'cha_1' } });
+    renderWithProviders(<AudienceLayout />);
+    await screen.findByText('@sunny');
+    fireEvent.click(screen.getByTestId('audience-filter'));
+    fireEvent.click(await screen.findByTestId('audience-rule-email'));
+    expect(await screen.findByTestId('audience-rule-email-chip')).toBeInTheDocument();
+    await vi.waitFor(() =>
+      expect(vi.mocked(listContacts)).toHaveBeenLastCalledWith(
+        'cha_1',
+        expect.objectContaining({ has_email: 'true' }),
+        undefined,
+      ),
+    );
+
+    act(() => useChannelAccountStore.getState().selectAccount('org_1', 'cha_2'));
+
+    await vi.waitFor(() =>
+      expect(vi.mocked(listContacts)).toHaveBeenLastCalledWith(
+        'cha_2',
+        // The order alone: no rule, no `conditions`.
+        { order: 'desc', sort: 'last_message_received_at' },
+        undefined,
+      ),
+    );
+    expect(screen.queryByTestId('audience-rule-email-chip')).not.toBeInTheDocument();
+    expect(screen.queryByTestId('audience-rule-email')).not.toBeInTheDocument();
   });
 });
