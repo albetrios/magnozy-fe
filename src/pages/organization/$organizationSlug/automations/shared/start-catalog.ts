@@ -216,7 +216,7 @@ export const START_OPTIONS: readonly StartOption[] = [
  * `APP_UNTESTED_META_TRIGGER_TYPES` (`instagram-sending.constants.ts`): change both together
  * (bug 49).
  */
-export const UNTESTED_START_TRIGGERS: readonly TriggerType[] = ['mention'];
+const UNTESTED_START_TRIGGERS: readonly TriggerType[] = ['mention'];
 
 /** Pure: whether a way to start is still waiting on Meta's approval (bug 49). */
 export function isUntestedTrigger(trigger: TriggerType): boolean {
