@@ -91,7 +91,10 @@
       "createdSwitchFailed": "{{name}} を作成しましたが、開けませんでした。組織スイッチャーから選択してください。",
       "logoUpdated": "ロゴを更新しました。",
       "logoRemoved": "ロゴを削除しました。",
-      "slugFormat": "英字と数字を使い、間はハイフン1つで区切ってください。"
+      "slugFormat": "英字と数字を使い、間はハイフン1つで区切ってください。",
+      "nameRequired": "組織名は必須です",
+      "nameTooLong": "組織名は100文字以内で入力してください",
+      "slugTooLong": "ワークスペースのURLは50文字以内で入力してください"
     },
     "account": {
       "copyFailed": "クリップボードにコピーできませんでした",

@@ -50,17 +50,21 @@ type OrganizationField = keyof CreateOrganizationInput;
 /**
  * A refused create as the form's own field errors (#81): the 400's `errors[]` that name
  * `body.name` or `body.slug` (`mapValidationErrors`), and the taken URL (409
- * `organization_slug_exists`, worded by `mapFrontendError`) under the URL field. Empty for
- * anything else — and for a 400 that names only a field this form does not have — so the
- * caller keeps its toast and nothing is swallowed.
+ * `organization_slug_exists`, worded by `mapFrontendError`) under the URL field — only when
+ * a URL was sent: with none, magnozy-be ran out of URLs it could make from the name, which
+ * nothing in the empty field can fix. Empty for anything else — and for a 400 that names only
+ * a field this form does not have — so the caller keeps its toast and nothing is swallowed.
  */
-function fieldErrorsOf(error: unknown): Partial<Record<OrganizationField, string>> {
+function fieldErrorsOf(
+  error: unknown,
+  sentSlug: boolean,
+): Partial<Record<OrganizationField, string>> {
   const found: Partial<Record<OrganizationField, string>> = {};
   const collect: UseFormSetError<CreateOrganizationInput> = (name, { message }) => {
     if ((name === 'name' || name === 'slug') && message) found[name] ??= message;
   };
   mapValidationErrors(error, collect);
-  if (apiErrorReasonOf(error) === ORGANIZATION_SLUG_EXISTS) {
+  if (sentSlug && apiErrorReasonOf(error) === ORGANIZATION_SLUG_EXISTS) {
     found.slug ??= mapFrontendError(error);
   }
   return found;
@@ -108,19 +112,16 @@ export function CreateOrganizationDialog({
     if (submittingRef.current) return;
     submittingRef.current = true;
     try {
-      const requestedSlug = data.slug?.trim();
+      const requestedSlug = data.slug?.trim() || undefined;
       let org: Awaited<ReturnType<typeof createOrganization>>;
       try {
-        org = await createOrganization({
-          name: data.name,
-          slug: requestedSlug === '' ? undefined : requestedSlug,
-        });
+        org = await createOrganization({ name: data.name, slug: requestedSlug });
       } catch (error) {
         // ONLY the create is a form-level failure — a taken slug, a rejected
         // name. Surface what actually went wrong instead of a generic "check
         // the form", and keep the user here so they can correct it: under the
         // field it names when it names one of ours (#81), else as a toast.
-        const fields = fieldErrorsOf(error);
+        const fields = fieldErrorsOf(error, requestedSlug !== undefined);
         const named = (['name', 'slug'] as const).filter((field) => fields[field]);
         if (named.length === 0) {
           notifyError(error);

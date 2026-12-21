@@ -91,7 +91,10 @@
       "createdSwitchFailed": "{{name}} foi criada, mas não foi possível abri-la. Selecione-a no seletor de organizações.",
       "logoUpdated": "Logotipo atualizado.",
       "logoRemoved": "Logotipo removido.",
-      "slugFormat": "Use letras e números, com um único hífen entre eles."
+      "slugFormat": "Use letras e números, com um único hífen entre eles.",
+      "nameRequired": "O nome da organização é obrigatório",
+      "nameTooLong": "O nome da organização não pode ter mais de 100 caracteres",
+      "slugTooLong": "O URL do espaço de trabalho não pode ter mais de 50 caracteres"
     },
     "account": {
       "copyFailed": "Não foi possível copiar para a área de transferência",

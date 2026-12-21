@@ -195,7 +195,7 @@ describe('CreateOrganizationDialog', () => {
 
       expect(
         await screen.findByTestId('create-organization-dialog-slug-error'),
-      ).toHaveTextContent('Workspace URL cannot be longer than 50 characters');
+      ).toHaveTextContent(errorsCopy(ERRORS_KEYS.frontend.organization.slugTooLong));
       expect(createOrganization).not.toHaveBeenCalled();
     });
 
@@ -360,6 +360,41 @@ describe('CreateOrganizationDialog', () => {
         'true',
       );
       expect(notifyError).not.toHaveBeenCalled();
+    });
+
+    it('keeps the toast for a taken URL when no URL was typed — the server made it', async () => {
+      // With the field empty magnozy-be makes the URL from the name, and answers the same 409
+      // when it runs out of ones to make: nothing in the empty field can fix that.
+      createOrganization.mockRejectedValueOnce(
+        new HttpError('Conflict', 409, '/tenancy/organizations', 'POST', {
+          error: { reason: 'organization_slug_exists', detail: 'No free slug' },
+        }),
+      );
+      const user = userEvent.setup();
+      renderWithProviders(<CreateOrganizationDialog open onOpenChange={() => {}} />);
+      await user.type(
+        await screen.findByTestId('create-organization-dialog-name'),
+        'Shop',
+      );
+      await user.click(screen.getByTestId('create-organization-dialog-submit'));
+
+      await vi.waitFor(() => expect(notifyError).toHaveBeenCalledTimes(1));
+      expect(createOrganization).toHaveBeenCalledWith({ name: 'Shop', slug: undefined });
+      expect(
+        screen.queryByTestId('create-organization-dialog-slug-error'),
+      ).not.toBeInTheDocument();
+    });
+
+    it("says an empty name is required, in the reader's words", async () => {
+      const user = userEvent.setup();
+      renderWithProviders(<CreateOrganizationDialog open onOpenChange={() => {}} />);
+      await screen.findByTestId('create-organization-dialog-name');
+      await user.click(screen.getByTestId('create-organization-dialog-submit'));
+
+      expect(
+        await screen.findByTestId('create-organization-dialog-name-error'),
+      ).toHaveTextContent(errorsCopy(ERRORS_KEYS.frontend.organization.nameRequired));
+      expect(createOrganization).not.toHaveBeenCalled();
     });
 
     it('keeps the toast for a refusal that names no field of the form', async () => {

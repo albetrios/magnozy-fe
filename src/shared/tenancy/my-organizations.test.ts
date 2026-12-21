@@ -9,6 +9,7 @@ vi.mock('@/core/http/fetch-client.ts', () => ({
 }));
 
 import { apiClient } from '@/core/http/fetch-client.ts';
+import { ERRORS_KEYS } from '@/lib/i18n/errors.constants.ts';
 
 import {
   createOrganization,
@@ -83,6 +84,31 @@ describe('the workspace URL rule (#81)', () => {
 
   it('leaves the URL out when none is given', () => {
     expect(createOrganizationSchema.parse({ name: 'Shop' }).slug).toBeUndefined();
+  });
+});
+
+describe("the form's messages are translation keys (#81)", () => {
+  const messageOf = (result: {
+    success: boolean;
+    error?: { issues: { message: string }[] };
+  }) => result.error?.issues[0]?.message;
+
+  it.each([
+    [{ name: '  ' }, ERRORS_KEYS.frontend.organization.nameRequired],
+    [{ name: 'a'.repeat(101) }, ERRORS_KEYS.frontend.organization.nameTooLong],
+    [
+      { name: 'Shop', slug: 'a'.repeat(51) },
+      ERRORS_KEYS.frontend.organization.slugTooLong,
+    ],
+    [{ name: 'Shop', slug: 'a--b' }, ERRORS_KEYS.frontend.organization.slugFormat],
+  ])('refuses %j with %s', (input, key) => {
+    expect(messageOf(createOrganizationSchema.safeParse(input))).toBe(key);
+  });
+
+  it('words a rename the same way', () => {
+    expect(messageOf(updateOrganizationSchema.safeParse({ name: '' }))).toBe(
+      ERRORS_KEYS.frontend.organization.nameRequired,
+    );
   });
 });
 

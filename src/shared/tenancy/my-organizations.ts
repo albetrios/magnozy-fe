@@ -27,7 +27,11 @@ export const ORGANIZATION_SLUG_PATTERN = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
 
 /** Validates the create-organization form's name and optional slug, with separate length and charset messages. */
 export const createOrganizationSchema = z.object({
-  name: z.string().trim().min(1, 'Organization name is required').max(100),
+  name: z
+    .string()
+    .trim()
+    .min(1, ERRORS_KEYS.frontend.organization.nameRequired)
+    .max(100, ERRORS_KEYS.frontend.organization.nameTooLong),
   // Length and charset are separate rules on purpose: one regex covering both
   // answered a 60-character all-lowercase slug with "Lowercase letters,
   // numbers, and hyphens only", which is not what was wrong with it. That
@@ -38,7 +42,7 @@ export const createOrganizationSchema = z.object({
     .string()
     .trim()
     .toLowerCase()
-    .max(50, 'Workspace URL cannot be longer than 50 characters')
+    .max(50, ERRORS_KEYS.frontend.organization.slugTooLong)
     .refine((slug) => slug === '' || ORGANIZATION_SLUG_PATTERN.test(slug), {
       message: ERRORS_KEYS.frontend.organization.slugFormat,
     })
@@ -56,7 +60,12 @@ export type CreateOrganizationInput = z.infer<typeof createOrganizationSchema>;
  * be made again.
  */
 export const updateOrganizationSchema = z.object({
-  name: z.string().trim().min(1, 'Organization name is required').max(100).optional(),
+  name: z
+    .string()
+    .trim()
+    .min(1, ERRORS_KEYS.frontend.organization.nameRequired)
+    .max(100, ERRORS_KEYS.frontend.organization.nameTooLong)
+    .optional(),
 });
 /** Values accepted when renaming an organization. */
 export type UpdateOrganizationInput = z.infer<typeof updateOrganizationSchema>;
