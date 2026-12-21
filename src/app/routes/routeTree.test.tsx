@@ -2,9 +2,11 @@ import { isRedirect, redirect } from '@tanstack/react-router';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { requireOrgStatus, requireSuspendedOrgStatus } from '@/app/guards/org-gates.ts';
+import { queryClient } from '@/core/http/queryClient.ts';
 import { manifest as automationsManifest } from '@/pages/organization/$organizationSlug/automations/automations.manifest.ts';
 import { manifest as forbiddenManifest } from '@/pages/organization/$organizationSlug/forbidden/forbidden.manifest.ts';
 import { manifest as pausedManifest } from '@/pages/organization/$organizationSlug/paused/paused.manifest.ts';
+import { channelAccountQueryKeys } from '@/shared/api/channel-accounts-query-keys.ts';
 import { navCandidates } from '@/shared/hooks/useAppNav/index.ts';
 import { useOrganizationStore } from '@/shared/store/useOrganizationStore/index.ts';
 
@@ -31,8 +33,11 @@ const shellLoads = vi.hoisted(() => ({
   public: vi.fn(),
   organization: vi.fn(),
   automations: vi.fn(),
+  inbox: vi.fn(),
+  onboarding: vi.fn(),
   login: vi.fn(),
 }));
+const listChannelAccounts = vi.hoisted(() => vi.fn().mockResolvedValue([]));
 const notifyInfo = vi.hoisted(() => vi.fn());
 vi.mock('@/shared/layouts/AuthLayout/index.ts', () => {
   shellLoads.auth();
@@ -60,6 +65,17 @@ vi.mock(
     return { Component: () => null };
   },
 );
+// A returning visit warms the page its URL names — inbox here — and never onboarding.
+vi.mock('@/pages/organization/$organizationSlug/inbox/inbox.route.tsx', () => {
+  shellLoads.inbox();
+  return { Component: () => null };
+});
+vi.mock('@/pages/onboarding/onboarding.route.tsx', () => {
+  shellLoads.onboarding();
+  return { Component: () => null };
+});
+// The shell's first read, prefetched by its loader (prefetchShellData).
+vi.mock('@/shared/api/channel-accounts-api.ts', () => ({ listChannelAccounts }));
 vi.mock('@/shared/notify/index.ts', async (importOriginal) => ({
   ...(await importOriginal<Record<string, unknown>>()),
   notify: { info: notifyInfo },
@@ -141,6 +157,37 @@ describe('router configuration', () => {
     // TanStack removes the preload method after the component is cached.
     await loader?.();
     for (const key of keys) expect(shellLoads[key]).toHaveBeenCalledOnce();
+  });
+
+  describe('the shell loader prefetches the workspace’s accounts', () => {
+    const shellLoader = () =>
+      router.routesById['/organization/$organizationSlug'].options
+        .loader as () => unknown;
+
+    afterEach(() => {
+      queryClient.clear();
+      listChannelAccounts.mockClear();
+      useOrganizationStore.setState({ organizationId: null });
+    });
+
+    it('reads them once for the active organization; the mounted hook reuses the entry', async () => {
+      useOrganizationStore.setState({ organizationId: 'org_prefetch' });
+
+      await shellLoader()();
+      await vi.waitFor(() => expect(listChannelAccounts).toHaveBeenCalledOnce());
+      expect(
+        queryClient.getQueryData(channelAccountQueryKeys.list('org_prefetch')),
+      ).toEqual([]);
+
+      await shellLoader()();
+      expect(listChannelAccounts).toHaveBeenCalledOnce();
+    });
+
+    it('reads nothing before an organization is active', async () => {
+      await shellLoader()();
+
+      expect(listChannelAccounts).not.toHaveBeenCalled();
+    });
   });
 
   it('hands the root its lazy 404 page itself, so the router warms it before a notFound() renders', () => {
@@ -255,6 +302,31 @@ describe('router configuration', () => {
       shellLoads.login.mockClear();
     });
 
+    // Lazy islands load once per module instance, so these two run before the
+    // first-sign-in warm-up below fetches onboarding and the automations list.
+    it('warms the page a returning visitor’s URL names — not onboarding, not automations', async () => {
+      preloadBootRoutes({
+        likelySignedIn: true,
+        pathname: '/organization/acme/inbox',
+      });
+
+      await vi.waitFor(() => expect(shellLoads.inbox).toHaveBeenCalledOnce(), {
+        timeout: 10_000,
+      });
+      expect(shellLoads.automations).not.toHaveBeenCalled();
+      expect(shellLoads.onboarding).not.toHaveBeenCalled();
+      expect(shellLoads.login).not.toHaveBeenCalled();
+    });
+
+    it('warms the organization home for a returning visit to `/`, without onboarding first', async () => {
+      preloadBootRoutes({ likelySignedIn: true, pathname: '/' });
+
+      await vi.waitFor(() => expect(shellLoads.automations).toHaveBeenCalledOnce(), {
+        timeout: 10_000,
+      });
+      expect(shellLoads.onboarding).not.toHaveBeenCalled();
+    });
+
     // The login island is fetched once per module instance (`lazyRouteComponent`
     // drops its preload once the chunk is cached), so the two "never the sign-in
     // side" checks run before the guest warm-up fetches it.
@@ -271,12 +343,10 @@ describe('router configuration', () => {
     // fire-and-forget branch of `preloadBootRoutes`.
     it('resolves when the signed-in shell is warmed directly', async () => {
       await expect(preloadSignedInShell()).resolves.toBeUndefined();
-      // The organization shell and the page every organization lands on. `localizedRoute`
-      // loads the copy beside the chunk, and a copy failure settles the warm-up while the
-      // chunk import is still in flight — so wait for the load rather than racing it.
-      await vi.waitFor(() => expect(shellLoads.automations).toHaveBeenCalled(), {
-        timeout: 10_000,
-      });
+      // A FIRST sign-in lands on onboarding, so this warm-up still fetches it first. (The
+      // shell and the automations list it warms next were already loaded by the returning
+      // visit above, and a lazy island is fetched once per module instance.)
+      expect(shellLoads.onboarding).toHaveBeenCalledOnce();
 
       // Same side as the signed-in boot hint: never the sign-in island.
       expect(shellLoads.login).not.toHaveBeenCalled();

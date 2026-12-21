@@ -175,7 +175,11 @@ void startAuthBootstrap();
 // with, so the first submit already has somewhere to send the warm-up.
 registerSignedInShellWarmup(() => void preloadSignedInShell());
 
-preloadBootRoutes({ likelySignedIn: hasSessionHint(), signingIn });
+preloadBootRoutes({
+  likelySignedIn: hasSessionHint(),
+  signingIn,
+  pathname: window.location.pathname,
+});
 
 // Initialize observability/analytics after splash dismiss + idle (auth funnels stay lean).
 initObservabilityWhenIdle();

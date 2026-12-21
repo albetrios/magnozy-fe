@@ -114,6 +114,14 @@ Where the time was, in the order it was found:
 3. **A chunk waterfall behind the auth round trip** — guard, _then_ route chunks,
    _then_ the layout's variant. → `preloadBootRoutes()` warms the destination
    while `/auth/refresh` is in flight; shell route `loader`s fetch the variant.
+4. **A returning visit warmed the wrong page, after onboarding** — the warm-up
+   fetched onboarding first and then always the automations list, whatever the URL
+   named, and the shell's first read waited for the shell's chunk. → a returning
+   visit warms every route the URL matches at once (`preloadReturningVisit`, the
+   router's own `getMatchedRoutes` + `loadRouteChunk`); the shell's `loader` starts
+   the accounts read (`shell-data-prefetch.ts`). Cold `/organization/<slug>/automations`,
+   150 ms latency + 1.6 Mbps + 4× CPU, median of 3: LCP 5.87 → 5.06 s. Desktop is
+   unchanged (2.48 s): there the splash's design floor below sets LCP.
 
 Expect a smaller relative gain on a slow link: under 150 ms latency + 4× CPU the
 same change is worth roughly 250–400 ms, because JS evaluation and latency
