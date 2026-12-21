@@ -73,10 +73,10 @@ Every new string is an i18n key in all locales.
 
 | #   | Work item                                                     | Kind      | Depends on    | Skill/driver                 | Acceptance   | Assignee | Status |
 | --- | ------------------------------------------------------------- | --------- | ------------- | ---------------------------- | ------------ | -------- | ------ |
-| 1   | #37 — the catch-all carries its reply mode and goes live      | behaviour | —             | fe-http-forms-errors         | BRIEF AC 3   | Claude   | open   |
-| 2   | #48 — Change clears what the new start cannot use             | behaviour | —             | fe-kickoff-iteration         | BRIEF AC 6   | Claude   | open   |
-| 3   | #38 — the first Save opens the draft; later saves update it   | behaviour | —             | fe-resilient-interactions    | BRIEF AC 4   | Claude   | open   |
-| 4   | #42 — the server's field errors under their fields            | behaviour | 3 (same hook) | fe-http-forms-errors         | BRIEF AC 5   | Claude   | open   |
+| 1   | #37 — the catch-all carries its reply mode and goes live      | behaviour | —             | fe-http-forms-errors         | BRIEF AC 3   | Claude   | done   |
+| 2   | #48 — Change clears what the new start cannot use             | behaviour | —             | fe-kickoff-iteration         | BRIEF AC 6   | Claude   | done   |
+| 3   | #38 — the first Save opens the draft; later saves update it   | behaviour | —             | fe-resilient-interactions    | BRIEF AC 4   | Claude   | done   |
+| 4   | #42 — the server's field errors under their fields            | behaviour | 3 (same hook) | fe-http-forms-errors         | BRIEF AC 5   | Claude   | done   |
 | 5   | #32 #30 — a bell notice opens its page                        | behaviour | BR1 (C1)      | fe-routing-tenancy           | BRIEF AC 1   | Claude   | open   |
 | 6   | #34 — the theme follows the account                           | behaviour | —             | fe-kickoff-iteration         | BRIEF AC 2   | Claude   | open   |
 | 7   | Acceptance: `plans/acceptance.md`, the test report, the close | verify    | 1–6           | fe-kickoff-iteration › Close | BRIEF AC 1–6 | Claude   | open   |
