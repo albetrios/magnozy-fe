@@ -74,7 +74,7 @@ account the job runs on, even after a switch.
 | `shared/audience-filters.ts`             | Rules → list query params.                                      |
 | `shared/audience-rule-label.ts`          | A rule's chip label.                                            |
 | `shared/audience-tags.ts`                | Tag normalising (tag colours: `../shared/tag-tones.ts`, D121).  |
-| `shared/audience-properties.ts`          | A property's key and option values from labels in any language. |
+| `shared/audience-properties.ts`          | Key (none magnozy-be refuses) and option values, any language.  |
 | `shared/audience-query-keys.ts`          | Org- and account-scoped query keys.                             |
 | `shared/audience-links.ts`               | Hrefs for the table, a contact and its chat.                    |
 | `shared/components/TagChip/`             | A tag in its tone.                                              |
