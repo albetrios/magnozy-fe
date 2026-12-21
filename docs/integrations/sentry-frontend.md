@@ -79,9 +79,11 @@ flowchart TB
   M --> Q
 ```
 
-**Lazy load:** `@sentry/react` is dynamically imported after first paint so it does
-not land on the critical preload path. `reportError` / `reportReactError` use the
-same lazy import pattern.
+**Lazy load:** `sentry.ts` (init, integrations, filters) is imported by `main.tsx`
+behind an `import()` once the app is idle, and `@sentry/react` is a further dynamic
+import inside `initSentry`, so neither lands on the critical preload path. The one
+entry-resident piece is `report-react-error.ts`, the root boundary's small reporter;
+`reportError` / `reportReactError` lazy-import the SDK the same way.
 
 **Consent:** error reports, logs and feedback run under **legitimate interest** and
 are **not** gated by the consent card. **Session replay and profiling are** (the Analytics category of the cookie card):
@@ -245,18 +247,19 @@ When creating or tuning the Sentry project for this app:
 
 ## Key source files
 
-| File                                   | Role                                                 |
-| -------------------------------------- | ---------------------------------------------------- |
-| `src/app/observability/sentry.ts`      | Init, integrations, context sync, `reportReactError` |
-| `src/main.tsx`                         | Idle bootstrap after splash                          |
-| `src/App.tsx`                          | Global `react-error-boundary` → `reportReactError`   |
-| `src/app/routes/ErrorBoundary.tsx`     | Route errors → `reportError`                         |
-| `src/shared/errors/errorHandler.ts`    | `reportError` with user/org/HTTP context             |
-| `src/core/http/queryClient.ts`         | Query/mutation error → `reportError`                 |
-| `src/app/observability/performance.ts` | Web Vitals → PostHog + Sentry warnings               |
-| `src/lib/telemetry-scrub.ts`           | URL + breadcrumb scrubbing                           |
-| `vite.config.ts`                       | Source map upload plugin                             |
-| `index.html`                           | DNS prefetch + CSP allowlist for Sentry ingest       |
+| File                                          | Role                                               |
+| --------------------------------------------- | -------------------------------------------------- |
+| `src/app/observability/sentry.ts`             | Init, integrations, context sync (lazy-loaded)     |
+| `src/app/observability/report-react-error.ts` | `reportReactError` (entry-resident, root boundary) |
+| `src/main.tsx`                                | Idle bootstrap after splash                        |
+| `src/App.tsx`                                 | Global `react-error-boundary` → `reportReactError` |
+| `src/app/routes/ErrorBoundary.tsx`            | Route errors → `reportError`                       |
+| `src/shared/errors/errorHandler.ts`           | `reportError` with user/org/HTTP context           |
+| `src/core/http/queryClient.ts`                | Query/mutation error → `reportError`               |
+| `src/app/observability/performance.ts`        | Web Vitals → PostHog + Sentry warnings             |
+| `src/lib/telemetry-scrub.ts`                  | URL + breadcrumb scrubbing                         |
+| `vite.config.ts`                              | Source map upload plugin                           |
+| `index.html`                                  | DNS prefetch + CSP allowlist for Sentry ingest     |
 
 ---
 

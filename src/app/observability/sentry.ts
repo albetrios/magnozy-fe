@@ -286,34 +286,3 @@ export async function initSentry(router: AnyRouter): Promise<void> {
   useOrganizationStore.subscribe(() => syncOrganizationTags(Sentry));
   followRecordingConsent(Sentry, recording);
 }
-
-/**
- * Report a React error boundary failure with component stack linkage.
- * Lazy-imports Sentry to keep the entry preload graph lean.
- */
-export function reportReactError(
-  error: unknown,
-  errorInfo: { componentStack?: string | null },
-): void {
-  if (!platformConfig.sentryDsn) return;
-
-  import('@sentry/react')
-    .then((Sentry) => {
-      const user = useAuthStore.getState().user;
-      const org = useOrganizationStore.getState();
-
-      Sentry.withScope((scope) => {
-        if (user) scope.setUser({ id: user.id });
-        if (org.organizationId) {
-          scope.setTag('organization_id', org.organizationId);
-          scope.setTag('organization_slug', org.organizationSlug ?? 'unknown');
-        }
-        Sentry.captureReactException(error, {
-          componentStack: errorInfo.componentStack ?? '',
-        });
-      });
-    })
-    .catch(() => {
-      /* error reporting must never throw */
-    });
-}
