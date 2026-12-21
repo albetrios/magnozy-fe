@@ -11,8 +11,9 @@ What was actually built, ledger row by ledger row, against the approved plan in
 
 ## Revisions to upcoming rows
 
-| #   | Ledger row | Revised row | Decision |
-| --- | ---------- | ----------- | -------- |
+| #   | Ledger row                        | Revised row                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                           | Decision                                   |
+| --- | --------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------ |
+| R1  | 3 — #39 plan-locked builder parts | The row's wording and Acceptance hold; its build note (KICKOFF §6) changes source: the lock reads the automation's channel account's capabilities (`GET /app/social/channel-accounts/{channel_account_id}/capabilities` — a part is locked when its feature answers `is_allowed: false`, `reason: 'plan_lacks_feature'`) through one fetcher, Zod contract and query beside `edit.api.ts` / `edit.contracts.ts`, instead of `lacksPlanSwitch` on billing's entitlements. KICKOFF §7's Editor deviation no longer applies — an Editor sees the lock too. Not a scope change (the lead) | [D16](plans/decisions.md) (supersedes D12) |
 
 ## Summary
 
