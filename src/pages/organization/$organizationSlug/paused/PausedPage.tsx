@@ -15,6 +15,15 @@ import { notify } from '@/shared/notify/index.ts';
 
 import { PAUSED_TEST_IDS, SUPPORT_EMAIL } from './paused.constants.ts';
 
+/** What {@link PausedPage} takes. */
+export interface PausedPageProps {
+  /**
+   * Whether "Open billing" may show at all — it still needs `subscription:manage`.
+   * Default `true`; `false` hides it.
+   */
+  canBill?: boolean;
+}
+
 /**
  * The paused workspace (workspace-paused.md) — the full-bleed status layout in
  * the paused mood: "open my workspace", "This workspace is paused". Its way
@@ -23,10 +32,15 @@ import { PAUSED_TEST_IDS, SUPPORT_EMAIL } from './paused.constants.ts';
  * prototype) mails the support address (D46), or — with no address configured —
  * says so in a toast. Someone who manages the subscription also gets "Open
  * billing" (D47), a text link leading the same action row.
+ *
+ * `canBill={false}` drops "Open billing" whatever the permissions say: the
+ * organization shell draws this page for a switch the server refused, when the
+ * permissions loaded are still the previous team's (#77).
  */
-export function PausedPage() {
+export function PausedPage({ canBill = true }: PausedPageProps = {}) {
   const { t } = useTranslation(ERRORS_NS);
-  const canBill = useCan({ permission: 'subscription:manage' });
+  const mayManageSubscription = useCan({ permission: 'subscription:manage' });
+  const showBilling = canBill && mayManageSubscription;
 
   return (
     <StatusLayout testId="suspended-page" controls={<PublicThemeToggle />}>
@@ -35,7 +49,7 @@ export function PausedPage() {
         testId="status-paused"
         actions={
           <>
-            {canBill ? (
+            {showBilling ? (
               <Link
                 to="."
                 hash={settingsHash('organization', 'billing')}

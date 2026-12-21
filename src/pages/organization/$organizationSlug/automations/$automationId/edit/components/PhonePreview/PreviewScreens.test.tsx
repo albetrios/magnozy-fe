@@ -22,7 +22,7 @@ describe('PostScreen', () => {
     );
   });
 
-  it('plays the picked reel in a popover, with a link to Instagram', async () => {
+  it('plays the picked reel inline in the phone on a tap — no popup — and pauses it', async () => {
     renderWithProviders(
       <PostScreen
         picture="https://cdn.example/p.jpg"
@@ -44,14 +44,48 @@ describe('PostScreen', () => {
         reply={null}
       />,
     );
-    fireEvent.click(await screen.findByTestId('builder-preview-player'));
-    expect(await screen.findByTestId('builder-preview-player-video')).toHaveAttribute(
-      'src',
-      'https://cdn.example/p.mp4',
+    const play = await screen.findByTestId('builder-preview-player');
+    expect(play).toHaveAccessibleName('Play the video');
+    fireEvent.click(play);
+    const video = await screen.findByTestId('builder-preview-video');
+    expect(video).toHaveAttribute('src', 'https://cdn.example/p.mp4');
+    expect(video).toHaveProperty('muted', true);
+    expect(video).toHaveAttribute('playsinline');
+    // Inside the phone's square, not in a popover or dialog.
+    expect(video.closest('[data-slot="preview-media"]')).not.toBeNull();
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+    expect(document.querySelector('[data-radix-popper-content-wrapper]')).toBeNull();
+    expect(screen.queryByTestId('builder-preview-player-open')).not.toBeInTheDocument();
+    expect(play).toHaveAccessibleName('Pause the video');
+    fireEvent.click(play);
+    expect(screen.queryByTestId('builder-preview-video')).not.toBeInTheDocument();
+    expect(screen.getByTestId('builder-preview-picture')).toBeInTheDocument();
+  });
+
+  it('offers no Play for a photo, and nothing opens from the media', async () => {
+    renderWithProviders(
+      <PostScreen
+        picture="https://cdn.example/p.jpg"
+        media={{
+          id: '1',
+          kind: 'photo',
+          picture: 'https://cdn.example/p.jpg',
+          caption: null,
+          videoUrl: null,
+          permalink: null,
+          publishedAt: null,
+          likes: null,
+          comments: null,
+          isVideo: false,
+        }}
+        handle="studio"
+        postLabel="Photo"
+        comment={null}
+        reply={null}
+      />,
     );
-    const open = screen.getByTestId('builder-preview-player-open');
-    expect(open).toHaveAttribute('href', 'https://www.instagram.com/reel/abc/');
-    expect(open).toHaveAttribute('rel', 'noopener noreferrer');
+    await screen.findByTestId('builder-preview-picture');
+    expect(screen.queryByTestId('builder-preview-player')).not.toBeInTheDocument();
   });
 
   const picked = (kind: 'reel' | 'carousel' | 'photo') => ({
@@ -69,7 +103,7 @@ describe('PostScreen', () => {
   const mediaBox = (picture: HTMLElement) =>
     picture.closest('[data-slot="preview-media"]');
 
-  it('frames a reel full height (9:16) and names its kind', async () => {
+  it('frames a reel square, fit and centred, and names its kind', async () => {
     renderWithProviders(
       <PostScreen
         picture="https://cdn.example/p.jpg"
@@ -80,12 +114,14 @@ describe('PostScreen', () => {
         reply={null}
       />,
     );
-    const box = mediaBox(await screen.findByTestId('builder-preview-picture'));
-    expect(box).toHaveClass('aspect-[9/16]');
+    const picture = await screen.findByTestId('builder-preview-picture');
+    expect(picture).toHaveClass('object-contain');
+    const box = mediaBox(picture);
+    expect(box).toHaveClass('aspect-square');
     expect(box?.querySelector('[data-kind="reel"]')).not.toBeNull();
   });
 
-  it('frames a carousel portrait (4:5) and shows its page dots', async () => {
+  it('frames a carousel square and shows its page dots', async () => {
     renderWithProviders(
       <PostScreen
         picture="https://cdn.example/p.jpg"
@@ -97,12 +133,12 @@ describe('PostScreen', () => {
       />,
     );
     const box = mediaBox(await screen.findByTestId('builder-preview-picture'));
-    expect(box).toHaveClass('aspect-[4/5]');
+    expect(box).toHaveClass('aspect-square');
     expect(box?.querySelector('[data-kind="carousel"]')).not.toBeNull();
     expect(screen.getByTestId('builder-preview-carousel-dots')).toBeInTheDocument();
   });
 
-  it('frames a photo portrait (4:5), with no kind badge or dots', async () => {
+  it('frames a photo square, with no kind badge or dots', async () => {
     renderWithProviders(
       <PostScreen
         picture="https://cdn.example/p.jpg"
@@ -114,7 +150,7 @@ describe('PostScreen', () => {
       />,
     );
     const box = mediaBox(await screen.findByTestId('builder-preview-picture'));
-    expect(box).toHaveClass('aspect-[4/5]');
+    expect(box).toHaveClass('aspect-square');
     expect(box?.querySelector('[data-kind]')).toBeNull();
     expect(screen.queryByTestId('builder-preview-carousel-dots')).not.toBeInTheDocument();
   });

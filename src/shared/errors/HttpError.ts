@@ -56,6 +56,18 @@ export function apiErrorReasonOf(error: unknown): string | undefined {
 }
 
 /**
+ * Whether a write was refused as stale (`409 record_changed`): someone saved the record after
+ * the version the write was built on (its `expected_updated_at`), so nothing was overwritten.
+ */
+export function isRecordChanged(error: unknown): boolean {
+  return (
+    isHttpError(error) &&
+    error.status === 409 &&
+    apiErrorReasonOf(error) === 'record_changed'
+  );
+}
+
+/**
  * Check if an error is a 401 (e.g. for skipping retry or triggering refresh).
  */
 export function isUnauthorized(error: unknown): boolean {

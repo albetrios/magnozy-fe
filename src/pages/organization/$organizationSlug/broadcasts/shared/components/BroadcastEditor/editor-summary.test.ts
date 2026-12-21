@@ -2,7 +2,7 @@ import type { TFunction } from 'i18next';
 import { describe, expect, it } from 'vitest';
 
 import { blankValues } from '../../broadcast-editor-model.ts';
-import { notesOf, peopleOf, toLine, whenLine } from './editor-summary.ts';
+import { notesOf, outsideOf, peopleOf, toLine, whenLine } from './editor-summary.ts';
 
 const t = ((key: string, options?: Record<string, unknown>) =>
   `${key}${options ? JSON.stringify(options) : ''}`) as unknown as TFunction;
@@ -24,6 +24,12 @@ describe('editor-summary', () => {
     expect(peopleOf(t, undefined, format)).toBe('editor.summary.peopleUnknown');
   });
 
+  it('names a saved audience as itself, not the whole audience (#66)', () => {
+    expect(toLine(t, { ...blankValues(), audience: 'saved' }, [], '4 people')).toBe(
+      'editor.summary.toSaved{"people":"4 people"}',
+    );
+  });
+
   it('says when', () => {
     expect(whenLine(t, blankValues(), format)).toBe('editor.summary.whenNow');
     expect(whenLine(t, { ...blankValues(), timing: 'scheduled' }, format)).toBe(
@@ -36,5 +42,12 @@ describe('editor-summary', () => {
     expect(notes[0]).toContain('editor.summary.outside');
     expect(notes[1]).toBe('editor.summary.recent');
     expect(notes[2]).toContain('editor.summary.inAutomation{');
+  });
+
+  it('counts who is outside the 24-hour window, and nobody while it is unknown', () => {
+    expect(outsideOf(count)).toBe(3);
+    expect(outsideOf({ ...count, can_receive_now: 12 })).toBe(0);
+    expect(outsideOf({ ...count, can_receive_now: null })).toBe(0);
+    expect(outsideOf(undefined)).toBe(0);
   });
 });

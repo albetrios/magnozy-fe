@@ -9,21 +9,26 @@ import {
 } from '@/lib/routes/index.ts';
 import { parseOrganizationSlugParam } from '@/lib/routes/params.ts';
 import { getAccessToken, organizationClaimOf } from '@/shared/auth/token.ts';
+import { AppError } from '@/shared/errors/AppError.ts';
+import { FRONTEND_ERROR_CODES } from '@/shared/errors/frontend-error-codes.ts';
 import { isHttpError, isOrganizationMfaRequired } from '@/shared/errors/HttpError.ts';
 import { useOnboardingStore } from '@/shared/store/useOnboardingStore/index.ts';
-import { useOrganizationStore } from '@/shared/store/useOrganizationStore/index.ts';
+import {
+  toOrganizationStatus,
+  useOrganizationStore,
+} from '@/shared/store/useOrganizationStore/index.ts';
 import { mergeDeploymentFlags } from '@/shared/tenancy/deployment-mode.ts';
 import {
   type MeContext,
   meContextQueryKey,
   needsOnboarding,
 } from '@/shared/tenancy/me-context.ts';
-import { invalidateMyOrganizationSummaries } from '@/shared/tenancy/my-organization-summaries.ts';
 import type { Organization } from '@/shared/tenancy/my-organizations.ts';
 import { syncOrganizationFromRoute } from '@/shared/tenancy/organization-context.ts';
 import {
   ensurePermissionsFor,
   findMembershipBySlug,
+  isMembershipPaused,
 } from '@/shared/tenancy/organization-membership.ts';
 import type { RootTarget } from '@/shared/tenancy/organization-resolver.ts';
 import {
@@ -66,8 +71,10 @@ function throwWorkspaceRedirect(target: RootTarget, redirectFrom?: string): neve
 /**
  * Validate the `$organizationSlug` param, confirm membership, and sync the
  * derived store from the URL. Unknown organization or non-member → 404
- * (existence is never leaked to non-members). The human-readable slug resolves
- * to the canonical org here; everything downstream keys off the immutable id.
+ * (existence is never leaked to non-members); a refused switch into a team the
+ * person's own list marks paused → the `ORGANIZATION_PAUSED` error the shell
+ * renders as its paused page. The human-readable slug resolves to the canonical
+ * org here; everything downstream keys off the immutable id.
  */
 export async function requireOrganizationContext(
   rawOrganizationSlug: string,
@@ -90,14 +97,35 @@ export async function requireOrganizationContext(
   // store keeps naming the organization the token carries; a refused switch never
   // moves it at all.
   if (needsSwitch(organization.id)) {
-    await switchOrNotFound(organization.id);
+    await switchOrNotFound(organization);
     // A newer switch (a later navigation, the switcher) superseded this one, so
     // the token is not this organization's: never let the store say it is.
     if (!tokenCarries(organization.id)) throw notFound();
   }
-  syncOrganizationFromRoute(organization.id, organization.slug, organization.status);
+  syncOrganizationFromRoute(
+    organization.id,
+    organization.slug,
+    currentStatusOf(organization),
+  );
   await ensurePermissionsFor(organization.id);
   return organization;
+}
+
+/**
+ * The URL organization's status from me/context when it names that organization — the switch
+ * just answered it, or it is already the token's — and from the cached list only otherwise.
+ *
+ * @remarks
+ * The list is served from cache for the whole session (`staleTime: 'static'`), so a team paused
+ * since it was fetched still reads active there. Written over the status the switch had just
+ * stored, it let a paused team's Owner past the status guard and onto the no-access page (#77).
+ */
+function currentStatusOf(organization: Organization): Organization['status'] {
+  const active =
+    queryClient.getQueryData<MeContext>(meContextQueryKey)?.activeOrganization;
+  return active?.id === organization.id
+    ? toOrganizationStatus(active.status)
+    : organization.status;
 }
 
 /**
@@ -124,34 +152,52 @@ function tokenCarries(organizationId: string): boolean {
 
 /**
  * Switch to the URL's organization, answering a membership refusal with the
- * same 404 a non-member slug gets.
+ * same 404 a non-member slug gets — or, for a team the person's own list marks
+ * paused, with the paused page.
  *
  * The slug resolved from a CACHED membership list, so a membership revoked
  * since that list was fetched still passes it — and magnozy-be then refuses the
  * switch with a 403. Re-thrown as-is, that 403 rendered an error page naming an
  * organization the user no longer belongs to, and the stale list kept offering it in
- * the switcher. Instead: drop the stale list and 404. The store stays on the
- * organization the token still carries — the guard writes it only once a switch
- * lands. A 403 with reason `mfa_required` is not a refusal of membership and
+ * the switcher. Instead: fetch the list afresh (it replaces the stale one) and
+ * 404. The store stays on the organization the token still carries — the guard
+ * writes it only once a switch lands. A 403 with reason `mfa_required` is not a refusal of membership and
  * keeps propagating, as does any other failure: the route's error boundary
  * answers it with the set-up-2FA screen (Round 2 #28).
+ *
+ * magnozy-be refuses a member's switch into a paused team (SUSPENDED, or
+ * ARCHIVED, which it closes alike) with the same reason-less 403 — the
+ * membership is real, the team is closed. When the fresh list marks the team
+ * paused (`toOrganizationStatus`), the refusal is the `ORGANIZATION_PAUSED`
+ * error, which the organization shell renders as the paused page (#77). The
+ * cached list cannot decide it: a team paused since it was fetched still reads
+ * active there.
  */
-async function switchOrNotFound(organizationId: string): Promise<void> {
+async function switchOrNotFound(organization: Organization): Promise<void> {
   try {
-    await switchToOrganization(organizationId);
+    await switchToOrganization(organization.id);
   } catch (error) {
     const membershipRefused =
       isHttpError(error) && error.status === 403 && !isOrganizationMfaRequired(error);
     if (!membershipRefused) throw error;
-    invalidateMyOrganizationSummaries();
+    if (await isMembershipPaused(organization.id)) {
+      throw new AppError(
+        'Workspace paused',
+        403,
+        FRONTEND_ERROR_CODES.ORGANIZATION_PAUSED,
+      );
+    }
     throw notFound();
   }
 }
 
 /**
  * Block suspended / lapsed organizations. Runs on every org-scoped child
- * EXCEPT `suspended/` itself (the blocked state must render without
- * redirect-looping). Mock-mode organizations are always active.
+ * EXCEPT `paused/` itself (the blocked state must render without
+ * redirect-looping), and BEFORE the leaf's permission gateway — a paused team's
+ * Owner keeps only `organization:read`/`update`, so a permission check first
+ * would answer them with the no-access page. Mock-mode organizations are always
+ * active.
  */
 export function requireActiveOrganization(organizationSlug: string): void {
   const store = useOrganizationStore.getState();
@@ -168,10 +214,11 @@ export function requireActiveOrganization(organizationSlug: string): void {
 }
 
 /**
- * The mirror of {@link requireActiveOrganization}, and the ONLY guard on
- * `suspended/`: send an organization that is not suspended back to its home.
+ * The mirror of {@link requireActiveOrganization}, and the ONLY status guard on
+ * `paused/` (formerly `suspended/`): send an organization that is not suspended
+ * back to its home.
  *
- * `suspended/` sits outside `requireOrgStatus` so a blocked organization can
+ * `paused/` sits outside `requireOrgStatus` so a blocked organization can
  * render its blocked state without redirect-looping. That left the route with
  * no status guard in EITHER direction, so typing the URL told the owner of a
  * demonstrably active organization that it was suspended — while every room
@@ -180,7 +227,7 @@ export function requireActiveOrganization(organizationSlug: string): void {
  *
  * The two guards partition the status space, so no organization can satisfy
  * both and the pair cannot loop: active goes to the org home (whose rooms and
- * empty state `requireOrgStatus` passes), anything else goes to `suspended`
+ * empty state `requireOrgStatus` passes), anything else goes to `paused`
  * (where this passes it). The unknown-status default matches its twin —
  * `active` — so a status that never resolved lands on the home rather than on
  * a blocked screen it cannot justify.

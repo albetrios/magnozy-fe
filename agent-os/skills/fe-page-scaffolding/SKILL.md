@@ -207,16 +207,36 @@ const <name>Route = createRoute({
   path: '<name>',
   head: manifestHead(<name>Manifest), // document title from manifest.title
   staticData: { manifest: <name>Manifest }, // when the manifest sets `nav` (useAppNav reads it)
-  beforeLoad: async ({ location, params, preload }) => {
-    if (preload) return;
-    await requireAuth(location.href); // when route is protected
-    await gatewayFromManifest(<name>Manifest)(toGateContext(location, params));
-  },
+  beforeLoad, // one of the two below, by where the route sits
   component: <Name>Page,
   errorComponent: RouteErrorBoundary,
 });
 
 // ...add to routeTree.addChildren([...])
+```
+
+Under `organizationShellRoute` — the shell already ran `requireAuth`. The status guard runs
+**first**, so a paused team lands on its paused page before the gateway asks for a permission its
+Owner no longer holds; `routeTree.test.tsx` fails an organization route that asks a gateway with
+no `requireOrgStatus` before it, on the route or an ancestor:
+
+```tsx
+beforeLoad: async ({ location, params, preload }) => {
+  if (preload) return;
+  requireOrgStatus({ params });
+  await gatewayFromManifest(<name>Manifest)(toGateContext(location, params));
+},
+```
+
+Outside the shell (`rootRoute` / `authShellRoute`), when the route is protected — **no**
+`requireOrgStatus`: there is no `organizationSlug`, and it would throw `notFound()`:
+
+```tsx
+beforeLoad: async ({ location, params, preload }) => {
+  if (preload) return;
+  await requireAuth(location.href);
+  await gatewayFromManifest(<name>Manifest)(toGateContext(location, params));
+},
 ```
 
 ### 5. Sub-units (components, forms, hooks)

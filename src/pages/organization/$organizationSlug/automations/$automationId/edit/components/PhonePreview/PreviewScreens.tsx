@@ -22,10 +22,11 @@ import {
 import type { PickableMedia } from '../../../../shared/account-media.ts';
 import {
   MediaKindBadge,
-  postAspectClass,
+  PostFrame,
   type PostMediaKind,
   postMediaKindOf,
-  PostPlayer,
+  PostPlayToggle,
+  usePostPlayback,
 } from '../../../../shared/components/PostMedia/index.ts';
 import { BUILDER_KEYS as KEYS, BUILDER_NS } from '../../edit.constants.ts';
 import type { BuilderStep } from '../../edit.rail.ts';
@@ -61,7 +62,7 @@ function Avatar({ name, className }: { name: string; className?: string }) {
 export interface PostScreenProps {
   /** The picked post's picture, when one is picked and loaded; the gradient otherwise. */
   picture?: string | null;
-  /** The picked post: its play button plays it (or shows it large) in a popover. */
+  /** The picked post: a reel or video plays inline in the phone on a tap. */
   media?: PickableMedia | null;
   handle: string;
   postLabel: string;
@@ -70,22 +71,6 @@ export interface PostScreenProps {
   reply: string | null;
   /** The section the phone marks (where → the media, keywords → the comment, public reply). */
   focus?: BuilderStep | null;
-}
-
-/** The play button over the picked post, once its picture shows (plays it in a popover). */
-function PostPlayerSlot({
-  picture,
-  media,
-}: {
-  picture: string | null;
-  media: PickableMedia | null | undefined;
-}) {
-  if (!(picture && media)) return null;
-  return (
-    <span className="absolute inset-0 flex items-center justify-center">
-      <PostPlayer media={media} size="lg" testId="builder-preview-player" />
-    </span>
-  );
 }
 
 /** A carousel's page dots under its media (the first page on show), as Instagram draws them. */
@@ -104,8 +89,10 @@ function CarouselDots() {
 }
 
 /**
- * The post's media in the shape Instagram gives its kind (`postAspectClass`, as the picker and
- * the list draw it), its kind badge, the "where" mark and Play.
+ * The post's media in a square (`PostFrame`, as the list and the picker draw it): a reel or
+ * photo fit and centred whole, so the screen keeps room for the comment and reply. Its kind
+ * badge, the "where" mark, and — for a reel or video — Play: a tap anywhere on the media plays
+ * it right in the phone (muted, looping) and pauses it again; no popup opens.
  */
 function PostMediaBox({
   picture,
@@ -119,41 +106,49 @@ function PostMediaBox({
   focus: BuilderStep | null;
 }) {
   const { t } = useTranslation(BUILDER_NS);
-  // Before a post is picked and loaded, the placeholder stays square, as in the prototype.
-  const shape = picture && media ? postAspectClass(media) : 'aspect-square';
+  const playback = usePostPlayback(picture && media ? media : null);
+  const frameMedia = media ?? (picture ? { picture, videoUrl: null } : null);
   return (
-    <div
-      data-slot="preview-media"
-      className={cn(
-        'from-mark-messenger to-count-unread relative flex items-center justify-center overflow-hidden bg-linear-to-br p-1',
-        shape,
-      )}
-    >
+    <div data-slot="preview-media" className="relative aspect-square overflow-hidden">
       {picture ? (
-        <img
-          src={picture}
-          alt=""
-          referrerPolicy="no-referrer"
-          data-testid="builder-preview-picture"
-          className="absolute inset-0 size-full object-cover"
+        <PostFrame
+          media={frameMedia}
+          playing={playback.playing}
+          onVideoError={playback.onVideoError}
+          eager
+          pictureTestId="builder-preview-picture"
+          videoTestId="builder-preview-video"
+          className="absolute inset-0 size-full"
         />
-      ) : null}
+      ) : (
+        // Before a post is picked and loaded: the prototype's gradient placeholder.
+        <span
+          aria-hidden
+          className="from-mark-messenger to-count-unread absolute inset-0 bg-linear-to-br"
+        />
+      )}
       {picture && kind && kind !== 'photo' ? (
-        <MediaKindBadge kind={kind} className="absolute end-2 top-2 z-[1]" />
+        <MediaKindBadge kind={kind} className="absolute end-2 top-2 z-20" />
       ) : null}
       {/* The dashed frame marks the media only while "Someone comments on" is in view (H:827). */}
       <span
         data-part="where"
         data-current={focus === 'where' || undefined}
         className={cn(
-          'text-background flex size-full items-center justify-center rounded-sm border border-dashed border-transparent font-mono text-[0.75rem]',
-          'relative',
+          'text-background pointer-events-none absolute inset-0 z-[1] flex items-center justify-center rounded-sm border border-dashed border-transparent font-mono text-[0.75rem]',
           focus === 'where' && 'border-background/80 bg-background/8',
         )}
       >
         {picture ? null : t(KEYS.preview.yourPost)}
       </span>
-      <PostPlayerSlot picture={picture} media={media} />
+      {playback.canPlay ? (
+        <PostPlayToggle
+          variant="cover"
+          playing={playback.playing}
+          onToggle={playback.toggle}
+          testId="builder-preview-player"
+        />
+      ) : null}
     </div>
   );
 }
@@ -173,7 +168,7 @@ export function PostScreen({
   const kind = media ? postMediaKindOf(media) : null;
   return (
     <div className="-mx-3 flex flex-col text-[0.8125rem]">
-      <div className="flex items-center gap-2 px-3 py-2">
+      <div className="flex items-center gap-2 px-3 py-1">
         <Avatar name={handle} className="ring-mark-instagram ring-2 ring-offset-1" />
         <div className="min-w-0 flex-1 leading-tight">
           <p className="truncate font-semibold">{handle}</p>
@@ -182,19 +177,19 @@ export function PostScreen({
         <MoreHorizontal aria-hidden className="size-4.5" />
       </div>
       <PostMediaBox picture={picture} media={media} kind={kind} focus={focus} />
-      <div className="relative flex items-center gap-3.5 px-3 py-2" aria-hidden>
+      <div className="relative flex items-center gap-3.5 px-3 py-1.5" aria-hidden>
         <Heart className="size-5" />
         <MessageCircle className="size-5 -scale-x-100" />
         <Send className="size-5" />
         {picture && kind === 'carousel' ? <CarouselDots /> : null}
         <Bookmark className="ms-auto size-5" />
       </div>
-      <div className="flex flex-col px-3 pb-3 text-[0.78125rem]">
+      <div className="flex flex-col px-3 pb-2 text-[0.78125rem]">
         <p className="font-semibold">{t(KEYS.preview.likes)}</p>
-        <p className="mt-0.5 leading-snug">
+        <p className="mt-0.5 truncate leading-snug">
           <b>{handle}</b> {t(KEYS.preview.caption)}
         </p>
-        <p className="text-muted-foreground mt-1.5 text-[0.75rem]">
+        <p className="text-muted-foreground mt-1 text-[0.75rem]">
           {t(KEYS.preview.viewComments)}
         </p>
         {comment ? (
@@ -203,7 +198,7 @@ export function PostScreen({
             data-part="keywords"
             data-current={focus === 'keywords' || undefined}
             className={cn(
-              'relative mt-2 flex gap-2',
+              'relative mt-1.5 flex gap-2',
               focus === 'keywords' && PREVIEW_FOCUS_MARK,
             )}
           >
@@ -230,7 +225,7 @@ export function PostScreen({
         {comment && reply ? (
           <div
             className={cn(
-              'relative ms-8.5 mt-2 flex gap-2',
+              'relative ms-8.5 mt-1.5 flex gap-2',
               focus === 'publicReply' && PREVIEW_FOCUS_MARK,
             )}
             data-part="publicReply"
@@ -250,7 +245,7 @@ export function PostScreen({
           </div>
         ) : null}
       </div>
-      <div className="flex items-center gap-2 border-t px-3 pt-2 pb-1">
+      <div className="flex items-center gap-2 border-t px-3 pt-1.5 pb-1">
         <Avatar name={handle} className="size-6.5" />
         <span className="text-muted-foreground flex-1">{t(KEYS.preview.addComment)}</span>
       </div>

@@ -202,6 +202,7 @@ export const AUTH_KEYS = {
     noMatchTitle: 'organizationPicker.noMatchTitle',
     noMatchBody: 'organizationPicker.noMatchBody',
     liveAutomations: 'organizationPicker.liveAutomations',
+    paused: 'organizationPicker.paused',
     opened: 'organizationPicker.opened',
     create: 'organizationPicker.create',
     invitedHeading: 'organizationPicker.invitedHeading',

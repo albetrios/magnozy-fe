@@ -1,18 +1,13 @@
 import { fireEvent, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { useState } from 'react';
+import { describe, expect, it, vi } from 'vitest';
 
 import { renderWithProviders } from '@/tests/utils/renderWithProviders.tsx';
 
 import type { PickableMedia } from '../../../../shared/account-media.ts';
 import { MediaDetails } from './MediaDetails.tsx';
 import { MediaTile } from './MediaTile.tsx';
-
-const hover = vi.hoisted(() => ({ current: false }));
-
-vi.mock('@/shared/hooks/useCanHover/index.ts', () => ({
-  useCanHover: () => hover.current,
-}));
 
 function mediaFixture(overrides: Partial<PickableMedia> = {}): PickableMedia {
   return {
@@ -30,12 +25,8 @@ function mediaFixture(overrides: Partial<PickableMedia> = {}): PickableMedia {
   };
 }
 
-beforeEach(() => {
-  hover.current = false;
-});
-
 describe('MediaTile', () => {
-  it('shapes a reel tall and a photo 4:5, and shows the post date', async () => {
+  it('draws a reel and a photo in the same square, fit and centred, with the post date', async () => {
     renderWithProviders(
       <>
         <MediaTile
@@ -56,8 +47,12 @@ describe('MediaTile', () => {
         />
       </>,
     );
-    expect(await screen.findByTestId('reel')).toHaveClass('aspect-[9/16]');
-    expect(screen.getByTestId('photo')).toHaveClass('aspect-[4/5]');
+    for (const id of ['reel', 'photo']) {
+      const tile = await screen.findByTestId(id);
+      expect(tile).toHaveClass('size-28');
+      expect(tile.querySelector('[data-slot="post-frame"]')).toHaveClass('aspect-square');
+      expect(tile.querySelector('img')).toHaveClass('object-contain');
+    }
     expect(screen.getByTestId('reel-date')).toHaveAttribute(
       'dateTime',
       '2026-10-03T10:00:00Z',
@@ -65,22 +60,105 @@ describe('MediaTile', () => {
     expect(screen.getByTestId('reel-date')).toHaveTextContent(/3/);
   });
 
-  it('keeps the hover card shut while the list scrolls', async () => {
-    hover.current = true;
+  it('plays nothing and opens nothing when the pointer rests on a tile', async () => {
     renderWithProviders(
       <MediaTile
-        media={mediaFixture()}
+        media={mediaFixture({ videoUrl: 'https://cdn.example.test/reel.mp4' })}
         label="Reel 1"
         name="post"
         picked={false}
         onPick={vi.fn()}
         testId="tile"
-        scrolling
       />,
     );
-    fireEvent.pointerEnter(await screen.findByTestId('tile'), { pointerType: 'mouse' });
+    const tile = await screen.findByTestId('tile');
+    fireEvent.pointerEnter(tile, { pointerType: 'mouse' });
+    fireEvent.mouseEnter(tile);
     await new Promise((resolve) => setTimeout(resolve, 400));
+    expect(document.querySelector('video')).toBeNull();
     expect(screen.queryByTestId('builder-media-details')).not.toBeInTheDocument();
+    expect(tile.querySelector('img')).toBeInTheDocument();
+  });
+
+  it('plays a reel inline in its square only from its Play button, and pauses it', async () => {
+    const user = userEvent.setup();
+    const onPick = vi.fn();
+    renderWithProviders(
+      <MediaTile
+        media={mediaFixture({ videoUrl: 'https://cdn.example.test/reel.mp4' })}
+        label="Reel 1"
+        name="post"
+        picked={false}
+        onPick={onPick}
+        testId="tile"
+      />,
+    );
+    const play = await screen.findByRole('button', { name: 'Play Reel 1' });
+    await user.click(play);
+    const video = await screen.findByTestId('tile-video');
+    expect(video).toHaveAttribute('src', 'https://cdn.example.test/reel.mp4');
+    expect(video).toHaveProperty('muted', true);
+    expect(video.closest('[data-testid="tile"]')).not.toBeNull();
+    expect(onPick).not.toHaveBeenCalled();
+    await user.click(screen.getByRole('button', { name: 'Pause Reel 1' }));
+    expect(screen.queryByTestId('tile-video')).not.toBeInTheDocument();
+  });
+
+  it('stops a playing reel as soon as the list scrolls', async () => {
+    const user = userEvent.setup();
+    function Harness() {
+      const [scrolling, setScrolling] = useState(false);
+      return (
+        <>
+          <button type="button" onClick={() => setScrolling((on) => !on)}>
+            scroll
+          </button>
+          <MediaTile
+            media={mediaFixture({ videoUrl: 'https://cdn.example.test/reel.mp4' })}
+            label="Reel 1"
+            name="post"
+            picked={false}
+            onPick={vi.fn()}
+            testId="tile"
+            scrolling={scrolling}
+          />
+        </>
+      );
+    }
+    renderWithProviders(<Harness />);
+    await user.click(await screen.findByRole('button', { name: 'Play Reel 1' }));
+    expect(await screen.findByTestId('tile-video')).toBeInTheDocument();
+    await user.click(screen.getByRole('button', { name: 'scroll' }));
+    expect(screen.queryByTestId('tile-video')).not.toBeInTheDocument();
+    // Once the scroll settles the still stays: nothing restarts by itself.
+    await user.click(screen.getByRole('button', { name: 'scroll' }));
+    expect(screen.queryByTestId('tile-video')).not.toBeInTheDocument();
+  });
+
+  it('offers no Play for a photo or a reel without a video file', async () => {
+    renderWithProviders(
+      <>
+        <MediaTile
+          media={mediaFixture({ kind: 'photo', isVideo: false })}
+          label="Post 1"
+          name="post"
+          picked={false}
+          onPick={vi.fn()}
+          testId="photo"
+        />
+        <MediaTile
+          media={mediaFixture({ id: 'media_2' })}
+          label="Reel 1"
+          name="post"
+          picked={false}
+          onPick={vi.fn()}
+          testId="reel"
+        />
+      </>,
+    );
+    await screen.findByTestId('photo');
+    expect(screen.queryByTestId('photo-play')).not.toBeInTheDocument();
+    expect(screen.queryByTestId('reel-play')).not.toBeInTheDocument();
   });
 
   it('marks the picked post with its border only — no tick', async () => {
@@ -126,7 +204,7 @@ describe('MediaTile', () => {
     );
   });
 
-  it('opens the full post from the (i) button on a touch screen', async () => {
+  it('opens the full post from the (i) button', async () => {
     const user = userEvent.setup();
     const onPick = vi.fn();
     renderWithProviders(
@@ -153,8 +231,7 @@ describe('MediaTile', () => {
     );
   });
 
-  it('opens the full post on keyboard focus where the pointer can hover', async () => {
-    hover.current = true;
+  it('picks the post from its radio, with the (i) button reachable by keyboard', async () => {
     const onPick = vi.fn();
     renderWithProviders(
       <MediaTile
@@ -169,9 +246,7 @@ describe('MediaTile', () => {
     const radio = await screen.findByRole('radio', { name: 'Post 1' });
     fireEvent.click(radio);
     expect(onPick).toHaveBeenCalled();
-    fireEvent.focus(radio);
-    fireEvent.blur(radio);
-    expect(screen.queryByTestId('tile-info')).not.toBeInTheDocument();
+    expect(screen.getByTestId('tile-info')).toHaveAccessibleName();
   });
 
   it('falls back to the kind’s icon when the picture fails to load', async () => {

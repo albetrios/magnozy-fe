@@ -4,7 +4,11 @@ import type { FieldPath, UseFormSetError } from 'react-hook-form';
 import { useTranslation } from 'react-i18next';
 
 import { mapApiError, notifyError } from '@/shared/errors/errorHandler.ts';
-import { apiErrorReasonOf, isHttpError } from '@/shared/errors/HttpError.ts';
+import {
+  apiErrorReasonOf,
+  isHttpError,
+  isRecordChanged,
+} from '@/shared/errors/HttpError.ts';
 import { mapValidationErrors } from '@/shared/errors/map-validation-errors.ts';
 import { notify } from '@/shared/notify/index.ts';
 import { useAuthStore } from '@/shared/store/useAuthStore/index.ts';
@@ -19,15 +23,6 @@ import type {
 } from '../../edit.contracts.ts';
 import { toWriteBody } from '../../edit.mapping.ts';
 import { type BuilderStep, railSteps } from '../../edit.rail.ts';
-
-/** Pure: whether a write failed because someone else saved first (`409 record_changed`). */
-export function isRecordChanged(error: unknown): boolean {
-  return (
-    isHttpError(error) &&
-    error.status === 409 &&
-    apiErrorReasonOf(error) === 'record_changed'
-  );
-}
 
 /**
  * Pure: whether a write got no HTTP answer at all — the connection dropped or the request timed

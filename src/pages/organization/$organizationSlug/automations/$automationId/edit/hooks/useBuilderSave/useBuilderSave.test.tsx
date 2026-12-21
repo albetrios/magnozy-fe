@@ -13,7 +13,6 @@ import {
   conflictKindOf,
   gotNoAnswer,
   holdsUnansweredSave,
-  isRecordChanged,
   isStillInFlight,
   savedToastKey,
   showFieldErrors,
@@ -135,12 +134,6 @@ describe('useBuilderSave helpers', () => {
     expect(savedToastKey('draft')).toBe('toast.savedDraft');
     expect(savedToastKey('live')).toBe('toast.savedLive');
     expect(savedToastKey('paused')).toBe('toast.savedPaused');
-  });
-
-  it('spots a record_changed conflict, and only that reason', () => {
-    expect(isRecordChanged(refused('record_changed'))).toBe(true);
-    expect(isRecordChanged(refused('name_taken'))).toBe(false);
-    expect(isRecordChanged(new Error('x'))).toBe(false);
   });
 
   it('tells a write with no answer (status 0) from one the server answered', () => {

@@ -1,30 +1,25 @@
-import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
 import { cn } from '@/lib/utils.ts';
-import {
-  HoverCard,
-  HoverCardContent,
-  HoverCardTrigger,
-} from '@/shared/components/ui/hover-card.tsx';
 import {
   Popover,
   PopoverContent,
   PopoverTrigger,
 } from '@/shared/components/ui/popover.tsx';
-import { useCanHover } from '@/shared/hooks/useCanHover/index.ts';
 import { useLocaleFormat } from '@/shared/hooks/useLocaleFormat/index.ts';
 import { Info } from '@/shared/icons/index.ts';
 
 import type { PickableMedia } from '../../../../shared/account-media.ts';
 import {
   MediaKindBadge,
-  postAspectClass,
+  PostFrame,
   postMediaKindOf,
+  PostPlayToggle,
+  usePostPlayback,
 } from '../../../../shared/components/PostMedia/index.ts';
 import { BUILDER_KEYS as KEYS, BUILDER_NS } from '../../edit.constants.ts';
 import { MediaDetails } from './MediaDetails.tsx';
-import { MediaPicture } from './MediaPicture.tsx';
+import { MediaPictureFallback } from './MediaPicture.tsx';
 
 /** Props for {@link MediaTile}. */
 export interface MediaTileProps {
@@ -35,15 +30,16 @@ export interface MediaTileProps {
   picked: boolean;
   onPick: () => void;
   testId: string;
-  /** The list is scrolling: hold the hover card back (and close an open one). */
+  /** The list is scrolling: a playing preview stops, and none starts. */
   scrolling?: boolean;
 }
 
 /**
- * One post, reel or story in the picker: its real picture in the post's own shape (a reel
- * tall, a photo 4:5), its kind and its date, ringed when picked. Resting the
- * pointer on it (not scrolling past) or keyboard focus opens the full post (picture, caption,
- * counts, "View on Instagram"); on a touch screen the (i) button does.
+ * One post, reel or story in the picker: a fixed square with its still picture fit and centred
+ * (a reel whole between side bars, as the list draws it), its kind and its date, ringed when
+ * picked. Nothing plays or pops up on hover, so scrolling the grid stays calm: a reel's small
+ * Play button plays it inline in the same square (stopped by any scroll), and the (i) button
+ * opens the full post (picture, caption, counts, "View on Instagram").
  */
 export function MediaTile({
   media,
@@ -56,29 +52,8 @@ export function MediaTile({
 }: MediaTileProps) {
   const { t } = useTranslation(BUILDER_NS);
   const { formatDate } = useLocaleFormat();
-  const canHover = useCanHover();
-  const [focused, setFocused] = useState(false);
-  const [hovered, setHovered] = useState(false);
+  const playback = usePostPlayback(media, { hold: scrolling });
   const inputId = `${name}-${media.id}`;
-  const tile = (
-    <label
-      data-testid={testId}
-      htmlFor={inputId}
-      className={cn(
-        '[:focus-visible+&]:outline-ring [:focus-visible+&]:outline-2 [:focus-visible+&]:outline-offset-2',
-        'relative block h-28 cursor-pointer overflow-hidden rounded-md',
-        postAspectClass(media),
-        picked && 'ring-primary ring-offset-card ring-2 ring-offset-2',
-      )}
-    >
-      {/* Absolute badges first: the picture is not positioned, so they still paint over it. */}
-      <MediaKindBadge
-        kind={postMediaKindOf(media)}
-        className="absolute start-1 bottom-1 z-[1]"
-      />
-      <MediaPicture media={media} className="size-full" />
-    </label>
-  );
   return (
     <div className="flex flex-col gap-1">
       <div className="relative">
@@ -90,40 +65,55 @@ export function MediaTile({
           checked={picked}
           aria-label={label}
           onChange={onPick}
-          onFocus={(event) => setFocused(event.currentTarget.matches(':focus-visible'))}
-          onBlur={() => setFocused(false)}
-          className="sr-only"
+          className="peer sr-only"
         />
-        {canHover ? (
-          <HoverCard
-            open={(hovered && !scrolling) || focused}
-            onOpenChange={(open) => setHovered(open && !scrolling)}
-            openDelay={250}
-            closeDelay={100}
+        <label
+          data-testid={testId}
+          htmlFor={inputId}
+          className={cn(
+            'peer-focus-visible:outline-ring peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2',
+            'block size-28 cursor-pointer overflow-hidden rounded-md',
+            picked && 'ring-primary ring-offset-card ring-2 ring-offset-2',
+          )}
+        >
+          {/* A fixed square for every kind: the grid never reflows as a reel plays. */}
+          <PostFrame
+            media={media}
+            playing={playback.playing}
+            onVideoError={playback.onVideoError}
+            videoTestId={`${testId}-video`}
+            fallback={<MediaPictureFallback media={media} className="size-full" />}
+            className="size-full"
           >
-            <HoverCardTrigger asChild>{tile}</HoverCardTrigger>
-            <HoverCardContent side="top" className="w-auto p-3">
-              <MediaDetails media={media} label={label} />
-            </HoverCardContent>
-          </HoverCard>
-        ) : (
-          <>
-            {tile}
-            <Popover>
-              <PopoverTrigger
-                aria-label={t(KEYS.picker.details, { label })}
-                data-testid={`${testId}-info`}
-                data-slot="pill"
-                className="bg-background/90 text-foreground border-border absolute end-1 bottom-1 flex size-6 items-center justify-center rounded-full border"
-              >
-                <Info aria-hidden className="size-3.5" />
-              </PopoverTrigger>
-              <PopoverContent side="top" className="w-auto p-3">
-                <MediaDetails media={media} label={label} />
-              </PopoverContent>
-            </Popover>
-          </>
-        )}
+            <MediaKindBadge
+              kind={postMediaKindOf(media)}
+              className="absolute start-1 bottom-1 z-[1]"
+            />
+          </PostFrame>
+        </label>
+        {playback.canPlay ? (
+          <PostPlayToggle
+            playing={playback.playing}
+            onToggle={playback.toggle}
+            name={label}
+            testId={`${testId}-play`}
+            className="absolute end-0.5 top-0.5"
+          />
+        ) : null}
+        <Popover>
+          <PopoverTrigger
+            aria-label={t(KEYS.picker.details, { label })}
+            title={t(KEYS.picker.details, { label })}
+            data-testid={`${testId}-info`}
+            data-slot="pill"
+            className="bg-background/90 text-foreground border-border focus-visible:outline-ring absolute end-1 bottom-1 flex size-6 items-center justify-center rounded-full border focus-visible:outline-2 focus-visible:outline-offset-1"
+          >
+            <Info aria-hidden className="size-3.5" />
+          </PopoverTrigger>
+          <PopoverContent side="top" className="w-auto p-3">
+            <MediaDetails media={media} label={label} />
+          </PopoverContent>
+        </Popover>
       </div>
       {media.publishedAt ? (
         <time

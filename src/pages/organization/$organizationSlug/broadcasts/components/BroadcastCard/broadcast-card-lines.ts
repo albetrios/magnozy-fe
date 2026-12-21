@@ -14,6 +14,27 @@ export interface CardFormat {
   ago: (iso: string) => string;
 }
 
+/**
+ * Whether the card says "To N people": only once the send has built its audience (D14).
+ * magnozy-be counts `matched` when the send starts (`started_at`), so a draft, a scheduled
+ * broadcast and one cancelled before it started would all read "To 0 people" — and
+ * `matched` grows while a sending or waiting send builds it, so a 0 there is not yet a count.
+ */
+export function showsAudienceCount(broadcast: Broadcast): boolean {
+  switch (broadcast.status) {
+    case 'draft':
+    case 'scheduled':
+      return false;
+    case 'cancelled':
+      return broadcast.started_at !== null;
+    case 'sending':
+    case 'waiting_for_chats':
+      return broadcast.numbers.matched > 0;
+    default:
+      return true;
+  }
+}
+
 /** "Whole audience", "Tagged a, b", "Segment {name}" … (broadcasts.md › Meta line). */
 export function audienceLine(
   t: TFunction,

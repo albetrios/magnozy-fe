@@ -5,7 +5,7 @@ import { useTranslation } from 'react-i18next';
 import { atHandle } from '@/shared/api/channel-accounts-contracts.ts';
 import { PlaceholderPrecededContext } from '@/shared/components/LazyOverlay/lazy-surface-context.ts';
 import { isNotFound } from '@/shared/errors/HttpError.ts';
-import { useChannelAccounts } from '@/shared/hooks/useChannelAccounts/index.ts';
+import { useChannelAccount } from '@/shared/hooks/useChannelAccounts/index.ts';
 import { CONTENT_FADE_IN_CLASS } from '@/shared/hooks/useShowAfter/index.ts';
 import { notify } from '@/shared/notify/index.ts';
 
@@ -31,7 +31,9 @@ function LoadedEditor({
   onClose: () => void;
   fadeIn: boolean;
 }) {
-  const account = useChannelAccounts();
+  // The broadcast's own account: the shell's pick is per device, and an edit link opened on
+  // another account must still name (and check the pause of) the one it sends from.
+  const owner = useChannelAccount(broadcast.channel_account_id);
   const [initial] = useState(() => valuesOf(broadcast));
   return (
     <BroadcastEditor
@@ -39,7 +41,7 @@ function LoadedEditor({
       original={broadcast}
       initial={initial}
       accountId={broadcast.channel_account_id}
-      handle={atHandle(account.current) ?? ''}
+      handle={atHandle(owner) ?? ''}
       onClose={onClose}
       bodyClassName={fadeIn ? CONTENT_FADE_IN_CLASS : undefined}
     />

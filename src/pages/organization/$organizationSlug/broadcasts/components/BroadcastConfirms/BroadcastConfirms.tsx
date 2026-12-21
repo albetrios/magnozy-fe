@@ -13,8 +13,20 @@ import type { Broadcast } from '../../shared/broadcasts-contracts.ts';
 const KEYS = BROADCASTS_KEYS.confirm;
 
 /**
+ * The cancel body: a sending broadcast, or one waiting for chats to open, may already have
+ * reached people, who keep it; a scheduled one never goes out (D15).
+ */
+function cancelBodyKey(
+  broadcast: Broadcast | null,
+): typeof KEYS.cancelSending | typeof KEYS.cancelScheduled {
+  const started =
+    broadcast?.status === 'sending' || broadcast?.status === 'waiting_for_chats';
+  return started ? KEYS.cancelSending : KEYS.cancelScheduled;
+}
+
+/**
  * The list's two confirms (broadcasts.md › Popups): "Cancel {name}?" — its
- * body for a sending or a scheduled broadcast — and "Delete this draft?".
+ * body for a sending (or waiting) or a scheduled broadcast — and "Delete this draft?".
  * Each stays open until its write lands (the shared confirm's busy state).
  */
 export function BroadcastConfirms({
@@ -43,9 +55,7 @@ export function BroadcastConfirms({
           if (!open) onCancellingChange(null);
         }}
         title={t(KEYS.cancelTitle, { name: cancelling?.name ?? '' })}
-        description={t(
-          cancelling?.status === 'sending' ? KEYS.cancelSending : KEYS.cancelScheduled,
-        )}
+        description={t(cancelBodyKey(cancelling))}
         cancelLabel={t(KEYS.keep)}
         confirmLabel={t(KEYS.cancelAction)}
         destructive

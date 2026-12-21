@@ -1,11 +1,12 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
-const { getMock, postMock } = vi.hoisted(() => ({
+const { getMock, postMock, patchMock } = vi.hoisted(() => ({
   getMock: vi.fn(),
   postMock: vi.fn(),
+  patchMock: vi.fn(),
 }));
 vi.mock('@/core/http/fetch-client.ts', () => ({
-  apiClient: { get: getMock, post: postMock },
+  apiClient: { get: getMock, post: postMock, patch: patchMock },
 }));
 const { uploadFileMock } = vi.hoisted(() => ({ uploadFileMock: vi.fn() }));
 vi.mock('@/shared/api/uploads-api.ts', () => ({ uploadFile: uploadFileMock }));
@@ -17,12 +18,14 @@ import {
   listContactTags,
   listSegments,
   segmentSelection,
+  updateBroadcast,
   uploadMessagePicture,
 } from './broadcasts-api.ts';
 
 beforeEach(() => {
   getMock.mockReset();
   postMock.mockReset();
+  patchMock.mockReset();
 });
 
 /** One wire recipient row; override what the case needs. */
@@ -77,6 +80,25 @@ describe('listBroadcastRecipients', () => {
     expect(rows.map((row) => row.id)).toEqual(['brr_1', 'brr_2']);
     expect(rows[0]?.conversation_id).toBe('igcv_1');
     expect(rows[1]?.contact_id).toBeNull();
+  });
+});
+
+describe('updateBroadcast', () => {
+  it('sends the updated_at it builds on as expected_updated_at', async () => {
+    const saved = broadcastFixture({ updated_at: '2026-12-02T09:00:00.000Z' });
+    patchMock.mockResolvedValue({ data: saved });
+
+    const result = await updateBroadcast(
+      'bc_1',
+      { name: 'Spring drop' },
+      '2026-12-01T10:00:00.000Z',
+    );
+
+    expect(patchMock).toHaveBeenCalledWith(
+      expect.stringContaining('/app/broadcasts/bc_1'),
+      { name: 'Spring drop', expected_updated_at: '2026-12-01T10:00:00.000Z' },
+    );
+    expect(result).toEqual(saved);
   });
 });
 
