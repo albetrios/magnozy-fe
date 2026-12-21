@@ -358,6 +358,8 @@ export function AudienceLayout() {
           onCreateProperty={() => setPropertyOpen(true)}
           segment={
             <SegmentMenu
+              // One menu per account: a rename or delete asked on the last one never carries over.
+              key={accountId}
               accountId={accountId}
               search={search}
               rules={rules}
@@ -441,6 +443,8 @@ export function AudienceLayout() {
       />
       <Outlet />
       <ManageTagsDialog
+        // One per account: a tag delete confirm opened on the last one never carries over.
+        key={accountId}
         open={tagsOpen}
         onOpenChange={setTagsOpen}
         accountId={accountId}
