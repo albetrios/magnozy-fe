@@ -57,3 +57,11 @@ export async function saveSignInWorkspace(
   });
   return signInWorkspaceOf(response.data);
 }
+
+/**
+ * Save the account's Light (`false`) or Dark (`true`) — `PATCH /users/me/settings`
+ * `{ is_dark_mode_enabled }`. System has no value here: it stays on the device.
+ */
+export async function saveDarkMode(enabled: boolean): Promise<void> {
+  await api.patch('/users/me/settings', { body: { is_dark_mode_enabled: enabled } });
+}

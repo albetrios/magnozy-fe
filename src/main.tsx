@@ -191,7 +191,7 @@ startConsentFollow();
 // The account's Light or Dark reaches this device when a signed-in session starts (#34): a
 // sign-in, or this load restoring one. Off the entry chunk — the follow reads a session that is
 // already up when it loads, so starting late misses nothing.
-import('@/shared/store/useThemeStore/account-theme-follow.ts')
+import('@/shared/store/useThemeStore/account-theme.ts')
   .then((m) => m.startAccountThemeFollow())
   .catch(() => undefined);
 

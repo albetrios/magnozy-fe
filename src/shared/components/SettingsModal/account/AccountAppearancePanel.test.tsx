@@ -4,7 +4,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { axe } from 'vitest-axe';
 
 import i18n from '@/lib/i18n/i18n.ts';
-import type * as AppearanceApiModule from '@/shared/components/SettingsModal/account/appearance/appearance-api.ts';
+import type * as UserSettingsApiModule from '@/shared/api/user-settings-api.ts';
 import {
   SETTINGS_KEYS,
   SETTINGS_NS,
@@ -21,13 +21,10 @@ const { saveDarkModeMock, notifyErrorMock } = vi.hoisted(() => ({
   notifyErrorMock: vi.fn(),
 }));
 
-vi.mock(
-  '@/shared/components/SettingsModal/account/appearance/appearance-api.ts',
-  async (importOriginal) => ({
-    ...(await importOriginal<typeof AppearanceApiModule>()),
-    saveDarkMode: saveDarkModeMock,
-  }),
-);
+vi.mock('@/shared/api/user-settings-api.ts', async (importOriginal) => ({
+  ...(await importOriginal<typeof UserSettingsApiModule>()),
+  saveDarkMode: saveDarkModeMock,
+}));
 vi.mock('@/shared/notify/index.ts', () => ({
   notify: { error: notifyErrorMock, success: vi.fn(), info: vi.fn() },
 }));
