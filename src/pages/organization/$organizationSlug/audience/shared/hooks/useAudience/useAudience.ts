@@ -122,6 +122,21 @@ interface PendingRead {
 /** Per query client, each account's pending reads, by the account's lists key. */
 const pendingReadsOf = new WeakMap<QueryClient, Map<string, PendingRead[]>>();
 
+/** Takes one read off its account's schedule once it has run; an empty schedule is dropped. */
+function dropPendingRead({
+  schedules,
+  scheduleId,
+  read,
+}: {
+  schedules: Map<string, PendingRead[]>;
+  scheduleId: string;
+  read: PendingRead;
+}) {
+  const left = (schedules.get(scheduleId) ?? []).filter((other) => other !== read);
+  if (left.length > 0) schedules.set(scheduleId, left);
+  else schedules.delete(scheduleId);
+}
+
 /**
  * The reads after a queued-job write, for the organization and account it names
  * ({@link JobAccount}). `readNow(on)` is the answer's own: every contact write
@@ -170,11 +185,7 @@ function useQueuedJobReads() {
         at,
         full,
         timer: setTimeout(() => {
-          const left = (schedules.get(scheduleId) ?? []).filter(
-            (other) => other !== read,
-          );
-          if (left.length > 0) schedules.set(scheduleId, left);
-          else schedules.delete(scheduleId);
+          dropPendingRead({ schedules, scheduleId, read });
           if (full) {
             readNow(on);
             return;
