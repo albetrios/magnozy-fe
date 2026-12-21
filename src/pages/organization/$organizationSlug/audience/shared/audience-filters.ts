@@ -125,7 +125,9 @@ export const TAGS_FILTER_MAX = 10;
 
 /**
  * magnozy-be's search floor: a `q` under 3 characters is not sent (it answers 400).
- * A leading `@` does not count — magnozy-be drops it (C2), so `@ab` asks nothing.
+ * Leading `@` signs and spaces do not count — magnozy-be drops a leading `@` and its spaces
+ * (C2) and answers 400 when fewer than 2 other characters remain — so `@ab`, `@  a` and `@@ a`
+ * ask nothing.
  */
 const SEARCH_MIN_CHARACTERS = 3;
 
@@ -379,8 +381,8 @@ export function contactFilterQuery(
 ): Record<string, string> {
   const query: Record<string, string> = {};
   const term = input.q.trim();
-  // Sent as typed: magnozy-be drops a leading `@` itself (C2, #57).
-  if (term.replace(/^@/, '').length >= SEARCH_MIN_CHARACTERS) query.q = term;
+  // Sent as typed: magnozy-be drops a leading `@` and its spaces itself (C2, #57).
+  if (term.replace(/^[@\s]+/, '').length >= SEARCH_MIN_CHARACTERS) query.q = term;
   const tagsRule = rules.find((rule) => rule.kind === 'tags');
   const withUrlTag = input.tag
     ? upsertRule(rules, {
