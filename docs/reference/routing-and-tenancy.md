@@ -23,9 +23,14 @@ tenant's record volume). Internal DB ids never appear in URLs.
 ## 2. URL scheme
 
 ```text
-/organization                                                    organization picker
-/organization/$organizationSlug                                   the organization's home → redirects to /dashboard
-/organization/$organizationSlug/dashboard                         the Dashboard (an empty state today)
+/workspaces                                                      the workspace picker (`/organization` redirects here)
+/organization/$organizationSlug                                   the organization's home → redirects to …/automations
+/organization/$organizationSlug/automations                       Automations (+ create, $automationId, $automationId/edit)
+/organization/$organizationSlug/connect                           Connect
+/organization/$organizationSlug/inbox                             Inbox (+ $conversationId)
+/organization/$organizationSlug/audience                          Audience (+ $contactId)
+/organization/$organizationSlug/broadcasts                        Broadcasts (+ create, $broadcastId, $broadcastId/edit)
+/organization/$organizationSlug/forbidden                         the no-access page (`/unauthorized` resolves here)
 /organization/$organizationSlug/paused                            blocked-state page (status guard target; the old `suspended` URL redirects here)
 ```
 
@@ -35,7 +40,7 @@ tenant's record volume). Internal DB ids never appear in URLs.
   second detail URL for the same resource.
 - **`/` (root):** a resolver route — reads `me/context` and redirects. **Invitations first:**
   someone with pending invitations (`GET /users/me/membership-invitations`) and no organization
-  to enter → the `/organization` picker, which lists them with Accept / Decline — never the
+  to enter → the `/workspaces` picker, which lists them with Accept / Decline — never the
   onboarding whose team-only finish would create a second, empty organization. A member of an
   organization with an invitation pending lands on the picker too, once onboarded: they accept
   or decline it there, and star the organization that opens at sign-in. With one organization
@@ -44,7 +49,7 @@ tenant's record volume). Internal DB ids never appear in URLs.
   (`!user.onboarding_completed`) → `/onboarding` in every deployment mode (even personal, whose
   org is auto-provisioned); after an accept the wizard asks only for the profile. Once
   onboarded: an active TEAM → `/organization/$organizationSlug` (the organization's home, which
-  redirects to the Dashboard), else the `/organization` picker. Personal workspaces have no
+  redirects to Automations), else the `/workspaces` picker. Personal workspaces have no
   team organization, so a PERSONAL active org lands on the picker too: its list and "Create
   organization" lead into one. Which org is active after a sign-in is magnozy-be's login
   default: the organization the person pinned (Settings › Account, or the account menu's
@@ -61,25 +66,25 @@ tenant's record volume). Internal DB ids never appear in URLs.
 "sub-pages" segment and the mirror must be literal. "Everything between two `*.route.tsx` files
 belongs to the parent" still holds.
 
-> **Built today:** the Dashboard (`dashboard/`) and `paused/` exist under
-> `$organizationSlug/`. The `members/`, `billing/` and `reports/` islands below are **shapes** (planned,
-> not on disk) — scaffold them against these rules when requirements land.
+> **Built today:** `automations/`, `connect/`, `inbox/`, `audience/`, `broadcasts/`, `forbidden/`
+> and `paused/` exist under `$organizationSlug/`; the picker is `pages/workspaces/`. The
+> `members/`, `billing/` and `reports/` islands below are **shapes** (planned, not on disk) —
+> scaffold them against these rules when requirements land.
 
 ```text
 src/pages/
-├── login/ … mfa/ … callback/ …      (auth-shell islands)
-├── onboarding/        accept-invite/
+├── login/ … callback/ … callback-error/      (auth-shell islands)
+├── onboarding/        invite/
+├── workspaces/                                  ← /workspaces (the picker)
 └── organization/
-    ├── ORGANIZATION.OVERVIEW.md
-    ├── organization.route.tsx                   ← /organization (picker)
-    ├── organization.manifest.ts
-    ├── OrganizationPickerPage.tsx
     └── $organizationSlug/
         ├── ORGANIZATION_SLUG.OVERVIEW.md
         ├── organization-slug.route.tsx            ← layout boundary; org guards in beforeLoad/loader
         ├── organization-slug.manifest.ts              kind: 'layout', children: [...]
         ├── OrganizationLayout.tsx               shell UI + <Outlet />
-        ├── dashboard/                           4-file island (the organization's home)
+        ├── automations/                         the organization's home (create/, $automationId/edit/)
+        ├── connect/  inbox/  audience/  broadcasts/   the other rooms (detail routes nest inside)
+        ├── forbidden/                           the no-access page
         ├── members/                             shape: a list page with a detail dialog route
         │   ├── MEMBERS.OVERVIEW.md
         │   ├── members.route.tsx  members.manifest.ts  MembersPage.tsx
@@ -163,9 +168,10 @@ Implemented chain for `/organization/acme/…` (shell guards on `$organizationSl
    stale list with a fresh one (a 403 with reason `mfa_required` is not a membership answer and propagates: the
    route's error boundary shows the workspace's 2FA rule, opens Settings → Security to set it up
    and opens the workspace again once it is on — or, with 2FA already on, signs in again with it).
-   magnozy-be refuses a member's switch into a **paused** (SUSPENDED) team with the same reason-less
-   403: when the person's own list, fetched afresh, marks the team SUSPENDED (ARCHIVED reads active),
-   the guard throws `ORGANIZATION_PAUSED` instead of the 404, and the shell's error component
+   magnozy-be refuses a member's switch into a **paused** team (SUSPENDED, or ARCHIVED, which it
+   closes alike) with the same reason-less 403: when the person's own list, fetched afresh, marks
+   the team either way (`toOrganizationStatus`, the one mapper the guard, the store and the
+   workspace list share), the guard throws `ORGANIZATION_PAUSED` instead of the 404, and the shell's error component
    renders the paused page — without "Open billing", because the switch never landed and the
    permissions loaded are still the previous team's. The cached list is served as-is for the whole
    session, so a team paused since it was fetched still reads active there: the status the guard
@@ -314,9 +320,10 @@ the resolver and `routeTree.tsx` import them, so they ride the entry chunk. A pa
 builders in a module of its own (`<page>-builders.ts`), imported by path, and loads with the code
 that navigates there.
 
-**Organization route plumbing.** The org index (`/organization/<slug>`) redirects to the
-Dashboard (`organizationDashboard`; a suspended organization goes to its blocked state instead),
-and so does any unknown path under it — with a "Page not found" toast. An unknown organization
+**Organization route plumbing.** The org index (`/organization/<slug>`) redirects to
+Automations (`organizationAutomations`; a paused organization goes to its blocked state instead),
+and so does the old `…/dashboard` URL. An unknown path under it renders the 404 in place and keeps
+the URL (D48). An unknown organization
 slug keeps the platform's 404 (identical for an unknown and a non-member slug, so existence
 never leaks).
 

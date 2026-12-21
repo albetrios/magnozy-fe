@@ -360,11 +360,22 @@ describe('requireOrganizationContext', () => {
       expect(useOrganizationStore.getState().organizationId).toBe('org_personal');
     });
 
-    it('keeps the 404 for a refusal into an ARCHIVED team — only SUSPENDED is paused', async () => {
+    // magnozy-be closes an ARCHIVED team as it does a SUSPENDED one; one mapper
+    // (`toOrganizationStatus`) decides it for the guard, the store and the list alike.
+    it('answers a refusal into an ARCHIVED team with the paused error too', async () => {
       seedActiveOrg('org_personal');
       vi.mocked(fetchMyOrganizationSummaries).mockResolvedValueOnce([
         { ...ORG_ROWS[0], status: 'ARCHIVED' },
       ] as Awaited<ReturnType<typeof fetchMyOrganizationSummaries>>);
+      switchToOrganizationMock.mockRejectedValue(refusal());
+
+      await expect(requireOrganizationContext('acme')).rejects.toMatchObject({
+        code: FRONTEND_ERROR_CODES.ORGANIZATION_PAUSED,
+      });
+    });
+
+    it('keeps the 404 for a refusal into a team the fresh list reads ACTIVE', async () => {
+      seedActiveOrg('org_personal');
       switchToOrganizationMock.mockRejectedValue(refusal());
 
       await expect(requireOrganizationContext('acme')).rejects.toSatisfy(isNotFound);

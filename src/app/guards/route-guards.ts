@@ -13,7 +13,10 @@ import { AppError } from '@/shared/errors/AppError.ts';
 import { FRONTEND_ERROR_CODES } from '@/shared/errors/frontend-error-codes.ts';
 import { isHttpError, isOrganizationMfaRequired } from '@/shared/errors/HttpError.ts';
 import { useOnboardingStore } from '@/shared/store/useOnboardingStore/index.ts';
-import { useOrganizationStore } from '@/shared/store/useOrganizationStore/index.ts';
+import {
+  toOrganizationStatus,
+  useOrganizationStore,
+} from '@/shared/store/useOrganizationStore/index.ts';
 import { mergeDeploymentFlags } from '@/shared/tenancy/deployment-mode.ts';
 import {
   type MeContext,
@@ -26,7 +29,6 @@ import {
   ensurePermissionsFor,
   findMembershipBySlug,
   isMembershipPaused,
-  toMembershipStatus,
 } from '@/shared/tenancy/organization-membership.ts';
 import type { RootTarget } from '@/shared/tenancy/organization-resolver.ts';
 import {
@@ -122,7 +124,7 @@ function currentStatusOf(organization: Organization): Organization['status'] {
   const active =
     queryClient.getQueryData<MeContext>(meContextQueryKey)?.activeOrganization;
   return active?.id === organization.id
-    ? toMembershipStatus(active.status)
+    ? toOrganizationStatus(active.status)
     : organization.status;
 }
 
@@ -163,12 +165,13 @@ function tokenCarries(organizationId: string): boolean {
  * keeps propagating, as does any other failure: the route's error boundary
  * answers it with the set-up-2FA screen (Round 2 #28).
  *
- * magnozy-be refuses a member's switch into a paused (SUSPENDED) team with the
- * same reason-less 403 — the membership is real, the team is closed. When the
- * fresh list marks the team paused, the refusal is the `ORGANIZATION_PAUSED` error,
- * which the organization shell renders as the paused page (#77); only
- * SUSPENDED counts — the list maps ARCHIVED to active. The cached list cannot
- * decide it: a team paused since it was fetched still reads active there.
+ * magnozy-be refuses a member's switch into a paused team (SUSPENDED, or
+ * ARCHIVED, which it closes alike) with the same reason-less 403 — the
+ * membership is real, the team is closed. When the fresh list marks the team
+ * paused (`toOrganizationStatus`), the refusal is the `ORGANIZATION_PAUSED`
+ * error, which the organization shell renders as the paused page (#77). The
+ * cached list cannot decide it: a team paused since it was fetched still reads
+ * active there.
  */
 async function switchOrNotFound(organization: Organization): Promise<void> {
   try {

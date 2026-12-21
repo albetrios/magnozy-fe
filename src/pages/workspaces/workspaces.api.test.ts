@@ -46,8 +46,9 @@ describe('fetchWorkspaceCards', () => {
     ]);
   });
 
-  // #77: the list carries each team's status, and a SUSPENDED team is tagged "Paused".
-  it('marks a SUSPENDED team paused — and only that status', async () => {
+  // #77: the list carries each team's status, and a closed team is tagged "Paused" — SUSPENDED
+  // or ARCHIVED, which magnozy-be closes alike, mapped where the guard and the store map it.
+  it('marks a SUSPENDED or ARCHIVED team paused — never an ACTIVE one', async () => {
     wireRows.value = [
       wireRow({ status: 'SUSPENDED' }),
       wireRow({ status: 'ARCHIVED', slug: 'archived' }),
@@ -56,7 +57,7 @@ describe('fetchWorkspaceCards', () => {
     const cards = await fetchWorkspaceCards();
     expect(cards.map((card) => [card.slug, card.paused])).toEqual([
       ['acme', true],
-      ['archived', false],
+      ['archived', true],
       ['active', false],
     ]);
   });
