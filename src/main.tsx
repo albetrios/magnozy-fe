@@ -5,7 +5,6 @@ import '@/lib/i18n/i18n.ts';
 import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
 
-import { initSentry } from '@/app/observability/sentry.ts';
 import {
   preloadBootRoutes,
   preloadSignedInShell,
@@ -88,9 +87,12 @@ function initObservabilityWhenIdle(): void {
   });
 
   const run = () => {
-    // sentry.ts is already entry-resident (App.tsx imports reportReactError);
-    // the heavy @sentry/react SDK stays lazy behind an import() inside initSentry.
-    initSentry(router).catch(() => undefined);
+    // sentry.ts (init, integrations, filters) stays off the first paint behind this import();
+    // the heavy @sentry/react SDK is a further import() inside initSentry. Only the small
+    // boundary reporter (report-react-error.ts) is entry-resident, via App.tsx.
+    import('@/app/observability/sentry.ts')
+      .then(({ initSentry }) => initSentry(router))
+      .catch(() => undefined);
     startAnalytics();
   };
 

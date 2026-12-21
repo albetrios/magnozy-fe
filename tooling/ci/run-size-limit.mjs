@@ -77,16 +77,13 @@ const config = [
      * (#29, 70 B); the "Skipped" step word (#3, 23 B). The new refusals' words (#22, #27, #29)
      * live in the lazy `settings` namespace. Measured 250.22–250.24 kB across rebuilds.
      *
-     * 250.8 kB (perf/warm-url-routes-at-boot, the owner's go on 2026-12-21): main measured
-     * 250.24 kB, 60 B under. A returning visit's boot warm-up now loads the routes its URL names,
-     * all at once (`preloadReturningVisit`: the router's own `getMatchedRoutes` and
-     * `loadRouteChunk`, no onboarding first), and the shell's loader starts the accounts read
-     * (`prefetchShellData`; the fetcher and its schema load as their own chunk,
-     * `shell-data-prefetch.ts`). That boot code has to run before the entry's first await, so it
-     * stays on the first paint: +589 B minified (+0.24 kB gzipped), measured 250.48 kB. It moves
-     * a cold mobile load of `/automations` from 5.87 s to 5.06 s LCP (slow 4G, 4× CPU, median of 3).
+     * 250.7 kB (the npm-non-major dependency group of 2026-12-20, library code only): built side
+     * by side with `pnpm build --defaults`, main measured 250,227 B and the bump 250,610 B
+     * (+383 B gzipped), all of it in the `boot` chunk (`vendor`, `zod` and `query` byte-identical).
+     * i18next 27.2.11 → 27.2.12 adds a format/nesting splitter (+341 B: the bump with i18next held
+     * at 27.2.11 measured 250,249 B); the other 20 bumps add about 22 B.
      */
-    limit: '250.8 kB',
+    limit: '250.7 kB',
     gzip: true,
   },
   ...(cssPaths.length
