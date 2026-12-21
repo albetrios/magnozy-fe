@@ -25,6 +25,7 @@ import { gatewayFromManifest } from '@/core/security/gateway.ts';
 import { ERRORS_KEYS, ERRORS_NS } from '@/lib/i18n/errors.constants.ts';
 import i18n from '@/lib/i18n/i18n.ts';
 import { I18N_NAMESPACES } from '@/lib/i18n/namespaces.ts';
+import { onceAsync } from '@/lib/lazy-module.ts';
 import {
   organizationAutomations,
   organizationForbidden,
@@ -314,12 +315,54 @@ function preloadAppShell(island: {
 export function preloadBootRoutes(hint: {
   likelySignedIn: boolean;
   signingIn?: boolean;
+  /** The boot URL's path: a returning visitor warms the page it names. */
+  pathname?: string;
 }): void {
   let warm: unknown[];
   if (hint.signingIn) warm = [CallbackPage.preload?.(), preloadSignedInShell()];
-  else if (hint.likelySignedIn) warm = [preloadSignedInShell()];
+  else if (hint.likelySignedIn) warm = [preloadReturningVisit(hint.pathname ?? '/')];
   else warm = [preloadAuthShell(), LoginPage.preload?.()];
   Promise.all(warm).catch(() => undefined);
+}
+
+/**
+ * Warm the chunks a returning visitor's boot URL lands on, all at once.
+ *
+ * @remarks
+ * - **Why:** a returning visitor has finished onboarding and asks for a page by
+ *   its URL — a bookmarked room, a reload, a link to one automation. Warming
+ *   onboarding first ({@link preloadSignedInShell}'s order, right for a FIRST
+ *   sign-in) held the shell and the page back until onboarding had arrived, and
+ *   the page warmed was always the automations list, whatever the URL named.
+ * - **How:** the router's own match of the path, and its own chunk loader, for
+ *   every route on it — plus the shell's island, which the shell route renders
+ *   inside a component of its own (see {@link preloadAppShell}). A path outside
+ *   an organization (`/`, which the resolver sends to the active organization's
+ *   home) warms that home: the shell and the automations list.
+ * - **Being wrong is cheap:** the guards still decide where the visit lands;
+ *   failures settle quietly and the router loads the same chunks again through
+ *   the normal path, where an error boundary and a Retry exist.
+ */
+function preloadReturningVisit(pathname: string): Promise<unknown> {
+  const [matchedRoutes] = router.getMatchedRoutes(pathname);
+  const warm: unknown[] = [OrganizationShell.preload?.(), loadShellDataPrefetch()];
+  if (matchedRoutes.includes(organizationShellRoute)) {
+    warm.push(...matchedRoutes.map((route) => router.loadRouteChunk(route)));
+  } else {
+    warm.push(AutomationsPage.preload?.());
+  }
+  return Promise.allSettled(warm);
+}
+
+/** The shell's first-read prefetch, a chunk of its own (see `shell-data-prefetch.ts`). */
+const loadShellDataPrefetch = onceAsync(() => import('./shell-data-prefetch.ts'));
+
+/** Prefetch the shell's first read for the active organization; nothing before one is set. */
+async function prefetchShellData(): Promise<void> {
+  const { organizationId } = useOrganizationStore.getState();
+  if (organizationId === null) return;
+  const { prefetchShellData: prefetch } = await loadShellDataPrefetch();
+  await prefetch(organizationId);
 }
 
 /**
@@ -629,7 +672,11 @@ const organizationShellRoute = createRoute({
   },
   // The shell's island (with the AppLayout in it), fetched alongside the
   // route's own chunks rather than after the layout mounts (preloadAppShell).
-  loader: () => preloadAppShell(OrganizationShell),
+  // Its first read (the workspace's accounts) starts beside them (prefetchShellData).
+  loader: () => {
+    void prefetchShellData();
+    return preloadAppShell(OrganizationShell);
+  },
   component: function OrganizationShellRoute() {
     const isLoading = useAuthStore((s) => s.isLoading);
     if (isLoading) return <FullPageSpinner />;

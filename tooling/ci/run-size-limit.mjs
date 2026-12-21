@@ -76,8 +76,17 @@ const config = [
      * record itself loads with the Settings chunk; 211 B); `can_manage` on the API-key contract
      * (#29, 70 B); the "Skipped" step word (#3, 23 B). The new refusals' words (#22, #27, #29)
      * live in the lazy `settings` namespace. Measured 250.22–250.24 kB across rebuilds.
+     *
+     * 250.8 kB (perf/warm-url-routes-at-boot, the owner's go on 2026-12-21): main measured
+     * 250.24 kB, 60 B under. A returning visit's boot warm-up now loads the routes its URL names,
+     * all at once (`preloadReturningVisit`: the router's own `getMatchedRoutes` and
+     * `loadRouteChunk`, no onboarding first), and the shell's loader starts the accounts read
+     * (`prefetchShellData`; the fetcher and its schema load as their own chunk,
+     * `shell-data-prefetch.ts`). That boot code has to run before the entry's first await, so it
+     * stays on the first paint: +589 B minified (+0.24 kB gzipped), measured 250.48 kB. It moves
+     * a cold mobile load of `/automations` from 5.87 s to 5.06 s LCP (slow 4G, 4× CPU, median of 3).
      */
-    limit: '250.3 kB',
+    limit: '250.8 kB',
     gzip: true,
   },
   ...(cssPaths.length
