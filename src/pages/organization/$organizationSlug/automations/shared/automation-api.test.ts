@@ -9,6 +9,7 @@ import {
   getOnboardingChecklist,
   getOpenAutomationBackfill,
   listAutomationSuggestions,
+  listHealthProblems,
   startAutomationBackfill,
 } from './automation-api.ts';
 import { automationRowWire, toAutomationRow } from './automation-contracts.ts';
@@ -40,6 +41,59 @@ describe('listAutomationSuggestions', () => {
       ],
     });
     await expect(listAutomationSuggestions('cha_1')).resolves.toEqual(['comment']);
+  });
+});
+
+describe('listHealthProblems', () => {
+  beforeEach(() => get.mockReset());
+
+  const problem = (
+    id: string,
+    kind: string,
+    channelAccountId: string | null,
+    channelConnectionId: string | null,
+  ) => ({
+    id,
+    kind,
+    subject: channelAccountId === null ? 'channel_connection' : 'instagram_account',
+    automation: null,
+    channel_account_id: channelAccountId,
+    channel_connection_id: channelConnectionId,
+    is_open: true,
+  });
+  const answer = {
+    data: [
+      problem('hlpr_own', 'account_disconnected', 'cha_1', 'chc_1'),
+      problem('hlpr_business', 'token_expiring', null, 'chc_1'),
+      problem('hlpr_business_out', 'token_expired', null, 'chc_1'),
+      problem('hlpr_other_business', 'permission_missing', null, 'chc_2'),
+      problem('hlpr_other_account', 'account_disconnected', 'cha_2', 'chc_1'),
+    ],
+    meta: { pagination: { per_page: 100, next: null, has_more: false } },
+  };
+
+  it("keeps the account's own problems and its business's (bug 11)", async () => {
+    get.mockResolvedValue(answer);
+    const rows = await listHealthProblems({ accountId: 'cha_1', connectionId: 'chc_1' });
+    expect(rows.map((row) => row.id)).toEqual([
+      'hlpr_own',
+      'hlpr_business',
+      'hlpr_business_out',
+    ]);
+    expect(rows[1]).toMatchObject({
+      kind: 'token_expiring',
+      channelConnectionId: 'chc_1',
+    });
+    const path = String(get.mock.calls[0]?.[0]);
+    expect(path).toMatch(/\/app\/health\/problems\?/);
+    expect(path).toContain('state=open');
+    expect(path).not.toContain('channel_account_id');
+  });
+
+  it("keeps only the account's own problems without a connection", async () => {
+    get.mockResolvedValue(answer);
+    const rows = await listHealthProblems({ accountId: 'cha_1', connectionId: null });
+    expect(rows.map((row) => row.id)).toEqual(['hlpr_own']);
   });
 });
 
