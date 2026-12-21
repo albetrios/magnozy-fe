@@ -22,8 +22,8 @@ export type EmailRow = (typeof EMAIL_ROWS)[number];
 /**
  * UI row → magnozy-be kinds (notification.constants.ts:144–231). "Automation stopped" and
  * "Automation error" are one kind, `automation_problem`, so the two switches move
- * together; "New message in inbox" also carries the reply-window-closing kind, which
- * the drop has no row for.
+ * together; "New message in inbox" carries the reply-window-closing kind (magnozy-be
+ * retired the per-message email kind).
  */
 export const ROW_KINDS: Record<EmailRow, readonly string[]> = {
   stopped: ['automation_problem'],
@@ -31,7 +31,7 @@ export const ROW_KINDS: Record<EmailRow, readonly string[]> = {
   contact: ['contact_details_left'],
   team: ['team_change'],
   billing: ['billing'],
-  inbox: ['instagram_conversation_new_message', 'instagram_conversation_window_closing'],
+  inbox: ['instagram_conversation_window_closing'],
   broadcast: ['broadcast_or_past_comments_done'],
   weekly: ['weekly_summary'],
 };

@@ -46,8 +46,7 @@ const KINDS: EmailKinds = {
   contact_details_left: { enabled: true, locked: false },
   team_change: { enabled: false, locked: false },
   billing: { enabled: true, locked: true },
-  instagram_conversation_new_message: { enabled: true, locked: false },
-  instagram_conversation_window_closing: { enabled: false, locked: false },
+  instagram_conversation_window_closing: { enabled: true, locked: false },
   broadcast_or_past_comments_done: { enabled: true, locked: false },
   weekly_summary: { enabled: true, locked: false },
 };
@@ -84,7 +83,6 @@ describe('AccountNotificationsPanel', () => {
     );
     expect(switchOf('team')).toHaveAttribute('aria-checked', 'false');
     expect(switchOf('weekly')).toHaveAttribute('aria-checked', 'true');
-    // A row of two kinds is on when either is on.
     expect(switchOf('inbox')).toHaveAttribute('aria-checked', 'true');
   });
 
