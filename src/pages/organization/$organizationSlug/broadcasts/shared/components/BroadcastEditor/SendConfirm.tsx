@@ -1,6 +1,8 @@
 import { useTranslation } from 'react-i18next';
 
+import { atHandle } from '@/shared/api/channel-accounts-contracts.ts';
 import { ConfirmDialog } from '@/shared/components/ConfirmDialog/index.ts';
+import { useChannelAccounts } from '@/shared/hooks/useChannelAccounts/index.ts';
 import { useLocaleFormat } from '@/shared/hooks/useLocaleFormat/index.ts';
 import { Clock, Send } from '@/shared/icons/index.ts';
 
@@ -15,11 +17,21 @@ import { useSummaryFormat } from './use-summary-format.ts';
 
 const KEYS = BROADCASTS_KEYS.editor.confirm;
 
+/** The sentence the confirm adds while the selected account is paused (D9); `null` when live. */
+function usePausedNote(): string | null {
+  const { t } = useTranslation(BROADCASTS_NS);
+  const account = useChannelAccounts().current;
+  return account?.isPaused
+    ? t(BROADCASTS_KEYS.paused.confirm, { handle: atHandle(account) })
+    : null;
+}
+
 /**
  * The send confirm (broadcast-editor.md › Confirm bodies): "Send it now?"
- * with who gets it now and who waits for their window, or "Schedule this
- * broadcast?" with the time or the days it waits. It stays up until the
- * save and send land.
+ * with who gets it now and who won't (outside the 24-hour window), or
+ * "Schedule this broadcast?" with the time or the days it waits — and, while
+ * the selected account is paused, that nothing goes out until it is resumed
+ * (D9). It stays up until the save and send land.
  */
 export function SendConfirm({
   open,
@@ -37,6 +49,7 @@ export function SendConfirm({
   const { t } = useTranslation(BROADCASTS_NS);
   const { formatNumber } = useLocaleFormat();
   const format = useSummaryFormat();
+  const pausedNote = usePausedNote();
   const name = values.name.trim();
   let title = t(KEYS.scheduleTitle);
   let description: string;
@@ -66,6 +79,7 @@ export function SendConfirm({
             formattedCount: formatNumber(reach),
           });
   }
+  if (pausedNote) description += ` ${pausedNote}`;
   return (
     <ConfirmDialog
       open={open}

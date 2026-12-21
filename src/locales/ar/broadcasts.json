@@ -26,6 +26,10 @@
   },
   "viewer": "You have view access in {{workspace}}. Ask an owner, admin or editor to create or send broadcasts.",
   "viewerNoEdit": "Viewers can't edit broadcasts",
+  "paused": {
+    "notice": "{{handle}} is paused, so no broadcast goes out from it. Resume it in Settings › Connected accounts to send again.",
+    "confirm": "{{handle}} is paused, so nothing goes out until you resume it in Settings › Connected accounts."
+  },
   "new": "New broadcast",
   "search": "Search broadcasts",
   "clearSearch": "Clear search",
