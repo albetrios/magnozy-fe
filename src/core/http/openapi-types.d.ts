@@ -6373,11 +6373,12 @@ export interface operations {
                             values: string[];
                         } | {
                             automation_id?: string;
+                            days?: number;
                             /** @enum {string} */
                             field: "automation";
                             message_number?: number;
                             /** @enum {string} */
-                            state: "started" | "finished" | "in_progress" | "never" | "tapped_hello" | "got_message" | "ran";
+                            state: "started" | "finished" | "in_progress" | "never" | "tapped_hello" | "got_message" | "ran" | "gave_details";
                         } | {
                             /** @enum {string} */
                             field: "came_in";
@@ -6498,11 +6499,12 @@ export interface operations {
                                 values: string[];
                             } | {
                                 automation_id?: string;
+                                days?: number;
                                 /** @enum {string} */
                                 field: "automation";
                                 message_number?: number;
                                 /** @enum {string} */
-                                state: "started" | "finished" | "in_progress" | "never" | "tapped_hello" | "got_message" | "ran";
+                                state: "started" | "finished" | "in_progress" | "never" | "tapped_hello" | "got_message" | "ran" | "gave_details";
                             } | {
                                 /** @enum {string} */
                                 field: "came_in";
@@ -6918,11 +6920,12 @@ export interface operations {
                             values: string[];
                         } | {
                             automation_id?: string;
+                            days?: number;
                             /** @enum {string} */
                             field: "automation";
                             message_number?: number;
                             /** @enum {string} */
-                            state: "started" | "finished" | "in_progress" | "never" | "tapped_hello" | "got_message" | "ran";
+                            state: "started" | "finished" | "in_progress" | "never" | "tapped_hello" | "got_message" | "ran" | "gave_details";
                         } | {
                             /** @enum {string} */
                             field: "came_in";
@@ -7043,11 +7046,12 @@ export interface operations {
                                 values: string[];
                             } | {
                                 automation_id?: string;
+                                days?: number;
                                 /** @enum {string} */
                                 field: "automation";
                                 message_number?: number;
                                 /** @enum {string} */
-                                state: "started" | "finished" | "in_progress" | "never" | "tapped_hello" | "got_message" | "ran";
+                                state: "started" | "finished" | "in_progress" | "never" | "tapped_hello" | "got_message" | "ran" | "gave_details";
                             } | {
                                 /** @enum {string} */
                                 field: "came_in";
@@ -9655,11 +9659,12 @@ export interface operations {
                             values: string[];
                         } | {
                             automation_id?: string;
+                            days?: number;
                             /** @enum {string} */
                             field: "automation";
                             message_number?: number;
                             /** @enum {string} */
-                            state: "started" | "finished" | "in_progress" | "never" | "tapped_hello" | "got_message" | "ran";
+                            state: "started" | "finished" | "in_progress" | "never" | "tapped_hello" | "got_message" | "ran" | "gave_details";
                         } | {
                             /** @enum {string} */
                             field: "came_in";
@@ -9780,11 +9785,12 @@ export interface operations {
                                 values: string[];
                             } | {
                                 automation_id?: string;
+                                days?: number;
                                 /** @enum {string} */
                                 field: "automation";
                                 message_number?: number;
                                 /** @enum {string} */
-                                state: "started" | "finished" | "in_progress" | "never" | "tapped_hello" | "got_message" | "ran";
+                                state: "started" | "finished" | "in_progress" | "never" | "tapped_hello" | "got_message" | "ran" | "gave_details";
                             } | {
                                 /** @enum {string} */
                                 field: "came_in";
@@ -10048,11 +10054,12 @@ export interface operations {
                             values: string[];
                         } | {
                             automation_id?: string;
+                            days?: number;
                             /** @enum {string} */
                             field: "automation";
                             message_number?: number;
                             /** @enum {string} */
-                            state: "started" | "finished" | "in_progress" | "never" | "tapped_hello" | "got_message" | "ran";
+                            state: "started" | "finished" | "in_progress" | "never" | "tapped_hello" | "got_message" | "ran" | "gave_details";
                         } | {
                             /** @enum {string} */
                             field: "came_in";
@@ -10173,11 +10180,12 @@ export interface operations {
                                 values: string[];
                             } | {
                                 automation_id?: string;
+                                days?: number;
                                 /** @enum {string} */
                                 field: "automation";
                                 message_number?: number;
                                 /** @enum {string} */
-                                state: "started" | "finished" | "in_progress" | "never" | "tapped_hello" | "got_message" | "ran";
+                                state: "started" | "finished" | "in_progress" | "never" | "tapped_hello" | "got_message" | "ran" | "gave_details";
                             } | {
                                 /** @enum {string} */
                                 field: "came_in";
@@ -10366,11 +10374,12 @@ export interface operations {
                             values: string[];
                         } | {
                             automation_id?: string;
+                            days?: number;
                             /** @enum {string} */
                             field: "automation";
                             message_number?: number;
                             /** @enum {string} */
-                            state: "started" | "finished" | "in_progress" | "never" | "tapped_hello" | "got_message" | "ran";
+                            state: "started" | "finished" | "in_progress" | "never" | "tapped_hello" | "got_message" | "ran" | "gave_details";
                         } | {
                             /** @enum {string} */
                             field: "came_in";
@@ -10491,11 +10500,12 @@ export interface operations {
                                 values: string[];
                             } | {
                                 automation_id?: string;
+                                days?: number;
                                 /** @enum {string} */
                                 field: "automation";
                                 message_number?: number;
                                 /** @enum {string} */
-                                state: "started" | "finished" | "in_progress" | "never" | "tapped_hello" | "got_message" | "ran";
+                                state: "started" | "finished" | "in_progress" | "never" | "tapped_hello" | "got_message" | "ran" | "gave_details";
                             } | {
                                 /** @enum {string} */
                                 field: "came_in";
@@ -19867,7 +19877,7 @@ export interface operations {
                     /** Format: date-time */
                     muted_until?: string | null;
                     /** @enum {string} */
-                    notification_type: "system.welcome" | "system.maintenance" | "security.alert" | "billing.usage_threshold" | "billing.payment_succeeded" | "billing.payment_failed" | "membership.invite_accepted" | "membership.invite_declined" | "subscription.updated" | "webhook.delivery_failed" | "instagram.reconnect_required" | "automation.stopped" | "contact.details_left" | "membership.role_changed" | "membership.removed" | "report.weekly_summary" | "broadcast.done" | "automation.backfill_done" | "billing.trial_ending" | "billing.plan_choice_required" | "instagram.conversation_new_message" | "instagram.conversation_window_closing" | "automation.delivery_failing" | "automation.delivery_stopped" | "instagram.token_expiring" | "instagram.permission_missing" | "instagram.insights_refused" | "instagram.webhooks_silent" | "instagram.conversation_routing" | "automation.post_unavailable" | "broadcast.stopped";
+                    notification_type: "system.welcome" | "system.maintenance" | "security.alert" | "billing.usage_threshold" | "billing.payment_succeeded" | "billing.payment_failed" | "membership.invite_accepted" | "membership.invite_declined" | "subscription.updated" | "webhook.delivery_failed" | "instagram.reconnect_required" | "automation.stopped" | "contact.details_left" | "membership.role_changed" | "membership.removed" | "report.weekly_summary" | "broadcast.done" | "automation.backfill_done" | "billing.trial_ending" | "billing.plan_choice_required" | "instagram.conversation_window_closing" | "automation.delivery_failing" | "automation.delivery_stopped" | "instagram.token_expiring" | "instagram.permission_missing" | "instagram.insights_refused" | "instagram.webhooks_silent" | "instagram.conversation_routing" | "automation.post_unavailable" | "broadcast.stopped";
                 };
             };
         };
@@ -21801,7 +21811,7 @@ export interface operations {
                                     is_locked?: boolean;
                                 }[];
                                 /** @enum {string} */
-                                kind?: "automation_problem" | "contact_details_left" | "team_change" | "billing" | "weekly_summary" | "broadcast_or_past_comments_done" | "instagram_conversation_new_message" | "instagram_conversation_window_closing";
+                                kind?: "automation_problem" | "contact_details_left" | "team_change" | "billing" | "weekly_summary" | "broadcast_or_past_comments_done" | "instagram_conversation_window_closing";
                                 types?: string[];
                             }[];
                         };
@@ -21835,7 +21845,7 @@ export interface operations {
                         channel: "EMAIL" | "IN_APP" | "WEB_PUSH";
                         is_enabled: boolean;
                         /** @enum {string} */
-                        kind: "automation_problem" | "contact_details_left" | "team_change" | "billing" | "weekly_summary" | "broadcast_or_past_comments_done" | "instagram_conversation_new_message" | "instagram_conversation_window_closing" | "direct_message_limit";
+                        kind: "automation_problem" | "contact_details_left" | "team_change" | "billing" | "weekly_summary" | "broadcast_or_past_comments_done" | "instagram_conversation_window_closing" | "direct_message_limit" | "instagram_conversation_new_message";
                     }[];
                 };
             };
@@ -21858,7 +21868,7 @@ export interface operations {
                                     is_locked?: boolean;
                                 }[];
                                 /** @enum {string} */
-                                kind?: "automation_problem" | "contact_details_left" | "team_change" | "billing" | "weekly_summary" | "broadcast_or_past_comments_done" | "instagram_conversation_new_message" | "instagram_conversation_window_closing";
+                                kind?: "automation_problem" | "contact_details_left" | "team_change" | "billing" | "weekly_summary" | "broadcast_or_past_comments_done" | "instagram_conversation_window_closing";
                                 types?: string[];
                             }[];
                         };
