@@ -34,11 +34,11 @@ export interface AudienceSegment {
   rules: AudienceRule[];
 }
 
-/** magnozy-be's lookback for a `first_seen_within_days` window. */
+/**
+ * magnozy-be's longest lookback: a `first_seen_within_days` window, an
+ * `automation` condition's `days`.
+ */
 const LOOKBACK_MAX_DAYS = 365;
-
-/** The days a rule whose condition carries none comes back with (the design's default). */
-const DEFAULT_DAYS = 7;
 
 /**
  * One rule as a segment condition (`/app/segments` stores condition trees,
@@ -174,7 +174,11 @@ function automationName(context: RuleContext, id: string): string | undefined {
 const daysOf = (value: unknown): number | null =>
   typeof value === 'number' && Number.isInteger(value) && value > 0 ? value : null;
 
-/** The engagement "Filled a form" group: has an email or a phone. */
+/**
+ * The old "Gave email or phone" group (has an email or a phone), saved before the
+ * `gave_details` state (C1): read back as that rule over every stored run (365
+ * days); saving it again sends `gave_details`, what the chip always said.
+ */
 function isFormGroup(condition: Record<string, unknown>): boolean {
   const items = condition.items;
   if (condition.op !== 'or' || !Array.isArray(items) || items.length !== 2) return false;
@@ -251,18 +255,30 @@ function commentedRule(condition: Record<string, unknown>): AudienceRule | null 
   });
 }
 
-/** An `automation` condition (`ran`, one automation or any) as a rule. */
+/** The `automation` condition's states the rules can say (C1), and the rule each one is. */
+const AUTOMATION_STATE_RULES: Partial<Record<string, 'engAuto' | 'engForm'>> = {
+  ran: 'engAuto',
+  gave_details: 'engForm',
+};
+
+/**
+ * An `automation` condition (`ran` or `gave_details`, over `days`, one automation
+ * or any) as a rule. One saved without `days` (before C1) meant every stored run:
+ * it reads back as 365 days.
+ */
 function automationRule(
   condition: Record<string, unknown>,
   context: RuleContext,
 ): AudienceRule | null {
-  if (condition.state !== 'ran') return null;
+  const kind = AUTOMATION_STATE_RULES[String(condition.state)];
+  if (!kind) return null;
+  const days = condition.days === undefined ? LOOKBACK_MAX_DAYS : daysOf(condition.days);
+  if (days === null) return null;
   // No `automation_id` is "any automation".
-  if (condition.automation_id === undefined)
-    return engagementRule('engAuto', DEFAULT_DAYS);
+  if (condition.automation_id === undefined) return engagementRule(kind, days);
   if (typeof condition.automation_id !== 'string') return null;
   const id = condition.automation_id;
-  return engagementRule('engAuto', DEFAULT_DAYS, {
+  return engagementRule(kind, days, {
     automationId: id,
     automationName: automationName(context, id),
   });
@@ -310,7 +326,7 @@ function ruleOf(
   condition: Record<string, unknown>,
   context: RuleContext,
 ): AudienceRule | null {
-  if (isFormGroup(condition)) return engagementRule('engForm', DEFAULT_DAYS);
+  if (isFormGroup(condition)) return engagementRule('engForm', LOOKBACK_MAX_DAYS);
   const { field } = condition;
   if (typeof field !== 'string') return null;
   if (typeof condition.value === 'boolean' && Object.keys(condition).length === 2) {

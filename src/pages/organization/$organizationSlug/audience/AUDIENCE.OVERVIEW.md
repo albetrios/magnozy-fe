@@ -56,7 +56,10 @@ opens (#50).
 
 None. A username rule reads magnozy-be's `username` list filter (contains) or the
 `username` condition (`is`), and "Any automation" is the `automation` condition
-without an `automation_id`; segments keep both.
+without an `automation_id`; segments keep both. "Triggered an automation" is that
+condition's `ran` state and "Gave email or phone" its `gave_details` state, both
+with the rule's `days` (C1, #52); one saved without `days`, or the old has-email
+or has-phone group, reads back as 365 days (every stored run).
 
 ## Test ids
 

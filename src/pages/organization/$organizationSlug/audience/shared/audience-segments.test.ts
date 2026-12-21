@@ -99,6 +99,8 @@ describe('listAudienceSegments', () => {
       'prop-cprop_1',
     ]);
     expect(segment?.rules[0]).toMatchObject({ days: 14, custom: true });
+    // The old has-email-or-has-phone group: "Gave email or phone" over every stored run.
+    expect(segment?.rules[2]).toMatchObject({ kind: 'engForm', days: 365, custom: true });
   });
 
   it('reads username and any-automation conditions', async () => {
@@ -106,7 +108,7 @@ describe('listAudienceSegments', () => {
       '/app/segments': [
         segmentRow('seg_names', [
           { field: 'username', match: 'is', value: 'nora.prints' },
-          { field: 'automation', state: 'ran' },
+          { field: 'automation', state: 'ran', days: 7 },
         ]),
       ],
     });
@@ -115,6 +117,57 @@ describe('listAudienceSegments', () => {
       { kind: 'username', match: 'exact', value: 'nora.prints' },
       { kind: 'engAuto', days: 7, automationId: '', post: '' },
     ]);
+  });
+
+  it('reads the automation rules with their days and automation (#52, C1)', async () => {
+    answer({
+      '/app/segments': [
+        segmentRow('seg_auto', [
+          { field: 'automation', state: 'ran', days: 30, automation_id: 'aut_1' },
+          { field: 'automation', state: 'gave_details', days: 7 },
+        ]),
+        // Saved before `days`: every stored run, read back as 365 days (Custom).
+        segmentRow('seg_legacy', [{ field: 'automation', state: 'ran' }]),
+        segmentRow('seg_legacy_form', [
+          { field: 'automation', state: 'gave_details', automation_id: 'aut_1' },
+        ]),
+      ],
+      '/app/automations': [{ id: 'aut_1', name: 'Welcome' }],
+    });
+    const [current, legacy, legacyForm] = await listAudienceSegments('cha_1');
+    expect(current?.rules).toEqual([
+      {
+        kind: 'engAuto',
+        days: 30,
+        automationId: 'aut_1',
+        automationName: 'Welcome',
+        post: '',
+      },
+      { kind: 'engForm', days: 7, automationId: '', post: '' },
+    ]);
+    expect(legacy?.rules).toEqual([
+      { kind: 'engAuto', days: 365, custom: true, automationId: '', post: '' },
+    ]);
+    expect(legacyForm?.rules).toEqual([
+      {
+        kind: 'engForm',
+        days: 365,
+        custom: true,
+        automationId: 'aut_1',
+        automationName: 'Welcome',
+        post: '',
+      },
+    ]);
+  });
+
+  it('leaves out an automation condition the rules cannot say', async () => {
+    answer({
+      '/app/segments': [
+        segmentRow('seg_failed', [{ field: 'automation', state: 'failed' }]),
+        segmentRow('seg_bad_days', [{ field: 'automation', state: 'ran', days: 'week' }]),
+      ],
+    });
+    expect(await listAudienceSegments('cha_1')).toEqual([]);
   });
 
   it('leaves out a segment the filter cannot say', async () => {
@@ -163,6 +216,33 @@ describe('saveAudienceSegment', () => {
       { idempotencyKey: 'key_1' },
     );
     expect(saved.id).toBe('seg_new');
+  });
+
+  it('saves the engagement automation rules with their days (#52, C1)', async () => {
+    postMock.mockResolvedValue({ data: segmentRow('seg_new', []) });
+    await saveAudienceSegment(
+      'cha_1',
+      'Leads',
+      [
+        { kind: 'engAuto', days: 7, automationId: '', post: '' },
+        { kind: 'engForm', days: 30, automationId: 'aut_1', post: '' },
+      ],
+      'key_4',
+    );
+    expect(postMock.mock.calls[0]?.[1]).toMatchObject({
+      conditions: {
+        op: 'and',
+        items: [
+          { field: 'automation', state: 'ran', days: 7 },
+          {
+            field: 'automation',
+            state: 'gave_details',
+            days: 30,
+            automation_id: 'aut_1',
+          },
+        ],
+      },
+    });
   });
 
   it('refuses a filter with no condition at all', async () => {

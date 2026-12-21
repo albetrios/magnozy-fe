@@ -223,18 +223,14 @@ function engagementCondition(
         ...(rule.automationId ? { automation_id: rule.automationId } : {}),
       };
     case 'engForm':
-      return {
-        op: 'or',
-        items: [
-          { field: 'has_email', value: true },
-          { field: 'has_phone', value: true },
-        ],
-      };
     case 'engAuto':
-      // `ran`: any stored run; no `automation_id` is any automation of the account.
+      // magnozy-be's `automation` condition (C1): `ran` is a run started within `days`,
+      // `gave_details` an email or phone given through an automation within `days`;
+      // no `automation_id` is any automation of the account.
       return {
         field: 'automation',
-        state: 'ran',
+        state: rule.kind === 'engAuto' ? 'ran' : 'gave_details',
+        days,
         ...(rule.automationId ? { automation_id: rule.automationId } : {}),
       };
     default:
