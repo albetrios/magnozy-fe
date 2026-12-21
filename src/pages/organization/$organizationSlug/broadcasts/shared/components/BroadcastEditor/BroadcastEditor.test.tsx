@@ -213,6 +213,7 @@ describe('BroadcastEditor', () => {
       expect(api.updateBroadcast).toHaveBeenCalledWith(
         'bc_1',
         expect.objectContaining({ segment_id: null, conditions: rules }),
+        '2026-12-01T10:00:00.000Z',
       );
     });
 
