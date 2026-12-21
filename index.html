@@ -378,7 +378,7 @@
           var(--color-tone-blush)
         );
         color: var(--color-night);
-        animation: app-splash-word 800ms cubic-bezier(0.16, 1, 0.3, 1) 1250ms both;
+        animation: app-splash-word 600ms cubic-bezier(0.16, 1, 0.3, 1) 600ms both;
       }
       .app-splash-tile svg {
         width: 18px;
@@ -402,7 +402,7 @@
         letter-spacing: -0.03em;
         color: var(--color-foreground);
         white-space: nowrap;
-        animation: app-splash-word 800ms cubic-bezier(0.16, 1, 0.3, 1) 1250ms both;
+        animation: app-splash-word 600ms cubic-bezier(0.16, 1, 0.3, 1) 600ms both;
       }
       /* The status header's theme pill (H:2976, PublicThemeToggle): drawn,
          not live — the splash plays before any JS, and the app's own toggle
@@ -419,7 +419,7 @@
         border-radius: 999px;
         border: 1px solid color-mix(in oklch, var(--color-foreground) 12%, transparent);
         background: color-mix(in oklch, var(--color-foreground) 6%, transparent);
-        animation: app-splash-word 800ms cubic-bezier(0.16, 1, 0.3, 1) 1250ms both;
+        animation: app-splash-word 600ms cubic-bezier(0.16, 1, 0.3, 1) 600ms both;
       }
       .app-splash-theme-slot {
         display: grid;
@@ -491,7 +491,7 @@
       #app-splash .app-splash-progress > span {
         line-height: normal;
       }
-      /* Frame 5: the greeting block rises at 1,900ms. The slot shifts the beat
+      /* Frame 5: the greeting block rises at 1,050ms. The slot shifts the beat
          (`--app-splash-block-delay`) when the session lands later, so the block
          then rises the moment it is ready. */
       .app-splash-block {
@@ -499,7 +499,7 @@
         flex-direction: column;
         align-items: center;
         gap: 10px;
-        animation: app-splash-up 500ms ease var(--app-splash-block-delay, 1900ms) both;
+        animation: app-splash-up 500ms ease var(--app-splash-block-delay, 1050ms) both;
       }
       .app-splash-progress {
         display: flex;

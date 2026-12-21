@@ -2,7 +2,11 @@ import { act, fireEvent, render, within } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { axe } from 'vitest-axe';
 
-import { dismissAppSplash, markAppContentSettled } from '@/lib/app-splash.ts';
+import {
+  dismissAppSplash,
+  markAppContentSettled,
+  SPLASH_FRAMES_MS,
+} from '@/lib/app-splash.ts';
 import { PRODUCT_NAME } from '@/lib/product-identity.ts';
 
 import {
@@ -102,11 +106,11 @@ describe('AppSplashSlot', () => {
       }
     });
 
-    it('rises on the 1,900ms beat of the splash’s own clock', () => {
+    it('rises on the 1,050ms beat of the splash’s own clock', () => {
       vi.advanceTimersByTime(800);
       renderSlot({});
       expect(within(slot).getByTestId(SPLASH_TEST_IDS.block)).toHaveStyle({
-        '--app-splash-block-delay': '1100ms',
+        '--app-splash-block-delay': '250ms',
       });
     });
 
@@ -202,8 +206,9 @@ describe('AppSplashSlot', () => {
 
       dismissAppSplash();
       markAppContentSettled();
+      // Just past the floor: fading, and not yet removed (exit + 520ms).
       act(() => {
-        vi.advanceTimersByTime(2100);
+        vi.advanceTimersByTime(SPLASH_FRAMES_MS + 100);
       });
       expect(document.getElementById('app-splash')).toHaveClass('app-splash-exiting');
     });

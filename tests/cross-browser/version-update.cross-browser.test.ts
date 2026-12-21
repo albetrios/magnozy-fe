@@ -11,7 +11,7 @@ const FAKE_NEW_BUILD = 'cross-browser-fake-build-id';
  * Until {@link ship} runs, `version.json` is the preview's own — the build this
  * page is running, so no update. The cue matters because of WHEN the app looks:
  * its first check fires 2s after bootstrap, and the boot splash never leaves
- * before the wordmark lands at 2,050ms. A new build seen while the splash is up
+ * before the wordmark lands at 1,200ms. A new build seen while the splash is up
  * reloads the tab at once — there is no screen to lose, so no toast is shown
  * (`check.ts` → `safeToReload`, QA-V3-7; pinned in `check.test.ts`). Advertised
  * from the first request, every check landed on the splash and the toast these

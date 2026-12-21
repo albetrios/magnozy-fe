@@ -75,12 +75,14 @@ const EXIT_FALLBACK_MS = 520;
 const REDUCED_EXIT_FALLBACK_MS = 80;
 
 /**
- * When the wordmark lands — frame 4 ends 2,050ms into the sequence (1,250ms delay
- * + 800ms, `index.html`). The exit never starts before it, however fast the boot
+ * When the wordmark lands — frame 4 ends 1,200ms into the sequence (600ms delay
+ * + 600ms, `index.html`): it starts as the mark settles (50 + 700ms ≈ 750ms) and
+ * runs quicker than the design's first cut (1,250ms + 800ms = 2,050ms), which held
+ * every returning visit ~0.85s past a ready page. The exit never starts before it, however fast the boot
  * resolves (Q-S1): the splash leaves when boot resolves, not on the prototype's
  * fixed 3,700ms timer.
  */
-export const SPLASH_FRAMES_MS = 2050;
+export const SPLASH_FRAMES_MS = 1200;
 
 /**
  * Reduced motion: every frame is at its end state at once, and the exit may start
@@ -89,11 +91,12 @@ export const SPLASH_FRAMES_MS = 2050;
 export const SPLASH_REDUCED_FRAMES_MS = 500;
 
 /**
- * When the greeting block rises — frame 5, 1,900ms into the sequence. The React
+ * When the greeting block rises — frame 5, 1,050ms into the sequence (150ms before
+ * the wordmark lands, the same overlap as the first cut's 1,900 / 2,050ms). The React
  * slot renders the block whenever the session is ready and shifts its animation
  * delays so it still rises on this beat (or at once, when the session is late).
  */
-export const SPLASH_BLOCK_AT_MS = 1900;
+export const SPLASH_BLOCK_AT_MS = 1050;
 
 /**
  * Grace period between the last hold releasing and the fade actually starting.
