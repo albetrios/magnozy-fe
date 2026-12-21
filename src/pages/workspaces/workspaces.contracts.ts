@@ -39,6 +39,9 @@ export interface WorkspaceCard {
   /** The caller's main role in it; `null` when magnozy-be sends none. */
   roleName: string | null;
   liveAutomations: number;
-  /** The team is paused (SUSPENDED); ARCHIVED and ACTIVE are not. */
+  /**
+   * The team is paused: SUSPENDED or ARCHIVED, which magnozy-be closes alike
+   * (`toOrganizationStatus`).
+   */
   paused: boolean;
 }

@@ -23,7 +23,7 @@ opens at sign-in and which to open now.
 every keystroke; focused on arrival), the rows and "Create workspace". A row is the 46px initials
 tile in the workspace's `logo_color` (tilted −5° / 4° on alternate rows), the name (one line,
 ellipsis), "{n} live automations" (D44), the role chip (shared `RoleChip`, D43) and, on a team
-paused by magnozy-be (`status` SUSPENDED; ARCHIVED is not), a "Paused" pill (#77). Picking a row
+paused by magnozy-be (`status` SUSPENDED or ARCHIVED, through `toOrganizationStatus`), a "Paused" pill (#77). Picking a row
 opens the workspace's Automations with "Opened {name}"; ArrowUp / ArrowDown move between rows.
 The rows come from `GET /users/me/organizations` through this island's own fetch
 (`workspaces.api.ts`), because the shared summary drops the colour, role and count; its cache key

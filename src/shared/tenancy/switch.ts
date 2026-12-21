@@ -18,8 +18,11 @@ import {
   toOrganization,
 } from './me-context.ts';
 import { deriveOrgContext, getActiveOrganizationId } from './organization-context.ts';
-import { cancelOrganizationQueries } from './organization-queries.ts';
-import { invalidateSessionContext } from './session-context.ts';
+import {
+  cancelOrganizationQueries,
+  removeOrganizationQueries,
+} from './organization-queries.ts';
+import { hydrateSessionContext, invalidateSessionContext } from './session-context.ts';
 
 const switchWire = z.object({
   access_token: z.string().min(1),
@@ -196,18 +199,25 @@ export async function switchToPersonal(): Promise<MeContext | undefined> {
  *   back to the next one (pinned → last switched → newest team → none). {@link refreshAccessToken}
  *   is the one path to it.
  * - **The order, each step for the one after it:**
- *   1. Cancel what the workspace left still has out. The store names it until `/` hydrates, and
- *      a read retried after the refresh would go out with the next workspace's token while its
- *      answer is cached under the left one's key — the switch's own rule
+ *   1. Cancel what the workspace left still has out. The store names it until the session context
+ *      is read again, and a read retried after the refresh would go out with the next workspace's
+ *      token while its answer is cached under the left one's key — the switch's own rule
  *      (`cancelReadsOfWorkspaceLeft`). Again once the token has moved, for reads that were
  *      answered 401 and retried with it.
  *   2. Drop the cached session context: the refresh switches back to the organization the cached
  *      context names, which here is the one just left.
  *   3. Let a refresh already in flight settle first — {@link refreshAccessToken} would join it, and
  *      one sent before the leave landed can mint a token for the workspace left.
- * - **A renewal that fails** hands the tab to a full load of `/`, whose boot refresh does the same
- *   move, and never settles: the caller's close, navigation and toast belong to a tab that is
- *   going away.
+ *   4. Read the session context with the new token ({@link hydrateSessionContext}), which moves
+ *      the store onto the next workspace — as a switch's answer does — so a read started from
+ *      here on (a live poll, a refetch on focus) is keyed to the workspace its token carries, and
+ *      `/` resolves from the cache. Then drop what is cached under the left workspace: a read
+ *      keyed to it while the context was out went with the new token, and the member no longer
+ *      holds the access it was read under (`removeOrganizationQueries`, as `organization-access.ts`
+ *      does for an ended membership).
+ * - **A renewal that fails** — the refresh or the context read — hands the tab to a full load of
+ *   `/`, whose boot refresh does the same move, and never settles: the caller's close, navigation
+ *   and toast belong to a tab that is going away.
  */
 export async function renewSessionAfterLeaving(): Promise<void> {
   const left = getActiveOrganizationId();
@@ -216,9 +226,11 @@ export async function renewSessionAfterLeaving(): Promise<void> {
   try {
     await settleInFlightRefresh();
     await refreshAccessToken();
+    cancelOrganizationQueries(left);
+    await hydrateSessionContext();
   } catch {
     window.location.assign('/');
     return new Promise<never>(() => undefined);
   }
-  cancelOrganizationQueries(left);
+  if (left) removeOrganizationQueries(left);
 }

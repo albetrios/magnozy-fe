@@ -3,12 +3,14 @@ import {
   getMyPermissions,
   toOrganizationPermissions,
 } from '@/shared/api/organization-api.ts';
-import { useOrganizationStore } from '@/shared/store/useOrganizationStore/index.ts';
+import {
+  toOrganizationStatus,
+  useOrganizationStore,
+} from '@/shared/store/useOrganizationStore/index.ts';
 
 import {
   type MeContext,
   meContextQueryKey,
-  type OrganizationStatusValue,
   type OrganizationSummary,
 } from './me-context.ts';
 import {
@@ -41,7 +43,7 @@ export async function findMembershipBySlug(slug: string): Promise<Organization |
           id: row.id,
           name: row.name,
           slug: row.slug,
-          status: toMembershipStatus(row.status),
+          status: toOrganizationStatus(row.status),
           logoUrl: row.logoUrl,
         })
       : null;
@@ -66,17 +68,8 @@ export async function findMembershipBySlug(slug: string): Promise<Organization |
 }
 
 /**
- * The guard's status for an organization's wire status: only SUSPENDED is paused — ARCHIVED
- * reads active, as it always has here.
- */
-export function toMembershipStatus(
-  status: OrganizationStatusValue,
-): Organization['status'] {
-  return status === 'SUSPENDED' ? 'suspended' : 'active';
-}
-
-/**
- * Whether the person's list, fetched afresh, marks the organization paused.
+ * Whether the person's list, fetched afresh, marks the organization paused (SUSPENDED or
+ * ARCHIVED — `toOrganizationStatus`).
  *
  * @remarks
  * For a switch magnozy-be refused: it refuses a member's switch into a paused team with the same
@@ -88,7 +81,7 @@ export function toMembershipStatus(
 export async function isMembershipPaused(organizationId: string): Promise<boolean> {
   const fresh = await refetchMyOrganizations();
   const row = fresh.find((o) => o.id === organizationId);
-  return row !== undefined && toMembershipStatus(row.status) === 'suspended';
+  return row !== undefined && toOrganizationStatus(row.status) === 'suspended';
 }
 
 /** Fetch the caller's list over the network and cache it in place of the one held. */
