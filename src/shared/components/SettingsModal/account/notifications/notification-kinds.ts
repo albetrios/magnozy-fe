@@ -22,7 +22,7 @@ export type EmailRow = (typeof EMAIL_ROWS)[number];
 /**
  * UI row → magnozy-be kinds (notification.constants.ts:144–231). "Automation stopped" and
  * "Automation error" are one kind, `automation_problem`, so the two switches move
- * together; "New message in inbox" carries the reply-window-closing kind (magnozy-be
+ * together; "Reply window closing" carries the reply-window-closing kind (magnozy-be
  * retired the per-message email kind).
  */
 export const ROW_KINDS: Record<EmailRow, readonly string[]> = {
