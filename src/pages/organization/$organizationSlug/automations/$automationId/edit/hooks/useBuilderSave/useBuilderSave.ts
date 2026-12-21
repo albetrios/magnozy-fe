@@ -1,9 +1,11 @@
 import { useQueryClient } from '@tanstack/react-query';
 import { useRef, useState } from 'react';
+import type { UseFormSetError } from 'react-hook-form';
 import { useTranslation } from 'react-i18next';
 
 import { notifyError } from '@/shared/errors/errorHandler.ts';
 import { apiErrorReasonOf, isHttpError } from '@/shared/errors/HttpError.ts';
+import { mapValidationErrors } from '@/shared/errors/map-validation-errors.ts';
 import { notify } from '@/shared/notify/index.ts';
 import { useAuthStore } from '@/shared/store/useAuthStore/index.ts';
 
@@ -12,6 +14,7 @@ import { createAutomation, getAutomation, updateAutomation } from '../../edit.ap
 import { BUILDER_KEYS as KEYS, BUILDER_NS } from '../../edit.constants.ts';
 import type { AutomationDetail, BuilderValues } from '../../edit.contracts.ts';
 import { toWriteBody } from '../../edit.mapping.ts';
+import { type BuilderStep, railSteps } from '../../edit.rail.ts';
 
 /** Pure: whether a write failed because someone else saved first (`409 record_changed`). */
 export function isRecordChanged(error: unknown): boolean {
@@ -87,6 +90,44 @@ export function holdsUnansweredSave({
   );
 }
 
+/**
+ * The fields that show the server's message under them, by the rail step that holds them: a
+ * registered input whose wire name `mapValidationErrors` maps onto it as it is (`body.ref_code`
+ * → `refCode`, the link name).
+ */
+const FIELD_ERROR_STEPS: ReadonlyMap<string, BuilderStep> = new Map([
+  ['refCode', 'refCode'],
+]);
+
+/**
+ * Sets a refused save's field errors under the fields the builder shows for `values`' trigger,
+ * through the one `mapValidationErrors` (#42, D12), focusing the first; `false` when none of
+ * them is named, so the caller toasts the error instead.
+ *
+ * @remarks
+ * A field the builder does not show takes no error: unseen, it would tell the person nothing,
+ * and an error on a field with no input would hold every later Save.
+ */
+export function showFieldErrors({
+  error,
+  values,
+  setError,
+}: {
+  error: unknown;
+  values: BuilderValues;
+  setError: UseFormSetError<BuilderValues>;
+}): boolean {
+  const steps = railSteps(values.triggerType);
+  let shown = false;
+  mapValidationErrors<BuilderValues>(error, (name, fieldError) => {
+    const step = FIELD_ERROR_STEPS.get(name);
+    if (!(step && steps.includes(step))) return;
+    setError(name, fieldError, { shouldFocus: !shown });
+    shown = true;
+  });
+  return shown;
+}
+
 /** Pure: the toast after a save, by the automation's status. */
 export function savedToastKey(status: AutomationDetail['status']): string {
   if (status === 'live') return KEYS.toast.savedLive;
@@ -106,6 +147,8 @@ export interface BuilderSaveOptions {
    * a quiet save (before going live), which stays put.
    */
   onSaved: (detail: AutomationDetail, created: boolean, quiet: boolean) => void;
+  /** The form's `setError`: a refused save's field errors go under their fields. */
+  setFieldError: UseFormSetError<BuilderValues>;
 }
 
 /**
@@ -127,6 +170,7 @@ export function useBuilderSave({
   detail,
   channelAccountId,
   onSaved,
+  setFieldError,
 }: BuilderSaveOptions) {
   const { t } = useTranslation(BUILDER_NS);
   const queryClient = useQueryClient();
@@ -155,7 +199,10 @@ export function useBuilderSave({
     return saved;
   };
 
-  /** A failed write: remembered (with what it sent) when it got no answer, then told. */
+  /**
+   * A failed write: remembered (with what it sent) when it got no answer, then told — the
+   * server's field errors under their fields, the toast when none is shown.
+   */
   const report = (
     error: unknown,
     base: AutomationDetail | null,
@@ -165,7 +212,8 @@ export function useBuilderSave({
       unansweredSaves.set(base.id, { updatedAt: base.updatedAt, values });
     }
     if (isRecordChanged(error)) notify.error(t(KEYS.toast.conflict));
-    else notifyError(error);
+    else if (!showFieldErrors({ error, values, setError: setFieldError }))
+      notifyError(error);
   };
 
   /**

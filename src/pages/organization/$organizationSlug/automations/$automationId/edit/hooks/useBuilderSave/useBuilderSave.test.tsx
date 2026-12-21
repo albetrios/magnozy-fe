@@ -15,6 +15,7 @@ import {
   holdsUnansweredSave,
   isRecordChanged,
   savedToastKey,
+  showFieldErrors,
   useBuilderSave,
 } from './useBuilderSave.ts';
 
@@ -76,6 +77,16 @@ const noAnswer = () =>
   new HttpError('Network error', 0, '/app/automations/aut', 'PATCH', undefined);
 const refused = (reason: string) =>
   new HttpError('Conflict', 409, '/app/automations/aut', 'PATCH', { error: { reason } });
+const LINK_NAME_RULE = 'Use 1 to 64 letters, digits, "_", "=" or "-".';
+/** magnozy-be's `400` validation answer naming `fields` (wire names). */
+const invalid = (...fields: string[]) =>
+  new HttpError('Bad Request', 400, '/app/automations/aut', 'PATCH', {
+    error: {
+      type: 'validation_error',
+      detail: 'Invalid values for fields in request',
+      errors: fields.map((field) => ({ field, message: LINK_NAME_RULE })),
+    },
+  });
 
 /** Renders the hook for `detail` with a fresh query cache. */
 function renderSave(detail: AutomationDetail) {
@@ -83,7 +94,12 @@ function renderSave(detail: AutomationDetail) {
   const onSaved = vi.fn();
   const view = renderHook(
     (props: { detail: AutomationDetail }) =>
-      useBuilderSave({ detail: props.detail, channelAccountId: 'cha_1', onSaved }),
+      useBuilderSave({
+        detail: props.detail,
+        channelAccountId: 'cha_1',
+        onSaved,
+        setFieldError: vi.fn(),
+      }),
     {
       initialProps: { detail },
       wrapper: ({ children }: { children: ReactNode }) => (
@@ -314,7 +330,13 @@ describe('useBuilderSave on a fresh draft (#38)', () => {
     const queryClient = new QueryClient();
     // The page has not opened the saved draft yet: `detail` stays `null`.
     const { result } = renderHook(
-      () => useBuilderSave({ detail: null, channelAccountId: 'cha_1', onSaved }),
+      () =>
+        useBuilderSave({
+          detail: null,
+          channelAccountId: 'cha_1',
+          onSaved,
+          setFieldError: vi.fn(),
+        }),
       {
         wrapper: ({ children }: { children: ReactNode }) => (
           <QueryClientProvider client={queryClient}>{children}</QueryClientProvider>
@@ -337,5 +359,87 @@ describe('useBuilderSave on a fresh draft (#38)', () => {
       false,
       false,
     ]);
+  });
+});
+
+describe('useBuilderSave on a refused field (#42)', () => {
+  beforeEach(() => {
+    vi.resetAllMocks();
+  });
+
+  const linkValues = () => ({
+    ...automation('aut_link', 'v1', ME).values,
+    triggerType: 'ref_link' as const,
+    refCode: 'summer sale',
+  });
+
+  it("puts the server's message under the link-name field, focused", () => {
+    const setError = vi.fn();
+    expect(
+      showFieldErrors({
+        error: invalid('body.ref_code'),
+        values: linkValues(),
+        setError,
+      }),
+    ).toBe(true);
+    expect(setError).toHaveBeenCalledWith(
+      'refCode',
+      { type: 'server', message: LINK_NAME_RULE },
+      { shouldFocus: true },
+    );
+  });
+
+  it('shows nothing under a field the builder does not show, so the error is toasted', () => {
+    const setError = vi.fn();
+    const keywordDm = { ...linkValues(), triggerType: 'dm_keyword' as const };
+    expect(
+      showFieldErrors({ error: invalid('body.ref_code'), values: keywordDm, setError }),
+    ).toBe(false);
+    expect(
+      showFieldErrors({
+        error: invalid('body.keywords'),
+        values: linkValues(),
+        setError,
+      }),
+    ).toBe(false);
+    expect(
+      showFieldErrors({ error: refused('name_taken'), values: linkValues(), setError }),
+    ).toBe(false);
+    expect(setError).not.toHaveBeenCalled();
+  });
+
+  it('a refused Save shows the field error instead of the general toast', async () => {
+    const held = automation('aut_link', 'v1', ME);
+    const unshown = invalid('body.keywords');
+    api.updateAutomation
+      .mockRejectedValueOnce(invalid('body.ref_code'))
+      .mockRejectedValueOnce(unshown);
+    const setFieldError = vi.fn();
+    const queryClient = new QueryClient();
+    const { result } = renderHook(
+      () =>
+        useBuilderSave({
+          detail: held,
+          channelAccountId: 'cha_1',
+          onSaved: vi.fn(),
+          setFieldError,
+        }),
+      {
+        wrapper: ({ children }: { children: ReactNode }) => (
+          <QueryClientProvider client={queryClient}>{children}</QueryClientProvider>
+        ),
+      },
+    );
+
+    await act(() => result.current.save(linkValues()));
+    expect(setFieldError).toHaveBeenCalledWith(
+      'refCode',
+      { type: 'server', message: LINK_NAME_RULE },
+      { shouldFocus: true },
+    );
+    expect(notifyError).not.toHaveBeenCalled();
+
+    await act(() => result.current.save(linkValues()));
+    expect(notifyError).toHaveBeenCalledWith(unshown);
   });
 });

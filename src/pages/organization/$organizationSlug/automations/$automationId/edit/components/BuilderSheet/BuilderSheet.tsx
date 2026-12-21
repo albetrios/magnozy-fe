@@ -95,6 +95,7 @@ export function BuilderSheet(props: BuilderSheetProps) {
       flushSync(() => resetFormInPlace(form, saved.values));
       if (!quiet) props.onSaved(saved, created);
     },
+    setFieldError: form.setError,
   });
   const guard = useUnsavedChangesGuard({ when: dirty && canWrite });
 
