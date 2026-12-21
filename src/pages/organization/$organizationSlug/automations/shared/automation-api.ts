@@ -44,6 +44,9 @@ export const automationKeys = {
   suggestions: (accountId: string) => ['automations', 'suggestions', accountId] as const,
   /** The organization's checklist, keyed by the account open (it belongs to one organization). */
   checklist: (accountId: string) => ['automations', 'checklist', accountId] as const,
+  /** What the account may use, read by the builder for its plan lock (#39). */
+  capabilities: (accountId: string) =>
+    ['automations', 'capabilities', accountId] as const,
 };
 
 /** magnozy-be's 404 reason for a team-only read on a personal organization. */
