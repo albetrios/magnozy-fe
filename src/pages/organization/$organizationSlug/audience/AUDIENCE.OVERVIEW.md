@@ -45,7 +45,8 @@ rules, without the search or the URL tag — so with no search or URL tag active
 a segment's number is the list it opens (#50). The saved segments are counted
 only while the menu is open, back from the minute it opened, and picking one
 applies that same time to its "last N days" rules, so the list it opens is the
-one counted however long the page has been open. A queued job — a bulk tag, a tag rename, merge or
+one counted however long the page has been open; reopened in a new minute, a
+segment keeps its last number until the new count answers. A queued job — a bulk tag, a tag rename, merge or
 delete, and a bulk contact delete once its 10-second grace ends — is read again
 at 1.5, 3, 6 and 12 seconds: the tags and the list's first page, the pages after
 it only if that page moved (`pollFirstPages`; 2 requests a round while the first
