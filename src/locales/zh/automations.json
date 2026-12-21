@@ -418,6 +418,8 @@
     "recipes": "Ready-made automations",
     "scratch": "Start from scratch",
     "top": "Most used",
+    "comingSoon": "Coming soon",
+    "notReady": "Waiting on Meta's approval — not ready to go live yet.",
     "emptyTitle": "Nothing matches",
     "emptyBody": "Nothing starts an automation with “{{query}}”. Try a shorter word.",
     "switched": "Start changed. Your messages are kept.",

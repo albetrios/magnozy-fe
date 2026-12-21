@@ -210,9 +210,26 @@ export const START_OPTIONS: readonly StartOption[] = [
   scratch('tag_removed', 'other', 'tag_removed', Tag),
 ];
 
-/** Pure: the option behind a `?start=` id, or `null` for an unknown one. */
+/**
+ * Ways to start magnozy-be refuses to put live until Meta approves them
+ * (`feature_not_offered`). The website's copy of magnozy-be's
+ * `APP_UNTESTED_META_TRIGGER_TYPES` (`instagram-sending.constants.ts`): change both together
+ * (bug 49).
+ */
+export const UNTESTED_START_TRIGGERS: readonly TriggerType[] = ['mention'];
+
+/** Pure: whether a way to start is still waiting on Meta's approval (bug 49). */
+export function isUntestedTrigger(trigger: TriggerType): boolean {
+  return UNTESTED_START_TRIGGERS.includes(trigger);
+}
+
+/**
+ * Pure: the option behind a `?start=` id, or `null` for an unknown one — or for one still
+ * waiting on Meta, so a `?start=mention` link opens the default draft (bug 49).
+ */
 export function startOptionOf(id: string | undefined): StartOption | null {
-  return START_OPTIONS.find((option) => option.id === id) ?? null;
+  const option = START_OPTIONS.find((candidate) => candidate.id === id) ?? null;
+  return option && !isUntestedTrigger(option.seed.trigger) ? option : null;
 }
 
 /** Pure: the place a trigger opens on in switch mode. */
