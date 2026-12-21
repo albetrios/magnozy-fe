@@ -66,6 +66,8 @@ const ACCOUNT: AccountDetail = {
   connectionId: 'conn_1',
   connectionStatusOfBusiness: 'active',
   isPaused: false,
+  hasSendingStop: false,
+  stopReason: null,
   connectedAt: '2026-01-01T00:00:00.000Z',
   lastSyncedAt: null,
   markSeen: true,
@@ -191,6 +193,63 @@ describe('ConnectedAccountDetail', () => {
     );
     await userEvent.click(screen.getByTestId('connected-detail-reconnect'));
     expect(reconnectMutate).toHaveBeenCalledWith('conn_1');
+  });
+
+  it('says Needs attention with the fix when Instagram blocks its messages (bug 12)', () => {
+    useAccountDetailMock.mockReturnValue(
+      detailResult({
+        data: { ...ACCOUNT, hasSendingStop: true, stopReason: 'access_off' },
+      }),
+    );
+    render(<ConnectedAccountDetail id="acc_1" renderHeader={renderHeader} />);
+    const status = screen.getByTestId('connected-detail-status');
+    expect(status).toHaveTextContent(copy(D.stopTitle));
+    expect(status).toHaveTextContent(copy(D.stopTag));
+    expect(status).toHaveTextContent(copy(D.stopAccessOff));
+    expect(status).not.toHaveTextContent(copy(D.okTag));
+  });
+
+  it.each([
+    ['login_expired', D.stopReconnect],
+    ['wrong_permission', D.stopReconnect],
+    ['account_not_shared', D.stopReconnect],
+    ['too_fast', D.stopOther],
+    [null, D.stopOther],
+  ])('words a %s stop as its own reason line', (stopReason, key) => {
+    useAccountDetailMock.mockReturnValue(
+      detailResult({ data: { ...ACCOUNT, hasSendingStop: true, stopReason } }),
+    );
+    render(<ConnectedAccountDetail id="acc_1" renderHeader={renderHeader} />);
+    expect(screen.getByTestId('connected-detail-status')).toHaveTextContent(copy(key));
+  });
+
+  it('keeps Paused and Needs reconnecting ahead of a sending stop', () => {
+    useAccountDetailMock.mockReturnValue(
+      detailResult({
+        data: {
+          ...ACCOUNT,
+          isPaused: true,
+          hasSendingStop: true,
+          stopReason: 'access_off',
+        },
+      }),
+    );
+    const { unmount } = render(
+      <ConnectedAccountDetail id="acc_1" renderHeader={renderHeader} />,
+    );
+    expect(screen.getByTestId('connected-detail-status')).toHaveTextContent(
+      copy(D.pausedTitle),
+    );
+    unmount();
+    useAccountDetailMock.mockReturnValue(
+      detailResult({
+        data: { ...ACCOUNT, connectionStatus: 'error', hasSendingStop: true },
+      }),
+    );
+    render(<ConnectedAccountDetail id="acc_1" renderHeader={renderHeader} />);
+    expect(screen.getByTestId('connected-detail-status')).toHaveTextContent(
+      copy(D.badTitle),
+    );
   });
 
   it('pauses the account and saves "mark chats as read"', async () => {

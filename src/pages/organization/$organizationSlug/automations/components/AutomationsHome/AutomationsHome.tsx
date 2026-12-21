@@ -93,8 +93,9 @@ export function AutomationsHome({ account, base, access }: AutomationsHomeProps)
     notifyOnError: false,
   });
   const problemsQuery = useAppQuery({
-    queryKey: automationKeys.problems(account.id),
-    queryFn: () => listHealthProblems(account.id),
+    queryKey: automationKeys.problems(account.id, account.connectionId),
+    queryFn: () =>
+      listHealthProblems({ accountId: account.id, connectionId: account.connectionId }),
     notifyOnError: false,
   });
 
