@@ -14,4 +14,30 @@ describe('SwitchRow', () => {
     fireEvent.click(await screen.findByRole('switch', { name: 'Ask them to follow' }));
     expect(onChange).toHaveBeenCalledWith(true);
   });
+
+  it('keeps its badge out of the name and reads its help as the description', async () => {
+    renderWithProviders(
+      <SwitchRow
+        label="Reply like a person"
+        checked={false}
+        onCheckedChange={vi.fn()}
+        badge={<span>Creator</span>}
+        help="On the Creator plan."
+        disabled
+      />,
+    );
+    const toggle = await screen.findByRole('switch', { name: 'Reply like a person' });
+    expect(screen.getByText('Creator')).toBeInTheDocument();
+    expect(toggle).toHaveAccessibleDescription('On the Creator plan.');
+    expect(toggle).toBeDisabled();
+  });
+
+  it('has no description without help', async () => {
+    renderWithProviders(
+      <SwitchRow label="Mention them" checked={false} onCheckedChange={vi.fn()} />,
+    );
+    expect(
+      await screen.findByRole('switch', { name: 'Mention them' }),
+    ).not.toHaveAttribute('aria-describedby');
+  });
 });

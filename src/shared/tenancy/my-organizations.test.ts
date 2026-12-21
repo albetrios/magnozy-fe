@@ -9,9 +9,12 @@ vi.mock('@/core/http/fetch-client.ts', () => ({
 }));
 
 import { apiClient } from '@/core/http/fetch-client.ts';
+import { ERRORS_KEYS } from '@/lib/i18n/errors.constants.ts';
 
 import {
   createOrganization,
+  createOrganizationSchema,
+  ORGANIZATION_SLUG_PATTERN,
   organizationSchema,
   updateOrganization,
   updateOrganizationSchema,
@@ -54,6 +57,58 @@ describe('createOrganization', () => {
     vi.mocked(apiClient.post).mockResolvedValue({ data: { id: 'org-5' } });
 
     await expect(createOrganization({ name: 'Bad' })).rejects.toThrow();
+  });
+});
+
+describe('the workspace URL rule (#81)', () => {
+  it("is magnozy-be's SLUG_REGEX, character for character", () => {
+    // magnozy-be `src/shared/constants/index.ts` SLUG_REGEX — the server refuses a create whose
+    // slug breaks it (400 `body.slug`). Change both together, never one.
+    expect(ORGANIZATION_SLUG_PATTERN.source).toBe('^[a-z0-9]+(?:-[a-z0-9]+)*$');
+    expect(ORGANIZATION_SLUG_PATTERN.flags).toBe('');
+  });
+
+  it.each(['-shop-', 'shop-', '-shop', 'a--b', 'a b', 'shöp'])('refuses %s', (slug) => {
+    const result = createOrganizationSchema.safeParse({ name: 'Shop', slug });
+    expect(result.success).toBe(false);
+  });
+
+  it.each([
+    ['my-shop', 'my-shop'],
+    ['shop2', 'shop2'],
+    ['  My-Shop ', 'my-shop'],
+    ['', ''],
+  ])('takes %j as %j', (slug, parsed) => {
+    expect(createOrganizationSchema.parse({ name: 'Shop', slug }).slug).toBe(parsed);
+  });
+
+  it('leaves the URL out when none is given', () => {
+    expect(createOrganizationSchema.parse({ name: 'Shop' }).slug).toBeUndefined();
+  });
+});
+
+describe("the form's messages are translation keys (#81)", () => {
+  const messageOf = (result: {
+    success: boolean;
+    error?: { issues: { message: string }[] };
+  }) => result.error?.issues[0]?.message;
+
+  it.each([
+    [{ name: '  ' }, ERRORS_KEYS.frontend.organization.nameRequired],
+    [{ name: 'a'.repeat(101) }, ERRORS_KEYS.frontend.organization.nameTooLong],
+    [
+      { name: 'Shop', slug: 'a'.repeat(51) },
+      ERRORS_KEYS.frontend.organization.slugTooLong,
+    ],
+    [{ name: 'Shop', slug: 'a--b' }, ERRORS_KEYS.frontend.organization.slugFormat],
+  ])('refuses %j with %s', (input, key) => {
+    expect(messageOf(createOrganizationSchema.safeParse(input))).toBe(key);
+  });
+
+  it('words a rename the same way', () => {
+    expect(messageOf(updateOrganizationSchema.safeParse({ name: '' }))).toBe(
+      ERRORS_KEYS.frontend.organization.nameRequired,
+    );
   });
 });
 

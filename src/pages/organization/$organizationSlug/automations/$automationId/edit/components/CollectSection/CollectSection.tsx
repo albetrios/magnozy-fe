@@ -1,3 +1,4 @@
+import { useId } from 'react';
 import { useTranslation } from 'react-i18next';
 
 import { Switch } from '@/shared/components/ui/switch.tsx';
@@ -11,7 +12,9 @@ import {
 } from '../../edit.constants.ts';
 import { BUILDER_LIMITS } from '../../edit.contracts.ts';
 import { useBuilderField } from '../../hooks/useBuilderField/index.ts';
+import { usePlanLocks } from '../../hooks/usePlanLocks/index.ts';
 import { ChipInput } from '../ChipInput/index.ts';
+import { CreatorPill } from '../CreatorPill/index.ts';
 import { type SectionHover, SectionShell } from '../SectionShell/index.ts';
 
 /** One "Ask for their …" card's content: the switch, the wordings and the line under them. */
@@ -23,13 +26,19 @@ interface AskCardProps {
   wordings: string[];
   onWordings: (next: string[]) => void;
   note: string;
+  /**
+   * The workspace's plan leaves this part off (#39): the "Creator" pill and the upgrade note,
+   * and the switch cannot be turned on — one already on (a draft saved before) can be turned off.
+   */
+  locked: boolean;
   onHover?: SectionHover;
 }
 
 /**
  * One option card (prototype `data-fw-jstep` `collect` / `phone`): the title and switch, then
  * the question box — its mono label, the wordings as rows and the "add another" input with the
- * Enter cap — and the note under it.
+ * Enter cap — and the note under it. On a plan without the part, the "Creator" pill after the
+ * title and the upgrade note under it (automation-builder.md:7,76).
  */
 function AskCard({
   kind,
@@ -39,23 +48,36 @@ function AskCard({
   wordings,
   onWordings,
   note,
+  locked,
   onHover,
 }: AskCardProps) {
   const { t } = useTranslation(BUILDER_NS);
   const title = t(KEYS.collect[kind]);
+  const lockNoteId = useId();
   return (
     <SectionShell
       step="collect"
       icon={<Icon />}
       title={title}
+      badge={locked ? <CreatorPill testId={`builder-${kind}-creator`} /> : undefined}
       hint={t(KEYS.collect.tip)}
+      help={
+        locked ? (
+          <span id={lockNoteId} data-testid={`builder-${kind}-creator-note`}>
+            {t(KEYS.collect.creatorNote)}
+          </span>
+        ) : undefined
+      }
       on={on}
       testId={kind === 'phone' ? `${IDS.section('collect')}-phone` : undefined}
       action={
         <Switch
           checked={on}
           onCheckedChange={onToggle}
+          // Locked: it can still be turned off, never on.
+          disabled={locked && !on}
           aria-label={title}
+          aria-describedby={locked ? lockNoteId : undefined}
           data-testid={`builder-${kind}-switch`}
         />
       }
@@ -96,10 +118,11 @@ function AskCard({
 /**
  * "Ask for their email" and "Ask for their phone number" (data capture), one option card each
  * as in the prototype: up to 10 wordings, one picked each time; email is asked first, then
- * phone.
+ * phone. Each is locked on a plan without it (`email_ask` / `phone_ask`, {@link usePlanLocks}).
  */
 export function CollectSection({ onHover }: { onHover?: SectionHover }) {
   const { t } = useTranslation(BUILDER_NS);
+  const locks = usePlanLocks();
   const [emailOn, setEmailOn] = useBuilderField('emailOn');
   const [emails, setEmails] = useBuilderField('emailWordings');
   const [phoneOn, setPhoneOn] = useBuilderField('phoneOn');
@@ -115,6 +138,7 @@ export function CollectSection({ onHover }: { onHover?: SectionHover }) {
         wordings={emails}
         onWordings={setEmails}
         note={help}
+        locked={locks.has('email_ask')}
         onHover={onHover}
       />
       <AskCard
@@ -125,6 +149,7 @@ export function CollectSection({ onHover }: { onHover?: SectionHover }) {
         wordings={phones}
         onWordings={setPhones}
         note={emailOn ? `${help} ${t(KEYS.collect.order)}` : help}
+        locked={locks.has('phone_ask')}
         onHover={onHover}
       />
     </>
