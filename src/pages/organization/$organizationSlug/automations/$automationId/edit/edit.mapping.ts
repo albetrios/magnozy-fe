@@ -59,6 +59,7 @@ export interface SeedCopy {
 const EMPTY_VALUES: Omit<BuilderValues, 'triggerType'> = {
   name: '',
   alsoStartFrom: [],
+  defaultReplyMode: null,
   targetScope: 'any',
   targetMediaId: '',
   targetStoryId: '',
@@ -182,6 +183,7 @@ export function detailFromWire(wire: AutomationDetailWire): AutomationDetail {
       name: wire.name,
       triggerType: wire.trigger_type,
       alsoStartFrom: wire.also_start_from ?? [],
+      defaultReplyMode: wire.default_reply_mode ?? null,
       targetScope: scopeOf(wire.target_scope),
       targetMediaId: wire.target_instagram_media_id ?? '',
       targetStoryId: wire.target_instagram_story_id ?? '',
@@ -234,6 +236,15 @@ function messageToWire(message: BuilderMessage): Loose {
 }
 
 /**
+ * Pure: the reply mode to write — the saved one kept; `once_a_day` (magnozy-be's default for a
+ * catch-all) when a catch-all has none, which go-live otherwise refuses (D10, #37).
+ */
+function defaultReplyModeOf(values: BuilderValues): BuilderValues['defaultReplyMode'] {
+  if (values.defaultReplyMode !== null) return values.defaultReplyMode;
+  return values.triggerType === 'default_reply' ? 'once_a_day' : null;
+}
+
+/**
  * Pure: the writable body of the values. `steps` are the saved ones: versions after the
  * first, the hello's wait and nudge, and any message kind the builder does not edit are
  * written back unchanged.
@@ -275,6 +286,7 @@ export function toWriteBody(
     name: values.name.trim(),
     trigger_type: values.triggerType,
     also_start_from: alsoStartFor(values.triggerType, values.alsoStartFrom),
+    default_reply_mode: defaultReplyModeOf(values),
     target_scope: values.targetScope,
     target_instagram_media_id: values.targetMediaId || null,
     target_instagram_story_id: values.targetStoryId || null,
