@@ -2093,9 +2093,13 @@ html[data-theme='magnozy-aubergine-pastel']
     var(--color-phone-titanium-dark) 74%,
     var(--color-phone-titanium-mid) 100%
   );
+  /* A soft far shadow, a tight contact shadow, the hairline outline, and a sheen along the
+     metal's inner edge so the rim reads as a machined band at 2× too. */
   box-shadow:
     0 30px 60px -14px oklch(0.17 0.05 295 / 0.5),
-    0 0 0 0.5px oklch(0 0 0 / 0.5);
+    0 8px 16px -6px oklch(0.17 0.05 295 / 0.35),
+    0 0 0 0.5px oklch(0 0 0 / 0.5),
+    inset 0 0 0 0.75px oklch(1 0 0 / 0.35);
 }
 @utility phone-bezel {
   border-radius: 12.8% / 6.2%;
@@ -2104,6 +2108,9 @@ html[data-theme='magnozy-aubergine-pastel']
 }
 @utility phone-screen {
   border-radius: 11.6% / 5.6%;
+  /* Its own stacking context, so a playing <video> stays clipped to the rounded corners
+     (WebKit otherwise paints video layers square over them). */
+  isolation: isolate;
 }
 @utility phone-key {
   border-radius: 2px;

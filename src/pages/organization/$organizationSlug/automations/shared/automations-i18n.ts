@@ -23,4 +23,7 @@ export const POST_MEDIA_KEYS = {
   viewTip: 'postMedia.viewTip',
   open: 'postMedia.open',
   noVideo: 'postMedia.noVideo',
+  pause: 'postMedia.pause',
+  playNamed: 'postMedia.playNamed',
+  pauseNamed: 'postMedia.pauseNamed',
 } as const;

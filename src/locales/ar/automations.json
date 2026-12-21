@@ -623,6 +623,9 @@
     "playTip": "Play here",
     "viewTip": "See it larger",
     "open": "Open on Instagram",
-    "noVideo": "This video can't play here — open it on Instagram."
+    "noVideo": "This video can't play here — open it on Instagram.",
+    "pause": "Pause the video",
+    "playNamed": "Play {{label}}",
+    "pauseNamed": "Pause {{label}}"
   }
 }

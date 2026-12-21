@@ -12,7 +12,7 @@ import { AUTOMATIONS_TEST_IDS as IDS } from '../../automations.constants.ts';
 import type { PickableMedia } from '../../shared/account-media.ts';
 import {
   MediaKindBadge,
-  postAspectClass,
+  PostFrame,
   postMediaKindOf,
   PostPlayer,
 } from '../../shared/components/PostMedia/index.ts';
@@ -30,8 +30,9 @@ export interface RowThumbProps {
 
 /**
  * The row's thumbnail: the post's picture (its `thumbnail_url`) when it listens to one post,
- * else the way-to-start icon, shaped as the post (a reel tall). Resting the pointer on the picture
- * (not scrolling past it) shows it large with its kind; its play
+ * else the way-to-start icon — always a square, the post fit and centred in it (a reel whole
+ * between side bars, never a tall box). Resting the pointer on the picture (not scrolling past
+ * it) shows it large, still square, with its kind; its play
  * button opens a popover that plays the reel (or shows the photo) with "Open on Instagram".
  * It sits above the row's stretched "open" button.
  */
@@ -43,41 +44,37 @@ export function RowThumb({ rowId, media, icon: Icon, toneClassName }: RowThumbPr
   const [playing, setPlaying] = useState(false);
   const picture = failed ? null : (media?.picture ?? null);
 
-  const tile = (
-    <span
-      className={cn(
-        'text-foreground relative flex h-11 -rotate-3 items-center justify-center overflow-hidden rounded-md',
-        picture && media ? postAspectClass(media) : 'w-11',
-        toneClassName,
-      )}
-    >
-      {picture ? (
-        <img
-          src={picture}
-          alt=""
-          loading="lazy"
-          referrerPolicy="no-referrer"
-          onError={() => setFailed(true)}
-          data-testid={IDS.rowPicture(rowId)}
-          className="absolute inset-0 size-full object-cover"
-        />
-      ) : (
+  const tile =
+    picture && media ? (
+      <span className="block -rotate-3">
+        <PostFrame
+          media={media}
+          onPictureError={() => setFailed(true)}
+          pictureTestId={IDS.rowPicture(rowId)}
+          className="size-11 rounded-md"
+        >
+          <span className="absolute inset-0 flex items-center justify-center">
+            <PostPlayer
+              media={media}
+              testId={IDS.rowPlayer(rowId)}
+              onOpenChange={(open) => {
+                setPlaying(open);
+                if (open) setHovered(false);
+              }}
+            />
+          </span>
+        </PostFrame>
+      </span>
+    ) : (
+      <span
+        className={cn(
+          'text-foreground relative flex size-11 -rotate-3 items-center justify-center overflow-hidden rounded-md',
+          toneClassName,
+        )}
+      >
         <Icon aria-hidden className="size-4.5" />
-      )}
-      {picture && media ? (
-        <span className="absolute inset-0 flex items-center justify-center">
-          <PostPlayer
-            media={media}
-            testId={IDS.rowPlayer(rowId)}
-            onOpenChange={(open) => {
-              setPlaying(open);
-              if (open) setHovered(false);
-            }}
-          />
-        </span>
-      ) : null}
-    </span>
-  );
+      </span>
+    );
 
   if (!(picture && media)) return <span aria-hidden>{tile}</span>;
   if (!canHover) return <div className="relative z-10">{tile}</div>;
@@ -92,15 +89,11 @@ export function RowThumb({ rowId, media, icon: Icon, toneClassName }: RowThumbPr
       >
         <HoverCardTrigger asChild>{tile}</HoverCardTrigger>
         <HoverCardContent side="right" align="start" className="relative w-auto p-2">
-          <img
-            src={picture}
-            alt=""
-            referrerPolicy="no-referrer"
-            data-testid={IDS.rowPicturePreview(rowId)}
-            className={cn(
-              'bg-muted h-72 rounded-md object-cover',
-              postAspectClass(media),
-            )}
+          <PostFrame
+            media={media}
+            eager
+            pictureTestId={IDS.rowPicturePreview(rowId)}
+            className="size-72 rounded-md"
           />
           <MediaKindBadge
             kind={postMediaKindOf(media)}
