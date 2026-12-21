@@ -22,7 +22,8 @@ import { CONVERSATION_TEST_IDS } from './conversation-id.constants.ts';
 
 /**
  * One conversation (inbox.md › Thread): header, the contact strip, the
- * message log and the composer. Opening it marks it read for the team once.
+ * message log and the composer (one per chat). Opening it marks it read for
+ * the team once.
  */
 export function ConversationPage() {
   const { t } = useTranslation(INBOX_NS);
@@ -98,7 +99,9 @@ export function ConversationPage() {
         windowClosed={!current.window.is_open}
         windowEndedAt={current.window.ends_at}
       />
-      <Composer conversation={current} />
+      {/* Keyed by its chat (#59): another chat gets a new reply box — the typed text, a
+          file waiting to send and a failed send's text never follow to another chat. */}
+      <Composer key={current.id} conversation={current} />
     </section>
   );
 }
