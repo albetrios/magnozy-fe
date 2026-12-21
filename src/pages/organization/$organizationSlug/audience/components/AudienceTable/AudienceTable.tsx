@@ -36,11 +36,15 @@ type BulkTagAction = 'add_tag' | 'remove_tag';
 /** How many of the most used tags the bulk bar offers as one-tap adds. */
 const QUICK_TAGS = 4;
 
-/** The floating bulk card's actions: Add tag (its main one), Remove tag, Export, Delete. */
+/**
+ * The floating bulk card's actions: Add tag (its main one), Remove tag, Export, Delete —
+ * each only for a member allowed to do it.
+ */
 function bulkActionsOf({
   t,
   canWrite,
   canDelete,
+  canExport,
   onTag,
   onBulkExport,
   onBulkDelete,
@@ -48,6 +52,7 @@ function bulkActionsOf({
   t: TFunction;
   canWrite: boolean;
   canDelete: boolean;
+  canExport: boolean;
   onTag: (contacts: readonly Contact[], action: BulkTagAction) => void;
   onBulkExport: (contacts: readonly Contact[]) => void;
   onBulkDelete: (contacts: readonly Contact[]) => void;
@@ -70,12 +75,14 @@ function bulkActionsOf({
       },
     );
   }
-  actions.push({
-    id: 'export',
-    label: t(AUDIENCE_KEYS.bulk.export),
-    icon: Download,
-    onSelect: onBulkExport,
-  });
+  if (canExport) {
+    actions.push({
+      id: 'export',
+      label: t(AUDIENCE_KEYS.bulk.export),
+      icon: Download,
+      onSelect: onBulkExport,
+    });
+  }
   if (canDelete) {
     actions.push({
       id: 'delete',
@@ -110,6 +117,7 @@ export function AudienceTable({
   activeId,
   canWrite,
   canDelete,
+  canExport,
   onOpen,
   onBulkTag,
   quickTags = [],
@@ -132,6 +140,8 @@ export function AudienceTable({
   activeId: string | undefined;
   canWrite: boolean;
   canDelete: boolean;
+  /** `contact:export` (Owner and Admin): without it the bar offers no Export. */
+  canExport: boolean;
   onOpen: (contact: Contact) => void;
   /** Add or remove a typed tag (the bulk tag dialog). */
   onBulkTag: (contacts: readonly Contact[]) => void;
@@ -207,6 +217,7 @@ export function AudienceTable({
     t,
     canWrite,
     canDelete,
+    canExport,
     onTag: applyTyped,
     onBulkExport,
     onBulkDelete,

@@ -22,7 +22,8 @@ import { CONVERSATION_TEST_IDS } from './conversation-id.constants.ts';
 
 /**
  * One conversation (inbox.md › Thread): header, the contact strip, the
- * message log and the composer. Opening it marks it read for the team once.
+ * message log and the composer (one per chat). Opening it marks it read for
+ * the team, and so does each new message that arrives while it is open.
  */
 export function ConversationPage() {
   const { t } = useTranslation(INBOX_NS);
@@ -36,11 +37,16 @@ export function ConversationPage() {
   const markedFor = useRef<string | null>(null);
 
   const unread = conversation.data?.unread_count ?? 0;
+  const lastMessageAt = conversation.data?.last_message.at ?? '';
   useEffect(() => {
-    if (unread === 0 || markedFor.current === conversationId) return;
-    markedFor.current = conversationId;
+    // Keyed on the chat AND its last message (#61): a new message in the open chat
+    // marks it read again, the same message never twice — a failed mark keeps
+    // its key, so no retry storm.
+    const markKey = `${conversationId}|${lastMessageAt}`;
+    if (unread === 0 || markedFor.current === markKey) return;
+    markedFor.current = markKey;
     markRead.mutate(conversationId);
-  }, [conversationId, markRead, unread]);
+  }, [conversationId, lastMessageAt, markRead, unread]);
 
   const backToList = () => {
     void router.navigate({ href: inboxHref(organizationSlug, search) });
@@ -98,7 +104,9 @@ export function ConversationPage() {
         windowClosed={!current.window.is_open}
         windowEndedAt={current.window.ends_at}
       />
-      <Composer conversation={current} />
+      {/* Keyed by its chat (#59): another chat gets a new reply box — the typed text, a
+          file waiting to send and a failed send's text never follow to another chat. */}
+      <Composer key={current.id} conversation={current} />
     </section>
   );
 }
