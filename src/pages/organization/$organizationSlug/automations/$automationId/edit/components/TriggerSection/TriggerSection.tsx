@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { useFormContext } from 'react-hook-form';
 import { useTranslation } from 'react-i18next';
 
 import { cn } from '@/lib/utils.ts';
@@ -19,9 +20,11 @@ import {
   BUILDER_NS,
   BUILDER_TEST_IDS as IDS,
 } from '../../edit.constants.ts';
+import type { BuilderValues } from '../../edit.contracts.ts';
 import { useBuilderField } from '../../hooks/useBuilderField/index.ts';
 import { type SectionHover, SectionShell } from '../SectionShell/index.ts';
 import { AlsoStartFrom } from './AlsoStartFrom.tsx';
+import { startBoundValuesFor } from './change-start.model.ts';
 
 /**
  * The trigger card's own glyphs where the prototype's card differs from the list sticker
@@ -41,12 +44,14 @@ export interface TriggerSectionProps {
 
 /**
  * "This automation starts when": the trigger card with "Change" (the start picker in switch
- * mode — the messages are kept) and "Also start from" (more ways in). The date window has its
- * own row after the keywords (WindowSection), as in the prototype.
+ * mode — the messages are kept, what the new start cannot use is cleared) and "Also start
+ * from" (more ways in). The date window has its own row after the keywords (WindowSection), as
+ * in the prototype.
  */
 export function TriggerSection({ handle, onHover }: TriggerSectionProps) {
   const { t } = useTranslation(BUILDER_NS);
   const { t: tList } = useTranslation(AUTOMATIONS_NS);
+  const { getValues, setValue } = useFormContext<BuilderValues>();
   const [trigger, setTrigger] = useBuilderField('triggerType');
   const [picking, setPicking] = useState(false);
   const look = triggerLook(trigger);
@@ -100,6 +105,10 @@ export function TriggerSection({ handle, onHover }: TriggerSectionProps) {
           initialPlace={placeOfTrigger(trigger)}
           onOpenChange={setPicking}
           onPick={(option) => {
+            const kept = startBoundValuesFor(getValues(), option.seed.trigger);
+            for (const name of Object.keys(kept) as (keyof typeof kept)[]) {
+              setValue(name, kept[name], { shouldDirty: true });
+            }
             setTrigger(option.seed.trigger);
             setPicking(false);
             notify.success(t(KEYS.toast.startChanged));
