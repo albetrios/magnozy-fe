@@ -1,6 +1,6 @@
 import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { axe } from 'vitest-axe';
 
 import i18n from '@/lib/i18n/i18n.ts';
@@ -8,6 +8,7 @@ import {
   SETTINGS_KEYS,
   SETTINGS_NS,
 } from '@/shared/components/SettingsModal/settings.constants.ts';
+import { useLocaleStore } from '@/shared/store/useLocaleStore/index.ts';
 
 /** The copy as the bundle renders it — never the English literal. */
 const copy = (key: string, values?: Record<string, unknown>) =>
@@ -82,6 +83,50 @@ describe('BillingDmsHero', () => {
     expect(hero).toHaveTextContent(/Sent by your automations since .*Nov/);
     expect(hero).toHaveTextContent(/no plan has a monthly cap/);
     expect(await axe(container)).toHaveNoViolations();
+  });
+
+  describe('the start day is a calendar day, whatever the time zone (#23)', () => {
+    const heroWith = (resetsOn: string) => {
+      useEntitlementsMock.mockReturnValue({
+        data: {
+          features: null,
+          plan: { id: 'pln_creator', name: 'Creator' },
+          limits: { direct_messages: { used: 3, resets_on: resetsOn } },
+        },
+      });
+      render(<BillingDmsHero />);
+      return screen.getByTestId('billing-dms-hero');
+    };
+    const deviceZone = process.env.TZ;
+
+    afterEach(() => {
+      useLocaleStore.setState({ formatLocale: 'en-US', timeZone: 'auto' });
+      process.env.TZ = deviceZone;
+    });
+
+    it.each([
+      'America/New_York',
+      'America/Los_Angeles',
+      'America/Sao_Paulo',
+      'Europe/London',
+      'Asia/Kolkata',
+    ])('says "since 1 Dec" in %s', (timeZone) => {
+      useLocaleStore.setState({ formatLocale: 'en-GB', timeZone });
+      const hero = heroWith('2027-01-01');
+      expect(hero).toHaveTextContent('since 1 Dec');
+      expect(hero).not.toHaveTextContent(/30 Nov/);
+    });
+
+    it("says 1 Dec on a device west of UTC with the device's own zone", () => {
+      process.env.TZ = 'America/Los_Angeles';
+      useLocaleStore.setState({ formatLocale: 'en-GB', timeZone: 'auto' });
+      expect(heroWith('2027-01-01')).toHaveTextContent('since 1 Dec');
+    });
+
+    it("holds the 31st to a shorter month's last day", () => {
+      useLocaleStore.setState({ formatLocale: 'en-GB', timeZone: 'America/New_York' });
+      expect(heroWith('2027-03-31')).toHaveTextContent('since 28 Feb');
+    });
   });
 
   it('says only that no plan caps DMs without a reset day', () => {
