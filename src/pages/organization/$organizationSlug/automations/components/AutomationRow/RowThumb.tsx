@@ -93,7 +93,7 @@ export function RowThumb({ rowId, media, icon: Icon, toneClassName }: RowThumbPr
             media={media}
             eager
             pictureTestId={IDS.rowPicturePreview(rowId)}
-            className="size-72 rounded-md"
+            className="h-72 w-72 rounded-md"
           />
           <MediaKindBadge
             kind={postMediaKindOf(media)}

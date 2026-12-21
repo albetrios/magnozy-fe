@@ -52,8 +52,8 @@ export function PostPlayToggle({
       className={cn(
         'group/play focus-visible:outline-ring flex items-center justify-center focus-visible:outline-2',
         cover
-          ? 'absolute inset-0 z-[2] cursor-pointer focus-visible:-outline-offset-4'
-          : 'size-7 focus-visible:outline-offset-1',
+          ? 'absolute inset-0 z-10 cursor-pointer focus-visible:-outline-offset-4'
+          : 'size-7 focus-visible:outline-offset-2',
         className,
       )}
     >
@@ -61,7 +61,7 @@ export function PostPlayToggle({
         aria-hidden
         data-slot="pill"
         className={cn(
-          'bg-foreground/60 text-background group-hover/play:bg-foreground/80 flex items-center justify-center rounded-full backdrop-blur-sm transition-[opacity,background-color,transform] motion-safe:group-hover/play:scale-105',
+          'bg-foreground/60 text-background flex items-center justify-center rounded-full backdrop-blur-sm transition-opacity',
           cover ? 'size-12' : 'size-7',
           cover &&
             playing &&

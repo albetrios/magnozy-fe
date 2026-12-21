@@ -126,7 +126,7 @@ export function PhoneFrame({ stage, kind, children }: PhoneFrameProps) {
               </output>
             ) : null}
             {/* A phone shows no scrollbar: the screen scrolls (should it need to) without one. */}
-            <div className="min-h-0 flex-1 [scrollbar-width:none] overflow-y-auto overscroll-contain px-3 pt-11 pb-2.5 [&::-webkit-scrollbar]:hidden">
+            <div className="min-h-0 flex-1 [scrollbar-width:none] overflow-y-auto overscroll-contain px-3 pt-11 pb-2 [&::-webkit-scrollbar]:hidden">
               {children}
             </div>
             <span

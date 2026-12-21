@@ -128,14 +128,14 @@ function PostMediaBox({
         />
       )}
       {picture && kind && kind !== 'photo' ? (
-        <MediaKindBadge kind={kind} className="absolute end-2 top-2 z-[3]" />
+        <MediaKindBadge kind={kind} className="absolute end-2 top-2 z-20" />
       ) : null}
       {/* The dashed frame marks the media only while "Someone comments on" is in view (H:827). */}
       <span
         data-part="where"
         data-current={focus === 'where' || undefined}
         className={cn(
-          'text-background pointer-events-none absolute inset-1 z-[1] flex items-center justify-center rounded-sm border border-dashed border-transparent font-mono text-[0.75rem]',
+          'text-background pointer-events-none absolute inset-0 z-[1] flex items-center justify-center rounded-sm border border-dashed border-transparent font-mono text-[0.75rem]',
           focus === 'where' && 'border-background/80 bg-background/8',
         )}
       >
@@ -186,7 +186,7 @@ export function PostScreen({
       </div>
       <div className="flex flex-col px-3 pb-2 text-[0.78125rem]">
         <p className="font-semibold">{t(KEYS.preview.likes)}</p>
-        <p className="mt-0.5 line-clamp-1 leading-snug">
+        <p className="mt-0.5 truncate leading-snug">
           <b>{handle}</b> {t(KEYS.preview.caption)}
         </p>
         <p className="text-muted-foreground mt-1 text-[0.75rem]">
@@ -245,7 +245,7 @@ export function PostScreen({
           </div>
         ) : null}
       </div>
-      <div className="flex items-center gap-2 border-t px-3 pt-1.5 pb-0.5">
+      <div className="flex items-center gap-2 border-t px-3 pt-1.5 pb-1">
         <Avatar name={handle} className="size-6.5" />
         <span className="text-muted-foreground flex-1">{t(KEYS.preview.addComment)}</span>
       </div>
