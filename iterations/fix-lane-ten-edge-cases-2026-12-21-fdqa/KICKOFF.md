@@ -88,11 +88,11 @@ Every new string is an i18n key in all 11 locales (non-English carries English w
 
 | #   | Work item                                                                         | Kind      | Depends on | Skill/driver                                   | Acceptance                   | Assignee | Status |
 | --- | --------------------------------------------------------------------------------- | --------- | ---------- | ---------------------------------------------- | ---------------------------- | -------- | ------ |
-| 1   | #67 — Send now / Schedule say who will not get it                                 | copy      | —          | fe-i18n-constants                              | BRIEF AC 2                   | W2       | open   |
-| 2   | #68 — a paused account is named on the page and in the confirm                    | behaviour | 1          | fe-i18n-constants + fe-kickoff-iteration       | BRIEF AC 3                   | W2       | open   |
-| 3   | #72 — "In the queue" only for waiting recipients                                  | behaviour | 2          | fe-kickoff-iteration                           | BRIEF AC 7                   | W2       | open   |
-| 4   | #73 — no "To N people" before the audience is built                               | behaviour | 3          | fe-kickoff-iteration                           | BRIEF AC 8                   | W2       | open   |
-| 5   | #74 — the waiting-for-chats cancel confirm                                        | copy      | 4          | fe-kickoff-iteration                           | BRIEF AC 9                   | W2       | open   |
+| 1   | #67 — Send now / Schedule say who will not get it                                 | copy      | —          | fe-i18n-constants                              | BRIEF AC 2                   | W2       | done   |
+| 2   | #68 — a paused account is named on the page and in the confirm                    | behaviour | 1          | fe-i18n-constants + fe-kickoff-iteration       | BRIEF AC 3                   | W2       | done   |
+| 3   | #72 — "In the queue" only for waiting recipients                                  | behaviour | 2          | fe-kickoff-iteration                           | BRIEF AC 7                   | W2       | done   |
+| 4   | #73 — no "To N people" before the audience is built                               | behaviour | 3          | fe-kickoff-iteration                           | BRIEF AC 8                   | W2       | done   |
+| 5   | #74 — the waiting-for-chats cancel confirm                                        | copy      | 4          | fe-kickoff-iteration                           | BRIEF AC 9                   | W2       | done   |
 | 6   | #66 — a copy keeps its audience; no audience asks for one                         | behaviour | —          | fe-kickoff-iteration + fe-i18n-constants       | BRIEF AC 1                   | W1       | done   |
 | 7   | #71 — editing keeps the wait days                                                 | behaviour | 6          | fe-kickoff-iteration                           | BRIEF AC 6                   | W1       | done   |
 | 8   | #75 — picture + text reopens as one card                                          | behaviour | 7          | fe-kickoff-iteration                           | BRIEF AC 10                  | W1       | done   |
