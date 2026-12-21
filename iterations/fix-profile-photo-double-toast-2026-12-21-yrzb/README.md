@@ -9,7 +9,7 @@
 | Opened | 2026-12-21 |
 | Branch | fix/profile-photo-double-toast |
 | Baseline | none |
-| Status | implementing |
+| Status | done |
 | Summary | Bug 82: changing or removing the profile photo shows two success toasts; show only the screen's one. |
 | Drop placed | 2026-12-21 |
 | Drop source | /tmp/claude-0/s/351472473376/scratchpad/drop/BRIEF.md |
@@ -23,3 +23,4 @@
 - 2026-12-21 · planning → ready-for-approval · — · Claude
 - 2026-12-21 · ready-for-approval → approved · — · Claude
 - 2026-12-21 · approved → implementing · — · Claude
+- 2026-12-21 · implementing → done · — · Claude
