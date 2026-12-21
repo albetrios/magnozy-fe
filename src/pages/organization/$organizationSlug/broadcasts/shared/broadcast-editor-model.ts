@@ -8,11 +8,15 @@ import {
   type Broadcast,
   BROADCAST_MESSAGES_MAX,
   type BroadcastMessage,
+  type ConditionTree,
   type LinkButton,
 } from './broadcasts-contracts.ts';
 
-/** Who gets it (broadcast-editor.md › Step 1). */
-export type AudienceChoice = 'whole' | 'segment' | 'tags';
+/**
+ * Who gets it (broadcast-editor.md › Step 1). `saved` is a stored audience the other three
+ * cannot draw — a deleted segment's rules kept on a copy, or any other tree — sent back as it is.
+ */
+export type AudienceChoice = 'whole' | 'segment' | 'tags' | 'saved';
 
 /** When it goes out (› Step 3). */
 export type TimingChoice = 'now' | 'scheduled' | 'open';
@@ -78,6 +82,8 @@ export interface EditorValues {
   audience: AudienceChoice;
   segmentId: string;
   tags: string[];
+  /** The stored audience tree the `saved` choice sends back untouched; `null` when there is none. */
+  savedConditions: ConditionTree | null;
   skipInAutomation: boolean;
   messages: EditorMessage[];
   timing: TimingChoice;
@@ -100,6 +106,7 @@ export function blankValues(): EditorValues {
     audience: 'whole',
     segmentId: '',
     tags: [],
+    savedConditions: null,
     skipInAutomation: true,
     messages: [blankMessage()],
     timing: 'now',
@@ -119,9 +126,32 @@ export function localDateTime(iso: string): { date: string; time: string } {
   };
 }
 
+/**
+ * The editor's audience for a saved broadcast. A tree no card draws is kept as the `saved`
+ * choice; no audience at all opens on the segment card with nothing picked, so Save asks for one
+ * — never "Whole audience" by default (#66).
+ */
+function audienceValuesOf(
+  broadcast: Broadcast,
+): Pick<EditorValues, 'audience' | 'segmentId' | 'tags' | 'savedConditions'> {
+  const audience = audienceOf(broadcast);
+  const none = { segmentId: '', tags: [], savedConditions: null };
+  switch (audience.kind) {
+    case 'whole':
+      return { ...none, audience: 'whole' };
+    case 'segment':
+      return { ...none, audience: 'segment', segmentId: audience.segmentId };
+    case 'tags':
+      return { ...none, audience: 'tags', tags: audience.tags };
+    case 'custom':
+      return { ...none, audience: 'saved', savedConditions: broadcast.conditions };
+    default:
+      return { ...none, audience: 'segment' };
+  }
+}
+
 /** The editor's values for a saved broadcast (its own name, or "Copy of …"). */
 export function valuesOf(broadcast: Broadcast, name = broadcast.name): EditorValues {
-  const audience = audienceOf(broadcast);
   const messages = broadcast.messages.map<EditorMessage>((message) =>
     message.kind === 'text'
       ? {
@@ -140,10 +170,7 @@ export function valuesOf(broadcast: Broadcast, name = broadcast.name): EditorVal
   return {
     ...blank,
     name,
-    audience:
-      audience.kind === 'segment' || audience.kind === 'tags' ? audience.kind : 'whole',
-    segmentId: audience.kind === 'segment' ? audience.segmentId : '',
-    tags: audience.kind === 'tags' ? audience.tags : [],
+    ...audienceValuesOf(broadcast),
     skipInAutomation: broadcast.skip_in_automation,
     messages:
       messages.length > 0 ? messages.slice(0, BROADCAST_MESSAGES_MAX) : blank.messages,
@@ -236,6 +263,8 @@ export function draftOf(values: EditorValues): BroadcastDraft {
     conditions = null;
   } else if (values.audience === 'tags') {
     conditions = values.tags.length > 0 ? tagsTree(values.tags) : null;
+  } else if (values.audience === 'saved') {
+    conditions = values.savedConditions;
   }
   return {
     name: values.name.trim(),

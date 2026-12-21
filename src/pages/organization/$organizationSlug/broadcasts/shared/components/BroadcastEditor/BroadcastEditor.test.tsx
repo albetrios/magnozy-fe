@@ -6,8 +6,9 @@ import type * as NotifyModule from '@/shared/notify/index.ts';
 import { useOrganizationStore } from '@/shared/store/useOrganizationStore/index.ts';
 import { renderWithProviders } from '@/tests/utils/renderWithProviders.tsx';
 
-import { blankValues } from '../../broadcast-editor-model.ts';
+import { blankValues, valuesOf } from '../../broadcast-editor-model.ts';
 import { broadcastFixture } from '../../broadcasts.fixtures.ts';
+import type { Broadcast } from '../../broadcasts-contracts.ts';
 import { BroadcastEditor } from './BroadcastEditor.tsx';
 
 const api = vi.hoisted(() => ({
@@ -166,5 +167,64 @@ describe('BroadcastEditor', () => {
     fireEvent.click(add);
     fireEvent.click(add);
     expect(screen.getAllByTestId(/broadcast-editor-message-text-/)).toHaveLength(3);
+  });
+
+  describe('a stored audience (#66)', () => {
+    // A deleted segment's two rules, kept on the copy.
+    const rules = {
+      op: 'and' as const,
+      items: [
+        { field: 'tags', match: 'all', values: ['vip', 'spring'] },
+        { field: 'last_seen', from: '2026-11-01T00:00:00.000Z' },
+      ],
+    };
+
+    function renderSaved(broadcast: Broadcast) {
+      renderWithProviders(
+        <BroadcastEditor
+          testId="broadcast-edit"
+          original={broadcast}
+          initial={valuesOf(broadcast)}
+          accountId="cha_1"
+          handle="@sunny"
+          onClose={vi.fn()}
+        />,
+      );
+    }
+
+    it('opens on the saved audience, counts it, and saves it untouched', async () => {
+      api.countAudience.mockClear();
+      api.updateBroadcast.mockReset();
+      api.updateBroadcast.mockResolvedValue(broadcastFixture({ conditions: rules }));
+      renderSaved(broadcastFixture({ name: 'Copy of Spring', conditions: rules }));
+      const saved = await screen.findByTestId('broadcast-editor-audience-saved');
+      expect(saved).toBeChecked();
+      expect(screen.getByLabelText(/A saved audience/)).toBe(saved);
+      await vi.waitFor(() =>
+        expect(api.countAudience).toHaveBeenCalledWith(
+          'cha_1',
+          { conditions: rules },
+          expect.any(String),
+        ),
+      );
+      await act(async () => {
+        fireEvent.click(screen.getByTestId('broadcast-editor-save-draft'));
+      });
+      expect(api.updateBroadcast).toHaveBeenCalledWith(
+        'bc_1',
+        expect.objectContaining({ segment_id: null, conditions: rules }),
+      );
+    });
+
+    it('asks for a segment when the broadcast has none, with no saved card', async () => {
+      renderSaved(broadcastFixture({ segment_id: null, conditions: null }));
+      expect(
+        await screen.findByTestId('broadcast-editor-audience-segment'),
+      ).toBeChecked();
+      expect(screen.getByTestId('broadcast-editor-audience-count')).toHaveTextContent(
+        'Pick a segment to see who.',
+      );
+      expect(screen.queryByTestId('broadcast-editor-audience-saved')).toBeNull();
+    });
   });
 });

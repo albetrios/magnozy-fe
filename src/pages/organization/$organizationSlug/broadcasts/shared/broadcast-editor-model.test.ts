@@ -91,6 +91,53 @@ describe('broadcast-editor-model', () => {
     });
   });
 
+  describe('a stored audience the cards cannot draw (#66)', () => {
+    // A deleted segment's two rules, kept on the copy.
+    const rules = {
+      op: 'and' as const,
+      items: [
+        { field: 'tags', match: 'all', values: ['vip', 'spring'] },
+        { field: 'last_seen', from: '2026-11-01T00:00:00.000Z' },
+      ],
+    };
+
+    it('keeps the tree as the saved choice and sends it back untouched', () => {
+      const values = valuesOf(broadcastFixture({ conditions: rules }), 'Copy of Spring');
+      expect(values).toMatchObject({
+        audience: 'saved',
+        savedConditions: rules,
+        segmentId: '',
+        tags: [],
+      });
+      expect(editorErrors(values, NOW).audience).toBeUndefined();
+      expect(draftOf(values)).toMatchObject({ segment_id: null, conditions: rules });
+    });
+
+    it('asks for a segment when the broadcast has no audience', () => {
+      const values = valuesOf(broadcastFixture({ segment_id: null, conditions: null }));
+      expect(values).toMatchObject({
+        audience: 'segment',
+        segmentId: '',
+        savedConditions: null,
+      });
+      expect(editorErrors(values, NOW).audience).toBe('segment');
+    });
+
+    it('keeps the whole audience, a segment and a tags rule on their own cards', () => {
+      expect(valuesOf(broadcastFixture({ conditions: WHOLE_AUDIENCE })).audience).toBe(
+        'whole',
+      );
+      expect(valuesOf(broadcastFixture({ segment_id: 'seg_1' }))).toMatchObject({
+        audience: 'segment',
+        segmentId: 'seg_1',
+        savedConditions: null,
+      });
+      expect(
+        valuesOf(broadcastFixture({ conditions: tagsTree(['vip']) })).savedConditions,
+      ).toBeNull();
+    });
+  });
+
   describe('pictures', () => {
     const picture = (uploadId: string | null) => ({
       url: 'blob:hero',

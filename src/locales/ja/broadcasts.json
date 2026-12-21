@@ -283,6 +283,7 @@
       "toNoTags": "People with tags (none picked) · 0 people",
       "toSegment": "Segment {{name}} · {{people}}",
       "toNoSegment": "A segment (none picked)",
+      "toSaved": "A saved audience · {{people}}",
       "people_other": "{{formattedCount}} people",
       "peopleUnknown": "counting…",
       "messageCount_other": "{{count}} messages",

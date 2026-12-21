@@ -7,7 +7,7 @@ import { TONE_CLASSES } from '@/shared/app/app-tones.ts';
 import { Label } from '@/shared/components/ui/label.tsx';
 import { Switch } from '@/shared/components/ui/switch.tsx';
 import { useLocaleFormat } from '@/shared/hooks/useLocaleFormat/index.ts';
-import { Check, SlidersHorizontal, Tag, Users } from '@/shared/icons/index.ts';
+import { Bookmark, Check, SlidersHorizontal, Tag, Users } from '@/shared/icons/index.ts';
 
 import { tagTone } from '../../../../shared/tag-tones.ts';
 import {
@@ -27,7 +27,7 @@ const KEYS = BROADCASTS_KEYS.editor.audience;
 /** The audience values this step edits. */
 export type AudienceValues = Pick<
   EditorValues,
-  'audience' | 'segmentId' | 'tags' | 'skipInAutomation'
+  'audience' | 'segmentId' | 'tags' | 'savedConditions' | 'skipInAutomation'
 >;
 
 /** The banner under the choices: who the audience holds, or what to pick. */
@@ -213,8 +213,9 @@ function SegmentRow({
 
 /**
  * Step 1 "Who gets it" (broadcast-editor.md): the whole audience, a saved
- * segment, or contacts with any of the picked tags; the live count; and the
- * mid-automation switch (on by default).
+ * segment, or contacts with any of the picked tags — plus, on a broadcast whose
+ * stored audience none of those draws, that saved audience as it is (#66); the
+ * live count; and the mid-automation switch (on by default).
  */
 export function AudienceStep({
   values,
@@ -223,6 +224,7 @@ export function AudienceStep({
   segments,
   segmentCounts,
   wholeCount,
+  savedCount,
   count,
   handle,
   error,
@@ -235,6 +237,8 @@ export function AudienceStep({
   segmentCounts: readonly (number | null)[];
   /** The whole audience's people (`null` while counting). */
   wholeCount: number | null;
+  /** The saved audience's people (`null` while counting, or when there is none). */
+  savedCount: number | null;
   count: AudienceCount | undefined;
   handle: string;
   error: string | null;
@@ -299,6 +303,24 @@ export function AudienceStep({
             tone: 'sky',
             testId: editorChoiceTestId('audience', 'tags'),
           },
+          ...(values.savedConditions === null
+            ? []
+            : [
+                {
+                  value: 'saved' as const,
+                  label: t(BROADCASTS_KEYS.card.someAudience),
+                  hint:
+                    savedCount === null
+                      ? handle
+                      : t(KEYS.wholePeople, {
+                          count: savedCount,
+                          formattedCount: formatNumber(savedCount),
+                        }),
+                  icon: Bookmark,
+                  tone: 'butter' as const,
+                  testId: editorChoiceTestId('audience', 'saved'),
+                },
+              ]),
         ]}
       />
       {values.audience === 'tags' ? (

@@ -24,6 +24,12 @@ describe('editor-summary', () => {
     expect(peopleOf(t, undefined, format)).toBe('editor.summary.peopleUnknown');
   });
 
+  it('names a saved audience as itself, not the whole audience (#66)', () => {
+    expect(toLine(t, { ...blankValues(), audience: 'saved' }, [], '4 people')).toBe(
+      'editor.summary.toSaved{"people":"4 people"}',
+    );
+  });
+
   it('says when', () => {
     expect(whenLine(t, blankValues(), format)).toBe('editor.summary.whenNow');
     expect(whenLine(t, { ...blankValues(), timing: 'scheduled' }, format)).toBe(
