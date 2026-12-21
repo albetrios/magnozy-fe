@@ -92,12 +92,19 @@ function useContactWriteKeys(accountId: string | null) {
 }
 
 /**
- * A queued-job write's variables name the account it was started on (#55). The
- * reads after it go to that account: TanStack hands a pending write the latest
- * render's options, so an account taken from the hook would be the one on
- * screen when the answer lands, and the account the job runs on never read again.
+ * The organization and account a queued-job write was started on (#55). Its
+ * variables carry both, and the reads after it go there: TanStack hands a
+ * pending write the latest render's options, so an organization or account
+ * taken from the hook would be the one on screen when the answer lands, and the
+ * one the job runs on never read again.
  */
-type OnAccount<TVars> = TVars & { accountId: string | null };
+interface JobAccount {
+  organizationId: string | null;
+  accountId: string | null;
+}
+
+/** A queued-job write's variables, with the {@link JobAccount} it was started on. */
+type OnAccount<TVars> = TVars & JobAccount;
 
 /** When a queued job's first-page rounds run: 1.5, 3, 6 and 12 seconds after it starts. */
 const QUEUED_JOB_ROUNDS_MS = [1500, 3000, 6000, 12_000] as const;
@@ -116,12 +123,13 @@ interface PendingRead {
 const pendingReadsOf = new WeakMap<QueryClient, Map<string, PendingRead[]>>();
 
 /**
- * The reads after a queued-job write, for the account it names. `readNow(accountId)`
- * is the answer's own: every contact write key. `readAfterJob(accountId, startAfterMs)`
- * reads the contacts again a few times over the next half minute (#55). magnozy-be
- * answers a tag rename, merge, delete or bulk tag before its background job has
- * moved the contacts (there is no job-status route), so the one read on the answer
- * still shows "0 people" or the old name. The first four rounds read the tags and
+ * The reads after a queued-job write, for the organization and account it names
+ * ({@link JobAccount}). `readNow(on)` is the answer's own: every contact write
+ * key. `readAfterJob(on, startAfterMs)` reads the contacts again a few times
+ * over the next half minute (#55). magnozy-be answers a tag rename, merge, delete
+ * or bulk tag before its background job has moved the contacts (there is no
+ * job-status route), so the one read on the answer still shows "0 people" or the
+ * old name. The first four rounds read the tags and
  * the list's first page — the pages after it only when that page moved
  * ({@link pollFirstPages}) — so a list scrolled K pages deep costs 2 requests a
  * round while its first page keeps its rows (K + 1 when it moved), not K + 1
@@ -137,16 +145,15 @@ const pendingReadsOf = new WeakMap<QueryClient, Map<string, PendingRead[]>>();
  * only marks the query stale.
  */
 function useQueuedJobReads() {
-  const organizationId = useOrganizationId();
   const queryClient = useQueryClient();
-  const readNow = (accountId: string | null) => {
-    for (const queryKey of contactWriteKeysOf(organizationId, accountId)) {
+  const readNow = (on: JobAccount) => {
+    for (const queryKey of contactWriteKeysOf(on.organizationId, on.accountId)) {
       void queryClient.invalidateQueries({ queryKey });
     }
   };
-  const readAfterJob = (accountId: string | null, startAfterMs = 0) => {
-    const listsKey = audienceQueryKeys.lists(organizationId, accountId);
-    const tagsKey = audienceQueryKeys.tags(organizationId, accountId);
+  const readAfterJob = (on: JobAccount, startAfterMs = 0) => {
+    const listsKey = audienceQueryKeys.lists(on.organizationId, on.accountId);
+    const tagsKey = audienceQueryKeys.tags(on.organizationId, on.accountId);
     const schedules = pendingReadsOf.get(queryClient) ?? new Map<string, PendingRead[]>();
     pendingReadsOf.set(queryClient, schedules);
     const scheduleId = JSON.stringify(listsKey);
@@ -169,7 +176,7 @@ function useQueuedJobReads() {
           if (left.length > 0) schedules.set(scheduleId, left);
           else schedules.delete(scheduleId);
           if (full) {
-            readNow(accountId);
+            readNow(on);
             return;
           }
           void queryClient.invalidateQueries({ queryKey: tagsKey });
@@ -215,8 +222,8 @@ export function useBulkTag() {
         },
       ),
     onSuccess: (_count, vars) => {
-      reads.readNow(vars.accountId);
-      reads.readAfterJob(vars.accountId);
+      reads.readNow(vars);
+      reads.readAfterJob(vars);
     },
   });
 }
@@ -233,10 +240,10 @@ export function useBulkDelete() {
     mutationFn: (vars: OnAccount<{ selection: api.ContactSelection }>, action) =>
       api.bulkDelete(vars.accountId ?? '', vars.selection, action.idempotencyKey),
     onSuccess: (_deletion, vars) => {
-      reads.readNow(vars.accountId);
+      reads.readNow(vars);
       // From the end of the undo window, timed by its length (not `restore_until`
       // against this device's clock).
-      reads.readAfterJob(vars.accountId, BULK_DELETE_GRACE_MS);
+      reads.readAfterJob(vars, BULK_DELETE_GRACE_MS);
     },
   });
 }
@@ -327,8 +334,8 @@ export function useUpdateTag() {
         : t(AUDIENCE_KEYS.toast.recoloured, { tag: vars.tag.tag }),
     // A new name is a queued job on the contacts; a colour alone is not.
     onSuccess: (_data, vars) => {
-      reads.readNow(vars.accountId);
-      if (vars.name) reads.readAfterJob(vars.accountId);
+      reads.readNow(vars);
+      if (vars.name) reads.readAfterJob(vars);
     },
   });
 }
@@ -342,8 +349,8 @@ export function useMergeTag() {
     successMessage: (_data, vars) =>
       t(AUDIENCE_KEYS.toast.merged, { from: vars.from.tag, to: vars.into.tag }),
     onSuccess: (_data, vars) => {
-      reads.readNow(vars.accountId);
-      reads.readAfterJob(vars.accountId);
+      reads.readNow(vars);
+      reads.readAfterJob(vars);
     },
   });
 }
@@ -357,8 +364,8 @@ export function useDeleteTag() {
     successMessage: (_data, vars) =>
       t(AUDIENCE_KEYS.toast.tagDeleted, { tag: vars.tag.tag }),
     onSuccess: (_data, vars) => {
-      reads.readNow(vars.accountId);
-      reads.readAfterJob(vars.accountId);
+      reads.readNow(vars);
+      reads.readAfterJob(vars);
     },
   });
 }

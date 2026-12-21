@@ -12,6 +12,7 @@ import { useCan } from '@/shared/hooks/useCan/index.ts';
 import { useChannelAccounts } from '@/shared/hooks/useChannelAccounts/index.ts';
 import { InstagramGlyph } from '@/shared/icons/index.ts';
 import { notify } from '@/shared/notify/index.ts';
+import { useOrganizationId } from '@/shared/store/useOrganizationStore/index.ts';
 
 import { tagToneMap } from '../shared/tag-tones.ts';
 import {
@@ -264,6 +265,7 @@ export function AudienceLayout() {
     [t, properties, columnOrder],
   );
   const exporter = useExportContacts(accountId);
+  const organizationId = useOrganizationId();
   const quickTag = useBulkTag();
   const createProperty = useCreateProperty(accountId);
   const deletion = useDeferredDeletion();
@@ -316,6 +318,7 @@ export function AudienceLayout() {
         quickTags={tags}
         onQuickTag={(contacts, tag, action) =>
           quickTag.mutate({
+            organizationId,
             accountId,
             action,
             tag,
