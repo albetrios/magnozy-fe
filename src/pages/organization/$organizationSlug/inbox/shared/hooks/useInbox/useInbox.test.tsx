@@ -33,7 +33,9 @@ const {
   sendAttachment,
   sendReply,
   takeConversation,
+  useMyMembershipId,
 } = vi.hoisted(() => ({
+  useMyMembershipId: vi.fn<() => string | null | undefined>(() => 'mem_me'),
   assignConversation: vi.fn(),
   getConversationCounts: vi.fn(),
   listConversationChanges: vi.fn(),
@@ -54,9 +56,7 @@ vi.mock('@/shared/api/conversation-counts-api.ts', async (importOriginal) => ({
   ...(await importOriginal<typeof CountsApi>()),
   getConversationCounts,
 }));
-vi.mock('@/shared/hooks/useMyMembership/index.ts', () => ({
-  useMyMembershipId: () => 'mem_me',
-}));
+vi.mock('@/shared/hooks/useMyMembership/index.ts', () => ({ useMyMembershipId }));
 vi.mock('@/shared/notify/index.ts', () => ({
   notify: { success: vi.fn(), info: vi.fn(), error: vi.fn() },
   notifyError: vi.fn(),
@@ -139,6 +139,7 @@ describe('useInbox', () => {
 
   describe('useTakeConversation — Take over assigns, Take takes (#60)', () => {
     beforeEach(() => {
+      useMyMembershipId.mockReturnValue('mem_me');
       assignConversation.mockReset().mockResolvedValue(conversationFixture());
       takeConversation.mockReset().mockResolvedValue(conversationFixture());
     });
@@ -165,6 +166,20 @@ describe('useInbox', () => {
     it('takes a chat the Instagram app holds', async () => {
       await takeOn(conversationFixture({ taken_by: 'instagram_app' }));
       expect(takeConversation).toHaveBeenCalledWith('igc_1');
+      expect(assignConversation).not.toHaveBeenCalled();
+    });
+
+    it('sends nothing while my membership id still loads — no guessed take', async () => {
+      useMyMembershipId.mockReturnValue(undefined);
+      const { result } = renderHook(() => useTakeConversation(), { wrapper });
+      await act(async () => {
+        await expect(
+          result.current.mutateAsync(
+            conversationFixture({ taken_by: 'team_member', taken_by_member_id: 'mem_x' }),
+          ),
+        ).rejects.toThrow();
+      });
+      expect(takeConversation).not.toHaveBeenCalled();
       expect(assignConversation).not.toHaveBeenCalled();
     });
   });
