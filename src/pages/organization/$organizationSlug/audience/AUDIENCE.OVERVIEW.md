@@ -67,7 +67,9 @@ account the job runs on, even after a switch.
 | `components/FilterPopover/`              | The rule list and each rule's fields (two levels).              |
 | `components/ActiveRules/`                | The rule chips, Clear all.                                      |
 | `components/ColumnsPicker/`              | Tick to show a column; Reset.                                   |
+| `components/SegmentMenu/`                | All and the saved segments, counted; save, rename, delete.      |
 | `components/AudienceTable/`              | Columns and the shared DataTable with its bulk bar.             |
+| `components/PhoneSelect/`                | Phone Select mode: its toggle, the picks, the action bar.       |
 | `components/BulkTagDialog/`              | Add or remove one tag on the selection.                         |
 | `components/ManageTagsDialog/`           | Colour, rename, merge, delete; add a tag (fixture).             |
 | `components/CreatePropertyDialog/`       | Name, type, options of a custom property.                       |
@@ -77,6 +79,7 @@ account the job runs on, even after a switch.
 | `shared/audience-bulk-actions.ts`        | Which bulk actions a member may take; who may select.           |
 | `shared/audience-filters.ts`             | Rules → list query params.                                      |
 | `shared/audience-rule-label.ts`          | A rule's chip label.                                            |
+| `shared/audience-segments.ts`            | `/app/segments` fetchers; condition trees to and from rules.    |
 | `shared/audience-tags.ts`                | Tag normalising (tag colours: `../shared/tag-tones.ts`, D121).  |
 | `shared/audience-properties.ts`          | Key (none magnozy-be refuses) and option values, any language.  |
 | `shared/audience-query-keys.ts`          | Org- and account-scoped query keys.                             |
@@ -84,6 +87,7 @@ account the job runs on, even after a switch.
 | `shared/components/TagChip/`             | A tag in its tone.                                              |
 | `shared/hooks/useAudience/`              | Queries and writes (bulk, export, tags, properties).            |
 | `shared/hooks/useAudienceSearch/`        | Reads and replaces the URL search.                              |
+| `shared/hooks/useAudienceSegments/`      | Saved segments, their list counts; save, rename, delete.        |
 | `shared/hooks/useAudienceAccountSwitch/` | Another account starts unfiltered (#54).                        |
 | `shared/hooks/useDeferredDeletion/`      | Hide now; erase after the Undo window (D34) or restore (B17).   |
 | `shared/hooks/useAudienceActions/`       | Context: the page's deletions and account for the drawer.       |
