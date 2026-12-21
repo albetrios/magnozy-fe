@@ -7,12 +7,16 @@ import { blankValues, type EditorValues } from '../../broadcast-editor-model.ts'
 import type { AudienceCount } from '../../broadcasts-contracts.ts';
 import { SendConfirm } from './SendConfirm.tsx';
 
-const current = vi.hoisted(() => ({ value: null as ChannelAccount | null }));
+// `value` is the broadcast's account; `other` the shell's current pick when it differs.
+const current = vi.hoisted(() => ({
+  value: null as ChannelAccount | null,
+  other: null as ChannelAccount | null,
+}));
 
 vi.mock('@/shared/hooks/useChannelAccounts/index.ts', () => ({
   useChannelAccounts: () => ({
-    accounts: current.value ? [current.value] : [],
-    current: current.value,
+    accounts: [current.other, current.value].filter((row) => row !== null),
+    current: current.other ?? current.value,
     isLoading: false,
     isError: false,
     refetch: vi.fn(),
@@ -42,6 +46,7 @@ function renderConfirm(audience: AudienceCount, values: Partial<EditorValues> = 
       onOpenChange={vi.fn()}
       values={{ ...blankValues(), name: 'Spring', ...values }}
       count={audience}
+      accountId="cha_1"
       onConfirm={vi.fn(async () => undefined)}
     />,
   );
@@ -51,6 +56,7 @@ function renderConfirm(audience: AudienceCount, values: Partial<EditorValues> = 
 describe('SendConfirm', () => {
   beforeEach(() => {
     current.value = account;
+    current.other = null;
   });
 
   it('says the people outside the 24-hour window will not get it, and how to reach them', () => {
@@ -98,6 +104,12 @@ describe('SendConfirm', () => {
     expect(renderConfirm(count, { timing: 'open' })).toHaveTextContent(
       /@sunny is paused, so nothing goes out until you resume it in Settings › Connected accounts\. Spring goes out whenever a chat opens/,
     );
+  });
+
+  it("reads the broadcast's own account, not the shell's current one", () => {
+    current.value = { ...account, isPaused: true };
+    current.other = { ...account, id: 'cha_2', handle: 'moon' };
+    expect(renderConfirm(count)).toHaveTextContent('@sunny is paused');
   });
 
   it('leaves the pause out while the account is live', () => {

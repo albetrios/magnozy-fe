@@ -1,5 +1,5 @@
 import { act, fireEvent, screen } from '@testing-library/react';
-import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { HttpError } from '@/shared/errors/HttpError.ts';
 import type * as NotifyModule from '@/shared/notify/index.ts';
@@ -27,6 +27,19 @@ const api = vi.hoisted(() => ({
   cancelBroadcast: vi.fn(),
 }));
 vi.mock('../../broadcasts-api.ts', () => api);
+// The send confirm reads the account's pause from the shell's account list (D9).
+vi.mock('@/shared/api/channel-accounts-api.ts', () => ({
+  listChannelAccounts: vi.fn(async () => [
+    {
+      id: 'cha_1',
+      handle: 'sunny',
+      status: 'connected',
+      connectionId: 'chc_1',
+      pictureUrl: null,
+      isPaused: false,
+    },
+  ]),
+}));
 
 const toast = vi.hoisted(() => ({ error: vi.fn() }));
 vi.mock('@/shared/notify/index.ts', async (importOriginal) => {
@@ -49,7 +62,15 @@ function renderEditor(onClose = vi.fn()) {
 }
 
 describe('BroadcastEditor', () => {
+  // Every read is mocked above: no request reaches the network.
+  let fetchSpy: ReturnType<typeof vi.spyOn<typeof globalThis, 'fetch'>>;
+  afterEach(() => {
+    expect(fetchSpy).not.toHaveBeenCalled();
+    fetchSpy.mockRestore();
+  });
+
   beforeEach(() => {
+    fetchSpy = vi.spyOn(globalThis, 'fetch');
     useOrganizationStore.setState({ organizationId: 'org_1', organizationSlug: 'acme' });
     api.createBroadcast.mockReset();
     api.createBroadcast.mockResolvedValue(
