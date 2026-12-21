@@ -11,6 +11,7 @@ import { useIsScrolling } from '../../../../shared/hooks/useIsScrolling/index.ts
 import {
   type MediaSource,
   usePickableMedia,
+  usePickedMedia,
 } from '../../../../shared/hooks/usePickableMedia/index.ts';
 import {
   BUILDER_KEYS as KEYS,
@@ -59,7 +60,9 @@ export function PostPicker({ value, onChange, source = 'media' }: PostPickerProp
   const scrolling = useIsScrolling();
   const stories = source === 'stories';
   const shown = list.rows.filter((item) => filter === 'all' || item.kind === filter);
-  const picked = pickedMedia(list.rows, value);
+  // The picked post may be older than the pages loaded so far: read on until it is found.
+  const found = usePickedMedia(source, value);
+  const picked = found ?? pickedMedia(list.rows, value);
   const labelOf = (item: PickableMedia) =>
     mediaLabel(item, list.rows, {
       post: (n) => t(KEYS.whereMedia('post'), { n }),
