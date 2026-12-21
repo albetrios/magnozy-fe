@@ -14,7 +14,7 @@ returns to the same list. The list polls `GET …/conversations/changes` every 1
 and refreshes what moved; the counts (filter chips, the shell's Inbox badge) are
 read again on the same 15 s poll and when the tab comes back into focus
 (`INBOX_CHANGES_POLL_MS` in `src/shared/api/conversation-counts-api.ts`; lane 9,
-#62). "Mark as unread" (the thread's ⋯ menu) calls
+bug #62). "Mark as unread" (the thread's ⋯ menu) calls
 `POST …/conversations/{id}/unread`; the list's swipe tiles do not offer it.
 "Take over" on a chat a teammate holds assigns it to me (`PATCH …/conversations/{id}`
 with my membership id, route 159 — `take` would answer 409); a free chat, or one the
