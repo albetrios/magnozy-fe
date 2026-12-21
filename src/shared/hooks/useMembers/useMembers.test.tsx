@@ -32,6 +32,9 @@ vi.mock('@/shared/api/organization-api.ts', () => ({
 }));
 vi.mock('@/shared/tenancy/session-context.ts', () => ({ invalidateSessionContext }));
 
+const { refreshAccessToken } = vi.hoisted(() => ({ refreshAccessToken: vi.fn() }));
+vi.mock('@/shared/auth/service.ts', () => ({ refreshAccessToken }));
+
 const { notifySuccess, notifyError } = vi.hoisted(() => ({
   notifySuccess: vi.fn(),
   notifyError: vi.fn(),
@@ -225,13 +228,54 @@ describe('useRemoveMember', () => {
 });
 
 describe('useLeaveOrganization', () => {
-  it('leaves, then drops the session context so the next guard reads it afresh', async () => {
+  const original = window.location;
+  const assign = vi.fn();
+
+  beforeEach(() => {
+    Object.defineProperty(window, 'location', {
+      configurable: true,
+      writable: true,
+      value: { ...original, assign },
+    });
+  });
+
+  afterEach(() => {
+    Object.defineProperty(window, 'location', {
+      configurable: true,
+      writable: true,
+      value: original,
+    });
+  });
+
+  // Regression (#76): the token still named the organization just left, so `/` asked
+  // me/context on its claim and landed on a 404. The context goes before the refresh:
+  // the refresh switches back to whichever organization the cached context names.
+  it('leaves, drops the session context, then renews the token — in that order', async () => {
     leaveOrganization.mockResolvedValue(undefined);
+    refreshAccessToken.mockResolvedValue(undefined);
     const { result } = renderHook(() => useLeaveOrganization(), { wrapper });
     await result.current.mutateAsync();
     expect(leaveOrganization).toHaveBeenCalledTimes(1);
     expect(invalidateSessionContext).toHaveBeenCalledTimes(1);
+    expect(refreshAccessToken).toHaveBeenCalledTimes(1);
+    const [left] = leaveOrganization.mock.invocationCallOrder;
+    const [dropped] = invalidateSessionContext.mock.invocationCallOrder;
+    const [renewed] = refreshAccessToken.mock.invocationCallOrder;
+    expect(left).toBeLessThan(dropped ?? 0);
+    expect(dropped).toBeLessThan(renewed ?? 0);
+    expect(assign).not.toHaveBeenCalled();
     expect(notifySuccess).not.toHaveBeenCalled();
+  });
+
+  it('hands the tab to a full load of / when the renewal fails, and never settles', async () => {
+    leaveOrganization.mockResolvedValue(undefined);
+    refreshAccessToken.mockRejectedValue(new Error('refresh unanswered'));
+    const { result } = renderHook(() => useLeaveOrganization(), { wrapper });
+    const settled = vi.fn();
+    void result.current.mutateAsync().then(settled, settled);
+    await waitFor(() => expect(assign).toHaveBeenCalledWith('/'));
+    expect(settled).not.toHaveBeenCalled();
+    expect(notifyError).not.toHaveBeenCalled();
   });
 
   it('keeps the session when magnozy-be refuses — the owner must transfer first', async () => {
@@ -239,5 +283,6 @@ describe('useLeaveOrganization', () => {
     const { result } = renderHook(() => useLeaveOrganization(), { wrapper });
     await expect(result.current.mutateAsync()).rejects.toThrow('owner cannot leave');
     expect(invalidateSessionContext).not.toHaveBeenCalled();
+    expect(refreshAccessToken).not.toHaveBeenCalled();
   });
 });

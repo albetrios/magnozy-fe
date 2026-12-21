@@ -1,4 +1,6 @@
-import { isRedirect, redirect } from '@tanstack/react-router';
+import { type ErrorComponentProps, isRedirect, redirect } from '@tanstack/react-router';
+import { act, render, screen } from '@testing-library/react';
+import { type ComponentType, type ReactElement, Suspense } from 'react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { requireOrgStatus, requireSuspendedOrgStatus } from '@/app/guards/org-gates.ts';
@@ -7,6 +9,9 @@ import { manifest as automationsManifest } from '@/pages/organization/$organizat
 import { manifest as forbiddenManifest } from '@/pages/organization/$organizationSlug/forbidden/forbidden.manifest.ts';
 import { manifest as pausedManifest } from '@/pages/organization/$organizationSlug/paused/paused.manifest.ts';
 import { channelAccountQueryKeys } from '@/shared/api/channel-accounts-query-keys.ts';
+import { RouteErrorBoundary } from '@/shared/components/RouteErrorBoundary/index.ts';
+import { AppError, ForbiddenError } from '@/shared/errors/AppError.ts';
+import { FRONTEND_ERROR_CODES } from '@/shared/errors/frontend-error-codes.ts';
 import { navCandidates } from '@/shared/hooks/useAppNav/index.ts';
 import { useOrganizationStore } from '@/shared/store/useOrganizationStore/index.ts';
 
@@ -70,6 +75,12 @@ vi.mock('@/pages/organization/$organizationSlug/inbox/inbox.route.tsx', () => {
   shellLoads.inbox();
   return { Component: () => null };
 });
+// The paused island, as the organization shell's error screen draws it (#77).
+vi.mock('@/pages/organization/$organizationSlug/paused/paused.route.tsx', () => ({
+  Component: ({ canBill }: { canBill?: boolean }) => (
+    <div data-testid="paused-page-stub" data-can-bill={String(canBill)} />
+  ),
+}));
 vi.mock('@/pages/onboarding/onboarding.route.tsx', () => {
   shellLoads.onboarding();
   return { Component: () => null };
@@ -464,10 +475,13 @@ describe('guard wiring in beforeLoad', () => {
     expect(requireOrgStatus).not.toHaveBeenCalled();
   });
 
-  it('automations runs its own gateway, then requireOrgStatus — never the inverse', async () => {
+  it('automations runs requireOrgStatus, then its own gateway — never the inverse', async () => {
     await beforeLoadOf('/organization/$organizationSlug/automations')(gateArgs(false));
     expect(gatewayFromManifest).toHaveBeenCalledWith(automationsManifest);
     expect(requireOrgStatus).toHaveBeenCalledTimes(1);
+    expect(vi.mocked(requireOrgStatus).mock.invocationCallOrder[0]).toBeLessThan(
+      gatewayFromManifest.mock.invocationCallOrder[0] ?? 0,
+    );
     expect(requireSuspendedOrgStatus).not.toHaveBeenCalled();
   });
 
@@ -515,6 +529,115 @@ describe('guard wiring in beforeLoad', () => {
     expect(thrown).toBeUndefined();
     expect(awaitAuthBootstrap).toHaveBeenCalledTimes(1);
     expect(requireAuth).not.toHaveBeenCalledWith('/invite/inv_abc');
+  });
+});
+
+// #77: a paused team's Owner keeps only `organization:read`/`update`, so a leaf that asked
+// for its permission first answered them with the no-access page instead of the paused one.
+describe('a paused team reaches its paused page before any permission is asked (#77)', () => {
+  const ORGANIZATION_ROUTES = Object.keys(router.routesById).filter((id) =>
+    id.startsWith('/organization/$organizationSlug/'),
+  );
+
+  /** The organization routes whose own `beforeLoad` runs both the status guard and a gateway. */
+  async function statusGatedLeaves(): Promise<string[]> {
+    const leaves: string[] = [];
+    for (const id of ORGANIZATION_ROUTES) {
+      const route = (
+        router.routesById as Record<string, { options: { beforeLoad?: unknown } }>
+      )[id];
+      if (!route?.options.beforeLoad) continue;
+      vi.mocked(requireOrgStatus).mockReset();
+      gatewayFromManifest.mockClear();
+      await thrownBy(() => beforeLoadOf(id)(gateArgs(false)));
+      if (
+        vi.mocked(requireOrgStatus).mock.calls.length > 0 &&
+        gatewayFromManifest.mock.calls.length > 0
+      ) {
+        leaves.push(id);
+      }
+    }
+    return leaves;
+  }
+
+  afterEach(() => {
+    vi.mocked(requireOrgStatus).mockReset();
+    gatewayFromManifest.mockClear();
+  });
+
+  it('runs requireOrgStatus before gatewayFromManifest on every leaf that runs both', async () => {
+    const leaves = await statusGatedLeaves();
+    expect(leaves).toHaveLength(10);
+    for (const id of leaves) {
+      vi.mocked(requireOrgStatus).mockReset();
+      gatewayFromManifest.mockClear();
+      await beforeLoadOf(id)(gateArgs(false));
+      expect(
+        vi.mocked(requireOrgStatus).mock.invocationCallOrder[0],
+        `route ${id}`,
+      ).toBeLessThan(gatewayFromManifest.mock.invocationCallOrder[0] ?? 0);
+    }
+  });
+
+  it('sends a paused team on to its paused page without asking the gateway', async () => {
+    const leaves = await statusGatedLeaves();
+    const paused = redirect({
+      to: '/organization/$organizationSlug/paused',
+      params: { organizationSlug: 'acme' },
+    });
+    for (const id of leaves) {
+      gatewayFromManifest.mockClear();
+      vi.mocked(requireOrgStatus).mockImplementation(() => {
+        throw paused;
+      });
+      expect(await thrownBy(() => beforeLoadOf(id)(gateArgs(false))), `route ${id}`).toBe(
+        paused,
+      );
+      expect(gatewayFromManifest, `route ${id}`).not.toHaveBeenCalled();
+    }
+  });
+});
+
+// #77: magnozy-be refuses a member's switch into a paused team; the guard turns that refusal
+// into ORGANIZATION_PAUSED, and the shell draws the paused page for it — not the 404.
+describe("the organization shell's error screen", () => {
+  const ShellError = router.routesById['/organization/$organizationSlug'].options
+    .errorComponent as ComponentType<ErrorComponentProps>;
+
+  it('draws the paused page, without "Open billing", for a refused switch into a paused team', async () => {
+    // The paused island is lazy: the render suspends until its chunk is in.
+    await act(async () => {
+      render(
+        <Suspense fallback={null}>
+          <ShellError
+            error={
+              new AppError(
+                'Workspace paused',
+                403,
+                FRONTEND_ERROR_CODES.ORGANIZATION_PAUSED,
+              )
+            }
+            reset={vi.fn()}
+          />
+        </Suspense>,
+      );
+    });
+    expect(await screen.findByTestId('paused-page-stub')).toHaveAttribute(
+      'data-can-bill',
+      'false',
+    );
+  });
+
+  it('hands every other error to the route error screen, as before', () => {
+    const reset = vi.fn();
+    for (const error of [new Error('boom'), new ForbiddenError()]) {
+      const element = (ShellError as (props: ErrorComponentProps) => ReactElement)({
+        error,
+        reset,
+      });
+      expect(element.type).toBe(RouteErrorBoundary);
+      expect(element.props).toMatchObject({ error, reset });
+    }
   });
 });
 

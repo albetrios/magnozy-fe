@@ -6,11 +6,13 @@ import { organizationHome } from '@/lib/routes/index.ts';
 import { cn } from '@/lib/utils.ts';
 import { AUTH_KEYS, AUTH_NS } from '@/shared/auth/auth-shell.constants.ts';
 import { personInitials } from '@/shared/components/Cells/PersonAvatar/person-name.ts';
+import { TonePill } from '@/shared/components/Cells/TonePill/index.ts';
 import { RoleChip } from '@/shared/components/RoleChip/index.ts';
 import { Button } from '@/shared/components/ui/button.tsx';
 import { ChevronRight, Star } from '@/shared/icons/index.ts';
 import { notify } from '@/shared/notify/index.ts';
 
+import { WORKSPACES_TEST_IDS } from '../../workspaces.constants.ts';
 import type { LogoColor, WorkspaceCard } from '../../workspaces.contracts.ts';
 
 /** The workspace's logo colour as its tile (literal classes for Tailwind). */
@@ -33,9 +35,10 @@ export interface DefaultChoice {
 /**
  * One workspace row (workspaces.md, Data display): the 46px initials tile in the
  * workspace colour, tilted −5° on odd rows and 4° on even ones, the name, "{n}
- * live automations" (D44), the role chip, then the chevron. The whole row opens
- * the workspace (the link's `after:` layer); only the sign-in star (kept from
- * the picker, two or more workspaces) sits above it.
+ * live automations" (D44), the role chip, "Paused" on a paused team (#77), then
+ * the chevron. The whole row opens the workspace (the link's `after:` layer);
+ * only the sign-in star (kept from the picker, two or more workspaces) sits
+ * above it.
  */
 export function WorkspaceRow({
   workspace,
@@ -101,6 +104,15 @@ export function WorkspaceRow({
                 label={workspace.roleName}
                 size="sm"
               />
+            ) : null}
+            {workspace.paused ? (
+              <TonePill
+                tone="neutral"
+                size="sm"
+                data-testid={WORKSPACES_TEST_IDS.paused(workspace.slug)}
+              >
+                {t(AUTH_KEYS.organizationPicker.paused)}
+              </TonePill>
             ) : null}
           </span>
         </span>

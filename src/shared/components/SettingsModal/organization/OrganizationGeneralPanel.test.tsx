@@ -1,6 +1,6 @@
 import { act, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import i18n from '@/lib/i18n/i18n.ts';
 import {
@@ -33,8 +33,53 @@ vi.mock('@/shared/tenancy/my-organizations.ts', async (importOriginal) => {
 // Only the paginated fetch is stubbed: the list goes through the same fetcher
 // and cache the switcher reads.
 vi.mock('@/shared/api/fetch-all-pages.ts', () => ({ fetchAllPages: fetchPagesMock }));
+const { notifySuccessMock } = vi.hoisted(() => ({ notifySuccessMock: vi.fn() }));
 vi.mock('@/shared/notify/index.ts', () => ({
-  notify: { success: vi.fn(), error: vi.fn() },
+  notify: { success: notifySuccessMock, error: vi.fn() },
+}));
+
+// Leave and Delete: the write, the session context dropped, the token renewed, the
+// navigation to `/` — each stubbed so the order between them can be read back.
+const {
+  navigateMock,
+  useMeContextMock,
+  leaveMock,
+  deleteWorkspaceMock,
+  invalidateSessionContextMock,
+  refreshAccessTokenMock,
+} = vi.hoisted(() => ({
+  navigateMock: vi.fn(),
+  useMeContextMock: vi.fn(),
+  leaveMock: vi.fn(),
+  deleteWorkspaceMock: vi.fn(),
+  invalidateSessionContextMock: vi.fn(),
+  refreshAccessTokenMock: vi.fn(),
+}));
+vi.mock('@tanstack/react-router', async (importOriginal) => ({
+  ...(await importOriginal<Record<string, unknown>>()),
+  useNavigate: () => navigateMock,
+}));
+vi.mock('@/shared/hooks/useMeContext/index.ts', () => ({
+  useMeContext: useMeContextMock,
+}));
+vi.mock('@/shared/api/organization-api.ts', async (importOriginal) => ({
+  ...(await importOriginal<Record<string, unknown>>()),
+  leaveOrganization: leaveMock,
+}));
+vi.mock(
+  '@/shared/components/SettingsModal/organization/general/general-api.ts',
+  async (importOriginal) => ({
+    ...(await importOriginal<Record<string, unknown>>()),
+    deleteWorkspace: deleteWorkspaceMock,
+  }),
+);
+vi.mock('@/shared/tenancy/session-context.ts', async (importOriginal) => ({
+  ...(await importOriginal<Record<string, unknown>>()),
+  invalidateSessionContext: invalidateSessionContextMock,
+}));
+vi.mock('@/shared/auth/service.ts', async (importOriginal) => ({
+  ...(await importOriginal<Record<string, unknown>>()),
+  refreshAccessToken: refreshAccessTokenMock,
 }));
 
 import { OrganizationGeneralPanel } from './OrganizationGeneralPanel.tsx';
@@ -69,8 +114,20 @@ function setCanManage(value: boolean) {
   });
 }
 
+/** The signed-in person holds `role` in the active workspace. */
+function signedInAs(role: string) {
+  useMeContextMock.mockReturnValue({
+    data: {
+      user: { id: 'usr_me' },
+      myRoles: [{ id: 'rol_1', name: role, tone: 'sky', isSystem: true }],
+    },
+  });
+}
+
 beforeEach(() => {
   vi.resetAllMocks();
+  useMeContextMock.mockReturnValue({ data: undefined });
+  navigateMock.mockResolvedValue(undefined);
   fetchPagesMock.mockResolvedValue([orgRow()]);
   updateMock.mockResolvedValue({
     id: ACME_ID,
@@ -194,5 +251,94 @@ describe('OrganizationGeneralPanel', () => {
       finishUpload?.();
     });
     await waitFor(() => expect(upload).not.toBeDisabled());
+  });
+
+  // ── #76: Leave / Delete land on the next workspace, never a 404 ──────────
+
+  /** Whether each stub first ran after the one before it. */
+  const ranInOrder = (...mocks: { mock: { invocationCallOrder: number[] } }[]) => {
+    const steps = mocks.map((mock) => mock.mock.invocationCallOrder[0] ?? Number.NaN);
+    return steps.every((step, index) => index === 0 || step > (steps[index - 1] ?? step));
+  };
+
+  it('leaves, renews the token, closes the confirm, lands on / and only then toasts', async () => {
+    signedInAs('Editor');
+    leaveMock.mockResolvedValue(undefined);
+    refreshAccessTokenMock.mockResolvedValue(undefined);
+    const user = userEvent.setup();
+    renderWithProviders(<OrganizationGeneralPanel />);
+    await user.click(await screen.findByTestId('org-leave-open'));
+    await user.click(await screen.findByTestId('org-leave-confirm-confirm'));
+
+    await waitFor(() => expect(notifySuccessMock).toHaveBeenCalledTimes(1));
+    expect(navigateMock).toHaveBeenCalledWith({ to: '/' });
+    expect(screen.queryByTestId('org-leave-confirm')).not.toBeInTheDocument();
+    expect(
+      ranInOrder(
+        leaveMock,
+        invalidateSessionContextMock,
+        refreshAccessTokenMock,
+        navigateMock,
+        notifySuccessMock,
+      ),
+    ).toBe(true);
+  });
+
+  it('deletes, renews the token, closes the confirm, lands on / and only then toasts', async () => {
+    signedInAs('Owner');
+    deleteWorkspaceMock.mockResolvedValue(undefined);
+    refreshAccessTokenMock.mockResolvedValue(undefined);
+    const user = userEvent.setup();
+    renderWithProviders(<OrganizationGeneralPanel />);
+    await user.click(await screen.findByTestId('org-delete-open'));
+    await user.click(await screen.findByTestId('org-delete-confirm-confirm'));
+
+    await waitFor(() => expect(notifySuccessMock).toHaveBeenCalledTimes(1));
+    expect(navigateMock).toHaveBeenCalledWith({ to: '/' });
+    expect(screen.queryByTestId('org-delete-confirm')).not.toBeInTheDocument();
+    expect(
+      ranInOrder(
+        deleteWorkspaceMock,
+        invalidateSessionContextMock,
+        refreshAccessTokenMock,
+        navigateMock,
+        notifySuccessMock,
+      ),
+    ).toBe(true);
+  });
+
+  describe('when the renewal fails after the delete', () => {
+    const original = window.location;
+    const assign = vi.fn();
+
+    beforeEach(() => {
+      Object.defineProperty(window, 'location', {
+        configurable: true,
+        writable: true,
+        value: { ...original, assign },
+      });
+    });
+
+    afterEach(() => {
+      Object.defineProperty(window, 'location', {
+        configurable: true,
+        writable: true,
+        value: original,
+      });
+    });
+
+    it('hands the tab to a full load of / instead of navigating in the app', async () => {
+      signedInAs('Owner');
+      deleteWorkspaceMock.mockResolvedValue(undefined);
+      refreshAccessTokenMock.mockRejectedValue(new Error('refresh unanswered'));
+      const user = userEvent.setup();
+      renderWithProviders(<OrganizationGeneralPanel />);
+      await user.click(await screen.findByTestId('org-delete-open'));
+      await user.click(await screen.findByTestId('org-delete-confirm-confirm'));
+
+      await waitFor(() => expect(assign).toHaveBeenCalledWith('/'));
+      expect(navigateMock).not.toHaveBeenCalled();
+      expect(notifySuccessMock).not.toHaveBeenCalled();
+    });
   });
 });

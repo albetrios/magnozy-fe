@@ -8,12 +8,17 @@ import {
   organizationClaimOf,
   setAccessToken,
 } from '@/shared/auth/token.ts';
+import { AppError } from '@/shared/errors/AppError.ts';
+import { FRONTEND_ERROR_CODES } from '@/shared/errors/frontend-error-codes.ts';
 import { HttpError } from '@/shared/errors/HttpError.ts';
 import { useOnboardingStore } from '@/shared/store/useOnboardingStore/index.ts';
 import { useOrganizationStore } from '@/shared/store/useOrganizationStore/index.ts';
 import { type MeContext, meContextQueryKey } from '@/shared/tenancy/me-context.ts';
 import type * as MyOrganizationSummariesModule from '@/shared/tenancy/my-organization-summaries.ts';
-import { myOrganizationsQueryKey } from '@/shared/tenancy/my-organization-summaries.ts';
+import {
+  ensureMyOrganizationSummaries,
+  myOrganizationsQueryKey,
+} from '@/shared/tenancy/my-organization-summaries.ts';
 import { deriveOrgContext } from '@/shared/tenancy/organization-context.ts';
 import { resetPermissionCacheForTests } from '@/shared/tenancy/organization-membership.ts';
 
@@ -282,6 +287,50 @@ describe('requireOrganizationContext', () => {
       // The store goes back to the organization the token still carries.
       expect(useOrganizationStore.getState().organizationId).toBe('org_personal');
       invalidate.mockRestore();
+    });
+
+    // Regression (#77): magnozy-be refuses a member's switch into a paused team with the same
+    // reason-less 403 — and the member got the 404 a stranger gets, for a team they belong to.
+    it('answers a refusal into a team the list marks SUSPENDED with the paused error', async () => {
+      seedActiveOrg('org_personal');
+      vi.mocked(ensureMyOrganizationSummaries).mockResolvedValueOnce([
+        { ...ORG_ROWS[0], status: 'SUSPENDED' },
+      ] as Awaited<ReturnType<typeof ensureMyOrganizationSummaries>>);
+      switchToOrganizationMock.mockRejectedValue(refusal());
+
+      const thrown = await requireOrganizationContext('acme').catch(
+        (error: unknown) => error,
+      );
+
+      expect(isNotFound(thrown)).toBe(false);
+      expect(thrown).toBeInstanceOf(AppError);
+      expect(thrown).toMatchObject({
+        statusCode: 403,
+        code: FRONTEND_ERROR_CODES.ORGANIZATION_PAUSED,
+      });
+      // Never switched: the store stays on the organization the token still carries.
+      expect(useOrganizationStore.getState().organizationId).toBe('org_personal');
+    });
+
+    it('keeps the 404 for a refusal into an ARCHIVED team — only SUSPENDED is paused', async () => {
+      seedActiveOrg('org_personal');
+      vi.mocked(ensureMyOrganizationSummaries).mockResolvedValueOnce([
+        { ...ORG_ROWS[0], status: 'ARCHIVED' },
+      ] as Awaited<ReturnType<typeof ensureMyOrganizationSummaries>>);
+      switchToOrganizationMock.mockRejectedValue(refusal());
+
+      await expect(requireOrganizationContext('acme')).rejects.toSatisfy(isNotFound);
+    });
+
+    it('lets an mfa_required refusal into a paused team through — still not a membership answer', async () => {
+      seedActiveOrg('org_personal');
+      vi.mocked(ensureMyOrganizationSummaries).mockResolvedValueOnce([
+        { ...ORG_ROWS[0], status: 'SUSPENDED' },
+      ] as Awaited<ReturnType<typeof ensureMyOrganizationSummaries>>);
+      const mfaRequired = refusal('mfa_required');
+      switchToOrganizationMock.mockRejectedValue(mfaRequired);
+
+      await expect(requireOrganizationContext('acme')).rejects.toBe(mfaRequired);
     });
 
     it('lets an mfa_required refusal through — it is not a membership answer', async () => {
