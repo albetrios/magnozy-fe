@@ -162,7 +162,7 @@ describe('useAudience › reads after a queued tag job (#55)', () => {
     expect(await readsAfter(60_000, reads)).toBe(6);
   });
 
-  it('reads again after a rename, a merge and a delete', async () => {
+  it('reads again after a rename, a merge and a delete — one set of rounds for the three', async () => {
     const { client, reads } = watchedClient();
     const { result } = renderHook(
       () => ({
@@ -186,7 +186,7 @@ describe('useAudience › reads after a queued tag job (#55)', () => {
       await result.current.remove.mutateAsync({ accountId: 'cha_a', tag: OTHER });
     });
     expect(reads()).toBe(3);
-    expect(await readsAfter(30_000, reads)).toBe(3 + 3 * 5);
+    expect(await readsAfter(30_000, reads)).toBe(3 + 5);
   });
 
   it('reads the account the job was started on, after a switch while it is pending', async () => {
@@ -221,6 +221,63 @@ describe('useAudience › reads after a queued tag job (#55)', () => {
     // The answer's read and five rounds, all on the account the merge ran on.
     expect(tagReadsOf('cha_a')).toBe(6);
     expect(tagReadsOf('cha_b')).toBe(0);
+  });
+
+  it('shares one set of rounds between two jobs a second apart, timed from the later', async () => {
+    api.bulkTag.mockResolvedValue(4);
+    const { client, reads } = watchedClient();
+    const { result } = renderHook(() => useBulkTag(), { wrapper: wrapperOf(client) });
+    const tagOne = (tag: string) =>
+      act(async () => {
+        await result.current.mutateAsync({
+          accountId: 'cha_a',
+          action: 'add_tag',
+          tag,
+          selection: { contactIds: ['ct_1'] },
+        });
+      });
+    await tagOne('vip');
+    expect(await readsAfter(1000, reads)).toBe(1);
+    await tagOne('gold');
+    // The two answers, then the rounds at 1.5, 3, 6, 12 and 24 s after the second job.
+    expect(reads()).toBe(2);
+    expect(await readsAfter(1499, reads)).toBe(2);
+    expect(await readsAfter(1, reads)).toBe(3);
+    expect(await readsAfter(60_000, reads)).toBe(2 + 5);
+  });
+
+  it('keeps a bulk delete’s rounds after its undo window when a tag job joins them', async () => {
+    api.bulkDelete.mockResolvedValue({
+      id: 'cbd_1',
+      matched_count: 2,
+      restore_until: '2026-12-21T10:00:10.000Z',
+    });
+    api.bulkTag.mockResolvedValue(1);
+    const { client, reads } = watchedClient();
+    const { result } = renderHook(
+      () => ({ remove: useBulkDelete(), tag: useBulkTag() }),
+      { wrapper: wrapperOf(client) },
+    );
+    await act(async () => {
+      await result.current.remove.mutateAsync({
+        accountId: 'cha_a',
+        selection: { contactIds: ['ct_1'] },
+      });
+    });
+    await act(async () => {
+      await vi.advanceTimersByTimeAsync(1000);
+      await result.current.tag.mutateAsync({
+        accountId: 'cha_a',
+        action: 'add_tag',
+        tag: 'vip',
+        selection: { contactIds: ['ct_2'] },
+      });
+    });
+    expect(reads()).toBe(2);
+    // Still the delete's first round, at 11.5 s, then one set of rounds.
+    expect(await readsAfter(10_499, reads)).toBe(2);
+    expect(await readsAfter(1, reads)).toBe(3);
+    expect(await readsAfter(60_000, reads)).toBe(2 + 5);
   });
 
   it('reads once for a colour-only change', async () => {
