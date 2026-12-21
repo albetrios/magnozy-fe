@@ -93,35 +93,45 @@ function useInvalidateAll() {
 }
 
 /**
+ * Every connected-accounts query plus the shell's account list
+ * (`channelAccountQueryKeys.list`), which the top bar, the account menu and
+ * New automation read: a change to an account's state must reach both.
+ */
+function useInvalidateAllWithShellList() {
+  const organizationId = useOrganizationId();
+  return [[...ROOT, organizationId], channelAccountQueryKeys.list(organizationId)];
+}
+
+/**
  * Mutation that pauses or resumes a channel account, then refreshes every
  * connected-accounts query and the shell's account list — the broadcasts page
  * and its send confirm read the pause from that list (D9).
  */
 export function usePauseAccount() {
-  const organizationId = useOrganizationId();
-  const invalidateKeys = useInvalidateAll();
+  const invalidateKeys = useInvalidateAllWithShellList();
   return useAppMutation({
     mutationFn: ({ id, pause }: { id: string; pause: boolean }) =>
       pause ? api.pauseAccount(id) : api.resumeAccount(id),
-    invalidateKeys: [...invalidateKeys, channelAccountQueryKeys.list(organizationId)],
+    invalidateKeys,
   });
 }
 
 /**
  * Mutation that disconnects one channel account, then refreshes every connected-accounts
- * query.
+ * query and the shell's account list, so the top bar and the account menu drop it at
+ * once (bug 9).
  */
 export function useDisconnectAccount() {
-  const invalidateKeys = useInvalidateAll();
+  const invalidateKeys = useInvalidateAllWithShellList();
   return useAppMutation({ mutationFn: api.disconnectAccount, invalidateKeys });
 }
 
 /**
  * Mutation that disconnects a Meta business connection, then refreshes every
- * connected-accounts query.
+ * connected-accounts query and the shell's account list (bug 9).
  */
 export function useDisconnectBusiness() {
-  const invalidateKeys = useInvalidateAll();
+  const invalidateKeys = useInvalidateAllWithShellList();
   return useAppMutation({ mutationFn: api.disconnectBusiness, invalidateKeys });
 }
 

@@ -31,12 +31,22 @@ export function recentlyChangedSeconds(error: unknown): number | null {
 export interface ReadinessProblem {
   field: string;
   message: string;
-  /** magnozy-be's sub-code, when it sent one (`plan_lacks_feature` names an internal step key). */
+  /**
+   * magnozy-be's sub-code, when it sent one (`plan_lacks_feature` names an internal step key;
+   * `feature_not_offered` a way to start waiting on Meta). magnozy-be sends it as the item's
+   * `reason` (`ValidationErrorItem.reason`); an older `code` is still read.
+   */
   code?: string;
 }
 
 /** The sub-code of a step the workspace's plan does not include. */
 export const PLAN_LACKS_FEATURE = 'plan_lacks_feature';
+
+/**
+ * The sub-code of a way to start magnozy-be does not offer yet — it waits on Meta's approval
+ * (`trigger_type` · `feature_not_offered`, bug 49).
+ */
+export const FEATURE_NOT_OFFERED = 'feature_not_offered';
 
 /** The problems of a `409 automation_not_ready` (or a live save's 400), or `null`. */
 export function readinessProblems(error: unknown): ReadinessProblem[] | null {
@@ -44,17 +54,21 @@ export function readinessProblems(error: unknown): ReadinessProblem[] | null {
   if (!Array.isArray(body.errors) || body.errors.length === 0) return null;
   const problems = body.errors.flatMap((item: unknown) => {
     if (!item || typeof item !== 'object') return [];
-    const { field, message, code } = item as {
+    const { field, message, code, reason } = item as {
       field?: unknown;
       message?: unknown;
       code?: unknown;
+      reason?: unknown;
     };
     if (typeof message !== 'string') return [];
+    const subCode = [reason, code].find(
+      (value): value is string => typeof value === 'string',
+    );
     return [
       {
         field: typeof field === 'string' ? field : '',
         message,
-        ...(typeof code === 'string' ? { code } : {}),
+        ...(subCode === undefined ? {} : { code: subCode }),
       },
     ];
   });

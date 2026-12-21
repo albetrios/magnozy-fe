@@ -5,11 +5,17 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { useOrganizationStore } from '@/shared/store/useOrganizationStore/index.ts';
 
-import { usePauseAccount } from './useConnectedAccounts.ts';
+import {
+  useDisconnectAccount,
+  useDisconnectBusiness,
+  usePauseAccount,
+} from './useConnectedAccounts.ts';
 
 const api = vi.hoisted(() => ({
   pauseAccount: vi.fn(async () => undefined),
   resumeAccount: vi.fn(async () => undefined),
+  disconnectAccount: vi.fn(async () => undefined),
+  disconnectBusiness: vi.fn(async () => undefined),
 }));
 vi.mock('./connected-accounts-api.ts', () => api);
 
@@ -20,6 +26,18 @@ function setup() {
     <QueryClientProvider client={client}>{children}</QueryClientProvider>
   );
   const { result } = renderHook(() => usePauseAccount(), { wrapper });
+  return { result, invalidate };
+}
+
+function setupDisconnect(
+  hook: typeof useDisconnectAccount | typeof useDisconnectBusiness,
+) {
+  const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
+  const invalidate = vi.spyOn(client, 'invalidateQueries');
+  const wrapper = ({ children }: { children: ReactNode }) => (
+    <QueryClientProvider client={client}>{children}</QueryClientProvider>
+  );
+  const { result } = renderHook(() => hook(), { wrapper });
   return { result, invalidate };
 }
 
@@ -37,6 +55,30 @@ describe('usePauseAccount', () => {
       const { result, invalidate } = setup();
       await act(() => result.current.mutateAsync({ id: 'cha_1', pause }));
       expect(call).toHaveBeenCalledWith('cha_1');
+      expect(invalidate).toHaveBeenCalledWith({
+        queryKey: ['channel-accounts', 'org_1'],
+      });
+      expect(invalidate).toHaveBeenCalledWith({
+        queryKey: ['settings', 'connected-accounts', 'org_1'],
+      });
+    },
+  );
+});
+
+describe('useDisconnectAccount and useDisconnectBusiness', () => {
+  beforeEach(() => {
+    useOrganizationStore.setState({ organizationId: 'org_1', organizationSlug: 'acme' });
+  });
+
+  it.each([
+    ['an account', useDisconnectAccount, api.disconnectAccount, 'cha_1'],
+    ['a business', useDisconnectBusiness, api.disconnectBusiness, 'chc_1'],
+  ] as const)(
+    "refreshes the shell's account list after disconnecting %s, so the top bar drops it (bug 9)",
+    async (_label, hook, call, id) => {
+      const { result, invalidate } = setupDisconnect(hook);
+      await act(() => result.current.mutateAsync(id));
+      expect(call.mock.calls[0]?.[0]).toBe(id);
       expect(invalidate).toHaveBeenCalledWith({
         queryKey: ['channel-accounts', 'org_1'],
       });
