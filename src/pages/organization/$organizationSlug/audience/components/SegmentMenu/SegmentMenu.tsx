@@ -5,7 +5,11 @@ import { ConfirmDialog } from '@/shared/components/ConfirmDialog/index.ts';
 import { Trash } from '@/shared/icons/index.ts';
 import { notify } from '@/shared/notify/index.ts';
 
-import { AUDIENCE_KEYS, AUDIENCE_NS } from '../../audience.constants.ts';
+import {
+  AUDIENCE_KEYS,
+  AUDIENCE_NS,
+  AUDIENCE_TOAST_IDS,
+} from '../../audience.constants.ts';
 import type { AudienceSearch } from '../../audience.search.ts';
 import type { AudienceRule } from '../../shared/audience-filters.ts';
 import { type AudienceSegment, sameRules } from '../../shared/audience-segments.ts';
@@ -128,7 +132,10 @@ export function SegmentMenu({
   const writerActive = canWrite ? active : null;
 
   const askForName = () => setNaming('save');
-  const explainViewerSave = () => notify.info(t(AUDIENCE_KEYS.segments.viewerSave));
+  const explainViewerSave = () =>
+    notify.info(t(AUDIENCE_KEYS.segments.viewerSave), {
+      id: AUDIENCE_TOAST_IDS.viewerSave,
+    });
   const startSave = canWrite ? askForName : explainViewerSave;
   const submitName = async (name: string) => {
     if (naming === 'rename' && active) await rename.mutateAsync({ id: active.id, name });

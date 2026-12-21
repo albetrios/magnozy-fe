@@ -14,7 +14,12 @@ import { InstagramGlyph } from '@/shared/icons/index.ts';
 import { notify } from '@/shared/notify/index.ts';
 
 import { tagToneMap } from '../shared/tag-tones.ts';
-import { AUDIENCE_KEYS, AUDIENCE_NS, AUDIENCE_TEST_IDS } from './audience.constants.ts';
+import {
+  AUDIENCE_KEYS,
+  AUDIENCE_NS,
+  AUDIENCE_TEST_IDS,
+  AUDIENCE_TOAST_IDS,
+} from './audience.constants.ts';
 import { audienceSearchString } from './audience.search.ts';
 import { ActiveRules } from './components/ActiveRules/index.ts';
 import { AudienceEmpty } from './components/AudienceEmpty/index.ts';
@@ -155,6 +160,13 @@ function FirstPageLink({ onClick }: { onClick: () => void }) {
       </Button>
     </div>
   );
+}
+
+/** Export is for Owners and Admins (#53): anyone else is told so, in one toast however often asked. */
+function explainExportOwnersOnly(t: TFunction) {
+  notify.info(t(AUDIENCE_KEYS.toast.exportOwnersOnly), {
+    id: AUDIENCE_TOAST_IDS.exportOwnersOnly,
+  });
 }
 
 /** No automations yet (a stable empty list). */
@@ -340,7 +352,7 @@ export function AudienceLayout() {
           onExport={() => {
             // Only owners and admins export contacts (magnozy-be's rule): say so, never fail silently.
             if (canExport) exporter.mutate({ filter: filterQuery });
-            else notify.info(t(AUDIENCE_KEYS.toast.exportOwnersOnly));
+            else explainExportOwnersOnly(t);
           }}
           onManageTags={() => setTagsOpen(true)}
           onCreateProperty={() => setPropertyOpen(true)}

@@ -3,6 +3,7 @@ import { screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
+import { notify } from '@/shared/notify/index.ts';
 import { useOrganizationStore } from '@/shared/store/useOrganizationStore/index.ts';
 import { renderWithProviders } from '@/tests/utils/renderWithProviders.tsx';
 
@@ -134,6 +135,26 @@ describe('SegmentMenu', () => {
       // The list the pick opens counts back from the same time as its number.
       expect(onRulesChange).toHaveBeenCalledWith(NEW_THIS_WEEK, OPENED_AT);
     });
+  });
+
+  it('explains to a Viewer why a filter cannot be saved, in one toast however often asked', async () => {
+    const info = vi.spyOn(notify, 'info');
+    renderWithProviders(
+      <SegmentMenu
+        accountId="cha_1"
+        search={SEARCH}
+        rules={[{ kind: 'phone', value: 'has' }]}
+        onRulesChange={vi.fn()}
+        anchor={0}
+        canWrite={false}
+      />,
+    );
+    await userEvent.click(await screen.findByTestId('audience-segment'));
+    await userEvent.click(await screen.findByTestId('audience-segment-save'));
+    expect(info).toHaveBeenCalledWith('Viewers can use segments but not create them', {
+      id: 'audience-segment-viewer-save',
+    });
+    info.mockRestore();
   });
 
   it('shows the same number on the trigger once the segment is picked', async () => {

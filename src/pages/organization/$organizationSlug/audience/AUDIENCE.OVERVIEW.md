@@ -10,7 +10,8 @@ table. The account is this device's pick for the workspace (D26), else the first
 connected one.
 
 Export is for Owners and Admins (`contact:export`, magnozy-be's rule): for anyone
-else the toolbar's Export and the ⋯ menu's Export explain it in an info toast, and
+else the toolbar's Export and the ⋯ menu's Export explain it in an info toast
+(one however often tapped, as is the Viewer's "Save as segment" toast), and
 the bulk bar and the phone selection bar leave Export out (lane 9, #53). A member
 allowed no bulk action at all (a Viewer: no tag, export or delete) gets no row
 checkboxes and no phone Select toggle — nothing to select for (one rule for both,

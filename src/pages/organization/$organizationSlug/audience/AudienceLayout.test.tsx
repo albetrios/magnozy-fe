@@ -88,6 +88,10 @@ describe('AudienceLayout', () => {
     fireEvent.click(await screen.findByTestId('audience-export'));
     expect(notifyInfo).toHaveBeenCalledWith(
       'Only owners and admins can export contacts.',
+      {
+        // One toast however often it is tapped: a repeat replaces it.
+        id: 'audience-export-owners-only',
+      },
     );
     expect(startContactExport).not.toHaveBeenCalled();
   });
