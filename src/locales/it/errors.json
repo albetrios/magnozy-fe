@@ -97,9 +97,7 @@
       "copySuccess": "ID account copiato",
       "accountDeletionPending": "Account eliminato. Disconnessione…",
       "avatarInvalidType": "Scegli un file immagine.",
-      "avatarTooLarge": "L'avatar deve essere inferiore a 2 MB.",
-      "avatarUpdated": "Avatar aggiornato.",
-      "avatarRemoved": "Avatar rimosso."
+      "avatarTooLarge": "L'avatar deve essere inferiore a 2 MB."
     },
     "upload": {
       "storageUnreachable": "Impossibile inviare il file all'archivio. Controlla la connessione e riprova; se il problema persiste, contatta l'assistenza.",

@@ -97,9 +97,7 @@
       "copySuccess": "ID de cuenta copiado",
       "accountDeletionPending": "Cuenta eliminada. Cerrando sesión…",
       "avatarInvalidType": "Elige un archivo de imagen.",
-      "avatarTooLarge": "El avatar debe pesar menos de 2 MB.",
-      "avatarUpdated": "Avatar actualizado.",
-      "avatarRemoved": "Avatar eliminado."
+      "avatarTooLarge": "El avatar debe pesar menos de 2 MB."
     },
     "upload": {
       "storageUnreachable": "No se pudo enviar el archivo al almacenamiento. Revisa tu conexión e inténtalo de nuevo; si sigue fallando, contacta con soporte.",

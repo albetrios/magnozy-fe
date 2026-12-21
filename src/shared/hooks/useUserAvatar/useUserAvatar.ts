@@ -1,5 +1,3 @@
-import { ERRORS_KEYS, ERRORS_NS } from '@/lib/i18n/errors.constants.ts';
-import i18n from '@/lib/i18n/i18n.ts';
 import { removeUserAvatar, uploadUserAvatar } from '@/shared/api/user-avatar-api.ts';
 import { useAppMutation } from '@/shared/hooks/useAppMutation/index.ts';
 import { meContextQueryKey } from '@/shared/tenancy/me-context.ts';
@@ -22,20 +20,20 @@ const AVATAR_DEPENDENT_KEYS = [meContextQueryKey];
  *
  * A failure at any step leaves the previous avatar in place — magnozy-be only rewrites the user
  * row once the object is confirmed in storage — so there is nothing to roll back.
+ *
+ * No success toast here: the caller shows the one the design words ("Photo updated").
  */
 export function useUploadUserAvatar() {
   return useAppMutation({
     mutationFn: (file: File) => uploadUserAvatar(file),
     invalidateKeys: AVATAR_DEPENDENT_KEYS,
-    successMessage: i18n.t(ERRORS_KEYS.frontend.account.avatarUpdated, { ns: ERRORS_NS }),
   });
 }
 
-/** Clear the avatar (`DELETE /users/me/avatar`). */
+/** Clear the avatar (`DELETE /users/me/avatar`); the caller shows the success toast. */
 export function useRemoveUserAvatar() {
   return useAppMutation({
     mutationFn: removeUserAvatar,
     invalidateKeys: AVATAR_DEPENDENT_KEYS,
-    successMessage: i18n.t(ERRORS_KEYS.frontend.account.avatarRemoved, { ns: ERRORS_NS }),
   });
 }
