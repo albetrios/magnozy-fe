@@ -187,6 +187,11 @@ export const INBOX_TEST_IDS = {
   retry: 'inbox-retry',
 } as const;
 
+/** Stable ids for the info toasts a member can ask for again and again: a repeat replaces, never stacks. */
+export const INBOX_TOAST_IDS = {
+  viewerTake: 'inbox-viewer-take',
+} as const;
+
 /** A conversation row's test id. */
 export function inboxConversationTestId(id: string): string {
   return `inbox-convo-${id}`;

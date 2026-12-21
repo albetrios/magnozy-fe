@@ -23,6 +23,8 @@ Instagram app holds, is taken (`POST …/take`). No confirm step (lane 9, #60).
 Which one depends on who I am, so the thread header and the list's swipe offer
 neither Take nor Take over until my membership id has loaded, and while it loads
 the take sends nothing rather than guess `take` (lane 9, #60).
+A Viewer's swipe Take explains in an info toast why they cannot take — one
+however often tapped (`INBOX_TOAST_IDS`; lane 9, #53).
 A reply or a file (picture, voice note, pdf) is confirmed with "Sent" only when
 Instagram took it; a refused one is saved `failed` and shows "Not sent" + Retry in
 the log, and the lists and counts move either way (lane 9, #63).

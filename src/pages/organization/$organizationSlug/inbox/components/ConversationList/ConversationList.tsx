@@ -15,7 +15,12 @@ import { useMyMembershipId } from '@/shared/hooks/useMyMembership/index.ts';
 import { Check, Inbox, User, X } from '@/shared/icons/index.ts';
 import { notify } from '@/shared/notify/index.ts';
 
-import { INBOX_KEYS, INBOX_NS, INBOX_TEST_IDS } from '../../inbox.constants.ts';
+import {
+  INBOX_KEYS,
+  INBOX_NS,
+  INBOX_TEST_IDS,
+  INBOX_TOAST_IDS,
+} from '../../inbox.constants.ts';
 import type { InboxSearch } from '../../inbox.search.ts';
 import { assignmentOf } from '../../shared/conversation-format.ts';
 import {
@@ -133,7 +138,9 @@ export function ConversationList({
                         )}
                         onClick={() => {
                           if (!canWrite) {
-                            notify.info(t(INBOX_KEYS.toast.viewerTake));
+                            notify.info(t(INBOX_KEYS.toast.viewerTake), {
+                              id: INBOX_TOAST_IDS.viewerTake,
+                            });
                             return;
                           }
                           if (assignment === 'me') release.mutate(conversation);
