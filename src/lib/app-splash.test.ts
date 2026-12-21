@@ -847,14 +847,14 @@ describe('app-splash', () => {
       ],
       [
         '.app-splash-word',
-        'app-splash-word 800ms cubic-bezier(0.16, 1, 0.3, 1) 1250ms both',
+        'app-splash-word 600ms cubic-bezier(0.16, 1, 0.3, 1) 600ms both',
       ],
       // app-loading.md: the tile bobs 5px → −7px, the typing dots jump in turn.
       ['.app-splash-bob', 'app-splash-bob 1100ms ease-in-out infinite alternate'],
       ['.app-splash-typing', 'app-splash-dotjump 1100ms ease-in-out infinite'],
       [
         '.app-splash-block',
-        'app-splash-up 500ms ease var(--app-splash-block-delay, 1900ms) both',
+        'app-splash-up 500ms ease var(--app-splash-block-delay, 1050ms) both',
       ],
     ])('plays %s on the design’s beat', (selector, animation) => {
       expect(animationOf(selector)).toBe(animation);

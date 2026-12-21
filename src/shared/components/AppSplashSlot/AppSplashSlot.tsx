@@ -29,7 +29,7 @@ export interface AppSplashSlotProps {
 }
 
 /**
- * The block's beat, measured now: 1,900ms into the splash, or at once when the
+ * The block's beat, measured now: 1,050ms into the splash, or at once when the
  * slot mounted after it. `at` is when it was measured — the delay counts from there.
  */
 function blockTiming(): { at: number; style: CSSProperties } {

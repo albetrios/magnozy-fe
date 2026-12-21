@@ -222,7 +222,7 @@ const TRACE_FRAMES = `
   };
   // Two frames after the wordmark's animation has started — not after
   // DOMContentLoaded: on the dev server DOMContentLoaded waits for every static
-  // module, which under load lands after the wordmark's own 1250ms beat. Waiting
+  // module, which under load lands after the wordmark's own 600ms beat. Waiting
   // for the animation to start (rather than sampling as it is parsed) lets reduced
   // motion's 1ms frame land first.
   let startSampled = false;

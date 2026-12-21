@@ -130,9 +130,12 @@ that. The signed-in number also assumes the session hint is present — it is
 after any interactive sign-in; without it that path is unchanged, not slower.
 
 Since the launch splash (KICKOFF §6.1) the exit also has a **design floor**: it
-never starts before the wordmark lands, 2,050ms after first paint (500ms under
+never starts before the wordmark lands, 1,200ms after first paint (500ms under
 reduced motion), and the cross-fade takes 500ms. "Splash gone" therefore no
-longer drops below ≈2.55s; "Destination in DOM" is unaffected — the app renders
+longer drops below ≈1.7s. The floor was 2,050ms until 2026-12-21, when the
+wordmark was moved to start as the mark settles (600ms delay + 600ms, was
+1,250ms + 800ms): on a desktop returning visit the page was ready at ~1.1s and
+waited for the splash; "Destination in DOM" is unaffected — the app renders
 underneath at opacity 0 and is ready when the splash leaves. Its entering fade
 starts one frame in, never at exactly 0: Chrome records no Largest Contentful
 Paint for a paint at opacity 0, so a fade from 0 left every route with no LCP and

@@ -132,7 +132,7 @@ content.
 On main every public route measured ~5.1 s LCP: ~0.45 s of it document, the rest
 **render delay** — Lighthouse's breakdown has no image to load. Simulated throttling
 (150 ms RTT, 1.6 Mbps, the localhost preview's HTTP/1.1 with six connections) charges
-every request that finished before the observed LCP, and the splash's 2,050 ms floor
+every request that finished before the observed LCP, and the splash's exit floor (2,050 ms at the time; 1,200 ms since 2026-12-21)
 means that is the whole boot: ~73 requests and ~475 kB on `/login`, so the time is the
 bytes and the round trips before the first screen. The 2026-10-13 pass took ~20
 requests off the first paint (one `boot` chunk), ~28 kB off every signed-out page (the

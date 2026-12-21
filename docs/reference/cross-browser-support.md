@@ -48,7 +48,7 @@ pnpm test:cross-browser
 ```
 
 The update specs advertise the new build only **after the boot splash has left**. The app's first
-version check fires 2s after bootstrap and the splash never leaves before 2,050ms; a new build seen
+version check fires 2s after bootstrap and the splash never leaves before 1,200ms; a new build seen
 while the splash is up reloads the tab at once, with no toast (`check.ts` → `safeToReload`). The spec
 then re-checks the way the app does when a tab comes back into view (`visibilitychange`).
 
