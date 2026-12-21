@@ -20,6 +20,10 @@ export const BROADCASTS_KEYS = {
   },
   viewer: 'viewer',
   viewerNoEdit: 'viewerNoEdit',
+  paused: {
+    notice: 'paused.notice',
+    confirm: 'paused.confirm',
+  },
   new: 'new',
   search: 'search',
   clearSearch: 'clearSearch',
@@ -427,6 +431,7 @@ export const BROADCASTS_TEST_IDS = {
   page: 'broadcasts-page',
   hero: 'broadcasts-hero',
   viewer: 'broadcasts-viewer',
+  paused: 'broadcasts-paused',
   toolbar: 'broadcasts-toolbar',
   filter: 'broadcasts-filter',
   search: 'broadcasts-search',

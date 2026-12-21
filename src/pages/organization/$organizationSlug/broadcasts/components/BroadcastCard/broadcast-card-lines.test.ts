@@ -3,7 +3,7 @@ import { describe, expect, it } from 'vitest';
 
 import { tagsTree, WHOLE_AUDIENCE } from '../../shared/broadcast-status.ts';
 import { broadcastFixture, segmentFixture } from '../../shared/broadcasts.fixtures.ts';
-import { audienceLine, whenLine } from './broadcast-card-lines.ts';
+import { audienceLine, showsAudienceCount, whenLine } from './broadcast-card-lines.ts';
 
 const t = ((key: string, options?: Record<string, unknown>) =>
   `${key}${options ? JSON.stringify(options) : ''}`) as unknown as TFunction;
@@ -46,4 +46,21 @@ describe('broadcast-card-lines', () => {
       ),
     ).toBe('card.sent{"ago":"ago(2026-12-10T00:00:00.000Z)"}');
   });
+
+  it.each([
+    ['draft', null, false],
+    ['scheduled', null, false],
+    ['cancelled', null, false],
+    ['cancelled', '2026-12-12T04:30:00.000Z', true],
+    ['sending', '2026-12-12T04:30:00.000Z', true],
+    ['waiting_for_chats', '2026-12-12T04:30:00.000Z', true],
+    ['done', '2026-12-12T04:30:00.000Z', true],
+  ] as const)(
+    'counts the audience only once the send built it (%s, started %s)',
+    (status, startedAt, shows) => {
+      expect(
+        showsAudienceCount(broadcastFixture({ status, started_at: startedAt })),
+      ).toBe(shows);
+    },
+  );
 });

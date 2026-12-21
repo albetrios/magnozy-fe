@@ -39,7 +39,12 @@ import type {
   Segment,
 } from '../../shared/broadcasts-contracts.ts';
 import { BroadcastStatusChip } from '../../shared/components/BroadcastStatusChip/index.ts';
-import { audienceLine, type CardFormat, whenLine } from './broadcast-card-lines.ts';
+import {
+  audienceLine,
+  type CardFormat,
+  showsAudienceCount,
+  whenLine,
+} from './broadcast-card-lines.ts';
 
 const KEYS = BROADCASTS_KEYS.card;
 
@@ -302,14 +307,14 @@ export function BroadcastCard({
           </h2>
           <div className="flex flex-wrap items-center gap-2">
             <BroadcastStatusChip status={status} className="max-md:hidden" />
-            {status === 'draft' ? null : (
+            {showsAudienceCount(broadcast) ? (
               <span className="text-caption text-muted-foreground font-mono">
                 {t(KEYS.to, {
                   count: broadcast.numbers.matched,
                   formattedCount: formatNumber(broadcast.numbers.matched),
                 })}
               </span>
-            )}
+            ) : null}
           </div>
         </div>
         <p className="flex min-w-0 items-start gap-1.5 text-[0.84375rem] font-semibold [grid-area:meta]">

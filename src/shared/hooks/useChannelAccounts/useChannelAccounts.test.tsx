@@ -21,6 +21,7 @@ const account = (
   status,
   connectionId: 'chc_x',
   pictureUrl: null,
+  isPaused: false,
 });
 
 function wrapper({ children }: { children: ReactNode }) {

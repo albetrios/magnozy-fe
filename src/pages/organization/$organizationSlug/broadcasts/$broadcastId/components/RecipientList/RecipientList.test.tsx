@@ -39,6 +39,24 @@ describe('RecipientList', () => {
     expect(screen.getByTestId('broadcast-report-chat-r1')).toBeInTheDocument();
   });
 
+  it.each([
+    ['waiting', null, true],
+    ['skipped', 'recent_broadcast', false],
+    ['failed', 'window_closed', false],
+  ] as const)(
+    'says "In the queue" only for a waiting row (%s)',
+    (status, reason, shows) => {
+      render(
+        <RecipientList
+          recipients={[{ ...replied, replied: false, status, reason, sent_at: null }]}
+          emptyLabel="none"
+          onOpenChat={vi.fn()}
+        />,
+      );
+      expect(screen.queryByText('In the queue') !== null).toBe(shows);
+    },
+  );
+
   it('says when a filter is empty', () => {
     render(<RecipientList recipients={[]} emptyLabel="Nobody" onOpenChat={vi.fn()} />);
     expect(screen.getByText('Nobody')).toBeInTheDocument();
