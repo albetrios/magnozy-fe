@@ -18,10 +18,14 @@ import { useSummaryFormat } from './use-summary-format.ts';
 
 const KEYS = BROADCASTS_KEYS.editor.confirm;
 
-/** The sentence the confirm adds while the selected account is paused (D9); `null` when live. */
-function usePausedNote(): string | null {
+/**
+ * The sentence the confirm adds while the broadcast's account is paused (D9); `null` when
+ * live. It reads the account the editor sends from — not the shell's current pick, which an
+ * edit link opened on another account does not follow.
+ */
+function usePausedNote(accountId: string | null): string | null {
   const { t } = useTranslation(BROADCASTS_NS);
-  const account = useChannelAccounts().current;
+  const account = useChannelAccounts().accounts.find((row) => row.id === accountId);
   return account?.isPaused
     ? t(BROADCASTS_KEYS.paused.confirm, { handle: atHandle(account) })
     : null;
@@ -61,7 +65,7 @@ function scheduleBody(
  * The send confirm (broadcast-editor.md › Confirm bodies): "Send it now?"
  * with who gets it now, or "Schedule this broadcast?" with the time or the
  * days it waits — each followed, for a send now or at a set time, by who
- * won't get it (outside the 24-hour window). While the selected account is
+ * won't get it (outside the 24-hour window). While the broadcast's account is
  * paused, that comes first: nothing goes out until it is resumed (D9), so
  * Send now leaves out "N get it now". It stays up until the save and send land.
  */
@@ -70,18 +74,21 @@ export function SendConfirm({
   onOpenChange,
   values,
   count,
+  accountId,
   onConfirm,
 }: {
   open: boolean;
   onOpenChange: (open: boolean) => void;
   values: EditorValues;
+  /** The account the broadcast sends from (the editor's `accountId`). */
+  accountId: string | null;
   count: AudienceCount | undefined;
   onConfirm: () => Promise<void>;
 }) {
   const { t } = useTranslation(BROADCASTS_NS);
   const { formatNumber } = useLocaleFormat();
   const format = useSummaryFormat();
-  const pausedNote = usePausedNote();
+  const pausedNote = usePausedNote(accountId);
   const name = values.name.trim();
   const isNow = values.timing === 'now';
   const outside = outsideOf(count);

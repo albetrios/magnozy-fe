@@ -372,6 +372,7 @@ export function BroadcastEditor({
           onOpenChange={setConfirming}
           values={values}
           count={count}
+          accountId={accountId}
           onConfirm={() => run('send')}
         />
         {guard.guardDialog}

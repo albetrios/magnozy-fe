@@ -31,7 +31,12 @@ function LoadedEditor({
   onClose: () => void;
   fadeIn: boolean;
 }) {
-  const account = useChannelAccounts();
+  // The broadcast's own account: the shell's pick is per device, and an edit link opened on
+  // another account must still name (and check the pause of) the one it sends from.
+  const owner =
+    useChannelAccounts().accounts.find(
+      (account) => account.id === broadcast.channel_account_id,
+    ) ?? null;
   const [initial] = useState(() => valuesOf(broadcast));
   return (
     <BroadcastEditor
@@ -39,7 +44,7 @@ function LoadedEditor({
       original={broadcast}
       initial={initial}
       accountId={broadcast.channel_account_id}
-      handle={atHandle(account.current) ?? ''}
+      handle={atHandle(owner) ?? ''}
       onClose={onClose}
       bodyClassName={fadeIn ? CONTENT_FADE_IN_CLASS : undefined}
     />
