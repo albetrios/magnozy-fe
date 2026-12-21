@@ -152,6 +152,7 @@ describe('useAudience › reads after a queued tag job (#55)', () => {
     });
     await act(async () => {
       await result.current.mutateAsync({
+        organizationId: 'org_1',
         accountId: 'cha_a',
         action: 'add_tag',
         tag: 'vip',
@@ -180,16 +181,22 @@ describe('useAudience › reads after a queued tag job (#55)', () => {
     );
     await act(async () => {
       await result.current.update.mutateAsync({
+        organizationId: 'org_1',
         accountId: 'cha_a',
         tag: TAG,
         name: 'very important',
       });
       await result.current.merge.mutateAsync({
+        organizationId: 'org_1',
         accountId: 'cha_a',
         from: TAG,
         into: OTHER,
       });
-      await result.current.remove.mutateAsync({ accountId: 'cha_a', tag: OTHER });
+      await result.current.remove.mutateAsync({
+        organizationId: 'org_1',
+        accountId: 'cha_a',
+        tag: OTHER,
+      });
     });
     expect(reads()).toBe(3);
     expect(await readsAfter(30_000, reads)).toBe(3 + 5);
@@ -210,7 +217,13 @@ describe('useAudience › reads after a queued tag job (#55)', () => {
     const { result, rerender } = renderHook(
       ({ accountId }: { accountId: string }) => {
         const merge = useMergeTag();
-        return () => merge.mutateAsync({ accountId, from: TAG, into: OTHER });
+        return () =>
+          merge.mutateAsync({
+            organizationId: 'org_1',
+            accountId,
+            from: TAG,
+            into: OTHER,
+          });
       },
       { wrapper: wrapperOf(client), initialProps: { accountId: 'cha_a' } },
     );
@@ -229,6 +242,52 @@ describe('useAudience › reads after a queued tag job (#55)', () => {
     expect(tagReadsOf('cha_b')).toBe(0);
   });
 
+  it('reads the organization the job was started on, after a switch while it is pending', async () => {
+    const answer = Promise.withResolvers<undefined>();
+    api.mergeContactTags.mockReturnValue(answer.promise);
+    const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
+    const invalidate = vi.spyOn(client, 'invalidateQueries');
+    const tagReadsOf = (organizationId: string) =>
+      invalidate.mock.calls.filter(
+        ([filters]) =>
+          JSON.stringify(filters?.queryKey) ===
+          JSON.stringify(audienceQueryKeys.tags(organizationId, 'cha_a')),
+      ).length;
+    // The page passes the organization on screen when the merge is asked for.
+    const { result, rerender } = renderHook(
+      ({ organizationId }: { organizationId: string }) => {
+        const merge = useMergeTag();
+        return () =>
+          merge.mutateAsync({
+            organizationId,
+            accountId: 'cha_a',
+            from: TAG,
+            into: OTHER,
+          });
+      },
+      { wrapper: wrapperOf(client), initialProps: { organizationId: 'org_1' } },
+    );
+    let merged: Promise<unknown> = Promise.resolve();
+    act(() => {
+      merged = result.current();
+    });
+    act(() => {
+      useOrganizationStore.setState({
+        organizationId: 'org_2',
+        organizationSlug: 'globex',
+      });
+    });
+    rerender({ organizationId: 'org_2' });
+    await act(async () => {
+      answer.resolve(undefined);
+      await merged;
+      await vi.advanceTimersByTimeAsync(30_000);
+    });
+    // The answer's read and five rounds, all in the organization the merge ran in.
+    expect(tagReadsOf('org_1')).toBe(6);
+    expect(tagReadsOf('org_2')).toBe(0);
+  });
+
   it('keeps the first job’s earlier rounds and runs the second’s from its own start', async () => {
     api.bulkTag.mockResolvedValue(4);
     const { client, reads, fullReads } = watchedClient();
@@ -236,6 +295,7 @@ describe('useAudience › reads after a queued tag job (#55)', () => {
     const tagOne = (tag: string) =>
       act(async () => {
         await result.current.mutateAsync({
+          organizationId: 'org_1',
           accountId: 'cha_a',
           action: 'add_tag',
           tag,
@@ -271,6 +331,7 @@ describe('useAudience › reads after a queued tag job (#55)', () => {
     );
     await act(async () => {
       await result.current.remove.mutateAsync({
+        organizationId: 'org_1',
         accountId: 'cha_a',
         selection: { contactIds: ['ct_1'] },
       });
@@ -278,6 +339,7 @@ describe('useAudience › reads after a queued tag job (#55)', () => {
     await act(async () => {
       await vi.advanceTimersByTimeAsync(1000);
       await result.current.tag.mutateAsync({
+        organizationId: 'org_1',
         accountId: 'cha_a',
         action: 'add_tag',
         tag: 'vip',
@@ -310,6 +372,7 @@ describe('useAudience › reads after a queued tag job (#55)', () => {
     );
     await act(async () => {
       await result.current.tag.mutateAsync({
+        organizationId: 'org_1',
         accountId: 'cha_a',
         action: 'add_tag',
         tag: 'vip',
@@ -319,6 +382,7 @@ describe('useAudience › reads after a queued tag job (#55)', () => {
     await act(async () => {
       await vi.advanceTimersByTimeAsync(1000);
       await result.current.remove.mutateAsync({
+        organizationId: 'org_1',
         accountId: 'cha_a',
         selection: { contactIds: ['ct_1'] },
       });
@@ -339,7 +403,12 @@ describe('useAudience › reads after a queued tag job (#55)', () => {
       wrapper: wrapperOf(client),
     });
     await act(async () => {
-      await result.current.mutateAsync({ accountId: 'cha_a', tag: TAG, color: 'orange' });
+      await result.current.mutateAsync({
+        organizationId: 'org_1',
+        accountId: 'cha_a',
+        tag: TAG,
+        color: 'orange',
+      });
     });
     expect(await readsAfter(30_000, reads)).toBe(1);
   });
@@ -356,6 +425,7 @@ describe('useAudience › reads after a queued tag job (#55)', () => {
     });
     await act(async () => {
       await result.current.mutateAsync({
+        organizationId: 'org_1',
         accountId: 'cha_a',
         selection: { contactIds: ['ct_1', 'ct_2'] },
       });
@@ -380,6 +450,7 @@ describe('useAudience › reads after a queued tag job (#55)', () => {
     });
     await act(async () => {
       await result.current.mutateAsync({
+        organizationId: 'org_1',
         accountId: 'cha_a',
         selection: { contactIds: ['ct_1'] },
       });
@@ -413,7 +484,12 @@ describe('useAudience › reads after a queued tag job (#55)', () => {
     });
     expect(fetches).toEqual({ page: 1, count: 1 });
     await act(async () => {
-      await result.current.mutateAsync({ accountId: 'cha_a', from: TAG, into: OTHER });
+      await result.current.mutateAsync({
+        organizationId: 'org_1',
+        accountId: 'cha_a',
+        from: TAG,
+        into: OTHER,
+      });
     });
     // The answer's own refresh reaches both.
     expect(fetches).toEqual({ page: 2, count: 2 });
@@ -472,6 +548,7 @@ describe('useAudience › reads after a queued tag job (#55)', () => {
     }
     await act(async () => {
       await result.current.bulkTag.mutateAsync({
+        organizationId: 'org_1',
         accountId: 'cha_a',
         action: 'add_tag',
         tag: 'vip',

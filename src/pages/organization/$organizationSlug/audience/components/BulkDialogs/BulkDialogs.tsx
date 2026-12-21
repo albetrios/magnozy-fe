@@ -2,6 +2,7 @@ import { useTranslation } from 'react-i18next';
 
 import { ConfirmDialog } from '@/shared/components/ConfirmDialog/index.ts';
 import { AlertCircle } from '@/shared/icons/index.ts';
+import { useOrganizationId } from '@/shared/store/useOrganizationStore/index.ts';
 
 import { AUDIENCE_KEYS, AUDIENCE_NS } from '../../audience.constants.ts';
 import type { Contact, ContactTag } from '../../shared/audience-contracts.ts';
@@ -38,6 +39,7 @@ export function BulkDialogs({
   startDeletion: (input: UndoableDeletionInput) => void;
 }) {
   const { t } = useTranslation(AUDIENCE_NS);
+  const organizationId = useOrganizationId();
   const bulkTag = useBulkTag();
   const bulkDelete = useBulkDelete();
   const restore = useRestoreBulkDeletion(accountId);
@@ -54,7 +56,7 @@ export function BulkDialogs({
         onSubmit={(action, tag) => {
           const contactIds = (tagging ?? []).map((contact) => contact.id);
           bulkTag.mutate(
-            { accountId, action, tag, selection: { contactIds } },
+            { organizationId, accountId, action, tag, selection: { contactIds } },
             { onSuccess: () => onTaggingChange(null) },
           );
         }}
@@ -78,7 +80,12 @@ export function BulkDialogs({
           startDeletion({
             ids: contactIds,
             startedMessage: t(AUDIENCE_KEYS.toast.deleted, { count }),
-            start: () => bulkDelete.mutateAsync({ accountId, selection: { contactIds } }),
+            start: () =>
+              bulkDelete.mutateAsync({
+                organizationId,
+                accountId,
+                selection: { contactIds },
+              }),
             restore: (deletionId) => restore.mutateAsync(deletionId),
           });
         }}

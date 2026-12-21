@@ -56,8 +56,8 @@ has one schedule at a time, so overlapping jobs share it: a new job's rounds run
 from its own start, the pending rounds due before its first stay, and the one
 full read runs at the later of its time and the pending one's (a bulk delete's,
 after its grace). Each of those writes names
-its account in its variables, so the answer's read and the rounds go to the
-account the job runs on, even after a switch.
+its organization and account in its variables, so the answer's read and the
+rounds go to the account the job runs on, even after a switch of either.
 
 ## Files
 
