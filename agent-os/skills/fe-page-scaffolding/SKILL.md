@@ -209,7 +209,13 @@ const <name>Route = createRoute({
   staticData: { manifest: <name>Manifest }, // when the manifest sets `nav` (useAppNav reads it)
   beforeLoad: async ({ location, params, preload }) => {
     if (preload) return;
-    await requireAuth(location.href); // when route is protected
+    // Outside the organization shell, when the route is protected:
+    await requireAuth(location.href);
+    // Under organizationShellRoute instead (the shell already ran requireAuth): the status guard
+    // FIRST, so a paused team lands on its paused page before the gateway asks for a permission
+    // its Owner no longer holds. routeTree.test.tsx fails an organization route that asks a
+    // gateway with no requireOrgStatus before it, on the route or an ancestor.
+    requireOrgStatus({ params });
     await gatewayFromManifest(<name>Manifest)(toGateContext(location, params));
   },
   component: <Name>Page,

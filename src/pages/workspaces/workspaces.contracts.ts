@@ -1,6 +1,7 @@
 import { z } from 'zod';
 
 import { publicId } from '@/core/types/wire.ts';
+import { organizationWire } from '@/shared/tenancy/me-context.ts';
 
 /*
  * One row of `GET /users/me/organizations` as the workspace cards read it — the
@@ -23,7 +24,7 @@ export const workspaceCardWire = z.object({
   logo_color: z.enum(LOGO_COLORS).catch('slate'),
   role: z.object({ name: z.string() }).nullable().catch(null),
   live_automations_count: z.number().int().nonnegative().catch(0),
-  status: z.enum(['ACTIVE', 'SUSPENDED', 'ARCHIVED']).catch('ACTIVE'),
+  status: organizationWire.shape.status.catch('ACTIVE'),
 });
 
 /** One of the workspace logo colours. */

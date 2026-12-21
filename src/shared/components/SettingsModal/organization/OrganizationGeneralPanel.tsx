@@ -11,7 +11,6 @@ import {
   UPLOAD_MAX_BYTES,
   type UploadImageContentType,
 } from '@/shared/api/uploads-api.ts';
-import { refreshAccessToken } from '@/shared/auth/service.ts';
 import { QueryBoundary } from '@/shared/components/QueryBoundary/index.ts';
 import { roleLook } from '@/shared/components/SettingsModal/account/account-roles.ts';
 import {
@@ -70,6 +69,7 @@ import {
   useMyOrganizationSummaries,
 } from '@/shared/tenancy/my-organization-summaries.ts';
 import { invalidateSessionContext } from '@/shared/tenancy/session-context.ts';
+import { renewSessionAfterLeaving } from '@/shared/tenancy/switch.ts';
 
 const G = SETTINGS_KEYS.panels.general;
 const MAX_LOGO_BYTES = UPLOAD_MAX_BYTES['organization-logo'];
@@ -593,16 +593,8 @@ function DeleteSection({ workspace }: { workspace: string }) {
     await guard(
       async () => {
         await deleteWorkspace();
-        // The token still names the deleted workspace (`me/context` would 404 on `/`): drop
-        // the context first — the refresh switches back to the one it names — then renew it.
-        invalidateSessionContext();
-        try {
-          await refreshAccessToken();
-        } catch {
-          // A full load renews it at boot; the tab is leaving, so nothing below may run.
-          window.location.assign('/');
-          return new Promise<never>(() => undefined);
-        }
+        // The token still names the deleted workspace (`me/context` would 404 on `/`).
+        await renewSessionAfterLeaving();
         setOpen(false);
         await navigate({ to: '/' });
         notify.success(t(G.deleted, { workspace }));

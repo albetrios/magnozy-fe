@@ -16,13 +16,13 @@ const {
   updateMember,
   removeMember,
   leaveOrganization,
-  invalidateSessionContext,
+  renewSessionAfterLeaving,
 } = vi.hoisted(() => ({
   listMembers: vi.fn(),
   updateMember: vi.fn(),
   removeMember: vi.fn(),
   leaveOrganization: vi.fn(),
-  invalidateSessionContext: vi.fn(),
+  renewSessionAfterLeaving: vi.fn(),
 }));
 vi.mock('@/shared/api/organization-api.ts', () => ({
   listMembers,
@@ -30,10 +30,7 @@ vi.mock('@/shared/api/organization-api.ts', () => ({
   removeMember,
   leaveOrganization,
 }));
-vi.mock('@/shared/tenancy/session-context.ts', () => ({ invalidateSessionContext }));
-
-const { refreshAccessToken } = vi.hoisted(() => ({ refreshAccessToken: vi.fn() }));
-vi.mock('@/shared/auth/service.ts', () => ({ refreshAccessToken }));
+vi.mock('@/shared/tenancy/switch.ts', () => ({ renewSessionAfterLeaving }));
 
 const { notifySuccess, notifyError } = vi.hoisted(() => ({
   notifySuccess: vi.fn(),
@@ -228,52 +225,29 @@ describe('useRemoveMember', () => {
 });
 
 describe('useLeaveOrganization', () => {
-  const original = window.location;
-  const assign = vi.fn();
-
-  beforeEach(() => {
-    Object.defineProperty(window, 'location', {
-      configurable: true,
-      writable: true,
-      value: { ...original, assign },
-    });
-  });
-
-  afterEach(() => {
-    Object.defineProperty(window, 'location', {
-      configurable: true,
-      writable: true,
-      value: original,
-    });
-  });
-
   // Regression (#76): the token still named the organization just left, so `/` asked
-  // me/context on its claim and landed on a 404. The context goes before the refresh:
-  // the refresh switches back to whichever organization the cached context names.
-  it('leaves, drops the session context, then renews the token — in that order', async () => {
+  // me/context on its claim and landed on a 404. The session moves on once the leave lands.
+  it('leaves, then moves the session onto the next workspace — in that order', async () => {
     leaveOrganization.mockResolvedValue(undefined);
-    refreshAccessToken.mockResolvedValue(undefined);
+    renewSessionAfterLeaving.mockResolvedValue(undefined);
     const { result } = renderHook(() => useLeaveOrganization(), { wrapper });
     await result.current.mutateAsync();
     expect(leaveOrganization).toHaveBeenCalledTimes(1);
-    expect(invalidateSessionContext).toHaveBeenCalledTimes(1);
-    expect(refreshAccessToken).toHaveBeenCalledTimes(1);
+    expect(renewSessionAfterLeaving).toHaveBeenCalledTimes(1);
     const [left] = leaveOrganization.mock.invocationCallOrder;
-    const [dropped] = invalidateSessionContext.mock.invocationCallOrder;
-    const [renewed] = refreshAccessToken.mock.invocationCallOrder;
-    expect(left).toBeLessThan(dropped ?? 0);
-    expect(dropped).toBeLessThan(renewed ?? 0);
-    expect(assign).not.toHaveBeenCalled();
+    const [renewed] = renewSessionAfterLeaving.mock.invocationCallOrder;
+    expect(left).toBeLessThan(renewed ?? 0);
     expect(notifySuccess).not.toHaveBeenCalled();
   });
 
-  it('hands the tab to a full load of / when the renewal fails, and never settles', async () => {
+  it('never settles while the renewal hands the tab to a full load', async () => {
     leaveOrganization.mockResolvedValue(undefined);
-    refreshAccessToken.mockRejectedValue(new Error('refresh unanswered'));
+    renewSessionAfterLeaving.mockReturnValue(new Promise<never>(() => undefined));
     const { result } = renderHook(() => useLeaveOrganization(), { wrapper });
     const settled = vi.fn();
     void result.current.mutateAsync().then(settled, settled);
-    await waitFor(() => expect(assign).toHaveBeenCalledWith('/'));
+    await waitFor(() => expect(renewSessionAfterLeaving).toHaveBeenCalled());
+    await Promise.resolve();
     expect(settled).not.toHaveBeenCalled();
     expect(notifyError).not.toHaveBeenCalled();
   });
@@ -282,7 +256,6 @@ describe('useLeaveOrganization', () => {
     leaveOrganization.mockRejectedValue(new Error('owner cannot leave'));
     const { result } = renderHook(() => useLeaveOrganization(), { wrapper });
     await expect(result.current.mutateAsync()).rejects.toThrow('owner cannot leave');
-    expect(invalidateSessionContext).not.toHaveBeenCalled();
-    expect(refreshAccessToken).not.toHaveBeenCalled();
+    expect(renewSessionAfterLeaving).not.toHaveBeenCalled();
   });
 });
