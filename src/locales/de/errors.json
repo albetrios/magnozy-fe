@@ -97,9 +97,7 @@
       "copySuccess": "Konto-ID kopiert",
       "accountDeletionPending": "Konto gelöscht. Abmeldung…",
       "avatarInvalidType": "Bitte wählen Sie eine Bilddatei.",
-      "avatarTooLarge": "Avatar muss unter 2 MB sein.",
-      "avatarUpdated": "Avatar aktualisiert.",
-      "avatarRemoved": "Avatar entfernt."
+      "avatarTooLarge": "Avatar muss unter 2 MB sein."
     },
     "upload": {
       "storageUnreachable": "Die Datei konnte nicht an den Speicher gesendet werden. Prüfen Sie Ihre Verbindung und versuchen Sie es erneut; wenn es weiterhin fehlschlägt, wenden Sie sich an den Support.",

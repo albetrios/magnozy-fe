@@ -3,6 +3,7 @@ import { act, render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
+import { notify } from '@/shared/notify/index.ts';
 import { useAuthStore } from '@/shared/store/useAuthStore/index.ts';
 
 import { AccountProfilePanel } from './AccountProfilePanel.tsx';
@@ -215,6 +216,33 @@ describe('AccountProfilePanel — avatar', () => {
       file,
       expect.objectContaining({ onSuccess: expect.any(Function) }),
     );
+  });
+
+  // Bug 82: the avatar hook and this panel both toasted, so each change showed two. The
+  // panel's toast — the design's wording — is now the only one.
+  it('shows exactly one toast, in the design wording, once the photo is removed', () => {
+    useMeContextMock.mockReturnValue(meContext('https://signed.test/a.png'));
+    renderQ(<AccountProfilePanel />);
+
+    screen.getByTestId('user-avatar-remove').click();
+    const options = removeMutate.mock.calls[0]?.[1] as { onSuccess: () => void };
+    options.onSuccess();
+
+    expect(notify.success).toHaveBeenCalledTimes(1);
+    expect(notify.success).toHaveBeenCalledWith(
+      'Photo removed. Your initial shows instead.',
+    );
+  });
+
+  it('shows exactly one toast, in the design wording, once a photo is uploaded', () => {
+    renderQ(<AccountProfilePanel />);
+
+    pickFile(new File(['bytes'], 'me.png', { type: 'image/png' }));
+    const options = uploadMutate.mock.calls[0]?.[1] as { onSuccess: () => void };
+    options.onSuccess();
+
+    expect(notify.success).toHaveBeenCalledTimes(1);
+    expect(notify.success).toHaveBeenCalledWith('Photo updated');
   });
 
   it('reaches 100% with a photo, and says it is done', () => {

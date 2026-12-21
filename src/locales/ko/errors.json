@@ -97,9 +97,7 @@
       "copySuccess": "계정 ID가 복사됨",
       "accountDeletionPending": "계정이 삭제됨. 로그아웃 중…",
       "avatarInvalidType": "이미지 파일을 선택해 주세요.",
-      "avatarTooLarge": "아바타는 2MB 미만이어야 합니다.",
-      "avatarUpdated": "아바타가 업데이트됨.",
-      "avatarRemoved": "아바타가 제거됨."
+      "avatarTooLarge": "아바타는 2MB 미만이어야 합니다."
     },
     "upload": {
       "storageUnreachable": "파일을 저장소로 보내지 못했습니다. 연결을 확인하고 다시 시도해 주세요. 계속 실패하면 지원팀에 문의해 주세요.",

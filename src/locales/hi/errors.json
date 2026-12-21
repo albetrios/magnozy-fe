@@ -97,9 +97,7 @@
       "copySuccess": "खाता ID कॉपी किया गया",
       "accountDeletionPending": "खाता हटाया गया। साइन आउट हो रहा है…",
       "avatarInvalidType": "कृपया एक छवि फ़ाइल चुनें।",
-      "avatarTooLarge": "अवतार 2 MB से कम होना चाहिए।",
-      "avatarUpdated": "अवतार अपडेट किया गया।",
-      "avatarRemoved": "अवतार हटाया गया।"
+      "avatarTooLarge": "अवतार 2 MB से कम होना चाहिए।"
     },
     "upload": {
       "storageUnreachable": "फ़ाइल स्टोरेज पर नहीं भेजी जा सकी। अपना कनेक्शन जाँचें और फिर से कोशिश करें; अगर यह बार-बार विफल हो, तो सहायता से संपर्क करें।",
