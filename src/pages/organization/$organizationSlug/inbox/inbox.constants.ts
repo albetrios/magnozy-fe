@@ -192,9 +192,6 @@ export function inboxConversationTestId(id: string): string {
   return `inbox-convo-${id}`;
 }
 
-/** How often the inbox asks magnozy-be what changed (ms) while the tab is visible. */
-export const INBOX_CHANGES_POLL_MS = 15_000;
-
 /** The composer's tallest height (D37): 140px, then it scrolls. */
 export const COMPOSER_MAX_HEIGHT_CLASS = 'max-h-35';
 

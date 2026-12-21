@@ -2,6 +2,7 @@ import { type InfiniteData, useQueryClient } from '@tanstack/react-query';
 import { useEffect, useRef } from 'react';
 
 import i18n from '@/lib/i18n/i18n.ts';
+import { INBOX_CHANGES_POLL_MS } from '@/shared/api/conversation-counts-api.ts';
 import type { ListPage } from '@/shared/api/fetch-list-page.ts';
 import { useAppMutation } from '@/shared/hooks/useAppMutation/index.ts';
 import { useAppQuery } from '@/shared/hooks/useAppQuery/index.ts';
@@ -10,7 +11,7 @@ import { useMyMembershipId } from '@/shared/hooks/useMyMembership/index.ts';
 import { notify } from '@/shared/notify/index.ts';
 import { useOrganizationId } from '@/shared/store/useOrganizationStore/index.ts';
 
-import { INBOX_CHANGES_POLL_MS, INBOX_KEYS, INBOX_NS } from '../../../inbox.constants.ts';
+import { INBOX_KEYS, INBOX_NS } from '../../../inbox.constants.ts';
 import type { InboxFilter } from '../../../inbox.search.ts';
 import { assignmentOf } from '../../conversation-format.ts';
 import * as api from '../../inbox-api.ts';
