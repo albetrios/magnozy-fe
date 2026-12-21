@@ -110,18 +110,25 @@ describe('BillingDmsHero', () => {
       'America/Sao_Paulo',
       'Europe/London',
       'Asia/Kolkata',
+      // 12 hours and more east of UTC: noon UTC there is already the next day.
+      'Pacific/Auckland',
+      'Pacific/Kiritimati',
+      'Etc/GMT-12',
     ])('says "since 1 Dec" in %s', (timeZone) => {
       useLocaleStore.setState({ formatLocale: 'en-GB', timeZone });
       const hero = heroWith('2027-01-01');
       expect(hero).toHaveTextContent('since 1 Dec');
-      expect(hero).not.toHaveTextContent(/30 Nov/);
+      expect(hero).not.toHaveTextContent(/30 Nov|2 Dec/);
     });
 
-    it("says 1 Dec on a device west of UTC with the device's own zone", () => {
-      process.env.TZ = 'America/Los_Angeles';
-      useLocaleStore.setState({ formatLocale: 'en-GB', timeZone: 'auto' });
-      expect(heroWith('2027-01-01')).toHaveTextContent('since 1 Dec');
-    });
+    it.each(['America/Los_Angeles', 'Pacific/Kiritimati'])(
+      "says 1 Dec on a device in %s with the device's own zone",
+      (deviceTimeZone) => {
+        process.env.TZ = deviceTimeZone;
+        useLocaleStore.setState({ formatLocale: 'en-GB', timeZone: 'auto' });
+        expect(heroWith('2027-01-01')).toHaveTextContent('since 1 Dec');
+      },
+    );
 
     it("holds the 31st to a shorter month's last day", () => {
       useLocaleStore.setState({ formatLocale: 'en-GB', timeZone: 'America/New_York' });
