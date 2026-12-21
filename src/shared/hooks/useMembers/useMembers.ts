@@ -7,6 +7,7 @@ import {
   type OrgListKeyParams,
   orgQueryKeys,
 } from '@/shared/api/organization-query-keys.ts';
+import { refreshAccessToken } from '@/shared/auth/service.ts';
 import {
   useAppMutation,
   type WriteReportOptions,
@@ -133,15 +134,31 @@ export function useRemoveMember(options?: { suppressSuccessToast?: boolean }) {
 /**
  * Leave the active organization — your own membership, revoked
  * (`POST /organization/leave`; any member but the owner, no permission code).
- * Once it lands the session context and the organization list are dropped, so
- * the next guard reads both afresh — without the organization just left.
- * Silent: the caller's deferred toast owns the messages (SET-7).
+ * Once it lands the session context and the organization list are dropped, then
+ * the access token is renewed, so the next guard reads both afresh — without the
+ * organization just left. Silent: the caller's deferred toast owns the messages (SET-7).
+ *
+ * @remarks
+ * The token still carries the left organization's `org` claim, and `GET /auth/me/context`
+ * answers 404 on it — so `/` would land on a 404. `POST /auth/refresh` re-checks the
+ * session's workspace and falls back to the next one (pinned → last switched → newest →
+ * none). The context goes first: the refresh switches back to the organization the cached
+ * context names ({@link refreshAccessToken}), which here would be the one just left. A
+ * renewal that fails hands the tab to a full load of `/`, whose boot refresh renews it, and
+ * never settles — the caller's close, navigation and toast belong to a tab that is going away.
  */
 export function useLeaveOrganization() {
   return useAppMutation<void, void>({
     mutationFn: async () => {
       await orgApi.leaveOrganization();
       invalidateSessionContext();
+      try {
+        await refreshAccessToken();
+      } catch {
+        window.location.assign('/');
+        // The tab has left for a full load: nothing of the caller's may run after this.
+        return new Promise<never>(() => undefined);
+      }
     },
   });
 }

@@ -11,6 +11,7 @@ import {
   UPLOAD_MAX_BYTES,
   type UploadImageContentType,
 } from '@/shared/api/uploads-api.ts';
+import { refreshAccessToken } from '@/shared/auth/service.ts';
 import { QueryBoundary } from '@/shared/components/QueryBoundary/index.ts';
 import { roleLook } from '@/shared/components/SettingsModal/account/account-roles.ts';
 import {
@@ -592,10 +593,19 @@ function DeleteSection({ workspace }: { workspace: string }) {
     await guard(
       async () => {
         await deleteWorkspace();
-        setOpen(false);
-        notify.success(t(G.deleted, { workspace }));
+        // The token still names the deleted workspace (`me/context` would 404 on `/`): drop
+        // the context first — the refresh switches back to the one it names — then renew it.
         invalidateSessionContext();
-        void navigate({ to: '/' });
+        try {
+          await refreshAccessToken();
+        } catch {
+          // A full load renews it at boot; the tab is leaving, so nothing below may run.
+          window.location.assign('/');
+          return new Promise<never>(() => undefined);
+        }
+        setOpen(false);
+        await navigate({ to: '/' });
+        notify.success(t(G.deleted, { workspace }));
       },
       {
         onError: reportError,
@@ -658,8 +668,8 @@ function LeaveSection({ workspace }: { workspace: string }) {
     try {
       await leave.mutateAsync();
       setOpen(false);
+      await navigate({ to: '/' });
       notify.success(t(G.left, { workspace }));
-      void navigate({ to: '/' });
     } catch (error) {
       reportError(error);
       throw error;
