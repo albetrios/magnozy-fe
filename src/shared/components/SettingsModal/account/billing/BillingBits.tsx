@@ -20,13 +20,14 @@ import { type PaymentRetry, retryPastDuePayment } from './retry-payment-api.ts';
 const B = SETTINGS_KEYS.panels.billing.page;
 
 /**
- * The day this month's count started — a month before `resets_on` (a calendar date,
- * `YYYY-MM-DD`) starts it again, the 31st held to a shorter month's last day — as a calendar
- * day: a local-midnight `Date` for `formatDate(…, { civilDay: true })`, so every viewer reads
- * the same day whatever their time zone (#23: an instant read "30 Nov" west of UTC).
+ * The day the DMs count started, as a calendar day: `starts_on` when magnozy-be sends it (the
+ * count's real start — a trial's first day, a billing period anchored on the 29th–31st), else a
+ * month before `resets_on`, the 31st held to a shorter month's last day. Both are `YYYY-MM-DD`;
+ * the result is a local-midnight `Date` for `formatDate(…, { civilDay: true })`, so every
+ * viewer reads the same day whatever their time zone (#23: an instant read "30 Nov" west of UTC).
  */
-function periodStartDay(resetsOn: string): Date {
-  return localDateOf(addCivilMonths(resetsOn, -1));
+function countStartDay(dms: { resets_on: string; starts_on?: string }): Date {
+  return localDateOf(dms.starts_on ?? addCivilMonths(dms.resets_on, -1));
 }
 
 /**
@@ -57,7 +58,7 @@ export function BillingDmsHero() {
         {dms?.resets_on
           ? t(B.heroSub, {
               date: formatDate(
-                periodStartDay(dms.resets_on),
+                countStartDay(dms),
                 { day: 'numeric', month: 'short' },
                 { civilDay: true },
               ),

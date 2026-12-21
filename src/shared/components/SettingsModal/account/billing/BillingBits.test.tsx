@@ -134,6 +134,31 @@ describe('BillingDmsHero', () => {
       useLocaleStore.setState({ formatLocale: 'en-GB', timeZone: 'America/New_York' });
       expect(heroWith('2027-03-31')).toHaveTextContent('since 28 Feb');
     });
+
+    it.each(['America/Los_Angeles', 'Pacific/Kiritimati', 'Europe/London'])(
+      "shows the count's real first day when magnozy-be sends it (%s)",
+      (timeZone) => {
+        // A trial that started on 14 Feb and ends on 28 Feb: a month before resets_on says 28 Jan.
+        useLocaleStore.setState({ formatLocale: 'en-GB', timeZone });
+        useEntitlementsMock.mockReturnValue({
+          data: {
+            features: null,
+            plan: { id: 'pln_creator', name: 'Creator' },
+            limits: {
+              direct_messages: {
+                used: 3,
+                resets_on: '2027-02-28',
+                starts_on: '2027-02-14',
+              },
+            },
+          },
+        });
+        render(<BillingDmsHero />);
+        const hero = screen.getByTestId('billing-dms-hero');
+        expect(hero).toHaveTextContent('since 14 Feb');
+        expect(hero).not.toHaveTextContent(/28 Jan|13 Feb|15 Feb/);
+      },
+    );
   });
 
   it('says only that no plan caps DMs without a reset day', () => {
