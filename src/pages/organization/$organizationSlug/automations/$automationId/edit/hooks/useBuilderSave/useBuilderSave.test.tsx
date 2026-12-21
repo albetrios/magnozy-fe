@@ -113,6 +113,7 @@ function renderSave(detail: AutomationDetail) {
         onSaved,
         setFieldError: vi.fn(),
         focusField: vi.fn(),
+        focusFieldAfterConfirm: vi.fn(),
       }),
     {
       initialProps: { detail },
@@ -342,6 +343,7 @@ function renderBuilderSave(detail: AutomationDetail | null) {
   const onSaved = vi.fn();
   const setFieldError = vi.fn();
   const focusField = vi.fn();
+  const focusFieldAfterConfirm = vi.fn();
   const queryClient = new QueryClient();
   const view = renderHook(
     () =>
@@ -351,6 +353,7 @@ function renderBuilderSave(detail: AutomationDetail | null) {
         onSaved,
         setFieldError,
         focusField,
+        focusFieldAfterConfirm,
       }),
     {
       wrapper: ({ children }: { children: ReactNode }) => (
@@ -358,7 +361,7 @@ function renderBuilderSave(detail: AutomationDetail | null) {
       ),
     },
   );
-  return { ...view, onSaved, setFieldError, focusField };
+  return { ...view, onSaved, setFieldError, focusField, focusFieldAfterConfirm };
 }
 
 describe('useBuilderSave on a fresh draft (#38)', () => {
@@ -526,24 +529,25 @@ describe('useBuilderSave on a refused field (#42)', () => {
       .mockRejectedValueOnce(invalid('body.ref_code'))
       .mockRejectedValueOnce(invalid('body.ref_code'))
       .mockRejectedValueOnce(unshown);
-    const { result, setFieldError, focusField } = renderBuilderSave(
-      automation('aut_link', 'v1', ME),
-    );
+    const { result, setFieldError, focusField, focusFieldAfterConfirm } =
+      renderBuilderSave(automation('aut_link', 'v1', ME));
 
     await act(() => result.current.save(linkValues()));
     expect(setFieldError).toHaveBeenCalledWith('refCode', {
       type: 'server',
       message: LINK_NAME_RULE,
     });
-    expect(focusField).toHaveBeenLastCalledWith('refCode', false);
+    expect(focusField).toHaveBeenLastCalledWith('refCode');
     expect(notifyError).not.toHaveBeenCalled();
 
     // Go-live's quiet save: the focus waits for its confirm to close.
     await act(() => result.current.save(linkValues(), { quiet: true }));
-    expect(focusField).toHaveBeenLastCalledWith('refCode', true);
+    expect(focusFieldAfterConfirm).toHaveBeenLastCalledWith('refCode');
+    expect(focusField).toHaveBeenCalledTimes(1);
 
     await act(() => result.current.save(linkValues()));
     expect(notifyError).toHaveBeenCalledWith(unshown);
-    expect(focusField).toHaveBeenCalledTimes(2);
+    expect(focusField).toHaveBeenCalledTimes(1);
+    expect(focusFieldAfterConfirm).toHaveBeenCalledTimes(1);
   });
 });

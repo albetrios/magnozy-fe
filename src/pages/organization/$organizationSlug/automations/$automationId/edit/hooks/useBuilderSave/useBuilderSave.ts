@@ -184,8 +184,10 @@ export interface BuilderSaveOptions {
   onSaved: (detail: AutomationDetail, created: boolean, quiet: boolean) => void;
   /** The form's `setError`: a refused save's field errors go under their fields. */
   setFieldError: UseFormSetError<BuilderValues>;
-  /** Focus the first refused field; `quiet` for go-live's save, under its confirm. */
-  focusField: (name: FieldPath<BuilderValues>, quiet: boolean) => void;
+  /** Focus the first field a Save refused, at once. */
+  focusField: (name: FieldPath<BuilderValues>) => void;
+  /** The first field go-live's quiet save refused: focused once its confirm has closed. */
+  focusFieldAfterConfirm: (name: FieldPath<BuilderValues>) => void;
 }
 
 /**
@@ -211,6 +213,7 @@ export function useBuilderSave({
   onSaved,
   setFieldError,
   focusField,
+  focusFieldAfterConfirm,
 }: BuilderSaveOptions) {
   const { t } = useTranslation(BUILDER_NS);
   const queryClient = useQueryClient();
@@ -292,7 +295,7 @@ export function useBuilderSave({
     }
     const field = showFieldErrors({ error, values, setError: setFieldError });
     if (field === null) notifyError(error);
-    else focusField(field, quiet);
+    else (quiet ? focusFieldAfterConfirm : focusField)(field);
   };
 
   /**

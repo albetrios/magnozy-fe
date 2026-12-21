@@ -37,7 +37,7 @@ export function startAccountThemeFollow(): () => void {
     followedUserId = userId;
     if (userId === null) return;
     queryClient
-      .fetchQuery({
+      .query({
         queryKey: userSettingsQueryKeys.settings(),
         queryFn: fetchUserSettings,
       })

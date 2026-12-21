@@ -104,11 +104,11 @@ export function BuilderSheet(props: BuilderSheetProps) {
       if (!(quiet || exitWaitingRef.current)) props.onSaved(saved, created);
     },
     setFieldError: form.setError,
-    focusField: (name, quiet) => {
-      // Go-live's confirm traps focus and hands it back to Go live as it closes: the field
-      // its quiet save refused takes focus after that (`takeFieldFocus`).
-      if (quiet) refusedFieldRef.current = name;
-      else form.setFocus(name);
+    focusField: (name) => form.setFocus(name),
+    // Go-live's confirm traps focus and hands it back to Go live as it closes: the field its
+    // quiet save refused takes focus after that (`takeFieldFocus`).
+    focusFieldAfterConfirm: (name) => {
+      refusedFieldRef.current = name;
     },
   });
   /** As go-live's confirm closes: focus the field its quiet save refused, if any. */
