@@ -99,17 +99,21 @@ function useContactWriteKeys(accountId: string | null) {
  */
 type OnAccount<TVars> = TVars & { accountId: string | null };
 
-/** When a queued job's reads run again: 1.5, 3, 6, 12 and 24 seconds after it starts. */
-const QUEUED_JOB_REFRESH_MS = [1500, 3000, 6000, 12_000, 24_000] as const;
+/** When a queued job's first-page rounds run: 1.5, 3, 6 and 12 seconds after it starts. */
+const QUEUED_JOB_ROUNDS_MS = [1500, 3000, 6000, 12_000] as const;
 
-/** One account's pending rounds: when they start, and their timers. */
-interface PendingRounds {
-  startsAt: number;
-  timers: ReturnType<typeof setTimeout>[];
+/** When its full read runs: 24 seconds after it starts. */
+const QUEUED_JOB_FULL_READ_MS = 24_000;
+
+/** One pending read of an account: when it is due, whether it is the full read, its timer. */
+interface PendingRead {
+  at: number;
+  full: boolean;
+  timer: ReturnType<typeof setTimeout>;
 }
 
-/** Per query client, each account's pending rounds, by the account's lists key. */
-const pendingRoundsOf = new WeakMap<QueryClient, Map<string, PendingRounds>>();
+/** Per query client, each account's pending reads, by the account's lists key. */
+const pendingReadsOf = new WeakMap<QueryClient, Map<string, PendingRead[]>>();
 
 /**
  * The reads after a queued-job write, for the account it names. `readNow(accountId)`
@@ -124,11 +128,13 @@ const pendingRoundsOf = new WeakMap<QueryClient, Map<string, PendingRounds>>();
  * plus the Segments menu's counts (one list request per rule set) every round:
  * five full rounds ran past magnozy-be's 100 requests a minute. The last round
  * reads every contact write key: every loaded page, the counts, the open
- * contacts. An account has one schedule at a time: a new job clears the pending
- * rounds and starts them again, from the later of its own start and theirs (a
- * bulk delete's rounds wait out its undo window), so jobs that overlap share one
- * set of rounds instead of five each. No cleanup on unmount: the query client
- * outlives the page, and a read with no one watching only marks the query stale.
+ * contacts. An account has one schedule at a time, so jobs that overlap share
+ * it instead of five reads each: a new job's rounds run from its own start; the
+ * pending rounds due before its first are kept, the later ones dropped; and the
+ * one full read runs at the later of its own time and the pending one's (a bulk
+ * delete's, after its undo window) — about 9 timers at most. No cleanup on
+ * unmount: the query client outlives the page, and a read with no one watching
+ * only marks the query stale.
  */
 function useQueuedJobReads() {
   const organizationId = useOrganizationId();
@@ -141,29 +147,40 @@ function useQueuedJobReads() {
   const readAfterJob = (accountId: string | null, startAfterMs = 0) => {
     const listsKey = audienceQueryKeys.lists(organizationId, accountId);
     const tagsKey = audienceQueryKeys.tags(organizationId, accountId);
-    const schedules =
-      pendingRoundsOf.get(queryClient) ?? new Map<string, PendingRounds>();
-    pendingRoundsOf.set(queryClient, schedules);
+    const schedules = pendingReadsOf.get(queryClient) ?? new Map<string, PendingRead[]>();
+    pendingReadsOf.set(queryClient, schedules);
     const scheduleId = JSON.stringify(listsKey);
-    const pending = schedules.get(scheduleId);
-    for (const timer of pending?.timers ?? []) clearTimeout(timer);
+    const pending = schedules.get(scheduleId) ?? [];
     const now = Date.now();
-    const startsAt = Math.max(now + startAfterMs, pending?.startsAt ?? 0);
-    const timers = QUEUED_JOB_REFRESH_MS.map((delay, round) =>
-      setTimeout(
-        () => {
-          if (round < QUEUED_JOB_REFRESH_MS.length - 1) {
-            void queryClient.invalidateQueries({ queryKey: tagsKey });
-            pollFirstPages(queryClient, listsKey);
+    const startsAt = now + startAfterMs;
+    const firstRoundAt = startsAt + QUEUED_JOB_ROUNDS_MS[0];
+    const kept = pending.filter((read) => !read.full && read.at < firstRoundAt);
+    for (const read of pending) if (!kept.includes(read)) clearTimeout(read.timer);
+    const pendingFullAt = pending.find((read) => read.full)?.at ?? 0;
+    const reads = [...kept];
+    const schedule = (at: number, full: boolean) => {
+      const read: PendingRead = {
+        at,
+        full,
+        timer: setTimeout(() => {
+          const left = (schedules.get(scheduleId) ?? []).filter(
+            (other) => other !== read,
+          );
+          if (left.length > 0) schedules.set(scheduleId, left);
+          else schedules.delete(scheduleId);
+          if (full) {
+            readNow(accountId);
             return;
           }
-          schedules.delete(scheduleId);
-          readNow(accountId);
-        },
-        startsAt - now + delay,
-      ),
-    );
-    schedules.set(scheduleId, { startsAt, timers });
+          void queryClient.invalidateQueries({ queryKey: tagsKey });
+          pollFirstPages(queryClient, listsKey);
+        }, at - now),
+      };
+      reads.push(read);
+    };
+    for (const delay of QUEUED_JOB_ROUNDS_MS) schedule(startsAt + delay, false);
+    schedule(Math.max(startsAt + QUEUED_JOB_FULL_READ_MS, pendingFullAt), true);
+    schedules.set(scheduleId, reads);
   };
   return { readNow, readAfterJob };
 }

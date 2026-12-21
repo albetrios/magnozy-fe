@@ -51,8 +51,10 @@ at 1.5, 3, 6 and 12 seconds: the tags and the list's first page, the pages after
 it only if that page moved (`pollFirstPages`; 2 requests a round while the first
 page keeps its rows, K + 1 for K loaded pages when it moved). At 24 seconds it is
 read in full: every loaded page, the counts, the open contacts (#55). An account
-has one schedule at a time: a new job restarts the rounds from the later of its
-start and theirs, so overlapping jobs share one set. Each of those writes names
+has one schedule at a time, so overlapping jobs share it: a new job's rounds run
+from its own start, the pending rounds due before its first stay, and the one
+full read runs at the later of its time and the pending one's (a bulk delete's,
+after its grace). Each of those writes names
 its account in its variables, so the answer's read and the rounds go to the
 account the job runs on, even after a switch.
 
