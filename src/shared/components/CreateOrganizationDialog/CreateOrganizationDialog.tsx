@@ -112,7 +112,8 @@ export function CreateOrganizationDialog({
     if (submittingRef.current) return;
     submittingRef.current = true;
     try {
-      const requestedSlug = data.slug?.trim() || undefined;
+      const trimmedSlug = data.slug?.trim();
+      const requestedSlug = trimmedSlug === '' ? undefined : trimmedSlug;
       let org: Awaited<ReturnType<typeof createOrganization>>;
       try {
         org = await createOrganization({ name: data.name, slug: requestedSlug });
