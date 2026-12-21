@@ -10,6 +10,7 @@ import { useOrganizationStore } from '@/shared/store/useOrganizationStore/index.
 
 import { blankValues } from '../../broadcast-editor-model.ts';
 import { broadcastFixture } from '../../broadcasts.fixtures.ts';
+import { broadcastsQueryKeys } from '../../broadcasts-query-keys.ts';
 import { useSaveBroadcast } from './useBroadcastEditor.ts';
 
 const api = vi.hoisted(() => ({
@@ -120,6 +121,27 @@ describe('useSaveBroadcast', () => {
     );
   });
 
+  it('leaves the cached read alone when a save fails for another reason', async () => {
+    const opened = broadcastFixture({ id: 'bc_1' });
+    api.updateBroadcast.mockRejectedValueOnce(
+      new HttpError('HTTP 500', 500, '/app/broadcasts/bc_1', 'PATCH', {}),
+    );
+    const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
+    const oneKey = broadcastsQueryKeys.one('org_1', 'bc_1');
+    client.setQueryData(oneKey, opened);
+    const { result } = renderHook(() => useSaveBroadcast('cha_1', opened), {
+      wrapper: ({ children }: { children: ReactNode }) => (
+        <QueryClientProvider client={client}>{children}</QueryClientProvider>
+      ),
+    });
+    await act(async () => {
+      await result.current
+        .mutateAsync({ values, intent: 'draft' })
+        .catch(() => undefined);
+    });
+    expect(client.getQueryState(oneKey)?.isInvalidated).toBe(false);
+  });
+
   it('updates a draft from the updated_at it opened with, then from each save’s', async () => {
     const opened = broadcastFixture({
       id: 'bc_1',
@@ -162,7 +184,15 @@ describe('useSaveBroadcast', () => {
         error: { reason: 'record_changed', detail: 'server words' },
       }),
     );
-    const { result } = renderHook(() => useSaveBroadcast('cha_1', opened), { wrapper });
+    // The editor opened on the cached read of this broadcast.
+    const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
+    const oneKey = broadcastsQueryKeys.one('org_1', 'bc_1');
+    client.setQueryData(oneKey, opened);
+    const { result } = renderHook(() => useSaveBroadcast('cha_1', opened), {
+      wrapper: ({ children }: { children: ReactNode }) => (
+        <QueryClientProvider client={client}>{children}</QueryClientProvider>
+      ),
+    });
     await act(async () => {
       await result.current.mutateAsync({ values, intent: 'send' }).catch(() => undefined);
     });
@@ -170,6 +200,8 @@ describe('useSaveBroadcast', () => {
       i18n.t(ERRORS_KEYS.api.recordChanged, { ns: ERRORS_NS }),
     );
     expect(api.sendBroadcast).not.toHaveBeenCalled();
+    // The next opening reads it again instead of building on the cached copy.
+    expect(client.getQueryState(oneKey)?.isInvalidated).toBe(true);
     await act(async () => {
       await result.current.mutateAsync({ values, intent: 'draft' });
     });
