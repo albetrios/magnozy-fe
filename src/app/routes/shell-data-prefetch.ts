@@ -16,8 +16,15 @@ import { channelAccountQueryKeys } from '@/shared/api/channel-accounts-query-key
  * `routeTree.tsx` is the entry chunk, and the fetcher's schema must not ride in it.
  */
 export function prefetchShellData(organizationId: string): Promise<void> {
-  return queryClient.prefetchQuery({
-    queryKey: channelAccountQueryKeys.list(organizationId),
-    queryFn: listChannelAccounts,
-  });
+  // `query`, not the deprecated `prefetchQuery`; its rejection is swallowed the
+  // way `prefetchQuery` swallowed it, so a failed warm-up never fails the loader.
+  return queryClient
+    .query({
+      queryKey: channelAccountQueryKeys.list(organizationId),
+      queryFn: listChannelAccounts,
+    })
+    .then(
+      () => undefined,
+      () => undefined,
+    );
 }
