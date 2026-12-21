@@ -165,7 +165,30 @@ function DetailBody({ account }: { account: AccountDetail }) {
   );
 }
 
-type StatusLook = { title: string; sub: ReactNode; tag: string | null; bad: boolean };
+type StatusLook = {
+  title: string;
+  sub: ReactNode;
+  tag: string | null;
+  bad: boolean;
+  /** Sending is stopped (not the owner's pause): the warning tone of the list's "Needs attention". */
+  warn: boolean;
+};
+
+/** The lane stops a reconnect fixes (magnozy-be `INSTAGRAM_SEND_STOP_REASONS`). */
+const RECONNECT_STOP_REASONS: readonly string[] = [
+  'login_expired',
+  'wrong_permission',
+  'account_not_shared',
+];
+
+/** Pure: the key of the sub line that says why sending is stopped and what to do (bug 12). */
+function stopSubKey(stopReason: string | null): string {
+  if (stopReason === 'access_off') return D.stopAccessOff;
+  if (stopReason !== null && RECONNECT_STOP_REASONS.includes(stopReason)) {
+    return D.stopReconnect;
+  }
+  return D.stopOther;
+}
 
 function useStatusLook(account: AccountDetail): StatusLook {
   const { t } = useTranslation(SETTINGS_NS);
@@ -175,10 +198,19 @@ function useStatusLook(account: AccountDetail): StatusLook {
     account.connectionStatus === ERROR_STATUS ||
     account.connectionStatusOfBusiness === ERROR_STATUS;
   if (bad) {
-    return { title: t(D.badTitle), sub: t(D.badSub), tag: t(D.badTag), bad };
+    return { title: t(D.badTitle), sub: t(D.badSub), tag: t(D.badTag), bad, warn: false };
   }
   if (account.isPaused) {
-    return { title: t(D.pausedTitle), sub: t(D.pausedSub), tag: null, bad };
+    return { title: t(D.pausedTitle), sub: t(D.pausedSub), tag: null, bad, warn: false };
+  }
+  if (account.hasSendingStop) {
+    return {
+      title: t(D.stopTitle),
+      sub: t(stopSubKey(account.stopReason)),
+      tag: t(D.stopTag),
+      bad,
+      warn: true,
+    };
   }
   // The profile's last sync (`instagram.profile_synced_at`); an account not synced yet was
   // last read from Instagram when it was connected.
@@ -195,7 +227,15 @@ function useStatusLook(account: AccountDetail): StatusLook {
           }),
     tag: t(D.okTag),
     bad,
+    warn: false,
   };
+}
+
+/** Pure: the status tag's tile tone — blush when broken, butter when sending stopped, else mint. */
+function statusTone(look: StatusLook): number {
+  if (look.bad) return 1;
+  if (look.warn) return 3;
+  return 2;
 }
 
 function StatusSection({
@@ -226,8 +266,8 @@ function StatusSection({
           tags={
             look.tag ? (
               <SettingsTag
-                tone={settingsTileTone(look.bad ? 1 : 2)}
-                icon={look.bad ? AlertCircle : Check}
+                tone={settingsTileTone(statusTone(look))}
+                icon={look.bad || look.warn ? AlertCircle : Check}
               >
                 {look.tag}
               </SettingsTag>
