@@ -97,9 +97,7 @@
       "copySuccess": "Account ID copied",
       "accountDeletionPending": "Account deleted. Signing you out…",
       "avatarInvalidType": "Please choose an image file.",
-      "avatarTooLarge": "Avatar must be under 2 MB.",
-      "avatarUpdated": "Avatar updated.",
-      "avatarRemoved": "Avatar removed."
+      "avatarTooLarge": "Avatar must be under 2 MB."
     },
     "upload": {
       "storageUnreachable": "Couldn't send the file to storage. Check your connection and try again; if it keeps failing, contact support.",

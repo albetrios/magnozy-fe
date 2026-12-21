@@ -160,8 +160,6 @@ export const ERRORS_KEYS = {
       accountDeletionPending: 'frontend.account.accountDeletionPending',
       avatarInvalidType: 'frontend.account.avatarInvalidType',
       avatarTooLarge: 'frontend.account.avatarTooLarge',
-      avatarUpdated: 'frontend.account.avatarUpdated',
-      avatarRemoved: 'frontend.account.avatarRemoved',
     },
     upload: {
       storageUnreachable: 'frontend.upload.storageUnreachable',

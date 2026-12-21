@@ -97,9 +97,7 @@
       "copySuccess": "账户 ID 已复制",
       "accountDeletionPending": "账户已删除，正在登出…",
       "avatarInvalidType": "请选择图片文件。",
-      "avatarTooLarge": "头像必须小于 2 MB。",
-      "avatarUpdated": "头像已更新。",
-      "avatarRemoved": "头像已移除。"
+      "avatarTooLarge": "头像必须小于 2 MB。"
     },
     "upload": {
       "storageUnreachable": "无法将文件发送到存储。请检查网络连接后重试；如果仍然失败，请联系支持团队。",

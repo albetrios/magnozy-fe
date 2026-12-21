@@ -97,9 +97,7 @@
       "copySuccess": "ID da conta copiado",
       "accountDeletionPending": "Conta excluída. Saindo…",
       "avatarInvalidType": "Escolha um arquivo de imagem.",
-      "avatarTooLarge": "O avatar deve ter menos de 2 MB.",
-      "avatarUpdated": "Avatar atualizado.",
-      "avatarRemoved": "Avatar removido."
+      "avatarTooLarge": "O avatar deve ter menos de 2 MB."
     },
     "upload": {
       "storageUnreachable": "Não foi possível enviar o arquivo para o armazenamento. Verifique sua conexão e tente novamente; se continuar falhando, entre em contato com o suporte.",

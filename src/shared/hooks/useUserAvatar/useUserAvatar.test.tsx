@@ -3,6 +3,7 @@ import { renderHook, waitFor } from '@testing-library/react';
 import type { ReactNode } from 'react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
+import { notify } from '@/shared/notify/index.ts';
 import { meContextQueryKey } from '@/shared/tenancy/me-context.ts';
 
 import { useRemoveUserAvatar, useUploadUserAvatar } from './useUserAvatar.ts';
@@ -59,6 +60,18 @@ describe('useUploadUserAvatar', () => {
     );
   });
 
+  // The Profile screen shows the one success toast in its own words ("Photo updated"); a
+  // second one from the hook doubled it (bug 82).
+  it('shows no success toast of its own', async () => {
+    uploadUserAvatar.mockResolvedValue(undefined);
+
+    const { result } = renderHook(() => useUploadUserAvatar(), { wrapper });
+    result.current.mutate(avatar());
+
+    await waitFor(() => expect(result.current.isSuccess).toBe(true));
+    expect(notify.success).not.toHaveBeenCalled();
+  });
+
   // magnozy-be only rewrites the user row once the object is confirmed in storage, so a failure
   // anywhere in the flow leaves the previous avatar intact — the UI must report it, not
   // pretend the change landed.
@@ -93,6 +106,18 @@ describe('useRemoveUserAvatar', () => {
     expect(invalidate).toHaveBeenCalledWith(
       expect.objectContaining({ queryKey: meContextQueryKey }),
     );
+  });
+
+  // The Profile screen shows the one success toast in its own words ("Photo removed. Your
+  // initial shows instead."); a second one from the hook doubled it (bug 82).
+  it('shows no success toast of its own', async () => {
+    removeUserAvatar.mockResolvedValue(undefined);
+
+    const { result } = renderHook(() => useRemoveUserAvatar(), { wrapper });
+    result.current.mutate();
+
+    await waitFor(() => expect(result.current.isSuccess).toBe(true));
+    expect(notify.success).not.toHaveBeenCalled();
   });
 
   it('surfaces a failed removal', async () => {
