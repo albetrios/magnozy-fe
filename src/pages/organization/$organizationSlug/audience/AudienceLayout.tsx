@@ -39,6 +39,7 @@ import {
 } from './components/PhoneSelect/index.ts';
 import { SegmentMenu } from './components/SegmentMenu/index.ts';
 import type { AutomationName } from './shared/audience-api.ts';
+import { canSelectContacts } from './shared/audience-bulk-actions.ts';
 import type {
   Contact,
   ContactProperty,
@@ -405,7 +406,7 @@ export function AudienceLayout() {
         <PhoneSelectHeader
           label={list.isPending ? null : (countLabel ?? null)}
           selection={phoneSelect}
-          selectable={[canWrite, canDelete, canExport].some(Boolean)}
+          selectable={canSelectContacts({ canWrite, canDelete, canExport })}
         />
         <PhoneSelectProvider value={phoneSelect}>
           <div className="flex min-h-0 flex-1 flex-col">{renderBody()}</div>

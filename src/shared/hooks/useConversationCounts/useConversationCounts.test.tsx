@@ -7,7 +7,7 @@ import { HTTP } from '@/core/config/constants.ts';
 import type * as CountsApi from '@/shared/api/conversation-counts-api.ts';
 import { useOrganizationStore } from '@/shared/store/useOrganizationStore/index.ts';
 
-import { useConversationCounts } from './useConversationCounts.ts';
+import { useConversationCounts, usePauseCountsPoll } from './useConversationCounts.ts';
 
 const { getConversationCounts } = vi.hoisted(() => ({ getConversationCounts: vi.fn() }));
 vi.mock('@/shared/api/conversation-counts-api.ts', async (importOriginal) => ({
@@ -66,6 +66,19 @@ describe('useConversationCounts', () => {
     it('reads the counts again on the inbox poll, every 15 seconds', async () => {
       renderHook(() => useConversationCounts(), { wrapper: appWrapper });
       await waitFor(() => expect(getConversationCounts).toHaveBeenCalledTimes(1));
+      await act(() => vi.advanceTimersByTimeAsync(15_000));
+      await waitFor(() => expect(getConversationCounts).toHaveBeenCalledTimes(2));
+    });
+
+    it('leaves the 15 s poll to the inbox’s changes poll while that one is mounted', async () => {
+      renderHook(() => useConversationCounts(), { wrapper: appWrapper });
+      await waitFor(() => expect(getConversationCounts).toHaveBeenCalledTimes(1));
+      const inbox = renderHook(() => usePauseCountsPoll());
+      await act(() => vi.advanceTimersByTimeAsync(45_000));
+      expect(getConversationCounts).toHaveBeenCalledTimes(1);
+
+      // Off the inbox page, the counts poll again.
+      inbox.unmount();
       await act(() => vi.advanceTimersByTimeAsync(15_000));
       await waitFor(() => expect(getConversationCounts).toHaveBeenCalledTimes(2));
     });

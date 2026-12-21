@@ -7,7 +7,9 @@ import { act, renderHook, waitFor } from '@testing-library/react';
 import type { ReactNode } from 'react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
+import type * as CountsApi from '@/shared/api/conversation-counts-api.ts';
 import type { ListPage } from '@/shared/api/fetch-list-page.ts';
+import { useConversationCounts } from '@/shared/hooks/useConversationCounts/index.ts';
 import { notify } from '@/shared/notify/index.ts';
 import { useOrganizationStore } from '@/shared/store/useOrganizationStore/index.ts';
 
@@ -17,6 +19,7 @@ import { inboxQueryKeys } from '../../inbox-query-keys.ts';
 import {
   conversationHandle,
   useConversations,
+  useInboxChangesPolling,
   useSendAttachment,
   useSendReply,
   useTakeConversation,
@@ -24,12 +27,16 @@ import {
 
 const {
   assignConversation,
+  getConversationCounts,
+  listConversationChanges,
   listConversations,
   sendAttachment,
   sendReply,
   takeConversation,
 } = vi.hoisted(() => ({
   assignConversation: vi.fn(),
+  getConversationCounts: vi.fn(),
+  listConversationChanges: vi.fn(),
   listConversations: vi.fn(),
   sendAttachment: vi.fn(),
   sendReply: vi.fn(),
@@ -37,10 +44,15 @@ const {
 }));
 vi.mock('../../inbox-api.ts', () => ({
   assignConversation,
+  listConversationChanges,
   listConversations,
   sendAttachment,
   sendReply,
   takeConversation,
+}));
+vi.mock('@/shared/api/conversation-counts-api.ts', async (importOriginal) => ({
+  ...(await importOriginal<typeof CountsApi>()),
+  getConversationCounts,
 }));
 vi.mock('@/shared/hooks/useMyMembership/index.ts', () => ({
   useMyMembershipId: () => 'mem_me',
@@ -92,6 +104,37 @@ describe('useInbox', () => {
     const { result } = renderHook(() => useConversations('mine', ''), { wrapper });
     await waitFor(() => expect(result.current.rows).toHaveLength(1));
     expect(listConversations).toHaveBeenCalledWith('mine', '', undefined);
+  });
+
+  it('leaves the counts to the changes poll while the inbox is open: one poll, not two (#62)', async () => {
+    vi.useFakeTimers({ shouldAdvanceTime: true });
+    try {
+      listConversationChanges.mockResolvedValue({
+        nextSince: '2026-12-21T10:00:00.000Z',
+        changedIds: [],
+        isFullReloadNeeded: false,
+      });
+      getConversationCounts.mockResolvedValue({
+        unread: 0,
+        mine: 0,
+        unassigned: 0,
+        waiting_on_us: 0,
+      });
+      renderHook(
+        () => {
+          useInboxChangesPolling();
+          return useConversationCounts();
+        },
+        { wrapper },
+      );
+      await waitFor(() => expect(getConversationCounts).toHaveBeenCalledTimes(1));
+      await act(() => vi.advanceTimersByTimeAsync(45_000));
+      // A quiet inbox: the changes are asked every 15 s, the counts not again.
+      expect(listConversationChanges.mock.calls.length).toBeGreaterThanOrEqual(3);
+      expect(getConversationCounts).toHaveBeenCalledTimes(1);
+    } finally {
+      vi.useRealTimers();
+    }
   });
 
   describe('useTakeConversation — Take over assigns, Take takes (#60)', () => {
