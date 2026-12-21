@@ -2,6 +2,8 @@ import {
   focusManager,
   type InfiniteData,
   keepPreviousData,
+  partialMatchKey,
+  type QueryClient,
   type QueryKey,
   useInfiniteQuery,
   useQueryClient,
@@ -48,6 +50,21 @@ export interface CursorListResult<T, TPage extends ListPage<T> = ListPage<T>> {
 
 /** The last part of the key a poll reads the first page under — its own query, beside the list's. */
 const FIRST_PAGE_POLL = 'first-page-poll';
+
+/** Per query client, each mounted list's poll, run for the lists under a key ({@link pollFirstPages}). */
+const mountedListPolls = new WeakMap<QueryClient, Set<(underKey: QueryKey) => void>>();
+
+/**
+ * `pollFirstPages(queryClient, queryKey)`: one poll tick, now, for every mounted cursor list
+ * whose key starts with `queryKey` — its first page alone, the pages after it only when that
+ * page moved (see {@link useCursorList}). For a caller that knows the server is still moving
+ * rows, such as a queued job's repeated reads (#55): an invalidation would read every loaded
+ * page again each time. A list not on screen is left for the caller's own invalidation.
+ */
+export function pollFirstPages(queryClient: QueryClient, queryKey: QueryKey): void {
+  for (const pollIfUnder of mountedListPolls.get(queryClient) ?? [])
+    pollIfUnder(queryKey);
+}
 
 /** A row's `id` as text, or `null` for a row without one. */
 function rowIdOf(row: unknown): string | null {
@@ -104,6 +121,7 @@ function sameFirstPage(cached: ListPage<unknown> | undefined, fresh: ListPage<un
  * pages refresh with a write's invalidation, a retry or a new view. There is
  * no `maxPages` cap: magnozy-be's keyset lists only page forward, and TanStack
  * drops the FIRST page past the cap, which nothing could then load back.
+ * {@link pollFirstPages} runs the same tick on demand, for the mounted lists under a key.
  */
 export function useCursorList<T, TPage extends ListPage<T> = ListPage<T>>(args: {
   queryKey: QueryKey;
@@ -174,6 +192,22 @@ export function useCursorList<T, TPage extends ListPage<T> = ListPage<T>>(args: 
       pages: [head, ...loaded.pages.slice(1)],
     });
   });
+
+  /** {@link pollFirstPages}' tick: this list's, when its key is under the one asked for. */
+  const pollIfUnder = useEffectEvent((underKey: QueryKey) => {
+    if (partialMatchKey(args.queryKey, underKey)) void pollFirstPage();
+  });
+
+  useEffect(() => {
+    if (!enabled) return;
+    const polls = mountedListPolls.get(queryClient) ?? new Set();
+    mountedListPolls.set(queryClient, polls);
+    const poll = (underKey: QueryKey) => pollIfUnder(underKey);
+    polls.add(poll);
+    return () => {
+      polls.delete(poll);
+    };
+  }, [queryClient, enabled]);
 
   const pollEvery = args.refetchInterval;
   useEffect(() => {

@@ -33,8 +33,10 @@ back as rules (one the filter cannot say is left out). The Segments menu counts
 All, Custom filter and each segment with the contacts list's own count for those
 rules, without the search or the URL tag — so with no search or URL tag active,
 a segment's number is the list it opens (#50). The saved segments are counted
-only while the menu is open, and a queued tag job reads the counts again once,
-on its last round (#55).
+only while the menu is open. A queued tag job (a bulk tag, rename, merge or
+delete) is read again at 1.5, 3, 6 and 12 seconds — the tags and the list's
+first page, the pages after it only if that page moved (`pollFirstPages`) — and
+in full at 24 seconds: every loaded page, the counts, the open contacts (#55).
 
 ## Files
 
