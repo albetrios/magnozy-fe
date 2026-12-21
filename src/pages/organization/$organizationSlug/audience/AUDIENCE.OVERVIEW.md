@@ -13,7 +13,8 @@ Export is for Owners and Admins (`contact:export`, magnozy-be's rule): for anyon
 else the toolbar's Export and the ⋯ menu's Export explain it in an info toast, and
 the bulk bar and the phone selection bar leave Export out (lane 9, #53). A member
 allowed no bulk action at all (a Viewer: no tag, export or delete) gets no row
-checkboxes and no phone Select toggle — nothing to select for.
+checkboxes and no phone Select toggle — nothing to select for (one rule for both,
+`canSelectContacts`).
 
 Another Instagram account starts unfiltered: switching the account clears the
 filter rules, the URL's `q`, `tag` and `page`, the table's selection and the phone
@@ -61,6 +62,7 @@ in full at 24 seconds: every loaded page, the counts, the open contacts (#55).
 | `shared/components/ChoiceChips/`         | One-of-many chips (a radio group).                              |
 | `shared/audience-contracts.ts`           | Zod wire shapes and forms.                                      |
 | `shared/audience-api.ts`                 | Fetchers over `apiClient` (family-private).                     |
+| `shared/audience-bulk-actions.ts`        | Which bulk actions a member may take; who may select.           |
 | `shared/audience-filters.ts`             | Rules → list query params.                                      |
 | `shared/audience-rule-label.ts`          | A rule's chip label.                                            |
 | `shared/audience-tags.ts`                | Tag normalising (tag colours: `../shared/tag-tones.ts`, D121).  |

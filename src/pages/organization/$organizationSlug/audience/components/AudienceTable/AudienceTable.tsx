@@ -15,6 +15,12 @@ import {
   AUDIENCE_NS,
   AUDIENCE_TABLE_ID,
 } from '../../audience.constants.ts';
+import {
+  type BulkActionKind,
+  bulkActionKindsOf,
+  type BulkPermissions,
+  canSelectContacts,
+} from '../../shared/audience-bulk-actions.ts';
 import type {
   Contact,
   ContactProperty,
@@ -42,24 +48,19 @@ const QUICK_TAGS = 4;
  */
 function bulkActionsOf({
   t,
-  canWrite,
-  canDelete,
-  canExport,
+  permissions,
   onTag,
   onBulkExport,
   onBulkDelete,
 }: {
   t: TFunction;
-  canWrite: boolean;
-  canDelete: boolean;
-  canExport: boolean;
+  permissions: BulkPermissions;
   onTag: (contacts: readonly Contact[], action: BulkTagAction) => void;
   onBulkExport: (contacts: readonly Contact[]) => void;
   onBulkDelete: (contacts: readonly Contact[]) => void;
 }): DataTableBulkAction<Contact>[] {
-  const actions: DataTableBulkAction<Contact>[] = [];
-  if (canWrite) {
-    actions.push(
+  const actionsOf: Record<BulkActionKind, DataTableBulkAction<Contact>[]> = {
+    tag: [
       {
         id: 'tag',
         label: t(AUDIENCE_KEYS.bulk.add),
@@ -73,26 +74,26 @@ function bulkActionsOf({
         icon: Minus,
         onSelect: (contacts) => onTag(contacts, 'remove_tag'),
       },
-    );
-  }
-  if (canExport) {
-    actions.push({
-      id: 'export',
-      label: t(AUDIENCE_KEYS.bulk.export),
-      icon: Download,
-      onSelect: onBulkExport,
-    });
-  }
-  if (canDelete) {
-    actions.push({
-      id: 'delete',
-      label: t(AUDIENCE_KEYS.bulk.delete),
-      icon: Trash,
-      onSelect: onBulkDelete,
-      destructive: true,
-    });
-  }
-  return actions;
+    ],
+    export: [
+      {
+        id: 'export',
+        label: t(AUDIENCE_KEYS.bulk.export),
+        icon: Download,
+        onSelect: onBulkExport,
+      },
+    ],
+    delete: [
+      {
+        id: 'delete',
+        label: t(AUDIENCE_KEYS.bulk.delete),
+        icon: Trash,
+        onSelect: onBulkDelete,
+        destructive: true,
+      },
+    ],
+  };
+  return bulkActionKindsOf(permissions).flatMap((kind) => actionsOf[kind]);
 }
 
 /**
@@ -214,11 +215,10 @@ export function AudienceTable({
   };
 
   // Rebuilt each render: Add tag / Remove tag read the typed tag.
+  const permissions = { canWrite, canDelete, canExport };
   const bulkActions = bulkActionsOf({
     t,
-    canWrite,
-    canDelete,
-    canExport,
+    permissions,
     onTag: applyTyped,
     onBulkExport,
     onBulkDelete,
@@ -242,7 +242,7 @@ export function AudienceTable({
       label={t(AUDIENCE_KEYS.title)}
       recordsLabel={t(AUDIENCE_KEYS.records)}
       // Nothing to do with a selection (a Viewer): no checkboxes, no empty bulk bar.
-      selectable={bulkActions.length > 0}
+      selectable={canSelectContacts(permissions)}
       bulkActions={bulkActions}
       bulkVariant="floating"
       bulkSlot={bulkSlot}
