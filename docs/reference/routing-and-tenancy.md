@@ -159,15 +159,17 @@ Implemented chain for `/organization/acme/…` (shell guards on `$organizationSl
    it, so a store written first fetched the new organization's keys with the old organization's token; a failed
    or superseded switch leaves the store where it was (a superseded one 404s)
    Membership is read from the cached list, so a membership revoked since can still pass it; the
-   switch then gets magnozy-be's 403, which the guard answers with the same **404**, dropping the
-   stale list (a 403 with reason `mfa_required` is not a membership answer and propagates: the
+   switch then gets magnozy-be's 403, which the guard answers with the same **404**, replacing the
+   stale list with a fresh one (a 403 with reason `mfa_required` is not a membership answer and propagates: the
    route's error boundary shows the workspace's 2FA rule, opens Settings → Security to set it up
    and opens the workspace again once it is on — or, with 2FA already on, signs in again with it).
    magnozy-be refuses a member's switch into a **paused** (SUSPENDED) team with the same reason-less
-   403: when the person's own list marks the team SUSPENDED (ARCHIVED reads active), the guard
-   throws `ORGANIZATION_PAUSED` instead of the 404, and the shell's error component renders the
-   paused page — without "Open billing", because the switch never landed and the permissions loaded
-   are still the previous team's
+   403: when the person's own list, fetched afresh, marks the team SUSPENDED (ARCHIVED reads active),
+   the guard throws `ORGANIZATION_PAUSED` instead of the 404, and the shell's error component
+   renders the paused page — without "Open billing", because the switch never landed and the
+   permissions loaded are still the previous team's. The cached list is served as-is for the whole
+   session, so a team paused since it was fetched still reads active there: the status the guard
+   stores is the one me/context reports once it names the team, the list's only otherwise
 4. `requireOrgStatus` (`app/guards/org-gates.ts` → `requireActiveOrganization`) — runs **first** on
    the leaf, before the gateway: active / subscription valid → else `…/paused` (which runs the
    inverse, `requireSuspendedOrgStatus`, so neither can loop). Status before permission: a paused

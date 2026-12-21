@@ -535,29 +535,54 @@ describe('guard wiring in beforeLoad', () => {
 // #77: a paused team's Owner keeps only `organization:read`/`update`, so a leaf that asked
 // for its permission first answered them with the no-access page instead of the paused one.
 describe('a paused team reaches its paused page before any permission is asked (#77)', () => {
-  const ORGANIZATION_ROUTES = Object.keys(router.routesById).filter((id) =>
-    id.startsWith('/organization/$organizationSlug/'),
-  );
+  const SHELL = '/organization/$organizationSlug';
+  // The two status pages: `paused/` runs its own mirror guard after the gateway, and
+  // `forbidden/` is where a refused gateway lands — neither may bounce a paused team.
+  const STATUS_PAGES = new Set([`${SHELL}/paused`, `${SHELL}/forbidden`]);
 
-  /** The organization routes whose own `beforeLoad` runs both the status guard and a gateway. */
-  async function statusGatedLeaves(): Promise<string[]> {
-    const leaves: string[] = [];
-    for (const id of ORGANIZATION_ROUTES) {
-      const route = (
-        router.routesById as Record<string, { options: { beforeLoad?: unknown } }>
-      )[id];
-      if (!route?.options.beforeLoad) continue;
-      vi.mocked(requireOrgStatus).mockReset();
-      gatewayFromManifest.mockClear();
+  interface RouteNode {
+    id: string;
+    parentRoute?: RouteNode;
+    options: { beforeLoad?: unknown };
+  }
+  const routes = router.routesById as unknown as Record<string, RouteNode>;
+
+  /** When one route's own `beforeLoad` first ran the status guard and the gateway, if at all. */
+  async function guardsRunBy(id: string): Promise<{ status?: number; gateway?: number }> {
+    vi.mocked(requireOrgStatus).mockReset();
+    gatewayFromManifest.mockClear();
+    if (routes[id]?.options.beforeLoad) {
       await thrownBy(() => beforeLoadOf(id)(gateArgs(false)));
-      if (
-        vi.mocked(requireOrgStatus).mock.calls.length > 0 &&
-        gatewayFromManifest.mock.calls.length > 0
-      ) {
-        leaves.push(id);
-      }
     }
-    return leaves;
+    return {
+      status: vi.mocked(requireOrgStatus).mock.invocationCallOrder[0],
+      gateway: gatewayFromManifest.mock.invocationCallOrder[0],
+    };
+  }
+
+  /**
+   * Every organization route that asks a gateway, other than the two status pages — found by
+   * running each one, so a route added later is in the list without anyone adding it here.
+   */
+  async function gatedOrganizationRoutes(): Promise<string[]> {
+    const gated: string[] = [];
+    for (const id of Object.keys(routes)) {
+      if (!id.startsWith(`${SHELL}/`) || STATUS_PAGES.has(id)) continue;
+      if ((await guardsRunBy(id)).gateway !== undefined) gated.push(id);
+    }
+    return gated;
+  }
+
+  /** Whether the status guard runs before the route's gateway — on the route or an ancestor. */
+  async function statusRunsFirst(id: string): Promise<boolean> {
+    const own = await guardsRunBy(id);
+    if (own.status !== undefined && own.status < (own.gateway ?? 0)) return true;
+    // A parent's `beforeLoad` finishes before its child's starts.
+    for (let parent = routes[id]?.parentRoute; parent && parent.id !== SHELL;) {
+      if ((await guardsRunBy(parent.id)).status !== undefined) return true;
+      parent = parent.parentRoute;
+    }
+    return false;
   }
 
   afterEach(() => {
@@ -565,27 +590,24 @@ describe('a paused team reaches its paused page before any permission is asked (
     gatewayFromManifest.mockClear();
   });
 
-  it('runs requireOrgStatus before gatewayFromManifest on every leaf that runs both', async () => {
-    const leaves = await statusGatedLeaves();
-    expect(leaves).toHaveLength(10);
-    for (const id of leaves) {
-      vi.mocked(requireOrgStatus).mockReset();
-      gatewayFromManifest.mockClear();
-      await beforeLoadOf(id)(gateArgs(false));
-      expect(
-        vi.mocked(requireOrgStatus).mock.invocationCallOrder[0],
-        `route ${id}`,
-      ).toBeLessThan(gatewayFromManifest.mock.invocationCallOrder[0] ?? 0);
+  it('runs requireOrgStatus before the gateway of every organization route that asks one', async () => {
+    const gated = await gatedOrganizationRoutes();
+    // The ten that guard themselves and the three automation pages under `automations`.
+    expect(gated).toHaveLength(13);
+    const unguarded: string[] = [];
+    for (const id of gated) {
+      if (!(await statusRunsFirst(id))) unguarded.push(id);
     }
+    expect(unguarded).toEqual([]);
   });
 
   it('sends a paused team on to its paused page without asking the gateway', async () => {
-    const leaves = await statusGatedLeaves();
     const paused = redirect({
       to: '/organization/$organizationSlug/paused',
       params: { organizationSlug: 'acme' },
     });
-    for (const id of leaves) {
+    for (const id of await gatedOrganizationRoutes()) {
+      if ((await guardsRunBy(id)).status === undefined) continue;
       gatewayFromManifest.mockClear();
       vi.mocked(requireOrgStatus).mockImplementation(() => {
         throw paused;

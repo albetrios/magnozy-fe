@@ -70,3 +70,19 @@ Guard: monotonic `switchGeneration` · Ends at: new token + derived context.
    application as an org switch.
 
 Entry point: `switch.ts` · Guard: `personalOrganizationId` present.
+
+## Leave or delete the active workspace (#76)
+
+1. The leave (`POST /organization/leave`) or the delete (`DELETE /tenancy/organization`) lands;
+   the token still carries that workspace's `org` claim, and me/context would 404 on it.
+2. `renewSessionAfterLeaving()` cancels the workspace's reads still out
+   (`cancelOrganizationQueries`), drops the session context (the refresh switches back to the
+   organization the cached context names), lets a refresh in flight settle, then
+   `refreshAccessToken()` — magnozy-be re-checks the session's workspace and falls back to the
+   pinned, last switched or newest team, or none — and cancels again once the token has moved.
+3. The caller closes its confirm, navigates to `/` (the resolver hydrates the next workspace) and
+   toasts. A renewal that fails runs `window.location.assign('/')` and never settles: the boot
+   refresh does the same move.
+
+Entry points: `useLeaveOrganization` (`shared/hooks/useMembers`) · Settings › General › Delete
+workspace · Ends at: the next workspace's token, or none.

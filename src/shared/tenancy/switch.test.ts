@@ -12,21 +12,29 @@ import {
 } from './me-context.ts';
 import { myOrganizationsQueryKey } from './my-organization-summaries.ts';
 
-const { postMock, setAccessTokenMock, captureMock, settleRefreshMock } = vi.hoisted(
-  () => ({
+const { postMock, setAccessTokenMock, captureMock, settleRefreshMock, refreshMock } =
+  vi.hoisted(() => ({
     postMock: vi.fn(),
     setAccessTokenMock: vi.fn(),
     captureMock: vi.fn(),
     settleRefreshMock: vi.fn(),
-  }),
-);
+    refreshMock: vi.fn(),
+  }));
 vi.mock('@/core/http/fetch-client.ts', () => ({ apiClient: { post: postMock } }));
 vi.mock('@/shared/auth/token.ts', () => ({ setAccessToken: setAccessTokenMock }));
 vi.mock('@/shared/auth/refresh-timer.ts', () => ({ scheduleTokenRefresh: vi.fn() }));
-vi.mock('@/shared/auth/service.ts', () => ({ settleInFlightRefresh: settleRefreshMock }));
+vi.mock('@/shared/auth/service.ts', () => ({
+  settleInFlightRefresh: settleRefreshMock,
+  refreshAccessToken: refreshMock,
+}));
 vi.mock('@/shared/analytics/capture.ts', () => ({ captureAnalyticsEvent: captureMock }));
 
-import { switchInFlightTo, switchToOrganization, switchToPersonal } from './switch.ts';
+import {
+  renewSessionAfterLeaving,
+  switchInFlightTo,
+  switchToOrganization,
+  switchToPersonal,
+} from './switch.ts';
 
 const TEAM_ID = 'org_abcdefghij0123456789x';
 const PERSONAL_ID = 'org_personalij0123456789x';
@@ -99,6 +107,24 @@ const PERSONAL_WIRE = {
   created_at: TS,
   updated_at: TS,
 };
+
+/** A read of the team's contacts — the workspace being left — keyed under its id. */
+const TEAM_CONTACTS = ['app', 'contacts', TEAM_ID, 'list'] as const;
+
+/** Start a read of the team's contacts that answers only when told to. */
+function startTeamRead(): (rows: string[]) => void {
+  let answer: (rows: string[]) => void = (_rows) => undefined;
+  void queryClient
+    .fetchQuery({
+      queryKey: TEAM_CONTACTS,
+      queryFn: () =>
+        new Promise<string[]>((resolve) => {
+          answer = resolve;
+        }),
+    })
+    .catch(() => undefined);
+  return (rows) => answer(rows);
+}
 
 beforeEach(() => {
   postMock.mockReset();
@@ -335,7 +361,6 @@ describe('tenancy/switch', () => {
    * retried after it — would go out with the new token and be cached under the old key.
    */
   describe('what the workspace being left still has out', () => {
-    const TEAM_CONTACTS = ['app', 'contacts', TEAM_ID, 'list'] as const;
     const PERSONAL_SWITCH = {
       data: {
         access_token: 'personal_tok',
@@ -344,21 +369,6 @@ describe('tenancy/switch', () => {
         global_role: null,
       },
     };
-
-    /** A read of the team's contacts that answers only when told to. */
-    function startTeamRead(): (rows: string[]) => void {
-      let answer: (rows: string[]) => void = (_rows) => undefined;
-      void queryClient
-        .fetchQuery({
-          queryKey: TEAM_CONTACTS,
-          queryFn: () =>
-            new Promise<string[]>((resolve) => {
-              answer = resolve;
-            }),
-        })
-        .catch(() => undefined);
-      return (rows) => answer(rows);
-    }
 
     beforeEach(() => {
       useOrganizationStore
@@ -501,5 +511,95 @@ describe('tenancy/switch', () => {
     expect(
       queryClient.getQueryData<MeContext>(meContextQueryKey)?.activeOrganization?.id,
     ).toBe(ORG_B);
+  });
+});
+
+/*
+ * #76: leaving or deleting the workspace the token carries left its `org` claim on the token, so
+ * `/` read me/context on it and landed on a 404. The refresh moves the session to the next one.
+ */
+describe('renewSessionAfterLeaving', () => {
+  const original = window.location;
+  const assign = vi.fn();
+
+  beforeEach(() => {
+    refreshMock.mockReset();
+    refreshMock.mockResolvedValue(undefined);
+    assign.mockReset();
+    Object.defineProperty(window, 'location', {
+      configurable: true,
+      writable: true,
+      value: { ...original, assign },
+    });
+    useOrganizationStore
+      .getState()
+      .setActiveOrganization(BASE_CTX.activeOrganization, []);
+  });
+
+  afterEach(() => {
+    Object.defineProperty(window, 'location', {
+      configurable: true,
+      writable: true,
+      value: original,
+    });
+  });
+
+  it('drops the context, lets a refresh in flight settle, then renews — in that order', async () => {
+    const steps: string[] = [];
+    const context = () =>
+      queryClient.getQueryData(meContextQueryKey) ? 'context' : 'none';
+    settleRefreshMock.mockImplementation(async () => {
+      steps.push(`settle with ${context()}`);
+    });
+    refreshMock.mockImplementation(async () => {
+      steps.push(`refresh with ${context()}`);
+    });
+
+    await renewSessionAfterLeaving();
+
+    // The refresh switches back to whatever the cached context names — the workspace left.
+    expect(steps).toEqual(['settle with none', 'refresh with none']);
+    expect(queryClient.getQueryData(myOrganizationsQueryKey)).toBeUndefined();
+    expect(assign).not.toHaveBeenCalled();
+  });
+
+  it('cancels the left workspace’s reads before the refresh — their answer is never cached', async () => {
+    const answerRead = startTeamRead();
+    let fetchingAtRefresh: string | undefined;
+    refreshMock.mockImplementation(async () => {
+      fetchingAtRefresh = queryClient.getQueryState(TEAM_CONTACTS)?.fetchStatus;
+    });
+
+    await renewSessionAfterLeaving();
+    answerRead(['answered for the team left']);
+    await Promise.resolve();
+
+    expect(fetchingAtRefresh).toBe('idle');
+    expect(queryClient.getQueryData(TEAM_CONTACTS)).toBeUndefined();
+  });
+
+  it('cancels again once the token has moved — a read retried with it is never cached', async () => {
+    let answerRead: (rows: string[]) => void = (_rows) => undefined;
+    refreshMock.mockImplementation(async () => {
+      answerRead = startTeamRead();
+    });
+
+    await renewSessionAfterLeaving();
+    expect(queryClient.getQueryState(TEAM_CONTACTS)?.fetchStatus).toBe('idle');
+    answerRead(['the next team, under the left one’s key']);
+    await Promise.resolve();
+
+    expect(queryClient.getQueryData(TEAM_CONTACTS)).toBeUndefined();
+  });
+
+  it('hands the tab to a full load of / when the renewal fails, and never settles', async () => {
+    refreshMock.mockRejectedValue(new Error('refresh unanswered'));
+    const settled = vi.fn();
+
+    void renewSessionAfterLeaving().then(settled, settled);
+
+    await vi.waitFor(() => expect(assign).toHaveBeenCalledWith('/'));
+    await Promise.resolve();
+    expect(settled).not.toHaveBeenCalled();
   });
 });

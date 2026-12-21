@@ -78,7 +78,7 @@ export function WorkspaceRow({
         aria-current={isActive ? 'true' : undefined}
         data-workspace-row=""
         className="focus-visible:after:ring-ring flex min-w-0 flex-1 items-center gap-3 text-start outline-none after:absolute after:inset-0 after:rounded-xl focus-visible:after:ring-2 focus-visible:after:ring-offset-2"
-        data-testid={`organization-picker-option-${workspace.slug}`}
+        data-testid={WORKSPACES_TEST_IDS.option(workspace.slug)}
       >
         <span
           aria-hidden="true"
@@ -129,7 +129,7 @@ export function WorkspaceRow({
             'relative z-10 shrink-0',
             isDefault ? 'text-primary' : 'text-muted-foreground',
           )}
-          data-testid={`organization-picker-default-${workspace.slug}`}
+          data-testid={WORKSPACES_TEST_IDS.makeDefault(workspace.slug)}
         >
           <Star
             className={cn('size-4', isDefault && 'fill-current')}

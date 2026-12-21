@@ -20,12 +20,13 @@ import {
   meContextQueryKey,
   needsOnboarding,
 } from '@/shared/tenancy/me-context.ts';
-import { invalidateMyOrganizationSummaries } from '@/shared/tenancy/my-organization-summaries.ts';
 import type { Organization } from '@/shared/tenancy/my-organizations.ts';
 import { syncOrganizationFromRoute } from '@/shared/tenancy/organization-context.ts';
 import {
   ensurePermissionsFor,
   findMembershipBySlug,
+  isMembershipPaused,
+  toMembershipStatus,
 } from '@/shared/tenancy/organization-membership.ts';
 import type { RootTarget } from '@/shared/tenancy/organization-resolver.ts';
 import {
@@ -99,9 +100,30 @@ export async function requireOrganizationContext(
     // the token is not this organization's: never let the store say it is.
     if (!tokenCarries(organization.id)) throw notFound();
   }
-  syncOrganizationFromRoute(organization.id, organization.slug, organization.status);
+  syncOrganizationFromRoute(
+    organization.id,
+    organization.slug,
+    currentStatusOf(organization),
+  );
   await ensurePermissionsFor(organization.id);
   return organization;
+}
+
+/**
+ * The URL organization's status from me/context when it names that organization — the switch
+ * just answered it, or it is already the token's — and from the cached list only otherwise.
+ *
+ * @remarks
+ * The list is served from cache for the whole session (`staleTime: 'static'`), so a team paused
+ * since it was fetched still reads active there. Written over the status the switch had just
+ * stored, it let a paused team's Owner past the status guard and onto the no-access page (#77).
+ */
+function currentStatusOf(organization: Organization): Organization['status'] {
+  const active =
+    queryClient.getQueryData<MeContext>(meContextQueryKey)?.activeOrganization;
+  return active?.id === organization.id
+    ? toMembershipStatus(active.status)
+    : organization.status;
 }
 
 /**
@@ -135,17 +157,18 @@ function tokenCarries(organizationId: string): boolean {
  * since that list was fetched still passes it — and magnozy-be then refuses the
  * switch with a 403. Re-thrown as-is, that 403 rendered an error page naming an
  * organization the user no longer belongs to, and the stale list kept offering it in
- * the switcher. Instead: drop the stale list and 404. The store stays on the
- * organization the token still carries — the guard writes it only once a switch
- * lands. A 403 with reason `mfa_required` is not a refusal of membership and
+ * the switcher. Instead: fetch the list afresh (it replaces the stale one) and
+ * 404. The store stays on the organization the token still carries — the guard
+ * writes it only once a switch lands. A 403 with reason `mfa_required` is not a refusal of membership and
  * keeps propagating, as does any other failure: the route's error boundary
  * answers it with the set-up-2FA screen (Round 2 #28).
  *
  * magnozy-be refuses a member's switch into a paused (SUSPENDED) team with the
  * same reason-less 403 — the membership is real, the team is closed. When the
- * list marks the team paused, the refusal is the `ORGANIZATION_PAUSED` error,
+ * fresh list marks the team paused, the refusal is the `ORGANIZATION_PAUSED` error,
  * which the organization shell renders as the paused page (#77); only
- * SUSPENDED counts — the list maps ARCHIVED to active.
+ * SUSPENDED counts — the list maps ARCHIVED to active. The cached list cannot
+ * decide it: a team paused since it was fetched still reads active there.
  */
 async function switchOrNotFound(organization: Organization): Promise<void> {
   try {
@@ -154,8 +177,7 @@ async function switchOrNotFound(organization: Organization): Promise<void> {
     const membershipRefused =
       isHttpError(error) && error.status === 403 && !isOrganizationMfaRequired(error);
     if (!membershipRefused) throw error;
-    invalidateMyOrganizationSummaries();
-    if (organization.status === 'suspended') {
+    if (await isMembershipPaused(organization.id)) {
       throw new AppError(
         'Workspace paused',
         403,
