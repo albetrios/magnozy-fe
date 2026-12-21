@@ -1,5 +1,6 @@
 export {
   BROADCAST_POLL_MS,
+  isLive,
   useBroadcast,
   useBroadcastList,
   useBroadcastRecipients,
