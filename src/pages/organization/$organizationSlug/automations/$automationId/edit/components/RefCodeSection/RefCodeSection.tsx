@@ -69,19 +69,14 @@ function RefLink({ url }: { url: string }) {
           <Copy aria-hidden />
         </Button>
       </div>
-      <div
+      <figure
         data-slot="card"
         className="bg-card dark:bg-foreground flex size-44 items-center justify-center rounded-xl border p-3"
         data-testid={IDS.refLinkQr}
       >
-        <QrCode
-          data={url}
-          foreground={QR_INK}
-          background={QR_PAPER}
-          role="img"
-          aria-label={t(KEYS.refCode.qrAria)}
-        />
-      </div>
+        <QrCode data={url} foreground={QR_INK} background={QR_PAPER} aria-hidden />
+        <figcaption className="sr-only">{t(KEYS.refCode.qrAria)}</figcaption>
+      </figure>
     </div>
   );
 }

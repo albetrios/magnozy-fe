@@ -57,8 +57,11 @@ describe('RefCodeSection', () => {
     renderSaved();
     expect(await screen.findByTestId('builder-ref-link')).toHaveTextContent(URL);
     expect(screen.queryByText(HINT)).not.toBeInTheDocument();
-    const qr = await screen.findByRole('img', { name: 'QR code of your link' });
-    expect(qr.querySelector('svg')).toHaveAttribute('data-text', URL);
+    const qr = await screen.findByRole('figure');
+    expect(qr).toHaveTextContent('QR code of your link');
+    await waitFor(() =>
+      expect(qr.querySelector('svg')).toHaveAttribute('data-text', URL),
+    );
     fireEvent.click(screen.getByRole('button', { name: 'Copy link' }));
     await waitFor(() => expect(writeText).toHaveBeenCalledWith(URL));
     await waitFor(() => expect(notifyMock.success).toHaveBeenCalledWith('Link copied'));
