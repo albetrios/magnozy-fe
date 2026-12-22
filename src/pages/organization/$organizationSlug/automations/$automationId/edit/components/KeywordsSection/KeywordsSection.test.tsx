@@ -121,4 +121,18 @@ describe('KeywordsSection', () => {
     expect(await screen.findByTestId('builder-anything')).toBeInTheDocument();
     expect(screen.queryByText(/Add (the|every) word/)).not.toBeInTheDocument();
   });
+
+  it.each([
+    ['comment', true],
+    ['ad_comment', true],
+    ['live_comment', false],
+  ] as const)('offers "Hide their comment" for %s: %s (#37)', async (start, shown) => {
+    renderWithProviders(
+      <BuilderTestForm values={testValues(start)}>
+        <KeywordsSection />
+      </BuilderTestForm>,
+    );
+    await screen.findByTestId('builder-keywords');
+    expect(screen.queryAllByTestId('builder-hide-comment')).toHaveLength(shown ? 1 : 0);
+  });
 });

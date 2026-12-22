@@ -276,8 +276,7 @@ describe('edit mapping', () => {
       ];
     };
     expect(optionsOf('comment')).toEqual([true, true]);
-    // The builder shows "Hide their comment" for post comments only.
-    expect(optionsOf('ad_comment')).toEqual([true, false]);
+    expect(optionsOf('ad_comment')).toEqual([true, true]);
     for (const trigger of [
       'dm_keyword',
       'story_reply',

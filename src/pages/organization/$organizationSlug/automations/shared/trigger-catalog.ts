@@ -87,19 +87,20 @@ export function hasHelloStep(trigger: TriggerType): boolean {
 }
 
 /**
- * Ways to start with "Reply under their comment": the ones magnozy-be posts a public reply for. It
- * refuses go-live with one on any other start, a Live's comments and @mentions included (bug 37).
+ * Ways to start with "Reply under their comment" and "Hide their comment": the ones magnozy-be does
+ * both for. It refuses go-live with either on any other start, a Live's comments and @mentions
+ * included (bug 37).
  */
-const PUBLIC_REPLY_TRIGGERS: readonly TriggerType[] = ['comment', 'ad_comment'];
+const COMMENT_OPTION_TRIGGERS: readonly TriggerType[] = ['comment', 'ad_comment'];
 
 /** Pure: whether a way to start has the "Reply under their comment" step. */
 export function hasPublicReplyStep(trigger: TriggerType): boolean {
-  return PUBLIC_REPLY_TRIGGERS.includes(trigger);
+  return COMMENT_OPTION_TRIGGERS.includes(trigger);
 }
 
 /** Pure: whether a way to start has the "Hide their comment once the DM is sent" switch. */
 export function hasHideCommentSwitch(trigger: TriggerType): boolean {
-  return trigger === 'comment';
+  return COMMENT_OPTION_TRIGGERS.includes(trigger);
 }
 
 /** The tone and icon of a way to start. */

@@ -19,7 +19,8 @@ over the list (full screen below 768px) with the header, the jump rail of the tr
   button (`starterLink`, #16; `@/shared/app/starter-message.ts` knows the words in every language): Go
   live opens its link box. Where a comment reply can hold no link (hello off) it says to change the
   words or turn the hello on; a draft without a hello yet (onboarding's) then gets the starter one.
-- `edit.rail.ts` — `railSteps(trigger)`, the per-trigger step list (D38).
+- `edit.rail.ts` — `railSteps(trigger)`, the per-trigger step list (D38). "Reply under their comment"
+  and, under the words, "Hide their comment" show for post and ad comments only (bug 37).
 - `edit.api.ts` — get / create (first Save) / update (`expected_updated_at`); the parts the
   account's plan leaves off (`listPlanLockedFeatures`, the channel account's capabilities read).
 - `edit.constants.ts` — keys, test ids, timings (hover 130, spy lock 800, dry run 2100/2300/1900).
