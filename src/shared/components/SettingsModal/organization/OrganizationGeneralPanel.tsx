@@ -2,10 +2,12 @@ import { useNavigate } from '@tanstack/react-router';
 import { type ChangeEvent, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
+import { queryClient } from '@/core/http/queryClient.ts';
 import { ERRORS_KEYS, ERRORS_NS } from '@/lib/i18n/errors.constants.ts';
 import i18n from '@/lib/i18n/i18n.ts';
 import { cn } from '@/lib/utils.ts';
 import type { Member } from '@/shared/api/organization-contracts.ts';
+import { orgQueryKeys } from '@/shared/api/organization-query-keys.ts';
 import {
   UPLOAD_IMAGE_CONTENT_TYPES,
   UPLOAD_MAX_BYTES,
@@ -64,11 +66,13 @@ import {
 } from '@/shared/icons/index.ts';
 import { notify } from '@/shared/notify/index.ts';
 import { useOrganizationStore } from '@/shared/store/useOrganizationStore/index.ts';
+import { meContextQueryKey } from '@/shared/tenancy/me-context.ts';
 import {
+  myOrganizationsQueryKey,
   type MyOrganizationSummary,
   useMyOrganizationSummaries,
 } from '@/shared/tenancy/my-organization-summaries.ts';
-import { invalidateSessionContext } from '@/shared/tenancy/session-context.ts';
+import { hydrateSessionContext } from '@/shared/tenancy/session-context.ts';
 import { renewSessionAfterLeaving } from '@/shared/tenancy/switch.ts';
 
 const G = SETTINGS_KEYS.panels.general;
@@ -348,6 +352,22 @@ function useTransferCandidates(enabled: boolean) {
   return { candidates, owner, roleName, members };
 }
 
+/**
+ * The former owner is an Admin now: read the session again in place, so this open page and
+ * the workspace's permissions follow at once (dropping the cache would leave the page on what
+ * it had — bug 79), and refresh the lists that name the owner. The transfer is already done:
+ * a session read that fails is only asked for again, never reported as a failed transfer.
+ */
+async function refreshAfterTransfer(organizationId: string | null) {
+  const refresh = (queryKey: readonly unknown[]) =>
+    queryClient.invalidateQueries({ queryKey });
+  await Promise.all([
+    hydrateSessionContext().catch(() => refresh(meContextQueryKey)),
+    refresh(orgQueryKeys.members(organizationId)),
+    refresh(myOrganizationsQueryKey),
+  ]);
+}
+
 function TransferSection({
   workspace,
   isOwner,
@@ -361,6 +381,7 @@ function TransferSection({
   const [pickedId, setPickedId] = useState<string | null>(null);
   const [confirmOpen, setConfirmOpen] = useState(false);
   const [typed, setTyped] = useState('');
+  const organizationId = useOrganizationStore((s) => s.organizationId);
   const { guard, stepUpDialog } = useStepUpGuard();
   const picked = candidates.find((member) => member.id === pickedId) ?? null;
   const pickedFirst = picked ? firstName(picked.name) : '';
@@ -382,7 +403,7 @@ function TransferSection({
     await guard(
       async () => {
         await transferOwnership(picked.userId);
-        invalidateSessionContext();
+        await refreshAfterTransfer(organizationId);
         setConfirmOpen(false);
         setPickedId(null);
         notify.success(t(G.transferred, { name: pickedFirst }));

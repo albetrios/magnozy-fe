@@ -1,14 +1,18 @@
 import { act, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { create } from 'zustand';
 
+import { queryClient } from '@/core/http/queryClient.ts';
 import i18n from '@/lib/i18n/i18n.ts';
+import { orgQueryKeys } from '@/shared/api/organization-query-keys.ts';
 import {
   SETTINGS_KEYS,
   SETTINGS_NS,
 } from '@/shared/components/SettingsModal/settings.constants.ts';
 import { useAuthStore } from '@/shared/store/useAuthStore/index.ts';
 import { useOrganizationStore } from '@/shared/store/useOrganizationStore/index.ts';
+import { meContextQueryKey } from '@/shared/tenancy/me-context.ts';
 import { renderWithProviders } from '@/tests/utils/renderWithProviders.tsx';
 
 /** The panel's copy as the bundle renders it — never the English literal. */
@@ -46,12 +50,18 @@ const {
   leaveMock,
   deleteWorkspaceMock,
   renewSessionAfterLeavingMock,
+  transferMock,
+  hydrateMock,
+  useMembersMock,
 } = vi.hoisted(() => ({
   navigateMock: vi.fn(),
   useMeContextMock: vi.fn(),
   leaveMock: vi.fn(),
   deleteWorkspaceMock: vi.fn(),
   renewSessionAfterLeavingMock: vi.fn(),
+  transferMock: vi.fn(),
+  hydrateMock: vi.fn(),
+  useMembersMock: vi.fn(),
 }));
 vi.mock('@tanstack/react-router', async (importOriginal) => ({
   ...(await importOriginal<Record<string, unknown>>()),
@@ -69,11 +79,21 @@ vi.mock(
   async (importOriginal) => ({
     ...(await importOriginal<Record<string, unknown>>()),
     deleteWorkspace: deleteWorkspaceMock,
+    transferOwnership: transferMock,
   }),
 );
 vi.mock('@/shared/tenancy/switch.ts', async (importOriginal) => ({
   ...(await importOriginal<Record<string, unknown>>()),
   renewSessionAfterLeaving: renewSessionAfterLeavingMock,
+}));
+
+vi.mock('@/shared/tenancy/session-context.ts', async (importOriginal) => ({
+  ...(await importOriginal<Record<string, unknown>>()),
+  hydrateSessionContext: hydrateMock,
+}));
+vi.mock('@/shared/hooks/useMembers/index.ts', async (importOriginal) => ({
+  ...(await importOriginal<Record<string, unknown>>()),
+  useMembers: useMembersMock,
 }));
 
 import { OrganizationGeneralPanel } from './OrganizationGeneralPanel.tsx';
@@ -121,6 +141,7 @@ function signedInAs(role: string) {
 beforeEach(() => {
   vi.resetAllMocks();
   useMeContextMock.mockReturnValue({ data: undefined });
+  useMembersMock.mockReturnValue({ rows: [] });
   navigateMock.mockResolvedValue(undefined);
   fetchPagesMock.mockResolvedValue([orgRow()]);
   updateMock.mockResolvedValue({
@@ -314,5 +335,71 @@ describe('OrganizationGeneralPanel', () => {
     expect(navigateMock).not.toHaveBeenCalled();
     expect(notifySuccessMock).not.toHaveBeenCalled();
     expect(screen.getByTestId('org-delete-confirm')).toBeInTheDocument();
+  });
+
+  // ── Bug 79: the former owner's open page follows the transfer ────────────
+
+  const RAVI = {
+    id: 'mem_ravi',
+    userId: 'usr_ravi',
+    name: 'Ravi Mehta',
+    email: 'ravi@example.test',
+    status: 'active',
+    roleId: 'rol_admin',
+    isOwner: false,
+  };
+
+  /** The caller's role as the open page reads it: a change re-renders the page, as the cache does. */
+  const useRole = create(() => ({ name: 'Owner' }));
+
+  async function transferToRavi() {
+    useRole.setState({ name: 'Owner' });
+    useMeContextMock.mockImplementation(() => ({
+      data: {
+        user: { id: 'usr_me' },
+        myRoles: [{ id: 'rol_1', name: useRole().name, tone: 'sky', isSystem: true }],
+      },
+    }));
+    useMembersMock.mockReturnValue({ rows: [RAVI] });
+    transferMock.mockResolvedValue(undefined);
+    const user = userEvent.setup();
+    renderWithProviders(<OrganizationGeneralPanel />);
+    await user.click(await screen.findByTestId('org-transfer-pick-mem_ravi'));
+    await user.click(screen.getByTestId('org-transfer-go'));
+    await user.type(await screen.findByTestId('org-transfer-typed'), 'Acme Inc.');
+    await user.click(screen.getByTestId('org-transfer-confirm-confirm'));
+    await waitFor(() => expect(notifySuccessMock).toHaveBeenCalledTimes(1));
+    expect(transferMock).toHaveBeenCalledExactlyOnceWith('usr_ravi');
+  }
+
+  it('shows the former owner an Admin’s page right after the transfer', async () => {
+    const invalidate = vi.spyOn(queryClient, 'invalidateQueries');
+    hydrateMock.mockImplementation(async () => {
+      useMembersMock.mockReturnValue({ rows: [{ ...RAVI, isOwner: true }] });
+      act(() => useRole.setState({ name: 'Admin' }));
+    });
+    await transferToRavi();
+
+    expect(screen.queryByTestId('org-delete')).not.toBeInTheDocument();
+    expect(screen.queryByTestId('org-transfer-go')).not.toBeInTheDocument();
+    expect(screen.getByTestId('org-leave')).toBeInTheDocument();
+    expect(screen.getByTestId('org-transfer')).toHaveTextContent(
+      i18n.t(SETTINGS_KEYS.panels.general.transferReadOnly, {
+        ns: SETTINGS_NS,
+        lng: 'en',
+        name: 'Ravi',
+      }),
+    );
+    expect(invalidate).toHaveBeenCalledWith({ queryKey: orgQueryKeys.members(ACME_ID) });
+    expect(invalidate).not.toHaveBeenCalledWith({ queryKey: meContextQueryKey });
+    invalidate.mockRestore();
+  });
+
+  it('still reports the transfer when the session cannot be read again, and asks for it once more', async () => {
+    const invalidate = vi.spyOn(queryClient, 'invalidateQueries');
+    hydrateMock.mockRejectedValue(new Error('offline'));
+    await transferToRavi();
+    expect(invalidate).toHaveBeenCalledWith({ queryKey: meContextQueryKey });
+    invalidate.mockRestore();
   });
 });
