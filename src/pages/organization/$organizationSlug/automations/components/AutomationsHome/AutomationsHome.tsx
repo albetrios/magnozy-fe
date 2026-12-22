@@ -144,7 +144,10 @@ export function AutomationsHome({ account, base, access }: AutomationsHomeProps)
   });
   const problemFix = useProblemFix({
     onReconnect: () => go(automationHrefs.connect(base)),
-    onOpen: (id) => openRow({ id }),
+    onOpen: (id) => {
+      rowActions.dropGoLiveRead();
+      openRow({ id });
+    },
     onRetried: () => void problemsQuery.refetch(),
   });
 
@@ -215,7 +218,10 @@ export function AutomationsHome({ account, base, access }: AutomationsHomeProps)
                 media={row.postId ? (previews.get(row.postId) ?? null) : null}
                 index={index}
                 swipe={swipe}
-                onOpen={() => openRow(row)}
+                onOpen={() => {
+                  rowActions.dropGoLiveRead();
+                  openRow(row);
+                }}
                 onToggle={() => void rowActions.askToggle(row)}
                 onDuplicate={() => rowActions.duplicate(row)}
                 onAnswerMissed={() => void rowActions.askAnswerMissed(row)}

@@ -89,8 +89,11 @@ export function useRowActions({ isFirstLive, openRow, ...access }: RowActionsOpt
   );
   /** What the confirm opens next once it closes (a go-live magnozy-be refused). */
   const nextPending = useRef<PendingAction | null>(null);
-  /** The row being read before its go-live: pressed again it waits; another row takes over. */
+  /** The row being read before its go-live: pressed again it waits; any other action takes over. */
   const readingRowId = useRef<string | null>(null);
+  const dropGoLiveRead = () => {
+    readingRowId.current = null;
+  };
   const denied = () => notify.info(t(KEYS.toast.viewer));
 
   /**
@@ -123,6 +126,7 @@ export function useRowActions({ isFirstLive, openRow, ...access }: RowActionsOpt
     setKeepFollowUps(true);
     const kind = toggleActionOf(row);
     if (kind === 'pause') {
+      dropGoLiveRead();
       setPending({ kind, row });
       return;
     }
@@ -139,12 +143,14 @@ export function useRowActions({ isFirstLive, openRow, ...access }: RowActionsOpt
     } catch (error) {
       if (isPressedLast()) notifyError(error, { id: 'automation-go-live-check' });
     } finally {
-      if (isPressedLast()) readingRowId.current = null;
+      if (isPressedLast()) dropGoLiveRead();
     }
   };
 
   const askDelete = (row: Row) => {
-    if (allowWrite(access.canDelete, denied)) setPending({ kind: 'delete', row });
+    if (!allowWrite(access.canDelete, denied)) return;
+    dropGoLiveRead();
+    setPending({ kind: 'delete', row });
   };
 
   const askAnswerMissed = async (row: Row) => {
@@ -220,6 +226,8 @@ export function useRowActions({ isFirstLive, openRow, ...access }: RowActionsOpt
       nextPending.current = null;
     },
     confirm,
+    /** Opening a row: a go-live still being read asks nothing over the builder. */
+    dropGoLiveRead,
     askToggle,
     askDelete,
     askAnswerMissed,

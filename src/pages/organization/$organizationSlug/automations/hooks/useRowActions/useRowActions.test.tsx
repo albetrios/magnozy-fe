@@ -372,6 +372,45 @@ describe('useRowActions › the starter message without its link (#16)', () => {
     expect(result.current.pending).toMatchObject({ kind: 'goLive', row: second });
   });
 
+  it.each([
+    [
+      'a row is opened',
+      (hook: ReturnType<typeof useRowActions>) => hook.dropGoLiveRead(),
+    ],
+    [
+      'a delete was asked and closed',
+      (hook: ReturnType<typeof useRowActions>) => {
+        hook.askDelete({ ...row, id: 'aut_other' });
+        hook.close();
+      },
+    ],
+    [
+      'a pause was asked and closed',
+      (hook: ReturnType<typeof useRowActions>) => {
+        void hook.askToggle({ ...row, id: 'aut_other', status: 'live' });
+        hook.close();
+      },
+    ],
+  ])('asks nothing late once %s, whether the read answers or fails', async (_, leave) => {
+    for (const isFailing of [false, true]) {
+      const read = Promise.withResolvers<Awaited<ReturnType<typeof content>>>();
+      content.mockReturnValueOnce(read.promise);
+      toast.error.mockClear();
+      const { result } = renderHook(() => useRowActions(writer), {
+        wrapper: createQueryWrapper(),
+      });
+      act(() => void result.current.askToggle({ ...row, status: 'draft' }));
+      act(() => leave(result.current));
+      await act(async () => {
+        if (isFailing) read.reject(new Error('offline'));
+        else read.resolve({ keywords: ['guide'], helloOn: false, messages: [] });
+        await read.promise.catch(() => undefined);
+      });
+      expect(result.current.pending).toBeNull();
+      expect(toast.error).not.toHaveBeenCalled();
+    }
+  });
+
   it('reads once however often it is pressed, and never replaces an open confirm', async () => {
     content.mockClear();
     const read = Promise.withResolvers<Awaited<ReturnType<typeof content>>>();
