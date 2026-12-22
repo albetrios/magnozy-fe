@@ -116,29 +116,115 @@ const TAP_KEYS = {
 /** Kinds whose picture shows as a story frame (tall) rather than a photo. */
 const STORY_KINDS = new Set(['story_reply', 'story_mention']);
 
-/** The attachment types drawn as a photo, a video, a voice tile or a file tile. */
-const DRAWN_ATTACHMENT_TYPES = new Set(['image', 'video', 'audio', 'file']);
+/** One file of a message, as magnozy-be lists it. */
+type MessageAttachment = Message['attachments'][number];
+
+/** The attachment types drawn as a picture: a photo or a video (a grid tile when several). */
+const VISUAL_ATTACHMENT_TYPES = new Set(['image', 'video']);
+
+/** The attachment types drawn as a tile in the bubble's paint: a voice message or a file. */
+const FILE_ATTACHMENT_TYPES = new Set(['audio', 'file']);
+
+/** Whether `Attachment` draws this file: a photo, video, voice or file — not a type it does not know. */
+function isDrawnFile(attachment: MessageAttachment): boolean {
+  return (
+    VISUAL_ATTACHMENT_TYPES.has(attachment.type) ||
+    FILE_ATTACHMENT_TYPES.has(attachment.type)
+  );
+}
 
 /**
- * Whether `Attachment` draws anything for this message: a shared post, a story frame, or a
- * photo, video, voice or file — not a type it does not know. The reaction badge sits on the
- * attachment only when one is drawn (lane 12 #4).
+ * Whether `Attachment` draws anything for this message: a shared post, a story frame, or at
+ * least one photo, video, voice or file — not only types it does not know. The reaction badge
+ * sits on the attachment only when one is drawn (lane 12 #4).
  */
 function drawsAttachment(message: Message): boolean {
-  const first = message.attachments[0];
-  if (!first) return false;
+  if (message.attachments.length === 0) return false;
   if (message.kind === 'shared_post' || STORY_KINDS.has(message.kind)) return true;
-  return DRAWN_ATTACHMENT_TYPES.has(first.type);
+  return message.attachments.some(isDrawnFile);
+}
+
+/** A voice message or a file, as a tile in the bubble's paint; nothing for another type. */
+function FileTile({ type, paint }: { type: string; paint: string }) {
+  const { t } = useTranslation(INBOX_NS);
+  const tile = {
+    audio: { icon: <Mic aria-hidden />, label: t(INBOX_KEYS.message.audio) },
+    file: { icon: <FileIcon aria-hidden />, label: t(INBOX_KEYS.message.file) },
+  }[type as 'audio' | 'file'];
+  if (!tile) return null;
+  return (
+    <span
+      className={cn(
+        'flex items-center gap-2 rounded-2xl px-3 py-2 text-[0.8125rem] font-semibold [&_svg]:size-4',
+        paint,
+      )}
+    >
+      {tile.icon}
+      {tile.label}
+    </span>
+  );
+}
+
+/** A key per file: its place and its link (a message's files never reorder). */
+function fileKey(attachment: MessageAttachment, index: number): string {
+  return `${index}:${attachment.url ?? ''}`;
+}
+
+/** Two or more photos and videos: a 2-column grid of square tiles (3 → 2 + 1). */
+function MediaGrid({ visuals }: { visuals: readonly MessageAttachment[] }) {
+  return (
+    <span data-testid={INBOX_TEST_IDS.mediaGrid} className="grid grid-cols-2 gap-1">
+      {visuals.map((attachment, index) => (
+        <MessageMedia
+          key={fileKey(attachment, index)}
+          type={attachment.type}
+          url={attachment.url}
+          shape="tile"
+        />
+      ))}
+    </span>
+  );
+}
+
+/**
+ * Every file of a message with several it can draw (lane 12 #5): two or more photos and videos
+ * as a grid of square tiles, as wide as a single photo, each keeping its own larger view (the
+ * hover preview) and play — one alone draws as the single photo; its voice messages and files
+ * each a tile under them.
+ */
+function AttachmentGroup({
+  drawn,
+  paint,
+}: {
+  drawn: readonly MessageAttachment[];
+  paint: string;
+}) {
+  const visuals = drawn.filter((attachment) =>
+    VISUAL_ATTACHMENT_TYPES.has(attachment.type),
+  );
+  const files = drawn.filter((attachment) => FILE_ATTACHMENT_TYPES.has(attachment.type));
+  const [onlyVisual] = visuals;
+  return (
+    <span data-slot="message-attachments" className="flex w-60 max-w-full flex-col gap-1">
+      {visuals.length > 1 ? <MediaGrid visuals={visuals} /> : null}
+      {visuals.length === 1 && onlyVisual ? (
+        <MessageMedia type={onlyVisual.type} url={onlyVisual.url} shape="photo" />
+      ) : null}
+      {files.map((attachment, index) => (
+        <FileTile key={fileKey(attachment, index)} type={attachment.type} paint={paint} />
+      ))}
+    </span>
+  );
 }
 
 /**
  * What the message carries, drawn as Instagram draws it in a DM: her photo or video, the story
  * she answered or mentioned you in (a tall frame), the post or reel she shared (a card with its
  * caption) — each with a hover preview, videos playing — else a voice or file tile in the
- * bubble's paint.
+ * bubble's paint. Several files draw every one of them (`AttachmentGroup`, lane 12 #5); a story
+ * or a shared post keeps its one frame.
  */
 function Attachment({ message, paint }: { message: Message; paint: string }) {
-  const { t } = useTranslation(INBOX_NS);
   const first = message.attachments[0];
   if (!(first && drawsAttachment(message))) return null;
   if (message.kind === 'shared_post') {
@@ -169,25 +255,14 @@ function Attachment({ message, paint }: { message: Message; paint: string }) {
   if (STORY_KINDS.has(message.kind)) {
     return <MessageMedia type={first.type} url={first.url} shape="story" />;
   }
-  if (first.type === 'image' || first.type === 'video') {
-    return <MessageMedia type={first.type} url={first.url} shape="photo" />;
+  const drawn = message.attachments.filter(isDrawnFile);
+  const [only] = drawn;
+  if (!only) return null;
+  if (drawn.length > 1) return <AttachmentGroup drawn={drawn} paint={paint} />;
+  if (VISUAL_ATTACHMENT_TYPES.has(only.type)) {
+    return <MessageMedia type={only.type} url={only.url} shape="photo" />;
   }
-  const tile = {
-    audio: { icon: <Mic aria-hidden />, label: t(INBOX_KEYS.message.audio) },
-    file: { icon: <FileIcon aria-hidden />, label: t(INBOX_KEYS.message.file) },
-  }[first.type as 'audio' | 'file'];
-  if (!tile) return null;
-  return (
-    <span
-      className={cn(
-        'flex items-center gap-2 rounded-2xl px-3 py-2 text-[0.8125rem] font-semibold [&_svg]:size-4',
-        paint,
-      )}
-    >
-      {tile.icon}
-      {tile.label}
-    </span>
-  );
+  return <FileTile type={only.type} paint={paint} />;
 }
 
 /**

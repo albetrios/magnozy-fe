@@ -1,4 +1,4 @@
-import { fireEvent, screen } from '@testing-library/react';
+import { fireEvent, screen, within } from '@testing-library/react';
 import { describe, expect, it, vi } from 'vitest';
 
 import { renderWithProviders } from '@/tests/utils/renderWithProviders.tsx';
@@ -558,6 +558,102 @@ describe('MessageBubble', () => {
       renderReacted({ is_unsent: true, reaction: { emoji: '❤️' } });
       await screen.findByText('Message removed');
       expect(screen.queryByTestId('inbox-message-reaction')).not.toBeInTheDocument();
+    });
+  });
+
+  describe('every file of a message (lane 12 #5)', () => {
+    const photo = (name: string) => ({
+      type: 'image',
+      url: `https://cdn.example/${name}.jpg`,
+    });
+
+    /** Renders one of her messages carrying `attachments`. */
+    function renderFiles(overrides: Partial<Message>) {
+      renderWithProviders(
+        <MessageBubble
+          handle="@sunny"
+          isWindowOpen
+          message={messageFixture({ kind: 'image', text: null, ...overrides })}
+          isLastSeen={false}
+          onRetry={vi.fn()}
+          retrying={false}
+        />,
+      );
+    }
+
+    it('draws three photos as three tiles of one grid', async () => {
+      renderFiles({ attachments: [photo('one'), photo('two'), photo('three')] });
+      const grid = await screen.findByTestId('inbox-message-media-grid');
+      const tiles = within(grid).getAllByRole('button', { name: 'Photo or video' });
+      expect(tiles).toHaveLength(3);
+      expect(tiles.map((tile) => tile.querySelector('img')?.getAttribute('src'))).toEqual(
+        [
+          'https://cdn.example/one.jpg',
+          'https://cdn.example/two.jpg',
+          'https://cdn.example/three.jpg',
+        ],
+      );
+      expect(tiles[0]).toHaveClass('aspect-square');
+    });
+
+    it('draws one photo as the single photo, as before', async () => {
+      renderFiles({ attachments: [photo('one')] });
+      const thumb = await screen.findByRole('button', { name: 'Photo or video' });
+      expect(thumb).toHaveClass('aspect-4/3');
+      expect(screen.queryByTestId('inbox-message-media-grid')).not.toBeInTheDocument();
+    });
+
+    it('draws a photo and a file as the photo and a file tile', async () => {
+      renderFiles({
+        attachments: [
+          photo('one'),
+          { type: 'file', url: 'https://cdn.example/menu.pdf' },
+        ],
+      });
+      expect(await screen.findByRole('button', { name: 'Photo or video' })).toHaveClass(
+        'aspect-4/3',
+      );
+      expect(screen.getByText('File')).toBeInTheDocument();
+      expect(screen.queryByTestId('inbox-message-media-grid')).not.toBeInTheDocument();
+    });
+
+    it('draws two photos and a voice message as the grid and a voice tile', async () => {
+      renderFiles({
+        attachments: [
+          photo('one'),
+          { type: 'audio', url: 'https://cdn.example/voice.m4a' },
+          photo('two'),
+        ],
+      });
+      const grid = await screen.findByTestId('inbox-message-media-grid');
+      expect(
+        within(grid).getAllByRole('button', { name: 'Photo or video' }),
+      ).toHaveLength(2);
+      expect(screen.getByText('Voice message')).toBeInTheDocument();
+    });
+
+    it('keeps one frame for a story reply carrying two files', async () => {
+      renderFiles({
+        kind: 'story_reply',
+        attachments: [photo('story'), photo('other')],
+      });
+      expect(
+        await screen.findAllByRole('button', { name: 'Photo or video' }),
+      ).toHaveLength(1);
+      expect(screen.queryByTestId('inbox-message-media-grid')).not.toBeInTheDocument();
+    });
+
+    it('hangs her reaction on the grid', async () => {
+      renderFiles({
+        attachments: [photo('one'), photo('two')],
+        reaction: { emoji: '❤️' },
+      });
+      const badge = await screen.findByTestId('inbox-message-reaction');
+      const wrapper = badge.closest('[data-slot="reacted-attachment"]');
+      expect(wrapper).not.toBeNull();
+      expect(
+        wrapper && within(wrapper as HTMLElement).getByTestId('inbox-message-media-grid'),
+      ).toBeInTheDocument();
     });
   });
 });

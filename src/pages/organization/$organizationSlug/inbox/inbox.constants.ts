@@ -187,6 +187,7 @@ export const INBOX_TEST_IDS = {
   pickEmpty: 'inbox-pick-conversation',
   react: 'inbox-message-react',
   reaction: 'inbox-message-reaction',
+  mediaGrid: 'inbox-message-media-grid',
   reactionTheirs: 'inbox-message-reaction-theirs',
   reactionOurs: 'inbox-message-reaction-ours',
   noneEmpty: 'inbox-no-conversations',

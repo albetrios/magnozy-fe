@@ -13,14 +13,21 @@ import { ImageIcon, Play } from '@/shared/icons/index.ts';
 import { INBOX_KEYS, INBOX_NS } from '../../../inbox.constants.ts';
 import { isVideoMedia } from './message-media.util.ts';
 
-/** How a piece of media sits in the chat — the shape Instagram gives it in a DM. */
-export type MessageMediaShape = 'photo' | 'story' | 'post';
+/**
+ * How a piece of media sits in the chat — the shape Instagram gives it in a DM; `tile` is one
+ * square of a message's grid of photos and videos (lane 12 #5).
+ */
+export type MessageMediaShape = 'photo' | 'story' | 'post' | 'tile';
 
-/** The inline size per shape: a phone DM's photo, a story's tall frame, a post card's picture. */
+/**
+ * The inline size per shape: a phone DM's photo, a story's tall frame, a post card's picture, a
+ * grid's square (as wide as its column).
+ */
 const THUMB_CLASS: Record<MessageMediaShape, string> = {
   photo: 'aspect-4/3 w-60 rounded-2xl',
   story: 'aspect-9/16 w-30 rounded-xl',
   post: 'aspect-4/5 w-full',
+  tile: 'aspect-square w-full rounded-xl',
 };
 
 /** The hover preview's size per shape (tall for stories and reels). */

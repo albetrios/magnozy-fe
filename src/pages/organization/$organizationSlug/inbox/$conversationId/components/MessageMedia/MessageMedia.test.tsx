@@ -1,10 +1,15 @@
-import { fireEvent, screen } from '@testing-library/react';
-import { describe, expect, it } from 'vitest';
+import { fireEvent, screen, waitFor } from '@testing-library/react';
+import { describe, expect, it, vi } from 'vitest';
 
 import { renderWithProviders } from '@/tests/utils/renderWithProviders.tsx';
 
 import { isVideoMedia } from './message-media.util.ts';
 import { MessageMedia } from './MessageMedia.tsx';
+
+const canHover = vi.hoisted(() => ({ value: false }));
+vi.mock('@/shared/hooks/useCanHover/index.ts', () => ({
+  useCanHover: () => canHover.value,
+}));
 
 describe('isVideoMedia', () => {
   it("reads Meta's reel and video types as video", () => {
@@ -75,5 +80,38 @@ describe('MessageMedia', () => {
       'src',
       'https://cdn.example/story',
     );
+  });
+
+  describe('a tile of a message grid (lane 12 #5)', () => {
+    it('draws a square as wide as its column', async () => {
+      renderWithProviders(
+        <MessageMedia type="image" url="https://cdn.example/a.jpg" shape="tile" />,
+      );
+      const thumb = await screen.findByRole('button', { name: 'Photo or video' });
+      expect(thumb).toHaveClass('aspect-square', 'w-full', 'rounded-xl');
+    });
+
+    it('keeps its larger view where there is hover', async () => {
+      canHover.value = true;
+      try {
+        renderWithProviders(
+          <MessageMedia type="image" url="https://cdn.example/a.jpg" shape="tile" />,
+        );
+        const thumb = await screen.findByRole('button', { name: 'Photo or video' });
+        fireEvent.pointerEnter(thumb);
+        await waitFor(() =>
+          expect(
+            document.querySelectorAll('img[src="https://cdn.example/a.jpg"]'),
+          ).toHaveLength(2),
+        );
+      } finally {
+        canHover.value = false;
+      }
+    });
+
+    it('keeps a plain square when Meta no longer serves the link', async () => {
+      renderWithProviders(<MessageMedia type="image" url={null} shape="tile" />);
+      expect(await screen.findByText('Photo or video')).toHaveClass('aspect-square');
+    });
   });
 });
