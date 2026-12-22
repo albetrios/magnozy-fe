@@ -15,6 +15,7 @@ import {
   clockMinutes,
   clockOfMinutes,
   localDateOf,
+  viewerTimeZone,
   workingDaysPattern,
 } from './app-time.ts';
 
@@ -28,6 +29,13 @@ describe('organization clock (Asia/Kolkata)', () => {
   it('turns an organization-local date and time into the UTC instant', () => {
     expect(appInstant('2026-10-03', '10:20')).toBe('2026-10-03T04:50:00.000Z');
     expect(appInstant('2026-10-03', '00:15')).toBe('2026-10-02T18:45:00.000Z');
+  });
+
+  it("reads the viewer's zone: the one chosen in Appearance, else this device's (bug 2)", () => {
+    expect(viewerTimeZone('America/New_York')).toBe('America/New_York');
+    expect(viewerTimeZone('auto')).toBe(
+      new Intl.DateTimeFormat().resolvedOptions().timeZone,
+    );
   });
 
   it('turns a time around a clock change into one real instant, as the browser does (bug 2)', () => {

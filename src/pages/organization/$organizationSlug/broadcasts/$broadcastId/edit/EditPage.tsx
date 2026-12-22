@@ -2,7 +2,7 @@ import { useParams, useRouter } from '@tanstack/react-router';
 import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
-import { viewerTimeZone } from '@/lib/i18n/intl-config.ts';
+import { viewerTimeZone } from '@/shared/api/app/app-time.ts';
 import { atHandle } from '@/shared/api/channel-accounts-contracts.ts';
 import { PlaceholderPrecededContext } from '@/shared/components/LazyOverlay/lazy-surface-context.ts';
 import { isNotFound } from '@/shared/errors/HttpError.ts';

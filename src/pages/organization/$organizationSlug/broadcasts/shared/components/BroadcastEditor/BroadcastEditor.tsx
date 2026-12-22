@@ -2,9 +2,8 @@ import { useEffect, useMemo, useState } from 'react';
 import { useForm, useWatch } from 'react-hook-form';
 import { useTranslation } from 'react-i18next';
 
-import { viewerTimeZone } from '@/lib/i18n/intl-config.ts';
 import { cn } from '@/lib/utils.ts';
-import { appToday } from '@/shared/api/app/app-time.ts';
+import { appToday, viewerTimeZone } from '@/shared/api/app/app-time.ts';
 import {
   BottomSheet,
   BottomSheetBody,

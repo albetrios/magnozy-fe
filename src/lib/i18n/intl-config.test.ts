@@ -18,7 +18,6 @@ import {
   regionOf,
   resolvedTextDirection,
   resolvedTimeZone,
-  viewerTimeZone,
 } from './intl-config.ts';
 
 describe('normalizeFormatLocaleTag', () => {
@@ -78,10 +77,6 @@ describe('timezone preference', () => {
     expect(normalizeTimeZonePreference(undefined)).toBe('auto');
     expect(resolvedTimeZone('auto')).toBeUndefined();
     expect(resolvedTimeZone('UTC')).toBe('UTC');
-    expect(viewerTimeZone('America/New_York')).toBe('America/New_York');
-    expect(viewerTimeZone('auto')).toBe(
-      new Intl.DateTimeFormat().resolvedOptions().timeZone,
-    );
   });
 });
 

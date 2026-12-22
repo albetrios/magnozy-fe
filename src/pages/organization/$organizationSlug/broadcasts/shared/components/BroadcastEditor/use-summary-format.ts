@@ -1,4 +1,4 @@
-import { viewerTimeZone } from '@/lib/i18n/intl-config.ts';
+import { viewerTimeZone } from '@/shared/api/app/app-time.ts';
 import { useLocaleFormat } from '@/shared/hooks/useLocaleFormat/index.ts';
 
 import type { SummaryFormat } from './editor-summary.ts';
