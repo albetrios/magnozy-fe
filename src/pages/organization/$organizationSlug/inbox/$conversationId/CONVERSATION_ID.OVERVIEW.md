@@ -18,7 +18,7 @@ Round 3 bug 13) and sees a note in place of the composer.
 | `components/ThreadHeader/`    | Back, avatar, handle, who holds it, View in Audience, Take / Unassign.                                                                                                                                                                                                                                                                                         |
 | `components/MessageLog/`      | `role="log"`, oldest first, older pages on demand (they open above, the place stays); opens at the newest message and follows while there, else stays put and a button counts the new ones (`useLogPlace.ts`, Round 3 bug 11); groups runs from one sender and draws a centred time line after a gap of an hour.                                               |
 | `components/MessageBubble/`   | One message, drawn like the automation builder's phone preview (Instagram bubbles, at most a phone's width): our title once per run, context line, quoted reply, picture or post card, text, sent buttons and quick replies, status + Retry.                                                                                                                   |
-| `components/MessageMedia/`    | One photo, video, story or shared post inline; hovering shows a larger preview beside the chat (reels play muted, the whole caption under it); an expired Meta link shows a plain tile.                                                                                                                                                                        |
+| `components/MessageMedia/`    | One photo, video, story or shared post inline; hovering shows a larger preview beside the chat (reels play muted, the whole caption under it), and on a touch screen a tap on it or on its caption opens the same preview in a sheet (Round 3 bug 14); an expired Meta link shows a plain tile.                                                                |
 | `components/Composer/`        | Reply window line (`components/Composer/reply-window.ts`: the 24-hour or the 7-day ad window the server's `ends_at` closes, named by its `window.kind`, Round 2 #21), textarea (max 140px, D37, wraps long words), Send; Enter sends. The bubble shows at once ("Sending…") and the field clears; a refused send takes the bubble away and puts the text back. |
 
 Data comes from the inbox family's shared folder (its api module and the useInbox hook).
@@ -32,5 +32,5 @@ conversation until that chat's composer opens again (lane 9, #59; drafts are not
 ## Test ids
 
 `inbox-thread`, `inbox-back`, `inbox-view-audience`, `inbox-take`, `inbox-release`,
-`inbox-more`, `inbox-log`, `inbox-load-older`, `inbox-new-messages`, `inbox-composer`, `inbox-composer-room-left`,
+`inbox-more`, `inbox-log`, `inbox-load-older`, `inbox-new-messages`, `inbox-shared-post-caption`, `inbox-media-preview`, `inbox-composer`, `inbox-composer-room-left`,
 `inbox-composer-room-left-live`, `inbox-send`, `inbox-retry`.

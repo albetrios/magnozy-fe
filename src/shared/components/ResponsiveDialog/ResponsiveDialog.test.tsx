@@ -21,13 +21,14 @@ function mockWidth(matches: boolean) {
   } as unknown as MediaQueryList);
 }
 
-function renderDialog() {
+function renderDialog({ layerClassName }: { layerClassName?: string } = {}) {
   render(
     <ResponsiveDialog open onOpenChange={vi.fn()}>
       <ResponsiveDialogContent
         data-testid="frame"
         aria-describedby={undefined}
         closeLabel="Close"
+        layerClassName={layerClassName}
       >
         <ResponsiveDialogTitle>Terms</ResponsiveDialogTitle>
         <ResponsiveDialogBody>Body</ResponsiveDialogBody>
@@ -53,5 +54,15 @@ describe('ResponsiveDialog (launch §3.5)', () => {
     renderDialog();
     expect(screen.getByRole('dialog', { name: 'Terms' })).toBeInTheDocument();
     expect(screen.getByTestId('frame').className).toContain('animate-sheet-slide-vaul');
+  });
+
+  it.each([
+    { frame: 'dialog', wide: true, scrim: 'dialog-overlay' },
+    { frame: 'sheet', wide: false, scrim: 'drawer-overlay' },
+  ])('raises the $frame and its scrim over a layer', ({ wide, scrim }) => {
+    mockWidth(wide);
+    renderDialog({ layerClassName: 'z-[60]' });
+    expect(screen.getByTestId('frame')).toHaveClass('z-[60]');
+    expect(document.querySelector(`[data-slot="${scrim}"]`)).toHaveClass('z-[60]');
   });
 });

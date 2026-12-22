@@ -1,10 +1,15 @@
-import { fireEvent, screen } from '@testing-library/react';
-import { describe, expect, it } from 'vitest';
+import { fireEvent, screen, waitFor, within } from '@testing-library/react';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { renderWithProviders } from '@/tests/utils/renderWithProviders.tsx';
 
 import { isVideoMedia } from './message-media.util.ts';
 import { MessageMedia } from './MessageMedia.tsx';
+
+const touch = vi.hoisted(() => ({ canHover: true }));
+vi.mock('@/shared/hooks/useCanHover/index.ts', () => ({
+  useCanHover: () => touch.canHover,
+}));
 
 describe('isVideoMedia', () => {
   it("reads Meta's reel and video types as video", () => {
@@ -75,5 +80,61 @@ describe('MessageMedia', () => {
       'src',
       'https://cdn.example/story',
     );
+  });
+});
+
+describe('MessageMedia on a touch screen (Round 3 bug 14)', () => {
+  const caption =
+    'Festive sale: flat 30% off on all kurtis till Sunday. Sizes S to XXL, free shipping.';
+
+  beforeEach(() => {
+    touch.canHover = false;
+  });
+  afterEach(() => {
+    touch.canHover = true;
+  });
+
+  it('opens the shared post with its whole caption on a tap, and closes on Escape', async () => {
+    renderWithProviders(
+      <MessageMedia
+        type="share"
+        url="https://cdn.example/a.jpg"
+        shape="post"
+        caption={caption}
+      />,
+    );
+    fireEvent.click(await screen.findByRole('button', { name: 'Photo or video' }));
+    const preview = await screen.findByTestId('inbox-media-preview');
+    // Over the phone's thread layer (z-[55]): below it the sheet opens unseen.
+    expect(preview).toHaveClass('z-[60]');
+    const whole = within(preview).getByText(caption);
+    expect(whole.className).not.toContain('line-clamp');
+    expect(preview.querySelector('img')).toHaveAttribute(
+      'src',
+      'https://cdn.example/a.jpg',
+    );
+    fireEvent.keyDown(preview, { key: 'Escape' });
+    await waitFor(() =>
+      expect(screen.queryByTestId('inbox-media-preview')).not.toBeInTheDocument(),
+    );
+  });
+
+  it('opens from the caption too, also when Meta no longer serves the picture', async () => {
+    renderWithProviders(
+      <MessageMedia type="share" url={null} shape="post" caption={caption} />,
+    );
+    fireEvent.click(await screen.findByTestId('inbox-shared-post-caption'));
+    expect(
+      within(await screen.findByTestId('inbox-media-preview')).getByText(caption),
+    ).toBeInTheDocument();
+  });
+
+  it('plays a reel in the preview, with controls', async () => {
+    renderWithProviders(
+      <MessageMedia type="ig_reel" url="https://cdn.example/reel.mp4" shape="post" />,
+    );
+    fireEvent.click(await screen.findByRole('button', { name: 'Photo or video' }));
+    const preview = await screen.findByTestId('inbox-media-preview');
+    expect(preview.querySelector('video')).toHaveAttribute('controls');
   });
 });

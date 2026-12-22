@@ -117,7 +117,7 @@ const STORY_KINDS = new Set(['story_reply', 'story_mention']);
 /**
  * What the message carries, drawn as Instagram draws it in a DM: her photo or video, the story
  * she answered or mentioned you in (a tall frame), the post or reel she shared (a card with its
- * caption) — each with a hover preview, videos playing — else a voice or file tile in the
+ * caption) — each with a larger preview (`MessageMedia`), videos playing — else a voice or file tile in the
  * bubble's paint.
  */
 function Attachment({ message, paint }: { message: Message; paint: string }) {
@@ -136,16 +136,6 @@ function Attachment({ message, paint }: { message: Message; paint: string }) {
           shape="post"
           caption={first.caption}
         />
-        {first.caption ? (
-          <span className="px-3 py-2">
-            <span
-              dir="auto"
-              className="line-clamp-2 text-[0.8125rem] leading-snug wrap-anywhere"
-            >
-              {first.caption}
-            </span>
-          </span>
-        ) : null}
       </span>
     );
   }

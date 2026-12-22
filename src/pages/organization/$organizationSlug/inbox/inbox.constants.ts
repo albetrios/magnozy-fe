@@ -182,6 +182,8 @@ export const INBOX_TEST_IDS = {
   log: 'inbox-log',
   loadOlder: 'inbox-load-older',
   newMessages: 'inbox-new-messages',
+  mediaPreview: 'inbox-media-preview',
+  sharedPostCaption: 'inbox-shared-post-caption',
   composer: 'inbox-composer',
   roomLeft: 'inbox-composer-room-left',
   roomLeftLive: 'inbox-composer-room-left-live',
