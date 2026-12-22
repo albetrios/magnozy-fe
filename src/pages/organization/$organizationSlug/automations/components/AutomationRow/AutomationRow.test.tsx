@@ -211,6 +211,72 @@ describe('AutomationRow', () => {
     },
   );
 
+  // Partly fixed bugs #20: a next-post or date-range automation still said "any post".
+  it.each([
+    {
+      what: 'the next post, not posted yet',
+      scope: { targetScope: 'next' as const, postId: null },
+      line: /^Comments on your next post ·/,
+    },
+    {
+      what: 'the next post, now posted',
+      scope: { targetScope: 'next' as const, postId: '17890001' },
+      line: /^Comments on your post ·/,
+    },
+    {
+      what: 'a date range',
+      scope: {
+        targetScope: 'between' as const,
+        targetStartsAt: '2026-12-01T12:00:00Z',
+        targetEndsAt: '2026-12-31T12:00:00Z',
+      },
+      line: /^Comments on posts from (1 Dec|Dec 1)–(31 Dec|Dec 31) ·/,
+    },
+    {
+      what: 'a date range without its dates',
+      scope: {
+        targetScope: 'between' as const,
+        targetStartsAt: null,
+        targetEndsAt: null,
+      },
+      line: /^Comments on posts in a date range ·/,
+    },
+    {
+      what: 'a date range with only its start',
+      scope: {
+        targetScope: 'between' as const,
+        targetStartsAt: '2026-12-01T12:00:00Z',
+        targetEndsAt: null,
+      },
+      line: /^Comments on posts in a date range ·/,
+    },
+    {
+      what: 'one post and the ones after it',
+      scope: { targetScope: 'from_post' as const, postId: '17890001' },
+      line: /^Comments on your post ·/,
+    },
+    {
+      what: 'one post',
+      scope: { targetScope: 'specific' as const, postId: '17890001' },
+      line: /^Comments on your post ·/,
+    },
+    {
+      what: 'any post',
+      scope: { targetScope: 'any' as const },
+      line: /^Comments on any post ·/,
+    },
+  ])('says which posts a comment automation answers ($what)', async ({ scope, line }) => {
+    renderWithProviders(
+      <AutomationRow
+        row={{ ...row, ...scope }}
+        index={0}
+        swipe={false}
+        {...handlers()}
+      />,
+    );
+    expect(await screen.findByText(line)).toBeInTheDocument();
+  });
+
   it('keeps the way to start for a row that is not a comment automation', async () => {
     renderWithProviders(
       <AutomationRow

@@ -344,6 +344,9 @@
       "where": "Comments on any post",
       "whereYourPost": "あなたの投稿へのコメント",
       "whereYourReel": "あなたのリールへのコメント",
+      "whereNextPost": "あなたの次の投稿へのコメント",
+      "whereDateRange": "{{start}}〜{{end}}の投稿へのコメント",
+      "whereDates": "期間内の投稿へのコメント",
       "caption": "They comment"
     },
     "mention": {

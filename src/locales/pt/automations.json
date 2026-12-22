@@ -360,6 +360,9 @@
       "where": "Comments on any post",
       "whereYourPost": "Comentários na sua publicação",
       "whereYourReel": "Comentários no seu reel",
+      "whereNextPost": "Comentários na sua próxima publicação",
+      "whereDateRange": "Comentários em publicações de {{start}} a {{end}}",
+      "whereDates": "Comentários em publicações de um período",
       "caption": "They comment"
     },
     "mention": {

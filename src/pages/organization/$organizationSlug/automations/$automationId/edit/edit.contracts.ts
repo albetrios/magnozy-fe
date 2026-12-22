@@ -5,6 +5,7 @@ import { wireSchema } from '@/core/http/wire-schema.ts';
 
 import {
   AUTOMATION_STATUSES,
+  AUTOMATION_TARGET_SCOPES,
   HEALTH_STATUSES,
   TRIGGER_TYPES,
 } from '../../shared/automation-contracts.ts';
@@ -51,21 +52,6 @@ export const INSTAGRAM_ID = /^\d{1,64}$/;
 export const MESSAGE_WAITS = [0, 1, 5, 60, 1380] as const;
 
 /**
- * What a start listens to (magnozy-be `AUTOMATION_TARGET_SCOPES`). The builder offers the first
- * four: any post, the next post, a date range or one specific post. The others — from one post on,
- * every Live, the next Live — are only kept as saved: no choice shows as picked for them (#17).
- */
-const TARGET_SCOPES = [
-  'any',
-  'next',
-  'between',
-  'specific',
-  'from_post',
-  'any_live',
-  'next_live',
-] as const;
-
-/**
  * How often the catch-all ("No other automation answered", `default_reply`) answers one person
  * (magnozy-be `AUTOMATION_DEFAULT_REPLY_MODES`).
  */
@@ -76,8 +62,12 @@ const ALSO_START_FROM = ['story_reply', 'dm'] as const;
 
 /** One "Also start from" way in. */
 export type AlsoStartFrom = (typeof ALSO_START_FROM)[number];
-/** One of the `TARGET_SCOPES` values. */
-export type TargetScope = (typeof TARGET_SCOPES)[number];
+/**
+ * What a start listens to ({@link AUTOMATION_TARGET_SCOPES}). The builder offers any post, the next
+ * post, a date range or one specific post. The others — from one post on, every Live, the next Live
+ * — are only kept as saved: no choice shows as picked for them (#17).
+ */
+export type TargetScope = (typeof AUTOMATION_TARGET_SCOPES)[number];
 
 const linkButton = z.object({ title: z.string(), url: z.string() });
 /** A link button on a text message: its title and URL. */
@@ -136,7 +126,7 @@ export const builderValuesSchema = z.object({
    * edits it: the write sends `once_a_day` for a catch-all without one (D10).
    */
   defaultReplyMode: z.enum(DEFAULT_REPLY_MODES).nullable(),
-  targetScope: z.enum(TARGET_SCOPES),
+  targetScope: z.enum(AUTOMATION_TARGET_SCOPES),
   targetMediaId: z.string(),
   targetStoryId: z.string(),
   targetStartsAt: z.string(),
@@ -194,7 +184,7 @@ export const automationDetailWire = wireSchema<ApiAutomation>()(
     channel_account_id: z.string(),
     keyword_match: z.enum(['contains', 'exact', 'similar', 'any']),
     keywords: z.array(z.string()),
-    target_scope: z.enum(TARGET_SCOPES),
+    target_scope: z.enum(AUTOMATION_TARGET_SCOPES),
     target_instagram_media_id: z.string().nullable(),
     target_instagram_story_id: z.string().nullable(),
     target_starts_at: z.string().nullable(),
