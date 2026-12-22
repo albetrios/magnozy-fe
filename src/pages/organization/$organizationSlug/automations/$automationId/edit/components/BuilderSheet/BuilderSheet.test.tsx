@@ -219,4 +219,43 @@ describe('BuilderSheet', () => {
     fireEvent.change(box, { target: { value: ' 17890001 ' } });
     expect(screen.getByTestId('builder-save')).toBeEnabled();
   });
+
+  it('asks for the starter message’s link and opens its box from Go live (#16)', async () => {
+    const starter = "Here's the link you asked for 🎁 Tap the button below to open it.";
+    renderWithProviders(
+      <BuilderSheet
+        detail={null}
+        initialValues={testValues('comment', {
+          name: 'Guide',
+          keywords: ['guide'],
+          messages: [{ kind: 'text', id: 'm', text: starter, links: [], waitMinutes: 0 }],
+        })}
+        channelAccountId="cha_1"
+        isCopy={false}
+        canWrite
+        onClose={vi.fn()}
+        onSaved={vi.fn()}
+        onDiscardCopy={vi.fn()}
+      />,
+    );
+    expect(await screen.findByTestId('builder-hint')).toHaveTextContent(
+      'Add your link to message 1',
+    );
+    // A draft may be saved without it.
+    expect(screen.getByTestId('builder-save')).toBeEnabled();
+    fireEvent.click(screen.getByTestId('builder-golive'));
+    fireEvent.change(await screen.findByTestId('builder-link-title'), {
+      target: { value: 'Get the guide' },
+    });
+    fireEvent.change(screen.getByTestId('builder-link-url'), {
+      target: { value: 'https://a.com/guide' },
+    });
+    fireEvent.click(screen.getByTestId('builder-link-save'));
+    await waitFor(() =>
+      expect(screen.queryByTestId('builder-link-title')).not.toBeInTheDocument(),
+    );
+    expect(screen.getByTestId('builder-hint')).not.toHaveTextContent('Add your link');
+    fireEvent.click(screen.getByTestId('builder-golive'));
+    expect(await screen.findByTestId('builder-golive-confirm')).toBeInTheDocument();
+  });
 });

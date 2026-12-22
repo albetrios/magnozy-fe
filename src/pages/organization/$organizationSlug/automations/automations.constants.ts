@@ -105,6 +105,8 @@ export const AUTOMATIONS_KEYS = {
       action: 'confirm.notReady.action',
       cancel: 'confirm.notReady.cancel',
       noKeywords: 'confirm.notReady.noKeywords',
+      noLink: 'confirm.notReady.noLink',
+      noLinkHere: 'confirm.notReady.noLinkHere',
     },
     answerMissed: {
       title: 'confirm.answerMissed.title',

@@ -23,6 +23,11 @@ client so the counts stay exact), `GET /app/health/problems?state=open`,
 `GET /app/social/channel-accounts?channel=instagram`. Writes: go-live, pause (keep / cancel),
 delete + Undo (restore, 7s), duplicate, failed-messages retry, and "Answer missed comments".
 
+**Go live / Resume from a row** first reads `GET /app/automations/{id}` (`getAutomationContent`) and
+opens "can't go live yet" instead of the confirm for what magnozy-be would accept: a draft without
+words, and a starter message without the link button it promises (`shared/starter-message.ts`, the
+builder's own rule, #16).
+
 **Answer missed comments** (row ⋯ menu, live `comment` / `ad_comment` automations only —
 `canAnswerMissedComments`): magnozy-be reads the last 1–7 days (7 by default, Instagram's
 messaging window) of comments on the automation's posts again and sends the opening DM to each

@@ -317,8 +317,9 @@ function targetOf(
  * Pure: the writable body of the values. `steps` are the saved ones: versions after the
  * first, the hello's wait and nudge, and any message kind the builder does not edit are
  * written back unchanged. The hello, the public reply and "Hide their comment" are on
- * only for a start that shows them; their words are kept either way. `stored` are the saved automation's values (`null` for a draft not saved
- * yet), for the post a "next post" target already holds.
+ * only for a start that shows them; their words are kept either way. `stored` are the saved
+ * automation's values (`null` for a draft not saved yet), for the post a "next post" target
+ * already holds.
  */
 export function toWriteBody(
   values: BuilderValues,

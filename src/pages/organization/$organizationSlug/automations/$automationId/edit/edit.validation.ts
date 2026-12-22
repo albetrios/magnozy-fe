@@ -1,6 +1,7 @@
 import { utf8ByteLength } from '@/lib/utf8-byte-length.ts';
 
 import { isUntestedTrigger } from '../../shared/start-catalog.ts';
+import { missingStarterLink } from '../../shared/starter-message.ts';
 import { COMMENT_TRIGGERS, TRIGGER_META } from '../../shared/trigger-catalog.ts';
 import {
   BUILDER_LIMITS as LIMITS,
@@ -112,6 +113,25 @@ function triggerIssues(values: BuilderValues): BuilderIssue[] {
   return issues;
 }
 
+/**
+ * Pure: the starter message left without the link button it promises (#16), as an issue — or, on
+ * a comment start with the hello off, where no link fits, the one that says how to get out.
+ */
+function starterIssues(values: BuilderValues): BuilderIssue[] {
+  const missing = missingStarterLink({
+    triggerType: values.triggerType,
+    helloOn: values.helloOn,
+    messages: values.messages.map((message) =>
+      message.kind === 'text'
+        ? { text: message.text, hasLink: message.links.length > 0 }
+        : { text: null, hasLink: false },
+    ),
+  });
+  if (!missing) return [];
+  const key = missing.canAddLink ? 'starterLink' : 'starterWords';
+  return [{ key, params: { n: missing.n }, step: 'messages' }];
+}
+
 function messageIssues(values: BuilderValues): BuilderIssue[] {
   const issues: BuilderIssue[] = [];
   const first = values.messages[0];
@@ -137,6 +157,7 @@ function messageIssues(values: BuilderValues): BuilderIssue[] {
     const bad = message.links.map(linkIssue).find((issue) => issue !== null);
     if (bad) issues.push({ key: bad, step: 'messages' });
   });
+  issues.push(...starterIssues(values));
   const isComment = COMMENT_TRIGGERS.includes(values.triggerType);
   const plain =
     values.messages.length === 1 &&

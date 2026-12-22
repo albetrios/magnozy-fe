@@ -11,13 +11,22 @@ import {
   useRowActions,
 } from './useRowActions.ts';
 
-const keywords = vi.hoisted(() => vi.fn());
+/** What the detail read answers: the words, the hello and the messages. */
+const content = vi.hoisted(() =>
+  vi.fn(() =>
+    Promise.resolve({
+      keywords: ['guide'],
+      helloOn: false,
+      messages: [{ text: 'Hi' as string | null, hasLink: false }],
+    }),
+  ),
+);
 const goLiveCall = vi.hoisted(() => vi.fn());
 const openBackfill = vi.hoisted(() => vi.fn());
 const startBackfill = vi.hoisted(() => vi.fn());
 vi.mock('../../shared/automation-api.ts', async (importOriginal) => ({
   ...(await importOriginal<object>()),
-  getAutomationKeywords: keywords,
+  getAutomationContent: content,
   goLiveAutomation: goLiveCall,
   getOpenAutomationBackfill: openBackfill,
   startAutomationBackfill: startBackfill,
@@ -102,7 +111,7 @@ describe('useRowActions', () => {
   });
 
   it("says a keyword-less draft can't go live yet", async () => {
-    keywords.mockResolvedValueOnce([]);
+    content.mockResolvedValueOnce({ keywords: [], helloOn: false, messages: [] });
     const { result } = renderHook(
       () =>
         useRowActions({
@@ -269,5 +278,57 @@ describe('useRowActions › Answer missed comments', () => {
     expect(result.current.pending).toBeNull();
     expect(toast.info).not.toHaveBeenCalled();
     expect(openBackfill).not.toHaveBeenCalled();
+  });
+});
+
+describe('useRowActions › the starter message without its link (#16)', () => {
+  const starter = {
+    text: "Here's the link you asked for 🎁 Tap the button below to open it.",
+    hasLink: false,
+  };
+  const askToggle = async (over: Partial<AutomationRow>) => {
+    const { result } = renderHook(() => useRowActions(writer), {
+      wrapper: createQueryWrapper(),
+    });
+    await act(() => result.current.askToggle({ ...row, health: null, ...over }));
+    return result.current.pending;
+  };
+
+  it.each(['draft', 'paused'] as const)(
+    "says a %s one can't go live yet, and why",
+    async (status) => {
+      content.mockResolvedValueOnce({
+        keywords: ['guide'],
+        helloOn: true,
+        messages: [starter],
+      });
+      expect(await askToggle({ status })).toMatchObject({
+        kind: 'notReady',
+        problems: [{ field: 'steps.messages.0', message: 'Add your link to message 1' }],
+      });
+    },
+  );
+
+  it('names the way out where a comment reply can hold no link', async () => {
+    content.mockResolvedValueOnce({
+      keywords: ['guide'],
+      helloOn: false,
+      messages: [starter],
+    });
+    const pending = await askToggle({ status: 'draft' });
+    expect(pending).toMatchObject({
+      problems: [{ message: expect.stringContaining('Change its words') as string }],
+    });
+  });
+
+  it('asks as usual with the link, or when the read fails', async () => {
+    content.mockResolvedValueOnce({
+      keywords: ['guide'],
+      helloOn: true,
+      messages: [{ ...starter, hasLink: true }],
+    });
+    expect((await askToggle({ status: 'draft' }))?.kind).toBe('goLive');
+    content.mockRejectedValueOnce(new Error('offline'));
+    expect((await askToggle({ status: 'paused' }))?.kind).toBe('resume');
   });
 });

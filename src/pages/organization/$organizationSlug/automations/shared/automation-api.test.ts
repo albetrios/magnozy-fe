@@ -6,6 +6,7 @@ vi.mock('@/core/http/fetch-client.ts', () => ({ apiClient: { get, post } }));
 import { HttpError } from '@/shared/errors/HttpError.ts';
 
 import {
+  getAutomationContent,
   getOnboardingChecklist,
   getOpenAutomationBackfill,
   listAutomationSuggestions,
@@ -41,6 +42,48 @@ describe('listAutomationSuggestions', () => {
       ],
     });
     await expect(listAutomationSuggestions('cha_1')).resolves.toEqual(['comment']);
+  });
+});
+
+describe('getAutomationContent', () => {
+  beforeEach(() => get.mockReset());
+
+  it('reads the words, the hello and each message with whether it has a link', async () => {
+    get.mockResolvedValue({
+      data: {
+        keywords: ['guide'],
+        steps: {
+          hello: { on: true, versions: [] },
+          messages: [
+            {
+              kind: 'text',
+              text: 'Hi',
+              buttons: [{ title: 'Go', url: 'https://a.com' }],
+            },
+            { kind: 'text', text: 'Bye' },
+            { kind: 'quick_replies', text: 'Pick one', replies: ['A'] },
+          ],
+        },
+      },
+    });
+    await expect(getAutomationContent('aut_1')).resolves.toEqual({
+      keywords: ['guide'],
+      helloOn: true,
+      messages: [
+        { text: 'Hi', hasLink: true },
+        { text: 'Bye', hasLink: false },
+        { text: null, hasLink: false },
+      ],
+    });
+  });
+
+  it('still reads the words when the steps have a shape it does not know', async () => {
+    get.mockResolvedValue({ data: { keywords: [], steps: { messages: 'none' } } });
+    await expect(getAutomationContent('aut_1')).resolves.toEqual({
+      keywords: [],
+      helloOn: false,
+      messages: [],
+    });
   });
 });
 

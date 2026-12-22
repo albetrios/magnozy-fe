@@ -95,6 +95,8 @@
     "message": "Write a DM message",
     "messageLong": "Message {{n}} is too long — shorten it",
     "messageButtons": "Message {{n}} can be up to 640 characters when it has buttons",
+    "starterLink": "Add your link to message {{n}}",
+    "starterWords": "Message {{n}} promises a button. Change its words, or turn on Say hello first and add your link.",
     "commentPlain": "Comment replies can only send one plain message unless Say hello is on.",
     "hello": "Write the hello message",
     "helloButtons": "The hello needs a button that sends your next step",

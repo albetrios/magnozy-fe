@@ -166,4 +166,38 @@ describe('goLiveIssues', () => {
     expect(story({ targetScope: 'specific', targetStoryId: '17890002' })).toEqual([]);
     expect(story({ targetScope: 'any', targetStoryId: 'abc' })).toEqual([]);
   });
+
+  describe('the starter message needs its link button (#16)', () => {
+    const starter = (
+      over: Partial<BuilderValues> = {},
+      links: { title: string; url: string }[] = [],
+      text = "Here's the link you asked for 🎁 Tap the button below to open it.",
+    ) =>
+      goLiveIssues(
+        values({
+          messages: [{ kind: 'text', id: 'm', text, links, waitMinutes: 0 }],
+          ...over,
+        }),
+        NOW,
+      );
+
+    it('refuses it without one, and passes it with one', () => {
+      expect(starter()).toEqual([
+        { key: 'starterLink', params: { n: 1 }, step: 'messages' },
+      ]);
+      expect(starter({}, [{ title: 'Get it', url: 'https://a.com' }])).toEqual([]);
+    });
+
+    it('still refuses it with only the first half rewritten, not the owner’s own words', () => {
+      const half = starter({}, [], 'Your guide! Tap the button below to open it.');
+      expect(half[0]?.key).toBe('starterLink');
+      expect(starter({}, [], 'Here is your guide: https://a.com')).toEqual([]);
+    });
+
+    it('offers the way out where a comment reply can hold no link', () => {
+      expect(starter({ helloOn: false })).toEqual([
+        { key: 'starterWords', params: { n: 1 }, step: 'messages' },
+      ]);
+    });
+  });
 });

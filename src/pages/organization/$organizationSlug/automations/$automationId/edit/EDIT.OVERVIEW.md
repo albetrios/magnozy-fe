@@ -15,6 +15,9 @@ over the list (full screen below 768px) with the header, the jump rail of the tr
   already found), a story for one story, dates for a date range. The rest stays in the form (#17).
 - `edit.validation.ts` — go-live problems (incl. the 4 date-window rules), the https link rule (D36) and
   the post / story ID rule: 1–64 digits (#20). `blocksSave` names the problems that switch Save off too.
+  A starter message that still says "Tap the button below…" needs a link button (`starterLink`, #16;
+  `../../shared/starter-message.ts` knows the sentence in every language): Go live opens its link box.
+  Where a comment reply can hold no link (hello off) it says to change the words or turn the hello on.
 - `edit.rail.ts` — `railSteps(trigger)`, the per-trigger step list (D38).
 - `edit.api.ts` — get / create (first Save) / update (`expected_updated_at`); the parts the
   account's plan leaves off (`listPlanLockedFeatures`, the channel account's capabilities read).

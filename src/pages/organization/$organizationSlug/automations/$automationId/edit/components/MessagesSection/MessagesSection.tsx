@@ -22,12 +22,25 @@ interface LinkTarget {
   link: number | null;
 }
 
+/** Props for "Send your messages": the hover hand-off and a link asked for from outside. */
+export interface MessagesSectionProps {
+  onHover?: SectionHover;
+  /** The message (from 0) go-live asks a link for: its "Add link button" box opens (#16). */
+  linkAsk?: number | null;
+  /** The asked-for box closed, saved or not. */
+  onLinkAskDone?: () => void;
+}
+
 /**
  * "Send your messages": up to 10 messages in order — text with link buttons (https only,
  * D36), a wait before each, move / remove. Messages the builder cannot edit yet (pictures,
  * cards…) are kept as they are and shown as a note.
  */
-export function MessagesSection({ onHover }: { onHover?: SectionHover }) {
+export function MessagesSection({
+  onHover,
+  linkAsk = null,
+  onLinkAskDone,
+}: MessagesSectionProps) {
   const { t } = useTranslation(BUILDER_NS);
   const { control, setValue } = useFormContext<BuilderValues>();
   const { fields, append, remove, move, update } = useFieldArray({
@@ -35,7 +48,14 @@ export function MessagesSection({ onHover }: { onHover?: SectionHover }) {
     name: 'messages',
     keyName: 'key',
   });
-  const [target, setTarget] = useState<LinkTarget | null>(null);
+  const [picked, setTarget] = useState<LinkTarget | null>(null);
+  const asked: LinkTarget | null =
+    linkAsk === null ? null : { message: linkAsk, link: null };
+  const target = picked ?? asked;
+  const closeLink = () => {
+    setTarget(null);
+    onLinkAskDone?.();
+  };
 
   const targetMessage = target ? fields[target.message] : undefined;
   const editing =
@@ -50,7 +70,7 @@ export function MessagesSection({ onHover }: { onHover?: SectionHover }) {
         ? [...targetMessage.links, link]
         : targetMessage.links.map((item, at) => (at === target.link ? link : item));
     update(target.message, { ...targetMessage, links });
-    setTarget(null);
+    closeLink();
   };
 
   return (
@@ -112,7 +132,7 @@ export function MessagesSection({ onHover }: { onHover?: SectionHover }) {
           key={`${target.message}-${target.link ?? 'new'}`}
           open
           initial={editing}
-          onOpenChange={(open) => (open ? undefined : setTarget(null))}
+          onOpenChange={(open) => (open ? undefined : closeLink())}
           onSave={saveLink}
         />
       ) : null}

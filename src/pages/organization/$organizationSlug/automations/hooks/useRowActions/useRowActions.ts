@@ -11,7 +11,7 @@ import {
 } from '../../automations.constants.ts';
 import { canAnswerMissedComments, toggleActionOf } from '../../automations.model.ts';
 import {
-  getAutomationKeywords,
+  getAutomationContent,
   getOpenAutomationBackfill,
   startAutomationBackfill,
 } from '../../shared/automation-api.ts';
@@ -21,6 +21,7 @@ import {
   type ReadinessProblem,
 } from '../../shared/automation-errors.ts';
 import { useAutomationStatusActions } from '../../shared/hooks/useAutomationStatusActions/index.ts';
+import { missingStarterLink } from '../../shared/starter-message.ts';
 import { TRIGGER_META } from '../../shared/trigger-catalog.ts';
 
 /** The confirm a row action is waiting on. */
@@ -90,24 +91,35 @@ export function useRowActions({ isFirstLive, openRow, ...access }: RowActionsOpt
   const nextPending = useRef<PendingAction | null>(null);
   const denied = () => notify.info(t(KEYS.toast.viewer));
 
+  /**
+   * What magnozy-be would let go live but the screen refuses first, by name ("can't go live yet",
+   * automations.md › Go live (Draft)): a draft without words, and a starter message without the
+   * link button it promises (#16). A failed read finds nothing: go-live itself still answers.
+   */
+  const missingPartsOf = async (row: Row): Promise<ReadinessProblem[]> => {
+    const content = await getAutomationContent(row.id).catch(() => null);
+    if (!content) return [];
+    const copy = KEYS.confirm.notReady;
+    const problems: ReadinessProblem[] = [];
+    if (needsKeywordCheck(row) && content.keywords.length === 0) {
+      problems.push({ field: 'keywords', message: t(copy.noKeywords) });
+    }
+    const link = missingStarterLink({ triggerType: row.triggerType, ...content });
+    if (link) {
+      problems.push({
+        field: `steps.messages.${link.n - 1}`,
+        message: t(link.canAddLink ? copy.noLink : copy.noLinkHere, { n: link.n }),
+      });
+    }
+    return problems;
+  };
+
   const askToggle = async (row: Row) => {
     if (!allowWrite(access.canWrite, denied)) return;
     setKeepFollowUps(true);
     const kind = toggleActionOf(row);
-    // magnozy-be accepts a keyword-less draft's go-live; the screen refuses it first and
-    // names what is missing ("can't go live yet", automations.md › Go live (Draft)).
-    if (kind === 'goLive' && needsKeywordCheck(row)) {
-      const words = await getAutomationKeywords(row.id).catch(() => null);
-      if (words?.length === 0) {
-        setPending({
-          kind: 'notReady',
-          row,
-          problems: [{ field: 'keywords', message: t(KEYS.confirm.notReady.noKeywords) }],
-        });
-        return;
-      }
-    }
-    setPending({ kind, row });
+    const problems = kind === 'pause' ? [] : await missingPartsOf(row);
+    setPending(problems.length > 0 ? { kind: 'notReady', row, problems } : { kind, row });
   };
 
   const askDelete = (row: Row) => {

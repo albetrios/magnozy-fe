@@ -43,6 +43,10 @@ const ISSUE_FIELD: Partial<Record<string, FieldPath<BuilderValues>>> = {
 /** Pure: the field the first problem is about, or `undefined` when it is a section's. */
 const issueFieldOf = (issue: BuilderIssue | undefined) => issue && ISSUE_FIELD[issue.key];
 
+/** Pure: the message (from 0) the first problem asks a link for, else `null` (#16). */
+const linkAskOf = (issue: BuilderIssue | undefined) =>
+  issue?.key === 'starterLink' ? (issue.params?.n ?? 1) - 1 : null;
+
 /**
  * The builder opens with focus on the sheet itself: the prototype shows the name as a plain
  * heading (edit on click), never a ringed field, and its preview/timeline as they load.
@@ -92,6 +96,8 @@ export function BuilderSheet(props: BuilderSheetProps) {
   const [copyAsk, setCopyAsk] = useState(false);
   // The footer hint turns red only after a save or go-live was tried (prototype).
   const [tried, setTried] = useState(false);
+  // The message (from 0) whose missing link Go live asked for: its link box is open (#16).
+  const [linkAsk, setLinkAsk] = useState<number | null>(null);
   // "Has the window ended" is judged against when the sheet opened; magnozy-be checks again on go-live.
   const [openedAt] = useState(Date.now);
 
@@ -150,6 +156,7 @@ export function BuilderSheet(props: BuilderSheetProps) {
       const field = issueFieldOf(first);
       if (field) form.setFocus(field);
       else view.jump(step);
+      setLinkAsk(linkAskOf(first));
     },
     onCreated: (saved) => props.onSaved(saved, true),
     onDone: props.onClose,
@@ -245,6 +252,8 @@ export function BuilderSheet(props: BuilderSheetProps) {
                   handle={props.handle}
                   now={openedAt}
                   refLink={detail && { name: detail.values.refCode, url: detail.linkUrl }}
+                  linkAsk={linkAsk}
+                  onLinkAskDone={() => setLinkAsk(null)}
                   onHover={view.hoverStep}
                 />
               </fieldset>

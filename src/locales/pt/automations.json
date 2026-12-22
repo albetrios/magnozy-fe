@@ -130,7 +130,9 @@
       "body": "{{reason}}. Open it in the editor to finish it, then go live.",
       "action": "Open in editor",
       "cancel": "Not now",
-      "noKeywords": "It has no words to listen for yet"
+      "noKeywords": "It has no words to listen for yet",
+      "noLink": "Add your link to message {{n}}",
+      "noLinkHere": "Message {{n}} promises a button. Change its words, or turn on Say hello first and add your link."
     },
     "answerMissed": {
       "title": "Answer missed comments on “{{name}}”?",
