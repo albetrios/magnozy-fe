@@ -57,12 +57,12 @@ Every new string is an i18n key in all eleven locales. 375px and 1440px: the err
 
 ## 9. The route — ordered ledger
 
-| #   | Work item                                                     | Kind      | Depends on       | Skill/driver                 | Acceptance   | Assignee | Status  |
-| --- | ------------------------------------------------------------- | --------- | ---------------- | ---------------------------- | ------------ | -------- | ------- |
-| 1   | #17 — the builder saves only the target its scope uses        | behaviour | BR1 (C1)         | fe-http-forms-errors         | BRIEF AC 1   | Claude   | planned |
-| 2   | #20 — a pasted post or story ID is cleaned and checked        | behaviour | 1 (same mapping) | fe-http-forms-errors         | BRIEF AC 2   | Claude   | planned |
-| 3   | #37 — Change leaves no hidden comment option on               | behaviour | 1, 2             | fe-http-forms-errors         | BRIEF AC 3   | Claude   | planned |
-| 4   | #16 — the starter message needs its link button               | behaviour | 3                | fe-http-forms-errors         | BRIEF AC 4   | Claude   | planned |
-| 5   | #18 — commas separate trigger words                           | behaviour | —                | fe-kickoff-iteration         | BRIEF AC 5   | Claude   | planned |
-| 6   | #19 — the words' help line is true                            | copy      | 5                | fe-i18n-constants            | BRIEF AC 6   | Claude   | planned |
-| 7   | Acceptance: `plans/acceptance.md`, the test report, the close | verify    | 1–6              | fe-kickoff-iteration › Close | BRIEF AC 1–6 | Claude   | planned |
+| #   | Work item                                                     | Kind      | Depends on       | Skill/driver                 | Acceptance   | Assignee | Status      |
+| --- | ------------------------------------------------------------- | --------- | ---------------- | ---------------------------- | ------------ | -------- | ----------- |
+| 1   | #17 — the builder saves only the target its scope uses        | behaviour | BR1 (C1)         | fe-http-forms-errors         | BRIEF AC 1   | Claude   | done        |
+| 2   | #20 — a pasted post or story ID is cleaned and checked        | behaviour | 1 (same mapping) | fe-http-forms-errors         | BRIEF AC 2   | Claude   | done        |
+| 3   | #37 — Change leaves no hidden comment option on               | behaviour | 1, 2             | fe-http-forms-errors         | BRIEF AC 3   | Claude   | done        |
+| 4   | #16 — the starter message needs its link button               | behaviour | 3                | fe-http-forms-errors         | BRIEF AC 4   | Claude   | done        |
+| 5   | #18 — commas separate trigger words                           | behaviour | —                | fe-kickoff-iteration         | BRIEF AC 5   | Claude   | done        |
+| 6   | #19 — the words' help line is true                            | copy      | 5                | fe-i18n-constants            | BRIEF AC 6   | Claude   | done        |
+| 7   | Acceptance: `plans/acceptance.md`, the test report, the close | verify    | 1–6              | fe-kickoff-iteration › Close | BRIEF AC 1–6 | Claude   | in progress |
