@@ -1,5 +1,5 @@
-import { useRef, useState } from 'react';
-import { FormProvider, useForm, useWatch } from 'react-hook-form';
+import { useLayoutEffect, useRef, useState } from 'react';
+import { type FieldPath, FormProvider, useForm, useWatch } from 'react-hook-form';
 import { useTranslation } from 'react-i18next';
 
 import { cn } from '@/lib/utils.ts';
@@ -84,15 +84,41 @@ export function BuilderSheet(props: BuilderSheetProps) {
   // "Has the window ended" is judged against when the sheet opened; magnozy-be checks again on go-live.
   const [openedAt] = useState(Date.now);
 
+  const guard = useUnsavedChangesGuard({ when: dirty && canWrite });
+  // Whether an exit asked during the save waits on the guard's prompt (× while "Saving…"): read
+  // when the save lands, after the render that asked.
+  const exitWaitingRef = useRef(false);
+  useLayoutEffect(() => {
+    exitWaitingRef.current = guard.isBlocked;
+  }, [guard.isBlocked]);
+  /** The field go-live's quiet save refused, focused once its confirm has closed. */
+  const refusedFieldRef = useRef<FieldPath<BuilderValues> | null>(null);
+
   const { save, saving } = useBuilderSave({
     detail,
     channelAccountId: props.channelAccountId,
     onSaved: (saved, created, quiet) => {
       resetFormInPlace(form, saved.values);
-      if (!quiet) props.onSaved(saved, created);
+      // A waiting exit wins: the guard lets it go once the clean form renders, and moving to
+      // the saved draft now would put the person who closed back in the builder (D11, #38).
+      if (!(quiet || exitWaitingRef.current)) props.onSaved(saved, created);
+    },
+    setFieldError: form.setError,
+    focusField: (name) => form.setFocus(name),
+    // Go-live's confirm traps focus and hands it back to Go live as it closes: the field its
+    // quiet save refused takes focus after that (`takeFieldFocus`).
+    focusFieldAfterConfirm: (name) => {
+      refusedFieldRef.current = name;
     },
   });
-  const guard = useUnsavedChangesGuard({ when: dirty && canWrite });
+  /** As go-live's confirm closes: focus the field its quiet save refused, if any. */
+  const takeFieldFocus = () => {
+    const name = refusedFieldRef.current;
+    if (name === null) return false;
+    refusedFieldRef.current = null;
+    form.setFocus(name);
+    return true;
+  };
 
   const steps = railSteps(values.triggerType);
   const view = useBuilderView(bodyRef, values.triggerType);
@@ -219,6 +245,7 @@ export function BuilderSheet(props: BuilderSheetProps) {
         onConfirm={goLive.confirm}
         celebrating={goLive.celebrating}
         onCelebrated={goLive.finish}
+        takeFocusOnClose={takeFieldFocus}
       />
       <PauseConfirm
         open={goLive.pausing}

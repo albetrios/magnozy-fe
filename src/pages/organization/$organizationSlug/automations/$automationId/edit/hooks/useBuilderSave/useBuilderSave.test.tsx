@@ -13,7 +13,9 @@ import {
   conflictKindOf,
   gotNoAnswer,
   holdsUnansweredSave,
+  isStillInFlight,
   savedToastKey,
+  showFieldErrors,
   useBuilderSave,
 } from './useBuilderSave.ts';
 
@@ -27,7 +29,10 @@ vi.mock('../../edit.api.ts', async (importOriginal) => ({
   ...api,
 }));
 vi.mock('@/shared/notify/index.ts', () => ({ notify }));
-vi.mock('@/shared/errors/errorHandler.ts', () => ({ notifyError }));
+vi.mock('@/shared/errors/errorHandler.ts', async (importOriginal) => ({
+  ...(await importOriginal<object>()),
+  notifyError,
+}));
 
 const ME = 'usr_nora';
 const SOMEONE_ELSE = 'usr_omar';
@@ -75,6 +80,25 @@ const noAnswer = () =>
   new HttpError('Network error', 0, '/app/automations/aut', 'PATCH', undefined);
 const refused = (reason: string) =>
   new HttpError('Conflict', 409, '/app/automations/aut', 'PATCH', { error: { reason } });
+/** magnozy-be's answer while a request with the same idempotency key still runs. */
+const stillInFlight = () =>
+  new HttpError('Conflict', 409, '/app/automations', 'POST', {
+    error: {
+      type: 'request_error',
+      code: 'conflict_in_flight',
+      detail: 'A request with this idempotency key is still in flight',
+    },
+  });
+const LINK_NAME_RULE = 'Use 1 to 64 letters, digits, "_", "=" or "-".';
+/** magnozy-be's `400` validation answer naming `fields` (wire names). */
+const invalid = (...fields: string[]) =>
+  new HttpError('Bad Request', 400, '/app/automations/aut', 'PATCH', {
+    error: {
+      type: 'validation_error',
+      detail: 'Invalid values for fields in request',
+      errors: fields.map((field) => ({ field, message: LINK_NAME_RULE })),
+    },
+  });
 
 /** Renders the hook for `detail` with a fresh query cache. */
 function renderSave(detail: AutomationDetail) {
@@ -82,7 +106,14 @@ function renderSave(detail: AutomationDetail) {
   const onSaved = vi.fn();
   const view = renderHook(
     (props: { detail: AutomationDetail }) =>
-      useBuilderSave({ detail: props.detail, channelAccountId: 'cha_1', onSaved }),
+      useBuilderSave({
+        detail: props.detail,
+        channelAccountId: 'cha_1',
+        onSaved,
+        setFieldError: vi.fn(),
+        focusField: vi.fn(),
+        focusFieldAfterConfirm: vi.fn(),
+      }),
     {
       initialProps: { detail },
       wrapper: ({ children }: { children: ReactNode }) => (
@@ -110,6 +141,13 @@ describe('useBuilderSave helpers', () => {
     expect(gotNoAnswer(new HttpError('Server error', 500, '/x', 'PATCH'))).toBe(false);
     expect(gotNoAnswer(refused('record_changed'))).toBe(false);
     expect(gotNoAnswer(new TypeError('Failed to fetch'))).toBe(false);
+  });
+
+  it('tells a request the server still runs under its key from other conflicts', () => {
+    expect(isStillInFlight(stillInFlight())).toBe(true);
+    expect(isStillInFlight(refused('record_changed'))).toBe(false);
+    expect(isStillInFlight(noAnswer())).toBe(false);
+    expect(isStillInFlight(new Error('x'))).toBe(false);
   });
 
   it('takes a fresh version for an unanswered save only when it holds what the save sent', () => {
@@ -290,5 +328,219 @@ describe('useBuilderSave on a 409 record_changed (#15)', () => {
     expect(notifyError).toHaveBeenCalledWith(error);
     expect(api.getAutomation).not.toHaveBeenCalled();
     expect(notify.error).not.toHaveBeenCalled();
+  });
+});
+
+/** Renders the hook on `detail` (`null`: a fresh draft the page has not opened yet). */
+function renderBuilderSave(detail: AutomationDetail | null) {
+  const onSaved = vi.fn();
+  const setFieldError = vi.fn();
+  const focusField = vi.fn();
+  const focusFieldAfterConfirm = vi.fn();
+  const queryClient = new QueryClient();
+  const view = renderHook(
+    () =>
+      useBuilderSave({
+        detail,
+        channelAccountId: 'cha_1',
+        onSaved,
+        setFieldError,
+        focusField,
+        focusFieldAfterConfirm,
+      }),
+    {
+      wrapper: ({ children }: { children: ReactNode }) => (
+        <QueryClientProvider client={queryClient}>{children}</QueryClientProvider>
+      ),
+    },
+  );
+  return { ...view, onSaved, setFieldError, focusField, focusFieldAfterConfirm };
+}
+
+describe('useBuilderSave on a fresh draft (#38)', () => {
+  beforeEach(() => {
+    vi.resetAllMocks();
+  });
+
+  it('creates it once; every later Save updates that draft, never a second create', async () => {
+    const created = automation('aut_new', 'v1', ME);
+    const updated = automation('aut_new', 'v2', ME);
+    api.createAutomation.mockResolvedValueOnce(created);
+    api.updateAutomation.mockResolvedValueOnce(updated).mockResolvedValueOnce(updated);
+    const { result, onSaved } = renderBuilderSave(null);
+
+    await act(() => result.current.save(created.values));
+    await act(() => result.current.save({ ...created.values, name: 'Price list 2' }));
+    await act(() => result.current.save({ ...created.values, name: 'Price list 3' }));
+
+    expect(api.createAutomation).toHaveBeenCalledTimes(1);
+    expect(api.updateAutomation.mock.calls.map((call: unknown[]) => call[0])).toEqual([
+      'aut_new',
+      'aut_new',
+    ]);
+    expect(sentVersions()).toEqual(['v1', 'v2']);
+    // Each still comes from the fresh draft the page has not opened: each moves to its id.
+    expect(onSaved.mock.calls.map((call: unknown[]) => call[1])).toEqual([
+      true,
+      true,
+      true,
+    ]);
+  });
+
+  it('sends a create that got no answer again as it was, then updates it to the edits', async () => {
+    const created = automation('aut_new', 'v1', ME);
+    const updated = automation('aut_new', 'v2', ME);
+    api.createAutomation.mockRejectedValueOnce(noAnswer()).mockResolvedValueOnce(created);
+    api.updateAutomation.mockResolvedValueOnce(updated);
+    const { result, onSaved } = renderBuilderSave(null);
+
+    await act(() => result.current.save(created.values));
+    await act(() => result.current.save({ ...created.values, name: 'Price list 2' }));
+
+    const [first, replay] = api.createAutomation.mock.calls;
+    expect(replay?.[1]).toEqual(first?.[1]);
+    expect(replay?.[2]).toBe(first?.[2]);
+    expect(api.updateAutomation).toHaveBeenCalledTimes(1);
+    expect(api.updateAutomation.mock.calls[0]?.[0]).toBe('aut_new');
+    expect(api.updateAutomation.mock.calls[0]?.[1]).toMatchObject({
+      name: 'Price list 2',
+    });
+    expect(sentVersions()).toEqual(['v1']);
+    expect(onSaved).toHaveBeenCalledWith(updated, true, false);
+  });
+
+  it('keeps the lost create while the server still runs it, and sends that body again', async () => {
+    const created = automation('aut_new', 'v1', ME);
+    const updated = automation('aut_new', 'v2', ME);
+    api.createAutomation
+      .mockRejectedValueOnce(noAnswer())
+      .mockRejectedValueOnce(stillInFlight())
+      .mockResolvedValueOnce(created);
+    api.updateAutomation.mockResolvedValueOnce(updated);
+    const { result } = renderBuilderSave(null);
+
+    await act(() => result.current.save(created.values));
+    await act(() => result.current.save({ ...created.values, name: 'Price list 2' }));
+    await act(() => result.current.save({ ...created.values, name: 'Price list 3' }));
+
+    const [first, inFlight, replay] = api.createAutomation.mock.calls;
+    expect(inFlight?.[1]).toEqual(first?.[1]);
+    expect(replay?.[1]).toEqual(first?.[1]);
+    expect(replay?.[2]).toBe(first?.[2]);
+    expect(api.updateAutomation).toHaveBeenCalledTimes(1);
+    expect(api.updateAutomation.mock.calls[0]?.[1]).toMatchObject({
+      name: 'Price list 3',
+    });
+  });
+
+  it('creates from the edits once the server answered the create, even with an error', async () => {
+    const created = automation('aut_new', 'v1', ME);
+    api.createAutomation
+      .mockRejectedValueOnce(invalid('body.ref_code'))
+      .mockResolvedValueOnce(created);
+    const { result } = renderBuilderSave(null);
+
+    await act(() => result.current.save(created.values));
+    await act(() => result.current.save({ ...created.values, name: 'Price list 2' }));
+
+    expect(api.createAutomation.mock.calls[1]?.[1]).toMatchObject({
+      name: 'Price list 2',
+    });
+    expect(api.updateAutomation).not.toHaveBeenCalled();
+  });
+});
+
+describe('useBuilderSave on a refused field (#42)', () => {
+  beforeEach(() => {
+    vi.resetAllMocks();
+  });
+
+  const linkValues = () => ({
+    ...automation('aut_link', 'v1', ME).values,
+    triggerType: 'ref_link' as const,
+    refCode: 'summer sale',
+  });
+
+  it("puts the server's message under the link-name field", () => {
+    const setError = vi.fn();
+    expect(
+      showFieldErrors({
+        error: invalid('body.ref_code'),
+        values: linkValues(),
+        setError,
+      }),
+    ).toBe('refCode');
+    expect(setError).toHaveBeenCalledWith('refCode', {
+      type: 'server',
+      message: LINK_NAME_RULE,
+    });
+  });
+
+  it("puts a link name another automation holds under the field, with the server's message", () => {
+    const setError = vi.fn();
+    const taken = new HttpError('Conflict', 409, '/app/automations/aut', 'PATCH', {
+      error: {
+        reason: 'automation_ref_code_exists',
+        detail: 'The link name "summer-sale" is used by "Spring promo".',
+      },
+    });
+    expect(showFieldErrors({ error: taken, values: linkValues(), setError })).toBe(
+      'refCode',
+    );
+    expect(setError).toHaveBeenCalledWith('refCode', {
+      type: 'server',
+      message: 'The link name "summer-sale" is used by "Spring promo".',
+    });
+  });
+
+  it('shows nothing under a field the builder does not show, so the error is toasted', () => {
+    const setError = vi.fn();
+    const keywordDm = { ...linkValues(), triggerType: 'dm_keyword' as const };
+    const taken = new HttpError('Conflict', 409, '/app/automations/aut', 'PATCH', {
+      error: { reason: 'automation_ref_code_exists', detail: 'Taken.' },
+    });
+    expect(
+      showFieldErrors({ error: invalid('body.ref_code'), values: keywordDm, setError }),
+    ).toBeNull();
+    expect(showFieldErrors({ error: taken, values: keywordDm, setError })).toBeNull();
+    expect(
+      showFieldErrors({
+        error: invalid('body.keywords'),
+        values: linkValues(),
+        setError,
+      }),
+    ).toBeNull();
+    expect(
+      showFieldErrors({ error: refused('name_taken'), values: linkValues(), setError }),
+    ).toBeNull();
+    expect(setError).not.toHaveBeenCalled();
+  });
+
+  it('a refused Save shows the field error and focuses it instead of the general toast', async () => {
+    const unshown = invalid('body.keywords');
+    api.updateAutomation
+      .mockRejectedValueOnce(invalid('body.ref_code'))
+      .mockRejectedValueOnce(invalid('body.ref_code'))
+      .mockRejectedValueOnce(unshown);
+    const { result, setFieldError, focusField, focusFieldAfterConfirm } =
+      renderBuilderSave(automation('aut_link', 'v1', ME));
+
+    await act(() => result.current.save(linkValues()));
+    expect(setFieldError).toHaveBeenCalledWith('refCode', {
+      type: 'server',
+      message: LINK_NAME_RULE,
+    });
+    expect(focusField).toHaveBeenLastCalledWith('refCode');
+    expect(notifyError).not.toHaveBeenCalled();
+
+    // Go-live's quiet save: the focus waits for its confirm to close.
+    await act(() => result.current.save(linkValues(), { quiet: true }));
+    expect(focusFieldAfterConfirm).toHaveBeenLastCalledWith('refCode');
+    expect(focusField).toHaveBeenCalledTimes(1);
+
+    await act(() => result.current.save(linkValues()));
+    expect(notifyError).toHaveBeenCalledWith(unshown);
+    expect(focusField).toHaveBeenCalledTimes(1);
+    expect(focusFieldAfterConfirm).toHaveBeenCalledTimes(1);
   });
 });

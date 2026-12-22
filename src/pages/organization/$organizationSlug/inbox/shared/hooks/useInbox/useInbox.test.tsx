@@ -7,19 +7,56 @@ import { act, renderHook, waitFor } from '@testing-library/react';
 import type { ReactNode } from 'react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
+import type * as CountsApi from '@/shared/api/conversation-counts-api.ts';
 import type { ListPage } from '@/shared/api/fetch-list-page.ts';
+import { useConversationCounts } from '@/shared/hooks/useConversationCounts/index.ts';
+import { notify } from '@/shared/notify/index.ts';
 import { useOrganizationStore } from '@/shared/store/useOrganizationStore/index.ts';
 
 import { conversationFixture, messageFixture } from '../../inbox.fixtures.ts';
 import type { Message } from '../../inbox-contracts.ts';
 import { inboxQueryKeys } from '../../inbox-query-keys.ts';
-import { conversationHandle, useConversations, useSendReply } from './useInbox.ts';
+import {
+  conversationHandle,
+  useConversations,
+  useInboxChangesPolling,
+  useSendAttachment,
+  useSendReply,
+  useTakeConversation,
+} from './useInbox.ts';
 
-const { listConversations, sendReply } = vi.hoisted(() => ({
+const {
+  assignConversation,
+  getConversationCounts,
+  listConversationChanges,
+  listConversations,
+  sendAttachment,
+  sendReply,
+  takeConversation,
+  useMyMembershipId,
+} = vi.hoisted(() => ({
+  useMyMembershipId: vi.fn<() => string | null | undefined>(() => 'mem_me'),
+  assignConversation: vi.fn(),
+  getConversationCounts: vi.fn(),
+  listConversationChanges: vi.fn(),
   listConversations: vi.fn(),
+  sendAttachment: vi.fn(),
   sendReply: vi.fn(),
+  takeConversation: vi.fn(),
 }));
-vi.mock('../../inbox-api.ts', () => ({ listConversations, sendReply }));
+vi.mock('../../inbox-api.ts', () => ({
+  assignConversation,
+  listConversationChanges,
+  listConversations,
+  sendAttachment,
+  sendReply,
+  takeConversation,
+}));
+vi.mock('@/shared/api/conversation-counts-api.ts', async (importOriginal) => ({
+  ...(await importOriginal<typeof CountsApi>()),
+  getConversationCounts,
+}));
+vi.mock('@/shared/hooks/useMyMembership/index.ts', () => ({ useMyMembershipId }));
 vi.mock('@/shared/notify/index.ts', () => ({
   notify: { success: vi.fn(), info: vi.fn(), error: vi.fn() },
   notifyError: vi.fn(),
@@ -67,6 +104,129 @@ describe('useInbox', () => {
     const { result } = renderHook(() => useConversations('mine', ''), { wrapper });
     await waitFor(() => expect(result.current.rows).toHaveLength(1));
     expect(listConversations).toHaveBeenCalledWith('mine', '', undefined);
+  });
+
+  it('leaves the counts to the changes poll while the inbox is open: one poll, not two (#62)', async () => {
+    vi.useFakeTimers({ shouldAdvanceTime: true });
+    try {
+      listConversationChanges.mockResolvedValue({
+        nextSince: '2026-12-21T10:00:00.000Z',
+        changedIds: [],
+        isFullReloadNeeded: false,
+      });
+      getConversationCounts.mockResolvedValue({
+        unread: 0,
+        mine: 0,
+        unassigned: 0,
+        waiting_on_us: 0,
+      });
+      renderHook(
+        () => {
+          useInboxChangesPolling();
+          return useConversationCounts();
+        },
+        { wrapper },
+      );
+      await waitFor(() => expect(getConversationCounts).toHaveBeenCalledTimes(1));
+      await act(() => vi.advanceTimersByTimeAsync(45_000));
+      // A quiet inbox: the changes are asked every 15 s, the counts not again.
+      expect(listConversationChanges.mock.calls.length).toBeGreaterThanOrEqual(3);
+      expect(getConversationCounts).toHaveBeenCalledTimes(1);
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
+  describe('useTakeConversation — Take over assigns, Take takes (#60)', () => {
+    beforeEach(() => {
+      useMyMembershipId.mockReturnValue('mem_me');
+      assignConversation.mockReset().mockResolvedValue(conversationFixture());
+      takeConversation.mockReset().mockResolvedValue(conversationFixture());
+    });
+
+    async function takeOn(conversation: ReturnType<typeof conversationFixture>) {
+      const { result } = renderHook(() => useTakeConversation(), { wrapper });
+      await act(() => result.current.mutateAsync(conversation));
+    }
+
+    it('assigns a chat a teammate holds to me, never with take', async () => {
+      await takeOn(
+        conversationFixture({ taken_by: 'team_member', taken_by_member_id: 'mem_x' }),
+      );
+      expect(assignConversation).toHaveBeenCalledWith('igc_1', 'mem_me');
+      expect(takeConversation).not.toHaveBeenCalled();
+    });
+
+    it('takes a chat nobody holds', async () => {
+      await takeOn(conversationFixture());
+      expect(takeConversation).toHaveBeenCalledWith('igc_1');
+      expect(assignConversation).not.toHaveBeenCalled();
+    });
+
+    it('takes a chat the Instagram app holds', async () => {
+      await takeOn(conversationFixture({ taken_by: 'instagram_app' }));
+      expect(takeConversation).toHaveBeenCalledWith('igc_1');
+      expect(assignConversation).not.toHaveBeenCalled();
+    });
+
+    it('sends nothing while my membership id still loads — no guessed take', async () => {
+      useMyMembershipId.mockReturnValue(undefined);
+      const { result } = renderHook(() => useTakeConversation(), { wrapper });
+      await act(async () => {
+        await expect(
+          result.current.mutateAsync(
+            conversationFixture({ taken_by: 'team_member', taken_by_member_id: 'mem_x' }),
+          ),
+        ).rejects.toThrow();
+      });
+      expect(takeConversation).not.toHaveBeenCalled();
+      expect(assignConversation).not.toHaveBeenCalled();
+    });
+  });
+
+  describe('useSendAttachment — "Sent" only for a file that went (#63)', () => {
+    const conversation = conversationFixture();
+    const photo = new File(['bytes'], 'photo.jpg', { type: 'image/jpeg' });
+
+    async function send(answer: Message) {
+      sendAttachment.mockReset().mockResolvedValue(answer);
+      vi.mocked(notify.success).mockClear();
+      const client = new QueryClient({
+        defaultOptions: { queries: { retry: false }, mutations: { retry: false } },
+      });
+      const invalidate = vi.spyOn(client, 'invalidateQueries');
+      const { result } = renderHook(() => useSendAttachment(conversation), {
+        wrapper: ({ children }: { children: ReactNode }) => (
+          <QueryClientProvider client={client}>{children}</QueryClientProvider>
+        ),
+      });
+      await act(() => result.current.mutateAsync(photo));
+      const invalidated = invalidate.mock.calls.map(([filters]) => filters?.queryKey);
+      return { invalidated };
+    }
+
+    it('confirms a file Instagram took', async () => {
+      await send(messageFixture({ kind: 'image', send_status: 'sent' }));
+      expect(notify.success).toHaveBeenCalledWith(expect.stringContaining('@sunny'));
+    });
+
+    it('shows no "Sent" for a file Instagram refused (saved failed)', async () => {
+      await send(messageFixture({ kind: 'image', send_status: 'failed' }));
+      expect(notify.success).not.toHaveBeenCalled();
+    });
+
+    it('moves the lists, the counts and the log either way', async () => {
+      const { invalidated } = await send(
+        messageFixture({ kind: 'image', send_status: 'failed' }),
+      );
+      expect(invalidated).toEqual(
+        expect.arrayContaining([
+          inboxQueryKeys.lists('org_1'),
+          inboxQueryKeys.counts('org_1'),
+          inboxQueryKeys.messages('org_1', conversation.id),
+        ]),
+      );
+    });
   });
 
   describe('useSendReply — the bubble shows before the server answers', () => {

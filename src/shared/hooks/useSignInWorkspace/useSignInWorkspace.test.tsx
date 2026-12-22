@@ -4,6 +4,7 @@ import type { ReactNode } from 'react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import type * as UserSettingsApiModule from '@/shared/api/user-settings-api.ts';
+import { userSettingsQueryKeys } from '@/shared/api/user-settings-api.ts';
 import type { MyOrganizationSummary } from '@/shared/tenancy/my-organization-summaries.ts';
 
 import { useSignInWorkspace } from './useSignInWorkspace.ts';
@@ -11,12 +12,12 @@ import { useSignInWorkspace } from './useSignInWorkspace.ts';
 /** magnozy-be's copy of the pinned organization (`GET` / `PATCH /users/me/settings`). */
 const server = vi.hoisted(() => ({
   pinned: null as string | null,
-  fetchSignInWorkspace: vi.fn(),
+  fetchUserSettings: vi.fn(),
   saveSignInWorkspace: vi.fn(),
 }));
 vi.mock('@/shared/api/user-settings-api.ts', async (importOriginal) => ({
   ...(await importOriginal<typeof UserSettingsApiModule>()),
-  fetchSignInWorkspace: server.fetchSignInWorkspace,
+  fetchUserSettings: server.fetchUserSettings,
   saveSignInWorkspace: server.saveSignInWorkspace,
 }));
 
@@ -68,7 +69,10 @@ beforeEach(() => {
   vi.resetAllMocks();
   server.pinned = null;
   organizations.list = [PERSONAL, ACME, DEMO];
-  server.fetchSignInWorkspace.mockImplementation(async () => server.pinned);
+  server.fetchUserSettings.mockImplementation(async () => ({
+    signInWorkspaceId: server.pinned,
+    isDarkModeEnabled: true,
+  }));
   server.saveSignInWorkspace.mockImplementation(async (next: string | null) => {
     server.pinned = next;
     return next;
@@ -91,7 +95,7 @@ describe('useSignInWorkspace', () => {
     organizations.list = [PERSONAL, ACME];
     const { result } = renderSignInWorkspace();
 
-    await waitFor(() => expect(server.fetchSignInWorkspace).toHaveBeenCalled());
+    await waitFor(() => expect(server.fetchUserSettings).toHaveBeenCalled());
     expect(result.current.canChoose).toBe(false);
   });
 
@@ -130,6 +134,26 @@ describe('useSignInWorkspace', () => {
     expect(result.current.pinnedId).toBe('org_acme');
     expect(notifyMock.error).toHaveBeenCalledTimes(1);
     expect(notifyMock.success).not.toHaveBeenCalled();
+  });
+
+  it('changes only the pin in the settings it shares with the account’s theme', async () => {
+    const client = new QueryClient({
+      defaultOptions: { queries: { retry: false }, mutations: { retry: false } },
+    });
+    const wrapper = ({ children }: { children: ReactNode }) => (
+      <QueryClientProvider client={client}>{children}</QueryClientProvider>
+    );
+    const { result } = renderHook(() => useSignInWorkspace(), { wrapper });
+    await waitFor(() => expect(result.current.canChoose).toBe(true));
+
+    act(() => result.current.choose('org_demo'));
+
+    await waitFor(() => expect(server.pinned).toBe('org_demo'));
+    expect(client.getQueryData(userSettingsQueryKeys.settings())).toEqual({
+      signInWorkspaceId: 'org_demo',
+      isDarkModeEnabled: true,
+    });
+    expect(server.fetchUserSettings).toHaveBeenCalledTimes(1);
   });
 
   it('reads a pin that is not among the organizations as automatic', async () => {

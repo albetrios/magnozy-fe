@@ -4,11 +4,18 @@ import type { Contact } from '../../shared/audience-contracts.ts';
 
 /**
  * Phone Select mode's state: on or off, and the picked contact ids (kept to
- * the rows still loaded). Leaving the mode clears the picks.
+ * the rows still loaded). Leaving the mode clears the picks, and so does
+ * another Instagram account (#54) — in the render it changes, no effect chain.
  */
-export function usePhoneSelection(rows: readonly Contact[]) {
+export function usePhoneSelection(rows: readonly Contact[], accountId: string | null) {
   const [active, setActive] = useState(false);
   const [picked, setPicked] = useState<ReadonlySet<string>>(() => new Set());
+  const [seenAccountId, setSeenAccountId] = useState(accountId);
+  if (accountId !== seenAccountId) {
+    setSeenAccountId(accountId);
+    setActive(false);
+    setPicked(new Set());
+  }
   const selectedContacts = useMemo(
     () => rows.filter((contact) => picked.has(contact.id)),
     [rows, picked],

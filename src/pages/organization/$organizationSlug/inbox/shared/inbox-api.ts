@@ -92,6 +92,21 @@ export async function takeConversation(id: string): Promise<Conversation> {
   return conversationSchema.parse(res.data);
 }
 
+/**
+ * Assigns it to a member (`PATCH …/{instagram_conversation_id}`, route 159, `taken_by_member_id`) —
+ * "Take over" on a chat a teammate holds, which `take` refuses. No `expected_updated_at`: every
+ * message moves `updated_at`, so it would refuse a take-over for a message that just arrived.
+ */
+export async function assignConversation(
+  id: string,
+  memberId: string,
+): Promise<Conversation> {
+  const res = await apiClient.patch<unknown>(`${CONVERSATIONS_API}/${id}`, {
+    taken_by_member_id: memberId,
+  });
+  return conversationSchema.parse(res.data);
+}
+
 /** Nobody holds it any more; the automations resume. */
 export async function releaseConversation(id: string): Promise<Conversation> {
   const res = await apiClient.post<unknown>(`${CONVERSATIONS_API}/${id}/release`, {});

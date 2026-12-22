@@ -9,7 +9,6 @@ import {
   useAudienceSegments,
   useRuleCounts,
   useSaveSegment,
-  useSegmentCounts,
 } from './useAudienceSegments.ts';
 
 const { listContacts, segmentsApi } = vi.hoisted(() => ({
@@ -17,7 +16,6 @@ const { listContacts, segmentsApi } = vi.hoisted(() => ({
   segmentsApi: {
     listAudienceSegments: vi.fn(),
     saveAudienceSegment: vi.fn(),
-    countAudienceSegment: vi.fn(),
   },
 }));
 vi.mock('../../audience-api.ts', () => ({ listContacts }));
@@ -82,50 +80,29 @@ describe('useAudienceSegments', () => {
     expect(listContacts).toHaveBeenCalledTimes(2);
   });
 
-  it('asks a repeated rule set or segment once and fans the count back (A7)', async () => {
-    listContacts.mockResolvedValue({
-      rows: [],
-      next: null,
-      hasMore: false,
-      estimatedTotal: 4,
-    });
-    segmentsApi.countAudienceSegment.mockImplementation((_account, segmentId: string) =>
-      Promise.resolve({ matched: segmentId === 'seg_1' ? 1 : 2, is_counting: false }),
+  it('asks a repeated rule set once and fans the count back (A7)', async () => {
+    listContacts.mockImplementation((_account: string, query: Record<string, string>) =>
+      Promise.resolve({
+        rows: [],
+        next: null,
+        hasMore: false,
+        estimatedTotal: query.has_email === 'true' ? 2 : 4,
+      }),
     );
     const warn = vi.spyOn(console, 'warn').mockImplementation(() => undefined);
     const error = vi.spyOn(console, 'error').mockImplementation(() => undefined);
-    // The segment menu with no filter: All (`[]`) and the custom rules (`[]`) are one count.
+    const email = [{ kind: 'email', value: 'has' }] as const;
+    // The segment menu with no filter: All (`[]`) and the custom rules (`[]`) are one count,
+    // and two saved segments with the same rules are one more.
     const { result } = renderHook(
-      () => ({
-        rules: useRuleCounts('cha_hook', SEARCH, [[], []], 0),
-        segments: useSegmentCounts('cha_hook', ['seg_1', 'seg_2', 'seg_1']),
-      }),
+      () => useRuleCounts('cha_hook', SEARCH, [[], [], email, email], 0),
       { wrapper },
     );
-    await waitFor(() =>
-      expect(result.current).toEqual({ rules: [4, 4], segments: [1, 2, 1] }),
-    );
-    expect(listContacts).toHaveBeenCalledTimes(1);
-    expect(segmentsApi.countAudienceSegment).toHaveBeenCalledTimes(2);
+    await waitFor(() => expect(result.current).toEqual([4, 4, 2, 2]));
+    expect(listContacts).toHaveBeenCalledTimes(2);
     const logged = [...warn.mock.calls, ...error.mock.calls].flat().join(' ');
     expect(logged).not.toContain('Duplicate Queries');
     warn.mockRestore();
     error.mockRestore();
-  });
-
-  it('counts saved segments with the audience count', async () => {
-    segmentsApi.countAudienceSegment.mockResolvedValue({
-      matched: 12,
-      is_counting: false,
-    });
-    const { result } = renderHook(() => useSegmentCounts('cha_hook', ['seg_1']), {
-      wrapper,
-    });
-    await waitFor(() => expect(result.current).toEqual([12]));
-    expect(segmentsApi.countAudienceSegment).toHaveBeenCalledWith(
-      'cha_hook',
-      'seg_1',
-      expect.any(String),
-    );
   });
 });

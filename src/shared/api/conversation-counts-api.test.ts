@@ -6,6 +6,7 @@ vi.mock('@/core/http/fetch-client.ts', () => ({ apiClient: { get } }));
 import {
   conversationCountsQueryKey,
   getConversationCounts,
+  INBOX_CHANGES_POLL_MS,
 } from './conversation-counts-api.ts';
 
 describe('conversation counts', () => {
@@ -22,5 +23,9 @@ describe('conversation counts', () => {
 
   it('keys the counts inside the inbox family', () => {
     expect(conversationCountsQueryKey('org_1')).toEqual(['inbox', 'org_1', 'counts']);
+  });
+
+  it('polls the inbox and its counts every 15 seconds (#62)', () => {
+    expect(INBOX_CHANGES_POLL_MS).toBe(15_000);
   });
 });

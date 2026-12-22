@@ -15,7 +15,12 @@ import { useMyMembershipId } from '@/shared/hooks/useMyMembership/index.ts';
 import { Check, Inbox, User, X } from '@/shared/icons/index.ts';
 import { notify } from '@/shared/notify/index.ts';
 
-import { INBOX_KEYS, INBOX_NS, INBOX_TEST_IDS } from '../../inbox.constants.ts';
+import {
+  INBOX_KEYS,
+  INBOX_NS,
+  INBOX_TEST_IDS,
+  INBOX_TOAST_IDS,
+} from '../../inbox.constants.ts';
 import type { InboxSearch } from '../../inbox.search.ts';
 import { assignmentOf } from '../../shared/conversation-format.ts';
 import {
@@ -122,30 +127,40 @@ export function ConversationList({
                 className="max-md:rounded-2xl"
                 actions={
                   <>
-                    <button
-                      type="button"
-                      tabIndex={-1}
-                      className={cn(
-                        SWIPE_TILE,
-                        'bg-tone-lavender text-tone-lavender-foreground',
-                      )}
-                      onClick={() => {
-                        if (!canWrite) {
-                          notify.info(t(INBOX_KEYS.toast.viewerTake));
-                          return;
-                        }
-                        if (assignment === 'me') release.mutate(conversation);
-                        else take.mutate(conversation);
-                      }}
-                    >
-                      {assignment === 'me' ? <X aria-hidden /> : <User aria-hidden />}
-                      <span>{takeLabel}</span>
-                    </button>
+                    {/* Take or Take over depends on who I am (#60): not offered while that loads. */}
+                    {myMembershipId === undefined ? null : (
+                      <button
+                        type="button"
+                        tabIndex={-1}
+                        className={cn(
+                          SWIPE_TILE,
+                          'bg-tone-lavender text-tone-lavender-foreground',
+                        )}
+                        onClick={() => {
+                          if (!canWrite) {
+                            notify.info(t(INBOX_KEYS.toast.viewerTake), {
+                              id: INBOX_TOAST_IDS.viewerTake,
+                            });
+                            return;
+                          }
+                          if (assignment === 'me') release.mutate(conversation);
+                          else take.mutate(conversation);
+                        }}
+                      >
+                        {assignment === 'me' ? <X aria-hidden /> : <User aria-hidden />}
+                        <span>{takeLabel}</span>
+                      </button>
+                    )}
                     <button
                       type="button"
                       tabIndex={-1}
                       className={cn(SWIPE_TILE, 'bg-tone-mint text-tone-mint-foreground')}
-                      onClick={() => markRead.mutate(conversation.id)}
+                      onClick={() =>
+                        markRead.mutate({
+                          id: conversation.id,
+                          at: conversation.last_message.at,
+                        })
+                      }
                     >
                       <Check aria-hidden />
                       <span>{t(INBOX_KEYS.swipe.markRead)}</span>

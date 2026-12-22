@@ -4,5 +4,4 @@ export {
   useRenameSegment,
   useRuleCounts,
   useSaveSegment,
-  useSegmentCounts,
 } from './useAudienceSegments.ts';

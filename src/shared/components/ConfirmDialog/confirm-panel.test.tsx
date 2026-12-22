@@ -75,6 +75,40 @@ describe('ConfirmPanel', () => {
   );
 
   it.each(['desktop', 'phone'] as const)(
+    'leaves focus where takeFocusOnClose put it as it closes, else back on the opener (%s)',
+    async (tier) => {
+      viewport.tier = tier;
+      const field = document.createElement('input');
+      const opener = document.createElement('button');
+      document.body.append(field, opener);
+      opener.focus();
+      let refused = true;
+      const takeFocusOnClose = () => {
+        if (!refused) return false;
+        field.focus();
+        return true;
+      };
+      const { rerender } = render(<Frame takeFocusOnClose={takeFocusOnClose} />);
+      await waitFor(() =>
+        expect(screen.getByRole('button', { name: 'Stay' })).toHaveFocus(),
+      );
+      rerender(<Frame open={false} takeFocusOnClose={takeFocusOnClose} />);
+      await waitFor(() => expect(field).toHaveFocus());
+
+      refused = false;
+      opener.focus();
+      rerender(<Frame takeFocusOnClose={takeFocusOnClose} />);
+      await waitFor(() =>
+        expect(screen.getByRole('button', { name: 'Stay' })).toHaveFocus(),
+      );
+      rerender(<Frame open={false} takeFocusOnClose={takeFocusOnClose} />);
+      await waitFor(() => expect(opener).toHaveFocus());
+      field.remove();
+      opener.remove();
+    },
+  );
+
+  it.each(['desktop', 'phone'] as const)(
     'without onDismiss it owes an answer: no ×, and Esc does nothing (%s)',
     async (tier) => {
       viewport.tier = tier;

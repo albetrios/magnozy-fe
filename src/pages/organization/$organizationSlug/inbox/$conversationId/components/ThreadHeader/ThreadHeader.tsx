@@ -67,7 +67,8 @@ export function ThreadHeader({
     app: t(INBOX_KEYS.thread.assignedApp),
     none: t(INBOX_KEYS.thread.unassigned),
   }[assignment];
-  const canTake = canWrite && assignment !== 'me';
+  // Take or Take over depends on who I am (#60): neither is offered while that still loads.
+  const canTake = canWrite && myMembershipId !== undefined && assignment !== 'me';
   const canRelease = canWrite && assignment === 'me';
   const takeLabel = t(
     assignment === 'none' ? INBOX_KEYS.thread.take : INBOX_KEYS.thread.takeOver,

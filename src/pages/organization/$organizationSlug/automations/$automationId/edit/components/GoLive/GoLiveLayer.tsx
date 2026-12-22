@@ -21,6 +21,11 @@ export interface GoLiveLayerProps {
   onConfirm: () => Promise<void>;
   celebrating: boolean;
   onCelebrated: () => void;
+  /**
+   * As the confirm closes: `true` when it focused a field the quiet save refused, so focus does
+   * not go back to Go live.
+   */
+  takeFocusOnClose?: () => boolean;
 }
 
 /** The go-live confirm, over the builder (D6), and the confetti once it is live. */
@@ -31,6 +36,7 @@ export function GoLiveLayer({
   onConfirm,
   celebrating,
   onCelebrated,
+  takeFocusOnClose,
 }: GoLiveLayerProps) {
   const { t } = useTranslation(BUILDER_NS);
   return (
@@ -45,6 +51,7 @@ export function GoLiveLayer({
         icon={Zap}
         iconTone="mint"
         testIds={{ accept: IDS.goLiveConfirm, cancel: IDS.goLiveCancel }}
+        takeFocusOnClose={takeFocusOnClose}
         onConfirm={onConfirm}
       />
       {celebrating ? <Confetti show onDone={onCelebrated} /> : null}

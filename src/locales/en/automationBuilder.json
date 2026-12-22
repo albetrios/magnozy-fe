@@ -80,6 +80,7 @@
     "banner": "You can look at this automation, but Viewers can't change it."
   },
   "issue": {
+    "notOffered": "@mention is waiting on Meta's approval and can't go live yet.",
     "name": "Name your automation first",
     "keywords": "Add at least one keyword",
     "post": "Select a post for this scope",

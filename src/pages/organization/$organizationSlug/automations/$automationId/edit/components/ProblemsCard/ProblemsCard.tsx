@@ -3,6 +3,7 @@ import { useTranslation } from 'react-i18next';
 
 import { Button } from '@/shared/components/ui/button.tsx';
 import { useAppQuery } from '@/shared/hooks/useAppQuery/index.ts';
+import { useCan } from '@/shared/hooks/useCan/index.ts';
 import { Info } from '@/shared/icons/index.ts';
 import { useOrganizationStore } from '@/shared/store/useOrganizationStore/index.ts';
 
@@ -10,7 +11,7 @@ import {
   AUTOMATIONS_KEYS as LIST_KEYS,
   AUTOMATIONS_NS,
 } from '../../../../automations.constants.ts';
-import { problemFix } from '../../../../components/ProblemsBanner/index.ts';
+import { AskAdminNote, problemFix } from '../../../../components/ProblemsBanner/index.ts';
 import { useProblemFix } from '../../../../hooks/useProblemFix/index.ts';
 import { automationKeys, listHealthProblems } from '../../../../shared/automation-api.ts';
 import type { HealthProblem } from '../../../../shared/automation-contracts.ts';
@@ -51,6 +52,7 @@ export function ProblemsCard({
   const { t } = useTranslation(BUILDER_NS);
   const { t: tList } = useTranslation(AUTOMATIONS_NS);
   const navigate = useNavigate();
+  const canReconnect = useCan({ permission: 'channel-account:manage' });
   const slug = useOrganizationStore((state) => state.organizationSlug);
   const query = useAppQuery({
     queryKey: automationKeys.problems(channelAccountId ?? '', null),
@@ -95,7 +97,12 @@ export function ProblemsCard({
                 {tList(LIST_KEYS.problems.detail(problem.kind), { handle })}
               </p>
             </div>
-            {canFix && fixableHere(problem) ? (
+            {canFix && !canReconnect && problemFix(problem.kind) === 'reconnect' ? (
+              <AskAdminNote problemId={problem.id} />
+            ) : null}
+            {canFix &&
+            fixableHere(problem) &&
+            (canReconnect || problemFix(problem.kind) !== 'reconnect') ? (
               <Button
                 type="button"
                 disabled={busyId === problem.id}

@@ -15,6 +15,12 @@ import {
   AUDIENCE_NS,
   AUDIENCE_TABLE_ID,
 } from '../../audience.constants.ts';
+import {
+  type BulkActionKind,
+  bulkActionKindsOf,
+  type BulkPermissions,
+  canSelectContacts,
+} from '../../shared/audience-bulk-actions.ts';
 import type {
   Contact,
   ContactProperty,
@@ -36,25 +42,25 @@ type BulkTagAction = 'add_tag' | 'remove_tag';
 /** How many of the most used tags the bulk bar offers as one-tap adds. */
 const QUICK_TAGS = 4;
 
-/** The floating bulk card's actions: Add tag (its main one), Remove tag, Export, Delete. */
+/**
+ * The floating bulk card's actions: Add tag (its main one), Remove tag, Export, Delete —
+ * each only for a member allowed to do it.
+ */
 function bulkActionsOf({
   t,
-  canWrite,
-  canDelete,
+  permissions,
   onTag,
   onBulkExport,
   onBulkDelete,
 }: {
   t: TFunction;
-  canWrite: boolean;
-  canDelete: boolean;
+  permissions: BulkPermissions;
   onTag: (contacts: readonly Contact[], action: BulkTagAction) => void;
   onBulkExport: (contacts: readonly Contact[]) => void;
   onBulkDelete: (contacts: readonly Contact[]) => void;
 }): DataTableBulkAction<Contact>[] {
-  const actions: DataTableBulkAction<Contact>[] = [];
-  if (canWrite) {
-    actions.push(
+  const actionsOf: Record<BulkActionKind, DataTableBulkAction<Contact>[]> = {
+    tag: [
       {
         id: 'tag',
         label: t(AUDIENCE_KEYS.bulk.add),
@@ -68,24 +74,26 @@ function bulkActionsOf({
         icon: Minus,
         onSelect: (contacts) => onTag(contacts, 'remove_tag'),
       },
-    );
-  }
-  actions.push({
-    id: 'export',
-    label: t(AUDIENCE_KEYS.bulk.export),
-    icon: Download,
-    onSelect: onBulkExport,
-  });
-  if (canDelete) {
-    actions.push({
-      id: 'delete',
-      label: t(AUDIENCE_KEYS.bulk.delete),
-      icon: Trash,
-      onSelect: onBulkDelete,
-      destructive: true,
-    });
-  }
-  return actions;
+    ],
+    export: [
+      {
+        id: 'export',
+        label: t(AUDIENCE_KEYS.bulk.export),
+        icon: Download,
+        onSelect: onBulkExport,
+      },
+    ],
+    delete: [
+      {
+        id: 'delete',
+        label: t(AUDIENCE_KEYS.bulk.delete),
+        icon: Trash,
+        onSelect: onBulkDelete,
+        destructive: true,
+      },
+    ],
+  };
+  return bulkActionKindsOf(permissions).flatMap((kind) => actionsOf[kind]);
 }
 
 /**
@@ -97,9 +105,10 @@ const PHONE_CARD_GRID =
 
 /**
  * The audience table (audience.md › Data display) on the shared DataTable:
- * the column set the picker chose, row click opening the contact, and — for
- * writers — the selection with its bulk bar (Tag, Export, Delete). The
- * selection is the table's own state; below 768px rows fold into cards.
+ * the column set the picker chose, row click opening the contact, and — for a
+ * member allowed at least one bulk action — the selection with its bulk bar (Tag,
+ * Export, Delete). The selection is the table's own state; below 768px rows fold
+ * into cards.
  */
 export function AudienceTable({
   contacts,
@@ -110,6 +119,7 @@ export function AudienceTable({
   activeId,
   canWrite,
   canDelete,
+  canExport,
   onOpen,
   onBulkTag,
   quickTags = [],
@@ -132,6 +142,8 @@ export function AudienceTable({
   activeId: string | undefined;
   canWrite: boolean;
   canDelete: boolean;
+  /** `contact:export` (Owner and Admin): without it the bar offers no Export. */
+  canExport: boolean;
   onOpen: (contact: Contact) => void;
   /** Add or remove a typed tag (the bulk tag dialog). */
   onBulkTag: (contacts: readonly Contact[]) => void;
@@ -203,10 +215,10 @@ export function AudienceTable({
   };
 
   // Rebuilt each render: Add tag / Remove tag read the typed tag.
+  const permissions = { canWrite, canDelete, canExport };
   const bulkActions = bulkActionsOf({
     t,
-    canWrite,
-    canDelete,
+    permissions,
     onTag: applyTyped,
     onBulkExport,
     onBulkDelete,
@@ -229,7 +241,8 @@ export function AudienceTable({
       tableId={AUDIENCE_TABLE_ID}
       label={t(AUDIENCE_KEYS.title)}
       recordsLabel={t(AUDIENCE_KEYS.records)}
-      selectable
+      // Nothing to do with a selection (a Viewer): no checkboxes, no empty bulk bar.
+      selectable={canSelectContacts(permissions)}
       bulkActions={bulkActions}
       bulkVariant="floating"
       bulkSlot={bulkSlot}

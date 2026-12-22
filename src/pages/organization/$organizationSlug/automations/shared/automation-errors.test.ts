@@ -38,6 +38,28 @@ describe('automation errors', () => {
     expect(readinessProblems(new Error('x'))).toBeNull();
   });
 
+  it("reads each problem's sub-code from the reason magnozy-be sends (bug 49)", () => {
+    const error = refusal({
+      error: {
+        reason: 'automation_not_ready',
+        errors: [
+          {
+            field: 'trigger_type',
+            reason: 'feature_not_offered',
+            message: '"mention" is waiting on Meta and cannot go live yet.',
+          },
+        ],
+      },
+    });
+    expect(readinessProblems(error)).toEqual([
+      {
+        field: 'trigger_type',
+        code: 'feature_not_offered',
+        message: '"mention" is waiting on Meta and cannot go live yet.',
+      },
+    ]);
+  });
+
   it('keeps the sub-code of a step the plan does not include', () => {
     const error = refusal({
       error: {

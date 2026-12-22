@@ -305,6 +305,7 @@ export const AUDIENCE_KEYS = {
     exporting: 'toast.exporting',
     exported: 'toast.exported',
     exportFailed: 'toast.exportFailed',
+    exportOwnersOnly: 'toast.exportOwnersOnly',
     download: 'toast.download',
     created: 'toast.created',
     renamed: 'toast.renamed',
@@ -438,6 +439,12 @@ export const AUDIENCE_TEST_IDS = {
   bulkAdd: 'audience-bulk-add',
   bulkRemove: 'audience-bulk-remove',
   rulesSaveSegment: 'audience-rules-save-segment',
+} as const;
+
+/** Stable ids for the info toasts a member can ask for again and again: a repeat replaces, never stacks. */
+export const AUDIENCE_TOAST_IDS = {
+  exportOwnersOnly: 'audience-export-owners-only',
+  viewerSave: 'audience-segment-viewer-save',
 } as const;
 
 /** The DataTable's id prefix: rows are `audience-table-row`, the bar `audience-table-bulk-…`. */

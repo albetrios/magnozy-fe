@@ -1,5 +1,5 @@
 import { zodResolver } from '@hookform/resolvers/zod';
-import { type ChangeEvent, type KeyboardEvent, useId, useRef } from 'react';
+import { type ChangeEvent, type KeyboardEvent, useEffect, useId, useRef } from 'react';
 import { useForm, useWatch } from 'react-hook-form';
 import { useTranslation } from 'react-i18next';
 
@@ -67,6 +67,11 @@ import {
   replyFormSchema,
 } from '../../../shared/inbox-contracts.ts';
 import { isBlankText } from '../../../shared/reply-text.ts';
+import {
+  keepRefusedReply,
+  subscribeRefusedReplies,
+  takeRefusedReply,
+} from './refused-replies.ts';
 import { replyWindowOf } from './reply-window.ts';
 
 const MINUTE_MS = 60_000;
@@ -368,6 +373,17 @@ export function Composer({ conversation }: { conversation: Conversation }) {
     defaultValues: { text: '' },
   });
   const draft = useWatch({ control: form.control, name: 'text' });
+  // A refused reply's text comes back to its own chat (#59): at once while the chat is open,
+  // else when its composer opens again — unless something new was typed meanwhile.
+  useEffect(() => {
+    const restore = () => {
+      const text = takeRefusedReply(conversation.id);
+      if (text !== undefined && form.getValues('text') === '')
+        resetFormInPlace(form, { text });
+    };
+    restore();
+    return subscribeRefusedReplies(restore);
+  }, [conversation.id, form]);
   const roomLeftId = useId();
   const endsAt = conversation.window.ends_at;
   const closed =
@@ -393,12 +409,13 @@ export function Composer({ conversation }: { conversation: Conversation }) {
         return;
       }
       // The bubble shows at once and the field clears for the next message; a request
-      // refused outright puts the text back, unless something new was typed meanwhile.
+      // refused outright puts the text back in this chat's box (`refused-replies.ts`), even
+      // when the member opened another chat meanwhile.
       resetFormInPlace(form, { text: '' });
       const vars: SendReplyVars = { text, pendingId: `pending_${crypto.randomUUID()}` };
-      void send.mutateAsync(vars).catch(() => {
-        if (form.getValues('text') === '') resetFormInPlace(form, { text });
-      });
+      void send
+        .mutateAsync(vars)
+        .catch(() => keepRefusedReply({ conversationId: conversation.id, text }));
     },
     (errors) => {
       const overLimit = errors.text?.message === INBOX_KEYS.composer.tooLong;

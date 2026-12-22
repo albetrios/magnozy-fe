@@ -187,13 +187,15 @@ export const INBOX_TEST_IDS = {
   retry: 'inbox-retry',
 } as const;
 
+/** Stable ids for the info toasts a member can ask for again and again: a repeat replaces, never stacks. */
+export const INBOX_TOAST_IDS = {
+  viewerTake: 'inbox-viewer-take',
+} as const;
+
 /** A conversation row's test id. */
 export function inboxConversationTestId(id: string): string {
   return `inbox-convo-${id}`;
 }
-
-/** How often the inbox asks magnozy-be what changed (ms) while the tab is visible. */
-export const INBOX_CHANGES_POLL_MS = 15_000;
 
 /** The composer's tallest height (D37): 140px, then it scrolls. */
 export const COMPOSER_MAX_HEIGHT_CLASS = 'max-h-35';

@@ -11,9 +11,16 @@ import { Button } from '@/shared/components/ui/button.tsx';
 import { useCan } from '@/shared/hooks/useCan/index.ts';
 import { useChannelAccounts } from '@/shared/hooks/useChannelAccounts/index.ts';
 import { InstagramGlyph } from '@/shared/icons/index.ts';
+import { notify } from '@/shared/notify/index.ts';
+import { useOrganizationId } from '@/shared/store/useOrganizationStore/index.ts';
 
 import { tagToneMap } from '../shared/tag-tones.ts';
-import { AUDIENCE_KEYS, AUDIENCE_NS, AUDIENCE_TEST_IDS } from './audience.constants.ts';
+import {
+  AUDIENCE_KEYS,
+  AUDIENCE_NS,
+  AUDIENCE_TEST_IDS,
+  AUDIENCE_TOAST_IDS,
+} from './audience.constants.ts';
 import { audienceSearchString } from './audience.search.ts';
 import { ActiveRules } from './components/ActiveRules/index.ts';
 import { AudienceEmpty } from './components/AudienceEmpty/index.ts';
@@ -38,6 +45,7 @@ import {
 } from './components/PhoneSelect/index.ts';
 import { SegmentMenu } from './components/SegmentMenu/index.ts';
 import type { AutomationName } from './shared/audience-api.ts';
+import { canSelectContacts } from './shared/audience-bulk-actions.ts';
 import type {
   Contact,
   ContactProperty,
@@ -61,8 +69,8 @@ import {
   useCreateProperty,
   useExportContacts,
 } from './shared/hooks/useAudience/index.ts';
+import { useAudienceAccountSwitch } from './shared/hooks/useAudienceAccountSwitch/index.ts';
 import { AudienceActionsProvider } from './shared/hooks/useAudienceActions/index.ts';
-import { useAudienceSearch } from './shared/hooks/useAudienceSearch/index.ts';
 import { useAudienceSegments } from './shared/hooks/useAudienceSegments/index.ts';
 import { useDeferredDeletion } from './shared/hooks/useDeferredDeletion/index.ts';
 
@@ -155,6 +163,13 @@ function FirstPageLink({ onClick }: { onClick: () => void }) {
   );
 }
 
+/** Export is for Owners and Admins (#53): anyone else is told so, in one toast however often asked. */
+function explainExportOwnersOnly(t: TFunction) {
+  notify.info(t(AUDIENCE_KEYS.toast.exportOwnersOnly), {
+    id: AUDIENCE_TOAST_IDS.exportOwnersOnly,
+  });
+}
+
 /** No automations yet (a stable empty list). */
 const NO_AUTOMATIONS: readonly AutomationName[] = [];
 
@@ -185,7 +200,6 @@ export function AudienceLayout() {
   const params: Record<string, string | undefined> = useParams({ strict: false });
   const organizationSlug = params.organizationSlug ?? '';
   const router = useRouter();
-  const { search, setSearch } = useAudienceSearch();
   const canWrite = useCan({ permission: 'contact:update' });
   const canDelete = useCan({ permission: 'contact:delete' });
   const canExport = useCan({ permission: 'contact:export' });
@@ -193,12 +207,12 @@ export function AudienceLayout() {
   const accountId = account.current?.id ?? null;
 
   const [rules, setRules] = useState<AudienceRule[]>([]);
-  // The "last N days" rule counts back from when the rules last changed, so
-  // the query (and its cache key) holds still between renders.
+  // The "last N days" rule counts back from when the rules last changed (a picked
+  // segment: from when the menu counted it), so the query holds still between renders.
   const [anchor, setAnchor] = useState(() => Date.now());
-  const applyRules = useCallback((next: AudienceRule[]) => {
+  const applyRules = useCallback((next: AudienceRule[], at = Date.now()) => {
     setRules(next);
-    setAnchor(Date.now());
+    setAnchor(at);
   }, []);
   const [filterOpen, setFilterOpen] = useState(false);
   const [editing, setEditing] = useState<RuleKind | null>(null);
@@ -209,6 +223,21 @@ export function AudienceLayout() {
   const [savingSegment, setSavingSegment] = useState(false);
   const [tagging, setTagging] = useState<readonly Contact[] | null>(null);
   const [deleting, setDeleting] = useState<readonly Contact[] | null>(null);
+  // Another Instagram account starts unfiltered (#54): no rule, search, tag or page of
+  // the last one (not even in its first read), the "last N days" clock restarted, no dialog open.
+  const { search, setSearch } = useAudienceAccountSwitch({
+    accountId,
+    onSwitch: () => {
+      applyRules([]);
+      setFilterOpen(false);
+      setEditing(null);
+      setTagsOpen(false);
+      setPropertyOpen(false);
+      setSavingSegment(false);
+      setTagging(null);
+      setDeleting(null);
+    },
+  });
 
   const query = useMemo(
     () => contactListQuery(search, rules, anchor),
@@ -236,7 +265,8 @@ export function AudienceLayout() {
     [t, properties, columnOrder],
   );
   const exporter = useExportContacts(accountId);
-  const quickTag = useBulkTag(accountId);
+  const organizationId = useOrganizationId();
+  const quickTag = useBulkTag();
   const createProperty = useCreateProperty(accountId);
   const deletion = useDeferredDeletion();
   const rows = useMemo(
@@ -244,7 +274,7 @@ export function AudienceLayout() {
     [list.rows, deletion.hidden],
   );
   const filtered = rules.length > 0 || search.q !== '' || search.tag !== '';
-  const phoneSelect = usePhoneSelection(rows);
+  const phoneSelect = usePhoneSelection(rows, accountId);
 
   const openContact = (contact: Contact) => {
     if (phoneSelect.active) {
@@ -272,6 +302,8 @@ export function AudienceLayout() {
     if (status) return status;
     return (
       <AudienceTable
+        // One table per account: its selection never carries another account's contacts.
+        key={accountId}
         contacts={rows}
         properties={properties}
         tagTones={tagTones}
@@ -280,11 +312,14 @@ export function AudienceLayout() {
         activeId={params.contactId}
         canWrite={canWrite}
         canDelete={canDelete}
+        canExport={canExport}
         onOpen={openContact}
         onBulkTag={setTagging}
         quickTags={tags}
         onQuickTag={(contacts, tag, action) =>
           quickTag.mutate({
+            organizationId,
+            accountId,
             action,
             tag,
             selection: { contactIds: contacts.map((contact) => contact.id) },
@@ -318,12 +353,16 @@ export function AudienceLayout() {
           canWrite={canWrite}
           exporting={exporter.isPending}
           onExport={() => {
+            // Only owners and admins export contacts (magnozy-be's rule): say so, never fail silently.
             if (canExport) exporter.mutate({ filter: filterQuery });
+            else explainExportOwnersOnly(t);
           }}
           onManageTags={() => setTagsOpen(true)}
           onCreateProperty={() => setPropertyOpen(true)}
           segment={
             <SegmentMenu
+              // One menu per account: a rename or delete asked on the last one never carries over.
+              key={accountId}
               accountId={accountId}
               search={search}
               rules={rules}
@@ -387,6 +426,7 @@ export function AudienceLayout() {
         <PhoneSelectHeader
           label={list.isPending ? null : (countLabel ?? null)}
           selection={phoneSelect}
+          selectable={canSelectContacts({ canWrite, canDelete, canExport })}
         />
         <PhoneSelectProvider value={phoneSelect}>
           <div className="flex min-h-0 flex-1 flex-col">{renderBody()}</div>
@@ -397,6 +437,7 @@ export function AudienceLayout() {
         total={rows.length}
         canTag={canWrite}
         canDelete={canDelete}
+        canExport={canExport}
         onTag={setTagging}
         onExport={(contacts) =>
           exporter.mutate({ contactIds: contacts.map((contact) => contact.id) })
@@ -405,6 +446,8 @@ export function AudienceLayout() {
       />
       <Outlet />
       <ManageTagsDialog
+        // One per account: a tag delete confirm opened on the last one never carries over.
+        key={accountId}
         open={tagsOpen}
         onOpenChange={setTagsOpen}
         accountId={accountId}

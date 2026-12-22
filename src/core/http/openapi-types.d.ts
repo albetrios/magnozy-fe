@@ -6373,11 +6373,12 @@ export interface operations {
                             values: string[];
                         } | {
                             automation_id?: string;
+                            days?: number;
                             /** @enum {string} */
                             field: "automation";
                             message_number?: number;
                             /** @enum {string} */
-                            state: "started" | "finished" | "in_progress" | "never" | "tapped_hello" | "got_message" | "ran";
+                            state: "started" | "finished" | "in_progress" | "never" | "tapped_hello" | "got_message" | "ran" | "gave_details";
                         } | {
                             /** @enum {string} */
                             field: "came_in";
@@ -6498,11 +6499,12 @@ export interface operations {
                                 values: string[];
                             } | {
                                 automation_id?: string;
+                                days?: number;
                                 /** @enum {string} */
                                 field: "automation";
                                 message_number?: number;
                                 /** @enum {string} */
-                                state: "started" | "finished" | "in_progress" | "never" | "tapped_hello" | "got_message" | "ran";
+                                state: "started" | "finished" | "in_progress" | "never" | "tapped_hello" | "got_message" | "ran" | "gave_details";
                             } | {
                                 /** @enum {string} */
                                 field: "came_in";
@@ -6918,11 +6920,12 @@ export interface operations {
                             values: string[];
                         } | {
                             automation_id?: string;
+                            days?: number;
                             /** @enum {string} */
                             field: "automation";
                             message_number?: number;
                             /** @enum {string} */
-                            state: "started" | "finished" | "in_progress" | "never" | "tapped_hello" | "got_message" | "ran";
+                            state: "started" | "finished" | "in_progress" | "never" | "tapped_hello" | "got_message" | "ran" | "gave_details";
                         } | {
                             /** @enum {string} */
                             field: "came_in";
@@ -7043,11 +7046,12 @@ export interface operations {
                                 values: string[];
                             } | {
                                 automation_id?: string;
+                                days?: number;
                                 /** @enum {string} */
                                 field: "automation";
                                 message_number?: number;
                                 /** @enum {string} */
-                                state: "started" | "finished" | "in_progress" | "never" | "tapped_hello" | "got_message" | "ran";
+                                state: "started" | "finished" | "in_progress" | "never" | "tapped_hello" | "got_message" | "ran" | "gave_details";
                             } | {
                                 /** @enum {string} */
                                 field: "came_in";
@@ -9655,11 +9659,12 @@ export interface operations {
                             values: string[];
                         } | {
                             automation_id?: string;
+                            days?: number;
                             /** @enum {string} */
                             field: "automation";
                             message_number?: number;
                             /** @enum {string} */
-                            state: "started" | "finished" | "in_progress" | "never" | "tapped_hello" | "got_message" | "ran";
+                            state: "started" | "finished" | "in_progress" | "never" | "tapped_hello" | "got_message" | "ran" | "gave_details";
                         } | {
                             /** @enum {string} */
                             field: "came_in";
@@ -9780,11 +9785,12 @@ export interface operations {
                                 values: string[];
                             } | {
                                 automation_id?: string;
+                                days?: number;
                                 /** @enum {string} */
                                 field: "automation";
                                 message_number?: number;
                                 /** @enum {string} */
-                                state: "started" | "finished" | "in_progress" | "never" | "tapped_hello" | "got_message" | "ran";
+                                state: "started" | "finished" | "in_progress" | "never" | "tapped_hello" | "got_message" | "ran" | "gave_details";
                             } | {
                                 /** @enum {string} */
                                 field: "came_in";
@@ -10048,11 +10054,12 @@ export interface operations {
                             values: string[];
                         } | {
                             automation_id?: string;
+                            days?: number;
                             /** @enum {string} */
                             field: "automation";
                             message_number?: number;
                             /** @enum {string} */
-                            state: "started" | "finished" | "in_progress" | "never" | "tapped_hello" | "got_message" | "ran";
+                            state: "started" | "finished" | "in_progress" | "never" | "tapped_hello" | "got_message" | "ran" | "gave_details";
                         } | {
                             /** @enum {string} */
                             field: "came_in";
@@ -10173,11 +10180,12 @@ export interface operations {
                                 values: string[];
                             } | {
                                 automation_id?: string;
+                                days?: number;
                                 /** @enum {string} */
                                 field: "automation";
                                 message_number?: number;
                                 /** @enum {string} */
-                                state: "started" | "finished" | "in_progress" | "never" | "tapped_hello" | "got_message" | "ran";
+                                state: "started" | "finished" | "in_progress" | "never" | "tapped_hello" | "got_message" | "ran" | "gave_details";
                             } | {
                                 /** @enum {string} */
                                 field: "came_in";
@@ -10366,11 +10374,12 @@ export interface operations {
                             values: string[];
                         } | {
                             automation_id?: string;
+                            days?: number;
                             /** @enum {string} */
                             field: "automation";
                             message_number?: number;
                             /** @enum {string} */
-                            state: "started" | "finished" | "in_progress" | "never" | "tapped_hello" | "got_message" | "ran";
+                            state: "started" | "finished" | "in_progress" | "never" | "tapped_hello" | "got_message" | "ran" | "gave_details";
                         } | {
                             /** @enum {string} */
                             field: "came_in";
@@ -10491,11 +10500,12 @@ export interface operations {
                                 values: string[];
                             } | {
                                 automation_id?: string;
+                                days?: number;
                                 /** @enum {string} */
                                 field: "automation";
                                 message_number?: number;
                                 /** @enum {string} */
-                                state: "started" | "finished" | "in_progress" | "never" | "tapped_hello" | "got_message" | "ran";
+                                state: "started" | "finished" | "in_progress" | "never" | "tapped_hello" | "got_message" | "ran" | "gave_details";
                             } | {
                                 /** @enum {string} */
                                 field: "came_in";

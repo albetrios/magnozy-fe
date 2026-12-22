@@ -262,6 +262,7 @@
     "exporting": "Preparing your file…",
     "exported_other": "{{count}} contacts exported as a CSV file",
     "exportFailed": "The export didn't finish. Try again.",
+    "exportOwnersOnly": "Only owners and admins can export contacts.",
     "download": "Download",
     "created": "Created {{name}}. It is a column now.",
     "renamed": "Renamed {{from}} to {{to}}",

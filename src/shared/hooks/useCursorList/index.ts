@@ -1,1 +1,1 @@
-export { type CursorListResult, useCursorList } from './useCursorList.ts';
+export { type CursorListResult, pollFirstPages, useCursorList } from './useCursorList.ts';

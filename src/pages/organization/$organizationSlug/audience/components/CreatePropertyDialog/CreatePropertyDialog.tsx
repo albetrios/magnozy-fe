@@ -28,7 +28,7 @@ import {
   propertyFormSchema,
   type PropertyType,
 } from '../../shared/audience-contracts.ts';
-import { propertyOptionsOf } from '../../shared/hooks/useAudience/index.ts';
+import { propertyOptionsOf } from '../../shared/audience-properties.ts';
 
 const KEYS = AUDIENCE_KEYS.property;
 

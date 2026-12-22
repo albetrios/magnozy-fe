@@ -123,7 +123,12 @@ const DEFAULT_DAYS = 7;
 /** magnozy-be's list cap on tags in one filter (`CONTACT_LIST_TAGS_FILTER_MAX_COUNT`). */
 export const TAGS_FILTER_MAX = 10;
 
-/** magnozy-be's search floor: a `q` under 3 characters is not sent (it answers 400). */
+/**
+ * magnozy-be's search floor: a `q` under 3 characters is not sent (it answers 400).
+ * Leading `@` signs and spaces do not count — magnozy-be drops a leading `@` and its spaces
+ * (C2) and answers 400 when fewer than 2 other characters remain — so `@ab`, `@  a` and `@@ a`
+ * ask nothing.
+ */
 const SEARCH_MIN_CHARACTERS = 3;
 
 /** magnozy-be's longest username value (Instagram's handle limit, `SEGMENT_USERNAME_MAX_LENGTH`). */
@@ -223,18 +228,14 @@ function engagementCondition(
         ...(rule.automationId ? { automation_id: rule.automationId } : {}),
       };
     case 'engForm':
-      return {
-        op: 'or',
-        items: [
-          { field: 'has_email', value: true },
-          { field: 'has_phone', value: true },
-        ],
-      };
     case 'engAuto':
-      // `ran`: any stored run; no `automation_id` is any automation of the account.
+      // magnozy-be's `automation` condition (C1): `ran` is a run started within `days`,
+      // `gave_details` an email or phone given through an automation within `days`;
+      // no `automation_id` is any automation of the account.
       return {
         field: 'automation',
-        state: 'ran',
+        state: rule.kind === 'engAuto' ? 'ran' : 'gave_details',
+        days,
         ...(rule.automationId ? { automation_id: rule.automationId } : {}),
       };
     default:
@@ -380,7 +381,8 @@ export function contactFilterQuery(
 ): Record<string, string> {
   const query: Record<string, string> = {};
   const term = input.q.trim();
-  if (term.length >= SEARCH_MIN_CHARACTERS) query.q = term;
+  // Sent as typed: magnozy-be drops a leading `@` and its spaces itself (C2, #57).
+  if (term.replace(/^[@\s]+/, '').length >= SEARCH_MIN_CHARACTERS) query.q = term;
   const tagsRule = rules.find((rule) => rule.kind === 'tags');
   const withUrlTag = input.tag
     ? upsertRule(rules, {

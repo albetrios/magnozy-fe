@@ -18,13 +18,15 @@ import {
   pauseAutomation,
   restoreAutomation,
 } from '../../automation-api.ts';
-import type { PauseMode } from '../../automation-contracts.ts';
+import type { PauseMode, TriggerType } from '../../automation-contracts.ts';
 import {
+  FEATURE_NOT_OFFERED,
   PLAN_LACKS_FEATURE,
   type ReadinessProblem,
   readinessProblems,
   recentlyChangedSeconds,
 } from '../../automation-errors.ts';
+import { START_PICKER_KEYS } from '../../components/StartPicker/start-picker.constants.ts';
 
 /** Pure: whole seconds left on a status lock set at `lockedAt`, 0 when free. */
 export function lockSecondsLeft(
@@ -55,6 +57,8 @@ interface Target {
   name: string;
   /** The status it had before the action (`live`, `paused`, `draft`…), when known. */
   status?: string;
+  /** Its way to start, when known: names it in a "waiting on Meta" refusal (bug 49). */
+  triggerType?: TriggerType;
 }
 
 /**
@@ -90,8 +94,22 @@ export function useAutomationStatusActions() {
     [toastLocked],
   );
 
+  /** magnozy-be's "waiting on Meta" refusal quotes the internal key: say it in words (bug 49). */
+  const notOfferedMessage = useCallback(
+    (triggerType: TriggerType | undefined) => {
+      const start = triggerType
+        ? t(START_PICKER_KEYS.rowTitle(triggerType), { defaultValue: '' })
+        : '';
+      return start
+        ? t(KEYS.toast.notOffered, { start })
+        : t(KEYS.toast.notOfferedUnnamed);
+    },
+    [t],
+  );
+
   const settle = useCallback(
-    (id: string, error: unknown): StatusOutcome => {
+    (target: Target, error: unknown): StatusOutcome => {
+      const { id } = target;
       const seconds = recentlyChangedSeconds(error);
       if (seconds !== null) {
         locks.current.set(
@@ -104,15 +122,21 @@ export function useAutomationStatusActions() {
       const problems = readinessProblems(error)?.map((problem) =>
         // magnozy-be's plan refusal names the step by its internal key ("reply_like_person"):
         // say it in the screen's own words instead.
-        problem.code === PLAN_LACKS_FEATURE
-          ? { ...problem, message: t(KEYS.toast.planLacksFeature) }
-          : problem,
+        {
+          if (problem.code === PLAN_LACKS_FEATURE) {
+            return { ...problem, message: t(KEYS.toast.planLacksFeature) };
+          }
+          if (problem.code === FEATURE_NOT_OFFERED && problem.field === 'trigger_type') {
+            return { ...problem, message: notOfferedMessage(target.triggerType) };
+          }
+          return problem;
+        },
       );
       if (problems) return { kind: 'notReady', problems };
       notifyError(error);
       return { kind: 'failed' };
     },
-    [t, toastLocked],
+    [t, toastLocked, notOfferedMessage],
   );
 
   const goLive = useCallback(
@@ -124,7 +148,7 @@ export function useAutomationStatusActions() {
       try {
         await goLiveAutomation(target.id);
       } catch (error) {
-        return settle(target.id, error);
+        return settle(target, error);
       }
       locks.current.set(target.id, Date.now());
       refresh();
@@ -140,7 +164,7 @@ export function useAutomationStatusActions() {
       try {
         await pauseAutomation(target.id, mode);
       } catch (error) {
-        return settle(target.id, error);
+        return settle(target, error);
       }
       locks.current.set(target.id, Date.now());
       refresh();

@@ -71,9 +71,16 @@ export function EditPage() {
   const [loadingSheetShown] = useState(() => !(isNew || query.data));
 
   const backToList = () => void navigate({ href: automationHrefs.list(base) });
+  // The move to a just-saved draft skips the unsaved-changes guard: it follows a save that
+  // landed, so nothing is left to lose, and the guard may not have rendered the clean form yet
+  // (#38). The sheet does not move while an exit waits on the guard's prompt.
   const onSaved = (saved: AutomationDetail, created: boolean) => {
     if (created)
-      void navigate({ href: automationHrefs.edit(base, saved.id), replace: true });
+      void navigate({
+        href: automationHrefs.edit(base, saved.id),
+        replace: true,
+        ignoreBlocker: true,
+      });
   };
   const discardCopy = async () => {
     try {

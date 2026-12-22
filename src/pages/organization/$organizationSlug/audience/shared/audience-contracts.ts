@@ -1,6 +1,7 @@
 import { z } from 'zod';
 
 import { TAG_COLORS, type TagColor } from '../../shared/tag-tones.ts';
+import { propertyOptionsOf } from './audience-properties.ts';
 
 /**
  * The audience's wire shapes — magnozy-be `contact`, `contact-tag`,
@@ -136,6 +137,14 @@ export const bulkDeletionStartedSchema = z.object({
 /** One started bulk delete. */
 export type BulkDeletionStarted = z.infer<typeof bulkDeletionStartedSchema>;
 
+/**
+ * magnozy-be's bulk-delete undo window (`CONTACT_BULK_DELETE_GRACE_SECONDS`):
+ * `restore_until` is the delete's start plus this. The answer carries no other
+ * server time, so the website waits this long rather than comparing
+ * `restore_until` with its own clock, which may be minutes off.
+ */
+export const BULK_DELETE_GRACE_MS = 10_000;
+
 /** One condition of magnozy-be's audience tree (`{ field, … }`), read loosely. */
 const segmentConditionSchema = z.record(z.string(), z.unknown());
 
@@ -157,18 +166,6 @@ export const segmentSchema = z.object({
 
 /** One wire segment. */
 export type SegmentWire = z.infer<typeof segmentSchema>;
-
-/**
- * An audience count (`POST /app/segments/audience-count`): `matched` is
- * `null` while magnozy-be still counts in the background (`is_counting`).
- */
-export const audienceCountSchema = z.object({
-  matched: z.number().nullable(),
-  is_counting: z.boolean(),
-});
-
-/** One audience count. */
-export type AudienceCount = z.infer<typeof audienceCountSchema>;
 
 /**
  * One of the account's posts or reels (`GET /app/social/instagram/accounts/{id}/media`)
@@ -201,9 +198,8 @@ export const propertyFormSchema = z
     options: z.string(),
   })
   .refine(
-    (value) =>
-      value.type !== 'one_of' ||
-      value.options.split(',').filter((option) => option.trim()).length >= 2,
+    // The options that will really be saved (each label once), not the raw comma parts.
+    (value) => value.type !== 'one_of' || propertyOptionsOf(value.options).length >= 2,
     { path: ['options'], message: 'options' },
   );
 

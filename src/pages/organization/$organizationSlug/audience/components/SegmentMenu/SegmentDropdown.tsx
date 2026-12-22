@@ -147,6 +147,7 @@ export function SegmentDropdown({
   onSave,
   onRename,
   onDelete,
+  onOpenChange,
 }: {
   options: readonly SegmentOption[];
   value: string;
@@ -161,6 +162,8 @@ export function SegmentDropdown({
   /** Shown for a picked segment (writers). */
   onRename: (() => void) | null;
   onDelete: (() => void) | null;
+  /** The menu opened or closed (the saved segments are counted only while it is open). */
+  onOpenChange?: (open: boolean) => void;
 }) {
   const { t } = useTranslation(AUDIENCE_NS);
   const { formatNumber } = useLocaleFormat();
@@ -173,7 +176,7 @@ export function SegmentDropdown({
   const hasActions = onSave !== null || onRename !== null || onDelete !== null;
   return (
     <div className="flex items-center md:min-w-0">
-      <DropdownMenu>
+      <DropdownMenu onOpenChange={onOpenChange}>
         <DropdownMenuTrigger asChild>
           <SegmentTrigger
             label={label}
