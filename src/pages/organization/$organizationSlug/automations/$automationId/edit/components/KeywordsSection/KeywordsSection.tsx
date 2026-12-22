@@ -6,7 +6,11 @@ import { TONE_CLASSES } from '@/shared/app/app-tones.ts';
 import { Check, Plus } from '@/shared/icons/index.ts';
 import { notify } from '@/shared/notify/index.ts';
 
-import { TRIGGER_META, triggerLook } from '../../../../shared/trigger-catalog.ts';
+import {
+  hasHideCommentSwitch,
+  TRIGGER_META,
+  triggerLook,
+} from '../../../../shared/trigger-catalog.ts';
 import {
   BUILDER_KEYS as KEYS,
   BUILDER_NS,
@@ -186,7 +190,7 @@ export function KeywordsSection({
           <TryIt keywords={keywords} />
         </div>
       )}
-      {trigger === 'comment' ? (
+      {hasHideCommentSwitch(trigger) ? (
         <SwitchRow
           boxed
           label={t(KEYS.where.hide)}

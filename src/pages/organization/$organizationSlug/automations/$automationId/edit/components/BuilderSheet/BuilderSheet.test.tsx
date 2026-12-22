@@ -110,36 +110,55 @@ describe('BuilderSheet', () => {
     expect(screen.getByTestId('builder-ref-code-error')).toHaveTextContent(rule);
   });
 
-  it('saves an untouched draft whose stored hello no step shows before it goes live (bug 35)', async () => {
-    updateAutomation.mockReturnValueOnce(new Promise(() => {}));
-    const stored = testValues('story_mention', { name: 'Story', helloOn: true });
-    renderWithProviders(
-      <BuilderSheet
-        detail={{
-          id: 'aut_1',
-          status: 'draft',
-          channelAccountId: 'cha_1',
-          health: null,
-          proPartsOff: [],
-          linkUrl: null,
-          updatedAt: '2026-12-01T00:00:00Z',
-          updatedByUserId: null,
-          steps: {},
-          values: stored,
-        }}
-        initialValues={stored}
-        channelAccountId="cha_1"
-        isCopy={false}
-        canWrite
-        onClose={vi.fn()}
-        onSaved={vi.fn()}
-        onDiscardCopy={vi.fn()}
-      />,
-    );
-    fireEvent.click(await screen.findByTestId('builder-golive'));
-    fireEvent.click(await screen.findByTestId('builder-golive-confirm'));
-    await waitFor(() => expect(updateAutomation).toHaveBeenCalled());
-  });
+  it.each([
+    ['hello (bug 35)', testValues('story_mention', { name: 'A', helloOn: true })],
+    [
+      'comment options (#37)',
+      testValues('dm_keyword', {
+        name: 'A',
+        keywords: ['guide'],
+        helloOn: true,
+        publicReplyOn: true,
+        hideComment: true,
+      }),
+    ],
+  ])(
+    'saves an untouched draft whose stored %s no step shows before it goes live',
+    async (_, stored) => {
+      updateAutomation.mockReset().mockReturnValueOnce(new Promise(() => {}));
+      renderWithProviders(
+        <BuilderSheet
+          detail={{
+            id: 'aut_1',
+            status: 'draft',
+            channelAccountId: 'cha_1',
+            health: null,
+            proPartsOff: [],
+            linkUrl: null,
+            updatedAt: '2026-12-01T00:00:00Z',
+            updatedByUserId: null,
+            steps: {},
+            values: stored,
+          }}
+          initialValues={stored}
+          channelAccountId="cha_1"
+          isCopy={false}
+          canWrite
+          onClose={vi.fn()}
+          onSaved={vi.fn()}
+          onDiscardCopy={vi.fn()}
+        />,
+      );
+      fireEvent.click(await screen.findByTestId('builder-golive'));
+      fireEvent.click(await screen.findByTestId('builder-golive-confirm'));
+      await waitFor(() => expect(updateAutomation).toHaveBeenCalled());
+      expect(updateAutomation.mock.lastCall?.[1]).toMatchObject({
+        is_public_reply_enabled: false,
+        is_hide_comment_after_direct_message_enabled: false,
+        steps: { hello: { on: stored.triggerType === 'dm_keyword' } },
+      });
+    },
+  );
 
   it('keeps the pick while the scope changes, and saves "Any post" without it (#17)', async () => {
     createAutomation.mockReturnValueOnce(new Promise(() => {}));

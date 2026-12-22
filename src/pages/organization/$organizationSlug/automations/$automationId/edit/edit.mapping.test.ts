@@ -4,7 +4,7 @@ import { START_OPTIONS, startOptionOf } from '../../shared/start-catalog.ts';
 import {
   detailFromWire,
   fromLocalInput,
-  hasHiddenHello,
+  hasHiddenOption,
   toLocalInput,
   toWriteBody,
   valuesFromSeed,
@@ -115,9 +115,9 @@ describe('edit mapping', () => {
     const hello = toWriteBody(changed, {}).steps?.hello;
     expect(hello?.on).toBe(false);
     expect(hello?.versions[0]?.text).toBe('Hi');
-    expect(hasHiddenHello(changed)).toBe(true);
-    expect(hasHiddenHello({ ...changed, helloOn: false })).toBe(false);
-    expect(hasHiddenHello(values)).toBe(false);
+    expect(hasHiddenOption(changed)).toBe(true);
+    expect(hasHiddenOption({ ...changed, helloOn: false })).toBe(false);
+    expect(hasHiddenOption(values)).toBe(false);
   });
 
   it('writes no keywords when answering anything', () => {
@@ -258,5 +258,47 @@ describe('edit mapping', () => {
     };
     expect(idsOf('comment')).toEqual(['17890001', null]);
     expect(idsOf('story_reply')).toEqual([null, '17890002']);
+  });
+
+  it('saves the comment options on only for a start that shows them, the choice kept (#37)', () => {
+    const seed = startOptionOf('comment')?.seed;
+    if (!seed) throw new Error('missing seed');
+    const values = {
+      ...valuesFromSeed(seed, copy),
+      publicReplyOn: true,
+      hideComment: true,
+    };
+    const optionsOf = (triggerType: (typeof values)['triggerType']) => {
+      const body = toWriteBody({ ...values, triggerType }, {});
+      return [
+        body.is_public_reply_enabled,
+        body.is_hide_comment_after_direct_message_enabled,
+      ];
+    };
+    expect(optionsOf('comment')).toEqual([true, true]);
+    // The builder shows "Hide their comment" for post comments only.
+    expect(optionsOf('ad_comment')).toEqual([true, false]);
+    for (const trigger of [
+      'dm_keyword',
+      'story_reply',
+      'live_comment',
+      'mention',
+    ] as const)
+      expect([trigger, ...optionsOf(trigger)]).toEqual([trigger, false, false]);
+    const body = toWriteBody({ ...values, triggerType: 'dm_keyword' }, {});
+    expect(body.public_reply_texts).toEqual(['a', 'b', 'c']);
+  });
+
+  it('tells a stored option no step shows, to be saved off before go-live (#37)', () => {
+    const seed = startOptionOf('dm_keyword')?.seed;
+    if (!seed) throw new Error('missing seed');
+    const values = { ...valuesFromSeed(seed, copy), helloOn: false };
+    expect(hasHiddenOption(values)).toBe(false);
+    expect(hasHiddenOption({ ...values, publicReplyOn: true })).toBe(true);
+    expect(hasHiddenOption({ ...values, hideComment: true })).toBe(true);
+    const comment = { ...values, triggerType: 'comment' as const };
+    expect(hasHiddenOption({ ...comment, publicReplyOn: true, hideComment: true })).toBe(
+      false,
+    );
   });
 });

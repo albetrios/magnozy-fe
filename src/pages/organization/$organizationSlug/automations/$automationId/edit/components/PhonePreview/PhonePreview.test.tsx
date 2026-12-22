@@ -44,4 +44,16 @@ describe('PhonePreview', () => {
     fireEvent.click(await screen.findByTestId('builder-dryrun'));
     expect(play).toHaveBeenCalled();
   });
+
+  it('shows no public reply on a start that posts none, though it is on (#37)', async () => {
+    renderWithProviders(
+      <BuilderTestForm
+        values={testValues('live_comment', { publicReplyOn: true, publicReplies: ['a'] })}
+      >
+        <PhonePreview handle="studio" surface="src" onSurface={vi.fn()} dryRun={idle} />
+      </BuilderTestForm>,
+    );
+    expect(await screen.findByTestId('builder-preview-comment')).toBeInTheDocument();
+    expect(screen.queryByTestId('builder-preview-public-reply')).not.toBeInTheDocument();
+  });
 });

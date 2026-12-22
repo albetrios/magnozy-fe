@@ -1,6 +1,7 @@
 import { useTranslation } from 'react-i18next';
 
 import { usePickedMedia } from '../../../../shared/hooks/usePickableMedia/index.ts';
+import { hasPublicReplyStep } from '../../../../shared/trigger-catalog.ts';
 import { BUILDER_KEYS as KEYS, BUILDER_NS } from '../../edit.constants.ts';
 import type { BuilderValues } from '../../edit.contracts.ts';
 import type { DryStage, PreviewSurface, SourceKind } from '../../edit.preview.ts';
@@ -67,6 +68,7 @@ function SourceScreen({
 }: SourceScreenProps) {
   const { t } = useTranslation(BUILDER_NS);
   const { post, story } = usePickedSource(kind, values);
+  const hasReply = values.publicReplyOn && hasPublicReplyStep(values.triggerType);
   if (kind !== 'post') {
     return (
       <StoryScreen
@@ -89,7 +91,7 @@ function SourceScreen({
       postLabel={post?.caption?.split('\n')[0] ?? postLabelOf(values, t)}
       focus={focus}
       comment={showComment ? comment : null}
-      reply={values.publicReplyOn ? (values.publicReplies[0] ?? null) : null}
+      reply={hasReply ? (values.publicReplies[0] ?? null) : null}
     />
   );
 }

@@ -1,5 +1,9 @@
 import type { StartSeed } from '../../shared/start-catalog.ts';
-import { hasHelloStep } from '../../shared/trigger-catalog.ts';
+import {
+  hasHelloStep,
+  hasHideCommentSwitch,
+  hasPublicReplyStep,
+} from '../../shared/trigger-catalog.ts';
 import { alsoStartFor } from './components/TriggerSection/also-start.model.ts';
 import {
   type AutomationDetail,
@@ -246,14 +250,38 @@ function defaultReplyModeOf(values: BuilderValues): BuilderValues['defaultReplyM
   return values.triggerType === 'default_reply' ? 'once_a_day' : null;
 }
 
+/** The switches only some starts show: the hello, the public reply and "Hide their comment". */
+type StartSwitches = Pick<BuilderValues, 'helloOn' | 'publicReplyOn' | 'hideComment'>;
+
 /**
- * Pure: whether the hello is on for a start that never shows it (bug 35) — stored by an older
- * save, and sent to people without anyone seeing it here. The next save turns it off.
+ * Pure: those switches as a save stores them — on only where the start shows them (bugs 35, 37). A
+ * hidden hello would be sent without anyone seeing it here; a hidden comment option makes
+ * magnozy-be refuse go-live. The form keeps the owner's choice, so changing back shows it again.
  */
-export function hasHiddenHello(
-  values: Pick<BuilderValues, 'helloOn' | 'triggerType'>,
+function shownSwitches(
+  values: Pick<BuilderValues, 'triggerType'> & StartSwitches,
+): StartSwitches {
+  const { triggerType } = values;
+  return {
+    helloOn: values.helloOn && hasHelloStep(triggerType),
+    publicReplyOn: values.publicReplyOn && hasPublicReplyStep(triggerType),
+    hideComment: values.hideComment && hasHideCommentSwitch(triggerType),
+  };
+}
+
+/**
+ * Pure: whether an option is on that the start never shows — stored by an older save. The next
+ * save turns it off, so go-live saves first.
+ */
+export function hasHiddenOption(
+  values: Pick<BuilderValues, 'triggerType'> & StartSwitches,
 ): boolean {
-  return values.helloOn && !hasHelloStep(values.triggerType);
+  const shown = shownSwitches(values);
+  return (
+    shown.helloOn !== values.helloOn ||
+    shown.publicReplyOn !== values.publicReplyOn ||
+    shown.hideComment !== values.hideComment
+  );
 }
 
 /**
@@ -288,8 +316,8 @@ function targetOf(
 /**
  * Pure: the writable body of the values. `steps` are the saved ones: versions after the
  * first, the hello's wait and nudge, and any message kind the builder does not edit are
- * written back unchanged. The hello is on only for a start that shows its step; its words are
- * kept either way. `stored` are the saved automation's values (`null` for a draft not saved
+ * written back unchanged. The hello, the public reply and "Hide their comment" are on
+ * only for a start that shows them; their words are kept either way. `stored` are the saved automation's values (`null` for a draft not saved
  * yet), for the post a "next post" target already holds.
  */
 export function toWriteBody(
@@ -299,11 +327,12 @@ export function toWriteBody(
 ): AutomationWriteBody {
   const hello = recordOf(saved.hello);
   const follow = recordOf(saved.follow);
+  const shown = shownSwitches(values);
   const steps: Loose = {
     ...saved,
     hello: {
       ...hello,
-      on: values.helloOn && hasHelloStep(values.triggerType),
+      on: shown.helloOn,
       versions: withFirstVersion(hello, {
         text: values.helloText,
         buttons: values.helloButtons.map((button) =>
@@ -337,10 +366,10 @@ export function toWriteBody(
     keyword_match: values.answersAnything ? 'any' : values.keywordMode,
     starter_questions: values.starterQuestions,
     ref_code: values.refCode.trim() || null,
-    is_hide_comment_after_direct_message_enabled: values.hideComment,
+    is_hide_comment_after_direct_message_enabled: shown.hideComment,
     active_starts_at: values.windowOn ? fromLocalInput(values.windowStart) : null,
     active_ends_at: values.windowOn ? fromLocalInput(values.windowEnd) : null,
-    is_public_reply_enabled: values.publicReplyOn,
+    is_public_reply_enabled: shown.publicReplyOn,
     public_reply_texts: values.publicReplies,
     is_public_reply_mention_enabled: values.mentionOn,
     is_reply_like_person_enabled: values.humanOn,

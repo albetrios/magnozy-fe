@@ -42,5 +42,7 @@ over the list (full screen below 768px) with the header, the jump rail of the tr
   the finished link magnozy-be answers (`link_url`) with Copy and its QR code (bug 40).
 - `components/TriggerSection/change-start.model.ts` — what "Change" keeps: the target, its dates, the
   keywords and the link name only when the new start can use them (scope back to `any` otherwise);
-  the hello switch stays as it is, and a save stores it on only for a start that shows the hello
-  step (`hasHelloStep`, bug 35).
+  the hello, "Reply under their comment" and "Hide their comment" switches stay as they are, and a save
+  stores each on only for a start that shows it (`hasHelloStep`, `hasPublicReplyStep`,
+  `hasHideCommentSwitch`; bugs 35, 37). One an older save left on (`hasHiddenOption`) is saved off
+  before go-live.
