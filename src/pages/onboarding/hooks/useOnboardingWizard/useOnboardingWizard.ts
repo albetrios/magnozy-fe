@@ -126,8 +126,13 @@ export function useOnboardingWizard() {
   const step = ONBOARDING_STEPS[store.stepIndex] ?? 'connect';
   const goal = store.data.goal;
   const [busy, setBusy] = useState<Exit | 'workspace' | null>(null);
-  /** The automation a failed go-live left as a draft — a retry goes live with it. */
-  const createdAutomation = useRef<{ id: string; name: string } | null>(null);
+  /**
+   * The automation a failed exit left as a draft, under the key it was made with: a retry for the
+   * same goal and account takes it, another goal makes its own (#16).
+   */
+  const createdAutomation = useRef<{ key: string; id: string; name: string } | null>(
+    null,
+  );
 
   const defaultName = (name: string) =>
     t(KEYS.workspace.defaultName, {
@@ -412,19 +417,21 @@ export function useOnboardingWizard() {
     }
 
     // Create (once) — the md's create-fail toast on any refusal.
+    const key = automationKeyOf(workspace.id, chosen, channelAccountId);
+    let automation = createdAutomation.current;
     try {
-      createdAutomation.current ??= await createOnboardingAutomation(
-        templateBodyOf(chosen, copy, channelAccountId),
-        automationKeyOf(workspace.id, chosen),
-      );
-      if (kind === 'live') await goLiveOnboardingAutomation(createdAutomation.current.id);
+      if (automation?.key !== key) {
+        const body = templateBodyOf(chosen, copy, channelAccountId);
+        automation = { key, ...(await createOnboardingAutomation(body, key)) };
+        createdAutomation.current = automation;
+      }
+      if (kind === 'live') await goLiveOnboardingAutomation(automation.id);
     } catch (error) {
       reportError(error, { scope: 'onboarding.automation' });
       notify.error(t(KEYS.createFailed), { id: 'onboarding-automation' });
       setBusy(null);
       return;
     }
-    const automation = createdAutomation.current;
     try {
       if (kind === 'live') {
         notify.success(t(KEYS.liveToast, { name: automation.name }));

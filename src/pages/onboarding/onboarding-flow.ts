@@ -127,9 +127,13 @@ export function templatePromisesButton(
   return written.some(promisesButton);
 }
 
-/** Pure: one idempotency key per workspace and goal — a retried Go live reuses the automation. */
-export function automationKeyOf(organizationId: string, goal: OnboardingGoal): string {
-  return `onboarding-automation:${organizationId}:${goal}`;
+/** Pure: one idempotency key per workspace, goal and account — a retried Go live reuses the automation. */
+export function automationKeyOf(
+  organizationId: string,
+  goal: OnboardingGoal,
+  channelAccountId: string,
+): string {
+  return `onboarding-automation:${organizationId}:${goal}:${channelAccountId}`;
 }
 
 /** Pure: what the connect result hands to the workspace step. */

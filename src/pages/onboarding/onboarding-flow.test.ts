@@ -68,7 +68,9 @@ describe('onboarding-flow', () => {
     expect(templatePromisesButton('support', { ...COPY, freebie: you })).toBe(false);
   });
 
-  it('keys the create by workspace and goal', () => {
-    expect(automationKeyOf('org_1', 'sell')).toBe('onboarding-automation:org_1:sell');
+  it('keys the create by workspace, goal and account', () => {
+    expect(automationKeyOf('org_1', 'sell', 'cha_1')).toBe(
+      'onboarding-automation:org_1:sell:cha_1',
+    );
   });
 });

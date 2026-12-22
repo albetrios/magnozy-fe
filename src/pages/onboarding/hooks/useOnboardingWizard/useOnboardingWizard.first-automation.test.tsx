@@ -129,4 +129,27 @@ describe('useOnboardingWizard — going live with the first automation (#16)', (
       );
     },
   );
+
+  it('makes a new one for another goal or account, and reuses it for the same (#16)', async () => {
+    const pick = (goal: OnboardingGoal) =>
+      act(() => useOnboardingStore.getState().patch({ goal }));
+    createMock.mockImplementation((_body: unknown, key: string) =>
+      Promise.resolve({ id: key, name: 'First' }),
+    );
+    const { result } = renderHook(() => useOnboardingWizard(), { wrapper });
+    pick('sell');
+    await act(() => result.current.exit('edit'));
+    pick('email');
+    await act(() => result.current.exit('live'));
+    expect(goLiveMock).toHaveBeenLastCalledWith(
+      'onboarding-automation:org_team:email:cha_1',
+    );
+    await act(() => result.current.exit('live'));
+    expect(createMock).toHaveBeenCalledTimes(2);
+    accountsMock.mockResolvedValue([{ id: 'cha_2', handle: 'nora.two' }]);
+    await act(() => result.current.exit('live'));
+    expect(goLiveMock).toHaveBeenLastCalledWith(
+      'onboarding-automation:org_team:email:cha_2',
+    );
+  });
 });

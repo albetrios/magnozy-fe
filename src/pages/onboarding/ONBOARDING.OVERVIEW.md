@@ -26,7 +26,8 @@ steps: **Connect Instagram → Your workspace → Goal → First automation**.
 3. **Goal** — four goals in a radio group (2 columns, 1 at ≤ 380px). The goal is UI only: magnozy-be
    has no matching values yet, so `PATCH /users/me` sends `goal: null` (D13).
 4. **First automation** — the goal's template. Go live creates the automation
-   (`POST /app/automations`, one idempotency key per workspace and goal) and goes live; Edit it
+   (`POST /app/automations`, one idempotency key per workspace, goal and
+   account) and goes live; Edit it
    first creates it and opens the builder; Skip for now creates nothing. Without an Instagram
    account, Go live opens the connect sheet and Edit opens a new draft. Any create or go-live
    refusal is the "Couldn't create the automation" toast; a retry reuses the created draft.
