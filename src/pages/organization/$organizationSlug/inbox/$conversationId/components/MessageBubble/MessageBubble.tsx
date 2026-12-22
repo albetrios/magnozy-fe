@@ -295,7 +295,7 @@ function Status({
   message: Message;
   isLastSeen: boolean;
   isNewest: boolean;
-  onRetry: (message: Message) => void;
+  onRetry?: (message: Message) => void;
   retrying: boolean;
 }) {
   const { t } = useTranslation(INBOX_NS);
@@ -316,16 +316,18 @@ function Status({
           <AlertCircle className="size-3" aria-hidden />
           {t(INBOX_KEYS.message.failed)}
         </span>
-        <Button
-          type="button"
-          variant="danger"
-          size="xs"
-          onClick={() => onRetry(message)}
-          isLoading={retrying}
-          data-testid={INBOX_TEST_IDS.retry}
-        >
-          {t(INBOX_KEYS.message.retry)}
-        </Button>
+        {onRetry ? (
+          <Button
+            type="button"
+            variant="danger"
+            size="xs"
+            onClick={() => onRetry(message)}
+            isLoading={retrying}
+            data-testid={INBOX_TEST_IDS.retry}
+          >
+            {t(INBOX_KEYS.message.retry)}
+          </Button>
+        ) : null}
       </>
     );
   }
@@ -515,7 +517,8 @@ export function MessageBubble({
   message: Message;
   /** The newest seen team reply carries "Seen". */
   isLastSeen: boolean;
-  onRetry: (message: Message) => void;
+  /** Send a failed reply again; absent without write access (Round 3 bug 13). */
+  onRetry?: (message: Message) => void;
   retrying: boolean;
   /** The team hearted this message (this session). */
   loved?: boolean;

@@ -184,7 +184,7 @@ export function MessageLog({
                     !startsTimeBlock(message, next) &&
                     sameRun(message, next)
                   }
-                  onRetry={(failed) => retry.mutate(failed.id)}
+                  onRetry={canWrite ? (failed) => retry.mutate(failed.id) : undefined}
                   retrying={retry.isPending && retry.variables === message.id}
                   loved={loved.has(message.id)}
                   onReact={canWrite ? toggleLove : undefined}

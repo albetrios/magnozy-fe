@@ -5,8 +5,8 @@ pane: one conversation, rendered inside the inbox layout's right pane (a
 full-screen layer below 768px, with a back button to the list).
 
 Guarded like every org leaf (`contact:read`). Writing — take, release, reply,
-retry — needs `contact:update`; a Viewer reads the log and sees a note in place
-of the composer.
+retry — needs `contact:update`; a Viewer reads the log ("Not sent" without Retry,
+Round 3 bug 13) and sees a note in place of the composer.
 
 ## Files
 

@@ -5,10 +5,13 @@ import { useOrganizationStore } from '@/shared/store/useOrganizationStore/index.
 import { renderWithProviders } from '@/tests/utils/renderWithProviders.tsx';
 
 import { messageFixture } from '../../../shared/inbox.fixtures.ts';
+import { listMessages } from '../../../shared/inbox-api.ts';
 import type { Message } from '../../../shared/inbox-contracts.ts';
 import { inboxQueryKeys } from '../../../shared/inbox-query-keys.ts';
 import { MessageLog } from './MessageLog.tsx';
 
+const can = vi.hoisted(() => ({ value: true }));
+vi.mock('@/shared/hooks/useCan/index.ts', () => ({ useCan: () => can.value }));
 vi.mock('../../../shared/inbox-api.ts', () => ({
   listMessages: vi.fn(async () => ({
     rows: [
@@ -34,6 +37,41 @@ describe('MessageLog', () => {
       first.compareDocumentPosition(second) & Node.DOCUMENT_POSITION_FOLLOWING,
     ).toBeTruthy();
     expect(screen.getByTestId('inbox-log')).toBeInTheDocument();
+  });
+});
+
+describe('MessageLog on a reply that was not sent (Round 3 bug 13)', () => {
+  beforeEach(() => {
+    useOrganizationStore.setState({ organizationId: 'org_1', organizationSlug: 'acme' });
+    vi.mocked(listMessages).mockResolvedValueOnce({
+      rows: [
+        messageFixture({
+          id: 'igm_failed',
+          text: 'Not delivered',
+          sender_type: 'team_member',
+          send_status: 'failed',
+        }),
+      ],
+      next: null,
+      hasMore: false,
+    });
+  });
+  afterEach(() => {
+    can.value = true;
+  });
+
+  it('says "Not sent" without Retry to someone who may not reply', async () => {
+    can.value = false;
+    renderWithProviders(<MessageLog conversationId="igc_1" handle="@sunny" />);
+    await screen.findByText('Not delivered');
+    expect(screen.getByText('Not sent')).toBeInTheDocument();
+    expect(screen.queryByTestId('inbox-retry')).not.toBeInTheDocument();
+  });
+
+  it('offers Retry to someone who may', async () => {
+    renderWithProviders(<MessageLog conversationId="igc_1" handle="@sunny" />);
+    await screen.findByText('Not delivered');
+    expect(screen.getByTestId('inbox-retry')).toBeInTheDocument();
   });
 });
 
