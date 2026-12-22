@@ -57,6 +57,7 @@
     "assignedTo": "Assigned to {{name}}",
     "assignedApp": "Answered in the Instagram app",
     "unassigned": "Unassigned",
+    "viaAccount": "via {{handle}}",
     "viewAudience": "View in Audience",
     "take": "Take",
     "takeOver": "Take over",

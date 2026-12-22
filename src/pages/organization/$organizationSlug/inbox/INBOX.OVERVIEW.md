@@ -28,6 +28,11 @@ however often tapped (`INBOX_TOAST_IDS`; lane 9, #53).
 A reply or a file (picture, voice note, pdf) is confirmed with "Sent" only when
 Instagram took it; a refused one is saved `failed` and shows "Not sent" + Retry in
 the log, and the lists and counts move either way (lane 9, #63).
+Opening a conversation — a row, a deep link or a link from another page — makes its own
+Instagram account (`channel_account_id`) the workspace's current one through the identity
+menu's switch (`useChannelAccountStore` `selectAccount`), once per opened conversation and
+never to a revoked or unlisted account; a pick made afterwards while the chat stays open is
+kept. With more than one usable account the thread header says "via @handle" (lane 12, #8).
 
 ## Files
 

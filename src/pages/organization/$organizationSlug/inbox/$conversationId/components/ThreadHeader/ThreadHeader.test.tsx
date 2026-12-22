@@ -1,6 +1,8 @@
-import { fireEvent, screen } from '@testing-library/react';
+import { act, fireEvent, screen } from '@testing-library/react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
+import type { ChannelAccount } from '@/shared/api/channel-accounts-contracts.ts';
+import { useOrganizationStore } from '@/shared/store/useOrganizationStore/index.ts';
 import { renderWithProviders } from '@/tests/utils/renderWithProviders.tsx';
 
 import { conversationFixture } from '../../../shared/inbox.fixtures.ts';
@@ -11,6 +13,10 @@ const { useMyMembershipId } = vi.hoisted(() => ({
   useMyMembershipId: vi.fn<() => string | null | undefined>(() => 'mem_me'),
 }));
 vi.mock('@/shared/hooks/useMyMembership/index.ts', () => ({ useMyMembershipId }));
+const workspace = vi.hoisted(() => ({ accounts: [] as ChannelAccount[] }));
+vi.mock('@/shared/api/channel-accounts-api.ts', () => ({
+  listChannelAccounts: vi.fn(async () => workspace.accounts),
+}));
 vi.mock('@/shared/hooks/useMembers/index.ts', () => ({
   useMembers: () => ({ rows: [{ id: 'mem_x', name: 'Ada' }] }),
 }));
@@ -18,6 +24,74 @@ vi.mock('@/shared/hooks/useMembers/index.ts', () => ({
 describe('ThreadHeader', () => {
   beforeEach(() => {
     useMyMembershipId.mockReturnValue('mem_me');
+    workspace.accounts = [];
+  });
+
+  describe('the account the replies go from (lane 12 #8)', () => {
+    /** One of the workspace's Instagram accounts. */
+    const account = (id: string, handle: string, status: ChannelAccount['status']) => ({
+      id,
+      handle,
+      status,
+      connectionId: 'cc_1',
+      pictureUrl: null,
+      isPaused: false,
+    });
+
+    beforeEach(() => {
+      useOrganizationStore.setState({
+        organizationId: 'org_1',
+        organizationSlug: 'acme',
+      });
+    });
+
+    it('names it when the workspace has two accounts', async () => {
+      workspace.accounts = [
+        account('ca_1', 'shop.one', 'connected'),
+        account('ca_2', 'shop.two', 'connected'),
+      ];
+      renderWithProviders(
+        <ThreadHeader
+          conversation={conversationFixture({ channel_account_id: 'ca_1' })}
+          organizationSlug="acme"
+          onBack={vi.fn()}
+        />,
+      );
+      expect(await screen.findByTestId('inbox-thread-account')).toHaveTextContent(
+        'via @shop.one',
+      );
+    });
+
+    it('says nothing with one account', async () => {
+      workspace.accounts = [account('ca_1', 'shop.one', 'connected')];
+      renderWithProviders(
+        <ThreadHeader
+          conversation={conversationFixture({ channel_account_id: 'ca_1' })}
+          organizationSlug="acme"
+          onBack={vi.fn()}
+        />,
+      );
+      await screen.findByTestId('inbox-take');
+      await act(() => new Promise((resolve) => setTimeout(resolve, 0)));
+      expect(screen.queryByTestId('inbox-thread-account')).not.toBeInTheDocument();
+    });
+
+    it('says nothing when the second account is revoked', async () => {
+      workspace.accounts = [
+        account('ca_1', 'shop.one', 'connected'),
+        account('ca_2', 'shop.two', 'revoked'),
+      ];
+      renderWithProviders(
+        <ThreadHeader
+          conversation={conversationFixture({ channel_account_id: 'ca_1' })}
+          organizationSlug="acme"
+          onBack={vi.fn()}
+        />,
+      );
+      await screen.findByTestId('inbox-take');
+      await act(() => new Promise((resolve) => setTimeout(resolve, 0)));
+      expect(screen.queryByTestId('inbox-thread-account')).not.toBeInTheDocument();
+    });
   });
 
   it('goes back to the list', async () => {

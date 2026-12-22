@@ -5,6 +5,9 @@ import { useTranslation } from 'react-i18next';
 import { RetryError } from '@/shared/components/RetryError/index.ts';
 import { Spinner } from '@/shared/components/ui/spinner.tsx';
 import { isNotFound } from '@/shared/errors/HttpError.ts';
+import { useChannelAccounts } from '@/shared/hooks/useChannelAccounts/index.ts';
+import { useChannelAccountStore } from '@/shared/store/useChannelAccountStore/index.ts';
+import { useOrganizationStore } from '@/shared/store/useOrganizationStore/index.ts';
 
 import { INBOX_KEYS, INBOX_NS } from '../inbox.constants.ts';
 import { displayHandle } from '../shared/conversation-format.ts';
@@ -13,12 +16,49 @@ import {
   useMarkConversationRead,
 } from '../shared/hooks/useInbox/index.ts';
 import { useInboxSearch } from '../shared/hooks/useInboxSearch/index.ts';
+import type { Conversation } from '../shared/inbox-contracts.ts';
 import { inboxHref } from '../shared/inbox-links.ts';
 import { Composer } from './components/Composer/index.ts';
 import { ContactStrip } from './components/ContactStrip/index.ts';
 import { MessageLog } from './components/MessageLog/index.ts';
 import { ThreadHeader } from './components/ThreadHeader/index.ts';
 import { CONVERSATION_TEST_IDS } from './conversation-id.constants.ts';
+
+/**
+ * Makes the conversation's own Instagram account the workspace's current one when it is opened
+ * (lane 12 #8, D20) — from a row, a deep link or a link on another page alike — so the top bar,
+ * and every screen scoped by it, name the account the replies go from. Once per opened
+ * conversation, as soon as it and the accounts have loaded, through the identity menu's own
+ * switch (`selectAccount`); never to an account that is revoked or not listed, and a pick the
+ * member makes afterwards while the chat stays open is never undone.
+ */
+function useFollowConversationAccount(conversation: Conversation | undefined) {
+  const organizationId = useOrganizationStore((state) => state.organizationId);
+  const { accounts, current, isLoading, isError } = useChannelAccounts();
+  const followedFor = useRef<string | null>(null);
+  const conversationId = conversation?.id;
+  const accountId = conversation?.channel_account_id;
+  const currentId = current?.id;
+  useEffect(() => {
+    if (!(conversationId && accountId && organizationId) || isLoading || isError) return;
+    if (followedFor.current === conversationId) return;
+    followedFor.current = conversationId;
+    const usable = accounts.some(
+      (account) => account.id === accountId && account.status !== 'revoked',
+    );
+    if (usable && accountId !== currentId) {
+      useChannelAccountStore.getState().selectAccount(organizationId, accountId);
+    }
+  }, [
+    accountId,
+    accounts,
+    conversationId,
+    currentId,
+    isError,
+    isLoading,
+    organizationId,
+  ]);
+}
 
 /**
  * One conversation (inbox.md › Thread): header, the contact strip, the
@@ -35,6 +75,7 @@ export function ConversationPage() {
   const conversation = useConversation(conversationId);
   const markRead = useMarkConversationRead();
   const markedFor = useRef<string | null>(null);
+  useFollowConversationAccount(conversation.data);
 
   const unread = conversation.data?.unread_count ?? 0;
   const lastMessageAt = conversation.data?.last_message.at ?? '';
