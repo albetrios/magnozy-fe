@@ -32,7 +32,7 @@ export function StorySection({ onHover }: { onHover?: SectionHover }) {
     <SectionShell step="story" title={t(KEYS.story.title)} onHover={onHover}>
       <ScopeTiles
         label={t(KEYS.story.title)}
-        value={scope === 'specific' ? 'specific' : 'any'}
+        value={scope}
         tiles={tiles}
         onChange={setScope}
         testId={(value) => `builder-story-${value}`}

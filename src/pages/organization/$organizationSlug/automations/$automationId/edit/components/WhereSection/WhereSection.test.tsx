@@ -3,6 +3,7 @@ import { describe, expect, it } from 'vitest';
 
 import { renderWithProviders } from '@/tests/utils/renderWithProviders.tsx';
 
+import { testValues } from '../BuilderSections/builder-test-values.ts';
 import { BuilderTestForm } from '../BuilderSections/BuilderTestForm.tsx';
 import { WhereSection } from './WhereSection.tsx';
 
@@ -50,5 +51,19 @@ describe('WhereSection', () => {
     fireEvent.change(box, { target: { value: ' 17890001 ' } });
     expect(screen.queryByTestId('builder-post-id-error')).not.toBeInTheDocument();
     expect(screen.getByTestId('builder-post-picked')).toBeInTheDocument();
+  });
+
+  it('shows no choice as picked for a stored scope it does not offer, until one is (#17)', async () => {
+    renderWithProviders(
+      <BuilderTestForm values={testValues('comment', { targetScope: 'from_post' })}>
+        <WhereSection />
+      </BuilderTestForm>,
+    );
+    const tiles = await screen.findAllByRole('radio');
+    for (const tile of tiles) expect(tile).not.toBeChecked();
+    // No (i) hint either: it would explain a choice that is not made.
+    expect(screen.queryByRole('button')).not.toBeInTheDocument();
+    fireEvent.click(screen.getByTestId('builder-scope-any'));
+    expect(screen.getByRole('radio', { name: 'Any post' })).toBeChecked();
   });
 });

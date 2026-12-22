@@ -5,16 +5,14 @@ import {
   hasPublicReplyStep,
 } from '../../shared/trigger-catalog.ts';
 import { alsoStartFor } from './components/TriggerSection/also-start.model.ts';
-import {
-  type AutomationDetail,
-  type AutomationDetailWire,
-  type AutomationWriteBody,
-  type BuilderMessage,
-  type BuilderValues,
-  type HelloButton,
-  type LinkButton,
-  TARGET_SCOPES,
-  type TargetScope,
+import type {
+  AutomationDetail,
+  AutomationDetailWire,
+  AutomationWriteBody,
+  BuilderMessage,
+  BuilderValues,
+  HelloButton,
+  LinkButton,
 } from './edit.contracts.ts';
 
 type Loose = Record<string, unknown>;
@@ -161,9 +159,6 @@ function messagesOf(raw: unknown): BuilderMessage[] {
   });
 }
 
-const scopeOf = (scope: string): TargetScope =>
-  TARGET_SCOPES.find((value) => value === scope) ?? 'any';
-
 /** Pure: the builder's view of a saved automation. */
 export function detailFromWire(wire: AutomationDetailWire): AutomationDetail {
   const steps = wire.steps;
@@ -190,7 +185,7 @@ export function detailFromWire(wire: AutomationDetailWire): AutomationDetail {
       triggerType: wire.trigger_type,
       alsoStartFrom: wire.also_start_from ?? [],
       defaultReplyMode: wire.default_reply_mode ?? null,
-      targetScope: scopeOf(wire.target_scope),
+      targetScope: wire.target_scope,
       targetMediaId: wire.target_instagram_media_id ?? '',
       targetStoryId: wire.target_instagram_story_id ?? '',
       targetStartsAt: toLocalInput(wire.target_starts_at),
@@ -287,8 +282,9 @@ export function hasHiddenOption(
 /**
  * Pure: the target as its scope uses it (contract C1, bug 17) — a post only for "One post", a story
  * only for one story of a story reply, dates only for a date range; a pick left from another
- * scope stays in the form and is not sent. "Next post" sends the post `stored` already holds for
- * it, since changing it (to none included) answers `409 next_post_already_linked`.
+ * scope stays in the form and is not sent. "Next post" (and a stored next Live) sends the post
+ * `stored` already holds for it, since changing it (to none included) answers `409
+ * next_post_already_linked`. A stored "from this post on" sends its post; magnozy-be sets its date.
  */
 function targetOf(
   values: BuilderValues,
@@ -302,10 +298,12 @@ function targetOf(
 > {
   const scope = values.targetScope;
   const isStory = values.triggerType === 'story_reply';
-  const storedNextId = stored?.targetScope === 'next' ? stored.targetMediaId : '';
-  const pickedId = scope === 'specific' && !isStory ? values.targetMediaId.trim() : '';
+  const isNext = scope === 'next' || scope === 'next_live';
+  const storedNextId = stored?.targetScope === scope ? stored.targetMediaId : '';
+  const usesPost = scope === 'from_post' || (scope === 'specific' && !isStory);
+  const pickedId = usesPost ? values.targetMediaId.trim() : '';
   return {
-    target_instagram_media_id: (scope === 'next' ? storedNextId : pickedId) || null,
+    target_instagram_media_id: (isNext ? storedNextId : pickedId) || null,
     target_instagram_story_id:
       (scope === 'specific' && isStory && values.targetStoryId.trim()) || null,
     target_starts_at: scope === 'between' ? fromLocalInput(values.targetStartsAt) : null,

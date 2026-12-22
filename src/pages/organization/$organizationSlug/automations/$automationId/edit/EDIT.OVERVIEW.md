@@ -13,6 +13,8 @@ over the list (full screen below 768px) with the header, the jump rail of the tr
 - `edit.mapping.ts` — wire ⇄ form values; `toWriteBody` keeps saved parts the builder does not edit
   and sends only the target its scope uses: a post for "One post" (for "Next post" only the one
   already found), a story for one story, dates for a date range. The rest stays in the form (#17).
+  A stored target the builder does not offer (from one post on, a Live's) is saved back as it is and
+  shows no choice as picked; picking one replaces it.
 - `edit.validation.ts` — go-live problems (incl. the 4 date-window rules), the https link rule (D36) and
   the post / story ID rule: 1–64 digits (#20). `blocksSave` names the problems that switch Save off too.
   A starter message that still promises a button — the builder's, or onboarding's — needs a link

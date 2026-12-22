@@ -241,6 +241,47 @@ describe('edit mapping', () => {
     ).toBeNull();
   });
 
+  // Every scope magnozy-be stores, on a start that may have it (AUTOMATION_TARGET_SCOPES_BY_TRIGGER_TYPE).
+  it.each([
+    ['comment', 'any', null, null],
+    ['comment', 'specific', '17890001', null],
+    ['comment', 'next', null, null],
+    ['comment', 'next', '17890001', null],
+    ['comment', 'from_post', '17890001', null],
+    ['story_reply', 'specific', null, '17890002'],
+    ['shared_post', 'specific', '17890001', null],
+    ['live_comment', 'any_live', null, null],
+    ['live_comment', 'next_live', null, null],
+    ['live_comment', 'next_live', '17890001', null],
+  ] as const)(
+    'saves an untouched %s on "%s" with the target it has (%s, %s) (#17)',
+    (trigger, scope, mediaId, storyId) => {
+      const { values } = detailFromWire({
+        ...wire,
+        trigger_type: trigger,
+        target_scope: scope,
+        target_instagram_media_id: mediaId,
+        target_instagram_story_id: storyId,
+      });
+      expect(toWriteBody(values, {}, values)).toMatchObject({
+        target_scope: scope,
+        target_instagram_media_id: mediaId,
+        target_instagram_story_id: storyId,
+      });
+    },
+  );
+
+  it('keeps the Live a stored "next Live" found, whatever the form holds (#17)', () => {
+    const { values } = detailFromWire({
+      ...wire,
+      trigger_type: 'live_comment',
+      target_scope: 'next_live',
+      target_instagram_media_id: '17890001',
+    });
+    const body = toWriteBody({ ...values, targetMediaId: '17890009' }, {}, values);
+    expect(body.target_instagram_media_id).toBe('17890001');
+  });
+
   it('sends a pasted ID without the spaces around it (#20)', () => {
     const idsOf = (start: string) => {
       const seed = startOptionOf(start)?.seed;

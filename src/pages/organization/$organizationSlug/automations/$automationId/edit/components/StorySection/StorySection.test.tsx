@@ -32,4 +32,15 @@ describe('StorySection', () => {
     fireEvent.change(box, { target: { value: '1789 ' } });
     expect(screen.queryByTestId('builder-story-id-error')).not.toBeInTheDocument();
   });
+
+  it('does not say "any story" for stories between two dates (#17)', async () => {
+    renderWithProviders(
+      <BuilderTestForm values={testValues('story_reply', { targetScope: 'between' })}>
+        <StorySection />
+      </BuilderTestForm>,
+    );
+    for (const tile of await screen.findAllByRole('radio')) {
+      expect(tile).not.toBeChecked();
+    }
+  });
 });

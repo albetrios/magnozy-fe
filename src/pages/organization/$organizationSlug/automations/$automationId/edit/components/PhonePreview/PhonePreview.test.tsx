@@ -56,4 +56,17 @@ describe('PhonePreview', () => {
     expect(await screen.findByTestId('builder-preview-comment')).toBeInTheDocument();
     expect(screen.queryByTestId('builder-preview-public-reply')).not.toBeInTheDocument();
   });
+
+  it.each(['from_post', 'any_live', 'next_live'] as const)(
+    'does not say "Any post" for a stored %s target (#17)',
+    async (targetScope) => {
+      renderWithProviders(
+        <BuilderTestForm values={testValues('comment', { targetScope })}>
+          <PhonePreview handle="studio" surface="src" onSurface={vi.fn()} dryRun={idle} />
+        </BuilderTestForm>,
+      );
+      expect(await screen.findByTestId('builder-preview-comment')).toBeInTheDocument();
+      expect(screen.queryByText('Any post or reel')).not.toBeInTheDocument();
+    },
+  );
 });

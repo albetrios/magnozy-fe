@@ -34,10 +34,14 @@ interface SourceScreenProps {
   focus: BuilderStep | null;
 }
 
-/** The post header's line under the handle: the scope, the picked post, or "Pick a post" (H:9299). */
+/** The post header's line under the handle: the scope, the picked post, or "Pick a post" (H:9299);
+ * nothing for a stored scope the builder does not offer (#17). */
 function postLabelOf(values: BuilderValues, t: (key: string) => string): string {
   if (values.targetScope === 'next') return t(KEYS.preview.nextPost);
-  if (values.targetScope !== 'specific') return t(KEYS.preview.anyPost);
+  if (values.targetScope === 'any' || values.targetScope === 'between') {
+    return t(KEYS.preview.anyPost);
+  }
+  if (values.targetScope !== 'specific') return '';
   return mediaIdOf(values.targetMediaId) || t(KEYS.preview.pickPost);
 }
 

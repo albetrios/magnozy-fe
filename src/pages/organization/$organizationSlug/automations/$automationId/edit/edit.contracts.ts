@@ -51,10 +51,19 @@ export const INSTAGRAM_ID = /^\d{1,64}$/;
 export const MESSAGE_WAITS = [0, 1, 5, 60, 1380] as const;
 
 /**
- * Which posts a comment trigger watches: any post, the next post, a date range or one
- * specific post.
+ * What a start listens to (magnozy-be `AUTOMATION_TARGET_SCOPES`). The builder offers the first
+ * four: any post, the next post, a date range or one specific post. The others — from one post on,
+ * every Live, the next Live — are only kept as saved: no choice shows as picked for them (#17).
  */
-export const TARGET_SCOPES = ['any', 'next', 'between', 'specific'] as const;
+const TARGET_SCOPES = [
+  'any',
+  'next',
+  'between',
+  'specific',
+  'from_post',
+  'any_live',
+  'next_live',
+] as const;
 
 /**
  * How often the catch-all ("No other automation answered", `default_reply`) answers one person
@@ -185,15 +194,7 @@ export const automationDetailWire = wireSchema<ApiAutomation>()(
     channel_account_id: z.string(),
     keyword_match: z.enum(['contains', 'exact', 'similar', 'any']),
     keywords: z.array(z.string()),
-    target_scope: z.enum([
-      'any',
-      'specific',
-      'next',
-      'between',
-      'from_post',
-      'any_live',
-      'next_live',
-    ]),
+    target_scope: z.enum(TARGET_SCOPES),
     target_instagram_media_id: z.string().nullable(),
     target_instagram_story_id: z.string().nullable(),
     target_starts_at: z.string().nullable(),
