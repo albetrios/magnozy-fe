@@ -1,5 +1,6 @@
-import { fireEvent, screen, waitFor } from '@testing-library/react';
-import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { act, fireEvent, screen, waitFor } from '@testing-library/react';
+import { useState } from 'react';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { HttpError } from '@/shared/errors/HttpError.ts';
 import { notify } from '@/shared/notify/index.ts';
@@ -197,6 +198,146 @@ describe('MessageLog', () => {
       );
       expect(screen.getByTestId('inbox-resend-confirm')).toBeInTheDocument();
       expect(listMessages).toHaveBeenCalledTimes(1);
+    });
+  });
+
+  describe('keeping the newest in view (lane 12 #10)', () => {
+    /** A test-local `ResizeObserver` the test fires by hand: jsdom lays nothing out. */
+    interface Watcher {
+      callback: ResizeObserverCallback;
+      targets: Element[];
+      isDisconnected: boolean;
+    }
+    const watchers: Watcher[] = [];
+    class ControlledResizeObserver {
+      private readonly watcher: Watcher;
+      constructor(callback: ResizeObserverCallback) {
+        this.watcher = { callback, targets: [], isDisconnected: false };
+        watchers.push(this.watcher);
+      }
+      observe(target: Element) {
+        this.watcher.targets.push(target);
+      }
+      unobserve() {}
+      disconnect() {
+        this.watcher.isDisconnected = true;
+      }
+    }
+    const original = globalThis.ResizeObserver;
+
+    beforeEach(() => {
+      watchers.length = 0;
+      globalThis.ResizeObserver =
+        ControlledResizeObserver as unknown as typeof ResizeObserver;
+    });
+    afterEach(() => {
+      globalThis.ResizeObserver = original;
+    });
+
+    /** Something in the log changed size: every live observer is told. */
+    const resize = () =>
+      act(() => {
+        for (const watcher of watchers) {
+          if (!watcher.isDisconnected) watcher.callback([], watcher as never);
+        }
+      });
+
+    /** Gives the log a box: its content's height, its own, and a scroll position it keeps. */
+    function laidOut(log: HTMLElement) {
+      const box = { scrollHeight: 1_000, clientHeight: 400, scrollTop: 0 };
+      Object.defineProperty(log, 'scrollHeight', { get: () => box.scrollHeight });
+      Object.defineProperty(log, 'clientHeight', { get: () => box.clientHeight });
+      Object.defineProperty(log, 'scrollTop', {
+        get: () => box.scrollTop,
+        set: (value: number) => {
+          box.scrollTop = Math.min(value, box.scrollHeight - box.clientHeight);
+        },
+      });
+      return box;
+    }
+
+    /** The open log, its messages drawn. */
+    async function openLog() {
+      answerRows([messageFixture({ id: 'igm_1', text: 'Hello there' })]);
+      const view = renderWithProviders(
+        <MessageLog conversationId="igc_1" handle="@sunny" />,
+      );
+      await screen.findByText('Hello there');
+      return { view, log: screen.getByTestId('inbox-log') };
+    }
+
+    it('follows a resize while the reader is at the bottom', async () => {
+      const { log } = await openLog();
+      const box = laidOut(log);
+      box.scrollTop = 600;
+      fireEvent.scroll(log);
+
+      // The contact strip appeared, a picture loaded: the content grew under the reader.
+      box.scrollHeight = 1_300;
+      resize();
+      expect(box.scrollTop).toBe(900);
+    });
+
+    it('counts a reader a few pixels short of the bottom as at the bottom', async () => {
+      const { log } = await openLog();
+      const box = laidOut(log);
+      box.scrollTop = 590;
+      fireEvent.scroll(log);
+      box.scrollHeight = 1_300;
+      resize();
+      expect(box.scrollTop).toBe(900);
+    });
+
+    it('leaves a reader who scrolled up where they are', async () => {
+      const { log } = await openLog();
+      const box = laidOut(log);
+      box.scrollTop = 120;
+      fireEvent.scroll(log);
+
+      box.scrollHeight = 1_300;
+      resize();
+      expect(box.scrollTop).toBe(120);
+    });
+
+    it('opens another conversation at its newest message, following its resizes', async () => {
+      /** The page's one log, moved to another chat as the page does (it is not remounted). */
+      function TwoChats() {
+        const [conversationId, setConversationId] = useState('igc_1');
+        return (
+          <>
+            <button type="button" onClick={() => setConversationId('igc_2')}>
+              Next chat
+            </button>
+            <MessageLog conversationId={conversationId} handle="@sunny" />
+          </>
+        );
+      }
+      answerRows([messageFixture({ id: 'igm_1', text: 'Hello there' })]);
+      renderWithProviders(<TwoChats />);
+      await screen.findByText('Hello there');
+      const box = laidOut(screen.getByTestId('inbox-log'));
+      box.scrollTop = 120;
+      fireEvent.scroll(screen.getByTestId('inbox-log'));
+
+      fireEvent.click(screen.getByText('Next chat'));
+      await waitFor(() =>
+        expect(listMessages.mock.calls.some(([id]) => id === 'igc_2')).toBe(true),
+      );
+      await screen.findByText('Hello there');
+      box.scrollHeight = 1_300;
+      resize();
+      expect(box.scrollTop).toBe(900);
+    });
+
+    it('watches the log and its list, and lets go when it closes', async () => {
+      const { view, log } = await openLog();
+      const live = watchers.filter((watcher) => !watcher.isDisconnected);
+      expect(live.flatMap((watcher) => watcher.targets)).toEqual([
+        log,
+        log.querySelector('ol'),
+      ]);
+      view.unmount();
+      expect(watchers.every((watcher) => watcher.isDisconnected)).toBe(true);
     });
   });
 });

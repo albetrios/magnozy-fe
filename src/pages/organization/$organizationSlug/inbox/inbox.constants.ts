@@ -244,3 +244,10 @@ export const COMPOSER_ROOM_LOW_BYTES = 20;
  * every keystroke changes it, and each change would queue an announcement.
  */
 export const COMPOSER_ROOM_ANNOUNCE_MS = 1_000;
+
+/**
+ * How far from the bottom of the message log (px) the reader still counts as reading the
+ * newest message, so a resize — the contact strip appearing, a picture loading — keeps it in
+ * view (fix-lane-twelve-edge-cases-2026-12-22-jhbw D21).
+ */
+export const LOG_AT_BOTTOM_SLACK_PX = 16;

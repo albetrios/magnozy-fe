@@ -1,4 +1,12 @@
-import { Fragment, useLayoutEffect, useMemo, useRef, useState } from 'react';
+import {
+  Fragment,
+  type RefObject,
+  useEffect,
+  useLayoutEffect,
+  useMemo,
+  useRef,
+  useState,
+} from 'react';
 import { useTranslation } from 'react-i18next';
 
 import { formatAgo } from '@/lib/i18n/format-ago.ts';
@@ -12,7 +20,12 @@ import { useCan } from '@/shared/hooks/useCan/index.ts';
 import { useLocaleFormat } from '@/shared/hooks/useLocaleFormat/index.ts';
 import { Lock } from '@/shared/icons/index.ts';
 
-import { INBOX_KEYS, INBOX_NS, INBOX_TEST_IDS } from '../../../inbox.constants.ts';
+import {
+  INBOX_KEYS,
+  INBOX_NS,
+  INBOX_TEST_IDS,
+  LOG_AT_BOTTOM_SLACK_PX,
+} from '../../../inbox.constants.ts';
 import {
   useMessages,
   useReactToMessage,
@@ -174,9 +187,59 @@ function useResendFlow(retry: ReturnType<typeof useRetryReply>) {
 }
 
 /**
+ * Keeps the newest message in view while the reader is at the bottom (lane 12 #10, D21): the
+ * log remembers whether they are (true on opening a conversation; on each scroll, within
+ * `LOG_AT_BOTTOM_SLACK_PX`), and a `ResizeObserver` on the scroller and on its list scrolls to
+ * the newest whenever either changes size while they are — the contact strip appearing, a
+ * picture loading. A reader who scrolled up stays where they are. No `ResizeObserver` (an old
+ * engine) → no follow; the scroll on a new message still happens.
+ */
+function useStayAtBottom({
+  scroller,
+  list,
+  conversationId,
+  isListShown,
+}: {
+  scroller: RefObject<HTMLDivElement | null>;
+  list: RefObject<HTMLOListElement | null>;
+  conversationId: string;
+  /** The list is drawn (not the spinner or the error): there is something to observe. */
+  isListShown: boolean;
+}) {
+  const atBottom = useRef(true);
+  // biome-ignore lint/correctness/useExhaustiveDependencies: the conversation id is a reset trigger, not a read — each conversation opens at its newest message
+  useLayoutEffect(() => {
+    atBottom.current = true;
+  }, [conversationId]);
+  useEffect(() => {
+    const element = scroller.current;
+    const content = list.current;
+    if (!(element && content && isListShown)) return;
+    const onScroll = () => {
+      const below = element.scrollHeight - element.scrollTop - element.clientHeight;
+      atBottom.current = below <= LOG_AT_BOTTOM_SLACK_PX;
+    };
+    element.addEventListener('scroll', onScroll, { passive: true });
+    const observer =
+      typeof ResizeObserver === 'undefined'
+        ? null
+        : new ResizeObserver(() => {
+            if (atBottom.current) element.scrollTop = element.scrollHeight;
+          });
+    observer?.observe(element);
+    observer?.observe(content);
+    return () => {
+      element.removeEventListener('scroll', onScroll);
+      observer?.disconnect();
+    };
+  }, [isListShown, list, scroller]);
+}
+
+/**
  * The message log (`role="log"`): oldest at the top, so the API's newest-first
  * pages are reversed; older pages load at the top on demand. It scrolls to the
- * newest message when the conversation opens and when a message arrives.
+ * newest message when the conversation opens and when a message arrives, and keeps it in view
+ * while the reader is at the bottom (`useStayAtBottom`, #10).
  * Reactions are not messages here — they ride on the message they answer.
  * A reply that may already have arrived is sent again only after the member
  * confirms it (#2): its Retry, or a plain retry magnozy-be refused as maybe
@@ -218,6 +281,7 @@ export function MessageLog({
     react.mutate({ messageId: message.id, loved: next }, { onError: () => apply(!next) });
   };
   const scroller = useRef<HTMLDivElement>(null);
+  const listElement = useRef<HTMLOListElement>(null);
   const messages = useMemo(
     () => list.rows.filter((message) => message.kind !== 'reaction').reverse(),
     [list.rows],
@@ -235,6 +299,12 @@ export function MessageLog({
     const element = scroller.current;
     if (element && newestId) element.scrollTop = element.scrollHeight;
   }, [newestId]);
+  useStayAtBottom({
+    scroller,
+    list: listElement,
+    conversationId,
+    isListShown: !(list.isPending || (list.isError && messages.length === 0)),
+  });
 
   const content = () => {
     if (list.isPending) {
@@ -265,7 +335,7 @@ export function MessageLog({
             </Button>
           </div>
         ) : null}
-        <ol className="flex flex-col gap-2">
+        <ol ref={listElement} className="flex flex-col gap-2">
           {messages.map((message, index) => {
             const previous = messages[index - 1];
             const next = messages[index + 1];
