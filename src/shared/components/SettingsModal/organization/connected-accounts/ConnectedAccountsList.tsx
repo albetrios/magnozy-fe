@@ -43,13 +43,13 @@ import { useOrganizationStore } from '@/shared/store/useOrganizationStore/index.
 
 import {
   accountChip,
-  accountCount,
   type AdAccount,
   atHandle,
   CHIP_TONE,
   type ConnectedAccount,
   ERROR_STATUS,
   handleInitials,
+  isLastAccount,
   type MetaBusiness,
 } from './connected-accounts-api.ts';
 import { RowMenu } from './RowMenu.tsx';
@@ -120,10 +120,9 @@ function InstagramSection({
   const [pending, setPending] = useState<Pending>(null);
   const disconnectAccount = useDisconnectAccount();
   const disconnectBusiness = useDisconnectBusiness();
-  const total = accountCount(businesses);
 
   const askDisconnectAccount = (account: ConnectedAccount) => {
-    if (total <= 1) {
+    if (isLastAccount(businesses)) {
       notify.info(t(P.lastAccount));
       return;
     }

@@ -22,24 +22,31 @@ const P = SETTINGS_KEYS.panels.connectedAccounts.page;
 
 const {
   useAccountDetailMock,
+  useBusinessesMock,
   disconnectMutateAsync,
   pauseMutateAsync,
   reconnectMutate,
   saveSettingsMutate,
   navigateMock,
   notifySuccessMock,
+  notifyInfoMock,
+  notifyErrorMock,
 } = vi.hoisted(() => ({
   useAccountDetailMock: vi.fn(),
+  useBusinessesMock: vi.fn(),
   disconnectMutateAsync: vi.fn(),
   pauseMutateAsync: vi.fn(),
   reconnectMutate: vi.fn(),
   saveSettingsMutate: vi.fn(),
   navigateMock: vi.fn(),
   notifySuccessMock: vi.fn(),
+  notifyInfoMock: vi.fn(),
+  notifyErrorMock: vi.fn(),
 }));
 
 vi.mock('./useConnectedAccounts.ts', () => ({
   useAccountDetail: useAccountDetailMock,
+  useBusinesses: useBusinessesMock,
   useAccountAutomationCounts: () => ({ data: { live: 2, total: 5 } }),
   useDisconnectAccount: () => ({ mutateAsync: disconnectMutateAsync }),
   usePauseAccount: () => ({ mutateAsync: pauseMutateAsync, isPending: false }),
@@ -52,7 +59,7 @@ vi.mock('@/shared/hooks/useMediaQuery/index.ts', () => ({
   useMediaQuery: () => true,
 }));
 vi.mock('@/shared/notify/index.ts', () => ({
-  notify: { success: notifySuccessMock, info: vi.fn(), error: vi.fn() },
+  notify: { success: notifySuccessMock, info: notifyInfoMock, error: notifyErrorMock },
 }));
 
 import { ConnectedAccountDetail } from './ConnectedAccountDetail.tsx';
@@ -86,6 +93,12 @@ function detailResult(overrides: Record<string, unknown> = {}) {
   };
 }
 
+/** One business sharing `count` accounts, as `useBusinesses` answers it. */
+function businessesResult(count: number) {
+  const accounts = Array.from({ length: count }, (_, index) => ({ id: `acc_${index}` }));
+  return { data: [{ id: 'conn_1', accounts }], refetch: vi.fn() };
+}
+
 function setCanManage(value: boolean) {
   useAuthStore.setState({
     user: { id: 'u_me', email: 'me@example.test', role: 'user' },
@@ -106,6 +119,7 @@ const renderHeader = (handle: string | null) => (
 beforeEach(() => {
   vi.resetAllMocks();
   useAccountDetailMock.mockReturnValue(detailResult());
+  useBusinessesMock.mockReturnValue(businessesResult(2));
   disconnectMutateAsync.mockResolvedValue(undefined);
   pauseMutateAsync.mockResolvedValue(undefined);
   setCanManage(true);
@@ -301,5 +315,35 @@ describe('ConnectedAccountDetail', () => {
         }),
       ),
     );
+  });
+
+  it('keeps the last account: the list’s notice, no confirm (bug 13)', async () => {
+    useBusinessesMock.mockReturnValue(businessesResult(1));
+    const user = userEvent.setup();
+    render(<ConnectedAccountDetail id="acc_1" renderHeader={renderHeader} />);
+    await user.click(screen.getByTestId('connected-detail-disconnect'));
+    await waitFor(() =>
+      expect(notifyInfoMock).toHaveBeenCalledExactlyOnceWith(copy(P.lastAccount)),
+    );
+    expect(screen.queryByTestId('connected-detail-disconnect-confirm')).toBeNull();
+    expect(disconnectMutateAsync).not.toHaveBeenCalled();
+  });
+
+  it('reads the accounts first when they are not loaded, and stops when it cannot (bug 13)', async () => {
+    const refetch = vi.fn().mockResolvedValueOnce({ data: undefined });
+    useBusinessesMock.mockReturnValue({ data: undefined, refetch });
+    const user = userEvent.setup();
+    render(<ConnectedAccountDetail id="acc_1" renderHeader={renderHeader} />);
+    await user.click(screen.getByTestId('connected-detail-disconnect'));
+    await waitFor(() =>
+      expect(notifyErrorMock).toHaveBeenCalledExactlyOnceWith(copy(P.loadFailed)),
+    );
+    expect(screen.queryByTestId('connected-detail-disconnect-confirm')).toBeNull();
+
+    refetch.mockResolvedValueOnce({ data: businessesResult(2).data });
+    await user.click(screen.getByTestId('connected-detail-disconnect'));
+    expect(
+      await screen.findByTestId('connected-detail-disconnect-confirm'),
+    ).toBeInTheDocument();
   });
 });

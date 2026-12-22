@@ -43,11 +43,13 @@ import {
   atHandle,
   ERROR_STATUS,
   handleInitials,
+  isLastAccount,
   type ReplySettings,
 } from './connected-accounts-api.ts';
 import {
   useAccountAutomationCounts,
   useAccountDetail,
+  useBusinesses,
   useDisconnectAccount,
   usePauseAccount,
   useSaveReplySettings,
@@ -118,8 +120,23 @@ function DetailBody({ account }: { account: AccountDetail }) {
   });
   const back = useBackToList();
   const disconnect = useDisconnectAccount();
+  const businesses = useBusinesses();
   const [confirming, setConfirming] = useState(false);
   const handle = atHandle(account.handle);
+  // The list's rule holds here too: the workspace keeps one account (bug 13). With the
+  // accounts unread there is no telling, so nothing is offered.
+  const askDisconnect = async () => {
+    const list = businesses.data ?? (await businesses.refetch()).data;
+    if (!list) {
+      notify.error(t(P.loadFailed));
+      return;
+    }
+    if (isLastAccount(list)) {
+      notify.info(t(P.lastAccount));
+      return;
+    }
+    setConfirming(true);
+  };
   return (
     <>
       <StatusSection account={account} canManage={canManage} />
@@ -134,7 +151,7 @@ function DetailBody({ account }: { account: AccountDetail }) {
             <Button
               variant="outline"
               className="min-h-10 rounded-md max-md:w-full"
-              onClick={() => setConfirming(true)}
+              onClick={() => void askDisconnect()}
               data-testid="connected-detail-disconnect"
             >
               <X data-icon="inline-start" />

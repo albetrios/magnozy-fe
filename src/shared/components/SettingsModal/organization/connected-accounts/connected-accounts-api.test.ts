@@ -14,6 +14,7 @@ import {
   getAccount,
   getAccountAutomationCounts,
   handleInitials,
+  isLastAccount,
   listAdAccounts,
   listBusinesses,
   type MetaBusiness,
@@ -277,6 +278,15 @@ describe('connected-accounts-api', () => {
     expect(needsAttention([business()])).toBe(false);
     expect(needsAttention([business({ status: 'error' })])).toBe(true);
     expect(accountCount([business(), business({ accounts: [] })])).toBe(1);
+  });
+
+  it('knows the last account across every business (bug 13)', () => {
+    expect(isLastAccount([])).toBe(true);
+    expect(isLastAccount([business(), business({ accounts: [] })])).toBe(true);
+    expect(isLastAccount([business(), business({ id: 'chc_2' })])).toBe(false);
+    expect(
+      isLastAccount([business({ accounts: [account(), account({ id: 'cha_2' })] })]),
+    ).toBe(false);
   });
 });
 

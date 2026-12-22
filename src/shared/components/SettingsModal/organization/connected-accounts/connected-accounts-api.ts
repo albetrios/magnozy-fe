@@ -386,6 +386,14 @@ export function accountCount(businesses: readonly MetaBusiness[]): number {
   return businesses.reduce((sum, business) => sum + business.accounts.length, 0);
 }
 
+/**
+ * Whether the workspace is down to its one connected account, which may not be disconnected —
+ * the list and the account's own page ask the same question (bug 13).
+ */
+export function isLastAccount(businesses: readonly MetaBusiness[]): boolean {
+  return accountCount(businesses) <= 1;
+}
+
 /** A handle as the page writes it: one leading "@", whether or not the stored name has it. */
 export function atHandle(handle: string): string {
   return handle.startsWith('@') ? handle : `@${handle}`;
