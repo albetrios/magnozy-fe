@@ -365,9 +365,10 @@ async function refreshAfterTransfer(organizationId: string | null) {
       () => useOrganizationStore.getState().organizationId === organizationId,
     );
   } catch {
-    void hydrateSessionContext().catch(() =>
-      queryClient.invalidateQueries({ queryKey: meContextQueryKey }),
-    );
+    const openNow = useOrganizationStore.getState().organizationId;
+    void hydrateSessionContext(
+      () => useOrganizationStore.getState().organizationId === openNow,
+    ).catch(() => queryClient.invalidateQueries({ queryKey: meContextQueryKey }));
   }
 }
 

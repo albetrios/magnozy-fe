@@ -382,6 +382,7 @@ describe('startReconnect (bug 8)', () => {
     expect(target.pathname).toBe('/organization/acme/connect');
     expect(Object.fromEntries(target.searchParams)).toEqual({
       stage: 'grant',
+      reconnect: 'true',
       from: SETTINGS_PAGE,
       code: 'c',
       state: 'st',

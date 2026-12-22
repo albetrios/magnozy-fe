@@ -315,10 +315,7 @@ export async function startReconnect(connectionId: string): Promise<void> {
   );
   const loginUrl = loginWire.parse(res.data).login_url;
   if (slug) {
-    stashConnectReturn({
-      ...connectReturnOf(slug, pathname + search + hash),
-      kind: 'reconnect',
-    });
+    stashConnectReturn(connectReturnOf(slug, pathname + search + hash, 'reconnect'));
   }
   globalThis.location.assign(loginUrl);
 }

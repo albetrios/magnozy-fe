@@ -22,17 +22,16 @@ export interface ConnectReturn {
   kind: 'connect' | 'reconnect';
 }
 
-/** Pure: the connect sheet's own return — its grant stage, keeping where it was opened over. */
+/** Pure: the connect sheet's own return — its grant stage, keeping where it was opened over and what the login is for. */
 export function connectReturnOf(
   organizationSlug: string,
   from: string | undefined,
+  kind: ConnectReturn['kind'] = 'connect',
 ): ConnectReturn {
-  const params = new URLSearchParams({ stage: 'grant' });
-  if (from) params.set('from', from);
   return {
     organizationSlug,
-    returnTo: `/organization/${organizationSlug}/connect?${params.toString()}`,
-    kind: 'connect',
+    returnTo: connectHref(organizationSlug, 'grant', from, kind),
+    kind,
   };
 }
 
@@ -41,9 +40,11 @@ export function connectHref(
   slug: string,
   stage: ConnectStage,
   from: string | undefined,
+  kind: ConnectReturn['kind'] = 'connect',
 ): string {
   const params = new URLSearchParams({ stage });
   if (from) params.set('from', from);
+  if (kind === 'reconnect') params.set('reconnect', 'true');
   return `/organization/${slug}/connect?${params.toString()}`;
 }
 

@@ -4,7 +4,10 @@ import { createElement, type ReactNode } from 'react';
 import { describe, expect, it, vi } from 'vitest';
 
 import { connectHref } from '@/shared/channel-connect/connect-return.ts';
-import { metaReturnOf } from '@/shared/channel-connect/connect-stage.ts';
+import {
+  metaReturnOf,
+  validateConnectFlowSearch,
+} from '@/shared/channel-connect/connect-stage.ts';
 
 import { useConnectFlow } from './useConnectFlow.ts';
 
@@ -35,14 +38,30 @@ describe('connectHref', () => {
       '/organization/acme/connect?stage=choose&from=%2Forganization%2Facme%2Finbox',
     );
   });
+
+  it('marks a reconnect, and the page reads the mark back', () => {
+    expect(connectHref('acme', 'error', undefined, 'reconnect')).toBe(
+      '/organization/acme/connect?stage=error&reconnect=true',
+    );
+    expect(validateConnectFlowSearch({ reconnect: true }).reconnect).toBe(true);
+    expect(validateConnectFlowSearch({ reconnect: 'no' }).reconnect).toBeUndefined();
+  });
 });
 
 describe('useConnectFlow — a finished reconnect (bug 8)', () => {
-  it('reads everything again, then shows how many accounts work', async () => {
+  it('reads everything again, then shows how many accounts work, adding none', async () => {
     finishConnectMock.mockResolvedValue({
       outcome: 'reconnected',
       connectionId: 'chc_1',
-      accounts: [],
+      accounts: [
+        {
+          providerAccountId: '1',
+          username: 'a',
+          pictureUrl: null,
+          state: 'connected_here',
+        },
+        { providerAccountId: '2', username: 'b', pictureUrl: null, state: 'free' },
+      ],
       reconnectedCount: 1,
     });
     const client = new QueryClient();
@@ -50,7 +69,7 @@ describe('useConnectFlow — a finished reconnect (bug 8)', () => {
     const { result } = renderHook(
       () =>
         useConnectFlow({
-          search: { stage: 'grant', code: 'c', state: 's' },
+          search: { stage: 'grant', code: 'c', state: 's', reconnect: true },
           stageHref: (stage) => connectHref('acme', stage, undefined),
           returnTo: () => {
             throw new Error('not leaving');
