@@ -26,7 +26,8 @@ delete + Undo (restore, 7s), duplicate, failed-messages retry, and "Answer misse
 **Go live / Resume from a row** first reads `GET /app/automations/{id}` (`getAutomationContent`) and
 opens "can't go live yet" instead of the confirm for what magnozy-be would accept: a draft without
 words, and a starter message without the link button it promises (`@/shared/app/starter-message.ts`, the
-builder's own rule, #16).
+builder's own rule, #16). A failed read toasts the error and offers nothing; pressing again reads
+again.
 
 **Answer missed comments** (row ⋯ menu, live `comment` / `ad_comment` automations only —
 `canAnswerMissedComments`): magnozy-be reads the last 1–7 days (7 by default, Instagram's

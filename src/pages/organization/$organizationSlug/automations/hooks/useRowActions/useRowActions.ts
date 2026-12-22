@@ -89,16 +89,17 @@ export function useRowActions({ isFirstLive, openRow, ...access }: RowActionsOpt
   );
   /** What the confirm opens next once it closes (a go-live magnozy-be refused). */
   const nextPending = useRef<PendingAction | null>(null);
+  /** A row is being read before its go-live: another go-live press waits for that one. */
+  const isReading = useRef(false);
   const denied = () => notify.info(t(KEYS.toast.viewer));
 
   /**
    * What magnozy-be would let go live but the screen refuses first, by name ("can't go live yet",
    * automations.md › Go live (Draft)): a draft without words, and a starter message without the
-   * link button it promises (#16). A failed read finds nothing: go-live itself still answers.
+   * link button it promises (#16). A failed read rejects: nothing is offered unchecked.
    */
   const missingPartsOf = async (row: Row): Promise<ReadinessProblem[]> => {
-    const content = await getAutomationContent(row.id).catch(() => null);
-    if (!content) return [];
+    const content = await getAutomationContent(row.id);
     const copy = KEYS.confirm.notReady;
     const problems: ReadinessProblem[] = [];
     if (needsKeywordCheck(row) && content.keywords.length === 0) {
@@ -121,8 +122,23 @@ export function useRowActions({ isFirstLive, openRow, ...access }: RowActionsOpt
     if (!allowWrite(access.canWrite, denied)) return;
     setKeepFollowUps(true);
     const kind = toggleActionOf(row);
-    const problems = kind === 'pause' ? [] : await missingPartsOf(row);
-    setPending(problems.length > 0 ? { kind: 'notReady', row, problems } : { kind, row });
+    if (kind === 'pause') {
+      setPending({ kind, row });
+      return;
+    }
+    if (isReading.current) return;
+    isReading.current = true;
+    try {
+      const problems = await missingPartsOf(row);
+      const next: PendingAction =
+        problems.length > 0 ? { kind: 'notReady', row, problems } : { kind, row };
+      // A confirm opened while the row was read stays.
+      setPending((open) => open ?? next);
+    } catch (error) {
+      notifyError(error, { id: 'automation-go-live-check' });
+    } finally {
+      isReading.current = false;
+    }
   };
 
   const askDelete = (row: Row) => {

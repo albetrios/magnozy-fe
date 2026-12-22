@@ -18,8 +18,8 @@ The organization shell's section model and app-wide helpers (not `src/app/`, the
 - `app-greeting.ts` — `greetingFor(hour)`: morning before 12:00, afternoon until 17:00, else evening;
   one rule for the boot splash and the Dashboard.
 - `starter-message.ts` — the words of our own starter messages that promise a button, in every
-  language, and `missingStarterLink`: the builder, the Automations list and onboarding never go live
-  with such a message while it has no link.
+  language, and `missingStarterLink`: the builder, the Automations list and onboarding never offer to
+  go live with such a message while it has no link (Undo of a delete puts a live one back as it was).
 - `app-phone.ts` — phones and handles as the app shows and opens them: E.164 storage, `+91 98250 44120`
   display, `tel:`, WhatsApp and Instagram links. `app-phone-field.ts` is the mobile field as it is
   typed (the prefix box, the ten digits), kept apart so only the lazy drawers load it.

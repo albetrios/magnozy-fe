@@ -321,14 +321,48 @@ describe('useRowActions › the starter message without its link (#16)', () => {
     });
   });
 
-  it('asks as usual with the link, or when the read fails', async () => {
+  it('asks as usual with the link', async () => {
     content.mockResolvedValueOnce({
       keywords: ['guide'],
       helloOn: true,
       messages: [{ ...starter, hasLink: true }],
     });
     expect((await askToggle({ status: 'draft' }))?.kind).toBe('goLive');
-    content.mockRejectedValueOnce(new Error('offline'));
-    expect((await askToggle({ status: 'paused' }))?.kind).toBe('resume');
+  });
+
+  it.each(['draft', 'paused'] as const)(
+    'offers nothing for a %s one it could not read, and says so',
+    async (status) => {
+      toast.error.mockClear();
+      content.mockRejectedValueOnce(new Error('offline'));
+      expect(await askToggle({ status })).toBeNull();
+      expect(toast.error).toHaveBeenCalledTimes(1);
+      // Pressing again reads again.
+      expect((await askToggle({ status }))?.kind).toBe(
+        status === 'draft' ? 'goLive' : 'resume',
+      );
+    },
+  );
+
+  it('reads once however often it is pressed, and never replaces an open confirm', async () => {
+    content.mockClear();
+    const read = Promise.withResolvers<Awaited<ReturnType<typeof content>>>();
+    content.mockReturnValueOnce(read.promise);
+    const { result } = renderHook(() => useRowActions(writer), {
+      wrapper: createQueryWrapper(),
+    });
+    const draft = { ...row, status: 'draft' as const, health: null };
+    await act(async () => {
+      void result.current.askToggle(draft);
+      void result.current.askToggle(draft);
+      await Promise.resolve();
+    });
+    expect(content).toHaveBeenCalledTimes(1);
+    act(() => result.current.askDelete(draft));
+    await act(async () => {
+      read.resolve({ keywords: ['guide'], helloOn: false, messages: [] });
+      await read.promise;
+    });
+    expect(result.current.pending?.kind).toBe('delete');
   });
 });
