@@ -53,6 +53,12 @@ export const MESSAGE_WAITS = [0, 1, 5, 60, 1380] as const;
  */
 export const TARGET_SCOPES = ['any', 'next', 'between', 'specific'] as const;
 
+/**
+ * How often the catch-all ("No other automation answered", `default_reply`) answers one person
+ * (magnozy-be `AUTOMATION_DEFAULT_REPLY_MODES`).
+ */
+const DEFAULT_REPLY_MODES = ['once_a_day', 'every_time'] as const;
+
 /** The other events an automation may also start from (magnozy-be `AUTOMATION_ALSO_START_FROM_VALUES`). */
 const ALSO_START_FROM = ['story_reply', 'dm'] as const;
 
@@ -111,6 +117,11 @@ export const builderValuesSchema = z.object({
   triggerType: z.enum(TRIGGER_TYPES),
   /** "Also start from" — the other ways into the same automation (`also_start_from`). */
   alsoStartFrom: z.array(z.enum(ALSO_START_FROM)),
+  /**
+   * The catch-all's reply mode as saved (`default_reply_mode`); `null` when none is. No control
+   * edits it: the write sends `once_a_day` for a catch-all without one (D10).
+   */
+  defaultReplyMode: z.enum(DEFAULT_REPLY_MODES).nullable(),
   targetScope: z.enum(TARGET_SCOPES),
   targetMediaId: z.string(),
   targetStoryId: z.string(),
@@ -165,6 +176,7 @@ export const automationDetailWire = wireSchema<ApiAutomation>()(
     status: z.enum(AUTOMATION_STATUSES),
     trigger_type: z.enum(TRIGGER_TYPES),
     also_start_from: z.array(z.enum(ALSO_START_FROM)).optional(),
+    default_reply_mode: z.enum(DEFAULT_REPLY_MODES).nullish(),
     channel_account_id: z.string(),
     keyword_match: z.enum(['contains', 'exact', 'similar', 'any']),
     keywords: z.array(z.string()),
@@ -202,6 +214,36 @@ export const automationDetailWire = wireSchema<ApiAutomation>()(
       .transform((value) => value ?? null),
   }),
 );
+/**
+ * The builder parts a plan switch turns on — magnozy-be's features of the same names
+ * (`channel-account-capabilities.constants.ts`), off on the Free plan: "Ask for their email",
+ * "Ask for their phone number" and "Reply like a person".
+ */
+export const PLAN_LOCKABLE_FEATURES = [
+  'email_ask',
+  'phone_ask',
+  'reply_like_person',
+] as const;
+
+/** One of {@link PLAN_LOCKABLE_FEATURES}. */
+export type PlanLockableFeature = (typeof PLAN_LOCKABLE_FEATURES)[number];
+
+/**
+ * Zod schema for `GET /app/social/channel-accounts/{channel_account_id}/capabilities` as the
+ * builder reads it: each feature, whether this account may use it and, when not, why
+ * (`plan_lacks_feature` among the reasons) — the same check go-live refuses with. `feature` and
+ * `reason` stay plain strings: a feature or reason magnozy-be adds later must not fail the read.
+ */
+export const channelAccountCapabilitiesWire = z.object({
+  features: z.array(
+    z.object({
+      feature: z.string(),
+      is_allowed: z.boolean(),
+      reason: z.string().nullish(),
+    }),
+  ),
+});
+
 /**
  * The `steps` object on its own: the API types it as an empty record (magnozy-be's step union is
  * not in the OpenAPI document), so it is read apart from the wire schema and mapped field by field.

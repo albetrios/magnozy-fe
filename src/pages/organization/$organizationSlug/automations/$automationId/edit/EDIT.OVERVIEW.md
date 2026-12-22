@@ -13,11 +13,26 @@ over the list (full screen below 768px) with the header, the jump rail of the tr
 - `edit.mapping.ts` — wire ⇄ form values; `toWriteBody` keeps saved parts the builder does not edit.
 - `edit.validation.ts` — go-live problems (incl. the 4 date-window rules) and the https link rule (D36).
 - `edit.rail.ts` — `railSteps(trigger)`, the per-trigger step list (D38).
-- `edit.api.ts` — get / create (first Save) / update (`expected_updated_at`).
+- `edit.api.ts` — get / create (first Save) / update (`expected_updated_at`); the parts the
+  account's plan leaves off (`listPlanLockedFeatures`, the channel account's capabilities read).
 - `edit.constants.ts` — keys, test ids, timings (hover 130, spy lock 800, dry run 2100/2300/1900).
 - `edit.search.ts` — `start`, `copy`.
 - `edit.seed.ts` — the prefilled copy of a fresh draft.
 - `components/`, `hooks/` — the sheet, its sections and the save hook.
 - `hooks/useBuilderSave/` — Save. A `409 record_changed` reads the automation again and checks who
   saved it last (`updated_by_user_id`): this tab's own save whose answer was lost is saved again
-  once; the same person in another tab or device, or someone else, gets its own toast.
+  once; the same person in another tab or device, or someone else, gets its own toast. The first
+  Save of a new draft creates it and every later Save updates it (no second create with the first
+  key); a create that got no answer, or that the server still runs (`409 conflict_in_flight`), is
+  sent again exactly as it was, with its key, then updated to the edits. The move to the saved draft skips the unsaved-changes guard (the form is reset clean)
+  and gives way to an exit asked while saving. A server field error on a field the builder shows
+  (`body.ref_code`, or `409 automation_ref_code_exists` → the link-name field) is put under that
+  field through `mapValidationErrors` and focused — after go-live's confirm has closed — and
+  editing the field clears it; any other error toasts.
+- `hooks/usePlanLocks/` — the parts the account's plan leaves off (`email_ask`, `phone_ask`,
+  `reply_like_person` answered `plan_lacks_feature`, lane eleven #39): each shows the "Creator" pill
+  (`components/CreatorPill/`) and the upgrade note, and its switch can be turned off but not on.
+  Nothing is locked while the read loads or after it failed; go-live still refuses in words.
+- `components/TriggerSection/change-start.model.ts` — what "Change" keeps: the target, its dates, the
+  keywords and the link name only when the new start can use them (scope back to `any` otherwise);
+  the hello switch stays as it is.

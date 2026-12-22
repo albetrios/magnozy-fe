@@ -206,6 +206,37 @@ describe('connected-accounts-api', () => {
     expect(detail.quietHours).toBe(false);
   });
 
+  it.each([
+    [
+      { active_stop: { lane: 'all', reason: 'access_off', stop_until: null } },
+      true,
+      'access_off',
+    ],
+    [{ is_suspended: true }, true, null],
+    [{ plan_stop_reason: 'over_limit' }, true, null],
+    [{ is_suspended: false, plan_stop_reason: null, active_stop: null }, false, null],
+    [{}, false, null],
+  ])(
+    'reads the sending stop from %o (bug 12)',
+    async (stop, hasSendingStop, stopReason) => {
+      getMock.mockResolvedValue({
+        data: {
+          id: 'cha_1',
+          display_name: 'Nora',
+          connection_status: 'connected',
+          channel_connection: { id: 'chc_1', status: 'connected' },
+          is_paused: false,
+          connected_at: '2026-12-02T00:00:00.000Z',
+          instagram: null,
+          ...stop,
+        },
+      });
+      const detail = await getAccount('cha_1');
+      expect(detail.hasSendingStop).toBe(hasSendingStop);
+      expect(detail.stopReason).toBe(stopReason);
+    },
+  );
+
   it('saves only the reply switches given, as the settings fields', async () => {
     patchMock.mockResolvedValue({ data: {} });
     await saveReplySettings('cha_1', { markSeen: true });

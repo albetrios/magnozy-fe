@@ -1,5 +1,6 @@
 import { utf8ByteLength } from '@/lib/utf8-byte-length.ts';
 
+import { isUntestedTrigger } from '../../shared/start-catalog.ts';
 import { COMMENT_TRIGGERS, TRIGGER_META } from '../../shared/trigger-catalog.ts';
 import {
   BUILDER_LIMITS as LIMITS,
@@ -167,10 +168,13 @@ function optionalStepIssues(values: BuilderValues): BuilderIssue[] {
 
 /**
  * Pure: every reason the automation cannot go live yet, in editor order; the footer hint shows
- * the first. magnozy-be checks again on go-live (`409 automation_not_ready`).
+ * the first. magnozy-be checks again on go-live (`409 automation_not_ready`). A way to start
+ * still waiting on Meta comes first: nothing else the member fixes lets it go live (bug 49).
  */
 export function goLiveIssues(values: BuilderValues, now: number): BuilderIssue[] {
   const issues: BuilderIssue[] = [];
+  if (isUntestedTrigger(values.triggerType))
+    issues.push({ key: 'notOffered', step: 'trigger' });
   if (!values.name.trim()) issues.push({ key: 'name', step: 'trigger' });
   issues.push(...triggerIssues(values));
   const window = windowIssue(values, now);

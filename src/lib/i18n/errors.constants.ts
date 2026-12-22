@@ -153,6 +153,14 @@ export const ERRORS_KEYS = {
       logoUpdated: 'frontend.organization.logoUpdated',
       logoRemoved: 'frontend.organization.logoRemoved',
       formCheck: 'frontend.organization.formCheck',
+      /** The workspace URL breaks magnozy-be's slug rule (`ORGANIZATION_SLUG_PATTERN`, #81). */
+      slugFormat: 'frontend.organization.slugFormat',
+      /** The create / rename form's name is empty (`createOrganizationSchema`). */
+      nameRequired: 'frontend.organization.nameRequired',
+      /** The name is over magnozy-be's 100 characters. */
+      nameTooLong: 'frontend.organization.nameTooLong',
+      /** The workspace URL is over the form's 50 characters. */
+      slugTooLong: 'frontend.organization.slugTooLong',
     },
     account: {
       copyFailed: 'frontend.account.copyFailed',

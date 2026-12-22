@@ -188,6 +188,13 @@ initObservabilityWhenIdle();
 // Follow another tab's answer when this one is shown again, and drop the launch's stored answer.
 startConsentFollow();
 
+// The account's Light or Dark reaches this device when a signed-in session starts (#34): a
+// sign-in, or this load restoring one. Off the entry chunk — the follow reads a session that is
+// already up when it loads, so starting late misses nothing.
+import('@/shared/store/useThemeStore/account-theme.ts')
+  .then((m) => m.startAccountThemeFollow())
+  .catch(() => undefined);
+
 // A role downgraded or a membership ended elsewhere: on magnozy-be's first 403 that questions the
 // caller's access to the organization, read the access again and, when it changed, drop that organization's
 // cache and run the guards again — never the old role's records from cache.

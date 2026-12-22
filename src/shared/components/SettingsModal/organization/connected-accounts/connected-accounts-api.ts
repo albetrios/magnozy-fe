@@ -50,6 +50,13 @@ const accountWire = z.object({
   connection_status: z.string(),
   channel_connection: z.object({ id: z.string(), status: z.string() }),
   is_paused: z.boolean(),
+  /** The parts of the server's sending stop (its `has_sending_stop` rule) besides the pause. */
+  is_suspended: z.boolean().optional(),
+  plan_stop_reason: z.string().nullable().optional(),
+  active_stop: z
+    .object({ lane: z.string(), reason: z.string(), stop_until: z.string().nullable() })
+    .nullable()
+    .optional(),
   connected_at: z.string(),
   instagram: z
     .object({
@@ -135,6 +142,13 @@ export interface AccountDetail {
   connectionId: string;
   connectionStatusOfBusiness: string;
   isPaused: boolean;
+  /**
+   * Sending is stopped besides the owner's pause — suspended, a plan stop or a lane stop
+   * (magnozy-be's `has_sending_stop` rule, the list chip's `hasSendingStop`).
+   */
+  hasSendingStop: boolean;
+  /** The lane stop's reason (`access_off`, `login_expired`, …); `null` for another stop or none. */
+  stopReason: string | null;
   connectedAt: string;
   /** When the Instagram profile was last synced; `null` before the first sync. */
   lastSyncedAt: string | null;
@@ -224,6 +238,11 @@ export async function getAccount(id: string): Promise<AccountDetail> {
     connectionId: row.channel_connection.id,
     connectionStatusOfBusiness: row.channel_connection.status,
     isPaused: row.is_paused,
+    hasSendingStop:
+      (row.is_suspended ?? false) ||
+      (row.plan_stop_reason ?? null) !== null ||
+      (row.active_stop ?? null) !== null,
+    stopReason: row.active_stop?.reason ?? null,
     connectedAt: row.connected_at,
     lastSyncedAt: row.instagram?.profile_synced_at ?? null,
     ...replySettingsOf(row.instagram),

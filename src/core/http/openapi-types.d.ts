@@ -16907,6 +16907,8 @@ export interface operations {
                                 direct_messages: {
                                     /** Format: date */
                                     resets_on: string;
+                                    /** Format: date */
+                                    starts_on: string;
                                     used: number;
                                 };
                             };

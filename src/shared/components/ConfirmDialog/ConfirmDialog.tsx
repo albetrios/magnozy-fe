@@ -38,6 +38,11 @@ export interface PlainConfirmDialogProps {
   icon?: AppIcon;
   /** The sticker's pastel; blush by default. */
   iconTone?: ConfirmIconTone;
+  /**
+   * Runs as the confirm closes: `true` when it moved focus itself (a field its write refused),
+   * so focus does not go back to the opener.
+   */
+  takeFocusOnClose?: () => boolean;
   /** Absent here: setting it switches to the reason confirm. */
   reason?: never;
   /** Runs on confirm. If it resolves the dialog closes; if it throws it stays
@@ -128,6 +133,7 @@ function PlainConfirmDialog({
   testIds,
   icon,
   iconTone,
+  takeFocusOnClose,
   onConfirm,
 }: Omit<PlainConfirmDialogProps, 'reason'>) {
   const { t } = useTranslation(CONFIRM_NS);
@@ -192,6 +198,7 @@ function PlainConfirmDialog({
         )
       }
       initialFocusRef={destructive ? cancelRef : acceptRef}
+      takeFocusOnClose={takeFocusOnClose}
       testId={testIds?.dialog ?? CONFIRM_TEST_IDS.dialog}
       icon={icon}
       iconTone={iconTone}

@@ -4,6 +4,7 @@ import { createElement, type ReactNode } from 'react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import automationsEnglish from '@/locales/en/automations.json';
+import { HttpError } from '@/shared/errors/HttpError.ts';
 
 import {
   lockSecondsLeft,
@@ -115,5 +116,53 @@ describe('Undo after a delete (Round 2 #18)', () => {
     api.restoreAutomation.mockRejectedValue(new Error('gone'));
     await deleteThenUndo('live');
     expect(api.goLiveAutomation).not.toHaveBeenCalled();
+  });
+});
+
+describe('a way to start waiting on Meta (bug 49)', () => {
+  const refusal = () =>
+    new HttpError('refused', 409, '/x', 'POST', {
+      error: {
+        reason: 'automation_not_ready',
+        errors: [
+          {
+            field: 'trigger_type',
+            reason: 'feature_not_offered',
+            message: '"mention" is waiting on Meta and cannot go live yet.',
+          },
+        ],
+      },
+    });
+
+  beforeEach(() => {
+    for (const call of [...Object.values(api), ...Object.values(toast)]) call.mockReset();
+    api.goLiveAutomation.mockRejectedValue(refusal());
+  });
+
+  it.each([
+    [
+      'names the start in words',
+      'mention',
+      "@mention is waiting on Meta's approval and can't go live yet.",
+    ],
+    [
+      'says it plainly when the start is not known',
+      undefined,
+      "This way to start is waiting on Meta's approval and can't go live yet.",
+    ],
+  ] as const)('%s', async (_label, triggerType, message) => {
+    const { result } = renderHook(() => useAutomationStatusActions(), {
+      wrapper: queryWrapper,
+    });
+    const outcome = await act(() =>
+      result.current.goLive(
+        { id: 'aut_1', name: 'Tags', ...(triggerType ? { triggerType } : {}) },
+        { resume: false, first: false },
+      ),
+    );
+    expect(outcome).toEqual({
+      kind: 'notReady',
+      problems: [{ field: 'trigger_type', code: 'feature_not_offered', message }],
+    });
   });
 });

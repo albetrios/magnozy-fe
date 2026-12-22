@@ -39,7 +39,8 @@ export const automationKeys = {
   list: (accountId: string, sort: AutomationSort) =>
     ['automations', 'list', accountId, sort] as const,
   one: (automationId: string) => ['automations', 'one', automationId] as const,
-  problems: (accountId: string) => ['automations', 'problems', accountId] as const,
+  problems: (accountId: string, connectionId: string | null) =>
+    ['automations', 'problems', accountId, connectionId] as const,
   followers: (accountId: string) => ['automations', 'followers', accountId] as const,
   suggestions: (accountId: string) => ['automations', 'suggestions', accountId] as const,
   /** The organization's checklist, keyed by the account open (it belongs to one organization). */
@@ -81,14 +82,31 @@ export async function listAutomations(
   return rows.map(toAutomationRow);
 }
 
-/** The account's open problems (`GET /app/health/problems?state=open`). */
-export async function listHealthProblems(accountId: string): Promise<HealthProblem[]> {
-  const path = buildApiPath('/app/health/problems', undefined, {
-    channel_account_id: accountId,
-    state: 'open',
-  });
+/**
+ * The account's open problems and, given its connection, its Meta business's too
+ * (`GET /app/health/problems?state=open`). A business problem (login ending or ended, a
+ * permission missing) carries no account id, so the read is unfiltered and kept here: the
+ * account's own rows, plus the rows with no account on `connectionId` (bug 11).
+ */
+export async function listHealthProblems({
+  accountId,
+  connectionId,
+}: {
+  accountId: string;
+  connectionId: string | null;
+}): Promise<HealthProblem[]> {
+  const path = buildApiPath('/app/health/problems', undefined, { state: 'open' });
   const rows = await fetchAllPages(path, healthProblemWire, 'health problems');
-  return rows.map(toHealthProblem).filter((row) => row !== null);
+  return rows
+    .filter(
+      (row) =>
+        row.channel_account_id === accountId ||
+        (row.channel_account_id === null &&
+          connectionId !== null &&
+          row.channel_connection_id === connectionId),
+    )
+    .map(toHealthProblem)
+    .filter((row) => row !== null);
 }
 
 const automationWordsWire = z.object({ keywords: z.array(z.string()) });

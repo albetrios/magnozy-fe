@@ -5,11 +5,6 @@ import { DateTimePrefsCard } from '@/shared/components/DateTimePrefsCard/index.t
 import { LanguagePrefsCard } from '@/shared/components/LanguagePrefsCard/index.ts';
 import { MoneyPrefsCard } from '@/shared/components/MoneyPrefsCard/index.ts';
 import {
-  darkModeFor,
-  saveDarkMode,
-  type ThemeChoice,
-} from '@/shared/components/SettingsModal/account/appearance/appearance-api.ts';
-import {
   SettingsPageBody,
   SettingsPageSection,
   SettingsRow,
@@ -24,11 +19,12 @@ import {
 import { SettingsSectionHeader } from '@/shared/components/SettingsModal/SettingsPanelShell.tsx';
 import { type AppIcon, Monitor, Moon, Sun, Zap } from '@/shared/icons/index.ts';
 import { notify } from '@/shared/notify/index.ts';
-import { useThemeStore } from '@/shared/store/useThemeStore/index.ts';
+import { saveAccountTheme } from '@/shared/store/useThemeStore/account-theme.ts';
+import { type ThemeMode, useThemeStore } from '@/shared/store/useThemeStore/index.ts';
 
 const K = SETTINGS_KEYS.panels.appearance;
 
-const THEMES: { id: ThemeChoice; icon: AppIcon }[] = [
+const THEMES: { id: ThemeMode; icon: AppIcon }[] = [
   { id: 'light', icon: Sun },
   { id: 'dark', icon: Moon },
   { id: 'system', icon: Monitor },
@@ -78,7 +74,7 @@ function PreviewPane({
   );
 }
 
-function ThemePreview({ id }: { id: ThemeChoice }) {
+function ThemePreview({ id }: { id: ThemeMode }) {
   const frame = 'block h-29.5 overflow-hidden rounded-md border';
   if (id === 'system') {
     return (
@@ -103,13 +99,11 @@ export function AccountAppearancePanel() {
   const reduceMotion = useThemeStore((s) => s.reduceMotion);
   const setReduceMotion = useThemeStore((s) => s.setReduceMotion);
 
-  const pick = (next: ThemeChoice) => {
+  const pick = (next: ThemeMode) => {
     if (next === theme) return;
     setTheme(next);
-    const dark = darkModeFor(next);
-    if (dark !== null) {
-      saveDarkMode(dark).catch(() => notify.error(t(K.saveFailed)));
-    }
+    // Light and Dark go to the account; System stays on this device.
+    saveAccountTheme(next).catch(() => notify.error(t(K.saveFailed)));
   };
 
   return (
