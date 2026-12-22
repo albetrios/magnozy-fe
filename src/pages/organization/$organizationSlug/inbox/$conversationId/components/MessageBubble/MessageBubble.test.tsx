@@ -581,11 +581,16 @@ describe('MessageBubble', () => {
       );
     }
 
-    it('draws three photos as three tiles of one grid', async () => {
+    it('draws three photos as three tiles of one labelled grid, each named by its place', async () => {
       renderFiles({ attachments: [photo('one'), photo('two'), photo('three')] });
-      const grid = await screen.findByTestId('inbox-message-media-grid');
-      const tiles = within(grid).getAllByRole('button', { name: 'Photo or video' });
-      expect(tiles).toHaveLength(3);
+      const grid = await screen.findByRole('group', { name: 'Photos and videos (3)' });
+      expect(grid).toHaveAttribute('data-testid', 'inbox-message-media-grid');
+      const tiles = within(grid).getAllByRole('button');
+      expect(tiles.map((tile) => tile.getAttribute('aria-label'))).toEqual([
+        'Photo or video 1 of 3',
+        'Photo or video 2 of 3',
+        'Photo or video 3 of 3',
+      ]);
       expect(tiles.map((tile) => tile.querySelector('img')?.getAttribute('src'))).toEqual(
         [
           'https://cdn.example/one.jpg',
@@ -626,10 +631,47 @@ describe('MessageBubble', () => {
         ],
       });
       const grid = await screen.findByTestId('inbox-message-media-grid');
-      expect(
-        within(grid).getAllByRole('button', { name: 'Photo or video' }),
-      ).toHaveLength(2);
+      expect(within(grid).getAllByRole('button')).toHaveLength(2);
       expect(screen.getByText('Voice message')).toBeInTheDocument();
+    });
+
+    it.each([4, 6])('draws %i photos as that many tiles, two to a row', async (count) => {
+      renderFiles({
+        attachments: Array.from({ length: count }, (_, index) => photo(`photo-${index}`)),
+      });
+      const grid = await screen.findByTestId('inbox-message-media-grid');
+      expect(grid).toHaveClass('grid-cols-2');
+      const tiles = within(grid).getAllByRole('button');
+      expect(tiles).toHaveLength(count);
+      expect(tiles.at(-1)).toHaveAttribute(
+        'aria-label',
+        `Photo or video ${count} of ${count}`,
+      );
+    });
+
+    it('plays a video tile in the grid on a tap, and pauses it on the next', async () => {
+      renderFiles({
+        attachments: [
+          photo('one'),
+          { type: 'video', url: 'https://cdn.example/clip.mp4' },
+        ],
+      });
+      const video = await screen.findByRole('button', { name: 'Photo or video 2 of 2' });
+      expect(video.querySelector('video')).not.toBeNull();
+      expect(video).toHaveAttribute('aria-pressed', 'false');
+      fireEvent.click(video);
+      expect(video).toHaveAttribute('aria-pressed', 'true');
+      fireEvent.click(video);
+      expect(video).toHaveAttribute('aria-pressed', 'false');
+    });
+
+    it('draws a link Meta no longer serves as a plain tile beside the working ones', async () => {
+      renderFiles({
+        attachments: [photo('one'), { type: 'image', url: null }, photo('three')],
+      });
+      const grid = await screen.findByTestId('inbox-message-media-grid');
+      expect(within(grid).getAllByRole('button')).toHaveLength(2);
+      expect(within(grid).getByText('Photo or video')).toHaveClass('aspect-square');
     });
 
     it('keeps one frame for a story reply carrying two files', async () => {

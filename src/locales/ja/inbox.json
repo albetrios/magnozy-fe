@@ -90,6 +90,8 @@
     "youReplied": "Replied to their message",
     "quotedMissing": "An earlier message",
     "media": "Photo or video",
+    "mediaOf": "写真または動画（{{count}} 件中 {{position}} 件目）",
+    "mediaGroup": "写真と動画（{{count}}）",
     "audio": "Voice message",
     "file": "File",
     "storyReply": "Replied to your story",

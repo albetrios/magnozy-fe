@@ -90,6 +90,8 @@
     "youReplied": "Replied to their message",
     "quotedMissing": "An earlier message",
     "media": "Photo or video",
+    "mediaOf": "صورة أو فيديو {{position}} من {{count}}",
+    "mediaGroup": "الصور والفيديوهات ({{count}})",
     "audio": "Voice message",
     "file": "File",
     "storyReply": "Replied to your story",

@@ -104,6 +104,8 @@ export const INBOX_KEYS = {
     youReplied: 'message.youReplied',
     quotedMissing: 'message.quotedMissing',
     media: 'message.media',
+    mediaOf: 'message.mediaOf',
+    mediaGroup: 'message.mediaGroup',
     audio: 'message.audio',
     file: 'message.file',
     storyReply: 'message.storyReply',

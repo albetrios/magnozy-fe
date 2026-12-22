@@ -90,6 +90,8 @@
     "youReplied": "Replied to their message",
     "quotedMissing": "An earlier message",
     "media": "Photo or video",
+    "mediaOf": "Photo or video {{position}} of {{count}}",
+    "mediaGroup": "Photos and videos ({{count}})",
     "audio": "Voice message",
     "file": "File",
     "storyReply": "Replied to your story",

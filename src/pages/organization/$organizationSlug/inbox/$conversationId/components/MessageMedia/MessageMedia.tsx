@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { type ReactNode, type RefObject, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
 import { cn } from '@/lib/utils.ts';
@@ -7,11 +7,21 @@ import {
   HoverCardContent,
   HoverCardTrigger,
 } from '@/shared/components/ui/hover-card.tsx';
+import {
+  Popover,
+  PopoverContent,
+  PopoverTrigger,
+} from '@/shared/components/ui/popover.tsx';
 import { useCanHover } from '@/shared/hooks/useCanHover/index.ts';
 import { ImageIcon, Play } from '@/shared/icons/index.ts';
 
 import { INBOX_KEYS, INBOX_NS } from '../../../inbox.constants.ts';
-import { isVideoMedia } from './message-media.util.ts';
+import {
+  DEFAULT_PREVIEW_PLACEMENT,
+  isVideoMedia,
+  type PreviewPlacement,
+  previewPlacementBeside,
+} from './message-media.util.ts';
 
 /**
  * How a piece of media sits in the chat — the shape Instagram gives it in a DM; `tile` is one
@@ -36,19 +46,136 @@ const PREVIEW_CLASS = {
   wide: 'max-h-110 w-90',
 } as const;
 
+/** The larger view's card: as large as its picture, no padding. */
+const PREVIEW_CARD_CLASS = 'flex w-auto max-w-95 flex-col gap-0 overflow-hidden p-0';
+
+/** A link Meta no longer serves, or a picture that would not load: a plain tile of its shape. */
+function MediaUnavailable({ shape }: { shape: MessageMediaShape }) {
+  const { t } = useTranslation(INBOX_NS);
+  return (
+    <span
+      className={cn(
+        'bg-muted text-muted-foreground flex items-center justify-center gap-2 text-[0.75rem] font-semibold',
+        THUMB_CLASS[shape],
+        shape === 'post' && 'aspect-4/5',
+      )}
+    >
+      <ImageIcon className="size-4" aria-hidden />
+      {t(INBOX_KEYS.message.media)}
+    </span>
+  );
+}
+
+/**
+ * The inline picture or first frame, as a button: its size per shape, a play mark on a still
+ * video. A plain function, not a component, so a hover card's or popover's trigger (`asChild`)
+ * wraps the button itself.
+ */
+function mediaThumb({
+  attach,
+  name,
+  shape,
+  tall,
+  playMark,
+  pressed,
+  onTap,
+  onHover,
+  children,
+}: {
+  /** Keeps the button, so its larger view can be placed beside it. */
+  attach: (element: HTMLButtonElement | null) => void;
+  name: string;
+  shape: MessageMediaShape;
+  tall: boolean;
+  /** A video not playing shows the play mark. */
+  playMark: boolean;
+  /** A video that plays in place: whether it is playing (`aria-pressed`). */
+  pressed: boolean | undefined;
+  onTap: () => void;
+  onHover: (hovered: boolean) => void;
+  children: ReactNode;
+}) {
+  return (
+    <button
+      ref={attach}
+      type="button"
+      data-slot="message-media"
+      aria-label={name}
+      aria-pressed={pressed}
+      onClick={onTap}
+      onPointerEnter={() => onHover(true)}
+      onPointerLeave={() => onHover(false)}
+      className={cn(
+        'bg-muted relative block overflow-hidden',
+        shape === 'post' ? 'w-full' : 'border-border border',
+        THUMB_CLASS[shape],
+        tall && shape === 'post' && 'aspect-9/16',
+      )}
+    >
+      {children}
+      {playMark ? (
+        <span className="absolute inset-0 flex items-center justify-center">
+          <span
+            data-slot="pill"
+            className="bg-overlay/50 text-primary-foreground flex size-10 items-center justify-center rounded-full"
+          >
+            <Play className="size-4 fill-current" aria-hidden />
+          </span>
+        </span>
+      ) : null}
+    </button>
+  );
+}
+
+/** The larger view: the picture or the playing video, and the whole caption under it. */
+function MediaPreview({
+  media,
+  tall,
+  caption,
+}: {
+  media: ReactNode;
+  tall: boolean;
+  caption: string | null;
+}) {
+  return (
+    <>
+      <span
+        className={cn(
+          'bg-muted block overflow-hidden',
+          tall ? PREVIEW_CLASS.tall : PREVIEW_CLASS.wide,
+        )}
+      >
+        {media}
+      </span>
+      {caption ? (
+        <p
+          dir="auto"
+          className="max-h-36 overflow-y-auto px-3 py-2.5 text-[0.8125rem] leading-relaxed wrap-anywhere whitespace-pre-wrap"
+        >
+          {caption}
+        </p>
+      ) : null}
+    </>
+  );
+}
+
 /**
  * One picture or video in the chat, as Instagram shows it in a DM — her photo, the story she
  * answered or mentioned you in, the post or reel she shared — and, resting the pointer on it, a
  * larger preview beside the chat (no modal): the picture, or the video playing muted on a loop,
  * with the whole caption under it. Inline, a video shows its first frame and a play mark, and plays
- * while hovered. On a touch screen a tap plays or pauses it in place. A link Meta no longer serves
- * (they expire) shows a plain tile; a story link that turns out to be a video is played as one.
+ * while hovered. On a touch screen a tap plays or pauses it in place — and a grid tile, too small
+ * to see well, opens the same larger view in a popover instead (lane 12 #5: outside tap or Escape
+ * closes it, focus goes back to the tile). A link Meta no longer serves (they expire) shows a
+ * plain tile; a story link that turns out to be a video is played as one.
  */
 export function MessageMedia({
   type,
   url,
   shape,
   caption = null,
+  label,
+  previewClearOf,
 }: {
   /** Meta's attachment type (`image`, `video`, `ig_reel`, `story_mention`…). */
   type: string;
@@ -56,28 +183,23 @@ export function MessageMedia({
   shape: MessageMediaShape;
   /** A shared post's caption, shown whole in the preview. */
   caption?: string | null;
+  /** Its accessible name — a grid tile's says which of the files it is ("2 of 4"). */
+  label?: string;
+  /** The grid it sits in: its larger view opens beside the whole grid, never over a tile. */
+  previewClearOf?: RefObject<HTMLElement | null>;
 }) {
   const { t } = useTranslation(INBOX_NS);
+  const name = label ?? t(INBOX_KEYS.message.media);
   const canHover = useCanHover();
+  const [thumbElement, setThumbElement] = useState<HTMLButtonElement | null>(null);
+  const [isPreviewOpen, setPreviewOpen] = useState(false);
+  const [placement, setPlacement] = useState<PreviewPlacement>(DEFAULT_PREVIEW_PLACEMENT);
   const [asVideo, setAsVideo] = useState(() => isVideoMedia({ type, url }));
   const [failed, setFailed] = useState(false);
   const [playing, setPlaying] = useState(false);
   const tall = shape === 'story' || (shape === 'post' && asVideo);
 
-  if (!url || failed) {
-    return (
-      <span
-        className={cn(
-          'bg-muted text-muted-foreground flex items-center justify-center gap-2 text-[0.75rem] font-semibold',
-          THUMB_CLASS[shape],
-          shape === 'post' && 'aspect-4/5',
-        )}
-      >
-        <ImageIcon className="size-4" aria-hidden />
-        {t(INBOX_KEYS.message.media)}
-      </span>
-    );
-  }
+  if (!url || failed) return <MediaUnavailable shape={shape} />;
 
   const media = (variant: 'thumb' | 'preview') =>
     asVideo ? (
@@ -103,7 +225,7 @@ export function MessageMedia({
     ) : (
       <img
         src={url}
-        alt={variant === 'thumb' ? t(INBOX_KEYS.message.media) : ''}
+        alt={variant === 'thumb' ? name : ''}
         loading="lazy"
         referrerPolicy="no-referrer"
         // A story link can be a video under an image-looking address: try it as one.
@@ -112,62 +234,63 @@ export function MessageMedia({
       />
     );
 
-  const thumb = (
-    <button
-      type="button"
-      data-slot="message-media"
-      aria-label={t(INBOX_KEYS.message.media)}
-      aria-pressed={asVideo ? playing : undefined}
-      onClick={() => asVideo && setPlaying((now) => !now)}
-      onPointerEnter={() => canHover && asVideo && setPlaying(true)}
-      onPointerLeave={() => canHover && asVideo && setPlaying(false)}
-      className={cn(
-        'bg-muted relative block overflow-hidden',
-        shape === 'post' ? 'w-full' : 'border-border border',
-        THUMB_CLASS[shape],
-        tall && shape === 'post' && 'aspect-9/16',
-      )}
-    >
-      {media('thumb')}
-      {asVideo && !playing ? (
-        <span className="absolute inset-0 flex items-center justify-center">
-          <span
-            data-slot="pill"
-            className="bg-overlay/50 text-primary-foreground flex size-10 items-center justify-center rounded-full"
-          >
-            <Play className="size-4 fill-current" aria-hidden />
-          </span>
-        </span>
-      ) : null}
-    </button>
-  );
+  // On touch a grid tile opens its larger view on a tap, instead of playing in place.
+  const opensOnTap = !canHover && shape === 'tile';
+  const canPlayInPlace = asVideo && !opensOnTap;
+  const thumb = mediaThumb({
+    attach: setThumbElement,
+    name,
+    shape,
+    tall,
+    playMark: asVideo && !playing,
+    pressed: canPlayInPlace ? playing : undefined,
+    onTap: () => canPlayInPlace && setPlaying((now) => !now),
+    onHover: (hovered) => canHover && asVideo && setPlaying(hovered),
+    children: media('thumb'),
+  });
 
+  const preview = <MediaPreview media={media('preview')} tall={tall} caption={caption} />;
+
+  if (opensOnTap) {
+    return (
+      <Popover open={isPreviewOpen} onOpenChange={setPreviewOpen}>
+        <PopoverTrigger asChild>{thumb}</PopoverTrigger>
+        <PopoverContent side="bottom" aria-label={name} className={PREVIEW_CARD_CLASS}>
+          {preview}
+        </PopoverContent>
+      </Popover>
+    );
+  }
   if (!canHover) return thumb;
+  // A grid tile's view is placed as it opens, clear of the whole grid.
+  const openPreview = (next: boolean) => {
+    const area = previewClearOf?.current;
+    if (next && thumbElement && area) {
+      setPlacement(
+        previewPlacementBeside({
+          tile: thumbElement.getBoundingClientRect(),
+          area: area.getBoundingClientRect(),
+          viewportWidth: window.innerWidth,
+        }),
+      );
+    }
+    setPreviewOpen(next);
+  };
   return (
-    <HoverCard openDelay={300} closeDelay={80}>
+    <HoverCard
+      open={isPreviewOpen}
+      onOpenChange={openPreview}
+      openDelay={300}
+      closeDelay={80}
+    >
       <HoverCardTrigger asChild>{thumb}</HoverCardTrigger>
       <HoverCardContent
-        side="right"
+        side={placement.side}
         align="center"
-        sideOffset={12}
-        className="flex w-auto max-w-95 flex-col gap-0 overflow-hidden p-0"
+        sideOffset={placement.sideOffset}
+        className={PREVIEW_CARD_CLASS}
       >
-        <span
-          className={cn(
-            'bg-muted block overflow-hidden',
-            tall ? PREVIEW_CLASS.tall : PREVIEW_CLASS.wide,
-          )}
-        >
-          {media('preview')}
-        </span>
-        {caption ? (
-          <p
-            dir="auto"
-            className="max-h-36 overflow-y-auto px-3 py-2.5 text-[0.8125rem] leading-relaxed wrap-anywhere whitespace-pre-wrap"
-          >
-            {caption}
-          </p>
-        ) : null}
+        {preview}
       </HoverCardContent>
     </HoverCard>
   );

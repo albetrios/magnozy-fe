@@ -1,4 +1,4 @@
-import type { ReactNode } from 'react';
+import { type ReactNode, useRef } from 'react';
 import { useTranslation } from 'react-i18next';
 
 import { cn } from '@/lib/utils.ts';
@@ -170,16 +170,31 @@ function fileKey(attachment: MessageAttachment, index: number): string {
   return `${index}:${attachment.url ?? ''}`;
 }
 
-/** Two or more photos and videos: a 2-column grid of square tiles (3 → 2 + 1). */
+/**
+ * Two or more photos and videos: a 2-column grid of square tiles (3 → 2 + 1), one labelled group
+ * ("Photos and videos (4)"), each tile named by its place ("Photo or video 2 of 4") and opening
+ * its larger view beside the whole grid.
+ */
 function MediaGrid({ visuals }: { visuals: readonly MessageAttachment[] }) {
+  const { t } = useTranslation(INBOX_NS);
+  const grid = useRef<HTMLSpanElement>(null);
+  const count = visuals.length;
   return (
-    <span data-testid={INBOX_TEST_IDS.mediaGrid} className="grid grid-cols-2 gap-1">
+    <span
+      ref={grid}
+      role="group"
+      aria-label={t(INBOX_KEYS.message.mediaGroup, { count })}
+      data-testid={INBOX_TEST_IDS.mediaGrid}
+      className="grid grid-cols-2 gap-1"
+    >
       {visuals.map((attachment, index) => (
         <MessageMedia
           key={fileKey(attachment, index)}
           type={attachment.type}
           url={attachment.url}
           shape="tile"
+          label={t(INBOX_KEYS.message.mediaOf, { position: index + 1, count })}
+          previewClearOf={grid}
         />
       ))}
     </span>
