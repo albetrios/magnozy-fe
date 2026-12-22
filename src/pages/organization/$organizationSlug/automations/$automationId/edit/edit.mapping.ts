@@ -257,14 +257,45 @@ export function hasHiddenHello(
 }
 
 /**
+ * Pure: the target as its scope uses it (contract C1, bug 17) — a post only for "One post", a story
+ * only for one story of a story reply, dates only for a date range; a pick left from another
+ * scope stays in the form and is not sent. "Next post" sends the post `stored` already holds for
+ * it, since changing it (to none included) answers `409 next_post_already_linked`.
+ */
+function targetOf(
+  values: BuilderValues,
+  stored: BuilderValues | null,
+): Pick<
+  AutomationWriteBody,
+  | 'target_instagram_media_id'
+  | 'target_instagram_story_id'
+  | 'target_starts_at'
+  | 'target_ends_at'
+> {
+  const scope = values.targetScope;
+  const isStory = values.triggerType === 'story_reply';
+  const storedNextId = stored?.targetScope === 'next' ? stored.targetMediaId : '';
+  const pickedId = scope === 'specific' && !isStory ? values.targetMediaId : '';
+  return {
+    target_instagram_media_id: (scope === 'next' ? storedNextId : pickedId) || null,
+    target_instagram_story_id:
+      (scope === 'specific' && isStory && values.targetStoryId) || null,
+    target_starts_at: scope === 'between' ? fromLocalInput(values.targetStartsAt) : null,
+    target_ends_at: scope === 'between' ? fromLocalInput(values.targetEndsAt) : null,
+  };
+}
+
+/**
  * Pure: the writable body of the values. `steps` are the saved ones: versions after the
  * first, the hello's wait and nudge, and any message kind the builder does not edit are
  * written back unchanged. The hello is on only for a start that shows its step; its words are
- * kept either way.
+ * kept either way. `stored` are the saved automation's values (`null` for a draft not saved
+ * yet), for the post a "next post" target already holds.
  */
 export function toWriteBody(
   values: BuilderValues,
   saved: Record<string, unknown>,
+  stored: BuilderValues | null = null,
 ): AutomationWriteBody {
   const hello = recordOf(saved.hello);
   const follow = recordOf(saved.follow);
@@ -301,10 +332,7 @@ export function toWriteBody(
     also_start_from: alsoStartFor(values.triggerType, values.alsoStartFrom),
     default_reply_mode: defaultReplyModeOf(values),
     target_scope: values.targetScope,
-    target_instagram_media_id: values.targetMediaId || null,
-    target_instagram_story_id: values.targetStoryId || null,
-    target_starts_at: fromLocalInput(values.targetStartsAt),
-    target_ends_at: fromLocalInput(values.targetEndsAt),
+    ...targetOf(values, stored),
     keywords: values.answersAnything ? [] : values.keywords,
     keyword_match: values.answersAnything ? 'any' : values.keywordMode,
     starter_questions: values.starterQuestions,

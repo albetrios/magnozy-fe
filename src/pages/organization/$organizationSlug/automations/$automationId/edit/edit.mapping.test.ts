@@ -178,4 +178,66 @@ describe('edit mapping', () => {
       detailFromWire({ ...wire, updated_by_user_id: 'usr_nora' }).updatedByUserId,
     ).toBe('usr_nora');
   });
+
+  it('sends the picked post only for "One post", never with another scope (#17)', () => {
+    const seed = startOptionOf('comment')?.seed;
+    if (!seed) throw new Error('missing seed');
+    const picked = {
+      ...valuesFromSeed(seed, copy),
+      targetMediaId: '17890001',
+      targetStoryId: '17890002',
+      targetStartsAt: '2026-12-13T10:00',
+      targetEndsAt: '2026-12-14T10:00',
+    };
+    const targetOf = (targetScope: (typeof picked)['targetScope']) => {
+      const body = toWriteBody({ ...picked, targetScope }, {});
+      return [
+        body.target_instagram_media_id,
+        body.target_instagram_story_id,
+        body.target_starts_at,
+        body.target_ends_at,
+      ];
+    };
+    expect(targetOf('specific')).toEqual(['17890001', null, null, null]);
+    expect(targetOf('any')).toEqual([null, null, null, null]);
+    expect(targetOf('next')).toEqual([null, null, null, null]);
+    expect(targetOf('between')).toEqual([
+      null,
+      null,
+      fromLocalInput('2026-12-13T10:00'),
+      fromLocalInput('2026-12-14T10:00'),
+    ]);
+  });
+
+  it('sends the story only for one story of a story reply (#17)', () => {
+    const seed = startOptionOf('story_reply')?.seed;
+    if (!seed) throw new Error('missing seed');
+    const values = {
+      ...valuesFromSeed(seed, copy),
+      targetMediaId: '17890001',
+      targetStoryId: '17890002',
+    };
+    const one = toWriteBody({ ...values, targetScope: 'specific' }, {});
+    expect(one.target_instagram_story_id).toBe('17890002');
+    expect(one.target_instagram_media_id).toBeNull();
+    const any = toWriteBody({ ...values, targetScope: 'any' }, {});
+    expect(any.target_instagram_story_id).toBeNull();
+  });
+
+  it('keeps the post a stored "Next post" found, whatever was picked since (#17)', () => {
+    const linked = detailFromWire({
+      ...wire,
+      target_scope: 'next',
+      target_instagram_media_id: '17890001',
+      target_starts_at: '2026-12-01T00:00:00Z',
+    }).values;
+    const body = toWriteBody({ ...linked, targetMediaId: '17890009' }, {}, linked);
+    expect(body.target_instagram_media_id).toBe('17890001');
+    expect(body.target_starts_at).toBeNull();
+    // Moving to "Next post" from a stored "One post" starts with no post.
+    const one = { ...linked, targetScope: 'specific' as const };
+    expect(
+      toWriteBody({ ...one, targetScope: 'next' }, {}, one).target_instagram_media_id,
+    ).toBeNull();
+  });
 });

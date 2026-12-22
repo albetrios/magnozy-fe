@@ -140,4 +140,34 @@ describe('BuilderSheet', () => {
     fireEvent.click(await screen.findByTestId('builder-golive-confirm'));
     await waitFor(() => expect(updateAutomation).toHaveBeenCalled());
   });
+
+  it('keeps the pick while the scope changes, and saves "Any post" without it (#17)', async () => {
+    createAutomation.mockReturnValueOnce(new Promise(() => {}));
+    renderWithProviders(
+      <BuilderSheet
+        detail={null}
+        initialValues={testValues('comment', { name: 'Guide', keywords: ['guide'] })}
+        channelAccountId="cha_1"
+        isCopy={false}
+        canWrite
+        onClose={vi.fn()}
+        onSaved={vi.fn()}
+        onDiscardCopy={vi.fn()}
+      />,
+    );
+    fireEvent.click(await screen.findByTestId('builder-scope-specific'));
+    fireEvent.change(await screen.findByTestId('builder-post-id'), {
+      target: { value: '17890001' },
+    });
+    fireEvent.click(screen.getByTestId('builder-scope-any'));
+    fireEvent.click(screen.getByTestId('builder-scope-specific'));
+    expect(await screen.findByTestId('builder-post-id')).toHaveValue('17890001');
+    fireEvent.click(screen.getByTestId('builder-scope-any'));
+    fireEvent.click(screen.getByTestId('builder-save'));
+    await waitFor(() => expect(createAutomation).toHaveBeenCalled());
+    expect(createAutomation.mock.lastCall?.[1]).toMatchObject({
+      target_scope: 'any',
+      target_instagram_media_id: null,
+    });
+  });
 });

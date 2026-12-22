@@ -10,7 +10,9 @@ over the list (full screen below 768px) with the header, the jump rail of the tr
 - `EditPage.tsx` — loads the automation (or seeds a `new` draft from `?start=`), wires close / saved;
   a 404 (deleted, or in another team) shows the not-found state with only "Back to automations".
 - `edit.contracts.ts` — the form values (`builderValuesSchema`), the detail wire schema, limits.
-- `edit.mapping.ts` — wire ⇄ form values; `toWriteBody` keeps saved parts the builder does not edit.
+- `edit.mapping.ts` — wire ⇄ form values; `toWriteBody` keeps saved parts the builder does not edit
+  and sends only the target its scope uses: a post for "One post" (for "Next post" only the one
+  already found), a story for one story, dates for a date range. The rest stays in the form (#17).
 - `edit.validation.ts` — go-live problems (incl. the 4 date-window rules) and the https link rule (D36).
 - `edit.rail.ts` — `railSteps(trigger)`, the per-trigger step list (D38).
 - `edit.api.ts` — get / create (first Save) / update (`expected_updated_at`); the parts the

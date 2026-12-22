@@ -109,7 +109,8 @@ export type TextMessage = Extract<BuilderMessage, { kind: 'text' }>;
 
 /**
  * The builder's form values (react-hook-form). One flat shape for every trigger; the sections
- * a trigger does not show keep their values and are written as they are.
+ * a trigger does not show keep their values, and `toWriteBody` leaves out what would act unseen
+ * (the hello, a target its scope does not use).
  */
 /** @public The schema its inferred type comes from; kept as the wire contract (eslint forbids a type-only const). */
 export const builderValuesSchema = z.object({
