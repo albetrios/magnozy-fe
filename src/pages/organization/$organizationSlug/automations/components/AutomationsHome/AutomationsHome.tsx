@@ -125,7 +125,10 @@ export function AutomationsHome({ account, base, access }: AutomationsHomeProps)
   );
   const empty = emptyReason(rows.length, shown.length, search);
 
-  const go = (href: string) => void navigate({ href });
+  const go = (href: string) => {
+    rowActions.dropGoLiveRead();
+    void navigate({ href });
+  };
   const openRow = (row: { id: string }, options?: { copy?: boolean }) =>
     go(automationHrefs.edit(base, row.id, options));
   const openNew = () => go(automationHrefs.create(base));
@@ -144,10 +147,7 @@ export function AutomationsHome({ account, base, access }: AutomationsHomeProps)
   });
   const problemFix = useProblemFix({
     onReconnect: () => go(automationHrefs.connect(base)),
-    onOpen: (id) => {
-      rowActions.dropGoLiveRead();
-      openRow({ id });
-    },
+    onOpen: (id) => openRow({ id }),
     onRetried: () => void problemsQuery.refetch(),
   });
 
@@ -218,10 +218,7 @@ export function AutomationsHome({ account, base, access }: AutomationsHomeProps)
                 media={row.postId ? (previews.get(row.postId) ?? null) : null}
                 index={index}
                 swipe={swipe}
-                onOpen={() => {
-                  rowActions.dropGoLiveRead();
-                  openRow(row);
-                }}
+                onOpen={() => openRow(row)}
                 onToggle={() => void rowActions.askToggle(row)}
                 onDuplicate={() => rowActions.duplicate(row)}
                 onAnswerMissed={() => void rowActions.askAnswerMissed(row)}

@@ -89,10 +89,13 @@ export function useRowActions({ isFirstLive, openRow, ...access }: RowActionsOpt
   );
   /** What the confirm opens next once it closes (a go-live magnozy-be refused). */
   const nextPending = useRef<PendingAction | null>(null);
-  /** The row being read before its go-live: pressed again it waits; any other action takes over. */
-  const readingRowId = useRef<string | null>(null);
+  /**
+   * The press whose row is read before its go-live: the same row pressed again waits, any other
+   * action takes over. Each press is its own object, so a dropped read never counts again.
+   */
+  const goLivePress = useRef<{ rowId: string } | null>(null);
   const dropGoLiveRead = () => {
-    readingRowId.current = null;
+    goLivePress.current = null;
   };
   const denied = () => notify.info(t(KEYS.toast.viewer));
 
@@ -130,9 +133,10 @@ export function useRowActions({ isFirstLive, openRow, ...access }: RowActionsOpt
       setPending({ kind, row });
       return;
     }
-    if (readingRowId.current === row.id) return;
-    readingRowId.current = row.id;
-    const isPressedLast = () => readingRowId.current === row.id;
+    if (goLivePress.current?.rowId === row.id) return;
+    const press = { rowId: row.id };
+    goLivePress.current = press;
+    const isPressedLast = () => goLivePress.current === press;
     try {
       const problems = await missingPartsOf(row);
       if (!isPressedLast()) return;
@@ -226,7 +230,7 @@ export function useRowActions({ isFirstLive, openRow, ...access }: RowActionsOpt
       nextPending.current = null;
     },
     confirm,
-    /** Opening a row: a go-live still being read asks nothing over the builder. */
+    /** Leaving the list for another screen: a go-live still being read asks nothing over it. */
     dropGoLiveRead,
     askToggle,
     askDelete,

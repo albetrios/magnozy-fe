@@ -411,6 +411,29 @@ describe('useRowActions › the starter message without its link (#16)', () => {
     }
   });
 
+  it('answers the second press on a row, not the read dropped before it', async () => {
+    const dropped = Promise.withResolvers<Awaited<ReturnType<typeof content>>>();
+    const wanted = Promise.withResolvers<Awaited<ReturnType<typeof content>>>();
+    content.mockReturnValueOnce(dropped.promise).mockReturnValueOnce(wanted.promise);
+    toast.error.mockClear();
+    const { result } = renderHook(() => useRowActions(writer), {
+      wrapper: createQueryWrapper(),
+    });
+    const draft: AutomationRow = { ...row, status: 'draft' };
+    act(() => void result.current.askToggle(draft));
+    act(() => result.current.dropGoLiveRead());
+    act(() => void result.current.askToggle(draft));
+    // The first read still answers with the words missing, as before the edit.
+    await act(async () =>
+      dropped.resolve({ keywords: [], helloOn: false, messages: [] }),
+    );
+    expect(result.current.pending).toBeNull();
+    await act(async () =>
+      wanted.resolve({ keywords: ['guide'], helloOn: false, messages: [] }),
+    );
+    expect(result.current.pending).toMatchObject({ kind: 'goLive', row: draft });
+  });
+
   it('reads once however often it is pressed, and never replaces an open confirm', async () => {
     content.mockClear();
     const read = Promise.withResolvers<Awaited<ReturnType<typeof content>>>();
