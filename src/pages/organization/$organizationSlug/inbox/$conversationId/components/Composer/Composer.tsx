@@ -371,7 +371,8 @@ interface RestoredReplies {
 
 /**
  * Puts a chat's refused replies back in its box (#59, lane 12 #3): at once while the chat is
- * open, when its composer opens again, and the moment its box is empty again — every one of
+ * open, when its composer opens again, and the moment its box is empty again (a box holding only
+ * spaces, line breaks or invisible characters counts as empty, and gives way) — every one of
  * them, joined by a blank line in the order they were typed. While the member has typed
  * something else they wait, never overwriting it; a box that still holds exactly what the last
  * restore put there takes the new one in, in its place.
@@ -390,7 +391,9 @@ function useRestoreRefusedReplies({
     const current = form.getValues('text');
     const previous = restored.current;
     const untouched = previous !== null && current === previous.text;
-    if (current !== '' && !untouched) return;
+    // A box the member typed in keeps what they typed: the texts wait.
+    const isFree = isBlankText(current) || untouched;
+    if (!isFree) return;
     const taken = takeRefusedReplies(conversationId);
     if (taken.length === 0) return;
     const replies = untouched ? inPressOrder([...previous.replies, ...taken]) : taken;
@@ -427,12 +430,11 @@ export function Composer({ conversation }: { conversation: Conversation }) {
     defaultValues: { text: '' },
   });
   const draft = useWatch({ control: form.control, name: 'text' });
+  // A blank draft (only spaces, line breaks or invisible characters) counts as empty — for the
+  // refused texts coming back, and for Send, which holds it as blank, never as too long.
+  const blank = isBlankText(draft);
   // Every refused reply's text comes back to its own chat (#59, lane 12 #3).
-  useRestoreRefusedReplies({
-    conversationId: conversation.id,
-    form,
-    isEmpty: draft === '',
-  });
+  useRestoreRefusedReplies({ conversationId: conversation.id, form, isEmpty: blank });
   const roomLeftId = useId();
   const endsAt = conversation.window.ends_at;
   const closed =
@@ -481,10 +483,9 @@ export function Composer({ conversation }: { conversation: Conversation }) {
     }
   };
 
-  // A blank draft (only spaces or invisible characters) is held as blank, never as too
-  // long: 400 zero-width spaces fill the bytes but Send says "write a message first", so
-  // the room line stays at the full limit rather than saying it is over.
-  const blank = isBlankText(draft);
+  // A blank draft is held as blank, never as too long: 400 zero-width spaces fill the bytes
+  // but Send says "write a message first", so the room line stays at the full limit rather
+  // than saying it is over.
   const bytesLeft = blank
     ? REPLY_MAX_BYTES
     : REPLY_MAX_BYTES - utf8ByteLength(draft.trim());

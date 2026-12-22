@@ -299,6 +299,82 @@ describe('Composer', () => {
       fireEvent.change(field, { target: { value: '' } });
       await waitFor(() => expect(field).toHaveValue('Refused text'));
     });
+
+    it('treats a box that only looks empty as empty: a line break gives way at once', async () => {
+      const answer = Promise.withResolvers<Answer>();
+      vi.mocked(sendReply).mockReset();
+      vi.mocked(sendReply).mockReturnValueOnce(answer.promise);
+      const field = await typeReply('');
+      sendText('Refused text');
+      await waitFor(() => expect(sendReply).toHaveBeenCalledTimes(1));
+      // Shift+Enter leaves a line break: nothing a reader sees.
+      fireEvent.change(field, { target: { value: '\n' } });
+
+      await act(async () => answer.reject(new Error('refused')));
+      await waitFor(() => expect(field).toHaveValue('Refused text'));
+    });
+
+    it('brings the waiting texts back when a typed draft is cleared down to a line break', async () => {
+      const answer = Promise.withResolvers<Answer>();
+      vi.mocked(sendReply).mockReset();
+      vi.mocked(sendReply).mockReturnValueOnce(answer.promise);
+      const field = await typeReply('');
+      sendText('Refused text');
+      await waitFor(() => expect(sendReply).toHaveBeenCalledTimes(1));
+      fireEvent.change(field, { target: { value: 'A new draft' } });
+      await act(async () => answer.reject(new Error('refused')));
+      expect(field).toHaveValue('A new draft');
+
+      fireEvent.change(field, { target: { value: ' \n' } });
+      await waitFor(() => expect(field).toHaveValue('Refused text'));
+    });
+
+    it('puts three refused texts back, in the order typed, whichever refusal lands first', async () => {
+      const answers = [
+        Promise.withResolvers<Answer>(),
+        Promise.withResolvers<Answer>(),
+        Promise.withResolvers<Answer>(),
+      ] as const;
+      vi.mocked(sendReply).mockReset();
+      for (const answer of answers)
+        vi.mocked(sendReply).mockReturnValueOnce(answer.promise);
+      const field = await typeReply('');
+      for (const [index, text] of ['One', 'Two', 'Three'].entries()) {
+        sendText(text);
+        await waitFor(() => expect(sendReply).toHaveBeenCalledTimes(index + 1));
+      }
+
+      await act(async () => answers[1].reject(new Error('refused')));
+      await act(async () => answers[2].reject(new Error('refused')));
+      await act(async () => answers[0].reject(new Error('refused')));
+      await waitFor(() => expect(field).toHaveValue('One\n\nTwo\n\nThree'));
+    });
+
+    it('shows refused texts whole even over the limit, Send held until shortened (D17)', async () => {
+      const first = Promise.withResolvers<Answer>();
+      const second = Promise.withResolvers<Answer>();
+      vi.mocked(sendReply).mockReset();
+      vi.mocked(sendReply)
+        .mockReturnValueOnce(first.promise)
+        .mockReturnValueOnce(second.promise);
+      const field = await typeReply('');
+      // 600 bytes each: either one fits the 1,000, the two together do not.
+      const longFirst = 'a'.repeat(600);
+      const longSecond = 'b'.repeat(600);
+      sendText(longFirst);
+      await waitFor(() => expect(sendReply).toHaveBeenCalledTimes(1));
+      sendText(longSecond);
+      await waitFor(() => expect(sendReply).toHaveBeenCalledTimes(2));
+
+      await act(async () => first.reject(new Error('refused')));
+      await act(async () => second.reject(new Error('refused')));
+      await waitFor(() => expect(field).toHaveValue(`${longFirst}\n\n${longSecond}`));
+      expect(field).toHaveAttribute('aria-invalid', 'true');
+      expect(screen.getByTestId('inbox-send')).toHaveAttribute('aria-disabled', 'true');
+      expect(screen.getByTestId('inbox-composer-room-left')).toHaveTextContent(
+        'Too long — shorten it to send',
+      );
+    });
   });
 
   describe('a reply refused after another chat opened (#59)', () => {

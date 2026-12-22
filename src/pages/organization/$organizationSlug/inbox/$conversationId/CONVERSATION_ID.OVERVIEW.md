@@ -29,7 +29,9 @@ A refused send's text goes back to its own chat's box, also when another chat wa
 opened before the answer: `components/Composer/refused-replies.ts` keeps a list per
 conversation — every refused text, with the order its Send was pressed — until that chat's
 composer opens again (lane 9, #59; drafts are not kept). The composer puts them all back,
-joined by a blank line in the order typed, into an empty box or one still holding exactly
+joined by a blank line in the order typed (shown whole even over the 1,000-byte limit,
+Send held until shortened), into an empty box — one holding only spaces, line breaks or
+invisible characters counts as empty — or one still holding exactly
 what it last put back; while the member types something else they wait, and come back the
 moment the box is empty again (lane 12, #3).
 
