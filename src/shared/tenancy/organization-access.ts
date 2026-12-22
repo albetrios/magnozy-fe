@@ -1,14 +1,19 @@
+import { hashKey } from '@tanstack/react-query';
+
 import { onOrganizationAccessRefused, queryClient } from '@/core/http/queryClient.ts';
+import { toOrganizationPermissions } from '@/shared/api/organization-api.ts';
 import { isClientRefusal } from '@/shared/errors/HttpError.ts';
 import { useOrganizationStore } from '@/shared/store/useOrganizationStore/index.ts';
 
+import { fetchMeContext, type MeContext, meContextQueryKey } from './me-context.ts';
 import {
   fetchMyOrganizationSummaries,
   myOrganizationsQueryKey,
 } from './my-organization-summaries.ts';
-import { getActiveOrganizationId } from './organization-context.ts';
+import { deriveOrgContext, getActiveOrganizationId } from './organization-context.ts';
 import { removeOrganizationQueries } from './organization-queries.ts';
 import { hydrateSessionContext } from './session-context.ts';
+import { switchInFlightTo } from './switch.ts';
 
 /**
  * How long after one check a further refusal for the same organization is left alone. A role that
@@ -17,14 +22,62 @@ import { hydrateSessionContext } from './session-context.ts';
  */
 const RECHECK_AFTER_MS = 30_000;
 
+/**
+ * How often a visible tab reads the caller's own access again: nothing tells a tab that a role was
+ * changed elsewhere (magnozy-be has no realtime channel, FE-63).
+ */
+const READ_EVERY_MS = 60_000;
+
+/** An access read this recently is not read again when the tab is shown. */
+const FRESH_FOR_MS = 10_000;
+
+const meContextHash = hashKey(meContextQueryKey);
+
 let checking = false;
 let lastChecked: { organizationId: string; at: number } | null = null;
 
-/** The permission set the store holds, order-free, to compare before and after a re-read. */
+/** A permission set as text, order-free, to compare two of them. */
+function asText(permissions: readonly string[]): string {
+  return [...permissions].sort((left, right) => left.localeCompare(right)).join(',');
+}
+
+/** The permission set the store holds, to compare before and after a re-read. */
 function heldPermissions(): string {
-  return [...useOrganizationStore.getState().permissions]
-    .sort((left, right) => left.localeCompare(right))
-    .join(',');
+  return asText(useOrganizationStore.getState().permissions);
+}
+
+/**
+ * Take the permissions a fresh me/context names for the organization on screen, when they are not
+ * the ones held. An answer for another organization, or one landing during a switch, is left to
+ * the switch.
+ */
+async function followContext(
+  context: MeContext,
+  revalidate: () => unknown,
+): Promise<void> {
+  const organizationId = getActiveOrganizationId();
+  if (!organizationId || switchInFlightTo() !== null) return;
+  if (context.activeOrganization?.id !== organizationId) return;
+  const fresh = asText(toOrganizationPermissions(context.myPermissions));
+  if (fresh === heldPermissions()) return;
+  deriveOrgContext(context);
+  removeOrganizationQueries(organizationId);
+  await revalidate();
+}
+
+/** Read me/context again, silently, unless the tab is hidden or it was read a moment ago. */
+function readAccessAgain(): void {
+  if (document.visibilityState !== 'visible') return;
+  if (!getActiveOrganizationId() || switchInFlightTo() !== null) return;
+  void queryClient
+    .query({
+      queryKey: meContextQueryKey,
+      queryFn: fetchMeContext,
+      staleTime: FRESH_FOR_MS,
+      meta: { notifyOnError: false },
+    })
+    // Missed (offline, a refusal): the next read, or the next 403, tells.
+    .catch(() => undefined);
 }
 
 /**
@@ -73,6 +126,12 @@ async function recheckAccess(
  * `/unauthorized`. A 403 the role always had changes nothing and costs nothing more for
  * {@link RECHECK_AFTER_MS}. One check at a time.
  *
+ * A role changed elsewhere may bring no 403 at all — a promotion never does, and Settings then
+ * showed the old menu until a reload (Round 3 bug 35). So every fresh me/context, whoever read it,
+ * is followed too, and a visible tab reads one each {@link READ_EVERY_MS} and when it is shown
+ * again. Changed permissions reach the store, with the same drop and guards as above; equal ones
+ * change nothing.
+ *
  * @returns A function that stops following.
  */
 export function startOrganizationAccessFollow({
@@ -80,7 +139,16 @@ export function startOrganizationAccessFollow({
 }: {
   revalidate: () => unknown;
 }): () => void {
-  return onOrganizationAccessRefused(() => {
+  const stopFollowingContext = queryClient.getQueryCache().subscribe((event) => {
+    if (event.type !== 'updated' || event.action.type !== 'success') return;
+    // A recheck compares, drops and re-runs the guards itself.
+    if (checking || event.query.queryHash !== meContextHash) return;
+    const context = event.query.state.data as MeContext | undefined;
+    if (context) void followContext(context, revalidate).catch(() => undefined);
+  });
+  const timer = setInterval(readAccessAgain, READ_EVERY_MS);
+  document.addEventListener('visibilitychange', readAccessAgain);
+  const stopFollowingRefusals = onOrganizationAccessRefused(() => {
     const organizationId = getActiveOrganizationId();
     if (!organizationId || checking) return;
     const now = Date.now();
@@ -98,6 +166,12 @@ export function startOrganizationAccessFollow({
         checking = false;
       });
   });
+  return () => {
+    stopFollowingRefusals();
+    stopFollowingContext();
+    clearInterval(timer);
+    document.removeEventListener('visibilitychange', readAccessAgain);
+  };
 }
 
 /** Test-only: forget the last check. */

@@ -56,6 +56,16 @@ permission set and the old role's cache (contact records) on screen for the stal
 **Enforced by:** `organization-access.ts` (`startOrganizationAccessFollow`, started in
 `main.tsx`) + `core/http/queryClient.ts` (`onOrganizationAccessRefused`) and their tests.
 
+## A changed role reaches the open tab
+
+**Must:** every fresh me/context for the active organization is compared with the permissions the
+store holds; when they differ (and no switch is running) the store takes them, that organization's
+cached queries are dropped and the guards run again. A visible tab reads me/context each minute and
+when it is shown again.
+**Because:** a promotion brings no 403, so the page kept the old role's menu until a reload
+(Round 3 bug 35).
+**Enforced by:** `organization-access.ts` (`startOrganizationAccessFollow`) and its tests.
+
 ## `switchToPersonal` gates on `personalOrganizationId`, not the flag
 
 **Must:** only POST `/auth/switch-to-personal` when `me/context` carries a
