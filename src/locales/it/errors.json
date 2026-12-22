@@ -149,7 +149,8 @@
         "revokeFailed": "Impossibile revocare la chiave API",
         "createSuccess": "Chiave API creata",
         "renameSuccess": "Chiave API rinominata",
-        "revokeSuccess": "Chiave API revocata"
+        "revokeSuccess": "Chiave API revocata",
+        "turnOnSuccess": "Chiave API attivata"
       },
       "sessions": {
         "signOutFailed": "Impossibile disconnettere quella sessione",

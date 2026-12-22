@@ -149,6 +149,11 @@ export type ApiKey = {
   lastUsedAt?: string;
   expiresAt?: string;
   /**
+   * Turned off (magnozy-be's `status: 'REVOKED'`): it stays listed and stops working until it is
+   * turned on again; magnozy-be refuses to rotate it (Round 3 bug 34).
+   */
+  isTurnedOff?: boolean;
+  /**
    * Whether the caller may rotate, rename or revoke it (magnozy-be's `can_manage`, contract C2):
    * `false` when its creator holds a permission the caller does not (Round 2 #29). Missing reads
    * as `true`.

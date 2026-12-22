@@ -149,7 +149,8 @@
         "revokeFailed": "无法撤销 API 密钥",
         "createSuccess": "API 密钥已创建",
         "renameSuccess": "API 密钥已重命名",
-        "revokeSuccess": "API 密钥已撤销"
+        "revokeSuccess": "API 密钥已撤销",
+        "turnOnSuccess": "API 密钥已开启"
       },
       "sessions": {
         "signOutFailed": "无法退出该会话",
