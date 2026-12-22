@@ -1,4 +1,5 @@
 import type { StartSeed } from '../../shared/start-catalog.ts';
+import { hasHelloStep } from '../../shared/trigger-catalog.ts';
 import { alsoStartFor } from './components/TriggerSection/also-start.model.ts';
 import {
   type AutomationDetail,
@@ -245,9 +246,20 @@ function defaultReplyModeOf(values: BuilderValues): BuilderValues['defaultReplyM
 }
 
 /**
+ * Pure: whether the hello is on for a start that never shows it (bug 35) — stored by an older
+ * save, and sent to people without anyone seeing it here. The next save turns it off.
+ */
+export function hasHiddenHello(
+  values: Pick<BuilderValues, 'helloOn' | 'triggerType'>,
+): boolean {
+  return values.helloOn && !hasHelloStep(values.triggerType);
+}
+
+/**
  * Pure: the writable body of the values. `steps` are the saved ones: versions after the
  * first, the hello's wait and nudge, and any message kind the builder does not edit are
- * written back unchanged.
+ * written back unchanged. The hello is on only for a start that shows its step; its words are
+ * kept either way.
  */
 export function toWriteBody(
   values: BuilderValues,
@@ -259,7 +271,7 @@ export function toWriteBody(
     ...saved,
     hello: {
       ...hello,
-      on: values.helloOn,
+      on: values.helloOn && hasHelloStep(values.triggerType),
       versions: withFirstVersion(hello, {
         text: values.helloText,
         buttons: values.helloButtons.map((button) =>

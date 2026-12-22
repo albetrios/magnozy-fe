@@ -77,7 +77,11 @@ export interface StartSeed {
   follow: boolean;
   /** "Ask for their email" starts on. */
   email: boolean;
-  /** "Say hello first" (the opening message with its button) starts on. */
+  /**
+   * "Say hello first" (the opening message with its button) starts on. On a start without that
+   * step it only waits for a "Change" to one that has it: nothing saves or sends it
+   * (`hasHelloStep`, bug 35).
+   */
   hello: boolean;
   /** Answers any message (no trigger words). */
   answersAnything: boolean;

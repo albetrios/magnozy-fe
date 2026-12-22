@@ -10,9 +10,11 @@ import { testValues } from '../BuilderSections/builder-test-values.ts';
 import { BuilderSheet } from './BuilderSheet.tsx';
 
 const createAutomation = vi.hoisted(() => vi.fn());
+const updateAutomation = vi.hoisted(() => vi.fn());
 vi.mock('../../edit.api.ts', async (importOriginal) => ({
   ...(await importOriginal<object>()),
   createAutomation,
+  updateAutomation,
 }));
 
 vi.mock('@/shared/hooks/useUnsavedChangesGuard/index.ts', () => ({
@@ -106,5 +108,35 @@ describe('BuilderSheet', () => {
     );
     await waitFor(() => expect(screen.getByTestId('builder-ref-code')).toHaveFocus());
     expect(screen.getByTestId('builder-ref-code-error')).toHaveTextContent(rule);
+  });
+
+  it('saves an untouched draft whose stored hello no step shows before it goes live (bug 35)', async () => {
+    updateAutomation.mockReturnValueOnce(new Promise(() => {}));
+    const stored = testValues('story_mention', { name: 'Story', helloOn: true });
+    renderWithProviders(
+      <BuilderSheet
+        detail={{
+          id: 'aut_1',
+          status: 'draft',
+          channelAccountId: 'cha_1',
+          health: null,
+          proPartsOff: [],
+          updatedAt: '2026-12-01T00:00:00Z',
+          updatedByUserId: null,
+          steps: {},
+          values: stored,
+        }}
+        initialValues={stored}
+        channelAccountId="cha_1"
+        isCopy={false}
+        canWrite
+        onClose={vi.fn()}
+        onSaved={vi.fn()}
+        onDiscardCopy={vi.fn()}
+      />,
+    );
+    fireEvent.click(await screen.findByTestId('builder-golive'));
+    fireEvent.click(await screen.findByTestId('builder-golive-confirm'));
+    await waitFor(() => expect(updateAutomation).toHaveBeenCalled());
   });
 });

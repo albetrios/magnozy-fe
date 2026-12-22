@@ -18,6 +18,7 @@ import {
   BUILDER_TEST_IDS as IDS,
 } from '../../edit.constants.ts';
 import type { AutomationDetail, BuilderValues } from '../../edit.contracts.ts';
+import { hasHiddenHello } from '../../edit.mapping.ts';
 import { railSteps } from '../../edit.rail.ts';
 import { goLiveIssues } from '../../edit.validation.ts';
 import { useBuilderSave } from '../../hooks/useBuilderSave/index.ts';
@@ -129,7 +130,8 @@ export function BuilderSheet(props: BuilderSheetProps) {
     detail,
     name: values.name,
     issues,
-    needsSave: dirty || detail === null,
+    // A hello an older save left on where no step shows it is turned off before it goes live (bug 35).
+    needsSave: dirty || detail === null || hasHiddenHello(detail.values),
     saveQuietly: () => save(form.getValues(), { quiet: true }),
     // The name problem focuses the name field (the prototype rings it) instead of scrolling.
     jump: (step) => {

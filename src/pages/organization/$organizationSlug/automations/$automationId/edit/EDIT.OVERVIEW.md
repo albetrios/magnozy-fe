@@ -35,4 +35,5 @@ over the list (full screen below 768px) with the header, the jump rail of the tr
   Nothing is locked while the read loads or after it failed; go-live still refuses in words.
 - `components/TriggerSection/change-start.model.ts` — what "Change" keeps: the target, its dates, the
   keywords and the link name only when the new start can use them (scope back to `any` otherwise);
-  the hello switch stays as it is.
+  the hello switch stays as it is, and a save stores it on only for a start that shows the hello
+  step (`hasHelloStep`, bug 35).
