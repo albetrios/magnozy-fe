@@ -53,6 +53,12 @@ export const MESSAGE_WAITS = [0, 1, 5, 60, 1380] as const;
  */
 export const TARGET_SCOPES = ['any', 'next', 'between', 'specific'] as const;
 
+/**
+ * How often the catch-all ("No other automation answered", `default_reply`) answers one person
+ * (magnozy-be `AUTOMATION_DEFAULT_REPLY_MODES`).
+ */
+const DEFAULT_REPLY_MODES = ['once_a_day', 'every_time'] as const;
+
 /** The other events an automation may also start from (magnozy-be `AUTOMATION_ALSO_START_FROM_VALUES`). */
 const ALSO_START_FROM = ['story_reply', 'dm'] as const;
 
@@ -111,6 +117,11 @@ export const builderValuesSchema = z.object({
   triggerType: z.enum(TRIGGER_TYPES),
   /** "Also start from" — the other ways into the same automation (`also_start_from`). */
   alsoStartFrom: z.array(z.enum(ALSO_START_FROM)),
+  /**
+   * The catch-all's reply mode as saved (`default_reply_mode`); `null` when none is. No control
+   * edits it: the write sends `once_a_day` for a catch-all without one (D10).
+   */
+  defaultReplyMode: z.enum(DEFAULT_REPLY_MODES).nullable(),
   targetScope: z.enum(TARGET_SCOPES),
   targetMediaId: z.string(),
   targetStoryId: z.string(),
@@ -165,6 +176,7 @@ export const automationDetailWire = wireSchema<ApiAutomation>()(
     status: z.enum(AUTOMATION_STATUSES),
     trigger_type: z.enum(TRIGGER_TYPES),
     also_start_from: z.array(z.enum(ALSO_START_FROM)).optional(),
+    default_reply_mode: z.enum(DEFAULT_REPLY_MODES).nullish(),
     channel_account_id: z.string(),
     keyword_match: z.enum(['contains', 'exact', 'similar', 'any']),
     keywords: z.array(z.string()),

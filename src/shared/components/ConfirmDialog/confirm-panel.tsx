@@ -58,6 +58,11 @@ export interface ConfirmPanelProps {
   footer: (layout: ConfirmLayout) => ReactNode;
   /** What takes focus on open: the option that loses nothing ("Keep it", "Stay signed in"). */
   initialFocusRef: RefObject<HTMLElement | null>;
+  /**
+   * Runs as the confirm closes, before focus goes back to its opener: `true` when it moved focus
+   * itself — a field the confirm's write refused — so the opener does not take it back.
+   */
+  takeFocusOnClose?: () => boolean;
   /** The confirm's root test id. */
   testId: string;
   /** The design's sticker above the title (H:2920): an icon on a tilted pastel tile. */
@@ -74,7 +79,10 @@ export interface ConfirmPanelProps {
 type TextSlot = ComponentType<ComponentProps<typeof AlertDialogTitle>>;
 
 /** What both frames render — the initial focus is already in the focus handlers. */
-interface FrameProps extends Omit<ConfirmPanelProps, 'initialFocusRef'> {
+interface FrameProps extends Omit<
+  ConfirmPanelProps,
+  'initialFocusRef' | 'takeFocusOnClose'
+> {
   onOpenAutoFocus: (event: Event) => void;
   onCloseAutoFocus: (event: Event) => void;
 }
@@ -85,7 +93,10 @@ interface FrameProps extends Omit<ConfirmPanelProps, 'initialFocusRef'> {
  * has nothing to hand focus back to and it fell to `<body>`. A confirm that
  * removed its opener (a deleted row) leaves focus to Radix.
  */
-function useConfirmFocus(initialFocusRef: RefObject<HTMLElement | null>) {
+function useConfirmFocus(
+  initialFocusRef: RefObject<HTMLElement | null>,
+  takeFocusOnClose: (() => boolean) | undefined,
+) {
   const returnFocusRef = useRef<HTMLElement | null>(null);
   return {
     onOpenAutoFocus: (event: Event) => {
@@ -96,6 +107,10 @@ function useConfirmFocus(initialFocusRef: RefObject<HTMLElement | null>) {
       initialFocusRef.current?.focus({ preventScroll: true });
     },
     onCloseAutoFocus: (event: Event) => {
+      if (takeFocusOnClose?.()) {
+        event.preventDefault();
+        return;
+      }
       const target = returnFocusRef.current;
       if (!target?.isConnected) return;
       event.preventDefault();
@@ -320,9 +335,13 @@ function ConfirmSheet({
  * every confirm reads the same. Focus starts on `initialFocusRef` and returns
  * to whatever was focused when it opened.
  */
-export function ConfirmPanel({ initialFocusRef, ...frame }: ConfirmPanelProps) {
+export function ConfirmPanel({
+  initialFocusRef,
+  takeFocusOnClose,
+  ...frame
+}: ConfirmPanelProps) {
   const tier = useViewportTier();
-  const focus = useConfirmFocus(initialFocusRef);
+  const focus = useConfirmFocus(initialFocusRef, takeFocusOnClose);
   return tier === 'phone' ? (
     <ConfirmSheet {...frame} {...focus} />
   ) : (

@@ -1,11 +1,19 @@
-import { fireEvent, screen } from '@testing-library/react';
+import { fireEvent, screen, waitFor } from '@testing-library/react';
 import { describe, expect, it, vi } from 'vitest';
 
+import { HttpError } from '@/shared/errors/HttpError.ts';
 import { renderWithProviders } from '@/tests/utils/renderWithProviders.tsx';
 
 import { startOptionOf } from '../../../../shared/start-catalog.ts';
 import { valuesFromSeed } from '../../edit.mapping.ts';
+import { testValues } from '../BuilderSections/builder-test-values.ts';
 import { BuilderSheet } from './BuilderSheet.tsx';
+
+const createAutomation = vi.hoisted(() => vi.fn());
+vi.mock('../../edit.api.ts', async (importOriginal) => ({
+  ...(await importOriginal<object>()),
+  createAutomation,
+}));
 
 vi.mock('@/shared/hooks/useUnsavedChangesGuard/index.ts', () => ({
   useUnsavedChangesGuard: () => ({
@@ -65,5 +73,38 @@ describe('BuilderSheet', () => {
     );
     fireEvent.click(await screen.findByTestId('builder-footer-close'));
     expect(onClose).toHaveBeenCalled();
+  });
+
+  it('focuses the link name go-live’s save refused once its confirm has closed (#42)', async () => {
+    const rule = 'Use 1 to 64 letters, digits, "_", "=" or "-".';
+    createAutomation.mockRejectedValueOnce(
+      new HttpError('Bad Request', 400, '/app/automations', 'POST', {
+        error: {
+          type: 'validation_error',
+          detail: 'Invalid values for fields in request',
+          errors: [{ field: 'body.ref_code', message: rule }],
+        },
+      }),
+    );
+    renderWithProviders(
+      <BuilderSheet
+        detail={null}
+        initialValues={testValues('ref_link', { name: 'Summer', refCode: 'summer sale' })}
+        channelAccountId="cha_1"
+        isCopy={false}
+        canWrite
+        onClose={vi.fn()}
+        onSaved={vi.fn()}
+        onDiscardCopy={vi.fn()}
+      />,
+    );
+    fireEvent.click(await screen.findByTestId('builder-golive'));
+    fireEvent.click(await screen.findByTestId('builder-golive-confirm'));
+
+    await waitFor(() =>
+      expect(screen.queryByTestId('builder-golive-confirm')).not.toBeInTheDocument(),
+    );
+    await waitFor(() => expect(screen.getByTestId('builder-ref-code')).toHaveFocus());
+    expect(screen.getByTestId('builder-ref-code-error')).toHaveTextContent(rule);
   });
 });

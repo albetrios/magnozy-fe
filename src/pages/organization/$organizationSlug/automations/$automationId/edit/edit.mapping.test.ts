@@ -118,6 +118,26 @@ describe('edit mapping', () => {
     ).toEqual(['dm']);
   });
 
+  it('sends once_a_day for a catch-all with no reply mode, so it can go live (#37)', () => {
+    const seed = startOptionOf('default_reply')?.seed;
+    if (!seed) throw new Error('missing seed');
+    const values = valuesFromSeed(seed, copy);
+    expect(values.defaultReplyMode).toBeNull();
+    expect(toWriteBody(values, {}).default_reply_mode).toBe('once_a_day');
+  });
+
+  it('keeps a loaded reply mode, and sends none for a start that is no catch-all', () => {
+    const loaded = detailFromWire({
+      ...wire,
+      trigger_type: 'default_reply',
+      default_reply_mode: 'every_time',
+    });
+    expect(loaded.values.defaultReplyMode).toBe('every_time');
+    expect(toWriteBody(loaded.values, {}).default_reply_mode).toBe('every_time');
+    expect(detailFromWire(wire).values.defaultReplyMode).toBeNull();
+    expect(toWriteBody(detailFromWire(wire).values, {}).default_reply_mode).toBeNull();
+  });
+
   it('reads who saved the automation last, none when no person did', () => {
     expect(detailFromWire(wire).updatedByUserId).toBeNull();
     expect(
