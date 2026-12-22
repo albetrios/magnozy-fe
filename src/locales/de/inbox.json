@@ -101,9 +101,12 @@
     "failure": {
       "maybe": "Instagram hat die Zustellung nicht bestätigt",
       "person": "{{name}} kann keine Nachrichten von dir empfangen",
+      "elsewhere": "Eine andere App betreut diesen Chat auf Instagram",
       "window": "Das 24-Stunden-Antwortfenster war bereits geschlossen",
+      "limited": "Instagram schränkt dieses Konto vorübergehend ein – versuche es später erneut",
       "policy": "Instagram hat diese Nachricht nicht zugelassen",
       "account": "Verbinde das Instagram-Konto neu und versuche es dann erneut",
+      "access": "Aktiviere in Instagram „Zugriff auf Nachrichten erlauben“ und versuche es dann erneut",
       "busy": "Instagram war ausgelastet – versuche es gleich noch einmal",
       "other": "Instagram hat sie nicht angenommen"
     },

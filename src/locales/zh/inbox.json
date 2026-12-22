@@ -101,9 +101,12 @@
     "failure": {
       "maybe": "Instagram 未确认送达",
       "person": "{{name}} 无法接收你的消息",
+      "elsewhere": "Instagram 上有其他应用正在处理此聊天",
       "window": "对方的 24 小时回复窗口已关闭",
+      "limited": "Instagram 暂时限制了此账号，请稍后再试",
       "policy": "Instagram 不允许发送这条消息",
       "account": "请重新连接 Instagram 账号后重试",
+      "access": "请在 Instagram 中开启“允许访问消息”，然后重试",
       "busy": "Instagram 繁忙，请稍后再试",
       "other": "Instagram 未接收此消息"
     },

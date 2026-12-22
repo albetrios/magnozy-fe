@@ -289,21 +289,27 @@ function QuotedReply({
 /**
  * A failed reply's status: "Maybe sent" (Meta never confirmed it, so its Retry asks first — #2),
  * or "Not sent · <why>" from its `failure_reason` (#7); Retry only where sending it again can
- * help (not for the person, a closed window or Instagram's rules).
+ * help — not for the person or a message Instagram refuses, and only while her reply window is
+ * open (magnozy-be's retry checks it).
  */
 function FailedStatus({
   message,
   handle,
+  isWindowOpen,
   onRetry,
   retrying,
 }: {
   message: Message;
   handle: string;
+  isWindowOpen: boolean;
   onRetry: (message: Message) => void;
   retrying: boolean;
 }) {
   const { t } = useTranslation(INBOX_NS);
-  const { group, canRetry } = replyFailureOf(message.failure_reason);
+  const { group, canRetry } = replyFailureOf({
+    reason: message.failure_reason,
+    isWindowOpen,
+  });
   return (
     <>
       {group === 'maybe' ? (
@@ -348,6 +354,7 @@ function FailedStatus({
 function Status({
   message,
   handle,
+  isWindowOpen,
   isLastSeen,
   isNewest,
   onRetry,
@@ -355,6 +362,7 @@ function Status({
 }: {
   message: Message;
   handle: string;
+  isWindowOpen: boolean;
   isLastSeen: boolean;
   isNewest: boolean;
   onRetry: (message: Message) => void;
@@ -376,6 +384,7 @@ function Status({
       <FailedStatus
         message={message}
         handle={handle}
+        isWindowOpen={isWindowOpen}
         onRetry={onRetry}
         retrying={retrying}
       />
@@ -575,6 +584,7 @@ function ContextLine({ contextKey }: { contextKey: string | undefined }) {
 export function MessageBubble({
   message,
   handle,
+  isWindowOpen,
   isLastSeen,
   onRetry,
   retrying,
@@ -588,6 +598,8 @@ export function MessageBubble({
   message: Message;
   /** The chat's handle (`@username`, else the full name): a "Not sent" line may name her. */
   handle: string;
+  /** Her reply window is open: a failed reply's Retry can go (magnozy-be checks it first). */
+  isWindowOpen: boolean;
   /** The newest seen team reply carries "Seen". */
   isLastSeen: boolean;
   onRetry: (message: Message) => void;
@@ -618,6 +630,7 @@ export function MessageBubble({
     <Status
       message={message}
       handle={handle}
+      isWindowOpen={isWindowOpen}
       isLastSeen={isLastSeen}
       isNewest={isNewest}
       onRetry={onRetry}

@@ -101,9 +101,12 @@
     "failure": {
       "maybe": "Instagram で配信が確認されませんでした",
       "person": "{{name}} はあなたからのメッセージを受信できません",
+      "elsewhere": "Instagram で別のアプリがこのチャットを担当しています",
       "window": "24 時間の返信期間が終了していました",
+      "limited": "Instagram がこのアカウントを一時的に制限しています。後でもう一度お試しください",
       "policy": "Instagram がこのメッセージを許可しませんでした",
       "account": "Instagram アカウントを再接続してから再試行してください",
+      "access": "Instagram で「メッセージへのアクセスを許可」をオンにしてから再試行してください",
       "busy": "Instagram が混み合っていました。少ししてからもう一度お試しください",
       "other": "Instagram が受け付けませんでした"
     },

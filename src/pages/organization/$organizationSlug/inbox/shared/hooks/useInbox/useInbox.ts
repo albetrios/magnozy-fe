@@ -20,7 +20,7 @@ import { assignmentOf } from '../../conversation-format.ts';
 import * as api from '../../inbox-api.ts';
 import type { Conversation, Message } from '../../inbox-contracts.ts';
 import { inboxQueryKeys } from '../../inbox-query-keys.ts';
-import { replyFailureLine, replyFailureOf } from '../../reply-failure.ts';
+import { replyFailureGroupOf, replyFailureLine } from '../../reply-failure.ts';
 
 /** The handle a toast names: `@username`, else the full name. */
 export function conversationHandle(conversation: Pick<Conversation, 'contact'>): string {
@@ -282,17 +282,17 @@ export interface RetryReplyVars {
 
 /**
  * "Still not sent: <why>" — a retry Instagram refused again still answers 200 (saved `failed`),
- * so the member hears it failed and why (#7); a retry that went stays silent. One toast id: a
- * second refusal replaces the first.
+ * so the member hears it failed and why (#7); a retry that went stays silent, and so does one
+ * Meta again did not confirm: the bubble reads "Maybe sent", and a toast saying "not sent"
+ * would invite a third send of a reply that may have arrived. One toast id: a second refusal
+ * replaces the first.
  */
 function notifyStillNotSent({ message, handle }: { message: Message; handle: string }) {
   if (message.send_status !== 'failed') return;
+  const group = replyFailureGroupOf(message.failure_reason) ?? 'other';
+  if (group === 'maybe') return;
   const t = i18n.getFixedT(null, INBOX_NS);
-  const reason = replyFailureLine({
-    group: replyFailureOf(message.failure_reason).group ?? 'other',
-    name: handle,
-    t,
-  });
+  const reason = replyFailureLine({ group, name: handle, t });
   notify.error(t(INBOX_KEYS.toast.stillNotSent, { reason }), {
     id: INBOX_TOAST_IDS.stillNotSent,
   });

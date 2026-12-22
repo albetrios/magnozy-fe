@@ -101,9 +101,12 @@
     "failure": {
       "maybe": "Instagram에서 전달을 확인하지 못했습니다",
       "person": "{{name}} 님은 회원님의 메시지를 받을 수 없습니다",
+      "elsewhere": "Instagram에서 다른 앱이 이 채팅을 처리하고 있습니다",
       "window": "24시간 답장 가능 시간이 이미 끝났습니다",
+      "limited": "Instagram에서 이 계정을 일시적으로 제한하고 있습니다. 나중에 다시 시도하세요",
       "policy": "Instagram에서 이 메시지를 허용하지 않았습니다",
       "account": "Instagram 계정을 다시 연결한 후 다시 시도하세요",
+      "access": "Instagram에서 ‘메시지 액세스 허용’을 켠 후 다시 시도하세요",
       "busy": "Instagram이 혼잡했습니다. 잠시 후 다시 시도하세요",
       "other": "Instagram에서 받아들이지 않았습니다"
     },

@@ -8,6 +8,7 @@ import {
   isMaybeSent,
   MAYBE_DELIVERED_REFUSAL,
   MAYBE_SENT_REASONS,
+  replyFailureGroupOf,
   replyFailureLine,
   replyFailureOf,
 } from './reply-failure.ts';
@@ -52,35 +53,53 @@ describe('reply-failure', () => {
       ['worker_lost', 'maybe', true],
       ['person', 'person', false],
       ['other_app', 'person', false],
-      ['conversation_owned_elsewhere', 'person', false],
-      ['window_closed', 'window', false],
-      ['blocked', 'policy', false],
-      ['account_flagged', 'policy', false],
-      ['app_not_approved', 'policy', false],
+      // Another app owns the chat; magnozy-be's next send tries again (D26).
+      ['conversation_owned_elsewhere', 'elsewhere', true],
+      // magnozy-be's retry checks the window itself: with it open again, Retry goes (D26).
+      ['window_closed', 'window', true],
+      // magnozy-be's temporary stops (INSTAGRAM_SEND_STOP_GROUPS), re-tested after hours (D26).
+      ['blocked', 'limited', true],
+      ['account_flagged', 'limited', true],
+      ['app_not_approved', 'limited', true],
       ['wrong_permission', 'policy', false],
       ['bad_text', 'policy', false],
       ['attachment', 'policy', false],
       ['login_expired', 'account', true],
       ['account_not_shared', 'account', true],
-      ['access_off', 'account', true],
+      ['access_off', 'access', true],
       ['try_later', 'busy', true],
       ['too_fast', 'busy', true],
       ['never_connected', 'busy', true],
       ['app_limit', 'busy', true],
-    ])('%s → %s (Retry %s)', (reason, group, canRetry) => {
-      expect(replyFailureOf(reason)).toEqual({ group, canRetry });
+    ])('%s → %s (Retry %s while her window is open)', (reason, group, canRetry) => {
+      expect(replyFailureOf({ reason, isWindowOpen: true })).toEqual({ group, canRetry });
+      expect(replyFailureGroupOf(reason)).toBe(group);
     });
 
+    it.each(['window_closed', 'try_later', 'no_answer', 'brand_new_reason'])(
+      'offers no Retry for %s while her window is closed — magnozy-be would refuse it',
+      (reason) => {
+        expect(replyFailureOf({ reason, isWindowOpen: false }).canRetry).toBe(false);
+      },
+    );
+
     it('reads any other reason, one added later or a prototype key, as "other" with Retry', () => {
-      expect(replyFailureOf('brand_new_reason')).toEqual({
+      expect(replyFailureOf({ reason: 'brand_new_reason', isWindowOpen: true })).toEqual({
         group: 'other',
         canRetry: true,
       });
-      expect(replyFailureOf('constructor')).toEqual({ group: 'other', canRetry: true });
+      expect(replyFailureOf({ reason: 'constructor', isWindowOpen: true })).toEqual({
+        group: 'other',
+        canRetry: true,
+      });
     });
 
     it('gives no line and keeps Retry when there is no reason', () => {
-      expect(replyFailureOf(null)).toEqual({ group: null, canRetry: true });
+      expect(replyFailureOf({ reason: null, isWindowOpen: true })).toEqual({
+        group: null,
+        canRetry: true,
+      });
+      expect(replyFailureGroupOf(null)).toBeNull();
     });
 
     it('words the line through its key, naming her', () => {

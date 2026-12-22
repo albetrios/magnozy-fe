@@ -435,6 +435,67 @@ describe('useInbox', () => {
       );
     });
 
+    it('says no "Still not sent" when "Send again" is again not confirmed — the bubble reads "Maybe sent"', async () => {
+      retryReply.mockReset().mockResolvedValue(
+        messageFixture({
+          sender_type: 'team_member',
+          send_status: 'failed',
+          failure_reason: 'no_answer',
+        }),
+      );
+      vi.mocked(notify.error).mockClear();
+      const { result } = setup();
+      await act(() =>
+        result.current.mutateAsync({ messageId: 'igcm_1', confirmResend: true }),
+      );
+      expect(notify.error).not.toHaveBeenCalled();
+    });
+
+    it('raises no "Still not sent" for a 409 maybe-delivered refusal', async () => {
+      retryReply.mockReset().mockRejectedValue(
+        new HttpError('maybe', 409, '/retry', 'POST', {
+          error: { reason: 'instagram_message_maybe_delivered' },
+        }),
+      );
+      vi.mocked(notify.error).mockClear();
+      const { result } = setup();
+      await act(() =>
+        expect(
+          result.current.mutateAsync({ messageId: 'igcm_1', confirmResend: false }),
+        ).rejects.toBeInstanceOf(HttpError),
+      );
+      expect(notify.error).not.toHaveBeenCalledWith(
+        expect.stringContaining('Still not sent'),
+        expect.anything(),
+      );
+    });
+
+    it('says "Still not sent" once for a double tap that joined the first retry', async () => {
+      const answer = Promise.withResolvers<ReturnType<typeof messageFixture>>();
+      retryReply.mockReset().mockReturnValue(answer.promise);
+      vi.mocked(notify.error).mockClear();
+      const { result } = setup();
+      const vars = { messageId: 'igcm_1', confirmResend: false };
+      let first: Promise<unknown> = Promise.resolve();
+      let second: Promise<unknown> = Promise.resolve();
+      act(() => {
+        first = result.current.mutateAsync(vars);
+        second = result.current.mutateAsync(vars);
+      });
+      await act(async () => {
+        answer.resolve(
+          messageFixture({
+            sender_type: 'team_member',
+            send_status: 'failed',
+            failure_reason: 'person',
+          }),
+        );
+        await Promise.all([first, second]);
+      });
+      expect(retryReply).toHaveBeenCalledTimes(1);
+      expect(notify.error).toHaveBeenCalledTimes(1);
+    });
+
     it('stays silent when the retry went', async () => {
       retryReply
         .mockReset()

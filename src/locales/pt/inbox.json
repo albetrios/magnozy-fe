@@ -101,9 +101,12 @@
     "failure": {
       "maybe": "O Instagram não confirmou a entrega",
       "person": "{{name}} não pode receber mensagens suas",
+      "elsewhere": "Outro app está gerenciando esta conversa no Instagram",
       "window": "A janela de resposta de 24 horas já tinha fechado",
+      "limited": "O Instagram está limitando esta conta por enquanto — tente novamente mais tarde",
       "policy": "O Instagram não permitiu esta mensagem",
       "account": "Reconecte a conta do Instagram e tente novamente",
+      "access": "Ative “Permitir acesso às mensagens” no Instagram e tente novamente",
       "busy": "O Instagram estava ocupado — tente novamente daqui a pouco",
       "other": "O Instagram não a aceitou"
     },

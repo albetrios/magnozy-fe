@@ -115,9 +115,12 @@ export const INBOX_KEYS = {
     failure: {
       maybe: 'message.failure.maybe',
       person: 'message.failure.person',
+      elsewhere: 'message.failure.elsewhere',
       window: 'message.failure.window',
+      limited: 'message.failure.limited',
       policy: 'message.failure.policy',
       account: 'message.failure.account',
+      access: 'message.failure.access',
       busy: 'message.failure.busy',
       other: 'message.failure.other',
     },

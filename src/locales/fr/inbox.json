@@ -101,9 +101,12 @@
     "failure": {
       "maybe": "Instagram n'a pas confirmé sa réception",
       "person": "{{name}} ne peut pas recevoir vos messages",
+      "elsewhere": "Une autre application gère cette conversation sur Instagram",
       "window": "Sa fenêtre de réponse de 24 heures était fermée",
+      "limited": "Instagram limite ce compte pour le moment — réessayez plus tard",
       "policy": "Instagram n'a pas autorisé ce message",
       "account": "Reconnectez le compte Instagram, puis réessayez",
+      "access": "Activez « Autoriser l’accès aux messages » dans Instagram, puis réessayez",
       "busy": "Instagram était surchargé — réessayez dans un instant",
       "other": "Instagram ne l'a pas accepté"
     },

@@ -283,6 +283,7 @@ export function MessageLog({
                 <MessageBubble
                   message={message}
                   handle={handle}
+                  isWindowOpen={!windowClosed}
                   isLastSeen={message.id === lastSeenId}
                   isNewest={message.id === newestId}
                   quoted={

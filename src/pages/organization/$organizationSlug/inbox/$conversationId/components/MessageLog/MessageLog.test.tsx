@@ -65,6 +65,21 @@ describe('MessageLog', () => {
     expect(screen.getByTestId('inbox-log')).toBeInTheDocument();
   });
 
+  it('offers a failed reply no Retry while her reply window is closed (#7)', async () => {
+    answerRows([failedReply('window_closed')]);
+    renderWithProviders(
+      <MessageLog conversationId="igc_1" handle="@sunny" windowClosed />,
+    );
+    expect(await screen.findByTestId('inbox-message-failure')).toBeInTheDocument();
+    expect(screen.queryByTestId('inbox-retry')).not.toBeInTheDocument();
+  });
+
+  it('offers it again once her window is open', async () => {
+    answerRows([failedReply('window_closed')]);
+    renderWithProviders(<MessageLog conversationId="igc_1" handle="@sunny" />);
+    expect(await screen.findByTestId('inbox-retry')).toBeInTheDocument();
+  });
+
   describe('a reply that may already have arrived (#2)', () => {
     it('asks before sending it again: Retry posts nothing until "Send again"', async () => {
       answerRows([failedReply('no_answer')]);

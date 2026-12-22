@@ -101,9 +101,12 @@
     "failure": {
       "maybe": "Instagram non ha confermato la consegna",
       "person": "{{name}} non può ricevere i tuoi messaggi",
+      "elsewhere": "Un'altra app sta gestendo questa chat su Instagram",
       "window": "La sua finestra di risposta di 24 ore era già chiusa",
+      "limited": "Instagram sta limitando questo account per ora: riprova più tardi",
       "policy": "Instagram non ha consentito questo messaggio",
       "account": "Ricollega l'account Instagram, poi riprova",
+      "access": "Attiva «Consenti l’accesso ai messaggi» in Instagram, poi riprova",
       "busy": "Instagram era occupato: riprova tra un momento",
       "other": "Instagram non l'ha accettato"
     },

@@ -101,9 +101,12 @@
     "failure": {
       "maybe": "Instagram didn't confirm it arrived",
       "person": "{{name}} can't receive messages from you",
+      "elsewhere": "Another app is handling this chat on Instagram",
       "window": "Their 24-hour reply window had closed",
+      "limited": "Instagram is limiting this account for now — try again later",
       "policy": "Instagram didn't allow this message",
       "account": "Reconnect the Instagram account, then retry",
+      "access": "Turn on Allow access to messages in Instagram, then retry",
       "busy": "Instagram was busy — try again in a moment",
       "other": "Instagram didn't take it"
     },

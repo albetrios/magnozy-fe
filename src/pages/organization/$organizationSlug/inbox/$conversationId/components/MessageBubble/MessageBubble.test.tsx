@@ -11,6 +11,7 @@ describe('MessageBubble', () => {
     renderWithProviders(
       <MessageBubble
         handle="@sunny"
+        isWindowOpen
         message={messageFixture()}
         isLastSeen={false}
         onRetry={vi.fn()}
@@ -25,6 +26,7 @@ describe('MessageBubble', () => {
     renderWithProviders(
       <MessageBubble
         handle="@sunny"
+        isWindowOpen
         message={messageFixture({ text: word })}
         isLastSeen={false}
         onRetry={vi.fn()}
@@ -40,6 +42,7 @@ describe('MessageBubble', () => {
     renderWithProviders(
       <MessageBubble
         handle="@sunny"
+        isWindowOpen
         message={failed}
         isLastSeen={false}
         onRetry={onRetry}
@@ -62,6 +65,7 @@ describe('MessageBubble', () => {
       renderWithProviders(
         <MessageBubble
           handle="@sunny"
+          isWindowOpen
           message={failed}
           isLastSeen={false}
           onRetry={onRetry}
@@ -80,6 +84,7 @@ describe('MessageBubble', () => {
     renderWithProviders(
       <MessageBubble
         handle="@sunny"
+        isWindowOpen
         message={messageFixture({
           sender_type: 'team_member',
           send_status: 'failed',
@@ -98,8 +103,11 @@ describe('MessageBubble', () => {
 
   it.each([
     ['person', false],
-    ['window_closed', false],
-    ['blocked', false],
+    ['bad_text', false],
+    ['window_closed', true],
+    ['blocked', true],
+    ['conversation_owned_elsewhere', true],
+    ['access_off', true],
     ['try_later', true],
     ['login_expired', true],
     ['brand_new_reason', true],
@@ -107,6 +115,7 @@ describe('MessageBubble', () => {
     renderWithProviders(
       <MessageBubble
         handle="@sunny"
+        isWindowOpen
         message={messageFixture({
           sender_type: 'team_member',
           send_status: 'failed',
@@ -121,10 +130,56 @@ describe('MessageBubble', () => {
     expect(screen.queryByTestId('inbox-retry') !== null).toBe(offered);
   });
 
+  it.each(['window_closed', 'try_later'])(
+    'offers no Retry for %s while her reply window is closed (magnozy-be checks it)',
+    async (reason) => {
+      renderWithProviders(
+        <MessageBubble
+          handle="@sunny"
+          isWindowOpen={false}
+          message={messageFixture({
+            sender_type: 'team_member',
+            send_status: 'failed',
+            failure_reason: reason,
+          })}
+          isLastSeen={false}
+          onRetry={vi.fn()}
+          retrying={false}
+        />,
+      );
+      expect(await screen.findByTestId('inbox-message-failure')).toBeInTheDocument();
+      expect(screen.queryByTestId('inbox-retry')).not.toBeInTheDocument();
+    },
+  );
+
+  it.each([
+    ['blocked', 'Instagram is limiting this account for now — try again later'],
+    ['conversation_owned_elsewhere', 'Another app is handling this chat on Instagram'],
+    ['access_off', 'Turn on Allow access to messages in Instagram, then retry'],
+    ['login_expired', 'Reconnect the Instagram account, then retry'],
+  ])('words %s in its own line', async (reason, line) => {
+    renderWithProviders(
+      <MessageBubble
+        handle="@sunny"
+        isWindowOpen
+        message={messageFixture({
+          sender_type: 'team_member',
+          send_status: 'failed',
+          failure_reason: reason,
+        })}
+        isLastSeen={false}
+        onRetry={vi.fn()}
+        retrying={false}
+      />,
+    );
+    expect(await screen.findByTestId('inbox-message-failure')).toHaveTextContent(line);
+  });
+
   it('shows no reason line, and keeps Retry, for a failure with no reason', async () => {
     renderWithProviders(
       <MessageBubble
         handle="@sunny"
+        isWindowOpen
         message={messageFixture({ sender_type: 'team_member', send_status: 'failed' })}
         isLastSeen={false}
         onRetry={vi.fn()}
@@ -140,6 +195,7 @@ describe('MessageBubble', () => {
     renderWithProviders(
       <MessageBubble
         handle="@sunny"
+        isWindowOpen
         message={messageFixture()}
         isLastSeen={false}
         onRetry={vi.fn()}
@@ -154,6 +210,7 @@ describe('MessageBubble', () => {
     renderWithProviders(
       <MessageBubble
         handle="@sunny"
+        isWindowOpen
         message={messageFixture({
           sender_type: 'automation',
           automation: { id: 'au_1', name: 'Welcome' },
@@ -171,6 +228,7 @@ describe('MessageBubble', () => {
     renderWithProviders(
       <MessageBubble
         handle="@sunny"
+        isWindowOpen
         message={messageFixture({
           kind: 'button_tap',
           text: null,
@@ -189,6 +247,7 @@ describe('MessageBubble', () => {
     renderWithProviders(
       <MessageBubble
         handle="@sunny"
+        isWindowOpen
         message={messageFixture({
           text: 'Yes please',
           reply_to_message_id: 'igcm_quoted',
@@ -211,6 +270,7 @@ describe('MessageBubble', () => {
     renderWithProviders(
       <MessageBubble
         handle="@sunny"
+        isWindowOpen
         message={messageFixture({ text: 'Yes please', reply_to_message_id: 'igcm_old' })}
         isLastSeen={false}
         onRetry={vi.fn()}
@@ -224,6 +284,7 @@ describe('MessageBubble', () => {
     renderWithProviders(
       <MessageBubble
         handle="@sunny"
+        isWindowOpen
         message={messageFixture({
           kind: 'shared_post',
           text: null,
@@ -247,6 +308,7 @@ describe('MessageBubble', () => {
     renderWithProviders(
       <MessageBubble
         handle="@sunny"
+        isWindowOpen
         message={messageFixture({
           sender_type: 'automation',
           text: 'Pick one',
@@ -269,6 +331,7 @@ describe('MessageBubble', () => {
       <ol>
         <MessageBubble
           handle="@sunny"
+          isWindowOpen
           message={messageFixture({
             id: 'igcm_story',
             kind: 'story_reply',
@@ -283,6 +346,7 @@ describe('MessageBubble', () => {
         />
         <MessageBubble
           handle="@sunny"
+          isWindowOpen
           message={messageFixture({
             id: 'igcm_photo',
             kind: 'image',
@@ -331,6 +395,7 @@ describe('MessageBubble', () => {
     renderWithProviders(
       <MessageBubble
         handle="@sunny"
+        isWindowOpen
         message={messageFixture({
           sender_type: 'team_member',
           send_status: 'sent',
@@ -352,6 +417,7 @@ describe('MessageBubble', () => {
     const { unmount } = renderWithProviders(
       <MessageBubble
         handle="@sunny"
+        isWindowOpen
         message={reply}
         isLastSeen={false}
         onRetry={vi.fn()}
@@ -364,6 +430,7 @@ describe('MessageBubble', () => {
     renderWithProviders(
       <MessageBubble
         handle="@sunny"
+        isWindowOpen
         message={reply}
         isNewest
         isLastSeen={false}
@@ -380,6 +447,7 @@ describe('MessageBubble', () => {
     renderWithProviders(
       <MessageBubble
         handle="@sunny"
+        isWindowOpen
         message={message}
         loved
         onReact={onReact}
@@ -398,6 +466,7 @@ describe('MessageBubble', () => {
       renderWithProviders(
         <MessageBubble
           handle="@sunny"
+          isWindowOpen
           message={messageFixture({
             sender_type: 'team_member',
             send_status: 'sent',
@@ -418,6 +487,7 @@ describe('MessageBubble', () => {
       renderWithProviders(
         <MessageBubble
           handle="@sunny"
+          isWindowOpen
           message={messageFixture({
             sender_type: 'team_member',
             send_status: 'sent',
@@ -440,6 +510,7 @@ describe('MessageBubble', () => {
       renderWithProviders(
         <MessageBubble
           handle="@sunny"
+          isWindowOpen
           message={messageFixture()}
           isLastSeen={false}
           onRetry={vi.fn()}
