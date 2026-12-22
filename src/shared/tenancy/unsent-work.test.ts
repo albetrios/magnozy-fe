@@ -3,7 +3,8 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 const token = vi.hoisted(() => ({ value: null as string | null }));
 vi.mock('@/shared/auth/token.ts', () => ({ getAccessToken: () => token.value }));
 
-import { guardUnsentWork, settleUnsentWork } from './unsent-work.ts';
+import { guardUnsentWork } from './guard-unsent-work.ts';
+import { unsentWork } from './unsent-work.ts';
 
 /** Whether closing the tab would ask first. */
 function asksBeforeLeaving(): boolean {
@@ -48,7 +49,7 @@ describe('unsent work (Round 3 bug 12)', () => {
     const two = Promise.withResolvers<void>();
     guardUnsentWork(one.promise);
     const done = vi.fn();
-    const settled = settleUnsentWork(5000).then(done);
+    const settled = unsentWork.settle!(5000).then(done);
     guardUnsentWork(two.promise);
     one.resolve();
     await new Promise((resolve) => setTimeout(resolve, 20));
@@ -60,18 +61,18 @@ describe('unsent work (Round 3 bug 12)', () => {
 
   it('waits for what is unsent, but no longer than asked', async () => {
     vi.useFakeTimers();
-    await settleUnsentWork(1000);
+    await unsentWork.settle!(1000);
     const reply = Promise.withResolvers<void>();
     guardUnsentWork(reply.promise);
     const done = vi.fn();
-    void settleUnsentWork(1000).then(done);
+    void unsentWork.settle!(1000).then(done);
     await vi.advanceTimersByTimeAsync(900);
     expect(done).not.toHaveBeenCalled();
     await vi.advanceTimersByTimeAsync(200);
     expect(done).toHaveBeenCalledOnce();
     reply.resolve();
     const settled = vi.fn();
-    void settleUnsentWork(1000).then(settled);
+    void unsentWork.settle!(1000).then(settled);
     await vi.advanceTimersByTimeAsync(0);
     expect(settled).toHaveBeenCalledOnce();
   });

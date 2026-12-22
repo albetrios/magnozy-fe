@@ -35,7 +35,7 @@ One chat's texts, files and retries go one after the other (Round 3 bug 12,
 `../shared/reply-line.ts`): the next waits for the answer to the one before, also after the
 member opens another chat. Closing the tab asks first while one is unsent (never after a sign-out),
 and a workspace switch waits up to 10 seconds for them; one still in line after that is refused and its
-text kept (`src/shared/tenancy/unsent-work.ts`). A file's upload gives up after 3 minutes, so it cannot
+text kept (`src/shared/tenancy/guard-unsent-work.ts`). A file's upload gives up after 3 minutes, so it cannot
 hold the line. Their bubbles
 show at once in that order and stay through a poll; each answer takes its place at its own time.
 

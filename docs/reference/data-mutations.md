@@ -25,7 +25,7 @@ Rules that always hold:
 - **Optimistic is for removals and field-patches only.** Do **not** optimistically
   insert created rows — the temp-id/real-id swap is error-prone (ghost/duplicate
   rows). Creates are non-optimistic + in-progress. A chat reply shows its bubble at once without an
-  insert: `useMessages` draws the replies still running (`mutationKey` + `useMutationState`) beside
+  insert: `useMessages` draws the replies still running (TanStack's mutation state, by `mutationKey`) beside
   the cached rows, so a poll can neither wipe nor double them.
 - **Errors always surface.** `useAppMutation` maps the error to a toast; optimistic
   mutations additionally restore the pre-mutation snapshot so the UI never lies

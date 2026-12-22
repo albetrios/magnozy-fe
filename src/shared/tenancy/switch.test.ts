@@ -46,13 +46,13 @@ vi.mock('./session-context.ts', async (importOriginal) => ({
   hydrateSessionContext: hydrateMock,
 }));
 
+import { guardUnsentWork } from './guard-unsent-work.ts';
 import {
   renewSessionAfterLeaving,
   switchInFlightTo,
   switchToOrganization,
   switchToPersonal,
 } from './switch.ts';
-import { guardUnsentWork } from './unsent-work.ts';
 
 const TEAM_ID = 'org_abcdefghij0123456789x';
 const PERSONAL_ID = 'org_personalij0123456789x';

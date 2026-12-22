@@ -44,8 +44,8 @@ import {
 } from '@/shared/icons/index.ts';
 import { notify } from '@/shared/notify/index.ts';
 import { useOrganizationId } from '@/shared/store/useOrganizationStore/index.ts';
+import { guardUnsentWork } from '@/shared/tenancy/guard-unsent-work.ts';
 import { useMyOrganizationSummaries } from '@/shared/tenancy/my-organization-summaries.ts';
-import { guardUnsentWork } from '@/shared/tenancy/unsent-work.ts';
 
 import {
   COMPOSER_MAX_HEIGHT_CLASS,

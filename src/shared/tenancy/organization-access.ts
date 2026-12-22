@@ -12,7 +12,7 @@ import {
 } from './my-organization-summaries.ts';
 import { deriveOrgContext, getActiveOrganizationId } from './organization-context.ts';
 import {
-  invalidateOrganizationQueries,
+  isOrganizationQuery,
   removeOrganizationQueries,
 } from './organization-queries.ts';
 import { hydrateSessionContext } from './session-context.ts';
@@ -71,7 +71,11 @@ async function followContext(
   // What a lost permission read goes at once. With permissions only gained, everything on screen
   // may stay and is read again behind it — nothing the member is typing closes.
   if (lostSome) removeOrganizationQueries(organizationId);
-  else invalidateOrganizationQueries(organizationId);
+  else {
+    void queryClient.invalidateQueries({
+      predicate: (query) => isOrganizationQuery(query, organizationId),
+    });
+  }
   await revalidate();
 }
 

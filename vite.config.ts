@@ -245,8 +245,10 @@ export default defineConfig(({ command, mode }) => {
               },
               { name: 'rhf', test: /node_modules[\\/]react-hook-form/, priority: 2 },
               {
+                // Its hooks for one lazy screen stay with that screen, off the first paint
+                // (`useMutationState`: the conversation's replies on their way).
                 name: 'query',
-                test: /node_modules[\\/]@tanstack[\\/]react-query/,
+                test: /node_modules[\\/]@tanstack[\\/]react-query(?!.*useMutationState)/,
                 priority: 2,
               },
               // Everything else the entry imports statically — `main.tsx`,

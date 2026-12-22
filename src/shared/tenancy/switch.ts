@@ -23,7 +23,7 @@ import {
   removeOrganizationQueries,
 } from './organization-queries.ts';
 import { hydrateSessionContext, invalidateSessionContext } from './session-context.ts';
-import { settleUnsentWork } from './unsent-work.ts';
+import { unsentWork } from './unsent-work.ts';
 
 const switchWire = z.object({
   access_token: z.string().min(1),
@@ -107,7 +107,7 @@ async function liveSwitch(
   cancelReadsOfWorkspaceLeft(target);
   try {
     // A reply still in line belongs to the workspace being left: let it go out under its token.
-    await settleUnsentWork(UNSENT_WORK_WAIT_MS);
+    await unsentWork.settle?.(UNSENT_WORK_WAIT_MS);
     if (generation !== switchGeneration) return undefined;
     // A refresh answered after the switch would put back a token for the workspace being left.
     await settleInFlightRefresh();
