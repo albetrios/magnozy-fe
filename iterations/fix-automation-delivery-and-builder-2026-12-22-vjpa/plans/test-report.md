@@ -1,13 +1,14 @@
 # Test report — fix-automation-delivery-and-builder-2026-12-22-vjpa (magnozy-fe)
 
-What ran at Close on `104ab2e`. magnozy-fe has no `iteration:test-report` command, so this report is written
+What ran at Close: the suite and the static checks on `88b6478`; the Playwright specs and the running app
+on `104ab2e`, before the last review point (`17aeb01`, the list's Go live). magnozy-fe has no `iteration:test-report` command, so this report is written
 by hand, as KICKOFF §8 asks.
 
 ## Results
 
 | Step                                                                                                                    | Result                                             |
 | ----------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------- |
-| Whole Vitest suite, `pnpm test`                                                                                         | pass: 963 files / 7,583 tests                      |
+| Whole Vitest suite, `pnpm test`                                                                                         | pass: 963 files / 7,584 tests                      |
 | `validate:tokens`, `validate:theme-axis`, `validate:structure`, `validate:testids`, `validate:i18n`, `validate:logical` | pass                                               |
 | `type-check`, `lint`, `biome:check`, `docs:lint`                                                                        | pass                                               |
 | Playwright `automations` and `onboarding` specs, against the fixed magnozy-be                                           | pass: 7 of 7, no retry                             |
