@@ -115,6 +115,13 @@ function TryIt({ keywords }: { keywords: readonly string[] }) {
   );
 }
 
+/** What the help line promises in each match mode: only `similar` forgives a spelling (#19). */
+const HELP_KEY = {
+  similar: KEYS.keywords.help,
+  contains: KEYS.keywords.helpContains,
+  exact: KEYS.keywords.helpExact,
+} as const;
+
 /**
  * The trigger words (automation-builder.md row 3): one card with the keyword chips in the
  * trigger's colour (≤ 50, commas part them, duplicates refused with a toast), the "Enter" cap and the AI button,
@@ -131,6 +138,7 @@ export function KeywordsSection({
   const { t } = useTranslation(BUILDER_NS);
   const [trigger] = useBuilderField('triggerType');
   const [keywords, setKeywords] = useBuilderField('keywords');
+  const [mode] = useBuilderField('keywordMode');
   const [anything, setAnything] = useBuilderField('answersAnything');
   const [hide, setHide] = useBuilderField('hideComment');
   const tint = TONE_CLASSES[triggerLook(trigger).tone].surface;
@@ -140,7 +148,7 @@ export function KeywordsSection({
     <SectionShell
       step="keywords"
       title={t(KEYS.keywordTitle(trigger), { defaultValue: t(KEYS.step('keywords')) })}
-      help={t(KEYS.keywords.help)}
+      help={anything ? undefined : t(HELP_KEY[mode])}
       onHover={onHover}
     >
       {/* The prototype's step is the keyword card alone: no words already answers any message

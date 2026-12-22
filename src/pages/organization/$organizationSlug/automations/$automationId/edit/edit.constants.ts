@@ -120,6 +120,8 @@ export const BUILDER_KEYS = {
   keywords: group('keywords', [
     'title',
     'help',
+    'helpContains',
+    'helpExact',
     'placeholder',
     'remove',
     'anything',

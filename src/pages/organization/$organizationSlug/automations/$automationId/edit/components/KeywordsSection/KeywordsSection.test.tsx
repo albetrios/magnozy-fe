@@ -92,4 +92,33 @@ describe('KeywordsSection', () => {
     expect(info).toHaveBeenCalledWith('A keyword can have up to 100 characters');
     info.mockRestore();
   });
+
+  // The three say what tryMatch (and magnozy-be) does in each mode (#19).
+  it.each([
+    ['similar', 'Close spellings of longer words count too.'],
+    ['contains', 'A message counts when it has one of them, spelled the same.'],
+    ['exact', 'The whole message must be one of them.'],
+  ] as const)('says what is true of the words when %s', async (keywordMode, ending) => {
+    renderWithProviders(
+      <BuilderTestForm values={{ ...testValues(), keywordMode }}>
+        <KeywordsSection />
+      </BuilderTestForm>,
+    );
+    expect(
+      await screen.findByText(
+        `Add every word people may use, with commas between them. ${ending}`,
+      ),
+    ).toBeInTheDocument();
+    expect(screen.queryByText(/mean the same/)).not.toBeInTheDocument();
+  });
+
+  it('asks for no words while any message is answered (#19)', async () => {
+    renderWithProviders(
+      <BuilderTestForm values={{ ...testValues(), answersAnything: true }}>
+        <KeywordsSection />
+      </BuilderTestForm>,
+    );
+    expect(await screen.findByTestId('builder-anything')).toBeInTheDocument();
+    expect(screen.queryByText(/Add (the|every) word/)).not.toBeInTheDocument();
+  });
 });

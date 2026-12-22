@@ -193,7 +193,9 @@
   },
   "keywords": {
     "title": "Their words",
-    "help": "Add the words people use. {{productWordmark}} also catches close spellings and words that mean the same.",
+    "help": "Add every word people may use, with commas between them. Close spellings of longer words count too.",
+    "helpContains": "Add every word people may use, with commas between them. A message counts when it has one of them, spelled the same.",
+    "helpExact": "Add every word people may use, with commas between them. The whole message must be one of them.",
     "placeholder": "Type a word, then press Enter",
     "remove": "Remove keyword {{word}}",
     "anything": "Answer any message",
