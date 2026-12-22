@@ -35,6 +35,14 @@ describe('railSteps (D38)', () => {
     expect(railSteps('dm_keyword')).toContain('hello');
   });
 
+  // Story replies are pinned above; these are the other starts with no hello step (bug 35).
+  it.each(['ref_link', 'starter_question', 'story_mention', 'story_repost'] as const)(
+    'shows no hello step for %s (bug 35)',
+    (trigger) => {
+      expect(railSteps(trigger)).not.toContain('hello');
+    },
+  );
+
   it('adds questions and ref codes', () => {
     expect(railSteps('starter_question')).toContain('questions');
     expect(railSteps('ref_link')).toContain('refCode');
