@@ -5,7 +5,7 @@ import { HttpError } from '@/shared/errors/HttpError.ts';
 import { renderWithProviders } from '@/tests/utils/renderWithProviders.tsx';
 
 import { startOptionOf } from '../../../../shared/start-catalog.ts';
-import { valuesFromSeed } from '../../edit.mapping.ts';
+import { detailFromWire, valuesFromSeed } from '../../edit.mapping.ts';
 import { testValues } from '../BuilderSections/builder-test-values.ts';
 import { BuilderSheet } from './BuilderSheet.tsx';
 
@@ -255,6 +255,76 @@ describe('BuilderSheet', () => {
       expect(screen.queryByTestId('builder-link-title')).not.toBeInTheDocument(),
     );
     expect(screen.getByTestId('builder-hint')).not.toHaveTextContent('Add your link');
+    fireEvent.click(screen.getByTestId('builder-golive'));
+    expect(await screen.findByTestId('builder-golive-confirm')).toBeInTheDocument();
+  });
+
+  it('finishes a stored onboarding draft: the hello on, the link added, then live (#16)', async () => {
+    // As onboarding's comments goal writes it: one plain text message, no hello at all.
+    const detail = detailFromWire({
+      id: 'aut_1',
+      name: 'Send a link when they comment',
+      status: 'draft',
+      trigger_type: 'comment',
+      channel_account_id: 'cha_1',
+      keyword_match: 'contains',
+      keywords: ['link'],
+      target_scope: 'any',
+      target_instagram_media_id: null,
+      target_instagram_story_id: null,
+      target_starts_at: null,
+      target_ends_at: null,
+      active_starts_at: null,
+      active_ends_at: null,
+      starter_questions: [],
+      ref_code: null,
+      link_url: null,
+      is_public_reply_enabled: false,
+      public_reply_texts: [],
+      is_public_reply_mention_enabled: false,
+      is_reply_like_person_enabled: false,
+      is_hide_comment_after_direct_message_enabled: false,
+      updated_at: '2026-12-01T00:00:00Z',
+      updated_by_user_id: null,
+      steps: {
+        messages: [
+          {
+            kind: 'text',
+            wait_minutes: 0,
+            text: "Here's the link you asked for! Tap below.",
+          },
+        ],
+      },
+    });
+    renderWithProviders(
+      <BuilderSheet
+        detail={detail}
+        initialValues={detail.values}
+        channelAccountId="cha_1"
+        isCopy={false}
+        canWrite
+        onClose={vi.fn()}
+        onSaved={vi.fn()}
+        onDiscardCopy={vi.fn()}
+      />,
+    );
+    const hint = await screen.findByTestId('builder-hint');
+    expect(hint).toHaveTextContent('Message 1 promises a button. Change its words');
+    fireEvent.click(screen.getByTestId('builder-hello-switch'));
+    expect(screen.getByTestId('builder-hint')).toHaveTextContent(
+      'Add your link to message 1',
+    );
+    fireEvent.click(screen.getByTestId('builder-golive'));
+    fireEvent.change(await screen.findByTestId('builder-link-title'), {
+      target: { value: 'Open the link' },
+    });
+    fireEvent.change(screen.getByTestId('builder-link-url'), {
+      target: { value: 'https://a.com/guide' },
+    });
+    fireEvent.click(screen.getByTestId('builder-link-save'));
+    await waitFor(() =>
+      expect(screen.queryByTestId('builder-link-title')).not.toBeInTheDocument(),
+    );
     fireEvent.click(screen.getByTestId('builder-golive'));
     expect(await screen.findByTestId('builder-golive-confirm')).toBeInTheDocument();
   });

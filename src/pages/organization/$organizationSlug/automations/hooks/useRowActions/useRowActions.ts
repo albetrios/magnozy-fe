@@ -1,6 +1,7 @@
 import { useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
+import { missingStarterLink } from '@/shared/app/starter-message.ts';
 import { notifyError } from '@/shared/errors/errorHandler.ts';
 import { notify } from '@/shared/notify/index.ts';
 
@@ -21,8 +22,7 @@ import {
   type ReadinessProblem,
 } from '../../shared/automation-errors.ts';
 import { useAutomationStatusActions } from '../../shared/hooks/useAutomationStatusActions/index.ts';
-import { missingStarterLink } from '../../shared/starter-message.ts';
-import { TRIGGER_META } from '../../shared/trigger-catalog.ts';
+import { COMMENT_TRIGGERS, TRIGGER_META } from '../../shared/trigger-catalog.ts';
 
 /** The confirm a row action is waiting on. */
 export type PendingAction =
@@ -104,7 +104,10 @@ export function useRowActions({ isFirstLive, openRow, ...access }: RowActionsOpt
     if (needsKeywordCheck(row) && content.keywords.length === 0) {
       problems.push({ field: 'keywords', message: t(copy.noKeywords) });
     }
-    const link = missingStarterLink({ triggerType: row.triggerType, ...content });
+    const link = missingStarterLink({
+      isCommentStart: COMMENT_TRIGGERS.includes(row.triggerType),
+      ...content,
+    });
     if (link) {
       problems.push({
         field: `steps.messages.${link.n - 1}`,

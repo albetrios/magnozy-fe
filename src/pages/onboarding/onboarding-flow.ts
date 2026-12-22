@@ -1,4 +1,5 @@
 import type { Tone } from '@/shared/api/app/app-schema.ts';
+import { promisesButton } from '@/shared/app/starter-message.ts';
 import { handleOf, pickSummary } from '@/shared/channel-connect/connect-model.ts';
 import type { ConnectFlow } from '@/shared/channel-connect/useConnectFlow/index.ts';
 import { type AppIcon, Heart, Mail, Megaphone, Tag } from '@/shared/icons/index.ts';
@@ -86,8 +87,9 @@ export interface TemplateCopy {
  * Pure: the first automation's create body for a goal. Only what go-live checks is
  * written: one plain text message (a comment start needs no hello then), the email ask
  * for the email goal, the trigger words. The template's link buttons are not written —
- * magnozy-be needs a real `https://` address for each, which the user has not given yet
- * ("Edit it first" is where they add one).
+ * magnozy-be needs a real `https://` address for each, which the user has not given yet.
+ * A goal whose words promise that button ({@link templatePromisesButton}) therefore never goes
+ * live from here: step 4 offers "Add your link", which opens this draft in the builder (#16).
  */
 export function templateBodyOf(
   goal: OnboardingGoal,
@@ -111,6 +113,18 @@ export function templateBodyOf(
     // The API types `steps` by its own union; the shape follows magnozy-be's `automation-steps.dto.ts`.
     steps: steps as unknown as CreateAutomationBody['steps'],
   } as CreateAutomationBody;
+}
+
+/**
+ * Pure: whether the words {@link templateBodyOf} writes for a goal promise a button, which its
+ * body never has (#16) — read from the copy, not from a list of goals.
+ */
+export function templatePromisesButton(
+  goal: OnboardingGoal,
+  copy: Pick<TemplateCopy, 'you' | 'freebie'>,
+): boolean {
+  const written = goal === 'email' ? [copy.you, copy.freebie] : [copy.you];
+  return written.some(promisesButton);
 }
 
 /** Pure: one idempotency key per workspace and goal — a retried Go live reuses the automation. */

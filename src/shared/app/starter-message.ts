@@ -1,21 +1,23 @@
-import type { TriggerType } from './automation-contracts.ts';
-import { COMMENT_TRIGGERS } from './trigger-catalog.ts';
-
 /**
- * The part of the starter message (`seed.message` in `automationBuilder.json`) that promises a
- * button, in every language it was ever written in — a draft may have been started in another
- * language than the reader's. Text to compare with, never shown. A test holds each language's
- * `seed.message` to this list: a new wording is added here, and the old one stays, since stored
- * drafts still hold it.
+ * The words of our own starter messages that promise a button: the builder's (`seed.message` in
+ * `automationBuilder.json`), then onboarding's comments and sell goals (`templates.*.you` in
+ * `onboarding.json`). Each stands in every language it was ever written in — a draft may have been
+ * started in another language than the reader's. Text to compare with, never shown. A test holds
+ * each language's files to this list: a new wording is added here, and the old one stays, since
+ * stored drafts still hold it. Onboarding's stand whole: "Tap below" alone can be the owner's own.
  */
-const STARTER_BUTTON_SENTENCES: readonly string[] = ['Tap the button below to open it'];
+const STARTER_BUTTON_SENTENCES: readonly string[] = [
+  'Tap the button below to open it',
+  "Here's the link you asked for! Tap below",
+  "Here are today's prices. Tap to shop",
+];
 
 const comparable = (text: string) =>
   text.normalize('NFC').replaceAll(/\s+/g, ' ').toLowerCase();
 
 /**
- * Pure: whether a message still says the starter's "Tap the button below…" — also when only the
- * rest of it was rewritten. The owner's own words never count.
+ * Pure: whether a message still says the starter's promise of a button — for the builder's also when only
+ * the rest of it was rewritten. The owner's own words never count.
  */
 export function promisesButton(text: string): boolean {
   const said = comparable(text);
@@ -38,14 +40,15 @@ export interface MissingStarterLink {
 
 /**
  * Pure: the first message that promises the starter's button and has no link button, or `null`
- * (#16). The builder and the list both refuse to go live with one; magnozy-be does not check it.
+ * (#16). The builder and the list refuse to go live with one, and onboarding asks for the link first;
+ * magnozy-be does not check it.
  */
 export function missingStarterLink({
-  triggerType,
+  isCommentStart,
   helloOn,
   messages,
 }: {
-  triggerType: TriggerType;
+  isCommentStart: boolean;
   helloOn: boolean;
   messages: readonly CheckedMessage[];
 }): MissingStarterLink | null {
@@ -55,6 +58,6 @@ export function missingStarterLink({
   if (index === -1) return null;
   return {
     n: index + 1,
-    canAddLink: helloOn || !COMMENT_TRIGGERS.includes(triggerType),
+    canAddLink: helloOn || !isCommentStart,
   };
 }

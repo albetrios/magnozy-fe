@@ -3,7 +3,7 @@ import { useTranslation } from 'react-i18next';
 
 import { TONE_CLASSES } from '@/shared/app/app-tones.ts';
 import { Spinner } from '@/shared/components/ui/spinner.tsx';
-import { InstagramGlyph, Zap } from '@/shared/icons/index.ts';
+import { InstagramGlyph, LinkIcon, Zap } from '@/shared/icons/index.ts';
 import type { OnboardingGoal } from '@/shared/store/useOnboardingStore/index.ts';
 
 import { asList } from '../../hooks/useOnboardingWizard/index.ts';
@@ -12,12 +12,16 @@ import {
   ONBOARDING_NS,
   ONBOARDING_TEST_IDS as IDS,
 } from '../../onboarding.constants.ts';
-import { DEFAULT_GOAL, GOAL_LOOKS } from '../../onboarding-flow.ts';
+import {
+  DEFAULT_GOAL,
+  GOAL_LOOKS,
+  templatePromisesButton,
+} from '../../onboarding-flow.ts';
 import { StepActions } from '../StepActions/index.ts';
 
 /**
  * Props for the onboarding wizard's last step, which offers the first automation built
- * from the picked goal (go live, edit first, or skip).
+ * from the picked goal (go live or add its link, edit first, or skip).
  */
 export interface FirstAutomationStepProps {
   /** The picked goal; `null` (skipped) runs on the comments template. */
@@ -34,7 +38,8 @@ export interface FirstAutomationStepProps {
  * Step 4 — First automation (onboarding.md › Step 4; H:3595–3608): the heading, the
  * template card (tilted sticker, name, chain chips; the "them" bubble and the reply on the
  * goal's tint; "On {handle} · word: …"), the butter "Go live", then "Edit it first" and
- * "Skip for now".
+ * "Skip for now". A reply that promises a button has none yet, so it cannot go live from here:
+ * its one button is "Add your link", which opens the draft in the builder (#16).
  */
 export function FirstAutomationStep({
   goal,
@@ -53,6 +58,28 @@ export function FirstAutomationStep({
   const words = asList(t(KEYS.template(template, 'words'), { returnObjects: true }));
   const account = handle ?? t(KEYS.first.noAccount);
   const working = busy !== null;
+  const needsLink = templatePromisesButton(template, {
+    you: t(KEYS.template(template, 'you')),
+    freebie: t(KEYS.template(template, 'freebie')),
+  });
+  const sub = needsLink
+    ? { goal: KEYS.first.subGoalLink, generic: KEYS.first.subGenericLink }
+    : { goal: KEYS.first.subGoal, generic: KEYS.first.subGeneric };
+  const primary = needsLink
+    ? {
+        testId: IDS.addLink,
+        busy: busy === 'edit',
+        icon: LinkIcon,
+        label: KEYS.first.addLink,
+        run: onEditFirst,
+      }
+    : {
+        testId: IDS.goLive,
+        busy: busy === 'live',
+        icon: Zap,
+        label: KEYS.first.goLive,
+        run: onGoLive,
+      };
 
   return (
     <div className="flex flex-1 flex-col" data-onboarding-step="first">
@@ -64,8 +91,8 @@ export function FirstAutomationStep({
       </h1>
       <p className="text-muted-foreground mt-2.5 text-[0.9375rem] leading-normal">
         {goal
-          ? t(KEYS.first.subGoal, { goal: t(KEYS.goal.option(goal)).toLowerCase() })
-          : t(KEYS.first.subGeneric)}
+          ? t(sub.goal, { goal: t(KEYS.goal.option(goal)).toLowerCase() })
+          : t(sub.generic)}
       </p>
       <div
         data-slot="card"
@@ -116,31 +143,33 @@ export function FirstAutomationStep({
         <button
           data-slot="button"
           type="button"
-          data-testid={IDS.goLive}
+          data-testid={primary.testId}
           aria-disabled={working}
-          aria-busy={busy === 'live'}
-          onClick={() => (working ? undefined : onGoLive())}
+          aria-busy={primary.busy}
+          onClick={() => (working ? undefined : primary.run())}
           className="bg-tone-butter text-tone-butter-foreground border-hard focus-visible:outline-link focus-visible:bg-tone-butter! focus-visible:text-tone-butter-foreground! flex min-h-13 w-full items-center justify-center gap-2 rounded-lg border-[1.5px] px-4 text-[0.9375rem] font-bold shadow-(--elevation-hard) focus-visible:outline-2 focus-visible:outline-offset-3 aria-disabled:cursor-progress"
         >
-          {busy === 'live' ? (
+          {primary.busy ? (
             <Spinner aria-hidden className="size-4" />
           ) : (
-            <Zap aria-hidden className="size-4.25" />
+            <primary.icon aria-hidden className="size-4.25" />
           )}
-          {t(KEYS.first.goLive)}
+          {t(primary.label)}
         </button>
         <div className="flex justify-center gap-1">
-          <button
-            data-slot="button"
-            type="button"
-            data-testid={IDS.editFirst}
-            aria-disabled={working}
-            onClick={() => (working ? undefined : onEditFirst())}
-            className="text-muted-foreground hover:text-foreground focus-visible:outline-ring flex min-h-10 items-center gap-1.5 rounded-md px-3 text-[0.84375rem] font-semibold focus-visible:outline-2 focus-visible:outline-offset-2"
-          >
-            {busy === 'edit' ? <Spinner aria-hidden className="size-3.5" /> : null}
-            {t(KEYS.first.editFirst)}
-          </button>
+          {needsLink ? null : (
+            <button
+              data-slot="button"
+              type="button"
+              data-testid={IDS.editFirst}
+              aria-disabled={working}
+              onClick={() => (working ? undefined : onEditFirst())}
+              className="text-muted-foreground hover:text-foreground focus-visible:outline-ring flex min-h-10 items-center gap-1.5 rounded-md px-3 text-[0.84375rem] font-semibold focus-visible:outline-2 focus-visible:outline-offset-2"
+            >
+              {busy === 'edit' ? <Spinner aria-hidden className="size-3.5" /> : null}
+              {t(KEYS.first.editFirst)}
+            </button>
+          )}
           <button
             data-slot="button"
             type="button"

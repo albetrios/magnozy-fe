@@ -49,6 +49,8 @@ import {
   GOAL_LOOKS,
   instagramHandleOf,
   templateBodyOf,
+  type TemplateCopy,
+  templatePromisesButton,
 } from '../../onboarding-flow.ts';
 
 /** The workspace the wizard runs in: the one it created, or the one the user joined. */
@@ -372,12 +374,22 @@ export function useOnboardingWizard() {
   const welcomeToast = (workspace: WizardWorkspace) =>
     notify.success(t(KEYS.welcomeToast, { workspace: workspace.name, firstName }));
 
-  /** Step 4: Go live, Edit it first, or Skip for now. */
-  const exit = async (kind: Exit) => {
+  /**
+   * Step 4: Go live, Edit it first (or "Add your link"), or Skip for now. Going live with words
+   * that promise a button the template cannot have opens the draft in the builder instead (#16).
+   */
+  const exit = async (asked: Exit) => {
     if (busy) return;
-    setBusy(kind);
     const state = useOnboardingStore.getState();
     const chosen: OnboardingGoal = state.data.goal ?? DEFAULT_GOAL;
+    const copy: TemplateCopy = {
+      name: t(KEYS.template(chosen, 'name')),
+      you: t(KEYS.template(chosen, 'you')),
+      freebie: t(KEYS.template(chosen, 'freebie')),
+      words: asList(t(KEYS.template(chosen, 'words'), { returnObjects: true })),
+    };
+    const kind = safeExitOf(asked, chosen, copy);
+    setBusy(kind);
     const workspaceName = state.data.workspaceName || defaultName(firstName);
     let workspace: WizardWorkspace;
     try {
@@ -399,16 +411,7 @@ export function useOnboardingWizard() {
     // Create (once) — the md's create-fail toast on any refusal.
     try {
       createdAutomation.current ??= await createOnboardingAutomation(
-        templateBodyOf(
-          chosen,
-          {
-            name: t(KEYS.template(chosen, 'name')),
-            you: t(KEYS.template(chosen, 'you')),
-            freebie: t(KEYS.template(chosen, 'freebie')),
-            words: asList(t(KEYS.template(chosen, 'words'), { returnObjects: true })),
-          },
-          channelAccountId,
-        ),
+        templateBodyOf(chosen, copy, channelAccountId),
         automationKeyOf(workspace.id, chosen),
       );
       if (kind === 'live') await goLiveOnboardingAutomation(createdAutomation.current.id);
@@ -460,6 +463,11 @@ export function useOnboardingWizard() {
     confirmWorkspace,
     exit,
   };
+}
+
+/** Pure: the exit to take: words that promise a button they lack are edited, never live (#16). */
+function safeExitOf(asked: Exit, goal: OnboardingGoal, copy: TemplateCopy): Exit {
+  return asked === 'live' && templatePromisesButton(goal, copy) ? 'edit' : asked;
 }
 
 /** Pure: a translated list (`returnObjects`) as strings. */

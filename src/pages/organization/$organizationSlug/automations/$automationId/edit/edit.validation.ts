@@ -1,7 +1,7 @@
 import { utf8ByteLength } from '@/lib/utf8-byte-length.ts';
+import { missingStarterLink } from '@/shared/app/starter-message.ts';
 
 import { isUntestedTrigger } from '../../shared/start-catalog.ts';
-import { missingStarterLink } from '../../shared/starter-message.ts';
 import { COMMENT_TRIGGERS, TRIGGER_META } from '../../shared/trigger-catalog.ts';
 import {
   BUILDER_LIMITS as LIMITS,
@@ -119,7 +119,7 @@ function triggerIssues(values: BuilderValues): BuilderIssue[] {
  */
 function starterIssues(values: BuilderValues): BuilderIssue[] {
   const missing = missingStarterLink({
-    triggerType: values.triggerType,
+    isCommentStart: COMMENT_TRIGGERS.includes(values.triggerType),
     helloOn: values.helloOn,
     messages: values.messages.map((message) =>
       message.kind === 'text'

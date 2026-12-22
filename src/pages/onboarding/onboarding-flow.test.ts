@@ -6,6 +6,7 @@ import {
   progressOf,
   savedWorkspaceName,
   templateBodyOf,
+  templatePromisesButton,
   trackIndexOf,
 } from './onboarding-flow.ts';
 
@@ -57,6 +58,14 @@ describe('onboarding-flow', () => {
       keywords: [],
       keyword_match: 'any',
     });
+  });
+
+  it('knows a template that promises a button it does not have (#16)', () => {
+    const you = 'Here are today’s prices. Tap to shop.'.replace('’', "'");
+    expect(templatePromisesButton('sell', { ...COPY, you })).toBe(true);
+    expect(templatePromisesButton('sell', COPY)).toBe(false);
+    expect(templatePromisesButton('email', { ...COPY, freebie: you })).toBe(true);
+    expect(templatePromisesButton('support', { ...COPY, freebie: you })).toBe(false);
   });
 
   it('keys the create by workspace and goal', () => {

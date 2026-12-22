@@ -1,0 +1,94 @@
+import { act, renderHook } from '@testing-library/react';
+import type { ReactNode } from 'react';
+import { I18nextProvider } from 'react-i18next';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
+
+import { i18n } from '@/lib/i18n/index.ts';
+import {
+  type OnboardingGoal,
+  useOnboardingStore,
+} from '@/shared/store/useOnboardingStore/index.ts';
+import type { MeContext, OrganizationSummary } from '@/shared/tenancy/me-context.ts';
+
+import { useOnboardingWizard } from './useOnboardingWizard.ts';
+
+const { navigateMock, createMock, goLiveMock } = vi.hoisted(() => ({
+  navigateMock: vi.fn(() => Promise.resolve()),
+  createMock: vi.fn(),
+  goLiveMock: vi.fn(() => Promise.resolve()),
+}));
+
+vi.mock('@tanstack/react-router', async (importOriginal) => ({
+  ...(await importOriginal<Record<string, unknown>>()),
+  useNavigate: () => navigateMock,
+  useSearch: () => ({}),
+}));
+vi.mock('../../onboarding.api.ts', () => ({
+  createOnboardingAutomation: createMock,
+  goLiveOnboardingAutomation: goLiveMock,
+  listOnboardingAccounts: () => Promise.resolve([{ id: 'cha_1', handle: 'nora' }]),
+}));
+vi.mock('@/shared/hooks/useMeContext/index.ts', () => ({
+  useMeContext: () => ({
+    data: {
+      user: { firstName: 'Nora', email: 'nora@example.com' },
+      activeOrganization: { id: 'org_team' },
+    } as unknown as MeContext,
+    isPending: false,
+    isError: false,
+  }),
+}));
+const team = {
+  id: 'org_team',
+  slug: 'acme',
+  name: 'Acme',
+  type: 'TEAM',
+  status: 'ACTIVE',
+} as unknown as OrganizationSummary;
+vi.mock('@/shared/tenancy/my-organization-summaries.ts', async (importOriginal) => ({
+  ...(await importOriginal<Record<string, unknown>>()),
+  useMyOrganizationSummaries: () => ({ data: [team], isPending: false, isError: false }),
+}));
+vi.mock('@/shared/tenancy/session-context.ts', () => ({
+  hydrateSessionContext: () =>
+    Promise.resolve({ activeOrganization: { id: 'org_team' } }),
+}));
+
+const wrapper = ({ children }: { children: ReactNode }) => (
+  <I18nextProvider i18n={i18n}>{children}</I18nextProvider>
+);
+
+describe('useOnboardingWizard — going live with the first automation (#16)', () => {
+  beforeEach(async () => {
+    await i18n.loadNamespaces('onboarding');
+    useOnboardingStore.getState().reset();
+    navigateMock.mockClear();
+    goLiveMock.mockClear();
+    createMock.mockReset().mockResolvedValue({ id: 'aut_1', name: 'First' });
+  });
+
+  const goLive = async (goal: OnboardingGoal | null) => {
+    if (goal) useOnboardingStore.getState().patch({ goal });
+    const { result } = renderHook(() => useOnboardingWizard(), { wrapper });
+    await act(() => result.current.exit('live'));
+    expect(createMock).toHaveBeenCalledTimes(1);
+  };
+
+  it.each(['comments', 'sell', null] as const)(
+    'opens the draft in the builder instead when its words promise a button (%s)',
+    async (goal) => {
+      await goLive(goal);
+      expect(goLiveMock).not.toHaveBeenCalled();
+      expect(navigateMock).toHaveBeenCalledWith(
+        expect.objectContaining({
+          href: '/organization/acme/automations/aut_1/edit',
+        }),
+      );
+    },
+  );
+
+  it.each(['email', 'support'] as const)('goes live for %s', async (goal) => {
+    await goLive(goal);
+    expect(goLiveMock).toHaveBeenCalledWith('aut_1');
+  });
+});

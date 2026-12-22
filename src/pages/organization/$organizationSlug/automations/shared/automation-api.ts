@@ -4,6 +4,7 @@ import { API_BASE_PATH } from '@/core/config/constants.ts';
 import { api, buildApiPath } from '@/core/http/api.ts';
 import { apiClient } from '@/core/http/fetch-client.ts';
 import { fetchAllPages } from '@/shared/api/fetch-all-pages.ts';
+import type { CheckedMessage } from '@/shared/app/starter-message.ts';
 import { apiErrorReasonOf } from '@/shared/errors/HttpError.ts';
 
 import {
@@ -24,7 +25,6 @@ import {
   toOnboardingChecklist,
   type TriggerType,
 } from './automation-contracts.ts';
-import type { CheckedMessage } from './starter-message.ts';
 
 /*
  * The automations family's reads and status writes over `apiClient` (through the typed
