@@ -331,6 +331,9 @@ describe('useInbox', () => {
       const client = new QueryClient({
         defaultOptions: { queries: { retry: false }, mutations: { retry: false } },
       });
+      const invalidate = vi.spyOn(client, 'invalidateQueries');
+      const invalidated = () =>
+        invalidate.mock.calls.map(([filters]) => filters?.queryKey);
       const { result } = renderHook(
         () => useRetryReply({ conversationId: 'igc_1', handle: '@sunny' }),
         {
@@ -339,14 +342,20 @@ describe('useInbox', () => {
           ),
         },
       );
-      return { result };
+      return { result, invalidated };
     }
 
     it('passes the confirm through, each choice under its own key', async () => {
-      retryReply.mockReset().mockResolvedValue(messageFixture({ send_status: 'sent' }));
+      retryReply
+        .mockReset()
+        .mockRejectedValueOnce(new HttpError('down', 503, '/retry', 'POST'))
+        .mockResolvedValue(messageFixture({ send_status: 'sent' }));
       const { result } = setup();
+      // The plain retry fails, so its key is still held when "Send again" goes.
       await act(() =>
-        result.current.mutateAsync({ messageId: 'igcm_1', confirmResend: false }),
+        expect(
+          result.current.mutateAsync({ messageId: 'igcm_1', confirmResend: false }),
+        ).rejects.toBeInstanceOf(HttpError),
       );
       await act(() =>
         result.current.mutateAsync({ messageId: 'igcm_1', confirmResend: true }),
@@ -362,7 +371,33 @@ describe('useInbox', () => {
         'igcm_1',
         { confirmResend: true, idempotencyKey: expect.any(String) },
       ]);
-      expect(plain?.[2]).not.toEqual(confirmed?.[2]);
+      const keyOf = (call: unknown[] | undefined) =>
+        (call?.[2] as { idempotencyKey: string } | undefined)?.idempotencyKey;
+      expect(keyOf(plain)).not.toBe(keyOf(confirmed));
+    });
+
+    it('reads the log again after a refusal, not after a dropped connection', async () => {
+      retryReply
+        .mockReset()
+        .mockRejectedValueOnce(
+          new HttpError('gone', 409, '/retry', 'POST', {
+            error: { reason: 'instagram_message_not_retryable' },
+          }),
+        )
+        .mockRejectedValueOnce(new HttpError('offline', 0, '/retry', 'POST'));
+      const { result, invalidated } = setup();
+      await act(() =>
+        expect(
+          result.current.mutateAsync({ messageId: 'igcm_1', confirmResend: true }),
+        ).rejects.toBeInstanceOf(HttpError),
+      );
+      expect(invalidated()).toEqual([inboxQueryKeys.messages('org_1', 'igc_1')]);
+      await act(() =>
+        expect(
+          result.current.mutateAsync({ messageId: 'igcm_2', confirmResend: true }),
+        ).rejects.toBeInstanceOf(HttpError),
+      );
+      expect(invalidated()).toEqual([inboxQueryKeys.messages('org_1', 'igc_1')]);
     });
 
     it('leaves a refusal to its caller: no toast of its own', async () => {

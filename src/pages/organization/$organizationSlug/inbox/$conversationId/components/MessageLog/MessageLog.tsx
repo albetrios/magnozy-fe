@@ -7,6 +7,7 @@ import { RetryError } from '@/shared/components/RetryError/index.ts';
 import { Button } from '@/shared/components/ui/button.tsx';
 import { Spinner } from '@/shared/components/ui/spinner.tsx';
 import { notifyError } from '@/shared/errors/errorHandler.ts';
+import { isClientRefusal } from '@/shared/errors/HttpError.ts';
 import { useCan } from '@/shared/hooks/useCan/index.ts';
 import { useLocaleFormat } from '@/shared/hooks/useLocaleFormat/index.ts';
 import { Lock } from '@/shared/icons/index.ts';
@@ -62,6 +63,116 @@ function timeLineLabel({
   );
 }
 
+/** The resend confirm's reply, kept after it closes so the panel's exit still reads it. */
+interface ResendConfirmState {
+  message: Message;
+  isOpen: boolean;
+}
+
+/**
+ * "@handle may already have this message — Send it again?" (#2), quoting the reply it is about
+ * (its text, when it has one), so the member knows which one goes again.
+ */
+function ResendConfirm({
+  confirm,
+  handle,
+  onClose,
+  onSendAgain,
+}: {
+  confirm: ResendConfirmState | null;
+  handle: string;
+  onClose: () => void;
+  onSendAgain: () => Promise<void>;
+}) {
+  const { t } = useTranslation(INBOX_NS);
+  const quote = confirm?.message.text;
+  return (
+    <ConfirmDialog
+      open={confirm?.isOpen ?? false}
+      onOpenChange={(open) => {
+        if (!open) onClose();
+      }}
+      title={t(INBOX_KEYS.message.resendTitle, { name: handle })}
+      description={
+        <>
+          {quote ? (
+            <span
+              dir="auto"
+              data-testid={INBOX_TEST_IDS.resendConfirmQuote}
+              className="border-border text-foreground mb-2 line-clamp-3 border-s-2 ps-3 wrap-anywhere whitespace-pre-wrap"
+            >
+              {quote}
+            </span>
+          ) : null}
+          {t(INBOX_KEYS.message.resendBody)}
+        </>
+      }
+      confirmLabel={t(INBOX_KEYS.message.resendAccept)}
+      testIds={{
+        dialog: INBOX_TEST_IDS.resendConfirm,
+        cancel: INBOX_TEST_IDS.resendConfirmCancel,
+        accept: INBOX_TEST_IDS.resendConfirmAccept,
+      }}
+      onConfirm={onSendAgain}
+    />
+  );
+}
+
+/**
+ * The resend flow of one log (#2): a "Maybe sent" reply's Retry asks first; a plain retry
+ * refused as maybe delivered asks too — unless another reply's confirm is open, which is never
+ * swapped under the member (that refusal toasts); every other refusal toasts.
+ */
+function useResendFlow(retry: ReturnType<typeof useRetryReply>) {
+  // The reply awaiting "Send again" (#2): one confirm at a time.
+  const [resendConfirm, setResendConfirm] = useState<ResendConfirmState | null>(null);
+  // Whose confirm is open, for a retry's late answer (its callback holds a stale state).
+  const openResendIdRef = useRef<string | null>(null);
+  const openResend = (failed: Message) => {
+    openResendIdRef.current = failed.id;
+    setResendConfirm({ message: failed, isOpen: true });
+  };
+  const closeResend = () => {
+    openResendIdRef.current = null;
+    setResendConfirm((current) => (current ? { ...current, isOpen: false } : current));
+  };
+  const retryReply = (failed: Message) => {
+    if (isMaybeSent(failed.failure_reason)) {
+      openResend(failed);
+      return;
+    }
+    retry.mutate(
+      { messageId: failed.id, confirmResend: false },
+      {
+        onError: (error) => {
+          // magnozy-be knows it may have arrived (a reason the log has not read yet): ask —
+          // unless another reply's confirm is open, which is never swapped under the member.
+          const asksAboutAnother =
+            openResendIdRef.current !== null && openResendIdRef.current !== failed.id;
+          if (isMaybeDeliveredRefusal(error) && !asksAboutAnother) openResend(failed);
+          else notifyError(error);
+        },
+      },
+    );
+  };
+  const sendAgain = async () => {
+    if (!resendConfirm) return;
+    try {
+      await retry.mutateAsync({
+        messageId: resendConfirm.message.id,
+        confirmResend: true,
+      });
+    } catch (error) {
+      notifyError(error);
+      // A refusal answers the same on a second press (the log is read again): close. A dropped
+      // connection or a 5xx may not: stay open for another try.
+      if (isClientRefusal(error)) return;
+      throw error;
+    }
+  };
+  return { confirm: resendConfirm, retryReply, closeResend, sendAgain };
+}
+
 /**
  * The message log (`role="log"`): oldest at the top, so the API's newest-first
  * pages are reversed; older pages load at the top on demand. It scrolls to the
@@ -69,7 +180,9 @@ function timeLineLabel({
  * Reactions are not messages here — they ride on the message they answer.
  * A reply that may already have arrived is sent again only after the member
  * confirms it (#2): its Retry, or a plain retry magnozy-be refused as maybe
- * delivered, opens one confirm whose "Send again" posts `confirm_resend`.
+ * delivered, opens one confirm whose "Send again" posts `confirm_resend`. A
+ * refusal of "Send again" closes it (the log is read again); a dropped
+ * connection or a 5xx keeps it open for another try.
  */
 export function MessageLog({
   conversationId,
@@ -88,34 +201,7 @@ export function MessageLog({
   const { formatNumber, formatDate } = useLocaleFormat();
   const list = useMessages(conversationId);
   const retry = useRetryReply({ conversationId, handle });
-  // The reply awaiting "Send again" (#2): one confirm at a time.
-  const [resendTarget, setResendTarget] = useState<Message | null>(null);
-  const retryReply = (failed: Message) => {
-    if (isMaybeSent(failed.failure_reason)) {
-      setResendTarget(failed);
-      return;
-    }
-    retry.mutate(
-      { messageId: failed.id, confirmResend: false },
-      {
-        onError: (error) => {
-          // magnozy-be knows it may have arrived (a reason the log has not read yet): ask.
-          if (isMaybeDeliveredRefusal(error)) setResendTarget(failed);
-          else notifyError(error);
-        },
-      },
-    );
-  };
-  const resend = async () => {
-    if (!resendTarget) return;
-    try {
-      await retry.mutateAsync({ messageId: resendTarget.id, confirmResend: true });
-    } catch (error) {
-      // The confirm stays open on a failure; the toast says why.
-      notifyError(error);
-      throw error;
-    }
-  };
+  const resend = useResendFlow(retry);
   const react = useReactToMessage(conversationId);
   const canWrite = useCan({ permission: 'contact:update' });
   // magnozy-be stores no reaction: the hearts given here live for the session.
@@ -210,7 +296,7 @@ export function MessageLog({
                     !startsTimeBlock(message, next) &&
                     sameRun(message, next)
                   }
-                  onRetry={retryReply}
+                  onRetry={resend.retryReply}
                   retrying={retry.isPending && retry.variables?.messageId === message.id}
                   loved={loved.has(message.id)}
                   onReact={canWrite ? toggleLove : undefined}
@@ -258,20 +344,11 @@ export function MessageLog({
       >
         {content()}
       </div>
-      <ConfirmDialog
-        open={resendTarget !== null}
-        onOpenChange={(open) => {
-          if (!open) setResendTarget(null);
-        }}
-        title={t(INBOX_KEYS.message.resendTitle, { name: handle })}
-        description={t(INBOX_KEYS.message.resendBody)}
-        confirmLabel={t(INBOX_KEYS.message.resendAccept)}
-        testIds={{
-          dialog: INBOX_TEST_IDS.resendConfirm,
-          cancel: INBOX_TEST_IDS.resendConfirmCancel,
-          accept: INBOX_TEST_IDS.resendConfirmAccept,
-        }}
-        onConfirm={resend}
+      <ResendConfirm
+        confirm={resend.confirm}
+        handle={handle}
+        onClose={resend.closeResend}
+        onSendAgain={resend.sendAgain}
       />
     </>
   );

@@ -13,8 +13,8 @@ import { INBOX_KEYS } from '../inbox.constants.ts';
 /**
  * The reasons a failed reply may still have reached her: Meta did not answer in time
  * (`no_answer`), or the send was left `sending` and settled by the upkeep worker
- * (`worker_lost`). Mirrors magnozy-be's `RETRY_CONFIRM_REASONS`
- * (`instagram-conversation-message.service.ts`): its retry refuses these without
+ * (`worker_lost`). Mirrors magnozy-be's `INSTAGRAM_TEAM_REPLY_MAYBE_DELIVERED_REASONS`
+ * (`instagram-conversation-message.constants.ts`): its retry refuses these without
  * `confirm_resend: true`, so a change there is a change here.
  */
 export const MAYBE_SENT_REASONS = ['no_answer', 'worker_lost'] as const;

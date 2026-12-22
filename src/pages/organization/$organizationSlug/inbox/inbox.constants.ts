@@ -203,6 +203,7 @@ export const INBOX_TEST_IDS = {
   resendConfirm: 'inbox-resend-confirm',
   resendConfirmCancel: 'inbox-resend-confirm-cancel',
   resendConfirmAccept: 'inbox-resend-confirm-accept',
+  resendConfirmQuote: 'inbox-resend-confirm-quote',
 } as const;
 
 /** Stable ids for the info toasts a member can ask for again and again: a repeat replaces, never stacks. */

@@ -5,6 +5,7 @@ import { ERRORS_KEYS } from '@/lib/i18n/errors.constants.ts';
 import i18n from '@/lib/i18n/i18n.ts';
 import { INBOX_CHANGES_POLL_MS } from '@/shared/api/conversation-counts-api.ts';
 import type { ListPage } from '@/shared/api/fetch-list-page.ts';
+import { isClientRefusal } from '@/shared/errors/HttpError.ts';
 import { useAppMutation } from '@/shared/hooks/useAppMutation/index.ts';
 import { useAppQuery } from '@/shared/hooks/useAppQuery/index.ts';
 import { usePauseCountsPoll } from '@/shared/hooks/useConversationCounts/index.ts';
@@ -301,7 +302,9 @@ function notifyStillNotSent({ message, handle }: { message: Message; handle: str
  * Send a failed reply again, on the same message; `handle` names her in "Still not sent". Errors
  * are the caller's: a plain retry on a reply that may already have arrived is refused
  * `409 instagram_message_maybe_delivered`, which opens the resend confirm, not a toast
- * (`isMaybeDeliveredRefusal`).
+ * (`isMaybeDeliveredRefusal`). A refusal (a 4xx) means the reply is no longer what the log shows
+ * — a late echo settled it `sent`, a teammate is sending it again — so the log is read again,
+ * as after a retry that went; a dropped connection or a 5xx changes nothing there.
  */
 export function useRetryReply({
   conversationId,
@@ -311,13 +314,23 @@ export function useRetryReply({
   handle: string;
 }) {
   const organizationId = useOrganizationId();
+  const queryClient = useQueryClient();
+  const messagesKey = inboxQueryKeys.messages(organizationId, conversationId);
   return useAppMutation({
-    mutationFn: (vars: RetryReplyVars, action) =>
-      api.retryReply(conversationId, vars.messageId, {
-        confirmResend: vars.confirmResend,
-        idempotencyKey: action.idempotencyKey,
-      }),
-    invalidateKeys: [inboxQueryKeys.messages(organizationId, conversationId)],
+    mutationFn: async (vars: RetryReplyVars, action) => {
+      try {
+        return await api.retryReply(conversationId, vars.messageId, {
+          confirmResend: vars.confirmResend,
+          idempotencyKey: action.idempotencyKey,
+        });
+      } catch (error) {
+        if (isClientRefusal(error)) {
+          void queryClient.invalidateQueries({ queryKey: messagesKey });
+        }
+        throw error;
+      }
+    },
+    invalidateKeys: [messagesKey],
     notifyOnError: false,
     onSuccess: (message) => notifyStillNotSent({ message, handle }),
   });

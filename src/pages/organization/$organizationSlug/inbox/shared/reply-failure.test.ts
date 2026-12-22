@@ -20,7 +20,7 @@ function refusal(status: number, reason: string): HttpError {
 }
 
 describe('reply-failure', () => {
-  it("pins magnozy-be's RETRY_CONFIRM_REASONS (a change there is a change here)", () => {
+  it("pins magnozy-be's INSTAGRAM_TEAM_REPLY_MAYBE_DELIVERED_REASONS (instagram-conversation-message.constants.ts; a change there is a change here)", () => {
     expect(MAYBE_SENT_REASONS).toEqual(['no_answer', 'worker_lost']);
     expect(MAYBE_DELIVERED_REFUSAL).toBe('instagram_message_maybe_delivered');
   });

@@ -25,13 +25,14 @@ function answerRows(rows: Message[]) {
 }
 
 /** A team reply Meta refused, with its reason. */
-function failedReply(reason: string | null): Message {
+function failedReply(reason: string | null, overrides: Partial<Message> = {}): Message {
   return messageFixture({
     id: 'igcm_failed',
     sender_type: 'team_member',
     send_status: 'failed',
     failure_reason: reason,
     text: 'See you at 6',
+    ...overrides,
   });
 }
 
@@ -81,6 +82,9 @@ describe('MessageLog', () => {
         screen.getByText('@sunny may already have this message'),
       ).toBeInTheDocument();
       expect(screen.getByText('Send it again?')).toBeInTheDocument();
+      expect(screen.getByTestId('inbox-resend-confirm-quote')).toHaveTextContent(
+        'See you at 6',
+      );
       expect(retryReply).not.toHaveBeenCalled();
 
       fireEvent.click(screen.getByTestId('inbox-resend-confirm-accept'));
@@ -126,6 +130,58 @@ describe('MessageLog', () => {
       fireEvent.click(await screen.findByTestId('inbox-retry'));
       await waitFor(() => expect(notify.error).toHaveBeenCalledTimes(1));
       expect(screen.queryByTestId('inbox-resend-confirm')).not.toBeInTheDocument();
+    });
+
+    it('never swaps an open confirm for a late refusal of another reply: it toasts', async () => {
+      const older = failedReply('try_later', { id: 'igcm_older', text: 'First try' });
+      const newer = failedReply('no_answer', {
+        id: 'igcm_newer',
+        text: 'Second try',
+        sent_at: '2026-12-12T10:05:00Z',
+      });
+      answerRows([newer, older]);
+      const late = Promise.withResolvers<Message>();
+      retryReply.mockReturnValueOnce(late.promise);
+      renderWithProviders(<MessageLog conversationId="igc_1" handle="@sunny" />);
+      await screen.findByText('Second try');
+      const [olderRetry, newerRetry] = screen.getAllByTestId('inbox-retry');
+      fireEvent.click(olderRetry as HTMLElement);
+      fireEvent.click(newerRetry as HTMLElement);
+      expect(await screen.findByTestId('inbox-resend-confirm-quote')).toHaveTextContent(
+        'Second try',
+      );
+      late.reject(refusal(409, 'instagram_message_maybe_delivered'));
+      await waitFor(() => expect(notify.error).toHaveBeenCalledTimes(1));
+      expect(screen.getByTestId('inbox-resend-confirm-quote')).toHaveTextContent(
+        'Second try',
+      );
+    });
+
+    it('closes on a refusal of "Send again", toasts it and reads the log again', async () => {
+      answerRows([failedReply('no_answer')]);
+      retryReply.mockRejectedValueOnce(refusal(409, 'instagram_message_not_retryable'));
+      renderWithProviders(<MessageLog conversationId="igc_1" handle="@sunny" />);
+      fireEvent.click(await screen.findByTestId('inbox-retry'));
+      fireEvent.click(await screen.findByTestId('inbox-resend-confirm-accept'));
+      await waitFor(() => expect(notify.error).toHaveBeenCalledTimes(1));
+      await waitFor(() =>
+        expect(screen.queryByTestId('inbox-resend-confirm')).not.toBeInTheDocument(),
+      );
+      await waitFor(() => expect(listMessages).toHaveBeenCalledTimes(2));
+    });
+
+    it('stays open for another try when "Send again" meets a 5xx', async () => {
+      answerRows([failedReply('no_answer')]);
+      retryReply.mockRejectedValueOnce(refusal(503, 'service_unavailable'));
+      renderWithProviders(<MessageLog conversationId="igc_1" handle="@sunny" />);
+      fireEvent.click(await screen.findByTestId('inbox-retry'));
+      fireEvent.click(await screen.findByTestId('inbox-resend-confirm-accept'));
+      await waitFor(() => expect(notify.error).toHaveBeenCalledTimes(1));
+      await waitFor(() =>
+        expect(screen.getByTestId('inbox-resend-confirm-accept')).not.toBeDisabled(),
+      );
+      expect(screen.getByTestId('inbox-resend-confirm')).toBeInTheDocument();
+      expect(listMessages).toHaveBeenCalledTimes(1);
     });
   });
 });
