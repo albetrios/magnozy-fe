@@ -16,7 +16,10 @@ report. The list, the hero and the status counts read again every 5 seconds
 while a broadcast is live (`useBroadcastsLive` over the broadcasts on their
 way, `isLive`: sending, waiting for chats, or scheduled to start within the
 minute; never while the account is paused), so a finished send or a started
-schedule shows without a reload. The cancel confirm words its body from the
+schedule shows without a reload. When a broadcast the live check saw live
+leaves that set (sent or cancelled), every broadcasts read runs once more: the
+other polls stop with it, and their last read may predate the finish (#70,
+D10). The cancel confirm words its body from the
 row as the list has it now. Sent and Cancelled cards also offer Duplicate (a new draft,
 `POST …/broadcasts/{broadcast_id}/duplicate`).
 
