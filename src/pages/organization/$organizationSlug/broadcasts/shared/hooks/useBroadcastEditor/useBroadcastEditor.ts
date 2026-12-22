@@ -2,7 +2,7 @@ import { useQueries, useQueryClient } from '@tanstack/react-query';
 import { useRef } from 'react';
 
 import i18n from '@/lib/i18n/i18n.ts';
-import { viewerTimeZone } from '@/shared/api/app/app-time.ts';
+import { viewerTimeZone } from '@/lib/i18n/viewer-time-zone.ts';
 import { isRecordChanged } from '@/shared/errors/HttpError.ts';
 import { useAppMutation } from '@/shared/hooks/useAppMutation/index.ts';
 import { useAppQuery } from '@/shared/hooks/useAppQuery/index.ts';

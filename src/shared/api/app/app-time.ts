@@ -1,5 +1,4 @@
 import { zonedClockParts } from '@/lib/i18n/format.ts';
-import { resolvedTimeZone, type TimeZonePreference } from '@/lib/i18n/intl-config.ts';
 
 import type { Weekday } from './app-schema.ts';
 import { WEEK } from './app-week.ts';
@@ -10,16 +9,6 @@ import { WEEK } from './app-week.ts';
  * organization's timezone is `Asia/Kolkata` by default.
  */
 export const APP_TIME_ZONE = 'Asia/Kolkata';
-
-/**
- * The IANA zone the viewer reads times in: their Appearance choice, else this device's own.
- * What a picked date and time must be read in, so it means what every screen then shows.
- */
-export function viewerTimeZone(preference: TimeZonePreference): string {
-  return (
-    resolvedTimeZone(preference) ?? new Intl.DateTimeFormat().resolvedOptions().timeZone
-  );
-}
 
 const pad = (value: number) => String(value).padStart(2, '0');
 
