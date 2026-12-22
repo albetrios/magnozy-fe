@@ -264,8 +264,8 @@ describe('BuilderSheet', () => {
     expect(await screen.findByTestId('builder-golive-confirm')).toBeInTheDocument();
   });
 
-  it('finishes a stored onboarding draft: the hello on, the link added, then live (#16)', async () => {
-    // As onboarding's comments goal writes it: one plain text message, no hello at all.
+  /** The comments goal's draft as onboarding stores it: one plain text message, and its hello. */
+  const openOnboardingDraft = (steps: Record<string, unknown>) => {
     const detail = detailFromWire({
       id: 'aut_1',
       name: 'Send a link when they comment',
@@ -292,6 +292,7 @@ describe('BuilderSheet', () => {
       updated_at: '2026-12-01T00:00:00Z',
       updated_by_user_id: null,
       steps: {
+        ...steps,
         messages: [
           {
             kind: 'text',
@@ -313,12 +314,8 @@ describe('BuilderSheet', () => {
         onDiscardCopy={vi.fn()}
       />,
     );
-    const hint = await screen.findByTestId('builder-hint');
-    expect(hint).toHaveTextContent('Message 1 promises a button. Change its words');
-    fireEvent.click(screen.getByTestId('builder-hello-switch'));
-    expect(screen.getByTestId('builder-hint')).toHaveTextContent(
-      'Add your link to message 1',
-    );
+  };
+  const addTheLinkAndGoLive = async () => {
     fireEvent.click(screen.getByTestId('builder-golive'));
     fireEvent.change(await screen.findByTestId('builder-link-title'), {
       target: { value: 'Open the link' },
@@ -332,5 +329,34 @@ describe('BuilderSheet', () => {
     );
     fireEvent.click(screen.getByTestId('builder-golive'));
     expect(await screen.findByTestId('builder-golive-confirm')).toBeInTheDocument();
+  };
+
+  it('opens the link box on the first Go live of an onboarding draft (#16)', async () => {
+    openOnboardingDraft({
+      hello: {
+        on: true,
+        versions: [
+          {
+            text: 'Hey there!',
+            buttons: [{ title: 'Send me the link', action: 'next' }],
+          },
+        ],
+      },
+    });
+    expect(await screen.findByTestId('builder-hint')).toHaveTextContent(
+      'Add your link to message 1',
+    );
+    await addTheLinkAndGoLive();
+  });
+
+  it('finishes an onboarding draft stored without a hello: turn it on, then the link (#16)', async () => {
+    openOnboardingDraft({});
+    const hint = await screen.findByTestId('builder-hint');
+    expect(hint).toHaveTextContent('Message 1 promises a button. Change its words');
+    fireEvent.click(screen.getByTestId('builder-hello-switch'));
+    expect(screen.getByTestId('builder-hint')).toHaveTextContent(
+      'Add your link to message 1',
+    );
+    await addTheLinkAndGoLive();
   });
 });

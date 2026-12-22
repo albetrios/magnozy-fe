@@ -35,7 +35,10 @@ steps: **Connect Instagram → Your workspace → Goal → First automation**.
    and never goes live from here (#16): "Add your link" takes the place of Go live and Edit it first
    and does what Edit does; without an Instagram account it opens the connect sheet, as Go live does. The
    words decide it (`templatePromisesButton`, on
-   `@/shared/app/starter-message.ts`), and the `live` exit checks them again.
+   `@/shared/app/starter-message.ts`), and the `live` exit checks them again. On a comment start
+   (comments) that draft is created with the builder's own starter hello on (`templateNeedsHello`,
+   the `seed.hello*` keys of `automationBuilder`): the first message after a comment carries no
+   link, so with the hello on the first Go live in the builder opens the link box.
 
 Every exit stamps onboarding complete (`POST /users/me/onboarding/complete`) before navigating,
 then hands a `landing` to `useOnboardingStore` (memory only): the automations list shows

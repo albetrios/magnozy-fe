@@ -4,6 +4,9 @@ import { useTranslation } from 'react-i18next';
 import { useShallow } from 'zustand/react/shallow';
 
 import { queryClient } from '@/core/http/queryClient.ts';
+import { i18n } from '@/lib/i18n/index.ts';
+import { ensureNamespace } from '@/lib/i18n/load-namespace.ts';
+import { I18N_NAMESPACES } from '@/lib/i18n/namespaces.ts';
 import { ANALYTICS_EVENTS } from '@/shared/analytics/analytics.constants.ts';
 import { captureAnalyticsEvent } from '@/shared/analytics/capture.ts';
 import { authApi } from '@/shared/api/auth-api.ts';
@@ -14,6 +17,7 @@ import { isOrganizationMfaRequired } from '@/shared/errors/HttpError.ts';
 import { mapFrontendError } from '@/shared/errors/map-frontend-error.ts';
 import { useMeContext } from '@/shared/hooks/useMeContext/index.ts';
 import { notify } from '@/shared/notify/index.ts';
+import { useLocaleStore } from '@/shared/store/useLocaleStore/index.ts';
 import {
   ONBOARDING_STEPS,
   type OnboardingGoal,
@@ -50,6 +54,7 @@ import {
   instagramHandleOf,
   templateBodyOf,
   type TemplateCopy,
+  templateNeedsHello,
   templatePromisesButton,
 } from '../../onboarding-flow.ts';
 
@@ -58,6 +63,18 @@ export interface WizardWorkspace {
   id: string;
   slug: string;
   name: string;
+}
+
+/** For a goal that must say hello first: the builder's own starter hello, loaded when needed. */
+async function starterHelloOf(
+  goal: OnboardingGoal,
+  copy: TemplateCopy,
+): Promise<TemplateCopy['hello']> {
+  if (!templateNeedsHello(goal, copy)) return undefined;
+  const ns = I18N_NAMESPACES.automationBuilder;
+  await ensureNamespace(useLocaleStore.getState().locale, ns);
+  const t = i18n.getFixedT(null, ns);
+  return { text: t('seed.helloText'), button: t('seed.helloButton') };
 }
 
 /** Pure: the sole active team the user already belongs to (an invitee), when nothing was created. */
@@ -421,6 +438,7 @@ export function useOnboardingWizard() {
     let automation = createdAutomation.current;
     try {
       if (automation?.key !== key) {
+        copy.hello = await starterHelloOf(chosen, copy);
         const body = templateBodyOf(chosen, copy, channelAccountId);
         automation = { key, ...(await createOnboardingAutomation(body, key)) };
         createdAutomation.current = automation;

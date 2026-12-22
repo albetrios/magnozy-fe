@@ -6,6 +6,7 @@ import {
   progressOf,
   savedWorkspaceName,
   templateBodyOf,
+  templateNeedsHello,
   templatePromisesButton,
   trackIndexOf,
 } from './onboarding-flow.ts';
@@ -58,6 +59,25 @@ describe('onboarding-flow', () => {
       keywords: [],
       keyword_match: 'any',
     });
+  });
+
+  it('says hello first only on a comment start whose words promise a button (#16)', () => {
+    const hello = { text: 'Hey!', button: 'Send me the link' };
+    const promising = { ...COPY, you: "Here's the link you asked for! Tap below." };
+    expect(templateNeedsHello('comments', promising)).toBe(true);
+    expect(templateNeedsHello('comments', COPY)).toBe(false);
+    // A message start may add the link with the hello off.
+    expect(templateNeedsHello('sell', promising)).toBe(false);
+    expect(templateBodyOf('comments', { ...promising, hello }, 'cha_1').steps).toEqual({
+      hello: {
+        on: true,
+        versions: [
+          { text: 'Hey!', buttons: [{ title: 'Send me the link', action: 'next' }] },
+        ],
+      },
+      messages: [{ kind: 'text', wait_minutes: 0, text: promising.you }],
+    });
+    expect(templateBodyOf('comments', COPY, 'cha_1').steps).not.toHaveProperty('hello');
   });
 
   it('knows a template that promises a button it does not have (#16)', () => {

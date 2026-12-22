@@ -4,6 +4,7 @@ import { I18nextProvider } from 'react-i18next';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { i18n } from '@/lib/i18n/index.ts';
+import builderCopy from '@/locales/en/automationBuilder.json';
 import {
   type OnboardingGoal,
   useOnboardingStore,
@@ -86,6 +87,34 @@ describe('useOnboardingWizard — going live with the first automation (#16)', (
           href: '/organization/acme/automations/aut_1/edit',
         }),
       );
+    },
+  );
+
+  const stepsSent = () =>
+    (createMock.mock.lastCall as unknown as [{ steps: Record<string, unknown> }])[0]
+      .steps;
+
+  it.each(['comments', null] as const)(
+    'creates the comment draft with the builder’s own hello on, ready for its link (%s)',
+    async (goal) => {
+      await goLive(goal);
+      expect(stepsSent().hello).toEqual({
+        on: true,
+        versions: [
+          {
+            text: builderCopy.seed.helloText,
+            buttons: [{ title: builderCopy.seed.helloButton, action: 'next' }],
+          },
+        ],
+      });
+    },
+  );
+
+  it.each(['sell', 'email', 'support'] as const)(
+    'writes no hello for %s, which needs none',
+    async (goal) => {
+      await goLive(goal);
+      expect(stepsSent()).not.toHaveProperty('hello');
     },
   );
 

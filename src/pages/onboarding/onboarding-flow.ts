@@ -81,12 +81,14 @@ export interface TemplateCopy {
   you: string;
   freebie: string;
   words: string[];
+  /** The builder's starter hello, given only when {@link templateNeedsHello}. */
+  hello?: { text: string; button: string };
 }
 
 /**
  * Pure: the first automation's create body for a goal. Only what go-live checks is
- * written: one plain text message (a comment start needs no hello then), the email ask
- * for the email goal, the trigger words. The template's link buttons are not written —
+ * written: one plain text message, the email ask for the email goal, the trigger words, and
+ * the hello when the copy brings one ({@link templateNeedsHello}). The template's link buttons are not written —
  * magnozy-be needs a real `https://` address for each, which the user has not given yet.
  * A goal whose words promise that button ({@link templatePromisesButton}) therefore never goes
  * live from here: step 4 offers "Add your link", which opens this draft in the builder (#16).
@@ -102,7 +104,7 @@ export function templateBodyOf(
   const steps =
     goal === 'email'
       ? { email: { on: true, wordings: [copy.you] }, messages: [text(copy.freebie)] }
-      : { messages: [text(copy.you)] };
+      : { ...helloStepOf(copy.hello), messages: [text(copy.you)] };
   return {
     name: copy.name,
     trigger_type: look.trigger,
@@ -113,6 +115,25 @@ export function templateBodyOf(
     // The API types `steps` by its own union; the shape follows magnozy-be's `automation-steps.dto.ts`.
     steps: steps as unknown as CreateAutomationBody['steps'],
   } as CreateAutomationBody;
+}
+
+/** Pure: `steps.hello` with one version whose button sends message 1, or nothing. */
+function helloStepOf(hello: TemplateCopy['hello']) {
+  if (!hello) return {};
+  const buttons = [{ title: hello.button, action: 'next' }];
+  return { hello: { on: true, versions: [{ text: hello.text, buttons }] } };
+}
+
+/**
+ * Pure: whether a goal's draft must say hello first (#16): Instagram lets the first message
+ * after a comment carry no link, so words that promise a button on a comment start need the
+ * hello on before "Add your link" can work. A message start needs none.
+ */
+export function templateNeedsHello(
+  goal: OnboardingGoal,
+  copy: Pick<TemplateCopy, 'you' | 'freebie'>,
+): boolean {
+  return GOAL_LOOKS[goal].trigger === 'comment' && templatePromisesButton(goal, copy);
 }
 
 /**
