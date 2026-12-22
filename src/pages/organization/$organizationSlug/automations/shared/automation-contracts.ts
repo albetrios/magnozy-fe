@@ -31,8 +31,7 @@ export const AUTOMATION_TARGET_SCOPES = [
   'any_live',
   'next_live',
 ] as const;
-/** One of {@link AUTOMATION_TARGET_SCOPES}. */
-export type AutomationTargetScope = (typeof AUTOMATION_TARGET_SCOPES)[number];
+type AutomationTargetScope = (typeof AUTOMATION_TARGET_SCOPES)[number];
 
 /** A live automation's health (magnozy-be `AUTOMATION_HEALTH_STATUSES`). */
 export const HEALTH_STATUSES = ['healthy', 'degraded', 'stopped'] as const;
