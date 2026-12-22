@@ -342,6 +342,9 @@
       "where": "Comments on any post",
       "whereYourPost": "您的帖子下的评论",
       "whereYourReel": "您的 Reel 下的评论",
+      "whereNextPost": "您的下一个帖子下的评论",
+      "whereDateRange": "{{start}}至{{end}}的帖子下的评论",
+      "whereDates": "某一日期范围内的帖子下的评论",
       "caption": "They comment"
     },
     "mention": {

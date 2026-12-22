@@ -350,6 +350,9 @@
       "where": "Comments on any post",
       "whereYourPost": "Comments on your post",
       "whereYourReel": "Comments on your reel",
+      "whereNextPost": "Comments on your next post",
+      "whereDateRange": "Comments on posts from {{start}}–{{end}}",
+      "whereDates": "Comments on posts in a date range",
       "caption": "They comment"
     },
     "mention": {
