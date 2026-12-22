@@ -95,6 +95,15 @@
     "sent": "Sent",
     "failed": "Not sent",
     "maybeSent": "Maybe sent",
+    "failure": {
+      "maybe": "Instagram didn't confirm it arrived",
+      "person": "{{name}} can't receive messages from you",
+      "window": "Their 24-hour reply window had closed",
+      "policy": "Instagram didn't allow this message",
+      "account": "Reconnect the Instagram account, then retry",
+      "busy": "Instagram was busy — try again in a moment",
+      "other": "Instagram didn't take it"
+    },
     "seen": "Seen",
     "retry": "Retry",
     "resendTitle": "{{name}} may already have this message",
@@ -125,6 +134,7 @@
     "closed": "You can reply once they message you again",
     "sent": "Sent to {{handle}}.",
     "retrying": "Sending again",
+    "stillNotSent": "Still not sent: {{reason}}",
     "markedUnread": "Marked {{handle}} as unread"
   },
   "swipe": {

@@ -1,3 +1,4 @@
+import type { TFunction } from 'i18next';
 import { describe, expect, it } from 'vitest';
 
 import { HttpError } from '@/shared/errors/HttpError.ts';
@@ -7,6 +8,8 @@ import {
   isMaybeSent,
   MAYBE_DELIVERED_REFUSAL,
   MAYBE_SENT_REASONS,
+  replyFailureLine,
+  replyFailureOf,
 } from './reply-failure.ts';
 
 /** A refusal of `POST …/retry` with magnozy-be's error envelope. */
@@ -41,5 +44,54 @@ describe('reply-failure', () => {
       false,
     );
     expect(isMaybeDeliveredRefusal(new Error('offline'))).toBe(false);
+  });
+
+  describe('replyFailureOf — why a reply was not sent, and whether Retry can help (#7)', () => {
+    it.each([
+      ['no_answer', 'maybe', true],
+      ['worker_lost', 'maybe', true],
+      ['person', 'person', false],
+      ['other_app', 'person', false],
+      ['conversation_owned_elsewhere', 'person', false],
+      ['window_closed', 'window', false],
+      ['blocked', 'policy', false],
+      ['account_flagged', 'policy', false],
+      ['app_not_approved', 'policy', false],
+      ['wrong_permission', 'policy', false],
+      ['bad_text', 'policy', false],
+      ['attachment', 'policy', false],
+      ['login_expired', 'account', true],
+      ['account_not_shared', 'account', true],
+      ['access_off', 'account', true],
+      ['try_later', 'busy', true],
+      ['too_fast', 'busy', true],
+      ['never_connected', 'busy', true],
+      ['app_limit', 'busy', true],
+    ])('%s → %s (Retry %s)', (reason, group, canRetry) => {
+      expect(replyFailureOf(reason)).toEqual({ group, canRetry });
+    });
+
+    it('reads any other reason, one added later or a prototype key, as "other" with Retry', () => {
+      expect(replyFailureOf('brand_new_reason')).toEqual({
+        group: 'other',
+        canRetry: true,
+      });
+      expect(replyFailureOf('constructor')).toEqual({ group: 'other', canRetry: true });
+    });
+
+    it('gives no line and keeps Retry when there is no reason', () => {
+      expect(replyFailureOf(null)).toEqual({ group: null, canRetry: true });
+    });
+
+    it('words the line through its key, naming her', () => {
+      const t = ((key: string, options?: { name?: string }) =>
+        `${key}|${options?.name ?? ''}`) as unknown as TFunction;
+      expect(replyFailureLine({ group: 'person', name: '@sunny', t })).toBe(
+        'message.failure.person|@sunny',
+      );
+      expect(replyFailureLine({ group: 'busy', name: '@sunny', t })).toBe(
+        'message.failure.busy|@sunny',
+      );
+    });
   });
 });

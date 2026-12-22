@@ -95,6 +95,15 @@
     "sent": "Sent",
     "failed": "Not sent",
     "maybeSent": "可能已发送",
+    "failure": {
+      "maybe": "Instagram 未确认送达",
+      "person": "{{name}} 无法接收你的消息",
+      "window": "对方的 24 小时回复窗口已关闭",
+      "policy": "Instagram 不允许发送这条消息",
+      "account": "请重新连接 Instagram 账号后重试",
+      "busy": "Instagram 繁忙，请稍后再试",
+      "other": "Instagram 未接收此消息"
+    },
     "seen": "Seen",
     "retry": "Retry",
     "resendTitle": "{{name}} 可能已经收到这条消息",
@@ -125,6 +134,7 @@
     "closed": "You can reply once they message you again",
     "sent": "Sent to {{handle}}.",
     "retrying": "Sending again",
+    "stillNotSent": "仍未发送：{{reason}}",
     "markedUnread": "Marked {{handle}} as unread"
   },
   "swipe": {

@@ -109,6 +109,15 @@ export const INBOX_KEYS = {
     sent: 'message.sent',
     failed: 'message.failed',
     maybeSent: 'message.maybeSent',
+    failure: {
+      maybe: 'message.failure.maybe',
+      person: 'message.failure.person',
+      window: 'message.failure.window',
+      policy: 'message.failure.policy',
+      account: 'message.failure.account',
+      busy: 'message.failure.busy',
+      other: 'message.failure.other',
+    },
     seen: 'message.seen',
     retry: 'message.retry',
     resendTitle: 'message.resendTitle',
@@ -148,6 +157,7 @@ export const INBOX_KEYS = {
     closed: 'toast.closed',
     sent: 'toast.sent',
     retrying: 'toast.retrying',
+    stillNotSent: 'toast.stillNotSent',
     markedUnread: 'toast.markedUnread',
   },
   swipe: {
@@ -189,6 +199,7 @@ export const INBOX_TEST_IDS = {
   roomLeftLive: 'inbox-composer-room-left-live',
   send: 'inbox-send',
   retry: 'inbox-retry',
+  failureReason: 'inbox-message-failure',
   resendConfirm: 'inbox-resend-confirm',
   resendConfirmCancel: 'inbox-resend-confirm-cancel',
   resendConfirmAccept: 'inbox-resend-confirm-accept',
@@ -197,6 +208,7 @@ export const INBOX_TEST_IDS = {
 /** Stable ids for the info toasts a member can ask for again and again: a repeat replaces, never stacks. */
 export const INBOX_TOAST_IDS = {
   viewerTake: 'inbox-viewer-take',
+  stillNotSent: 'inbox-still-not-sent',
 } as const;
 
 /** A conversation row's test id. */

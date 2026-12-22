@@ -21,7 +21,7 @@ import {
 
 import { INBOX_KEYS, INBOX_NS, INBOX_TEST_IDS } from '../../../inbox.constants.ts';
 import type { Message } from '../../../shared/inbox-contracts.ts';
-import { isMaybeSent } from '../../../shared/reply-failure.ts';
+import { replyFailureLine, replyFailureOf } from '../../../shared/reply-failure.ts';
 import { MessageMedia } from '../MessageMedia/index.ts';
 
 /**
@@ -287,17 +287,74 @@ function QuotedReply({
 }
 
 /**
- * A team reply's status line: Sending… / Not sent + Retry / Maybe sent + Retry (Meta never
- * confirmed it, so its Retry asks first — #2) / Seen / Sent (the last one only).
+ * A failed reply's status: "Maybe sent" (Meta never confirmed it, so its Retry asks first — #2),
+ * or "Not sent · <why>" from its `failure_reason` (#7); Retry only where sending it again can
+ * help (not for the person, a closed window or Instagram's rules).
  */
+function FailedStatus({
+  message,
+  handle,
+  onRetry,
+  retrying,
+}: {
+  message: Message;
+  handle: string;
+  onRetry: (message: Message) => void;
+  retrying: boolean;
+}) {
+  const { t } = useTranslation(INBOX_NS);
+  const { group, canRetry } = replyFailureOf(message.failure_reason);
+  return (
+    <>
+      {group === 'maybe' ? (
+        <span className="text-warning-foreground flex items-center gap-1 font-semibold">
+          <CircleHelp className="size-3" aria-hidden />
+          {t(INBOX_KEYS.message.maybeSent)}
+        </span>
+      ) : (
+        <span className="text-destructive flex min-w-0 flex-wrap items-center gap-x-1 font-semibold">
+          <AlertCircle className="size-3 flex-none" aria-hidden />
+          {t(INBOX_KEYS.message.failed)}
+          {group ? (
+            <>
+              <span aria-hidden>·</span>
+              <span
+                data-testid={INBOX_TEST_IDS.failureReason}
+                className="min-w-0 font-normal wrap-anywhere"
+              >
+                {replyFailureLine({ group, name: handle, t })}
+              </span>
+            </>
+          ) : null}
+        </span>
+      )}
+      {canRetry ? (
+        <Button
+          type="button"
+          variant="danger"
+          size="xs"
+          onClick={() => onRetry(message)}
+          isLoading={retrying}
+          data-testid={INBOX_TEST_IDS.retry}
+        >
+          {t(INBOX_KEYS.message.retry)}
+        </Button>
+      ) : null}
+    </>
+  );
+}
+
+/** A team reply's status line: Sending… / the failure (`FailedStatus`) / Seen / Sent (the last one only). */
 function Status({
   message,
+  handle,
   isLastSeen,
   isNewest,
   onRetry,
   retrying,
 }: {
   message: Message;
+  handle: string;
   isLastSeen: boolean;
   isNewest: boolean;
   onRetry: (message: Message) => void;
@@ -315,31 +372,13 @@ function Status({
   }
   if (message.sender_type !== 'team_member' || !message.send_status) return null;
   if (message.send_status === 'failed') {
-    const maybeSent = isMaybeSent(message.failure_reason);
     return (
-      <>
-        {maybeSent ? (
-          <span className="text-warning-foreground flex items-center gap-1 font-semibold">
-            <CircleHelp className="size-3" aria-hidden />
-            {t(INBOX_KEYS.message.maybeSent)}
-          </span>
-        ) : (
-          <span className="text-destructive flex items-center gap-1 font-semibold">
-            <AlertCircle className="size-3" aria-hidden />
-            {t(INBOX_KEYS.message.failed)}
-          </span>
-        )}
-        <Button
-          type="button"
-          variant="danger"
-          size="xs"
-          onClick={() => onRetry(message)}
-          isLoading={retrying}
-          data-testid={INBOX_TEST_IDS.retry}
-        >
-          {t(INBOX_KEYS.message.retry)}
-        </Button>
-      </>
+      <FailedStatus
+        message={message}
+        handle={handle}
+        onRetry={onRetry}
+        retrying={retrying}
+      />
     );
   }
   if (message.send_status === 'sending') {
@@ -515,6 +554,7 @@ function ContextLine({ contextKey }: { contextKey: string | undefined }) {
  */
 export function MessageBubble({
   message,
+  handle,
   isLastSeen,
   onRetry,
   retrying,
@@ -526,6 +566,8 @@ export function MessageBubble({
   quoted,
 }: {
   message: Message;
+  /** The chat's handle (`@username`, else the full name): a "Not sent" line may name her. */
+  handle: string;
   /** The newest seen team reply carries "Seen". */
   isLastSeen: boolean;
   onRetry: (message: Message) => void;
@@ -555,6 +597,7 @@ export function MessageBubble({
   const status = (
     <Status
       message={message}
+      handle={handle}
       isLastSeen={isLastSeen}
       isNewest={isNewest}
       onRetry={onRetry}

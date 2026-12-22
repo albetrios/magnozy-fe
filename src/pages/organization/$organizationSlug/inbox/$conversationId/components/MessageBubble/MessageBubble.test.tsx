@@ -10,6 +10,7 @@ describe('MessageBubble', () => {
   it('renders the message text', async () => {
     renderWithProviders(
       <MessageBubble
+        handle="@sunny"
         message={messageFixture()}
         isLastSeen={false}
         onRetry={vi.fn()}
@@ -23,6 +24,7 @@ describe('MessageBubble', () => {
     const word = 'a'.repeat(338);
     renderWithProviders(
       <MessageBubble
+        handle="@sunny"
         message={messageFixture({ text: word })}
         isLastSeen={false}
         onRetry={vi.fn()}
@@ -37,6 +39,7 @@ describe('MessageBubble', () => {
     const failed = messageFixture({ sender_type: 'team_member', send_status: 'failed' });
     renderWithProviders(
       <MessageBubble
+        handle="@sunny"
         message={failed}
         isLastSeen={false}
         onRetry={onRetry}
@@ -58,6 +61,7 @@ describe('MessageBubble', () => {
       });
       renderWithProviders(
         <MessageBubble
+          handle="@sunny"
           message={failed}
           isLastSeen={false}
           onRetry={onRetry}
@@ -66,14 +70,76 @@ describe('MessageBubble', () => {
       );
       expect(await screen.findByText('Maybe sent')).toBeInTheDocument();
       expect(screen.queryByText('Not sent')).not.toBeInTheDocument();
+      expect(screen.queryByTestId('inbox-message-failure')).not.toBeInTheDocument();
       fireEvent.click(screen.getByTestId('inbox-retry'));
       expect(onRetry).toHaveBeenCalledWith(failed);
     },
   );
 
+  it('says why a reply was not sent, naming her for a person reason (#7)', async () => {
+    renderWithProviders(
+      <MessageBubble
+        handle="@sunny"
+        message={messageFixture({
+          sender_type: 'team_member',
+          send_status: 'failed',
+          failure_reason: 'person',
+        })}
+        isLastSeen={false}
+        onRetry={vi.fn()}
+        retrying={false}
+      />,
+    );
+    expect(await screen.findByText('Not sent')).toBeInTheDocument();
+    expect(screen.getByTestId('inbox-message-failure')).toHaveTextContent(
+      "@sunny can't receive messages from you",
+    );
+  });
+
+  it.each([
+    ['person', false],
+    ['window_closed', false],
+    ['blocked', false],
+    ['try_later', true],
+    ['login_expired', true],
+    ['brand_new_reason', true],
+  ])('offers Retry for %s only where it can help: %s (#7)', async (reason, offered) => {
+    renderWithProviders(
+      <MessageBubble
+        handle="@sunny"
+        message={messageFixture({
+          sender_type: 'team_member',
+          send_status: 'failed',
+          failure_reason: reason,
+        })}
+        isLastSeen={false}
+        onRetry={vi.fn()}
+        retrying={false}
+      />,
+    );
+    expect(await screen.findByTestId('inbox-message-failure')).toBeInTheDocument();
+    expect(screen.queryByTestId('inbox-retry') !== null).toBe(offered);
+  });
+
+  it('shows no reason line, and keeps Retry, for a failure with no reason', async () => {
+    renderWithProviders(
+      <MessageBubble
+        handle="@sunny"
+        message={messageFixture({ sender_type: 'team_member', send_status: 'failed' })}
+        isLastSeen={false}
+        onRetry={vi.fn()}
+        retrying={false}
+      />,
+    );
+    expect(await screen.findByText('Not sent')).toBeInTheDocument();
+    expect(screen.queryByTestId('inbox-message-failure')).not.toBeInTheDocument();
+    expect(screen.getByTestId('inbox-retry')).toBeInTheDocument();
+  });
+
   it('shows no retry on a contact message', async () => {
     renderWithProviders(
       <MessageBubble
+        handle="@sunny"
         message={messageFixture()}
         isLastSeen={false}
         onRetry={vi.fn()}
@@ -87,6 +153,7 @@ describe('MessageBubble', () => {
   it('marks the newest seen automation message "Seen"', async () => {
     renderWithProviders(
       <MessageBubble
+        handle="@sunny"
         message={messageFixture({
           sender_type: 'automation',
           automation: { id: 'au_1', name: 'Welcome' },
@@ -103,6 +170,7 @@ describe('MessageBubble', () => {
   it('says where a button tap happened', async () => {
     renderWithProviders(
       <MessageBubble
+        handle="@sunny"
         message={messageFixture({
           kind: 'button_tap',
           text: null,
@@ -120,6 +188,7 @@ describe('MessageBubble', () => {
   it('quotes the message a reply answers, as Instagram does', async () => {
     renderWithProviders(
       <MessageBubble
+        handle="@sunny"
         message={messageFixture({
           text: 'Yes please',
           reply_to_message_id: 'igcm_quoted',
@@ -141,6 +210,7 @@ describe('MessageBubble', () => {
   it('says "An earlier message" when the quoted one is not loaded', async () => {
     renderWithProviders(
       <MessageBubble
+        handle="@sunny"
         message={messageFixture({ text: 'Yes please', reply_to_message_id: 'igcm_old' })}
         isLastSeen={false}
         onRetry={vi.fn()}
@@ -153,6 +223,7 @@ describe('MessageBubble', () => {
   it('shows a shared post with its caption', async () => {
     renderWithProviders(
       <MessageBubble
+        handle="@sunny"
         message={messageFixture({
           kind: 'shared_post',
           text: null,
@@ -175,6 +246,7 @@ describe('MessageBubble', () => {
   it('draws the buttons and quick replies the account sent', async () => {
     renderWithProviders(
       <MessageBubble
+        handle="@sunny"
         message={messageFixture({
           sender_type: 'automation',
           text: 'Pick one',
@@ -196,6 +268,7 @@ describe('MessageBubble', () => {
     renderWithProviders(
       <ol>
         <MessageBubble
+          handle="@sunny"
           message={messageFixture({
             id: 'igcm_story',
             kind: 'story_reply',
@@ -209,6 +282,7 @@ describe('MessageBubble', () => {
           retrying={false}
         />
         <MessageBubble
+          handle="@sunny"
           message={messageFixture({
             id: 'igcm_photo',
             kind: 'image',
@@ -256,6 +330,7 @@ describe('MessageBubble', () => {
   ])('quotes %s by what it carried', async (_name, quoted, line) => {
     renderWithProviders(
       <MessageBubble
+        handle="@sunny"
         message={messageFixture({
           sender_type: 'team_member',
           send_status: 'sent',
@@ -276,6 +351,7 @@ describe('MessageBubble', () => {
     const reply = messageFixture({ sender_type: 'team_member', send_status: 'sent' });
     const { unmount } = renderWithProviders(
       <MessageBubble
+        handle="@sunny"
         message={reply}
         isLastSeen={false}
         onRetry={vi.fn()}
@@ -287,6 +363,7 @@ describe('MessageBubble', () => {
     unmount();
     renderWithProviders(
       <MessageBubble
+        handle="@sunny"
         message={reply}
         isNewest
         isLastSeen={false}
@@ -302,6 +379,7 @@ describe('MessageBubble', () => {
     const message = messageFixture();
     renderWithProviders(
       <MessageBubble
+        handle="@sunny"
         message={message}
         loved
         onReact={onReact}

@@ -95,6 +95,15 @@
     "sent": "Sent",
     "failed": "Not sent",
     "maybeSent": "ربما أُرسلت",
+    "failure": {
+      "maybe": "لم يؤكد Instagram وصولها",
+      "person": "لا يمكن لـ {{name}} تلقي رسائل منك",
+      "window": "كانت نافذة الرد لمدة 24 ساعة قد أُغلقت",
+      "policy": "لم يسمح Instagram بهذه الرسالة",
+      "account": "أعد ربط حساب Instagram، ثم أعد المحاولة",
+      "busy": "كان Instagram مشغولًا — حاول مرة أخرى بعد قليل",
+      "other": "لم يقبلها Instagram"
+    },
     "seen": "Seen",
     "retry": "Retry",
     "resendTitle": "ربما وصلت هذه الرسالة إلى {{name}} بالفعل",
@@ -125,6 +134,7 @@
     "closed": "You can reply once they message you again",
     "sent": "Sent to {{handle}}.",
     "retrying": "Sending again",
+    "stillNotSent": "لم تُرسل بعد: {{reason}}",
     "markedUnread": "Marked {{handle}} as unread"
   },
   "swipe": {

@@ -13,12 +13,13 @@ import { useMyMembershipId } from '@/shared/hooks/useMyMembership/index.ts';
 import { notify } from '@/shared/notify/index.ts';
 import { useOrganizationId } from '@/shared/store/useOrganizationStore/index.ts';
 
-import { INBOX_KEYS, INBOX_NS } from '../../../inbox.constants.ts';
+import { INBOX_KEYS, INBOX_NS, INBOX_TOAST_IDS } from '../../../inbox.constants.ts';
 import type { InboxFilter } from '../../../inbox.search.ts';
 import { assignmentOf } from '../../conversation-format.ts';
 import * as api from '../../inbox-api.ts';
 import type { Conversation, Message } from '../../inbox-contracts.ts';
 import { inboxQueryKeys } from '../../inbox-query-keys.ts';
+import { replyFailureLine, replyFailureOf } from '../../reply-failure.ts';
 
 /** The handle a toast names: `@username`, else the full name. */
 export function conversationHandle(conversation: Pick<Conversation, 'contact'>): string {
@@ -279,11 +280,36 @@ export interface RetryReplyVars {
 }
 
 /**
- * Send a failed reply again, on the same message. Errors are the caller's: a plain retry on a
- * reply that may already have arrived is refused `409 instagram_message_maybe_delivered`, which
- * opens the resend confirm, not a toast (`isMaybeDeliveredRefusal`).
+ * "Still not sent: <why>" — a retry Instagram refused again still answers 200 (saved `failed`),
+ * so the member hears it failed and why (#7); a retry that went stays silent. One toast id: a
+ * second refusal replaces the first.
  */
-export function useRetryReply(conversationId: string) {
+function notifyStillNotSent({ message, handle }: { message: Message; handle: string }) {
+  if (message.send_status !== 'failed') return;
+  const t = i18n.getFixedT(null, INBOX_NS);
+  const reason = replyFailureLine({
+    group: replyFailureOf(message.failure_reason).group ?? 'other',
+    name: handle,
+    t,
+  });
+  notify.error(t(INBOX_KEYS.toast.stillNotSent, { reason }), {
+    id: INBOX_TOAST_IDS.stillNotSent,
+  });
+}
+
+/**
+ * Send a failed reply again, on the same message; `handle` names her in "Still not sent". Errors
+ * are the caller's: a plain retry on a reply that may already have arrived is refused
+ * `409 instagram_message_maybe_delivered`, which opens the resend confirm, not a toast
+ * (`isMaybeDeliveredRefusal`).
+ */
+export function useRetryReply({
+  conversationId,
+  handle,
+}: {
+  conversationId: string;
+  handle: string;
+}) {
   const organizationId = useOrganizationId();
   return useAppMutation({
     mutationFn: (vars: RetryReplyVars, action) =>
@@ -293,6 +319,7 @@ export function useRetryReply(conversationId: string) {
       }),
     invalidateKeys: [inboxQueryKeys.messages(organizationId, conversationId)],
     notifyOnError: false,
+    onSuccess: (message) => notifyStillNotSent({ message, handle }),
   });
 }
 

@@ -331,11 +331,14 @@ describe('useInbox', () => {
       const client = new QueryClient({
         defaultOptions: { queries: { retry: false }, mutations: { retry: false } },
       });
-      const { result } = renderHook(() => useRetryReply('igc_1'), {
-        wrapper: ({ children }: { children: ReactNode }) => (
-          <QueryClientProvider client={client}>{children}</QueryClientProvider>
-        ),
-      });
+      const { result } = renderHook(
+        () => useRetryReply({ conversationId: 'igc_1', handle: '@sunny' }),
+        {
+          wrapper: ({ children }: { children: ReactNode }) => (
+            <QueryClientProvider client={client}>{children}</QueryClientProvider>
+          ),
+        },
+      );
       return { result };
     }
 
@@ -376,6 +379,41 @@ describe('useInbox', () => {
         ).rejects.toBeInstanceOf(HttpError),
       );
       expect(notify.error).not.toHaveBeenCalled();
+    });
+
+    it('says "Still not sent" and why when Instagram refuses the retry again (#7)', async () => {
+      retryReply.mockReset().mockResolvedValue(
+        messageFixture({
+          sender_type: 'team_member',
+          send_status: 'failed',
+          failure_reason: 'person',
+        }),
+      );
+      vi.mocked(notify.error).mockClear();
+      const { result } = setup();
+      await act(() =>
+        result.current.mutateAsync({ messageId: 'igcm_1', confirmResend: false }),
+      );
+      expect(notify.error).toHaveBeenCalledWith(
+        "Still not sent: @sunny can't receive messages from you",
+        { id: 'inbox-still-not-sent' },
+      );
+    });
+
+    it('stays silent when the retry went', async () => {
+      retryReply
+        .mockReset()
+        .mockResolvedValue(
+          messageFixture({ sender_type: 'team_member', send_status: 'sent' }),
+        );
+      vi.mocked(notify.error).mockClear();
+      vi.mocked(notify.success).mockClear();
+      const { result } = setup();
+      await act(() =>
+        result.current.mutateAsync({ messageId: 'igcm_1', confirmResend: true }),
+      );
+      expect(notify.error).not.toHaveBeenCalled();
+      expect(notify.success).not.toHaveBeenCalled();
     });
   });
 });

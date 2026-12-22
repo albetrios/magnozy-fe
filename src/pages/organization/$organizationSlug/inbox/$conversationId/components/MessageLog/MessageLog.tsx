@@ -87,7 +87,7 @@ export function MessageLog({
   const { t } = useTranslation(INBOX_NS);
   const { formatNumber, formatDate } = useLocaleFormat();
   const list = useMessages(conversationId);
-  const retry = useRetryReply(conversationId);
+  const retry = useRetryReply({ conversationId, handle });
   // The reply awaiting "Send again" (#2): one confirm at a time.
   const [resendTarget, setResendTarget] = useState<Message | null>(null);
   const retryReply = (failed: Message) => {
@@ -196,6 +196,7 @@ export function MessageLog({
                 ) : null}
                 <MessageBubble
                   message={message}
+                  handle={handle}
                   isLastSeen={message.id === lastSeenId}
                   isNewest={message.id === newestId}
                   quoted={

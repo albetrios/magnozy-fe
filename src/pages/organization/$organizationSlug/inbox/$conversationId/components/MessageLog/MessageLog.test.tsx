@@ -67,7 +67,13 @@ describe('MessageLog', () => {
   describe('a reply that may already have arrived (#2)', () => {
     it('asks before sending it again: Retry posts nothing until "Send again"', async () => {
       answerRows([failedReply('no_answer')]);
-      retryReply.mockResolvedValue(failedReply(null));
+      retryReply.mockResolvedValue(
+        messageFixture({
+          id: 'igcm_failed',
+          sender_type: 'team_member',
+          send_status: 'sent',
+        }),
+      );
       renderWithProviders(<MessageLog conversationId="igc_1" handle="@sunny" />);
       fireEvent.click(await screen.findByTestId('inbox-retry'));
       expect(await screen.findByTestId('inbox-resend-confirm')).toBeInTheDocument();
