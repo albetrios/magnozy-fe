@@ -197,6 +197,11 @@ export const automationDetailWire = wireSchema<ApiAutomation>()(
     active_ends_at: z.string().nullable(),
     starter_questions: z.array(z.string()),
     ref_code: z.string().nullable(),
+    /** The finished link of a link / QR code start; `null` without a name or an account username. */
+    link_url: z
+      .string()
+      .nullish()
+      .transform((value) => value ?? null),
     is_public_reply_enabled: z.boolean(),
     public_reply_texts: z.array(z.string()),
     is_public_reply_mention_enabled: z.boolean(),
@@ -266,6 +271,11 @@ export interface AutomationDetail {
   health: (typeof HEALTH_STATUSES)[number] | null;
   /** Parts magnozy-be switched off because the plan lacks them (`pro_parts_off`). */
   proPartsOff: string[];
+  /**
+   * The link people open to start it, as magnozy-be builds it from the saved name (`link_url`);
+   * `null` when there is none.
+   */
+  linkUrl: string | null;
   updatedAt: string;
   /**
    * Who saved it last (`updated_by_user_id`, a public user id) — tells this person's own save,

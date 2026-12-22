@@ -95,7 +95,7 @@ export function QrCode({
     <div
       className={cn('size-full', '[&_svg]:size-full', className)}
       data-testid="qr-code"
-      // biome-ignore lint/security/noDangerouslySetInnerHtml: SVG is generated locally from the otpauth URI, never user input
+      // biome-ignore lint/security/noDangerouslySetInnerHtml: the SVG is drawn locally by qrcode, which encodes the text as modules and never writes it as markup
       dangerouslySetInnerHTML={{ __html: svg }}
       {...props}
     />

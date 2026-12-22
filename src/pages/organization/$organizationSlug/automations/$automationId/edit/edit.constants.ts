@@ -133,7 +133,15 @@ export const BUILDER_KEYS = {
   ]),
   keywordTitle: (trigger: string) => `keywords.titleFor.${trigger}`,
   questions: group('questions', ['title', 'help', 'placeholder']),
-  refCode: group('refCode', ['title', 'help', 'placeholder']),
+  refCode: group('refCode', [
+    'title',
+    'help',
+    'placeholder',
+    'saveFirst',
+    'copy',
+    'copied',
+    'qrAria',
+  ]),
   publicReply: group('publicReply', [
     'title',
     'switchAria',
@@ -308,6 +316,10 @@ export const BUILDER_TEST_IDS = {
   ai: (target: string) => `builder-ai-${target}`,
   helloAddName: 'builder-hello-add-name',
   tagSuggestion: (tag: string) => `builder-tag-suggestion-${tag}`,
+  /** The finished link of a link / QR code start, its Copy button and its QR code (bug 40). */
+  refLink: 'builder-ref-link',
+  refLinkCopy: 'builder-ref-link-copy',
+  refLinkQr: 'builder-ref-link-qr',
   window: 'builder-window',
   hint: 'builder-hint',
   step: (step: BuilderStep) => `builder-step-${step}`,

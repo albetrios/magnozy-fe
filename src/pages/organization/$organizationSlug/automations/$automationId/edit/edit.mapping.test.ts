@@ -42,6 +42,7 @@ const wire = {
   active_ends_at: null,
   starter_questions: [],
   ref_code: null,
+  link_url: null,
   is_public_reply_enabled: false,
   public_reply_texts: [],
   is_public_reply_mention_enabled: false,
@@ -86,6 +87,13 @@ describe('edit mapping', () => {
     const hello = body.steps?.hello;
     expect(hello?.wait).toBe('human');
     expect(hello?.versions.map((version) => version.text)).toEqual(['Hi', 'second']);
+  });
+
+  it('reads the finished link of a link / QR code start (bug 40)', () => {
+    const link = 'https://ig.me/m/studio?ref=summer';
+    const saved = { ...wire, trigger_type: 'ref_link' as const, ref_code: 'summer' };
+    expect(detailFromWire({ ...saved, link_url: link }).linkUrl).toBe(link);
+    expect(detailFromWire(saved).linkUrl).toBeNull();
   });
 
   it('never saves a hello on for a start that does not show it (bug 35)', () => {

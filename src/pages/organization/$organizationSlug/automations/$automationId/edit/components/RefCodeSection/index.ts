@@ -1,1 +1,1 @@
-export { RefCodeSection } from './RefCodeSection.tsx';
+export { RefCodeSection, type SavedRefLink } from './RefCodeSection.tsx';

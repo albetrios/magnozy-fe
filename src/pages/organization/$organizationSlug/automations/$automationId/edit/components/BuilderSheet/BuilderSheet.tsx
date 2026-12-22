@@ -232,6 +232,7 @@ export function BuilderSheet(props: BuilderSheetProps) {
                   steps={steps}
                   handle={props.handle}
                   now={openedAt}
+                  refLink={detail && { name: detail.values.refCode, url: detail.linkUrl }}
                   onHover={view.hoverStep}
                 />
               </fieldset>
