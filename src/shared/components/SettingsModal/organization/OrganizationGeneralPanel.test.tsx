@@ -395,11 +395,42 @@ describe('OrganizationGeneralPanel', () => {
     invalidate.mockRestore();
   });
 
-  it('still reports the transfer when the session cannot be read again, and asks for it once more', async () => {
+  it('keeps the new owner’s name in the confirm when the members answer first', async () => {
+    const reading = Promise.withResolvers<undefined>();
+    hydrateMock.mockImplementation(() => {
+      useMembersMock.mockReturnValue({ rows: [{ ...RAVI, isOwner: true }] });
+      return reading.promise;
+    });
+    const done = transferToRavi();
+    await waitFor(() => expect(hydrateMock).toHaveBeenCalled());
+    expect(screen.getByTestId('org-transfer-confirm')).toHaveTextContent(
+      i18n.t(SETTINGS_KEYS.panels.general.transferConfirmTitle, {
+        ns: SETTINGS_NS,
+        lng: 'en',
+        name: 'Ravi',
+        workspace: 'Acme Inc.',
+      }),
+    );
+    reading.resolve(undefined);
+    await done;
+  });
+
+  it('takes the answer only while this workspace is still the open one', async () => {
+    await transferToRavi();
+    const isCurrent = hydrateMock.mock.calls[0]?.[0] as () => boolean;
+    expect(isCurrent()).toBe(true);
+    useOrganizationStore.setState({ organizationId: 'org_other' });
+    expect(isCurrent()).toBe(false);
+  });
+
+  it('still reports the transfer when the session cannot be read again, and tries once more', async () => {
     const invalidate = vi.spyOn(queryClient, 'invalidateQueries');
     hydrateMock.mockRejectedValue(new Error('offline'));
     await transferToRavi();
-    expect(invalidate).toHaveBeenCalledWith({ queryKey: meContextQueryKey });
+    expect(hydrateMock).toHaveBeenCalledTimes(2);
+    await waitFor(() =>
+      expect(invalidate).toHaveBeenCalledWith({ queryKey: meContextQueryKey }),
+    );
     invalidate.mockRestore();
   });
 });

@@ -306,14 +306,15 @@ export async function disconnectBusiness(connectionId: string): Promise<void> {
  * the stash the answer reads as another browser's and nothing is reconnected (bug 8).
  */
 export async function startReconnect(connectionId: string): Promise<void> {
+  // Read as pressed: the workspace and the page may change before the address arrives.
+  const slug = useOrganizationStore.getState().organizationSlug;
+  const { pathname, search, hash } = globalThis.location;
   const res = await apiClient.post<unknown>(
     `${SOCIAL_API}/channel-connections/${encodeURIComponent(connectionId)}/reconnect`,
     {},
   );
   const loginUrl = loginWire.parse(res.data).login_url;
-  const slug = useOrganizationStore.getState().organizationSlug;
   if (slug) {
-    const { pathname, search, hash } = globalThis.location;
     stashConnectReturn({
       ...connectReturnOf(slug, pathname + search + hash),
       kind: 'reconnect',

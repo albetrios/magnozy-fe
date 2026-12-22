@@ -96,7 +96,8 @@ function detailResult(overrides: Record<string, unknown> = {}) {
 /** One business sharing `count` accounts, as `useBusinesses` answers it. */
 function businessesResult(count: number) {
   const accounts = Array.from({ length: count }, (_, index) => ({ id: `acc_${index}` }));
-  return { data: [{ id: 'conn_1', accounts }], refetch: vi.fn() };
+  const answer = { data: [{ id: 'conn_1', accounts }], isError: false };
+  return { ...answer, refetch: vi.fn().mockResolvedValue(answer) };
 }
 
 function setCanManage(value: boolean) {
@@ -329,9 +330,24 @@ describe('ConnectedAccountDetail', () => {
     expect(disconnectMutateAsync).not.toHaveBeenCalled();
   });
 
-  it('reads the accounts first when they are not loaded, and stops when it cannot (bug 13)', async () => {
-    const refetch = vi.fn().mockResolvedValueOnce({ data: undefined });
-    useBusinessesMock.mockReturnValue({ data: undefined, refetch });
+  it('counts the accounts as they are now, not as last loaded (bug 13)', async () => {
+    useBusinessesMock.mockReturnValue({
+      ...businessesResult(2),
+      refetch: businessesResult(1).refetch,
+    });
+    const user = userEvent.setup();
+    render(<ConnectedAccountDetail id="acc_1" renderHeader={renderHeader} />);
+    await user.click(screen.getByTestId('connected-detail-disconnect'));
+    await waitFor(() =>
+      expect(notifyInfoMock).toHaveBeenCalledExactlyOnceWith(copy(P.lastAccount)),
+    );
+    expect(screen.queryByTestId('connected-detail-disconnect-confirm')).toBeNull();
+  });
+
+  it('offers nothing when the accounts cannot be read, even with an older list at hand (bug 13)', async () => {
+    const older = businessesResult(2);
+    older.refetch.mockResolvedValueOnce({ data: older.data, isError: true });
+    useBusinessesMock.mockReturnValue(older);
     const user = userEvent.setup();
     render(<ConnectedAccountDetail id="acc_1" renderHeader={renderHeader} />);
     await user.click(screen.getByTestId('connected-detail-disconnect'));
@@ -340,10 +356,30 @@ describe('ConnectedAccountDetail', () => {
     );
     expect(screen.queryByTestId('connected-detail-disconnect-confirm')).toBeNull();
 
-    refetch.mockResolvedValueOnce({ data: businessesResult(2).data });
+    // Asked again once the read works, it opens the confirm.
     await user.click(screen.getByTestId('connected-detail-disconnect'));
     expect(
       await screen.findByTestId('connected-detail-disconnect-confirm'),
     ).toBeInTheDocument();
+  });
+
+  it('is busy while it reads, and says nothing once the page is left (bug 13)', async () => {
+    const reading = Promise.withResolvers<unknown>();
+    const slow = businessesResult(1);
+    slow.refetch.mockReturnValue(reading.promise);
+    useBusinessesMock.mockReturnValue(slow);
+    const user = userEvent.setup();
+    const { unmount } = render(
+      <ConnectedAccountDetail id="acc_1" renderHeader={renderHeader} />,
+    );
+    const button = screen.getByTestId('connected-detail-disconnect');
+    await user.click(button);
+    expect(button).toBeDisabled();
+    await user.click(button);
+    expect(slow.refetch).toHaveBeenCalledTimes(1);
+    unmount();
+    reading.resolve({ data: slow.data, isError: false });
+    await reading.promise;
+    expect(notifyInfoMock).not.toHaveBeenCalled();
   });
 });

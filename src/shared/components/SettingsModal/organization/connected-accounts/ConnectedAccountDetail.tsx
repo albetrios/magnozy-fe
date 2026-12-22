@@ -1,5 +1,5 @@
 import { useNavigate } from '@tanstack/react-router';
-import { type ReactNode, useState } from 'react';
+import { type ReactNode, useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
 import { formatAgo } from '@/lib/i18n/format-ago.ts';
@@ -123,11 +123,23 @@ function DetailBody({ account }: { account: AccountDetail }) {
   const businesses = useBusinesses();
   const [confirming, setConfirming] = useState(false);
   const handle = atHandle(account.handle);
-  // The list's rule holds here too: the workspace keeps one account (bug 13). With the
-  // accounts unread there is no telling, so nothing is offered.
+  const [checking, setChecking] = useState(false);
+  const mountedRef = useRef(true);
+  useEffect(() => {
+    mountedRef.current = true;
+    return () => {
+      mountedRef.current = false;
+    };
+  }, []);
+  // The list's rule holds here too: the workspace keeps one account (bug 13). The accounts are
+  // read now, not from the cache — it may still count one just disconnected here or by someone
+  // else — and when they cannot be read there is no telling, so nothing is offered.
   const askDisconnect = async () => {
-    const list = businesses.data ?? (await businesses.refetch()).data;
-    if (!list) {
+    setChecking(true);
+    const { data: list, isError } = await businesses.refetch();
+    if (!mountedRef.current) return;
+    setChecking(false);
+    if (isError || !list) {
       notify.error(t(P.loadFailed));
       return;
     }
@@ -151,6 +163,7 @@ function DetailBody({ account }: { account: AccountDetail }) {
             <Button
               variant="outline"
               className="min-h-10 rounded-md max-md:w-full"
+              isLoading={checking}
               onClick={() => void askDisconnect()}
               data-testid="connected-detail-disconnect"
             >

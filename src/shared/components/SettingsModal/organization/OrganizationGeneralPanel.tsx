@@ -68,7 +68,6 @@ import { notify } from '@/shared/notify/index.ts';
 import { useOrganizationStore } from '@/shared/store/useOrganizationStore/index.ts';
 import { meContextQueryKey } from '@/shared/tenancy/me-context.ts';
 import {
-  myOrganizationsQueryKey,
   type MyOrganizationSummary,
   useMyOrganizationSummaries,
 } from '@/shared/tenancy/my-organization-summaries.ts';
@@ -355,17 +354,21 @@ function useTransferCandidates(enabled: boolean) {
 /**
  * The former owner is an Admin now: read the session again in place, so this open page and
  * the workspace's permissions follow at once (dropping the cache would leave the page on what
- * it had — bug 79), and refresh the lists that name the owner. The transfer is already done:
- * a session read that fails is only asked for again, never reported as a failed transfer.
+ * it had — bug 79), and refresh the members, who name the owner. The transfer is already done,
+ * so a session read that fails is only tried again behind the page. An answer that lands after
+ * a move to another workspace is dropped, and that workspace's session is read instead.
  */
 async function refreshAfterTransfer(organizationId: string | null) {
-  const refresh = (queryKey: readonly unknown[]) =>
-    queryClient.invalidateQueries({ queryKey });
-  await Promise.all([
-    hydrateSessionContext().catch(() => refresh(meContextQueryKey)),
-    refresh(orgQueryKeys.members(organizationId)),
-    refresh(myOrganizationsQueryKey),
-  ]);
+  void queryClient.invalidateQueries({ queryKey: orgQueryKeys.members(organizationId) });
+  try {
+    await hydrateSessionContext(
+      () => useOrganizationStore.getState().organizationId === organizationId,
+    );
+  } catch {
+    void hydrateSessionContext().catch(() =>
+      queryClient.invalidateQueries({ queryKey: meContextQueryKey }),
+    );
+  }
 }
 
 function TransferSection({
@@ -383,7 +386,9 @@ function TransferSection({
   const [typed, setTyped] = useState('');
   const organizationId = useOrganizationStore((s) => s.organizationId);
   const { guard, stepUpDialog } = useStepUpGuard();
-  const picked = candidates.find((member) => member.id === pickedId) ?? null;
+  // Once handed over they are the owner, no longer a candidate: the closing confirm keeps them.
+  const [handedTo, setHandedTo] = useState<Member | null>(null);
+  const picked = handedTo ?? candidates.find((member) => member.id === pickedId) ?? null;
   const pickedFirst = picked ? firstName(picked.name) : '';
 
   const inviteInstead = () => {
@@ -403,9 +408,11 @@ function TransferSection({
     await guard(
       async () => {
         await transferOwnership(picked.userId);
+        setHandedTo(picked);
         await refreshAfterTransfer(organizationId);
         setConfirmOpen(false);
         setPickedId(null);
+        setHandedTo(null);
         notify.success(t(G.transferred, { name: pickedFirst }));
       },
       {

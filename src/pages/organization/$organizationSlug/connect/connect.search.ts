@@ -12,9 +12,12 @@ export interface ConnectSearch extends ConnectFlowSearch {
   from?: string;
 }
 
+/** The longest `from` kept: a Settings page opened over a list with a long, encoded search. */
+const FROM_MAX_LENGTH = 2000;
+
 /** Only an in-app organization path, never an outside address. */
 const internalPath = (value: unknown): string | undefined => {
-  if (typeof value !== 'string' || value.length === 0 || value.length > 300) {
+  if (typeof value !== 'string' || value.length === 0 || value.length > FROM_MAX_LENGTH) {
     return undefined;
   }
   return value.startsWith('/organization/') && !value.startsWith('//')

@@ -20,7 +20,7 @@ not the sign-in canvas.
 
 ## Meta's Connect answer (`/callback/meta`)
 
-Not a sign-in (D7). The connect sheet stashed where the answer belongs, so the page forwards
+Not a sign-in (D7). The connect sheet, or a reconnect in Settings, stashed where the answer belongs, so the page forwards
 `code` / `state` / `error` there (`takeConnectReturn`). When this browser never started a
 connect — nothing stashed and Meta sent a `code` — it shows
 `components/OtherBrowserConnect/` instead: "Instagram said yes. Sign in to finish connecting."
