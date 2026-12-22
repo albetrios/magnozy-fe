@@ -4,9 +4,9 @@ import type { ConnectStage } from './connect-stage.ts';
  * Where Meta's return lands (D7). Meta redirects to `<FRONTEND_URL>/callback/meta` (magnozy-be
  * derives it, B1), which knows no workspace; before leaving, the sheet stashes the workspace
  * and where the return belongs. The callback page (lead patch) reads it back with the same key and moves to
- * `returnTo` with Meta's `code` / `state` / `error` appended — the connect sheet's grant stage,
- * or, for a reconnect started in Settings, `#settings/organization/connected-accounts`, or
- * onboarding's inline connect (`/onboarding?stage=grant`, L18).
+ * `returnTo` with Meta's `code` / `state` / `error` appended — the connect sheet's grant stage
+ * (a reconnect started in Settings too, its Settings page kept as `from`), or onboarding's
+ * inline connect (`/onboarding?stage=grant`, L18).
  */
 const CONNECT_RETURN_KEY = 'magnozy-channel-connect-return';
 
@@ -80,7 +80,7 @@ function isConnectReturn(value: unknown): value is ConnectReturn {
 
 /**
  * Pure: where Meta's answer goes — the stashed `returnTo` with Meta's params appended to its
- * search (before any `#hash`, so a Settings reconnect keeps its hash), or `/` when nothing usable
+ * search (before any `#hash`), or `/` when nothing usable
  * was stashed (another tab, storage refused, a direct visit).
  */
 export function connectReturnTarget(

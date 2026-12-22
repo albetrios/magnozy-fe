@@ -2,6 +2,11 @@ import { z } from 'zod';
 
 import { API_BASE_PATH } from '@/core/config/constants.ts';
 import { apiClient } from '@/core/http/fetch-client.ts';
+import {
+  connectReturnOf,
+  stashConnectReturn,
+} from '@/shared/channel-connect/connect-return.ts';
+import { useOrganizationStore } from '@/shared/store/useOrganizationStore/index.ts';
 
 const SOCIAL_API = `${API_BASE_PATH}/app/social`;
 
@@ -295,14 +300,26 @@ export async function disconnectBusiness(connectionId: string): Promise<void> {
 
 /**
  * Start a reconnect (also how ads access is asked for — a new login with more
- * permissions) and go to Meta's login page; the callback page finishes it.
+ * permissions) and go to Meta's login page. Before leaving it stashes the way back, as the
+ * connect sheet does: the callback page hands Meta's answer to the sheet's grant stage,
+ * which finishes the login, and closing the sheet returns to this Settings page. Without
+ * the stash the answer reads as another browser's and nothing is reconnected (bug 8).
  */
 export async function startReconnect(connectionId: string): Promise<void> {
   const res = await apiClient.post<unknown>(
     `${SOCIAL_API}/channel-connections/${encodeURIComponent(connectionId)}/reconnect`,
     {},
   );
-  globalThis.location.assign(loginWire.parse(res.data).login_url);
+  const loginUrl = loginWire.parse(res.data).login_url;
+  const slug = useOrganizationStore.getState().organizationSlug;
+  if (slug) {
+    const { pathname, search, hash } = globalThis.location;
+    stashConnectReturn({
+      ...connectReturnOf(slug, pathname + search + hash),
+      kind: 'reconnect',
+    });
+  }
+  globalThis.location.assign(loginUrl);
 }
 
 /**

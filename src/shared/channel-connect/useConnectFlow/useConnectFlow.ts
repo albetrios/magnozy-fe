@@ -164,6 +164,8 @@ export function useConnectFlow({
         if (next.next === 'error') fail({ kind: next.kind, handle: next.handle });
         else if (next.next === 'reconnected') {
           setReconnected(next.count);
+          // The page behind the sheet read these accounts as broken: read everything again.
+          void queryClient.invalidateQueries();
           go('done');
         } else if (next.next === 'choose') {
           setChose(true);
