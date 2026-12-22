@@ -21,6 +21,8 @@ function ErrorSetter({ onReady }: { onReady: (set: () => void) => void }) {
   return null;
 }
 
+const notifyMock = vi.hoisted(() => ({ success: vi.fn(), error: vi.fn() }));
+vi.mock('@/shared/notify/index.ts', () => ({ notify: notifyMock }));
 vi.mock('qrcode', () => ({
   default: { toString: (text: string) => Promise.resolve(`<svg data-text="${text}" />`) },
 }));
@@ -59,6 +61,13 @@ describe('RefCodeSection', () => {
     expect(qr.querySelector('svg')).toHaveAttribute('data-text', URL);
     fireEvent.click(screen.getByRole('button', { name: 'Copy link' }));
     await waitFor(() => expect(writeText).toHaveBeenCalledWith(URL));
+    await waitFor(() => expect(notifyMock.success).toHaveBeenCalledWith('Link copied'));
+    writeText.mockRejectedValue(new Error('denied'));
+    fireEvent.click(screen.getByRole('button', { name: 'Copy link' }));
+    await waitFor(() =>
+      expect(notifyMock.error).toHaveBeenCalledWith('Could not copy to clipboard'),
+    );
+    expect(notifyMock.success).toHaveBeenCalledTimes(1);
     vi.unstubAllGlobals();
   });
 

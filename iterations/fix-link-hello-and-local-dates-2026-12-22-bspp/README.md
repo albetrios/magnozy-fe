@@ -9,7 +9,7 @@
 | Opened | 2026-12-22 |
 | Branch | fix/link-hello-and-local-dates |
 | Baseline | none |
-| Status | implementing |
+| Status | done |
 | Summary | Fix bugs 2, 25, 35 and 40: no hidden hello on starts that never show it, the finished link and QR code in the builder, broadcast times read in the chosen time zone, the date picker's Today on the person's own day |
 | Drop placed | 2026-12-22 |
 | Drop source | /tmp/claude-0/s/313257748777/scratchpad/drop/BRIEF.md |
@@ -23,3 +23,4 @@
 - 2026-12-22 · planning → ready-for-approval · — · Claude
 - 2026-12-22 · ready-for-approval → approved · — · Claude
 - 2026-12-22 · approved → implementing · — · Claude
+- 2026-12-22 · implementing → done · — · Claude

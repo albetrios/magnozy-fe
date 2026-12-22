@@ -1,6 +1,8 @@
 import { useFormContext, useFormState, useWatch } from 'react-hook-form';
 import { useTranslation } from 'react-i18next';
 
+import { ERRORS_KEYS, ERRORS_NS } from '@/lib/i18n/errors.constants.ts';
+import { copyText } from '@/lib/sensitive-clipboard.ts';
 import { QrCode } from '@/shared/components/QrCode/index.ts';
 import { Button } from '@/shared/components/ui/button.tsx';
 import { Input } from '@/shared/components/ui/input.tsx';
@@ -55,9 +57,13 @@ function RefLink({ url }: { url: string }) {
           aria-label={t(KEYS.refCode.copy)}
           data-testid={IDS.refLinkCopy}
           onClick={() => {
-            void navigator.clipboard
-              .writeText(url)
-              .then(() => notify.success(t(KEYS.refCode.copied)));
+            void copyText(url).then((copied) =>
+              copied
+                ? notify.success(t(KEYS.refCode.copied))
+                : notify.error(
+                    t(ERRORS_KEYS.frontend.account.copyFailed, { ns: ERRORS_NS }),
+                  ),
+            );
           }}
         >
           <Copy aria-hidden />
