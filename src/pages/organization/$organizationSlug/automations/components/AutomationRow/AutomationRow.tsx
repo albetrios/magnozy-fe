@@ -85,16 +85,63 @@ export interface AutomationRowProps {
   media?: PickableMedia | null;
 }
 
+/** The meta line's "where": a translation key, and a date range's two ends when it names one. */
+interface Where {
+  key: string;
+  range?: { start: string; end: string };
+}
+
 /**
- * Pure: the meta line's "where" key (automations.md › Data display, H:42). A comment
- * automation on one post says "Comments on your post" ("…reel" when its preview is a
- * reel); every other row names its way to start.
+ * Pure: the meta line's "where" (automations.md › Data display, H:42). A comment automation
+ * says which posts it answers (bug 20): one post (or the next post once posted) "Comments on
+ * your post" ("…reel" when its preview is a reel), the next post "Comments on your next post",
+ * a date range "Comments on posts from {start}–{end}", any post "Comments on any post". With no
+ * `targetScope` (an older server) it says what it said before: one post, or any post. Every
+ * other row names its way to start.
  */
-const whereKeyOf = (row: Row, media: PickableMedia | null) => {
-  if (row.triggerType !== 'comment' || !row.postId)
-    return KEYS.trigger.where(row.triggerType);
-  return media?.kind === 'reel' ? KEYS.trigger.whereYourReel : KEYS.trigger.whereYourPost;
+const whereOf = (row: Row, media: PickableMedia | null): Where => {
+  if (row.triggerType !== 'comment') return { key: KEYS.trigger.where(row.triggerType) };
+  const yourPost = {
+    key: media?.kind === 'reel' ? KEYS.trigger.whereYourReel : KEYS.trigger.whereYourPost,
+  };
+  const anyPost = { key: KEYS.trigger.where(row.triggerType) };
+  switch (row.targetScope) {
+    case undefined:
+      return row.postId ? yourPost : anyPost;
+    case 'specific':
+    case 'from_post':
+      return yourPost;
+    case 'next':
+      return row.postId ? yourPost : { key: KEYS.trigger.whereNextPost };
+    case 'between':
+      return row.targetStartsAt && row.targetEndsAt
+        ? {
+            key: KEYS.trigger.whereDateRange,
+            range: { start: row.targetStartsAt, end: row.targetEndsAt },
+          }
+        : { key: KEYS.trigger.whereDates };
+    default:
+      return anyPost;
+  }
 };
+
+/** Each end of a date range: day and short month, in the viewer's language and time zone. */
+const DAY_AND_MONTH: Intl.DateTimeFormatOptions = { day: 'numeric', month: 'short' };
+
+/** A date range's two ends for the "where" sentence, as day and short month; `{}` otherwise. */
+function whereValuesOf({
+  where,
+  formatDate,
+}: {
+  where: Where;
+  formatDate: (iso: string, options?: Intl.DateTimeFormatOptions) => string;
+}): Record<string, string> {
+  if (!where.range) return {};
+  return {
+    start: formatDate(where.range.start, DAY_AND_MONTH),
+    end: formatDate(where.range.end, DAY_AND_MONTH),
+  };
+}
 
 /** Pure: the sign a gained-followers count prints with (`+` when above zero). */
 const signOf = (value: number) => (value > 0 ? '+' : '');
@@ -118,7 +165,7 @@ export function AutomationRow({
   media = null,
 }: AutomationRowProps) {
   const { t } = useTranslation(AUTOMATIONS_NS);
-  const { formatNumber } = useLocaleFormat();
+  const { formatNumber, formatDate } = useLocaleFormat();
   const { tone, icon: TriggerIcon } = triggerLook(row.triggerType);
   const status = displayStatusOf(row);
   const toggle = toggleActionOf(row);
@@ -139,6 +186,8 @@ export function AutomationRow({
           maximumFractionDigits: 1,
         })}`;
   const ago = agoOf(row.updatedAt);
+  const where = whereOf(row, media);
+  const whereText = t(where.key, whereValuesOf({ where, formatDate }));
   const extras = [
     row.hasWindow ? t(KEYS.row.chipDates) : null,
     row.answersAnything ? t(KEYS.row.chipAnything) : null,
@@ -181,7 +230,7 @@ export function AutomationRow({
         </button>
         <div className="text-muted-foreground mt-0.5 flex min-w-0 flex-wrap items-center gap-x-2 gap-y-1 text-xs">
           <span className="truncate">
-            {t(whereKeyOf(row, media))} ·{' '}
+            {whereText} ·{' '}
             {t(KEYS.row.updated, {
               ago: t(KEYS.row.ago(ago.unit), {
                 count: ago.value,

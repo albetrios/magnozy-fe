@@ -106,6 +106,31 @@ describe('edit mapping', () => {
     }
   });
 
+  it.each([
+    'ref_link',
+    'starter_question',
+    'story_reply',
+    'story_mention',
+    'story_repost',
+  ])(
+    'saves the hello off for %s though it is on, and offers to save it off (bug 35)',
+    (start) => {
+      const seed = startOptionOf(start)?.seed;
+      if (!seed) throw new Error(`missing seed ${start}`);
+      const values = { ...valuesFromSeed(seed, copy), helloOn: true };
+      expect(toWriteBody(values, { hello: { on: true } }).steps?.hello.on).toBe(false);
+      expect(hasHiddenHello(values)).toBe(true);
+    },
+  );
+
+  it.each(['comment', 'dm_keyword'])('saves the hello on for %s (bug 35)', (start) => {
+    const seed = startOptionOf(start)?.seed;
+    if (!seed) throw new Error(`missing seed ${start}`);
+    const values = { ...valuesFromSeed(seed, copy), helloOn: true };
+    expect(toWriteBody(values, {}).steps?.hello.on).toBe(true);
+    expect(hasHiddenHello(values)).toBe(false);
+  });
+
   it('saves the hello off after a change to a start without one, its words kept (bug 35)', () => {
     const seed = startOptionOf('comment')?.seed;
     if (!seed) throw new Error('missing seed');

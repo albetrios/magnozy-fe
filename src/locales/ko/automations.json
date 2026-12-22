@@ -342,6 +342,9 @@
       "where": "Comments on any post",
       "whereYourPost": "내 게시물의 댓글",
       "whereYourReel": "내 릴스의 댓글",
+      "whereNextPost": "내 다음 게시물의 댓글",
+      "whereDateRange": "{{start}}~{{end}} 게시물의 댓글",
+      "whereDates": "기간 내 게시물의 댓글",
       "caption": "They comment"
     },
     "mention": {

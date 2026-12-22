@@ -382,6 +382,9 @@
       "where": "Comments on any post",
       "whereYourPost": "تعليقات على منشورك",
       "whereYourReel": "تعليقات على مقطع Reel الخاص بك",
+      "whereNextPost": "تعليقات على منشورك التالي",
+      "whereDateRange": "تعليقات على المنشورات من {{start}} إلى {{end}}",
+      "whereDates": "تعليقات على المنشورات في نطاق تاريخ",
       "caption": "They comment"
     },
     "mention": {
