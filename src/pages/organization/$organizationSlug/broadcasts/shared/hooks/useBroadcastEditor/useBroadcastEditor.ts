@@ -2,9 +2,11 @@ import { useQueries, useQueryClient } from '@tanstack/react-query';
 import { useRef } from 'react';
 
 import i18n from '@/lib/i18n/i18n.ts';
+import { viewerTimeZone } from '@/lib/i18n/viewer-time-zone.ts';
 import { isRecordChanged } from '@/shared/errors/HttpError.ts';
 import { useAppMutation } from '@/shared/hooks/useAppMutation/index.ts';
 import { useAppQuery } from '@/shared/hooks/useAppQuery/index.ts';
+import { useLocaleStore } from '@/shared/store/useLocaleStore/index.ts';
 import { useOrganizationId } from '@/shared/store/useOrganizationStore/index.ts';
 
 import { BROADCASTS_KEYS, BROADCASTS_NS } from '../../../broadcasts.constants.ts';
@@ -124,6 +126,7 @@ export interface EditorSave {
 export function useSaveBroadcast(accountId: string | null, original: Broadcast | null) {
   const organizationId = useOrganizationId();
   const queryClient = useQueryClient();
+  const timeZone = viewerTimeZone(useLocaleStore((state) => state.timeZone));
   /** The draft this editor saves over and the `updated_at` that save expects. */
   const base = useRef<{ id: string; updatedAt: string } | null>(
     original?.status === 'draft'
@@ -165,7 +168,7 @@ export function useSaveBroadcast(accountId: string | null, original: Broadcast |
       if (intent === 'send') {
         saved = await api.sendBroadcast(
           saved.id,
-          sendPlanOf(values),
+          sendPlanOf(values, timeZone),
           `${action.idempotencyKey}-send`,
         );
       }

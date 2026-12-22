@@ -36,7 +36,8 @@ function targetStepOf(trigger: TriggerType): BuilderStep | null {
  * @remarks
  * The sections come from the rail (`railSteps`) and the words from the trigger catalog
  * (`TRIGGER_META.hasKeywords`), the same rules that show those sections. The hello switch is not
- * touched here.
+ * touched here, so changing back keeps it; a save stores it on only for a start that shows it
+ * (`toWriteBody`).
  */
 export function startBoundValuesFor(
   values: Pick<BuilderValues, 'triggerType'> & StartBoundValues,

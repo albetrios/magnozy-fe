@@ -14,7 +14,11 @@ import {
 } from '@/shared/icons/index.ts';
 
 import type { TriggerType } from '../../shared/automation-contracts.ts';
-import { COMMENT_TRIGGERS, TRIGGER_META } from '../../shared/trigger-catalog.ts';
+import {
+  COMMENT_TRIGGERS,
+  hasHelloStep,
+  TRIGGER_META,
+} from '../../shared/trigger-catalog.ts';
 
 /** The builder's sections after the trigger card, in editor order (H:3801 jump rail). */
 export type BuilderStep =
@@ -49,7 +53,7 @@ export function railSteps(trigger: TriggerType): BuilderStep[] {
   if (trigger === 'starter_question') steps.push('questions');
   if (trigger === 'ref_link') steps.push('refCode');
   if (isComment) steps.push('publicReply');
-  if (isComment || trigger === 'dm_keyword') steps.push('hello');
+  if (hasHelloStep(trigger)) steps.push('hello');
   steps.push('follow', 'collect', 'messages', 'tags');
   return steps;
 }

@@ -6,6 +6,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { ERRORS_KEYS, ERRORS_NS } from '@/lib/i18n/errors.constants.ts';
 import i18n from '@/lib/i18n/i18n.ts';
 import { HttpError } from '@/shared/errors/HttpError.ts';
+import { useLocaleStore } from '@/shared/store/useLocaleStore/index.ts';
 import { useOrganizationStore } from '@/shared/store/useOrganizationStore/index.ts';
 
 import { blankValues } from '../../broadcast-editor-model.ts';
@@ -67,6 +68,21 @@ describe('useSaveBroadcast', () => {
       { mode: 'now' },
       expect.any(String),
     );
+  });
+
+  it('schedules in the time zone chosen in Appearance (bug 2)', async () => {
+    useLocaleStore.setState({ timeZone: 'America/New_York' });
+    const at = { timing: 'scheduled' as const, date: '2026-12-28', time: '18:00' };
+    const { result } = renderHook(() => useSaveBroadcast('cha_1', null), { wrapper });
+    await act(async () => {
+      await result.current.mutateAsync({ values: { ...values, ...at }, intent: 'send' });
+    });
+    expect(api.sendBroadcast).toHaveBeenCalledWith(
+      'bc_new',
+      { mode: 'scheduled', scheduled_at: '2026-12-28T23:00:00.000Z' },
+      expect.any(String),
+    );
+    useLocaleStore.setState({ timeZone: 'auto' });
   });
 
   it('takes a scheduled broadcast off the schedule before saving it as a draft', async () => {

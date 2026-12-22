@@ -74,6 +74,18 @@ export const COMMENT_TRIGGERS: readonly TriggerType[] = [
   'ad_comment',
 ];
 
+/**
+ * Ways to start with a "Say hello first" step: the comments, and a keyword in a DM. The one rule
+ * the builder shows the step by and saves it by (bug 35) — a hello on any other start would be
+ * sent without anyone seeing it.
+ */
+const HELLO_TRIGGERS: readonly TriggerType[] = [...COMMENT_TRIGGERS, 'dm_keyword'];
+
+/** Pure: whether a way to start has the "Say hello first" step. */
+export function hasHelloStep(trigger: TriggerType): boolean {
+  return HELLO_TRIGGERS.includes(trigger);
+}
+
 /** The tone and icon of a way to start. */
 export function triggerLook(type: TriggerType): { tone: Tone; icon: LucideIcon } {
   const meta = TRIGGER_META[type];

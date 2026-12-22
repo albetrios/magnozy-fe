@@ -33,6 +33,9 @@ over the list (full screen below 768px) with the header, the jump rail of the tr
   `reply_like_person` answered `plan_lacks_feature`, lane eleven #39): each shows the "Creator" pill
   (`components/CreatorPill/`) and the upgrade note, and its switch can be turned off but not on.
   Nothing is locked while the read loads or after it failed; go-live still refuses in words.
+- `components/RefCodeSection/` — the name of a link / QR code start and, once that name is saved,
+  the finished link magnozy-be answers (`link_url`) with Copy and its QR code (bug 40).
 - `components/TriggerSection/change-start.model.ts` — what "Change" keeps: the target, its dates, the
   keywords and the link name only when the new start can use them (scope back to `any` otherwise);
-  the hello switch stays as it is.
+  the hello switch stays as it is, and a save stores it on only for a start that shows the hello
+  step (`hasHelloStep`, bug 35).

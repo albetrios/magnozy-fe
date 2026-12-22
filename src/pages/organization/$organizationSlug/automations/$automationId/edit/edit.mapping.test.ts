@@ -1,13 +1,15 @@
 import { describe, expect, it } from 'vitest';
 
-import { startOptionOf } from '../../shared/start-catalog.ts';
+import { START_OPTIONS, startOptionOf } from '../../shared/start-catalog.ts';
 import {
   detailFromWire,
   fromLocalInput,
+  hasHiddenHello,
   toLocalInput,
   toWriteBody,
   valuesFromSeed,
 } from './edit.mapping.ts';
+import { railSteps } from './edit.rail.ts';
 
 const copy = {
   helloText: 'Hi',
@@ -40,6 +42,7 @@ const wire = {
   active_ends_at: null,
   starter_questions: [],
   ref_code: null,
+  link_url: null,
   is_public_reply_enabled: false,
   public_reply_texts: [],
   is_public_reply_mention_enabled: false,
@@ -84,6 +87,37 @@ describe('edit mapping', () => {
     const hello = body.steps?.hello;
     expect(hello?.wait).toBe('human');
     expect(hello?.versions.map((version) => version.text)).toEqual(['Hi', 'second']);
+  });
+
+  it('reads the finished link of a link / QR code start (bug 40)', () => {
+    const link = 'https://ig.me/m/studio?ref=summer';
+    const saved = { ...wire, trigger_type: 'ref_link' as const, ref_code: 'summer' };
+    expect(detailFromWire({ ...saved, link_url: link }).linkUrl).toBe(link);
+    expect(detailFromWire(saved).linkUrl).toBeNull();
+  });
+
+  it('never saves a hello on for a start that does not show it (bug 35)', () => {
+    for (const { seed } of START_OPTIONS) {
+      const body = toWriteBody({ ...valuesFromSeed(seed, copy), helloOn: true }, {});
+      expect([seed.trigger, body.steps?.hello.on]).toEqual([
+        seed.trigger,
+        railSteps(seed.trigger).includes('hello'),
+      ]);
+    }
+  });
+
+  it('saves the hello off after a change to a start without one, its words kept (bug 35)', () => {
+    const seed = startOptionOf('comment')?.seed;
+    if (!seed) throw new Error('missing seed');
+    const values = valuesFromSeed(seed, copy);
+    const changed = { ...values, triggerType: 'story_reply' as const };
+    expect(toWriteBody(values, {}).steps?.hello.on).toBe(true);
+    const hello = toWriteBody(changed, {}).steps?.hello;
+    expect(hello?.on).toBe(false);
+    expect(hello?.versions[0]?.text).toBe('Hi');
+    expect(hasHiddenHello(changed)).toBe(true);
+    expect(hasHiddenHello({ ...changed, helloOn: false })).toBe(false);
+    expect(hasHiddenHello(values)).toBe(false);
   });
 
   it('writes no keywords when answering anything', () => {

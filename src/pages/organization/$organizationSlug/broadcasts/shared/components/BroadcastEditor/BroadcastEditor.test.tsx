@@ -206,7 +206,7 @@ describe('BroadcastEditor', () => {
         <BroadcastEditor
           testId="broadcast-edit"
           original={broadcast}
-          initial={valuesOf(broadcast)}
+          initial={valuesOf(broadcast, 'UTC')}
           accountId="cha_1"
           handle="@sunny"
           onClose={vi.fn()}

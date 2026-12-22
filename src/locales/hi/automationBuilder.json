@@ -217,7 +217,11 @@
   "refCode": {
     "title": "Your link or QR code",
     "help": "People who open this link start the automation.",
-    "placeholder": "name-it"
+    "placeholder": "name-it",
+    "saveFirst": "Name it, then save to get your link and QR code.",
+    "copy": "Copy link",
+    "copied": "Link copied",
+    "qrAria": "QR code of your link"
   },
   "publicReply": {
     "title": "Reply under their comment",

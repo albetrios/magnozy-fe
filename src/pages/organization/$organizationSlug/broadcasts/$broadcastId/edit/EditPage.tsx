@@ -2,12 +2,14 @@ import { useParams, useRouter } from '@tanstack/react-router';
 import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
+import { viewerTimeZone } from '@/lib/i18n/viewer-time-zone.ts';
 import { atHandle } from '@/shared/api/channel-accounts-contracts.ts';
 import { PlaceholderPrecededContext } from '@/shared/components/LazyOverlay/lazy-surface-context.ts';
 import { isNotFound } from '@/shared/errors/HttpError.ts';
 import { useChannelAccount } from '@/shared/hooks/useChannelAccounts/index.ts';
 import { CONTENT_FADE_IN_CLASS } from '@/shared/hooks/useShowAfter/index.ts';
 import { notify } from '@/shared/notify/index.ts';
+import { useLocaleStore } from '@/shared/store/useLocaleStore/index.ts';
 
 import { BROADCASTS_KEYS, BROADCASTS_NS } from '../../broadcasts.constants.ts';
 import { valuesOf } from '../../shared/broadcast-editor-model.ts';
@@ -34,7 +36,8 @@ function LoadedEditor({
   // The broadcast's own account: the shell's pick is per device, and an edit link opened on
   // another account must still name (and check the pause of) the one it sends from.
   const owner = useChannelAccount(broadcast.channel_account_id);
-  const [initial] = useState(() => valuesOf(broadcast));
+  const timeZone = viewerTimeZone(useLocaleStore((state) => state.timeZone));
+  const [initial] = useState(() => valuesOf(broadcast, timeZone));
   return (
     <BroadcastEditor
       testId="broadcast-edit"

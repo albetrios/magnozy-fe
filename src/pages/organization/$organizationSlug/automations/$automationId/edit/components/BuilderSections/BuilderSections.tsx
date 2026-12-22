@@ -8,7 +8,7 @@ import { KeywordsSection } from '../KeywordsSection/index.ts';
 import { MessagesSection } from '../MessagesSection/index.ts';
 import { PublicReplySection } from '../PublicReplySection/index.ts';
 import { QuestionsSection } from '../QuestionsSection/index.ts';
-import { RefCodeSection } from '../RefCodeSection/index.ts';
+import { RefCodeSection, type SavedRefLink } from '../RefCodeSection/index.ts';
 import { StorySection } from '../StorySection/index.ts';
 import { TagsSection } from '../TagsSection/index.ts';
 import { TriggerSection } from '../TriggerSection/index.ts';
@@ -24,24 +24,35 @@ export interface BuilderSectionsProps {
   handle: string | null;
   /** When the sheet opened — the date window's "already ended" check. */
   now: number;
+  /** The saved name and finished link of a link / QR code start; none on a fresh draft. */
+  refLink?: SavedRefLink | null;
   onHover?: (step: BuilderStep | 'trigger') => void;
 }
 
 type Hover = BuilderSectionsProps['onHover'];
 
-const SECTION: Record<BuilderStep, (onHover: Hover, extra?: ReactNode) => ReactNode> = {
-  where: (onHover) => <WhereSection onHover={onHover} />,
-  story: (onHover) => <StorySection onHover={onHover} />,
-  keywords: (onHover, extra) => <KeywordsSection onHover={onHover} extra={extra} />,
-  questions: (onHover) => <QuestionsSection onHover={onHover} />,
-  refCode: (onHover) => <RefCodeSection onHover={onHover} />,
-  publicReply: (onHover) => <PublicReplySection onHover={onHover} />,
-  hello: (onHover) => <HelloSection onHover={onHover} />,
-  follow: (onHover) => <FollowSection onHover={onHover} />,
-  collect: (onHover) => <CollectSection onHover={onHover} />,
-  messages: (onHover) => <MessagesSection onHover={onHover} />,
-  tags: (onHover) => <TagsSection onHover={onHover} />,
-};
+/** What a section takes besides the hover: the window row, or the saved link. */
+interface SectionExtras {
+  extra?: ReactNode;
+  refLink?: SavedRefLink | null;
+}
+
+const SECTION: Record<BuilderStep, (onHover: Hover, extras: SectionExtras) => ReactNode> =
+  {
+    where: (onHover) => <WhereSection onHover={onHover} />,
+    story: (onHover) => <StorySection onHover={onHover} />,
+    keywords: (onHover, { extra }) => <KeywordsSection onHover={onHover} extra={extra} />,
+    questions: (onHover) => <QuestionsSection onHover={onHover} />,
+    refCode: (onHover, { refLink }) => (
+      <RefCodeSection saved={refLink} onHover={onHover} />
+    ),
+    publicReply: (onHover) => <PublicReplySection onHover={onHover} />,
+    hello: (onHover) => <HelloSection onHover={onHover} />,
+    follow: (onHover) => <FollowSection onHover={onHover} />,
+    collect: (onHover) => <CollectSection onHover={onHover} />,
+    messages: (onHover) => <MessagesSection onHover={onHover} />,
+    tags: (onHover) => <TagsSection onHover={onHover} />,
+  };
 
 /** The steps the date window row follows — the "who / which words" part of the start. */
 const WINDOW_AFTER: readonly BuilderStep[] = [
@@ -57,7 +68,13 @@ const WINDOW_AFTER: readonly BuilderStep[] = [
  * sits after the last start-detail step (after the keywords, as in the prototype), or right
  * after the trigger when the start has none.
  */
-export function BuilderSections({ steps, handle, now, onHover }: BuilderSectionsProps) {
+export function BuilderSections({
+  steps,
+  handle,
+  now,
+  refLink,
+  onHover,
+}: BuilderSectionsProps) {
   const anchor = steps.filter((step) => WINDOW_AFTER.includes(step)).at(-1);
   const windowRow = <WindowSection now={now} />;
   // After the keywords the window is a row inside that step, as in the prototype (`jSched.inKw`).
@@ -69,8 +86,8 @@ export function BuilderSections({ steps, handle, now, onHover }: BuilderSections
       {steps.map((step) => (
         <Fragment key={step}>
           {step === 'keywords' && inKeywords
-            ? SECTION.keywords(onHover, <WindowSection now={now} inline />)
-            : SECTION[step](onHover)}
+            ? SECTION.keywords(onHover, { extra: <WindowSection now={now} inline /> })
+            : SECTION[step](onHover, { refLink })}
           {step === anchor && !inKeywords ? windowRow : null}
         </Fragment>
       ))}
