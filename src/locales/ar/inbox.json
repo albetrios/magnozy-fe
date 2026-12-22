@@ -103,7 +103,6 @@
     "failed": "Not sent",
     "maybeSent": "ربما أُرسلت",
     "failure": {
-      "maybe": "لم يؤكد Instagram وصولها",
       "person": "لا يمكن لـ {{name}} تلقي رسائل منك",
       "elsewhere": "يتولى تطبيق آخر هذه المحادثة على Instagram",
       "window": "كانت نافذة الرد لمدة 24 ساعة قد أُغلقت",
@@ -145,6 +144,7 @@
     "sent": "Sent to {{handle}}.",
     "retrying": "Sending again",
     "stillNotSent": "لم تُرسل بعد: {{reason}}",
+    "stillNotConfirmed": "لم يتم التأكيد بعد: لم يؤكد Instagram وصولها — انتظر قليلًا قبل الإرسال مرة أخرى",
     "markedUnread": "Marked {{handle}} as unread"
   },
   "swipe": {

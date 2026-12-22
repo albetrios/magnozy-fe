@@ -435,21 +435,31 @@ describe('useInbox', () => {
       );
     });
 
-    it('says no "Still not sent" when "Send again" is again not confirmed — the bubble reads "Maybe sent"', async () => {
-      retryReply.mockReset().mockResolvedValue(
-        messageFixture({
-          sender_type: 'team_member',
-          send_status: 'failed',
-          failure_reason: 'no_answer',
-        }),
-      );
-      vi.mocked(notify.error).mockClear();
-      const { result } = setup();
-      await act(() =>
-        result.current.mutateAsync({ messageId: 'igcm_1', confirmResend: true }),
-      );
-      expect(notify.error).not.toHaveBeenCalled();
-    });
+    it.each([
+      ['a confirmed "Send again" that reached nothing', 'no_answer', true],
+      ['a plain retry the upkeep worker left unsettled', 'worker_lost', false],
+    ])(
+      'says "Still not confirmed", never "not sent", for %s (D32)',
+      async (_case, reason, confirmResend) => {
+        retryReply.mockReset().mockResolvedValue(
+          messageFixture({
+            sender_type: 'team_member',
+            send_status: 'failed',
+            failure_reason: reason,
+          }),
+        );
+        vi.mocked(notify.error).mockClear();
+        const { result } = setup();
+        await act(() =>
+          result.current.mutateAsync({ messageId: 'igcm_1', confirmResend }),
+        );
+        expect(notify.error).toHaveBeenCalledTimes(1);
+        expect(notify.error).toHaveBeenCalledWith(
+          "Still not confirmed: Instagram didn't confirm it arrived — wait a moment before sending again",
+          { id: 'inbox-still-not-confirmed' },
+        );
+      },
+    );
 
     it('raises no "Still not sent" for a 409 maybe-delivered refusal', async () => {
       retryReply.mockReset().mockRejectedValue(

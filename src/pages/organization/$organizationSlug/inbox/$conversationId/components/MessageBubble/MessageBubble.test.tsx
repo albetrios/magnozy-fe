@@ -337,9 +337,7 @@ describe('MessageBubble', () => {
             id: 'igcm_story',
             kind: 'story_reply',
             text: 'Love it',
-            attachments: [
-              { type: 'story_mention', url: 'https://cdn.example/story.jpg' },
-            ],
+            attachments: [{ type: 'story_reply', url: 'https://cdn.example/story.jpg' }],
           })}
           isLastSeen={false}
           onRetry={vi.fn()}
@@ -490,6 +488,40 @@ describe('MessageBubble', () => {
         '@sunny reacted ❤️',
       );
       expect(screen.queryByTestId('inbox-message-reaction-ours')).not.toBeInTheDocument();
+    });
+
+    it('keeps room above the first button an automation sent, so her reaction covers none', async () => {
+      renderReacted({
+        sender_type: 'automation',
+        send_status: 'sent',
+        text: 'Pick one',
+        sent_content: { buttons: [{ title: 'Shop now' }, { title: 'Sizes' }] },
+        reaction: { emoji: '😂' },
+      });
+      const first = await screen.findByText('Shop now');
+      expect(first).toHaveClass('mt-2');
+      expect(screen.getByText('Sizes')).not.toHaveClass('mt-2');
+    });
+
+    it('keeps room above quick replies right under a reacted bubble', async () => {
+      renderReacted({
+        sender_type: 'automation',
+        send_status: 'sent',
+        text: 'Pick one',
+        sent_content: { quick_replies: [{ title: 'Later' }] },
+        reaction: { emoji: '😂' },
+      });
+      expect((await screen.findByText('Later')).parentElement).toHaveClass('mt-2');
+    });
+
+    it('adds no room above the buttons of a message nobody reacted to', async () => {
+      renderReacted({
+        sender_type: 'automation',
+        send_status: 'sent',
+        text: 'Pick one',
+        sent_content: { buttons: [{ title: 'Shop now' }] },
+      });
+      expect(await screen.findByText('Shop now')).not.toHaveClass('mt-2');
     });
 
     it('keeps room under a reacted reply, so the heart never covers "Seen"', async () => {
@@ -674,15 +706,83 @@ describe('MessageBubble', () => {
       expect(within(grid).getByText('Photo or video')).toHaveClass('aspect-square');
     });
 
-    it('keeps one frame for a story reply carrying two files', async () => {
+    it('draws the story she answered, then the photo she sent with her reply', async () => {
+      // magnozy-be stores the story first (type `story_reply`), her own files after it.
       renderFiles({
         kind: 'story_reply',
-        attachments: [photo('story'), photo('other')],
+        attachments: [
+          { type: 'story_reply', url: 'https://cdn.example/story.jpg', caption: null },
+          photo('hers'),
+        ],
+      });
+      const frames = await screen.findAllByRole('button', { name: 'Photo or video' });
+      expect(
+        frames.map((frame) => frame.querySelector('img')?.getAttribute('src')),
+      ).toEqual(['https://cdn.example/story.jpg', 'https://cdn.example/hers.jpg']);
+      expect(frames[0]).toHaveClass('aspect-9/16');
+      expect(frames[1]).toHaveClass('aspect-4/3');
+      expect(screen.queryByTestId('inbox-message-media-grid')).not.toBeInTheDocument();
+    });
+
+    it('draws the photos she sent with a story reply as a grid under the story', async () => {
+      renderFiles({
+        kind: 'story_reply',
+        attachments: [
+          { type: 'story_reply', url: 'https://cdn.example/story.jpg', caption: null },
+          photo('one'),
+          photo('two'),
+        ],
+        reaction: { emoji: '❤️' },
+      });
+      const grid = await screen.findByRole('group', { name: 'Photos and videos (2)' });
+      const story = screen.getByRole('button', { name: 'Photo or video' });
+      expect(
+        story.compareDocumentPosition(grid) & Node.DOCUMENT_POSITION_FOLLOWING,
+      ).toBeTruthy();
+      // Her reaction still hangs on what is drawn, story and files together.
+      const wrapper = screen
+        .getByTestId('inbox-message-reaction')
+        .closest('[data-slot="reacted-attachment"]');
+      expect(wrapper).toContainElement(grid);
+      expect(wrapper).toContainElement(story);
+    });
+
+    it('draws her photo as her own file, no story frame, when no story is stored', async () => {
+      // Her story link was unusable, or the reply was stored before the story was kept first:
+      // her own files only, the first of them hers.
+      renderFiles({
+        kind: 'story_reply',
+        attachments: [photo('hers')],
+        reaction: { emoji: '❤️' },
+      });
+      const photoThumb = await screen.findByRole('button', { name: 'Photo or video' });
+      expect(photoThumb.querySelector('img')).toHaveAttribute(
+        'src',
+        'https://cdn.example/hers.jpg',
+      );
+      expect(photoThumb).toHaveClass('aspect-4/3');
+      expect(photoThumb).not.toHaveClass('aspect-9/16');
+      expect(
+        screen
+          .getByTestId('inbox-message-reaction')
+          .closest('[data-slot="reacted-attachment"]'),
+      ).toContainElement(photoThumb);
+    });
+
+    it('draws every photo she sent with a story reply that has no story stored', async () => {
+      renderFiles({ kind: 'story_reply', attachments: [photo('one'), photo('two')] });
+      const grid = await screen.findByRole('group', { name: 'Photos and videos (2)' });
+      expect(within(grid).getAllByRole('button')).toHaveLength(2);
+    });
+
+    it('keeps a story mention to its one frame', async () => {
+      renderFiles({
+        kind: 'story_mention',
+        attachments: [{ type: 'story_mention', url: 'https://cdn.example/story.jpg' }],
       });
       expect(
         await screen.findAllByRole('button', { name: 'Photo or video' }),
       ).toHaveLength(1);
-      expect(screen.queryByTestId('inbox-message-media-grid')).not.toBeInTheDocument();
     });
 
     it('hangs her reaction on the grid', async () => {

@@ -281,17 +281,23 @@ export interface RetryReplyVars {
 }
 
 /**
- * "Still not sent: <why>" — a retry Instagram refused again still answers 200 (saved `failed`),
- * so the member hears it failed and why (#7); a retry that went stays silent, and so does one
- * Meta again did not confirm: the bubble reads "Maybe sent", and a toast saying "not sent"
- * would invite a third send of a reply that may have arrived. One toast id: a second refusal
- * replaces the first.
+ * Every retry that failed again is said out loud — it still answers 200 (saved `failed`), and
+ * the resend confirm closes on it. "Still not sent: <why>" for a refusal (#7); for one Meta
+ * again did not confirm (magnozy-be answers a confirmed resend that reached nothing with the
+ * first try's `no_answer`), "Still not confirmed" with a wait-before-sending line — never "not
+ * sent", which would invite a third send of a reply that may have arrived (D32). A retry that
+ * went stays silent. One toast id each: a second answer replaces the first.
  */
 function notifyStillNotSent({ message, handle }: { message: Message; handle: string }) {
   if (message.send_status !== 'failed') return;
   const group = replyFailureGroupOf(message.failure_reason) ?? 'other';
-  if (group === 'maybe') return;
   const t = i18n.getFixedT(null, INBOX_NS);
+  if (group === 'maybe') {
+    notify.error(t(INBOX_KEYS.toast.stillNotConfirmed), {
+      id: INBOX_TOAST_IDS.stillNotConfirmed,
+    });
+    return;
+  }
   const reason = replyFailureLine({ group, name: handle, t });
   notify.error(t(INBOX_KEYS.toast.stillNotSent, { reason }), {
     id: INBOX_TOAST_IDS.stillNotSent,

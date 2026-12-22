@@ -103,7 +103,6 @@
     "failed": "Not sent",
     "maybeSent": "Quizá enviado",
     "failure": {
-      "maybe": "Instagram no confirmó que llegara",
       "person": "{{name}} no puede recibir tus mensajes",
       "elsewhere": "Otra app está gestionando este chat en Instagram",
       "window": "Su ventana de respuesta de 24 horas ya se había cerrado",
@@ -145,6 +144,7 @@
     "sent": "Sent to {{handle}}.",
     "retrying": "Sending again",
     "stillNotSent": "Sigue sin enviarse: {{reason}}",
+    "stillNotConfirmed": "Aún sin confirmar: Instagram no confirmó que llegara; espera un momento antes de volver a enviarlo",
     "markedUnread": "Marked {{handle}} as unread"
   },
   "swipe": {

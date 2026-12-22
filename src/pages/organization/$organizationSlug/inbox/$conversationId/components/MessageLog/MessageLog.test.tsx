@@ -186,6 +186,53 @@ describe('MessageLog', () => {
       await waitFor(() => expect(listMessages).toHaveBeenCalledTimes(2));
     });
 
+    it('closes once the log reads the reply as sent (a late echo), so "Send again" is never refused', async () => {
+      answerRows([failedReply('no_answer')]);
+      const { queryClient } = renderWithProviders(
+        <MessageLog conversationId="igc_1" handle="@sunny" />,
+      );
+      fireEvent.click(await screen.findByTestId('inbox-retry'));
+      expect(await screen.findByTestId('inbox-resend-confirm')).toBeInTheDocument();
+
+      answerRows([failedReply(null, { send_status: 'sent' })]);
+      await act(() => queryClient.invalidateQueries());
+      await waitFor(() =>
+        expect(screen.queryByTestId('inbox-resend-confirm')).not.toBeInTheDocument(),
+      );
+      expect(retryReply).not.toHaveBeenCalled();
+    });
+
+    it('closes when the log moves to another chat, never quoting one chat under another', async () => {
+      /** The page's one log, moved to another chat as Back does (it is not remounted). */
+      function TwoChats() {
+        const [chat, setChat] = useState({ id: 'igc_1', handle: '@sunny' });
+        return (
+          <>
+            <button
+              type="button"
+              onClick={() => setChat({ id: 'igc_2', handle: '@moon' })}
+            >
+              Back
+            </button>
+            <MessageLog conversationId={chat.id} handle={chat.handle} />
+          </>
+        );
+      }
+      answerRows([failedReply('no_answer')]);
+      renderWithProviders(<TwoChats />);
+      fireEvent.click(await screen.findByTestId('inbox-retry'));
+      expect(await screen.findByTestId('inbox-resend-confirm')).toBeInTheDocument();
+
+      fireEvent.click(screen.getByText('Back'));
+      expect(
+        screen.queryByText('@moon may already have this message'),
+      ).not.toBeInTheDocument();
+      await waitFor(() =>
+        expect(screen.queryByTestId('inbox-resend-confirm')).not.toBeInTheDocument(),
+      );
+      expect(retryReply).not.toHaveBeenCalled();
+    });
+
     it('stays open for another try when "Send again" meets a 5xx', async () => {
       answerRows([failedReply('no_answer')]);
       retryReply.mockRejectedValueOnce(refusal(503, 'service_unavailable'));

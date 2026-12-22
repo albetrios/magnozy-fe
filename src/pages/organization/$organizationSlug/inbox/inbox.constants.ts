@@ -117,7 +117,6 @@ export const INBOX_KEYS = {
     failed: 'message.failed',
     maybeSent: 'message.maybeSent',
     failure: {
-      maybe: 'message.failure.maybe',
       person: 'message.failure.person',
       elsewhere: 'message.failure.elsewhere',
       window: 'message.failure.window',
@@ -168,6 +167,7 @@ export const INBOX_KEYS = {
     sent: 'toast.sent',
     retrying: 'toast.retrying',
     stillNotSent: 'toast.stillNotSent',
+    stillNotConfirmed: 'toast.stillNotConfirmed',
     markedUnread: 'toast.markedUnread',
   },
   swipe: {
@@ -225,6 +225,7 @@ export const INBOX_TEST_IDS = {
 export const INBOX_TOAST_IDS = {
   viewerTake: 'inbox-viewer-take',
   stillNotSent: 'inbox-still-not-sent',
+  stillNotConfirmed: 'inbox-still-not-confirmed',
 } as const;
 
 /** A conversation row's test id. */

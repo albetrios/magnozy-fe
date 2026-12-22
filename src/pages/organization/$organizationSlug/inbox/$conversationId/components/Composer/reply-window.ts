@@ -19,6 +19,24 @@ export const AD_REPLY_WINDOW_MS = (7 * 24 * 60 - 15) * 60_000;
  */
 const CLOCK_SLACK_MS = 5 * 60_000;
 
+/**
+ * Whether her reply window is shut now: the server says so (`window.is_open`), or its `ends_at`
+ * has passed on this clock since the conversation was read — the one reading for the composer's
+ * Send and the log's Retry (lane 12 pre-merge review, D33), so Retry never shows on a window the
+ * composer already reads as closed (magnozy-be would refuse it 409).
+ */
+export function isReplyWindowClosed({
+  window,
+  now,
+}: {
+  window: Conversation['window'];
+  now: number;
+}): boolean {
+  return (
+    !window.is_open || (window.ends_at !== null && Date.parse(window.ends_at) <= now)
+  );
+}
+
 /** The reply window as the composer line tells it. */
 export interface ReplyWindow {
   /** `ad` — the 7-day window of a chat from an ad; `standard` — 24 hours after her last message. */

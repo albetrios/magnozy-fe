@@ -103,7 +103,6 @@
     "failed": "Not sent",
     "maybeSent": "Peut-être envoyé",
     "failure": {
-      "maybe": "Instagram n'a pas confirmé sa réception",
       "person": "{{name}} ne peut pas recevoir vos messages",
       "elsewhere": "Une autre application gère cette conversation sur Instagram",
       "window": "Sa fenêtre de réponse de 24 heures était fermée",
@@ -145,6 +144,7 @@
     "sent": "Sent to {{handle}}.",
     "retrying": "Sending again",
     "stillNotSent": "Toujours pas envoyé : {{reason}}",
+    "stillNotConfirmed": "Toujours pas confirmé : Instagram n'a pas confirmé sa réception — patientez un instant avant de le renvoyer",
     "markedUnread": "Marked {{handle}} as unread"
   },
   "swipe": {

@@ -5,7 +5,11 @@ import { useTranslation } from 'react-i18next';
 import { RetryError } from '@/shared/components/RetryError/index.ts';
 import { Spinner } from '@/shared/components/ui/spinner.tsx';
 import { isNotFound } from '@/shared/errors/HttpError.ts';
-import { useChannelAccounts } from '@/shared/hooks/useChannelAccounts/index.ts';
+import {
+  isUsableAccount,
+  useChannelAccounts,
+} from '@/shared/hooks/useChannelAccounts/index.ts';
+import { useNow } from '@/shared/hooks/useNow/index.ts';
 import { useChannelAccountStore } from '@/shared/store/useChannelAccountStore/index.ts';
 import { useOrganizationStore } from '@/shared/store/useOrganizationStore/index.ts';
 
@@ -18,7 +22,7 @@ import {
 import { useInboxSearch } from '../shared/hooks/useInboxSearch/index.ts';
 import type { Conversation } from '../shared/inbox-contracts.ts';
 import { inboxHref } from '../shared/inbox-links.ts';
-import { Composer } from './components/Composer/index.ts';
+import { Composer, isReplyWindowClosed } from './components/Composer/index.ts';
 import { ContactStrip } from './components/ContactStrip/index.ts';
 import { MessageLog } from './components/MessageLog/index.ts';
 import { ThreadHeader } from './components/ThreadHeader/index.ts';
@@ -47,7 +51,7 @@ function useFollowConversationAccount(conversation: Conversation | undefined) {
     const listed = accounts.find((account) => account.id === accountId);
     if (!listed) return;
     followedFor.current = conversationId;
-    if (listed.status !== 'revoked' && accountId !== currentId) {
+    if (isUsableAccount(listed) && accountId !== currentId) {
       useChannelAccountStore.getState().selectAccount(organizationId, accountId);
     }
   }, [
@@ -76,6 +80,9 @@ export function ConversationPage() {
   const conversation = useConversation(conversationId);
   const markRead = useMarkConversationRead();
   const markedFor = useRef<string | null>(null);
+  // The log's Retry reads her window on the composer's clock (a minute step): it hides once the
+  // window's end passes, with the composer, before the conversation is read again.
+  const now = useNow();
   useFollowConversationAccount(conversation.data);
 
   const unread = conversation.data?.unread_count ?? 0;
@@ -144,7 +151,7 @@ export function ConversationPage() {
       <MessageLog
         conversationId={current.id}
         handle={handle}
-        windowClosed={!current.window.is_open}
+        windowClosed={isReplyWindowClosed({ window: current.window, now: now.getTime() })}
         windowEndedAt={current.window.ends_at}
       />
       {/* Keyed by its chat (#59): another chat gets a new reply box — the typed text, a

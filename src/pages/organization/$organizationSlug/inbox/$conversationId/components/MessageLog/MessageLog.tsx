@@ -80,6 +80,8 @@ function timeLineLabel({
 /** The resend confirm's reply, kept after it closes so the panel's exit still reads it. */
 interface ResendConfirmState {
   message: Message;
+  /** The chat it was opened in: the log is not remounted when another chat opens. */
+  conversationId: string;
   isOpen: boolean;
 }
 
@@ -135,17 +137,41 @@ function ResendConfirm({
 /**
  * The resend flow of one log (#2): a "Maybe sent" reply's Retry asks first; a plain retry
  * refused as maybe delivered asks too — unless another reply's confirm is open, which is never
- * swapped under the member (that refusal toasts); every other refusal toasts.
+ * swapped under the member (that refusal toasts); every other refusal toasts. The confirm is a
+ * snapshot of one reply, so it closes once the log reads that reply as no longer failed (a late
+ * echo settled it, a teammate sent it — "Send again" would be refused) or once the log moves to
+ * another chat (Back: the quote would sit under another handle, and "Send again" would miss).
  */
-function useResendFlow(retry: ReturnType<typeof useRetryReply>) {
+function useResendFlow({
+  retry,
+  conversationId,
+  rowsById,
+}: {
+  retry: ReturnType<typeof useRetryReply>;
+  conversationId: string;
+  /** The log's rows as last read, by id: the live state of the reply the confirm is about. */
+  rowsById: ReadonlyMap<string, Message>;
+}) {
   // The reply awaiting "Send again" (#2): one confirm at a time.
   const [resendConfirm, setResendConfirm] = useState<ResendConfirmState | null>(null);
   // Whose confirm is open, for a retry's late answer (its callback holds a stale state).
   const openResendIdRef = useRef<string | null>(null);
   const openResend = (failed: Message) => {
     openResendIdRef.current = failed.id;
-    setResendConfirm({ message: failed, isOpen: true });
+    setResendConfirm({ message: failed, conversationId, isOpen: true });
   };
+  const live = resendConfirm ? rowsById.get(resendConfirm.message.id) : undefined;
+  const isStale =
+    resendConfirm !== null &&
+    (resendConfirm.conversationId !== conversationId ||
+      (live !== undefined && live.send_status !== 'failed'));
+  // Closed in this very render — never a frame of the stale quote — and kept closed.
+  if (isStale && resendConfirm.isOpen) {
+    setResendConfirm({ ...resendConfirm, isOpen: false });
+  }
+  useEffect(() => {
+    if (isStale) openResendIdRef.current = null;
+  }, [isStale]);
   const closeResend = () => {
     openResendIdRef.current = null;
     setResendConfirm((current) => (current ? { ...current, isOpen: false } : current));
@@ -170,7 +196,7 @@ function useResendFlow(retry: ReturnType<typeof useRetryReply>) {
     );
   };
   const sendAgain = async () => {
-    if (!resendConfirm) return;
+    if (!resendConfirm || isStale) return;
     try {
       await retry.mutateAsync({
         messageId: resendConfirm.message.id,
@@ -280,7 +306,6 @@ export function MessageLog({
   const { formatNumber, formatDate } = useLocaleFormat();
   const list = useMessages(conversationId);
   const retry = useRetryReply({ conversationId, handle });
-  const resend = useResendFlow(retry);
   const react = useReactToMessage(conversationId);
   const canWrite = useCan({ permission: 'contact:update' });
   // magnozy-be stores no reaction: the hearts given here live for the session.
@@ -307,6 +332,7 @@ export function MessageLog({
     () => new Map(list.rows.map((message) => [message.id, message])),
     [list.rows],
   );
+  const resend = useResendFlow({ retry, conversationId, rowsById: byId });
   const lastSeenId = [...messages]
     .reverse()
     .find((message) => message.sender_type !== 'contact' && message.seen_at)?.id;

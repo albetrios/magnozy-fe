@@ -103,7 +103,6 @@
     "failed": "Not sent",
     "maybeSent": "送信済みの可能性",
     "failure": {
-      "maybe": "Instagram で配信が確認されませんでした",
       "person": "{{name}} はあなたからのメッセージを受信できません",
       "elsewhere": "Instagram で別のアプリがこのチャットを担当しています",
       "window": "24 時間の返信期間が終了していました",
@@ -145,6 +144,7 @@
     "sent": "Sent to {{handle}}.",
     "retrying": "Sending again",
     "stillNotSent": "まだ送信できていません: {{reason}}",
+    "stillNotConfirmed": "まだ確認されていません: Instagram が届いたことを確認していません。少し待ってから再送してください",
     "markedUnread": "Marked {{handle}} as unread"
   },
   "swipe": {

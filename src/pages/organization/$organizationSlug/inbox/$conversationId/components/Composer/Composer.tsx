@@ -82,7 +82,7 @@ import {
   subscribeRefusedReplies,
   takeRefusedReplies,
 } from './refused-replies.ts';
-import { replyWindowOf } from './reply-window.ts';
+import { isReplyWindowClosed, replyWindowOf } from './reply-window.ts';
 
 const MINUTE_MS = 60_000;
 
@@ -436,10 +436,7 @@ export function Composer({ conversation }: { conversation: Conversation }) {
   // Every refused reply's text comes back to its own chat (#59, lane 12 #3).
   useRestoreRefusedReplies({ conversationId: conversation.id, form, isEmpty: blank });
   const roomLeftId = useId();
-  const endsAt = conversation.window.ends_at;
-  const closed =
-    !conversation.window.is_open ||
-    (endsAt !== null && Date.parse(endsAt) <= now.getTime());
+  const closed = isReplyWindowClosed({ window: conversation.window, now: now.getTime() });
 
   if (!canWrite) {
     return (

@@ -103,7 +103,6 @@
     "failed": "Not sent",
     "maybeSent": "전송되었을 수 있음",
     "failure": {
-      "maybe": "Instagram에서 전달을 확인하지 못했습니다",
       "person": "{{name}} 님은 회원님의 메시지를 받을 수 없습니다",
       "elsewhere": "Instagram에서 다른 앱이 이 채팅을 처리하고 있습니다",
       "window": "24시간 답장 가능 시간이 이미 끝났습니다",
@@ -145,6 +144,7 @@
     "sent": "Sent to {{handle}}.",
     "retrying": "Sending again",
     "stillNotSent": "아직 전송되지 않음: {{reason}}",
+    "stillNotConfirmed": "아직 확인되지 않음: Instagram이 도착을 확인하지 않았어요. 다시 보내기 전에 잠시 기다려 주세요",
     "markedUnread": "Marked {{handle}} as unread"
   },
   "swipe": {

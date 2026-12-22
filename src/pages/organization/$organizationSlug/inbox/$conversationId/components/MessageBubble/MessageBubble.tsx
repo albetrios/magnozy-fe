@@ -113,6 +113,12 @@ const TAP_KEYS = {
   starter: INBOX_KEYS.message.tapStarter,
 } as const;
 
+/**
+ * The room above the first sent button or quick reply when the reactions hang just over it: the
+ * badge reaches 12px under its bubble (`-bottom-3`), the column's gap is 4px — 8px more clears it.
+ */
+const BELOW_BADGE_ROOM = 'mt-2';
+
 /** Kinds whose picture shows as a story frame (tall) rather than a photo. */
 const STORY_KINDS = new Set(['story_reply', 'story_mention']);
 
@@ -134,13 +140,25 @@ function isDrawnFile(attachment: MessageAttachment): boolean {
 }
 
 /**
+ * The story a story reply or mention draws as its tall frame: its first file, when magnozy-be
+ * stored the story there (the file's type is the message's kind — C4); `null` otherwise. A reply
+ * whose story link was unusable, or one stored before C4, carries only her own files, and the
+ * first of them is hers, not the story (D35).
+ */
+function storyFrameOf(message: Message): MessageAttachment | null {
+  const [first] = message.attachments;
+  if (!(first && STORY_KINDS.has(message.kind))) return null;
+  return first.type === message.kind ? first : null;
+}
+
+/**
  * Whether `Attachment` draws anything for this message: a shared post, a story frame, or at
  * least one photo, video, voice or file — not only types it does not know. The reaction badge
  * sits on the attachment only when one is drawn (lane 12 #4).
  */
 function drawsAttachment(message: Message): boolean {
   if (message.attachments.length === 0) return false;
-  if (message.kind === 'shared_post' || STORY_KINDS.has(message.kind)) return true;
+  if (message.kind === 'shared_post' || storyFrameOf(message)) return true;
   return message.attachments.some(isDrawnFile);
 }
 
@@ -233,11 +251,34 @@ function AttachmentGroup({
 }
 
 /**
+ * The files `Attachment` draws as they are, not as a story or a post: one photo or video, one
+ * voice or file tile, or every one of several (`AttachmentGroup`); nothing when none is drawn.
+ */
+function DrawnFiles({
+  attachments,
+  paint,
+}: {
+  attachments: readonly MessageAttachment[];
+  paint: string;
+}) {
+  const drawn = attachments.filter(isDrawnFile);
+  const [only] = drawn;
+  if (!only) return null;
+  if (drawn.length > 1) return <AttachmentGroup drawn={drawn} paint={paint} />;
+  if (VISUAL_ATTACHMENT_TYPES.has(only.type)) {
+    return <MessageMedia type={only.type} url={only.url} shape="photo" />;
+  }
+  return <FileTile type={only.type} paint={paint} />;
+}
+
+/**
  * What the message carries, drawn as Instagram draws it in a DM: her photo or video, the story
  * she answered or mentioned you in (a tall frame), the post or reel she shared (a card with its
  * caption) — each with a hover preview, videos playing — else a voice or file tile in the
- * bubble's paint. Several files draw every one of them (`AttachmentGroup`, lane 12 #5); a story
- * or a shared post keeps its one frame.
+ * bubble's paint. Several files draw every one of them (`AttachmentGroup`, lane 12 #5). A shared
+ * post keeps its one card; a story keeps its frame (`storyFrameOf` — magnozy-be stores the story
+ * she answered first) and draws the files she sent with her reply under it; a story reply with no
+ * story stored draws her files as any message does.
  */
 function Attachment({ message, paint }: { message: Message; paint: string }) {
   const first = message.attachments[0];
@@ -267,17 +308,19 @@ function Attachment({ message, paint }: { message: Message; paint: string }) {
       </span>
     );
   }
-  if (STORY_KINDS.has(message.kind)) {
-    return <MessageMedia type={first.type} url={first.url} shape="story" />;
+  const frame = storyFrameOf(message);
+  if (frame) {
+    const story = <MessageMedia type={frame.type} url={frame.url} shape="story" />;
+    const own = message.attachments.slice(1);
+    if (!own.some(isDrawnFile)) return story;
+    return (
+      <span data-slot="story-with-files" className="flex max-w-full flex-col gap-1">
+        {story}
+        <DrawnFiles attachments={own} paint={paint} />
+      </span>
+    );
   }
-  const drawn = message.attachments.filter(isDrawnFile);
-  const [only] = drawn;
-  if (!only) return null;
-  if (drawn.length > 1) return <AttachmentGroup drawn={drawn} paint={paint} />;
-  if (VISUAL_ATTACHMENT_TYPES.has(only.type)) {
-    return <MessageMedia type={only.type} url={only.url} shape="photo" />;
-  }
-  return <FileTile type={only.type} paint={paint} />;
+  return <DrawnFiles attachments={message.attachments} paint={paint} />;
 }
 
 /**
@@ -299,7 +342,14 @@ function keyedTitles(
  * What the account sent beyond the text (`sent_content`), as the phone preview draws it: each
  * button a full-width outlined row under the bubble, quick replies as pills.
  */
-function SentContent({ message }: { message: Message }) {
+function SentContent({
+  message,
+  belowBadge,
+}: {
+  message: Message;
+  /** The reactions hang under what is just above: room first, so they cover no button. */
+  belowBadge: boolean;
+}) {
   const content = message.sent_content;
   if (!content) return null;
   const buttons = content.buttons ?? [];
@@ -307,17 +357,25 @@ function SentContent({ message }: { message: Message }) {
   if (buttons.length === 0 && quickReplies.length === 0) return null;
   return (
     <>
-      {keyedTitles(buttons).map((button) => (
+      {keyedTitles(buttons).map((button, index) => (
         <span
           key={button.key}
           data-slot="chat-button"
-          className="bg-background w-full rounded-lg border px-3 py-1.5 text-center text-[0.8125rem] font-semibold"
+          className={cn(
+            'bg-background w-full rounded-lg border px-3 py-1.5 text-center text-[0.8125rem] font-semibold',
+            belowBadge && index === 0 && BELOW_BADGE_ROOM,
+          )}
         >
           {button.title}
         </span>
       ))}
       {quickReplies.length > 0 ? (
-        <span className="flex flex-wrap justify-end gap-1.5">
+        <span
+          className={cn(
+            'flex flex-wrap justify-end gap-1.5',
+            belowBadge && buttons.length === 0 && BELOW_BADGE_ROOM,
+          )}
+        >
           {keyedTitles(quickReplies).map((reply) => (
             <span
               key={reply.key}
@@ -681,7 +739,7 @@ function MessageBody({
           {badgePlace === 'bubble' ? badge : null}
         </p>
       ) : null}
-      <SentContent message={message} />
+      <SentContent message={message} belowBadge={badgePlace !== null} />
     </>
   );
 }

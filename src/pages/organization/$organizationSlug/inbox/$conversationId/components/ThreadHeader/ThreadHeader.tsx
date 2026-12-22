@@ -13,7 +13,10 @@ import {
   DropdownMenuTrigger,
 } from '@/shared/components/ui/dropdown-menu.tsx';
 import { useCan } from '@/shared/hooks/useCan/index.ts';
-import { useChannelAccounts } from '@/shared/hooks/useChannelAccounts/index.ts';
+import {
+  isUsableAccount,
+  useChannelAccounts,
+} from '@/shared/hooks/useChannelAccounts/index.ts';
 import { useMembers } from '@/shared/hooks/useMembers/index.ts';
 import { useMyMembershipId } from '@/shared/hooks/useMyMembership/index.ts';
 import {
@@ -42,7 +45,7 @@ import { audienceContactHref } from '../../../shared/inbox-links.ts';
  */
 function useConversationAccountHandle(conversation: Conversation): string | null {
   const { accounts } = useChannelAccounts();
-  const usable = accounts.filter((account) => account.status !== 'revoked');
+  const usable = accounts.filter(isUsableAccount);
   if (usable.length < 2) return null;
   return atHandle(
     usable.find((account) => account.id === conversation.channel_account_id) ?? null,

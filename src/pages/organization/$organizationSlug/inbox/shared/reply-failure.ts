@@ -87,9 +87,14 @@ const GROUP_OF_REASON: ReadonlyMap<string, ReplyFailureGroup> = new Map<
 /** The groups where sending the same reply again cannot help, so Retry is never offered. */
 const FINAL_GROUPS: ReadonlySet<ReplyFailureGroup> = new Set(['person', 'policy']);
 
-/** The line each group shows after "Not sent ·" (`maybe`: never shown — the bubble says "Maybe sent"). */
-const FAILURE_LINE_KEYS: Readonly<Record<ReplyFailureGroup, string>> = {
-  maybe: INBOX_KEYS.message.failure.maybe,
+/**
+ * A group with a "Not sent · <why>" line: every one but `maybe`, whose bubble reads "Maybe sent"
+ * and whose failed retry says "Still not confirmed" instead.
+ */
+export type NotSentGroup = Exclude<ReplyFailureGroup, 'maybe'>;
+
+/** The line each not-sent group shows after "Not sent ·". */
+const FAILURE_LINE_KEYS: Readonly<Record<NotSentGroup, string>> = {
   person: INBOX_KEYS.message.failure.person,
   elsewhere: INBOX_KEYS.message.failure.elsewhere,
   window: INBOX_KEYS.message.failure.window,
@@ -137,7 +142,7 @@ export function replyFailureLine({
   name,
   t,
 }: {
-  group: ReplyFailureGroup;
+  group: NotSentGroup;
   name: string;
   t: TFunction;
 }): string {

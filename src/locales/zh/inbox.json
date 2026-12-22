@@ -103,7 +103,6 @@
     "failed": "Not sent",
     "maybeSent": "可能已发送",
     "failure": {
-      "maybe": "Instagram 未确认送达",
       "person": "{{name}} 无法接收你的消息",
       "elsewhere": "Instagram 上有其他应用正在处理此聊天",
       "window": "对方的 24 小时回复窗口已关闭",
@@ -145,6 +144,7 @@
     "sent": "Sent to {{handle}}.",
     "retrying": "Sending again",
     "stillNotSent": "仍未发送：{{reason}}",
+    "stillNotConfirmed": "仍未确认：Instagram 未确认已送达，请稍等片刻再重新发送",
     "markedUnread": "Marked {{handle}} as unread"
   },
   "swipe": {

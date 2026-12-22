@@ -103,7 +103,6 @@
     "failed": "Not sent",
     "maybeSent": "शायद भेजा गया",
     "failure": {
-      "maybe": "Instagram ने पहुँचने की पुष्टि नहीं की",
       "person": "{{name}} आपसे संदेश प्राप्त नहीं कर सकते",
       "elsewhere": "Instagram पर कोई दूसरा ऐप इस चैट को संभाल रहा है",
       "window": "उनकी 24 घंटे की जवाब विंडो बंद हो चुकी थी",
@@ -145,6 +144,7 @@
     "sent": "Sent to {{handle}}.",
     "retrying": "Sending again",
     "stillNotSent": "अब भी नहीं भेजा गया: {{reason}}",
+    "stillNotConfirmed": "अभी भी पुष्टि नहीं हुई: Instagram ने इसके पहुँचने की पुष्टि नहीं की — दोबारा भेजने से पहले थोड़ा रुकें",
     "markedUnread": "Marked {{handle}} as unread"
   },
   "swipe": {

@@ -27,7 +27,14 @@ vi.mock('@/shared/tenancy/my-organization-summaries.ts', () => ({
 // The page's own wiring is under test: the header, the contact strip and the log stay out.
 vi.mock('./components/ThreadHeader/index.ts', () => ({ ThreadHeader: () => null }));
 vi.mock('./components/ContactStrip/index.ts', () => ({ ContactStrip: () => null }));
-vi.mock('./components/MessageLog/index.ts', () => ({ MessageLog: () => null }));
+/** What the page last handed the log: whether her reply window reads closed (Retry). */
+const log = vi.hoisted(() => ({ windowClosed: undefined as boolean | undefined }));
+vi.mock('./components/MessageLog/index.ts', () => ({
+  MessageLog: ({ windowClosed }: { windowClosed?: boolean }) => {
+    log.windowClosed = windowClosed;
+    return null;
+  },
+}));
 /**
  * What magnozy-be answers for any chat: its unread count, its last message's time and the
  * account it belongs to (`ca_1` unless named) — and the workspace's accounts.
@@ -37,6 +44,7 @@ const server = vi.hoisted(() => ({
   lastAt: '2026-12-12T10:00:00Z',
   accountOf: {} as Record<string, string>,
   accounts: [] as ChannelAccount[],
+  window: { is_open: true, ends_at: null as string | null },
 }));
 vi.mock('@/shared/api/channel-accounts-api.ts', () => ({
   listChannelAccounts: vi.fn(async () => server.accounts),
@@ -47,6 +55,7 @@ vi.mock('../shared/inbox-api.ts', () => ({
       id,
       unread_count: server.unread,
       channel_account_id: server.accountOf[id] ?? 'ca_1',
+      window: server.window,
     });
     return {
       ...conversation,
@@ -116,6 +125,7 @@ describe('ConversationPage', () => {
     useChannelAccountStore.setState({ accountIdByOrganization: {} });
     server.unread = 0;
     server.lastAt = '2026-12-12T10:00:00Z';
+    server.window = { is_open: true, ends_at: null };
     server.accountOf = {};
     server.accounts = [];
     vi.mocked(markConversationRead).mockClear();
@@ -202,6 +212,28 @@ describe('ConversationPage', () => {
       await vi.waitFor(() => expect(currentAccount()).toBe('ca_1'));
       await page.open('igc_2');
       await vi.waitFor(() => expect(currentAccount()).toBe('ca_2'));
+    });
+  });
+
+  describe("her reply window, as the log's Retry reads it (D33)", () => {
+    it('reads closed once its end has passed, though the read said open — as the composer does', async () => {
+      server.window = {
+        is_open: true,
+        ends_at: new Date(Date.now() - 60_000).toISOString(),
+      };
+      renderAt('igc_1');
+      await screen.findByTestId('inbox-composer');
+      expect(log.windowClosed).toBe(true);
+    });
+
+    it('reads open before its end', async () => {
+      server.window = {
+        is_open: true,
+        ends_at: new Date(Date.now() + 60 * 60_000).toISOString(),
+      };
+      renderAt('igc_1');
+      await screen.findByTestId('inbox-composer');
+      expect(log.windowClosed).toBe(false);
     });
   });
 
