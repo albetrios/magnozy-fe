@@ -344,6 +344,34 @@ describe('useRowActions › the starter message without its link (#16)', () => {
     },
   );
 
+  it('opens the row pressed last when another is still being read', async () => {
+    const answers: Array<(value: Awaited<ReturnType<typeof content>>) => void> = [];
+    const slowly = () =>
+      new Promise<Awaited<ReturnType<typeof content>>>((resolve) =>
+        answers.push(resolve),
+      );
+    content.mockImplementationOnce(slowly).mockImplementationOnce(slowly);
+    const { result } = renderHook(() => useRowActions(writer), {
+      wrapper: createQueryWrapper(),
+    });
+    const first: AutomationRow = { ...row, status: 'draft' };
+    const second: AutomationRow = { ...first, id: 'aut_second' };
+    const ready = {
+      keywords: ['guide'],
+      helloOn: false,
+      messages: [{ text: 'Hi', hasLink: false }],
+    };
+    act(() => {
+      void result.current.askToggle(first);
+      void result.current.askToggle(second);
+    });
+    expect(answers).toHaveLength(2);
+    await act(async () => answers[0]?.(ready));
+    expect(result.current.pending).toBeNull();
+    await act(async () => answers[1]?.(ready));
+    expect(result.current.pending).toMatchObject({ kind: 'goLive', row: second });
+  });
+
   it('reads once however often it is pressed, and never replaces an open confirm', async () => {
     content.mockClear();
     const read = Promise.withResolvers<Awaited<ReturnType<typeof content>>>();

@@ -30,7 +30,7 @@ steps: **Connect Instagram → Your workspace → Goal → First automation**.
    account) and goes live; Edit it
    first creates it and opens the builder; Skip for now creates nothing. Without an Instagram
    account, Go live opens the connect sheet and Edit opens a new draft. Any create or go-live
-   refusal is the "Couldn't create the automation" toast; a retry reuses the created draft.
+   refusal is the "Couldn't create the automation" toast; a retry for the same goal and account reuses the created draft (another goal makes its own).
    A goal whose words promise a button (comments, also for a skipped goal, and sell) has no link yet
    and never goes live from here (#16): "Add your link" takes the place of Go live and Edit it first
    and does what Edit does; without an Instagram account it opens the connect sheet, as Go live does. The

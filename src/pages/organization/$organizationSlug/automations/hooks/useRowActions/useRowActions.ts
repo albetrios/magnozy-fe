@@ -89,8 +89,8 @@ export function useRowActions({ isFirstLive, openRow, ...access }: RowActionsOpt
   );
   /** What the confirm opens next once it closes (a go-live magnozy-be refused). */
   const nextPending = useRef<PendingAction | null>(null);
-  /** A row is being read before its go-live: another go-live press waits for that one. */
-  const isReading = useRef(false);
+  /** The row being read before its go-live: pressed again it waits; another row takes over. */
+  const readingRowId = useRef<string | null>(null);
   const denied = () => notify.info(t(KEYS.toast.viewer));
 
   /**
@@ -126,18 +126,20 @@ export function useRowActions({ isFirstLive, openRow, ...access }: RowActionsOpt
       setPending({ kind, row });
       return;
     }
-    if (isReading.current) return;
-    isReading.current = true;
+    if (readingRowId.current === row.id) return;
+    readingRowId.current = row.id;
+    const isPressedLast = () => readingRowId.current === row.id;
     try {
       const problems = await missingPartsOf(row);
+      if (!isPressedLast()) return;
       const next: PendingAction =
         problems.length > 0 ? { kind: 'notReady', row, problems } : { kind, row };
       // A confirm opened while the row was read stays.
       setPending((open) => open ?? next);
     } catch (error) {
-      notifyError(error, { id: 'automation-go-live-check' });
+      if (isPressedLast()) notifyError(error, { id: 'automation-go-live-check' });
     } finally {
-      isReading.current = false;
+      if (isPressedLast()) readingRowId.current = null;
     }
   };
 
