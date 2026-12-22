@@ -29,23 +29,61 @@ export function conversationHandle(conversation: Pick<Conversation, 'contact'>):
   return fullName ?? '';
 }
 
-/** The team inbox, one filter and search at a time (cursor pages, newest first). */
+/**
+ * What the badge counts read from the rows a list shows — who, how many unread, who holds it,
+ * its state and its last message — one line per conversation. A new or changed conversation
+ * changes it; the same rows read again do not.
+ */
+function countsSignature(rows: readonly Conversation[]): string {
+  return rows
+    .map((row) =>
+      [
+        row.id,
+        row.unread_count,
+        row.taken_by ?? '',
+        row.taken_by_member_id ?? '',
+        row.state,
+        row.last_message.at,
+      ].join(' '),
+    )
+    .join('\n');
+}
+
+/**
+ * The team inbox, one filter and search at a time (cursor pages, newest first). The badge
+ * counts are read again when the list first shows and whenever it brings a new or changed
+ * conversation (#62, D8), so the filter chips and the shell's Inbox badge count what the list
+ * shows — a DM from just before the inbox opened included, which the changes poll (its `since`
+ * starts at mount) never reports. A read already out is not restarted, so lists that show
+ * together ask once.
+ */
 export function useConversations(filter: InboxFilter, q: string) {
   const organizationId = useOrganizationId();
-  return useCursorList<Conversation>({
+  const queryClient = useQueryClient();
+  const list = useCursorList<Conversation>({
     queryKey: inboxQueryKeys.list(organizationId, filter, q),
     queryFn: (after) => api.listConversations(filter, q, after),
     enabled: organizationId !== null,
     // The list renders RetryError for exactly this failure.
     notifyOnError: false,
   });
+  const signature = list.firstPage === undefined ? null : countsSignature(list.rows);
+  useEffect(() => {
+    if (signature === null) return;
+    void queryClient.invalidateQueries(
+      { queryKey: inboxQueryKeys.counts(organizationId) },
+      { cancelRefetch: false },
+    );
+  }, [signature, organizationId, queryClient]);
+  return list;
 }
 
 /**
  * Polls `GET …/conversations/changes` while the inbox is open (KICKOFF §5) and
  * refreshes what moved: the lists, the counts, and each changed conversation
  * and its messages. A cursor older than 24 hours asks for a full reload. The
- * counts' own poll pauses meanwhile: this one reads them when they moved (#62).
+ * counts' own poll pauses meanwhile: this one reads them when they moved, and
+ * {@link useConversations} when the list first shows or its rows move (#62, D8).
  */
 export function useInboxChangesPolling() {
   const organizationId = useOrganizationId();

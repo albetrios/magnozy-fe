@@ -82,6 +82,7 @@ describe('useInbox', () => {
   beforeEach(() => {
     useOrganizationStore.setState({ organizationId: 'org_1', organizationSlug: 'acme' });
     listConversations.mockReset();
+    getConversationCounts.mockReset();
   });
 
   it('names a conversation by username, else full name', () => {
@@ -140,6 +141,95 @@ describe('useInbox', () => {
     } finally {
       vi.useRealTimers();
     }
+  });
+
+  describe('useConversations — the counts follow the list (#62, D8)', () => {
+    const countsOf = (unread: number) => ({
+      unread,
+      mine: 0,
+      unassigned: unread,
+      waiting_on_us: 0,
+    });
+    const pageOf = (rows: ReturnType<typeof conversationFixture>[]) => ({
+      rows,
+      next: null,
+      hasMore: false,
+    });
+
+    /** The inbox's lists and its counts, with counts the shell's badge read a moment ago. */
+    function setup(lists: () => unknown[]) {
+      const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
+      // Fresh for the poll's 15 s, so nothing else reads them again during the test.
+      client.setQueryData(inboxQueryKeys.counts('org_1'), countsOf(0));
+      const rendered = renderHook(
+        () => ({ lists: lists(), counts: useConversationCounts() }),
+        {
+          wrapper: ({ children }: { children: ReactNode }) => (
+            <QueryClientProvider client={client}>{children}</QueryClientProvider>
+          ),
+        },
+      );
+      const refetchLists = () =>
+        act(() => client.refetchQueries({ queryKey: inboxQueryKeys.lists('org_1') }));
+      return { ...rendered, refetchLists };
+    }
+
+    it('reads the counts again when the list first shows: a DM from before the inbox opened is counted', async () => {
+      listConversations.mockResolvedValue(
+        pageOf([conversationFixture({ unread_count: 1 })]),
+      );
+      getConversationCounts.mockResolvedValue(countsOf(1));
+      const { result } = setup(() => [useConversations('all', '')]);
+      await waitFor(() => expect(result.current.counts.data?.unread).toBe(1));
+      expect(getConversationCounts).toHaveBeenCalledTimes(1);
+    });
+
+    it('reads them again when the list brings a new or changed conversation, never for the same rows', async () => {
+      const first = conversationFixture({ id: 'igc_1' });
+      listConversations.mockResolvedValue(pageOf([first]));
+      getConversationCounts.mockResolvedValue(countsOf(0));
+      const { rerender, refetchLists } = setup(() => [useConversations('all', '')]);
+      await waitFor(() => expect(getConversationCounts).toHaveBeenCalledTimes(1));
+
+      // A re-render, or a read that brings the same rows: the counts are not asked again.
+      rerender();
+      await refetchLists();
+      expect(getConversationCounts).toHaveBeenCalledTimes(1);
+
+      // A new DM lands on top.
+      const arrived = conversationFixture({ id: 'igc_2', unread_count: 1 });
+      listConversations.mockResolvedValue(pageOf([arrived, first]));
+      await refetchLists();
+      await waitFor(() => expect(getConversationCounts).toHaveBeenCalledTimes(2));
+
+      // A teammate takes it: the same conversations, one changed.
+      listConversations.mockResolvedValue(
+        pageOf([
+          { ...arrived, taken_by: 'team_member', taken_by_member_id: 'mem_x' },
+          first,
+        ]),
+      );
+      await refetchLists();
+      await waitFor(() => expect(getConversationCounts).toHaveBeenCalledTimes(3));
+    });
+
+    it('asks once when several lists show together: the reads already out are not restarted', async () => {
+      listConversations.mockResolvedValue(pageOf([conversationFixture()]));
+      const answer = Promise.withResolvers<ReturnType<typeof countsOf>>();
+      getConversationCounts.mockReturnValue(answer.promise);
+      const { result } = setup(() => [
+        useConversations('all', ''),
+        useConversations('all', ''),
+        useConversations('unread', ''),
+      ]);
+      await waitFor(() => expect(getConversationCounts).toHaveBeenCalled());
+      await act(async () => {
+        answer.resolve(countsOf(1));
+        await answer.promise;
+      });
+      await waitFor(() => expect(result.current.counts.data?.unread).toBe(1));
+      expect(getConversationCounts).toHaveBeenCalledTimes(1);
+    });
   });
 
   describe('useTakeConversation — Take over assigns, Take takes (#60)', () => {

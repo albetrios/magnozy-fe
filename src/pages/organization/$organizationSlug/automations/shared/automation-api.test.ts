@@ -137,6 +137,49 @@ describe('automationRowWire', () => {
       messageCount: 2,
       postId: '17890001',
     });
+    // An older server sends no post scope: the row keeps none, so it says what it said before.
+    expect(row).not.toHaveProperty('targetScope');
+  });
+
+  it('maps which posts a row answers, with a date range (partly fixed bugs #20)', () => {
+    const row = toAutomationRow(
+      automationRowWire.parse({
+        id: 'aut_1',
+        channel_account_id: 'cha_1',
+        name: 'December posts',
+        status: 'live',
+        trigger_type: 'comment',
+        keyword_match: 'contains',
+        active_starts_at: null,
+        active_ends_at: null,
+        window_state: null,
+        stopped_reason: null,
+        health: { status: 'healthy', reason: null, since: null },
+        runs_started: 0,
+        tapped_percent: null,
+        followers_count: 0,
+        messages_count: 0,
+        summary: {
+          keywords: [],
+          first_message: null,
+          first_button_title: null,
+          message_count: 0,
+        },
+        target_instagram_media_id: null,
+        target_scope: 'between',
+        target_starts_at: '2026-12-01T00:00:00.000Z',
+        target_ends_at: '2026-12-31T23:59:00.000Z',
+        last_triggered_at: null,
+        updated_at: '2026-12-01T00:00:00.000Z',
+        created_at: '2026-12-01T00:00:00.000Z',
+      }),
+    );
+    expect(row).toMatchObject({
+      postId: null,
+      targetScope: 'between',
+      targetStartsAt: '2026-12-01T00:00:00.000Z',
+      targetEndsAt: '2026-12-31T23:59:00.000Z',
+    });
   });
 });
 

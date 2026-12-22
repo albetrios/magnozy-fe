@@ -22,7 +22,11 @@ import {
 
 const CONVERSATIONS_API = `${API_BASE_PATH}/app/social/instagram/conversations`;
 
-/** magnozy-be's search floor: a `q` under 2 characters is not sent (it would answer 400). */
+/**
+ * magnozy-be's search floor: a `q` under 2 characters is not sent (it would answer 400).
+ * Leading `@` signs and spaces do not count — magnozy-be drops them before it measures — so
+ * `@`, `@q` and `@ q` ask for the whole list, as the Audience search does (#65).
+ */
 const SEARCH_MIN_CHARACTERS = 2;
 
 /** One list page size: the shared 20 every list loads (fix-design-ditto row 9). */
@@ -51,9 +55,11 @@ export function listConversations(
   const extra = filterQuery(filter);
   const path = extra ? `${CONVERSATIONS_API}?${extra}` : CONVERSATIONS_API;
   const term = q.trim();
+  // Sent as typed: magnozy-be drops a leading `@` and its spaces itself (#65).
+  const searchable = term.replace(/^[@\s]+/, '').length >= SEARCH_MIN_CHARACTERS;
   return fetchListPage(path, conversationSchema, 'instagram-conversations', {
     limit: PAGE_SIZE,
-    ...(term.length >= SEARCH_MIN_CHARACTERS ? { q: term } : {}),
+    ...(searchable ? { q: term } : {}),
     ...(after ? { after } : {}),
   });
 }

@@ -4,14 +4,52 @@ const { patch, post } = vi.hoisted(() => ({ patch: vi.fn(), post: vi.fn() }));
 vi.mock('@/core/http/fetch-client.ts', () => ({ apiClient: { patch, post } }));
 const { uploadFile } = vi.hoisted(() => ({ uploadFile: vi.fn() }));
 vi.mock('@/shared/api/uploads-api.ts', () => ({ uploadFile }));
+const { fetchListPage } = vi.hoisted(() => ({ fetchListPage: vi.fn() }));
+vi.mock('@/shared/api/fetch-list-page.ts', async (importOriginal) => ({
+  ...(await importOriginal<typeof FetchListPageModule>()),
+  fetchListPage,
+}));
+
+import type * as FetchListPageModule from '@/shared/api/fetch-list-page.ts';
 
 import { conversationFixture, messageFixture } from './inbox.fixtures.ts';
 import {
   assignConversation,
+  listConversations,
   markConversationUnread,
   retryReply,
   sendAttachment,
 } from './inbox-api.ts';
+
+describe('listConversations — the search floor (#65)', () => {
+  beforeEach(() => {
+    fetchListPage.mockReset().mockResolvedValue({ rows: [], next: null, hasMore: false });
+  });
+
+  /** The params the one list read was sent with. */
+  async function paramsFor(q: string) {
+    await listConversations('all', q, undefined);
+    return fetchListPage.mock.calls[0]?.[3];
+  }
+
+  it.each(['', '@', '@q', '@ q', '@@q', '  @ q  ', 'q'])(
+    'sends no q for %j: under 2 characters after leading @ signs and spaces',
+    async (q) => {
+      const params = await paramsFor(q);
+      expect(params).toEqual({ limit: 20 });
+      expect(params).not.toHaveProperty('q');
+    },
+  );
+
+  it.each([
+    ['@qa', '@qa'],
+    ['qa', 'qa'],
+    ['@ qa', '@ qa'],
+    ['  sunny  ', 'sunny'],
+  ])('sends %j as q=%j, trimmed and otherwise as typed', async (q, sent) => {
+    expect(await paramsFor(q)).toEqual({ limit: 20, q: sent });
+  });
+});
 
 describe('assignConversation', () => {
   beforeEach(() => patch.mockReset());
