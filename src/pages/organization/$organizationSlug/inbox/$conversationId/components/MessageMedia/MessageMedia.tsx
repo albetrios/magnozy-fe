@@ -209,7 +209,7 @@ export function MessageMedia({
   const canHover = useCanHover();
   // The button, for placing its larger view as it opens — a ref, so mounting costs no render.
   const thumbElement = useRef<HTMLButtonElement>(null);
-  const [isPreviewOpen, setPreviewOpen] = useState(false);
+  const [isPreviewOpen, setIsPreviewOpen] = useState(false);
   const [placement, setPlacement] = useState<PreviewPlacement>(DEFAULT_PREVIEW_PLACEMENT);
   const [asVideo, setAsVideo] = useState(() => isVideoMedia({ type, url }));
   const [failed, setFailed] = useState(false);
@@ -273,7 +273,7 @@ export function MessageMedia({
 
   if (opensOnTap) {
     return (
-      <Popover open={isPreviewOpen} onOpenChange={setPreviewOpen}>
+      <Popover open={isPreviewOpen} onOpenChange={setIsPreviewOpen}>
         <PopoverTrigger asChild>{thumb}</PopoverTrigger>
         <PopoverContent side="bottom" aria-label={name} className={PREVIEW_CARD_CLASS}>
           {preview}
@@ -295,7 +295,7 @@ export function MessageMedia({
         }),
       );
     }
-    setPreviewOpen(next);
+    setIsPreviewOpen(next);
   };
   return (
     <HoverCard

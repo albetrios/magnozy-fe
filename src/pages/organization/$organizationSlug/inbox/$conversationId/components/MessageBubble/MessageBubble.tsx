@@ -195,15 +195,14 @@ function fileKey(attachment: MessageAttachment, index: number): string {
  */
 function MediaGrid({ visuals }: { visuals: readonly MessageAttachment[] }) {
   const { t } = useTranslation(INBOX_NS);
-  const grid = useRef<HTMLSpanElement>(null);
+  const grid = useRef<HTMLFieldSetElement>(null);
   const count = visuals.length;
   return (
-    <span
+    <fieldset
       ref={grid}
-      role="group"
       aria-label={t(INBOX_KEYS.message.mediaGroup, { count })}
       data-testid={INBOX_TEST_IDS.mediaGrid}
-      className="grid grid-cols-2 gap-1"
+      className="grid min-w-0 grid-cols-2 gap-1"
     >
       {visuals.map((attachment, index) => (
         <MessageMedia
@@ -215,7 +214,7 @@ function MediaGrid({ visuals }: { visuals: readonly MessageAttachment[] }) {
           previewClearOf={grid}
         />
       ))}
-    </span>
+    </fieldset>
   );
 }
 

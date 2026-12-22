@@ -372,7 +372,7 @@ export function MessageLog({
               onClick={() => {
                 // Older messages go above: the reader stays with them, not pulled to the newest.
                 stayAtBottom.release();
-                void list.fetchNextPage();
+                list.fetchNextPage();
               }}
               isLoading={list.isFetchingNextPage}
               data-testid={INBOX_TEST_IDS.loadOlder}
