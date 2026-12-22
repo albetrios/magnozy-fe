@@ -67,6 +67,38 @@ describe('connect model', () => {
     });
   });
 
+  it('shows the free accounts even when the server says reconnected (bug 7)', () => {
+    const free = {
+      providerAccountId: '1',
+      username: 'a',
+      pictureUrl: null,
+      state: 'free' as const,
+    };
+    expect(
+      afterGrant(
+        result({ outcome: 'reconnected', reconnectedCount: 0, accounts: [free] }),
+      ),
+    ).toEqual({ next: 'connecting', ids: ['1'] });
+    expect(
+      afterGrant(
+        result({
+          outcome: 'reconnected',
+          reconnectedCount: 0,
+          accounts: [free, { ...free, providerAccountId: '2' }],
+        }),
+      ),
+    ).toEqual({ next: 'choose' });
+    expect(
+      afterGrant(
+        result({
+          outcome: 'reconnected',
+          reconnectedCount: 2,
+          accounts: [{ ...free, state: 'connected_here' }],
+        }),
+      ),
+    ).toEqual({ next: 'reconnected', count: 2 });
+  });
+
   it('ticks the free accounts and splits at 10', () => {
     const free = {
       providerAccountId: '1',
