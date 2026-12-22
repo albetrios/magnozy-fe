@@ -112,8 +112,8 @@ export function CallbackPage() {
     async function runCallback() {
       /**
        * `/callback/meta` is not a sign-in: it is Meta's answer to Connect Instagram (D7). The
-       * connect sheet stashed where that answer belongs; forward `code` / `state` / `error` there
-       * and let the sheet (or Settings › Connected accounts) finish the grant.
+       * connect sheet, or a reconnect in Settings, stashed where that answer belongs; forward `code` / `state` / `error` there
+       * and let the sheet finish the grant.
        */
       if (rawProvider === META_PROVIDER) {
         forwardMetaAnswer(window.location.search, {

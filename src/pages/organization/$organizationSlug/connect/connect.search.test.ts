@@ -24,4 +24,12 @@ describe('validateConnectSearch', () => {
       '/organization/acme/inbox',
     );
   });
+
+  it('keeps a Settings page opened over a list with a long search (bug 8)', () => {
+    const from = `/organization/acme/automations?q=${encodeURIComponent('फ़ॉलोअर'.repeat(8))}#settings/organization/connected-accounts/cha_1`;
+    expect(from.length).toBeGreaterThan(300);
+    expect(validateConnectSearch({ from }).from).toBe(from);
+    const oversized = `${from}${'a'.repeat(2000)}`;
+    expect(validateConnectSearch({ from: oversized }).from).toBeUndefined();
+  });
 });

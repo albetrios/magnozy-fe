@@ -99,6 +99,28 @@ describe('connect model', () => {
     ).toEqual({ next: 'reconnected', count: 2 });
   });
 
+  it('only repairs on a reconnect: another free account is never added unasked (bug 8)', () => {
+    const account = {
+      providerAccountId: '1',
+      username: 'a',
+      pictureUrl: null,
+      state: 'connected_here' as const,
+    };
+    const free = { ...account, providerAccountId: '2', state: 'free' as const };
+    const answer = result({
+      outcome: 'reconnected',
+      reconnectedCount: 1,
+      accounts: [account, free],
+    });
+    expect(afterGrant(answer, true)).toEqual({ next: 'reconnected', count: 1 });
+    // A normal connect of the same business still adds the free one (bug 7).
+    expect(afterGrant(answer)).toEqual({ next: 'connecting', ids: ['2'] });
+    // Nothing repaired: the free one is offered, not added.
+    expect(afterGrant({ ...answer, reconnectedCount: 0 }, true)).toEqual({
+      next: 'choose',
+    });
+  });
+
   it('ticks the free accounts and splits at 10', () => {
     const free = {
       providerAccountId: '1',

@@ -160,7 +160,9 @@ export function useConnectFlow({
       try {
         const answer = await finishConnect(body);
         setResult(answer);
-        const next = afterGrant(answer);
+        // The page behind the sheet read these accounts as broken: read everything again.
+        if (answer.outcome === 'reconnected') void queryClient.invalidateQueries();
+        const next = afterGrant(answer, search.reconnect);
         if (next.next === 'error') fail({ kind: next.kind, handle: next.handle });
         else if (next.next === 'reconnected') {
           setReconnected(next.count);

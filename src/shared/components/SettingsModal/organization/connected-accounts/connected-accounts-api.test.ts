@@ -1,4 +1,10 @@
-import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+
+import {
+  isOtherBrowserGrant,
+  takeConnectReturn,
+} from '@/shared/channel-connect/connect-return.ts';
+import { useOrganizationStore } from '@/shared/store/useOrganizationStore/index.ts';
 
 import {
   accountChip,
@@ -8,21 +14,24 @@ import {
   getAccount,
   getAccountAutomationCounts,
   handleInitials,
+  isLastAccount,
   listAdAccounts,
   listBusinesses,
   type MetaBusiness,
   needsAttention,
   saveReplySettings,
+  startReconnect,
 } from './connected-accounts-api.ts';
 
 const getMock = vi.fn();
 const patchMock = vi.fn();
+const postMock = vi.fn();
 
 vi.mock('@/core/http/fetch-client.ts', () => ({
   apiClient: {
     get: (...args: unknown[]) => getMock(...args),
     patch: (...args: unknown[]) => patchMock(...args),
-    post: vi.fn(),
+    post: (...args: unknown[]) => postMock(...args),
     delete: vi.fn(),
   },
 }));
@@ -270,6 +279,15 @@ describe('connected-accounts-api', () => {
     expect(needsAttention([business({ status: 'error' })])).toBe(true);
     expect(accountCount([business(), business({ accounts: [] })])).toBe(1);
   });
+
+  it('knows the last account across every business (bug 13)', () => {
+    expect(isLastAccount([])).toBe(true);
+    expect(isLastAccount([business(), business({ accounts: [] })])).toBe(true);
+    expect(isLastAccount([business(), business({ id: 'chc_2' })])).toBe(false);
+    expect(
+      isLastAccount([business({ accounts: [account(), account({ id: 'cha_2' })] })]),
+    ).toBe(false);
+  });
 });
 
 describe('handles', () => {
@@ -327,5 +345,54 @@ describe('getAccountAutomationCounts', () => {
       live: 0,
       total: null,
     });
+  });
+});
+
+describe('startReconnect (bug 8)', () => {
+  const LOGIN_URL = 'https://www.facebook.com/dialog/oauth?state=st';
+  const SETTINGS_PAGE =
+    '/organization/acme/automations?q=a#settings/organization/connected-accounts/cha_1';
+  const ANSWER = '?code=c&state=st';
+  const assignMock = vi.fn();
+
+  beforeEach(() => {
+    postMock.mockReset();
+    assignMock.mockReset();
+    window.sessionStorage.clear();
+    useOrganizationStore.setState({ organizationSlug: 'acme' });
+    const page = new URL(SETTINGS_PAGE, 'https://app.example.test');
+    vi.stubGlobal('location', {
+      pathname: page.pathname,
+      search: page.search,
+      hash: page.hash,
+      assign: assignMock,
+    });
+  });
+  afterEach(() => {
+    vi.unstubAllGlobals();
+    window.sessionStorage.clear();
+  });
+
+  it('comes back to the grant stage, keeping the Settings page it left', async () => {
+    postMock.mockResolvedValue({ data: { login_url: LOGIN_URL } });
+    await startReconnect('chc_1');
+    expect(assignMock).toHaveBeenCalledExactlyOnceWith(LOGIN_URL);
+    expect(isOtherBrowserGrant(ANSWER)).toBe(false);
+    const target = new URL(takeConnectReturn(ANSWER), 'https://app.example.test');
+    expect(target.pathname).toBe('/organization/acme/connect');
+    expect(Object.fromEntries(target.searchParams)).toEqual({
+      stage: 'grant',
+      reconnect: 'true',
+      from: SETTINGS_PAGE,
+      code: 'c',
+      state: 'st',
+    });
+  });
+
+  it('leaves nothing behind when the login address is refused', async () => {
+    postMock.mockRejectedValue(new Error('refused'));
+    await expect(startReconnect('chc_1')).rejects.toThrow('refused');
+    expect(assignMock).not.toHaveBeenCalled();
+    expect(isOtherBrowserGrant(ANSWER)).toBe(true);
   });
 });

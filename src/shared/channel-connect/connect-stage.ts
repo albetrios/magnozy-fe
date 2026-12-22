@@ -24,6 +24,8 @@ export interface ConnectFlowSearch {
   error?: string;
   error_reason?: string;
   error_description?: string;
+  /** The login repairs a connected business (Settings › Reconnect) rather than adding accounts. */
+  reconnect?: boolean;
   /** A sample scenario for the stage (`connect-preview.ts`); read only with devtools on. */
   preview?: ConnectPreview;
 }
@@ -44,6 +46,8 @@ export function validateConnectFlowSearch(
     error: text(search.error, 100),
     error_reason: text(search.error_reason, 100),
     error_description: text(search.error_description, 500),
+    // The router reads `reconnect=true` as a boolean.
+    reconnect: search.reconnect === true || search.reconnect === 'true' || undefined,
     preview: connectPreviewOf(search.preview),
   };
 }

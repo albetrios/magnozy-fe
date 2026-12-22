@@ -2,6 +2,11 @@ import { z } from 'zod';
 
 import { API_BASE_PATH } from '@/core/config/constants.ts';
 import { apiClient } from '@/core/http/fetch-client.ts';
+import {
+  connectReturnOf,
+  stashConnectReturn,
+} from '@/shared/channel-connect/connect-return.ts';
+import { useOrganizationStore } from '@/shared/store/useOrganizationStore/index.ts';
 
 const SOCIAL_API = `${API_BASE_PATH}/app/social`;
 
@@ -295,14 +300,24 @@ export async function disconnectBusiness(connectionId: string): Promise<void> {
 
 /**
  * Start a reconnect (also how ads access is asked for — a new login with more
- * permissions) and go to Meta's login page; the callback page finishes it.
+ * permissions) and go to Meta's login page. Before leaving it stashes the way back, as the
+ * connect sheet does: the callback page hands Meta's answer to the sheet's grant stage,
+ * which finishes the login, and closing the sheet returns to this Settings page. Without
+ * the stash the answer reads as another browser's and nothing is reconnected (bug 8).
  */
 export async function startReconnect(connectionId: string): Promise<void> {
+  // Read as pressed: the workspace and the page may change before the address arrives.
+  const slug = useOrganizationStore.getState().organizationSlug;
+  const { pathname, search, hash } = globalThis.location;
   const res = await apiClient.post<unknown>(
     `${SOCIAL_API}/channel-connections/${encodeURIComponent(connectionId)}/reconnect`,
     {},
   );
-  globalThis.location.assign(loginWire.parse(res.data).login_url);
+  const loginUrl = loginWire.parse(res.data).login_url;
+  if (slug) {
+    stashConnectReturn(connectReturnOf(slug, pathname + search + hash, 'reconnect'));
+  }
+  globalThis.location.assign(loginUrl);
 }
 
 /**
@@ -367,6 +382,14 @@ export function needsAttention(businesses: readonly MetaBusiness[]): boolean {
 /** Every account across the businesses. */
 export function accountCount(businesses: readonly MetaBusiness[]): number {
   return businesses.reduce((sum, business) => sum + business.accounts.length, 0);
+}
+
+/**
+ * Whether the workspace is down to its one connected account, which may not be disconnected —
+ * the list and the account's own page ask the same question (bug 13).
+ */
+export function isLastAccount(businesses: readonly MetaBusiness[]): boolean {
+  return accountCount(businesses) <= 1;
 }
 
 /** A handle as the page writes it: one leading "@", whether or not the stored name has it. */
