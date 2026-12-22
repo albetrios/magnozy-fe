@@ -253,6 +253,54 @@ describe('Composer', () => {
     await waitFor(() => expect(field).toHaveValue('On my way'));
   });
 
+  describe('every refused reply comes back (lane 12 #3)', () => {
+    type Answer = Awaited<ReturnType<typeof sendReply>>;
+
+    /** Types `text` in the open composer and presses Enter. */
+    function sendText(text: string) {
+      const field = screen.getByTestId('inbox-composer');
+      fireEvent.change(field, { target: { value: text } });
+      fireEvent.keyDown(field, { key: 'Enter' });
+    }
+
+    it('puts both texts back, in the order typed, when two sends in a row are refused', async () => {
+      const first = Promise.withResolvers<Answer>();
+      const second = Promise.withResolvers<Answer>();
+      vi.mocked(sendReply).mockReset();
+      vi.mocked(sendReply)
+        .mockReturnValueOnce(first.promise)
+        .mockReturnValueOnce(second.promise);
+      const field = await typeReply('');
+      sendText('Typed first');
+      await waitFor(() => expect(sendReply).toHaveBeenCalledTimes(1));
+      sendText('Typed second');
+      await waitFor(() => expect(sendReply).toHaveBeenCalledTimes(2));
+      expect(field).toHaveValue('');
+
+      // The second refusal lands first; the first one joins it untouched, in typed order.
+      await act(async () => second.reject(new Error('refused')));
+      await waitFor(() => expect(field).toHaveValue('Typed second'));
+      await act(async () => first.reject(new Error('refused')));
+      await waitFor(() => expect(field).toHaveValue('Typed first\n\nTyped second'));
+    });
+
+    it('never overwrites what the member typed since: the text waits for an empty box', async () => {
+      const answer = Promise.withResolvers<Answer>();
+      vi.mocked(sendReply).mockReset();
+      vi.mocked(sendReply).mockReturnValueOnce(answer.promise);
+      const field = await typeReply('');
+      sendText('Refused text');
+      await waitFor(() => expect(sendReply).toHaveBeenCalledTimes(1));
+      fireEvent.change(field, { target: { value: 'A new draft' } });
+
+      await act(async () => answer.reject(new Error('refused')));
+      expect(field).toHaveValue('A new draft');
+
+      fireEvent.change(field, { target: { value: '' } });
+      await waitFor(() => expect(field).toHaveValue('Refused text'));
+    });
+  });
+
   describe('a reply refused after another chat opened (#59)', () => {
     /** Two chats on one page: the composer is keyed by its chat, as ConversationPage does. */
     function TwoChats() {

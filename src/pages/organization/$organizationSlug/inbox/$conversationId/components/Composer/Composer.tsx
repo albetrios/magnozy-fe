@@ -1,6 +1,13 @@
 import { zodResolver } from '@hookform/resolvers/zod';
-import { type ChangeEvent, type KeyboardEvent, useEffect, useId, useRef } from 'react';
-import { useForm, useWatch } from 'react-hook-form';
+import {
+  type ChangeEvent,
+  type KeyboardEvent,
+  useCallback,
+  useEffect,
+  useId,
+  useRef,
+} from 'react';
+import { useForm, type UseFormReturn, useWatch } from 'react-hook-form';
 import { useTranslation } from 'react-i18next';
 
 import { formatAgo } from '@/lib/i18n/format-ago.ts';
@@ -68,9 +75,12 @@ import {
 } from '../../../shared/inbox-contracts.ts';
 import { isBlankText } from '../../../shared/reply-text.ts';
 import {
+  inPressOrder,
   keepRefusedReply,
+  nextSendOrder,
+  type RefusedReply,
   subscribeRefusedReplies,
-  takeRefusedReply,
+  takeRefusedReplies,
 } from './refused-replies.ts';
 import { replyWindowOf } from './reply-window.ts';
 
@@ -350,6 +360,50 @@ function RoomLeft({ id, bytesLeft }: { id: string; bytesLeft: number }) {
   );
 }
 
+/** The blank line between refused texts put back together (lane 12 D17). */
+const REFUSED_TEXTS_SEPARATOR = '\n\n';
+
+/** What the composer last put back: the refused replies, and the text they joined into. */
+interface RestoredReplies {
+  replies: RefusedReply[];
+  text: string;
+}
+
+/**
+ * Puts a chat's refused replies back in its box (#59, lane 12 #3): at once while the chat is
+ * open, when its composer opens again, and the moment its box is empty again — every one of
+ * them, joined by a blank line in the order they were typed. While the member has typed
+ * something else they wait, never overwriting it; a box that still holds exactly what the last
+ * restore put there takes the new one in, in its place.
+ */
+function useRestoreRefusedReplies({
+  conversationId,
+  form,
+  isEmpty,
+}: {
+  conversationId: string;
+  form: UseFormReturn<ReplyForm>;
+  isEmpty: boolean;
+}) {
+  const restored = useRef<RestoredReplies | null>(null);
+  const restore = useCallback(() => {
+    const current = form.getValues('text');
+    const previous = restored.current;
+    const untouched = previous !== null && current === previous.text;
+    if (current !== '' && !untouched) return;
+    const taken = takeRefusedReplies(conversationId);
+    if (taken.length === 0) return;
+    const replies = untouched ? inPressOrder([...previous.replies, ...taken]) : taken;
+    const text = replies.map((reply) => reply.text).join(REFUSED_TEXTS_SEPARATOR);
+    restored.current = { replies, text };
+    resetFormInPlace(form, { text });
+  }, [conversationId, form]);
+  useEffect(() => subscribeRefusedReplies(restore), [restore]);
+  useEffect(() => {
+    if (isEmpty) restore();
+  }, [isEmpty, restore]);
+}
+
 /**
  * The composer (inbox.md › Footer): the 24-hour reply-window line, then the
  * paperclip, the reply and Send. Enter sends, Shift+Enter breaks the line; the field grows to
@@ -373,17 +427,12 @@ export function Composer({ conversation }: { conversation: Conversation }) {
     defaultValues: { text: '' },
   });
   const draft = useWatch({ control: form.control, name: 'text' });
-  // A refused reply's text comes back to its own chat (#59): at once while the chat is open,
-  // else when its composer opens again — unless something new was typed meanwhile.
-  useEffect(() => {
-    const restore = () => {
-      const text = takeRefusedReply(conversation.id);
-      if (text !== undefined && form.getValues('text') === '')
-        resetFormInPlace(form, { text });
-    };
-    restore();
-    return subscribeRefusedReplies(restore);
-  }, [conversation.id, form]);
+  // Every refused reply's text comes back to its own chat (#59, lane 12 #3).
+  useRestoreRefusedReplies({
+    conversationId: conversation.id,
+    form,
+    isEmpty: draft === '',
+  });
   const roomLeftId = useId();
   const endsAt = conversation.window.ends_at;
   const closed =
@@ -413,9 +462,10 @@ export function Composer({ conversation }: { conversation: Conversation }) {
       // when the member opened another chat meanwhile.
       resetFormInPlace(form, { text: '' });
       const vars: SendReplyVars = { text, pendingId: `pending_${crypto.randomUUID()}` };
+      const order = nextSendOrder();
       void send
         .mutateAsync(vars)
-        .catch(() => keepRefusedReply({ conversationId: conversation.id, text }));
+        .catch(() => keepRefusedReply({ conversationId: conversation.id, text, order }));
     },
     (errors) => {
       const overLimit = errors.text?.message === INBOX_KEYS.composer.tooLong;
