@@ -22,6 +22,24 @@ function isAtBottom(element: HTMLElement): boolean {
   );
 }
 
+/** A line of the log in view, and how far below the pane's top it stands. */
+interface LineInView {
+  line: Element;
+  offset: number;
+}
+
+/** The lines the member sees now, top one first. */
+function linesInView(element: HTMLElement): LineInView[] {
+  const { top } = element.getBoundingClientRect();
+  const inView: LineInView[] = [];
+  for (const line of element.querySelectorAll('li')) {
+    const box = line.getBoundingClientRect();
+    if (box.top - top >= element.clientHeight) break;
+    if (box.bottom > top) inView.push({ line, offset: box.top - top });
+  }
+  return inView;
+}
+
 /** The messages that arrived since the member scrolled up; their own replies are not news. */
 function countNew({
   messages,
@@ -35,7 +53,7 @@ function countNew({
   return messages.filter(
     (message) =>
       !left.ids.has(message.id) &&
-      Date.parse(message.sent_at) >= Date.parse(left.oldestAt) &&
+      Date.parse(message.sent_at) > Date.parse(left.oldestAt) &&
       !isPendingReplyId(message.id) &&
       !(message.sent_by && message.sent_by.member_id === myMembershipId),
   ).length;
@@ -44,8 +62,10 @@ function countNew({
 /**
  * Where the member reads in a chat's log (Round 3 bug 11). The log follows the newest message
  * while it is at the bottom — when the chat opens, after the member's own reply, and as pictures
- * load or the pane changes size. Once the member scrolls up it stays put: a new message is
- * counted instead (`newCount`), and an older page opens above what is being read.
+ * load or the pane changes size. Once the member scrolls up, the line they read stays where it is,
+ * whatever comes, goes or grows above it (an older page, the oldest message falling off a page read
+ * again, a picture): a new message is counted instead (`newCount`). The log does this itself, with the
+ * browser's own scroll anchoring off: Safari has none.
  *
  * @returns The refs of the scroller and of its content, the scroll handler, how many messages
  * arrived out of sight, and `toNewest`, which goes back to the bottom.
@@ -73,15 +93,30 @@ export function useLogPlace({
   const isAway = place !== null;
   const oldest = messages[0];
   const newestId = messages.at(-1)?.id;
-  // The last position and height seen, to tell a scroll up from content that grew.
-  const seen = useRef({ top: 0, height: 0, oldestId: '', newestId: '' });
+  // The last position seen, to tell a scroll up from content that grew, and the lines in view then.
+  const seen = useRef({ top: 0, newestId: '', lines: [] as LineInView[] });
+  // Another chat opens at its newest message, also one the member had scrolled up in before.
+  if (left !== null && place === null) setLeft(null);
 
   const pin = useCallback(() => {
     const element = scroller.current;
     if (!element) return;
     element.scrollTop = element.scrollHeight;
     seen.current.top = element.scrollTop;
-    seen.current.height = element.scrollHeight;
+  }, []);
+
+  /** Puts the first line still there of those last in view back where it stood. */
+  const keepPlace = useCallback(() => {
+    const element = scroller.current;
+    if (!element) return;
+    const kept = seen.current.lines.find(({ line }) => element.contains(line));
+    if (kept) {
+      const offset =
+        kept.line.getBoundingClientRect().top - element.getBoundingClientRect().top;
+      element.scrollTop += offset - kept.offset;
+    }
+    seen.current.top = element.scrollTop;
+    seen.current.lines = linesInView(element);
   }, []);
 
   const toNewest = useCallback(() => {
@@ -98,6 +133,7 @@ export function useLogPlace({
       setLeft(null);
       return;
     }
+    seen.current.lines = linesInView(element);
     if (isAway || !scrolledUp || !oldest) return;
     setLeft({
       conversationId,
@@ -108,36 +144,23 @@ export function useLogPlace({
 
   useLayoutEffect(() => {
     const element = scroller.current;
-    if (!element || newestId === undefined || oldest === undefined) return;
-    const before = { ...seen.current };
-    seen.current.oldestId = oldest.id;
+    if (!element || newestId === undefined) return;
+    const repliedNow = newestId !== seen.current.newestId && isPendingReplyId(newestId);
     seen.current.newestId = newestId;
-    const repliedNow = newestId !== before.newestId && isPendingReplyId(newestId);
-    if (!isAway || repliedNow) {
-      pin();
-      return;
-    }
-    const hasOlderPage =
-      oldest.id !== before.oldestId &&
-      messages.some((message) => message.id === before.oldestId);
-    // The page above pushes what is being read down by its own height.
-    if (hasOlderPage) {
-      element.scrollTop = before.top + element.scrollHeight - before.height;
-      seen.current.top = element.scrollTop;
-    }
-    seen.current.height = element.scrollHeight;
-  }, [isAway, messages, newestId, oldest, pin]);
+    if (!isAway || repliedNow) pin();
+    else keepPlace();
+  }, [isAway, keepPlace, messages, newestId, pin]);
 
   useLayoutEffect(() => {
     if (typeof ResizeObserver === 'undefined') return;
     const observer = new ResizeObserver(() => {
-      if (isAway) seen.current.height = scroller.current?.scrollHeight ?? 0;
+      if (isAway) keepPlace();
       else pin();
     });
     if (scroller.current) observer.observe(scroller.current);
     if (contentBox.current) observer.observe(contentBox.current);
     return () => observer.disconnect();
-  }, [isAway, pin]);
+  }, [isAway, keepPlace, pin]);
 
   return {
     scroller,

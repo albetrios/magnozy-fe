@@ -46,7 +46,8 @@ export function putBack({
   restored: string;
   texts: readonly string[];
 }): { draft: string; restored: string } {
-  const kept = draft.startsWith(restored) ? restored : '';
+  const isStillThere = draft === restored || draft.startsWith(`${restored}\n`);
+  const kept = isStillThere ? restored : '';
   const typed = draft.slice(kept.length).replace(/^\n/, '');
   const back = [kept, ...texts].filter(Boolean).join('\n');
   return { draft: typed ? `${back}\n${typed}` : back, restored: back };

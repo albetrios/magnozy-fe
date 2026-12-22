@@ -1,21 +1,21 @@
-import { describe, expect, it } from 'vitest';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
 
-import { guardUnsentReply, sendInTurn } from './reply-line.ts';
+import { useOrganizationStore } from '@/shared/store/useOrganizationStore/index.ts';
 
-/** Whether closing the tab would ask first. */
-function asksBeforeLeaving(): boolean {
-  const event = new Event('beforeunload', { cancelable: true });
-  window.dispatchEvent(event);
-  return event.defaultPrevented;
-}
+import { sendInTurn } from './reply-line.ts';
 
 describe('sendInTurn (Round 3 bug 12)', () => {
+  beforeEach(() => {
+    useOrganizationStore.setState({ organizationId: 'org_1' });
+  });
+
   it('sends one chat in order, also after a failure, and never holds another chat', async () => {
     const first = Promise.withResolvers<void>();
     const sent: string[] = [];
     const go = (conversationId: string, name: string, wait?: Promise<void>) =>
       sendInTurn({
         conversationId,
+        organizationId: 'org_1',
         send: async () => {
           sent.push(name);
           await wait;
@@ -31,20 +31,21 @@ describe('sendInTurn (Round 3 bug 12)', () => {
     await Promise.all([second, third]);
     expect(sent).toEqual(['first', 'other chat', 'second', 'third']);
   });
-});
 
-describe('guardUnsentReply', () => {
-  it('asks before the tab closes until every reply is answered', async () => {
-    const one = Promise.withResolvers<void>();
-    const two = Promise.withResolvers<void>();
-    expect(asksBeforeLeaving()).toBe(false);
-    guardUnsentReply(one.promise);
-    guardUnsentReply(two.promise);
-    one.resolve();
-    await one.promise;
-    expect(asksBeforeLeaving()).toBe(true);
-    two.reject(new Error('refused'));
-    await two.promise.catch(() => undefined);
-    expect(asksBeforeLeaving()).toBe(false);
+  it('refuses a reply whose turn comes after the member moved to another workspace', async () => {
+    const first = Promise.withResolvers<void>();
+    const line = { conversationId: 'igc_one', organizationId: 'org_1' };
+    const sendFirst = vi.fn(() => first.promise);
+    const sending = sendInTurn({ ...line, send: sendFirst });
+    await vi.waitFor(() => expect(sendFirst).toHaveBeenCalled());
+    const send = vi.fn();
+    const waiting = expect(sendInTurn({ ...line, send })).rejects.toMatchObject({
+      code: 'WORKSPACE_SWITCHED',
+    });
+    useOrganizationStore.setState({ organizationId: 'org_2' });
+    first.resolve();
+    await sending;
+    await waiting;
+    expect(send).not.toHaveBeenCalled();
   });
 });

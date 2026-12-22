@@ -28,6 +28,9 @@ const SEARCH_MIN_CHARACTERS = 2;
 /** One list page size: the shared 20 every list loads (fix-design-ditto row 9). */
 const PAGE_SIZE = LIST_PAGE_SIZE;
 
+/** Long enough for the largest file on a slow phone (25 MB at 1.1 Mbit/s). */
+const ATTACHMENT_UPLOAD_TIMEOUT_MS = 180_000;
+
 /** The list query for a filter (inbox.md: All / Unassigned / Mine / Unread). */
 function filterQuery(filter: InboxFilter): string {
   switch (filter) {
@@ -220,6 +223,8 @@ export async function sendAttachment(input: {
     file: input.file,
     purpose: 'message-media',
     organizationId: input.organizationId,
+    // The chat's next replies wait for this one: an upload that hangs must end.
+    signal: AbortSignal.timeout(ATTACHMENT_UPLOAD_TIMEOUT_MS),
   });
   const res = await apiClient.post<unknown>(
     `${CONVERSATIONS_API}/${input.conversationId}/messages`,

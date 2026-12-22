@@ -1,4 +1,5 @@
 import { zodResolver } from '@hookform/resolvers/zod';
+import { useQueryClient } from '@tanstack/react-query';
 import { type ChangeEvent, type KeyboardEvent, useEffect, useId, useRef } from 'react';
 import { useForm, useWatch } from 'react-hook-form';
 import { useTranslation } from 'react-i18next';
@@ -44,6 +45,7 @@ import {
 import { notify } from '@/shared/notify/index.ts';
 import { useOrganizationId } from '@/shared/store/useOrganizationStore/index.ts';
 import { useMyOrganizationSummaries } from '@/shared/tenancy/my-organization-summaries.ts';
+import { guardUnsentWork } from '@/shared/tenancy/unsent-work.ts';
 
 import {
   COMPOSER_MAX_HEIGHT_CLASS,
@@ -63,7 +65,7 @@ import {
   type ReplyForm,
   replyFormSchema,
 } from '../../../shared/inbox-contracts.ts';
-import { guardUnsentReply } from '../../../shared/reply-line.ts';
+import { inboxQueryKeys } from '../../../shared/inbox-query-keys.ts';
 import { isBlankText } from '../../../shared/reply-text.ts';
 import {
   keepRefusedReply,
@@ -217,7 +219,7 @@ function AttachMenu({
       );
       return;
     }
-    guardUnsentReply(send.mutateAsync({ file, pendingId: newPendingReplyId() }));
+    guardUnsentWork(send.mutateAsync({ file, pendingId: newPendingReplyId() }));
   };
   return (
     <>
@@ -390,6 +392,22 @@ export function Composer({ conversation }: { conversation: Conversation }) {
     restore();
     return subscribeRefusedReplies(restore);
   }, [conversation.id, form]);
+  // A role that lost a permission drops what was read under it, this chat too, and the box closes
+  // while the chat is read again: what was typed comes back with it. A chat the member left
+  // themselves is still in the cache, and keeps no draft (D21).
+  const queryClient = useQueryClient();
+  useEffect(
+    () => () => {
+      const text = form.getValues('text');
+      const chatKey = inboxQueryKeys.conversation(organizationId, conversation.id);
+      const chat = queryClient.getQueryState(chatKey);
+      const wasDropped = chat !== undefined && chat.data === undefined;
+      if (wasDropped && !isBlankText(text)) {
+        keepRefusedReply({ conversationId: conversation.id, text });
+      }
+    },
+    [conversation.id, form, organizationId, queryClient],
+  );
   const roomLeftId = useId();
   const endsAt = conversation.window.ends_at;
   const closed =
@@ -419,7 +437,7 @@ export function Composer({ conversation }: { conversation: Conversation }) {
       // when the member opened another chat meanwhile.
       resetFormInPlace(form, { text: '' });
       const sending = send.mutateAsync({ text, pendingId: newPendingReplyId() });
-      guardUnsentReply(sending);
+      guardUnsentWork(sending);
       sending.catch(() => keepRefusedReply({ conversationId: conversation.id, text }));
     },
     (errors) => {

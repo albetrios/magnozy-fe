@@ -74,5 +74,5 @@ Every new string is an i18n key in all 11 locales, each plural form the locale u
 | 4   | Bug 12 — replies go one after the other           | behaviour | 3; be R1   | fe-resilient-interactions                | BRIEF AC 5                  | Claude   | done   |
 | 5   | Bug 34 — a turned-off key looks turned off        | behaviour | be R2      | fe-http-forms-errors + fe-i18n-constants | BRIEF AC 6                  | Claude   | done   |
 | 6   | Bug 35 — a new role shows without a reload        | behaviour | 5          | fe-routing-tenancy                       | BRIEF AC 7                  | Claude   | done   |
-| 7   | Review agents; fix every critical / major / minor | verify    | 1–6        | fe-kickoff-iteration + code-review       | no open finding             | Claude   | todo   |
+| 7   | Review agents; fix every critical / major / minor | verify    | 1–6        | fe-kickoff-iteration + code-review       | no open finding             | Claude   | done   |
 | 8   | Acceptance, test report, gates, close (frozen)    | gate      | 7          | fe-kickoff-iteration › Close             | BRIEF AC 1–7; `pnpm health` | Claude   | todo   |

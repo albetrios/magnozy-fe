@@ -311,6 +311,7 @@ export function useSendReply(conversation: Conversation) {
     mutationFn: (vars: SendReplyVars, { idempotencyKey }) =>
       sendInTurn({
         conversationId: conversation.id,
+        organizationId,
         send: async () => {
           const message =
             'file' in vars
@@ -331,17 +332,28 @@ export function useSendReply(conversation: Conversation) {
   });
 }
 
-/** Send a failed reply again, on the same message, at its turn in the chat's line. */
+/**
+ * Send a failed reply again, on the same message, at its turn in the chat's line. `retryingIds` are
+ * the replies on their way again, also after the member left the chat and came back.
+ */
 export function useRetryReply(conversationId: string) {
   const organizationId = useOrganizationId();
-  return useAppMutation({
+  const mutationKey = inboxQueryKeys.retries(organizationId, conversationId);
+  const retry = useAppMutation({
+    mutationKey,
     mutationFn: (messageId: string, action) =>
       sendInTurn({
         conversationId,
+        organizationId,
         send: () => api.retryReply(conversationId, messageId, action.idempotencyKey),
       }),
     invalidateKeys: [inboxQueryKeys.messages(organizationId, conversationId)],
   });
+  const retryingIds = useMutationState({
+    filters: { mutationKey, status: 'pending' },
+    select: ({ state }) => state.variables as string,
+  });
+  return { retry, retryingIds };
 }
 
 /** Heart one of her messages, or take the heart back (nothing is stored server-side). */

@@ -32,6 +32,12 @@ describe('refused replies (#59, Round 3 bug 12)', () => {
     { name: 'after the one before', draft: 'A', restored: 'A', after: 'A\nB' },
     { name: 'ahead of a new draft', draft: 'typing', restored: '', after: 'B\ntyping' },
     { name: 'between both', draft: 'A\ntyping', restored: 'A', after: 'A\nB\ntyping' },
+    {
+      name: 'a new draft that begins alike',
+      draft: 'High',
+      restored: 'Hi',
+      after: 'B\nHigh',
+    },
     { name: 'a restored text edited since', draft: 'Z', restored: 'A', after: 'B\nZ' },
   ])('puts a text back: $name', ({ draft, restored, after }) => {
     expect(putBack({ draft, restored, texts: ['B'] }).draft).toBe(after);

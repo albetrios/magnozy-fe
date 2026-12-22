@@ -190,10 +190,22 @@ describe('startOrganizationAccessFollow', () => {
       setSwitchInFlight(null);
     });
 
-    it('follows any fresh me/context: the store, the old cache, the guards', async () => {
+    it('follows permissions gained: the store, the guards, and what is shown stays while read again', async () => {
       queryClient.setQueryData(meContextQueryKey, contextWith(PROMOTED));
       await vi.waitFor(() => expect(revalidate).toHaveBeenCalledOnce());
       expect(permissions()).toEqual([...PROMOTED].sort());
+      expect(queryClient.getQueryData(CONTACTS)).toEqual([
+        'a contact of the organization',
+      ]);
+      expect(queryClient.getQueryState(CONTACTS)?.isInvalidated).toBe(true);
+      expect(queryClient.getQueryState(OTHER_CONTACTS)?.isInvalidated).toBe(false);
+    });
+
+    it('follows a permission lost: what was read under it goes at once', async () => {
+      const demoted = ['contact:read', 'api-key:manage'];
+      queryClient.setQueryData(meContextQueryKey, contextWith(demoted));
+      await vi.waitFor(() => expect(revalidate).toHaveBeenCalledOnce());
+      expect(permissions()).toEqual([...demoted].sort());
       expect(queryClient.getQueryData(CONTACTS)).toBeUndefined();
       expect(queryClient.getQueryData(OTHER_CONTACTS)).toBeDefined();
     });
@@ -250,6 +262,25 @@ describe('startOrganizationAccessFollow', () => {
       await vi.waitFor(() => expect(revalidate).toHaveBeenCalledOnce());
       expect(permissions()).toEqual([...PROMOTED].sort());
     });
+  });
+
+  it('drops a recheck a workspace switch overtook: the answer is about the workspace left', async () => {
+    fetchOrganizationsMock.mockResolvedValue(BOTH_ORGANIZATIONS);
+    const read = Promise.withResolvers<MeContext>();
+    fetchMeContextMock.mockReturnValue(read.promise);
+    refusedRead('missing_permission');
+    await vi.waitFor(() => expect(fetchMeContextMock).toHaveBeenCalledOnce());
+    const moved = {
+      ...contextWith(['contact:read']),
+      activeOrganization: summary(OTHER_ORGANIZATION, 'other'),
+    };
+    queryClient.setQueryData(meContextQueryKey, moved);
+    deriveOrgContext(moved);
+    read.resolve(contextWith([]));
+    await new Promise((resolve) => setTimeout(resolve, 20));
+    expect(queryClient.getQueryData(meContextQueryKey)).toEqual(moved);
+    expect(useOrganizationStore.getState().organizationId).toBe(OTHER_ORGANIZATION);
+    expect(revalidate).not.toHaveBeenCalled();
   });
 
   it('ignores a 403 that is not about the access (an MFA policy, a read-only plan)', async () => {

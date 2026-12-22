@@ -11,7 +11,10 @@ import {
   myOrganizationsQueryKey,
 } from './my-organization-summaries.ts';
 import { deriveOrgContext, getActiveOrganizationId } from './organization-context.ts';
-import { removeOrganizationQueries } from './organization-queries.ts';
+import {
+  invalidateOrganizationQueries,
+  removeOrganizationQueries,
+} from './organization-queries.ts';
 import { hydrateSessionContext } from './session-context.ts';
 import { switchInFlightTo } from './switch.ts';
 
@@ -60,8 +63,15 @@ async function followContext(
   if (context.activeOrganization?.id !== organizationId) return;
   const fresh = asText(toOrganizationPermissions(context.myPermissions));
   if (fresh === heldPermissions()) return;
+  const held = new Set(toOrganizationPermissions(context.myPermissions));
+  const lostSome = useOrganizationStore
+    .getState()
+    .permissions.some((permission) => !held.has(permission));
   deriveOrgContext(context);
-  removeOrganizationQueries(organizationId);
+  // What a lost permission read goes at once. With permissions only gained, everything on screen
+  // may stay and is read again behind it — nothing the member is typing closes.
+  if (lostSome) removeOrganizationQueries(organizationId);
+  else invalidateOrganizationQueries(organizationId);
   await revalidate();
 }
 
@@ -91,7 +101,10 @@ async function recheckAccess(
   const before = heldPermissions();
   const [context, memberships] = await Promise.all([
     // Seeds me/context and the store — the permissions every gated control reads.
-    hydrateSessionContext().catch((error: unknown) => {
+    // Dropped when a switch moved the tab on meanwhile: its answer is about the workspace left.
+    hydrateSessionContext(
+      () => getActiveOrganizationId() === organizationId && switchInFlightTo() === null,
+    ).catch((error: unknown) => {
       // magnozy-be refuses me/context for an organization the caller no longer belongs to.
       if (isClientRefusal(error)) return null;
       throw error;

@@ -1,3 +1,4 @@
+import { useQuery } from '@tanstack/react-query';
 import { act, fireEvent, screen, waitFor } from '@testing-library/react';
 import { useState } from 'react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
@@ -5,6 +6,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import { renderWithProviders } from '@/tests/utils/renderWithProviders.tsx';
 
 import { conversationFixture, messageFixture } from '../../../shared/inbox.fixtures.ts';
+import { inboxQueryKeys } from '../../../shared/inbox-query-keys.ts';
 import { Composer } from './Composer.tsx';
 import { AD_REPLY_WINDOW_MS, STANDARD_REPLY_WINDOW_MS } from './reply-window.ts';
 
@@ -426,5 +428,28 @@ describe('Composer', () => {
       'That file is too big — the limit for it is 8 MB.',
     );
     expect(sendAttachment).not.toHaveBeenCalled();
+  });
+
+  it('brings what was typed back when the chat is read again under a changed role', async () => {
+    can.value = true;
+    const conversation = openConversation();
+    const Chat = () => {
+      const chat = useQuery({
+        queryKey: inboxQueryKeys.conversation(null, conversation.id),
+        queryFn: async () => {
+          await new Promise((resolve) => setTimeout(resolve, 20));
+          return conversation;
+        },
+      });
+      return chat.data ? <Composer conversation={chat.data} /> : null;
+    };
+    const { queryClient } = renderWithProviders(<Chat />);
+    const field = await screen.findByTestId('inbox-composer');
+    fireEvent.change(field, { target: { value: 'Half a thou' } });
+    await act(async () => {
+      await queryClient.resetQueries();
+    });
+    await waitFor(() => expect(screen.getByTestId('inbox-composer')).not.toBe(field));
+    expect(screen.getByTestId('inbox-composer')).toHaveValue('Half a thou');
   });
 });

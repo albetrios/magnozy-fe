@@ -9,6 +9,7 @@ import { useCan } from '@/shared/hooks/useCan/index.ts';
 import { useLocaleFormat } from '@/shared/hooks/useLocaleFormat/index.ts';
 import { useMyMembershipId } from '@/shared/hooks/useMyMembership/index.ts';
 import { ArrowDown, Lock } from '@/shared/icons/index.ts';
+import { guardUnsentWork } from '@/shared/tenancy/unsent-work.ts';
 
 import { INBOX_KEYS, INBOX_NS, INBOX_TEST_IDS } from '../../../inbox.constants.ts';
 import {
@@ -84,7 +85,7 @@ export function MessageLog({
   const { t } = useTranslation(INBOX_NS);
   const { formatNumber, formatDate } = useLocaleFormat();
   const list = useMessages(conversationId);
-  const retry = useRetryReply(conversationId);
+  const { retry, retryingIds } = useRetryReply(conversationId);
   const react = useReactToMessage(conversationId);
   const canWrite = useCan({ permission: 'contact:update' });
   // magnozy-be stores no reaction: the hearts given here live for the session.
@@ -184,8 +185,12 @@ export function MessageLog({
                     !startsTimeBlock(message, next) &&
                     sameRun(message, next)
                   }
-                  onRetry={canWrite ? (failed) => retry.mutate(failed.id) : undefined}
-                  retrying={retry.isPending && retry.variables === message.id}
+                  onRetry={
+                    canWrite
+                      ? (failed) => guardUnsentWork(retry.mutateAsync(failed.id))
+                      : undefined
+                  }
+                  retrying={retryingIds.includes(message.id)}
                   loved={loved.has(message.id)}
                   onReact={canWrite ? toggleLove : undefined}
                 />
@@ -230,7 +235,7 @@ export function MessageLog({
         data-testid={INBOX_TEST_IDS.log}
         data-slot="message-log"
         onScroll={onScroll}
-        className="bg-card min-h-0 flex-1 overflow-y-auto overscroll-contain p-4 outline-none"
+        className="bg-card min-h-0 flex-1 overflow-y-auto overscroll-contain p-4 outline-none [overflow-anchor:none]"
       >
         <div ref={contentBox} className="flex min-h-full flex-col">
           {content()}

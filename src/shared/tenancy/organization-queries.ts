@@ -45,3 +45,10 @@ export function removeOrganizationQueries(organizationId: string): void {
     predicate: (query) => isOrganizationQuery(query, organizationId),
   });
 }
+
+/** Read everything cached for one organization again, keeping what is shown until the answers come. */
+export function invalidateOrganizationQueries(organizationId: string): void {
+  void queryClient.invalidateQueries({
+    predicate: (query) => isOrganizationQuery(query, organizationId),
+  });
+}

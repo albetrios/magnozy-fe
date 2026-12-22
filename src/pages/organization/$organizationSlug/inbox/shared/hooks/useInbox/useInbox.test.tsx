@@ -268,7 +268,7 @@ describe('useInbox', () => {
         () => ({
           list: useMessages(conversation.id),
           reply: useSendReply(conversation),
-          retry: useRetryReply(conversation.id),
+          ...useRetryReply(conversation.id),
         }),
         {
           wrapper: ({ children }: { children: ReactNode }) => (
@@ -344,6 +344,8 @@ describe('useInbox', () => {
       });
       send('This one', 'pending_text');
       act(() => result.current.retry.mutate('igcm_failed'));
+      // Waiting in line already shows as on its way.
+      await waitFor(() => expect(result.current.retryingIds).toEqual(['igcm_failed']));
       await waitFor(() => expect(sendAttachment).toHaveBeenCalledTimes(1));
       expect(result.current.list.rows[1]).toMatchObject({
         id: 'pending_photo',

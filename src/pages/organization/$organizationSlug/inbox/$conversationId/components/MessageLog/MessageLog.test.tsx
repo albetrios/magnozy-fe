@@ -1,4 +1,5 @@
 import { act, fireEvent, screen, waitFor } from '@testing-library/react';
+import { useState } from 'react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { useOrganizationStore } from '@/shared/store/useOrganizationStore/index.ts';
@@ -100,6 +101,17 @@ describe('MessageLog keeps the place (Round 3 bug 11)', () => {
       return this.querySelectorAll('[data-slot="chat-bubble"]').length * MESSAGE_HEIGHT;
     });
     vi.spyOn(Element.prototype, 'clientHeight', 'get').mockReturnValue(PANE_HEIGHT);
+    // Each message stands under the ones before it, moved up by the scroll.
+    vi.spyOn(Element.prototype, 'getBoundingClientRect').mockImplementation(function (
+      this: Element,
+    ) {
+      const bubbles = [...document.querySelectorAll('[data-slot="chat-bubble"]')];
+      const at = bubbles.findIndex((bubble) => this.contains(bubble));
+      const scrolled = this.closest('[role="log"]')?.scrollTop ?? 0;
+      const isLine = this.tagName === 'LI' && at !== -1;
+      const top = isLine ? at * MESSAGE_HEIGHT - scrolled : 0;
+      return DOMRect.fromRect({ y: top, height: isLine ? MESSAGE_HEIGHT : 0 });
+    });
   });
   afterEach(() => {
     vi.restoreAllMocks();
@@ -180,6 +192,45 @@ describe('MessageLog keeps the place (Round 3 bug 11)', () => {
     await show([pending, ...opened]);
     expect(log.scrollTop).toBe(1100);
     expect(screen.queryByTestId('inbox-new-messages')).not.toBeInTheDocument();
+  });
+
+  it('keeps the line being read when the oldest message falls off the pages read again', async () => {
+    const { log, show, scrollTo } = await openLog();
+    scrollTo(250);
+    await show([row(20), ...opened.slice(0, -1)]);
+    // One message fewer above: the same line, 100 pixels further up the log.
+    expect(log.scrollTop).toBe(150);
+    expect(screen.getByTestId('inbox-new-messages')).toHaveTextContent('1 new message');
+  });
+
+  it('opens another chat, and the first one again, at the newest message', async () => {
+    const Switchable = () => {
+      const [id, setId] = useState('igc_1');
+      return (
+        <>
+          <button type="button" onClick={() => setId(id === 'igc_1' ? 'igc_2' : 'igc_1')}>
+            other
+          </button>
+          <MessageLog conversationId={id} handle="@sunny" />
+        </>
+      );
+    };
+    const few = await listMessages('igc_2');
+    vi.mocked(listMessages).mockImplementation(async (id) =>
+      id === 'igc_1' ? { rows: opened, next: null, hasMore: false } : few,
+    );
+    renderWithProviders(<Switchable />);
+    await screen.findByText('Message 19');
+    const log = screen.getByTestId('inbox-log');
+    log.scrollTop = 0;
+    fireEvent.scroll(log);
+    fireEvent.click(screen.getByText('other'));
+    await screen.findByText('First');
+    log.scrollTop = 0;
+    fireEvent.click(screen.getByText('other'));
+    await screen.findByText('Message 19');
+    expect(log.scrollTop).toBe(1000);
+    vi.mocked(listMessages).mockResolvedValue(few);
   });
 
   it('keeps the place when older messages load above', async () => {

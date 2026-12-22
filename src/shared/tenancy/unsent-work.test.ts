@@ -1,0 +1,63 @@
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+
+const token = vi.hoisted(() => ({ value: null as string | null }));
+vi.mock('@/shared/auth/token.ts', () => ({ getAccessToken: () => token.value }));
+
+import { guardUnsentWork, settleUnsentWork } from './unsent-work.ts';
+
+/** Whether closing the tab would ask first. */
+function asksBeforeLeaving(): boolean {
+  const event = new Event('beforeunload', { cancelable: true });
+  window.dispatchEvent(event);
+  return event.defaultPrevented;
+}
+
+describe('unsent work (Round 3 bug 12)', () => {
+  beforeEach(() => {
+    token.value = 'a-token';
+  });
+  afterEach(() => {
+    vi.useRealTimers();
+  });
+
+  it('asks before the tab closes until every reply is answered', async () => {
+    const one = Promise.withResolvers<void>();
+    const two = Promise.withResolvers<void>();
+    expect(asksBeforeLeaving()).toBe(false);
+    guardUnsentWork(one.promise);
+    guardUnsentWork(two.promise);
+    one.resolve();
+    await one.promise;
+    expect(asksBeforeLeaving()).toBe(true);
+    two.reject(new Error('refused'));
+    await two.promise.catch(() => undefined);
+    expect(asksBeforeLeaving()).toBe(false);
+  });
+
+  it('never holds a signed-out screen open', async () => {
+    const reply = Promise.withResolvers<void>();
+    guardUnsentWork(reply.promise);
+    token.value = null;
+    expect(asksBeforeLeaving()).toBe(false);
+    reply.resolve();
+    await reply.promise;
+  });
+
+  it('waits for what is unsent, but no longer than asked', async () => {
+    vi.useFakeTimers();
+    await settleUnsentWork(1000);
+    const reply = Promise.withResolvers<void>();
+    guardUnsentWork(reply.promise);
+    const done = vi.fn();
+    void settleUnsentWork(1000).then(done);
+    await vi.advanceTimersByTimeAsync(900);
+    expect(done).not.toHaveBeenCalled();
+    await vi.advanceTimersByTimeAsync(200);
+    expect(done).toHaveBeenCalledOnce();
+    reply.resolve();
+    const settled = vi.fn();
+    void settleUnsentWork(1000).then(settled);
+    await vi.advanceTimersByTimeAsync(0);
+    expect(settled).toHaveBeenCalledOnce();
+  });
+});
