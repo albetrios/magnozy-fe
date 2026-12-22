@@ -170,4 +170,34 @@ describe('BuilderSheet', () => {
       target_instagram_media_id: null,
     });
   });
+
+  it('blocks Save on a pasted post link and takes Go live to the box (#20)', async () => {
+    renderWithProviders(
+      <BuilderSheet
+        detail={null}
+        initialValues={testValues('comment', {
+          name: 'Guide',
+          keywords: ['guide'],
+          targetScope: 'specific',
+        })}
+        channelAccountId="cha_1"
+        isCopy={false}
+        canWrite
+        onClose={vi.fn()}
+        onSaved={vi.fn()}
+        onDiscardCopy={vi.fn()}
+      />,
+    );
+    const box = await screen.findByTestId('builder-post-id');
+    fireEvent.change(box, { target: { value: 'https://www.instagram.com/p/C1abc/' } });
+    expect(screen.getByTestId('builder-hint')).toHaveTextContent(
+      'A post ID is only numbers.',
+    );
+    expect(screen.getByTestId('builder-save')).toBeDisabled();
+    fireEvent.click(screen.getByTestId('builder-golive'));
+    await waitFor(() => expect(box).toHaveFocus());
+    expect(screen.queryByTestId('builder-golive-confirm')).not.toBeInTheDocument();
+    fireEvent.change(box, { target: { value: ' 17890001 ' } });
+    expect(screen.getByTestId('builder-save')).toBeEnabled();
+  });
 });

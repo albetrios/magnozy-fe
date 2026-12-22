@@ -13,7 +13,8 @@ over the list (full screen below 768px) with the header, the jump rail of the tr
 - `edit.mapping.ts` — wire ⇄ form values; `toWriteBody` keeps saved parts the builder does not edit
   and sends only the target its scope uses: a post for "One post" (for "Next post" only the one
   already found), a story for one story, dates for a date range. The rest stays in the form (#17).
-- `edit.validation.ts` — go-live problems (incl. the 4 date-window rules) and the https link rule (D36).
+- `edit.validation.ts` — go-live problems (incl. the 4 date-window rules), the https link rule (D36) and
+  the post / story ID rule: 1–64 digits (#20). `blocksSave` names the problems that switch Save off too.
 - `edit.rail.ts` — `railSteps(trigger)`, the per-trigger step list (D38).
 - `edit.api.ts` — get / create (first Save) / update (`expected_updated_at`); the parts the
   account's plan leaves off (`listPlanLockedFeatures`, the channel account's capabilities read).
@@ -35,6 +36,8 @@ over the list (full screen below 768px) with the header, the jump rail of the tr
   `reply_like_person` answered `plan_lacks_feature`, lane eleven #39): each shows the "Creator" pill
   (`components/CreatorPill/`) and the upgrade note, and its switch can be turned off but not on.
   Nothing is locked while the read loads or after it failed; go-live still refuses in words.
+- `components/MediaIdField/` — the box a post's or story's ID is pasted into: spaces are dropped, and
+  anything but a number ID says so under the box, in the footer, and is not saved (#20).
 - `components/RefCodeSection/` — the name of a link / QR code start and, once that name is saved,
   the finished link magnozy-be answers (`link_url`) with Copy and its QR code (bug 40).
 - `components/TriggerSection/change-start.model.ts` — what "Change" keeps: the target, its dates, the

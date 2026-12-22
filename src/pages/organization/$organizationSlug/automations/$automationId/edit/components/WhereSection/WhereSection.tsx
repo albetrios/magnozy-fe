@@ -1,14 +1,14 @@
-import { useFormContext } from 'react-hook-form';
 import { useTranslation } from 'react-i18next';
 
 import { DateTimePicker } from '@/shared/components/Picker/index.ts';
-import { Input } from '@/shared/components/ui/input.tsx';
 import { ArrowRight, Clock, Menu, Target } from '@/shared/icons/index.ts';
 
 import { BUILDER_KEYS as KEYS, BUILDER_NS } from '../../edit.constants.ts';
-import type { BuilderValues, TargetScope } from '../../edit.contracts.ts';
+import type { TargetScope } from '../../edit.contracts.ts';
+import { mediaIdOf } from '../../edit.validation.ts';
 import { useBuilderField } from '../../hooks/useBuilderField/index.ts';
 import { Field } from '../Field/index.ts';
+import { MediaIdField } from '../MediaIdField/index.ts';
 import { PostPicker } from '../PostPicker/index.ts';
 import { type ScopeTile, ScopeTiles } from '../ScopeTiles/index.ts';
 import { type SectionHover, SectionShell } from '../SectionShell/index.ts';
@@ -32,9 +32,9 @@ export interface WhereSectionProps {
  */
 export function WhereSection({ onHover }: WhereSectionProps) {
   const { t } = useTranslation(BUILDER_NS);
-  const { register } = useFormContext<BuilderValues>();
   const [scope, setScope] = useBuilderField('targetScope');
-  const [mediaId, setMediaId] = useBuilderField('targetMediaId');
+  const [typedId, setMediaId] = useBuilderField('targetMediaId');
+  const mediaId = mediaIdOf(typedId);
   const [startsAt, setStartsAt] = useBuilderField('targetStartsAt');
   const [endsAt, setEndsAt] = useBuilderField('targetEndsAt');
   const tiles: ScopeTile<TargetScope>[] = [
@@ -75,16 +75,12 @@ export function WhereSection({ onHover }: WhereSectionProps) {
       />
       {scope === 'specific' ? <PostPicker value={mediaId} onChange={setMediaId} /> : null}
       {scope === 'specific' ? (
-        <Field label={t(KEYS.where.postId)} help={t(KEYS.where.postIdHelp)}>
-          {(id) => (
-            <Input
-              id={id}
-              {...register('targetMediaId')}
-              inputMode="numeric"
-              data-testid="builder-post-id"
-            />
-          )}
-        </Field>
+        <MediaIdField
+          name="targetMediaId"
+          label={t(KEYS.where.postId)}
+          help={t(KEYS.where.postIdHelp)}
+          testId="builder-post-id"
+        />
       ) : null}
       {scope === 'between' ? (
         <div className="grid gap-3">

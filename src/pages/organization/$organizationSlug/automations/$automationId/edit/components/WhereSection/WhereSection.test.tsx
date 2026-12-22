@@ -28,4 +28,27 @@ describe('WhereSection', () => {
     expect(screen.getByTestId('builder-target-ends-date')).toBeInTheDocument();
     expect(screen.getByTestId('builder-target-starts-time')).toBeDisabled();
   });
+
+  it('says under the box what a pasted link is not, and takes an ID with spaces (#20)', async () => {
+    renderWithProviders(
+      <BuilderTestForm>
+        <WhereSection />
+      </BuilderTestForm>,
+    );
+    fireEvent.click(await screen.findByTestId('builder-scope-specific'));
+    const box = await screen.findByTestId('builder-post-id');
+    expect(box).not.toBeInvalid();
+    fireEvent.change(box, { target: { value: 'https://www.instagram.com/p/C1abc/' } });
+    const error = await screen.findByTestId('builder-post-id-error');
+    expect(error).toHaveTextContent(
+      'A post ID is only numbers. Paste the ID, not the link.',
+    );
+    expect(box).toBeInvalid();
+    expect(box).toHaveAccessibleDescription(error.textContent ?? '');
+    // The link is no post: nothing shows as picked.
+    expect(screen.queryByTestId('builder-post-picked')).not.toBeInTheDocument();
+    fireEvent.change(box, { target: { value: ' 17890001 ' } });
+    expect(screen.queryByTestId('builder-post-id-error')).not.toBeInTheDocument();
+    expect(screen.getByTestId('builder-post-picked')).toBeInTheDocument();
+  });
 });

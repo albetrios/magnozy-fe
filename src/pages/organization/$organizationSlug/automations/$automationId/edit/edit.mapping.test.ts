@@ -240,4 +240,23 @@ describe('edit mapping', () => {
       toWriteBody({ ...one, targetScope: 'next' }, {}, one).target_instagram_media_id,
     ).toBeNull();
   });
+
+  it('sends a pasted ID without the spaces around it (#20)', () => {
+    const idsOf = (start: string) => {
+      const seed = startOptionOf(start)?.seed;
+      if (!seed) throw new Error('missing seed');
+      const body = toWriteBody(
+        {
+          ...valuesFromSeed(seed, copy),
+          targetScope: 'specific',
+          targetMediaId: ' 17890001\n',
+          targetStoryId: '\t17890002 ',
+        },
+        {},
+      );
+      return [body.target_instagram_media_id, body.target_instagram_story_id];
+    };
+    expect(idsOf('comment')).toEqual(['17890001', null]);
+    expect(idsOf('story_reply')).toEqual([null, '17890002']);
+  });
 });

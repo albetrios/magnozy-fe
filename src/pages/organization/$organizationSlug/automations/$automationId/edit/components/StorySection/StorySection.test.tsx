@@ -17,4 +17,19 @@ describe('StorySection', () => {
     fireEvent.click(await screen.findByTestId('builder-story-specific'));
     expect(await screen.findByTestId('builder-story-id')).toBeInTheDocument();
   });
+
+  it('says under the box what a pasted link is not (#20)', async () => {
+    renderWithProviders(
+      <BuilderTestForm values={testValues('story_reply', { targetScope: 'specific' })}>
+        <StorySection />
+      </BuilderTestForm>,
+    );
+    const box = await screen.findByTestId('builder-story-id');
+    fireEvent.change(box, { target: { value: 'instagram.com/stories/me/1789' } });
+    expect(await screen.findByTestId('builder-story-id-error')).toHaveTextContent(
+      'A story ID is only numbers. Paste the ID, not the link.',
+    );
+    fireEvent.change(box, { target: { value: '1789 ' } });
+    expect(screen.queryByTestId('builder-story-id-error')).not.toBeInTheDocument();
+  });
 });

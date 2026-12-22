@@ -5,6 +5,7 @@ import { BUILDER_KEYS as KEYS, BUILDER_NS } from '../../edit.constants.ts';
 import type { BuilderValues } from '../../edit.contracts.ts';
 import type { DryStage, PreviewSurface, SourceKind } from '../../edit.preview.ts';
 import type { BuilderStep } from '../../edit.rail.ts';
+import { mediaIdOf } from '../../edit.validation.ts';
 import { dmBubbles, openingWords, revealOf } from './preview-bubbles.ts';
 import { DmScreen, InboxScreen, PostScreen, StoryScreen } from './PreviewScreens.tsx';
 
@@ -36,7 +37,7 @@ interface SourceScreenProps {
 function postLabelOf(values: BuilderValues, t: (key: string) => string): string {
   if (values.targetScope === 'next') return t(KEYS.preview.nextPost);
   if (values.targetScope !== 'specific') return t(KEYS.preview.anyPost);
-  return values.targetMediaId || t(KEYS.preview.pickPost);
+  return mediaIdOf(values.targetMediaId) || t(KEYS.preview.pickPost);
 }
 
 /** The picked post or story behind the source screen (`null` until loaded or when none). */
@@ -44,8 +45,14 @@ function usePickedSource(kind: SourceKind, values: BuilderValues) {
   const specific = values.targetScope === 'specific';
   const isPost = kind === 'post';
   return {
-    post: usePickedMedia('media', specific && isPost ? values.targetMediaId : ''),
-    story: usePickedMedia('stories', specific && !isPost ? values.targetStoryId : ''),
+    post: usePickedMedia(
+      'media',
+      specific && isPost ? mediaIdOf(values.targetMediaId) : '',
+    ),
+    story: usePickedMedia(
+      'stories',
+      specific && !isPost ? mediaIdOf(values.targetStoryId) : '',
+    ),
   };
 }
 

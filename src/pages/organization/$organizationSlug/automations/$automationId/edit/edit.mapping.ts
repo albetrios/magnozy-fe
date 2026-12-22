@@ -275,11 +275,11 @@ function targetOf(
   const scope = values.targetScope;
   const isStory = values.triggerType === 'story_reply';
   const storedNextId = stored?.targetScope === 'next' ? stored.targetMediaId : '';
-  const pickedId = scope === 'specific' && !isStory ? values.targetMediaId : '';
+  const pickedId = scope === 'specific' && !isStory ? values.targetMediaId.trim() : '';
   return {
     target_instagram_media_id: (scope === 'next' ? storedNextId : pickedId) || null,
     target_instagram_story_id:
-      (scope === 'specific' && isStory && values.targetStoryId) || null,
+      (scope === 'specific' && isStory && values.targetStoryId.trim()) || null,
     target_starts_at: scope === 'between' ? fromLocalInput(values.targetStartsAt) : null,
     target_ends_at: scope === 'between' ? fromLocalInput(values.targetEndsAt) : null,
   };

@@ -6,6 +6,7 @@ import {
   BUILDER_LIMITS as LIMITS,
   type BuilderValues,
   HTTPS_URL,
+  INSTAGRAM_ID,
   type LinkButton,
 } from './edit.contracts.ts';
 import { type BuilderStep, railSteps } from './edit.rail.ts';
@@ -44,14 +45,41 @@ export function linkIssue(link: LinkButton): 'link' | 'https' | null {
   return HTTPS_URL.test(url) ? null : 'https';
 }
 
+/** Pure: the post or story ID in what was typed or pasted — trimmed, '' when it is none (a link). */
+export function mediaIdOf(typed: string): string {
+  const id = typed.trim();
+  return INSTAGRAM_ID.test(id) ? id : '';
+}
+
+/**
+ * The problems magnozy-be refuses a save for, not only a go-live: "One post" with none picked, and
+ * a pasted post or story ID that is no ID (#20). While one is the first problem, Save is off.
+ */
+const SAVE_BLOCKING_ISSUES: readonly string[] = ['post', 'postId', 'storyId'];
+
+/** Pure: whether a problem stops Save too. */
+export function blocksSave(issue: BuilderIssue | undefined): boolean {
+  return issue !== undefined && SAVE_BLOCKING_ISSUES.includes(issue.key);
+}
+
+/** Pure: the picked ID's problem — `none` when empty, `wrong` when it is no ID — or `null`. */
+function mediaIdIssue(
+  typed: string,
+  { none, wrong }: { none: string; wrong: string },
+): string | null {
+  if (!typed.trim()) return none;
+  return mediaIdOf(typed) ? null : wrong;
+}
+
 function whereIssues(
   values: BuilderValues,
   steps: readonly BuilderStep[],
 ): BuilderIssue[] {
   const issues: BuilderIssue[] = [];
   if (steps.includes('where')) {
-    if (values.targetScope === 'specific' && !values.targetMediaId.trim()) {
-      issues.push({ key: 'post', step: 'where' });
+    if (values.targetScope === 'specific') {
+      const key = mediaIdIssue(values.targetMediaId, { none: 'post', wrong: 'postId' });
+      if (key) issues.push({ key, step: 'where' });
     }
     if (
       values.targetScope === 'between' &&
@@ -60,12 +88,9 @@ function whereIssues(
       issues.push({ key: 'dateRange', step: 'where' });
     }
   }
-  if (
-    steps.includes('story') &&
-    values.targetScope === 'specific' &&
-    !values.targetStoryId.trim()
-  ) {
-    issues.push({ key: 'story', step: 'story' });
+  if (steps.includes('story') && values.targetScope === 'specific') {
+    const key = mediaIdIssue(values.targetStoryId, { none: 'story', wrong: 'storyId' });
+    if (key) issues.push({ key, step: 'story' });
   }
   return issues;
 }

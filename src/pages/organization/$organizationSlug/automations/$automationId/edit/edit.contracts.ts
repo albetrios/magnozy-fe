@@ -44,6 +44,9 @@ export const BUILDER_LIMITS = {
 /** A link must be a full `https://` address (D36). */
 export const HTTPS_URL = /^https:\/\/\S+$/;
 
+/** An Instagram post or story ID as magnozy-be takes it (`INSTAGRAM_ID_PATTERN`): 1–64 digits. */
+export const INSTAGRAM_ID = /^\d{1,64}$/;
+
 /** The waits a message cycles through (Right away / 1m / 5m / 1h / 23h — magnozy-be caps at 23h). */
 export const MESSAGE_WAITS = [0, 1, 5, 60, 1380] as const;
 

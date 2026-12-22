@@ -20,7 +20,7 @@ import {
 import type { AutomationDetail, BuilderValues } from '../../edit.contracts.ts';
 import { hasHiddenHello } from '../../edit.mapping.ts';
 import { railSteps } from '../../edit.rail.ts';
-import { goLiveIssues } from '../../edit.validation.ts';
+import { blocksSave, type BuilderIssue, goLiveIssues } from '../../edit.validation.ts';
 import { useBuilderSave } from '../../hooks/useBuilderSave/index.ts';
 import { useBuilderView } from '../../hooks/useBuilderView/index.ts';
 import { useGoLive } from '../../hooks/useGoLive/index.ts';
@@ -32,6 +32,16 @@ import { GoLiveLayer, HeaderStatusButtons, PauseConfirm } from '../GoLive/index.
 import { ProblemsCard } from '../ProblemsCard/index.ts';
 import { ViewerBanner } from '../ViewerBanner/index.ts';
 import { BuilderHeader } from './BuilderHeader.tsx';
+
+/** The problems that are about one text field: Go live focuses it. */
+const ISSUE_FIELD: Partial<Record<string, FieldPath<BuilderValues>>> = {
+  name: 'name',
+  postId: 'targetMediaId',
+  storyId: 'targetStoryId',
+};
+
+/** Pure: the field the first problem is about, or `undefined` when it is a section's. */
+const issueFieldOf = (issue: BuilderIssue | undefined) => issue && ISSUE_FIELD[issue.key];
 
 /**
  * The builder opens with focus on the sheet itself: the prototype shows the name as a plain
@@ -133,10 +143,11 @@ export function BuilderSheet(props: BuilderSheetProps) {
     // A hello an older save left on where no step shows it is turned off before it goes live (bug 35).
     needsSave: dirty || detail === null || hasHiddenHello(detail.values),
     saveQuietly: () => save(form.getValues(), { quiet: true }),
-    // The name problem focuses the name field (the prototype rings it) instead of scrolling.
+    // A problem of one text field focuses it (the prototype rings the name) instead of scrolling.
     jump: (step) => {
       setTried(true);
-      if (first?.key === 'name') form.setFocus('name');
+      const field = issueFieldOf(first);
+      if (field) form.setFocus(field);
       else view.jump(step);
     },
     onCreated: (saved) => props.onSaved(saved, true),
@@ -208,7 +219,7 @@ export function BuilderSheet(props: BuilderSheetProps) {
                   issue={issueText}
                   nameMissing={first?.key === 'name'}
                   flagged={tried}
-                  saveBlocked={first?.key === 'post'}
+                  saveBlocked={blocksSave(first)}
                   saving={saving}
                   canWrite={canWrite}
                   onClose={requestClose}
