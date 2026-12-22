@@ -30,8 +30,9 @@ Instagram took it; a refused one is saved `failed` and shows "Not sent" + Retry 
 the log, and the lists and counts move either way (lane 9, #63).
 Opening a conversation — a row, a deep link or a link from another page — makes its own
 Instagram account (`channel_account_id`) the workspace's current one through the identity
-menu's switch (`useChannelAccountStore` `selectAccount`), once per opened conversation and
-never to a revoked or unlisted account; a pick made afterwards while the chat stays open is
+menu's switch (`useChannelAccountStore` `selectAccount`), before the first frame paints,
+once per opened conversation and never to a revoked account; an account the list does not
+name yet waits until a read lists it; a pick made afterwards while the chat stays open is
 kept. With more than one usable account the thread header says "via @handle" (lane 12, #8).
 
 ## Files

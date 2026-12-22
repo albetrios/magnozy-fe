@@ -1,5 +1,5 @@
 import { useParams, useRouter } from '@tanstack/react-router';
-import { useEffect, useRef } from 'react';
+import { useEffect, useLayoutEffect, useRef } from 'react';
 import { useTranslation } from 'react-i18next';
 
 import { RetryError } from '@/shared/components/RetryError/index.ts';
@@ -28,9 +28,11 @@ import { CONVERSATION_TEST_IDS } from './conversation-id.constants.ts';
  * Makes the conversation's own Instagram account the workspace's current one when it is opened
  * (lane 12 #8, D20) — from a row, a deep link or a link on another page alike — so the top bar,
  * and every screen scoped by it, name the account the replies go from. Once per opened
- * conversation, as soon as it and the accounts have loaded, through the identity menu's own
- * switch (`selectAccount`); never to an account that is revoked or not listed, and a pick the
- * member makes afterwards while the chat stays open is never undone.
+ * conversation, as soon as it and its account are loaded, through the identity menu's own
+ * switch (`selectAccount`), before the first frame is painted (no flash of the old account);
+ * never to a revoked account, and a pick the member makes afterwards while the chat stays open is
+ * never undone. An account not listed yet (connected elsewhere moments ago, the list not read
+ * again) or a failed read waits: the chat is followed once a read lists its account.
  */
 function useFollowConversationAccount(conversation: Conversation | undefined) {
   const organizationId = useOrganizationStore((state) => state.organizationId);
@@ -39,14 +41,13 @@ function useFollowConversationAccount(conversation: Conversation | undefined) {
   const conversationId = conversation?.id;
   const accountId = conversation?.channel_account_id;
   const currentId = current?.id;
-  useEffect(() => {
+  useLayoutEffect(() => {
     if (!(conversationId && accountId && organizationId) || isLoading || isError) return;
     if (followedFor.current === conversationId) return;
+    const listed = accounts.find((account) => account.id === accountId);
+    if (!listed) return;
     followedFor.current = conversationId;
-    const usable = accounts.some(
-      (account) => account.id === accountId && account.status !== 'revoked',
-    );
-    if (usable && accountId !== currentId) {
+    if (listed.status !== 'revoked' && accountId !== currentId) {
       useChannelAccountStore.getState().selectAccount(organizationId, accountId);
     }
   }, [

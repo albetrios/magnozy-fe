@@ -10,6 +10,7 @@ import {
 import { act, fireEvent, render, screen } from '@testing-library/react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
+import { listChannelAccounts } from '@/shared/api/channel-accounts-api.ts';
 import type { ChannelAccount } from '@/shared/api/channel-accounts-contracts.ts';
 import { useChannelAccountStore } from '@/shared/store/useChannelAccountStore/index.ts';
 import { useOrganizationStore } from '@/shared/store/useOrganizationStore/index.ts';
@@ -118,6 +119,7 @@ describe('ConversationPage', () => {
     server.accountOf = {};
     server.accounts = [];
     vi.mocked(markConversationRead).mockClear();
+    vi.mocked(listChannelAccounts).mockClear();
   });
 
   describe('the account the conversation belongs to (lane 12 #8)', () => {
@@ -142,7 +144,7 @@ describe('ConversationPage', () => {
 
     it.each([
       ['revoked', [account('ca_1', { status: 'revoked' }), account('ca_2')]],
-      ['not listed', [account('ca_2'), account('ca_3')]],
+      ['not listed (yet)', [account('ca_2'), account('ca_3')]],
     ])('never switches to an account that is %s', async (_case, accounts) => {
       server.accounts = accounts;
       useChannelAccountStore.getState().selectAccount('org_1', 'ca_2');
@@ -150,6 +152,34 @@ describe('ConversationPage', () => {
       await screen.findByTestId('inbox-composer');
       await settle();
       expect(currentAccount()).toBe('ca_2');
+    });
+
+    it('follows an account connected elsewhere once a read lists it', async () => {
+      server.accounts = [account('ca_2')];
+      useChannelAccountStore.getState().selectAccount('org_1', 'ca_2');
+      const page = renderAt('igc_1');
+      await screen.findByTestId('inbox-composer');
+      await settle();
+      expect(currentAccount()).toBe('ca_2');
+
+      // A teammate connected the chat's account; the inbox reads the accounts again.
+      server.accounts = [account('ca_1'), account('ca_2')];
+      await page.refresh();
+      await vi.waitFor(() => expect(currentAccount()).toBe('ca_1'));
+    });
+
+    it('follows once a failed accounts read succeeds', async () => {
+      server.accounts = [account('ca_1'), account('ca_2')];
+      vi.mocked(listChannelAccounts).mockRejectedValueOnce(new Error('offline'));
+      useChannelAccountStore.getState().selectAccount('org_1', 'ca_2');
+      const page = renderAt('igc_1');
+      await screen.findByTestId('inbox-composer');
+      await vi.waitFor(() => expect(listChannelAccounts).toHaveBeenCalledTimes(1));
+      await settle();
+      expect(currentAccount()).toBe('ca_2');
+
+      await page.refresh();
+      await vi.waitFor(() => expect(currentAccount()).toBe('ca_1'));
     });
 
     it('never undoes a pick the member makes while the chat stays open', async () => {
