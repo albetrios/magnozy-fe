@@ -1,10 +1,12 @@
-import { screen } from '@testing-library/react';
-import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { act, fireEvent, screen, waitFor } from '@testing-library/react';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { useOrganizationStore } from '@/shared/store/useOrganizationStore/index.ts';
 import { renderWithProviders } from '@/tests/utils/renderWithProviders.tsx';
 
 import { messageFixture } from '../../../shared/inbox.fixtures.ts';
+import type { Message } from '../../../shared/inbox-contracts.ts';
+import { inboxQueryKeys } from '../../../shared/inbox-query-keys.ts';
 import { MessageLog } from './MessageLog.tsx';
 
 vi.mock('../../../shared/inbox-api.ts', () => ({
@@ -32,5 +34,121 @@ describe('MessageLog', () => {
       first.compareDocumentPosition(second) & Node.DOCUMENT_POSITION_FOLLOWING,
     ).toBeTruthy();
     expect(screen.getByTestId('inbox-log')).toBeInTheDocument();
+  });
+});
+
+/** The height jsdom gives the log: 100 pixels a message, in a pane that shows three. */
+const MESSAGE_HEIGHT = 100;
+const PANE_HEIGHT = 300;
+
+describe('MessageLog keeps the place (Round 3 bug 11)', () => {
+  const minute = (at: number) => `2026-12-12T10:${String(at).padStart(2, '0')}:00Z`;
+  const row = (at: number, overrides: Partial<Message> = {}) =>
+    messageFixture({
+      id: `igm_at_${at}`,
+      text: `Message ${at}`,
+      sent_at: minute(at),
+      ...overrides,
+    });
+  /** Ten messages, minutes 10–19, newest first. */
+  const opened = Array.from({ length: 10 }, (_, index) => row(19 - index));
+  const key = inboxQueryKeys.messages('org_1', 'igc_1');
+
+  beforeEach(() => {
+    useOrganizationStore.setState({ organizationId: 'org_1', organizationSlug: 'acme' });
+    vi.spyOn(Element.prototype, 'scrollHeight', 'get').mockImplementation(function (
+      this: Element,
+    ) {
+      return this.querySelectorAll('[data-slot="chat-bubble"]').length * MESSAGE_HEIGHT;
+    });
+    vi.spyOn(Element.prototype, 'clientHeight', 'get').mockReturnValue(PANE_HEIGHT);
+  });
+  afterEach(() => {
+    vi.restoreAllMocks();
+  });
+
+  async function openLog() {
+    const { queryClient } = renderWithProviders(
+      <MessageLog conversationId="igc_1" handle="@sunny" />,
+    );
+    await screen.findByText('First');
+    const show = async (rows: Message[]) => {
+      act(() => {
+        queryClient.setQueryData(key, {
+          pages: [{ rows, next: null, hasMore: false }],
+          pageParams: [undefined],
+        });
+      });
+      await waitFor(() =>
+        expect(document.querySelectorAll('[data-slot="chat-bubble"]')).toHaveLength(
+          rows.length,
+        ),
+      );
+    };
+    await show(opened);
+    const log = screen.getByTestId('inbox-log');
+    const scrollTo = (top: number) => {
+      log.scrollTop = top;
+      fireEvent.scroll(log);
+    };
+    return { log, show, scrollTo };
+  }
+
+  it('opens at the newest message and follows while it is there', async () => {
+    const { log, show } = await openLog();
+    expect(log.scrollTop).toBe(1000);
+    await show([row(20), ...opened]);
+    expect(log.scrollTop).toBe(1100);
+    expect(screen.queryByTestId('inbox-new-messages')).not.toBeInTheDocument();
+  });
+
+  it('stays put while the member reads above, and counts what arrived', async () => {
+    const { log, show, scrollTo } = await openLog();
+    scrollTo(100);
+    await show([row(20), ...opened]);
+    expect(log.scrollTop).toBe(100);
+    expect(screen.getByTestId('inbox-new-messages')).toHaveTextContent('1 new message');
+    await show([row(21), row(20), ...opened]);
+    expect(log.scrollTop).toBe(100);
+    expect(screen.getByTestId('inbox-new-messages')).toHaveTextContent('2 new messages');
+  });
+
+  it('goes to the newest message on the button, which then goes away', async () => {
+    const { log, show, scrollTo } = await openLog();
+    scrollTo(100);
+    await show([row(20), ...opened]);
+    fireEvent.click(screen.getByTestId('inbox-new-messages'));
+    expect(log.scrollTop).toBe(1100);
+    expect(screen.queryByTestId('inbox-new-messages')).not.toBeInTheDocument();
+    expect(log).toHaveFocus();
+  });
+
+  it('drops the button once the member scrolls back down', async () => {
+    const { show, scrollTo } = await openLog();
+    scrollTo(100);
+    await show([row(20), ...opened]);
+    scrollTo(800);
+    expect(screen.queryByTestId('inbox-new-messages')).not.toBeInTheDocument();
+  });
+
+  it("goes to the member's own reply, and does not count it as news", async () => {
+    const { log, show, scrollTo } = await openLog();
+    scrollTo(100);
+    const pending = row(20, {
+      id: 'pending_one',
+      sender_type: 'team_member',
+      send_status: 'sending',
+    });
+    await show([pending, ...opened]);
+    expect(log.scrollTop).toBe(1100);
+    expect(screen.queryByTestId('inbox-new-messages')).not.toBeInTheDocument();
+  });
+
+  it('keeps the place when older messages load above', async () => {
+    const { log, show, scrollTo } = await openLog();
+    scrollTo(0);
+    await show([...opened, row(9), row(8)]);
+    expect(log.scrollTop).toBe(200);
+    expect(screen.queryByTestId('inbox-new-messages')).not.toBeInTheDocument();
   });
 });

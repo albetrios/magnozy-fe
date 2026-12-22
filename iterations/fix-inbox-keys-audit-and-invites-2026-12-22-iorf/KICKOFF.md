@@ -68,7 +68,7 @@ Every new string is an i18n key in all 11 locales, each plural form the locale u
 
 | #   | Work item                                         | Kind      | Depends on | Skill/driver                             | Acceptance                  | Assignee | Status |
 | --- | ------------------------------------------------- | --------- | ---------- | ---------------------------------------- | --------------------------- | -------- | ------ |
-| 1   | Bug 11 — the chat keeps your place                | behaviour | —          | fe-kickoff-iteration + fe-i18n-constants | BRIEF AC 1, 2               | Claude   | todo   |
+| 1   | Bug 11 — the chat keeps your place                | behaviour | —          | fe-kickoff-iteration + fe-i18n-constants | BRIEF AC 1, 2               | Claude   | done   |
 | 2   | Bug 13 — no Retry for a Viewer                    | behaviour | 1          | fe-kickoff-iteration                     | BRIEF AC 3                  | Claude   | todo   |
 | 3   | Bug 14 — the whole caption on a phone             | behaviour | 2          | fe-kickoff-iteration + fe-i18n-constants | BRIEF AC 4                  | Claude   | todo   |
 | 4   | Bug 12 — replies go one after the other           | behaviour | 3; be R1   | fe-resilient-interactions                | BRIEF AC 5                  | Claude   | todo   |

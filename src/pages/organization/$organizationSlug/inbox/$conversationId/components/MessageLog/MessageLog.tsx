@@ -1,4 +1,4 @@
-import { Fragment, useLayoutEffect, useMemo, useRef, useState } from 'react';
+import { Fragment, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
 import { formatAgo } from '@/lib/i18n/format-ago.ts';
@@ -7,7 +7,8 @@ import { Button } from '@/shared/components/ui/button.tsx';
 import { Spinner } from '@/shared/components/ui/spinner.tsx';
 import { useCan } from '@/shared/hooks/useCan/index.ts';
 import { useLocaleFormat } from '@/shared/hooks/useLocaleFormat/index.ts';
-import { Lock } from '@/shared/icons/index.ts';
+import { useMyMembershipId } from '@/shared/hooks/useMyMembership/index.ts';
+import { ArrowDown, Lock } from '@/shared/icons/index.ts';
 
 import { INBOX_KEYS, INBOX_NS, INBOX_TEST_IDS } from '../../../inbox.constants.ts';
 import {
@@ -17,6 +18,7 @@ import {
 } from '../../../shared/hooks/useInbox/index.ts';
 import type { Message } from '../../../shared/inbox-contracts.ts';
 import { MessageBubble } from '../MessageBubble/index.ts';
+import { useLogPlace } from './useLogPlace.ts';
 
 /** A gap this long between two messages opens a new centred time line, as Instagram does. */
 const TIME_BLOCK_GAP_MILLISECONDS = 60 * 60 * 1000;
@@ -61,8 +63,9 @@ function timeLineLabel({
 
 /**
  * The message log (`role="log"`): oldest at the top, so the API's newest-first
- * pages are reversed; older pages load at the top on demand. It scrolls to the
- * newest message when the conversation opens and when a message arrives.
+ * pages are reversed; older pages load at the top on demand. It opens at the newest
+ * message and follows new ones while it is there; once the member scrolls up it stays
+ * put and a button says how many messages arrived (`useLogPlace`, Round 3 bug 11).
  * Reactions are not messages here — they ride on the message they answer.
  */
 export function MessageLog({
@@ -97,7 +100,7 @@ export function MessageLog({
     apply(next);
     react.mutate({ messageId: message.id, loved: next }, { onError: () => apply(!next) });
   };
-  const scroller = useRef<HTMLDivElement>(null);
+  const myMembershipId = useMyMembershipId();
   const messages = useMemo(
     () => list.rows.filter((message) => message.kind !== 'reaction').reverse(),
     [list.rows],
@@ -111,15 +114,21 @@ export function MessageLog({
     .reverse()
     .find((message) => message.sender_type !== 'contact' && message.seen_at)?.id;
 
-  useLayoutEffect(() => {
-    const element = scroller.current;
-    if (element && newestId) element.scrollTop = element.scrollHeight;
-  }, [newestId]);
+  const { scroller, contentBox, onScroll, newCount, toNewest } = useLogPlace({
+    conversationId,
+    messages,
+    myMembershipId,
+  });
+  const goToNewest = () => {
+    toNewest();
+    // The button goes away: keep the keyboard on the log.
+    scroller.current?.focus({ preventScroll: true });
+  };
 
   const content = () => {
     if (list.isPending) {
       return (
-        <div className="flex h-full items-center justify-center">
+        <div className="flex flex-1 items-center justify-center">
           <Spinner className="size-6" />
         </div>
       );
@@ -212,15 +221,38 @@ export function MessageLog({
   };
 
   return (
-    <div
-      ref={scroller}
-      role="log"
-      aria-label={t(INBOX_KEYS.thread.logAria, { handle })}
-      data-testid={INBOX_TEST_IDS.log}
-      data-slot="message-log"
-      className="bg-card min-h-0 flex-1 overflow-y-auto overscroll-contain p-4"
-    >
-      {content()}
+    <div className="relative flex min-h-0 flex-1 flex-col">
+      <div
+        ref={scroller}
+        role="log"
+        tabIndex={-1}
+        aria-label={t(INBOX_KEYS.thread.logAria, { handle })}
+        data-testid={INBOX_TEST_IDS.log}
+        data-slot="message-log"
+        onScroll={onScroll}
+        className="bg-card min-h-0 flex-1 overflow-y-auto overscroll-contain p-4 outline-none"
+      >
+        <div ref={contentBox} className="flex min-h-full flex-col">
+          {content()}
+        </div>
+      </div>
+      {newCount > 0 ? (
+        <div className="pointer-events-none absolute inset-x-0 bottom-3 flex justify-center">
+          <Button
+            type="button"
+            size="sm"
+            onClick={goToNewest}
+            data-testid={INBOX_TEST_IDS.newMessages}
+            className="pointer-events-auto"
+          >
+            {t(INBOX_KEYS.thread.newMessages, {
+              count: newCount,
+              formattedCount: formatNumber(newCount),
+            })}
+            <ArrowDown aria-hidden />
+          </Button>
+        </div>
+      ) : null}
     </div>
   );
 }

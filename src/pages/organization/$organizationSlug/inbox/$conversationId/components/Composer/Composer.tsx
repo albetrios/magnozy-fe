@@ -62,6 +62,7 @@ import {
 } from '../../../shared/hooks/useInbox/index.ts';
 import {
   type Conversation,
+  newPendingReplyId,
   REPLY_MAX_BYTES,
   type ReplyForm,
   replyFormSchema,
@@ -412,7 +413,7 @@ export function Composer({ conversation }: { conversation: Conversation }) {
       // refused outright puts the text back in this chat's box (`refused-replies.ts`), even
       // when the member opened another chat meanwhile.
       resetFormInPlace(form, { text: '' });
-      const vars: SendReplyVars = { text, pendingId: `pending_${crypto.randomUUID()}` };
+      const vars: SendReplyVars = { text, pendingId: newPendingReplyId() };
       void send
         .mutateAsync(vars)
         .catch(() => keepRefusedReply({ conversationId: conversation.id, text }));

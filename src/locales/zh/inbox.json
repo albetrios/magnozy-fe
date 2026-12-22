@@ -62,6 +62,7 @@
     "more": "More actions for this conversation",
     "menu": "Conversation actions",
     "loadOlder": "Load older messages",
+    "newMessages_other": "{{formattedCount}} new messages",
     "loadError": "Couldn't load this conversation. Try again",
     "notFound": "That conversation no longer exists",
     "markUnread": "Mark as unread"
