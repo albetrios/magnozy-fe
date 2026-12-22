@@ -85,6 +85,8 @@ export function ChipInput(props: ChipInputProps) {
   };
 
   const onKeyDown = (event: KeyboardEvent<HTMLInputElement>) => {
+    // Enter that ends an IME composition picks its word, it does not add the chip.
+    if (event.nativeEvent.isComposing) return;
     if (event.key === 'Enter') {
       event.preventDefault();
       commit();

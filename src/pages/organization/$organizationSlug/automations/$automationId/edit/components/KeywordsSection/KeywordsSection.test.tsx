@@ -135,4 +135,14 @@ describe('KeywordsSection', () => {
     await screen.findByTestId('builder-keywords');
     expect(screen.queryAllByTestId('builder-hide-comment')).toHaveLength(shown ? 1 : 0);
   });
+
+  it('leaves Enter to the keyboard while it composes a word (#18)', async () => {
+    const input = await openWords();
+    fireEvent.change(input, { target: { value: '価格' } });
+    fireEvent.keyDown(input, { key: 'Enter', isComposing: true });
+    expect(chips()).toEqual([]);
+    expect(input).toHaveValue('価格');
+    fireEvent.keyDown(input, { key: 'Enter' });
+    expect(chips()).toEqual(['価格']);
+  });
 });

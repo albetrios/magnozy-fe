@@ -45,7 +45,9 @@ over the list (full screen below 768px) with the header, the jump rail of the tr
   anything but a number ID says so under the box, in the footer, and is not saved (#20).
 - `components/ChipInput/` — the chip boxes. Trigger words alone turn `splitWords` on: a comma (of any
   script) or a pasted line parts them, and 100 characters count per word (#18). Reply lines,
-  questions, wordings and tags keep their commas.
+  questions, wordings and tags keep their commas. Enter while an input method composes adds nothing.
+- `components/KeywordsSection/` — the words. Its help line says what the saved match mode does (a close
+  spelling, the word in the message, the whole message) and is hidden while any message is answered (#19).
 - `components/RefCodeSection/` — the name of a link / QR code start and, once that name is saved,
   the finished link magnozy-be answers (`link_url`) with Copy and its QR code (bug 40).
 - `components/TriggerSection/change-start.model.ts` — what "Change" keeps: the target, its dates, the
