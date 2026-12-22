@@ -1,6 +1,7 @@
 import { fireEvent, screen } from '@testing-library/react';
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 
+import { notify } from '@/shared/notify/index.ts';
 import { renderWithProviders } from '@/tests/utils/renderWithProviders.tsx';
 
 import { testValues } from '../BuilderSections/builder-test-values.ts';
@@ -45,5 +46,50 @@ describe('KeywordsSection', () => {
     expect(screen.queryByTestId('builder-keywords')).not.toBeInTheDocument();
     fireEvent.click(await screen.findByTestId('builder-anything'));
     expect(await screen.findByTestId('builder-keywords')).toBeInTheDocument();
+  });
+
+  const openWords = async () => {
+    renderWithProviders(
+      <BuilderTestForm values={{ ...testValues(), keywords: [] }}>
+        <KeywordsSection />
+      </BuilderTestForm>,
+    );
+    return (await screen.findByTestId('builder-keywords')) as HTMLInputElement;
+  };
+  const chips = () =>
+    screen
+      .queryAllByRole('button', { name: /^Remove keyword / })
+      .map((button) => button.getAttribute('aria-label')?.replace('Remove keyword ', ''));
+
+  it.each(['Enter', 'blur'])('makes one chip per word on %s (#18)', async (how) => {
+    const input = await openWords();
+    fireEvent.change(input, { target: { value: 'price, cost, rate' } });
+    if (how === 'Enter') fireEvent.keyDown(input, { key: 'Enter' });
+    else fireEvent.blur(input);
+    expect(chips()).toEqual(['price', 'cost', 'rate']);
+    expect(input).toHaveValue('');
+  });
+
+  it('takes a long pasted list whole, its lines as words (#18)', async () => {
+    const input = await openWords();
+    expect(input).not.toHaveAttribute('maxlength');
+    fireEvent.change(input, { target: { value: 'link, ' } });
+    input.setSelectionRange(6, 6);
+    const words = Array.from({ length: 30 }, (_, index) => `word ${index}`);
+    fireEvent.paste(input, { clipboardData: { getData: () => words.join('\n') } });
+    fireEvent.keyDown(input, { key: 'Enter' });
+    expect(chips()).toEqual(['link', ...words]);
+  });
+
+  it('keeps a word that is too long in the box and says so (#18)', async () => {
+    const info = vi.spyOn(notify, 'info').mockImplementation(() => '');
+    const input = await openWords();
+    const long = 'x'.repeat(101);
+    fireEvent.change(input, { target: { value: `price, ${long}` } });
+    fireEvent.keyDown(input, { key: 'Enter' });
+    expect(chips()).toEqual(['price']);
+    expect(input).toHaveValue(long);
+    expect(info).toHaveBeenCalledWith('A keyword can have up to 100 characters');
+    info.mockRestore();
   });
 });

@@ -41,6 +41,9 @@ over the list (full screen below 768px) with the header, the jump rail of the tr
   Nothing is locked while the read loads or after it failed; go-live still refuses in words.
 - `components/MediaIdField/` — the box a post's or story's ID is pasted into: spaces are dropped, and
   anything but a number ID says so under the box, in the footer, and is not saved (#20).
+- `components/ChipInput/` — the chip boxes. Trigger words alone turn `splitWords` on: a comma (of any
+  script) or a pasted line parts them, and 100 characters count per word (#18). Reply lines,
+  questions, wordings and tags keep their commas.
 - `components/RefCodeSection/` — the name of a link / QR code start and, once that name is saved,
   the finished link magnozy-be answers (`link_url`) with Copy and its QR code (bug 40).
 - `components/TriggerSection/change-start.model.ts` — what "Change" keeps: the target, its dates, the

@@ -1,9 +1,15 @@
-import { type KeyboardEvent, type ReactNode, useId, useState } from 'react';
+import {
+  type ClipboardEvent,
+  type KeyboardEvent,
+  type ReactNode,
+  useId,
+  useState,
+} from 'react';
 
 import { cn } from '@/lib/utils.ts';
 import { X } from '@/shared/icons/index.ts';
 
-import { addChip } from './chip-input.model.ts';
+import { addChip, addWords } from './chip-input.model.ts';
 
 /**
  * Props for the builder's chip input (keywords, tags): the chips, change handler, labels
@@ -23,6 +29,13 @@ export interface ChipInputProps {
   onLimit?: () => void;
   /** Called instead of adding a chip already there (case-blind). */
   onDuplicate?: () => void;
+  /**
+   * Commas and pasted lines part the draft into chips (trigger words, #18). `maxLength` then
+   * counts per word, not for the box; a word over it stays in the box.
+   */
+  splitWords?: boolean;
+  /** Called when a word is over `maxLength` (`splitWords` only). */
+  onTooLong?: () => void;
   /** Lower-case each chip (tags). */
   lowercase?: boolean;
   /** Chip tint classes. */
@@ -42,11 +55,24 @@ export interface ChipInputProps {
  * draft, Backspace in an empty input removes the last chip, each chip has a × button.
  */
 export function ChipInput(props: ChipInputProps) {
-  const { value, onChange, max, lowercase } = props;
+  const { value, onChange, max, maxLength, lowercase, splitWords } = props;
   const [draft, setDraft] = useState('');
   const inputId = useId();
 
+  const commitWords = () => {
+    const { next, left, refused } = addWords(value, draft, { max, maxLength });
+    if (next.length > value.length) onChange(next);
+    setDraft(left);
+    if (refused === 'tooLong') props.onTooLong?.();
+    if (refused === 'limit') props.onLimit?.();
+    if (refused === 'duplicate') props.onDuplicate?.();
+  };
+
   const commit = () => {
+    if (splitWords) {
+      commitWords();
+      return;
+    }
     const result = addChip(value, draft, { max, lowercase });
     if ('next' in result) {
       onChange(result.next);
@@ -65,6 +91,17 @@ export function ChipInput(props: ChipInputProps) {
     } else if (event.key === 'Backspace' && !draft && value.length > 0) {
       onChange(value.slice(0, -1));
     }
+  };
+
+  // A one-line box drops pasted line ends and joins the words: put commas there first.
+  const onPaste = (event: ClipboardEvent<HTMLInputElement>) => {
+    const pasted = event.clipboardData.getData('text');
+    if (!splitWords || !/[\r\n]/.test(pasted)) return;
+    event.preventDefault();
+    const { selectionStart, selectionEnd } = event.currentTarget;
+    const before = draft.slice(0, selectionStart ?? draft.length);
+    const after = draft.slice(selectionEnd ?? draft.length);
+    setDraft(before + pasted.trim().replaceAll(/[\r\n]+/g, ', ') + after);
   };
 
   return (
@@ -101,10 +138,11 @@ export function ChipInput(props: ChipInputProps) {
         value={draft}
         onChange={(event) => setDraft(event.target.value)}
         onKeyDown={onKeyDown}
+        onPaste={onPaste}
         onBlur={() => draft.trim() && commit()}
         placeholder={props.placeholder}
         aria-label={props.label}
-        maxLength={props.maxLength}
+        maxLength={splitWords ? undefined : maxLength}
         disabled={props.disabled}
         data-testid={props.testId}
         data-slot="input"

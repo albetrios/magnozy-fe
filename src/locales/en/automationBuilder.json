@@ -60,6 +60,7 @@
     "viewer": "Viewers can look at automations and audience, but not change anything.",
     "duplicateWord": "That word is already in the list",
     "keywordLimit": "Use up to 50 keywords",
+    "keywordLong": "A keyword can have up to {{max}} characters",
     "questionLimit": "Instagram shows up to 4 starter questions",
     "startChanged": "Start changed. Your messages are kept.",
     "nameAlready": "Their name is already in the message"

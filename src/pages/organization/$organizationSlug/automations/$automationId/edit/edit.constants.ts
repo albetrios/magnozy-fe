@@ -54,6 +54,7 @@ export const BUILDER_KEYS = {
     'viewer',
     'duplicateWord',
     'keywordLimit',
+    'keywordLong',
     'questionLimit',
     'startChanged',
     'nameAlready',
