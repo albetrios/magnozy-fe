@@ -55,11 +55,7 @@ import {
   INBOX_TEST_IDS,
 } from '../../../inbox.constants.ts';
 import { displayHandle } from '../../../shared/conversation-format.ts';
-import {
-  type SendReplyVars,
-  useSendAttachment,
-  useSendReply,
-} from '../../../shared/hooks/useInbox/index.ts';
+import { useSendReply } from '../../../shared/hooks/useInbox/index.ts';
 import {
   type Conversation,
   newPendingReplyId,
@@ -67,11 +63,13 @@ import {
   type ReplyForm,
   replyFormSchema,
 } from '../../../shared/inbox-contracts.ts';
+import { guardUnsentReply } from '../../../shared/reply-line.ts';
 import { isBlankText } from '../../../shared/reply-text.ts';
 import {
   keepRefusedReply,
+  putBack,
   subscribeRefusedReplies,
-  takeRefusedReply,
+  takeRefusedReplies,
 } from './refused-replies.ts';
 import { replyWindowOf } from './reply-window.ts';
 
@@ -198,7 +196,7 @@ function AttachMenu({
   disabled: boolean;
 }) {
   const { t } = useTranslation(INBOX_NS);
-  const send = useSendAttachment(conversation);
+  const send = useSendReply(conversation);
   const mediaInput = useRef<HTMLInputElement>(null);
   const fileInput = useRef<HTMLInputElement>(null);
   const { formatNumber } = useLocaleFormat();
@@ -219,7 +217,7 @@ function AttachMenu({
       );
       return;
     }
-    send.mutate(file);
+    guardUnsentReply(send.mutateAsync({ file, pendingId: newPendingReplyId() }));
   };
   return (
     <>
@@ -375,12 +373,19 @@ export function Composer({ conversation }: { conversation: Conversation }) {
   });
   const draft = useWatch({ control: form.control, name: 'text' });
   // A refused reply's text comes back to its own chat (#59): at once while the chat is open,
-  // else when its composer opens again — unless something new was typed meanwhile.
+  // else when its composer opens again. Several come back in order, ahead of anything typed since.
+  const restored = useRef('');
   useEffect(() => {
     const restore = () => {
-      const text = takeRefusedReply(conversation.id);
-      if (text !== undefined && form.getValues('text') === '')
-        resetFormInPlace(form, { text });
+      const texts = takeRefusedReplies(conversation.id);
+      if (texts.length === 0) return;
+      const next = putBack({
+        draft: form.getValues('text'),
+        restored: restored.current,
+        texts,
+      });
+      restored.current = next.restored;
+      resetFormInPlace(form, { text: next.draft });
     };
     restore();
     return subscribeRefusedReplies(restore);
@@ -413,10 +418,9 @@ export function Composer({ conversation }: { conversation: Conversation }) {
       // refused outright puts the text back in this chat's box (`refused-replies.ts`), even
       // when the member opened another chat meanwhile.
       resetFormInPlace(form, { text: '' });
-      const vars: SendReplyVars = { text, pendingId: newPendingReplyId() };
-      void send
-        .mutateAsync(vars)
-        .catch(() => keepRefusedReply({ conversationId: conversation.id, text }));
+      const sending = send.mutateAsync({ text, pendingId: newPendingReplyId() });
+      guardUnsentReply(sending);
+      sending.catch(() => keepRefusedReply({ conversationId: conversation.id, text }));
     },
     (errors) => {
       const overLimit = errors.text?.message === INBOX_KEYS.composer.tooLong;

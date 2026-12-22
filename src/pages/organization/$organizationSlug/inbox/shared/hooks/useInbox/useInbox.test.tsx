@@ -20,7 +20,8 @@ import {
   conversationHandle,
   useConversations,
   useInboxChangesPolling,
-  useSendAttachment,
+  useMessages,
+  useRetryReply,
   useSendReply,
   useTakeConversation,
 } from './useInbox.ts';
@@ -30,6 +31,7 @@ const {
   getConversationCounts,
   listConversationChanges,
   listConversations,
+  retryReply,
   sendAttachment,
   sendReply,
   takeConversation,
@@ -40,6 +42,7 @@ const {
   getConversationCounts: vi.fn(),
   listConversationChanges: vi.fn(),
   listConversations: vi.fn(),
+  retryReply: vi.fn(),
   sendAttachment: vi.fn(),
   sendReply: vi.fn(),
   takeConversation: vi.fn(),
@@ -48,6 +51,7 @@ vi.mock('../../inbox-api.ts', () => ({
   assignConversation,
   listConversationChanges,
   listConversations,
+  retryReply,
   sendAttachment,
   sendReply,
   takeConversation,
@@ -65,7 +69,7 @@ vi.mock('@/shared/notify/index.ts', () => ({
 /** A reply the test answers when it chooses. */
 function deferredMessage() {
   const resolvers = Promise.withResolvers<Message>();
-  return { promise: resolvers.promise, resolve: resolvers.resolve };
+  return resolvers;
 }
 
 function wrapper({ children }: { children: ReactNode }) {
@@ -184,7 +188,7 @@ describe('useInbox', () => {
     });
   });
 
-  describe('useSendAttachment — "Sent" only for a file that went (#63)', () => {
+  describe('useSendReply with a file — "Sent" only for a file that went (#63)', () => {
     const conversation = conversationFixture();
     const photo = new File(['bytes'], 'photo.jpg', { type: 'image/jpeg' });
 
@@ -195,12 +199,14 @@ describe('useInbox', () => {
         defaultOptions: { queries: { retry: false }, mutations: { retry: false } },
       });
       const invalidate = vi.spyOn(client, 'invalidateQueries');
-      const { result } = renderHook(() => useSendAttachment(conversation), {
+      const { result } = renderHook(() => useSendReply(conversation), {
         wrapper: ({ children }: { children: ReactNode }) => (
           <QueryClientProvider client={client}>{children}</QueryClientProvider>
         ),
       });
-      await act(() => result.current.mutateAsync(photo));
+      await act(() =>
+        result.current.mutateAsync({ file: photo, pendingId: 'pending_photo' }),
+      );
       const invalidated = invalidate.mock.calls.map(([filters]) => filters?.queryKey);
       return { invalidated };
     }
@@ -215,7 +221,7 @@ describe('useInbox', () => {
       expect(notify.success).not.toHaveBeenCalled();
     });
 
-    it('moves the lists, the counts and the log either way', async () => {
+    it('moves the lists and the counts either way', async () => {
       const { invalidated } = await send(
         messageFixture({ kind: 'image', send_status: 'failed' }),
       );
@@ -223,101 +229,179 @@ describe('useInbox', () => {
         expect.arrayContaining([
           inboxQueryKeys.lists('org_1'),
           inboxQueryKeys.counts('org_1'),
-          inboxQueryKeys.messages('org_1', conversation.id),
         ]),
       );
     });
   });
 
-  describe('useSendReply — the bubble shows before the server answers', () => {
+  describe('useSendReply — bubbles at once, sends in turn (Round 3 bug 12)', () => {
     type Pages = InfiniteData<ListPage<Message>, string | undefined>;
     const conversation = conversationFixture();
     const key = inboxQueryKeys.messages('org_1', conversation.id);
-    const older = messageFixture({ id: 'igcm_older', text: 'Earlier' });
+    const older = messageFixture({
+      id: 'igcm_older',
+      text: 'Earlier',
+      sent_at: '2026-12-01T10:00:00.000Z',
+    });
+    const page = (rows: Message[]): Pages => ({
+      pages: [{ rows, next: null, hasMore: false }],
+      pageParams: [undefined],
+    });
+    const savedAs = (id: string, seconds: number, over: Partial<Message> = {}) =>
+      messageFixture({
+        id,
+        sender_type: 'team_member',
+        send_status: 'sent',
+        sent_at: `2026-12-01T10:00:0${seconds}.000Z`,
+        ...over,
+      });
 
     function setup() {
       const client = new QueryClient({
-        defaultOptions: { queries: { retry: false }, mutations: { retry: false } },
+        defaultOptions: {
+          queries: { retry: false, staleTime: Infinity },
+          mutations: { retry: false },
+        },
       });
-      client.setQueryData<Pages>(key, {
-        pages: [
-          { rows: [older], next: null, hasMore: false },
-          { rows: [messageFixture({ id: 'igcm_oldest' })], next: null, hasMore: false },
-        ],
-        pageParams: [undefined, 'cursor'],
-      });
-      const { result } = renderHook(() => useSendReply(conversation), {
-        wrapper: ({ children }: { children: ReactNode }) => (
-          <QueryClientProvider client={client}>{children}</QueryClientProvider>
-        ),
-      });
-      const ids = () =>
-        client.getQueryData<Pages>(key)?.pages[0]?.rows.map((row) => row.id);
-      return { client, result, ids };
+      client.setQueryData<Pages>(key, page([older]));
+      const { result } = renderHook(
+        () => ({
+          list: useMessages(conversation.id),
+          reply: useSendReply(conversation),
+          retry: useRetryReply(conversation.id),
+        }),
+        {
+          wrapper: ({ children }: { children: ReactNode }) => (
+            <QueryClientProvider client={client}>{children}</QueryClientProvider>
+          ),
+        },
+      );
+      const ids = () => result.current.list.rows.map((row) => row.id);
+      const send = (text: string, pendingId: string) =>
+        act(() => {
+          result.current.reply.mutate({ text, pendingId });
+        });
+      return { client, result, ids, send };
     }
 
-    it('puts a sending bubble on the newest page, then swaps in the saved reply', async () => {
+    beforeEach(() => {
+      sendReply.mockReset();
+      sendAttachment.mockReset();
+      retryReply.mockReset();
+    });
+
+    it('shows a sending bubble, then the saved reply in its place', async () => {
       const answer = deferredMessage();
       sendReply.mockReturnValue(answer.promise);
-      const { client, result, ids } = setup();
-      let sent: Promise<Message> = Promise.resolve(older);
+      const { result, ids, send } = setup();
+      send('On my way', 'pending_a');
+      await waitFor(() => expect(ids()).toEqual(['pending_a', 'igcm_older']));
+      expect(result.current.list.rows[0]).toMatchObject({
+        text: 'On my way',
+        send_status: 'sending',
+      });
+      await act(async () => answer.resolve(savedAs('igcm_saved', 1)));
+      await waitFor(() => expect(ids()).toEqual(['igcm_saved', 'igcm_older']));
+    });
+
+    it('sends the second only after the first is answered, both bubbles in order', async () => {
+      const first = deferredMessage();
+      const second = deferredMessage();
+      sendReply.mockReturnValueOnce(first.promise).mockReturnValueOnce(second.promise);
+      const { ids, send } = setup();
+      send('One', 'pending_one');
+      send('Two', 'pending_two');
+      await waitFor(() =>
+        expect(ids()).toEqual(['pending_two', 'pending_one', 'igcm_older']),
+      );
+      expect(sendReply).toHaveBeenCalledTimes(1);
+      expect(sendReply).toHaveBeenLastCalledWith(
+        conversation.id,
+        'One',
+        expect.any(String),
+      );
+
+      await act(async () => first.resolve(savedAs('igcm_one', 1)));
+      await waitFor(() => expect(sendReply).toHaveBeenCalledTimes(2));
+      expect(ids()).toEqual(['pending_two', 'igcm_one', 'igcm_older']);
+
+      await act(async () => second.resolve(savedAs('igcm_two', 2)));
+      await waitFor(() => expect(ids()).toEqual(['igcm_two', 'igcm_one', 'igcm_older']));
+    });
+
+    it('keeps a file, a text and a retry in the order they were pressed', async () => {
+      const file = deferredMessage();
+      const text = deferredMessage();
+      sendAttachment.mockReturnValue(file.promise);
+      sendReply.mockReturnValue(text.promise);
+      retryReply.mockResolvedValue(savedAs('igcm_retried', 3));
+      const { result, send } = setup();
       act(() => {
-        sent = result.current.mutateAsync({ text: 'On my way', pendingId: 'pending_a' });
+        result.current.reply.mutate({
+          file: new File(['bytes'], 'photo.jpg', { type: 'image/jpeg' }),
+          pendingId: 'pending_photo',
+        });
+      });
+      send('This one', 'pending_text');
+      act(() => result.current.retry.mutate('igcm_failed'));
+      await waitFor(() => expect(sendAttachment).toHaveBeenCalledTimes(1));
+      expect(result.current.list.rows[1]).toMatchObject({
+        id: 'pending_photo',
+        attachments: [{ type: 'image', url: null }],
+      });
+      expect(sendReply).not.toHaveBeenCalled();
+      await act(async () => file.resolve(savedAs('igcm_photo', 1)));
+      await waitFor(() => expect(sendReply).toHaveBeenCalledTimes(1));
+      expect(retryReply).not.toHaveBeenCalled();
+      await act(async () => text.resolve(savedAs('igcm_text', 2)));
+      await waitFor(() => expect(retryReply).toHaveBeenCalledTimes(1));
+    });
+
+    it('takes a refused bubble away and still sends the next one', async () => {
+      const refused = deferredMessage();
+      sendReply
+        .mockReturnValueOnce(refused.promise)
+        .mockResolvedValueOnce(savedAs('igcm_two', 2));
+      const { ids, send } = setup();
+      send('One', 'pending_one');
+      send('Two', 'pending_two');
+      await waitFor(() => expect(ids()).toHaveLength(3));
+      await act(async () => refused.reject(new Error('refused')));
+      await waitFor(() => expect(ids()).toEqual(['igcm_two', 'igcm_older']));
+    });
+
+    it("keeps the bubbles through a poll, and leaves out the server's sending copy", async () => {
+      const answer = deferredMessage();
+      sendReply.mockReturnValue(answer.promise);
+      const { client, ids, send } = setup();
+      send('Hi', 'pending_a');
+      await waitFor(() => expect(ids()).toEqual(['pending_a', 'igcm_older']));
+      const copy = savedAs('igcm_saved', 1, { text: 'Hi', send_status: 'sending' });
+      act(() => {
+        client.setQueryData<Pages>(key, page([copy, older]));
       });
       await waitFor(() => expect(ids()).toEqual(['pending_a', 'igcm_older']));
-      const pending = client.getQueryData<Pages>(key)?.pages[0]?.rows[0];
-      expect(pending).toMatchObject({ text: 'On my way', send_status: 'sending' });
-      // The older page is left alone.
-      expect(client.getQueryData<Pages>(key)?.pages[1]?.rows[0]?.id).toBe('igcm_oldest');
-
-      const saved = messageFixture({
-        id: 'igcm_saved',
-        sender_type: 'team_member',
-        send_status: 'sent',
-      });
-      await act(async () => {
-        answer.resolve(saved);
-        await sent;
-      });
-      expect(ids()).toEqual(['igcm_saved', 'igcm_older']);
+      await act(async () => answer.resolve({ ...copy, send_status: 'sent' }));
+      await waitFor(() => expect(ids()).toEqual(['igcm_saved', 'igcm_older']));
     });
 
-    it('keeps one copy when a poll already brought the saved reply', async () => {
-      const saved = messageFixture({ id: 'igcm_saved', sender_type: 'team_member' });
+    it('places the answer at its own time, under a message that came after it', async () => {
       const answer = deferredMessage();
       sendReply.mockReturnValue(answer.promise);
-      const { client, result, ids } = setup();
-      let sent: Promise<Message> = Promise.resolve(older);
+      const { client, ids, send } = setup();
+      send('Hi', 'pending_a');
+      await waitFor(() => expect(ids()).toHaveLength(2));
+      const hers = messageFixture({
+        id: 'igcm_hers',
+        sent_at: '2026-12-01T10:00:05.000Z',
+      });
       act(() => {
-        sent = result.current.mutateAsync({ text: 'Hi', pendingId: 'pending_b' });
+        client.setQueryData<Pages>(key, page([hers, older]));
       });
-      await waitFor(() => expect(ids()).toEqual(['pending_b', 'igcm_older']));
-      client.setQueryData<Pages>(key, (old) =>
-        old
-          ? {
-              ...old,
-              pages: old.pages.map((page, index) =>
-                index === 0 ? { ...page, rows: [saved, ...page.rows] } : page,
-              ),
-            }
-          : old,
+      await act(async () => answer.resolve(savedAs('igcm_saved', 1)));
+      await waitFor(() =>
+        expect(ids()).toEqual(['igcm_hers', 'igcm_saved', 'igcm_older']),
       );
-      await act(async () => {
-        answer.resolve(saved);
-        await sent;
-      });
-      expect(ids()).toEqual(['igcm_saved', 'igcm_older']);
-    });
-
-    it('takes the bubble away again when the request is refused', async () => {
-      sendReply.mockRejectedValue(new Error('refused'));
-      const { result, ids } = setup();
-      await act(async () => {
-        await result.current
-          .mutateAsync({ text: 'Hi', pendingId: 'pending_c' })
-          .catch(() => undefined);
-      });
-      expect(ids()).toEqual(['igcm_older']);
     });
   });
 });

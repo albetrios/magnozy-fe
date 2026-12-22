@@ -237,12 +237,15 @@ describe('Composer', () => {
 
   it('clears the field the moment Send is pressed, before the server answers', async () => {
     vi.mocked(sendReply).mockReset();
-    // Never answers: the field must not wait for it.
-    vi.mocked(sendReply).mockReturnValue(new Promise(() => undefined));
+    // Not answered yet: the field must not wait for it.
+    const answer = Promise.withResolvers<Awaited<ReturnType<typeof sendReply>>>();
+    vi.mocked(sendReply).mockReturnValue(answer.promise);
     const field = await typeReply('On my way');
     fireEvent.keyDown(field, { key: 'Enter' });
     await waitFor(() => expect(field).toHaveValue(''));
     expect(sendReply).toHaveBeenCalledWith('igc_1', 'On my way', expect.any(String));
+    // The chat's line outlives the composer: leave it free for the next test.
+    await act(async () => answer.reject(new Error('refused')));
   });
 
   it('puts the text back when the send is refused', async () => {
@@ -251,6 +254,23 @@ describe('Composer', () => {
     const field = await typeReply('On my way');
     fireEvent.keyDown(field, { key: 'Enter' });
     await waitFor(() => expect(field).toHaveValue('On my way'));
+  });
+
+  it('puts two refused replies back in order, ahead of what is typed since', async () => {
+    vi.mocked(sendReply).mockReset();
+    const first = Promise.withResolvers<Awaited<ReturnType<typeof sendReply>>>();
+    vi.mocked(sendReply)
+      .mockReturnValueOnce(first.promise)
+      .mockRejectedValueOnce(new Error('refused'));
+    const field = await typeReply('First');
+    fireEvent.keyDown(field, { key: 'Enter' });
+    await waitFor(() => expect(field).toHaveValue(''));
+    fireEvent.change(field, { target: { value: 'Second' } });
+    fireEvent.keyDown(field, { key: 'Enter' });
+    await waitFor(() => expect(field).toHaveValue(''));
+    fireEvent.change(field, { target: { value: 'Third' } });
+    await act(async () => first.reject(new Error('refused')));
+    await waitFor(() => expect(field).toHaveValue('First\nSecond\nThird'));
   });
 
   describe('a reply refused after another chat opened (#59)', () => {

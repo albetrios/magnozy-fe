@@ -2,16 +2,18 @@ import { describe, expect, it, vi } from 'vitest';
 
 import {
   keepRefusedReply,
+  putBack,
   subscribeRefusedReplies,
-  takeRefusedReply,
+  takeRefusedReplies,
 } from './refused-replies.ts';
 
-describe('refused replies (#59)', () => {
-  it('keeps a refused text for its own chat until it is taken, once', () => {
-    keepRefusedReply({ conversationId: 'igc_one', text: 'For chat one' });
-    expect(takeRefusedReply('igc_two')).toBeUndefined();
-    expect(takeRefusedReply('igc_one')).toBe('For chat one');
-    expect(takeRefusedReply('igc_one')).toBeUndefined();
+describe('refused replies (#59, Round 3 bug 12)', () => {
+  it('keeps every refused text for its own chat, in order, until taken once', () => {
+    keepRefusedReply({ conversationId: 'igc_one', text: 'First' });
+    keepRefusedReply({ conversationId: 'igc_one', text: 'Second' });
+    expect(takeRefusedReplies('igc_two')).toEqual([]);
+    expect(takeRefusedReplies('igc_one')).toEqual(['First', 'Second']);
+    expect(takeRefusedReplies('igc_one')).toEqual([]);
   });
 
   it('tells the open composers until they unsubscribe', () => {
@@ -22,6 +24,16 @@ describe('refused replies (#59)', () => {
     unsubscribe();
     keepRefusedReply({ conversationId: 'igc_one', text: 'Hi again' });
     expect(listener).toHaveBeenCalledTimes(1);
-    takeRefusedReply('igc_one');
+    takeRefusedReplies('igc_one');
+  });
+
+  it.each([
+    { name: 'an empty box', draft: '', restored: '', after: 'B' },
+    { name: 'after the one before', draft: 'A', restored: 'A', after: 'A\nB' },
+    { name: 'ahead of a new draft', draft: 'typing', restored: '', after: 'B\ntyping' },
+    { name: 'between both', draft: 'A\ntyping', restored: 'A', after: 'A\nB\ntyping' },
+    { name: 'a restored text edited since', draft: 'Z', restored: 'A', after: 'B\nZ' },
+  ])('puts a text back: $name', ({ draft, restored, after }) => {
+    expect(putBack({ draft, restored, texts: ['B'] }).draft).toBe(after);
   });
 });

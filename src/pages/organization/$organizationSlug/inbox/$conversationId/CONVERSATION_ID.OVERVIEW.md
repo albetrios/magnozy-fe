@@ -28,6 +28,12 @@ not live; a hidden polite twin says it once typing pauses for a second.
 A refused send's text goes back to its own chat's box, also when another chat was
 opened before the answer: `components/Composer/refused-replies.ts` keeps it per
 conversation until that chat's composer opens again (lane 9, #59; drafts are not kept).
+Several refused texts all come back, in the order they were sent and ahead of anything
+typed since.
+One chat's texts, files and retries go one after the other (Round 3 bug 12,
+`../shared/reply-line.ts`): the next waits for the answer to the one before, also after the
+member opens another chat, and closing the tab asks first while one is unsent. Their bubbles
+show at once in that order and stay through a poll; each answer takes its place at its own time.
 
 ## Test ids
 
