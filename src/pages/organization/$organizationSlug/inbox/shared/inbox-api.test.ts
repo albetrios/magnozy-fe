@@ -1,12 +1,35 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
-const { post } = vi.hoisted(() => ({ post: vi.fn() }));
-vi.mock('@/core/http/fetch-client.ts', () => ({ apiClient: { post } }));
+const { patch, post } = vi.hoisted(() => ({ patch: vi.fn(), post: vi.fn() }));
+vi.mock('@/core/http/fetch-client.ts', () => ({ apiClient: { patch, post } }));
 const { uploadFile } = vi.hoisted(() => ({ uploadFile: vi.fn() }));
 vi.mock('@/shared/api/uploads-api.ts', () => ({ uploadFile }));
 
 import { conversationFixture, messageFixture } from './inbox.fixtures.ts';
-import { markConversationUnread, sendAttachment } from './inbox-api.ts';
+import {
+  assignConversation,
+  markConversationUnread,
+  sendAttachment,
+} from './inbox-api.ts';
+
+describe('assignConversation', () => {
+  beforeEach(() => patch.mockReset());
+
+  it('patches the conversation with my membership id, no expected_updated_at (#60)', async () => {
+    const answer = conversationFixture({ id: 'igc_1', taken_by_member_id: 'mem_me' });
+    patch.mockResolvedValue({ data: answer });
+    await expect(assignConversation('igc_1', 'mem_me')).resolves.toEqual(answer);
+    expect(patch).toHaveBeenCalledWith(
+      expect.stringMatching(/\/app\/social\/instagram\/conversations\/igc_1$/),
+      { taken_by_member_id: 'mem_me' },
+    );
+  });
+
+  it('fails on an answer that is not a conversation', async () => {
+    patch.mockResolvedValue({ data: {} });
+    await expect(assignConversation('igc_1', 'mem_me')).rejects.toThrow();
+  });
+});
 
 describe('markConversationUnread', () => {
   beforeEach(() => post.mockReset());

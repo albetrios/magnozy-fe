@@ -1,20 +1,23 @@
-import { useQueryClient } from '@tanstack/react-query';
+import { type QueryClient, useQueryClient } from '@tanstack/react-query';
 
 import i18n from '@/lib/i18n/i18n.ts';
 import { useAppMutation } from '@/shared/hooks/useAppMutation/index.ts';
 import { useAppQuery } from '@/shared/hooks/useAppQuery/index.ts';
-import { useCursorList } from '@/shared/hooks/useCursorList/index.ts';
+import { pollFirstPages, useCursorList } from '@/shared/hooks/useCursorList/index.ts';
 import { notify } from '@/shared/notify/index.ts';
 import { useOrganizationId } from '@/shared/store/useOrganizationStore/index.ts';
 
 import { AUDIENCE_KEYS, AUDIENCE_NS } from '../../../audience.constants.ts';
 import * as api from '../../audience-api.ts';
-import type {
-  Contact,
-  ContactTag,
-  PropertyType,
-  TagColor,
+import {
+  BULK_DELETE_GRACE_MS,
+  type Contact,
+  type ContactProperty,
+  type ContactTag,
+  type PropertyType,
+  type TagColor,
 } from '../../audience-contracts.ts';
+import { propertyKeyOf, propertyOptionsOf } from '../../audience-properties.ts';
 import { audienceQueryKeys } from '../../audience-query-keys.ts';
 
 const t = (key: string, options?: Record<string, unknown>) =>
@@ -75,8 +78,7 @@ export function useContactProperties(accountId: string | null) {
 }
 
 /** The keys every contact write refreshes: the lists, the tags, the open contacts. */
-function useContactWriteKeys(accountId: string | null) {
-  const organizationId = useOrganizationId();
+function contactWriteKeysOf(organizationId: string | null, accountId: string | null) {
   return [
     audienceQueryKeys.lists(organizationId, accountId),
     audienceQueryKeys.tags(organizationId, accountId),
@@ -84,25 +86,142 @@ function useContactWriteKeys(accountId: string | null) {
   ];
 }
 
-/** Add or remove one tag on the selected contacts (a queued job). */
-export function useBulkTag(accountId: string | null) {
+/** {@link contactWriteKeysOf} for the account on screen. */
+function useContactWriteKeys(accountId: string | null) {
+  return contactWriteKeysOf(useOrganizationId(), accountId);
+}
+
+/**
+ * The organization and account a queued-job write was started on (#55). Its
+ * variables carry both, and the reads after it go there: TanStack hands a
+ * pending write the latest render's options, so an organization or account
+ * taken from the hook would be the one on screen when the answer lands, and the
+ * one the job runs on never read again.
+ */
+interface JobAccount {
+  organizationId: string | null;
+  accountId: string | null;
+}
+
+/** A queued-job write's variables, with the {@link JobAccount} it was started on. */
+type OnAccount<TVars> = TVars & JobAccount;
+
+/** When a queued job's first-page rounds run: 1.5, 3, 6 and 12 seconds after it starts. */
+const QUEUED_JOB_ROUNDS_MS = [1500, 3000, 6000, 12_000] as const;
+
+/** When its full read runs: 24 seconds after it starts. */
+const QUEUED_JOB_FULL_READ_MS = 24_000;
+
+/** One pending read of an account: when it is due, whether it is the full read, its timer. */
+interface PendingRead {
+  at: number;
+  full: boolean;
+  timer: ReturnType<typeof setTimeout>;
+}
+
+/** Per query client, each account's pending reads, by the account's lists key. */
+const pendingReadsOf = new WeakMap<QueryClient, Map<string, PendingRead[]>>();
+
+/** Takes one read off its account's schedule once it has run; an empty schedule is dropped. */
+function dropPendingRead({
+  schedules,
+  scheduleId,
+  read,
+}: {
+  schedules: Map<string, PendingRead[]>;
+  scheduleId: string;
+  read: PendingRead;
+}) {
+  const left = (schedules.get(scheduleId) ?? []).filter((other) => other !== read);
+  if (left.length > 0) schedules.set(scheduleId, left);
+  else schedules.delete(scheduleId);
+}
+
+/**
+ * The reads after a queued-job write, for the organization and account it names
+ * ({@link JobAccount}). `readNow(on)` is the answer's own: every contact write
+ * key. `readAfterJob(on, startAfterMs)` reads the contacts again a few times
+ * over the next half minute (#55). magnozy-be answers a tag rename, merge, delete
+ * or bulk tag before its background job has moved the contacts (there is no
+ * job-status route), so the one read on the answer still shows "0 people" or the
+ * old name. The first four rounds read the tags and
+ * the list's first page — the pages after it only when that page moved
+ * ({@link pollFirstPages}) — so a list scrolled K pages deep costs 2 requests a
+ * round while its first page keeps its rows (K + 1 when it moved), not K + 1
+ * plus the Segments menu's counts (one list request per rule set) every round:
+ * five full rounds ran past magnozy-be's 100 requests a minute. The last round
+ * reads every contact write key: every loaded page, the counts, the open
+ * contacts. An account has one schedule at a time, so jobs that overlap share
+ * it instead of five reads each: a new job's rounds run from its own start; the
+ * pending rounds due before its first are kept, the later ones dropped; and the
+ * one full read runs at the later of its own time and the pending one's (a bulk
+ * delete's, after its undo window) — about 9 timers at most. No cleanup on
+ * unmount: the query client outlives the page, and a read with no one watching
+ * only marks the query stale.
+ */
+function useQueuedJobReads() {
+  const queryClient = useQueryClient();
+  const readNow = (on: JobAccount) => {
+    for (const queryKey of contactWriteKeysOf(on.organizationId, on.accountId)) {
+      void queryClient.invalidateQueries({ queryKey });
+    }
+  };
+  const readAfterJob = (on: JobAccount, startAfterMs = 0) => {
+    const listsKey = audienceQueryKeys.lists(on.organizationId, on.accountId);
+    const tagsKey = audienceQueryKeys.tags(on.organizationId, on.accountId);
+    const schedules = pendingReadsOf.get(queryClient) ?? new Map<string, PendingRead[]>();
+    pendingReadsOf.set(queryClient, schedules);
+    const scheduleId = JSON.stringify(listsKey);
+    const pending = schedules.get(scheduleId) ?? [];
+    const now = Date.now();
+    const startsAt = now + startAfterMs;
+    const firstRoundAt = startsAt + QUEUED_JOB_ROUNDS_MS[0];
+    const kept = pending.filter((read) => !read.full && read.at < firstRoundAt);
+    for (const read of pending) if (!kept.includes(read)) clearTimeout(read.timer);
+    const pendingFullAt = pending.find((read) => read.full)?.at ?? 0;
+    const reads = [...kept];
+    const schedule = (at: number, full: boolean) => {
+      const read: PendingRead = {
+        at,
+        full,
+        timer: setTimeout(() => {
+          dropPendingRead({ schedules, scheduleId, read });
+          if (full) {
+            readNow(on);
+            return;
+          }
+          void queryClient.invalidateQueries({ queryKey: tagsKey });
+          pollFirstPages(queryClient, listsKey);
+        }, at - now),
+      };
+      reads.push(read);
+    };
+    for (const delay of QUEUED_JOB_ROUNDS_MS) schedule(startsAt + delay, false);
+    schedule(Math.max(startsAt + QUEUED_JOB_FULL_READ_MS, pendingFullAt), true);
+    schedules.set(scheduleId, reads);
+  };
+  return { readNow, readAfterJob };
+}
+
+/** Add or remove one tag on the selected contacts (a queued job, read again after it). */
+export function useBulkTag() {
+  const reads = useQueuedJobReads();
   return useAppMutation({
     mutationFn: (
-      vars: {
+      vars: OnAccount<{
         action: 'add_tag' | 'remove_tag';
         tag: string;
         selection: api.ContactSelection;
-      },
+      }>,
       action,
     ) =>
       api.bulkTag(
-        accountId ?? '',
+        vars.accountId ?? '',
         vars.action,
         vars.tag,
         vars.selection,
         action.idempotencyKey,
       ),
-    invalidateKeys: useContactWriteKeys(accountId),
     successMessage: (count, vars) =>
       t(
         vars.action === 'add_tag'
@@ -113,19 +232,30 @@ export function useBulkTag(accountId: string | null) {
           tag: vars.tag,
         },
       ),
+    onSuccess: (_count, vars) => {
+      reads.readNow(vars);
+      reads.readAfterJob(vars);
+    },
   });
 }
 
 /**
  * Start erasing the selected contacts. magnozy-be holds the erase for a
  * 10-second grace (`restore_until`), so the caller offers Undo
- * ({@link useRestoreBulkDeletion}) at once; the toast is the caller's.
+ * ({@link useRestoreBulkDeletion}) at once; the toast is the caller's. The
+ * reads after the job start when that grace ends ({@link BULK_DELETE_GRACE_MS}).
  */
-export function useBulkDelete(accountId: string | null) {
+export function useBulkDelete() {
+  const reads = useQueuedJobReads();
   return useAppMutation({
-    mutationFn: (selection: api.ContactSelection, action) =>
-      api.bulkDelete(accountId ?? '', selection, action.idempotencyKey),
-    invalidateKeys: useContactWriteKeys(accountId),
+    mutationFn: (vars: OnAccount<{ selection: api.ContactSelection }>, action) =>
+      api.bulkDelete(vars.accountId ?? '', vars.selection, action.idempotencyKey),
+    onSuccess: (_deletion, vars) => {
+      reads.readNow(vars);
+      // From the end of the undo window, timed by its length (not `restore_until`
+      // against this device's clock).
+      reads.readAfterJob(vars, BULK_DELETE_GRACE_MS);
+    },
   });
 }
 
@@ -200,86 +330,75 @@ export function useExportContacts(accountId: string | null) {
   });
 }
 
-/** Rename or recolour one tag. */
-export function useUpdateTag(accountId: string | null) {
+/** Rename or recolour one tag (a rename is a queued job, read again after it). */
+export function useUpdateTag() {
+  const reads = useQueuedJobReads();
   return useAppMutation({
-    mutationFn: (vars: { tag: ContactTag; name?: string; color?: TagColor }) =>
+    mutationFn: (vars: OnAccount<{ tag: ContactTag; name?: string; color?: TagColor }>) =>
       api.updateContactTag(vars.tag.id, {
         ...(vars.name ? { name: vars.name } : {}),
         ...(vars.color ? { color: vars.color } : {}),
       }),
-    invalidateKeys: useContactWriteKeys(accountId),
     successMessage: (_data, vars) =>
       vars.name
         ? t(AUDIENCE_KEYS.toast.renamed, { from: vars.tag.tag, to: vars.name })
         : t(AUDIENCE_KEYS.toast.recoloured, { tag: vars.tag.tag }),
+    // A new name is a queued job on the contacts; a colour alone is not.
+    onSuccess: (_data, vars) => {
+      reads.readNow(vars);
+      if (vars.name) reads.readAfterJob(vars);
+    },
   });
 }
 
-/** Merge one tag into another. */
-export function useMergeTag(accountId: string | null) {
+/** Merge one tag into another (a queued job, read again after it). */
+export function useMergeTag() {
+  const reads = useQueuedJobReads();
   return useAppMutation({
-    mutationFn: (vars: { from: ContactTag; into: ContactTag }) =>
+    mutationFn: (vars: OnAccount<{ from: ContactTag; into: ContactTag }>) =>
       api.mergeContactTags([vars.from.id], vars.into.id),
-    invalidateKeys: useContactWriteKeys(accountId),
     successMessage: (_data, vars) =>
       t(AUDIENCE_KEYS.toast.merged, { from: vars.from.tag, to: vars.into.tag }),
+    onSuccess: (_data, vars) => {
+      reads.readNow(vars);
+      reads.readAfterJob(vars);
+    },
   });
 }
 
-/** Delete one tag (it comes off every contact). */
-export function useDeleteTag(accountId: string | null) {
+/** Delete one tag; it comes off every contact (a queued job, read again after it). */
+export function useDeleteTag() {
+  const reads = useQueuedJobReads();
   return useAppMutation({
-    mutationFn: (tag: ContactTag) => api.deleteContactTag(tag.id),
-    invalidateKeys: useContactWriteKeys(accountId),
-    successMessage: (_data, tag) => t(AUDIENCE_KEYS.toast.tagDeleted, { tag: tag.tag }),
+    mutationFn: (vars: OnAccount<{ tag: ContactTag }>) =>
+      api.deleteContactTag(vars.tag.id),
+    successMessage: (_data, vars) =>
+      t(AUDIENCE_KEYS.toast.tagDeleted, { tag: vars.tag.tag }),
+    onSuccess: (_data, vars) => {
+      reads.readNow(vars);
+      reads.readAfterJob(vars);
+    },
   });
-}
-
-/** `text` with every run of other characters as one `_`, no `_` at either end. */
-function snake(text: string): string {
-  const words = text
-    .toLowerCase()
-    .split(/[^a-z0-9]/)
-    .filter(Boolean);
-  return words.join('_');
-}
-
-/** A label as a property key: lowercase letters, digits and `_`, starting with a letter. */
-export function propertyKeyOf(label: string): string {
-  const slug = snake(label.normalize('NFKD'));
-  const start = slug.search(/[a-z]/);
-  const key = start === -1 ? '' : slug.slice(start).slice(0, 40);
-  return key.endsWith('_') ? key.slice(0, -1) || 'property' : key || 'property';
-}
-
-/** A comma-separated options line as `one_of` options (value = its key form). */
-export function propertyOptionsOf(line: string): { value: string; label: string }[] {
-  const seen = new Set<string>();
-  const options: { value: string; label: string }[] = [];
-  for (const part of line.split(',')) {
-    const label = part.trim();
-    const value = snake(label).slice(0, 40);
-    if (!value || seen.has(value)) continue;
-    seen.add(value);
-    options.push({ value, label: label.slice(0, 50) });
-  }
-  return options;
 }
 
 /** Create a custom property; it becomes a column, switched on. */
 export function useCreateProperty(accountId: string | null) {
   const organizationId = useOrganizationId();
+  const queryClient = useQueryClient();
+  const propertiesKey = audienceQueryKeys.properties(organizationId, accountId);
   return useAppMutation({
-    mutationFn: (vars: { label: string; type: PropertyType; options: string }) =>
-      api.createContactProperty({
+    mutationFn: (vars: { label: string; type: PropertyType; options: string }) => {
+      // The account's keys (at most 20, read by the page): a second `property` becomes `property_2`.
+      const cached = queryClient.getQueryData<ContactProperty[]>(propertiesKey) ?? [];
+      return api.createContactProperty({
         channelAccountId: accountId ?? '',
-        key: propertyKeyOf(vars.label),
+        key: propertyKeyOf(vars.label, new Set(cached.map((property) => property.key))),
         label: vars.label,
         type: vars.type,
         options: vars.type === 'one_of' ? propertyOptionsOf(vars.options) : undefined,
-      }),
-    invalidateKeys: [audienceQueryKeys.properties(organizationId, accountId)],
+      });
+    },
+    invalidateKeys: [propertiesKey],
     successMessage: (property) =>
       t(AUDIENCE_KEYS.toast.created, { name: property.label }),
   });

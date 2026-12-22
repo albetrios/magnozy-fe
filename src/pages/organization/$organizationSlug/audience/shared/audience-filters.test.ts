@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 
 import {
+  type AudienceRule,
   contactFilterQuery,
   contactListQuery,
   newRule,
@@ -69,6 +70,21 @@ describe('audience filters', () => {
     ).toEqual({});
   });
 
+  it('searches an @handle once 3 characters follow its leading @ signs and spaces (#57, C2)', () => {
+    const searchOf = (q: string) => contactFilterQuery({ q, tag: '' }, [], NOW).q;
+    expect(searchOf('@handle')).toBe('@handle');
+    expect(searchOf('  @abc ')).toBe('@abc');
+    expect(searchOf('abc')).toBe('abc');
+    expect(searchOf('@ab')).toBeUndefined();
+    expect(searchOf('ab')).toBeUndefined();
+    expect(searchOf('@')).toBeUndefined();
+    expect(searchOf('@ abc')).toBe('@ abc');
+    expect(searchOf('@  a')).toBeUndefined();
+    expect(searchOf('@ ab')).toBeUndefined();
+    expect(searchOf('@@ a')).toBeUndefined();
+    expect(searchOf('@ @')).toBeUndefined();
+  });
+
   it('sends an exact username as a condition', () => {
     const query = contactFilterQuery(
       { q: '', tag: '' },
@@ -88,7 +104,7 @@ describe('audience filters', () => {
     expect(any).toEqual({
       conditions: JSON.stringify({
         op: 'and',
-        items: [{ field: 'automation', state: 'ran' }],
+        items: [{ field: 'automation', state: 'ran', days: 7 }],
       }),
     });
     const one = contactFilterQuery(
@@ -98,8 +114,34 @@ describe('audience filters', () => {
     );
     expect(JSON.parse(one.conditions ?? '{}')).toEqual({
       op: 'and',
-      items: [{ field: 'automation', state: 'ran', automation_id: 'aut_1' }],
+      items: [{ field: 'automation', state: 'ran', days: 7, automation_id: 'aut_1' }],
     });
+  });
+
+  it('sends the engagement automation rules with their When and Automation (#52, C1)', () => {
+    const itemsOf = (rule: AudienceRule) =>
+      (
+        JSON.parse(
+          contactFilterQuery({ q: '', tag: '' }, [rule], NOW).conditions ?? '{}',
+        ) as { items: unknown[] }
+      ).items;
+    expect(itemsOf({ kind: 'engAuto', days: 30 })).toEqual([
+      { field: 'automation', state: 'ran', days: 30 },
+    ]);
+    // "Gave email or phone" is an email or phone given through an automation, not "has one".
+    expect(itemsOf({ kind: 'engForm', days: 7, automationId: 'aut_1' })).toEqual([
+      { field: 'automation', state: 'gave_details', days: 7, automation_id: 'aut_1' },
+    ]);
+    expect(itemsOf(newRule('engForm'))).toEqual([
+      { field: 'automation', state: 'gave_details', days: 7 },
+    ]);
+    // A custom window stays within magnozy-be's 1–365 days.
+    expect(itemsOf({ kind: 'engForm', days: 900, custom: true })).toEqual([
+      { field: 'automation', state: 'gave_details', days: 365 },
+    ]);
+    expect(itemsOf({ kind: 'engAuto', days: 0, custom: true })).toEqual([
+      { field: 'automation', state: 'ran', days: 1 },
+    ]);
   });
 
   it('replaces a rule of the same kind', () => {

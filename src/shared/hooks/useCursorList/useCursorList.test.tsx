@@ -5,7 +5,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import type { ListPage } from '@/shared/api/fetch-list-page.ts';
 
-import { useCursorList } from './useCursorList.ts';
+import { pollFirstPages, useCursorList } from './useCursorList.ts';
 
 type Row = { id: string };
 
@@ -334,6 +334,27 @@ describe('useCursorList', () => {
     } finally {
       vi.useRealTimers();
     }
+  });
+
+  it('runs a poll tick on demand for the mounted lists under a key, and no others (#55)', async () => {
+    const pages = new Map<string | undefined, ListPage<Row>>([
+      [undefined, firstPage('a', 'b')],
+      ['cur_2', { rows: [{ id: 'c' }, { id: 'd' }], next: 'cur_3', hasMore: true }],
+      ['cur_3', { rows: [{ id: 'e' }], next: null, hasMore: false }],
+    ]);
+    const { queryFn, unmount } = await threePagesPolled(pages);
+
+    pollFirstPages(client, ['other']);
+    pollFirstPages(client, ['list']);
+    // Three pages loaded, the first unmoved: the first page alone.
+    await waitFor(() => expect(queryFn).toHaveBeenCalledWith(undefined));
+    await new Promise((resolve) => setTimeout(resolve, 20));
+    expect(queryFn).toHaveBeenCalledTimes(1);
+
+    unmount();
+    pollFirstPages(client, ['list']);
+    await new Promise((resolve) => setTimeout(resolve, 20));
+    expect(queryFn).toHaveBeenCalledTimes(1);
   });
 
   it('does not fetch when disabled', () => {

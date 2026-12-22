@@ -16,6 +16,17 @@ export const audienceQueryKeys = {
     query: Record<string, string>,
     page: string,
   ) => [...audienceQueryKeys.lists(organizationId, accountId), query, page] as const,
+  /**
+   * The Segments menu's counts — one list estimate per rule set. Under the lists,
+   * so a contact write refreshes them too.
+   */
+  counts: (organizationId: string | null, accountId: string | null) =>
+    [...audienceQueryKeys.lists(organizationId, accountId), 'count'] as const,
+  count: (
+    organizationId: string | null,
+    accountId: string | null,
+    query: Record<string, string>,
+  ) => [...audienceQueryKeys.counts(organizationId, accountId), query] as const,
   tags: (organizationId: string | null, accountId: string | null) =>
     [...audienceQueryKeys.account(organizationId, accountId), 'tags'] as const,
   properties: (organizationId: string | null, accountId: string | null) =>

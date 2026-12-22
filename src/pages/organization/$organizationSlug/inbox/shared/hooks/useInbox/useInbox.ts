@@ -1,16 +1,21 @@
 import { type InfiniteData, useQueryClient } from '@tanstack/react-query';
 import { useEffect, useRef } from 'react';
 
+import { ERRORS_KEYS } from '@/lib/i18n/errors.constants.ts';
 import i18n from '@/lib/i18n/i18n.ts';
+import { INBOX_CHANGES_POLL_MS } from '@/shared/api/conversation-counts-api.ts';
 import type { ListPage } from '@/shared/api/fetch-list-page.ts';
 import { useAppMutation } from '@/shared/hooks/useAppMutation/index.ts';
 import { useAppQuery } from '@/shared/hooks/useAppQuery/index.ts';
+import { usePauseCountsPoll } from '@/shared/hooks/useConversationCounts/index.ts';
 import { useCursorList } from '@/shared/hooks/useCursorList/index.ts';
+import { useMyMembershipId } from '@/shared/hooks/useMyMembership/index.ts';
 import { notify } from '@/shared/notify/index.ts';
 import { useOrganizationId } from '@/shared/store/useOrganizationStore/index.ts';
 
-import { INBOX_CHANGES_POLL_MS, INBOX_KEYS, INBOX_NS } from '../../../inbox.constants.ts';
+import { INBOX_KEYS, INBOX_NS } from '../../../inbox.constants.ts';
 import type { InboxFilter } from '../../../inbox.search.ts';
+import { assignmentOf } from '../../conversation-format.ts';
 import * as api from '../../inbox-api.ts';
 import type { Conversation, Message } from '../../inbox-contracts.ts';
 import { inboxQueryKeys } from '../../inbox-query-keys.ts';
@@ -37,11 +42,13 @@ export function useConversations(filter: InboxFilter, q: string) {
 /**
  * Polls `GET …/conversations/changes` while the inbox is open (KICKOFF §5) and
  * refreshes what moved: the lists, the counts, and each changed conversation
- * and its messages. A cursor older than 24 hours asks for a full reload.
+ * and its messages. A cursor older than 24 hours asks for a full reload. The
+ * counts' own poll pauses meanwhile: this one reads them when they moved (#62).
  */
 export function useInboxChangesPolling() {
   const organizationId = useOrganizationId();
   const queryClient = useQueryClient();
+  usePauseCountsPoll();
   const since = useRef(new Date().toISOString());
   const changes = useAppQuery({
     queryKey: [...inboxQueryKeys.all(organizationId), 'changes'],
@@ -110,10 +117,22 @@ function useConversationWriteKeys() {
   ];
 }
 
-/** Take a conversation (the automations wait while the caller holds it). */
+/**
+ * Take a conversation (the automations wait while the caller holds it). "Take over" on a chat a
+ * teammate holds assigns it to the caller (`PATCH`, route 159) — `take` refuses that one with a
+ * 409 (#60); a free chat, or one the Instagram app holds, is taken. No confirm step. Which one
+ * depends on who the caller is: while the membership id still loads nothing is sent (the
+ * thread header and the swipe offer neither until it is known).
+ */
 export function useTakeConversation() {
+  const myMembershipId = useMyMembershipId();
   return useAppMutation({
-    mutationFn: (conversation: Conversation) => api.takeConversation(conversation.id),
+    mutationFn: async (conversation: Conversation) => {
+      if (myMembershipId === undefined) throw new Error(ERRORS_KEYS.api.unexpected);
+      return myMembershipId && assignmentOf(conversation, myMembershipId) === 'teammate'
+        ? api.assignConversation(conversation.id, myMembershipId)
+        : api.takeConversation(conversation.id);
+    },
     invalidateKeys: useConversationWriteKeys(),
     successMessage: (_data, conversation) =>
       i18n.t(INBOX_KEYS.toast.take, {
@@ -136,14 +155,39 @@ export function useReleaseConversation() {
   });
 }
 
-/** Mark one read for the team — silent: on open, and the phone's swipe (inbox.md › Row click). */
+/** One mark-read: the chat, and the time of the last message it marks read. */
+interface MarkReadVars {
+  id: string;
+  /** The chat's `last_message.at` when marked — only to tell one mark from the next. */
+  at: string;
+}
+
+/**
+ * Mark one read for the team — silent: on open, and the phone's swipe (inbox.md › Row click).
+ * Each last message is its own write (#61): a mark for a newer message is sent even while the
+ * one before is still in flight, never joined to it (useAppMutation joins equal variables).
+ */
 export function useMarkConversationRead() {
   return useAppMutation({
-    mutationFn: (id: string) => api.markConversationRead(id),
+    mutationFn: (vars: MarkReadVars) => api.markConversationRead(vars.id),
     invalidateKeys: useConversationWriteKeys(),
     // Opening a chat is not an action the user asked to hear about.
     notifyOnError: false,
   });
+}
+
+/**
+ * "Sent to @handle" — only for a message that went. One Meta refused still answers 200 (saved
+ * `failed`): the log shows "Not sent" + Retry under it, so no toast confirms it (#63).
+ */
+function notifySentUnlessFailed(message: Message, conversation: Conversation) {
+  if (message.send_status === 'failed') return;
+  notify.success(
+    i18n.t(INBOX_KEYS.toast.sent, {
+      ns: INBOX_NS,
+      handle: conversationHandle(conversation),
+    }),
+  );
 }
 
 /** One reply the composer sends: its text and the id of the bubble shown while it goes. */
@@ -223,17 +267,7 @@ export function useSendReply(conversation: Conversation) {
     },
     // The lists and counts move with a reply; the message log was patched above.
     invalidateKeys: useConversationWriteKeys(),
-    // A reply Meta refused still answers 200 (saved `failed`): the log shows
-    // "Not sent" + Retry under it, so only a reply that went is confirmed.
-    onSuccess: (message) => {
-      if (message.send_status === 'failed') return;
-      notify.success(
-        i18n.t(INBOX_KEYS.toast.sent, {
-          ns: INBOX_NS,
-          handle: conversationHandle(conversation),
-        }),
-      );
-    },
+    onSuccess: (message) => notifySentUnlessFailed(message, conversation),
   });
 }
 
@@ -305,7 +339,10 @@ export function useMarkConversationUnread() {
   });
 }
 
-/** Send a picture, voice note or pdf (a `message-media` upload, then the message). */
+/**
+ * Send a picture, voice note or pdf (a `message-media` upload, then the message); confirmed like
+ * a text reply — no "Sent" for one Instagram refused (#63).
+ */
 export function useSendAttachment(conversation: Conversation) {
   const organizationId = useOrganizationId();
   return useAppMutation({
@@ -316,11 +353,11 @@ export function useSendAttachment(conversation: Conversation) {
         file,
         idempotencyKey: action.idempotencyKey,
       }),
-    invalidateKeys: [inboxQueryKeys.messages(organizationId, conversation.id)],
-    successMessage: () =>
-      i18n.t(INBOX_KEYS.toast.sent, {
-        ns: INBOX_NS,
-        handle: conversationHandle(conversation),
-      }),
+    // The log shows the message (sent, or "Not sent" + Retry); the lists and counts move with it.
+    invalidateKeys: [
+      ...useConversationWriteKeys(),
+      inboxQueryKeys.messages(organizationId, conversation.id),
+    ],
+    onSuccess: (message) => notifySentUnlessFailed(message, conversation),
   });
 }

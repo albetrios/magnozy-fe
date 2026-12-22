@@ -13,6 +13,7 @@ import {
   ResponsiveDialogTitle,
 } from '@/shared/components/ResponsiveDialog/index.ts';
 import { Tag } from '@/shared/icons/index.ts';
+import { useOrganizationId } from '@/shared/store/useOrganizationStore/index.ts';
 
 import {
   AUDIENCE_KEYS,
@@ -75,9 +76,10 @@ export function ManageTagsDialog({
 }) {
   const { t } = useTranslation(AUDIENCE_NS);
   const [deleting, setDeleting] = useState<ContactTag | null>(null);
-  const update = useUpdateTag(accountId);
-  const merge = useMergeTag(accountId);
-  const remove = useDeleteTag(accountId);
+  const organizationId = useOrganizationId();
+  const update = useUpdateTag();
+  const merge = useMergeTag();
+  const remove = useDeleteTag();
 
   return (
     <>
@@ -111,9 +113,11 @@ export function ManageTagsDialog({
                     canWrite={canWrite}
                     actions={{
                       onRecolour: (target, color) =>
-                        update.mutate({ tag: target, color }),
-                      onRename: (target, name) => update.mutate({ tag: target, name }),
-                      onMerge: (from, into) => merge.mutate({ from, into }),
+                        update.mutate({ organizationId, accountId, tag: target, color }),
+                      onRename: (target, name) =>
+                        update.mutate({ organizationId, accountId, tag: target, name }),
+                      onMerge: (from, into) =>
+                        merge.mutate({ organizationId, accountId, from, into }),
                       onDelete: setDeleting,
                     }}
                   />
@@ -136,7 +140,8 @@ export function ManageTagsDialog({
         cancelLabel={t(AUDIENCE_KEYS.confirm.keep)}
         destructive
         onConfirm={async () => {
-          if (deleting) await remove.mutateAsync(deleting);
+          if (deleting)
+            await remove.mutateAsync({ organizationId, accountId, tag: deleting });
           setDeleting(null);
         }}
       />

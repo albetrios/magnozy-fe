@@ -1,4 +1,5 @@
 import { act, fireEvent, screen, waitFor } from '@testing-library/react';
+import { useState } from 'react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import { renderWithProviders } from '@/tests/utils/renderWithProviders.tsx';
@@ -250,6 +251,58 @@ describe('Composer', () => {
     const field = await typeReply('On my way');
     fireEvent.keyDown(field, { key: 'Enter' });
     await waitFor(() => expect(field).toHaveValue('On my way'));
+  });
+
+  describe('a reply refused after another chat opened (#59)', () => {
+    /** Two chats on one page: the composer is keyed by its chat, as ConversationPage does. */
+    function TwoChats() {
+      const [id, setId] = useState('igc_one');
+      return (
+        <>
+          <button
+            type="button"
+            onClick={() =>
+              setId((current) => (current === 'igc_one' ? 'igc_two' : 'igc_one'))
+            }
+          >
+            Other chat
+          </button>
+          <Composer
+            key={id}
+            conversation={conversationFixture({
+              id,
+              window: { is_open: true, ends_at: null },
+            })}
+          />
+        </>
+      );
+    }
+
+    it('puts the text back in its own chat, never in the other', async () => {
+      can.value = true;
+      const answer = Promise.withResolvers<Awaited<ReturnType<typeof sendReply>>>();
+      vi.mocked(sendReply).mockReset();
+      vi.mocked(sendReply).mockReturnValue(answer.promise);
+      renderWithProviders(<TwoChats />);
+      fireEvent.change(await screen.findByTestId('inbox-composer'), {
+        target: { value: 'A long reply for chat one' },
+      });
+      fireEvent.keyDown(screen.getByTestId('inbox-composer'), { key: 'Enter' });
+      await waitFor(() => expect(sendReply).toHaveBeenCalledTimes(1));
+      expect(screen.getByTestId('inbox-composer')).toHaveValue('');
+
+      // Chat two opens before the answer; then chat one's send is refused.
+      fireEvent.click(screen.getByRole('button', { name: 'Other chat' }));
+      await act(async () => answer.reject(new Error('refused')));
+      expect(screen.getByTestId('inbox-composer')).toHaveValue('');
+
+      fireEvent.click(screen.getByRole('button', { name: 'Other chat' }));
+      await waitFor(() =>
+        expect(screen.getByTestId('inbox-composer')).toHaveValue(
+          'A long reply for chat one',
+        ),
+      );
+    });
   });
 
   it('reads an invisible-only reply as empty (D9)', async () => {
