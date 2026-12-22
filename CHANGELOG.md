@@ -1,5 +1,27 @@
 # Changelog
 
+## [1.24.0](https://github.com/albetrios/magnozy-fe/compare/v1.23.0...v1.24.0) (2026-12-22)
+
+
+### Added
+
+* **automations:** square reel previews, inline phone playback, no hover autoplay in the picker ([#82](https://github.com/albetrios/magnozy-fe/issues/82)) ([c36a7fd](https://github.com/albetrios/magnozy-fe/commit/c36a7fd4968a68d0a4b12dc57a7f954ee7f3bd0a))
+
+
+### Fixed
+
+* **audience:** lane nine edge cases on the audience page and the inbox ([#79](https://github.com/albetrios/magnozy-fe/issues/79)) ([1f79869](https://github.com/albetrios/magnozy-fe/commit/1f798692e445cacb6244633a4bf530815e932bc6))
+* **audience:** squeeze inner spaces in typed tag names (bug 56) ([#83](https://github.com/albetrios/magnozy-fe/issues/83)) ([dc7b670](https://github.com/albetrios/magnozy-fe/commit/dc7b67081d6b497f15c4c7444dc3298da89a2a3f))
+* **automations,broadcasts:** share link, hidden hello, broadcast time and Today (bugs 2, 25, 35, 40) ([#91](https://github.com/albetrios/magnozy-fe/issues/91)) ([5cf099f](https://github.com/albetrios/magnozy-fe/commit/5cf099f8273a77d9d162ef2cb949d281dec74d59))
+* **automations:** account list after disconnect, Editor reconnect, [@mention](https://github.com/mention) go-live (bugs 9, 14, 49) ([#87](https://github.com/albetrios/magnozy-fe/issues/87)) ([b25cc81](https://github.com/albetrios/magnozy-fe/commit/b25cc8129629ece39786f6d3d222b6db4600d8c8))
+* **automations:** lane eight website edge cases — builder saves and fields, bell links, account theme ([#76](https://github.com/albetrios/magnozy-fe/issues/76)) ([10ffac9](https://github.com/albetrios/magnozy-fe/commit/10ffac96568159944d649243a641a82852d30f69))
+* **automations:** show an older picked post in the editor preview ([#80](https://github.com/albetrios/magnozy-fe/issues/80)) ([a01e11f](https://github.com/albetrios/magnozy-fe/commit/a01e11f22d206f74ca7cc44674e9c130dff7fe0d))
+* **channel-connect:** offer the free account when re-adding a disconnected Instagram account (bug 7) ([#88](https://github.com/albetrios/magnozy-fe/issues/88)) ([1d59815](https://github.com/albetrios/magnozy-fe/commit/1d5981506e81d029a87107b4144cf019262b33de))
+* **lane-eleven:** the DMs date reads its real day everywhere, the workspace URL follows the server's rule, plan-locked builder parts show the Creator lock ([#84](https://github.com/albetrios/magnozy-fe/issues/84)) ([4cb90c6](https://github.com/albetrios/magnozy-fe/commit/4cb90c6a0afb1456e0306a8c76f936e2248c43b9))
+* **lane-ten:** a copy keeps its saved audience, a paused account warns, a stale save is refused, leaving lands on your next team (bugs 66-77) ([#81](https://github.com/albetrios/magnozy-fe/issues/81)) ([1bc6818](https://github.com/albetrios/magnozy-fe/commit/1bc68189de5d0ac40022c40dad367895ec5c0934))
+* **settings:** finish a reconnect, keep the last account and refresh the former owner's view (bugs 8, 13, 79) ([#89](https://github.com/albetrios/magnozy-fe/issues/89)) ([9938a52](https://github.com/albetrios/magnozy-fe/commit/9938a525a9e391cc35e1ca6d9ad5090b12b2057e))
+* show business problems on Automations and sending stop on the account page (bugs 11, 12) ([#86](https://github.com/albetrios/magnozy-fe/issues/86)) ([7345257](https://github.com/albetrios/magnozy-fe/commit/73452570ca17898dabb4d00260b68704cb0073a7))
+
 ## [1.23.0](https://github.com/albetrios/magnozy-fe/compare/v1.22.0...v1.23.0) (2026-12-21)
 
 
