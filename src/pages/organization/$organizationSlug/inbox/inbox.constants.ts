@@ -85,7 +85,8 @@ export const INBOX_KEYS = {
   message: {
     love: 'message.love',
     unlove: 'message.unlove',
-    reacted: 'message.reacted',
+    reactedBy: 'message.reactedBy',
+    reactedByYou: 'message.reactedByYou',
     sentBy: 'message.sentBy',
     sentByTeam: 'message.sentByTeam',
     automation: 'message.automation',
@@ -186,6 +187,8 @@ export const INBOX_TEST_IDS = {
   pickEmpty: 'inbox-pick-conversation',
   react: 'inbox-message-react',
   reaction: 'inbox-message-reaction',
+  reactionTheirs: 'inbox-message-reaction-theirs',
+  reactionOurs: 'inbox-message-reaction-ours',
   noneEmpty: 'inbox-no-conversations',
   back: 'inbox-back',
   viewAudience: 'inbox-view-audience',

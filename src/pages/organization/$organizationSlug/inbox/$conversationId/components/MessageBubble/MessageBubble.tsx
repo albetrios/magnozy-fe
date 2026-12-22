@@ -116,6 +116,21 @@ const TAP_KEYS = {
 /** Kinds whose picture shows as a story frame (tall) rather than a photo. */
 const STORY_KINDS = new Set(['story_reply', 'story_mention']);
 
+/** The attachment types drawn as a photo, a video, a voice tile or a file tile. */
+const DRAWN_ATTACHMENT_TYPES = new Set(['image', 'video', 'audio', 'file']);
+
+/**
+ * Whether `Attachment` draws anything for this message: a shared post, a story frame, or a
+ * photo, video, voice or file — not a type it does not know. The reaction badge sits on the
+ * attachment only when one is drawn (lane 12 #4).
+ */
+function drawsAttachment(message: Message): boolean {
+  const first = message.attachments[0];
+  if (!first) return false;
+  if (message.kind === 'shared_post' || STORY_KINDS.has(message.kind)) return true;
+  return DRAWN_ATTACHMENT_TYPES.has(first.type);
+}
+
 /**
  * What the message carries, drawn as Instagram draws it in a DM: her photo or video, the story
  * she answered or mentioned you in (a tall frame), the post or reel she shared (a card with its
@@ -125,7 +140,7 @@ const STORY_KINDS = new Set(['story_reply', 'story_mention']);
 function Attachment({ message, paint }: { message: Message; paint: string }) {
   const { t } = useTranslation(INBOX_NS);
   const first = message.attachments[0];
-  if (!first) return null;
+  if (!(first && drawsAttachment(message))) return null;
   if (message.kind === 'shared_post') {
     return (
       <span
@@ -408,33 +423,107 @@ function Status({
   );
 }
 
-/**
- * The emoji under a message — hers (`reaction`, contract C2), or the team's heart — on its text
- * bubble, or on its picture or file when it has no text (lane 12 #4). Screen readers hear
- * "Reacted ❤️".
- */
-function ReactionBadge({
-  reaction,
-  incoming,
+/** The heart the team gives one of her messages (`love` on the wire). */
+const TEAM_HEART = '❤️';
+
+/** Who reacted to a message: her emoji (`reaction`, contract C2) and the team's own heart. */
+interface Reactions {
+  theirs: string | null;
+  ours: string | null;
+}
+
+/** A message's reactions: hers from magnozy-be, ours from this session's heart. */
+function reactionsOf({
+  message,
+  loved,
 }: {
-  reaction: string | null;
-  incoming: boolean;
+  message: Message;
+  loved: boolean;
+}): Reactions {
+  return { theirs: message.reaction?.emoji ?? null, ours: loved ? TEAM_HEART : null };
+}
+
+/** Whether anyone reacted. */
+function hasReactions(reactions: Reactions): boolean {
+  return reactions.theirs !== null || reactions.ours !== null;
+}
+
+/**
+ * Where the reactions hang (lane 12 #4): on the text bubble; with no text, on the picture or
+ * file `Attachment` draws; nowhere on a removed message or one with nothing drawn — so a badge
+ * never floats over nothing, and room is kept under the message only when one shows.
+ */
+function badgePlaceOf({
+  message,
+  text,
+  reactions,
+}: {
+  message: Message;
+  text: string | null;
+  reactions: Reactions;
+}): 'bubble' | 'attachment' | null {
+  if (!hasReactions(reactions) || message.is_unsent) return null;
+  if (text) return 'bubble';
+  return drawsAttachment(message) ? 'attachment' : null;
+}
+
+/** One reaction's pill: its emoji, and who gave it for screen readers. */
+function ReactionPill({
+  emoji,
+  label,
+  testId,
+}: {
+  emoji: string;
+  label: string;
+  testId: string;
 }) {
-  const { t } = useTranslation(INBOX_NS);
-  if (!reaction) return null;
   return (
     <span
       data-slot="pill"
-      data-testid={INBOX_TEST_IDS.reaction}
-      className={cn(
-        'bg-background border-border absolute -bottom-3 rounded-full border px-1 text-[0.6875rem] leading-4.5 shadow-xs',
-        incoming ? 'end-2' : 'start-2',
-      )}
+      data-testid={testId}
+      className="bg-background border-border rounded-full border px-1 text-[0.6875rem] leading-4.5 shadow-xs"
     >
-      <span aria-hidden>{reaction}</span>
-      <span className="sr-only">
-        {t(INBOX_KEYS.message.reacted, { emoji: reaction })}
-      </span>
+      <span aria-hidden>{emoji}</span>
+      <span className="sr-only">{label}</span>
+    </span>
+  );
+}
+
+/**
+ * The reactions under a message — hers (`reaction`, contract C2) and the team's heart, side by
+ * side, each saying who reacted ("@sunny reacted 😂", "You reacted ❤️") — on its text bubble, or
+ * on its picture or file when it has no text (lane 12 #4). The message keeps room under it, so
+ * the badge never covers the "Seen" / "Sent" line.
+ */
+function ReactionBadge({
+  reactions,
+  name,
+  incoming,
+}: {
+  reactions: Reactions;
+  name: string;
+  incoming: boolean;
+}) {
+  const { t } = useTranslation(INBOX_NS);
+  return (
+    <span
+      data-testid={INBOX_TEST_IDS.reaction}
+      className={cn('absolute -bottom-3 flex gap-0.5', incoming ? 'end-2' : 'start-2')}
+    >
+      {reactions.theirs ? (
+        <ReactionPill
+          emoji={reactions.theirs}
+          label={t(INBOX_KEYS.message.reactedBy, { name, emoji: reactions.theirs })}
+          testId={INBOX_TEST_IDS.reactionTheirs}
+        />
+      ) : null}
+      {reactions.ours ? (
+        <ReactionPill
+          emoji={reactions.ours}
+          label={t(INBOX_KEYS.message.reactedByYou, { emoji: reactions.ours })}
+          testId={INBOX_TEST_IDS.reactionOurs}
+        />
+      ) : null}
     </span>
   );
 }
@@ -443,14 +532,20 @@ function ReactionBadge({
 function MessageBody({
   message,
   text,
-  reaction,
+  reactions,
+  badgePlace,
+  name,
   sentAt,
   joinsPrevious,
   joinsNext,
 }: {
   message: Message;
   text: string | null;
-  reaction: string | null;
+  reactions: Reactions;
+  /** Where the reactions hang: `badgePlaceOf`. */
+  badgePlace: 'bubble' | 'attachment' | null;
+  /** The chat's handle: her reaction's label names her. */
+  name: string;
   sentAt: string;
   joinsPrevious: boolean;
   joinsNext: boolean;
@@ -466,17 +561,16 @@ function MessageBody({
       </span>
     );
   }
-  // With no text bubble, the reaction sits on the picture or file instead (#4).
-  const badgeOnAttachment = reaction !== null && !text && message.attachments.length > 0;
+  const badge = <ReactionBadge reactions={reactions} name={name} incoming={incoming} />;
   return (
     <>
-      {badgeOnAttachment ? (
+      {badgePlace === 'attachment' ? (
         <span
           data-slot="reacted-attachment"
           className="relative flex max-w-full flex-col"
         >
           <Attachment message={message} paint={paint} />
-          <ReactionBadge reaction={reaction} incoming={incoming} />
+          {badge}
         </span>
       ) : (
         <Attachment message={message} paint={paint} />
@@ -494,7 +588,7 @@ function MessageBody({
           )}
         >
           {text}
-          <ReactionBadge reaction={reaction} incoming={incoming} />
+          {badgePlace === 'bubble' ? badge : null}
         </p>
       ) : null}
       <SentContent message={message} />
@@ -623,7 +717,8 @@ export function MessageBubble({
   const contextKey = tap ? TAP_KEYS[tap.source] : CONTEXT_KEYS[message.kind];
   const canReact = incoming && !message.is_unsent && onReact !== undefined;
   const text = tap ? (tap.title ?? '') : message.text;
-  const reaction = message.reaction?.emoji ?? (loved ? '❤️' : null);
+  const reactions = reactionsOf({ message, loved });
+  const badgePlace = badgePlaceOf({ message, text, reactions });
   const sentAt = formatDate(message.sent_at, { dateStyle: 'medium', timeStyle: 'short' });
 
   const status = (
@@ -645,7 +740,6 @@ export function MessageBubble({
         'group/message flex max-w-[min(80%,17.5rem)] flex-col gap-1',
         incoming ? 'items-start self-start' : 'items-end self-end',
         joinsPrevious ? '-mt-1.5' : 'mt-1',
-        reaction && 'mb-2',
       )}
     >
       {joinsPrevious ? null : <Caption message={message} />}
@@ -658,12 +752,16 @@ export function MessageBubble({
           className={cn(
             'flex min-w-0 flex-col gap-1',
             incoming ? 'items-start' : 'items-end',
+            // Room for the reactions hanging under the message, above the "Seen" line.
+            badgePlace !== null && 'pb-3',
           )}
         >
           <MessageBody
             message={message}
             text={text}
-            reaction={reaction}
+            reactions={reactions}
+            badgePlace={badgePlace}
+            name={handle}
             sentAt={sentAt}
             joinsPrevious={joinsPrevious}
             joinsNext={joinsNext}

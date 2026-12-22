@@ -4,6 +4,7 @@ import { describe, expect, it, vi } from 'vitest';
 import { renderWithProviders } from '@/tests/utils/renderWithProviders.tsx';
 
 import { messageFixture } from '../../../shared/inbox.fixtures.ts';
+import type { Message } from '../../../shared/inbox-contracts.ts';
 import { MessageBubble } from './MessageBubble.tsx';
 
 describe('MessageBubble', () => {
@@ -462,62 +463,100 @@ describe('MessageBubble', () => {
   });
 
   describe('her reaction (lane 12 #4)', () => {
-    it('shows her heart on a text message, named for screen readers', async () => {
+    /** Renders one message as the log does, with what the team hearted this session. */
+    function renderReacted(overrides: Partial<Message>, loved = false) {
       renderWithProviders(
         <MessageBubble
           handle="@sunny"
           isWindowOpen
-          message={messageFixture({
-            sender_type: 'team_member',
-            send_status: 'sent',
-            reaction: { emoji: '❤️' },
-          })}
-          isLastSeen={false}
+          message={messageFixture(overrides)}
+          loved={loved}
+          isLastSeen
           onRetry={vi.fn()}
           retrying={false}
         />,
       );
+    }
+
+    it('shows her heart on a text message, saying she reacted', async () => {
+      renderReacted({
+        sender_type: 'team_member',
+        send_status: 'sent',
+        reaction: { emoji: '❤️' },
+      });
       const badge = await screen.findByTestId('inbox-message-reaction');
-      expect(badge).toHaveTextContent('❤️');
-      expect(badge).toHaveTextContent('Reacted ❤️');
       expect(badge.closest('[data-slot="chat-bubble"]')).not.toBeNull();
+      expect(screen.getByTestId('inbox-message-reaction-theirs')).toHaveTextContent(
+        '@sunny reacted ❤️',
+      );
+      expect(screen.queryByTestId('inbox-message-reaction-ours')).not.toBeInTheDocument();
+    });
+
+    it('keeps room under a reacted reply, so the heart never covers "Seen"', async () => {
+      renderReacted({
+        sender_type: 'team_member',
+        send_status: 'sent',
+        seen_at: '2026-12-12T10:01:00Z',
+        reaction: { emoji: '❤️' },
+      });
+      const bubble = (await screen.findByTestId('inbox-message-reaction')).closest(
+        '[data-slot="chat-bubble"]',
+      );
+      expect(bubble?.parentElement).toHaveClass('pb-3');
+      expect(bubble?.closest('li')).not.toHaveClass('mb-2');
+      expect(screen.getByText('Seen')).toBeInTheDocument();
+    });
+
+    it('keeps no room under a message nobody reacted to', async () => {
+      renderReacted({ sender_type: 'team_member', send_status: 'sent' });
+      const bubble = (await screen.findByText('Hello there')).closest(
+        '[data-slot="chat-bubble"]',
+      );
+      expect(bubble?.parentElement).not.toHaveClass('pb-3');
+      expect(screen.queryByTestId('inbox-message-reaction')).not.toBeInTheDocument();
     });
 
     it('shows her heart on a photo with no text', async () => {
-      renderWithProviders(
-        <MessageBubble
-          handle="@sunny"
-          isWindowOpen
-          message={messageFixture({
-            sender_type: 'team_member',
-            send_status: 'sent',
-            kind: 'image',
-            text: null,
-            attachments: [{ type: 'image', url: 'https://cdn.example/photo.jpg' }],
-            reaction: { emoji: '❤️' },
-          })}
-          isLastSeen={false}
-          onRetry={vi.fn()}
-          retrying={false}
-        />,
-      );
+      renderReacted({
+        sender_type: 'team_member',
+        send_status: 'sent',
+        kind: 'image',
+        text: null,
+        attachments: [{ type: 'image', url: 'https://cdn.example/photo.jpg' }],
+        reaction: { emoji: '❤️' },
+      });
       const badge = await screen.findByTestId('inbox-message-reaction');
       expect(badge.closest('[data-slot="reacted-attachment"]')).not.toBeNull();
-      expect(badge).toHaveTextContent('Reacted ❤️');
+      expect(badge).toHaveTextContent('@sunny reacted ❤️');
     });
 
-    it('draws no badge on a message nobody reacted to', async () => {
-      renderWithProviders(
-        <MessageBubble
-          handle="@sunny"
-          isWindowOpen
-          message={messageFixture()}
-          isLastSeen={false}
-          onRetry={vi.fn()}
-          retrying={false}
-        />,
+    it('draws her reaction and the team’s heart side by side, each saying who', async () => {
+      renderReacted({ reaction: { emoji: '😂' } }, true);
+      expect(
+        await screen.findByTestId('inbox-message-reaction-theirs'),
+      ).toHaveTextContent('@sunny reacted 😂');
+      expect(screen.getByTestId('inbox-message-reaction-ours')).toHaveTextContent(
+        'You reacted ❤️',
       );
-      await screen.findByText('Hello there');
+    });
+
+    it('draws no badge over nothing: a file of a type it cannot show, with no text', async () => {
+      renderReacted({
+        sender_type: 'team_member',
+        send_status: 'sent',
+        kind: 'file',
+        text: null,
+        seen_at: '2026-12-12T10:01:00Z',
+        attachments: [{ type: 'fallback', url: 'https://cdn.example/thing' }],
+        reaction: { emoji: '❤️' },
+      });
+      await screen.findByText('Seen');
+      expect(screen.queryByTestId('inbox-message-reaction')).not.toBeInTheDocument();
+    });
+
+    it('draws no badge on a removed message', async () => {
+      renderReacted({ is_unsent: true, reaction: { emoji: '❤️' } });
+      await screen.findByText('Message removed');
       expect(screen.queryByTestId('inbox-message-reaction')).not.toBeInTheDocument();
     });
   });

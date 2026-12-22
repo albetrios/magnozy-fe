@@ -71,7 +71,8 @@
   "message": {
     "love": "Heart this message",
     "unlove": "Remove your heart",
-    "reacted": "تفاعل: {{emoji}}",
+    "reactedBy": "تفاعل {{name}} بـ {{emoji}}",
+    "reactedByYou": "تفاعلتَ بـ {{emoji}}",
     "sentBy": "Sent by {{name}}",
     "sentByTeam": "Sent by your team",
     "automation": "Automation: {{name}}",
