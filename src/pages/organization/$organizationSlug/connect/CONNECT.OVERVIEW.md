@@ -12,7 +12,7 @@ goes straight to `done`. The sheet closes only in intro, choose, done and error.
 ## Meta's return
 
 Meta returns to magnozy-be's `META_REDIRECT_URI`, which must be `https://<app>/callback/meta`.
-Before leaving, the sheet stashes `{ organizationSlug, returnTo, kind }` in sessionStorage under
+Before leaving, the sheet (or a reconnect in Settings › Connected accounts) stashes `{ organizationSlug, returnTo, kind }` in sessionStorage under
 `CONNECT_RETURN_KEY` (`shared/channel-connect/connect-return.ts`); the callback page (lead patch) reads it and moves to
 `returnTo` with Meta's `code` + `state` (or `error`) appended. The grant stage then posts
 `POST /app/social/channel-connections/meta/callback` once per login state (idempotency key

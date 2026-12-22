@@ -57,15 +57,21 @@ export type AfterGrant =
   | { next: 'choose' }
   | { next: 'connecting'; ids: string[] };
 
-/** Pure: the next stage after the callback (one free account skips Choose; free accounts come before `reconnected`). */
-export function afterGrant(result: ConnectResult): AfterGrant {
+/**
+ * Pure: the next stage after the callback (one free account skips Choose; free accounts come
+ * before `reconnected`). A login started to reconnect only repairs what was broken: Meta's answer
+ * lists the business's other accounts too, and those are never added without being picked.
+ */
+export function afterGrant(result: ConnectResult, isReconnect = false): AfterGrant {
   if (result.outcome === 'cancelled') return { next: 'error', kind: 'cancel' };
   if (result.outcome === 'no_accounts_shared') return { next: 'error', kind: 'noacct' };
+  if (isReconnect && result.outcome === 'reconnected' && result.reconnectedCount > 0)
+    return { next: 'reconnected', count: result.reconnectedCount };
   // Free accounts win over `reconnected`: an account added back after a disconnect is free again.
   const free = result.accounts.filter((account) => account.state === 'free');
-  if (free.length === 1 && free[0])
+  if (free.length === 1 && free[0] && !isReconnect)
     return { next: 'connecting', ids: [free[0].providerAccountId] };
-  if (free.length > 1) return { next: 'choose' };
+  if (free.length > 0) return { next: 'choose' };
   if (result.outcome === 'reconnected')
     return { next: 'reconnected', count: result.reconnectedCount };
   const only = result.accounts[0];

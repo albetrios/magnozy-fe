@@ -1,5 +1,5 @@
 import { useNavigate } from '@tanstack/react-router';
-import { type ReactNode, useState } from 'react';
+import { type ReactNode, useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
 import { formatAgo } from '@/lib/i18n/format-ago.ts';
@@ -43,11 +43,13 @@ import {
   atHandle,
   ERROR_STATUS,
   handleInitials,
+  isLastAccount,
   type ReplySettings,
 } from './connected-accounts-api.ts';
 import {
   useAccountAutomationCounts,
   useAccountDetail,
+  useBusinesses,
   useDisconnectAccount,
   usePauseAccount,
   useSaveReplySettings,
@@ -118,8 +120,35 @@ function DetailBody({ account }: { account: AccountDetail }) {
   });
   const back = useBackToList();
   const disconnect = useDisconnectAccount();
+  const businesses = useBusinesses();
   const [confirming, setConfirming] = useState(false);
   const handle = atHandle(account.handle);
+  const [checking, setChecking] = useState(false);
+  const mountedRef = useRef(true);
+  useEffect(() => {
+    mountedRef.current = true;
+    return () => {
+      mountedRef.current = false;
+    };
+  }, []);
+  // The list's rule holds here too: the workspace keeps one account (bug 13). The accounts are
+  // read now, not from the cache — it may still count one just disconnected here or by someone
+  // else — and when they cannot be read there is no telling, so nothing is offered.
+  const askDisconnect = async () => {
+    setChecking(true);
+    const { data: list, isError } = await businesses.refetch();
+    if (!mountedRef.current) return;
+    setChecking(false);
+    if (isError || !list) {
+      notify.error(t(P.loadFailed));
+      return;
+    }
+    if (isLastAccount(list)) {
+      notify.info(t(P.lastAccount));
+      return;
+    }
+    setConfirming(true);
+  };
   return (
     <>
       <StatusSection account={account} canManage={canManage} />
@@ -134,7 +163,8 @@ function DetailBody({ account }: { account: AccountDetail }) {
             <Button
               variant="outline"
               className="min-h-10 rounded-md max-md:w-full"
-              onClick={() => setConfirming(true)}
+              isLoading={checking}
+              onClick={() => void askDisconnect()}
               data-testid="connected-detail-disconnect"
             >
               <X data-icon="inline-start" />

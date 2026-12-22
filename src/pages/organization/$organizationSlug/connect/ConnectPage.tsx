@@ -36,10 +36,13 @@ export function ConnectPage() {
   const navigate = useNavigate();
   const search = validateConnectSearch(useSearch({ strict: false }));
   const slug = useOrganizationStore((state) => state.organizationSlug) ?? '';
+  const kind = search.reconnect ? 'reconnect' : 'connect';
   const flow = useConnectFlow({
     search,
-    stageHref: (stage) => connectHref(slug, stage, search.from),
-    returnTo: () => connectReturnOf(slug, search.from),
+    // Trying a failed reconnect again is still a reconnect; the other stages drop the mark.
+    stageHref: (stage) =>
+      connectHref(slug, stage, search.from, stage === 'error' ? kind : 'connect'),
+    returnTo: () => connectReturnOf(slug, search.from, kind),
   });
   const channelAccounts = useChannelAccounts();
   // Unknown until the list loads — or when it failed to load — so the intro never reads
