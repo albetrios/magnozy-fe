@@ -140,6 +140,8 @@ describe('KeywordsSection', () => {
     const input = await openWords();
     fireEvent.change(input, { target: { value: '価格' } });
     fireEvent.keyDown(input, { key: 'Enter', isComposing: true });
+    // Safari ends the composition first: only the old key code still tells.
+    fireEvent.keyDown(input, { key: 'Enter', keyCode: 229 });
     expect(chips()).toEqual([]);
     expect(input).toHaveValue('価格');
     fireEvent.keyDown(input, { key: 'Enter' });

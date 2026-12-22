@@ -85,8 +85,10 @@ export function ChipInput(props: ChipInputProps) {
   };
 
   const onKeyDown = (event: KeyboardEvent<HTMLInputElement>) => {
-    // Enter that ends an IME composition picks its word, it does not add the chip.
-    if (event.nativeEvent.isComposing) return;
+    // Enter that ends an IME composition picks its word, it does not add the chip. Safari ends the
+    // composition before this keydown (`isComposing` is false): only the deprecated `keyCode` 229
+    // still tells.
+    if (event.nativeEvent.isComposing || event.keyCode === 229) return;
     if (event.key === 'Enter') {
       event.preventDefault();
       commit();
