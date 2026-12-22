@@ -9,13 +9,16 @@ open conversation is the child route `$conversationId/` in the right pane. Below
 768px it is one pane — the list, then the conversation as a full-screen layer.
 
 URL state (`inbox.search.ts`): `filter` (`all` · `unassigned` · `mine` · `unread`)
-and `q` (sent to magnozy-be from 2 characters). Both follow the pane, so back
+and `q` (sent to magnozy-be from 2 characters, leading `@` signs and spaces not
+counted — `@q` lists everything, as the Audience search does; #65). Both follow the pane, so back
 returns to the same list. The list polls `GET …/conversations/changes` every 15s
 and refreshes what moved; the counts (filter chips, the shell's Inbox badge) are
 read again every 15 s and when the tab comes back into focus
 (`INBOX_CHANGES_POLL_MS` in `src/shared/api/conversation-counts-api.ts`; lane 9,
-bug #62). On the inbox page the changes poll reads them when they moved, so the
-counts' own poll pauses there (`usePauseCountsPoll`). "Mark as unread" (the thread's ⋯ menu) calls
+bug #62). On the inbox page the changes poll reads them when they moved, and the
+list reads them when it first shows and whenever it brings a new or changed
+conversation (`useConversations`, D8) — so a DM from just before the inbox opened
+is counted — and the counts' own poll pauses there (`usePauseCountsPoll`). "Mark as unread" (the thread's ⋯ menu) calls
 `POST …/conversations/{id}/unread`; the list's swipe tiles do not offer it.
 "Take over" on a chat a teammate holds assigns it to me (`PATCH …/conversations/{id}`
 with my membership id, route 159 — `take` would answer 409); a free chat, or one the
