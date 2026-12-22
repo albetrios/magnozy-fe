@@ -199,7 +199,11 @@ export function useConnectFlow({
     void (async () => {
       try {
         const [results] = await Promise.all([
-          pickAccounts(connectionId, connecting),
+          pickAccounts({
+            connectionId,
+            ids: connecting,
+            loginState: granted.current ?? connectionId,
+          }),
           wait(CONNECT_TIMING_MS.perAccount * connecting.length),
         ]);
         if (!alive) return;

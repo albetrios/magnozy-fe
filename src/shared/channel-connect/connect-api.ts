@@ -94,17 +94,26 @@ export async function finishConnect(body: MetaReturn): Promise<ConnectResult> {
   };
 }
 
-/** `POST …/{channel_connection_id}/accounts` — adds up to 10 picked accounts. */
-export async function pickAccounts(
-  connectionId: string,
-  ids: readonly string[],
-): Promise<PickResult[]> {
+/**
+ * `POST …/{channel_connection_id}/accounts` — adds up to 10 picked accounts.
+ * The repeat key carries the Meta login's `state`: a retry of the same login replays, a new login
+ * (an account added back after a disconnect) is never answered from the old pick.
+ */
+export async function pickAccounts({
+  connectionId,
+  ids,
+  loginState,
+}: {
+  connectionId: string;
+  ids: readonly string[];
+  loginState: string;
+}): Promise<PickResult[]> {
   const res = await api.post(
     '/app/social/channel-connections/{channel_connection_id}/accounts',
     {
       params: { channel_connection_id: connectionId },
       body: { channel: 'instagram', provider_account_ids: [...ids] },
-      idempotencyKey: `channel-connect-accounts:${connectionId}:${[...ids].sort((a, b) => a.localeCompare(b)).join(',')}`,
+      idempotencyKey: `channel-connect-accounts:${loginState}:${connectionId}:${[...ids].sort((a, b) => a.localeCompare(b)).join(',')}`,
     },
   );
   return (res.data?.results ?? []).flatMap((item) =>
