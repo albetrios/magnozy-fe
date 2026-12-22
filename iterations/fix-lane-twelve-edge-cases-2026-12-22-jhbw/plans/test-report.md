@@ -43,3 +43,7 @@ What ran for the pre-merge review fixes (`fix(inbox): pre-merge review fixes (la
 | New tests fail on the old code | each new behaviour's tests were run against the code before the fix (by restoring the old file or switching the fix off)                                                                                                                                        | `MessageBubble` (HEAD's file): 6 new tests fail — the story frame then her photo, the grid under a story, her photo with no story stored, all her photos with no story stored, room above the first button, room above the quick replies. `MessageLog` (with the stale check switched off): 2 fail — the confirm closes on a reply now `sent`, and on another chat |
 
 Not run here: the whole suite, Playwright E2E and the visual lane — the same reasons as above.
+
+## Re-review run (one reply-window clock)
+
+For `fix(inbox): one reply-window clock for the composer and Retry (lane 12)` ([D33](decisions.md) reworded): the static gates as above (pass; `lint` 0 errors / 24 warnings, Biome 72 warnings, both unchanged); the inbox island's colocated tests, `pnpm exec vitest run src/pages/organization/$organizationSlug/inbox` — pass, 21 files / 273 tests; `pnpm build --defaults`, then `pnpm size` — first-paint JS 250.66 kB (limit 250.7), CSS 45.56 kB (limit 45.6), unchanged — and `pnpm build:check`, pass. The new same-tick test fails with the two clocks (the page's and the composer's own), checked against the files before the fix.

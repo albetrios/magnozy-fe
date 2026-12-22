@@ -13,8 +13,8 @@ export const STANDARD_REPLY_WINDOW_MS = (24 * 60 - 15) * 60_000;
 export const AD_REPLY_WINDOW_MS = (7 * 24 * 60 - 15) * 60_000;
 
 /**
- * How far "now" may sit from the server's before the reading changes: the composer's clock ticks
- * once a minute (`useNow`), so it is up to a minute stale, and this device's clock may run a few
+ * How far "now" may sit from the server's before the reading changes: the conversation page's
+ * clock, which the composer reads, ticks once a minute (`useNow`), so it is up to a minute stale, and this device's clock may run a few
  * minutes off. Far under the six days between the two windows.
  */
 const CLOCK_SLACK_MS = 5 * 60_000;

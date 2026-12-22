@@ -80,8 +80,8 @@ export function ConversationPage() {
   const conversation = useConversation(conversationId);
   const markRead = useMarkConversationRead();
   const markedFor = useRef<string | null>(null);
-  // The log's Retry reads her window on the composer's clock (a minute step): it hides once the
-  // window's end passes, with the composer, before the conversation is read again.
+  // One minute clock for the whole chat: the composer and the log's Retry read her window from
+  // it, so both see it close on the same tick, before the conversation is read again (D33).
   const now = useNow();
   useFollowConversationAccount(conversation.data);
 
@@ -133,6 +133,10 @@ export function ConversationPage() {
 
   const current = conversation.data;
   const handle = displayHandle(current);
+  const windowClosed = isReplyWindowClosed({
+    window: current.window,
+    now: now.getTime(),
+  });
   return (
     <section
       aria-label={t(INBOX_KEYS.thread.threadAria, { handle })}
@@ -151,12 +155,12 @@ export function ConversationPage() {
       <MessageLog
         conversationId={current.id}
         handle={handle}
-        windowClosed={isReplyWindowClosed({ window: current.window, now: now.getTime() })}
+        windowClosed={windowClosed}
         windowEndedAt={current.window.ends_at}
       />
       {/* Keyed by its chat (#59): another chat gets a new reply box — the typed text, a
           file waiting to send and a failed send's text never follow to another chat. */}
-      <Composer key={current.id} conversation={current} />
+      <Composer key={current.id} conversation={current} now={now} />
     </section>
   );
 }

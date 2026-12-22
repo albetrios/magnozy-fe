@@ -38,7 +38,6 @@ import { useCan } from '@/shared/hooks/useCan/index.ts';
 import { useDebouncedValue } from '@/shared/hooks/useDebouncedValue/index.ts';
 import { resetFormInPlace } from '@/shared/hooks/useEditingRecord/index.ts';
 import { useLocaleFormat } from '@/shared/hooks/useLocaleFormat/index.ts';
-import { useNow } from '@/shared/hooks/useNow/index.ts';
 import {
   Clock,
   Eye,
@@ -413,16 +412,23 @@ function useRestoreRefusedReplies({
  * 140px (D37) and then scrolls, and a long link or word wraps inside it (D10). The reply is
  * counted like magnozy-be counts it — UTF-8 bytes, 1,000 at most (D8): the room left shows near
  * the limit, and over it (or blank, D9) Send is held back with the reason. A closed window
- * disables it (dimmed, grey); a Viewer gets a read-only note instead.
+ * disables it (dimmed, grey); a Viewer gets a read-only note instead. `now` is the page's clock,
+ * the same one the log's Retry reads, so the window closes for both on the same tick (D33).
  */
-export function Composer({ conversation }: { conversation: Conversation }) {
+export function Composer({
+  conversation,
+  now,
+}: {
+  conversation: Conversation;
+  /** The conversation page's minute clock (`useNow`): one reading of the window for Send and Retry. */
+  now: Date;
+}) {
   const { t } = useTranslation(INBOX_NS);
   const canWrite = useCan({ permission: 'contact:update' });
   const organizationId = useOrganizationId();
   const workspace =
     useMyOrganizationSummaries().data?.find((org) => org.id === organizationId)?.name ??
     '';
-  const now = useNow();
   const send = useSendReply(conversation);
   const handle = displayHandle(conversation);
   const form = useForm<ReplyForm>({

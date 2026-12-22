@@ -226,6 +226,34 @@ describe('ConversationPage', () => {
       expect(log.windowClosed).toBe(true);
     });
 
+    it('closes the composer and hides Retry on the same tick, though the composer remounted', async () => {
+      // Only the minute clock and the time are faked: the reads still answer on real timers.
+      vi.useFakeTimers({ toFake: ['setInterval', 'clearInterval', 'Date'] });
+      try {
+        server.window = {
+          is_open: true,
+          ends_at: new Date(Date.now() + 45_000).toISOString(),
+        };
+        const page = renderAt('igc_1');
+        await screen.findByTestId('inbox-composer');
+        // Another chat 30 s in: its composer mounts afresh, the page and its clock stay.
+        act(() => vi.advanceTimersByTime(30_000));
+        await page.open('igc_2');
+        await settle();
+        const composerOpen = () =>
+          screen.getByTestId('inbox-composer').closest('[data-closed]') === null;
+        expect(composerOpen()).toBe(true);
+        expect(log.windowClosed).toBe(false);
+
+        // The page's minute tick, 15 s after the window's end: both read it closed at once.
+        act(() => vi.advanceTimersByTime(30_000));
+        expect(composerOpen()).toBe(false);
+        expect(log.windowClosed).toBe(true);
+      } finally {
+        vi.useRealTimers();
+      }
+    });
+
     it('reads open before its end', async () => {
       server.window = {
         is_open: true,

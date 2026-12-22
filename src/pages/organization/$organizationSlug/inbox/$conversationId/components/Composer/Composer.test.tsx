@@ -38,7 +38,7 @@ const openConversation = () =>
 /** Renders a writer's composer on an open conversation and types `text` in the reply. */
 async function typeReply(text: string) {
   can.value = true;
-  renderWithProviders(<Composer conversation={openConversation()} />);
+  renderWithProviders(<Composer now={new Date()} conversation={openConversation()} />);
   const field = await screen.findByTestId('inbox-composer');
   fireEvent.change(field, { target: { value: text } });
   return field;
@@ -69,6 +69,7 @@ describe('Composer', () => {
       can.value = true;
       renderWithProviders(
         <Composer
+          now={new Date()}
           conversation={conversationFixture({
             last_message: {
               sender_type: lastFrom,
@@ -114,7 +115,9 @@ describe('Composer', () => {
 
   it('renders the reply field and send button for a writer', async () => {
     can.value = true;
-    renderWithProviders(<Composer conversation={conversationFixture()} />);
+    renderWithProviders(
+      <Composer now={new Date()} conversation={conversationFixture()} />,
+    );
     expect(await screen.findByTestId('inbox-composer')).toBeInTheDocument();
     expect(screen.getByTestId('inbox-send')).toBeInTheDocument();
     expect(
@@ -124,13 +127,17 @@ describe('Composer', () => {
 
   it('caps the field height (D37)', async () => {
     can.value = true;
-    renderWithProviders(<Composer conversation={conversationFixture()} />);
+    renderWithProviders(
+      <Composer now={new Date()} conversation={conversationFixture()} />,
+    );
     expect((await screen.findByTestId('inbox-composer')).className).toContain('max-h-35');
   });
 
   it('wraps a long link or word inside the field, never widening it (#54)', async () => {
     can.value = true;
-    renderWithProviders(<Composer conversation={conversationFixture()} />);
+    renderWithProviders(
+      <Composer now={new Date()} conversation={conversationFixture()} />,
+    );
     const field = await screen.findByTestId('inbox-composer');
     expect(field.className).toContain('wrap-anywhere');
     expect(field.className).toContain('min-w-0');
@@ -392,6 +399,7 @@ describe('Composer', () => {
             Other chat
           </button>
           <Composer
+            now={new Date()}
             key={id}
             conversation={conversationFixture({
               id,
@@ -458,7 +466,7 @@ describe('Composer', () => {
   it('shows a read-only note to a viewer', async () => {
     can.value = false;
     const { container } = renderWithProviders(
-      <Composer conversation={conversationFixture()} />,
+      <Composer now={new Date()} conversation={conversationFixture()} />,
     );
     await waitFor(() =>
       expect(container.querySelector('[data-slot="composer"]')).toBeInTheDocument(),
@@ -468,7 +476,9 @@ describe('Composer', () => {
 
   it('offers only what Instagram takes in each picker', async () => {
     can.value = true;
-    renderWithProviders(<Composer conversation={conversationFixture()} />);
+    renderWithProviders(
+      <Composer now={new Date()} conversation={conversationFixture()} />,
+    );
     await screen.findByTestId('inbox-composer');
     expect(screen.getByTestId('inbox-attach-media-input')).toHaveAttribute(
       'accept',
@@ -486,7 +496,7 @@ describe('Composer', () => {
       {} as Awaited<ReturnType<typeof sendAttachment>>,
     );
     const conversation = conversationFixture();
-    renderWithProviders(<Composer conversation={conversation} />);
+    renderWithProviders(<Composer now={new Date()} conversation={conversation} />);
     await screen.findByTestId('inbox-composer');
     const photo = new File(['bytes'], 'photo.jpg', { type: 'image/jpeg' });
     pickFile('inbox-attach-media-input', photo);
@@ -505,7 +515,9 @@ describe('Composer', () => {
     can.value = true;
     vi.mocked(sendAttachment).mockReset();
     notifyError.mockReset();
-    renderWithProviders(<Composer conversation={conversationFixture()} />);
+    renderWithProviders(
+      <Composer now={new Date()} conversation={conversationFixture()} />,
+    );
     await screen.findByTestId('inbox-composer');
     pickFile(
       'inbox-attach-media-input',
@@ -521,7 +533,9 @@ describe('Composer', () => {
     can.value = true;
     vi.mocked(sendAttachment).mockReset();
     notifyError.mockReset();
-    renderWithProviders(<Composer conversation={conversationFixture()} />);
+    renderWithProviders(
+      <Composer now={new Date()} conversation={conversationFixture()} />,
+    );
     await screen.findByTestId('inbox-composer');
     const big = new File(['bytes'], 'big.png', { type: 'image/png' });
     Object.defineProperty(big, 'size', { value: 8 * 1024 * 1024 + 1 });
