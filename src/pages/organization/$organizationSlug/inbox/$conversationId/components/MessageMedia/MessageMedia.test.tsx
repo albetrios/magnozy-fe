@@ -1,4 +1,6 @@
-import { fireEvent, screen, waitFor, within } from '@testing-library/react';
+import type * as ReactRouter from '@tanstack/react-router';
+import { act, fireEvent, screen, waitFor, within } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { renderWithProviders } from '@/tests/utils/renderWithProviders.tsx';
@@ -6,6 +8,15 @@ import { renderWithProviders } from '@/tests/utils/renderWithProviders.tsx';
 import { isVideoMedia } from './message-media.util.ts';
 import { MessageMedia } from './MessageMedia.tsx';
 
+const blocker = vi.hoisted(() => ({
+  ask: null as ((navigation: { action: string }) => boolean) | null,
+}));
+vi.mock('@tanstack/react-router', async (importOriginal) => ({
+  ...(await importOriginal<typeof ReactRouter>()),
+  useBlocker: (options: { shouldBlockFn: typeof blocker.ask }) => {
+    blocker.ask = options.shouldBlockFn;
+  },
+}));
 const touch = vi.hoisted(() => ({ canHover: true }));
 vi.mock('@/shared/hooks/useCanHover/index.ts', () => ({
   useCanHover: () => touch.canHover,
@@ -83,12 +94,33 @@ describe('MessageMedia', () => {
   });
 });
 
+describe('MessageMedia under a pointer', () => {
+  it('shows the whole caption beside the chat on hover, and opens no sheet on a click', async () => {
+    const user = userEvent.setup();
+    const caption = 'Festive sale: flat 30% off on all kurtis till Sunday.';
+    renderWithProviders(
+      <MessageMedia
+        type="share"
+        url="https://cdn.example/a.jpg"
+        shape="post"
+        caption={caption}
+      />,
+    );
+    const thumb = await screen.findByRole('button', { name: 'Photo or video' });
+    await user.hover(thumb);
+    await waitFor(() => expect(screen.getAllByText(caption)).toHaveLength(2));
+    await user.click(thumb);
+    expect(screen.queryByTestId('inbox-media-preview')).not.toBeInTheDocument();
+  });
+});
+
 describe('MessageMedia on a touch screen (Round 3 bug 14)', () => {
   const caption =
     'Festive sale: flat 30% off on all kurtis till Sunday. Sizes S to XXL, free shipping.';
 
   beforeEach(() => {
     touch.canHover = false;
+    blocker.ask = null;
   });
   afterEach(() => {
     touch.canHover = true;
@@ -114,6 +146,39 @@ describe('MessageMedia on a touch screen (Round 3 bug 14)', () => {
       'https://cdn.example/a.jpg',
     );
     fireEvent.keyDown(preview, { key: 'Escape' });
+    await waitFor(() =>
+      expect(screen.queryByTestId('inbox-media-preview')).not.toBeInTheDocument(),
+    );
+  });
+
+  // A memory history never asks a blocker about Back, so the guard's answer is read here.
+  it("closes on the phone's Back, which stays in the chat", async () => {
+    renderWithProviders(
+      <MessageMedia type="share" url={null} shape="post" caption={caption} />,
+    );
+    const lines = await screen.findByTestId('inbox-shared-post-caption');
+    expect(blocker.ask).toBeNull();
+    fireEvent.click(lines);
+    await screen.findByTestId('inbox-media-preview');
+    expect(blocker.ask?.({ action: 'PUSH' })).toBe(false);
+    expect(screen.getByTestId('inbox-media-preview')).toBeInTheDocument();
+    let stays: boolean | undefined;
+    act(() => {
+      stays = blocker.ask?.({ action: 'BACK' });
+    });
+    expect(stays).toBe(true);
+    await waitFor(() =>
+      expect(screen.queryByTestId('inbox-media-preview')).not.toBeInTheDocument(),
+    );
+  });
+
+  it('closes on a tap on ×', async () => {
+    renderWithProviders(
+      <MessageMedia type="share" url={null} shape="post" caption={caption} />,
+    );
+    fireEvent.click(await screen.findByTestId('inbox-shared-post-caption'));
+    const preview = await screen.findByTestId('inbox-media-preview');
+    fireEvent.click(within(preview).getByRole('button', { name: 'Close' }));
     await waitFor(() =>
       expect(screen.queryByTestId('inbox-media-preview')).not.toBeInTheDocument(),
     );

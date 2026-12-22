@@ -288,6 +288,7 @@ describe('useInbox', () => {
       sendReply.mockReset();
       sendAttachment.mockReset();
       retryReply.mockReset();
+      useMyMembershipId.mockReturnValue('mem_me');
     });
 
     it('shows a sending bubble, then the saved reply in its place', async () => {
@@ -385,6 +386,56 @@ describe('useInbox', () => {
       await waitFor(() => expect(ids()).toEqual(['pending_a', 'igcm_older']));
       await act(async () => answer.resolve({ ...copy, send_status: 'sent' }));
       await waitFor(() => expect(ids()).toEqual(['igcm_saved', 'igcm_older']));
+    });
+
+    it('shows a reply once when a poll reads it sent before its own answer', async () => {
+      const answer = deferredMessage();
+      sendReply.mockReturnValue(answer.promise);
+      const { client, ids, send } = setup();
+      const mine = { member_id: 'mem_me', name: 'Me' };
+      const before = savedAs('igcm_before', 1, { text: 'Hi', sent_by: mine });
+      send('Hi', 'pending_a');
+      const saved = savedAs('igcm_saved', 2, {
+        text: 'Hi',
+        sent_by: mine,
+        sent_at: new Date(Date.now() + 1000).toISOString(),
+      });
+      act(() => {
+        client.setQueryData<Pages>(key, page([saved, before, older]));
+      });
+      // An equal reply sent before stays.
+      await waitFor(() =>
+        expect(ids()).toEqual(['pending_a', 'igcm_before', 'igcm_older']),
+      );
+      await act(async () => answer.resolve(saved));
+      await waitFor(() =>
+        expect(ids()).toEqual(['igcm_saved', 'igcm_before', 'igcm_older']),
+      );
+    });
+
+    it("never hides a teammate's reply or file that is on its way", async () => {
+      const answer = deferredMessage();
+      sendAttachment.mockReturnValue(answer.promise);
+      const { client, result, ids } = setup();
+      act(() => {
+        result.current.reply.mutate({
+          file: new File(['bytes'], 'photo.jpg', { type: 'image/jpeg' }),
+          pendingId: 'pending_photo',
+        });
+      });
+      const theirs = savedAs('igcm_theirs', 3, {
+        kind: 'image',
+        text: null,
+        send_status: 'sending',
+        sent_by: { member_id: 'mem_teammate', name: 'Tina' },
+      });
+      act(() => {
+        client.setQueryData<Pages>(key, page([theirs, older]));
+      });
+      await waitFor(() =>
+        expect(ids()).toEqual(['pending_photo', 'igcm_theirs', 'igcm_older']),
+      );
+      await act(async () => answer.resolve(savedAs('igcm_photo', 4)));
     });
 
     it('places the answer at its own time, under a message that came after it', async () => {

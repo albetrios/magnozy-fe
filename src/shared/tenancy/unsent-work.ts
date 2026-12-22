@@ -26,15 +26,19 @@ export function guardUnsentWork(sending: Promise<unknown>): void {
   sending.then(settle, settle);
 }
 
-/** Waits for the unsent work to settle, `atMostMs` at the longest. */
+/** Waits for the unsent work to settle, also what is added meanwhile, `atMostMs` at the longest. */
 export async function settleUnsentWork(atMostMs: number): Promise<void> {
   if (unsent.size === 0) return;
   let timer: ReturnType<typeof setTimeout> | undefined;
-  await Promise.race([
-    Promise.allSettled(unsent),
-    new Promise<void>((resolve) => {
-      timer = setTimeout(resolve, atMostMs);
-    }),
-  ]);
+  let isOver = false;
+  const over = new Promise<void>((resolve) => {
+    timer = setTimeout(() => {
+      isOver = true;
+      resolve();
+    }, atMostMs);
+  });
+  while (unsent.size > 0 && !isOver) {
+    await Promise.race([Promise.allSettled(unsent), over]);
+  }
   clearTimeout(timer);
 }

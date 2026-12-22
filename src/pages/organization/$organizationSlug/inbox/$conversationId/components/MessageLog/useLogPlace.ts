@@ -103,6 +103,7 @@ export function useLogPlace({
     if (!element) return;
     element.scrollTop = element.scrollHeight;
     seen.current.top = element.scrollTop;
+    seen.current.lines = [];
   }, []);
 
   /** Puts the first line still there of those last in view back where it stood. */

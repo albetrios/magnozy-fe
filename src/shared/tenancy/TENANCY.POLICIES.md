@@ -59,8 +59,9 @@ permission set and the old role's cache (contact records) on screen for the stal
 ## A changed role reaches the open tab
 
 **Must:** every fresh me/context for the active organization is compared with the permissions the
-store holds; when they differ (and no switch is running) the store takes them, that organization's
-cached queries are dropped and the guards run again. A visible tab reads me/context each minute and
+store holds; when they differ (and no switch is running) the store takes them and the
+guards run again; that organization's cached queries are dropped when a permission was lost, and read
+again behind what is shown when some were only gained. A visible tab reads me/context each minute and
 when it is shown again.
 **Because:** a promotion brings no 403, so the page kept the old role's menu until a reload
 (Round 3 bug 35).

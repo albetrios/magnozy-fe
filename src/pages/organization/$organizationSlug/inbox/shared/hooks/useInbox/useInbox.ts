@@ -240,25 +240,54 @@ function withMessage(
 }
 
 /**
+ * Whether `row` is magnozy-be's own copy of a reply still waiting for its answer: the member's own,
+ * with the same content, and still being sent or saved since Send was pressed. A teammate's
+ * reply is never one; while the member's own id is not read yet, only a row being sent can be.
+ */
+function isServerCopy({
+  row,
+  reply,
+  myMembershipId,
+}: {
+  row: LoggedMessage;
+  reply: Message;
+  myMembershipId: string | null | undefined;
+}): boolean {
+  if (row.sender_type !== 'team_member') return false;
+  if (row.kind !== reply.kind || row.text !== reply.text) return false;
+  if (myMembershipId && row.sent_by && row.sent_by.member_id !== myMembershipId) {
+    return false;
+  }
+  if (row.send_status === 'sending') return true;
+  return (
+    Boolean(myMembershipId && row.sent_by) &&
+    Date.parse(row.sent_at) >= Date.parse(reply.sent_at)
+  );
+}
+
+/**
  * The log's rows with this tab's replies still on their way in front, the last one sent first —
  * whatever a poll brings meanwhile. A reply is shown once: its bubble goes when the saved
- * message is in, and until then the server's own `sending` copy of it is left out.
+ * message is in, and until then the server's own copy of it is left out.
  */
 function withPendingReplies(
   rows: LoggedMessage[],
   pending: readonly Message[],
+  myMembershipId: string | null | undefined,
 ): LoggedMessage[] {
   if (pending.length === 0) return rows;
   const saved = new Set(rows.map((row) => row.pendingId));
   const waiting = pending.filter((reply) => !saved.has(reply.id));
   const isCopy = (row: LoggedMessage) =>
-    row.send_status === 'sending' && waiting.some((reply) => reply.text === row.text);
+    row.pendingId === undefined &&
+    waiting.some((reply) => isServerCopy({ row, reply, myMembershipId }));
   return [...[...waiting].reverse(), ...rows.filter((row) => !isCopy(row))];
 }
 
 /** A conversation's messages, newest first, older pages on demand; its replies on their way too. */
 export function useMessages(id: string) {
   const organizationId = useOrganizationId();
+  const myMembershipId = useMyMembershipId();
   const list = useCursorList<LoggedMessage>({
     queryKey: inboxQueryKeys.messages(organizationId, id),
     queryFn: (after) => api.listMessages(id, after),
@@ -276,7 +305,10 @@ export function useMessages(id: string) {
   const { rows } = list;
   return {
     ...list,
-    rows: useMemo(() => withPendingReplies(rows, pending), [rows, pending]),
+    rows: useMemo(
+      () => withPendingReplies(rows, pending, myMembershipId),
+      [rows, pending, myMembershipId],
+    ),
   };
 }
 

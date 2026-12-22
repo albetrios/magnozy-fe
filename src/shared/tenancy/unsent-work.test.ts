@@ -43,6 +43,21 @@ describe('unsent work (Round 3 bug 12)', () => {
     await reply.promise;
   });
 
+  it('waits for a reply sent during the wait too', async () => {
+    const one = Promise.withResolvers<void>();
+    const two = Promise.withResolvers<void>();
+    guardUnsentWork(one.promise);
+    const done = vi.fn();
+    const settled = settleUnsentWork(5000).then(done);
+    guardUnsentWork(two.promise);
+    one.resolve();
+    await new Promise((resolve) => setTimeout(resolve, 20));
+    expect(done).not.toHaveBeenCalled();
+    two.resolve();
+    await settled;
+    expect(done).toHaveBeenCalledOnce();
+  });
+
   it('waits for what is unsent, but no longer than asked', async () => {
     vi.useFakeTimers();
     await settleUnsentWork(1000);

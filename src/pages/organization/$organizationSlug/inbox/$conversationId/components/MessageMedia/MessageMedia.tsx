@@ -1,3 +1,4 @@
+import { useBlocker } from '@tanstack/react-router';
 import { type ReactElement, type ReactNode, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
@@ -179,6 +180,19 @@ function HoverMedia({
   );
 }
 
+/** While mounted, the phone's Back closes the sheet and stays in the chat. */
+function CloseOnBack({ onClose }: { onClose: () => void }) {
+  useBlocker({
+    shouldBlockFn: ({ action }) => {
+      if (action !== 'BACK') return false;
+      onClose();
+      return true;
+    },
+    enableBeforeUnload: false,
+  });
+  return null;
+}
+
 /** On a touch screen: a tap on the thumb or on the caption opens the preview in a sheet. */
 function TouchMedia({
   shape,
@@ -203,6 +217,7 @@ function TouchMedia({
       {caption ? (
         <CaptionLines caption={caption} onOpen={() => onOpenChange(true)} />
       ) : null}
+      {open ? <CloseOnBack onClose={() => onOpenChange(false)} /> : null}
       <ResponsiveDialog open={open} onOpenChange={onOpenChange}>
         <ResponsiveDialogContent
           closeLabel={tCommon('a11y.close')}
