@@ -87,4 +87,28 @@ describe('conversation format', () => {
       ),
     ).toBe('Sun');
   });
+
+  describe('a reaction as the newest message (lane 12 #4)', () => {
+    const words = ((key: string, options?: { emoji?: string; text?: string }) =>
+      [key, options?.emoji, options?.text]
+        .filter(Boolean)
+        .join(':')) as unknown as TFunction;
+    const reacted = (preview: string | null, senderType: 'contact' | 'team_member') =>
+      conversation({
+        last_message: {
+          sender_type: senderType,
+          kind: 'reaction',
+          preview,
+          at: '2026-12-12T10:00:00Z',
+        },
+      });
+
+    it('says she reacted, with the emoji magnozy-be sends as the preview — no prefix for her', () => {
+      expect(previewText(reacted('❤️', 'contact'), words)).toBe('preview.reacted:❤️');
+    });
+
+    it('says "Reacted to a message" when there is no emoji, never "Sent an attachment"', () => {
+      expect(previewText(reacted(null, 'contact'), words)).toBe('preview.reactedPlain');
+    });
+  });
 });

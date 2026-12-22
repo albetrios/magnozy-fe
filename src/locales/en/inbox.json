@@ -31,7 +31,9 @@
     "product": "{{productWordmark}}: {{text}}",
     "voice": "Voice message",
     "attachment": "Sent an attachment",
-    "nothing": "No messages yet"
+    "nothing": "No messages yet",
+    "reacted": "Reacted {{emoji}} to a message",
+    "reactedPlain": "Reacted to a message"
   },
   "empty": {
     "noneTitle": "No conversations yet",
@@ -69,6 +71,7 @@
   "message": {
     "love": "Heart this message",
     "unlove": "Remove your heart",
+    "reacted": "Reacted {{emoji}}",
     "sentBy": "Sent by {{name}}",
     "sentByTeam": "Sent by your team",
     "automation": "Automation: {{name}}",

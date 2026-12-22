@@ -31,7 +31,9 @@
     "product": "{{productWordmark}}: {{text}}",
     "voice": "Voice message",
     "attachment": "Sent an attachment",
-    "nothing": "No messages yet"
+    "nothing": "No messages yet",
+    "reacted": "एक संदेश पर {{emoji}} से प्रतिक्रिया दी",
+    "reactedPlain": "एक संदेश पर प्रतिक्रिया दी"
   },
   "empty": {
     "noneTitle": "All quiet for now",
@@ -69,6 +71,7 @@
   "message": {
     "love": "Heart this message",
     "unlove": "Remove your heart",
+    "reacted": "प्रतिक्रिया: {{emoji}}",
     "sentBy": "Sent by {{name}}",
     "sentByTeam": "Sent by your team",
     "automation": "Automation: {{name}}",

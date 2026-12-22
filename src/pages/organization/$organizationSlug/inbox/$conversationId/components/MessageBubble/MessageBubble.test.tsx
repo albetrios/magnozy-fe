@@ -392,4 +392,62 @@ describe('MessageBubble', () => {
     expect(onReact).toHaveBeenCalledWith(message, false);
     expect(screen.getByText('❤️')).toBeInTheDocument();
   });
+
+  describe('her reaction (lane 12 #4)', () => {
+    it('shows her heart on a text message, named for screen readers', async () => {
+      renderWithProviders(
+        <MessageBubble
+          handle="@sunny"
+          message={messageFixture({
+            sender_type: 'team_member',
+            send_status: 'sent',
+            reaction: { emoji: '❤️' },
+          })}
+          isLastSeen={false}
+          onRetry={vi.fn()}
+          retrying={false}
+        />,
+      );
+      const badge = await screen.findByTestId('inbox-message-reaction');
+      expect(badge).toHaveTextContent('❤️');
+      expect(badge).toHaveTextContent('Reacted ❤️');
+      expect(badge.closest('[data-slot="chat-bubble"]')).not.toBeNull();
+    });
+
+    it('shows her heart on a photo with no text', async () => {
+      renderWithProviders(
+        <MessageBubble
+          handle="@sunny"
+          message={messageFixture({
+            sender_type: 'team_member',
+            send_status: 'sent',
+            kind: 'image',
+            text: null,
+            attachments: [{ type: 'image', url: 'https://cdn.example/photo.jpg' }],
+            reaction: { emoji: '❤️' },
+          })}
+          isLastSeen={false}
+          onRetry={vi.fn()}
+          retrying={false}
+        />,
+      );
+      const badge = await screen.findByTestId('inbox-message-reaction');
+      expect(badge.closest('[data-slot="reacted-attachment"]')).not.toBeNull();
+      expect(badge).toHaveTextContent('Reacted ❤️');
+    });
+
+    it('draws no badge on a message nobody reacted to', async () => {
+      renderWithProviders(
+        <MessageBubble
+          handle="@sunny"
+          message={messageFixture()}
+          isLastSeen={false}
+          onRetry={vi.fn()}
+          retrying={false}
+        />,
+      );
+      await screen.findByText('Hello there');
+      expect(screen.queryByTestId('inbox-message-reaction')).not.toBeInTheDocument();
+    });
+  });
 });

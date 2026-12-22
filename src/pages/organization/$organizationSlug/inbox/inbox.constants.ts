@@ -40,6 +40,8 @@ export const INBOX_KEYS = {
     voice: 'preview.voice',
     attachment: 'preview.attachment',
     nothing: 'preview.nothing',
+    reacted: 'preview.reacted',
+    reactedPlain: 'preview.reactedPlain',
   },
   empty: {
     noneTitle: 'empty.noneTitle',
@@ -83,6 +85,7 @@ export const INBOX_KEYS = {
   message: {
     love: 'message.love',
     unlove: 'message.unlove',
+    reacted: 'message.reacted',
     sentBy: 'message.sentBy',
     sentByTeam: 'message.sentByTeam',
     automation: 'message.automation',
@@ -179,6 +182,7 @@ export const INBOX_TEST_IDS = {
   windowClosed: 'inbox-window-closed',
   pickEmpty: 'inbox-pick-conversation',
   react: 'inbox-message-react',
+  reaction: 'inbox-message-reaction',
   noneEmpty: 'inbox-no-conversations',
   back: 'inbox-back',
   viewAudience: 'inbox-view-audience',

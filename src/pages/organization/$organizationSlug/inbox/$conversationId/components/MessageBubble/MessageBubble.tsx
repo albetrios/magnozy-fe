@@ -399,7 +399,11 @@ function Status({
   );
 }
 
-/** The emoji under a bubble — hers, or the team's heart. */
+/**
+ * The emoji under a message — hers (`reaction`, contract C2), or the team's heart — on its text
+ * bubble, or on its picture or file when it has no text (lane 12 #4). Screen readers hear
+ * "Reacted ❤️".
+ */
 function ReactionBadge({
   reaction,
   incoming,
@@ -407,17 +411,21 @@ function ReactionBadge({
   reaction: string | null;
   incoming: boolean;
 }) {
+  const { t } = useTranslation(INBOX_NS);
   if (!reaction) return null;
   return (
     <span
-      aria-hidden
       data-slot="pill"
+      data-testid={INBOX_TEST_IDS.reaction}
       className={cn(
         'bg-background border-border absolute -bottom-3 rounded-full border px-1 text-[0.6875rem] leading-4.5 shadow-xs',
         incoming ? 'end-2' : 'start-2',
       )}
     >
-      {reaction}
+      <span aria-hidden>{reaction}</span>
+      <span className="sr-only">
+        {t(INBOX_KEYS.message.reacted, { emoji: reaction })}
+      </span>
     </span>
   );
 }
@@ -449,9 +457,21 @@ function MessageBody({
       </span>
     );
   }
+  // With no text bubble, the reaction sits on the picture or file instead (#4).
+  const badgeOnAttachment = reaction !== null && !text && message.attachments.length > 0;
   return (
     <>
-      <Attachment message={message} paint={paint} />
+      {badgeOnAttachment ? (
+        <span
+          data-slot="reacted-attachment"
+          className="relative flex max-w-full flex-col"
+        >
+          <Attachment message={message} paint={paint} />
+          <ReactionBadge reaction={reaction} incoming={incoming} />
+        </span>
+      ) : (
+        <Attachment message={message} paint={paint} />
+      )}
       {text ? (
         <p
           dir="auto"
