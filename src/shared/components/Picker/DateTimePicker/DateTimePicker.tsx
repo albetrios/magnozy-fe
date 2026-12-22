@@ -1,4 +1,5 @@
 import { cn } from '@/lib/utils.ts';
+import { civilDateOf } from '@/shared/api/app/app-time.ts';
 import { DatePicker } from '@/shared/components/Picker/DatePicker/index.ts';
 import { TimePicker } from '@/shared/components/Picker/TimePicker/index.ts';
 
@@ -29,6 +30,10 @@ const DEFAULT_TIME = '09:00';
 /**
  * A date and a time picked with the themed pickers, in place of the native
  * `datetime-local` input. Reads and writes the same `YYYY-MM-DDTHH:mm` string.
+ *
+ * @remarks
+ * The value is this device's local time, as `datetime-local` is, so "Today" is this device's day
+ * and not the organization's, the `DatePicker` default (bug 25).
  */
 export function DateTimePicker({
   value,
@@ -50,6 +55,7 @@ export function DateTimePicker({
         value={date}
         label={dateLabel}
         min={min}
+        today={civilDateOf(new Date())}
         future={730}
         invalid={invalid}
         disabled={disabled}

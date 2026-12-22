@@ -1,6 +1,6 @@
 import { screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { describe, expect, it, vi } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import { renderWithProviders } from '@/tests/utils/renderWithProviders.tsx';
 
@@ -11,6 +11,21 @@ vi.mock('@/shared/hooks/useViewportTier/index.ts', () => ({
 }));
 
 describe('DateTimePicker', () => {
+  afterEach(() => {
+    vi.useRealTimers();
+  });
+
+  it("offers this device's day as Today, not India's (bug 25)", async () => {
+    // 8 PM here; wherever this runs west of India, India is already on the 23rd.
+    vi.useFakeTimers({ toFake: ['Date'], now: new Date(2026, 11, 22, 20, 0) });
+    const user = userEvent.setup();
+    const onChange = vi.fn();
+    renderWithProviders(<DateTimePicker value="" onChange={onChange} testId="when" />);
+    await user.click(await screen.findByTestId('when-date'));
+    await user.click(await screen.findByRole('option', { name: /^Today/ }));
+    expect(onChange).toHaveBeenLastCalledWith('2026-12-22T09:00');
+  });
+
   it('starts a picked date at 09:00 and keeps the time disabled until a date', async () => {
     const user = userEvent.setup();
     const onChange = vi.fn();
