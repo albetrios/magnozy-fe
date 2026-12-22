@@ -126,7 +126,7 @@ export function MessageCard({
         </button>
         <AiButton
           target="message"
-          onSuggest={(lines) => onText(lines[0] ?? message.text)}
+          onSuggest={([line]) => (line === undefined ? undefined : onText(line))}
         />
         {count > 1 ? (
           <span className="border-border ms-1 flex items-center border-s ps-1">

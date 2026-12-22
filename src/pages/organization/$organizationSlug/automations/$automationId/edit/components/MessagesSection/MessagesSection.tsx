@@ -9,6 +9,7 @@ import {
   BUILDER_LIMITS,
   type BuilderValues,
   type LinkButton,
+  type TextMessage,
 } from '../../edit.contracts.ts';
 import { messageId } from '../../edit.mapping.ts';
 import { LinkDialog } from '../LinkDialog/index.ts';
@@ -42,7 +43,7 @@ export function MessagesSection({
   onLinkAskDone,
 }: MessagesSectionProps) {
   const { t } = useTranslation(BUILDER_NS);
-  const { control, setValue } = useFormContext<BuilderValues>();
+  const { control, getValues, setValue } = useFormContext<BuilderValues>();
   const { fields, append, remove, move, update } = useFieldArray({
     control,
     name: 'messages',
@@ -63,13 +64,23 @@ export function MessagesSection({
       ? (targetMessage.links[target.link] ?? null)
       : null;
 
+  /** Changes a part of a text message as it is now: `fields` never see what was typed (#16). */
+  const change = (
+    index: number,
+    part: (message: TextMessage) => Partial<Pick<TextMessage, 'links' | 'waitMinutes'>>,
+  ) => {
+    const message = getValues(`messages.${index}`);
+    if (message.kind === 'text') update(index, { ...message, ...part(message) });
+  };
+
   const saveLink = (link: LinkButton) => {
-    if (!target || targetMessage?.kind !== 'text') return;
-    const links =
-      target.link === null
-        ? [...targetMessage.links, link]
-        : targetMessage.links.map((item, at) => (at === target.link ? link : item));
-    update(target.message, { ...targetMessage, links });
+    if (!target) return;
+    change(target.message, ({ links }) => ({
+      links:
+        target.link === null
+          ? [...links, link]
+          : links.map((item, at) => (at === target.link ? link : item)),
+    }));
     closeLink();
   };
 
@@ -90,17 +101,16 @@ export function MessagesSection({
             onMove={(to) => move(index, to)}
             onRemove={() => remove(index)}
             onCycleWait={() =>
-              update(index, { ...field, waitMinutes: nextWait(field.waitMinutes) })
+              change(index, ({ waitMinutes }) => ({ waitMinutes: nextWait(waitMinutes) }))
             }
             onEditLink={(link) => setTarget({ message: index, link })}
             onText={(text) =>
               setValue(`messages.${index}.text`, text, { shouldDirty: true })
             }
             onRemoveLink={(link) =>
-              update(index, {
-                ...field,
-                links: field.links.filter((_, at) => at !== link),
-              })
+              change(index, ({ links }) => ({
+                links: links.filter((_, at) => at !== link),
+              }))
             }
           />
         ) : (

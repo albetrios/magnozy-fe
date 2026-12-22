@@ -241,6 +241,10 @@ describe('BuilderSheet', () => {
     expect(await screen.findByTestId('builder-hint')).toHaveTextContent(
       'Add your link to message 1',
     );
+    const own = 'My guide! Tap the button below to open it.';
+    fireEvent.change(screen.getByTestId('builder-message-text-0'), {
+      target: { value: own },
+    });
     // A draft may be saved without it.
     expect(screen.getByTestId('builder-save')).toBeEnabled();
     fireEvent.click(screen.getByTestId('builder-golive'));
@@ -255,6 +259,7 @@ describe('BuilderSheet', () => {
       expect(screen.queryByTestId('builder-link-title')).not.toBeInTheDocument(),
     );
     expect(screen.getByTestId('builder-hint')).not.toHaveTextContent('Add your link');
+    expect(screen.getByTestId('builder-message-text-0')).toHaveValue(own);
     fireEvent.click(screen.getByTestId('builder-golive'));
     expect(await screen.findByTestId('builder-golive-confirm')).toBeInTheDocument();
   });
