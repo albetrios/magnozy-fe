@@ -376,7 +376,8 @@ export function useOnboardingWizard() {
 
   /**
    * Step 4: Go live, Edit it first (or "Add your link"), or Skip for now. Going live with words
-   * that promise a button the template cannot have opens the draft in the builder instead (#16).
+   * that promise a button the template cannot have opens the draft in the builder instead (#16);
+   * without an account, both connect Instagram first.
    */
   const exit = async (asked: Exit) => {
     if (busy) return;
@@ -388,8 +389,7 @@ export function useOnboardingWizard() {
       freebie: t(KEYS.template(chosen, 'freebie')),
       words: asList(t(KEYS.template(chosen, 'words'), { returnObjects: true })),
     };
-    const kind = safeExitOf(asked, chosen, copy);
-    setBusy(kind);
+    setBusy(asked);
     const workspaceName = state.data.workspaceName || defaultName(firstName);
     let workspace: WizardWorkspace;
     try {
@@ -402,7 +402,10 @@ export function useOnboardingWizard() {
     }
     const base = `/organization/${workspace.slug}`;
     // Skip, or a step 4 with no Instagram account to run on: nothing is created.
-    const channelAccountId = kind === 'skip' ? null : await accountId();
+    const channelAccountId = asked === 'skip' ? null : await accountId();
+    const kind = templatePromisesButton(chosen, copy)
+      ? linkExitOf(asked, channelAccountId !== null)
+      : asked;
     if (kind === 'skip' || !channelAccountId) {
       await exitWithoutAutomation(kind, workspace, chosen);
       return;
@@ -465,9 +468,13 @@ export function useOnboardingWizard() {
   };
 }
 
-/** Pure: the exit to take: words that promise a button they lack are edited, never live (#16). */
-function safeExitOf(asked: Exit, goal: OnboardingGoal, copy: TemplateCopy): Exit {
-  return asked === 'live' && templatePromisesButton(goal, copy) ? 'edit' : asked;
+/**
+ * Pure: the exit for words that promise a button they lack (#16): the draft is edited, never put
+ * live; with no account to make it on, the `live` exit's "Connect Instagram" comes first.
+ */
+function linkExitOf(asked: Exit, hasAccount: boolean): Exit {
+  if (asked === 'skip') return asked;
+  return hasAccount ? 'edit' : 'live';
 }
 
 /** Pure: a translated list (`returnObjects`) as strings. */

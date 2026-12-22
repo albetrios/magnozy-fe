@@ -32,7 +32,8 @@ steps: **Connect Instagram → Your workspace → Goal → First automation**.
    refusal is the "Couldn't create the automation" toast; a retry reuses the created draft.
    A goal whose words promise a button (comments, also for a skipped goal, and sell) has no link yet
    and never goes live from here (#16): "Add your link" takes the place of Go live and Edit it first
-   and does what Edit does. The words decide it (`templatePromisesButton`, on
+   and does what Edit does; without an Instagram account it opens the connect sheet, as Go live does. The
+   words decide it (`templatePromisesButton`, on
    `@/shared/app/starter-message.ts`), and the `live` exit checks them again.
 
 Every exit stamps onboarding complete (`POST /users/me/onboarding/complete`) before navigating,

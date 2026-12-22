@@ -12,7 +12,8 @@ import type { MeContext, OrganizationSummary } from '@/shared/tenancy/me-context
 
 import { useOnboardingWizard } from './useOnboardingWizard.ts';
 
-const { navigateMock, createMock, goLiveMock } = vi.hoisted(() => ({
+const { navigateMock, createMock, goLiveMock, accountsMock } = vi.hoisted(() => ({
+  accountsMock: vi.fn(),
   navigateMock: vi.fn(() => Promise.resolve()),
   createMock: vi.fn(),
   goLiveMock: vi.fn(() => Promise.resolve()),
@@ -26,7 +27,7 @@ vi.mock('@tanstack/react-router', async (importOriginal) => ({
 vi.mock('../../onboarding.api.ts', () => ({
   createOnboardingAutomation: createMock,
   goLiveOnboardingAutomation: goLiveMock,
-  listOnboardingAccounts: () => Promise.resolve([{ id: 'cha_1', handle: 'nora' }]),
+  listOnboardingAccounts: accountsMock,
 }));
 vi.mock('@/shared/hooks/useMeContext/index.ts', () => ({
   useMeContext: () => ({
@@ -64,6 +65,7 @@ describe('useOnboardingWizard — going live with the first automation (#16)', (
     useOnboardingStore.getState().reset();
     navigateMock.mockClear();
     goLiveMock.mockClear();
+    accountsMock.mockReset().mockResolvedValue([{ id: 'cha_1', handle: 'nora' }]);
     createMock.mockReset().mockResolvedValue({ id: 'aut_1', name: 'First' });
   });
 
@@ -91,4 +93,40 @@ describe('useOnboardingWizard — going live with the first automation (#16)', (
     await goLive(goal);
     expect(goLiveMock).toHaveBeenCalledWith('aut_1');
   });
+
+  const leaveWithoutAccount = async (
+    goal: OnboardingGoal | null,
+    exit: 'live' | 'edit',
+  ) => {
+    accountsMock.mockResolvedValue([]);
+    if (goal) useOnboardingStore.getState().patch({ goal });
+    const { result } = renderHook(() => useOnboardingWizard(), { wrapper });
+    await act(() => result.current.exit(exit));
+    expect(createMock).not.toHaveBeenCalled();
+    return navigateMock.mock.lastCall as unknown as [{ href: string }];
+  };
+  const CONNECT = '/organization/acme/connect?from=%2Forganization%2Facme%2Fautomations';
+
+  it.each([
+    ['comments', 'edit'],
+    ['comments', 'live'],
+    ['sell', 'edit'],
+    [null, 'edit'],
+    ['email', 'live'],
+    ['support', 'live'],
+  ] as const)(
+    'connects Instagram first without an account (%s, %s)',
+    async (goal, exit) => {
+      expect((await leaveWithoutAccount(goal, exit))[0].href).toBe(CONNECT);
+    },
+  );
+
+  it.each(['email', 'support'] as const)(
+    'still opens a new draft for Edit it first without an account (%s)',
+    async (goal) => {
+      expect((await leaveWithoutAccount(goal, 'edit'))[0].href).toContain(
+        '/automations/new/edit?start=',
+      );
+    },
+  );
 });
