@@ -242,6 +242,20 @@ describe('AutomationRow', () => {
       line: /^Comments on posts in a date range ·/,
     },
     {
+      what: 'a date range with only its start',
+      scope: {
+        targetScope: 'between' as const,
+        targetStartsAt: '2026-12-01T12:00:00Z',
+        targetEndsAt: null,
+      },
+      line: /^Comments on posts in a date range ·/,
+    },
+    {
+      what: 'one post and the ones after it',
+      scope: { targetScope: 'from_post' as const, postId: '17890001' },
+      line: /^Comments on your post ·/,
+    },
+    {
       what: 'one post',
       scope: { targetScope: 'specific' as const, postId: '17890001' },
       line: /^Comments on your post ·/,
