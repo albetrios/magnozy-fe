@@ -256,6 +256,12 @@ describe('MessageLog', () => {
       return box;
     }
 
+    /** The reader at the bottom of a 1,000px log in a 400px box, as the log opens. */
+    function atTheBottom(log: HTMLElement, box: ReturnType<typeof laidOut>) {
+      box.scrollTop = 600;
+      fireEvent.scroll(log);
+    }
+
     /** The open log, its messages drawn. */
     async function openLog() {
       answerRows([messageFixture({ id: 'igm_1', text: 'Hello there' })]);
@@ -291,12 +297,69 @@ describe('MessageLog', () => {
     it('leaves a reader who scrolled up where they are', async () => {
       const { log } = await openLog();
       const box = laidOut(log);
+      atTheBottom(log, box);
       box.scrollTop = 120;
       fireEvent.scroll(log);
 
       box.scrollHeight = 1_300;
       resize();
       expect(box.scrollTop).toBe(120);
+    });
+
+    it('keeps following when the content grew in the frame of its own scroll to the bottom', async () => {
+      const { log } = await openLog();
+      const box = laidOut(log);
+      atTheBottom(log, box);
+
+      // The contact strip and the messages arrive together: the content is 32px taller when
+      // the scroll event of the log's own pin lands, the reader not having moved.
+      box.scrollHeight = 1_032;
+      fireEvent.scroll(log);
+      resize();
+      expect(box.scrollTop).toBe(632);
+    });
+
+    it('lets go once the reader scrolls up, even a little past the slack', async () => {
+      const { log } = await openLog();
+      const box = laidOut(log);
+      atTheBottom(log, box);
+      box.scrollTop = 500;
+      fireEvent.scroll(log);
+
+      box.scrollHeight = 1_300;
+      resize();
+      expect(box.scrollTop).toBe(500);
+    });
+
+    it('keeps a first page that fits in place when older messages load above it', async () => {
+      listMessages.mockImplementation((_id: string, after: string | undefined) =>
+        Promise.resolve(
+          after
+            ? {
+                rows: [messageFixture({ id: 'igm_old', text: 'An older one' })],
+                next: null,
+                hasMore: false,
+              }
+            : {
+                rows: [messageFixture({ id: 'igm_1', text: 'Hello there' })],
+                next: 'cursor_older',
+                hasMore: true,
+              },
+        ),
+      );
+      renderWithProviders(<MessageLog conversationId="igc_1" handle="@sunny" />);
+      await screen.findByText('Hello there');
+      const log = screen.getByTestId('inbox-log');
+      const box = laidOut(log);
+      // The first page fits the box: nothing to scroll, the reader counts as at the bottom.
+      box.scrollHeight = 400;
+      fireEvent.scroll(log);
+
+      fireEvent.click(screen.getByTestId('inbox-load-older'));
+      await screen.findByText('An older one');
+      box.scrollHeight = 900;
+      resize();
+      expect(box.scrollTop).toBe(0);
     });
 
     it('opens another conversation at its newest message, following its resizes', async () => {
@@ -316,6 +379,7 @@ describe('MessageLog', () => {
       renderWithProviders(<TwoChats />);
       await screen.findByText('Hello there');
       const box = laidOut(screen.getByTestId('inbox-log'));
+      atTheBottom(screen.getByTestId('inbox-log'), box);
       box.scrollTop = 120;
       fireEvent.scroll(screen.getByTestId('inbox-log'));
 

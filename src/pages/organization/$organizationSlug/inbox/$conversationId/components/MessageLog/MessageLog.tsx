@@ -1,6 +1,7 @@
 import {
   Fragment,
   type RefObject,
+  useCallback,
   useEffect,
   useLayoutEffect,
   useMemo,
@@ -188,11 +189,15 @@ function useResendFlow(retry: ReturnType<typeof useRetryReply>) {
 
 /**
  * Keeps the newest message in view while the reader is at the bottom (lane 12 #10, D21): the
- * log remembers whether they are (true on opening a conversation; on each scroll, within
- * `LOG_AT_BOTTOM_SLACK_PX`), and a `ResizeObserver` on the scroller and on its list scrolls to
- * the newest whenever either changes size while they are — the contact strip appearing, a
- * picture loading. A reader who scrolled up stays where they are. No `ResizeObserver` (an old
- * engine) → no follow; the scroll on a new message still happens.
+ * log remembers whether they are — true on opening a conversation and on any scroll that ends
+ * within `LOG_AT_BOTTOM_SLACK_PX` of the bottom, false only on a scroll that moved UP (the
+ * reader's own; the log's own pin only ever moves down, so content that grew in the same frame
+ * as the pin's scroll never lets go) — and a `ResizeObserver` on the scroller and on its list
+ * scrolls to the newest whenever either changes size while they are: the contact strip
+ * appearing, a picture loading. A reader who scrolled up stays where they are, and `release()`
+ * lets go before older messages are loaded above (a first page that fits keeps its place, the
+ * older messages and "Load older" in view). No `ResizeObserver` (an old engine) → no follow; the
+ * scroll on a new message still happens.
  */
 function useStayAtBottom({
   scroller,
@@ -207,17 +212,24 @@ function useStayAtBottom({
   isListShown: boolean;
 }) {
   const atBottom = useRef(true);
+  /** Where the last scroll left the log, to tell a scroll up from the pin's own scroll down. */
+  const lastTop = useRef(0);
   // biome-ignore lint/correctness/useExhaustiveDependencies: the conversation id is a reset trigger, not a read — each conversation opens at its newest message
   useLayoutEffect(() => {
     atBottom.current = true;
+    lastTop.current = 0;
   }, [conversationId]);
   useEffect(() => {
     const element = scroller.current;
     const content = list.current;
     if (!(element && content && isListShown)) return;
+    lastTop.current = element.scrollTop;
     const onScroll = () => {
-      const below = element.scrollHeight - element.scrollTop - element.clientHeight;
-      atBottom.current = below <= LOG_AT_BOTTOM_SLACK_PX;
+      const top = element.scrollTop;
+      const below = element.scrollHeight - top - element.clientHeight;
+      if (below <= LOG_AT_BOTTOM_SLACK_PX) atBottom.current = true;
+      else if (top < lastTop.current) atBottom.current = false;
+      lastTop.current = top;
     };
     element.addEventListener('scroll', onScroll, { passive: true });
     const observer =
@@ -233,6 +245,10 @@ function useStayAtBottom({
       observer?.disconnect();
     };
   }, [isListShown, list, scroller]);
+  const release = useCallback(() => {
+    atBottom.current = false;
+  }, []);
+  return { release };
 }
 
 /**
@@ -299,7 +315,7 @@ export function MessageLog({
     const element = scroller.current;
     if (element && newestId) element.scrollTop = element.scrollHeight;
   }, [newestId]);
-  useStayAtBottom({
+  const stayAtBottom = useStayAtBottom({
     scroller,
     list: listElement,
     conversationId,
@@ -327,7 +343,11 @@ export function MessageLog({
               type="button"
               variant="ghost"
               size="sm"
-              onClick={list.fetchNextPage}
+              onClick={() => {
+                // Older messages go above: the reader stays with them, not pulled to the newest.
+                stayAtBottom.release();
+                void list.fetchNextPage();
+              }}
               isLoading={list.isFetchingNextPage}
               data-testid={INBOX_TEST_IDS.loadOlder}
             >
