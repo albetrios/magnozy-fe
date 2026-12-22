@@ -14,6 +14,7 @@ import {
   messageCardErrorsOf,
   missingParts,
   savedPictureUploadId,
+  scheduledAt,
   sendPlanOf,
   storedMessageCount,
   valuesOf,
@@ -21,7 +22,9 @@ import {
 import { tagsTree, WHOLE_AUDIENCE } from './broadcast-status.ts';
 import { broadcastFixture } from './broadcasts.fixtures.ts';
 
-const NOW = new Date('2026-12-12T08:00:00').getTime();
+/** Far from this machine's zone and from India's, so a read in either would fail. */
+const ZONE = 'America/New_York';
+const NOW = new Date('2026-12-12T08:00:00-05:00').getTime();
 
 describe('broadcast-editor-model', () => {
   it('opens a new broadcast on the prototype defaults', () => {
@@ -36,11 +39,14 @@ describe('broadcast-editor-model', () => {
   });
 
   it('asks for a name and the first message', () => {
-    expect(editorErrors(blankValues(), NOW)).toEqual({
+    expect(editorErrors(blankValues(), NOW, ZONE)).toEqual({
       name: 'name',
       message: 'message',
     });
-    expect(missingParts(editorErrors(blankValues(), NOW))).toEqual(['name', 'message']);
+    expect(missingParts(editorErrors(blankValues(), NOW, ZONE))).toEqual([
+      'name',
+      'message',
+    ]);
   });
 
   it('accepts https links only', () => {
@@ -52,10 +58,10 @@ describe('broadcast-editor-model', () => {
   it('checks the schedule against now', () => {
     const base = { ...blankValues(), name: 'A', timing: 'scheduled' as const };
     base.messages = [{ text: 'hi', buttons: [], waitMinutes: 0, original: null }];
-    expect(editorErrors({ ...base, date: '' }, NOW).when).toBe('when');
-    expect(editorErrors({ ...base, date: '2026-12-11' }, NOW).when).toBe('past');
-    expect(editorErrors({ ...base, date: '2027-03-01' }, NOW).when).toBe('tooFar');
-    expect(editorErrors({ ...base, date: '2026-12-13' }, NOW)).toEqual({});
+    expect(editorErrors({ ...base, date: '' }, NOW, ZONE).when).toBe('when');
+    expect(editorErrors({ ...base, date: '2026-12-11' }, NOW, ZONE).when).toBe('past');
+    expect(editorErrors({ ...base, date: '2027-03-01' }, NOW, ZONE).when).toBe('tooFar');
+    expect(editorErrors({ ...base, date: '2026-12-13' }, NOW, ZONE)).toEqual({});
   });
 
   it('writes the whole audience as its one-condition tree', () => {
@@ -70,13 +76,28 @@ describe('broadcast-editor-model', () => {
     });
   });
 
+  it("reads the picked date and time in the viewer's zone, not the device's (bug 2)", () => {
+    const values = { ...blankValues(), timing: 'scheduled' as const, date: '2026-12-28' };
+    const at = { ...values, time: '18:00' };
+    expect(scheduledAt(at, ZONE)?.toISOString()).toBe('2026-12-28T23:00:00.000Z');
+    expect(scheduledAt(at, 'Asia/Kolkata')?.toISOString()).toBe(
+      '2026-12-28T12:30:00.000Z',
+    );
+    expect(scheduledAt({ ...at, time: '' }, ZONE)).toBeNull();
+    // 9:00 AM Eastern is an hour ahead of now there, and hours past in India.
+    const soon = { ...values, name: 'A', date: '2026-12-12', time: '09:00' };
+    expect(editorErrors(soon, NOW, ZONE).when).toBeUndefined();
+    expect(editorErrors(soon, NOW, 'Asia/Kolkata').when).toBe('past');
+  });
+
   it('round-trips a tagged, scheduled broadcast', () => {
     const values = valuesOf(
       broadcastFixture({
         status: 'scheduled',
         conditions: tagsTree(['vip']),
-        scheduled_at: new Date('2026-12-20T10:30:00').toISOString(),
+        scheduled_at: '2026-12-20T15:30:00.000Z',
       }),
+      ZONE,
     );
     expect(values).toMatchObject({
       audience: 'tags',
@@ -84,8 +105,12 @@ describe('broadcast-editor-model', () => {
       timing: 'scheduled',
     });
     expect(values.time).toBe('10:30');
-    expect(sendPlanOf(values)).toMatchObject({ mode: 'scheduled' });
-    expect(sendPlanOf({ ...values, timing: 'open', days: 4 })).toEqual({
+    expect(values.date).toBe('2026-12-20');
+    expect(sendPlanOf(values, ZONE)).toEqual({
+      mode: 'scheduled',
+      scheduled_at: '2026-12-20T15:30:00.000Z',
+    });
+    expect(sendPlanOf({ ...values, timing: 'open', days: 4 }, ZONE)).toEqual({
       mode: 'when_chat_opens',
       open_wait_days: 4,
     });
@@ -102,9 +127,9 @@ describe('broadcast-editor-model', () => {
       });
 
     it('keeps 7 days as 7, and any other count as it was', () => {
-      expect(valuesOf(waiting(7))).toMatchObject({ timing: 'open', days: 7 });
-      expect(valuesOf(waiting(5)).days).toBe(5);
-      expect(sendPlanOf(valuesOf(waiting(7)))).toEqual({
+      expect(valuesOf(waiting(7), ZONE)).toMatchObject({ timing: 'open', days: 7 });
+      expect(valuesOf(waiting(5), ZONE).days).toBe(5);
+      expect(sendPlanOf(valuesOf(waiting(7), ZONE), ZONE)).toEqual({
         mode: 'when_chat_opens',
         open_wait_days: 7,
       });
@@ -112,9 +137,9 @@ describe('broadcast-editor-model', () => {
 
     it('keeps the default for any other timing, or a wait with no end', () => {
       const blankDays = blankValues().days;
-      expect(valuesOf(broadcastFixture({ status: 'draft' })).days).toBe(blankDays);
-      expect(valuesOf({ ...waiting(7), ends_at: null }).days).toBe(blankDays);
-      expect(valuesOf(waiting(12)).days).toBe(7);
+      expect(valuesOf(broadcastFixture({ status: 'draft' }), ZONE).days).toBe(blankDays);
+      expect(valuesOf({ ...waiting(7), ends_at: null }, ZONE).days).toBe(blankDays);
+      expect(valuesOf(waiting(12), ZONE).days).toBe(7);
     });
   });
 
@@ -129,38 +154,46 @@ describe('broadcast-editor-model', () => {
     };
 
     it('keeps the tree as the saved choice and sends it back untouched', () => {
-      const values = valuesOf(broadcastFixture({ conditions: rules }), 'Copy of Spring');
+      const values = valuesOf(
+        broadcastFixture({ conditions: rules }),
+        ZONE,
+        'Copy of Spring',
+      );
       expect(values).toMatchObject({
         audience: 'saved',
         savedConditions: rules,
         segmentId: '',
         tags: [],
       });
-      expect(editorErrors(values, NOW).audience).toBeUndefined();
+      expect(editorErrors(values, NOW, ZONE).audience).toBeUndefined();
       expect(draftOf(values)).toMatchObject({ segment_id: null, conditions: rules });
     });
 
     it('asks for a segment when the broadcast has no audience', () => {
-      const values = valuesOf(broadcastFixture({ segment_id: null, conditions: null }));
+      const values = valuesOf(
+        broadcastFixture({ segment_id: null, conditions: null }),
+        ZONE,
+      );
       expect(values).toMatchObject({
         audience: 'segment',
         segmentId: '',
         savedConditions: null,
       });
-      expect(editorErrors(values, NOW).audience).toBe('segment');
+      expect(editorErrors(values, NOW, ZONE).audience).toBe('segment');
     });
 
     it('keeps the whole audience, a segment and a tags rule on their own cards', () => {
-      expect(valuesOf(broadcastFixture({ conditions: WHOLE_AUDIENCE })).audience).toBe(
-        'whole',
-      );
-      expect(valuesOf(broadcastFixture({ segment_id: 'seg_1' }))).toMatchObject({
+      expect(
+        valuesOf(broadcastFixture({ conditions: WHOLE_AUDIENCE }), ZONE).audience,
+      ).toBe('whole');
+      expect(valuesOf(broadcastFixture({ segment_id: 'seg_1' }), ZONE)).toMatchObject({
         audience: 'segment',
         segmentId: 'seg_1',
         savedConditions: null,
       });
       expect(
-        valuesOf(broadcastFixture({ conditions: tagsTree(['vip']) })).savedConditions,
+        valuesOf(broadcastFixture({ conditions: tagsTree(['vip']) }), ZONE)
+          .savedConditions,
       ).toBeNull();
     });
 
@@ -186,7 +219,7 @@ describe('broadcast-editor-model', () => {
         },
       ],
     ])('keeps %s as saved, not on a card that would drop a key', (_rule, tree) => {
-      const values = valuesOf(broadcastFixture({ conditions: tree }));
+      const values = valuesOf(broadcastFixture({ conditions: tree }), ZONE);
       expect(values).toMatchObject({
         audience: 'saved',
         savedConditions: tree,
@@ -196,7 +229,7 @@ describe('broadcast-editor-model', () => {
     });
 
     it('sends only the picked card after switching, and the rules again on switching back', () => {
-      const values = valuesOf(broadcastFixture({ conditions: rules }));
+      const values = valuesOf(broadcastFixture({ conditions: rules }), ZONE);
       expect(draftOf({ ...values, audience: 'whole' })).toMatchObject({
         segment_id: null,
         conditions: WHOLE_AUDIENCE,
@@ -211,7 +244,10 @@ describe('broadcast-editor-model', () => {
     });
 
     it('sends no audience at all for a broadcast that had none', () => {
-      const values = valuesOf(broadcastFixture({ segment_id: null, conditions: null }));
+      const values = valuesOf(
+        broadcastFixture({ segment_id: null, conditions: null }),
+        ZONE,
+      );
       expect(draftOf(values)).toMatchObject({ segment_id: null, conditions: null });
     });
   });
@@ -250,7 +286,7 @@ describe('broadcast-editor-model', () => {
         name: 'A',
         messages: [card({ text: '', image: picture('upl_1') })],
       };
-      expect(editorErrors(values, NOW)).toEqual({});
+      expect(editorErrors(values, NOW, ZONE)).toEqual({});
       expect(draftOf(values).messages).toEqual([
         { kind: 'image', wait_minutes: 0, upload_id: 'upl_1' },
       ]);
@@ -269,6 +305,7 @@ describe('broadcast-editor-model', () => {
       ];
       const values = valuesOf(
         broadcastFixture({ messages: stored, conditions: WHOLE_AUDIENCE }),
+        ZONE,
       );
       expect(values.messages).toEqual([
         { text: 'Hello', buttons: [], waitMinutes: 0, original: null },
@@ -280,7 +317,7 @@ describe('broadcast-editor-model', () => {
           image: { url: '', name: '', file: null, uploadId: 'upl_1' },
         },
       ]);
-      expect(editorErrors({ ...values, name: 'A' }, NOW)).toEqual({});
+      expect(editorErrors({ ...values, name: 'A' }, NOW, ZONE)).toEqual({});
       expect(draftOf(values).messages).toEqual(stored);
     });
 
@@ -306,7 +343,7 @@ describe('broadcast-editor-model', () => {
       ],
       ['a picture alone', [{ kind: 'image', wait_minutes: 0, upload_id: 'upl_1' }]],
     ])('keeps %s as stored', (_shape, stored) => {
-      const values = valuesOf(broadcastFixture({ messages: stored }));
+      const values = valuesOf(broadcastFixture({ messages: stored }), ZONE);
       expect(values.messages).toHaveLength(stored.length);
       expect(values.messages[0]?.original).toEqual(stored[0]);
       expect(draftOf(values).messages).toEqual(stored);
@@ -319,7 +356,7 @@ describe('broadcast-editor-model', () => {
         messages: [card({ image: picture(null) }), card({ image: picture(null) })],
       };
       expect(storedMessageCount(values)).toBe(4);
-      const errors = editorErrors(values, NOW);
+      const errors = editorErrors(values, NOW, ZONE);
       expect(errors.message).toBe('tooMany');
       expect(canSaveDraft(errors)).toBe(false);
     });
@@ -374,7 +411,7 @@ describe('broadcast-editor-model', () => {
         name: 'A',
         messages: [card({ text: gujarati(419) })],
       };
-      const errors = editorErrors(values, NOW);
+      const errors = editorErrors(values, NOW, ZONE);
       expect(errors.messageLength).toBe('tooLong');
       expect(canSaveDraft(errors)).toBe(false);
       expect(missingParts(errors)).toEqual(['message']);

@@ -152,6 +152,7 @@ describe('MessagesStep', () => {
           { kind: 'text', wait_minutes: 0, text: 'Hi' },
         ],
       }),
+      'UTC',
     );
     renderWithProviders(<Harness initial={messages} />);
     // The card and the preview each show the saved picture.

@@ -1,4 +1,5 @@
 import { utf8ByteLength } from '@/lib/utf8-byte-length.ts';
+import { appClockTime, appInstant, appToday } from '@/shared/api/app/app-time.ts';
 import { isHttpError } from '@/shared/errors/HttpError.ts';
 import { readValidationEntries } from '@/shared/errors/map-validation-errors.ts';
 
@@ -87,9 +88,9 @@ export interface EditorValues {
   skipInAutomation: boolean;
   messages: EditorMessage[];
   timing: TimingChoice;
-  /** `YYYY-MM-DD` in the device's time zone. */
+  /** `YYYY-MM-DD` in the viewer's time zone (`viewerTimeZone`), as every screen shows it (bug 2). */
   date: string;
-  /** `HH:mm`. */
+  /** `HH:mm` in the same zone. */
   time: string;
   days: number;
 }
@@ -113,16 +114,6 @@ export function blankValues(): EditorValues {
     date: '',
     time: '10:00',
     days: 3,
-  };
-}
-
-/** `YYYY-MM-DD` and `HH:mm` of an instant, in the device's time zone. */
-export function localDateTime(iso: string): { date: string; time: string } {
-  const at = new Date(iso);
-  const pad = (value: number) => String(value).padStart(2, '0');
-  return {
-    date: `${String(at.getFullYear())}-${pad(at.getMonth() + 1)}-${pad(at.getDate())}`,
-    time: `${pad(at.getHours())}:${pad(at.getMinutes())}`,
   };
 }
 
@@ -204,11 +195,18 @@ function cardOf(message: BroadcastMessage): EditorMessage {
     : { text: '', buttons: [], waitMinutes: message.wait_minutes, original: message };
 }
 
-/** The editor's values for a saved broadcast (its own name, or "Copy of …"). */
-export function valuesOf(broadcast: Broadcast, name = broadcast.name): EditorValues {
+/**
+ * The editor's values for a saved broadcast (its own name, or "Copy of …"), its scheduled
+ * date and time as `timeZone` reads them.
+ */
+export function valuesOf(
+  broadcast: Broadcast,
+  timeZone: string,
+  name = broadcast.name,
+): EditorValues {
   const messages = cardsOf(broadcast.messages);
   const blank = blankValues();
-  const scheduled = broadcast.scheduled_at ? localDateTime(broadcast.scheduled_at) : null;
+  const scheduled = broadcast.scheduled_at ? new Date(broadcast.scheduled_at) : null;
   let timing: TimingChoice = 'now';
   if (broadcast.status === 'scheduled') timing = 'scheduled';
   if (broadcast.status === 'waiting_for_chats') timing = 'open';
@@ -220,8 +218,8 @@ export function valuesOf(broadcast: Broadcast, name = broadcast.name): EditorVal
     messages:
       messages.length > 0 ? messages.slice(0, BROADCAST_MESSAGES_MAX) : blank.messages,
     timing,
-    date: scheduled?.date ?? '',
-    time: scheduled?.time ?? blank.time,
+    date: scheduled ? appToday(scheduled, timeZone) : '',
+    time: scheduled ? appClockTime(scheduled, timeZone) : blank.time,
     days: openWaitDaysOf(broadcast, timing, blank.days),
   };
 }
@@ -321,19 +319,24 @@ export function draftOf(values: EditorValues): BroadcastDraft {
   };
 }
 
-/** The instant a scheduled send goes out, or `null` without a date and time. */
-export function scheduledAt(values: Pick<EditorValues, 'date' | 'time'>): Date | null {
+/**
+ * The instant a scheduled send goes out — its date and time read in `timeZone`, the zone the
+ * summary and the list show it in — or `null` without a date and time.
+ */
+export function scheduledAt(
+  values: Pick<EditorValues, 'date' | 'time'>,
+  timeZone: string,
+): Date | null {
   if (!(values.date && values.time)) return null;
-  const at = new Date(`${values.date}T${values.time}`);
-  return Number.isNaN(at.getTime()) ? null : at;
+  return new Date(appInstant(values.date, values.time, timeZone));
 }
 
 /** The send body for the timing picked. */
-export function sendPlanOf(values: EditorValues): SendPlan {
+export function sendPlanOf(values: EditorValues, timeZone: string): SendPlan {
   if (values.timing === 'scheduled') {
     return {
       mode: 'scheduled',
-      scheduled_at: (scheduledAt(values) ?? new Date()).toISOString(),
+      scheduled_at: (scheduledAt(values, timeZone) ?? new Date()).toISOString(),
     };
   }
   if (values.timing === 'open')
@@ -370,9 +373,13 @@ export interface EditorErrors {
 }
 
 /** What the timing step's fields say, at `now`. */
-function timingError(values: EditorValues, now: number): EditorErrors['when'] {
+function timingError(
+  values: EditorValues,
+  now: number,
+  timeZone: string,
+): EditorErrors['when'] {
   if (values.timing !== 'scheduled') return undefined;
-  const at = scheduledAt(values);
+  const at = scheduledAt(values, timeZone);
   if (at === null) return 'when';
   if (at.getTime() <= now) return 'past';
   if (at.getTime() > now + SCHEDULE_MAX_DAYS * 86_400_000) return 'tooFar';
@@ -380,7 +387,11 @@ function timingError(values: EditorValues, now: number): EditorErrors['when'] {
 }
 
 /** Every error in the values, at `now` (a send needs them all clear). */
-export function editorErrors(values: EditorValues, now: number): EditorErrors {
+export function editorErrors(
+  values: EditorValues,
+  now: number,
+  timeZone: string,
+): EditorErrors {
   const errors: EditorErrors = {};
   if (values.name.trim() === '') errors.name = 'name';
   if (values.audience === 'tags' && values.tags.length === 0) errors.audience = 'tags';
@@ -397,7 +408,7 @@ export function editorErrors(values: EditorValues, now: number): EditorErrors {
     message.buttons.filter((button) => button.title.trim() || button.url.trim()),
   );
   if (links.some((button) => !isLinkValid(button))) errors.link = 'link';
-  const when = timingError(values, now);
+  const when = timingError(values, now, timeZone);
   if (when) errors.when = when;
   return errors;
 }

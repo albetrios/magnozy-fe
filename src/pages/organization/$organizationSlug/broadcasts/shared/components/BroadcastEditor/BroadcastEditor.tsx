@@ -2,7 +2,9 @@ import { useEffect, useMemo, useState } from 'react';
 import { useForm, useWatch } from 'react-hook-form';
 import { useTranslation } from 'react-i18next';
 
+import { viewerTimeZone } from '@/lib/i18n/intl-config.ts';
 import { cn } from '@/lib/utils.ts';
+import { appToday } from '@/shared/api/app/app-time.ts';
 import {
   BottomSheet,
   BottomSheetBody,
@@ -20,7 +22,6 @@ import {
   editorErrors,
   type EditorMessage,
   type EditorValues,
-  localDateTime,
   messageCardErrorsOf,
 } from '../../broadcast-editor-model.ts';
 import { tagsTree, WHOLE_AUDIENCE } from '../../broadcast-status.ts';
@@ -199,7 +200,8 @@ export function BroadcastEditor({
   onClose: () => void;
 }) {
   const { t } = useTranslation(BROADCASTS_NS);
-  const { formatNumber } = useLocaleFormat();
+  const { formatNumber, prefs } = useLocaleFormat();
+  const timeZone = viewerTimeZone(prefs.timeZone);
   const now = useNow();
   const form = useForm<EditorValues>({ defaultValues: initial });
   const watched = useWatch({ control: form.control });
@@ -223,7 +225,7 @@ export function BroadcastEditor({
     if (closing) onClose();
   }, [closing, onClose]);
 
-  const errors = editorErrors(values, now.getTime());
+  const errors = editorErrors(values, now.getTime(), timeZone);
   const shown = shownErrors(
     errors,
     (...keys) => submitted || keys.some((key) => Boolean(dirtyFields[key])),
@@ -343,7 +345,7 @@ export function BroadcastEditor({
               <TimingStep
                 values={values}
                 onChange={change}
-                today={localDateTime(now.toISOString()).date}
+                today={appToday(now, timeZone)}
                 error={sectionError({ when: shown.when })}
               />
               <SummaryStep

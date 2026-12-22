@@ -6,7 +6,11 @@ import { notesOf, outsideOf, peopleOf, toLine, whenLine } from './editor-summary
 
 const t = ((key: string, options?: Record<string, unknown>) =>
   `${key}${options ? JSON.stringify(options) : ''}`) as unknown as TFunction;
-const format = { number: String, dateTime: (at: Date) => at.toISOString() };
+const format = {
+  number: String,
+  dateTime: (at: Date) => at.toISOString(),
+  timeZone: 'America/New_York',
+};
 const count = {
   matched: 10,
   can_receive_now: 7,
@@ -32,6 +36,13 @@ describe('editor-summary', () => {
 
   it('says when', () => {
     expect(whenLine(t, blankValues(), format)).toBe('editor.summary.whenNow');
+    expect(
+      whenLine(
+        t,
+        { ...blankValues(), timing: 'scheduled', date: '2026-12-28', time: '18:00' },
+        format,
+      ),
+    ).toBe('2026-12-28T23:00:00.000Z');
     expect(whenLine(t, { ...blankValues(), timing: 'scheduled' }, format)).toBe(
       'editor.summary.whenPick',
     );

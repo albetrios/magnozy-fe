@@ -11,6 +11,8 @@ export interface SummaryFormat {
   number: (value: number) => string;
   /** `12 Dec 2026, 10:00`. */
   dateTime: (at: Date) => string;
+  /** The zone `dateTime` shows, and the picked date and time are read in. */
+  timeZone: string;
 }
 
 /** "{N} people", or "counting…" while the count runs. */
@@ -54,7 +56,7 @@ export function whenLine(
 ): string {
   if (values.timing === 'open') return t(KEYS.whenOpen, { count: values.days });
   if (values.timing === 'scheduled') {
-    const at = scheduledAt(values);
+    const at = scheduledAt(values, format.timeZone);
     return at ? format.dateTime(at) : t(KEYS.whenPick);
   }
   return t(KEYS.whenNow);

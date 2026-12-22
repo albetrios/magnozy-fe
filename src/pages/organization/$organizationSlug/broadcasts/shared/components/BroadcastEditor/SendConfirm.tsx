@@ -96,7 +96,7 @@ export function SendConfirm({
   } else if (values.timing === 'open') {
     body = t(KEYS.scheduleOpenBody, { name, count: values.days });
   } else {
-    const at = scheduledAt(values);
+    const at = scheduledAt(values, format.timeZone);
     body = scheduleBody(t, name, at ? format.dateTime(at) : '', count, formatNumber);
   }
   const description = [pausedNote, body, outsideNote]
