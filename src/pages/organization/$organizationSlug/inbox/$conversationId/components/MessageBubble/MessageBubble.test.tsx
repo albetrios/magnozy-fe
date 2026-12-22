@@ -47,6 +47,30 @@ describe('MessageBubble', () => {
     expect(onRetry).toHaveBeenCalledWith(failed);
   });
 
+  it.each(['no_answer', 'worker_lost'])(
+    'reads "Maybe sent" for a reply that failed with %s, its Retry still offered (#2)',
+    async (reason) => {
+      const onRetry = vi.fn();
+      const failed = messageFixture({
+        sender_type: 'team_member',
+        send_status: 'failed',
+        failure_reason: reason,
+      });
+      renderWithProviders(
+        <MessageBubble
+          message={failed}
+          isLastSeen={false}
+          onRetry={onRetry}
+          retrying={false}
+        />,
+      );
+      expect(await screen.findByText('Maybe sent')).toBeInTheDocument();
+      expect(screen.queryByText('Not sent')).not.toBeInTheDocument();
+      fireEvent.click(screen.getByTestId('inbox-retry'));
+      expect(onRetry).toHaveBeenCalledWith(failed);
+    },
+  );
+
   it('shows no retry on a contact message', async () => {
     renderWithProviders(
       <MessageBubble

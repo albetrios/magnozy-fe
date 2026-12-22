@@ -7,6 +7,7 @@ import { useLocaleFormat } from '@/shared/hooks/useLocaleFormat/index.ts';
 import {
   AlertCircle,
   Check,
+  CircleHelp,
   Clock,
   Eye,
   FileIcon,
@@ -20,6 +21,7 @@ import {
 
 import { INBOX_KEYS, INBOX_NS, INBOX_TEST_IDS } from '../../../inbox.constants.ts';
 import type { Message } from '../../../shared/inbox-contracts.ts';
+import { isMaybeSent } from '../../../shared/reply-failure.ts';
 import { MessageMedia } from '../MessageMedia/index.ts';
 
 /**
@@ -284,7 +286,10 @@ function QuotedReply({
   );
 }
 
-/** A team reply's status line: Sending… / Not sent + Retry / Seen / Sent (the last one only). */
+/**
+ * A team reply's status line: Sending… / Not sent + Retry / Maybe sent + Retry (Meta never
+ * confirmed it, so its Retry asks first — #2) / Seen / Sent (the last one only).
+ */
 function Status({
   message,
   isLastSeen,
@@ -310,12 +315,20 @@ function Status({
   }
   if (message.sender_type !== 'team_member' || !message.send_status) return null;
   if (message.send_status === 'failed') {
+    const maybeSent = isMaybeSent(message.failure_reason);
     return (
       <>
-        <span className="text-destructive flex items-center gap-1 font-semibold">
-          <AlertCircle className="size-3" aria-hidden />
-          {t(INBOX_KEYS.message.failed)}
-        </span>
+        {maybeSent ? (
+          <span className="text-warning-foreground flex items-center gap-1 font-semibold">
+            <CircleHelp className="size-3" aria-hidden />
+            {t(INBOX_KEYS.message.maybeSent)}
+          </span>
+        ) : (
+          <span className="text-destructive flex items-center gap-1 font-semibold">
+            <AlertCircle className="size-3" aria-hidden />
+            {t(INBOX_KEYS.message.failed)}
+          </span>
+        )}
         <Button
           type="button"
           variant="danger"

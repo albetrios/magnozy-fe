@@ -271,13 +271,28 @@ export function useSendReply(conversation: Conversation) {
   });
 }
 
-/** Send a failed reply again, on the same message. */
+/** One retry: the failed reply, and whether the member confirmed sending it again (#2). */
+export interface RetryReplyVars {
+  messageId: string;
+  /** "Send again" on a reply that may already have arrived: posts `confirm_resend: true`. */
+  confirmResend: boolean;
+}
+
+/**
+ * Send a failed reply again, on the same message. Errors are the caller's: a plain retry on a
+ * reply that may already have arrived is refused `409 instagram_message_maybe_delivered`, which
+ * opens the resend confirm, not a toast (`isMaybeDeliveredRefusal`).
+ */
 export function useRetryReply(conversationId: string) {
   const organizationId = useOrganizationId();
   return useAppMutation({
-    mutationFn: (messageId: string, action) =>
-      api.retryReply(conversationId, messageId, action.idempotencyKey),
+    mutationFn: (vars: RetryReplyVars, action) =>
+      api.retryReply(conversationId, vars.messageId, {
+        confirmResend: vars.confirmResend,
+        idempotencyKey: action.idempotencyKey,
+      }),
     invalidateKeys: [inboxQueryKeys.messages(organizationId, conversationId)],
+    notifyOnError: false,
   });
 }
 

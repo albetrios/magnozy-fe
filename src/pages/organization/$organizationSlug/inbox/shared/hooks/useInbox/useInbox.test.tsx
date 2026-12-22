@@ -9,6 +9,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import type * as CountsApi from '@/shared/api/conversation-counts-api.ts';
 import type { ListPage } from '@/shared/api/fetch-list-page.ts';
+import { HttpError } from '@/shared/errors/HttpError.ts';
 import { useConversationCounts } from '@/shared/hooks/useConversationCounts/index.ts';
 import { notify } from '@/shared/notify/index.ts';
 import { useOrganizationStore } from '@/shared/store/useOrganizationStore/index.ts';
@@ -20,6 +21,7 @@ import {
   conversationHandle,
   useConversations,
   useInboxChangesPolling,
+  useRetryReply,
   useSendAttachment,
   useSendReply,
   useTakeConversation,
@@ -30,11 +32,13 @@ const {
   getConversationCounts,
   listConversationChanges,
   listConversations,
+  retryReply,
   sendAttachment,
   sendReply,
   takeConversation,
   useMyMembershipId,
 } = vi.hoisted(() => ({
+  retryReply: vi.fn(),
   useMyMembershipId: vi.fn<() => string | null | undefined>(() => 'mem_me'),
   assignConversation: vi.fn(),
   getConversationCounts: vi.fn(),
@@ -48,6 +52,7 @@ vi.mock('../../inbox-api.ts', () => ({
   assignConversation,
   listConversationChanges,
   listConversations,
+  retryReply,
   sendAttachment,
   sendReply,
   takeConversation,
@@ -318,6 +323,59 @@ describe('useInbox', () => {
           .catch(() => undefined);
       });
       expect(ids()).toEqual(['igcm_older']);
+    });
+  });
+
+  describe('useRetryReply — a maybe-sent reply is resent only on purpose (#2)', () => {
+    function setup() {
+      const client = new QueryClient({
+        defaultOptions: { queries: { retry: false }, mutations: { retry: false } },
+      });
+      const { result } = renderHook(() => useRetryReply('igc_1'), {
+        wrapper: ({ children }: { children: ReactNode }) => (
+          <QueryClientProvider client={client}>{children}</QueryClientProvider>
+        ),
+      });
+      return { result };
+    }
+
+    it('passes the confirm through, each choice under its own key', async () => {
+      retryReply.mockReset().mockResolvedValue(messageFixture({ send_status: 'sent' }));
+      const { result } = setup();
+      await act(() =>
+        result.current.mutateAsync({ messageId: 'igcm_1', confirmResend: false }),
+      );
+      await act(() =>
+        result.current.mutateAsync({ messageId: 'igcm_1', confirmResend: true }),
+      );
+      const [plain, confirmed] = retryReply.mock.calls;
+      expect(plain).toEqual([
+        'igc_1',
+        'igcm_1',
+        { confirmResend: false, idempotencyKey: expect.any(String) },
+      ]);
+      expect(confirmed).toEqual([
+        'igc_1',
+        'igcm_1',
+        { confirmResend: true, idempotencyKey: expect.any(String) },
+      ]);
+      expect(plain?.[2]).not.toEqual(confirmed?.[2]);
+    });
+
+    it('leaves a refusal to its caller: no toast of its own', async () => {
+      retryReply.mockReset().mockRejectedValue(
+        new HttpError('maybe', 409, '/retry', 'POST', {
+          error: { reason: 'instagram_message_maybe_delivered' },
+        }),
+      );
+      vi.mocked(notify.error).mockClear();
+      const { result } = setup();
+      await act(() =>
+        expect(
+          result.current.mutateAsync({ messageId: 'igcm_1', confirmResend: false }),
+        ).rejects.toBeInstanceOf(HttpError),
+      );
+      expect(notify.error).not.toHaveBeenCalled();
     });
   });
 });

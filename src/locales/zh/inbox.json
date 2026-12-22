@@ -94,8 +94,12 @@
     "sending": "Sending…",
     "sent": "Sent",
     "failed": "Not sent",
+    "maybeSent": "可能已发送",
     "seen": "Seen",
-    "retry": "Retry"
+    "retry": "Retry",
+    "resendTitle": "{{name}} 可能已经收到这条消息",
+    "resendBody": "要再次发送吗？",
+    "resendAccept": "再次发送"
   },
   "composer": {
     "placeholder": "Reply to {{handle}}",

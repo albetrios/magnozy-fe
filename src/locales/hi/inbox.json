@@ -94,8 +94,12 @@
     "sending": "Sending…",
     "sent": "Sent",
     "failed": "Not sent",
+    "maybeSent": "शायद भेजा गया",
     "seen": "Seen",
-    "retry": "Retry"
+    "retry": "Retry",
+    "resendTitle": "{{name}} को यह संदेश शायद पहले ही मिल चुका है",
+    "resendBody": "इसे फिर से भेजें?",
+    "resendAccept": "फिर से भेजें"
   },
   "composer": {
     "placeholder": "Reply to {{handle}}",

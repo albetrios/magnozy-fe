@@ -108,8 +108,12 @@ export const INBOX_KEYS = {
     sending: 'message.sending',
     sent: 'message.sent',
     failed: 'message.failed',
+    maybeSent: 'message.maybeSent',
     seen: 'message.seen',
     retry: 'message.retry',
+    resendTitle: 'message.resendTitle',
+    resendBody: 'message.resendBody',
+    resendAccept: 'message.resendAccept',
   },
   composer: {
     placeholder: 'composer.placeholder',
@@ -185,6 +189,9 @@ export const INBOX_TEST_IDS = {
   roomLeftLive: 'inbox-composer-room-left-live',
   send: 'inbox-send',
   retry: 'inbox-retry',
+  resendConfirm: 'inbox-resend-confirm',
+  resendConfirmCancel: 'inbox-resend-confirm-cancel',
+  resendConfirmAccept: 'inbox-resend-confirm-accept',
 } as const;
 
 /** Stable ids for the info toasts a member can ask for again and again: a repeat replaces, never stacks. */

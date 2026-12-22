@@ -9,6 +9,7 @@ import { conversationFixture, messageFixture } from './inbox.fixtures.ts';
 import {
   assignConversation,
   markConversationUnread,
+  retryReply,
   sendAttachment,
 } from './inbox-api.ts';
 
@@ -92,5 +93,38 @@ describe('sendAttachment', () => {
       }),
     ).rejects.toThrow('storage down');
     expect(post).not.toHaveBeenCalled();
+  });
+});
+
+describe('retryReply', () => {
+  beforeEach(() => post.mockReset());
+
+  it('posts an empty body for a plain retry (#2)', async () => {
+    const answer = messageFixture({
+      id: 'igcm_1',
+      sender_type: 'team_member',
+      send_status: 'sent',
+    });
+    post.mockResolvedValue({ data: answer });
+    await expect(
+      retryReply('igc_1', 'igcm_1', { confirmResend: false, idempotencyKey: 'key-1' }),
+    ).resolves.toEqual(answer);
+    expect(post).toHaveBeenCalledWith(
+      expect.stringMatching(
+        /\/app\/social\/instagram\/conversations\/igc_1\/messages\/igcm_1\/retry$/,
+      ),
+      {},
+      { idempotencyKey: 'key-1' },
+    );
+  });
+
+  it('posts confirm_resend: true once the member confirmed "Send again" (#2)', async () => {
+    post.mockResolvedValue({ data: messageFixture({ id: 'igcm_1' }) });
+    await retryReply('igc_1', 'igcm_1', { confirmResend: true, idempotencyKey: 'key-2' });
+    expect(post).toHaveBeenCalledWith(
+      expect.stringMatching(/\/messages\/igcm_1\/retry$/),
+      { confirm_resend: true },
+      { idempotencyKey: 'key-2' },
+    );
   });
 });

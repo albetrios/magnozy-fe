@@ -94,8 +94,12 @@
     "sending": "Sending…",
     "sent": "Sent",
     "failed": "Not sent",
+    "maybeSent": "Quizá enviado",
     "seen": "Seen",
-    "retry": "Retry"
+    "retry": "Retry",
+    "resendTitle": "Puede que {{name}} ya tenga este mensaje",
+    "resendBody": "¿Enviarlo de nuevo?",
+    "resendAccept": "Enviar de nuevo"
   },
   "composer": {
     "placeholder": "Reply to {{handle}}",

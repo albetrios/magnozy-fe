@@ -2,9 +2,11 @@ import { Fragment, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
 import { formatAgo } from '@/lib/i18n/format-ago.ts';
+import { ConfirmDialog } from '@/shared/components/ConfirmDialog/index.ts';
 import { RetryError } from '@/shared/components/RetryError/index.ts';
 import { Button } from '@/shared/components/ui/button.tsx';
 import { Spinner } from '@/shared/components/ui/spinner.tsx';
+import { notifyError } from '@/shared/errors/errorHandler.ts';
 import { useCan } from '@/shared/hooks/useCan/index.ts';
 import { useLocaleFormat } from '@/shared/hooks/useLocaleFormat/index.ts';
 import { Lock } from '@/shared/icons/index.ts';
@@ -16,6 +18,7 @@ import {
   useRetryReply,
 } from '../../../shared/hooks/useInbox/index.ts';
 import type { Message } from '../../../shared/inbox-contracts.ts';
+import { isMaybeDeliveredRefusal, isMaybeSent } from '../../../shared/reply-failure.ts';
 import { MessageBubble } from '../MessageBubble/index.ts';
 
 /** A gap this long between two messages opens a new centred time line, as Instagram does. */
@@ -64,6 +67,9 @@ function timeLineLabel({
  * pages are reversed; older pages load at the top on demand. It scrolls to the
  * newest message when the conversation opens and when a message arrives.
  * Reactions are not messages here — they ride on the message they answer.
+ * A reply that may already have arrived is sent again only after the member
+ * confirms it (#2): its Retry, or a plain retry magnozy-be refused as maybe
+ * delivered, opens one confirm whose "Send again" posts `confirm_resend`.
  */
 export function MessageLog({
   conversationId,
@@ -82,6 +88,34 @@ export function MessageLog({
   const { formatNumber, formatDate } = useLocaleFormat();
   const list = useMessages(conversationId);
   const retry = useRetryReply(conversationId);
+  // The reply awaiting "Send again" (#2): one confirm at a time.
+  const [resendTarget, setResendTarget] = useState<Message | null>(null);
+  const retryReply = (failed: Message) => {
+    if (isMaybeSent(failed.failure_reason)) {
+      setResendTarget(failed);
+      return;
+    }
+    retry.mutate(
+      { messageId: failed.id, confirmResend: false },
+      {
+        onError: (error) => {
+          // magnozy-be knows it may have arrived (a reason the log has not read yet): ask.
+          if (isMaybeDeliveredRefusal(error)) setResendTarget(failed);
+          else notifyError(error);
+        },
+      },
+    );
+  };
+  const resend = async () => {
+    if (!resendTarget) return;
+    try {
+      await retry.mutateAsync({ messageId: resendTarget.id, confirmResend: true });
+    } catch (error) {
+      // The confirm stays open on a failure; the toast says why.
+      notifyError(error);
+      throw error;
+    }
+  };
   const react = useReactToMessage(conversationId);
   const canWrite = useCan({ permission: 'contact:update' });
   // magnozy-be stores no reaction: the hearts given here live for the session.
@@ -175,8 +209,8 @@ export function MessageLog({
                     !startsTimeBlock(message, next) &&
                     sameRun(message, next)
                   }
-                  onRetry={(failed) => retry.mutate(failed.id)}
-                  retrying={retry.isPending && retry.variables === message.id}
+                  onRetry={retryReply}
+                  retrying={retry.isPending && retry.variables?.messageId === message.id}
                   loved={loved.has(message.id)}
                   onReact={canWrite ? toggleLove : undefined}
                 />
@@ -212,15 +246,32 @@ export function MessageLog({
   };
 
   return (
-    <div
-      ref={scroller}
-      role="log"
-      aria-label={t(INBOX_KEYS.thread.logAria, { handle })}
-      data-testid={INBOX_TEST_IDS.log}
-      data-slot="message-log"
-      className="bg-card min-h-0 flex-1 overflow-y-auto overscroll-contain p-4"
-    >
-      {content()}
-    </div>
+    <>
+      <div
+        ref={scroller}
+        role="log"
+        aria-label={t(INBOX_KEYS.thread.logAria, { handle })}
+        data-testid={INBOX_TEST_IDS.log}
+        data-slot="message-log"
+        className="bg-card min-h-0 flex-1 overflow-y-auto overscroll-contain p-4"
+      >
+        {content()}
+      </div>
+      <ConfirmDialog
+        open={resendTarget !== null}
+        onOpenChange={(open) => {
+          if (!open) setResendTarget(null);
+        }}
+        title={t(INBOX_KEYS.message.resendTitle, { name: handle })}
+        description={t(INBOX_KEYS.message.resendBody)}
+        confirmLabel={t(INBOX_KEYS.message.resendAccept)}
+        testIds={{
+          dialog: INBOX_TEST_IDS.resendConfirm,
+          cancel: INBOX_TEST_IDS.resendConfirmCancel,
+          accept: INBOX_TEST_IDS.resendConfirmAccept,
+        }}
+        onConfirm={resend}
+      />
+    </>
   );
 }
