@@ -1,0 +1,26 @@
+# fix-lane-fifteen-edge-cases-2026-12-23-ayen — as built
+
+What was actually built, ledger row by ledger row, against the approved plan in
+[`KICKOFF.md`](KICKOFF.md). Started 2026-12-23.
+
+## Rows
+
+| #   | Ledger row | Planned                                         | Actually built                                                                                                                                                                                                                                                                                           | Difference | Why | Decision | Commit | Reviewed |
+| --- | ---------- | ----------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------- | --- | -------- | ------ | -------- |
+| #1  | 1          | #27: the first connect waits for the one switch | A call to `switchToOrganization` for the organization the latest open switch is moving to gets that switch's answer: one POST, one analytics event. `switch.test.ts` (3 new), `useOnboardingWizard.workspace.test.ts` › "goes on to the connect only once…" (failed before: the connect started at once) | none       | —   | D5       | HASH1  | —        |
+
+## Revisions to upcoming rows
+
+| #   | Ledger row | Revised row | Decision |
+| --- | ---------- | ----------- | -------- |
+
+## Summary
+
+- **Planned, not built** (deferred, user OK): —
+- **Built, not planned:** —
+- **Follow-ups for the next iteration:** —
+
+## Standing deviations
+
+| Item | Design says | Built as | Since iteration | Decision |
+| ---- | ----------- | -------- | --------------- | -------- |

@@ -50,7 +50,9 @@ Entry point: `organization-resolver.ts` · Ends at: a redirect target, never an 
 
 Re-mints the global access token and re-points every derived surface at the new org.
 
-1. `switchToOrganization(orgId)` → `liveSwitch('/auth/switch-to-organization', …)`.
+1. `switchToOrganization(orgId)` → `liveSwitch('/auth/switch-to-organization', …)`. A call for
+   the organization the latest open switch is already moving to joins it and gets its answer:
+   one POST, so neither caller goes on before the token has moved.
 2. `liveSwitch` bumps `switchGeneration`, POSTs, and **discards** the response if a
    newer switch superseded it in flight (stale generation → return `undefined`).
 3. On the winning switch: `setAccessToken` + `scheduleTokenRefresh` +

@@ -70,6 +70,17 @@ const UNSENT_WORK_WAIT_MS = 10_000;
 let switchTarget: string | null = null;
 
 /**
+ * The latest switch to an organization until it is answered. A second caller for the same
+ * organization gets this answer: a switch of its own would supersede the first, whose caller then
+ * went on with the token of the workspace being left (sign-up's first connect was refused so).
+ */
+let openSwitch: {
+  organizationId: string;
+  generation: number;
+  answer: Promise<MeContext | undefined>;
+} | null = null;
+
+/**
  * The organization a switch still in flight is moving to, or `null` when none is.
  *
  * @remarks
@@ -151,25 +162,44 @@ async function liveSwitch(
  * the non-member 404 (`switchOrNotFound` in route-guards.ts). What the
  * workspace being left still has out is cancelled at the start and again at
  * the token flip (`cancelReadsOfWorkspaceLeft`), so none of it is cached under
- * its key with the new token.
+ * its key with the new token. A call for the organization the latest open switch is already
+ * moving to joins it: one request, one answer for both.
  */
-export async function switchToOrganization(
+export function switchToOrganization(
   organizationId: string,
 ): Promise<MeContext | undefined> {
-  const result = await liveSwitch(
-    '/auth/switch-to-organization',
-    { organization_id: organizationId },
-    organizationId,
-  );
-  if (result) {
-    deriveOrgContext(result);
-    captureAnalyticsEvent(ANALYTICS_EVENTS.organizationSwitched, {
-      target_organization_id: organizationId,
-      target_type: result.activeOrganization?.type ?? null,
-      switch_target: 'organization',
-    });
+  if (
+    openSwitch?.organizationId === organizationId &&
+    openSwitch.generation === switchGeneration
+  ) {
+    return openSwitch.answer;
   }
-  return result;
+  const answer = startSwitchToOrganization(organizationId);
+  openSwitch = { organizationId, generation: switchGeneration, answer };
+  return answer;
+}
+
+async function startSwitchToOrganization(
+  organizationId: string,
+): Promise<MeContext | undefined> {
+  try {
+    const result = await liveSwitch(
+      '/auth/switch-to-organization',
+      { organization_id: organizationId },
+      organizationId,
+    );
+    if (result) {
+      deriveOrgContext(result);
+      captureAnalyticsEvent(ANALYTICS_EVENTS.organizationSwitched, {
+        target_organization_id: organizationId,
+        target_type: result.activeOrganization?.type ?? null,
+        switch_target: 'organization',
+      });
+    }
+    return result;
+  } finally {
+    if (openSwitch?.generation === switchGeneration) openSwitch = null;
+  }
 }
 
 export async function switchToPersonal(): Promise<MeContext | undefined> {
