@@ -59,17 +59,22 @@ export function filterRows(
 }
 
 /** Why the filtered list is empty — picks the empty state's title. */
-export type EmptyReason = 'fresh' | 'search' | StatusFilter | 'health';
+export type EmptyReason = 'fresh' | 'search' | StatusFilter | 'heldBack' | 'health';
 
-/** Pure: the empty state for a list with no rows to show, or `null` when rows show. */
+/**
+ * Pure: the empty state for a list with no rows to show, or `null` when rows show. `heldBack`: Live
+ * is picked and live ones exist (`notAnswering`), but none answers now — not "nothing is live yet".
+ */
 export function emptyReason(
   total: number,
   shown: number,
   search: Pick<AutomationsSearch, 'status' | 'health' | 'q'>,
+  notAnswering = 0,
 ): EmptyReason | null {
   if (shown > 0) return null;
   if (total === 0) return 'fresh';
   if (search.q) return 'search';
+  if (search.status === 'live' && notAnswering > 0) return 'heldBack';
   if (search.status) return search.status;
   return 'health';
 }

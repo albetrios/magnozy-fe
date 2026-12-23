@@ -216,7 +216,7 @@ export function useAutomationStatusActions() {
         notify.success(t(KEYS.toast.restoredLive));
         warnings.push(...liveWarnings);
       } catch {
-        notify.warning(t(KEYS.toast.restoredPaused));
+        warnings.unshift(t(KEYS.toast.restoredPaused));
       } finally {
         refresh();
       }

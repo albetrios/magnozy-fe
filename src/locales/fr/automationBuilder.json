@@ -46,6 +46,7 @@
     "goLive": "Go live",
     "hintDraft": "Draft. Ready to go live from the top.",
     "hintLive": "Live. Save to apply your changes.",
+    "hintNotAnswering": "Ne répond pas en ce moment. Enregistrez pour appliquer vos modifications.",
     "hintPaused": "Paused. Save to keep your changes.",
     "hintReady": "Ready to go live"
   },

@@ -76,17 +76,21 @@
     "chipDates": "Only between dates",
     "chipAnything": "Answers anything",
     "needsAttention": "Needs attention",
-    "statsAria": "{{runs}} runs, {{tapped}}",
-    "followersAria_one": "{{count}} follower gained",
-    "followersAria_other": "{{count}} followers gained",
-    "noFollowStep": "no follow step",
-    "tappedAria": "{{percent}}% tapped",
-    "noTaps": "no taps yet",
+    "statsAria": "{{runs}} रन, {{followers}}, {{tapped}}",
+    "followersAria_one": "{{count}} फ़ॉलोअर मिला",
+    "followersAria_other": "{{count}} फ़ॉलोअर मिले",
+    "noFollowStep": "फ़ॉलो वाला चरण नहीं",
+    "tappedAria": "{{percent}}% ने टैप किया",
+    "noTaps": "अभी कोई टैप नहीं",
     "runs": "runs",
     "followers": "followers",
     "tapped": "tapped",
     "empty": "—",
-    "stoppedWhy": "Stopped: {{reason}}"
+    "stoppedWhy": {
+      "bad_text": "रुका हुआ: Instagram ने इसका टेक्स्ट अस्वीकार किया। फिर शुरू करने के लिए संदेश बदलें।",
+      "post_deleted": "रुका हुआ: जिस पोस्ट पर यह जवाब देता है, वह हटा दी गई।",
+      "other": "रुका हुआ: क्या ठीक करना है, यह देखने के लिए इसे खोलें।"
+    }
   },
   "status": {
     "live": "Live",
@@ -277,6 +281,11 @@
       "health": "Nothing matches that health filter",
       "body": "Nothing here right now. Show everything, or try another search.",
       "showAll": "Show all automations"
+    },
+    "heldBack": {
+      "title": "अभी कोई लाइव ऑटोमेशन जवाब नहीं दे रहा",
+      "body": "रुके हुए खाते या उनकी तारीखों की वजह से आपके लाइव ऑटोमेशन रुके हैं।",
+      "action": "जो जवाब नहीं दे रहे, उन्हें दिखाएँ"
     }
   },
   "ideas": {

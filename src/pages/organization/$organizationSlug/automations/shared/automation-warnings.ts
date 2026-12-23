@@ -22,12 +22,14 @@ export function automationWarningsOf(meta: unknown): string[] {
   return parsed.success ? parsed.data.warnings.map(({ detail }) => detail) : [];
 }
 
-/** Shows each warning as its own toast; the same words again replace their toast. */
+/**
+ * Shows the warnings in one toast, a line each: toasts pile up with only the last one readable, so
+ * one toast per warning would hide the rest. A later write's warnings replace it.
+ */
 export function notifyWarnings(warnings: readonly string[]): void {
-  for (const detail of warnings) {
-    notify.warning(detail, {
-      id: `automation-warning-${detail}`,
-      duration: WARNING_TOAST_MS,
-    });
-  }
+  if (warnings.length === 0) return;
+  notify.warning(warnings.join('\n'), {
+    id: 'automation-warnings',
+    duration: WARNING_TOAST_MS,
+  });
 }

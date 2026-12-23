@@ -1,5 +1,5 @@
 import { useQueryClient } from '@tanstack/react-query';
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
 import { notify } from '@/shared/notify/index.ts';
@@ -9,8 +9,7 @@ import type { PauseMode } from '../../../../shared/automation-contracts.ts';
 import { useAutomationStatusActions } from '../../../../shared/hooks/useAutomationStatusActions/index.ts';
 import { BUILDER_KEYS as KEYS, BUILDER_NS } from '../../edit.constants.ts';
 import type { AutomationDetail } from '../../edit.contracts.ts';
-import type { BuilderStep } from '../../edit.rail.ts';
-import type { BuilderIssue } from '../../edit.validation.ts';
+import { type BuilderIssue, isPlanLock } from '../../edit.validation.ts';
 import { isFirstLiveOf } from './go-live.model.ts';
 
 /**
@@ -26,7 +25,12 @@ export interface GoLiveOptions {
   saveQuietly: () => Promise<AutomationDetail | null>;
   /** Whether there are unsaved edits (or nothing saved yet). */
   needsSave: boolean;
-  jump: (step: BuilderStep | 'trigger') => void;
+  /**
+   * The go-live problems against a fresh read of the plan (AU-L3): asked when the first one is a
+   * part the plan leaves off, so an upgrade made since — in another tab too — opens it.
+   */
+  recheckLocks: () => Promise<readonly BuilderIssue[]>;
+  jump: (issue: BuilderIssue) => void;
   /** A first save that could not go live still moves to the new id. */
   onCreated: (detail: AutomationDetail) => void;
   /** After the confetti: back to the list (D6). */
@@ -47,15 +51,33 @@ export function useGoLive(options: GoLiveOptions) {
   const [celebrating, setCelebrating] = useState(false);
   const [pausing, setPausing] = useState(false);
 
-  const request = () => {
-    const first = options.issues[0];
+  /** A plan read is on the way: another press waits for it. */
+  const checking = useRef(false);
+
+  const decide = (issues: readonly BuilderIssue[]) => {
+    const first = issues[0];
     if (first) {
       // A pointer to what is left to fill, not a failure: the prototype's plain toast (green dot).
       notify.info(t(KEYS.issue(first.key), first.params ?? {}));
-      options.jump(first.step);
+      options.jump(first);
       return;
     }
     setAsking(true);
+  };
+
+  const request = () => {
+    if (checking.current) return;
+    if (!isPlanLock(options.issues[0])) {
+      decide(options.issues);
+      return;
+    }
+    checking.current = true;
+    void options
+      .recheckLocks()
+      .then(decide)
+      .finally(() => {
+        checking.current = false;
+      });
   };
 
   const confirm = async () => {

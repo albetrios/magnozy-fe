@@ -81,18 +81,22 @@
     "chipDates": "Only between dates",
     "chipAnything": "Answers anything",
     "needsAttention": "Needs attention",
-    "statsAria": "{{runs}} runs, {{tapped}}",
-    "followersAria_one": "{{count}} follower gained",
-    "followersAria_many": "{{count}} followers gained",
-    "followersAria_other": "{{count}} followers gained",
-    "noFollowStep": "no follow step",
-    "tappedAria": "{{percent}}% tapped",
-    "noTaps": "no taps yet",
+    "statsAria": "{{runs}} ejecuciones, {{followers}}, {{tapped}}",
+    "followersAria_one": "{{count}} seguidor ganado",
+    "followersAria_many": "{{count}} de seguidores ganados",
+    "followersAria_other": "{{count}} seguidores ganados",
+    "noFollowStep": "sin paso de seguir",
+    "tappedAria": "{{percent}} % tocaron",
+    "noTaps": "sin toques aún",
     "runs": "runs",
     "followers": "followers",
     "tapped": "tapped",
     "empty": "—",
-    "stoppedWhy": "Stopped: {{reason}}"
+    "stoppedWhy": {
+      "bad_text": "Detenida: Instagram rechazó su texto. Cambia el mensaje para reactivarla.",
+      "post_deleted": "Detenida: se eliminó la publicación en la que responde.",
+      "other": "Detenida: ábrela para ver qué hay que arreglar."
+    }
   },
   "status": {
     "live": "Live",
@@ -285,6 +289,11 @@
       "health": "Nothing matches that health filter",
       "body": "Nothing here right now. Show everything, or try another search.",
       "showAll": "Show all automations"
+    },
+    "heldBack": {
+      "title": "Ninguna automatización activa responde ahora",
+      "body": "La cuenta en pausa o sus fechas retienen tus automatizaciones activas.",
+      "action": "Ver las que no responden"
     }
   },
   "ideas": {

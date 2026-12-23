@@ -1,4 +1,4 @@
-import { screen, waitFor } from '@testing-library/react';
+import { act, screen, waitFor } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import { useOnboardingStore } from '@/shared/store/useOnboardingStore/index.ts';
@@ -106,6 +106,32 @@ describe('AutomationsHome', () => {
     expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent(
       'No automations are answering right now.',
     );
+  });
+
+  it('reads the top bar’s count again when an automation’s dates end on the open page', async () => {
+    vi.useFakeTimers({ shouldAdvanceTime: true, now: new Date('2026-12-23T12:00:00Z') });
+    try {
+      vi.mocked(listAutomations).mockResolvedValueOnce([
+        { ...row, hasWindow: true, windowEndsAt: '2026-12-23T12:00:30Z' },
+      ]);
+      const { queryClient } = renderWithProviders(
+        <AutomationsHome
+          account={ACCOUNT}
+          base="/organization/acme"
+          access={{ canCreate: true, canWrite: true, canDelete: true }}
+        />,
+      );
+      const invalidate = vi.spyOn(queryClient, 'invalidateQueries');
+      expect(await screen.findByText('Live')).toBeInTheDocument();
+      expect(invalidate).not.toHaveBeenCalled();
+      await act(() => vi.advanceTimersByTimeAsync(61_000));
+      expect(await screen.findByText('Dates ended')).toBeInTheDocument();
+      expect(invalidate).toHaveBeenCalledExactlyOnceWith({
+        queryKey: ['automations', 'totals', 'cha_1'],
+      });
+    } finally {
+      vi.useRealTimers();
+    }
   });
 
   it('offers the ways to start magnozy-be suggests', async () => {

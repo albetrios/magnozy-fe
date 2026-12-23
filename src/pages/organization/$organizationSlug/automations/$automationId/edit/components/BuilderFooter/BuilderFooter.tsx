@@ -17,6 +17,8 @@ import { footerHintKey } from './footer-hint.ts';
  */
 export interface BuilderFooterProps {
   status: 'draft' | 'live' | 'paused';
+  /** Live, but it answers nobody now: stopped, its account paused or outside its dates. */
+  isHeldBack?: boolean;
   /** The first go-live problem's words, or `null` when ready. */
   issue: string | null;
   /**
@@ -43,10 +45,10 @@ export interface BuilderFooterProps {
   onGoLive?: () => void;
 }
 
-/** Pure: the hint's colour — a blocking problem in red, the live hint green, else muted. */
-function hintTone(blocked: boolean, status: BuilderFooterProps['status']): string {
+/** Pure: the hint's colour — a blocking problem in red, green while it answers, else muted. */
+function hintTone(blocked: boolean, isAnswering: boolean): string {
   if (blocked) return 'text-destructive';
-  return status === 'live' ? 'text-success' : 'text-muted-foreground';
+  return isAnswering ? 'text-success' : 'text-muted-foreground';
 }
 
 /** Pure: the hint is red for a save-blocking problem at once, else once a press was tried. */
@@ -87,6 +89,7 @@ function FooterGoLive({ saving, onGoLive }: { saving: boolean; onGoLive: () => v
  */
 export function BuilderFooter({
   status,
+  isHeldBack = false,
   issue,
   nameMissing = false,
   flagged = false,
@@ -106,6 +109,7 @@ export function BuilderFooter({
     nameMissing,
     hasIssue: issue !== null,
     status,
+    isHeldBack,
   });
   const shownIssue = canWrite ? issue : null;
   const hint = hintKey === null ? shownIssue : t(hintKey);
@@ -130,7 +134,10 @@ export function BuilderFooter({
         data-testid={IDS.hint}
         className={cn(
           'min-w-0 flex-1 text-[0.8125rem] max-md:order-first max-md:basis-full',
-          hintTone(hintIsRed({ saveBlocked, flagged, issue, nameMissing }), status),
+          hintTone(
+            hintIsRed({ saveBlocked, flagged, issue, nameMissing }),
+            status === 'live' && !isHeldBack,
+          ),
         )}
       >
         {hint}

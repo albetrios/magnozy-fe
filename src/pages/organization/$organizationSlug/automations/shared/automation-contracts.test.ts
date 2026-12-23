@@ -43,6 +43,17 @@ describe('displayStatusOf — is it really answering (AU-L2, AU-S1)', () => {
     );
   });
 
+  it('is Stopped when magnozy-be stopped it, whatever its health says', () => {
+    for (const health of ['healthy', 'degraded'] as const) {
+      expect(statusOf({ status: 'live', health, stoppedReason: 'bad_text' })).toBe(
+        'stopped',
+      );
+    }
+    expect(statusOf({ status: 'paused', health: null, stoppedReason: 'bad_text' })).toBe(
+      'paused',
+    );
+  });
+
   it('keeps Stopped first, and Paused and Draft as they are', () => {
     expect(statusOf({ status: 'live', health: 'stopped' }, { accountPaused: true })).toBe(
       'stopped',

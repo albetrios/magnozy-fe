@@ -216,6 +216,14 @@ function optionalStepIssues(values: BuilderValues): BuilderIssue[] {
 /** No part locked: the plan read loads, failed, or the plan has every part. */
 const NO_LOCKS: ReadonlySet<PlanLockableFeature> = new Set();
 
+/** The problems a plan change alone fixes ({@link planLockIssues}). */
+const PLAN_LOCK_ISSUES: readonly string[] = ['planHuman', 'planEmail', 'planPhone'];
+
+/** Pure: whether a problem is a part the plan leaves off — worth reading the plan again for. */
+export function isPlanLock(issue: BuilderIssue | undefined): boolean {
+  return issue !== undefined && PLAN_LOCK_ISSUES.includes(issue.key);
+}
+
 /**
  * Pure: the switched-on parts the plan leaves off (AU-L3) — magnozy-be refuses each at go-live
  * (`plan_lacks_feature`). Only a part this way to start shows counts, as only that one is saved on.

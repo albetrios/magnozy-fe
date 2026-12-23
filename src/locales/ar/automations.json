@@ -96,21 +96,25 @@
     "chipDates": "Only between dates",
     "chipAnything": "Answers anything",
     "needsAttention": "Needs attention",
-    "statsAria": "{{runs}} runs, {{tapped}}",
-    "followersAria_zero": "{{count}} followers gained",
-    "followersAria_one": "{{count}} follower gained",
-    "followersAria_two": "{{count}} followers gained",
-    "followersAria_few": "{{count}} followers gained",
-    "followersAria_many": "{{count}} followers gained",
-    "followersAria_other": "{{count}} followers gained",
-    "noFollowStep": "no follow step",
-    "tappedAria": "{{percent}}% tapped",
-    "noTaps": "no taps yet",
+    "statsAria": "عمليات التشغيل: {{runs}}، {{followers}}، {{tapped}}",
+    "followersAria_zero": "{{count}} متابع جديد",
+    "followersAria_one": "{{count}} متابع جديد",
+    "followersAria_two": "{{count}} متابعان جديدان",
+    "followersAria_few": "{{count}} متابعين جدد",
+    "followersAria_many": "{{count}} متابعًا جديدًا",
+    "followersAria_other": "{{count}} متابع جديد",
+    "noFollowStep": "لا توجد خطوة متابعة",
+    "tappedAria": "نقر {{percent}}%",
+    "noTaps": "لا نقرات بعد",
     "runs": "runs",
     "followers": "followers",
     "tapped": "tapped",
     "empty": "—",
-    "stoppedWhy": "Stopped: {{reason}}"
+    "stoppedWhy": {
+      "bad_text": "متوقفة: رفض Instagram نصها. غيّر الرسالة لتشغيلها من جديد.",
+      "post_deleted": "متوقفة: حُذف المنشور الذي تردّ عليه.",
+      "other": "متوقفة: افتحها لمعرفة ما يحتاج إلى إصلاح."
+    }
   },
   "status": {
     "live": "Live",
@@ -309,6 +313,11 @@
       "health": "Nothing matches that health filter",
       "body": "Nothing here right now. Show everything, or try another search.",
       "showAll": "Show all automations"
+    },
+    "heldBack": {
+      "title": "لا توجد أتمتة نشطة تردّ الآن",
+      "body": "الأتمتة النشطة معلّقة بسبب إيقاف الحساب مؤقتًا أو بسبب تواريخها.",
+      "action": "عرض ما لا يردّ"
     }
   },
   "ideas": {

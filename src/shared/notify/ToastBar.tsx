@@ -52,7 +52,7 @@ export function ToastBar({
       data-slot="toast"
       data-testid="app-toast"
       data-toast-pending={pending || undefined}
-      className="bg-card text-card-foreground border-border text-body animate-toast-drop pointer-events-auto mx-auto flex w-fit max-w-full items-center gap-3 rounded-md border px-4 py-2.5 shadow-(--elevation-menu)"
+      className="bg-card text-card-foreground border-border text-body animate-toast-drop pointer-events-auto mx-auto flex w-fit max-w-full items-center gap-3 rounded-md border px-4 py-2.5 whitespace-pre-line shadow-(--elevation-menu)"
     >
       <span
         aria-hidden="true"

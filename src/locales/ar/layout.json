@@ -26,9 +26,6 @@
     },
     "signInWorkspace": {
       "menuLabel": "تُفتح عند تسجيل الدخول",
-      "lastUsed": "آخر استخدام",
-      "automatic": "آخر مساحة عمل استخدمتها",
-      "automaticHint": "يتغيّر كلما تنقّلت بين مساحات العمل",
       "savedWorkspace": "سيفتح تسجيل الدخول {{name}}",
       "savedAutomatic": "سيفتح تسجيل الدخول آخر مساحة عمل استخدمتها"
     },

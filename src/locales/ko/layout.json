@@ -26,9 +26,6 @@
     },
     "signInWorkspace": {
       "menuLabel": "로그인 시 열림",
-      "lastUsed": "마지막 사용",
-      "automatic": "마지막으로 사용한 워크스페이스",
-      "automaticHint": "워크스페이스를 오갈 때마다 바뀝니다",
       "savedWorkspace": "로그인하면 {{name}}이(가) 열립니다",
       "savedAutomatic": "로그인하면 마지막으로 사용한 워크스페이스가 열립니다"
     },

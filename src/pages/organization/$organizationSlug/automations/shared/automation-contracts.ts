@@ -210,16 +210,18 @@ export interface AnsweringContext {
 /**
  * Pure: the one rule for "is it really answering" (AU-L2, AU-S1), read by the row, the status
  * counts and filter, the page's top line and the builder. Only `live` answers. A live automation
- * that Instagram errors stopped is Stopped; else a paused account comes before its dates, since
+ * that errors stopped (its health), or magnozy-be itself (`stopped_reason`, its health may still
+ * read healthy), is Stopped; else a paused account comes before its dates, since
  * resuming is what the owner does first. A window holds from its start up to, not at, its end,
  * as magnozy-be matches it (`automationWindowStateAt`).
  */
 export function displayStatusOf(
-  row: Pick<AutomationRow, 'status' | 'health' | 'windowStartsAt' | 'windowEndsAt'>,
+  row: Pick<AutomationRow, 'status' | 'health' | 'windowStartsAt' | 'windowEndsAt'> &
+    Partial<Pick<AutomationRow, 'stoppedReason'>>,
   { accountPaused, now }: AnsweringContext,
 ): DisplayStatus {
   if (row.status !== 'live') return row.status;
-  if (row.health === 'stopped') return 'stopped';
+  if (row.health === 'stopped' || row.stoppedReason) return 'stopped';
   if (accountPaused) return 'accountPaused';
   if (row.windowEndsAt && new Date(row.windowEndsAt).getTime() <= now)
     return 'datesEnded';

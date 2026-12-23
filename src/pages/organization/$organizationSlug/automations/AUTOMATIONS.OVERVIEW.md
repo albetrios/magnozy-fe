@@ -25,18 +25,20 @@ client so the counts stay exact), `GET /app/health/problems?state=open`,
 delete + Undo (restore, 7s), duplicate, failed-messages retry, and "Answer missed comments".
 
 **Is it really answering** (AU-L2, AU-S1): `displayStatusOf` (`shared/automation-contracts.ts`) is the
-one rule. A live automation shows Stopped, else "Account paused" (the account's `isPaused`), else
-"Dates ended" / "Not started" (its dates against the clock, re-read every minute), else Live. The row's
-pill, the hero's count, the status counts and filter (`?status=notAnswering` holds the last three
-reasons) and the builder's pill read it. While the account is paused the hero says so and links to its
-Settings page to resume it (`channel-account:manage`; others are only told); the shell's top bar says
-it too (`PausedNote`) and its Automations badge is gone.
+one rule. A live automation shows Stopped (its health, or `stopped_reason`: magnozy-be stopped it, its
+health may still read healthy), else "Account paused" (the account's `isPaused`), else "Dates ended" /
+"Not started" (its dates against the clock, re-read every minute), else Live. The row's pill, the
+hero's count, the status counts and filter (`?status=notAnswering` holds the last three reasons) and
+the builder's pill and footer hint read it. Live picked with every live one held back points to Not
+answering. While the account is paused the hero says so and links to its Settings page to resume it
+(`channel-account:manage`; others are only told); the shell's top bar says it too (`PausedNote`) and
+its Automations badge is gone. When the page's own count moves, the top bar's totals are read again.
 
 **Warnings** (AU-T1): magnozy-be answers a go-live, a live save and a restore with `meta.warnings` —
 never a refusal: another live automation uses the same word, a changed link name, a private account.
-`shared/automation-warnings.ts` reads them and shows each, in the server's translated words, as its
-own warning toast after the success one. A builder's quiet save before a go-live shows none: the
-go-live answers with them.
+`shared/automation-warnings.ts` reads them and shows them in the server's translated words after the
+success toast, in one toast with a line each (a pile of toasts shows only the last). A builder's quiet
+save before a go-live shows none: the go-live answers with them.
 
 **Followers in a row** (AU-S3): `summary.has_follow_step` tells a follow step nobody used yet (`0`,
 read "0 followers gained") from an automation without one ("—", read "no follow step").

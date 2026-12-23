@@ -46,6 +46,7 @@
     "goLive": "Go live",
     "hintDraft": "Draft. Ready to go live from the top.",
     "hintLive": "Live. Save to apply your changes.",
+    "hintNotAnswering": "지금은 응답하지 않습니다. 변경 사항을 적용하려면 저장하세요.",
     "hintPaused": "Paused. Save to keep your changes.",
     "hintReady": "Ready to go live"
   },

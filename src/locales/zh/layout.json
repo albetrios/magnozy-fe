@@ -26,9 +26,6 @@
     },
     "signInWorkspace": {
       "menuLabel": "登录时打开",
-      "lastUsed": "上次使用",
-      "automatic": "我上次使用的工作区",
-      "automaticHint": "随你在工作区之间切换而变化",
       "savedWorkspace": "登录时将打开{{name}}",
       "savedAutomatic": "登录时将打开你上次使用的工作区"
     },

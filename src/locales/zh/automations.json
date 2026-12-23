@@ -71,16 +71,20 @@
     "chipDates": "Only between dates",
     "chipAnything": "Answers anything",
     "needsAttention": "Needs attention",
-    "statsAria": "{{runs}} runs, {{tapped}}",
-    "followersAria_other": "{{count}} followers gained",
-    "noFollowStep": "no follow step",
-    "tappedAria": "{{percent}}% tapped",
-    "noTaps": "no taps yet",
+    "statsAria": "运行 {{runs}} 次，{{followers}}，{{tapped}}",
+    "followersAria_other": "新增 {{count}} 位粉丝",
+    "noFollowStep": "没有关注步骤",
+    "tappedAria": "{{percent}}% 已点按",
+    "noTaps": "暂无点按",
     "runs": "runs",
     "followers": "followers",
     "tapped": "tapped",
     "empty": "—",
-    "stoppedWhy": "Stopped: {{reason}}"
+    "stoppedWhy": {
+      "bad_text": "已停止：Instagram 拒绝了其文字。修改消息即可重新启动。",
+      "post_deleted": "已停止：它回复的帖子已被删除。",
+      "other": "已停止：打开它查看需要修复的内容。"
+    }
   },
   "status": {
     "live": "Live",
@@ -269,6 +273,11 @@
       "health": "Nothing matches that health filter",
       "body": "Nothing here right now. Show everything, or try another search.",
       "showAll": "Show all automations"
+    },
+    "heldBack": {
+      "title": "目前没有已上线的自动化在回复",
+      "body": "已上线的自动化因账号暂停或日期设置而被搁置。",
+      "action": "查看未在回复的自动化"
     }
   },
   "ideas": {

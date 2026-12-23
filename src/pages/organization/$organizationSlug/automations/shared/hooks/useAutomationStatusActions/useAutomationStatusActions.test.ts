@@ -100,10 +100,21 @@ describe('Undo after a delete (Round 2 #18)', () => {
   it('says it is paused when going live again is refused', async () => {
     api.goLiveAutomation.mockRejectedValue(new Error('not ready'));
     await deleteThenUndo('live');
-    expect(toast.warning).toHaveBeenCalledWith(
+    expect(toast.warning).toHaveBeenCalledExactlyOnceWith(
       'Automation restored — it’s paused. Turn it on when you’re ready.',
+      expect.anything(),
     );
     expect(toast.success).not.toHaveBeenCalled();
+  });
+
+  it('keeps what the restore warned about when going live again is refused', async () => {
+    api.restoreAutomation.mockResolvedValue(['The link name is taken.']);
+    api.goLiveAutomation.mockRejectedValue(new Error('not ready'));
+    await deleteThenUndo('live');
+    expect(toast.warning).toHaveBeenCalledExactlyOnceWith(
+      'Automation restored — it’s paused. Turn it on when you’re ready.\nThe link name is taken.',
+      expect.anything(),
+    );
   });
 
   it('says what the restore and the go-live warn about (AU-T1)', async () => {
@@ -111,10 +122,10 @@ describe('Undo after a delete (Round 2 #18)', () => {
     api.goLiveAutomation.mockResolvedValue(['"offer" is also used by "Sale C".']);
     await deleteThenUndo('live');
     expect(toast.success).toHaveBeenCalledWith('Automation restored and live again');
-    expect(toast.warning.mock.calls.map(([message]: unknown[]) => message)).toEqual([
-      'The link name is taken.',
-      '"offer" is also used by "Sale C".',
-    ]);
+    expect(toast.warning).toHaveBeenCalledExactlyOnceWith(
+      'The link name is taken.\n"offer" is also used by "Sale C".',
+      expect.anything(),
+    );
   });
 
   it('only restores a paused or draft automation', async () => {

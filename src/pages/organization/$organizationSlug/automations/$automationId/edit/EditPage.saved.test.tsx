@@ -14,10 +14,16 @@ vi.mock('@tanstack/react-router', async (importOriginal) => ({
   useSearch: () => ({}),
   useBlocker: () => ({ status: 'idle', proceed: undefined, reset: undefined }),
 }));
-const account = vi.hoisted(() => ({ isPaused: false }));
+const account = vi.hoisted(() => ({
+  isPaused: false,
+  asked: [] as (string | null)[],
+}));
 vi.mock('@/shared/hooks/useChannelAccounts/index.ts', () => ({
   useChannelAccounts: () => ({ current: { id: 'cha_1', handle: 'nora.studio' } }),
-  useChannelAccount: () => account,
+  useChannelAccount: (id: string | null) => {
+    account.asked.push(id);
+    return account;
+  },
 }));
 vi.mock('@/shared/hooks/useCan/index.ts', () => ({ useCan: () => true }));
 
@@ -88,5 +94,29 @@ describe('EditPage on a saved automation', () => {
     account.isPaused = true;
     renderWithProviders(<EditPage />);
     expect(await screen.findByText('Account paused')).toBeInTheDocument();
+  });
+
+  it('reads the automation’s own account, not the one the page works on', async () => {
+    account.asked = [];
+    vi.mocked(getAutomation).mockResolvedValueOnce(
+      detailFromWire({ ...wire, channel_account_id: 'cha_other' }),
+    );
+    renderWithProviders(<EditPage />);
+    await screen.findByTestId('builder-hint');
+    expect(account.asked).toContain('cha_other');
+    expect(account.asked).not.toContain('cha_1');
+  });
+
+  it('is Stopped when magnozy-be stopped it for its texts, with no green "Live" hint', async () => {
+    vi.mocked(getAutomation).mockResolvedValueOnce(
+      detailFromWire({ ...wire, stopped_reason: 'bad_text' }),
+    );
+    renderWithProviders(<EditPage />);
+    expect(await screen.findByText('Stopped')).toBeInTheDocument();
+    const hint = screen.getByTestId('builder-hint');
+    expect(hint).toHaveTextContent(
+      'Not answering right now. Save to apply your changes.',
+    );
+    expect(hint).not.toHaveClass('text-success');
   });
 });

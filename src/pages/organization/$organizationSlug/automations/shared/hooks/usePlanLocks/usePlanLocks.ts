@@ -1,3 +1,5 @@
+import { useQueryClient } from '@tanstack/react-query';
+
 import { billingQueryKeys } from '@/shared/api/billing-query-keys.ts';
 import { useAppQuery } from '@/shared/hooks/useAppQuery/index.ts';
 import { useChannelAccounts } from '@/shared/hooks/useChannelAccounts/index.ts';
@@ -50,4 +52,29 @@ export function usePlanLocks(): ReadonlySet<PlanLockableFeature> {
     notifyOnError: false,
   });
   return query.data ?? NO_LOCKS;
+}
+
+/**
+ * Reads the plan's locks again, past the minute an answer stands — for a press a lock would refuse,
+ * so a plan changed in another tab counts at once. The fresh answer reaches every
+ * {@link usePlanLocks}. A read that fails locks nothing: go-live itself then answers.
+ */
+export function useReadPlanLocks(): () => Promise<ReadonlySet<PlanLockableFeature>> {
+  const queryClient = useQueryClient();
+  const organizationId = useOrganizationStore((state) => state.organizationId);
+  const accountId = useChannelAccounts().current?.id ?? null;
+  return async () => {
+    if (accountId === null) return NO_LOCKS;
+    try {
+      const locked = await queryClient.fetchQuery({
+        queryKey: planLocksKey(organizationId, accountId),
+        queryFn: () => listPlanLockedFeatures(accountId),
+        staleTime: 0,
+        retry: false,
+      });
+      return toLockSet(locked);
+    } catch {
+      return NO_LOCKS;
+    }
+  };
 }

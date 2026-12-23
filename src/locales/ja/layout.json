@@ -26,9 +26,6 @@
     },
     "signInWorkspace": {
       "menuLabel": "サインイン時に開く",
-      "lastUsed": "前回使用",
-      "automatic": "最後に使ったワークスペース",
-      "automaticHint": "ワークスペースを移動すると変わります",
       "savedWorkspace": "サインイン時に{{name}}を開きます",
       "savedAutomatic": "サインイン時に最後に使ったワークスペースが開きます"
     },

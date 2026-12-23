@@ -68,10 +68,9 @@ export function useSelectBillingPlan() {
       }
       return billingApi.createSubscription({ planId, billingCycle });
     },
-    invalidateKeys: [
-      billingQueryKeys.activeSubscription(orgId),
-      billingQueryKeys.subscriptions(orgId),
-    ],
+    // Everything the plan decides for the organization, the automation parts it leaves off
+    // included (`usePlanLocks`): an upgrade opens them in a builder already on screen.
+    invalidateKeys: [billingQueryKeys.org(orgId)],
     successMessage: (subscription, { planName, billingCycle }) =>
       i18n.t(
         billingCycle === 'yearly'

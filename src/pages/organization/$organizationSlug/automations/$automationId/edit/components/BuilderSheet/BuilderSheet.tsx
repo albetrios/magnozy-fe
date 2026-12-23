@@ -17,7 +17,10 @@ import {
   type DisplayStatus,
   displayStatusOf,
 } from '../../../../shared/automation-contracts.ts';
-import { usePlanLocks } from '../../../../shared/hooks/usePlanLocks/index.ts';
+import {
+  usePlanLocks,
+  useReadPlanLocks,
+} from '../../../../shared/hooks/usePlanLocks/index.ts';
 import {
   BUILDER_KEYS as KEYS,
   BUILDER_NS,
@@ -69,17 +72,26 @@ function focusSheet(event: Event) {
  * The header pill's status (AU-L2, AU-S1): what the list's row says of the saved automation — its
  * saved dates, not the edited ones, and the account's pause; `null` before the first save.
  */
-function usePillStatus(
-  detail: AutomationDetail | null,
-  channelAccountId: string | null,
-): DisplayStatus | null {
-  const accountPaused = useChannelAccount(channelAccountId)?.isPaused === true;
+function usePillStatus(detail: AutomationDetail | null): DisplayStatus | null {
+  // Its own account: a link may open an automation of another one than the page works on.
+  const accountPaused =
+    useChannelAccount(detail?.channelAccountId ?? null)?.isPaused === true;
   const now = useNow().getTime();
   if (!detail) return null;
   return displayStatusOf(
-    { status: detail.status, health: detail.health, ...savedWindowOf(detail.values) },
+    {
+      status: detail.status,
+      health: detail.health,
+      stoppedReason: detail.stoppedReason,
+      ...savedWindowOf(detail.values),
+    },
     { accountPaused, now },
   );
+}
+
+/** Pure: saved as live, but its pill says it answers nobody now (stopped or held back). */
+function isLiveHeldBack(detail: AutomationDetail | null, pill: DisplayStatus | null) {
+  return detail?.status === 'live' && pill !== 'live';
 }
 
 /**
@@ -165,6 +177,7 @@ export function BuilderSheet(props: BuilderSheetProps) {
   const issues = goLiveIssues(values, openedAt, usePlanLocks());
   const first = issues[0];
   const issueText = first ? t(KEYS.issue(first.key), first.params ?? {}) : null;
+  const readPlanLocks = useReadPlanLocks();
   const goLive = useGoLive({
     detail,
     name: values.name,
@@ -174,17 +187,21 @@ export function BuilderSheet(props: BuilderSheetProps) {
     needsSave: dirty || detail === null || hasHiddenOption(detail.values),
     saveQuietly: () => save(form.getValues(), { quiet: true }),
     // A problem of one text field focuses it (the prototype rings the name) instead of scrolling.
-    jump: (step) => {
+    jump: (issue) => {
       setTried(true);
-      const field = issueFieldOf(first);
+      const field = issueFieldOf(issue);
       if (field) form.setFocus(field);
-      else view.jump(step);
-      setLinkAsk(linkAskOf(first));
+      else view.jump(issue.step);
+      setLinkAsk(linkAskOf(issue));
+    },
+    recheckLocks: async () => {
+      const locks = await readPlanLocks();
+      return goLiveIssues(form.getValues(), openedAt, locks);
     },
     onCreated: (saved) => props.onSaved(saved, true),
     onDone: props.onClose,
   });
-  const status = usePillStatus(detail, props.channelAccountId);
+  const status = usePillStatus(detail);
 
   const requestClose = () => {
     if (props.isCopy && !dirty && canWrite) {
@@ -245,6 +262,7 @@ export function BuilderSheet(props: BuilderSheetProps) {
               footer={
                 <BuilderFooter
                   status={detail?.status ?? 'draft'}
+                  isHeldBack={isLiveHeldBack(detail, status)}
                   issue={issueText}
                   nameMissing={first?.key === 'name'}
                   flagged={tried}

@@ -64,9 +64,6 @@ export const LAYOUT_KEYS = {
      */
     signInWorkspace: {
       menuLabel: 'app.signInWorkspace.menuLabel',
-      lastUsed: 'app.signInWorkspace.lastUsed',
-      automatic: 'app.signInWorkspace.automatic',
-      automaticHint: 'app.signInWorkspace.automaticHint',
       savedWorkspace: 'app.signInWorkspace.savedWorkspace',
       savedAutomatic: 'app.signInWorkspace.savedAutomatic',
     },

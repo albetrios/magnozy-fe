@@ -186,6 +186,7 @@ export function detailFromWire(wire: AutomationDetailWire): AutomationDetail {
     status: wire.status,
     channelAccountId: wire.channel_account_id,
     health: wire.health?.status ?? null,
+    stoppedReason: wire.stopped_reason ?? null,
     proPartsOff: wire.pro_parts_off ?? [],
     linkUrl: wire.link_url,
     updatedAt: wire.updated_at,

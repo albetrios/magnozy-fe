@@ -1,7 +1,9 @@
+import { useQueryClient } from '@tanstack/react-query';
 import { useNavigate, useSearch } from '@tanstack/react-router';
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
+import { automationTotalsQueryKey } from '@/shared/api/automation-totals-api.ts';
 import {
   atHandle,
   type ChannelAccount,
@@ -63,6 +65,23 @@ const SWIPE_QUERY = '(max-width: 62.4375rem) and (pointer: coarse)';
 
 /** The list query's status as the list's state. */
 const LIST_STATE = { pending: 'loading', error: 'error', success: 'ready' } as const;
+
+/**
+ * Keeps the top bar's count in step with the page's (AU-L2): when the page's own answering count
+ * moves — an automation's dates start or end while it is open — the shell's totals are read again.
+ * `answering` is `null` while the list loads; the first number known is not a move.
+ */
+function useTotalsInStep(accountId: string, answering: number | null) {
+  const queryClient = useQueryClient();
+  const last = useRef<{ accountId: string; answering: number } | null>(null);
+  useEffect(() => {
+    if (answering === null) return;
+    const before = last.current;
+    last.current = { accountId, answering };
+    if (before?.accountId !== accountId || before.answering === answering) return;
+    void queryClient.invalidateQueries({ queryKey: automationTotalsQueryKey(accountId) });
+  }, [accountId, answering, queryClient]);
+}
 
 /**
  * Props for the automations home: the account, the org base path for hrefs and the
@@ -128,7 +147,8 @@ export function AutomationsHome({ account, base, access }: AutomationsHomeProps)
   const previews = useMediaPreviews(
     rows.flatMap((row) => (row.postId === null ? [] : [row.postId])),
   );
-  const empty = emptyReason(rows.length, shown.length, search);
+  const empty = emptyReason(rows.length, shown.length, search, counts.notAnswering);
+  useTotalsInStep(account.id, list.isSuccess ? hero.answering : null);
 
   const go = (href: string) => {
     rowActions.dropGoLiveRead();
@@ -217,6 +237,9 @@ export function AutomationsHome({ account, base, access }: AutomationsHomeProps)
         onNew={openNew}
         onShowAll={() =>
           setSearch({ status: undefined, health: undefined, q: undefined })
+        }
+        onShowNotAnswering={() =>
+          setSearch({ status: 'notAnswering', health: undefined })
         }
       >
         <ul data-testid={IDS.list} className="flex flex-col gap-3">

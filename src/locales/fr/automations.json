@@ -81,18 +81,22 @@
     "chipDates": "Only between dates",
     "chipAnything": "Answers anything",
     "needsAttention": "Needs attention",
-    "statsAria": "{{runs}} runs, {{tapped}}",
-    "followersAria_one": "{{count}} follower gained",
-    "followersAria_many": "{{count}} followers gained",
-    "followersAria_other": "{{count}} followers gained",
-    "noFollowStep": "no follow step",
-    "tappedAria": "{{percent}}% tapped",
-    "noTaps": "no taps yet",
+    "statsAria": "{{runs}} exécutions, {{followers}}, {{tapped}}",
+    "followersAria_one": "{{count}} abonné gagné",
+    "followersAria_many": "{{count}} d’abonnés gagnés",
+    "followersAria_other": "{{count}} abonnés gagnés",
+    "noFollowStep": "pas d’étape d’abonnement",
+    "tappedAria": "{{percent}} % ont appuyé",
+    "noTaps": "aucun appui pour l’instant",
     "runs": "runs",
     "followers": "followers",
     "tapped": "tapped",
     "empty": "—",
-    "stoppedWhy": "Stopped: {{reason}}"
+    "stoppedWhy": {
+      "bad_text": "Arrêtée : Instagram a refusé son texte. Modifiez le message pour la relancer.",
+      "post_deleted": "Arrêtée : la publication à laquelle elle répond a été supprimée.",
+      "other": "Arrêtée : ouvrez-la pour voir ce qu’il faut corriger."
+    }
   },
   "status": {
     "live": "Live",
@@ -285,6 +289,11 @@
       "health": "Nothing matches that health filter",
       "body": "Nothing here right now. Show everything, or try another search.",
       "showAll": "Show all automations"
+    },
+    "heldBack": {
+      "title": "Aucune automatisation en ligne ne répond en ce moment",
+      "body": "Vos automatisations en ligne sont retenues par le compte en pause ou par leurs dates.",
+      "action": "Voir celles qui ne répondent pas"
     }
   },
   "ideas": {

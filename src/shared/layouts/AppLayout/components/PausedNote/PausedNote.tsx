@@ -17,34 +17,50 @@ export interface PausedNoteProps {
  * What the top bar says in the live stats' place while the current account is paused in Settings
  * (AU-S1): "Paused" and, for whoever may, a Resume link to the account's settings page. Unlike
  * the stats it is shown at once and read aloud — nothing else in the bar says it. From 900px, as
- * the stats: the narrow bar has no room for either. The handle goes in as data, not in a
- * sentence of its own: the shell's copy is on the first-paint path.
+ * the stats; the words come in from 1240px, as the runs do, and until then the pause icon alone is the link — a
+ * longer language's words ("Pausiert Fortsetzen") push the bar's controls out below that. The
+ * handle goes in as data, not in a sentence of its own: the shell's copy is on the first-paint path.
  */
 export function PausedNote({ accountId, handle, canResume }: PausedNoteProps) {
   const { t } = useTranslation(LAYOUT_NS);
-  const resume = t(LAYOUT_KEYS.app.shell.resumeAccount);
+  const paused = t(LAYOUT_KEYS.app.shell.accountPaused);
+  const resume = `${t(LAYOUT_KEYS.app.shell.resumeAccount)} ${handle}`;
+  const words = (
+    <>
+      <Pause aria-hidden className="text-muted-foreground size-3.5 flex-none" />
+      <span aria-hidden className="text-muted-foreground hidden min-[77.5rem]:inline">
+        {paused}
+      </span>
+    </>
+  );
   return (
     <div
       data-testid="header-account-paused"
-      className="text-tiny me-1 hidden items-center gap-1.75 font-mono whitespace-nowrap min-[56.25rem]:flex"
+      className="text-tiny me-1 hidden items-center font-mono whitespace-nowrap min-[56.25rem]:flex"
     >
-      <Pause aria-hidden className="text-muted-foreground size-3.5 flex-none" />
-      <span className="text-muted-foreground">
-        <span className="sr-only">{handle} </span>
-        {t(LAYOUT_KEYS.app.shell.accountPaused)}
+      <span className="sr-only">
+        {handle} {paused}
       </span>
       {canResume ? (
         <Link
           to="."
           hash={settingsHash('organization', 'connected-accounts', accountId)}
           search={(prev) => prev}
-          aria-label={`${resume} ${handle}`}
+          aria-label={resume}
+          title={resume}
           data-testid="header-account-resume"
-          className="text-foreground focus-visible:outline-link inline-flex min-h-6 items-center rounded-sm font-bold underline underline-offset-2 focus-visible:outline-2 focus-visible:outline-offset-2"
+          className="text-foreground focus-visible:outline-link inline-flex min-h-6 min-w-6 items-center justify-center gap-1.75 rounded-sm font-bold focus-visible:outline-2 focus-visible:outline-offset-2"
         >
-          {resume}
+          {words}
+          <span className="hidden underline underline-offset-2 min-[77.5rem]:inline">
+            {t(LAYOUT_KEYS.app.shell.resumeAccount)}
+          </span>
         </Link>
-      ) : null}
+      ) : (
+        <span className="inline-flex items-center gap-1.75" title={paused}>
+          {words}
+        </span>
+      )}
     </div>
   );
 }

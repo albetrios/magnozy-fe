@@ -73,6 +73,10 @@ describe('automations model', () => {
     expect(emptyReason(4, 0, { status: 'paused' })).toBe('paused');
     expect(emptyReason(4, 0, { health: 'degraded' })).toBe('health');
     expect(emptyReason(4, 2, {})).toBeNull();
+    // Live ones exist, all held back: never "Nothing is live yet".
+    expect(emptyReason(4, 0, { status: 'live' }, 2)).toBe('heldBack');
+    expect(emptyReason(4, 0, { status: 'live' }, 0)).toBe('live');
+    expect(emptyReason(4, 0, { status: 'live', q: 'x' }, 2)).toBe('search');
   });
 
   it('adds up the hero numbers', () => {
@@ -95,6 +99,12 @@ describe('automations model', () => {
       'later',
     ]);
     expect(heroNumbers(dated, OPEN)).toMatchObject({ live: 3, answering: 1 });
+  });
+
+  it('counts one magnozy-be stopped for its texts as Stopped, not answering', () => {
+    const refused = [row({ id: 'refused', stoppedReason: 'bad_text' })];
+    expect(statusCounts(refused, OPEN)).toMatchObject({ live: 0, stopped: 1 });
+    expect(heroNumbers(refused, OPEN)).toMatchObject({ live: 1, answering: 0 });
   });
 
   it('counts nothing as answering while the account is paused (AU-S1)', () => {

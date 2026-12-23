@@ -76,17 +76,21 @@
     "chipDates": "Only between dates",
     "chipAnything": "Answers anything",
     "needsAttention": "Needs attention",
-    "statsAria": "{{runs}} runs, {{tapped}}",
-    "followersAria_one": "{{count}} follower gained",
-    "followersAria_other": "{{count}} followers gained",
-    "noFollowStep": "no follow step",
-    "tappedAria": "{{percent}}% tapped",
-    "noTaps": "no taps yet",
+    "statsAria": "{{runs}} Durchläufe, {{followers}}, {{tapped}}",
+    "followersAria_one": "{{count}} Follower gewonnen",
+    "followersAria_other": "{{count}} Follower gewonnen",
+    "noFollowStep": "kein Folgen-Schritt",
+    "tappedAria": "{{percent}} % getippt",
+    "noTaps": "noch nicht getippt",
     "runs": "runs",
     "followers": "followers",
     "tapped": "tapped",
     "empty": "—",
-    "stoppedWhy": "Stopped: {{reason}}"
+    "stoppedWhy": {
+      "bad_text": "Gestoppt: Instagram hat den Text abgelehnt. Ändern Sie die Nachricht, um sie wieder zu starten.",
+      "post_deleted": "Gestoppt: Der Beitrag, auf den sie antwortet, wurde gelöscht.",
+      "other": "Gestoppt: Öffnen Sie sie, um zu sehen, was zu beheben ist."
+    }
   },
   "status": {
     "live": "Live",
@@ -277,6 +281,11 @@
       "health": "Nothing matches that health filter",
       "body": "Nothing here right now. Show everything, or try another search.",
       "showAll": "Show all automations"
+    },
+    "heldBack": {
+      "title": "Gerade antwortet keine Live-Automatisierung",
+      "body": "Das pausierte Konto oder ihr Zeitraum hält Ihre Live-Automatisierungen zurück.",
+      "action": "Zeigen, was nicht antwortet"
     }
   },
   "ideas": {

@@ -1,11 +1,11 @@
-import { act, screen, waitFor } from '@testing-library/react';
+import { act, fireEvent, screen, waitFor } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { billingQueryKeys } from '@/shared/api/billing-query-keys.ts';
 import { useOrganizationStore } from '@/shared/store/useOrganizationStore/index.ts';
 import { renderWithProviders } from '@/tests/utils/renderWithProviders.tsx';
 
-import { planLocksKey, usePlanLocks } from './usePlanLocks.ts';
+import { planLocksKey, usePlanLocks, useReadPlanLocks } from './usePlanLocks.ts';
 
 const { account, listPlanLockedFeatures } = vi.hoisted(() => ({
   account: { current: { id: 'cha_1' } as { id: string } | null },
@@ -78,5 +78,38 @@ describe('usePlanLocks (#39)', () => {
     renderWithProviders(<Probe />);
     expect(await screen.findByTestId('locks')).toHaveTextContent('none');
     expect(listPlanLockedFeatures).not.toHaveBeenCalled();
+  });
+
+  it('reads the plan again on demand, and a failed read holds nothing back', async () => {
+    listPlanLockedFeatures.mockResolvedValue(['email_ask']);
+    const answers: string[][] = [];
+    function Reader() {
+      const read = useReadPlanLocks();
+      return (
+        <>
+          <Probe />
+          <button
+            type="button"
+            onClick={() => void read().then((l) => answers.push([...l]))}
+          >
+            read
+          </button>
+        </>
+      );
+    }
+    const pressRead = () => fireEvent.click(screen.getByRole('button', { name: 'read' }));
+    renderWithProviders(<Reader />);
+    await waitFor(() =>
+      expect(screen.getByTestId('locks')).toHaveTextContent('email_ask'),
+    );
+    // Upgraded in another tab: the fresh answer counts at once, and the switches follow it.
+    listPlanLockedFeatures.mockResolvedValue([]);
+    pressRead();
+    await waitFor(() => expect(answers).toEqual([[]]));
+    await waitFor(() => expect(screen.getByTestId('locks')).toHaveTextContent('none'));
+    // A read that fails holds nothing back either.
+    listPlanLockedFeatures.mockRejectedValue(new Error('offline'));
+    pressRead();
+    await waitFor(() => expect(answers).toEqual([[], []]));
   });
 });

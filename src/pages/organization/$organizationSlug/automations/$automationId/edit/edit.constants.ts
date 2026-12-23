@@ -40,6 +40,7 @@ export const BUILDER_KEYS = {
     'goLive',
     'hintDraft',
     'hintLive',
+    'hintNotAnswering',
     'hintPaused',
     'hintReady',
   ]),

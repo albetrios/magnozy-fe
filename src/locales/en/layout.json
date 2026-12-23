@@ -26,9 +26,6 @@
     },
     "signInWorkspace": {
       "menuLabel": "Opens at sign-in",
-      "lastUsed": "Last used",
-      "automatic": "The workspace I used last",
-      "automaticHint": "Changes as you move between workspaces",
       "savedWorkspace": "Sign-in will open {{name}}",
       "savedAutomatic": "Sign-in will open the workspace you used last"
     },

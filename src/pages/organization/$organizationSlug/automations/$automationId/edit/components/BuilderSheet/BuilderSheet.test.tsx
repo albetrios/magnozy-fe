@@ -18,9 +18,13 @@ vi.mock('../../edit.api.ts', async (importOriginal) => ({
   updateAutomation,
 }));
 
-const plan = vi.hoisted(() => ({ locks: new Set<PlanLockableFeature>() }));
+const plan = vi.hoisted(() => ({
+  locks: new Set<PlanLockableFeature>(),
+  read: vi.fn<() => Promise<ReadonlySet<PlanLockableFeature>>>(),
+}));
 vi.mock('../../../../shared/hooks/usePlanLocks/index.ts', () => ({
   usePlanLocks: () => plan.locks,
+  useReadPlanLocks: () => plan.read,
 }));
 
 vi.mock('@/shared/hooks/useUnsavedChangesGuard/index.ts', () => ({
@@ -78,8 +82,14 @@ describe('BuilderSheet', () => {
     );
     expect(hint).not.toHaveTextContent(/ready/i);
     expect(screen.getByTestId('builder-save')).toBeEnabled();
+    plan.read.mockResolvedValueOnce(plan.locks);
     fireEvent.click(screen.getByTestId('builder-golive'));
+    await waitFor(() => expect(hint).toHaveClass('text-destructive'));
     expect(screen.queryByTestId('builder-golive-confirm')).not.toBeInTheDocument();
+    // Upgraded since, in another tab: the next press reads the plan again and asks to confirm.
+    plan.read.mockResolvedValueOnce(new Set());
+    fireEvent.click(screen.getByTestId('builder-golive'));
+    expect(await screen.findByTestId('builder-golive-confirm')).toBeInTheDocument();
     unmount();
 
     // Off, or on a plan that has it: ready as before.

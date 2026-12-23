@@ -26,9 +26,6 @@
     },
     "signInWorkspace": {
       "menuLabel": "Abre ao entrar",
-      "lastUsed": "Última usada",
-      "automatic": "O último espaço de trabalho que usei",
-      "automaticHint": "Muda conforme você alterna entre espaços de trabalho",
       "savedWorkspace": "Ao entrar, {{name}} será aberta",
       "savedAutomatic": "Ao entrar, abrirá o último espaço de trabalho que você usou"
     },

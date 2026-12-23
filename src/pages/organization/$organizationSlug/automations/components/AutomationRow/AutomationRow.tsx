@@ -253,7 +253,7 @@ export function AutomationRow({
         </div>
         {status === 'stopped' && row.stoppedReason ? (
           <div className="text-destructive mt-0.5 truncate text-xs font-semibold">
-            {t(KEYS.row.stoppedWhy, { reason: row.stoppedReason })}
+            {t(KEYS.row.stoppedWhy(row.stoppedReason))}
           </div>
         ) : null}
       </div>

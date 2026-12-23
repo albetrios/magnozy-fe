@@ -118,6 +118,25 @@ describe('AutomationRow', () => {
     expect(screen.queryByText('Live')).not.toBeInTheDocument();
   });
 
+  it.each([
+    ['bad_text', /Instagram refused its text/],
+    ['post_deleted', /the post it answers on was deleted/],
+    ['a_later_reason', /open it to see what needs fixing/],
+  ])('says in words why it was stopped (%s)', async (stoppedReason, words) => {
+    renderWithProviders(
+      <AutomationRow
+        context={OPEN}
+        row={{ ...row, stoppedReason }}
+        index={0}
+        swipe={false}
+        {...handlers()}
+      />,
+    );
+    expect(await screen.findByText(words)).toBeInTheDocument();
+    expect(screen.getByText('Stopped')).toBeInTheDocument();
+    expect(screen.queryByText(new RegExp(stoppedReason))).not.toBeInTheDocument();
+  });
+
   it('shows 0 for a follow step nobody used yet, "—" only without one (AU-S3)', async () => {
     const { unmount } = renderWithProviders(
       <AutomationRow

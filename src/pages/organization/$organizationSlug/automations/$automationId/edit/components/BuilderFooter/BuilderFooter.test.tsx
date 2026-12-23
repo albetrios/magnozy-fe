@@ -10,6 +10,8 @@ describe('BuilderFooter', () => {
   it('hints by status', () => {
     expect(statusHintKey('live')).toBe('footer.hintLive');
     expect(statusHintKey('draft')).toBe('footer.hintDraft');
+    expect(statusHintKey('live', true)).toBe('footer.hintNotAnswering');
+    expect(statusHintKey('paused', true)).toBe('footer.hintPaused');
   });
 
   it('asks for a name before anything else, and says nothing to Viewers', () => {

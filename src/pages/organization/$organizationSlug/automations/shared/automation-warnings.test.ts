@@ -33,18 +33,12 @@ describe('automationWarningsOf (AU-T1)', () => {
 describe('notifyWarnings (AU-T1)', () => {
   beforeEach(() => warning.mockReset());
 
-  it('shows each warning once: the same words again replace their toast', () => {
+  it('shows every warning in one toast, a line each — a stack would hide all but the last', () => {
     notifyWarnings([SHARED, LINK]);
-    notifyWarnings([SHARED]);
-    expect(warning.mock.calls.map(([message]: unknown[]) => message)).toEqual([
-      SHARED,
-      LINK,
-      SHARED,
-    ]);
-    const idOf = (call: number) =>
-      (warning.mock.calls[call]?.[1] as { id?: unknown } | undefined)?.id;
-    expect(idOf(0)).toBe(idOf(2));
-    expect(idOf(0)).not.toBe(idOf(1));
+    expect(warning).toHaveBeenCalledExactlyOnceWith(
+      `${SHARED}\n${LINK}`,
+      expect.objectContaining({ id: 'automation-warnings' }),
+    );
   });
 
   it('shows nothing for none', () => {

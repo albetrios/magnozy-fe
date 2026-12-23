@@ -86,7 +86,11 @@
     "followers": "followers",
     "tapped": "tapped",
     "empty": "—",
-    "stoppedWhy": "Stopped: {{reason}}"
+    "stoppedWhy": {
+      "bad_text": "Stopped: Instagram refused its text. Change the message to start it again.",
+      "post_deleted": "Stopped: the post it answers on was deleted.",
+      "other": "Stopped: open it to see what needs fixing."
+    }
   },
   "status": {
     "live": "Live",
@@ -277,6 +281,11 @@
       "health": "Nothing matches that health filter",
       "body": "Nothing here right now. Show everything, or try another search.",
       "showAll": "Show all automations"
+    },
+    "heldBack": {
+      "title": "Nothing live is answering right now",
+      "body": "Your live automations are held back by the paused account or by their dates.",
+      "action": "Show what is not answering"
     }
   },
   "ideas": {

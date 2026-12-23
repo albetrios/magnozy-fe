@@ -71,16 +71,20 @@
     "chipDates": "Only between dates",
     "chipAnything": "Answers anything",
     "needsAttention": "Needs attention",
-    "statsAria": "{{runs}} runs, {{tapped}}",
-    "followersAria_other": "{{count}} followers gained",
-    "noFollowStep": "no follow step",
-    "tappedAria": "{{percent}}% tapped",
-    "noTaps": "no taps yet",
+    "statsAria": "実行 {{runs}} 回、{{followers}}、{{tapped}}",
+    "followersAria_other": "フォロワー {{count}} 人獲得",
+    "noFollowStep": "フォローのステップなし",
+    "tappedAria": "{{percent}}% がタップ",
+    "noTaps": "まだタップなし",
     "runs": "runs",
     "followers": "followers",
     "tapped": "tapped",
     "empty": "—",
-    "stoppedWhy": "Stopped: {{reason}}"
+    "stoppedWhy": {
+      "bad_text": "停止中: Instagram が文面を拒否しました。メッセージを変更すると再開します。",
+      "post_deleted": "停止中: 応答先の投稿が削除されました。",
+      "other": "停止中: 開いて、直す点を確認してください。"
+    }
   },
   "status": {
     "live": "Live",
@@ -269,6 +273,11 @@
       "health": "Nothing matches that health filter",
       "body": "Nothing here right now. Show everything, or try another search.",
       "showAll": "Show all automations"
+    },
+    "heldBack": {
+      "title": "公開中の自動化は今どれも応答していません",
+      "body": "一時停止中のアカウント、または期間の設定により止まっています。",
+      "action": "応答していないものを表示"
     }
   },
   "ideas": {

@@ -206,6 +206,8 @@ export const automationDetailWire = wireSchema<ApiAutomation>()(
     health: z
       .object({ status: z.enum(HEALTH_STATUSES).nullable().optional() })
       .optional(),
+    /** Why magnozy-be stopped it (`bad_text`: Instagram refused its texts); `null` when it did not. */
+    stopped_reason: z.string().nullish(),
     pro_parts_off: z.array(z.string()).optional(),
     updated_at: z.string(),
     /** The public id of the person who saved it last; `null` when no person did. */
@@ -235,6 +237,8 @@ export interface AutomationDetail {
   status: (typeof AUTOMATION_STATUSES)[number];
   channelAccountId: string;
   health: (typeof HEALTH_STATUSES)[number] | null;
+  /** Why magnozy-be stopped it; `null` when it did not. */
+  stoppedReason: string | null;
   /** Parts magnozy-be switched off because the plan lacks them (`pro_parts_off`). */
   proPartsOff: string[];
   /**

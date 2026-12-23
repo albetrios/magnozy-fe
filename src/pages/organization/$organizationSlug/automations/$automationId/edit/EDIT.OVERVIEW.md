@@ -43,7 +43,9 @@ over the list (full screen below 768px) with the header, the jump rail of the tr
   `usePlanLocks`: each shows the "Creator" pill (`components/CreatorPill/`) and the upgrade note, and
   its switch can be turned off but not on. One that is on (the email recipe turns its step on) is a
   go-live problem that names it and the plan, so the footer never says "Ready" and Go live waits;
-  Save does not (AU-L3). Nothing is locked while the read loads or after it failed; go-live still
+  Save does not (AU-L3). A Go live
+  the lock would refuse reads the plan again first (`useReadPlanLocks`), so an upgrade counts at once.
+  Nothing is locked while the read loads or after it failed; go-live still
   refuses in words.
 - `components/MediaIdField/` — the box a post's or story's ID is pasted into: spaces are dropped, and
   anything but a number ID says so under the box, in the footer, and is not saved (#20).

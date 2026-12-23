@@ -26,9 +26,6 @@
     },
     "signInWorkspace": {
       "menuLabel": "Öffnet bei der Anmeldung",
-      "lastUsed": "Zuletzt genutzt",
-      "automatic": "Der zuletzt genutzte Arbeitsbereich",
-      "automaticHint": "Ändert sich, wenn Sie zwischen Arbeitsbereichen wechseln",
       "savedWorkspace": "Bei der Anmeldung öffnet sich {{name}}",
       "savedAutomatic": "Bei der Anmeldung öffnet sich der zuletzt genutzte Arbeitsbereich"
     },

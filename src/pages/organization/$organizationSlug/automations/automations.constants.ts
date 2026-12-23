@@ -10,6 +10,9 @@ import type { PlanLockableFeature } from './shared/plan-locks.ts';
 /** The automations family's copy: its own namespace, loaded with the list route. */
 export { AUTOMATIONS_NS } from './shared/automations-i18n.ts';
 
+/** The stops magnozy-be names (`AUTOMATION_STOPPED_REASONS`) that the row has words for. */
+const STOPPED_REASONS = ['bad_text', 'post_deleted'] as const;
+
 /** Key paths in `automations.json`. */
 export const AUTOMATIONS_KEYS = {
   title: 'title',
@@ -72,7 +75,9 @@ export const AUTOMATIONS_KEYS = {
     followers: 'row.followers',
     tapped: 'row.tapped',
     empty: 'row.empty',
-    stoppedWhy: 'row.stoppedWhy',
+    /** Why magnozy-be stopped it, in words; a reason this frontend does not know reads `other`. */
+    stoppedWhy: (reason: string) =>
+      `row.stoppedWhy.${STOPPED_REASONS.find((known) => known === reason) ?? 'other'}`,
   },
   status: (value: DisplayStatus) => `status.${value}`,
   menu: {
@@ -178,6 +183,9 @@ export const AUTOMATIONS_KEYS = {
     filtered: (reason: 'search' | StatusFilter | 'health') => `empty.filtered.${reason}`,
     filteredBody: 'empty.filtered.body',
     showAll: 'empty.filtered.showAll',
+    heldBackTitle: 'empty.heldBack.title',
+    heldBackBody: 'empty.heldBack.body',
+    heldBackAction: 'empty.heldBack.action',
   },
   ideas: {
     heading: 'ideas.heading',
@@ -248,6 +256,7 @@ export const AUTOMATIONS_TEST_IDS = {
   empty: 'automations-empty',
   emptyNew: 'automations-empty-new',
   showAll: 'automations-show-all',
+  showNotAnswering: 'automations-show-not-answering',
   connect: 'automations-connect',
   retry: 'automations-retry',
   ideas: 'automations-ideas',
