@@ -16,6 +16,18 @@ describe('preview bubbles', () => {
     expect(bubbles.at(-1)?.text).toBe('Here it is');
   });
 
+  it.each([
+    'ref_link',
+    'starter_question',
+    'story_reply',
+    'story_mention',
+    'story_repost',
+  ])('draws no hello on %s, though it is on (bug 35)', (start) => {
+    const bubbles = dmBubbles(testValues(start, { helloOn: true }), null);
+    expect(bubbles.map((bubble) => bubble.id)).not.toContain('hello');
+    expect(bubbles.map((bubble) => bubble.id)).not.toContain('hello-tap');
+  });
+
   it('opens with their words on DM triggers', () => {
     const values = testValues('dm_keyword', {
       keywords: ['price'],

@@ -18,30 +18,34 @@ import {
 const { listBroadcasts } = vi.hoisted(() => ({ listBroadcasts: vi.fn() }));
 vi.mock('../../broadcasts-api.ts', () => ({ listBroadcasts }));
 
+/** A query client that does not retry, for one test. */
+function makeClient() {
+  return new QueryClient({ defaultOptions: { queries: { retry: false } } });
+}
+
 /** A wrapper around one query client for the whole test. */
-function makeWrapper() {
-  const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
+function makeWrapper(client: QueryClient = makeClient()) {
   return function Wrapper({ children }: { children: ReactNode }) {
     return <QueryClientProvider client={client}>{children}</QueryClientProvider>;
   };
 }
 
 /**
- * The account's broadcasts, newest first; `listBroadcasts` answers each read from them by its
- * status filter, up to its limit.
+ * The `cha_1` account's broadcasts, newest first; `listBroadcasts` answers each read from them
+ * by its status filter, up to its limit. Any other account has none.
  */
 let broadcasts: Broadcast[] = [];
 
 function answerByStatus() {
   listBroadcasts.mockImplementation(
     async (
-      _accountId: string,
+      accountId: string,
       query: Record<string, string>,
       _after: string | undefined,
       limit = 20,
     ) => {
       const statuses = query.status?.split(',');
-      const matching = broadcasts.filter(
+      const matching = (accountId === 'cha_1' ? broadcasts : []).filter(
         (broadcast) => statuses === undefined || statuses.includes(broadcast.status),
       );
       return {
@@ -77,18 +81,35 @@ function reads() {
   };
 }
 
-/** The broadcasts page's reads, with the list filtered by `listQuery`. */
+/**
+ * The broadcasts page's reads, with the list filtered by `listQuery`, and what it shows: whether
+ * it is live, the cards, the hero and the status counts. `client` is its query client.
+ */
 function renderPage(listQuery: Record<string, string>, isPaused = false) {
-  return renderHook(
-    ({ paused }) => {
-      const live = useBroadcastsLive('cha_1', paused);
-      useBroadcastList('cha_1', listQuery, live);
-      useBroadcastTotals('cha_1', live);
-      useStatusCounts('cha_1', live);
-      return live;
+  const client = makeClient();
+  const view = renderHook(
+    ({ paused, accountId }) => {
+      const live = useBroadcastsLive(accountId, paused);
+      const list = useBroadcastList(accountId, listQuery, live);
+      const totals = useBroadcastTotals(accountId, live);
+      const counts = useStatusCounts(accountId, live);
+      return { live, cards: list.rows, totals, counts };
     },
-    { wrapper: makeWrapper(), initialProps: { paused: isPaused } },
+    {
+      wrapper: makeWrapper(client),
+      initialProps: { paused: isPaused, accountId: 'cha_1' },
+    },
   );
+  return { ...view, client };
+}
+
+/** Read the live check alone, as its poll does when it lands before the page's others. */
+async function readLiveCheckFirst(client: QueryClient) {
+  await act(async () => {
+    await client.refetchQueries({
+      predicate: (query) => query.queryKey.at(-1) === 'live',
+    });
+  });
 }
 
 /** Let `ms` pass on the fake clock. */
@@ -169,7 +190,7 @@ describe('polling while a broadcast is live', () => {
         broadcastFixture({ id: 'going', status: 'sending' }),
       ];
       const { result } = renderPage(listQuery);
-      await waitFor(() => expect(result.current).toBe(true));
+      await waitFor(() => expect(result.current.live).toBe(true));
       await waitFor(() =>
         expect(reads()).toEqual({ live: 1, hero: 1, list: 1, counts: 6 }),
       );
@@ -184,7 +205,7 @@ describe('polling while a broadcast is live', () => {
         broadcast.id === 'going' ? { ...broadcast, status: 'done' } : broadcast,
       );
       await wait(BROADCAST_POLL_MS);
-      await waitFor(() => expect(result.current).toBe(false));
+      await waitFor(() => expect(result.current.live).toBe(false));
       const settled = reads();
       await wait(BROADCAST_POLL_MS * 3);
       expect(reads()).toEqual(settled);
@@ -203,7 +224,7 @@ describe('polling while a broadcast is live', () => {
       }),
     ];
     const { result } = renderPage({});
-    await waitFor(() => expect(result.current).toBe(true));
+    await waitFor(() => expect(result.current.live).toBe(true));
   });
 
   it('starts reading again once a scheduled broadcast comes within the minute', async () => {
@@ -218,7 +239,7 @@ describe('polling while a broadcast is live', () => {
     await waitFor(() =>
       expect(reads()).toEqual({ live: 1, hero: 1, list: 1, counts: 6 }),
     );
-    expect(result.current).toBe(false);
+    expect(result.current.live).toBe(false);
 
     // A minute on it is still 90 seconds away: nothing is read again.
     await wait(60_000);
@@ -226,7 +247,7 @@ describe('polling while a broadcast is live', () => {
 
     // Another minute and it is 30 seconds away: live, so the reads start.
     await wait(60_000);
-    await waitFor(() => expect(result.current).toBe(true));
+    await waitFor(() => expect(result.current.live).toBe(true));
     await wait(BROADCAST_POLL_MS);
     await waitFor(() =>
       expect(reads()).toEqual({ live: 2, hero: 2, list: 2, counts: 12 }),
@@ -240,11 +261,11 @@ describe('polling while a broadcast is live', () => {
       expect(reads()).toEqual({ live: 1, hero: 1, list: 1, counts: 6 }),
     );
     await wait(BROADCAST_POLL_MS * 3);
-    expect(result.current).toBe(false);
+    expect(result.current.live).toBe(false);
     expect(reads()).toEqual({ live: 1, hero: 1, list: 1, counts: 6 });
 
-    rerender({ paused: false });
-    expect(result.current).toBe(true);
+    rerender({ paused: false, accountId: 'cha_1' });
+    expect(result.current.live).toBe(true);
     await wait(BROADCAST_POLL_MS);
     await waitFor(() =>
       expect(reads()).toEqual({ live: 2, hero: 2, list: 2, counts: 12 }),
@@ -262,5 +283,57 @@ describe('polling while a broadcast is live', () => {
     );
     await wait(BROADCAST_POLL_MS * 3);
     expect(reads()).toEqual({ live: 1, hero: 1, list: 1, counts: 6 });
+  });
+
+  it('reads the hero, the counts and the list once more when a live broadcast finishes, though their polls stopped first (#70)', async () => {
+    broadcasts = [
+      broadcastFixture({ id: 'old', status: 'done' }),
+      broadcastFixture({ id: 'going', status: 'sending' }),
+    ];
+    const { result, client } = renderPage({});
+    await waitFor(() => expect(result.current.live).toBe(true));
+    await waitFor(() =>
+      expect(reads()).toEqual({ live: 1, hero: 1, list: 1, counts: 6 }),
+    );
+    expect(result.current.totals.onTheWay).toBe(1);
+
+    // The send finishes and the live check's poll lands first: it sees it done, so the page is
+    // no longer live and the hero's, the list's and the counts' polls stop before their turn.
+    broadcasts = broadcasts.map((broadcast) =>
+      broadcast.id === 'going' ? { ...broadcast, status: 'done' } : broadcast,
+    );
+    await readLiveCheckFirst(client);
+    await waitFor(() => expect(result.current.live).toBe(false));
+
+    // Every read runs once more (the live check too), so the top line, the counts and the card
+    // all say it was sent.
+    await waitFor(() =>
+      expect(reads()).toEqual({ live: 3, hero: 2, list: 2, counts: 12 }),
+    );
+    await waitFor(() => expect(result.current.totals.onTheWay).toBe(0));
+    expect(result.current.counts).toMatchObject({ sending: 0, sent: 2 });
+    expect(result.current.cards.find((card) => card.id === 'going')?.status).toBe('done');
+
+    // Nothing is live any more: nothing reads again.
+    await wait(BROADCAST_POLL_MS * 3);
+    expect(reads()).toEqual({ live: 3, hero: 2, list: 2, counts: 12 });
+  });
+
+  it('does not read again when a switch to another account leaves the live broadcast behind', async () => {
+    broadcasts = [broadcastFixture({ id: 'going', status: 'sending' })];
+    const { result, rerender } = renderPage({});
+    await waitFor(() => expect(result.current.live).toBe(true));
+    await waitFor(() =>
+      expect(reads()).toEqual({ live: 1, hero: 1, list: 1, counts: 6 }),
+    );
+
+    // The other account has nothing on its way: its first reads, and nothing more.
+    rerender({ paused: false, accountId: 'cha_2' });
+    await waitFor(() => expect(result.current.live).toBe(false));
+    await waitFor(() =>
+      expect(reads()).toEqual({ live: 2, hero: 2, list: 2, counts: 12 }),
+    );
+    await wait(BROADCAST_POLL_MS * 3);
+    expect(reads()).toEqual({ live: 2, hero: 2, list: 2, counts: 12 });
   });
 });

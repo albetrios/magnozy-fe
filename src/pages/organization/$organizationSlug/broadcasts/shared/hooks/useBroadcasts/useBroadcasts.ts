@@ -1,5 +1,5 @@
-import { useQueries } from '@tanstack/react-query';
-import { useMemo } from 'react';
+import { useQueries, useQueryClient } from '@tanstack/react-query';
+import { useEffect, useMemo, useRef } from 'react';
 
 import i18n from '@/lib/i18n/i18n.ts';
 import { isHttpError } from '@/shared/errors/HttpError.ts';
@@ -46,6 +46,10 @@ function anyLive(rows: readonly Broadcast[] | undefined, now: Date): boolean {
  * A paused account (`isPaused`) holds every send, so nothing it has on the way settles: it
  * is never live and nothing polls until it is resumed — which refreshes the account list,
  * and with it this answer.
+ *
+ * When a broadcast it last saw live is no longer live in its next read — it was sent or
+ * cancelled — every broadcasts read runs once more ({@link useRefreshWhenLiveSettles}): the
+ * page's other polls stop with this answer, so their last read may predate the finish (#70).
  */
 export function useBroadcastsLive(accountId: string | null, isPaused: boolean): boolean {
   const organizationId = useOrganizationId();
@@ -61,7 +65,48 @@ export function useBroadcastsLive(accountId: string | null, isPaused: boolean): 
     refetchInterval: (query) =>
       !isPaused && anyLive(query.state.data?.rows, now) ? BROADCAST_POLL_MS : false,
   });
-  return !isPaused && anyLive(onTheWay.data?.rows, now);
+  const rows = onTheWay.data?.rows;
+  const liveIds = useMemo(
+    () => rows?.filter((row) => isLive(row, now)).map((row) => row.id) ?? null,
+    [rows, now],
+  );
+  useRefreshWhenLiveSettles(accountId, liveIds);
+  return !isPaused && anyLive(rows, now);
+}
+
+/**
+ * Invalidate every broadcasts query of the organization, once, when an id in `liveIds` (the
+ * live check's last read, `null` before its first) leaves the set — the broadcast reached a
+ * final state. `useBroadcastsLive` uses it.
+ *
+ * @remarks
+ * The list, the hero and the status counts poll only while something is live, and the live
+ * check's own poll can land first: it sees the send done, the page stops being live, and their
+ * last read still says "Sending" and "1 broadcast is on the way" until a reload (#70, D10).
+ * One invalidation reads them — and that card — again; the live check's read that follows
+ * holds the same set, so it never loops. Ids that enter the set (a schedule coming due) read
+ * nothing: the polls start with them. A switch to another account or workspace starts the set
+ * over, so the ids it left behind refresh nothing.
+ */
+function useRefreshWhenLiveSettles(
+  accountId: string | null,
+  liveIds: readonly string[] | null,
+): void {
+  const organizationId = useOrganizationId();
+  const queryClient = useQueryClient();
+  const lastSeen = useRef<{ scope: string; ids: readonly string[] } | null>(null);
+  useEffect(() => {
+    if (liveIds === null) return;
+    const scope = `${organizationId ?? ''}/${accountId ?? ''}`;
+    const last = lastSeen.current;
+    lastSeen.current = { scope, ids: liveIds };
+    if (last?.scope !== scope) return;
+    if (last.ids.some((id) => !liveIds.includes(id))) {
+      void queryClient.invalidateQueries({
+        queryKey: broadcastsQueryKeys.all(organizationId),
+      });
+    }
+  }, [organizationId, accountId, liveIds, queryClient]);
 }
 
 /**

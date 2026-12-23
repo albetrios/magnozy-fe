@@ -29,7 +29,8 @@ const isChangesPollMounted = () => changesPolls > 0;
 /**
  * `usePauseCountsPoll()`: for the inbox's changes poll. While the caller is mounted the counts'
  * own 15 s poll stops — the changes poll asks on the same beat and reads the counts again when
- * something moved, so a second poll would double a quiet inbox tab's requests (#62). The read
+ * something moved, and the inbox list reads them again when it first shows and whenever its
+ * rows move (D8), so a second poll would double a quiet inbox tab's requests (#62). The read
  * on focus stays.
  */
 export function usePauseCountsPoll() {
@@ -42,8 +43,8 @@ export function usePauseCountsPoll() {
 /**
  * The workspace's inbox badge counts — the inbox filter chips and the shell's Inbox badge read
  * one cache entry, kept live (#62): read again every 15 s while the tab is visible (on the inbox
- * page its changes poll does it instead, {@link usePauseCountsPoll}) and when the tab comes back
- * into focus, not only when an inbox write moves them. `enabled: false` (e.g. without
+ * page its changes poll and its list do it instead, {@link usePauseCountsPoll}) and when the tab
+ * comes back into focus, not only when an inbox write moves them. `enabled: false` (e.g. without
  * `contact:read`) never asks.
  */
 export function useConversationCounts({ enabled = true }: { enabled?: boolean } = {}) {

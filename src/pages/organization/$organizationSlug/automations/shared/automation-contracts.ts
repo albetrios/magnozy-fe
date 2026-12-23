@@ -21,6 +21,18 @@ export { TRIGGER_TYPES, type TriggerType } from './trigger-types.ts';
 export const AUTOMATION_STATUSES = ['draft', 'live', 'paused'] as const;
 type AutomationStatus = (typeof AUTOMATION_STATUSES)[number];
 
+/** Which posts an automation answers (magnozy-be `AUTOMATION_TARGET_SCOPES`). */
+export const AUTOMATION_TARGET_SCOPES = [
+  'any',
+  'specific',
+  'next',
+  'between',
+  'from_post',
+  'any_live',
+  'next_live',
+] as const;
+type AutomationTargetScope = (typeof AUTOMATION_TARGET_SCOPES)[number];
+
 /** A live automation's health (magnozy-be `AUTOMATION_HEALTH_STATUSES`). */
 export const HEALTH_STATUSES = ['healthy', 'degraded', 'stopped'] as const;
 type HealthStatus = (typeof HEALTH_STATUSES)[number];
@@ -65,6 +77,11 @@ export const automationRowWire = wireSchema<ApiAutomationRow>()(
     // The post or reel it listens to (magnozy-be fix-design-ditto BR1); optional until that
     // release is live everywhere.
     target_instagram_media_id: z.string().nullable().optional(),
+    // Which posts it answers (magnozy-be fix-partly-fixed-bugs AL1, bug 20); optional until that
+    // release is live everywhere — absent, the row says what it said before.
+    target_scope: z.enum(AUTOMATION_TARGET_SCOPES).optional(),
+    target_starts_at: isoDateString.nullable().optional(),
+    target_ends_at: isoDateString.nullable().optional(),
     updated_at: isoDateString,
     created_at: isoDateString,
   }),
@@ -97,6 +114,15 @@ export interface AutomationRow {
   messageCount: number;
   /** The post or reel it listens to, for the row's picture; `null` when it is any post. */
   postId: string | null;
+  /**
+   * Which posts it answers (bug 20): any, one post (`specific`), the next post, a date range
+   * (`between`) and the rest; absent when the server does not send it yet.
+   */
+  targetScope?: AutomationTargetScope;
+  /** A date range's start (`between`); `null` otherwise. */
+  targetStartsAt?: string | null;
+  /** A date range's end (`between`); `null` otherwise. */
+  targetEndsAt?: string | null;
   lastTriggeredAt: string | null;
   updatedAt: string;
   createdAt: string;
@@ -122,6 +148,13 @@ export function toAutomationRow(row: z.output<typeof automationRowWire>): Automa
     firstButtonTitle: row.summary.first_button_title,
     messageCount: row.summary.message_count,
     postId: row.target_instagram_media_id ?? null,
+    ...(row.target_scope === undefined
+      ? {}
+      : {
+          targetScope: row.target_scope,
+          targetStartsAt: row.target_starts_at ?? null,
+          targetEndsAt: row.target_ends_at ?? null,
+        }),
     lastTriggeredAt: row.last_triggered_at,
     updatedAt: row.updated_at,
     createdAt: row.created_at,

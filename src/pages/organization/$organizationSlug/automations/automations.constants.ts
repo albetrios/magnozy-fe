@@ -192,6 +192,12 @@ export const AUTOMATIONS_KEYS = {
     /** A comment automation on one post: "Comments on your post" / "…reel". */
     whereYourPost: 'trigger.comment.whereYourPost',
     whereYourReel: 'trigger.comment.whereYourReel',
+    /** A comment automation on the next post, before it is posted (bug 20). */
+    whereNextPost: 'trigger.comment.whereNextPost',
+    /** A comment automation on the posts of a date range: `{{start}}`–`{{end}}` (bug 20). */
+    whereDateRange: 'trigger.comment.whereDateRange',
+    /** A date-range comment automation whose dates are not set yet (bug 20). */
+    whereDates: 'trigger.comment.whereDates',
     caption: (type: TriggerType) => `trigger.${type}.caption`,
   },
 } as const;

@@ -350,6 +350,9 @@
       "where": "Comments on any post",
       "whereYourPost": "आपकी पोस्ट पर कमेंट",
       "whereYourReel": "आपकी रील पर कमेंट",
+      "whereNextPost": "आपकी अगली पोस्ट पर कमेंट",
+      "whereDateRange": "{{start}} से {{end}} तक की पोस्ट पर कमेंट",
+      "whereDates": "किसी तारीख़ सीमा की पोस्ट पर कमेंट",
       "caption": "They comment"
     },
     "mention": {

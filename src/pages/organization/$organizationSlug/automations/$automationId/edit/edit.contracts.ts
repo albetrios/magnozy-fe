@@ -5,6 +5,7 @@ import { wireSchema } from '@/core/http/wire-schema.ts';
 
 import {
   AUTOMATION_STATUSES,
+  AUTOMATION_TARGET_SCOPES,
   HEALTH_STATUSES,
   TRIGGER_TYPES,
 } from '../../shared/automation-contracts.ts';
@@ -180,15 +181,7 @@ export const automationDetailWire = wireSchema<ApiAutomation>()(
     channel_account_id: z.string(),
     keyword_match: z.enum(['contains', 'exact', 'similar', 'any']),
     keywords: z.array(z.string()),
-    target_scope: z.enum([
-      'any',
-      'specific',
-      'next',
-      'between',
-      'from_post',
-      'any_live',
-      'next_live',
-    ]),
+    target_scope: z.enum(AUTOMATION_TARGET_SCOPES),
     target_instagram_media_id: z.string().nullable(),
     target_instagram_story_id: z.string().nullable(),
     target_starts_at: z.string().nullable(),

@@ -4247,7 +4247,13 @@ export interface operations {
                                 message_count?: number;
                             };
                             tapped_percent?: number | null;
+                            /** Format: date-time */
+                            target_ends_at?: string | null;
                             target_instagram_media_id?: string | null;
+                            /** @enum {string} */
+                            target_scope?: "any" | "specific" | "next" | "between" | "from_post" | "any_live" | "next_live";
+                            /** Format: date-time */
+                            target_starts_at?: string | null;
                             /** @enum {string} */
                             trigger_type?: "comment" | "live_comment" | "story_reply" | "story_mention" | "story_repost" | "mention" | "dm_keyword" | "first_message" | "shared_post" | "starter_question" | "ref_link" | "default_reply" | "ad_comment" | "ad_message" | "tag_added" | "tag_removed";
                             /** Format: date-time */
