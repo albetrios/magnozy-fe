@@ -1,6 +1,6 @@
 import { Outlet, useParams, useRouter } from '@tanstack/react-router';
 import type { TFunction } from 'i18next';
-import { type ReactNode, useCallback, useMemo, useState } from 'react';
+import { type ReactNode, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
 import { atHandle } from '@/shared/api/channel-accounts-contracts.ts';
@@ -207,13 +207,6 @@ export function AudienceLayout() {
   const accountId = account.current?.id ?? null;
 
   const [rules, setRules] = useState<AudienceRule[]>([]);
-  // The "last N days" rule counts back from when the rules last changed (a picked
-  // segment: from when the menu counted it), so the query holds still between renders.
-  const [anchor, setAnchor] = useState(() => Date.now());
-  const applyRules = useCallback((next: AudienceRule[], at = Date.now()) => {
-    setRules(next);
-    setAnchor(at);
-  }, []);
   const [filterOpen, setFilterOpen] = useState(false);
   const [editing, setEditing] = useState<RuleKind | null>(null);
   const [visibility, setVisibility] = useState<ColumnVisibility>(defaultVisibility);
@@ -224,11 +217,11 @@ export function AudienceLayout() {
   const [tagging, setTagging] = useState<readonly Contact[] | null>(null);
   const [deleting, setDeleting] = useState<readonly Contact[] | null>(null);
   // Another Instagram account starts unfiltered (#54): no rule, search, tag or page of
-  // the last one (not even in its first read), the "last N days" clock restarted, no dialog open.
+  // the last one (not even in its first read), no dialog open.
   const { search, setSearch } = useAudienceAccountSwitch({
     accountId,
     onSwitch: () => {
-      applyRules([]);
+      setRules([]);
       setFilterOpen(false);
       setEditing(null);
       setTagsOpen(false);
@@ -239,14 +232,8 @@ export function AudienceLayout() {
     },
   });
 
-  const query = useMemo(
-    () => contactListQuery(search, rules, anchor),
-    [search, rules, anchor],
-  );
-  const filterQuery = useMemo(
-    () => contactFilterQuery(search, rules, anchor),
-    [search, rules, anchor],
-  );
+  const query = useMemo(() => contactListQuery(search, rules), [search, rules]);
+  const filterQuery = useMemo(() => contactFilterQuery(search, rules), [search, rules]);
   const list = useContacts(accountId, query, search.page);
   const tagsQuery = useContactTags(accountId);
   const propertiesQuery = useContactProperties(accountId);
@@ -286,7 +273,7 @@ export function AudienceLayout() {
     });
   };
   const clearFilters = () => {
-    applyRules([]);
+    setRules([]);
     setSearch({ q: '', tag: '' });
   };
   const countLabel = countLabelOf(
@@ -366,8 +353,7 @@ export function AudienceLayout() {
               accountId={accountId}
               search={search}
               rules={rules}
-              onRulesChange={applyRules}
-              anchor={anchor}
+              onRulesChange={setRules}
               canWrite={canWrite}
               saveOpen={savingSegment}
               onSaveOpenChange={setSavingSegment}
@@ -380,7 +366,7 @@ export function AudienceLayout() {
               properties={properties}
               automations={automations}
               media={media}
-              onRulesChange={applyRules}
+              onRulesChange={setRules}
               open={filterOpen}
               onOpenChange={setFilterOpen}
               editing={editing}
@@ -416,8 +402,8 @@ export function AudienceLayout() {
             setEditing(kind);
             setFilterOpen(true);
           }}
-          onRemove={(kind) => applyRules(rules.filter((rule) => rule.kind !== kind))}
-          onClear={() => applyRules([])}
+          onRemove={(kind) => setRules(rules.filter((rule) => rule.kind !== kind))}
+          onClear={() => setRules([])}
           onSaveSegment={
             canWrite && !matchesSegment ? () => setSavingSegment(true) : undefined
           }
