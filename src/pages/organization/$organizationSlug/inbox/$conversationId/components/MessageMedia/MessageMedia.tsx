@@ -359,6 +359,25 @@ function usePreviewOpen(inSheet: boolean) {
   return [isOpen, setIsOpen] as const;
 }
 
+/**
+ * Whether the media plays as a video, and whether it would not load at all. A fresh link gets a
+ * fresh try: the old one may only have expired, or met a dropped connection
+ * (fix-inbox-truth-and-handover #3).
+ */
+function useMediaLoad({ type, url }: { type: string; url: string | null }) {
+  const [asVideo, setAsVideo] = useState(() => isVideoMedia({ type, url }));
+  const [failed, setFailed] = useState(false);
+  const [triedUrl, setTriedUrl] = useState(url);
+  if (url !== triedUrl) {
+    setTriedUrl(url);
+    if (failed) {
+      setFailed(false);
+      setAsVideo(isVideoMedia({ type, url }));
+    }
+  }
+  return { asVideo, setAsVideo, failed, setFailed };
+}
+
 /** Where a tap opens the sheet: from the picture, or from a shared post's caption. */
 function SheetMedia({
   shape,
@@ -414,7 +433,7 @@ function SheetMedia({
  * its caption, which shows two lines here (Round 3 bug 14), and on a phone, where the chat is the
  * whole screen, so does every one of them (`PhoneMediaView`, Round 3 bug 5); ×, Escape, a tap
  * outside and Back close it (`useViewInHistory`). A link Meta no longer serves (they expire) shows a plain tile, whose larger
- * view is the caption alone; a story link that turns out to be a video is played as one.
+ * view is the caption alone, until the chat brings a fresh link; a story link that turns out to be a video is played as one.
  */
 export function MessageMedia({
   type,
@@ -443,8 +462,7 @@ export function MessageMedia({
   /** What opened the sheet — the picture or its caption — for focus to go back to. */
   const opener = useRef<HTMLElement>(null);
   const sheet = useViewInHistory();
-  const [asVideo, setAsVideo] = useState(() => isVideoMedia({ type, url }));
-  const [failed, setFailed] = useState(false);
+  const { asVideo, setAsVideo, failed, setFailed } = useMediaLoad({ type, url });
   const [playing, setPlaying] = useState(false);
   const isPhone = !useMediaQuery(MEDIA_QUERIES.desktop);
   const inSheet = isPhone || sheet.isOpen;

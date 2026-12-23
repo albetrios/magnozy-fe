@@ -407,6 +407,52 @@ export function useMessages(id: string) {
 }
 
 /**
+ * The waits before the chat is read again for a picture that would not load: a dropped connection
+ * gets three tries, a file that is truly gone no endless ones.
+ */
+const FRESH_LINK_WAITS_MILLISECONDS = [1_000, 10_000, 60_000] as const;
+
+/** With no failure for this long the tries start over: links signed since may have expired. */
+const FRESH_LINK_TRIES_RESET_MILLISECONDS = 5 * 60 * 1000;
+
+/**
+ * Asks for fresh links when a picture of the chat would not load (fix-inbox-truth-and-handover
+ * #3): its signed link expired while the chat was quiet, or the connection dropped. Several
+ * failures at once are one read; offline, the read waits for the connection.
+ */
+export function useFreshMediaLinks(conversationId: string) {
+  const organizationId = useOrganizationId();
+  const queryClient = useQueryClient();
+  const tries = useRef({ count: 0, lastFailureAt: 0 });
+  const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  useEffect(() => {
+    tries.current = { count: 0, lastFailureAt: 0 };
+    return () => {
+      if (timer.current !== null) clearTimeout(timer.current);
+      timer.current = null;
+    };
+  }, [organizationId, conversationId]);
+  return () => {
+    const now = Date.now();
+    const current = tries.current;
+    if (now - current.lastFailureAt > FRESH_LINK_TRIES_RESET_MILLISECONDS) {
+      current.count = 0;
+    }
+    current.lastFailureAt = now;
+    const wait = FRESH_LINK_WAITS_MILLISECONDS[current.count];
+    if (timer.current !== null || wait === undefined) return;
+    current.count += 1;
+    timer.current = setTimeout(() => {
+      timer.current = null;
+      void queryClient.invalidateQueries(
+        { queryKey: inboxQueryKeys.messages(organizationId, conversationId) },
+        { cancelRefetch: false },
+      );
+    }, wait);
+  };
+}
+
+/**
  * Send a team reply or a file, at its turn in the chat's line (`sendInTurn`, Round 3 bug 12).
  * The bubble shows at once ("Sending…", {@link useMessages}); magnozy-be's answer takes its
  * place at its own time (sent, or failed with Retry), and a refused request takes it away again —

@@ -4,6 +4,7 @@ export {
   useConversation,
   useConversationContact,
   useConversations,
+  useFreshMediaLinks,
   useInboxChangesPolling,
   useMarkConversationRead,
   useMarkConversationUnread,
