@@ -23,6 +23,13 @@ const t = (key: string, options?: Record<string, unknown>) =>
 /** How often a list or report with a broadcast on its way reads again. */
 export const BROADCAST_POLL_MS = 5000;
 
+/**
+ * How often what only a status change moves (the status counts, the cancelled broadcasts) reads
+ * again without one: the net under a change the live check cannot see, such as a colleague's draft.
+ * Read at the poll's pace, they alone took the page past magnozy-be's 100 requests a minute.
+ */
+const STATUS_NET_MS = 60_000;
+
 /** What the live check reads: the broadcasts on their way, and only those. */
 const ON_THE_WAY_QUERY: Record<string, string> = {
   status: ON_THE_WAY_STATUSES.join(','),
@@ -41,8 +48,9 @@ function anyLive(rows: readonly Broadcast[] | undefined, now: Date): boolean {
 /**
  * Whether one of the account's broadcasts is live (`live`, {@link isLive}) at the clock `useNow`
  * keeps, and Instagram's stop of the ones on their way (`sendingStop`, bug 26; `null` while they
- * send). The list, the hero and the status counts poll while it is, whatever the list
- * filters, so a send that finishes or a schedule that starts shows without a reload.
+ * send). The list and the hero poll while it is, whatever the list filters, and the status counts
+ * follow its status changes, so a send that finishes or a schedule that starts shows without a
+ * reload.
  *
  * @remarks
  * It reads the broadcasts on their way only, so sent ones never crowd out a long-scheduled
@@ -54,7 +62,7 @@ function anyLive(rows: readonly Broadcast[] | undefined, now: Date): boolean {
  * and with it this answer.
  *
  * When a broadcast it last saw live is no longer live in its next read — it was sent or
- * cancelled — every broadcasts read runs once more ({@link useRefreshWhenLiveSettles}): the
+ * cancelled — every broadcasts read runs once more ({@link useRefreshOnStatusChange}): the
  * page's other polls stop with this answer, so their last read may predate the finish (#70).
  */
 export function useBroadcastsLive(
@@ -79,7 +87,15 @@ export function useBroadcastsLive(
     () => rows?.filter((row) => isLive(row, now)).map((row) => row.id) ?? null,
     [rows, now],
   );
-  useRefreshWhenLiveSettles(accountId, liveIds);
+  const statuses = useMemo(
+    () =>
+      rows
+        ?.map((row) => `${row.id}:${row.status}`)
+        .sort()
+        .join() ?? null,
+    [rows],
+  );
+  useRefreshOnStatusChange(accountId, liveIds, statuses);
   return {
     live: !isPaused && anyLive(rows, now),
     // The stop is the account's, so any stopped broadcast tells it.
@@ -90,36 +106,47 @@ export function useBroadcastsLive(
 /**
  * Invalidate every broadcasts query of the organization, once, when an id in `liveIds` (the
  * live check's last read, `null` before its first) leaves the set — the broadcast reached a
- * final state. `useBroadcastsLive` uses it.
+ * final state. Any other change of `statuses` (each broadcast on its way with its status: one
+ * started, joined or left) reads the status counts alone. `useBroadcastsLive` uses it.
  *
  * @remarks
- * The list, the hero and the status counts poll only while something is live, and the live
+ * The list and the hero poll only while something is live, and the live
  * check's own poll can land first: it sees the send done, the page stops being live, and their
  * last read still says "Sending" and "1 broadcast is on the way" until a reload (#70, D10).
  * One invalidation reads them — and that card — again; the live check's read that follows
  * holds the same set, so it never loops. Ids that enter the set (a schedule coming due) read
- * nothing: the polls start with them. A switch to another account or workspace starts the set
+ * no more than the counts: the polls start with them. A switch to another account or workspace starts the set
  * over, so the ids it left behind refresh nothing.
  */
-function useRefreshWhenLiveSettles(
+function useRefreshOnStatusChange(
   accountId: string | null,
   liveIds: readonly string[] | null,
+  statuses: string | null,
 ): void {
   const organizationId = useOrganizationId();
   const queryClient = useQueryClient();
-  const lastSeen = useRef<{ scope: string; ids: readonly string[] } | null>(null);
+  const lastSeen = useRef<{
+    scope: string;
+    ids: readonly string[];
+    statuses: string | null;
+  } | null>(null);
   useEffect(() => {
     if (liveIds === null) return;
     const scope = `${organizationId ?? ''}/${accountId ?? ''}`;
     const last = lastSeen.current;
-    lastSeen.current = { scope, ids: liveIds };
+    lastSeen.current = { scope, ids: liveIds, statuses };
     if (last?.scope !== scope) return;
     if (last.ids.some((id) => !liveIds.includes(id))) {
       void queryClient.invalidateQueries({
         queryKey: broadcastsQueryKeys.all(organizationId),
       });
+    } else if (last.statuses !== statuses) {
+      void queryClient.invalidateQueries({
+        queryKey: broadcastsQueryKeys.lists(organizationId, accountId),
+        predicate: (query) => query.queryKey.at(-1) === 'count',
+      });
     }
-  }, [organizationId, accountId, liveIds, queryClient]);
+  }, [organizationId, accountId, liveIds, statuses, queryClient]);
 }
 
 /**
@@ -144,7 +171,8 @@ export function useBroadcastList(
 /**
  * How many broadcasts each status holds — magnozy-be's estimated total of a
  * one-row page per status (the status menu's count pills). `null` until read.
- * Polls while a broadcast is `live` ({@link useBroadcastsLive}).
+ * They are read again when a broadcast on its way changes status ({@link useBroadcastsLive}),
+ * and once a minute while one is `live`.
  */
 export function useStatusCounts(
   accountId: string | null,
@@ -163,7 +191,7 @@ export function useStatusCounts(
         queryFn: () => api.listBroadcasts(accountId ?? '', query, undefined, 1),
         enabled: organizationId !== null && accountId !== null,
         staleTime: 30_000,
-        refetchInterval: live ? BROADCAST_POLL_MS : false,
+        refetchInterval: live ? STATUS_NET_MS : false,
       };
     }),
   });
@@ -183,6 +211,8 @@ export function useStatusCounts(
  * @remarks
  * The cancelled ones are a read of their own, so they never push sent ones out of the hundred a
  * read holds; both make one answer, so the number does not dip between the two after a cancel.
+ * They change only when a broadcast is cancelled, so a poll takes them from the cache unless a
+ * broadcast of the last answer is gone from the new one, or something refreshed the broadcasts.
  */
 export function useBroadcastTotals(
   accountId: string | null,
@@ -192,17 +222,34 @@ export function useBroadcastTotals(
   reached: number;
 } {
   const organizationId = useOrganizationId();
+  const queryClient = useQueryClient();
   const query = { status: [...ON_THE_WAY_STATUSES, 'done'].join(',') };
+  const queryKey = [
+    ...broadcastsQueryKeys.list(organizationId, accountId, query),
+    'totals',
+  ];
+  const readCancelled = (staleTime: number) =>
+    queryClient.fetchQuery({
+      queryKey: [
+        ...broadcastsQueryKeys.list(organizationId, accountId, CANCELLED_QUERY),
+        'reached',
+      ],
+      queryFn: () => api.listBroadcasts(accountId ?? '', CANCELLED_QUERY, undefined, 100),
+      staleTime,
+    });
   const totals = useAppQuery({
-    queryKey: [...broadcastsQueryKeys.list(organizationId, accountId, query), 'totals'],
+    queryKey,
     queryFn: async () => {
-      const pages = await Promise.all(
-        [query, CANCELLED_QUERY].map((part) =>
-          api.listBroadcasts(accountId ?? '', part, undefined, 100),
-        ),
-      );
+      const last = queryClient.getQueryData<Broadcast[]>(queryKey) ?? [];
+      const [page, known] = await Promise.all([
+        api.listBroadcasts(accountId ?? '', query, undefined, 100),
+        readCancelled(STATUS_NET_MS),
+      ]);
+      const ids = new Set(page.rows.map((row) => row.id));
+      const hasLeft = last.some((row) => row.status !== 'cancelled' && !ids.has(row.id));
+      const cancelled = hasLeft ? await readCancelled(0) : known;
       // A cancel between the two reads puts a broadcast in both: it counts once.
-      const rows = pages.flatMap((page) => page.rows);
+      const rows = [...page.rows, ...cancelled.rows];
       return [...new Map(rows.map((row) => [row.id, row])).values()];
     },
     enabled: organizationId !== null && accountId !== null,

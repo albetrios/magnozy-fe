@@ -22,11 +22,14 @@ sticker, the name, the status chip, the reach, the audience and timing line,
 the live progress while sending and the three numbers once sent or while it
 waits for chats. Status and
 search live in the URL (`status`, `q`). Sending, Sent and Waiting for chats
-cards open the report. The list, the hero and the status counts read again every 5 seconds
+cards open the report. The list and the hero read again every 5 seconds
 while a broadcast is live (`useBroadcastsLive` over the broadcasts on their
 way, `isLive`: sending, waiting for chats, or scheduled to start within the
 minute; never while the account is paused), so a finished send or a started
-schedule shows without a reload. When a broadcast the live check saw live
+schedule shows without a reload. The status counts and the hero's cancelled broadcasts
+change only with a status, so they read again when the live check sees one change, and once
+a minute: at the poll's pace they alone took an open page past the 100 requests a minute
+magnozy-be allows. When a broadcast the live check saw live
 leaves that set (sent or cancelled), every broadcasts read runs once more: the
 other polls stop with it, and their last read may predate the finish (#70,
 D10). The cancel confirm words its body from the
