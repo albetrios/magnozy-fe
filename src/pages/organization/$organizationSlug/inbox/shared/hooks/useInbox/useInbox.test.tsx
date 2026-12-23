@@ -312,6 +312,19 @@ describe('useInbox', () => {
       expect(notify.success).not.toHaveBeenCalled();
     });
 
+    it('reads the chat again for the picture: the answer carries no link to it (fix-inbox-truth-and-handover #3)', async () => {
+      const { invalidated } = await send(
+        messageFixture({
+          kind: 'image',
+          send_status: 'sent',
+          attachments: [{ type: 'image', url: null }],
+        }),
+      );
+      expect(invalidated).toContainEqual(
+        inboxQueryKeys.messages('org_1', conversation.id),
+      );
+    });
+
     it('moves the lists and the counts either way', async () => {
       const { invalidated } = await send(
         messageFixture({ kind: 'image', send_status: 'failed' }),
