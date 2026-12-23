@@ -257,7 +257,11 @@ export function BroadcastEditor({
     setClosing(true);
   };
   // The page keeps the editor open when the broadcast starts (#17) or is cancelled under it.
-  const standing = { original, openedAsDraft, isUnanswered: save.isUnanswered };
+  const standing = {
+    original: save.landed ?? original,
+    openedAsDraft: openedAsDraft && save.landed === null,
+    isUnanswered: save.isUnanswered,
+  };
   const canSend = canSendOf(standing);
   const idleHint = footerHint({
     t,

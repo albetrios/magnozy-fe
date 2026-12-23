@@ -20,6 +20,7 @@ const api = vi.hoisted(() => ({
   updateBroadcast: vi.fn(),
   sendBroadcast: vi.fn(),
   cancelBroadcast: vi.fn(),
+  deleteBroadcast: vi.fn(),
   getBroadcast: vi.fn(),
   uploadMessagePicture: vi.fn(),
 }));
@@ -45,6 +46,7 @@ describe('useSaveBroadcast', () => {
     for (const fn of Object.values(notifyMock)) fn.mockReset();
     api.createBroadcast.mockResolvedValue(broadcastFixture({ id: 'bc_new' }));
     api.updateBroadcast.mockResolvedValue(broadcastFixture({ id: 'bc_new' }));
+    api.deleteBroadcast.mockResolvedValue(undefined);
     api.sendBroadcast.mockResolvedValue(
       broadcastFixture({ id: 'bc_new', status: 'sending' }),
     );
@@ -352,21 +354,79 @@ describe('useSaveBroadcast', () => {
       },
     );
 
-    it('goes on with the changed words when it did not go out', async () => {
+    it.each(['send', 'draft'] as const)(
+      'did not go out but may still run: %s saves a new draft and takes the old one away',
+      async (intent) => {
+        api.sendBroadcast.mockRejectedValueOnce(lost());
+        api.getBroadcast.mockResolvedValue(broadcastFixture({ id: 'bc_new' }));
+        const result = editor();
+        await press(result, { values, intent: 'send' });
+        api.createBroadcast.mockResolvedValue(broadcastFixture({ id: 'bc_edit' }));
+        await press(result, { values: changed, intent });
+        // Written into the old draft, that send could send what was only saved.
+        expect(api.updateBroadcast).not.toHaveBeenCalled();
+        expect(api.cancelBroadcast).toHaveBeenCalledWith('bc_new', expect.any(String), {
+          onlyIfNotStarted: true,
+        });
+        expect(api.deleteBroadcast).toHaveBeenCalledWith('bc_new');
+        const sentIds = api.sendBroadcast.mock.calls.map((call) => call[0] as string);
+        expect(sentIds).toEqual(intent === 'send' ? ['bc_new', 'bc_edit'] : ['bc_new']);
+      },
+    );
+
+    it('started just before it was taken away: it goes on and the change stays a draft', async () => {
       api.sendBroadcast.mockRejectedValueOnce(lost());
       api.getBroadcast.mockResolvedValue(broadcastFixture({ id: 'bc_new' }));
       const result = editor();
       await press(result, { values, intent: 'send' });
+      api.cancelBroadcast.mockRejectedValueOnce(
+        new HttpError('HTTP 409', 409, '/app/broadcasts/bc_new/cancel', 'POST', {
+          error: { reason: 'broadcast_already_started' },
+        }),
+      );
       await press(result, { values: changed, intent: 'send' });
-      expect(api.updateBroadcast).toHaveBeenCalledWith(
-        'bc_new',
-        expect.objectContaining({ name: 'Spring again' }),
-        expect.any(String),
+      expect(api.sendBroadcast).toHaveBeenCalledTimes(1);
+      expect(api.deleteBroadcast).not.toHaveBeenCalled();
+    });
+
+    it('went out: the editor stands on it, also when the next save fails', async () => {
+      api.sendBroadcast.mockRejectedValueOnce(lost());
+      api.getBroadcast.mockResolvedValue(
+        broadcastFixture({ id: 'bc_new', status: 'sending' }),
       );
+      const result = editor();
+      await press(result, { values, intent: 'send' });
+      api.createBroadcast.mockRejectedValueOnce(new Error('down'));
+      await press(result, { values: changed, intent: 'send' });
+      expect(result.current.landed?.id).toBe('bc_new');
+    });
+
+    it('was sent by someone else in another way: theirs is left alone', async () => {
+      api.sendBroadcast.mockRejectedValueOnce(lost());
+      api.getBroadcast.mockResolvedValue(
+        broadcastFixture({
+          id: 'bc_new',
+          status: 'waiting_for_chats',
+          mode: 'when_chat_opens',
+        }),
+      );
+      const result = editor();
+      await press(result, { values, intent: 'send' });
+      await press(result, { values: changed, intent: 'draft' });
+      expect(api.cancelBroadcast).not.toHaveBeenCalled();
+      expect(api.createBroadcast).toHaveBeenCalledTimes(2);
+    });
+
+    it('asking again cannot loop once it was deleted: the next press keeps the change', async () => {
+      const gone = new HttpError('HTTP 404', 404, '/app/broadcasts/bc_new', 'POST', {});
+      api.sendBroadcast.mockRejectedValueOnce(lost()).mockRejectedValue(gone);
+      api.getBroadcast.mockRejectedValue(gone);
+      const result = editor();
+      for (let count = 0; count < 3; count += 1) {
+        await press(result, { values, intent: 'send' });
+      }
       expect(api.sendBroadcast).toHaveBeenCalledTimes(2);
-      expect(api.sendBroadcast.mock.calls[1]?.[2]).not.toBe(
-        api.sendBroadcast.mock.calls[0]?.[2],
-      );
+      expect(api.createBroadcast).toHaveBeenCalledTimes(2);
     });
 
     it('changes nothing while nobody can say whether it went out', async () => {

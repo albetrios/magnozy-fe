@@ -157,9 +157,17 @@ interface SendRequest {
 /** The values as text, to tell whether they changed; a picked file counts by its own `blob:` url. */
 const wordsOf = (values: EditorValues) => JSON.stringify(values);
 
-/** Whether a broadcast this editor saved as a draft went out since. */
-const wentOut = (broadcast: Broadcast) =>
-  isOnSchedule(broadcast.status) || hasStarted(broadcast.status);
+/** Whether a failed send may have gone out all the same, so the next press settles it first. */
+const mayHaveGoneOut = (error: unknown) =>
+  !isClientRefusal(error) || isStillInFlight(error) || isAlreadyOff(error);
+
+/** Whether the broadcast went out as this send asked, and not as someone else sent the draft. */
+function isSendOf({ body }: SendRequest, now: Broadcast): boolean {
+  if (!isOnSchedule(now.status) && !hasStarted(now.status)) return false;
+  if (body.mode !== now.mode) return false;
+  if (body.mode !== 'scheduled') return true;
+  return Date.parse(body.scheduled_at) === Date.parse(now.scheduled_at ?? '');
+}
 
 /** "It already started: 1 of 6 people got it. …" — without the numbers while they are still 0. */
 function startedKeptMessage(
@@ -194,7 +202,8 @@ function startedKeptMessage(
  * A send whose answer was lost is settled by the next press, whatever it is, before anything is
  * saved: the same words sent again repeat the same request (magnozy-be answers what it answered
  * first); anything else reads the broadcast. If it went out, the press is an edit of that broadcast,
- * so no typed word is lost and nothing goes out twice.
+ * so no typed word is lost and nothing goes out twice. If it did not, the change goes to a new draft
+ * and the old one is taken away, because that send may still be running.
  *
  * An update sends the `updated_at` it builds on — the one the editor opened with, then the one
  * each save answers — so a save another tab made meanwhile answers `409 record_changed` (the
@@ -224,6 +233,10 @@ export function useSaveBroadcast(accountId: string | null, original: Broadcast |
     setIsUnanswered(request !== null);
   };
   const taken = useRef<Broadcast | null>(null);
+  /** The draft of a send that may still be running: replaced by a new one, then taken away. */
+  const stale = useRef<string | null>(null);
+  /** The editor's own send found to have gone out: what it edits from then on. */
+  const [landed, setLanded] = useState<Broadcast | null>(null);
 
   /** The scheduled broadcast this edit still has to take off the schedule, or `null`. */
   const toReplace = (): string | null => {
@@ -288,6 +301,64 @@ export function useSaveBroadcast(accountId: string | null, original: Broadcast |
     });
   };
 
+  /** The broadcast of a send with no answer, as it is now; one deleted since reads as cancelled. */
+  const readSent = (request: SendRequest): Promise<Broadcast> =>
+    api.getBroadcast(request.id).catch((error: unknown) => {
+      if (isNotFound(error)) return { ...request.saved, status: 'cancelled' as const };
+      throw error;
+    });
+
+  /** That broadcast is no draft any more: this editor's own send went out, or someone else took it. */
+  const leaveBehind = (request: SendRequest, now: Broadcast) => {
+    remember(null);
+    base.current = null;
+    if (!isSendOf(request, now)) {
+      taken.current = now;
+      return;
+    }
+    opened.current = now;
+    setLanded(now);
+  };
+
+  /**
+   * Takes away the draft of a send that may still be running, so that one finds nothing to send.
+   * Answers the broadcast when it had started already: it goes on, as every started one (#17).
+   */
+  const discardStale = async (idempotencyKey: string): Promise<Broadcast | null> => {
+    const id = stale.current;
+    if (id === null) return null;
+    try {
+      await api.cancelBroadcast(id, `${idempotencyKey}-stale`, {
+        onlyIfNotStarted: true,
+      });
+    } catch (error) {
+      const started = await startedOf(error, id);
+      if (started) {
+        stale.current = null;
+        return started;
+      }
+      if (!isAlreadyOff(error)) throw error;
+    }
+    stale.current = null;
+    // Only tidies the list: cancelled, it is never sent.
+    await api.deleteBroadcast(id).catch(() => undefined);
+    return null;
+  };
+
+  /**
+   * magnozy-be refuses a send alike for two reasons: this draft went out already, or the broadcast
+   * it replaces is off the schedule. `null` when it is neither: the next press keeps the change.
+   */
+  const outcomeOfRefused = async (request: SendRequest): Promise<EditorSaved | null> => {
+    const now = await readSent(request);
+    if (now.status === 'draft') {
+      const isReplacing = request.body.replaces_broadcast_id !== undefined;
+      return isReplacing ? { outcome: 'cancelled', saved: request.saved } : null;
+    }
+    leaveBehind(request, now);
+    return isSendOf(request, now) ? { outcome: 'sent', saved: now } : null;
+  };
+
   /** Send the saved draft; one that takes the place of a broadcast does both in this request. */
   const send = async (request: SendRequest): Promise<EditorSaved> => {
     const { id, body, key, saved } = request;
@@ -297,21 +368,14 @@ export function useSaveBroadcast(accountId: string | null, original: Broadcast |
       return { outcome: 'sent', saved: sent };
     } catch (error) {
       readAgain();
-      // None of these say it did not go out, so the next press settles it first.
-      if (!isClientRefusal(error) || isStillInFlight(error) || isAlreadyOff(error)) {
-        remember(request);
-      }
+      if (mayHaveGoneOut(error)) remember(request);
       const replaced = body.replaces_broadcast_id;
       const started = replaced === undefined ? null : await startedOf(error, replaced);
       if (started) return { outcome: 'started', saved, started };
       if (!isAlreadyOff(error)) throw error;
-      // The same refusal for two reasons: this draft went out already, or the one it replaces is off.
-      const now = await api.getBroadcast(id).catch(() => {
-        throw error;
-      });
-      if (wentOut(now)) return { outcome: 'sent', saved: now };
-      if (replaced === undefined || now.status !== 'draft') throw error;
-      return { outcome: 'cancelled', saved };
+      const outcome = await outcomeOfRefused(request).catch(() => null);
+      if (outcome === null) throw error;
+      return outcome;
     }
   };
 
@@ -341,16 +405,14 @@ export function useSaveBroadcast(accountId: string | null, original: Broadcast |
     const request = unanswered.current;
     if (request === null) return null;
     if (intent === 'send' && request.words === wordsOf(values)) return send(request);
-    const now = await api.getBroadcast(request.id).catch((error: unknown) => {
-      if (isNotFound(error)) return { ...request.saved, status: 'cancelled' as const };
-      throw error;
-    });
-    if (now.status === 'draft') return null;
-    remember(null);
-    base.current = null;
-    if (wentOut(now)) opened.current = now;
-    // It went out and someone cancelled or deleted it since: the change is only kept.
-    else taken.current = now;
+    const now = await readSent(request);
+    if (now.status === 'draft') {
+      // It may still be running, and must not send what is saved now: that goes to a new draft.
+      stale.current = request.id;
+      base.current = null;
+    } else {
+      leaveBehind(request, now);
+    }
     return null;
   };
 
@@ -361,6 +423,8 @@ export function useSaveBroadcast(accountId: string | null, original: Broadcast |
       if (settled) return settled;
       const takenOver = takenDraft();
       const saved = await saveDraft(values, action.idempotencyKey);
+      const startedStale = await discardStale(action.idempotencyKey);
+      if (startedStale) return { outcome: 'started', saved, started: startedStale };
       if (takenOver) return keptBeside(takenOver, saved);
       const replaced = toReplace();
       // The page re-reads the broadcast it opened, not one this editor sent since.
@@ -405,8 +469,8 @@ export function useSaveBroadcast(accountId: string | null, original: Broadcast |
       return t(BROADCASTS_KEYS.editor.toast.scheduled, { name });
     },
   });
-  /** `isUnanswered`: nobody knows yet whether the last send went out. */
-  return { ...mutation, isUnanswered };
+  /** `isUnanswered`: nobody knows yet whether the last send went out; `landed`: it did. */
+  return { ...mutation, isUnanswered, landed };
 }
 
 /** Copy a broadcast into a new draft, named "Copy of …" in the current language. */
