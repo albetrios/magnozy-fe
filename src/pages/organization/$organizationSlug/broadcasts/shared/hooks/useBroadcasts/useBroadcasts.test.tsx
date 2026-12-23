@@ -281,9 +281,9 @@ describe('polling while a broadcast is live', () => {
     await wait(1000);
     listBroadcasts.mockClear();
     await wait(60_000);
-    // The live check, the list and the hero every poll; the counts and the cancelled ones once.
+    // The live check, the list and the hero every poll; the counts and the cancelled ones less often.
     expect(reads()).toMatchObject({ live: 12, list: 12, hero: 12 });
-    expect(listBroadcasts.mock.calls.length).toBeLessThanOrEqual(50);
+    expect(listBroadcasts.mock.calls.length).toBeLessThanOrEqual(65);
   });
 
   it('moves a broadcast that starts from one status count to the other within a poll', async () => {
@@ -319,6 +319,12 @@ describe('polling while a broadcast is live', () => {
     });
     await waitFor(() => expect(result.current.totals.onTheWay).toBe(1));
     expect(result.current.totals.reached).toBe(6);
+
+    // A message that was on its way at the cancel lands after every read has seen the cancel.
+    await wait(BROADCAST_POLL_MS);
+    broadcasts = [reached('going', 'sending', 4), reached('other', 'cancelled', 3)];
+    await wait(BROADCAST_POLL_MS * 3);
+    await waitFor(() => expect(result.current.totals.reached).toBe(7));
   });
 
   it('sees a broadcast scheduled long ago behind more than 100 sent since', async () => {

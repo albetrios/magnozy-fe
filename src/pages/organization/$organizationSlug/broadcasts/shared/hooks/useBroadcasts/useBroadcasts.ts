@@ -24,11 +24,17 @@ const t = (key: string, options?: Record<string, unknown>) =>
 export const BROADCAST_POLL_MS = 5000;
 
 /**
- * How often what only a status change moves (the status counts, the cancelled broadcasts) reads
- * again without one: the net under a change the live check cannot see, such as a colleague's draft.
- * Read at the poll's pace, they alone took the page past magnozy-be's 100 requests a minute.
+ * How often the status counts read again without a status change the live check sees: the net
+ * under the others, such as a colleague's draft. Six reads at the poll's pace took an open page
+ * past magnozy-be's 100 requests a minute.
  */
-const STATUS_NET_MS = 60_000;
+const COUNTS_NET_MS = 20_000;
+
+/**
+ * How old the cancelled broadcasts behind the people reached may be: a message that was on its
+ * way at the cancel still adds its person after it.
+ */
+const CANCELLED_MAX_AGE_MS = 10_000;
 
 /** What the live check reads: the broadcasts on their way, and only those. */
 const ON_THE_WAY_QUERY: Record<string, string> = {
@@ -172,7 +178,7 @@ export function useBroadcastList(
  * How many broadcasts each status holds — magnozy-be's estimated total of a
  * one-row page per status (the status menu's count pills). `null` until read.
  * They are read again when a broadcast on its way changes status ({@link useBroadcastsLive}),
- * and once a minute while one is `live`.
+ * and every 20 seconds while one is `live`.
  */
 export function useStatusCounts(
   accountId: string | null,
@@ -191,7 +197,7 @@ export function useStatusCounts(
         queryFn: () => api.listBroadcasts(accountId ?? '', query, undefined, 1),
         enabled: organizationId !== null && accountId !== null,
         staleTime: 30_000,
-        refetchInterval: live ? STATUS_NET_MS : false,
+        refetchInterval: live ? COUNTS_NET_MS : false,
       };
     }),
   });
@@ -211,7 +217,7 @@ export function useStatusCounts(
  * @remarks
  * The cancelled ones are a read of their own, so they never push sent ones out of the hundred a
  * read holds; both make one answer, so the number does not dip between the two after a cancel.
- * They change only when a broadcast is cancelled, so a poll takes them from the cache unless a
+ * They rarely change, so a poll takes them from the cache for up to ten seconds, unless a
  * broadcast of the last answer is gone from the new one, or something refreshed the broadcasts.
  */
 export function useBroadcastTotals(
@@ -243,7 +249,7 @@ export function useBroadcastTotals(
       const last = queryClient.getQueryData<Broadcast[]>(queryKey) ?? [];
       const [page, known] = await Promise.all([
         api.listBroadcasts(accountId ?? '', query, undefined, 100),
-        readCancelled(STATUS_NET_MS),
+        readCancelled(CANCELLED_MAX_AGE_MS),
       ]);
       const ids = new Set(page.rows.map((row) => row.id));
       const hasLeft = last.some((row) => row.status !== 'cancelled' && !ids.has(row.id));

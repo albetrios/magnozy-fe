@@ -16,7 +16,7 @@
 | Intake mode | brief |
 | Intake note | 1 received (BRIEF.md) · from scratch |
 | Schema-routes | — |
-| Intake hash | f62ab65f3dff |
+| Intake hash | 51c3b240cf67 |
 
 ## History
 
@@ -24,6 +24,10 @@
 - 2026-12-23 · ready-for-approval → approved · — · Claude
 - 2026-12-23 · approved → implementing · — · Claude
 - 2026-12-23 · implementing → planning · the intake gate had not passed: the brief missed three required sections · Claude
+- 2026-12-23 · planning → ready-for-approval · — · Claude
+- 2026-12-23 · ready-for-approval → approved · — · Claude
+- 2026-12-23 · approved → implementing · — · Claude
+- 2026-12-23 · implementing → planning · the review found that people reached could lag a minute after a cancel; the refresh times change (D6) · Claude
 - 2026-12-23 · planning → ready-for-approval · — · Claude
 - 2026-12-23 · ready-for-approval → approved · — · Claude
 - 2026-12-23 · approved → implementing · — · Claude

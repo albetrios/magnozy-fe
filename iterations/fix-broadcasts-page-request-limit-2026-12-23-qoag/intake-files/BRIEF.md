@@ -8,8 +8,8 @@ While a broadcast is on its way, the page reads the broadcasts ten times every 5
 
 ## What changes
 
-1. The status counts are read again when a broadcast on its way changes its status, joins or leaves, and once a minute; no longer every 5 seconds.
-2. The cancelled broadcasts behind "people reached" are read again when a broadcast leaves the ones on their way and sent, after any change made on the page, and once a minute; no longer every 5 seconds.
+1. The status counts are read again when a broadcast on its way changes its status, joins or leaves, and every 20 seconds; no longer every 5 seconds.
+2. The cancelled broadcasts behind "people reached" are read again when a broadcast leaves the ones on their way and sent, after any change made on the page, and every 10 seconds; no longer every 5 seconds.
 
 ## Affected screens, entities and routes
 
@@ -19,15 +19,16 @@ While a broadcast is on its way, the page reads the broadcasts ten times every 5
 
 ## Rules
 
-- Every number stays true: a read is left out only when nothing it shows can have changed.
+- Every number stays true: a read waits only when what it shows rarely changes, and never longer than 20 seconds.
 - A press by the user always refreshes everything, as before.
 
 ## Acceptance criteria
 
-1. With one broadcast on its way, the page makes at most 50 broadcast reads in a minute, and none is refused.
+1. With one broadcast on its way, the page makes at most 65 broadcast reads in a minute, and none is refused.
 2. A scheduled broadcast that starts moves from one status count to the other within one poll.
 3. "People reached" never dips when a broadcast is cancelled, also when somebody else cancels it (bug 18).
-4. The list, the live check, the stop note and the sent numbers are read every 5 seconds, as before.
+4. A message that was on its way when its broadcast was cancelled counts in "people reached" within 15 seconds.
+5. The list, the live check, the stop note and the sent numbers are read every 5 seconds, as before.
 
 ## Out of scope
 
