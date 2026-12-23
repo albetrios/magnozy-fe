@@ -1,5 +1,5 @@
-import { readdirSync, readFileSync } from 'node:fs';
-import { dirname, join, relative } from 'node:path';
+import { readFileSync } from 'node:fs';
+import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 import { act, render, screen, waitFor } from '@testing-library/react';
@@ -37,17 +37,17 @@ vi.mock('@/shared/hooks/useViewportTier/index.ts', () => ({
  */
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '../../..');
-/** Sonner's toaster `z-index` — the host it renders into, and the immediate host's `z-[…]`. */
+/** Sonner's toaster `z-index` — the host it renders into, and the immediate host's `z-toast`. */
 const TOAST_LAYER = 999_999_999;
 
-/** Every `.tsx` under `src/`, tests aside. */
-function sourceFiles(dir = join(ROOT, 'src')): string[] {
-  return readdirSync(dir, { withFileTypes: true }).flatMap((entry) => {
-    const path = join(dir, entry.name);
-    if (entry.isDirectory()) return sourceFiles(path);
-    return entry.name.endsWith('.tsx') && !entry.name.includes('.test.') ? [path] : [];
-  });
-}
+/** The layer order's numbers by name (`--z-index-*` in `index.css`). */
+const LAYER_ORDER = new Map(
+  [
+    ...readFileSync(join(ROOT, 'src/index.css'), 'utf8').matchAll(
+      /--z-index-([a-z-]+):\s*(\d+);/g,
+    ),
+  ].map((match) => [match[1], Number(match[2])]),
+);
 
 /**
  * A layer's z-index: computed when a stylesheet declares it (Sonner injects
@@ -56,10 +56,8 @@ function sourceFiles(dir = join(ROOT, 'src')): string[] {
 function zIndexOf(element: Element): number {
   const computed = Number.parseInt(getComputedStyle(element).zIndex, 10);
   if (Number.isFinite(computed)) return computed;
-  const utility = /(?:^|\s)z-(?:\[(\d+)\]|(\d+))(?=\s|$)/.exec(
-    element.getAttribute('class') ?? '',
-  );
-  return Number(utility?.[1] ?? utility?.[2] ?? Number.NaN);
+  const layer = /(?:^|\s)z-([a-z-]+)(?=\s|$)/.exec(element.getAttribute('class') ?? '');
+  return LAYER_ORDER.get(layer?.[1]) ?? Number.NaN;
 }
 
 /** The confirm frame at `md` and up: the end panel, "Keep it" focused. */
@@ -89,27 +87,16 @@ afterEach(() => {
 });
 
 describe('toasts are the top layer', () => {
-  it('no surface in the app declares a z-index at or above the toasts', () => {
+  // That no surface takes a number of its own is `src/lib/layer-order.test.ts`'s to hold.
+  it('the layer order’s top is Sonner’s own number, and every other layer is below it', () => {
     const sonnerCss = readFileSync(
       join(ROOT, 'node_modules/sonner/dist/styles.css'),
       'utf8',
     );
     const toaster = /\[data-sonner-toaster\]\s*\{([^}]*)\}/.exec(sonnerCss)?.[1] ?? '';
     expect(Number(/z-index:\s*(\d+)/.exec(toaster)?.[1])).toBe(TOAST_LAYER);
-
-    const offenders: string[] = [];
-    for (const file of sourceFiles()) {
-      const where = relative(ROOT, file);
-      // The toast hosts themselves sit AT the layer, by definition.
-      if (where.startsWith('src/shared/notify/')) continue;
-      for (const match of readFileSync(file, 'utf8').matchAll(
-        /\bz-(?:\[(\d+)\]|(\d+))/g,
-      )) {
-        const z = Number(match[1] ?? match[2]);
-        if (z >= TOAST_LAYER) offenders.push(`${where}: ${match[0]}`);
-      }
-    }
-    expect(offenders).toEqual([]);
+    const atTheTop = [...LAYER_ORDER].filter(([, layer]) => layer >= TOAST_LAYER);
+    expect(atTheTop).toEqual([['toast', TOAST_LAYER]]);
   });
 
   /** Each modal surface the app opens, by the role it takes. */

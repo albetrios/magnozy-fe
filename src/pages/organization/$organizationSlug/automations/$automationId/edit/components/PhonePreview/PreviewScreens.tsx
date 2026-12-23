@@ -137,7 +137,7 @@ function PostMediaBox({
         data-part="where"
         data-current={focus === 'where' || undefined}
         className={cn(
-          'text-background pointer-events-none absolute inset-0 z-[1] flex items-center justify-center rounded-sm border border-dashed border-transparent font-mono text-[0.75rem]',
+          'text-background pointer-events-none absolute inset-0 z-1 flex items-center justify-center rounded-sm border border-dashed border-transparent font-mono text-[0.75rem]',
           focus === 'where' && 'border-background/80 bg-background/8',
         )}
       >

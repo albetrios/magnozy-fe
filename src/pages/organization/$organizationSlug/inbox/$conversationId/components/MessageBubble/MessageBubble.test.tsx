@@ -1,11 +1,18 @@
 import { fireEvent, screen, within } from '@testing-library/react';
 import { describe, expect, it, vi } from 'vitest';
 
+import type * as MediaQuery from '@/shared/hooks/useMediaQuery/index.ts';
 import { renderWithProviders } from '@/tests/utils/renderWithProviders.tsx';
 
 import { messageFixture } from '../../../shared/inbox.fixtures.ts';
 import type { Message } from '../../../shared/inbox-contracts.ts';
 import { MessageBubble } from './MessageBubble.tsx';
+
+// From 768px: on a phone a picture or video opens a sheet (`PhoneMediaView.test.tsx`).
+vi.mock('@/shared/hooks/useMediaQuery/index.ts', async (importOriginal) => ({
+  ...(await importOriginal<typeof MediaQuery>()),
+  useMediaQuery: () => true,
+}));
 
 describe('MessageBubble', () => {
   it('renders the message text', async () => {

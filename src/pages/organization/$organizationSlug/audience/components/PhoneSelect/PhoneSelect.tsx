@@ -166,7 +166,7 @@ export function PhoneSelectBar({
       aria-label={t(AUDIENCE_KEYS.select.barLabel)}
       data-hide-dock
       data-testid={AUDIENCE_TEST_IDS.selectBar}
-      className="bg-night text-night-foreground animate-fade-in fixed inset-x-3 bottom-[calc(0.75rem+env(safe-area-inset-bottom))] z-50 flex flex-col gap-3 rounded-3xl p-4 shadow-(--elevation-hard) md:hidden"
+      className="bg-night text-night-foreground animate-fade-in z-page fixed inset-x-3 bottom-[calc(0.75rem+env(safe-area-inset-bottom))] flex flex-col gap-3 rounded-3xl p-4 shadow-(--elevation-hard) md:hidden"
     >
       <div className="flex items-center gap-3">
         <p aria-live="polite" className="flex-1 truncate text-sm font-semibold">

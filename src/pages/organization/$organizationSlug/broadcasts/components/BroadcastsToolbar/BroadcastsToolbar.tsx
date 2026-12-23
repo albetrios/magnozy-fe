@@ -253,7 +253,7 @@ export function BroadcastsToolbar({
           data-testid={BROADCASTS_TEST_IDS.create}
           onClick={onCreate}
           data-slot="pill"
-          className="bg-tone-butter border-hard text-tone-butter-foreground hover:bg-tone-butter min-h-11 gap-1.75 rounded-md border-[1.5px] px-3 text-sm font-bold shadow-(--elevation-hard) max-md:fixed max-md:end-4 max-md:bottom-[calc(var(--floating-bottom-offset,0rem)+env(safe-area-inset-bottom,0px)+1rem)] max-md:z-30 max-md:rounded-full"
+          className="bg-tone-butter border-hard text-tone-butter-foreground hover:bg-tone-butter max-md:z-bar min-h-11 gap-1.75 rounded-md border-[1.5px] px-3 text-sm font-bold shadow-(--elevation-hard) max-md:fixed max-md:end-4 max-md:bottom-[calc(var(--floating-bottom-offset,0rem)+env(safe-area-inset-bottom,0px)+1rem)] max-md:rounded-full"
         >
           <Plus aria-hidden />
           {t(BROADCASTS_KEYS.new)}

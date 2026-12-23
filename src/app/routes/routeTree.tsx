@@ -1011,9 +1011,20 @@ const broadcastEditRoute = createRoute({
 // shared/components/SettingsModal/ and routing-and-tenancy.md §7.
 
 // ── 404 ──
+// A path no route has. Emails sent before magnozy-be's links named the team hold short
+// ones (`/inbox/<id>`, `/billing`, … — bug 30): each opens its page in the current
+// workspace, after signing in. Every other path is the 404. The rule loads only here,
+// off the entry chunk.
 const notFoundRoute = createRoute({
   getParentRoute: () => rootRoute,
   path: '$',
+  beforeLoad: async ({ location, preload }) => {
+    if (!preload) {
+      await (
+        await import('@/shared/tenancy/short-links.ts')
+      ).followShortLink(location, requireAuth);
+    }
+  },
   head: () => ({
     meta: [
       {
