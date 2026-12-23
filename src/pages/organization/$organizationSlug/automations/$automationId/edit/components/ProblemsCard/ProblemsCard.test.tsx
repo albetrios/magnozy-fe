@@ -1,4 +1,5 @@
-import { screen } from '@testing-library/react';
+import { fireEvent, screen } from '@testing-library/react';
+import type { ComponentProps } from 'react';
 import { describe, expect, it, vi } from 'vitest';
 
 import { renderWithProviders } from '@/tests/utils/renderWithProviders.tsx';
@@ -35,15 +36,25 @@ vi.mock('../../../../shared/automation-api.ts', async (importOriginal) => ({
   ]),
 }));
 
+type Automation = NonNullable<ComponentProps<typeof ProblemsCard>['automation']>;
+const saved = (over: Partial<Automation>): Automation => ({
+  id: 'aut_1',
+  name: 'Guide',
+  status: 'live',
+  stoppedReason: null,
+  ...over,
+});
+
 describe('ProblemsCard', () => {
   it("lists this automation's problems with their fix", async () => {
     renderWithProviders(
       <ProblemsCard
-        automation={{ id: 'aut_1', status: 'live' }}
+        automation={saved({ id: 'aut_1', status: 'live' })}
         channelAccountId="cha_1"
         handle="studio"
         canFix
         onChoosePost={vi.fn()}
+        onEditMessage={vi.fn()}
       />,
     );
     expect(await screen.findByTestId('builder-problems')).toBeInTheDocument();
@@ -54,11 +65,12 @@ describe('ProblemsCard', () => {
   it('shows nothing for a draft', () => {
     renderWithProviders(
       <ProblemsCard
-        automation={{ id: 'aut_1', status: 'draft' }}
+        automation={saved({ id: 'aut_1', status: 'draft' })}
         channelAccountId="cha_1"
         handle="studio"
         canFix
         onChoosePost={vi.fn()}
+        onEditMessage={vi.fn()}
       />,
     );
     expect(screen.queryByTestId('builder-problems')).not.toBeInTheDocument();
@@ -71,11 +83,12 @@ describe('ProblemsCard', () => {
     access.canReconnect = canReconnect;
     renderWithProviders(
       <ProblemsCard
-        automation={{ id: 'aut_3', status: 'live' }}
+        automation={saved({ id: 'aut_3', status: 'live' })}
         channelAccountId="cha_1"
         handle="studio"
         canFix
         onChoosePost={vi.fn()}
+        onEditMessage={vi.fn()}
       />,
     );
     await screen.findByTestId('builder-problems');
@@ -85,5 +98,27 @@ describe('ProblemsCard', () => {
     expect(screen.queryByTestId('automations-problem-ask-admin-p3') !== null).toBe(
       !canReconnect,
     );
+  });
+
+  it('says Instagram refused the text and jumps to the messages (#25)', async () => {
+    const onEditMessage = vi.fn();
+    const onChoosePost = vi.fn();
+    renderWithProviders(
+      <ProblemsCard
+        automation={saved({ stoppedReason: 'bad_text' })}
+        channelAccountId="cha_1"
+        handle="studio"
+        canFix
+        onChoosePost={onChoosePost}
+        onEditMessage={onEditMessage}
+      />,
+    );
+    expect(await screen.findByText('Instagram refused its text')).toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button', { name: 'Edit message' }));
+    expect(onEditMessage).toHaveBeenCalledOnce();
+    expect(onChoosePost).not.toHaveBeenCalled();
+    expect(
+      screen.queryByRole('button', { name: 'Retry failed' }),
+    ).not.toBeInTheDocument();
   });
 });

@@ -43,6 +43,7 @@ import {
   listAutomationSuggestions,
   listHealthProblems,
 } from '../../shared/automation-api.ts';
+import { withTextRefusals } from '../../shared/automation-contracts.ts';
 import { automationHrefs } from '../../shared/automation-hrefs.ts';
 import { useMediaPreviews } from '../../shared/hooks/usePickableMedia/index.ts';
 import { AutomationRow } from '../AutomationRow/index.ts';
@@ -115,7 +116,7 @@ export function AutomationsHome({ account, base, access }: AutomationsHomeProps)
   });
 
   const rows = list.data ?? [];
-  const problems = problemsQuery.data ?? [];
+  const problems = withTextRefusals(problemsQuery.data ?? [], rows);
   const counts = statusCounts(rows);
   const hero = heroNumbers(rows);
   const shown = filterRows(rows, search);
@@ -142,7 +143,7 @@ export function AutomationsHome({ account, base, access }: AutomationsHomeProps)
 
   const rowActions = useRowActions({
     ...access,
-    isFirstLive: hero.live === 0 && counts.paused === 0,
+    isFirstLive: hero.live + hero.stopped + counts.paused === 0,
     openRow,
   });
   const problemFix = useProblemFix({
@@ -155,6 +156,7 @@ export function AutomationsHome({ account, base, access }: AutomationsHomeProps)
     <>
       <AutomationsHero
         live={hero.live}
+        stopped={hero.stopped}
         runs={hero.runs}
         handle={handle}
         followers={followers.data ?? null}
@@ -162,7 +164,7 @@ export function AutomationsHome({ account, base, access }: AutomationsHomeProps)
       />
       <GettingStartedSlot
         accountId={account.id}
-        live={hero.live > 0}
+        live={hero.live + hero.stopped > 0}
         onStep={(step) => {
           if (step === 'connect') go(automationHrefs.connect(base));
           else if (step === 'live') openNew();

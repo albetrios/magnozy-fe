@@ -16,6 +16,8 @@ export const AUTOMATIONS_KEYS = {
     lineAnswering: 'hero.lineAnswering',
     noneLive: 'hero.noneLive',
     lineNoneLive: 'hero.lineNoneLive',
+    lineNoneAnswering: 'hero.lineNoneAnswering',
+    stopped: 'hero.stopped',
     runs: 'hero.runs',
     lineRuns: 'hero.lineRuns',
     sub: 'hero.sub',
@@ -64,7 +66,8 @@ export const AUTOMATIONS_KEYS = {
     followers: 'row.followers',
     tapped: 'row.tapped',
     empty: 'row.empty',
-    stoppedWhy: 'row.stoppedWhy',
+    stoppedWhy: (reason: 'bad_text' | 'post_deleted' | 'other') =>
+      `row.stoppedWhy.${reason}`,
   },
   status: (value: DisplayStatus) => `status.${value}`,
   menu: {

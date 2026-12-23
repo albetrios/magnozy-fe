@@ -23,6 +23,12 @@ client so the counts stay exact), `GET /app/health/problems?state=open`,
 `GET /app/social/channel-accounts?channel=instagram`. Writes: go-live, pause (keep / cancel),
 delete + Undo (restore, 7s), duplicate, failed-messages retry, and "Answer missed comments".
 
+**Stopped** is one rule everywhere (`displayStatusOf`): a live automation whose health is `stopped`, or
+that stopped by itself (`stopped_reason`). The pill, the filter, the counts and the hero use it, and the
+hero counts as answering only what is live and not stopped (#32). A refused-text stop also becomes a
+`text_refused` problem made here (`withTextRefusals`), with "Edit message" in the strip and in the
+builder's Problems card, in place of its delivery problems: a retry cannot help it (#25).
+
 **Go live / Resume from a row** first reads `GET /app/automations/{id}` (`getAutomationContent`) and
 opens "can't go live yet" instead of the confirm for what magnozy-be would accept: a draft without
 words, and a starter message without the link button it promises (`@/shared/app/starter-message.ts`, the

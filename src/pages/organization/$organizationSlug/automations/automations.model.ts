@@ -61,18 +61,17 @@ export function emptyReason(
   return 'health';
 }
 
-/** Pure: the hero's numbers — live automations and runs started across the account. */
+/**
+ * Pure: the hero's numbers — the automations that answer (live and not stopped, as the status
+ * control counts them), the stopped ones, and the runs started across the account.
+ */
 export function heroNumbers(rows: readonly AutomationRow[]): {
   live: number;
+  stopped: number;
   runs: number;
 } {
-  let live = 0;
-  let runs = 0;
-  for (const row of rows) {
-    if (row.status === 'live') live += 1;
-    runs += row.runsStarted;
-  }
-  return { live, runs };
+  const { live, stopped } = statusCounts(rows);
+  return { live, stopped, runs: rows.reduce((runs, row) => runs + row.runsStarted, 0) };
 }
 
 /** The live action a row offers: go live (draft), resume (paused) or pause (live). */

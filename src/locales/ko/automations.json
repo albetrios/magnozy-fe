@@ -5,6 +5,8 @@
     "lineAnswering_other": "are answering for you.",
     "noneLive": "No automations",
     "lineNoneLive": "are live yet.",
+    "lineNoneAnswering": "are answering for you.",
+    "stopped_other": "{{count}} are stopped.",
     "runs_other": "{{formatted}} runs",
     "lineRuns": "so far.",
     "sub": "Each card shows what someone sends {{handle}} and what {{productWordmark}} sends back.",
@@ -73,7 +75,11 @@
     "followers": "followers",
     "tapped": "tapped",
     "empty": "—",
-    "stoppedWhy": "Stopped: {{reason}}"
+    "stoppedWhy": {
+      "bad_text": "Instagram refused its text 5 times in a row. Change the text to start it again.",
+      "post_deleted": "The post it answers was deleted. Choose another post.",
+      "other": "It stopped by itself. Open it and check its messages."
+    }
   },
   "status": {
     "live": "Live",
@@ -183,6 +189,11 @@
         "text": "Messages stopped",
         "detail": "Nobody gets a reply until this is fixed. Open it to see why.",
         "fix": "Open"
+      },
+      "text_refused": {
+        "text": "Instagram refused its text",
+        "detail": "It stopped after 5 refusals in a row. Change the text to start it again.",
+        "fix": "Edit message"
       },
       "post_unavailable": {
         "text": "The post this automation listens to was deleted",

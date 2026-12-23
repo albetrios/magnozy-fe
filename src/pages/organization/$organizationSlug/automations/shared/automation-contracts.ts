@@ -171,17 +171,28 @@ export const automationSuggestionWire = z.object({
   reason: z.string(),
 });
 
+/** Why magnozy-be stops an automation by itself (`AUTOMATION_STOPPED_REASONS`). */
+const STOPPED_REASONS = ['bad_text', 'post_deleted'] as const;
+
+/** Pure: an automatic stop's reason the page has words for, else `other`. */
+export function stoppedReasonOf(
+  reason: string,
+): (typeof STOPPED_REASONS)[number] | 'other' {
+  return STOPPED_REASONS.find((known) => known === reason) ?? 'other';
+}
+
 /**
  * What the list's status control filters by: the stored status, or "stopped" — a live
- * automation whose health is `stopped` (the design's Stopped pill).
+ * automation whose health is `stopped` or that stopped by itself (the design's Stopped pill).
  */
 export type DisplayStatus = AutomationStatus | 'stopped';
 
 /** The status a row shows: Stopped wins over Live (the design's pill order). */
 export function displayStatusOf(
-  row: Pick<AutomationRow, 'status' | 'health'>,
+  row: Pick<AutomationRow, 'status' | 'health' | 'stoppedReason'>,
 ): DisplayStatus {
-  return row.status === 'live' && row.health === 'stopped' ? 'stopped' : row.status;
+  const stopped = row.health === 'stopped' || row.stoppedReason !== null;
+  return row.status === 'live' && stopped ? 'stopped' : row.status;
 }
 
 type ApiHealthProblem = NonNullable<ApiData<'/app/health/problems', 'get'>>[number];
@@ -212,8 +223,11 @@ const KNOWN_PROBLEM_KINDS = [
   'delivery_stopped',
   'post_unavailable',
 ] as const;
-/** A health problem kind the automations page knows how to show. */
-export type ProblemKind = (typeof KNOWN_PROBLEM_KINDS)[number];
+/**
+ * A problem kind the automations page knows how to show: magnozy-be's, and `text_refused`, which
+ * the page makes itself from an automation's own stop ({@link withTextRefusals}).
+ */
+export type ProblemKind = (typeof KNOWN_PROBLEM_KINDS)[number] | 'text_refused';
 
 /** An open problem as the problems strip shows it. */
 export interface HealthProblem {
@@ -238,6 +252,32 @@ export function toHealthProblem(
     automation: row.automation,
     channelConnectionId: row.channel_connection_id,
   };
+}
+
+/**
+ * Pure: the problems with one `text_refused` first for each live automation Instagram's refusals
+ * stopped (#25). Its delivery problems go: "Retry failed" cannot help a text Instagram refuses.
+ */
+export function withTextRefusals(
+  problems: readonly HealthProblem[],
+  automations: readonly Pick<AutomationRow, 'id' | 'name' | 'status' | 'stoppedReason'>[],
+): HealthProblem[] {
+  const refused = automations.filter(
+    (automation) =>
+      automation.status === 'live' && automation.stoppedReason === 'bad_text',
+  );
+  const isAnswered = (problem: HealthProblem) =>
+    (problem.kind === 'delivery_failing' || problem.kind === 'delivery_stopped') &&
+    refused.some((automation) => automation.id === problem.automation?.id);
+  return [
+    ...refused.map(({ id, name }): HealthProblem => ({
+      id: `text-refused-${id}`,
+      kind: 'text_refused',
+      automation: { id, name },
+      channelConnectionId: null,
+    })),
+    ...problems.filter((problem) => !isAnswered(problem)),
+  ];
 }
 
 type ApiOnboardingChecklist = NonNullable<ApiData<'/app/onboarding/checklist', 'get'>>;

@@ -14,7 +14,11 @@ import {
 import { AskAdminNote, problemFix } from '../../../../components/ProblemsBanner/index.ts';
 import { useProblemFix } from '../../../../hooks/useProblemFix/index.ts';
 import { automationKeys, listHealthProblems } from '../../../../shared/automation-api.ts';
-import type { HealthProblem } from '../../../../shared/automation-contracts.ts';
+import {
+  type AutomationRow,
+  type HealthProblem,
+  withTextRefusals,
+} from '../../../../shared/automation-contracts.ts';
 import { automationHrefs } from '../../../../shared/automation-hrefs.ts';
 import {
   BUILDER_KEYS as KEYS,
@@ -25,17 +29,20 @@ import {
 /** Props for the builder's problems card: the automation, its account and the post jump. */
 export interface ProblemsCardProps {
   /** The saved automation; problems show for a live one only. */
-  automation: { id: string; status: string } | null;
+  automation: Pick<AutomationRow, 'id' | 'name' | 'status' | 'stoppedReason'> | null;
   channelAccountId: string | null;
   handle: string | null;
   canFix: boolean;
   /** "Choose another post" jumps to Someone comments on (the builder is already open). */
   onChoosePost: () => void;
+  /** "Edit message" jumps to its messages. */
+  onEditMessage: () => void;
 }
 
 /** Pure: whether a problem's fix button does something from inside its own builder. */
 function fixableHere(problem: HealthProblem): boolean {
-  return problemFix(problem.kind) !== 'open' || problem.kind === 'post_unavailable';
+  if (problem.kind === 'post_unavailable' || problem.kind === 'text_refused') return true;
+  return problemFix(problem.kind) !== 'open';
 }
 
 /**
@@ -48,6 +55,7 @@ export function ProblemsCard({
   handle,
   canFix,
   onChoosePost,
+  onEditMessage,
 }: ProblemsCardProps) {
   const { t } = useTranslation(BUILDER_NS);
   const { t: tList } = useTranslation(AUTOMATIONS_NS);
@@ -64,13 +72,14 @@ export function ProblemsCard({
   const { busyId, fix } = useProblemFix({
     onReconnect: () =>
       void navigate({ href: automationHrefs.connect(`/organization/${slug ?? ''}`) }),
-    onOpen: onChoosePost,
+    onOpen: (_id, kind) => (kind === 'text_refused' ? onEditMessage() : onChoosePost()),
     onRetried: () => void query.refetch(),
   });
-  const problems = (query.data ?? []).filter(
-    (problem) => problem.automation?.id === automation?.id,
+  if (automation?.status !== 'live') return null;
+  const problems = withTextRefusals(query.data ?? [], [automation]).filter(
+    (problem) => problem.automation?.id === automation.id,
   );
-  if (automation?.status !== 'live' || problems.length === 0) return null;
+  if (problems.length === 0) return null;
 
   return (
     <section
