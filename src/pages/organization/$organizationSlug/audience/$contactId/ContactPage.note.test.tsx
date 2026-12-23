@@ -1,6 +1,6 @@
 import { QueryClient } from '@tanstack/react-query';
 import type * as TanstackRouter from '@tanstack/react-router';
-import { fireEvent, screen, waitFor } from '@testing-library/react';
+import { act, fireEvent, screen, waitFor } from '@testing-library/react';
 import { useState } from 'react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
@@ -9,7 +9,7 @@ import { useOrganizationStore } from '@/shared/store/useOrganizationStore/index.
 import { renderWithProviders } from '@/tests/utils/renderWithProviders.tsx';
 
 import { contactDetailFixture } from '../shared/audience.fixtures.ts';
-import type { ContactPatch } from '../shared/audience-api.ts';
+import { type ContactPatch, getContact } from '../shared/audience-api.ts';
 import { audienceQueryKeys } from '../shared/audience-query-keys.ts';
 import { ContactPage } from './ContactPage.tsx';
 
@@ -163,6 +163,7 @@ describe('the private note in two tabs (Round 5 bug 8)', () => {
     fireEvent.change(box, { target: { value: 'secret of one' } });
     fireEvent.click(screen.getByText('jump to the other contact'));
     await waitFor(() => expect(server.saved).toEqual([['ct_1', 'secret of one']]));
+    expect(screen.getByTestId('contact-note')).toHaveValue('');
   });
 
   it('leaves the box alone when its own save comes back, a space at the end included', async () => {
@@ -173,6 +174,32 @@ describe('the private note in two tabs (Round 5 bug 8)', () => {
     await waitFor(() => expect(server.note).toBe('Asked about'));
     await waitFor(() => expect(screen.queryByText('Saving…')).not.toBeInTheDocument());
     expect(box).toHaveValue('Asked about ');
+  });
+
+  it('drops a read that started before its save and lands after it', async () => {
+    const queryClient = new QueryClient({
+      defaultOptions: { queries: { retry: false } },
+    });
+    renderWithProviders(<ContactPage />, { queryClient });
+    const box = await typeNote('Hello');
+    await waitFor(() => expect(server.note).toBe('Hello'));
+    const old = { ...stored(), id: 'ct_1' };
+    const answer = Promise.withResolvers<typeof old>();
+    vi.mocked(getContact).mockReturnValueOnce(answer.promise);
+    void queryClient.invalidateQueries({
+      queryKey: audienceQueryKeys.contact('org_1', 'ct_1'),
+    });
+    await typeNote('Hello again');
+    await waitFor(() => expect(server.note).toBe('Hello again'));
+    await waitFor(() => expect(screen.queryByText('Saving…')).not.toBeInTheDocument());
+    await act(async () => {
+      answer.resolve(old);
+      await answer.promise;
+    });
+    expect(box).toHaveValue('Hello again');
+    await typeNote('Hello again, Riya');
+    await waitFor(() => expect(server.note).toBe('Hello again, Riya'));
+    expect(screen.queryByTestId('contact-note-changed')).not.toBeInTheDocument();
   });
 
   it('follows a newer note in a box nobody typed in', async () => {

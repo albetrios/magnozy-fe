@@ -514,7 +514,10 @@ export function useSaveNote() {
         if (!sameNote(contact.note, base)) return 'changed';
         try {
           const patch = { note, expected_updated_at: contact.updated_at };
-          store(await api.updateContact(contactId, patch));
+          const saved = await api.updateContact(contactId, patch);
+          // A read asked before this save would put the old note back over it.
+          await queryClient.cancelQueries({ queryKey: contactKey });
+          store(saved);
           return 'saved';
         } catch (error) {
           if (!isRecordChanged(error) || attempt === NOTE_SAVE_ATTEMPTS) throw error;
