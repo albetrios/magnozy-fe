@@ -16,6 +16,7 @@ import { guardUnsentWork } from '@/shared/tenancy/guard-unsent-work.ts';
 
 import { INBOX_KEYS, INBOX_NS, INBOX_TEST_IDS } from '../../../inbox.constants.ts';
 import {
+  useFreshMediaLinks,
   useMessages,
   useReactToMessage,
   useRetryReply,
@@ -232,6 +233,7 @@ export function MessageLog({
   const { formatNumber, formatDate } = useLocaleFormat();
   const list = useMessages(conversationId);
   const { retry, retryingIds } = useRetryReply({ conversationId, handle });
+  const askForFreshLinks = useFreshMediaLinks(conversationId);
   const react = useReactToMessage(conversationId);
   const canWrite = useCan({ permission: 'contact:update' });
   // magnozy-be stores no reaction: the hearts given here live for the session.
@@ -378,6 +380,10 @@ export function MessageLog({
     <div className="relative flex min-h-0 flex-1 flex-col">
       <div
         ref={scroller}
+        onErrorCapture={(event) => {
+          // A picture that will not load is tried as a video last (`MessageMedia`): that one is final.
+          if (event.target instanceof HTMLVideoElement) askForFreshLinks();
+        }}
         role="log"
         tabIndex={-1}
         aria-label={t(INBOX_KEYS.thread.logAria, { handle })}

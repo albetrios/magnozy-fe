@@ -1,6 +1,6 @@
 import { act, fireEvent, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { useRef } from 'react';
+import { useRef, useState } from 'react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import type * as MediaQuery from '@/shared/hooks/useMediaQuery/index.ts';
@@ -93,6 +93,36 @@ describe('MessageMedia', () => {
     expect(await screen.findByText('Photo or video')).toBeInTheDocument();
   });
 
+  it('tries again when a fresh link comes for a picture that would not load (fix-inbox-truth-and-handover #3)', async () => {
+    function Photo() {
+      const [url, setUrl] = useState('https://files.example/a.jpg?signed=old');
+      return (
+        <>
+          <button
+            type="button"
+            onClick={() => setUrl('https://files.example/a.jpg?signed=new')}
+          >
+            read again
+          </button>
+          <MessageMedia type="image" url={url} shape="photo" />
+        </>
+      );
+    }
+    renderWithProviders(<Photo />);
+    const thumb = await screen.findByRole('button', { name: 'Photo or video' });
+    fireEvent.error(thumb.querySelector('img') as HTMLImageElement);
+    fireEvent.error(thumb.querySelector('video') as HTMLVideoElement);
+    expect(await screen.findByText('Photo or video')).toBeInTheDocument();
+
+    fireEvent.click(screen.getByRole('button', { name: 'read again' }));
+
+    const again = await screen.findByRole('button', { name: 'Photo or video' });
+    expect(again.querySelector('img')).toHaveAttribute(
+      'src',
+      'https://files.example/a.jpg?signed=new',
+    );
+  });
+
   it('draws a picture inline', async () => {
     renderWithProviders(
       <MessageMedia type="image" url="https://cdn.example/a.jpg" shape="photo" />,
@@ -152,6 +182,43 @@ describe('MessageMedia', () => {
             document.querySelectorAll('img[src="https://cdn.example/a.jpg"]'),
           ).toHaveLength(2),
         );
+      } finally {
+        canHover.value = false;
+      }
+    });
+
+    it('does not open its larger view by itself when a fresh link brings the picture back', async () => {
+      canHover.value = true;
+      try {
+        const urls = {
+          old: 'https://files.example/a.jpg?1',
+          fresh: 'https://files.example/a.jpg?2',
+        };
+        function Tile() {
+          const [url, setUrl] = useState(urls.old);
+          return (
+            <>
+              <button type="button" onClick={() => setUrl(urls.fresh)}>
+                read again
+              </button>
+              <MessageMedia type="image" url={url} shape="tile" />
+            </>
+          );
+        }
+        renderWithProviders(<Tile />);
+        const shown = (url: string) => document.querySelectorAll(`img[src="${url}"]`);
+        const thumb = await screen.findByRole('button', { name: 'Photo or video' });
+        fireEvent.pointerEnter(thumb);
+        await waitFor(() => expect(shown(urls.old)).toHaveLength(2));
+        fireEvent.error(thumb.querySelector('img') as HTMLImageElement);
+        fireEvent.error(thumb.querySelector('video') as HTMLVideoElement);
+        await waitFor(() => expect(thumb).not.toBeInTheDocument());
+
+        fireEvent.click(screen.getByText('read again'));
+
+        await waitFor(() => expect(shown(urls.fresh)).toHaveLength(1));
+        await act(() => new Promise((resolve) => setTimeout(resolve, 400)));
+        expect(shown(urls.fresh)).toHaveLength(1);
       } finally {
         canHover.value = false;
       }

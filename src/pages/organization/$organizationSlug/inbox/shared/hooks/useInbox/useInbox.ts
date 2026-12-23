@@ -352,11 +352,13 @@ function isServerCopy({
 /**
  * The log's rows with this tab's replies still on their way in front, the last one sent first —
  * whatever a poll brings meanwhile. A reply is shown once: its bubble goes when the saved
- * message is in, and until then the server's own copy of it is left out.
+ * message is in, and until then the server's own copy of it is left out — never a reply this
+ * tab already has the answer of (`answeredIds`), which a read again brings without its bubble's id.
  */
 function withPendingReplies(
   rows: LoggedMessage[],
   pending: readonly Message[],
+  answeredIds: readonly (string | undefined)[],
   myMembershipId: string | null | undefined,
 ): LoggedMessage[] {
   if (pending.length === 0) return rows;
@@ -364,6 +366,7 @@ function withPendingReplies(
   const waiting = pending.filter((reply) => !saved.has(reply.id));
   const isCopy = (row: LoggedMessage) =>
     row.pendingId === undefined &&
+    !answeredIds.includes(row.id) &&
     waiting.some((reply) => isServerCopy({ row, reply, myMembershipId }));
   return [...[...waiting].reverse(), ...rows.filter((row) => !isCopy(row))];
 }
@@ -386,13 +389,66 @@ export function useMessages(id: string) {
     select: ({ state }) =>
       pendingReply(state.variables as SendReplyVars, state.submittedAt),
   });
+  const answeredIds = useMutationState({
+    filters: {
+      mutationKey: inboxQueryKeys.replies(organizationId, id),
+      status: 'success',
+    },
+    select: ({ state }) => (state.data as Message | undefined)?.id,
+  });
   const { rows } = list;
   return {
     ...list,
     rows: useMemo(
-      () => withPendingReplies(rows, pending, myMembershipId),
-      [rows, pending, myMembershipId],
+      () => withPendingReplies(rows, pending, answeredIds, myMembershipId),
+      [rows, pending, answeredIds, myMembershipId],
     ),
+  };
+}
+
+/**
+ * The waits before the chat is read again for a picture that would not load: a dropped connection
+ * gets three tries, a file that is truly gone no endless ones.
+ */
+const FRESH_LINK_WAITS_MILLISECONDS = [1_000, 10_000, 60_000] as const;
+
+/** With no failure for this long the tries start over: links signed since may have expired. */
+const FRESH_LINK_TRIES_RESET_MILLISECONDS = 5 * 60 * 1000;
+
+/**
+ * Asks for fresh links when a picture of the chat would not load (fix-inbox-truth-and-handover
+ * #3): its signed link expired while the chat was quiet, or the connection dropped. Several
+ * failures at once are one read; offline, the read waits for the connection.
+ */
+export function useFreshMediaLinks(conversationId: string) {
+  const organizationId = useOrganizationId();
+  const queryClient = useQueryClient();
+  const tries = useRef({ count: 0, lastFailureAt: 0 });
+  const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  useEffect(() => {
+    tries.current = { count: 0, lastFailureAt: 0 };
+    return () => {
+      if (timer.current !== null) clearTimeout(timer.current);
+      timer.current = null;
+    };
+  }, [organizationId, conversationId]);
+  return () => {
+    const now = Date.now();
+    const current = tries.current;
+    if (now - current.lastFailureAt > FRESH_LINK_TRIES_RESET_MILLISECONDS) {
+      current.count = 0;
+    }
+    current.lastFailureAt = now;
+    const wait = FRESH_LINK_WAITS_MILLISECONDS[current.count];
+    if (timer.current !== null || wait === undefined) return;
+    current.count += 1;
+    timer.current = setTimeout(() => {
+      timer.current = null;
+      void queryClient.invalidateQueries(
+        { queryKey: inboxQueryKeys.messages(organizationId, conversationId) },
+        { cancelRefetch: false },
+      );
+    }, wait);
   };
 }
 
@@ -400,7 +456,7 @@ export function useMessages(id: string) {
  * Send a team reply or a file, at its turn in the chat's line (`sendInTurn`, Round 3 bug 12).
  * The bubble shows at once ("Sending…", {@link useMessages}); magnozy-be's answer takes its
  * place at its own time (sent, or failed with Retry), and a refused request takes it away again —
- * no refetch of the whole message log either way.
+ * no refetch of the whole message log for a text; a file's reads it again for its picture.
  */
 export function useSendReply(conversation: Conversation) {
   const organizationId = useOrganizationId();
@@ -420,7 +476,11 @@ export function useSendReply(conversation: Conversation) {
         return { ...old, pages: [page, ...older] };
       },
     );
-    if (isReading) void queryClient.invalidateQueries({ queryKey: messagesKey });
+    // A file's answer carries no link to it (magnozy-be keeps signed links out of replayed
+    // answers): read the log again, so the picture takes the grey tile's place at once.
+    if (isReading || saved.attachments.length > 0) {
+      void queryClient.invalidateQueries({ queryKey: messagesKey });
+    }
   };
   return useAppMutation({
     mutationKey: inboxQueryKeys.replies(organizationId, conversation.id),
