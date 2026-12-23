@@ -6,17 +6,13 @@ export function personFullName(person: {
   return [person.firstName, person.lastName].filter(Boolean).join(' ');
 }
 
-/** One sign with its skin tone or variation mark and its tag letters (a region's flag). */
-const EMOJI_SIGN = String.raw`\p{Extended_Pictographic}[\p{Emoji_Modifier}\uFE0F]?[\u{E0020}-\u{E007F}]*`;
-
-/** An emoji of letters or digits: a country's flag (two regional letters), a keycap. */
-const LETTER_EMOJI = String.raw`\p{Regional_Indicator}{2}|[0-9#*]\uFE0F?\u20E3`;
-
-/** A whole emoji at the start of a text: {@link LETTER_EMOJI}, or signs joined into one. */
-const LEADING_EMOJI = new RegExp(
-  String.raw`^(?:${LETTER_EMOJI}|${EMOJI_SIGN}(?:\u200D${EMOJI_SIGN})*)`,
-  'u',
-);
+/**
+ * One character as a person sees it: a country's flag (two regional letters), a keycap, an
+ * emoji with all that follows it as one — its skin tone, variation mark, tag letters (a
+ * region's flag) and every sign joined to it (a family, a profession) — or any one letter.
+ */
+const CHARACTER =
+  /\p{RI}{2}|.\uFE0F?\u20E3|\p{ExtPict}(?:\p{EMod}|\uFE0F|[\u{E0020}-\u{E007F}]|\u200D\p{ExtPict})*|./gu;
 
 /**
  * The first `count` characters of a text as a person sees them, for a letter avatar: an
@@ -24,14 +20,7 @@ const LEADING_EMOJI = new RegExp(
  * character is its letter alone (`"प्रिया"` → `"प"`).
  */
 export function leadingCharacters(text: string, count = 1): string {
-  let rest = text.trim();
-  let taken = '';
-  for (let index = 0; index < count && rest !== ''; index += 1) {
-    const character = LEADING_EMOJI.exec(rest)?.[0] ?? Array.from(rest)[0] ?? '';
-    taken += character;
-    rest = rest.slice(character.length);
-  }
-  return taken;
+  return (text.trim().match(CHARACTER) ?? []).slice(0, count).join('');
 }
 
 /** The one letter of a name's avatar: its first character, whole, in capitals. */
