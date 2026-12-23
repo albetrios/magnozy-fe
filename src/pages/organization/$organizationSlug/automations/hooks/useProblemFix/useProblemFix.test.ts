@@ -13,6 +13,7 @@ const problem = (kind: HealthProblem['kind']): HealthProblem => ({
   kind,
   automation: { id: 'aut_1', name: 'Send the guide' },
   channelConnectionId: null,
+  reasons: [],
 });
 
 describe('useProblemFix', () => {

@@ -25,6 +25,7 @@ import {
   BUILDER_NS,
   BUILDER_TEST_IDS as IDS,
 } from '../../edit.constants.ts';
+import { type WhyAction, whyLinesOf } from './problem-why.ts';
 
 /** Props for the builder's problems card: the automation, its account and the post jump. */
 export interface ProblemsCardProps {
@@ -46,8 +47,18 @@ function fixableHere(problem: HealthProblem): boolean {
 }
 
 /**
+ * Pure: whether the card says why in its own words (#29): nothing got out (its reasons, or that all
+ * still wait), or some failed for reasons magnozy-be names. Any other shows the strip's words.
+ */
+function saysWhy(problem: HealthProblem): boolean {
+  if (problem.kind === 'delivery_stopped') return true;
+  return problem.kind === 'delivery_failing' && problem.reasons.length > 0;
+}
+
+/**
  * The editor's "Problems" card (automation-builder.md › Regions): only when this automation
- * has open problems — the same data and words as the list's banner, each with its fix.
+ * has open problems — the same data as the list's banner, each with its fix. A delivery problem says
+ * why, with the next step per reason: the strip's "Open it to see why" leads here (#29).
  */
 export function ProblemsCard({
   automation,
@@ -93,38 +104,138 @@ export function ProblemsCard({
         {t(KEYS.problemsTitle)}
       </h3>
       <ul className="flex flex-col gap-3">
-        {problems.map((problem) => (
+        {problems.map((problem) =>
+          saysWhy(problem) ? (
+            <WhyItem
+              key={problem.id}
+              problem={problem}
+              busy={busyId === problem.id}
+              canFix={canFix}
+              canReconnect={canReconnect}
+              onAction={(action) =>
+                action === 'edit' ? onEditMessage() : void fix(problem, action)
+              }
+            />
+          ) : (
+            <li
+              key={problem.id}
+              className="flex items-center gap-3 max-sm:flex-col max-sm:items-stretch"
+            >
+              <div className="min-w-0 flex-1">
+                <p className="text-sm font-semibold">
+                  {tList(LIST_KEYS.problems.text(problem.kind))}
+                </p>
+                <p className="text-muted-foreground text-[0.8125rem]">
+                  {tList(LIST_KEYS.problems.detail(problem.kind), { handle })}
+                </p>
+              </div>
+              {fixableHere(problem) ? (
+                <FixButton
+                  problemId={problem.id}
+                  busy={busyId === problem.id}
+                  canFix={canFix}
+                  needsAdmin={problemFix(problem.kind) === 'reconnect' && !canReconnect}
+                  label={tList(LIST_KEYS.problems.fix(problem.kind))}
+                  onClick={() => void fix(problem)}
+                />
+              ) : null}
+            </li>
+          ),
+        )}
+      </ul>
+    </section>
+  );
+}
+
+/** A fix button, or "Ask an Admin" where the fix is a reconnect this member may not do. */
+function FixButton(props: {
+  problemId: string;
+  busy: boolean;
+  canFix: boolean;
+  needsAdmin: boolean;
+  label: string;
+  onClick: () => void;
+}) {
+  if (!props.canFix) return null;
+  if (props.needsAdmin) return <AskAdminNote problemId={props.problemId} />;
+  return (
+    <Button
+      type="button"
+      disabled={props.busy}
+      aria-busy={props.busy}
+      onClick={props.onClick}
+      className="h-10 flex-none rounded-md max-sm:w-fit"
+    >
+      {props.label}
+    </Button>
+  );
+}
+
+/** The list's button words for each action (the same fix, the same word). */
+const ACTION_KIND = {
+  reconnect: 'token_expired',
+  edit: 'text_refused',
+  retry: 'delivery_failing',
+} as const satisfies Record<WhyAction, HealthProblem['kind']>;
+
+/** A delivery problem with its reasons: how many messages, why, the next step and its button. */
+function WhyItem({
+  problem,
+  busy,
+  canFix,
+  canReconnect,
+  onAction,
+}: {
+  problem: HealthProblem;
+  busy: boolean;
+  canFix: boolean;
+  canReconnect: boolean;
+  onAction: (action: WhyAction) => void;
+}) {
+  const { t } = useTranslation(BUILDER_NS);
+  const { t: tList } = useTranslation(AUTOMATIONS_NS);
+  const lines = whyLinesOf(problem.reasons);
+  return (
+    <li>
+      <p className="text-sm font-semibold">
+        {tList(LIST_KEYS.problems.text(problem.kind))}
+      </p>
+      <p className="text-muted-foreground text-[0.8125rem]">
+        {t(
+          problem.kind === 'delivery_stopped'
+            ? KEYS.problemsStopped
+            : KEYS.problemsFailing,
+        )}
+      </p>
+      <ul data-testid={IDS.problemWhy} className="mt-2 flex flex-col gap-2">
+        {lines.length === 0 ? (
+          <li className="text-[0.8125rem]">
+            <p>{t(KEYS.problemsWaiting)}</p>
+            <p className="text-muted-foreground">{t(KEYS.problemsWaitingNext)}</p>
+          </li>
+        ) : null}
+        {lines.map(({ group, count, action }) => (
           <li
-            key={problem.id}
-            className="flex items-center gap-3 max-sm:flex-col max-sm:items-stretch"
+            key={group}
+            className="flex items-center gap-3 text-[0.8125rem] max-sm:flex-col max-sm:items-stretch"
           >
             <div className="min-w-0 flex-1">
-              <p className="text-sm font-semibold">
-                {tList(LIST_KEYS.problems.text(problem.kind))}
-              </p>
-              <p className="text-muted-foreground text-[0.8125rem]">
-                {tList(LIST_KEYS.problems.detail(problem.kind), { handle })}
-              </p>
+              <p>{t(KEYS.problemWhy(group), { count })}</p>
+              <p className="text-muted-foreground">{t(KEYS.problemWhyNext(group))}</p>
             </div>
-            {canFix && !canReconnect && problemFix(problem.kind) === 'reconnect' ? (
-              <AskAdminNote problemId={problem.id} />
-            ) : null}
-            {canFix &&
-            fixableHere(problem) &&
-            (canReconnect || problemFix(problem.kind) !== 'reconnect') ? (
-              <Button
-                type="button"
-                disabled={busyId === problem.id}
-                aria-busy={busyId === problem.id}
-                onClick={() => void fix(problem)}
-                className="h-10 flex-none rounded-md max-sm:w-fit"
-              >
-                {tList(LIST_KEYS.problems.fix(problem.kind))}
-              </Button>
+            {action ? (
+              <FixButton
+                problemId={problem.id}
+                busy={busy}
+                canFix={canFix}
+                needsAdmin={action === 'reconnect' && !canReconnect}
+                label={tList(LIST_KEYS.problems.fix(ACTION_KIND[action]))}
+                onClick={() => onAction(action)}
+              />
             ) : null}
           </li>
         ))}
       </ul>
-    </section>
+    </li>
   );
 }

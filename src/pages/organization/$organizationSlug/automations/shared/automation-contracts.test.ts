@@ -11,6 +11,7 @@ const problem = (over: Partial<HealthProblem>): HealthProblem => ({
   kind: 'delivery_failing',
   automation: { id: 'aut_1', name: 'Guide' },
   channelConnectionId: null,
+  reasons: [],
   ...over,
 });
 const automation = {

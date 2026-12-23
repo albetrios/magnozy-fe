@@ -1,5 +1,6 @@
 import { I18N_NAMESPACES } from '@/lib/i18n/namespaces.ts';
 
+import type { WhyGroup } from './components/ProblemsCard/problem-why.ts';
 import type { BuilderStep } from './edit.rail.ts';
 
 /** The builder's copy: its own namespace (`automationBuilder.json`). */
@@ -78,6 +79,12 @@ export const BUILDER_KEYS = {
     'writing',
   ]),
   problemsTitle: 'problems.title',
+  problemsStopped: 'problems.stopped',
+  problemsFailing: 'problems.failing',
+  problemsWaiting: 'problems.waiting.line',
+  problemsWaitingNext: 'problems.waiting.next',
+  problemWhy: (group: WhyGroup) => `problems.why.${group}.line`,
+  problemWhyNext: (group: WhyGroup) => `problems.why.${group}.next`,
   pause: group('pause', ['title', 'body', 'keep', 'action', 'cancel']),
   window: group('window', ['label', 'switchAria', 'starts', 'ends', 'tip']),
   where: group('where', [
@@ -308,6 +315,7 @@ export const BUILDER_TEST_IDS = {
   pauseConfirm: 'builder-pause-confirm',
   pauseKeep: 'builder-pause-keep',
   problems: 'builder-problems',
+  problemWhy: 'builder-problem-why',
   postPicker: 'builder-post-picker',
   postTile: (id: string) => `builder-post-tile-${id}`,
   postPicked: 'builder-post-picked',

@@ -12,6 +12,7 @@ const problem: HealthProblem = {
   kind: 'post_unavailable',
   automation: { id: 'aut_1', name: 'Send the guide' },
   channelConnectionId: null,
+  reasons: [],
 };
 
 describe('problem look', () => {
@@ -115,6 +116,7 @@ describe('ProblemsBanner', () => {
       kind: 'token_expired',
       automation: { id: 'aut_1', name: 'Send the guide' },
       channelConnectionId: null,
+      reasons: [],
     };
     const business: HealthProblem = {
       id: 'hlpr_2',

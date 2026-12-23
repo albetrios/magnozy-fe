@@ -87,6 +87,7 @@ describe('AutomationsHome', () => {
         kind: 'delivery_failing',
         automation: { id: 'aut_1', name: 'Send the guide' },
         channelConnectionId: null,
+        reasons: [],
       },
     ]);
     renderWithProviders(

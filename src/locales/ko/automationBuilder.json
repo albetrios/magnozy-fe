@@ -432,7 +432,47 @@
     "cancel": "Not yet"
   },
   "problems": {
-    "title": "Problems"
+    "title": "Problems",
+    "stopped": "Nobody gets a reply until this is fixed.",
+    "failing": "Instagram turned some replies down.",
+    "waiting": {
+      "line": "Nothing has gone out yet. Its messages are still waiting to be sent.",
+      "next": "If they do not go out soon, tell us with “Report a bug” in your menu."
+    },
+    "why": {
+      "permission": {
+        "line_other": "{{count}} messages: Instagram says this account may not send them.",
+        "next": "Reconnect the account and leave every permission switched on."
+      },
+      "text": {
+        "line_other": "{{count}} messages: Instagram refused the text.",
+        "next": "Change the text of the message."
+      },
+      "file": {
+        "line_other": "{{count}} messages: Instagram could not take the pictures or files.",
+        "next": "Choose another picture or file."
+      },
+      "noAnswer": {
+        "line_other": "{{count}} messages: Instagram did not answer.",
+        "next": "Retrying sends it again."
+      },
+      "late": {
+        "line_other": "{{count}} messages: they waited too long to go out.",
+        "next": "It cannot be sent any more. New people get their answer as usual."
+      },
+      "plan": {
+        "line_other": "{{count}} messages: your plan does not cover them.",
+        "next": "Change the plan in Settings, Billing & plan."
+      },
+      "person": {
+        "line_other": "{{count}} messages: these people can’t get them from you. Their messages are closed, they opted out, or someone answered them first.",
+        "next": "Nothing to fix."
+      },
+      "other": {
+        "line_other": "{{count}} messages: they could not be sent.",
+        "next": "Retrying may send it. If it does not, tell us with “Report a bug” in your menu."
+      }
+    }
   },
   "pause": {
     "title": "Pause “{{name}}”?",

@@ -13,7 +13,11 @@ import {
   listHealthProblems,
   startAutomationBackfill,
 } from './automation-api.ts';
-import { automationRowWire, toAutomationRow } from './automation-contracts.ts';
+import {
+  automationRowWire,
+  toAutomationRow,
+  toHealthProblem,
+} from './automation-contracts.ts';
 
 describe('listAutomationSuggestions', () => {
   beforeEach(() => get.mockReset());
@@ -137,6 +141,32 @@ describe('listHealthProblems', () => {
     get.mockResolvedValue(answer);
     const rows = await listHealthProblems({ accountId: 'cha_1', connectionId: null });
     expect(rows.map((row) => row.id)).toEqual(['hlpr_own']);
+  });
+});
+
+describe('toHealthProblem — why (#29, contract C1)', () => {
+  const wire = (detail?: Record<string, unknown>) => ({
+    id: 'hlpr_1',
+    kind: 'delivery_stopped',
+    subject: 'automation' as const,
+    automation: { id: 'aut_1', name: 'Guide' },
+    channel_account_id: 'cha_1',
+    channel_connection_id: null,
+    ...(detail ? { detail } : {}),
+    is_open: true,
+  });
+
+  it('reads the reasons with their counts', () => {
+    const reasons = [{ reason: 'wrong_permission', count: 3 }];
+    expect(toHealthProblem(wire({ run_count: 3, reasons }))?.reasons).toEqual(reasons);
+  });
+
+  it.each([
+    ['an episode opened before they were sent', { run_count: 3 }],
+    ['no detail', undefined],
+    ['a shape it does not know', { reasons: 'wrong_permission' }],
+  ])('reads none from %s', (_case, detail) => {
+    expect(toHealthProblem(wire(detail))?.reasons).toEqual([]);
   });
 });
 

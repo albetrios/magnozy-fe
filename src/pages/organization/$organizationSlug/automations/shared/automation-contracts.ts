@@ -206,6 +206,7 @@ export const healthProblemWire = wireSchema<ApiHealthProblem>()(
     automation: z.object({ id: z.string(), name: z.string() }).nullable(),
     channel_account_id: z.string().nullable(),
     channel_connection_id: z.string().nullable(),
+    detail: z.record(z.string(), z.unknown()).optional(),
     is_open: z.boolean(),
   }),
 );
@@ -229,12 +230,19 @@ const KNOWN_PROBLEM_KINDS = [
  */
 export type ProblemKind = (typeof KNOWN_PROBLEM_KINDS)[number] | 'text_refused';
 
+/** A delivery problem's `detail.reasons`; an episode opened before magnozy-be sent them has none. */
+const problemReasonsWire = z
+  .array(z.object({ reason: z.string(), count: z.number() }))
+  .catch([]);
+
 /** An open problem as the problems strip shows it. */
 export interface HealthProblem {
   id: string;
   kind: ProblemKind;
   automation: { id: string; name: string } | null;
   channelConnectionId: string | null;
+  /** Why messages did not go out, most frequent first (`detail.reasons`, contract C1); `[]` for none. */
+  reasons: { reason: string; count: number }[];
 }
 
 /**
@@ -251,6 +259,7 @@ export function toHealthProblem(
     kind,
     automation: row.automation,
     channelConnectionId: row.channel_connection_id,
+    reasons: problemReasonsWire.parse(row.detail?.reasons),
   };
 }
 
@@ -275,6 +284,7 @@ export function withTextRefusals(
       kind: 'text_refused',
       automation: { id, name },
       channelConnectionId: null,
+      reasons: [],
     })),
     ...problems.filter((problem) => !isAnswered(problem)),
   ];

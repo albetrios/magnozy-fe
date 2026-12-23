@@ -2,7 +2,7 @@ import { useState } from 'react';
 
 import { notifyError } from '@/shared/errors/errorHandler.ts';
 
-import { problemFix } from '../../components/ProblemsBanner/index.ts';
+import { type ProblemFix, problemFix } from '../../components/ProblemsBanner/index.ts';
 import { retryFailedMessages } from '../../shared/automation-api.ts';
 import type { HealthProblem, ProblemKind } from '../../shared/automation-contracts.ts';
 
@@ -26,8 +26,10 @@ export interface ProblemFixOptions {
 export function useProblemFix({ onReconnect, onOpen, onRetried }: ProblemFixOptions) {
   const [busyId, setBusyId] = useState<string | null>(null);
 
-  const fix = async (problem: HealthProblem) => {
-    const kind = problemFix(problem.kind);
+  const fix = async (
+    problem: HealthProblem,
+    kind: ProblemFix = problemFix(problem.kind),
+  ) => {
     if (kind === 'reconnect') {
       onReconnect();
       return;
