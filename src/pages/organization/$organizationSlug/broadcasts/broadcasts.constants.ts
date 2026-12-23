@@ -436,6 +436,7 @@ export const BROADCASTS_KEYS = {
       plan_feature_off: 'report.reasons.plan_feature_off',
       contact_deleted: 'report.reasons.contact_deleted',
       in_automation: 'report.reasons.in_automation',
+      already_received: 'report.reasons.already_received',
       unknown: 'report.reasons.unknown',
     },
     openChat: 'report.openChat',

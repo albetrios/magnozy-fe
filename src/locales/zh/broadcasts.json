@@ -418,6 +418,7 @@
       "plan_feature_off": "the plan no longer has broadcasts",
       "contact_deleted": "the contact was deleted",
       "in_automation": "in the middle of an automation",
+      "already_received": "already got this broadcast before it was edited",
       "unknown": "Instagram refused the message"
     },
     "openChat": "Open chat",
