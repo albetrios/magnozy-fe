@@ -40,12 +40,20 @@ function trayUnderModalRule(): { selector: string; body: string } {
   return { selector: match[1], body: match[2] };
 }
 
-/** The number of the layer (`--z-index-*` in `index.css`) a source names. */
+/** Every layer of the page's one order (`--z-index-*` in `index.css`), by name. */
+const layers = new Map(
+  Array.from(rules.matchAll(/--z-index-([a-z-]+):\s*(\d+);/g), ([, name, value]) => [
+    name,
+    Number(value),
+  ]),
+);
+
+/** The number of the layer a source names. */
 function zIndexOf(source: string, pattern: RegExp): number {
   const layer = pattern.exec(source)?.[1];
-  const value = new RegExp(`--z-index-${layer}:\\s*(\\d+);`).exec(rules)?.[1];
+  const value = layers.get(layer);
   if (value === undefined) throw new Error(`no layer matching ${pattern}`);
-  return Number(value);
+  return value;
 }
 
 describe('upload tray stacking under a modal', () => {
