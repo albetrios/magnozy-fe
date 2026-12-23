@@ -5,6 +5,12 @@
     "lineAnswering_other": "are answering for you.",
     "noneLive": "No automations",
     "lineNoneLive": "are live yet.",
+    "noneAnswering": "没有自动化",
+    "lineNoneAnswering": "正在回复。",
+    "paused": "{{handle}} 已暂停。",
+    "linePaused": "恢复之前，自动化不会回复。",
+    "linePausedViewer": "暂停期间，自动化不会回复。",
+    "resume": "恢复 {{handle}}",
     "runs_other": "{{formatted}} runs",
     "lineRuns": "so far.",
     "sub": "Each card shows what someone sends {{handle}} and what {{productWordmark}} sends back.",
@@ -16,6 +22,7 @@
     "status": {
       "all": "All",
       "live": "Live",
+      "notAnswering": "未在回复",
       "paused": "Paused",
       "draft": "Drafts",
       "stopped": "Stopped"
@@ -79,7 +86,10 @@
     "live": "Live",
     "paused": "Paused",
     "draft": "Draft",
-    "stopped": "Stopped"
+    "stopped": "Stopped",
+    "accountPaused": "账号已暂停",
+    "datesEnded": "日期已结束",
+    "notStarted": "未开始"
   },
   "menu": {
     "goLive": "Go live",
@@ -247,6 +257,7 @@
     "filtered": {
       "search": "No automations match",
       "live": "Nothing is live yet",
+      "notAnswering": "没有被搁置的已上线自动化",
       "paused": "Nothing is paused",
       "draft": "No drafts in progress",
       "stopped": "Nothing is stopped",

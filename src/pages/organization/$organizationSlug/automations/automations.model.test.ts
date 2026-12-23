@@ -43,11 +43,16 @@ const rows = [
   row({ id: 'd', status: 'paused', health: null }),
 ];
 
+const NOW = Date.parse('2026-12-23T12:00:00Z');
+const OPEN = { accountPaused: false, now: NOW };
+const PAUSED = { accountPaused: true, now: NOW };
+
 describe('automations model', () => {
   it('counts each display status, Stopped apart from Live', () => {
-    expect(statusCounts(rows)).toEqual({
+    expect(statusCounts(rows, OPEN)).toEqual({
       all: 4,
       live: 1,
+      notAnswering: 0,
       paused: 1,
       draft: 1,
       stopped: 1,
@@ -55,9 +60,11 @@ describe('automations model', () => {
   });
 
   it('filters by status, health and name', () => {
-    expect(filterRows(rows, { status: 'stopped' }).map((r) => r.id)).toEqual(['c']);
-    expect(filterRows(rows, { health: 'healthy' }).map((r) => r.id)).toEqual(['a']);
-    expect(filterRows(rows, { q: 'PRICE' }).map((r) => r.id)).toEqual(['b']);
+    const ids = (search: Parameters<typeof filterRows>[1]) =>
+      filterRows(rows, search, OPEN).map((r) => r.id);
+    expect(ids({ status: 'stopped' })).toEqual(['c']);
+    expect(ids({ health: 'healthy' })).toEqual(['a']);
+    expect(ids({ q: 'PRICE' })).toEqual(['b']);
   });
 
   it('names the empty state', () => {
@@ -69,7 +76,36 @@ describe('automations model', () => {
   });
 
   it('adds up the hero numbers', () => {
-    expect(heroNumbers(rows)).toEqual({ live: 2, runs: 40 });
+    // `live` is every live one; only the healthy one answers.
+    expect(heroNumbers(rows, OPEN)).toEqual({ live: 2, answering: 1, runs: 40 });
+  });
+
+  it('lists a live row outside its dates under Not answering, and never counts it (AU-L2)', () => {
+    const dated = [
+      row({ id: 'open' }),
+      row({ id: 'ended', windowEndsAt: '2026-12-23T11:59:00Z' }),
+      row({ id: 'later', windowStartsAt: '2026-12-23T12:01:00Z' }),
+    ];
+    expect(statusCounts(dated, OPEN)).toMatchObject({ live: 1, notAnswering: 2 });
+    expect(filterRows(dated, { status: 'live' }, OPEN).map((r) => r.id)).toEqual([
+      'open',
+    ]);
+    expect(filterRows(dated, { status: 'notAnswering' }, OPEN).map((r) => r.id)).toEqual([
+      'ended',
+      'later',
+    ]);
+    expect(heroNumbers(dated, OPEN)).toMatchObject({ live: 3, answering: 1 });
+  });
+
+  it('counts nothing as answering while the account is paused (AU-S1)', () => {
+    expect(heroNumbers(rows, PAUSED)).toEqual({ live: 2, answering: 0, runs: 40 });
+    expect(statusCounts(rows, PAUSED)).toMatchObject({
+      live: 0,
+      notAnswering: 1,
+      paused: 1,
+      draft: 1,
+      stopped: 1,
+    });
   });
 });
 

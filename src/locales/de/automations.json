@@ -7,6 +7,12 @@
     "lineAnswering_other": "are answering for you.",
     "noneLive": "No automations",
     "lineNoneLive": "are live yet.",
+    "noneAnswering": "Keine Automatisierung",
+    "lineNoneAnswering": "antwortet gerade.",
+    "paused": "{{handle}} ist pausiert.",
+    "linePaused": "Keine Automatisierung antwortet, bis Sie das Konto fortsetzen.",
+    "linePausedViewer": "Solange das so ist, antwortet keine Automatisierung.",
+    "resume": "{{handle}} fortsetzen",
     "runs_one": "{{formatted}} run",
     "runs_other": "{{formatted}} runs",
     "lineRuns": "so far.",
@@ -20,6 +26,7 @@
     "status": {
       "all": "All",
       "live": "Live",
+      "notAnswering": "Antwortet nicht",
       "paused": "Paused",
       "draft": "Drafts",
       "stopped": "Stopped"
@@ -85,7 +92,10 @@
     "live": "Live",
     "paused": "Paused",
     "draft": "Draft",
-    "stopped": "Stopped"
+    "stopped": "Stopped",
+    "accountPaused": "Konto pausiert",
+    "datesEnded": "Zeitraum vorbei",
+    "notStarted": "Nicht gestartet"
   },
   "menu": {
     "goLive": "Go live",
@@ -255,6 +265,7 @@
     "filtered": {
       "search": "No automations match",
       "live": "Nothing is live yet",
+      "notAnswering": "Keine Live-Automatisierung wird aufgehalten",
       "paused": "Nothing is paused",
       "draft": "No drafts in progress",
       "stopped": "Nothing is stopped",

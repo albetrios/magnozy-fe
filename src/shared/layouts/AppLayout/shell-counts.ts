@@ -1,5 +1,6 @@
 import { useMemo } from 'react';
 
+import { atHandle } from '@/shared/api/channel-accounts-contracts.ts';
 import { useAutomationTotals } from '@/shared/hooks/useAutomationTotals/index.ts';
 import { useCan } from '@/shared/hooks/useCan/index.ts';
 import { useChannelAccounts } from '@/shared/hooks/useChannelAccounts/index.ts';
@@ -9,17 +10,23 @@ import {
   toIdentityAccount,
 } from '@/shared/layouts/AppLayout/components/IdentityMenu/index.ts';
 import type { NavCount } from '@/shared/layouts/AppLayout/components/NavBadge/index.ts';
+import type { PausedNoteProps } from '@/shared/layouts/AppLayout/components/PausedNote/index.ts';
 
 /** The nav counts by section: Automations (live, lilac) and Inbox (unread, pink). */
 export type ShellNavCounts = Partial<Record<string, NavCount>>;
 
-/** Pure: the nav counts the numbers support; an unknown number draws no badge. */
+/**
+ * Pure: the nav counts the numbers support; an unknown number draws no badge, and neither does a
+ * paused account's automations — none of them answers (AU-S1).
+ */
 export function shellNavCounts(
   liveCount: number | undefined,
   unread: number | undefined,
+  { accountPaused = false }: { accountPaused?: boolean } = {},
 ): ShellNavCounts {
   const counts: ShellNavCounts = {};
-  if (liveCount !== undefined) counts.automations = { count: liveCount, kind: 'live' };
+  if (liveCount !== undefined && !accountPaused)
+    counts.automations = { count: liveCount, kind: 'live' };
   if (unread !== undefined) counts.inbox = { count: unread, kind: 'unread' };
   return counts;
 }
@@ -28,6 +35,8 @@ export function shellNavCounts(
 export interface ShellData {
   accounts: IdentityAccount[];
   currentAccountId: string | null;
+  /** The current account when it is paused in Settings, and whether this member may resume it. */
+  paused: PausedNoteProps | null;
   /** The current account's totals, once known (the live stats). */
   totals: { liveCount: number; runsStarted: number } | null;
   navCounts: ShellNavCounts;
@@ -38,7 +47,8 @@ export interface ShellData {
  * (`GET /app/social/channel-accounts`), the current account's live automations and runs
  * (`meta.totals` of `GET /app/automations`, with `automation:read`) and the workspace's unread
  * conversations (`GET /app/social/instagram/conversations/counts`, with `contact:read`). Each is
- * the cache entry the product screens read, so a change there moves the shell too.
+ * the cache entry the product screens read, so a change there moves the shell too — a pause or a
+ * resume of the current account included.
  */
 export function useShellData(): ShellData {
   const { accounts, current } = useChannelAccounts();
@@ -50,15 +60,21 @@ export function useShellData(): ShellData {
   const totals = useAutomationTotals(current?.id ?? null, {
     enabled: canReadAutomations,
   }).data;
+  const canResume = useCan({ permission: 'channel-account:manage' });
+  const accountPaused = current?.isPaused === true;
   const unread = useConversationCounts({ enabled: canReadInbox }).data?.unread;
   const identityAccounts = useMemo(() => accounts.map(toIdentityAccount), [accounts]);
   const navCounts = useMemo(
-    () => shellNavCounts(totals?.liveCount, unread),
-    [totals?.liveCount, unread],
+    () => shellNavCounts(totals?.liveCount, unread, { accountPaused }),
+    [totals?.liveCount, unread, accountPaused],
   );
   return {
     accounts: identityAccounts,
     currentAccountId: current?.id ?? null,
+    paused:
+      current && accountPaused
+        ? { accountId: current.id, handle: atHandle(current) ?? '', canResume }
+        : null,
     totals: totals ?? null,
     navCounts,
   };

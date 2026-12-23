@@ -15,6 +15,12 @@
     "lineAnswering_other": "are answering for you.",
     "noneLive": "No automations",
     "lineNoneLive": "are live yet.",
+    "noneAnswering": "لا توجد أتمتة",
+    "lineNoneAnswering": "تردّ الآن.",
+    "paused": "{{handle}} متوقف مؤقتًا.",
+    "linePaused": "لن تردّ أي أتمتة حتى تستأنفه.",
+    "linePausedViewer": "لا تردّ أي أتمتة أثناء الإيقاف المؤقت.",
+    "resume": "استئناف {{handle}}",
     "runs_zero": "{{formatted}} runs",
     "runs_one": "{{formatted}} run",
     "runs_two": "{{formatted}} runs",
@@ -36,6 +42,7 @@
     "status": {
       "all": "All",
       "live": "Live",
+      "notAnswering": "لا تردّ",
       "paused": "Paused",
       "draft": "Drafts",
       "stopped": "Stopped"
@@ -109,7 +116,10 @@
     "live": "Live",
     "paused": "Paused",
     "draft": "Draft",
-    "stopped": "Stopped"
+    "stopped": "Stopped",
+    "accountPaused": "الحساب متوقف مؤقتًا",
+    "datesEnded": "انتهت التواريخ",
+    "notStarted": "لم تبدأ بعد"
   },
   "menu": {
     "goLive": "Go live",
@@ -287,6 +297,7 @@
     "filtered": {
       "search": "No automations match",
       "live": "Nothing is live yet",
+      "notAnswering": "لا توجد أتمتة نشطة معلّقة",
       "paused": "Nothing is paused",
       "draft": "No drafts in progress",
       "stopped": "Nothing is stopped",

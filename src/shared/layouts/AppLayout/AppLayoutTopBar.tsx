@@ -10,6 +10,7 @@ import { Dock } from '@/shared/layouts/AppLayout/components/Dock/index.ts';
 import { IdentityMenu } from '@/shared/layouts/AppLayout/components/IdentityMenu/index.ts';
 import { LiveStats } from '@/shared/layouts/AppLayout/components/LiveStats/index.ts';
 import { NoticeStack } from '@/shared/layouts/AppLayout/components/NoticeStack/index.ts';
+import { PausedNote } from '@/shared/layouts/AppLayout/components/PausedNote/index.ts';
 import { TopNav } from '@/shared/layouts/AppLayout/components/TopNav/index.ts';
 import { YouMenu } from '@/shared/layouts/AppLayout/components/YouMenu/index.ts';
 import { useShellData } from '@/shared/layouts/AppLayout/shell-counts.ts';
@@ -24,7 +25,7 @@ import { useNavShortcuts } from '@/shared/layouts/AppLayout/shell-shortcuts.ts';
  *   768–899 it is a flex row; below 768 it is a full-bleed 56px frosted bar.
  *   From `md` it is a card hung from the top (max 1380, radius 0 0 20 20).
  * - Identity button (workspace and account) · nav (with the live and
- *   unread counts) · live stats · search (⌘K, D1) · bell (D2) · You (D3).
+ *   unread counts) · live stats, or that the account is paused · search (⌘K, D1) · bell (D2) · You (D3).
  *   The product numbers come from {@link useShellData} (D77). "New automation" lives in the automations rail,
  *   not here.
  * - The notice stack and the dock sit along the bottom.
@@ -67,7 +68,8 @@ export function TopBarShell({
           data-slot="header-controls"
           className="flex flex-none items-center justify-end gap-1 md:ms-auto md:gap-2.5"
         >
-          {data.totals ? (
+          {data.paused ? <PausedNote {...data.paused} /> : null}
+          {data.totals && !data.paused ? (
             <LiveStats
               liveCount={data.totals.liveCount}
               runsStarted={data.totals.runsStarted}

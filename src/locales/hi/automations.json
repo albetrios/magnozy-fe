@@ -7,6 +7,12 @@
     "lineAnswering_other": "are answering for you.",
     "noneLive": "No automations",
     "lineNoneLive": "are live yet.",
+    "noneAnswering": "कोई ऑटोमेशन",
+    "lineNoneAnswering": "अभी जवाब नहीं दे रहा है।",
+    "paused": "{{handle}} रुका हुआ है।",
+    "linePaused": "जब तक आप इसे फिर शुरू नहीं करते, कोई ऑटोमेशन जवाब नहीं देगा।",
+    "linePausedViewer": "जब तक यह रुका है, कोई ऑटोमेशन जवाब नहीं देगा।",
+    "resume": "{{handle}} फिर शुरू करें",
     "runs_one": "{{formatted}} run",
     "runs_other": "{{formatted}} runs",
     "lineRuns": "so far.",
@@ -20,6 +26,7 @@
     "status": {
       "all": "All",
       "live": "Live",
+      "notAnswering": "जवाब नहीं दे रहे",
       "paused": "Paused",
       "draft": "Drafts",
       "stopped": "Stopped"
@@ -85,7 +92,10 @@
     "live": "Live",
     "paused": "Paused",
     "draft": "Draft",
-    "stopped": "Stopped"
+    "stopped": "Stopped",
+    "accountPaused": "खाता रुका है",
+    "datesEnded": "तारीखें खत्म",
+    "notStarted": "शुरू नहीं हुआ"
   },
   "menu": {
     "goLive": "Go live",
@@ -255,6 +265,7 @@
     "filtered": {
       "search": "No automations match",
       "live": "Nothing is live yet",
+      "notAnswering": "कोई लाइव ऑटोमेशन रुका हुआ नहीं है",
       "paused": "Nothing is paused",
       "draft": "No drafts in progress",
       "stopped": "Nothing is stopped",

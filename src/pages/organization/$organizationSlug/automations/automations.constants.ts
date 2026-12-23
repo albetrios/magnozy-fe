@@ -1,3 +1,4 @@
+import type { StatusFilter } from './automations.search.ts';
 import type {
   DisplayStatus,
   ProblemKind,
@@ -16,6 +17,12 @@ export const AUTOMATIONS_KEYS = {
     lineAnswering: 'hero.lineAnswering',
     noneLive: 'hero.noneLive',
     lineNoneLive: 'hero.lineNoneLive',
+    noneAnswering: 'hero.noneAnswering',
+    lineNoneAnswering: 'hero.lineNoneAnswering',
+    paused: 'hero.paused',
+    linePaused: 'hero.linePaused',
+    linePausedViewer: 'hero.linePausedViewer',
+    resume: 'hero.resume',
     runs: 'hero.runs',
     lineRuns: 'hero.lineRuns',
     sub: 'hero.sub',
@@ -24,7 +31,7 @@ export const AUTOMATIONS_KEYS = {
   },
   rail: {
     statusMenu: 'rail.statusMenu',
-    status: (value: DisplayStatus | 'all') => `rail.status.${value}`,
+    status: (value: StatusFilter | 'all') => `rail.status.${value}`,
     showAll: 'rail.showAll',
     healthAria: 'rail.healthAria',
     healthTip: 'rail.healthTip',
@@ -166,8 +173,7 @@ export const AUTOMATIONS_KEYS = {
   empty: {
     freshTitle: 'empty.fresh.title',
     freshBody: 'empty.fresh.body',
-    filtered: (reason: 'search' | 'live' | 'paused' | 'draft' | 'stopped' | 'health') =>
-      `empty.filtered.${reason}`,
+    filtered: (reason: 'search' | StatusFilter | 'health') => `empty.filtered.${reason}`,
     filteredBody: 'empty.filtered.body',
     showAll: 'empty.filtered.showAll',
   },
@@ -207,6 +213,7 @@ export const AUTOMATIONS_KEYS = {
 /** Stable selectors for tests and E2E. */
 export const AUTOMATIONS_TEST_IDS = {
   page: 'automations-page',
+  resumeAccount: 'automations-resume-account',
   new: 'automations-new',
   search: 'automations-search',
   statusFilter: 'automations-status-filter',

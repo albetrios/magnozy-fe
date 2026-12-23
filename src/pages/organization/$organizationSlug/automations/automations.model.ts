@@ -1,9 +1,11 @@
 import type { AutomationsSearch, SortValue, StatusFilter } from './automations.search.ts';
 import type { AutomationSort } from './shared/automation-api.ts';
 import {
+  type AnsweringContext,
   type AutomationRow,
   BACKFILL_TRIGGER_TYPES,
   displayStatusOf,
+  isHeldBack,
   type TriggerType,
 } from './shared/automation-contracts.ts';
 
@@ -17,16 +19,26 @@ export const SERVER_SORT: Record<SortValue, AutomationSort> = {
 /** How many rows each status holds — the status menu's counts. */
 export type StatusCounts = Record<StatusFilter | 'all', number>;
 
+/** Pure: the status control's value a row is listed under — what its pill says, held back as one. */
+function statusFilterOf(row: AutomationRow, context: AnsweringContext): StatusFilter {
+  const status = displayStatusOf(row, context);
+  return isHeldBack(status) ? 'notAnswering' : status;
+}
+
 /** Pure: the counts per status over every row of the account. */
-export function statusCounts(rows: readonly AutomationRow[]): StatusCounts {
+export function statusCounts(
+  rows: readonly AutomationRow[],
+  context: AnsweringContext,
+): StatusCounts {
   const counts: StatusCounts = {
     all: rows.length,
     live: 0,
+    notAnswering: 0,
     paused: 0,
     draft: 0,
     stopped: 0,
   };
-  for (const row of rows) counts[displayStatusOf(row)] += 1;
+  for (const row of rows) counts[statusFilterOf(row, context)] += 1;
   return counts;
 }
 
@@ -34,10 +46,11 @@ export function statusCounts(rows: readonly AutomationRow[]): StatusCounts {
 export function filterRows(
   rows: readonly AutomationRow[],
   search: Pick<AutomationsSearch, 'status' | 'health' | 'q' | 'trigger_type'>,
+  context: AnsweringContext,
 ): AutomationRow[] {
   const query = search.q?.toLowerCase() ?? '';
   return rows.filter((row) => {
-    if (search.status && displayStatusOf(row) !== search.status) return false;
+    if (search.status && statusFilterOf(row, context) !== search.status) return false;
     if (search.health && row.health !== search.health) return false;
     if (search.trigger_type && !search.trigger_type.includes(row.triggerType))
       return false;
@@ -61,18 +74,27 @@ export function emptyReason(
   return 'health';
 }
 
-/** Pure: the hero's numbers — live automations and runs started across the account. */
-export function heroNumbers(rows: readonly AutomationRow[]): {
+/**
+ * Pure: the hero's numbers across the account — the live automations, those really answering now
+ * (the pill's own rule, {@link displayStatusOf}) and the runs started.
+ */
+export function heroNumbers(
+  rows: readonly AutomationRow[],
+  context: AnsweringContext,
+): {
   live: number;
+  answering: number;
   runs: number;
 } {
   let live = 0;
+  let answering = 0;
   let runs = 0;
   for (const row of rows) {
     if (row.status === 'live') live += 1;
+    if (displayStatusOf(row, context) === 'live') answering += 1;
     runs += row.runsStarted;
   }
-  return { live, runs };
+  return { live, answering, runs };
 }
 
 /** The live action a row offers: go live (draft), resume (paused) or pause (live). */

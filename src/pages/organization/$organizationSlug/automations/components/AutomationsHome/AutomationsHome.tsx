@@ -12,6 +12,7 @@ import { useAppQuery } from '@/shared/hooks/useAppQuery/index.ts';
 import { useCan } from '@/shared/hooks/useCan/index.ts';
 import { useMediaQuery } from '@/shared/hooks/useMediaQuery/index.ts';
 import { useMembers } from '@/shared/hooks/useMembers/index.ts';
+import { useNow } from '@/shared/hooks/useNow/index.ts';
 import { notify } from '@/shared/notify/index.ts';
 import { useOnboardingStore } from '@/shared/store/useOnboardingStore/index.ts';
 
@@ -77,7 +78,8 @@ export interface AutomationsHomeProps {
 /**
  * The list once an account is known: hero, problems strip, control rail and the rows. Status,
  * health and search filter the account's automations on the client (exact counts); the sort
- * is the server's. Every control value lives in the URL.
+ * is the server's. Every control value lives in the URL. A paused account is said in the hero
+ * and on every live row, with a way to resume it for whoever may (AU-S1).
  */
 export function AutomationsHome({ account, base, access }: AutomationsHomeProps) {
   const { t } = useTranslation(AUTOMATIONS_NS);
@@ -87,7 +89,8 @@ export function AutomationsHome({ account, base, access }: AutomationsHomeProps)
   const swipe = useMediaQuery(SWIPE_QUERY, false);
   const [problemsHidden, setProblemsHidden] = useState(false);
   const handle = atHandle(account) ?? account.handle;
-  const canReconnect = useCan({ permission: 'channel-account:manage' });
+  // Connecting, reconnecting and resuming an account are one permission.
+  const canManageAccount = useCan({ permission: 'channel-account:manage' });
 
   const list = useAppQuery({
     queryKey: automationKeys.list(account.id, SERVER_SORT[sort]),
@@ -116,9 +119,11 @@ export function AutomationsHome({ account, base, access }: AutomationsHomeProps)
 
   const rows = list.data ?? [];
   const problems = problemsQuery.data ?? [];
-  const counts = statusCounts(rows);
-  const hero = heroNumbers(rows);
-  const shown = filterRows(rows, search);
+  // Re-read every minute: an automation's dates start and end while the page is open.
+  const context = { accountPaused: account.isPaused, now: useNow().getTime() };
+  const counts = statusCounts(rows, context);
+  const hero = heroNumbers(rows, context);
+  const shown = filterRows(rows, search, context);
   const shownWindow = useShownWindow(shown.length, JSON.stringify(search));
   const previews = useMediaPreviews(
     rows.flatMap((row) => (row.postId === null ? [] : [row.postId])),
@@ -155,10 +160,14 @@ export function AutomationsHome({ account, base, access }: AutomationsHomeProps)
     <>
       <AutomationsHero
         live={hero.live}
+        answering={hero.answering}
         runs={hero.runs}
         handle={handle}
         followers={followers.data ?? null}
         loading={list.isPending}
+        paused={
+          account.isPaused ? { accountId: account.id, canResume: canManageAccount } : null
+        }
       />
       <GettingStartedSlot
         accountId={account.id}
@@ -175,7 +184,7 @@ export function AutomationsHome({ account, base, access }: AutomationsHomeProps)
           problems={problems}
           handle={account.handle}
           canFix={access.canWrite}
-          canReconnect={canReconnect}
+          canReconnect={canManageAccount}
           busyId={problemFix.busyId}
           onFix={(problem) => void problemFix.fix(problem)}
           onHide={() => {
@@ -215,6 +224,7 @@ export function AutomationsHome({ account, base, access }: AutomationsHomeProps)
             <li key={row.id}>
               <AutomationRow
                 row={row}
+                context={context}
                 media={row.postId ? (previews.get(row.postId) ?? null) : null}
                 index={index}
                 swipe={swipe}

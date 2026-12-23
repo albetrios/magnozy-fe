@@ -5,6 +5,12 @@
     "lineAnswering_other": "are answering for you.",
     "noneLive": "No automations",
     "lineNoneLive": "are live yet.",
+    "noneAnswering": "応答中の自動化は",
+    "lineNoneAnswering": "今ありません。",
+    "paused": "{{handle}} は一時停止中です。",
+    "linePaused": "再開するまで、自動化は応答しません。",
+    "linePausedViewer": "一時停止中は、自動化は応答しません。",
+    "resume": "{{handle}} を再開",
     "runs_other": "{{formatted}} runs",
     "lineRuns": "so far.",
     "sub": "Each card shows what someone sends {{handle}} and what {{productWordmark}} sends back.",
@@ -16,6 +22,7 @@
     "status": {
       "all": "All",
       "live": "Live",
+      "notAnswering": "応答していない",
       "paused": "Paused",
       "draft": "Drafts",
       "stopped": "Stopped"
@@ -79,7 +86,10 @@
     "live": "Live",
     "paused": "Paused",
     "draft": "Draft",
-    "stopped": "Stopped"
+    "stopped": "Stopped",
+    "accountPaused": "アカウント停止中",
+    "datesEnded": "期間終了",
+    "notStarted": "開始前"
   },
   "menu": {
     "goLive": "Go live",
@@ -247,6 +257,7 @@
     "filtered": {
       "search": "No automations match",
       "live": "Nothing is live yet",
+      "notAnswering": "止まっている公開中の自動化はありません",
       "paused": "Nothing is paused",
       "draft": "No drafts in progress",
       "stopped": "Nothing is stopped",

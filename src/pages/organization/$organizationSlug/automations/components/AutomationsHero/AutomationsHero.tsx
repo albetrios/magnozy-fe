@@ -1,15 +1,29 @@
+import { Link } from '@tanstack/react-router';
+import type { TFunction } from 'i18next';
 import { useTranslation } from 'react-i18next';
 
 import { cn } from '@/lib/utils.ts';
+import { settingsHash } from '@/shared/components/SettingsModal/settings-hash-grammar.ts';
+import { Button } from '@/shared/components/ui/button.tsx';
 import { Skeleton } from '@/shared/components/ui/skeleton.tsx';
 import { useLocaleFormat } from '@/shared/hooks/useLocaleFormat/index.ts';
-import { MessageCircle, Send, Target, Zap } from '@/shared/icons/index.ts';
+import { MessageCircle, Play, Send, Target, Zap } from '@/shared/icons/index.ts';
 
-import { AUTOMATIONS_KEYS as KEYS, AUTOMATIONS_NS } from '../../automations.constants.ts';
+import {
+  AUTOMATIONS_KEYS as KEYS,
+  AUTOMATIONS_NS,
+  AUTOMATIONS_TEST_IDS as IDS,
+} from '../../automations.constants.ts';
 
-/** Props for the automations hero: live count, run count, the account handle and followers. */
+/**
+ * Props for the automations hero: live and answering counts, run count, the account handle, its
+ * pause and followers.
+ */
 export interface AutomationsHeroProps {
+  /** Every live automation, held back or not. */
   live: number;
+  /** The live automations that really answer now. */
+  answering: number;
   runs: number;
   /** `@handle`, or `null` before an account is connected. */
   handle: string | null;
@@ -17,6 +31,8 @@ export interface AutomationsHeroProps {
   followers?: number | null;
   /** The list is still loading: the headline is a placeholder, never "No automations". */
   loading?: boolean;
+  /** The account is paused in Settings (AU-S1): which one, and whether this member may resume it. */
+  paused?: { accountId: string; canResume: boolean } | null;
 }
 
 /**
@@ -55,17 +71,50 @@ const FLOAT_TILES = [
 ] as const;
 
 /**
+ * Pure: the headline's first sentence, its marked words and the rest — the pause first (nothing
+ * answers, AU-S1), then how many answer now; live ones all held back are "No automations are
+ * answering right now", never "none live yet" (AU-L2).
+ */
+function answeringSentence(
+  t: TFunction,
+  {
+    live,
+    answering,
+    handle,
+    paused,
+  }: Pick<AutomationsHeroProps, 'live' | 'answering' | 'handle' | 'paused'>,
+): { mark: string; line: string } {
+  if (paused) {
+    return {
+      mark: t(KEYS.hero.paused, { handle }),
+      line: t(paused.canResume ? KEYS.hero.linePaused : KEYS.hero.linePausedViewer),
+    };
+  }
+  if (answering > 0) {
+    return {
+      mark: t(KEYS.hero.live, { count: answering }),
+      line: t(KEYS.hero.lineAnswering, { count: answering }),
+    };
+  }
+  return live > 0
+    ? { mark: t(KEYS.hero.noneAnswering), line: t(KEYS.hero.lineNoneAnswering) }
+    : { mark: t(KEYS.hero.noneLive), line: t(KEYS.hero.lineNoneLive) };
+}
+
+/**
  * The list's status sentence (automations.md › Hero): "{n} automations are answering for you.
- * {runs} runs so far." with two tilted highlight marks, a sub line, and four decorative stickers
+ * {runs} runs so far." — or that the account is paused, with a link to where it is resumed — with two tilted highlight marks, a sub line, and four decorative stickers
  * that bob in a 340×210 box on the right from `md` up (aria-hidden). The sub line names the
  * follower count when Instagram shares it, else the no-insights wording.
  */
 export function AutomationsHero({
   live,
+  answering,
   runs,
   handle,
   followers = null,
   loading = false,
+  paused = null,
 }: AutomationsHeroProps) {
   const { t } = useTranslation(AUTOMATIONS_NS);
   const { formatNumber } = useLocaleFormat();
@@ -79,6 +128,7 @@ export function AutomationsHero({
       followers: formatNumber(followers),
     });
   };
+  const sentence = answeringSentence(t, { live, answering, handle, paused });
   return (
     <header className="relative mb-2 ps-4 pt-6 md:pt-10 md:pb-1">
       <div className="md:max-w-[min(56.25rem,calc(100%-20.625rem))]">
@@ -93,12 +143,16 @@ export function AutomationsHero({
             </span>
           ) : (
             <>
-              <mark className={cn(mark, 'bg-tone-mint -rotate-[1.4deg]')}>
-                {live > 0 ? t(KEYS.hero.live, { count: live }) : t(KEYS.hero.noneLive)}
+              <mark
+                className={cn(
+                  mark,
+                  '-rotate-[1.4deg]',
+                  paused ? 'bg-tone-blush' : 'bg-tone-mint',
+                )}
+              >
+                {sentence.mark}
               </mark>{' '}
-              {live > 0
-                ? t(KEYS.hero.lineAnswering, { count: live })
-                : t(KEYS.hero.lineNoneLive)}
+              {sentence.line}
             </>
           )}
           {loading ? null : (
@@ -114,6 +168,19 @@ export function AutomationsHero({
         <p className="text-muted-foreground mt-3.5 max-w-[32.5rem] text-[0.96875rem] leading-normal">
           {subLine()}
         </p>
+        {paused?.canResume ? (
+          <Button asChild variant="outline" className="mt-4 min-h-11 font-bold">
+            <Link
+              to="."
+              hash={settingsHash('organization', 'connected-accounts', paused.accountId)}
+              search={(prev) => prev}
+              data-testid={IDS.resumeAccount}
+            >
+              <Play aria-hidden />
+              {t(KEYS.hero.resume, { handle })}
+            </Link>
+          </Button>
+        ) : null}
       </div>
       <div
         aria-hidden

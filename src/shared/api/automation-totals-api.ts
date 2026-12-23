@@ -8,11 +8,18 @@ import { apiClient } from '@/core/http/fetch-client.ts';
  * AU10): the account's live automations and all-time runs started, whatever the page's filters.
  */
 const automationTotalsMetaSchema = z.object({
-  totals: z.object({ live_count: z.number(), runs_started: z.number() }),
+  totals: z.object({
+    live_count: z.number(),
+    // The live ones whose dates hold now (magnozy-be fix-lane-thirteen-edge-cases, AU-L2);
+    // optional until that release is live everywhere — absent, every live one counts.
+    answering_count: z.number().optional(),
+    runs_started: z.number(),
+  }),
 });
 
 /** One account's automation totals, as the shell's live stats and Automations badge read them. */
 export interface AutomationTotals {
+  /** The live automations that answer now: one outside its dates is left out (AU-L2). */
   liveCount: number;
   runsStarted: number;
 }
@@ -32,5 +39,8 @@ export async function getAutomationTotals(accountId: string): Promise<Automation
     `${API_BASE_PATH}/app/automations?${query.toString()}`,
   );
   const { totals } = automationTotalsMetaSchema.parse(res.meta);
-  return { liveCount: totals.live_count, runsStarted: totals.runs_started };
+  return {
+    liveCount: totals.answering_count ?? totals.live_count,
+    runsStarted: totals.runs_started,
+  };
 }

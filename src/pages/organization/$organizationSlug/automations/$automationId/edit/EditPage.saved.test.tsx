@@ -1,8 +1,9 @@
 import { act, fireEvent, screen } from '@testing-library/react';
-import { describe, expect, it, vi } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import { renderWithProviders } from '@/tests/utils/renderWithProviders.tsx';
 
+import { getAutomation } from './edit.api.ts';
 import { detailFromWire } from './edit.mapping.ts';
 
 const navigate = vi.fn();
@@ -13,8 +14,10 @@ vi.mock('@tanstack/react-router', async (importOriginal) => ({
   useSearch: () => ({}),
   useBlocker: () => ({ status: 'idle', proceed: undefined, reset: undefined }),
 }));
+const account = vi.hoisted(() => ({ isPaused: false }));
 vi.mock('@/shared/hooks/useChannelAccounts/index.ts', () => ({
   useChannelAccounts: () => ({ current: { id: 'cha_1', handle: 'nora.studio' } }),
+  useChannelAccount: () => account,
 }));
 vi.mock('@/shared/hooks/useCan/index.ts', () => ({ useCan: () => true }));
 
@@ -60,6 +63,10 @@ vi.mock('./edit.api.ts', async (importOriginal) => ({
 const { EditPage } = await import('./EditPage.tsx');
 
 describe('EditPage on a saved automation', () => {
+  afterEach(() => {
+    account.isPaused = false;
+  });
+
   it('opens clean: closing asks nothing, even after the record is read again', async () => {
     const { queryClient } = renderWithProviders(<EditPage />);
     expect(await screen.findByTestId('builder-section-messages')).toBeInTheDocument();
@@ -69,5 +76,17 @@ describe('EditPage on a saved automation', () => {
     fireEvent.click(screen.getByTestId('builder-footer-close'));
     expect(screen.queryByText('Discard changes?')).not.toBeInTheDocument();
     expect(navigate).toHaveBeenCalled();
+  });
+
+  it('says in its pill, as the list does, why a live one does not answer (AU-L2, AU-S1)', async () => {
+    vi.mocked(getAutomation).mockResolvedValueOnce(
+      detailFromWire({ ...wire, active_ends_at: '2020-01-01T00:00:00Z' }),
+    );
+    const { unmount } = renderWithProviders(<EditPage />);
+    expect(await screen.findByText('Dates ended')).toBeInTheDocument();
+    unmount();
+    account.isPaused = true;
+    renderWithProviders(<EditPage />);
+    expect(await screen.findByText('Account paused')).toBeInTheDocument();
   });
 });

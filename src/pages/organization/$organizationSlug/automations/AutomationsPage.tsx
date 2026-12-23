@@ -69,13 +69,20 @@ function AccountGate({ base }: { base: string }) {
     const idle = () => undefined;
     return (
       <>
-        <AutomationsHero live={0} runs={0} handle={null} />
+        <AutomationsHero live={0} answering={0} runs={0} handle={null} />
         <ControlRail
           status={undefined}
           health={undefined}
           sort="newest"
           query=""
-          counts={{ all: 0, live: 0, paused: 0, draft: 0, stopped: 0 }}
+          counts={{
+            all: 0,
+            live: 0,
+            notAnswering: 0,
+            paused: 0,
+            draft: 0,
+            stopped: 0,
+          }}
           hasProblems={false}
           canCreate={canConnect}
           onStatus={idle}

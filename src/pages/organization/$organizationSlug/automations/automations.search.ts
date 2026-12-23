@@ -2,8 +2,17 @@ import { listIn, oneOf, queryOf } from '@/lib/routes/search-params.ts';
 
 import { TRIGGER_TYPES, type TriggerType } from './shared/trigger-types.ts';
 
-/** The status control's values (`?status=`); absent = All. */
-export const STATUS_FILTERS = ['live', 'paused', 'draft', 'stopped'] as const;
+/**
+ * The status control's values (`?status=`); absent = All. `notAnswering`: live, but held back by
+ * the paused account or its dates (AU-L2, AU-S1).
+ */
+export const STATUS_FILTERS = [
+  'live',
+  'notAnswering',
+  'paused',
+  'draft',
+  'stopped',
+] as const;
 /** One of the status control's values (`?status=`). */
 export type StatusFilter = (typeof STATUS_FILTERS)[number];
 

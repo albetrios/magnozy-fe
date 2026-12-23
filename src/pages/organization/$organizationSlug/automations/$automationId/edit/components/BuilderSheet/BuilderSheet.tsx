@@ -8,7 +8,9 @@ import {
   BottomSheetContent,
   BottomSheetTitle,
 } from '@/shared/components/BottomSheet/index.ts';
+import { useChannelAccount } from '@/shared/hooks/useChannelAccounts/index.ts';
 import { resetFormInPlace } from '@/shared/hooks/useEditingRecord/index.ts';
+import { useNow } from '@/shared/hooks/useNow/index.ts';
 import { useUnsavedChangesGuard } from '@/shared/hooks/useUnsavedChangesGuard/index.ts';
 
 import { displayStatusOf } from '../../../../shared/automation-contracts.ts';
@@ -18,7 +20,7 @@ import {
   BUILDER_TEST_IDS as IDS,
 } from '../../edit.constants.ts';
 import type { AutomationDetail, BuilderValues } from '../../edit.contracts.ts';
-import { hasHiddenOption } from '../../edit.mapping.ts';
+import { hasHiddenOption, savedWindowOf } from '../../edit.mapping.ts';
 import { railSteps } from '../../edit.rail.ts';
 import { blocksSave, type BuilderIssue, goLiveIssues } from '../../edit.validation.ts';
 import { useBuilderSave } from '../../hooks/useBuilderSave/index.ts';
@@ -161,8 +163,14 @@ export function BuilderSheet(props: BuilderSheetProps) {
     onCreated: (saved) => props.onSaved(saved, true),
     onDone: props.onClose,
   });
+  // The pill says what the list's does (AU-L2, AU-S1): of the saved dates, not the edited ones.
+  const accountPaused = useChannelAccount(props.channelAccountId)?.isPaused === true;
+  const now = useNow().getTime();
   const status = detail
-    ? displayStatusOf({ status: detail.status, health: detail.health })
+    ? displayStatusOf(
+        { status: detail.status, health: detail.health, ...savedWindowOf(detail.values) },
+        { accountPaused, now },
+      )
     : null;
 
   const requestClose = () => {

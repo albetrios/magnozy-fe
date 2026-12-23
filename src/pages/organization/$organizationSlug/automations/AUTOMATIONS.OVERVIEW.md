@@ -23,6 +23,14 @@ client so the counts stay exact), `GET /app/health/problems?state=open`,
 `GET /app/social/channel-accounts?channel=instagram`. Writes: go-live, pause (keep / cancel),
 delete + Undo (restore, 7s), duplicate, failed-messages retry, and "Answer missed comments".
 
+**Is it really answering** (AU-L2, AU-S1): `displayStatusOf` (`shared/automation-contracts.ts`) is the
+one rule. A live automation shows Stopped, else "Account paused" (the account's `isPaused`), else
+"Dates ended" / "Not started" (its dates against the clock, re-read every minute), else Live. The row's
+pill, the hero's count, the status counts and filter (`?status=notAnswering` holds the last three
+reasons) and the builder's pill read it. While the account is paused the hero says so and links to its
+Settings page to resume it (`channel-account:manage`; others are only told); the shell's top bar says
+it too (`PausedNote`) and its Automations badge is gone.
+
 **Followers in a row** (AU-S3): `summary.has_follow_step` tells a follow step nobody used yet (`0`,
 read "0 followers gained") from an automation without one ("—", read "no follow step").
 

@@ -14,17 +14,24 @@ const PILL: Record<DisplayStatus, string> = {
   paused: 'bg-tone-butter text-tone-butter-foreground',
   draft: 'border border-foreground/15 bg-tone-lavender/70 text-foreground',
   stopped: 'bg-tone-blush text-tone-blush-foreground',
+  accountPaused: 'bg-tone-butter text-tone-butter-foreground',
+  datesEnded: 'bg-muted text-muted-foreground',
+  notStarted: 'bg-tone-sky text-tone-sky-foreground',
 };
 
 const DOT: Record<Exclude<DisplayStatus, 'stopped'>, string> = {
   live: 'bg-success-strong motion-safe:animate-pulse',
   paused: 'bg-foreground',
   draft: 'border-[1.5px] border-foreground bg-transparent',
+  accountPaused: 'bg-foreground',
+  datesEnded: 'border-[1.5px] border-muted-foreground bg-transparent',
+  notStarted: 'border-[1.5px] border-tone-sky-foreground bg-transparent',
 };
 
 /**
  * An automation's status pill (automations.md › Row anatomy): Live (pulsing dot — 1.8s in the
- * design, the theme's pulse here), Paused, Draft (outline, hollow dot) and Stopped (octagon).
+ * design, the theme's pulse here), Paused, Draft (outline, hollow dot) and Stopped (octagon);
+ * a live one held back says why — Account paused, Dates ended or Not started (AU-L2, AU-S1).
  * The label carries the meaning; the dot is decorative (D21).
  */
 export function StatusPill({

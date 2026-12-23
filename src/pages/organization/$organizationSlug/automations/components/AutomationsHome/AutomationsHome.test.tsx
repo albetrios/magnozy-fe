@@ -4,7 +4,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import { useOnboardingStore } from '@/shared/store/useOnboardingStore/index.ts';
 import { renderWithProviders } from '@/tests/utils/renderWithProviders.tsx';
 
-import { getOnboardingChecklist } from '../../shared/automation-api.ts';
+import { getOnboardingChecklist, listAutomations } from '../../shared/automation-api.ts';
 import type { AutomationRow } from '../../shared/automation-contracts.ts';
 import { AutomationsHome } from './AutomationsHome.tsx';
 
@@ -50,6 +50,8 @@ const ACCOUNT = {
   handle: 'nora.studio',
   status: 'connected',
   connectionId: 'chc_1',
+  pictureUrl: null,
+  isPaused: false,
 } as const;
 
 afterEach(() => {
@@ -65,12 +67,45 @@ describe('AutomationsHome', () => {
           handle: 'nora.studio',
           status: 'connected',
           connectionId: 'chc_1',
+          pictureUrl: null,
+          isPaused: false,
         }}
         base="/organization/acme"
         access={{ canCreate: true, canWrite: true, canDelete: true }}
       />,
     );
     expect(await screen.findByTestId('automations-row-aut_1')).toBeInTheDocument();
+  });
+
+  it('says a paused account answers nothing, on the page and on each live row (AU-S1)', async () => {
+    renderWithProviders(
+      <AutomationsHome
+        account={{ ...ACCOUNT, isPaused: true }}
+        base="/organization/acme"
+        access={{ canCreate: true, canWrite: true, canDelete: true }}
+      />,
+    );
+    expect(await screen.findByText('Account paused')).toBeInTheDocument();
+    const heading = screen.getByRole('heading', { level: 1 });
+    expect(heading).toHaveTextContent('@nora.studio is paused.');
+    expect(heading).not.toHaveTextContent('answering for you');
+  });
+
+  it('counts no automation outside its dates as answering (AU-L2)', async () => {
+    vi.mocked(listAutomations).mockResolvedValueOnce([
+      { ...row, hasWindow: true, windowEndsAt: '2020-01-01T00:00:00Z' },
+    ]);
+    renderWithProviders(
+      <AutomationsHome
+        account={ACCOUNT}
+        base="/organization/acme"
+        access={{ canCreate: true, canWrite: true, canDelete: true }}
+      />,
+    );
+    expect(await screen.findByText('Dates ended')).toBeInTheDocument();
+    expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent(
+      'No automations are answering right now.',
+    );
   });
 
   it('offers the ways to start magnozy-be suggests', async () => {
@@ -81,6 +116,8 @@ describe('AutomationsHome', () => {
           handle: 'nora.studio',
           status: 'connected',
           connectionId: 'chc_1',
+          pictureUrl: null,
+          isPaused: false,
         }}
         base="/organization/acme"
         access={{ canCreate: true, canWrite: true, canDelete: true }}

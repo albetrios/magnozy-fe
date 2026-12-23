@@ -5,6 +5,12 @@
     "lineAnswering_other": "are answering for you.",
     "noneLive": "No automations",
     "lineNoneLive": "are live yet.",
+    "noneAnswering": "응답 중인 자동화가",
+    "lineNoneAnswering": "지금 없습니다.",
+    "paused": "{{handle}} 계정이 일시중지되었습니다.",
+    "linePaused": "다시 시작할 때까지 자동화가 응답하지 않습니다.",
+    "linePausedViewer": "일시중지된 동안에는 자동화가 응답하지 않습니다.",
+    "resume": "{{handle}} 다시 시작",
     "runs_other": "{{formatted}} runs",
     "lineRuns": "so far.",
     "sub": "Each card shows what someone sends {{handle}} and what {{productWordmark}} sends back.",
@@ -16,6 +22,7 @@
     "status": {
       "all": "All",
       "live": "Live",
+      "notAnswering": "응답 안 함",
       "paused": "Paused",
       "draft": "Drafts",
       "stopped": "Stopped"
@@ -79,7 +86,10 @@
     "live": "Live",
     "paused": "Paused",
     "draft": "Draft",
-    "stopped": "Stopped"
+    "stopped": "Stopped",
+    "accountPaused": "계정 일시중지",
+    "datesEnded": "기간 종료",
+    "notStarted": "시작 전"
   },
   "menu": {
     "goLive": "Go live",
@@ -247,6 +257,7 @@
     "filtered": {
       "search": "No automations match",
       "live": "Nothing is live yet",
+      "notAnswering": "멈춰 있는 라이브 자동화가 없습니다",
       "paused": "Nothing is paused",
       "draft": "No drafts in progress",
       "stopped": "Nothing is stopped",
