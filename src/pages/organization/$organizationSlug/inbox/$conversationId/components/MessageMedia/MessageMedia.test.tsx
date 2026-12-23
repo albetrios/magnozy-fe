@@ -3,6 +3,7 @@ import userEvent from '@testing-library/user-event';
 import { useRef } from 'react';
 import { describe, expect, it, vi } from 'vitest';
 
+import type * as MediaQuery from '@/shared/hooks/useMediaQuery/index.ts';
 import { renderWithProviders } from '@/tests/utils/renderWithProviders.tsx';
 
 import type * as MediaUtil from './message-media.util.ts';
@@ -17,6 +18,11 @@ vi.mock('./message-media.util.ts', async (importOriginal) => {
 const canHover = vi.hoisted(() => ({ value: false }));
 vi.mock('@/shared/hooks/useCanHover/index.ts', () => ({
   useCanHover: () => canHover.value,
+}));
+// From 768px: on a phone every tile opens a sheet (`PhoneMediaView.test.tsx`).
+vi.mock('@/shared/hooks/useMediaQuery/index.ts', async (importOriginal) => ({
+  ...(await importOriginal<typeof MediaQuery>()),
+  useMediaQuery: () => true,
 }));
 
 describe('isVideoMedia', () => {

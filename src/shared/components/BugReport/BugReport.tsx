@@ -386,7 +386,7 @@ export function BugReport() {
       <div
         data-slot="feedback-trigger"
         data-open={open || undefined}
-        className="fixed z-40 max-md:not-data-open:invisible"
+        className="z-shell fixed max-md:not-data-open:invisible"
       >
         {/* Icon only (D18): the name is the button's aria-label, and the tooltip on hover. */}
         <TooltipProvider>

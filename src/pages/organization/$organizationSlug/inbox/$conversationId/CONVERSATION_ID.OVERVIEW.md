@@ -35,6 +35,21 @@ invisible characters counts as empty — or one still holding exactly
 what it last put back; while the member types something else they wait, and come back the
 moment the box is empty again (lane 12, #3).
 
+## On a phone
+
+Below 768px the chat is a layer over the whole shell (`z-thread`), and everything that opens from
+it is on the layer above (`z-overlay`; `docs/reference/design.md` › Layer order). There a tap on any
+photo, video, GIF, shared post, reel, story or grid tile opens its larger view in a sheet
+(`components/MessageMedia/PhoneMediaView.tsx`, Round 3 bug 5), a video with its controls. From
+768px nothing changed: the preview on hover, the popover on a tapped grid tile.
+
+The sheet is an entry of its own in the tab's history, on the same address
+(`components/MessageMedia/useViewInHistory.ts`), so Back closes it and stays in the chat — also in a
+chat opened from a link, where Back would leave the app and a navigation blocker is never asked.
+×, Escape and a tap outside step back off that entry, so the next Back goes to the list. The log
+keeps its scroll place. `tests/e2e/inbox-phone-layers.e2e.test.ts` holds all of it in a real browser,
+on a chat answered in the browser (`tests/utils/e2e-inbox.ts`).
+
 ## Test ids
 
 `inbox-thread`, `inbox-back`, `inbox-view-audience`, `inbox-take`, `inbox-release`,

@@ -191,6 +191,7 @@ export const INBOX_TEST_IDS = {
   react: 'inbox-message-react',
   reaction: 'inbox-message-reaction',
   mediaGrid: 'inbox-message-media-grid',
+  mediaPreview: 'inbox-media-preview',
   threadAccount: 'inbox-thread-account',
   reactionTheirs: 'inbox-message-reaction-theirs',
   reactionOurs: 'inbox-message-reaction-ours',

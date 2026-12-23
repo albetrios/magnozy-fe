@@ -7,5 +7,5 @@
   box-shadow: 0 0 0 8px
     color-mix(in oklch, var(--color-tone-lavender-dot) 45%, transparent);
   position: relative;
-  z-index: 96;
+  z-index: var(--z-index-coach-target);
 }

@@ -19,6 +19,7 @@ import {
   PopoverTrigger,
 } from '@/shared/components/ui/popover.tsx';
 import { useCanHover } from '@/shared/hooks/useCanHover/index.ts';
+import { MEDIA_QUERIES, useMediaQuery } from '@/shared/hooks/useMediaQuery/index.ts';
 import { ImageIcon, Play } from '@/shared/icons/index.ts';
 
 import { INBOX_KEYS, INBOX_NS } from '../../../inbox.constants.ts';
@@ -28,6 +29,8 @@ import {
   type PreviewPlacement,
   previewPlacementBeside,
 } from './message-media.util.ts';
+import { PhoneMediaView } from './PhoneMediaView.tsx';
+import { useViewInHistory } from './useViewInHistory.ts';
 
 /**
  * How a piece of media sits in the chat — the shape Instagram gives it in a DM; `tile` is one
@@ -182,7 +185,9 @@ function MediaPreview({
  * with the whole caption under it. Inline, a video shows its first frame and a play mark, and plays
  * while hovered. On a touch screen a tap plays or pauses it in place — and a grid tile, too small
  * to see well, opens the same larger view in a popover instead (lane 12 #5: outside tap or Escape
- * closes it, focus goes back to the tile). A link Meta no longer serves (they expire) shows a
+ * closes it, focus goes back to the tile). On a phone the chat is the whole screen, so a tap on any
+ * of them opens the larger view in a sheet over it (`PhoneMediaView`, Round 3 bug 5), a video with
+ * its controls; ×, Escape, a tap outside and Back close it. A link Meta no longer serves (they expire) shows a
  * plain tile; a story link that turns out to be a video is played as one.
  */
 export function MessageMedia({
@@ -214,10 +219,18 @@ export function MessageMedia({
   const [asVideo, setAsVideo] = useState(() => isVideoMedia({ type, url }));
   const [failed, setFailed] = useState(false);
   const [playing, setPlaying] = useState(false);
+  const isPhone = !useMediaQuery(MEDIA_QUERIES.desktop);
+  const phoneView = useViewInHistory();
+  // Turned on its side with the view open, a phone can pass for a tablet: the view stays.
+  const opensSheet = isPhone || phoneView.isOpen;
   const tall = shape === 'story' || (shape === 'post' && asVideo);
 
   if (!url || failed) return <MediaUnavailable shape={shape} />;
 
+  const fail = () => {
+    setFailed(true);
+    phoneView.setOpen(false);
+  };
   const media = (variant: 'thumb' | 'preview') =>
     asVideo ? (
       <video
@@ -226,8 +239,9 @@ export function MessageMedia({
         loop
         playsInline
         preload="metadata"
+        controls={variant === 'preview' && opensSheet}
         autoPlay={variant === 'preview' || playing}
-        onError={() => setFailed(true)}
+        onError={fail}
         ref={(element) => {
           if (!element || variant === 'preview') return;
           // `play()` may refuse (autoplay rules) or, in older engines, return nothing.
@@ -246,14 +260,14 @@ export function MessageMedia({
         loading="lazy"
         referrerPolicy="no-referrer"
         // A story link can be a video under an image-looking address: try it as one.
-        onError={() => (asVideo ? setFailed(true) : setAsVideo(true))}
+        onError={() => (asVideo ? fail() : setAsVideo(true))}
         className="size-full object-cover"
       />
     );
 
   // On touch a grid tile opens its larger view on a tap, instead of playing in place.
   const opensOnTap = !canHover && shape === 'tile';
-  const canPlayInPlace = asVideo && !opensOnTap;
+  const canPlayInPlace = asVideo && !opensOnTap && !opensSheet;
   const thumb = (
     <MediaThumb
       ref={thumbElement}
@@ -262,7 +276,11 @@ export function MessageMedia({
       tall={tall}
       playMark={asVideo && !playing}
       pressed={canPlayInPlace ? playing : undefined}
-      onTap={() => canPlayInPlace && setPlaying((now) => !now)}
+      onTap={() => {
+        if (opensSheet) phoneView.setOpen(true);
+        else if (canPlayInPlace) setPlaying((now) => !now);
+      }}
+      {...(opensSheet ? { 'aria-haspopup': 'dialog' } : {})}
       onHover={(hovered) => canHover && asVideo && setPlaying(hovered)}
     >
       {media('thumb')}
@@ -271,6 +289,22 @@ export function MessageMedia({
 
   const preview = <MediaPreview media={media('preview')} tall={tall} caption={caption} />;
 
+  if (opensSheet) {
+    return (
+      <>
+        {thumb}
+        {phoneView.isOpen ? (
+          <PhoneMediaView
+            name={name}
+            thumbElement={thumbElement}
+            onOpenChange={phoneView.setOpen}
+          >
+            {preview}
+          </PhoneMediaView>
+        ) : null}
+      </>
+    );
+  }
   if (opensOnTap) {
     return (
       <Popover open={isPreviewOpen} onOpenChange={setIsPreviewOpen}>

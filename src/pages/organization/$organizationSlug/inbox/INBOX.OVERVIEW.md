@@ -6,7 +6,9 @@ inside Instagram's 24-hour window (launch iteration row L31, the drop's inbox sp
 
 A **layout** island: the tools bar and the conversation list stay mounted; the
 open conversation is the child route `$conversationId/` in the right pane. Below
-768px it is one pane — the list, then the conversation as a full-screen layer.
+768px it is one pane — the list, then the conversation as a full-screen layer
+(`z-thread`: over the shell, under whatever opens from it — `docs/reference/design.md` ›
+Layer order).
 
 URL state (`inbox.search.ts`): `filter` (`all` · `unassigned` · `mine` · `unread`)
 and `q` (sent to magnozy-be from 2 characters, leading `@` signs and spaces not
