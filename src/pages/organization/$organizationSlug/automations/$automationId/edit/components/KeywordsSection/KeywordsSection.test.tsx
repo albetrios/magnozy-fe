@@ -140,7 +140,27 @@ describe('KeywordsSection', () => {
     const input = await openWords();
     fireEvent.change(input, { target: { value: '価格' } });
     fireEvent.keyDown(input, { key: 'Enter', isComposing: true });
-    // Safari ends the composition first, then sends the same press as a plain Enter.
+    expect(chips()).toEqual([]);
+    expect(input).toHaveValue('価格');
+    fireEvent.compositionEnd(input);
+    fireEvent.keyUp(input, { key: 'Enter' });
+    fireEvent.keyDown(input, { key: 'Enter' });
+    expect(chips()).toEqual(['価格']);
+  });
+
+  it('adds the word on a plain Enter right after the composition, as Chrome sends it for Korean (#18)', async () => {
+    const input = await openWords();
+    fireEvent.change(input, { target: { value: '가격' } });
+    fireEvent.keyDown(input, { key: 'Enter', isComposing: true });
+    fireEvent.compositionEnd(input);
+    fireEvent.keyDown(input, { key: 'Enter' });
+    expect(chips()).toEqual(['가격']);
+  });
+
+  it('leaves the Enter that Safari sends after it ended the composition (#18)', async () => {
+    vi.stubGlobal('GestureEvent', class {});
+    const input = await openWords();
+    fireEvent.change(input, { target: { value: '価格' } });
     fireEvent.compositionEnd(input);
     fireEvent.keyDown(input, { key: 'Enter' });
     expect(chips()).toEqual([]);
@@ -148,19 +168,11 @@ describe('KeywordsSection', () => {
     fireEvent.keyUp(input, { key: 'Enter' });
     fireEvent.keyDown(input, { key: 'Enter' });
     expect(chips()).toEqual(['価格']);
-  });
-
-  it('adds the word on the next Enter where the keyup follows the composition (#18)', async () => {
-    const input = await openWords();
-    fireEvent.change(input, { target: { value: '価格' } });
-    fireEvent.keyDown(input, { key: 'Enter', isComposing: true });
-    fireEvent.compositionEnd(input);
-    fireEvent.keyUp(input, { key: 'Enter' });
-    fireEvent.keyDown(input, { key: 'Enter' });
-    expect(chips()).toEqual(['価格']);
+    vi.unstubAllGlobals();
   });
 
   it('adds the word on Enter after a click ended the composition a while ago (#18)', async () => {
+    vi.stubGlobal('GestureEvent', class {});
     const input = await openWords();
     fireEvent.change(input, { target: { value: '価格' } });
     const end = createEvent.compositionEnd(input);
@@ -168,5 +180,6 @@ describe('KeywordsSection', () => {
     fireEvent(input, end);
     fireEvent.keyDown(input, { key: 'Enter' });
     expect(chips()).toEqual(['価格']);
+    vi.unstubAllGlobals();
   });
 });

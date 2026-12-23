@@ -16,6 +16,13 @@ import { addChip, addWords } from './chip-input.model.ts';
 const SAME_PRESS_MILLISECONDS = 500;
 
 /**
+ * Whether this is Safari's engine, every iPhone browser included: only it has `GestureEvent`.
+ * Elsewhere `isComposing` tells, and a plain Enter right after a composition is a real one
+ * (Chrome with Korean, Android keyboards).
+ */
+const isWebKit = () => 'GestureEvent' in globalThis;
+
+/**
  * Props for the builder's chip input (keywords, tags): the chips, change handler, labels
  * and limits.
  */
@@ -156,7 +163,7 @@ export function ChipInput(props: ChipInputProps) {
         onChange={(event) => setDraft(event.target.value)}
         onKeyDown={onKeyDown}
         onCompositionEnd={(event) => {
-          compositionEndedAt.current = event.timeStamp;
+          if (isWebKit()) compositionEndedAt.current = event.timeStamp;
         }}
         onKeyUp={() => {
           compositionEndedAt.current = null;
