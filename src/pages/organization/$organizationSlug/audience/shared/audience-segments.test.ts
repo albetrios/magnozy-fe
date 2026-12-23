@@ -93,7 +93,7 @@ describe('listAudienceSegments', () => {
     });
     const [segment] = await listAudienceSegments('cha_1');
     expect(segment?.rules.map((rule) => rule.kind)).toEqual([
-      'engMessage',
+      'engAny',
       'engComment',
       'engForm',
       'prop-cprop_1',
@@ -101,6 +101,25 @@ describe('listAudienceSegments', () => {
     expect(segment?.rules[0]).toMatchObject({ days: 14, custom: true });
     // The old has-email-or-has-phone group: "Gave email or phone" over every stored run.
     expect(segment?.rules[2]).toMatchObject({ kind: 'engForm', days: 365, custom: true });
+  });
+
+  it('reads "Any engagement" and "Sent a message" back as themselves (Round 5 bug 10)', async () => {
+    answer({
+      '/app/segments': [
+        segmentRow('seg_any', [{ field: 'active', last_message_within_days: 7 }]),
+        segmentRow('seg_message', [
+          { field: 'active', last_direct_message_within_days: 7 },
+        ]),
+        segmentRow('seg_first', [{ field: 'active', first_seen_within_days: 7 }]),
+      ],
+    });
+    const segments = await listAudienceSegments('cha_1');
+    expect(segments.map((segment) => segment.rules[0]?.kind)).toEqual([
+      'engAny',
+      'engMessage',
+      'firstSeen',
+    ]);
+    expect(sameRules(segments[0]?.rules ?? [], segments[1]?.rules ?? [])).toBe(false);
   });
 
   it('reads username and any-automation conditions', async () => {

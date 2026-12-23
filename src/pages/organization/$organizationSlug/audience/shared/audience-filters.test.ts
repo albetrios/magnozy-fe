@@ -150,4 +150,17 @@ describe('audience filters', () => {
     expect(rules).toEqual([{ kind: 'email', value: 'none' }]);
     expect(upsertRule(rules, newRule('phone'))).toHaveLength(2);
   });
+
+  it('asks for the last direct message apart from any engagement (Round 5 bug 10)', () => {
+    const itemsOf = (kind: 'engAny' | 'engMessage') =>
+      (
+        JSON.parse(
+          contactFilterQuery({ q: '', tag: '' }, [newRule(kind)]).conditions ?? '{}',
+        ) as { items: unknown[] }
+      ).items;
+    expect(itemsOf('engMessage')).toEqual([
+      { field: 'active', last_direct_message_within_days: 7 },
+    ]);
+    expect(itemsOf('engAny')).toEqual([{ field: 'active', last_message_within_days: 7 }]);
+  });
 });

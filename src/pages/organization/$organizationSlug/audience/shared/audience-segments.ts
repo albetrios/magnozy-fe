@@ -96,7 +96,7 @@ const isRecord = (value: unknown): value is Record<string, unknown> =>
 
 /** An engagement rule of `kind` over `days`, at the editor's defaults otherwise. */
 function engagementRule(
-  kind: 'engMessage' | 'engComment' | 'engClick' | 'engForm' | 'engAuto',
+  kind: 'engAny' | 'engMessage' | 'engComment' | 'engClick' | 'engForm' | 'engAuto',
   days: number,
   extra: { automationId?: string; automationName?: string; post?: string } = {},
 ): AudienceRule {
@@ -213,17 +213,27 @@ function followersRule(condition: Record<string, unknown>): AudienceRule | null 
   return null;
 }
 
-/** An `active` condition with one window as a rule. */
+/**
+ * An `active` condition with one window as a rule. `last_message_within_days` is any event,
+ * a comment too, so it reads as "Any engagement" — also in a segment saved as "Sent a message"
+ * before the two had windows of their own (Round 5 bug 10): it says whom the segment holds.
+ */
 function activeRule(condition: Record<string, unknown>): AudienceRule | null {
-  if (condition.last_message_within_hours !== undefined) return null;
-  const firstSeen = daysOf(condition.first_seen_within_days);
-  if (firstSeen !== null && condition.last_message_within_days === undefined) {
-    return { kind: 'firstSeen', days: firstSeen };
+  const windows = Object.keys(condition).filter((key) => key !== 'field');
+  const [window] = windows;
+  if (window === undefined || windows.length > 1) return null;
+  const days = daysOf(condition[window]);
+  if (days === null) return null;
+  switch (window) {
+    case 'first_seen_within_days':
+      return { kind: 'firstSeen', days };
+    case 'last_message_within_days':
+      return engagementRule('engAny', days);
+    case 'last_direct_message_within_days':
+      return engagementRule('engMessage', days);
+    default:
+      return null;
   }
-  const lastMessage = daysOf(condition.last_message_within_days);
-  return lastMessage !== null && condition.first_seen_within_days === undefined
-    ? engagementRule('engMessage', lastMessage)
-    : null;
 }
 
 /** A `clicked_link` condition (clicked, any or one automation) as a rule. */

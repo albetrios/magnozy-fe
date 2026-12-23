@@ -219,8 +219,10 @@ function engagementCondition(
     case 'firstSeen':
       return { field: 'active', first_seen_within_days: days };
     case 'engAny':
-    case 'engMessage':
       return { field: 'active', last_message_within_days: days };
+    case 'engMessage':
+      // Her last DM, story reply or button tap — a comment is not a message (Round 5 bug 10).
+      return { field: 'active', last_direct_message_within_days: days };
     case 'engComment':
       return {
         field: 'commented',
