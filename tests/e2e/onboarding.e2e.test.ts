@@ -89,4 +89,46 @@ test.describe('Onboarding', () => {
     await completeOnboardingWizard(page);
     await expect(page.getByTestId('automations-page')).toBeVisible({ timeout: 15000 });
   });
+
+  test('the first connect is asked for the new workspace, which keeps the name chosen after it', async ({
+    page,
+  }) => {
+    // magnozy-be answers for real (403 when the workspace is not switched on yet, #27); the browser
+    // then stays here instead of leaving for Meta's login.
+    let answered: number | undefined;
+    await page.route('**/channel-connections/meta/start', async (route) => {
+      answered = (await route.fetch()).status();
+      await route.fulfill({
+        status: 503,
+        json: { error: { detail: 'Held by the test' } },
+      });
+    });
+    await loginViaEmailCodeUI(page);
+    await expect(page.getByTestId('onboarding-page')).toBeVisible({ timeout: 15000 });
+    await clickTestId(page, 'onboarding-connect-cta');
+    await expect.poll(() => answered, { timeout: 15000 }).toBeDefined();
+    expect(answered).not.toBe(403);
+
+    // The team exists by now under its first name: the one chosen here is saved (#30).
+    await page.goto('/onboarding');
+    await clickTestId(page, 'onboarding-skip');
+    const workspaceName = `Riya Bakery ${Date.now().toString(36)}`;
+    await clickTestId(page, 'onboarding-workspace-rename');
+    await fillTestId(page, 'onboarding-workspace-input', workspaceName);
+    await clickTestId(page, 'onboarding-workspace-save');
+    const renamed = page.waitForResponse(
+      (response) =>
+        response.request().method() === 'PATCH' &&
+        response.url().endsWith('/tenancy/organization'),
+    );
+    await clickTestId(page, 'onboarding-continue');
+    expect((await renamed).ok()).toBe(true);
+    await expect(byTestId(page, 'onboarding-goal-sell')).toBeVisible({ timeout: 15000 });
+    await page.getByTestId('onboarding-goal-sell').click();
+    await clickTestId(page, 'onboarding-continue');
+    await clickTestId(page, 'onboarding-skip-final');
+    await expect(byTestId(page, 'identity-button')).toContainText(workspaceName, {
+      timeout: 20000,
+    });
+  });
 });
