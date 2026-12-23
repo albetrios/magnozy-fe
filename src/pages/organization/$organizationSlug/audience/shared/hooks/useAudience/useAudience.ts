@@ -1,6 +1,7 @@
 import { type QueryClient, useQueryClient } from '@tanstack/react-query';
 
 import i18n from '@/lib/i18n/i18n.ts';
+import { isRecordChanged } from '@/shared/errors/HttpError.ts';
 import { useAppMutation } from '@/shared/hooks/useAppMutation/index.ts';
 import { useAppQuery } from '@/shared/hooks/useAppQuery/index.ts';
 import { pollFirstPages, useCursorList } from '@/shared/hooks/useCursorList/index.ts';
@@ -12,6 +13,7 @@ import * as api from '../../audience-api.ts';
 import {
   BULK_DELETE_GRACE_MS,
   type Contact,
+  type ContactDetail,
   type ContactProperty,
   type ContactTag,
   type PropertyType,
@@ -458,6 +460,56 @@ export function useUpdateContact(contactId: string, accountId: string | null) {
         audienceQueryKeys.contact(organizationId, contactId),
         contact,
       );
+    },
+  });
+}
+
+/** A note to store in place of `base`, the note the text was built on (`null` for none). */
+export interface NoteSave {
+  note: string | null;
+  base: string | null;
+}
+
+/** `changed`: the stored note is no longer `base`, so nothing was written. */
+export type NoteSaveOutcome = 'saved' | 'changed';
+
+/** How often one note save is sent again when only something else of the contact moved. */
+const NOTE_SAVE_ATTEMPTS = 3;
+
+const sameNote = (left: string | null, right: string | null): boolean =>
+  (left ?? '').trim() === (right ?? '').trim();
+
+/**
+ * Save a contact's private note without ever writing over someone else's (Round 5 bug 8):
+ * each send names the contact's version. The version also moves for a tag, a property or
+ * a new message, so a refused save reads the contact again — the same note goes once more
+ * on the new version, another note answers `changed`.
+ */
+export function useSaveNote(contactId: string) {
+  const organizationId = useOrganizationId();
+  const queryClient = useQueryClient();
+  const contactKey = audienceQueryKeys.contact(organizationId, contactId);
+  return useAppMutation({
+    mutationFn: async ({ note, base }: NoteSave): Promise<NoteSaveOutcome> => {
+      const store = (contact: ContactDetail) => {
+        queryClient.setQueryData(contactKey, contact);
+        return contact;
+      };
+      let contact =
+        queryClient.getQueryData<ContactDetail>(contactKey) ??
+        store(await api.getContact(contactId));
+      for (let attempt = 1; ; attempt += 1) {
+        if (sameNote(contact.note, note)) return 'saved';
+        if (!sameNote(contact.note, base)) return 'changed';
+        try {
+          const patch = { note, expected_updated_at: contact.updated_at };
+          store(await api.updateContact(contactId, patch));
+          return 'saved';
+        } catch (error) {
+          if (!isRecordChanged(error) || attempt === NOTE_SAVE_ATTEMPTS) throw error;
+          contact = store(await api.getContact(contactId));
+        }
+      }
     },
   });
 }

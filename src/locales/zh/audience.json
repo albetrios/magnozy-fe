@@ -334,7 +334,10 @@
       "title": "Private note",
       "placeholder": "Only your team sees this",
       "saving": "Saving…",
-      "saved": "Saved"
+      "saved": "Saved",
+      "changed": "This note was changed in another tab. Your text is not saved. Copy it, then reload the page to see the newer note.",
+      "changedClosed": "This note was changed in another tab, so your text was not saved.",
+      "copy": "Copy my text"
     },
     "paused": {
       "label": "Pause automations for this contact",

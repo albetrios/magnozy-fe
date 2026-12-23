@@ -378,6 +378,9 @@ export const AUDIENCE_KEYS = {
       placeholder: 'contact.note.placeholder',
       saving: 'contact.note.saving',
       saved: 'contact.note.saved',
+      changed: 'contact.note.changed',
+      changedClosed: 'contact.note.changedClosed',
+      copy: 'contact.note.copy',
     },
     paused: {
       label: 'contact.paused.label',

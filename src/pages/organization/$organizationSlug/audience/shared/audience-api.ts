@@ -84,6 +84,8 @@ export interface ContactPatch {
   remove_tags?: string[];
   is_automations_paused?: boolean;
   properties?: Record<string, string | number | boolean | null>;
+  /** The version the change builds on — `409 record_changed` when the contact moved since. */
+  expected_updated_at?: string;
 }
 
 /** Change one contact. */
