@@ -30,6 +30,21 @@ async function storedStatus(name: string, accountId: string): Promise<string | n
   }
 }
 
+/** Stops an automation as magnozy-be does after five texts Instagram refused in a row. */
+async function stopForRefusedText(name: string): Promise<void> {
+  const client = new pg.Client({ connectionString: requireDatabaseUrl() });
+  await client.connect();
+  try {
+    await client.query(
+      `UPDATE app.automations SET stopped_reason = 'bad_text', stopped_at = now()
+        WHERE name = $1 AND deleted_at IS NULL`,
+      [name],
+    );
+  } finally {
+    await client.end().catch(() => undefined);
+  }
+}
+
 /** A new owner's workspace with a connected Instagram account, standing on its Automations. */
 async function openWorkspaceWithAccount(page: Page) {
   const { slug } = await openNewOrganization(page);
@@ -145,5 +160,50 @@ test.describe('Automations', () => {
     await expect(page.getByTestId('builder-name')).toHaveValue(name);
     // A live automation offers Pause, not Go live.
     await expect(byTestId(page, 'builder-pause')).toBeVisible();
+  });
+
+  test('a stopped automation says so and why, and the search keeps its spaces', async ({
+    page,
+  }) => {
+    const { slug, account } = await openWorkspaceWithAccount(page);
+    await clickTestId(page, 'automations-new');
+    await clickTestId(page, 'new-automation-row-comment');
+    const name = `E2E board numbers ${Date.now().toString(36)}`;
+    await page.getByTestId('builder-name').fill(name);
+    await page.getByTestId('builder-keywords').fill('numbers');
+    await page.getByTestId('builder-keywords').press('Enter');
+    await addStarterLink(page);
+    await clickTestId(page, 'builder-golive');
+    await clickTestId(page, 'builder-golive-confirm');
+    await expect.poll(() => storedStatus(name, account.id)).toBe('live');
+    await stopForRefusedText(name);
+    await gotoApp(page, `/organization/${slug}/automations`);
+
+    // Stopped everywhere: the row, the top line, the problems strip (#25, #32).
+    const list = page.getByTestId('automations-list');
+    await expect(list.getByText('Stopped', { exact: true })).toBeVisible({
+      timeout: 15000,
+    });
+    await expect(list).toContainText('Instagram refused its text');
+    await expect(page.getByRole('heading', { level: 1 })).toContainText('1 is stopped.');
+    await expect(page.getByRole('button', { name: 'Retry failed' })).toHaveCount(0);
+
+    // Typed key by key, a two-word name keeps its space and is found (#26).
+    const search = page.getByTestId('automations-search');
+    await search.pressSequentially('board numbers');
+    await expect(search).toHaveValue('board numbers');
+    await expect(
+      list.getByRole('button', { name: `Edit automation: ${name}` }),
+    ).toBeVisible();
+
+    // "Edit message" opens the builder, which says the same.
+    await page
+      .getByTestId('automations-banner-problems')
+      .getByRole('button', { name: 'Edit message' })
+      .click();
+    await expect(page.getByTestId('builder-problems')).toContainText(
+      'Instagram refused its text',
+      { timeout: 15000 },
+    );
   });
 });

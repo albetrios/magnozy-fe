@@ -16,6 +16,10 @@ import { useMediaQuery } from '@/shared/hooks/useMediaQuery/index.ts';
 import { useMembers } from '@/shared/hooks/useMembers/index.ts';
 import { useNow } from '@/shared/hooks/useNow/index.ts';
 import { notify } from '@/shared/notify/index.ts';
+import {
+  useGettingStartedHidden,
+  useGettingStartedStore,
+} from '@/shared/store/useGettingStartedStore/index.ts';
 import { useOnboardingStore } from '@/shared/store/useOnboardingStore/index.ts';
 
 import {
@@ -46,6 +50,7 @@ import {
   listAutomationSuggestions,
   listHealthProblems,
 } from '../../shared/automation-api.ts';
+import { withTextRefusals } from '../../shared/automation-contracts.ts';
 import { automationHrefs } from '../../shared/automation-hrefs.ts';
 import { useMediaPreviews } from '../../shared/hooks/usePickableMedia/index.ts';
 import { AutomationRow } from '../AutomationRow/index.ts';
@@ -137,7 +142,7 @@ export function AutomationsHome({ account, base, access }: AutomationsHomeProps)
   });
 
   const rows = list.data ?? [];
-  const problems = problemsQuery.data ?? [];
+  const problems = withTextRefusals(problemsQuery.data ?? [], rows);
   // Re-read every minute: an automation's dates start and end while the page is open.
   const context = { accountPaused: account.isPaused, now: useNow().getTime() };
   const counts = statusCounts(rows, context);
@@ -148,7 +153,7 @@ export function AutomationsHome({ account, base, access }: AutomationsHomeProps)
     rows.flatMap((row) => (row.postId === null ? [] : [row.postId])),
   );
   const empty = emptyReason(rows.length, shown.length, search, counts.notAnswering);
-  useTotalsInStep(account.id, list.isSuccess ? hero.answering : null);
+  useTotalsInStep(account.id, list.isSuccess ? hero.live : null);
 
   const go = (href: string) => {
     rowActions.dropGoLiveRead();
@@ -167,7 +172,7 @@ export function AutomationsHome({ account, base, access }: AutomationsHomeProps)
 
   const rowActions = useRowActions({
     ...access,
-    isFirstLive: hero.live === 0 && counts.paused === 0,
+    isFirstLive: hero.live + hero.stopped + hero.heldBack + counts.paused === 0,
     openRow,
   });
   const problemFix = useProblemFix({
@@ -180,7 +185,8 @@ export function AutomationsHome({ account, base, access }: AutomationsHomeProps)
     <>
       <AutomationsHero
         live={hero.live}
-        answering={hero.answering}
+        stopped={hero.stopped}
+        heldBack={hero.heldBack}
         runs={hero.runs}
         handle={handle}
         followers={followers.data ?? null}
@@ -191,7 +197,7 @@ export function AutomationsHome({ account, base, access }: AutomationsHomeProps)
       />
       <GettingStartedSlot
         accountId={account.id}
-        live={hero.live > 0}
+        live={hero.live + hero.stopped + hero.heldBack > 0}
         onStep={(step) => {
           if (step === 'connect') go(automationHrefs.connect(base));
           else if (step === 'live') openNew();
@@ -287,21 +293,9 @@ export function AutomationsHome({ account, base, access }: AutomationsHomeProps)
   );
 }
 
-/** Where the getting-started card's "hidden" choice is kept, per account. */
-const gettingStartedKey = (accountId: string) =>
-  `magnozy.gettingStarted.hidden.${accountId}`;
-
-function readHidden(accountId: string): boolean {
-  try {
-    return globalThis.localStorage?.getItem(gettingStartedKey(accountId)) === '1';
-  } catch {
-    return false;
-  }
-}
-
 /**
  * The getting-started card, right after onboarding until hidden (automations.md › Getting
- * started card). Its steps read magnozy-be's onboarding checklist; a personal organization has
+ * started card) — hidden per account, and back from the You menu (#31, #33). Its steps read magnozy-be's onboarding checklist; a personal organization has
  * none, so the card stays hidden there.
  */
 function GettingStartedSlot({
@@ -314,7 +308,8 @@ function GettingStartedSlot({
   onStep: (step: GettingStartedStep) => void;
 }) {
   const onboarded = useOnboardingStore((state) => state.completed);
-  const [hidden, setHidden] = useState(() => readHidden(accountId));
+  const hidden = useGettingStartedHidden(accountId);
+  const setHidden = useGettingStartedStore((state) => state.setHidden);
   // Hidden until the checklist answers (a personal organization would flash it); a failed
   // read falls back to what the page knows — the card is a nudge, not a record.
   const checklist = useAppQuery({
@@ -330,14 +325,7 @@ function GettingStartedSlot({
       live={checklist.data?.firstAutomationLive ?? live}
       inbox={checklist.data?.firstInboxReply ?? false}
       onStep={onStep}
-      onHide={() => {
-        try {
-          globalThis.localStorage?.setItem(gettingStartedKey(accountId), '1');
-        } catch {
-          // Private mode: the card stays hidden for this visit only.
-        }
-        setHidden(true);
-      }}
+      onHide={() => setHidden(accountId, true)}
     />
   );
 }

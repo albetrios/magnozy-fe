@@ -10,9 +10,6 @@ import type { PlanLockableFeature } from './shared/plan-locks.ts';
 /** The automations family's copy: its own namespace, loaded with the list route. */
 export { AUTOMATIONS_NS } from './shared/automations-i18n.ts';
 
-/** The stops magnozy-be names (`AUTOMATION_STOPPED_REASONS`) that the row has words for. */
-const STOPPED_REASONS = ['bad_text', 'post_deleted'] as const;
-
 /** Key paths in `automations.json`. */
 export const AUTOMATIONS_KEYS = {
   title: 'title',
@@ -21,8 +18,8 @@ export const AUTOMATIONS_KEYS = {
     lineAnswering: 'hero.lineAnswering',
     noneLive: 'hero.noneLive',
     lineNoneLive: 'hero.lineNoneLive',
-    noneAnswering: 'hero.noneAnswering',
     lineNoneAnswering: 'hero.lineNoneAnswering',
+    stopped: 'hero.stopped',
     paused: 'hero.paused',
     linePaused: 'hero.linePaused',
     linePausedViewer: 'hero.linePausedViewer',
@@ -75,9 +72,8 @@ export const AUTOMATIONS_KEYS = {
     followers: 'row.followers',
     tapped: 'row.tapped',
     empty: 'row.empty',
-    /** Why magnozy-be stopped it, in words; a reason this frontend does not know reads `other`. */
-    stoppedWhy: (reason: string) =>
-      `row.stoppedWhy.${STOPPED_REASONS.find((known) => known === reason) ?? 'other'}`,
+    stoppedWhy: (reason: 'bad_text' | 'post_deleted' | 'other') =>
+      `row.stoppedWhy.${reason}`,
   },
   status: (value: DisplayStatus) => `status.${value}`,
   menu: {
@@ -120,6 +116,7 @@ export const AUTOMATIONS_KEYS = {
       noKeywords: 'confirm.notReady.noKeywords',
       noLink: 'confirm.notReady.noLink',
       noLinkHere: 'confirm.notReady.noLinkHere',
+      textRefused: 'confirm.notReady.textRefused',
     },
     answerMissed: {
       title: 'confirm.answerMissed.title',
@@ -159,6 +156,7 @@ export const AUTOMATIONS_KEYS = {
     text: (kind: ProblemKind) => `problems.kind.${kind}.text`,
     detail: (kind: ProblemKind) => `problems.kind.${kind}.detail`,
     fix: (kind: ProblemKind) => `problems.kind.${kind}.fix`,
+    failingDetailOpen: 'problems.kind.delivery_failing.detailOpen',
     account: 'problems.account',
     askAdmin: 'problems.askAdmin',
     business: {

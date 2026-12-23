@@ -113,6 +113,7 @@ export async function listHealthProblems({
 
 /** The parts of an automation's detail {@link getAutomationContent} reads. */
 const automationContentWire = z.object({
+  stopped_reason: z.string().nullish(),
   keywords: z.array(z.string()),
   // The API types `steps` as an empty record: read loosely, so a shape this check does not know
   // never hides the words.
@@ -137,6 +138,8 @@ export interface AutomationContent {
   keywords: string[];
   helloOn: boolean;
   messages: CheckedMessage[];
+  /** Why it stopped by itself; `null` once an edit cleared it, or when it never did. */
+  stoppedReason: string | null;
 }
 
 /**
@@ -150,9 +153,10 @@ export async function getAutomationContent(
   const res = await api.get('/app/automations/{automation_id}', {
     params: { automation_id: automationId },
   });
-  const { keywords, steps } = automationContentWire.parse(res.data);
+  const { keywords, steps, stopped_reason } = automationContentWire.parse(res.data);
   return {
     keywords,
+    stoppedReason: stopped_reason ?? null,
     helloOn: steps.hello?.on === true,
     messages: (steps.messages ?? []).map(({ kind, text, buttons }) => ({
       // Only a text message can hold a link button, as in the builder.

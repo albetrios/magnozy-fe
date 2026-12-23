@@ -80,26 +80,26 @@ export function emptyReason(
 }
 
 /**
- * Pure: the hero's numbers across the account — the live automations, those really answering now
- * (the pill's own rule, {@link displayStatusOf}) and the runs started.
+ * Pure: the hero's numbers across the account, as the status control counts them — the automations
+ * that answer now (live, not stopped, not held back), the stopped ones, the live ones held back by
+ * the paused account or their dates (AU-L2, AU-S1), and the runs started.
  */
 export function heroNumbers(
   rows: readonly AutomationRow[],
   context: AnsweringContext,
 ): {
   live: number;
-  answering: number;
+  stopped: number;
+  heldBack: number;
   runs: number;
 } {
-  let live = 0;
-  let answering = 0;
-  let runs = 0;
-  for (const row of rows) {
-    if (row.status === 'live') live += 1;
-    if (displayStatusOf(row, context) === 'live') answering += 1;
-    runs += row.runsStarted;
-  }
-  return { live, answering, runs };
+  const { live, stopped, notAnswering } = statusCounts(rows, context);
+  return {
+    live,
+    stopped,
+    heldBack: notAnswering,
+    runs: rows.reduce((runs, row) => runs + row.runsStarted, 0),
+  };
 }
 
 /** The live action a row offers: go live (draft), resume (paused) or pause (live). */
@@ -113,14 +113,15 @@ export function toggleActionOf(row: Pick<AutomationRow, 'status'>): ToggleAction
 
 /**
  * Pure: whether the row offers "Answer missed comments" — a live automation that starts on a
- * post's or an ad's comments (magnozy-be refuses any other: `automation_not_live`,
+ * post's or an ad's comments and has not stopped by itself (magnozy-be leaves such a one out, and refuses any other: `automation_not_live`,
  * `automation_backfill_not_supported`).
  */
 export function canAnswerMissedComments(
-  row: Pick<AutomationRow, 'status' | 'triggerType'>,
+  row: Pick<AutomationRow, 'status' | 'triggerType' | 'stoppedReason'>,
 ): boolean {
   return (
     row.status === 'live' &&
+    row.stoppedReason === null &&
     (BACKFILL_TRIGGER_TYPES as readonly TriggerType[]).includes(row.triggerType)
   );
 }

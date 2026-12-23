@@ -79,19 +79,9 @@ function usePillStatus(detail: AutomationDetail | null): DisplayStatus | null {
   const now = useNow().getTime();
   if (!detail) return null;
   return displayStatusOf(
-    {
-      status: detail.status,
-      health: detail.health,
-      stoppedReason: detail.stoppedReason,
-      ...savedWindowOf(detail.values),
-    },
+    { ...detail, ...savedWindowOf(detail.values) },
     { accountPaused, now },
   );
-}
-
-/** Pure: saved as live, but its pill says it answers nobody now (stopped or held back). */
-function isLiveHeldBack(detail: AutomationDetail | null, pill: DisplayStatus | null) {
-  return detail?.status === 'live' && pill !== 'live';
 }
 
 /**
@@ -240,7 +230,7 @@ export function BuilderSheet(props: BuilderSheetProps) {
                 <div className="border-border flex-none border-b px-4 pt-3 pb-3 md:px-6 md:pt-1">
                   <BuilderHeader
                     status={status}
-                    degraded={detail?.status === 'live' && detail.health === 'degraded'}
+                    degraded={status === 'live' && detail?.health === 'degraded'}
                     readOnly={!canWrite}
                     onClose={requestClose}
                     actions={
@@ -262,7 +252,7 @@ export function BuilderSheet(props: BuilderSheetProps) {
               footer={
                 <BuilderFooter
                   status={detail?.status ?? 'draft'}
-                  isHeldBack={isLiveHeldBack(detail, status)}
+                  shownStatus={status ?? 'draft'}
                   issue={issueText}
                   nameMissing={first?.key === 'name'}
                   flagged={tried}
@@ -279,11 +269,12 @@ export function BuilderSheet(props: BuilderSheetProps) {
               }
             >
               <ProblemsCard
-                automation={detail}
+                automation={detail && { ...detail, name: detail.values.name }}
                 channelAccountId={props.channelAccountId}
                 handle={props.handle}
                 canFix={canWrite}
                 onChoosePost={() => view.jump('where')}
+                onEditMessage={() => view.jump('messages')}
               />
               <fieldset disabled={!canWrite} className="contents">
                 <BuilderSections

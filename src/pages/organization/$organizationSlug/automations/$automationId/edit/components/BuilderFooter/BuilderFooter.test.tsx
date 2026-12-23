@@ -10,8 +10,8 @@ describe('BuilderFooter', () => {
   it('hints by status', () => {
     expect(statusHintKey('live')).toBe('footer.hintLive');
     expect(statusHintKey('draft')).toBe('footer.hintDraft');
-    expect(statusHintKey('live', true)).toBe('footer.hintNotAnswering');
-    expect(statusHintKey('paused', true)).toBe('footer.hintPaused');
+    for (const heldBack of ['accountPaused', 'datesEnded', 'notStarted'] as const)
+      expect(statusHintKey(heldBack)).toBe('footer.hintNotAnswering');
   });
 
   it('asks for a name before anything else, and says nothing to Viewers', () => {
@@ -29,11 +29,32 @@ describe('BuilderFooter', () => {
     expect(footerHintKey({ ...base, canWrite: false })).toBeNull();
   });
 
+  it('says Stopped, not Live, for a stopped automation, and keeps Save changes (#25)', async () => {
+    renderWithProviders(
+      <BuilderFooter
+        status="live"
+        shownStatus="stopped"
+        issue={null}
+        saving={false}
+        canWrite
+        onClose={vi.fn()}
+        onSave={vi.fn()}
+        onGoLive={vi.fn()}
+      />,
+    );
+    const hint = await screen.findByTestId('builder-hint');
+    expect(hint).toHaveTextContent('Stopped. Save to apply your changes.');
+    expect(hint).toHaveClass('text-destructive');
+    expect(screen.getByTestId('builder-save')).toHaveTextContent('Save changes');
+    expect(screen.queryByTestId('builder-golive-footer')).not.toBeInTheDocument();
+  });
+
   it('saves', async () => {
     const onSave = vi.fn();
     renderWithProviders(
       <BuilderFooter
         status="draft"
+        shownStatus="draft"
         issue={null}
         saving={false}
         canWrite
@@ -49,6 +70,7 @@ describe('BuilderFooter', () => {
     renderWithProviders(
       <BuilderFooter
         status="draft"
+        shownStatus="draft"
         issue="Add at least one keyword"
         saving={false}
         canWrite
@@ -65,6 +87,7 @@ describe('BuilderFooter', () => {
     renderWithProviders(
       <BuilderFooter
         status="live"
+        shownStatus="live"
         issue={null}
         saving={false}
         canWrite={false}

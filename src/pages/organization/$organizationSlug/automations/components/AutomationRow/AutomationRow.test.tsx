@@ -119,9 +119,9 @@ describe('AutomationRow', () => {
   });
 
   it.each([
-    ['bad_text', /Instagram refused its text/],
-    ['post_deleted', /the post it answers on was deleted/],
-    ['a_later_reason', /open it to see what needs fixing/],
+    ['bad_text', /Instagram refused its text 5 times in a row/],
+    ['post_deleted', /The post it answers was deleted/],
+    ['a_later_reason', /It stopped by itself/],
   ])('says in words why it was stopped (%s)', async (stoppedReason, words) => {
     renderWithProviders(
       <AutomationRow
@@ -134,7 +134,9 @@ describe('AutomationRow', () => {
     );
     expect(await screen.findByText(words)).toBeInTheDocument();
     expect(screen.getByText('Stopped')).toBeInTheDocument();
-    expect(screen.queryByText(new RegExp(stoppedReason))).not.toBeInTheDocument();
+    expect(
+      screen.queryByText((text) => text.includes(stoppedReason)),
+    ).not.toBeInTheDocument();
   });
 
   it('shows 0 for a follow step nobody used yet, "—" only without one (AU-S3)', async () => {

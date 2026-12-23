@@ -13,6 +13,7 @@ const problem = (kind: HealthProblem['kind']): HealthProblem => ({
   kind,
   automation: { id: 'aut_1', name: 'Send the guide' },
   channelConnectionId: null,
+  reasons: [],
 });
 
 describe('useProblemFix', () => {
@@ -27,7 +28,7 @@ describe('useProblemFix', () => {
     const options = { onReconnect: vi.fn(), onOpen: vi.fn(), onRetried: vi.fn() };
     const { result } = renderHook(() => useProblemFix(options));
     await act(() => result.current.fix(problem('post_unavailable')));
-    expect(options.onOpen).toHaveBeenCalledWith('aut_1');
+    expect(options.onOpen).toHaveBeenCalledWith('aut_1', 'post_unavailable');
   });
 
   it('retries failing messages', async () => {

@@ -80,8 +80,12 @@ describe('automations model', () => {
   });
 
   it('adds up the hero numbers', () => {
-    // `live` is every live one; only the healthy one answers.
-    expect(heroNumbers(rows, OPEN)).toEqual({ live: 2, answering: 1, runs: 40 });
+    expect(heroNumbers(rows, OPEN)).toEqual({
+      live: 1,
+      stopped: 1,
+      heldBack: 0,
+      runs: 40,
+    });
   });
 
   it('lists a live row outside its dates under Not answering, and never counts it (AU-L2)', () => {
@@ -98,17 +102,30 @@ describe('automations model', () => {
       'ended',
       'later',
     ]);
-    expect(heroNumbers(dated, OPEN)).toMatchObject({ live: 3, answering: 1 });
+    expect(heroNumbers(dated, OPEN)).toMatchObject({ live: 1, heldBack: 2 });
   });
 
-  it('counts one magnozy-be stopped for its texts as Stopped, not answering', () => {
-    const refused = [row({ id: 'refused', stoppedReason: 'bad_text' })];
-    expect(statusCounts(refused, OPEN)).toMatchObject({ live: 0, stopped: 1 });
-    expect(heroNumbers(refused, OPEN)).toMatchObject({ live: 1, answering: 0 });
+  it('counts an automation Instagram’s refusals stopped as stopped, whatever its health (#25, #32)', () => {
+    const refused = [
+      row({ id: 'e', stoppedReason: 'bad_text' }),
+      row({ id: 'f', health: 'degraded', stoppedReason: 'bad_text' }),
+      row({ id: 'g', status: 'paused', health: null, stoppedReason: 'bad_text' }),
+    ];
+    expect(heroNumbers(refused, OPEN)).toMatchObject({ live: 0, stopped: 2, runs: 30 });
+    expect(filterRows(refused, { status: 'stopped' }, OPEN).map((r) => r.id)).toEqual([
+      'e',
+      'f',
+    ]);
+    expect(filterRows(refused, { status: 'live' }, OPEN)).toEqual([]);
   });
 
   it('counts nothing as answering while the account is paused (AU-S1)', () => {
-    expect(heroNumbers(rows, PAUSED)).toEqual({ live: 2, answering: 0, runs: 40 });
+    expect(heroNumbers(rows, PAUSED)).toEqual({
+      live: 0,
+      stopped: 1,
+      heldBack: 1,
+      runs: 40,
+    });
     expect(statusCounts(rows, PAUSED)).toMatchObject({
       live: 0,
       notAnswering: 1,
@@ -172,5 +189,6 @@ describe('canAnswerMissedComments', () => {
     expect(canAnswerMissedComments(row({ triggerType: 'dm_keyword' }))).toBe(false);
     expect(canAnswerMissedComments(row({ status: 'draft' }))).toBe(false);
     expect(canAnswerMissedComments(row({ status: 'paused' }))).toBe(false);
+    expect(canAnswerMissedComments(row({ stoppedReason: 'bad_text' }))).toBe(false);
   });
 });

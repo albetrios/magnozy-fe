@@ -16,14 +16,16 @@ import {
 } from '../../automations.constants.ts';
 
 /**
- * Props for the automations hero: live and answering counts, run count, the account handle, its
+ * Props for the automations hero: answering, stopped and held-back counts, run count, the account handle, its
  * pause and followers.
  */
 export interface AutomationsHeroProps {
-  /** Every live automation, held back or not. */
+  /** The automations that answer now: live, not stopped and not held back. */
   live: number;
-  /** The live automations that really answer now. */
-  answering: number;
+  /** The live automations that are stopped; named only when there are any. */
+  stopped?: number;
+  /** The live automations held back by their dates or the paused account. */
+  heldBack?: number;
   runs: number;
   /** `@handle`, or `null` before an account is connected. */
   handle: string | null;
@@ -71,18 +73,22 @@ const FLOAT_TILES = [
 ] as const;
 
 /**
- * Pure: the headline's first sentence, its marked words and the rest — the pause first (nothing
- * answers, AU-S1), then how many answer now; live ones all held back are "No automations are
- * answering right now", never "none live yet" (AU-L2).
+ * Pure: the headline's first sentence, its marked words and the rest — the account's pause first
+ * (nothing answers, AU-S1), then how many answer now. "Live yet" only when none has been: one that
+ * is stopped, or held back by its dates (AU-L2), is live already.
  */
 function answeringSentence(
   t: TFunction,
   {
     live,
-    answering,
+    stopped,
+    heldBack,
     handle,
     paused,
-  }: Pick<AutomationsHeroProps, 'live' | 'answering' | 'handle' | 'paused'>,
+  }: Pick<AutomationsHeroProps, 'live' | 'handle' | 'paused'> & {
+    stopped: number;
+    heldBack: number;
+  },
 ): { mark: string; line: string } {
   if (paused) {
     return {
@@ -90,26 +96,30 @@ function answeringSentence(
       line: t(paused.canResume ? KEYS.hero.linePaused : KEYS.hero.linePausedViewer),
     };
   }
-  if (answering > 0) {
+  if (live > 0) {
     return {
-      mark: t(KEYS.hero.live, { count: answering }),
-      line: t(KEYS.hero.lineAnswering, { count: answering }),
+      mark: t(KEYS.hero.live, { count: live }),
+      line: t(KEYS.hero.lineAnswering, { count: live }),
     };
   }
-  return live > 0
-    ? { mark: t(KEYS.hero.noneAnswering), line: t(KEYS.hero.lineNoneAnswering) }
-    : { mark: t(KEYS.hero.noneLive), line: t(KEYS.hero.lineNoneLive) };
+  const hasLive = stopped + heldBack > 0;
+  return {
+    mark: t(KEYS.hero.noneLive),
+    line: t(hasLive ? KEYS.hero.lineNoneAnswering : KEYS.hero.lineNoneLive),
+  };
 }
 
 /**
  * The list's status sentence (automations.md › Hero): "{n} automations are answering for you.
- * {runs} runs so far." — or that the account is paused, with a link to where it is resumed — with two tilted highlight marks, a sub line, and four decorative stickers
+ * {runs} runs so far." — and, between the two, how many are stopped (#32), or first that the
+ * account is paused, with a link to where it is resumed — with two tilted highlight marks, a sub line, and four decorative stickers
  * that bob in a 340×210 box on the right from `md` up (aria-hidden). The sub line names the
  * follower count when Instagram shares it, else the no-insights wording.
  */
 export function AutomationsHero({
   live,
-  answering,
+  stopped = 0,
+  heldBack = 0,
   runs,
   handle,
   followers = null,
@@ -128,7 +138,7 @@ export function AutomationsHero({
       followers: formatNumber(followers),
     });
   };
-  const sentence = answeringSentence(t, { live, answering, handle, paused });
+  const sentence = answeringSentence(t, { live, stopped, heldBack, handle, paused });
   return (
     <header className="relative mb-2 ps-4 pt-6 md:pt-10 md:pb-1">
       <div className="md:max-w-[min(56.25rem,calc(100%-20.625rem))]">
@@ -153,6 +163,7 @@ export function AutomationsHero({
                 {sentence.mark}
               </mark>{' '}
               {sentence.line}
+              {stopped > 0 ? ` ${t(KEYS.hero.stopped, { count: stopped })}` : null}
             </>
           )}
           {loading ? null : (

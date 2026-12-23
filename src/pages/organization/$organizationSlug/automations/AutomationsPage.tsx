@@ -69,7 +69,7 @@ function AccountGate({ base }: { base: string }) {
     const idle = () => undefined;
     return (
       <>
-        <AutomationsHero live={0} answering={0} runs={0} handle={null} />
+        <AutomationsHero live={0} runs={0} handle={null} />
         <ControlRail
           status={undefined}
           health={undefined}
@@ -110,6 +110,8 @@ function AccountGate({ base }: { base: string }) {
   }
   return (
     <AutomationsHome
+      // What this visit hid or opened belongs to one account: a switch starts afresh (#33).
+      key={account.current.id}
       account={account.current}
       base={base}
       access={{ canCreate, canWrite, canDelete }}

@@ -374,6 +374,80 @@ describe('tenancy/switch', () => {
     );
   });
 
+  describe('two callers at once for the same organization', () => {
+    const TEAM_SWITCH = {
+      data: {
+        access_token: 'team_tok',
+        active_organization: {
+          ...PERSONAL_WIRE,
+          id: TEAM_ID,
+          type: 'TEAM',
+          slug: 'acme',
+        },
+        my_permissions: ['membership:update'],
+        global_role: null,
+      },
+    };
+
+    /** A switch POST that answers only when told to. */
+    function openPost() {
+      let answer: (value: unknown) => void = (_value) => undefined;
+      let refuse: (error: unknown) => void = (_error) => undefined;
+      postMock.mockImplementationOnce(
+        () =>
+          new Promise((resolve, reject) => {
+            answer = resolve;
+            refuse = reject;
+          }),
+      );
+      return {
+        answer: (value: unknown) => answer(value),
+        refuse: (error: unknown) => refuse(error),
+      };
+    }
+
+    it('sends one switch and gives both its answer', async () => {
+      const post = openPost();
+      const first = switchToOrganization(TEAM_ID);
+      const second = switchToOrganization(TEAM_ID);
+      await vi.waitFor(() => expect(postMock).toHaveBeenCalled());
+      post.answer(TEAM_SWITCH);
+
+      expect((await first)?.activeOrganization?.id).toBe(TEAM_ID);
+      expect((await second)?.activeOrganization?.id).toBe(TEAM_ID);
+      expect(postMock).toHaveBeenCalledTimes(1);
+      expect(captureMock).toHaveBeenCalledTimes(1);
+    });
+
+    it('refuses both when the switch is refused, and a later one starts afresh', async () => {
+      const post = openPost();
+      const first = switchToOrganization(TEAM_ID);
+      const second = switchToOrganization(TEAM_ID);
+      const refused = Promise.allSettled([first, second]);
+      await vi.waitFor(() => expect(postMock).toHaveBeenCalled());
+      post.refuse(new Error('refused'));
+
+      expect((await refused).map((outcome) => outcome.status)).toEqual([
+        'rejected',
+        'rejected',
+      ]);
+      postMock.mockResolvedValueOnce(TEAM_SWITCH);
+      expect((await switchToOrganization(TEAM_ID))?.activeOrganization?.id).toBe(TEAM_ID);
+      expect(postMock).toHaveBeenCalledTimes(2);
+    });
+
+    it('does not join a switch another one has superseded', async () => {
+      postMock.mockResolvedValue(TEAM_SWITCH);
+      const superseded = switchToOrganization(TEAM_ID);
+      const other = switchToPersonal();
+      const latest = switchToOrganization(TEAM_ID);
+
+      expect(await superseded).toBeUndefined();
+      expect(await other).toBeUndefined();
+      expect((await latest)?.activeOrganization?.id).toBe(TEAM_ID);
+    });
+  });
+
   /*
    * a read of the workspace being left that is still out when the switch lands — or one
    * retried after it — would go out with the new token and be cached under the old key.

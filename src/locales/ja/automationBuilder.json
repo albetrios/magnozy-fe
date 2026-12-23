@@ -48,6 +48,7 @@
     "hintLive": "Live. Save to apply your changes.",
     "hintNotAnswering": "現在応答していません。変更を反映するには保存してください。",
     "hintPaused": "Paused. Save to keep your changes.",
+    "hintStopped": "Stopped. Save to apply your changes.",
     "hintReady": "Ready to go live"
   },
   "toast": {
@@ -113,7 +114,8 @@
     "planPhone": "「Ask for their phone number」は Creator プランの機能です。オフにするか、「請求」でアップグレードしてください。",
     "planHuman": "「Reply like a person」は Creator プランの機能です。オフにするか、「請求」でアップグレードしてください。",
     "questions": "Add at least one starter question",
-    "refCode": "Name your link or QR code"
+    "refCode": "Name your link or QR code",
+    "textRefused": "Instagram refused its text 5 times in a row. Change its message or public reply first"
   },
   "trigger": {
     "title": "This automation starts when",
@@ -437,7 +439,55 @@
     "cancel": "Not yet"
   },
   "problems": {
-    "title": "Problems"
+    "title": "Problems",
+    "stopped": "Nobody gets a reply until this is fixed.",
+    "failing": "Instagram turned some replies down.",
+    "waiting": {
+      "line": "Nothing has gone out yet. Its messages are still waiting to be sent.",
+      "next": "If they do not go out soon, tell us with “Report a bug” in your menu."
+    },
+    "why": {
+      "permission": {
+        "line_other": "{{count}} messages: Instagram says this account may not send them.",
+        "next": "Reconnect the account and leave every permission switched on."
+      },
+      "text": {
+        "line_other": "{{count}} messages: Instagram refused the text.",
+        "next": "Change the text of its message or public reply."
+      },
+      "file": {
+        "line_other": "{{count}} messages: Instagram could not take the pictures or files.",
+        "next": "Choose another picture or file."
+      },
+      "triesUsedUp": {
+        "line_other": "{{count}} messages: Instagram did not take them after several tries.",
+        "next": "Retrying sends them again."
+      },
+      "unconfirmed": {
+        "line_other": "{{count}} messages: Instagram did not confirm them.",
+        "next": "They may have arrived, so nothing is sent twice."
+      },
+      "late": {
+        "line_other": "{{count}} messages: they waited too long to go out.",
+        "next": "It cannot be sent any more. New people get their answer as usual."
+      },
+      "plan": {
+        "line_other": "{{count}} messages: your plan does not cover them.",
+        "next": "Change the plan in Settings, Billing & plan."
+      },
+      "person": {
+        "line_other": "{{count}} messages: these people can’t get them from you. Their messages are closed, they opted out, or someone answered them first.",
+        "next": "Nothing to fix."
+      },
+      "other": {
+        "line_other": "{{count}} messages: they could not be sent.",
+        "next": "If it keeps happening, tell us with “Report a bug” in your menu."
+      },
+      "routing": {
+        "line_other": "{{count}} messages: another app answers these chats, so Instagram turned them down.",
+        "next": "In Instagram, open Settings, then Conversation Routing, and let {{productWordmark}} answer."
+      }
+    }
   },
   "pause": {
     "title": "Pause “{{name}}”?",

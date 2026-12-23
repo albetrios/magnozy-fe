@@ -70,6 +70,13 @@ const UNSENT_WORK_WAIT_MS = 10_000;
 let switchTarget: string | null = null;
 
 /**
+ * The latest switch to an organization until it is answered. A second caller for the same
+ * organization gets this answer: a switch of its own would supersede the first, whose caller then
+ * went on with the token of the workspace being left (sign-up's first connect was refused so).
+ */
+let openSwitch: Promise<MeContext | undefined> | null = null;
+
+/**
  * The organization a switch still in flight is moving to, or `null` when none is.
  *
  * @remarks
@@ -102,6 +109,7 @@ async function liveSwitch(
   switchGeneration += 1;
   const generation = switchGeneration;
   switchTarget = target;
+  openSwitch = null;
   // Reads of the workspace being left that are still out would land, or be retried, around a
   // token that is about to be retired.
   cancelReadsOfWorkspaceLeft(target);
@@ -131,7 +139,10 @@ async function liveSwitch(
       wire.global_role,
     );
   } finally {
-    if (generation === switchGeneration) switchTarget = null;
+    if (generation === switchGeneration) {
+      switchTarget = null;
+      openSwitch = null;
+    }
   }
 }
 
@@ -151,9 +162,19 @@ async function liveSwitch(
  * the non-member 404 (`switchOrNotFound` in route-guards.ts). What the
  * workspace being left still has out is cancelled at the start and again at
  * the token flip (`cancelReadsOfWorkspaceLeft`), so none of it is cached under
- * its key with the new token.
+ * its key with the new token. A call for the organization the latest open switch is already
+ * moving to joins it: one request, one answer for both.
  */
-export async function switchToOrganization(
+export function switchToOrganization(
+  organizationId: string,
+): Promise<MeContext | undefined> {
+  if (openSwitch && switchTarget === organizationId) return openSwitch;
+  // `liveSwitch` clears `openSwitch` as it starts, before this assignment.
+  openSwitch = startSwitchToOrganization(organizationId);
+  return openSwitch;
+}
+
+async function startSwitchToOrganization(
   organizationId: string,
 ): Promise<MeContext | undefined> {
   const result = await liveSwitch(

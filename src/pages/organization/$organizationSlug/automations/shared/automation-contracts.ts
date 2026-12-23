@@ -185,6 +185,16 @@ export const automationSuggestionWire = z.object({
   reason: z.string(),
 });
 
+/** Why magnozy-be stops an automation by itself (`AUTOMATION_STOPPED_REASONS`). */
+const STOPPED_REASONS = ['bad_text', 'post_deleted'] as const;
+
+/** Pure: an automatic stop's reason the page has words for, else `other`. */
+export function stoppedReasonOf(
+  reason: string,
+): (typeof STOPPED_REASONS)[number] | 'other' {
+  return STOPPED_REASONS.find((known) => known === reason) ?? 'other';
+}
+
 /** Why a live automation answers nobody though nothing is wrong with it (AU-L2, AU-S1). */
 const HELD_BACK_STATUSES = ['accountPaused', 'datesEnded', 'notStarted'] as const;
 type HeldBackStatus = (typeof HELD_BACK_STATUSES)[number];
@@ -216,8 +226,10 @@ export interface AnsweringContext {
  * as magnozy-be matches it (`automationWindowStateAt`).
  */
 export function displayStatusOf(
-  row: Pick<AutomationRow, 'status' | 'health' | 'windowStartsAt' | 'windowEndsAt'> &
-    Partial<Pick<AutomationRow, 'stoppedReason'>>,
+  row: Pick<
+    AutomationRow,
+    'status' | 'health' | 'stoppedReason' | 'windowStartsAt' | 'windowEndsAt'
+  >,
   { accountPaused, now }: AnsweringContext,
 ): DisplayStatus {
   if (row.status !== 'live') return row.status;
@@ -241,6 +253,7 @@ export const healthProblemWire = wireSchema<ApiHealthProblem>()(
     automation: z.object({ id: z.string(), name: z.string() }).nullable(),
     channel_account_id: z.string().nullable(),
     channel_connection_id: z.string().nullable(),
+    detail: z.record(z.string(), z.unknown()).optional(),
     is_open: z.boolean(),
   }),
 );
@@ -258,8 +271,16 @@ const KNOWN_PROBLEM_KINDS = [
   'delivery_stopped',
   'post_unavailable',
 ] as const;
-/** A health problem kind the automations page knows how to show. */
-export type ProblemKind = (typeof KNOWN_PROBLEM_KINDS)[number];
+/**
+ * A problem kind the automations page knows how to show: magnozy-be's, and `text_refused`, which
+ * the page makes itself from an automation's own stop ({@link withTextRefusals}).
+ */
+export type ProblemKind = (typeof KNOWN_PROBLEM_KINDS)[number] | 'text_refused';
+
+/** A delivery problem's `detail.reasons`; an episode opened before magnozy-be sent them has none. */
+const problemReasonsWire = z
+  .array(z.object({ reason: z.string(), count: z.number() }))
+  .catch([]);
 
 /** An open problem as the problems strip shows it. */
 export interface HealthProblem {
@@ -267,6 +288,8 @@ export interface HealthProblem {
   kind: ProblemKind;
   automation: { id: string; name: string } | null;
   channelConnectionId: string | null;
+  /** Why messages did not go out, most frequent first (`detail.reasons`, contract C1); `[]` for none. */
+  reasons: { reason: string; count: number }[];
 }
 
 /**
@@ -283,7 +306,35 @@ export function toHealthProblem(
     kind,
     automation: row.automation,
     channelConnectionId: row.channel_connection_id,
+    reasons: problemReasonsWire.parse(row.detail?.reasons),
   };
+}
+
+/**
+ * Pure: the problems with one `text_refused` first for each live automation Instagram's refusals
+ * stopped (#25). Its delivery problems go: "Retry failed" cannot help a text Instagram refuses.
+ */
+export function withTextRefusals(
+  problems: readonly HealthProblem[],
+  automations: readonly Pick<AutomationRow, 'id' | 'name' | 'status' | 'stoppedReason'>[],
+): HealthProblem[] {
+  const refused = automations.filter(
+    (automation) =>
+      automation.status === 'live' && automation.stoppedReason === 'bad_text',
+  );
+  const isAnswered = (problem: HealthProblem) =>
+    (problem.kind === 'delivery_failing' || problem.kind === 'delivery_stopped') &&
+    refused.some((automation) => automation.id === problem.automation?.id);
+  return [
+    ...refused.map(({ id, name }): HealthProblem => ({
+      id: `text-refused-${id}`,
+      kind: 'text_refused',
+      automation: { id, name },
+      channelConnectionId: null,
+      reasons: [],
+    })),
+    ...problems.filter((problem) => !isAnswered(problem)),
+  ];
 }
 
 type ApiOnboardingChecklist = NonNullable<ApiData<'/app/onboarding/checklist', 'get'>>;

@@ -39,6 +39,7 @@ import {
   type AnsweringContext,
   type AutomationRow as Row,
   displayStatusOf,
+  stoppedReasonOf,
 } from '../../shared/automation-contracts.ts';
 import {
   type AutomationSummary,
@@ -242,7 +243,7 @@ export function AutomationRow({
               }),
             })}
           </span>
-          {row.health === 'degraded' ? (
+          {status === 'live' && row.health === 'degraded' ? (
             <span
               data-slot="pill"
               className="bg-tone-butter text-tone-butter-foreground rounded-full px-2 text-[0.6875rem] font-bold"
@@ -252,8 +253,8 @@ export function AutomationRow({
           ) : null}
         </div>
         {status === 'stopped' && row.stoppedReason ? (
-          <div className="text-destructive mt-0.5 truncate text-xs font-semibold">
-            {t(KEYS.row.stoppedWhy(row.stoppedReason))}
+          <div className="text-destructive mt-0.5 text-xs font-semibold">
+            {t(KEYS.row.stoppedWhy(stoppedReasonOf(row.stoppedReason)))}
           </div>
         ) : null}
       </div>

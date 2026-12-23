@@ -127,6 +127,32 @@ describe('useRowActions', () => {
     expect(result.current.pending?.kind).toBe('notReady');
   });
 
+  it.each([
+    ['still refused: says why instead of promising answers', 'bad_text', 'notReady'],
+    ['edited since, the reason cleared: resumes', null, 'resume'],
+  ])(
+    'a paused row Instagram’s refusals stopped, %s (#25)',
+    async (_case, reason, kind) => {
+      content.mockResolvedValueOnce({
+        keywords: ['guide'],
+        helloOn: false,
+        messages: [],
+        stoppedReason: reason,
+      });
+      const { result } = renderHook(() => useRowActions(writer), {
+        wrapper: createQueryWrapper(),
+      });
+      // The row may be older than the automation: what counts is the fresh read.
+      await act(() =>
+        result.current.askToggle({ ...row, status: 'paused', stoppedReason: 'bad_text' }),
+      );
+      const pending = result.current.pending;
+      expect(pending?.kind).toBe(kind);
+      if (pending?.kind === 'notReady')
+        expect(pending.problems[0]?.message).toMatch(/refused its text/);
+    },
+  );
+
   it("opens can't go live yet after magnozy-be refuses, once the confirm has closed", async () => {
     const { HttpError } = await import('@/shared/errors/HttpError.ts');
     goLiveCall.mockRejectedValueOnce(

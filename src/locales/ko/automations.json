@@ -5,12 +5,12 @@
     "lineAnswering_other": "are answering for you.",
     "noneLive": "No automations",
     "lineNoneLive": "are live yet.",
-    "noneAnswering": "응답 중인 자동화가",
-    "lineNoneAnswering": "지금 없습니다.",
     "paused": "{{handle}} 계정이 일시중지되었습니다.",
     "linePaused": "다시 시작할 때까지 자동화가 응답하지 않습니다.",
     "linePausedViewer": "일시중지된 동안에는 자동화가 응답하지 않습니다.",
     "resume": "{{handle}} 다시 시작",
+    "lineNoneAnswering": "are answering for you.",
+    "stopped_other": "{{count}} are stopped.",
     "runs_other": "{{formatted}} runs",
     "lineRuns": "so far.",
     "sub": "Each card shows what someone sends {{handle}} and what {{productWordmark}} sends back.",
@@ -81,9 +81,9 @@
     "tapped": "tapped",
     "empty": "—",
     "stoppedWhy": {
-      "bad_text": "중지됨: Instagram이 문구를 거부했습니다. 메시지를 바꾸면 다시 시작됩니다.",
-      "post_deleted": "중지됨: 응답하던 게시물이 삭제되었습니다.",
-      "other": "중지됨: 열어서 고칠 점을 확인하세요."
+      "bad_text": "Instagram refused its text 5 times in a row. Change its message or public reply to start it again.",
+      "post_deleted": "The post it answers was deleted. Choose another post.",
+      "other": "It stopped by itself. Open it and check its messages."
     }
   },
   "status": {
@@ -134,7 +134,8 @@
       "cancel": "Not now",
       "noKeywords": "It has no words to listen for yet",
       "noLink": "Add your link to message {{n}}",
-      "noLinkHere": "Message {{n}} promises a button. Change its words, or turn on Say hello first and add your link."
+      "noLinkHere": "Message {{n}} promises a button. Change its words, or turn on Say hello first and add your link.",
+      "textRefused": "Instagram refused its text 5 times in a row. Change its message or public reply first"
     },
     "answerMissed": {
       "title": "Answer missed comments on “{{name}}”?",
@@ -196,12 +197,18 @@
       "delivery_failing": {
         "text": "Messages failing",
         "detail": "Instagram turned some replies down. Retrying sends them again.",
+        "detailOpen": "Instagram turned some replies down. Open it to see why.",
         "fix": "Retry failed"
       },
       "delivery_stopped": {
         "text": "Messages stopped",
         "detail": "Nobody gets a reply until this is fixed. Open it to see why.",
         "fix": "Open"
+      },
+      "text_refused": {
+        "text": "Instagram refused its text",
+        "detail": "It stopped after 5 refusals in a row. Change the text of its message or public reply to start it again.",
+        "fix": "Edit message"
       },
       "post_unavailable": {
         "text": "The post this automation listens to was deleted",
@@ -339,7 +346,7 @@
     "count": "{{done}} of {{total}} done",
     "tour": "Show me around",
     "hide": "Hide getting started",
-    "hidden": "Getting started hidden. It's in Help any time.",
+    "hidden": "Getting started hidden. To bring it back, open your menu at the top and choose “시작하기” 표시.",
     "doneLabel": "Done",
     "step": {
       "connect": {

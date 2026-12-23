@@ -151,6 +151,7 @@
       "lightMode": "Modo claro",
       "darkMode": "Modo oscuro",
       "helpShortcuts": "Ayuda y atajos",
+      "showGettingStarted": "Mostrar «Primeros pasos»",
       "helpToastDesktop": "The help centre is on its way. Press ? for shortcuts",
       "helpToastPhone": "The help centre is on its way",
       "helpToastShortcuts": "Shortcuts",

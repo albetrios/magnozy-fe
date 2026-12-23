@@ -185,6 +185,17 @@ describe('useBuilderSave helpers', () => {
   });
 });
 
+it('reads the health problems again after a save: an edited text may have ended one (#25)', async () => {
+  vi.resetAllMocks();
+  const held = detailFromWire(wireOf('aut_health', 'v1', ME));
+  api.updateAutomation.mockResolvedValueOnce(answer(held));
+  const { queryClient, save } = renderSave(held);
+  const key = automationKeys.problems('cha_1', null);
+  queryClient.setQueryData(key, []);
+  await save();
+  expect(queryClient.getQueryState(key)?.isInvalidated).toBe(true);
+});
+
 describe('useBuilderSave on a "Next post" target (#17)', () => {
   it('sends the post it already found, not one picked and left since', async () => {
     vi.resetAllMocks();

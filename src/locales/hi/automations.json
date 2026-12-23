@@ -7,12 +7,13 @@
     "lineAnswering_other": "are answering for you.",
     "noneLive": "No automations",
     "lineNoneLive": "are live yet.",
-    "noneAnswering": "कोई ऑटोमेशन",
-    "lineNoneAnswering": "अभी जवाब नहीं दे रहा है।",
     "paused": "{{handle}} रुका हुआ है।",
     "linePaused": "जब तक आप इसे फिर शुरू नहीं करते, कोई ऑटोमेशन जवाब नहीं देगा।",
     "linePausedViewer": "जब तक यह रुका है, कोई ऑटोमेशन जवाब नहीं देगा।",
     "resume": "{{handle}} फिर शुरू करें",
+    "lineNoneAnswering": "are answering for you.",
+    "stopped_one": "{{count}} is stopped.",
+    "stopped_other": "{{count}} are stopped.",
     "runs_one": "{{formatted}} run",
     "runs_other": "{{formatted}} runs",
     "lineRuns": "so far.",
@@ -87,9 +88,9 @@
     "tapped": "tapped",
     "empty": "—",
     "stoppedWhy": {
-      "bad_text": "रुका हुआ: Instagram ने इसका टेक्स्ट अस्वीकार किया। फिर शुरू करने के लिए संदेश बदलें।",
-      "post_deleted": "रुका हुआ: जिस पोस्ट पर यह जवाब देता है, वह हटा दी गई।",
-      "other": "रुका हुआ: क्या ठीक करना है, यह देखने के लिए इसे खोलें।"
+      "bad_text": "Instagram refused its text 5 times in a row. Change its message or public reply to start it again.",
+      "post_deleted": "The post it answers was deleted. Choose another post.",
+      "other": "It stopped by itself. Open it and check its messages."
     }
   },
   "status": {
@@ -140,7 +141,8 @@
       "cancel": "Not now",
       "noKeywords": "It has no words to listen for yet",
       "noLink": "Add your link to message {{n}}",
-      "noLinkHere": "Message {{n}} promises a button. Change its words, or turn on Say hello first and add your link."
+      "noLinkHere": "Message {{n}} promises a button. Change its words, or turn on Say hello first and add your link.",
+      "textRefused": "Instagram refused its text 5 times in a row. Change its message or public reply first"
     },
     "answerMissed": {
       "title": "Answer missed comments on “{{name}}”?",
@@ -204,12 +206,18 @@
       "delivery_failing": {
         "text": "Messages failing",
         "detail": "Instagram turned some replies down. Retrying sends them again.",
+        "detailOpen": "Instagram turned some replies down. Open it to see why.",
         "fix": "Retry failed"
       },
       "delivery_stopped": {
         "text": "Messages stopped",
         "detail": "Nobody gets a reply until this is fixed. Open it to see why.",
         "fix": "Open"
+      },
+      "text_refused": {
+        "text": "Instagram refused its text",
+        "detail": "It stopped after 5 refusals in a row. Change the text of its message or public reply to start it again.",
+        "fix": "Edit message"
       },
       "post_unavailable": {
         "text": "The post this automation listens to was deleted",
@@ -347,7 +355,7 @@
     "count": "{{done}} of {{total}} done",
     "tour": "Show me around",
     "hide": "Hide getting started",
-    "hidden": "Getting started hidden. It's in Help any time.",
+    "hidden": "Getting started hidden. To bring it back, open your menu at the top and choose “शुरुआत करें” कार्ड दिखाएँ.",
     "doneLabel": "Done",
     "step": {
       "connect": {

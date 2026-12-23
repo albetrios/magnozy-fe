@@ -24,15 +24,22 @@ client so the counts stay exact), `GET /app/health/problems?state=open`,
 `GET /app/social/channel-accounts?channel=instagram`. Writes: go-live, pause (keep / cancel),
 delete + Undo (restore, 7s), duplicate, failed-messages retry, and "Answer missed comments".
 
-**Is it really answering** (AU-L2, AU-S1): `displayStatusOf` (`shared/automation-contracts.ts`) is the
-one rule. A live automation shows Stopped (its health, or `stopped_reason`: magnozy-be stopped it, its
-health may still read healthy), else "Account paused" (the account's `isPaused`), else "Dates ended" /
-"Not started" (its dates against the clock, re-read every minute), else Live. The row's pill, the
-hero's count, the status counts and filter (`?status=notAnswering` holds the last three reasons) and
-the builder's pill and footer hint read it. Live picked with every live one held back points to Not
-answering. While the account is paused the hero says so and links to its Settings page to resume it
-(`channel-account:manage`; others are only told); the shell's top bar says it too (`PausedNote`) and
-its Automations badge is gone. When the page's own count moves, the top bar's totals are read again.
+**Is it really answering** is one rule everywhere (`displayStatusOf`, `shared/automation-contracts.ts`).
+A live automation is **Stopped** when its health is `stopped` or it stopped by itself (`stopped_reason`),
+else "Account paused" (the account's `isPaused`, AU-S1), else "Dates ended" / "Not started" (its dates
+against the clock, re-read every minute, AU-L2), else Live. The pill, the filter, the counts, the hero
+and the builder's pill and footer hint use it. The hero counts as answering only what is Live and names
+how many are stopped (#32); `?status=notAnswering` holds the last three reasons, and Live picked with
+every live one held back points to it. While the account is paused the hero says so and links to its
+Settings page to resume it (`channel-account:manage`; others are only told); the shell's top bar says it
+too (`PausedNote`) and its Automations badge is gone. When the page's own count moves, the top bar's
+totals are read again.
+
+A refused-text stop also becomes a `text_refused` problem made here (`withTextRefusals`), with "Edit
+message" in the strip and in the builder's Problems card, in place of its delivery problems: a retry
+cannot help it (#25). Paused and still refused, it does not resume: the row and the builder say why and
+open its messages. "Messages failing" offers "Retry failed" only when a reason in
+`shared/problem-why.ts` is one a retry helps, else "Open".
 
 **Warnings** (AU-T1): magnozy-be answers a go-live, a live save and a restore with `meta.warnings` —
 never a refusal: another live automation uses the same word, a changed link name, a private account.

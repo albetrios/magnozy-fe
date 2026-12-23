@@ -189,6 +189,7 @@ describe('BuilderSheet', () => {
             status: 'draft',
             channelAccountId: 'cha_1',
             health: null,
+            stoppedReason: null,
             proPartsOff: [],
             linkUrl: null,
             updatedAt: '2026-12-01T00:00:00Z',

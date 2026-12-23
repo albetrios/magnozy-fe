@@ -96,6 +96,11 @@ describe('EditPage on a saved automation', () => {
     account.isPaused = true;
     renderWithProviders(<EditPage />);
     expect(await screen.findByText('Account paused')).toBeInTheDocument();
+    const hint = screen.getByTestId('builder-hint');
+    expect(hint).toHaveTextContent(
+      'Not answering right now. Save to apply your changes.',
+    );
+    expect(hint).not.toHaveClass('text-success');
   });
 
   it('reads the automation’s own account, not the one the page works on', async () => {
@@ -116,9 +121,7 @@ describe('EditPage on a saved automation', () => {
     renderWithProviders(<EditPage />);
     expect(await screen.findByText('Stopped')).toBeInTheDocument();
     const hint = screen.getByTestId('builder-hint');
-    expect(hint).toHaveTextContent(
-      'Not answering right now. Save to apply your changes.',
-    );
+    expect(hint).toHaveTextContent('Stopped. Save to apply your changes.');
     expect(hint).not.toHaveClass('text-success');
   });
 

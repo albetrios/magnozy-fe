@@ -9,6 +9,7 @@ import {
   DropdownMenuRadioItem,
   DropdownMenuTrigger,
 } from '@/shared/components/ui/dropdown-menu.tsx';
+import { useSearchDraft } from '@/shared/hooks/useSearchDraft/index.ts';
 import {
   ArrowUpDown,
   Check,
@@ -121,6 +122,8 @@ export function ControlRail(props: ControlRailProps) {
   const statusLabel = t(KEYS.rail.status(status ?? 'all'));
   const healthLabel = t(KEYS.rail.health(health ?? 'any'));
   const sortLabel = t(KEYS.rail.sort(sort));
+  // The list filters on the client, so every keystroke counts at once.
+  const search = useSearchDraft({ value: query, onSearch: props.onQuery, settleMs: 0 });
   const healthDot = healthDotOf(health, hasProblems);
   // Every status stays listed, zero counts included (H:1950 — "Paused 0", "Stopped").
   const statusRows = STATUS_FILTERS;
@@ -273,8 +276,8 @@ export function ControlRail(props: ControlRailProps) {
         />
         <input
           type="search"
-          value={query}
-          onChange={(event) => props.onQuery(event.target.value)}
+          value={search.draft}
+          onChange={(event) => search.type(event.target.value)}
           placeholder={t(KEYS.rail.search)}
           aria-label={t(KEYS.rail.search)}
           data-testid={IDS.search}
