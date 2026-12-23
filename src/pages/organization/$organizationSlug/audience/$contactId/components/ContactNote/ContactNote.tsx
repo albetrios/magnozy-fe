@@ -132,7 +132,7 @@ export function ContactNote({
         <p
           role="alert"
           data-testid={CONTACT_TEST_IDS.noteChanged}
-          className="text-warning-foreground text-caption"
+          className="text-warning-foreground text-caption mt-1.5"
         >
           {t(KEYS.changed)}
         </p>
