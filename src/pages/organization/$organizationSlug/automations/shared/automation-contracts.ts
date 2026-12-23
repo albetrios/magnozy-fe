@@ -73,6 +73,9 @@ export const automationRowWire = wireSchema<ApiAutomationRow>()(
       first_message: z.string().nullable(),
       first_button_title: z.string().nullable(),
       message_count: z.number(),
+      // Whether the follow step is on (magnozy-be fix-lane-thirteen-edge-cases, AU-S3); optional
+      // until that release is live everywhere — absent, 0 followers reads as before.
+      has_follow_step: z.boolean().optional(),
     }),
     // The post or reel it listens to (magnozy-be fix-design-ditto BR1); optional until that
     // release is live everywhere.
@@ -102,6 +105,8 @@ export interface AutomationRow {
   tappedPercent: number | null;
   /** Followers its follow step gained (not following → following), all time. */
   followersCount: number;
+  /** Whether it asks people to follow; absent when the server does not send it yet. */
+  hasFollowStep?: boolean;
   /** Direct messages it sent, all time (public replies and follow checks excluded). */
   messagesCount: number;
   /** The keywords as saved; `[]` for a way to start without keywords. */
@@ -142,6 +147,9 @@ export function toAutomationRow(row: z.output<typeof automationRowWire>): Automa
     runsStarted: row.runs_started,
     tappedPercent: row.tapped_percent,
     followersCount: row.followers_count,
+    ...(row.summary.has_follow_step === undefined
+      ? {}
+      : { hasFollowStep: row.summary.has_follow_step }),
     messagesCount: row.messages_count,
     keywords: row.summary.keywords,
     firstMessage: row.summary.first_message,

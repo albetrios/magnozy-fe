@@ -84,6 +84,32 @@ describe('AutomationRow', () => {
     expect(await screen.findByText('+19')).toBeInTheDocument();
   });
 
+  it('shows 0 for a follow step nobody used yet, "—" only without one (AU-S3)', async () => {
+    const { unmount } = renderWithProviders(
+      <AutomationRow
+        row={{ ...row, hasFollowStep: true }}
+        index={0}
+        swipe={false}
+        {...handlers()}
+      />,
+    );
+    expect(
+      await screen.findByRole('group', { name: /0 followers gained/ }),
+    ).toHaveTextContent('0followers');
+    unmount();
+    renderWithProviders(
+      <AutomationRow
+        row={{ ...row, hasFollowStep: false }}
+        index={0}
+        swipe={false}
+        {...handlers()}
+      />,
+    );
+    expect(
+      await screen.findByRole('group', { name: /no follow step/ }),
+    ).toHaveTextContent('—followers');
+  });
+
   it('shows the keywords, first button and first message the row summary says', async () => {
     renderWithProviders(
       <AutomationRow

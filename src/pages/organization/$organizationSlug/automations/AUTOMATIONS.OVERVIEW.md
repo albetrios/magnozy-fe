@@ -23,6 +23,9 @@ client so the counts stay exact), `GET /app/health/problems?state=open`,
 `GET /app/social/channel-accounts?channel=instagram`. Writes: go-live, pause (keep / cancel),
 delete + Undo (restore, 7s), duplicate, failed-messages retry, and "Answer missed comments".
 
+**Followers in a row** (AU-S3): `summary.has_follow_step` tells a follow step nobody used yet (`0`,
+read "0 followers gained") from an automation without one ("—", read "no follow step").
+
 **Go live / Resume from a row** first reads `GET /app/automations/{id}` (`getAutomationContent`) and
 opens "can't go live yet" instead of the confirm for what magnozy-be would accept: a draft without
 words, and a starter message without the link button it promises (`@/shared/app/starter-message.ts`, the

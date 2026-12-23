@@ -62,7 +62,7 @@ The BRIEF acceptance criteria one by one ([`plans/acceptance.md`](plans/acceptan
 
 | #   | Work item                                                                                    | Kind       | Depends on                    | Skill/driver                               | Acceptance   | Assignee | Status |
 | --- | -------------------------------------------------------------------------------------------- | ---------- | ----------------------------- | ------------------------------------------ | ------------ | -------- | ------ |
-| 1   | #14 — a follow step nobody used yet shows 0                                                  | copy       | — (R1's shape)                | fe-i18n-constants                          | BRIEF AC 1   | Claude   | open   |
+| 1   | #14 — a follow step nobody used yet shows 0                                                  | copy       | — (R1's shape)                | fe-i18n-constants                          | BRIEF AC 1   | Claude   | done   |
 | 2   | #6, #7 — one rule for "is it really answering": row, top line, filter, builder pill, top bar | structural | 1 (the row and its contracts) | fe-i18n-constants + fe-e2e-testids         | BRIEF AC 2–4 | Claude   | open   |
 | 3   | #13 — a switched-on step the plan lacks stops "Ready"; the tile names the plan               | structural | —                             | fe-component-promotion + fe-i18n-constants | BRIEF AC 5–6 | Claude   | open   |
 | 4   | #15 — the server's warnings after Go live and Save                                           | structural | 3 (the go-live path)          | fe-http-forms-errors                       | BRIEF AC 7   | Claude   | open   |
