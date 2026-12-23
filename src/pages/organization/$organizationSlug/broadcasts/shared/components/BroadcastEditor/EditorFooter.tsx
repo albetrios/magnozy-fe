@@ -37,7 +37,7 @@ export function EditorFooter({
   /** "Fill in a name, … first" — the tooltip while not ready. */
   missing: string;
   busy: 'draft' | 'send' | null;
-  /** Off once the broadcast started while the editor was open: only Save draft is left (#17). */
+  /** Off once the broadcast started (#17) or was cancelled while the editor was open: only Save draft is left. */
   canSend?: boolean;
   onSaveDraft: () => void;
   onSubmit: () => void;

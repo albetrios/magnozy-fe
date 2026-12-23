@@ -9,10 +9,11 @@ import { HttpError } from '@/shared/errors/HttpError.ts';
 import { useLocaleStore } from '@/shared/store/useLocaleStore/index.ts';
 import { useOrganizationStore } from '@/shared/store/useOrganizationStore/index.ts';
 
+import { BROADCASTS_KEYS, BROADCASTS_NS } from '../../../broadcasts.constants.ts';
 import { blankValues } from '../../broadcast-editor-model.ts';
 import { broadcastFixture } from '../../broadcasts.fixtures.ts';
 import { broadcastsQueryKeys } from '../../broadcasts-query-keys.ts';
-import { useSaveBroadcast } from './useBroadcastEditor.ts';
+import { type EditorSave, useSaveBroadcast } from './useBroadcastEditor.ts';
 
 const api = vi.hoisted(() => ({
   createBroadcast: vi.fn(),
@@ -49,8 +50,28 @@ describe('useSaveBroadcast', () => {
     );
   });
 
+  it('asks a send again as it was when its answer was lost, and saves nothing over it (#16)', async () => {
+    api.sendBroadcast.mockRejectedValueOnce(
+      new HttpError('Network', 0, '/app/broadcasts/bc_new/send', 'POST', {}),
+    );
+    const { result } = renderHook(() => useSaveBroadcast('cha_1', null), { wrapper });
+    for (let press = 0; press < 2; press += 1) {
+      await act(async () => {
+        await result.current
+          .mutateAsync({ values, intent: 'send' })
+          .catch(() => undefined);
+      });
+    }
+    expect(api.createBroadcast).toHaveBeenCalledTimes(1);
+    expect(api.updateBroadcast).not.toHaveBeenCalled();
+    expect(api.sendBroadcast).toHaveBeenCalledTimes(2);
+    expect(api.sendBroadcast.mock.calls[1]).toEqual(api.sendBroadcast.mock.calls[0]);
+  });
+
   it('creates once, then updates on a retry', async () => {
-    api.sendBroadcast.mockRejectedValueOnce(new Error('down'));
+    api.sendBroadcast.mockRejectedValueOnce(
+      new HttpError('HTTP 422', 422, '/app/broadcasts/bc_new/send', 'POST', {}),
+    );
     const { result } = renderHook(() => useSaveBroadcast('cha_1', null), { wrapper });
     await act(async () => {
       await result.current.mutateAsync({ values, intent: 'send' }).catch(() => undefined);
@@ -175,29 +196,206 @@ describe('useSaveBroadcast', () => {
       );
     });
 
-    it('saves the draft when someone else cancelled or deleted it meanwhile', async () => {
-      for (const gone of [
-        refusal(409, 'transition_not_allowed'),
-        refusal(404, 'broadcast_not_found'),
-      ]) {
-        api.cancelBroadcast.mockRejectedValueOnce(gone);
+    const cancelledToast =
+      'This broadcast was cancelled or replaced meanwhile. Your change is saved as a draft.';
+    const offAlready = [
+      ['cancelled or replaced', refusal(409, 'transition_not_allowed')],
+      ['deleted', refusal(404, 'broadcast_not_found')],
+    ] as const;
+
+    it.each(offAlready)(
+      'keeps the change as a draft and says so when it was %s as Save draft was pressed',
+      async (_how, refused) => {
+        api.cancelBroadcast.mockRejectedValueOnce(refused);
         const { result } = editor();
         await save(result, 'draft');
         expect(notifyMock.error).not.toHaveBeenCalled();
-      }
-    });
+        expect(notifyMock.success).toHaveBeenCalledWith(cancelledToast);
+      },
+    );
 
-    it('replaces nothing once the editor knows it was cancelled', async () => {
+    it.each(offAlready)(
+      'never sends the change on its own when it was %s as Send was pressed',
+      async (_how, refused) => {
+        api.sendBroadcast.mockRejectedValue(refused);
+        api.getBroadcast.mockResolvedValue(broadcastFixture({ id: 'bc_new' }));
+        const { result } = editor();
+        await save(result, 'send');
+        expect(notifyMock.error).not.toHaveBeenCalled();
+        expect(notifyMock.success).toHaveBeenCalledWith(cancelledToast);
+        await save(result, 'send');
+        for (const [, body] of api.sendBroadcast.mock.calls) {
+          expect(body).toEqual({ mode: 'now', replaces_broadcast_id: 'bc_old' });
+        }
+      },
+    );
+
+    it('keeps the change as a draft, unsent, once the editor knows it was cancelled', async () => {
       const { result, rerender } = editor();
       rerender({ current: broadcastFixture({ id: 'bc_old', status: 'cancelled' }) });
       await save(result, 'send');
-      expect(api.sendBroadcast).toHaveBeenCalledWith(
-        'bc_new',
-        { mode: 'now' },
-        expect.any(String),
+      expect(api.createBroadcast).toHaveBeenCalledTimes(1);
+      expect(api.sendBroadcast).not.toHaveBeenCalled();
+      expect(notifyMock.success).toHaveBeenCalledWith(cancelledToast);
+    });
+
+    it('is told apart from our own copy having gone out', async () => {
+      // The first answer was a server failure after the swap: the same request now meets a sent copy.
+      api.sendBroadcast
+        .mockRejectedValueOnce(refusal(500, 'internal'))
+        .mockRejectedValueOnce(refusal(409, 'transition_not_allowed'));
+      api.getBroadcast.mockResolvedValue(
+        broadcastFixture({ id: 'bc_new', name: 'Spring', status: 'sending' }),
+      );
+      const { result } = editor();
+      await save(result, 'send');
+      await save(result, 'send');
+      expect(notifyMock.success).toHaveBeenCalledTimes(1);
+      expect(notifyMock.success).toHaveBeenCalledWith(
+        i18n.t(BROADCASTS_KEYS.editor.toast.sending, {
+          ns: BROADCASTS_NS,
+          name: 'Spring',
+        }),
       );
     });
   });
+
+  describe('a send whose answer was lost (#16)', () => {
+    const lost = () =>
+      new HttpError('Network', 0, '/app/broadcasts/bc_new/send', 'POST', {});
+    const stillRunning = () =>
+      new HttpError('HTTP 409', 409, '/app/broadcasts/bc_new/send', 'POST', {
+        error: { code: 'conflict_in_flight' },
+      });
+    const changed = { ...values, name: 'Spring again' };
+    const press = async (
+      result: { current: ReturnType<typeof useSaveBroadcast> },
+      pressed: EditorSave,
+    ) => {
+      await act(async () => {
+        await result.current.mutateAsync(pressed).catch(() => undefined);
+      });
+    };
+    const editor = () =>
+      renderHook(() => useSaveBroadcast('cha_1', null), { wrapper }).result;
+
+    const wentOut = async (status: 'scheduled' | 'sending', second: EditorSave) => {
+      api.sendBroadcast.mockRejectedValueOnce(lost());
+      api.getBroadcast.mockResolvedValue(broadcastFixture({ id: 'bc_new', status }));
+      const result = editor();
+      await press(result, { values, intent: 'send' });
+      api.createBroadcast.mockResolvedValue(broadcastFixture({ id: 'bc_edit' }));
+      await press(result, second);
+      // The one that went out is never saved over, and the typed words are always kept.
+      expect(api.updateBroadcast).not.toHaveBeenCalled();
+      expect(api.createBroadcast).toHaveBeenCalledTimes(2);
+    };
+
+    it('went out: changed words replace it in one step, so nobody gets both', async () => {
+      await wentOut('scheduled', { values: changed, intent: 'send' });
+      expect(api.sendBroadcast).toHaveBeenLastCalledWith(
+        'bc_edit',
+        expect.objectContaining({ replaces_broadcast_id: 'bc_new' }),
+        expect.any(String),
+      );
+    });
+
+    it('went out: Save draft takes it off the schedule while it has not started', async () => {
+      await wentOut('scheduled', { values: changed, intent: 'draft' });
+      expect(api.sendBroadcast).toHaveBeenCalledTimes(1);
+      expect(api.cancelBroadcast).toHaveBeenCalledWith('bc_new', expect.any(String), {
+        onlyIfNotStarted: true,
+      });
+    });
+
+    it('went out and started: the change stays a draft and nothing is sent or stopped', async () => {
+      await wentOut('sending', { values: changed, intent: 'send' });
+      expect(api.sendBroadcast).toHaveBeenCalledTimes(1);
+      expect(api.cancelBroadcast).not.toHaveBeenCalled();
+    });
+
+    it('goes on with the changed words when it did not go out', async () => {
+      api.sendBroadcast.mockRejectedValueOnce(lost());
+      api.getBroadcast.mockResolvedValue(broadcastFixture({ id: 'bc_new' }));
+      const result = editor();
+      await press(result, { values, intent: 'send' });
+      await press(result, { values: changed, intent: 'send' });
+      expect(api.updateBroadcast).toHaveBeenCalledWith(
+        'bc_new',
+        expect.objectContaining({ name: 'Spring again' }),
+        expect.any(String),
+      );
+      expect(api.sendBroadcast).toHaveBeenCalledTimes(2);
+      expect(api.sendBroadcast.mock.calls[1]?.[2]).not.toBe(
+        api.sendBroadcast.mock.calls[0]?.[2],
+      );
+    });
+
+    it('changes nothing while nobody can say whether it went out', async () => {
+      api.sendBroadcast.mockRejectedValueOnce(lost());
+      api.getBroadcast.mockRejectedValue(lost());
+      const result = editor();
+      await press(result, { values, intent: 'send' });
+      await press(result, { values, intent: 'draft' });
+      expect(api.updateBroadcast).not.toHaveBeenCalled();
+      expect(notifyMock.success).not.toHaveBeenCalled();
+    });
+
+    it('is asked again as it was with a picked picture, whose every press has a new key', async () => {
+      api.uploadMessagePicture.mockResolvedValue('upl_1');
+      api.sendBroadcast.mockRejectedValueOnce(lost());
+      const file = new File(['bytes'], 'hero.png', { type: 'image/png' });
+      const image = { url: 'blob:hero', name: 'hero.png', file, uploadId: null };
+      const withPicture = {
+        ...values,
+        messages: [{ text: 'Hi', buttons: [], waitMinutes: 0, original: null, image }],
+      };
+      const result = editor();
+      await press(result, { values: withPicture, intent: 'send' });
+      await press(result, { values: withPicture, intent: 'send' });
+      expect(api.updateBroadcast).not.toHaveBeenCalled();
+      expect(api.sendBroadcast).toHaveBeenCalledTimes(2);
+      expect(api.sendBroadcast.mock.calls[1]).toEqual(api.sendBroadcast.mock.calls[0]);
+    });
+
+    it.each([
+      ['on the first press', [stillRunning()]],
+      ['when asked again', [lost(), stillRunning()]],
+    ])('stays remembered while it still runs, %s', async (_when, answers) => {
+      for (const answer of answers) api.sendBroadcast.mockRejectedValueOnce(answer);
+      const result = editor();
+      for (let count = 0; count <= answers.length; count += 1) {
+        await press(result, { values, intent: 'send' });
+      }
+      expect(api.updateBroadcast).not.toHaveBeenCalled();
+      expect(api.sendBroadcast).toHaveBeenCalledTimes(answers.length + 1);
+      for (const call of api.sendBroadcast.mock.calls) {
+        expect(call).toEqual(api.sendBroadcast.mock.calls[0]);
+      }
+    });
+  });
+
+  it.each(['send', 'draft'] as const)(
+    'reads the broadcasts again when the %s request fails, so reopening shows the truth',
+    async (intent) => {
+      const failure = new HttpError('Network', 0, '/app/broadcasts', 'POST', {});
+      api.sendBroadcast.mockRejectedValue(failure);
+      api.cancelBroadcast.mockRejectedValue(failure);
+      const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
+      const oneKey = broadcastsQueryKeys.one('org_1', 'bc_old');
+      const opened = broadcastFixture({ id: 'bc_old', status: 'scheduled' });
+      client.setQueryData(oneKey, opened);
+      const { result } = renderHook(() => useSaveBroadcast('cha_1', opened), {
+        wrapper: ({ children }: { children: ReactNode }) => (
+          <QueryClientProvider client={client}>{children}</QueryClientProvider>
+        ),
+      });
+      await act(async () => {
+        await result.current.mutateAsync({ values, intent }).catch(() => undefined);
+      });
+      expect(client.getQueryState(oneKey)?.isInvalidated).toBe(true);
+    },
+  );
 
   it('uploads a picked picture once and saves it as an image message before the text', async () => {
     api.uploadMessagePicture.mockResolvedValue('upl_1');

@@ -8,6 +8,7 @@ import {
   apiErrorReasonOf,
   isHttpError,
   isRecordChanged,
+  isStillInFlight,
 } from '@/shared/errors/HttpError.ts';
 import { mapValidationErrors } from '@/shared/errors/map-validation-errors.ts';
 import { notify } from '@/shared/notify/index.ts';
@@ -30,16 +31,6 @@ import { type BuilderStep, railSteps } from '../../edit.rail.ts';
  */
 export function gotNoAnswer(error: unknown): boolean {
   return isHttpError(error) && error.status === 0;
-}
-
-/**
- * Pure: whether the server is still running an earlier request sent with the same idempotency key
- * (`409`, code `conflict_in_flight`): that request has not answered yet and may still land.
- */
-export function isStillInFlight(error: unknown): boolean {
-  if (!isHttpError(error) || error.status !== 409) return false;
-  const body = error.data as { error?: { code?: unknown } } | null | undefined;
-  return body?.error?.code === 'conflict_in_flight';
 }
 
 /**

@@ -5,8 +5,10 @@ import i18n from '@/lib/i18n/i18n.ts';
 import { viewerTimeZone } from '@/lib/i18n/viewer-time-zone.ts';
 import {
   apiErrorReasonOf,
+  isClientRefusal,
   isNotFound,
   isRecordChanged,
+  isStillInFlight,
 } from '@/shared/errors/HttpError.ts';
 import { useAppMutation } from '@/shared/hooks/useAppMutation/index.ts';
 import { useAppQuery } from '@/shared/hooks/useAppQuery/index.ts';
@@ -16,7 +18,7 @@ import { useOrganizationId } from '@/shared/store/useOrganizationStore/index.ts'
 
 import { BROADCASTS_KEYS, BROADCASTS_NS } from '../../../broadcasts.constants.ts';
 import { draftOf, type EditorValues, sendPlanOf } from '../../broadcast-editor-model.ts';
-import { hasStarted } from '../../broadcast-status.ts';
+import { hasStarted, isOnSchedule } from '../../broadcast-status.ts';
 import * as api from '../../broadcasts-api.ts';
 import type { Broadcast } from '../../broadcasts-contracts.ts';
 import { broadcastsQueryKeys } from '../../broadcasts-query-keys.ts';
@@ -122,12 +124,32 @@ const ALREADY_STARTED = 'broadcast_already_started';
 const isAlreadyOff = (error: unknown) =>
   isNotFound(error) || apiErrorReasonOf(error) === 'transition_not_allowed';
 
-/** What a save did: the row it saved, and the broadcast it left alone because it had started. */
-export interface EditorSaved {
+/**
+ * What a save did, with the row it saved: kept it as a draft, sent it, or kept it as a draft and
+ * sent nothing because the broadcast it was to replace had `started` (whose numbers say how many
+ * people already got it) or was `cancelled`, replaced or deleted by someone else.
+ */
+export type EditorSaved =
+  | { outcome: 'draft' | 'sent' | 'cancelled'; saved: Broadcast }
+  | { outcome: 'started'; saved: Broadcast; started: Broadcast };
+
+/** One send of a saved draft, kept while nobody knows whether it went out. */
+interface SendRequest {
+  id: string;
+  body: Parameters<typeof api.sendBroadcast>[1];
+  key: string;
+  /** The draft as it was saved. */
   saved: Broadcast;
-  /** `null` when nothing had started; its numbers say how many people already got it. */
-  started: Broadcast | null;
+  /** What the editor held ({@link wordsOf}). */
+  words: string;
 }
+
+/** The values as text, to tell whether they changed; a picked file counts by its own `blob:` url. */
+const wordsOf = (values: EditorValues) => JSON.stringify(values);
+
+/** Whether a broadcast this editor saved as a draft went out since. */
+const wentOut = (broadcast: Broadcast) =>
+  isOnSchedule(broadcast.status) || hasStarted(broadcast.status);
 
 /** "It already started: 1 of 6 people got it. …" — without the numbers while they are still 0. */
 function startedKeptMessage(
@@ -154,7 +176,14 @@ function startedKeptMessage(
  * @remarks
  * A broadcast that started meanwhile is never stopped (#17): the change stays a new draft, nothing
  * else is sent, and the toast says how many people already got it. `original` is the broadcast as
- * the page last read it; what the editor opened with decides what an edit replaces.
+ * the page last read it; what the editor opened with decides what an edit replaces. One that was
+ * cancelled, replaced or deleted meanwhile is treated the same: someone else may have sent their
+ * own copy of it, so the change stays a draft and is only sent from there, on purpose.
+ *
+ * A send whose answer was lost is settled by the next press, whatever it is, before anything is
+ * saved: the same words sent again repeat the same request (magnozy-be answers what it answered
+ * first); anything else reads the broadcast. If it went out, the press is an edit of that broadcast,
+ * so no typed word is lost and nothing goes out twice.
  *
  * An update sends the `updated_at` it builds on — the one the editor opened with, then the one
  * each save answers — so a save another tab made meanwhile answers `409 record_changed` (the
@@ -175,14 +204,14 @@ export function useSaveBroadcast(accountId: string | null, original: Broadcast |
   // What the editor opened: after a 409 the page re-reads the broadcast and passes the new row
   // in, and a draft someone else scheduled meanwhile must not be taken off their schedule here.
   const opened = useRef(original);
-  const offSchedule = useRef(false);
   const uploaded = useRef(new Map<File, string>());
+  /** The send that may have gone out: its answer was lost, the server failed, or it still runs. */
+  const unanswered = useRef<SendRequest | null>(null);
 
   /** The scheduled broadcast this edit still has to take off the schedule, or `null`. */
   const toReplace = (): string | null => {
     const openedWith = opened.current;
-    if (!openedWith || openedWith.status === 'draft' || offSchedule.current) return null;
-    return original?.status === 'cancelled' ? null : openedWith.id;
+    return openedWith && openedWith.status !== 'draft' ? openedWith.id : null;
   };
 
   /** The values saved as this editor's draft: made once, then updated. */
@@ -208,58 +237,126 @@ export function useSaveBroadcast(accountId: string | null, original: Broadcast |
       saved = await api.createBroadcast(accountId ?? '', draft, idempotencyKey);
     }
     base.current = { id: saved.id, updatedAt: saved.updated_at };
+    // It was still a draft, so the earlier send did not go out.
+    unanswered.current = null;
     return saved;
   };
 
+  /** The broadcast an edit had to leave alone, when that is why it was refused; else `null`. */
+  const startedOf = async (
+    error: unknown,
+    replaced: string,
+  ): Promise<Broadcast | null> => {
+    if (apiErrorReasonOf(error) !== ALREADY_STARTED) return null;
+    // Its numbers are a courtesy: the change is saved whether or not they can be read.
+    return api.getBroadcast(replaced).catch(() => opened.current);
+  };
+
+  /** A refused send or cancel says the broadcasts on screen are not what they were: read them again. */
+  const readAgain = () => {
+    void queryClient.invalidateQueries({
+      queryKey: broadcastsQueryKeys.all(organizationId),
+    });
+  };
+
+  /** Send the saved draft; one that takes the place of a broadcast does both in this request. */
+  const send = async (request: SendRequest): Promise<EditorSaved> => {
+    const { id, body, key, saved } = request;
+    try {
+      const sent = await api.sendBroadcast(id, body, key);
+      unanswered.current = null;
+      return { outcome: 'sent', saved: sent };
+    } catch (error) {
+      readAgain();
+      // None of these say it did not go out, so the next press settles it first.
+      if (!isClientRefusal(error) || isStillInFlight(error) || isAlreadyOff(error)) {
+        unanswered.current = request;
+      }
+      const replaced = body.replaces_broadcast_id;
+      const started = replaced === undefined ? null : await startedOf(error, replaced);
+      if (started) return { outcome: 'started', saved, started };
+      if (!isAlreadyOff(error)) throw error;
+      // The same refusal for two reasons: this draft went out already, or the one it replaces is off.
+      const now = await api.getBroadcast(id).catch(() => {
+        throw error;
+      });
+      if (wentOut(now)) return { outcome: 'sent', saved: now };
+      if (replaced === undefined || now.status !== 'draft') throw error;
+      return { outcome: 'cancelled', saved };
+    }
+  };
+
+  /**
+   * Settles the send nobody knows about: asked again with the same words, its outcome. With other
+   * words, or Save draft, one that went out is what this editor edits from now on; `null`.
+   */
+  const settle = async ({ values, intent }: EditorSave): Promise<EditorSaved | null> => {
+    const request = unanswered.current;
+    if (request === null) return null;
+    if (intent === 'send' && request.words === wordsOf(values)) return send(request);
+    const now = await api.getBroadcast(request.id);
+    if (wentOut(now)) {
+      opened.current = now;
+      base.current = null;
+      unanswered.current = null;
+    }
+    return null;
+  };
+
   return useAppMutation({
-    mutationFn: async ({ values, intent }: EditorSave, action): Promise<EditorSaved> => {
+    mutationFn: async (save: EditorSave, action): Promise<EditorSaved> => {
+      const { values, intent } = save;
+      const settled = await settle(save);
+      if (settled) return settled;
       const saved = await saveDraft(values, action.idempotencyKey);
       const replaced = toReplace();
-      if (replaced !== null && original && hasStarted(original.status)) {
-        return { saved, started: original };
+      // The page re-reads the broadcast it opened, not one this editor sent since.
+      const current = opened.current?.id === original?.id ? original : opened.current;
+      if (replaced !== null && current && hasStarted(current.status)) {
+        return { outcome: 'started', saved, started: current };
       }
+      if (replaced !== null && current?.status === 'cancelled') {
+        return { outcome: 'cancelled', saved };
+      }
+      if (intent === 'send') {
+        return send({
+          id: saved.id,
+          body: {
+            ...sendPlanOf(values, timeZone),
+            ...(replaced === null ? {} : { replaces_broadcast_id: replaced }),
+          },
+          key: `${action.idempotencyKey}-send`,
+          saved,
+          words: wordsOf(values),
+        });
+      }
+      if (replaced === null) return { outcome: 'draft', saved };
       try {
-        if (intent === 'send') {
-          const sent = await api.sendBroadcast(
-            saved.id,
-            {
-              ...sendPlanOf(values, timeZone),
-              ...(replaced === null ? {} : { replaces_broadcast_id: replaced }),
-            },
-            `${action.idempotencyKey}-send`,
-          );
-          offSchedule.current = true;
-          return { saved: sent, started: null };
-        }
-        if (replaced !== null) {
-          await api.cancelBroadcast(replaced, `${action.idempotencyKey}-cancel`, {
-            onlyIfNotStarted: true,
-          });
-          offSchedule.current = true;
-        }
-        return { saved, started: null };
+        await api.cancelBroadcast(replaced, `${action.idempotencyKey}-cancel`, {
+          onlyIfNotStarted: true,
+        });
       } catch (error) {
-        if (replaced === null) throw error;
-        if (apiErrorReasonOf(error) === ALREADY_STARTED) {
-          // Its numbers are a courtesy: the change is saved whether or not they can be read.
-          const started = await api.getBroadcast(replaced).catch(() => opened.current);
-          return { saved, started };
-        }
-        if (!isAlreadyOff(error)) throw error;
-        // Someone else cancelled or deleted it: a draft is all there is to save, and the next
-        // press of Send sends it on its own.
-        offSchedule.current = true;
-        if (intent === 'draft') return { saved, started: null };
+        readAgain();
+        const started = await startedOf(error, replaced);
+        if (started) return { outcome: 'started', saved, started };
+        if (isAlreadyOff(error)) return { outcome: 'cancelled', saved };
         throw error;
       }
+      return { outcome: 'draft', saved };
     },
     invalidateKeys: [broadcastsQueryKeys.all(organizationId)],
-    successMessage: ({ saved, started }, { intent }) => {
-      if (started) return startedKeptMessage(started, formatNumber);
-      const name = saved.name;
-      if (intent === 'draft') return t(BROADCASTS_KEYS.editor.toast.saved, { name });
-      if (saved.status === 'sending')
-        return t(BROADCASTS_KEYS.editor.toast.sending, { name });
+    successMessage: (result) => {
+      if (result.outcome === 'started') {
+        return startedKeptMessage(result.started, formatNumber);
+      }
+      if (result.outcome === 'cancelled') {
+        return t(BROADCASTS_KEYS.editor.toast.cancelledKept);
+      }
+      const { name, status } = result.saved;
+      if (result.outcome === 'draft') {
+        return t(BROADCASTS_KEYS.editor.toast.saved, { name });
+      }
+      if (hasStarted(status)) return t(BROADCASTS_KEYS.editor.toast.sending, { name });
       return t(BROADCASTS_KEYS.editor.toast.scheduled, { name });
     },
   });

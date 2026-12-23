@@ -2,6 +2,7 @@ import type { TFunction } from 'i18next';
 
 import { BROADCASTS_KEYS } from '../../../broadcasts.constants.ts';
 import { type EditorErrors, missingParts } from '../../broadcast-editor-model.ts';
+import { hasStarted, isOnSchedule } from '../../broadcast-status.ts';
 import type { AudienceCount, Broadcast } from '../../broadcasts-contracts.ts';
 
 const KEYS = BROADCASTS_KEYS.editor;
@@ -28,22 +29,19 @@ export function missingTooltip(t: TFunction, errors: EditorErrors): string {
 export function footerHint({
   t,
   named,
-  scheduled,
-  started,
+  original,
   count,
   formatNumber,
 }: {
   t: TFunction;
   named: boolean;
-  /** The broadcast being edited is on the schedule. */
-  scheduled: boolean;
-  /** The broadcast being edited, once it started while the editor was open; else `null`. */
-  started: Broadcast | null;
+  /** The broadcast being edited as last read — it may have started or been cancelled; `null` for a new one. */
+  original: Broadcast | null;
   count: AudienceCount | undefined;
   formatNumber: (value: number) => string;
 }): string {
-  if (started) {
-    const { sent, matched } = started.numbers;
+  if (original && hasStarted(original.status)) {
+    const { sent, matched } = original.numbers;
     // The first seconds: its people are still being gathered, so there is no number to say.
     if (matched === 0) return t(KEYS.footer.hintStartedCounting);
     return t(KEYS.footer.hintStarted, {
@@ -52,7 +50,8 @@ export function footerHint({
       formattedCount: formatNumber(matched),
     });
   }
-  if (scheduled) return t(KEYS.footer.hintScheduled);
+  if (original?.status === 'cancelled') return t(KEYS.footer.hintCancelled);
+  if (original && isOnSchedule(original.status)) return t(KEYS.footer.hintScheduled);
   if (!named) return t(KEYS.footer.hintUnnamed);
   const matched = count?.matched ?? null;
   if (matched === null) return t(KEYS.footer.hintDraftUnknown);
