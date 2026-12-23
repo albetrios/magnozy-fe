@@ -26,6 +26,7 @@ import {
   readinessProblems,
   recentlyChangedSeconds,
 } from '../../automation-errors.ts';
+import { notifyWarnings } from '../../automation-warnings.ts';
 import { START_PICKER_KEYS } from '../../components/StartPicker/start-picker.constants.ts';
 import { PLAN_LOCKABLE_FEATURES } from '../../plan-locks.ts';
 
@@ -67,7 +68,8 @@ interface Target {
  * delete (+ Undo → restore), duplicate. A status change is locked for 10s per automation on
  * this screen (the prototype's `lockSet`), and magnozy-be's own `automation_recently_changed`
  * answers the same toast. No Undo on a status change: magnozy-be refuses a second change
- * inside those 10s, so an Undo inside the 7s window could never land (D-row in the report).
+ * inside those 10s, so an Undo inside the 7s window could never land (D-row in the report). What
+ * magnozy-be warns about on a go-live or a restore follows the success toast (AU-T1).
  */
 export function useAutomationStatusActions() {
   const { t } = useTranslation(AUTOMATIONS_NS);
@@ -154,14 +156,16 @@ export function useAutomationStatusActions() {
       { resume, first }: { resume: boolean; first: boolean },
     ): Promise<StatusOutcome> => {
       if (isLocked(target.id)) return { kind: 'locked' };
+      let warnings: string[];
       try {
-        await goLiveAutomation(target.id);
+        warnings = await goLiveAutomation(target.id);
       } catch (error) {
         return settle(target, error);
       }
       locks.current.set(target.id, Date.now());
       refresh();
       notify.success(t(liveToastKey({ resume, first })));
+      notifyWarnings(warnings);
       return { kind: 'done' };
     },
     [isLocked, refresh, settle, t],
@@ -193,8 +197,9 @@ export function useAutomationStatusActions() {
    */
   const undoRemove = useCallback(
     async (target: Target, restoreKey: string) => {
+      let warnings: string[];
       try {
-        await restoreAutomation(target.id, restoreKey);
+        warnings = await restoreAutomation(target.id, restoreKey);
       } catch (error) {
         notifyError(error);
         return;
@@ -202,17 +207,20 @@ export function useAutomationStatusActions() {
       if (target.status !== 'live') {
         refresh();
         notify.success(t(KEYS.toast.restored));
+        notifyWarnings(warnings);
         return;
       }
       try {
-        await goLiveAutomation(target.id);
+        const liveWarnings = await goLiveAutomation(target.id);
         locks.current.set(target.id, Date.now());
         notify.success(t(KEYS.toast.restoredLive));
+        warnings.push(...liveWarnings);
       } catch {
         notify.warning(t(KEYS.toast.restoredPaused));
       } finally {
         refresh();
       }
+      notifyWarnings(warnings);
     },
     [refresh, t],
   );

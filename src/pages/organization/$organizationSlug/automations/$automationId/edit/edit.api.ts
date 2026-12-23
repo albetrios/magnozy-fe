@@ -4,6 +4,7 @@ import { API_BASE_PATH } from '@/core/config/constants.ts';
 import { api } from '@/core/http/api.ts';
 import { apiClient } from '@/core/http/fetch-client.ts';
 
+import { automationWarningsOf } from '../../shared/automation-warnings.ts';
 import {
   type AutomationDetail,
   automationDetailWire,
@@ -49,6 +50,13 @@ export async function createAutomation(
   return detailOf(res.data);
 }
 
+/** What a save answers: the automation as saved, and what magnozy-be warns about (AU-T1). */
+export interface SavedAutomation {
+  detail: AutomationDetail;
+  /** `meta.warnings` in its translated words; `[]` unless the automation is live. */
+  warnings: string[];
+}
+
 /**
  * `PATCH /app/automations/{id}` with `expected_updated_at`, so a change someone else saved
  * meanwhile answers `409 record_changed` instead of being overwritten.
@@ -57,12 +65,12 @@ export async function updateAutomation(
   automationId: string,
   body: AutomationWriteBody,
   expectedUpdatedAt: string,
-): Promise<AutomationDetail> {
+): Promise<SavedAutomation> {
   const res = await api.patch('/app/automations/{automation_id}', {
     params: { automation_id: automationId },
     body: { ...body, expected_updated_at: expectedUpdatedAt },
   });
-  return detailOf(res.data);
+  return { detail: detailOf(res.data), warnings: automationWarningsOf(res.meta) };
 }
 
 /** One of the account's tags with how many contacts carry it ("YOUR TAGS"). */

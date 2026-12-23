@@ -14,7 +14,7 @@ rows. Iteration `launch-2026-12-12-ntwn`, ledger row L24.
 - `automations.constants.ts` — i18n keys, test ids, timings (toggle lock 10s, stagger 40ms).
 - `components/` — `AutomationRow`, `ControlRail`, `ProblemsBanner`, `AutomationsHero`.
 - `shared/` — the family's API, wire contracts, errors, trigger catalog and hooks
-  (`useAutomationStatusActions`; `usePlanLocks` over `plan-locks.ts`, the parts the plan leaves off;
+  (`useAutomationStatusActions`; `usePlanLocks` over `shared/plan-locks.ts`, the parts the plan leaves off;
   the current account is the shared `useChannelAccounts`), used by the child routes too.
 
 ## Data
@@ -31,6 +31,12 @@ pill, the hero's count, the status counts and filter (`?status=notAnswering` hol
 reasons) and the builder's pill read it. While the account is paused the hero says so and links to its
 Settings page to resume it (`channel-account:manage`; others are only told); the shell's top bar says
 it too (`PausedNote`) and its Automations badge is gone.
+
+**Warnings** (AU-T1): magnozy-be answers a go-live, a live save and a restore with `meta.warnings` —
+never a refusal: another live automation uses the same word, a changed link name, a private account.
+`shared/automation-warnings.ts` reads them and shows each, in the server's translated words, as its
+own warning toast after the success one. A builder's quiet save before a go-live shows none: the
+go-live answers with them.
 
 **Followers in a row** (AU-S3): `summary.has_follow_step` tells a follow step nobody used yet (`0`,
 read "0 followers gained") from an automation without one ("—", read "no follow step").

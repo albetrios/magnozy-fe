@@ -21,7 +21,7 @@ const content = vi.hoisted(() =>
     }),
   ),
 );
-const goLiveCall = vi.hoisted(() => vi.fn());
+const goLiveCall = vi.hoisted(() => vi.fn(async (): Promise<string[]> => []));
 const openBackfill = vi.hoisted(() => vi.fn());
 const startBackfill = vi.hoisted(() => vi.fn());
 vi.mock('../../shared/automation-api.ts', async (importOriginal) => ({

@@ -9,11 +9,29 @@ import {
   getAutomationContent,
   getOnboardingChecklist,
   getOpenAutomationBackfill,
+  goLiveAutomation,
   listAutomationSuggestions,
   listHealthProblems,
+  restoreAutomation,
   startAutomationBackfill,
 } from './automation-api.ts';
 import { automationRowWire, toAutomationRow } from './automation-contracts.ts';
+
+describe('the warnings of a go-live and a restore (AU-T1)', () => {
+  const detail = '"offer" is also used by "Sale C". "Sale D" answers it.';
+  beforeEach(() => post.mockReset());
+
+  it('answers what magnozy-be warns about, none when it warns of nothing', async () => {
+    post.mockResolvedValue({
+      data: {},
+      meta: { warnings: [{ reason: 'keyword_shared', field: 'keywords', detail }] },
+    });
+    await expect(goLiveAutomation('aut_1')).resolves.toEqual([detail]);
+    await expect(restoreAutomation('aut_1', 'key')).resolves.toEqual([detail]);
+    post.mockResolvedValue({ data: {}, meta: {} });
+    await expect(goLiveAutomation('aut_1')).resolves.toEqual([]);
+  });
+});
 
 describe('listAutomationSuggestions', () => {
   beforeEach(() => get.mockReset());
