@@ -28,9 +28,11 @@ import { type BroadcastAction, FILTER_STATUSES } from './shared/broadcast-status
 import type { Broadcast } from './shared/broadcasts-contracts.ts';
 import {
   broadcastReportHref,
+  broadcastsHref,
   createBroadcastHref,
   editBroadcastHref,
 } from './shared/broadcasts-links.ts';
+import { SendingStopNote } from './shared/components/SendingStopNote/index.ts';
 import { useDuplicateBroadcast } from './shared/hooks/useBroadcastEditor/index.ts';
 import {
   useBroadcastList,
@@ -77,7 +79,8 @@ export function BroadcastsLayout() {
   const accountId = account.current?.id ?? null;
   const query = useMemo(() => listQueryOf(search), [search]);
   // A paused account holds its sends, so nothing on the way settles: no polling until resumed.
-  const live = useBroadcastsLive(accountId, account.current?.isPaused ?? false);
+  const isPaused = account.current?.isPaused ?? false;
+  const { live, sendingStop } = useBroadcastsLive(accountId, isPaused);
   const list = useBroadcastList(accountId, query, live);
   const totals = useBroadcastTotals(accountId, live);
   const statusCounts = useStatusCounts(accountId, live);
@@ -149,6 +152,7 @@ export function BroadcastsLayout() {
               broadcast={broadcast}
               index={index}
               segments={segments}
+              isPaused={isPaused}
               canWrite={canWrite}
               onOpenReport={openReport}
               onAction={onAction}
@@ -178,7 +182,7 @@ export function BroadcastsLayout() {
           canWrite={canWrite}
         />
         {/* A paused account sends nothing (D9): say so before anyone schedules or sends. */}
-        {account.current?.isPaused ? (
+        {isPaused ? (
           <p
             data-testid={BROADCASTS_TEST_IDS.paused}
             className={cn(
@@ -197,6 +201,16 @@ export function BroadcastsLayout() {
               },
             )}
           </p>
+        ) : null}
+        {/* Instagram stopped the sending (bug 26, D15); the owner's pause comes first. */}
+        {sendingStop !== null && !isPaused ? (
+          <SendingStopNote
+            stop={sendingStop}
+            handle={atHandle(account.current)}
+            organizationSlug={organizationSlug}
+            returnHref={broadcastsHref(organizationSlug, searchString)}
+            className="mt-2"
+          />
         ) : null}
         <BroadcastsToolbar
           search={search}

@@ -14,4 +14,11 @@ describe('BroadcastStatusChip', () => {
     const { container } = render(<BroadcastStatusChip status="waiting_for_chats" />);
     expect(container.querySelector('[data-status]')).toHaveAttribute('data-tone', 'sky');
   });
+
+  it('reads "On hold" over the real status while Instagram stopped it (bug 26)', () => {
+    const { container } = render(<BroadcastStatusChip status="sending" onHold />);
+    const chip = container.querySelector('[data-status="sending"]');
+    expect(chip).toHaveTextContent('On hold');
+    expect(chip).not.toHaveTextContent('Sending');
+  });
 });

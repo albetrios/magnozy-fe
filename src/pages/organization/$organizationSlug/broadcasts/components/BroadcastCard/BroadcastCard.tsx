@@ -258,6 +258,7 @@ export function BroadcastCard({
   broadcast,
   index,
   segments,
+  isPaused,
   canWrite,
   onOpenReport,
   onAction,
@@ -266,6 +267,8 @@ export function BroadcastCard({
   /** Its place in the list — stickers tilt left and right in turn. */
   index: number;
   segments: readonly Segment[];
+  /** The account is paused: that is said over the list, so a stop does not read "On hold". */
+  isPaused: boolean;
   canWrite: boolean;
   onOpenReport: (broadcast: Broadcast) => void;
   onAction: (action: BroadcastAction, broadcast: Broadcast) => void;
@@ -277,6 +280,7 @@ export function BroadcastCard({
   const actions = canWrite ? actionsOf(broadcast.status) : [];
   const AudienceIcon = audienceOf(broadcast).kind === 'tags' ? Tag : Users;
   const { name, status } = broadcast;
+  const onHold = broadcast.sending_stop !== null && !isPaused;
   const openReport = hasReport(status) ? () => onOpenReport(broadcast) : null;
 
   return (
@@ -299,6 +303,7 @@ export function BroadcastCard({
         </span>
         <BroadcastStatusChip
           status={status}
+          onHold={onHold}
           className="justify-self-start [grid-area:chip] md:hidden"
         />
         <div className="flex min-w-0 flex-col gap-1 [grid-area:body]">
@@ -306,7 +311,11 @@ export function BroadcastCard({
             <CardName name={name} label={t(KEYS.open, { name })} onOpen={openReport} />
           </h2>
           <div className="flex flex-wrap items-center gap-2">
-            <BroadcastStatusChip status={status} className="max-md:hidden" />
+            <BroadcastStatusChip
+              status={status}
+              onHold={onHold}
+              className="max-md:hidden"
+            />
             {showsAudienceCount(broadcast) ? (
               <span className="text-caption text-muted-foreground font-mono">
                 {t(KEYS.to, {

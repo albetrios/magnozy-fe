@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { type ReactNode, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
 import { formatAgo } from '@/lib/i18n/format-ago.ts';
@@ -40,18 +40,16 @@ import { RecipientList } from '../RecipientList/index.ts';
 
 const KEYS = BROADCASTS_KEYS.report;
 
-/** "Sending… {done} of {total}" over the live bar. */
-function SendingBar({ broadcast }: { broadcast: Broadcast }) {
+/** "Sending… {done} of {total}" over the live bar; "{done} of {total}" while Instagram holds it. */
+function SendingBar({ broadcast, onHold }: { broadcast: Broadcast; onHold: boolean }) {
   const { t } = useTranslation(BROADCASTS_NS);
   const { formatNumber } = useLocaleFormat();
   const { matched, sent, skipped, failed } = broadcast.numbers;
   const done = sent + skipped + failed;
   const total = Math.max(matched, done);
   const percent = total === 0 ? 0 : Math.round((done / total) * 100);
-  const label = t(KEYS.progress, {
-    done: formatNumber(done),
-    total: formatNumber(total),
-  });
+  const counts = { done: formatNumber(done), total: formatNumber(total) };
+  const label = t(onHold ? KEYS.progressOnHold : KEYS.progress, counts);
   return (
     <div
       data-testid={BROADCASTS_TEST_IDS.reportProgress}
@@ -82,9 +80,11 @@ function SendingBar({ broadcast }: { broadcast: Broadcast }) {
 /** Status chip · "Sent 2d ago" / "Started 20m ago" · "From {@handle}". */
 function ReportMeta({
   broadcast,
+  onHold,
   handle,
 }: {
   broadcast: Broadcast;
+  onHold: boolean;
   handle: string | null;
 }) {
   const { t } = useTranslation(BROADCASTS_NS);
@@ -100,7 +100,7 @@ function ReportMeta({
         });
   return (
     <p className="text-body text-muted-foreground flex flex-wrap items-center gap-x-2.5 gap-y-1.5">
-      <BroadcastStatusChip status={broadcast.status} />
+      <BroadcastStatusChip status={broadcast.status} onHold={onHold} />
       {/* "{when} · From @x" wraps as one unit, so the dot never leads a line. */}
       <span>
         {when}
@@ -150,6 +150,7 @@ export function ReportSheet({
   testId,
   broadcast,
   handle,
+  holdNote = null,
   recipients,
   recipientsError,
   onRetryRecipients,
@@ -162,6 +163,8 @@ export function ReportSheet({
   /** `undefined` while it loads. */
   broadcast: Broadcast | undefined;
   handle: string | null;
+  /** Why Instagram stopped it, over the tiles; the chip then reads "On hold" (bug 26). */
+  holdNote?: ReactNode;
   /** `undefined` while they load. */
   recipients: readonly Recipient[] | undefined;
   recipientsError: boolean;
@@ -205,7 +208,13 @@ export function ReportSheet({
             <BottomSheetTitle className="truncate text-xl font-extrabold">
               {name || t(BROADCASTS_KEYS.title)}
             </BottomSheetTitle>
-            {broadcast ? <ReportMeta broadcast={broadcast} handle={handle} /> : null}
+            {broadcast ? (
+              <ReportMeta
+                broadcast={broadcast}
+                onHold={holdNote !== null}
+                handle={handle}
+              />
+            ) : null}
           </div>
           <Button
             type="button"
@@ -229,8 +238,9 @@ export function ReportSheet({
         >
           {broadcast ? (
             <>
+              {holdNote}
               {broadcast.status === 'sending' ? (
-                <SendingBar broadcast={broadcast} />
+                <SendingBar broadcast={broadcast} onHold={holdNote !== null} />
               ) : null}
               <FunnelTiles broadcast={broadcast} />
               <div className="mt-2 flex flex-wrap items-center gap-3">

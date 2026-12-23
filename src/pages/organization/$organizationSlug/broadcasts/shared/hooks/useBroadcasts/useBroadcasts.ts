@@ -14,7 +14,7 @@ import { BROADCASTS_KEYS, BROADCASTS_NS } from '../../../broadcasts.constants.ts
 import { BROADCAST_FILTERS, type BroadcastFilter } from '../../../broadcasts.search.ts';
 import { FILTER_STATUSES, isLive, ON_THE_WAY_STATUSES } from '../../broadcast-status.ts';
 import * as api from '../../broadcasts-api.ts';
-import type { Broadcast } from '../../broadcasts-contracts.ts';
+import type { Broadcast, SendingStop } from '../../broadcasts-contracts.ts';
 import { broadcastsQueryKeys } from '../../broadcasts-query-keys.ts';
 
 const t = (key: string, options?: Record<string, unknown>) =>
@@ -39,8 +39,9 @@ function anyLive(rows: readonly Broadcast[] | undefined, now: Date): boolean {
 }
 
 /**
- * Whether one of the account's broadcasts is live ({@link isLive}) at the clock `useNow`
- * keeps. The list, the hero and the status counts poll while it is, whatever the list
+ * Whether one of the account's broadcasts is live (`live`, {@link isLive}) at the clock `useNow`
+ * keeps, and Instagram's stop of the ones on their way (`sendingStop`, bug 26; `null` while they
+ * send). The list, the hero and the status counts poll while it is, whatever the list
  * filters, so a send that finishes or a schedule that starts shows without a reload.
  *
  * @remarks
@@ -56,7 +57,10 @@ function anyLive(rows: readonly Broadcast[] | undefined, now: Date): boolean {
  * cancelled — every broadcasts read runs once more ({@link useRefreshWhenLiveSettles}): the
  * page's other polls stop with this answer, so their last read may predate the finish (#70).
  */
-export function useBroadcastsLive(accountId: string | null, isPaused: boolean): boolean {
+export function useBroadcastsLive(
+  accountId: string | null,
+  isPaused: boolean,
+): { live: boolean; sendingStop: SendingStop | null } {
   const organizationId = useOrganizationId();
   const now = useNow();
   const onTheWay = useAppQuery({
@@ -76,7 +80,11 @@ export function useBroadcastsLive(accountId: string | null, isPaused: boolean): 
     [rows, now],
   );
   useRefreshWhenLiveSettles(accountId, liveIds);
-  return !isPaused && anyLive(rows, now);
+  return {
+    live: !isPaused && anyLive(rows, now),
+    // The stop is the account's, so any stopped broadcast tells it.
+    sendingStop: rows?.find((row) => row.sending_stop !== null)?.sending_stop ?? null,
+  };
 }
 
 /**
@@ -211,6 +219,11 @@ export function useBroadcastTotals(
 /**
  * One broadcast; polls while it is live ({@link isLive}): the report's numbers move while it sends
  * or waits for chats, and an open editor sees a scheduled one start (#17).
+ *
+ * @remarks
+ * It is read on every opening: a cached copy may say "scheduled" of one that is sending by now.
+ * `isFetchedAfterMount` tells that read from the cached copy, so a page decides where a broadcast
+ * belongs (its report, the editor, the list) from the fresh one only.
  */
 export function useBroadcast(broadcastId: string) {
   const organizationId = useOrganizationId();
@@ -218,6 +231,7 @@ export function useBroadcast(broadcastId: string) {
   return useAppQuery({
     queryKey: broadcastsQueryKeys.one(organizationId, broadcastId),
     queryFn: () => api.getBroadcast(broadcastId),
+    staleTime: 0,
     enabled: organizationId !== null && broadcastId !== '',
     notifyOnError: false,
     refetchInterval: (query) =>
@@ -232,11 +246,24 @@ function useBroadcastWriteKeys() {
   return [broadcastsQueryKeys.all(organizationId)];
 }
 
-/** Cancel a broadcast; the toast names it. */
+/**
+ * Cancel a broadcast; the toast names it. A refused or unanswered one reads the broadcasts again
+ * too: it may be cancelled, or already sent.
+ */
 export function useCancelBroadcast() {
+  const queryClient = useQueryClient();
+  const organizationId = useOrganizationId();
   return useAppMutation({
-    mutationFn: (broadcast: Broadcast, action) =>
-      api.cancelBroadcast(broadcast.id, action.idempotencyKey),
+    mutationFn: async (broadcast: Broadcast, action) => {
+      try {
+        return await api.cancelBroadcast(broadcast.id, action.idempotencyKey);
+      } catch (error) {
+        void queryClient.invalidateQueries({
+          queryKey: broadcastsQueryKeys.all(organizationId),
+        });
+        throw error;
+      }
+    },
     invalidateKeys: useBroadcastWriteKeys(),
     successMessage: (_data, broadcast) =>
       t(BROADCASTS_KEYS.toast.cancelled, { name: broadcast.name }),

@@ -51,6 +51,13 @@ export function toChannelAccount(
   };
 }
 
+/** Instagram's sending stops that only a reconnect ends (magnozy-be `INSTAGRAM_SEND_STOP_REASONS`). */
+export const RECONNECT_STOP_REASONS: readonly string[] = [
+  'login_expired',
+  'wrong_permission',
+  'account_not_shared',
+];
+
 /** The account's handle as the screens print it (`@nora.studio`); `null` with no account. */
 export function atHandle(account: Pick<ChannelAccount, 'handle'> | null): string | null {
   return account?.handle ? `@${account.handle}` : null;

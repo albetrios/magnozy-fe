@@ -13,6 +13,10 @@ numbers move; the filter and its counts work on those rows. "Open chat" opens
 the recipient's conversation (`conversation_id`), or the Inbox searched for
 their handle when they have none.
 
+While Instagram stops the sending (`sending_stop`), the shared
+`SendingStopNote` sits over the tiles and the chip reads "On hold", unless the
+broadcast's own account is paused (D15).
+
 | Path                          | What                                                  |
 | ----------------------------- | ----------------------------------------------------- |
 | `broadcast-id.manifest.ts`    | Layout manifest (`automation:read`).                  |
