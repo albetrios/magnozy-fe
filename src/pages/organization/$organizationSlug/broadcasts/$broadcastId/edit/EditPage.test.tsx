@@ -153,6 +153,31 @@ describe('EditPage', () => {
     },
   );
 
+  it.each([
+    ['sent', 'sending', 'It already started'],
+    ['scheduled', 'scheduled', 'This broadcast was scheduled meanwhile.'],
+    ['cancelled', 'cancelled', 'This broadcast was cancelled or replaced meanwhile.'],
+  ] as const)(
+    'keeps the typed words of a draft someone else %s meanwhile, and offers no send',
+    async (_how, status, hint) => {
+      getBroadcast.mockResolvedValue(broadcastFixture({ conditions: WHOLE_AUDIENCE }));
+      const { queryClient } = renderWithProviders(<EditPage />);
+      const name = await screen.findByTestId('broadcast-editor-name');
+      fireEvent.change(name, { target: { value: 'Big sale' } });
+      getBroadcast.mockResolvedValue(
+        broadcastFixture({ status, conditions: WHOLE_AUDIENCE }),
+      );
+      await queryClient.invalidateQueries();
+      await waitFor(() =>
+        expect(screen.getByTestId('broadcast-editor-hint')).toHaveTextContent(hint),
+      );
+      expect(screen.getByTestId('broadcast-editor-name')).toHaveValue('Big sale');
+      expect(screen.queryByTestId('broadcast-editor-submit')).not.toBeInTheDocument();
+      expect(screen.getByTestId('broadcast-editor-save-draft')).toBeEnabled();
+      expect(navigate).not.toHaveBeenCalled();
+    },
+  );
+
   it('keeps the editor and its words when a later read fails', async () => {
     getBroadcast.mockResolvedValue(broadcastFixture());
     const { queryClient } = renderWithProviders(<EditPage />);

@@ -1084,7 +1084,7 @@
         "quietHoursSub": "No opening messages between 10 pm and 8 am. Replies to comments still go out.",
         "saved": "Saved",
         "dangerTitle": "Disconnect {{name}}",
-        "dangerDesc": "Its automations are paused. Automations, contacts and history are kept.",
+        "dangerDesc": "Its automations are paused, and its broadcasts that haven't finished are cancelled. Automations, contacts and history are kept.",
         "disconnectBody": "Its automations are paused right away, and its broadcasts that haven't finished are cancelled. Connect it again later and resume the automations.",
         "automations_one": "{{count}} automation",
         "automations_other": "{{count}} automations",

@@ -402,6 +402,8 @@
       "hintStarted_other": "It already started: {{sent}} of {{formattedCount}} people got it. Save draft keeps your change as a new draft.",
       "hintStartedCounting": "It already started. Save draft keeps your change as a new draft.",
       "hintCancelled": "This broadcast was cancelled or replaced meanwhile. Save your change as a draft.",
+      "hintScheduledMeanwhile": "This broadcast was scheduled meanwhile. Save draft keeps your change as a new draft.",
+      "hintUnanswered": "We couldn't confirm your last send. Send again to check: it never goes out twice.",
       "hintDraft_zero": "Draft. {{formattedCount}} people in this audience.",
       "hintDraft_one": "Draft. {{formattedCount}} person in this audience.",
       "hintDraft_two": "Draft. {{formattedCount}} people in this audience.",
@@ -478,7 +480,8 @@
       "startedKept_many": "It already started: {{sent}} of {{formattedCount}} people got it. Your change is saved as a new draft.",
       "startedKept_other": "It already started: {{sent}} of {{formattedCount}} people got it. Your change is saved as a new draft.",
       "startedKeptCounting": "It already started, so it goes on. Your change is saved as a new draft.",
-      "cancelledKept": "This broadcast was cancelled or replaced meanwhile. Your change is saved as a draft."
+      "cancelledKept": "This broadcast was cancelled or replaced meanwhile. Your change is saved as a draft.",
+      "scheduledKept": "This broadcast was scheduled meanwhile. Your change is saved as a new draft."
     },
     "loadError": "Couldn't open this broadcast. Try again"
   },
@@ -565,7 +568,9 @@
   },
   "hold": {
     "tooFast": "Instagram asked us to slow down. Broadcasts from {{handle}} go on at {{time}}.",
+    "tooFastDay": "Instagram asked us to slow down. Broadcasts from {{handle}} go on: {{time}}.",
     "until": "Instagram stopped sending for {{handle}}. Broadcasts go on at {{time}}.",
+    "untilDay": "Instagram stopped sending for {{handle}}. Broadcasts go on: {{time}}.",
     "reconnect": "Instagram stopped sending for {{handle}}. Reconnect it to send the rest.",
     "accessOff": "Instagram has Allow access to messages turned off for {{handle}}, so no broadcast goes out. Turn it on in Instagram's message settings.",
     "other": "Instagram stopped sending for {{handle}}. Broadcasts go on once it clears.",

@@ -304,6 +304,7 @@ describe('ConnectedAccountDetail', () => {
     render(<ConnectedAccountDetail id="acc_1" renderHeader={renderHeader} />);
     await user.click(screen.getByTestId('connected-detail-disconnect'));
     const confirm = await screen.findByTestId('connected-detail-disconnect-confirm');
+    expect(confirm).toHaveTextContent("broadcasts that haven't finished are cancelled");
     await user.click(
       within(confirm).getByTestId('connected-detail-disconnect-confirm-confirm'),
     );

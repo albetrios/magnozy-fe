@@ -314,6 +314,44 @@ describe('useSaveBroadcast', () => {
       expect(api.cancelBroadcast).not.toHaveBeenCalled();
     });
 
+    it('says nobody knows yet, until a press settles it', async () => {
+      api.sendBroadcast.mockRejectedValueOnce(lost());
+      const result = editor();
+      expect(result.current.isUnanswered).toBe(false);
+      await press(result, { values, intent: 'send' });
+      expect(result.current.isUnanswered).toBe(true);
+      await press(result, { values, intent: 'send' });
+      expect(result.current.isUnanswered).toBe(false);
+    });
+
+    it.each([
+      [
+        'deleted',
+        () =>
+          api.getBroadcast.mockRejectedValue(
+            new HttpError('HTTP 404', 404, '/app/broadcasts/bc_new', 'GET', {}),
+          ),
+      ],
+      [
+        'cancelled',
+        () =>
+          api.getBroadcast.mockResolvedValue(
+            broadcastFixture({ id: 'bc_new', status: 'cancelled' }),
+          ),
+      ],
+    ])(
+      'went out and was %s since: the change is kept as a draft, never sent',
+      async (_how, answer) => {
+        api.sendBroadcast.mockRejectedValueOnce(lost());
+        answer();
+        const result = editor();
+        await press(result, { values, intent: 'send' });
+        await press(result, { values: changed, intent: 'send' });
+        expect(api.createBroadcast).toHaveBeenCalledTimes(2);
+        expect(api.sendBroadcast).toHaveBeenCalledTimes(1);
+      },
+    );
+
     it('goes on with the changed words when it did not go out', async () => {
       api.sendBroadcast.mockRejectedValueOnce(lost());
       api.getBroadcast.mockResolvedValue(broadcastFixture({ id: 'bc_new' }));
@@ -527,6 +565,28 @@ describe('useSaveBroadcast', () => {
     );
   });
 
+  it('never sends its own copy of a draft someone else scheduled, also after a failed try', async () => {
+    const { result, rerender } = renderHook(
+      ({ original }) => useSaveBroadcast('cha_1', original),
+      {
+        wrapper,
+        initialProps: { original: broadcastFixture({ id: 'bc_1', status: 'draft' }) },
+      },
+    );
+    rerender({ original: broadcastFixture({ id: 'bc_1', status: 'scheduled' }) });
+    api.createBroadcast.mockRejectedValueOnce(new Error('down'));
+    for (let press = 0; press < 2; press += 1) {
+      await act(async () => {
+        await result.current
+          .mutateAsync({ values, intent: 'send' })
+          .catch(() => undefined);
+      });
+    }
+    expect(api.createBroadcast).toHaveBeenCalledTimes(2);
+    expect(api.sendBroadcast).not.toHaveBeenCalled();
+    expect(api.updateBroadcast).not.toHaveBeenCalled();
+  });
+
   it('keeps off the schedule a draft someone else scheduled after a 409 re-read', async () => {
     const opened = broadcastFixture({ id: 'bc_1', status: 'draft' });
     api.updateBroadcast.mockRejectedValueOnce(
@@ -557,6 +617,12 @@ describe('useSaveBroadcast', () => {
         .catch(() => undefined);
     });
     expect(api.cancelBroadcast).not.toHaveBeenCalled();
-    expect(api.createBroadcast).not.toHaveBeenCalled();
+    // The typed words are kept as a new draft; theirs is neither changed nor sent twice.
+    expect(api.updateBroadcast).toHaveBeenCalledTimes(1);
+    expect(api.createBroadcast).toHaveBeenCalledTimes(1);
+    expect(api.sendBroadcast).not.toHaveBeenCalled();
+    expect(notifyMock.success).toHaveBeenLastCalledWith(
+      i18n.t(BROADCASTS_KEYS.editor.toast.scheduledKept, { ns: BROADCASTS_NS }),
+    );
   });
 });

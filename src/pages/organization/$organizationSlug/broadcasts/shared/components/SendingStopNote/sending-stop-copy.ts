@@ -17,15 +17,17 @@ export function sendingStopLine(
   t: TFunction,
   stop: SendingStop,
   handle: string | null,
-  formatTime: (iso: string) => string,
+  formatEnd: (iso: string) => { text: string; isToday: boolean },
 ): string {
   if (needsReconnect(stop)) return t(KEYS.reconnect, { handle });
   if (stop.reason === 'access_off') return t(KEYS.accessOff, { handle });
   if (stop.stop_until === null) return t(KEYS.other, { handle });
-  return t(stop.reason === 'too_fast' ? KEYS.tooFast : KEYS.until, {
-    handle,
-    time: formatTime(stop.stop_until),
-  });
+  const { text, isToday } = formatEnd(stop.stop_until);
+  const [today, otherDay] =
+    stop.reason === 'too_fast'
+      ? [KEYS.tooFast, KEYS.tooFastDay]
+      : [KEYS.until, KEYS.untilDay];
+  return t(isToday ? today : otherDay, { handle, time: text });
 }
 
 /**
@@ -36,12 +38,11 @@ export function stopEndText(
   iso: string,
   now: Date,
   formatDate: (at: string | Date, options: Intl.DateTimeFormatOptions) => string,
-): string {
+): { text: string; isToday: boolean } {
   const dayOf = (at: string | Date) =>
     formatDate(at, { year: 'numeric', month: 'numeric', day: 'numeric' });
   const time: Intl.DateTimeFormatOptions = { hour: '2-digit', minute: '2-digit' };
-  return formatDate(
-    iso,
-    dayOf(iso) === dayOf(now) ? time : { day: 'numeric', month: 'short', ...time },
-  );
+  const isToday = dayOf(iso) === dayOf(now);
+  const options = isToday ? time : { day: 'numeric', month: 'short', ...time };
+  return { text: formatDate(iso, options as Intl.DateTimeFormatOptions), isToday };
 }

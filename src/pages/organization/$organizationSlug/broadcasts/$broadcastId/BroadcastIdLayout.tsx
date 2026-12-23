@@ -4,7 +4,7 @@ import { useTranslation } from 'react-i18next';
 
 import { atHandle } from '@/shared/api/channel-accounts-contracts.ts';
 import { isNotFound } from '@/shared/errors/HttpError.ts';
-import { useChannelAccounts } from '@/shared/hooks/useChannelAccounts/index.ts';
+import { useChannelAccount } from '@/shared/hooks/useChannelAccounts/index.ts';
 import { notify } from '@/shared/notify/index.ts';
 
 import { BROADCASTS_KEYS, BROADCASTS_NS } from '../broadcasts.constants.ts';
@@ -49,10 +49,9 @@ function BroadcastReport() {
   const { search, searchString, setSearch } = useBroadcastsSearch();
   const { broadcast, missing, noReport, unread } = useReport(params.broadcastId ?? '');
   const recipients = useBroadcastRecipients(broadcast);
-  const { accounts, current } = useChannelAccounts();
-  // The broadcast's own account: a report's link may open while another one is picked.
-  const account =
-    accounts.find((row) => row.id === broadcast?.channel_account_id) ?? current;
+  // The broadcast's own account: a report's link may open while another one is picked. None once it
+  // is disconnected: the report then names no account rather than another one.
+  const account = useChannelAccount(broadcast?.channel_account_id ?? null);
   const listHref = broadcastsHref(
     organizationSlug,
     broadcastsSearchString({ ...search, recipientFilter: 'all' }),

@@ -24,7 +24,7 @@ import {
   type EditorValues,
   messageCardErrorsOf,
 } from '../../broadcast-editor-model.ts';
-import { isEditable, tagsTree, WHOLE_AUDIENCE } from '../../broadcast-status.ts';
+import { tagsTree, WHOLE_AUDIENCE } from '../../broadcast-status.ts';
 import { type AudienceSelection, segmentSelection } from '../../broadcasts-api.ts';
 import type { AudienceCount, Broadcast, Segment } from '../../broadcasts-contracts.ts';
 import {
@@ -34,7 +34,7 @@ import {
 } from '../../hooks/useBroadcastEditor/index.ts';
 import { useContactTags, useSegments } from '../../hooks/useBroadcasts/index.ts';
 import { AudienceStep } from './AudienceStep.tsx';
-import { errorMessages, footerHint, missingTooltip } from './editor-copy.ts';
+import { canSendOf, errorMessages, footerHint, missingTooltip } from './editor-copy.ts';
 import { EditorFooter } from './EditorFooter.tsx';
 import { EditorHeader, type EditorMode, EditorModeSwitch } from './EditorHeader.tsx';
 import { EDITOR_SHEET_CLASS } from './EditorLoadingSheet.tsx';
@@ -221,6 +221,7 @@ export function BroadcastEditor({
     segments,
   );
   const save = useSaveBroadcast(accountId, original);
+  const [openedAsDraft] = useState(original?.status === 'draft');
   const guard = useUnsavedChangesGuard({ when: isDirty && !closing });
   useEffect(() => {
     if (closing) onClose();
@@ -256,11 +257,12 @@ export function BroadcastEditor({
     setClosing(true);
   };
   // The page keeps the editor open when the broadcast starts (#17) or is cancelled under it.
-  const canSend = original === null || isEditable(original.status);
+  const standing = { original, openedAsDraft, isUnanswered: save.isUnanswered };
+  const canSend = canSendOf(standing);
   const idleHint = footerHint({
     t,
     named: values.name.trim() !== '',
-    original,
+    ...standing,
     count,
     formatNumber,
   });

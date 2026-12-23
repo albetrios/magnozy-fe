@@ -19,9 +19,10 @@ is paused only its own note shows.
 
 The active Instagram account's broadcasts, one card each: a tilted status
 sticker, the name, the status chip, the reach, the audience and timing line,
-the live progress while sending and the three numbers once sent. Status and
-search live in the URL (`status`, `q`). Sending and Sent cards open the
-report. The list, the hero and the status counts read again every 5 seconds
+the live progress while sending and the three numbers once sent or while it
+waits for chats. Status and
+search live in the URL (`status`, `q`). Sending, Sent and Waiting for chats
+cards open the report. The list, the hero and the status counts read again every 5 seconds
 while a broadcast is live (`useBroadcastsLive` over the broadcasts on their
 way, `isLive`: sending, waiting for chats, or scheduled to start within the
 minute; never while the account is paused), so a finished send or a started
@@ -42,8 +43,11 @@ unfinished broadcasts).
 Editing a scheduled broadcast sends the change in its place, in one request.
 When that one started, or was cancelled, replaced or deleted meanwhile, the
 change is kept as a draft, a toast says so and nothing is sent: two people
-editing it never send two copies. A send whose answer was lost is settled by
-the next press before anything is saved: if it went out it is reported as sent.
+editing it never send two copies. So is the change to a draft someone else
+scheduled, sent or cancelled meanwhile: theirs is left alone. A send whose answer was lost is settled by
+the next press before anything is saved: the same words sent again
+report it as sent; other words, or Save draft, become an edit of the broadcast
+that went out. Until then the footer says it is not known, and Send stays.
 
 Statuses come from magnozy-be (`draft`, `scheduled`, `sending`,
 `waiting_for_chats`, `done`, `cancelled`): `done` reads "Sent" and

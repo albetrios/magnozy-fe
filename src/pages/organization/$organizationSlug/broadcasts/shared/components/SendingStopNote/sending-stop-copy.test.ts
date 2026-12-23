@@ -21,16 +21,25 @@ describe('sendingStopLine', () => {
     ['something_new', END, KEYS.until],
     ['something_new', null, KEYS.other],
   ])('words %s ending %s as %s', (reason, stopUntil, key) => {
-    const line = sendingStopLine(
-      t,
-      { reason, stop_until: stopUntil },
-      '@sunny',
-      () => 'then',
-    );
+    const line = sendingStopLine(t, { reason, stop_until: stopUntil }, '@sunny', () => ({
+      text: 'then',
+      isToday: true,
+    }));
     const timed = key === KEYS.tooFast || key === KEYS.until;
     expect(line).toBe(
       `${key} ${JSON.stringify({ handle: '@sunny', ...(timed ? { time: 'then' } : {}) })}`,
     );
+  });
+
+  it('leaves "at" out of an end on another day', () => {
+    const later = () => ({ text: '24 Dec, 09:05', isToday: false });
+    for (const [reason, key] of [
+      ['too_fast', KEYS.tooFastDay],
+      ['something_new', KEYS.untilDay],
+    ] as const) {
+      const line = sendingStopLine(t, { reason, stop_until: END }, '@sunny', later);
+      expect(line).toContain(`${key} `);
+    }
   });
 
   it('asks for a reconnect only for the stops one ends', () => {
@@ -47,17 +56,21 @@ describe('stopEndText', () => {
   const now = new Date('2026-12-23T14:00:00.000Z');
 
   it('gives the time alone today', () => {
-    expect(stopEndText(END, now, inZone('UTC'))).toBe('15:30');
+    expect(stopEndText(END, now, inZone('UTC'))).toEqual({
+      text: '15:30',
+      isToday: true,
+    });
   });
 
   it('adds the day when it is another day', () => {
-    const text = stopEndText('2026-12-24T09:05:00.000Z', now, inZone('UTC'));
+    const { text, isToday } = stopEndText('2026-12-24T09:05:00.000Z', now, inZone('UTC'));
+    expect(isToday).toBe(false);
     expect(text).toContain('24 Dec');
     expect(text).toContain('09:05');
   });
 
   it("reads the day in the viewer's zone", () => {
     // 15:30 UTC is already the 24th in Tokyo, where now is still the 23rd.
-    expect(stopEndText(END, now, inZone('Asia/Tokyo'))).toContain('24 Dec');
+    expect(stopEndText(END, now, inZone('Asia/Tokyo')).text).toContain('24 Dec');
   });
 });

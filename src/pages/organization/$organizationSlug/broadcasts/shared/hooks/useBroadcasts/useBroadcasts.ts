@@ -201,7 +201,9 @@ export function useBroadcastTotals(
           api.listBroadcasts(accountId ?? '', part, undefined, 100),
         ),
       );
-      return pages.flatMap((page) => page.rows);
+      // A cancel between the two reads puts a broadcast in both: it counts once.
+      const rows = pages.flatMap((page) => page.rows);
+      return [...new Map(rows.map((row) => [row.id, row])).values()];
     },
     enabled: organizationId !== null && accountId !== null,
     notifyOnError: false,

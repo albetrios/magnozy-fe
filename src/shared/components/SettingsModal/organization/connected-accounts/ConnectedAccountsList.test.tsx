@@ -237,6 +237,7 @@ describe('ConnectedAccountsList', () => {
     await user.click(await screen.findByTestId('connected-business-menu-disconnect'));
     const confirm = await screen.findByTestId('connected-business-disconnect-confirm');
     expect(confirm).toHaveTextContent(copy(P.bizBody, { names: '@studio, @side.shop' }));
+    expect(confirm).toHaveTextContent("broadcasts that haven't finished are cancelled");
   });
 
   it('names the Meta business in its row and disconnect confirm once the API sends it', async () => {

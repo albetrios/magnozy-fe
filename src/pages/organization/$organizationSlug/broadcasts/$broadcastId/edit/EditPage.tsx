@@ -13,7 +13,7 @@ import { useLocaleStore } from '@/shared/store/useLocaleStore/index.ts';
 
 import { BROADCASTS_KEYS, BROADCASTS_NS } from '../../broadcasts.constants.ts';
 import { valuesOf } from '../../shared/broadcast-editor-model.ts';
-import { hasReport, isEditable, isOnSchedule } from '../../shared/broadcast-status.ts';
+import { hasReport, isEditable } from '../../shared/broadcast-status.ts';
 import type { Broadcast } from '../../shared/broadcasts-contracts.ts';
 import { broadcastReportHref, broadcastsHref } from '../../shared/broadcasts-links.ts';
 import {
@@ -50,19 +50,14 @@ function LoadedEditor({
 }
 
 /**
- * Whether the editor is open on the broadcast (`isOpen`), and whether it opened on, or saw, it on
- * the schedule (`keepsOpen`): when that one starts or is cancelled meanwhile, the editor stays with
- * the typed words (#17). `fresh` is the broadcast once read for this opening.
+ * Whether the editor opened on the broadcast. From then on it stays with the typed words, whatever
+ * someone else does to it (#17). `fresh` is the broadcast once read for this opening.
  */
-function useOpened(broadcastId: string, fresh: Broadcast | undefined) {
-  const [opened, setOpened] = useState<{ id: string; onSchedule: boolean } | null>(null);
-  const isOpen = opened?.id === broadcastId;
-  const keepsOpen = isOpen && opened.onSchedule;
-  if (fresh && isEditable(fresh.status)) {
-    const onSchedule = isOnSchedule(fresh.status);
-    if (!isOpen || (onSchedule && !keepsOpen)) setOpened({ id: broadcastId, onSchedule });
-  }
-  return { isOpen, keepsOpen };
+function useIsOpen(broadcastId: string, fresh: Broadcast | undefined): boolean {
+  const [openedId, setOpenedId] = useState<string | null>(null);
+  if (fresh && isEditable(fresh.status) && openedId !== broadcastId)
+    setOpenedId(broadcastId);
+  return openedId === broadcastId;
 }
 
 /**
@@ -75,16 +70,16 @@ function useEditedBroadcast(broadcastId: string) {
   const failed = query.isFetchedAfterMount && query.isError;
   const isGone = failed && isNotFound(query.error);
   const fresh = query.isFetchedAfterMount && !query.isError ? query.data : undefined;
-  const { isOpen, keepsOpen } = useOpened(broadcastId, fresh);
+  const isOpen = useIsOpen(broadcastId, fresh);
   const read = isOpen ? query.data : fresh;
   // Deleted under the open editor is as good as cancelled: the change can only be kept as a draft.
-  const isCancelled = isGone && keepsOpen;
+  const isCancelled = isGone && isOpen;
   const broadcast = useMemo<Broadcast | undefined>(
     () => (read && isCancelled ? { ...read, status: 'cancelled' } : read),
     [read, isCancelled],
   );
-  const missing = isGone && !keepsOpen;
-  const locked = broadcast !== undefined && !isEditable(broadcast.status) && !keepsOpen;
+  const missing = isGone && !isOpen;
+  const locked = broadcast !== undefined && !isEditable(broadcast.status) && !isOpen;
   const unread = failed && !isGone && broadcast === undefined;
   return { broadcast, missing, locked, unread };
 }
