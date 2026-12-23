@@ -16,6 +16,7 @@ import { type AudienceSegment, sameRules } from '../../shared/audience-segments.
 import {
   useAudienceSegments,
   useDeleteSegment,
+  useReadRulesAgain,
   useRenameSegment,
   useRuleCounts,
   useSaveSegment,
@@ -94,6 +95,7 @@ export function SegmentMenu({
     rules,
     menuOpen,
   );
+  const readRulesAgain = useReadRulesAgain(accountId, search);
   const save = useSaveSegment(accountId);
   const rename = useRenameSegment(accountId);
   const remove = useDeleteSegment(accountId);
@@ -134,7 +136,9 @@ export function SegmentMenu({
         customCount={customCount}
         onPick={(id) => {
           const picked = segments.find((segment) => segment.id === id);
-          onRulesChange(picked ? [...picked.rules] : []);
+          const pickedRules = picked ? [...picked.rules] : [];
+          readRulesAgain(pickedRules);
+          onRulesChange(pickedRules);
         }}
         onSave={custom ? startSave : null}
         onRename={writerActive ? () => setNaming('rename') : null}

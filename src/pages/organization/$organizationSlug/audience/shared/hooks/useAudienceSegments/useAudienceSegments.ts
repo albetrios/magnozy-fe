@@ -1,4 +1,9 @@
-import { hashKey, type QueryKey, useQueries } from '@tanstack/react-query';
+import {
+  hashKey,
+  type QueryKey,
+  useQueries,
+  useQueryClient,
+} from '@tanstack/react-query';
 
 import i18n from '@/lib/i18n/i18n.ts';
 import { useAppMutation } from '@/shared/hooks/useAppMutation/index.ts';
@@ -73,9 +78,7 @@ export function useRuleCounts(
   const countKey = ({ query }: { query: Record<string, string> }) =>
     audienceQueryKeys.count(organizationId, accountId, query);
   const { distinct, slots } = distinctByQueryKey(
-    ruleSets.map((rules) => ({
-      query: contactListQuery(base, rules),
-    })),
+    ruleSets.map((rules) => ({ query: contactListQuery(base, rules) })),
     countKey,
   );
   const results = useQueries({
@@ -90,6 +93,27 @@ export function useRuleCounts(
     const data = results[slot]?.data;
     return data ? (data.estimatedTotal ?? data.rows.length) : null;
   });
+}
+
+/**
+ * Marks a rule set's list and count old, so picking it reads both again together: its number is the
+ * list it opens (#50) also when the page stayed open into a new day and the same rules now match
+ * other people ("today").
+ */
+export function useReadRulesAgain(accountId: string | null, search: AudienceSearch) {
+  const queryClient = useQueryClient();
+  const organizationId = useOrganizationId();
+  return (rules: readonly AudienceRule[]) => {
+    const list = audienceQueryKeys.lists(organizationId, accountId);
+    const counted = contactListQuery({ q: '', tag: '', sort: search.sort }, rules);
+    void queryClient.invalidateQueries({
+      queryKey: [...list, contactListQuery(search, rules)],
+    });
+    void queryClient.invalidateQueries({
+      queryKey: audienceQueryKeys.count(organizationId, accountId, counted),
+      exact: true,
+    });
+  };
 }
 
 /** Save the current rules as a segment. */

@@ -121,6 +121,7 @@ describe('EditPage on a saved automation', () => {
     fireEvent.click(screen.getByTestId('builder-save'));
     await vi.waitFor(() => expect(updateAutomation).toHaveBeenCalledTimes(1));
     expect(JSON.stringify(updateAutomation.mock.calls[0])).toContain('NEW message');
+    expect(JSON.stringify(updateAutomation.mock.calls[0])).toContain('"wait_minutes":1');
     expect(JSON.stringify(updateAutomation.mock.calls[0])).toContain(
       'https://example.com/not-sure',
     );

@@ -201,14 +201,23 @@ const flag = (value: YesNo): string => (value === 'yes' ? 'true' : 'false');
 /** One condition of magnozy-be's audience tree (the list's `conditions` JSON). */
 export type Condition = Record<string, unknown>;
 
+/** The longest window magnozy-be takes for an engagement rule, in days. */
+export const lookbackMaxOf = (kind: EngagementKind): number =>
+  kind === 'engClick' ? CLICK_LOOKBACK_MAX_DAYS : LOOKBACK_MAX_DAYS;
+
 const clampDays = (days: number, max: number) => Math.min(max, Math.max(1, days));
 
-/** An engagement rule as a condition, or `null` where magnozy-be has none yet. */
+/**
+ * An engagement rule as a condition, or `null` where magnozy-be has none yet. Its window is the
+ * team's calendar days, counted by magnozy-be — never the browser's clock (Round 4 bug 8).
+ */
 function engagementCondition(
   rule: Extract<AudienceRule, { kind: EngagementKind }>,
 ): Condition | null {
-  const days = clampDays(rule.days, LOOKBACK_MAX_DAYS);
+  const days = clampDays(rule.days, lookbackMaxOf(rule.kind));
   switch (rule.kind) {
+    case 'firstSeen':
+      return { field: 'active', first_seen_within_days: days };
     case 'engAny':
     case 'engMessage':
       return { field: 'active', last_message_within_days: days };
@@ -222,7 +231,7 @@ function engagementCondition(
       return {
         field: 'clicked_link',
         state: 'clicked',
-        within_days: clampDays(rule.days, CLICK_LOOKBACK_MAX_DAYS),
+        within_days: days,
         ...(rule.automationId ? { automation_id: rule.automationId } : {}),
       };
     case 'engForm':
@@ -293,13 +302,6 @@ export function conditionOf(rule: AudienceRule): Condition | null {
   // The list's flat `username` filter only holds; an exact handle needs the tree.
   if (rule.kind === 'username') {
     return rule.match === 'exact' ? usernameCondition(rule) : null;
-  }
-  // The team's calendar days, counted by magnozy-be — never the browser's clock (Round 4 bug 8).
-  if (rule.kind === 'firstSeen') {
-    return {
-      field: 'active',
-      first_seen_within_days: clampDays(rule.days, LOOKBACK_MAX_DAYS),
-    };
   }
   if (isEngagementRule(rule)) return engagementCondition(rule);
   if (isPropertyRule(rule)) return propertyCondition(rule);

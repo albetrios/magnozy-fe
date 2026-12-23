@@ -110,6 +110,52 @@ describe('AudienceLayout', () => {
     expect(notifyInfo).not.toHaveBeenCalled();
   });
 
+  it('reads the list again when the picked segment is picked again on a new day (#50, bug 8)', async () => {
+    vi.mocked(listAudienceSegments).mockResolvedValue([
+      { id: 'seg_today', name: 'New today', rules: [{ kind: 'firstSeen', days: 1 }] },
+    ]);
+    const answer = (username: string, estimatedTotal: number) =>
+      vi.mocked(listContacts).mockImplementation(async (_account, query) => ({
+        rows: [contactFixture({ username: query.conditions ? username : 'everyone' })],
+        next: null,
+        hasMore: false,
+        estimatedTotal: query.conditions ? estimatedTotal : 30,
+      }));
+    answer('yesterday', 14);
+    vi.useFakeTimers({ toFake: ['Date'] });
+    vi.setSystemTime(Date.parse('2026-12-21T20:00:00.000Z'));
+    try {
+      renderWithProviders(<AudienceLayout />);
+      // The first list is in: the menu is the account's own now.
+      await screen.findByText('@everyone');
+      const trigger = screen.getByTestId('audience-segment');
+      const pick = async () => {
+        await userEvent.click(trigger);
+        await userEvent.click(
+          await screen.findByRole('menuitemradio', { name: /New today/ }),
+        );
+      };
+      await pick();
+      expect(await screen.findByText('@yesterday')).toBeInTheDocument();
+      await vi.waitFor(() => expect(trigger).toHaveTextContent('14'));
+
+      answer('today', 2);
+      vi.setSystemTime(Date.parse('2026-12-22T08:00:00.000Z'));
+      await pick();
+      expect(await screen.findByText('@today')).toBeInTheDocument();
+      expect(screen.queryByText('@yesterday')).not.toBeInTheDocument();
+      await vi.waitFor(() => expect(trigger).toHaveTextContent('2'));
+    } finally {
+      vi.useRealTimers();
+      vi.mocked(listContacts).mockImplementation(async () => ({
+        rows: [contactFixture()],
+        next: null,
+        hasMore: false,
+        estimatedTotal: 1,
+      }));
+    }
+  });
+
   it('starts another account with no filters, search, tag, page or picks (#54)', async () => {
     const account = { status: 'connected', pictureUrl: null };
     listChannelAccounts.mockResolvedValue([
