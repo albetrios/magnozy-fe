@@ -1,4 +1,5 @@
 import type { BuilderValues } from '../../edit.contracts.ts';
+import { fillTheirName } from '../../edit.name.ts';
 import type { DryStage } from '../../edit.preview.ts';
 import { type BuilderStep, railSteps } from '../../edit.rail.ts';
 
@@ -22,9 +23,14 @@ export function openingWords(values: BuilderValues): string {
 /**
  * Pure: the DM thread the automation would send, in order — their opening (DM triggers), the
  * hello, the follow request, the email and phone questions, then each text message with its
- * link buttons. Parts switched off or empty are left out.
+ * link buttons. Parts switched off or empty are left out; `{name}` reads as `theirName` in our
+ * texts and buttons, as sent.
  */
-export function dmBubbles(values: BuilderValues, opening: string | null): Bubble[] {
+export function dmBubbles(
+  values: BuilderValues,
+  opening: string | null,
+  theirName: string,
+): Bubble[] {
   const steps = railSteps(values.triggerType);
   const bubbles: Bubble[] = [];
   if (opening) bubbles.push({ id: 'opening', from: 'them', text: opening, buttons: [] });
@@ -62,7 +68,12 @@ export function dmBubbles(values: BuilderValues, opening: string | null): Bubble
       bubbles.push({ id: message.id, from: 'me', text: message.text, buttons });
     }
   }
-  return bubbles;
+  const filled = (text: string) => fillTheirName(text, theirName);
+  return bubbles.map((bubble) =>
+    bubble.id === 'opening'
+      ? bubble
+      : { ...bubble, text: filled(bubble.text), buttons: bubble.buttons.map(filled) },
+  );
 }
 
 const STEP_OF_BUBBLE: Readonly<Record<string, BuilderStep>> = {

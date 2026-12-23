@@ -1,5 +1,4 @@
-/** The first-name token magnozy-be fills in when it sends (the prototype's `{name}`). */
-const NAME_TOKEN = '{name}';
+import { NAME_TOKEN } from '../../edit.name.ts';
 
 /**
  * Pure: the text with their name added (the prototype's addName) — after a leading
