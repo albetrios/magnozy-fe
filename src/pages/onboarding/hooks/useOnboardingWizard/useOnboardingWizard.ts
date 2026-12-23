@@ -50,6 +50,7 @@ import type { OnboardingSearch } from '../../onboarding.search.ts';
 import {
   automationKeyOf,
   DEFAULT_GOAL,
+  fittedWorkspaceName,
   GOAL_LOOKS,
   instagramHandleOf,
   templateBodyOf,
@@ -85,6 +86,33 @@ export function joinedWorkspaceOf(
   if (createdOrganizationId) return null;
   const teams = organizations.filter((o) => o.type === 'TEAM' && o.status === 'ACTIVE');
   return teams.length === 1 ? (teams[0] ?? null) : null;
+}
+
+/**
+ * The name the server has for a workspace (#30) — never the wizard's own copy, which already holds
+ * what the user typed; `undefined` when neither read knows the workspace.
+ */
+function savedNameOf(organizationId: string): string | undefined {
+  const active =
+    queryClient.getQueryData<MeContext>(meContextQueryKey)?.activeOrganization;
+  if (active?.id === organizationId) return active.name;
+  return queryClient
+    .getQueryData<OrganizationSummary[]>(myOrganizationsQueryKey)
+    ?.find((organization) => organization.id === organizationId)?.name;
+}
+
+/**
+ * After a rename: me/context carries the new name at once, so a second Continue sends none, and
+ * both reads that show the name (as `useUpdateOrganization` lists them) are fetched again.
+ */
+function noteRename(organizationId: string, name: string): void {
+  queryClient.setQueryData<MeContext>(meContextQueryKey, (prev) =>
+    prev?.activeOrganization?.id === organizationId
+      ? { ...prev, activeOrganization: { ...prev.activeOrganization, name } }
+      : prev,
+  );
+  for (const queryKey of [myOrganizationsQueryKey, meContextQueryKey])
+    void queryClient.invalidateQueries({ queryKey });
 }
 
 /** Pure: the greeting name — the first name, else the email's local part. */
@@ -152,9 +180,9 @@ export function useOnboardingWizard() {
   );
 
   const defaultName = (name: string) =>
-    t(KEYS.workspace.defaultName, {
-      name: name || t(KEYS.workspace.fallbackFirstName),
-    });
+    fittedWorkspaceName(name || t(KEYS.workspace.fallbackFirstName), (part) =>
+      t(KEYS.workspace.defaultName, { name: part }),
+    );
 
   /**
    * Meta's full-page return reboots the app on whichever workspace the session restored.
@@ -212,12 +240,14 @@ export function useOnboardingWizard() {
     } | null,
   ) => {
     const state = useOnboardingStore.getState();
-    const named = state.createdOrganizationId ? state.data.workspaceName : '';
+    // A name the user typed stays, back to Connect and forward again; one made here follows.
+    const named = state.data.workspaceName;
+    const made = [firstName, state.data.connection?.handle ?? firstName].map(defaultName);
+    const typed = named !== '' && !made.includes(named);
     state.patch({
       connection,
       workspaceName:
-        joined?.name ??
-        (connection ? defaultName(connection.handle) : named || defaultName(firstName)),
+        joined?.name ?? (typed ? named : defaultName(connection?.handle ?? firstName)),
     });
     state.setStepIndex(1);
     void navigate({
@@ -235,9 +265,9 @@ export function useOnboardingWizard() {
     setBusy('workspace');
     try {
       const workspace = await ensureWorkspace(name);
-      if (!joined && workspace.name !== name) {
-        await updateOrganization({ name });
-        void queryClient.invalidateQueries({ queryKey: myOrganizationsQueryKey });
+      if (!joined && savedNameOf(workspace.id) !== name) {
+        const renamed = await updateOrganization({ name });
+        noteRename(renamed.id, renamed.name);
       }
       state.patch({ workspaceName: name });
       state.setStepIndex(2);

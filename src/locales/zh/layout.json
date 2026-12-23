@@ -156,6 +156,7 @@
       "lightMode": "浅色模式",
       "darkMode": "深色模式",
       "helpShortcuts": "帮助和快捷键",
+      "showGettingStarted": "显示“入门”",
       "helpToastDesktop": "The help centre is on its way. Press ? for shortcuts",
       "helpToastPhone": "The help centre is on its way",
       "helpToastShortcuts": "Shortcuts",

@@ -69,7 +69,21 @@ describe('automations model', () => {
   });
 
   it('adds up the hero numbers', () => {
-    expect(heroNumbers(rows)).toEqual({ live: 2, runs: 40 });
+    expect(heroNumbers(rows)).toEqual({ live: 1, stopped: 1, runs: 40 });
+  });
+
+  it('counts an automation Instagram’s refusals stopped as stopped, whatever its health (#25, #32)', () => {
+    const refused = [
+      row({ id: 'e', stoppedReason: 'bad_text' }),
+      row({ id: 'f', health: 'degraded', stoppedReason: 'bad_text' }),
+      row({ id: 'g', status: 'paused', health: null, stoppedReason: 'bad_text' }),
+    ];
+    expect(heroNumbers(refused)).toEqual({ live: 0, stopped: 2, runs: 30 });
+    expect(filterRows(refused, { status: 'stopped' }).map((r) => r.id)).toEqual([
+      'e',
+      'f',
+    ]);
+    expect(filterRows(refused, { status: 'live' })).toEqual([]);
   });
 });
 
@@ -126,5 +140,6 @@ describe('canAnswerMissedComments', () => {
     expect(canAnswerMissedComments(row({ triggerType: 'dm_keyword' }))).toBe(false);
     expect(canAnswerMissedComments(row({ status: 'draft' }))).toBe(false);
     expect(canAnswerMissedComments(row({ status: 'paused' }))).toBe(false);
+    expect(canAnswerMissedComments(row({ stoppedReason: 'bad_text' }))).toBe(false);
   });
 });

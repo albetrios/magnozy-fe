@@ -10,7 +10,12 @@ import {
   AUTOMATIONS_TEST_IDS as IDS,
 } from '../../automations.constants.ts';
 import type { HealthProblem } from '../../shared/automation-contracts.ts';
-import { isBusinessSignedOut, problemBadge, problemFix } from './problem-look.ts';
+import {
+  isBusinessSignedOut,
+  problemBadge,
+  problemFix,
+  problemWords,
+} from './problem-look.ts';
 
 /**
  * Props for the automations problems banner: the open problems, fix access and progress,
@@ -189,24 +194,24 @@ function ProblemsStrip(props: ProblemsBannerProps) {
                   {subject}: {t(KEYS.problems.text(problem.kind))}
                 </p>
                 <p className="text-muted-foreground text-[0.8125rem]">
-                  {t(KEYS.problems.detail(problem.kind), { handle })}
+                  {t(problemWords(problem).detail, { handle })}
                 </p>
               </div>
-              {canFix && !canReconnect && problemFix(problem.kind) === 'reconnect' ? (
+              {canFix && !canReconnect && problemFix(problem) === 'reconnect' ? (
                 <AskAdminNote problemId={problem.id} />
               ) : null}
-              {canFix && (canReconnect || problemFix(problem.kind) !== 'reconnect') ? (
+              {canFix && (canReconnect || problemFix(problem) !== 'reconnect') ? (
                 <Button
                   type="button"
                   size="sm"
                   disabled={busyId === problem.id}
                   aria-busy={busyId === problem.id}
-                  data-fix={problemFix(problem.kind)}
+                  data-fix={problemFix(problem)}
                   data-testid={IDS.problemFix(problem.id)}
                   onClick={() => props.onFix(problem)}
                   className="flex-none max-sm:min-h-12 max-sm:w-full"
                 >
-                  {t(KEYS.problems.fix(problem.kind))}
+                  {t(problemWords(problem).fix)}
                 </Button>
               ) : null}
             </li>

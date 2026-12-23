@@ -24,4 +24,16 @@ describe('AutomationsHero', () => {
     );
     expect(screen.queryByText(/no automations/i)).not.toBeInTheDocument();
   });
+
+  it.each([
+    [1, 1, '1 automation is answering for you. 1 is stopped. 4 runs so far.'],
+    [0, 2, 'No automations are answering for you. 2 are stopped. 4 runs so far.'],
+    [2, 0, '2 automations are answering for you. 4 runs so far.'],
+    [0, 0, 'No automations are live yet. 4 runs so far.'],
+  ])('with %i answering and %i stopped says so (#32)', async (live, stopped, line) => {
+    renderWithProviders(
+      <AutomationsHero live={live} stopped={stopped} runs={4} handle="@studio" />,
+    );
+    expect(await screen.findByRole('heading', { level: 1 })).toHaveTextContent(line);
+  });
 });

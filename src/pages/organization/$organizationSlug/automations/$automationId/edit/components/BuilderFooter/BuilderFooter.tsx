@@ -4,6 +4,7 @@ import { cn } from '@/lib/utils.ts';
 import { Button } from '@/shared/components/ui/button.tsx';
 import { Zap } from '@/shared/icons/index.ts';
 
+import type { DisplayStatus } from '../../../../shared/automation-contracts.ts';
 import {
   BUILDER_KEYS as KEYS,
   BUILDER_NS,
@@ -16,7 +17,10 @@ import { footerHintKey } from './footer-hint.ts';
  * close, save and go-live handlers.
  */
 export interface BuilderFooterProps {
+  /** The stored status: which buttons there are, and what Save is called. */
   status: 'draft' | 'live' | 'paused';
+  /** The status shown: the hint's words and colour — Stopped wins over Live (#25). */
+  shownStatus: DisplayStatus;
   /** The first go-live problem's words, or `null` when ready. */
   issue: string | null;
   /**
@@ -43,9 +47,9 @@ export interface BuilderFooterProps {
   onGoLive?: () => void;
 }
 
-/** Pure: the hint's colour — a blocking problem in red, the live hint green, else muted. */
-function hintTone(blocked: boolean, status: BuilderFooterProps['status']): string {
-  if (blocked) return 'text-destructive';
+/** Pure: the hint's colour — a blocking problem or a stop in red, the live hint green, else muted. */
+function hintTone(blocked: boolean, status: DisplayStatus): string {
+  if (blocked || status === 'stopped') return 'text-destructive';
   return status === 'live' ? 'text-success' : 'text-muted-foreground';
 }
 
@@ -87,6 +91,7 @@ function FooterGoLive({ saving, onGoLive }: { saving: boolean; onGoLive: () => v
  */
 export function BuilderFooter({
   status,
+  shownStatus,
   issue,
   nameMissing = false,
   flagged = false,
@@ -105,7 +110,7 @@ export function BuilderFooter({
     canWrite,
     nameMissing,
     hasIssue: issue !== null,
-    status,
+    status: shownStatus,
   });
   const shownIssue = canWrite ? issue : null;
   const hint = hintKey === null ? shownIssue : t(hintKey);
@@ -130,7 +135,7 @@ export function BuilderFooter({
         data-testid={IDS.hint}
         className={cn(
           'min-w-0 flex-1 text-[0.8125rem] max-md:order-first max-md:basis-full',
-          hintTone(hintIsRed({ saveBlocked, flagged, issue, nameMissing }), status),
+          hintTone(hintIsRed({ saveBlocked, flagged, issue, nameMissing }), shownStatus),
         )}
       >
         {hint}

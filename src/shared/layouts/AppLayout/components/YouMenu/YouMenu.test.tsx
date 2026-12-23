@@ -11,8 +11,20 @@ vi.mock('@/shared/hooks/useMediaQuery/index.ts', async (importOriginal) => ({
   useMediaQuery: () => desktop.value,
 }));
 
+const navigate = vi.hoisted(() => vi.fn());
+vi.mock('@tanstack/react-router', async (importOriginal) => ({
+  ...(await importOriginal<object>()),
+  useNavigate: () => navigate,
+}));
+vi.mock('@/shared/hooks/useChannelAccounts/index.ts', () => ({
+  useChannelAccounts: () => ({ current: { id: 'cha_1' } }),
+}));
+
 import { logout } from '@/shared/auth/service.ts';
 import { useAuthStore } from '@/shared/store/useAuthStore/index.ts';
+import { useGettingStartedStore } from '@/shared/store/useGettingStartedStore/index.ts';
+import { useOnboardingStore } from '@/shared/store/useOnboardingStore/index.ts';
+import { useOrganizationStore } from '@/shared/store/useOrganizationStore/index.ts';
 import { useThemeStore } from '@/shared/store/useThemeStore/index.ts';
 import { useUIStore } from '@/shared/store/useUIStore/index.ts';
 import { renderWithProviders } from '@/tests/utils/renderWithProviders.tsx';
@@ -91,5 +103,31 @@ describe('YouMenu (launch §3.2, D3, D24, D30)', () => {
     });
     await openMenu();
     expect(screen.getAllByText('sam@example.com')).toHaveLength(1);
+  });
+
+  describe('Show Getting started (#31)', () => {
+    beforeEach(() => {
+      navigate.mockReset();
+      useOnboardingStore.setState({ completed: true });
+      useOrganizationStore.setState({ organizationSlug: 'acme' });
+      useGettingStartedStore.setState({ hiddenByAccount: { cha_1: true } });
+    });
+
+    it('brings the hidden card back on Automations', async () => {
+      const user = await openMenu();
+      await user.click(screen.getByTestId('you-menu-getting-started'));
+      expect(useGettingStartedStore.getState().hiddenByAccount.cha_1).toBe(false);
+      expect(navigate).toHaveBeenCalledWith({ href: '/organization/acme/automations' });
+    });
+
+    it.each([
+      ['the card is not hidden for this account', { cha_1: false, cha_2: true }, true],
+      ['onboarding never finished here', { cha_1: true }, false],
+    ])('is not offered when %s', async (_case, hiddenByAccount, completed) => {
+      useGettingStartedStore.setState({ hiddenByAccount });
+      useOnboardingStore.setState({ completed });
+      await openMenu();
+      expect(screen.queryByTestId('you-menu-getting-started')).toBeNull();
+    });
   });
 });

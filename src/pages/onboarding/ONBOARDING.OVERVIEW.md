@@ -21,7 +21,8 @@ steps: **Connect Instagram → Your workspace → Goal → First automation**.
    Skip moves on without an account.
 2. **Workspace** — "Your workspace: {name}", named after the handle (or the first name); the pencil
    renames it (40 characters, Enter / Save, Esc cancels). Continue creates the workspace if it is
-   not made yet, or renames it (`PATCH /tenancy/organization`). An invitee who belongs to one team
+   not made yet, or renames it (`PATCH /tenancy/organization`) when the team's saved name is not
+   the one on the card — renamed or not (#30). An invitee who belongs to one team
    already sees that workspace, without rename.
 3. **Goal** — four goals in a radio group (2 columns, 1 at ≤ 380px). The goal is UI only: magnozy-be
    has no matching values yet, so `PATCH /users/me` sends `goal: null` (D13).

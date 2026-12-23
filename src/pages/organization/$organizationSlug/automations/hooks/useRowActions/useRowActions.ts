@@ -101,13 +101,17 @@ export function useRowActions({ isFirstLive, openRow, ...access }: RowActionsOpt
 
   /**
    * What magnozy-be would let go live but the screen refuses first, by name ("can't go live yet",
-   * automations.md › Go live (Draft)): a draft without words, and a starter message without the
-   * link button it promises (#16). A failed read rejects: nothing is offered unchecked.
+   * automations.md › Go live (Draft)): a draft without words, a starter message without the
+   * link button it promises (#16), and a paused one whose text Instagram still refuses (#25: resumed,
+   * it would answer nobody). A failed read rejects: nothing is offered unchecked.
    */
   const missingPartsOf = async (row: Row): Promise<ReadinessProblem[]> => {
     const content = await getAutomationContent(row.id);
     const copy = KEYS.confirm.notReady;
     const problems: ReadinessProblem[] = [];
+    if (content.stoppedReason === 'bad_text') {
+      problems.push({ field: 'steps.messages', message: t(copy.textRefused) });
+    }
     if (needsKeywordCheck(row) && content.keywords.length === 0) {
       problems.push({ field: 'keywords', message: t(copy.noKeywords) });
     }
