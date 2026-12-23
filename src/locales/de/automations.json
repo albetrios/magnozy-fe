@@ -83,7 +83,7 @@
     "tapped": "tapped",
     "empty": "—",
     "stoppedWhy": {
-      "bad_text": "Instagram refused its text 5 times in a row. Change the text to start it again.",
+      "bad_text": "Instagram refused its text 5 times in a row. Change its message or public reply to start it again.",
       "post_deleted": "The post it answers was deleted. Choose another post.",
       "other": "It stopped by itself. Open it and check its messages."
     }
@@ -201,7 +201,7 @@
       },
       "text_refused": {
         "text": "Instagram refused its text",
-        "detail": "It stopped after 5 refusals in a row. Change the text to start it again.",
+        "detail": "It stopped after 5 refusals in a row. Change the text of its message or public reply to start it again.",
         "fix": "Edit message"
       },
       "post_unavailable": {

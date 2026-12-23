@@ -446,7 +446,7 @@
       },
       "text": {
         "line_other": "{{count}} messages: Instagram refused the text.",
-        "next": "Change the text of the message."
+        "next": "Change the text of its message or public reply."
       },
       "file": {
         "line_other": "{{count}} messages: Instagram could not take the pictures or files.",
@@ -471,6 +471,10 @@
       "other": {
         "line_other": "{{count}} messages: they could not be sent.",
         "next": "Retrying may send it. If it does not, tell us with “Report a bug” in your menu."
+      },
+      "routing": {
+        "line_other": "{{count}} messages: another app answers these chats, so Instagram turned them down.",
+        "next": "In Instagram, open Settings, then Conversation Routing, and let {{productWordmark}} answer."
       }
     }
   },

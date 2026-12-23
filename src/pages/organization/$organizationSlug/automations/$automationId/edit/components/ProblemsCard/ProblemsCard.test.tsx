@@ -178,6 +178,16 @@ describe('ProblemsCard', () => {
       ]);
     });
 
+    it('points a chat another app owns at Conversation Routing, with no button here', async () => {
+      const card = await open('delivery_stopped', [
+        { reason: 'conversation_owned_elsewhere', count: 3 },
+      ]);
+      expect(card).toHaveTextContent('3 messages: another app answers these chats');
+      expect(card).toHaveTextContent('Conversation Routing');
+      expect(card).not.toHaveTextContent('Nothing to fix');
+      expect(screen.queryByRole('button')).not.toBeInTheDocument();
+    });
+
     it('says the messages still wait when nothing has ended', async () => {
       const card = await open('delivery_stopped', []);
       expect(card).toHaveTextContent('Its messages are still waiting to be sent.');

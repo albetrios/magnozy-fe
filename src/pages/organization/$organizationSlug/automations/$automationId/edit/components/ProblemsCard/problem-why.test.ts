@@ -40,7 +40,7 @@ const REASONS: Record<string, WhyGroup> = {
   following: 'other',
   not_following: 'other',
   unsent: 'person',
-  conversation_owned_elsewhere: 'person',
+  conversation_owned_elsewhere: 'routing',
   replied: 'person',
 };
 
@@ -67,9 +67,12 @@ describe('whyLinesOf (#29)', () => {
   });
 
   it('offers no button where none can help', () => {
-    const actions = ['person_error', 'expired', 'plan_limit'].map(
-      (reason) => whyLinesOf([{ reason, count: 1 }])[0]?.action,
-    );
-    expect(actions).toEqual([null, null, null]);
+    const actions = [
+      'person_error',
+      'expired',
+      'plan_limit',
+      'conversation_owned_elsewhere',
+    ].map((reason) => whyLinesOf([{ reason, count: 1 }])[0]?.action);
+    expect(actions).toEqual([null, null, null, null]);
   });
 });

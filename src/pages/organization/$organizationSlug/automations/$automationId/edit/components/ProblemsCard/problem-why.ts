@@ -2,7 +2,15 @@ import type { HealthProblem } from '../../../../shared/automation-contracts.ts';
 
 /** Why messages did not go out, as the card words it: one line and one next step each (#29). */
 export type WhyGroup =
-  'permission' | 'text' | 'file' | 'noAnswer' | 'late' | 'plan' | 'person' | 'other';
+  | 'permission'
+  | 'text'
+  | 'file'
+  | 'noAnswer'
+  | 'late'
+  | 'plan'
+  | 'person'
+  | 'routing'
+  | 'other';
 
 /** The group of each reason magnozy-be gives a message (`INSTAGRAM_MESSAGE_REASONS`). */
 const GROUP_OF_REASON: Readonly<Record<string, WhyGroup>> = {
@@ -34,7 +42,7 @@ const GROUP_OF_REASON: Readonly<Record<string, WhyGroup>> = {
   replaced: 'person',
   replied: 'person',
   unsent: 'person',
-  conversation_owned_elsewhere: 'person',
+  conversation_owned_elsewhere: 'routing',
 };
 
 /** What the button beside a group does; a group where none can help has no button. */
