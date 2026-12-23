@@ -66,7 +66,7 @@ export function useReadPlanLocks(): () => Promise<ReadonlySet<PlanLockableFeatur
   return async () => {
     if (accountId === null) return NO_LOCKS;
     try {
-      const locked = await queryClient.fetchQuery({
+      const locked = await queryClient.query({
         queryKey: planLocksKey(organizationId, accountId),
         queryFn: () => listPlanLockedFeatures(accountId),
         staleTime: 0,

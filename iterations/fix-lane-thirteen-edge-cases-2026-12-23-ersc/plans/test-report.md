@@ -18,8 +18,19 @@ What ran at Close on `fix/lane-thirteen-edge-cases`, against `main` `57580ae`. m
 | Build and size                      | `pnpm build --defaults`, `pnpm size`, `pnpm build:check`                                                                                                                                                | pass — first-paint JS 250.69 kB of 250.7 (the same as `main`), CSS 45.59 of 45.6. The first run was 88 bytes over: the top bar's note now uses two shell strings instead of four, and two unused search-shortcut strings went |
 | In the running app                  | Vite with controlled server answers: dates ended and not started, all held back, the account paused (1440px and 375px), the start picker on a plan without the email step, a go-live with a shared word | as the brief asks                                                                                                                                                                                                             |
 
+## After the independent review
+
+On `8aa8ffe` (the review fixes, [D19–D27](decisions.md)):
+
+| Step                                        | What                                                                                                      | Result                                                                                                                                                                      |
+| ------------------------------------------- | --------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| New tests against the code before the fixes | the automations family and `useSubscription`                                                              | 31 failed as they should (one of them, the English pack, by a test too strict about spelled-out singulars, corrected)                                                       |
+| The selected tests                          | `pnpm test:select --run` — everything again, for the locale files                                         | pass — 972 files, 7,901 tests                                                                                                                                               |
+| Static design gates and the other gates     | the lists above, with `api:types:check` against magnozy-be's finished document                            | pass                                                                                                                                                                        |
+| SonarQube                                   | `pnpm sonar:scan`                                                                                         | one finding (a deprecated TanStack Query call in `usePlanLocks`), fixed; then clean, 0 issues and 0 hotspots. The automations family ran again on that fix: 591 tests, pass |
+| Build and size                              | `pnpm build --defaults`, `pnpm size`, `pnpm build:check`                                                  | pass — first-paint JS under 250.7 kB, CSS at 45.6 of 45.6                                                                                                                   |
+| In the running app                          | two warnings in one toast; the top bar with a paused account in German and French at 900, 1000 and 1240px | both warnings readable; the bar overflows by 0px (19–96px before)                                                                                                           |
+
 ## Not run here
 
 - Playwright E2E and the visual lane: CI runs them on the pull request. No visual baseline pins the automations list.
-- SonarQube: the pre-push hook runs it on the lead's push.
-- `pnpm api:types:check`: it needs magnozy-be's finished document (AS-BUILT › Summary).
