@@ -308,11 +308,13 @@ function isServerCopy({
 /**
  * The log's rows with this tab's replies still on their way in front, the last one sent first —
  * whatever a poll brings meanwhile. A reply is shown once: its bubble goes when the saved
- * message is in, and until then the server's own copy of it is left out.
+ * message is in, and until then the server's own copy of it is left out — never a reply this
+ * tab already has the answer of (`answeredIds`), which a read again brings without its bubble's id.
  */
 function withPendingReplies(
   rows: LoggedMessage[],
   pending: readonly Message[],
+  answeredIds: readonly (string | undefined)[],
   myMembershipId: string | null | undefined,
 ): LoggedMessage[] {
   if (pending.length === 0) return rows;
@@ -320,6 +322,7 @@ function withPendingReplies(
   const waiting = pending.filter((reply) => !saved.has(reply.id));
   const isCopy = (row: LoggedMessage) =>
     row.pendingId === undefined &&
+    !answeredIds.includes(row.id) &&
     waiting.some((reply) => isServerCopy({ row, reply, myMembershipId }));
   return [...[...waiting].reverse(), ...rows.filter((row) => !isCopy(row))];
 }
@@ -342,12 +345,19 @@ export function useMessages(id: string) {
     select: ({ state }) =>
       pendingReply(state.variables as SendReplyVars, state.submittedAt),
   });
+  const answeredIds = useMutationState({
+    filters: {
+      mutationKey: inboxQueryKeys.replies(organizationId, id),
+      status: 'success',
+    },
+    select: ({ state }) => (state.data as Message | undefined)?.id,
+  });
   const { rows } = list;
   return {
     ...list,
     rows: useMemo(
-      () => withPendingReplies(rows, pending, myMembershipId),
-      [rows, pending, myMembershipId],
+      () => withPendingReplies(rows, pending, answeredIds, myMembershipId),
+      [rows, pending, answeredIds, myMembershipId],
     ),
   };
 }

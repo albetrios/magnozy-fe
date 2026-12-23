@@ -544,6 +544,57 @@ describe('useInbox', () => {
       await act(async () => answer.resolve(savedAs('igcm_photo', 4)));
     });
 
+    it('keeps a sent file in the chat while the next one waits, once the chat is read again (fix-inbox-truth-and-handover #3)', async () => {
+      const second = deferredMessage();
+      const mine = { member_id: 'mem_me', name: 'Me' };
+      const saved = savedAs('igcm_first', 1, {
+        kind: 'image',
+        text: null,
+        sent_by: mine,
+        attachments: [{ type: 'image', url: null }],
+        // Instagram took it after Send was pressed on the second one.
+        sent_at: new Date(Date.now() + 60_000).toISOString(),
+      });
+      sendAttachment.mockResolvedValueOnce(saved).mockReturnValueOnce(second.promise);
+      const { client, result, ids } = setup();
+      const attach = (pendingId: string) =>
+        act(() => {
+          result.current.reply.mutate({
+            file: new File(['bytes'], 'photo.jpg', { type: 'image/jpeg' }),
+            pendingId,
+          });
+        });
+      attach('pending_first');
+      attach('pending_second');
+      await waitFor(() => expect(sendAttachment).toHaveBeenCalledTimes(2));
+
+      // The chat as the server answers it: the link is there, the bubble's own id is not.
+      const reread = {
+        ...saved,
+        attachments: [{ type: 'image', url: 'https://files/a' }],
+      };
+      act(() => {
+        client.setQueryData<Pages>(key, page([reread as Message, older]));
+      });
+
+      // The page read again is on screen before its rows are checked.
+      await act(() => new Promise((resolve) => setTimeout(resolve, 20)));
+      expect(ids()).toEqual(['pending_second', 'igcm_first', 'igcm_older']);
+      await act(async () => second.resolve(savedAs('igcm_second', 2)));
+    });
+
+    it('does not read the chat again for a text', async () => {
+      sendReply.mockResolvedValue(savedAs('igcm_saved', 1));
+      const { client, ids, send } = setup();
+      const invalidate = vi.spyOn(client, 'invalidateQueries');
+      send('Hi', 'pending_a');
+      await waitFor(() => expect(ids()).toEqual(['igcm_saved', 'igcm_older']));
+      await waitFor(() => expect(invalidate).toHaveBeenCalled());
+      expect(
+        invalidate.mock.calls.map(([filters]) => filters?.queryKey),
+      ).not.toContainEqual(key);
+    });
+
     it('places the answer at its own time, under a message that came after it', async () => {
       const answer = deferredMessage();
       sendReply.mockReturnValue(answer.promise);
