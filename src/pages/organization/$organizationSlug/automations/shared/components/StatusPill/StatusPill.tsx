@@ -24,8 +24,8 @@ const DOT: Record<Exclude<DisplayStatus, 'stopped'>, string> = {
   paused: 'bg-foreground',
   draft: 'border-[1.5px] border-foreground bg-transparent',
   accountPaused: 'bg-foreground',
-  datesEnded: 'border-[1.5px] border-muted-foreground bg-transparent',
-  notStarted: 'border-[1.5px] border-tone-sky-foreground bg-transparent',
+  datesEnded: 'border-[1.5px] border-current bg-transparent',
+  notStarted: 'border-[1.5px] border-current bg-transparent',
 };
 
 /**

@@ -4,8 +4,6 @@
   },
   "app": {
     "search": "검색",
-    "searchShortcutMac": "⌘K",
-    "searchShortcutWindows": "Ctrl+K",
     "userFallback": "사용자",
     "settings": "설정",
     "logOut": "로그아웃",
@@ -171,9 +169,7 @@
       "liveStat": "{{count}} live",
       "runsStat": "· {{runs}} runs",
       "accountPaused": "일시중지됨",
-      "accountPausedAria": "{{handle}} 계정이 일시중지되어 자동화가 응답하지 않습니다.",
       "resumeAccount": "다시 시작",
-      "resumeAccountAria": "다시 시작: {{handle}}",
       "liveBadge_other": "{{count}} live automations",
       "unreadBadge_other": "{{count}} unread conversations",
       "planName": "{{plan}} plan",

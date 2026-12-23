@@ -4,8 +4,6 @@
   },
   "app": {
     "search": "खोजें",
-    "searchShortcutMac": "⌘K",
-    "searchShortcutWindows": "Ctrl+K",
     "userFallback": "उपयोगकर्ता",
     "settings": "सेटिंग्स",
     "logOut": "लॉग आउट",
@@ -171,9 +169,7 @@
       "liveStat": "{{count}} live",
       "runsStat": "· {{runs}} runs",
       "accountPaused": "रुका हुआ",
-      "accountPausedAria": "{{handle}} रुका हुआ है: कोई ऑटोमेशन जवाब नहीं देगा।",
       "resumeAccount": "फिर शुरू करें",
-      "resumeAccountAria": "फिर शुरू करें: {{handle}}",
       "liveBadge_one": "{{count}} live automation",
       "liveBadge_other": "{{count}} live automations",
       "unreadBadge_one": "{{count}} unread conversation",

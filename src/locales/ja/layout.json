@@ -4,8 +4,6 @@
   },
   "app": {
     "search": "検索",
-    "searchShortcutMac": "⌘K",
-    "searchShortcutWindows": "Ctrl+K",
     "userFallback": "ユーザー",
     "settings": "設定",
     "logOut": "ログアウト",
@@ -171,9 +169,7 @@
       "liveStat": "{{count}} live",
       "runsStat": "· {{runs}} runs",
       "accountPaused": "一時停止中",
-      "accountPausedAria": "{{handle}} は一時停止中です。自動化は応答しません。",
       "resumeAccount": "再開",
-      "resumeAccountAria": "再開: {{handle}}",
       "liveBadge_other": "{{count}} live automations",
       "unreadBadge_other": "{{count}} unread conversations",
       "planName": "{{plan}} plan",

@@ -10,7 +10,7 @@ describe('PausedNote (AU-S1)', () => {
     renderWithProviders(<PausedNote accountId="cha_1" handle="@nora.studio" canResume />);
     const note = await screen.findByTestId('header-account-paused');
     expect(note).not.toHaveAttribute('aria-hidden');
-    expect(note).toHaveTextContent('@nora.studio is paused: no automation answers.');
+    expect(note).toHaveTextContent('@nora.studio Paused');
     const link = screen.getByRole('link', { name: 'Resume @nora.studio' });
     expect(link).toHaveTextContent('Resume');
     expect(link).toHaveAttribute(

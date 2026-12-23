@@ -4,8 +4,6 @@
   },
   "app": {
     "search": "Search",
-    "searchShortcutMac": "⌘K",
-    "searchShortcutWindows": "Ctrl+K",
     "userFallback": "User",
     "settings": "Settings",
     "logOut": "Log out",
@@ -171,9 +169,7 @@
       "liveStat": "{{count}} live",
       "runsStat": "· {{runs}} runs",
       "accountPaused": "Paused",
-      "accountPausedAria": "{{handle}} is paused: no automation answers.",
       "resumeAccount": "Resume",
-      "resumeAccountAria": "Resume {{handle}}",
       "liveBadge_one": "{{count}} live automation",
       "liveBadge_other": "{{count}} live automations",
       "unreadBadge_one": "{{count}} unread conversation",

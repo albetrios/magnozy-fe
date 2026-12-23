@@ -88,7 +88,7 @@ const STATUS_LOOK: Record<
     on: 'bg-tone-mint text-tone-mint-foreground',
   },
   notAnswering: {
-    dot: 'border-[1.5px] border-tone-sky-foreground',
+    dot: 'border-[1.5px] border-current',
     pill: 'bg-muted text-muted-foreground',
     on: 'bg-muted text-foreground',
   },

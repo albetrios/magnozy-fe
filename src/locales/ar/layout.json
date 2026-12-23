@@ -4,8 +4,6 @@
   },
   "app": {
     "search": "بحث",
-    "searchShortcutMac": "⌘K",
-    "searchShortcutWindows": "Ctrl+K",
     "userFallback": "مستخدم",
     "settings": "الإعدادات",
     "logOut": "تسجيل الخروج",
@@ -171,9 +169,7 @@
       "liveStat": "{{count}} live",
       "runsStat": "· {{runs}} runs",
       "accountPaused": "متوقف مؤقتًا",
-      "accountPausedAria": "{{handle}} متوقف مؤقتًا: لا تردّ أي أتمتة.",
       "resumeAccount": "استئناف",
-      "resumeAccountAria": "استئناف {{handle}}",
       "liveBadge_zero": "{{count}} live automations",
       "liveBadge_one": "{{count}} live automation",
       "liveBadge_two": "{{count}} live automations",

@@ -4,8 +4,6 @@
   },
   "app": {
     "search": "Buscar",
-    "searchShortcutMac": "⌘K",
-    "searchShortcutWindows": "Ctrl+K",
     "userFallback": "Usuario",
     "settings": "Configuración",
     "logOut": "Cerrar sesión",
@@ -171,9 +169,7 @@
       "liveStat": "{{count}} live",
       "runsStat": "· {{runs}} runs",
       "accountPaused": "En pausa",
-      "accountPausedAria": "{{handle}} está en pausa: ninguna automatización responde.",
       "resumeAccount": "Reanudar",
-      "resumeAccountAria": "Reanudar {{handle}}",
       "liveBadge_one": "{{count}} live automation",
       "liveBadge_many": "{{count}} live automations",
       "liveBadge_other": "{{count}} live automations",
