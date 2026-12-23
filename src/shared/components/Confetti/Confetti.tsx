@@ -51,7 +51,7 @@ export function Confetti({ show, onDone }: { show: boolean; onDone?: () => void 
       data-slot="confetti"
       data-variant={still ? 'still' : 'fall'}
       data-testid="confetti"
-      className="pointer-events-none fixed inset-0 z-[80] overflow-hidden"
+      className="z-confetti pointer-events-none fixed inset-0 overflow-hidden"
     >
       {still ? (
         <span className="animate-confetti-still absolute start-1/2 top-1/3 -translate-x-1/2 text-6xl rtl:translate-x-1/2">

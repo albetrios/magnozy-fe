@@ -231,7 +231,7 @@ function ConfirmEndPanel({
         <AlertDialogPrimitive.Overlay
           data-slot="alert-dialog-overlay"
           onClick={onDismiss}
-          className="bg-overlay/52 animate-backdrop-in fixed inset-0 z-50 backdrop-blur-xs"
+          className="bg-overlay/52 animate-backdrop-in z-overlay fixed inset-0 backdrop-blur-xs"
         />
         <AlertDialogPrimitive.Content
           data-layout="panel"
@@ -240,7 +240,7 @@ function ConfirmEndPanel({
           onOpenAutoFocus={onOpenAutoFocus}
           onCloseAutoFocus={onCloseAutoFocus}
           data-slot="alert-dialog-content"
-          className="bg-card text-card-foreground animate-dialog-pop fixed inset-0 z-50 m-auto flex h-fit max-h-[calc(100dvh-2.5rem)] w-[min(28.125rem,calc(100vw-2.5rem))] flex-col overflow-y-auto rounded-2xl outline-none"
+          className="bg-card text-card-foreground animate-dialog-pop z-overlay fixed inset-0 m-auto flex h-fit max-h-[calc(100dvh-2.5rem)] w-[min(28.125rem,calc(100vw-2.5rem))] flex-col overflow-y-auto rounded-2xl outline-none"
         >
           <ConfirmHeader
             layout="panel"

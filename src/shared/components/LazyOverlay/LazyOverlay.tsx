@@ -71,13 +71,16 @@ export interface LazyOverlayProps {
  * Shared by both viewport-covering surfaces so the failure card and the skeleton
  * sit at the same depth and tint. Named once because both paint it — the failure
  * card and the skeleton each wrap themselves in the same plain div.
+ *
+ * They stand in the page, not in a portal, so from `md` they keep the page's own layer; on a
+ * phone they take the overlays' one, or an open chat (`z-thread`) would hide them.
  */
 const SCRIM_CLASS =
-  'bg-overlay/50 fixed inset-0 z-50 flex items-center justify-center p-4';
+  'bg-overlay/50 fixed inset-0 z-page max-md:z-overlay flex items-center justify-center p-4';
 
 /** A bottom sheet's scrim: the panel rests on the bottom edge, as the sheet that replaces it does. */
 const SHEET_SCRIM_CLASS =
-  'bg-overlay/50 fixed inset-0 z-50 flex items-end justify-center backdrop-blur-xs';
+  'bg-overlay/50 fixed inset-0 z-page max-md:z-overlay flex items-end justify-center backdrop-blur-xs';
 
 function OverlayScrim({
   children,
@@ -303,7 +306,7 @@ function LazyOverlayError({
  *
  * **A stalled chunk fetch is not a failed one.** It never rejects, so the error
  * boundary below never fires and its Retry/Close card never renders; the
- * `fixed inset-0 z-50` scrim just sits there. Because every trigger hides
+ * `fixed inset-0` scrim just sits there. Because every trigger hides
  * itself while its overlay is open (Appearance has no always-registered ⌘K
  * toggle the way the command palette does), that scrim WAS the entire UI until
  * the import settled — one hung CDN request locked the app with no keyboard and
@@ -343,7 +346,7 @@ function LazyOverlayPending({
     <>
       {children}
       {onDismiss && control ? (
-        // Above the z-50 scrim, and pinned to the viewport rather than to the
+        // Above the scrim, and pinned to the viewport rather than to the
         // caller's `pending` node — that node is an arbitrary ReactNode this
         // component cannot reach into to place a control.
         <button
@@ -358,7 +361,7 @@ function LazyOverlayPending({
           data-slot="button"
           className={cn(
             closeControlClassName,
-            'bg-background/90 fixed end-4 top-4 z-[60] border',
+            'bg-background/90 z-alert fixed end-4 top-4 border',
           )}
         >
           <X className="size-4" aria-hidden="true" />

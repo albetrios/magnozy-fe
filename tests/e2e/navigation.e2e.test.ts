@@ -68,6 +68,17 @@ test.describe('Navigation', () => {
     await expectLoginFormReady(page);
   });
 
+  test('a short link of an older email asks a guest to sign in, keeping its id', async ({
+    page,
+  }) => {
+    const link = '/inbox/igcv_a1b2c3d4e5f6g7h8i9j0k';
+    await page.goto(link);
+    await expect(page).toHaveURL(/\/login\?redirect=/, { timeout: 10000 });
+    expect(new URL(page.url()).searchParams.get('redirect')).toBe(link);
+    await page.goto('/health/anything');
+    await expect(page.getByTestId('not-found-page')).toBeVisible({ timeout: 5000 });
+  });
+
   test('deeply nested unknown routes fall through to the 404 page', async ({ page }) => {
     await page.goto('/some/deeply/nested/unknown/route');
     await expect(page.getByTestId('not-found-page')).toBeVisible({ timeout: 5000 });

@@ -57,14 +57,14 @@ function DialogContent({
       <DialogPrimitive.Overlay
         data-slot="dialog-overlay"
         className={cn(
-          'bg-overlay/50 data-[state=open]:animate-in data-[state=open]:fade-in-0 fixed inset-0 z-50 backdrop-blur-xs data-[state=open]:duration-180',
+          'bg-overlay/50 data-[state=open]:animate-in data-[state=open]:fade-in-0 z-overlay fixed inset-0 backdrop-blur-xs data-[state=open]:duration-180',
           overlayClassName,
         )}
       />
       <DialogPrimitive.Content
         data-slot="dialog-content"
         className={cn(
-          'bg-card text-card-foreground data-[state=open]:animate-dialog-pop fixed start-1/2 top-1/2 z-50 flex max-h-[calc(100dvh-2rem)] w-[min(100vw-2rem,32.5rem)] -translate-x-1/2 -translate-y-1/2 flex-col gap-4 overflow-y-auto rounded-2xl p-6 outline-none rtl:translate-x-1/2',
+          'bg-card text-card-foreground data-[state=open]:animate-dialog-pop z-overlay fixed start-1/2 top-1/2 flex max-h-[calc(100dvh-2rem)] w-[min(100vw-2rem,32.5rem)] -translate-x-1/2 -translate-y-1/2 flex-col gap-4 overflow-y-auto rounded-2xl p-6 outline-none rtl:translate-x-1/2',
           className,
         )}
         onOpenAutoFocus={onOpenAutoFocus}
