@@ -25,6 +25,20 @@ import { ALL_SEGMENT, SegmentDropdown, type SegmentOption } from './SegmentDropd
 import { SegmentNameDialog } from './SegmentNameDialog.tsx';
 
 /**
+ * The segment the rules on screen are: the one picked (or just saved) while the rules are
+ * still its rules — two segments may hold the same ones (Round 5 bug 13) — else the first
+ * whose rules match.
+ */
+function activeSegment(
+  segments: readonly AudienceSegment[],
+  rules: readonly AudienceRule[],
+  pickedId: string | null,
+): AudienceSegment | null {
+  const matching = segments.filter((segment) => sameRules(segment.rules, rules));
+  return matching.find((segment) => segment.id === pickedId) ?? matching[0] ?? null;
+}
+
+/**
  * The dropdown's options (All + segments, with counts) and which one the rules
  * match. Every number is the count of the list that choice opens (a segment's
  * pick sets the rules to its rules, asked the same way). All and the current
@@ -36,6 +50,7 @@ function useSegmentOptions(
   search: AudienceSearch,
   rules: readonly AudienceRule[],
   open: boolean,
+  pickedId: string | null,
 ) {
   const { t } = useTranslation(AUDIENCE_NS);
   const segmentsQuery = useAudienceSegments(accountId);
@@ -47,7 +62,7 @@ function useSegmentOptions(
     [segments],
   );
   const segmentCounts = useRuleCounts(accountId, search, segmentRuleSets, open);
-  const active = segments.find((segment) => sameRules(segment.rules, rules)) ?? null;
+  const active = activeSegment(segments, rules, pickedId);
   const options: SegmentOption[] = [
     { id: ALL_SEGMENT, name: t(AUDIENCE_KEYS.segments.all), count: counts[0] ?? null },
     ...segments.map((segment, index) => ({
@@ -89,11 +104,13 @@ export function SegmentMenu({
 }) {
   const { t } = useTranslation(AUDIENCE_NS);
   const [menuOpen, setMenuOpen] = useState(false);
+  const [pickedId, setPickedId] = useState<string | null>(null);
   const { segments, options, active, custom, value, customCount } = useSegmentOptions(
     accountId,
     search,
     rules,
     menuOpen,
+    pickedId,
   );
   const readRulesAgain = useReadRulesAgain(accountId, search);
   const save = useSaveSegment(accountId);
@@ -117,7 +134,7 @@ export function SegmentMenu({
   const startSave = canWrite ? askForName : explainViewerSave;
   const submitName = async (name: string) => {
     if (naming === 'rename' && active) await rename.mutateAsync({ id: active.id, name });
-    else await save.mutateAsync({ name, rules });
+    else setPickedId((await save.mutateAsync({ name, rules })).id);
     setNaming(null);
   };
 
@@ -136,6 +153,7 @@ export function SegmentMenu({
         customCount={customCount}
         onPick={(id) => {
           const picked = segments.find((segment) => segment.id === id);
+          setPickedId(picked?.id ?? null);
           const pickedRules = picked ? [...picked.rules] : [];
           readRulesAgain(pickedRules);
           onRulesChange(pickedRules);
