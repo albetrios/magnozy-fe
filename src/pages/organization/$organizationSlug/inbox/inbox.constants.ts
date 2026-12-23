@@ -40,6 +40,8 @@ export const INBOX_KEYS = {
     voice: 'preview.voice',
     attachment: 'preview.attachment',
     nothing: 'preview.nothing',
+    reacted: 'preview.reacted',
+    reactedPlain: 'preview.reactedPlain',
   },
   empty: {
     noneTitle: 'empty.noneTitle',
@@ -63,6 +65,7 @@ export const INBOX_KEYS = {
     assignedTo: 'thread.assignedTo',
     assignedApp: 'thread.assignedApp',
     unassigned: 'thread.unassigned',
+    viaAccount: 'thread.viaAccount',
     viewAudience: 'thread.viewAudience',
     take: 'thread.take',
     takeOver: 'thread.takeOver',
@@ -84,6 +87,8 @@ export const INBOX_KEYS = {
   message: {
     love: 'message.love',
     unlove: 'message.unlove',
+    reactedBy: 'message.reactedBy',
+    reactedByYou: 'message.reactedByYou',
     sentBy: 'message.sentBy',
     sentByTeam: 'message.sentByTeam',
     automation: 'message.automation',
@@ -100,6 +105,8 @@ export const INBOX_KEYS = {
     youReplied: 'message.youReplied',
     quotedMissing: 'message.quotedMissing',
     media: 'message.media',
+    mediaOf: 'message.mediaOf',
+    mediaGroup: 'message.mediaGroup',
     audio: 'message.audio',
     file: 'message.file',
     storyReply: 'message.storyReply',
@@ -109,8 +116,23 @@ export const INBOX_KEYS = {
     sending: 'message.sending',
     sent: 'message.sent',
     failed: 'message.failed',
+    maybeSent: 'message.maybeSent',
+    failure: {
+      person: 'message.failure.person',
+      elsewhere: 'message.failure.elsewhere',
+      window: 'message.failure.window',
+      limited: 'message.failure.limited',
+      policy: 'message.failure.policy',
+      account: 'message.failure.account',
+      access: 'message.failure.access',
+      busy: 'message.failure.busy',
+      other: 'message.failure.other',
+    },
     seen: 'message.seen',
     retry: 'message.retry',
+    resendTitle: 'message.resendTitle',
+    resendBody: 'message.resendBody',
+    resendAccept: 'message.resendAccept',
   },
   composer: {
     placeholder: 'composer.placeholder',
@@ -145,6 +167,8 @@ export const INBOX_KEYS = {
     closed: 'toast.closed',
     sent: 'toast.sent',
     retrying: 'toast.retrying',
+    stillNotSent: 'toast.stillNotSent',
+    stillNotConfirmed: 'toast.stillNotConfirmed',
     markedUnread: 'toast.markedUnread',
   },
   swipe: {
@@ -166,6 +190,11 @@ export const INBOX_TEST_IDS = {
   windowClosed: 'inbox-window-closed',
   pickEmpty: 'inbox-pick-conversation',
   react: 'inbox-message-react',
+  reaction: 'inbox-message-reaction',
+  mediaGrid: 'inbox-message-media-grid',
+  threadAccount: 'inbox-thread-account',
+  reactionTheirs: 'inbox-message-reaction-theirs',
+  reactionOurs: 'inbox-message-reaction-ours',
   noneEmpty: 'inbox-no-conversations',
   back: 'inbox-back',
   viewAudience: 'inbox-view-audience',
@@ -189,11 +218,18 @@ export const INBOX_TEST_IDS = {
   roomLeftLive: 'inbox-composer-room-left-live',
   send: 'inbox-send',
   retry: 'inbox-retry',
+  failureReason: 'inbox-message-failure',
+  resendConfirm: 'inbox-resend-confirm',
+  resendConfirmCancel: 'inbox-resend-confirm-cancel',
+  resendConfirmAccept: 'inbox-resend-confirm-accept',
+  resendConfirmQuote: 'inbox-resend-confirm-quote',
 } as const;
 
 /** Stable ids for the info toasts a member can ask for again and again: a repeat replaces, never stacks. */
 export const INBOX_TOAST_IDS = {
   viewerTake: 'inbox-viewer-take',
+  stillNotSent: 'inbox-still-not-sent',
+  stillNotConfirmed: 'inbox-still-not-confirmed',
 } as const;
 
 /** A conversation row's test id. */
@@ -215,3 +251,10 @@ export const COMPOSER_ROOM_LOW_BYTES = 20;
  * every keystroke changes it, and each change would queue an announcement.
  */
 export const COMPOSER_ROOM_ANNOUNCE_MS = 1_000;
+
+/**
+ * How far from the bottom of the message log (px) the reader still counts as reading the
+ * newest message, so a resize — the contact strip appearing, a picture loading — keeps it in
+ * view (fix-lane-twelve-edge-cases-2026-12-22-jhbw D21).
+ */
+export const LOG_AT_BOTTOM_SLACK_PX = 16;

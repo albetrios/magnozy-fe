@@ -31,7 +31,9 @@
     "product": "{{productWordmark}}: {{text}}",
     "voice": "Voice message",
     "attachment": "Sent an attachment",
-    "nothing": "No messages yet"
+    "nothing": "No messages yet",
+    "reacted": "对一条消息回应了 {{emoji}}",
+    "reactedPlain": "回应了一条消息"
   },
   "empty": {
     "noneTitle": "All quiet for now",
@@ -55,6 +57,7 @@
     "assignedTo": "Assigned to {{name}}",
     "assignedApp": "Answered in the Instagram app",
     "unassigned": "Unassigned",
+    "viaAccount": "通过 {{handle}}",
     "viewAudience": "View in Audience",
     "take": "Take",
     "takeOver": "Take over",
@@ -70,6 +73,8 @@
   "message": {
     "love": "Heart this message",
     "unlove": "Remove your heart",
+    "reactedBy": "{{name}} 回应了 {{emoji}}",
+    "reactedByYou": "你回应了 {{emoji}}",
     "sentBy": "Sent by {{name}}",
     "sentByTeam": "Sent by your team",
     "automation": "Automation: {{name}}",
@@ -86,6 +91,8 @@
     "youReplied": "Replied to their message",
     "quotedMissing": "An earlier message",
     "media": "Photo or video",
+    "mediaOf": "照片或视频（第 {{position}} 个，共 {{count}} 个）",
+    "mediaGroup": "照片和视频（{{count}}）",
     "audio": "Voice message",
     "file": "File",
     "storyReply": "Replied to your story",
@@ -95,8 +102,23 @@
     "sending": "Sending…",
     "sent": "Sent",
     "failed": "Not sent",
+    "maybeSent": "可能已发送",
+    "failure": {
+      "person": "{{name}} 无法接收你的消息",
+      "elsewhere": "Instagram 上有其他应用正在处理此聊天",
+      "window": "对方的 24 小时回复窗口已关闭",
+      "limited": "Instagram 暂时限制了此账号，请稍后再试",
+      "policy": "Instagram 不允许发送这条消息",
+      "account": "请重新连接 Instagram 账号后重试",
+      "access": "请在 Instagram 中开启“允许访问消息”，然后重试",
+      "busy": "Instagram 繁忙，请稍后再试",
+      "other": "Instagram 未接收此消息"
+    },
     "seen": "Seen",
-    "retry": "Retry"
+    "retry": "Retry",
+    "resendTitle": "{{name}} 可能已经收到这条消息",
+    "resendBody": "要再次发送吗？",
+    "resendAccept": "再次发送"
   },
   "composer": {
     "placeholder": "Reply to {{handle}}",
@@ -122,6 +144,8 @@
     "closed": "You can reply once they message you again",
     "sent": "Sent to {{handle}}.",
     "retrying": "Sending again",
+    "stillNotSent": "仍未发送：{{reason}}",
+    "stillNotConfirmed": "仍未确认：Instagram 未确认已送达，请稍等片刻再重新发送",
     "markedUnread": "Marked {{handle}} as unread"
   },
   "swipe": {

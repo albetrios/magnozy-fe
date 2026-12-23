@@ -9,6 +9,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import type * as CountsApi from '@/shared/api/conversation-counts-api.ts';
 import type { ListPage } from '@/shared/api/fetch-list-page.ts';
+import { HttpError } from '@/shared/errors/HttpError.ts';
 import { useConversationCounts } from '@/shared/hooks/useConversationCounts/index.ts';
 import { notify } from '@/shared/notify/index.ts';
 import { useOrganizationStore } from '@/shared/store/useOrganizationStore/index.ts';
@@ -37,12 +38,12 @@ const {
   takeConversation,
   useMyMembershipId,
 } = vi.hoisted(() => ({
+  retryReply: vi.fn(),
   useMyMembershipId: vi.fn<() => string | null | undefined>(() => 'mem_me'),
   assignConversation: vi.fn(),
   getConversationCounts: vi.fn(),
   listConversationChanges: vi.fn(),
   listConversations: vi.fn(),
-  retryReply: vi.fn(),
   sendAttachment: vi.fn(),
   sendReply: vi.fn(),
   takeConversation: vi.fn(),
@@ -358,7 +359,7 @@ describe('useInbox', () => {
         () => ({
           list: useMessages(conversation.id),
           reply: useSendReply(conversation),
-          ...useRetryReply(conversation.id),
+          ...useRetryReply({ conversationId: conversation.id, handle: '@sunny' }),
         }),
         {
           wrapper: ({ children }: { children: ReactNode }) => (
@@ -434,7 +435,9 @@ describe('useInbox', () => {
         });
       });
       send('This one', 'pending_text');
-      act(() => result.current.retry.mutate('igcm_failed'));
+      act(() =>
+        result.current.retry.mutate({ messageId: 'igcm_failed', confirmResend: false }),
+      );
       // Waiting in line already shows as on its way.
       await waitFor(() => expect(result.current.retryingIds).toEqual(['igcm_failed']));
       await waitFor(() => expect(sendAttachment).toHaveBeenCalledTimes(1));
@@ -545,6 +548,203 @@ describe('useInbox', () => {
       await waitFor(() =>
         expect(ids()).toEqual(['igcm_hers', 'igcm_saved', 'igcm_older']),
       );
+    });
+  });
+
+  describe('useRetryReply — a maybe-sent reply is resent only on purpose (#2)', () => {
+    function setup() {
+      const client = new QueryClient({
+        defaultOptions: { queries: { retry: false }, mutations: { retry: false } },
+      });
+      const invalidate = vi.spyOn(client, 'invalidateQueries');
+      const invalidated = () =>
+        invalidate.mock.calls.map(([filters]) => filters?.queryKey);
+      const { result } = renderHook(
+        () => useRetryReply({ conversationId: 'igc_1', handle: '@sunny' }).retry,
+        {
+          wrapper: ({ children }: { children: ReactNode }) => (
+            <QueryClientProvider client={client}>{children}</QueryClientProvider>
+          ),
+        },
+      );
+      return { result, invalidated };
+    }
+
+    it('passes the confirm through, each choice under its own key', async () => {
+      retryReply
+        .mockReset()
+        .mockRejectedValueOnce(new HttpError('down', 503, '/retry', 'POST'))
+        .mockResolvedValue(messageFixture({ send_status: 'sent' }));
+      const { result } = setup();
+      // The plain retry fails, so its key is still held when "Send again" goes.
+      await act(() =>
+        expect(
+          result.current.mutateAsync({ messageId: 'igcm_1', confirmResend: false }),
+        ).rejects.toBeInstanceOf(HttpError),
+      );
+      await act(() =>
+        result.current.mutateAsync({ messageId: 'igcm_1', confirmResend: true }),
+      );
+      const [plain, confirmed] = retryReply.mock.calls;
+      expect(plain).toEqual([
+        'igc_1',
+        'igcm_1',
+        { confirmResend: false, idempotencyKey: expect.any(String) },
+      ]);
+      expect(confirmed).toEqual([
+        'igc_1',
+        'igcm_1',
+        { confirmResend: true, idempotencyKey: expect.any(String) },
+      ]);
+      const keyOf = (call: unknown[] | undefined) =>
+        (call?.[2] as { idempotencyKey: string } | undefined)?.idempotencyKey;
+      expect(keyOf(plain)).not.toBe(keyOf(confirmed));
+    });
+
+    it('reads the log again after a refusal, not after a dropped connection', async () => {
+      retryReply
+        .mockReset()
+        .mockRejectedValueOnce(
+          new HttpError('gone', 409, '/retry', 'POST', {
+            error: { reason: 'instagram_message_not_retryable' },
+          }),
+        )
+        .mockRejectedValueOnce(new HttpError('offline', 0, '/retry', 'POST'));
+      const { result, invalidated } = setup();
+      await act(() =>
+        expect(
+          result.current.mutateAsync({ messageId: 'igcm_1', confirmResend: true }),
+        ).rejects.toBeInstanceOf(HttpError),
+      );
+      expect(invalidated()).toEqual([inboxQueryKeys.messages('org_1', 'igc_1')]);
+      await act(() =>
+        expect(
+          result.current.mutateAsync({ messageId: 'igcm_2', confirmResend: true }),
+        ).rejects.toBeInstanceOf(HttpError),
+      );
+      expect(invalidated()).toEqual([inboxQueryKeys.messages('org_1', 'igc_1')]);
+    });
+
+    it('leaves a refusal to its caller: no toast of its own', async () => {
+      retryReply.mockReset().mockRejectedValue(
+        new HttpError('maybe', 409, '/retry', 'POST', {
+          error: { reason: 'instagram_message_maybe_delivered' },
+        }),
+      );
+      vi.mocked(notify.error).mockClear();
+      const { result } = setup();
+      await act(() =>
+        expect(
+          result.current.mutateAsync({ messageId: 'igcm_1', confirmResend: false }),
+        ).rejects.toBeInstanceOf(HttpError),
+      );
+      expect(notify.error).not.toHaveBeenCalled();
+    });
+
+    it('says "Still not sent" and why when Instagram refuses the retry again (#7)', async () => {
+      retryReply.mockReset().mockResolvedValue(
+        messageFixture({
+          sender_type: 'team_member',
+          send_status: 'failed',
+          failure_reason: 'person',
+        }),
+      );
+      vi.mocked(notify.error).mockClear();
+      const { result } = setup();
+      await act(() =>
+        result.current.mutateAsync({ messageId: 'igcm_1', confirmResend: false }),
+      );
+      expect(notify.error).toHaveBeenCalledWith(
+        "Still not sent: @sunny can't receive messages from you",
+        { id: 'inbox-still-not-sent' },
+      );
+    });
+
+    it.each([
+      ['a confirmed "Send again" that reached nothing', 'no_answer', true],
+      ['a plain retry the upkeep worker left unsettled', 'worker_lost', false],
+    ])(
+      'says "Still not confirmed", never "not sent", for %s (D32)',
+      async (_case, reason, confirmResend) => {
+        retryReply.mockReset().mockResolvedValue(
+          messageFixture({
+            sender_type: 'team_member',
+            send_status: 'failed',
+            failure_reason: reason,
+          }),
+        );
+        vi.mocked(notify.error).mockClear();
+        const { result } = setup();
+        await act(() =>
+          result.current.mutateAsync({ messageId: 'igcm_1', confirmResend }),
+        );
+        expect(notify.error).toHaveBeenCalledTimes(1);
+        expect(notify.error).toHaveBeenCalledWith(
+          "Still not confirmed: Instagram didn't confirm it arrived — wait a moment before sending again",
+          { id: 'inbox-still-not-confirmed' },
+        );
+      },
+    );
+
+    it('raises no "Still not sent" for a 409 maybe-delivered refusal', async () => {
+      retryReply.mockReset().mockRejectedValue(
+        new HttpError('maybe', 409, '/retry', 'POST', {
+          error: { reason: 'instagram_message_maybe_delivered' },
+        }),
+      );
+      vi.mocked(notify.error).mockClear();
+      const { result } = setup();
+      await act(() =>
+        expect(
+          result.current.mutateAsync({ messageId: 'igcm_1', confirmResend: false }),
+        ).rejects.toBeInstanceOf(HttpError),
+      );
+      expect(notify.error).not.toHaveBeenCalledWith(
+        expect.stringContaining('Still not sent'),
+        expect.anything(),
+      );
+    });
+
+    it('says "Still not sent" once for a double tap that joined the first retry', async () => {
+      const answer = Promise.withResolvers<ReturnType<typeof messageFixture>>();
+      retryReply.mockReset().mockReturnValue(answer.promise);
+      vi.mocked(notify.error).mockClear();
+      const { result } = setup();
+      const vars = { messageId: 'igcm_1', confirmResend: false };
+      let first: Promise<unknown> = Promise.resolve();
+      let second: Promise<unknown> = Promise.resolve();
+      act(() => {
+        first = result.current.mutateAsync(vars);
+        second = result.current.mutateAsync(vars);
+      });
+      await act(async () => {
+        answer.resolve(
+          messageFixture({
+            sender_type: 'team_member',
+            send_status: 'failed',
+            failure_reason: 'person',
+          }),
+        );
+        await Promise.all([first, second]);
+      });
+      expect(retryReply).toHaveBeenCalledTimes(1);
+      expect(notify.error).toHaveBeenCalledTimes(1);
+    });
+
+    it('stays silent when the retry went', async () => {
+      retryReply
+        .mockReset()
+        .mockResolvedValue(
+          messageFixture({ sender_type: 'team_member', send_status: 'sent' }),
+        );
+      vi.mocked(notify.error).mockClear();
+      vi.mocked(notify.success).mockClear();
+      const { result } = setup();
+      await act(() =>
+        result.current.mutateAsync({ messageId: 'igcm_1', confirmResend: true }),
+      );
+      expect(notify.error).not.toHaveBeenCalled();
+      expect(notify.success).not.toHaveBeenCalled();
     });
   });
 });

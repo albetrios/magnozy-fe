@@ -31,7 +31,9 @@
     "product": "{{productWordmark}}: {{text}}",
     "voice": "Voice message",
     "attachment": "Sent an attachment",
-    "nothing": "No messages yet"
+    "nothing": "No messages yet",
+    "reacted": "メッセージに {{emoji}} でリアクションしました",
+    "reactedPlain": "メッセージにリアクションしました"
   },
   "empty": {
     "noneTitle": "All quiet for now",
@@ -55,6 +57,7 @@
     "assignedTo": "Assigned to {{name}}",
     "assignedApp": "Answered in the Instagram app",
     "unassigned": "Unassigned",
+    "viaAccount": "{{handle}} 経由",
     "viewAudience": "View in Audience",
     "take": "Take",
     "takeOver": "Take over",
@@ -70,6 +73,8 @@
   "message": {
     "love": "Heart this message",
     "unlove": "Remove your heart",
+    "reactedBy": "{{name}} が {{emoji}} でリアクションしました",
+    "reactedByYou": "あなたが {{emoji}} でリアクションしました",
     "sentBy": "Sent by {{name}}",
     "sentByTeam": "Sent by your team",
     "automation": "Automation: {{name}}",
@@ -86,6 +91,8 @@
     "youReplied": "Replied to their message",
     "quotedMissing": "An earlier message",
     "media": "Photo or video",
+    "mediaOf": "写真または動画（{{count}} 件中 {{position}} 件目）",
+    "mediaGroup": "写真と動画（{{count}}）",
     "audio": "Voice message",
     "file": "File",
     "storyReply": "Replied to your story",
@@ -95,8 +102,23 @@
     "sending": "Sending…",
     "sent": "Sent",
     "failed": "Not sent",
+    "maybeSent": "送信済みの可能性",
+    "failure": {
+      "person": "{{name}} はあなたからのメッセージを受信できません",
+      "elsewhere": "Instagram で別のアプリがこのチャットを担当しています",
+      "window": "24 時間の返信期間が終了していました",
+      "limited": "Instagram がこのアカウントを一時的に制限しています。後でもう一度お試しください",
+      "policy": "Instagram がこのメッセージを許可しませんでした",
+      "account": "Instagram アカウントを再接続してから再試行してください",
+      "access": "Instagram で「メッセージへのアクセスを許可」をオンにしてから再試行してください",
+      "busy": "Instagram が混み合っていました。少ししてからもう一度お試しください",
+      "other": "Instagram が受け付けませんでした"
+    },
     "seen": "Seen",
-    "retry": "Retry"
+    "retry": "Retry",
+    "resendTitle": "{{name}} はこのメッセージをすでに受け取っている可能性があります",
+    "resendBody": "もう一度送信しますか？",
+    "resendAccept": "もう一度送信"
   },
   "composer": {
     "placeholder": "Reply to {{handle}}",
@@ -122,6 +144,8 @@
     "closed": "You can reply once they message you again",
     "sent": "Sent to {{handle}}.",
     "retrying": "Sending again",
+    "stillNotSent": "まだ送信できていません: {{reason}}",
+    "stillNotConfirmed": "まだ確認されていません: Instagram が届いたことを確認していません。少し待ってから再送してください",
     "markedUnread": "Marked {{handle}} as unread"
   },
   "swipe": {

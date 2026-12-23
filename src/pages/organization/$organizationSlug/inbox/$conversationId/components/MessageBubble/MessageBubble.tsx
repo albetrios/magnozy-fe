@@ -1,4 +1,4 @@
-import type { ReactNode } from 'react';
+import { type ReactNode, useRef } from 'react';
 import { useTranslation } from 'react-i18next';
 
 import { cn } from '@/lib/utils.ts';
@@ -7,6 +7,7 @@ import { useLocaleFormat } from '@/shared/hooks/useLocaleFormat/index.ts';
 import {
   AlertCircle,
   Check,
+  CircleHelp,
   Clock,
   Eye,
   FileIcon,
@@ -20,6 +21,7 @@ import {
 
 import { INBOX_KEYS, INBOX_NS, INBOX_TEST_IDS } from '../../../inbox.constants.ts';
 import type { Message } from '../../../shared/inbox-contracts.ts';
+import { replyFailureLine, replyFailureOf } from '../../../shared/reply-failure.ts';
 import { MessageMedia } from '../MessageMedia/index.ts';
 
 /**
@@ -111,19 +113,175 @@ const TAP_KEYS = {
   starter: INBOX_KEYS.message.tapStarter,
 } as const;
 
+/**
+ * The room above the first sent button or quick reply when the reactions hang just over it: the
+ * badge reaches 12px under its bubble (`-bottom-3`), the column's gap is 4px — 8px more clears it.
+ */
+const BELOW_BADGE_ROOM = 'mt-2';
+
 /** Kinds whose picture shows as a story frame (tall) rather than a photo. */
 const STORY_KINDS = new Set(['story_reply', 'story_mention']);
+
+/** One file of a message, as magnozy-be lists it. */
+type MessageAttachment = Message['attachments'][number];
+
+/** The attachment types drawn as a picture: a photo or a video (a grid tile when several). */
+const VISUAL_ATTACHMENT_TYPES = new Set(['image', 'video']);
+
+/** The attachment types drawn as a tile in the bubble's paint: a voice message or a file. */
+const FILE_ATTACHMENT_TYPES = new Set(['audio', 'file']);
+
+/** Whether `Attachment` draws this file: a photo, video, voice or file — not a type it does not know. */
+function isDrawnFile(attachment: MessageAttachment): boolean {
+  return (
+    VISUAL_ATTACHMENT_TYPES.has(attachment.type) ||
+    FILE_ATTACHMENT_TYPES.has(attachment.type)
+  );
+}
+
+/**
+ * The story a story reply or mention draws as its tall frame: its first file, when magnozy-be
+ * stored the story there (the file's type is the message's kind — C4); `null` otherwise. A reply
+ * whose story link was unusable, or one stored before C4, carries only her own files, and the
+ * first of them is hers, not the story (D35).
+ */
+function storyFrameOf(message: Message): MessageAttachment | null {
+  const [first] = message.attachments;
+  if (!(first && STORY_KINDS.has(message.kind))) return null;
+  return first.type === message.kind ? first : null;
+}
+
+/**
+ * Whether `Attachment` draws anything for this message: a shared post, a story frame, or at
+ * least one photo, video, voice or file — not only types it does not know. The reaction badge
+ * sits on the attachment only when one is drawn (lane 12 #4).
+ */
+function drawsAttachment(message: Message): boolean {
+  if (message.attachments.length === 0) return false;
+  if (message.kind === 'shared_post' || storyFrameOf(message)) return true;
+  return message.attachments.some(isDrawnFile);
+}
+
+/** A voice message or a file, as a tile in the bubble's paint; nothing for another type. */
+function FileTile({ type, paint }: { type: string; paint: string }) {
+  const { t } = useTranslation(INBOX_NS);
+  const tile = {
+    audio: { icon: <Mic aria-hidden />, label: t(INBOX_KEYS.message.audio) },
+    file: { icon: <FileIcon aria-hidden />, label: t(INBOX_KEYS.message.file) },
+  }[type as 'audio' | 'file'];
+  if (!tile) return null;
+  return (
+    <span
+      className={cn(
+        'flex items-center gap-2 rounded-2xl px-3 py-2 text-[0.8125rem] font-semibold [&_svg]:size-4',
+        paint,
+      )}
+    >
+      {tile.icon}
+      {tile.label}
+    </span>
+  );
+}
+
+/** A key per file: its place and its link (a message's files never reorder). */
+function fileKey(attachment: MessageAttachment, index: number): string {
+  return `${index}:${attachment.url ?? ''}`;
+}
+
+/**
+ * Two or more photos and videos: a 2-column grid of square tiles (3 → 2 + 1), one labelled group
+ * ("Photos and videos (4)"), each tile named by its place ("Photo or video 2 of 4") and opening
+ * its larger view beside the whole grid.
+ */
+function MediaGrid({ visuals }: { visuals: readonly MessageAttachment[] }) {
+  const { t } = useTranslation(INBOX_NS);
+  const grid = useRef<HTMLFieldSetElement>(null);
+  const count = visuals.length;
+  return (
+    <fieldset
+      ref={grid}
+      aria-label={t(INBOX_KEYS.message.mediaGroup, { count })}
+      data-testid={INBOX_TEST_IDS.mediaGrid}
+      className="grid min-w-0 grid-cols-2 gap-1"
+    >
+      {visuals.map((attachment, index) => (
+        <MessageMedia
+          key={fileKey(attachment, index)}
+          type={attachment.type}
+          url={attachment.url}
+          shape="tile"
+          label={t(INBOX_KEYS.message.mediaOf, { position: index + 1, count })}
+          previewClearOf={grid}
+        />
+      ))}
+    </fieldset>
+  );
+}
+
+/**
+ * Every file of a message with several it can draw (lane 12 #5): two or more photos and videos
+ * as a grid of square tiles, as wide as a single photo, each keeping its own larger view (the
+ * hover preview) and play — one alone draws as the single photo; its voice messages and files
+ * each a tile under them.
+ */
+function AttachmentGroup({
+  drawn,
+  paint,
+}: {
+  drawn: readonly MessageAttachment[];
+  paint: string;
+}) {
+  const visuals = drawn.filter((attachment) =>
+    VISUAL_ATTACHMENT_TYPES.has(attachment.type),
+  );
+  const files = drawn.filter((attachment) => FILE_ATTACHMENT_TYPES.has(attachment.type));
+  const [onlyVisual] = visuals;
+  return (
+    <span data-slot="message-attachments" className="flex w-60 max-w-full flex-col gap-1">
+      {visuals.length > 1 ? <MediaGrid visuals={visuals} /> : null}
+      {visuals.length === 1 && onlyVisual ? (
+        <MessageMedia type={onlyVisual.type} url={onlyVisual.url} shape="photo" />
+      ) : null}
+      {files.map((attachment, index) => (
+        <FileTile key={fileKey(attachment, index)} type={attachment.type} paint={paint} />
+      ))}
+    </span>
+  );
+}
+
+/**
+ * The files `Attachment` draws as they are, not as a story or a post: one photo or video, one
+ * voice or file tile, or every one of several (`AttachmentGroup`); nothing when none is drawn.
+ */
+function DrawnFiles({
+  attachments,
+  paint,
+}: {
+  attachments: readonly MessageAttachment[];
+  paint: string;
+}) {
+  const drawn = attachments.filter(isDrawnFile);
+  const [only] = drawn;
+  if (!only) return null;
+  if (drawn.length > 1) return <AttachmentGroup drawn={drawn} paint={paint} />;
+  if (VISUAL_ATTACHMENT_TYPES.has(only.type)) {
+    return <MessageMedia type={only.type} url={only.url} shape="photo" />;
+  }
+  return <FileTile type={only.type} paint={paint} />;
+}
 
 /**
  * What the message carries, drawn as Instagram draws it in a DM: her photo or video, the story
  * she answered or mentioned you in (a tall frame), the post or reel she shared (a card with its
  * caption) — each with a larger preview (`MessageMedia`), videos playing — else a voice or file tile in the
- * bubble's paint.
+ * bubble's paint. Several files draw every one of them (`AttachmentGroup`, lane 12 #5). A shared
+ * post keeps its one card; a story keeps its frame (`storyFrameOf` — magnozy-be stores the story
+ * she answered first) and draws the files she sent with her reply under it; a story reply with no
+ * story stored draws her files as any message does.
  */
 function Attachment({ message, paint }: { message: Message; paint: string }) {
-  const { t } = useTranslation(INBOX_NS);
   const first = message.attachments[0];
-  if (!first) return null;
+  if (!(first && drawsAttachment(message))) return null;
   if (message.kind === 'shared_post') {
     return (
       <span
@@ -139,28 +297,19 @@ function Attachment({ message, paint }: { message: Message; paint: string }) {
       </span>
     );
   }
-  if (STORY_KINDS.has(message.kind)) {
-    return <MessageMedia type={first.type} url={first.url} shape="story" />;
+  const frame = storyFrameOf(message);
+  if (frame) {
+    const story = <MessageMedia type={frame.type} url={frame.url} shape="story" />;
+    const own = message.attachments.slice(1);
+    if (!own.some(isDrawnFile)) return story;
+    return (
+      <span data-slot="story-with-files" className="flex max-w-full flex-col gap-1">
+        {story}
+        <DrawnFiles attachments={own} paint={paint} />
+      </span>
+    );
   }
-  if (first.type === 'image' || first.type === 'video') {
-    return <MessageMedia type={first.type} url={first.url} shape="photo" />;
-  }
-  const tile = {
-    audio: { icon: <Mic aria-hidden />, label: t(INBOX_KEYS.message.audio) },
-    file: { icon: <FileIcon aria-hidden />, label: t(INBOX_KEYS.message.file) },
-  }[first.type as 'audio' | 'file'];
-  if (!tile) return null;
-  return (
-    <span
-      className={cn(
-        'flex items-center gap-2 rounded-2xl px-3 py-2 text-[0.8125rem] font-semibold [&_svg]:size-4',
-        paint,
-      )}
-    >
-      {tile.icon}
-      {tile.label}
-    </span>
-  );
+  return <DrawnFiles attachments={message.attachments} paint={paint} />;
 }
 
 /**
@@ -182,7 +331,14 @@ function keyedTitles(
  * What the account sent beyond the text (`sent_content`), as the phone preview draws it: each
  * button a full-width outlined row under the bubble, quick replies as pills.
  */
-function SentContent({ message }: { message: Message }) {
+function SentContent({
+  message,
+  belowBadge,
+}: {
+  message: Message;
+  /** The reactions hang under what is just above: room first, so they cover no button. */
+  belowBadge: boolean;
+}) {
   const content = message.sent_content;
   if (!content) return null;
   const buttons = content.buttons ?? [];
@@ -190,17 +346,25 @@ function SentContent({ message }: { message: Message }) {
   if (buttons.length === 0 && quickReplies.length === 0) return null;
   return (
     <>
-      {keyedTitles(buttons).map((button) => (
+      {keyedTitles(buttons).map((button, index) => (
         <span
           key={button.key}
           data-slot="chat-button"
-          className="bg-background w-full rounded-lg border px-3 py-1.5 text-center text-[0.8125rem] font-semibold"
+          className={cn(
+            'bg-background w-full rounded-lg border px-3 py-1.5 text-center text-[0.8125rem] font-semibold',
+            belowBadge && index === 0 && BELOW_BADGE_ROOM,
+          )}
         >
           {button.title}
         </span>
       ))}
       {quickReplies.length > 0 ? (
-        <span className="flex flex-wrap justify-end gap-1.5">
+        <span
+          className={cn(
+            'flex flex-wrap justify-end gap-1.5',
+            belowBadge && buttons.length === 0 && BELOW_BADGE_ROOM,
+          )}
+        >
           {keyedTitles(quickReplies).map((reply) => (
             <span
               key={reply.key}
@@ -274,15 +438,84 @@ function QuotedReply({
   );
 }
 
-/** A team reply's status line: Sending… / Not sent + Retry / Seen / Sent (the last one only). */
+/**
+ * A failed reply's status: "Maybe sent" (Meta never confirmed it, so its Retry asks first — #2),
+ * or "Not sent · <why>" from its `failure_reason` (#7); Retry only where sending it again can
+ * help — not for the person or a message Instagram refuses, and only while her reply window is
+ * open (magnozy-be's retry checks it), and never without write access (Round 3 bug 13).
+ */
+function FailedStatus({
+  message,
+  handle,
+  isWindowOpen,
+  onRetry,
+  retrying,
+}: {
+  message: Message;
+  handle: string;
+  isWindowOpen: boolean;
+  /** Absent without write access (Round 3 bug 13). */
+  onRetry?: (message: Message) => void;
+  retrying: boolean;
+}) {
+  const { t } = useTranslation(INBOX_NS);
+  const { group, canRetry } = replyFailureOf({
+    reason: message.failure_reason,
+    isWindowOpen,
+  });
+  return (
+    <>
+      {group === 'maybe' ? (
+        <span className="text-warning-foreground flex items-center gap-1 font-semibold">
+          <CircleHelp className="size-3" aria-hidden />
+          {t(INBOX_KEYS.message.maybeSent)}
+        </span>
+      ) : (
+        <span className="text-destructive flex min-w-0 flex-wrap items-center gap-x-1 font-semibold">
+          <AlertCircle className="size-3 flex-none" aria-hidden />
+          {t(INBOX_KEYS.message.failed)}
+          {group ? (
+            <>
+              <span aria-hidden>·</span>
+              <span
+                data-testid={INBOX_TEST_IDS.failureReason}
+                className="min-w-0 font-normal wrap-anywhere"
+              >
+                {replyFailureLine({ group, name: handle, t })}
+              </span>
+            </>
+          ) : null}
+        </span>
+      )}
+      {canRetry && onRetry ? (
+        <Button
+          type="button"
+          variant="danger"
+          size="xs"
+          onClick={() => onRetry(message)}
+          isLoading={retrying}
+          data-testid={INBOX_TEST_IDS.retry}
+        >
+          {t(INBOX_KEYS.message.retry)}
+        </Button>
+      ) : null}
+    </>
+  );
+}
+
+/** A team reply's status line: Sending… / the failure (`FailedStatus`) / Seen / Sent (the last one only). */
 function Status({
   message,
+  handle,
+  isWindowOpen,
   isLastSeen,
   isNewest,
   onRetry,
   retrying,
 }: {
   message: Message;
+  handle: string;
+  isWindowOpen: boolean;
   isLastSeen: boolean;
   isNewest: boolean;
   onRetry?: (message: Message) => void;
@@ -301,24 +534,13 @@ function Status({
   if (message.sender_type !== 'team_member' || !message.send_status) return null;
   if (message.send_status === 'failed') {
     return (
-      <>
-        <span className="text-destructive flex items-center gap-1 font-semibold">
-          <AlertCircle className="size-3" aria-hidden />
-          {t(INBOX_KEYS.message.failed)}
-        </span>
-        {onRetry ? (
-          <Button
-            type="button"
-            variant="danger"
-            size="xs"
-            onClick={() => onRetry(message)}
-            isLoading={retrying}
-            data-testid={INBOX_TEST_IDS.retry}
-          >
-            {t(INBOX_KEYS.message.retry)}
-          </Button>
-        ) : null}
-      </>
+      <FailedStatus
+        message={message}
+        handle={handle}
+        isWindowOpen={isWindowOpen}
+        onRetry={onRetry}
+        retrying={retrying}
+      />
     );
   }
   if (message.send_status === 'sending') {
@@ -339,25 +561,107 @@ function Status({
   );
 }
 
-/** The emoji under a bubble — hers, or the team's heart. */
-function ReactionBadge({
-  reaction,
-  incoming,
+/** The heart the team gives one of her messages (`love` on the wire). */
+const TEAM_HEART = '❤️';
+
+/** Who reacted to a message: her emoji (`reaction`, contract C2) and the team's own heart. */
+interface Reactions {
+  theirs: string | null;
+  ours: string | null;
+}
+
+/** A message's reactions: hers from magnozy-be, ours from this session's heart. */
+function reactionsOf({
+  message,
+  loved,
 }: {
-  reaction: string | null;
-  incoming: boolean;
+  message: Message;
+  loved: boolean;
+}): Reactions {
+  return { theirs: message.reaction?.emoji ?? null, ours: loved ? TEAM_HEART : null };
+}
+
+/** Whether anyone reacted. */
+function hasReactions(reactions: Reactions): boolean {
+  return reactions.theirs !== null || reactions.ours !== null;
+}
+
+/**
+ * Where the reactions hang (lane 12 #4): on the text bubble; with no text, on the picture or
+ * file `Attachment` draws; nowhere on a removed message or one with nothing drawn — so a badge
+ * never floats over nothing, and room is kept under the message only when one shows.
+ */
+function badgePlaceOf({
+  message,
+  text,
+  reactions,
+}: {
+  message: Message;
+  text: string | null;
+  reactions: Reactions;
+}): 'bubble' | 'attachment' | null {
+  if (!hasReactions(reactions) || message.is_unsent) return null;
+  if (text) return 'bubble';
+  return drawsAttachment(message) ? 'attachment' : null;
+}
+
+/** One reaction's pill: its emoji, and who gave it for screen readers. */
+function ReactionPill({
+  emoji,
+  label,
+  testId,
+}: {
+  emoji: string;
+  label: string;
+  testId: string;
 }) {
-  if (!reaction) return null;
   return (
     <span
-      aria-hidden
       data-slot="pill"
-      className={cn(
-        'bg-background border-border absolute -bottom-3 rounded-full border px-1 text-[0.6875rem] leading-4.5 shadow-xs',
-        incoming ? 'end-2' : 'start-2',
-      )}
+      data-testid={testId}
+      className="bg-background border-border rounded-full border px-1 text-[0.6875rem] leading-4.5 shadow-xs"
     >
-      {reaction}
+      <span aria-hidden>{emoji}</span>
+      <span className="sr-only">{label}</span>
+    </span>
+  );
+}
+
+/**
+ * The reactions under a message — hers (`reaction`, contract C2) and the team's heart, side by
+ * side, each saying who reacted ("@sunny reacted 😂", "You reacted ❤️") — on its text bubble, or
+ * on its picture or file when it has no text (lane 12 #4). The message keeps room under it, so
+ * the badge never covers the "Seen" / "Sent" line.
+ */
+function ReactionBadge({
+  reactions,
+  name,
+  incoming,
+}: {
+  reactions: Reactions;
+  name: string;
+  incoming: boolean;
+}) {
+  const { t } = useTranslation(INBOX_NS);
+  return (
+    <span
+      data-testid={INBOX_TEST_IDS.reaction}
+      className={cn('absolute -bottom-3 flex gap-0.5', incoming ? 'end-2' : 'start-2')}
+    >
+      {reactions.theirs ? (
+        <ReactionPill
+          emoji={reactions.theirs}
+          label={t(INBOX_KEYS.message.reactedBy, { name, emoji: reactions.theirs })}
+          testId={INBOX_TEST_IDS.reactionTheirs}
+        />
+      ) : null}
+      {reactions.ours ? (
+        <ReactionPill
+          emoji={reactions.ours}
+          label={t(INBOX_KEYS.message.reactedByYou, { emoji: reactions.ours })}
+          testId={INBOX_TEST_IDS.reactionOurs}
+        />
+      ) : null}
     </span>
   );
 }
@@ -366,14 +670,20 @@ function ReactionBadge({
 function MessageBody({
   message,
   text,
-  reaction,
+  reactions,
+  badgePlace,
+  name,
   sentAt,
   joinsPrevious,
   joinsNext,
 }: {
   message: Message;
   text: string | null;
-  reaction: string | null;
+  reactions: Reactions;
+  /** Where the reactions hang: `badgePlaceOf`. */
+  badgePlace: 'bubble' | 'attachment' | null;
+  /** The chat's handle: her reaction's label names her. */
+  name: string;
   sentAt: string;
   joinsPrevious: boolean;
   joinsNext: boolean;
@@ -389,9 +699,20 @@ function MessageBody({
       </span>
     );
   }
+  const badge = <ReactionBadge reactions={reactions} name={name} incoming={incoming} />;
   return (
     <>
-      <Attachment message={message} paint={paint} />
+      {badgePlace === 'attachment' ? (
+        <span
+          data-slot="reacted-attachment"
+          className="relative flex max-w-full flex-col"
+        >
+          <Attachment message={message} paint={paint} />
+          {badge}
+        </span>
+      ) : (
+        <Attachment message={message} paint={paint} />
+      )}
       {text ? (
         <p
           dir="auto"
@@ -405,10 +726,10 @@ function MessageBody({
           )}
         >
           {text}
-          <ReactionBadge reaction={reaction} incoming={incoming} />
+          {badgePlace === 'bubble' ? badge : null}
         </p>
       ) : null}
-      <SentContent message={message} />
+      <SentContent message={message} belowBadge={badgePlace !== null} />
     </>
   );
 }
@@ -494,6 +815,8 @@ function ContextLine({ contextKey }: { contextKey: string | undefined }) {
  */
 export function MessageBubble({
   message,
+  handle,
+  isWindowOpen,
   isLastSeen,
   onRetry,
   retrying,
@@ -505,6 +828,10 @@ export function MessageBubble({
   quoted,
 }: {
   message: Message;
+  /** The chat's handle (`@username`, else the full name): a "Not sent" line may name her. */
+  handle: string;
+  /** Her reply window is open: a failed reply's Retry can go (magnozy-be checks it first). */
+  isWindowOpen: boolean;
   /** The newest seen team reply carries "Seen". */
   isLastSeen: boolean;
   /** Send a failed reply again; absent without write access (Round 3 bug 13). */
@@ -529,12 +856,15 @@ export function MessageBubble({
   const contextKey = tap ? TAP_KEYS[tap.source] : CONTEXT_KEYS[message.kind];
   const canReact = incoming && !message.is_unsent && onReact !== undefined;
   const text = tap ? (tap.title ?? '') : message.text;
-  const reaction = message.reaction?.emoji ?? (loved ? '❤️' : null);
+  const reactions = reactionsOf({ message, loved });
+  const badgePlace = badgePlaceOf({ message, text, reactions });
   const sentAt = formatDate(message.sent_at, { dateStyle: 'medium', timeStyle: 'short' });
 
   const status = (
     <Status
       message={message}
+      handle={handle}
+      isWindowOpen={isWindowOpen}
       isLastSeen={isLastSeen}
       isNewest={isNewest}
       onRetry={onRetry}
@@ -549,7 +879,6 @@ export function MessageBubble({
         'group/message flex max-w-[min(80%,17.5rem)] flex-col gap-1',
         incoming ? 'items-start self-start' : 'items-end self-end',
         joinsPrevious ? '-mt-1.5' : 'mt-1',
-        reaction && 'mb-2',
       )}
     >
       {joinsPrevious ? null : <Caption message={message} />}
@@ -562,12 +891,16 @@ export function MessageBubble({
           className={cn(
             'flex min-w-0 flex-col gap-1',
             incoming ? 'items-start' : 'items-end',
+            // Room for the reactions hanging under the message, above the "Seen" line.
+            badgePlace !== null && 'pb-3',
           )}
         >
           <MessageBody
             message={message}
             text={text}
-            reaction={reaction}
+            reactions={reactions}
+            badgePlace={badgePlace}
+            name={handle}
             sentAt={sentAt}
             joinsPrevious={joinsPrevious}
             joinsNext={joinsNext}

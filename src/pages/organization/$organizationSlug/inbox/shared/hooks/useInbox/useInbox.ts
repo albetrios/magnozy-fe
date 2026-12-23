@@ -9,6 +9,7 @@ import { ERRORS_KEYS } from '@/lib/i18n/errors.constants.ts';
 import i18n from '@/lib/i18n/i18n.ts';
 import { INBOX_CHANGES_POLL_MS } from '@/shared/api/conversation-counts-api.ts';
 import type { ListPage } from '@/shared/api/fetch-list-page.ts';
+import { isClientRefusal } from '@/shared/errors/HttpError.ts';
 import { useAppMutation } from '@/shared/hooks/useAppMutation/index.ts';
 import { useAppQuery } from '@/shared/hooks/useAppQuery/index.ts';
 import { usePauseCountsPoll } from '@/shared/hooks/useConversationCounts/index.ts';
@@ -17,12 +18,13 @@ import { useMyMembershipId } from '@/shared/hooks/useMyMembership/index.ts';
 import { notify } from '@/shared/notify/index.ts';
 import { useOrganizationId } from '@/shared/store/useOrganizationStore/index.ts';
 
-import { INBOX_KEYS, INBOX_NS } from '../../../inbox.constants.ts';
+import { INBOX_KEYS, INBOX_NS, INBOX_TOAST_IDS } from '../../../inbox.constants.ts';
 import type { InboxFilter } from '../../../inbox.search.ts';
 import { assignmentOf } from '../../conversation-format.ts';
 import * as api from '../../inbox-api.ts';
 import type { Conversation, Message } from '../../inbox-contracts.ts';
 import { inboxQueryKeys } from '../../inbox-query-keys.ts';
+import { replyFailureGroupOf, replyFailureLine } from '../../reply-failure.ts';
 import { sendInTurn } from '../../reply-line.ts';
 
 /** The handle a toast names: `@username`, else the full name. */
@@ -402,26 +404,84 @@ export function useSendReply(conversation: Conversation) {
   });
 }
 
+/** One retry: the failed reply, and whether the member confirmed sending it again (#2). */
+export interface RetryReplyVars {
+  messageId: string;
+  /** "Send again" on a reply that may already have arrived: posts `confirm_resend: true`. */
+  confirmResend: boolean;
+}
+
 /**
- * Send a failed reply again, on the same message, at its turn in the chat's line. `retryingIds` are
- * the replies on their way again, also after the member left the chat and came back.
+ * Every retry that failed again is said out loud — it still answers 200 (saved `failed`), and
+ * the resend confirm closes on it. "Still not sent: <why>" for a refusal (#7); for one Meta
+ * again did not confirm (magnozy-be answers a confirmed resend that reached nothing with the
+ * first try's `no_answer`), "Still not confirmed" with a wait-before-sending line — never "not
+ * sent", which would invite a third send of a reply that may have arrived (D32). A retry that
+ * went stays silent. One toast id each: a second answer replaces the first.
  */
-export function useRetryReply(conversationId: string) {
+function notifyStillNotSent({ message, handle }: { message: Message; handle: string }) {
+  if (message.send_status !== 'failed') return;
+  const group = replyFailureGroupOf(message.failure_reason) ?? 'other';
+  const t = i18n.getFixedT(null, INBOX_NS);
+  if (group === 'maybe') {
+    notify.error(t(INBOX_KEYS.toast.stillNotConfirmed), {
+      id: INBOX_TOAST_IDS.stillNotConfirmed,
+    });
+    return;
+  }
+  const reason = replyFailureLine({ group, name: handle, t });
+  notify.error(t(INBOX_KEYS.toast.stillNotSent, { reason }), {
+    id: INBOX_TOAST_IDS.stillNotSent,
+  });
+}
+
+/**
+ * Send a failed reply again, on the same message, at its turn in the chat's line (Round 3 bug 12); `handle` names her in "Still not sent". Errors
+ * are the caller's: a plain retry on a reply that may already have arrived is refused
+ * `409 instagram_message_maybe_delivered`, which opens the resend confirm, not a toast
+ * (`isMaybeDeliveredRefusal`). A refusal (a 4xx) means the reply is no longer what the log shows
+ * — a late echo settled it `sent`, a teammate is sending it again — so the log is read again,
+ * as after a retry that went; a dropped connection or a 5xx changes nothing there. `retryingIds`
+ * are the replies on their way again, also after the member left the chat and came back.
+ */
+export function useRetryReply({
+  conversationId,
+  handle,
+}: {
+  conversationId: string;
+  handle: string;
+}) {
   const organizationId = useOrganizationId();
+  const queryClient = useQueryClient();
+  const messagesKey = inboxQueryKeys.messages(organizationId, conversationId);
   const mutationKey = inboxQueryKeys.retries(organizationId, conversationId);
   const retry = useAppMutation({
     mutationKey,
-    mutationFn: (messageId: string, action) =>
-      sendInTurn({
-        conversationId,
-        organizationId,
-        send: () => api.retryReply(conversationId, messageId, action.idempotencyKey),
-      }),
-    invalidateKeys: [inboxQueryKeys.messages(organizationId, conversationId)],
+    mutationFn: async (vars: RetryReplyVars, action) => {
+      try {
+        return await sendInTurn({
+          conversationId,
+          organizationId,
+          send: () =>
+            api.retryReply(conversationId, vars.messageId, {
+              confirmResend: vars.confirmResend,
+              idempotencyKey: action.idempotencyKey,
+            }),
+        });
+      } catch (error) {
+        if (isClientRefusal(error)) {
+          void queryClient.invalidateQueries({ queryKey: messagesKey });
+        }
+        throw error;
+      }
+    },
+    invalidateKeys: [messagesKey],
+    notifyOnError: false,
+    onSuccess: (message) => notifyStillNotSent({ message, handle }),
   });
   const retryingIds = useMutationState({
     filters: { mutationKey, status: 'pending' },
-    select: ({ state }) => state.variables as string,
+    select: ({ state }) => (state.variables as RetryReplyVars).messageId,
   });
   return { retry, retryingIds };
 }

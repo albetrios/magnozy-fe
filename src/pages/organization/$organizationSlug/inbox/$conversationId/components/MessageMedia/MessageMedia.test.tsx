@@ -1,11 +1,13 @@
 import type * as ReactRouter from '@tanstack/react-router';
 import { act, fireEvent, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
+import { useRef } from 'react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { renderWithProviders } from '@/tests/utils/renderWithProviders.tsx';
 
-import { isVideoMedia } from './message-media.util.ts';
+import type * as MediaUtil from './message-media.util.ts';
+import { isVideoMedia, previewPlacementBeside } from './message-media.util.ts';
 import { MessageMedia } from './MessageMedia.tsx';
 
 const blocker = vi.hoisted(() => ({
@@ -17,9 +19,14 @@ vi.mock('@tanstack/react-router', async (importOriginal) => ({
     blocker.ask = options.shouldBlockFn;
   },
 }));
-const touch = vi.hoisted(() => ({ canHover: true }));
+vi.mock('./message-media.util.ts', async (importOriginal) => {
+  const actual = await importOriginal<typeof MediaUtil>();
+  return { ...actual, previewPlacementBeside: vi.fn(actual.previewPlacementBeside) };
+});
+
+const canHover = vi.hoisted(() => ({ value: false }));
 vi.mock('@/shared/hooks/useCanHover/index.ts', () => ({
-  useCanHover: () => touch.canHover,
+  useCanHover: () => canHover.value,
 }));
 
 describe('isVideoMedia', () => {
@@ -36,6 +43,40 @@ describe('isVideoMedia', () => {
 
   it('reads a picture as a picture', () => {
     expect(isVideoMedia({ type: 'image', url: 'https://cdn.example/a.jpg' })).toBe(false);
+  });
+});
+
+describe('previewPlacementBeside — a grid tile’s larger view clears the grid (lane 12 #5)', () => {
+  // A 240px grid of two 118px columns and a 4px gap, at 100–340px of a 1,280px viewport.
+  const area = { left: 100, right: 340 };
+  const firstColumn = { left: 100, right: 218 };
+  const secondColumn = { left: 222, right: 340 };
+
+  it('opens on the roomier right, past the grid’s right edge, from either column', () => {
+    expect(
+      previewPlacementBeside({ tile: firstColumn, area, viewportWidth: 1_280 }),
+    ).toEqual({ side: 'right', sideOffset: 134 });
+    expect(
+      previewPlacementBeside({ tile: secondColumn, area, viewportWidth: 1_280 }),
+    ).toEqual({ side: 'right', sideOffset: 12 });
+  });
+
+  it('opens on the left, past the grid’s left edge, when the left has more room', () => {
+    const outgoing = { left: 900, right: 1_140 };
+    expect(
+      previewPlacementBeside({
+        tile: { left: 900, right: 1_018 },
+        area: outgoing,
+        viewportWidth: 1_280,
+      }),
+    ).toEqual({ side: 'left', sideOffset: 12 });
+    expect(
+      previewPlacementBeside({
+        tile: { left: 1_022, right: 1_140 },
+        area: outgoing,
+        viewportWidth: 1_280,
+      }),
+    ).toEqual({ side: 'left', sideOffset: 134 });
   });
 });
 
@@ -67,9 +108,9 @@ describe('MessageMedia', () => {
     );
   });
 
-  it('plays a video on a tap and pauses it on the next', async () => {
+  it('plays a story video on a tap and pauses it on the next', async () => {
     renderWithProviders(
-      <MessageMedia type="ig_reel" url="https://cdn.example/reel.mp4" shape="post" />,
+      <MessageMedia type="video" url="https://cdn.example/story.mp4" shape="story" />,
     );
     const thumb = await screen.findByRole('button', { name: 'Photo or video' });
     expect(thumb).toHaveAttribute('aria-pressed', 'false');
@@ -92,9 +133,164 @@ describe('MessageMedia', () => {
       'https://cdn.example/story',
     );
   });
+
+  describe('a tile of a message grid (lane 12 #5)', () => {
+    it('draws a square as wide as its column', async () => {
+      renderWithProviders(
+        <MessageMedia type="image" url="https://cdn.example/a.jpg" shape="tile" />,
+      );
+      const thumb = await screen.findByRole('button', { name: 'Photo or video' });
+      expect(thumb).toHaveClass('aspect-square', 'w-full', 'rounded-xl');
+    });
+
+    it('keeps its larger view where there is hover', async () => {
+      canHover.value = true;
+      try {
+        renderWithProviders(
+          <MessageMedia type="image" url="https://cdn.example/a.jpg" shape="tile" />,
+        );
+        const thumb = await screen.findByRole('button', { name: 'Photo or video' });
+        fireEvent.pointerEnter(thumb);
+        await waitFor(() =>
+          expect(
+            document.querySelectorAll('img[src="https://cdn.example/a.jpg"]'),
+          ).toHaveLength(2),
+        );
+      } finally {
+        canHover.value = false;
+      }
+    });
+
+    it('keeps a plain square when Meta no longer serves the link', async () => {
+      renderWithProviders(<MessageMedia type="image" url={null} shape="tile" />);
+      expect(await screen.findByText('Photo or video')).toHaveClass('aspect-square');
+    });
+  });
+
+  describe('the tiles of a grid (lane 12 #5 review)', () => {
+    /** Two tiles in one grid, as `MessageBubble`'s grid draws them. */
+    function Grid({ urls }: { urls: string[] }) {
+      const grid = useRef<HTMLSpanElement>(null);
+      return (
+        <span ref={grid} role="group" aria-label="Photos and videos">
+          {urls.map((url, index) => (
+            <MessageMedia
+              key={url}
+              type={url.endsWith('.mp4') ? 'video' : 'image'}
+              url={url}
+              shape="tile"
+              label={`Photo or video ${index + 1} of ${urls.length}`}
+              previewClearOf={grid}
+            />
+          ))}
+        </span>
+      );
+    }
+
+    /** How many times a picture shows: inline, and once more while its larger view is open. */
+    const shown = (url: string) => document.querySelectorAll(`img[src="${url}"]`).length;
+
+    it('places each larger view beside the whole grid', async () => {
+      canHover.value = true;
+      try {
+        renderWithProviders(
+          <Grid urls={['https://cdn.example/one.jpg', 'https://cdn.example/two.jpg']} />,
+        );
+        const tile = await screen.findByRole('button', { name: 'Photo or video 1 of 2' });
+        const grid = screen.getByRole('group', { name: 'Photos and videos' });
+        grid.getBoundingClientRect = () => new DOMRect(100, 0, 240, 118);
+        tile.getBoundingClientRect = () => new DOMRect(100, 0, 118, 118);
+        fireEvent.pointerEnter(tile);
+        await waitFor(() => expect(shown('https://cdn.example/one.jpg')).toBe(2));
+        expect(previewPlacementBeside).toHaveBeenLastCalledWith({
+          tile: expect.objectContaining({ left: 100, right: 218 }),
+          area: expect.objectContaining({ left: 100, right: 340 }),
+          viewportWidth: window.innerWidth,
+        });
+      } finally {
+        canHover.value = false;
+      }
+    });
+
+    it('opens the next tile’s larger view when the pointer moves on to it', async () => {
+      canHover.value = true;
+      try {
+        renderWithProviders(
+          <Grid urls={['https://cdn.example/one.jpg', 'https://cdn.example/two.jpg']} />,
+        );
+        const first = await screen.findByRole('button', {
+          name: 'Photo or video 1 of 2',
+        });
+        const second = screen.getByRole('button', { name: 'Photo or video 2 of 2' });
+        fireEvent.pointerEnter(first);
+        await waitFor(() => expect(shown('https://cdn.example/one.jpg')).toBe(2));
+        fireEvent.pointerLeave(first);
+        fireEvent.pointerEnter(second);
+        await waitFor(() => expect(shown('https://cdn.example/two.jpg')).toBe(2));
+        await waitFor(() => expect(shown('https://cdn.example/one.jpg')).toBe(1));
+      } finally {
+        canHover.value = false;
+      }
+    });
+
+    it('opens a tile’s larger view on a tap on a touch screen, and closes it on Escape', async () => {
+      renderWithProviders(
+        <Grid urls={['https://cdn.example/one.jpg', 'https://cdn.example/two.jpg']} />,
+      );
+      const tile = await screen.findByRole('button', { name: 'Photo or video 2 of 2' });
+      fireEvent.click(tile);
+      const view = await screen.findByRole('dialog', { name: 'Photo or video 2 of 2' });
+      expect(view.querySelector('img')).toHaveAttribute(
+        'src',
+        'https://cdn.example/two.jpg',
+      );
+
+      fireEvent.keyDown(view, { key: 'Escape' });
+      await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument());
+      expect(tile).toHaveFocus();
+    });
+
+    it('closes a tapped larger view on a tap outside it', async () => {
+      renderWithProviders(
+        <Grid urls={['https://cdn.example/one.jpg', 'https://cdn.example/two.jpg']} />,
+      );
+      fireEvent.click(
+        await screen.findByRole('button', { name: 'Photo or video 1 of 2' }),
+      );
+      await screen.findByRole('dialog');
+      await userEvent.click(document.body);
+      await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument());
+    });
+
+    it('plays a video tile in its larger view on a touch screen, not in place', async () => {
+      renderWithProviders(
+        <Grid urls={['https://cdn.example/one.jpg', 'https://cdn.example/clip.mp4']} />,
+      );
+      const tile = await screen.findByRole('button', { name: 'Photo or video 2 of 2' });
+      expect(tile).not.toHaveAttribute('aria-pressed');
+      fireEvent.click(tile);
+      const view = await screen.findByRole('dialog');
+      expect(view.querySelector('video')).toHaveAttribute('autoplay');
+    });
+
+    it('keeps a single photo as it was on a touch screen: no larger view on a tap', async () => {
+      renderWithProviders(
+        <MessageMedia type="image" url="https://cdn.example/a.jpg" shape="photo" />,
+      );
+      fireEvent.click(await screen.findByRole('button', { name: 'Photo or video' }));
+      expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+    });
+  });
 });
 
 describe('MessageMedia under a pointer', () => {
+  beforeEach(() => {
+    canHover.value = true;
+  });
+  afterEach(() => {
+    canHover.value = false;
+  });
+
   it('shows the whole caption beside the chat on hover, and opens no sheet on a click', async () => {
     const user = userEvent.setup();
     const caption = 'Festive sale: flat 30% off on all kurtis till Sunday.';
@@ -119,13 +315,9 @@ describe('MessageMedia on a touch screen (Round 3 bug 14)', () => {
     'Festive sale: flat 30% off on all kurtis till Sunday. Sizes S to XXL, free shipping.';
 
   beforeEach(() => {
-    touch.canHover = false;
+    canHover.value = false;
     blocker.ask = null;
   });
-  afterEach(() => {
-    touch.canHover = true;
-  });
-
   it('opens the shared post with its whole caption on a tap, and closes on Escape', async () => {
     renderWithProviders(
       <MessageMedia

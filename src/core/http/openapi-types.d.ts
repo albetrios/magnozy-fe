@@ -13777,6 +13777,7 @@ export interface operations {
                     "application/json": {
                         data?: {
                             attachments?: {
+                                caption?: string | null;
                                 type?: string;
                                 url?: string | null;
                             }[];
@@ -13862,6 +13863,7 @@ export interface operations {
                     "application/json": {
                         data?: {
                             attachments?: {
+                                caption?: string | null;
                                 type?: string;
                                 url?: string | null;
                             }[];
@@ -13947,6 +13949,7 @@ export interface operations {
                     "application/json": {
                         data?: {
                             attachments?: {
+                                caption?: string | null;
                                 type?: string;
                                 url?: string | null;
                             }[];

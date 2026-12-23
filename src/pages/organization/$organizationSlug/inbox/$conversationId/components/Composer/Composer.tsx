@@ -1,7 +1,14 @@
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useQueryClient } from '@tanstack/react-query';
-import { type ChangeEvent, type KeyboardEvent, useEffect, useId, useRef } from 'react';
-import { useForm, useWatch } from 'react-hook-form';
+import {
+  type ChangeEvent,
+  type KeyboardEvent,
+  useCallback,
+  useEffect,
+  useId,
+  useRef,
+} from 'react';
+import { useForm, type UseFormReturn, useWatch } from 'react-hook-form';
 import { useTranslation } from 'react-i18next';
 
 import { formatAgo } from '@/lib/i18n/format-ago.ts';
@@ -32,7 +39,6 @@ import { useCan } from '@/shared/hooks/useCan/index.ts';
 import { useDebouncedValue } from '@/shared/hooks/useDebouncedValue/index.ts';
 import { resetFormInPlace } from '@/shared/hooks/useEditingRecord/index.ts';
 import { useLocaleFormat } from '@/shared/hooks/useLocaleFormat/index.ts';
-import { useNow } from '@/shared/hooks/useNow/index.ts';
 import {
   Clock,
   Eye,
@@ -68,12 +74,14 @@ import {
 import { inboxQueryKeys } from '../../../shared/inbox-query-keys.ts';
 import { isBlankText } from '../../../shared/reply-text.ts';
 import {
+  inPressOrder,
   keepRefusedReply,
-  putBack,
+  nextSendOrder,
+  type RefusedReply,
   subscribeRefusedReplies,
   takeRefusedReplies,
 } from './refused-replies.ts';
-import { replyWindowOf } from './reply-window.ts';
+import { isReplyWindowClosed, replyWindowOf } from './reply-window.ts';
 
 const MINUTE_MS = 60_000;
 
@@ -351,22 +359,76 @@ function RoomLeft({ id, bytesLeft }: { id: string; bytesLeft: number }) {
   );
 }
 
+/** The blank line between refused texts put back together (lane 12 D17). */
+const REFUSED_TEXTS_SEPARATOR = '\n\n';
+
+/** What the composer last put back: the refused replies, and the text they joined into. */
+interface RestoredReplies {
+  replies: RefusedReply[];
+  text: string;
+}
+
+/**
+ * Puts a chat's refused replies back in its box (#59, lane 12 #3): at once while the chat is
+ * open, when its composer opens again, and the moment its box is empty again (a box holding only
+ * spaces, line breaks or invisible characters counts as empty, and gives way) — every one of
+ * them, joined by a blank line in the order they were typed. While the member has typed
+ * something else they wait, never overwriting it; a box that still holds exactly what the last
+ * restore put there takes the new one in, in its place.
+ */
+function useRestoreRefusedReplies({
+  conversationId,
+  form,
+  isEmpty,
+}: {
+  conversationId: string;
+  form: UseFormReturn<ReplyForm>;
+  isEmpty: boolean;
+}) {
+  const restored = useRef<RestoredReplies | null>(null);
+  const restore = useCallback(() => {
+    const current = form.getValues('text');
+    const previous = restored.current;
+    const untouched = previous !== null && current === previous.text;
+    // A box the member typed in keeps what they typed: the texts wait.
+    const isFree = isBlankText(current) || untouched;
+    if (!isFree) return;
+    const taken = takeRefusedReplies(conversationId);
+    if (taken.length === 0) return;
+    const replies = untouched ? inPressOrder([...previous.replies, ...taken]) : taken;
+    const text = replies.map((reply) => reply.text).join(REFUSED_TEXTS_SEPARATOR);
+    restored.current = { replies, text };
+    resetFormInPlace(form, { text });
+  }, [conversationId, form]);
+  useEffect(() => subscribeRefusedReplies(restore), [restore]);
+  useEffect(() => {
+    if (isEmpty) restore();
+  }, [isEmpty, restore]);
+}
+
 /**
  * The composer (inbox.md › Footer): the 24-hour reply-window line, then the
  * paperclip, the reply and Send. Enter sends, Shift+Enter breaks the line; the field grows to
  * 140px (D37) and then scrolls, and a long link or word wraps inside it (D10). The reply is
  * counted like magnozy-be counts it — UTF-8 bytes, 1,000 at most (D8): the room left shows near
  * the limit, and over it (or blank, D9) Send is held back with the reason. A closed window
- * disables it (dimmed, grey); a Viewer gets a read-only note instead.
+ * disables it (dimmed, grey); a Viewer gets a read-only note instead. `now` is the page's clock,
+ * the same one the log's Retry reads, so the window closes for both on the same tick (D33).
  */
-export function Composer({ conversation }: { conversation: Conversation }) {
+export function Composer({
+  conversation,
+  now,
+}: {
+  conversation: Conversation;
+  /** The conversation page's minute clock (`useNow`): one reading of the window for Send and Retry. */
+  now: Date;
+}) {
   const { t } = useTranslation(INBOX_NS);
   const canWrite = useCan({ permission: 'contact:update' });
   const organizationId = useOrganizationId();
   const workspace =
     useMyOrganizationSummaries().data?.find((org) => org.id === organizationId)?.name ??
     '';
-  const now = useNow();
   const send = useSendReply(conversation);
   const handle = displayHandle(conversation);
   const form = useForm<ReplyForm>({
@@ -374,24 +436,11 @@ export function Composer({ conversation }: { conversation: Conversation }) {
     defaultValues: { text: '' },
   });
   const draft = useWatch({ control: form.control, name: 'text' });
-  // A refused reply's text comes back to its own chat (#59): at once while the chat is open,
-  // else when its composer opens again. Several come back in order, ahead of anything typed since.
-  const restored = useRef('');
-  useEffect(() => {
-    const restore = () => {
-      const texts = takeRefusedReplies(conversation.id);
-      if (texts.length === 0) return;
-      const next = putBack({
-        draft: form.getValues('text'),
-        restored: restored.current,
-        texts,
-      });
-      restored.current = next.restored;
-      resetFormInPlace(form, { text: next.draft });
-    };
-    restore();
-    return subscribeRefusedReplies(restore);
-  }, [conversation.id, form]);
+  // A blank draft (only spaces, line breaks or invisible characters) counts as empty — for the
+  // refused texts coming back, and for Send, which holds it as blank, never as too long.
+  const blank = isBlankText(draft);
+  // Every refused reply's text comes back to its own chat (#59, lane 12 #3).
+  useRestoreRefusedReplies({ conversationId: conversation.id, form, isEmpty: blank });
   // A role that lost a permission drops what was read under it, this chat too, and the box closes
   // while the chat is read again: what was typed comes back with it. A chat the member left
   // themselves is still in the cache, and keeps no draft (D21).
@@ -403,16 +452,17 @@ export function Composer({ conversation }: { conversation: Conversation }) {
       const chat = queryClient.getQueryState(chatKey);
       const wasDropped = chat !== undefined && chat.data === undefined;
       if (wasDropped && !isBlankText(text)) {
-        keepRefusedReply({ conversationId: conversation.id, text });
+        keepRefusedReply({
+          conversationId: conversation.id,
+          text,
+          order: nextSendOrder(),
+        });
       }
     },
     [conversation.id, form, organizationId, queryClient],
   );
   const roomLeftId = useId();
-  const endsAt = conversation.window.ends_at;
-  const closed =
-    !conversation.window.is_open ||
-    (endsAt !== null && Date.parse(endsAt) <= now.getTime());
+  const closed = isReplyWindowClosed({ window: conversation.window, now: now.getTime() });
 
   if (!canWrite) {
     return (
@@ -436,9 +486,12 @@ export function Composer({ conversation }: { conversation: Conversation }) {
       // refused outright puts the text back in this chat's box (`refused-replies.ts`), even
       // when the member opened another chat meanwhile.
       resetFormInPlace(form, { text: '' });
+      const order = nextSendOrder();
       const sending = send.mutateAsync({ text, pendingId: newPendingReplyId() });
       guardUnsentWork(sending);
-      sending.catch(() => keepRefusedReply({ conversationId: conversation.id, text }));
+      sending.catch(() =>
+        keepRefusedReply({ conversationId: conversation.id, text, order }),
+      );
     },
     (errors) => {
       const overLimit = errors.text?.message === INBOX_KEYS.composer.tooLong;
@@ -454,10 +507,9 @@ export function Composer({ conversation }: { conversation: Conversation }) {
     }
   };
 
-  // A blank draft (only spaces or invisible characters) is held as blank, never as too
-  // long: 400 zero-width spaces fill the bytes but Send says "write a message first", so
-  // the room line stays at the full limit rather than saying it is over.
-  const blank = isBlankText(draft);
+  // A blank draft is held as blank, never as too long: 400 zero-width spaces fill the bytes
+  // but Send says "write a message first", so the room line stays at the full limit rather
+  // than saying it is over.
   const bytesLeft = blank
     ? REPLY_MAX_BYTES
     : REPLY_MAX_BYTES - utf8ByteLength(draft.trim());

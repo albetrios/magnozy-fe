@@ -15,7 +15,10 @@ import {
   BottomSheetContent,
   BottomSheetTitle,
 } from '@/shared/components/BottomSheet/index.ts';
-import { useChannelAccounts } from '@/shared/hooks/useChannelAccounts/index.ts';
+import {
+  isUsableAccount,
+  useChannelAccounts,
+} from '@/shared/hooks/useChannelAccounts/index.ts';
 import { X } from '@/shared/icons/index.ts';
 import { notify } from '@/shared/notify/index.ts';
 import { useOrganizationStore } from '@/shared/store/useOrganizationStore/index.ts';
@@ -50,7 +53,7 @@ export function ConnectPage() {
   const connectedCount =
     channelAccounts.isLoading || channelAccounts.isError
       ? undefined
-      : channelAccounts.accounts.filter((account) => account.status !== 'revoked').length;
+      : channelAccounts.accounts.filter(isUsableAccount).length;
   // No close while the intro is on its way to Meta ("Taking you to Meta…"), as the design.
   const closable = CLOSABLE.has(flow.stage) && !flow.going;
   const home = `/organization/${slug}/automations`;

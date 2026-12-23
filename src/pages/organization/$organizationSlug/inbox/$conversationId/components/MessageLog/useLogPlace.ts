@@ -1,10 +1,8 @@
 import { type RefObject, useCallback, useLayoutEffect, useRef, useState } from 'react';
 
+import { LOG_AT_BOTTOM_SLACK_PX } from '../../../inbox.constants.ts';
 import type { Message } from '../../../shared/inbox-contracts.ts';
 import { isPendingReplyId } from '../../../shared/inbox-contracts.ts';
-
-/** Within this many pixels of the end the log still counts as at the bottom. */
-const AT_BOTTOM_TOLERANCE_PIXELS = 48;
 
 /** What the log held when the member scrolled up: anything newer that is missing here is new. */
 interface LeftPlace {
@@ -18,7 +16,7 @@ interface LeftPlace {
 function isAtBottom(element: HTMLElement): boolean {
   return (
     element.scrollHeight - element.scrollTop - element.clientHeight <=
-    AT_BOTTOM_TOLERANCE_PIXELS
+    LOG_AT_BOTTOM_SLACK_PX
   );
 }
 
@@ -68,7 +66,8 @@ function countNew({
  * browser's own scroll anchoring off: Safari has none.
  *
  * @returns The refs of the scroller and of its content, the scroll handler, how many messages
- * arrived out of sight, and `toNewest`, which goes back to the bottom.
+ * arrived out of sight, `hold`, which keeps the place as if the member had scrolled up (before older
+ * messages load above a page that fits — lane 12 #10), and `toNewest`, which goes back to the bottom.
  */
 export function useLogPlace({
   conversationId,
@@ -84,6 +83,7 @@ export function useLogPlace({
   contentBox: RefObject<HTMLDivElement | null>;
   onScroll: () => void;
   newCount: number;
+  hold: () => void;
   toNewest: () => void;
 } {
   const scroller = useRef<HTMLDivElement>(null);
@@ -125,6 +125,23 @@ export function useLogPlace({
     pin();
   }, [pin]);
 
+  /** Remembers what the log holds as the member leaves its end: anything newer is counted. */
+  const leave = () => {
+    if (!oldest) return;
+    setLeft({
+      conversationId,
+      ids: new Set(messages.map((message) => message.id)),
+      oldestAt: oldest.sent_at,
+    });
+  };
+
+  const hold = () => {
+    const element = scroller.current;
+    if (!element || isAway) return;
+    seen.current.lines = linesInView(element);
+    leave();
+  };
+
   const onScroll = () => {
     const element = scroller.current;
     if (!element) return;
@@ -135,21 +152,22 @@ export function useLogPlace({
       return;
     }
     seen.current.lines = linesInView(element);
-    if (isAway || !scrolledUp || !oldest) return;
-    setLeft({
-      conversationId,
-      ids: new Set(messages.map((message) => message.id)),
-      oldestAt: oldest.sent_at,
-    });
+    if (!isAway && scrolledUp) leave();
   };
 
+  // biome-ignore lint/correctness/useExhaustiveDependencies: `messages` is a trigger, not a read — every change of the log is placed before it paints
   useLayoutEffect(() => {
     const element = scroller.current;
     if (!element || newestId === undefined) return;
-    const repliedNow = newestId !== seen.current.newestId && isPendingReplyId(newestId);
+    const hasArrived = newestId !== seen.current.newestId;
     seen.current.newestId = newestId;
-    if (!isAway || repliedNow) pin();
-    else keepPlace();
+    if (!isAway || (hasArrived && isPendingReplyId(newestId))) {
+      pin();
+      return;
+    }
+    keepPlace();
+    // All of it in view (a held page that still fits): nothing arrived out of sight.
+    if (hasArrived && element.scrollHeight <= element.clientHeight) setLeft(null);
   }, [isAway, keepPlace, messages, newestId, pin]);
 
   useLayoutEffect(() => {
@@ -168,6 +186,7 @@ export function useLogPlace({
     contentBox,
     onScroll,
     newCount: place ? countNew({ messages, left: place, myMembershipId }) : 0,
+    hold,
     toNewest,
   };
 }
