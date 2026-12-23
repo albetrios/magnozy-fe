@@ -73,7 +73,7 @@ describe('useAudienceSegments', () => {
       estimatedTotal: 9,
     });
     const { result } = renderHook(
-      () => useRuleCounts('cha_hook', SEARCH, [[], [{ kind: 'email', value: 'has' }]], 0),
+      () => useRuleCounts('cha_hook', SEARCH, [[], [{ kind: 'email', value: 'has' }]]),
       { wrapper },
     );
     await waitFor(() => expect(result.current).toEqual([9, 9]));
@@ -95,7 +95,7 @@ describe('useAudienceSegments', () => {
     // The segment menu with no filter: All (`[]`) and the custom rules (`[]`) are one count,
     // and two saved segments with the same rules are one more.
     const { result } = renderHook(
-      () => useRuleCounts('cha_hook', SEARCH, [[], [], email, email], 0),
+      () => useRuleCounts('cha_hook', SEARCH, [[], [], email, email]),
       { wrapper },
     );
     await waitFor(() => expect(result.current).toEqual([4, 4, 2, 2]));

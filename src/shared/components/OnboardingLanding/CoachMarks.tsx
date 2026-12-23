@@ -123,7 +123,7 @@ export function CoachMarks({ onEnd }: { onEnd: () => void }) {
         onInteractOutside={(event) => event.preventDefault()}
         // H:6606: the tip is the night ink card (#1E1730), 16px padding; on a phone it spans the
         // screen between 16px edges with 44px buttons (H:1635–1636).
-        className="bg-night text-night-foreground border-night-foreground/16 z-[97] w-[calc(100vw-2rem)] rounded-xl p-4 shadow-(--elevation-dialog) md:w-75"
+        className="bg-night text-night-foreground border-night-foreground/16 z-tip w-[calc(100vw-2rem)] rounded-xl p-4 shadow-(--elevation-dialog) md:w-75"
       >
         <PopoverArrow width={14} height={7} className="fill-night" />
         <p className="text-tone-lavender font-mono text-[0.6875rem] tracking-[.08em] uppercase">

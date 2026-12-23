@@ -1,7 +1,7 @@
 import { defaultParseSearch } from '@tanstack/react-router';
 
 import { isSafeRedirectPath } from '@/shared/auth/redirect-safety.ts';
-import { settingsHash } from '@/shared/components/SettingsModal/settings-hash-grammar.ts';
+import { shortLinkTarget, teamPagePath } from '@/shared/tenancy/short-links.ts';
 
 /**
  * What a bell notice opens: a page of this website (an in-app href — path,
@@ -10,32 +10,6 @@ import { settingsHash } from '@/shared/components/SettingsModal/settings-hash-gr
  */
 export type NotificationLinkTarget =
   { kind: 'page'; href: string } | { kind: 'settings'; hash: string };
-
-/**
- * The bare paths magnozy-be stored on notices before its links named the team
- * (contract C1) that name a page: that page in the open team.
- */
-const LEGACY_PAGES: Readonly<Record<string, string>> = {
-  health: 'automations',
-  contacts: 'audience',
-};
-
-/**
- * The stored bare paths that only ever meant a Settings panel: it opens over
- * the page already open, as the bell's footer and ⌘K open Settings.
- */
-const LEGACY_SETTINGS: Readonly<Record<string, string>> = {
-  instagram: settingsHash('organization', 'connected-accounts'),
-  billing: settingsHash('organization', 'billing'),
-};
-
-/** A team's pages a stored bare path may name as they are (`/inbox/<id>`). */
-const TEAM_PAGES: ReadonlySet<string> = new Set([
-  'automations',
-  'inbox',
-  'broadcasts',
-  'audience',
-]);
 
 /** A path inside a team: `/organization/<slug>` and anything under it. */
 const TEAM_PATH = /^\/organization\/[^/]+(?:\/|$)/;
@@ -49,18 +23,14 @@ function inAppTarget(
   url: URL,
   organizationSlug: string | null,
 ): NotificationLinkTarget | null {
-  const segments = url.pathname.split('/').filter(Boolean);
-  const [first = ''] = segments;
-  const legacySettings = segments.length === 1 ? LEGACY_SETTINGS[first] : undefined;
-  if (legacySettings) return { kind: 'settings', hash: legacySettings };
-  const legacyPage = segments.length === 1 ? LEGACY_PAGES[first] : undefined;
-  if (!(legacyPage || TEAM_PAGES.has(first))) {
+  const short = shortLinkTarget(url.pathname);
+  if (short?.kind === 'settings') return short;
+  if (!short) {
     return { kind: 'page', href: `${url.pathname}${url.search}${url.hash}` };
   }
   if (!organizationSlug) return null;
-  const team = `/organization/${encodeURIComponent(organizationSlug)}`;
-  const path = legacyPage ? `/${legacyPage}` : url.pathname;
-  return { kind: 'page', href: `${team}${path}${url.search}${url.hash}` };
+  const path = teamPagePath(organizationSlug, short.path);
+  return { kind: 'page', href: `${path}${url.search}${url.hash}` };
 }
 
 /**
@@ -77,8 +47,9 @@ function inAppTarget(
  *   hash, never the other origin.
  * - A bare path stored before those links opens that page of the open team
  *   (`/health`, `/contacts`, `/inbox/<id>`, `/automations/<id>`,
- *   `/broadcasts/<id>`), with no team open nothing; `/instagram` and `/billing`
- *   open their Settings panel over the page already open.
+ *   `/broadcasts/<id>`), with no team open nothing; `/instagram`, `/billing` and
+ *   `/settings/members` open their Settings panel over the page already open
+ *   ({@link shortLinkTarget}).
  * - Anything else on another origin, and every other scheme (`javascript:`,
  *   `data:`, `mailto:`), is never followed; a page href must pass
  *   {@link isSafeRedirectPath}.

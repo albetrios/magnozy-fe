@@ -214,8 +214,7 @@ export function ThreadHeader({
           <DropdownMenuContent
             align="end"
             aria-label={t(INBOX_KEYS.thread.menu)}
-            // Over the phone thread layer (z-[55] in InboxLayout).
-            className="z-[60] min-w-52 rounded-2xl p-1.5"
+            className="min-w-52 rounded-2xl p-1.5"
           >
             <DropdownMenuItem onSelect={openAudience}>
               <User aria-hidden />

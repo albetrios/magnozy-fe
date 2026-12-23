@@ -1,6 +1,5 @@
 import {
   hashKey,
-  type QueryClient,
   type QueryKey,
   useQueries,
   useQueryClient,
@@ -13,7 +12,7 @@ import { useOrganizationId } from '@/shared/store/useOrganizationStore/index.ts'
 
 import { AUDIENCE_KEYS, AUDIENCE_NS } from '../../../audience.constants.ts';
 import type { AudienceSearch } from '../../../audience.search.ts';
-import { type ContactPage, listContacts } from '../../audience-api.ts';
+import { listContacts } from '../../audience-api.ts';
 import { type AudienceRule, contactListQuery } from '../../audience-filters.ts';
 import { audienceQueryKeys } from '../../audience-query-keys.ts';
 import * as segments from '../../audience-segments.ts';
@@ -49,27 +48,6 @@ function distinctByQueryKey<Entry>(
   return { distinct, slots };
 }
 
-/**
- * The newest answer the cache holds for one rule set, under any anchor — the
- * count queries carry the rule set's id in `meta.ruleSetId`, so an earlier
- * minute's count of the same rules is found without knowing that minute.
- */
-function lastAnsweredCount(
-  queryClient: QueryClient,
-  countsKey: QueryKey,
-  ruleSetId: string,
-): ContactPage | undefined {
-  let newest: { data: ContactPage; at: number } | undefined;
-  for (const query of queryClient.getQueryCache().findAll({ queryKey: countsKey })) {
-    const data = query.state.data as ContactPage | undefined;
-    if (query.meta?.ruleSetId !== ruleSetId || data === undefined) continue;
-    if (!newest || query.state.dataUpdatedAt > newest.at) {
-      newest = { data, at: query.state.dataUpdatedAt };
-    }
-  }
-  return newest?.data;
-}
-
 /** The account's saved segments. */
 export function useAudienceSegments(accountId: string | null) {
   const organizationId = useOrganizationId();
@@ -85,46 +63,61 @@ export function useAudienceSegments(accountId: string | null) {
  * contacts list under those rules (the segment menu's counts: `[]` is All, a
  * saved segment counts its own rules, so its number is the list it opens).
  * Each distinct rule set is one list request; with `enabled` off nothing is
- * asked, a count already cached is still read, and an invalidated one only goes
- * stale until it is enabled again. A count whose key moved (the menu's anchor
- * is a new minute at each opening) shows the last number the cache holds for
- * the same rules until the new one answers, rather than none. (`keepPreviousData`
- * cannot: `useQueries` gives a moved key a new observer, which has no previous data.)
+ * asked, a count already cached is still read, and an invalidated or old one only
+ * goes stale until it is enabled again — the menu then shows the last number until
+ * the new one answers.
  */
 export function useRuleCounts(
   accountId: string | null,
   search: AudienceSearch,
   ruleSets: readonly (readonly AudienceRule[])[],
-  anchor: number,
   enabled = true,
 ): (number | null)[] {
-  const queryClient = useQueryClient();
   const organizationId = useOrganizationId();
   const base = { q: '', tag: '', sort: search.sort };
-  const countsKey = audienceQueryKeys.counts(organizationId, accountId);
   const countKey = ({ query }: { query: Record<string, string> }) =>
     audienceQueryKeys.count(organizationId, accountId, query);
   const { distinct, slots } = distinctByQueryKey(
-    ruleSets.map((rules) => ({
-      query: contactListQuery(base, rules, anchor),
-      ruleSetId: hashKey([search.sort, rules]),
-    })),
+    ruleSets.map((rules) => ({ query: contactListQuery(base, rules) })),
     countKey,
   );
   const results = useQueries({
-    queries: distinct.map(({ query, ruleSetId }) => ({
+    queries: distinct.map(({ query }) => ({
       queryKey: countKey({ query }),
       queryFn: () => listContacts(accountId ?? '', query, undefined),
       enabled: enabled && organizationId !== null && accountId !== null,
       staleTime: 60_000,
-      meta: { ruleSetId },
-      placeholderData: () => lastAnsweredCount(queryClient, countsKey, ruleSetId),
     })),
   });
   return slots.map((slot) => {
     const data = results[slot]?.data;
     return data ? (data.estimatedTotal ?? data.rows.length) : null;
   });
+}
+
+/**
+ * Marks a rule set's list and count old, so picking it reads both again together: its number is the
+ * list it opens (#50) also when the page stayed open into a new day and the same rules now match
+ * other people ("today").
+ */
+export function useReadRulesAgain(accountId: string | null, search: AudienceSearch) {
+  const queryClient = useQueryClient();
+  const organizationId = useOrganizationId();
+  return (rules: readonly AudienceRule[]) => {
+    const lists = audienceQueryKeys.lists(organizationId, accountId);
+    const asked = hashKey([contactListQuery(search, rules)]);
+    const counted = contactListQuery({ q: '', tag: '', sort: search.sort }, rules);
+    // Every page of this very query: a key prefix would also match a query that only holds it
+    // ("All" is part of every filtered list), and read the list being left again.
+    void queryClient.invalidateQueries({
+      queryKey: lists,
+      predicate: ({ queryKey }) => hashKey([queryKey[lists.length]]) === asked,
+    });
+    void queryClient.invalidateQueries({
+      queryKey: audienceQueryKeys.count(organizationId, accountId, counted),
+      exact: true,
+    });
+  };
 }
 
 /** Save the current rules as a segment. */

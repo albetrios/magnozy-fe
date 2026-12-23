@@ -61,8 +61,10 @@ const wire = {
     tags: { on: true, list: ['price-request'] },
   },
 };
+const updateAutomation = vi.hoisted(() => vi.fn());
 vi.mock('./edit.api.ts', async (importOriginal) => ({
   ...(await importOriginal<object>()),
+  updateAutomation,
   getAutomation: vi.fn(async () => detailFromWire(wire)),
 }));
 
@@ -118,5 +120,59 @@ describe('EditPage on a saved automation', () => {
       'Not answering right now. Save to apply your changes.',
     );
     expect(hint).not.toHaveClass('text-success');
+  });
+
+  const fillLink = async () => {
+    fireEvent.click(await screen.findByTestId('builder-message-add-link-0'));
+    fireEvent.change(await screen.findByTestId('builder-link-title'), {
+      target: { value: 'Try link' },
+    });
+    fireEvent.change(screen.getByTestId('builder-link-url'), {
+      target: { value: 'https://example.com/not-sure' },
+    });
+  };
+
+  it.each([
+    ['the button', () => fireEvent.click(screen.getByTestId('builder-link-save'))],
+    [
+      'Enter in a field',
+      () => fireEvent.submit(screen.getByTestId('builder-link-url').closest('form')!),
+    ],
+  ])(
+    '"Save link" by %s changes the editor only; Close asks (bug 5)',
+    async (_by, save) => {
+      navigate.mockClear();
+      updateAutomation.mockClear();
+      renderWithProviders(<EditPage />);
+      await fillLink();
+      save();
+      expect(await screen.findByText('https://example.com/not-sure')).toBeInTheDocument();
+      // The form's submit is async: give a wrong save time to start.
+      await act(async () => {
+        await new Promise((resolve) => setTimeout(resolve, 50));
+      });
+      expect(updateAutomation).not.toHaveBeenCalled();
+      fireEvent.click(screen.getByTestId('builder-footer-close'));
+      expect(await screen.findByText('Discard changes?')).toBeInTheDocument();
+      expect(navigate).not.toHaveBeenCalled();
+    },
+  );
+
+  it('"Save changes" then saves the link with every other change (bugs 1 and 5)', async () => {
+    updateAutomation.mockReset().mockResolvedValue(detailFromWire(wire));
+    renderWithProviders(<EditPage />);
+    fireEvent.change(await screen.findByTestId('builder-message-text-0'), {
+      target: { value: 'NEW message' },
+    });
+    await fillLink();
+    fireEvent.click(screen.getByTestId('builder-link-save'));
+    fireEvent.click(await screen.findByTestId('builder-message-wait-0'));
+    fireEvent.click(screen.getByTestId('builder-save'));
+    await vi.waitFor(() => expect(updateAutomation).toHaveBeenCalledTimes(1));
+    expect(JSON.stringify(updateAutomation.mock.calls[0])).toContain('NEW message');
+    expect(JSON.stringify(updateAutomation.mock.calls[0])).toContain('"wait_minutes":1');
+    expect(JSON.stringify(updateAutomation.mock.calls[0])).toContain(
+      'https://example.com/not-sure',
+    );
   });
 });

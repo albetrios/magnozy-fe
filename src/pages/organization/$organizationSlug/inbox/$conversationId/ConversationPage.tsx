@@ -112,7 +112,10 @@ export function ConversationPage() {
       </div>
     );
   }
-  if (conversation.isError) {
+  const current = conversation.data;
+  // A refresh in the background that failed leaves the chat, and the reply being typed, as they
+  // are; only a chat never read, or one that is gone, gives way to the error.
+  if (!current || isNotFound(conversation.error)) {
     return (
       <div
         className="flex flex-1 flex-col justify-center"
@@ -131,7 +134,6 @@ export function ConversationPage() {
     );
   }
 
-  const current = conversation.data;
   const handle = displayHandle(current);
   const windowClosed = isReplyWindowClosed({
     window: current.window,

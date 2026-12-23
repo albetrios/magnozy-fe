@@ -57,6 +57,11 @@ tenant's record volume). Internal DB ids never appear in URLs.
   `/auth/switch-to-organization` remembers it), else their newest, and the personal workspace
   only when they have no other — so a returning member lands in their organization, not on
   the picker. `/` keeps no UI.
+- **Short links of older emails:** magnozy-be's emails once linked `/health`, `/inbox/<id>`,
+  `/billing`, … without the team. The root no-match route opens those paths in the workspace `/`
+  resolves (`shared/tenancy/short-links.ts`, the one table the bell reads too), after signing in;
+  a pending invitation does not hold them up, as it never holds up an organization's own URL.
+  Every other unknown path stays the 404 — `/health/anything` included.
 - Auth islands (`/login`, `/mfa`, `/callback`, …), `/onboarding`, `/accept-invite/$invitationId`
   stay top-level, unchanged.
 
@@ -207,6 +212,7 @@ src/shared/tenancy/
 ├── organization-context.ts        read canonical organization from route → sync store
 ├── organization-resolver.ts       "/" resolver logic (me/context → invitations → onboarding → my-organizations)
 ├── organization-membership.ts     membership + per-organization permission loading
+├── short-links.ts                 the short links of older emails (`/inbox/<id>`) → their page in the team
 ├── deployment-mode.ts             personal/team deployment-mode model (two flags → three modes)
 ├── me-context.ts                  GET /auth/me/context schema + query
 ├── session-context.ts             session hydrate/invalidate

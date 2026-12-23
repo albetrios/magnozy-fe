@@ -64,6 +64,7 @@ describe('notificationLinkTarget — a bare path stored before C1', () => {
   it.each([
     ['/health', '/organization/acme/automations'],
     ['/contacts', '/organization/acme/audience'],
+    ['/contacts/con_1', '/organization/acme/audience/con_1'],
     ['/health/', '/organization/acme/automations'],
     [
       '/inbox/igcv_a1b2c3d4e5f6g7h8i9j0k',
@@ -85,6 +86,7 @@ describe('notificationLinkTarget — a bare path stored before C1', () => {
     ['/instagram', 'settings/organization/connected-accounts'],
     ['/billing', 'settings/organization/billing'],
     ['/billing/', 'settings/organization/billing'],
+    ['/settings/members', 'settings/organization/members'],
   ])('opens %s as Settings over the page already open', (href, hash) => {
     expect(target(href)).toEqual(settings(hash));
     expect(target(href, null)).toEqual(settings(hash));

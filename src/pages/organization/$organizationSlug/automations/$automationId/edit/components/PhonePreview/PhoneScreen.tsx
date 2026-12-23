@@ -4,6 +4,7 @@ import { usePickedMedia } from '../../../../shared/hooks/usePickableMedia/index.
 import { hasPublicReplyStep } from '../../../../shared/trigger-catalog.ts';
 import { BUILDER_KEYS as KEYS, BUILDER_NS } from '../../edit.constants.ts';
 import type { BuilderValues } from '../../edit.contracts.ts';
+import { fillTheirName } from '../../edit.name.ts';
 import type { DryStage, PreviewSurface, SourceKind } from '../../edit.preview.ts';
 import type { BuilderStep } from '../../edit.rail.ts';
 import { mediaIdOf } from '../../edit.validation.ts';
@@ -72,7 +73,10 @@ function SourceScreen({
 }: SourceScreenProps) {
   const { t } = useTranslation(BUILDER_NS);
   const { post, story } = usePickedSource(kind, values);
-  const hasReply = values.publicReplyOn && hasPublicReplyStep(values.triggerType);
+  const reply =
+    values.publicReplyOn && hasPublicReplyStep(values.triggerType)
+      ? values.publicReplies[0]
+      : undefined;
   if (kind !== 'post') {
     return (
       <StoryScreen
@@ -95,7 +99,8 @@ function SourceScreen({
       postLabel={post?.caption?.split('\n')[0] ?? postLabelOf(values, t)}
       focus={focus}
       comment={showComment ? comment : null}
-      reply={hasReply ? (values.publicReplies[0] ?? null) : null}
+      reply={reply ? fillTheirName(reply, t(KEYS.preview.theirName)) : null}
+      mention={values.mentionOn}
     />
   );
 }
@@ -153,7 +158,7 @@ export function PhoneScreen({
       name={t(KEYS.preview.commenter)}
       context={kind}
       tags={values.tags}
-      bubbles={reveal.thread ? dmBubbles(values, opening) : []}
+      bubbles={reveal.thread ? dmBubbles(values, opening, t(KEYS.preview.theirName)) : []}
       typing={reveal.typing}
       done={reveal.done}
       focus={focus}

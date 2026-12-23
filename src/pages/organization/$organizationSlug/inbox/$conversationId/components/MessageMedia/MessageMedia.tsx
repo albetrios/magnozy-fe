@@ -1,4 +1,3 @@
-import { useBlocker } from '@tanstack/react-router';
 import {
   type ComponentProps,
   type ReactElement,
@@ -9,14 +8,7 @@ import {
 } from 'react';
 import { useTranslation } from 'react-i18next';
 
-import { I18N_NAMESPACES } from '@/lib/i18n/namespaces.ts';
 import { cn } from '@/lib/utils.ts';
-import {
-  ResponsiveDialog,
-  ResponsiveDialogBody,
-  ResponsiveDialogContent,
-  ResponsiveDialogTitle,
-} from '@/shared/components/ResponsiveDialog/index.ts';
 import {
   HoverCard,
   HoverCardContent,
@@ -28,6 +20,7 @@ import {
   PopoverTrigger,
 } from '@/shared/components/ui/popover.tsx';
 import { useCanHover } from '@/shared/hooks/useCanHover/index.ts';
+import { MEDIA_QUERIES, useMediaQuery } from '@/shared/hooks/useMediaQuery/index.ts';
 import { ImageIcon, Play } from '@/shared/icons/index.ts';
 
 import { INBOX_KEYS, INBOX_NS, INBOX_TEST_IDS } from '../../../inbox.constants.ts';
@@ -37,6 +30,8 @@ import {
   type PreviewPlacement,
   previewPlacementBeside,
 } from './message-media.util.ts';
+import { PhoneMediaView } from './PhoneMediaView.tsx';
+import { useViewInHistory } from './useViewInHistory.ts';
 
 /**
  * How a piece of media sits in the chat — the shape Instagram gives it in a DM; `tile` is one
@@ -152,13 +147,30 @@ function MediaThumb({
   );
 }
 
+type TapView = 'sheet' | 'popover';
+
 /** On touch a tap opens a shared post in a sheet and a grid tile in a popover; the rest play in place. */
-const TAP_OPENS: Partial<Record<MessageMediaShape, 'sheet' | 'popover'>> = {
+const TAP_OPENS: Partial<Record<MessageMediaShape, TapView>> = {
   post: 'sheet',
   tile: 'popover',
 };
 
-type PreviewVariant = 'card' | 'sheet';
+/** What a tap opens: on a phone always the sheet, whose chat is the whole screen (Round 3 bug 5). */
+function tapViewOf({
+  shape,
+  inSheet,
+  canHover,
+}: {
+  shape: MessageMediaShape;
+  inSheet: boolean;
+  canHover: boolean;
+}): TapView | null {
+  if (inSheet) return 'sheet';
+  return canHover ? null : (TAP_OPENS[shape] ?? null);
+}
+
+/** `card` beside the chat, `sheet` on touch, `phone` a sheet that shows the whole picture, a tall one too. */
+type PreviewVariant = 'card' | 'sheet' | 'phone';
 
 /** The picture or the video itself: inline (`thumb`), or in one of the two larger views. */
 function MediaElement({
@@ -176,6 +188,10 @@ function MediaElement({
   variant: 'thumb' | PreviewVariant;
   onError: () => void;
 }) {
+  const fit =
+    variant === 'phone'
+      ? 'max-h-[60vh] size-full object-contain'
+      : 'size-full object-cover';
   if (!asVideo) {
     return (
       <img
@@ -184,7 +200,7 @@ function MediaElement({
         loading="lazy"
         referrerPolicy="no-referrer"
         onError={onError}
-        className="size-full object-cover"
+        className={fit}
       />
     );
   }
@@ -195,7 +211,7 @@ function MediaElement({
       loop
       playsInline
       preload="metadata"
-      controls={variant === 'sheet'}
+      controls={variant === 'sheet' || variant === 'phone'}
       autoPlay={variant !== 'thumb' || playing}
       onError={onError}
       ref={(element) => {
@@ -207,7 +223,7 @@ function MediaElement({
             .catch(() => {});
         else element.pause();
       }}
-      className="size-full object-cover"
+      className={fit}
     />
   );
 }
@@ -231,7 +247,8 @@ function MediaPreview({
           className={cn(
             'bg-muted block overflow-hidden',
             tall ? PREVIEW_CLASS.tall : PREVIEW_CLASS.wide,
-            variant === 'sheet' && 'mx-auto max-w-full rounded-xl',
+            variant !== 'card' && 'mx-auto max-w-full rounded-xl',
+            variant === 'phone' && 'max-h-none',
           )}
         >
           {media}
@@ -254,7 +271,13 @@ function MediaPreview({
 }
 
 /** The caption under a shared post: two lines here, whole in the preview — which a tap opens on touch. */
-function CaptionLines({ caption, onOpen }: { caption: string; onOpen?: () => void }) {
+function CaptionLines({
+  caption,
+  onOpen,
+}: {
+  caption: string;
+  onOpen?: (from: HTMLElement) => void;
+}) {
   const lines = (
     <span dir="auto" className="line-clamp-2 text-[0.8125rem] leading-snug wrap-anywhere">
       {caption}
@@ -265,7 +288,7 @@ function CaptionLines({ caption, onOpen }: { caption: string; onOpen?: () => voi
     <button
       type="button"
       aria-haspopup="dialog"
-      onClick={onOpen}
+      onClick={(event) => onOpen(event.currentTarget)}
       data-testid={INBOX_TEST_IDS.sharedPostCaption}
       className="px-3 py-2 text-start"
     >
@@ -326,56 +349,56 @@ function HoverMedia({
   );
 }
 
-/** While mounted, the phone's Back closes the sheet and stays in the chat. */
-function CloseOnBack({ onClose }: { onClose: () => void }) {
-  useBlocker({
-    shouldBlockFn: ({ action }) => {
-      if (action !== 'BACK') return false;
-      onClose();
-      return true;
-    },
-    enableBeforeUnload: false,
-  });
-  return null;
+/**
+ * Whether the popover or hover view is open. Once the sheet takes over (the window went narrow) it
+ * closes for good, so widening the window again does not bring it back.
+ */
+function usePreviewOpen(inSheet: boolean) {
+  const [isOpen, setIsOpen] = useState(false);
+  if (inSheet && isOpen) setIsOpen(false);
+  return [isOpen, setIsOpen] as const;
 }
 
-/** A shared post on a touch screen: a tap on it or on its caption opens the preview in a sheet. */
-function TouchPost({
+/** Where a tap opens the sheet: from the picture, or from a shared post's caption. */
+function SheetMedia({
+  shape,
+  name,
   caption,
   thumb,
-  preview,
+  opener,
+  thumbElement,
   open,
+  onOpen,
   onOpenChange,
+  children,
 }: {
+  shape: MessageMediaShape;
+  name: string;
   caption: string | null;
   thumb: ReactElement;
-  preview: ReactNode;
+  opener: RefObject<HTMLElement | null>;
+  thumbElement: RefObject<HTMLButtonElement | null>;
   open: boolean;
+  onOpen: (from: HTMLElement) => void;
   onOpenChange: (open: boolean) => void;
+  /** The larger view. */
+  children: ReactNode;
 }) {
   const { t } = useTranslation(INBOX_NS);
-  const { t: tCommon } = useTranslation(I18N_NAMESPACES.common);
   return (
     <>
       {thumb}
-      {caption ? (
-        <CaptionLines caption={caption} onOpen={() => onOpenChange(true)} />
-      ) : null}
-      {open ? <CloseOnBack onClose={() => onOpenChange(false)} /> : null}
-      <ResponsiveDialog open={open} onOpenChange={onOpenChange}>
-        <ResponsiveDialogContent
-          closeLabel={tCommon('a11y.close')}
-          // Over the phone thread layer (z-[55] in InboxLayout).
-          layerClassName="z-[60]"
-          aria-describedby={undefined}
-          data-testid={INBOX_TEST_IDS.mediaPreview}
+      {caption ? <CaptionLines caption={caption} onOpen={onOpen} /> : null}
+      {open ? (
+        <PhoneMediaView
+          title={shape === 'post' ? t(INBOX_KEYS.message.sharedPost) : name}
+          opener={opener}
+          fallback={thumbElement}
+          onOpenChange={onOpenChange}
         >
-          <ResponsiveDialogTitle>
-            {t(INBOX_KEYS.message.sharedPost)}
-          </ResponsiveDialogTitle>
-          <ResponsiveDialogBody>{preview}</ResponsiveDialogBody>
-        </ResponsiveDialogContent>
-      </ResponsiveDialog>
+          {children}
+        </PhoneMediaView>
+      ) : null}
     </>
   );
 }
@@ -388,8 +411,9 @@ function TouchPost({
  * while hovered. On a touch screen a tap plays or pauses it in place — and a grid tile, too small
  * to see well, opens the same larger view in a popover instead (lane 12 #5: outside tap or Escape
  * closes it, focus goes back to the tile). A shared post opens it in a sheet, from the post or from
- * its caption, which shows two lines here (Round 3 bug 14); ×, Escape, a tap outside and the
- * phone's Back close it. A link Meta no longer serves (they expire) shows a plain tile, whose larger
+ * its caption, which shows two lines here (Round 3 bug 14), and on a phone, where the chat is the
+ * whole screen, so does every one of them (`PhoneMediaView`, Round 3 bug 5); ×, Escape, a tap
+ * outside and Back close it (`useViewInHistory`). A link Meta no longer serves (they expire) shows a plain tile, whose larger
  * view is the caption alone; a story link that turns out to be a video is played as one.
  */
 export function MessageMedia({
@@ -416,16 +440,31 @@ export function MessageMedia({
   const canHover = useCanHover();
   // The button, for placing its larger view as it opens — a ref, so mounting costs no render.
   const thumbElement = useRef<HTMLButtonElement>(null);
-  const [isPreviewOpen, setIsPreviewOpen] = useState(false);
+  /** What opened the sheet — the picture or its caption — for focus to go back to. */
+  const opener = useRef<HTMLElement>(null);
+  const sheet = useViewInHistory();
   const [asVideo, setAsVideo] = useState(() => isVideoMedia({ type, url }));
   const [failed, setFailed] = useState(false);
   const [playing, setPlaying] = useState(false);
+  const isPhone = !useMediaQuery(MEDIA_QUERIES.desktop);
+  const inSheet = isPhone || sheet.isOpen;
+  const [isPreviewOpen, setIsPreviewOpen] = usePreviewOpen(inSheet);
   const tall = shape === 'story' || (shape === 'post' && asVideo);
 
   const isShown = Boolean(url) && !failed;
   // Nothing more to show than the tile itself.
   if (!isShown && !caption) return <MediaUnavailable shape={shape} />;
 
+  const onMediaError = () => {
+    // A story link can be a video under an image-looking address: try it as one.
+    if (!asVideo) {
+      setAsVideo(true);
+      return;
+    }
+    setFailed(true);
+    // Without a caption nothing is left to show.
+    if (!caption) sheet.setOpen(false);
+  };
   const media = (variant: 'thumb' | PreviewVariant) =>
     url && isShown ? (
       <MediaElement
@@ -434,15 +473,19 @@ export function MessageMedia({
         asVideo={asVideo}
         playing={playing}
         variant={variant}
-        // A story link can be a video under an image-looking address: try it as one.
-        onError={() => (asVideo ? setFailed(true) : setAsVideo(true))}
+        onError={onMediaError}
       />
     ) : null;
 
-  const opens = canHover ? null : (TAP_OPENS[shape] ?? null);
+  // Turned on its side with the sheet open, a phone can pass for a tablet: the sheet stays.
+  const opens = tapViewOf({ shape, inSheet, canHover });
   const canPlayInPlace = isShown && asVideo && opens === null;
+  const openSheet = (from: HTMLElement | null) => {
+    opener.current = from;
+    sheet.setOpen(true);
+  };
   const onTap = () => {
-    if (opens === 'sheet') setIsPreviewOpen(true);
+    if (opens === 'sheet') openSheet(thumbElement.current);
     else if (canPlayInPlace) setPlaying((now) => !now);
   };
   const popup = opens === 'sheet' ? 'dialog' : undefined;
@@ -462,6 +505,7 @@ export function MessageMedia({
     </MediaThumb>
   ) : (
     <button
+      ref={thumbElement}
       type="button"
       aria-label={name}
       aria-haspopup={popup}
@@ -483,13 +527,19 @@ export function MessageMedia({
 
   if (opens === 'sheet') {
     return (
-      <TouchPost
+      <SheetMedia
+        shape={shape}
+        name={name}
         caption={caption}
         thumb={thumb}
-        preview={preview('sheet')}
-        open={isPreviewOpen}
-        onOpenChange={setIsPreviewOpen}
-      />
+        opener={opener}
+        thumbElement={thumbElement}
+        open={sheet.isOpen}
+        onOpen={openSheet}
+        onOpenChange={sheet.setOpen}
+      >
+        {preview(isPhone ? 'phone' : 'sheet')}
+      </SheetMedia>
     );
   }
   if (opens === 'popover') {
