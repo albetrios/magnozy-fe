@@ -9,7 +9,10 @@ import { AUTOMATIONS_KEYS as KEYS, AUTOMATIONS_NS } from '../../automations.cons
 
 /** Props for the automations hero: live count, run count, the account handle and followers. */
 export interface AutomationsHeroProps {
+  /** The automations that answer: live and not stopped. */
   live: number;
+  /** The live automations that are stopped; named only when there are any. */
+  stopped?: number;
   runs: number;
   /** `@handle`, or `null` before an account is connected. */
   handle: string | null;
@@ -56,12 +59,13 @@ const FLOAT_TILES = [
 
 /**
  * The list's status sentence (automations.md › Hero): "{n} automations are answering for you.
- * {runs} runs so far." with two tilted highlight marks, a sub line, and four decorative stickers
+ * {runs} runs so far." — and, between the two, how many are stopped (#32) — with two tilted highlight marks, a sub line, and four decorative stickers
  * that bob in a 340×210 box on the right from `md` up (aria-hidden). The sub line names the
  * follower count when Instagram shares it, else the no-insights wording.
  */
 export function AutomationsHero({
   live,
+  stopped = 0,
   runs,
   handle,
   followers = null,
@@ -78,6 +82,11 @@ export function AutomationsHero({
       count: followers,
       followers: formatNumber(followers),
     });
+  };
+  const answering = () => {
+    if (live > 0) return t(KEYS.hero.lineAnswering, { count: live });
+    // One that is stopped has been live: "yet" would be wrong.
+    return t(stopped > 0 ? KEYS.hero.lineNoneAnswering : KEYS.hero.lineNoneLive);
   };
   return (
     <header className="relative mb-2 ps-4 pt-6 md:pt-10 md:pb-1">
@@ -96,9 +105,8 @@ export function AutomationsHero({
               <mark className={cn(mark, 'bg-tone-mint -rotate-[1.4deg]')}>
                 {live > 0 ? t(KEYS.hero.live, { count: live }) : t(KEYS.hero.noneLive)}
               </mark>{' '}
-              {live > 0
-                ? t(KEYS.hero.lineAnswering, { count: live })
-                : t(KEYS.hero.lineNoneLive)}
+              {answering()}
+              {stopped > 0 ? ` ${t(KEYS.hero.stopped, { count: stopped })}` : null}
             </>
           )}
           {loading ? null : (

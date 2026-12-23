@@ -1,4 +1,6 @@
-import type { ProblemKind } from '../../shared/automation-contracts.ts';
+import { AUTOMATIONS_KEYS as KEYS } from '../../automations.constants.ts';
+import type { HealthProblem, ProblemKind } from '../../shared/automation-contracts.ts';
+import { whyLinesOf } from '../../shared/problem-why.ts';
 
 /** Which pill a problem row wears and what its fix button does. */
 export type ProblemBadge = 'stopped' | 'degraded' | 'account';
@@ -24,10 +26,33 @@ export function problemBadge(kind: ProblemKind): ProblemBadge {
   return kind === 'delivery_failing' ? 'degraded' : 'stopped';
 }
 
-/** Pure: what the fix button does — every account kind reconnects (KICKOFF §5 `ORG/connect`). */
-export function problemFix(kind: ProblemKind): ProblemFix {
-  if (ACCOUNT_KINDS.includes(kind)) return 'reconnect';
-  return kind === 'delivery_failing' ? 'retry' : 'open';
+/**
+ * Pure: what the fix button does — every account kind reconnects (KICKOFF §5 `ORG/connect`), and
+ * failing messages are retried unless their reasons say no retry can help (#29): then it opens.
+ */
+export function problemFix(problem: Pick<HealthProblem, 'kind' | 'reasons'>): ProblemFix {
+  if (ACCOUNT_KINDS.includes(problem.kind)) return 'reconnect';
+  if (problem.kind !== 'delivery_failing') return 'open';
+  const lines = whyLinesOf(problem.reasons);
+  return lines.length === 0 || lines.some(({ action }) => action === 'retry')
+    ? 'retry'
+    : 'open';
+}
+
+/** Pure: the copy keys of a problem's sentence and button, true to what the button does. */
+export function problemWords(problem: Pick<HealthProblem, 'kind' | 'reasons'>): {
+  detail: string;
+  fix: string;
+} {
+  if (problem.kind === 'delivery_failing' && problemFix(problem) === 'open')
+    return {
+      detail: KEYS.problems.failingDetailOpen,
+      fix: KEYS.problems.fix('delivery_stopped'),
+    };
+  return {
+    detail: KEYS.problems.detail(problem.kind),
+    fix: KEYS.problems.fix(problem.kind),
+  };
 }
 
 const SIGNED_OUT_KINDS: readonly ProblemKind[] = [

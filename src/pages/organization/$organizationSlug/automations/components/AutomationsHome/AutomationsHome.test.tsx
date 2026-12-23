@@ -4,7 +4,11 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import { useOnboardingStore } from '@/shared/store/useOnboardingStore/index.ts';
 import { renderWithProviders } from '@/tests/utils/renderWithProviders.tsx';
 
-import { getOnboardingChecklist } from '../../shared/automation-api.ts';
+import {
+  getOnboardingChecklist,
+  listAutomations,
+  listHealthProblems,
+} from '../../shared/automation-api.ts';
 import type { AutomationRow } from '../../shared/automation-contracts.ts';
 import { AutomationsHome } from './AutomationsHome.tsx';
 
@@ -71,6 +75,37 @@ describe('AutomationsHome', () => {
       />,
     );
     expect(await screen.findByTestId('automations-row-aut_1')).toBeInTheDocument();
+  });
+
+  it('shows an automation Instagram’s refusals stopped as Stopped, why, and what to do (#25)', async () => {
+    vi.mocked(listAutomations).mockResolvedValueOnce([
+      { ...row, health: 'degraded', stoppedReason: 'bad_text' },
+    ]);
+    vi.mocked(listHealthProblems).mockResolvedValueOnce([
+      {
+        id: 'hlpr_1',
+        kind: 'delivery_failing',
+        automation: { id: 'aut_1', name: 'Send the guide' },
+        channelConnectionId: null,
+        reasons: [],
+      },
+    ]);
+    renderWithProviders(
+      <AutomationsHome
+        account={ACCOUNT}
+        base="/organization/acme"
+        access={{ canCreate: true, canWrite: true, canDelete: true }}
+      />,
+    );
+    const shown = await screen.findByTestId('automations-row-aut_1');
+    expect(shown).toHaveAttribute('data-status', 'stopped');
+    expect(shown).toHaveTextContent('Instagram refused its text 5 times in a row.');
+    expect(shown).not.toHaveTextContent('Needs attention');
+    expect(await screen.findByRole('button', { name: 'Edit message' })).toBeVisible();
+    expect(
+      screen.queryByRole('button', { name: 'Retry failed' }),
+    ).not.toBeInTheDocument();
+    expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent('1 is stopped.');
   });
 
   it('offers the ways to start magnozy-be suggests', async () => {

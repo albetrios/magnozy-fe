@@ -16,6 +16,8 @@ export const AUTOMATIONS_KEYS = {
     lineAnswering: 'hero.lineAnswering',
     noneLive: 'hero.noneLive',
     lineNoneLive: 'hero.lineNoneLive',
+    lineNoneAnswering: 'hero.lineNoneAnswering',
+    stopped: 'hero.stopped',
     runs: 'hero.runs',
     lineRuns: 'hero.lineRuns',
     sub: 'hero.sub',
@@ -64,7 +66,8 @@ export const AUTOMATIONS_KEYS = {
     followers: 'row.followers',
     tapped: 'row.tapped',
     empty: 'row.empty',
-    stoppedWhy: 'row.stoppedWhy',
+    stoppedWhy: (reason: 'bad_text' | 'post_deleted' | 'other') =>
+      `row.stoppedWhy.${reason}`,
   },
   status: (value: DisplayStatus) => `status.${value}`,
   menu: {
@@ -107,6 +110,7 @@ export const AUTOMATIONS_KEYS = {
       noKeywords: 'confirm.notReady.noKeywords',
       noLink: 'confirm.notReady.noLink',
       noLinkHere: 'confirm.notReady.noLinkHere',
+      textRefused: 'confirm.notReady.textRefused',
     },
     answerMissed: {
       title: 'confirm.answerMissed.title',
@@ -145,6 +149,7 @@ export const AUTOMATIONS_KEYS = {
     text: (kind: ProblemKind) => `problems.kind.${kind}.text`,
     detail: (kind: ProblemKind) => `problems.kind.${kind}.detail`,
     fix: (kind: ProblemKind) => `problems.kind.${kind}.fix`,
+    failingDetailOpen: 'problems.kind.delivery_failing.detailOpen',
     account: 'problems.account',
     askAdmin: 'problems.askAdmin',
     business: {
