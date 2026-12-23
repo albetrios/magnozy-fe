@@ -49,12 +49,12 @@ export function MessagesSection({
     name: 'messages',
     keyName: 'key',
   });
-  const [picked, setTarget] = useState<LinkTarget | null>(null);
+  const [picked, setPicked] = useState<LinkTarget | null>(null);
   const asked: LinkTarget | null =
     linkAsk === null ? null : { message: linkAsk, link: null };
   const target = picked ?? asked;
   const closeLink = () => {
-    setTarget(null);
+    setPicked(null);
     onLinkAskDone?.();
   };
 
@@ -72,6 +72,9 @@ export function MessagesSection({
     const message = getValues(`messages.${index}`);
     if (message.kind === 'text') update(index, { ...message, ...part(message) });
   };
+
+  const removeLink = (index: number, link: number) =>
+    change(index, ({ links }) => ({ links: links.filter((_, at) => at !== link) }));
 
   const saveLink = (link: LinkButton) => {
     if (!target) return;
@@ -103,15 +106,11 @@ export function MessagesSection({
             onCycleWait={() =>
               change(index, ({ waitMinutes }) => ({ waitMinutes: nextWait(waitMinutes) }))
             }
-            onEditLink={(link) => setTarget({ message: index, link })}
+            onEditLink={(link) => setPicked({ message: index, link })}
             onText={(text) =>
               setValue(`messages.${index}.text`, text, { shouldDirty: true })
             }
-            onRemoveLink={(link) =>
-              change(index, ({ links }) => ({
-                links: links.filter((_, at) => at !== link),
-              }))
-            }
+            onRemoveLink={(link) => removeLink(index, link)}
           />
         ) : (
           <p

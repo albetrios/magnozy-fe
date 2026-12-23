@@ -3,6 +3,7 @@ import {
   type KeyboardEvent,
   type ReactNode,
   useId,
+  useRef,
   useState,
 } from 'react';
 
@@ -10,6 +11,9 @@ import { cn } from '@/lib/utils.ts';
 import { X } from '@/shared/icons/index.ts';
 
 import { addChip, addWords } from './chip-input.model.ts';
+
+/** A keydown this soon after a composition ended, with no keyup between, is the press that ended it. */
+const SAME_PRESS_MILLISECONDS = 500;
 
 /**
  * Props for the builder's chip input (keywords, tags): the chips, change handler, labels
@@ -58,6 +62,7 @@ export function ChipInput(props: ChipInputProps) {
   const { value, onChange, max, maxLength, lowercase, splitWords } = props;
   const [draft, setDraft] = useState('');
   const inputId = useId();
+  const compositionEndedAt = useRef<number | null>(null);
 
   const commitWords = () => {
     const { next, left, refused } = addWords(value, draft, { max, maxLength });
@@ -84,11 +89,19 @@ export function ChipInput(props: ChipInputProps) {
     if (result.refused !== 'limit') setDraft('');
   };
 
+  /**
+   * Safari ends the composition just before the keydown of the same press (`isComposing` is
+   * already false there). The press's keyup, or the time limit after a click, forgets it.
+   */
+  const endedComposition = (event: KeyboardEvent<HTMLInputElement>) => {
+    const endedAt = compositionEndedAt.current;
+    compositionEndedAt.current = null;
+    return endedAt !== null && event.timeStamp - endedAt < SAME_PRESS_MILLISECONDS;
+  };
+
   const onKeyDown = (event: KeyboardEvent<HTMLInputElement>) => {
-    // Enter that ends an IME composition picks its word, it does not add the chip. Safari ends the
-    // composition before this keydown (`isComposing` is false): only the deprecated `keyCode` 229
-    // still tells.
-    if (event.nativeEvent.isComposing || event.keyCode === 229) return;
+    // Enter that ends an IME composition picks its word, it does not add the chip.
+    if (event.nativeEvent.isComposing || endedComposition(event)) return;
     if (event.key === 'Enter') {
       event.preventDefault();
       commit();
@@ -142,6 +155,12 @@ export function ChipInput(props: ChipInputProps) {
         value={draft}
         onChange={(event) => setDraft(event.target.value)}
         onKeyDown={onKeyDown}
+        onCompositionEnd={(event) => {
+          compositionEndedAt.current = event.timeStamp;
+        }}
+        onKeyUp={() => {
+          compositionEndedAt.current = null;
+        }}
         onPaste={onPaste}
         onBlur={() => draft.trim() && commit()}
         placeholder={props.placeholder}

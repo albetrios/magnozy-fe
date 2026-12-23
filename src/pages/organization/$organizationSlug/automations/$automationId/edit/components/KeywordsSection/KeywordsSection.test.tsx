@@ -1,4 +1,4 @@
-import { fireEvent, screen } from '@testing-library/react';
+import { createEvent, fireEvent, screen } from '@testing-library/react';
 import { describe, expect, it, vi } from 'vitest';
 
 import { notify } from '@/shared/notify/index.ts';
@@ -140,10 +140,32 @@ describe('KeywordsSection', () => {
     const input = await openWords();
     fireEvent.change(input, { target: { value: '価格' } });
     fireEvent.keyDown(input, { key: 'Enter', isComposing: true });
-    // Safari ends the composition first: only the old key code still tells.
-    fireEvent.keyDown(input, { key: 'Enter', keyCode: 229 });
+    // Safari ends the composition first, then sends the same press as a plain Enter.
+    fireEvent.compositionEnd(input);
+    fireEvent.keyDown(input, { key: 'Enter' });
     expect(chips()).toEqual([]);
     expect(input).toHaveValue('価格');
+    fireEvent.keyUp(input, { key: 'Enter' });
+    fireEvent.keyDown(input, { key: 'Enter' });
+    expect(chips()).toEqual(['価格']);
+  });
+
+  it('adds the word on the next Enter where the keyup follows the composition (#18)', async () => {
+    const input = await openWords();
+    fireEvent.change(input, { target: { value: '価格' } });
+    fireEvent.keyDown(input, { key: 'Enter', isComposing: true });
+    fireEvent.compositionEnd(input);
+    fireEvent.keyUp(input, { key: 'Enter' });
+    fireEvent.keyDown(input, { key: 'Enter' });
+    expect(chips()).toEqual(['価格']);
+  });
+
+  it('adds the word on Enter after a click ended the composition a while ago (#18)', async () => {
+    const input = await openWords();
+    fireEvent.change(input, { target: { value: '価格' } });
+    const end = createEvent.compositionEnd(input);
+    Object.defineProperty(end, 'timeStamp', { value: performance.now() - 5000 });
+    fireEvent(input, end);
     fireEvent.keyDown(input, { key: 'Enter' });
     expect(chips()).toEqual(['価格']);
   });
