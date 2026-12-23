@@ -74,11 +74,7 @@ let switchTarget: string | null = null;
  * organization gets this answer: a switch of its own would supersede the first, whose caller then
  * went on with the token of the workspace being left (sign-up's first connect was refused so).
  */
-let openSwitch: {
-  organizationId: string;
-  generation: number;
-  answer: Promise<MeContext | undefined>;
-} | null = null;
+let openSwitch: Promise<MeContext | undefined> | null = null;
 
 /**
  * The organization a switch still in flight is moving to, or `null` when none is.
@@ -113,6 +109,7 @@ async function liveSwitch(
   switchGeneration += 1;
   const generation = switchGeneration;
   switchTarget = target;
+  openSwitch = null;
   // Reads of the workspace being left that are still out would land, or be retried, around a
   // token that is about to be retired.
   cancelReadsOfWorkspaceLeft(target);
@@ -142,7 +139,10 @@ async function liveSwitch(
       wire.global_role,
     );
   } finally {
-    if (generation === switchGeneration) switchTarget = null;
+    if (generation === switchGeneration) {
+      switchTarget = null;
+      openSwitch = null;
+    }
   }
 }
 
@@ -168,38 +168,29 @@ async function liveSwitch(
 export function switchToOrganization(
   organizationId: string,
 ): Promise<MeContext | undefined> {
-  if (
-    openSwitch?.organizationId === organizationId &&
-    openSwitch.generation === switchGeneration
-  ) {
-    return openSwitch.answer;
-  }
-  const answer = startSwitchToOrganization(organizationId);
-  openSwitch = { organizationId, generation: switchGeneration, answer };
-  return answer;
+  if (openSwitch && switchTarget === organizationId) return openSwitch;
+  // `liveSwitch` clears `openSwitch` as it starts, before this assignment.
+  openSwitch = startSwitchToOrganization(organizationId);
+  return openSwitch;
 }
 
 async function startSwitchToOrganization(
   organizationId: string,
 ): Promise<MeContext | undefined> {
-  try {
-    const result = await liveSwitch(
-      '/auth/switch-to-organization',
-      { organization_id: organizationId },
-      organizationId,
-    );
-    if (result) {
-      deriveOrgContext(result);
-      captureAnalyticsEvent(ANALYTICS_EVENTS.organizationSwitched, {
-        target_organization_id: organizationId,
-        target_type: result.activeOrganization?.type ?? null,
-        switch_target: 'organization',
-      });
-    }
-    return result;
-  } finally {
-    if (openSwitch?.generation === switchGeneration) openSwitch = null;
+  const result = await liveSwitch(
+    '/auth/switch-to-organization',
+    { organization_id: organizationId },
+    organizationId,
+  );
+  if (result) {
+    deriveOrgContext(result);
+    captureAnalyticsEvent(ANALYTICS_EVENTS.organizationSwitched, {
+      target_organization_id: organizationId,
+      target_type: result.activeOrganization?.type ?? null,
+      switch_target: 'organization',
+    });
   }
+  return result;
 }
 
 export async function switchToPersonal(): Promise<MeContext | undefined> {

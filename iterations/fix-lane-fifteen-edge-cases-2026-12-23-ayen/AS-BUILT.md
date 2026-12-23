@@ -22,7 +22,7 @@ What was actually built, ledger row by ledger row, against the approved plan in
 ## Summary
 
 - **Planned, not built** (deferred, user OK): —
-- **Built, not planned:** end-to-end tests for the stopped automation, the two-word search, the first connect and the saved name (`automations.e2e.test.ts`, `onboarding.e2e.test.ts`)
+- **Built, not planned:** end-to-end tests for the stopped automation, the two-word search, the first connect and the saved name (`automations.e2e.test.ts`, `onboarding.e2e.test.ts`); the first-paint budget moved from 250.7 to 250.9 kB with its itemised 97 B ([D16](plans/decisions.md))
 - **Follow-ups for the next iteration:** —
 
 ## Standing deviations

@@ -163,7 +163,6 @@ export const LAYOUT_KEYS = {
       lightMode: 'app.shell.lightMode',
       darkMode: 'app.shell.darkMode',
       helpShortcuts: 'app.shell.helpShortcuts',
-      showGettingStarted: 'app.shell.showGettingStarted',
       helpToastDesktop: 'app.shell.helpToastDesktop',
       helpToastPhone: 'app.shell.helpToastPhone',
       helpToastShortcuts: 'app.shell.helpToastShortcuts',

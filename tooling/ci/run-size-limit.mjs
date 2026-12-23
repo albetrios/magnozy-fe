@@ -82,8 +82,15 @@ const config = [
      * (+383 B gzipped), all of it in the `boot` chunk (`vendor`, `zod` and `query` byte-identical).
      * i18next 27.2.11 → 27.2.12 adds a format/nesting splitter (+341 B: the bump with i18next held
      * at 27.2.11 measured 250,249 B); the other 20 bumps add about 22 B.
+     *
+     * 250.9 kB (iterations/fix-lane-fifteen-edge-cases-2026-12-23-ayen, decision D16): main measured
+     * 250.70 kB, at the limit. Built side by side with no env file and no ambient VITE_ variable, the
+     * first paint grows by 97 B gzipped, all in `boot`: the English "Show Getting started" menu words
+     * (#31, 51 B), the names of the two new shared lazy chunks (24 B) and a second workspace switch
+     * joining the first (#27, 22 B). Already taken out: the menu item's icon (it uses one the first
+     * paint holds) and its key constant. Measured 250.81 kB.
      */
-    limit: '250.7 kB',
+    limit: '250.9 kB',
     gzip: true,
   },
   ...(cssPaths.length

@@ -18,10 +18,10 @@ import {
   ArrowRight,
   Bug,
   CircleHelp,
+  Compass,
   Mail,
   Moon,
   Palette,
-  Rocket,
   Shield,
   Sun,
   User,
@@ -43,6 +43,8 @@ import { useThemeStore } from '@/shared/store/useThemeStore/index.ts';
 import { useUIStore } from '@/shared/store/useUIStore/index.ts';
 
 const keys = LAYOUT_KEYS.app.shell;
+/** Here, not in `LAYOUT_KEYS`: that table is on the first paint and only this menu needs the key. */
+const SHOW_GETTING_STARTED_KEY = 'app.shell.showGettingStarted';
 
 /** The You menu's settings rows (H:6686), each behind its module gate. */
 const SETTINGS_ROWS: readonly {
@@ -134,8 +136,8 @@ function ShowGettingStartedItem({ onShow }: { onShow: () => void }) {
   if (!(onboarded && hidden) || accountId === null || slug === null) return null;
   return (
     <ShellMenuItem
-      icon={Rocket}
-      label={t(keys.showGettingStarted)}
+      icon={Compass}
+      label={t(SHOW_GETTING_STARTED_KEY)}
       testId="you-menu-getting-started"
       onSelect={() => {
         onShow();
