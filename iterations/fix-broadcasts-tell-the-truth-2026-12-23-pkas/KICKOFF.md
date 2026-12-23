@@ -71,4 +71,4 @@ Every new string is an i18n key in all 11 locales, each plural form the locale u
 | 8   | Bug 24 — a Skipped line that is always true                        | copy      | 7          | fe-i18n-constants                             | BRIEF AC11     | Claude   | done   |
 | 9   | Bug 25 — the send box counts who really gets it                    | behaviour | 8          | fe-i18n-constants                             | BRIEF AC12     | Claude   | done   |
 | 10  | Bug 26 — the note of a stopped sending, and On hold                | behaviour | 9          | shadcn + fe-i18n-constants + fe-e2e-testids   | BRIEF AC13     | Claude   | done   |
-| 11  | Close — acceptance, gates, before and after in the running website | verify    | 1–10       | fe-kickoff-iteration › Close                  | BRIEF AC1–AC13 | Claude   | open   |
+| 11  | Close — acceptance, gates, before and after in the running website | verify    | 1–10       | fe-kickoff-iteration › Close                  | BRIEF AC1–AC13 | Claude   | done   |
