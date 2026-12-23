@@ -1,7 +1,7 @@
 import { useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
-import { missingStarterLink } from '@/shared/app/starter-message.ts';
+import { brokenLinkPromise, missingStarterLink } from '@/shared/app/starter-message.ts';
 import { notifyError } from '@/shared/errors/errorHandler.ts';
 import { notify } from '@/shared/notify/index.ts';
 
@@ -22,7 +22,11 @@ import {
   type ReadinessProblem,
 } from '../../shared/automation-errors.ts';
 import { useAutomationStatusActions } from '../../shared/hooks/useAutomationStatusActions/index.ts';
-import { COMMENT_TRIGGERS, TRIGGER_META } from '../../shared/trigger-catalog.ts';
+import {
+  COMMENT_TRIGGERS,
+  hasHelloStep,
+  TRIGGER_META,
+} from '../../shared/trigger-catalog.ts';
 
 /** The confirm a row action is waiting on. */
 export type PendingAction =
@@ -102,7 +106,8 @@ export function useRowActions({ isFirstLive, openRow, ...access }: RowActionsOpt
   /**
    * What magnozy-be would let go live but the screen refuses first, by name ("can't go live yet",
    * automations.md › Go live (Draft)): a draft without words, a starter message without the
-   * link button it promises (#16), and a paused one whose text Instagram still refuses (#25: resumed,
+   * link button it promises (#16), a ready-made hello or follow request whose promised link no message
+   * gives (#24), and a paused one whose text Instagram still refuses (#25: resumed,
    * it would answer nobody). A failed read rejects: nothing is offered unchecked.
    */
   const missingPartsOf = async (row: Row): Promise<ReadinessProblem[]> => {
@@ -123,6 +128,15 @@ export function useRowActions({ isFirstLive, openRow, ...access }: RowActionsOpt
       problems.push({
         field: `steps.messages.${link.n - 1}`,
         message: t(link.canAddLink ? copy.noLink : copy.noLinkHere, { n: link.n }),
+      });
+      return problems;
+    }
+    const helloOn = content.helloOn && hasHelloStep(row.triggerType);
+    const promise = brokenLinkPromise({ ...content, helloOn });
+    if (promise) {
+      problems.push({
+        field: `steps.${promise}`,
+        message: t(promise === 'hello' ? copy.helloLink : copy.followLink),
       });
     }
     return problems;

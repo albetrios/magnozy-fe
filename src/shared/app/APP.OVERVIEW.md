@@ -20,6 +20,8 @@ The organization shell's section model and app-wide helpers (not `src/app/`, the
 - `starter-message.ts` — the words of our own starter messages that promise a button, in every
   language, and `missingStarterLink`: the builder, the Automations list and onboarding never offer to
   go live with such a message while it has no link (Undo of a delete puts a live one back as it was).
+  `brokenLinkPromise` does the same in the builder and the list for the ready-made hello and follow
+  request, which promise a link some message must give (#24); the owner's own words never count.
 - `app-phone.ts` — phones and handles as the app shows and opens them: E.164 storage, `+91 98250 44120`
   display, `tel:`, WhatsApp and Instagram links. `app-phone-field.ts` is the mobile field as it is
   typed (the prefix box, the ten digits), kept apart so only the lazy drawers load it.
