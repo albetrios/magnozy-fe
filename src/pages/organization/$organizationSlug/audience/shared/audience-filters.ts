@@ -138,8 +138,6 @@ const USERNAME_MAX_CHARACTERS = 30;
 const LOOKBACK_MAX_DAYS = 365;
 const CLICK_LOOKBACK_MAX_DAYS = 90;
 
-const DAY_MS = 86_400_000;
-
 /** A fresh rule of `kind`, at the design's defaults. */
 export function newRule(kind: FixedRuleKind): AudienceRule {
   switch (kind) {
@@ -296,6 +294,13 @@ export function conditionOf(rule: AudienceRule): Condition | null {
   if (rule.kind === 'username') {
     return rule.match === 'exact' ? usernameCondition(rule) : null;
   }
+  // The team's calendar days, counted by magnozy-be — never the browser's clock (Round 4 bug 8).
+  if (rule.kind === 'firstSeen') {
+    return {
+      field: 'active',
+      first_seen_within_days: clampDays(rule.days, LOOKBACK_MAX_DAYS),
+    };
+  }
   if (isEngagementRule(rule)) return engagementCondition(rule);
   if (isPropertyRule(rule)) return propertyCondition(rule);
   return null;
@@ -320,7 +325,7 @@ function usernameQuery(
 }
 
 /** One rule as list query params; an incomplete rule (no tags) adds nothing. */
-function ruleQuery(rule: AudienceRule, now: number): Record<string, string> {
+function ruleQuery(rule: AudienceRule): Record<string, string> {
   if (isPropertyRule(rule)) return {};
   switch (rule.kind) {
     case 'email':
@@ -347,10 +352,6 @@ function ruleQuery(rule: AudienceRule, now: number): Record<string, string> {
       return rule.automationId ? { first_automation_id: rule.automationId } : {};
     case 'username':
       return usernameQuery(rule);
-    case 'firstSeen':
-      return {
-        first_seen_from: new Date(now - Math.max(1, rule.days) * DAY_MS).toISOString(),
-      };
     default:
       return {};
   }
@@ -377,7 +378,6 @@ const SORT_QUERY: Record<AudienceSort, Record<string, string>> = {
 export function contactFilterQuery(
   input: Omit<AudienceQueryInput, 'sort'>,
   rules: readonly AudienceRule[],
-  now: number,
 ): Record<string, string> {
   const query: Record<string, string> = {};
   const term = input.q.trim();
@@ -391,7 +391,7 @@ export function contactFilterQuery(
         values: [...new Set([...(tagsRule?.values ?? []), input.tag])],
       })
     : rules;
-  for (const rule of withUrlTag) Object.assign(query, ruleQuery(rule, now));
+  for (const rule of withUrlTag) Object.assign(query, ruleQuery(rule));
   Object.assign(query, conditionsQuery(withUrlTag));
   return query;
 }
@@ -400,7 +400,6 @@ export function contactFilterQuery(
 export function contactListQuery(
   input: AudienceQueryInput,
   rules: readonly AudienceRule[],
-  now: number,
 ): Record<string, string> {
-  return { ...contactFilterQuery(input, rules, now), ...SORT_QUERY[input.sort] };
+  return { ...contactFilterQuery(input, rules), ...SORT_QUERY[input.sort] };
 }
