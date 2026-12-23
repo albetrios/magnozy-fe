@@ -22,6 +22,12 @@ describe('preview bubbles', () => {
     'story_reply',
     'story_mention',
     'story_repost',
+    'shared_post',
+    'first_message',
+    'default_reply',
+    'tag_added',
+    'tag_removed',
+    'ad_message',
   ])('draws no hello on %s, though it is on (bug 35)', (start) => {
     const bubbles = dmBubbles(testValues(start, { helloOn: true }), null);
     expect(bubbles.map((bubble) => bubble.id)).not.toContain('hello');
