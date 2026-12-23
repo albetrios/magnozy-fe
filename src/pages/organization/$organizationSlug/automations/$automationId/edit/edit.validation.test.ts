@@ -230,4 +230,87 @@ describe('goLiveIssues', () => {
       ]);
     });
   });
+
+  describe('the ready-made hello and follow request need their link (#24)', () => {
+    const HELLO =
+      "Hey there! So happy you're here — thanks for your interest 👋\nTap below and I'll send the link in a sec ✨";
+    const button = { title: 'Send me the link', action: 'next' as const, url: '' };
+    const message = (text = 'My own words', url = '') => ({
+      kind: 'text' as const,
+      id: 'm',
+      text,
+      links: url ? [{ title: 'Get it', url }] : [],
+      waitMinutes: 0,
+    });
+    const issues = (over: Partial<BuilderValues> = {}) =>
+      goLiveIssues(
+        values({
+          helloOn: true,
+          helloText: HELLO,
+          helloButtons: [button],
+          followOn: false,
+          messages: [message()],
+          ...over,
+        }),
+        NOW,
+      );
+    const helloLink = { key: 'helloLink', params: { n: 1 }, step: 'messages' };
+
+    it('refuses the hello while no message has a link', () => {
+      expect(issues()).toEqual([helloLink]);
+      expect(issues({ helloText: 'Welcome!' })).toEqual([helloLink]);
+      expect(issues({ helloButtons: [{ ...button, title: 'Yes' }] })).toEqual([
+        helloLink,
+      ]);
+    });
+
+    it('passes it with a link button or a typed link, in any message', () => {
+      expect(issues({ messages: [message('Here', 'https://a.com')] })).toEqual([]);
+      expect(issues({ messages: [message('Here: https://a.com')] })).toEqual([]);
+      expect(issues({ messages: [message(), message('And https://a.com')] })).toEqual([]);
+    });
+
+    it('leaves the owner’s own hello, and one that is off or hidden, alone', () => {
+      const own = { helloText: 'Welcome!', helloButtons: [{ ...button, title: 'Yes' }] };
+      expect(issues(own)).toEqual([]);
+      expect(issues({ helloOn: false })).toEqual([]);
+      expect(issues({ triggerType: 'story_mention' })).toEqual([]);
+    });
+
+    it('refuses the ready-made follow request the same way', () => {
+      const follow = {
+        helloOn: false,
+        followOn: true,
+        followText: 'Follow us first to unlock the link 👀',
+      };
+      // A comment reply without the hello takes no link button: no message to open a box for.
+      expect(issues(follow)).toEqual([{ key: 'followLink', step: 'messages' }]);
+      expect(issues({ ...follow, triggerType: 'story_mention' })).toEqual([
+        { key: 'followLink', params: { n: 1 }, step: 'messages' },
+      ]);
+      expect(issues({ ...follow, messages: [message('https://a.com')] })).toEqual([]);
+      expect(issues({ ...follow, followText: 'Follow us first' })).toEqual([]);
+    });
+
+    it('names no message to add a link to when the first is no text', () => {
+      const kept = (raw: Record<string, unknown>) => ({
+        kind: 'kept' as const,
+        id: 'k',
+        raw,
+        label: 'cards',
+      });
+      expect(issues({ messages: [kept({ kind: 'image' })] })).toEqual([
+        { key: 'helloLink', step: 'messages' },
+      ]);
+      const cards = { kind: 'cards', cards: [{ title: 'Guide', url: 'https://a.com' }] };
+      expect(issues({ messages: [kept(cards)] })).toEqual([]);
+    });
+
+    it('asks for the starter message’s link first, and only once', () => {
+      const starter = message('Tap the button below to open it.');
+      expect(issues({ messages: [starter] })).toEqual([
+        { key: 'starterLink', params: { n: 1 }, step: 'messages' },
+      ]);
+    });
+  });
 });

@@ -8,7 +8,27 @@ import {
   listHealthProblems,
   retryFailedMessages,
 } from '../../../../shared/automation-api.ts';
+import type {
+  HealthProblem,
+  ProblemKind,
+} from '../../../../shared/automation-contracts.ts';
 import { ProblemsCard } from './ProblemsCard.tsx';
+
+const navigate = vi.hoisted(() => vi.fn());
+vi.mock('@tanstack/react-router', async (importOriginal) => ({
+  ...(await importOriginal<object>()),
+  useNavigate: () => navigate,
+}));
+
+vi.mock('@/shared/store/useOrganizationStore/index.ts', () => ({
+  useOrganizationStore: (pick: (state: { organizationSlug: string }) => unknown) =>
+    pick({ organizationSlug: 'acme' }),
+}));
+
+vi.mock('@/shared/hooks/useChannelAccounts/index.ts', () => ({
+  useChannelAccount: (id: string | null) =>
+    id && { id, handle: 'studio', connectionId: 'chc_1' },
+}));
 
 const access = vi.hoisted(() => ({ canReconnect: true }));
 vi.mock('@/shared/hooks/useCan/index.ts', () => ({
@@ -49,7 +69,9 @@ const saved = (over: Partial<Automation>): Automation => ({
   id: 'aut_1',
   name: 'Guide',
   status: 'live',
+  health: 'healthy',
   stoppedReason: null,
+  channelAccountId: 'cha_1',
   ...over,
 });
 
@@ -58,8 +80,6 @@ describe('ProblemsCard', () => {
     renderWithProviders(
       <ProblemsCard
         automation={saved({ id: 'aut_1', status: 'live' })}
-        channelAccountId="cha_1"
-        handle="studio"
         canFix
         onChoosePost={vi.fn()}
         onEditMessage={vi.fn()}
@@ -74,8 +94,6 @@ describe('ProblemsCard', () => {
     renderWithProviders(
       <ProblemsCard
         automation={saved({ id: 'aut_1', status: 'draft' })}
-        channelAccountId="cha_1"
-        handle="studio"
         canFix
         onChoosePost={vi.fn()}
         onEditMessage={vi.fn()}
@@ -92,8 +110,6 @@ describe('ProblemsCard', () => {
     renderWithProviders(
       <ProblemsCard
         automation={saved({ id: 'aut_3', status: 'live' })}
-        channelAccountId="cha_1"
-        handle="studio"
         canFix
         onChoosePost={vi.fn()}
         onEditMessage={vi.fn()}
@@ -114,8 +130,6 @@ describe('ProblemsCard', () => {
     renderWithProviders(
       <ProblemsCard
         automation={saved({ stoppedReason: 'bad_text' })}
-        channelAccountId="cha_1"
-        handle="studio"
         canFix
         onChoosePost={onChoosePost}
         onEditMessage={onEditMessage}
@@ -128,6 +142,99 @@ describe('ProblemsCard', () => {
     expect(
       screen.queryByRole('button', { name: 'Retry failed' }),
     ).not.toBeInTheDocument();
+  });
+
+  describe("the account's problems that stop it (#29)", () => {
+    const accountProblem = (
+      kind: ProblemKind,
+      channelConnectionId: string | null = null,
+    ) => ({
+      id: kind,
+      kind,
+      automation: null,
+      channelConnectionId,
+      reasons: [],
+    });
+    const ownProblem = (id: string, name: string) => ({
+      id: `own_${id}`,
+      kind: 'delivery_failing' as const,
+      automation: { id, name },
+      channelConnectionId: null,
+      reasons: [],
+    });
+    const open = (
+      problems: HealthProblem[],
+      over: Partial<Automation> = {},
+      canFix = true,
+    ) => {
+      vi.mocked(listHealthProblems).mockClear().mockResolvedValueOnce(problems);
+      return renderWithProviders(
+        <ProblemsCard
+          automation={saved({ health: 'stopped', ...over })}
+          canFix={canFix}
+          onChoosePost={vi.fn()}
+          onEditMessage={vi.fn()}
+        />,
+      );
+    };
+
+    it('says the login ended, and Reconnect opens the connect page', async () => {
+      access.canReconnect = true;
+      navigate.mockClear();
+      open([accountProblem('account_disconnected')]);
+      const card = await screen.findByTestId('builder-problems');
+      expect(card).toHaveTextContent('Instagram account needs reconnecting');
+      expect(card).toHaveTextContent('out of @studio. Reconnect to keep replying.');
+      fireEvent.click(screen.getByRole('button', { name: 'Reconnect' }));
+      expect(navigate).toHaveBeenCalledWith({ href: '/organization/acme/connect' });
+    });
+
+    it("reads its own account's problems with that account's business", async () => {
+      open([accountProblem('token_expired', 'chc_1')], { channelAccountId: 'cha_2' });
+      expect(await screen.findByText('Instagram login ended')).toBeInTheDocument();
+      expect(listHealthProblems).toHaveBeenCalledWith({
+        accountId: 'cha_2',
+        connectionId: 'chc_1',
+      });
+    });
+
+    it('asks an Editor to get an Admin, and offers a Viewer nothing', async () => {
+      access.canReconnect = false;
+      const { unmount } = open([accountProblem('account_disconnected')]);
+      expect(await screen.findByText('Ask an Admin to reconnect.')).toBeInTheDocument();
+      expect(screen.queryByRole('button')).not.toBeInTheDocument();
+      unmount();
+      open([accountProblem('account_disconnected')], {}, false);
+      await screen.findByTestId('builder-problems');
+      expect(screen.queryByText('Ask an Admin to reconnect.')).not.toBeInTheDocument();
+      expect(screen.queryByRole('button')).not.toBeInTheDocument();
+    });
+
+    it("comes above its own problems, without another automation's or one that stops nothing", async () => {
+      access.canReconnect = true;
+      open([
+        ownProblem('aut_1', 'Guide'),
+        ownProblem('aut_2', 'Other'),
+        accountProblem('token_expiring'),
+        accountProblem('insights_refused'),
+        accountProblem('conversation_routing'),
+        accountProblem('webhooks_silent'),
+      ]);
+      await screen.findByTestId('builder-problems');
+      expect(screen.getAllByRole('listitem').map((item) => item.textContent)).toEqual([
+        expect.stringContaining('Instagram stopped sending messages'),
+        expect.stringContaining('Retry failed'),
+      ]);
+    });
+
+    it('leaves out an account problem that does not stop this one', async () => {
+      open([accountProblem('permission_missing'), ownProblem('aut_1', 'Guide')], {
+        health: 'degraded',
+      });
+      await screen.findByTestId('builder-problems');
+      expect(screen.getAllByRole('listitem')).toHaveLength(1);
+      expect(screen.queryByText('A permission is missing')).not.toBeInTheDocument();
+    });
   });
 
   describe('a delivery problem says why (#29)', () => {
@@ -148,8 +255,6 @@ describe('ProblemsCard', () => {
       renderWithProviders(
         <ProblemsCard
           automation={saved({})}
-          channelAccountId="cha_1"
-          handle="studio"
           canFix
           onChoosePost={vi.fn()}
           onEditMessage={vi.fn()}

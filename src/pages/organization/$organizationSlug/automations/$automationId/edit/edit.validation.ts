@@ -1,9 +1,17 @@
 import { utf8ByteLength } from '@/lib/utf8-byte-length.ts';
-import { missingStarterLink } from '@/shared/app/starter-message.ts';
+import {
+  brokenLinkPromise,
+  holdsLink,
+  missingStarterLink,
+} from '@/shared/app/starter-message.ts';
 
 import type { PlanLockableFeature } from '../../shared/plan-locks.ts';
 import { isUntestedTrigger } from '../../shared/start-catalog.ts';
-import { COMMENT_TRIGGERS, TRIGGER_META } from '../../shared/trigger-catalog.ts';
+import {
+  COMMENT_TRIGGERS,
+  hasHelloStep,
+  TRIGGER_META,
+} from '../../shared/trigger-catalog.ts';
 import {
   BUILDER_LIMITS as LIMITS,
   type BuilderValues,
@@ -117,18 +125,35 @@ function triggerIssues(values: BuilderValues): BuilderIssue[] {
 /**
  * Pure: the starter message left without the link button it promises (#16), as an issue — or, on
  * a comment start with the hello off, where no link fits, the one that says how to get out.
+ * Then the ready-made hello or follow request whose promised link no message gives (#24): `n` is
+ * there only when message 1 can take the link button, so Go live opens its link box.
  */
 function starterIssues(values: BuilderValues): BuilderIssue[] {
+  const isCommentStart = COMMENT_TRIGGERS.includes(values.triggerType);
+  const messages = values.messages.map((message) =>
+    message.kind === 'text'
+      ? { text: message.text, hasLink: message.links.length > 0 }
+      : { text: null, hasLink: holdsLink(message.raw) },
+  );
   const missing = missingStarterLink({
-    isCommentStart: COMMENT_TRIGGERS.includes(values.triggerType),
+    isCommentStart,
     helloOn: values.helloOn,
-    messages: values.messages.map((message) =>
-      message.kind === 'text'
-        ? { text: message.text, hasLink: message.links.length > 0 }
-        : { text: null, hasLink: false },
-    ),
+    messages,
   });
-  if (!missing) return [];
+  if (!missing) {
+    const helloOn = values.helloOn && hasHelloStep(values.triggerType);
+    const promise = brokenLinkPromise({ ...values, helloOn, messages });
+    if (!promise) return [];
+    const canAddLink =
+      values.messages[0]?.kind === 'text' && (helloOn || !isCommentStart);
+    return [
+      {
+        key: promise === 'hello' ? 'helloLink' : 'followLink',
+        ...(canAddLink ? { params: { n: 1 } } : {}),
+        step: 'messages',
+      },
+    ];
+  }
   const key = missing.canAddLink ? 'starterLink' : 'starterWords';
   return [{ key, params: { n: missing.n }, step: 'messages' }];
 }

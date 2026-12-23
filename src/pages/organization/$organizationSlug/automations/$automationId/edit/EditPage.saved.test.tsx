@@ -22,10 +22,15 @@ vi.mock('@/shared/hooks/useChannelAccounts/index.ts', () => ({
   useChannelAccounts: () => ({ current: { id: 'cha_1', handle: 'nora.studio' } }),
   useChannelAccount: (id: string | null) => {
     account.asked.push(id);
-    return account;
+    return { id, handle: 'nora.studio', connectionId: null, isPaused: account.isPaused };
   },
 }));
 vi.mock('@/shared/hooks/useCan/index.ts', () => ({ useCan: () => true }));
+// The Problems card reads its account's problems: none here.
+vi.mock('../../shared/automation-api.ts', async (importOriginal) => ({
+  ...(await importOriginal<object>()),
+  listHealthProblems: vi.fn(async () => []),
+}));
 
 const wire = {
   id: 'aut_1',

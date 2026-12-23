@@ -170,6 +170,8 @@
       "noKeywords": "It has no words to listen for yet",
       "noLink": "Add your link to message {{n}}",
       "noLinkHere": "Message {{n}} promises a button. Change its words, or turn on Say hello first and add your link.",
+      "helloLink": "Your hello promises a link. Add your link to a message, or change the hello's text and button.",
+      "followLink": "Your follow request promises a link. Add your link to a message, or change the follow request's words.",
       "textRefused": "Instagram refused its text 5 times in a row. Change its message or public reply first"
     },
     "answerMissed": {

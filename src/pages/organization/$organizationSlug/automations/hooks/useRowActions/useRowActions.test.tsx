@@ -356,6 +356,53 @@ describe('useRowActions › the starter message without its link (#16)', () => {
     expect((await askToggle({ status: 'draft' }))?.kind).toBe('goLive');
   });
 
+  describe('the ready-made hello and follow request without a link (#24)', () => {
+    const promising = {
+      keywords: ['guide'],
+      helloOn: true,
+      helloText: "Hey there! Tap below and I'll send the link in a sec ✨",
+      helloButtons: [{ title: 'Send me the link', action: 'next' }],
+      followOn: false,
+      followText: 'Follow us first to unlock the link 👀',
+      messages: [{ text: 'My own words', hasLink: false }],
+    };
+
+    it.each(['draft', 'paused'] as const)('says why a %s one waits', async (status) => {
+      content.mockResolvedValueOnce(promising);
+      expect(await askToggle({ status })).toMatchObject({
+        kind: 'notReady',
+        problems: [
+          {
+            field: 'steps.hello',
+            message:
+              "Your hello promises a link. Add your link to a message, or change the hello's text and button.",
+          },
+        ],
+      });
+      content.mockResolvedValueOnce({ ...promising, helloOn: false, followOn: true });
+      expect(await askToggle({ status })).toMatchObject({
+        kind: 'notReady',
+        problems: [
+          {
+            field: 'steps.follow',
+            message:
+              "Your follow request promises a link. Add your link to a message, or change the follow request's words.",
+          },
+        ],
+      });
+    });
+
+    it('asks as usual with a typed link, or a start that sends no hello', async () => {
+      const messages = [{ text: 'Here: https://a.com', hasLink: false }];
+      content.mockResolvedValueOnce({ ...promising, messages });
+      expect((await askToggle({ status: 'draft' }))?.kind).toBe('goLive');
+      content.mockResolvedValueOnce(promising);
+      expect(
+        (await askToggle({ status: 'draft', triggerType: 'story_mention' }))?.kind,
+      ).toBe('goLive');
+    });
+  });
+
   it.each(['draft', 'paused'] as const)(
     'offers nothing for a %s one it could not read, and says so',
     async (status) => {

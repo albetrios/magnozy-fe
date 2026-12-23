@@ -4,7 +4,7 @@ import { API_BASE_PATH } from '@/core/config/constants.ts';
 import { api, buildApiPath } from '@/core/http/api.ts';
 import { apiClient } from '@/core/http/fetch-client.ts';
 import { fetchAllPages } from '@/shared/api/fetch-all-pages.ts';
-import type { CheckedMessage } from '@/shared/app/starter-message.ts';
+import { type CheckedPromises, holdsLink } from '@/shared/app/starter-message.ts';
 import { apiErrorReasonOf } from '@/shared/errors/HttpError.ts';
 
 import {
@@ -119,10 +119,30 @@ const automationContentWire = z.object({
   // never hides the words.
   steps: z
     .object({
-      hello: z.object({ on: z.boolean().optional() }).nullish(),
+      hello: z
+        .object({
+          on: z.boolean().optional(),
+          versions: z
+            .array(
+              z.object({
+                text: z.string().nullish(),
+                buttons: z
+                  .array(z.object({ title: z.string().nullish(), action: z.string() }))
+                  .nullish(),
+              }),
+            )
+            .nullish(),
+        })
+        .nullish(),
+      follow: z
+        .object({
+          on: z.boolean().optional(),
+          versions: z.array(z.object({ text: z.string().nullish() })).nullish(),
+        })
+        .nullish(),
       messages: z
         .array(
-          z.object({
+          z.looseObject({
             kind: z.string(),
             text: z.string().nullish(),
             buttons: z.array(z.unknown()).nullish(),
@@ -133,11 +153,9 @@ const automationContentWire = z.object({
     .catch({}),
 });
 
-/** What the list checks before it offers a go-live: the words, the hello and the messages. */
-export interface AutomationContent {
+/** What the list checks before it offers a go-live: the words and what is sent (first versions, as the builder shows). */
+export interface AutomationContent extends CheckedPromises {
   keywords: string[];
-  helloOn: boolean;
-  messages: CheckedMessage[];
   /** Why it stopped by itself; `null` once an edit cleared it, or when it never did. */
   stoppedReason: string | null;
 }
@@ -154,15 +172,24 @@ export async function getAutomationContent(
     params: { automation_id: automationId },
   });
   const { keywords, steps, stopped_reason } = automationContentWire.parse(res.data);
+  const hello = steps.hello?.versions?.[0];
   return {
     keywords,
     stoppedReason: stopped_reason ?? null,
     helloOn: steps.hello?.on === true,
-    messages: (steps.messages ?? []).map(({ kind, text, buttons }) => ({
-      // Only a text message can hold a link button, as in the builder.
-      text: kind === 'text' ? (text ?? null) : null,
-      hasLink: (buttons ?? []).length > 0,
+    helloText: hello?.text ?? '',
+    helloButtons: (hello?.buttons ?? []).map(({ title, action }) => ({
+      title: title ?? '',
+      action: action === 'link' ? 'link' : 'next',
     })),
+    followOn: steps.follow?.on === true,
+    followText: steps.follow?.versions?.[0]?.text ?? '',
+    messages: (steps.messages ?? []).map((message) => {
+      const text = message.kind === 'text' ? (message.text ?? null) : null;
+      // Only a text message takes a link button, as in the builder; another kind (cards) may hold a link.
+      const hasButtons = (message.buttons ?? []).length > 0;
+      return { text, hasLink: hasButtons || (text === null && holdsLink(message)) };
+    }),
   };
 }
 

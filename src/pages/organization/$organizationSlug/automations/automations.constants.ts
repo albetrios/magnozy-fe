@@ -116,6 +116,8 @@ export const AUTOMATIONS_KEYS = {
       noKeywords: 'confirm.notReady.noKeywords',
       noLink: 'confirm.notReady.noLink',
       noLinkHere: 'confirm.notReady.noLinkHere',
+      helloLink: 'confirm.notReady.helloLink',
+      followLink: 'confirm.notReady.followLink',
       textRefused: 'confirm.notReady.textRefused',
     },
     answerMissed: {

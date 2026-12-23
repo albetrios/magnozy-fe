@@ -1,7 +1,9 @@
 import { act, screen, waitFor } from '@testing-library/react';
-import { afterEach, describe, expect, it, vi } from 'vitest';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
 
+import { useGettingStartedStore } from '@/shared/store/useGettingStartedStore/index.ts';
 import { useOnboardingStore } from '@/shared/store/useOnboardingStore/index.ts';
+import { meContextQueryKey } from '@/shared/tenancy/me-context.ts';
 import { renderWithProviders } from '@/tests/utils/renderWithProviders.tsx';
 
 import {
@@ -49,6 +51,15 @@ vi.mock('../../shared/automation-api.ts', async (importOriginal) => ({
   })),
 }));
 
+// magnozy-be's own flag: whether this person finished onboarding, on any device.
+const onboarded = vi.hoisted(() => ({ value: true }));
+vi.mock('@/shared/tenancy/me-context.ts', async (importOriginal) => ({
+  ...(await importOriginal<object>()),
+  fetchMeContext: vi.fn(async () => ({
+    user: { id: 'usr_a', onboardingCompleted: onboarded.value },
+  })),
+}));
+
 const ACCOUNT = {
   id: 'cha_1',
   handle: 'nora.studio',
@@ -58,8 +69,13 @@ const ACCOUNT = {
   isPaused: false,
 } as const;
 
-afterEach(() => {
-  useOnboardingStore.setState({ completed: false });
+beforeEach(() => {
+  localStorage.clear();
+  useGettingStartedStore.setState({ hiddenByAccount: {} });
+  // What every sign-out leaves behind: the wizard's own memory is wiped (#31).
+  useOnboardingStore.getState().reset();
+  onboarded.value = true;
+  vi.mocked(getOnboardingChecklist).mockClear();
 });
 
 describe('AutomationsHome', () => {
@@ -192,7 +208,6 @@ describe('AutomationsHome', () => {
   });
 
   it('ticks the getting-started steps the onboarding checklist says are done', async () => {
-    useOnboardingStore.setState({ completed: true });
     renderWithProviders(
       <AutomationsHome
         account={ACCOUNT}
@@ -208,9 +223,43 @@ describe('AutomationsHome', () => {
     );
   });
 
+  it('keeps the getting-started card hidden after a sign-out and a sign-in (#31)', async () => {
+    useGettingStartedStore.getState().setHidden('cha_1', true);
+    // The next load starts from the device alone.
+    useGettingStartedStore.setState({ hiddenByAccount: {} });
+    renderWithProviders(
+      <AutomationsHome
+        account={ACCOUNT}
+        base="/organization/acme"
+        access={{ canCreate: true, canWrite: true, canDelete: true }}
+      />,
+    );
+    expect(await screen.findByTestId('automations-row-aut_1')).toBeInTheDocument();
+    expect(screen.queryByTestId('automations-getting-started')).not.toBeInTheDocument();
+    // As the You menu's "Show Getting started" does.
+    act(() => useGettingStartedStore.getState().setHidden('cha_1', false));
+    expect(await screen.findByTestId('automations-getting-started')).toBeVisible();
+  });
+
+  it('shows no getting-started card before onboarding is finished', async () => {
+    onboarded.value = false;
+    const { queryClient } = renderWithProviders(
+      <AutomationsHome
+        account={ACCOUNT}
+        base="/organization/acme"
+        access={{ canCreate: true, canWrite: true, canDelete: true }}
+      />,
+    );
+    expect(await screen.findByTestId('automations-row-aut_1')).toBeInTheDocument();
+    await waitFor(() =>
+      expect(queryClient.getQueryData(meContextQueryKey)).toBeDefined(),
+    );
+    expect(screen.queryByTestId('automations-getting-started')).not.toBeInTheDocument();
+    expect(getOnboardingChecklist).not.toHaveBeenCalled();
+  });
+
   it('hides the getting-started card on a personal organization', async () => {
     vi.mocked(getOnboardingChecklist).mockResolvedValueOnce(null);
-    useOnboardingStore.setState({ completed: true });
     renderWithProviders(
       <AutomationsHome
         account={ACCOUNT}

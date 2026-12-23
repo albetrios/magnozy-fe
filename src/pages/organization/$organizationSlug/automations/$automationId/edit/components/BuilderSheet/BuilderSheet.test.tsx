@@ -321,6 +321,45 @@ describe('BuilderSheet', () => {
     expect(await screen.findByTestId('builder-golive-confirm')).toBeInTheDocument();
   });
 
+  it('asks for the link the ready-made hello promises and opens its box from Go live (#24)', async () => {
+    const own = { kind: 'text' as const, id: 'm', text: 'My own words', waitMinutes: 0 };
+    renderWithProviders(
+      <BuilderSheet
+        detail={null}
+        initialValues={testValues('comment', {
+          name: 'Guide',
+          keywords: ['guide'],
+          helloText: "Hey there!\nTap below and I'll send the link in a sec ✨",
+          messages: [{ ...own, links: [] }],
+        })}
+        channelAccountId="cha_1"
+        handle={null}
+        isCopy={false}
+        canWrite
+        onClose={vi.fn()}
+        onSaved={vi.fn()}
+        onDiscardCopy={vi.fn()}
+      />,
+    );
+    expect(await screen.findByTestId('builder-hint')).toHaveTextContent(
+      "Your hello promises a link. Add your link to a message, or change the hello's text and button.",
+    );
+    expect(screen.getByTestId('builder-save')).toBeEnabled();
+    fireEvent.click(screen.getByTestId('builder-golive'));
+    fireEvent.change(await screen.findByTestId('builder-link-title'), {
+      target: { value: 'Get the guide' },
+    });
+    fireEvent.change(screen.getByTestId('builder-link-url'), {
+      target: { value: 'https://a.com/guide' },
+    });
+    fireEvent.click(screen.getByTestId('builder-link-save'));
+    await waitFor(() =>
+      expect(screen.getByTestId('builder-hint')).not.toHaveTextContent('promises a link'),
+    );
+    fireEvent.click(screen.getByTestId('builder-golive'));
+    expect(await screen.findByTestId('builder-golive-confirm')).toBeInTheDocument();
+  });
+
   /** The comments goal's draft as onboarding stores it: one plain text message, and its hello. */
   const openOnboardingDraft = (steps: Record<string, unknown>) => {
     const detail = detailFromWire({

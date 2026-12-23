@@ -52,9 +52,12 @@ const ISSUE_FIELD: Partial<Record<string, FieldPath<BuilderValues>>> = {
 /** Pure: the field the first problem is about, or `undefined` when it is a section's. */
 const issueFieldOf = (issue: BuilderIssue | undefined) => issue && ISSUE_FIELD[issue.key];
 
-/** Pure: the message (from 0) the first problem asks a link for, else `null` (#16). */
+/** The problems a link button solves: Go live opens the link box of the message they name (#16, #24). */
+const LINK_ISSUES: readonly string[] = ['starterLink', 'helloLink', 'followLink'];
+
+/** Pure: the message (from 0) the first problem asks a link for, else `null`. */
 const linkAskOf = (issue: BuilderIssue | undefined) =>
-  issue?.key === 'starterLink' ? (issue.params?.n ?? 1) - 1 : null;
+  issue?.params?.n && LINK_ISSUES.includes(issue.key) ? issue.params.n - 1 : null;
 
 /**
  * The builder opens with focus on the sheet itself: the prototype shows the name as a plain
@@ -270,8 +273,6 @@ export function BuilderSheet(props: BuilderSheetProps) {
             >
               <ProblemsCard
                 automation={detail && { ...detail, name: detail.values.name }}
-                channelAccountId={props.channelAccountId}
-                handle={props.handle}
                 canFix={canWrite}
                 onChoosePost={() => view.jump('where')}
                 onEditMessage={() => view.jump('messages')}
