@@ -91,6 +91,22 @@ export function useRevokeApiKey() {
   });
 }
 
+/**
+ * Turn a turned-off API key on again (Round 3 bug 34). Its one caller, the API-keys panel, says
+ * its failures, as for a revoke.
+ */
+export function useTurnOnApiKey() {
+  const orgId = useOrganizationStore((s) => s.organizationId);
+  return useAppMutation({
+    mutationFn: (keyId: string) => orgApi.turnOnApiKey(keyId),
+    invalidateKeys: [orgQueryKeys.apiKeys(orgId)],
+    successMessage: i18n.t(ERRORS_KEYS.frontend.hooks.apiKeys.turnOnSuccess, {
+      ns: ERRORS_NS,
+    }),
+    notifyOnError: false,
+  });
+}
+
 /** Rotate an API key — the new secret is returned to the caller exactly once. */
 export function useRotateApiKey() {
   const orgId = useOrganizationStore((s) => s.organizationId);

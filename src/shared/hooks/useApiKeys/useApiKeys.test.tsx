@@ -11,13 +11,16 @@ import type { ListPage } from '@/shared/api/fetch-list-page.ts';
 import { orgQueryKeys } from '@/shared/api/organization-query-keys.ts';
 import { useOrganizationStore } from '@/shared/store/useOrganizationStore/index.ts';
 
-const { listApiKeys, createApiKey, renameApiKey, revokeApiKey } = vi.hoisted(() => ({
-  listApiKeys: vi.fn(),
-  createApiKey: vi.fn(),
-  renameApiKey: vi.fn(),
-  revokeApiKey: vi.fn(),
-}));
+const { listApiKeys, createApiKey, renameApiKey, revokeApiKey, turnOnApiKey } =
+  vi.hoisted(() => ({
+    turnOnApiKey: vi.fn(),
+    listApiKeys: vi.fn(),
+    createApiKey: vi.fn(),
+    renameApiKey: vi.fn(),
+    revokeApiKey: vi.fn(),
+  }));
 vi.mock('@/shared/api/organization-api.ts', () => ({
+  turnOnApiKey,
   listApiKeys,
   createApiKey,
   renameApiKey,
@@ -31,7 +34,12 @@ vi.mock('@/shared/notify/index.ts', () => ({
   notify: { success: notifySuccess, error: notifyError },
 }));
 
-import { useApiKeys, useRenameApiKey, useRevokeApiKey } from './useApiKeys.ts';
+import {
+  useApiKeys,
+  useRenameApiKey,
+  useRevokeApiKey,
+  useTurnOnApiKey,
+} from './useApiKeys.ts';
 
 type Row = { id: string; name?: string };
 
@@ -127,5 +135,25 @@ describe('useRevokeApiKey', () => {
     expect(ids(client)).toEqual(['key_1', 'key_2']);
     // The API-keys panel says it (a key out of reach in its own words — Round 2 #29).
     expect(notifyError).not.toHaveBeenCalled();
+  });
+});
+
+describe('useTurnOnApiKey (Round 3 bug 34)', () => {
+  it('reads the list again, so the key is no longer turned off there', async () => {
+    const page = (isTurnedOff: boolean) => ({
+      rows: [{ id: 'key_1', isTurnedOff }],
+      next: null,
+      hasMore: false,
+    });
+    listApiKeys.mockResolvedValueOnce(page(true)).mockResolvedValue(page(false));
+    turnOnApiKey.mockResolvedValue({ id: 'key_1', isTurnedOff: false });
+    const { result } = renderHook(
+      () => ({ list: useApiKeys(), turnOn: useTurnOnApiKey() }),
+      { wrapper },
+    );
+    await waitFor(() => expect(result.current.list.rows[0]?.isTurnedOff).toBe(true));
+    result.current.turnOn.mutate('key_1');
+    await waitFor(() => expect(result.current.list.rows[0]?.isTurnedOff).toBe(false));
+    expect(turnOnApiKey).toHaveBeenCalledWith('key_1');
   });
 });

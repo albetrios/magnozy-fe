@@ -11,7 +11,6 @@ export {
   useReactToMessage,
   useReleaseConversation,
   useRetryReply,
-  useSendAttachment,
   useSendReply,
   useTagColors,
   useTakeConversation,

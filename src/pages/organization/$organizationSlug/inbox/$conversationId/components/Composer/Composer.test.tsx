@@ -1,3 +1,4 @@
+import { useQuery } from '@tanstack/react-query';
 import { act, fireEvent, screen, waitFor } from '@testing-library/react';
 import { useState } from 'react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
@@ -5,6 +6,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import { renderWithProviders } from '@/tests/utils/renderWithProviders.tsx';
 
 import { conversationFixture, messageFixture } from '../../../shared/inbox.fixtures.ts';
+import { inboxQueryKeys } from '../../../shared/inbox-query-keys.ts';
 import { Composer } from './Composer.tsx';
 import { AD_REPLY_WINDOW_MS, STANDARD_REPLY_WINDOW_MS } from './reply-window.ts';
 
@@ -244,12 +246,15 @@ describe('Composer', () => {
 
   it('clears the field the moment Send is pressed, before the server answers', async () => {
     vi.mocked(sendReply).mockReset();
-    // Never answers: the field must not wait for it.
-    vi.mocked(sendReply).mockReturnValue(new Promise(() => undefined));
+    // Not answered yet: the field must not wait for it.
+    const answer = Promise.withResolvers<Awaited<ReturnType<typeof sendReply>>>();
+    vi.mocked(sendReply).mockReturnValue(answer.promise);
     const field = await typeReply('On my way');
     fireEvent.keyDown(field, { key: 'Enter' });
     await waitFor(() => expect(field).toHaveValue(''));
     expect(sendReply).toHaveBeenCalledWith('igc_1', 'On my way', expect.any(String));
+    // The chat's line outlives the composer: leave it free for the next test.
+    await act(async () => answer.reject(new Error('refused')));
   });
 
   it('puts the text back when the send is refused', async () => {
@@ -281,13 +286,14 @@ describe('Composer', () => {
       sendText('Typed first');
       await waitFor(() => expect(sendReply).toHaveBeenCalledTimes(1));
       sendText('Typed second');
-      await waitFor(() => expect(sendReply).toHaveBeenCalledTimes(2));
-      expect(field).toHaveValue('');
+      await waitFor(() => expect(field).toHaveValue(''));
 
-      // The second refusal lands first; the first one joins it untouched, in typed order.
-      await act(async () => second.reject(new Error('refused')));
-      await waitFor(() => expect(field).toHaveValue('Typed second'));
+      // One send at a time (Round 3 bug 12): the second goes once the first is answered, and
+      // its refusal joins the first text untouched, in typed order.
       await act(async () => first.reject(new Error('refused')));
+      await waitFor(() => expect(field).toHaveValue('Typed first'));
+      await waitFor(() => expect(sendReply).toHaveBeenCalledTimes(2));
+      await act(async () => second.reject(new Error('refused')));
       await waitFor(() => expect(field).toHaveValue('Typed first\n\nTyped second'));
     });
 
@@ -336,7 +342,7 @@ describe('Composer', () => {
       await waitFor(() => expect(field).toHaveValue('Refused text'));
     });
 
-    it('puts three refused texts back, in the order typed, whichever refusal lands first', async () => {
+    it('puts three refused texts back, in the order typed', async () => {
       const answers = [
         Promise.withResolvers<Answer>(),
         Promise.withResolvers<Answer>(),
@@ -346,14 +352,15 @@ describe('Composer', () => {
       for (const answer of answers)
         vi.mocked(sendReply).mockReturnValueOnce(answer.promise);
       const field = await typeReply('');
-      for (const [index, text] of ['One', 'Two', 'Three'].entries()) {
+      for (const text of ['One', 'Two', 'Three']) {
         sendText(text);
-        await waitFor(() => expect(sendReply).toHaveBeenCalledTimes(index + 1));
+        await waitFor(() => expect(field).toHaveValue(''));
       }
 
-      await act(async () => answers[1].reject(new Error('refused')));
-      await act(async () => answers[2].reject(new Error('refused')));
-      await act(async () => answers[0].reject(new Error('refused')));
+      for (const [index, answer] of answers.entries()) {
+        await waitFor(() => expect(sendReply).toHaveBeenCalledTimes(index + 1));
+        await act(async () => answer.reject(new Error('refused')));
+      }
       await waitFor(() => expect(field).toHaveValue('One\n\nTwo\n\nThree'));
     });
 
@@ -371,9 +378,10 @@ describe('Composer', () => {
       sendText(longFirst);
       await waitFor(() => expect(sendReply).toHaveBeenCalledTimes(1));
       sendText(longSecond);
-      await waitFor(() => expect(sendReply).toHaveBeenCalledTimes(2));
+      await waitFor(() => expect(field).toHaveValue(''));
 
       await act(async () => first.reject(new Error('refused')));
+      await waitFor(() => expect(sendReply).toHaveBeenCalledTimes(2));
       await act(async () => second.reject(new Error('refused')));
       await waitFor(() => expect(field).toHaveValue(`${longFirst}\n\n${longSecond}`));
       expect(field).toHaveAttribute('aria-invalid', 'true');
@@ -544,5 +552,28 @@ describe('Composer', () => {
       'That file is too big — the limit for it is 8 MB.',
     );
     expect(sendAttachment).not.toHaveBeenCalled();
+  });
+
+  it('brings what was typed back when the chat is read again under a changed role', async () => {
+    can.value = true;
+    const conversation = openConversation();
+    const Chat = () => {
+      const chat = useQuery({
+        queryKey: inboxQueryKeys.conversation(null, conversation.id),
+        queryFn: async () => {
+          await new Promise((resolve) => setTimeout(resolve, 20));
+          return conversation;
+        },
+      });
+      return chat.data ? <Composer now={new Date()} conversation={chat.data} /> : null;
+    };
+    const { queryClient } = renderWithProviders(<Chat />);
+    const field = await screen.findByTestId('inbox-composer');
+    fireEvent.change(field, { target: { value: 'Half a thou' } });
+    await act(async () => {
+      await queryClient.resetQueries();
+    });
+    await waitFor(() => expect(screen.getByTestId('inbox-composer')).not.toBe(field));
+    expect(screen.getByTestId('inbox-composer')).toHaveValue('Half a thou');
   });
 });

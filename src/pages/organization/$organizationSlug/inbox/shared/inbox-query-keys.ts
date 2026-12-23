@@ -27,4 +27,10 @@ export const inboxQueryKeys = {
     [...inboxQueryKeys.conversations(organizationId), id] as const,
   messages: (organizationId: string | null, id: string) =>
     [...inboxQueryKeys.all(organizationId), 'messages', id] as const,
+  /** The mutation key of a chat's replies and files on their way. */
+  replies: (organizationId: string | null, id: string) =>
+    [...inboxQueryKeys.all(organizationId), 'replies', id] as const,
+  /** The mutation key of a chat's failed replies being sent again. */
+  retries: (organizationId: string | null, id: string) =>
+    [...inboxQueryKeys.all(organizationId), 'retries', id] as const,
 };

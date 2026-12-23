@@ -1,3 +1,5 @@
+import { redirect } from '@tanstack/react-router';
+
 import { settingsHash } from '@/shared/components/SettingsModal/settings-hash-grammar.ts';
 
 import {
@@ -88,4 +90,23 @@ export async function resolveShortLink(
     search: location.search,
     hash: (isPage ? location.hash : target.hash) || undefined,
   };
+}
+
+/**
+ * Follows a short link from a path no route has: signs the person in when they are not (`signIn`
+ * comes back to this very link), then redirects to where it lands. Any other path is left alone.
+ */
+export async function followShortLink(
+  location: {
+    pathname: string;
+    href: string;
+    search: Record<string, unknown>;
+    hash: string;
+  },
+  signIn: (href: string) => Promise<unknown>,
+): Promise<void> {
+  const target = shortLinkTarget(location.pathname);
+  if (!target) return;
+  await signIn(location.href);
+  throw redirect({ ...(await resolveShortLink(target, location)), replace: true });
 }

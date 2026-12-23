@@ -1,13 +1,4 @@
-import {
-  Fragment,
-  type RefObject,
-  useCallback,
-  useEffect,
-  useLayoutEffect,
-  useMemo,
-  useRef,
-  useState,
-} from 'react';
+import { Fragment, useEffect, useMemo, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
 import { formatAgo } from '@/lib/i18n/format-ago.ts';
@@ -19,14 +10,11 @@ import { notifyError } from '@/shared/errors/errorHandler.ts';
 import { isClientRefusal } from '@/shared/errors/HttpError.ts';
 import { useCan } from '@/shared/hooks/useCan/index.ts';
 import { useLocaleFormat } from '@/shared/hooks/useLocaleFormat/index.ts';
-import { Lock } from '@/shared/icons/index.ts';
+import { useMyMembershipId } from '@/shared/hooks/useMyMembership/index.ts';
+import { ArrowDown, Lock } from '@/shared/icons/index.ts';
+import { guardUnsentWork } from '@/shared/tenancy/guard-unsent-work.ts';
 
-import {
-  INBOX_KEYS,
-  INBOX_NS,
-  INBOX_TEST_IDS,
-  LOG_AT_BOTTOM_SLACK_PX,
-} from '../../../inbox.constants.ts';
+import { INBOX_KEYS, INBOX_NS, INBOX_TEST_IDS } from '../../../inbox.constants.ts';
 import {
   useMessages,
   useReactToMessage,
@@ -35,6 +23,7 @@ import {
 import type { Message } from '../../../shared/inbox-contracts.ts';
 import { isMaybeDeliveredRefusal, isMaybeSent } from '../../../shared/reply-failure.ts';
 import { MessageBubble } from '../MessageBubble/index.ts';
+import { useLogPlace } from './useLogPlace.ts';
 
 /** A gap this long between two messages opens a new centred time line, as Instagram does. */
 const TIME_BLOCK_GAP_MILLISECONDS = 60 * 60 * 1000;
@@ -147,7 +136,7 @@ function useResendFlow({
   conversationId,
   rowsById,
 }: {
-  retry: ReturnType<typeof useRetryReply>;
+  retry: ReturnType<typeof useRetryReply>['retry'];
   conversationId: string;
   /** The log's rows as last read, by id: the live state of the reply the confirm is about. */
   rowsById: ReadonlyMap<string, Message>;
@@ -181,27 +170,28 @@ function useResendFlow({
       openResend(failed);
       return;
     }
-    retry.mutate(
-      { messageId: failed.id, confirmResend: false },
-      {
-        onError: (error) => {
-          // magnozy-be knows it may have arrived (a reason the log has not read yet): ask —
-          // unless another reply's confirm is open, which is never swapped under the member.
-          const asksAboutAnother =
-            openResendIdRef.current !== null && openResendIdRef.current !== failed.id;
-          if (isMaybeDeliveredRefusal(error) && !asksAboutAnother) openResend(failed);
-          else notifyError(error);
-        },
-      },
-    );
+    const sending = retry.mutateAsync({ messageId: failed.id, confirmResend: false });
+    guardUnsentWork(sending);
+    // On the promise, not on `mutate`: with several retries in line, only the last one's
+    // callbacks would run.
+    sending.catch((error: unknown) => {
+      // magnozy-be knows it may have arrived (a reason the log has not read yet): ask —
+      // unless another reply's confirm is open, which is never swapped under the member.
+      const asksAboutAnother =
+        openResendIdRef.current !== null && openResendIdRef.current !== failed.id;
+      if (isMaybeDeliveredRefusal(error) && !asksAboutAnother) openResend(failed);
+      else notifyError(error);
+    });
   };
   const sendAgain = async () => {
     if (!resendConfirm || isStale) return;
     try {
-      await retry.mutateAsync({
+      const sending = retry.mutateAsync({
         messageId: resendConfirm.message.id,
         confirmResend: true,
       });
+      guardUnsentWork(sending);
+      await sending;
     } catch (error) {
       notifyError(error);
       // A refusal answers the same on a second press (the log is read again): close. A dropped
@@ -214,74 +204,10 @@ function useResendFlow({
 }
 
 /**
- * Keeps the newest message in view while the reader is at the bottom (lane 12 #10, D21): the
- * log remembers whether they are — true on opening a conversation and on any scroll that ends
- * within `LOG_AT_BOTTOM_SLACK_PX` of the bottom, false only on a scroll that moved UP (the
- * reader's own; the log's own pin only ever moves down, so content that grew in the same frame
- * as the pin's scroll never lets go) — and a `ResizeObserver` on the scroller and on its list
- * scrolls to the newest whenever either changes size while they are: the contact strip
- * appearing, a picture loading. A reader who scrolled up stays where they are, and `release()`
- * lets go before older messages are loaded above (a first page that fits keeps its place, the
- * older messages and "Load older" in view). No `ResizeObserver` (an old engine) → no follow; the
- * scroll on a new message still happens.
- */
-function useStayAtBottom({
-  scroller,
-  list,
-  conversationId,
-  isListShown,
-}: {
-  scroller: RefObject<HTMLDivElement | null>;
-  list: RefObject<HTMLOListElement | null>;
-  conversationId: string;
-  /** The list is drawn (not the spinner or the error): there is something to observe. */
-  isListShown: boolean;
-}) {
-  const atBottom = useRef(true);
-  /** Where the last scroll left the log, to tell a scroll up from the pin's own scroll down. */
-  const lastTop = useRef(0);
-  // biome-ignore lint/correctness/useExhaustiveDependencies: the conversation id is a reset trigger, not a read — each conversation opens at its newest message
-  useLayoutEffect(() => {
-    atBottom.current = true;
-    lastTop.current = 0;
-  }, [conversationId]);
-  useEffect(() => {
-    const element = scroller.current;
-    const content = list.current;
-    if (!(element && content && isListShown)) return;
-    lastTop.current = element.scrollTop;
-    const onScroll = () => {
-      const top = element.scrollTop;
-      const below = element.scrollHeight - top - element.clientHeight;
-      if (below <= LOG_AT_BOTTOM_SLACK_PX) atBottom.current = true;
-      else if (top < lastTop.current) atBottom.current = false;
-      lastTop.current = top;
-    };
-    element.addEventListener('scroll', onScroll, { passive: true });
-    const observer =
-      typeof ResizeObserver === 'undefined'
-        ? null
-        : new ResizeObserver(() => {
-            if (atBottom.current) element.scrollTop = element.scrollHeight;
-          });
-    observer?.observe(element);
-    observer?.observe(content);
-    return () => {
-      element.removeEventListener('scroll', onScroll);
-      observer?.disconnect();
-    };
-  }, [isListShown, list, scroller]);
-  const release = useCallback(() => {
-    atBottom.current = false;
-  }, []);
-  return { release };
-}
-
-/**
  * The message log (`role="log"`): oldest at the top, so the API's newest-first
- * pages are reversed; older pages load at the top on demand. It scrolls to the
- * newest message when the conversation opens and when a message arrives, and keeps it in view
- * while the reader is at the bottom (`useStayAtBottom`, #10).
+ * pages are reversed; older pages load at the top on demand. It opens at the newest
+ * message and follows new ones while it is there; once the member scrolls up it stays
+ * put and a button says how many messages arrived (`useLogPlace`, Round 3 bug 11; lane 12 #10).
  * Reactions are not messages here — they ride on the message they answer.
  * A reply that may already have arrived is sent again only after the member
  * confirms it (#2): its Retry, or a plain retry magnozy-be refused as maybe
@@ -305,7 +231,7 @@ export function MessageLog({
   const { t } = useTranslation(INBOX_NS);
   const { formatNumber, formatDate } = useLocaleFormat();
   const list = useMessages(conversationId);
-  const retry = useRetryReply({ conversationId, handle });
+  const { retry, retryingIds } = useRetryReply({ conversationId, handle });
   const react = useReactToMessage(conversationId);
   const canWrite = useCan({ permission: 'contact:update' });
   // magnozy-be stores no reaction: the hearts given here live for the session.
@@ -321,8 +247,7 @@ export function MessageLog({
     apply(next);
     react.mutate({ messageId: message.id, loved: next }, { onError: () => apply(!next) });
   };
-  const scroller = useRef<HTMLDivElement>(null);
-  const listElement = useRef<HTMLOListElement>(null);
+  const myMembershipId = useMyMembershipId();
   const messages = useMemo(
     () => list.rows.filter((message) => message.kind !== 'reaction').reverse(),
     [list.rows],
@@ -337,21 +262,21 @@ export function MessageLog({
     .reverse()
     .find((message) => message.sender_type !== 'contact' && message.seen_at)?.id;
 
-  useLayoutEffect(() => {
-    const element = scroller.current;
-    if (element && newestId) element.scrollTop = element.scrollHeight;
-  }, [newestId]);
-  const stayAtBottom = useStayAtBottom({
-    scroller,
-    list: listElement,
+  const { scroller, contentBox, onScroll, newCount, hold, toNewest } = useLogPlace({
     conversationId,
-    isListShown: !(list.isPending || (list.isError && messages.length === 0)),
+    messages,
+    myMembershipId,
   });
+  const goToNewest = () => {
+    toNewest();
+    // The button goes away: keep the keyboard on the log.
+    scroller.current?.focus({ preventScroll: true });
+  };
 
   const content = () => {
     if (list.isPending) {
       return (
-        <div className="flex h-full items-center justify-center">
+        <div className="flex flex-1 items-center justify-center">
           <Spinner className="size-6" />
         </div>
       );
@@ -371,7 +296,7 @@ export function MessageLog({
               size="sm"
               onClick={() => {
                 // Older messages go above: the reader stays with them, not pulled to the newest.
-                stayAtBottom.release();
+                hold();
                 list.fetchNextPage();
               }}
               isLoading={list.isFetchingNextPage}
@@ -381,7 +306,7 @@ export function MessageLog({
             </Button>
           </div>
         ) : null}
-        <ol ref={listElement} className="flex flex-col gap-2">
+        <ol className="flex flex-col gap-2">
           {messages.map((message, index) => {
             const previous = messages[index - 1];
             const next = messages[index + 1];
@@ -413,8 +338,8 @@ export function MessageLog({
                     !startsTimeBlock(message, next) &&
                     sameRun(message, next)
                   }
-                  onRetry={resend.retryReply}
-                  retrying={retry.isPending && retry.variables?.messageId === message.id}
+                  onRetry={canWrite ? resend.retryReply : undefined}
+                  retrying={retryingIds.includes(message.id)}
                   loved={loved.has(message.id)}
                   onReact={canWrite ? toggleLove : undefined}
                 />
@@ -450,23 +375,44 @@ export function MessageLog({
   };
 
   return (
-    <>
+    <div className="relative flex min-h-0 flex-1 flex-col">
       <div
         ref={scroller}
         role="log"
+        tabIndex={-1}
         aria-label={t(INBOX_KEYS.thread.logAria, { handle })}
         data-testid={INBOX_TEST_IDS.log}
         data-slot="message-log"
-        className="bg-card min-h-0 flex-1 overflow-y-auto overscroll-contain p-4"
+        onScroll={onScroll}
+        className="bg-card min-h-0 flex-1 overflow-y-auto overscroll-contain p-4 outline-none [overflow-anchor:none]"
       >
-        {content()}
+        <div ref={contentBox} className="flex min-h-full flex-col">
+          {content()}
+        </div>
       </div>
+      {newCount > 0 ? (
+        <div className="pointer-events-none absolute inset-x-0 bottom-3 flex justify-center">
+          <Button
+            type="button"
+            size="sm"
+            onClick={goToNewest}
+            data-testid={INBOX_TEST_IDS.newMessages}
+            className="pointer-events-auto"
+          >
+            {t(INBOX_KEYS.thread.newMessages, {
+              count: newCount,
+              formattedCount: formatNumber(newCount),
+            })}
+            <ArrowDown aria-hidden />
+          </Button>
+        </div>
+      ) : null}
       <ResendConfirm
         confirm={resend.confirm}
         handle={handle}
         onClose={resend.closeResend}
         onSendAgain={resend.sendAgain}
       />
-    </>
+    </div>
   );
 }

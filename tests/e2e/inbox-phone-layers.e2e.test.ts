@@ -126,6 +126,18 @@ test.describe('An open chat on a phone', () => {
     }
   });
 
+  test('a shared post’s caption opens the post above the chat too', async ({ page }) => {
+    await openChat(page);
+    const lines = page.getByTestId('inbox-shared-post-caption');
+    await bringToMiddle(lines);
+    await lines.tap();
+    await expectOnTop(mediaView(page));
+    await expect(mediaView(page).getByText('Festive sale: 30% off')).toBeInViewport();
+    await page.goBack();
+    await expect(mediaView(page)).toHaveCount(0);
+    await expectChatReady(page);
+  });
+
   const waysToClose: Record<string, (page: Page) => Promise<unknown>> = {
     'its close button': (page) =>
       mediaView(page).getByRole('button', { name: 'Close' }).tap(),

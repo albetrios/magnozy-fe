@@ -12,17 +12,18 @@ import {
 import { INBOX_TEST_IDS } from '../../../inbox.constants.ts';
 
 /**
- * The larger view on a phone (Round 3 bug 5): a sheet over the open chat, with its close button.
- * Mounted while it is open; focus goes back to the picture, and the chat does not scroll.
+ * The larger view in a sheet with its close button: every picture and video of a phone's chat
+ * (Round 3 bug 5), and a shared post on any touch screen (bug 14). Mounted while it is open; focus
+ * goes back to what opened it, and the chat does not scroll.
  */
 export function PhoneMediaView({
-  name,
-  thumbElement,
+  title,
+  opener,
   onOpenChange,
   children,
 }: {
-  name: string;
-  thumbElement: RefObject<HTMLButtonElement | null>;
+  title: string;
+  opener: RefObject<HTMLElement | null>;
   onOpenChange: (open: boolean) => void;
   children: ReactNode;
 }) {
@@ -35,14 +36,11 @@ export function PhoneMediaView({
         data-testid={INBOX_TEST_IDS.mediaPreview}
         onCloseAutoFocus={(event) => {
           event.preventDefault();
-          thumbElement.current?.focus({ preventScroll: true });
+          opener.current?.focus({ preventScroll: true });
         }}
       >
-        <ResponsiveDialogTitle>{name}</ResponsiveDialogTitle>
-        {/* The whole picture, a tall one too: only as high as the sheet has room for. */}
-        <ResponsiveDialogBody className="*:mx-auto *:max-h-none *:max-w-full *:rounded-xl [&_:is(img,video)]:max-h-[68dvh] [&_:is(img,video)]:object-contain">
-          {children}
-        </ResponsiveDialogBody>
+        <ResponsiveDialogTitle>{title}</ResponsiveDialogTitle>
+        <ResponsiveDialogBody>{children}</ResponsiveDialogBody>
       </ResponsiveDialogContent>
     </ResponsiveDialog>
   );

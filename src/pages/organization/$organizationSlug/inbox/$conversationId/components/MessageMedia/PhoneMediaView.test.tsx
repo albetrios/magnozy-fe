@@ -61,7 +61,9 @@ describe('the larger view on a phone', () => {
       const { tile } = await renderPhoto({ type, url, shape });
       expect(tile).toHaveAttribute('aria-haspopup', 'dialog');
       fireEvent.click(tile);
-      const sheet = await screen.findByRole('dialog', { name: 'Photo or video' });
+      const sheet = await screen.findByRole('dialog', {
+        name: shape === 'post' ? 'Shared a post' : 'Photo or video',
+      });
       expect(sheet).toHaveClass('z-overlay');
       expect(document.querySelector('[data-slot="drawer-overlay"]')).toHaveClass(
         'z-overlay',
@@ -121,6 +123,20 @@ describe('the larger view on a phone', () => {
     fireEvent.error(video!);
     await waitFor(() => expect(view()).not.toBeInTheDocument());
     expect(history.location.state.__TSR_index).toBe(entry);
+  });
+
+  it('keeps a shared post open on its caption when the picture will not load', async () => {
+    const { tile } = await renderPhoto({
+      type: 'ig_reel',
+      url: CLIP,
+      shape: 'post',
+      caption: 'Festive sale',
+    });
+    fireEvent.click(tile);
+    const sheet = await screen.findByRole('dialog');
+    fireEvent.error(sheet.querySelector('video')!);
+    await waitFor(() => expect(sheet.querySelector('video')).toBeNull());
+    expect(within(sheet).getByText('Festive sale')).toBeInTheDocument();
   });
 
   it('leaves nothing in history when its message goes while it is open', async () => {

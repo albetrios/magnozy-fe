@@ -3,7 +3,7 @@ import { join, relative } from 'node:path';
 
 import { describe, expect, it } from 'vitest';
 
-import { cn, LAYERS } from './utils.ts';
+import { cn } from './utils.ts';
 
 /**
  * One layer order (`--z-index-*` in `src/index.css`, docs/reference/design.md › Layer order).
@@ -12,6 +12,22 @@ import { cn, LAYERS } from './utils.ts';
  */
 const SRC = join(import.meta.dirname, '..');
 const css = readFileSync(join(SRC, 'index.css'), 'utf8');
+
+/** The order the app stands on, bottom to top. */
+const LAYERS = [
+  'bar',
+  'shell',
+  'page',
+  'thread',
+  'overlay',
+  'alert',
+  'cover',
+  'confetti',
+  'tray',
+  'coach-target',
+  'tip',
+  'toast',
+] as const;
 
 /** The highest plain step a component may order its own parts with (`z-1` … `z-20`). */
 const HIGHEST_LOCAL_STEP = 20;
@@ -50,10 +66,10 @@ function rawLayers(source: string): string[] {
 }
 
 describe('the layer order', () => {
-  it('is declared bottom to top, each layer above the one before', () => {
-    expect([...layers.keys()]).toEqual([...LAYERS]);
-    const order = [...layers.values()];
-    expect(order).toEqual([...new Set(order)].sort((a, b) => a - b));
+  it('is declared bottom to top, each layer on a number of its own', () => {
+    const bottomToTop = [...layers].sort(([, one], [, other]) => one - other);
+    expect(bottomToTop.map(([name]) => name)).toEqual([...LAYERS]);
+    expect(new Set(layers.values()).size).toBe(LAYERS.length);
   });
 
   it('puts whatever opens from the phone chat above it, and the chat above the page', () => {
@@ -77,7 +93,7 @@ describe('the layer order', () => {
     ['z-(--mine)', ['z-(--mine)']],
     ['z-index: 40;', ['z-index: 40']],
     ['style={{ zIndex: 70 }}', ['zIndex: 70']],
-    ['z-overlay z-20 -z-1 z-index: var(--z-index-shell); z-index: -1', []],
+    ['z-overlay z-20 -z-1 @apply z-shell; z-index: -1', []],
   ])('reads %j as %j', (source, raw) => {
     expect(rawLayers(source)).toEqual(raw);
   });
@@ -102,7 +118,10 @@ describe('the layer order', () => {
   it('merges like any z-index: the last one wins', () => {
     expect(cn('fixed z-50', 'z-overlay')).toBe('fixed z-overlay');
     expect(cn('z-overlay', 'z-50')).toBe('z-50');
-    expect(cn('z-overlay', 'z-coach-tip')).toBe('z-coach-tip');
+    for (const layer of LAYERS) {
+      expect(cn('z-10', `z-${layer}`)).toBe(`z-${layer}`);
+      expect(cn(`z-${layer}`, 'z-10')).toBe('z-10');
+    }
     expect(cn('z-page', 'max-md:z-overlay')).toBe('z-page max-md:z-overlay');
   });
 });

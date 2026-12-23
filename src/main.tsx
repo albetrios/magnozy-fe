@@ -44,7 +44,6 @@ import {
   startConsentFollow,
   useConsentStore,
 } from '@/shared/store/useConsentStore/index.ts';
-import { startOrganizationAccessFollow } from '@/shared/tenancy/organization-access.ts';
 import { resolveOrganizationFromSubdomain } from '@/shared/tenancy/tenancy-service.ts';
 
 import App from './App.tsx';
@@ -197,8 +196,11 @@ import('@/shared/store/useThemeStore/account-theme.ts')
 
 // A role downgraded or a membership ended elsewhere: on magnozy-be's first 403 that questions the
 // caller's access to the organization, read the access again and, when it changed, drop that organization's
-// cache and run the guards again — never the old role's records from cache.
-startOrganizationAccessFollow({ revalidate: () => router.invalidate() });
+// cache and run the guards again — never the old role's records from cache. Off the entry chunk:
+// this load has just read the access, so starting a moment later misses nothing.
+import('@/shared/tenancy/organization-access.ts')
+  .then((m) => m.startOrganizationAccessFollow({ revalidate: () => router.invalidate() }))
+  .catch(() => undefined);
 
 // Recover from a lazy chunk that a newer deploy has already renamed away: one
 // reload onto the current build per buildId, never over a field being typed in.

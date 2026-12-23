@@ -48,6 +48,7 @@ vi.mock('@/shared/hooks/useApiKeys/index.ts', () => ({
   // to exist so the section renders.
   useCreateApiKey: () => ({ mutate: createApiKeyMutate, isPending: false }),
   useRotateApiKey: () => ({ mutateAsync: vi.fn() }),
+  useTurnOnApiKey: () => ({ mutateAsync: vi.fn() }),
 }));
 // The page head names the workspace from me/context; this suite is about the panel.
 vi.mock('@/shared/hooks/useMeContext/index.ts', () => ({

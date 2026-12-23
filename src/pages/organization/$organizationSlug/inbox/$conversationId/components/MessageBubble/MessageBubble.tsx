@@ -273,7 +273,7 @@ function DrawnFiles({
 /**
  * What the message carries, drawn as Instagram draws it in a DM: her photo or video, the story
  * she answered or mentioned you in (a tall frame), the post or reel she shared (a card with its
- * caption) — each with a hover preview, videos playing — else a voice or file tile in the
+ * caption) — each with a larger preview (`MessageMedia`), videos playing — else a voice or file tile in the
  * bubble's paint. Several files draw every one of them (`AttachmentGroup`, lane 12 #5). A shared
  * post keeps its one card; a story keeps its frame (`storyFrameOf` — magnozy-be stores the story
  * she answered first) and draws the files she sent with her reply under it; a story reply with no
@@ -294,16 +294,6 @@ function Attachment({ message, paint }: { message: Message; paint: string }) {
           shape="post"
           caption={first.caption}
         />
-        {first.caption ? (
-          <span className="px-3 py-2">
-            <span
-              dir="auto"
-              className="line-clamp-2 text-[0.8125rem] leading-snug wrap-anywhere"
-            >
-              {first.caption}
-            </span>
-          </span>
-        ) : null}
       </span>
     );
   }
@@ -452,7 +442,7 @@ function QuotedReply({
  * A failed reply's status: "Maybe sent" (Meta never confirmed it, so its Retry asks first — #2),
  * or "Not sent · <why>" from its `failure_reason` (#7); Retry only where sending it again can
  * help — not for the person or a message Instagram refuses, and only while her reply window is
- * open (magnozy-be's retry checks it).
+ * open (magnozy-be's retry checks it), and never without write access (Round 3 bug 13).
  */
 function FailedStatus({
   message,
@@ -464,7 +454,8 @@ function FailedStatus({
   message: Message;
   handle: string;
   isWindowOpen: boolean;
-  onRetry: (message: Message) => void;
+  /** Absent without write access (Round 3 bug 13). */
+  onRetry?: (message: Message) => void;
   retrying: boolean;
 }) {
   const { t } = useTranslation(INBOX_NS);
@@ -496,7 +487,7 @@ function FailedStatus({
           ) : null}
         </span>
       )}
-      {canRetry ? (
+      {canRetry && onRetry ? (
         <Button
           type="button"
           variant="danger"
@@ -527,7 +518,7 @@ function Status({
   isWindowOpen: boolean;
   isLastSeen: boolean;
   isNewest: boolean;
-  onRetry: (message: Message) => void;
+  onRetry?: (message: Message) => void;
   retrying: boolean;
 }) {
   const { t } = useTranslation(INBOX_NS);
@@ -843,7 +834,8 @@ export function MessageBubble({
   isWindowOpen: boolean;
   /** The newest seen team reply carries "Seen". */
   isLastSeen: boolean;
-  onRetry: (message: Message) => void;
+  /** Send a failed reply again; absent without write access (Round 3 bug 13). */
+  onRetry?: (message: Message) => void;
   retrying: boolean;
   /** The team hearted this message (this session). */
   loved?: boolean;

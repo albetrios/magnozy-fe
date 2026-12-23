@@ -217,6 +217,7 @@ export const ERRORS_KEYS = {
         createSuccess: 'frontend.hooks.apiKeys.createSuccess',
         renameSuccess: 'frontend.hooks.apiKeys.renameSuccess',
         revokeSuccess: 'frontend.hooks.apiKeys.revokeSuccess',
+        turnOnSuccess: 'frontend.hooks.apiKeys.turnOnSuccess',
       },
       sessions: {
         signOutFailed: 'frontend.hooks.sessions.signOutFailed',

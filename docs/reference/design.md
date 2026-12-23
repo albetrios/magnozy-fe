@@ -179,15 +179,14 @@ on its surface, in both modes.
   | `z-thread` (55)                          | A phone's open chat                                                                                                    |
   | `z-overlay` (58)                         | Whatever opens from any of those: dialogs, sheets, popovers, menus, selects, hover cards, tooltips                     |
   | `z-alert` (60)                           | A critical update, the route progress bar, the × of an overlay still loading                                           |
-  | `z-takeover` (70), `z-celebration` (80)  | Switching workspace; confetti                                                                                          |
-  | `z-tray` (95), `z-coach-target` / `-tip` | The upload tray; the coach marks                                                                                       |
+  | `z-cover` (70), `z-confetti` (80)        | Switching workspace; confetti                                                                                          |
+  | `z-tray` (95), `z-coach-target`, `z-tip` | The upload tray; the coach marks                                                                                       |
   | `z-toast`                                | Toasts (Sonner's own number)                                                                                           |
 
   Never write a number: a phone's chat once had one of its own above every popover, and what
   opened from it opened behind it. `src/lib/layer-order.test.ts` refuses a raw layer anywhere in
   `src/`, the vendored `components/ui/` included — after a shadcn refresh, `z-50` becomes
-  `z-overlay` again — and a new name also goes into `LAYERS` (`src/lib/utils.ts`), so `cn()` can
-  merge it. Inside one component `z-1` … `z-20` still order its own parts. Two surfaces on one
+  `z-overlay` again — and holds the order; `cn()` merges any layer's name. Inside one component `z-1` … `z-20` still order its own parts. Two surfaces on one
   layer stack in DOM order: a menu opened from a dialog lands on the dialog. The boot splash
   (`index.html`) is outside the scale: it is gone before any of this shows.
 

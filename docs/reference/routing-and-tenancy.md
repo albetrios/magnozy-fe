@@ -194,8 +194,10 @@ Implemented chain for `/organization/acme/…` (shell guards on `$organizationSl
    standardized error mapping turns API 404/403 into the NotFound/Unauthorized islands.
    One fetch, no guard-then-fetch waterfall. A 403 that questions the access itself
    (`missing_permission`, `not_a_member`) also makes the tab re-read me/context and the membership
-   list; when the access changed, that organization's cache is dropped and the guards run again
-   (`shared/tenancy/organization-access.ts`).
+   list. So does time: me/context is read each minute while the tab is visible and when it is shown
+   again, and any fresh answer counts (Round 3 bug 35). When the permissions changed, the store follows
+   and the guards run again; that organization's cache is dropped when a permission was lost, and read
+   again behind what is shown when some were only gained (`shared/tenancy/organization-access.ts`).
 
 Frontend guards are UX only; the backend/RLS enforces authority.
 

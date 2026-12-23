@@ -40,6 +40,7 @@ import {
   useCreateApiKey,
   useRevokeApiKey,
   useRotateApiKey,
+  useTurnOnApiKey,
 } from '@/shared/hooks/useApiKeys/index.ts';
 import { useAssignablePermissions } from '@/shared/hooks/useAssignablePermissions/index.ts';
 import { useCan } from '@/shared/hooks/useCan/index.ts';
@@ -69,13 +70,17 @@ const API_KEY_EXPIRED_REASON = 'api_key_expired';
  */
 const API_KEY_CREATOR_OUTRANKS_CALLER_REASON = 'api_key_creator_outranks_caller';
 
+/** magnozy-be's refusal to rotate an API key that is turned off (409, Round 3 bug 34). */
+const API_KEY_REVOKED_REASON = 'api_key_revoked';
+
 /**
- * The refusals that mean the row was read before it changed — the key expired (C3) or its creator
- * outranks the caller (C2) — with the line each says; the list is then read again so the row says
+ * The refusals that mean the row was read before it changed — the key expired (C3) or was turned
+ * off (Round 3 bug 34), or its creator outranks the caller (C2) — with the line each says; the list is then read again so the row says
  * so too. The panel says them itself: they are this panel's words, kept off the first paint.
  */
 const STALE_ROW_LINES: ReadonlyMap<string | undefined, string> = new Map([
   [API_KEY_EXPIRED_REASON, K.expiredRefused],
+  [API_KEY_REVOKED_REASON, K.turnedOffRefused],
   [API_KEY_CREATOR_OUTRANKS_CALLER_REASON, K.creatorOutranks],
 ]);
 
@@ -87,7 +92,8 @@ interface ShownSecret {
 /**
  * Settings › API keys (L48; H:7776–7790): "Create an API key" (name, expiry chips,
  * Create key → re-auth → the secret) and the "API keys" list, oldest first, each with
- * Rotate (confirm → re-auth → the new secret) and Revoke (confirm). The secret dialog
+ * Rotate (confirm → re-auth → the new secret) and Revoke (confirm). A turned-off key says so and
+ * offers Turn on in place of Rotate (Round 3 bug 34). The secret dialog
  * shows the key once and cannot be dismissed by overlay or Esc (D64) — "Copy and close".
  * A key carries every permission its creator may delegate (magnozy-be wants ≥1 scope).
  */
@@ -203,18 +209,23 @@ function CreateKeySection({ onCreated }: { onCreated: (key: ApiKeyWithSecret) =>
 
 /**
  * A key row's actions: Rotate and Revoke — an expired key only Revoke, since magnozy-be refuses
- * to rotate it (C3, Round 2 #22); a key whose creator outranks the caller neither, with who can
+ * to rotate it (C3, Round 2 #22); a turned-off key Turn on in place of Rotate, which magnozy-be
+ * refuses too (Round 3 bug 34); a key whose creator outranks the caller neither, with who can
  * change it instead (`canManage: false`, C2, Round 2 #29).
  */
 function KeyRowActions({
   apiKey,
   expired,
   disabled,
+  isTurningOn,
+  onTurnOn,
   onPick,
 }: {
   apiKey: ApiKey;
   expired: boolean;
   disabled: boolean;
+  isTurningOn: boolean;
+  onTurnOn: () => void;
   onPick: (kind: 'rotate' | 'revoke') => void;
 }) {
   const { t } = useTranslation(SETTINGS_NS);
@@ -228,20 +239,32 @@ function KeyRowActions({
       </span>
     );
   }
+  const main = apiKey.isTurnedOff ? (
+    <Button
+      variant="outline"
+      className={ACTION_CLASS}
+      aria-label={t(K.turnOnAria, { name: apiKey.name })}
+      onClick={onTurnOn}
+      isLoading={isTurningOn}
+      data-testid={`apikey-turn-on-${apiKey.id}`}
+    >
+      {t(K.turnOn)}
+    </Button>
+  ) : (
+    <Button
+      variant="outline"
+      className={ACTION_CLASS}
+      aria-label={t(K.rotateAria, { name: apiKey.name })}
+      onClick={() => onPick('rotate')}
+      disabled={disabled}
+      data-testid={`apikey-rotate-${apiKey.id}`}
+    >
+      {t(K.rotate)}
+    </Button>
+  );
   return (
     <>
-      {expired ? null : (
-        <Button
-          variant="outline"
-          className={ACTION_CLASS}
-          aria-label={t(K.rotateAria, { name: apiKey.name })}
-          onClick={() => onPick('rotate')}
-          disabled={disabled}
-          data-testid={`apikey-rotate-${apiKey.id}`}
-        >
-          {t(K.rotate)}
-        </Button>
-      )}
+      {expired ? null : main}
       <Button
         variant="outline"
         className={DANGER_ACTION_CLASS}
@@ -255,13 +278,18 @@ function KeyRowActions({
   );
 }
 
-/** The notes under the key list: what a key can do (or who may change keys), and why an expired key has no Rotate. */
+/**
+ * The notes under the key list: what a key can do (or who may change keys), why an expired key
+ * has no Rotate, and that a turned-off key does not work.
+ */
 function KeysListNotes({
   canManage,
   anyExpired,
+  anyToTurnOn,
 }: {
   canManage: boolean;
   anyExpired: boolean;
+  anyToTurnOn: boolean;
 }) {
   const { t } = useTranslation(SETTINGS_NS);
   return (
@@ -269,6 +297,11 @@ function KeysListNotes({
       <SettingsNote>{canManage ? t(K.roleNote) : t(K.readOnly)}</SettingsNote>
       {canManage && anyExpired ? (
         <SettingsNote data-testid="apikeys-expired-note">{t(K.expiredNote)}</SettingsNote>
+      ) : null}
+      {canManage && anyToTurnOn ? (
+        <SettingsNote data-testid="apikeys-turned-off-note">
+          {t(K.turnedOffNote)}
+        </SettingsNote>
       ) : null}
     </>
   );
@@ -286,6 +319,7 @@ function KeysListSection({
   const keys = useApiKeys();
   const rotate = useRotateApiKey();
   const revoke = useRevokeApiKey();
+  const turnOn = useTurnOnApiKey();
   const { guard, isSteppingUp, stepUpDialog } = useStepUpGuard();
   const [dialog, setDialog] = useState<{ kind: 'rotate' | 'revoke'; key: ApiKey } | null>(
     null,
@@ -301,6 +335,23 @@ function KeysListSection({
       : t(K.expiresOn, { date });
   };
 
+  /**
+   * The row was read before the key expired (C3), was turned off (bug 34) or moved out of reach
+   * (C2): says that line and reads the list again. `false` for any other failure.
+   */
+  const saidStale = (error: unknown): boolean => {
+    const staleLine = STALE_ROW_LINES.get(apiErrorReasonOf(error));
+    if (!staleLine) return false;
+    notify.error(t(staleLine));
+    Promise.resolve(keys.refetch()).catch(() => undefined);
+    return true;
+  };
+
+  const runTurnOn = (id: string) =>
+    turnOn.mutateAsync(id).catch((error: unknown) => {
+      if (!saidStale(error)) reportError(error);
+    });
+
   const runRotate = async () => {
     if (dialog?.kind !== 'rotate') return;
     const { id } = dialog.key;
@@ -312,16 +363,8 @@ function KeysListSection({
       },
       {
         onError: (error) => {
-          // Expired (C3) or out of reach (C2) since the list was read: its line, then the list
-          // again.
-          const staleLine = STALE_ROW_LINES.get(apiErrorReasonOf(error));
-          if (!staleLine) {
-            reportError(error);
-            return;
-          }
-          notify.error(t(staleLine));
-          setDialog(null);
-          Promise.resolve(keys.refetch()).catch(() => undefined);
+          if (saidStale(error)) setDialog(null);
+          else reportError(error);
         },
         stepUpAction: t(SETTINGS_KEYS.security.stepUp.actions.rotateKey),
       },
@@ -336,13 +379,10 @@ function KeysListSection({
     } catch (error) {
       // The revoke says its own failures (`useRevokeApiKey` toasts none). Out of reach since the
       // list was read (C2): its line, then the list again; anything else keeps the confirm open.
-      const staleLine = STALE_ROW_LINES.get(apiErrorReasonOf(error));
-      if (!staleLine) {
+      if (!saidStale(error)) {
         notifyError(error);
         throw error;
       }
-      notify.error(t(staleLine));
-      Promise.resolve(keys.refetch()).catch(() => undefined);
     }
     setDialog(null);
   };
@@ -379,12 +419,25 @@ function KeysListSection({
                   })}
                 </span>
               }
+              tags={
+                key.isTurnedOff ? (
+                  <span
+                    data-slot="pill"
+                    data-testid={`apikey-turned-off-${key.id}`}
+                    className="bg-muted text-muted-foreground rounded-full px-2 text-[0.6875rem] leading-4.5 font-bold"
+                  >
+                    {t(K.turnedOff)}
+                  </span>
+                ) : null
+              }
               actions={
                 canManage ? (
                   <KeyRowActions
                     apiKey={key}
                     expired={isApiKeyExpired(key, now)}
                     disabled={isSteppingUp}
+                    isTurningOn={turnOn.isPending && turnOn.variables === key.id}
+                    onTurnOn={() => void runTurnOn(key.id)}
                     onPick={(kind) => setDialog({ kind, key })}
                   />
                 ) : null
@@ -402,6 +455,7 @@ function KeysListSection({
       <KeysListNotes
         canManage={canManage}
         anyExpired={rows.some((key) => isApiKeyExpired(key, now))}
+        anyToTurnOn={rows.some((key) => key.isTurnedOff && !isApiKeyExpired(key, now))}
       />
       <SettingsConfirm
         open={dialog?.kind === 'rotate'}

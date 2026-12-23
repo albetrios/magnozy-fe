@@ -26,6 +26,14 @@ vi.mock('./my-organization-summaries.ts', async (importOriginal) => ({
   fetchMyOrganizationSummaries: fetchOrganizationsMock,
 }));
 
+const { switchInFlight } = vi.hoisted(() => ({
+  switchInFlight: { to: null as string | null },
+}));
+vi.mock('./switch.ts', () => ({ switchInFlightTo: () => switchInFlight.to }));
+const setSwitchInFlight = (to: string | null) => {
+  switchInFlight.to = to;
+};
+
 import {
   resetOrganizationAccessFollowForTests,
   startOrganizationAccessFollow,
@@ -167,6 +175,112 @@ describe('startOrganizationAccessFollow', () => {
     expect(revalidate).not.toHaveBeenCalled();
     expect(queryClient.getQueryData(CONTACTS)).toEqual(['a contact of the organization']);
     expect(fetchMeContextMock).toHaveBeenCalledOnce();
+  });
+
+  /*
+   * Round 3 bug 35: a promotion brings no 403, so the new menu waited for a reload.
+   */
+  describe('a role changed elsewhere, without a 403', () => {
+    const PROMOTED = ['contact:read', 'contact:update', 'api-key:manage'];
+    const permissions = () => [...useOrganizationStore.getState().permissions].sort();
+
+    afterEach(() => {
+      vi.useRealTimers();
+      vi.restoreAllMocks();
+      setSwitchInFlight(null);
+    });
+
+    it('follows permissions gained: the store, the guards, and what is shown stays while read again', async () => {
+      queryClient.setQueryData(meContextQueryKey, contextWith(PROMOTED));
+      await vi.waitFor(() => expect(revalidate).toHaveBeenCalledOnce());
+      expect(permissions()).toEqual([...PROMOTED].sort());
+      expect(queryClient.getQueryData(CONTACTS)).toEqual([
+        'a contact of the organization',
+      ]);
+      expect(queryClient.getQueryState(CONTACTS)?.isInvalidated).toBe(true);
+      expect(queryClient.getQueryState(OTHER_CONTACTS)?.isInvalidated).toBe(false);
+    });
+
+    it('follows a permission lost: what was read under it goes at once', async () => {
+      const demoted = ['contact:read', 'api-key:manage'];
+      queryClient.setQueryData(meContextQueryKey, contextWith(demoted));
+      await vi.waitFor(() => expect(revalidate).toHaveBeenCalledOnce());
+      expect(permissions()).toEqual([...demoted].sort());
+      expect(queryClient.getQueryData(CONTACTS)).toBeUndefined();
+      expect(queryClient.getQueryData(OTHER_CONTACTS)).toBeDefined();
+    });
+
+    it('changes nothing for equal permissions in another order', async () => {
+      queryClient.setQueryData(
+        meContextQueryKey,
+        contextWith(['contact:update', 'contact:read']),
+      );
+      await new Promise((resolve) => setTimeout(resolve, 20));
+      expect(revalidate).not.toHaveBeenCalled();
+      expect(queryClient.getQueryData(CONTACTS)).toBeDefined();
+    });
+
+    it('leaves another organization’s answer, and one during a switch, alone', async () => {
+      queryClient.setQueryData(meContextQueryKey, {
+        ...contextWith(PROMOTED),
+        activeOrganization: summary(OTHER_ORGANIZATION, 'other'),
+      });
+      await new Promise((resolve) => setTimeout(resolve, 20));
+      setSwitchInFlight(OTHER_ORGANIZATION);
+      queryClient.setQueryData(meContextQueryKey, contextWith(PROMOTED));
+      await new Promise((resolve) => setTimeout(resolve, 20));
+      expect(revalidate).not.toHaveBeenCalled();
+      expect(permissions()).toEqual(['contact:read', 'contact:update']);
+    });
+
+    it('reads me/context each minute while visible, and not while hidden', async () => {
+      stop();
+      vi.useFakeTimers();
+      stop = startOrganizationAccessFollow({ revalidate });
+      fetchMeContextMock.mockResolvedValue(contextWith(PROMOTED));
+      const visibility = vi.spyOn(document, 'visibilityState', 'get');
+      visibility.mockReturnValue('hidden');
+      await vi.advanceTimersByTimeAsync(60_000);
+      expect(fetchMeContextMock).not.toHaveBeenCalled();
+      visibility.mockReturnValue('visible');
+      await vi.advanceTimersByTimeAsync(60_000);
+      expect(fetchMeContextMock).toHaveBeenCalledOnce();
+      expect(permissions()).toEqual([...PROMOTED].sort());
+      expect(revalidate).toHaveBeenCalledOnce();
+    });
+
+    it('reads it when the tab is shown again, unless it was read a moment ago', async () => {
+      fetchMeContextMock.mockResolvedValue(contextWith(PROMOTED));
+      document.dispatchEvent(new Event('visibilitychange'));
+      expect(fetchMeContextMock).not.toHaveBeenCalled();
+      queryClient.setQueryData(
+        meContextQueryKey,
+        contextWith(['contact:read', 'contact:update']),
+        { updatedAt: Date.now() - 11_000 },
+      );
+      document.dispatchEvent(new Event('visibilitychange'));
+      await vi.waitFor(() => expect(revalidate).toHaveBeenCalledOnce());
+      expect(permissions()).toEqual([...PROMOTED].sort());
+    });
+  });
+
+  it('drops a recheck a workspace switch overtook: the answer is about the workspace left', async () => {
+    fetchOrganizationsMock.mockResolvedValue(BOTH_ORGANIZATIONS);
+    const read = Promise.withResolvers<MeContext>();
+    fetchMeContextMock.mockReturnValue(read.promise);
+    refusedRead('missing_permission');
+    await vi.waitFor(() => expect(fetchMeContextMock).toHaveBeenCalledOnce());
+    const moved = {
+      ...contextWith(['contact:read']),
+      activeOrganization: summary(OTHER_ORGANIZATION, 'other'),
+    };
+    queryClient.setQueryData(meContextQueryKey, moved);
+    deriveOrgContext(moved);
+    read.resolve(contextWith([]));
+    await new Promise((resolve) => setTimeout(resolve, 20));
+    expect(queryClient.getQueryData(meContextQueryKey)).toEqual(moved);
+    expect(useOrganizationStore.getState().organizationId).toBe(OTHER_ORGANIZATION);
+    expect(revalidate).not.toHaveBeenCalled();
   });
 
   it('ignores a 403 that is not about the access (an MFA policy, a read-only plan)', async () => {

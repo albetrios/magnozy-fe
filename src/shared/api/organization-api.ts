@@ -686,6 +686,8 @@ const apiKeyWire = z.object({
   created_at: isoDateString,
   last_used_at: isoDateString.nullable().optional(),
   expires_at: isoDateString.nullable().optional(),
+  /** `REVOKED` = turned off, still listed (Round 3 bug 34); a server without it → on. */
+  status: z.string().optional(),
   /** Whether the caller may change the key (contract C2); a server without it → `true`. */
   can_manage: z.boolean().optional(),
 });
@@ -699,6 +701,7 @@ function toApiKey(w: ApiKeyWire): ApiKey {
     createdAt: w.created_at,
     lastUsedAt: w.last_used_at ?? undefined,
     expiresAt: w.expires_at ?? undefined,
+    isTurnedOff: w.status === 'REVOKED',
     canManage: w.can_manage ?? true,
   };
 }
@@ -746,6 +749,15 @@ export async function renameApiKey(input: { id: string; name: string }): Promise
   return toApiKey(apiKeyWire.parse(res.data));
 }
 
+/** Turns a turned-off API key on again, with its old secret (`PATCH { status: 'ACTIVE' }`). */
+export async function turnOnApiKey(keyId: string): Promise<ApiKey> {
+  const res = await apiClient.patch<unknown>(
+    `${ORG_API}/api-keys/${encodeURIComponent(keyId)}`,
+    { status: 'ACTIVE' },
+  );
+  return toApiKey(apiKeyWire.parse(res.data));
+}
+
 /** Revokes an organization API key so it can no longer authenticate. */
 export async function revokeApiKey(keyId: string): Promise<{ id: string }> {
   await apiClient.delete<unknown>(`${ORG_API}/api-keys/${keyId}`);
@@ -755,7 +767,8 @@ export async function revokeApiKey(keyId: string): Promise<{ id: string }> {
 /**
  * Rotate an API key (`POST …/api-keys/:id/rotate`, `api-key:manage` + a strong recent
  * step-up): a new secret, shown once; the old one stops at once; name, scopes and expiry stay.
- * An expired key is refused (409 `api_key_expired`, Round 2 #22).
+ * An expired key is refused (409 `api_key_expired`, Round 2 #22), and so is a turned-off one
+ * (409 `api_key_revoked`, Round 3 bug 34).
  */
 export async function rotateApiKey(keyId: string): Promise<ApiKeyWithSecret> {
   const res = await apiClient.post<unknown>(

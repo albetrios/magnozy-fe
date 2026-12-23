@@ -149,7 +149,8 @@
         "revokeFailed": "API キーを取り消せませんでした",
         "createSuccess": "API キーを作成しました",
         "renameSuccess": "API キーの名前を変更しました",
-        "revokeSuccess": "API キーを取り消しました"
+        "revokeSuccess": "API キーを取り消しました",
+        "turnOnSuccess": "API キーをオンにしました"
       },
       "sessions": {
         "signOutFailed": "そのセッションからサインアウトできませんでした",

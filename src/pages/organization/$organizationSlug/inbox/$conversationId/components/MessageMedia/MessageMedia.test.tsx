@@ -1,7 +1,7 @@
-import { fireEvent, screen, waitFor } from '@testing-library/react';
+import { act, fireEvent, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { useRef } from 'react';
-import { describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import type * as MediaQuery from '@/shared/hooks/useMediaQuery/index.ts';
 import { renderWithProviders } from '@/tests/utils/renderWithProviders.tsx';
@@ -104,9 +104,9 @@ describe('MessageMedia', () => {
     );
   });
 
-  it('plays a video on a tap and pauses it on the next', async () => {
+  it('plays a story video on a tap and pauses it on the next', async () => {
     renderWithProviders(
-      <MessageMedia type="ig_reel" url="https://cdn.example/reel.mp4" shape="post" />,
+      <MessageMedia type="video" url="https://cdn.example/story.mp4" shape="story" />,
     );
     const thumb = await screen.findByRole('button', { name: 'Photo or video' });
     expect(thumb).toHaveAttribute('aria-pressed', 'false');
@@ -276,5 +276,112 @@ describe('MessageMedia', () => {
       fireEvent.click(await screen.findByRole('button', { name: 'Photo or video' }));
       expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
     });
+  });
+});
+
+describe('MessageMedia under a pointer', () => {
+  beforeEach(() => {
+    canHover.value = true;
+  });
+  afterEach(() => {
+    canHover.value = false;
+  });
+
+  it('shows the whole caption beside the chat on hover, and opens no sheet on a click', async () => {
+    const user = userEvent.setup();
+    const caption = 'Festive sale: flat 30% off on all kurtis till Sunday.';
+    renderWithProviders(
+      <MessageMedia
+        type="share"
+        url="https://cdn.example/a.jpg"
+        shape="post"
+        caption={caption}
+      />,
+    );
+    const thumb = await screen.findByRole('button', { name: 'Photo or video' });
+    await user.hover(thumb);
+    await waitFor(() => expect(screen.getAllByText(caption)).toHaveLength(2));
+    await user.click(thumb);
+    expect(screen.queryByTestId('inbox-media-preview')).not.toBeInTheDocument();
+  });
+});
+
+describe('MessageMedia on a touch screen (Round 3 bug 14)', () => {
+  const caption =
+    'Festive sale: flat 30% off on all kurtis till Sunday. Sizes S to XXL, free shipping.';
+
+  beforeEach(() => {
+    canHover.value = false;
+  });
+  it('opens the shared post with its whole caption on a tap, and closes on Escape', async () => {
+    renderWithProviders(
+      <MessageMedia
+        type="share"
+        url="https://cdn.example/a.jpg"
+        shape="post"
+        caption={caption}
+      />,
+    );
+    fireEvent.click(await screen.findByRole('button', { name: 'Photo or video' }));
+    const preview = await screen.findByTestId('inbox-media-preview');
+    expect(preview).toHaveClass('z-overlay');
+    const whole = within(preview).getByText(caption);
+    expect(whole.className).not.toContain('line-clamp');
+    expect(preview.querySelector('img')).toHaveAttribute(
+      'src',
+      'https://cdn.example/a.jpg',
+    );
+    fireEvent.keyDown(preview, { key: 'Escape' });
+    await waitFor(() =>
+      expect(screen.queryByTestId('inbox-media-preview')).not.toBeInTheDocument(),
+    );
+  });
+
+  it('closes on Back, which stays in the chat, and hands focus back to the caption', async () => {
+    const { router } = renderWithProviders(
+      <MessageMedia type="share" url={null} shape="post" caption={caption} />,
+    );
+    const lines = await screen.findByTestId('inbox-shared-post-caption');
+    const { href, state } = router.history.location;
+    fireEvent.click(lines);
+    await screen.findByTestId('inbox-media-preview');
+    act(() => router.history.back());
+    await waitFor(() =>
+      expect(screen.queryByTestId('inbox-media-preview')).not.toBeInTheDocument(),
+    );
+    expect(router.history.location.href).toBe(href);
+    expect(router.history.location.state.__TSR_index).toBe(state.__TSR_index);
+    await waitFor(() => expect(lines).toHaveFocus());
+  });
+
+  it('closes on a tap on ×', async () => {
+    renderWithProviders(
+      <MessageMedia type="share" url={null} shape="post" caption={caption} />,
+    );
+    fireEvent.click(await screen.findByTestId('inbox-shared-post-caption'));
+    const preview = await screen.findByTestId('inbox-media-preview');
+    fireEvent.click(within(preview).getByRole('button', { name: 'Close' }));
+    await waitFor(() =>
+      expect(screen.queryByTestId('inbox-media-preview')).not.toBeInTheDocument(),
+    );
+  });
+
+  it('opens from the caption too, also when Meta no longer serves the picture', async () => {
+    renderWithProviders(
+      <MessageMedia type="share" url={null} shape="post" caption={caption} />,
+    );
+    fireEvent.click(await screen.findByTestId('inbox-shared-post-caption'));
+    expect(
+      within(await screen.findByTestId('inbox-media-preview')).getByText(caption),
+    ).toBeInTheDocument();
+  });
+
+  it('plays a reel in the preview, with controls', async () => {
+    renderWithProviders(
+      <MessageMedia type="ig_reel" url="https://cdn.example/reel.mp4" shape="post" />,
+    );
+    fireEvent.click(await screen.findByRole('button', { name: 'Photo or video' }));
+    const preview = await screen.findByTestId('inbox-media-preview');
+    expect(preview.querySelector('video')).toHaveAttribute('controls');
   });
 });

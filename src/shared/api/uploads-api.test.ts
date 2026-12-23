@@ -309,6 +309,21 @@ describe('uploadFile', () => {
     expect(storageWrites).toHaveLength(0);
   });
 
+  it('stops when the switch lands during the confirm: the next request would carry its token', async () => {
+    setAccessToken(tokenFor('org_tenantaaaaaaaaaaaaaaaa'));
+    postMock.mockResolvedValueOnce({ data: PRESIGN }).mockImplementationOnce(async () => {
+      setAccessToken(tokenFor('org_tenantbbbbbbbbbbbbbbbb'));
+      return { data: { id: PRESIGN.id, status: 'UPLOADED' } };
+    });
+    await expect(
+      uploadFile({
+        file: logoFile(),
+        purpose: 'message-media',
+        organizationId: 'org_tenantaaaaaaaaaaaaaaaa',
+      }),
+    ).rejects.toMatchObject({ code: FRONTEND_ERROR_CODES.WORKSPACE_SWITCHED });
+  });
+
   it('never confirms under another organization than the one it started under', async () => {
     setAccessToken(tokenFor('org_tenantaaaaaaaaaaaaaaaa'));
     postMock.mockResolvedValueOnce({ data: PRESIGN });

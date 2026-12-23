@@ -59,10 +59,7 @@ describe('upload tray stacking under a modal', () => {
   // The footer is reachable only if the tray ends up under the modal's own layer: the scrim
   // and the panel (sheet, drawer, dialog) are `z-overlay`, the tray's resting place `z-tray`.
   it('stacks below the modal layer, which stacks below the tray at rest', () => {
-    const restacked = zIndexOf(
-      trayUnderModalRule().body,
-      /z-index:\s*var\(--z-index-([a-z-]+)\)/,
-    );
+    const restacked = zIndexOf(trayUnderModalRule().body, /@apply z-([a-z-]+);/);
     const modalLayer = zIndexOf(sheet, /bg-overlay\/50 z-([a-z-]+) fixed inset-0/);
     const atRest = zIndexOf(tray, / z-([a-z-]+) pointer-events-auto fixed end-5/);
     expect(atRest).toBeGreaterThan(modalLayer);

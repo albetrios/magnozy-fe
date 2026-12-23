@@ -62,29 +62,12 @@ export const ANIMATIONS = [
   'toast-drop',
 ] as const;
 
-/**
- * The layer order's names (`--z-index-*` in `src/index.css`), bottom to top. Unregistered,
- * `z-overlay` and a caller's `z-20` would both stay on the element and race on stylesheet order.
- */
-export const LAYERS = [
-  'bar',
-  'shell',
-  'page',
-  'thread',
-  'overlay',
-  'alert',
-  'takeover',
-  'celebration',
-  'tray',
-  'coach-target',
-  'coach-tip',
-  'toast',
-] as const;
-
 const twMerge = extendTailwindMerge({
   extend: {
     theme: { text: [...TEXT_STEPS], animate: [...ANIMATIONS] },
-    classGroups: { z: [{ z: [...LAYERS] }] },
+    // The layer order's names (`z-overlay`; `--z-index-*` in `src/index.css`), any of them:
+    // unknown, one would stay beside a caller's own z-index and race it on stylesheet order.
+    classGroups: { z: [{ z: [(name: string) => /^[a-z-]+$/.test(name)] }] },
   },
 });
 

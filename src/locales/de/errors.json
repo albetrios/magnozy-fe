@@ -149,7 +149,8 @@
         "revokeFailed": "API-Schlüssel konnte nicht widerrufen werden",
         "createSuccess": "API-Schlüssel erstellt",
         "renameSuccess": "API-Schlüssel umbenannt",
-        "revokeSuccess": "API-Schlüssel widerrufen"
+        "revokeSuccess": "API-Schlüssel widerrufen",
+        "turnOnSuccess": "API-Schlüssel eingeschaltet"
       },
       "sessions": {
         "signOutFailed": "Sitzung konnte nicht abgemeldet werden",
