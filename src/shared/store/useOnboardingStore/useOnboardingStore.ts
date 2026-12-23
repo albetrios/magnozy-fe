@@ -39,7 +39,8 @@ interface OnboardingData {
 /**
  * What the automations list does right after onboarding hands over (not persisted): a
  * `live` landing shows confetti, then the coach marks after 1400ms; a `welcome` landing
- * starts them after 700ms; `quiet` (the builder opened) shows neither.
+ * starts them after 700ms; `quiet` (the builder opened) shows neither. "Show me around" on the
+ * Getting started card hands over a `welcome` landing too.
  */
 export interface OnboardingLanding {
   kind: 'live' | 'welcome' | 'quiet';

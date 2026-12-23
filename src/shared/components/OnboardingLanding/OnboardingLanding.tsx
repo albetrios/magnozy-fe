@@ -10,7 +10,8 @@ import { COACH_DELAY_MS } from './coach-marks.ts';
 import { CoachMarks } from './CoachMarks.tsx';
 
 /**
- * What the automations list shows right after onboarding (onboarding.md › Exit points): a
+ * What the automations list shows right after onboarding (onboarding.md › Exit points), and on
+ * "Show me around" (a `welcome` landing): a
  * `live` landing throws confetti and starts the coach marks after 1400ms; a `welcome`
  * landing starts them after 700ms. Read once, then cleared — a reload shows nothing again.
  */
