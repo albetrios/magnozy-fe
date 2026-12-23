@@ -1,3 +1,4 @@
+import { renderHook } from '@testing-library/react';
 import { type Mock, vi } from 'vitest';
 
 import { platformConfig } from '@/core/config/env.ts';
@@ -5,6 +6,10 @@ import { queryClient } from '@/core/http/queryClient.ts';
 import { APP_SPLASH_SKIP } from '@/lib/app-splash.ts';
 import { PRODUCT_NAMESPACE } from '@/lib/product-identity.ts';
 import { useAuthStore } from '@/shared/store/useAuthStore/index.ts';
+import {
+  useGettingStartedHidden,
+  useGettingStartedStore,
+} from '@/shared/store/useGettingStartedStore/index.ts';
 import { useOnboardingStore } from '@/shared/store/useOnboardingStore/index.ts';
 import { useOrganizationStore } from '@/shared/store/useOrganizationStore/index.ts';
 import type { MeContext } from '@/shared/tenancy/me-context.ts';
@@ -231,6 +236,23 @@ describe('auth/service', () => {
       expect(state.stepIndex).toBe(0);
       expect(state.data.workspaceName).toBe('');
       expect(state.forUserId).toBeNull();
+    });
+
+    it('keeps the "Getting started" card\'s hidden choice, a per-account preference (#31)', () => {
+      setAccessToken(VALID_TOKEN);
+      useGettingStartedStore.getState().setHidden('cha_1', true);
+
+      forceLogout();
+      leaveThePage();
+      expect(renderHook(() => useGettingStartedHidden('cha_1')).result.current).toBe(
+        true,
+      );
+
+      // The next load has the device's copy alone.
+      useGettingStartedStore.setState({ hiddenByAccount: {} });
+      expect(renderHook(() => useGettingStartedHidden('cha_1')).result.current).toBe(
+        true,
+      );
     });
 
     it('lets the login load skip the boot splash — under the key splash-init.js reads', () => {

@@ -1,4 +1,5 @@
-import { screen } from '@testing-library/react';
+import { QueryClient } from '@tanstack/react-query';
+import { screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
@@ -20,6 +21,15 @@ vi.mock('@/shared/hooks/useChannelAccounts/index.ts', () => ({
   useChannelAccounts: () => ({ current: { id: 'cha_1' } }),
 }));
 
+// magnozy-be's own flag: whether this person finished onboarding, on any device.
+const onboarded = vi.hoisted(() => ({ value: true }));
+vi.mock('@/shared/tenancy/me-context.ts', async (importOriginal) => ({
+  ...(await importOriginal<object>()),
+  fetchMeContext: vi.fn(async () => ({
+    user: { id: 'usr_a', onboardingCompleted: onboarded.value },
+  })),
+}));
+
 import { logout } from '@/shared/auth/service.ts';
 import { useAuthStore } from '@/shared/store/useAuthStore/index.ts';
 import { useGettingStartedStore } from '@/shared/store/useGettingStartedStore/index.ts';
@@ -27,6 +37,7 @@ import { useOnboardingStore } from '@/shared/store/useOnboardingStore/index.ts';
 import { useOrganizationStore } from '@/shared/store/useOrganizationStore/index.ts';
 import { useThemeStore } from '@/shared/store/useThemeStore/index.ts';
 import { useUIStore } from '@/shared/store/useUIStore/index.ts';
+import { meContextQueryKey } from '@/shared/tenancy/me-context.ts';
 import { renderWithProviders } from '@/tests/utils/renderWithProviders.tsx';
 
 import { YouMenu } from './YouMenu.tsx';
@@ -40,9 +51,9 @@ beforeEach(() => {
   notifyInfo.mockReset();
 });
 
-async function openMenu() {
+async function openMenu(queryClient?: QueryClient) {
   const user = userEvent.setup();
-  renderWithProviders(<YouMenu />);
+  renderWithProviders(<YouMenu />, { queryClient });
   await user.click(await screen.findByTestId('user-menu-trigger'));
   return user;
 }
@@ -108,25 +119,40 @@ describe('YouMenu (launch §3.2, D3, D24, D30)', () => {
   describe('Show Getting started (#31)', () => {
     beforeEach(() => {
       navigate.mockReset();
-      useOnboardingStore.setState({ completed: true });
+      localStorage.clear();
+      onboarded.value = true;
+      // What every sign-out leaves behind: the wizard's own memory is wiped.
+      useOnboardingStore.getState().reset();
       useOrganizationStore.setState({ organizationSlug: 'acme' });
       useGettingStartedStore.setState({ hiddenByAccount: { cha_1: true } });
     });
 
     it('brings the hidden card back on Automations', async () => {
       const user = await openMenu();
-      await user.click(screen.getByTestId('you-menu-getting-started'));
+      await user.click(await screen.findByTestId('you-menu-getting-started'));
       expect(useGettingStartedStore.getState().hiddenByAccount.cha_1).toBe(false);
       expect(navigate).toHaveBeenCalledWith({ href: '/organization/acme/automations' });
     });
 
+    it('still offers it after a sign-out and a sign-in on this device', async () => {
+      useGettingStartedStore.getState().setHidden('cha_1', true);
+      // The next load starts from the device alone.
+      useGettingStartedStore.setState({ hiddenByAccount: {} });
+      await openMenu();
+      expect(await screen.findByTestId('you-menu-getting-started')).toBeVisible();
+    });
+
     it.each([
       ['the card is not hidden for this account', { cha_1: false, cha_2: true }, true],
-      ['onboarding never finished here', { cha_1: true }, false],
+      ['onboarding is not finished', { cha_1: true }, false],
     ])('is not offered when %s', async (_case, hiddenByAccount, completed) => {
       useGettingStartedStore.setState({ hiddenByAccount });
-      useOnboardingStore.setState({ completed });
-      await openMenu();
+      onboarded.value = completed;
+      const queryClient = new QueryClient();
+      await openMenu(queryClient);
+      await waitFor(() =>
+        expect(queryClient.getQueryData(meContextQueryKey)).toBeDefined(),
+      );
       expect(screen.queryByTestId('you-menu-getting-started')).toBeNull();
     });
   });

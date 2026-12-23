@@ -21,12 +21,16 @@ const Landing = lazy(() => loadLanding().then((m) => ({ default: m.OnboardingLan
 
 /**
  * The onboarding landing (confetti + coach marks), off every other load: it is fetched only
- * when the wizard has just handed over to the automations list (L18). Failure is silent — the
- * list is what matters; the boundary still reports.
+ * when the wizard has just handed over to the automations list (L18), or "Show me around" on the
+ * Getting started card asks for the tour (#31). Failure is silent — the list is what matters; the
+ * boundary still reports.
  */
 export function OnboardingLandingLazy() {
-  // Read once on mount: the landing clears itself as soon as it shows.
-  const [landing] = useState(() => useOnboardingStore.getState().landing);
+  const next = useOnboardingStore((state) => state.landing);
+  // The landing clears itself as soon as it shows, so the last one is kept here; each new one
+  // starts afresh (`run`).
+  const [{ landing, run }, setShown] = useState({ landing: next, run: 0 });
+  if (next && next !== landing) setShown({ landing: next, run: run + 1 });
   // A quiet landing (the builder, the connect sheet) shows nothing: just spend it.
   useEffect(() => {
     if (landing?.kind === 'quiet') useOnboardingStore.getState().setLanding(null);
@@ -35,7 +39,7 @@ export function OnboardingLandingLazy() {
   return (
     <SectionErrorBoundary title="onboarding-landing" variant="silent">
       <Suspense fallback={null}>
-        <Landing landing={landing} />
+        <Landing key={run} landing={landing} />
       </Suspense>
     </SectionErrorBoundary>
   );
