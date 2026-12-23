@@ -38,7 +38,7 @@ const openConversation = () =>
 /** Renders a writer's composer on an open conversation and types `text` in the reply. */
 async function typeReply(text: string) {
   can.value = true;
-  renderWithProviders(<Composer conversation={openConversation()} />);
+  renderWithProviders(<Composer now={new Date()} conversation={openConversation()} />);
   const field = await screen.findByTestId('inbox-composer');
   fireEvent.change(field, { target: { value: text } });
   return field;
@@ -69,6 +69,7 @@ describe('Composer', () => {
       can.value = true;
       renderWithProviders(
         <Composer
+          now={new Date()}
           conversation={conversationFixture({
             last_message: {
               sender_type: lastFrom,
@@ -114,7 +115,9 @@ describe('Composer', () => {
 
   it('renders the reply field and send button for a writer', async () => {
     can.value = true;
-    renderWithProviders(<Composer conversation={conversationFixture()} />);
+    renderWithProviders(
+      <Composer now={new Date()} conversation={conversationFixture()} />,
+    );
     expect(await screen.findByTestId('inbox-composer')).toBeInTheDocument();
     expect(screen.getByTestId('inbox-send')).toBeInTheDocument();
     expect(
@@ -124,13 +127,17 @@ describe('Composer', () => {
 
   it('caps the field height (D37)', async () => {
     can.value = true;
-    renderWithProviders(<Composer conversation={conversationFixture()} />);
+    renderWithProviders(
+      <Composer now={new Date()} conversation={conversationFixture()} />,
+    );
     expect((await screen.findByTestId('inbox-composer')).className).toContain('max-h-35');
   });
 
   it('wraps a long link or word inside the field, never widening it (#54)', async () => {
     can.value = true;
-    renderWithProviders(<Composer conversation={conversationFixture()} />);
+    renderWithProviders(
+      <Composer now={new Date()} conversation={conversationFixture()} />,
+    );
     const field = await screen.findByTestId('inbox-composer');
     expect(field.className).toContain('wrap-anywhere');
     expect(field.className).toContain('min-w-0');
@@ -253,6 +260,130 @@ describe('Composer', () => {
     await waitFor(() => expect(field).toHaveValue('On my way'));
   });
 
+  describe('every refused reply comes back (lane 12 #3)', () => {
+    type Answer = Awaited<ReturnType<typeof sendReply>>;
+
+    /** Types `text` in the open composer and presses Enter. */
+    function sendText(text: string) {
+      const field = screen.getByTestId('inbox-composer');
+      fireEvent.change(field, { target: { value: text } });
+      fireEvent.keyDown(field, { key: 'Enter' });
+    }
+
+    it('puts both texts back, in the order typed, when two sends in a row are refused', async () => {
+      const first = Promise.withResolvers<Answer>();
+      const second = Promise.withResolvers<Answer>();
+      vi.mocked(sendReply).mockReset();
+      vi.mocked(sendReply)
+        .mockReturnValueOnce(first.promise)
+        .mockReturnValueOnce(second.promise);
+      const field = await typeReply('');
+      sendText('Typed first');
+      await waitFor(() => expect(sendReply).toHaveBeenCalledTimes(1));
+      sendText('Typed second');
+      await waitFor(() => expect(sendReply).toHaveBeenCalledTimes(2));
+      expect(field).toHaveValue('');
+
+      // The second refusal lands first; the first one joins it untouched, in typed order.
+      await act(async () => second.reject(new Error('refused')));
+      await waitFor(() => expect(field).toHaveValue('Typed second'));
+      await act(async () => first.reject(new Error('refused')));
+      await waitFor(() => expect(field).toHaveValue('Typed first\n\nTyped second'));
+    });
+
+    it('never overwrites what the member typed since: the text waits for an empty box', async () => {
+      const answer = Promise.withResolvers<Answer>();
+      vi.mocked(sendReply).mockReset();
+      vi.mocked(sendReply).mockReturnValueOnce(answer.promise);
+      const field = await typeReply('');
+      sendText('Refused text');
+      await waitFor(() => expect(sendReply).toHaveBeenCalledTimes(1));
+      fireEvent.change(field, { target: { value: 'A new draft' } });
+
+      await act(async () => answer.reject(new Error('refused')));
+      expect(field).toHaveValue('A new draft');
+
+      fireEvent.change(field, { target: { value: '' } });
+      await waitFor(() => expect(field).toHaveValue('Refused text'));
+    });
+
+    it('treats a box that only looks empty as empty: a line break gives way at once', async () => {
+      const answer = Promise.withResolvers<Answer>();
+      vi.mocked(sendReply).mockReset();
+      vi.mocked(sendReply).mockReturnValueOnce(answer.promise);
+      const field = await typeReply('');
+      sendText('Refused text');
+      await waitFor(() => expect(sendReply).toHaveBeenCalledTimes(1));
+      // Shift+Enter leaves a line break: nothing a reader sees.
+      fireEvent.change(field, { target: { value: '\n' } });
+
+      await act(async () => answer.reject(new Error('refused')));
+      await waitFor(() => expect(field).toHaveValue('Refused text'));
+    });
+
+    it('brings the waiting texts back when a typed draft is cleared down to a line break', async () => {
+      const answer = Promise.withResolvers<Answer>();
+      vi.mocked(sendReply).mockReset();
+      vi.mocked(sendReply).mockReturnValueOnce(answer.promise);
+      const field = await typeReply('');
+      sendText('Refused text');
+      await waitFor(() => expect(sendReply).toHaveBeenCalledTimes(1));
+      fireEvent.change(field, { target: { value: 'A new draft' } });
+      await act(async () => answer.reject(new Error('refused')));
+      expect(field).toHaveValue('A new draft');
+
+      fireEvent.change(field, { target: { value: ' \n' } });
+      await waitFor(() => expect(field).toHaveValue('Refused text'));
+    });
+
+    it('puts three refused texts back, in the order typed, whichever refusal lands first', async () => {
+      const answers = [
+        Promise.withResolvers<Answer>(),
+        Promise.withResolvers<Answer>(),
+        Promise.withResolvers<Answer>(),
+      ] as const;
+      vi.mocked(sendReply).mockReset();
+      for (const answer of answers)
+        vi.mocked(sendReply).mockReturnValueOnce(answer.promise);
+      const field = await typeReply('');
+      for (const [index, text] of ['One', 'Two', 'Three'].entries()) {
+        sendText(text);
+        await waitFor(() => expect(sendReply).toHaveBeenCalledTimes(index + 1));
+      }
+
+      await act(async () => answers[1].reject(new Error('refused')));
+      await act(async () => answers[2].reject(new Error('refused')));
+      await act(async () => answers[0].reject(new Error('refused')));
+      await waitFor(() => expect(field).toHaveValue('One\n\nTwo\n\nThree'));
+    });
+
+    it('shows refused texts whole even over the limit, Send held until shortened (D17)', async () => {
+      const first = Promise.withResolvers<Answer>();
+      const second = Promise.withResolvers<Answer>();
+      vi.mocked(sendReply).mockReset();
+      vi.mocked(sendReply)
+        .mockReturnValueOnce(first.promise)
+        .mockReturnValueOnce(second.promise);
+      const field = await typeReply('');
+      // 600 bytes each: either one fits the 1,000, the two together do not.
+      const longFirst = 'a'.repeat(600);
+      const longSecond = 'b'.repeat(600);
+      sendText(longFirst);
+      await waitFor(() => expect(sendReply).toHaveBeenCalledTimes(1));
+      sendText(longSecond);
+      await waitFor(() => expect(sendReply).toHaveBeenCalledTimes(2));
+
+      await act(async () => first.reject(new Error('refused')));
+      await act(async () => second.reject(new Error('refused')));
+      await waitFor(() => expect(field).toHaveValue(`${longFirst}\n\n${longSecond}`));
+      expect(field).toHaveAttribute('aria-invalid', 'true');
+      expect(screen.getByTestId('inbox-send')).toHaveAttribute('aria-disabled', 'true');
+      expect(screen.getByTestId('inbox-composer-room-left')).toHaveTextContent(
+        'Too long — shorten it to send',
+      );
+    });
+  });
+
   describe('a reply refused after another chat opened (#59)', () => {
     /** Two chats on one page: the composer is keyed by its chat, as ConversationPage does. */
     function TwoChats() {
@@ -268,6 +399,7 @@ describe('Composer', () => {
             Other chat
           </button>
           <Composer
+            now={new Date()}
             key={id}
             conversation={conversationFixture({
               id,
@@ -334,7 +466,7 @@ describe('Composer', () => {
   it('shows a read-only note to a viewer', async () => {
     can.value = false;
     const { container } = renderWithProviders(
-      <Composer conversation={conversationFixture()} />,
+      <Composer now={new Date()} conversation={conversationFixture()} />,
     );
     await waitFor(() =>
       expect(container.querySelector('[data-slot="composer"]')).toBeInTheDocument(),
@@ -344,7 +476,9 @@ describe('Composer', () => {
 
   it('offers only what Instagram takes in each picker', async () => {
     can.value = true;
-    renderWithProviders(<Composer conversation={conversationFixture()} />);
+    renderWithProviders(
+      <Composer now={new Date()} conversation={conversationFixture()} />,
+    );
     await screen.findByTestId('inbox-composer');
     expect(screen.getByTestId('inbox-attach-media-input')).toHaveAttribute(
       'accept',
@@ -362,7 +496,7 @@ describe('Composer', () => {
       {} as Awaited<ReturnType<typeof sendAttachment>>,
     );
     const conversation = conversationFixture();
-    renderWithProviders(<Composer conversation={conversation} />);
+    renderWithProviders(<Composer now={new Date()} conversation={conversation} />);
     await screen.findByTestId('inbox-composer');
     const photo = new File(['bytes'], 'photo.jpg', { type: 'image/jpeg' });
     pickFile('inbox-attach-media-input', photo);
@@ -381,7 +515,9 @@ describe('Composer', () => {
     can.value = true;
     vi.mocked(sendAttachment).mockReset();
     notifyError.mockReset();
-    renderWithProviders(<Composer conversation={conversationFixture()} />);
+    renderWithProviders(
+      <Composer now={new Date()} conversation={conversationFixture()} />,
+    );
     await screen.findByTestId('inbox-composer');
     pickFile(
       'inbox-attach-media-input',
@@ -397,7 +533,9 @@ describe('Composer', () => {
     can.value = true;
     vi.mocked(sendAttachment).mockReset();
     notifyError.mockReset();
-    renderWithProviders(<Composer conversation={conversationFixture()} />);
+    renderWithProviders(
+      <Composer now={new Date()} conversation={conversationFixture()} />,
+    );
     await screen.findByTestId('inbox-composer');
     const big = new File(['bytes'], 'big.png', { type: 'image/png' });
     Object.defineProperty(big, 'size', { value: 8 * 1024 * 1024 + 1 });

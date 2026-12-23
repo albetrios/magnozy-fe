@@ -1,5 +1,5 @@
 /**
- * magnozy-be's API (OpenAPI 9.8.0) as TypeScript types — generated, never edited.
+ * magnozy-be's API (OpenAPI 9.9.0) as TypeScript types — generated, never edited.
  *
  * Written by `pnpm api:types` (tooling/codegen/api-types.mjs) from magnozy-be's OpenAPI
  * document; `pnpm api:types:check` fails when it drifts. Read through `src/core/http/api.ts`.
@@ -13777,6 +13777,7 @@ export interface operations {
                     "application/json": {
                         data?: {
                             attachments?: {
+                                caption?: string | null;
                                 type?: string;
                                 url?: string | null;
                             }[];
@@ -13862,6 +13863,7 @@ export interface operations {
                     "application/json": {
                         data?: {
                             attachments?: {
+                                caption?: string | null;
                                 type?: string;
                                 url?: string | null;
                             }[];
@@ -13947,6 +13949,7 @@ export interface operations {
                     "application/json": {
                         data?: {
                             attachments?: {
+                                caption?: string | null;
                                 type?: string;
                                 url?: string | null;
                             }[];

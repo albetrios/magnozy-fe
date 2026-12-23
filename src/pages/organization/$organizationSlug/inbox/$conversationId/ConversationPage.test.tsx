@@ -10,6 +10,9 @@ import {
 import { act, fireEvent, render, screen } from '@testing-library/react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
+import { listChannelAccounts } from '@/shared/api/channel-accounts-api.ts';
+import type { ChannelAccount } from '@/shared/api/channel-accounts-contracts.ts';
+import { useChannelAccountStore } from '@/shared/store/useChannelAccountStore/index.ts';
 import { useOrganizationStore } from '@/shared/store/useOrganizationStore/index.ts';
 import { renderWithProviders } from '@/tests/utils/renderWithProviders.tsx';
 
@@ -24,12 +27,36 @@ vi.mock('@/shared/tenancy/my-organization-summaries.ts', () => ({
 // The page's own wiring is under test: the header, the contact strip and the log stay out.
 vi.mock('./components/ThreadHeader/index.ts', () => ({ ThreadHeader: () => null }));
 vi.mock('./components/ContactStrip/index.ts', () => ({ ContactStrip: () => null }));
-vi.mock('./components/MessageLog/index.ts', () => ({ MessageLog: () => null }));
-/** What magnozy-be answers for any chat: its unread count and its last message's time. */
-const server = vi.hoisted(() => ({ unread: 0, lastAt: '2026-12-12T10:00:00Z' }));
+/** What the page last handed the log: whether her reply window reads closed (Retry). */
+const log = vi.hoisted(() => ({ windowClosed: undefined as boolean | undefined }));
+vi.mock('./components/MessageLog/index.ts', () => ({
+  MessageLog: ({ windowClosed }: { windowClosed?: boolean }) => {
+    log.windowClosed = windowClosed;
+    return null;
+  },
+}));
+/**
+ * What magnozy-be answers for any chat: its unread count, its last message's time and the
+ * account it belongs to (`ca_1` unless named) — and the workspace's accounts.
+ */
+const server = vi.hoisted(() => ({
+  unread: 0,
+  lastAt: '2026-12-12T10:00:00Z',
+  accountOf: {} as Record<string, string>,
+  accounts: [] as ChannelAccount[],
+  window: { is_open: true, ends_at: null as string | null },
+}));
+vi.mock('@/shared/api/channel-accounts-api.ts', () => ({
+  listChannelAccounts: vi.fn(async () => server.accounts),
+}));
 vi.mock('../shared/inbox-api.ts', () => ({
   getConversation: vi.fn(async (id: string) => {
-    const conversation = conversationFixture({ id, unread_count: server.unread });
+    const conversation = conversationFixture({
+      id,
+      unread_count: server.unread,
+      channel_account_id: server.accountOf[id] ?? 'ca_1',
+      window: server.window,
+    });
     return {
       ...conversation,
       last_message: { ...conversation.last_message, at: server.lastAt },
@@ -72,12 +99,170 @@ function renderAt(conversationId: string) {
   };
 }
 
+/** One of the workspace's Instagram accounts. */
+function account(id: string, overrides: Partial<ChannelAccount> = {}): ChannelAccount {
+  return {
+    id,
+    handle: id.replace('ca_', 'shop.'),
+    status: 'connected',
+    connectionId: 'cc_1',
+    pictureUrl: null,
+    isPaused: false,
+    ...overrides,
+  };
+}
+
+/** The workspace's current account, as the identity menu and the screens read it. */
+const currentAccount = () =>
+  useChannelAccountStore.getState().accountIdByOrganization.org_1;
+
+/** Lets the page's reads answer and its effects run. */
+const settle = () => act(() => new Promise((resolve) => setTimeout(resolve, 0)));
+
 describe('ConversationPage', () => {
   beforeEach(() => {
     useOrganizationStore.setState({ organizationId: 'org_1', organizationSlug: 'acme' });
+    useChannelAccountStore.setState({ accountIdByOrganization: {} });
     server.unread = 0;
     server.lastAt = '2026-12-12T10:00:00Z';
+    server.window = { is_open: true, ends_at: null };
+    server.accountOf = {};
+    server.accounts = [];
     vi.mocked(markConversationRead).mockClear();
+    vi.mocked(listChannelAccounts).mockClear();
+  });
+
+  describe('the account the conversation belongs to (lane 12 #8)', () => {
+    it('makes it the current account when it is another one', async () => {
+      server.accounts = [account('ca_1'), account('ca_2')];
+      useChannelAccountStore.getState().selectAccount('org_1', 'ca_2');
+      renderAt('igc_1');
+      await vi.waitFor(() => expect(currentAccount()).toBe('ca_1'));
+    });
+
+    it('writes nothing when it is already the current one', async () => {
+      server.accounts = [account('ca_1'), account('ca_2')];
+      useChannelAccountStore.getState().selectAccount('org_1', 'ca_1');
+      const writes = vi.fn();
+      const unsubscribe = useChannelAccountStore.subscribe(writes);
+      renderAt('igc_1');
+      await screen.findByTestId('inbox-composer');
+      await settle();
+      unsubscribe();
+      expect(writes).not.toHaveBeenCalled();
+    });
+
+    it.each([
+      ['revoked', [account('ca_1', { status: 'revoked' }), account('ca_2')]],
+      ['not listed (yet)', [account('ca_2'), account('ca_3')]],
+    ])('never switches to an account that is %s', async (_case, accounts) => {
+      server.accounts = accounts;
+      useChannelAccountStore.getState().selectAccount('org_1', 'ca_2');
+      renderAt('igc_1');
+      await screen.findByTestId('inbox-composer');
+      await settle();
+      expect(currentAccount()).toBe('ca_2');
+    });
+
+    it('follows an account connected elsewhere once a read lists it', async () => {
+      server.accounts = [account('ca_2')];
+      useChannelAccountStore.getState().selectAccount('org_1', 'ca_2');
+      const page = renderAt('igc_1');
+      await screen.findByTestId('inbox-composer');
+      await settle();
+      expect(currentAccount()).toBe('ca_2');
+
+      // A teammate connected the chat's account; the inbox reads the accounts again.
+      server.accounts = [account('ca_1'), account('ca_2')];
+      await page.refresh();
+      await vi.waitFor(() => expect(currentAccount()).toBe('ca_1'));
+    });
+
+    it('follows once a failed accounts read succeeds', async () => {
+      server.accounts = [account('ca_1'), account('ca_2')];
+      vi.mocked(listChannelAccounts).mockRejectedValueOnce(new Error('offline'));
+      useChannelAccountStore.getState().selectAccount('org_1', 'ca_2');
+      const page = renderAt('igc_1');
+      await screen.findByTestId('inbox-composer');
+      await vi.waitFor(() => expect(listChannelAccounts).toHaveBeenCalledTimes(1));
+      await settle();
+      expect(currentAccount()).toBe('ca_2');
+
+      await page.refresh();
+      await vi.waitFor(() => expect(currentAccount()).toBe('ca_1'));
+    });
+
+    it('never undoes a pick the member makes while the chat stays open', async () => {
+      server.accounts = [account('ca_1'), account('ca_2')];
+      useChannelAccountStore.getState().selectAccount('org_1', 'ca_2');
+      const page = renderAt('igc_1');
+      await vi.waitFor(() => expect(currentAccount()).toBe('ca_1'));
+
+      act(() => useChannelAccountStore.getState().selectAccount('org_1', 'ca_2'));
+      await page.refresh();
+      await settle();
+      expect(currentAccount()).toBe('ca_2');
+    });
+
+    it('follows each conversation opened, once', async () => {
+      server.accounts = [account('ca_1'), account('ca_2')];
+      server.accountOf = { igc_2: 'ca_2' };
+      useChannelAccountStore.getState().selectAccount('org_1', 'ca_2');
+      const page = renderAt('igc_1');
+      await vi.waitFor(() => expect(currentAccount()).toBe('ca_1'));
+      await page.open('igc_2');
+      await vi.waitFor(() => expect(currentAccount()).toBe('ca_2'));
+    });
+  });
+
+  describe("her reply window, as the log's Retry reads it (D33)", () => {
+    it('reads closed once its end has passed, though the read said open — as the composer does', async () => {
+      server.window = {
+        is_open: true,
+        ends_at: new Date(Date.now() - 60_000).toISOString(),
+      };
+      renderAt('igc_1');
+      await screen.findByTestId('inbox-composer');
+      expect(log.windowClosed).toBe(true);
+    });
+
+    it('closes the composer and hides Retry on the same tick, though the composer remounted', async () => {
+      // Only the minute clock and the time are faked: the reads still answer on real timers.
+      vi.useFakeTimers({ toFake: ['setInterval', 'clearInterval', 'Date'] });
+      try {
+        server.window = {
+          is_open: true,
+          ends_at: new Date(Date.now() + 45_000).toISOString(),
+        };
+        const page = renderAt('igc_1');
+        await screen.findByTestId('inbox-composer');
+        // Another chat 30 s in: its composer mounts afresh, the page and its clock stay.
+        act(() => vi.advanceTimersByTime(30_000));
+        await page.open('igc_2');
+        await settle();
+        const composerOpen = () =>
+          screen.getByTestId('inbox-composer').closest('[data-closed]') === null;
+        expect(composerOpen()).toBe(true);
+        expect(log.windowClosed).toBe(false);
+
+        // The page's minute tick, 15 s after the window's end: both read it closed at once.
+        act(() => vi.advanceTimersByTime(30_000));
+        expect(composerOpen()).toBe(false);
+        expect(log.windowClosed).toBe(true);
+      } finally {
+        vi.useRealTimers();
+      }
+    });
+
+    it('reads open before its end', async () => {
+      server.window = {
+        is_open: true,
+        ends_at: new Date(Date.now() + 60 * 60_000).toISOString(),
+      };
+      renderAt('igc_1');
+      await screen.findByTestId('inbox-composer');
+      expect(log.windowClosed).toBe(false);
+    });
   });
 
   it('renders the pane container', async () => {

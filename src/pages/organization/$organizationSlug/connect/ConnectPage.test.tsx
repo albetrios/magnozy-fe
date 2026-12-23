@@ -1,6 +1,7 @@
 import { screen } from '@testing-library/react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
+import type * as ChannelAccountsModule from '@/shared/hooks/useChannelAccounts/index.ts';
 import { renderWithProviders } from '@/tests/utils/renderWithProviders.tsx';
 
 import { ConnectPage } from './ConnectPage.tsx';
@@ -14,7 +15,9 @@ vi.mock('@tanstack/react-router', async (importOriginal) => ({
 const channelAccounts = vi.hoisted(() => ({
   state: { accounts: [] as { status: string }[], isLoading: false, isError: false },
 }));
-vi.mock('@/shared/hooks/useChannelAccounts/index.ts', () => ({
+vi.mock('@/shared/hooks/useChannelAccounts/index.ts', async (importOriginal) => ({
+  // The real `isUsableAccount`: the page counts the live accounts with the one rule.
+  ...(await importOriginal<typeof ChannelAccountsModule>()),
   useChannelAccounts: () => ({
     accounts: channelAccounts.state.accounts,
     current: null,

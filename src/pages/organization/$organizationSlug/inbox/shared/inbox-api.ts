@@ -168,16 +168,20 @@ export async function sendReply(
   return messageSchema.parse(res.data);
 }
 
-/** Sends a failed team reply again, on the same message. */
+/**
+ * Sends a failed team reply again, on the same message. `confirmResend` — the member confirmed
+ * sending one that may already have arrived (`{ confirm_resend: true }`); without it the body
+ * stays empty, and magnozy-be refuses such a reply with `409 instagram_message_maybe_delivered`.
+ */
 export async function retryReply(
   conversationId: string,
   messageId: string,
-  idempotencyKey: string,
+  options: { confirmResend: boolean; idempotencyKey: string },
 ): Promise<Message> {
   const res = await apiClient.post<unknown>(
     `${CONVERSATIONS_API}/${conversationId}/messages/${messageId}/retry`,
-    {},
-    { idempotencyKey },
+    options.confirmResend ? { confirm_resend: true } : {},
+    { idempotencyKey: options.idempotencyKey },
   );
   return messageSchema.parse(res.data);
 }
