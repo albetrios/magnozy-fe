@@ -87,6 +87,33 @@ export function joinedWorkspaceOf(
   return teams.length === 1 ? (teams[0] ?? null) : null;
 }
 
+/**
+ * The name the server has for a workspace (#30) — never the wizard's own copy, which already holds
+ * what the user typed; `undefined` when neither read knows the workspace.
+ */
+function savedNameOf(organizationId: string): string | undefined {
+  const active =
+    queryClient.getQueryData<MeContext>(meContextQueryKey)?.activeOrganization;
+  if (active?.id === organizationId) return active.name;
+  return queryClient
+    .getQueryData<OrganizationSummary[]>(myOrganizationsQueryKey)
+    ?.find((organization) => organization.id === organizationId)?.name;
+}
+
+/**
+ * After a rename: me/context carries the new name at once, so a second Continue sends none, and
+ * both reads that show the name (as `useUpdateOrganization` lists them) are fetched again.
+ */
+function noteRename(organizationId: string, name: string): void {
+  queryClient.setQueryData<MeContext>(meContextQueryKey, (prev) =>
+    prev?.activeOrganization?.id === organizationId
+      ? { ...prev, activeOrganization: { ...prev.activeOrganization, name } }
+      : prev,
+  );
+  for (const queryKey of [myOrganizationsQueryKey, meContextQueryKey])
+    void queryClient.invalidateQueries({ queryKey });
+}
+
 /** Pure: the greeting name — the first name, else the email's local part. */
 export function firstNameOf(context: MeContext | undefined): string {
   const first = context?.user.firstName?.trim();
@@ -235,9 +262,9 @@ export function useOnboardingWizard() {
     setBusy('workspace');
     try {
       const workspace = await ensureWorkspace(name);
-      if (!joined && workspace.name !== name) {
-        await updateOrganization({ name });
-        void queryClient.invalidateQueries({ queryKey: myOrganizationsQueryKey });
+      if (!joined && savedNameOf(workspace.id) !== name) {
+        const renamed = await updateOrganization({ name });
+        noteRename(renamed.id, renamed.name);
       }
       state.patch({ workspaceName: name });
       state.setStepIndex(2);

@@ -61,7 +61,7 @@ Every new string is an i18n key in all eleven locales. 375px and 1440px: the rea
 | #   | Work item                                                                   | Kind      | Depends on   | Skill/driver                 | Acceptance    | Assignee | Status |
 | --- | --------------------------------------------------------------------------- | --------- | ------------ | ---------------------------- | ------------- | -------- | ------ |
 | 1   | #27 — the first connect waits for the one switch                            | behaviour | —            | fe-routing-tenancy           | BRIEF AC 1    | Claude   | done   |
-| 2   | #30 — the chosen workspace name is saved                                    | behaviour | 1 (one hook) | fe-routing-tenancy           | BRIEF AC 2    | Claude   | open   |
+| 2   | #30 — the chosen workspace name is saved                                    | behaviour | 1 (one hook) | fe-routing-tenancy           | BRIEF AC 2    | Claude   | done   |
 | 3   | #26 — search boxes keep spaces                                              | behaviour | —            | fe-kickoff-iteration         | BRIEF AC 3    | Claude   | open   |
 | 4   | #25, #32 — Stopped shows as Stopped, with why and "Edit message"            | behaviour | BR1 (C1)     | fe-i18n-constants            | BRIEF AC 4, 5 | Claude   | open   |
 | 5   | #29 — the Problems card says why                                            | behaviour | 4, BR2 (C1)  | fe-i18n-constants            | BRIEF AC 6    | Claude   | open   |
