@@ -68,15 +68,32 @@ const conditionTreeSchema = z
 /** An audience tree. */
 export type ConditionTree = z.infer<typeof conditionTreeSchema>;
 
-/** The six numbers of a broadcast (`numbers`). */
+/**
+ * The numbers of a broadcast (`numbers`), all counting people: `sent` includes the ones whose
+ * message Instagram took without a clear answer, `unconfirmed` says how many they are, and `taps`
+ * the people who tapped a button or opened a tracked link.
+ */
 const broadcastNumbersSchema = z.object({
   matched: z.number(),
   sent: z.number(),
+  unconfirmed: z.number().catch(0),
   skipped: z.number(),
   failed: z.number(),
   replies: z.number(),
   taps: z.number(),
 });
+
+/**
+ * Instagram's stop of the account's broadcasts (`sending_stop`), while this one is sending or waits
+ * for chats: its reason (`too_fast`, `login_expired`, …) and its end, `null` when someone must act.
+ */
+const sendingStopSchema = z.object({
+  reason: z.string(),
+  stop_until: z.string().nullable(),
+});
+
+/** One sending stop. */
+export type SendingStop = z.infer<typeof sendingStopSchema>;
 
 /** The Broadcast object (`serializeBroadcast`). */
 export const broadcastSchema = z.object({
@@ -96,6 +113,7 @@ export const broadcastSchema = z.object({
   cancelled_at: z.string().nullable(),
   cancel_reason: z.string().nullable().optional(),
   numbers: broadcastNumbersSchema,
+  sending_stop: sendingStopSchema.nullable().catch(null),
   created_at: z.string(),
   updated_at: z.string(),
 });

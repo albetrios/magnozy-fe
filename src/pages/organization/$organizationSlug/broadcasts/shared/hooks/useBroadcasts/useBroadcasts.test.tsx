@@ -7,16 +7,21 @@ import { useOrganizationStore } from '@/shared/store/useOrganizationStore/index.
 
 import { broadcastFixture } from '../../broadcasts.fixtures.ts';
 import type { Broadcast } from '../../broadcasts-contracts.ts';
+import { broadcastsQueryKeys } from '../../broadcasts-query-keys.ts';
 import {
   BROADCAST_POLL_MS,
   useBroadcastList,
   useBroadcastsLive,
   useBroadcastTotals,
+  useCancelBroadcast,
   useStatusCounts,
 } from './useBroadcasts.ts';
 
-const { listBroadcasts } = vi.hoisted(() => ({ listBroadcasts: vi.fn() }));
-vi.mock('../../broadcasts-api.ts', () => ({ listBroadcasts }));
+const { listBroadcasts, cancelBroadcast } = vi.hoisted(() => ({
+  listBroadcasts: vi.fn(),
+  cancelBroadcast: vi.fn(),
+}));
+vi.mock('../../broadcasts-api.ts', () => ({ listBroadcasts, cancelBroadcast }));
 
 /** A query client that does not retry, for one test. */
 function makeClient() {
@@ -89,11 +94,11 @@ function renderPage(listQuery: Record<string, string>, isPaused = false) {
   const client = makeClient();
   const view = renderHook(
     ({ paused, accountId }) => {
-      const live = useBroadcastsLive(accountId, paused);
+      const { live, sendingStop } = useBroadcastsLive(accountId, paused);
       const list = useBroadcastList(accountId, listQuery, live);
       const totals = useBroadcastTotals(accountId, live);
       const counts = useStatusCounts(accountId, live);
-      return { live, cards: list.rows, totals, counts };
+      return { live, sendingStop, cards: list.rows, totals, counts };
     },
     {
       wrapper: makeWrapper(client),
@@ -145,24 +150,64 @@ describe('useBroadcasts', () => {
     );
   });
 
-  it('sums the hero numbers', async () => {
-    listBroadcasts.mockResolvedValue({
-      rows: [
-        broadcastFixture({ id: 'a', status: 'scheduled' }),
-        broadcastFixture({
-          id: 'b',
-          status: 'done',
-          numbers: { matched: 9, sent: 8, skipped: 1, failed: 0, replies: 2, taps: 1 },
-        }),
-      ],
-      next: null,
-      hasMore: false,
-      estimatedTotal: 2,
+  it('reads the broadcasts again when a cancel fails, so the list shows the truth', async () => {
+    cancelBroadcast.mockRejectedValue(new Error('down'));
+    const client = makeClient();
+    const key = broadcastsQueryKeys.one('org_1', 'bc_1');
+    client.setQueryData(key, broadcastFixture());
+    const { result } = renderHook(() => useCancelBroadcast(), {
+      wrapper: makeWrapper(client),
     });
+    await act(async () => {
+      await result.current.mutateAsync(broadcastFixture()).catch(() => undefined);
+    });
+    expect(client.getQueryState(key)?.isInvalidated).toBe(true);
+  });
+
+  it('sums the hero numbers, the people a cancelled broadcast reached too (#18)', async () => {
+    answerByStatus();
+    const reached = (id: string, status: Broadcast['status'], sent: number) =>
+      broadcastFixture({ id, status, numbers: { ...broadcastFixture().numbers, sent } });
+    broadcasts = [
+      reached('a', 'scheduled', 0),
+      reached('b', 'done', 6),
+      reached('c', 'waiting_for_chats', 2),
+    ];
+    const client = makeClient();
+    const { result } = renderHook(() => useBroadcastTotals('cha_1', false), {
+      wrapper: makeWrapper(client),
+    });
+    await waitFor(() => expect(result.current).toEqual({ onTheWay: 2, reached: 8 }));
+    broadcasts = [
+      reached('a', 'scheduled', 0),
+      reached('b', 'done', 6),
+      reached('c', 'cancelled', 2),
+    ];
+    const seen: number[] = [];
+    client.getQueryCache().subscribe(() => seen.push(result.current.reached));
+    await act(async () => {
+      await client.invalidateQueries();
+    });
+    await waitFor(() => expect(result.current).toEqual({ onTheWay: 1, reached: 8 }));
+    expect(new Set(seen)).toEqual(new Set([8]));
+  });
+
+  it('keeps every sent broadcast in the total behind a hundred cancelled ones (#18)', async () => {
+    answerByStatus();
+    broadcasts = [
+      ...Array.from({ length: 100 }, (_, index) =>
+        broadcastFixture({ id: `x${index}`, status: 'cancelled' }),
+      ),
+      broadcastFixture({
+        id: 'b',
+        status: 'done',
+        numbers: { ...broadcastFixture().numbers, sent: 6 },
+      }),
+    ];
     const { result } = renderHook(() => useBroadcastTotals('cha_1', false), {
       wrapper: makeWrapper(),
     });
-    await waitFor(() => expect(result.current).toEqual({ onTheWay: 1, reached: 8 }));
+    await waitFor(() => expect(result.current.reached).toBe(6));
   });
 });
 
@@ -211,6 +256,20 @@ describe('polling while a broadcast is live', () => {
       expect(reads()).toEqual(settled);
     },
   );
+
+  it("shows Instagram's stop from the live check, and drops it once the sending goes on (bug 26)", async () => {
+    const stop = { reason: 'too_fast', stop_until: '2026-12-23T15:30:00.000Z' };
+    broadcasts = [
+      broadcastFixture({ id: 'later', status: 'scheduled' }),
+      broadcastFixture({ id: 'going', status: 'sending', sending_stop: stop }),
+    ];
+    const { result } = renderPage({});
+    await waitFor(() => expect(result.current.sendingStop).toEqual(stop));
+    broadcasts = [broadcastFixture({ id: 'going', status: 'sending' })];
+    await wait(BROADCAST_POLL_MS);
+    await waitFor(() => expect(result.current.sendingStop).toBeNull());
+    expect(result.current.live).toBe(true);
+  });
 
   it('sees a broadcast scheduled long ago behind more than 100 sent since', async () => {
     broadcasts = [

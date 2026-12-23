@@ -19,6 +19,7 @@ export const RECIPIENT_REASONS = [
   'plan_feature_off',
   'contact_deleted',
   'in_automation',
+  'already_received',
 ] as const;
 
 /**

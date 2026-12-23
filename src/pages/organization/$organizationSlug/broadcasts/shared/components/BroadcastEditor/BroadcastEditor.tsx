@@ -34,7 +34,7 @@ import {
 } from '../../hooks/useBroadcastEditor/index.ts';
 import { useContactTags, useSegments } from '../../hooks/useBroadcasts/index.ts';
 import { AudienceStep } from './AudienceStep.tsx';
-import { errorMessages, footerHint, missingTooltip } from './editor-copy.ts';
+import { canSendOf, errorMessages, footerHint, missingTooltip } from './editor-copy.ts';
 import { EditorFooter } from './EditorFooter.tsx';
 import { EditorHeader, type EditorMode, EditorModeSwitch } from './EditorHeader.tsx';
 import { EDITOR_SHEET_CLASS } from './EditorLoadingSheet.tsx';
@@ -177,7 +177,8 @@ function useCardRefusals() {
  * preview beside a form of four steps: who gets it, the messages (up to
  * 3, https-only links), when it goes out, and the summary with its reach
  * notes. Save draft keeps it; Send now / Schedule confirms, saves and sends.
- * Closing with changes asks first.
+ * Closing with changes asks first. When the scheduled broadcast it edits starts (#17) or
+ * is cancelled or replaced, the footer says so and only Save draft is left.
  */
 export function BroadcastEditor({
   original,
@@ -220,6 +221,7 @@ export function BroadcastEditor({
     segments,
   );
   const save = useSaveBroadcast(accountId, original);
+  const [openedAsDraft] = useState(original?.status === 'draft');
   const guard = useUnsavedChangesGuard({ when: isDirty && !closing });
   useEffect(() => {
     if (closing) onClose();
@@ -254,10 +256,19 @@ export function BroadcastEditor({
     }
     setClosing(true);
   };
+  // The page keeps the editor open when the broadcast starts (#17) or is cancelled under it.
+  // The page reads the broadcast again; the hook's copy of its own send is as it was then.
+  const stands = save.landed === undefined || save.landed?.id === original?.id;
+  const standing = {
+    original: stands ? original : (save.landed ?? null),
+    openedAsDraft: openedAsDraft && save.landed === undefined,
+    isUnanswered: save.isUnanswered,
+  };
+  const canSend = canSendOf(standing);
   const idleHint = footerHint({
     t,
     named: values.name.trim() !== '',
-    scheduled: original !== null && original.status !== 'draft',
+    ...standing,
     count,
     formatNumber,
   });
@@ -364,6 +375,7 @@ export function BroadcastEditor({
               ready={ready}
               missing={missingTooltip(t, errors)}
               busy={busy}
+              canSend={canSend}
               onSaveDraft={saveDraft}
               onSubmit={submit}
             />
