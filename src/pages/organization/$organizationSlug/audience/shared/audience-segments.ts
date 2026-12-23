@@ -69,11 +69,6 @@ function segmentCondition(rule: AudienceRule): Condition | null {
       return rule.automationId
         ? { field: 'came_in', via: 'first_automation', value: rule.automationId }
         : null;
-    case 'firstSeen':
-      return {
-        field: 'active',
-        first_seen_within_days: Math.min(LOOKBACK_MAX_DAYS, Math.max(1, rule.days)),
-      };
     case 'username':
       return usernameCondition(rule);
     default:

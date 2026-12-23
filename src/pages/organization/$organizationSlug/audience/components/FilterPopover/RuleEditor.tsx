@@ -25,6 +25,7 @@ import {
   type EngagementKind,
   isEngagementRule,
   isPropertyRule,
+  lookbackMaxOf,
   type PropertyOperator,
   TAGS_FILTER_MAX,
   WHEN_PRESETS,
@@ -258,6 +259,7 @@ function EngagementEditor({
             type="number"
             inputMode="numeric"
             min={1}
+            max={lookbackMaxOf(rule.kind)}
             placeholder="14"
             data-testid={`${prefix}-value`}
             defaultValue={rule.days}
@@ -265,9 +267,16 @@ function EngagementEditor({
               onChange({
                 ...rule,
                 custom: true,
-                days: wholeNumber(event.target.value, 1, 1),
+                days: Math.min(
+                  lookbackMaxOf(rule.kind),
+                  wholeNumber(event.target.value, 1, 1),
+                ),
               })
             }
+            // The field shows the days that are asked: a longer window is cut to the longest.
+            onBlur={(event) => {
+              event.target.value = String(rule.days);
+            }}
             className="max-w-40"
           />
         </Field>

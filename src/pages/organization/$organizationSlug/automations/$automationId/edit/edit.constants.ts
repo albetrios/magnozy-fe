@@ -256,6 +256,7 @@ export const BUILDER_KEYS = {
     'likes',
     'viewComments',
     'commenter',
+    'theirName',
     'sampleComment',
     'sampleStoryReply',
     'sampleKeyword',

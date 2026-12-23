@@ -57,6 +57,9 @@ export function LinkDialog({ initial, open, onOpenChange, onSave }: LinkDialogPr
             className="flex flex-col gap-3"
             onSubmit={(event) => {
               event.preventDefault();
+              // React carries a submit through the dialog's portal to the builder's form behind
+              // it, which would save the whole automation (Round 4 bug 5).
+              event.stopPropagation();
               submit();
             }}
           >
