@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { useRef } from 'react';
 import { useTranslation } from 'react-i18next';
 
 import { cn } from '@/lib/utils.ts';
@@ -13,6 +13,7 @@ import {
 import { Input } from '@/shared/components/ui/input.tsx';
 import { useConversationCounts } from '@/shared/hooks/useConversationCounts/index.ts';
 import { useLocaleFormat } from '@/shared/hooks/useLocaleFormat/index.ts';
+import { useSearchDraft } from '@/shared/hooks/useSearchDraft/index.ts';
 import { ChevronDown, Search, X } from '@/shared/icons/index.ts';
 
 import {
@@ -67,22 +68,12 @@ export function InboxToolbar({
     mine: counts?.mine,
     unread: counts?.unread,
   };
-  const [draft, setDraft] = useState(search.q);
-  // The URL changed under the field ("Show all conversations", back): adopt it.
-  const [seenQ, setSeenQ] = useState(search.q);
-  if (search.q !== seenQ) {
-    setSeenQ(search.q);
-    setDraft(search.q);
-  }
-  const timer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
+  const { draft, type: typeSearch } = useSearchDraft({
+    value: search.q,
+    onSearch: (q) => onChange({ q }),
+    settleMs: SEARCH_SETTLE_MS,
+  });
   const inputRef = useRef<HTMLInputElement>(null);
-  useEffect(() => () => clearTimeout(timer.current), []);
-
-  const typeSearch = (value: string) => {
-    setDraft(value);
-    clearTimeout(timer.current);
-    timer.current = setTimeout(() => onChange({ q: value.trim() }), SEARCH_SETTLE_MS);
-  };
 
   const hasUnread = (counts?.unread ?? 0) > 0;
   const current = t(INBOX_KEYS.filters[search.filter]);

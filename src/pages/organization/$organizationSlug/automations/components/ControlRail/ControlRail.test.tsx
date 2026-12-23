@@ -1,8 +1,11 @@
 import { fireEvent, screen } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
+import { useState } from 'react';
 import { describe, expect, it, vi } from 'vitest';
 
 import { renderWithProviders } from '@/tests/utils/renderWithProviders.tsx';
 
+import { validateAutomationsSearch } from '../../automations.search.ts';
 import { ControlRail, type ControlRailProps } from './ControlRail.tsx';
 
 const props = (over: Partial<ControlRailProps> = {}): ControlRailProps => ({
@@ -29,6 +32,30 @@ describe('ControlRail', () => {
       target: { value: 'link' },
     });
     expect(p.onQuery).toHaveBeenCalledWith('link');
+  });
+
+  it('keeps the space of a two-word name typed key by key (#26)', async () => {
+    const asked = vi.fn();
+    /** The rail over the page's own search reader, which trims. */
+    function Page() {
+      const [q, setQ] = useState('');
+      return (
+        <ControlRail
+          {...props({
+            query: q,
+            onQuery: (next) => {
+              asked(next);
+              setQ(validateAutomationsSearch({ q: next }).q ?? '');
+            },
+          })}
+        />
+      );
+    }
+    renderWithProviders(<Page />);
+    const box = await screen.findByTestId('automations-search');
+    await userEvent.type(box, 'board numbers');
+    expect(box).toHaveValue('board numbers');
+    expect(asked).toHaveBeenLastCalledWith('board numbers');
   });
 
   it('changes the sort', async () => {

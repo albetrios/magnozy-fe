@@ -269,7 +269,9 @@ export function useBuilderSave({
     unansweredSaves.delete(saved.id);
     if (detail === null) createdRef.current = saved;
     queryClient.setQueryData(automationKeys.one(saved.id), saved);
-    void queryClient.invalidateQueries({ queryKey: [...automationKeys.all, 'list'] });
+    // The health problems too: an edited text may have ended a stop (#25).
+    for (const read of ['list', 'problems'])
+      void queryClient.invalidateQueries({ queryKey: [...automationKeys.all, read] });
     if (!quiet) notify.success(t(savedToastKey(saved.status)));
     onSaved(saved, detail === null, quiet);
     return saved;

@@ -161,9 +161,7 @@ export function BuilderSheet(props: BuilderSheetProps) {
     onCreated: (saved) => props.onSaved(saved, true),
     onDone: props.onClose,
   });
-  const status = detail
-    ? displayStatusOf({ status: detail.status, health: detail.health })
-    : null;
+  const status = detail ? displayStatusOf(detail) : null;
 
   const requestClose = () => {
     if (props.isCopy && !dirty && canWrite) {
@@ -202,7 +200,7 @@ export function BuilderSheet(props: BuilderSheetProps) {
                 <div className="border-border flex-none border-b px-4 pt-3 pb-3 md:px-6 md:pt-1">
                   <BuilderHeader
                     status={status}
-                    degraded={detail?.status === 'live' && detail.health === 'degraded'}
+                    degraded={status === 'live' && detail?.health === 'degraded'}
                     readOnly={!canWrite}
                     onClose={requestClose}
                     actions={
@@ -224,6 +222,7 @@ export function BuilderSheet(props: BuilderSheetProps) {
               footer={
                 <BuilderFooter
                   status={detail?.status ?? 'draft'}
+                  shownStatus={status ?? 'draft'}
                   issue={issueText}
                   nameMissing={first?.key === 'name'}
                   flagged={tried}
@@ -240,11 +239,12 @@ export function BuilderSheet(props: BuilderSheetProps) {
               }
             >
               <ProblemsCard
-                automation={detail}
+                automation={detail && { ...detail, name: detail.values.name }}
                 channelAccountId={props.channelAccountId}
                 handle={props.handle}
                 canFix={canWrite}
                 onChoosePost={() => view.jump('where')}
+                onEditMessage={() => view.jump('messages')}
               />
               <fieldset disabled={!canWrite} className="contents">
                 <BuilderSections

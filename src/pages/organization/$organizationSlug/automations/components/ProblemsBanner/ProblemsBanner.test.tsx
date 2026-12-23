@@ -12,11 +12,12 @@ const problem: HealthProblem = {
   kind: 'post_unavailable',
   automation: { id: 'aut_1', name: 'Send the guide' },
   channelConnectionId: null,
+  reasons: [],
 };
 
 describe('problem look', () => {
   it('routes account kinds to Reconnect', () => {
-    expect(problemFix('token_expired')).toBe('reconnect');
+    expect(problemFix({ kind: 'token_expired', reasons: [] })).toBe('reconnect');
     expect(problemBadge('token_expired')).toBe('account');
   });
   it('tells a signed-out business from an automation problem', () => {
@@ -26,14 +27,44 @@ describe('problem look', () => {
     expect(isBusinessSignedOut(problem)).toBe(false);
   });
   it('retries failing deliveries and opens the rest', () => {
-    expect(problemFix('delivery_failing')).toBe('retry');
+    expect(problemFix({ kind: 'delivery_failing', reasons: [] })).toBe('retry');
     expect(problemBadge('delivery_failing')).toBe('degraded');
-    expect(problemFix('post_unavailable')).toBe('open');
+    expect(problemFix({ kind: 'post_unavailable', reasons: [] })).toBe('open');
     expect(problemBadge('post_unavailable')).toBe('stopped');
   });
 });
 
 describe('ProblemsBanner', () => {
+  it.each([
+    ['Retry failed', 'one can be sent again', ['wrong_permission', 'tries_used_up']],
+    ['Retry failed', 'the reasons are not known', []],
+    ['Open', 'none can be sent again', ['wrong_permission', 'no_answer']],
+  ])('offers %s on failing messages when %s (#29)', async (label, _when, reasons) => {
+    renderWithProviders(
+      <ProblemsBanner
+        problems={[
+          {
+            ...problem,
+            kind: 'delivery_failing',
+            reasons: reasons.map((reason) => ({ reason, count: 3 })),
+          },
+        ]}
+        handle="nora"
+        canFix
+        canReconnect
+        busyId={null}
+        onFix={vi.fn()}
+        onHide={vi.fn()}
+      />,
+    );
+    expect(await screen.findByRole('button', { name: label })).toBeVisible();
+    const strip = screen.getByTestId('automations-banner-problems');
+    if (label === 'Open') {
+      expect(strip).toHaveTextContent('Open it to see why.');
+      expect(strip).not.toHaveTextContent('Retrying');
+    } else expect(strip).toHaveTextContent('Retrying sends them again.');
+  });
+
   it('renders nothing without problems', () => {
     renderWithProviders(
       <ProblemsBanner
@@ -115,6 +146,7 @@ describe('ProblemsBanner', () => {
       kind: 'token_expired',
       automation: { id: 'aut_1', name: 'Send the guide' },
       channelConnectionId: null,
+      reasons: [],
     };
     const business: HealthProblem = {
       id: 'hlpr_2',

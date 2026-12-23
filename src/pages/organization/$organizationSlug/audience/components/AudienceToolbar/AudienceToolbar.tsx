@@ -1,4 +1,4 @@
-import { type ReactNode, useEffect, useRef, useState } from 'react';
+import { type ReactNode, useRef } from 'react';
 import { useTranslation } from 'react-i18next';
 
 import { cn } from '@/lib/utils.ts';
@@ -10,6 +10,7 @@ import {
   DropdownMenuTrigger,
 } from '@/shared/components/ui/dropdown-menu.tsx';
 import { Input } from '@/shared/components/ui/input.tsx';
+import { useSearchDraft } from '@/shared/hooks/useSearchDraft/index.ts';
 import { Download, MoreHorizontal, Plus, Search, Tag, X } from '@/shared/icons/index.ts';
 
 import {
@@ -63,22 +64,12 @@ export function AudienceToolbar({
   className?: string;
 }) {
   const { t } = useTranslation(AUDIENCE_NS);
-  const [draft, setDraft] = useState(search.q);
-  // The URL changed under the field (Clear filters, back): adopt it.
-  const [seenQ, setSeenQ] = useState(search.q);
-  if (search.q !== seenQ) {
-    setSeenQ(search.q);
-    setDraft(search.q);
-  }
-  const timer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
+  const { draft, type: typeSearch } = useSearchDraft({
+    value: search.q,
+    onSearch: (q) => onChange({ q }),
+    settleMs: SEARCH_SETTLE_MS,
+  });
   const inputRef = useRef<HTMLInputElement>(null);
-  useEffect(() => () => clearTimeout(timer.current), []);
-
-  const typeSearch = (value: string) => {
-    setDraft(value);
-    clearTimeout(timer.current);
-    timer.current = setTimeout(() => onChange({ q: value.trim() }), SEARCH_SETTLE_MS);
-  };
 
   return (
     <div

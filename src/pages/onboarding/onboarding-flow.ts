@@ -68,6 +68,23 @@ export function savedWorkspaceName(draft: string, previous: string): string {
 }
 
 /**
+ * Pure: a made-up workspace name ("{name}'s workspace") that fits the 40 characters a name may
+ * have, whatever the language adds around it: the name part gives way.
+ */
+export function fittedWorkspaceName(
+  name: string,
+  write: (name: string) => string,
+): string {
+  const letters = [...name];
+  let written = write(name);
+  while (written.length > WORKSPACE_NAME_MAX && letters.length > 1) {
+    letters.pop();
+    written = write(letters.join('').trimEnd());
+  }
+  return written;
+}
+
+/**
  * Pure: the `instagram_handle` magnozy-be stores — lower case, no "@", letters, digits,
  * `.` and `_`, 1–30 (`chk_users_instagram_handle`); `null` when the handle is not one.
  */

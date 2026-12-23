@@ -33,6 +33,11 @@ export interface GoLiveOptions {
   onDone: () => void;
 }
 
+/** Pure: whether Instagram's refusals stopped it and no edit of its text has cleared that yet. */
+function isTextRefused(detail: Pick<AutomationDetail, 'stoppedReason'> | null): boolean {
+  return detail?.stoppedReason === 'bad_text';
+}
+
 /**
  * Go live from the builder (D6): the header button (footer ≤767) names the first problem and
  * jumps to it, else asks to confirm; confirming saves unsaved edits, goes live, plays the
@@ -47,6 +52,12 @@ export function useGoLive(options: GoLiveOptions) {
   const [celebrating, setCelebrating] = useState(false);
   const [pausing, setPausing] = useState(false);
 
+  /** Resumed with the same text it would answer nobody (#25): say so and go to its messages. */
+  const sayTextRefused = () => {
+    notify.info(t(KEYS.issue('textRefused')));
+    options.jump('messages');
+  };
+
   const request = () => {
     const first = options.issues[0];
     if (first) {
@@ -55,12 +66,22 @@ export function useGoLive(options: GoLiveOptions) {
       options.jump(first.step);
       return;
     }
+    // Unsaved edits may be the new text: the save decides, in `confirm`.
+    if (!options.needsSave && isTextRefused(options.detail)) {
+      sayTextRefused();
+      return;
+    }
     setAsking(true);
   };
 
   const confirm = async () => {
     const saved = options.needsSave ? await options.saveQuietly() : options.detail;
     if (!saved) return;
+    if (isTextRefused(saved)) {
+      setAsking(false);
+      sayTextRefused();
+      return;
+    }
     const created = options.detail === null;
     const lists = queryClient
       .getQueriesData({ queryKey: [...automationKeys.all, 'list'] })

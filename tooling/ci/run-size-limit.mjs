@@ -87,6 +87,13 @@ const config = [
      * side with `pnpm build --defaults`, main measured 250.69 kB, 10 B under. The entry adds the
      * no-match route's one lazy call for the old email links (bug 30; its table and rule load only
      * there) and `cn()`'s rule for the named layers (Round 3 bug 5). Measured 250.83 kB.
+     *
+     * Within 251 kB, no raise (iterations/fix-lane-fifteen-edge-cases-2026-12-23-ayen, decision D16):
+     * built side by side with no env file and no ambient VITE_ variable, the
+     * first paint grows by 97 B gzipped, all in `boot`: the English "Show Getting started" menu words
+     * (#31, 51 B), the names of the two new shared lazy chunks (24 B) and a second workspace switch
+     * joining the first (#27, 22 B). Already taken out: the menu item's icon (it uses one the first
+     * paint holds) and its key constant. Measured 250.93 kB with bug 30's above.
      */
     limit: '251 kB',
     gzip: true,
