@@ -15,6 +15,12 @@ export const inboxQueryKeys = {
     [...inboxQueryKeys.lists(organizationId), filter, q] as const,
   /** The badge counts — the shared key, so the shell's Inbox badge refreshes with the inbox. */
   counts: conversationCountsQueryKey,
+  /** What the changes poll last answered, its cursor for the next one included. */
+  changes: (organizationId: string | null) =>
+    [...inboxQueryKeys.all(organizationId), 'changes'] as const,
+  /** Every chat's message log. */
+  messageLogs: (organizationId: string | null) =>
+    [...inboxQueryKeys.all(organizationId), 'messages'] as const,
   conversations: (organizationId: string | null) =>
     [...inboxQueryKeys.all(organizationId), 'conversation'] as const,
   conversation: (organizationId: string | null, id: string) =>
