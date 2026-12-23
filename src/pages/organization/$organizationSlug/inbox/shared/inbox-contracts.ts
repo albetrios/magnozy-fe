@@ -49,6 +49,11 @@ export const conversationSchema = z.object({
     sender_type: senderTypeSchema,
     kind: z.string().nullable(),
     preview: z.string().nullable(),
+    /**
+     * It was taken back: the row says so, and `preview` is empty (contract C1 of
+     * fix-inbox-truth-and-handover). Absent from a server of before it.
+     */
+    is_unsent: z.boolean().optional(),
     at: z.string(),
   }),
   window: z.object({
