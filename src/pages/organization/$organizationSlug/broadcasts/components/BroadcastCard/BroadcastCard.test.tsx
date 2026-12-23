@@ -66,6 +66,26 @@ describe('BroadcastCard', () => {
     expect(screen.getByText('5 of 10 sent')).toBeInTheDocument();
   });
 
+  it('shows the numbers of one waiting for chats and opens its report (#21)', () => {
+    const { onOpenReport } = renderCard({
+      status: 'waiting_for_chats',
+      started_at: '2026-12-12T04:30:00.000Z',
+      ends_at: '2026-12-13T04:30:00.000Z',
+      numbers: { matched: 6, sent: 2, skipped: 0, failed: 0, replies: 1, taps: 0 },
+    });
+    for (const [label, value] of [
+      ['Sent', '2'],
+      ['Replied', '1'],
+      ['Tapped', '0'],
+    ] as const) {
+      expect(screen.getByText(label).parentElement).toHaveTextContent(value);
+    }
+    fireEvent.click(screen.getByRole('button', { name: /Open the report/ }));
+    expect(onOpenReport).toHaveBeenCalledTimes(1);
+    expect(screen.getByTestId('broadcast-edit-bc_1')).toBeInTheDocument();
+    expect(screen.getByTestId('broadcast-cancel-bc_1')).toBeInTheDocument();
+  });
+
   it('says no "To N people" before the send has built its audience', () => {
     renderCard({ status: 'scheduled', scheduled_at: '2026-12-12T04:30:00.000Z' });
     expect(screen.queryByText(/^To \d/)).not.toBeInTheDocument();

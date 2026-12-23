@@ -65,7 +65,7 @@ function BroadcastReport() {
 }
 
 /**
- * `$broadcastId/` — the report of a sending or sent broadcast
+ * `$broadcastId/` — the report of a sending or sent broadcast, or of one waiting for chats
  * (broadcast-report.md) as a bottom sheet over the list, and the parent of
  * `edit/`: with the editor open, only the outlet draws. A draft, scheduled
  * or cancelled broadcast has no report and returns to the list; a missing

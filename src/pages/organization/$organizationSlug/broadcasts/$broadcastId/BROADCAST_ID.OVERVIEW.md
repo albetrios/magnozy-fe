@@ -1,10 +1,10 @@
 # One broadcast — the report
 
 Route: `/organization/$organizationSlug/broadcasts/$broadcastId` — the report
-of a sending or sent broadcast as a bottom sheet over the list (900px, up to
-92dvh, 340ms slide; full screen on phones), and the parent of `edit/`. Every
-role reads it. A draft, scheduled or cancelled broadcast has no report and
-returns to the list. The recipient filter lives in the URL
+of a sending or sent broadcast, or of one waiting for chats to open, as a bottom
+sheet over the list (900px, up to 92dvh, 340ms slide; full screen on phones),
+and the parent of `edit/`. Every role reads it. A draft, scheduled or cancelled
+broadcast has no report and returns to the list. The recipient filter lives in the URL
 (`recipientFilter`).
 
 The recipients come from `GET /app/broadcasts/{broadcast_id}/recipients`

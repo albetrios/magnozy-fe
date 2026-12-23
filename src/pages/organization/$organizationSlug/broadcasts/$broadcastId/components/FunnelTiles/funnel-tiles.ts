@@ -43,7 +43,7 @@ export function tilesOf(
       tone: 'mint',
       value: sent,
       sub:
-        broadcast.status === 'sending'
+        broadcast.status !== 'done'
           ? t(KEYS.subs.waiting, {
               count: waiting,
               formattedCount: formatNumber(waiting),

@@ -91,7 +91,7 @@ function ReportMeta({
   const { formatNumber } = useLocaleFormat();
   const ago = (iso: string) => formatAgo(iso, formatNumber);
   const when =
-    broadcast.status === 'sending'
+    broadcast.status !== 'done'
       ? t(KEYS.startedAgo, {
           ago: ago(broadcast.started_at ?? broadcast.updated_at),
         })

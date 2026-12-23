@@ -123,7 +123,7 @@ function SendingProgress({ broadcast }: { broadcast: Broadcast }) {
   );
 }
 
-/** Sent · Replied · Tapped for a finished broadcast. */
+/** Sent · Replied · Tapped for a finished broadcast, and for one waiting for chats so far. */
 function SentStats({ broadcast }: { broadcast: Broadcast }) {
   const { t } = useTranslation(BROADCASTS_NS);
   const { formatNumber } = useLocaleFormat();
@@ -251,8 +251,8 @@ function CardName({
 /**
  * One broadcast's card (broadcasts.md › Anatomy): a tilted status sticker,
  * the name over its status chip and reach, the audience and timing line, the
- * live progress (Sending) or the three numbers (Sent), and the status's
- * actions for writers. Sending and Sent cards open the report.
+ * live progress (Sending) or the three numbers (Sent, Waiting for chats), and
+ * the status's actions for writers. Those three cards open the report.
  */
 export function BroadcastCard({
   broadcast,
@@ -326,7 +326,7 @@ export function BroadcastCard({
             {audienceLine(t, broadcast, segments)} · {whenLine(t, broadcast, format)}
           </span>
         </p>
-        {status === 'sending' || status === 'done' ? (
+        {openReport !== null ? (
           <div className="min-w-0 [grid-area:extra]">
             {status === 'sending' ? (
               <SendingProgress broadcast={broadcast} />

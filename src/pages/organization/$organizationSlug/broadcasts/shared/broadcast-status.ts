@@ -57,8 +57,9 @@ export function actionsOf(status: BroadcastStatus): readonly BroadcastAction[] {
     case 'draft':
       return ['edit', 'delete'];
     case 'scheduled':
-    case 'waiting_for_chats':
       return ['edit', 'cancel'];
+    case 'waiting_for_chats':
+      return ['report', 'edit', 'cancel'];
     case 'sending':
       return ['report', 'cancel'];
     case 'done':
@@ -70,9 +71,12 @@ export function actionsOf(status: BroadcastStatus): readonly BroadcastAction[] {
   }
 }
 
-/** Whether a broadcast has a report (Sending or Sent rows open it). */
+/**
+ * Whether a broadcast has a report: a sending or sent one, and one waiting for chats to open, which
+ * already sends to everyone who writes (#21).
+ */
 export function hasReport(status: BroadcastStatus): boolean {
-  return status === 'sending' || status === 'done';
+  return hasStarted(status) || status === 'waiting_for_chats';
 }
 
 /** How soon a scheduled broadcast is due for it to count as live: within the minute. */
