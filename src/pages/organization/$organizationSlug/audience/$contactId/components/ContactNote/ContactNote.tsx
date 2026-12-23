@@ -93,9 +93,11 @@ export function ContactNote({
     };
   }, []);
 
-  // A newer note read meanwhile shows in a box nobody typed in.
+  // A newer note read meanwhile shows in a box nobody typed in; the box's own save coming
+  // back is no newer note — it would take the space just typed at the end.
   const follow = useEffectEvent((stored: string) => {
     if (refused.current || typed.current.trim() !== base.current) return;
+    if (stored.trim() === base.current) return;
     base.current = stored.trim();
     typed.current = stored;
     setDraft(stored);

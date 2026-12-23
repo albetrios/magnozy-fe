@@ -53,7 +53,7 @@ function subLine({
 
 /**
  * "Used by 1 saved segment: {name}…" — the segments a change of `tag` reaches, or `null` for
- * none. Until their names are read (or when they cannot be), the tag's own count says it.
+ * none. While their names are not read (or older than the tag's own count), the count says it.
  */
 function usedByLine(
   t: TFunction,
@@ -64,7 +64,7 @@ function usedByLine(
   if (names.length > 0) {
     return t(KEYS.usedBy, { count: names.length, names: names.join(', ') });
   }
-  const count = segments ? 0 : (tag.used_by?.segment_count ?? 0);
+  const count = tag.used_by?.segment_count ?? 0;
   return count > 0 ? t(KEYS.usedByCount, { count }) : null;
 }
 

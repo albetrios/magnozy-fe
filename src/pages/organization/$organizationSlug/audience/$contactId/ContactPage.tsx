@@ -23,6 +23,7 @@ import {
 } from '@/shared/hooks/useShowAfter/index.ts';
 import { Lock } from '@/shared/icons/index.ts';
 import { notify } from '@/shared/notify/index.ts';
+import { useOrganizationId } from '@/shared/store/useOrganizationStore/index.ts';
 
 import { tagToneMap } from '../../shared/tag-tones.ts';
 import { AUDIENCE_KEYS, AUDIENCE_NS } from '../audience.constants.ts';
@@ -77,7 +78,8 @@ function ContactBody({
   const tagTones = useMemo(() => tagToneMap(tagsQuery.data ?? []), [tagsQuery.data]);
   const properties = useContactProperties(accountId).data ?? [];
   const update = useUpdateContact(contact.id, accountId);
-  const saveNote = useSaveNote(contact.id);
+  const organizationId = useOrganizationId();
+  const saveNote = useSaveNote();
   const handle = handleOf(contact);
   const conversation = contact.instagram_conversation;
   const createProperty = useCreateProperty(accountId);
@@ -134,7 +136,9 @@ function ContactBody({
         note={contact.note}
         canWrite={canWrite}
         saving={saveNote.isPending}
-        onSave={(save) => saveNote.mutateAsync(save)}
+        onSave={(save) =>
+          saveNote.mutateAsync({ ...save, organizationId, contactId: contact.id })
+        }
       />
       <ContactActions
         handle={handle}

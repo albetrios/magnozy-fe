@@ -3,8 +3,10 @@ import { type ReactNode, useEffect, useRef } from 'react';
 import { useTranslation } from 'react-i18next';
 
 import { cn } from '@/lib/utils.ts';
-import { personLetter } from '@/shared/components/Cells/PersonAvatar/person-name.ts';
-import { personInitials } from '@/shared/components/Cells/PersonAvatar/person-name.ts';
+import {
+  personInitials,
+  personLetter,
+} from '@/shared/components/Cells/PersonAvatar/person-name.ts';
 import { RoleChip } from '@/shared/components/RoleChip/index.ts';
 import { StatusAction } from '@/shared/components/StatusLayout/index.ts';
 import { Spinner } from '@/shared/components/ui/spinner.tsx';

@@ -122,6 +122,7 @@ export function SegmentMenu({
     setOwnNaming(next);
     if (next === null) onSaveOpenChange?.(false);
   };
+  const [renaming, setRenaming] = useState<AudienceSegment | null>(null);
   const [deleting, setDeleting] = useState<AudienceSegment | null>(null);
 
   const writerActive = canWrite ? active : null;
@@ -132,8 +133,14 @@ export function SegmentMenu({
       id: AUDIENCE_TOAST_IDS.viewerSave,
     });
   const startSave = canWrite ? askForName : explainViewerSave;
+  // The one on screen as the box opened: a teammate may delete it before the name is sent.
+  const startRename = (segment: AudienceSegment) => {
+    setRenaming(segment);
+    setNaming('rename');
+  };
   const submitName = async (name: string) => {
-    if (naming === 'rename' && active) await rename.mutateAsync({ id: active.id, name });
+    if (naming === 'rename' && renaming)
+      await rename.mutateAsync({ id: renaming.id, name });
     else setPickedId((await save.mutateAsync({ name, rules })).id);
     setNaming(null);
   };
@@ -159,12 +166,12 @@ export function SegmentMenu({
           onRulesChange(pickedRules);
         }}
         onSave={custom ? startSave : null}
-        onRename={writerActive ? () => setNaming('rename') : null}
+        onRename={writerActive ? () => startRename(writerActive) : null}
         onDelete={writerActive ? () => setDeleting(writerActive) : null}
       />
       <SegmentNameDialog
         mode={naming}
-        initialName={naming === 'rename' ? (active?.name ?? '') : ''}
+        initialName={naming === 'rename' ? (renaming?.name ?? '') : ''}
         busy={save.isPending || rename.isPending}
         onOpenChange={(open) => {
           if (!open) setNaming(null);

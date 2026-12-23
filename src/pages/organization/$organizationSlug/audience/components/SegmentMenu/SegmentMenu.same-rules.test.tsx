@@ -1,3 +1,4 @@
+import { QueryClient } from '@tanstack/react-query';
 import { screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { useState } from 'react';
@@ -114,6 +115,25 @@ describe('two segments with the same rules (Round 5 bug 13)', () => {
     await userEvent.click(screen.getByTestId('confirm-accept'));
     await waitFor(() => expect(deleteAudienceSegment).toHaveBeenCalledWith(HOLI.id));
     expect(deleteAudienceSegment).toHaveBeenCalledTimes(1);
+  });
+
+  it('renames the one the box was opened for, also when it is gone meanwhile', async () => {
+    const queryClient = new QueryClient({
+      defaultOptions: { queries: { retry: false } },
+    });
+    renderWithProviders(<Page />, { queryClient });
+    await pick(HOLI.name);
+    await userEvent.click(await trigger());
+    await userEvent.click(await screen.findByTestId('audience-segment-rename'));
+    const name = await screen.findByRole('textbox', { name: 'Segment name' });
+    listAudienceSegments.mockResolvedValue([DIWALI, EMAIL]);
+    await queryClient.invalidateQueries();
+    await waitFor(() => expect(listAudienceSegments).toHaveBeenCalledTimes(2));
+    expect(name).toHaveValue(HOLI.name);
+    await userEvent.type(name, '{Enter}');
+    await waitFor(() =>
+      expect(renameAudienceSegment).toHaveBeenCalledWith(HOLI.id, HOLI.name),
+    );
   });
 
   it('still names a saved segment a filter made by hand matches', async () => {

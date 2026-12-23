@@ -470,6 +470,12 @@ export interface NoteSave {
   base: string | null;
 }
 
+/** A {@link NoteSave} with the contact it is for. */
+interface ContactNoteSave extends NoteSave {
+  organizationId: string | null;
+  contactId: string;
+}
+
 /** `changed`: the stored note is no longer `base`, so nothing was written. */
 export type NoteSaveOutcome = 'saved' | 'changed';
 
@@ -483,14 +489,19 @@ const sameNote = (left: string | null, right: string | null): boolean =>
  * Save a contact's private note without ever writing over someone else's (Round 5 bug 8):
  * each send names the contact's version. The version also moves for a tag, a property or
  * a new message, so a refused save reads the contact again — the same note goes once more
- * on the new version, another note answers `changed`.
+ * on the new version, another note answers `changed`. The save itself names its contact and
+ * organization: the last text of a contact is saved as the page already shows another.
  */
-export function useSaveNote(contactId: string) {
-  const organizationId = useOrganizationId();
+export function useSaveNote() {
   const queryClient = useQueryClient();
-  const contactKey = audienceQueryKeys.contact(organizationId, contactId);
   return useAppMutation({
-    mutationFn: async ({ note, base }: NoteSave): Promise<NoteSaveOutcome> => {
+    mutationFn: async ({
+      organizationId,
+      contactId,
+      note,
+      base,
+    }: ContactNoteSave): Promise<NoteSaveOutcome> => {
+      const contactKey = audienceQueryKeys.contact(organizationId, contactId);
       const store = (contact: ContactDetail) => {
         queryClient.setQueryData(contactKey, contact);
         return contact;

@@ -1,5 +1,7 @@
+import { QueryClient } from '@tanstack/react-query';
 import type * as TanstackRouter from '@tanstack/react-router';
 import { fireEvent, screen, waitFor } from '@testing-library/react';
+import { useState } from 'react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { HttpError } from '@/shared/errors/HttpError.ts';
@@ -8,20 +10,28 @@ import { renderWithProviders } from '@/tests/utils/renderWithProviders.tsx';
 
 import { contactDetailFixture } from '../shared/audience.fixtures.ts';
 import type { ContactPatch } from '../shared/audience-api.ts';
+import { audienceQueryKeys } from '../shared/audience-query-keys.ts';
 import { ContactPage } from './ContactPage.tsx';
 
 vi.mock('@tanstack/react-router', async (importOriginal) => ({
   ...(await importOriginal<typeof TanstackRouter>()),
-  useParams: () => ({ organizationSlug: 'acme', contactId: 'ct_1' }),
+  useParams: () => ({ organizationSlug: 'acme', contactId: shown.contactId }),
 }));
 vi.mock('@/shared/api/channel-accounts-api.ts', () => ({
   listChannelAccounts: vi.fn(async () => []),
 }));
 
-const { notify, server } = vi.hoisted(() => ({
+const { notify, server, shown } = vi.hoisted(() => ({
+  /** The contact the URL names. */
+  shown: { contactId: 'ct_1' },
   notify: { success: vi.fn(), error: vi.fn(), info: vi.fn() },
   /** The stored contact; every write moves its version, as magnozy-be does. */
-  server: { note: null as string | null, version: 1, patches: [] as unknown[] },
+  server: {
+    note: null as string | null,
+    version: 1,
+    patches: [] as unknown[],
+    saved: [] as [string, unknown][],
+  },
 }));
 vi.mock('@/shared/notify/index.ts', async (original) => ({
   ...(await original<object>()),
@@ -33,11 +43,12 @@ const stored = () =>
   contactDetailFixture({ note: server.note, updated_at: versionTime() });
 
 vi.mock('../shared/audience-api.ts', () => ({
-  getContact: vi.fn(async () => stored()),
+  getContact: vi.fn(async (id: string) => ({ ...stored(), id })),
   listContactTags: vi.fn(async () => []),
   listContactProperties: vi.fn(async () => []),
-  updateContact: vi.fn(async (_id: string, patch: ContactPatch) => {
+  updateContact: vi.fn(async (id: string, patch: ContactPatch) => {
     server.patches.push(patch);
+    server.saved.push([id, patch.note]);
     if (patch.expected_updated_at !== versionTime()) {
       if (patch.expected_updated_at !== undefined) {
         throw new HttpError('changed', 409, '/app/contacts/ct_1', 'PATCH', {
@@ -47,7 +58,7 @@ vi.mock('../shared/audience-api.ts', () => ({
     }
     if (patch.note !== undefined) server.note = patch.note;
     server.version += 1;
-    return stored();
+    return { ...stored(), id };
   }),
 }));
 
@@ -55,6 +66,25 @@ const otherTabSaves = (note: string) => {
   server.note = note;
   server.version += 1;
 };
+
+/** The page with a way to another contact's URL that never closes the drawer. */
+function JumpingPage() {
+  const [, setJumps] = useState(0);
+  return (
+    <>
+      <ContactPage />
+      <button
+        type="button"
+        onClick={() => {
+          shown.contactId = 'ct_2';
+          setJumps((jumps) => jumps + 1);
+        }}
+      >
+        jump to the other contact
+      </button>
+    </>
+  );
+}
 
 async function typeNote(text: string) {
   const box = await screen.findByTestId('contact-note');
@@ -66,7 +96,8 @@ async function typeNote(text: string) {
 describe('the private note in two tabs (Round 5 bug 8)', () => {
   beforeEach(() => {
     notify.error.mockReset();
-    Object.assign(server, { note: null, version: 1, patches: [] });
+    Object.assign(server, { note: null, version: 1, patches: [], saved: [] });
+    shown.contactId = 'ct_1';
     useOrganizationStore.setState({ organizationId: 'org_1', organizationSlug: 'acme' });
   });
 
@@ -115,5 +146,43 @@ describe('the private note in two tabs (Round 5 bug 8)', () => {
       ),
     );
     expect(server.note).toBe('VIP');
+  });
+
+  it('saves a text typed for one contact on that contact, after a jump to another', async () => {
+    const queryClient = new QueryClient({
+      defaultOptions: { queries: { retry: false } },
+    });
+    for (const id of ['ct_1', 'ct_2']) {
+      queryClient.setQueryData(audienceQueryKeys.contact('org_1', id), {
+        ...stored(),
+        id,
+      });
+    }
+    renderWithProviders(<JumpingPage />, { queryClient });
+    const box = await screen.findByTestId('contact-note');
+    fireEvent.change(box, { target: { value: 'secret of one' } });
+    fireEvent.click(screen.getByText('jump to the other contact'));
+    await waitFor(() => expect(server.saved).toEqual([['ct_1', 'secret of one']]));
+  });
+
+  it('leaves the box alone when its own save comes back, a space at the end included', async () => {
+    renderWithProviders(<ContactPage />);
+    const box = await screen.findByTestId('contact-note');
+    fireEvent.change(box, { target: { value: 'Asked about ' } });
+    fireEvent.blur(box);
+    await waitFor(() => expect(server.note).toBe('Asked about'));
+    await waitFor(() => expect(screen.queryByText('Saving…')).not.toBeInTheDocument());
+    expect(box).toHaveValue('Asked about ');
+  });
+
+  it('follows a newer note in a box nobody typed in', async () => {
+    const queryClient = new QueryClient({
+      defaultOptions: { queries: { retry: false } },
+    });
+    renderWithProviders(<ContactPage />, { queryClient });
+    const box = await screen.findByTestId('contact-note');
+    otherTabSaves('VIP');
+    await queryClient.invalidateQueries();
+    await waitFor(() => expect(box).toHaveValue('VIP'));
   });
 });

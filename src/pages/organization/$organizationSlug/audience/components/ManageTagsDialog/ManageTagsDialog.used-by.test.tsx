@@ -28,7 +28,7 @@ const segment = (name: string, items: unknown[]) => ({
 });
 
 function open(tags = [customer, buyer]) {
-  renderWithProviders(
+  return renderWithProviders(
     <ManageTagsDialog
       open
       onOpenChange={vi.fn()}
@@ -152,6 +152,20 @@ describe('ManageTagsDialog and the saved segments that use a tag (Round 5 bug 7)
     open([{ ...customer, used_by: { automation_count: 0, segment_count: 1 } }, buyer]);
     await screen.findByTestId('audience-tag-customer');
     fireEvent.click(row('customer').getByRole('button', { name: 'Rename' }));
+    expect(await screen.findByTestId('audience-tag-rename-used-by')).toHaveTextContent(
+      'Used by 1 saved segment.',
+    );
+  });
+
+  it('still warns when the read names are older than the count', async () => {
+    http.get.mockResolvedValue({ data: [] });
+    const { queryClient } = open([
+      customer,
+      { ...buyer, used_by: { automation_count: 0, segment_count: 1 } },
+    ]);
+    await segmentsRead();
+    await waitFor(() => expect(queryClient.isFetching()).toBe(0));
+    fireEvent.click(row('buyer').getByRole('button', { name: 'Rename' }));
     expect(await screen.findByTestId('audience-tag-rename-used-by')).toHaveTextContent(
       'Used by 1 saved segment.',
     );

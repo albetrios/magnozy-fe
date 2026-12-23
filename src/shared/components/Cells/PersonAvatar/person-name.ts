@@ -6,12 +6,17 @@ export function personFullName(person: {
   return [person.firstName, person.lastName].filter(Boolean).join(' ');
 }
 
-/**
- * A whole emoji at the start of a text: a flag (two regional letters), or a sign with its
- * skin tone or variation mark and every sign joined to it (a family, a profession).
- */
-const LEADING_EMOJI =
-  /^(?:\p{Regional_Indicator}{2}|\p{Extended_Pictographic}(?:\p{Emoji_Modifier}|\uFE0F)?(?:\u200D\p{Extended_Pictographic}(?:\p{Emoji_Modifier}|\uFE0F)?)*)/u;
+/** One sign with its skin tone or variation mark and its tag letters (a region's flag). */
+const EMOJI_SIGN = String.raw`\p{Extended_Pictographic}[\p{Emoji_Modifier}\uFE0F]?[\u{E0020}-\u{E007F}]*`;
+
+/** An emoji of letters or digits: a country's flag (two regional letters), a keycap. */
+const LETTER_EMOJI = String.raw`\p{Regional_Indicator}{2}|[0-9#*]\uFE0F?\u20E3`;
+
+/** A whole emoji at the start of a text: {@link LETTER_EMOJI}, or signs joined into one. */
+const LEADING_EMOJI = new RegExp(
+  String.raw`^(?:${LETTER_EMOJI}|${EMOJI_SIGN}(?:\u200D${EMOJI_SIGN})*)`,
+  'u',
+);
 
 /**
  * The first `count` characters of a text as a person sees them, for a letter avatar: an

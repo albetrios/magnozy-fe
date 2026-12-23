@@ -45,6 +45,8 @@ describe('a letter avatar for a name with an emoji (Round 5 bug 15)', () => {
     ['🇮🇳 Ravi', '🇮🇳'],
     ['👩🏽‍🍳 Chef Asha', '👩🏽‍🍳'],
     ['❤️ Kavya', '❤️'],
+    ['🏴󠁧󠁢󠁥󠁮󠁧󠁿 Emma', '🏴󠁧󠁢󠁥󠁮󠁧󠁿'],
+    ['1️⃣ Shop', '1️⃣'],
     ['Kavya Rao', 'K'],
     ['kavya', 'K'],
     ['प्रिया शर्मा', 'प'],
