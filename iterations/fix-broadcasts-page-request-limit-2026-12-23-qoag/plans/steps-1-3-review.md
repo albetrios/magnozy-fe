@@ -2,7 +2,7 @@
 
 | File       | Read fully? | Kind  | Facts it owns                         | In plan at   |
 | ---------- | ----------- | ----- | ------------------------------------- | ------------ |
-| `BRIEF.md` | yes         | brief | The two changes, four acceptance rows | KICKOFF 5, 9 |
+| `BRIEF.md` | yes         | brief | The two changes, five acceptance rows | KICKOFF 5, 9 |
 
 Delta: n/a — initial.
 

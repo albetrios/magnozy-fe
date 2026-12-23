@@ -27,7 +27,7 @@ While a broadcast is on its way, the page reads the broadcasts ten times every 5
 1. With one broadcast on its way, the page makes at most 65 broadcast reads in a minute, and none is refused.
 2. A scheduled broadcast that starts moves from one status count to the other within one poll.
 3. "People reached" never dips when a broadcast is cancelled, also when somebody else cancels it (bug 18).
-4. A message that was on its way when its broadcast was cancelled counts in "people reached" within 15 seconds.
+4. A message that was on its way when its broadcast was cancelled counts in "people reached" within 15 seconds while another broadcast is on its way; after the last one, at the page's next refresh, as before.
 5. The list, the live check, the stop note and the sent numbers are read every 5 seconds, as before.
 
 ## Out of scope

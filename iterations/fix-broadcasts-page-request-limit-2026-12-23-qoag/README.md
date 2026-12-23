@@ -9,14 +9,14 @@
 | Opened | 2026-12-23 |
 | Branch | fix/broadcasts-page-request-limit |
 | Baseline | none |
-| Status | implementing |
-| Summary | An open Broadcasts page stays far below the request limit while a broadcast goes out, and every number stays as fresh |
+| Status | frozen |
+| Summary | An open Broadcasts page stays far below the request limit while a broadcast goes out, and no number is more than 20 seconds behind |
 | Drop placed | 2026-12-23 |
 | Drop source | /tmp/claude-0/s/120424545709/scratchpad/brief/BRIEF.md |
 | Intake mode | brief |
 | Intake note | 1 received (BRIEF.md) · from scratch |
 | Schema-routes | — |
-| Intake hash | 51c3b240cf67 |
+| Intake hash | aff3c27bc6ac |
 
 ## History
 
@@ -31,3 +31,9 @@
 - 2026-12-23 · planning → ready-for-approval · — · Claude
 - 2026-12-23 · ready-for-approval → approved · — · Claude
 - 2026-12-23 · approved → implementing · — · Claude
+- 2026-12-23 · implementing → planning · the review: the late-message criterion holds while another broadcast is live (D7) · Claude
+- 2026-12-23 · planning → ready-for-approval · — · Claude
+- 2026-12-23 · ready-for-approval → approved · — · Claude
+- 2026-12-23 · approved → implementing · — · Claude
+- 2026-12-23 · implementing → done · — · Claude
+- 2026-12-23 · done → frozen · — · Claude

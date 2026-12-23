@@ -48,4 +48,4 @@ None. Baseline Standing deviations: n/a — Baseline none.
 | --- | ------------------------------------------------------------------- | --------- | ---------- | ---------------------------- | ------------------- | -------- | ------ |
 | 1   | Status counts follow a status change (seen with bugs 17, 21, 26)    | behaviour | —          | fe-kickoff-iteration         | BRIEF AC1, AC2, AC5 | Claude   | done   |
 | 2   | Bug 18 — the cancelled half of the top line is read when one leaves | behaviour | 1          | fe-kickoff-iteration         | BRIEF AC1, AC3, AC4 | Claude   | done   |
-| 3   | Close — the 80-second measurement, gates                            | verify    | 1–2        | fe-kickoff-iteration › Close | BRIEF AC1–AC5       | Claude   | open   |
+| 3   | Close — the 80-second measurement, gates                            | verify    | 1–2        | fe-kickoff-iteration › Close | BRIEF AC1–AC5       | Claude   | done   |
