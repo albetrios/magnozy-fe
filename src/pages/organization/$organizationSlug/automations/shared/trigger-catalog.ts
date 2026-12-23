@@ -66,7 +66,7 @@ export const TRIGGER_META: Record<TriggerType, TriggerMeta> = {
   tag_removed: { family: 'tags', icon: Tag, hasKeywords: false },
 };
 
-/** Ways to start that answer a comment (public reply, "Say hello first" rule). */
+/** Ways to start that answer a comment (the "Say hello first" rule, the post in the preview). */
 export const COMMENT_TRIGGERS: readonly TriggerType[] = [
   'comment',
   'mention',
@@ -84,6 +84,23 @@ const HELLO_TRIGGERS: readonly TriggerType[] = [...COMMENT_TRIGGERS, 'dm_keyword
 /** Pure: whether a way to start has the "Say hello first" step. */
 export function hasHelloStep(trigger: TriggerType): boolean {
   return HELLO_TRIGGERS.includes(trigger);
+}
+
+/**
+ * Ways to start with "Reply under their comment" and "Hide their comment": the ones magnozy-be does
+ * both for. It refuses go-live with either on any other start, a Live's comments and @mentions
+ * included (bug 37).
+ */
+const COMMENT_OPTION_TRIGGERS: readonly TriggerType[] = ['comment', 'ad_comment'];
+
+/** Pure: whether a way to start has the "Reply under their comment" step. */
+export function hasPublicReplyStep(trigger: TriggerType): boolean {
+  return COMMENT_OPTION_TRIGGERS.includes(trigger);
+}
+
+/** Pure: whether a way to start has the "Hide their comment once the DM is sent" switch. */
+export function hasHideCommentSwitch(trigger: TriggerType): boolean {
+  return COMMENT_OPTION_TRIGGERS.includes(trigger);
 }
 
 /** The tone and icon of a way to start. */

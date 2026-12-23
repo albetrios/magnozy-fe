@@ -30,8 +30,8 @@ export interface BuilderFooterProps {
    */
   flagged?: boolean;
   /**
-   * The first problem blocks saving at all (One post with no post picked): the hint is red at
-   * once and Save is disabled, as in the prototype ("Select a post for this scope").
+   * The first problem blocks saving at all (One post with none picked, or a pasted post or story
+   * ID that is no ID): the hint is red at once and Save is disabled, as in the prototype ("Select a post for this scope").
    */
   saveBlocked?: boolean;
   saving: boolean;

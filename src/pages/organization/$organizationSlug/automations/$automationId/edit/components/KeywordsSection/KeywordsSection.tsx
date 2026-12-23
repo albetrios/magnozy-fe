@@ -6,7 +6,11 @@ import { TONE_CLASSES } from '@/shared/app/app-tones.ts';
 import { Check, Plus } from '@/shared/icons/index.ts';
 import { notify } from '@/shared/notify/index.ts';
 
-import { TRIGGER_META, triggerLook } from '../../../../shared/trigger-catalog.ts';
+import {
+  hasHideCommentSwitch,
+  TRIGGER_META,
+  triggerLook,
+} from '../../../../shared/trigger-catalog.ts';
 import {
   BUILDER_KEYS as KEYS,
   BUILDER_NS,
@@ -15,7 +19,7 @@ import {
 import { BUILDER_LIMITS } from '../../edit.contracts.ts';
 import { useBuilderField } from '../../hooks/useBuilderField/index.ts';
 import { AiButton } from '../AiButton/index.ts';
-import { ChipInput, mergeChips } from '../ChipInput/index.ts';
+import { addWords, ChipInput } from '../ChipInput/index.ts';
 import { type SectionHover, SectionShell } from '../SectionShell/index.ts';
 import { SwitchRow } from '../SwitchRow/index.ts';
 import { suggestionsFor } from './keyword-suggestions.ts';
@@ -111,9 +115,16 @@ function TryIt({ keywords }: { keywords: readonly string[] }) {
   );
 }
 
+/** What the help line promises in each match mode: only `similar` forgives a spelling (#19). */
+const HELP_KEY = {
+  similar: KEYS.keywords.help,
+  contains: KEYS.keywords.helpContains,
+  exact: KEYS.keywords.helpExact,
+} as const;
+
 /**
  * The trigger words (automation-builder.md row 3): one card with the keyword chips in the
- * trigger's colour (≤ 50, duplicates refused with a toast), the "Enter" cap and the AI button,
+ * trigger's colour (≤ 50, commas part them, duplicates refused with a toast), the "Enter" cap and the AI button,
  * "Often used", and the "Try it" row; "Answer any message" above it.
  */
 export function KeywordsSection({
@@ -127,6 +138,7 @@ export function KeywordsSection({
   const { t } = useTranslation(BUILDER_NS);
   const [trigger] = useBuilderField('triggerType');
   const [keywords, setKeywords] = useBuilderField('keywords');
+  const [mode] = useBuilderField('keywordMode');
   const [anything, setAnything] = useBuilderField('answersAnything');
   const [hide, setHide] = useBuilderField('hideComment');
   const tint = TONE_CLASSES[triggerLook(trigger).tone].surface;
@@ -136,7 +148,7 @@ export function KeywordsSection({
     <SectionShell
       step="keywords"
       title={t(KEYS.keywordTitle(trigger), { defaultValue: t(KEYS.step('keywords')) })}
-      help={t(KEYS.keywords.help)}
+      help={anything ? undefined : t(HELP_KEY[mode])}
       onHover={onHover}
     >
       {/* The prototype's step is the keyword card alone: no words already answers any message
@@ -157,6 +169,7 @@ export function KeywordsSection({
         >
           <ChipInput
             bare
+            splitWords
             value={keywords}
             onChange={setKeywords}
             label={t(KEYS.keywords.title)}
@@ -165,6 +178,9 @@ export function KeywordsSection({
             max={BUILDER_LIMITS.keywords}
             maxLength={BUILDER_LIMITS.keyword}
             onDuplicate={() => notify.info(t(KEYS.toast.duplicateWord))}
+            onTooLong={() =>
+              notify.info(t(KEYS.toast.keywordLong, { max: BUILDER_LIMITS.keyword }))
+            }
             onLimit={() => notify.info(t(KEYS.toast.keywordLimit))}
             chipClassName={tint}
             testId="builder-keywords"
@@ -173,7 +189,12 @@ export function KeywordsSection({
               <AiButton
                 target="keywords"
                 onSuggest={(words) =>
-                  setKeywords(mergeChips(keywords, words, BUILDER_LIMITS.keywords))
+                  setKeywords(
+                    addWords(keywords, words.join(','), {
+                      max: BUILDER_LIMITS.keywords,
+                      maxLength: BUILDER_LIMITS.keyword,
+                    }).next,
+                  )
                 }
               />
             }
@@ -186,7 +207,7 @@ export function KeywordsSection({
           <TryIt keywords={keywords} />
         </div>
       )}
-      {trigger === 'comment' ? (
+      {hasHideCommentSwitch(trigger) ? (
         <SwitchRow
           boxed
           label={t(KEYS.where.hide)}

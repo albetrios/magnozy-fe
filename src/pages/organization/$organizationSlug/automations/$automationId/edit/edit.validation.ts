@@ -1,4 +1,5 @@
 import { utf8ByteLength } from '@/lib/utf8-byte-length.ts';
+import { missingStarterLink } from '@/shared/app/starter-message.ts';
 
 import { isUntestedTrigger } from '../../shared/start-catalog.ts';
 import { COMMENT_TRIGGERS, TRIGGER_META } from '../../shared/trigger-catalog.ts';
@@ -6,6 +7,7 @@ import {
   BUILDER_LIMITS as LIMITS,
   type BuilderValues,
   HTTPS_URL,
+  INSTAGRAM_ID,
   type LinkButton,
 } from './edit.contracts.ts';
 import { type BuilderStep, railSteps } from './edit.rail.ts';
@@ -44,14 +46,41 @@ export function linkIssue(link: LinkButton): 'link' | 'https' | null {
   return HTTPS_URL.test(url) ? null : 'https';
 }
 
+/** Pure: the post or story ID in what was typed or pasted — trimmed, '' when it is none (a link). */
+export function mediaIdOf(typed: string): string {
+  const id = typed.trim();
+  return INSTAGRAM_ID.test(id) ? id : '';
+}
+
+/**
+ * The problems magnozy-be refuses a save for, not only a go-live: "One post" with none picked, and
+ * a pasted post or story ID that is no ID (#20). While one is the first problem, Save is off.
+ */
+const SAVE_BLOCKING_ISSUES: readonly string[] = ['post', 'postId', 'storyId'];
+
+/** Pure: whether a problem stops Save too. */
+export function blocksSave(issue: BuilderIssue | undefined): boolean {
+  return issue !== undefined && SAVE_BLOCKING_ISSUES.includes(issue.key);
+}
+
+/** Pure: the picked ID's problem — `none` when empty, `wrong` when it is no ID — or `null`. */
+function mediaIdIssue(
+  typed: string,
+  { none, wrong }: { none: string; wrong: string },
+): string | null {
+  if (!typed.trim()) return none;
+  return mediaIdOf(typed) ? null : wrong;
+}
+
 function whereIssues(
   values: BuilderValues,
   steps: readonly BuilderStep[],
 ): BuilderIssue[] {
   const issues: BuilderIssue[] = [];
   if (steps.includes('where')) {
-    if (values.targetScope === 'specific' && !values.targetMediaId.trim()) {
-      issues.push({ key: 'post', step: 'where' });
+    if (values.targetScope === 'specific') {
+      const key = mediaIdIssue(values.targetMediaId, { none: 'post', wrong: 'postId' });
+      if (key) issues.push({ key, step: 'where' });
     }
     if (
       values.targetScope === 'between' &&
@@ -60,12 +89,9 @@ function whereIssues(
       issues.push({ key: 'dateRange', step: 'where' });
     }
   }
-  if (
-    steps.includes('story') &&
-    values.targetScope === 'specific' &&
-    !values.targetStoryId.trim()
-  ) {
-    issues.push({ key: 'story', step: 'story' });
+  if (steps.includes('story') && values.targetScope === 'specific') {
+    const key = mediaIdIssue(values.targetStoryId, { none: 'story', wrong: 'storyId' });
+    if (key) issues.push({ key, step: 'story' });
   }
   return issues;
 }
@@ -85,6 +111,25 @@ function triggerIssues(values: BuilderValues): BuilderIssue[] {
     issues.push({ key: 'refCode', step: 'refCode' });
   }
   return issues;
+}
+
+/**
+ * Pure: the starter message left without the link button it promises (#16), as an issue — or, on
+ * a comment start with the hello off, where no link fits, the one that says how to get out.
+ */
+function starterIssues(values: BuilderValues): BuilderIssue[] {
+  const missing = missingStarterLink({
+    isCommentStart: COMMENT_TRIGGERS.includes(values.triggerType),
+    helloOn: values.helloOn,
+    messages: values.messages.map((message) =>
+      message.kind === 'text'
+        ? { text: message.text, hasLink: message.links.length > 0 }
+        : { text: null, hasLink: false },
+    ),
+  });
+  if (!missing) return [];
+  const key = missing.canAddLink ? 'starterLink' : 'starterWords';
+  return [{ key, params: { n: missing.n }, step: 'messages' }];
 }
 
 function messageIssues(values: BuilderValues): BuilderIssue[] {
@@ -112,6 +157,7 @@ function messageIssues(values: BuilderValues): BuilderIssue[] {
     const bad = message.links.map(linkIssue).find((issue) => issue !== null);
     if (bad) issues.push({ key: bad, step: 'messages' });
   });
+  issues.push(...starterIssues(values));
   const isComment = COMMENT_TRIGGERS.includes(values.triggerType);
   const plain =
     values.messages.length === 1 &&

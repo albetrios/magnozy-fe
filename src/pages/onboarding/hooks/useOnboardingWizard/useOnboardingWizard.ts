@@ -4,6 +4,9 @@ import { useTranslation } from 'react-i18next';
 import { useShallow } from 'zustand/react/shallow';
 
 import { queryClient } from '@/core/http/queryClient.ts';
+import { i18n } from '@/lib/i18n/index.ts';
+import { ensureNamespace } from '@/lib/i18n/load-namespace.ts';
+import { I18N_NAMESPACES } from '@/lib/i18n/namespaces.ts';
 import { ANALYTICS_EVENTS } from '@/shared/analytics/analytics.constants.ts';
 import { captureAnalyticsEvent } from '@/shared/analytics/capture.ts';
 import { authApi } from '@/shared/api/auth-api.ts';
@@ -14,6 +17,7 @@ import { isOrganizationMfaRequired } from '@/shared/errors/HttpError.ts';
 import { mapFrontendError } from '@/shared/errors/map-frontend-error.ts';
 import { useMeContext } from '@/shared/hooks/useMeContext/index.ts';
 import { notify } from '@/shared/notify/index.ts';
+import { useLocaleStore } from '@/shared/store/useLocaleStore/index.ts';
 import {
   ONBOARDING_STEPS,
   type OnboardingGoal,
@@ -49,6 +53,9 @@ import {
   GOAL_LOOKS,
   instagramHandleOf,
   templateBodyOf,
+  type TemplateCopy,
+  templateNeedsHello,
+  templatePromisesButton,
 } from '../../onboarding-flow.ts';
 
 /** The workspace the wizard runs in: the one it created, or the one the user joined. */
@@ -56,6 +63,18 @@ export interface WizardWorkspace {
   id: string;
   slug: string;
   name: string;
+}
+
+/** For a goal that must say hello first: the builder's own starter hello, loaded when needed. */
+async function starterHelloOf(
+  goal: OnboardingGoal,
+  copy: TemplateCopy,
+): Promise<TemplateCopy['hello']> {
+  if (!templateNeedsHello(goal, copy)) return undefined;
+  const ns = I18N_NAMESPACES.automationBuilder;
+  await ensureNamespace(useLocaleStore.getState().locale, ns);
+  const t = i18n.getFixedT(null, ns);
+  return { text: t('seed.helloText'), button: t('seed.helloButton') };
 }
 
 /** Pure: the sole active team the user already belongs to (an invitee), when nothing was created. */
@@ -124,8 +143,13 @@ export function useOnboardingWizard() {
   const step = ONBOARDING_STEPS[store.stepIndex] ?? 'connect';
   const goal = store.data.goal;
   const [busy, setBusy] = useState<Exit | 'workspace' | null>(null);
-  /** The automation a failed go-live left as a draft — a retry goes live with it. */
-  const createdAutomation = useRef<{ id: string; name: string } | null>(null);
+  /**
+   * The automation a failed exit left as a draft, under the key it was made with: a retry for the
+   * same goal and account takes it, another goal makes its own (#16).
+   */
+  const createdAutomation = useRef<{ key: string; id: string; name: string } | null>(
+    null,
+  );
 
   const defaultName = (name: string) =>
     t(KEYS.workspace.defaultName, {
@@ -372,12 +396,22 @@ export function useOnboardingWizard() {
   const welcomeToast = (workspace: WizardWorkspace) =>
     notify.success(t(KEYS.welcomeToast, { workspace: workspace.name, firstName }));
 
-  /** Step 4: Go live, Edit it first, or Skip for now. */
-  const exit = async (kind: Exit) => {
+  /**
+   * Step 4: Go live, Edit it first (or "Add your link"), or Skip for now. Going live with words
+   * that promise a button the template cannot have opens the draft in the builder instead (#16);
+   * without an account, both connect Instagram first.
+   */
+  const exit = async (asked: Exit) => {
     if (busy) return;
-    setBusy(kind);
     const state = useOnboardingStore.getState();
     const chosen: OnboardingGoal = state.data.goal ?? DEFAULT_GOAL;
+    const copy: TemplateCopy = {
+      name: t(KEYS.template(chosen, 'name')),
+      you: t(KEYS.template(chosen, 'you')),
+      freebie: t(KEYS.template(chosen, 'freebie')),
+      words: asList(t(KEYS.template(chosen, 'words'), { returnObjects: true })),
+    };
+    setBusy(asked);
     const workspaceName = state.data.workspaceName || defaultName(firstName);
     let workspace: WizardWorkspace;
     try {
@@ -390,35 +424,32 @@ export function useOnboardingWizard() {
     }
     const base = `/organization/${workspace.slug}`;
     // Skip, or a step 4 with no Instagram account to run on: nothing is created.
-    const channelAccountId = kind === 'skip' ? null : await accountId();
+    const channelAccountId = asked === 'skip' ? null : await accountId();
+    const kind = templatePromisesButton(chosen, copy)
+      ? linkExitOf(asked, channelAccountId !== null)
+      : asked;
     if (kind === 'skip' || !channelAccountId) {
       await exitWithoutAutomation(kind, workspace, chosen);
       return;
     }
 
     // Create (once) — the md's create-fail toast on any refusal.
+    const key = automationKeyOf(workspace.id, chosen, channelAccountId);
+    let automation = createdAutomation.current;
     try {
-      createdAutomation.current ??= await createOnboardingAutomation(
-        templateBodyOf(
-          chosen,
-          {
-            name: t(KEYS.template(chosen, 'name')),
-            you: t(KEYS.template(chosen, 'you')),
-            freebie: t(KEYS.template(chosen, 'freebie')),
-            words: asList(t(KEYS.template(chosen, 'words'), { returnObjects: true })),
-          },
-          channelAccountId,
-        ),
-        automationKeyOf(workspace.id, chosen),
-      );
-      if (kind === 'live') await goLiveOnboardingAutomation(createdAutomation.current.id);
+      if (automation?.key !== key) {
+        copy.hello = await starterHelloOf(chosen, copy);
+        const body = templateBodyOf(chosen, copy, channelAccountId);
+        automation = { key, ...(await createOnboardingAutomation(body, key)) };
+        createdAutomation.current = automation;
+      }
+      if (kind === 'live') await goLiveOnboardingAutomation(automation.id);
     } catch (error) {
       reportError(error, { scope: 'onboarding.automation' });
       notify.error(t(KEYS.createFailed), { id: 'onboarding-automation' });
       setBusy(null);
       return;
     }
-    const automation = createdAutomation.current;
     try {
       if (kind === 'live') {
         notify.success(t(KEYS.liveToast, { name: automation.name }));
@@ -460,6 +491,15 @@ export function useOnboardingWizard() {
     confirmWorkspace,
     exit,
   };
+}
+
+/**
+ * Pure: the exit for words that promise a button they lack (#16): the draft is edited, never put
+ * live; with no account to make it on, the `live` exit's "Connect Instagram" comes first.
+ */
+function linkExitOf(asked: Exit, hasAccount: boolean): Exit {
+  if (asked === 'skip') return asked;
+  return hasAccount ? 'edit' : 'live';
 }
 
 /** Pure: a translated list (`returnObjects`) as strings. */

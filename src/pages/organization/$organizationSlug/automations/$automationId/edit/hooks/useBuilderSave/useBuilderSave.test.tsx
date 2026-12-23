@@ -179,6 +179,25 @@ describe('useBuilderSave helpers', () => {
   });
 });
 
+describe('useBuilderSave on a "Next post" target (#17)', () => {
+  it('sends the post it already found, not one picked and left since', async () => {
+    vi.resetAllMocks();
+    const held = detailFromWire({
+      ...wireOf('aut_next', 'v1', ME),
+      trigger_type: 'comment',
+      target_scope: 'next',
+      target_instagram_media_id: '17890001',
+    });
+    api.updateAutomation.mockResolvedValueOnce(held);
+    const { result } = renderSave(held);
+    await act(() => result.current.save({ ...held.values, targetMediaId: '17890009' }));
+    expect(api.updateAutomation.mock.lastCall?.[1]).toMatchObject({
+      target_scope: 'next',
+      target_instagram_media_id: '17890001',
+    });
+  });
+});
+
 describe('useBuilderSave on a 409 record_changed (#15)', () => {
   beforeEach(() => {
     vi.resetAllMocks();

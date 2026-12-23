@@ -25,3 +25,46 @@ export function mergeChips(
   }
   return next;
 }
+
+/** What ends a trigger word: a comma in any script we ship (`,` `،` `，` `、`) or a new line. */
+const WORD_SEPARATOR = /[,\u060C\uFF0C\u3001\r\n]+/u;
+
+/** The list after {@link addWords}, and what could not be added. */
+export interface AddedWords {
+  next: string[];
+  /** The pieces not added (too long, or over the limit), for the box to keep. */
+  left: string;
+  /** Why something was not added; a repeat counts only when nothing new came with it. */
+  refused: 'tooLong' | 'limit' | 'duplicate' | null;
+}
+
+/** Pure: the list with every comma-separated word of `typed` added, each as {@link addChip} does. */
+export function addWords(
+  list: readonly string[],
+  typed: string,
+  { max, maxLength }: { max: number; maxLength: number },
+): AddedWords {
+  let next = [...list];
+  const left: string[] = [];
+  const refused = new Set<AddedWords['refused']>();
+  for (const piece of typed.split(WORD_SEPARATOR)) {
+    const word = piece.trim();
+    const result = addChip(next, word, { max });
+    if ('refused' in result) {
+      if (result.refused === 'empty') continue;
+      refused.add(result.refused);
+      if (result.refused === 'limit') left.push(word);
+    } else if (word.length > maxLength) {
+      refused.add('tooLong');
+      left.push(word);
+    } else next = result.next;
+  }
+  const isRepeat = refused.has('duplicate') && next.length === list.length;
+  const reasons = ['tooLong', 'limit'] as const;
+  return {
+    next,
+    left: left.join(', '),
+    refused:
+      reasons.find((reason) => refused.has(reason)) ?? (isRepeat ? 'duplicate' : null),
+  };
+}

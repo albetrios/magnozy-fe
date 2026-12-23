@@ -10,9 +10,19 @@ over the list (full screen below 768px) with the header, the jump rail of the tr
 - `EditPage.tsx` — loads the automation (or seeds a `new` draft from `?start=`), wires close / saved;
   a 404 (deleted, or in another team) shows the not-found state with only "Back to automations".
 - `edit.contracts.ts` — the form values (`builderValuesSchema`), the detail wire schema, limits.
-- `edit.mapping.ts` — wire ⇄ form values; `toWriteBody` keeps saved parts the builder does not edit.
-- `edit.validation.ts` — go-live problems (incl. the 4 date-window rules) and the https link rule (D36).
-- `edit.rail.ts` — `railSteps(trigger)`, the per-trigger step list (D38).
+- `edit.mapping.ts` — wire ⇄ form values; `toWriteBody` keeps saved parts the builder does not edit
+  and sends only the target its scope uses: a post for "One post" (for "Next post" only the one
+  already found), a story for one story, dates for a date range. The rest stays in the form (#17).
+  A stored target the builder does not offer (from one post on, a Live's) is saved back as it is and
+  shows no choice as picked; picking one replaces it.
+- `edit.validation.ts` — go-live problems (incl. the 4 date-window rules), the https link rule (D36) and
+  the post / story ID rule: 1–64 digits (#20). `blocksSave` names the problems that switch Save off too.
+  A starter message that still promises a button — the builder's, or onboarding's — needs a link
+  button (`starterLink`, #16; `@/shared/app/starter-message.ts` knows the words in every language): Go
+  live opens its link box. Where a comment reply can hold no link (hello off) it says to change the
+  words or turn the hello on; a draft without a hello yet (onboarding's) then gets the starter one.
+- `edit.rail.ts` — `railSteps(trigger)`, the per-trigger step list (D38). "Reply under their comment"
+  and, under the words, "Hide their comment" show for post and ad comments only (bug 37).
 - `edit.api.ts` — get / create (first Save) / update (`expected_updated_at`); the parts the
   account's plan leaves off (`listPlanLockedFeatures`, the channel account's capabilities read).
 - `edit.constants.ts` — keys, test ids, timings (hover 130, spy lock 800, dry run 2100/2300/1900).
@@ -33,9 +43,18 @@ over the list (full screen below 768px) with the header, the jump rail of the tr
   `reply_like_person` answered `plan_lacks_feature`, lane eleven #39): each shows the "Creator" pill
   (`components/CreatorPill/`) and the upgrade note, and its switch can be turned off but not on.
   Nothing is locked while the read loads or after it failed; go-live still refuses in words.
+- `components/MediaIdField/` — the box a post's or story's ID is pasted into: spaces are dropped, and
+  anything but a number ID says so under the box, in the footer, and is not saved (#20).
+- `components/ChipInput/` — the chip boxes. Trigger words alone turn `splitWords` on: a comma (of any
+  script) or a pasted line parts them, and 100 characters count per word (#18). Reply lines,
+  questions, wordings and tags keep their commas. Enter while an input method composes adds nothing.
+- `components/KeywordsSection/` — the words. Its help line says what the saved match mode does (a close
+  spelling, the word in the message, the whole message) and is hidden while any message is answered (#19).
 - `components/RefCodeSection/` — the name of a link / QR code start and, once that name is saved,
   the finished link magnozy-be answers (`link_url`) with Copy and its QR code (bug 40).
 - `components/TriggerSection/change-start.model.ts` — what "Change" keeps: the target, its dates, the
   keywords and the link name only when the new start can use them (scope back to `any` otherwise);
-  the hello switch stays as it is, and a save stores it on only for a start that shows the hello
-  step (`hasHelloStep`, bug 35).
+  the hello, "Reply under their comment" and "Hide their comment" switches stay as they are, and a save
+  stores each on only for a start that shows it (`hasHelloStep`, `hasPublicReplyStep`,
+  `hasHideCommentSwitch`; bugs 35, 37). One an older save left on (`hasHiddenOption`) is saved off
+  before go-live.

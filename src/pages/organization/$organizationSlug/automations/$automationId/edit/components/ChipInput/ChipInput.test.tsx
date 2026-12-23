@@ -3,7 +3,7 @@ import { describe, expect, it, vi } from 'vitest';
 
 import { renderWithProviders } from '@/tests/utils/renderWithProviders.tsx';
 
-import { addChip } from './chip-input.model.ts';
+import { addChip, addWords } from './chip-input.model.ts';
 import { ChipInput } from './ChipInput.tsx';
 
 describe('addChip', () => {
@@ -20,7 +20,73 @@ describe('addChip', () => {
   });
 });
 
+describe('addWords (#18)', () => {
+  const limits = { max: 50, maxLength: 10 };
+
+  it.each([
+    ['price, cost, rate'],
+    ['price،cost،rate'],
+    ['price，cost，rate'],
+    ['price、cost、rate'],
+    ['price\ncost\r\nrate'],
+    [' price ,, cost , PRICE,rate, '],
+  ])('makes one word of each piece of %j', (typed) => {
+    expect(addWords([], typed, limits)).toEqual({
+      next: ['price', 'cost', 'rate'],
+      left: '',
+      refused: null,
+    });
+  });
+
+  it('keeps a phrase whole, and a stored word with a comma as it is', () => {
+    expect(addWords(['a, b'], 'how much', limits).next).toEqual(['a, b', 'how much']);
+  });
+
+  it('says a repeat only when nothing new came with it', () => {
+    expect(addWords(['Price'], 'price, cost', limits)).toEqual({
+      next: ['Price', 'cost'],
+      left: '',
+      refused: null,
+    });
+    expect(addWords(['Price'], 'price', limits).refused).toBe('duplicate');
+  });
+
+  it('hands back the pieces that are too long or over the limit', () => {
+    expect(addWords([], 'price, elevenchars, cost', limits)).toEqual({
+      next: ['price', 'cost'],
+      left: 'elevenchars',
+      refused: 'tooLong',
+    });
+    expect(addWords(['a'], 'b, c, d', { max: 2, maxLength: 10 })).toEqual({
+      next: ['a', 'b'],
+      left: 'c, d',
+      refused: 'limit',
+    });
+  });
+});
+
 describe('ChipInput', () => {
+  it('keeps the commas of a list that does not split', async () => {
+    const onChange = vi.fn();
+    renderWithProviders(
+      <ChipInput
+        value={[]}
+        onChange={onChange}
+        placeholder=""
+        label="Replies"
+        removeLabel={(chip) => `Remove ${chip}`}
+        max={5}
+        maxLength={100}
+        testId="chips"
+      />,
+    );
+    const input = await screen.findByTestId('chips');
+    fireEvent.change(input, { target: { value: 'Sent, check your DMs' } });
+    fireEvent.keyDown(input, { key: 'Enter' });
+    expect(onChange).toHaveBeenCalledWith(['Sent, check your DMs']);
+    expect(input).toHaveAttribute('maxlength', '100');
+  });
+
   it('adds on Enter and reports duplicates', async () => {
     const onChange = vi.fn();
     const onDuplicate = vi.fn();

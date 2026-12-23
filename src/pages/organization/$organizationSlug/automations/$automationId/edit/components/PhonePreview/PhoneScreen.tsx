@@ -1,10 +1,12 @@
 import { useTranslation } from 'react-i18next';
 
 import { usePickedMedia } from '../../../../shared/hooks/usePickableMedia/index.ts';
+import { hasPublicReplyStep } from '../../../../shared/trigger-catalog.ts';
 import { BUILDER_KEYS as KEYS, BUILDER_NS } from '../../edit.constants.ts';
 import type { BuilderValues } from '../../edit.contracts.ts';
 import type { DryStage, PreviewSurface, SourceKind } from '../../edit.preview.ts';
 import type { BuilderStep } from '../../edit.rail.ts';
+import { mediaIdOf } from '../../edit.validation.ts';
 import { dmBubbles, openingWords, revealOf } from './preview-bubbles.ts';
 import { DmScreen, InboxScreen, PostScreen, StoryScreen } from './PreviewScreens.tsx';
 
@@ -32,11 +34,15 @@ interface SourceScreenProps {
   focus: BuilderStep | null;
 }
 
-/** The post header's line under the handle: the scope, the picked post, or "Pick a post" (H:9299). */
+/** The post header's line under the handle: the scope, the picked post, or "Pick a post" (H:9299);
+ * nothing for a stored scope the builder does not offer (#17). */
 function postLabelOf(values: BuilderValues, t: (key: string) => string): string {
   if (values.targetScope === 'next') return t(KEYS.preview.nextPost);
-  if (values.targetScope !== 'specific') return t(KEYS.preview.anyPost);
-  return values.targetMediaId || t(KEYS.preview.pickPost);
+  if (values.targetScope === 'any' || values.targetScope === 'between') {
+    return t(KEYS.preview.anyPost);
+  }
+  if (values.targetScope !== 'specific') return '';
+  return mediaIdOf(values.targetMediaId) || t(KEYS.preview.pickPost);
 }
 
 /** The picked post or story behind the source screen (`null` until loaded or when none). */
@@ -44,8 +50,14 @@ function usePickedSource(kind: SourceKind, values: BuilderValues) {
   const specific = values.targetScope === 'specific';
   const isPost = kind === 'post';
   return {
-    post: usePickedMedia('media', specific && isPost ? values.targetMediaId : ''),
-    story: usePickedMedia('stories', specific && !isPost ? values.targetStoryId : ''),
+    post: usePickedMedia(
+      'media',
+      specific && isPost ? mediaIdOf(values.targetMediaId) : '',
+    ),
+    story: usePickedMedia(
+      'stories',
+      specific && !isPost ? mediaIdOf(values.targetStoryId) : '',
+    ),
   };
 }
 
@@ -60,6 +72,7 @@ function SourceScreen({
 }: SourceScreenProps) {
   const { t } = useTranslation(BUILDER_NS);
   const { post, story } = usePickedSource(kind, values);
+  const hasReply = values.publicReplyOn && hasPublicReplyStep(values.triggerType);
   if (kind !== 'post') {
     return (
       <StoryScreen
@@ -82,7 +95,7 @@ function SourceScreen({
       postLabel={post?.caption?.split('\n')[0] ?? postLabelOf(values, t)}
       focus={focus}
       comment={showComment ? comment : null}
-      reply={values.publicReplyOn ? (values.publicReplies[0] ?? null) : null}
+      reply={hasReply ? (values.publicReplies[0] ?? null) : null}
     />
   );
 }

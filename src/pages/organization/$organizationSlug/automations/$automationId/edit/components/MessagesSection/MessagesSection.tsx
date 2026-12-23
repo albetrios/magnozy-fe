@@ -9,6 +9,7 @@ import {
   BUILDER_LIMITS,
   type BuilderValues,
   type LinkButton,
+  type TextMessage,
 } from '../../edit.contracts.ts';
 import { messageId } from '../../edit.mapping.ts';
 import { LinkDialog } from '../LinkDialog/index.ts';
@@ -22,20 +23,40 @@ interface LinkTarget {
   link: number | null;
 }
 
+/** Props for "Send your messages": the hover hand-off and a link asked for from outside. */
+export interface MessagesSectionProps {
+  onHover?: SectionHover;
+  /** The message (from 0) go-live asks a link for: its "Add link button" box opens (#16). */
+  linkAsk?: number | null;
+  /** The asked-for box closed, saved or not. */
+  onLinkAskDone?: () => void;
+}
+
 /**
  * "Send your messages": up to 10 messages in order — text with link buttons (https only,
  * D36), a wait before each, move / remove. Messages the builder cannot edit yet (pictures,
  * cards…) are kept as they are and shown as a note.
  */
-export function MessagesSection({ onHover }: { onHover?: SectionHover }) {
+export function MessagesSection({
+  onHover,
+  linkAsk = null,
+  onLinkAskDone,
+}: MessagesSectionProps) {
   const { t } = useTranslation(BUILDER_NS);
-  const { control, setValue } = useFormContext<BuilderValues>();
+  const { control, getValues, setValue } = useFormContext<BuilderValues>();
   const { fields, append, remove, move, update } = useFieldArray({
     control,
     name: 'messages',
     keyName: 'key',
   });
-  const [target, setTarget] = useState<LinkTarget | null>(null);
+  const [picked, setPicked] = useState<LinkTarget | null>(null);
+  const asked: LinkTarget | null =
+    linkAsk === null ? null : { message: linkAsk, link: null };
+  const target = picked ?? asked;
+  const closeLink = () => {
+    setPicked(null);
+    onLinkAskDone?.();
+  };
 
   const targetMessage = target ? fields[target.message] : undefined;
   const editing =
@@ -43,14 +64,27 @@ export function MessagesSection({ onHover }: { onHover?: SectionHover }) {
       ? (targetMessage.links[target.link] ?? null)
       : null;
 
+  /** Changes a part of a text message as it is now: `fields` never see what was typed (#16). */
+  const change = (
+    index: number,
+    part: (message: TextMessage) => Partial<Pick<TextMessage, 'links' | 'waitMinutes'>>,
+  ) => {
+    const message = getValues(`messages.${index}`);
+    if (message.kind === 'text') update(index, { ...message, ...part(message) });
+  };
+
+  const removeLink = (index: number, link: number) =>
+    change(index, ({ links }) => ({ links: links.filter((_, at) => at !== link) }));
+
   const saveLink = (link: LinkButton) => {
-    if (!target || targetMessage?.kind !== 'text') return;
-    const links =
-      target.link === null
-        ? [...targetMessage.links, link]
-        : targetMessage.links.map((item, at) => (at === target.link ? link : item));
-    update(target.message, { ...targetMessage, links });
-    setTarget(null);
+    if (!target) return;
+    change(target.message, ({ links }) => ({
+      links:
+        target.link === null
+          ? [...links, link]
+          : links.map((item, at) => (at === target.link ? link : item)),
+    }));
+    closeLink();
   };
 
   return (
@@ -70,18 +104,13 @@ export function MessagesSection({ onHover }: { onHover?: SectionHover }) {
             onMove={(to) => move(index, to)}
             onRemove={() => remove(index)}
             onCycleWait={() =>
-              update(index, { ...field, waitMinutes: nextWait(field.waitMinutes) })
+              change(index, ({ waitMinutes }) => ({ waitMinutes: nextWait(waitMinutes) }))
             }
-            onEditLink={(link) => setTarget({ message: index, link })}
+            onEditLink={(link) => setPicked({ message: index, link })}
             onText={(text) =>
               setValue(`messages.${index}.text`, text, { shouldDirty: true })
             }
-            onRemoveLink={(link) =>
-              update(index, {
-                ...field,
-                links: field.links.filter((_, at) => at !== link),
-              })
-            }
+            onRemoveLink={(link) => removeLink(index, link)}
           />
         ) : (
           <p
@@ -112,7 +141,7 @@ export function MessagesSection({ onHover }: { onHover?: SectionHover }) {
           key={`${target.message}-${target.link ?? 'new'}`}
           open
           initial={editing}
-          onOpenChange={(open) => (open ? undefined : setTarget(null))}
+          onOpenChange={(open) => (open ? undefined : closeLink())}
           onSave={saveLink}
         />
       ) : null}

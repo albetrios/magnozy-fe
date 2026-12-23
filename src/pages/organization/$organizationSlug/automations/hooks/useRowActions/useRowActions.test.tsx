@@ -11,13 +11,22 @@ import {
   useRowActions,
 } from './useRowActions.ts';
 
-const keywords = vi.hoisted(() => vi.fn());
+/** What the detail read answers: the words, the hello and the messages. */
+const content = vi.hoisted(() =>
+  vi.fn(() =>
+    Promise.resolve({
+      keywords: ['guide'],
+      helloOn: false,
+      messages: [{ text: 'Hi' as string | null, hasLink: false }],
+    }),
+  ),
+);
 const goLiveCall = vi.hoisted(() => vi.fn());
 const openBackfill = vi.hoisted(() => vi.fn());
 const startBackfill = vi.hoisted(() => vi.fn());
 vi.mock('../../shared/automation-api.ts', async (importOriginal) => ({
   ...(await importOriginal<object>()),
-  getAutomationKeywords: keywords,
+  getAutomationContent: content,
   goLiveAutomation: goLiveCall,
   getOpenAutomationBackfill: openBackfill,
   startAutomationBackfill: startBackfill,
@@ -102,7 +111,7 @@ describe('useRowActions', () => {
   });
 
   it("says a keyword-less draft can't go live yet", async () => {
-    keywords.mockResolvedValueOnce([]);
+    content.mockResolvedValueOnce({ keywords: [], helloOn: false, messages: [] });
     const { result } = renderHook(
       () =>
         useRowActions({
@@ -269,5 +278,181 @@ describe('useRowActions › Answer missed comments', () => {
     expect(result.current.pending).toBeNull();
     expect(toast.info).not.toHaveBeenCalled();
     expect(openBackfill).not.toHaveBeenCalled();
+  });
+});
+
+describe('useRowActions › the starter message without its link (#16)', () => {
+  const starter = {
+    text: "Here's the link you asked for 🎁 Tap the button below to open it.",
+    hasLink: false,
+  };
+  const askToggle = async (over: Partial<AutomationRow>) => {
+    const { result } = renderHook(() => useRowActions(writer), {
+      wrapper: createQueryWrapper(),
+    });
+    await act(() => result.current.askToggle({ ...row, health: null, ...over }));
+    return result.current.pending;
+  };
+
+  it.each(['draft', 'paused'] as const)(
+    "says a %s one can't go live yet, and why",
+    async (status) => {
+      content.mockResolvedValueOnce({
+        keywords: ['guide'],
+        helloOn: true,
+        messages: [starter],
+      });
+      expect(await askToggle({ status })).toMatchObject({
+        kind: 'notReady',
+        problems: [{ field: 'steps.messages.0', message: 'Add your link to message 1' }],
+      });
+    },
+  );
+
+  it('names the way out where a comment reply can hold no link', async () => {
+    content.mockResolvedValueOnce({
+      keywords: ['guide'],
+      helloOn: false,
+      messages: [starter],
+    });
+    const pending = await askToggle({ status: 'draft' });
+    expect(pending).toMatchObject({
+      problems: [{ message: expect.stringContaining('Change its words') as string }],
+    });
+  });
+
+  it('asks as usual with the link', async () => {
+    content.mockResolvedValueOnce({
+      keywords: ['guide'],
+      helloOn: true,
+      messages: [{ ...starter, hasLink: true }],
+    });
+    expect((await askToggle({ status: 'draft' }))?.kind).toBe('goLive');
+  });
+
+  it.each(['draft', 'paused'] as const)(
+    'offers nothing for a %s one it could not read, and says so',
+    async (status) => {
+      toast.error.mockClear();
+      content.mockRejectedValueOnce(new Error('offline'));
+      expect(await askToggle({ status })).toBeNull();
+      expect(toast.error).toHaveBeenCalledTimes(1);
+      // Pressing again reads again.
+      expect((await askToggle({ status }))?.kind).toBe(
+        status === 'draft' ? 'goLive' : 'resume',
+      );
+    },
+  );
+
+  it('opens the row pressed last when another is still being read', async () => {
+    const answers: Array<(value: Awaited<ReturnType<typeof content>>) => void> = [];
+    const slowly = () =>
+      new Promise<Awaited<ReturnType<typeof content>>>((resolve) =>
+        answers.push(resolve),
+      );
+    content.mockImplementationOnce(slowly).mockImplementationOnce(slowly);
+    const { result } = renderHook(() => useRowActions(writer), {
+      wrapper: createQueryWrapper(),
+    });
+    const first: AutomationRow = { ...row, status: 'draft' };
+    const second: AutomationRow = { ...first, id: 'aut_second' };
+    const ready = {
+      keywords: ['guide'],
+      helloOn: false,
+      messages: [{ text: 'Hi', hasLink: false }],
+    };
+    act(() => {
+      void result.current.askToggle(first);
+      void result.current.askToggle(second);
+    });
+    expect(answers).toHaveLength(2);
+    await act(async () => answers[0]?.(ready));
+    expect(result.current.pending).toBeNull();
+    await act(async () => answers[1]?.(ready));
+    expect(result.current.pending).toMatchObject({ kind: 'goLive', row: second });
+  });
+
+  it.each([
+    [
+      'a row is opened',
+      (hook: ReturnType<typeof useRowActions>) => hook.dropGoLiveRead(),
+    ],
+    [
+      'a delete was asked and closed',
+      (hook: ReturnType<typeof useRowActions>) => {
+        hook.askDelete({ ...row, id: 'aut_other' });
+        hook.close();
+      },
+    ],
+    [
+      'a pause was asked and closed',
+      (hook: ReturnType<typeof useRowActions>) => {
+        void hook.askToggle({ ...row, id: 'aut_other', status: 'live' });
+        hook.close();
+      },
+    ],
+  ])('asks nothing late once %s, whether the read answers or fails', async (_, leave) => {
+    for (const isFailing of [false, true]) {
+      const read = Promise.withResolvers<Awaited<ReturnType<typeof content>>>();
+      content.mockReturnValueOnce(read.promise);
+      toast.error.mockClear();
+      const { result } = renderHook(() => useRowActions(writer), {
+        wrapper: createQueryWrapper(),
+      });
+      act(() => void result.current.askToggle({ ...row, status: 'draft' }));
+      act(() => leave(result.current));
+      await act(async () => {
+        if (isFailing) read.reject(new Error('offline'));
+        else read.resolve({ keywords: ['guide'], helloOn: false, messages: [] });
+        await read.promise.catch(() => undefined);
+      });
+      expect(result.current.pending).toBeNull();
+      expect(toast.error).not.toHaveBeenCalled();
+    }
+  });
+
+  it('answers the second press on a row, not the read dropped before it', async () => {
+    const dropped = Promise.withResolvers<Awaited<ReturnType<typeof content>>>();
+    const wanted = Promise.withResolvers<Awaited<ReturnType<typeof content>>>();
+    content.mockReturnValueOnce(dropped.promise).mockReturnValueOnce(wanted.promise);
+    toast.error.mockClear();
+    const { result } = renderHook(() => useRowActions(writer), {
+      wrapper: createQueryWrapper(),
+    });
+    const draft: AutomationRow = { ...row, status: 'draft' };
+    act(() => void result.current.askToggle(draft));
+    act(() => result.current.dropGoLiveRead());
+    act(() => void result.current.askToggle(draft));
+    // The first read still answers with the words missing, as before the edit.
+    await act(async () =>
+      dropped.resolve({ keywords: [], helloOn: false, messages: [] }),
+    );
+    expect(result.current.pending).toBeNull();
+    await act(async () =>
+      wanted.resolve({ keywords: ['guide'], helloOn: false, messages: [] }),
+    );
+    expect(result.current.pending).toMatchObject({ kind: 'goLive', row: draft });
+  });
+
+  it('reads once however often it is pressed, and never replaces an open confirm', async () => {
+    content.mockClear();
+    const read = Promise.withResolvers<Awaited<ReturnType<typeof content>>>();
+    content.mockReturnValueOnce(read.promise);
+    const { result } = renderHook(() => useRowActions(writer), {
+      wrapper: createQueryWrapper(),
+    });
+    const draft = { ...row, status: 'draft' as const, health: null };
+    await act(async () => {
+      void result.current.askToggle(draft);
+      void result.current.askToggle(draft);
+      await Promise.resolve();
+    });
+    expect(content).toHaveBeenCalledTimes(1);
+    act(() => result.current.askDelete(draft));
+    await act(async () => {
+      read.resolve({ keywords: ['guide'], helloOn: false, messages: [] });
+      await read.promise;
+    });
+    expect(result.current.pending?.kind).toBe('delete');
   });
 });

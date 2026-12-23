@@ -41,6 +41,18 @@ async function openWorkspaceWithAccount(page: Page) {
   return { slug, account };
 }
 
+/** Go live first asks for the starter message's link and opens its box: add one. */
+async function addStarterLink(page: Page) {
+  await expect(page.getByTestId('builder-hint')).toContainText(
+    'Add your link to message 1',
+  );
+  await clickTestId(page, 'builder-golive');
+  await page.getByTestId('builder-link-title').fill('Get the link');
+  await page.getByTestId('builder-link-url').fill('https://example.com/guide');
+  await clickTestId(page, 'builder-link-save');
+  await expect(page.getByTestId('builder-link-title')).toBeHidden();
+}
+
 test.describe('Automations', () => {
   test('without an account the home asks to connect Instagram', async ({ page }) => {
     await openNewOrganization(page);
@@ -82,6 +94,8 @@ test.describe('Automations', () => {
     await keywords.press('Enter');
     await expect(builder.getByRole('button', { name: /remove.*price/i })).toBeVisible();
 
+    await addStarterLink(page);
+
     // Go live asks first (D6); Not yet keeps the draft open.
     await clickTestId(page, 'builder-golive');
     const confirm = page.getByRole('alertdialog', { name: `Go live with “${name}”?` });
@@ -119,6 +133,7 @@ test.describe('Automations', () => {
     await page.getByTestId('builder-name').fill(name);
     await page.getByTestId('builder-keywords').fill('link');
     await page.getByTestId('builder-keywords').press('Enter');
+    await addStarterLink(page);
     await clickTestId(page, 'builder-golive');
     await clickTestId(page, 'builder-golive-confirm');
     await expect.poll(() => storedStatus(name, account.id)).toBe('live');

@@ -5,7 +5,7 @@ import { HttpError } from '@/shared/errors/HttpError.ts';
 import { renderWithProviders } from '@/tests/utils/renderWithProviders.tsx';
 
 import { startOptionOf } from '../../../../shared/start-catalog.ts';
-import { valuesFromSeed } from '../../edit.mapping.ts';
+import { detailFromWire, valuesFromSeed } from '../../edit.mapping.ts';
 import { testValues } from '../BuilderSections/builder-test-values.ts';
 import { BuilderSheet } from './BuilderSheet.tsx';
 
@@ -110,24 +110,62 @@ describe('BuilderSheet', () => {
     expect(screen.getByTestId('builder-ref-code-error')).toHaveTextContent(rule);
   });
 
-  it('saves an untouched draft whose stored hello no step shows before it goes live (bug 35)', async () => {
-    updateAutomation.mockReturnValueOnce(new Promise(() => {}));
-    const stored = testValues('story_mention', { name: 'Story', helloOn: true });
+  it.each([
+    ['hello (bug 35)', testValues('story_mention', { name: 'A', helloOn: true })],
+    [
+      'comment options (#37)',
+      testValues('dm_keyword', {
+        name: 'A',
+        keywords: ['guide'],
+        helloOn: true,
+        publicReplyOn: true,
+        hideComment: true,
+      }),
+    ],
+  ])(
+    'saves an untouched draft whose stored %s no step shows before it goes live',
+    async (_, stored) => {
+      updateAutomation.mockReset().mockReturnValueOnce(new Promise(() => {}));
+      renderWithProviders(
+        <BuilderSheet
+          detail={{
+            id: 'aut_1',
+            status: 'draft',
+            channelAccountId: 'cha_1',
+            health: null,
+            proPartsOff: [],
+            linkUrl: null,
+            updatedAt: '2026-12-01T00:00:00Z',
+            updatedByUserId: null,
+            steps: {},
+            values: stored,
+          }}
+          initialValues={stored}
+          channelAccountId="cha_1"
+          isCopy={false}
+          canWrite
+          onClose={vi.fn()}
+          onSaved={vi.fn()}
+          onDiscardCopy={vi.fn()}
+        />,
+      );
+      fireEvent.click(await screen.findByTestId('builder-golive'));
+      fireEvent.click(await screen.findByTestId('builder-golive-confirm'));
+      await waitFor(() => expect(updateAutomation).toHaveBeenCalled());
+      expect(updateAutomation.mock.lastCall?.[1]).toMatchObject({
+        is_public_reply_enabled: false,
+        is_hide_comment_after_direct_message_enabled: false,
+        steps: { hello: { on: stored.triggerType === 'dm_keyword' } },
+      });
+    },
+  );
+
+  it('keeps the pick while the scope changes, and saves "Any post" without it (#17)', async () => {
+    createAutomation.mockReturnValueOnce(new Promise(() => {}));
     renderWithProviders(
       <BuilderSheet
-        detail={{
-          id: 'aut_1',
-          status: 'draft',
-          channelAccountId: 'cha_1',
-          health: null,
-          proPartsOff: [],
-          linkUrl: null,
-          updatedAt: '2026-12-01T00:00:00Z',
-          updatedByUserId: null,
-          steps: {},
-          values: stored,
-        }}
-        initialValues={stored}
+        detail={null}
+        initialValues={testValues('comment', { name: 'Guide', keywords: ['guide'] })}
         channelAccountId="cha_1"
         isCopy={false}
         canWrite
@@ -136,8 +174,189 @@ describe('BuilderSheet', () => {
         onDiscardCopy={vi.fn()}
       />,
     );
-    fireEvent.click(await screen.findByTestId('builder-golive'));
-    fireEvent.click(await screen.findByTestId('builder-golive-confirm'));
-    await waitFor(() => expect(updateAutomation).toHaveBeenCalled());
+    fireEvent.click(await screen.findByTestId('builder-scope-specific'));
+    fireEvent.change(await screen.findByTestId('builder-post-id'), {
+      target: { value: '17890001' },
+    });
+    fireEvent.click(screen.getByTestId('builder-scope-any'));
+    fireEvent.click(screen.getByTestId('builder-scope-specific'));
+    expect(await screen.findByTestId('builder-post-id')).toHaveValue('17890001');
+    fireEvent.click(screen.getByTestId('builder-scope-any'));
+    fireEvent.click(screen.getByTestId('builder-save'));
+    await waitFor(() => expect(createAutomation).toHaveBeenCalled());
+    expect(createAutomation.mock.lastCall?.[1]).toMatchObject({
+      target_scope: 'any',
+      target_instagram_media_id: null,
+    });
+  });
+
+  it('blocks Save on a pasted post link and takes Go live to the box (#20)', async () => {
+    renderWithProviders(
+      <BuilderSheet
+        detail={null}
+        initialValues={testValues('comment', {
+          name: 'Guide',
+          keywords: ['guide'],
+          targetScope: 'specific',
+        })}
+        channelAccountId="cha_1"
+        isCopy={false}
+        canWrite
+        onClose={vi.fn()}
+        onSaved={vi.fn()}
+        onDiscardCopy={vi.fn()}
+      />,
+    );
+    const box = await screen.findByTestId('builder-post-id');
+    fireEvent.change(box, { target: { value: 'https://www.instagram.com/p/C1abc/' } });
+    expect(screen.getByTestId('builder-hint')).toHaveTextContent(
+      'A post ID is only numbers.',
+    );
+    expect(screen.getByTestId('builder-save')).toBeDisabled();
+    fireEvent.click(screen.getByTestId('builder-golive'));
+    await waitFor(() => expect(box).toHaveFocus());
+    expect(screen.queryByTestId('builder-golive-confirm')).not.toBeInTheDocument();
+    fireEvent.change(box, { target: { value: ' 17890001 ' } });
+    expect(screen.getByTestId('builder-save')).toBeEnabled();
+  });
+
+  it('asks for the starter message’s link and opens its box from Go live (#16)', async () => {
+    const starter = "Here's the link you asked for 🎁 Tap the button below to open it.";
+    renderWithProviders(
+      <BuilderSheet
+        detail={null}
+        initialValues={testValues('comment', {
+          name: 'Guide',
+          keywords: ['guide'],
+          messages: [{ kind: 'text', id: 'm', text: starter, links: [], waitMinutes: 0 }],
+        })}
+        channelAccountId="cha_1"
+        isCopy={false}
+        canWrite
+        onClose={vi.fn()}
+        onSaved={vi.fn()}
+        onDiscardCopy={vi.fn()}
+      />,
+    );
+    expect(await screen.findByTestId('builder-hint')).toHaveTextContent(
+      'Add your link to message 1',
+    );
+    const own = 'My guide! Tap the button below to open it.';
+    fireEvent.change(screen.getByTestId('builder-message-text-0'), {
+      target: { value: own },
+    });
+    // A draft may be saved without it.
+    expect(screen.getByTestId('builder-save')).toBeEnabled();
+    fireEvent.click(screen.getByTestId('builder-golive'));
+    fireEvent.change(await screen.findByTestId('builder-link-title'), {
+      target: { value: 'Get the guide' },
+    });
+    fireEvent.change(screen.getByTestId('builder-link-url'), {
+      target: { value: 'https://a.com/guide' },
+    });
+    fireEvent.click(screen.getByTestId('builder-link-save'));
+    await waitFor(() =>
+      expect(screen.queryByTestId('builder-link-title')).not.toBeInTheDocument(),
+    );
+    expect(screen.getByTestId('builder-hint')).not.toHaveTextContent('Add your link');
+    expect(screen.getByTestId('builder-message-text-0')).toHaveValue(own);
+    fireEvent.click(screen.getByTestId('builder-golive'));
+    expect(await screen.findByTestId('builder-golive-confirm')).toBeInTheDocument();
+  });
+
+  /** The comments goal's draft as onboarding stores it: one plain text message, and its hello. */
+  const openOnboardingDraft = (steps: Record<string, unknown>) => {
+    const detail = detailFromWire({
+      id: 'aut_1',
+      name: 'Send a link when they comment',
+      status: 'draft',
+      trigger_type: 'comment',
+      channel_account_id: 'cha_1',
+      keyword_match: 'contains',
+      keywords: ['link'],
+      target_scope: 'any',
+      target_instagram_media_id: null,
+      target_instagram_story_id: null,
+      target_starts_at: null,
+      target_ends_at: null,
+      active_starts_at: null,
+      active_ends_at: null,
+      starter_questions: [],
+      ref_code: null,
+      link_url: null,
+      is_public_reply_enabled: false,
+      public_reply_texts: [],
+      is_public_reply_mention_enabled: false,
+      is_reply_like_person_enabled: false,
+      is_hide_comment_after_direct_message_enabled: false,
+      updated_at: '2026-12-01T00:00:00Z',
+      updated_by_user_id: null,
+      steps: {
+        ...steps,
+        messages: [
+          {
+            kind: 'text',
+            wait_minutes: 0,
+            text: "Here's the link you asked for! Tap below.",
+          },
+        ],
+      },
+    });
+    renderWithProviders(
+      <BuilderSheet
+        detail={detail}
+        initialValues={detail.values}
+        channelAccountId="cha_1"
+        isCopy={false}
+        canWrite
+        onClose={vi.fn()}
+        onSaved={vi.fn()}
+        onDiscardCopy={vi.fn()}
+      />,
+    );
+  };
+  const addTheLinkAndGoLive = async () => {
+    fireEvent.click(screen.getByTestId('builder-golive'));
+    fireEvent.change(await screen.findByTestId('builder-link-title'), {
+      target: { value: 'Open the link' },
+    });
+    fireEvent.change(screen.getByTestId('builder-link-url'), {
+      target: { value: 'https://a.com/guide' },
+    });
+    fireEvent.click(screen.getByTestId('builder-link-save'));
+    await waitFor(() =>
+      expect(screen.queryByTestId('builder-link-title')).not.toBeInTheDocument(),
+    );
+    fireEvent.click(screen.getByTestId('builder-golive'));
+    expect(await screen.findByTestId('builder-golive-confirm')).toBeInTheDocument();
+  };
+
+  it('opens the link box on the first Go live of an onboarding draft (#16)', async () => {
+    openOnboardingDraft({
+      hello: {
+        on: true,
+        versions: [
+          {
+            text: 'Hey there!',
+            buttons: [{ title: 'Send me the link', action: 'next' }],
+          },
+        ],
+      },
+    });
+    expect(await screen.findByTestId('builder-hint')).toHaveTextContent(
+      'Add your link to message 1',
+    );
+    await addTheLinkAndGoLive();
+  });
+
+  it('finishes an onboarding draft stored without a hello: turn it on, then the link (#16)', async () => {
+    openOnboardingDraft({});
+    const hint = await screen.findByTestId('builder-hint');
+    expect(hint).toHaveTextContent('Message 1 promises a button. Change its words');
+    fireEvent.click(screen.getByTestId('builder-hello-switch'));
+    expect(screen.getByTestId('builder-hint')).toHaveTextContent(
+      'Add your link to message 1',
+    );
+    await addTheLinkAndGoLive();
   });
 });

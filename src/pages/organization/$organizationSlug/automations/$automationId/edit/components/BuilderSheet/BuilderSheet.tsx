@@ -18,9 +18,9 @@ import {
   BUILDER_TEST_IDS as IDS,
 } from '../../edit.constants.ts';
 import type { AutomationDetail, BuilderValues } from '../../edit.contracts.ts';
-import { hasHiddenHello } from '../../edit.mapping.ts';
+import { hasHiddenOption } from '../../edit.mapping.ts';
 import { railSteps } from '../../edit.rail.ts';
-import { goLiveIssues } from '../../edit.validation.ts';
+import { blocksSave, type BuilderIssue, goLiveIssues } from '../../edit.validation.ts';
 import { useBuilderSave } from '../../hooks/useBuilderSave/index.ts';
 import { useBuilderView } from '../../hooks/useBuilderView/index.ts';
 import { useGoLive } from '../../hooks/useGoLive/index.ts';
@@ -32,6 +32,20 @@ import { GoLiveLayer, HeaderStatusButtons, PauseConfirm } from '../GoLive/index.
 import { ProblemsCard } from '../ProblemsCard/index.ts';
 import { ViewerBanner } from '../ViewerBanner/index.ts';
 import { BuilderHeader } from './BuilderHeader.tsx';
+
+/** The problems that are about one text field: Go live focuses it. */
+const ISSUE_FIELD: Partial<Record<string, FieldPath<BuilderValues>>> = {
+  name: 'name',
+  postId: 'targetMediaId',
+  storyId: 'targetStoryId',
+};
+
+/** Pure: the field the first problem is about, or `undefined` when it is a section's. */
+const issueFieldOf = (issue: BuilderIssue | undefined) => issue && ISSUE_FIELD[issue.key];
+
+/** Pure: the message (from 0) the first problem asks a link for, else `null` (#16). */
+const linkAskOf = (issue: BuilderIssue | undefined) =>
+  issue?.key === 'starterLink' ? (issue.params?.n ?? 1) - 1 : null;
 
 /**
  * The builder opens with focus on the sheet itself: the prototype shows the name as a plain
@@ -82,6 +96,8 @@ export function BuilderSheet(props: BuilderSheetProps) {
   const [copyAsk, setCopyAsk] = useState(false);
   // The footer hint turns red only after a save or go-live was tried (prototype).
   const [tried, setTried] = useState(false);
+  // The message (from 0) whose missing link Go live asked for: its link box is open (#16).
+  const [linkAsk, setLinkAsk] = useState<number | null>(null);
   // "Has the window ended" is judged against when the sheet opened; magnozy-be checks again on go-live.
   const [openedAt] = useState(Date.now);
 
@@ -130,14 +146,17 @@ export function BuilderSheet(props: BuilderSheetProps) {
     detail,
     name: values.name,
     issues,
-    // A hello an older save left on where no step shows it is turned off before it goes live (bug 35).
-    needsSave: dirty || detail === null || hasHiddenHello(detail.values),
+    // An option an older save left on where no step shows it is turned off before it goes live
+    // (the hello, bug 35; the comment options, bug 37).
+    needsSave: dirty || detail === null || hasHiddenOption(detail.values),
     saveQuietly: () => save(form.getValues(), { quiet: true }),
-    // The name problem focuses the name field (the prototype rings it) instead of scrolling.
+    // A problem of one text field focuses it (the prototype rings the name) instead of scrolling.
     jump: (step) => {
       setTried(true);
-      if (first?.key === 'name') form.setFocus('name');
+      const field = issueFieldOf(first);
+      if (field) form.setFocus(field);
       else view.jump(step);
+      setLinkAsk(linkAskOf(first));
     },
     onCreated: (saved) => props.onSaved(saved, true),
     onDone: props.onClose,
@@ -208,7 +227,7 @@ export function BuilderSheet(props: BuilderSheetProps) {
                   issue={issueText}
                   nameMissing={first?.key === 'name'}
                   flagged={tried}
-                  saveBlocked={first?.key === 'post'}
+                  saveBlocked={blocksSave(first)}
                   saving={saving}
                   canWrite={canWrite}
                   onClose={requestClose}
@@ -233,6 +252,8 @@ export function BuilderSheet(props: BuilderSheetProps) {
                   handle={props.handle}
                   now={openedAt}
                   refLink={detail && { name: detail.values.refCode, url: detail.linkUrl }}
+                  linkAsk={linkAsk}
+                  onLinkAskDone={() => setLinkAsk(null)}
                   onHover={view.hoverStep}
                 />
               </fieldset>

@@ -15,8 +15,8 @@ import {
 
 import type { TriggerType } from '../../shared/automation-contracts.ts';
 import {
-  COMMENT_TRIGGERS,
   hasHelloStep,
+  hasPublicReplyStep,
   TRIGGER_META,
 } from '../../shared/trigger-catalog.ts';
 
@@ -38,21 +38,21 @@ export type BuilderStep =
  * Pure: the steps a trigger shows, in order (D38, from the prototype's `sc-if` conditions and
  * automation-builder.md › Multi-step flow):
  * - post comments: where, words, public reply, hello, follow, collect, messages, tags;
- * - live / ad comments and @mentions: the same without "where";
+ * - ad comments: the same without "where"; live comments and @mentions also without the public
+ *   reply, which magnozy-be posts for post and ad comments only (bug 37);
  * - story replies: which story, words, then follow…tags (no public reply, no hello);
  * - DM keyword: words, hello (optional), follow…tags;
  * - starter questions add their questions, a link / QR code its ref code;
  * - every other trigger answers anything: follow, collect, messages, tags.
  */
 export function railSteps(trigger: TriggerType): BuilderStep[] {
-  const isComment = COMMENT_TRIGGERS.includes(trigger);
   const steps: BuilderStep[] = [];
   if (trigger === 'comment') steps.push('where');
   if (trigger === 'story_reply') steps.push('story');
   if (TRIGGER_META[trigger].hasKeywords) steps.push('keywords');
   if (trigger === 'starter_question') steps.push('questions');
   if (trigger === 'ref_link') steps.push('refCode');
-  if (isComment) steps.push('publicReply');
+  if (hasPublicReplyStep(trigger)) steps.push('publicReply');
   if (hasHelloStep(trigger)) steps.push('hello');
   steps.push('follow', 'collect', 'messages', 'tags');
   return steps;

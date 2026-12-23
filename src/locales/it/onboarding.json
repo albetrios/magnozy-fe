@@ -64,10 +64,13 @@
     "h1": "Your first automation is ready",
     "subGoal": "Set up for “{{goal}}”. Go live in one tap, or change it first.",
     "subGeneric": "A good first one. Go live in one tap, or change it first.",
+    "subGoalLink": "Set up for “{{goal}}”. Add your link, then go live.",
+    "subGenericLink": "A good first one. Add your link, then go live.",
     "on": "On {{handle}} · word: {{words}}",
     "onAny": "On {{handle}} · everyone who writes first",
     "noAccount": "your Instagram account",
     "goLive": "Go live",
+    "addLink": "Add your link",
     "editFirst": "Edit it first",
     "chainJoin": "→"
   },

@@ -1,6 +1,7 @@
 import { useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
+import { missingStarterLink } from '@/shared/app/starter-message.ts';
 import { notifyError } from '@/shared/errors/errorHandler.ts';
 import { notify } from '@/shared/notify/index.ts';
 
@@ -11,7 +12,7 @@ import {
 } from '../../automations.constants.ts';
 import { canAnswerMissedComments, toggleActionOf } from '../../automations.model.ts';
 import {
-  getAutomationKeywords,
+  getAutomationContent,
   getOpenAutomationBackfill,
   startAutomationBackfill,
 } from '../../shared/automation-api.ts';
@@ -21,7 +22,7 @@ import {
   type ReadinessProblem,
 } from '../../shared/automation-errors.ts';
 import { useAutomationStatusActions } from '../../shared/hooks/useAutomationStatusActions/index.ts';
-import { TRIGGER_META } from '../../shared/trigger-catalog.ts';
+import { COMMENT_TRIGGERS, TRIGGER_META } from '../../shared/trigger-catalog.ts';
 
 /** The confirm a row action is waiting on. */
 export type PendingAction =
@@ -88,30 +89,72 @@ export function useRowActions({ isFirstLive, openRow, ...access }: RowActionsOpt
   );
   /** What the confirm opens next once it closes (a go-live magnozy-be refused). */
   const nextPending = useRef<PendingAction | null>(null);
+  /**
+   * The press whose row is read before its go-live: the same row pressed again waits, any other
+   * action takes over. Each press is its own object, so a dropped read never counts again.
+   */
+  const goLivePress = useRef<{ rowId: string } | null>(null);
+  const dropGoLiveRead = () => {
+    goLivePress.current = null;
+  };
   const denied = () => notify.info(t(KEYS.toast.viewer));
+
+  /**
+   * What magnozy-be would let go live but the screen refuses first, by name ("can't go live yet",
+   * automations.md › Go live (Draft)): a draft without words, and a starter message without the
+   * link button it promises (#16). A failed read rejects: nothing is offered unchecked.
+   */
+  const missingPartsOf = async (row: Row): Promise<ReadinessProblem[]> => {
+    const content = await getAutomationContent(row.id);
+    const copy = KEYS.confirm.notReady;
+    const problems: ReadinessProblem[] = [];
+    if (needsKeywordCheck(row) && content.keywords.length === 0) {
+      problems.push({ field: 'keywords', message: t(copy.noKeywords) });
+    }
+    const link = missingStarterLink({
+      isCommentStart: COMMENT_TRIGGERS.includes(row.triggerType),
+      ...content,
+    });
+    if (link) {
+      problems.push({
+        field: `steps.messages.${link.n - 1}`,
+        message: t(link.canAddLink ? copy.noLink : copy.noLinkHere, { n: link.n }),
+      });
+    }
+    return problems;
+  };
 
   const askToggle = async (row: Row) => {
     if (!allowWrite(access.canWrite, denied)) return;
     setKeepFollowUps(true);
     const kind = toggleActionOf(row);
-    // magnozy-be accepts a keyword-less draft's go-live; the screen refuses it first and
-    // names what is missing ("can't go live yet", automations.md › Go live (Draft)).
-    if (kind === 'goLive' && needsKeywordCheck(row)) {
-      const words = await getAutomationKeywords(row.id).catch(() => null);
-      if (words?.length === 0) {
-        setPending({
-          kind: 'notReady',
-          row,
-          problems: [{ field: 'keywords', message: t(KEYS.confirm.notReady.noKeywords) }],
-        });
-        return;
-      }
+    if (kind === 'pause') {
+      dropGoLiveRead();
+      setPending({ kind, row });
+      return;
     }
-    setPending({ kind, row });
+    if (goLivePress.current?.rowId === row.id) return;
+    const press = { rowId: row.id };
+    goLivePress.current = press;
+    const isPressedLast = () => goLivePress.current === press;
+    try {
+      const problems = await missingPartsOf(row);
+      if (!isPressedLast()) return;
+      const next: PendingAction =
+        problems.length > 0 ? { kind: 'notReady', row, problems } : { kind, row };
+      // A confirm opened while the row was read stays.
+      setPending((open) => open ?? next);
+    } catch (error) {
+      if (isPressedLast()) notifyError(error, { id: 'automation-go-live-check' });
+    } finally {
+      if (isPressedLast()) dropGoLiveRead();
+    }
   };
 
   const askDelete = (row: Row) => {
-    if (allowWrite(access.canDelete, denied)) setPending({ kind: 'delete', row });
+    if (!allowWrite(access.canDelete, denied)) return;
+    dropGoLiveRead();
+    setPending({ kind: 'delete', row });
   };
 
   const askAnswerMissed = async (row: Row) => {
@@ -187,6 +230,8 @@ export function useRowActions({ isFirstLive, openRow, ...access }: RowActionsOpt
       nextPending.current = null;
     },
     confirm,
+    /** Leaving the list for another screen: a go-live still being read asks nothing over it. */
+    dropGoLiveRead,
     askToggle,
     askDelete,
     askAnswerMissed,
