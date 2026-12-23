@@ -235,7 +235,7 @@ export function useBroadcastTotals(
     'totals',
   ];
   const readCancelled = (staleTime: number) =>
-    queryClient.fetchQuery({
+    queryClient.query({
       queryKey: [
         ...broadcastsQueryKeys.list(organizationId, accountId, CANCELLED_QUERY),
         'reached',
