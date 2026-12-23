@@ -12,6 +12,12 @@ characters) and the automations switch; viewers read. "Delete contact" (needs
 audience page, which holds it behind the 7,000ms Undo toast (D34) — magnozy-be
 cannot undo a delete.
 
+A note save names the contact's version (`useSaveNote`, `expected_updated_at`). Refused as
+`409 record_changed`, it reads the contact again: the same note goes once more on the new
+version (a tag or a message moved the contact), another note is a conflict — saving stops,
+the text stays, and a line says the note was changed in another tab; with the drawer already
+closed, a toast offers "Copy my text" (Round 5 bug 8).
+
 ## Files
 
 | File                            | Responsibility                                              |
@@ -25,12 +31,12 @@ cannot undo a delete.
 | `components/ContactTags/`       | Tag chips with remove; add a tag.                           |
 | `components/ContactProperties/` | One field per custom property.                              |
 | `components/ContactActivity/`   | Source, first and last activity, flow; four stat tiles.     |
-| `components/ContactNote/`       | The private note, autosaved.                                |
+| `components/ContactNote/`       | The private note: autosave, never over a newer note.        |
 | `components/ContactActions/`    | Open chat in Inbox; Delete contact with its confirm.        |
 | `components/ContactSection/`    | The card section frame with its mono heading.               |
 
 ## Test ids
 
-`contact-drawer`, `contact-note`, `contact-tag-input`, `contact-tag-add`, `contact-tag-remove-<tag>`,
+`contact-drawer`, `contact-note`, `contact-note-changed`, `contact-tag-input`, `contact-tag-add`, `contact-tag-remove-<tag>`,
 `contact-property-<key>`, `contact-copy-email`, `contact-copy-phone`, `contact-paused`,
 `contact-open-chat`, `contact-delete`.
