@@ -20,4 +20,17 @@ describe('audience tags', () => {
     expect(normalizeTag('Sale  2026')).toBe('sale 2026');
     expect(normalizeTag('Sale\t\u00A02026')).toBe('sale 2026');
   });
+
+  it.each([
+    ['café lover', 'cafe\u0301 lover', 'caf\u00e9 lover'],
+    ['naïve fan', 'nai\u0308ve fan', 'na\u00efve fan'],
+    ['ज़रूरी', '\u095b\u0930\u0942\u0930\u0940', '\u091c\u093c\u0930\u0942\u0930\u0940'],
+  ])('reads both spellings of %s as one tag (Round 5 bug 9)', (_tag, left, right) => {
+    expect(left).not.toBe(right);
+    expect(normalizeTag(left)).toBe(normalizeTag(right));
+  });
+
+  it('keeps different words apart', () => {
+    expect(normalizeTag('café')).not.toBe(normalizeTag('cafe'));
+  });
 });
