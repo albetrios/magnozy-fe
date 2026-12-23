@@ -277,7 +277,7 @@ function AttachMenu({
           side="top"
           align="start"
           aria-label={t(INBOX_KEYS.attach.menu)}
-          className="z-[60] min-w-44 rounded-2xl p-1.5"
+          className="min-w-44 rounded-2xl p-1.5"
         >
           <DropdownMenuItem
             data-testid={INBOX_TEST_IDS.attachMedia}

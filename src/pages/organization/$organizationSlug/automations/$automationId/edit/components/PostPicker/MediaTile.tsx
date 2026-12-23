@@ -87,7 +87,7 @@ export function MediaTile({
           >
             <MediaKindBadge
               kind={postMediaKindOf(media)}
-              className="absolute start-1 bottom-1 z-[1]"
+              className="absolute start-1 bottom-1 z-1"
             />
           </PostFrame>
         </label>

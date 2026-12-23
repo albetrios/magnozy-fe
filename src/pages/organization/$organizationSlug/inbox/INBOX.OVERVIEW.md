@@ -6,7 +6,9 @@ inside Instagram's 24-hour window (launch iteration row L31, the drop's inbox sp
 
 A **layout** island: the tools bar and the conversation list stay mounted; the
 open conversation is the child route `$conversationId/` in the right pane. Below
-768px it is one pane — the list, then the conversation as a full-screen layer.
+768px it is one pane — the list, then the conversation as a full-screen layer
+(`z-thread`: over the shell, under whatever opens from it — `docs/reference/design.md` ›
+Layer order).
 
 URL state (`inbox.search.ts`): `filter` (`all` · `unassigned` · `mine` · `unread`)
 and `q` (sent to magnozy-be from 2 characters, leading `@` signs and spaces not
@@ -18,7 +20,16 @@ read again every 15 s and when the tab comes back into focus
 bug #62). On the inbox page the changes poll reads them when they moved, and the
 list reads them when it first shows and whenever it brings a new or changed
 conversation (`useConversations`, D8) — so a DM from just before the inbox opened
-is counted — and the counts' own poll pauses there (`usePauseCountsPoll`). "Mark as unread" (the thread's ⋯ menu) calls
+is counted — and the counts' own poll pauses there (`usePauseCountsPoll`).
+Every opening of the Inbox, and a workspace switch inside it, reads the lists (every
+filter and search; one not on screen when it is next shown), the chats and their messages
+again, the old rows staying until the answer is in: what the last visit cached is "fresh"
+for five minutes, and nothing polled while the Inbox was closed (#62,
+`useInboxChangesPolling`). The poll's `since` is always magnozy-be's own cursor, kept in the
+query cache between visits — the first one asks with a time too old to answer, which
+returns a full reload and a cursor 30 s behind the server's clock — never the browser's
+clock. The poll also asks when the tab comes back into focus, beside the counts, and a
+quiet poll reads again a list whose last refresh failed. "Mark as unread" (the thread's ⋯ menu) calls
 `POST …/conversations/{id}/unread`; the list's swipe tiles do not offer it.
 "Take over" on a chat a teammate holds assigns it to me (`PATCH …/conversations/{id}`
 with my membership id, route 159 — `take` would answer 409); a free chat, or one the

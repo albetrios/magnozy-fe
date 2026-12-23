@@ -139,7 +139,7 @@ export function ConsentBanner() {
       data-slot="surface"
       data-floating=""
       className={cn(
-        'bg-card text-card-foreground fixed z-50 m-0 flex h-auto max-h-[calc(100dvh-1.5rem)] w-auto flex-col overflow-y-auto rounded-2xl border p-4 sm:p-6',
+        'bg-card text-card-foreground z-page fixed m-0 flex h-auto max-h-[calc(100dvh-1.5rem)] w-auto flex-col overflow-y-auto rounded-2xl border p-4 sm:p-6',
         'inset-x-3 bottom-[calc(var(--floating-bottom-offset,0rem)+env(safe-area-inset-bottom,0rem)+0.75rem)]',
         'sm:inset-x-auto sm:start-6 sm:w-[28.5rem]',
         'sm:bottom-[calc(var(--floating-bottom-offset,0rem)+env(safe-area-inset-bottom,0rem)+1.5rem)]',

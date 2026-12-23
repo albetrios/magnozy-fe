@@ -52,7 +52,7 @@ export function TopBarShell({
       <header
         data-slot="app-header"
         data-testid="header"
-        className="bg-card/85 md:bg-card relative z-30 flex h-14 flex-none items-center gap-2 border-b px-3 backdrop-blur-lg backdrop-saturate-150 md:mx-auto md:h-auto md:w-[calc(100%-2*clamp(1rem,3.4vw,3.5rem))] md:max-w-[86.25rem] md:gap-4 md:rounded-b-2xl md:border md:border-t-0 md:px-4 md:py-2 md:backdrop-blur-none min-[56.25rem]:grid min-[56.25rem]:grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)]"
+        className="bg-card/85 md:bg-card z-bar relative flex h-14 flex-none items-center gap-2 border-b px-3 backdrop-blur-lg backdrop-saturate-150 md:mx-auto md:h-auto md:w-[calc(100%-2*clamp(1rem,3.4vw,3.5rem))] md:max-w-[86.25rem] md:gap-4 md:rounded-b-2xl md:border md:border-t-0 md:px-4 md:py-2 md:backdrop-blur-none min-[56.25rem]:grid min-[56.25rem]:grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)]"
       >
         {/* Below `md` the identity fills the bar; 768–899 the nav follows it and the
             controls take the slack (shell.md: flex with a spacer after the nav). */}

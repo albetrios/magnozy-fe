@@ -58,9 +58,8 @@ function countsSignature(rows: readonly Conversation[]): string {
  * The team inbox, one filter and search at a time (cursor pages, newest first). The badge
  * counts are read again when the list first shows and whenever it brings a new or changed
  * conversation (#62, D8), so the filter chips and the shell's Inbox badge count what the list
- * shows — a DM from just before the inbox opened included, which the changes poll (its `since`
- * starts at mount) never reports. A read already out is not restarted, so lists that show
- * together ask once.
+ * shows, a DM from just before the inbox opened included. A read already out is not restarted,
+ * so lists that show together ask once.
  */
 export function useConversations(filter: InboxFilter, q: string) {
   const organizationId = useOrganizationId();
@@ -83,48 +82,93 @@ export function useConversations(filter: InboxFilter, q: string) {
   return list;
 }
 
+/** The changes poll's answer, as the cache keeps it between visits. */
+type ConversationChanges = Awaited<ReturnType<typeof api.listConversationChanges>>;
+
 /**
- * Polls `GET …/conversations/changes` while the inbox is open (KICKOFF §5) and
- * refreshes what moved: the lists, the counts, and each changed conversation
- * and its messages. A cursor older than 24 hours asks for a full reload. The
- * counts' own poll pauses meanwhile: this one reads them when they moved, and
- * {@link useConversations} when the list first shows or its rows move (#62, D8).
+ * The first poll's `since`: older than any cursor magnozy-be takes, so it answers a full reload
+ * with a cursor on its own clock, 30 s back. The browser's clock is never sent — one that runs
+ * ahead would skip the DMs in between.
+ */
+const NO_CURSOR_YET = new Date(0).toISOString();
+
+/**
+ * Keeps the inbox current while it is open (KICKOFF §5). Opening it — or switching workspace
+ * inside it — reads the lists, the chats and their messages again: what the last visit cached
+ * counts as fresh for five minutes, and nothing polled while the inbox was closed (#62). The old
+ * rows stay on screen meanwhile. Then it polls `GET …/conversations/changes`, from the cursor of
+ * the last answer, and refreshes what moved: the lists, the counts, and each changed conversation
+ * and its messages; a cursor older than 24 hours asks for a full reload. A list or chat whose refresh
+ * failed is read again on the next poll. The counts' own poll pauses meanwhile: this one reads
+ * them when they moved, and {@link useConversations} when the list first shows or its rows move
+ * (#62, D8).
  */
 export function useInboxChangesPolling() {
   const organizationId = useOrganizationId();
   const queryClient = useQueryClient();
   usePauseCountsPoll();
-  const since = useRef(new Date().toISOString());
-  const changes = useAppQuery({
-    queryKey: [...inboxQueryKeys.all(organizationId), 'changes'],
-    queryFn: async () => {
-      const answer = await api.listConversationChanges(since.current);
-      since.current = answer.nextSince;
-      return answer;
-    },
+  const changesKey = inboxQueryKeys.changes(organizationId);
+  const { data: answer } = useAppQuery({
+    queryKey: changesKey,
+    queryFn: () =>
+      api.listConversationChanges(
+        queryClient.getQueryData<ConversationChanges>(changesKey)?.nextSince ??
+          NO_CURSOR_YET,
+      ),
     enabled: organizationId !== null,
     refetchInterval: INBOX_CHANGES_POLL_MS,
     refetchIntervalInBackground: false,
+    // The counts are read when the tab is looked at again: the lists move with them.
+    refetchOnWindowFocus: 'always',
+    // Each answer is news, even one that names the same chats as the last.
+    structuralSharing: false,
     // A missed poll is retried on the next tick; nothing to tell the user.
     notifyOnError: false,
   });
-  const answer = changes.data;
+  const openedFor = useRef<string | null>(null);
   useEffect(() => {
+    if (organizationId === null) return;
+    const listsKey = inboxQueryKeys.lists(organizationId);
+    const everyRead = [
+      listsKey,
+      inboxQueryKeys.conversations(organizationId),
+      inboxQueryKeys.messageLogs(organizationId),
+    ];
+    const countsKey = inboxQueryKeys.counts(organizationId);
+    if (openedFor.current !== organizationId) {
+      // Just opened: an answer already here is the last visit's, and this covers it.
+      openedFor.current = organizationId;
+      for (const queryKey of everyRead) void queryClient.invalidateQueries({ queryKey });
+      return;
+    }
     if (!answer) return;
-    if (!answer.isFullReloadNeeded && answer.changedIds.length === 0) return;
-    void queryClient.invalidateQueries({
-      queryKey: inboxQueryKeys.lists(organizationId),
-    });
-    void queryClient.invalidateQueries({
-      queryKey: inboxQueryKeys.counts(organizationId),
-    });
-    for (const id of answer.changedIds) {
-      void queryClient.invalidateQueries({
-        queryKey: inboxQueryKeys.conversation(organizationId, id),
-      });
-      void queryClient.invalidateQueries({
-        queryKey: inboxQueryKeys.messages(organizationId, id),
-      });
+    if (answer.isFullReloadNeeded) {
+      // The cursor stands 30 s back, so a read already out is recent enough: join it.
+      for (const queryKey of [...everyRead, countsKey]) {
+        void queryClient.invalidateQueries({ queryKey }, { cancelRefetch: false });
+      }
+      return;
+    }
+    if (answer.changedIds.length === 0) {
+      for (const queryKey of everyRead) {
+        void queryClient.refetchQueries(
+          {
+            queryKey,
+            type: 'active',
+            predicate: ({ state }) =>
+              state.status === 'error' && state.data !== undefined,
+          },
+          { cancelRefetch: false },
+        );
+      }
+      return;
+    }
+    const changedReads = answer.changedIds.flatMap((id) => [
+      inboxQueryKeys.conversation(organizationId, id),
+      inboxQueryKeys.messages(organizationId, id),
+    ]);
+    for (const queryKey of [listsKey, countsKey, ...changedReads]) {
+      void queryClient.invalidateQueries({ queryKey });
     }
   }, [answer, organizationId, queryClient]);
 }

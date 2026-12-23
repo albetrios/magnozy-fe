@@ -90,7 +90,7 @@ export function InboxLayout() {
           // would sit under the shell's top bar.
           <div
             data-hide-dock={isPhone || undefined}
-            className="animate-fade-in max-md:bg-background flex min-h-0 flex-col max-md:fixed max-md:inset-0 max-md:z-[55] max-md:pt-[env(safe-area-inset-top)]"
+            className="animate-fade-in max-md:bg-background max-md:z-thread flex min-h-0 flex-col max-md:fixed max-md:inset-0 max-md:pt-[env(safe-area-inset-top)]"
           >
             <Outlet />
           </div>

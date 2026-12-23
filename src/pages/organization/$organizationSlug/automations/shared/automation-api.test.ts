@@ -6,9 +6,11 @@ vi.mock('@/core/http/fetch-client.ts', () => ({ apiClient: { get, post } }));
 import { HttpError } from '@/shared/errors/HttpError.ts';
 
 import {
+  duplicateAutomation,
   getAutomationContent,
   getOnboardingChecklist,
   getOpenAutomationBackfill,
+  goLiveAutomation,
   listAutomationSuggestions,
   listHealthProblems,
   startAutomationBackfill,
@@ -90,6 +92,29 @@ describe('getAutomationContent', () => {
       helloOn: false,
       messages: [],
     });
+  });
+});
+
+// The list never writes an automation's steps, so it can store no hidden hello (bug 35).
+describe('the list’s "Go live" and "Duplicate" send no steps', () => {
+  beforeEach(() => post.mockReset());
+
+  it('go live', async () => {
+    post.mockResolvedValue({ data: {} });
+    await goLiveAutomation('aut_1');
+    expect(post.mock.calls[0]?.slice(0, 2)).toEqual([
+      expect.stringMatching(/\/app\/automations\/aut_1\/go-live$/),
+      {},
+    ]);
+  });
+
+  it('duplicate', async () => {
+    post.mockResolvedValue({ data: { id: 'aut_2' } });
+    await expect(duplicateAutomation('aut_1', 'key')).resolves.toBe('aut_2');
+    expect(post.mock.calls[0]?.slice(0, 2)).toEqual([
+      expect.stringMatching(/\/app\/automations\/aut_1\/duplicate$/),
+      {},
+    ]);
   });
 });
 

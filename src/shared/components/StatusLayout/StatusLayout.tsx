@@ -22,9 +22,9 @@ import { STATUS_MOODS, type StatusMoodName } from './status-moods.ts';
  * Portaled to `<body>`: under the organization shell the page sits in the route's
  * rise (`PageTransition`, a transform), and a transformed ancestor becomes the
  * containing block of a `fixed` box — the canvas shrank to the empty page frame and
- * the paused and forbidden pages rendered blank under the top bar. It sits at z-40,
+ * the paused and forbidden pages rendered blank under the top bar. It sits at `z-shell`,
  * over the shell's top bar and dock (it comes after them in `<body>`) but under the
- * consent banner and dialogs (z-50), so the cookie choice stays reachable on it.
+ * consent banner (`z-page`) and dialogs (`z-overlay`), so the cookie choice stays reachable on it.
  */
 export function StatusLayout({
   children,
@@ -40,7 +40,7 @@ export function StatusLayout({
     <div
       data-testid={testId}
       data-slot="status-layout"
-      className="bg-app-glows text-foreground fixed inset-0 z-40 flex flex-col overflow-x-hidden overflow-y-auto"
+      className="bg-app-glows text-foreground z-shell fixed inset-0 flex flex-col overflow-x-hidden overflow-y-auto"
     >
       <header className="flex flex-none items-center justify-between gap-3 px-6 pt-5">
         <PublicLogo />

@@ -1,24 +1,15 @@
-import type * as ReactRouter from '@tanstack/react-router';
 import { act, fireEvent, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { useRef } from 'react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
+import type * as MediaQuery from '@/shared/hooks/useMediaQuery/index.ts';
 import { renderWithProviders } from '@/tests/utils/renderWithProviders.tsx';
 
 import type * as MediaUtil from './message-media.util.ts';
 import { isVideoMedia, previewPlacementBeside } from './message-media.util.ts';
 import { MessageMedia } from './MessageMedia.tsx';
 
-const blocker = vi.hoisted(() => ({
-  ask: null as ((navigation: { action: string }) => boolean) | null,
-}));
-vi.mock('@tanstack/react-router', async (importOriginal) => ({
-  ...(await importOriginal<typeof ReactRouter>()),
-  useBlocker: (options: { shouldBlockFn: typeof blocker.ask }) => {
-    blocker.ask = options.shouldBlockFn;
-  },
-}));
 vi.mock('./message-media.util.ts', async (importOriginal) => {
   const actual = await importOriginal<typeof MediaUtil>();
   return { ...actual, previewPlacementBeside: vi.fn(actual.previewPlacementBeside) };
@@ -27,6 +18,11 @@ vi.mock('./message-media.util.ts', async (importOriginal) => {
 const canHover = vi.hoisted(() => ({ value: false }));
 vi.mock('@/shared/hooks/useCanHover/index.ts', () => ({
   useCanHover: () => canHover.value,
+}));
+// From 768px: on a phone every tile opens a sheet (`PhoneMediaView.test.tsx`).
+vi.mock('@/shared/hooks/useMediaQuery/index.ts', async (importOriginal) => ({
+  ...(await importOriginal<typeof MediaQuery>()),
+  useMediaQuery: () => true,
 }));
 
 describe('isVideoMedia', () => {
@@ -316,7 +312,6 @@ describe('MessageMedia on a touch screen (Round 3 bug 14)', () => {
 
   beforeEach(() => {
     canHover.value = false;
-    blocker.ask = null;
   });
   it('opens the shared post with its whole caption on a tap, and closes on Escape', async () => {
     renderWithProviders(
@@ -329,8 +324,7 @@ describe('MessageMedia on a touch screen (Round 3 bug 14)', () => {
     );
     fireEvent.click(await screen.findByRole('button', { name: 'Photo or video' }));
     const preview = await screen.findByTestId('inbox-media-preview');
-    // Over the phone's thread layer (z-[55]): below it the sheet opens unseen.
-    expect(preview).toHaveClass('z-[60]');
+    expect(preview).toHaveClass('z-overlay');
     const whole = within(preview).getByText(caption);
     expect(whole.className).not.toContain('line-clamp');
     expect(preview.querySelector('img')).toHaveAttribute(
@@ -343,25 +337,21 @@ describe('MessageMedia on a touch screen (Round 3 bug 14)', () => {
     );
   });
 
-  // A memory history never asks a blocker about Back, so the guard's answer is read here.
-  it("closes on the phone's Back, which stays in the chat", async () => {
-    renderWithProviders(
+  it('closes on Back, which stays in the chat, and hands focus back to the caption', async () => {
+    const { router } = renderWithProviders(
       <MessageMedia type="share" url={null} shape="post" caption={caption} />,
     );
     const lines = await screen.findByTestId('inbox-shared-post-caption');
-    expect(blocker.ask).toBeNull();
+    const { href, state } = router.history.location;
     fireEvent.click(lines);
     await screen.findByTestId('inbox-media-preview');
-    expect(blocker.ask?.({ action: 'PUSH' })).toBe(false);
-    expect(screen.getByTestId('inbox-media-preview')).toBeInTheDocument();
-    let stays: boolean | undefined;
-    act(() => {
-      stays = blocker.ask?.({ action: 'BACK' });
-    });
-    expect(stays).toBe(true);
+    act(() => router.history.back());
     await waitFor(() =>
       expect(screen.queryByTestId('inbox-media-preview')).not.toBeInTheDocument(),
     );
+    expect(router.history.location.href).toBe(href);
+    expect(router.history.location.state.__TSR_index).toBe(state.__TSR_index);
+    await waitFor(() => expect(lines).toHaveFocus());
   });
 
   it('closes on a tap on ×', async () => {
