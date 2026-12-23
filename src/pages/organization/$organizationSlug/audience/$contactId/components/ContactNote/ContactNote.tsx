@@ -43,7 +43,10 @@ export function ContactNote({
   const [conflict, setConflict] = useState(false);
   /** The stored note the text in the box was built on. */
   const base = useRef((note ?? '').trim());
-  /** Texts sent whose answer never came: found stored, one is this box's own save. */
+  /**
+   * Texts sent whose answer never came. Any may be stored, so found there it is this box's own
+   * save, and until a save is answered the box is never taken as saved or as untouched.
+   */
   const unanswered = useRef<string[]>([]);
   const typed = useRef(note ?? '');
   const refused = useRef(false);
@@ -65,10 +68,11 @@ export function ContactNote({
 
   const save = async (text: string) => {
     const next = text.trim();
-    if (refused.current || next === base.current) return;
+    const isUnsure = unanswered.current.length > 0;
+    if (refused.current || (next === base.current && !isUnsure)) return;
     const own = [base.current, ...unanswered.current];
     unanswered.current = [...unanswered.current, next];
-    const outcome = await onSave({ note: next || null, bases: own });
+    const outcome = await onSave({ note: next || null, bases: own, isUnsure });
     if (outcome === 'saved') {
       unanswered.current = [];
       base.current = next;
@@ -101,7 +105,8 @@ export function ContactNote({
   // A newer note read meanwhile shows in a box nobody typed in; the box's own save coming
   // back is no newer note — it would take the space just typed at the end.
   const follow = useEffectEvent((stored: string) => {
-    if (refused.current || typed.current.trim() !== base.current) return;
+    if (refused.current || unanswered.current.length > 0) return;
+    if (typed.current.trim() !== base.current) return;
     if (stored.trim() === base.current) return;
     base.current = stored.trim();
     typed.current = stored;

@@ -345,7 +345,8 @@ function shownNames(names: readonly string[]): string {
 }
 
 /** A tag change's done message, naming the saved segments that still use the old tag. */
-function notifyTagChanged(message: string, segmentNames: readonly string[]) {
+function notifyTagChanged(message: string, namedSegments: readonly string[]) {
+  const segmentNames = [...new Set(namedSegments)];
   if (segmentNames.length === 0) {
     notify.success(message);
     return;
@@ -359,11 +360,20 @@ function notifyTagChanged(message: string, segmentNames: readonly string[]) {
   });
 }
 
+/** The saved segments that use the tag another one goes into: magnozy-be names only the other's. */
+interface IntoSegments {
+  intoSegments?: readonly string[];
+}
+
 /** Rename or recolour one tag (a rename is a queued job, read again after it). */
 export function useUpdateTag() {
   const reads = useQueuedJobReads();
   return useAppMutation({
-    mutationFn: (vars: OnAccount<{ tag: ContactTag; name?: string; color?: TagColor }>) =>
+    mutationFn: (
+      vars: OnAccount<
+        { tag: ContactTag; name?: string; color?: TagColor } & IntoSegments
+      >,
+    ) =>
       api.updateContactTag(vars.tag.id, {
         ...(vars.name ? { name: vars.name } : {}),
         ...(vars.color ? { color: vars.color } : {}),
@@ -373,7 +383,7 @@ export function useUpdateTag() {
       if (vars.name) {
         notifyTagChanged(
           t(AUDIENCE_KEYS.toast.renamed, { from: vars.tag.tag, to: vars.name }),
-          segmentNames,
+          [...segmentNames, ...(vars.intoSegments ?? [])],
         );
       } else {
         notify.success(t(AUDIENCE_KEYS.toast.recoloured, { tag: vars.tag.tag }));
@@ -389,17 +399,12 @@ export function useMergeTag() {
   const reads = useQueuedJobReads();
   return useAppMutation({
     mutationFn: (
-      vars: OnAccount<{
-        from: ContactTag;
-        into: ContactTag;
-        /** The saved segments that use `into`: magnozy-be names only those of `from`. */
-        intoSegments?: readonly string[];
-      }>,
+      vars: OnAccount<{ from: ContactTag; into: ContactTag } & IntoSegments>,
     ) => api.mergeContactTags([vars.from.id], vars.into.id),
     onSuccess: (segmentNames, vars) => {
       notifyTagChanged(
         t(AUDIENCE_KEYS.toast.merged, { from: vars.from.tag, to: vars.into.tag }),
-        [...new Set([...segmentNames, ...(vars.intoSegments ?? [])])],
+        [...segmentNames, ...(vars.intoSegments ?? [])],
       );
       reads.readNow(vars);
       reads.readAfterJob(vars);
@@ -484,6 +489,8 @@ export interface NoteSave {
   note: string | null;
   /** The stored notes this save may replace: the one it was built on, and its own lost saves. */
   bases: readonly string[];
+  /** An earlier save was never answered: what is stored is read first. */
+  isUnsure: boolean;
 }
 
 /** A {@link NoteSave} with the contact it is for. */
@@ -516,6 +523,7 @@ export function useSaveNote() {
       contactId,
       note,
       bases,
+      isUnsure,
     }: ContactNoteSave): Promise<NoteSaveOutcome> => {
       const contactKey = audienceQueryKeys.contact(organizationId, contactId);
       const store = (contact: ContactDetail) => {
@@ -523,7 +531,7 @@ export function useSaveNote() {
         return contact;
       };
       let contact =
-        queryClient.getQueryData<ContactDetail>(contactKey) ??
+        (isUnsure ? undefined : queryClient.getQueryData<ContactDetail>(contactKey)) ??
         store(await api.getContact(contactId));
       for (let attempt = 1; ; attempt += 1) {
         if (sameNote(contact.note, note)) return 'saved';

@@ -218,6 +218,60 @@ describe('the private note in two tabs (Round 5 bug 8)', () => {
     expect(screen.queryByTestId('contact-note-changed')).not.toBeInTheDocument();
   });
 
+  /** The next save reaches the server, and its answer is lost. */
+  const loseNextAnswer = () =>
+    vi.mocked(updateContact).mockImplementationOnce(async (_id, patch) => {
+      server.note = patch.note ?? null;
+      server.version += 1;
+      throw new Error('timeout');
+    });
+
+  it('takes a lost save back when the old text is typed again', async () => {
+    server.note = 'old';
+    renderWithProviders(<ContactPage />);
+    await screen.findByTestId('contact-note');
+    loseNextAnswer();
+    await typeNote('secret');
+    await waitFor(() => expect(server.note).toBe('secret'));
+    await waitFor(() => expect(screen.queryByText('Saving…')).not.toBeInTheDocument());
+    const box = await typeNote('old');
+    await waitFor(() => expect(server.note).toBe('old'));
+    expect(box).toHaveValue('old');
+    expect(screen.queryByTestId('contact-note-changed')).not.toBeInTheDocument();
+  });
+
+  it('never puts a lost save back into a box typed in since', async () => {
+    server.note = 'old';
+    const queryClient = new QueryClient({
+      defaultOptions: { queries: { retry: false } },
+    });
+    renderWithProviders(<ContactPage />, { queryClient });
+    const box = await screen.findByTestId('contact-note');
+    loseNextAnswer();
+    await typeNote('secret');
+    await waitFor(() => expect(server.note).toBe('secret'));
+    await waitFor(() => expect(screen.queryByText('Saving…')).not.toBeInTheDocument());
+    fireEvent.change(box, { target: { value: 'old' } });
+    await act(() => queryClient.invalidateQueries());
+    await waitFor(() => expect(server.note).toBe('old'));
+    await waitFor(() => expect(screen.queryByText('Saving…')).not.toBeInTheDocument());
+    expect(box).toHaveValue('old');
+  });
+
+  it("still refuses to write over a teammate's note after a lost save", async () => {
+    server.note = 'old';
+    renderWithProviders(<ContactPage />);
+    await screen.findByTestId('contact-note');
+    loseNextAnswer();
+    await typeNote('mine');
+    await waitFor(() => expect(server.note).toBe('mine'));
+    await waitFor(() => expect(screen.queryByText('Saving…')).not.toBeInTheDocument());
+    otherTabSaves('VIP');
+    await typeNote('mine again');
+    expect(await screen.findByTestId('contact-note-changed')).toBeInTheDocument();
+    expect(server.note).toBe('VIP');
+  });
+
   it('follows a newer note in a box nobody typed in', async () => {
     const queryClient = new QueryClient({
       defaultOptions: { queries: { retry: false } },

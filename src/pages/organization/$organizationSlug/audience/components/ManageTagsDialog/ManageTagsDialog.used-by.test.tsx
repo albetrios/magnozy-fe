@@ -180,6 +180,35 @@ describe('ManageTagsDialog and the saved segments that use a tag (Round 5 bug 7)
     expect(await screen.findByTestId('audience-tag-rename-used-by')).toHaveTextContent(
       'Not customers yet, Made for a broadcast',
     );
+    http.patch.mockResolvedValue({ data: {}, meta: { request_id: 'req_2' } });
+    fireEvent.click(screen.getByTestId('audience-tag-rename-save'));
+    await waitFor(() =>
+      expect(notify.success).toHaveBeenCalledWith(
+        'Renamed buyer to customer',
+        expect.objectContaining({
+          description: expect.stringContaining('Made for a broadcast') as string,
+        }),
+      ),
+    );
+  });
+
+  it('asks before a merge into a tag a teammate used in a segment a moment ago', async () => {
+    const user = userEvent.setup();
+    open([buyer, lead]);
+    await segmentsRead();
+    http.get.mockResolvedValue({
+      data: [
+        segment('Saved a moment ago', [
+          { field: 'tags', match: 'any', values: ['lead'] },
+        ]),
+      ],
+    });
+    await user.click(row('buyer').getByRole('button', { name: 'Merge into…' }));
+    await waitFor(() => expect(http.get).toHaveBeenCalledTimes(2));
+    await user.click(await screen.findByRole('menuitem', { name: 'lead' }));
+    expect(await screen.findByTestId('confirm-dialog')).toHaveTextContent(
+      'Saved a moment ago',
+    );
   });
 
   it('reads the segments again when a delete is asked for', async () => {

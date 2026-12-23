@@ -33,9 +33,12 @@ const KEYS = AUDIENCE_KEYS.tags;
 /** What a row can ask for. */
 export interface TagRowActions {
   onRecolour: (tag: ContactTag, color: TagColor) => void;
-  onRename: (tag: ContactTag, name: string) => void;
+  /** `joined`: the other tags that have this name already, which the rename joins. */
+  onRename: (tag: ContactTag, name: string, joined: readonly ContactTag[]) => void;
   onMerge: (from: ContactTag, into: ContactTag) => void;
   onDelete: (tag: ContactTag) => void;
+  /** A change is being chosen: read again which segments use the tags. */
+  onChoosing: () => void;
 }
 
 /**
@@ -73,13 +76,15 @@ export function TagRow({
 
   // A name another tag has joins the two, so that tag's segments change too.
   const typedName = normalizeTag(draft);
-  const joined = others.filter((other) => normalizeTag(other.tag) === typedName);
-  const usedBy = usedByOf(tag, ...joined);
+  const joined = renaming
+    ? others.filter((other) => normalizeTag(other.tag) === typedName)
+    : [];
+  const usedBy = renaming ? usedByOf(tag, ...joined) : null;
 
   const saveRename = () => {
     const name = normalizeTag(draft);
     setRenaming(false);
-    if (name && name !== tag.tag) actions.onRename(tag, name);
+    if (name && name !== tag.tag) actions.onRename(tag, name, joined);
   };
 
   return (
@@ -190,11 +195,16 @@ export function TagRow({
                 onClick={() => {
                   setDraft(tag.tag);
                   setRenaming(true);
+                  actions.onChoosing();
                 }}
               >
                 {t(KEYS.rename)}
               </Button>
-              <DropdownMenu>
+              <DropdownMenu
+                onOpenChange={(next) => {
+                  if (next) actions.onChoosing();
+                }}
+              >
                 <DropdownMenuTrigger asChild>
                   <Button
                     type="button"

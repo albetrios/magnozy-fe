@@ -178,6 +178,8 @@ export function ManageTagsDialog({
     open && canWrite,
   );
   const usedByOf = (...changed: ContactTag[]) => usedByLine(t, changed, segmentTags);
+  const namesUsing = (...used: ContactTag[]) =>
+    segmentsNamingTag(segmentTags ?? [], ...used.map(({ tag }) => tag));
 
   return (
     <>
@@ -213,17 +215,24 @@ export function ManageTagsDialog({
                     actions={{
                       onRecolour: (target, color) =>
                         update.mutate({ organizationId, accountId, tag: target, color }),
-                      onRename: (target, name) =>
-                        update.mutate({ organizationId, accountId, tag: target, name }),
+                      onRename: (target, name, joined) =>
+                        update.mutate({
+                          organizationId,
+                          accountId,
+                          tag: target,
+                          name,
+                          intoSegments: namesUsing(...joined),
+                        }),
                       onMerge: (from, into) => {
                         if (usedByOf(from, into)) setMerging({ from, into });
                         else merge.mutate({ organizationId, accountId, from, into });
                       },
                       onDelete: (target) => {
                         setDeleting(target);
-                        // A teammate may have saved one since the box opened.
                         void readSegmentsAgain();
                       },
+                      // A teammate may have saved a segment since the dialog opened.
+                      onChoosing: () => void readSegmentsAgain(),
                     }}
                   />
                 ))}
@@ -244,7 +253,7 @@ export function ManageTagsDialog({
             organizationId,
             accountId,
             ...pair,
-            intoSegments: segmentsNamingTag(segmentTags ?? [], pair.into.tag),
+            intoSegments: namesUsing(pair.into),
           })
         }
       />
