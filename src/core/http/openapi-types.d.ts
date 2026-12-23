@@ -6408,6 +6408,7 @@ export interface operations {
                             /** @enum {string} */
                             field: "active";
                             first_seen_within_days?: number;
+                            last_direct_message_within_days?: number;
                             last_message_within_days?: number;
                             last_message_within_hours?: number;
                         } | {
@@ -6534,6 +6535,7 @@ export interface operations {
                                 /** @enum {string} */
                                 field: "active";
                                 first_seen_within_days?: number;
+                                last_direct_message_within_days?: number;
                                 last_message_within_days?: number;
                                 last_message_within_hours?: number;
                             } | {
@@ -6967,6 +6969,7 @@ export interface operations {
                             /** @enum {string} */
                             field: "active";
                             first_seen_within_days?: number;
+                            last_direct_message_within_days?: number;
                             last_message_within_days?: number;
                             last_message_within_hours?: number;
                         } | {
@@ -7093,6 +7096,7 @@ export interface operations {
                                 /** @enum {string} */
                                 field: "active";
                                 first_seen_within_days?: number;
+                                last_direct_message_within_days?: number;
                                 last_message_within_days?: number;
                                 last_message_within_hours?: number;
                             } | {
@@ -9733,6 +9737,7 @@ export interface operations {
                             /** @enum {string} */
                             field: "active";
                             first_seen_within_days?: number;
+                            last_direct_message_within_days?: number;
                             last_message_within_days?: number;
                             last_message_within_hours?: number;
                         } | {
@@ -9859,6 +9864,7 @@ export interface operations {
                                 /** @enum {string} */
                                 field: "active";
                                 first_seen_within_days?: number;
+                                last_direct_message_within_days?: number;
                                 last_message_within_days?: number;
                                 last_message_within_hours?: number;
                             } | {
@@ -10128,6 +10134,7 @@ export interface operations {
                             /** @enum {string} */
                             field: "active";
                             first_seen_within_days?: number;
+                            last_direct_message_within_days?: number;
                             last_message_within_days?: number;
                             last_message_within_hours?: number;
                         } | {
@@ -10254,6 +10261,7 @@ export interface operations {
                                 /** @enum {string} */
                                 field: "active";
                                 first_seen_within_days?: number;
+                                last_direct_message_within_days?: number;
                                 last_message_within_days?: number;
                                 last_message_within_hours?: number;
                             } | {
@@ -10448,6 +10456,7 @@ export interface operations {
                             /** @enum {string} */
                             field: "active";
                             first_seen_within_days?: number;
+                            last_direct_message_within_days?: number;
                             last_message_within_days?: number;
                             last_message_within_hours?: number;
                         } | {
@@ -10574,6 +10583,7 @@ export interface operations {
                                 /** @enum {string} */
                                 field: "active";
                                 first_seen_within_days?: number;
+                                last_direct_message_within_days?: number;
                                 last_message_within_days?: number;
                                 last_message_within_hours?: number;
                             } | {
