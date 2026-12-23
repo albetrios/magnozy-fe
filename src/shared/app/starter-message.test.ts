@@ -1,16 +1,21 @@
 import { describe, expect, it } from 'vitest';
 
-import { missingStarterLink, promisesButton } from './starter-message.ts';
+import {
+  brokenLinkPromise,
+  type CheckedPromises,
+  holdsLink,
+  missingStarterLink,
+  promisesButton,
+} from './starter-message.ts';
 
 const STARTER = "Here's the link you asked for 🎁 Tap the button below to open it.";
 
 /** Every language's starter message, as a fresh draft of that language is seeded with. */
 const seeds = Object.entries(
-  import.meta.glob<{ seed: { message: string } }>(
-    '/src/locales/*/automationBuilder.json',
-    { eager: true, import: 'default' },
-  ),
-).map(([path, copy]) => [path.split('/')[3] ?? path, copy.seed.message] as const);
+  import.meta.glob<{
+    seed: Record<'message' | 'helloText' | 'helloButton' | 'followText', string>;
+  }>('/src/locales/*/automationBuilder.json', { eager: true, import: 'default' }),
+).map(([path, copy]) => [path.split('/')[3] ?? path, copy.seed] as const);
 
 type Template = { you: string; freebie?: string };
 /** Every language's onboarding templates: what the first automation writes for each goal. */
@@ -27,7 +32,7 @@ describe('promisesButton', () => {
   });
 
   // A translated starter message needs its button sentence in STARTER_BUTTON_SENTENCES.
-  it.each(seeds)('knows the starter message of %s', (_, message) => {
+  it.each(seeds)('knows the starter message of %s', (_, { message }) => {
     expect(promisesButton(message)).toBe(true);
   });
 
@@ -80,5 +85,82 @@ describe('missingStarterLink', () => {
     const start = { isCommentStart: true, messages: [starter] };
     expect(missingStarterLink({ ...start, helloOn: false })?.canAddLink).toBe(false);
     expect(missingStarterLink({ ...start, helloOn: true })?.canAddLink).toBe(true);
+  });
+});
+
+describe('brokenLinkPromise (#24)', () => {
+  const checked = (over: Partial<CheckedPromises> = {}): CheckedPromises => ({
+    helloOn: true,
+    helloText: 'Welcome!',
+    helloButtons: [{ title: 'Yes please', action: 'next' }],
+    followOn: false,
+    followText: '',
+    messages: [{ text: 'Thanks for asking!', hasLink: false }],
+    ...over,
+  });
+
+  // A translated hello or follow request needs its words in the lists of starter-message.ts.
+  it.each(seeds)('knows the ready-made hello and follow request of %s', (_, seed) => {
+    const button = { title: seed.helloButton, action: 'next' as const };
+    expect(brokenLinkPromise(checked({ helloText: seed.helloText }))).toBe('hello');
+    expect(brokenLinkPromise(checked({ helloButtons: [button] }))).toBe('hello');
+    const follow = { followOn: true, followText: seed.followText };
+    expect(brokenLinkPromise(checked(follow))).toBe('follow');
+  });
+
+  const readyMade = {
+    helloText: "Hey there!\nTap below and I'll send the link in a sec ✨",
+    helloButtons: [{ title: 'Send me the link', action: 'next' as const }],
+    followText: 'Follow us first to unlock the link 👀',
+  };
+
+  it('is kept by a link in any message, as a button or typed', () => {
+    const first = { text: 'Hi', hasLink: false };
+    for (const kept of [
+      { text: 'Hi', hasLink: true },
+      { text: null, hasLink: true },
+      { text: 'Here: HTTPS://a.com/guide', hasLink: false },
+      { text: 'https://a.com'.replace('s:', ':'), hasLink: false },
+    ])
+      expect(
+        brokenLinkPromise(
+          checked({ ...readyMade, followOn: true, messages: [first, kept] }),
+        ),
+      ).toBeNull();
+    const empty = [{ text: 'https:// is missing', hasLink: false }];
+    expect(brokenLinkPromise(checked({ ...readyMade, messages: empty }))).toBe('hello');
+  });
+
+  it('lets a hello that holds the link itself keep its own promise only', () => {
+    const link = { title: 'Open it', action: 'link' as const };
+    const helloButtons = [...readyMade.helloButtons, link];
+    const withButton = checked({ ...readyMade, helloButtons });
+    expect(brokenLinkPromise(withButton)).toBeNull();
+    expect(brokenLinkPromise({ ...withButton, followOn: true })).toBe('follow');
+    const helloText = `${readyMade.helloText} https://a.com`;
+    expect(brokenLinkPromise(checked({ ...readyMade, helloText }))).toBeNull();
+  });
+
+  it('leaves a step that is off and the owner’s own words alone', () => {
+    expect(brokenLinkPromise(checked({ ...readyMade, helloOn: false }))).toBeNull();
+    const own = {
+      helloText: 'Tap below and I will send the link',
+      helloButtons: [{ title: 'Send me the link now', action: 'next' as const }],
+      followOn: true,
+      followText: 'Follow us to get the link',
+    };
+    expect(brokenLinkPromise(checked(own))).toBeNull();
+  });
+});
+
+describe('holdsLink', () => {
+  it('finds an address in a card or a text, not in the rest of a message', () => {
+    const card = { image_upload_id: 'upl_a', title: 'Guide' };
+    expect(holdsLink({ kind: 'cards', cards: [card] })).toBe(false);
+    expect(holdsLink({ kind: 'cards', cards: [{ ...card, url: 'https://a.com' }] })).toBe(
+      true,
+    );
+    expect(holdsLink('https://')).toBe(false);
+    expect(holdsLink(null)).toBe(false);
   });
 });

@@ -59,7 +59,14 @@ describe('getAutomationContent', () => {
       data: {
         keywords: ['guide'],
         steps: {
-          hello: { on: true, versions: [] },
+          hello: {
+            on: true,
+            versions: [
+              { text: 'Hey', buttons: [{ title: 'Send it', action: 'next' }] },
+              { text: 'Kept as saved', buttons: [] },
+            ],
+          },
+          follow: { on: true, versions: [{ text: 'Follow us' }] },
           messages: [
             {
               kind: 'text',
@@ -68,6 +75,7 @@ describe('getAutomationContent', () => {
             },
             { kind: 'text', text: 'Bye' },
             { kind: 'quick_replies', text: 'Pick one', replies: ['A'] },
+            { kind: 'cards', cards: [{ title: 'Guide', url: 'https://a.com' }] },
           ],
         },
       },
@@ -76,10 +84,15 @@ describe('getAutomationContent', () => {
       stoppedReason: null,
       keywords: ['guide'],
       helloOn: true,
+      helloText: 'Hey',
+      helloButtons: [{ title: 'Send it', action: 'next' }],
+      followOn: true,
+      followText: 'Follow us',
       messages: [
         { text: 'Hi', hasLink: true },
         { text: 'Bye', hasLink: false },
         { text: null, hasLink: false },
+        { text: null, hasLink: true },
       ],
     });
   });
@@ -90,6 +103,10 @@ describe('getAutomationContent', () => {
       keywords: [],
       stoppedReason: null,
       helloOn: false,
+      helloText: '',
+      helloButtons: [],
+      followOn: false,
+      followText: '',
       messages: [],
     });
   });
