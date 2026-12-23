@@ -480,8 +480,11 @@ export function MessageMedia({
       return;
     }
     setFailed(true);
-    // Without a caption nothing is left to show.
-    if (!caption) sheet.setOpen(false);
+    setPlaying(false);
+    if (caption) return;
+    // Nothing is left to show, and a fresh link must not open the larger view by itself.
+    sheet.setOpen(false);
+    setIsPreviewOpen(false);
   };
   const media = (variant: 'thumb' | PreviewVariant) =>
     url && isShown ? (
