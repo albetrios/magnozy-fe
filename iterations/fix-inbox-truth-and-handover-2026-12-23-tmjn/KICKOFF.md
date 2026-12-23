@@ -53,4 +53,4 @@ No new string, so no locale change.
 | --- | --------------------------------------------- | --------- | ---------- | ----------------------------------------- | ---------------------------- | -------- | ------ |
 | 1   | Bug 2 — the list says "Message removed"       | behaviour | be R2      | fe-kickoff-iteration + fe-test-generation | BRIEF AC 3, 4                | Claude   | done   |
 | 2   | Bug 3 — a sent photo shows at once            | behaviour | 1; be R3   | fe-kickoff-iteration + fe-test-generation | BRIEF AC 5                   | Claude   | done   |
-| 3   | Review, acceptance, test report, gates, close | gate      | 1–2        | fe-kickoff-iteration › Close              | BRIEF AC 1–10; `pnpm health` | Claude   | open   |
+| 3   | Review, acceptance, test report, gates, close | gate      | 1–2        | fe-kickoff-iteration › Close              | BRIEF AC 1–10; `pnpm health` | Claude   | done   |

@@ -12,4 +12,8 @@ How the tests were chosen: by what the change reaches — the inbox island — t
 | Close            | `pnpm sonar:scan`                                                                                         | 0 issues, 0 hotspots                                                                                   |
 | Close            | the running website at 1280 and 390 pixels against magnozy-be's branch, before the last merge from `main` | bugs 2 and 3 met, no console errors                                                                    |
 
-Still to run before the freeze: `pnpm test:visual`.
+`pnpm health` and `pnpm sonar:scan` ran on `25e6456`, merged with `main` `7e31e71`. After it came `018c3e8` (the larger view of a photo that comes back): its test fails without the fix, and the inbox's 356 tests are green with it; the push ran the pre-push checks on it.
+
+`pnpm test:visual` against the running website: 24 pictures match, 4 differ — the sign-in and the paused workspace page, light and dark. The same 4 differ on `main` on this machine, by the same pixel counts, so they are not from this change; no baseline draws the inbox and none was updated.
+
+Not run locally: the rest of the Playwright E2E lane; the pull request's CI runs it.
