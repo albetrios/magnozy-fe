@@ -12,12 +12,13 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { listChannelAccounts } from '@/shared/api/channel-accounts-api.ts';
 import type { ChannelAccount } from '@/shared/api/channel-accounts-contracts.ts';
+import { HttpError } from '@/shared/errors/HttpError.ts';
 import { useChannelAccountStore } from '@/shared/store/useChannelAccountStore/index.ts';
 import { useOrganizationStore } from '@/shared/store/useOrganizationStore/index.ts';
 import { renderWithProviders } from '@/tests/utils/renderWithProviders.tsx';
 
 import { conversationFixture } from '../shared/inbox.fixtures.ts';
-import { markConversationRead } from '../shared/inbox-api.ts';
+import { getConversation, markConversationRead } from '../shared/inbox-api.ts';
 import { ConversationPage } from './ConversationPage.tsx';
 
 vi.mock('@/shared/hooks/useCan/index.ts', () => ({ useCan: () => true }));
@@ -289,6 +290,29 @@ describe('ConversationPage', () => {
     await page.open('igc_2');
 
     expect(screen.getByTestId('inbox-composer')).toHaveValue('');
+  });
+
+  it('keeps the chat and the reply being typed when a background refresh fails (#62)', async () => {
+    const page = renderAt('igc_1');
+    fireEvent.change(await screen.findByTestId('inbox-composer'), {
+      target: { value: 'Half a reply' },
+    });
+    vi.mocked(getConversation).mockRejectedValueOnce(new Error('offline'));
+    await page.refresh();
+    await settle();
+    expect(screen.getByTestId('inbox-composer')).toHaveValue('Half a reply');
+  });
+
+  it('gives way to "not found" when the open chat is gone', async () => {
+    const page = renderAt('igc_1');
+    await screen.findByTestId('inbox-composer');
+    vi.mocked(getConversation).mockRejectedValueOnce(
+      new HttpError('gone', 404, '/conversations/igc_1', 'GET'),
+    );
+    await page.refresh();
+    await vi.waitFor(() =>
+      expect(screen.queryByTestId('inbox-composer')).not.toBeInTheDocument(),
+    );
   });
 
   it('marks the open chat read again when a new message arrives, never twice for one (#61)', async () => {

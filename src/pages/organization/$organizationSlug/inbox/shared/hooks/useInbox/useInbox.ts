@@ -98,7 +98,7 @@ const NO_CURSOR_YET = new Date(0).toISOString();
  * counts as fresh for five minutes, and nothing polled while the inbox was closed (#62). The old
  * rows stay on screen meanwhile. Then it polls `GET …/conversations/changes`, from the cursor of
  * the last answer, and refreshes what moved: the lists, the counts, and each changed conversation
- * and its messages; a cursor older than 24 hours asks for a full reload. A list whose refresh
+ * and its messages; a cursor older than 24 hours asks for a full reload. A list or chat whose refresh
  * failed is read again on the next poll. The counts' own poll pauses meanwhile: this one reads
  * them when they moved, and {@link useConversations} when the list first shows or its rows move
  * (#62, D8).
@@ -150,14 +150,17 @@ export function useInboxChangesPolling() {
       return;
     }
     if (answer.changedIds.length === 0) {
-      void queryClient.refetchQueries(
-        {
-          queryKey: listsKey,
-          type: 'active',
-          predicate: ({ state }) => state.status === 'error' && state.data !== undefined,
-        },
-        { cancelRefetch: false },
-      );
+      for (const queryKey of everyRead) {
+        void queryClient.refetchQueries(
+          {
+            queryKey,
+            type: 'active',
+            predicate: ({ state }) =>
+              state.status === 'error' && state.data !== undefined,
+          },
+          { cancelRefetch: false },
+        );
+      }
       return;
     }
     const changedReads = answer.changedIds.flatMap((id) => [

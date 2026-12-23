@@ -19,11 +19,14 @@ import { INBOX_TEST_IDS } from '../../../inbox.constants.ts';
 export function PhoneMediaView({
   title,
   opener,
+  fallback,
   onOpenChange,
   children,
 }: {
   title: string;
   opener: RefObject<HTMLElement | null>;
+  /** Takes the focus when `opener` left the page meanwhile (a phone turned on its side draws the tile anew). */
+  fallback: RefObject<HTMLElement | null>;
   onOpenChange: (open: boolean) => void;
   children: ReactNode;
 }) {
@@ -36,7 +39,8 @@ export function PhoneMediaView({
         data-testid={INBOX_TEST_IDS.mediaPreview}
         onCloseAutoFocus={(event) => {
           event.preventDefault();
-          opener.current?.focus({ preventScroll: true });
+          const target = opener.current?.isConnected ? opener.current : fallback.current;
+          target?.focus({ preventScroll: true });
         }}
       >
         <ResponsiveDialogTitle>{title}</ResponsiveDialogTitle>

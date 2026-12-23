@@ -349,6 +349,16 @@ function HoverMedia({
   );
 }
 
+/**
+ * Whether the popover or hover view is open. Once the sheet takes over (the window went narrow) it
+ * closes for good, so widening the window again does not bring it back.
+ */
+function usePreviewOpen(inSheet: boolean) {
+  const [isOpen, setIsOpen] = useState(false);
+  if (inSheet && isOpen) setIsOpen(false);
+  return [isOpen, setIsOpen] as const;
+}
+
 /** Where a tap opens the sheet: from the picture, or from a shared post's caption. */
 function SheetMedia({
   shape,
@@ -356,6 +366,7 @@ function SheetMedia({
   caption,
   thumb,
   opener,
+  thumbElement,
   open,
   onOpen,
   onOpenChange,
@@ -366,6 +377,7 @@ function SheetMedia({
   caption: string | null;
   thumb: ReactElement;
   opener: RefObject<HTMLElement | null>;
+  thumbElement: RefObject<HTMLButtonElement | null>;
   open: boolean;
   onOpen: (from: HTMLElement) => void;
   onOpenChange: (open: boolean) => void;
@@ -381,6 +393,7 @@ function SheetMedia({
         <PhoneMediaView
           title={shape === 'post' ? t(INBOX_KEYS.message.sharedPost) : name}
           opener={opener}
+          fallback={thumbElement}
           onOpenChange={onOpenChange}
         >
           {children}
@@ -429,12 +442,13 @@ export function MessageMedia({
   const thumbElement = useRef<HTMLButtonElement>(null);
   /** What opened the sheet — the picture or its caption — for focus to go back to. */
   const opener = useRef<HTMLElement>(null);
-  const [isPreviewOpen, setIsPreviewOpen] = useState(false);
   const sheet = useViewInHistory();
   const [asVideo, setAsVideo] = useState(() => isVideoMedia({ type, url }));
   const [failed, setFailed] = useState(false);
   const [playing, setPlaying] = useState(false);
   const isPhone = !useMediaQuery(MEDIA_QUERIES.desktop);
+  const inSheet = isPhone || sheet.isOpen;
+  const [isPreviewOpen, setIsPreviewOpen] = usePreviewOpen(inSheet);
   const tall = shape === 'story' || (shape === 'post' && asVideo);
 
   const isShown = Boolean(url) && !failed;
@@ -464,7 +478,7 @@ export function MessageMedia({
     ) : null;
 
   // Turned on its side with the sheet open, a phone can pass for a tablet: the sheet stays.
-  const opens = tapViewOf({ shape, inSheet: isPhone || sheet.isOpen, canHover });
+  const opens = tapViewOf({ shape, inSheet, canHover });
   const canPlayInPlace = isShown && asVideo && opens === null;
   const openSheet = (from: HTMLElement | null) => {
     opener.current = from;
@@ -519,6 +533,7 @@ export function MessageMedia({
         caption={caption}
         thumb={thumb}
         opener={opener}
+        thumbElement={thumbElement}
         open={sheet.isOpen}
         onOpen={openSheet}
         onOpenChange={sheet.setOpen}
