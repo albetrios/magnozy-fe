@@ -145,24 +145,50 @@ describe('useBroadcasts', () => {
     );
   });
 
-  it('sums the hero numbers', async () => {
-    listBroadcasts.mockResolvedValue({
-      rows: [
-        broadcastFixture({ id: 'a', status: 'scheduled' }),
-        broadcastFixture({
-          id: 'b',
-          status: 'done',
-          numbers: { matched: 9, sent: 8, skipped: 1, failed: 0, replies: 2, taps: 1 },
-        }),
-      ],
-      next: null,
-      hasMore: false,
-      estimatedTotal: 2,
+  it('sums the hero numbers, the people a cancelled broadcast reached too (#18)', async () => {
+    answerByStatus();
+    const reached = (id: string, status: Broadcast['status'], sent: number) =>
+      broadcastFixture({ id, status, numbers: { ...broadcastFixture().numbers, sent } });
+    broadcasts = [
+      reached('a', 'scheduled', 0),
+      reached('b', 'done', 6),
+      reached('c', 'waiting_for_chats', 2),
+    ];
+    const client = makeClient();
+    const { result } = renderHook(() => useBroadcastTotals('cha_1', false), {
+      wrapper: makeWrapper(client),
     });
+    await waitFor(() => expect(result.current).toEqual({ onTheWay: 2, reached: 8 }));
+    broadcasts = [
+      reached('a', 'scheduled', 0),
+      reached('b', 'done', 6),
+      reached('c', 'cancelled', 2),
+    ];
+    const seen: number[] = [];
+    client.getQueryCache().subscribe(() => seen.push(result.current.reached));
+    await act(async () => {
+      await client.invalidateQueries();
+    });
+    await waitFor(() => expect(result.current).toEqual({ onTheWay: 1, reached: 8 }));
+    expect(new Set(seen)).toEqual(new Set([8]));
+  });
+
+  it('keeps every sent broadcast in the total behind a hundred cancelled ones (#18)', async () => {
+    answerByStatus();
+    broadcasts = [
+      ...Array.from({ length: 100 }, (_, index) =>
+        broadcastFixture({ id: `x${index}`, status: 'cancelled' }),
+      ),
+      broadcastFixture({
+        id: 'b',
+        status: 'done',
+        numbers: { ...broadcastFixture().numbers, sent: 6 },
+      }),
+    ];
     const { result } = renderHook(() => useBroadcastTotals('cha_1', false), {
       wrapper: makeWrapper(),
     });
-    await waitFor(() => expect(result.current).toEqual({ onTheWay: 1, reached: 8 }));
+    await waitFor(() => expect(result.current.reached).toBe(6));
   });
 });
 

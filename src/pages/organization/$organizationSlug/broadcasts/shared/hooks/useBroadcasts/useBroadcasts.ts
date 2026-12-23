@@ -28,6 +28,11 @@ const ON_THE_WAY_QUERY: Record<string, string> = {
   status: ON_THE_WAY_STATUSES.join(','),
 };
 
+/** What the hero reads beside the broadcasts on their way and the sent ones (#18). */
+const CANCELLED_QUERY: Record<string, string> = {
+  status: FILTER_STATUSES.cancelled.join(','),
+};
+
 /** Whether any of the rows is live at `now` (see {@link isLive}). */
 function anyLive(rows: readonly Broadcast[] | undefined, now: Date): boolean {
   return (rows ?? []).some((row) => isLive(row, now));
@@ -163,8 +168,13 @@ export function useStatusCounts(
 }
 
 /**
- * The hero's numbers: broadcasts on their way, and people reached so far. Polls while
- * a broadcast is `live` ({@link useBroadcastsLive}).
+ * The hero's numbers: broadcasts on their way, and people reached so far — by a cancelled
+ * broadcast too, so a cancel never takes back people who already got it (#18). Polls while a
+ * broadcast is `live` ({@link useBroadcastsLive}).
+ *
+ * @remarks
+ * The cancelled ones are a read of their own, so they never push sent ones out of the hundred a
+ * read holds; both make one answer, so the number does not dip between the two after a cancel.
  */
 export function useBroadcastTotals(
   accountId: string | null,
@@ -177,13 +187,20 @@ export function useBroadcastTotals(
   const query = { status: [...ON_THE_WAY_STATUSES, 'done'].join(',') };
   const totals = useAppQuery({
     queryKey: [...broadcastsQueryKeys.list(organizationId, accountId, query), 'totals'],
-    queryFn: () => api.listBroadcasts(accountId ?? '', query, undefined, 100),
+    queryFn: async () => {
+      const pages = await Promise.all(
+        [query, CANCELLED_QUERY].map((part) =>
+          api.listBroadcasts(accountId ?? '', part, undefined, 100),
+        ),
+      );
+      return pages.flatMap((page) => page.rows);
+    },
     enabled: organizationId !== null && accountId !== null,
     notifyOnError: false,
     refetchInterval: live ? BROADCAST_POLL_MS : false,
   });
   return useMemo(() => {
-    const rows = totals.data?.rows ?? [];
+    const rows = totals.data ?? [];
     return {
       onTheWay: rows.filter((row) => ON_THE_WAY_STATUSES.includes(row.status)).length,
       reached: rows.reduce((sum, row) => sum + row.numbers.sent, 0),
