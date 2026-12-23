@@ -66,4 +66,4 @@ Every new string is an i18n key in all eleven locales. 375px and 1440px: the rea
 | 4   | #25, #32 — Stopped shows as Stopped, with why and "Edit message"            | behaviour | BR1 (C1)     | fe-i18n-constants            | BRIEF AC 4, 5 | Claude   | done   |
 | 5   | #29 — the Problems card says why                                            | behaviour | 4, BR2 (C1)  | fe-i18n-constants            | BRIEF AC 6    | Claude   | done   |
 | 6   | #31, #33 — "Getting started" comes back, per account                        | behaviour | 4 (one page) | fe-i18n-constants            | BRIEF AC 7    | Claude   | done   |
-| 7   | Acceptance: `plans/acceptance.md`, the test report, the close (#24 checked) | verify    | 1–6          | fe-kickoff-iteration › Close | BRIEF AC 1–8  | Claude   | open   |
+| 7   | Acceptance: `plans/acceptance.md`, the test report, the close (#24 checked) | verify    | 1–6          | fe-kickoff-iteration › Close | BRIEF AC 1–8  | Claude   | done   |
