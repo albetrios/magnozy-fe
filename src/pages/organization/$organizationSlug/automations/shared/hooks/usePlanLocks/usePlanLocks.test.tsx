@@ -15,7 +15,7 @@ const { account, listPlanLockedFeatures } = vi.hoisted(() => ({
 vi.mock('@/shared/hooks/useChannelAccounts/index.ts', () => ({
   useChannelAccounts: () => ({ current: account.current }),
 }));
-vi.mock('../../edit.api.ts', () => ({ listPlanLockedFeatures }));
+vi.mock('../../plan-locks.ts', () => ({ listPlanLockedFeatures }));
 
 /** Prints the locked parts, in a fixed order. */
 function Probe() {

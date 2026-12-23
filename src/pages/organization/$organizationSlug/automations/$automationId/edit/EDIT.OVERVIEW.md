@@ -23,8 +23,7 @@ over the list (full screen below 768px) with the header, the jump rail of the tr
   words or turn the hello on; a draft without a hello yet (onboarding's) then gets the starter one.
 - `edit.rail.ts` — `railSteps(trigger)`, the per-trigger step list (D38). "Reply under their comment"
   and, under the words, "Hide their comment" show for post and ad comments only (bug 37).
-- `edit.api.ts` — get / create (first Save) / update (`expected_updated_at`); the parts the
-  account's plan leaves off (`listPlanLockedFeatures`, the channel account's capabilities read).
+- `edit.api.ts` — get / create (first Save) / update (`expected_updated_at`).
 - `edit.constants.ts` — keys, test ids, timings (hover 130, spy lock 800, dry run 2100/2300/1900).
 - `edit.search.ts` — `start`, `copy`.
 - `edit.seed.ts` — the prefilled copy of a fresh draft.
@@ -39,10 +38,13 @@ over the list (full screen below 768px) with the header, the jump rail of the tr
   (`body.ref_code`, or `409 automation_ref_code_exists` → the link-name field) is put under that
   field through `mapValidationErrors` and focused — after go-live's confirm has closed — and
   editing the field clears it; any other error toasts.
-- `hooks/usePlanLocks/` — the parts the account's plan leaves off (`email_ask`, `phone_ask`,
-  `reply_like_person` answered `plan_lacks_feature`, lane eleven #39): each shows the "Creator" pill
-  (`components/CreatorPill/`) and the upgrade note, and its switch can be turned off but not on.
-  Nothing is locked while the read loads or after it failed; go-live still refuses in words.
+- Plan locks — the parts the account's plan leaves off (`email_ask`, `phone_ask`,
+  `reply_like_person` answered `plan_lacks_feature`, lane eleven #39), read by the family's
+  `usePlanLocks`: each shows the "Creator" pill (`components/CreatorPill/`) and the upgrade note, and
+  its switch can be turned off but not on. One that is on (the email recipe turns its step on) is a
+  go-live problem that names it and the plan, so the footer never says "Ready" and Go live waits;
+  Save does not (AU-L3). Nothing is locked while the read loads or after it failed; go-live still
+  refuses in words.
 - `components/MediaIdField/` — the box a post's or story's ID is pasted into: spaces are dropped, and
   anything but a number ID says so under the box, in the footer, and is not saved (#20).
 - `components/ChipInput/` — the chip boxes. Trigger words alone turn `splitWords` on: a comma (of any

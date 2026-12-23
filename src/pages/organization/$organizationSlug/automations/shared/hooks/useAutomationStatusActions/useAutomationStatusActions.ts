@@ -27,6 +27,7 @@ import {
   recentlyChangedSeconds,
 } from '../../automation-errors.ts';
 import { START_PICKER_KEYS } from '../../components/StartPicker/start-picker.constants.ts';
+import { PLAN_LOCKABLE_FEATURES } from '../../plan-locks.ts';
 
 /** Pure: whole seconds left on a status lock set at `lockedAt`, 0 when free. */
 export function lockSecondsLeft(
@@ -121,10 +122,18 @@ export function useAutomationStatusActions() {
       }
       const problems = readinessProblems(error)?.map((problem) =>
         // magnozy-be's plan refusal names the step by its internal key ("reply_like_person"):
-        // say it in the screen's own words instead.
+        // say it in the screen's own words, by the step's name when it is one we show (AU-L3).
         {
           if (problem.code === PLAN_LACKS_FEATURE) {
-            return { ...problem, message: t(KEYS.toast.planLacksFeature) };
+            const part = PLAN_LOCKABLE_FEATURES.find(
+              (feature) => problem.field === `features.${feature}`,
+            );
+            return {
+              ...problem,
+              message: t(
+                part ? KEYS.toast.planLacksPart(part) : KEYS.toast.planLacksFeature,
+              ),
+            };
           }
           if (problem.code === FEATURE_NOT_OFFERED && problem.field === 'trigger_type') {
             return { ...problem, message: notOfferedMessage(target.triggerType) };

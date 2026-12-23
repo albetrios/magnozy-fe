@@ -108,6 +108,9 @@
     "emailWordings": "Use up to 10 wordings when asking for an email",
     "phoneWordings": "Use up to 10 wordings when asking for a phone number",
     "human": "Reply like a person needs at least 3 public reply lines",
+    "planEmail": "“Ask for their email” Creator प्लान में है। इसे बंद करें, या बिलिंग में अपग्रेड करें।",
+    "planPhone": "“Ask for their phone number” Creator प्लान में है। इसे बंद करें, या बिलिंग में अपग्रेड करें।",
+    "planHuman": "“Reply like a person” Creator प्लान में है। इसे बंद करें, या बिलिंग में अपग्रेड करें।",
     "questions": "Add at least one starter question",
     "refCode": "Name your link or QR code"
   },

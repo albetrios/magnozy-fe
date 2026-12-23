@@ -1,6 +1,7 @@
 import { utf8ByteLength } from '@/lib/utf8-byte-length.ts';
 import { missingStarterLink } from '@/shared/app/starter-message.ts';
 
+import type { PlanLockableFeature } from '../../shared/plan-locks.ts';
 import { isUntestedTrigger } from '../../shared/start-catalog.ts';
 import { COMMENT_TRIGGERS, TRIGGER_META } from '../../shared/trigger-catalog.ts';
 import {
@@ -212,12 +213,47 @@ function optionalStepIssues(values: BuilderValues): BuilderIssue[] {
   return issues;
 }
 
+/** No part locked: the plan read loads, failed, or the plan has every part. */
+const NO_LOCKS: ReadonlySet<PlanLockableFeature> = new Set();
+
+/**
+ * Pure: the switched-on parts the plan leaves off (AU-L3) — magnozy-be refuses each at go-live
+ * (`plan_lacks_feature`). Only a part this way to start shows counts, as only that one is saved on.
+ */
+function planLockIssues(
+  values: BuilderValues,
+  locks: ReadonlySet<PlanLockableFeature>,
+): BuilderIssue[] {
+  const steps = railSteps(values.triggerType);
+  const parts: (BuilderIssue & { feature: PlanLockableFeature; on: boolean })[] = [
+    {
+      feature: 'reply_like_person',
+      on: values.publicReplyOn && values.humanOn,
+      key: 'planHuman',
+      step: 'publicReply',
+    },
+    { feature: 'email_ask', on: values.emailOn, key: 'planEmail', step: 'collect' },
+    { feature: 'phone_ask', on: values.phoneOn, key: 'planPhone', step: 'collect' },
+  ];
+  return parts
+    .filter(({ feature, on, step }) => {
+      const isShown = step !== 'trigger' && steps.includes(step);
+      return on && isShown && locks.has(feature);
+    })
+    .map(({ key, step }) => ({ key, step }));
+}
+
 /**
  * Pure: every reason the automation cannot go live yet, in editor order; the footer hint shows
  * the first. magnozy-be checks again on go-live (`409 automation_not_ready`). A way to start
- * still waiting on Meta comes first: nothing else the member fixes lets it go live (bug 49).
+ * still waiting on Meta comes first: nothing else the member fixes lets it go live (bug 49). A
+ * switched-on part the plan lacks (`locks`) is one of them (AU-L3); it never holds a Save.
  */
-export function goLiveIssues(values: BuilderValues, now: number): BuilderIssue[] {
+export function goLiveIssues(
+  values: BuilderValues,
+  now: number,
+  locks: ReadonlySet<PlanLockableFeature> = NO_LOCKS,
+): BuilderIssue[] {
   const issues: BuilderIssue[] = [];
   if (isUntestedTrigger(values.triggerType))
     issues.push({ key: 'notOffered', step: 'trigger' });
@@ -225,6 +261,10 @@ export function goLiveIssues(values: BuilderValues, now: number): BuilderIssue[]
   issues.push(...triggerIssues(values));
   const window = windowIssue(values, now);
   if (window) issues.push({ key: window, step: 'trigger' });
-  issues.push(...optionalStepIssues(values), ...messageIssues(values));
+  issues.push(
+    ...planLockIssues(values, locks),
+    ...optionalStepIssues(values),
+    ...messageIssues(values),
+  );
   return issues;
 }

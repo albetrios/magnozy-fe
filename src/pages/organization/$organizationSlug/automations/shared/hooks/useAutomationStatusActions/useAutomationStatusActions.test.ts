@@ -166,3 +166,42 @@ describe('a way to start waiting on Meta (bug 49)', () => {
     });
   });
 });
+
+describe('a step the plan lacks (AU-L3)', () => {
+  beforeEach(() => {
+    for (const call of [...Object.values(api), ...Object.values(toast)]) call.mockReset();
+  });
+
+  it.each([
+    [
+      'features.email_ask',
+      '“Ask for their email” is on the Creator plan. Turn it off, or upgrade in Billing.',
+    ],
+    [
+      'features.follow_check',
+      "One of this automation's steps needs a higher plan. Upgrade in Billing, or turn that step off.",
+    ],
+  ])('names %s in the screen’s words when it knows it', async (field, message) => {
+    api.goLiveAutomation.mockRejectedValue(
+      new HttpError('refused', 409, '/x', 'POST', {
+        error: {
+          reason: 'automation_not_ready',
+          errors: [{ field, reason: 'plan_lacks_feature', message: 'x' }],
+        },
+      }),
+    );
+    const { result } = renderHook(() => useAutomationStatusActions(), {
+      wrapper: queryWrapper,
+    });
+    const outcome = await act(() =>
+      result.current.goLive(
+        { id: 'aut_1', name: 'Emails' },
+        { resume: false, first: false },
+      ),
+    );
+    expect(outcome).toEqual({
+      kind: 'notReady',
+      problems: [{ field, code: 'plan_lacks_feature', message }],
+    });
+  });
+});

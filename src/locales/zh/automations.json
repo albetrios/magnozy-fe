@@ -156,6 +156,11 @@
     "viewer": "Viewers can look at automations and audience, but not change anything.",
     "problemsHidden": "Hidden. Problems still show on each card and in the editor.",
     "planLacksFeature": "One of this automation's steps needs a higher plan. Upgrade in Billing, or turn that step off.",
+    "planLacksPart": {
+      "email_ask": "“Ask for their email”属于 Creator 方案。请将其关闭，或在“账单”中升级。",
+      "phone_ask": "“Ask for their phone number”属于 Creator 方案。请将其关闭，或在“账单”中升级。",
+      "reply_like_person": "“Reply like a person”属于 Creator 方案。请将其关闭，或在“账单”中升级。"
+    },
     "notOffered": "{{start}} is waiting on Meta's approval and can't go live yet.",
     "notOfferedUnnamed": "This way to start is waiting on Meta's approval and can't go live yet.",
     "backfillStarted": "Checking past comments — replies go out over the next few minutes.",
@@ -436,6 +441,7 @@
     "recipes": "Ready-made automations",
     "scratch": "Start from scratch",
     "top": "Most used",
+    "creatorPlan": "Creator 方案",
     "comingSoon": "Coming soon",
     "notReady": "Waiting on Meta's approval — not ready to go live yet.",
     "emptyTitle": "Nothing matches",

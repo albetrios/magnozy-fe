@@ -108,6 +108,9 @@
     "emailWordings": "Use up to 10 wordings when asking for an email",
     "phoneWordings": "Use up to 10 wordings when asking for a phone number",
     "human": "Reply like a person needs at least 3 public reply lines",
+    "planEmail": "«Ask for their email» fa parte del piano Creator. Disattivalo o passa a un piano superiore in Fatturazione.",
+    "planPhone": "«Ask for their phone number» fa parte del piano Creator. Disattivalo o passa a un piano superiore in Fatturazione.",
+    "planHuman": "«Reply like a person» fa parte del piano Creator. Disattivalo o passa a un piano superiore in Fatturazione.",
     "questions": "Add at least one starter question",
     "refCode": "Name your link or QR code"
   },

@@ -108,6 +108,9 @@
     "emailWordings": "Use up to 10 wordings when asking for an email",
     "phoneWordings": "Use up to 10 wordings when asking for a phone number",
     "human": "Reply like a person needs at least 3 public reply lines",
+    "planEmail": "“Ask for their email” is on the Creator plan. Turn it off, or upgrade in Billing.",
+    "planPhone": "“Ask for their phone number” is on the Creator plan. Turn it off, or upgrade in Billing.",
+    "planHuman": "“Reply like a person” is on the Creator plan. Turn it off, or upgrade in Billing.",
     "questions": "Add at least one starter question",
     "refCode": "Name your link or QR code"
   },

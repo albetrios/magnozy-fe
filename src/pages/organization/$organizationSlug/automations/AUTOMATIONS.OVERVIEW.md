@@ -14,7 +14,8 @@ rows. Iteration `launch-2026-12-12-ntwn`, ledger row L24.
 - `automations.constants.ts` — i18n keys, test ids, timings (toggle lock 10s, stagger 40ms).
 - `components/` — `AutomationRow`, `ControlRail`, `ProblemsBanner`, `AutomationsHero`.
 - `shared/` — the family's API, wire contracts, errors, trigger catalog and hooks
-  (`useAutomationStatusActions`; the current account is the shared `useChannelAccounts`), used by the child routes too.
+  (`useAutomationStatusActions`; `usePlanLocks` over `plan-locks.ts`, the parts the plan leaves off;
+  the current account is the shared `useChannelAccounts`), used by the child routes too.
 
 ## Data
 

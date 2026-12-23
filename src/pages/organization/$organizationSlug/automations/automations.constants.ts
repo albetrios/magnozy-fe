@@ -5,6 +5,7 @@ import type {
   TriggerType,
 } from './shared/automation-contracts.ts';
 import type { BackfillRefusal } from './shared/automation-errors.ts';
+import type { PlanLockableFeature } from './shared/plan-locks.ts';
 
 /** The automations family's copy: its own namespace, loaded with the list route. */
 export { AUTOMATIONS_NS } from './shared/automations-i18n.ts';
@@ -139,6 +140,7 @@ export const AUTOMATIONS_KEYS = {
     viewer: 'toast.viewer',
     problemsHidden: 'toast.problemsHidden',
     planLacksFeature: 'toast.planLacksFeature',
+    planLacksPart: (part: PlanLockableFeature) => `toast.planLacksPart.${part}`,
     notOffered: 'toast.notOffered',
     notOfferedUnnamed: 'toast.notOfferedUnnamed',
     backfillStarted: 'toast.backfillStarted',

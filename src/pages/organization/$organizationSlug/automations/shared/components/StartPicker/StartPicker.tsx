@@ -10,6 +10,7 @@ import {
 } from '@/shared/components/BottomSheet/index.ts';
 import { AlertCircle, Search, X } from '@/shared/icons/index.ts';
 
+import { usePlanLocks } from '../../hooks/usePlanLocks/index.ts';
 import {
   type Place,
   PLACE_LOOK,
@@ -30,7 +31,7 @@ import {
   placeOfKey,
   searchOptions,
 } from './start-picker.model.ts';
-import { StartRow } from './StartRow.tsx';
+import { StartRow, type StartRowProps } from './StartRow.tsx';
 
 /** Pure: the place a bare digit key names (no modifier held), or `null`. */
 function shortcutPlaceOf(
@@ -78,6 +79,9 @@ export function StartPicker({
   const paneRef = useRef<HTMLDivElement>(null);
   const panelId = useId();
   const searching = query.trim() !== '';
+  const planLocks = usePlanLocks();
+  // "Change" takes only the way to start from a pick, never its paid step (AU-L3).
+  const locks = mode === 'create' ? planLocks : undefined;
 
   const choosePlace = (value: Place) => {
     setPlace(value);
@@ -201,10 +205,11 @@ export function StartPicker({
               <SearchResults
                 query={query}
                 options={searchOptions(query, textOf)}
+                locks={locks}
                 onPick={onPick}
               />
             ) : (
-              <PlacePane place={place} onPick={onPick} />
+              <PlacePane place={place} locks={locks} onPick={onPick} />
             )}
           </div>
         </div>
@@ -215,8 +220,9 @@ export function StartPicker({
 
 function PlacePane({
   place,
+  locks,
   onPick,
-}: {
+}: Pick<StartRowProps, 'locks'> & {
   place: Place;
   onPick: (option: StartOption) => void;
 }) {
@@ -258,13 +264,18 @@ function PlacePane({
           <h4 className="text-muted-foreground mt-1.5 text-[0.78125rem] font-bold">
             {t(KEYS.recipes)}
           </h4>
-          <RowList options={recipes} start={0} onPick={onPick} />
+          <RowList options={recipes} start={0} locks={locks} onPick={onPick} />
           <h4 className="text-muted-foreground mt-2.5 text-[0.78125rem] font-bold">
             {t(KEYS.scratch)}
           </h4>
         </>
       ) : null}
-      <RowList options={scratch} start={Math.max(recipes.length, 3)} onPick={onPick} />
+      <RowList
+        options={scratch}
+        start={Math.max(recipes.length, 3)}
+        locks={locks}
+        onPick={onPick}
+      />
     </>
   );
 }
@@ -272,8 +283,9 @@ function PlacePane({
 function SearchResults({
   query,
   options,
+  locks,
   onPick,
-}: {
+}: Pick<StartRowProps, 'locks'> & {
   query: string;
   options: StartOption[];
   onPick: (option: StartOption) => void;
@@ -305,7 +317,12 @@ function SearchResults({
             {t(KEYS.placeDescription(group.place))}
           </span>
         </h3>
-        <RowList options={group.options} start={group.offset} onPick={onPick} />
+        <RowList
+          options={group.options}
+          start={group.offset}
+          locks={locks}
+          onPick={onPick}
+        />
       </section>
     );
   });
@@ -314,8 +331,9 @@ function SearchResults({
 function RowList({
   options,
   start,
+  locks,
   onPick,
-}: {
+}: Pick<StartRowProps, 'locks'> & {
   options: StartOption[];
   start: number;
   onPick: (option: StartOption) => void;
@@ -324,7 +342,7 @@ function RowList({
     <ul className="grid grid-cols-[minmax(0,1fr)] gap-1.5">
       {options.map((option, index) => (
         <li key={option.id}>
-          <StartRow option={option} index={start + index} onPick={onPick} />
+          <StartRow option={option} index={start + index} locks={locks} onPick={onPick} />
         </li>
       ))}
     </ul>

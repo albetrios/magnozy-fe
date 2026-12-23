@@ -3,10 +3,10 @@ import { useTranslation } from 'react-i18next';
 import { Switch } from '@/shared/components/ui/switch.tsx';
 import { notify } from '@/shared/notify/index.ts';
 
+import { usePlanLocks } from '../../../../shared/hooks/usePlanLocks/index.ts';
 import { BUILDER_KEYS as KEYS, BUILDER_NS } from '../../edit.constants.ts';
 import { BUILDER_LIMITS } from '../../edit.contracts.ts';
 import { useBuilderField } from '../../hooks/useBuilderField/index.ts';
-import { usePlanLocks } from '../../hooks/usePlanLocks/index.ts';
 import { AiButton } from '../AiButton/index.ts';
 import { ChipInput, mergeChips } from '../ChipInput/index.ts';
 import { CreatorPill } from '../CreatorPill/index.ts';

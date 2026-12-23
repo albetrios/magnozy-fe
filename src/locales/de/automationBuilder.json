@@ -108,6 +108,9 @@
     "emailWordings": "Use up to 10 wordings when asking for an email",
     "phoneWordings": "Use up to 10 wordings when asking for a phone number",
     "human": "Reply like a person needs at least 3 public reply lines",
+    "planEmail": "„Ask for their email“ gehört zum Creator-Tarif. Schalten Sie es aus oder wechseln Sie den Tarif unter „Abrechnung“.",
+    "planPhone": "„Ask for their phone number“ gehört zum Creator-Tarif. Schalten Sie es aus oder wechseln Sie den Tarif unter „Abrechnung“.",
+    "planHuman": "„Reply like a person“ gehört zum Creator-Tarif. Schalten Sie es aus oder wechseln Sie den Tarif unter „Abrechnung“.",
     "questions": "Add at least one starter question",
     "refCode": "Name your link or QR code"
   },

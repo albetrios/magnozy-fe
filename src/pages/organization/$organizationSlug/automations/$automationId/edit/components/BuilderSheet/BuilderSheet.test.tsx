@@ -1,9 +1,10 @@
 import { fireEvent, screen, waitFor } from '@testing-library/react';
-import { describe, expect, it, vi } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import { HttpError } from '@/shared/errors/HttpError.ts';
 import { renderWithProviders } from '@/tests/utils/renderWithProviders.tsx';
 
+import type { PlanLockableFeature } from '../../../../shared/plan-locks.ts';
 import { startOptionOf } from '../../../../shared/start-catalog.ts';
 import { detailFromWire, valuesFromSeed } from '../../edit.mapping.ts';
 import { testValues } from '../BuilderSections/builder-test-values.ts';
@@ -15,6 +16,11 @@ vi.mock('../../edit.api.ts', async (importOriginal) => ({
   ...(await importOriginal<object>()),
   createAutomation,
   updateAutomation,
+}));
+
+const plan = vi.hoisted(() => ({ locks: new Set<PlanLockableFeature>() }));
+vi.mock('../../../../shared/hooks/usePlanLocks/index.ts', () => ({
+  usePlanLocks: () => plan.locks,
 }));
 
 vi.mock('@/shared/hooks/useUnsavedChangesGuard/index.ts', () => ({
@@ -41,6 +47,46 @@ const values = valuesFromSeed(seed, {
 });
 
 describe('BuilderSheet', () => {
+  afterEach(() => {
+    plan.locks = new Set();
+  });
+
+  it('never says Ready while a paid step is on, and Go live waits (AU-L3)', async () => {
+    plan.locks = new Set(['email_ask']);
+    const email = testValues('dm_keyword', {
+      name: 'Emails',
+      keywords: ['guide'],
+      emailOn: true,
+    });
+    const sheet = (initialValues: typeof email) => (
+      <BuilderSheet
+        detail={null}
+        initialValues={initialValues}
+        channelAccountId="cha_1"
+        handle={null}
+        isCopy={false}
+        canWrite
+        onClose={vi.fn()}
+        onSaved={vi.fn()}
+        onDiscardCopy={vi.fn()}
+      />
+    );
+    const { unmount } = renderWithProviders(sheet(email));
+    const hint = await screen.findByTestId('builder-hint');
+    expect(hint).toHaveTextContent(
+      '“Ask for their email” is on the Creator plan. Turn it off, or upgrade in Billing.',
+    );
+    expect(hint).not.toHaveTextContent(/ready/i);
+    expect(screen.getByTestId('builder-save')).toBeEnabled();
+    fireEvent.click(screen.getByTestId('builder-golive'));
+    expect(screen.queryByTestId('builder-golive-confirm')).not.toBeInTheDocument();
+    unmount();
+
+    // Off, or on a plan that has it: ready as before.
+    renderWithProviders(sheet({ ...email, emailOn: false }));
+    expect(await screen.findByTestId('builder-hint')).toHaveTextContent(/ready/i);
+  });
+
   it('shows the sections of a comment automation, without a step rail', async () => {
     renderWithProviders(
       <BuilderSheet

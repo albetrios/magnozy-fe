@@ -108,6 +108,9 @@
     "emailWordings": "Use up to 10 wordings when asking for an email",
     "phoneWordings": "Use up to 10 wordings when asking for a phone number",
     "human": "Reply like a person needs at least 3 public reply lines",
+    "planEmail": "‘Ask for their email’은(는) Creator 요금제 기능입니다. 끄거나 결제에서 업그레이드하세요.",
+    "planPhone": "‘Ask for their phone number’은(는) Creator 요금제 기능입니다. 끄거나 결제에서 업그레이드하세요.",
+    "planHuman": "‘Reply like a person’은(는) Creator 요금제 기능입니다. 끄거나 결제에서 업그레이드하세요.",
     "questions": "Add at least one starter question",
     "refCode": "Name your link or QR code"
   },

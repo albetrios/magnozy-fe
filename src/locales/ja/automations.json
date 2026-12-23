@@ -156,6 +156,11 @@
     "viewer": "Viewers can look at automations and audience, but not change anything.",
     "problemsHidden": "Hidden. Problems still show on each card and in the editor.",
     "planLacksFeature": "One of this automation's steps needs a higher plan. Upgrade in Billing, or turn that step off.",
+    "planLacksPart": {
+      "email_ask": "「Ask for their email」は Creator プランの機能です。オフにするか、「請求」でアップグレードしてください。",
+      "phone_ask": "「Ask for their phone number」は Creator プランの機能です。オフにするか、「請求」でアップグレードしてください。",
+      "reply_like_person": "「Reply like a person」は Creator プランの機能です。オフにするか、「請求」でアップグレードしてください。"
+    },
     "notOffered": "{{start}} is waiting on Meta's approval and can't go live yet.",
     "notOfferedUnnamed": "This way to start is waiting on Meta's approval and can't go live yet.",
     "backfillStarted": "Checking past comments — replies go out over the next few minutes.",
@@ -436,6 +441,7 @@
     "recipes": "Ready-made automations",
     "scratch": "Start from scratch",
     "top": "Most used",
+    "creatorPlan": "Creator プラン",
     "comingSoon": "Coming soon",
     "notReady": "Waiting on Meta's approval — not ready to go live yet.",
     "emptyTitle": "Nothing matches",

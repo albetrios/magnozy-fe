@@ -13,7 +13,11 @@ import { resetFormInPlace } from '@/shared/hooks/useEditingRecord/index.ts';
 import { useNow } from '@/shared/hooks/useNow/index.ts';
 import { useUnsavedChangesGuard } from '@/shared/hooks/useUnsavedChangesGuard/index.ts';
 
-import { displayStatusOf } from '../../../../shared/automation-contracts.ts';
+import {
+  type DisplayStatus,
+  displayStatusOf,
+} from '../../../../shared/automation-contracts.ts';
+import { usePlanLocks } from '../../../../shared/hooks/usePlanLocks/index.ts';
 import {
   BUILDER_KEYS as KEYS,
   BUILDER_NS,
@@ -59,6 +63,23 @@ function focusSheet(event: Event) {
   event.preventDefault();
   if (!surface.hasAttribute('tabindex')) surface.setAttribute('tabindex', '-1');
   surface.focus({ preventScroll: true });
+}
+
+/**
+ * The header pill's status (AU-L2, AU-S1): what the list's row says of the saved automation — its
+ * saved dates, not the edited ones, and the account's pause; `null` before the first save.
+ */
+function usePillStatus(
+  detail: AutomationDetail | null,
+  channelAccountId: string | null,
+): DisplayStatus | null {
+  const accountPaused = useChannelAccount(channelAccountId)?.isPaused === true;
+  const now = useNow().getTime();
+  if (!detail) return null;
+  return displayStatusOf(
+    { status: detail.status, health: detail.health, ...savedWindowOf(detail.values) },
+    { accountPaused, now },
+  );
 }
 
 /**
@@ -141,7 +162,7 @@ export function BuilderSheet(props: BuilderSheetProps) {
 
   const steps = railSteps(values.triggerType);
   const view = useBuilderView(bodyRef, values.triggerType);
-  const issues = goLiveIssues(values, openedAt);
+  const issues = goLiveIssues(values, openedAt, usePlanLocks());
   const first = issues[0];
   const issueText = first ? t(KEYS.issue(first.key), first.params ?? {}) : null;
   const goLive = useGoLive({
@@ -163,15 +184,7 @@ export function BuilderSheet(props: BuilderSheetProps) {
     onCreated: (saved) => props.onSaved(saved, true),
     onDone: props.onClose,
   });
-  // The pill says what the list's does (AU-L2, AU-S1): of the saved dates, not the edited ones.
-  const accountPaused = useChannelAccount(props.channelAccountId)?.isPaused === true;
-  const now = useNow().getTime();
-  const status = detail
-    ? displayStatusOf(
-        { status: detail.status, health: detail.health, ...savedWindowOf(detail.values) },
-        { accountPaused, now },
-      )
-    : null;
+  const status = usePillStatus(detail, props.channelAccountId);
 
   const requestClose = () => {
     if (props.isCopy && !dirty && canWrite) {

@@ -4,15 +4,11 @@ import { API_BASE_PATH } from '@/core/config/constants.ts';
 import { api } from '@/core/http/api.ts';
 import { apiClient } from '@/core/http/fetch-client.ts';
 
-import { PLAN_LACKS_FEATURE } from '../../shared/automation-errors.ts';
 import {
   type AutomationDetail,
   automationDetailWire,
   automationStepsWire,
   type AutomationWriteBody,
-  channelAccountCapabilitiesWire,
-  PLAN_LOCKABLE_FEATURES,
-  type PlanLockableFeature,
 } from './edit.contracts.ts';
 import { detailFromWire } from './edit.mapping.ts';
 
@@ -85,29 +81,4 @@ export async function listAccountTags(channelAccountId: string): Promise<Account
     `${API_BASE_PATH}/app/contact-tags?channel_account_id=${encodeURIComponent(channelAccountId)}`,
   );
   return accountTagWire.array().parse(res.data);
-}
-
-/**
- * `GET /app/social/channel-accounts/{channel_account_id}/capabilities` — the builder parts this
- * account's plan leaves off: each of {@link PLAN_LOCKABLE_FEATURES} the server answers
- * `is_allowed: false` with `plan_lacks_feature` (#39). Every role may read it
- * (`channel-account:read`); a part refused for another reason (a Meta permission) is not a plan
- * lock and is left to go-live's own check.
- */
-export async function listPlanLockedFeatures(
-  channelAccountId: string,
-): Promise<PlanLockableFeature[]> {
-  const res = await api.get(
-    '/app/social/channel-accounts/{channel_account_id}/capabilities',
-    {
-      params: { channel_account_id: channelAccountId },
-    },
-  );
-  const { features } = channelAccountCapabilitiesWire.parse(res.data);
-  return PLAN_LOCKABLE_FEATURES.filter((lockable) =>
-    features.some(
-      ({ feature, is_allowed, reason }) =>
-        feature === lockable && !is_allowed && reason === PLAN_LACKS_FEATURE,
-    ),
-  );
 }

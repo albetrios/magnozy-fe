@@ -19,6 +19,7 @@ export const START_PICKER_KEYS = {
   recipes: 'create.recipes',
   scratch: 'create.scratch',
   top: 'create.top',
+  creatorPlan: 'create.creatorPlan',
   comingSoon: 'create.comingSoon',
   notReady: 'create.notReady',
   emptyTitle: 'create.emptyTitle',

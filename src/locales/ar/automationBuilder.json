@@ -108,6 +108,9 @@
     "emailWordings": "Use up to 10 wordings when asking for an email",
     "phoneWordings": "Use up to 10 wordings when asking for a phone number",
     "human": "Reply like a person needs at least 3 public reply lines",
+    "planEmail": "«Ask for their email» ضمن خطة Creator. أوقفه أو قم بالترقية من الفوترة.",
+    "planPhone": "«Ask for their phone number» ضمن خطة Creator. أوقفه أو قم بالترقية من الفوترة.",
+    "planHuman": "«Reply like a person» ضمن خطة Creator. أوقفه أو قم بالترقية من الفوترة.",
     "questions": "Add at least one starter question",
     "refCode": "Name your link or QR code"
   },

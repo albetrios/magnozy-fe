@@ -216,36 +216,6 @@ export const automationDetailWire = wireSchema<ApiAutomation>()(
   }),
 );
 /**
- * The builder parts a plan switch turns on — magnozy-be's features of the same names
- * (`channel-account-capabilities.constants.ts`), off on the Free plan: "Ask for their email",
- * "Ask for their phone number" and "Reply like a person".
- */
-export const PLAN_LOCKABLE_FEATURES = [
-  'email_ask',
-  'phone_ask',
-  'reply_like_person',
-] as const;
-
-/** One of {@link PLAN_LOCKABLE_FEATURES}. */
-export type PlanLockableFeature = (typeof PLAN_LOCKABLE_FEATURES)[number];
-
-/**
- * Zod schema for `GET /app/social/channel-accounts/{channel_account_id}/capabilities` as the
- * builder reads it: each feature, whether this account may use it and, when not, why
- * (`plan_lacks_feature` among the reasons) — the same check go-live refuses with. `feature` and
- * `reason` stay plain strings: a feature or reason magnozy-be adds later must not fail the read.
- */
-export const channelAccountCapabilitiesWire = z.object({
-  features: z.array(
-    z.object({
-      feature: z.string(),
-      is_allowed: z.boolean(),
-      reason: z.string().nullish(),
-    }),
-  ),
-});
-
-/**
  * The `steps` object on its own: the API types it as an empty record (magnozy-be's step union is
  * not in the OpenAPI document), so it is read apart from the wire schema and mapped field by field.
  */

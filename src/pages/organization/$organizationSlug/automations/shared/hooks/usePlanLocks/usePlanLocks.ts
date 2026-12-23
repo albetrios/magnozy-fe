@@ -3,8 +3,7 @@ import { useAppQuery } from '@/shared/hooks/useAppQuery/index.ts';
 import { useChannelAccounts } from '@/shared/hooks/useChannelAccounts/index.ts';
 import { useOrganizationStore } from '@/shared/store/useOrganizationStore/index.ts';
 
-import { listPlanLockedFeatures } from '../../edit.api.ts';
-import type { PlanLockableFeature } from '../../edit.contracts.ts';
+import { listPlanLockedFeatures, type PlanLockableFeature } from '../../plan-locks.ts';
 
 /** Nothing locked — while the read loads, after it failed, or with no account yet. */
 const NO_LOCKS: ReadonlySet<PlanLockableFeature> = new Set();
@@ -31,10 +30,11 @@ function toLockSet(locked: PlanLockableFeature[]): ReadonlySet<PlanLockableFeatu
 }
 
 /**
- * The builder parts the account's plan leaves off (#39, D16): "Ask for their email", "Ask for
+ * The automation parts the account's plan leaves off (#39, D16): "Ask for their email", "Ask for
  * their phone number" and "Reply like a person" when the account's capabilities answer them
- * `plan_lacks_feature`. The account is the builder's own (`useChannelAccounts().current`, the one
- * it saves to). While the read loads, or after it failed, nothing is locked — the parts work as
+ * `plan_lacks_feature`. Read by the builder's switches and go-live check and by the start picker's
+ * tiles (AU-L3). The account is the current one (`useChannelAccounts().current`, the one a draft is
+ * saved to). While the read loads, or after it failed, nothing is locked — the parts work as
  * before and magnozy-be still refuses at go-live, in words.
  */
 export function usePlanLocks(): ReadonlySet<PlanLockableFeature> {

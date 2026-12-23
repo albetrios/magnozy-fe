@@ -3,13 +3,15 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { renderWithProviders } from '@/tests/utils/renderWithProviders.tsx';
 
-import type { PlanLockableFeature } from '../../edit.contracts.ts';
+import type { PlanLockableFeature } from '../../../../shared/plan-locks.ts';
 import { testValues } from '../BuilderSections/builder-test-values.ts';
 import { BuilderTestForm } from '../BuilderSections/BuilderTestForm.tsx';
 import { CollectSection } from './CollectSection.tsx';
 
 const plan = vi.hoisted(() => ({ locks: new Set<PlanLockableFeature>() }));
-vi.mock('../../hooks/usePlanLocks/index.ts', () => ({ usePlanLocks: () => plan.locks }));
+vi.mock('../../../../shared/hooks/usePlanLocks/index.ts', () => ({
+  usePlanLocks: () => plan.locks,
+}));
 
 const CREATOR_NOTE = 'On the Creator plan. Upgrade in Billing to switch it on.';
 

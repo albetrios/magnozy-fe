@@ -108,6 +108,9 @@
     "emailWordings": "Use up to 10 wordings when asking for an email",
     "phoneWordings": "Use up to 10 wordings when asking for a phone number",
     "human": "Reply like a person needs at least 3 public reply lines",
+    "planEmail": "“Ask for their email”属于 Creator 方案。请将其关闭，或在“账单”中升级。",
+    "planPhone": "“Ask for their phone number”属于 Creator 方案。请将其关闭，或在“账单”中升级。",
+    "planHuman": "“Reply like a person”属于 Creator 方案。请将其关闭，或在“账单”中升级。",
     "questions": "Add at least one starter question",
     "refCode": "Name your link or QR code"
   },
