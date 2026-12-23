@@ -61,14 +61,14 @@ Every new string is an i18n key in all 11 locales, each plural form the locale u
 
 | #   | Work item                                                          | Kind      | Depends on | Skill/driver                                  | Acceptance     | Assignee | Status |
 | --- | ------------------------------------------------------------------ | --------- | ---------- | --------------------------------------------- | -------------- | -------- | ------ |
-| 1   | Bug 16 — an edit saves first and replaces in one step              | behaviour | —          | fe-http-forms-errors                          | BRIEF AC1, AC2 | Claude   | open   |
-| 2   | Bug 17 — the open editor notices the start and never stops it      | behaviour | 1          | fe-resilient-interactions + fe-i18n-constants | BRIEF AC3, AC4 | Claude   | open   |
-| 3   | Bug 18 — people reached by a cancelled broadcast stay counted      | behaviour | 2          | fe-kickoff-iteration                          | BRIEF AC5      | Claude   | open   |
-| 4   | Bug 19 — the disconnect boxes name the broadcasts                  | copy      | 1          | fe-i18n-constants                             | BRIEF AC6, AC7 | Claude   | open   |
-| 5   | Bug 21 — a waiting broadcast shows its numbers and report          | behaviour | 1          | fe-kickoff-iteration                          | BRIEF AC8      | Claude   | open   |
-| 6   | Bug 22 — not confirmed people in the Sent box                      | behaviour | —          | fe-i18n-constants                             | BRIEF AC9      | Claude   | open   |
-| 7   | Bug 23 — Tapped, not "Tapped link"                                 | copy      | 6          | fe-i18n-constants                             | BRIEF AC10     | Claude   | open   |
-| 8   | Bug 24 — a Skipped line that is always true                        | copy      | 7          | fe-i18n-constants                             | BRIEF AC11     | Claude   | open   |
-| 9   | Bug 25 — the send box counts who really gets it                    | behaviour | 8          | fe-i18n-constants                             | BRIEF AC12     | Claude   | open   |
-| 10  | Bug 26 — the note of a stopped sending, and On hold                | behaviour | 9          | shadcn + fe-i18n-constants + fe-e2e-testids   | BRIEF AC13     | Claude   | open   |
+| 1   | Bug 16 — an edit saves first and replaces in one step              | behaviour | —          | fe-http-forms-errors                          | BRIEF AC1, AC2 | Claude   | done   |
+| 2   | Bug 17 — the open editor notices the start and never stops it      | behaviour | 1          | fe-resilient-interactions + fe-i18n-constants | BRIEF AC3, AC4 | Claude   | done   |
+| 3   | Bug 18 — people reached by a cancelled broadcast stay counted      | behaviour | 2          | fe-kickoff-iteration                          | BRIEF AC5      | Claude   | done   |
+| 4   | Bug 19 — the disconnect boxes name the broadcasts                  | copy      | 1          | fe-i18n-constants                             | BRIEF AC6, AC7 | Claude   | done   |
+| 5   | Bug 21 — a waiting broadcast shows its numbers and report          | behaviour | 1          | fe-kickoff-iteration                          | BRIEF AC8      | Claude   | done   |
+| 6   | Bug 22 — not confirmed people in the Sent box                      | behaviour | —          | fe-i18n-constants                             | BRIEF AC9      | Claude   | done   |
+| 7   | Bug 23 — Tapped, not "Tapped link"                                 | copy      | 6          | fe-i18n-constants                             | BRIEF AC10     | Claude   | done   |
+| 8   | Bug 24 — a Skipped line that is always true                        | copy      | 7          | fe-i18n-constants                             | BRIEF AC11     | Claude   | done   |
+| 9   | Bug 25 — the send box counts who really gets it                    | behaviour | 8          | fe-i18n-constants                             | BRIEF AC12     | Claude   | done   |
+| 10  | Bug 26 — the note of a stopped sending, and On hold                | behaviour | 9          | shadcn + fe-i18n-constants + fe-e2e-testids   | BRIEF AC13     | Claude   | done   |
 | 11  | Close — acceptance, gates, before and after in the running website | verify    | 1–10       | fe-kickoff-iteration › Close                  | BRIEF AC1–AC13 | Claude   | open   |
