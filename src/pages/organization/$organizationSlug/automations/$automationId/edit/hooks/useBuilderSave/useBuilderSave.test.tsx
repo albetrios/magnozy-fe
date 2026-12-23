@@ -3,7 +3,7 @@ import { act, renderHook } from '@testing-library/react';
 import type { ReactNode } from 'react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
-import { HttpError } from '@/shared/errors/HttpError.ts';
+import { HttpError, isStillInFlight } from '@/shared/errors/HttpError.ts';
 import { useAuthStore } from '@/shared/store/useAuthStore/index.ts';
 
 import { automationKeys } from '../../../../shared/automation-api.ts';
@@ -13,7 +13,6 @@ import {
   conflictKindOf,
   gotNoAnswer,
   holdsUnansweredSave,
-  isStillInFlight,
   savedToastKey,
   showFieldErrors,
   useBuilderSave,

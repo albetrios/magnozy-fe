@@ -82,6 +82,8 @@ describe('useDisconnectAccount and useDisconnectBusiness', () => {
       expect(invalidate).toHaveBeenCalledWith({
         queryKey: ['channel-accounts', 'org_1'],
       });
+      // The disconnect cancelled its unfinished broadcasts: the broadcasts page reads them again.
+      expect(invalidate).toHaveBeenCalledWith({ queryKey: ['broadcasts', 'org_1'] });
       expect(invalidate).toHaveBeenCalledWith({
         queryKey: ['settings', 'connected-accounts', 'org_1'],
       });

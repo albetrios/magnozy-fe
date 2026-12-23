@@ -1,5 +1,5 @@
 import { useParams, useRouter } from '@tanstack/react-router';
-import { useEffect, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
 import { viewerTimeZone } from '@/lib/i18n/viewer-time-zone.ts';
@@ -27,11 +27,9 @@ import { useEditorAccess } from '../../shared/hooks/useEditorAccess/index.ts';
 function LoadedEditor({
   broadcast,
   onClose,
-  fadeIn,
 }: {
   broadcast: Broadcast;
   onClose: () => void;
-  fadeIn: boolean;
 }) {
   // The broadcast's own account: the shell's pick is per device, and an edit link opened on
   // another account must still name (and check the pause of) the one it sends from.
@@ -46,16 +44,53 @@ function LoadedEditor({
       accountId={broadcast.channel_account_id}
       handle={atHandle(owner) ?? ''}
       onClose={onClose}
-      bodyClassName={fadeIn ? CONTENT_FADE_IN_CLASS : undefined}
+      bodyClassName={CONTENT_FADE_IN_CLASS}
     />
   );
 }
 
 /**
+ * Whether the editor opened on the broadcast. From then on it stays with the typed words, whatever
+ * someone else does to it (#17). `fresh` is the broadcast once read for this opening.
+ */
+function useIsOpen(broadcastId: string, fresh: Broadcast | undefined): boolean {
+  const [openedId, setOpenedId] = useState<string | null>(null);
+  if (fresh && isEditable(fresh.status) && openedId !== broadcastId)
+    setOpenedId(broadcastId);
+  return openedId === broadcastId;
+}
+
+/**
+ * The broadcast being edited, from a read made for this opening (a cached copy is not it), and why
+ * the editor cannot show it: `missing`, `locked` (it already went out) or `unread` (the read
+ * failed). Undefined with none of the three while it is read.
+ */
+function useEditedBroadcast(broadcastId: string) {
+  const query = useBroadcast(broadcastId);
+  const failed = query.isFetchedAfterMount && query.isError;
+  const isGone = failed && isNotFound(query.error);
+  const fresh = query.isFetchedAfterMount && !query.isError ? query.data : undefined;
+  const isOpen = useIsOpen(broadcastId, fresh);
+  const read = isOpen ? query.data : fresh;
+  // Deleted under the open editor is as good as cancelled: the change can only be kept as a draft.
+  const isCancelled = isGone && isOpen;
+  const broadcast = useMemo<Broadcast | undefined>(
+    () => (read && isCancelled ? { ...read, status: 'cancelled' } : read),
+    [read, isCancelled],
+  );
+  const missing = isGone && !isOpen;
+  const locked = broadcast !== undefined && !isEditable(broadcast.status) && !isOpen;
+  const unread = failed && !isGone && broadcast === undefined;
+  return { broadcast, missing, locked, unread };
+}
+
+/**
  * Edit a broadcast (broadcast-editor.md, edit): the editor sheet on a draft
  * or a scheduled one. Viewers are turned back with a toast; a broadcast that
- * already went out opens its report; a missing one returns to the list with
- * a toast.
+ * already went out opens its report — one that starts, or is cancelled or deleted, while
+ * the editor is open leaves it open, with the news in its footer; a missing one returns to
+ * the list with a toast. The loading sheet stands until the broadcast is read afresh: a cached
+ * copy never opens the editor, nor sends anyone away.
  */
 export function EditPage() {
   const { t } = useTranslation(BROADCASTS_NS);
@@ -63,36 +98,28 @@ export function EditPage() {
   const broadcastId = params.broadcastId ?? '';
   const router = useRouter();
   const { canWrite, close, organizationSlug, searchString } = useEditorAccess();
-  const query = useBroadcast(broadcastId);
-  const broadcast = query.data;
-  // Not in the cache on arrival: the loading sheet opens first and the editor takes it over.
-  const [loadingShown] = useState(() => query.data === undefined);
-  const missing = query.isError && isNotFound(query.error);
-  const locked = broadcast !== undefined && !isEditable(broadcast.status);
+  const { broadcast, missing, locked, unread } = useEditedBroadcast(broadcastId);
 
   useEffect(() => {
     if (!(missing || locked)) return;
     if (missing) notify.info(t(BROADCASTS_KEYS.toast.missing));
     const href =
-      broadcast && hasReport(broadcast.status)
+      !missing && broadcast && hasReport(broadcast.status)
         ? broadcastReportHref(organizationSlug, broadcast.id, searchString)
         : broadcastsHref(organizationSlug, searchString);
     void router.navigate({ href, replace: true });
   }, [broadcast, locked, missing, organizationSlug, router, searchString, t]);
 
   useEffect(() => {
-    if (query.isError && !missing) notify.error(t(BROADCASTS_KEYS.editor.loadError));
-  }, [query.isError, missing, t]);
+    if (unread) notify.error(t(BROADCASTS_KEYS.editor.loadError));
+  }, [unread, t]);
 
-  if (!canWrite || locked || missing) return null;
-  if (!broadcast) {
-    return query.isError ? null : (
-      <EditorLoadingSheet testId="broadcast-edit" onClose={close} />
-    );
-  }
+  if (!canWrite || locked || missing || unread) return null;
+  if (!broadcast) return <EditorLoadingSheet testId="broadcast-edit" onClose={close} />;
+  // The loading sheet always comes first, so the editor takes it over without sliding up again.
   return (
-    <PlaceholderPrecededContext value={loadingShown}>
-      <LoadedEditor broadcast={broadcast} onClose={close} fadeIn={loadingShown} />
+    <PlaceholderPrecededContext value>
+      <LoadedEditor broadcast={broadcast} onClose={close} />
     </PlaceholderPrecededContext>
   );
 }

@@ -2,7 +2,14 @@ import type { TFunction } from 'i18next';
 import { describe, expect, it } from 'vitest';
 
 import { blankValues } from '../../broadcast-editor-model.ts';
-import { notesOf, outsideOf, peopleOf, toLine, whenLine } from './editor-summary.ts';
+import {
+  notesOf,
+  outsideOf,
+  peopleOf,
+  skippedInAutomationOf,
+  toLine,
+  whenLine,
+} from './editor-summary.ts';
 
 const t = ((key: string, options?: Record<string, unknown>) =>
   `${key}${options ? JSON.stringify(options) : ''}`) as unknown as TFunction;
@@ -60,5 +67,15 @@ describe('editor-summary', () => {
     expect(outsideOf({ ...count, can_receive_now: 12 })).toBe(0);
     expect(outsideOf({ ...count, can_receive_now: null })).toBe(0);
     expect(outsideOf(undefined)).toBe(0);
+  });
+
+  it('counts who is skipped in an automation, only while the switch applies', () => {
+    const on = { ...blankValues(), skipInAutomation: true };
+    expect(skippedInAutomationOf(on, count)).toBe(2);
+    expect(skippedInAutomationOf({ ...on, timing: 'scheduled' }, count)).toBe(2);
+    expect(skippedInAutomationOf({ ...on, timing: 'open' }, count)).toBe(0);
+    expect(skippedInAutomationOf({ ...on, skipInAutomation: false }, count)).toBe(0);
+    expect(skippedInAutomationOf(on, { ...count, skipped_in_automation: null })).toBe(0);
+    expect(skippedInAutomationOf(on, undefined)).toBe(0);
   });
 });

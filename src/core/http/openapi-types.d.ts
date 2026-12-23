@@ -6298,7 +6298,7 @@ export interface operations {
                     "application/json": {
                         data?: {
                             /** @enum {string|null} */
-                            cancel_reason?: "owner" | "plan_feature_off" | "organization_off" | "automation_gone" | "audience_invalid" | null;
+                            cancel_reason?: "owner" | "plan_feature_off" | "organization_off" | "automation_gone" | "audience_invalid" | "disconnected" | null;
                             /** Format: date-time */
                             cancelled_at?: string | null;
                             channel_account_id?: string;
@@ -6326,10 +6326,16 @@ export interface operations {
                                 sent?: number;
                                 skipped?: number;
                                 taps?: number;
+                                unconfirmed?: number;
                             };
                             /** Format: date-time */
                             scheduled_at?: string | null;
                             segment_id?: string | null;
+                            sending_stop?: {
+                                reason?: string;
+                                /** Format: date-time */
+                                stop_until?: string | null;
+                            } | null;
                             skip_in_automation?: boolean;
                             start_automation_id?: string | null;
                             /** Format: date-time */
@@ -6745,7 +6751,7 @@ export interface operations {
                     "application/json": {
                         data?: {
                             /** @enum {string|null} */
-                            cancel_reason?: "owner" | "plan_feature_off" | "organization_off" | "automation_gone" | "audience_invalid" | null;
+                            cancel_reason?: "owner" | "plan_feature_off" | "organization_off" | "automation_gone" | "audience_invalid" | "disconnected" | null;
                             /** Format: date-time */
                             cancelled_at?: string | null;
                             channel_account_id?: string;
@@ -6773,10 +6779,16 @@ export interface operations {
                                 sent?: number;
                                 skipped?: number;
                                 taps?: number;
+                                unconfirmed?: number;
                             };
                             /** Format: date-time */
                             scheduled_at?: string | null;
                             segment_id?: string | null;
+                            sending_stop?: {
+                                reason?: string;
+                                /** Format: date-time */
+                                stop_until?: string | null;
+                            } | null;
                             skip_in_automation?: boolean;
                             start_automation_id?: string | null;
                             /** Format: date-time */
@@ -6823,7 +6835,7 @@ export interface operations {
                     "application/json": {
                         data?: {
                             /** @enum {string|null} */
-                            cancel_reason?: "owner" | "plan_feature_off" | "organization_off" | "automation_gone" | "audience_invalid" | null;
+                            cancel_reason?: "owner" | "plan_feature_off" | "organization_off" | "automation_gone" | "audience_invalid" | "disconnected" | null;
                             /** Format: date-time */
                             cancelled_at?: string | null;
                             channel_account_id?: string;
@@ -6851,10 +6863,16 @@ export interface operations {
                                 sent?: number;
                                 skipped?: number;
                                 taps?: number;
+                                unconfirmed?: number;
                             };
                             /** Format: date-time */
                             scheduled_at?: string | null;
                             segment_id?: string | null;
+                            sending_stop?: {
+                                reason?: string;
+                                /** Format: date-time */
+                                stop_until?: string | null;
+                            } | null;
                             skip_in_automation?: boolean;
                             start_automation_id?: string | null;
                             /** Format: date-time */
@@ -7296,7 +7314,7 @@ export interface operations {
                     "application/json": {
                         data?: {
                             /** @enum {string|null} */
-                            cancel_reason?: "owner" | "plan_feature_off" | "organization_off" | "automation_gone" | "audience_invalid" | null;
+                            cancel_reason?: "owner" | "plan_feature_off" | "organization_off" | "automation_gone" | "audience_invalid" | "disconnected" | null;
                             /** Format: date-time */
                             cancelled_at?: string | null;
                             channel_account_id?: string;
@@ -7324,10 +7342,16 @@ export interface operations {
                                 sent?: number;
                                 skipped?: number;
                                 taps?: number;
+                                unconfirmed?: number;
                             };
                             /** Format: date-time */
                             scheduled_at?: string | null;
                             segment_id?: string | null;
+                            sending_stop?: {
+                                reason?: string;
+                                /** Format: date-time */
+                                stop_until?: string | null;
+                            } | null;
                             skip_in_automation?: boolean;
                             start_automation_id?: string | null;
                             /** Format: date-time */
@@ -7368,7 +7392,9 @@ export interface operations {
         };
         requestBody: {
             content: {
-                "application/json": Record<string, never> | null;
+                "application/json": {
+                    only_if_not_started?: boolean;
+                } | null;
             };
         };
         responses: {
@@ -7381,7 +7407,7 @@ export interface operations {
                     "application/json": {
                         data?: {
                             /** @enum {string|null} */
-                            cancel_reason?: "owner" | "plan_feature_off" | "organization_off" | "automation_gone" | "audience_invalid" | null;
+                            cancel_reason?: "owner" | "plan_feature_off" | "organization_off" | "automation_gone" | "audience_invalid" | "disconnected" | null;
                             /** Format: date-time */
                             cancelled_at?: string | null;
                             channel_account_id?: string;
@@ -7409,10 +7435,16 @@ export interface operations {
                                 sent?: number;
                                 skipped?: number;
                                 taps?: number;
+                                unconfirmed?: number;
                             };
                             /** Format: date-time */
                             scheduled_at?: string | null;
                             segment_id?: string | null;
+                            sending_stop?: {
+                                reason?: string;
+                                /** Format: date-time */
+                                stop_until?: string | null;
+                            } | null;
                             skip_in_automation?: boolean;
                             start_automation_id?: string | null;
                             /** Format: date-time */
@@ -7468,7 +7500,7 @@ export interface operations {
                     "application/json": {
                         data?: {
                             /** @enum {string|null} */
-                            cancel_reason?: "owner" | "plan_feature_off" | "organization_off" | "automation_gone" | "audience_invalid" | null;
+                            cancel_reason?: "owner" | "plan_feature_off" | "organization_off" | "automation_gone" | "audience_invalid" | "disconnected" | null;
                             /** Format: date-time */
                             cancelled_at?: string | null;
                             channel_account_id?: string;
@@ -7496,10 +7528,16 @@ export interface operations {
                                 sent?: number;
                                 skipped?: number;
                                 taps?: number;
+                                unconfirmed?: number;
                             };
                             /** Format: date-time */
                             scheduled_at?: string | null;
                             segment_id?: string | null;
+                            sending_stop?: {
+                                reason?: string;
+                                /** Format: date-time */
+                                stop_until?: string | null;
+                            } | null;
                             skip_in_automation?: boolean;
                             start_automation_id?: string | null;
                             /** Format: date-time */
@@ -7601,6 +7639,7 @@ export interface operations {
                     /** @enum {string} */
                     mode: "now" | "scheduled" | "when_chat_opens";
                     open_wait_days?: number;
+                    replaces_broadcast_id?: string;
                     /** Format: date-time */
                     scheduled_at?: string;
                 };
@@ -7616,7 +7655,7 @@ export interface operations {
                     "application/json": {
                         data?: {
                             /** @enum {string|null} */
-                            cancel_reason?: "owner" | "plan_feature_off" | "organization_off" | "automation_gone" | "audience_invalid" | null;
+                            cancel_reason?: "owner" | "plan_feature_off" | "organization_off" | "automation_gone" | "audience_invalid" | "disconnected" | null;
                             /** Format: date-time */
                             cancelled_at?: string | null;
                             channel_account_id?: string;
@@ -7644,10 +7683,16 @@ export interface operations {
                                 sent?: number;
                                 skipped?: number;
                                 taps?: number;
+                                unconfirmed?: number;
                             };
                             /** Format: date-time */
                             scheduled_at?: string | null;
                             segment_id?: string | null;
+                            sending_stop?: {
+                                reason?: string;
+                                /** Format: date-time */
+                                stop_until?: string | null;
+                            } | null;
                             skip_in_automation?: boolean;
                             start_automation_id?: string | null;
                             /** Format: date-time */

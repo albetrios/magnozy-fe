@@ -123,7 +123,7 @@ function SendingProgress({ broadcast }: { broadcast: Broadcast }) {
   );
 }
 
-/** Sent · Replied · Tapped for a finished broadcast. */
+/** Sent · Replied · Tapped for a finished broadcast, and for one waiting for chats so far. */
 function SentStats({ broadcast }: { broadcast: Broadcast }) {
   const { t } = useTranslation(BROADCASTS_NS);
   const { formatNumber } = useLocaleFormat();
@@ -251,13 +251,14 @@ function CardName({
 /**
  * One broadcast's card (broadcasts.md › Anatomy): a tilted status sticker,
  * the name over its status chip and reach, the audience and timing line, the
- * live progress (Sending) or the three numbers (Sent), and the status's
- * actions for writers. Sending and Sent cards open the report.
+ * live progress (Sending) or the three numbers (Sent, Waiting for chats), and
+ * the status's actions for writers. Those three cards open the report.
  */
 export function BroadcastCard({
   broadcast,
   index,
   segments,
+  isPaused,
   canWrite,
   onOpenReport,
   onAction,
@@ -266,6 +267,8 @@ export function BroadcastCard({
   /** Its place in the list — stickers tilt left and right in turn. */
   index: number;
   segments: readonly Segment[];
+  /** The account is paused: that is said over the list, so a stop does not read "On hold". */
+  isPaused: boolean;
   canWrite: boolean;
   onOpenReport: (broadcast: Broadcast) => void;
   onAction: (action: BroadcastAction, broadcast: Broadcast) => void;
@@ -277,6 +280,7 @@ export function BroadcastCard({
   const actions = canWrite ? actionsOf(broadcast.status) : [];
   const AudienceIcon = audienceOf(broadcast).kind === 'tags' ? Tag : Users;
   const { name, status } = broadcast;
+  const onHold = broadcast.sending_stop !== null && !isPaused;
   const openReport = hasReport(status) ? () => onOpenReport(broadcast) : null;
 
   return (
@@ -299,6 +303,7 @@ export function BroadcastCard({
         </span>
         <BroadcastStatusChip
           status={status}
+          onHold={onHold}
           className="justify-self-start [grid-area:chip] md:hidden"
         />
         <div className="flex min-w-0 flex-col gap-1 [grid-area:body]">
@@ -306,7 +311,11 @@ export function BroadcastCard({
             <CardName name={name} label={t(KEYS.open, { name })} onOpen={openReport} />
           </h2>
           <div className="flex flex-wrap items-center gap-2">
-            <BroadcastStatusChip status={status} className="max-md:hidden" />
+            <BroadcastStatusChip
+              status={status}
+              onHold={onHold}
+              className="max-md:hidden"
+            />
             {showsAudienceCount(broadcast) ? (
               <span className="text-caption text-muted-foreground font-mono">
                 {t(KEYS.to, {
@@ -326,7 +335,7 @@ export function BroadcastCard({
             {audienceLine(t, broadcast, segments)} · {whenLine(t, broadcast, format)}
           </span>
         </p>
-        {status === 'sending' || status === 'done' ? (
+        {openReport !== null ? (
           <div className="min-w-0 [grid-area:extra]">
             {status === 'sending' ? (
               <SendingProgress broadcast={broadcast} />

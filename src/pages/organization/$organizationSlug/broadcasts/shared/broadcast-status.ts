@@ -57,8 +57,9 @@ export function actionsOf(status: BroadcastStatus): readonly BroadcastAction[] {
     case 'draft':
       return ['edit', 'delete'];
     case 'scheduled':
-    case 'waiting_for_chats':
       return ['edit', 'cancel'];
+    case 'waiting_for_chats':
+      return ['report', 'edit', 'cancel'];
     case 'sending':
       return ['report', 'cancel'];
     case 'done':
@@ -70,9 +71,12 @@ export function actionsOf(status: BroadcastStatus): readonly BroadcastAction[] {
   }
 }
 
-/** Whether a broadcast has a report (Sending or Sent rows open it). */
+/**
+ * Whether a broadcast has a report: a sending or sent one, and one waiting for chats to open, which
+ * already sends to everyone who writes (#21).
+ */
 export function hasReport(status: BroadcastStatus): boolean {
-  return status === 'sending' || status === 'done';
+  return hasStarted(status) || status === 'waiting_for_chats';
 }
 
 /** How soon a scheduled broadcast is due for it to count as live: within the minute. */
@@ -98,10 +102,20 @@ export function isLive(
 /**
  * Whether the editor may open a broadcast. magnozy-be edits drafts only
  * (`409 broadcast_not_draft`); a scheduled one opens too, and its Save draft
- * takes it off the schedule (cancel, then a fresh draft — broadcast-editor.md).
+ * takes it off the schedule (a fresh draft, then the cancel — broadcast-editor.md).
  */
 export function isEditable(status: BroadcastStatus): boolean {
-  return status === 'draft' || status === 'scheduled' || status === 'waiting_for_chats';
+  return status === 'draft' || isOnSchedule(status);
+}
+
+/** Whether a broadcast waits to go out: scheduled, or waiting for chats to open. */
+export function isOnSchedule(status: BroadcastStatus): boolean {
+  return status === 'scheduled' || status === 'waiting_for_chats';
+}
+
+/** Whether a broadcast's time came: it is going out or went out, so an edit leaves it alone. */
+export function hasStarted(status: BroadcastStatus): boolean {
+  return status === 'sending' || status === 'done';
 }
 
 /**

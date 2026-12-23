@@ -112,10 +112,14 @@ export type SendPlan =
   | { mode: Extract<BroadcastMode, 'scheduled'>; scheduled_at: string }
   | { mode: Extract<BroadcastMode, 'when_chat_opens'>; open_wait_days: number };
 
-/** Send a draft now, at a time, or when each chat opens. */
+/**
+ * Send a draft now, at a time, or when each chat opens. With `replaces_broadcast_id` it takes the
+ * place of a scheduled or waiting broadcast in one step: magnozy-be cancels that one and sends this
+ * one, or changes neither (`409 broadcast_already_started` when it is already going out).
+ */
 export async function sendBroadcast(
   broadcastId: string,
-  plan: SendPlan,
+  plan: SendPlan & { replaces_broadcast_id?: string },
   idempotencyKey: string,
 ): Promise<Broadcast> {
   const res = await apiClient.post<unknown>(
@@ -126,14 +130,18 @@ export async function sendBroadcast(
   return broadcastSchema.parse(res.data);
 }
 
-/** Cancel a draft, scheduled, sending or waiting broadcast. */
+/**
+ * Cancel a draft, scheduled, sending or waiting broadcast. `onlyIfNotStarted` is an edit's cancel:
+ * one that is sending or sent goes on, and answers `409 broadcast_already_started`.
+ */
 export async function cancelBroadcast(
   broadcastId: string,
   idempotencyKey: string,
+  { onlyIfNotStarted = false }: { onlyIfNotStarted?: boolean } = {},
 ): Promise<Broadcast> {
   const res = await apiClient.post<unknown>(
     `${APP_API}/broadcasts/${encodeURIComponent(broadcastId)}/cancel`,
-    undefined,
+    onlyIfNotStarted ? { only_if_not_started: true } : undefined,
     { idempotencyKey },
   );
   return broadcastSchema.parse(res.data);

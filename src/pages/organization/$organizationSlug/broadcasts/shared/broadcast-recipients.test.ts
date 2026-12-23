@@ -44,6 +44,7 @@ describe('broadcast-recipients', () => {
   });
 
   it('names known reasons only', () => {
+    expect(reasonKeyOf('already_received')).toBe('already_received');
     expect(reasonKeyOf('window_closed')).toBe('window_closed');
     expect(reasonKeyOf('mystery')).toBe('unknown');
   });

@@ -27,8 +27,8 @@ const SOFT_FILL: Partial<Record<Tone, string>> = {
 
 /**
  * The delivery funnel (broadcast-report.md › Funnel tiles): Matched, Sent,
- * Skipped, Failed, Replied and Tapped link — six in a row from 1001px,
- * three per row below. Live while the broadcast sends.
+ * Skipped, Failed, Replied and Tapped — six in a row from 1001px,
+ * three per row below. Every tile counts people. Live while the broadcast sends.
  */
 export function FunnelTiles({ broadcast }: { broadcast: Broadcast }) {
   const { t } = useTranslation(BROADCASTS_NS);

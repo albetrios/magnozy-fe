@@ -13,7 +13,15 @@ function renderSheet(overrides: Partial<Parameters<typeof ReportSheet>[0]> = {})
       testId="broadcast-report"
       broadcast={broadcastFixture({
         status: 'sending',
-        numbers: { matched: 10, sent: 4, skipped: 1, failed: 0, replies: 1, taps: 0 },
+        numbers: {
+          matched: 10,
+          sent: 4,
+          unconfirmed: 0,
+          skipped: 1,
+          failed: 0,
+          replies: 1,
+          taps: 0,
+        },
       })}
       handle="@sunny"
       recipients={[]}
@@ -34,6 +42,14 @@ describe('ReportSheet', () => {
     renderSheet();
     expect(await screen.findByTestId('broadcast-report-progress')).toBeInTheDocument();
     expect(screen.getByTestId('broadcast-report-funnel')).toBeInTheDocument();
+  });
+
+  it('puts the stop note over the tiles and reads "On hold" (bug 26)', async () => {
+    renderSheet({ holdNote: <p data-testid="note">Stopped</p> });
+    const note = await screen.findByTestId('note');
+    const funnel = screen.getByTestId('broadcast-report-funnel');
+    expect(note.compareDocumentPosition(funnel)).toBe(Node.DOCUMENT_POSITION_FOLLOWING);
+    expect(screen.getByText('On hold')).toBeInTheDocument();
   });
 
   it('closes from its button', async () => {
