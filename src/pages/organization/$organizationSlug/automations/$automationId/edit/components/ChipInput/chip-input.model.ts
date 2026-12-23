@@ -1,4 +1,7 @@
-/** Pure: the list with `draft` added — trimmed, case-blind unique, within `max` — or why not. */
+/** A chip as two are compared: any case, one Unicode form (an accent typed apart is the same). */
+const comparedChip = (chip: string): string => chip.normalize('NFC').toLowerCase();
+
+/** Pure: the list with `draft` added — trimmed, unique in any case and Unicode form, within `max` — or why not. */
 export function addChip(
   list: readonly string[],
   draft: string,
@@ -6,7 +9,7 @@ export function addChip(
 ): { next: string[] } | { refused: 'empty' | 'duplicate' | 'limit' } {
   const chip = lowercase ? draft.trim().toLowerCase() : draft.trim();
   if (!chip) return { refused: 'empty' };
-  if (list.some((item) => item.toLowerCase() === chip.toLowerCase()))
+  if (list.some((item) => comparedChip(item) === comparedChip(chip)))
     return { refused: 'duplicate' };
   if (list.length >= max) return { refused: 'limit' };
   return { next: [...list, chip] };

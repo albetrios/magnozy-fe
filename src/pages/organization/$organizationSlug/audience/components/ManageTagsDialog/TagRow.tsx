@@ -49,15 +49,15 @@ export interface TagRowActions {
 export function TagRow({
   tag,
   others,
-  usedBy = null,
+  usedByOf,
   canWrite,
   actions,
 }: {
   tag: ContactTag;
   /** The tags it can merge into. */
   others: readonly ContactTag[];
-  /** The saved segments that use it, in words; `null` when none does. */
-  usedBy?: string | null;
+  /** The saved segments that use any of the tags, in words; `null` when none does. */
+  usedByOf: (...tags: ContactTag[]) => string | null;
   canWrite: boolean;
   actions: TagRowActions;
 }) {
@@ -70,6 +70,11 @@ export function TagRow({
   const color = effectiveTagColor(tag);
   // A colour picked outside the five swatches still shows, ringed, first.
   const swatches = TAG_SWATCHES.includes(color) ? TAG_SWATCHES : [color, ...TAG_SWATCHES];
+
+  // A name another tag has joins the two, so that tag's segments change too.
+  const typedName = normalizeTag(draft);
+  const joined = others.filter((other) => normalizeTag(other.tag) === typedName);
+  const usedBy = usedByOf(tag, ...joined);
 
   const saveRename = () => {
     const name = normalizeTag(draft);

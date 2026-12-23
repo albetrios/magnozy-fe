@@ -47,8 +47,10 @@ function YourTags({
     enabled: accountId !== null,
     notifyOnError: false,
   });
-  const picked = new Set(tags);
-  const offered = (query.data ?? []).filter((tag) => !picked.has(tag.name));
+  const picked = new Set(tags.map((tag) => tag.normalize('NFC')));
+  const offered = (query.data ?? []).filter(
+    (tag) => !picked.has(tag.name.normalize('NFC')),
+  );
   if (offered.length === 0) return null;
   return (
     <div className="flex flex-wrap items-center gap-1.5">

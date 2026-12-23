@@ -335,6 +335,15 @@ export function useExportContacts(accountId: string | null) {
 /** How long a done message that names saved segments stays: long enough to read them. */
 const USED_BY_TOAST_MS = 9_000;
 
+/** How many segments a done message names; it counts the rest ("+2"), so it stays short. */
+const USED_BY_TOAST_NAMES = 3;
+
+function shownNames(names: readonly string[]): string {
+  const rest = names.length - USED_BY_TOAST_NAMES;
+  const shown = names.slice(0, USED_BY_TOAST_NAMES);
+  return (rest > 0 ? [...shown, `+${String(rest)}`] : shown).join(', ');
+}
+
 /** A tag change's done message, naming the saved segments that still use the old tag. */
 function notifyTagChanged(message: string, segmentNames: readonly string[]) {
   if (segmentNames.length === 0) {
@@ -344,7 +353,7 @@ function notifyTagChanged(message: string, segmentNames: readonly string[]) {
   notify.success(message, {
     description: t(AUDIENCE_KEYS.tags.usedBy, {
       count: segmentNames.length,
-      names: segmentNames.join(', '),
+      names: shownNames(segmentNames),
     }),
     duration: USED_BY_TOAST_MS,
   });
@@ -379,12 +388,18 @@ export function useUpdateTag() {
 export function useMergeTag() {
   const reads = useQueuedJobReads();
   return useAppMutation({
-    mutationFn: (vars: OnAccount<{ from: ContactTag; into: ContactTag }>) =>
-      api.mergeContactTags([vars.from.id], vars.into.id),
+    mutationFn: (
+      vars: OnAccount<{
+        from: ContactTag;
+        into: ContactTag;
+        /** The saved segments that use `into`: magnozy-be names only those of `from`. */
+        intoSegments?: readonly string[];
+      }>,
+    ) => api.mergeContactTags([vars.from.id], vars.into.id),
     onSuccess: (segmentNames, vars) => {
       notifyTagChanged(
         t(AUDIENCE_KEYS.toast.merged, { from: vars.from.tag, to: vars.into.tag }),
-        segmentNames,
+        [...new Set([...segmentNames, ...(vars.intoSegments ?? [])])],
       );
       reads.readNow(vars);
       reads.readAfterJob(vars);
@@ -467,7 +482,8 @@ export function useUpdateContact(contactId: string, accountId: string | null) {
 /** A note to store in place of `base`, the note the text was built on (`null` for none). */
 export interface NoteSave {
   note: string | null;
-  base: string | null;
+  /** The stored notes this save may replace: the one it was built on, and its own lost saves. */
+  bases: readonly string[];
 }
 
 /** A {@link NoteSave} with the contact it is for. */
@@ -476,7 +492,7 @@ interface ContactNoteSave extends NoteSave {
   contactId: string;
 }
 
-/** `changed`: the stored note is no longer `base`, so nothing was written. */
+/** `changed`: the stored note is none of `bases`, so nothing was written. */
 export type NoteSaveOutcome = 'saved' | 'changed';
 
 /** How often one note save is sent again when only something else of the contact moved. */
@@ -499,7 +515,7 @@ export function useSaveNote() {
       organizationId,
       contactId,
       note,
-      base,
+      bases,
     }: ContactNoteSave): Promise<NoteSaveOutcome> => {
       const contactKey = audienceQueryKeys.contact(organizationId, contactId);
       const store = (contact: ContactDetail) => {
@@ -511,7 +527,8 @@ export function useSaveNote() {
         store(await api.getContact(contactId));
       for (let attempt = 1; ; attempt += 1) {
         if (sameNote(contact.note, note)) return 'saved';
-        if (!sameNote(contact.note, base)) return 'changed';
+        const { note: current } = contact;
+        if (!bases.some((base) => sameNote(current, base))) return 'changed';
         try {
           const patch = { note, expected_updated_at: contact.updated_at };
           const saved = await api.updateContact(contactId, patch);

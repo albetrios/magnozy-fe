@@ -9,7 +9,7 @@ import { useOrganizationStore } from '@/shared/store/useOrganizationStore/index.
 import { renderWithProviders } from '@/tests/utils/renderWithProviders.tsx';
 
 import { contactDetailFixture } from '../shared/audience.fixtures.ts';
-import { type ContactPatch, getContact } from '../shared/audience-api.ts';
+import { type ContactPatch, getContact, updateContact } from '../shared/audience-api.ts';
 import { audienceQueryKeys } from '../shared/audience-query-keys.ts';
 import { ContactPage } from './ContactPage.tsx';
 
@@ -199,6 +199,22 @@ describe('the private note in two tabs (Round 5 bug 8)', () => {
     expect(box).toHaveValue('Hello again');
     await typeNote('Hello again, Riya');
     await waitFor(() => expect(server.note).toBe('Hello again, Riya'));
+    expect(screen.queryByTestId('contact-note-changed')).not.toBeInTheDocument();
+  });
+
+  it('knows its own save again when the answer was lost on the way', async () => {
+    renderWithProviders(<ContactPage />);
+    await screen.findByTestId('contact-note');
+    vi.mocked(updateContact).mockImplementationOnce(async () => {
+      server.note = 'Asked about size M';
+      server.version += 1;
+      throw new Error('timeout');
+    });
+    await typeNote('Asked about size M');
+    await waitFor(() => expect(server.note).toBe('Asked about size M'));
+    await waitFor(() => expect(screen.queryByText('Saving…')).not.toBeInTheDocument());
+    await typeNote('Asked about size M and L');
+    await waitFor(() => expect(server.note).toBe('Asked about size M and L'));
     expect(screen.queryByTestId('contact-note-changed')).not.toBeInTheDocument();
   });
 

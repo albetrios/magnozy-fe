@@ -52,19 +52,22 @@ function subLine({
 }
 
 /**
- * "Used by 1 saved segment: {name}…" — the segments a change of `tag` reaches, or `null` for
- * none. While their names are not read (or older than the tag's own count), the count says it.
+ * "Used by 1 saved segment: {name}…" — the segments a change of `tags` reaches, or `null` for
+ * none. While their names are not read (or older than the tags' own count), the count says it.
  */
 function usedByLine(
   t: TFunction,
-  tag: ContactTag,
+  tags: readonly ContactTag[],
   segments: readonly SegmentTags[] | undefined,
 ): string | null {
-  const names = segments ? segmentsNamingTag(segments, tag.tag) : [];
+  const names = segments
+    ? segmentsNamingTag(segments, ...tags.map(({ tag }) => tag))
+    : [];
   if (names.length > 0) {
     return t(KEYS.usedBy, { count: names.length, names: names.join(', ') });
   }
-  const count = tag.used_by?.segment_count ?? 0;
+  // One segment may use both tags of a merge, so the larger count is the sure one.
+  const count = Math.max(0, ...tags.map((tag) => tag.used_by?.segment_count ?? 0));
   return count > 0 ? t(KEYS.usedByCount, { count }) : null;
 }
 
@@ -88,7 +91,7 @@ function TagConfirms({
   onDeletingChange: (tag: ContactTag | null) => void;
   merging: TagMerge | null;
   onMergingChange: (merge: TagMerge | null) => void;
-  usedByOf: (tag: ContactTag) => string | null;
+  usedByOf: (...tags: ContactTag[]) => string | null;
   onDelete: (tag: ContactTag) => Promise<unknown>;
   onMerge: (merge: TagMerge) => Promise<unknown>;
 }) {
@@ -124,7 +127,7 @@ function TagConfirms({
           from: merging?.from.tag ?? '',
           to: merging?.into.tag ?? '',
         })}
-        description={merging ? usedByOf(merging.from) : null}
+        description={merging ? usedByOf(merging.from, merging.into) : null}
         confirmLabel={t(AUDIENCE_KEYS.confirm.mergeTag)}
         cancelLabel={t(AUDIENCE_KEYS.confirm.keep)}
         onConfirm={async () => {
@@ -142,7 +145,7 @@ function TagConfirms({
  * look-only for viewers. Tags are made on a contact or by automations (no
  * add field, as in the design). A saved segment keeps the tag's name when the tag
  * changes, so the rename, the merge and the delete of a tag one uses name it first;
- * a tag nobody uses renames and merges at once.
+ * a merge changes the segments of both its tags; tags nobody uses rename and merge at once.
  */
 export function ManageTagsDialog({
   open,
@@ -170,8 +173,11 @@ export function ManageTagsDialog({
   const update = useUpdateTag();
   const merge = useMergeTag();
   const remove = useDeleteTag();
-  const segmentTags = useSegmentTags(accountId, open && canWrite).data;
-  const usedByOf = (tag: ContactTag) => usedByLine(t, tag, segmentTags);
+  const { data: segmentTags, refetch: readSegmentsAgain } = useSegmentTags(
+    accountId,
+    open && canWrite,
+  );
+  const usedByOf = (...changed: ContactTag[]) => usedByLine(t, changed, segmentTags);
 
   return (
     <>
@@ -202,7 +208,7 @@ export function ManageTagsDialog({
                     key={tag.tag}
                     tag={tag}
                     others={tags.filter((other) => other.tag !== tag.tag)}
-                    usedBy={usedByOf(tag)}
+                    usedByOf={usedByOf}
                     canWrite={canWrite}
                     actions={{
                       onRecolour: (target, color) =>
@@ -210,10 +216,14 @@ export function ManageTagsDialog({
                       onRename: (target, name) =>
                         update.mutate({ organizationId, accountId, tag: target, name }),
                       onMerge: (from, into) => {
-                        if (usedByOf(from)) setMerging({ from, into });
+                        if (usedByOf(from, into)) setMerging({ from, into });
                         else merge.mutate({ organizationId, accountId, from, into });
                       },
-                      onDelete: setDeleting,
+                      onDelete: (target) => {
+                        setDeleting(target);
+                        // A teammate may have saved one since the box opened.
+                        void readSegmentsAgain();
+                      },
                     }}
                   />
                 ))}
@@ -229,7 +239,14 @@ export function ManageTagsDialog({
         onMergingChange={setMerging}
         usedByOf={usedByOf}
         onDelete={(tag) => remove.mutateAsync({ organizationId, accountId, tag })}
-        onMerge={(pair) => merge.mutateAsync({ organizationId, accountId, ...pair })}
+        onMerge={(pair) =>
+          merge.mutateAsync({
+            organizationId,
+            accountId,
+            ...pair,
+            intoSegments: segmentsNamingTag(segmentTags ?? [], pair.into.tag),
+          })
+        }
       />
     </>
   );

@@ -443,14 +443,14 @@ export async function listSegmentTags(accountId: string): Promise<SegmentTags[]>
 /** A tag name as magnozy-be compares it with a segment's: one Unicode form, trimmed. */
 const comparedTag = (name: string): string => name.normalize('NFC').trim();
 
-/** Pure: the names of the segments whose rules name `tag`. */
+/** Pure: the names of the segments whose rules name one of `tags`. */
 export function segmentsNamingTag(
   segments: readonly SegmentTags[],
-  tag: string,
+  ...tags: readonly string[]
 ): string[] {
-  const compared = comparedTag(tag);
+  const compared = new Set(tags.map(comparedTag));
   return segments
-    .filter((segment) => segment.tags.some((name) => comparedTag(name) === compared))
+    .filter((segment) => segment.tags.some((name) => compared.has(comparedTag(name))))
     .map((segment) => segment.name);
 }
 

@@ -21,7 +21,7 @@ const KEYS = AUDIENCE_KEYS.contact.note;
  * characters (magnozy-be's limit); an empty note clears it. Read-only for
  * viewers.
  *
- * Each save names the note the text was built on (`base`). When someone else changed the
+ * Each save names the note the text was built on (`base`), and any text it sent without an answer. When someone else changed the
  * note meanwhile, the save is refused (Round 5 bug 8): the text stays in the box, saving
  * stops, and a line says so — or, with the drawer already closed, a message that keeps the
  * text for a copy. An untouched box follows a newer note.
@@ -35,7 +35,7 @@ export function ContactNote({
   note: string | null;
   canWrite: boolean;
   saving: boolean;
-  /** Saves `note` in place of `base`; answers `changed` when the stored note is another one. */
+  /** Saves `note` in place of one of `bases`; `changed` when the stored note is another one. */
   onSave: (save: NoteSave) => Promise<NoteSaveOutcome>;
 }) {
   const { t } = useTranslation(AUDIENCE_NS);
@@ -43,6 +43,8 @@ export function ContactNote({
   const [conflict, setConflict] = useState(false);
   /** The stored note the text in the box was built on. */
   const base = useRef((note ?? '').trim());
+  /** Texts sent whose answer never came: found stored, one is this box's own save. */
+  const unanswered = useRef<string[]>([]);
   const typed = useRef(note ?? '');
   const refused = useRef(false);
   const mounted = useRef(true);
@@ -64,8 +66,11 @@ export function ContactNote({
   const save = async (text: string) => {
     const next = text.trim();
     if (refused.current || next === base.current) return;
-    const outcome = await onSave({ note: next || null, base: base.current || null });
+    const own = [base.current, ...unanswered.current];
+    unanswered.current = [...unanswered.current, next];
+    const outcome = await onSave({ note: next || null, bases: own });
     if (outcome === 'saved') {
+      unanswered.current = [];
       base.current = next;
       return;
     }

@@ -20,6 +20,7 @@ vi.mock('@/shared/notify/index.ts', async (original) => ({
 
 const customer = tagFixture({ id: 'ctg_1', tag: 'customer', name: 'customer' });
 const buyer = tagFixture({ id: 'ctg_2', tag: 'buyer', name: 'buyer' });
+const lead = tagFixture({ id: 'ctg_3', tag: 'lead', name: 'lead' });
 
 const segment = (name: string, items: unknown[]) => ({
   id: `seg_${name}`,
@@ -133,17 +134,102 @@ describe('ManageTagsDialog and the saved segments that use a tag (Round 5 bug 7)
   it('keeps one click for a tag no segment uses', async () => {
     const user = userEvent.setup();
     http.post.mockResolvedValue({ data: {}, meta: { request_id: 'req_2' } });
-    open();
+    open([customer, buyer, lead]);
     await segmentsRead();
     fireEvent.click(row('buyer').getByRole('button', { name: 'Rename' }));
     expect(screen.queryByTestId('audience-tag-rename-used-by')).not.toBeInTheDocument();
     fireEvent.click(row('buyer').getByRole('button', { name: 'Cancel' }));
     await user.click(row('buyer').getByRole('button', { name: 'Merge into…' }));
-    await user.click(await screen.findByRole('menuitem', { name: 'customer' }));
+    await user.click(await screen.findByRole('menuitem', { name: 'lead' }));
     await waitFor(() => expect(http.post).toHaveBeenCalled());
     expect(screen.queryByTestId('confirm-dialog')).not.toBeInTheDocument();
     await waitFor(() =>
-      expect(notify.success).toHaveBeenCalledWith('Merged buyer into customer'),
+      expect(notify.success).toHaveBeenCalledWith('Merged buyer into lead'),
+    );
+  });
+
+  it('names the segments of the tag it merges into: they gain or lose people too', async () => {
+    const user = userEvent.setup();
+    http.post.mockResolvedValue({ data: {}, meta: { request_id: 'req_2' } });
+    open();
+    await segmentsRead();
+    await user.click(row('buyer').getByRole('button', { name: 'Merge into…' }));
+    await user.click(await screen.findByRole('menuitem', { name: 'customer' }));
+    expect(await screen.findByTestId('confirm-dialog')).toHaveTextContent(
+      'Not customers yet, Made for a broadcast',
+    );
+    expect(http.post).not.toHaveBeenCalled();
+    await user.click(screen.getByTestId('confirm-accept'));
+    await waitFor(() =>
+      expect(notify.success).toHaveBeenCalledWith(
+        'Merged buyer into customer',
+        expect.objectContaining({
+          description: expect.stringContaining('Made for a broadcast') as string,
+        }),
+      ),
+    );
+  });
+
+  it('names the segments of a tag whose name a rename takes, before it is saved', async () => {
+    open();
+    await segmentsRead();
+    fireEvent.click(row('buyer').getByRole('button', { name: 'Rename' }));
+    fireEvent.change(screen.getByTestId('audience-tag-rename-input'), {
+      target: { value: 'Customer' },
+    });
+    expect(await screen.findByTestId('audience-tag-rename-used-by')).toHaveTextContent(
+      'Not customers yet, Made for a broadcast',
+    );
+  });
+
+  it('reads the segments again when a delete is asked for', async () => {
+    open();
+    await segmentsRead();
+    await waitFor(() => expect(http.get).toHaveBeenCalledTimes(1));
+    http.get.mockResolvedValue({
+      data: [
+        segment('Saved a moment ago', [
+          { field: 'tags', match: 'any', values: ['buyer'] },
+        ]),
+      ],
+    });
+    fireEvent.click(row('buyer').getByRole('button', { name: 'Delete' }));
+    const box = await screen.findByTestId('confirm-dialog');
+    await waitFor(() => expect(box).toHaveTextContent('Saved a moment ago'));
+  });
+
+  it('names three segments in the done message and counts the rest', async () => {
+    const names = ['One', 'Two', 'Three', 'Four', 'Five'];
+    http.patch.mockResolvedValue({
+      data: {},
+      meta: {
+        request_id: 'req_3',
+        warnings: [
+          {
+            code: 'contact_tag_in_use',
+            tag: 'customer',
+            automations: [],
+            segments: names.map((name) => ({ id: `seg_${name}`, name })),
+          },
+        ],
+      },
+    });
+    open();
+    await segmentsRead();
+    fireEvent.click(row('customer').getByRole('button', { name: 'Rename' }));
+    fireEvent.change(screen.getByTestId('audience-tag-rename-input'), {
+      target: { value: 'client' },
+    });
+    fireEvent.click(screen.getByTestId('audience-tag-rename-save'));
+    await waitFor(() =>
+      expect(notify.success).toHaveBeenCalledWith(
+        'Renamed customer to client',
+        expect.objectContaining({
+          description: expect.stringContaining(
+            'Used by 5 saved segments: One, Two, Three, +2.',
+          ) as string,
+        }),
+      ),
     );
   });
 

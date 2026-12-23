@@ -18,7 +18,7 @@ describe('ContactNote', () => {
     fireEvent.change(field, { target: { value: 'Asked about pricing' } });
     expect(onSave).not.toHaveBeenCalled();
     await act(() => vi.advanceTimersByTimeAsync(600));
-    expect(onSave).toHaveBeenCalledWith({ note: 'Asked about pricing', base: null });
+    expect(onSave).toHaveBeenCalledWith({ note: 'Asked about pricing', bases: [''] });
   });
 
   it('is read-only for a viewer', async () => {
