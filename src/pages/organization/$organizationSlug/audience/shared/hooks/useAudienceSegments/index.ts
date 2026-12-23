@@ -1,6 +1,7 @@
 export {
   useAudienceSegments,
   useDeleteSegment,
+  useReadRulesAgain,
   useRenameSegment,
   useRuleCounts,
   useSaveSegment,

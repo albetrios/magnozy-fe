@@ -138,4 +138,30 @@ describe('RuleEditor', () => {
     fireEvent.change(input, { target: { value: '12' } });
     expect(onChange).toHaveBeenLastCalledWith(expect.objectContaining({ value: '12' }));
   });
+
+  it.each([
+    ['firstSeen', 365],
+    ['engClick', 90],
+  ] as const)(
+    'cuts a custom %s window to the longest asked, %i days',
+    async (kind, longest) => {
+      const onChange = vi.fn();
+      renderWithProviders(
+        <RuleEditor
+          rule={{ kind, days: 14, custom: true, automationId: '', post: '' }}
+          tags={[]}
+          onChange={onChange}
+        />,
+      );
+      const input = await screen.findByTestId(`audience-rule-${kind}-value`);
+      expect(input).toHaveAttribute('max', String(longest));
+      fireEvent.change(input, { target: { value: '500' } });
+      expect(onChange).toHaveBeenLastCalledWith(
+        expect.objectContaining({ days: longest }),
+      );
+      // Leaving the field shows the days that are asked, not what was typed.
+      fireEvent.blur(input);
+      expect(input).toHaveValue(14);
+    },
+  );
 });

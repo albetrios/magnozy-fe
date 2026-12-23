@@ -138,8 +138,6 @@ const USERNAME_MAX_CHARACTERS = 30;
 const LOOKBACK_MAX_DAYS = 365;
 const CLICK_LOOKBACK_MAX_DAYS = 90;
 
-const DAY_MS = 86_400_000;
-
 /** A fresh rule of `kind`, at the design's defaults. */
 export function newRule(kind: FixedRuleKind): AudienceRule {
   switch (kind) {
@@ -203,14 +201,23 @@ const flag = (value: YesNo): string => (value === 'yes' ? 'true' : 'false');
 /** One condition of magnozy-be's audience tree (the list's `conditions` JSON). */
 export type Condition = Record<string, unknown>;
 
+/** The longest window magnozy-be takes for an engagement rule, in days. */
+export const lookbackMaxOf = (kind: EngagementKind): number =>
+  kind === 'engClick' ? CLICK_LOOKBACK_MAX_DAYS : LOOKBACK_MAX_DAYS;
+
 const clampDays = (days: number, max: number) => Math.min(max, Math.max(1, days));
 
-/** An engagement rule as a condition, or `null` where magnozy-be has none yet. */
+/**
+ * An engagement rule as a condition, or `null` where magnozy-be has none yet. Its window is the
+ * team's calendar days, counted by magnozy-be — never the browser's clock (Round 4 bug 8).
+ */
 function engagementCondition(
   rule: Extract<AudienceRule, { kind: EngagementKind }>,
 ): Condition | null {
-  const days = clampDays(rule.days, LOOKBACK_MAX_DAYS);
+  const days = clampDays(rule.days, lookbackMaxOf(rule.kind));
   switch (rule.kind) {
+    case 'firstSeen':
+      return { field: 'active', first_seen_within_days: days };
     case 'engAny':
     case 'engMessage':
       return { field: 'active', last_message_within_days: days };
@@ -224,7 +231,7 @@ function engagementCondition(
       return {
         field: 'clicked_link',
         state: 'clicked',
-        within_days: clampDays(rule.days, CLICK_LOOKBACK_MAX_DAYS),
+        within_days: days,
         ...(rule.automationId ? { automation_id: rule.automationId } : {}),
       };
     case 'engForm':
@@ -320,7 +327,7 @@ function usernameQuery(
 }
 
 /** One rule as list query params; an incomplete rule (no tags) adds nothing. */
-function ruleQuery(rule: AudienceRule, now: number): Record<string, string> {
+function ruleQuery(rule: AudienceRule): Record<string, string> {
   if (isPropertyRule(rule)) return {};
   switch (rule.kind) {
     case 'email':
@@ -347,10 +354,6 @@ function ruleQuery(rule: AudienceRule, now: number): Record<string, string> {
       return rule.automationId ? { first_automation_id: rule.automationId } : {};
     case 'username':
       return usernameQuery(rule);
-    case 'firstSeen':
-      return {
-        first_seen_from: new Date(now - Math.max(1, rule.days) * DAY_MS).toISOString(),
-      };
     default:
       return {};
   }
@@ -377,7 +380,6 @@ const SORT_QUERY: Record<AudienceSort, Record<string, string>> = {
 export function contactFilterQuery(
   input: Omit<AudienceQueryInput, 'sort'>,
   rules: readonly AudienceRule[],
-  now: number,
 ): Record<string, string> {
   const query: Record<string, string> = {};
   const term = input.q.trim();
@@ -391,7 +393,7 @@ export function contactFilterQuery(
         values: [...new Set([...(tagsRule?.values ?? []), input.tag])],
       })
     : rules;
-  for (const rule of withUrlTag) Object.assign(query, ruleQuery(rule, now));
+  for (const rule of withUrlTag) Object.assign(query, ruleQuery(rule));
   Object.assign(query, conditionsQuery(withUrlTag));
   return query;
 }
@@ -400,7 +402,6 @@ export function contactFilterQuery(
 export function contactListQuery(
   input: AudienceQueryInput,
   rules: readonly AudienceRule[],
-  now: number,
 ): Record<string, string> {
-  return { ...contactFilterQuery(input, rules, now), ...SORT_QUERY[input.sort] };
+  return { ...contactFilterQuery(input, rules), ...SORT_QUERY[input.sort] };
 }

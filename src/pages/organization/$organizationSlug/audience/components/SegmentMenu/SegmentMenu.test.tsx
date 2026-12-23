@@ -1,7 +1,7 @@
 import { QueryClient } from '@tanstack/react-query';
 import { screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { notify } from '@/shared/notify/index.ts';
 import { useOrganizationStore } from '@/shared/store/useOrganizationStore/index.ts';
@@ -42,7 +42,6 @@ function renderMenu(
   rules: readonly AudienceRule[],
   onRulesChange = vi.fn(),
   queryClient?: QueryClient,
-  anchor = 0,
 ) {
   return renderWithProviders(
     <SegmentMenu
@@ -50,7 +49,6 @@ function renderMenu(
       search={SEARCH}
       rules={rules}
       onRulesChange={onRulesChange}
-      anchor={anchor}
       canWrite
     />,
     queryClient ? { queryClient } : {},
@@ -61,7 +59,7 @@ function renderMenu(
 const askedForSegment = () =>
   listContacts.mock.calls.some(
     ([, query]) =>
-      JSON.stringify(query) === JSON.stringify(contactListQuery(SEARCH, GAVE_EMAIL, 0)),
+      JSON.stringify(query) === JSON.stringify(contactListQuery(SEARCH, GAVE_EMAIL)),
   );
 
 describe('SegmentMenu', () => {
@@ -89,74 +87,32 @@ describe('SegmentMenu', () => {
     // The segment's number is the contacts list's own count for its rules.
     expect(listContacts).toHaveBeenCalledWith(
       'cha_1',
-      contactListQuery(SEARCH, GAVE_EMAIL, 0),
+      contactListQuery(SEARCH, GAVE_EMAIL),
       undefined,
     );
     await userEvent.click(option);
-    expect(onRulesChange).toHaveBeenCalledWith(GAVE_EMAIL, expect.any(Number));
+    expect(onRulesChange).toHaveBeenCalledWith(GAVE_EMAIL);
   });
 
-  describe('a page left open for hours', () => {
-    const NEW_THIS_WEEK: AudienceRule[] = [{ kind: 'firstSeen', days: 7 }];
-    /** Now, 10:00:42; the page's rules last changed at 04:00. */
-    const NOW = Date.parse('2026-12-21T10:00:42.000Z');
-    const PAGE_ANCHOR = Date.parse('2026-12-21T04:00:00.000Z');
-    const OPENED_AT = Date.parse('2026-12-21T10:00:00.000Z');
-
-    beforeEach(() => {
-      vi.useFakeTimers({ toFake: ['Date'] });
-      vi.setSystemTime(NOW);
-      listAudienceSegments.mockResolvedValue([
-        { id: 'seg_new', name: 'New this week', rules: NEW_THIS_WEEK },
-      ]);
+  it('counts again on a reopen a minute later, showing the last number meanwhile (#50)', async () => {
+    const newThisWeek: AudienceRule[] = [{ kind: 'firstSeen', days: 7 }];
+    const query = contactListQuery(SEARCH, newThisWeek);
+    const isSegment = (asked: Record<string, string>) =>
+      JSON.stringify(asked) === JSON.stringify(query);
+    const page = (estimatedTotal: number): ContactPage => ({
+      rows: [],
+      next: null,
+      hasMore: false,
+      estimatedTotal,
     });
-    afterEach(() => {
-      vi.useRealTimers();
-    });
-
-    it('counts a segment from the menu’s opening, and the pick applies that time (#50)', async () => {
-      const onRulesChange = vi.fn();
-      renderMenu([], onRulesChange, undefined, PAGE_ANCHOR);
-      await userEvent.click(await screen.findByTestId('audience-segment'));
-      const option = await screen.findByRole('menuitemradio', { name: /New this week/ });
-      await vi.waitFor(() =>
-        expect(listContacts).toHaveBeenCalledWith(
-          'cha_1',
-          contactListQuery(SEARCH, NEW_THIS_WEEK, OPENED_AT),
-          undefined,
-        ),
-      );
-      // Not from the page's last rule change, six hours back.
-      expect(listContacts).not.toHaveBeenCalledWith(
-        'cha_1',
-        contactListQuery(SEARCH, NEW_THIS_WEEK, PAGE_ANCHOR),
-        undefined,
-      );
-      await userEvent.click(option);
-      // The list the pick opens counts back from the same time as its number.
-      expect(onRulesChange).toHaveBeenCalledWith(NEW_THIS_WEEK, OPENED_AT);
-    });
-
-    it('keeps a segment’s number on a reopen in a new minute until the new count answers', async () => {
-      const reopenedQuery = contactListQuery(
-        SEARCH,
-        NEW_THIS_WEEK,
-        Date.parse('2026-12-21T10:01:00.000Z'),
-      );
-      // The count from the new minute answers only when the test says so.
-      const reopenedCount = Promise.withResolvers<ContactPage>();
-      listContacts.mockImplementation(
-        (_account: string, query: Record<string, string>) =>
-          JSON.stringify(query) === JSON.stringify(reopenedQuery)
-            ? reopenedCount.promise
-            : Promise.resolve({
-                rows: [],
-                next: null,
-                hasMore: false,
-                estimatedTotal: 7,
-              }),
-      );
-      renderMenu([], vi.fn(), undefined, PAGE_ANCHOR);
+    listAudienceSegments.mockResolvedValue([
+      { id: 'seg_new', name: 'New this week', rules: newThisWeek },
+    ]);
+    listContacts.mockResolvedValue(page(7));
+    vi.useFakeTimers({ toFake: ['Date'] });
+    vi.setSystemTime(Date.parse('2026-12-21T10:00:42.000Z'));
+    try {
+      renderMenu([]);
       const trigger = await screen.findByTestId('audience-segment');
       await userEvent.click(trigger);
       const option = await screen.findByRole('menuitemradio', { name: /New this week/ });
@@ -166,19 +122,26 @@ describe('SegmentMenu', () => {
         expect(screen.queryByRole('menuitemradio', { name: /New this week/ })).toBeNull(),
       );
 
-      vi.setSystemTime(Date.parse('2026-12-21T10:01:30.000Z'));
+      const recount = Promise.withResolvers<ContactPage>();
+      listContacts.mockClear();
+      listContacts.mockImplementation(
+        (_account: string, asked: Record<string, string>) =>
+          isSegment(asked) ? recount.promise : Promise.resolve(page(7)),
+      );
+      vi.setSystemTime(Date.parse('2026-12-21T10:02:00.000Z'));
       await userEvent.click(trigger);
       await vi.waitFor(() =>
-        expect(listContacts).toHaveBeenCalledWith('cha_1', reopenedQuery, undefined),
+        expect(listContacts).toHaveBeenCalledWith('cha_1', query, undefined),
       );
       const reopened = await screen.findByRole('menuitemradio', {
         name: /New this week/,
       });
       expect(reopened).toHaveTextContent('7');
-
-      reopenedCount.resolve({ rows: [], next: null, hasMore: false, estimatedTotal: 9 });
+      recount.resolve(page(9));
       await vi.waitFor(() => expect(reopened).toHaveTextContent('9'));
-    });
+    } finally {
+      vi.useRealTimers();
+    }
   });
 
   it('explains to a Viewer why a filter cannot be saved, in one toast however often asked', async () => {
@@ -189,7 +152,6 @@ describe('SegmentMenu', () => {
         search={SEARCH}
         rules={[{ kind: 'phone', value: 'has' }]}
         onRulesChange={vi.fn()}
-        anchor={0}
         canWrite={false}
       />,
     );

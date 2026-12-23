@@ -69,6 +69,8 @@ export interface PostScreenProps {
   /** Their comment as shown — the keyword in quotes, or the sample line. */
   comment: string | null;
   reply: string | null;
+  /** "@mention the commenter": the reply opens with their handle, as sent. */
+  mention?: boolean;
   /** The section the phone marks (where → the media, keywords → the comment, public reply). */
   focus?: BuilderStep | null;
 }
@@ -161,6 +163,7 @@ export function PostScreen({
   postLabel,
   comment,
   reply,
+  mention = false,
   focus = null,
 }: PostScreenProps) {
   const { t } = useTranslation(BUILDER_NS);
@@ -235,7 +238,9 @@ export function PostScreen({
             <Avatar name={handle} className="size-5.5" />
             <div className="min-w-0 flex-1 leading-snug">
               <p>
-                <b>{handle}</b> <span className="text-info">@{commenter}</span> {reply}
+                <b>{handle}</b>{' '}
+                {mention ? <span className="text-info">@{commenter} </span> : null}
+                {reply}
               </p>
               <p className="text-muted-foreground mt-0.5 text-[0.6875rem]">
                 {t(KEYS.preview.replyAge)}{' '}
