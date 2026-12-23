@@ -2,6 +2,7 @@ import type { Tone } from '@/shared/api/app/app-schema.ts';
 import { promisesButton } from '@/shared/app/starter-message.ts';
 import { handleOf, pickSummary } from '@/shared/channel-connect/connect-model.ts';
 import type { ConnectFlow } from '@/shared/channel-connect/useConnectFlow/index.ts';
+import { personLetter } from '@/shared/components/Cells/PersonAvatar/person-name.ts';
 import { type AppIcon, Heart, Mail, Megaphone, Tag } from '@/shared/icons/index.ts';
 import {
   ONBOARDING_GOALS,
@@ -199,7 +200,7 @@ export function heroTextOf(
       ? `+${connection.count}`
       : connection.handle.replace(/^@/, '').slice(0, 2).toUpperCase();
   }
-  return (firstName.charAt(0) || '·').toUpperCase();
+  return personLetter(firstName) || '·';
 }
 
 /** A brand panel track item's state: `skipped` is Connect Instagram passed with no account. */

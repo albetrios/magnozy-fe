@@ -13,6 +13,7 @@ import {
   type UploadImageContentType,
 } from '@/shared/api/uploads-api.ts';
 import { getAccessToken } from '@/shared/auth/token.ts';
+import { personLetter } from '@/shared/components/Cells/PersonAvatar/person-name.ts';
 import {
   SettingsField,
   SettingsPageBody,
@@ -207,7 +208,7 @@ function ProfileHero({
   const busy = uploadAvatar.isPending || removeAvatar.isPending;
   const hasPhoto = !!avatarUrl;
   const pct = profileCompleteness({ name, title, hasPhoto });
-  const initial = (name.trim() || '?').charAt(0).toUpperCase();
+  const initial = personLetter(name) || '?';
 
   function onAvatarFile(event: ChangeEvent<HTMLInputElement>) {
     const file = event.target.files?.[0];

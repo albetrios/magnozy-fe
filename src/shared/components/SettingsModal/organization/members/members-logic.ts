@@ -1,3 +1,7 @@
+import {
+  leadingCharacters,
+  personInitials,
+} from '@/shared/components/Cells/PersonAvatar/person-name.ts';
 import type { RoleKey } from '@/shared/components/SettingsModal/account/account-roles.ts';
 
 /** magnozy-be's cap on one invite (membership.constants.ts:64). */
@@ -80,7 +84,6 @@ export function filterPeople<T extends { name: string; email: string }>(
 /** Two initials from a name, else from the email. */
 export function initialsOf(name: string, email = ''): string {
   const parts = name.trim().split(/\s+/).filter(Boolean);
-  if (parts.length >= 2)
-    return `${parts[0]?.[0] ?? ''}${parts[1]?.[0] ?? ''}`.toUpperCase();
-  return (parts[0] ?? email).slice(0, 2).toUpperCase();
+  if (parts.length >= 2) return personInitials(name);
+  return leadingCharacters(parts[0] ?? email, 2).toUpperCase();
 }

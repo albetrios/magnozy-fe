@@ -4,7 +4,7 @@ import { cn } from '@/lib/utils.ts';
 import type { Tone } from '@/shared/api/app/app-schema.ts';
 import { toneForLabel } from '@/shared/app/app-tone-label.ts';
 import { PersonAvatar } from '@/shared/components/Cells/PersonAvatar/index.ts';
-import { personInitials } from '@/shared/components/Cells/PersonAvatar/person-name.ts';
+import { personLetter } from '@/shared/components/Cells/PersonAvatar/person-name.ts';
 import { TonePill } from '@/shared/components/Cells/TonePill/index.ts';
 import { Mail, Phone } from '@/shared/icons/index.ts';
 
@@ -51,10 +51,7 @@ export function ContactCell({ contact }: { contact: Contact }) {
       <PhoneSelectBox id={contact.id} />
       <PersonAvatar
         // One letter in a rounded tile (audience.md › Contact cell).
-        initials={personInitials(contact.full_name ?? contact.username ?? '?').slice(
-          0,
-          1,
-        )}
+        initials={personLetter(contact.full_name ?? contact.username ?? '?')}
         tone={toneForLabel(contact.id)}
         size="cell"
         src={contact.profile_picture_url}

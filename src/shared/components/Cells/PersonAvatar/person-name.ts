@@ -6,13 +6,41 @@ export function personFullName(person: {
   return [person.firstName, person.lastName].filter(Boolean).join(' ');
 }
 
+/**
+ * A whole emoji at the start of a text: a flag (two regional letters), or a sign with its
+ * skin tone or variation mark and every sign joined to it (a family, a profession).
+ */
+const LEADING_EMOJI =
+  /^(?:\p{Regional_Indicator}{2}|\p{Extended_Pictographic}(?:\p{Emoji_Modifier}|\uFE0F)?(?:\u200D\p{Extended_Pictographic}(?:\p{Emoji_Modifier}|\uFE0F)?)*)/u;
+
+/**
+ * The first `count` characters of a text as a person sees them, for a letter avatar: an
+ * emoji stays whole — cut in half it draws a broken sign (Round 5 bug 15) — and any other
+ * character is its letter alone (`"प्रिया"` → `"प"`).
+ */
+export function leadingCharacters(text: string, count = 1): string {
+  let rest = text.trim();
+  let taken = '';
+  for (let index = 0; index < count && rest !== ''; index += 1) {
+    const character = LEADING_EMOJI.exec(rest)?.[0] ?? Array.from(rest)[0] ?? '';
+    taken += character;
+    rest = rest.slice(character.length);
+  }
+  return taken;
+}
+
+/** The one letter of a name's avatar: its first character, whole, in capitals. */
+export function personLetter(name: string): string {
+  return leadingCharacters(name).toUpperCase();
+}
+
 /** Up to two initials from a display name — the first letter of the first two words. */
 export function personInitials(name: string): string {
   return name
     .trim()
     .split(/\s+/)
     .slice(0, 2)
-    .map((word) => Array.from(word)[0] ?? '')
+    .map((word) => leadingCharacters(word))
     .join('')
     .toUpperCase();
 }
@@ -30,7 +58,7 @@ export function shortPersonName(name: string): string {
     .filter(Boolean);
   const [first = '', second] = words;
   if (first === 'Dr.' || !second) return words.slice(0, 2).join(' ');
-  return `${first} ${Array.from(second)[0]}.`;
+  return `${first} ${leadingCharacters(second)}.`;
 }
 
 /**
