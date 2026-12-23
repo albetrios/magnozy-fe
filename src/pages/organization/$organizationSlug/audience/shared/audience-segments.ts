@@ -68,7 +68,7 @@ function segmentCondition(rule: AudienceRule): Condition | null {
     case 'sourceAutomation':
       return rule.automationId
         ? { field: 'came_in', via: 'first_automation', value: rule.automationId }
-        : null;
+        : conditionOf(rule);
     case 'username':
       return usernameCondition(rule);
     default:
@@ -312,8 +312,11 @@ function namedRule(
       : null;
   }
   if (field === 'came_in') {
-    if (condition.via !== 'first_automation' || typeof condition.value !== 'string')
-      return null;
+    if (condition.via !== 'first_automation') return null;
+    // No `value` is "any automation".
+    if (condition.value === undefined)
+      return { kind: 'sourceAutomation', automationId: '' };
+    if (typeof condition.value !== 'string') return null;
     const name = automationName(context, condition.value);
     return {
       kind: 'sourceAutomation',
@@ -453,7 +456,7 @@ export function segmentsNamingTag(
 
 /**
  * Saves the rules as a segment (`POST /app/segments`). Incomplete rules (no tags,
- * no automation, an empty value) are not kept; a filter of only those cannot be saved.
+ * an empty value) are not kept; a filter of only those cannot be saved.
  */
 export async function saveAudienceSegment(
   accountId: string,

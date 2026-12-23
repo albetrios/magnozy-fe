@@ -299,8 +299,18 @@ export function usernameCondition(
   return { field: 'username', match: rule.match === 'exact' ? 'is' : 'contains', value };
 }
 
+/**
+ * "Source automation · Any automation" as a condition: everyone whose first automation is
+ * known, so a person whose source is "None" leaves the list (Round 5 bug 12).
+ */
+const ANY_SOURCE_AUTOMATION: Condition = { field: 'came_in', via: 'first_automation' };
+
 /** A rule's condition-tree item, for the rules only the tree can say. */
 export function conditionOf(rule: AudienceRule): Condition | null {
+  // The list's flat `first_automation_id` names one automation; any of them needs the tree.
+  if (rule.kind === 'sourceAutomation') {
+    return rule.automationId ? null : ANY_SOURCE_AUTOMATION;
+  }
   // The list's flat `username` filter only holds; an exact handle needs the tree.
   if (rule.kind === 'username') {
     return rule.match === 'exact' ? usernameCondition(rule) : null;
