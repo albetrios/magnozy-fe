@@ -75,7 +75,7 @@ type ShortLinkLanding =
  * picker with no team open — goes there too. One difference: a pending invitation holds
  * up `/`, never an organization's own page, so it does not hold up a short link to one.
  */
-export async function resolveShortLink(
+async function resolveShortLink(
   target: ShortLinkTarget,
   location: { search: Record<string, unknown>; hash: string },
 ): Promise<ShortLinkLanding> {
