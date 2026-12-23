@@ -13,7 +13,7 @@ import { useLocaleStore } from '@/shared/store/useLocaleStore/index.ts';
 
 import { BROADCASTS_KEYS, BROADCASTS_NS } from '../../broadcasts.constants.ts';
 import { valuesOf } from '../../shared/broadcast-editor-model.ts';
-import { hasReport, isEditable } from '../../shared/broadcast-status.ts';
+import { hasReport, isEditable, isOnSchedule } from '../../shared/broadcast-status.ts';
 import type { Broadcast } from '../../shared/broadcasts-contracts.ts';
 import { broadcastReportHref, broadcastsHref } from '../../shared/broadcasts-links.ts';
 import {
@@ -54,7 +54,8 @@ function LoadedEditor({
 /**
  * Edit a broadcast (broadcast-editor.md, edit): the editor sheet on a draft
  * or a scheduled one. Viewers are turned back with a toast; a broadcast that
- * already went out opens its report; a missing one returns to the list with
+ * already went out opens its report — one that starts while the editor is open
+ * leaves it open, with the start in its footer; a missing one returns to the list with
  * a toast.
  */
 export function EditPage() {
@@ -67,8 +68,17 @@ export function EditPage() {
   const broadcast = query.data;
   // Not in the cache on arrival: the loading sheet opens first and the editor takes it over.
   const [loadingShown] = useState(() => query.data === undefined);
+  // The broadcast this editor opened on while it was on the schedule: when it starts (or is
+  // cancelled) meanwhile, the editor stays with the typed words and says so (#17).
+  const [scheduledId, setScheduledId] = useState<string | null>(null);
+  if (broadcast && isOnSchedule(broadcast.status) && scheduledId !== broadcast.id) {
+    setScheduledId(broadcast.id);
+  }
   const missing = query.isError && isNotFound(query.error);
-  const locked = broadcast !== undefined && !isEditable(broadcast.status);
+  const locked =
+    broadcast !== undefined &&
+    !isEditable(broadcast.status) &&
+    scheduledId !== broadcast.id;
 
   useEffect(() => {
     if (!(missing || locked)) return;

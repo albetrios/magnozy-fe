@@ -19,6 +19,7 @@ const api = vi.hoisted(() => ({
   updateBroadcast: vi.fn(),
   sendBroadcast: vi.fn(),
   cancelBroadcast: vi.fn(),
+  getBroadcast: vi.fn(),
   uploadMessagePicture: vi.fn(),
 }));
 vi.mock('../../broadcasts-api.ts', () => api);
@@ -85,17 +86,117 @@ describe('useSaveBroadcast', () => {
     useLocaleStore.setState({ timeZone: 'auto' });
   });
 
-  it('takes a scheduled broadcast off the schedule before saving it as a draft', async () => {
+  describe('a scheduled broadcast', () => {
     const scheduled = broadcastFixture({ id: 'bc_old', status: 'scheduled' });
-    const { result } = renderHook(() => useSaveBroadcast('cha_1', scheduled), {
-      wrapper,
+    const refusal = (status: number, reason: string) =>
+      new HttpError(`HTTP ${status}`, status, '/app/broadcasts/bc_old', 'POST', {
+        error: { reason, detail: 'server words' },
+      });
+    const started = broadcastFixture({
+      id: 'bc_old',
+      status: 'sending',
+      numbers: { ...broadcastFixture().numbers, matched: 6, sent: 1 },
     });
-    await act(async () => {
-      await result.current.mutateAsync({ values, intent: 'draft' });
+    const editor = (original = scheduled) =>
+      renderHook(({ current }) => useSaveBroadcast('cha_1', current), {
+        wrapper,
+        initialProps: { current: original },
+      });
+    const save = async (
+      result: ReturnType<typeof editor>['result'],
+      intent: 'draft' | 'send',
+    ) => {
+      await act(async () => {
+        await result.current.mutateAsync({ values, intent }).catch(() => undefined);
+      });
+    };
+
+    it('saves the copy before taking the old one off the schedule (bug 16)', async () => {
+      const { result } = editor();
+      await save(result, 'draft');
+      expect(api.cancelBroadcast).toHaveBeenCalledWith('bc_old', expect.any(String), {
+        onlyIfNotStarted: true,
+      });
+      expect(api.createBroadcast.mock.invocationCallOrder[0]).toBeLessThan(
+        api.cancelBroadcast.mock.invocationCallOrder[0] ?? 0,
+      );
+      expect(api.sendBroadcast).not.toHaveBeenCalled();
     });
-    expect(api.cancelBroadcast).toHaveBeenCalledWith('bc_old', expect.any(String));
-    expect(api.createBroadcast).toHaveBeenCalled();
-    expect(api.sendBroadcast).not.toHaveBeenCalled();
+
+    it('stays scheduled when the copy is refused (bug 16)', async () => {
+      api.createBroadcast.mockRejectedValue(refusal(400, 'validation_failed'));
+      const { result } = editor();
+      await save(result, 'send');
+      await save(result, 'draft');
+      expect(api.cancelBroadcast).not.toHaveBeenCalled();
+      expect(api.sendBroadcast).not.toHaveBeenCalled();
+    });
+
+    it('is replaced by the send of its copy, in one request; a retry keeps the copy (bug 16)', async () => {
+      api.sendBroadcast.mockRejectedValueOnce(new Error('down'));
+      const { result } = editor();
+      await save(result, 'send');
+      await save(result, 'send');
+      expect(api.createBroadcast).toHaveBeenCalledTimes(1);
+      expect(api.sendBroadcast).toHaveBeenCalledTimes(2);
+      expect(api.sendBroadcast).toHaveBeenLastCalledWith(
+        'bc_new',
+        { mode: 'now', replaces_broadcast_id: 'bc_old' },
+        expect.any(String),
+      );
+      expect(api.cancelBroadcast).not.toHaveBeenCalled();
+    });
+
+    it.each(['draft', 'send'] as const)(
+      'goes on when it started as %s was pressed; the change is a new draft and the owner is told (bug 17)',
+      async (intent) => {
+        const refused = refusal(409, 'broadcast_already_started');
+        api.cancelBroadcast.mockRejectedValue(refused);
+        api.sendBroadcast.mockRejectedValue(refused);
+        api.getBroadcast.mockResolvedValue(started);
+        const { result } = editor();
+        await save(result, intent);
+        expect(api.createBroadcast).toHaveBeenCalledTimes(1);
+        expect(notifyMock.error).not.toHaveBeenCalled();
+        expect(notifyMock.success).toHaveBeenCalledWith(
+          'It already started: 1 of 6 people got it. Your change is saved as a new draft.',
+        );
+      },
+    );
+
+    it('is not asked to stop once the editor knows it started (bug 17)', async () => {
+      const { result, rerender } = editor();
+      rerender({ current: started });
+      await save(result, 'draft');
+      expect(api.createBroadcast).toHaveBeenCalledTimes(1);
+      expect(api.cancelBroadcast).not.toHaveBeenCalled();
+      expect(notifyMock.success).toHaveBeenCalledWith(
+        'It already started: 1 of 6 people got it. Your change is saved as a new draft.',
+      );
+    });
+
+    it('saves the draft when someone else cancelled or deleted it meanwhile', async () => {
+      for (const gone of [
+        refusal(409, 'transition_not_allowed'),
+        refusal(404, 'broadcast_not_found'),
+      ]) {
+        api.cancelBroadcast.mockRejectedValueOnce(gone);
+        const { result } = editor();
+        await save(result, 'draft');
+        expect(notifyMock.error).not.toHaveBeenCalled();
+      }
+    });
+
+    it('replaces nothing once the editor knows it was cancelled', async () => {
+      const { result, rerender } = editor();
+      rerender({ current: broadcastFixture({ id: 'bc_old', status: 'cancelled' }) });
+      await save(result, 'send');
+      expect(api.sendBroadcast).toHaveBeenCalledWith(
+        'bc_new',
+        { mode: 'now' },
+        expect.any(String),
+      );
+    });
   });
 
   it('uploads a picked picture once and saves it as an image message before the text', async () => {

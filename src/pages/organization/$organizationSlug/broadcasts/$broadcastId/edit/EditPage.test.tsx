@@ -81,6 +81,33 @@ describe('EditPage', () => {
     );
   });
 
+  it('stays open with the typed words when the broadcast starts, and offers no send (bug 17)', async () => {
+    const scheduled = broadcastFixture({
+      status: 'scheduled',
+      scheduled_at: new Date(Date.now() + 20_000).toISOString(),
+      conditions: WHOLE_AUDIENCE,
+    });
+    getBroadcast.mockResolvedValue(scheduled);
+    const { queryClient } = renderWithProviders(<EditPage />);
+    const name = await screen.findByTestId('broadcast-editor-name');
+    fireEvent.change(name, { target: { value: 'Big sale' } });
+    expect(screen.getByTestId('broadcast-editor-hint')).toHaveTextContent('Scheduled.');
+    getBroadcast.mockResolvedValue({
+      ...scheduled,
+      status: 'sending',
+      numbers: { ...scheduled.numbers, matched: 6, sent: 1 },
+    });
+    await queryClient.invalidateQueries();
+    await waitFor(() =>
+      expect(screen.getByTestId('broadcast-editor-hint')).toHaveTextContent(
+        'It already started: 1 of 6 people got it.',
+      ),
+    );
+    expect(screen.getByTestId('broadcast-editor-name')).toHaveValue('Big sale');
+    expect(screen.queryByTestId('broadcast-editor-submit')).not.toBeInTheDocument();
+    expect(screen.getByTestId('broadcast-editor-save-draft')).toBeEnabled();
+  });
+
   it('does not open a sent broadcast', async () => {
     getBroadcast.mockResolvedValue(broadcastFixture({ status: 'done' }));
     renderWithProviders(<EditPage />);

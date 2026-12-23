@@ -191,16 +191,20 @@ export function useBroadcastTotals(
   }, [totals.data]);
 }
 
-/** One broadcast; polls while it sends (the report's live tiles). */
+/**
+ * One broadcast; polls while it is live ({@link isLive}): the report's numbers move while it sends
+ * or waits for chats, and an open editor sees a scheduled one start (#17).
+ */
 export function useBroadcast(broadcastId: string) {
   const organizationId = useOrganizationId();
+  const now = useNow();
   return useAppQuery({
     queryKey: broadcastsQueryKeys.one(organizationId, broadcastId),
     queryFn: () => api.getBroadcast(broadcastId),
     enabled: organizationId !== null && broadcastId !== '',
     notifyOnError: false,
     refetchInterval: (query) =>
-      query.state.data?.status === 'sending' ? BROADCAST_POLL_MS : false,
+      query.state.data && isLive(query.state.data, now) ? BROADCAST_POLL_MS : false,
     refetchIntervalInBackground: false,
   });
 }

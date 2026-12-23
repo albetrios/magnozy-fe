@@ -325,6 +325,9 @@
       "sendNow": "Send now",
       "schedule": "Schedule",
       "hintScheduled": "Scheduled. Save draft takes it off the schedule.",
+      "hintStarted_one": "It already started: {{sent}} of {{formattedCount}} person got it. Save draft keeps your change as a new draft.",
+      "hintStarted_other": "It already started: {{sent}} of {{formattedCount}} people got it. Save draft keeps your change as a new draft.",
+      "hintStartedCounting": "It already started. Save draft keeps your change as a new draft.",
       "hintDraft_one": "Draft. {{formattedCount}} person in this audience.",
       "hintDraft_other": "Draft. {{formattedCount}} people in this audience.",
       "hintDraftUnknown": "Draft.",
@@ -366,7 +369,10 @@
     "toast": {
       "saved": "Draft saved: {{name}}",
       "sending": "Sending {{name}}",
-      "scheduled": "Scheduled: {{name}}"
+      "scheduled": "Scheduled: {{name}}",
+      "startedKept_one": "It already started: {{sent}} of {{formattedCount}} person got it. Your change is saved as a new draft.",
+      "startedKept_other": "It already started: {{sent}} of {{formattedCount}} people got it. Your change is saved as a new draft.",
+      "startedKeptCounting": "It already started, so it goes on. Your change is saved as a new draft."
     },
     "loadError": "Couldn't open this broadcast. Try again"
   },

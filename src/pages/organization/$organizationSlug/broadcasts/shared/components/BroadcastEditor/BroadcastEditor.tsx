@@ -24,7 +24,12 @@ import {
   type EditorValues,
   messageCardErrorsOf,
 } from '../../broadcast-editor-model.ts';
-import { tagsTree, WHOLE_AUDIENCE } from '../../broadcast-status.ts';
+import {
+  hasStarted,
+  isOnSchedule,
+  tagsTree,
+  WHOLE_AUDIENCE,
+} from '../../broadcast-status.ts';
 import { type AudienceSelection, segmentSelection } from '../../broadcasts-api.ts';
 import type { AudienceCount, Broadcast, Segment } from '../../broadcasts-contracts.ts';
 import {
@@ -177,7 +182,8 @@ function useCardRefusals() {
  * preview beside a form of four steps: who gets it, the messages (up to
  * 3, https-only links), when it goes out, and the summary with its reach
  * notes. Save draft keeps it; Send now / Schedule confirms, saves and sends.
- * Closing with changes asks first.
+ * Closing with changes asks first. When the scheduled broadcast it edits starts,
+ * the footer says so and only Save draft is left (#17).
  */
 export function BroadcastEditor({
   original,
@@ -254,10 +260,13 @@ export function BroadcastEditor({
     }
     setClosing(true);
   };
+  // The page keeps the editor open when the broadcast starts under it (#17).
+  const started = original && hasStarted(original.status) ? original : null;
   const idleHint = footerHint({
     t,
     named: values.name.trim() !== '',
-    scheduled: original !== null && original.status !== 'draft',
+    scheduled: original !== null && isOnSchedule(original.status),
+    started,
     count,
     formatNumber,
   });
@@ -364,6 +373,7 @@ export function BroadcastEditor({
               ready={ready}
               missing={missingTooltip(t, errors)}
               busy={busy}
+              canSend={started === null}
               onSaveDraft={saveDraft}
               onSubmit={submit}
             />

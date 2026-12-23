@@ -2,7 +2,7 @@ import type { TFunction } from 'i18next';
 
 import { BROADCASTS_KEYS } from '../../../broadcasts.constants.ts';
 import { type EditorErrors, missingParts } from '../../broadcast-editor-model.ts';
-import type { AudienceCount } from '../../broadcasts-contracts.ts';
+import type { AudienceCount, Broadcast } from '../../broadcasts-contracts.ts';
 
 const KEYS = BROADCASTS_KEYS.editor;
 
@@ -29,6 +29,7 @@ export function footerHint({
   t,
   named,
   scheduled,
+  started,
   count,
   formatNumber,
 }: {
@@ -36,9 +37,21 @@ export function footerHint({
   named: boolean;
   /** The broadcast being edited is on the schedule. */
   scheduled: boolean;
+  /** The broadcast being edited, once it started while the editor was open; else `null`. */
+  started: Broadcast | null;
   count: AudienceCount | undefined;
   formatNumber: (value: number) => string;
 }): string {
+  if (started) {
+    const { sent, matched } = started.numbers;
+    // The first seconds: its people are still being gathered, so there is no number to say.
+    if (matched === 0) return t(KEYS.footer.hintStartedCounting);
+    return t(KEYS.footer.hintStarted, {
+      sent: formatNumber(sent),
+      count: matched,
+      formattedCount: formatNumber(matched),
+    });
+  }
   if (scheduled) return t(KEYS.footer.hintScheduled);
   if (!named) return t(KEYS.footer.hintUnnamed);
   const matched = count?.matched ?? null;
