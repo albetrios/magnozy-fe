@@ -104,10 +104,14 @@ export function useReadRulesAgain(accountId: string | null, search: AudienceSear
   const queryClient = useQueryClient();
   const organizationId = useOrganizationId();
   return (rules: readonly AudienceRule[]) => {
-    const list = audienceQueryKeys.lists(organizationId, accountId);
+    const lists = audienceQueryKeys.lists(organizationId, accountId);
+    const asked = hashKey([contactListQuery(search, rules)]);
     const counted = contactListQuery({ q: '', tag: '', sort: search.sort }, rules);
+    // Every page of this very query: a key prefix would also match a query that only holds it
+    // ("All" is part of every filtered list), and read the list being left again.
     void queryClient.invalidateQueries({
-      queryKey: [...list, contactListQuery(search, rules)],
+      queryKey: lists,
+      predicate: ({ queryKey }) => hashKey([queryKey[lists.length]]) === asked,
     });
     void queryClient.invalidateQueries({
       queryKey: audienceQueryKeys.count(organizationId, accountId, counted),

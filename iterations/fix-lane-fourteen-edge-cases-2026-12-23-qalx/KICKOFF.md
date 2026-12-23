@@ -46,7 +46,7 @@ None: no design source; no Baseline.
 
 | #   | Work item                                     | Kind       | Depends on            | Skill/driver                             | Acceptance | Assignee | Status |
 | --- | --------------------------------------------- | ---------- | --------------------- | ---------------------------------------- | ---------- | -------- | ------ |
-| 1   | #5 "Save link" saves only the link            | structural | —                     | fe-http-forms-errors, fe-test-generation | 2, 3       | Claude   | open   |
-| 2   | #11 the preview shows the reply as it is sent | copy       | — (contract C1 final) | fe-i18n-constants, fe-test-generation    | 4, 5       | Claude   | open   |
-| 3   | #8 "First interaction" by the team's day      | structural | — (contract C3 final) | fe-code-structure, fe-test-generation    | 6          | Claude   | open   |
-| 4   | #1 proved; every criterion checked live       | verify     | 1–3                   | the running app                          | 1–6        | Claude   | open   |
+| 1   | #5 "Save link" saves only the link            | structural | —                     | fe-http-forms-errors, fe-test-generation | 2, 3       | Claude   | done   |
+| 2   | #11 the preview shows the reply as it is sent | copy       | — (contract C1 final) | fe-i18n-constants, fe-test-generation    | 4, 5       | Claude   | done   |
+| 3   | #8 "First interaction" by the team's day      | structural | — (contract C3 final) | fe-code-structure, fe-test-generation    | 6          | Claude   | done   |
+| 4   | #1 proved; every criterion checked live       | verify     | 1–3                   | the running app                          | 1–6        | Claude   | done   |

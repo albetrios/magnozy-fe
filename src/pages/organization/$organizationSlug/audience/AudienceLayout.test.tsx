@@ -156,6 +156,28 @@ describe('AudienceLayout', () => {
     }
   });
 
+  it('does not read the list being left again when All is picked', async () => {
+    vi.mocked(listAudienceSegments).mockResolvedValue([
+      { id: 'seg_email', name: 'Gave email', rules: [{ kind: 'email', value: 'has' }] },
+    ]);
+    renderWithProviders(<AudienceLayout />);
+    await screen.findByText('@sunny');
+    const trigger = screen.getByTestId('audience-segment');
+    const pick = async (name: RegExp) => {
+      await userEvent.click(trigger);
+      await userEvent.click(await screen.findByRole('menuitemradio', { name }));
+    };
+    await pick(/Gave email/);
+    await vi.waitFor(() => expect(trigger).toHaveTextContent('Gave email'));
+    const readsOfSegment = () =>
+      vi.mocked(listContacts).mock.calls.filter(([, query]) => query.has_email === 'true')
+        .length;
+    const before = readsOfSegment();
+    await pick(/All/);
+    await vi.waitFor(() => expect(trigger).toHaveTextContent('All'));
+    expect(readsOfSegment()).toBe(before);
+  });
+
   it('starts another account with no filters, search, tag, page or picks (#54)', async () => {
     const account = { status: 'connected', pictureUrl: null };
     listChannelAccounts.mockResolvedValue([
