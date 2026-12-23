@@ -227,7 +227,7 @@ describe('polling while a broadcast is live', () => {
     ['Drafts', { status: 'draft' }],
     ['Sent', { status: 'done' }],
   ])(
-    'reads a list filtered to %s, the hero and the counts again while another broadcast sends, and stops once it is done',
+    'reads a list filtered to %s, and the hero again while another broadcast sends, and stops once it is done',
     async (_filter, listQuery) => {
       broadcasts = [
         broadcastFixture({ id: 'draft', status: 'draft' }),
@@ -242,7 +242,7 @@ describe('polling while a broadcast is live', () => {
 
       await wait(BROADCAST_POLL_MS);
       await waitFor(() =>
-        expect(reads()).toEqual({ live: 2, hero: 2, list: 2, counts: 12 }),
+        expect(reads()).toEqual({ live: 2, hero: 2, list: 2, counts: 6 }),
       );
 
       // The send finishes: the live check sees it done, and every read stops.
@@ -269,6 +269,62 @@ describe('polling while a broadcast is live', () => {
     await wait(BROADCAST_POLL_MS);
     await waitFor(() => expect(result.current.sendingStop).toBeNull());
     expect(result.current.live).toBe(true);
+  });
+
+  it('stays far below the request limit while a broadcast sends', async () => {
+    broadcasts = [
+      broadcastFixture({ id: 'gone', status: 'cancelled' }),
+      broadcastFixture({ id: 'going', status: 'sending' }),
+    ];
+    const { result } = renderPage({});
+    await waitFor(() => expect(result.current.live).toBe(true));
+    await wait(1000);
+    listBroadcasts.mockClear();
+    await wait(60_000);
+    // The live check, the list and the hero every poll; the counts and the cancelled ones less often.
+    expect(reads()).toMatchObject({ live: 12, list: 12, hero: 12 });
+    expect(listBroadcasts.mock.calls.length).toBeLessThanOrEqual(65);
+  });
+
+  it('moves a broadcast that starts from one status count to the other within a poll', async () => {
+    const due = broadcastFixture({
+      id: 'due',
+      status: 'scheduled',
+      scheduled_at: new Date(Date.now() + 4000).toISOString(),
+    });
+    broadcasts = [due];
+    const { result } = renderPage({});
+    await waitFor(() =>
+      expect(result.current.counts).toMatchObject({ scheduled: 1, sending: 0 }),
+    );
+    broadcasts = [{ ...due, status: 'sending' }];
+    await wait(BROADCAST_POLL_MS);
+    await waitFor(() =>
+      expect(result.current.counts).toMatchObject({ scheduled: 0, sending: 1 }),
+    );
+  });
+
+  it('keeps the people reached when somebody else cancels a broadcast between two reads (#18)', async () => {
+    const reached = (id: string, status: Broadcast['status'], sent: number) =>
+      broadcastFixture({ id, status, numbers: { ...broadcastFixture().numbers, sent } });
+    broadcasts = [reached('going', 'sending', 4), reached('other', 'sending', 2)];
+    const { result, client } = renderPage({});
+    await waitFor(() => expect(result.current.totals.reached).toBe(6));
+    broadcasts = [reached('going', 'sending', 4), reached('other', 'cancelled', 2)];
+    // The hero's own poll lands before the live check sees the cancel.
+    await act(async () => {
+      await client.refetchQueries({
+        predicate: (query) => query.queryKey.at(-1) === 'totals',
+      });
+    });
+    await waitFor(() => expect(result.current.totals.onTheWay).toBe(1));
+    expect(result.current.totals.reached).toBe(6);
+
+    // A message that was on its way at the cancel lands after every read has seen the cancel.
+    await wait(BROADCAST_POLL_MS);
+    broadcasts = [reached('going', 'sending', 4), reached('other', 'cancelled', 3)];
+    await wait(BROADCAST_POLL_MS * 3);
+    await waitFor(() => expect(result.current.totals.reached).toBe(7));
   });
 
   it('sees a broadcast scheduled long ago behind more than 100 sent since', async () => {
@@ -309,7 +365,7 @@ describe('polling while a broadcast is live', () => {
     await waitFor(() => expect(result.current.live).toBe(true));
     await wait(BROADCAST_POLL_MS);
     await waitFor(() =>
-      expect(reads()).toEqual({ live: 2, hero: 2, list: 2, counts: 12 }),
+      expect(reads()).toEqual({ live: 2, hero: 2, list: 2, counts: 6 }),
     );
   });
 
@@ -327,7 +383,7 @@ describe('polling while a broadcast is live', () => {
     expect(result.current.live).toBe(true);
     await wait(BROADCAST_POLL_MS);
     await waitFor(() =>
-      expect(reads()).toEqual({ live: 2, hero: 2, list: 2, counts: 12 }),
+      expect(reads()).toEqual({ live: 2, hero: 2, list: 2, counts: 6 }),
     );
   });
 
