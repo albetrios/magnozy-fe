@@ -380,16 +380,16 @@ export function MessageLog({
     <div className="relative flex min-h-0 flex-1 flex-col">
       <div
         ref={scroller}
+        onErrorCapture={(event) => {
+          // A picture that will not load is tried as a video last (`MessageMedia`): that one is final.
+          if (event.target instanceof HTMLVideoElement) askForFreshLinks();
+        }}
         role="log"
         tabIndex={-1}
         aria-label={t(INBOX_KEYS.thread.logAria, { handle })}
         data-testid={INBOX_TEST_IDS.log}
         data-slot="message-log"
         onScroll={onScroll}
-        onErrorCapture={(event) => {
-          // A picture that will not load is tried as a video last (`MessageMedia`): that one is final.
-          if (event.target instanceof HTMLVideoElement) askForFreshLinks();
-        }}
         className="bg-card min-h-0 flex-1 overflow-y-auto overscroll-contain p-4 outline-none [overflow-anchor:none]"
       >
         <div ref={contentBox} className="flex min-h-full flex-col">
