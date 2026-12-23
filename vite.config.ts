@@ -265,6 +265,9 @@ export default defineConfig(({ command, mode }) => {
               // first paint (and it reads their code too, now that a leak no
               // longer has to arrive as a chunk of its own).
               { name: 'boot', tags: ['$initial'], priority: 1 },
+              // Two text helpers with no import of their own, in one tiny chunk: each chunk
+              // name in the entry's preload map is about 20 bytes of the first paint.
+              { name: 'text-helpers', test: /(?:person-name|utf8-byte-length)\.ts$/ },
               // NO group for cmdk (the command palette): it is only ever reached
               // via a dynamic import (CommandPaletteLazy), so natural splitting
               // already isolates it. Forcing such a lib into a named chunk hoists
