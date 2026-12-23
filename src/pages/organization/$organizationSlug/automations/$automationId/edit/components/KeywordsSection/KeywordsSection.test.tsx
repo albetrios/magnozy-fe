@@ -1,5 +1,5 @@
 import { createEvent, fireEvent, screen } from '@testing-library/react';
-import { describe, expect, it, vi } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import { notify } from '@/shared/notify/index.ts';
 import { renderWithProviders } from '@/tests/utils/renderWithProviders.tsx';
@@ -8,6 +8,8 @@ import { testValues } from '../BuilderSections/builder-test-values.ts';
 import { BuilderTestForm } from '../BuilderSections/BuilderTestForm.tsx';
 import { suggestionsFor } from './keyword-suggestions.ts';
 import { KeywordsSection } from './KeywordsSection.tsx';
+
+afterEach(() => vi.unstubAllGlobals());
 
 describe('KeywordsSection', () => {
   it('suggests words per family', () => {
@@ -168,7 +170,6 @@ describe('KeywordsSection', () => {
     fireEvent.keyUp(input, { key: 'Enter' });
     fireEvent.keyDown(input, { key: 'Enter' });
     expect(chips()).toEqual(['価格']);
-    vi.unstubAllGlobals();
   });
 
   it('adds the word on Enter after a click ended the composition a while ago (#18)', async () => {
@@ -180,6 +181,5 @@ describe('KeywordsSection', () => {
     fireEvent(input, end);
     fireEvent.keyDown(input, { key: 'Enter' });
     expect(chips()).toEqual(['価格']);
-    vi.unstubAllGlobals();
   });
 });

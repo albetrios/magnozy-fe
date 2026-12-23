@@ -31,7 +31,9 @@
     "product": "{{productWordmark}}: {{text}}",
     "voice": "Voice message",
     "attachment": "Sent an attachment",
-    "nothing": "No messages yet"
+    "nothing": "No messages yet",
+    "reacted": "메시지에 {{emoji}}(으)로 반응했습니다",
+    "reactedPlain": "메시지에 반응했습니다"
   },
   "empty": {
     "noneTitle": "All quiet for now",
@@ -55,6 +57,7 @@
     "assignedTo": "Assigned to {{name}}",
     "assignedApp": "Answered in the Instagram app",
     "unassigned": "Unassigned",
+    "viaAccount": "{{handle}} 계정으로",
     "viewAudience": "View in Audience",
     "take": "Take",
     "takeOver": "Take over",
@@ -69,6 +72,8 @@
   "message": {
     "love": "Heart this message",
     "unlove": "Remove your heart",
+    "reactedBy": "{{name}} 님이 {{emoji}}(으)로 반응했습니다",
+    "reactedByYou": "내가 {{emoji}}(으)로 반응했습니다",
     "sentBy": "Sent by {{name}}",
     "sentByTeam": "Sent by your team",
     "automation": "Automation: {{name}}",
@@ -85,6 +90,8 @@
     "youReplied": "Replied to their message",
     "quotedMissing": "An earlier message",
     "media": "Photo or video",
+    "mediaOf": "사진 또는 동영상 {{count}}개 중 {{position}}번째",
+    "mediaGroup": "사진 및 동영상 ({{count}})",
     "audio": "Voice message",
     "file": "File",
     "storyReply": "Replied to your story",
@@ -94,8 +101,23 @@
     "sending": "Sending…",
     "sent": "Sent",
     "failed": "Not sent",
+    "maybeSent": "전송되었을 수 있음",
+    "failure": {
+      "person": "{{name}} 님은 회원님의 메시지를 받을 수 없습니다",
+      "elsewhere": "Instagram에서 다른 앱이 이 채팅을 처리하고 있습니다",
+      "window": "24시간 답장 가능 시간이 이미 끝났습니다",
+      "limited": "Instagram에서 이 계정을 일시적으로 제한하고 있습니다. 나중에 다시 시도하세요",
+      "policy": "Instagram에서 이 메시지를 허용하지 않았습니다",
+      "account": "Instagram 계정을 다시 연결한 후 다시 시도하세요",
+      "access": "Instagram에서 ‘메시지 액세스 허용’을 켠 후 다시 시도하세요",
+      "busy": "Instagram이 혼잡했습니다. 잠시 후 다시 시도하세요",
+      "other": "Instagram에서 받아들이지 않았습니다"
+    },
     "seen": "Seen",
-    "retry": "Retry"
+    "retry": "Retry",
+    "resendTitle": "{{name}} 님이 이미 이 메시지를 받았을 수 있습니다",
+    "resendBody": "다시 보낼까요?",
+    "resendAccept": "다시 보내기"
   },
   "composer": {
     "placeholder": "Reply to {{handle}}",
@@ -121,6 +143,8 @@
     "closed": "You can reply once they message you again",
     "sent": "Sent to {{handle}}.",
     "retrying": "Sending again",
+    "stillNotSent": "아직 전송되지 않음: {{reason}}",
+    "stillNotConfirmed": "아직 확인되지 않음: Instagram이 도착을 확인하지 않았어요. 다시 보내기 전에 잠시 기다려 주세요",
     "markedUnread": "Marked {{handle}} as unread"
   },
   "swipe": {

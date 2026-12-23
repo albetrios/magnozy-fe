@@ -31,7 +31,9 @@
     "product": "{{productWordmark}}: {{text}}",
     "voice": "Voice message",
     "attachment": "Sent an attachment",
-    "nothing": "No messages yet"
+    "nothing": "No messages yet",
+    "reacted": "Reagiu com {{emoji}} a uma mensagem",
+    "reactedPlain": "Reagiu a uma mensagem"
   },
   "empty": {
     "noneTitle": "All quiet for now",
@@ -55,6 +57,7 @@
     "assignedTo": "Assigned to {{name}}",
     "assignedApp": "Answered in the Instagram app",
     "unassigned": "Unassigned",
+    "viaAccount": "via {{handle}}",
     "viewAudience": "View in Audience",
     "take": "Take",
     "takeOver": "Take over",
@@ -69,6 +72,8 @@
   "message": {
     "love": "Heart this message",
     "unlove": "Remove your heart",
+    "reactedBy": "{{name}} reagiu com {{emoji}}",
+    "reactedByYou": "Você reagiu com {{emoji}}",
     "sentBy": "Sent by {{name}}",
     "sentByTeam": "Sent by your team",
     "automation": "Automation: {{name}}",
@@ -85,6 +90,8 @@
     "youReplied": "Replied to their message",
     "quotedMissing": "An earlier message",
     "media": "Photo or video",
+    "mediaOf": "Foto ou vídeo {{position}} de {{count}}",
+    "mediaGroup": "Fotos e vídeos ({{count}})",
     "audio": "Voice message",
     "file": "File",
     "storyReply": "Replied to your story",
@@ -94,8 +101,23 @@
     "sending": "Sending…",
     "sent": "Sent",
     "failed": "Not sent",
+    "maybeSent": "Talvez enviada",
+    "failure": {
+      "person": "{{name}} não pode receber mensagens suas",
+      "elsewhere": "Outro app está gerenciando esta conversa no Instagram",
+      "window": "A janela de resposta de 24 horas já tinha fechado",
+      "limited": "O Instagram está limitando esta conta por enquanto — tente novamente mais tarde",
+      "policy": "O Instagram não permitiu esta mensagem",
+      "account": "Reconecte a conta do Instagram e tente novamente",
+      "access": "Ative “Permitir acesso às mensagens” no Instagram e tente novamente",
+      "busy": "O Instagram estava ocupado — tente novamente daqui a pouco",
+      "other": "O Instagram não a aceitou"
+    },
     "seen": "Seen",
-    "retry": "Retry"
+    "retry": "Retry",
+    "resendTitle": "{{name}} talvez já tenha recebido esta mensagem",
+    "resendBody": "Enviar novamente?",
+    "resendAccept": "Enviar novamente"
   },
   "composer": {
     "placeholder": "Reply to {{handle}}",
@@ -121,6 +143,8 @@
     "closed": "You can reply once they message you again",
     "sent": "Sent to {{handle}}.",
     "retrying": "Sending again",
+    "stillNotSent": "Ainda não enviada: {{reason}}",
+    "stillNotConfirmed": "Ainda não confirmado: o Instagram não confirmou que chegou — aguarde um momento antes de enviar de novo",
     "markedUnread": "Marked {{handle}} as unread"
   },
   "swipe": {

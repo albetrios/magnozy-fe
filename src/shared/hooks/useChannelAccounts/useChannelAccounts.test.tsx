@@ -8,6 +8,7 @@ import { useChannelAccountStore } from '@/shared/store/useChannelAccountStore/in
 import { useOrganizationStore } from '@/shared/store/useOrganizationStore/index.ts';
 
 import {
+  isUsableAccount,
   pickCurrentAccount,
   useChannelAccount,
   useChannelAccounts,
@@ -32,6 +33,14 @@ function wrapper({ children }: { children: ReactNode }) {
   const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
   return <QueryClientProvider client={client}>{children}</QueryClientProvider>;
 }
+
+describe('isUsableAccount', () => {
+  it('counts every listed account but a revoked one', () => {
+    expect(isUsableAccount(account('a'))).toBe(true);
+    expect(isUsableAccount(account('a', 'error'))).toBe(true);
+    expect(isUsableAccount(account('a', 'revoked'))).toBe(false);
+  });
+});
 
 describe('pickCurrentAccount', () => {
   it('keeps the device pick when it is still connected', () => {

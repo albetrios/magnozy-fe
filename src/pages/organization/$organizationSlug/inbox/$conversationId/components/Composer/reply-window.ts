@@ -13,11 +13,29 @@ export const STANDARD_REPLY_WINDOW_MS = (24 * 60 - 15) * 60_000;
 export const AD_REPLY_WINDOW_MS = (7 * 24 * 60 - 15) * 60_000;
 
 /**
- * How far "now" may sit from the server's before the reading changes: the composer's clock ticks
- * once a minute (`useNow`), so it is up to a minute stale, and this device's clock may run a few
+ * How far "now" may sit from the server's before the reading changes: the conversation page's
+ * clock, which the composer reads, ticks once a minute (`useNow`), so it is up to a minute stale, and this device's clock may run a few
  * minutes off. Far under the six days between the two windows.
  */
 const CLOCK_SLACK_MS = 5 * 60_000;
+
+/**
+ * Whether her reply window is shut now: the server says so (`window.is_open`), or its `ends_at`
+ * has passed on this clock since the conversation was read — the one reading for the composer's
+ * Send and the log's Retry (lane 12 pre-merge review, D33), so Retry never shows on a window the
+ * composer already reads as closed (magnozy-be would refuse it 409).
+ */
+export function isReplyWindowClosed({
+  window,
+  now,
+}: {
+  window: Conversation['window'];
+  now: number;
+}): boolean {
+  return (
+    !window.is_open || (window.ends_at !== null && Date.parse(window.ends_at) <= now)
+  );
+}
 
 /** The reply window as the composer line tells it. */
 export interface ReplyWindow {

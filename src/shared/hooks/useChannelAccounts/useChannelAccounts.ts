@@ -16,12 +16,20 @@ export interface ChannelAccounts {
   refetch: () => void;
 }
 
+/**
+ * Whether an account can be worked on: every listed account but a revoked one — the one rule for
+ * the current pick, the conversation's "via @handle" and the count of connected accounts.
+ */
+export function isUsableAccount(account: ChannelAccount): boolean {
+  return account.status !== 'revoked';
+}
+
 /** Pure: the device's pick when it is still one of the accounts, else the first usable one. */
 export function pickCurrentAccount(
   accounts: readonly ChannelAccount[],
   wantedId: string | null,
 ): ChannelAccount | null {
-  const usable = accounts.filter((account) => account.status !== 'revoked');
+  const usable = accounts.filter(isUsableAccount);
   return usable.find((account) => account.id === wantedId) ?? usable[0] ?? null;
 }
 

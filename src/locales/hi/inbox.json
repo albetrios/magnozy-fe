@@ -31,7 +31,9 @@
     "product": "{{productWordmark}}: {{text}}",
     "voice": "Voice message",
     "attachment": "Sent an attachment",
-    "nothing": "No messages yet"
+    "nothing": "No messages yet",
+    "reacted": "एक संदेश पर {{emoji}} से प्रतिक्रिया दी",
+    "reactedPlain": "एक संदेश पर प्रतिक्रिया दी"
   },
   "empty": {
     "noneTitle": "All quiet for now",
@@ -55,6 +57,7 @@
     "assignedTo": "Assigned to {{name}}",
     "assignedApp": "Answered in the Instagram app",
     "unassigned": "Unassigned",
+    "viaAccount": "{{handle}} के ज़रिए",
     "viewAudience": "View in Audience",
     "take": "Take",
     "takeOver": "Take over",
@@ -69,6 +72,8 @@
   "message": {
     "love": "Heart this message",
     "unlove": "Remove your heart",
+    "reactedBy": "{{name}} ने {{emoji}} से प्रतिक्रिया दी",
+    "reactedByYou": "आपने {{emoji}} से प्रतिक्रिया दी",
     "sentBy": "Sent by {{name}}",
     "sentByTeam": "Sent by your team",
     "automation": "Automation: {{name}}",
@@ -85,6 +90,8 @@
     "youReplied": "Replied to their message",
     "quotedMissing": "An earlier message",
     "media": "Photo or video",
+    "mediaOf": "फ़ोटो या वीडियो {{count}} में से {{position}}",
+    "mediaGroup": "फ़ोटो और वीडियो ({{count}})",
     "audio": "Voice message",
     "file": "File",
     "storyReply": "Replied to your story",
@@ -94,8 +101,23 @@
     "sending": "Sending…",
     "sent": "Sent",
     "failed": "Not sent",
+    "maybeSent": "शायद भेजा गया",
+    "failure": {
+      "person": "{{name}} आपसे संदेश प्राप्त नहीं कर सकते",
+      "elsewhere": "Instagram पर कोई दूसरा ऐप इस चैट को संभाल रहा है",
+      "window": "उनकी 24 घंटे की जवाब विंडो बंद हो चुकी थी",
+      "limited": "Instagram फ़िलहाल इस खाते को सीमित कर रहा है — बाद में फिर कोशिश करें",
+      "policy": "Instagram ने इस संदेश की अनुमति नहीं दी",
+      "account": "Instagram खाता फिर से कनेक्ट करें, फिर दोबारा कोशिश करें",
+      "access": "Instagram में “संदेशों तक पहुँच की अनुमति दें” चालू करें, फिर दोबारा कोशिश करें",
+      "busy": "Instagram व्यस्त था — थोड़ी देर में फिर कोशिश करें",
+      "other": "Instagram ने इसे स्वीकार नहीं किया"
+    },
     "seen": "Seen",
-    "retry": "Retry"
+    "retry": "Retry",
+    "resendTitle": "{{name}} को यह संदेश शायद पहले ही मिल चुका है",
+    "resendBody": "इसे फिर से भेजें?",
+    "resendAccept": "फिर से भेजें"
   },
   "composer": {
     "placeholder": "Reply to {{handle}}",
@@ -121,6 +143,8 @@
     "closed": "You can reply once they message you again",
     "sent": "Sent to {{handle}}.",
     "retrying": "Sending again",
+    "stillNotSent": "अब भी नहीं भेजा गया: {{reason}}",
+    "stillNotConfirmed": "अभी भी पुष्टि नहीं हुई: Instagram ने इसके पहुँचने की पुष्टि नहीं की — दोबारा भेजने से पहले थोड़ा रुकें",
     "markedUnread": "Marked {{handle}} as unread"
   },
   "swipe": {

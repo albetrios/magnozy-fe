@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 
 import {
   AD_REPLY_WINDOW_MS,
+  isReplyWindowClosed,
   replyWindowOf,
   STANDARD_REPLY_WINDOW_MS,
 } from './reply-window.ts';
@@ -18,6 +19,41 @@ const herMessage = (at: number) => ({
 const ourReply = (at: number) => ({
   ...herMessage(at),
   sender_type: 'team_member' as const,
+});
+
+describe('isReplyWindowClosed — one reading for Send and Retry (D33)', () => {
+  it('reads closed when the server says so', () => {
+    expect(
+      isReplyWindowClosed({
+        window: { is_open: false, ends_at: iso(NOW + MINUTE) },
+        now: NOW,
+      }),
+    ).toBe(true);
+  });
+
+  it('reads closed once its end has passed on this clock, though the read said open', () => {
+    expect(
+      isReplyWindowClosed({ window: { is_open: true, ends_at: iso(NOW) }, now: NOW }),
+    ).toBe(true);
+    expect(
+      isReplyWindowClosed({
+        window: { is_open: true, ends_at: iso(NOW - MINUTE) },
+        now: NOW,
+      }),
+    ).toBe(true);
+  });
+
+  it('reads open before its end, and with no end', () => {
+    expect(
+      isReplyWindowClosed({
+        window: { is_open: true, ends_at: iso(NOW + MINUTE) },
+        now: NOW,
+      }),
+    ).toBe(false);
+    expect(
+      isReplyWindowClosed({ window: { is_open: true, ends_at: null }, now: NOW }),
+    ).toBe(false);
+  });
 });
 
 describe('replyWindowOf — the server names the window (window.kind, contract C5)', () => {

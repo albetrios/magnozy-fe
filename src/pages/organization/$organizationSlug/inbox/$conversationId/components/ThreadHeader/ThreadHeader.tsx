@@ -2,6 +2,7 @@ import { useRouter } from '@tanstack/react-router';
 import { useTranslation } from 'react-i18next';
 
 import { cn } from '@/lib/utils.ts';
+import { atHandle } from '@/shared/api/channel-accounts-contracts.ts';
 import { toneForLabel } from '@/shared/app/app-tone-label.ts';
 import { PersonAvatar, personInitials } from '@/shared/components/Cells/index.ts';
 import { Button } from '@/shared/components/ui/button.tsx';
@@ -12,6 +13,10 @@ import {
   DropdownMenuTrigger,
 } from '@/shared/components/ui/dropdown-menu.tsx';
 import { useCan } from '@/shared/hooks/useCan/index.ts';
+import {
+  isUsableAccount,
+  useChannelAccounts,
+} from '@/shared/hooks/useChannelAccounts/index.ts';
 import { useMembers } from '@/shared/hooks/useMembers/index.ts';
 import { useMyMembershipId } from '@/shared/hooks/useMyMembership/index.ts';
 import {
@@ -32,6 +37,20 @@ import {
 } from '../../../shared/hooks/useInbox/index.ts';
 import type { Conversation } from '../../../shared/inbox-contracts.ts';
 import { audienceContactHref } from '../../../shared/inbox-links.ts';
+
+/**
+ * The account a conversation belongs to, as "@handle" — only when the workspace has more than
+ * one usable account, so the member can tell which one the replies go from (lane 12 #8, D20);
+ * `null` with one account, or when its account is not listed (revoked).
+ */
+function useConversationAccountHandle(conversation: Conversation): string | null {
+  const { accounts } = useChannelAccounts();
+  const usable = accounts.filter(isUsableAccount);
+  if (usable.length < 2) return null;
+  return atHandle(
+    usable.find((account) => account.id === conversation.channel_account_id) ?? null,
+  );
+}
 
 /**
  * The thread header (inbox.md › Thread header): back (phones), avatar, handle,
@@ -57,6 +76,7 @@ export function ThreadHeader({
   const release = useReleaseConversation();
   const markUnread = useMarkConversationUnread();
   const handle = displayHandle(conversation);
+  const accountHandle = useConversationAccountHandle(conversation);
   const assignment = assignmentOf(conversation, myMembershipId);
   const teammate =
     members.rows.find((member) => member.id === conversation.taken_by_member_id)?.name ??
@@ -115,6 +135,20 @@ export function ThreadHeader({
         >
           <User className="size-3.5" aria-hidden />
           <span className="truncate">{assignmentText}</span>
+          {accountHandle ? (
+            <>
+              <span aria-hidden className="text-muted-foreground">
+                ·
+              </span>
+              <span
+                dir="auto"
+                data-testid={INBOX_TEST_IDS.threadAccount}
+                className="text-muted-foreground truncate"
+              >
+                {t(INBOX_KEYS.thread.viaAccount, { handle: accountHandle })}
+              </span>
+            </>
+          ) : null}
         </p>
       </div>
       <div className="ms-auto hidden flex-wrap items-center gap-2 md:flex">
