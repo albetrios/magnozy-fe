@@ -112,6 +112,12 @@ describe('edit mapping', () => {
     'story_reply',
     'story_mention',
     'story_repost',
+    'shared_post',
+    'first_message',
+    'default_reply',
+    'tag_added',
+    'tag_removed',
+    'ad_message',
   ])(
     'saves the hello off for %s though it is on, and offers to save it off (bug 35)',
     (start) => {
@@ -123,13 +129,16 @@ describe('edit mapping', () => {
     },
   );
 
-  it.each(['comment', 'dm_keyword'])('saves the hello on for %s (bug 35)', (start) => {
-    const seed = startOptionOf(start)?.seed;
-    if (!seed) throw new Error(`missing seed ${start}`);
-    const values = { ...valuesFromSeed(seed, copy), helloOn: true };
-    expect(toWriteBody(values, {}).steps?.hello.on).toBe(true);
-    expect(hasHiddenOption(values)).toBe(false);
-  });
+  it.each(['comment', 'mention', 'live_comment', 'ad_comment', 'dm_keyword'] as const)(
+    'saves the hello on for %s (bug 35)',
+    (triggerType) => {
+      const seed = startOptionOf('comment')?.seed;
+      if (!seed) throw new Error('missing seed');
+      const values = { ...valuesFromSeed(seed, copy), triggerType, helloOn: true };
+      expect(toWriteBody(values, {}).steps?.hello.on).toBe(true);
+      expect(hasHiddenOption(values)).toBe(false);
+    },
+  );
 
   it('saves the hello off after a change to a start without one, its words kept (bug 35)', () => {
     const seed = startOptionOf('comment')?.seed;

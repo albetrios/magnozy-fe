@@ -124,7 +124,7 @@ export function Dock({
       data-slot="mobile-nav"
       data-compact={compact || undefined}
       hidden={paletteOpen || undefined}
-      className="pointer-events-none fixed inset-x-0 bottom-0 z-40 md:hidden"
+      className="z-shell pointer-events-none fixed inset-x-0 bottom-0 md:hidden"
     >
       <div
         data-slot="dock"

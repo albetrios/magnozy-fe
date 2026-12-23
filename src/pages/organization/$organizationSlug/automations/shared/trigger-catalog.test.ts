@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 
 import type { TriggerType } from './automation-contracts.ts';
-import { hasHelloStep } from './trigger-catalog.ts';
+import { hasHelloStep, TRIGGER_META } from './trigger-catalog.ts';
 
 /** The starts the builder draws without "Say hello first" (bug 35): a hello there goes unseen. */
 const STARTS_WITHOUT_HELLO = [
@@ -10,6 +10,12 @@ const STARTS_WITHOUT_HELLO = [
   'story_reply',
   'story_mention',
   'story_repost',
+  'shared_post',
+  'first_message',
+  'default_reply',
+  'tag_added',
+  'tag_removed',
+  'ad_message',
 ] as const satisfies readonly TriggerType[];
 
 /** The starts that keep the step: the comments, and a keyword in a DM. */
@@ -28,5 +34,11 @@ describe('hasHelloStep (bug 35)', () => {
 
   it.each(STARTS_WITH_HELLO)('keeps the hello step on %s', (trigger) => {
     expect(hasHelloStep(trigger)).toBe(true);
+  });
+
+  it('decides it for every way to start', () => {
+    expect([...STARTS_WITHOUT_HELLO, ...STARTS_WITH_HELLO].toSorted()).toEqual(
+      Object.keys(TRIGGER_META).toSorted(),
+    );
   });
 });

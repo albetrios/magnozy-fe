@@ -43,6 +43,22 @@ text kept (`src/shared/tenancy/guard-unsent-work.ts`). A file's upload gives up 
 hold the line. Their bubbles
 show at once in that order and stay through a poll; each answer takes its place at its own time.
 
+## On a phone
+
+Below 768px the chat is a layer over the whole shell (`z-thread`), and everything that opens from
+it is on the layer above (`z-overlay`; `docs/reference/design.md` › Layer order). There a tap on any
+photo, video, GIF, shared post, reel, story or grid tile opens its larger view in a sheet
+(`components/MessageMedia/PhoneMediaView.tsx`, Round 3 bug 5), a video with its controls. From
+768px a pointer has the preview on hover, and a touch screen the same sheet for a shared post and
+the popover for a grid tile.
+
+The sheet is an entry of its own in the tab's history, on the same address
+(`components/MessageMedia/useViewInHistory.ts`), so Back closes it and stays in the chat — also in a
+chat opened from a link, where Back would leave the app and a navigation blocker is never asked.
+×, Escape and a tap outside step back off that entry, so the next Back goes to the list. The log
+keeps its scroll place. `tests/e2e/inbox-phone-layers.e2e.test.ts` holds all of it in a real browser,
+on a chat answered in the browser (`tests/utils/e2e-inbox.ts`).
+
 ## Test ids
 
 `inbox-thread`, `inbox-back`, `inbox-view-audience`, `inbox-take`, `inbox-release`,

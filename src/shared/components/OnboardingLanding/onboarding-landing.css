@@ -1,3 +1,6 @@
+/* For the layer's name only: no rule of it lands here. */
+@reference '../../../index.css';
+
 /* The coach marks' highlight ring (onboarding.md › Popups: the target + 4px, 2px ink-deep,
    an outer 4px lilac at 45%). Set on the target itself as an outline, so it follows the
    target's own shape and never needs a measured overlay. Rides the landing chunk. */
@@ -7,5 +10,5 @@
   box-shadow: 0 0 0 8px
     color-mix(in oklch, var(--color-tone-lavender-dot) 45%, transparent);
   position: relative;
-  z-index: 96;
+  @apply z-coach-target;
 }
