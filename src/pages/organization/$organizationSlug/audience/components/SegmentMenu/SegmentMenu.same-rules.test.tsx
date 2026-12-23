@@ -66,7 +66,7 @@ const trigger = () => screen.findByTestId('audience-segment');
 async function pick(name: string) {
   await userEvent.click(await trigger());
   await userEvent.click(
-    await screen.findByRole('menuitemradio', { name: new RegExp(name) }),
+    await screen.findByRole('menuitemradio', { name: (shown) => shown.includes(name) }),
   );
   await waitFor(async () => expect(await trigger()).toHaveTextContent(name));
 }
