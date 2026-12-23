@@ -1,11 +1,12 @@
-import type { HealthProblem } from '../../../../shared/automation-contracts.ts';
+import type { HealthProblem } from './automation-contracts.ts';
 
-/** Why messages did not go out, as the card words it: one line and one next step each (#29). */
+/** Why messages did not go out, as the builder's card words it: one line and one next step each (#29). */
 export type WhyGroup =
   | 'permission'
   | 'text'
   | 'file'
-  | 'noAnswer'
+  | 'triesUsedUp'
+  | 'unconfirmed'
   | 'late'
   | 'plan'
   | 'person'
@@ -17,9 +18,10 @@ const GROUP_OF_REASON: Readonly<Record<string, WhyGroup>> = {
   wrong_permission: 'permission',
   bad_text: 'text',
   attachment_failed: 'file',
-  tries_used_up: 'noAnswer',
-  no_answer: 'noAnswer',
-  worker_lost: 'noAnswer',
+  tries_used_up: 'triesUsedUp',
+  // Sent, never confirmed: the server keeps them as unknown and its retry leaves them out.
+  no_answer: 'unconfirmed',
+  worker_lost: 'unconfirmed',
   expired: 'late',
   reply_too_old: 'late',
   hour_limit: 'late',
@@ -52,8 +54,7 @@ const ACTION_OF_GROUP: Readonly<Partial<Record<WhyGroup, WhyAction>>> = {
   permission: 'reconnect',
   text: 'edit',
   file: 'edit',
-  noAnswer: 'retry',
-  other: 'retry',
+  triesUsedUp: 'retry',
 };
 
 /** One line of the card: how many messages, why, and what helps. */

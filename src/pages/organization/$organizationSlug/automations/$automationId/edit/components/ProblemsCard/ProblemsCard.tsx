@@ -20,12 +20,12 @@ import {
   withTextRefusals,
 } from '../../../../shared/automation-contracts.ts';
 import { automationHrefs } from '../../../../shared/automation-hrefs.ts';
+import { type WhyAction, whyLinesOf } from '../../../../shared/problem-why.ts';
 import {
   BUILDER_KEYS as KEYS,
   BUILDER_NS,
   BUILDER_TEST_IDS as IDS,
 } from '../../edit.constants.ts';
-import { type WhyAction, whyLinesOf } from './problem-why.ts';
 
 /** Props for the builder's problems card: the automation, its account and the post jump. */
 export interface ProblemsCardProps {
@@ -43,7 +43,7 @@ export interface ProblemsCardProps {
 /** Pure: whether a problem's fix button does something from inside its own builder. */
 function fixableHere(problem: HealthProblem): boolean {
   if (problem.kind === 'post_unavailable' || problem.kind === 'text_refused') return true;
-  return problemFix(problem.kind) !== 'open';
+  return problemFix(problem) !== 'open';
 }
 
 /**
@@ -134,7 +134,7 @@ export function ProblemsCard({
                   problemId={problem.id}
                   busy={busyId === problem.id}
                   canFix={canFix}
-                  needsAdmin={problemFix(problem.kind) === 'reconnect' && !canReconnect}
+                  needsAdmin={problemFix(problem) === 'reconnect' && !canReconnect}
                   label={tList(LIST_KEYS.problems.fix(problem.kind))}
                   onClick={() => void fix(problem)}
                 />

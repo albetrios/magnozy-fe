@@ -205,10 +205,17 @@ describe('ProblemsCard', () => {
       expect(onEditMessage).toHaveBeenCalledOnce();
     });
 
-    it('sends the failed ones again when Instagram did not answer', async () => {
+    it('sends the failed ones again that used up their tries', async () => {
       await open('delivery_stopped', [{ reason: 'tries_used_up', count: 4 }]);
       fireEvent.click(screen.getByRole('button', { name: 'Retry failed' }));
       expect(retryFailedMessages).toHaveBeenCalledWith('aut_1', expect.any(String));
+    });
+
+    it('sends nothing twice when Instagram never confirmed it', async () => {
+      const card = await open('delivery_stopped', [{ reason: 'no_answer', count: 3 }]);
+      expect(card).toHaveTextContent('3 messages: Instagram did not confirm them.');
+      expect(card).toHaveTextContent('so nothing is sent twice');
+      expect(screen.queryByRole('button')).not.toBeInTheDocument();
     });
 
     it('asks an Editor to get an Admin for a reconnect, and offers a Viewer nothing', async () => {

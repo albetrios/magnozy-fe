@@ -1,6 +1,6 @@
 import { I18N_NAMESPACES } from '@/lib/i18n/namespaces.ts';
 
-import type { WhyGroup } from './components/ProblemsCard/problem-why.ts';
+import type { WhyGroup } from '../../shared/problem-why.ts';
 import type { BuilderStep } from './edit.rail.ts';
 
 /** The builder's copy: its own namespace (`automationBuilder.json`). */
@@ -42,6 +42,7 @@ export const BUILDER_KEYS = {
     'hintDraft',
     'hintLive',
     'hintPaused',
+    'hintStopped',
     'hintReady',
   ]),
   toast: group('toast', [

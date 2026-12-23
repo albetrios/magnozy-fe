@@ -71,6 +71,7 @@ describe('getAutomationContent', () => {
       },
     });
     await expect(getAutomationContent('aut_1')).resolves.toEqual({
+      stoppedReason: null,
       keywords: ['guide'],
       helloOn: true,
       messages: [
@@ -85,6 +86,7 @@ describe('getAutomationContent', () => {
     get.mockResolvedValue({ data: { keywords: [], steps: { messages: 'none' } } });
     await expect(getAutomationContent('aut_1')).resolves.toEqual({
       keywords: [],
+      stoppedReason: null,
       helloOn: false,
       messages: [],
     });

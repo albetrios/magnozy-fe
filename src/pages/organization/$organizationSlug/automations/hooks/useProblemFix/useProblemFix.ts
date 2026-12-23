@@ -26,10 +26,7 @@ export interface ProblemFixOptions {
 export function useProblemFix({ onReconnect, onOpen, onRetried }: ProblemFixOptions) {
   const [busyId, setBusyId] = useState<string | null>(null);
 
-  const fix = async (
-    problem: HealthProblem,
-    kind: ProblemFix = problemFix(problem.kind),
-  ) => {
+  const fix = async (problem: HealthProblem, kind: ProblemFix = problemFix(problem)) => {
     if (kind === 'reconnect') {
       onReconnect();
       return;

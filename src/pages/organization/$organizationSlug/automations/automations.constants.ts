@@ -110,6 +110,7 @@ export const AUTOMATIONS_KEYS = {
       noKeywords: 'confirm.notReady.noKeywords',
       noLink: 'confirm.notReady.noLink',
       noLinkHere: 'confirm.notReady.noLinkHere',
+      textRefused: 'confirm.notReady.textRefused',
     },
     answerMissed: {
       title: 'confirm.answerMissed.title',
@@ -148,6 +149,7 @@ export const AUTOMATIONS_KEYS = {
     text: (kind: ProblemKind) => `problems.kind.${kind}.text`,
     detail: (kind: ProblemKind) => `problems.kind.${kind}.detail`,
     fix: (kind: ProblemKind) => `problems.kind.${kind}.fix`,
+    failingDetailOpen: 'problems.kind.delivery_failing.detailOpen',
     account: 'problems.account',
     askAdmin: 'problems.askAdmin',
     business: {

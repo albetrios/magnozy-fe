@@ -31,10 +31,10 @@ const REASONS: Record<string, WhyGroup> = {
   plan_limit: 'plan',
   plan_downgrade: 'plan',
   bad_text: 'text',
-  tries_used_up: 'noAnswer',
+  tries_used_up: 'triesUsedUp',
   attachment_failed: 'file',
-  no_answer: 'noAnswer',
-  worker_lost: 'noAnswer',
+  no_answer: 'unconfirmed',
+  worker_lost: 'unconfirmed',
   // Only ever on a message that went out.
   assumed_following: 'other',
   following: 'other',
@@ -56,23 +56,20 @@ describe('whyLinesOf (#29)', () => {
       whyLinesOf([
         { reason: 'wrong_permission', count: 4 },
         { reason: 'no_answer', count: 3 },
-        { reason: 'tries_used_up', count: 2 },
+        { reason: 'worker_lost', count: 2 },
         { reason: 'something_new', count: 1 },
       ]),
     ).toEqual([
-      { group: 'noAnswer', count: 5, action: 'retry' },
+      { group: 'unconfirmed', count: 5, action: null },
       { group: 'permission', count: 4, action: 'reconnect' },
-      { group: 'other', count: 1, action: 'retry' },
+      { group: 'other', count: 1, action: null },
     ]);
   });
 
-  it('offers no button where none can help', () => {
-    const actions = [
-      'person_error',
-      'expired',
-      'plan_limit',
-      'conversation_owned_elsewhere',
-    ].map((reason) => whyLinesOf([{ reason, count: 1 }])[0]?.action);
-    expect(actions).toEqual([null, null, null, null]);
+  it('offers a retry only for messages the server sends again: the ones that used up their tries', () => {
+    const retried = Object.keys(REASONS).filter(
+      (reason) => whyLinesOf([{ reason, count: 1 }])[0]?.action === 'retry',
+    );
+    expect(retried).toEqual(['tries_used_up']);
   });
 });

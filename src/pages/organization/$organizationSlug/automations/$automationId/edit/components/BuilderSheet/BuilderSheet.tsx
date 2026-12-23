@@ -222,6 +222,7 @@ export function BuilderSheet(props: BuilderSheetProps) {
               footer={
                 <BuilderFooter
                   status={detail?.status ?? 'draft'}
+                  shownStatus={status ?? 'draft'}
                   issue={issueText}
                   nameMissing={first?.key === 'name'}
                   flagged={tried}

@@ -28,6 +28,9 @@ that stopped by itself (`stopped_reason`). The pill, the filter, the counts and 
 hero counts as answering only what is live and not stopped (#32). A refused-text stop also becomes a
 `text_refused` problem made here (`withTextRefusals`), with "Edit message" in the strip and in the
 builder's Problems card, in place of its delivery problems: a retry cannot help it (#25).
+Paused and still refused, it does not resume: the row and the builder say why and open its messages.
+"Messages failing" offers "Retry failed" only when a reason in `shared/problem-why.ts` is one a retry
+helps, else "Open".
 
 **Go live / Resume from a row** first reads `GET /app/automations/{id}` (`getAutomationContent`) and
 opens "can't go live yet" instead of the confirm for what magnozy-be would accept: a draft without

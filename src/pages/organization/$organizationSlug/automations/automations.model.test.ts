@@ -140,5 +140,6 @@ describe('canAnswerMissedComments', () => {
     expect(canAnswerMissedComments(row({ triggerType: 'dm_keyword' }))).toBe(false);
     expect(canAnswerMissedComments(row({ status: 'draft' }))).toBe(false);
     expect(canAnswerMissedComments(row({ status: 'paused' }))).toBe(false);
+    expect(canAnswerMissedComments(row({ stoppedReason: 'bad_text' }))).toBe(false);
   });
 });

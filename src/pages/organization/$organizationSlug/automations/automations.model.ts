@@ -85,14 +85,15 @@ export function toggleActionOf(row: Pick<AutomationRow, 'status'>): ToggleAction
 
 /**
  * Pure: whether the row offers "Answer missed comments" — a live automation that starts on a
- * post's or an ad's comments (magnozy-be refuses any other: `automation_not_live`,
+ * post's or an ad's comments and has not stopped by itself (magnozy-be leaves such a one out, and refuses any other: `automation_not_live`,
  * `automation_backfill_not_supported`).
  */
 export function canAnswerMissedComments(
-  row: Pick<AutomationRow, 'status' | 'triggerType'>,
+  row: Pick<AutomationRow, 'status' | 'triggerType' | 'stoppedReason'>,
 ): boolean {
   return (
     row.status === 'live' &&
+    row.stoppedReason === null &&
     (BACKFILL_TRIGGER_TYPES as readonly TriggerType[]).includes(row.triggerType)
   );
 }

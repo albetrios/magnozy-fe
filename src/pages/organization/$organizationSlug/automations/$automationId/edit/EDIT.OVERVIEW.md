@@ -16,7 +16,7 @@ over the list (full screen below 768px) with the header, the jump rail of the tr
   A stored target the builder does not offer (from one post on, a Live's) is saved back as it is and
   shows no choice as picked; picking one replaces it.
 - `components/ProblemsCard/` — this automation's open problems with their fix. A delivery problem says why
-  (#29): `components/ProblemsCard/problem-why.ts` puts the server's reasons (`detail.reasons`) into a few groups, each with its count,
+  (#29): the shared problem-why rule puts the server's reasons (`detail.reasons`) into a few groups, each with its count,
   next step and, where one can help, a button; none yet reads as "still waiting to be sent".
 - `edit.validation.ts` — go-live problems (incl. the 4 date-window rules), the https link rule (D36) and
   the post / story ID rule: 1–64 digits (#20). `blocksSave` names the problems that switch Save off too.
