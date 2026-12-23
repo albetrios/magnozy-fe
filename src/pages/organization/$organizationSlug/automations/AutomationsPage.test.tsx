@@ -3,7 +3,6 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import type { ChannelAccount } from '@/shared/api/channel-accounts-contracts.ts';
 import { useGettingStartedStore } from '@/shared/store/useGettingStartedStore/index.ts';
-import { useOnboardingStore } from '@/shared/store/useOnboardingStore/index.ts';
 import { renderWithProviders } from '@/tests/utils/renderWithProviders.tsx';
 
 const account: ChannelAccount = {
@@ -27,9 +26,17 @@ vi.mock('@tanstack/react-router', async (importOriginal) => ({
   useSearch: () => ({}),
 }));
 
-// The onboarding landing (L18) rides its own lazy chunk — a marker stands in for it.
-vi.mock('@/shared/components/OnboardingLanding/index.ts', () => ({
-  OnboardingLandingLazy: () => <div data-testid="onboarding-landing-stub" />,
+// The tour itself needs the shell's controls and a layout — a marker stands in for it.
+vi.mock('@/shared/components/OnboardingLanding/CoachMarks.tsx', () => ({
+  CoachMarks: () => <div data-testid="coach-mark" />,
+}));
+
+// magnozy-be's own flag: whether this person finished onboarding, on any device.
+vi.mock('@/shared/tenancy/me-context.ts', async (importOriginal) => ({
+  ...(await importOriginal<object>()),
+  fetchMeContext: vi.fn(async () => ({
+    user: { id: 'usr_a', onboardingCompleted: true },
+  })),
 }));
 
 vi.mock('@/shared/hooks/useChannelAccounts/index.ts', async () => {
@@ -87,7 +94,6 @@ describe('AutomationsPage', () => {
     renderWithProviders(<AutomationsPage />);
     expect(await screen.findByTestId('automations-page')).toBeInTheDocument();
     expect(screen.queryByTestId('automations-list')).not.toBeInTheDocument();
-    expect(screen.getByTestId('onboarding-landing-stub')).toBeInTheDocument();
   });
 
   it('shows the fresh empty state for an account with no automations', async () => {
@@ -98,7 +104,6 @@ describe('AutomationsPage', () => {
 
   it('keeps what was hidden to its own account across a switch (#33)', async () => {
     const other: ChannelAccount = { ...account, id: 'cha_2', handle: 'nora.shop' };
-    useOnboardingStore.setState({ completed: true });
     current.value = account;
     renderWithProviders(<AutomationsPage />);
     fireEvent.click(await screen.findByRole('button', { name: 'Hide getting started' }));
@@ -125,6 +130,16 @@ describe('AutomationsPage', () => {
         screen.queryByTestId('automations-getting-started-live'),
       ).not.toBeInTheDocument(),
     );
-    useOnboardingStore.setState({ completed: false });
+  });
+
+  it('starts the tour at once from a card the You menu brought back (#31)', async () => {
+    current.value = account;
+    useGettingStartedStore.getState().setHidden(account.id, true);
+    renderWithProviders(<AutomationsPage />);
+    expect(await screen.findByTestId('automations-empty')).toBeInTheDocument();
+    // As "Show Getting started" does.
+    act(() => useGettingStartedStore.getState().setHidden(account.id, false));
+    fireEvent.click(await screen.findByTestId('automations-getting-started-tour'));
+    expect(await screen.findByTestId('coach-mark', {}, { timeout: 3000 })).toBeVisible();
   });
 });

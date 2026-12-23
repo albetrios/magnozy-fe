@@ -13,6 +13,7 @@ vi.mock('@tanstack/react-router', async (importOriginal) => ({
 
 vi.mock('@/shared/hooks/useChannelAccounts/index.ts', () => ({
   useChannelAccounts: () => ({ current: { id: 'cha_1', handle: 'nora.studio' } }),
+  useChannelAccount: () => null,
 }));
 
 const { EditPage } = await import('./EditPage.tsx');

@@ -15,7 +15,8 @@ over the list (full screen below 768px) with the header, the jump rail of the tr
   already found), a story for one story, dates for a date range. The rest stays in the form (#17).
   A stored target the builder does not offer (from one post on, a Live's) is saved back as it is and
   shows no choice as picked; picking one replaces it.
-- `components/ProblemsCard/` — this automation's open problems with their fix. A delivery problem says why
+- `components/ProblemsCard/` — this automation's open problems with their fix, under any of its account's
+  that stop it (login ended, permission missing, Instagram silent). A delivery problem says why
   (#29): the shared problem-why rule puts the server's reasons (`detail.reasons`) into a few groups, each with its count,
   next step and, where one can help, a button; none yet reads as "still waiting to be sent".
 - `edit.validation.ts` — go-live problems (incl. the 4 date-window rules), the https link rule (D36) and
@@ -24,6 +25,9 @@ over the list (full screen below 768px) with the header, the jump rail of the tr
   button (`starterLink`, #16; `@/shared/app/starter-message.ts` knows the words in every language): Go
   live opens its link box. Where a comment reply can hold no link (hello off) it says to change the
   words or turn the hello on; a draft without a hello yet (onboarding's) then gets the starter one.
+  The ready-made hello or follow request that still promises a link needs one in any message, as a
+  button or typed in the text (`helloLink`, `followLink`, #24): Go live opens message 1's link box
+  where it takes a button.
 - `edit.rail.ts` — `railSteps(trigger)`, the per-trigger step list (D38). "Reply under their comment"
   and, under the words, "Hide their comment" show for post and ad comments only (bug 37).
 - `edit.api.ts` — get / create (first Save) / update (`expected_updated_at`); the parts the
