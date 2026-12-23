@@ -50,6 +50,7 @@ import type { OnboardingSearch } from '../../onboarding.search.ts';
 import {
   automationKeyOf,
   DEFAULT_GOAL,
+  fittedWorkspaceName,
   GOAL_LOOKS,
   instagramHandleOf,
   templateBodyOf,
@@ -179,9 +180,9 @@ export function useOnboardingWizard() {
   );
 
   const defaultName = (name: string) =>
-    t(KEYS.workspace.defaultName, {
-      name: name || t(KEYS.workspace.fallbackFirstName),
-    });
+    fittedWorkspaceName(name || t(KEYS.workspace.fallbackFirstName), (part) =>
+      t(KEYS.workspace.defaultName, { name: part }),
+    );
 
   /**
    * Meta's full-page return reboots the app on whichever workspace the session restored.
@@ -239,12 +240,14 @@ export function useOnboardingWizard() {
     } | null,
   ) => {
     const state = useOnboardingStore.getState();
-    const named = state.createdOrganizationId ? state.data.workspaceName : '';
+    // A name the user typed stays, back to Connect and forward again; one made here follows.
+    const named = state.data.workspaceName;
+    const made = [firstName, state.data.connection?.handle ?? firstName].map(defaultName);
+    const typed = named !== '' && !made.includes(named);
     state.patch({
       connection,
       workspaceName:
-        joined?.name ??
-        (connection ? defaultName(connection.handle) : named || defaultName(firstName)),
+        joined?.name ?? (typed ? named : defaultName(connection?.handle ?? firstName)),
     });
     state.setStepIndex(1);
     void navigate({

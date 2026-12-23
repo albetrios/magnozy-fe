@@ -2,6 +2,7 @@ import { act, renderHook } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { queryClient } from '@/core/http/queryClient.ts';
+import { i18n } from '@/lib/i18n/index.ts';
 import { useOnboardingStore } from '@/shared/store/useOnboardingStore/index.ts';
 import {
   type MeContext,
@@ -83,7 +84,8 @@ function signIn(active: Partial<OrganizationSummary>): void {
   } as unknown as MeContext);
 }
 
-beforeEach(() => {
+beforeEach(async () => {
+  await i18n.loadNamespaces('onboarding');
   useOnboardingStore.getState().reset();
   listMock.mockReturnValue([personal]);
   signIn(personal);
@@ -194,5 +196,43 @@ describe('useOnboardingWizard — the created workspace', () => {
     const refused = backFromMeta('Riya Bakery');
     await act(() => refused.result.current.confirmWorkspace());
     expect(useOnboardingStore.getState().stepIndex).toBe(1);
+  });
+
+  describe('the name after going back to Connect', () => {
+    const connected = (handle: string) => ({
+      channelAccountId: 'cha_1',
+      handle,
+      count: 1,
+    });
+    const nameAfter = (
+      typed: string | null,
+      next: ReturnType<typeof connected> | null,
+    ) => {
+      const { result } = renderHook(() => useOnboardingWizard());
+      act(() => result.current.afterConnect(connected('@riya.one')));
+      if (typed !== null)
+        act(() => useOnboardingStore.getState().patch({ workspaceName: typed }));
+      act(() => useOnboardingStore.getState().setStepIndex(0));
+      act(() => result.current.afterConnect(next));
+      return useOnboardingStore.getState().data.workspaceName;
+    };
+
+    it('stays as typed, whether connected again or skipped', () => {
+      expect(nameAfter('Riya Bakery', connected('@riya.two'))).toBe('Riya Bakery');
+      expect(nameAfter('Riya Bakery', null)).toBe('Riya Bakery');
+    });
+
+    it('follows the new account while it is still the one the wizard made', () => {
+      expect(nameAfter(null, connected('@riya.two'))).toBe("@riya.two's workspace");
+    });
+  });
+
+  it('keeps a made-up name within the 40 characters a workspace name may have', () => {
+    const { result } = renderHook(() => useOnboardingWizard());
+    const handle = `@${'a'.repeat(30)}`;
+    const name = result.current.defaultName(handle);
+    expect(name.length).toBeLessThanOrEqual(40);
+    expect(name).toMatch(/^@a{20,}'s workspace$/);
+    expect(result.current.defaultName('@riya')).toBe("@riya's workspace");
   });
 });
