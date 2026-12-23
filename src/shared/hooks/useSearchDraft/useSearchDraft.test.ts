@@ -71,6 +71,16 @@ describe('useSearchDraft', () => {
     expect(box.draft()).toBe('');
   });
 
+  it('forgets what it sent once the URL has the last of it, a repeated text included', () => {
+    const box = openBox();
+    box.type('b');
+    box.type('');
+    box.type('b');
+    box.url('b');
+    box.url('');
+    expect(box.draft()).toBe('');
+  });
+
   it('drops a search still settling when another one is adopted, and on unmount', () => {
     const box = openBox({ value: 'old', settleMs: 250 });
     box.type('old new');

@@ -32,7 +32,9 @@ export function useSearchDraft({ value, onSearch, settleMs }: SearchDraftOptions
 
   if (value !== seen) {
     setSeen(value);
-    const echo = sent.indexOf(value);
+    // The latest of a repeated text: the URL skips values, and an older entry left behind would
+    // later pass a change from elsewhere for this box's own.
+    const echo = sent.lastIndexOf(value);
     setSent(echo === -1 ? [] : sent.slice(echo + 1));
     if (echo === -1 && draft.trim() !== value) {
       setDraft(value);
