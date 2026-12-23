@@ -7,7 +7,7 @@ export type CreateAutomationBody = NonNullable<
 
 /**
  * `POST /app/automations` — the first automation, made from the goal's template. The
- * idempotency key is the wizard's own (workspace + goal), so a retried Go live after a
+ * idempotency key is the wizard's own (workspace + goal + account), so a retried Go live after a
  * failed go-live never makes a second automation.
  */
 export async function createOnboardingAutomation(

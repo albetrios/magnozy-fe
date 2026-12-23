@@ -72,4 +72,23 @@ describe('startBoundValuesFor', () => {
     });
     expect(startBoundValuesFor(link, 'ref_link').refCode).toBe('summer-sale');
   });
+
+  it('keeps a stored target only where the start can have it (#17)', () => {
+    const fromPost = testValues('comment', {
+      targetScope: 'from_post',
+      targetMediaId: '42',
+    });
+    expect(startBoundValuesFor(fromPost, 'comment').targetScope).toBe('from_post');
+    expect(startBoundValuesFor(fromPost, 'ad_comment')).toMatchObject(CLEARED_TARGET);
+    expect(startBoundValuesFor(fromPost, 'live_comment')).toMatchObject(CLEARED_TARGET);
+    const nextLive = testValues('live_comment', {
+      targetScope: 'next_live',
+      targetMediaId: '42',
+    });
+    expect(startBoundValuesFor(nextLive, 'live_comment')).toMatchObject({
+      targetScope: 'next_live',
+      targetMediaId: '42',
+    });
+    expect(startBoundValuesFor(nextLive, 'comment')).toMatchObject(CLEARED_TARGET);
+  });
 });

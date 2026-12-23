@@ -52,8 +52,9 @@ test.describe('Onboarding', () => {
     );
     await clickTestId(page, 'onboarding-continue');
 
-    // Step 4 — First automation: Skip for now lands on the workspace's Automations.
-    await expect(byTestId(page, 'onboarding-go-live')).toBeVisible();
+    // Step 4 — First automation: the sell reply promises a link, so it is asked for. Skip for now lands on the workspace's Automations.
+    await expect(byTestId(page, 'onboarding-add-link')).toBeVisible();
+    await expect(page.getByTestId('onboarding-go-live')).toHaveCount(0);
     await clickTestId(page, 'onboarding-skip-final');
     await expect(page).toHaveURL(/\/organization\/[^/?#]+\/automations(?:[?#]|$)/, {
       timeout: 20000,

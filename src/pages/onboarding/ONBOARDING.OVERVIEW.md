@@ -26,10 +26,19 @@ steps: **Connect Instagram → Your workspace → Goal → First automation**.
 3. **Goal** — four goals in a radio group (2 columns, 1 at ≤ 380px). The goal is UI only: magnozy-be
    has no matching values yet, so `PATCH /users/me` sends `goal: null` (D13).
 4. **First automation** — the goal's template. Go live creates the automation
-   (`POST /app/automations`, one idempotency key per workspace and goal) and goes live; Edit it
+   (`POST /app/automations`, one idempotency key per workspace, goal and
+   account) and goes live; Edit it
    first creates it and opens the builder; Skip for now creates nothing. Without an Instagram
    account, Go live opens the connect sheet and Edit opens a new draft. Any create or go-live
-   refusal is the "Couldn't create the automation" toast; a retry reuses the created draft.
+   refusal is the "Couldn't create the automation" toast; a retry for the same goal and account reuses the created draft (another goal makes its own).
+   A goal whose words promise a button (comments, also for a skipped goal, and sell) has no link yet
+   and never goes live from here (#16): "Add your link" takes the place of Go live and Edit it first
+   and does what Edit does; without an Instagram account it opens the connect sheet, as Go live does. The
+   words decide it (`templatePromisesButton`, on
+   `@/shared/app/starter-message.ts`), and the `live` exit checks them again. On a comment start
+   (comments) that draft is created with the builder's own starter hello on (`templateNeedsHello`,
+   the `seed.hello*` keys of `automationBuilder`): the first message after a comment carries no
+   link, so with the hello on the first Go live in the builder opens the link box.
 
 Every exit stamps onboarding complete (`POST /users/me/onboarding/complete`) before navigating,
 then hands a `landing` to `useOnboardingStore` (memory only): the automations list shows

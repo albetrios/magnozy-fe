@@ -45,14 +45,11 @@ export const BUILDER_LIMITS = {
 /** A link must be a full `https://` address (D36). */
 export const HTTPS_URL = /^https:\/\/\S+$/;
 
+/** An Instagram post or story ID as magnozy-be takes it (`INSTAGRAM_ID_PATTERN`): 1–64 digits. */
+export const INSTAGRAM_ID = /^\d{1,64}$/;
+
 /** The waits a message cycles through (Right away / 1m / 5m / 1h / 23h — magnozy-be caps at 23h). */
 export const MESSAGE_WAITS = [0, 1, 5, 60, 1380] as const;
-
-/**
- * Which posts a comment trigger watches: any post, the next post, a date range or one
- * specific post.
- */
-export const TARGET_SCOPES = ['any', 'next', 'between', 'specific'] as const;
 
 /**
  * How often the catch-all ("No other automation answered", `default_reply`) answers one person
@@ -65,8 +62,12 @@ const ALSO_START_FROM = ['story_reply', 'dm'] as const;
 
 /** One "Also start from" way in. */
 export type AlsoStartFrom = (typeof ALSO_START_FROM)[number];
-/** One of the `TARGET_SCOPES` values. */
-export type TargetScope = (typeof TARGET_SCOPES)[number];
+/**
+ * What a start listens to ({@link AUTOMATION_TARGET_SCOPES}). The builder offers any post, the next
+ * post, a date range or one specific post. The others — from one post on, every Live, the next Live
+ * — are only kept as saved: no choice shows as picked for them (#17).
+ */
+export type TargetScope = (typeof AUTOMATION_TARGET_SCOPES)[number];
 
 const linkButton = z.object({ title: z.string(), url: z.string() });
 /** A link button on a text message: its title and URL. */
@@ -110,7 +111,9 @@ export type TextMessage = Extract<BuilderMessage, { kind: 'text' }>;
 
 /**
  * The builder's form values (react-hook-form). One flat shape for every trigger; the sections
- * a trigger does not show keep their values and are written as they are.
+ * a trigger does not show keep their values, and `toWriteBody` leaves out what would act unseen
+ * (the hello and the comment options on a start without them, a target its
+ * scope does not use).
  */
 /** @public The schema its inferred type comes from; kept as the wire contract (eslint forbids a type-only const). */
 export const builderValuesSchema = z.object({
@@ -123,7 +126,7 @@ export const builderValuesSchema = z.object({
    * edits it: the write sends `once_a_day` for a catch-all without one (D10).
    */
   defaultReplyMode: z.enum(DEFAULT_REPLY_MODES).nullable(),
-  targetScope: z.enum(TARGET_SCOPES),
+  targetScope: z.enum(AUTOMATION_TARGET_SCOPES),
   targetMediaId: z.string(),
   targetStoryId: z.string(),
   targetStartsAt: z.string(),

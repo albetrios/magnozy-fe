@@ -1,16 +1,18 @@
 import type { StartSeed } from '../../shared/start-catalog.ts';
-import { hasHelloStep } from '../../shared/trigger-catalog.ts';
-import { alsoStartFor } from './components/TriggerSection/also-start.model.ts';
 import {
-  type AutomationDetail,
-  type AutomationDetailWire,
-  type AutomationWriteBody,
-  type BuilderMessage,
-  type BuilderValues,
-  type HelloButton,
-  type LinkButton,
-  TARGET_SCOPES,
-  type TargetScope,
+  hasHelloStep,
+  hasHideCommentSwitch,
+  hasPublicReplyStep,
+} from '../../shared/trigger-catalog.ts';
+import { alsoStartFor } from './components/TriggerSection/also-start.model.ts';
+import type {
+  AutomationDetail,
+  AutomationDetailWire,
+  AutomationWriteBody,
+  BuilderMessage,
+  BuilderValues,
+  HelloButton,
+  LinkButton,
 } from './edit.contracts.ts';
 
 type Loose = Record<string, unknown>;
@@ -157,9 +159,6 @@ function messagesOf(raw: unknown): BuilderMessage[] {
   });
 }
 
-const scopeOf = (scope: string): TargetScope =>
-  TARGET_SCOPES.find((value) => value === scope) ?? 'any';
-
 /** Pure: the builder's view of a saved automation. */
 export function detailFromWire(wire: AutomationDetailWire): AutomationDetail {
   const steps = wire.steps;
@@ -186,7 +185,7 @@ export function detailFromWire(wire: AutomationDetailWire): AutomationDetail {
       triggerType: wire.trigger_type,
       alsoStartFrom: wire.also_start_from ?? [],
       defaultReplyMode: wire.default_reply_mode ?? null,
-      targetScope: scopeOf(wire.target_scope),
+      targetScope: wire.target_scope,
       targetMediaId: wire.target_instagram_media_id ?? '',
       targetStoryId: wire.target_instagram_story_id ?? '',
       targetStartsAt: toLocalInput(wire.target_starts_at),
@@ -246,33 +245,93 @@ function defaultReplyModeOf(values: BuilderValues): BuilderValues['defaultReplyM
   return values.triggerType === 'default_reply' ? 'once_a_day' : null;
 }
 
+/** The switches only some starts show: the hello, the public reply and "Hide their comment". */
+type StartSwitches = Pick<BuilderValues, 'helloOn' | 'publicReplyOn' | 'hideComment'>;
+
 /**
- * Pure: whether the hello is on for a start that never shows it (bug 35) — stored by an older
- * save, and sent to people without anyone seeing it here. The next save turns it off.
+ * Pure: those switches as a save stores them — on only where the start shows them (bugs 35, 37). A
+ * hidden hello would be sent without anyone seeing it here; a hidden comment option makes
+ * magnozy-be refuse go-live. The form keeps the owner's choice, so changing back shows it again.
  */
-export function hasHiddenHello(
-  values: Pick<BuilderValues, 'helloOn' | 'triggerType'>,
+function shownSwitches(
+  values: Pick<BuilderValues, 'triggerType'> & StartSwitches,
+): StartSwitches {
+  const { triggerType } = values;
+  return {
+    helloOn: values.helloOn && hasHelloStep(triggerType),
+    publicReplyOn: values.publicReplyOn && hasPublicReplyStep(triggerType),
+    hideComment: values.hideComment && hasHideCommentSwitch(triggerType),
+  };
+}
+
+/**
+ * Pure: whether an option is on that the start never shows — stored by an older save. The next
+ * save turns it off, so go-live saves first.
+ */
+export function hasHiddenOption(
+  values: Pick<BuilderValues, 'triggerType'> & StartSwitches,
 ): boolean {
-  return values.helloOn && !hasHelloStep(values.triggerType);
+  const shown = shownSwitches(values);
+  return (
+    shown.helloOn !== values.helloOn ||
+    shown.publicReplyOn !== values.publicReplyOn ||
+    shown.hideComment !== values.hideComment
+  );
+}
+
+/**
+ * Pure: the target as its scope uses it (contract C1, bug 17) — a post only for "One post", a story
+ * only for one story of a story reply, dates only for a date range; a pick left from another
+ * scope stays in the form and is not sent. "Next post" (and a stored next Live) sends the post
+ * `stored` already holds for it, since changing it (to none included) answers `409
+ * next_post_already_linked`. A stored "from this post on" sends its post; magnozy-be sets its date.
+ */
+function targetOf(
+  values: BuilderValues,
+  stored: BuilderValues | null,
+): Pick<
+  AutomationWriteBody,
+  | 'target_instagram_media_id'
+  | 'target_instagram_story_id'
+  | 'target_starts_at'
+  | 'target_ends_at'
+> {
+  const scope = values.targetScope;
+  const isStory = values.triggerType === 'story_reply';
+  const isNext = scope === 'next' || scope === 'next_live';
+  const storedNextId = stored?.targetScope === scope ? stored.targetMediaId : '';
+  const usesPost = scope === 'from_post' || (scope === 'specific' && !isStory);
+  const pickedId = usesPost ? values.targetMediaId.trim() : '';
+  return {
+    target_instagram_media_id: (isNext ? storedNextId : pickedId) || null,
+    target_instagram_story_id:
+      (scope === 'specific' && isStory && values.targetStoryId.trim()) || null,
+    target_starts_at: scope === 'between' ? fromLocalInput(values.targetStartsAt) : null,
+    target_ends_at: scope === 'between' ? fromLocalInput(values.targetEndsAt) : null,
+  };
 }
 
 /**
  * Pure: the writable body of the values. `steps` are the saved ones: versions after the
  * first, the hello's wait and nudge, and any message kind the builder does not edit are
- * written back unchanged. The hello is on only for a start that shows its step; its words are
- * kept either way.
+ * written back unchanged. The hello, the public reply and "Hide their comment" are on
+ * only for a start that shows them; their words are kept either way. `stored` are the saved
+ * automation's values (`null` for a draft not saved yet), for the post a "next post" target
+ * already holds.
  */
 export function toWriteBody(
   values: BuilderValues,
   saved: Record<string, unknown>,
+  stored: BuilderValues | null = null,
 ): AutomationWriteBody {
   const hello = recordOf(saved.hello);
   const follow = recordOf(saved.follow);
+  const shown = shownSwitches(values);
   const steps: Loose = {
     ...saved,
     hello: {
       ...hello,
-      on: values.helloOn && hasHelloStep(values.triggerType),
+      on: shown.helloOn,
       versions: withFirstVersion(hello, {
         text: values.helloText,
         buttons: values.helloButtons.map((button) =>
@@ -301,18 +360,15 @@ export function toWriteBody(
     also_start_from: alsoStartFor(values.triggerType, values.alsoStartFrom),
     default_reply_mode: defaultReplyModeOf(values),
     target_scope: values.targetScope,
-    target_instagram_media_id: values.targetMediaId || null,
-    target_instagram_story_id: values.targetStoryId || null,
-    target_starts_at: fromLocalInput(values.targetStartsAt),
-    target_ends_at: fromLocalInput(values.targetEndsAt),
+    ...targetOf(values, stored),
     keywords: values.answersAnything ? [] : values.keywords,
     keyword_match: values.answersAnything ? 'any' : values.keywordMode,
     starter_questions: values.starterQuestions,
     ref_code: values.refCode.trim() || null,
-    is_hide_comment_after_direct_message_enabled: values.hideComment,
+    is_hide_comment_after_direct_message_enabled: shown.hideComment,
     active_starts_at: values.windowOn ? fromLocalInput(values.windowStart) : null,
     active_ends_at: values.windowOn ? fromLocalInput(values.windowEnd) : null,
-    is_public_reply_enabled: values.publicReplyOn,
+    is_public_reply_enabled: shown.publicReplyOn,
     public_reply_texts: values.publicReplies,
     is_public_reply_mention_enabled: values.mentionOn,
     is_reply_like_person_enabled: values.humanOn,

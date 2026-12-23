@@ -4,6 +4,7 @@ import { API_BASE_PATH } from '@/core/config/constants.ts';
 import { api, buildApiPath } from '@/core/http/api.ts';
 import { apiClient } from '@/core/http/fetch-client.ts';
 import { fetchAllPages } from '@/shared/api/fetch-all-pages.ts';
+import type { CheckedMessage } from '@/shared/app/starter-message.ts';
 import { apiErrorReasonOf } from '@/shared/errors/HttpError.ts';
 
 import {
@@ -109,17 +110,55 @@ export async function listHealthProblems({
     .filter((row) => row !== null);
 }
 
-const automationWordsWire = z.object({ keywords: z.array(z.string()) });
+/** The parts of an automation's detail {@link getAutomationContent} reads. */
+const automationContentWire = z.object({
+  keywords: z.array(z.string()),
+  // The API types `steps` as an empty record: read loosely, so a shape this check does not know
+  // never hides the words.
+  steps: z
+    .object({
+      hello: z.object({ on: z.boolean().optional() }).nullish(),
+      messages: z
+        .array(
+          z.object({
+            kind: z.string(),
+            text: z.string().nullish(),
+            buttons: z.array(z.unknown()).nullish(),
+          }),
+        )
+        .nullish(),
+    })
+    .catch({}),
+});
+
+/** What the list checks before it offers a go-live: the words, the hello and the messages. */
+export interface AutomationContent {
+  keywords: string[];
+  helloOn: boolean;
+  messages: CheckedMessage[];
+}
 
 /**
- * The words a draft listens for (`GET /app/automations/{id}`): the list rows carry none, and
- * magnozy-be accepts a keyword-less draft's go-live, so the list asks before it offers one.
+ * What an automation listens for and sends (`GET /app/automations/{id}`). magnozy-be accepts a
+ * go-live without words, or with a starter message whose button is missing, and a list row shows
+ * only the first text sent (the hello's when it is on), so the list asks before it offers one.
  */
-export async function getAutomationKeywords(automationId: string): Promise<string[]> {
+export async function getAutomationContent(
+  automationId: string,
+): Promise<AutomationContent> {
   const res = await api.get('/app/automations/{automation_id}', {
     params: { automation_id: automationId },
   });
-  return automationWordsWire.parse(res.data).keywords;
+  const { keywords, steps } = automationContentWire.parse(res.data);
+  return {
+    keywords,
+    helloOn: steps.hello?.on === true,
+    messages: (steps.messages ?? []).map(({ kind, text, buttons }) => ({
+      // Only a text message can hold a link button, as in the builder.
+      text: kind === 'text' ? (text ?? null) : null,
+      hasLink: (buttons ?? []).length > 0,
+    })),
+  };
 }
 
 /** `POST /app/automations/{id}/go-live` — also resumes a paused one. */

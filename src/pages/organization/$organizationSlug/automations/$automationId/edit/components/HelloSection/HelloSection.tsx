@@ -52,6 +52,13 @@ export function HelloSection({ onHover }: { onHover?: SectionHover }) {
     setRowKeys(rowKeys.filter((_, at) => at !== index));
     setButtons(buttons.filter((_, at) => at !== index));
   };
+  /** A draft made outside the builder (onboarding) has no hello yet: turning it on starts one. */
+  const turn = (next: boolean) => {
+    setOn(next);
+    if (!next || text.trim() || buttons.length > 0) return;
+    setValue('helloText', t(KEYS.seed.helloText), DIRTY);
+    setButtons([{ title: t(KEYS.seed.helloButton), action: 'next', url: '' }]);
+  };
   const add = () => {
     setRowKeys([...rowKeys, newRowKey()]);
     setButtons([...buttons, { title: '', action: 'link', url: '' }]);
@@ -60,7 +67,7 @@ export function HelloSection({ onHover }: { onHover?: SectionHover }) {
   const toggle = (
     <Switch
       checked={on}
-      onCheckedChange={setOn}
+      onCheckedChange={turn}
       aria-label={t(KEYS.hello.switchAria)}
       data-testid="builder-hello-switch"
     />

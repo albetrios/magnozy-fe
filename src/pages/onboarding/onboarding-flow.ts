@@ -1,4 +1,5 @@
 import type { Tone } from '@/shared/api/app/app-schema.ts';
+import { promisesButton } from '@/shared/app/starter-message.ts';
 import { handleOf, pickSummary } from '@/shared/channel-connect/connect-model.ts';
 import type { ConnectFlow } from '@/shared/channel-connect/useConnectFlow/index.ts';
 import { type AppIcon, Heart, Mail, Megaphone, Tag } from '@/shared/icons/index.ts';
@@ -80,14 +81,17 @@ export interface TemplateCopy {
   you: string;
   freebie: string;
   words: string[];
+  /** The builder's starter hello, given only when {@link templateNeedsHello}. */
+  hello?: { text: string; button: string };
 }
 
 /**
  * Pure: the first automation's create body for a goal. Only what go-live checks is
- * written: one plain text message (a comment start needs no hello then), the email ask
- * for the email goal, the trigger words. The template's link buttons are not written —
- * magnozy-be needs a real `https://` address for each, which the user has not given yet
- * ("Edit it first" is where they add one).
+ * written: one plain text message, the email ask for the email goal, the trigger words, and
+ * the hello when the copy brings one ({@link templateNeedsHello}). The template's link buttons are not written —
+ * magnozy-be needs a real `https://` address for each, which the user has not given yet.
+ * A goal whose words promise that button ({@link templatePromisesButton}) therefore never goes
+ * live from here: step 4 offers "Add your link", which opens this draft in the builder (#16).
  */
 export function templateBodyOf(
   goal: OnboardingGoal,
@@ -100,7 +104,7 @@ export function templateBodyOf(
   const steps =
     goal === 'email'
       ? { email: { on: true, wordings: [copy.you] }, messages: [text(copy.freebie)] }
-      : { messages: [text(copy.you)] };
+      : { ...helloStepOf(copy.hello), messages: [text(copy.you)] };
   return {
     name: copy.name,
     trigger_type: look.trigger,
@@ -113,9 +117,44 @@ export function templateBodyOf(
   } as CreateAutomationBody;
 }
 
-/** Pure: one idempotency key per workspace and goal — a retried Go live reuses the automation. */
-export function automationKeyOf(organizationId: string, goal: OnboardingGoal): string {
-  return `onboarding-automation:${organizationId}:${goal}`;
+/** Pure: `steps.hello` with one version whose button sends message 1, or nothing. */
+function helloStepOf(hello: TemplateCopy['hello']) {
+  if (!hello) return {};
+  const buttons = [{ title: hello.button, action: 'next' }];
+  return { hello: { on: true, versions: [{ text: hello.text, buttons }] } };
+}
+
+/**
+ * Pure: whether a goal's draft must say hello first (#16): Instagram lets the first message
+ * after a comment carry no link, so words that promise a button on a comment start need the
+ * hello on before "Add your link" can work. A message start needs none.
+ */
+export function templateNeedsHello(
+  goal: OnboardingGoal,
+  copy: Pick<TemplateCopy, 'you' | 'freebie'>,
+): boolean {
+  return GOAL_LOOKS[goal].trigger === 'comment' && templatePromisesButton(goal, copy);
+}
+
+/**
+ * Pure: whether the words {@link templateBodyOf} writes for a goal promise a button, which its
+ * body never has (#16) — read from the copy, not from a list of goals.
+ */
+export function templatePromisesButton(
+  goal: OnboardingGoal,
+  copy: Pick<TemplateCopy, 'you' | 'freebie'>,
+): boolean {
+  const written = goal === 'email' ? [copy.you, copy.freebie] : [copy.you];
+  return written.some(promisesButton);
+}
+
+/** Pure: one idempotency key per workspace, goal and account — a retried Go live reuses the automation. */
+export function automationKeyOf(
+  organizationId: string,
+  goal: OnboardingGoal,
+  channelAccountId: string,
+): string {
+  return `onboarding-automation:${organizationId}:${goal}:${channelAccountId}`;
 }
 
 /** Pure: what the connect result hands to the workspace step. */

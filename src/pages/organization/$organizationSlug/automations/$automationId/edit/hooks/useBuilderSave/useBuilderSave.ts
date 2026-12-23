@@ -94,8 +94,8 @@ export function holdsUnansweredSave({
   fresh: AutomationDetail;
 }): boolean {
   return (
-    JSON.stringify(toWriteBody(sent, fresh.steps)) ===
-    JSON.stringify(toWriteBody(fresh.values, fresh.steps))
+    JSON.stringify(toWriteBody(sent, fresh.steps, fresh.values)) ===
+    JSON.stringify(toWriteBody(fresh.values, fresh.steps, fresh.values))
   );
 }
 
@@ -247,7 +247,11 @@ export function useBuilderSave({
    */
   const write = async (values: BuilderValues, base: AutomationDetail | null) => {
     if (base) {
-      return updateAutomation(base.id, toWriteBody(values, base.steps), base.updatedAt);
+      return updateAutomation(
+        base.id,
+        toWriteBody(values, base.steps, base.values),
+        base.updatedAt,
+      );
     }
     const lost = lostCreateRef.current;
     if (lost === null) return create(toWriteBody(values, {}));
@@ -255,7 +259,7 @@ export function useBuilderSave({
     createdRef.current = created;
     return updateAutomation(
       created.id,
-      toWriteBody(values, created.steps),
+      toWriteBody(values, created.steps, created.values),
       created.updatedAt,
     );
   };

@@ -44,4 +44,29 @@ describe('PhonePreview', () => {
     fireEvent.click(await screen.findByTestId('builder-dryrun'));
     expect(play).toHaveBeenCalled();
   });
+
+  it('shows no public reply on a start that posts none, though it is on (#37)', async () => {
+    renderWithProviders(
+      <BuilderTestForm
+        values={testValues('live_comment', { publicReplyOn: true, publicReplies: ['a'] })}
+      >
+        <PhonePreview handle="studio" surface="src" onSurface={vi.fn()} dryRun={idle} />
+      </BuilderTestForm>,
+    );
+    expect(await screen.findByTestId('builder-preview-comment')).toBeInTheDocument();
+    expect(screen.queryByTestId('builder-preview-public-reply')).not.toBeInTheDocument();
+  });
+
+  it.each(['from_post', 'any_live', 'next_live'] as const)(
+    'does not say "Any post" for a stored %s target (#17)',
+    async (targetScope) => {
+      renderWithProviders(
+        <BuilderTestForm values={testValues('comment', { targetScope })}>
+          <PhonePreview handle="studio" surface="src" onSurface={vi.fn()} dryRun={idle} />
+        </BuilderTestForm>,
+      );
+      expect(await screen.findByTestId('builder-preview-comment')).toBeInTheDocument();
+      expect(screen.queryByText('Any post or reel')).not.toBeInTheDocument();
+    },
+  );
 });

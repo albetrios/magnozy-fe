@@ -139,4 +139,65 @@ describe('goLiveIssues', () => {
       expect(keysFor(textMessage('ક'.repeat(641), true))).toContain('messageButtons');
     });
   });
+
+  it('refuses a post ID that is not a number, only while one post is asked for (#20)', () => {
+    const link = 'https://www.instagram.com/p/C1abc/';
+    const where = (over: Partial<BuilderValues>) =>
+      goLiveIssues(values(over), NOW).filter((issue) => issue.step === 'where');
+    expect(where({ targetScope: 'specific', targetMediaId: link })).toEqual([
+      { key: 'postId', step: 'where' },
+    ]);
+    expect(where({ targetScope: 'specific', targetMediaId: '178 90' })[0]?.key).toBe(
+      'postId',
+    );
+    expect(where({ targetScope: 'specific', targetMediaId: ' 17890001 ' })).toEqual([]);
+    expect(where({ targetScope: 'specific', targetMediaId: '  ' })[0]?.key).toBe('post');
+    expect(where({ targetScope: 'any', targetMediaId: link })).toEqual([]);
+  });
+
+  it('refuses a story ID that is not a number, only while one story is asked for (#20)', () => {
+    const story = (over: Partial<BuilderValues>) =>
+      goLiveIssues(values({ triggerType: 'story_reply', ...over }), NOW).filter(
+        (issue) => issue.step === 'story',
+      );
+    expect(story({ targetScope: 'specific', targetStoryId: 'abc' })).toEqual([
+      { key: 'storyId', step: 'story' },
+    ]);
+    expect(story({ targetScope: 'specific', targetStoryId: '17890002' })).toEqual([]);
+    expect(story({ targetScope: 'any', targetStoryId: 'abc' })).toEqual([]);
+  });
+
+  describe('the starter message needs its link button (#16)', () => {
+    const starter = (
+      over: Partial<BuilderValues> = {},
+      links: { title: string; url: string }[] = [],
+      text = "Here's the link you asked for 🎁 Tap the button below to open it.",
+    ) =>
+      goLiveIssues(
+        values({
+          messages: [{ kind: 'text', id: 'm', text, links, waitMinutes: 0 }],
+          ...over,
+        }),
+        NOW,
+      );
+
+    it('refuses it without one, and passes it with one', () => {
+      expect(starter()).toEqual([
+        { key: 'starterLink', params: { n: 1 }, step: 'messages' },
+      ]);
+      expect(starter({}, [{ title: 'Get it', url: 'https://a.com' }])).toEqual([]);
+    });
+
+    it('still refuses it with only the first half rewritten, not the owner’s own words', () => {
+      const half = starter({}, [], 'Your guide! Tap the button below to open it.');
+      expect(half[0]?.key).toBe('starterLink');
+      expect(starter({}, [], 'Here is your guide: https://a.com')).toEqual([]);
+    });
+
+    it('offers the way out where a comment reply can hold no link', () => {
+      expect(starter({ helloOn: false })).toEqual([
+        { key: 'starterWords', params: { n: 1 }, step: 'messages' },
+      ]);
+    });
+  });
 });

@@ -40,4 +40,33 @@ describe('HelloSection', () => {
     fireEvent.click(last);
     expect(screen.queryByTestId('builder-hello-button-1')).not.toBeInTheDocument();
   });
+
+  it('starts an empty hello with the starter words and button, and keeps written ones', async () => {
+    const { unmount } = renderWithProviders(
+      <BuilderTestForm
+        values={testValues('comment', {
+          helloOn: false,
+          helloText: '',
+          helloButtons: [],
+        })}
+      >
+        <HelloSection />
+      </BuilderTestForm>,
+    );
+    fireEvent.click(await screen.findByTestId('builder-hello-switch'));
+    expect(screen.getByTestId('builder-hello-text')).not.toHaveValue('');
+    expect(screen.getByTestId('builder-hello-button-0')).not.toHaveValue('');
+    expect(screen.getByTestId('builder-hello-action-0-next')).toHaveAttribute(
+      'aria-pressed',
+      'true',
+    );
+    unmount();
+    renderWithProviders(
+      <BuilderTestForm values={testValues('comment', { helloOn: false })}>
+        <HelloSection />
+      </BuilderTestForm>,
+    );
+    fireEvent.click(await screen.findByTestId('builder-hello-switch'));
+    expect(screen.getByTestId('builder-hello-text')).toHaveValue('Hi');
+  });
 });

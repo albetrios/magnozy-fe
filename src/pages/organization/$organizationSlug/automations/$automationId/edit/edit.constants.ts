@@ -54,6 +54,7 @@ export const BUILDER_KEYS = {
     'viewer',
     'duplicateWord',
     'keywordLimit',
+    'keywordLong',
     'questionLimit',
     'startChanged',
     'nameAlready',
@@ -119,6 +120,8 @@ export const BUILDER_KEYS = {
   keywords: group('keywords', [
     'title',
     'help',
+    'helpContains',
+    'helpExact',
     'placeholder',
     'remove',
     'anything',
