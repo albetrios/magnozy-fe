@@ -13554,6 +13554,7 @@ export interface operations {
                             last_message?: {
                                 /** Format: date-time */
                                 at?: string;
+                                is_unsent?: boolean;
                                 kind?: string | null;
                                 preview?: string | null;
                                 /** @enum {string} */
@@ -13631,6 +13632,7 @@ export interface operations {
                             last_message?: {
                                 /** Format: date-time */
                                 at?: string;
+                                is_unsent?: boolean;
                                 kind?: string | null;
                                 preview?: string | null;
                                 /** @enum {string} */
@@ -13718,6 +13720,7 @@ export interface operations {
                             last_message?: {
                                 /** Format: date-time */
                                 at?: string;
+                                is_unsent?: boolean;
                                 kind?: string | null;
                                 preview?: string | null;
                                 /** @enum {string} */
@@ -14224,6 +14227,7 @@ export interface operations {
                             last_message?: {
                                 /** Format: date-time */
                                 at?: string;
+                                is_unsent?: boolean;
                                 kind?: string | null;
                                 preview?: string | null;
                                 /** @enum {string} */
@@ -14307,6 +14311,7 @@ export interface operations {
                             last_message?: {
                                 /** Format: date-time */
                                 at?: string;
+                                is_unsent?: boolean;
                                 kind?: string | null;
                                 preview?: string | null;
                                 /** @enum {string} */
@@ -14390,6 +14395,7 @@ export interface operations {
                             last_message?: {
                                 /** Format: date-time */
                                 at?: string;
+                                is_unsent?: boolean;
                                 kind?: string | null;
                                 preview?: string | null;
                                 /** @enum {string} */
@@ -14518,6 +14524,7 @@ export interface operations {
                             last_message?: {
                                 /** Format: date-time */
                                 at?: string;
+                                is_unsent?: boolean;
                                 kind?: string | null;
                                 preview?: string | null;
                                 /** @enum {string} */
@@ -14594,6 +14601,7 @@ export interface operations {
                             last_message?: {
                                 /** Format: date-time */
                                 at?: string;
+                                is_unsent?: boolean;
                                 kind?: string | null;
                                 preview?: string | null;
                                 /** @enum {string} */

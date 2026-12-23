@@ -111,4 +111,37 @@ describe('conversation format', () => {
       expect(previewText(reacted(null, 'contact'), words)).toBe('preview.reactedPlain');
     });
   });
+
+  describe('a newest message taken back (fix-inbox-truth-and-handover #2)', () => {
+    const line = (last: Partial<Conversation['last_message']>) =>
+      previewText(
+        conversation({
+          last_message: {
+            sender_type: 'contact',
+            kind: 'text',
+            preview: null,
+            is_unsent: true,
+            at: '2026-12-23T10:00:00Z',
+            ...last,
+          },
+        }),
+        t,
+      );
+
+    it.each(['text', 'image', null])(
+      'says "Message removed", never "Sent an attachment" or her words (kind %s)',
+      (kind) => {
+        expect(line({ kind })).toBe('message.removed');
+        expect(line({ kind, preview: 'My card PIN is 4321' })).toBe('message.removed');
+      },
+    );
+
+    it('keeps the prefix of a message the account took back', () => {
+      expect(line({ sender_type: 'instagram_app' })).toBe('preview.you:message.removed');
+    });
+
+    it('reads a line without the flag (an older server) as not taken back', () => {
+      expect(line({ is_unsent: undefined, preview: 'hi' })).toBe('hi');
+    });
+  });
 });
