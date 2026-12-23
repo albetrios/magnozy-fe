@@ -19,8 +19,7 @@ checkboxes and no phone Select toggle — nothing to select for (one rule for bo
 
 Another Instagram account starts unfiltered: switching the account clears the
 filter rules, the URL's `q`, `tag` and `page`, the table's selection and the phone
-picks (`usePhoneSelection`), restarts the "last N days" clock and closes the filter
-popover, an unsaved segment, the bulk tag and delete dialogs, Manage tags and
+picks (`usePhoneSelection`) and closes the filter popover, an unsaved segment, the bulk tag and delete dialogs, Manage tags and
 New property (`useAudienceAccountSwitch`; lane 9, #54). The Segments menu and
 Manage tags are keyed by the account, so a segment rename or delete, or a tag
 delete confirm, asked on the last account never acts after the switch. The page reads its search from that hook:
@@ -43,10 +42,12 @@ say is left out). The Segments menu counts
 All, Custom filter and each segment with the contacts list's own count for those
 rules, without the search or the URL tag — so with no search or URL tag active,
 a segment's number is the list it opens (#50). The saved segments are counted
-only while the menu is open, back from the minute it opened, and picking one
-applies that same time to its "last N days" rules, so the list it opens is the
-one counted however long the page has been open; reopened in a new minute, a
-segment keeps its last number until the new count answers. A queued job — a bulk tag, a tag rename, merge or
+only while the menu is open, and again when it opens over a minute later, each
+keeping its last number until the new count answers. Picking one reads its list
+and its count again together (`useReadRulesAgain`), so the list it opens is the
+one counted however long the page has been open. A window ("today", "last N
+days") is the team's calendar days, counted by magnozy-be in the workspace's time
+zone — the browser's clock is never read (Round 4 bug 8). A queued job — a bulk tag, a tag rename, merge or
 delete, and a bulk contact delete once its 10-second grace ends — is read again
 at 1.5, 3, 6 and 12 seconds: the tags and the list's first page, the pages after
 it only if that page moved (`pollFirstPages`; 2 requests a round while the first

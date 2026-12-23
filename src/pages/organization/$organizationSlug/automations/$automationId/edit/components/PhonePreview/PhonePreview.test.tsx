@@ -28,6 +28,26 @@ describe('PhonePreview', () => {
     expect(screen.getByTestId('builder-preview-public-reply')).toBeInTheDocument();
   });
 
+  it.each([
+    [false, 'studio Thanks Sunny, check your DMs'],
+    [true, 'studio @sunny.reads Thanks Sunny, check your DMs'],
+  ])('shows the public reply as sent, @mention %s (bug 11)', async (mentionOn, shown) => {
+    renderWithProviders(
+      <BuilderTestForm
+        values={testValues('comment', {
+          publicReplyOn: true,
+          publicReplies: ['Thanks {name}, check your DMs'],
+          mentionOn,
+        })}
+      >
+        <PhonePreview handle="studio" surface="src" onSurface={vi.fn()} dryRun={idle} />
+      </BuilderTestForm>,
+    );
+    expect(await screen.findByTestId('builder-preview-public-reply')).toHaveTextContent(
+      shown,
+    );
+  });
+
   it('offers no source tab on DM triggers and plays on demand', async () => {
     const play = vi.fn();
     renderWithProviders(
