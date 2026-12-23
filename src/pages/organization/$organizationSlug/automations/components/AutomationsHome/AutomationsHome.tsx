@@ -10,6 +10,7 @@ import { LoadMoreRow } from '@/shared/components/LoadMoreRow/index.ts';
 import { settingsHash } from '@/shared/components/SettingsModal/settings-hash-grammar.ts';
 import { useAppQuery } from '@/shared/hooks/useAppQuery/index.ts';
 import { useCan } from '@/shared/hooks/useCan/index.ts';
+import { useMeContext } from '@/shared/hooks/useMeContext/index.ts';
 import { useMediaQuery } from '@/shared/hooks/useMediaQuery/index.ts';
 import { useMembers } from '@/shared/hooks/useMembers/index.ts';
 import { notify } from '@/shared/notify/index.ts';
@@ -261,9 +262,11 @@ export function AutomationsHome({ account, base, access }: AutomationsHomeProps)
 }
 
 /**
- * The getting-started card, right after onboarding until hidden (automations.md › Getting
- * started card) — hidden per account, and back from the You menu (#31, #33). Its steps read magnozy-be's onboarding checklist; a personal organization has
- * none, so the card stays hidden there.
+ * The getting-started card, from onboarding on until hidden (automations.md › Getting
+ * started card) — hidden per account, and back from the You menu (#31, #33). Whether onboarding
+ * is finished is magnozy-be's answer: a sign-out wipes the wizard's own store. Its steps read
+ * magnozy-be's onboarding checklist; a personal organization has none, so the card stays hidden
+ * there.
  */
 function GettingStartedSlot({
   accountId,
@@ -274,7 +277,7 @@ function GettingStartedSlot({
   live: boolean;
   onStep: (step: GettingStartedStep) => void;
 }) {
-  const onboarded = useOnboardingStore((state) => state.completed);
+  const onboarded = useMeContext().data?.user.onboardingCompleted === true;
   const hidden = useGettingStartedHidden(accountId);
   const setHidden = useGettingStartedStore((state) => state.setHidden);
   // Hidden until the checklist answers (a personal organization would flash it); a failed

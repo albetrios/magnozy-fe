@@ -1,9 +1,11 @@
 import { useNavigate } from '@tanstack/react-router';
 import { useTranslation } from 'react-i18next';
 
+import { atHandle } from '@/shared/api/channel-accounts-contracts.ts';
 import { Button } from '@/shared/components/ui/button.tsx';
 import { useAppQuery } from '@/shared/hooks/useAppQuery/index.ts';
 import { useCan } from '@/shared/hooks/useCan/index.ts';
+import { useChannelAccount } from '@/shared/hooks/useChannelAccounts/index.ts';
 import { Info } from '@/shared/icons/index.ts';
 import { useOrganizationStore } from '@/shared/store/useOrganizationStore/index.ts';
 
@@ -17,6 +19,7 @@ import { automationKeys, listHealthProblems } from '../../../../shared/automatio
 import {
   type AutomationRow,
   type HealthProblem,
+  type ProblemKind,
   withTextRefusals,
 } from '../../../../shared/automation-contracts.ts';
 import { automationHrefs } from '../../../../shared/automation-hrefs.ts';
@@ -27,17 +30,53 @@ import {
   BUILDER_TEST_IDS as IDS,
 } from '../../edit.constants.ts';
 
-/** Props for the builder's problems card: the automation, its account and the post jump. */
+/** Props for the builder's problems card: the automation, fix access and the jumps to its steps. */
 export interface ProblemsCardProps {
   /** The saved automation; problems show for a live one only. */
-  automation: Pick<AutomationRow, 'id' | 'name' | 'status' | 'stoppedReason'> | null;
-  channelAccountId: string | null;
-  handle: string | null;
+  automation:
+    | (Pick<AutomationRow, 'id' | 'name' | 'status' | 'health' | 'stoppedReason'> & {
+        /** Its own account, which need not be the device's current pick. */
+        channelAccountId: string;
+      })
+    | null;
   canFix: boolean;
   /** "Choose another post" jumps to Someone comments on (the builder is already open). */
   onChoosePost: () => void;
   /** "Edit message" jumps to its messages. */
   onEditMessage: () => void;
+}
+
+/**
+ * The account's and its Meta business's problems that stop an automation (magnozy-be
+ * `AUTOMATION_STOPPING_KINDS`). The others (login ending, insights, another app's chats) leave it
+ * answering and stay in the list's strip.
+ */
+const ACCOUNT_STOPPING_KINDS: readonly ProblemKind[] = [
+  'token_expired',
+  'account_disconnected',
+  'permission_missing',
+  'webhooks_silent',
+];
+
+/**
+ * Pure: the problems the card shows — the account's that stop it, then its own; never another
+ * automation's. The account's only while its health reads `stopped` (the header's pill): a missing
+ * comments permission, for one, does not stop an automation that starts from a message.
+ */
+function problemsOf(
+  automation: NonNullable<ProblemsCardProps['automation']>,
+  problems: readonly HealthProblem[],
+): HealthProblem[] {
+  const account = problems.filter(
+    (problem) =>
+      problem.automation === null &&
+      automation.health === 'stopped' &&
+      ACCOUNT_STOPPING_KINDS.includes(problem.kind),
+  );
+  const own = withTextRefusals(problems, [automation]).filter(
+    (problem) => problem.automation?.id === automation.id,
+  );
+  return [...account, ...own];
 }
 
 /** Pure: whether a problem's fix button does something from inside its own builder. */
@@ -57,13 +96,12 @@ function saysWhy(problem: HealthProblem): boolean {
 
 /**
  * The editor's "Problems" card (automation-builder.md › Regions): only when this automation
- * has open problems — the same data as the list's banner, each with its fix. A delivery problem says
- * why, with the next step per reason: the strip's "Open it to see why" leads here (#29).
+ * has open problems, or its account has one that stops it — the same data as the list's banner, each
+ * with its fix. A delivery problem says why, with the next step per reason: the strip's "Open it to
+ * see why" leads here (#29).
  */
 export function ProblemsCard({
   automation,
-  channelAccountId,
-  handle,
   canFix,
   onChoosePost,
   onEditMessage,
@@ -73,11 +111,13 @@ export function ProblemsCard({
   const navigate = useNavigate();
   const canReconnect = useCan({ permission: 'channel-account:manage' });
   const slug = useOrganizationStore((state) => state.organizationSlug);
+  const account = useChannelAccount(automation?.channelAccountId ?? null);
+  const accountId = account?.id ?? '';
+  const connectionId = account?.connectionId ?? null;
   const query = useAppQuery({
-    queryKey: automationKeys.problems(channelAccountId ?? '', null),
-    queryFn: () =>
-      listHealthProblems({ accountId: channelAccountId ?? '', connectionId: null }),
-    enabled: channelAccountId !== null && automation?.status === 'live',
+    queryKey: automationKeys.problems(accountId, connectionId),
+    queryFn: () => listHealthProblems({ accountId, connectionId }),
+    enabled: account !== null && automation?.status === 'live',
     notifyOnError: false,
   });
   const { busyId, fix } = useProblemFix({
@@ -87,9 +127,7 @@ export function ProblemsCard({
     onRetried: () => void query.refetch(),
   });
   if (automation?.status !== 'live') return null;
-  const problems = withTextRefusals(query.data ?? [], [automation]).filter(
-    (problem) => problem.automation?.id === automation.id,
-  );
+  const problems = problemsOf(automation, query.data ?? []);
   if (problems.length === 0) return null;
 
   return (
@@ -126,7 +164,9 @@ export function ProblemsCard({
                   {tList(LIST_KEYS.problems.text(problem.kind))}
                 </p>
                 <p className="text-muted-foreground text-[0.8125rem]">
-                  {tList(LIST_KEYS.problems.detail(problem.kind), { handle })}
+                  {tList(LIST_KEYS.problems.detail(problem.kind), {
+                    handle: atHandle(account),
+                  })}
                 </p>
               </div>
               {fixableHere(problem) ? (
