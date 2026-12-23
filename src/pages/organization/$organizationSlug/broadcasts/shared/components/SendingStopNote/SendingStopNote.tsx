@@ -52,8 +52,7 @@ export function SendingStopNote({
   );
 
   return (
-    <div
-      role="status"
+    <output
       data-testid={BROADCASTS_TEST_IDS.hold}
       className={cn(
         'text-caption flex flex-wrap items-center gap-x-3 gap-y-2 rounded-xl px-3 py-2',
@@ -62,13 +61,13 @@ export function SendingStopNote({
       )}
     >
       {/* Under 15rem beside the button (a phone), the button takes a line of its own. */}
-      <p className="flex min-w-0 flex-1 basis-60 items-center gap-2">
+      <span className="flex min-w-0 flex-1 basis-60 items-center gap-2">
         <TriangleAlert aria-hidden className="size-4 flex-none" />
         <span className="min-w-0 wrap-anywhere">
           {line}
           {reconnects && canWrite && !canManage ? ` ${t(KEYS.askAdmin)}` : null}
         </span>
-      </p>
+      </span>
       {reconnects && canManage ? (
         <Button
           type="button"
@@ -85,6 +84,6 @@ export function SendingStopNote({
           {t(KEYS.action)}
         </Button>
       ) : null}
-    </div>
+    </output>
   );
 }
