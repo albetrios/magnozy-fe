@@ -159,6 +159,9 @@ describe('RuleEditor', () => {
       expect(onChange).toHaveBeenLastCalledWith(
         expect.objectContaining({ days: longest }),
       );
+      // Leaving the field shows the days that are asked, not what was typed.
+      fireEvent.blur(input);
+      expect(input).toHaveValue(14);
     },
   );
 });

@@ -178,6 +178,50 @@ describe('AudienceLayout', () => {
     expect(readsOfSegment()).toBe(before);
   });
 
+  it('drops one rule by its ×, every rule by Clear all, and all of them from an empty list', async () => {
+    vi.mocked(listContacts).mockImplementation(async (_account, query) => ({
+      rows: query.has_phone ? [] : [contactFixture()],
+      next: null,
+      hasMore: false,
+      estimatedTotal: query.has_phone ? 0 : 1,
+    }));
+    try {
+      renderWithProviders(<AudienceLayout />);
+      await screen.findByText('@sunny');
+      const add = async (kind: string) => {
+        if (!screen.queryByTestId(`audience-rule-${kind}`)) {
+          fireEvent.click(screen.getByTestId('audience-filter'));
+        }
+        fireEvent.click(await screen.findByTestId(`audience-rule-${kind}`));
+        await screen.findByTestId(`audience-rule-${kind}-chip`);
+        await userEvent.keyboard('{Escape}');
+      };
+      const chip = (kind: string) => screen.queryByTestId(`audience-rule-${kind}-chip`);
+
+      await add('email');
+      await add('followsYou');
+      fireEvent.click(
+        screen.getByRole('button', { name: /remove.*has an email/i, hidden: true }),
+      );
+      expect(chip('email')).not.toBeInTheDocument();
+      expect(chip('followsYou')).toBeInTheDocument();
+      fireEvent.click(screen.getByTestId('audience-rules-clear'));
+      expect(chip('followsYou')).not.toBeInTheDocument();
+
+      await add('phone');
+      fireEvent.click(await screen.findByTestId('audience-empty-clear'));
+      expect(chip('phone')).not.toBeInTheDocument();
+      expect(await screen.findByText('@sunny')).toBeInTheDocument();
+    } finally {
+      vi.mocked(listContacts).mockImplementation(async () => ({
+        rows: [contactFixture()],
+        next: null,
+        hasMore: false,
+        estimatedTotal: 1,
+      }));
+    }
+  });
+
   it('starts another account with no filters, search, tag, page or picks (#54)', async () => {
     const account = { status: 'connected', pictureUrl: null };
     listChannelAccounts.mockResolvedValue([
