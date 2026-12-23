@@ -370,6 +370,16 @@ function contextNeeds(segments: readonly SegmentWire[]) {
   };
 }
 
+/** Every saved segment of the account, as sent (`GET /app/segments`, every page). */
+function listSegmentWires(accountId: string): Promise<SegmentWire[]> {
+  const params = new URLSearchParams({ channel_account_id: accountId });
+  return fetchAllPages(
+    `${APP_API}/segments?${params.toString()}`,
+    segmentSchema,
+    'segments',
+  );
+}
+
 /**
  * The account's segments the filter can open (`GET /app/segments`, every
  * page), as rules. A segment whose conditions the filter has no rules for (one
@@ -378,12 +388,7 @@ function contextNeeds(segments: readonly SegmentWire[]) {
 export async function listAudienceSegments(
   accountId: string,
 ): Promise<AudienceSegment[]> {
-  const params = new URLSearchParams({ channel_account_id: accountId });
-  const wire = await fetchAllPages(
-    `${APP_API}/segments?${params.toString()}`,
-    segmentSchema,
-    'segments',
-  );
+  const wire = await listSegmentWires(accountId);
   const needs = contextNeeds(wire);
   const [automations, properties] = await Promise.all([
     needs.automations ? listAutomationNames(accountId) : [],
@@ -393,6 +398,47 @@ export async function listAudienceSegments(
     const rules = rulesOf(segment, { automations, properties });
     return rules ? [{ id: segment.id, name: segment.name, rules }] : [];
   });
+}
+
+/** One saved segment and the tag names its rules hold. */
+export interface SegmentTags {
+  name: string;
+  tags: string[];
+}
+
+/** Every tag name a condition tree holds, at any level. */
+function tagsIn(items: readonly Record<string, unknown>[]): string[] {
+  return items.flatMap((item) => {
+    if (Array.isArray(item.items)) return tagsIn(item.items.filter(isRecord));
+    return item.field === 'tags' && Array.isArray(item.values)
+      ? item.values.filter((value) => typeof value === 'string')
+      : [];
+  });
+}
+
+/**
+ * The account's saved segments that name a tag — every one, those made in the
+ * broadcast editor too — so Manage tags can say which a tag change reaches.
+ */
+export async function listSegmentTags(accountId: string): Promise<SegmentTags[]> {
+  const wire = await listSegmentWires(accountId);
+  return wire
+    .map((segment) => ({ name: segment.name, tags: tagsIn(segment.conditions.items) }))
+    .filter((segment) => segment.tags.length > 0);
+}
+
+/** A tag name as magnozy-be compares it with a segment's: one Unicode form, trimmed. */
+const comparedTag = (name: string): string => name.normalize('NFC').trim();
+
+/** Pure: the names of the segments whose rules name `tag`. */
+export function segmentsNamingTag(
+  segments: readonly SegmentTags[],
+  tag: string,
+): string[] {
+  const compared = comparedTag(tag);
+  return segments
+    .filter((segment) => segment.tags.some((name) => comparedTag(name) === compared))
+    .map((segment) => segment.name);
 }
 
 /**

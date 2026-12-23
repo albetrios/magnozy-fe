@@ -203,6 +203,8 @@ export const AUDIENCE_KEYS = {
     tagTitle: 'confirm.tagTitle',
     tagBody: 'confirm.tagBody',
     deleteTag: 'confirm.deleteTag',
+    mergeTitle: 'confirm.mergeTitle',
+    mergeTag: 'confirm.mergeTag',
   },
   tags: {
     title: 'tags.title',
@@ -232,6 +234,8 @@ export const AUDIENCE_KEYS = {
     close: 'tags.close',
     notYet: 'tags.notYet',
     thisAccount: 'tags.thisAccount',
+    usedBy: 'tags.usedBy',
+    usedByCount: 'tags.usedByCount',
   },
   property: {
     title: 'property.title',
@@ -427,6 +431,7 @@ export const AUDIENCE_TEST_IDS = {
   tagsLoading: 'audience-tags-loading',
   tagRenameInput: 'audience-tag-rename-input',
   tagRenameSave: 'audience-tag-rename-save',
+  tagRenameUsedBy: 'audience-tag-rename-used-by',
   propertyDialog: 'audience-property-dialog',
   propertyName: 'audience-property-name',
   propertyType: 'audience-property-type',

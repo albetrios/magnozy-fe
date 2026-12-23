@@ -49,12 +49,15 @@ export interface TagRowActions {
 export function TagRow({
   tag,
   others,
+  usedBy = null,
   canWrite,
   actions,
 }: {
   tag: ContactTag;
   /** The tags it can merge into. */
   others: readonly ContactTag[];
+  /** The saved segments that use it, in words; `null` when none does. */
+  usedBy?: string | null;
   canWrite: boolean;
   actions: TagRowActions;
 }) {
@@ -62,6 +65,7 @@ export function TagRow({
   const [renaming, setRenaming] = useState(false);
   const [draft, setDraft] = useState(tag.tag);
   const colourGroup = useId();
+  const usedById = useId();
   const editable = canWrite;
   const color = effectiveTagColor(tag);
   // A colour picked outside the five swatches still shows, ringed, first.
@@ -85,6 +89,7 @@ export function TagRow({
             value={draft}
             maxLength={TAG_MAX_CHARACTERS}
             aria-label={t(KEYS.renameLabel)}
+            aria-describedby={usedBy ? usedById : undefined}
             data-testid={AUDIENCE_TEST_IDS.tagRenameInput}
             onChange={(event) => setDraft(event.target.value)}
             onKeyDown={(event) => {
@@ -137,6 +142,15 @@ export function TagRow({
           ))}
         </div>
       </div>
+      {renaming && usedBy ? (
+        <p
+          id={usedById}
+          data-testid={AUDIENCE_TEST_IDS.tagRenameUsedBy}
+          className="text-warning-foreground text-caption"
+        >
+          {usedBy}
+        </p>
+      ) : null}
       {editable ? (
         <div className="grid grid-cols-3 gap-2 md:flex md:justify-end">
           {renaming ? (

@@ -21,6 +21,7 @@ import {
   instagramMediaSchema,
   type PropertyType,
   type TagColor,
+  tagWarningsSchema,
 } from './audience-contracts.ts';
 
 const APP_API = `${API_BASE_PATH}/app`;
@@ -163,23 +164,35 @@ export async function listContactTags(channelAccountId: string): Promise<Contact
   return contactTagSchema.array().parse(res.data);
 }
 
-/** Rename or recolour a tag. */
+/** The names of the saved segments a tag change's answer warns about, each once. */
+function warnedSegmentNames(meta: unknown): string[] {
+  const { warnings } = tagWarningsSchema.parse(meta);
+  const names = warnings.flatMap((warning) => warning.segments.map(({ name }) => name));
+  return [...new Set(names)];
+}
+
+/** Rename or recolour a tag; answers the saved segments that still name the old tag. */
 export async function updateContactTag(
   tagId: string,
   patch: { name?: string; color?: TagColor },
-): Promise<void> {
-  await apiClient.patch(`${APP_API}/contact-tags/${encodeURIComponent(tagId)}`, patch);
+): Promise<string[]> {
+  const res = await apiClient.patch<unknown>(
+    `${APP_API}/contact-tags/${encodeURIComponent(tagId)}`,
+    patch,
+  );
+  return warnedSegmentNames(res.meta);
 }
 
-/** Merge tags into one. */
+/** Merge tags into one; answers the saved segments that still name a merged tag. */
 export async function mergeContactTags(
   sourceIds: string[],
   targetId: string,
-): Promise<void> {
-  await apiClient.post(`${APP_API}/contact-tags/merge`, {
+): Promise<string[]> {
+  const res = await apiClient.post<unknown>(`${APP_API}/contact-tags/merge`, {
     source_tag_ids: sourceIds,
     target_tag_id: targetId,
   });
+  return warnedSegmentNames(res.meta);
 }
 
 /** Delete a tag (it comes off every contact). */

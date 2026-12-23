@@ -77,7 +77,7 @@ rounds go to the account the job runs on, even after a switch of either.
 | `components/AudienceTable/`              | Columns and the shared DataTable with its bulk bar.             |
 | `components/PhoneSelect/`                | Phone Select mode: its toggle, the picks, the action bar.       |
 | `components/BulkTagDialog/`              | Add or remove one tag on the selection.                         |
-| `components/ManageTagsDialog/`           | Colour, rename, merge, delete; add a tag (fixture).             |
+| `components/ManageTagsDialog/`           | Colour, rename, merge, delete; names the segments a tag is in.  |
 | `components/CreatePropertyDialog/`       | Name, type, options of a custom property.                       |
 | `shared/components/ChoiceChips/`         | One-of-many chips (a radio group).                              |
 | `shared/audience-contracts.ts`           | Zod wire shapes and forms.                                      |

@@ -330,6 +330,24 @@ export function useExportContacts(accountId: string | null) {
   });
 }
 
+/** How long a done message that names saved segments stays: long enough to read them. */
+const USED_BY_TOAST_MS = 9_000;
+
+/** A tag change's done message, naming the saved segments that still use the old tag. */
+function notifyTagChanged(message: string, segmentNames: readonly string[]) {
+  if (segmentNames.length === 0) {
+    notify.success(message);
+    return;
+  }
+  notify.success(message, {
+    description: t(AUDIENCE_KEYS.tags.usedBy, {
+      count: segmentNames.length,
+      names: segmentNames.join(', '),
+    }),
+    duration: USED_BY_TOAST_MS,
+  });
+}
+
 /** Rename or recolour one tag (a rename is a queued job, read again after it). */
 export function useUpdateTag() {
   const reads = useQueuedJobReads();
@@ -339,12 +357,16 @@ export function useUpdateTag() {
         ...(vars.name ? { name: vars.name } : {}),
         ...(vars.color ? { color: vars.color } : {}),
       }),
-    successMessage: (_data, vars) =>
-      vars.name
-        ? t(AUDIENCE_KEYS.toast.renamed, { from: vars.tag.tag, to: vars.name })
-        : t(AUDIENCE_KEYS.toast.recoloured, { tag: vars.tag.tag }),
     // A new name is a queued job on the contacts; a colour alone is not.
-    onSuccess: (_data, vars) => {
+    onSuccess: (segmentNames, vars) => {
+      if (vars.name) {
+        notifyTagChanged(
+          t(AUDIENCE_KEYS.toast.renamed, { from: vars.tag.tag, to: vars.name }),
+          segmentNames,
+        );
+      } else {
+        notify.success(t(AUDIENCE_KEYS.toast.recoloured, { tag: vars.tag.tag }));
+      }
       reads.readNow(vars);
       if (vars.name) reads.readAfterJob(vars);
     },
@@ -357,9 +379,11 @@ export function useMergeTag() {
   return useAppMutation({
     mutationFn: (vars: OnAccount<{ from: ContactTag; into: ContactTag }>) =>
       api.mergeContactTags([vars.from.id], vars.into.id),
-    successMessage: (_data, vars) =>
-      t(AUDIENCE_KEYS.toast.merged, { from: vars.from.tag, to: vars.into.tag }),
-    onSuccess: (_data, vars) => {
+    onSuccess: (segmentNames, vars) => {
+      notifyTagChanged(
+        t(AUDIENCE_KEYS.toast.merged, { from: vars.from.tag, to: vars.into.tag }),
+        segmentNames,
+      );
       reads.readNow(vars);
       reads.readAfterJob(vars);
     },
