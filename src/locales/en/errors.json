@@ -149,7 +149,8 @@
         "revokeFailed": "Could not revoke API key",
         "createSuccess": "API key created",
         "renameSuccess": "API key renamed",
-        "revokeSuccess": "API key revoked"
+        "revokeSuccess": "API key revoked",
+        "turnOnSuccess": "API key turned on"
       },
       "sessions": {
         "signOutFailed": "Could not sign out that session",

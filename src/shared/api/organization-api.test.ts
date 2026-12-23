@@ -38,6 +38,7 @@ import {
   revokeApiKey,
   revokeInvitation,
   toOrganizationPermissions,
+  turnOnApiKey,
   updateMember,
   updateRole,
 } from './organization-api.ts';
@@ -514,6 +515,23 @@ describe('organization-api api-keys (live)', () => {
       ['key_owner', false],
       ['key_1', true],
     ]);
+  });
+
+  it('reads a REVOKED key as turned off, and turns it on with a PATCH (Round 3 bug 34)', async () => {
+    getMock.mockResolvedValue({
+      data: [
+        { ...KEY_WIRE, status: 'REVOKED' },
+        { ...KEY_WIRE, status: 'ACTIVE' },
+        KEY_WIRE,
+      ],
+    });
+    const rows = (await listApiKeys()).rows;
+    expect(rows.map((key) => key.isTurnedOff)).toEqual([true, false, false]);
+    patchMock.mockResolvedValue({ data: { ...KEY_WIRE, status: 'ACTIVE' } });
+    expect((await turnOnApiKey('key_1')).isTurnedOff).toBe(false);
+    expect(patchMock).toHaveBeenCalledWith(expect.stringContaining('/api-keys/key_1'), {
+      status: 'ACTIVE',
+    });
   });
 
   it('createApiKey sends scopes and a NUMBER of days, and unwraps raw_key', async () => {

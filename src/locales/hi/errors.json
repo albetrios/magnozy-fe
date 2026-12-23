@@ -149,7 +149,8 @@
         "revokeFailed": "API कुंजी रद्द नहीं की जा सकी",
         "createSuccess": "API कुंजी बनाई गई",
         "renameSuccess": "API कुंजी का नाम बदला गया",
-        "revokeSuccess": "API कुंजी रद्द की गई"
+        "revokeSuccess": "API कुंजी रद्द की गई",
+        "turnOnSuccess": "API कुंजी चालू की गई"
       },
       "sessions": {
         "signOutFailed": "उस सत्र से साइन आउट नहीं हो सका",

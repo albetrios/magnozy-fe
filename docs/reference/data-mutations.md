@@ -24,7 +24,9 @@ Rules that always hold:
   instantly; non-optimistic = the trigger shows `isPending`. One or the other.
 - **Optimistic is for removals and field-patches only.** Do **not** optimistically
   insert created rows — the temp-id/real-id swap is error-prone (ghost/duplicate
-  rows). Creates are non-optimistic + in-progress.
+  rows). Creates are non-optimistic + in-progress. A chat reply shows its bubble at once without an
+  insert: `useMessages` draws the replies still running (TanStack's mutation state, by `mutationKey`) beside
+  the cached rows, so a poll can neither wipe nor double them.
 - **Errors always surface.** `useAppMutation` maps the error to a toast; optimistic
   mutations additionally restore the pre-mutation snapshot so the UI never lies
   after a failed write.
@@ -212,7 +214,7 @@ behind the undo toast by their panels (see above), which is why all three take a
 **Non-optimistic** (must show in-progress) — creates + shapes we can't safely patch:
 
 - **Creates:** `useInviteMember`, `useCreateRole`, `useCreateApiKey`, `useCreateWebhook`, `useRegisterPasskey`
-- `useResendInvitation` (magnozy-be sets the new expiry), `useMarkAllNotificationsRead`, `useUpdateNotificationPreferences`, `useUpdateOrganization`, billing/MFA
+- `useResendInvitation` (magnozy-be sets the new expiry), `useTurnOnApiKey` (magnozy-be checks the caller holds every scope), `useMarkAllNotificationsRead`, `useUpdateNotificationPreferences`, `useUpdateOrganization`, billing/MFA
 
 > **Invitations ride on memberships.** magnozy-be has no invitation list: an invite is
 > created as an `INVITED` membership (`POST .../memberships`), so `useInviteMember` (a

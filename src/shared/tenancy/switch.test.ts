@@ -30,7 +30,10 @@ const {
   hydrateMock: vi.fn(),
 }));
 vi.mock('@/core/http/fetch-client.ts', () => ({ apiClient: { post: postMock } }));
-vi.mock('@/shared/auth/token.ts', () => ({ setAccessToken: setAccessTokenMock }));
+vi.mock('@/shared/auth/token.ts', () => ({
+  setAccessToken: setAccessTokenMock,
+  getAccessToken: () => null,
+}));
 vi.mock('@/shared/auth/refresh-timer.ts', () => ({ scheduleTokenRefresh: vi.fn() }));
 vi.mock('@/shared/auth/service.ts', () => ({
   settleInFlightRefresh: settleRefreshMock,
@@ -43,6 +46,7 @@ vi.mock('./session-context.ts', async (importOriginal) => ({
   hydrateSessionContext: hydrateMock,
 }));
 
+import { guardUnsentWork } from './guard-unsent-work.ts';
 import {
   renewSessionAfterLeaving,
   switchInFlightTo,
@@ -423,6 +427,34 @@ describe('tenancy/switch', () => {
 
       expect(fetchingAtFlip).toBe('idle');
       expect(queryClient.getQueryData(TEAM_CONTACTS)).toBeUndefined();
+    });
+
+    it('drops a me/context read answered after the switch: it names the workspace left', async () => {
+      const late = Promise.withResolvers<MeContext>();
+      postMock.mockResolvedValue(PERSONAL_SWITCH);
+      queryClient.setQueryData(meContextQueryKey, BASE_CTX);
+      const reading = queryClient
+        .fetchQuery({ queryKey: meContextQueryKey, queryFn: () => late.promise })
+        .catch(() => undefined);
+      await switchToPersonal();
+      late.resolve(BASE_CTX);
+      await reading;
+      await new Promise((resolve) => setTimeout(resolve, 0));
+      expect(
+        queryClient.getQueryData<MeContext>(meContextQueryKey)?.activeOrganization?.id,
+      ).toBe(PERSONAL_ID);
+    });
+
+    it('lets a reply still in line go out before it asks for the new token (bug 12)', async () => {
+      postMock.mockReset().mockResolvedValue(PERSONAL_SWITCH);
+      const reply = Promise.withResolvers<void>();
+      guardUnsentWork(reply.promise);
+      const switching = switchToPersonal();
+      await new Promise((resolve) => setTimeout(resolve, 20));
+      expect(postMock).not.toHaveBeenCalled();
+      reply.resolve();
+      await switching;
+      expect(postMock).toHaveBeenCalledOnce();
     });
 
     it('leaves the reads of the organization being entered alone', async () => {

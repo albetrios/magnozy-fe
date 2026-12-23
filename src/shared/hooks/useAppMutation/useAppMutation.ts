@@ -78,6 +78,8 @@ export interface MutationAction {
 export interface AppMutationOptions<TData, TVars, TCache = unknown, TRow = unknown> {
   /** The write. Pass `action.idempotencyKey` to the api call (`api.post(path, { idempotencyKey })`). */
   mutationFn: (vars: TVars, action: MutationAction) => Promise<TData>;
+  /** Names the write in the mutation cache, for a screen that shows the ones still running. */
+  mutationKey?: QueryKey;
   /**
    * Query keys to invalidate after a successful mutation. Fired, not awaited —
    * the refetch runs in the background and `isPending` ends with the write.
@@ -255,6 +257,7 @@ export function useAppMutation<
     return { idempotencyKey };
   };
   const mutation = useMutation<TData, Error, TVars, OptimisticContext | undefined>({
+    mutationKey: options.mutationKey,
     mutationFn: (vars) => options.mutationFn(vars, actionFor(vars)),
     onMutate: async (vars) => {
       if (optimisticInfinite) {
@@ -383,8 +386,7 @@ export function useAppMutation<
         onError: once(mutateOptions?.onError),
         onSettled: once(mutateOptions?.onSettled),
       };
-      // What TanStack passes as the callbacks' last argument — this hook sets
-      // neither `meta` nor a `mutationKey`.
+      // What TanStack passes as the callbacks' last argument — this hook sets no `meta`.
       const callContext = { client: queryClient, meta: undefined };
       // `vars` is `TVars | undefined` only because the tuple allows omission;
       // TanStack hands the callbacks whatever was actually passed.

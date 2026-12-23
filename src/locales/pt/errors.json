@@ -149,7 +149,8 @@
         "revokeFailed": "Não foi possível revogar a chave de API",
         "createSuccess": "Chave de API criada",
         "renameSuccess": "Chave de API renomeada",
-        "revokeSuccess": "Chave de API revogada"
+        "revokeSuccess": "Chave de API revogada",
+        "turnOnSuccess": "Chave de API ativada"
       },
       "sessions": {
         "signOutFailed": "Não foi possível encerrar essa sessão",

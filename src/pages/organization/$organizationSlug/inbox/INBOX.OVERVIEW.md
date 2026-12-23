@@ -29,8 +29,8 @@ the take sends nothing rather than guess `take` (lane 9, #60).
 A Viewer's swipe Take explains in an info toast why they cannot take — one
 however often tapped (`INBOX_TOAST_IDS`; lane 9, #53).
 A reply or a file (picture, voice note, pdf) is confirmed with "Sent" only when
-Instagram took it; a refused one is saved `failed` and shows "Not sent" + Retry in
-the log, and the lists and counts move either way (lane 9, #63).
+Instagram took it; a refused one is saved `failed` and shows "Not sent" in
+the log, with Retry for a member who may reply (`contact:update`, Round 3 bug 13), and the lists and counts move either way (lane 9, #63).
 Opening a conversation — a row, a deep link or a link from another page — makes its own
 Instagram account (`channel_account_id`) the workspace's current one through the identity
 menu's switch (`useChannelAccountStore` `selectAccount`), before the first frame paints,
@@ -55,6 +55,7 @@ kept. With more than one usable account the thread header says "via @handle" (la
 | `shared/reply-failure.ts`       | A failed reply's `failure_reason`, read once for the inbox: "Maybe sent" for a maybe-delivered reason (`MAYBE_SENT_REASONS`, mirroring magnozy-be's), else its not-sent group and line, and whether Retry can help (lane 12 #2, #7, D14, D26).                                                                                 |
 | `shared/inbox-api.ts`           | Fetchers over `apiClient` (family-private).                                                                                                                                                                                                                                                                                    |
 | `shared/inbox-query-keys.ts`    | Org-scoped query keys.                                                                                                                                                                                                                                                                                                         |
+| `shared/reply-line.ts`          | Each chat's line of replies: texts, files and retries go one after the other (Round 3 bug 12).                                                                                                                                                                                                                                 |
 | `shared/hooks/useInbox/`        | Queries and writes (take / take over, release, read, send, retry), polling. A retry that failed again is said out loud (`notifyStillNotSent`): "Still not sent: <why>" for a refusal, "Still not confirmed" for one Instagram again did not confirm — never "not sent", which would invite a third send (lane 12 #2, #7, D32). |
 | `shared/hooks/useInboxSearch/`  | Reads and replaces the URL search.                                                                                                                                                                                                                                                                                             |
 | `shared/conversation-format.ts` | Assignment, preview prefix and handle helpers; a reaction as the newest message reads "Reacted ❤️ to a message" (the emoji magnozy-be sends as its preview, contract C2), or "Reacted to a message" without one (lane 12, #4).                                                                                                 |

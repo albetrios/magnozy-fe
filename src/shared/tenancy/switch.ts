@@ -23,6 +23,7 @@ import {
   removeOrganizationQueries,
 } from './organization-queries.ts';
 import { hydrateSessionContext, invalidateSessionContext } from './session-context.ts';
+import { unsentWork } from './unsent-work.ts';
 
 const switchWire = z.object({
   access_token: z.string().min(1),
@@ -61,6 +62,9 @@ function applyActiveOrg(
  * apply its token + context; stale ones are dropped.
  */
 let switchGeneration = 0;
+
+/** How long a switch waits for replies still being sent in the workspace being left. */
+const UNSENT_WORK_WAIT_MS = 10_000;
 
 /** The organization the latest switch still in flight is moving to; `null` when none is. */
 let switchTarget: string | null = null;
@@ -102,6 +106,9 @@ async function liveSwitch(
   // token that is about to be retired.
   cancelReadsOfWorkspaceLeft(target);
   try {
+    // A reply still in line belongs to the workspace being left: let it go out under its token.
+    await unsentWork.settle?.(UNSENT_WORK_WAIT_MS);
+    if (generation !== switchGeneration) return undefined;
     // A refresh answered after the switch would put back a token for the workspace being left.
     await settleInFlightRefresh();
     if (generation !== switchGeneration) return undefined;
@@ -113,6 +120,9 @@ async function liveSwitch(
     // Again at the token flip, in the same task as it: a read the workspace being left started
     // while the POST was out must not be retried with the new token and cached under its key.
     cancelReadsOfWorkspaceLeft(target);
+    // me/context carries no organization in its key: read under the old token, its late answer would
+    // name the workspace being left in the cache, over the one applied below.
+    void queryClient.cancelQueries({ queryKey: meContextQueryKey });
     setAccessToken(wire.access_token);
     scheduleTokenRefresh();
     return applyActiveOrg(

@@ -112,6 +112,8 @@ describe('sendAttachment', () => {
       file,
       purpose: 'message-media',
       organizationId: 'org_1',
+      // An upload that hangs ends, so the chat's next replies go.
+      signal: expect.any(AbortSignal),
     });
     expect(post).toHaveBeenCalledWith(
       expect.stringMatching(/\/app\/social\/instagram\/conversations\/igc_1\/messages$/),

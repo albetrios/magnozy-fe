@@ -1,5 +1,9 @@
-import { type InfiniteData, useQueryClient } from '@tanstack/react-query';
-import { useEffect, useRef } from 'react';
+import {
+  type InfiniteData,
+  useMutationState,
+  useQueryClient,
+} from '@tanstack/react-query';
+import { useEffect, useMemo, useRef } from 'react';
 
 import { ERRORS_KEYS } from '@/lib/i18n/errors.constants.ts';
 import i18n from '@/lib/i18n/i18n.ts';
@@ -21,6 +25,7 @@ import * as api from '../../inbox-api.ts';
 import type { Conversation, Message } from '../../inbox-contracts.ts';
 import { inboxQueryKeys } from '../../inbox-query-keys.ts';
 import { replyFailureGroupOf, replyFailureLine } from '../../reply-failure.ts';
+import { sendInTurn } from '../../reply-line.ts';
 
 /** The handle a toast names: `@username`, else the full name. */
 export function conversationHandle(conversation: Pick<Conversation, 'contact'>): string {
@@ -136,17 +141,6 @@ export function useConversation(id: string) {
   });
 }
 
-/** A conversation's messages, newest first, older pages on demand. */
-export function useMessages(id: string) {
-  const organizationId = useOrganizationId();
-  return useCursorList<Message>({
-    queryKey: inboxQueryKeys.messages(organizationId, id),
-    queryFn: (after) => api.listMessages(id, after),
-    enabled: organizationId !== null && id !== '',
-    notifyOnError: false,
-  });
-}
-
 /** Keys every conversation write refreshes: the lists, the counts and every open conversation. */
 function useConversationWriteKeys() {
   const organizationId = useOrganizationId();
@@ -230,21 +224,29 @@ function notifySentUnlessFailed(message: Message, conversation: Conversation) {
   );
 }
 
-/** One reply the composer sends: its text and the id of the bubble shown while it goes. */
-export interface SendReplyVars {
-  text: string;
+/** One reply the composer sends: a text or a file, and the id of the bubble shown while it goes. */
+export type SendReplyVars = {
   /** The temporary bubble's id (`pending_…`), unique per press of Send. */
   pendingId: string;
+} & ({ text: string } | { file: File });
+
+/** How the log draws a file on its way: a picture, a voice note, or any other file. */
+function pendingAttachment(file: File): { type: string; url: null } {
+  if (file.type.startsWith('image/')) return { type: 'image', url: null };
+  // `video/mp4` is Meta's mp4 audio (see the composer's file types).
+  const isVoice = file.type.startsWith('audio/') || file.type === 'video/mp4';
+  return { type: isVoice ? 'audio' : 'file', url: null };
 }
 
 /** The bubble a reply shows the moment Send is pressed, before magnozy-be answers. */
-function pendingReply(vars: SendReplyVars): Message {
+function pendingReply(vars: SendReplyVars, pressedAt: number): Message {
+  const attachments = 'file' in vars ? [pendingAttachment(vars.file)] : [];
   return {
     id: vars.pendingId,
     sender_type: 'team_member',
-    kind: 'text',
-    text: vars.text,
-    attachments: [],
+    kind: attachments[0]?.type ?? 'text',
+    text: 'text' in vars ? vars.text : null,
+    attachments,
     reply_to_message_id: null,
     reaction: null,
     automation: null,
@@ -257,54 +259,145 @@ function pendingReply(vars: SendReplyVars): Message {
     tap: null,
     sent_content: null,
     seen_at: null,
-    sent_at: new Date().toISOString(),
+    sent_at: new Date(pressedAt).toISOString(),
+  };
+}
+
+/** A saved reply in the cache, with the bubble it takes the place of. */
+type LoggedMessage = Message & { pendingId?: string };
+
+/** `rows` (newest first) with `message` once, at its own time. */
+function withMessage(
+  rows: readonly LoggedMessage[],
+  message: LoggedMessage,
+): LoggedMessage[] {
+  const others = rows.filter((row) => row.id !== message.id);
+  const at = others.findIndex(
+    (row) => Date.parse(row.sent_at) <= Date.parse(message.sent_at),
+  );
+  const place = at === -1 ? others.length : at;
+  return [...others.slice(0, place), message, ...others.slice(place)];
+}
+
+/**
+ * Whether `row` is magnozy-be's own copy of a reply still waiting for its answer: the member's own,
+ * with the same content, and still being sent or saved since Send was pressed. A teammate's
+ * reply is never one; while the member's own id is not read yet, only a row being sent can be.
+ */
+function isServerCopy({
+  row,
+  reply,
+  myMembershipId,
+}: {
+  row: LoggedMessage;
+  reply: Message;
+  myMembershipId: string | null | undefined;
+}): boolean {
+  if (row.sender_type !== 'team_member') return false;
+  if (row.kind !== reply.kind || row.text !== reply.text) return false;
+  if (myMembershipId && row.sent_by && row.sent_by.member_id !== myMembershipId) {
+    return false;
+  }
+  if (row.send_status === 'sending') return true;
+  return (
+    Boolean(myMembershipId && row.sent_by) &&
+    Date.parse(row.sent_at) >= Date.parse(reply.sent_at)
+  );
+}
+
+/**
+ * The log's rows with this tab's replies still on their way in front, the last one sent first —
+ * whatever a poll brings meanwhile. A reply is shown once: its bubble goes when the saved
+ * message is in, and until then the server's own copy of it is left out.
+ */
+function withPendingReplies(
+  rows: LoggedMessage[],
+  pending: readonly Message[],
+  myMembershipId: string | null | undefined,
+): LoggedMessage[] {
+  if (pending.length === 0) return rows;
+  const saved = new Set(rows.map((row) => row.pendingId));
+  const waiting = pending.filter((reply) => !saved.has(reply.id));
+  const isCopy = (row: LoggedMessage) =>
+    row.pendingId === undefined &&
+    waiting.some((reply) => isServerCopy({ row, reply, myMembershipId }));
+  return [...[...waiting].reverse(), ...rows.filter((row) => !isCopy(row))];
+}
+
+/** A conversation's messages, newest first, older pages on demand; its replies on their way too. */
+export function useMessages(id: string) {
+  const organizationId = useOrganizationId();
+  const myMembershipId = useMyMembershipId();
+  const list = useCursorList<LoggedMessage>({
+    queryKey: inboxQueryKeys.messages(organizationId, id),
+    queryFn: (after) => api.listMessages(id, after),
+    enabled: organizationId !== null && id !== '',
+    notifyOnError: false,
+  });
+  const pending = useMutationState({
+    filters: {
+      mutationKey: inboxQueryKeys.replies(organizationId, id),
+      status: 'pending',
+    },
+    select: ({ state }) =>
+      pendingReply(state.variables as SendReplyVars, state.submittedAt),
+  });
+  const { rows } = list;
+  return {
+    ...list,
+    rows: useMemo(
+      () => withPendingReplies(rows, pending, myMembershipId),
+      [rows, pending, myMembershipId],
+    ),
   };
 }
 
 /**
- * Send a team reply. The bubble shows at once ("Sending…") in the first, newest page of the
- * cached messages; magnozy-be's answer replaces it in place (sent, or failed with Retry), and a
- * refused request takes it away again — no refetch of the whole message log either way.
+ * Send a team reply or a file, at its turn in the chat's line (`sendInTurn`, Round 3 bug 12).
+ * The bubble shows at once ("Sending…", {@link useMessages}); magnozy-be's answer takes its
+ * place at its own time (sent, or failed with Retry), and a refused request takes it away again —
+ * no refetch of the whole message log either way.
  */
 export function useSendReply(conversation: Conversation) {
   const organizationId = useOrganizationId();
   const queryClient = useQueryClient();
   const messagesKey = inboxQueryKeys.messages(organizationId, conversation.id);
-  const patchNewestPage = (update: (rows: Message[]) => Message[]) =>
-    queryClient.setQueryData<InfiniteData<ListPage<Message>, string | undefined>>(
+  /** Puts the saved reply on the first, newest page of the cached messages. */
+  const logSaved = async (saved: LoggedMessage) => {
+    // A read still in flight may answer without the reply: drop it, and read again after.
+    const isReading = queryClient.isFetching({ queryKey: messagesKey }) > 0;
+    await queryClient.cancelQueries({ queryKey: messagesKey });
+    queryClient.setQueryData<InfiniteData<ListPage<LoggedMessage>, string | undefined>>(
       messagesKey,
-      (old) =>
-        old && old.pages.length > 0
-          ? {
-              ...old,
-              pages: old.pages.map((page, index) =>
-                index === 0 ? { ...page, rows: update(page.rows) } : page,
-              ),
-            }
-          : old,
+      (old) => {
+        const [newest, ...older] = old?.pages ?? [];
+        if (!old || !newest) return old;
+        const page = { ...newest, rows: withMessage(newest.rows, saved) };
+        return { ...old, pages: [page, ...older] };
+      },
     );
+    if (isReading) void queryClient.invalidateQueries({ queryKey: messagesKey });
+  };
   return useAppMutation({
-    mutationFn: async (vars: SendReplyVars, action) => {
-      // A refetch still in flight would answer without the new bubble.
-      await queryClient.cancelQueries({ queryKey: messagesKey });
-      patchNewestPage((rows) => [pendingReply(vars), ...rows]);
-      try {
-        const message = await api.sendReply(
-          conversation.id,
-          vars.text,
-          action.idempotencyKey,
-        );
-        // A poll that landed meanwhile may already carry the saved row: keep one copy.
-        patchNewestPage((rows) => [
-          message,
-          ...rows.filter((row) => row.id !== vars.pendingId && row.id !== message.id),
-        ]);
-        return message;
-      } catch (error) {
-        patchNewestPage((rows) => rows.filter((row) => row.id !== vars.pendingId));
-        throw error;
-      }
-    },
+    mutationKey: inboxQueryKeys.replies(organizationId, conversation.id),
+    mutationFn: (vars: SendReplyVars, { idempotencyKey }) =>
+      sendInTurn({
+        conversationId: conversation.id,
+        organizationId,
+        send: async () => {
+          const message =
+            'file' in vars
+              ? await api.sendAttachment({
+                  conversationId: conversation.id,
+                  organizationId: organizationId ?? '',
+                  file: vars.file,
+                  idempotencyKey,
+                })
+              : await api.sendReply(conversation.id, vars.text, idempotencyKey);
+          await logSaved({ ...message, pendingId: vars.pendingId });
+          return message;
+        },
+      }),
     // The lists and counts move with a reply; the message log was patched above.
     invalidateKeys: useConversationWriteKeys(),
     onSuccess: (message) => notifySentUnlessFailed(message, conversation),
@@ -343,12 +436,13 @@ function notifyStillNotSent({ message, handle }: { message: Message; handle: str
 }
 
 /**
- * Send a failed reply again, on the same message; `handle` names her in "Still not sent". Errors
+ * Send a failed reply again, on the same message, at its turn in the chat's line (Round 3 bug 12); `handle` names her in "Still not sent". Errors
  * are the caller's: a plain retry on a reply that may already have arrived is refused
  * `409 instagram_message_maybe_delivered`, which opens the resend confirm, not a toast
  * (`isMaybeDeliveredRefusal`). A refusal (a 4xx) means the reply is no longer what the log shows
  * — a late echo settled it `sent`, a teammate is sending it again — so the log is read again,
- * as after a retry that went; a dropped connection or a 5xx changes nothing there.
+ * as after a retry that went; a dropped connection or a 5xx changes nothing there. `retryingIds`
+ * are the replies on their way again, also after the member left the chat and came back.
  */
 export function useRetryReply({
   conversationId,
@@ -360,12 +454,19 @@ export function useRetryReply({
   const organizationId = useOrganizationId();
   const queryClient = useQueryClient();
   const messagesKey = inboxQueryKeys.messages(organizationId, conversationId);
-  return useAppMutation({
+  const mutationKey = inboxQueryKeys.retries(organizationId, conversationId);
+  const retry = useAppMutation({
+    mutationKey,
     mutationFn: async (vars: RetryReplyVars, action) => {
       try {
-        return await api.retryReply(conversationId, vars.messageId, {
-          confirmResend: vars.confirmResend,
-          idempotencyKey: action.idempotencyKey,
+        return await sendInTurn({
+          conversationId,
+          organizationId,
+          send: () =>
+            api.retryReply(conversationId, vars.messageId, {
+              confirmResend: vars.confirmResend,
+              idempotencyKey: action.idempotencyKey,
+            }),
         });
       } catch (error) {
         if (isClientRefusal(error)) {
@@ -378,6 +479,11 @@ export function useRetryReply({
     notifyOnError: false,
     onSuccess: (message) => notifyStillNotSent({ message, handle }),
   });
+  const retryingIds = useMutationState({
+    filters: { mutationKey, status: 'pending' },
+    select: ({ state }) => (state.variables as RetryReplyVars).messageId,
+  });
+  return { retry, retryingIds };
 }
 
 /** Heart one of her messages, or take the heart back (nothing is stored server-side). */
@@ -435,28 +541,5 @@ export function useMarkConversationUnread() {
         ns: INBOX_NS,
         handle: conversationHandle(conversation),
       }),
-  });
-}
-
-/**
- * Send a picture, voice note or pdf (a `message-media` upload, then the message); confirmed like
- * a text reply — no "Sent" for one Instagram refused (#63).
- */
-export function useSendAttachment(conversation: Conversation) {
-  const organizationId = useOrganizationId();
-  return useAppMutation({
-    mutationFn: (file: File, action) =>
-      api.sendAttachment({
-        conversationId: conversation.id,
-        organizationId: organizationId ?? '',
-        file,
-        idempotencyKey: action.idempotencyKey,
-      }),
-    // The log shows the message (sent, or "Not sent" + Retry); the lists and counts move with it.
-    invalidateKeys: [
-      ...useConversationWriteKeys(),
-      inboxQueryKeys.messages(organizationId, conversation.id),
-    ],
-    onSuccess: (message) => notifySentUnlessFailed(message, conversation),
   });
 }

@@ -184,3 +184,16 @@ export const replyFormSchema = z.object({
 
 /** The composer's values. */
 export type ReplyForm = z.infer<typeof replyFormSchema>;
+
+/** The start of a temporary bubble's id: a reply on its way, not yet magnozy-be's message. */
+const PENDING_REPLY_PREFIX = 'pending_';
+
+/** A new temporary bubble's id. */
+export function newPendingReplyId(): string {
+  return `${PENDING_REPLY_PREFIX}${crypto.randomUUID()}`;
+}
+
+/** Whether a message is a reply still on its way (`newPendingReplyId`). */
+export function isPendingReplyId(id: string): boolean {
+  return id.startsWith(PENDING_REPLY_PREFIX);
+}

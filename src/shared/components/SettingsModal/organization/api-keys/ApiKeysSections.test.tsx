@@ -24,6 +24,7 @@ const {
   createMutateAsync,
   revokeMutateAsync,
   rotateMutateAsync,
+  turnOnMutateAsync,
   copyMock,
   notifySuccessMock,
   notifyErrorMock,
@@ -32,6 +33,7 @@ const {
   createMutateAsync: vi.fn(),
   revokeMutateAsync: vi.fn(),
   rotateMutateAsync: vi.fn(),
+  turnOnMutateAsync: vi.fn(),
   copyMock: vi.fn(),
   notifySuccessMock: vi.fn(),
   notifyErrorMock: vi.fn(),
@@ -42,6 +44,7 @@ vi.mock('@/shared/hooks/useApiKeys/index.ts', () => ({
   useCreateApiKey: () => ({ mutateAsync: createMutateAsync, isPending: false }),
   useRevokeApiKey: () => ({ mutateAsync: revokeMutateAsync }),
   useRotateApiKey: () => ({ mutateAsync: rotateMutateAsync }),
+  useTurnOnApiKey: () => ({ mutateAsync: turnOnMutateAsync, isPending: false }),
 }));
 vi.mock('@/shared/hooks/useAssignablePermissions/index.ts', () => ({
   useAssignablePermissions: () => ({
@@ -247,6 +250,71 @@ describe('ApiKeysSections', () => {
       await waitFor(() =>
         expect(screen.queryByTestId('apikey-rotate-confirm')).not.toBeInTheDocument(),
       );
+    });
+  });
+
+  describe('a turned-off key (Round 3 bug 34)', () => {
+    const OFF = { ...KEY, id: 'key_off', name: 'Off key', isTurnedOff: true };
+
+    it('says so and offers Turn on in place of Rotate', async () => {
+      const user = userEvent.setup();
+      turnOnMutateAsync.mockResolvedValue(KEY);
+      useApiKeysMock.mockReturnValue(keysResult({ rows: [KEY, OFF] }));
+      await renderSections();
+      expect(screen.getByTestId('apikey-turned-off-key_off')).toHaveTextContent(
+        copy(K.turnedOff),
+      );
+      expect(screen.queryByTestId('apikey-turned-off-key_1')).not.toBeInTheDocument();
+      expect(screen.queryByTestId('apikey-rotate-key_off')).not.toBeInTheDocument();
+      expect(screen.getByTestId('apikey-revoke-key_off')).toBeInTheDocument();
+      expect(screen.getByTestId('apikeys-turned-off-note')).toBeInTheDocument();
+      await user.click(screen.getByTestId('apikey-turn-on-key_off'));
+      expect(turnOnMutateAsync).toHaveBeenCalledWith('key_off');
+    });
+
+    it('offers no Turn on for an expired one — it would still not work', async () => {
+      useApiKeysMock.mockReturnValue(
+        keysResult({ rows: [{ ...OFF, expiresAt: '2020-01-01T00:00:00.000Z' }] }),
+      );
+      await renderSections();
+      expect(screen.getByTestId('apikey-turned-off-key_off')).toBeInTheDocument();
+      expect(screen.queryByTestId('apikey-turn-on-key_off')).not.toBeInTheDocument();
+      expect(screen.queryByTestId('apikeys-turned-off-note')).not.toBeInTheDocument();
+    });
+
+    it('shows a person who may not manage keys the tag and no button', async () => {
+      setCanManage(false);
+      useApiKeysMock.mockReturnValue(keysResult({ rows: [OFF] }));
+      await renderSections();
+      expect(screen.getByTestId('apikey-turned-off-key_off')).toBeInTheDocument();
+      expect(screen.queryByTestId('apikey-turn-on-key_off')).not.toBeInTheDocument();
+    });
+
+    it('says why and reads the list again when a rotate finds the key turned off', async () => {
+      const user = userEvent.setup();
+      const refetch = vi.fn();
+      useApiKeysMock.mockReturnValue(keysResult({ refetch }));
+      rotateMutateAsync.mockRejectedValue(
+        new HttpError('Conflict', 409, '/rotate', 'POST', {
+          error: { code: 'conflict', reason: 'api_key_revoked' },
+        }),
+      );
+      await renderSections();
+      await user.click(screen.getByTestId('apikey-rotate-key_1'));
+      await user.click(await screen.findByTestId('apikey-rotate-confirm-confirm'));
+      await waitFor(() =>
+        expect(notifyErrorMock).toHaveBeenCalledWith(copy(K.turnedOffRefused)),
+      );
+      expect(refetch).toHaveBeenCalled();
+    });
+
+    it('says a refused turn-on', async () => {
+      const user = userEvent.setup();
+      turnOnMutateAsync.mockRejectedValue(new Error('refused'));
+      useApiKeysMock.mockReturnValue(keysResult({ rows: [OFF] }));
+      await renderSections();
+      await user.click(screen.getByTestId('apikey-turn-on-key_off'));
+      await waitFor(() => expect(notifyErrorMock).toHaveBeenCalledTimes(1));
     });
   });
 

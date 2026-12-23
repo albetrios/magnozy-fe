@@ -1,4 +1,5 @@
 import { zodResolver } from '@hookform/resolvers/zod';
+import { useQueryClient } from '@tanstack/react-query';
 import {
   type ChangeEvent,
   type KeyboardEvent,
@@ -49,6 +50,7 @@ import {
 } from '@/shared/icons/index.ts';
 import { notify } from '@/shared/notify/index.ts';
 import { useOrganizationId } from '@/shared/store/useOrganizationStore/index.ts';
+import { guardUnsentWork } from '@/shared/tenancy/guard-unsent-work.ts';
 import { useMyOrganizationSummaries } from '@/shared/tenancy/my-organization-summaries.ts';
 
 import {
@@ -61,17 +63,15 @@ import {
   INBOX_TEST_IDS,
 } from '../../../inbox.constants.ts';
 import { displayHandle } from '../../../shared/conversation-format.ts';
-import {
-  type SendReplyVars,
-  useSendAttachment,
-  useSendReply,
-} from '../../../shared/hooks/useInbox/index.ts';
+import { useSendReply } from '../../../shared/hooks/useInbox/index.ts';
 import {
   type Conversation,
+  newPendingReplyId,
   REPLY_MAX_BYTES,
   type ReplyForm,
   replyFormSchema,
 } from '../../../shared/inbox-contracts.ts';
+import { inboxQueryKeys } from '../../../shared/inbox-query-keys.ts';
 import { isBlankText } from '../../../shared/reply-text.ts';
 import {
   inPressOrder,
@@ -206,7 +206,7 @@ function AttachMenu({
   disabled: boolean;
 }) {
   const { t } = useTranslation(INBOX_NS);
-  const send = useSendAttachment(conversation);
+  const send = useSendReply(conversation);
   const mediaInput = useRef<HTMLInputElement>(null);
   const fileInput = useRef<HTMLInputElement>(null);
   const { formatNumber } = useLocaleFormat();
@@ -227,7 +227,7 @@ function AttachMenu({
       );
       return;
     }
-    send.mutate(file);
+    guardUnsentWork(send.mutateAsync({ file, pendingId: newPendingReplyId() }));
   };
   return (
     <>
@@ -441,6 +441,26 @@ export function Composer({
   const blank = isBlankText(draft);
   // Every refused reply's text comes back to its own chat (#59, lane 12 #3).
   useRestoreRefusedReplies({ conversationId: conversation.id, form, isEmpty: blank });
+  // A role that lost a permission drops what was read under it, this chat too, and the box closes
+  // while the chat is read again: what was typed comes back with it. A chat the member left
+  // themselves is still in the cache, and keeps no draft (D21).
+  const queryClient = useQueryClient();
+  useEffect(
+    () => () => {
+      const text = form.getValues('text');
+      const chatKey = inboxQueryKeys.conversation(organizationId, conversation.id);
+      const chat = queryClient.getQueryState(chatKey);
+      const wasDropped = chat !== undefined && chat.data === undefined;
+      if (wasDropped && !isBlankText(text)) {
+        keepRefusedReply({
+          conversationId: conversation.id,
+          text,
+          order: nextSendOrder(),
+        });
+      }
+    },
+    [conversation.id, form, organizationId, queryClient],
+  );
   const roomLeftId = useId();
   const closed = isReplyWindowClosed({ window: conversation.window, now: now.getTime() });
 
@@ -466,11 +486,12 @@ export function Composer({
       // refused outright puts the text back in this chat's box (`refused-replies.ts`), even
       // when the member opened another chat meanwhile.
       resetFormInPlace(form, { text: '' });
-      const vars: SendReplyVars = { text, pendingId: `pending_${crypto.randomUUID()}` };
       const order = nextSendOrder();
-      void send
-        .mutateAsync(vars)
-        .catch(() => keepRefusedReply({ conversationId: conversation.id, text, order }));
+      const sending = send.mutateAsync({ text, pendingId: newPendingReplyId() });
+      guardUnsentWork(sending);
+      sending.catch(() =>
+        keepRefusedReply({ conversationId: conversation.id, text, order }),
+      );
     },
     (errors) => {
       const overLimit = errors.text?.message === INBOX_KEYS.composer.tooLong;

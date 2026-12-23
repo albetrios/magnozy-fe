@@ -62,17 +62,22 @@ function ResponsiveDialogContent({
   className,
   closeLabel,
   overlayClassName,
+  layerClassName,
   children,
   ...props
-}: Omit<ComponentProps<typeof DialogContent>, 'ref'> & { closeLabel?: string }) {
+}: Omit<ComponentProps<typeof DialogContent>, 'ref'> & {
+  closeLabel?: string;
+  /** The z-index of the dialog and its scrim, both frames, when it opens over a raised layer. */
+  layerClassName?: string;
+}) {
   const frame = use(ResponsiveDialogFrame);
   if (frame === 'dialog') {
     return (
       <DialogContent
         data-frame="dialog"
         closeLabel={closeLabel}
-        overlayClassName={overlayClassName}
-        className={className}
+        overlayClassName={cn(layerClassName, overlayClassName)}
+        className={cn(layerClassName, className)}
         {...props}
       >
         {children}
@@ -84,7 +89,8 @@ function ResponsiveDialogContent({
       data-frame="sheet"
       size="menu"
       closeLabel={closeLabel}
-      className={className}
+      overlayClassName={layerClassName}
+      className={cn(layerClassName, className)}
       {...props}
     >
       {children}

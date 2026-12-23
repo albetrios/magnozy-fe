@@ -542,6 +542,25 @@ describe('SettingsModal', () => {
     expect(router.state.location.hash).toBe('settings/organization/general');
   });
 
+  it('follows a role changed while it is open: sections come and go (Round 3 bug 35)', async () => {
+    const viewer: OrganizationPermission[] = ['organization:read'];
+    const managed = ['members', 'roles', 'api-keys'].map(
+      (section) => `settings-nav-organization-${section}`,
+    );
+    useOrganizationStore.getState().setOrganization('org_team', 'acme');
+    useOrganizationStore.getState().setPermissions(viewer);
+    useMeContextMock.mockReturnValue(meCtx('TEAM'));
+    renderWithProviders(<SettingsModal />, {
+      initialEntries: ['/#settings/organization/general'],
+    });
+    await screen.findByTestId('settings-section-org-general');
+    for (const id of managed) expect(screen.queryByTestId(id)).not.toBeInTheDocument();
+    act(() => useOrganizationStore.getState().setPermissions(ALL_PERMS));
+    for (const id of managed) expect(screen.getByTestId(id)).toBeInTheDocument();
+    act(() => useOrganizationStore.getState().setPermissions(viewer));
+    for (const id of managed) expect(screen.queryByTestId(id)).not.toBeInTheDocument();
+  });
+
   it('still falls back when the ANSWER is no — a resolved set without the grant', async () => {
     // Waiting is not the same as allowing: once the set is resolved and the
     // section is genuinely out of reach, the link is canonicalized as before.
