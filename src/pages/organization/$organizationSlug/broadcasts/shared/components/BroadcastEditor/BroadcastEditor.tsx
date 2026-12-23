@@ -257,9 +257,11 @@ export function BroadcastEditor({
     setClosing(true);
   };
   // The page keeps the editor open when the broadcast starts (#17) or is cancelled under it.
+  // The page reads the broadcast again; the hook's copy of its own send is as it was then.
+  const stands = save.landed === undefined || save.landed?.id === original?.id;
   const standing = {
-    original: save.landed ?? original,
-    openedAsDraft: openedAsDraft && save.landed === null,
+    original: stands ? original : (save.landed ?? null),
+    openedAsDraft: openedAsDraft && save.landed === undefined,
     isUnanswered: save.isUnanswered,
   };
   const canSend = canSendOf(standing);

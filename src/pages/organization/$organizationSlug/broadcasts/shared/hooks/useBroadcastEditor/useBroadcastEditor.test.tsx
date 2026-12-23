@@ -365,28 +365,83 @@ describe('useSaveBroadcast', () => {
         await press(result, { values: changed, intent });
         // Written into the old draft, that send could send what was only saved.
         expect(api.updateBroadcast).not.toHaveBeenCalled();
-        expect(api.cancelBroadcast).toHaveBeenCalledWith('bc_new', expect.any(String), {
-          onlyIfNotStarted: true,
-        });
         expect(api.deleteBroadcast).toHaveBeenCalledWith('bc_new');
         const sentIds = api.sendBroadcast.mock.calls.map((call) => call[0] as string);
         expect(sentIds).toEqual(intent === 'send' ? ['bc_new', 'bc_edit'] : ['bc_new']);
       },
     );
 
-    it('started just before it was taken away: it goes on and the change stays a draft', async () => {
+    const active = new HttpError('HTTP 409', 409, '/app/broadcasts/bc_new', 'DELETE', {
+      error: { reason: 'broadcast_active' },
+    });
+
+    it.each([
+      ['scheduled', 2],
+      ['sending', 1],
+    ] as const)(
+      'went out (%s) just before it was taken away: replaced in one step, or left to go on',
+      async (status, sends) => {
+        api.sendBroadcast.mockRejectedValueOnce(lost());
+        api.getBroadcast
+          .mockResolvedValueOnce(broadcastFixture({ id: 'bc_new' }))
+          .mockResolvedValueOnce(broadcastFixture({ id: 'bc_new' }))
+          .mockResolvedValue(broadcastFixture({ id: 'bc_new', status }));
+        api.deleteBroadcast.mockRejectedValueOnce(active);
+        const result = editor();
+        await press(result, { values, intent: 'send' });
+        api.createBroadcast.mockResolvedValue(broadcastFixture({ id: 'bc_edit' }));
+        await press(result, { values: changed, intent: 'send' });
+        expect(api.cancelBroadcast).not.toHaveBeenCalled();
+        expect(api.sendBroadcast).toHaveBeenCalledTimes(sends);
+        if (status === 'scheduled') {
+          expect(api.sendBroadcast).toHaveBeenLastCalledWith(
+            'bc_edit',
+            expect.objectContaining({ replaces_broadcast_id: 'bc_new' }),
+            expect.any(String),
+          );
+        }
+      },
+    );
+
+    it('went out after a failed save: the next press replaces it, never takes it away', async () => {
       api.sendBroadcast.mockRejectedValueOnce(lost());
-      api.getBroadcast.mockResolvedValue(broadcastFixture({ id: 'bc_new' }));
+      api.getBroadcast.mockResolvedValueOnce(broadcastFixture({ id: 'bc_new' }));
       const result = editor();
       await press(result, { values, intent: 'send' });
-      api.cancelBroadcast.mockRejectedValueOnce(
-        new HttpError('HTTP 409', 409, '/app/broadcasts/bc_new/cancel', 'POST', {
-          error: { reason: 'broadcast_already_started' },
+      api.createBroadcast.mockRejectedValueOnce(new Error('down'));
+      await press(result, { values: changed, intent: 'send' });
+      api.getBroadcast.mockResolvedValue(
+        broadcastFixture({ id: 'bc_new', status: 'scheduled' }),
+      );
+      api.createBroadcast.mockResolvedValue(broadcastFixture({ id: 'bc_edit' }));
+      await press(result, { values: changed, intent: 'send' });
+      expect(api.deleteBroadcast).not.toHaveBeenCalled();
+      expect(api.cancelBroadcast).not.toHaveBeenCalled();
+      expect(api.sendBroadcast).toHaveBeenLastCalledWith(
+        'bc_edit',
+        expect.objectContaining({ replaces_broadcast_id: 'bc_new' }),
+        expect.any(String),
+      );
+    });
+
+    it('did not go out and someone else saved it since: theirs stays', async () => {
+      api.sendBroadcast.mockRejectedValueOnce(lost());
+      api.getBroadcast.mockResolvedValue(
+        broadcastFixture({ id: 'bc_new', updated_at: '2026-12-09T10:00:00.000Z' }),
+      );
+      const result = editor();
+      await press(result, { values, intent: 'send' });
+      await press(result, { values: changed, intent: 'send' });
+      expect(api.deleteBroadcast).not.toHaveBeenCalled();
+      expect(api.updateBroadcast).not.toHaveBeenCalled();
+      expect(api.createBroadcast).toHaveBeenCalledTimes(2);
+      expect(api.sendBroadcast).toHaveBeenCalledTimes(1);
+      expect(notifyMock.success).toHaveBeenLastCalledWith(
+        i18n.t(BROADCASTS_KEYS.editor.toast.saved, {
+          ns: BROADCASTS_NS,
+          name: 'Spring drop',
         }),
       );
-      await press(result, { values: changed, intent: 'send' });
-      expect(api.sendBroadcast).toHaveBeenCalledTimes(1);
-      expect(api.deleteBroadcast).not.toHaveBeenCalled();
     });
 
     it('went out: the editor stands on it, also when the next save fails', async () => {
