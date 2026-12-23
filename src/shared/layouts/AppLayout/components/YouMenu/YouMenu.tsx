@@ -11,6 +11,7 @@ import { ResponsivePopover } from '@/shared/components/ResponsivePopover/index.t
 import { settingsHash } from '@/shared/components/SettingsModal/settings-hash-grammar.ts';
 import { isSettingsModuleEnabled } from '@/shared/components/SettingsModal/settings-modules.ts';
 import type { AccountSettingsSection } from '@/shared/components/SettingsModal/settings-sections.ts';
+import { useChannelAccounts } from '@/shared/hooks/useChannelAccounts/index.ts';
 import { MEDIA_QUERIES, useMediaQuery } from '@/shared/hooks/useMediaQuery/index.ts';
 import {
   type AppIcon,
@@ -20,6 +21,7 @@ import {
   Mail,
   Moon,
   Palette,
+  Rocket,
   Shield,
   Sun,
   User,
@@ -31,6 +33,12 @@ import {
 import { LAYOUT_KEYS, LAYOUT_NS } from '@/shared/layouts/layout.constants.ts';
 import { notify } from '@/shared/notify/index.ts';
 import { useAuthStore } from '@/shared/store/useAuthStore/index.ts';
+import {
+  useGettingStartedHidden,
+  useGettingStartedStore,
+} from '@/shared/store/useGettingStartedStore/index.ts';
+import { useOnboardingStore } from '@/shared/store/useOnboardingStore/index.ts';
+import { useOrganizationStore } from '@/shared/store/useOrganizationStore/index.ts';
 import { useThemeStore } from '@/shared/store/useThemeStore/index.ts';
 import { useUIStore } from '@/shared/store/useUIStore/index.ts';
 
@@ -112,6 +120,33 @@ function ThemeRow() {
 }
 
 /**
+ * "Show Getting started" (#31): only while that card is hidden for the account in use, so its
+ * "It's in Help any time" holds. Choosing it opens Automations with the card back.
+ */
+function ShowGettingStartedItem({ onShow }: { onShow: () => void }) {
+  const { t } = useTranslation(LAYOUT_NS);
+  const navigate = useNavigate();
+  const slug = useOrganizationStore((state) => state.organizationSlug);
+  const accountId = useChannelAccounts().current?.id ?? null;
+  const onboarded = useOnboardingStore((state) => state.completed);
+  const hidden = useGettingStartedHidden(accountId);
+  const setHidden = useGettingStartedStore((state) => state.setHidden);
+  if (!(onboarded && hidden) || accountId === null || slug === null) return null;
+  return (
+    <ShellMenuItem
+      icon={Rocket}
+      label={t(keys.showGettingStarted)}
+      testId="you-menu-getting-started"
+      onSelect={() => {
+        onShow();
+        setHidden(accountId, false);
+        void navigate({ href: `/organization/${slug}/automations` });
+      }}
+    />
+  );
+}
+
+/**
  * The You avatar (H:6684–6685): one initial in the display face, 800, on mint —
  * 32px / 14px on the button, 40px / 16px in the menu's header.
  */
@@ -136,7 +171,7 @@ function YouAvatar({ initial, size }: { initial: string; size: 'button' | 'heade
  * The You button (top right, 44×44, a 32px avatar on mint) and its menu: a
  * popover from `md` (300 wide, H:1856), a bottom sheet on a phone (D3).
  * Header (avatar, name, email) · Profile · Security · Email notifications ·
- * Theme · Appearance & language · Help and shortcuts · Report a bug (D30) ·
+ * Theme · Appearance & language · Help and shortcuts · Show Getting started (while hidden, #31) · Report a bug (D30) ·
  * Sign out (`arrow-right`, muted like every row — H:6687).
  */
 export function YouMenu() {
@@ -227,6 +262,7 @@ export function YouMenu() {
           }),
         )}
       />
+      <ShowGettingStartedItem onShow={() => setOpen(false)} />
       <ShellMenuItem
         icon={Bug}
         label={t(keys.reportBug)}

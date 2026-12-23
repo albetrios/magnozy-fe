@@ -156,6 +156,7 @@
       "lightMode": "ライトモード",
       "darkMode": "ダークモード",
       "helpShortcuts": "ヘルプとショートカット",
+      "showGettingStarted": "「はじめに」を表示",
       "helpToastDesktop": "The help centre is on its way. Press ? for shortcuts",
       "helpToastPhone": "The help centre is on its way",
       "helpToastShortcuts": "Shortcuts",

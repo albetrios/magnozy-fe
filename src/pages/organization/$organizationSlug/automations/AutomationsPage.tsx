@@ -103,6 +103,8 @@ function AccountGate({ base }: { base: string }) {
   }
   return (
     <AutomationsHome
+      // What this visit hid or opened belongs to one account: a switch starts afresh (#33).
+      key={account.current.id}
       account={account.current}
       base={base}
       access={{ canCreate, canWrite, canDelete }}
