@@ -33,6 +33,7 @@
     "draft": "Draft",
     "scheduled": "Scheduled",
     "sending": "Sending",
+    "on_hold": "On hold",
     "waiting_for_chats": "Waiting for chats",
     "done": "Sent",
     "cancelled": "Cancelled"
@@ -310,6 +311,7 @@
       "hintScheduled": "Scheduled. Save draft takes it off the schedule.",
       "hintStarted_other": "It already started: {{sent}} of {{formattedCount}} people got it. Save draft keeps your change as a new draft.",
       "hintStartedCounting": "It already started. Save draft keeps your change as a new draft.",
+      "hintCancelled": "This broadcast was cancelled or replaced meanwhile. Save your change as a draft.",
       "hintDraft_other": "Draft. {{formattedCount}} people in this audience.",
       "hintDraftUnknown": "Draft.",
       "hintUnnamed": "Name your broadcast to save it",
@@ -336,7 +338,9 @@
     "confirm": {
       "sendTitle": "Send it now?",
       "sendBody_other": "{{formattedCount}} people get it now.",
+      "sendNobody": "Nobody gets it now.",
       "sendOutside_other": "{{formattedCount}} people are outside the 24-hour window and won't get it. To reach them, pick “When their chat opens”.",
+      "skipped_other": "{{formattedCount}} people are in an automation and are skipped.",
       "scheduleTitle": "Schedule this broadcast?",
       "scheduleBody": "{{name}} goes out on {{date}}. You can cancel it until then.",
       "scheduleReach_other": "{{name}} goes to {{formattedCount}} people on {{date}}. You can cancel it until then.",
@@ -348,7 +352,8 @@
       "sending": "Sending {{name}}",
       "scheduled": "Scheduled: {{name}}",
       "startedKept_other": "It already started: {{sent}} of {{formattedCount}} people got it. Your change is saved as a new draft.",
-      "startedKeptCounting": "It already started, so it goes on. Your change is saved as a new draft."
+      "startedKeptCounting": "It already started, so it goes on. Your change is saved as a new draft.",
+      "cancelledKept": "This broadcast was cancelled or replaced meanwhile. Your change is saved as a draft."
     },
     "loadError": "Couldn't open this broadcast. Try again"
   },
@@ -360,6 +365,7 @@
     "startedAgo": "Started {{ago}}",
     "from": "From {{handle}}",
     "progress": "Sending… {{done}} of {{total}}",
+    "progressOnHold": "{{done}} of {{total}} so far",
     "funnel": "Delivery funnel",
     "tiles": {
       "matched": "Matched",
@@ -367,13 +373,14 @@
       "skipped": "Skipped",
       "failed": "Failed",
       "replied": "Replied",
-      "tapped": "Tapped link"
+      "tapped": "Tapped"
     },
     "subs": {
       "matched": "in the audience",
       "sent": "delivered to Instagram",
+      "unconfirmed_other": "{{formattedCount}} not confirmed by Instagram",
       "waiting_other": "{{formattedCount}} still waiting",
-      "skipped": "outside the 24-hour window or opted out",
+      "skipped": "the list below says why",
       "noneSkipped": "nobody skipped",
       "failed": "Instagram refused it",
       "noneFailed": "no failures",
@@ -419,5 +426,14 @@
     "noRecipients": "Nobody here yet.",
     "recipientsError": "Couldn't load recipients. Try again",
     "error": "Couldn't load this report. Try again"
+  },
+  "hold": {
+    "tooFast": "Instagram asked us to slow down. Broadcasts from {{handle}} go on at {{time}}.",
+    "until": "Instagram stopped sending for {{handle}}. Broadcasts go on at {{time}}.",
+    "reconnect": "Instagram stopped sending for {{handle}}. Reconnect it to send the rest.",
+    "accessOff": "Instagram has Allow access to messages turned off for {{handle}}, so no broadcast goes out. Turn it on in Instagram's message settings.",
+    "other": "Instagram stopped sending for {{handle}}. Broadcasts go on once it clears.",
+    "action": "Reconnect",
+    "askAdmin": "Ask an Admin to reconnect."
   }
 }

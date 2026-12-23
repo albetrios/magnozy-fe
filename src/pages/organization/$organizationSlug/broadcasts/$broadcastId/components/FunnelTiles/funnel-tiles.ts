@@ -28,6 +28,32 @@ function ofSent(
   });
 }
 
+/**
+ * The line under Sent: who still waits while it sends, then how many of the sent
+ * Instagram never confirmed, else that all were delivered.
+ */
+function sentSub(
+  t: TFunction,
+  { status, numbers }: Broadcast,
+  formatNumber: (value: number, options?: Intl.NumberFormatOptions) => string,
+): string {
+  const { matched, sent, unconfirmed, skipped, failed } = numbers;
+  const waiting = matched - sent - skipped - failed;
+  if (status !== 'done' && waiting > 0) {
+    return t(KEYS.subs.waiting, {
+      count: waiting,
+      formattedCount: formatNumber(waiting),
+    });
+  }
+  if (unconfirmed > 0) {
+    return t(KEYS.subs.unconfirmed, {
+      count: unconfirmed,
+      formattedCount: formatNumber(unconfirmed),
+    });
+  }
+  return t(KEYS.subs.sent);
+}
+
 /** The six tiles of a broadcast, from its numbers (broadcast-report.md › Tile subs). */
 export function tilesOf(
   t: TFunction,
@@ -35,20 +61,13 @@ export function tilesOf(
   formatNumber: (value: number, options?: Intl.NumberFormatOptions) => string,
 ): Tile[] {
   const { matched, sent, skipped, failed, replies, taps } = broadcast.numbers;
-  const waiting = Math.max(0, matched - sent - skipped - failed);
   return [
     { key: 'matched', tone: 'lavender', value: matched, sub: t(KEYS.subs.matched) },
     {
       key: 'sent',
       tone: 'mint',
       value: sent,
-      sub:
-        broadcast.status !== 'done'
-          ? t(KEYS.subs.waiting, {
-              count: waiting,
-              formattedCount: formatNumber(waiting),
-            })
-          : t(KEYS.subs.sent),
+      sub: sentSub(t, broadcast, formatNumber),
     },
     {
       key: 'skipped',
