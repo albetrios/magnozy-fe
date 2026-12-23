@@ -3,6 +3,7 @@ import { type ReactNode, useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
 import { formatAgo } from '@/lib/i18n/format-ago.ts';
+import { RECONNECT_STOP_REASONS } from '@/shared/api/channel-accounts-contracts.ts';
 import { PanelSkeleton } from '@/shared/components/PanelSkeleton/index.ts';
 import { RetryError } from '@/shared/components/RetryError/index.ts';
 import {
@@ -203,13 +204,6 @@ type StatusLook = {
   /** Sending is stopped (not the owner's pause): the warning tone of the list's "Needs attention". */
   warn: boolean;
 };
-
-/** The lane stops a reconnect fixes (magnozy-be `INSTAGRAM_SEND_STOP_REASONS`). */
-const RECONNECT_STOP_REASONS: readonly string[] = [
-  'login_expired',
-  'wrong_permission',
-  'account_not_shared',
-];
 
 /** Pure: the key of the sub line that says why sending is stopped and what to do (bug 12). */
 function stopSubKey(stopReason: string | null): string {

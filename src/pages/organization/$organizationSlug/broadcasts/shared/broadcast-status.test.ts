@@ -18,15 +18,20 @@ import { broadcastFixture } from './broadcasts.fixtures.ts';
 describe('broadcast-status', () => {
   it('gives each status its actions', () => {
     expect(actionsOf('draft')).toEqual(['edit', 'delete']);
-    expect(actionsOf('waiting_for_chats')).toEqual(['edit', 'cancel']);
+    expect(actionsOf('scheduled')).toEqual(['edit', 'cancel']);
+    expect(actionsOf('waiting_for_chats')).toEqual(['report', 'edit', 'cancel']);
     expect(actionsOf('sending')).toEqual(['report', 'cancel']);
     expect(actionsOf('done')).toEqual(['report', 'duplicate']);
     expect(actionsOf('cancelled')).toEqual(['duplicate']);
   });
 
-  it('opens reports for sending and done only', () => {
+  it('opens reports for the ones that send or sent, waiting for chats included (#21)', () => {
+    expect(hasReport('sending')).toBe(true);
     expect(hasReport('done')).toBe(true);
+    expect(hasReport('waiting_for_chats')).toBe(true);
     expect(hasReport('draft')).toBe(false);
+    expect(hasReport('scheduled')).toBe(false);
+    expect(hasReport('cancelled')).toBe(false);
     expect(isEditable('scheduled')).toBe(true);
     expect(isEditable('done')).toBe(false);
   });

@@ -92,6 +92,45 @@ describe('BroadcastsLayout', () => {
     expect(notice).not.toHaveTextContent('Resume it');
   });
 
+  it('says why Instagram stopped the sending, but only the pause while paused (bug 26)', async () => {
+    listBroadcasts.mockResolvedValue({
+      rows: [
+        broadcastFixture({
+          status: 'sending',
+          sending_stop: { reason: 'access_off', stop_until: null },
+        }),
+      ],
+      next: null,
+      hasMore: false,
+      estimatedTotal: 1,
+    });
+    const { unmount } = renderWithProviders(<BroadcastsLayout />);
+    expect(await screen.findByTestId('broadcasts-hold')).toHaveTextContent(
+      'Allow access to messages turned off for @sunny',
+    );
+    expect((await screen.findAllByText('On hold')).length).toBeGreaterThan(0);
+    unmount();
+
+    listChannelAccounts.mockResolvedValue([{ ...account, isPaused: true }]);
+    renderWithProviders(<BroadcastsLayout />);
+    expect(await screen.findByTestId('broadcast-card-bc_1')).toBeInTheDocument();
+    expect(screen.getByTestId('broadcasts-paused')).toBeInTheDocument();
+    expect(screen.queryByTestId('broadcasts-hold')).not.toBeInTheDocument();
+    expect(screen.queryByText('On hold')).not.toBeInTheDocument();
+  });
+
+  it('shows no stop note while the sending runs', async () => {
+    listBroadcasts.mockResolvedValue({
+      rows: [broadcastFixture({ status: 'sending' })],
+      next: null,
+      hasMore: false,
+      estimatedTotal: 1,
+    });
+    renderWithProviders(<BroadcastsLayout />);
+    expect(await screen.findByTestId('broadcast-card-bc_1')).toBeInTheDocument();
+    expect(screen.queryByTestId('broadcasts-hold')).not.toBeInTheDocument();
+  });
+
   it('words the cancel confirm for the row as the list has it now', async () => {
     const page = (status: 'scheduled' | 'sending') => ({
       rows: [broadcastFixture({ status, scheduled_at: '2027-06-01T10:00:00.000Z' })],

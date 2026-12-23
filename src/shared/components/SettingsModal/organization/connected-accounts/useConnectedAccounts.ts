@@ -117,21 +117,30 @@ export function usePauseAccount() {
 }
 
 /**
+ * What a disconnect refreshes: the accounts everywhere, and the `['broadcasts', organizationId]`
+ * family (broadcasts-query-keys.ts), whose unfinished broadcasts it cancels.
+ */
+function useInvalidateAllAfterDisconnect() {
+  const organizationId = useOrganizationId();
+  return [...useInvalidateAllWithShellList(), ['broadcasts', organizationId]];
+}
+
+/**
  * Mutation that disconnects one channel account, then refreshes every connected-accounts
- * query and the shell's account list, so the top bar and the account menu drop it at
- * once (bug 9).
+ * query, the shell's account list, so the top bar and the account menu drop it at once
+ * (bug 9), and the broadcasts it cancelled.
  */
 export function useDisconnectAccount() {
-  const invalidateKeys = useInvalidateAllWithShellList();
+  const invalidateKeys = useInvalidateAllAfterDisconnect();
   return useAppMutation({ mutationFn: api.disconnectAccount, invalidateKeys });
 }
 
 /**
  * Mutation that disconnects a Meta business connection, then refreshes every
- * connected-accounts query and the shell's account list (bug 9).
+ * connected-accounts query, the shell's account list (bug 9) and the broadcasts it cancelled.
  */
 export function useDisconnectBusiness() {
-  const invalidateKeys = useInvalidateAllWithShellList();
+  const invalidateKeys = useInvalidateAllAfterDisconnect();
   return useAppMutation({ mutationFn: api.disconnectBusiness, invalidateKeys });
 }
 

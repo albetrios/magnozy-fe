@@ -14,7 +14,7 @@ import {
 } from '../../../broadcasts.constants.ts';
 import { type EditorValues, scheduledAt } from '../../broadcast-editor-model.ts';
 import type { AudienceCount } from '../../broadcasts-contracts.ts';
-import { outsideOf } from './editor-summary.ts';
+import { outsideOf, skippedInAutomationOf } from './editor-summary.ts';
 import { useSummaryFormat } from './use-summary-format.ts';
 
 const KEYS = BROADCASTS_KEYS.editor.confirm;
@@ -53,12 +53,30 @@ function scheduleBody(
 }
 
 /**
+ * "{N} people get it now", or "Nobody gets it now"; `null` while the count still runs — no number
+ * is known then, and 0 would be untrue (#25).
+ */
+function sendBody(
+  t: TFunction,
+  count: AudienceCount | undefined,
+  notReached: number,
+  formatNumber: (value: number) => string,
+): string | null {
+  if (count?.matched == null) return null;
+  const now = Math.max(0, count.matched - notReached);
+  return now === 0
+    ? t(KEYS.sendNobody)
+    : t(KEYS.sendBody, { count: now, formattedCount: formatNumber(now) });
+}
+
+/**
  * The send confirm (broadcast-editor.md › Confirm bodies): "Send it now?"
  * with who gets it now, or "Schedule this broadcast?" with the time or the
  * days it waits — each followed, for a send now or at a set time, by who
- * won't get it (outside the 24-hour window). While the broadcast's account is
- * paused, that comes first: nothing goes out until it is resumed (D9), so
- * Send now leaves out "N get it now". It stays up until the save and send land.
+ * won't get it (skipped in an automation, then outside the 24-hour window).
+ * While the broadcast's account is paused, that comes first: nothing goes out
+ * until it is resumed (D9), so Send now leaves out "N get it now". It stays up
+ * until the save and send land.
  */
 export function SendConfirm({
   open,
@@ -87,19 +105,21 @@ export function SendConfirm({
     values.timing !== 'open' && outside > 0
       ? t(KEYS.sendOutside, { count: outside, formattedCount: formatNumber(outside) })
       : null;
+  const skipped = skippedInAutomationOf(values, count);
+  const skippedNote =
+    skipped > 0
+      ? t(KEYS.skipped, { count: skipped, formattedCount: formatNumber(skipped) })
+      : null;
   let body: string | null;
   if (isNow) {
-    const now = (count?.matched ?? 0) - outside;
-    body = pausedNote
-      ? null
-      : t(KEYS.sendBody, { count: now, formattedCount: formatNumber(now) });
+    body = pausedNote ? null : sendBody(t, count, outside + skipped, formatNumber);
   } else if (values.timing === 'open') {
     body = t(KEYS.scheduleOpenBody, { name, count: values.days });
   } else {
     const at = scheduledAt(values, format.timeZone);
     body = scheduleBody(t, name, at ? format.dateTime(at) : '', count, formatNumber);
   }
-  const description = [pausedNote, body, outsideNote]
+  const description = [pausedNote, body, skippedNote, outsideNote]
     .filter((sentence) => sentence !== null)
     .join(' ');
   return (

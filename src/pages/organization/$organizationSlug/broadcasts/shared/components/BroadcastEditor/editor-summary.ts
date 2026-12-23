@@ -72,6 +72,19 @@ export function outsideOf(count: AudienceCount | undefined): number {
   return Math.max(0, matched - (count?.can_receive_now ?? matched));
 }
 
+/**
+ * How many people a send now or at a set time skips because they are in an automation. The
+ * server counts them inside `can_receive_now`, so they are never also in `outsideOf`. 0 while
+ * the switch is off, for "When their chat opens", or while the count is unknown.
+ */
+export function skippedInAutomationOf(
+  values: EditorValues,
+  count: AudienceCount | undefined,
+): number {
+  if (!values.skipInAutomation || values.timing === 'open') return 0;
+  return count?.skipped_in_automation ?? 0;
+}
+
 /** The notes under the summary: the 24-hour window, recent broadcasts, automations. */
 export function notesOf(
   t: TFunction,

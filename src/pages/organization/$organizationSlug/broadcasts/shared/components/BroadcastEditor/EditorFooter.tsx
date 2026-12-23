@@ -26,6 +26,7 @@ export function EditorFooter({
   ready,
   missing,
   busy,
+  canSend = true,
   onSaveDraft,
   onSubmit,
 }: {
@@ -36,6 +37,8 @@ export function EditorFooter({
   /** "Fill in a name, … first" — the tooltip while not ready. */
   missing: string;
   busy: 'draft' | 'send' | null;
+  /** Off once the broadcast started (#17) or was cancelled while the editor was open: only Save draft is left. */
+  canSend?: boolean;
   onSaveDraft: () => void;
   onSubmit: () => void;
 }) {
@@ -64,23 +67,25 @@ export function EditorFooter({
       >
         {t(KEYS.saveDraft)}
       </Button>
-      <Button
-        type="button"
-        data-testid={BROADCASTS_TEST_IDS.submit}
-        aria-disabled={!ready}
-        title={ready ? undefined : missing}
-        isLoading={busy === 'send'}
-        disabled={busy !== null}
-        onClick={onSubmit}
-        variant={ready ? 'default' : 'secondary'}
-        className={cn(
-          'min-h-11 rounded-xl',
-          !ready && 'bg-muted text-muted-foreground hover:bg-muted',
-        )}
-      >
-        <PrimaryIcon aria-hidden />
-        {timing === 'now' ? t(KEYS.sendNow) : t(KEYS.schedule)}
-      </Button>
+      {canSend ? (
+        <Button
+          type="button"
+          data-testid={BROADCASTS_TEST_IDS.submit}
+          aria-disabled={!ready}
+          title={ready ? undefined : missing}
+          isLoading={busy === 'send'}
+          disabled={busy !== null}
+          onClick={onSubmit}
+          variant={ready ? 'default' : 'secondary'}
+          className={cn(
+            'min-h-11 rounded-xl',
+            !ready && 'bg-muted text-muted-foreground hover:bg-muted',
+          )}
+        >
+          <PrimaryIcon aria-hidden />
+          {timing === 'now' ? t(KEYS.sendNow) : t(KEYS.schedule)}
+        </Button>
+      ) : null}
     </BottomSheetFooter>
   );
 }
