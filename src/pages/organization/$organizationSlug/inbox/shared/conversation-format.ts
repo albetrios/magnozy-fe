@@ -35,8 +35,9 @@ function reactionLine(preview: string | null, t: TFunction): string {
     : t(INBOX_KEYS.preview.reactedPlain);
 }
 
-/** The body of a row's preview line: a reaction in words, the text, else the kind's name. */
+/** The body of a row's preview line: taken back, a reaction in words, the text, else the kind's name. */
 function previewBody(last: Conversation['last_message'], t: TFunction): string {
+  if (last.is_unsent) return t(INBOX_KEYS.message.removed);
   if (last.kind === 'reaction') return reactionLine(last.preview, t);
   return last.preview ?? kindLabel(last.kind, t);
 }
@@ -45,7 +46,7 @@ function previewBody(last: Conversation['last_message'], t: TFunction): string {
  * A row's preview line (inbox.md › preview prefix rules): the team's own
  * replies read "You: …", the automations' and broadcasts' "magnozy: …", the
  * contact's stand alone; a message with no text names its kind, a reaction
- * says she reacted.
+ * says she reacted, one taken back says "Message removed" as the chat does.
  */
 export function previewText(conversation: Conversation, t: TFunction): string {
   const { last_message: last } = conversation;

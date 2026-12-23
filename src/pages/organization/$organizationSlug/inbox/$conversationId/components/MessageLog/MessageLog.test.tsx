@@ -84,6 +84,34 @@ describe('MessageLog', () => {
     expect(await screen.findByTestId('inbox-retry')).toBeInTheDocument();
   });
 
+  it('reads the chat again for a picture that would not load, three times at most (fix-inbox-truth-and-handover #3)', async () => {
+    let read = 0;
+    listMessages.mockImplementation(async () => {
+      read += 1;
+      const url = `https://files.example/a.jpg?signed=${read}`;
+      const photo = messageFixture({ kind: 'image', text: null });
+      return {
+        rows: [{ ...photo, attachments: [{ type: 'image', url, caption: null }] }],
+        next: null,
+        hasMore: false,
+      };
+    });
+    renderWithProviders(<MessageLog conversationId="igc_1" handle="@sunny" />);
+    await screen.findByRole('button', { name: 'Photo or video' });
+    vi.useFakeTimers({ shouldAdvanceTime: true });
+    try {
+      for (const reads of [2, 3, 4, 4]) {
+        const thumb = await screen.findByRole('button', { name: 'Photo or video' });
+        fireEvent.error(thumb.querySelector('img') as HTMLImageElement);
+        fireEvent.error(thumb.querySelector('video') as HTMLVideoElement);
+        await act(() => vi.advanceTimersByTimeAsync(61_000));
+        expect(listMessages).toHaveBeenCalledTimes(reads);
+      }
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
   describe('a reply that may already have arrived (#2)', () => {
     it('asks before sending it again: Retry posts nothing until "Send again"', async () => {
       answerRows([failedReply('no_answer')]);
