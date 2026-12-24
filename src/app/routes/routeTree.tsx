@@ -26,7 +26,6 @@ import { gatewayFromManifest } from '@/core/security/gateway.ts';
 import { ERRORS_KEYS, ERRORS_NS } from '@/lib/i18n/errors.constants.ts';
 import i18n from '@/lib/i18n/i18n.ts';
 import { I18N_NAMESPACES } from '@/lib/i18n/namespaces.ts';
-import { onceAsync } from '@/lib/lazy-module.ts';
 import {
   organizationAutomations,
   organizationForbidden,
@@ -75,6 +74,7 @@ import { validateInboxSearch } from '@/pages/organization/$organizationSlug/inbo
 import { manifest as organizationShellManifest } from '@/pages/organization/$organizationSlug/organization-slug.manifest.ts';
 import { manifest as pausedManifest } from '@/pages/organization/$organizationSlug/paused/paused.manifest.ts';
 import { manifest as workspacesManifest } from '@/pages/workspaces/workspaces.manifest.ts';
+import { loadShellDataPrefetch } from '@/shared/api/shell-data-prefetch-loader.ts';
 import { awaitAuthBootstrap } from '@/shared/auth/service.ts';
 import { AppearanceDialogLazy } from '@/shared/components/AppearanceDialog/index.ts';
 import { AppSplashSlotLazy } from '@/shared/components/AppSplashSlot/index.ts';
@@ -356,9 +356,6 @@ function preloadReturningVisit(pathname: string): Promise<unknown> {
   }
   return Promise.allSettled(warm);
 }
-
-/** The shell's first-read prefetch, a chunk of its own (see `shell-data-prefetch.ts`). */
-const loadShellDataPrefetch = onceAsync(() => import('./shell-data-prefetch.ts'));
 
 /** Prefetch the shell's first read for the active organization; nothing before one is set. */
 async function prefetchShellData(): Promise<void> {

@@ -10,6 +10,7 @@ import { APP_SPLASH_SKIP } from '@/lib/app-splash.ts';
 import { PRODUCT_NAMESPACE } from '@/lib/product-identity.ts';
 import { ANALYTICS_EVENTS } from '@/shared/analytics/analytics.constants.ts';
 import { captureAnalyticsEvent } from '@/shared/analytics/capture.ts';
+import { loadShellDataPrefetch } from '@/shared/api/shell-data-prefetch-loader.ts';
 import { broadcastLogout } from '@/shared/auth/auth-channel.ts';
 import { skipAutoGoogleSignIn } from '@/shared/auth/auto-google-sign-in.ts';
 import {
@@ -37,6 +38,7 @@ import { useAuthStore } from '@/shared/store/useAuthStore/index.ts';
 import { useOnboardingStore } from '@/shared/store/useOnboardingStore/index.ts';
 import { useOrganizationStore } from '@/shared/store/useOrganizationStore/index.ts';
 import { type MeContext, meContextQueryKey } from '@/shared/tenancy/me-context.ts';
+import { removeOrganizationQueries } from '@/shared/tenancy/organization-queries.ts';
 import {
   hydrateSessionContext,
   invalidateSessionContext,
@@ -728,11 +730,18 @@ export async function establishSession(accessToken: string): Promise<void> {
   // Signing in is activity: the idle clock a load or the dialog reads starts here, not at a
   // stamp the previous session left.
   markActivity();
+  // On demand: none of it belongs in the entry chunk. A failure is left to the later readers.
+  loadShellDataPrefetch()
+    .then((reads) => reads.startSignInReads(accessToken))
+    .catch(() => undefined);
   try {
     await hydrateSessionFromContext(generation);
     if (generation === authGeneration) scheduleTokenRefresh();
   } catch (error) {
     if (generation !== authGeneration) return;
+    // What the early reads cached was read for a session that never began.
+    invalidateSessionContext();
+    removeOrganizationQueries(organizationClaimOf(accessToken) ?? '');
     clearAccessToken();
     clearSessionStart();
     throw error;

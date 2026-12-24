@@ -122,6 +122,9 @@ Where the time was, in the order it was found:
    the accounts read (`shell-data-prefetch.ts`). Cold `/organization/<slug>/automations`,
    150 ms latency + 1.6 Mbps + 4× CPU, median of 3: LCP 5.87 → 5.06 s. Desktop is
    unchanged (2.48 s): there the splash's design floor below sets LCP.
+5. **A request waterfall after sign-in** — me/context, _then_ the pending invitations `/`
+   waits on, _then_ the workspace's accounts. → `establishSession` sends the last two beside
+   me/context (`startSignInReads`), and the later readers join them.
 
 Expect a smaller relative gain on a slow link: under 150 ms latency + 4× CPU the
 same change is worth roughly 250–400 ms, because JS evaluation and latency
