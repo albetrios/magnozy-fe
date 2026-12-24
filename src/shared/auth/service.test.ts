@@ -60,6 +60,18 @@ vi.mock('@/shared/auth/refresh-timer.ts', () => ({
   cancelTokenRefresh: vi.fn(),
 }));
 
+const { startSignInReadsMock, dropSignInInvitationsMock, dropSignInReadsMock } =
+  vi.hoisted(() => ({
+    startSignInReadsMock: vi.fn(),
+    dropSignInInvitationsMock: vi.fn(),
+    dropSignInReadsMock: vi.fn(),
+  }));
+vi.mock('@/shared/tenancy/sign-in-reads.ts', () => ({
+  startSignInReads: startSignInReadsMock,
+  dropSignInInvitations: dropSignInInvitationsMock,
+  dropSignInReads: dropSignInReadsMock,
+}));
+
 /** Helper to create a minimal JWT (base64url) */
 function makeJwt(payload: Record<string, unknown>): string {
   const encode = (obj: Record<string, unknown>) =>
@@ -784,6 +796,12 @@ describe('auth/service', () => {
   });
 
   describe('establishSession', () => {
+    beforeEach(() => {
+      startSignInReadsMock.mockClear();
+      dropSignInInvitationsMock.mockClear();
+      dropSignInReadsMock.mockClear();
+    });
+
     it('seeds the me/context cache + header user from one canonical read', async () => {
       fetchMeContextMock.mockResolvedValueOnce(SAMPLE_CTX);
 
@@ -802,6 +820,23 @@ describe('auth/service', () => {
 
       await expect(establishSession(VALID_TOKEN)).rejects.toThrow('500');
       expect(getAccessToken()).toBeNull();
+      expect(dropSignInReadsMock).toHaveBeenCalledOnce();
+    });
+
+    it('starts the landing reads with the token, before me/context answers', async () => {
+      const context = deferred<MeContext>();
+      fetchMeContextMock.mockReturnValueOnce(context.promise);
+
+      const signIn = establishSession(VALID_TOKEN);
+
+      expect(startSignInReadsMock).toHaveBeenCalledExactlyOnceWith(VALID_TOKEN);
+      // The previous person's invitations are gone before the new read starts.
+      expect(dropSignInInvitationsMock.mock.invocationCallOrder[0]).toBeLessThan(
+        startSignInReadsMock.mock.invocationCallOrder[0]!,
+      );
+      context.resolve(SAMPLE_CTX);
+      await signIn;
+      expect(dropSignInReadsMock).not.toHaveBeenCalled();
     });
   });
   describe('auth completion ordering', () => {

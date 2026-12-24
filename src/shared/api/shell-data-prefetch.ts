@@ -10,9 +10,9 @@ import { channelAccountQueryKeys } from '@/shared/api/channel-accounts-query-key
  * @remarks
  * Same key and fetcher as `useChannelAccounts`, so the mounted hook reads this
  * entry instead of asking again (the default `staleTime` keeps it fresh). Called
- * from the shell route's loader — after the guards have signed the visit in and set
- * the active organization — so it never reads for a visitor who may not see the
- * workspace. A failure is left to the hook, which owns the retry. Its own chunk:
+ * from the shell route's loader, after the guards have set the active organization, and
+ * by a sign-in for the organization its token names (`startSignInReads`) — so it only
+ * reads with a session. A failure is left to the hook, which owns the retry. Its own chunk:
  * `routeTree.tsx` is the entry chunk, and the fetcher's schema must not ride in it.
  */
 export function prefetchShellData(organizationId: string): Promise<void> {

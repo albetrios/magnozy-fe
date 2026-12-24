@@ -358,7 +358,9 @@ function preloadReturningVisit(pathname: string): Promise<unknown> {
 }
 
 /** The shell's first-read prefetch, a chunk of its own (see `shell-data-prefetch.ts`). */
-const loadShellDataPrefetch = onceAsync(() => import('./shell-data-prefetch.ts'));
+const loadShellDataPrefetch = onceAsync(
+  () => import('@/shared/api/shell-data-prefetch.ts'),
+);
 
 /** Prefetch the shell's first read for the active organization; nothing before one is set. */
 async function prefetchShellData(): Promise<void> {

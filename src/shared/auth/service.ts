@@ -41,6 +41,11 @@ import {
   hydrateSessionContext,
   invalidateSessionContext,
 } from '@/shared/tenancy/session-context.ts';
+import {
+  dropSignInInvitations,
+  dropSignInReads,
+  startSignInReads,
+} from '@/shared/tenancy/sign-in-reads.ts';
 
 import type { AuthUser } from './types.ts';
 
@@ -719,6 +724,7 @@ async function doSilentRefresh(generation: number): Promise<void> {
 
 export async function establishSession(accessToken: string): Promise<void> {
   const generation = beginAuthGeneration();
+  dropSignInInvitations();
   // An interactive sign-in supersedes any sign-out still waiting to reach the
   // server: the old refresh cookie has just been replaced, and a marker left
   // behind would revoke THIS session on the next boot.
@@ -728,11 +734,13 @@ export async function establishSession(accessToken: string): Promise<void> {
   // Signing in is activity: the idle clock a load or the dialog reads starts here, not at a
   // stamp the previous session left.
   markActivity();
+  startSignInReads(accessToken);
   try {
     await hydrateSessionFromContext(generation);
     if (generation === authGeneration) scheduleTokenRefresh();
   } catch (error) {
     if (generation !== authGeneration) return;
+    dropSignInReads();
     clearAccessToken();
     clearSessionStart();
     throw error;
