@@ -18,6 +18,7 @@ const copy = (key: string, values?: Record<string, unknown>) =>
   i18n.t(key, { ns: SETTINGS_NS, lng: 'en', ...values });
 
 const P = SETTINGS_KEYS.panels.connectedAccounts.page;
+const D = SETTINGS_KEYS.panels.connectedAccounts.detail;
 
 const {
   useBusinessesMock,
@@ -172,7 +173,7 @@ describe('ConnectedAccountsList', () => {
       copy(P.rowAutomations, { count: 3, formatted: '3' }),
     );
     expect(rows[1]).not.toHaveTextContent(/follower/);
-    expect(rows[1]).toHaveTextContent(copy(P.rowAutomationsUnknown));
+    expect(rows[1]).toHaveTextContent(copy(D.pausedSub));
     // The business row names who connected it by first name, as the design does.
     expect(screen.getByTestId('connected-business')).toHaveTextContent('Ada');
     expect(screen.getByTestId('connected-business')).not.toHaveTextContent('Lovelace');
@@ -181,6 +182,32 @@ describe('ConnectedAccountsList', () => {
     expect(navigateMock).toHaveBeenCalledWith({ href: '/organization/acme/connect' });
     expect(screen.getByTestId('connected-ads-allow')).toBeInTheDocument();
     expect(await axe(container)).toHaveNoViolations();
+  });
+
+  it('says a paused account is paused and counts nothing, then counts again (AU-S1)', () => {
+    const withAccounts = (...accounts: ReturnType<typeof account>[]) =>
+      useBusinessesMock.mockReturnValue(
+        businessesResult({ data: [{ ...BUSINESS, accounts }] }),
+      );
+    const uncounted = account('acc_2', 'shop');
+    withAccounts(
+      account('acc_1', 'studio', { followers: 1204, isPaused: true }),
+      uncounted,
+    );
+    const { rerender } = render(<ConnectedAccountsList />);
+    const counted = copy(P.rowAutomations, { count: 3, formatted: '3' });
+    const [paused, other] = screen.getAllByTestId('connected-account');
+    expect(paused).toHaveTextContent(copy(P.chip.paused));
+    expect(paused).toHaveTextContent(copy(D.pausedSub));
+    expect(paused).toHaveTextContent('1,204');
+    expect(paused).not.toHaveTextContent(counted);
+    expect(other).toHaveTextContent(copy(P.rowAutomationsUnknown));
+
+    withAccounts(account('acc_1', 'studio', { followers: 1204 }), uncounted);
+    rerender(<ConnectedAccountsList />);
+    const [resumed] = screen.getAllByTestId('connected-account');
+    expect(resumed).toHaveTextContent(counted);
+    expect(resumed).not.toHaveTextContent(copy(D.pausedSub));
   });
 
   it('is read-only for a member', () => {

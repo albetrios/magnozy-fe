@@ -317,6 +317,20 @@ describe('getAccountAutomationCounts', () => {
     );
   });
 
+  it('counts as live only the ones that answer now, as the top bar does (AU-L2)', async () => {
+    getMock.mockResolvedValueOnce({
+      data: [{ id: 'aut_1' }, { id: 'aut_2' }, { id: 'aut_3' }],
+      meta: {
+        totals: { live_count: 3, answering_count: 1 },
+        pagination: { has_more: false },
+      },
+    });
+    await expect(getAccountAutomationCounts('acc_1')).resolves.toEqual({
+      live: 1,
+      total: 3,
+    });
+  });
+
   it('counts the rows of the last page when the meta gives no estimate', async () => {
     getMock.mockResolvedValueOnce({
       data: [{ id: 'aut_1' }, { id: 'aut_2' }, { id: 'aut_3' }],

@@ -151,6 +151,7 @@
     }
   },
   "liveToast": "“{{name}}” is live 🎉",
+  "onAccountPausedToast": "“{{name}}” 자동화가 켜져 있지만 계정이 일시중지되었습니다. 계정을 다시 시작할 때까지 아무도 답장을 받지 못합니다.",
   "welcomeToast": "Welcome to {{workspace}}, {{firstName}}",
   "createFailed": "Couldn't create the automation. Try again.",
   "connectFirst": "Connect Instagram to put it live.",

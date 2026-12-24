@@ -424,7 +424,8 @@ function AccountAvatar({ name, index }: { name: string; index: number }) {
 
 /**
  * An account row's sub (md row.sub): "{Display} · {N followers} · {N automations}" —
- * followers only when known, automations "—" until counted (D111).
+ * followers only when known, automations "—" until counted (D111). While the account is paused it
+ * says so in the automations' place (AU-S1): a number there reads as automations at work.
  */
 function useAccountRowSummary(account: ConnectedAccount): string {
   const { t } = useTranslation(SETTINGS_NS);
@@ -437,11 +438,13 @@ function useAccountRowSummary(account: ConnectedAccount): string {
       t(P.rowFollowers, { count: followers, formatted: formatNumber(followers) }),
     );
   }
-  parts.push(
-    total === null
-      ? t(P.rowAutomationsUnknown)
-      : t(P.rowAutomations, { count: total, formatted: formatNumber(total) }),
-  );
+  const automations = () => {
+    if (account.isPaused)
+      return t(SETTINGS_KEYS.panels.connectedAccounts.detail.pausedSub);
+    if (total === null) return t(P.rowAutomationsUnknown);
+    return t(P.rowAutomations, { count: total, formatted: formatNumber(total) });
+  };
+  parts.push(automations());
   return parts.join(' · ');
 }
 

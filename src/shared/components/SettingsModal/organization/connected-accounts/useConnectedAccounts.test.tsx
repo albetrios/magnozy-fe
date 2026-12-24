@@ -4,6 +4,7 @@ import type { ReactNode } from 'react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { useOrganizationStore } from '@/shared/store/useOrganizationStore/index.ts';
+import { myOrganizationsQueryKey } from '@/shared/tenancy/my-organization-summaries.ts';
 
 import {
   useDisconnectAccount,
@@ -26,7 +27,7 @@ function setup() {
     <QueryClientProvider client={client}>{children}</QueryClientProvider>
   );
   const { result } = renderHook(() => usePauseAccount(), { wrapper });
-  return { result, invalidate };
+  return { result, invalidate, client };
 }
 
 function setupDisconnect(
@@ -61,6 +62,20 @@ describe('usePauseAccount', () => {
       expect(invalidate).toHaveBeenCalledWith({
         queryKey: ['settings', 'connected-accounts', 'org_1'],
       });
+    },
+  );
+
+  it.each([
+    ['pausing', true],
+    ['resuming', false],
+  ])(
+    'after %s, the workspaces page reads its live counts again (AU-S1)',
+    async (_label, pause) => {
+      const { result, client } = setup();
+      const cards = [...myOrganizationsQueryKey, 'cards'];
+      client.setQueryData(cards, [{ liveAutomations: 3 }]);
+      await act(() => result.current.mutateAsync({ id: 'cha_1', pause }));
+      expect(client.getQueryState(cards)?.isInvalidated).toBe(true);
     },
   );
 });

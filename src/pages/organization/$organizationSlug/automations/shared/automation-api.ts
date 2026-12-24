@@ -26,6 +26,7 @@ import {
   type TriggerType,
 } from './automation-contracts.ts';
 import { automationWarningsOf } from './automation-warnings.ts';
+import type { PlanPartSwitches } from './plan-locks.ts';
 
 /*
  * The automations family's reads and status writes over `apiClient` (through the typed
@@ -115,6 +116,8 @@ export async function listHealthProblems({
 const automationContentWire = z.object({
   stopped_reason: z.string().nullish(),
   keywords: z.array(z.string()),
+  is_public_reply_enabled: z.boolean().nullish(),
+  is_reply_like_person_enabled: z.boolean().nullish(),
   // The API types `steps` as an empty record: read loosely, so a shape this check does not know
   // never hides the words.
   steps: z
@@ -149,15 +152,29 @@ const automationContentWire = z.object({
           }),
         )
         .nullish(),
+      email: z.object({ on: z.boolean().optional() }).nullish(),
+      phone: z.object({ on: z.boolean().optional() }).nullish(),
     })
     .catch({}),
 });
 
-/** What the list checks before it offers a go-live: the words and what is sent (first versions, as the builder shows). */
-export interface AutomationContent extends CheckedPromises {
+/** What the list checks before it offers a go-live: the words, what is sent (first versions, as the builder shows) and the parts a plan can lock. */
+export interface AutomationContent extends CheckedPromises, PlanPartSwitches {
   keywords: string[];
   /** Why it stopped by itself; `null` once an edit cleared it, or when it never did. */
   stoppedReason: string | null;
+}
+
+/** Pure: the switches of the parts a plan can lock, off when the detail does not say. */
+function planPartSwitchesOf(
+  wire: z.infer<typeof automationContentWire>,
+): PlanPartSwitches {
+  return {
+    publicReplyOn: wire.is_public_reply_enabled === true,
+    humanOn: wire.is_reply_like_person_enabled === true,
+    emailOn: wire.steps.email?.on === true,
+    phoneOn: wire.steps.phone?.on === true,
+  };
 }
 
 /**
@@ -171,11 +188,13 @@ export async function getAutomationContent(
   const res = await api.get('/app/automations/{automation_id}', {
     params: { automation_id: automationId },
   });
-  const { keywords, steps, stopped_reason } = automationContentWire.parse(res.data);
+  const wire = automationContentWire.parse(res.data);
+  const { keywords, steps, stopped_reason } = wire;
   const hello = steps.hello?.versions?.[0];
   return {
     keywords,
     stoppedReason: stopped_reason ?? null,
+    ...planPartSwitchesOf(wire),
     helloOn: steps.hello?.on === true,
     helloText: hello?.text ?? '',
     helloButtons: (hello?.buttons ?? []).map(({ title, action }) => ({

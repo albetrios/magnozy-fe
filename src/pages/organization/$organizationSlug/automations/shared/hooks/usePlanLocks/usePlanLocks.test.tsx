@@ -5,7 +5,12 @@ import { billingQueryKeys } from '@/shared/api/billing-query-keys.ts';
 import { useOrganizationStore } from '@/shared/store/useOrganizationStore/index.ts';
 import { renderWithProviders } from '@/tests/utils/renderWithProviders.tsx';
 
-import { planLocksKey, usePlanLocks, useReadPlanLocks } from './usePlanLocks.ts';
+import {
+  planLocksKey,
+  useFetchPlanLocks,
+  usePlanLocks,
+  useReadPlanLocks,
+} from './usePlanLocks.ts';
 
 const { account, listPlanLockedFeatures } = vi.hoisted(() => ({
   account: { current: { id: 'cha_1' } as { id: string } | null },
@@ -78,6 +83,27 @@ describe('usePlanLocks (#39)', () => {
     renderWithProviders(<Probe />);
     expect(await screen.findByTestId('locks')).toHaveTextContent('none');
     expect(listPlanLockedFeatures).not.toHaveBeenCalled();
+  });
+
+  it('tells the list a read failed, so it promises nothing (AU-L3)', async () => {
+    listPlanLockedFeatures.mockRejectedValue(new Error('offline'));
+    const outcomes: string[] = [];
+    function Fetcher() {
+      const fetchLocks = useFetchPlanLocks();
+      const press = () =>
+        void fetchLocks().then(
+          () => outcomes.push('read'),
+          () => outcomes.push('failed'),
+        );
+      return (
+        <button type="button" onClick={press}>
+          fetch
+        </button>
+      );
+    }
+    renderWithProviders(<Fetcher />);
+    fireEvent.click(await screen.findByRole('button', { name: 'fetch' }));
+    await waitFor(() => expect(outcomes).toEqual(['failed']));
   });
 
   it('reads the plan again on demand, and a failed read holds nothing back', async () => {

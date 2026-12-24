@@ -5,7 +5,7 @@ import {
   missingStarterLink,
 } from '@/shared/app/starter-message.ts';
 
-import type { PlanLockableFeature } from '../../shared/plan-locks.ts';
+import { type PlanLockableFeature, planPartsOn } from '../../shared/plan-locks.ts';
 import { isUntestedTrigger } from '../../shared/start-catalog.ts';
 import {
   COMMENT_TRIGGERS,
@@ -241,8 +241,20 @@ function optionalStepIssues(values: BuilderValues): BuilderIssue[] {
 /** No part locked: the plan read loads, failed, or the plan has every part. */
 const NO_LOCKS: ReadonlySet<PlanLockableFeature> = new Set();
 
-/** The problems a plan change alone fixes ({@link planLockIssues}). */
-const PLAN_LOCK_ISSUES: readonly string[] = ['planHuman', 'planEmail', 'planPhone'];
+/** The issue each part the plan leaves off is, and the section it lives in ({@link planLockIssues}). */
+const PLAN_LOCK_ISSUE_OF: Record<
+  PlanLockableFeature,
+  { key: string; step: BuilderStep }
+> = {
+  reply_like_person: { key: 'planHuman', step: 'publicReply' },
+  email_ask: { key: 'planEmail', step: 'collect' },
+  phone_ask: { key: 'planPhone', step: 'collect' },
+};
+
+/** The problems a plan change alone fixes. */
+const PLAN_LOCK_ISSUES: readonly string[] = Object.values(PLAN_LOCK_ISSUE_OF).map(
+  ({ key }) => key,
+);
 
 /** Pure: whether a problem is a part the plan leaves off — worth reading the plan again for. */
 export function isPlanLock(issue: BuilderIssue | undefined): boolean {
@@ -258,22 +270,10 @@ function planLockIssues(
   locks: ReadonlySet<PlanLockableFeature>,
 ): BuilderIssue[] {
   const steps = railSteps(values.triggerType);
-  const parts: (BuilderIssue & { feature: PlanLockableFeature; on: boolean })[] = [
-    {
-      feature: 'reply_like_person',
-      on: values.publicReplyOn && values.humanOn,
-      key: 'planHuman',
-      step: 'publicReply',
-    },
-    { feature: 'email_ask', on: values.emailOn, key: 'planEmail', step: 'collect' },
-    { feature: 'phone_ask', on: values.phoneOn, key: 'planPhone', step: 'collect' },
-  ];
-  return parts
-    .filter(({ feature, on, step }) => {
-      const isShown = step !== 'trigger' && steps.includes(step);
-      return on && isShown && locks.has(feature);
-    })
-    .map(({ key, step }) => ({ key, step }));
+  return planPartsOn(values)
+    .filter((part) => locks.has(part))
+    .map((part) => PLAN_LOCK_ISSUE_OF[part])
+    .filter(({ step }) => steps.includes(step));
 }
 
 /**

@@ -32,8 +32,14 @@ and the builder's pill and footer hint use it. The hero counts as answering only
 how many are stopped (#32); `?status=notAnswering` holds the last three reasons, and Live picked with
 every live one held back points to it. While the account is paused the hero says so and links to its
 Settings page to resume it (`channel-account:manage`; others are only told); the shell's top bar says it
-too (`PausedNote`) and its Automations badge is gone. When the page's own count moves, the top bar's
-totals are read again.
+too (`PausedNote`) and its Automations badge is gone. The Getting started card and both go-live confirms
+say it too (`shared/paused-account.ts`): nothing promises answers the pause holds back. After
+a go-live, a resume or an Undo the toast says it is on and answers nobody yet, with no confetti. When the page's
+own count moves, the top bar's totals are read again.
+
+**Go live from the list** reads the automation first and names what stops it in place of the confirm
+("can't go live yet"): what is missing, and a step that is on and the plan leaves off (AU-L3), for a
+draft and a paused one alike — magnozy-be refuses both. A failed read offers nothing and says so.
 
 A refused-text stop also becomes a `text_refused` problem made here (`withTextRefusals`), with "Edit
 message" in the strip and in the builder's Problems card, in place of its delivery problems: a retry

@@ -23,6 +23,7 @@ import {
   withTextRefusals,
 } from '../../../../shared/automation-contracts.ts';
 import { automationHrefs } from '../../../../shared/automation-hrefs.ts';
+import { pausedAccountNote } from '../../../../shared/paused-account.ts';
 import { type WhyAction, whyLinesOf } from '../../../../shared/problem-why.ts';
 import {
   BUILDER_KEYS as KEYS,
@@ -127,6 +128,10 @@ export function ProblemsCard({
     onRetried: () => void query.refetch(),
   });
   if (automation?.status !== 'live') return null;
+  const pausedNote = pausedAccountNote(tList, {
+    handle: atHandle(account),
+    paused: account?.isPaused ? { accountId, canResume: canReconnect } : null,
+  });
   const problems = problemsOf(automation, query.data ?? []);
   if (problems.length === 0) return null;
 
@@ -150,6 +155,7 @@ export function ProblemsCard({
               busy={busyId === problem.id}
               canFix={canFix}
               canReconnect={canReconnect}
+              pausedNote={pausedNote}
               onAction={(action) =>
                 action === 'edit' ? onEditMessage() : void fix(problem, action)
               }
@@ -224,12 +230,15 @@ function WhyItem({
   busy,
   canFix,
   canReconnect,
+  pausedNote,
   onAction,
 }: {
   problem: HealthProblem;
   busy: boolean;
   canFix: boolean;
   canReconnect: boolean;
+  /** Said in place of a next step that has people answered meanwhile, while the account is paused. */
+  pausedNote: string | null;
   onAction: (action: WhyAction) => void;
 }) {
   const { t } = useTranslation(BUILDER_NS);
@@ -251,7 +260,9 @@ function WhyItem({
         {lines.length === 0 ? (
           <li className="text-[0.8125rem]">
             <p>{t(KEYS.problemsWaiting)}</p>
-            <p className="text-muted-foreground">{t(KEYS.problemsWaitingNext)}</p>
+            <p className="text-muted-foreground">
+              {pausedNote ?? t(KEYS.problemsWaitingNext)}
+            </p>
           </li>
         ) : null}
         {lines.map(({ group, count, action }) => (
@@ -261,7 +272,9 @@ function WhyItem({
           >
             <div className="min-w-0 flex-1">
               <p>{t(KEYS.problemWhy(group), { count })}</p>
-              <p className="text-muted-foreground">{t(KEYS.problemWhyNext(group))}</p>
+              <p className="text-muted-foreground">
+                {(group === 'late' && pausedNote) || t(KEYS.problemWhyNext(group))}
+              </p>
             </div>
             {action ? (
               <FixButton

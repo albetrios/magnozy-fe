@@ -8,6 +8,8 @@ export interface IdentityAccount {
   handle: string;
   /** The account is in error: Meta needs it reconnected (the red dot, "Needs reconnecting"). */
   needsReconnect?: boolean;
+  /** The account is paused in Settings: "Paused" and a quiet dot, never the live one (AU-S1). */
+  isPaused?: boolean;
 }
 
 /**
@@ -20,6 +22,7 @@ export function toIdentityAccount(account: ChannelAccount): IdentityAccount {
     name: account.handle,
     handle: account.handle,
     needsReconnect: account.status === 'error',
+    isPaused: account.isPaused,
   };
 }
 

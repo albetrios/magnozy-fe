@@ -28,6 +28,8 @@ import { notReadyReason } from './not-ready-reason.ts';
  */
 export interface StatusConfirmProps {
   pending: PendingAction | null;
+  /** Set while the account is paused: no confirm may then say the automation answers (AU-S1). */
+  pausedNote?: string | null;
   keepFollowUps: boolean;
   onKeepFollowUps: (keep: boolean) => void;
   /** How many days "Answer missed comments" reads back (1–7). */
@@ -59,6 +61,21 @@ const DAY_CHOICES = Array.from(
   (_, index) => ANSWER_MISSED_DAYS.min + index,
 );
 
+/** Pure: pause's words — a paused account's automation is not said to stop answering: it does not. */
+function pauseBodyKey(pausedNote: string | null | undefined): string {
+  return pausedNote ? KEYS.confirm.pause.bodyAccountPaused : KEYS.confirm.pause.body;
+}
+
+/** The paused account, on a line of its own under a confirm that promises messages. */
+function PausedLine({ note }: { note: string | null | undefined }) {
+  return note ? <span className="mt-2 block font-semibold">{note}</span> : null;
+}
+
+/** Pure: whether a confirm says the automation starts answering — what a paused account holds back. */
+function startsAnswering(kind: PendingAction['kind']): boolean {
+  return kind === 'goLive' || kind === 'resume';
+}
+
 /**
  * The confirm every row action waits on (automations.md › Confirms): go live, resume, pause
  * (red, with "Keep follow-ups already on the way — they wait and go out when it’s on again" in its own box, on by default →
@@ -67,6 +84,7 @@ const DAY_CHOICES = Array.from(
  */
 export function StatusConfirm({
   pending,
+  pausedNote,
   keepFollowUps,
   onKeepFollowUps,
   answerMissedDays,
@@ -82,7 +100,8 @@ export function StatusConfirm({
   const name = pending?.row.name ?? '';
   const copy = KEYS.confirm[kind];
 
-  let description: ReactNode = t(copy.body, { name });
+  let description: ReactNode =
+    (startsAnswering(kind) && pausedNote) || t(copy.body, { name });
   if (pending?.kind === 'notReady') {
     description = t(KEYS.confirm.notReady.body, {
       reason: notReadyReason(pending.problems, t(KEYS.confirm.notReady.noKeywords)),
@@ -90,7 +109,7 @@ export function StatusConfirm({
   } else if (pending?.kind === 'pause') {
     description = (
       <>
-        {t(KEYS.confirm.pause.body)}
+        {t(pauseBodyKey(pausedNote))}
         <span
           data-slot="card"
           className="bg-card text-foreground mt-3.5 flex w-full items-center gap-3 rounded-2xl border px-4 py-3 text-start text-sm font-semibold"
@@ -109,6 +128,7 @@ export function StatusConfirm({
     description = (
       <>
         {t(KEYS.confirm.answerMissed.body)}
+        <PausedLine note={pausedNote} />
         <span className="text-foreground mt-3.5 block text-sm font-semibold" id={daysId}>
           {t(KEYS.confirm.answerMissed.days)}
         </span>

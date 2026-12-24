@@ -151,6 +151,7 @@
     }
   },
   "liveToast": "“{{name}}” is live 🎉",
+  "onAccountPausedToast": "«{{name}}» è attiva, ma l’account è in pausa. Nessuno riceve risposta finché l’account non viene riattivato.",
   "welcomeToast": "Welcome to {{workspace}}, {{firstName}}",
   "createFailed": "Couldn't create the automation. Try again.",
   "connectFirst": "Connect Instagram to put it live.",

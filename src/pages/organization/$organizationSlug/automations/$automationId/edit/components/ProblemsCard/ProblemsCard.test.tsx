@@ -25,9 +25,15 @@ vi.mock('@/shared/store/useOrganizationStore/index.ts', () => ({
     pick({ organizationSlug: 'acme' }),
 }));
 
+const accountPause = vi.hoisted(() => ({ value: false }));
 vi.mock('@/shared/hooks/useChannelAccounts/index.ts', () => ({
   useChannelAccount: (id: string | null) =>
-    id && { id, handle: 'studio', connectionId: 'chc_1' },
+    id && {
+      id,
+      handle: 'studio',
+      connectionId: 'chc_1',
+      isPaused: accountPause.value,
+    },
 }));
 
 const access = vi.hoisted(() => ({ canReconnect: true }));
@@ -292,6 +298,27 @@ describe('ProblemsCard', () => {
       expect(card).not.toHaveTextContent('Nothing to fix');
       expect(screen.queryByRole('button')).not.toBeInTheDocument();
     });
+
+    it.each([
+      [
+        'a message that waited too long',
+        [{ reason: 'reply_too_old', count: 1 }],
+        /as usual/,
+      ],
+      ['messages still waiting', [], /If they do not go out soon/],
+    ])(
+      'promises no answers under a paused account: %s (AU-S1)',
+      async (_case, reasons, promise) => {
+        accountPause.value = true;
+        try {
+          const card = await open('delivery_stopped', reasons);
+          expect(card).toHaveTextContent('@studio is paused.');
+          expect(card).not.toHaveTextContent(promise);
+        } finally {
+          accountPause.value = false;
+        }
+      },
+    );
 
     it('says the messages still wait when nothing has ended', async () => {
       const card = await open('delivery_stopped', []);

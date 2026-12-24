@@ -99,6 +99,10 @@ describe('getAutomationContent', () => {
     });
     await expect(getAutomationContent('aut_1')).resolves.toEqual({
       stoppedReason: null,
+      publicReplyOn: false,
+      humanOn: false,
+      emailOn: false,
+      phoneOn: false,
       keywords: ['guide'],
       helloOn: true,
       helloText: 'Hey',
@@ -114,11 +118,32 @@ describe('getAutomationContent', () => {
     });
   });
 
+  it('reads the parts a plan can lock (AU-L3)', async () => {
+    get.mockResolvedValue({
+      data: {
+        keywords: [],
+        is_public_reply_enabled: true,
+        is_reply_like_person_enabled: true,
+        steps: { email: { on: true, versions: [] }, phone: { on: false } },
+      },
+    });
+    await expect(getAutomationContent('aut_1')).resolves.toMatchObject({
+      publicReplyOn: true,
+      humanOn: true,
+      emailOn: true,
+      phoneOn: false,
+    });
+  });
+
   it('still reads the words when the steps have a shape it does not know', async () => {
     get.mockResolvedValue({ data: { keywords: [], steps: { messages: 'none' } } });
     await expect(getAutomationContent('aut_1')).resolves.toEqual({
       keywords: [],
       stoppedReason: null,
+      publicReplyOn: false,
+      humanOn: false,
+      emailOn: false,
+      phoneOn: false,
       helloOn: false,
       helloText: '',
       helloButtons: [],

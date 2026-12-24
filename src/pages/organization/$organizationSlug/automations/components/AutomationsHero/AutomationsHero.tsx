@@ -14,6 +14,7 @@ import {
   AUTOMATIONS_NS,
   AUTOMATIONS_TEST_IDS as IDS,
 } from '../../automations.constants.ts';
+import { type PausedAccount, pausedAccountWords } from '../../shared/paused-account.ts';
 
 /**
  * Props for the automations hero: answering, stopped and held-back counts, run count, the account handle, its
@@ -33,8 +34,8 @@ export interface AutomationsHeroProps {
   followers?: number | null;
   /** The list is still loading: the headline is a placeholder, never "No automations". */
   loading?: boolean;
-  /** The account is paused in Settings (AU-S1): which one, and whether this member may resume it. */
-  paused?: { accountId: string; canResume: boolean } | null;
+  /** Set while the account is paused in Settings. */
+  paused?: PausedAccount | null;
 }
 
 /**
@@ -90,12 +91,7 @@ function answeringSentence(
     heldBack: number;
   },
 ): { mark: string; line: string } {
-  if (paused) {
-    return {
-      mark: t(KEYS.hero.paused, { handle }),
-      line: t(paused.canResume ? KEYS.hero.linePaused : KEYS.hero.linePausedViewer),
-    };
-  }
+  if (paused) return pausedAccountWords(t, { handle, canResume: paused.canResume });
   if (live > 0) {
     return {
       mark: t(KEYS.hero.live, { count: live }),
