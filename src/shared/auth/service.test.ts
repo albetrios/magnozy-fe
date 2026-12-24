@@ -5,6 +5,7 @@ import { platformConfig } from '@/core/config/env.ts';
 import { queryClient } from '@/core/http/queryClient.ts';
 import { APP_SPLASH_SKIP } from '@/lib/app-splash.ts';
 import { PRODUCT_NAMESPACE } from '@/lib/product-identity.ts';
+import { channelAccountQueryKeys } from '@/shared/api/channel-accounts-query-keys.ts';
 import { useAuthStore } from '@/shared/store/useAuthStore/index.ts';
 import {
   useGettingStartedHidden,
@@ -13,6 +14,7 @@ import {
 import { useOnboardingStore } from '@/shared/store/useOnboardingStore/index.ts';
 import { useOrganizationStore } from '@/shared/store/useOrganizationStore/index.ts';
 import type { MeContext } from '@/shared/tenancy/me-context.ts';
+import { myInvitationsQueryKey } from '@/shared/tenancy/my-invitations.ts';
 import { hydrateSessionContext } from '@/shared/tenancy/session-context.ts';
 
 import { shouldAttemptAutoGoogleSignIn } from './auto-google-sign-in.ts';
@@ -60,13 +62,9 @@ vi.mock('@/shared/auth/refresh-timer.ts', () => ({
   cancelTokenRefresh: vi.fn(),
 }));
 
-const { startSignInReadsMock, dropSignInReadsMock } = vi.hoisted(() => ({
-  startSignInReadsMock: vi.fn(),
-  dropSignInReadsMock: vi.fn(),
-}));
-vi.mock('@/shared/tenancy/sign-in-reads.ts', () => ({
+const { startSignInReadsMock } = vi.hoisted(() => ({ startSignInReadsMock: vi.fn() }));
+vi.mock('@/shared/api/shell-data-prefetch.ts', () => ({
   startSignInReads: startSignInReadsMock,
-  dropSignInReads: dropSignInReadsMock,
 }));
 
 /** Helper to create a minimal JWT (base64url) */
@@ -794,8 +792,7 @@ describe('auth/service', () => {
 
   describe('establishSession', () => {
     beforeEach(() => {
-      startSignInReadsMock.mockClear();
-      dropSignInReadsMock.mockClear();
+      startSignInReadsMock.mockReset();
     });
 
     it('seeds the me/context cache + header user from one canonical read', async () => {
@@ -816,7 +813,6 @@ describe('auth/service', () => {
 
       await expect(establishSession(VALID_TOKEN)).rejects.toThrow('500');
       expect(getAccessToken()).toBeNull();
-      expect(dropSignInReadsMock).toHaveBeenCalledOnce();
     });
 
     it('starts the landing reads with the token, before me/context answers', async () => {
@@ -825,10 +821,35 @@ describe('auth/service', () => {
 
       const signIn = establishSession(VALID_TOKEN);
 
-      expect(startSignInReadsMock).toHaveBeenCalledExactlyOnceWith(VALID_TOKEN);
+      await vi.waitFor(() =>
+        expect(startSignInReadsMock).toHaveBeenCalledExactlyOnceWith(VALID_TOKEN),
+      );
       context.resolve(SAMPLE_CTX);
       await signIn;
-      expect(dropSignInReadsMock).not.toHaveBeenCalled();
+    });
+
+    it('forgets what the early reads cached once the sign-in fails', async () => {
+      const token = makeJwt({ org: 'org_a' });
+      fetchMeContextMock.mockImplementationOnce(async () => {
+        queryClient.setQueryData(myInvitationsQueryKey, []);
+        queryClient.setQueryData(channelAccountQueryKeys.list('org_a'), []);
+        throw new Error('500');
+      });
+
+      await expect(establishSession(token)).rejects.toThrow('500');
+
+      expect(queryClient.getQueryData(myInvitationsQueryKey)).toBeUndefined();
+      expect(
+        queryClient.getQueryData(channelAccountQueryKeys.list('org_a')),
+      ).toBeUndefined();
+    });
+
+    it('signs in although the early reads fail', async () => {
+      startSignInReadsMock.mockRejectedValueOnce(new Error('offline'));
+      fetchMeContextMock.mockResolvedValueOnce(SAMPLE_CTX);
+
+      await expect(establishSession(VALID_TOKEN)).resolves.toBeUndefined();
+      expect(getAccessToken()).toBe(VALID_TOKEN);
     });
   });
   describe('auth completion ordering', () => {

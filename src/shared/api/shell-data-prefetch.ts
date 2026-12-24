@@ -2,6 +2,7 @@ import { queryClient } from '@/core/http/queryClient.ts';
 import { listChannelAccounts } from '@/shared/api/channel-accounts-api.ts';
 import { channelAccountQueryKeys } from '@/shared/api/channel-accounts-query-keys.ts';
 import { getAccessToken, organizationClaimOf } from '@/shared/auth/token.ts';
+import { ensureMyInvitations } from '@/shared/tenancy/my-invitations.ts';
 
 /**
  * Start the organization shell's first read while its chunks download: the
@@ -31,17 +32,24 @@ export function prefetchShellData(organizationId: string): Promise<void> {
 }
 
 /**
- * {@link prefetchShellData} for the organization a sign-in's token names. Nothing once
- * another token is in place: one organization's accounts must never be cached under
- * another's name.
+ * Send what a sign-in lands on beside me/context, not after it: the pending
+ * invitations, which `/` waits on to choose the landing page, and the accounts of the
+ * organization the token names.
+ *
+ * @remarks
+ * - **Why:** each of the two waited for the answer before it, so a sign-in far from
+ *   the server paid two more round trips, about a second each in production
+ *   (MAGNOZY-FE-A). Neither reads another answer: the token names the organization.
+ * - **How:** the same query keys as the later readers, which join the request in
+ *   flight or read its answer. A failure is left to them.
+ * - Nothing once another token is in place (this chunk can arrive after the session
+ *   it was asked for): one person's answers must never be cached for the next.
  */
-export async function prefetchTokenAccounts(accessToken: string): Promise<void> {
+export async function startSignInReads(accessToken: string): Promise<void> {
+  if (getAccessToken() !== accessToken) return;
   const organizationId = organizationClaimOf(accessToken);
-  if (organizationId === null || getAccessToken() !== accessToken) return;
-  await prefetchShellData(organizationId);
-}
-
-/** Drop every workspace's accounts, in flight or answered (a sign-in that failed). */
-export function forgetAccounts(): void {
-  queryClient.removeQueries({ queryKey: channelAccountQueryKeys.all });
+  await Promise.allSettled([
+    ensureMyInvitations(),
+    organizationId === null ? undefined : prefetchShellData(organizationId),
+  ]);
 }
