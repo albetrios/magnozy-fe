@@ -24,6 +24,8 @@ export interface ListStateProps {
   canCreate: boolean;
   onNew: () => void;
   onShowAll: () => void;
+  /** "Not answering" in place of an empty Live: the live ones are all held back. */
+  onShowNotAnswering: () => void;
   /** The rows, shown once loaded and not empty. */
   children: ReactNode;
 }
@@ -139,7 +141,8 @@ export function ListEmpty({ variant, title, body, action }: ListEmptyProps) {
 /**
  * The list's states in place of its rows: three card skeletons while loading, a retry on
  * error, the fresh empty card (New automation) for an account with none, the filtered one
- * ("Show all automations") when the controls hide every row, else the rows.
+ * ("Show all automations") when the controls hide every row — Live with every live one held back
+ * points to Not answering — else the rows.
  */
 export function ListState({
   state,
@@ -149,6 +152,7 @@ export function ListState({
   canCreate,
   onNew,
   onShowAll,
+  onShowNotAnswering,
   children,
 }: ListStateProps) {
   const { t } = useTranslation(AUTOMATIONS_NS);
@@ -175,6 +179,20 @@ export function ListState({
             ? { label: t(KEYS.rail.new), onClick: onNew, testId: IDS.emptyNew }
             : undefined
         }
+      />
+    );
+  }
+  if (empty === 'heldBack') {
+    return (
+      <ListEmpty
+        variant="filtered"
+        title={t(KEYS.empty.heldBackTitle)}
+        body={t(KEYS.empty.heldBackBody)}
+        action={{
+          label: t(KEYS.empty.heldBackAction),
+          onClick: onShowNotAnswering,
+          testId: IDS.showNotAnswering,
+        }}
       />
     );
   }

@@ -25,6 +25,7 @@ import {
   toOnboardingChecklist,
   type TriggerType,
 } from './automation-contracts.ts';
+import { automationWarningsOf } from './automation-warnings.ts';
 
 /*
  * The automations family's reads and status writes over `apiClient` (through the typed
@@ -192,12 +193,16 @@ export async function getAutomationContent(
   };
 }
 
-/** `POST /app/automations/{id}/go-live` — also resumes a paused one. */
-export async function goLiveAutomation(automationId: string): Promise<void> {
-  await api.post('/app/automations/{automation_id}/go-live', {
+/**
+ * `POST /app/automations/{id}/go-live` — also resumes a paused one. Answers what magnozy-be warns
+ * about (`meta.warnings`, AU-T1), such as another live automation using the same word.
+ */
+export async function goLiveAutomation(automationId: string): Promise<string[]> {
+  const res = await api.post('/app/automations/{automation_id}/go-live', {
     params: { automation_id: automationId },
     body: {},
   });
+  return automationWarningsOf(res.meta);
 }
 
 /** `POST /app/automations/{id}/pause` — `keep` lets waiting follow-ups go, `cancel` stops them. */
@@ -218,16 +223,20 @@ export async function deleteAutomation(automationId: string): Promise<void> {
   });
 }
 
-/** `POST /app/automations/{id}/restore` — the Undo of a delete. */
+/**
+ * `POST /app/automations/{id}/restore` — the Undo of a delete. Answers what magnozy-be warns about
+ * (`meta.warnings`, AU-T1): its link name went to another automation meanwhile.
+ */
 export async function restoreAutomation(
   automationId: string,
   idempotencyKey: string,
-): Promise<void> {
-  await api.post('/app/automations/{automation_id}/restore', {
+): Promise<string[]> {
+  const res = await api.post('/app/automations/{automation_id}/restore', {
     params: { automation_id: automationId },
     body: {},
     idempotencyKey,
   });
+  return automationWarningsOf(res.meta);
 }
 
 /** `POST /app/automations/{id}/duplicate` — answers the copy's id (a draft named "… (copy)"). */

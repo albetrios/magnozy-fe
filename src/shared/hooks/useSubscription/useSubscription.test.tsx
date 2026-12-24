@@ -34,6 +34,7 @@ vi.mock('@/shared/notify/index.ts', () => ({
   notify: { success: notifySuccess, error: notifyError },
 }));
 
+import { billingQueryKeys } from '@/shared/api/billing-query-keys.ts';
 import { useAuthStore } from '@/shared/store/useAuthStore/index.ts';
 import { useOrganizationStore } from '@/shared/store/useOrganizationStore/index.ts';
 
@@ -135,6 +136,25 @@ describe('useSelectBillingPlan', () => {
       billingCycle: 'monthly',
     });
     expect(createSubscription).not.toHaveBeenCalled();
+  });
+
+  it('refreshes everything the plan decides — the automation parts it leaves off included', async () => {
+    useOrganizationStore.setState({ organizationId: 'org_1' });
+    const client = new QueryClient();
+    // The builder's plan locks sit under the organization's billing key.
+    const locksKey = [...billingQueryKeys.org('org_1'), 'channel-account-capabilities'];
+    client.setQueryData(locksKey, ['email_ask']);
+    getActiveSubscription.mockResolvedValue({ id: 'sub_1', planId: 'pln_free' });
+    changeSubscriptionPlan.mockResolvedValue({ id: 'sub_1', planId: 'pln_pro' });
+    const { result } = renderHook(() => useSelectBillingPlan(), {
+      wrapper: ({ children }: { children: ReactNode }) => (
+        <QueryClientProvider client={client}>{children}</QueryClientProvider>
+      ),
+    });
+
+    result.current.mutate({ planId: 'pln_pro', billingCycle: 'monthly' });
+
+    await waitFor(() => expect(client.getQueryState(locksKey)?.isInvalidated).toBe(true));
   });
 
   it('surfaces the error when the plan change fails', async () => {

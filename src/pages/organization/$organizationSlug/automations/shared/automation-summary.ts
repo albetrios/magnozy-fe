@@ -3,7 +3,7 @@ import type { AutomationRow } from './automation-contracts.ts';
 /**
  * What a list row says about an automation (automations.md › Row anatomy): the words it
  * listens for, the first message it sends (and how many follow), and the followers its
- * follow step gained (`null` while it has gained none).
+ * follow step gained — `0` until somebody follows, `null` with no follow step (AU-S3).
  */
 export interface AutomationSummary {
   keywords: string[];
@@ -16,7 +16,7 @@ export interface AutomationSummary {
 
 /**
  * Pure: the row summary of one automation, from the list row's `summary` and its
- * all-time `followers_count`. An automation that answers anything shows no keywords.
+ * all-time `followers_count` (with whether it asks for a follow at all). An automation that answers anything shows no keywords.
  */
 export function automationSummaryOf(
   row: Pick<
@@ -27,6 +27,7 @@ export function automationSummaryOf(
     | 'firstButtonTitle'
     | 'messageCount'
     | 'followersCount'
+    | 'hasFollowStep'
   >,
 ): AutomationSummary {
   return {
@@ -34,6 +35,8 @@ export function automationSummaryOf(
     firstMessage: row.firstMessage,
     firstButton: row.firstButtonTitle,
     moreMessages: row.firstMessage === null ? 0 : Math.max(0, row.messageCount - 1),
-    followersGained: row.followersCount > 0 ? row.followersCount : null,
+    // Followers gained before the step was turned off still count.
+    followersGained:
+      row.hasFollowStep === true || row.followersCount > 0 ? row.followersCount : null,
   };
 }

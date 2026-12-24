@@ -9,6 +9,10 @@
     "lineAnswering_other": "are answering for you.",
     "noneLive": "No automations",
     "lineNoneLive": "are live yet.",
+    "paused": "{{handle}} è in pausa.",
+    "linePaused": "Nessuna automazione risponde finché non lo riattivi.",
+    "linePausedViewer": "Nessuna automazione risponde mentre è in pausa.",
+    "resume": "Riattiva {{handle}}",
     "lineNoneAnswering": "are answering for you.",
     "stopped_one": "{{count}} is stopped.",
     "stopped_many": "{{count}} are stopped.",
@@ -28,6 +32,7 @@
     "status": {
       "all": "All",
       "live": "Live",
+      "notAnswering": "Non risponde",
       "paused": "Paused",
       "draft": "Drafts",
       "stopped": "Stopped"
@@ -78,13 +83,13 @@
     "chipDates": "Only between dates",
     "chipAnything": "Answers anything",
     "needsAttention": "Needs attention",
-    "statsAria": "{{runs}} runs, {{tapped}}",
-    "followersAria_one": "{{count}} follower gained",
-    "followersAria_many": "{{count}} followers gained",
-    "followersAria_other": "{{count}} followers gained",
-    "noFollowStep": "no follow step",
-    "tappedAria": "{{percent}}% tapped",
-    "noTaps": "no taps yet",
+    "statsAria": "{{runs}} esecuzioni, {{followers}}, {{tapped}}",
+    "followersAria_one": "{{count}} follower guadagnato",
+    "followersAria_many": "{{count}} di follower guadagnati",
+    "followersAria_other": "{{count}} follower guadagnati",
+    "noFollowStep": "nessun passaggio di follow",
+    "tappedAria": "{{percent}}% ha toccato",
+    "noTaps": "ancora nessun tocco",
     "runs": "runs",
     "followers": "followers",
     "tapped": "tapped",
@@ -99,7 +104,10 @@
     "live": "Live",
     "paused": "Paused",
     "draft": "Draft",
-    "stopped": "Stopped"
+    "stopped": "Stopped",
+    "accountPaused": "Account in pausa",
+    "datesEnded": "Date terminate",
+    "notStarted": "Non iniziata"
   },
   "menu": {
     "goLive": "Go live",
@@ -171,6 +179,11 @@
     "viewer": "Viewers can look at automations and audience, but not change anything.",
     "problemsHidden": "Hidden. Problems still show on each card and in the editor.",
     "planLacksFeature": "One of this automation's steps needs a higher plan. Upgrade in Billing, or turn that step off.",
+    "planLacksPart": {
+      "email_ask": "«Ask for their email» fa parte del piano Creator. Disattivalo o passa a un piano superiore in Fatturazione.",
+      "phone_ask": "«Ask for their phone number» fa parte del piano Creator. Disattivalo o passa a un piano superiore in Fatturazione.",
+      "reply_like_person": "«Reply like a person» fa parte del piano Creator. Disattivalo o passa a un piano superiore in Fatturazione."
+    },
     "notOffered": "{{start}} is waiting on Meta's approval and can't go live yet.",
     "notOfferedUnnamed": "This way to start is waiting on Meta's approval and can't go live yet.",
     "backfillStarted": "Checking past comments — replies go out over the next few minutes.",
@@ -280,12 +293,18 @@
     "filtered": {
       "search": "No automations match",
       "live": "Nothing is live yet",
+      "notAnswering": "Nessuna automazione attiva è bloccata",
       "paused": "Nothing is paused",
       "draft": "No drafts in progress",
       "stopped": "Nothing is stopped",
       "health": "Nothing matches that health filter",
       "body": "Nothing here right now. Show everything, or try another search.",
       "showAll": "Show all automations"
+    },
+    "heldBack": {
+      "title": "Nessuna automazione attiva sta rispondendo",
+      "body": "Le tue automazioni attive sono bloccate dall’account in pausa o dalle loro date.",
+      "action": "Mostra quelle che non rispondono"
     }
   },
   "ideas": {
@@ -458,6 +477,7 @@
     "recipes": "Ready-made automations",
     "scratch": "Start from scratch",
     "top": "Most used",
+    "creatorPlan": "Piano Creator",
     "comingSoon": "Coming soon",
     "notReady": "Waiting on Meta's approval — not ready to go live yet.",
     "emptyTitle": "Nothing matches",

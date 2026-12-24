@@ -5,6 +5,10 @@
     "lineAnswering_other": "are answering for you.",
     "noneLive": "No automations",
     "lineNoneLive": "are live yet.",
+    "paused": "{{handle}} は一時停止中です。",
+    "linePaused": "再開するまで、自動化は応答しません。",
+    "linePausedViewer": "一時停止中は、自動化は応答しません。",
+    "resume": "{{handle}} を再開",
     "lineNoneAnswering": "are answering for you.",
     "stopped_other": "{{count}} are stopped.",
     "runs_other": "{{formatted}} runs",
@@ -18,6 +22,7 @@
     "status": {
       "all": "All",
       "live": "Live",
+      "notAnswering": "応答していない",
       "paused": "Paused",
       "draft": "Drafts",
       "stopped": "Stopped"
@@ -66,11 +71,11 @@
     "chipDates": "Only between dates",
     "chipAnything": "Answers anything",
     "needsAttention": "Needs attention",
-    "statsAria": "{{runs}} runs, {{tapped}}",
-    "followersAria_other": "{{count}} followers gained",
-    "noFollowStep": "no follow step",
-    "tappedAria": "{{percent}}% tapped",
-    "noTaps": "no taps yet",
+    "statsAria": "実行 {{runs}} 回、{{followers}}、{{tapped}}",
+    "followersAria_other": "フォロワー {{count}} 人獲得",
+    "noFollowStep": "フォローのステップなし",
+    "tappedAria": "{{percent}}% がタップ",
+    "noTaps": "まだタップなし",
     "runs": "runs",
     "followers": "followers",
     "tapped": "tapped",
@@ -85,7 +90,10 @@
     "live": "Live",
     "paused": "Paused",
     "draft": "Draft",
-    "stopped": "Stopped"
+    "stopped": "Stopped",
+    "accountPaused": "アカウント停止中",
+    "datesEnded": "期間終了",
+    "notStarted": "開始前"
   },
   "menu": {
     "goLive": "Go live",
@@ -155,6 +163,11 @@
     "viewer": "Viewers can look at automations and audience, but not change anything.",
     "problemsHidden": "Hidden. Problems still show on each card and in the editor.",
     "planLacksFeature": "One of this automation's steps needs a higher plan. Upgrade in Billing, or turn that step off.",
+    "planLacksPart": {
+      "email_ask": "「Ask for their email」は Creator プランの機能です。オフにするか、「請求」でアップグレードしてください。",
+      "phone_ask": "「Ask for their phone number」は Creator プランの機能です。オフにするか、「請求」でアップグレードしてください。",
+      "reply_like_person": "「Reply like a person」は Creator プランの機能です。オフにするか、「請求」でアップグレードしてください。"
+    },
     "notOffered": "{{start}} is waiting on Meta's approval and can't go live yet.",
     "notOfferedUnnamed": "This way to start is waiting on Meta's approval and can't go live yet.",
     "backfillStarted": "Checking past comments — replies go out over the next few minutes.",
@@ -262,12 +275,18 @@
     "filtered": {
       "search": "No automations match",
       "live": "Nothing is live yet",
+      "notAnswering": "止まっている公開中の自動化はありません",
       "paused": "Nothing is paused",
       "draft": "No drafts in progress",
       "stopped": "Nothing is stopped",
       "health": "Nothing matches that health filter",
       "body": "Nothing here right now. Show everything, or try another search.",
       "showAll": "Show all automations"
+    },
+    "heldBack": {
+      "title": "公開中の自動化は今どれも応答していません",
+      "body": "一時停止中のアカウント、または期間の設定により止まっています。",
+      "action": "応答していないものを表示"
     }
   },
   "ideas": {
@@ -440,6 +459,7 @@
     "recipes": "Ready-made automations",
     "scratch": "Start from scratch",
     "top": "Most used",
+    "creatorPlan": "Creator プラン",
     "comingSoon": "Coming soon",
     "notReady": "Waiting on Meta's approval — not ready to go live yet.",
     "emptyTitle": "Nothing matches",

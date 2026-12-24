@@ -4,8 +4,6 @@
   },
   "app": {
     "search": "検索",
-    "searchShortcutMac": "⌘K",
-    "searchShortcutWindows": "Ctrl+K",
     "userFallback": "ユーザー",
     "settings": "設定",
     "logOut": "ログアウト",
@@ -28,9 +26,6 @@
     },
     "signInWorkspace": {
       "menuLabel": "サインイン時に開く",
-      "lastUsed": "前回使用",
-      "automatic": "最後に使ったワークスペース",
-      "automaticHint": "ワークスペースを移動すると変わります",
       "savedWorkspace": "サインイン時に{{name}}を開きます",
       "savedAutomatic": "サインイン時に最後に使ったワークスペースが開きます"
     },
@@ -171,6 +166,8 @@
       "accountNeedsReconnect": "Needs reconnecting",
       "liveStat": "{{count}} live",
       "runsStat": "· {{runs}} runs",
+      "accountPaused": "一時停止中",
+      "resumeAccount": "再開",
       "liveBadge_other": "{{count}} live automations",
       "unreadBadge_other": "{{count}} unread conversations",
       "planName": "{{plan}} plan",

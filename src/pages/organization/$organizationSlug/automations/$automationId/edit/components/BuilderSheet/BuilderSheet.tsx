@@ -8,17 +8,26 @@ import {
   BottomSheetContent,
   BottomSheetTitle,
 } from '@/shared/components/BottomSheet/index.ts';
+import { useChannelAccount } from '@/shared/hooks/useChannelAccounts/index.ts';
 import { resetFormInPlace } from '@/shared/hooks/useEditingRecord/index.ts';
+import { useNow } from '@/shared/hooks/useNow/index.ts';
 import { useUnsavedChangesGuard } from '@/shared/hooks/useUnsavedChangesGuard/index.ts';
 
-import { displayStatusOf } from '../../../../shared/automation-contracts.ts';
+import {
+  type DisplayStatus,
+  displayStatusOf,
+} from '../../../../shared/automation-contracts.ts';
+import {
+  usePlanLocks,
+  useReadPlanLocks,
+} from '../../../../shared/hooks/usePlanLocks/index.ts';
 import {
   BUILDER_KEYS as KEYS,
   BUILDER_NS,
   BUILDER_TEST_IDS as IDS,
 } from '../../edit.constants.ts';
 import type { AutomationDetail, BuilderValues } from '../../edit.contracts.ts';
-import { hasHiddenOption } from '../../edit.mapping.ts';
+import { hasHiddenOption, savedWindowOf } from '../../edit.mapping.ts';
 import { railSteps } from '../../edit.rail.ts';
 import { blocksSave, type BuilderIssue, goLiveIssues } from '../../edit.validation.ts';
 import { useBuilderSave } from '../../hooks/useBuilderSave/index.ts';
@@ -60,6 +69,22 @@ function focusSheet(event: Event) {
   event.preventDefault();
   if (!surface.hasAttribute('tabindex')) surface.setAttribute('tabindex', '-1');
   surface.focus({ preventScroll: true });
+}
+
+/**
+ * The header pill's status (AU-L2, AU-S1): what the list's row says of the saved automation — its
+ * saved dates, not the edited ones, and the account's pause; `null` before the first save.
+ */
+function usePillStatus(detail: AutomationDetail | null): DisplayStatus | null {
+  // Its own account: a link may open an automation of another one than the page works on.
+  const accountPaused =
+    useChannelAccount(detail?.channelAccountId ?? null)?.isPaused === true;
+  const now = useNow().getTime();
+  if (!detail) return null;
+  return displayStatusOf(
+    { ...detail, ...savedWindowOf(detail.values) },
+    { accountPaused, now },
+  );
 }
 
 /**
@@ -142,9 +167,10 @@ export function BuilderSheet(props: BuilderSheetProps) {
 
   const steps = railSteps(values.triggerType);
   const view = useBuilderView(bodyRef, values.triggerType);
-  const issues = goLiveIssues(values, openedAt);
+  const issues = goLiveIssues(values, openedAt, usePlanLocks());
   const first = issues[0];
   const issueText = first ? t(KEYS.issue(first.key), first.params ?? {}) : null;
+  const readPlanLocks = useReadPlanLocks();
   const goLive = useGoLive({
     detail,
     name: values.name,
@@ -154,17 +180,21 @@ export function BuilderSheet(props: BuilderSheetProps) {
     needsSave: dirty || detail === null || hasHiddenOption(detail.values),
     saveQuietly: () => save(form.getValues(), { quiet: true }),
     // A problem of one text field focuses it (the prototype rings the name) instead of scrolling.
-    jump: (step) => {
+    jump: (issue) => {
       setTried(true);
-      const field = issueFieldOf(first);
+      const field = issueFieldOf(issue);
       if (field) form.setFocus(field);
-      else view.jump(step);
-      setLinkAsk(linkAskOf(first));
+      else view.jump(issue.step);
+      setLinkAsk(linkAskOf(issue));
+    },
+    recheckLocks: async () => {
+      const locks = await readPlanLocks();
+      return goLiveIssues(form.getValues(), openedAt, locks);
     },
     onCreated: (saved) => props.onSaved(saved, true),
     onDone: props.onClose,
   });
-  const status = detail ? displayStatusOf(detail) : null;
+  const status = usePillStatus(detail);
 
   const requestClose = () => {
     if (props.isCopy && !dirty && canWrite) {

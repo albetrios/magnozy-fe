@@ -41,6 +41,17 @@ export function fromLocalInput(local: string): string | null {
   return Number.isNaN(date.getTime()) ? null : date.toISOString();
 }
 
+/** Pure: the date window of saved values as the list row carries it; both `null` when it is off. */
+export function savedWindowOf(
+  values: Pick<BuilderValues, 'windowOn' | 'windowStart' | 'windowEnd'>,
+): { windowStartsAt: string | null; windowEndsAt: string | null } {
+  if (!values.windowOn) return { windowStartsAt: null, windowEndsAt: null };
+  return {
+    windowStartsAt: fromLocalInput(values.windowStart),
+    windowEndsAt: fromLocalInput(values.windowEnd),
+  };
+}
+
 let messageSeq = 0;
 /** A client id for a message row (React keys, move up / down). */
 export const messageId = () => `msg-${++messageSeq}`;

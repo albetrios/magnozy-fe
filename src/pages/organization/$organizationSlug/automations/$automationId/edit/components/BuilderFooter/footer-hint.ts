@@ -1,13 +1,19 @@
 import type { DisplayStatus } from '../../../../shared/automation-contracts.ts';
 import { BUILDER_KEYS as KEYS } from '../../edit.constants.ts';
 
-/** Pure: the hint when nothing blocks — what Save does in this status. */
+/**
+ * Pure: the hint when nothing blocks — what Save does in the status shown. One held back by its
+ * account's pause or its dates answers nobody, so it is not called live (AU-L2, AU-S1).
+ */
 export function statusHintKey(status: DisplayStatus): string {
   return {
     draft: KEYS.footer.hintDraft,
     live: KEYS.footer.hintLive,
     paused: KEYS.footer.hintPaused,
     stopped: KEYS.footer.hintStopped,
+    accountPaused: KEYS.footer.hintNotAnswering,
+    datesEnded: KEYS.footer.hintNotAnswering,
+    notStarted: KEYS.footer.hintNotAnswering,
   }[status];
 }
 

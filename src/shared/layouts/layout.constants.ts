@@ -15,8 +15,6 @@ export const LAYOUT_KEYS = {
       system: 'app.theme.system',
     },
     search: 'app.search',
-    searchShortcutMac: 'app.searchShortcutMac',
-    searchShortcutWindows: 'app.searchShortcutWindows',
     userFallback: 'app.userFallback',
     settings: 'app.settings',
     logOut: 'app.logOut',
@@ -66,9 +64,6 @@ export const LAYOUT_KEYS = {
      */
     signInWorkspace: {
       menuLabel: 'app.signInWorkspace.menuLabel',
-      lastUsed: 'app.signInWorkspace.lastUsed',
-      automatic: 'app.signInWorkspace.automatic',
-      automaticHint: 'app.signInWorkspace.automaticHint',
       savedWorkspace: 'app.signInWorkspace.savedWorkspace',
       savedAutomatic: 'app.signInWorkspace.savedAutomatic',
     },
@@ -177,6 +172,8 @@ export const LAYOUT_KEYS = {
       accountNeedsReconnect: 'app.shell.accountNeedsReconnect',
       liveStat: 'app.shell.liveStat',
       runsStat: 'app.shell.runsStat',
+      accountPaused: 'app.shell.accountPaused',
+      resumeAccount: 'app.shell.resumeAccount',
       liveBadge: 'app.shell.liveBadge',
       unreadBadge: 'app.shell.unreadBadge',
       planName: 'app.shell.planName',

@@ -15,6 +15,10 @@
     "lineAnswering_other": "are answering for you.",
     "noneLive": "No automations",
     "lineNoneLive": "are live yet.",
+    "paused": "{{handle}} متوقف مؤقتًا.",
+    "linePaused": "لن تردّ أي أتمتة حتى تستأنفه.",
+    "linePausedViewer": "لا تردّ أي أتمتة أثناء الإيقاف المؤقت.",
+    "resume": "استئناف {{handle}}",
     "lineNoneAnswering": "are answering for you.",
     "stopped_zero": "{{count}} are stopped.",
     "stopped_one": "{{count}} is stopped.",
@@ -43,6 +47,7 @@
     "status": {
       "all": "All",
       "live": "Live",
+      "notAnswering": "لا تردّ",
       "paused": "Paused",
       "draft": "Drafts",
       "stopped": "Stopped"
@@ -96,16 +101,16 @@
     "chipDates": "Only between dates",
     "chipAnything": "Answers anything",
     "needsAttention": "Needs attention",
-    "statsAria": "{{runs}} runs, {{tapped}}",
-    "followersAria_zero": "{{count}} followers gained",
-    "followersAria_one": "{{count}} follower gained",
-    "followersAria_two": "{{count}} followers gained",
-    "followersAria_few": "{{count}} followers gained",
-    "followersAria_many": "{{count}} followers gained",
-    "followersAria_other": "{{count}} followers gained",
-    "noFollowStep": "no follow step",
-    "tappedAria": "{{percent}}% tapped",
-    "noTaps": "no taps yet",
+    "statsAria": "عمليات التشغيل: {{runs}}، {{followers}}، {{tapped}}",
+    "followersAria_zero": "{{count}} متابع جديد",
+    "followersAria_one": "{{count}} متابع جديد",
+    "followersAria_two": "{{count}} متابعان جديدان",
+    "followersAria_few": "{{count}} متابعين جدد",
+    "followersAria_many": "{{count}} متابعًا جديدًا",
+    "followersAria_other": "{{count}} متابع جديد",
+    "noFollowStep": "لا توجد خطوة متابعة",
+    "tappedAria": "نقر {{percent}}%",
+    "noTaps": "لا نقرات بعد",
     "runs": "runs",
     "followers": "followers",
     "tapped": "tapped",
@@ -120,7 +125,10 @@
     "live": "Live",
     "paused": "Paused",
     "draft": "Draft",
-    "stopped": "Stopped"
+    "stopped": "Stopped",
+    "accountPaused": "الحساب متوقف مؤقتًا",
+    "datesEnded": "انتهت التواريخ",
+    "notStarted": "لم تبدأ بعد"
   },
   "menu": {
     "goLive": "Go live",
@@ -195,6 +203,11 @@
     "viewer": "Viewers can look at automations and audience, but not change anything.",
     "problemsHidden": "Hidden. Problems still show on each card and in the editor.",
     "planLacksFeature": "One of this automation's steps needs a higher plan. Upgrade in Billing, or turn that step off.",
+    "planLacksPart": {
+      "email_ask": "«Ask for their email» ضمن خطة Creator. أوقفه أو قم بالترقية من الفوترة.",
+      "phone_ask": "«Ask for their phone number» ضمن خطة Creator. أوقفه أو قم بالترقية من الفوترة.",
+      "reply_like_person": "«Reply like a person» ضمن خطة Creator. أوقفه أو قم بالترقية من الفوترة."
+    },
     "notOffered": "{{start}} is waiting on Meta's approval and can't go live yet.",
     "notOfferedUnnamed": "This way to start is waiting on Meta's approval and can't go live yet.",
     "backfillStarted": "Checking past comments — replies go out over the next few minutes.",
@@ -307,12 +320,18 @@
     "filtered": {
       "search": "No automations match",
       "live": "Nothing is live yet",
+      "notAnswering": "لا توجد أتمتة نشطة معلّقة",
       "paused": "Nothing is paused",
       "draft": "No drafts in progress",
       "stopped": "Nothing is stopped",
       "health": "Nothing matches that health filter",
       "body": "Nothing here right now. Show everything, or try another search.",
       "showAll": "Show all automations"
+    },
+    "heldBack": {
+      "title": "لا توجد أتمتة نشطة تردّ الآن",
+      "body": "الأتمتة النشطة معلّقة بسبب إيقاف الحساب مؤقتًا أو بسبب تواريخها.",
+      "action": "عرض ما لا يردّ"
     }
   },
   "ideas": {
@@ -485,6 +504,7 @@
     "recipes": "Ready-made automations",
     "scratch": "Start from scratch",
     "top": "Most used",
+    "creatorPlan": "خطة Creator",
     "comingSoon": "Coming soon",
     "notReady": "Waiting on Meta's approval — not ready to go live yet.",
     "emptyTitle": "Nothing matches",

@@ -75,7 +75,14 @@ function AccountGate({ base }: { base: string }) {
           health={undefined}
           sort="newest"
           query=""
-          counts={{ all: 0, live: 0, paused: 0, draft: 0, stopped: 0 }}
+          counts={{
+            all: 0,
+            live: 0,
+            notAnswering: 0,
+            paused: 0,
+            draft: 0,
+            stopped: 0,
+          }}
           hasProblems={false}
           canCreate={canConnect}
           onStatus={idle}

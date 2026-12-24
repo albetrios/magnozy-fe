@@ -5,6 +5,10 @@
     "lineAnswering_other": "are answering for you.",
     "noneLive": "No automations",
     "lineNoneLive": "are live yet.",
+    "paused": "{{handle}} 계정이 일시중지되었습니다.",
+    "linePaused": "다시 시작할 때까지 자동화가 응답하지 않습니다.",
+    "linePausedViewer": "일시중지된 동안에는 자동화가 응답하지 않습니다.",
+    "resume": "{{handle}} 다시 시작",
     "lineNoneAnswering": "are answering for you.",
     "stopped_other": "{{count}} are stopped.",
     "runs_other": "{{formatted}} runs",
@@ -18,6 +22,7 @@
     "status": {
       "all": "All",
       "live": "Live",
+      "notAnswering": "응답 안 함",
       "paused": "Paused",
       "draft": "Drafts",
       "stopped": "Stopped"
@@ -66,11 +71,11 @@
     "chipDates": "Only between dates",
     "chipAnything": "Answers anything",
     "needsAttention": "Needs attention",
-    "statsAria": "{{runs}} runs, {{tapped}}",
-    "followersAria_other": "{{count}} followers gained",
-    "noFollowStep": "no follow step",
-    "tappedAria": "{{percent}}% tapped",
-    "noTaps": "no taps yet",
+    "statsAria": "실행 {{runs}}회, {{followers}}, {{tapped}}",
+    "followersAria_other": "팔로워 {{count}}명 증가",
+    "noFollowStep": "팔로우 단계 없음",
+    "tappedAria": "{{percent}}% 탭함",
+    "noTaps": "아직 탭 없음",
     "runs": "runs",
     "followers": "followers",
     "tapped": "tapped",
@@ -85,7 +90,10 @@
     "live": "Live",
     "paused": "Paused",
     "draft": "Draft",
-    "stopped": "Stopped"
+    "stopped": "Stopped",
+    "accountPaused": "계정 일시중지",
+    "datesEnded": "기간 종료",
+    "notStarted": "시작 전"
   },
   "menu": {
     "goLive": "Go live",
@@ -155,6 +163,11 @@
     "viewer": "Viewers can look at automations and audience, but not change anything.",
     "problemsHidden": "Hidden. Problems still show on each card and in the editor.",
     "planLacksFeature": "One of this automation's steps needs a higher plan. Upgrade in Billing, or turn that step off.",
+    "planLacksPart": {
+      "email_ask": "‘Ask for their email’은(는) Creator 요금제 기능입니다. 끄거나 결제에서 업그레이드하세요.",
+      "phone_ask": "‘Ask for their phone number’은(는) Creator 요금제 기능입니다. 끄거나 결제에서 업그레이드하세요.",
+      "reply_like_person": "‘Reply like a person’은(는) Creator 요금제 기능입니다. 끄거나 결제에서 업그레이드하세요."
+    },
     "notOffered": "{{start}} is waiting on Meta's approval and can't go live yet.",
     "notOfferedUnnamed": "This way to start is waiting on Meta's approval and can't go live yet.",
     "backfillStarted": "Checking past comments — replies go out over the next few minutes.",
@@ -262,12 +275,18 @@
     "filtered": {
       "search": "No automations match",
       "live": "Nothing is live yet",
+      "notAnswering": "멈춰 있는 라이브 자동화가 없습니다",
       "paused": "Nothing is paused",
       "draft": "No drafts in progress",
       "stopped": "Nothing is stopped",
       "health": "Nothing matches that health filter",
       "body": "Nothing here right now. Show everything, or try another search.",
       "showAll": "Show all automations"
+    },
+    "heldBack": {
+      "title": "지금 응답하는 라이브 자동화가 없습니다",
+      "body": "일시중지된 계정이나 설정한 기간 때문에 멈춰 있습니다.",
+      "action": "응답하지 않는 항목 보기"
     }
   },
   "ideas": {
@@ -440,6 +459,7 @@
     "recipes": "Ready-made automations",
     "scratch": "Start from scratch",
     "top": "Most used",
+    "creatorPlan": "Creator 요금제",
     "comingSoon": "Coming soon",
     "notReady": "Waiting on Meta's approval — not ready to go live yet.",
     "emptyTitle": "Nothing matches",

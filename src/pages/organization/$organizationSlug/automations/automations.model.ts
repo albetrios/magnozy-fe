@@ -1,9 +1,11 @@
 import type { AutomationsSearch, SortValue, StatusFilter } from './automations.search.ts';
 import type { AutomationSort } from './shared/automation-api.ts';
 import {
+  type AnsweringContext,
   type AutomationRow,
   BACKFILL_TRIGGER_TYPES,
   displayStatusOf,
+  isHeldBack,
   type TriggerType,
 } from './shared/automation-contracts.ts';
 
@@ -17,16 +19,26 @@ export const SERVER_SORT: Record<SortValue, AutomationSort> = {
 /** How many rows each status holds — the status menu's counts. */
 export type StatusCounts = Record<StatusFilter | 'all', number>;
 
+/** Pure: the status control's value a row is listed under — what its pill says, held back as one. */
+function statusFilterOf(row: AutomationRow, context: AnsweringContext): StatusFilter {
+  const status = displayStatusOf(row, context);
+  return isHeldBack(status) ? 'notAnswering' : status;
+}
+
 /** Pure: the counts per status over every row of the account. */
-export function statusCounts(rows: readonly AutomationRow[]): StatusCounts {
+export function statusCounts(
+  rows: readonly AutomationRow[],
+  context: AnsweringContext,
+): StatusCounts {
   const counts: StatusCounts = {
     all: rows.length,
     live: 0,
+    notAnswering: 0,
     paused: 0,
     draft: 0,
     stopped: 0,
   };
-  for (const row of rows) counts[displayStatusOf(row)] += 1;
+  for (const row of rows) counts[statusFilterOf(row, context)] += 1;
   return counts;
 }
 
@@ -34,10 +46,11 @@ export function statusCounts(rows: readonly AutomationRow[]): StatusCounts {
 export function filterRows(
   rows: readonly AutomationRow[],
   search: Pick<AutomationsSearch, 'status' | 'health' | 'q' | 'trigger_type'>,
+  context: AnsweringContext,
 ): AutomationRow[] {
   const query = search.q?.toLowerCase() ?? '';
   return rows.filter((row) => {
-    if (search.status && displayStatusOf(row) !== search.status) return false;
+    if (search.status && statusFilterOf(row, context) !== search.status) return false;
     if (search.health && row.health !== search.health) return false;
     if (search.trigger_type && !search.trigger_type.includes(row.triggerType))
       return false;
@@ -46,32 +59,47 @@ export function filterRows(
 }
 
 /** Why the filtered list is empty — picks the empty state's title. */
-export type EmptyReason = 'fresh' | 'search' | StatusFilter | 'health';
+export type EmptyReason = 'fresh' | 'search' | StatusFilter | 'heldBack' | 'health';
 
-/** Pure: the empty state for a list with no rows to show, or `null` when rows show. */
+/**
+ * Pure: the empty state for a list with no rows to show, or `null` when rows show. `heldBack`: Live
+ * is picked and live ones exist (`notAnswering`), but none answers now — not "nothing is live yet".
+ */
 export function emptyReason(
   total: number,
   shown: number,
   search: Pick<AutomationsSearch, 'status' | 'health' | 'q'>,
+  notAnswering = 0,
 ): EmptyReason | null {
   if (shown > 0) return null;
   if (total === 0) return 'fresh';
   if (search.q) return 'search';
+  if (search.status === 'live' && notAnswering > 0) return 'heldBack';
   if (search.status) return search.status;
   return 'health';
 }
 
 /**
- * Pure: the hero's numbers — the automations that answer (live and not stopped, as the status
- * control counts them), the stopped ones, and the runs started across the account.
+ * Pure: the hero's numbers across the account, as the status control counts them — the automations
+ * that answer now (live, not stopped, not held back), the stopped ones, the live ones held back by
+ * the paused account or their dates (AU-L2, AU-S1), and the runs started.
  */
-export function heroNumbers(rows: readonly AutomationRow[]): {
+export function heroNumbers(
+  rows: readonly AutomationRow[],
+  context: AnsweringContext,
+): {
   live: number;
   stopped: number;
+  heldBack: number;
   runs: number;
 } {
-  const { live, stopped } = statusCounts(rows);
-  return { live, stopped, runs: rows.reduce((runs, row) => runs + row.runsStarted, 0) };
+  const { live, stopped, notAnswering } = statusCounts(rows, context);
+  return {
+    live,
+    stopped,
+    heldBack: notAnswering,
+    runs: rows.reduce((runs, row) => runs + row.runsStarted, 0),
+  };
 }
 
 /** The live action a row offers: go live (draft), resume (paused) or pause (live). */

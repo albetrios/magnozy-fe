@@ -10,6 +10,8 @@ describe('BuilderFooter', () => {
   it('hints by status', () => {
     expect(statusHintKey('live')).toBe('footer.hintLive');
     expect(statusHintKey('draft')).toBe('footer.hintDraft');
+    for (const heldBack of ['accountPaused', 'datesEnded', 'notStarted'] as const)
+      expect(statusHintKey(heldBack)).toBe('footer.hintNotAnswering');
   });
 
   it('asks for a name before anything else, and says nothing to Viewers', () => {

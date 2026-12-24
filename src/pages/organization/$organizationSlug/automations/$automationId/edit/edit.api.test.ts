@@ -1,9 +1,9 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
-const { get } = vi.hoisted(() => ({ get: vi.fn() }));
-vi.mock('@/core/http/fetch-client.ts', () => ({ apiClient: { get } }));
+const { get, patch } = vi.hoisted(() => ({ get: vi.fn(), patch: vi.fn() }));
+vi.mock('@/core/http/fetch-client.ts', () => ({ apiClient: { get, patch } }));
 
-import { listAccountTags, listPlanLockedFeatures } from './edit.api.ts';
+import { listAccountTags, updateAutomation } from './edit.api.ts';
 
 describe('listAccountTags', () => {
   beforeEach(() => get.mockReset());
@@ -17,51 +17,39 @@ describe('listAccountTags', () => {
   });
 });
 
-describe('listPlanLockedFeatures (#39)', () => {
-  beforeEach(() => get.mockReset());
-
-  /** One row of the capabilities answer, as magnozy-be sends it. */
-  const row = (feature: string, isAllowed: boolean, reason: string | null) => ({
-    feature,
-    is_allowed: isAllowed,
-    reason,
-    plan_switch: null,
-    permission: null,
-    fix: null,
-  });
-
-  it("reads the account's capabilities and locks only what the plan lacks", async () => {
-    get.mockResolvedValue({
+describe('updateAutomation', () => {
+  it('answers the saved automation with what magnozy-be warns about (AU-T1)', async () => {
+    const detail = '"offer" is also used by "Sale C". "Sale D" answers it.';
+    patch.mockResolvedValue({
       data: {
-        features: [
-          row('email_ask', false, 'plan_lacks_feature'),
-          row('phone_ask', false, 'permission_not_granted'),
-          row('reply_like_person', false, 'plan_lacks_feature'),
-          row('comment_reply', true, null),
-          row('story_reply', false, 'plan_lacks_feature'),
-        ],
-        blockers: [],
+        id: 'aut_1',
+        name: 'Sale D',
+        status: 'live',
+        trigger_type: 'dm_keyword',
+        channel_account_id: 'cha_1',
+        keyword_match: 'contains',
+        keywords: ['offer'],
+        target_scope: 'any',
+        target_instagram_media_id: null,
+        target_instagram_story_id: null,
+        target_starts_at: null,
+        target_ends_at: null,
+        active_starts_at: null,
+        active_ends_at: null,
+        starter_questions: [],
+        ref_code: null,
+        is_public_reply_enabled: false,
+        public_reply_texts: [],
+        is_public_reply_mention_enabled: false,
+        is_reply_like_person_enabled: false,
+        is_hide_comment_after_direct_message_enabled: false,
+        updated_at: '2026-12-23T00:00:00Z',
+        steps: {},
       },
+      meta: { warnings: [{ reason: 'keyword_shared', field: 'keywords', detail }] },
     });
-    await expect(listPlanLockedFeatures('cha_1')).resolves.toEqual([
-      'email_ask',
-      'reply_like_person',
-    ]);
-    expect(get.mock.calls[0]?.[0]).toMatch(
-      /\/app\/social\/channel-accounts\/cha_1\/capabilities$/,
-    );
-  });
-
-  it('locks nothing on a plan that has every part', async () => {
-    get.mockResolvedValue({
-      data: {
-        features: [
-          row('email_ask', true, null),
-          row('phone_ask', true, null),
-          row('reply_like_person', true, null),
-        ],
-      },
-    });
-    await expect(listPlanLockedFeatures('cha_1')).resolves.toEqual([]);
+    const saved = await updateAutomation('aut_1', {}, '2026-12-22T00:00:00Z');
+    expect(saved.detail.id).toBe('aut_1');
+    expect(saved.warnings).toEqual([detail]);
   });
 });

@@ -1,9 +1,11 @@
+import type { StatusFilter } from './automations.search.ts';
 import type {
   DisplayStatus,
   ProblemKind,
   TriggerType,
 } from './shared/automation-contracts.ts';
 import type { BackfillRefusal } from './shared/automation-errors.ts';
+import type { PlanLockableFeature } from './shared/plan-locks.ts';
 
 /** The automations family's copy: its own namespace, loaded with the list route. */
 export { AUTOMATIONS_NS } from './shared/automations-i18n.ts';
@@ -18,6 +20,10 @@ export const AUTOMATIONS_KEYS = {
     lineNoneLive: 'hero.lineNoneLive',
     lineNoneAnswering: 'hero.lineNoneAnswering',
     stopped: 'hero.stopped',
+    paused: 'hero.paused',
+    linePaused: 'hero.linePaused',
+    linePausedViewer: 'hero.linePausedViewer',
+    resume: 'hero.resume',
     runs: 'hero.runs',
     lineRuns: 'hero.lineRuns',
     sub: 'hero.sub',
@@ -26,7 +32,7 @@ export const AUTOMATIONS_KEYS = {
   },
   rail: {
     statusMenu: 'rail.statusMenu',
-    status: (value: DisplayStatus | 'all') => `rail.status.${value}`,
+    status: (value: StatusFilter | 'all') => `rail.status.${value}`,
     showAll: 'rail.showAll',
     healthAria: 'rail.healthAria',
     healthTip: 'rail.healthTip',
@@ -138,6 +144,7 @@ export const AUTOMATIONS_KEYS = {
     viewer: 'toast.viewer',
     problemsHidden: 'toast.problemsHidden',
     planLacksFeature: 'toast.planLacksFeature',
+    planLacksPart: (part: PlanLockableFeature) => `toast.planLacksPart.${part}`,
     notOffered: 'toast.notOffered',
     notOfferedUnnamed: 'toast.notOfferedUnnamed',
     backfillStarted: 'toast.backfillStarted',
@@ -173,10 +180,12 @@ export const AUTOMATIONS_KEYS = {
   empty: {
     freshTitle: 'empty.fresh.title',
     freshBody: 'empty.fresh.body',
-    filtered: (reason: 'search' | 'live' | 'paused' | 'draft' | 'stopped' | 'health') =>
-      `empty.filtered.${reason}`,
+    filtered: (reason: 'search' | StatusFilter | 'health') => `empty.filtered.${reason}`,
     filteredBody: 'empty.filtered.body',
     showAll: 'empty.filtered.showAll',
+    heldBackTitle: 'empty.heldBack.title',
+    heldBackBody: 'empty.heldBack.body',
+    heldBackAction: 'empty.heldBack.action',
   },
   ideas: {
     heading: 'ideas.heading',
@@ -214,6 +223,7 @@ export const AUTOMATIONS_KEYS = {
 /** Stable selectors for tests and E2E. */
 export const AUTOMATIONS_TEST_IDS = {
   page: 'automations-page',
+  resumeAccount: 'automations-resume-account',
   new: 'automations-new',
   search: 'automations-search',
   statusFilter: 'automations-status-filter',
@@ -246,6 +256,7 @@ export const AUTOMATIONS_TEST_IDS = {
   empty: 'automations-empty',
   emptyNew: 'automations-empty-new',
   showAll: 'automations-show-all',
+  showNotAnswering: 'automations-show-not-answering',
   connect: 'automations-connect',
   retry: 'automations-retry',
   ideas: 'automations-ideas',

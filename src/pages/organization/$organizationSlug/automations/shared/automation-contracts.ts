@@ -73,6 +73,9 @@ export const automationRowWire = wireSchema<ApiAutomationRow>()(
       first_message: z.string().nullable(),
       first_button_title: z.string().nullable(),
       message_count: z.number(),
+      // Whether the follow step is on (magnozy-be fix-lane-thirteen-edge-cases, AU-S3); optional
+      // until that release is live everywhere — absent, 0 followers reads as before.
+      has_follow_step: z.boolean().optional(),
     }),
     // The post or reel it listens to (magnozy-be fix-design-ditto BR1); optional until that
     // release is live everywhere.
@@ -98,10 +101,16 @@ export interface AutomationRow {
   health: HealthStatus | null;
   stoppedReason: string | null;
   hasWindow: boolean;
+  /** When its dates start ("Only between dates"); `null` or absent: no start. */
+  windowStartsAt?: string | null;
+  /** When its dates end; `null` or absent: no end. */
+  windowEndsAt?: string | null;
   runsStarted: number;
   tappedPercent: number | null;
   /** Followers its follow step gained (not following → following), all time. */
   followersCount: number;
+  /** Whether it asks people to follow; absent when the server does not send it yet. */
+  hasFollowStep?: boolean;
   /** Direct messages it sent, all time (public replies and follow checks excluded). */
   messagesCount: number;
   /** The keywords as saved; `[]` for a way to start without keywords. */
@@ -139,9 +148,14 @@ export function toAutomationRow(row: z.output<typeof automationRowWire>): Automa
     health: row.health.status,
     stoppedReason: row.stopped_reason,
     hasWindow: row.active_starts_at !== null || row.active_ends_at !== null,
+    windowStartsAt: row.active_starts_at,
+    windowEndsAt: row.active_ends_at,
     runsStarted: row.runs_started,
     tappedPercent: row.tapped_percent,
     followersCount: row.followers_count,
+    ...(row.summary.has_follow_step === undefined
+      ? {}
+      : { hasFollowStep: row.summary.has_follow_step }),
     messagesCount: row.messages_count,
     keywords: row.summary.keywords,
     firstMessage: row.summary.first_message,
@@ -181,18 +195,51 @@ export function stoppedReasonOf(
   return STOPPED_REASONS.find((known) => known === reason) ?? 'other';
 }
 
-/**
- * What the list's status control filters by: the stored status, or "stopped" — a live
- * automation whose health is `stopped` or that stopped by itself (the design's Stopped pill).
- */
-export type DisplayStatus = AutomationStatus | 'stopped';
+/** Why a live automation answers nobody though nothing is wrong with it (AU-L2, AU-S1). */
+const HELD_BACK_STATUSES = ['accountPaused', 'datesEnded', 'notStarted'] as const;
+type HeldBackStatus = (typeof HELD_BACK_STATUSES)[number];
 
-/** The status a row shows: Stopped wins over Live (the design's pill order). */
+/**
+ * The status an automation shows: the stored one, or — for a live one — why it does not answer:
+ * `stopped` (its health), or held back by the paused account or its own dates.
+ */
+export type DisplayStatus = AutomationStatus | 'stopped' | HeldBackStatus;
+
+/** Pure: whether a status is a live automation held back by the account's pause or its dates. */
+export function isHeldBack(status: DisplayStatus): status is HeldBackStatus {
+  return (HELD_BACK_STATUSES as readonly DisplayStatus[]).includes(status);
+}
+
+/** What decides besides the automation itself: its account's pause, and the time. */
+export interface AnsweringContext {
+  accountPaused: boolean;
+  /** Now, in milliseconds — dates end while the page is open. */
+  now: number;
+}
+
+/**
+ * Pure: the one rule for "is it really answering" (AU-L2, AU-S1), read by the row, the status
+ * counts and filter, the page's top line and the builder. Only `live` answers. A live automation
+ * that errors stopped (its health), or magnozy-be itself (`stopped_reason`, its health may still
+ * read healthy), is Stopped; else a paused account comes before its dates, since
+ * resuming is what the owner does first. A window holds from its start up to, not at, its end,
+ * as magnozy-be matches it (`automationWindowStateAt`).
+ */
 export function displayStatusOf(
-  row: Pick<AutomationRow, 'status' | 'health' | 'stoppedReason'>,
+  row: Pick<
+    AutomationRow,
+    'status' | 'health' | 'stoppedReason' | 'windowStartsAt' | 'windowEndsAt'
+  >,
+  { accountPaused, now }: AnsweringContext,
 ): DisplayStatus {
-  const stopped = row.health === 'stopped' || row.stoppedReason !== null;
-  return row.status === 'live' && stopped ? 'stopped' : row.status;
+  if (row.status !== 'live') return row.status;
+  if (row.health === 'stopped' || row.stoppedReason) return 'stopped';
+  if (accountPaused) return 'accountPaused';
+  if (row.windowEndsAt && new Date(row.windowEndsAt).getTime() <= now)
+    return 'datesEnded';
+  if (row.windowStartsAt && new Date(row.windowStartsAt).getTime() > now)
+    return 'notStarted';
+  return 'live';
 }
 
 type ApiHealthProblem = NonNullable<ApiData<'/app/health/problems', 'get'>>[number];

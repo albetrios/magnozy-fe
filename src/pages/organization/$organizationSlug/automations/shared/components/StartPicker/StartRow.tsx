@@ -4,6 +4,7 @@ import { cn } from '@/lib/utils.ts';
 import { TONE_CLASSES } from '@/shared/app/app-tones.ts';
 import { ChevronRight } from '@/shared/icons/index.ts';
 
+import type { PlanLockableFeature } from '../../plan-locks.ts';
 import { isUntestedTrigger, placeFill, type StartOption } from '../../start-catalog.ts';
 import {
   AUTOMATIONS_NS,
@@ -16,6 +17,8 @@ import {
 export interface StartRowProps {
   option: StartOption;
   index: number;
+  /** The parts the plan leaves off; the row says which plan its own switched-on part needs. */
+  locks?: ReadonlySet<PlanLockableFeature>;
   onPick: (option: StartOption) => void;
 }
 
@@ -23,14 +26,16 @@ export interface StartRowProps {
  * One way to start (new-automation.md › Data display): sticker in the place colour (tilted
  * −5° / 4° by row), title (+ "Most used"), the path joined by arrows, a chevron that slides on
  * hover. The whole row is one button. A way to start still waiting on Meta stays in its place,
- * muted, with "Coming soon" and why in place of its path; it picks nothing (bug 49).
+ * muted, with "Coming soon" and why in place of its path; it picks nothing (bug 49). A ready-made
+ * one whose paid step the plan lacks says "Creator plan" and still opens (AU-L3).
  */
-export function StartRow({ option, index, onPick }: StartRowProps) {
+export function StartRow({ option, index, locks, onPick }: StartRowProps) {
   const { t } = useTranslation(AUTOMATIONS_NS);
   const Icon = option.icon;
   const title = t(KEYS.rowTitle(option.id));
   const steps = t(KEYS.rowPath(option.id)).split(' → ');
   const waiting = isUntestedTrigger(option.seed.trigger);
+  const needsPlan = option.seed.email && locks?.has('email_ask') === true;
   return (
     <button
       type="button"
@@ -72,6 +77,14 @@ export function StartRow({ option, index, onPick }: StartRowProps) {
               className="bg-tone-butter text-tone-butter-foreground rounded-full px-2 font-mono text-[0.59375rem] leading-4.5 font-medium tracking-[.06em] uppercase"
             >
               {t(KEYS.top)}
+            </span>
+          ) : null}
+          {needsPlan ? (
+            <span
+              data-slot="pill"
+              className="bg-tone-lavender text-tone-lavender-foreground rounded-full px-2 font-mono text-[0.59375rem] leading-4.5 font-medium tracking-[.06em] uppercase"
+            >
+              {t(KEYS.creatorPlan)}
             </span>
           ) : null}
           {waiting ? (

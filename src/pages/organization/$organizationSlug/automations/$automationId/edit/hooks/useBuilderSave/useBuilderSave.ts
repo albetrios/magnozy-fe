@@ -15,7 +15,13 @@ import { notify } from '@/shared/notify/index.ts';
 import { useAuthStore } from '@/shared/store/useAuthStore/index.ts';
 
 import { automationKeys } from '../../../../shared/automation-api.ts';
-import { createAutomation, getAutomation, updateAutomation } from '../../edit.api.ts';
+import { notifyWarnings } from '../../../../shared/automation-warnings.ts';
+import {
+  createAutomation,
+  getAutomation,
+  type SavedAutomation,
+  updateAutomation,
+} from '../../edit.api.ts';
 import { BUILDER_KEYS as KEYS, BUILDER_NS } from '../../edit.constants.ts';
 import type {
   AutomationDetail,
@@ -236,7 +242,10 @@ export function useBuilderSave({
    * Create the draft — a lost create first sent again as it was, then updated to `values` — or
    * update `base` from the version it holds.
    */
-  const write = async (values: BuilderValues, base: AutomationDetail | null) => {
+  const write = async (
+    values: BuilderValues,
+    base: AutomationDetail | null,
+  ): Promise<SavedAutomation> => {
     if (base) {
       return updateAutomation(
         base.id,
@@ -245,7 +254,10 @@ export function useBuilderSave({
       );
     }
     const lost = lostCreateRef.current;
-    if (lost === null) return create(toWriteBody(values, {}));
+    if (lost === null) {
+      // A draft answers nobody yet: magnozy-be warns of nothing on a create.
+      return { detail: await create(toWriteBody(values, {})), warnings: [] };
+    }
     const created = await create(lost);
     createdRef.current = created;
     return updateAutomation(
@@ -255,15 +267,21 @@ export function useBuilderSave({
     );
   };
 
-  /** A landed write. */
-  const finish = (saved: AutomationDetail, quiet: boolean) => {
+  /**
+   * A landed write. What magnozy-be warns about follows the toast (AU-T1); after a quiet save the
+   * go-live answers with it, so it is not said twice.
+   */
+  const finish = ({ detail: saved, warnings }: SavedAutomation, quiet: boolean) => {
     unansweredSaves.delete(saved.id);
     if (detail === null) createdRef.current = saved;
     queryClient.setQueryData(automationKeys.one(saved.id), saved);
     // The health problems too: an edited text may have ended a stop (#25).
     for (const read of ['list', 'problems'])
       void queryClient.invalidateQueries({ queryKey: [...automationKeys.all, read] });
-    if (!quiet) notify.success(t(savedToastKey(saved.status)));
+    if (!quiet) {
+      notify.success(t(savedToastKey(saved.status)));
+      notifyWarnings(warnings);
+    }
     onSaved(saved, detail === null, quiet);
     return saved;
   };

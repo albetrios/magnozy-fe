@@ -13,6 +13,7 @@ const props = (over: Partial<ListStateProps> = {}): ListStateProps => ({
   canCreate: true,
   onNew: vi.fn(),
   onShowAll: vi.fn(),
+  onShowNotAnswering: vi.fn(),
   children: <p>rows</p>,
   ...over,
 });
@@ -33,6 +34,16 @@ describe('ListState', () => {
     renderWithProviders(<ListState {...p} />);
     fireEvent.click(await screen.findByTestId('automations-show-all'));
     expect(p.onShowAll).toHaveBeenCalled();
+  });
+
+  it('points to Not answering when every live automation is held back', async () => {
+    const p = props({ empty: 'heldBack' });
+    renderWithProviders(<ListState {...p} />);
+    expect(
+      await screen.findByText('Nothing live is answering right now'),
+    ).toBeInTheDocument();
+    fireEvent.click(screen.getByTestId('automations-show-not-answering'));
+    expect(p.onShowNotAnswering).toHaveBeenCalled();
   });
 
   it('hides New automation from viewers on the fresh state', async () => {

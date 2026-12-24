@@ -4,8 +4,6 @@
   },
   "app": {
     "search": "खोजें",
-    "searchShortcutMac": "⌘K",
-    "searchShortcutWindows": "Ctrl+K",
     "userFallback": "उपयोगकर्ता",
     "settings": "सेटिंग्स",
     "logOut": "लॉग आउट",
@@ -28,9 +26,6 @@
     },
     "signInWorkspace": {
       "menuLabel": "साइन-इन पर खुलता है",
-      "lastUsed": "आख़िरी उपयोग",
-      "automatic": "जिस वर्कस्पेस का मैंने आख़िरी बार उपयोग किया",
-      "automaticHint": "वर्कस्पेस बदलने पर यह बदल जाता है",
       "savedWorkspace": "साइन इन करने पर {{name}} खुलेगा",
       "savedAutomatic": "साइन इन करने पर वही वर्कस्पेस खुलेगा जिसका आपने आख़िरी बार उपयोग किया"
     },
@@ -171,6 +166,8 @@
       "accountNeedsReconnect": "Needs reconnecting",
       "liveStat": "{{count}} live",
       "runsStat": "· {{runs}} runs",
+      "accountPaused": "रुका हुआ",
+      "resumeAccount": "फिर शुरू करें",
       "liveBadge_one": "{{count}} live automation",
       "liveBadge_other": "{{count}} live automations",
       "unreadBadge_one": "{{count}} unread conversation",
