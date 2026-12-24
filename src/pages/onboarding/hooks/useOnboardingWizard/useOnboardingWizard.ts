@@ -387,20 +387,23 @@ export function useOnboardingWizard() {
   /**
    * Lands on the list after a go-live: the toast and the confetti — or, on an account paused in
    * Settings (a workspace joined later may have one), that it is on and answers nobody yet (AU-S1).
+   * When the accounts cannot be read, neither is promised: the usual welcome.
    */
   const landLive = async (
     workspace: WizardWorkspace,
     name: string,
     channelAccountId: string,
   ) => {
-    const accounts = await listOnboardingAccounts().catch(() => []);
-    const isPaused =
-      accounts.find((account) => account.id === channelAccountId)?.isPaused === true;
-    if (isPaused) notify.info(t(KEYS.onAccountPausedToast, { name }));
+    const accounts = await listOnboardingAccounts().catch(() => null);
+    const isPaused = accounts?.find(
+      (account) => account.id === channelAccountId,
+    )?.isPaused;
+    if (accounts === null) welcomeToast(workspace);
+    else if (isPaused) notify.info(t(KEYS.onAccountPausedToast, { name }));
     else notify.success(t(KEYS.liveToast, { name }));
     await finish(
       workspace,
-      { kind: isPaused ? 'welcome' : 'live' },
+      { kind: accounts === null || isPaused ? 'welcome' : 'live' },
       `/organization/${workspace.slug}/automations`,
     );
   };

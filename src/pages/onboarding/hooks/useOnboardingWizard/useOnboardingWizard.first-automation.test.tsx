@@ -145,6 +145,16 @@ describe('useOnboardingWizard — going live with the first automation (#16)', (
     },
   );
 
+  it('promises nothing when the account cannot be read after the go-live', async () => {
+    for (const call of Object.values(toast)) call.mockClear();
+    accountsMock.mockResolvedValueOnce([{ id: 'cha_1', handle: 'nora' }]);
+    accountsMock.mockRejectedValueOnce(new Error('offline'));
+    await goLive('email');
+    expect(goLiveMock).toHaveBeenCalledWith('aut_1');
+    expect(useOnboardingStore.getState().landing).toEqual({ kind: 'welcome' });
+    expect(toast.success).toHaveBeenCalledExactlyOnceWith('Welcome to Acme, Nora');
+  });
+
   const leaveWithoutAccount = async (
     goal: OnboardingGoal | null,
     exit: 'live' | 'edit',
