@@ -17,9 +17,35 @@ export type GettingStartedStep = (typeof GETTING_STARTED_STEPS)[number];
 /** The bar's fill for 0–4 steps done — literal classes so Tailwind sees each. */
 const BAR_WIDTH = ['w-0', 'w-1/4', 'w-1/2', 'w-3/4', 'w-full'] as const;
 
+/** What the account's live automations do now: one answers, none does, or the account is paused. */
+export type GettingStartedAnswering = 'answering' | 'notAnswering' | 'accountPaused';
+
+/**
+ * What the ticked "Put an automation live" step says. It stays ticked — one did go live — but
+ * says "answering" only while one is (AU-S1, AU-L2).
+ */
+const LIVE_DONE_KEY: Record<GettingStartedAnswering, string> = {
+  answering: KEYS.gettingStarted.step('live', 'done'),
+  notAnswering: KEYS.gettingStarted.liveWentLive,
+  accountPaused: KEYS.status('accountPaused'),
+};
+
+/** Pure: a step's second line. */
+function stepLineKey(
+  step: GettingStartedStep,
+  isDone: boolean,
+  answering: GettingStartedAnswering,
+): string {
+  if (!isDone) return KEYS.gettingStarted.step(step, 'todo');
+  return step === 'live'
+    ? LIVE_DONE_KEY[answering]
+    : KEYS.gettingStarted.step(step, 'done');
+}
+
 /** Props for the getting-started card: which steps are done, and its handlers. */
 export interface GettingStartedProps {
   done: Readonly<Record<GettingStartedStep, boolean>>;
+  answering: GettingStartedAnswering;
   onStep: (step: GettingStartedStep) => void;
   onTour: () => void;
   onHide: () => void;
@@ -30,7 +56,13 @@ export interface GettingStartedProps {
  * done" with its bar, "Show me around" and ×, then the four steps — a green check when done, a
  * dashed ring while pending. A row of four from `md`, stacked below.
  */
-export function GettingStarted({ done, onStep, onTour, onHide }: GettingStartedProps) {
+export function GettingStarted({
+  done,
+  answering,
+  onStep,
+  onTour,
+  onHide,
+}: GettingStartedProps) {
   const { t } = useTranslation(AUTOMATIONS_NS);
   const count = GETTING_STARTED_STEPS.filter((step) => done[step]).length;
   return (
@@ -131,7 +163,7 @@ export function GettingStarted({ done, onStep, onTour, onHide }: GettingStartedP
                     {t(KEYS.gettingStarted.step(step, 'title'))}
                   </span>
                   <span className="text-muted-foreground block text-xs">
-                    {t(KEYS.gettingStarted.step(step, isDone ? 'done' : 'todo'))}
+                    {t(stepLineKey(step, isDone, answering))}
                   </span>
                 </span>
                 <span className="sr-only">

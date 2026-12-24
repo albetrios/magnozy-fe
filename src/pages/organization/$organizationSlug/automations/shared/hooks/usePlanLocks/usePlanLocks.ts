@@ -55,24 +55,35 @@ export function usePlanLocks(): ReadonlySet<PlanLockableFeature> {
 }
 
 /**
- * Reads the plan's locks again, past the minute an answer stands — for a press a lock would refuse,
- * so a plan changed in another tab counts at once. The fresh answer reaches every
- * {@link usePlanLocks}. A read that fails locks nothing: go-live itself then answers.
+ * Reads the plan's locks again, past the minute an answer stands, so a plan changed in another tab
+ * counts at once. The fresh answer reaches every {@link usePlanLocks}. A read that fails rejects —
+ * for a press that promises something only the answer can back (the list's Go live, AU-L3).
  */
-export function useReadPlanLocks(): () => Promise<ReadonlySet<PlanLockableFeature>> {
+export function useFetchPlanLocks(): () => Promise<ReadonlySet<PlanLockableFeature>> {
   const queryClient = useQueryClient();
   const organizationId = useOrganizationStore((state) => state.organizationId);
   const accountId = useChannelAccounts().current?.id ?? null;
   return async () => {
     if (accountId === null) return NO_LOCKS;
+    const locked = await queryClient.query({
+      queryKey: planLocksKey(organizationId, accountId),
+      queryFn: () => listPlanLockedFeatures(accountId),
+      staleTime: 0,
+      retry: false,
+    });
+    return toLockSet(locked);
+  };
+}
+
+/**
+ * {@link useFetchPlanLocks} for a press a lock would refuse: a read that fails locks nothing —
+ * go-live itself then answers.
+ */
+export function useReadPlanLocks(): () => Promise<ReadonlySet<PlanLockableFeature>> {
+  const fetchLocks = useFetchPlanLocks();
+  return async () => {
     try {
-      const locked = await queryClient.query({
-        queryKey: planLocksKey(organizationId, accountId),
-        queryFn: () => listPlanLockedFeatures(accountId),
-        staleTime: 0,
-        retry: false,
-      });
-      return toLockSet(locked);
+      return await fetchLocks();
     } catch {
       return NO_LOCKS;
     }

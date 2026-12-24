@@ -19,6 +19,8 @@ import { isFirstLiveOf } from './go-live.model.ts';
 export interface GoLiveOptions {
   detail: AutomationDetail | null;
   name: string;
+  /** Its account is paused in Settings: going live answers nobody yet, so nothing celebrates (AU-S1). */
+  accountPaused?: boolean;
   /** The current go-live problems; the first one is named instead of asking. */
   issues: readonly BuilderIssue[];
   /** Saves unsaved edits first, quietly (no toast, no move to the new id yet). */
@@ -33,7 +35,7 @@ export interface GoLiveOptions {
   jump: (issue: BuilderIssue) => void;
   /** A first save that could not go live still moves to the new id. */
   onCreated: (detail: AutomationDetail) => void;
-  /** After the confetti: back to the list (D6). */
+  /** After the confetti, or at once without it: back to the list (D6). */
   onDone: () => void;
 }
 
@@ -45,13 +47,14 @@ function isTextRefused(detail: Pick<AutomationDetail, 'stoppedReason'> | null): 
 /**
  * Go live from the builder (D6): the header button (footer ≤767) names the first problem and
  * jumps to it, else asks to confirm; confirming saves unsaved edits, goes live, plays the
- * confetti, then returns to the list. Pause asks first, with "Keep follow-ups already on the way"
+ * confetti (none while the account is paused), then returns to the list. Pause asks first, with "Keep follow-ups already on the way"
  * (`keep`, on by default: they wait while paused and go out once it is on again).
  */
 export function useGoLive(options: GoLiveOptions) {
   const { t } = useTranslation(BUILDER_NS);
   const queryClient = useQueryClient();
-  const actions = useAutomationStatusActions();
+  const accountPaused = options.accountPaused === true;
+  const actions = useAutomationStatusActions({ accountPaused });
   const [asking, setAsking] = useState(false);
   const [celebrating, setCelebrating] = useState(false);
   const [pausing, setPausing] = useState(false);
@@ -114,7 +117,8 @@ export function useGoLive(options: GoLiveOptions) {
     );
     setAsking(false);
     if (outcome.kind === 'done') {
-      setCelebrating(true);
+      if (accountPaused) options.onDone();
+      else setCelebrating(true);
       return;
     }
     if (outcome.kind === 'notReady') {

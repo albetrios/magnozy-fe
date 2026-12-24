@@ -104,6 +104,27 @@ describe('IdentityMenu (launch §3.2)', () => {
     expect(useChannelAccountStore.getState().accountIdByOrganization.org_a).toBe('cha_b');
   });
 
+  it('shows a paused account as Paused, never as a live one (AU-S1)', async () => {
+    const user = userEvent.setup();
+    renderWithProviders(
+      <IdentityMenu
+        accounts={[
+          { id: 'cha_a', name: 'norabakes', handle: 'norabakes', isPaused: true },
+          { id: 'cha_b', name: 'norastudio', handle: 'norastudio', isPaused: false },
+        ]}
+        currentAccountId="cha_a"
+      />,
+    );
+    await user.click(await screen.findByTestId('identity-button'));
+    const paused = screen.getByTestId('identity-account-cha_a');
+    expect(paused).toHaveTextContent('Paused');
+    expect(paused).not.toHaveTextContent('Connected');
+    expect(paused.querySelector('.bg-success')).toBeNull();
+    const working = screen.getByTestId('identity-account-cha_b');
+    expect(working).toHaveTextContent('Connected');
+    expect(working.querySelector('.bg-success')).not.toBeNull();
+  });
+
   it('heads the menu with the workspace, "Role · Plan" and Current in multi-workspace mode', async () => {
     const user = userEvent.setup();
     renderWithProviders(<IdentityMenu />);

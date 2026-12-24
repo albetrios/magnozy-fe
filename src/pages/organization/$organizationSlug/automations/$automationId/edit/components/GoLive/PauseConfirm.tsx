@@ -5,6 +5,10 @@ import { ConfirmDialog } from '@/shared/components/ConfirmDialog/index.ts';
 import { Checkbox } from '@/shared/components/ui/checkbox.tsx';
 import { PauseGlyph } from '@/shared/icons/index.ts';
 
+import {
+  AUTOMATIONS_KEYS as LIST_KEYS,
+  AUTOMATIONS_NS,
+} from '../../../../automations.constants.ts';
 import type { PauseMode } from '../../../../shared/automation-contracts.ts';
 import {
   BUILDER_KEYS as KEYS,
@@ -16,6 +20,8 @@ import {
 export interface PauseConfirmProps {
   open: boolean;
   name: string;
+  /** The account is paused: the automation answers nobody already, so it is not said to (AU-S1). */
+  accountPaused?: boolean;
   onOpenChange: (open: boolean) => void;
   onConfirm: (mode: PauseMode) => Promise<void>;
 }
@@ -24,8 +30,15 @@ export interface PauseConfirmProps {
  * The header Pause's confirm (automation-builder.md › Success: "the same Pause dialog as the
  * list"): "Keep follow-ups already on the way — they wait and go out when it’s on again", on by default → `mode: keep`.
  */
-export function PauseConfirm({ open, name, onOpenChange, onConfirm }: PauseConfirmProps) {
+export function PauseConfirm({
+  open,
+  name,
+  accountPaused = false,
+  onOpenChange,
+  onConfirm,
+}: PauseConfirmProps) {
   const { t } = useTranslation(BUILDER_NS);
+  const { t: tList } = useTranslation(AUTOMATIONS_NS);
   const keepId = useId();
   const [keep, setKeep] = useState(true);
   return (
@@ -35,7 +48,9 @@ export function PauseConfirm({ open, name, onOpenChange, onConfirm }: PauseConfi
       title={t(KEYS.pause.title, { name })}
       description={
         <>
-          {t(KEYS.pause.body)}
+          {accountPaused
+            ? tList(LIST_KEYS.confirm.pause.bodyAccountPaused)
+            : t(KEYS.pause.body)}
           <span className="mt-3 flex items-center gap-2 rounded-xl border px-3 py-2.5 text-sm font-semibold">
             <Checkbox
               id={keepId}

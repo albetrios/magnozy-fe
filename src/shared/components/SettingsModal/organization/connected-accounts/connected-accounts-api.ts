@@ -2,6 +2,7 @@ import { z } from 'zod';
 
 import { API_BASE_PATH } from '@/core/config/constants.ts';
 import { apiClient } from '@/core/http/fetch-client.ts';
+import { liveTotalsSchema, shownLiveCount } from '@/shared/api/automation-totals-api.ts';
 import {
   connectReturnOf,
   stashConnectReturn,
@@ -405,7 +406,7 @@ export function handleInitials(name: string): string {
 
 /** `meta` of `GET /app/automations`: the live total and the page's paging facts. */
 const automationCountsMeta = z.object({
-  totals: z.object({ live_count: z.number() }),
+  totals: liveTotalsSchema,
   pagination: z
     .object({ estimated_total: z.number().optional(), has_more: z.boolean().optional() })
     .optional(),
@@ -416,6 +417,7 @@ const AUTOMATION_COUNT_PAGE_LIMIT = 100;
 
 /** One account's automations, as its detail page and list row count them. */
 export interface AccountAutomationCounts {
+  /** The ones that answer now, as the top bar counts them — never shown while the account is paused. */
   live: number;
   /** All the account's automations; `null` when neither the meta nor one page can say. */
   total: number | null;
@@ -440,7 +442,7 @@ export async function getAccountAutomationCounts(
   const rows = Array.isArray(res.data) ? res.data.length : null;
   const counted = meta.pagination?.has_more === false ? rows : null;
   return {
-    live: meta.totals.live_count,
+    live: shownLiveCount(meta.totals),
     total: meta.pagination?.estimated_total ?? counted,
   };
 }

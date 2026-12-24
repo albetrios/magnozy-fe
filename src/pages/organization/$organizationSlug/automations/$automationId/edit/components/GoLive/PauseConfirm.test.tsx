@@ -16,4 +16,25 @@ describe('PauseConfirm', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Pause' }));
     expect(onConfirm).toHaveBeenCalledWith('cancel');
   });
+
+  it.each([
+    [true, 'The account is paused, so it answers nobody now.'],
+    [false, 'It stops answering new comments and messages straight away.'],
+  ])(
+    'says it stops answering only when it answers (account paused: %s)',
+    async (paused, words) => {
+      renderWithProviders(
+        <PauseConfirm
+          open
+          name="Guide"
+          accountPaused={paused}
+          onOpenChange={vi.fn()}
+          onConfirm={vi.fn()}
+        />,
+      );
+      const dialog = await screen.findByTestId('builder-pause-confirm');
+      expect(dialog).toHaveTextContent(words);
+      expect(dialog.textContent.includes('stops answering')).toBe(!paused);
+    },
+  );
 });

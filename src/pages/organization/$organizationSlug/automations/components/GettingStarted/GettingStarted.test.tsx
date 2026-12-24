@@ -12,6 +12,7 @@ describe('GettingStarted', () => {
     renderWithProviders(
       <GettingStarted
         done={{ connect: true, live: true, inbox: false, invite: false }}
+        answering="answering"
         onStep={onStep}
         onTour={vi.fn()}
         onHide={vi.fn()}

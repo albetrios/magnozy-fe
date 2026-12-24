@@ -43,7 +43,9 @@ steps: **Connect Instagram → Your workspace → Goal → First automation**.
 
 Every exit stamps onboarding complete (`POST /users/me/onboarding/complete`) before navigating,
 then hands a `landing` to `useOnboardingStore` (memory only): the automations list shows
-confetti and the coach marks (`@/shared/components/OnboardingLanding/`). The Getting started card
+confetti and the coach marks (`@/shared/components/OnboardingLanding/`). Live on an account paused in
+Settings, the toast says nobody is answered yet and there is no confetti (AU-S1); when the accounts cannot
+be read, it is the usual welcome. The Getting started card
 there shows for anyone with `onboarding_completed`, so it survives a sign-out; its "Show me around"
 hands over a `welcome` landing again (#31).
 

@@ -3,16 +3,19 @@ import { type FieldPath, FormProvider, useForm, useWatch } from 'react-hook-form
 import { useTranslation } from 'react-i18next';
 
 import { cn } from '@/lib/utils.ts';
+import { atHandle } from '@/shared/api/channel-accounts-contracts.ts';
 import {
   BottomSheet,
   BottomSheetContent,
   BottomSheetTitle,
 } from '@/shared/components/BottomSheet/index.ts';
+import { useCan } from '@/shared/hooks/useCan/index.ts';
 import { useChannelAccount } from '@/shared/hooks/useChannelAccounts/index.ts';
 import { resetFormInPlace } from '@/shared/hooks/useEditingRecord/index.ts';
 import { useNow } from '@/shared/hooks/useNow/index.ts';
 import { useUnsavedChangesGuard } from '@/shared/hooks/useUnsavedChangesGuard/index.ts';
 
+import { AUTOMATIONS_NS } from '../../../../automations.constants.ts';
 import {
   type DisplayStatus,
   displayStatusOf,
@@ -21,6 +24,7 @@ import {
   usePlanLocks,
   useReadPlanLocks,
 } from '../../../../shared/hooks/usePlanLocks/index.ts';
+import { pausedAccountNote } from '../../../../shared/paused-account.ts';
 import {
   BUILDER_KEYS as KEYS,
   BUILDER_NS,
@@ -85,6 +89,24 @@ function usePillStatus(detail: AutomationDetail | null): DisplayStatus | null {
     { ...detail, ...savedWindowOf(detail.values) },
     { accountPaused, now },
   );
+}
+
+/**
+ * What go-live's confirm says while the automation's account is paused (AU-S1) — it answers nobody
+ * until the account is resumed; `null` while the account works.
+ */
+function usePausedNote(
+  detail: AutomationDetail | null,
+  draftAccountId: string | null,
+): string | null {
+  const { t } = useTranslation(AUTOMATIONS_NS);
+  const account = useChannelAccount(detail?.channelAccountId ?? draftAccountId);
+  const canResume = useCan({ permission: 'channel-account:manage' });
+  if (!account?.isPaused) return null;
+  return pausedAccountNote(t, {
+    handle: atHandle(account),
+    paused: { accountId: account.id, canResume },
+  });
 }
 
 /**
@@ -171,8 +193,11 @@ export function BuilderSheet(props: BuilderSheetProps) {
   const first = issues[0];
   const issueText = first ? t(KEYS.issue(first.key), first.params ?? {}) : null;
   const readPlanLocks = useReadPlanLocks();
+  const pausedNote = usePausedNote(detail, props.channelAccountId);
+  const accountPaused = pausedNote !== null;
   const goLive = useGoLive({
     detail,
+    accountPaused,
     name: values.name,
     issues,
     // An option an older save left on where no step shows it is turned off before it goes live
@@ -241,6 +266,7 @@ export function BuilderSheet(props: BuilderSheetProps) {
                         <HeaderStatusButtons
                           status={detail?.status ?? 'draft'}
                           busy={saving}
+                          pausedNote={pausedNote}
                           onGoLive={goLive.request}
                           onPause={() => goLive.setPausing(true)}
                         />
@@ -295,6 +321,7 @@ export function BuilderSheet(props: BuilderSheetProps) {
       {guard.guardDialog}
       <GoLiveLayer
         name={values.name}
+        pausedNote={pausedNote}
         asking={goLive.asking}
         onAskingChange={goLive.setAsking}
         onConfirm={goLive.confirm}
@@ -304,6 +331,7 @@ export function BuilderSheet(props: BuilderSheetProps) {
       />
       <PauseConfirm
         open={goLive.pausing}
+        accountPaused={accountPaused}
         name={values.name}
         onOpenChange={goLive.setPausing}
         onConfirm={goLive.pause}

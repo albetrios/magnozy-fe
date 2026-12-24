@@ -1,7 +1,10 @@
-import { fireEvent, screen, waitFor } from '@testing-library/react';
+import { QueryClient } from '@tanstack/react-query';
+import { act, fireEvent, screen, waitFor } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
+import { channelAccountQueryKeys } from '@/shared/api/channel-accounts-query-keys.ts';
 import { HttpError } from '@/shared/errors/HttpError.ts';
+import { useOrganizationStore } from '@/shared/store/useOrganizationStore/index.ts';
 import { renderWithProviders } from '@/tests/utils/renderWithProviders.tsx';
 
 import type { PlanLockableFeature } from '../../../../shared/plan-locks.ts';
@@ -95,6 +98,47 @@ describe('BuilderSheet', () => {
     // Off, or on a plan that has it: ready as before.
     renderWithProviders(sheet({ ...email, emailOn: false }));
     expect(await screen.findByTestId('builder-hint')).toHaveTextContent(/ready/i);
+  });
+
+  it('go-live’s confirm promises no answers while the account is paused (AU-S1)', async () => {
+    useOrganizationStore.setState({ organizationId: 'org_1' });
+    try {
+      const accountsKey = channelAccountQueryKeys.list('org_1');
+      const queryClient = new QueryClient({
+        defaultOptions: {
+          queries: { retry: false, staleTime: Number.POSITIVE_INFINITY },
+        },
+      });
+      const account = { id: 'cha_1', handle: 'nora.studio', status: 'connected' };
+      queryClient.setQueryData(accountsKey, [{ ...account, isPaused: true }]);
+      renderWithProviders(
+        <BuilderSheet
+          detail={null}
+          initialValues={testValues('dm_keyword', { name: 'Guide', keywords: ['guide'] })}
+          channelAccountId="cha_1"
+          handle={null}
+          isCopy={false}
+          canWrite
+          onClose={vi.fn()}
+          onSaved={vi.fn()}
+          onDiscardCopy={vi.fn()}
+        />,
+        { queryClient },
+      );
+      // The button's tip says so too.
+      const goLive = await screen.findByTestId('builder-golive');
+      expect(goLive.title).toMatch(/^@nora\.studio is paused\./);
+      fireEvent.click(goLive);
+      const promise = 'It starts answering real people straight away.';
+      expect(await screen.findByText(/^@nora\.studio is paused\./)).toBeInTheDocument();
+      expect(screen.queryByText(promise)).not.toBeInTheDocument();
+      // Resumed: the promise holds again, without a reload.
+      act(() => queryClient.setQueryData(accountsKey, [{ ...account, isPaused: false }]));
+      expect(await screen.findByText(promise)).toBeInTheDocument();
+      expect(goLive.title).toBe('Start answering real people');
+    } finally {
+      useOrganizationStore.setState({ organizationId: null });
+    }
   });
 
   it('shows the sections of a comment automation, without a step rail', async () => {

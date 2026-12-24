@@ -117,6 +117,7 @@
     "pause": {
       "title": "Pause “{{name}}”?",
       "body": "It stops answering new comments and messages straight away. Some people are part-way through it and have follow-up messages on the way.",
+      "bodyAccountPaused": "アカウントが一時停止中のため、この自動化は現在誰にも返信していません。一時停止すると、アカウントを再開しても停止したままになります。途中の人がいて、フォローアップメッセージが待機中の場合があります。",
       "keep": "Keep follow-ups already on the way — they wait and go out when it’s on again",
       "action": "Pause",
       "cancel": "Cancel"
@@ -158,6 +159,9 @@
     "deleted": "Automation deleted",
     "restored": "Automation restored",
     "restoredLive": "オートメーションを復元し、再びオンにしました",
+    "onAccountPaused": "オンになっていますが、アカウントは一時停止中です。アカウントを再開するまで、誰にも返信されません。",
+    "restoredAccountPaused": "自動化を復元してオンにしましたが、アカウントは一時停止中です。アカウントを再開するまで、誰にも返信されません。",
+    "backfillAccountPaused": "過去のコメントを確認しています。アカウントは一時停止中のため、アカウントを再開するまで誰にも返信されません。",
     "restoredPaused": "オートメーションを復元しました — 一時停止中です。準備ができたらオンにしてください。",
     "locked_other": "You just changed this automation. Try again in {{count}} seconds.",
     "viewer": "Viewers can look at automations and audience, but not change anything.",
@@ -359,6 +363,7 @@
       "live": {
         "title": "Put an automation live",
         "done": "One is answering now",
+        "wentLive": "最初の自動化は公開済みです",
         "todo": "Your first one is one tap away"
       },
       "inbox": {

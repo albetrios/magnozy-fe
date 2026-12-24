@@ -1,1 +1,1 @@
-export { usePlanLocks, useReadPlanLocks } from './usePlanLocks.ts';
+export { useFetchPlanLocks, usePlanLocks, useReadPlanLocks } from './usePlanLocks.ts';

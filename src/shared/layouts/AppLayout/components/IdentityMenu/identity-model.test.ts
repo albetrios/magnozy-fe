@@ -43,12 +43,14 @@ describe('toIdentityAccount', () => {
         status: 'error',
         connectionId: 'chc_1',
         pictureUrl: null,
+        isPaused: true,
       }),
     ).toEqual({
       id: 'cha_1',
       name: 'nora.studio',
       handle: 'nora.studio',
       needsReconnect: true,
+      isPaused: true,
     });
   });
 });

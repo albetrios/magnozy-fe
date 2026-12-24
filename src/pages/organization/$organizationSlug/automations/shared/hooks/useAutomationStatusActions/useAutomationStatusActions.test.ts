@@ -263,3 +263,56 @@ describe('the warnings of a go-live (AU-T1)', () => {
     expect(toast.warning).not.toHaveBeenCalled();
   });
 });
+
+describe('while the account is paused nothing is called live (AU-S1)', () => {
+  beforeEach(() => {
+    for (const call of [...Object.values(api), ...Object.values(toast)]) call.mockReset();
+    api.goLiveAutomation.mockResolvedValue([]);
+    api.restoreAutomation.mockResolvedValue([]);
+    api.deleteAutomation.mockResolvedValue(undefined);
+  });
+  const target = { id: 'aut_1', name: 'Guide', status: 'live' };
+  const ON =
+    "It's on, but the account is paused. Nobody is answered until the account is resumed.";
+
+  it.each([
+    [
+      'the first go-live',
+      { resume: false, first: true },
+      'Your first automation is live 🎉',
+    ],
+    ['a go-live', { resume: false, first: false }, 'Automation is live'],
+    ['a resume', { resume: true, first: false }, 'Automation resumed'],
+  ])(
+    '%s says it is on and answers nobody, and is live once resumed',
+    async (_case, how, live) => {
+      const { result, rerender } = renderHook(
+        (accountPaused: boolean) => useAutomationStatusActions({ accountPaused }),
+        { wrapper: queryWrapper, initialProps: true },
+      );
+      await act(() => result.current.goLive(target, how));
+      expect(toast.info).toHaveBeenCalledExactlyOnceWith(ON);
+      expect(toast.success).not.toHaveBeenCalled();
+      rerender(false);
+      await act(() => result.current.goLive({ ...target, id: 'aut_2' }, how));
+      expect(toast.success).toHaveBeenCalledExactlyOnceWith(live);
+    },
+  );
+
+  it('Undo of a delete says it is back and answers nobody', async () => {
+    const { result } = renderHook(
+      () => useAutomationStatusActions({ accountPaused: true }),
+      { wrapper: queryWrapper },
+    );
+    await act(() => result.current.remove(target));
+    const [, { onUndo }] = toast.undo.mock.calls[0] as [string, { onUndo: () => void }];
+    await act(async () => {
+      onUndo();
+      await Promise.resolve();
+    });
+    expect(toast.info).toHaveBeenCalledExactlyOnceWith(
+      'Automation restored and on, but the account is paused. Nobody is answered until the account is resumed.',
+    );
+    expect(toast.success).not.toHaveBeenCalled();
+  });
+});

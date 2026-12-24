@@ -41,7 +41,11 @@ vi.mock('@sentry/react', () => ({
   getReplay: vi.fn(),
 }));
 
-type MutableConfig = { sentryDsn: string | undefined };
+type MutableConfig = {
+  sentryDsn: string | undefined;
+  appVersion: string | undefined;
+  appBuildId: string | undefined;
+};
 const config = platformConfig as unknown as MutableConfig;
 const ROUTER = {} as AnyRouter;
 
@@ -55,7 +59,7 @@ function initConfig() {
 }
 
 describe('initSentry', () => {
-  const originalDsn = config.sentryDsn;
+  const { sentryDsn, appVersion, appBuildId } = config;
 
   beforeEach(() => {
     vi.resetAllMocks();
@@ -65,13 +69,25 @@ describe('initSentry', () => {
   });
 
   afterEach(() => {
-    config.sentryDsn = originalDsn;
+    Object.assign(config, { sentryDsn, appVersion, appBuildId });
   });
 
   it('is a no-op without a DSN', async () => {
     config.sentryDsn = undefined;
     await initSentry(ROUTER);
     expect(Sentry.init).not.toHaveBeenCalled();
+  });
+
+  // MAGNOZY-FE-A kept arriving from "1.24.0" after it was resolved in "1.24.0+<build>".
+  it('reports the release the build uploaded its source maps under', async () => {
+    Object.assign(config, {
+      sentryDsn: 'https://key@sentry.example/1',
+      appVersion: '1.24.0',
+      appBuildId: '1798-ab12',
+    });
+    await initSentry(ROUTER);
+
+    expect(initConfig().release).toBe('1.24.0+1798-ab12');
   });
 
   it('initializes with the full integration set when a DSN is configured', async () => {

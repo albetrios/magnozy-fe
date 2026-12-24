@@ -16,6 +16,8 @@ import {
  */
 export interface GoLiveLayerProps {
   name: string;
+  /** Said in place of "It starts answering…" while the account is paused: nothing answers yet. */
+  pausedNote?: string | null;
   asking: boolean;
   onAskingChange: (open: boolean) => void;
   onConfirm: () => Promise<void>;
@@ -31,6 +33,7 @@ export interface GoLiveLayerProps {
 /** The go-live confirm, over the builder (D6), and the confetti once it is live. */
 export function GoLiveLayer({
   name,
+  pausedNote = null,
   asking,
   onAskingChange,
   onConfirm,
@@ -45,7 +48,7 @@ export function GoLiveLayer({
         open={asking}
         onOpenChange={onAskingChange}
         title={t(KEYS.goLive.title, { name })}
-        description={t(KEYS.goLive.body)}
+        description={pausedNote ?? t(KEYS.goLive.body)}
         confirmLabel={t(KEYS.goLive.action)}
         cancelLabel={t(KEYS.goLive.cancel)}
         icon={Zap}

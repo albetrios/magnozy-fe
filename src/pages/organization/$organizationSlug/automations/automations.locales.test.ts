@@ -29,6 +29,23 @@ const english = new Map(
   ]),
 );
 
+describe('the paused account’s words (AU-S1)', () => {
+  const KEYS = [
+    'toast.onAccountPaused',
+    'toast.restoredAccountPaused',
+    'toast.backfillAccountPaused',
+    'confirm.pause.bodyAccountPaused',
+    'gettingStarted.step.live.wentLive',
+  ];
+
+  it.each(KEYS)('%s is translated in all 11 languages', (key) => {
+    const lines = Object.values(packs).map((pack) => new Map(stringsOf(pack)).get(key));
+    expect(lines).toHaveLength(11);
+    expect(lines).not.toContain(undefined);
+    expect(new Set(lines).size).toBe(11);
+  });
+});
+
 describe('automations.json in every language', () => {
   it.each(Object.entries(packs))('%s says every value English says', (_path, pack) => {
     const missing = stringsOf(pack).filter(([key, text]) => {

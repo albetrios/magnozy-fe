@@ -41,8 +41,20 @@ export function lockSecondsLeft(
   return left > 0 ? Math.ceil(left / 1000) : 0;
 }
 
-/** Pure: the toast after going live — resumed, the workspace's first live one, or plain live. */
-function liveToastKey({ resume, first }: { resume: boolean; first: boolean }): string {
+/**
+ * Pure: the toast after going live — on a paused account that it is on and answers nobody yet
+ * (AU-S1), else resumed, the workspace's first live one, or plain live.
+ */
+function liveToastKey({
+  accountPaused,
+  resume,
+  first,
+}: {
+  accountPaused: boolean;
+  resume: boolean;
+  first: boolean;
+}): string {
+  if (accountPaused) return KEYS.toast.onAccountPaused;
   if (resume) return KEYS.toast.resumed;
   return first ? KEYS.toast.firstLive : KEYS.toast.live;
 }
@@ -69,9 +81,12 @@ interface Target {
  * this screen (the prototype's `lockSet`), and magnozy-be's own `automation_recently_changed`
  * answers the same toast. No Undo on a status change: magnozy-be refuses a second change
  * inside those 10s, so an Undo inside the 7s window could never land (D-row in the report). What
- * magnozy-be warns about on a go-live or a restore follows the success toast (AU-T1).
+ * magnozy-be warns about on a go-live or a restore follows the success toast (AU-T1). While the
+ * account is paused (`accountPaused`) nothing it turns on is called live (AU-S1).
  */
-export function useAutomationStatusActions() {
+export function useAutomationStatusActions({
+  accountPaused = false,
+}: { accountPaused?: boolean } = {}) {
   const { t } = useTranslation(AUTOMATIONS_NS);
   const queryClient = useQueryClient();
   const locks = useRef(new Map<string, number>());
@@ -85,6 +100,12 @@ export function useAutomationStatusActions() {
     (seconds: number) =>
       notify.info(t(KEYS.toast.locked, { count: seconds }), { id: 'automation-lock' }),
     [t],
+  );
+
+  /** A change that turned an automation on: a success, but only news while its account is paused. */
+  const toastOn = useCallback(
+    (key: string) => (accountPaused ? notify.info(t(key)) : notify.success(t(key))),
+    [accountPaused, t],
   );
 
   /** `true` (and the toast) when this automation's status changed under 10s ago. */
@@ -164,11 +185,11 @@ export function useAutomationStatusActions() {
       }
       locks.current.set(target.id, Date.now());
       refresh();
-      notify.success(t(liveToastKey({ resume, first })));
+      toastOn(liveToastKey({ accountPaused, resume, first }));
       notifyWarnings(warnings);
       return { kind: 'done' };
     },
-    [isLocked, refresh, settle, t],
+    [accountPaused, isLocked, refresh, settle, toastOn],
   );
 
   const pause = useCallback(
@@ -213,7 +234,9 @@ export function useAutomationStatusActions() {
       try {
         const liveWarnings = await goLiveAutomation(target.id);
         locks.current.set(target.id, Date.now());
-        notify.success(t(KEYS.toast.restoredLive));
+        toastOn(
+          accountPaused ? KEYS.toast.restoredAccountPaused : KEYS.toast.restoredLive,
+        );
         warnings.push(...liveWarnings);
       } catch {
         warnings.unshift(t(KEYS.toast.restoredPaused));
@@ -222,7 +245,7 @@ export function useAutomationStatusActions() {
       }
       notifyWarnings(warnings);
     },
-    [refresh, t],
+    [accountPaused, refresh, t, toastOn],
   );
 
   const remove = useCallback(

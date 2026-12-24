@@ -151,6 +151,7 @@
     }
   },
   "liveToast": "“{{name}}” is live 🎉",
+  "onAccountPausedToast": "「{{name}}」はオンになっていますが、アカウントは一時停止中です。アカウントを再開するまで、誰にも返信されません。",
   "welcomeToast": "Welcome to {{workspace}}, {{firstName}}",
   "createFailed": "Couldn't create the automation. Try again.",
   "connectFirst": "Connect Instagram to put it live.",

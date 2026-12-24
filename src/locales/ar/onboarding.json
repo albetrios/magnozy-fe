@@ -151,6 +151,7 @@
     }
   },
   "liveToast": "“{{name}}” is live 🎉",
+  "onAccountPausedToast": "«{{name}}» مفعّلة، لكن الحساب متوقف مؤقتًا. لن يتلقى أحد ردًا حتى يُستأنف الحساب.",
   "welcomeToast": "Welcome to {{workspace}}, {{firstName}}",
   "createFailed": "Couldn't create the automation. Try again.",
   "connectFirst": "Connect Instagram to put it live.",

@@ -18,6 +18,34 @@ export const PLAN_LOCKABLE_FEATURES = [
 /** One of {@link PLAN_LOCKABLE_FEATURES}. */
 export type PlanLockableFeature = (typeof PLAN_LOCKABLE_FEATURES)[number];
 
+/** The switches that turn a lockable part on, as the builder's form and a saved automation hold them. */
+export interface PlanPartSwitches {
+  publicReplyOn: boolean;
+  humanOn: boolean;
+  emailOn: boolean;
+  phoneOn: boolean;
+}
+
+/**
+ * Pure: the lockable parts an automation has on, in editor order — what go-live asks the plan about.
+ * "Reply like a person" counts only with the public reply on, as magnozy-be reads it
+ * (`listAutomationProFeatures`).
+ */
+export function planPartsOn({
+  publicReplyOn,
+  humanOn,
+  emailOn,
+  phoneOn,
+}: PlanPartSwitches): PlanLockableFeature[] {
+  const isOn: Record<PlanLockableFeature, boolean> = {
+    reply_like_person: publicReplyOn && humanOn,
+    email_ask: emailOn,
+    phone_ask: phoneOn,
+  };
+  const inEditorOrder = ['reply_like_person', 'email_ask', 'phone_ask'] as const;
+  return inEditorOrder.filter((part) => isOn[part]);
+}
+
 /**
  * Zod schema for `GET /app/social/channel-accounts/{channel_account_id}/capabilities` as the
  * builder reads it: each feature, whether this account may use it and, when not, why
