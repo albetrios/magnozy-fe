@@ -4,6 +4,7 @@ import { channelAccountQueryKeys } from '@/shared/api/channel-accounts-query-key
 import { useAppMutation } from '@/shared/hooks/useAppMutation/index.ts';
 import { useAppQuery } from '@/shared/hooks/useAppQuery/index.ts';
 import { useOrganizationStore } from '@/shared/store/useOrganizationStore/index.ts';
+import { myOrganizationsQueryKey } from '@/shared/tenancy/my-organization-summaries.ts';
 
 import * as api from './connected-accounts-api.ts';
 
@@ -105,10 +106,11 @@ function useInvalidateAllWithShellList() {
 /**
  * Mutation that pauses or resumes a channel account, then refreshes every
  * connected-accounts query and the shell's account list — the broadcasts page
- * and its send confirm read the pause from that list (D9).
+ * and its send confirm read the pause from that list (D9) — and the workspaces
+ * page, whose live count leaves a paused account out (AU-S1).
  */
 export function usePauseAccount() {
-  const invalidateKeys = useInvalidateAllWithShellList();
+  const invalidateKeys = [...useInvalidateAllWithShellList(), myOrganizationsQueryKey];
   return useAppMutation({
     mutationFn: ({ id, pause }: { id: string; pause: boolean }) =>
       pause ? api.pauseAccount(id) : api.resumeAccount(id),
