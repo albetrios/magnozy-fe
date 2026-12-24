@@ -1079,7 +1079,7 @@
         "markSeen": "Mark chats as read",
         "markSeenSub": "When {{productWordmark}} answers, the chat shows as read in Instagram.",
         "handOver": "Hand over to the Inbox",
-        "handOverSub": "When someone asks for a person, {{productWordmark}} stops and the chat lands in the Inbox.",
+        "handOverSub": "When a teammate replies in the Inbox, {{productWordmark}} stops this person's automation and the chat is assigned to that teammate, if nobody has it yet.",
         "quietHours": "Quiet hours",
         "quietHoursSub": "No opening messages between 10 pm and 8 am. Replies to comments still go out.",
         "saved": "Saved",
