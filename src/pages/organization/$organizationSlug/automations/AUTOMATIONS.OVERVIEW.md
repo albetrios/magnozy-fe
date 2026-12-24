@@ -14,7 +14,8 @@ rows. Iteration `launch-2026-12-12-ntwn`, ledger row L24.
 - `automations.constants.ts` — i18n keys, test ids, timings (toggle lock 10s, stagger 40ms).
 - `components/` — `AutomationRow`, `ControlRail`, `ProblemsBanner`, `AutomationsHero`.
 - `shared/` — the family's API, wire contracts, errors, trigger catalog and hooks
-  (`useAutomationStatusActions`; the current account is the shared `useChannelAccounts`), used by the child routes too.
+  (`useAutomationStatusActions`; `usePlanLocks` over `shared/plan-locks.ts`, the parts the plan leaves off;
+  the current account is the shared `useChannelAccounts`), used by the child routes too.
 
 ## Data
 
@@ -23,14 +24,31 @@ client so the counts stay exact), `GET /app/health/problems?state=open`,
 `GET /app/social/channel-accounts?channel=instagram`. Writes: go-live, pause (keep / cancel),
 delete + Undo (restore, 7s), duplicate, failed-messages retry, and "Answer missed comments".
 
-**Stopped** is one rule everywhere (`displayStatusOf`): a live automation whose health is `stopped`, or
-that stopped by itself (`stopped_reason`). The pill, the filter, the counts and the hero use it, and the
-hero counts as answering only what is live and not stopped (#32). A refused-text stop also becomes a
-`text_refused` problem made here (`withTextRefusals`), with "Edit message" in the strip and in the
-builder's Problems card, in place of its delivery problems: a retry cannot help it (#25).
-Paused and still refused, it does not resume: the row and the builder say why and open its messages.
-"Messages failing" offers "Retry failed" only when a reason in `shared/problem-why.ts` is one a retry
-helps, else "Open".
+**Is it really answering** is one rule everywhere (`displayStatusOf`, `shared/automation-contracts.ts`).
+A live automation is **Stopped** when its health is `stopped` or it stopped by itself (`stopped_reason`),
+else "Account paused" (the account's `isPaused`, AU-S1), else "Dates ended" / "Not started" (its dates
+against the clock, re-read every minute, AU-L2), else Live. The pill, the filter, the counts, the hero
+and the builder's pill and footer hint use it. The hero counts as answering only what is Live and names
+how many are stopped (#32); `?status=notAnswering` holds the last three reasons, and Live picked with
+every live one held back points to it. While the account is paused the hero says so and links to its
+Settings page to resume it (`channel-account:manage`; others are only told); the shell's top bar says it
+too (`PausedNote`) and its Automations badge is gone. When the page's own count moves, the top bar's
+totals are read again.
+
+A refused-text stop also becomes a `text_refused` problem made here (`withTextRefusals`), with "Edit
+message" in the strip and in the builder's Problems card, in place of its delivery problems: a retry
+cannot help it (#25). Paused and still refused, it does not resume: the row and the builder say why and
+open its messages. "Messages failing" offers "Retry failed" only when a reason in
+`shared/problem-why.ts` is one a retry helps, else "Open".
+
+**Warnings** (AU-T1): magnozy-be answers a go-live, a live save and a restore with `meta.warnings` —
+never a refusal: another live automation uses the same word, a changed link name, a private account.
+`shared/automation-warnings.ts` reads them and shows them in the server's translated words after the
+success toast, in one toast with a line each (a pile of toasts shows only the last). A builder's quiet
+save before a go-live shows none: the go-live answers with them.
+
+**Followers in a row** (AU-S3): `summary.has_follow_step` tells a follow step nobody used yet (`0`,
+read "0 followers gained") from an automation without one ("—", read "no follow step").
 
 **Go live / Resume from a row** first reads `GET /app/automations/{id}` (`getAutomationContent`) and
 opens "can't go live yet" instead of the confirm for what magnozy-be would accept: a draft without

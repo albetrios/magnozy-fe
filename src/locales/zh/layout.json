@@ -4,8 +4,6 @@
   },
   "app": {
     "search": "搜索",
-    "searchShortcutMac": "⌘K",
-    "searchShortcutWindows": "Ctrl+K",
     "userFallback": "用户",
     "settings": "设置",
     "logOut": "退出登录",
@@ -28,9 +26,6 @@
     },
     "signInWorkspace": {
       "menuLabel": "登录时打开",
-      "lastUsed": "上次使用",
-      "automatic": "我上次使用的工作区",
-      "automaticHint": "随你在工作区之间切换而变化",
       "savedWorkspace": "登录时将打开{{name}}",
       "savedAutomatic": "登录时将打开你上次使用的工作区"
     },
@@ -171,6 +166,8 @@
       "accountNeedsReconnect": "Needs reconnecting",
       "liveStat": "{{count}} live",
       "runsStat": "· {{runs}} runs",
+      "accountPaused": "已暂停",
+      "resumeAccount": "恢复",
       "liveBadge_other": "{{count}} live automations",
       "unreadBadge_other": "{{count}} unread conversations",
       "planName": "{{plan}} plan",

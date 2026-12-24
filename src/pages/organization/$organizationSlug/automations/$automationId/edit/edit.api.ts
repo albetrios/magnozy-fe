@@ -4,15 +4,12 @@ import { API_BASE_PATH } from '@/core/config/constants.ts';
 import { api } from '@/core/http/api.ts';
 import { apiClient } from '@/core/http/fetch-client.ts';
 
-import { PLAN_LACKS_FEATURE } from '../../shared/automation-errors.ts';
+import { automationWarningsOf } from '../../shared/automation-warnings.ts';
 import {
   type AutomationDetail,
   automationDetailWire,
   automationStepsWire,
   type AutomationWriteBody,
-  channelAccountCapabilitiesWire,
-  PLAN_LOCKABLE_FEATURES,
-  type PlanLockableFeature,
 } from './edit.contracts.ts';
 import { detailFromWire } from './edit.mapping.ts';
 
@@ -53,6 +50,13 @@ export async function createAutomation(
   return detailOf(res.data);
 }
 
+/** What a save answers: the automation as saved, and what magnozy-be warns about (AU-T1). */
+export interface SavedAutomation {
+  detail: AutomationDetail;
+  /** `meta.warnings` in its translated words; `[]` unless the automation is live. */
+  warnings: string[];
+}
+
 /**
  * `PATCH /app/automations/{id}` with `expected_updated_at`, so a change someone else saved
  * meanwhile answers `409 record_changed` instead of being overwritten.
@@ -61,12 +65,12 @@ export async function updateAutomation(
   automationId: string,
   body: AutomationWriteBody,
   expectedUpdatedAt: string,
-): Promise<AutomationDetail> {
+): Promise<SavedAutomation> {
   const res = await api.patch('/app/automations/{automation_id}', {
     params: { automation_id: automationId },
     body: { ...body, expected_updated_at: expectedUpdatedAt },
   });
-  return detailOf(res.data);
+  return { detail: detailOf(res.data), warnings: automationWarningsOf(res.meta) };
 }
 
 /** One of the account's tags with how many contacts carry it ("YOUR TAGS"). */
@@ -85,29 +89,4 @@ export async function listAccountTags(channelAccountId: string): Promise<Account
     `${API_BASE_PATH}/app/contact-tags?channel_account_id=${encodeURIComponent(channelAccountId)}`,
   );
   return accountTagWire.array().parse(res.data);
-}
-
-/**
- * `GET /app/social/channel-accounts/{channel_account_id}/capabilities` — the builder parts this
- * account's plan leaves off: each of {@link PLAN_LOCKABLE_FEATURES} the server answers
- * `is_allowed: false` with `plan_lacks_feature` (#39). Every role may read it
- * (`channel-account:read`); a part refused for another reason (a Meta permission) is not a plan
- * lock and is left to go-live's own check.
- */
-export async function listPlanLockedFeatures(
-  channelAccountId: string,
-): Promise<PlanLockableFeature[]> {
-  const res = await api.get(
-    '/app/social/channel-accounts/{channel_account_id}/capabilities',
-    {
-      params: { channel_account_id: channelAccountId },
-    },
-  );
-  const { features } = channelAccountCapabilitiesWire.parse(res.data);
-  return PLAN_LOCKABLE_FEATURES.filter((lockable) =>
-    features.some(
-      ({ feature, is_allowed, reason }) =>
-        feature === lockable && !is_allowed && reason === PLAN_LACKS_FEATURE,
-    ),
-  );
 }

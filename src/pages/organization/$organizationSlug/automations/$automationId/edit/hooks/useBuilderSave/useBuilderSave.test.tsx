@@ -20,7 +20,7 @@ import {
 
 const { api, notify, notifyError } = vi.hoisted(() => ({
   api: { getAutomation: vi.fn(), updateAutomation: vi.fn(), createAutomation: vi.fn() },
-  notify: { success: vi.fn(), error: vi.fn() },
+  notify: { success: vi.fn(), error: vi.fn(), warning: vi.fn() },
   notifyError: vi.fn(),
 }));
 vi.mock('../../edit.api.ts', async (importOriginal) => ({
@@ -74,6 +74,12 @@ function wireOf(id: string, updatedAt: string, updatedBy: string | null) {
 function automation(id: string, updatedAt: string, updatedBy: string | null) {
   return detailFromWire(wireOf(id, updatedAt, updatedBy));
 }
+
+/** What an update answers: the automation, and what magnozy-be warns about. */
+const answer = (detail: AutomationDetail, warnings: string[] = []) => ({
+  detail,
+  warnings,
+});
 
 const noAnswer = () =>
   new HttpError('Network error', 0, '/app/automations/aut', 'PATCH', undefined);
@@ -181,7 +187,7 @@ describe('useBuilderSave helpers', () => {
 it('reads the health problems again after a save: an edited text may have ended one (#25)', async () => {
   vi.resetAllMocks();
   const held = detailFromWire(wireOf('aut_health', 'v1', ME));
-  api.updateAutomation.mockResolvedValueOnce(held);
+  api.updateAutomation.mockResolvedValueOnce(answer(held));
   const { queryClient, save } = renderSave(held);
   const key = automationKeys.problems('cha_1', null);
   queryClient.setQueryData(key, []);
@@ -198,13 +204,35 @@ describe('useBuilderSave on a "Next post" target (#17)', () => {
       target_scope: 'next',
       target_instagram_media_id: '17890001',
     });
-    api.updateAutomation.mockResolvedValueOnce(held);
+    api.updateAutomation.mockResolvedValueOnce(answer(held));
     const { result } = renderSave(held);
     await act(() => result.current.save({ ...held.values, targetMediaId: '17890009' }));
     expect(api.updateAutomation.mock.lastCall?.[1]).toMatchObject({
       target_scope: 'next',
       target_instagram_media_id: '17890001',
     });
+  });
+});
+
+describe('the warnings of a save (AU-T1)', () => {
+  const detail = '"offer" is also used by "Sale C". "Price list" answers it.';
+  const live = detailFromWire({ ...wireOf('aut_live', 'v1', ME), status: 'live' });
+
+  it('shows them after "Changes saved"', async () => {
+    vi.resetAllMocks();
+    api.updateAutomation.mockResolvedValueOnce(answer(live, [detail]));
+    const { result } = renderSave(live);
+    await act(() => result.current.save(live.values));
+    expect(notify.success).toHaveBeenCalledWith('Changes saved');
+    expect(notify.warning).toHaveBeenCalledExactlyOnceWith(detail, expect.anything());
+  });
+
+  it('leaves them to the go-live after a quiet save', async () => {
+    vi.resetAllMocks();
+    api.updateAutomation.mockResolvedValueOnce(answer(live, [detail]));
+    const { result } = renderSave(live);
+    await act(() => result.current.save(live.values, { quiet: true }));
+    expect(notify.warning).not.toHaveBeenCalled();
   });
 });
 
@@ -224,7 +252,7 @@ describe('useBuilderSave on a 409 record_changed (#15)', () => {
     api.updateAutomation
       .mockRejectedValueOnce(noAnswer())
       .mockRejectedValueOnce(refused('record_changed'))
-      .mockResolvedValueOnce(saved);
+      .mockResolvedValueOnce(answer(saved));
     api.getAutomation.mockResolvedValueOnce(fresh);
     const { result, save, queryClient, onSaved } = renderSave(held);
 
@@ -395,7 +423,9 @@ describe('useBuilderSave on a fresh draft (#38)', () => {
     const created = automation('aut_new', 'v1', ME);
     const updated = automation('aut_new', 'v2', ME);
     api.createAutomation.mockResolvedValueOnce(created);
-    api.updateAutomation.mockResolvedValueOnce(updated).mockResolvedValueOnce(updated);
+    api.updateAutomation
+      .mockResolvedValueOnce(answer(updated))
+      .mockResolvedValueOnce(answer(updated));
     const { result, onSaved } = renderBuilderSave(null);
 
     await act(() => result.current.save(created.values));
@@ -420,7 +450,7 @@ describe('useBuilderSave on a fresh draft (#38)', () => {
     const created = automation('aut_new', 'v1', ME);
     const updated = automation('aut_new', 'v2', ME);
     api.createAutomation.mockRejectedValueOnce(noAnswer()).mockResolvedValueOnce(created);
-    api.updateAutomation.mockResolvedValueOnce(updated);
+    api.updateAutomation.mockResolvedValueOnce(answer(updated));
     const { result, onSaved } = renderBuilderSave(null);
 
     await act(() => result.current.save(created.values));
@@ -445,7 +475,7 @@ describe('useBuilderSave on a fresh draft (#38)', () => {
       .mockRejectedValueOnce(noAnswer())
       .mockRejectedValueOnce(stillInFlight())
       .mockResolvedValueOnce(created);
-    api.updateAutomation.mockResolvedValueOnce(updated);
+    api.updateAutomation.mockResolvedValueOnce(answer(updated));
     const { result } = renderBuilderSave(null);
 
     await act(() => result.current.save(created.values));

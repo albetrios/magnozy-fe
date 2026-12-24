@@ -3,7 +3,7 @@ import { describe, expect, it } from 'vitest';
 import { startOptionOf } from '../../shared/start-catalog.ts';
 import type { BuilderValues } from './edit.contracts.ts';
 import { valuesFromSeed } from './edit.mapping.ts';
-import { goLiveIssues, linkIssue, windowIssue } from './edit.validation.ts';
+import { blocksSave, goLiveIssues, linkIssue, windowIssue } from './edit.validation.ts';
 
 const NOW = new Date('2026-12-12T10:00:00').getTime();
 
@@ -79,6 +79,36 @@ describe('goLiveIssues', () => {
     expect(goLiveIssues(values(), NOW).some((issue) => issue.key === 'notOffered')).toBe(
       false,
     );
+  });
+  it('names a switched-on part the plan lacks, so it is never "Ready" (AU-L3)', () => {
+    const locks = new Set(['email_ask', 'phone_ask', 'reply_like_person'] as const);
+    expect(goLiveIssues(values({ emailOn: true }), NOW, locks)).toEqual([
+      { key: 'planEmail', step: 'collect' },
+    ]);
+    expect(goLiveIssues(values({ phoneOn: true }), NOW, locks)).toEqual([
+      { key: 'planPhone', step: 'collect' },
+    ]);
+    expect(
+      goLiveIssues(
+        values({ publicReplyOn: true, humanOn: true, publicReplies: ['a', 'b', 'c'] }),
+        NOW,
+        locks,
+      ),
+    ).toEqual([{ key: 'planHuman', step: 'publicReply' }]);
+  });
+  it('leaves a locked part that is off, hidden or in the plan alone (AU-L3)', () => {
+    const locks = new Set(['email_ask', 'reply_like_person'] as const);
+    expect(goLiveIssues(values(), NOW, locks)).toEqual([]);
+    expect(goLiveIssues(values({ emailOn: true }), NOW, new Set())).toEqual([]);
+    // A live comment has no public reply step: its saved switch is never sent.
+    expect(
+      goLiveIssues(
+        values({ triggerType: 'live_comment', publicReplyOn: true, humanOn: true }),
+        NOW,
+        locks,
+      ),
+    ).toEqual([]);
+    expect(blocksSave({ key: 'planEmail', step: 'collect' })).toBe(false);
   });
   it('asks for a name first', () => {
     expect(goLiveIssues(values({ name: ' ' }), NOW)[0]?.key).toBe('name');

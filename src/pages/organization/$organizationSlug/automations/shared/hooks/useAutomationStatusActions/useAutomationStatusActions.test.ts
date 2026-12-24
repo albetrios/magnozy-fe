@@ -67,7 +67,7 @@ describe('Undo after a delete (Round 2 #18)', () => {
   beforeEach(() => {
     for (const call of [...Object.values(api), ...Object.values(toast)]) call.mockReset();
     api.deleteAutomation.mockResolvedValue(undefined);
-    api.restoreAutomation.mockResolvedValue(undefined);
+    api.restoreAutomation.mockResolvedValue([]);
   });
 
   /** Delete, then press the toast's Undo and let the restore settle. */
@@ -87,7 +87,7 @@ describe('Undo after a delete (Round 2 #18)', () => {
   }
 
   it('puts a live automation back live — magnozy-be restores it paused', async () => {
-    api.goLiveAutomation.mockResolvedValue(undefined);
+    api.goLiveAutomation.mockResolvedValue([]);
     await deleteThenUndo('live');
     expect(api.restoreAutomation).toHaveBeenCalledWith('aut_1', expect.any(String));
     expect(api.goLiveAutomation).toHaveBeenCalledWith('aut_1');
@@ -100,10 +100,32 @@ describe('Undo after a delete (Round 2 #18)', () => {
   it('says it is paused when going live again is refused', async () => {
     api.goLiveAutomation.mockRejectedValue(new Error('not ready'));
     await deleteThenUndo('live');
-    expect(toast.warning).toHaveBeenCalledWith(
+    expect(toast.warning).toHaveBeenCalledExactlyOnceWith(
       'Automation restored — it’s paused. Turn it on when you’re ready.',
+      expect.anything(),
     );
     expect(toast.success).not.toHaveBeenCalled();
+  });
+
+  it('keeps what the restore warned about when going live again is refused', async () => {
+    api.restoreAutomation.mockResolvedValue(['The link name is taken.']);
+    api.goLiveAutomation.mockRejectedValue(new Error('not ready'));
+    await deleteThenUndo('live');
+    expect(toast.warning).toHaveBeenCalledExactlyOnceWith(
+      'Automation restored — it’s paused. Turn it on when you’re ready.\nThe link name is taken.',
+      expect.anything(),
+    );
+  });
+
+  it('says what the restore and the go-live warn about (AU-T1)', async () => {
+    api.restoreAutomation.mockResolvedValue(['The link name is taken.']);
+    api.goLiveAutomation.mockResolvedValue(['"offer" is also used by "Sale C".']);
+    await deleteThenUndo('live');
+    expect(toast.success).toHaveBeenCalledWith('Automation restored and live again');
+    expect(toast.warning).toHaveBeenCalledExactlyOnceWith(
+      'The link name is taken.\n"offer" is also used by "Sale C".',
+      expect.anything(),
+    );
   });
 
   it('only restores a paused or draft automation', async () => {
@@ -164,5 +186,80 @@ describe('a way to start waiting on Meta (bug 49)', () => {
       kind: 'notReady',
       problems: [{ field: 'trigger_type', code: 'feature_not_offered', message }],
     });
+  });
+});
+
+describe('a step the plan lacks (AU-L3)', () => {
+  beforeEach(() => {
+    for (const call of [...Object.values(api), ...Object.values(toast)]) call.mockReset();
+  });
+
+  it.each([
+    [
+      'features.email_ask',
+      '“Ask for their email” is on the Creator plan. Turn it off, or upgrade in Billing.',
+    ],
+    [
+      'features.follow_check',
+      "One of this automation's steps needs a higher plan. Upgrade in Billing, or turn that step off.",
+    ],
+  ])('names %s in the screen’s words when it knows it', async (field, message) => {
+    api.goLiveAutomation.mockRejectedValue(
+      new HttpError('refused', 409, '/x', 'POST', {
+        error: {
+          reason: 'automation_not_ready',
+          errors: [{ field, reason: 'plan_lacks_feature', message: 'x' }],
+        },
+      }),
+    );
+    const { result } = renderHook(() => useAutomationStatusActions(), {
+      wrapper: queryWrapper,
+    });
+    const outcome = await act(() =>
+      result.current.goLive(
+        { id: 'aut_1', name: 'Emails' },
+        { resume: false, first: false },
+      ),
+    );
+    expect(outcome).toEqual({
+      kind: 'notReady',
+      problems: [{ field, code: 'plan_lacks_feature', message }],
+    });
+  });
+});
+
+describe('the warnings of a go-live (AU-T1)', () => {
+  beforeEach(() => {
+    for (const call of [...Object.values(api), ...Object.values(toast)]) call.mockReset();
+  });
+
+  const goLive = async () => {
+    const { result } = renderHook(() => useAutomationStatusActions(), {
+      wrapper: queryWrapper,
+    });
+    return act(() =>
+      result.current.goLive(
+        { id: 'aut_1', name: 'Sale D' },
+        { resume: false, first: false },
+      ),
+    );
+  };
+
+  it('names the automation that shares the word, after the success message', async () => {
+    const detail = '"offer" is also used by "Sale C". "Sale D" answers it.';
+    api.goLiveAutomation.mockResolvedValue([detail]);
+    await expect(goLive()).resolves.toEqual({ kind: 'done' });
+    expect(toast.success).toHaveBeenCalledWith('Automation is live');
+    expect(toast.warning).toHaveBeenCalledExactlyOnceWith(detail, expect.anything());
+    expect(toast.success.mock.invocationCallOrder[0]).toBeLessThan(
+      toast.warning.mock.invocationCallOrder[0] ?? 0,
+    );
+  });
+
+  it('shows only the success message for a word nobody shares', async () => {
+    api.goLiveAutomation.mockResolvedValue([]);
+    await goLive();
+    expect(toast.success).toHaveBeenCalledWith('Automation is live');
+    expect(toast.warning).not.toHaveBeenCalled();
   });
 });

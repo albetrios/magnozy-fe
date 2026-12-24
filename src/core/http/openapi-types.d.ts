@@ -4243,6 +4243,7 @@ export interface operations {
                             summary?: {
                                 first_button_title?: string | null;
                                 first_message?: string | null;
+                                has_follow_step?: boolean;
                                 keywords?: string[];
                                 message_count?: number;
                             };
@@ -4270,6 +4271,7 @@ export interface operations {
                             };
                             request_id: string;
                             totals?: {
+                                answering_count?: number;
                                 live_count?: number;
                                 runs_started?: number;
                             };

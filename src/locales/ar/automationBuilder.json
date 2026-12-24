@@ -46,6 +46,7 @@
     "goLive": "Go live",
     "hintDraft": "Draft. Ready to go live from the top.",
     "hintLive": "Live. Save to apply your changes.",
+    "hintNotAnswering": "لا تردّ الآن. احفظ لتطبيق تغييراتك.",
     "hintPaused": "Paused. Save to keep your changes.",
     "hintStopped": "Stopped. Save to apply your changes.",
     "hintReady": "Ready to go live"
@@ -111,6 +112,9 @@
     "emailWordings": "Use up to 10 wordings when asking for an email",
     "phoneWordings": "Use up to 10 wordings when asking for a phone number",
     "human": "Reply like a person needs at least 3 public reply lines",
+    "planEmail": "«Ask for their email» ضمن خطة Creator. أوقفه أو قم بالترقية من الفوترة.",
+    "planPhone": "«Ask for their phone number» ضمن خطة Creator. أوقفه أو قم بالترقية من الفوترة.",
+    "planHuman": "«Reply like a person» ضمن خطة Creator. أوقفه أو قم بالترقية من الفوترة.",
     "questions": "Add at least one starter question",
     "refCode": "Name your link or QR code",
     "textRefused": "Instagram refused its text 5 times in a row. Change its message or public reply first"

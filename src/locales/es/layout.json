@@ -4,8 +4,6 @@
   },
   "app": {
     "search": "Buscar",
-    "searchShortcutMac": "⌘K",
-    "searchShortcutWindows": "Ctrl+K",
     "userFallback": "Usuario",
     "settings": "Configuración",
     "logOut": "Cerrar sesión",
@@ -28,9 +26,6 @@
     },
     "signInWorkspace": {
       "menuLabel": "Se abre al iniciar sesión",
-      "lastUsed": "La última usada",
-      "automatic": "El último espacio de trabajo que usé",
-      "automaticHint": "Cambia a medida que te mueves entre espacios de trabajo",
       "savedWorkspace": "Al iniciar sesión se abrirá {{name}}",
       "savedAutomatic": "Al iniciar sesión se abrirá el último espacio de trabajo que usaste"
     },
@@ -171,6 +166,8 @@
       "accountNeedsReconnect": "Needs reconnecting",
       "liveStat": "{{count}} live",
       "runsStat": "· {{runs}} runs",
+      "accountPaused": "En pausa",
+      "resumeAccount": "Reanudar",
       "liveBadge_one": "{{count}} live automation",
       "liveBadge_many": "{{count}} live automations",
       "liveBadge_other": "{{count}} live automations",

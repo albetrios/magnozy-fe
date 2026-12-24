@@ -1,9 +1,13 @@
 import { fireEvent, screen } from '@testing-library/react';
-import { describe, expect, it, vi } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import { renderWithProviders } from '@/tests/utils/renderWithProviders.tsx';
 
+import type { PlanLockableFeature } from '../../plan-locks.ts';
 import { StartPicker } from './StartPicker.tsx';
+
+const plan = vi.hoisted(() => ({ locks: new Set<PlanLockableFeature>() }));
+vi.mock('../../hooks/usePlanLocks/index.ts', () => ({ usePlanLocks: () => plan.locks }));
 
 const renderPicker = (onPick = vi.fn()) =>
   renderWithProviders(
@@ -11,6 +15,39 @@ const renderPicker = (onPick = vi.fn()) =>
   );
 
 describe('StartPicker', () => {
+  afterEach(() => {
+    plan.locks = new Set();
+  });
+
+  it('says on the email recipe that it needs the Creator plan, only when the plan lacks it (AU-L3)', async () => {
+    const { unmount } = renderPicker();
+    expect(
+      await screen.findByTestId('new-automation-row-recipe-email'),
+    ).not.toHaveTextContent('Creator plan');
+    unmount();
+    plan.locks = new Set(['email_ask']);
+    renderPicker();
+    expect(
+      await screen.findByTestId('new-automation-row-recipe-email'),
+    ).toHaveTextContent('Creator plan');
+  });
+
+  it('says nothing of the plan in "Change", which takes only the way to start (AU-L3)', async () => {
+    plan.locks = new Set(['email_ask']);
+    renderWithProviders(
+      <StartPicker
+        open
+        mode="switch"
+        onOpenChange={vi.fn()}
+        handle="nora.studio"
+        onPick={vi.fn()}
+      />,
+    );
+    expect(
+      await screen.findByTestId('new-automation-row-recipe-email'),
+    ).not.toHaveTextContent('Creator plan');
+  });
+
   it('opens on Reel or post', async () => {
     renderPicker();
     expect(

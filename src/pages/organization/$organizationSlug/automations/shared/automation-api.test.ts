@@ -13,6 +13,7 @@ import {
   goLiveAutomation,
   listAutomationSuggestions,
   listHealthProblems,
+  restoreAutomation,
   startAutomationBackfill,
 } from './automation-api.ts';
 import {
@@ -20,6 +21,22 @@ import {
   toAutomationRow,
   toHealthProblem,
 } from './automation-contracts.ts';
+
+describe('the warnings of a go-live and a restore (AU-T1)', () => {
+  const detail = '"offer" is also used by "Sale C". "Sale D" answers it.';
+  beforeEach(() => post.mockReset());
+
+  it('answers what magnozy-be warns about, none when it warns of nothing', async () => {
+    post.mockResolvedValue({
+      data: {},
+      meta: { warnings: [{ reason: 'keyword_shared', field: 'keywords', detail }] },
+    });
+    await expect(goLiveAutomation('aut_1')).resolves.toEqual([detail]);
+    await expect(restoreAutomation('aut_1', 'key')).resolves.toEqual([detail]);
+    post.mockResolvedValue({ data: {}, meta: {} });
+    await expect(goLiveAutomation('aut_1')).resolves.toEqual([]);
+  });
+});
 
 describe('listAutomationSuggestions', () => {
   beforeEach(() => get.mockReset());
@@ -254,11 +271,12 @@ describe('automationRowWire', () => {
       messageCount: 2,
       postId: '17890001',
     });
-    // An older server sends no post scope: the row keeps none, so it says what it said before.
+    // An older server sends no post scope and no follow step: the row says what it said before.
     expect(row).not.toHaveProperty('targetScope');
+    expect(row).not.toHaveProperty('hasFollowStep');
   });
 
-  it('maps which posts a row answers, with a date range (partly fixed bugs #20)', () => {
+  it('maps which posts a row answers, with a date range (partly fixed bugs #20), and its follow step (AU-S3)', () => {
     const row = toAutomationRow(
       automationRowWire.parse({
         id: 'aut_1',
@@ -281,6 +299,7 @@ describe('automationRowWire', () => {
           first_message: null,
           first_button_title: null,
           message_count: 0,
+          has_follow_step: true,
         },
         target_instagram_media_id: null,
         target_scope: 'between',
@@ -291,6 +310,7 @@ describe('automationRowWire', () => {
         created_at: '2026-12-01T00:00:00.000Z',
       }),
     );
+    expect(row.hasFollowStep).toBe(true);
     expect(row).toMatchObject({
       postId: null,
       targetScope: 'between',

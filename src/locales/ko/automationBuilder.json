@@ -46,6 +46,7 @@
     "goLive": "Go live",
     "hintDraft": "Draft. Ready to go live from the top.",
     "hintLive": "Live. Save to apply your changes.",
+    "hintNotAnswering": "지금은 응답하지 않습니다. 변경 사항을 적용하려면 저장하세요.",
     "hintPaused": "Paused. Save to keep your changes.",
     "hintStopped": "Stopped. Save to apply your changes.",
     "hintReady": "Ready to go live"
@@ -111,6 +112,9 @@
     "emailWordings": "Use up to 10 wordings when asking for an email",
     "phoneWordings": "Use up to 10 wordings when asking for a phone number",
     "human": "Reply like a person needs at least 3 public reply lines",
+    "planEmail": "‘Ask for their email’은(는) Creator 요금제 기능입니다. 끄거나 결제에서 업그레이드하세요.",
+    "planPhone": "‘Ask for their phone number’은(는) Creator 요금제 기능입니다. 끄거나 결제에서 업그레이드하세요.",
+    "planHuman": "‘Reply like a person’은(는) Creator 요금제 기능입니다. 끄거나 결제에서 업그레이드하세요.",
     "questions": "Add at least one starter question",
     "refCode": "Name your link or QR code",
     "textRefused": "Instagram refused its text 5 times in a row. Change its message or public reply first"

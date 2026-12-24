@@ -35,6 +35,18 @@ describe('automationSummaryOf', () => {
     expect(automationSummaryOf({ ...base, followersCount: 12 }).followersGained).toBe(12);
   });
 
+  it('reads 0 with a follow step nobody used yet, none only without one (AU-S3)', () => {
+    expect(automationSummaryOf({ ...base, hasFollowStep: true }).followersGained).toBe(0);
+    expect(
+      automationSummaryOf({ ...base, hasFollowStep: false }).followersGained,
+    ).toBeNull();
+    // Gained before the step was turned off: the number stays.
+    expect(
+      automationSummaryOf({ ...base, hasFollowStep: false, followersCount: 3 })
+        .followersGained,
+    ).toBe(3);
+  });
+
   it('has no keywords when it answers anything', () => {
     expect(automationSummaryOf({ ...base, answersAnything: true }).keywords).toEqual([]);
   });

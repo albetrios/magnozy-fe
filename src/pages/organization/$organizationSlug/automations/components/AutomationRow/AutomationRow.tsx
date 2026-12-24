@@ -36,6 +36,7 @@ import {
 } from '../../automations.model.ts';
 import type { PickableMedia } from '../../shared/account-media.ts';
 import {
+  type AnsweringContext,
   type AutomationRow as Row,
   displayStatusOf,
   stoppedReasonOf,
@@ -73,6 +74,8 @@ const STAGGER = [
  */
 export interface AutomationRowProps {
   row: Row;
+  /** What decides, besides the row, whether it answers: the account's pause and the time. */
+  context: AnsweringContext;
   index: number;
   /** ≤ 999px on a touch screen: the row swipes to reveal its actions. */
   swipe: boolean;
@@ -156,6 +159,7 @@ const signOf = (value: number) => (value > 0 ? '+' : '');
  */
 export function AutomationRow({
   row,
+  context,
   index,
   swipe,
   onOpen,
@@ -168,7 +172,7 @@ export function AutomationRow({
   const { t } = useTranslation(AUTOMATIONS_NS);
   const { formatNumber, formatDate } = useLocaleFormat();
   const { tone, icon: TriggerIcon } = triggerLook(row.triggerType);
-  const status = displayStatusOf(row);
+  const status = displayStatusOf(row, context);
   const toggle = toggleActionOf(row);
   const ToggleIcon = toggle === 'pause' ? PauseGlyph : Play;
   const toggleLabel = t(KEYS.menu[toggle]);
@@ -200,8 +204,8 @@ export function AutomationRow({
       data-status={status}
       className={cn(
         'group/row bg-card text-foreground relative grid min-h-18 items-center gap-x-4.5 rounded-xl border px-4 py-3 transition-[border-color,box-shadow] duration-150',
-        'grid-cols-[2.75rem_minmax(12.5rem,1fr)_minmax(0,1.25fr)_10rem_6rem_2.5rem] [grid-template-areas:"thumb_name_sum_stats_status_more"]',
-        'max-[1180px]:grid-cols-[2.75rem_minmax(10rem,1fr)_minmax(0,1fr)_8.75rem_6rem_2.5rem] max-[1180px]:gap-x-3.5',
+        'grid-cols-[2.75rem_minmax(12.5rem,1fr)_minmax(0,1.25fr)_10rem_8.5rem_2.5rem] [grid-template-areas:"thumb_name_sum_stats_status_more"]',
+        'max-[1180px]:grid-cols-[2.75rem_minmax(10rem,1fr)_minmax(0,1fr)_8.75rem_8.5rem_2.5rem] max-[1180px]:gap-x-3.5',
         'max-[999px]:grid-cols-[2.75rem_minmax(0,1fr)_auto_2.5rem] max-[999px]:gap-x-3 max-[999px]:gap-y-2.5 max-[999px]:p-3 max-[999px]:[grid-template-areas:"thumb_name_status_more""stats_stats_stats_stats""sum_sum_sum_sum"]',
         // Phones (automations.md › Mobile behaviour): thumb, status and ⋯ on top, then the name,
         // the summary and the stats under a dashed rule.

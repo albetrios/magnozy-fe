@@ -1,7 +1,9 @@
+import { useQueryClient } from '@tanstack/react-query';
 import { useNavigate, useSearch } from '@tanstack/react-router';
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
+import { automationTotalsQueryKey } from '@/shared/api/automation-totals-api.ts';
 import {
   atHandle,
   type ChannelAccount,
@@ -13,6 +15,7 @@ import { useCan } from '@/shared/hooks/useCan/index.ts';
 import { useMeContext } from '@/shared/hooks/useMeContext/index.ts';
 import { useMediaQuery } from '@/shared/hooks/useMediaQuery/index.ts';
 import { useMembers } from '@/shared/hooks/useMembers/index.ts';
+import { useNow } from '@/shared/hooks/useNow/index.ts';
 import { notify } from '@/shared/notify/index.ts';
 import {
   useGettingStartedHidden,
@@ -70,6 +73,23 @@ const SWIPE_QUERY = '(max-width: 62.4375rem) and (pointer: coarse)';
 const LIST_STATE = { pending: 'loading', error: 'error', success: 'ready' } as const;
 
 /**
+ * Keeps the top bar's count in step with the page's (AU-L2): when the page's own answering count
+ * moves — an automation's dates start or end while it is open — the shell's totals are read again.
+ * `answering` is `null` while the list loads; the first number known is not a move.
+ */
+function useTotalsInStep(accountId: string, answering: number | null) {
+  const queryClient = useQueryClient();
+  const last = useRef<{ accountId: string; answering: number } | null>(null);
+  useEffect(() => {
+    if (answering === null) return;
+    const before = last.current;
+    last.current = { accountId, answering };
+    if (before?.accountId !== accountId || before.answering === answering) return;
+    void queryClient.invalidateQueries({ queryKey: automationTotalsQueryKey(accountId) });
+  }, [accountId, answering, queryClient]);
+}
+
+/**
  * Props for the automations home: the account, the org base path for hrefs and the
  * caller's row access.
  */
@@ -83,7 +103,8 @@ export interface AutomationsHomeProps {
 /**
  * The list once an account is known: hero, problems strip, control rail and the rows. Status,
  * health and search filter the account's automations on the client (exact counts); the sort
- * is the server's. Every control value lives in the URL.
+ * is the server's. Every control value lives in the URL. A paused account is said in the hero
+ * and on every live row, with a way to resume it for whoever may (AU-S1).
  */
 export function AutomationsHome({ account, base, access }: AutomationsHomeProps) {
   const { t } = useTranslation(AUTOMATIONS_NS);
@@ -93,7 +114,8 @@ export function AutomationsHome({ account, base, access }: AutomationsHomeProps)
   const swipe = useMediaQuery(SWIPE_QUERY, false);
   const [problemsHidden, setProblemsHidden] = useState(false);
   const handle = atHandle(account) ?? account.handle;
-  const canReconnect = useCan({ permission: 'channel-account:manage' });
+  // Connecting, reconnecting and resuming an account are one permission.
+  const canManageAccount = useCan({ permission: 'channel-account:manage' });
 
   const list = useAppQuery({
     queryKey: automationKeys.list(account.id, SERVER_SORT[sort]),
@@ -122,14 +144,17 @@ export function AutomationsHome({ account, base, access }: AutomationsHomeProps)
 
   const rows = list.data ?? [];
   const problems = withTextRefusals(problemsQuery.data ?? [], rows);
-  const counts = statusCounts(rows);
-  const hero = heroNumbers(rows);
-  const shown = filterRows(rows, search);
+  // Re-read every minute: an automation's dates start and end while the page is open.
+  const context = { accountPaused: account.isPaused, now: useNow().getTime() };
+  const counts = statusCounts(rows, context);
+  const hero = heroNumbers(rows, context);
+  const shown = filterRows(rows, search, context);
   const shownWindow = useShownWindow(shown.length, JSON.stringify(search));
   const previews = useMediaPreviews(
     rows.flatMap((row) => (row.postId === null ? [] : [row.postId])),
   );
-  const empty = emptyReason(rows.length, shown.length, search);
+  const empty = emptyReason(rows.length, shown.length, search, counts.notAnswering);
+  useTotalsInStep(account.id, list.isSuccess ? hero.live : null);
 
   const go = (href: string) => {
     rowActions.dropGoLiveRead();
@@ -148,7 +173,7 @@ export function AutomationsHome({ account, base, access }: AutomationsHomeProps)
 
   const rowActions = useRowActions({
     ...access,
-    isFirstLive: hero.live + hero.stopped + counts.paused === 0,
+    isFirstLive: hero.live + hero.stopped + hero.heldBack + counts.paused === 0,
     openRow,
   });
   const problemFix = useProblemFix({
@@ -162,14 +187,18 @@ export function AutomationsHome({ account, base, access }: AutomationsHomeProps)
       <AutomationsHero
         live={hero.live}
         stopped={hero.stopped}
+        heldBack={hero.heldBack}
         runs={hero.runs}
         handle={handle}
         followers={followers.data ?? null}
         loading={list.isPending}
+        paused={
+          account.isPaused ? { accountId: account.id, canResume: canManageAccount } : null
+        }
       />
       <GettingStartedSlot
         accountId={account.id}
-        live={hero.live + hero.stopped > 0}
+        live={hero.live + hero.stopped + hero.heldBack > 0}
         onStep={(step) => {
           if (step === 'connect') go(automationHrefs.connect(base));
           else if (step === 'live') openNew();
@@ -182,7 +211,7 @@ export function AutomationsHome({ account, base, access }: AutomationsHomeProps)
           problems={problems}
           handle={account.handle}
           canFix={access.canWrite}
-          canReconnect={canReconnect}
+          canReconnect={canManageAccount}
           busyId={problemFix.busyId}
           onFix={(problem) => void problemFix.fix(problem)}
           onHide={() => {
@@ -216,12 +245,16 @@ export function AutomationsHome({ account, base, access }: AutomationsHomeProps)
         onShowAll={() =>
           setSearch({ status: undefined, health: undefined, q: undefined })
         }
+        onShowNotAnswering={() =>
+          setSearch({ status: 'notAnswering', health: undefined })
+        }
       >
         <ul data-testid={IDS.list} className="flex flex-col gap-3">
           {shown.slice(0, shownWindow.count).map((row, index) => (
             <li key={row.id}>
               <AutomationRow
                 row={row}
+                context={context}
                 media={row.postId ? (previews.get(row.postId) ?? null) : null}
                 index={index}
                 swipe={swipe}

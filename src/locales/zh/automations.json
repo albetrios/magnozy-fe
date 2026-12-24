@@ -5,6 +5,10 @@
     "lineAnswering_other": "are answering for you.",
     "noneLive": "No automations",
     "lineNoneLive": "are live yet.",
+    "paused": "{{handle}} 已暂停。",
+    "linePaused": "恢复之前，自动化不会回复。",
+    "linePausedViewer": "暂停期间，自动化不会回复。",
+    "resume": "恢复 {{handle}}",
     "lineNoneAnswering": "are answering for you.",
     "stopped_other": "{{count}} are stopped.",
     "runs_other": "{{formatted}} runs",
@@ -18,6 +22,7 @@
     "status": {
       "all": "All",
       "live": "Live",
+      "notAnswering": "未在回复",
       "paused": "Paused",
       "draft": "Drafts",
       "stopped": "Stopped"
@@ -66,11 +71,11 @@
     "chipDates": "Only between dates",
     "chipAnything": "Answers anything",
     "needsAttention": "Needs attention",
-    "statsAria": "{{runs}} runs, {{tapped}}",
-    "followersAria_other": "{{count}} followers gained",
-    "noFollowStep": "no follow step",
-    "tappedAria": "{{percent}}% tapped",
-    "noTaps": "no taps yet",
+    "statsAria": "运行 {{runs}} 次，{{followers}}，{{tapped}}",
+    "followersAria_other": "新增 {{count}} 位粉丝",
+    "noFollowStep": "没有关注步骤",
+    "tappedAria": "{{percent}}% 已点按",
+    "noTaps": "暂无点按",
     "runs": "runs",
     "followers": "followers",
     "tapped": "tapped",
@@ -85,7 +90,10 @@
     "live": "Live",
     "paused": "Paused",
     "draft": "Draft",
-    "stopped": "Stopped"
+    "stopped": "Stopped",
+    "accountPaused": "账号已暂停",
+    "datesEnded": "日期已结束",
+    "notStarted": "未开始"
   },
   "menu": {
     "goLive": "Go live",
@@ -155,6 +163,11 @@
     "viewer": "Viewers can look at automations and audience, but not change anything.",
     "problemsHidden": "Hidden. Problems still show on each card and in the editor.",
     "planLacksFeature": "One of this automation's steps needs a higher plan. Upgrade in Billing, or turn that step off.",
+    "planLacksPart": {
+      "email_ask": "“Ask for their email”属于 Creator 方案。请将其关闭，或在“账单”中升级。",
+      "phone_ask": "“Ask for their phone number”属于 Creator 方案。请将其关闭，或在“账单”中升级。",
+      "reply_like_person": "“Reply like a person”属于 Creator 方案。请将其关闭，或在“账单”中升级。"
+    },
     "notOffered": "{{start}} is waiting on Meta's approval and can't go live yet.",
     "notOfferedUnnamed": "This way to start is waiting on Meta's approval and can't go live yet.",
     "backfillStarted": "Checking past comments — replies go out over the next few minutes.",
@@ -262,12 +275,18 @@
     "filtered": {
       "search": "No automations match",
       "live": "Nothing is live yet",
+      "notAnswering": "没有被搁置的已上线自动化",
       "paused": "Nothing is paused",
       "draft": "No drafts in progress",
       "stopped": "Nothing is stopped",
       "health": "Nothing matches that health filter",
       "body": "Nothing here right now. Show everything, or try another search.",
       "showAll": "Show all automations"
+    },
+    "heldBack": {
+      "title": "目前没有已上线的自动化在回复",
+      "body": "已上线的自动化因账号暂停或日期设置而被搁置。",
+      "action": "查看未在回复的自动化"
     }
   },
   "ideas": {
@@ -440,6 +459,7 @@
     "recipes": "Ready-made automations",
     "scratch": "Start from scratch",
     "top": "Most used",
+    "creatorPlan": "Creator 方案",
     "comingSoon": "Coming soon",
     "notReady": "Waiting on Meta's approval — not ready to go live yet.",
     "emptyTitle": "Nothing matches",

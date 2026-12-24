@@ -25,6 +25,17 @@ describe('automation totals', () => {
     );
   });
 
+  it('counts the ones answering now when magnozy-be says how many (AU-L2)', async () => {
+    get.mockResolvedValue({
+      data: [],
+      meta: { totals: { live_count: 3, answering_count: 1, runs_started: 9 } },
+    });
+    await expect(getAutomationTotals('cha_1')).resolves.toEqual({
+      liveCount: 1,
+      runsStarted: 9,
+    });
+  });
+
   it('fails on a page without totals', async () => {
     get.mockResolvedValue({ data: [], meta: {} });
     await expect(getAutomationTotals('cha_1')).rejects.toThrow();

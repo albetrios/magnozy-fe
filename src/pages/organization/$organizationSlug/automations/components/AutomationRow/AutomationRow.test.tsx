@@ -32,6 +32,10 @@ const row: Row = {
   createdAt: '2026-12-01T00:00:00Z',
 };
 
+const NOW = Date.parse('2026-12-23T12:00:00Z');
+/** The account is not paused; `now` is a fixed moment. */
+const OPEN = { accountPaused: false, now: NOW };
+
 const post: PickableMedia = {
   id: '17890001',
   kind: 'reel',
@@ -61,7 +65,9 @@ describe('AutomationRow', () => {
 
   it('opens the builder from the row button', async () => {
     const on = handlers();
-    renderWithProviders(<AutomationRow row={row} index={0} swipe={false} {...on} />);
+    renderWithProviders(
+      <AutomationRow context={OPEN} row={row} index={0} swipe={false} {...on} />,
+    );
     // The row also carries "More actions for Send the guide" — name the open button exactly.
     fireEvent.click(
       await screen.findByRole('button', { name: /^edit automation: send the guide$/i }),
@@ -75,6 +81,7 @@ describe('AutomationRow', () => {
   it('shows the followers the row says it gained', async () => {
     renderWithProviders(
       <AutomationRow
+        context={OPEN}
         row={{ ...row, followersCount: 19 }}
         index={0}
         swipe={false}
@@ -84,9 +91,86 @@ describe('AutomationRow', () => {
     expect(await screen.findByText('+19')).toBeInTheDocument();
   });
 
+  it('says why a live row does not answer, in place of Live (AU-L2, AU-S1)', async () => {
+    const ended = { ...row, hasWindow: true, windowEndsAt: '2026-12-22T00:00:00Z' };
+    const { unmount } = renderWithProviders(
+      <AutomationRow
+        context={OPEN}
+        row={ended}
+        index={0}
+        swipe={false}
+        {...handlers()}
+      />,
+    );
+    expect(await screen.findByText('Dates ended')).toBeInTheDocument();
+    expect(screen.queryByText('Live')).not.toBeInTheDocument();
+    unmount();
+    renderWithProviders(
+      <AutomationRow
+        context={{ ...OPEN, accountPaused: true }}
+        row={row}
+        index={0}
+        swipe={false}
+        {...handlers()}
+      />,
+    );
+    expect(await screen.findByText('Account paused')).toBeInTheDocument();
+    expect(screen.queryByText('Live')).not.toBeInTheDocument();
+  });
+
+  it.each([
+    ['bad_text', /Instagram refused its text 5 times in a row/],
+    ['post_deleted', /The post it answers was deleted/],
+    ['a_later_reason', /It stopped by itself/],
+  ])('says in words why it was stopped (%s)', async (stoppedReason, words) => {
+    renderWithProviders(
+      <AutomationRow
+        context={OPEN}
+        row={{ ...row, stoppedReason }}
+        index={0}
+        swipe={false}
+        {...handlers()}
+      />,
+    );
+    expect(await screen.findByText(words)).toBeInTheDocument();
+    expect(screen.getByText('Stopped')).toBeInTheDocument();
+    expect(
+      screen.queryByText((text) => text.includes(stoppedReason)),
+    ).not.toBeInTheDocument();
+  });
+
+  it('shows 0 for a follow step nobody used yet, "—" only without one (AU-S3)', async () => {
+    const { unmount } = renderWithProviders(
+      <AutomationRow
+        context={OPEN}
+        row={{ ...row, hasFollowStep: true }}
+        index={0}
+        swipe={false}
+        {...handlers()}
+      />,
+    );
+    expect(
+      await screen.findByRole('group', { name: /0 followers gained/ }),
+    ).toHaveTextContent('0followers');
+    unmount();
+    renderWithProviders(
+      <AutomationRow
+        context={OPEN}
+        row={{ ...row, hasFollowStep: false }}
+        index={0}
+        swipe={false}
+        {...handlers()}
+      />,
+    );
+    expect(
+      await screen.findByRole('group', { name: /no follow step/ }),
+    ).toHaveTextContent('—followers');
+  });
+
   it('shows the keywords, first button and first message the row summary says', async () => {
     renderWithProviders(
       <AutomationRow
+        context={OPEN}
         row={{
           ...row,
           keywords: ['guide', 'price'],
@@ -110,7 +194,7 @@ describe('AutomationRow', () => {
 
   it('says there is no message yet when the row has none', async () => {
     renderWithProviders(
-      <AutomationRow row={row} index={0} swipe={false} {...handlers()} />,
+      <AutomationRow context={OPEN} row={row} index={0} swipe={false} {...handlers()} />,
     );
     expect(await screen.findByText('No message yet')).toBeInTheDocument();
   });
@@ -118,6 +202,7 @@ describe('AutomationRow', () => {
   it('names what starts an automation that reads no keywords', async () => {
     renderWithProviders(
       <AutomationRow
+        context={OPEN}
         row={{ ...row, triggerType: 'tag_added' }}
         index={0}
         swipe={false}
@@ -132,6 +217,7 @@ describe('AutomationRow', () => {
     const on = handlers();
     renderWithProviders(
       <AutomationRow
+        context={OPEN}
         row={{ ...row, postId: '17890001' }}
         media={post}
         index={0}
@@ -162,6 +248,7 @@ describe('AutomationRow', () => {
   it('keeps the way-to-start icon, with no link, when the post is not loaded', async () => {
     renderWithProviders(
       <AutomationRow
+        context={OPEN}
         row={{ ...row, postId: '17890001' }}
         index={0}
         swipe={false}
@@ -198,6 +285,7 @@ describe('AutomationRow', () => {
     async ({ postId, media, line }) => {
       renderWithProviders(
         <AutomationRow
+          context={OPEN}
           row={{ ...row, postId }}
           media={media}
           index={0}
@@ -268,6 +356,7 @@ describe('AutomationRow', () => {
   ])('says which posts a comment automation answers ($what)', async ({ scope, line }) => {
     renderWithProviders(
       <AutomationRow
+        context={OPEN}
         row={{ ...row, ...scope }}
         index={0}
         swipe={false}
@@ -280,6 +369,7 @@ describe('AutomationRow', () => {
   it('keeps the way to start for a row that is not a comment automation', async () => {
     renderWithProviders(
       <AutomationRow
+        context={OPEN}
         row={{ ...row, triggerType: 'story_reply', postId: '17890001' }}
         index={0}
         swipe={false}
@@ -290,7 +380,9 @@ describe('AutomationRow', () => {
   });
 
   it('renders the swipe actions on narrow touch screens', async () => {
-    renderWithProviders(<AutomationRow row={row} index={0} swipe {...handlers()} />);
+    renderWithProviders(
+      <AutomationRow context={OPEN} row={row} index={0} swipe {...handlers()} />,
+    );
     expect(await screen.findByTestId('automations-swipe-delete')).toBeInTheDocument();
   });
 
@@ -299,6 +391,7 @@ describe('AutomationRow', () => {
     const onAnswerMissed = vi.fn();
     renderWithProviders(
       <AutomationRow
+        context={OPEN}
         row={row}
         index={0}
         swipe={false}
@@ -324,6 +417,7 @@ describe('AutomationRow', () => {
       const user = userEvent.setup();
       renderWithProviders(
         <AutomationRow
+          context={OPEN}
           row={{ ...row, ...over }}
           index={0}
           swipe={false}

@@ -5,6 +5,7 @@ import { Switch } from '@/shared/components/ui/switch.tsx';
 import { type AppIcon, Mail, Phone } from '@/shared/icons/index.ts';
 import { notify } from '@/shared/notify/index.ts';
 
+import { usePlanLocks } from '../../../../shared/hooks/usePlanLocks/index.ts';
 import {
   BUILDER_KEYS as KEYS,
   BUILDER_NS,
@@ -12,7 +13,6 @@ import {
 } from '../../edit.constants.ts';
 import { BUILDER_LIMITS } from '../../edit.contracts.ts';
 import { useBuilderField } from '../../hooks/useBuilderField/index.ts';
-import { usePlanLocks } from '../../hooks/usePlanLocks/index.ts';
 import { ChipInput } from '../ChipInput/index.ts';
 import { CreatorPill } from '../CreatorPill/index.ts';
 import { type SectionHover, SectionShell } from '../SectionShell/index.ts';
