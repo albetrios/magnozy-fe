@@ -359,6 +359,7 @@
       "live": {
         "title": "Put an automation live",
         "done": "One is answering now",
+        "wentLive": "첫 자동화를 이미 라이브로 전환했습니다",
         "todo": "Your first one is one tap away"
       },
       "inbox": {

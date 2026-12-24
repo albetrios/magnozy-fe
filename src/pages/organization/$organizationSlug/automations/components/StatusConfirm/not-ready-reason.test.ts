@@ -23,4 +23,13 @@ describe('notReadyReason', () => {
       ),
     ).toBe('Write a DM message. Pick a post');
   });
+
+  it.each(['オフにしてください。', 'इसे बंद करें।'])(
+    'drops the full stop of %s too',
+    (message) => {
+      expect(notReadyReason([{ field: 'features.email_ask', message }], '')).toBe(
+        message.slice(0, -1),
+      );
+    },
+  );
 });

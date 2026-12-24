@@ -368,6 +368,7 @@
       "live": {
         "title": "Put an automation live",
         "done": "One is answering now",
+        "wentLive": "आपका पहला ऑटोमेशन लाइव हो चुका है",
         "todo": "Your first one is one tap away"
       },
       "inbox": {

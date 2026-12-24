@@ -19,9 +19,12 @@ import {
 import type { AutomationRow as Row } from '../../shared/automation-contracts.ts';
 import {
   backfillRefusalOf,
+  PLAN_LACKS_FEATURE,
   type ReadinessProblem,
 } from '../../shared/automation-errors.ts';
 import { useAutomationStatusActions } from '../../shared/hooks/useAutomationStatusActions/index.ts';
+import { useFetchPlanLocks } from '../../shared/hooks/usePlanLocks/index.ts';
+import { planPartsOn, type PlanPartSwitches } from '../../shared/plan-locks.ts';
 import {
   COMMENT_TRIGGERS,
   hasHelloStep,
@@ -86,6 +89,7 @@ export function answerMissedRefusalKey(error: unknown): string | null {
 export function useRowActions({ isFirstLive, openRow, ...access }: RowActionsOptions) {
   const { t } = useTranslation(AUTOMATIONS_NS);
   const actions = useAutomationStatusActions();
+  const fetchPlanLocks = useFetchPlanLocks();
   const [pending, setPending] = useState<PendingAction | null>(null);
   const [keepFollowUps, setKeepFollowUps] = useState(true);
   const [answerMissedDays, setAnswerMissedDays] = useState<number>(
@@ -104,8 +108,29 @@ export function useRowActions({ isFirstLive, openRow, ...access }: RowActionsOpt
   const denied = () => notify.info(t(KEYS.toast.viewer));
 
   /**
-   * What magnozy-be would let go live but the screen refuses first, by name ("can't go live yet",
-   * automations.md › Go live (Draft)): a draft without words, a starter message without the
+   * The parts that are on and the account's plan leaves off (AU-L3), worded as magnozy-be's own
+   * refusal is. It refuses a resume as it does a first go-live. The plan is read only for an
+   * automation that uses such a part; a failed read rejects, as {@link missingPartsOf} does.
+   */
+  const planProblemsOf = async (
+    content: PlanPartSwitches,
+  ): Promise<ReadinessProblem[]> => {
+    const parts = planPartsOn(content);
+    if (parts.length === 0) return [];
+    const locks = await fetchPlanLocks();
+    return parts
+      .filter((part) => locks.has(part))
+      .map((part) => ({
+        field: `features.${part}`,
+        message: t(KEYS.toast.planLacksPart(part)),
+        code: PLAN_LACKS_FEATURE,
+      }));
+  };
+
+  /**
+   * What the screen refuses first, by name ("can't go live yet", automations.md › Go live
+   * (Draft)), before it promises answers: a part the plan leaves off (AU-L3), and what
+   * magnozy-be would let go live — a draft without words, a starter message without the
    * link button it promises (#16), a ready-made hello or follow request whose promised link no message
    * gives (#24), and a paused one whose text Instagram still refuses (#25: resumed,
    * it would answer nobody). A failed read rejects: nothing is offered unchecked.
@@ -120,6 +145,7 @@ export function useRowActions({ isFirstLive, openRow, ...access }: RowActionsOpt
     if (needsKeywordCheck(row) && content.keywords.length === 0) {
       problems.push({ field: 'keywords', message: t(copy.noKeywords) });
     }
+    problems.push(...(await planProblemsOf(content)));
     const link = missingStarterLink({
       isCommentStart: COMMENT_TRIGGERS.includes(row.triggerType),
       ...content,

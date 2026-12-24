@@ -377,6 +377,7 @@
       "live": {
         "title": "Put an automation live",
         "done": "One is answering now",
+        "wentLive": "Você já ativou a primeira",
         "todo": "Your first one is one tap away"
       },
       "inbox": {

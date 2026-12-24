@@ -359,6 +359,7 @@
       "live": {
         "title": "Put an automation live",
         "done": "One is answering now",
+        "wentLive": "最初の自動化は公開済みです",
         "todo": "Your first one is one tap away"
       },
       "inbox": {

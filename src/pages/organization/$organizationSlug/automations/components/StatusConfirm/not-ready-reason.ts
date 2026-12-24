@@ -1,7 +1,10 @@
+/** The full stop of each language: Latin and Arabic script, Hindi, and Chinese and Japanese. */
+const FULL_STOPS: readonly string[] = ['.', '।', '。'];
+
 /** Pure: a line without its trailing full stops and spaces. */
 function withoutFullStop(line: string): string {
   let end = line.trimEnd();
-  while (end.endsWith('.')) end = end.slice(0, -1).trimEnd();
+  while (FULL_STOPS.includes(end.slice(-1))) end = end.slice(0, -1).trimEnd();
   return end.trimStart();
 }
 

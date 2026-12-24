@@ -204,6 +204,8 @@ export const AUTOMATIONS_KEYS = {
       step: 'connect' | 'live' | 'inbox' | 'invite',
       part: 'title' | 'done' | 'todo',
     ) => `gettingStarted.step.${step}.${part}`,
+    /** The live step once done while none answers now: its dates, a stop, or the list still loading. */
+    liveWentLive: 'gettingStarted.step.live.wentLive',
   },
   trigger: {
     where: (type: TriggerType) => `trigger.${type}.where`,

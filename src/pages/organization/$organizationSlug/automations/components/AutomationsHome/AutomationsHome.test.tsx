@@ -1,12 +1,19 @@
-import { act, screen, waitFor } from '@testing-library/react';
-import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { QueryClient } from '@tanstack/react-query';
+import { act, screen, waitFor, within } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
+import { useState } from 'react';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
+import { channelAccountQueryKeys } from '@/shared/api/channel-accounts-query-keys.ts';
 import { useGettingStartedStore } from '@/shared/store/useGettingStartedStore/index.ts';
 import { useOnboardingStore } from '@/shared/store/useOnboardingStore/index.ts';
+import { useOrganizationStore } from '@/shared/store/useOrganizationStore/index.ts';
 import { meContextQueryKey } from '@/shared/tenancy/me-context.ts';
 import { renderWithProviders } from '@/tests/utils/renderWithProviders.tsx';
 
 import {
+  type AutomationContent,
+  getAutomationContent,
   getOnboardingChecklist,
   listAutomations,
   listHealthProblems,
@@ -41,6 +48,7 @@ vi.mock('../../shared/automation-api.ts', async (importOriginal) => ({
   ...(await importOriginal<object>()),
   listAutomations: vi.fn(async () => [row]),
   listHealthProblems: vi.fn(async () => []),
+  getAutomationContent: vi.fn(),
   getAccountFollowers: vi.fn(async () => null),
   listAutomationSuggestions: vi.fn(async () => ['story_reply', 'first_message']),
   getOnboardingChecklist: vi.fn(async () => ({
@@ -49,6 +57,12 @@ vi.mock('../../shared/automation-api.ts', async (importOriginal) => ({
     firstInboxReply: true,
     firstBroadcastSent: false,
   })),
+}));
+
+const listPlanLockedFeatures = vi.hoisted(() => vi.fn());
+vi.mock('../../shared/plan-locks.ts', async (importOriginal) => ({
+  ...(await importOriginal<object>()),
+  listPlanLockedFeatures,
 }));
 
 // magnozy-be's own flag: whether this person finished onboarding, on any device.
@@ -136,7 +150,8 @@ describe('AutomationsHome', () => {
         access={{ canCreate: true, canWrite: true, canDelete: true }}
       />,
     );
-    expect(await screen.findByText('Account paused')).toBeInTheDocument();
+    const pausedRow = await screen.findByTestId('automations-row-aut_1');
+    expect(within(pausedRow).getByText('Account paused')).toBeInTheDocument();
     const heading = screen.getByRole('heading', { level: 1 });
     expect(heading).toHaveTextContent('@nora.studio is paused.');
     expect(heading).not.toHaveTextContent('answering for you');
@@ -273,4 +288,142 @@ describe('AutomationsHome', () => {
       expect(screen.queryByTestId('automations-getting-started')).not.toBeInTheDocument(),
     );
   });
+});
+
+const FULL_ACCESS = { canCreate: true, canWrite: true, canDelete: true };
+
+describe('the getting-started card says "answering" only when one is (AU-S1)', () => {
+  const home = (account: Parameters<typeof AutomationsHome>[0]['account']) => (
+    <AutomationsHome account={account} base="/organization/acme" access={FULL_ACCESS} />
+  );
+  const liveStep = () => screen.findByTestId('automations-getting-started-live');
+
+  it('says the account is paused, and one answers again once it is resumed', async () => {
+    function Page() {
+      const [isPaused, setPaused] = useState(true);
+      return (
+        <>
+          <button type="button" onClick={() => setPaused(false)}>
+            resume it
+          </button>
+          {home({ ...ACCOUNT, isPaused })}
+        </>
+      );
+    }
+    renderWithProviders(<Page />);
+    const step = await liveStep();
+    expect(await screen.findByTestId('automations-row-aut_1')).toBeInTheDocument();
+    expect(step).toHaveAttribute('data-done', 'true');
+    expect(step).toHaveTextContent('Account paused');
+    expect(screen.getByTestId('automations-getting-started')).not.toHaveTextContent(
+      /answering/,
+    );
+    await userEvent.click(screen.getByRole('button', { name: 'resume it' }));
+    expect(await liveStep()).toHaveTextContent('One is answering now');
+    expect(await liveStep()).not.toHaveTextContent('Account paused');
+  });
+
+  it.each([
+    ['ended', { hasWindow: true, windowEndsAt: '2020-01-01T00:00:00Z' }],
+    ['not started', { hasWindow: true, windowStartsAt: '2999-01-01T00:00:00Z' }],
+    ['stopped', { health: 'stopped', stoppedReason: 'bad_text' }],
+    ['paused by hand', { status: 'paused' }],
+  ] as const)(
+    'says only that one went live when every one is %s',
+    async (_case, over) => {
+      vi.mocked(listAutomations).mockResolvedValueOnce([{ ...row, ...over }]);
+      renderWithProviders(home(ACCOUNT));
+      expect(await screen.findByTestId('automations-row-aut_1')).toBeInTheDocument();
+      const step = await liveStep();
+      expect(step).toHaveAttribute('data-done', 'true');
+      expect(step).toHaveTextContent('Your first one has gone live');
+      expect(step).not.toHaveTextContent(/answering/);
+    },
+  );
+
+  it('claims nothing while the list is still loading', async () => {
+    vi.mocked(listAutomations).mockReturnValueOnce(new Promise(() => {}));
+    renderWithProviders(home(ACCOUNT));
+    expect(await liveStep()).toHaveTextContent('Your first one has gone live');
+  });
+});
+
+describe('Go live from the list tells the truth before the confirm', () => {
+  const emails: AutomationContent = {
+    keywords: ['guide'],
+    stoppedReason: null,
+    publicReplyOn: false,
+    humanOn: false,
+    emailOn: true,
+    phoneOn: false,
+    helloOn: false,
+    helloText: '',
+    helloButtons: [],
+    followOn: false,
+    followText: '',
+    messages: [{ text: 'Hi', hasLink: false }],
+  };
+  const PROMISE = 'It starts answering real people straight away.';
+
+  beforeEach(() => {
+    useOrganizationStore.setState({ organizationId: 'org_1' });
+    vi.mocked(getAutomationContent).mockReset().mockResolvedValue(emails);
+    listPlanLockedFeatures.mockReset().mockResolvedValue([]);
+  });
+  afterEach(() => useOrganizationStore.setState({ organizationId: null }));
+
+  const pressToggle = async (
+    status: AutomationRow['status'],
+    account: Parameters<typeof AutomationsHome>[0]['account'] = ACCOUNT,
+  ) => {
+    const user = userEvent.setup();
+    vi.mocked(listAutomations).mockResolvedValueOnce([{ ...row, status }]);
+    const queryClient = new QueryClient({
+      defaultOptions: { queries: { retry: false, staleTime: Number.POSITIVE_INFINITY } },
+    });
+    queryClient.setQueryData(channelAccountQueryKeys.list('org_1'), [account]);
+    renderWithProviders(
+      <AutomationsHome
+        account={account}
+        base="/organization/acme"
+        access={FULL_ACCESS}
+      />,
+      { queryClient },
+    );
+    await user.click(await screen.findByTestId('automations-row-menu'));
+    await user.click(await screen.findByTestId('automations-row-toggle'));
+  };
+
+  it.each(['draft', 'paused'] as const)(
+    'Free plan: a %s one with the email step says why, and promises nothing (AU-L3)',
+    async (status) => {
+      listPlanLockedFeatures.mockResolvedValue(['email_ask']);
+      await pressToggle(status);
+      const dialog = await screen.findByTestId('automations-confirm-notReady');
+      expect(dialog).toHaveTextContent(
+        '“Ask for their email” is on the Creator plan. Turn it off, or upgrade in Billing.',
+      );
+      expect(screen.queryByText(PROMISE)).not.toBeInTheDocument();
+    },
+  );
+
+  it('a plan with the step asks as before', async () => {
+    await pressToggle('draft');
+    const dialog = await screen.findByTestId('automations-confirm-goLive');
+    expect(dialog).toHaveTextContent(PROMISE);
+    expect(listPlanLockedFeatures).toHaveBeenCalledWith('cha_1');
+  });
+
+  it.each([
+    ['draft', 'goLive'],
+    ['paused', 'resume'],
+  ] as const)(
+    'while the account is paused, a %s one says it answers nobody yet (AU-S1)',
+    async (status, kind) => {
+      await pressToggle(status, { ...ACCOUNT, isPaused: true });
+      const dialog = await screen.findByTestId(`automations-confirm-${kind}`);
+      expect(dialog).toHaveTextContent('@nora.studio is paused. No automation answers');
+      expect(dialog).not.toHaveTextContent(PROMISE);
+    },
+  );
 });

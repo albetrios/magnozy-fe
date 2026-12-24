@@ -1,5 +1,5 @@
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
-import { act, renderHook } from '@testing-library/react';
+import { act, renderHook, waitFor } from '@testing-library/react';
 import type { ReactNode } from 'react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
@@ -30,6 +30,11 @@ vi.mock('../../shared/automation-api.ts', async (importOriginal) => ({
   goLiveAutomation: goLiveCall,
   getOpenAutomationBackfill: openBackfill,
   startAutomationBackfill: startBackfill,
+}));
+
+const planLocks = vi.hoisted(() => vi.fn<() => Promise<ReadonlySet<string>>>());
+vi.mock('../../shared/hooks/usePlanLocks/index.ts', () => ({
+  useFetchPlanLocks: () => planLocks,
 }));
 
 const toast = vi.hoisted(() => ({
@@ -527,5 +532,82 @@ describe('useRowActions › the starter message without its link (#16)', () => {
       await read.promise;
     });
     expect(result.current.pending?.kind).toBe('delete');
+  });
+});
+
+describe('useRowActions › a step the plan leaves off (AU-L3)', () => {
+  const uses = (over: object) => ({
+    keywords: ['guide'],
+    helloOn: false,
+    messages: [{ text: 'Hi', hasLink: false }],
+    ...over,
+  });
+  const hook = () =>
+    renderHook(() => useRowActions(writer), { wrapper: createQueryWrapper() });
+  const draft: AutomationRow = { ...row, status: 'draft' };
+
+  beforeEach(() => {
+    planLocks.mockReset().mockResolvedValue(new Set());
+    toast.error.mockClear();
+  });
+
+  it.each([
+    ['email', { emailOn: true }, 'email_ask', /Ask for their email/],
+    ['phone', { phoneOn: true }, 'phone_ask', /Ask for their phone number/],
+    [
+      'human reply',
+      { publicReplyOn: true, humanOn: true },
+      'reply_like_person',
+      /Reply like a person/,
+    ],
+  ] as const)('names the locked %s step', async (_case, over, part, words) => {
+    content.mockResolvedValueOnce(uses(over));
+    planLocks.mockResolvedValue(new Set([part]));
+    const { result } = hook();
+    await act(() => result.current.askToggle(draft));
+    expect(result.current.pending).toMatchObject({
+      kind: 'notReady',
+      problems: [
+        { field: `features.${part}`, message: expect.stringMatching(words) as string },
+      ],
+    });
+  });
+
+  it('asks nothing until the plan has answered', async () => {
+    const answers: Array<(locks: ReadonlySet<string>) => void> = [];
+    planLocks.mockReturnValue(new Promise((resolve) => answers.push(resolve)));
+    content.mockResolvedValueOnce(uses({ emailOn: true }));
+    const { result } = hook();
+    let asked: Promise<void> | undefined;
+    await act(async () => {
+      asked = result.current.askToggle(draft);
+      await Promise.resolve();
+    });
+    await waitFor(() => expect(planLocks).toHaveBeenCalledTimes(1));
+    expect(result.current.pending).toBeNull();
+    await act(async () => {
+      answers[0]?.(new Set(['email_ask']));
+      await asked;
+    });
+    expect(result.current.pending?.kind).toBe('notReady');
+  });
+
+  it('offers nothing when the plan cannot be read, says so, and reads again', async () => {
+    planLocks.mockRejectedValueOnce(new Error('offline'));
+    content.mockResolvedValue(uses({ emailOn: true }));
+    const { result } = hook();
+    await act(() => result.current.askToggle(draft));
+    expect(result.current.pending).toBeNull();
+    expect(toast.error).toHaveBeenCalledTimes(1);
+    await act(() => result.current.askToggle(draft));
+    expect(result.current.pending?.kind).toBe('goLive');
+  });
+
+  it('reads no plan for an automation without such a step', async () => {
+    content.mockResolvedValueOnce(uses({ humanOn: true, publicReplyOn: false }));
+    const { result } = hook();
+    await act(() => result.current.askToggle(draft));
+    expect(result.current.pending?.kind).toBe('goLive');
+    expect(planLocks).not.toHaveBeenCalled();
   });
 });

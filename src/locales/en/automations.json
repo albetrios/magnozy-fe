@@ -368,6 +368,7 @@
       "live": {
         "title": "Put an automation live",
         "done": "One is answering now",
+        "wentLive": "Your first one has gone live",
         "todo": "Your first one is one tap away"
       },
       "inbox": {

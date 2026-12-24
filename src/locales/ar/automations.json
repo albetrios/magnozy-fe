@@ -404,6 +404,7 @@
       "live": {
         "title": "Put an automation live",
         "done": "One is answering now",
+        "wentLive": "سبق تشغيل أول أتمتة لديك",
         "todo": "Your first one is one tap away"
       },
       "inbox": {

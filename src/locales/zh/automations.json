@@ -359,6 +359,7 @@
       "live": {
         "title": "Put an automation live",
         "done": "One is answering now",
+        "wentLive": "您的第一个自动化已上线过",
         "todo": "Your first one is one tap away"
       },
       "inbox": {

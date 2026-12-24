@@ -54,11 +54,13 @@ import {
 import { withTextRefusals } from '../../shared/automation-contracts.ts';
 import { automationHrefs } from '../../shared/automation-hrefs.ts';
 import { useMediaPreviews } from '../../shared/hooks/usePickableMedia/index.ts';
+import { pausedAccountNote } from '../../shared/paused-account.ts';
 import { AutomationRow } from '../AutomationRow/index.ts';
 import { AutomationsHero } from '../AutomationsHero/index.ts';
 import { ControlRail } from '../ControlRail/index.ts';
 import {
   GettingStarted,
+  type GettingStartedAnswering,
   type GettingStartedStep,
 } from '../GettingStarted/GettingStarted.tsx';
 import { ListState } from '../ListState/index.ts';
@@ -87,6 +89,12 @@ function useTotalsInStep(accountId: string, answering: number | null) {
     if (before?.accountId !== accountId || before.answering === answering) return;
     void queryClient.invalidateQueries({ queryKey: automationTotalsQueryKey(accountId) });
   }, [accountId, answering, queryClient]);
+}
+
+/** Pure: what the getting-started card may say of the live step — only what holds now. */
+function answeringOf(accountPaused: boolean, live: number): GettingStartedAnswering {
+  if (accountPaused) return 'accountPaused';
+  return live > 0 ? 'answering' : 'notAnswering';
 }
 
 /**
@@ -148,6 +156,9 @@ export function AutomationsHome({ account, base, access }: AutomationsHomeProps)
   const context = { accountPaused: account.isPaused, now: useNow().getTime() };
   const counts = statusCounts(rows, context);
   const hero = heroNumbers(rows, context);
+  const paused = account.isPaused
+    ? { accountId: account.id, canResume: canManageAccount }
+    : null;
   const shown = filterRows(rows, search, context);
   const shownWindow = useShownWindow(shown.length, JSON.stringify(search));
   const previews = useMediaPreviews(
@@ -192,13 +203,12 @@ export function AutomationsHome({ account, base, access }: AutomationsHomeProps)
         handle={handle}
         followers={followers.data ?? null}
         loading={list.isPending}
-        paused={
-          account.isPaused ? { accountId: account.id, canResume: canManageAccount } : null
-        }
+        paused={paused}
       />
       <GettingStartedSlot
         accountId={account.id}
         live={hero.live + hero.stopped + hero.heldBack > 0}
+        answering={answeringOf(account.isPaused, hero.live)}
         onStep={(step) => {
           if (step === 'connect') go(automationHrefs.connect(base));
           else if (step === 'live') openNew();
@@ -283,6 +293,7 @@ export function AutomationsHome({ account, base, access }: AutomationsHomeProps)
       ) : null}
       <StatusConfirm
         pending={rowActions.pending}
+        pausedNote={pausedAccountNote(t, { handle, paused })}
         keepFollowUps={rowActions.keepFollowUps}
         onKeepFollowUps={rowActions.setKeepFollowUps}
         answerMissedDays={rowActions.answerMissedDays}
@@ -304,10 +315,12 @@ export function AutomationsHome({ account, base, access }: AutomationsHomeProps)
 function GettingStartedSlot({
   accountId,
   live,
+  answering,
   onStep,
 }: {
   accountId: string;
   live: boolean;
+  answering: GettingStartedAnswering;
   onStep: (step: GettingStartedStep) => void;
 }) {
   const onboarded = useMeContext().data?.user.onboardingCompleted === true;
@@ -326,6 +339,7 @@ function GettingStartedSlot({
     <GettingStartedCard
       connected={checklist.data?.accountConnected ?? true}
       live={checklist.data?.firstAutomationLive ?? live}
+      answering={answering}
       inbox={checklist.data?.firstInboxReply ?? false}
       onStep={onStep}
       onHide={() => setHidden(accountId, true)}
@@ -336,12 +350,14 @@ function GettingStartedSlot({
 function GettingStartedCard({
   connected,
   live,
+  answering,
   inbox,
   onStep,
   onHide,
 }: {
   connected: boolean;
   live: boolean;
+  answering: GettingStartedAnswering;
   inbox: boolean;
   onStep: (step: GettingStartedStep) => void;
   onHide: () => void;
@@ -357,6 +373,7 @@ function GettingStartedCard({
         inbox,
         invite: members.rows.length > 1,
       }}
+      answering={answering}
       onStep={onStep}
       onTour={() => setLanding({ kind: 'welcome' })}
       onHide={() => {
