@@ -33,9 +33,12 @@ const KEYS = AUDIENCE_KEYS.tags;
 /** What a row can ask for. */
 export interface TagRowActions {
   onRecolour: (tag: ContactTag, color: TagColor) => void;
-  onRename: (tag: ContactTag, name: string) => void;
+  /** `joined`: the other tags that have this name already, which the rename joins. */
+  onRename: (tag: ContactTag, name: string, joined: readonly ContactTag[]) => void;
   onMerge: (from: ContactTag, into: ContactTag) => void;
   onDelete: (tag: ContactTag) => void;
+  /** A change is being chosen: read again which segments use the tags. */
+  onChoosing: () => void;
 }
 
 /**
@@ -49,12 +52,15 @@ export interface TagRowActions {
 export function TagRow({
   tag,
   others,
+  usedByOf,
   canWrite,
   actions,
 }: {
   tag: ContactTag;
   /** The tags it can merge into. */
   others: readonly ContactTag[];
+  /** The saved segments that use any of the tags, in words; `null` when none does. */
+  usedByOf: (...tags: ContactTag[]) => string | null;
   canWrite: boolean;
   actions: TagRowActions;
 }) {
@@ -62,15 +68,23 @@ export function TagRow({
   const [renaming, setRenaming] = useState(false);
   const [draft, setDraft] = useState(tag.tag);
   const colourGroup = useId();
+  const usedById = useId();
   const editable = canWrite;
   const color = effectiveTagColor(tag);
   // A colour picked outside the five swatches still shows, ringed, first.
   const swatches = TAG_SWATCHES.includes(color) ? TAG_SWATCHES : [color, ...TAG_SWATCHES];
 
+  // A name another tag has joins the two, so that tag's segments change too.
+  const typedName = normalizeTag(draft);
+  const joined = renaming
+    ? others.filter((other) => normalizeTag(other.tag) === typedName)
+    : [];
+  const usedBy = renaming ? usedByOf(tag, ...joined) : null;
+
   const saveRename = () => {
     const name = normalizeTag(draft);
     setRenaming(false);
-    if (name && name !== tag.tag) actions.onRename(tag, name);
+    if (name && name !== tag.tag) actions.onRename(tag, name, joined);
   };
 
   return (
@@ -85,6 +99,7 @@ export function TagRow({
             value={draft}
             maxLength={TAG_MAX_CHARACTERS}
             aria-label={t(KEYS.renameLabel)}
+            aria-describedby={usedBy ? usedById : undefined}
             data-testid={AUDIENCE_TEST_IDS.tagRenameInput}
             onChange={(event) => setDraft(event.target.value)}
             onKeyDown={(event) => {
@@ -137,6 +152,15 @@ export function TagRow({
           ))}
         </div>
       </div>
+      {renaming && usedBy ? (
+        <p
+          id={usedById}
+          data-testid={AUDIENCE_TEST_IDS.tagRenameUsedBy}
+          className="text-warning-foreground text-caption"
+        >
+          {usedBy}
+        </p>
+      ) : null}
       {editable ? (
         <div className="grid grid-cols-3 gap-2 md:flex md:justify-end">
           {renaming ? (
@@ -171,11 +195,16 @@ export function TagRow({
                 onClick={() => {
                   setDraft(tag.tag);
                   setRenaming(true);
+                  actions.onChoosing();
                 }}
               >
                 {t(KEYS.rename)}
               </Button>
-              <DropdownMenu>
+              <DropdownMenu
+                onOpenChange={(next) => {
+                  if (next) actions.onChoosing();
+                }}
+              >
                 <DropdownMenuTrigger asChild>
                   <Button
                     type="button"

@@ -43,7 +43,8 @@ All, Custom filter and each segment with the contacts list's own count for those
 rules, without the search or the URL tag — so with no search or URL tag active,
 a segment's number is the list it opens (#50). The saved segments are counted
 only while the menu is open, and again when it opens over a minute later, each
-keeping its last number until the new count answers. Picking one reads its list
+keeping its last number until the new count answers. Two segments may hold the same
+rules: the one picked or just saved stays the shown one (`activeSegment`, Round 5 bug 13). Picking one reads its list
 and its count again together (`useReadRulesAgain`), so the list it opens is the
 one counted however long the page has been open. A window ("today", "last N
 days") is the team's calendar days, counted by magnozy-be in the workspace's time
@@ -59,6 +60,11 @@ full read runs at the later of its time and the pending one's (a bulk delete's,
 after its grace). Each of those writes names
 its organization and account in its variables, so the answer's read and the
 rounds go to the account the job runs on, even after a switch of either.
+
+A saved segment keeps a tag's name when the tag changes. Manage tags reads which
+segments name a tag each time it opens (`useSegmentTags`) and says so before a rename, a
+merge or a delete is sent; the rename and merge toasts repeat it from the answer's
+`meta.warnings` (Round 5 bug 7).
 
 ## Files
 
@@ -77,7 +83,7 @@ rounds go to the account the job runs on, even after a switch of either.
 | `components/AudienceTable/`              | Columns and the shared DataTable with its bulk bar.             |
 | `components/PhoneSelect/`                | Phone Select mode: its toggle, the picks, the action bar.       |
 | `components/BulkTagDialog/`              | Add or remove one tag on the selection.                         |
-| `components/ManageTagsDialog/`           | Colour, rename, merge, delete; add a tag (fixture).             |
+| `components/ManageTagsDialog/`           | Colour, rename, merge, delete; names the segments a tag is in.  |
 | `components/CreatePropertyDialog/`       | Name, type, options of a custom property.                       |
 | `shared/components/ChoiceChips/`         | One-of-many chips (a radio group).                              |
 | `shared/audience-contracts.ts`           | Zod wire shapes and forms.                                      |
@@ -105,7 +111,12 @@ None. A username rule reads magnozy-be's `username` list filter (contains) or th
 without an `automation_id`; segments keep both. "Triggered an automation" is that
 condition's `ran` state and "Gave email or phone" its `gave_details` state, both
 with the rule's `days` (C1, #52); one saved without `days`, or the old has-email
-or has-phone group, reads back as 365 days (every stored run).
+or has-phone group, reads back as 365 days (every stored run). "Source automation ·
+Any automation" is `came_in` · `first_automation` without a `value` (Round 5 bug 12).
+"Sent a message" is `active` · `last_direct_message_within_days` (a DM, a story reply or
+a button tap) and "Any engagement" `last_message_within_days` (a comment too); a segment
+saved as "Sent a message" before the two were apart reads back as "Any engagement", the
+people it holds (Round 5 bug 10).
 
 ## Test ids
 

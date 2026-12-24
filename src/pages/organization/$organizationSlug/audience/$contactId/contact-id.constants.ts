@@ -2,6 +2,7 @@
 export const CONTACT_TEST_IDS = {
   page: 'contact-drawer',
   note: 'contact-note',
+  noteChanged: 'contact-note-changed',
   tagInput: 'contact-tag-input',
   tagAdd: 'contact-tag-add',
   copyEmail: 'contact-copy-email',

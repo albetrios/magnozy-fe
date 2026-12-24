@@ -86,6 +86,16 @@ export const contactTagSchema = z.object({
     .optional(),
 });
 
+/**
+ * The warning a tag's rename or merge answers with (`meta.warnings`,
+ * `contact_tag_in_use`): the saved segments that still name the old tag.
+ */
+export const tagWarningsSchema = z
+  .object({
+    warnings: z.array(z.object({ segments: z.array(z.object({ name: z.string() })) })),
+  })
+  .catch({ warnings: [] });
+
 /** One tag with its count. */
 export type ContactTag = z.infer<typeof contactTagSchema>;
 

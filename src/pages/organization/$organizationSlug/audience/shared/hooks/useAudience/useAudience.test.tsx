@@ -24,8 +24,8 @@ const api = vi.hoisted(() => ({
   createContactProperty: vi.fn(),
   bulkTag: vi.fn(),
   bulkDelete: vi.fn(),
-  updateContactTag: vi.fn(),
-  mergeContactTags: vi.fn(),
+  updateContactTag: vi.fn((): Promise<string[]> => Promise.resolve([])),
+  mergeContactTags: vi.fn((): Promise<string[]> => Promise.resolve([])),
   deleteContactTag: vi.fn(),
 }));
 const { listContacts, createContactProperty } = api;
@@ -203,7 +203,7 @@ describe('useAudience › reads after a queued tag job (#55)', () => {
   });
 
   it('reads the account the job was started on, after a switch while it is pending', async () => {
-    const answer = Promise.withResolvers<undefined>();
+    const answer = Promise.withResolvers<string[]>();
     api.mergeContactTags.mockReturnValue(answer.promise);
     const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
     const invalidate = vi.spyOn(client, 'invalidateQueries');
@@ -233,7 +233,7 @@ describe('useAudience › reads after a queued tag job (#55)', () => {
     });
     rerender({ accountId: 'cha_b' });
     await act(async () => {
-      answer.resolve(undefined);
+      answer.resolve([]);
       await merged;
       await vi.advanceTimersByTimeAsync(30_000);
     });
@@ -243,7 +243,7 @@ describe('useAudience › reads after a queued tag job (#55)', () => {
   });
 
   it('reads the organization the job was started on, after a switch while it is pending', async () => {
-    const answer = Promise.withResolvers<undefined>();
+    const answer = Promise.withResolvers<string[]>();
     api.mergeContactTags.mockReturnValue(answer.promise);
     const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
     const invalidate = vi.spyOn(client, 'invalidateQueries');
@@ -279,7 +279,7 @@ describe('useAudience › reads after a queued tag job (#55)', () => {
     });
     rerender({ organizationId: 'org_2' });
     await act(async () => {
-      answer.resolve(undefined);
+      answer.resolve([]);
       await merged;
       await vi.advanceTimersByTimeAsync(30_000);
     });
@@ -460,7 +460,7 @@ describe('useAudience › reads after a queued tag job (#55)', () => {
   });
 
   it('reads the Segments menu’s counts again on the last round only', async () => {
-    api.mergeContactTags.mockResolvedValue(undefined);
+    api.mergeContactTags.mockResolvedValue([]);
     const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
     const fetches = { page: 0, count: 0 };
     listContacts.mockImplementation(async () => {

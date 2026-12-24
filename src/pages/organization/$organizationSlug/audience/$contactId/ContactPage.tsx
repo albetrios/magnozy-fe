@@ -23,6 +23,7 @@ import {
 } from '@/shared/hooks/useShowAfter/index.ts';
 import { Lock } from '@/shared/icons/index.ts';
 import { notify } from '@/shared/notify/index.ts';
+import { useOrganizationId } from '@/shared/store/useOrganizationStore/index.ts';
 
 import { tagToneMap } from '../../shared/tag-tones.ts';
 import { AUDIENCE_KEYS, AUDIENCE_NS } from '../audience.constants.ts';
@@ -35,6 +36,7 @@ import {
   useContactProperties,
   useContactTags,
   useCreateProperty,
+  useSaveNote,
   useUpdateContact,
 } from '../shared/hooks/useAudience/index.ts';
 import { useAudienceActions } from '../shared/hooks/useAudienceActions/index.ts';
@@ -76,6 +78,8 @@ function ContactBody({
   const tagTones = useMemo(() => tagToneMap(tagsQuery.data ?? []), [tagsQuery.data]);
   const properties = useContactProperties(accountId).data ?? [];
   const update = useUpdateContact(contact.id, accountId);
+  const organizationId = useOrganizationId();
+  const saveNote = useSaveNote();
   const handle = handleOf(contact);
   const conversation = contact.instagram_conversation;
   const createProperty = useCreateProperty(accountId);
@@ -127,10 +131,14 @@ function ContactBody({
       />
       <ContactActivity contact={contact} />
       <ContactNote
+        // One box per contact: a text typed for one is never saved on another.
+        key={contact.id}
         note={contact.note}
         canWrite={canWrite}
-        saving={update.isPending}
-        onSave={(note) => update.mutate({ note })}
+        saving={saveNote.isPending}
+        onSave={(save) =>
+          saveNote.mutateAsync({ ...save, organizationId, contactId: contact.id })
+        }
       />
       <ContactActions
         handle={handle}

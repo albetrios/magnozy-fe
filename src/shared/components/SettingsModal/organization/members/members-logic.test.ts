@@ -62,5 +62,6 @@ describe('members-logic', () => {
   it('makes initials', () => {
     expect(initialsOf('Ann Lee')).toBe('AL');
     expect(initialsOf('', 'zed@x.io')).toBe('ZE');
+    expect(initialsOf('🌷 Anaya')).toBe('🌷A');
   });
 });

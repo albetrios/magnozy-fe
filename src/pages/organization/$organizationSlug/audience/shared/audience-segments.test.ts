@@ -93,7 +93,7 @@ describe('listAudienceSegments', () => {
     });
     const [segment] = await listAudienceSegments('cha_1');
     expect(segment?.rules.map((rule) => rule.kind)).toEqual([
-      'engMessage',
+      'engAny',
       'engComment',
       'engForm',
       'prop-cprop_1',
@@ -101,6 +101,25 @@ describe('listAudienceSegments', () => {
     expect(segment?.rules[0]).toMatchObject({ days: 14, custom: true });
     // The old has-email-or-has-phone group: "Gave email or phone" over every stored run.
     expect(segment?.rules[2]).toMatchObject({ kind: 'engForm', days: 365, custom: true });
+  });
+
+  it('reads "Any engagement" and "Sent a message" back as themselves (Round 5 bug 10)', async () => {
+    answer({
+      '/app/segments': [
+        segmentRow('seg_any', [{ field: 'active', last_message_within_days: 7 }]),
+        segmentRow('seg_message', [
+          { field: 'active', last_direct_message_within_days: 7 },
+        ]),
+        segmentRow('seg_first', [{ field: 'active', first_seen_within_days: 7 }]),
+      ],
+    });
+    const segments = await listAudienceSegments('cha_1');
+    expect(segments.map((segment) => segment.rules[0]?.kind)).toEqual([
+      'engAny',
+      'engMessage',
+      'firstSeen',
+    ]);
+    expect(sameRules(segments[0]?.rules ?? [], segments[1]?.rules ?? [])).toBe(false);
   });
 
   it('reads username and any-automation conditions', async () => {
@@ -243,6 +262,25 @@ describe('saveAudienceSegment', () => {
         ],
       },
     });
+  });
+
+  it('saves and reads back "Source · any automation", beside another rule (Round 5 bug 12)', async () => {
+    postMock.mockResolvedValue({ data: segmentRow('seg_new', []) });
+    const rules: AudienceRule[] = [
+      { kind: 'tags', match: 'any', values: ['buyer'] },
+      { kind: 'sourceAutomation', automationId: '' },
+    ];
+    await saveAudienceSegment('cha_1', 'Buyers from automations', rules, 'key_5');
+    const items = [
+      { field: 'tags', match: 'any', values: ['buyer'] },
+      { field: 'came_in', via: 'first_automation' },
+    ];
+    expect(postMock.mock.calls[0]?.[1]).toMatchObject({
+      conditions: { op: 'and', items },
+    });
+    answer({ '/app/segments': [segmentRow('seg_new', items)] });
+    const [segment] = await listAudienceSegments('cha_1');
+    expect(segment?.rules).toEqual(rules);
   });
 
   it('refuses a filter with no condition at all', async () => {

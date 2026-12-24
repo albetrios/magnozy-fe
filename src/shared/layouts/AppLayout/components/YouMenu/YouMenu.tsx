@@ -6,7 +6,7 @@ import { platformConfig } from '@/core/config/env.ts';
 import { cn } from '@/lib/utils.ts';
 import { TONE_CLASSES } from '@/shared/app/app-tones.ts';
 import { logout } from '@/shared/auth/service.ts';
-import { personInitials } from '@/shared/components/Cells/PersonAvatar/index.ts';
+import { personLetter } from '@/shared/components/Cells/PersonAvatar/index.ts';
 import { ResponsivePopover } from '@/shared/components/ResponsivePopover/index.ts';
 import { settingsHash } from '@/shared/components/SettingsModal/settings-hash-grammar.ts';
 import { isSettingsModuleEnabled } from '@/shared/components/SettingsModal/settings-modules.ts';
@@ -188,7 +188,7 @@ export function YouMenu() {
   // The email line, unless the name already is the email (no display name yet).
   const email = user?.email && user.email !== name ? user.email : null;
   // One letter, as the design draws it (H:6684): the first of the initials.
-  const initial = personInitials(name).slice(0, 1);
+  const initial = personLetter(name);
 
   const run = (action: () => void) => () => {
     setOpen(false);

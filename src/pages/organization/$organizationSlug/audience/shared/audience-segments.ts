@@ -68,7 +68,7 @@ function segmentCondition(rule: AudienceRule): Condition | null {
     case 'sourceAutomation':
       return rule.automationId
         ? { field: 'came_in', via: 'first_automation', value: rule.automationId }
-        : null;
+        : conditionOf(rule);
     case 'username':
       return usernameCondition(rule);
     default:
@@ -96,7 +96,7 @@ const isRecord = (value: unknown): value is Record<string, unknown> =>
 
 /** An engagement rule of `kind` over `days`, at the editor's defaults otherwise. */
 function engagementRule(
-  kind: 'engMessage' | 'engComment' | 'engClick' | 'engForm' | 'engAuto',
+  kind: 'engAny' | 'engMessage' | 'engComment' | 'engClick' | 'engForm' | 'engAuto',
   days: number,
   extra: { automationId?: string; automationName?: string; post?: string } = {},
 ): AudienceRule {
@@ -213,17 +213,27 @@ function followersRule(condition: Record<string, unknown>): AudienceRule | null 
   return null;
 }
 
-/** An `active` condition with one window as a rule. */
+/**
+ * An `active` condition with one window as a rule. `last_message_within_days` is any event,
+ * a comment too, so it reads as "Any engagement" — also in a segment saved as "Sent a message"
+ * before the two had windows of their own (Round 5 bug 10): it says whom the segment holds.
+ */
 function activeRule(condition: Record<string, unknown>): AudienceRule | null {
-  if (condition.last_message_within_hours !== undefined) return null;
-  const firstSeen = daysOf(condition.first_seen_within_days);
-  if (firstSeen !== null && condition.last_message_within_days === undefined) {
-    return { kind: 'firstSeen', days: firstSeen };
+  const windows = Object.keys(condition).filter((key) => key !== 'field');
+  const [window] = windows;
+  if (window === undefined || windows.length > 1) return null;
+  const days = daysOf(condition[window]);
+  if (days === null) return null;
+  switch (window) {
+    case 'first_seen_within_days':
+      return { kind: 'firstSeen', days };
+    case 'last_message_within_days':
+      return engagementRule('engAny', days);
+    case 'last_direct_message_within_days':
+      return engagementRule('engMessage', days);
+    default:
+      return null;
   }
-  const lastMessage = daysOf(condition.last_message_within_days);
-  return lastMessage !== null && condition.first_seen_within_days === undefined
-    ? engagementRule('engMessage', lastMessage)
-    : null;
 }
 
 /** A `clicked_link` condition (clicked, any or one automation) as a rule. */
@@ -302,8 +312,11 @@ function namedRule(
       : null;
   }
   if (field === 'came_in') {
-    if (condition.via !== 'first_automation' || typeof condition.value !== 'string')
-      return null;
+    if (condition.via !== 'first_automation') return null;
+    // No `value` is "any automation".
+    if (condition.value === undefined)
+      return { kind: 'sourceAutomation', automationId: '' };
+    if (typeof condition.value !== 'string') return null;
     const name = automationName(context, condition.value);
     return {
       kind: 'sourceAutomation',
@@ -370,6 +383,16 @@ function contextNeeds(segments: readonly SegmentWire[]) {
   };
 }
 
+/** Every saved segment of the account, as sent (`GET /app/segments`, every page). */
+function listSegmentWires(accountId: string): Promise<SegmentWire[]> {
+  const params = new URLSearchParams({ channel_account_id: accountId });
+  return fetchAllPages(
+    `${APP_API}/segments?${params.toString()}`,
+    segmentSchema,
+    'segments',
+  );
+}
+
 /**
  * The account's segments the filter can open (`GET /app/segments`, every
  * page), as rules. A segment whose conditions the filter has no rules for (one
@@ -378,12 +401,7 @@ function contextNeeds(segments: readonly SegmentWire[]) {
 export async function listAudienceSegments(
   accountId: string,
 ): Promise<AudienceSegment[]> {
-  const params = new URLSearchParams({ channel_account_id: accountId });
-  const wire = await fetchAllPages(
-    `${APP_API}/segments?${params.toString()}`,
-    segmentSchema,
-    'segments',
-  );
+  const wire = await listSegmentWires(accountId);
   const needs = contextNeeds(wire);
   const [automations, properties] = await Promise.all([
     needs.automations ? listAutomationNames(accountId) : [],
@@ -395,9 +413,50 @@ export async function listAudienceSegments(
   });
 }
 
+/** One saved segment and the tag names its rules hold. */
+export interface SegmentTags {
+  name: string;
+  tags: string[];
+}
+
+/** Every tag name a condition tree holds, at any level. */
+function tagsIn(items: readonly Record<string, unknown>[]): string[] {
+  return items.flatMap((item) => {
+    if (Array.isArray(item.items)) return tagsIn(item.items.filter(isRecord));
+    return item.field === 'tags' && Array.isArray(item.values)
+      ? item.values.filter((value) => typeof value === 'string')
+      : [];
+  });
+}
+
+/**
+ * The account's saved segments that name a tag — every one, those made in the
+ * broadcast editor too — so Manage tags can say which a tag change reaches.
+ */
+export async function listSegmentTags(accountId: string): Promise<SegmentTags[]> {
+  const wire = await listSegmentWires(accountId);
+  return wire
+    .map((segment) => ({ name: segment.name, tags: tagsIn(segment.conditions.items) }))
+    .filter((segment) => segment.tags.length > 0);
+}
+
+/** A tag name as magnozy-be compares it with a segment's: one Unicode form, trimmed. */
+const comparedTag = (name: string): string => name.normalize('NFC').trim();
+
+/** Pure: the names of the segments whose rules name one of `tags`. */
+export function segmentsNamingTag(
+  segments: readonly SegmentTags[],
+  ...tags: readonly string[]
+): string[] {
+  const compared = new Set(tags.map(comparedTag));
+  return segments
+    .filter((segment) => segment.tags.some((name) => compared.has(comparedTag(name))))
+    .map((segment) => segment.name);
+}
+
 /**
  * Saves the rules as a segment (`POST /app/segments`). Incomplete rules (no tags,
- * no automation, an empty value) are not kept; a filter of only those cannot be saved.
+ * an empty value) are not kept; a filter of only those cannot be saved.
  */
 export async function saveAudienceSegment(
   accountId: string,

@@ -22,4 +22,21 @@ describe('ContactHeader', () => {
     expect(await screen.findByRole('heading', { name: '@sunny' })).toBeInTheDocument();
     expect(screen.getByText(/Sunny Day/)).toBeInTheDocument();
   });
+
+  it('draws the whole emoji of a name that starts with one (Round 5 bug 15)', async () => {
+    renderWithProviders(
+      <ResponsiveDrawer open onOpenChange={() => undefined}>
+        <ResponsiveDrawerContent>
+          <ContactHeader
+            contact={contactDetailFixture({
+              full_name: '🌷 Anaya',
+              profile_picture_url: null,
+            })}
+            handle="@anaya"
+          />
+        </ResponsiveDrawerContent>
+      </ResponsiveDrawer>,
+    );
+    expect(await screen.findByText('🌷')).toBeInTheDocument();
+  });
 });

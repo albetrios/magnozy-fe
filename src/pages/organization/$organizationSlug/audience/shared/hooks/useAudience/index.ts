@@ -1,4 +1,6 @@
 export {
+  type NoteSave,
+  type NoteSaveOutcome,
   useAccountMedia,
   useAutomationNames,
   useBulkDelete,
@@ -13,6 +15,7 @@ export {
   useExportContacts,
   useMergeTag,
   useRestoreBulkDeletion,
+  useSaveNote,
   useUpdateContact,
   useUpdateTag,
 } from './useAudience.ts';

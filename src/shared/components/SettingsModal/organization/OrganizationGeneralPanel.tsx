@@ -13,6 +13,10 @@ import {
   UPLOAD_MAX_BYTES,
   type UploadImageContentType,
 } from '@/shared/api/uploads-api.ts';
+import {
+  leadingCharacters,
+  personInitials,
+} from '@/shared/components/Cells/PersonAvatar/person-name.ts';
 import { QueryBoundary } from '@/shared/components/QueryBoundary/index.ts';
 import { roleLook } from '@/shared/components/SettingsModal/account/account-roles.ts';
 import {
@@ -239,12 +243,7 @@ function LogoSection({
   const upload = useUploadOrganizationLogo();
   const remove = useRemoveOrganizationLogo();
   const busy = upload.isPending || remove.isPending;
-  const initials = name
-    .split(/\s+/)
-    .filter(Boolean)
-    .slice(0, 2)
-    .map((part) => part.charAt(0).toUpperCase())
-    .join('');
+  const initials = personInitials(name);
 
   function onFile(event: ChangeEvent<HTMLInputElement>) {
     const file = event.target.files?.[0];
@@ -541,7 +540,7 @@ function TransferSection({
                   <SettingsTile
                     index={index + 1}
                     round
-                    initials={member.name.slice(0, 2).toUpperCase()}
+                    initials={leadingCharacters(member.name, 2).toUpperCase()}
                     className="size-9"
                   />
                   <span className="flex min-w-0 flex-1 flex-col">

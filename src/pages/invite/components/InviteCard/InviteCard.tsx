@@ -3,7 +3,10 @@ import { type ReactNode, useEffect, useRef } from 'react';
 import { useTranslation } from 'react-i18next';
 
 import { cn } from '@/lib/utils.ts';
-import { personInitials } from '@/shared/components/Cells/PersonAvatar/person-name.ts';
+import {
+  personInitials,
+  personLetter,
+} from '@/shared/components/Cells/PersonAvatar/person-name.ts';
 import { RoleChip } from '@/shared/components/RoleChip/index.ts';
 import { StatusAction } from '@/shared/components/StatusLayout/index.ts';
 import { Spinner } from '@/shared/components/ui/spinner.tsx';
@@ -70,7 +73,7 @@ function InviteAvatars({ preview }: Readonly<{ preview: InvitationPreview }>) {
           data-slot="pill"
           className="bg-tone-lavender text-tone-lavender-foreground border-card font-heading z-1 grid size-16 -rotate-5 place-items-center rounded-full border-[3px] text-[26px] font-extrabold"
         >
-          {preview.inviterFirstName.charAt(0).toUpperCase()}
+          {personLetter(preview.inviterFirstName)}
         </span>
       ) : null}
       <span

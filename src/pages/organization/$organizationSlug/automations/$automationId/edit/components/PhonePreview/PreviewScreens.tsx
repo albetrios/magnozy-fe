@@ -2,6 +2,7 @@ import { useTranslation } from 'react-i18next';
 import { z } from 'zod';
 
 import { cn } from '@/lib/utils.ts';
+import { leadingCharacters } from '@/shared/components/Cells/PersonAvatar/person-name.ts';
 import {
   Bookmark,
   Camera,
@@ -50,7 +51,7 @@ function Avatar({ name, className }: { name: string; className?: string }) {
         className,
       )}
     >
-      {name.slice(0, 1)}
+      {leadingCharacters(name)}
     </span>
   );
 }

@@ -2,7 +2,7 @@ import { useTranslation } from 'react-i18next';
 
 import { toneForLabel } from '@/shared/app/app-tone-label.ts';
 import { PersonAvatar } from '@/shared/components/Cells/PersonAvatar/index.ts';
-import { personInitials } from '@/shared/components/Cells/PersonAvatar/person-name.ts';
+import { personLetter } from '@/shared/components/Cells/PersonAvatar/person-name.ts';
 import { ResponsiveDrawerTitle } from '@/shared/components/ResponsiveDrawer/index.ts';
 import { Button } from '@/shared/components/ui/button.tsx';
 import { useLocaleFormat } from '@/shared/hooks/useLocaleFormat/index.ts';
@@ -47,10 +47,7 @@ export function ContactHeader({
     <div className="flex w-full min-w-0 flex-1 items-center gap-3 md:pe-10">
       <PersonAvatar
         // One letter in a rounded tile (audience.md › Contact cell).
-        initials={personInitials(contact.full_name ?? contact.username ?? '?').slice(
-          0,
-          1,
-        )}
+        initials={personLetter(contact.full_name ?? contact.username ?? '?')}
         tone={toneForLabel(contact.id)}
         size="card"
         src={contact.profile_picture_url}

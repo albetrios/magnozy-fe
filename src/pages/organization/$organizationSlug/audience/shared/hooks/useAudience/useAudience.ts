@@ -1,6 +1,7 @@
 import { type QueryClient, useQueryClient } from '@tanstack/react-query';
 
 import i18n from '@/lib/i18n/i18n.ts';
+import { isRecordChanged } from '@/shared/errors/HttpError.ts';
 import { useAppMutation } from '@/shared/hooks/useAppMutation/index.ts';
 import { useAppQuery } from '@/shared/hooks/useAppQuery/index.ts';
 import { pollFirstPages, useCursorList } from '@/shared/hooks/useCursorList/index.ts';
@@ -12,6 +13,7 @@ import * as api from '../../audience-api.ts';
 import {
   BULK_DELETE_GRACE_MS,
   type Contact,
+  type ContactDetail,
   type ContactProperty,
   type ContactTag,
   type PropertyType,
@@ -330,21 +332,62 @@ export function useExportContacts(accountId: string | null) {
   });
 }
 
+/** How long a done message that names saved segments stays: long enough to read them. */
+const USED_BY_TOAST_MS = 9_000;
+
+/** How many segments a done message names; it counts the rest ("+2"), so it stays short. */
+const USED_BY_TOAST_NAMES = 3;
+
+function shownNames(names: readonly string[]): string {
+  const rest = names.length - USED_BY_TOAST_NAMES;
+  const shown = names.slice(0, USED_BY_TOAST_NAMES);
+  return (rest > 0 ? [...shown, `+${String(rest)}`] : shown).join(', ');
+}
+
+/** A tag change's done message, naming the saved segments that still use the old tag. */
+function notifyTagChanged(message: string, namedSegments: readonly string[]) {
+  const segmentNames = [...new Set(namedSegments)];
+  if (segmentNames.length === 0) {
+    notify.success(message);
+    return;
+  }
+  notify.success(message, {
+    description: t(AUDIENCE_KEYS.tags.usedBy, {
+      count: segmentNames.length,
+      names: shownNames(segmentNames),
+    }),
+    duration: USED_BY_TOAST_MS,
+  });
+}
+
+/** The saved segments that use the tag another one goes into: magnozy-be names only the other's. */
+interface IntoSegments {
+  intoSegments?: readonly string[];
+}
+
 /** Rename or recolour one tag (a rename is a queued job, read again after it). */
 export function useUpdateTag() {
   const reads = useQueuedJobReads();
   return useAppMutation({
-    mutationFn: (vars: OnAccount<{ tag: ContactTag; name?: string; color?: TagColor }>) =>
+    mutationFn: (
+      vars: OnAccount<
+        { tag: ContactTag; name?: string; color?: TagColor } & IntoSegments
+      >,
+    ) =>
       api.updateContactTag(vars.tag.id, {
         ...(vars.name ? { name: vars.name } : {}),
         ...(vars.color ? { color: vars.color } : {}),
       }),
-    successMessage: (_data, vars) =>
-      vars.name
-        ? t(AUDIENCE_KEYS.toast.renamed, { from: vars.tag.tag, to: vars.name })
-        : t(AUDIENCE_KEYS.toast.recoloured, { tag: vars.tag.tag }),
     // A new name is a queued job on the contacts; a colour alone is not.
-    onSuccess: (_data, vars) => {
+    onSuccess: (segmentNames, vars) => {
+      if (vars.name) {
+        notifyTagChanged(
+          t(AUDIENCE_KEYS.toast.renamed, { from: vars.tag.tag, to: vars.name }),
+          [...segmentNames, ...(vars.intoSegments ?? [])],
+        );
+      } else {
+        notify.success(t(AUDIENCE_KEYS.toast.recoloured, { tag: vars.tag.tag }));
+      }
       reads.readNow(vars);
       if (vars.name) reads.readAfterJob(vars);
     },
@@ -355,11 +398,14 @@ export function useUpdateTag() {
 export function useMergeTag() {
   const reads = useQueuedJobReads();
   return useAppMutation({
-    mutationFn: (vars: OnAccount<{ from: ContactTag; into: ContactTag }>) =>
-      api.mergeContactTags([vars.from.id], vars.into.id),
-    successMessage: (_data, vars) =>
-      t(AUDIENCE_KEYS.toast.merged, { from: vars.from.tag, to: vars.into.tag }),
-    onSuccess: (_data, vars) => {
+    mutationFn: (
+      vars: OnAccount<{ from: ContactTag; into: ContactTag } & IntoSegments>,
+    ) => api.mergeContactTags([vars.from.id], vars.into.id),
+    onSuccess: (segmentNames, vars) => {
+      notifyTagChanged(
+        t(AUDIENCE_KEYS.toast.merged, { from: vars.from.tag, to: vars.into.tag }),
+        [...segmentNames, ...(vars.intoSegments ?? [])],
+      );
       reads.readNow(vars);
       reads.readAfterJob(vars);
     },
@@ -434,6 +480,75 @@ export function useUpdateContact(contactId: string, accountId: string | null) {
         audienceQueryKeys.contact(organizationId, contactId),
         contact,
       );
+    },
+  });
+}
+
+/** A note to store in place of `base`, the note the text was built on (`null` for none). */
+export interface NoteSave {
+  note: string | null;
+  /** The stored notes this save may replace: the one it was built on, and its own lost saves. */
+  bases: readonly string[];
+  /** An earlier save was never answered: what is stored is read first. */
+  isUnsure: boolean;
+}
+
+/** A {@link NoteSave} with the contact it is for. */
+interface ContactNoteSave extends NoteSave {
+  organizationId: string | null;
+  contactId: string;
+}
+
+/** `changed`: the stored note is none of `bases`, so nothing was written. */
+export type NoteSaveOutcome = 'saved' | 'changed';
+
+/** How often one note save is sent again when only something else of the contact moved. */
+const NOTE_SAVE_ATTEMPTS = 3;
+
+const sameNote = (left: string | null, right: string | null): boolean =>
+  (left ?? '').trim() === (right ?? '').trim();
+
+/**
+ * Save a contact's private note without ever writing over someone else's (Round 5 bug 8):
+ * each send names the contact's version. The version also moves for a tag, a property or
+ * a new message, so a refused save reads the contact again — the same note goes once more
+ * on the new version, another note answers `changed`. The save itself names its contact and
+ * organization: the last text of a contact is saved as the page already shows another.
+ */
+export function useSaveNote() {
+  const queryClient = useQueryClient();
+  return useAppMutation({
+    mutationFn: async ({
+      organizationId,
+      contactId,
+      note,
+      bases,
+      isUnsure,
+    }: ContactNoteSave): Promise<NoteSaveOutcome> => {
+      const contactKey = audienceQueryKeys.contact(organizationId, contactId);
+      const store = (contact: ContactDetail) => {
+        queryClient.setQueryData(contactKey, contact);
+        return contact;
+      };
+      let contact =
+        (isUnsure ? undefined : queryClient.getQueryData<ContactDetail>(contactKey)) ??
+        store(await api.getContact(contactId));
+      for (let attempt = 1; ; attempt += 1) {
+        if (sameNote(contact.note, note)) return 'saved';
+        const { note: current } = contact;
+        if (!bases.some((base) => sameNote(current, base))) return 'changed';
+        try {
+          const patch = { note, expected_updated_at: contact.updated_at };
+          const saved = await api.updateContact(contactId, patch);
+          // A read asked before this save would put the old note back over it.
+          await queryClient.cancelQueries({ queryKey: contactKey });
+          store(saved);
+          return 'saved';
+        } catch (error) {
+          if (!isRecordChanged(error) || attempt === NOTE_SAVE_ATTEMPTS) throw error;
+          contact = store(await api.getContact(contactId));
+        }
+      }
     },
   });
 }

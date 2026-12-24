@@ -6,6 +6,7 @@ import {
   connectReturnOf,
   stashConnectReturn,
 } from '@/shared/channel-connect/connect-return.ts';
+import { leadingCharacters } from '@/shared/components/Cells/PersonAvatar/person-name.ts';
 import { useOrganizationStore } from '@/shared/store/useOrganizationStore/index.ts';
 
 const SOCIAL_API = `${API_BASE_PATH}/app/social`;
@@ -399,7 +400,7 @@ export function atHandle(handle: string): string {
 
 /** An account avatar's two initials, from the name without its "@" ("@nora.atelier" → "NO"). */
 export function handleInitials(name: string): string {
-  return name.replace(/^@+/, '').slice(0, 2).toUpperCase();
+  return leadingCharacters(name.replace(/^@+/, ''), 2).toUpperCase();
 }
 
 /** `meta` of `GET /app/automations`: the live total and the page's paging facts. */

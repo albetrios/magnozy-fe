@@ -59,6 +59,22 @@ export function useAudienceSegments(accountId: string | null) {
 }
 
 /**
+ * The saved segments that name a tag, read while Manage tags is open (`enabled`) and
+ * afresh each time it opens: a teammate may have saved one meanwhile. A failed read is
+ * silent — the tag's own `used_by` count still warns.
+ */
+export function useSegmentTags(accountId: string | null, enabled: boolean) {
+  const organizationId = useOrganizationId();
+  return useAppQuery({
+    queryKey: [...segmentsKey(organizationId, accountId), 'tags'],
+    queryFn: () => segments.listSegmentTags(accountId ?? ''),
+    enabled: enabled && organizationId !== null && accountId !== null,
+    staleTime: 0,
+    notifyOnError: false,
+  });
+}
+
+/**
  * How many people each rule set holds — magnozy-be's estimated total of the
  * contacts list under those rules (the segment menu's counts: `[]` is All, a
  * saved segment counts its own rules, so its number is the list it opens).

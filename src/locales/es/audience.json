@@ -207,7 +207,9 @@
     "tagBody_one": "It comes off {{count}} person. Automations that add it will add it again.",
     "tagBody_many": "It comes off {{count}} people. Automations that add it will add it again.",
     "tagBody_other": "It comes off {{count}} people. Automations that add it will add it again.",
-    "deleteTag": "Delete tag"
+    "deleteTag": "Delete tag",
+    "mergeTitle": "Merge {{from}} into {{to}}?",
+    "mergeTag": "Merge tag"
   },
   "tags": {
     "title": "Manage tags",
@@ -240,7 +242,13 @@
     "delete": "Delete",
     "close": "Close",
     "notYet": "This tag saves once a contact has it.",
-    "thisAccount": "this account"
+    "thisAccount": "this account",
+    "usedBy_one": "Used by {{count}} saved segment: {{names}}. It will not change, so it can hold other people after this.",
+    "usedBy_many": "Used by {{count}} saved segments: {{names}}. They will not change, so they can hold other people after this.",
+    "usedBy_other": "Used by {{count}} saved segments: {{names}}. They will not change, so they can hold other people after this.",
+    "usedByCount_one": "Used by {{count}} saved segment. It will not change, so it can hold other people after this.",
+    "usedByCount_many": "Used by {{count}} saved segments. They will not change, so they can hold other people after this.",
+    "usedByCount_other": "Used by {{count}} saved segments. They will not change, so they can hold other people after this."
   },
   "property": {
     "title": "Create custom property",
@@ -358,7 +366,10 @@
       "title": "Private note",
       "placeholder": "Only your team sees this",
       "saving": "Saving…",
-      "saved": "Saved"
+      "saved": "Saved",
+      "changed": "This note was changed in another tab. Your text is not saved. Copy it, then reload the page to see the newer note.",
+      "changedClosed": "This note was changed in another tab, so your text was not saved.",
+      "copy": "Copy my text"
     },
     "paused": {
       "label": "Pause automations for this contact",

@@ -150,4 +150,31 @@ describe('audience filters', () => {
     expect(rules).toEqual([{ kind: 'email', value: 'none' }]);
     expect(upsertRule(rules, newRule('phone'))).toHaveLength(2);
   });
+
+  it('asks for the last direct message apart from any engagement (Round 5 bug 10)', () => {
+    const itemsOf = (kind: 'engAny' | 'engMessage') =>
+      (
+        JSON.parse(
+          contactFilterQuery({ q: '', tag: '' }, [newRule(kind)]).conditions ?? '{}',
+        ) as { items: unknown[] }
+      ).items;
+    expect(itemsOf('engMessage')).toEqual([
+      { field: 'active', last_direct_message_within_days: 7 },
+    ]);
+    expect(itemsOf('engAny')).toEqual([{ field: 'active', last_message_within_days: 7 }]);
+  });
+
+  it('keeps only people from an automation for "Any automation" (Round 5 bug 12)', () => {
+    const any = contactFilterQuery({ q: '', tag: '' }, [newRule('sourceAutomation')]);
+    expect(any.first_automation_id).toBeUndefined();
+    expect(JSON.parse(any.conditions ?? '{}')).toEqual({
+      op: 'and',
+      items: [{ field: 'came_in', via: 'first_automation' }],
+    });
+    expect(
+      contactFilterQuery({ q: '', tag: '' }, [
+        { kind: 'sourceAutomation', automationId: 'aut_1' },
+      ]),
+    ).toEqual({ first_automation_id: 'aut_1' });
+  });
 });

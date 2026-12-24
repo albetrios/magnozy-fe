@@ -128,4 +128,10 @@ describe('ChipInput', () => {
     fireEvent.click(await screen.findByRole('button', { name: 'Remove a' }));
     expect(onChange).toHaveBeenCalledWith(['b']);
   });
+
+  it('reads a word typed with a separate accent as the same chip (bug 9)', () => {
+    expect(addChip(['caf\u00E9'], 'cafe\u0301', { max: 5 })).toEqual({
+      refused: 'duplicate',
+    });
+  });
 });
