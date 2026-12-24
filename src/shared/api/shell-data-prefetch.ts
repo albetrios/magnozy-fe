@@ -1,6 +1,7 @@
 import { queryClient } from '@/core/http/queryClient.ts';
 import { listChannelAccounts } from '@/shared/api/channel-accounts-api.ts';
 import { channelAccountQueryKeys } from '@/shared/api/channel-accounts-query-keys.ts';
+import { getAccessToken, organizationClaimOf } from '@/shared/auth/token.ts';
 
 /**
  * Start the organization shell's first read while its chunks download: the
@@ -27,4 +28,20 @@ export function prefetchShellData(organizationId: string): Promise<void> {
       () => undefined,
       () => undefined,
     );
+}
+
+/**
+ * {@link prefetchShellData} for the organization a sign-in's token names. Nothing once
+ * another token is in place: one organization's accounts must never be cached under
+ * another's name.
+ */
+export async function prefetchTokenAccounts(accessToken: string): Promise<void> {
+  const organizationId = organizationClaimOf(accessToken);
+  if (organizationId === null || getAccessToken() !== accessToken) return;
+  await prefetchShellData(organizationId);
+}
+
+/** Drop every workspace's accounts, in flight or answered (a sign-in that failed). */
+export function forgetAccounts(): void {
+  queryClient.removeQueries({ queryKey: channelAccountQueryKeys.all });
 }

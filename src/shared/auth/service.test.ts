@@ -60,15 +60,12 @@ vi.mock('@/shared/auth/refresh-timer.ts', () => ({
   cancelTokenRefresh: vi.fn(),
 }));
 
-const { startSignInReadsMock, dropSignInInvitationsMock, dropSignInReadsMock } =
-  vi.hoisted(() => ({
-    startSignInReadsMock: vi.fn(),
-    dropSignInInvitationsMock: vi.fn(),
-    dropSignInReadsMock: vi.fn(),
-  }));
+const { startSignInReadsMock, dropSignInReadsMock } = vi.hoisted(() => ({
+  startSignInReadsMock: vi.fn(),
+  dropSignInReadsMock: vi.fn(),
+}));
 vi.mock('@/shared/tenancy/sign-in-reads.ts', () => ({
   startSignInReads: startSignInReadsMock,
-  dropSignInInvitations: dropSignInInvitationsMock,
   dropSignInReads: dropSignInReadsMock,
 }));
 
@@ -798,7 +795,6 @@ describe('auth/service', () => {
   describe('establishSession', () => {
     beforeEach(() => {
       startSignInReadsMock.mockClear();
-      dropSignInInvitationsMock.mockClear();
       dropSignInReadsMock.mockClear();
     });
 
@@ -830,10 +826,6 @@ describe('auth/service', () => {
       const signIn = establishSession(VALID_TOKEN);
 
       expect(startSignInReadsMock).toHaveBeenCalledExactlyOnceWith(VALID_TOKEN);
-      // The previous person's invitations are gone before the new read starts.
-      expect(dropSignInInvitationsMock.mock.invocationCallOrder[0]).toBeLessThan(
-        startSignInReadsMock.mock.invocationCallOrder[0]!,
-      );
       context.resolve(SAMPLE_CTX);
       await signIn;
       expect(dropSignInReadsMock).not.toHaveBeenCalled();

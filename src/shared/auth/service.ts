@@ -41,11 +41,7 @@ import {
   hydrateSessionContext,
   invalidateSessionContext,
 } from '@/shared/tenancy/session-context.ts';
-import {
-  dropSignInInvitations,
-  dropSignInReads,
-  startSignInReads,
-} from '@/shared/tenancy/sign-in-reads.ts';
+import { dropSignInReads, startSignInReads } from '@/shared/tenancy/sign-in-reads.ts';
 
 import type { AuthUser } from './types.ts';
 
@@ -724,7 +720,6 @@ async function doSilentRefresh(generation: number): Promise<void> {
 
 export async function establishSession(accessToken: string): Promise<void> {
   const generation = beginAuthGeneration();
-  dropSignInInvitations();
   // An interactive sign-in supersedes any sign-out still waiting to reach the
   // server: the old refresh cookie has just been replaced, and a marker left
   // behind would revoke THIS session on the next boot.

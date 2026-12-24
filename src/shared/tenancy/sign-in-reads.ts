@@ -1,8 +1,13 @@
 import { queryClient } from '@/core/http/queryClient.ts';
-import { channelAccountQueryKeys } from '@/shared/api/channel-accounts-query-keys.ts';
-import { getAccessToken, organizationClaimOf } from '@/shared/auth/token.ts';
 
 import { ensureMyInvitations, myInvitationsQueryKey } from './my-invitations.ts';
+
+/** The accounts' half, on demand: none of it belongs in the entry chunk. */
+const loadAccountReads = () => import('@/shared/api/shell-data-prefetch.ts');
+
+function forgetInvitations(): void {
+  queryClient.removeQueries({ queryKey: myInvitationsQueryKey });
+}
 
 /**
  * Send what a sign-in lands on beside me/context, not after it: the pending
@@ -15,33 +20,21 @@ import { ensureMyInvitations, myInvitationsQueryKey } from './my-invitations.ts'
  *   (MAGNOZY-FE-A). Neither reads another answer: the token names the organization.
  * - **How:** the same query keys as the later readers, which join the request in
  *   flight or read its answer. A failure is left to them.
- * - The accounts fetcher is imported on demand, to keep its schema out of the entry
- *   chunk. By then a newer sign-in may hold the token, and one organization's accounts
- *   must not be cached under another's name, so the claim is read again.
+ * - The invitations a previous sign-in read are forgotten first, in flight or
+ *   answered: this one may be someone else's.
  */
 export function startSignInReads(accessToken: string): void {
-  void ensureMyInvitations().catch(() => undefined);
-  const organizationId = organizationClaimOf(accessToken);
-  if (organizationId === null) return;
-  import('@/shared/api/shell-data-prefetch.ts')
-    .then(({ prefetchShellData }) => {
-      const token = getAccessToken();
-      if (token === null || organizationClaimOf(token) !== organizationId) return;
-      return prefetchShellData(organizationId);
-    })
+  forgetInvitations();
+  ensureMyInvitations().catch(() => undefined);
+  loadAccountReads()
+    .then((reads) => reads.prefetchTokenAccounts(accessToken))
     .catch(() => undefined);
-}
-
-/**
- * Forget the invitations a previous sign-in read, in flight or answered: they are
- * that person's, and the next sign-in in this tab may be someone else's.
- */
-export function dropSignInInvitations(): void {
-  queryClient.removeQueries({ queryKey: myInvitationsQueryKey });
 }
 
 /** Forget everything {@link startSignInReads} read, for a sign-in that failed. */
 export function dropSignInReads(): void {
-  dropSignInInvitations();
-  queryClient.removeQueries({ queryKey: channelAccountQueryKeys.all });
+  forgetInvitations();
+  loadAccountReads()
+    .then((reads) => reads.forgetAccounts())
+    .catch(() => undefined);
 }

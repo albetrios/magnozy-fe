@@ -5,11 +5,7 @@ import { channelAccountQueryKeys } from '@/shared/api/channel-accounts-query-key
 import { clearAccessToken, setAccessToken } from '@/shared/auth/token.ts';
 
 import { ensureMyInvitations, myInvitationsQueryKey } from './my-invitations.ts';
-import {
-  dropSignInInvitations,
-  dropSignInReads,
-  startSignInReads,
-} from './sign-in-reads.ts';
+import { dropSignInReads, startSignInReads } from './sign-in-reads.ts';
 
 const { fetchAllPages, listChannelAccounts } = vi.hoisted(() => ({
   fetchAllPages: vi.fn(),
@@ -71,25 +67,27 @@ describe('sign-in reads', () => {
     expect(listChannelAccounts).not.toHaveBeenCalled();
   });
 
-  it('forgets the previous person’s invitations and keeps the accounts', () => {
-    queryClient.setQueryData(myInvitationsQueryKey, []);
-    queryClient.setQueryData(channelAccountQueryKeys.list('org_a'), []);
+  it('asks for the new person’s invitations, never answering from the previous one’s', async () => {
+    queryClient.setQueryData(myInvitationsQueryKey, [{ id: 'inv_previous' }]);
+    setAccessToken(tokenFor(null));
 
-    dropSignInInvitations();
+    startSignInReads(tokenFor(null));
 
-    expect(queryClient.getQueryData(myInvitationsQueryKey)).toBeUndefined();
-    expect(queryClient.getQueryData(channelAccountQueryKeys.list('org_a'))).toEqual([]);
+    expect(fetchAllPages).toHaveBeenCalledOnce();
+    await expect(ensureMyInvitations()).resolves.toEqual([]);
   });
 
-  it('forgets both after a failed sign-in', () => {
+  it('forgets both after a failed sign-in', async () => {
     queryClient.setQueryData(myInvitationsQueryKey, []);
     queryClient.setQueryData(channelAccountQueryKeys.list('org_a'), []);
 
     dropSignInReads();
 
     expect(queryClient.getQueryData(myInvitationsQueryKey)).toBeUndefined();
-    expect(
-      queryClient.getQueryData(channelAccountQueryKeys.list('org_a')),
-    ).toBeUndefined();
+    await vi.waitFor(() =>
+      expect(
+        queryClient.getQueryData(channelAccountQueryKeys.list('org_a')),
+      ).toBeUndefined(),
+    );
   });
 });
