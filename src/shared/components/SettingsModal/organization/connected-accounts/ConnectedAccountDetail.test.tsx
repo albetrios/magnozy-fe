@@ -44,10 +44,13 @@ const {
   notifyErrorMock: vi.fn(),
 }));
 
+const automationCounts = vi.hoisted(() => ({
+  value: { live: 2, total: 5 } as { live: number; total: number | null },
+}));
 vi.mock('./useConnectedAccounts.ts', () => ({
   useAccountDetail: useAccountDetailMock,
   useBusinesses: useBusinessesMock,
-  useAccountAutomationCounts: () => ({ data: { live: 2, total: 5 } }),
+  useAccountAutomationCounts: () => ({ data: automationCounts.value }),
   useDisconnectAccount: () => ({ mutateAsync: disconnectMutateAsync }),
   usePauseAccount: () => ({ mutateAsync: pauseMutateAsync, isPending: false }),
   useStartReconnect: () => ({ mutate: reconnectMutate, isPending: false }),
@@ -119,6 +122,7 @@ const renderHeader = (handle: string | null) => (
 
 beforeEach(() => {
   vi.resetAllMocks();
+  automationCounts.value = { live: 2, total: 5 };
   useAccountDetailMock.mockReturnValue(detailResult());
   useBusinessesMock.mockReturnValue(businessesResult(2));
   disconnectMutateAsync.mockResolvedValue(undefined);
@@ -164,6 +168,35 @@ describe('ConnectedAccountDetail', () => {
     expect(screen.getByTestId('connected-detail-danger')).toBeInTheDocument();
     expect(await axe(container)).toHaveNoViolations();
   });
+
+  it.each([5, null])(
+    'shows no live number while the account is paused, and it again once resumed (AU-S1; total %s)',
+    (total) => {
+      // 2 answer by their dates: over 100 automations the total is unknown, and 2 stood in for it.
+      automationCounts.value = { live: 2, total };
+      useOrganizationStore.setState({ organizationSlug: 'acme' });
+      useAccountDetailMock.mockReturnValue(
+        detailResult({ data: { ...ACCOUNT, isPaused: true } }),
+      );
+      const page = <ConnectedAccountDetail id="acc_1" renderHeader={renderHeader} />;
+      const { rerender } = render(page);
+      const status = screen.getByTestId('connected-detail-status');
+      const automations = screen.getByTestId('connected-detail-automations');
+      expect(status).toHaveTextContent(copy(D.pausedSub));
+      expect(status).not.toHaveTextContent(/live/);
+      expect(automations).not.toHaveTextContent('2');
+      expect(automations).toHaveTextContent(
+        total === null
+          ? copy(P.rowAutomationsUnknown)
+          : copy(D.automations, { count: total }),
+      );
+
+      useAccountDetailMock.mockReturnValue(detailResult());
+      rerender(<ConnectedAccountDetail id="acc_1" renderHeader={renderHeader} />);
+      expect(status).not.toHaveTextContent(copy(D.pausedSub));
+      expect(status).toHaveTextContent(total === null ? copy(D.okTitle) : /2 of 5/);
+    },
+  );
 
   it('says when the profile last synced, not when it was connected', () => {
     useAccountDetailMock.mockReturnValue(

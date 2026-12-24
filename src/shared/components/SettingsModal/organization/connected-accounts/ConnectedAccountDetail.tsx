@@ -324,24 +324,27 @@ function StatusSection({
             ) : null
           }
         />
-        <AutomationsRow accountId={account.id} />
+        <AutomationsRow account={account} />
       </SettingsRows>
     </SettingsPageSection>
   );
 }
 
-/** "5 automations · Open them on the Automations page." with its Open link (H:7808). */
-function AutomationsRow({ accountId }: { accountId: string }) {
+/**
+ * "5 automations · Open them on the Automations page." with its Open link (H:7808). Without a full
+ * total it counts the live ones — but not while the account is paused: none of them answers.
+ */
+function AutomationsRow({ account }: { account: AccountDetail }) {
   const { t } = useTranslation(SETTINGS_NS);
   const navigate = useNavigate();
   const organizationSlug = useOrganizationStore((s) => s.organizationSlug);
-  const counts = useAccountAutomationCounts(accountId).data;
+  const counts = useAccountAutomationCounts(account.id).data;
   if (!counts || !organizationSlug) return null;
-  const count = counts.total ?? counts.live;
+  const count = counts.total ?? (account.isPaused ? null : counts.live);
   return (
     <SettingsRow
       tile={<SettingsTile index={3} icon={Zap} />}
-      title={t(D.automations, { count })}
+      title={count === null ? t(P.rowAutomationsUnknown) : t(D.automations, { count })}
       sub={t(D.automationsSub)}
       data-testid="connected-detail-automations"
       actions={

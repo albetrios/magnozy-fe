@@ -199,10 +199,18 @@ function ConnectMoreRow({
   );
 }
 
+/** Pure: an account's state in words and its dot — an error first, then the pause (AU-S1). */
+function accountState(account: IdentityAccount): { label: string; dot: string } {
+  if (account.needsReconnect)
+    return { label: keys.accountNeedsReconnect, dot: 'bg-destructive' };
+  if (account.isPaused) return { label: keys.accountPaused, dot: 'bg-muted-foreground' };
+  return { label: keys.accountConnected, dot: 'bg-success' };
+}
+
 /**
  * The current workspace's Instagram accounts as radio rows (H:1823–1826): `@handle`, its state
- * ("Connected" or "Needs reconnecting", with a live or danger dot) and a check on the current
- * one. Choosing one is this device's pick for the workspace (D26).
+ * ("Connected", "Paused" or "Needs reconnecting", with a live, quiet or danger dot) and a check on
+ * the current one. Choosing one is this device's pick for the workspace (D26).
  */
 function AccountRows({
   organizationId,
@@ -256,19 +264,12 @@ function AccountRows({
               @{account.handle}
             </span>
             <span className="text-muted-foreground text-caption truncate">
-              {t(
-                account.needsReconnect
-                  ? keys.accountNeedsReconnect
-                  : keys.accountConnected,
-              )}
+              {t(accountState(account).label)}
             </span>
           </span>
           <span
             aria-hidden
-            className={cn(
-              'size-2 flex-none rounded-full',
-              account.needsReconnect ? 'bg-destructive' : 'bg-success',
-            )}
+            className={cn('size-2 flex-none rounded-full', accountState(account).dot)}
           />
           {account.id === selectedId ? (
             <Check className="text-foreground size-4 flex-none" aria-hidden />

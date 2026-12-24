@@ -3,18 +3,28 @@ import { z } from 'zod';
 import { API_BASE_PATH } from '@/core/config/constants.ts';
 import { apiClient } from '@/core/http/fetch-client.ts';
 
+/** The live totals of `GET /app/automations`' `meta.totals`, whoever reads them. */
+export const liveTotalsSchema = z.object({
+  live_count: z.number(),
+  // The live ones whose dates hold now (magnozy-be fix-lane-thirteen-edge-cases, AU-L2);
+  // optional until that release is live everywhere — absent, every live one counts.
+  answering_count: z.number().optional(),
+});
+
+/**
+ * Pure: the number shown as "live" — the automations that answer now, one outside its dates left
+ * out (AU-L2). The account's pause is not in it: who shows the number leaves it out then.
+ */
+export function shownLiveCount(totals: z.infer<typeof liveTotalsSchema>): number {
+  return totals.answering_count ?? totals.live_count;
+}
+
 /**
  * `meta.totals` of `GET /app/automations` (magnozy-be automation.types.ts `AutomationPageOutput`,
  * AU10): the account's live automations and all-time runs started, whatever the page's filters.
  */
 const automationTotalsMetaSchema = z.object({
-  totals: z.object({
-    live_count: z.number(),
-    // The live ones whose dates hold now (magnozy-be fix-lane-thirteen-edge-cases, AU-L2);
-    // optional until that release is live everywhere — absent, every live one counts.
-    answering_count: z.number().optional(),
-    runs_started: z.number(),
-  }),
+  totals: z.object({ ...liveTotalsSchema.shape, runs_started: z.number() }),
 });
 
 /** One account's automation totals, as the shell's live stats and Automations badge read them. */
@@ -40,7 +50,7 @@ export async function getAutomationTotals(accountId: string): Promise<Automation
   );
   const { totals } = automationTotalsMetaSchema.parse(res.meta);
   return {
-    liveCount: totals.answering_count ?? totals.live_count,
+    liveCount: shownLiveCount(totals),
     runsStarted: totals.runs_started,
   };
 }
