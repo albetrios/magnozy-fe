@@ -33,7 +33,8 @@ how many are stopped (#32); `?status=notAnswering` holds the last three reasons,
 every live one held back points to it. While the account is paused the hero says so and links to its
 Settings page to resume it (`channel-account:manage`; others are only told); the shell's top bar says it
 too (`PausedNote`) and its Automations badge is gone. The Getting started card and both go-live confirms
-say it too (`shared/paused-account.ts`): nothing promises answers the pause holds back. When the page's
+say it too (`shared/paused-account.ts`): nothing promises answers the pause holds back. After
+a go-live, a resume or an Undo the toast says it is on and answers nobody yet, with no confetti. When the page's
 own count moves, the top bar's totals are read again.
 
 **Go live from the list** reads the automation first and names what stops it in place of the confirm

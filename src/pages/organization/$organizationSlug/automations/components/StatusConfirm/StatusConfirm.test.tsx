@@ -41,6 +41,43 @@ describe('StatusConfirm', () => {
     expect(await screen.findByTestId('confirm-icon')).toBeInTheDocument();
   });
 
+  it.each([
+    ['pause', '@nora is paused.', 'It stops answering new comments and messages'],
+    ['pause', null, 'The account is paused'],
+    ['answerMissed', null, 'is paused'],
+  ] as const)('%s with the note %s never says "%s"', async (kind, pausedNote, never) => {
+    renderWithProviders(
+      <StatusConfirm
+        pending={{ kind, row }}
+        pausedNote={pausedNote}
+        keepFollowUps
+        onKeepFollowUps={vi.fn()}
+        answerMissedDays={7}
+        onAnswerMissedDays={vi.fn()}
+        onClose={vi.fn()}
+        onConfirm={vi.fn(async () => {})}
+      />,
+    );
+    const dialog = await screen.findByTestId(`automations-confirm-${kind}`);
+    expect(dialog).not.toHaveTextContent(never);
+  });
+
+  it('answer missed comments says the account is paused', async () => {
+    renderWithProviders(
+      <StatusConfirm
+        pending={{ kind: 'answerMissed', row }}
+        pausedNote="@nora is paused."
+        keepFollowUps
+        onKeepFollowUps={vi.fn()}
+        answerMissedDays={7}
+        onAnswerMissedDays={vi.fn()}
+        onClose={vi.fn()}
+        onConfirm={vi.fn(async () => {})}
+      />,
+    );
+    expect(await screen.findByText('@nora is paused.')).toBeInTheDocument();
+  });
+
   it('stays closed with nothing pending', () => {
     renderWithProviders(
       <StatusConfirm

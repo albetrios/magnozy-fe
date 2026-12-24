@@ -152,6 +152,7 @@
     "pause": {
       "title": "Pause “{{name}}”?",
       "body": "It stops answering new comments and messages straight away. Some people are part-way through it and have follow-up messages on the way.",
+      "bodyAccountPaused": "الحساب متوقف مؤقتًا، لذا لا تردّ هذه الأتمتة على أحد الآن. إذا أوقفتها مؤقتًا فستبقى متوقفة عند استئناف الحساب. قد يكون بعض الأشخاص في منتصفها ولديهم رسائل متابعة في الانتظار.",
       "keep": "Keep follow-ups already on the way — they wait and go out when it’s on again",
       "action": "Pause",
       "cancel": "Cancel"
@@ -193,6 +194,9 @@
     "deleted": "Automation deleted",
     "restored": "Automation restored",
     "restoredLive": "تمت استعادة الأتمتة وعادت مفعّلة",
+    "onAccountPaused": "الأتمتة مفعّلة، لكن الحساب متوقف مؤقتًا. لن يتلقى أحد ردًا حتى يُستأنف الحساب.",
+    "restoredAccountPaused": "تمت استعادة الأتمتة وهي مفعّلة، لكن الحساب متوقف مؤقتًا. لن يتلقى أحد ردًا حتى يُستأنف الحساب.",
+    "backfillAccountPaused": "جارٍ فحص التعليقات السابقة. الحساب متوقف مؤقتًا، لذا لن يتلقى أحد ردًا حتى يُستأنف الحساب.",
     "restoredPaused": "تمت استعادة الأتمتة — إنها متوقفة مؤقتًا. شغّلها عندما تكون جاهزًا.",
     "locked_zero": "You just changed this automation. Try again in {{count}} seconds.",
     "locked_one": "You just changed this automation. Try again in {{count}} second.",

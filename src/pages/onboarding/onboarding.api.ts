@@ -28,9 +28,9 @@ export async function goLiveOnboardingAutomation(automationId: string): Promise<
   });
 }
 
-/** The workspace's Instagram accounts (`GET /app/social/channel-accounts`), ids and handles. */
+/** The workspace's Instagram accounts (`GET /app/social/channel-accounts`): ids, handles and pauses. */
 export async function listOnboardingAccounts(): Promise<
-  { id: string; handle: string }[]
+  { id: string; handle: string; isPaused: boolean }[]
 > {
   const res = await api.get('/app/social/channel-accounts', {
     query: { channel: 'instagram' },
@@ -38,9 +38,19 @@ export async function listOnboardingAccounts(): Promise<
   const rows: unknown[] = Array.isArray(res.data) ? res.data : [];
   return rows.flatMap((row) => {
     if (!row || typeof row !== 'object') return [];
-    const { id, display_name: name } = row as { id?: unknown; display_name?: unknown };
+    const {
+      id,
+      display_name: name,
+      is_paused: isPaused,
+    } = row as { id?: unknown; display_name?: unknown; is_paused?: unknown };
     return typeof id === 'string'
-      ? [{ id, handle: typeof name === 'string' ? name : id }]
+      ? [
+          {
+            id,
+            handle: typeof name === 'string' ? name : id,
+            isPaused: isPaused === true,
+          },
+        ]
       : [];
   });
 }

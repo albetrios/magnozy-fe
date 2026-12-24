@@ -48,6 +48,8 @@ export interface RowActionsAccess {
  * account's first, and how to open a row.
  */
 export interface RowActionsOptions extends RowActionsAccess {
+  /** The account is paused in Settings: nothing turned on or checked here answers yet (AU-S1). */
+  accountPaused?: boolean;
   /** No automation of the account has ever been live — the go-live toast celebrates. */
   isFirstLive: boolean;
   /** Opens the builder; `copy` marks a fresh duplicate ("Keep this copy?" on an untouched close). */
@@ -86,9 +88,14 @@ export function answerMissedRefusalKey(error: unknown): string | null {
  * what magnozy-be says is missing, and "Answer missed comments" (a past-comments read of
  * 1–7 days on a live comment or ad-comment automation).
  */
-export function useRowActions({ isFirstLive, openRow, ...access }: RowActionsOptions) {
+export function useRowActions({
+  accountPaused = false,
+  isFirstLive,
+  openRow,
+  ...access
+}: RowActionsOptions) {
   const { t } = useTranslation(AUTOMATIONS_NS);
-  const actions = useAutomationStatusActions();
+  const actions = useAutomationStatusActions({ accountPaused });
   const fetchPlanLocks = useFetchPlanLocks();
   const [pending, setPending] = useState<PendingAction | null>(null);
   const [keepFollowUps, setKeepFollowUps] = useState(true);
@@ -207,7 +214,13 @@ export function useRowActions({ isFirstLive, openRow, ...access }: RowActionsOpt
     // magnozy-be queues on go-live included) is said here rather than refused after confirm.
     const open = await getOpenAutomationBackfill(row.id).catch(() => null);
     if (open) {
-      notify.info(t(KEYS.toast.backfillRefused('automation_backfill_in_progress')));
+      notify.info(
+        t(
+          accountPaused
+            ? KEYS.toast.backfillAccountPaused
+            : KEYS.toast.backfillRefused('automation_backfill_in_progress'),
+        ),
+      );
       return;
     }
     setAnswerMissedDays(ANSWER_MISSED_DAYS.default);
@@ -223,7 +236,8 @@ export function useRowActions({ isFirstLive, openRow, ...access }: RowActionsOpt
       else notifyError(error);
       return;
     }
-    notify.success(t(KEYS.toast.backfillStarted));
+    if (accountPaused) notify.info(t(KEYS.toast.backfillAccountPaused));
+    else notify.success(t(KEYS.toast.backfillStarted));
   };
 
   const duplicate = (row: Row) => {

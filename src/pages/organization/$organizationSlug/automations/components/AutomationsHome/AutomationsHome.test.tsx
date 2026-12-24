@@ -49,6 +49,7 @@ vi.mock('../../shared/automation-api.ts', async (importOriginal) => ({
   listAutomations: vi.fn(async () => [row]),
   listHealthProblems: vi.fn(async () => []),
   getAutomationContent: vi.fn(),
+  goLiveAutomation: vi.fn(async () => []),
   getAccountFollowers: vi.fn(async () => null),
   listAutomationSuggestions: vi.fn(async () => ['story_reply', 'first_message']),
   getOnboardingChecklist: vi.fn(async () => ({
@@ -64,6 +65,15 @@ vi.mock('../../shared/plan-locks.ts', async (importOriginal) => ({
   ...(await importOriginal<object>()),
   listPlanLockedFeatures,
 }));
+
+const toast = vi.hoisted(() => ({
+  info: vi.fn(),
+  success: vi.fn(),
+  warning: vi.fn(),
+  error: vi.fn(),
+  undo: vi.fn(),
+}));
+vi.mock('@/shared/notify/index.ts', () => ({ notify: toast }));
 
 // magnozy-be's own flag: whether this person finished onboarding, on any device.
 const onboarded = vi.hoisted(() => ({ value: true }));
@@ -369,6 +379,7 @@ describe('Go live from the list tells the truth before the confirm', () => {
     useOrganizationStore.setState({ organizationId: 'org_1' });
     vi.mocked(getAutomationContent).mockReset().mockResolvedValue(emails);
     listPlanLockedFeatures.mockReset().mockResolvedValue([]);
+    for (const call of Object.values(toast)) call.mockReset();
   });
   afterEach(() => useOrganizationStore.setState({ organizationId: null }));
 
@@ -424,6 +435,14 @@ describe('Go live from the list tells the truth before the confirm', () => {
       const dialog = await screen.findByTestId(`automations-confirm-${kind}`);
       expect(dialog).toHaveTextContent('@nora.studio is paused. No automation answers');
       expect(dialog).not.toHaveTextContent(PROMISE);
+      const actionName = kind === 'resume' ? 'Resume' : 'Go live';
+      await userEvent.click(within(dialog).getByRole('button', { name: actionName }));
+      await waitFor(() =>
+        expect(toast.info).toHaveBeenCalledWith(
+          "It's on, but the account is paused. Nobody is answered until the account is resumed.",
+        ),
+      );
+      expect(toast.success).not.toHaveBeenCalled();
     },
   );
 });

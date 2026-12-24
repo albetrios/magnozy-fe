@@ -119,6 +119,8 @@ export const ONBOARDING_KEYS = {
     },
   },
   liveToast: 'liveToast',
+  /** Live on a workspace's paused account: on, and answering nobody until it is resumed (AU-S1). */
+  onAccountPausedToast: 'onAccountPausedToast',
   welcomeToast: 'welcomeToast',
   createFailed: 'createFailed',
   connectFirst: 'connectFirst',

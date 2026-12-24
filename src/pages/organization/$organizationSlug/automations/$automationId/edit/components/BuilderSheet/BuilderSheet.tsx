@@ -193,8 +193,11 @@ export function BuilderSheet(props: BuilderSheetProps) {
   const first = issues[0];
   const issueText = first ? t(KEYS.issue(first.key), first.params ?? {}) : null;
   const readPlanLocks = useReadPlanLocks();
+  const pausedNote = usePausedNote(detail, props.channelAccountId);
+  const accountPaused = pausedNote !== null;
   const goLive = useGoLive({
     detail,
+    accountPaused,
     name: values.name,
     issues,
     // An option an older save left on where no step shows it is turned off before it goes live
@@ -217,7 +220,6 @@ export function BuilderSheet(props: BuilderSheetProps) {
     onDone: props.onClose,
   });
   const status = usePillStatus(detail);
-  const pausedNote = usePausedNote(detail, props.channelAccountId);
 
   const requestClose = () => {
     if (props.isCopy && !dirty && canWrite) {
@@ -264,6 +266,7 @@ export function BuilderSheet(props: BuilderSheetProps) {
                         <HeaderStatusButtons
                           status={detail?.status ?? 'draft'}
                           busy={saving}
+                          pausedNote={pausedNote}
                           onGoLive={goLive.request}
                           onPause={() => goLive.setPausing(true)}
                         />
@@ -328,6 +331,7 @@ export function BuilderSheet(props: BuilderSheetProps) {
       />
       <PauseConfirm
         open={goLive.pausing}
+        accountPaused={accountPaused}
         name={values.name}
         onOpenChange={goLive.setPausing}
         onConfirm={goLive.pause}

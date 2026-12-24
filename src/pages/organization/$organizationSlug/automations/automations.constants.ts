@@ -98,6 +98,7 @@ export const AUTOMATIONS_KEYS = {
     pause: {
       title: 'confirm.pause.title',
       body: 'confirm.pause.body',
+      bodyAccountPaused: 'confirm.pause.bodyAccountPaused',
       keep: 'confirm.pause.keep',
       action: 'confirm.pause.action',
       cancel: 'confirm.pause.cancel',
@@ -139,6 +140,10 @@ export const AUTOMATIONS_KEYS = {
     deleted: 'toast.deleted',
     restored: 'toast.restored',
     restoredLive: 'toast.restoredLive',
+    /** The same three on a paused account: on, and answering nobody until it is resumed (AU-S1). */
+    onAccountPaused: 'toast.onAccountPaused',
+    restoredAccountPaused: 'toast.restoredAccountPaused',
+    backfillAccountPaused: 'toast.backfillAccountPaused',
     restoredPaused: 'toast.restoredPaused',
     locked: 'toast.locked',
     viewer: 'toast.viewer',

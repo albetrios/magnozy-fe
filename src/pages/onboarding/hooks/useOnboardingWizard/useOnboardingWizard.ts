@@ -384,6 +384,27 @@ export function useOnboardingWizard() {
     return accounts[0]?.id ?? null;
   };
 
+  /**
+   * Lands on the list after a go-live: the toast and the confetti — or, on an account paused in
+   * Settings (a workspace joined later may have one), that it is on and answers nobody yet (AU-S1).
+   */
+  const landLive = async (
+    workspace: WizardWorkspace,
+    name: string,
+    channelAccountId: string,
+  ) => {
+    const accounts = await listOnboardingAccounts().catch(() => []);
+    const isPaused =
+      accounts.find((account) => account.id === channelAccountId)?.isPaused === true;
+    if (isPaused) notify.info(t(KEYS.onAccountPausedToast, { name }));
+    else notify.success(t(KEYS.liveToast, { name }));
+    await finish(
+      workspace,
+      { kind: isPaused ? 'welcome' : 'live' },
+      `/organization/${workspace.slug}/automations`,
+    );
+  };
+
   /** Skip, or Go live / Edit with no account yet: land without creating anything. */
   const exitWithoutAutomation = async (
     kind: Exit,
@@ -482,8 +503,7 @@ export function useOnboardingWizard() {
     }
     try {
       if (kind === 'live') {
-        notify.success(t(KEYS.liveToast, { name: automation.name }));
-        await finish(workspace, { kind: 'live' }, `${base}/automations`);
+        await landLive(workspace, automation.name, channelAccountId);
       } else {
         welcomeToast(workspace);
         await finish(

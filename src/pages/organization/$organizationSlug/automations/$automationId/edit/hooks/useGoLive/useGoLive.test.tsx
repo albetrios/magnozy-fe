@@ -94,6 +94,31 @@ describe('useGoLive', () => {
     expect(result.current.celebrating).toBe(false);
   });
 
+  it.each([
+    ['celebrates, then leaves after the confetti', false],
+    ['leaves at once with no confetti while the account is paused (AU-S1)', true],
+  ])('once live, %s', async (_case, accountPaused) => {
+    const onDone = vi.fn();
+    const saved = { id: 'aut_1', status: 'draft', values: { triggerType: 'comment' } };
+    const saveQuietly = vi.fn().mockResolvedValue(saved);
+    const { result } = renderHook(
+      () =>
+        useGoLive({
+          ...base,
+          accountPaused,
+          detail: saved as unknown as AutomationDetail,
+          saveQuietly,
+          onDone,
+          jump: vi.fn(),
+          issues: [],
+        }),
+      { wrapper: Wrapper },
+    );
+    await act(() => result.current.confirm());
+    expect(result.current.celebrating).toBe(!accountPaused);
+    expect(onDone).toHaveBeenCalledTimes(accountPaused ? 1 : 0);
+  });
+
   describe('a paused automation Instagram’s refusals stopped (#25)', () => {
     const refused = {
       id: 'aut_1',

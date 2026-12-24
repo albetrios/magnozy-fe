@@ -13,6 +13,8 @@ import {
 export interface HeaderStatusButtonsProps {
   status: 'draft' | 'live' | 'paused';
   busy: boolean;
+  /** The Go live tip while the account is paused: nothing would answer yet (AU-S1). */
+  pausedNote?: string | null;
   onGoLive: () => void;
   onPause: () => void;
 }
@@ -24,6 +26,7 @@ export interface HeaderStatusButtonsProps {
 export function HeaderStatusButtons({
   status,
   busy,
+  pausedNote,
   onGoLive,
   onPause,
 }: HeaderStatusButtonsProps) {
@@ -49,7 +52,7 @@ export function HeaderStatusButtons({
       type="button"
       disabled={busy}
       onClick={onGoLive}
-      title={t(KEYS.header.goLiveTip)}
+      title={pausedNote ?? t(KEYS.header.goLiveTip)}
       data-testid={IDS.goLive}
       className="bg-success text-success-foreground hover:bg-success/90 h-10 rounded-md px-3 text-[0.84375rem] font-semibold max-md:hidden"
     >

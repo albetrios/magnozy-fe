@@ -124,6 +124,7 @@
     "pause": {
       "title": "Pause “{{name}}”?",
       "body": "It stops answering new comments and messages straight away. Some people are part-way through it and have follow-up messages on the way.",
+      "bodyAccountPaused": "The account is paused, so it answers nobody now. Pause it and it stays off when the account is resumed. Some people may be part-way through it, with follow-up messages waiting.",
       "keep": "Keep follow-ups already on the way — they wait and go out when it’s on again",
       "action": "Pause",
       "cancel": "Cancel"
@@ -165,6 +166,9 @@
     "deleted": "Automation deleted",
     "restored": "Automation restored",
     "restoredLive": "Automation restored and live again",
+    "onAccountPaused": "It's on, but the account is paused. Nobody is answered until the account is resumed.",
+    "restoredAccountPaused": "Automation restored and on, but the account is paused. Nobody is answered until the account is resumed.",
+    "backfillAccountPaused": "Checking past comments. The account is paused, so nobody is answered until the account is resumed.",
     "restoredPaused": "Automation restored — it’s paused. Turn it on when you’re ready.",
     "locked_one": "You just changed this automation. Try again in {{count}} second.",
     "locked_other": "You just changed this automation. Try again in {{count}} seconds.",

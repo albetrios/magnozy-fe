@@ -30,6 +30,8 @@ vi.mock('../../onboarding.api.ts', () => ({
   goLiveOnboardingAutomation: goLiveMock,
   listOnboardingAccounts: accountsMock,
 }));
+const toast = vi.hoisted(() => ({ info: vi.fn(), success: vi.fn(), error: vi.fn() }));
+vi.mock('@/shared/notify/index.ts', () => ({ notify: toast }));
 vi.mock('@/shared/hooks/useMeContext/index.ts', () => ({
   useMeContext: () => ({
     data: {
@@ -122,6 +124,26 @@ describe('useOnboardingWizard — going live with the first automation (#16)', (
     await goLive(goal);
     expect(goLiveMock).toHaveBeenCalledWith('aut_1');
   });
+
+  it.each([
+    [false, 'live', 'success', '“First” is live 🎉'],
+    [
+      true,
+      'welcome',
+      'info',
+      '“First” is on, but the account is paused. Nobody is answered until the account is resumed.',
+    ],
+  ] as const)(
+    'celebrates only on an account that answers (paused: %s)',
+    async (isPaused, landing, kind, words) => {
+      for (const call of Object.values(toast)) call.mockClear();
+      accountsMock.mockResolvedValue([{ id: 'cha_1', handle: 'nora', isPaused }]);
+      await goLive('email');
+      expect(useOnboardingStore.getState().landing).toEqual({ kind: landing });
+      expect(toast[kind]).toHaveBeenCalledExactlyOnceWith(words);
+      expect(toast[isPaused ? 'success' : 'info']).not.toHaveBeenCalled();
+    },
+  );
 
   const leaveWithoutAccount = async (
     goal: OnboardingGoal | null,

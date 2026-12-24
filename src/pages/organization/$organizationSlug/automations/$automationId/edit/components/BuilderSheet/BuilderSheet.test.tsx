@@ -125,13 +125,17 @@ describe('BuilderSheet', () => {
         />,
         { queryClient },
       );
-      fireEvent.click(await screen.findByTestId('builder-golive'));
+      // The button's tip says so too.
+      const goLive = await screen.findByTestId('builder-golive');
+      expect(goLive.title).toMatch(/^@nora\.studio is paused\./);
+      fireEvent.click(goLive);
       const promise = 'It starts answering real people straight away.';
       expect(await screen.findByText(/^@nora\.studio is paused\./)).toBeInTheDocument();
       expect(screen.queryByText(promise)).not.toBeInTheDocument();
       // Resumed: the promise holds again, without a reload.
       act(() => queryClient.setQueryData(accountsKey, [{ ...account, isPaused: false }]));
       expect(await screen.findByText(promise)).toBeInTheDocument();
+      expect(goLive.title).toBe('Start answering real people');
     } finally {
       useOrganizationStore.setState({ organizationId: null });
     }

@@ -124,6 +124,7 @@
     "pause": {
       "title": "Pause “{{name}}”?",
       "body": "It stops answering new comments and messages straight away. Some people are part-way through it and have follow-up messages on the way.",
+      "bodyAccountPaused": "Das Konto ist pausiert, daher antwortet sie gerade niemandem. Wenn Sie sie pausieren, bleibt sie aus, auch wenn das Konto fortgesetzt wird. Einige Personen sind vielleicht mittendrin und haben noch wartende Folgenachrichten.",
       "keep": "Keep follow-ups already on the way — they wait and go out when it’s on again",
       "action": "Pause",
       "cancel": "Cancel"
@@ -165,6 +166,9 @@
     "deleted": "Automation deleted",
     "restored": "Automation restored",
     "restoredLive": "Automation wiederhergestellt und wieder live",
+    "onAccountPaused": "Sie ist eingeschaltet, aber das Konto ist pausiert. Niemand erhält eine Antwort, bis das Konto fortgesetzt wird.",
+    "restoredAccountPaused": "Automatisierung wiederhergestellt und eingeschaltet, aber das Konto ist pausiert. Niemand erhält eine Antwort, bis das Konto fortgesetzt wird.",
+    "backfillAccountPaused": "Frühere Kommentare werden geprüft. Das Konto ist pausiert, daher erhält niemand eine Antwort, bis das Konto fortgesetzt wird.",
     "restoredPaused": "Automation wiederhergestellt — sie ist pausiert. Schalten Sie sie ein, wenn Sie so weit sind.",
     "locked_one": "You just changed this automation. Try again in {{count}} second.",
     "locked_other": "You just changed this automation. Try again in {{count}} seconds.",

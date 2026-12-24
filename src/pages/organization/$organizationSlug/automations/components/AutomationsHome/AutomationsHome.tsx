@@ -184,6 +184,7 @@ export function AutomationsHome({ account, base, access }: AutomationsHomeProps)
 
   const rowActions = useRowActions({
     ...access,
+    accountPaused: account.isPaused,
     isFirstLive: hero.live + hero.stopped + hero.heldBack + counts.paused === 0,
     openRow,
   });

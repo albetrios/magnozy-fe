@@ -268,6 +268,24 @@ describe('useRowActions › Answer missed comments', () => {
     );
   });
 
+  it('says nobody is answered yet while the account is paused, started or already running (AU-S1)', async () => {
+    const checking =
+      'Checking past comments. The account is paused, so nobody is answered until the account is resumed.';
+    startBackfill.mockResolvedValue({ id: 'abf_1' });
+    const { result } = renderHook(
+      () => useRowActions({ ...writer, accountPaused: true }),
+      { wrapper: createQueryWrapper() },
+    );
+    await act(() => result.current.askAnswerMissed(row));
+    await act(() => result.current.confirm());
+    expect(toast.info).toHaveBeenCalledExactlyOnceWith(checking);
+    expect(toast.success).not.toHaveBeenCalled();
+    toast.info.mockReset();
+    openBackfill.mockResolvedValue({ id: 'abf_1', status: 'reading', automatic: true });
+    await act(() => result.current.askAnswerMissed(row));
+    expect(toast.info).toHaveBeenCalledExactlyOnceWith(checking);
+  });
+
   it('says a check is already running instead of opening the confirm', async () => {
     openBackfill.mockResolvedValue({ id: 'abf_1', status: 'reading', automatic: true });
     const { result } = renderHook(() => useRowActions(writer), {
