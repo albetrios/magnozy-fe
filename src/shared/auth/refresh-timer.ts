@@ -13,6 +13,7 @@
  *   5. On failure, fall back to the 401 interceptor (which will force logout).
  */
 
+import { MAX_TIMER_MS } from '@/core/config/constants.ts';
 import { platformConfig } from '@/core/config/env.ts';
 import { silentRefresh } from '@/shared/auth/service.ts';
 import { getTokenExpiry } from '@/shared/auth/token.ts';
@@ -47,7 +48,11 @@ export function scheduleTokenRefresh(): void {
   if (exp === null) return; // No token or no exp — nothing to schedule
 
   const expiresAt = exp * 1000; // convert to ms
-  const delay = Math.max(expiresAt - Date.now() - BUFFER_MS, MIN_DELAY_MS);
+  // Capped: on a device whose clock is weeks slow the delay would overflow and refresh in a loop.
+  const delay = Math.min(
+    Math.max(expiresAt - Date.now() - BUFFER_MS, MIN_DELAY_MS),
+    MAX_TIMER_MS,
+  );
 
   refreshTimerId = setTimeout(() => {
     refreshTimerId = null;

@@ -74,3 +74,9 @@ export const SESSION = {
 export const ORGANIZATION = {
   LOCALHOST_FALLBACK: 'default',
 } as const;
+
+/**
+ * Longest a single `setTimeout` may be asked to wait, about 24.8 days. A longer delay overflows
+ * and fires at once, so cap any delay worked out from the device's clock.
+ */
+export const MAX_TIMER_MS = 2_147_483_647;

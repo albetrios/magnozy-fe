@@ -143,6 +143,18 @@ describe('refresh-timer', () => {
     expect(vi.getTimerCount()).toBeGreaterThan(0);
   });
 
+  it('waits, and does not loop, when the clock is so slow that the delay overflows a timer', async () => {
+    // Past 2^31 - 1 ms (about 24.8 days) a browser fires the timer at once.
+    const sixtyDaysOn = Math.floor(Date.now() / 1000) + 60 * 24 * 60 * 60;
+    vi.mocked(getTokenExpiry).mockReturnValue(sixtyDaysOn);
+
+    scheduleTokenRefresh();
+    await vi.advanceTimersByTimeAsync(60_000);
+
+    expect(silentRefresh).not.toHaveBeenCalled();
+    expect(vi.getTimerCount()).toBe(1);
+  });
+
   it('fires silentRefresh when the timer elapses and reschedules for the new token', async () => {
     setDocumentHidden(false);
     const futureExp = Math.floor(Date.now() / 1000) + 300;

@@ -40,7 +40,7 @@
  *   idle.stop(); // on unmount or logout
  */
 
-import { SESSION } from '@/core/config/constants.ts';
+import { MAX_TIMER_MS, SESSION } from '@/core/config/constants.ts';
 import { PRODUCT_NAMESPACE } from '@/lib/product-identity.ts';
 
 /**
@@ -100,9 +100,6 @@ const ACTIVITY_EVENTS: Array<keyof DocumentEventMap> = [
 
 /** Throttle activity resets to avoid excessive timer restarts */
 const THROTTLE_MS = 10_000;
-
-/** Longest a single `setTimeout` may be asked to wait (2^31-1 ms overflows to 0). */
-const MAX_TIMER_MS = 2_147_483_647;
 
 function readSharedActivity(storageKey: string | undefined): number | null {
   if (!storageKey) return null;
