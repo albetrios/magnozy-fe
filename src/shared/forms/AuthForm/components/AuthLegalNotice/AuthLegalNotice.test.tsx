@@ -41,6 +41,19 @@ describe('AuthLegalNotice', () => {
     expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
   });
 
+  it('closes with Escape and opens again', async () => {
+    const user = userEvent.setup();
+    renderWithProviders(<AuthLegalNotice />);
+    await user.click(await screen.findByTestId('auth-legal-terms'));
+    await screen.findByRole('dialog', { name: 'Terms of service' });
+    await user.keyboard('{Escape}');
+    await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument());
+    await user.click(screen.getByTestId('auth-legal-privacy'));
+    expect(
+      await screen.findByRole('dialog', { name: 'Privacy policy' }),
+    ).toBeInTheDocument();
+  });
+
   it('opens the privacy policy', async () => {
     const user = userEvent.setup();
     renderWithProviders(<AuthLegalNotice />);
