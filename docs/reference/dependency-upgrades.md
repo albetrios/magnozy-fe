@@ -188,6 +188,17 @@ accepted one that now has a fix.
 
 ## Upgrade decisions log
 
+### Advisory floor — parse5 (2026-12-26) — ADOPTED
+
+- **What:** `parse5` **>=8.1.1 <9** in `overrides` — HIGH GHSA-wp8c-jm64-5g84 (`>=7.0.0 <8.1.1`), through
+  `tailwindcss-mcp-server` → `cheerio` 1.2.0, the newest, which declares `^7.3.0`. Dev tree only.
+- **Checked:** cheerio's parsing, selecting, editing and serializing give identical output on parse5 7.3.0
+  and 8.1.1, from both its CommonJS and ESM builds.
+- **Not fixed: `domutils`** (6 advisories, 2 of them HIGH, same path). The fix ships only in 4.1.0, and
+  cheerio 1.2.0 does not run on it: `css-select` 5 stops with `adapter.isTag is not a function`, and
+  `cheerio-select` 2.1.0 does not work with `css-select` 7. It needs a cheerio release or the server removed.
+- **Pinned** by `tests/security/static-security-config.security.test.ts`.
+
 ### Advisory floors — undici, body-parser, fast-uri, hono, fastify, serialize-javascript, katex (2026-10-24) — ADOPTED
 
 - **What:** `overrides` floors in `pnpm-workspace.yaml` for the advisories published between
