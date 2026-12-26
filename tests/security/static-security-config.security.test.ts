@@ -440,6 +440,11 @@ describe('supply-chain dependency floors (no downgrade past a known CVE)', () =>
     // Reached through shadcn and tailwindcss-mcp-server (dev-only MCP tooling).
     expect(atLeast(override('@modelcontextprotocol/sdk'), [1, 31, 0])).toBe(true);
   });
+
+  it('floors parse5 >=8.1.1 via pnpm override (denial of service through low-surrogate pairing — GHSA-wp8c-jm64-5g84)', () => {
+    // cheerio 1.2.0 (← tailwindcss-mcp-server, dev-only) still asks for the 7 line.
+    expect(atLeast(override('parse5'), [8, 1, 1])).toBe(true);
+  });
 });
 
 /**
