@@ -1,12 +1,23 @@
-import { screen, within } from '@testing-library/react';
+import { screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { describe, expect, it } from 'vitest';
 
 import { renderWithProviders } from '@/tests/utils/renderWithProviders.tsx';
 
+import { loadAuthLegalDialog } from './auth-legal-dialog-loader.ts';
 import { AuthLegalNotice } from './AuthLegalNotice.tsx';
 
 describe('AuthLegalNotice', () => {
+  it('fetches the dialog only once a link is reached', async () => {
+    const user = userEvent.setup();
+    renderWithProviders(<AuthLegalNotice />);
+    const terms = await screen.findByTestId('auth-legal-terms');
+    expect(loadAuthLegalDialog.peek()).toBeUndefined();
+    await user.hover(terms);
+    await waitFor(() => expect(loadAuthLegalDialog.peek()).toBeDefined());
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+  });
+
   it('says what continuing agrees to, with both documents as buttons', async () => {
     renderWithProviders(<AuthLegalNotice />);
     const line = await screen.findByTestId('auth-legal-line');
