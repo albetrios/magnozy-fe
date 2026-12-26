@@ -269,6 +269,11 @@ export default defineConfig(({ command, mode }) => {
               // Two text helpers with no import of their own, in one tiny chunk: each chunk
               // name in the entry's preload map is about 20 bytes of the first paint.
               { name: 'text-helpers', test: /(?:person-name|utf8-byte-length)\.ts$/ },
+              // Same reason: two Radix leaves of under 0.5 kB each that most screens share.
+              {
+                name: 'radix-leaves',
+                test: /node_modules[\\/]@radix-ui[\\/]react-(?:primitive|visually-hidden)[\\/]/,
+              },
               // NO group for cmdk (the command palette): it is only ever reached
               // via a dynamic import (CommandPaletteLazy), so natural splitting
               // already isolates it. Forcing such a lib into a named chunk hoists
