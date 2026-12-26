@@ -188,6 +188,15 @@ accepted one that now has a fix.
 
 ## Upgrade decisions log
 
+### `tailwindcss-mcp-server` (2026-12-26) — REMOVED
+
+- **Why:** an optional AI helper with no release since 2025-08-28. It brought in `cheerio`, and with it the
+  6 `domutils` advisories that had no compatible fix (see the parse5 entry below). `pnpm audit` is now clean.
+- **Instead:** Context7 for the Tailwind docs (`tailwindlabs/tailwindcss.com`), the shadcn MCP server and skill
+  for components.
+- **Overrides:** the `css-what` floor is gone with its only consumer. The `parse5` and
+  `@modelcontextprotocol/sdk` floors stay, so a later package cannot bring the vulnerable versions back.
+
 ### Advisory floor — parse5 (2026-12-26) — ADOPTED
 
 - **What:** `parse5` **>=8.1.1 <9** in `overrides` — HIGH GHSA-wp8c-jm64-5g84 (`>=7.0.0 <8.1.1`), through
