@@ -2,6 +2,7 @@ import { hashKey } from '@tanstack/react-query';
 
 import { onOrganizationAccessRefused, queryClient } from '@/core/http/queryClient.ts';
 import { toOrganizationPermissions } from '@/shared/api/organization-api.ts';
+import { getAccessToken } from '@/shared/auth/token.ts';
 import { isClientRefusal } from '@/shared/errors/HttpError.ts';
 import { useOrganizationStore } from '@/shared/store/useOrganizationStore/index.ts';
 
@@ -79,9 +80,15 @@ async function followContext(
   await revalidate();
 }
 
-/** Read me/context again, silently, unless the tab is hidden or it was read a moment ago. */
+/**
+ * Read me/context again, silently, unless the tab is hidden or it was read a moment ago.
+ *
+ * Signed out there is nothing to read, and the organization in the store does not tell: at boot it
+ * holds a fallback. The read was then refused, and the refusal reloaded `/login` under the person
+ * signing in, a minute after it opened or as soon as they came back from their mail with the code.
+ */
 function readAccessAgain(): void {
-  if (document.visibilityState !== 'visible') return;
+  if (getAccessToken() === null || document.visibilityState !== 'visible') return;
   if (!getActiveOrganizationId() || switchInFlightTo() !== null) return;
   void queryClient
     .query({
