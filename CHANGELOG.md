@@ -1,5 +1,36 @@
 # Changelog
 
+## [1.24.1](https://github.com/albetrios/magnozy-fe/compare/v1.24.0...v1.24.1) (2026-12-26)
+
+
+### Fixed
+
+* a paused account never looks live, Go live gives the reason first (R4 bugs 7 and 13) ([#111](https://github.com/albetrios/magnozy-fe/issues/111)) ([b7ff7f9](https://github.com/albetrios/magnozy-fe/commit/b7ff7f9dfa0b6fa82fa99d1b01e0634afe01082e))
+* **audience:** honest filters, safe notes and tag changes that name their groups (bugs 7 to 15) ([#102](https://github.com/albetrios/magnozy-fe/issues/102)) ([b5271d4](https://github.com/albetrios/magnozy-fe/commit/b5271d42ea70e0c77bebc892545beb9723f95423))
+* **auth:** cap the refresh timer on a device with a slow clock ([#120](https://github.com/albetrios/magnozy-fe/issues/120)) ([154b103](https://github.com/albetrios/magnozy-fe/commit/154b103ac4ec70e74ddcfbbdc191f4ac2659a675))
+* **automations:** a builder that saves what it shows and never promises a missing button (bugs 16-20, 37) ([#97](https://github.com/albetrios/magnozy-fe/issues/97)) ([f5d928d](https://github.com/albetrios/magnozy-fe/commit/f5d928db85ddc0d482f97945fc8f0021a4f978a6))
+* **automations:** finish the partly fixed round three bugs (bugs 16, 24, 29, 31) ([#104](https://github.com/albetrios/magnozy-fe/issues/104)) ([7e31e71](https://github.com/albetrios/magnozy-fe/commit/7e31e71acb3257aab1ea40703cad4e1cc8aa6fef))
+* **automations:** save link saves only the link, a true preview, and today by the team's day (bugs 5, 8, 11) ([#99](https://github.com/albetrios/magnozy-fe/issues/99)) ([73c0e5e](https://github.com/albetrios/magnozy-fe/commit/73c0e5ec5c4ad05ec58bcd4290ac9c362a1cc18c))
+* **automations:** the list, the top bar and Go live tell the truth (bugs 6, 7, 13, 14, 15) ([#103](https://github.com/albetrios/magnozy-fe/issues/103)) ([26d196e](https://github.com/albetrios/magnozy-fe/commit/26d196e0abc5b3e4aa6c1341ca42de7180ce0885))
+* **broadcasts:** edits, reports and warnings tell the truth (bugs 16-19, 21-26) ([#105](https://github.com/albetrios/magnozy-fe/issues/105)) ([168c5d6](https://github.com/albetrios/magnozy-fe/commit/168c5d62e7add08445b712bbe0cca3ab42b5da89))
+* **broadcasts:** keep an open page under the request limit during a send (bug 18) ([#107](https://github.com/albetrios/magnozy-fe/issues/107)) ([f529fb8](https://github.com/albetrios/magnozy-fe/commit/f529fb852a9348db56285963482738c77c0844b3))
+* chat keeps its place, replies in order, clear API keys and live roles (bugs 11, 12, 13, 14, 34, 35) ([#95](https://github.com/albetrios/magnozy-fe/issues/95)) ([57580ae](https://github.com/albetrios/magnozy-fe/commit/57580aeb07ce046a006b9ae330eb74bd1a7e395b))
+* **deps:** move parse5 to its patched release ([#115](https://github.com/albetrios/magnozy-fe/issues/115)) ([a5f117b](https://github.com/albetrios/magnozy-fe/commit/a5f117b4847fab6483cf1a10eb9d538b76fcf5fd))
+* finish the partly fixed bugs 20, 35, 62, 65 and 70 ([#94](https://github.com/albetrios/magnozy-fe/issues/94)) ([cc0123c](https://github.com/albetrios/magnozy-fe/commit/cc0123cdce3ac1c8fc7f1a6d816a8c64a4040de9))
+* **inbox:** fresh list on return, phone overlays above the chat, old email links open ([#101](https://github.com/albetrios/magnozy-fe/issues/101)) ([91831be](https://github.com/albetrios/magnozy-fe/commit/91831be3fe2c1e488501ae24e270554e0a5aebdd))
+* **inbox:** lane 12 chat-window edge cases ([#2](https://github.com/albetrios/magnozy-fe/issues/2), [#3](https://github.com/albetrios/magnozy-fe/issues/3), [#4](https://github.com/albetrios/magnozy-fe/issues/4), [#5](https://github.com/albetrios/magnozy-fe/issues/5), [#7](https://github.com/albetrios/magnozy-fe/issues/7), [#8](https://github.com/albetrios/magnozy-fe/issues/8), [#10](https://github.com/albetrios/magnozy-fe/issues/10)) ([#93](https://github.com/albetrios/magnozy-fe/issues/93)) ([d8153a5](https://github.com/albetrios/magnozy-fe/commit/d8153a5e1887fedbf60e0506cac5d5b6a08bac70))
+* **inbox:** say when a message was taken back, and show the team's photos (bugs 2, 3) ([#106](https://github.com/albetrios/magnozy-fe/issues/106)) ([8c4aae5](https://github.com/albetrios/magnozy-fe/commit/8c4aae5eba694cc9e96752f344656aaee55f8d66))
+* **pwa:** open the saved app when the network does not answer ([#112](https://github.com/albetrios/magnozy-fe/issues/112)) ([178a1a7](https://github.com/albetrios/magnozy-fe/commit/178a1a749156648df74474623bd50bbfbbb5fe14))
+* **sentry:** report the release name the build uploads ([#109](https://github.com/albetrios/magnozy-fe/issues/109)) ([c9384ea](https://github.com/albetrios/magnozy-fe/commit/c9384ea2dc16a00c5f27745168933f0c02c49603))
+* sign-up connects and names the team, stopped automations say so and why (bugs 25-27, 29-33) ([#100](https://github.com/albetrios/magnozy-fe/issues/100)) ([85642cd](https://github.com/albetrios/magnozy-fe/commit/85642cda3fff363eab2a33e9dc158a9b3bda337a))
+* **tenancy:** stop the access poll reloading the sign-in page ([#117](https://github.com/albetrios/magnozy-fe/issues/117)) ([5a53383](https://github.com/albetrios/magnozy-fe/commit/5a5338309c2e0436af187b653d84f42d46995ac6))
+
+
+### Performance
+
+* **auth:** load the legal dialog only when a link is reached ([#118](https://github.com/albetrios/magnozy-fe/issues/118)) ([cae9fdc](https://github.com/albetrios/magnozy-fe/commit/cae9fdc9a98a2fe036718c147d2ec1d755ad6776))
+* **auth:** send the landing reads beside me/context at sign-in ([#110](https://github.com/albetrios/magnozy-fe/issues/110)) ([4f373a7](https://github.com/albetrios/magnozy-fe/commit/4f373a7b894132415e4858e4f7f116db0df11ea9))
+
 ## [1.24.0](https://github.com/albetrios/magnozy-fe/compare/v1.23.0...v1.24.0) (2026-12-22)
 
 
