@@ -266,9 +266,17 @@ export default defineConfig(({ command, mode }) => {
               // first paint (and it reads their code too, now that a leak no
               // longer has to arrive as a chunk of its own).
               { name: 'boot', tags: ['$initial'], priority: 1 },
-              // Two text helpers with no import of their own, in one tiny chunk: each chunk
+              // Tiny files that import nothing heavier than `cn`, in one small chunk: each chunk
               // name in the entry's preload map is about 20 bytes of the first paint.
-              { name: 'text-helpers', test: /(?:person-name|utf8-byte-length)\.ts$/ },
+              {
+                name: 'text-helpers',
+                test: /(?:person-name|utf8-byte-length|countdown|field-text-size|motion-durations|billing-query-keys|channel-accounts-query-keys)\.ts$/,
+              },
+              // Same reason: two Radix leaves of under 0.5 kB each that most screens share.
+              {
+                name: 'radix-leaves',
+                test: /node_modules[\\/]@radix-ui[\\/]react-(?:primitive|visually-hidden)[\\/]/,
+              },
               // NO group for cmdk (the command palette): it is only ever reached
               // via a dynamic import (CommandPaletteLazy), so natural splitting
               // already isolates it. Forcing such a lib into a named chunk hoists
