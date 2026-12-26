@@ -110,6 +110,10 @@ const captchaRouteInstalled = new WeakSet<Page>();
 /**
  * Adds probed captcha headers to browser-initiated POST /api/v1/auth/* calls so UI login
  * flows work when magnozy-be enforces Turnstile (without waiting on the invisible widget).
+ *
+ * It falls back rather than continues: `continue` sends the request at once, past every route
+ * registered before this one, so a spec that rewrites `/auth/*` answers (the paused workspace)
+ * was silently handed the real ones.
  */
 export async function installE2eCaptchaHeadersOnAuthApi(page: Page): Promise<void> {
   if (captchaRouteInstalled.has(page)) return;
@@ -118,10 +122,10 @@ export async function installE2eCaptchaHeadersOnAuthApi(page: Page): Promise<voi
   await page.route('**/api/v1/auth/**', async (route) => {
     const request = route.request();
     if (request.method() !== 'POST') {
-      await route.continue();
+      await route.fallback();
       return;
     }
-    await route.continue({
+    await route.fallback({
       headers: {
         ...request.headers(),
         ...headers,
