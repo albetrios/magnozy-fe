@@ -1,6 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { queryClient } from '@/core/http/queryClient.ts';
+import { clearAccessToken, setAccessToken } from '@/shared/auth/token.ts';
 import { HttpError } from '@/shared/errors/HttpError.ts';
 import { useOrganizationStore } from '@/shared/store/useOrganizationStore/index.ts';
 
@@ -119,6 +120,7 @@ describe('startOrganizationAccessFollow', () => {
     queryClient.setQueryData(meContextQueryKey, signedIn);
     queryClient.setQueryData(myOrganizationsQueryKey, BOTH_ORGANIZATIONS);
     deriveOrgContext(signedIn);
+    setAccessToken('header.payload.signature');
     queryClient.setQueryData(CONTACTS, ['a contact of the organization']);
     queryClient.setQueryData(OTHER_CONTACTS, ['a contact of the other organization']);
     stop = startOrganizationAccessFollow({ revalidate });
@@ -127,6 +129,7 @@ describe('startOrganizationAccessFollow', () => {
   afterEach(() => {
     stop();
     queryClient.clear();
+    clearAccessToken();
     useOrganizationStore.getState().clearOrganization();
   });
 
@@ -247,6 +250,17 @@ describe('startOrganizationAccessFollow', () => {
       expect(fetchMeContextMock).toHaveBeenCalledOnce();
       expect(permissions()).toEqual([...PROMOTED].sort());
       expect(revalidate).toHaveBeenCalledOnce();
+    });
+
+    it('reads nothing while signed out, though the store names a fallback organization', async () => {
+      stop();
+      queryClient.clear();
+      clearAccessToken();
+      vi.useFakeTimers();
+      stop = startOrganizationAccessFollow({ revalidate });
+      await vi.advanceTimersByTimeAsync(60_000);
+      document.dispatchEvent(new Event('visibilitychange'));
+      expect(fetchMeContextMock).not.toHaveBeenCalled();
     });
 
     it('reads it when the tab is shown again, unless it was read a moment ago', async () => {
