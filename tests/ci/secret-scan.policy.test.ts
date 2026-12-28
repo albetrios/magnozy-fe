@@ -1,5 +1,13 @@
 import { spawnSync } from 'node:child_process';
-import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { generateKeyPairSync } from 'node:crypto';
+import {
+  lstatSync,
+  mkdirSync,
+  mkdtempSync,
+  readFileSync,
+  rmSync,
+  writeFileSync,
+} from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 
@@ -44,6 +52,40 @@ describe('.gitleaks.toml (the secret scan has rules)', () => {
     expect(entries.length).toBeGreaterThan(0);
     for (const entry of entries)
       expect(entry, entry).toMatch(/^[0-9a-f]{40}:[^:]+:[a-z0-9-]+:\d+$/);
+  });
+});
+
+/** Base64 that opens a private key (PKCS#1, PKCS#8 or SEC1), on any line of a file. */
+const PRIVATE_KEY_BODY = /(?:MII[CEJ]|MIGH|MHcC)[A-Za-z0-9+/]{40,}/;
+
+/**
+ * This repository is public, so a private key in a file is a key anyone can sign with, test fixture
+ * or not. An inline `gitleaks:allow` silences gitleaks, so this check reads the tracked files itself.
+ * Generate a test key when the test runs instead.
+ */
+describe('tracked files', () => {
+  it('are searched with a pattern that finds a private key and passes a public one', () => {
+    const { privateKey, publicKey } = generateKeyPairSync('rsa', {
+      modulusLength: 2048,
+      publicKeyEncoding: { type: 'spki', format: 'pem' },
+      privateKeyEncoding: { type: 'pkcs8', format: 'pem' },
+    });
+    expect(privateKey).toMatch(PRIVATE_KEY_BODY);
+    expect(publicKey).not.toMatch(PRIVATE_KEY_BODY);
+  });
+
+  it('hold no private key', () => {
+    // eslint-disable-next-line sonarjs/no-os-command-from-path -- fixed 'git' binary, no user input
+    const files = spawnSync('git', ['ls-files', '-z'], {
+      encoding: 'utf8',
+      maxBuffer: 64 * 1024 * 1024,
+    })
+      .stdout.split('\0')
+      .filter((path) => lstatSync(path, { throwIfNoEntry: false })?.isFile());
+    expect(files.length).toBeGreaterThan(1000);
+    expect(
+      files.filter((path) => PRIVATE_KEY_BODY.test(readFileSync(path, 'latin1'))),
+    ).toEqual([]);
   });
 });
 
