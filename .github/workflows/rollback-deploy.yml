@@ -9,9 +9,9 @@ name: Rollback deploy
 # Pass an explicit `deploy_id` (from the Netlify UI or `netlify api
 # listSiteDeploys`) to roll back to any earlier deploy.
 #
-# Forward alternative (rebuild an old tag instead of restoring): the reusable
-# deploy's workflow_dispatch with target=production + ref=vX.Y.Z. Use this restore
-# path for speed; use the rebuild path when you need a clean build of that tag.
+# Forward alternative (rebuild an old tag instead of restoring): release-deploy.yml with
+# tag=vX.Y.Z. Use this restore path for speed; use the rebuild path when you need a clean
+# build of that tag.
 
 on:
   workflow_dispatch:

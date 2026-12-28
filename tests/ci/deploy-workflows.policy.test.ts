@@ -156,6 +156,33 @@ describe('deploy workflows policy', () => {
     }
   });
 
+  it('the reusable deploy cannot be started by hand: it builds any ref', () => {
+    // A manual start let anyone with write access ship a typed ref to production. By hand there are
+    // two ways in: release-deploy.yml (a vX.Y.Z tag) and rollback-deploy.yml (a previous deploy).
+    // magnozy-be pins its side in railway-deploy-image.policy.unit.test.ts.
+    const reusable = workflow('reusable-netlify-deploy.yml');
+    const triggerBlock = reusable.slice(
+      reusable.indexOf('\non:\n'),
+      reusable.indexOf('\npermissions:\n'),
+    );
+    const triggers = [...triggerBlock.matchAll(/^ {2}(\w+):/gm)].map((match) => match[1]);
+    expect(triggers).toEqual(['workflow_call']);
+  });
+
+  it('only the two deploy workflows call it, and neither passes a typed ref or environment', () => {
+    const callers = readdirSync(join(process.cwd(), '.github/workflows'))
+      .filter((name) =>
+        workflow(name).includes('uses: ./.github/workflows/reusable-netlify-deploy.yml'),
+      )
+      .sort();
+    expect(callers).toEqual(['post-merge-ci.yml', 'release-deploy.yml']);
+    for (const name of callers) {
+      expect(workflow(name), name).not.toMatch(
+        /^ {6}(?:ref|github_environment): \S+ inputs\./m,
+      );
+    }
+  });
+
   it('release-deploy.yml deploys production on release publish, pinned to the tag', () => {
     const release = workflow('release-deploy.yml');
     // event-driven, and re-runnable for the same tag

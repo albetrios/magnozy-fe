@@ -13,13 +13,11 @@ name: Reusable — Netlify deploy
 # environment name). Point a new env's NETLIFY_SITE_ID at a separate site if you
 # want it off the shared "magnozy-fe" project.
 #
-# Two ways in (parity with magnozy-be's reusable-railway-deploy.yml):
-#   - workflow_call  — post-merge-ci passes github_environment (+ optional ref).
-#   - workflow_dispatch — deploy on demand: pick the `target` environment and an
-#     optional `ref` (a tag vX.Y.Z) to rebuild+republish for rollback, without
-#     the release-please pipeline. A manual prod deploy still runs in the production
-#     environment (protected branches only, plus its required reviewer where the plan
-#     supports it), so governance is preserved.
+# Called by post-merge-ci.yml (development) and release-deploy.yml (production, pinned to the
+# release tag), never started by hand (parity with magnozy-be's reusable-railway-deploy.yml): it
+# builds any ref, so a manual start would ship a branch that never became a release. To redeploy a
+# release, run release-deploy.yml with its tag; to go back one deploy, run rollback-deploy.yml.
+# Pinned by tests/ci/deploy-workflows.policy.test.ts.
 
 on:
   workflow_call:
@@ -43,20 +41,6 @@ on:
         required: false
         type: string
         default: release-dist
-  workflow_dispatch:
-    inputs:
-      target:
-        description: GitHub Environment to deploy
-        required: true
-        type: choice
-        options:
-          - production
-          - development
-      ref:
-        description: Git ref to (re)deploy — e.g. a tag v1.1.0 for rollback. Empty = current branch.
-        required: false
-        type: string
-        default: ''
 
 permissions:
   contents: read
@@ -65,13 +49,13 @@ env:
   FORCE_JAVASCRIPT_ACTIONS_TO_NODE24: ${{ vars.FORCE_JAVASCRIPT_ACTIONS_TO_NODE24 || 'true' }}
 
 # Concurrency policy per environment (single source — callers don't repeat it):
-#   - production   → NEVER cancel: a prod deploy must complete; a manual
-#                    (workflow_dispatch) deploy queues behind an in-flight one.
+#   - production   → NEVER cancel: a prod deploy must complete; the next one
+#                    queues behind an in-flight one.
 #   - every other  → BATCH: a burst of pushes collapses to one deploy of the
 #                    final HEAD (cancel the superseded in-flight deploy).
 concurrency:
-  group: netlify-deploy-${{ inputs.target || inputs.github_environment }}
-  cancel-in-progress: ${{ (inputs.target || inputs.github_environment) != 'production' }}
+  group: netlify-deploy-${{ inputs.github_environment }}
+  cancel-in-progress: ${{ inputs.github_environment != 'production' }}
 
 jobs:
   resolve-environment:
@@ -84,37 +68,21 @@ jobs:
     steps:
       - id: map
         env:
-          # `github.event_name` LEAKS into a called reusable as the CALLER's
-          # event (e.g. 'workflow_dispatch' when post-merge-ci was itself
-          # dispatched), so only trust `target` when it is actually set —
-          # otherwise fall back to the workflow_call inputs. Same guard magnozy-be
-          # documents in reusable-railway-deploy.yml.
-          EVENT_NAME: ${{ github.event_name }}
-          TARGET_INPUT: ${{ inputs.target }}
           GH_ENV_INPUT: ${{ inputs.github_environment }}
           REF_INPUT: ${{ inputs.ref }}
           REF_NAME: ${{ github.ref }}
         run: |
           set -euo pipefail
-          if [ "$EVENT_NAME" = "workflow_dispatch" ] && [ -n "$TARGET_INPUT" ]; then
-            # Manual deploy / rollback: environment from the `target` input.
-            environment="$TARGET_INPUT"
-          elif [ -n "$GH_ENV_INPUT" ]; then
-            # Called from post-merge-ci.
-            environment="$GH_ENV_INPUT"
-          else
-            echo "::error::Could not resolve a deploy environment (no dispatch target and no github_environment input)."
-            exit 1
-          fi
+          environment="$GH_ENV_INPUT"
           case "$environment" in
             production | development) ;;
             *) echo "::error::Unsupported environment: $environment" && exit 1 ;;
           esac
-          # ref: explicit rollback ref (a tag) wins; else the triggering ref.
+          # ref: the caller's explicit ref (a release tag) wins; else the triggering ref.
           ref="${REF_INPUT:-$REF_NAME}"
           echo "environment=$environment" >> "$GITHUB_OUTPUT"
           echo "ref=$ref" >> "$GITHUB_OUTPUT"
-          echo "Resolved deploy target: environment=$environment ref=$ref (event=$EVENT_NAME)"
+          echo "Resolved deploy target: environment=$environment ref=$ref"
 
   run:
     name: Netlify deploy (${{ needs.resolve-environment.outputs.environment }})
@@ -137,8 +105,7 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
-          # Rollback lane: a dispatch with ref=vX.Y.Z rebuilds that exact tag.
-          # Maintainer-supplied via workflow_dispatch/_call — not untrusted input.
+          # release-deploy.yml passes the release tag; post-merge-ci passes none (the pushed main).
           ref: ${{ needs.resolve-environment.outputs.ref }}
           fetch-depth: 1
 
