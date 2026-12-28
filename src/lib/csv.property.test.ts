@@ -1,4 +1,4 @@
-import fc from 'fast-check';
+import * as fc from 'fast-check';
 import { describe, expect, it } from 'vitest';
 
 import { toCsv } from './csv.ts';
@@ -51,16 +51,16 @@ const unquoteField = (field: string): string =>
     : field;
 
 describe('toCsv — property based', () => {
-  it('quoting is lossless: unescaping recovers the formula-defused input', () => {
-    fc.assert(
+  it('quoting is lossless: unescaping recovers the formula-defused input', async () => {
+    await fc.assert(
       fc.property(cellArb, (cell) => {
         expect(unquoteField(escapedCell(cell))).toBe(defuse(cell));
       }),
     );
   });
 
-  it('formula injection is always neutralized (no cell begins with a raw trigger)', () => {
-    fc.assert(
+  it('formula injection is always neutralized (no cell begins with a raw trigger)', async () => {
+    await fc.assert(
       fc.property(cellArb, (cell) => {
         const inner = unquoteField(escapedCell(cell));
         expect(TRIGGERS.includes(inner[0] ?? '')).toBe(false);
@@ -68,8 +68,8 @@ describe('toCsv — property based', () => {
     );
   });
 
-  it('a cell containing a quote, comma, or newline is RFC4180-quoted', () => {
-    fc.assert(
+  it('a cell containing a quote, comma, or newline is RFC4180-quoted', async () => {
+    await fc.assert(
       fc.property(cellArb, (cell) => {
         const field = escapedCell(cell);
         if (/[",\n]/.test(defuse(cell))) {

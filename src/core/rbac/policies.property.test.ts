@@ -1,4 +1,4 @@
-import fc from 'fast-check';
+import * as fc from 'fast-check';
 import { describe, expect, it } from 'vitest';
 
 import type { OrganizationPermission } from '@/core/types/permissions.ts';
@@ -50,8 +50,8 @@ describe('rbac policies — property based', () => {
   // No role is exempt — super_admin included. It is a platform-admin role for the admin
   // console; magnozy-be grants it nothing inside an organization, so the client must not
   // pretend otherwise (it would only surface controls the API answers with 403).
-  it('a grant is exactly explicit set membership for EVERY role (deny by default)', () => {
-    fc.assert(
+  it('a grant is exactly explicit set membership for EVERY role (deny by default)', async () => {
+    await fc.assert(
       fc.property(roleArb, permissionArb, permissionSetArb, (role, perm, held) => {
         expect(hasPermission({ role, permissions: held }, perm)).toBe(
           held.includes(perm),
@@ -60,8 +60,8 @@ describe('rbac policies — property based', () => {
     );
   });
 
-  it('hasAllPermissions === every, hasAnyPermission === some', () => {
-    fc.assert(
+  it('hasAllPermissions === every, hasAnyPermission === some', async () => {
+    await fc.assert(
       fc.property(contextArb, permissionSetArb, (ctx, required) => {
         expect(hasAllPermissions(ctx, required)).toBe(
           required.every((p) => hasPermission(ctx, p)),
@@ -73,8 +73,8 @@ describe('rbac policies — property based', () => {
     );
   });
 
-  it('empty required list: all is vacuously true, any is false', () => {
-    fc.assert(
+  it('empty required list: all is vacuously true, any is false', async () => {
+    await fc.assert(
       fc.property(contextArb, (ctx) => {
         expect(hasAllPermissions(ctx, [])).toBe(true);
         expect(hasAnyPermission(ctx, [])).toBe(false);
@@ -82,8 +82,8 @@ describe('rbac policies — property based', () => {
     );
   });
 
-  it('hasAll implies hasAny for a non-empty required list', () => {
-    fc.assert(
+  it('hasAll implies hasAny for a non-empty required list', async () => {
+    await fc.assert(
       fc.property(
         contextArb,
         fc.array(permissionArb, { minLength: 1 }),
@@ -96,8 +96,8 @@ describe('rbac policies — property based', () => {
     );
   });
 
-  it('granting more permissions never revokes access (monotonicity)', () => {
-    fc.assert(
+  it('granting more permissions never revokes access (monotonicity)', async () => {
+    await fc.assert(
       fc.property(
         roleArb,
         permissionSetArb,
@@ -117,8 +117,8 @@ describe('rbac policies — property based', () => {
     );
   });
 
-  it('hasGlobalRole is exactly allow-list membership', () => {
-    fc.assert(
+  it('hasGlobalRole is exactly allow-list membership', async () => {
+    await fc.assert(
       fc.property(roleArb, fc.uniqueArray(roleArb), (role, allowed) => {
         expect(hasGlobalRole(role, allowed)).toBe(allowed.includes(role));
       }),
