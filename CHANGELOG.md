@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.24.2](https://github.com/albetrios/magnozy-fe/compare/v1.24.1...v1.24.2) (2026-12-28)
+
+
+### Fixed
+
+* **security:** generate the CI JWT keypair instead of committing it ([#131](https://github.com/albetrios/magnozy-fe/issues/131)) ([eea3285](https://github.com/albetrios/magnozy-fe/commit/eea3285ef8bc57eda3c42679041440f4810dde7e))
+
 ## [1.24.1](https://github.com/albetrios/magnozy-fe/compare/v1.24.0...v1.24.1) (2026-12-26)
 
 
