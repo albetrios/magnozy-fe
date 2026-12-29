@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
 import { cn } from '@/lib/utils.ts';
+import { isSafeExternalHttpsUrl } from '@/shared/auth/redirect-safety.ts';
 import {
   Popover,
   PopoverContent,
@@ -101,7 +102,7 @@ export function PostPlayer({
         <PlayerMedia media={media} testId={testId} />
         <div className="flex items-center justify-between gap-3">
           <MediaKindBadge kind={postMediaKindOf(media)} />
-          {media.permalink ? (
+          {isSafeExternalHttpsUrl(media.permalink) ? (
             <a
               href={media.permalink}
               target="_blank"

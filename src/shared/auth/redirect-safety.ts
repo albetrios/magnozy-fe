@@ -37,11 +37,11 @@ export function safeRedirect(value: unknown): string | undefined {
 }
 
 /**
- * Validate an absolute external URL before a full-page navigation to it — e.g.
- * the OAuth provider authorize URL returned by the backend. Requires a parseable
- * `https:` URL with a host, blocking `javascript:` / `data:` schemes, relative
- * and protocol-relative smuggling. Defense-in-depth: the backend is the OAuth
- * broker, but the client should never `assign()` an unvalidated URL.
+ * Validate an absolute external URL before navigating to it or rendering it as a link's `href` —
+ * e.g. the OAuth provider authorize URL, a post's permalink or an invoice link, all returned by
+ * the backend. Requires a parseable `https:` URL with a host, blocking `javascript:` / `data:`
+ * schemes, relative and protocol-relative smuggling. Defense-in-depth: the backend is the
+ * source, but the client should never navigate to or link an unvalidated URL.
  */
 export function isSafeExternalHttpsUrl(value: unknown): value is string {
   if (typeof value !== 'string' || value.length === 0) return false;

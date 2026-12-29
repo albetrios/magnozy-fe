@@ -1,6 +1,7 @@
 import { useTranslation } from 'react-i18next';
 
 import { cn } from '@/lib/utils.ts';
+import { isSafeExternalHttpsUrl } from '@/shared/auth/redirect-safety.ts';
 import { useLocaleFormat } from '@/shared/hooks/useLocaleFormat/index.ts';
 import { ExternalLink, Heart, MessageCircle } from '@/shared/icons/index.ts';
 
@@ -79,7 +80,7 @@ export function MediaDetails({ media, label }: { media: PickableMedia; label: st
           )}
         </p>
       ) : null}
-      {media.permalink ? (
+      {isSafeExternalHttpsUrl(media.permalink) ? (
         <a
           href={media.permalink}
           target="_blank"

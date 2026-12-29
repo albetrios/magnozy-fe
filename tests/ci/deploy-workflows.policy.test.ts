@@ -50,6 +50,12 @@ describe('deploy workflows policy', () => {
     expect(rollback).toContain('restoreSiteDeploy');
     expect(rollback).not.toContain('pnpm build');
     expect(rollback).not.toMatch(/netlify\s+deploy\b/);
+    // A typed deploy_id is checked before it is accepted: only a ready production deploy of this
+    // site, never a preview, so a rollback cannot publish what was never released.
+    const check = rollback.indexOf('.state == "ready" and .context == "production"');
+    expect(rollback).toContain('netlify api getSiteDeploy');
+    expect(check).toBeGreaterThan(-1);
+    expect(check).toBeLessThan(rollback.indexOf('deploy_id=${DEPLOY_ID_INPUT}'));
     // Shares the production concurrency group so it can't race a forward deploy.
     expect(rollback).toContain('group: netlify-deploy-production');
   });

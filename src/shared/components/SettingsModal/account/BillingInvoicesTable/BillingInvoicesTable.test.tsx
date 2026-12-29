@@ -80,6 +80,19 @@ describe('BillingInvoicesTable', () => {
     );
   });
 
+  it('renders no link whose URL is not https', () => {
+    answer([
+      {
+        ...INVOICE,
+        hostedInvoiceUrl: 'javascript:alert(1)',
+        invoicePdfUrl: 'data:text/html,x',
+      },
+    ]);
+    renderTable();
+    expect(screen.getByTestId('billing-invoice-row')).toBeInTheDocument();
+    expect(screen.queryByRole('link')).not.toBeInTheDocument();
+  });
+
   it('lists the newest first', () => {
     answer([
       INVOICE,
