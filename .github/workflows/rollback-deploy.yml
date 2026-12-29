@@ -7,7 +7,8 @@ name: Rollback deploy
 #
 # Default: restore the deploy published immediately before the current live one.
 # Pass an explicit `deploy_id` (from the Netlify UI or `netlify api
-# listSiteDeploys`) to roll back to any earlier deploy.
+# listSiteDeploys`) to roll back to any earlier production deploy of this site; a preview or
+# branch deploy is refused, so nothing unreleased can go live through a rollback.
 #
 # Forward alternative (rebuild an old tag instead of restoring): release-deploy.yml with
 # tag=vX.Y.Z. Use this restore path for speed; use the rebuild path when you need a clean
@@ -17,7 +18,7 @@ on:
   workflow_dispatch:
     inputs:
       deploy_id:
-        description: Netlify deploy id to restore (empty = the previous published production deploy)
+        description: Earlier production deploy id to restore (empty = the previous published production deploy)
         required: false
         type: string
         default: ''
@@ -55,6 +56,12 @@ jobs:
         run: |
           set -euo pipefail
           if [ -n "${DEPLOY_ID_INPUT}" ]; then
+            deploy_data=$(jq -nc --arg s "$NETLIFY_SITE_ID" --arg d "$DEPLOY_ID_INPUT" '{site_id:$s, deploy_id:$d}')
+            deploy_json=$(pnpm exec netlify api getSiteDeploy --data "$deploy_data")
+            if ! jq -e '.state == "ready" and .context == "production"' <<< "$deploy_json" > /dev/null; then
+              echo "::error title=Not a production deploy::The deploy_id is not a ready production deploy of this site; refusing to restore it." >&2
+              exit 1
+            fi
             echo "deploy_id=${DEPLOY_ID_INPUT}" >> "$GITHUB_OUTPUT"
             echo "Target: explicit deploy ${DEPLOY_ID_INPUT}"
             exit 0

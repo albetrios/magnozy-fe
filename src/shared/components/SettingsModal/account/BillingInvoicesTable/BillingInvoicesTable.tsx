@@ -1,6 +1,7 @@
 import { useTranslation } from 'react-i18next';
 
 import type { BillingInvoice } from '@/shared/api/billing-contracts.ts';
+import { isSafeExternalHttpsUrl } from '@/shared/auth/redirect-safety.ts';
 import { QueryBoundary } from '@/shared/components/QueryBoundary/index.ts';
 import {
   BillingEmpty,
@@ -68,7 +69,7 @@ function InvoiceRow({ invoice }: { invoice: BillingInvoice }) {
       <span className="font-heading min-w-21 text-end text-[1.1875rem] font-extrabold tabular-nums">
         {formatCurrency(invoice.amountDue, invoice.currency)}
       </span>
-      {invoice.hostedInvoiceUrl ? (
+      {isSafeExternalHttpsUrl(invoice.hostedInvoiceUrl) ? (
         <Button variant="outline" className="min-h-10 rounded-lg" asChild>
           <a
             href={invoice.hostedInvoiceUrl}
@@ -80,7 +81,7 @@ function InvoiceRow({ invoice }: { invoice: BillingInvoice }) {
           </a>
         </Button>
       ) : null}
-      {invoice.invoicePdfUrl ? (
+      {isSafeExternalHttpsUrl(invoice.invoicePdfUrl) ? (
         <Button variant="outline" size="icon" className="size-10 rounded-lg" asChild>
           <a
             href={invoice.invoicePdfUrl}

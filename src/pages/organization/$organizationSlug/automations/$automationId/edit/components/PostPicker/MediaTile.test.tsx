@@ -290,6 +290,17 @@ describe('MediaDetails', () => {
     expect(screen.queryByTestId('builder-media-view')).not.toBeInTheDocument();
   });
 
+  it('renders no link when the permalink is not https', async () => {
+    renderWithProviders(
+      <MediaDetails
+        media={mediaFixture({ permalink: 'javascript:alert(1)' })}
+        label="Post 1"
+      />,
+    );
+    await screen.findByTestId('builder-media-details');
+    expect(screen.queryByTestId('builder-media-view')).not.toBeInTheDocument();
+  });
+
   it('shows only the count Meta gave', async () => {
     renderWithProviders(
       <MediaDetails media={mediaFixture({ likes: null, comments: 3 })} label="Post 1" />,

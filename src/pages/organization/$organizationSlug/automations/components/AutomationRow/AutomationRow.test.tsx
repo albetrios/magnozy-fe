@@ -245,6 +245,24 @@ describe('AutomationRow', () => {
     expect(screen.getByText('Reel')).toBeInTheDocument();
   });
 
+  it('plays the post but renders no link when its permalink is not https', async () => {
+    renderWithProviders(
+      <AutomationRow
+        context={OPEN}
+        row={{ ...row, postId: '17890001' }}
+        media={{ ...post, permalink: 'javascript:alert(1)' }}
+        index={0}
+        swipe={false}
+        {...handlers()}
+      />,
+    );
+    fireEvent.click(await screen.findByTestId(`automations-row-player-${row.id}`));
+    await screen.findByTestId(`automations-row-player-${row.id}-video`);
+    expect(
+      screen.queryByTestId(`automations-row-player-${row.id}-open`),
+    ).not.toBeInTheDocument();
+  });
+
   it('keeps the way-to-start icon, with no link, when the post is not loaded', async () => {
     renderWithProviders(
       <AutomationRow
