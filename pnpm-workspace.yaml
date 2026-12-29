@@ -81,7 +81,8 @@ overrides:
   # they are pinned onto their patched lines here. tar (netlify-cli > @vercel/nft >
   # node-pre-gyp), glob (workbox-build, @sentry/bundler-plugins, netlify-cli)
   # cross their parents' majors; the rest stay within theirs.
-  tar: '>=8.0.2 <9'
+  # tar's floor is 8.1.6 for GHSA-2h56-6pjq-xv8m (low), as in magnozy-be.
+  tar: '>=8.1.6 <9'
   glob: '>=14.0.6 <15'
   # GHSA-wp8c-jm64-5g84 is fixed only in 8.1.1, which jsdom already asks for (^8.1.1). The floor
   # keeps the vulnerable 7 line from coming back through another package.
