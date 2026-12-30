@@ -366,6 +366,49 @@ describe('auth/service', () => {
       expect(getAccessToken()).toBeNull();
     });
 
+    it('starts the landing reads of a restored session before me/context answers', async () => {
+      const context = deferred<MeContext>();
+      fetchMeContextMock.mockReturnValueOnce(context.promise);
+      (fetchMock as Mock).mockResolvedValueOnce(
+        mockFetchResponse({ data: { access_token: VALID_TOKEN } }),
+      );
+
+      const restored = silentRefresh();
+
+      await vi.waitFor(() =>
+        expect(startSignInReadsMock).toHaveBeenCalledExactlyOnceWith(VALID_TOKEN),
+      );
+      context.resolve(SAMPLE_CTX);
+      await restored;
+    });
+
+    it('reads nothing early in a running tab, whose session context is loaded', async () => {
+      getQueryDataMock.mockReturnValue(SAMPLE_CTX);
+      fetchMeContextMock.mockResolvedValueOnce(SAMPLE_CTX);
+      (fetchMock as Mock).mockResolvedValueOnce(
+        mockFetchResponse({ data: { access_token: VALID_TOKEN } }),
+      );
+
+      await silentRefresh();
+
+      expect(startSignInReadsMock).not.toHaveBeenCalled();
+    });
+
+    it('forgets what the early reads cached when the session cannot be restored', async () => {
+      const token = makeJwt({ org: 'org_a' });
+      (fetchMock as Mock).mockResolvedValueOnce(
+        mockFetchResponse({ data: { access_token: token } }),
+      );
+      fetchMeContextMock.mockRejectedValueOnce(new Error('500'));
+
+      await expect(silentRefresh()).rejects.toThrow('500');
+
+      expect(queryClient.removeQueries).toHaveBeenCalledWith({
+        queryKey: myInvitationsQueryKey,
+      });
+      expect(getAccessToken()).toBeNull();
+    });
+
     it('rejects if refresh endpoint fails', async () => {
       // Unanswered twice (the try and its one retry), so the refresh gives up.
       (fetchMock as Mock).mockRejectedValue(new Error('401'));

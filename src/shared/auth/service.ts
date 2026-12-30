@@ -707,13 +707,36 @@ async function hydrateSessionFromContext(generation: number): Promise<void> {
   }
 }
 
+/**
+ * Send what the landing page needs beside me/context, not after it (`startSignInReads`): on a
+ * sign-in and on a load that restores a session.
+ */
+function sendEarlyReads(accessToken: string): void {
+  // On demand: none of it belongs in the entry chunk. A failure is left to the later readers.
+  loadShellDataPrefetch()
+    .then((reads) => reads.startSignInReads(accessToken))
+    .catch(() => undefined);
+}
+
+/** Forget what the early reads cached: it was read for a session that never began. */
+function dropEarlyReads(accessToken: string): void {
+  invalidateSessionContext();
+  removeOrganizationQueries(organizationClaimOf(accessToken) ?? '');
+}
+
 async function doSilentRefresh(generation: number): Promise<void> {
   await refreshAccessToken();
   if (generation !== authGeneration) return;
+  // A load that restores a session has read nothing yet; a refresh in a running tab has, and
+  // keeps what its screens hold.
+  const accessToken = getAccessToken();
+  const isRestoring = queryClient.getQueryData(meContextQueryKey) === undefined;
+  if (isRestoring && accessToken) sendEarlyReads(accessToken);
   try {
     await hydrateSessionFromContext(generation);
   } catch (error) {
     if (generation !== authGeneration) return;
+    if (isRestoring && accessToken) dropEarlyReads(accessToken);
     clearAccessToken();
     throw error;
   }
@@ -730,18 +753,13 @@ export async function establishSession(accessToken: string): Promise<void> {
   // Signing in is activity: the idle clock a load or the dialog reads starts here, not at a
   // stamp the previous session left.
   markActivity();
-  // On demand: none of it belongs in the entry chunk. A failure is left to the later readers.
-  loadShellDataPrefetch()
-    .then((reads) => reads.startSignInReads(accessToken))
-    .catch(() => undefined);
+  sendEarlyReads(accessToken);
   try {
     await hydrateSessionFromContext(generation);
     if (generation === authGeneration) scheduleTokenRefresh();
   } catch (error) {
     if (generation !== authGeneration) return;
-    // What the early reads cached was read for a session that never began.
-    invalidateSessionContext();
-    removeOrganizationQueries(organizationClaimOf(accessToken) ?? '');
+    dropEarlyReads(accessToken);
     clearAccessToken();
     clearSessionStart();
     throw error;
