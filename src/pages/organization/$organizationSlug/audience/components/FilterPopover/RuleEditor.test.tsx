@@ -86,6 +86,10 @@ describe('RuleEditor', () => {
     expect(onChange).toHaveBeenLastCalledWith(
       expect.objectContaining({ post: 'media_1', postName: 'Summer sale' }),
     );
+    // The way to a post published after the list was last read.
+    expect(
+      screen.getByRole('button', { name: 'Refresh posts from Instagram' }),
+    ).toBeInTheDocument();
   });
 
   it('picks one of a list property’s options', async () => {

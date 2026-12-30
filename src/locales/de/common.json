@@ -289,5 +289,15 @@
     "minutes": "{{n}}m ago",
     "hours": "{{n}}h ago",
     "days": "{{n}}d ago"
+  },
+  "refreshPosts": {
+    "action": "Aktualisieren",
+    "label": "Beiträge von Instagram aktualisieren",
+    "hint": "Gerade etwas gepostet? Mit „Aktualisieren“ holst du deine neuesten Beiträge von Instagram.",
+    "added_one": "{{count}} neuer Beitrag hinzugefügt.",
+    "added_other": "{{count}} neue Beiträge hinzugefügt.",
+    "upToDate": "Deine Beiträge sind auf dem neuesten Stand.",
+    "reconnect": "Verbinde Instagram erneut, um deine neuesten Beiträge zu holen.",
+    "unavailable": "Instagram antwortet gerade nicht. Deine gespeicherten Beiträge sind weiterhin da. Versuch es in ein paar Minuten noch einmal."
   }
 }

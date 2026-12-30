@@ -277,7 +277,7 @@ export function useRestoreBulkDeletion(accountId: string | null) {
 export function useAccountMedia(accountId: string | null, enabled = true) {
   const organizationId = useOrganizationId();
   return useAppQuery({
-    queryKey: [...audienceQueryKeys.account(organizationId, accountId), 'media'],
+    queryKey: audienceQueryKeys.media(organizationId, accountId),
     queryFn: () => api.listAccountMedia(accountId ?? ''),
     enabled: enabled && organizationId !== null && accountId !== null,
     notifyOnError: false,

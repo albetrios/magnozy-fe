@@ -3,13 +3,16 @@ import { useTranslation } from 'react-i18next';
 
 import { cn } from '@/lib/utils.ts';
 import { Spinner } from '@/shared/components/ui/spinner.tsx';
+import { useChannelAccounts } from '@/shared/hooks/useChannelAccounts/index.ts';
 import { useLoadMoreSentinel } from '@/shared/hooks/useLoadMoreSentinel/index.ts';
 import { Copy, ImageIcon, Play } from '@/shared/icons/index.ts';
 
+import { RefreshPostsButton } from '../../../../../shared/components/RefreshPostsButton/index.ts';
 import type { MediaKind, PickableMedia } from '../../../../shared/account-media.ts';
 import { useIsScrolling } from '../../../../shared/hooks/useIsScrolling/index.ts';
 import {
   type MediaSource,
+  postQueryKeys,
   usePickableMedia,
   usePickedMedia,
 } from '../../../../shared/hooks/usePickableMedia/index.ts';
@@ -43,6 +46,8 @@ export interface PostPickerProps {
  * post newest first (the picked one marked there too), 20 at a time with the next page loaded
  * two rows before the end. Each tile shows the real picture in the post's own shape, its kind
  * and its date; resting the pointer (not scrolling past), focus or (i) opens the full post.
+ * Posts open from what is saved; Refresh reads the newest ones from Instagram. Stories are read
+ * live, so they have no Refresh.
  */
 export function PostPicker({ value, onChange, source = 'media' }: PostPickerProps) {
   const { t } = useTranslation(BUILDER_NS);
@@ -51,6 +56,7 @@ export function PostPicker({ value, onChange, source = 'media' }: PostPickerProp
   const postName = useId();
   const sentinel = useRef<HTMLDivElement>(null);
   const scroller = useRef<HTMLDivElement>(null);
+  const accountId = useChannelAccounts().current?.id ?? null;
   const list = usePickableMedia(source);
   // The next page starts two rows before the end, so scrolling runs on to the bottom.
   useLoadMoreSentinel(sentinel, list, {
@@ -60,7 +66,7 @@ export function PostPicker({ value, onChange, source = 'media' }: PostPickerProp
   const scrolling = useIsScrolling();
   const stories = source === 'stories';
   const shown = list.rows.filter((item) => filter === 'all' || item.kind === filter);
-  // The picked post may be older than the pages loaded so far: read on until it is found.
+  // The picked post may be older than the pages loaded so far: it is read by its own ID.
   const found = usePickedMedia(source, value);
   const picked = found ?? pickedMedia(list.rows, value);
   const labelOf = (item: PickableMedia) =>
@@ -99,39 +105,45 @@ export function PostPicker({ value, onChange, source = 'media' }: PostPickerProp
         {t(stories ? KEYS.picker.allStories : KEYS.picker.all)}
       </p>
       {stories ? null : (
-        <div
-          role="radiogroup"
-          aria-label={t(KEYS.whereFilter.aria)}
-          className="flex flex-wrap gap-1.5"
-        >
-          {FILTERS.map(({ value: option, key, icon: Icon }) => (
-            <Fragment key={option}>
-              <input
-                id={`${filterName}-${option}`}
-                type="radio"
-                name={filterName}
-                value={option}
-                checked={filter === option}
-                onChange={() => setFilter(option)}
-                className="sr-only"
-              />
-              <label
-                htmlFor={`${filterName}-${option}`}
-                data-slot="pill"
-                className={cn(
-                  '[:focus-visible+&]:outline-ring [:focus-visible+&]:outline-2 [:focus-visible+&]:outline-offset-2',
-                  'relative inline-flex cursor-pointer items-center gap-1.5 rounded-full border px-3 py-1 text-[0.8125rem] font-semibold',
-                  filter === option
-                    ? 'bg-primary text-primary-foreground border-primary'
-                    : 'hover:bg-muted',
-                )}
-              >
-                {Icon ? <Icon aria-hidden className="size-3.5" /> : null}
-                {t(key)}
-              </label>
-            </Fragment>
-          ))}
-        </div>
+        <>
+          <RefreshPostsButton
+            accountId={accountId}
+            queryKeys={postQueryKeys(accountId)}
+          />
+          <div
+            role="radiogroup"
+            aria-label={t(KEYS.whereFilter.aria)}
+            className="flex flex-wrap gap-1.5"
+          >
+            {FILTERS.map(({ value: option, key, icon: Icon }) => (
+              <Fragment key={option}>
+                <input
+                  id={`${filterName}-${option}`}
+                  type="radio"
+                  name={filterName}
+                  value={option}
+                  checked={filter === option}
+                  onChange={() => setFilter(option)}
+                  className="sr-only"
+                />
+                <label
+                  htmlFor={`${filterName}-${option}`}
+                  data-slot="pill"
+                  className={cn(
+                    '[:focus-visible+&]:outline-ring [:focus-visible+&]:outline-2 [:focus-visible+&]:outline-offset-2',
+                    'relative inline-flex cursor-pointer items-center gap-1.5 rounded-full border px-3 py-1 text-[0.8125rem] font-semibold',
+                    filter === option
+                      ? 'bg-primary text-primary-foreground border-primary'
+                      : 'hover:bg-muted',
+                  )}
+                >
+                  {Icon ? <Icon aria-hidden className="size-3.5" /> : null}
+                  {t(key)}
+                </label>
+              </Fragment>
+            ))}
+          </div>
+        </>
       )}
       <div
         role="radiogroup"

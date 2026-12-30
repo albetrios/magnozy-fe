@@ -1,5 +1,6 @@
 import { fireEvent, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
+import { useState } from 'react';
 import { describe, expect, it, vi } from 'vitest';
 
 import { renderWithProviders } from '@/tests/utils/renderWithProviders.tsx';
@@ -47,6 +48,7 @@ const post: PickableMedia = {
   likes: null,
   comments: null,
   isVideo: true,
+  isLinkExpired: false,
 };
 
 const handlers = () => ({
@@ -243,6 +245,37 @@ describe('AutomationRow', () => {
     expect(open).toHaveAttribute('href', 'https://www.instagram.com/reel/abc/');
     expect(open).toHaveAttribute('target', '_blank');
     expect(screen.getByText('Reel')).toBeInTheDocument();
+  });
+
+  it('shows the icon for a picture that fails to load, and the picture once it has a new link', async () => {
+    function RowWithNewLink() {
+      const [picture, setPicture] = useState('https://cdn.example/ended.jpg');
+      return (
+        <>
+          <button type="button" onClick={() => setPicture('https://cdn.example/new.jpg')}>
+            New link
+          </button>
+          <AutomationRow
+            context={OPEN}
+            row={{ ...row, postId: '17890001' }}
+            media={{ ...post, picture }}
+            index={0}
+            swipe={false}
+            {...handlers()}
+          />
+        </>
+      );
+    }
+    renderWithProviders(<RowWithNewLink />);
+    const pictureId = `automations-row-picture-${row.id}`;
+    fireEvent.error(await screen.findByTestId(pictureId));
+    expect(screen.queryByTestId(pictureId)).not.toBeInTheDocument();
+
+    fireEvent.click(screen.getByRole('button', { name: 'New link' }));
+    expect(await screen.findByTestId(pictureId)).toHaveAttribute(
+      'src',
+      'https://cdn.example/new.jpg',
+    );
   });
 
   it('plays the post but renders no link when its permalink is not https', async () => {

@@ -21,6 +21,8 @@ export interface PickableMedia {
   likes: number | null;
   comments: number | null;
   isVideo: boolean;
+  /** The picture and video links ended: Instagram's links last days, then answer 403. */
+  isLinkExpired: boolean;
 }
 
 const pickableMediaWire = z.object({
@@ -34,6 +36,7 @@ const pickableMediaWire = z.object({
   published_at: z.string().nullable().optional(),
   like_count: z.number().nullable().optional(),
   comments_count: z.number().nullable().optional(),
+  is_link_expired: z.boolean().optional(),
 });
 
 const pickableStoryWire = z.object({
@@ -66,6 +69,7 @@ function pickableFromWire(media: z.output<typeof pickableMediaWire>): PickableMe
     likes: media.like_count ?? null,
     comments: media.comments_count ?? null,
     isVideo: media.media_type === 'video',
+    isLinkExpired: media.is_link_expired ?? false,
   };
 }
 
@@ -84,6 +88,7 @@ function pickableStoryFromWire(story: z.output<typeof pickableStoryWire>): Picka
     likes: null,
     comments: null,
     isVideo: story.media_type === 'video',
+    isLinkExpired: false, // read live
   };
 }
 
@@ -91,8 +96,10 @@ const accountMediaPath = (channelAccountId: string, what: 'media' | 'stories') =
   `${API_BASE_PATH}/app/social/instagram/accounts/${encodeURIComponent(channelAccountId)}/${what}`;
 
 /**
- * One page (20) of the account's posts and reels, newest first, read live from Meta
- * (`GET /app/social/instagram/accounts/{channel_account_id}/media`, Meta's own cursor).
+ * One page (20) of the account's saved posts and reels, newest first
+ * (`GET /app/social/instagram/accounts/{channel_account_id}/media`). magnozy-be answers from its
+ * database; it asks Instagram only for an account whose posts were never read, or for posts older
+ * than it has read so far.
  */
 export async function listPickableMediaPage(
   channelAccountId: string,
@@ -105,6 +112,26 @@ export async function listPickableMediaPage(
     after ? { after } : {},
   );
   return { ...page, rows: page.rows.map(pickableFromWire) };
+}
+
+/** The most posts one by-ID read names (magnozy-be's `instagram_media_ids`). */
+export const MEDIA_IDS_PER_READ = 50;
+
+/**
+ * The saved posts with these IDs (at most {@link MEDIA_IDS_PER_READ}), in one read however far down
+ * the account they are; one that is not saved is left out. Never asks Instagram.
+ */
+export async function listPickableMediaByIds(
+  channelAccountId: string,
+  mediaIds: readonly string[],
+): Promise<PickableMedia[]> {
+  const ids = new URLSearchParams({ instagram_media_ids: mediaIds.join(',') });
+  const page = await fetchListPage(
+    `${accountMediaPath(channelAccountId, 'media')}?${ids.toString()}`,
+    pickableMediaWire,
+    'instagram-media',
+  );
+  return page.rows.map(pickableFromWire);
 }
 
 /** One page (20) of the account's live stories, newest first (`GET …/stories`). */

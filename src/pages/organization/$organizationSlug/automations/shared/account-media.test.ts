@@ -3,7 +3,11 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 const { get } = vi.hoisted(() => ({ get: vi.fn() }));
 vi.mock('@/core/http/fetch-client.ts', () => ({ apiClient: { get } }));
 
-import { listPickableMediaPage, listPickableStoriesPage } from './account-media.ts';
+import {
+  listPickableMediaByIds,
+  listPickableMediaPage,
+  listPickableStoriesPage,
+} from './account-media.ts';
 
 const media = (over: Record<string, unknown>) => ({
   instagram_media_id: '1789',
@@ -78,6 +82,30 @@ describe('listPickableMediaPage', () => {
     });
     await listPickableMediaPage('cha_1', 'cur_2');
     expect(get.mock.calls[0]?.[0]).toMatch(/limit=20&after=cur_2$/);
+  });
+});
+
+describe('listPickableMediaByIds', () => {
+  beforeEach(() => get.mockReset());
+
+  it('reads the named posts in one request, and says whose picture link ended', async () => {
+    get.mockResolvedValue({
+      data: [
+        media({ instagram_media_id: '11', is_link_expired: true }),
+        media({ instagram_media_id: '400', is_link_expired: false }),
+        media({ instagram_media_id: '7' }), // a magnozy-be from before the field
+      ],
+    });
+    const posts = await listPickableMediaByIds('cha_1', ['11', '400', '7']);
+    expect(posts.map((post) => [post.id, post.isLinkExpired])).toEqual([
+      ['11', true],
+      ['400', false],
+      ['7', false],
+    ]);
+    expect(get).toHaveBeenCalledTimes(1);
+    const url = new URL(String(get.mock.calls[0]?.[0]), 'https://app.example');
+    expect(url.pathname).toMatch(/\/instagram\/accounts\/cha_1\/media$/);
+    expect(url.searchParams.get('instagram_media_ids')).toBe('11,400,7');
   });
 });
 

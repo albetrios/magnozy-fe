@@ -286,5 +286,14 @@
     "minutes": "{{n}}m ago",
     "hours": "{{n}}h ago",
     "days": "{{n}}d ago"
+  },
+  "refreshPosts": {
+    "action": "새로고침",
+    "label": "Instagram에서 게시물 새로고침",
+    "hint": "방금 게시했나요? 새로고침을 누르면 Instagram에서 최신 게시물을 가져옵니다.",
+    "added_other": "새 게시물 {{count}}개가 추가되었습니다.",
+    "upToDate": "게시물이 최신 상태입니다.",
+    "reconnect": "최신 게시물을 가져오려면 Instagram을 다시 연결하세요.",
+    "unavailable": "지금 Instagram이 응답하지 않습니다. 저장된 게시물은 그대로 있습니다. 몇 분 후에 다시 시도해 주세요."
   }
 }

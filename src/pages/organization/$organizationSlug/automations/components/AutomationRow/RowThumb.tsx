@@ -39,17 +39,19 @@ export interface RowThumbProps {
 export function RowThumb({ rowId, media, icon: Icon, toneClassName }: RowThumbProps) {
   const canHover = useCanHover();
   const scrolling = useIsScrolling();
-  const [failed, setFailed] = useState(false);
+  // The failed address, not a flag: a new link gets its own chance to load.
+  const [failedPicture, setFailedPicture] = useState<string | null>(null);
   const [hovered, setHovered] = useState(false);
   const [playing, setPlaying] = useState(false);
-  const picture = failed ? null : (media?.picture ?? null);
+  const picture =
+    media?.picture && media.picture !== failedPicture ? media.picture : null;
 
   const tile =
     picture && media ? (
       <span className="block -rotate-3">
         <PostFrame
           media={media}
-          onPictureError={() => setFailed(true)}
+          onPictureError={() => setFailedPicture(picture)}
           pictureTestId={IDS.rowPicture(rowId)}
           className="size-11 rounded-md"
         >
