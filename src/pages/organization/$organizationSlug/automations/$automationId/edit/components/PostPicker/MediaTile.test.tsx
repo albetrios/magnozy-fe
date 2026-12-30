@@ -21,6 +21,7 @@ function mediaFixture(overrides: Partial<PickableMedia> = {}): PickableMedia {
     likes: 12,
     comments: 1,
     isVideo: true,
+    isLinkExpired: false,
     ...overrides,
   };
 }

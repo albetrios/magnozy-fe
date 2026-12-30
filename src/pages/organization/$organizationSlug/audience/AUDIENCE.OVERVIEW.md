@@ -66,6 +66,9 @@ segments name a tag each time it opens (`useSegmentTags`) and says so before a r
 merge or a delete is sent; the rename and merge toasts repeat it from the answer's
 `meta.warnings` (Round 5 bug 7).
 
+The "Commented" rule picks from the account's 50 newest saved posts: opening the filter asks Instagram
+nothing, and `RefreshPostsButton` beside the choice reads the newest ones in.
+
 ## Files
 
 | File                                     | Responsibility                                                  |

@@ -22,6 +22,7 @@ export function pickedMedia(
       likes: null,
       comments: null,
       isVideo: false,
+      isLinkExpired: false,
     }
   );
 }

@@ -1,5 +1,5 @@
-import { fireEvent, screen, within } from '@testing-library/react';
-import { describe, expect, it, vi } from 'vitest';
+import { fireEvent, screen, waitFor, within } from '@testing-library/react';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { renderWithProviders } from '@/tests/utils/renderWithProviders.tsx';
 
@@ -21,24 +21,38 @@ const item = (id: string, kind: PickableMedia['kind']): PickableMedia => ({
   likes: 12,
   comments: 3,
   isVideo: kind === 'reel',
+  isLinkExpired: false,
 });
 
+const { post } = vi.hoisted(() => ({ post: vi.fn() }));
+vi.mock('@/core/http/api.ts', () => ({ api: { post } }));
+
+const listPickableMediaPage = vi.hoisted(() => vi.fn());
 vi.mock('../../../../shared/account-media.ts', () => ({
-  listPickableMediaPage: vi.fn(async () => ({
-    rows: [
-      item('17890001', 'carousel'),
-      item('17890002', 'reel'),
-      item('17890003', 'photo'),
-    ],
-    next: null,
-    hasMore: false,
-  })),
+  MEDIA_IDS_PER_READ: 50,
+  listPickableMediaPage,
+  listPickableMediaByIds: vi.fn(async (_account: string, ids: string[]) =>
+    ids.map((id) => item(id, 'photo')),
+  ),
   listPickableStoriesPage: vi.fn(async () => ({
     rows: [item('story1', 'story')],
     next: null,
     hasMore: false,
   })),
 }));
+
+const savedPosts = [
+  item('17890001', 'carousel'),
+  item('17890002', 'reel'),
+  item('17890003', 'photo'),
+];
+const page = (rows: PickableMedia[]) => ({ rows, next: null, hasMore: false });
+
+beforeEach(() => {
+  post.mockReset();
+  listPickableMediaPage.mockReset();
+  listPickableMediaPage.mockResolvedValue(page(savedPosts));
+});
 
 describe('PostPicker', () => {
   it('shows real pictures, filters the grid and picks a post', async () => {
@@ -64,5 +78,53 @@ describe('PostPicker', () => {
     renderWithProviders(<PostPicker value="" onChange={() => {}} source="stories" />);
     expect(await screen.findByRole('radio', { name: 'Story 1' })).toBeInTheDocument();
     expect(screen.queryByRole('radio', { name: 'Reels' })).not.toBeInTheDocument();
+    // Stories are read live: there is nothing to refresh.
+    expect(screen.queryByTestId('refresh-posts')).not.toBeInTheDocument();
+  });
+
+  it('opens with the saved posts and asks Instagram only when Refresh is pressed', async () => {
+    renderWithProviders(<PostPicker value="" onChange={() => {}} />);
+    await screen.findByRole('radio', { name: 'Reel 1' });
+    expect(post).not.toHaveBeenCalled();
+    expect(screen.getByTestId('refresh-posts-hint')).toHaveTextContent(/Just posted\?/);
+
+    post.mockResolvedValue({ data: { added_count: 1 } });
+    listPickableMediaPage.mockResolvedValue(
+      page([item('17890009', 'photo'), ...savedPosts]),
+    );
+    fireEvent.click(screen.getByRole('button', { name: 'Refresh posts from Instagram' }));
+
+    await waitFor(() =>
+      expect(
+        document.querySelector('img[src="https://cdn.example/17890009.jpg"]'),
+      ).not.toBeNull(),
+    );
+    expect(post).toHaveBeenCalledTimes(1);
+  });
+
+  it('gives a picture whose link failed another chance once it has a new link', async () => {
+    listPickableMediaPage.mockResolvedValueOnce(
+      page([
+        {
+          ...savedPosts[2]!,
+          picture: 'https://cdn.example/ended.jpg',
+          isLinkExpired: true,
+        },
+      ]),
+    );
+    post.mockResolvedValue({ data: { added_count: 0 } });
+    renderWithProviders(<PostPicker value="" onChange={() => {}} />);
+    await waitFor(() =>
+      expect(
+        document.querySelector('img[src="https://cdn.example/17890003.jpg"]'),
+      ).not.toBeNull(),
+    );
+    expect(post).toHaveBeenCalledWith(
+      '/app/social/instagram/accounts/{channel_account_id}/media/refresh',
+      {
+        params: { channel_account_id: 'cha_1' },
+        body: { instagram_media_ids: ['17890003'] },
+      },
+    );
   });
 });

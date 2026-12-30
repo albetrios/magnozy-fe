@@ -49,16 +49,18 @@ export function MediaPicture({
   className?: string;
   iconClassName?: string;
 }) {
-  const [failed, setFailed] = useState(false);
-  if (media?.picture && !failed) {
+  // The failed address, not a flag: a new link gets its own chance to load.
+  const [failedPicture, setFailedPicture] = useState<string | null>(null);
+  const picture = media?.picture ?? null;
+  if (picture && picture !== failedPicture) {
     return (
       <img
-        src={media.picture}
+        src={picture}
         alt=""
         loading="lazy"
         decoding="async"
         referrerPolicy="no-referrer"
-        onError={() => setFailed(true)}
+        onError={() => setFailedPicture(picture)}
         className={cn('bg-muted object-cover', className)}
       />
     );
