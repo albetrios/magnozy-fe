@@ -286,5 +286,14 @@
     "minutes": "{{n}}m ago",
     "hours": "{{n}}h ago",
     "days": "{{n}}d ago"
+  },
+  "refreshPosts": {
+    "action": "刷新",
+    "label": "从 Instagram 刷新帖子",
+    "hint": "刚刚发布了帖子？点击“刷新”，从 Instagram 获取最新帖子。",
+    "added_other": "已添加 {{count}} 个新帖子。",
+    "upToDate": "您的帖子已是最新。",
+    "reconnect": "请重新连接 Instagram 以获取最新帖子。",
+    "unavailable": "Instagram 目前没有响应。已保存的帖子仍在这里。请几分钟后再试。"
   }
 }

@@ -1422,6 +1422,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/app/social/instagram/accounts/{channel_account_id}/media/refresh": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Refresh Instagram posts and reels */
+        post: operations["postAppSocialInstagramAccountsBychannel_account_idMediaRefresh"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/app/social/instagram/accounts/{channel_account_id}/mentions": {
         parameters: {
             query?: never;
@@ -13100,6 +13117,7 @@ export interface operations {
         parameters: {
             query?: {
                 after?: string;
+                instagram_media_ids?: string;
                 kind?: "post" | "reel" | "ad_post";
                 limit?: number;
                 media_type?: "image" | "video" | "carousel_album";
@@ -13135,6 +13153,7 @@ export interface operations {
                             }[];
                             comments_count?: number | null;
                             instagram_media_id?: string;
+                            is_link_expired?: boolean;
                             /** @enum {string} */
                             kind?: "post" | "reel" | "ad_post";
                             like_count?: number | null;
@@ -13163,6 +13182,57 @@ export interface operations {
             401: components["responses"]["ApiError"];
             403: components["responses"]["ApiError"];
             404: components["responses"]["ApiError"];
+            429: components["responses"]["ApiError"];
+            500: components["responses"]["ApiError"];
+        };
+    };
+    postAppSocialInstagramAccountsBychannel_account_idMediaRefresh: {
+        parameters: {
+            query?: never;
+            header?: {
+                "X-Idempotency-Key"?: string;
+            };
+            path: {
+                channel_account_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    instagram_media_ids?: string[];
+                } | null;
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    "X-Idempotency-Replay"?: "true";
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data?: {
+                            added_count?: number;
+                            channel_account_id?: string;
+                            is_from_instagram?: boolean;
+                            /** Format: date-time */
+                            refreshed_at?: string | null;
+                        };
+                        meta?: {
+                            request_id: string;
+                        };
+                    };
+                };
+            };
+            400: components["responses"]["ApiError"];
+            401: components["responses"]["ApiError"];
+            403: components["responses"]["ApiError"];
+            404: components["responses"]["ApiError"];
+            409: components["responses"]["ApiError"];
+            413: components["responses"]["ApiError"];
+            415: components["responses"]["ApiError"];
+            422: components["responses"]["ApiError"];
             429: components["responses"]["ApiError"];
             500: components["responses"]["ApiError"];
         };

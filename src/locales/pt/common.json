@@ -292,5 +292,16 @@
     "minutes": "{{n}}m ago",
     "hours": "{{n}}h ago",
     "days": "{{n}}d ago"
+  },
+  "refreshPosts": {
+    "action": "Atualizar",
+    "label": "Atualizar as publicações do Instagram",
+    "hint": "Acabou de publicar? Toque em Atualizar para buscar suas publicações mais recentes do Instagram.",
+    "added_one": "{{count}} nova publicação adicionada.",
+    "added_many": "{{count}} novas publicações adicionadas.",
+    "added_other": "{{count}} novas publicações adicionadas.",
+    "upToDate": "Suas publicações estão atualizadas.",
+    "reconnect": "Reconecte o Instagram para buscar suas publicações mais recentes.",
+    "unavailable": "O Instagram não está respondendo agora. Suas publicações salvas continuam aqui. Tente de novo em alguns minutos."
   }
 }

@@ -292,5 +292,16 @@
     "minutes": "{{n}}m ago",
     "hours": "{{n}}h ago",
     "days": "{{n}}d ago"
+  },
+  "refreshPosts": {
+    "action": "Aggiorna",
+    "label": "Aggiorna i post da Instagram",
+    "hint": "Hai appena pubblicato? Premi Aggiorna per recuperare i tuoi post più recenti da Instagram.",
+    "added_one": "{{count}} nuovo post aggiunto.",
+    "added_many": "{{count}} nuovi post aggiunti.",
+    "added_other": "{{count}} nuovi post aggiunti.",
+    "upToDate": "I tuoi post sono aggiornati.",
+    "reconnect": "Ricollega Instagram per recuperare i tuoi post più recenti.",
+    "unavailable": "Instagram non risponde in questo momento. I tuoi post salvati sono ancora qui. Riprova tra qualche minuto."
   }
 }
