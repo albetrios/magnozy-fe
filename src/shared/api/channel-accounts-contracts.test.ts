@@ -22,7 +22,23 @@ describe('channel account contract', () => {
       connectionId: 'chc_1',
       pictureUrl: 'https://cdn.example/p.jpg',
       isPaused: false,
+      followersCount: null,
     });
+  });
+
+  it('carries the follower count, null when Instagram did not share it', () => {
+    const base = {
+      id: 'cha_1',
+      display_name: 'nora.studio',
+      connection_status: 'connected',
+      channel_connection_id: 'chc_1',
+      profile_picture_url: null,
+    };
+    const followersOf = (instagram: unknown) =>
+      toChannelAccount(channelAccountWire.parse({ ...base, instagram })).followersCount;
+    expect(followersOf({ followers_count: 1200 })).toBe(1200);
+    expect(followersOf({ followers_count: null })).toBeNull();
+    expect(followersOf(null)).toBeNull();
   });
 
   it('carries a pause, and reads a row without one as not paused', () => {

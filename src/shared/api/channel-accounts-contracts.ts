@@ -20,6 +20,11 @@ export const channelAccountWire = wireSchema<ApiChannelAccount>()(
     channel_connection_id: z.string(),
     profile_picture_url: z.string().nullable(),
     is_paused: z.boolean().optional(),
+    /** The Instagram part; `null` on an account of another channel. */
+    instagram: z
+      .object({ followers_count: z.number().nullable().optional() })
+      .nullable()
+      .optional(),
   }),
 );
 
@@ -33,6 +38,8 @@ export interface ChannelAccount {
   pictureUrl: string | null;
   /** Paused in Settings: nothing sends from it (broadcasts included) until it is resumed. */
   isPaused: boolean;
+  /** Its followers on Instagram; `null` when Instagram did not share the number. */
+  followersCount?: number | null;
 }
 
 /** Maps a channel account row from magnozy-be to the UI shape, stripping the leading `@` from the handle. */
@@ -48,6 +55,7 @@ export function toChannelAccount(
     connectionId: row.channel_connection_id,
     pictureUrl: row.profile_picture_url,
     isPaused: row.is_paused ?? false,
+    followersCount: row.instagram?.followers_count ?? null,
   };
 }
 

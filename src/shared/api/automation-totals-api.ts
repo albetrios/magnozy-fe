@@ -42,15 +42,23 @@ export function automationTotalsQueryKey(accountId: string | null) {
   return ['automations', 'totals', accountId] as const;
 }
 
+function toAutomationTotals({
+  totals,
+}: z.infer<typeof automationTotalsMetaSchema>): AutomationTotals {
+  return { liveCount: shownLiveCount(totals), runsStarted: totals.runs_started };
+}
+
+/** Pure: the totals a page of an account's automations carries in its `meta`, if it does. */
+export function automationTotalsOf(meta: unknown): AutomationTotals | null {
+  const parsed = automationTotalsMetaSchema.safeParse(meta);
+  return parsed.success ? toAutomationTotals(parsed.data) : null;
+}
+
 /** One account's totals: the smallest page of its automations, read for its `meta.totals`. */
 export async function getAutomationTotals(accountId: string): Promise<AutomationTotals> {
   const query = new URLSearchParams({ channel_account_id: accountId, limit: '1' });
   const res = await apiClient.get<unknown>(
     `${API_BASE_PATH}/app/automations?${query.toString()}`,
   );
-  const { totals } = automationTotalsMetaSchema.parse(res.meta);
-  return {
-    liveCount: shownLiveCount(totals),
-    runsStarted: totals.runs_started,
-  };
+  return toAutomationTotals(automationTotalsMetaSchema.parse(res.meta));
 }

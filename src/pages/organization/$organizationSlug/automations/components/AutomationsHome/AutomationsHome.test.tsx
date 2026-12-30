@@ -4,6 +4,7 @@ import userEvent from '@testing-library/user-event';
 import { useState } from 'react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
+import { automationTotalsQueryKey } from '@/shared/api/automation-totals-api.ts';
 import { channelAccountQueryKeys } from '@/shared/api/channel-accounts-query-keys.ts';
 import { useGettingStartedStore } from '@/shared/store/useGettingStartedStore/index.ts';
 import { useOnboardingStore } from '@/shared/store/useOnboardingStore/index.ts';
@@ -16,6 +17,7 @@ import {
   getAutomationContent,
   getOnboardingChecklist,
   listAutomations,
+  listAutomationSuggestions,
   listHealthProblems,
 } from '../../shared/automation-api.ts';
 import type { AutomationRow } from '../../shared/automation-contracts.ts';
@@ -50,7 +52,6 @@ vi.mock('../../shared/automation-api.ts', async (importOriginal) => ({
   listHealthProblems: vi.fn(async () => []),
   getAutomationContent: vi.fn(),
   goLiveAutomation: vi.fn(async () => []),
-  getAccountFollowers: vi.fn(async () => null),
   listAutomationSuggestions: vi.fn(async () => ['story_reply', 'first_message']),
   getOnboardingChecklist: vi.fn(async () => ({
     accountConnected: true,
@@ -93,6 +94,12 @@ const ACCOUNT = {
   isPaused: false,
 } as const;
 
+const FULL_ACCESS = { canCreate: true, canWrite: true, canDelete: true };
+
+const home = (account: Parameters<typeof AutomationsHome>[0]['account']) => (
+  <AutomationsHome account={account} base="/organization/acme" access={FULL_ACCESS} />
+);
+
 beforeEach(() => {
   localStorage.clear();
   useGettingStartedStore.setState({ hiddenByAccount: {} });
@@ -119,6 +126,38 @@ describe('AutomationsHome', () => {
       />,
     );
     expect(await screen.findByTestId('automations-row-aut_1')).toBeInTheDocument();
+  });
+
+  it('shows the followers the account came with', async () => {
+    renderWithProviders(home({ ...ACCOUNT, followersCount: 1234 }));
+    expect(await screen.findByText(/1,234/)).toBeInTheDocument();
+  });
+
+  it('asks for ideas after the list, and hands the list’s totals to the top bar', async () => {
+    vi.mocked(listAutomationSuggestions).mockClear();
+    let answer = () => {};
+    vi.mocked(listAutomations).mockImplementationOnce(
+      (_accountId, _sort, onTotals) =>
+        new Promise((resolve) => {
+          answer = () => {
+            onTotals?.({ liveCount: 2, runsStarted: 7 });
+            resolve([row]);
+          };
+        }),
+    );
+    const queryClient = new QueryClient({
+      defaultOptions: { queries: { retry: false } },
+    });
+    renderWithProviders(home(ACCOUNT), { queryClient });
+    await waitFor(() => expect(getOnboardingChecklist).toHaveBeenCalled());
+    expect(listAutomationSuggestions).not.toHaveBeenCalled();
+
+    act(() => answer());
+    await waitFor(() => expect(listAutomationSuggestions).toHaveBeenCalledOnce());
+    expect(queryClient.getQueryData(automationTotalsQueryKey('cha_1'))).toEqual({
+      liveCount: 2,
+      runsStarted: 7,
+    });
   });
 
   it('shows an automation Instagram’s refusals stopped as Stopped, why, and what to do (#25)', async () => {
@@ -300,12 +339,7 @@ describe('AutomationsHome', () => {
   });
 });
 
-const FULL_ACCESS = { canCreate: true, canWrite: true, canDelete: true };
-
 describe('the getting-started card says "answering" only when one is (AU-S1)', () => {
-  const home = (account: Parameters<typeof AutomationsHome>[0]['account']) => (
-    <AutomationsHome account={account} base="/organization/acme" access={FULL_ACCESS} />
-  );
   const liveStep = () => screen.findByTestId('automations-getting-started-live');
 
   it('says the account is paused, and one answers again once it is resumed', async () => {

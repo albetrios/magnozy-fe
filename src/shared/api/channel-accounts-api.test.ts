@@ -27,6 +27,7 @@ describe('listChannelAccounts', () => {
         connectionId: 'chc_1',
         pictureUrl: null,
         isPaused: false,
+        followersCount: null,
       },
     ]);
     expect(get).toHaveBeenCalledWith('/app/social/channel-accounts', {
