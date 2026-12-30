@@ -64,7 +64,7 @@ function startAnalytics(): void {
     .then((m) => m.initPostHog(router))
     .catch(() => undefined);
   import('@/app/observability/performance.ts')
-    .then((m) => m.initPerformanceMonitoring())
+    .then((m) => m.initPerformanceMonitoring(router))
     .catch(() => undefined);
 }
 
