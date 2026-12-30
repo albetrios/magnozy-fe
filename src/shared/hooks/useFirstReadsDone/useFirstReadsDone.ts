@@ -5,7 +5,7 @@ import { useEffect, useState } from 'react';
 const QUIET_MS = 200;
 
 /** The longest (ms) a slow or stuck read holds the others back. */
-const LONGEST_WAIT_MS = 4_000;
+const LONGEST_WAIT_MS = 1_500;
 
 /**
  * Whether the screen's own first reads have answered — for a number in the frame (a nav badge)

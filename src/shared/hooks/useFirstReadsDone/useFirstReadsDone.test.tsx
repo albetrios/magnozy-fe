@@ -56,7 +56,7 @@ describe('useFirstReadsDone', () => {
 
   it('does not wait forever for a stuck read', async () => {
     const { view } = renderScreen();
-    await pass(3_900);
+    await pass(1_400);
     expect(view.result.current).toBe(false);
     await pass(200);
     expect(view.result.current).toBe(true);
