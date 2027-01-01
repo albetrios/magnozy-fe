@@ -50,7 +50,8 @@ overrides:
   tmp: '>=0.2.6'
   dompurify: '>=3.5.0 <4'
   undici@7: '^7.30.1'
-  ws: '>=8.23.0 <9'
+  # Raised to 8.23.2 for GHSA-rx28-c24h-x234 and GHSA-w7p6-25gg-jppr (high, denial of service).
+  ws: '>=8.23.2 <9'
   http-proxy-middleware: '>=4.2.1 <5'
   '@modelcontextprotocol/sdk': '>=1.31.0 <2'
   '@opentelemetry/core': '>=2.8.0'
@@ -60,6 +61,8 @@ overrides:
   smol-toml: '>=1.8.0 <2'
   find-my-way: '>=9.7.0 <10'
   ip-address: '>=10.7.4 <11'
+  # GHSA-2xrw-5p2q-h55j (high, uncontrolled resource consumption), fixed 4.3.3.
+  js-yaml@4: '>=4.3.3 <5'
   js-yaml@5: '>=5.2.2 <6'
   postcss: '>=8.5.23 <9'
   sharp: '>=0.35.1 <0.36'
