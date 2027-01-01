@@ -29,8 +29,10 @@ delete + Undo (restore, 7s), duplicate, failed-messages retry, and "Answer misse
 in a request (`shared/hooks/usePickableMedia`, `useMediaPreviews`), however far down the account a post
 is. Instagram's picture links end after some days. A post whose link ended (`is_link_expired`), or that
 is not saved yet, is asked for once in the background (`POST …/media/refresh` with its ID, at most once
-an hour a post) and the rows read again; until then, and for a picture that fails to load, the row keeps
-its way-to-start icon. A picked story is looked for in the live stories.
+an hour a post unless the request failed); then only those posts are read again and put in the lists
+already loaded. Until then, and for a picture that fails to load, the row keeps its way-to-start icon.
+The builder shows a picked tile from the picker's loaded pages until its own read answers, and looks up
+a typed post ID once it has stopped changing. A picked story is looked for in the live stories.
 
 **Is it really answering** is one rule everywhere (`displayStatusOf`, `shared/automation-contracts.ts`).
 A live automation is **Stopped** when its health is `stopped` or it stopped by itself (`stopped_reason`),
