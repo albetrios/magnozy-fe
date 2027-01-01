@@ -1,8 +1,11 @@
 import { z } from 'zod';
 
-import { API_BASE_PATH } from '@/core/config/constants.ts';
 import { api, buildApiPath } from '@/core/http/api.ts';
 import { apiClient } from '@/core/http/fetch-client.ts';
+import {
+  type AutomationTotals,
+  automationTotalsOf,
+} from '@/shared/api/automation-totals-api.ts';
 import { fetchAllPages } from '@/shared/api/fetch-all-pages.ts';
 import { type CheckedPromises, holdsLink } from '@/shared/app/starter-message.ts';
 import { apiErrorReasonOf } from '@/shared/errors/HttpError.ts';
@@ -44,7 +47,6 @@ export const automationKeys = {
   one: (automationId: string) => ['automations', 'one', automationId] as const,
   problems: (accountId: string, connectionId: string | null) =>
     ['automations', 'problems', accountId, connectionId] as const,
-  followers: (accountId: string) => ['automations', 'followers', accountId] as const,
   suggestions: (accountId: string) => ['automations', 'suggestions', accountId] as const,
   /** The organization's checklist, keyed by the account open (it belongs to one organization). */
   checklist: (accountId: string) => ['automations', 'checklist', accountId] as const,
@@ -70,18 +72,23 @@ export async function getOnboardingChecklist(): Promise<OnboardingChecklist | nu
 /**
  * Every automation of one account (`GET /app/automations`, all pages). The list renders them
  * all (no pagination, automations.md › Data display) and filters status, health and search on
- * the client so the status counts stay exact.
+ * the client so the status counts stay exact. `onTotals` gets the account's totals the first
+ * page carries, so the top bar need not ask for them again.
  */
 export async function listAutomations(
   accountId: string,
   sort: AutomationSort,
+  onTotals?: (totals: AutomationTotals) => void,
 ): Promise<AutomationRow[]> {
   const path = buildApiPath('/app/automations', undefined, {
     channel_account_id: accountId,
     sort,
     order: sort === 'name' ? 'asc' : 'desc',
   });
-  const rows = await fetchAllPages(path, automationRowWire, 'automations');
+  const rows = await fetchAllPages(path, automationRowWire, 'automations', (meta) => {
+    const totals = automationTotalsOf(meta);
+    if (totals) onTotals?.(totals);
+  });
   return rows.map(toAutomationRow);
 }
 
@@ -315,22 +322,6 @@ export async function getOpenAutomationBackfill(
   });
   const open = automationOpenBackfillWire.parse(res.data).open_backfill;
   return open ? toAutomationBackfill(open) : null;
-}
-
-/** The Instagram part of `GET /app/social/channel-accounts/{id}` the hero reads. */
-const accountFollowersWire = z.object({
-  instagram: z.object({ followers_count: z.number().nullable() }).nullable(),
-});
-
-/**
- * The account's follower count for the hero's sub line (`GET /app/social/channel-accounts/
- * {id}`); `null` when Instagram did not share it.
- */
-export async function getAccountFollowers(accountId: string): Promise<number | null> {
-  const res = await apiClient.get<unknown>(
-    `${API_BASE_PATH}/app/social/channel-accounts/${encodeURIComponent(accountId)}`,
-  );
-  return accountFollowersWire.parse(res.data).instagram?.followers_count ?? null;
 }
 
 /**

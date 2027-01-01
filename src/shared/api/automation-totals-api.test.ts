@@ -4,6 +4,7 @@ const { get } = vi.hoisted(() => ({ get: vi.fn() }));
 vi.mock('@/core/http/fetch-client.ts', () => ({ apiClient: { get } }));
 
 import {
+  automationTotalsOf,
   automationTotalsQueryKey,
   getAutomationTotals,
 } from './automation-totals-api.ts';
@@ -39,6 +40,13 @@ describe('automation totals', () => {
   it('fails on a page without totals', async () => {
     get.mockResolvedValue({ data: [], meta: {} });
     await expect(getAutomationTotals('cha_1')).rejects.toThrow();
+  });
+
+  it('reads the totals any page of the list carries, or null', () => {
+    const totals = { live_count: 3, answering_count: 1, runs_started: 9 };
+    expect(automationTotalsOf({ totals })).toEqual({ liveCount: 1, runsStarted: 9 });
+    expect(automationTotalsOf({})).toBeNull();
+    expect(automationTotalsOf(undefined)).toBeNull();
   });
 
   it('keys the totals inside the automations family', () => {

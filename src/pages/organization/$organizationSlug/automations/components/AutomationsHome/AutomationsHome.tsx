@@ -45,7 +45,6 @@ import { type RowActionsAccess, useRowActions } from '../../hooks/useRowActions/
 import { useShownWindow } from '../../hooks/useShownWindow/index.ts';
 import {
   automationKeys,
-  getAccountFollowers,
   getOnboardingChecklist,
   listAutomations,
   listAutomationSuggestions,
@@ -117,6 +116,7 @@ export interface AutomationsHomeProps {
 export function AutomationsHome({ account, base, access }: AutomationsHomeProps) {
   const { t } = useTranslation(AUTOMATIONS_NS);
   const navigate = useNavigate();
+  const queryClient = useQueryClient();
   const search = validateAutomationsSearch(useSearch({ strict: false }));
   const sort = search.sort ?? 'newest';
   const swipe = useMediaQuery(SWIPE_QUERY, false);
@@ -127,7 +127,10 @@ export function AutomationsHome({ account, base, access }: AutomationsHomeProps)
 
   const list = useAppQuery({
     queryKey: automationKeys.list(account.id, SERVER_SORT[sort]),
-    queryFn: () => listAutomations(account.id, SERVER_SORT[sort]),
+    queryFn: () =>
+      listAutomations(account.id, SERVER_SORT[sort], (totals) =>
+        queryClient.setQueryData(automationTotalsQueryKey(account.id), totals),
+      ),
     notifyOnError: false,
   });
   const problemsQuery = useAppQuery({
@@ -137,16 +140,12 @@ export function AutomationsHome({ account, base, access }: AutomationsHomeProps)
     notifyOnError: false,
   });
 
-  const followers = useAppQuery({
-    queryKey: automationKeys.followers(account.id),
-    queryFn: () => getAccountFollowers(account.id),
-    notifyOnError: false,
-    staleTime: 5 * 60_000,
-  });
-  // "Worth adding next" reads magnozy-be's suggestions; a failed read just shows no ideas.
+  // "Worth adding next" sits below the list, so it reads magnozy-be's suggestions after it; a
+  // failed read just shows no ideas.
   const suggestions = useAppQuery({
     queryKey: automationKeys.suggestions(account.id),
     queryFn: () => listAutomationSuggestions(account.id),
+    enabled: !list.isPending,
     notifyOnError: false,
   });
 
@@ -202,7 +201,7 @@ export function AutomationsHome({ account, base, access }: AutomationsHomeProps)
         heldBack={hero.heldBack}
         runs={hero.runs}
         handle={handle}
-        followers={followers.data ?? null}
+        followers={account.followersCount ?? null}
         loading={list.isPending}
         paused={paused}
       />

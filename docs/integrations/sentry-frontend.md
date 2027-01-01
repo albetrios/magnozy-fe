@@ -127,10 +127,17 @@ Use this table when configuring Sentry dashboards, alerts, and sampling.
 | TanStack Query failures      | `queryClient.ts` `QueryCache.onError`              | Includes `queryKey` extra                                  |
 | TanStack Mutation failures   | `MutationCache.onError`                            | Includes `mutationKey` extra                               |
 | Manual                       | `reportError(err, context?)`                       | HTTP metadata (url, method, status) — **no response body** |
-| Poor Core Web Vitals         | `performance.ts`                                   | Warning-level message when rating = `poor`                 |
+| Poor Core Web Vitals         | `performance.ts`                                   | Warning, one issue per metric and page (see below)         |
 | HTTP client failures         | `httpClientIntegration`                            | 5xx responses except 503 (backend overload, BE-reported)   |
 | Console                      | `captureConsoleIntegration`                        | `error` and `warn` levels; Turnstile's own lines ignored   |
 | Reporting API                | `reportingObserverIntegration`                     | Crash / intervention reports (deprecations not observed)   |
+
+**Slow pages:** a `poor` reading is a warning named `Poor Web Vital: LCP on /organization/$organizationSlug/automations`,
+with the fingerprint `['poor-web-vital', metric, route pattern]` and the tags `webVital`, `rating` and `page`. So each slow
+page is its own issue, never one issue for the whole app, and no URL with a workspace or a record in it. The measured
+value is in the extras (`value`). A browser driven by a program and a known scanner or crawler
+(`isAutomatedVisit`, `src/lib/automated-visit.ts`) reports nothing here; a scanner that looks exactly like a person's
+browser is not recognised — block it with an inbound filter in Sentry. Alert on many reports, not on one (step 2 below).
 
 **User context:** `user.id` only (no email/name). Set on init + auth store subscribe.
 
@@ -235,7 +242,9 @@ All outgoing events pass through scrubbers in `lib/telemetry-scrub.ts`:
 When creating or tuning the Sentry project for this app:
 
 1. **Platform:** JavaScript → React
-2. **Alerts:** Issue regressions, spike in `poor` web vitals, P95 LCP/INP
+2. **Alerts:** Issue regressions, P95 LCP/INP. Slow pages: one visit is not an incident, so the issue alert's
+   condition is "the issue is seen by more than N users in 1 hour" with the filter "the event's tag `webVital`
+   is set" — and the alert that fires on every new issue filters those events out
 3. **Performance:** Enable if not on plan — we already send transactions
 4. **Session Replay:** Enable + confirm masking meets your policy
 5. **Profiling:** Enable for browser profiling samples

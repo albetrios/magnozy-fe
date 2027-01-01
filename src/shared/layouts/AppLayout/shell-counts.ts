@@ -5,6 +5,7 @@ import { useAutomationTotals } from '@/shared/hooks/useAutomationTotals/index.ts
 import { useCan } from '@/shared/hooks/useCan/index.ts';
 import { useChannelAccounts } from '@/shared/hooks/useChannelAccounts/index.ts';
 import { useConversationCounts } from '@/shared/hooks/useConversationCounts/index.ts';
+import { useFirstReadsDone } from '@/shared/hooks/useFirstReadsDone/index.ts';
 import {
   type IdentityAccount,
   toIdentityAccount,
@@ -48,7 +49,8 @@ export interface ShellData {
  * (`meta.totals` of `GET /app/automations`, with `automation:read`) and the workspace's unread
  * conversations (`GET /app/social/instagram/conversations/counts`, with `contact:read`). Each is
  * the cache entry the product screens read, so a change there moves the shell too — a pause or a
- * resume of the current account included.
+ * resume of the current account included. The two numbers are read once the page's own first
+ * reads have answered (`useFirstReadsDone`).
  */
 export function useShellData(): ShellData {
   const { accounts, current } = useChannelAccounts();
@@ -57,12 +59,16 @@ export function useShellData(): ShellData {
     teamOrganizationOnly: true,
   });
   const canReadInbox = useCan({ permission: 'contact:read', teamOrganizationOnly: true });
+  // The badges wait for the page: its list may bring the totals along, and none of its reads
+  // should queue behind a badge's.
+  const pageHasRead = useFirstReadsDone();
   const totals = useAutomationTotals(current?.id ?? null, {
-    enabled: canReadAutomations,
+    enabled: canReadAutomations && pageHasRead,
   }).data;
   const canResume = useCan({ permission: 'channel-account:manage' });
   const accountPaused = current?.isPaused === true;
-  const unread = useConversationCounts({ enabled: canReadInbox }).data?.unread;
+  const unread = useConversationCounts({ enabled: canReadInbox && pageHasRead }).data
+    ?.unread;
   const identityAccounts = useMemo(() => accounts.map(toIdentityAccount), [accounts]);
   const navCounts = useMemo(
     () => shellNavCounts(totals?.liveCount, unread, { accountPaused }),

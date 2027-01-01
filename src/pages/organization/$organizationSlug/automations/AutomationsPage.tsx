@@ -1,4 +1,5 @@
-import { Outlet, useNavigate } from '@tanstack/react-router';
+import { Outlet, useNavigate, useParams } from '@tanstack/react-router';
+import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
 import { OnboardingLandingLazy } from '@/shared/components/OnboardingLanding/index.ts';
@@ -6,6 +7,7 @@ import { RetryError } from '@/shared/components/RetryError/index.ts';
 import { SkeletonRows } from '@/shared/components/SkeletonRows/index.ts';
 import { useCan } from '@/shared/hooks/useCan/index.ts';
 import { useChannelAccounts } from '@/shared/hooks/useChannelAccounts/index.ts';
+import { useFirstReadsDone } from '@/shared/hooks/useFirstReadsDone/index.ts';
 import { useOrganizationStore } from '@/shared/store/useOrganizationStore/index.ts';
 
 import {
@@ -41,6 +43,18 @@ export function AutomationsPage() {
   );
 }
 
+/**
+ * Whether the list still waits for the builder over it. A visit that starts on an automation's own
+ * link came for the builder: the list behind its scrim reads and draws once that has loaded. A
+ * builder opened from the list, or closed early, never takes the list away.
+ */
+function useWaitsForBuilder(): boolean {
+  const builderOpen = useParams({ strict: false }).automationId !== undefined;
+  const [startedOnBuilder] = useState(builderOpen);
+  const firstReadsDone = useFirstReadsDone();
+  return startedOnBuilder && builderOpen && !firstReadsDone;
+}
+
 function AccountGate({ base }: { base: string }) {
   const { t } = useTranslation(AUTOMATIONS_NS);
   const navigate = useNavigate();
@@ -49,8 +63,9 @@ function AccountGate({ base }: { base: string }) {
   const canWrite = useCan({ permission: 'automation:update' });
   const canDelete = useCan({ permission: 'automation:delete' });
   const canConnect = useCan({ permission: 'channel-account:manage' });
+  const waitsForBuilder = useWaitsForBuilder();
 
-  if (account.isLoading) {
+  if (account.isLoading || waitsForBuilder) {
     return (
       <SkeletonRows rows={3} shimmer label={t(KEYS.list.loading)} className="mt-10" />
     );
