@@ -64,12 +64,6 @@ save before a go-live shows none: the go-live answers with them.
 **Followers in a row** (AU-S3): `summary.has_follow_step` tells a follow step nobody used yet (`0`,
 read "0 followers gained") from an automation without one ("—", read "no follow step").
 
-**What the list reads, and when:** the accounts' own answer carries the follower count, and the list's
-first page carries the totals, which it hands to the top bar (`automationTotalsQueryKey`), so neither
-is asked for twice. The ideas below the list ("Worth adding next") are read after the list. A visit that
-starts on an automation's own link loads the builder first and the list behind its scrim after it
-(`useWaitsForBuilder`).
-
 **Go live / Resume from a row** first reads `GET /app/automations/{id}` (`getAutomationContent`) and
 opens "can't go live yet" instead of the confirm for what magnozy-be would accept: a draft without
 words, and a starter message without the link button it promises (`@/shared/app/starter-message.ts`, the

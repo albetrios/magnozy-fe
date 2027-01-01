@@ -1,4 +1,3 @@
-import { QueryClient } from '@tanstack/react-query';
 import { act, fireEvent, screen, waitFor } from '@testing-library/react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
@@ -19,14 +18,11 @@ const current = vi.hoisted(() => ({
   listeners: new Set<() => void>(),
 }));
 
-const params = vi.hoisted(() => ({ value: {} as { automationId?: string } }));
-
 // `Outlet` stays real: the test router renders the page through its own root
 // `<Outlet/>`, and the page's child-route outlet is empty at the index route.
 vi.mock('@tanstack/react-router', async (importOriginal) => ({
   ...(await importOriginal<object>()),
   useNavigate: () => vi.fn(),
-  useParams: () => params.value,
   useSearch: () => ({}),
 }));
 
@@ -77,6 +73,7 @@ vi.mock('./shared/automation-api.ts', async (importOriginal) => ({
       reasons: [],
     },
   ]),
+  getAccountFollowers: vi.fn(async () => null),
   listAutomationSuggestions: vi.fn(async () => []),
   getOnboardingChecklist: vi.fn(async () => ({
     accountConnected: true,
@@ -86,14 +83,11 @@ vi.mock('./shared/automation-api.ts', async (importOriginal) => ({
   })),
 }));
 
-const { listAutomations } = await import('./shared/automation-api.ts');
 const { AutomationsPage } = await import('./AutomationsPage.tsx');
 
 describe('AutomationsPage', () => {
   beforeEach(() => {
     current.value = null;
-    params.value = {};
-    vi.mocked(listAutomations).mockClear();
   });
 
   it('shows the set-up state without an account', async () => {
@@ -106,38 +100,6 @@ describe('AutomationsPage', () => {
     current.value = account;
     renderWithProviders(<AutomationsPage />);
     expect(await screen.findByTestId('automations-empty')).toBeInTheDocument();
-  });
-
-  it('lets the builder a visit starts on load before the list behind it', async () => {
-    current.value = account;
-    params.value = { automationId: 'aut_1' };
-    let answer: (value: string) => void = () => {};
-    const builderRead = new Promise<string>((resolve) => {
-      answer = resolve;
-    });
-    const queryClient = new QueryClient({
-      defaultOptions: { queries: { retry: false } },
-    });
-    void queryClient.query({ queryKey: ['the builder'], queryFn: () => builderRead });
-    renderWithProviders(<AutomationsPage />, { queryClient });
-    expect(await screen.findByTestId('automations-page')).toBeInTheDocument();
-    expect(listAutomations).not.toHaveBeenCalled();
-
-    act(() => answer('loaded'));
-    expect(await screen.findByTestId('automations-empty')).toBeInTheDocument();
-    expect(listAutomations).toHaveBeenCalled();
-  });
-
-  it('keeps the list in place when a builder opens over it', async () => {
-    current.value = account;
-    renderWithProviders(<AutomationsPage />);
-    expect(await screen.findByTestId('automations-empty')).toBeInTheDocument();
-    act(() => {
-      params.value = { automationId: 'aut_1' };
-      current.value = { ...account };
-      for (const changed of [...current.listeners]) changed();
-    });
-    expect(screen.getByTestId('automations-empty')).toBeInTheDocument();
   });
 
   it('keeps what was hidden to its own account across a switch (#33)', async () => {
