@@ -87,7 +87,11 @@ overrides:
   # cross their parents' majors; the rest stay within theirs.
   # tar's floor is 8.1.6 for GHSA-2h56-6pjq-xv8m (low), as in magnozy-be.
   tar: '>=8.1.6 <9'
-  glob: '>=14.0.6 <15'
+  # glob's floor is 15.0.14 for GHSA-ph72-6qx5-m2gq (moderate) and GHSA-w4g8-mp59-hhc3 (low), both an
+  # ignore pattern that is bypassed, which 14.x does not fix. Capped below 15.0.16, as in magnozy-be:
+  # from there `Ignore.ignored()` calls `isDirectory()` on the path, which @sentry/bundler-plugins'
+  # upload filter does not pass, so it throws once `sourcemaps.assets` or `sourcemaps.ignore` is set.
+  glob: '>=15.0.14 <15.0.16'
   # GHSA-wp8c-jm64-5g84 is fixed only in 8.1.1, which jsdom already asks for (^8.1.1). The floor
   # keeps the vulnerable 7 line from coming back through another package.
   parse5: '>=8.1.1 <9'
