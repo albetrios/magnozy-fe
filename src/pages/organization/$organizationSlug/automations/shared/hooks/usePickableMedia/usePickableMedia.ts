@@ -119,7 +119,9 @@ function inReads(ids: readonly string[]): string[][] {
  */
 function usePostsById(postIds: readonly string[]): ReadonlyMap<string, PickableMedia> {
   const accountId = useChannelAccounts().current?.id ?? null;
-  const ids = [...new Set(postIds)].filter((id) => POST_ID.test(id)).sort();
+  const ids = [...new Set(postIds)]
+    .filter((id) => POST_ID.test(id))
+    .sort((left, right) => left.localeCompare(right));
   const query = useAppQuery({
     queryKey: [...byIdKey(accountId), ids],
     queryFn: async () => {
@@ -182,6 +184,8 @@ function writePosts(
   const cache = queryClient.getQueryCache();
   const askedIds = new Set(asked);
   const readAgain = new Map(posts.map((post) => [post.id, post]));
+  const withNewPosts = (rows: readonly PickableMedia[]): PickableMedia[] =>
+    rows.flatMap((row) => (askedIds.has(row.id) ? (readAgain.get(row.id) ?? []) : [row]));
 
   const list = cache.find({ queryKey: listKey('media', accountId) });
   if (list) {
@@ -193,9 +197,7 @@ function writePosts(
             ...loaded,
             pages: loaded.pages.map((page) => ({
               ...page,
-              rows: page.rows.flatMap((row) =>
-                askedIds.has(row.id) ? (readAgain.get(row.id) ?? []) : [row],
-              ),
+              rows: withNewPosts(page.rows),
             })),
           },
       );
