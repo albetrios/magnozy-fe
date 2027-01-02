@@ -29,6 +29,8 @@ export const audienceQueryKeys = {
   ) => [...audienceQueryKeys.counts(organizationId, accountId), query] as const,
   tags: (organizationId: string | null, accountId: string | null) =>
     [...audienceQueryKeys.account(organizationId, accountId), 'tags'] as const,
+  media: (organizationId: string | null, accountId: string | null) =>
+    [...audienceQueryKeys.account(organizationId, accountId), 'media'] as const,
   properties: (organizationId: string | null, accountId: string | null) =>
     [...audienceQueryKeys.account(organizationId, accountId), 'properties'] as const,
   contacts: (organizationId: string | null) =>

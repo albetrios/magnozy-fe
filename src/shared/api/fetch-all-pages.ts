@@ -1,6 +1,6 @@
 import type { ZodType } from 'zod';
 
-import { apiClient } from '@/core/http/fetch-client.ts';
+import { apiClient, type ResponseMeta } from '@/core/http/fetch-client.ts';
 import { parseListTolerant } from '@/lib/parse-list-tolerant.ts';
 
 /**
@@ -59,16 +59,19 @@ export async function collectAllPages<T>(
  * @param path     List path (without `limit`/`after`); extra query params are kept.
  * @param rowSchema Zod schema for ONE wire row.
  * @param resource  Telemetry label, e.g. `'memberships'`.
+ * @param onMeta    Called with the first page's `meta`, for what a list says beside its rows.
  */
 export async function fetchAllPages<T>(
   path: string,
   rowSchema: ZodType<T>,
   resource: string,
+  onMeta?: (meta: ResponseMeta | undefined) => void,
 ): Promise<T[]> {
   return collectAllPages(async (after) => {
     const sep = path.includes('?') ? '&' : '?';
     const cursor = after ? `&after=${encodeURIComponent(after)}` : '';
     const res = await apiClient.get<unknown>(`${path}${sep}limit=${PAGE_LIMIT}${cursor}`);
+    if (after === null) onMeta?.(res.meta);
     const pagination = res.meta?.pagination;
     return {
       rows: parseListTolerant(rowSchema, res.data, resource),

@@ -6,8 +6,11 @@ import { OptionSelect } from '@/shared/components/OptionSelect/index.ts';
 import { DatePicker } from '@/shared/components/Picker/index.ts';
 import { Input } from '@/shared/components/ui/input.tsx';
 import { Label } from '@/shared/components/ui/label.tsx';
+import { useChannelAccounts } from '@/shared/hooks/useChannelAccounts/index.ts';
 import { useLocaleFormat } from '@/shared/hooks/useLocaleFormat/index.ts';
+import { useOrganizationId } from '@/shared/store/useOrganizationStore/index.ts';
 
+import { RefreshPostsButton } from '../../../shared/components/RefreshPostsButton/index.ts';
 import {
   AUDIENCE_KEYS,
   AUDIENCE_NS,
@@ -30,6 +33,7 @@ import {
   TAGS_FILTER_MAX,
   WHEN_PRESETS,
 } from '../../shared/audience-filters.ts';
+import { audienceQueryKeys } from '../../shared/audience-query-keys.ts';
 import { ChoiceChips } from '../../shared/components/ChoiceChips/index.ts';
 
 const FIELDS = AUDIENCE_KEYS.rules.fields;
@@ -166,7 +170,10 @@ function mediaLabel(
     : postLabel;
 }
 
-/** The post select: "Any post or reel", then the account's latest posts and reels. */
+/**
+ * The post select: "Any post or reel", then the account's latest saved posts and reels, with the
+ * Refresh that reads the newest ones from Instagram.
+ */
 function PostSelect({
   value,
   media,
@@ -180,6 +187,8 @@ function PostSelect({
 }) {
   const { t } = useTranslation(AUDIENCE_NS);
   const { formatDate } = useLocaleFormat();
+  const organizationId = useOrganizationId();
+  const accountId = useChannelAccounts().current?.id ?? null;
   return (
     <Field id="audience-rule-post" label={t(FIELDS.post)}>
       <OptionSelect
@@ -195,6 +204,11 @@ function PostSelect({
         }
         testId={testId}
         className={SELECT_CLASS}
+      />
+      <RefreshPostsButton
+        accountId={accountId}
+        queryKeys={[audienceQueryKeys.media(organizationId, accountId)]}
+        className="max-w-80"
       />
     </Field>
   );

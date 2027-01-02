@@ -14,6 +14,7 @@ const item = (id: string, kind: PickableMedia['kind']): PickableMedia => ({
   likes: null,
   comments: null,
   isVideo: kind === 'reel',
+  isLinkExpired: false,
 });
 
 const LABELS = {

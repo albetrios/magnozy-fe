@@ -292,5 +292,16 @@
     "minutes": "{{n}}m ago",
     "hours": "{{n}}h ago",
     "days": "{{n}}d ago"
+  },
+  "refreshPosts": {
+    "action": "Actualizar",
+    "label": "Actualizar las publicaciones desde Instagram",
+    "hint": "¿Acabas de publicar? Pulsa Actualizar para traer tus publicaciones más recientes de Instagram.",
+    "added_one": "{{count}} publicación nueva añadida.",
+    "added_many": "{{count}} publicaciones nuevas añadidas.",
+    "added_other": "{{count}} publicaciones nuevas añadidas.",
+    "upToDate": "Tus publicaciones están al día.",
+    "reconnect": "Vuelve a conectar Instagram para traer tus publicaciones más recientes.",
+    "unavailable": "Instagram no responde en este momento. Tus publicaciones guardadas siguen aquí. Inténtalo de nuevo en unos minutos."
   }
 }

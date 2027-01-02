@@ -13,9 +13,10 @@ import { ensureMyInvitations } from '@/shared/tenancy/my-invitations.ts';
  * Same key and fetcher as `useChannelAccounts`, so the mounted hook reads this
  * entry instead of asking again (the default `staleTime` keeps it fresh). Called
  * from the shell route's loader, after the guards have set the active organization, and
- * by a sign-in for the organization its token names (`startSignInReads`) — so it only
- * reads with a session. A failure is left to the hook, which owns the retry. Its own chunk:
- * `routeTree.tsx` is the entry chunk, and the fetcher's schema must not ride in it.
+ * by a sign-in or a restored session for the organization its token names
+ * (`startSignInReads`) — so it only reads with a session. A failure is left to the hook,
+ * which owns the retry. Its own chunk: `routeTree.tsx` is the entry chunk, and the
+ * fetcher's schema must not ride in it.
  */
 export function prefetchShellData(organizationId: string): Promise<void> {
   // `query`, not the deprecated `prefetchQuery`; its rejection is swallowed the
@@ -32,12 +33,12 @@ export function prefetchShellData(organizationId: string): Promise<void> {
 }
 
 /**
- * Send what a sign-in lands on beside me/context, not after it: the pending
- * invitations, which `/` waits on to choose the landing page, and the accounts of the
- * organization the token names.
+ * Send what a sign-in, or a load that restores a session, lands on beside me/context,
+ * not after it: the pending invitations, which `/` waits on to choose the landing page,
+ * and the accounts of the organization the token names.
  *
  * @remarks
- * - **Why:** each of the two waited for the answer before it, so a sign-in far from
+ * - **Why:** each of the two waited for the answer before it, so a start far from
  *   the server paid two more round trips, about a second each in production
  *   (MAGNOZY-FE-A). Neither reads another answer: the token names the organization.
  * - **How:** the same query keys as the later readers, which join the request in

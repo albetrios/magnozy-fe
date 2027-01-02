@@ -289,5 +289,15 @@
     "minutes": "{{n}}m ago",
     "hours": "{{n}}h ago",
     "days": "{{n}}d ago"
+  },
+  "refreshPosts": {
+    "action": "Refresh",
+    "label": "Refresh posts from Instagram",
+    "hint": "Just posted? Press Refresh to get your newest posts from Instagram.",
+    "added_one": "{{count}} new post added.",
+    "added_other": "{{count}} new posts added.",
+    "upToDate": "Your posts are up to date.",
+    "reconnect": "Reconnect Instagram to get your newest posts.",
+    "unavailable": "Instagram isn't answering right now. Your saved posts are still here. Try again in a few minutes."
   }
 }

@@ -24,6 +24,16 @@ client so the counts stay exact), `GET /app/health/problems?state=open`,
 `GET /app/social/channel-accounts?channel=instagram`. Writes: go-live, pause (keep / cancel),
 delete + Undo (restore, 7s), duplicate, failed-messages retry, and "Answer missed comments".
 
+**The post a row listens to** comes from magnozy-be's saved posts, never from Instagram: one
+`GET /app/social/instagram/accounts/{id}/media?instagram_media_ids=` names every row's post, up to 50
+in a request (`shared/hooks/usePickableMedia`, `useMediaPreviews`), however far down the account a post
+is. Instagram's picture links end after some days. A post whose link ended (`is_link_expired`), or that
+is not saved yet, is asked for once in the background (`POST …/media/refresh` with its ID, at most once
+an hour a post unless the request failed); then only those posts are read again and put in the lists
+already loaded. Until then, and for a picture that fails to load, the row keeps its way-to-start icon.
+The builder shows a picked tile from the picker's loaded pages until its own read answers, and looks up
+a typed post ID once it has stopped changing. A picked story is looked for in the live stories.
+
 **Is it really answering** is one rule everywhere (`displayStatusOf`, `shared/automation-contracts.ts`).
 A live automation is **Stopped** when its health is `stopped` or it stopped by itself (`stopped_reason`),
 else "Account paused" (the account's `isPaused`, AU-S1), else "Dates ended" / "Not started" (its dates

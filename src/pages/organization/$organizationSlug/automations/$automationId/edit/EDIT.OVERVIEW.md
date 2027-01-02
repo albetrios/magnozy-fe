@@ -54,6 +54,12 @@ over the list (full screen below 768px) with the header, the jump rail of the tr
   the lock would refuse reads the plan again first (`useReadPlanLocks`), so an upgrade counts at once.
   Nothing is locked while the read loads or after it failed; go-live still
   refuses in words.
+- `components/PostPicker/` — the posts, reels, ad posts or live stories to pick from. Posts come from
+  magnozy-be's saved posts, so opening it asks Instagram nothing; "Just posted? Press Refresh" stands
+  over them with the one button that does (`../../../shared/components/RefreshPostsButton/`): it reads
+  the newest posts, adds and updates them, and the list shows them. Stories are read live, with no
+  button. A picture whose link ended gets a new one in the background (see
+  `../../AUTOMATIONS.OVERVIEW.md`); one that fails to load shows the post's icon.
 - `components/MediaIdField/` — the box a post's or story's ID is pasted into: spaces are dropped, and
   anything but a number ID says so under the box, in the footer, and is not saved (#20).
 - `components/ChipInput/` — the chip boxes. Trigger words alone turn `splitWords` on: a comma (of any

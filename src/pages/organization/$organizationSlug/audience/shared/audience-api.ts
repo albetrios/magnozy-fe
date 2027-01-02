@@ -287,9 +287,9 @@ export async function listAutomationNames(
 const MEDIA_PAGE_SIZE = 50;
 
 /**
- * The account's latest posts and reels, newest first (one page of
- * `GET /app/social/instagram/accounts/{channel_account_id}/media`, read live
- * from Instagram) — the engagement rule's post picker.
+ * The account's latest saved posts and reels, newest first (one page of
+ * `GET /app/social/instagram/accounts/{channel_account_id}/media`) — the engagement
+ * rule's post picker, whose Refresh reads the newest ones from Instagram.
  */
 export async function listAccountMedia(
   channelAccountId: string,

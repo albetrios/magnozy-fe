@@ -286,5 +286,14 @@
     "minutes": "{{n}}m ago",
     "hours": "{{n}}h ago",
     "days": "{{n}}d ago"
+  },
+  "refreshPosts": {
+    "action": "更新",
+    "label": "Instagram から投稿を更新",
+    "hint": "投稿したばかりですか？「更新」を押すと、Instagram から最新の投稿を取得します。",
+    "added_other": "新しい投稿を {{count}} 件追加しました。",
+    "upToDate": "投稿は最新の状態です。",
+    "reconnect": "最新の投稿を取得するには、Instagram を再接続してください。",
+    "unavailable": "現在 Instagram が応答していません。保存済みの投稿はそのまま表示されています。数分後にもう一度お試しください。"
   }
 }

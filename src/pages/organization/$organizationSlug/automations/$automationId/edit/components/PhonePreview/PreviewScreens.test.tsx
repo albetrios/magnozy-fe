@@ -37,6 +37,7 @@ describe('PostScreen', () => {
           likes: null,
           comments: null,
           isVideo: true,
+          isLinkExpired: false,
         }}
         handle="studio"
         postLabel="Reel 1"
@@ -77,6 +78,7 @@ describe('PostScreen', () => {
           likes: null,
           comments: null,
           isVideo: false,
+          isLinkExpired: false,
         }}
         handle="studio"
         postLabel="Photo"
@@ -99,6 +101,7 @@ describe('PostScreen', () => {
     likes: null,
     comments: null,
     isVideo: kind === 'reel',
+    isLinkExpired: false,
   });
   const mediaBox = (picture: HTMLElement) =>
     picture.closest('[data-slot="preview-media"]');
