@@ -112,6 +112,15 @@ describe('RefreshPostsButton', () => {
     expect(notify.error).not.toHaveBeenCalled();
   });
 
+  it('never calls the posts up to date when the answer does not say how many are new', async () => {
+    const user = userEvent.setup();
+    post.mockResolvedValue({ data: {} });
+    renderWithProviders(<Screen />);
+    await user.click(await screen.findByRole('button', { name: REFRESH }));
+    await waitFor(() => expect(notifyError).toHaveBeenCalledTimes(1));
+    expect(notify.success).not.toHaveBeenCalled();
+  });
+
   it('waits for an account', async () => {
     renderWithProviders(<Screen accountId={null} />);
     expect(await screen.findByRole('button', { name: REFRESH })).toBeDisabled();
